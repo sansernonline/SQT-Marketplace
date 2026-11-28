@@ -46,7 +46,7 @@ export function install({ configDir = process.env.CLAUDE_CONFIG_DIR || join(home
   let settings = {};
   if (existsSync(file)) {
     // ตัด BOM ที่ editor บน Windows บางตัวใส่ · ต้องเป็น object เท่านั้น (null · array · string = ไม่แตะ)
-    try { settings = JSON.parse(readFileSync(file, "utf8").replace(/^﻿/, "")); } catch { settings = null; }
+    try { const raw = readFileSync(file, "utf8"); settings = JSON.parse(raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw); } catch { settings = null; }
     if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
       log(`อ่าน ${file} ไม่ได้ (ไม่ใช่ JSON object) · ไม่แก้ · ใส่ statusLine เองตาม docs/plugins/superuser/statusline.md`);
       return { launcher, action: "invalid" };
