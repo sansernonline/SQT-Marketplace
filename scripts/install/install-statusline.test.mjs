@@ -53,4 +53,16 @@ test("settings.json เสีย = ไม่แตะ", () => withDir((d) => {
   writeFileSync(join(d, "settings.json"), "{ broken");
   assert.equal(install({ configDir: d, log: quiet }).action, "invalid");
   assert.equal(readFileSync(join(d, "settings.json"), "utf8"), "{ broken");
+  for (const bad of ["null", "[]", '"x"']) {
+    writeFileSync(join(d, "settings.json"), bad);
+    assert.equal(install({ configDir: d, log: quiet }).action, "invalid");
+    assert.equal(readFileSync(join(d, "settings.json"), "utf8"), bad);
+  }
+}));
+
+test("settings.json ที่ขึ้นต้นด้วย BOM อ่านได้ และไม่เหลือไฟล์ชั่วคราว", () => withDir((d) => {
+  writeFileSync(join(d, "settings.json"), "﻿" + JSON.stringify({ model: "opus" }));
+  assert.equal(install({ configDir: d, log: quiet }).action, "added");
+  assert.equal(read(d).model, "opus");
+  assert.equal(readdirSync(d).filter((f) => f.endsWith(".tmp")).length, 0);
 }));

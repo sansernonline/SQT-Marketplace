@@ -5,7 +5,7 @@
 // ทำ 2 อย่าง: (1) คัดลอกตัวเรียก templates/statusline.mjs ไป <config>/superuser/statusline.mjs
 //            (2) ตั้ง statusLine ใน <config>/settings.json ให้เรียกไฟล์นั้น อัปเดตทุก 60 วินาที · สำรอง settings.json ก่อนแก้
 // <config> = CLAUDE_CONFIG_DIR หรือ ~/.claude · รายละเอียดที่ docs/plugins/superuser/statusline.md
-import { readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync, renameSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,14 +45,21 @@ export function install({ configDir = process.env.CLAUDE_CONFIG_DIR || join(home
   const file = join(configDir, "settings.json");
   let settings = {};
   if (existsSync(file)) {
-    try { settings = JSON.parse(readFileSync(file, "utf8")); }
-    catch { log(`อ่าน ${file} ไม่ได้ (JSON เสีย) · ไม่แก้ · ใส่ statusLine เองตาม docs/plugins/superuser/statusline.md`); return { launcher, action: "invalid" }; }
+    // ตัด BOM ที่ editor บน Windows บางตัวใส่ · ต้องเป็น object เท่านั้น (null · array · string = ไม่แตะ)
+    try { settings = JSON.parse(readFileSync(file, "utf8").replace(/^﻿/, "")); } catch { settings = null; }
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+      log(`อ่าน ${file} ไม่ได้ (ไม่ใช่ JSON object) · ไม่แก้ · ใส่ statusLine เองตาม docs/plugins/superuser/statusline.md`);
+      return { launcher, action: "invalid" };
+    }
   }
   const { settings: next, action } = mergeSettings(settings, launcher, force);
   if (action === "skipped") { log(`มี status line อื่นอยู่แล้ว (${settings.statusLine.command}) · ไม่ทับ · ต้องการใช้ของ superuser ให้รันใหม่ด้วย --force`); return { launcher, action }; }
   if (action === "same") { log("settings.json ตั้งไว้ถูกแล้ว"); return { launcher, action }; }
   if (existsSync(file)) { const bak = `${file}.bak-${stamp()}`; copyFileSync(file, bak); log(`สำรอง settings.json ไว้ที่ ${bak}`); }
-  writeFileSync(file, JSON.stringify(next, null, 2) + "\n");
+  // เขียนไฟล์ชั่วคราวแล้ว rename ทับ: เขียนไม่จบ settings.json เดิมไม่เสีย
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, JSON.stringify(next, null, 2) + "\n");
+  renameSync(tmp, file);
   log(`ตั้ง statusLine ใน ${file} แล้ว (อัปเดตทุก ${REFRESH_SECONDS} วินาที) · เปิด Claude Code ใหม่เพื่อให้มีผล`);
   return { launcher, action };
 }
