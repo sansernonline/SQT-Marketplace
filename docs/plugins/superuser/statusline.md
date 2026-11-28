@@ -27,6 +27,17 @@ Opus 5.5 (high) · Quanton · main* · บริบท 34% · 5 ชม. 7% ร�
 
 ## ติดตั้ง
 
+เครื่องใหม่ใช้คำสั่งเดียว ติดตั้งพร้อมกฎประจำตัว (`~/.claude/CLAUDE.md`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install\install-global-rules.ps1   # Windows
+bash scripts/install/install-global-rules.sh                                         # macOS / Linux
+```
+
+ถ้าจะติดตั้งแถบล่างอย่างเดียว ใช้ `node scripts/install/install-statusline.mjs` สคริปต์จะสำรอง `settings.json` ไว้ก่อนแก้ทุกครั้ง ถ้าเครื่องนั้นมี status line ตัวอื่นอยู่แล้ว สคริปต์จะไม่เขียนทับ ถ้าต้องการใช้ของ superuser แทน ให้เติม `--force` ต่อท้ายคำสั่ง ส่วนปลั๊กอิน superuser ต้องติดตั้งไว้ก่อนตามปกติ (`/plugin install superuser@sqt-marketplace`) ถ้าไม่มีปลั๊กอิน แถบล่างจะแสดงแค่ชื่อ model กับโฟลเดอร์
+
+ถ้าจะทำเองทีละขั้น:
+
 1. คัดลอก `plugins/superuser/skills/superuser/templates/statusline.mjs` ไปไว้ที่ `~/.claude/superuser/statusline.mjs` ตัวเรียกนี้หาสคริปต์ในรุ่นใหม่สุดของ superuser เอง อัปเดตปลั๊กอินแล้วไม่ต้องแก้อะไร
 2. ใส่ใน `~/.claude/settings.json`
 

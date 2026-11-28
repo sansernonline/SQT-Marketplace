@@ -16,4 +16,11 @@ if (Test-Path $file) {
 
 Copy-Item $src $file -Force
 Write-Host "ติดตั้งแล้ว -> $file"
+
+# แถบล่าง (status line) ของ superuser · ไม่ทับ status line ของคนอื่น · ไม่มี node = ข้าม
+if (Get-Command node -ErrorAction SilentlyContinue) {
+    & node (Join-Path $PSScriptRoot "install-statusline.mjs")
+} else {
+    Write-Host "ไม่พบ node · ข้ามการติดตั้งแถบล่าง (ดู docs/plugins/superuser/statusline.md)"
+}
 Write-Host "เปิด Claude Code ใหม่ หรือพิมพ์ /memory เพื่อตรวจ"
