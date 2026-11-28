@@ -29,7 +29,8 @@ scripts/
 | **build** | `build/build-targets.mjs` | สร้าง `dist/` สำหรับ claude.ai (zip), Codex CLI, Gemini CLI และหน้าเว็บ ChatGPT / Gemini จาก `plugins/` | **หลังแก้อะไรก็ได้ใน `plugins/`** แล้ว commit `dist/` ไปด้วย |
 | **diagrams** | `diagrams/make.py` | สร้างรูปราว 125 รูปและหน้า README ใน `docs/plugins/` จากไฟล์จริง (ดู [หัวข้อ 6](#6--diagrams)) | **หลังเพิ่มหรือแก้ agent · skill · playbook** |
 | **install** | `install/install-marketplace.ps1` | ติดตั้ง marketplace นี้จากโฟลเดอร์ในเครื่อง | ครั้งแรก และเมื่อเพิ่ม plugin ใหม่ |
-| install | `install/install-global-rules.ps1` / `.sh` | ติดตั้ง `CLAUDE.global.md` เป็น `~/.claude/CLAUDE.md` (สำรองไฟล์เดิมก่อน) | ครั้งแรกบนเครื่องใหม่ และหลังแก้กฎ |
+| install | `install/install-global-rules.ps1` / `.sh` | ติดตั้ง `CLAUDE.global.md` เป็น `~/.claude/CLAUDE.md` (สำรองไฟล์เดิมก่อน) แล้วเรียก `install-statusline.mjs` ต่อ | ครั้งแรกบนเครื่องใหม่ และหลังแก้กฎ |
+| install | `install/install-statusline.mjs` | ติดตั้งแถบล่างของ superuser: คัดลอกตัวเรียกไป `~/.claude/superuser/` และตั้ง `statusLine` ใน `settings.json` (สำรองก่อน · ไม่ทับ status line ของคนอื่น เว้นแต่ `--force`) | ครั้งแรกบนเครื่องใหม่ (install-global-rules เรียกให้เอง) |
 | install | `install/CLAUDE.global.md` | ต้นฉบับกฎประจำตัวระดับเครื่อง — ไม่ใช่สคริปต์ แต่เป็นไฟล์ที่ `install-global-rules` ติดตั้ง | แก้ที่นี่ที่เดียว |
 
 ---
