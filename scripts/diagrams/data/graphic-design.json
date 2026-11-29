@@ -1,6 +1,6 @@
 {
  "plugin": "graphic-design",
- "version": "0.40.0",
+ "version": "0.43.0",
  "description": "Creative design beyond product UI — brand kits, AI image generation and briefs with style consistency, social media formats, marketplace product images, YouTube thumbnails, print-ready files, campaign sets, LINE rich menus, app and UI icons, video editing with Thai subtitles and narration, speaking scripts, motion basics, and a design-review checklist.",
  "cross": [],
  "skills": [
@@ -14,14 +14,12 @@
   "image-generation",
   "line-design",
   "marketplace-product-images",
-  "video-editing",
   "print-ready-files",
   "video-editing",
   "video-script"
  ],
  "core_skills": [
   "superuser",
-  "human-writing",
   "workspace-rules",
   "context-budget",
   "decision-desk",
@@ -64,6 +62,7 @@
    "core": false,
    "description": "Use when a design feels off or before visuals ship. Reviews hierarchy, contrast, spacing, alignment; names 2–3 fixes.",
    "skills": [
+    "design-principles",
     "design-review",
     "print-ready-files",
     "design-by-type"
@@ -101,7 +100,6 @@
    "core": false,
    "description": "Use when footage or narration must become a finished file — cut, Thai subtitles, loudness, export. Works with ffmpeg.",
    "skills": [
-    "video-editing",
     "video-editing",
     "brand-kit",
     "video-script"
@@ -1396,7 +1394,7 @@
     },
     {
      "n": 5,
-     "text": "Once footage or audio exists: cut, join, adjust loudness, pair slides with audio, and export per `video-editing` · Thai subtitles per `video-editing` · if the user will not record audio → generate narration from the script per `video-editing` (gives subtitles and slide timing in one round) · a job that delivers only a brief skips this step · ใคร: `video-editor` ตัวใหม่",
+     "text": "Once footage or audio exists: cut, join, adjust loudness, pair slides with audio, and export per `video-editing` · Thai subtitles per `video-editing` · if the user will not record audio → generate narration from the script per `video-editing` part `narration-th` (gives subtitles and slide timing in one round) · a job that delivers only a brief skips this step · ใคร: `video-editor` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1408,7 +1406,6 @@
       "raw": "`video-editor` ตัวใหม่"
      },
      "skills": [
-      "video-editing",
       "video-editing"
      ],
      "commands": [],

@@ -1,8 +1,8 @@
 # skill: family-care
 
-Use for a baby, school year, elderly parent or pet; no diagnosis
+Use for baby, school, elder, pet, family meals or gifts; no diagnosis
 
-# family-care — baby, school, elder and pet care paperwork
+# family-care — baby, school, elder and pet care, and the family week
 
 > **One rule:** Organise visits, rights and paperwork. Never judge a symptom, and never suggest a medicine or a dose.
 
@@ -14,6 +14,7 @@ Use for a baby, school year, elderly parent or pet; no diagnosis
 | "Plan my child's school year, fees and tutoring" | [`references/kids-school.md`](references/kids-school.md) |
 | "I look after an elderly parent. Help with appointments, medicines and home safety" | [`references/elder-care.md`](references/elder-care.md) |
 | "We keep a dog or cat. Vaccines, vet record and yearly budget" | [`references/pet-care.md`](references/pet-care.md) |
+| "Plan the family week, the meals and grocery list, or a gift" | [`parts/family-week/guide.md`](parts/family-week/guide.md) |
 
 The school year planner is in `references/school-year-planner.md`. The vaccine and registration rules are in `references/law-and-vaccines.md`.
 
@@ -24,7 +25,12 @@ The school year planner is in `references/school-year-planner.md`. The vaccine a
 - The ID number, blood group and health details stay in a private file. Never post them in a group chat.
 - A shareable table shows "ยา ตามตาราง" and a time, not drug names.
 - Say once that this is general information, not medical, veterinary, tax or legal advice.
-- A whole care setup with several steps → playbook `superuser/references/playbook-care-setup.md`.
+- A whole care setup with several steps → playbook `superuser/references/playbook-care-setup.md` · a whole family week → `playbook-family-week.md`.
+
+## Parts
+| When | Open |
+|---|---|
+| Planning the family week, meals, groceries or gifts | [parts/family-week/guide.md](parts/family-week/guide.md) |
 
 
 ## reference: budget-and-example.md
@@ -162,7 +168,7 @@ Sources and check dates: [references/sources.md](elder-care/sources.md)
 
 ## Related
 
-`kids-school.md` (one family calendar) · `family-week` (soft, low-salt menus) · `home-upkeep` (grab bars, lighting as a job) · `personal-life` `family-legal` (ID, ทะเบียนบ้าน, hospital card, will) · `trading-finance` `income-tax-th` · `personal-life` `health-admin` (full medicine schedule and refills) · `personal-life` `health-admin` (symptom list, questions and visit record)
+`kids-school.md` (one family calendar) · part `family-week` (soft, low-salt menus) · `home-upkeep` (grab bars, lighting as a job) · `personal-life` `family-legal` (ID, ทะเบียนบ้าน, hospital card, will) · `trading-finance` `income-tax-th` · `personal-life` `health-admin` (full medicine schedule and refills) · `personal-life` `health-admin` (symptom list, questions and visit record)
 
 
 ## reference: kids-school.md
@@ -249,7 +255,7 @@ For planning which parent claims which child, and the full list, use `trading-fi
 
 ## Related
 
-`family-week` (lunch boxes) · `elder-care.md` (grandparent pick-up roster in the handoff note) · `trading-finance` `income-tax-th` (if installed) · `trading-finance` `budget-and-debt` (if installed) · `family-legal`
+part `family-week` (lunch boxes) · `elder-care.md` (grandparent pick-up roster in the handoff note) · `trading-finance` `income-tax-th` (if installed) · `trading-finance` `budget-and-debt` (if installed) · `family-legal`
 
 
 ## reference: law-and-vaccines.md
@@ -297,7 +303,7 @@ General information, not veterinary or legal advice. The vet decides vaccines an
 - A Thai family keeps a dog or cat and wants a vaccine calendar, a record, a vet-visit checklist or a yearly budget.
 - The user asks what the law requires (rabies vaccine, registration, microchip) or what vaccine schedule to ask the vet about.
 
-Not for: diagnosis or treatment → the vet · pest treatment safe for pets → `home-upkeep` (ask the contractor) · foods toxic to pets (chocolate, grapes, onion, garlic, xylitol) → `family-week`.
+Not for: diagnosis or treatment → the vet · pest treatment safe for pets → `home-upkeep` (ask the contractor) · foods toxic to pets (chocolate, grapes, onion, garlic, xylitol) → part `family-week`.
 
 ## Steps
 1. **Law and schedule questions.** Only the rabies vaccine is required by law (พ.ร.บ.โรคพิษสุนัขบ้า พ.ศ. 2535); everything else is good practice. Open [`law-and-vaccines.md`](law-and-vaccines.md) before quoting the law, registration, microchip rules, or the vaccine schedule. Bangkok's new animal-keeping bylaw has a postponed start date: look up the start date, caps and fines live (WebSearch/WebFetch) before quoting; if the page will not open, mark the value (รอยืนยัน).

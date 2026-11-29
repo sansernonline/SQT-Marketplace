@@ -80,4 +80,4 @@ For planning which parent claims which child, and the full list, use `trading-fi
 
 ## Related
 
-`family-week` (lunch boxes) · `elder-care.md` (grandparent pick-up roster in the handoff note) · `trading-finance` `income-tax-th` (if installed) · `trading-finance` `budget-and-debt` (if installed) · `family-legal`
+part `family-week` (lunch boxes) · `elder-care.md` (grandparent pick-up roster in the handoff note) · `trading-finance` `income-tax-th` (if installed) · `trading-finance` `budget-and-debt` (if installed) · `family-legal`

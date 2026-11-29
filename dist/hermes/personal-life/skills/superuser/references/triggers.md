@@ -24,7 +24,7 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 | About to travel | `travel-prep` |
 | Password or 2FA hacked, scammed | `digital-hygiene` |
 | Has to write an awkward message | `human-writing/polite-message-th-en` (superuser) |
-| Gifts | `family-week` |
+| Gifts | `family-care` part `family-week` |
 | Big decision · setting a goal | `goals-and-decisions` |
 
 ## Home and family
@@ -35,7 +35,7 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 | Seasonal home care · comparing contractor prices | `home-upkeep` |
 | Car tax, compulsory insurance (พ.ร.บ.), inspection, driving licence · comparing 5-year cost before buying a car | `home-upkeep` |
 | Moving house · moving house registration · closing or transferring electricity and water accounts, getting the deposit back · notifying a new address · returning a rented room and claiming the deposit | `home-upkeep` + agent `home-manager` · documents and due dates → `family-legal` + agent `doc-caretaker` |
-| Meal menus and shopping lists | `family-week` + agent `family-planner` |
+| Meal menus and shopping lists | `family-care` part `family-week` + agent `family-planner` |
 | Child's school work | `family-care` |
 | Caring for elderly parents · elderly entitlements | `family-care` |
 | Pets | `family-care` |
@@ -90,7 +90,7 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 | `health-admin` | Plan the annual health check | `health-admin` |
 | `goals-and-decisions` | Record a big decision | `goals-and-decisions` |
 | `health-admin` | Prepare to see a doctor | `health-admin` |
-| `family-week` | Plan the family's week | `family-week` · `family-care` |
+| `family-week` | Plan the family's week | `family-care` |
 | `job-search` | Prepare for one round of job interview | `job-search` |
 | `learning-path` | Learn a technology through milestones from real work | `learning-path` |
 | `home-upkeep` | 12-month home care schedule · compare contractor prices | `home-upkeep` |

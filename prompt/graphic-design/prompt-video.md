@@ -16,7 +16,7 @@
 
 **ขอบเขต:** ไม่ลอกโลโก้ ตัวการ์ตูน หรืองานที่มีเจ้าของ · ขนาดและ safe zone ของแต่ละแพลตฟอร์มตรวจกับหน้า help ของแพลตฟอร์มรอบนี้ ติดวันที่ · การสร้างภาพหรือวิดีโอด้วยเครื่องมือที่เสียเงิน การโพสต์ และการลบไฟล์ต้นฉบับ อยู่ใน "รออนุมัติ" · ไม่มี plugin สร้างภาพหรือวิดีโอติดตั้ง → ส่ง brief และ prompt พร้อมวาง แทนการสร้างเอง
 
-**ภาษาและไฟล์:** เขียนตาม `human-writing` · โครงโฟลเดอร์ตาม `asset-organize` (`00-brand-kit/` · `01-masters/` · `02-exports/` · `03-source-media/` · `04-archive/`) · ชื่อไฟล์ตามที่ skill กำหนด (เช่น `briefs/<asset-name>.md` · `02-exports/<campaign>/asset-matrix.md`)
+**ภาษาและไฟล์:** เขียนตาม `human-writing` · โครงโฟลเดอร์ตาม `brand-kit` `references/file-organize.md` (`00-brand-kit/` · `01-masters/` · `02-exports/` · `03-source-media/` · `04-archive/`) · ชื่อไฟล์ตามที่ skill กำหนด (เช่น `briefs/<asset-name>.md` · `02-exports/<campaign>/asset-matrix.md`)
 
 | # | งาน | playbook | ได้ไฟล์ |
 |---|---|---|---|
@@ -29,7 +29,7 @@
 
 ## 1. วิดีโอสั้นและ motion
 
-playbook `video` · agent `social-creator` · skill `video-script-to-clip` · `motion-basics`
+playbook `video` · agent `social-creator` · skill `video-script` (`references/clip-script.md`) · `video-editing` (`references/motion.md`)
 **ผลลัพธ์:** `briefs/<clip>-script.md` (บท + shot list) · `briefs/<clip>-shot-<N>.md` · **รออนุมัติ:** สร้างคลิปด้วยเครื่องมือที่เสียเงิน · โพสต์
 
 ### ข้อมูล (ผู้ใช้กรอก)
@@ -53,7 +53,7 @@ playbook `video` · agent `social-creator` · skill `video-script-to-clip` · `m
 
 ## 2. โลโก้เคลื่อนไหว · intro และ outro ของคลิป
 
-playbook `video` (ขั้น 3–5: จังหวะ motion · brief · ตรวจ — ข้าม hook และ shot list ยาวเพราะเป็นช่วงสั้นช่วงเดียว) · agent `social-creator` · skill `motion-basics` · `brand-kit`
+playbook `video` (ขั้น 3–5: จังหวะ motion · brief · ตรวจ — ข้าม hook และ shot list ยาวเพราะเป็นช่วงสั้นช่วงเดียว) · agent `social-creator` · skill `video-editing` (`references/motion.md`) · `brand-kit`
 **ผลลัพธ์:** `briefs/logo-motion-spec.md` (แนวเคลื่อนไหว · ตารางจังหวะ · brief) · **รออนุมัติ:** สร้างด้วยเครื่องมือที่เสียเงิน
 
 ### ข้อมูล (ผู้ใช้กรอก)
@@ -68,7 +68,7 @@ playbook `video` (ขั้น 3–5: จังหวะ motion · brief · ต�
 ### ต้องมีในผลงาน
 
 1. แนวเคลื่อนไหว 2–3 แบบที่เข้ากับบุคลิกแบรนด์ แล้วเลือก 1 พร้อมเหตุผล
-2. ตารางจังหวะ: ช่วง · มิลลิวินาที · สิ่งที่ขยับ · เส้น easing ตาม `motion-basics`
+2. ตารางจังหวะ: ช่วง · มิลลิวินาที · สิ่งที่ขยับ · เส้น easing ตาม `video-editing` `references/motion.md`
 3. เฟรมสุดท้ายเป็นโลโก้ตามกฎใน brand kit (ระยะเว้น · ขนาด · สี) ค้างนานพอให้อ่านทัน
 4. 2 ความยาว: แบบเต็มสำหรับต้นหรือท้ายคลิป และแบบสั้นสำหรับ story หรือ Shorts
 5. brief พร้อมส่งเครื่องมือสร้างวิดีโอ หรือขั้นตอนทำในแอปตัดต่อที่ผู้ใช้มี

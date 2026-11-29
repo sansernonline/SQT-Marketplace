@@ -81,7 +81,7 @@ agent `qa-tester` + `solution-architect` · skill `test-automation` · `code-cra
 
 ## 2. test case จากพฤติกรรมของแอปจริง
 
-agent `qa-tester` · skill `qa-docs` · `test-automation` · test case เกิน 100 ข้อ ทำเพิ่มเป็น .xlsx ด้วย skill `xlsx`
+agent `qa-tester` · skill `qa-docs` · `test-automation` · test case เกิน 100 ข้อ ทำเพิ่มเป็น .xlsx ด้วย skill `anthropic-skills:xlsx`
 **ต้องมีก่อน:** `docs/test-automation-plan.md`
 **ผลลัพธ์:** `qa/<รหัส>-test-cases.md` รหัสและช่องตาม `qa-docs` (`TC-<โมดูล>-NNN`) · ข้อที่มีขั้นเดียวรวมเป็นตารางต่อ flow ได้ (รหัส · ชนิด · ขั้นตอน · ผลที่คาด · ป้าย) · ใช้บล็อกเต็มเฉพาะข้อที่มีหลายขั้น — **ไม่แก้โค้ด**
 

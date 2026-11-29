@@ -1,5 +1,9 @@
 # Changelog — superuser
 
+## 4.10.1 — 2026-11-29
+
+- `human-writing` หัวข้อ 4: งบความยาวคำตอบในแชต (ไม่เกิน 5 บรรทัด · รายงานงานเสร็จไม่เกิน 6 · ร่างแล้วตัดครึ่ง) ย้ายมาจาก `lean-reply` ที่ยุบไปแล้ว · ตารางเทียบนับเป็น 1 บรรทัด และกฎหัวข้อตัวหนากับคำตอบยาวเกิน 1 จอใช้เฉพาะตอนที่งบอนุญาตให้ยาว (ผู้ตรวจ PR #170 พบว่าขัดกัน) (เจ้าของสั่ง 2026-11-29 "ลดคำตอบลง 50% ตอบแค่ที่จำเป็น")
+
 ## 4.10.0 — 2026-11-29
 
 - เติมแถว P2 ของ gap audit 2026-11-29: เพิ่มหลักคิด `work-principles/references/delegate-and-verify.md` และ `safe-agent-work.md` (ลงตารางใน `work-principles/SKILL.md` และแก้แถว Team work) · `learn-loop/parts/owner-style-capture/references/claude-md.md` (จัด CLAUDE.md และ memory) · `skill-authoring/references/scripts-for-agents.md` (ออกแบบ output สคริปต์ให้โมเดลอ่าน) พร้อมบรรทัดชี้ใน `skill-authoring/SKILL.md` ขั้น 3 · ทุกไฟล์ตรวจแหล่ง 2026-11-29

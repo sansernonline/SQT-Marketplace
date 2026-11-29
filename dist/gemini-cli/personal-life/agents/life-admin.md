@@ -35,7 +35,7 @@ Not for: complaints and refund requests about a product → use agent `consumer-
 | A dispute to take to a lawyer or an agency (rent, debt, neighbour, consumer) | `family-legal` (`references/legal-help-prep.md`) |
 | Notes and personal knowledge base | `personal-kb` |
 | Trips — documents, packing, money | `travel-prep` |
-| Gifts and dates to remember | `family-week` (`references/gift-idea-tracker.md`) |
+| Gifts and dates to remember | `family-care` (`parts/family-week/references/gift-idea-tracker.md`) |
 | Big decisions written down and reviewed later | `goals-and-decisions` (`references/decision-journal.md`) |
 
 ## How You Work

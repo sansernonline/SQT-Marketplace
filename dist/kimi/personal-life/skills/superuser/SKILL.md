@@ -245,7 +245,7 @@ A summary is always shorter than the original. If the user still has to go back 
 | criterion | passes when | skill |
 |---|---|---|
 | **Figures and dates from the real thing** | amounts, due dates and plate numbers are copied from the bill, registration book or quote · estimates labelled `อนุมาน` | `home-upkeep` part `household-money` · `home-upkeep` |
-| **Owner and date** | every task has a due date and an owner · a reminder is set | `home-upkeep` · `family-week` |
+| **Owner and date** | every task has a due date and an owner · a reminder is set | `home-upkeep` · `family-care` |
 | **Shareable** | a table or checklist reads easily on a phone and can go straight into the family group chat | every skill |
 
 Government entitlements and rates change often. Check the official website every time they are used.

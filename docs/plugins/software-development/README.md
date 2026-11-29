@@ -4,7 +4,7 @@
 
 ทีมซอฟต์แวร์ครบชุด ตั้งแต่โจทย์จนส่งมอบ
 
-agent 38 · skill 58 (ของ plugin 45 · ของกลางจาก superuser 13) · คำสั่ง 2 · playbook 19 · ส่งงานต่อให้ —
+agent 38 · skill 55 (ของ plugin 43 · ของกลางจาก superuser 12) · คำสั่ง 1 · playbook 20 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/software-development/`](../../../plugins/software-development/)
 
@@ -53,6 +53,7 @@ agent 38 · skill 58 (ของ plugin 45 · ของกลางจาก supe
 | `team-project` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 9 |
 | [`unattended-run`](#pb-unattended-run) | ปล่อยให้ทำเองยาว ๆ | 7 |
 | [`visual-parity`](#pb-visual-parity) | ทำหน้าจอให้ตรงต้นแบบ | 9 |
+| `vulnerability-response` | a known vulnerability arrived: judge it, fix it, ship it, tell people | 10 |
 
 <a id="pb-ai-feature"></a>
 

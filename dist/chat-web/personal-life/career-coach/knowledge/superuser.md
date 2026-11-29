@@ -244,7 +244,7 @@ A summary is always shorter than the original. If the user still has to go back 
 | criterion | passes when | skill |
 |---|---|---|
 | **Figures and dates from the real thing** | amounts, due dates and plate numbers are copied from the bill, registration book or quote · estimates labelled `อนุมาน` | `home-upkeep` part `household-money` · `home-upkeep` |
-| **Owner and date** | every task has a due date and an owner · a reminder is set | `home-upkeep` · `family-week` |
+| **Owner and date** | every task has a due date and an owner · a reminder is set | `home-upkeep` · `family-care` |
 | **Shareable** | a table or checklist reads easily on a phone and can go straight into the family group chat | every skill |
 
 Government entitlements and rates change often. Check the official website every time they are used.
@@ -904,12 +904,12 @@ The register covers every category, every row has a storage place and an expiry 
 
 Use when: planning next week's meals, shopping list, school tasks, appointments for older adults, and pet care
 Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/family-home.md`](../../life-principles/references/family-home.md)
-Main skills: `family-week` (`references/weekly-plan-template.md` · `references/meal-plan-grocery.md`) for the menu and schedule · `family-care` (`references/kids-school.md` · `references/elder-care.md` · `references/pet-care.md`) for school, older-adult and pet tasks · agent `family-planner`
+Main skills: `family-care` part `family-week` (`parts/family-week/references/weekly-plan-template.md` · `parts/family-week/references/meal-plan-grocery.md`) for the menu and schedule · `family-care` (`references/kids-school.md` · `references/elder-care.md` · `references/pet-care.md`) for school, older-adult and pet tasks · agent `family-planner`
 
 ## ขั้นตอน · Steps (copy into the todo as written)
 
 1. Open the principle file [`references/family-home.md`](../../life-principles/references/family-home.md) first. Collect the week's information: family members, budget per head, appointments, school tasks, medicines, pet vaccines that are almost due · ใคร: หัวหน้าทีม
-2. Plan the menu and shopping list per `family-week` within the budget, and think about the food that children and older adults need · ใคร: `family-planner` ตัวใหม่
+2. Plan the menu and shopping list per `family-care` (`parts/family-week/references/meal-plan-grocery.md`) within the budget, and think about the food that children and older adults need · ใคร: `family-planner` ตัวใหม่
 3. Put the school tasks, appointments for older adults, medicines, and pet tasks into the same schedule per `family-care` · ใคร: `family-planner` ตัวใหม่
 4. Check (ตรวจ) that every task has a day, a time, and a person responsible, and that the total of the shopping list stays within the budget (ตัดสินผลตาม [`references/family-home.md`](../../life-principles/references/family-home.md)) · ใคร: `reviewer` ตัวใหม่
 
@@ -1842,7 +1842,7 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 | About to travel | `travel-prep` |
 | Password or 2FA hacked, scammed | `digital-hygiene` |
 | Has to write an awkward message | `human-writing/polite-message-th-en` (superuser) |
-| Gifts | `family-week` |
+| Gifts | `family-care` part `family-week` |
 | Big decision · setting a goal | `goals-and-decisions` |
 
 ## Home and family
@@ -1853,7 +1853,7 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 | Seasonal home care · comparing contractor prices | `home-upkeep` |
 | Car tax, compulsory insurance (พ.ร.บ.), inspection, driving licence · comparing 5-year cost before buying a car | `home-upkeep` |
 | Moving house · moving house registration · closing or transferring electricity and water accounts, getting the deposit back · notifying a new address · returning a rented room and claiming the deposit | `home-upkeep` + agent `home-manager` · documents and due dates → `family-legal` + agent `doc-caretaker` |
-| Meal menus and shopping lists | `family-week` + agent `family-planner` |
+| Meal menus and shopping lists | `family-care` part `family-week` + agent `family-planner` |
 | Child's school work | `family-care` |
 | Caring for elderly parents · elderly entitlements | `family-care` |
 | Pets | `family-care` |
@@ -1908,7 +1908,7 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 | `health-admin` | Plan the annual health check | `health-admin` |
 | `goals-and-decisions` | Record a big decision | `goals-and-decisions` |
 | `health-admin` | Prepare to see a doctor | `health-admin` |
-| `family-week` | Plan the family's week | `family-week` · `family-care` |
+| `family-week` | Plan the family's week | `family-care` |
 | `job-search` | Prepare for one round of job interview | `job-search` |
 | `learning-path` | Learn a technology through milestones from real work | `learning-path` |
 | `home-upkeep` | 12-month home care schedule · compare contractor prices | `home-upkeep` |

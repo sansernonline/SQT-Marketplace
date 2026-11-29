@@ -4,7 +4,7 @@
 
 ขายออนไลน์ ซื้ออย่างมั่นใจ และงานหลังบ้านบริษัทไทย
 
-agent 8 · skill 26 (ของ plugin 13 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 18 · ส่งงานต่อให้ —
+agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก superuser 12) · คำสั่ง 0 · playbook 19 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/e-commerce/`](../../../plugins/e-commerce/)
 
@@ -35,6 +35,7 @@ agent 8 · skill 26 (ของ plugin 13 · ของกลางจาก super
 | playbook | ทำอะไร | ขั้น |
 |---|---|---|
 | [`business-doc`](#pb-business-doc) | ร่างเอกสารธุรกิจ | 5 |
+| `business-launch` | open a new shop, from registration to the first listing | 8 |
 | [`buy-decision`](#pb-buy-decision) | ตัดสินใจซื้อของ | 6 |
 | [`complaint`](#pb-complaint) | ร้องเรียนร้านค้า | 6 |
 | [`customer-issue`](#pb-customer-issue) | แก้ปัญหาลูกค้าและรีวิว | 5 |
