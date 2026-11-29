@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- แถบล่าง: คำอธิบายเป็นภาษาอังกฤษทั้งหมด (`5h` · `week` · `reset` · `background` · `12m` · `1h 10m`) · branch มี `git:` นำหน้า ให้รู้ว่าเป็น branch ไม่ใช่โฟลเดอร์ (ผู้ใช้ขอ 2026-11-29)
+
 - แถบล่าง: เปลี่ยนคำ "บริบท" เป็น `context` และแสดง token ที่ใช้/ขนาดหน้าต่าง เช่น `context 34% (69k/200k)` · log เพิ่ม `context_tokens` `context_size` (ผู้ใช้ขอ 2026-11-29)
 
 - ติดตั้งแถบล่างบนเครื่องใหม่ด้วยคำสั่งเดียว: `scripts/install/install-statusline.mjs` คัดลอกตัวเรียกและตั้ง `statusLine` ใน `settings.json` (สำรองก่อน · ไม่ทับ status line ของคนอื่น เว้นแต่ `--force`) · `install-global-rules` เรียกให้เอง · test 7 ข้อ
