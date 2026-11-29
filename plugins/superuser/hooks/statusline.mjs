@@ -23,7 +23,7 @@ const TEAM_DIRS = [join(".claude", "superuser"), ".superuser"];
 const pad = (n) => String(n).padStart(2, "0");
 export const localDay = (t) => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const hhmm = (sec) => { const d = new Date(sec * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-export const fmtMin = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? `${m} นาที` : `${Math.floor(m / 60)} ชม. ${m % 60} นาที`; };
+export const fmtMin = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`; };
 // สีตามระดับ: < 70 ปกติ · 70–89 เหลือง · ≥ 90 แดง
 const tint = (pct, s) => (pct >= 90 ? `\x1b[31m${s}\x1b[0m` : pct >= 70 ? `\x1b[33m${s}\x1b[0m` : s);
 const num = (x) => (x == null || Number.isNaN(Number(x)) ? null : Number(x));
@@ -52,7 +52,7 @@ export function runningWorkers(runs, session, now) {
     && now - Date.parse(r.ts) <= RUNNING_WINDOW_H * 3600000
     && !done.has(r.tool_use_id) && !done.has(r.spawned_id)
     && (!r.tool_use_id || (!seen.has(r.tool_use_id) && seen.add(r.tool_use_id))))
-    .map((r) => ({ name: r.description || r.role || "งาน", role: r.role ?? null, model: r.resolved_model ?? r.model ?? null, minutes: Math.round((now - Date.parse(r.ts)) / 60000) }));
+    .map((r) => ({ name: r.description || r.role || "task", role: r.role ?? null, model: r.resolved_model ?? r.model ?? null, minutes: Math.round((now - Date.parse(r.ts)) / 60000) }));
 }
 
 function readRuns(teamDir, now) {
@@ -84,22 +84,22 @@ export function render(input, { now = Date.now(), workers = [], branch = null } 
   if (model) parts.push(input.effort?.level ? `${model} (${input.effort.level})` : model);
   const dir = String(input.workspace?.current_dir ?? input.cwd ?? "").split(/[\\/]/).filter(Boolean).at(-1);
   if (dir) parts.push(dir);
-  if (branch) parts.push(`${branch.name}${branch.dirty ? "*" : ""}`);
+  if (branch) parts.push(`git:${branch.name}${branch.dirty ? "*" : ""}`);
   const ctx = num(input.context_window?.used_percentage);
   if (ctx != null) {
     const { used, size } = contextTokens(input);
     parts.push(tint(ctx, `context ${Math.round(ctx)}%${used != null ? ` (${fmtK(used)}/${fmtK(size)})` : ""}`));
   }
-  for (const [label, w] of [["5 ชม.", input.rate_limits?.five_hour], ["สัปดาห์", input.rate_limits?.seven_day]]) {
+  for (const [label, w] of [["5h", input.rate_limits?.five_hour], ["week", input.rate_limits?.seven_day]]) {
     const used = num(w?.used_percentage);
     if (used == null) continue;
-    const reset = w.resets_at && w.resets_at * 1000 > now ? ` รีเซ็ต ${hhmm(w.resets_at)}` : "";
+    const reset = w.resets_at && w.resets_at * 1000 > now ? ` reset ${hhmm(w.resets_at)}` : "";
     parts.push(tint(used, `${label} ${Math.round(used)}%${reset}`));
   }
   const lines = [parts.join(" · ")];
   if (workers.length) {
     const shown = workers.slice(0, 3).map((w) => `${w.name} (${fmtMin(w.minutes * 60000)})`).join(" · ");
-    lines.push(`เบื้องหลัง ${workers.length} งาน: ${shown}${workers.length > 3 ? ` +${workers.length - 3}` : ""}`);
+    lines.push(`background ${workers.length}: ${shown}${workers.length > 3 ? ` +${workers.length - 3}` : ""}`);
   }
   return lines.filter(Boolean).join("\n");
 }

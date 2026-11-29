@@ -20,7 +20,7 @@ const run = (id, extra = {}) => ({ ts: "2026-11-28T23:38:00+07:00", session: "0a
 
 test("บรรทัด 1 ครบทุกช่อง และเวลารีเซ็ตเป็นเวลาไทย", () => {
   const out = plain(render(input, { now, branch: { name: "main", dirty: true } }));
-  assert.equal(out, "Opus 5.5 (high) · Quanton · main* · context 34% (69k/200k) · 5 ชม. 7% รีเซ็ต 03:50 · สัปดาห์ 96% รีเซ็ต 03:00");
+  assert.equal(out, "Opus 5.5 (high) · Quanton · git:main* · context 34% (69k/200k) · 5h 7% reset 03:50 · week 96% reset 03:00");
 });
 
 test("context: ไม่มีขนาดหน้าต่างแสดงแค่ % · หน้าต่าง 1M แสดงเป็น M", () => {
@@ -29,15 +29,15 @@ test("context: ไม่มีขนาดหน้าต่างแสดง�
 });
 
 test("โควตา ≥ 90% เป็นสีแดง · 70–89% เหลือง", () => {
-  assert.match(render(input, { now }), /\x1b\[31mสัปดาห์ 96%/);
+  assert.match(render(input, { now }), /\x1b\[31mweek 96%/);
   const mid = { ...input, rate_limits: { five_hour: { used_percentage: 75 } } };
-  assert.match(render(mid, { now }), /\x1b\[33m5 ชม\. 75%\x1b\[0m/);
+  assert.match(render(mid, { now }), /\x1b\[33m5h 75%\x1b\[0m/);
 });
 
 test("ไม่มีข้อมูล = ไม่ล้ม · เวลารีเซ็ตที่ผ่านไปแล้วไม่แสดง", () => {
   assert.equal(render({}, { now }), "");
   const old = { rate_limits: { five_hour: { used_percentage: 5, resets_at: sec("2026-11-28T10:00:00Z") } } };
-  assert.equal(plain(render(old, { now })), "5 ชม. 5%");
+  assert.equal(plain(render(old, { now })), "5h 5%");
 });
 
 test("งานเบื้องหลัง: ตัดงานที่ส่งกลับแล้ว แชตอื่น และงานเก่าเกิน 6 ชม.", () => {
@@ -46,7 +46,7 @@ test("งานเบื้องหลัง: ตัดงานที่ส่
   const w = runningWorkers(runs, "0a0d4022", now);
   assert.deepEqual(w.map((x) => x.name), ["งาน a"]);
   assert.equal(w[0].minutes, 12);
-  assert.equal(plain(render(input, { now, workers: w }).split("\n")[1]), "เบื้องหลัง 1 งาน: งาน a (12 นาที)");
+  assert.equal(plain(render(input, { now, workers: w }).split("\n")[1]), "background 1: งาน a (12m)");
 });
 
 test("งานที่ไม่มี tool_use_id นับแยกกัน ไม่รวมเป็นงานเดียว", () => {
@@ -56,7 +56,7 @@ test("งานที่ไม่มี tool_use_id นับแยกกัน 
 
 test("เกิน 3 งานแสดง +N", () => {
   const w = ["a", "b", "c", "d", "e"].map((n) => ({ name: n, minutes: 70 }));
-  assert.equal(render(input, { now, workers: w }).split("\n")[1],"เบื้องหลัง 5 งาน: a (1 ชม. 10 นาที) · b (1 ชม. 10 นาที) · c (1 ชม. 10 นาที) +2");
+  assert.equal(render(input, { now, workers: w }).split("\n")[1],"background 5: a (1h 10m) · b (1h 10m) · c (1h 10m) +2");
 });
 
 test("snapshot มีช่องคงที่ให้ dashboard", () => {
