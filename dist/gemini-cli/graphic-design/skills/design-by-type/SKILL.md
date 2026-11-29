@@ -50,7 +50,8 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 
 ## Check before done
 - The type file was opened and its check list passed on every PNG.
-- Every direction lists 2–3 references with link, popularity number and date, and what came from each.- The 2-line project read exists and the style fits the project, not only the owner's taste.
+- Every direction lists 2–3 references with link, popularity number and date, and what came from each.
+- The 2-line project read exists and the style fits the project, not only the owner's taste.
 - Stiffness check passed; the `ด่านก่อนลงมือ:` line is complete.
 
 ## References
