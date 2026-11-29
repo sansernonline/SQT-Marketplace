@@ -20,7 +20,7 @@ const run = (id, extra = {}) => ({ ts: "2026-11-28T23:38:00+07:00", session: "0a
 
 test("บรรทัด 1 ครบทุกช่อง และเวลารีเซ็ตเป็นเวลาไทย", () => {
   const out = plain(render(input, { now, branch: { name: "main", dirty: true } }));
-  assert.equal(out, "Opus 5.5 (high) · /Quanton:main* · context 34% (69k/200k) · 5h 7% reset 03:50 · week 96% reset 03:00");
+  assert.equal(out, "Opus 5.5 (high) · /Quanton:main* · context 34% (69k/200k) · 5h 7% (reset 03:50) · week 96% (reset 03:00)");
 });
 
 test("โฟลเดอร์ไม่มี git แสดงแค่ /<โฟลเดอร์>", () => {
