@@ -20,7 +20,7 @@ const run = (id, extra = {}) => ({ ts: "2026-11-28T23:38:00+07:00", session: "0a
 
 test("บรรทัด 1 ครบทุกช่อง และเวลารีเซ็ตเป็นเวลาไทย", () => {
   const out = plain(render(input, { now, branch: { name: "main", dirty: true } }));
-  assert.equal(out, "Opus 5.5 (high) · /Quanton:main* · context 34% (69k/200k) · 5h 7% (reset 03:50) · week 96% (reset 03:00)");
+  assert.equal(out, "Opus 5.5 (high) · /Quanton :main* · context 34% (69k/200k) · 5h 7% (reset 03:50) · week 96% (reset 03:00)");
 });
 
 test("โฟลเดอร์ไม่มี git แสดงแค่ /<โฟลเดอร์>", () => {
@@ -56,6 +56,14 @@ test("งานเบื้องหลัง: ตัดงานที่ส่
 test("งานที่ไม่มี tool_use_id นับแยกกัน ไม่รวมเป็นงานเดียว", () => {
   const w = runningWorkers([run(null, { description: "x" }), run(null, { description: "y" })], "0a0d4022", now);
   assert.deepEqual(w.map((x) => x.name), ["x", "y"]);
+});
+
+test("คำสั่ง shell เบื้องหลังแสดงพร้อม $ · จบแล้วหายไป", () => {
+  const sh = (id, d) => ({ ts: "2026-11-28T23:30:00+07:00", session: "0a0d4022", event: "shell", tool_use_id: id, description: d, async: true });
+  const runs = [run("a"), sh("s1", "วัดฐาน v0"), sh("s2", "build"), { event: "result", tool_use_id: "s2" }];
+  const w = runningWorkers(runs, "0a0d4022", now);
+  assert.deepEqual(w.map((x) => [x.name, x.role]), [["งาน a", "worker"], ["วัดฐาน v0", "shell"]]);
+  assert.equal(plain(render(input, { now, workers: w }).split("\n")[1]), "background 2: งาน a (12m) · $ วัดฐาน v0 (20m)");
 });
 
 test("เกิน 3 งานแสดง +N", () => {
