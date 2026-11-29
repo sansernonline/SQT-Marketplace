@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.5.0 — 2026-11-29
+
+- เพิ่ม `qa-docs/references/uat-and-handover.md` (UAT · เกณฑ์รับงาน · เอกสารส่งมอบ · อบรมผู้ใช้) · `code-craft/references/tech-debt-register.md` · `security-gate/references/license-check.md` (license ของ dependency · SBOM) · playbook `vulnerability-response`
+
 ## 4.4.0 — 2026-11-29
 
 - เพิ่ม `incidents-and-monitoring/references/backup-and-restore.md` (RPO/RTO · 3-2-1 · ซ้อม restore) และ `product-planning/references/estimate-and-quote.md` (ประเมินแบบช่วง · fixed price กับ T&M · change request)

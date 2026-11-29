@@ -85,4 +85,5 @@ Put several companies in `companies` and a `screen` (`maxPE` · `minROE` · `max
 ## References
 
 - [`references/worked-example.md`](references/worked-example.md) — open for a model run with figures and reading
+- [`references/valuation.md`](references/valuation.md) — open when asked for a fair-value range, P/BV, EV/EBITDA, DCF or the dividend discount model
 - [`references/sources.md`](references/sources.md) — sources and check dates

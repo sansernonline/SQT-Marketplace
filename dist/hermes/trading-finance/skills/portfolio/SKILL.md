@@ -14,6 +14,7 @@ description: Use when checking the portfolio, dividends, DCA or rebalancing
 | "How is the portfolio doing?" (honest snapshot of value, weight and gain) | [references/portfolio-snapshot.md](references/portfolio-snapshot.md) |
 | Setting up monthly DCA, or rebalancing the mix | [references/rebalance-and-dca.md](references/rebalance-and-dca.md) |
 | Dividend income, XD dates or yield | [references/dividend-tracker.md](references/dividend-tracker.md) |
+| Buying US or foreign shares and ETFs, W-8BEN, US tax on dividends | [references/foreign-investing.md](references/foreign-investing.md) |
 
 Templates: [references/snapshot-template.md](references/snapshot-template.md), [references/dividend-template.md](references/dividend-template.md). Worked examples: [references/worked-example.md](references/worked-example.md), [references/dca-example.md](references/dca-example.md), [references/rebalance-example.md](references/rebalance-example.md). Script: `scripts/money-calc.mjs`.
 

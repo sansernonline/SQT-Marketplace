@@ -17,6 +17,8 @@ argument-hint: '<checkup|doctor|medicine|sleep|exercise> [age, scheme or reason]
 | "Build a daily medicine schedule from my prescription" | [`references/medication-schedule.md`](references/medication-schedule.md) |
 | "I sleep badly, help me keep a sleep diary" | [`references/sleep-log.md`](references/sleep-log.md) |
 | "I want to start or restart regular exercise" | [`references/exercise-plan.md`](references/exercise-plan.md) |
+| "Which scheme covers me? How do I change my บัตรทอง or social security hospital?" | [`references/health-scheme-rights.md`](references/health-scheme-rights.md) |
+| "I'm stressed or burnt out, where do I get help or book a doctor?" | [`references/mental-wellbeing-admin.md`](references/mental-wellbeing-admin.md) |
 
 The lab results tracker is in `references/results-tracker.md`. The emergency card is in `references/emergency-card.md`.
 

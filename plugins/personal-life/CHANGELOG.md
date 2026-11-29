@@ -1,5 +1,9 @@
 # Changelog — personal-life
 
+## 0.33.0 — 2026-11-29
+
+- reference ใหม่ 5 ไฟล์ (P2 จากผลตรวจช่องว่าง 2026-11-29): `health-admin` health-scheme-rights และ mental-wellbeing-admin · `family-legal` life-event-update-list · `home-upkeep` home-owner-paperwork · `digital-hygiene` digital-legacy · estate-checklist เพิ่มบรรทัดบัญชีดิจิทัล · ภาษีที่ดิน ขั้นตอนกรมการปกครอง ประกันสังคม และ Facebook ยังรอยืนยัน
+
 ## 0.32.0 — 2026-11-29
 
 - ยุบ `household-money` เข้า `home-upkeep/parts/household-money` (skill 18 → 17) · คำสั่ง `/household-money` ใช้ไม่ได้แล้ว เรียกผ่าน home-upkeep (ผู้ใช้สั่ง 2026-11-29)

@@ -1,5 +1,9 @@
 # Changelog — trading-finance
 
+## 0.29.0 — 2026-11-29
+
+- เพิ่ม reference 5 ไฟล์ (P2): `trade-journal/references/mt-statement-import.md` (export ประวัติ MT4/MT5 เป็นแถวสมุดเทรด) · `market-watch/references/fx-macro-calendar.md` (FOMC · NFP · CPI · กนง. พร้อมวันที่และเวลาไทย) · `portfolio/references/foreign-investing.md` (หุ้นและ ETF ต่างประเทศ · W-8BEN · ภาษีเงินปันผลสหรัฐ 15% ตามอนุสัญญาไทย–สหรัฐ) · `position-sizing/references/tfex-futures.md` (จำนวนสัญญาจากตัวคูณและ margin · ตัวเลข TFEX ยังรอยืนยัน) · `stock-fundamentals/references/valuation.md` (P/BV · EV/EBITDA · DDM · DCF แบบง่าย) · ชี้จาก SKILL.md ของแต่ละ skill
+
 ## 0.28.0 — 2026-11-29
 
 - FX/CFD: ใส่ผล research · กค 0811/757 ชี้ว่ากำไรค่าเงินเป็น 40(8) · ขาดทุนหักกลบในปีเดียวกันถ้าเป็น 40(8) · ประกาศ ธปท. ฉบับที่ 32 ข้อ 20/3(2) ให้ลงทุนอนุพันธ์ที่ไม่อ้างอิงเงินบาท แต่ขัดกับ FAQ ข้อ 7 · วงเงิน USD 5 ล้านไม่แยกตามความมั่งคั่ง

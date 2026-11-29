@@ -16,6 +16,7 @@ argument-hint: '<feature, user story or bug description>'
 | "Run these cases and show proof", screen recordings, a pass or fail report | [`references/test-evidence.md`](references/test-evidence.md) |
 | "Write up this bug", one defect for the team | [`references/bug-report-template.md`](references/bug-report-template.md) |
 | "Sort these bug reports", a pile of emails or issues to screen | [`references/bug-inbox-triage.md`](references/bug-inbox-triage.md) |
+| "Customer acceptance test", UAT, sign-off sheet, handover pack, user training | [`references/uat-and-handover.md`](references/uat-and-handover.md) |
 
 Other references: [`test-plan-template.md`](references/test-plan-template.md) · [`example-login.md`](references/example-login.md) · [`categories.md`](references/categories.md) · [`trustworthy-numbers.md`](references/trustworthy-numbers.md) · [`workbook-xlsx.md`](references/workbook-xlsx.md) for the Excel test workbook.
 

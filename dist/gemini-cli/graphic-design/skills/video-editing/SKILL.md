@@ -80,4 +80,5 @@ Open the full body in `references/` before doing either job; the hard rules are:
 ## References
 - [`references/loudness-and-slides.md`](references/loudness-and-slides.md) — open when picking a platform loudness target, when `slides_to_video.py` misbehaves, or to see the measured results
 - [`references/ffmpeg-recipes.md`](references/ffmpeg-recipes.md) — open when changing aspect ratio (filter strings) or tuning `silences.py` flags
+- [`references/asset-rights.md`](references/asset-rights.md) — open before a video or ad uses music, stock images, people or fonts you did not make: library per platform, Creative Commons, evidence folder
 - [`references/sources.md`](references/sources.md) — open when re-checking ffmpeg or platform loudness sources and their check dates

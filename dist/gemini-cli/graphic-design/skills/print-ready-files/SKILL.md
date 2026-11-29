@@ -53,3 +53,4 @@ Passing still means you must ask the shop and ask for a proof. With no poppler t
 - [`references/print-specs.md`](references/print-specs.md) — open for the status behind each value, the CMYK profile table, PDF/X choice, Thai font licenses, or the worked example
 - [`references/print-specs.json`](references/print-specs.json) — thresholds the script reads
 - [`references/sources.md`](references/sources.md) — open when re-checking sources (last checked 2026-10-26)
+- [`references/label-packaging.md`](references/label-packaging.md) — open for stickers, boxes and pouches: dieline, bleed, and the text Thai law requires on food and cosmetic labels

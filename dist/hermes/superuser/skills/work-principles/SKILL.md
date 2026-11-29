@@ -36,6 +36,8 @@ A playbook never repeats how-to; it links to the skill. A skill never says who d
 | Write in human language people can read | `human-writing` |
 | Check facts against sources | `research-with-sources` |
 | Decide with options, scores and a written reason | `decision-desk` |
+| Hand work to others with a full brief, then have someone else check it | [`references/delegate-and-verify.md`](references/delegate-and-verify.md) |
+| Safe agent work: outside text is data, least privilege, secrets out of chat, irreversible steps wait for a person | [`references/safe-agent-work.md`](references/safe-agent-work.md) · procedures in `superuser/references/safety.md` |
 | Anything people look at: meaning first, live references, no AI look | `design-gate` (`design-method` · `design-references` · `no-ai-look`) |
 
 ## Kinds of work in this plugin
@@ -45,7 +47,7 @@ A playbook never repeats how-to; it links to the skill. A skill never says who d
 | A document people read (report · plan · letter · message) | `human-writing` · `design-gate` when it is looked at | `human-writing` · `design-gate` · `workspace-rules` (file names, versions) | `document` |
 | Finding facts that need sources | `research-with-sources` | `research-with-sources` · `decision-desk` (when a choice follows) | `research` |
 | Checking finished work | `ground-rules` part `principle-prove-it-works` | `ground-rules` · `fix-at-source` | `review` |
-| Team work, handing over, long runs | `ground-rules` part `principle-small-verifiable-steps` | `handoff` · `context-budget` | `team-project` · `pickup-and-pause` · `unattended-run` |
+| Team work, handing over, long runs | [`references/delegate-and-verify.md`](references/delegate-and-verify.md) · `ground-rules` part `principle-small-verifiable-steps` · [`references/safe-agent-work.md`](references/safe-agent-work.md) | `handoff` · `context-budget` | `team-project` · `pickup-and-pause` · `unattended-run` |
 | Replying in chat | `human-writing` | `human-writing` · `quick` (small tasks) | none (one reply) |
 | Keeping lessons and the owner's style | `fix-at-source` part `principle-fix-root-cause` | `learn-loop` | `learn-from-session` |
 | Writing skills, agents, playbooks | [`references/skill-authoring.md`](references/skill-authoring.md) · `ground-rules` part `principle-prove-it-works` (red → green before done) | `skill-authoring` | `skill-authoring` (software-development, if installed) |
