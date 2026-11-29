@@ -1045,7 +1045,7 @@ export function quotaGate(ti = {}, left, runningK = 0) {
   if (need == null) return `Quota gate (SuperUser): the brief has no "ขนาด: Nk" line — ${where} · estimate the size of the piece (rough total tokens) and put it in the brief so the worker is sure to finish within the remaining quota`;
   const needK = (need / 1000) * left.safety;
   if (needK <= freeK) return "";
-  return `Quota gate (SuperUser): this piece is about ${k(need / 1000)}k × ${left.safety} = ${k(needK)}k but ${where} — the worker would run out of quota midway · pick 1 way: cut the piece to no more than ${k(freeK / left.safety)}k · wait (save the work per handoff section 5 "quota out" and set one wake-up at that reset) · or send it to another account (plan.mjs --accounts --quota of parallel-split-and-merge)`;
+  return `Quota gate (SuperUser): this piece is about ${k(need / 1000)}k × ${left.safety} = ${k(needK)}k but ${where} — the worker would run out of quota midway · pick 1 way: cut the piece to no more than ${k(freeK / left.safety)}k · wait (save the work per handoff section 5 "quota out" and set one wake-up at that reset) · or send it to another account (plan.mjs --accounts --quota of parallel-split-and-merge) · or do it yourself · resending it unchanged while the same workers still run fails again`;
 }
 function agentGate(input, teamDir) {
   if (input.agent_id || (teamDir && !moduleOn(teamDir, "dispatch_gate"))) return "";
