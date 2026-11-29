@@ -4,7 +4,7 @@ Marketplace สำหรับ Claude Code · **6 plugins** — ทีมพั�
 
 🔗 [sansernonline/SQT-Marketplace](https://github.com/sansernonline/SQT-Marketplace)
 
-**รวม 69 agents · 271 skills · 15 commands** — ตั้งแต่บริษัทซอฟต์แวร์ครบวงจร ไปจนถึงเทรดหุ้น งานไทย ซื้อขายออนไลน์ ชีวิตประจำวัน งานครีเอทีฟ และ reverse engineer
+**รวม 70 agents · 114 skills · 2 commands** — ตั้งแต่บริษัทซอฟต์แวร์ครบวงจร ไปจนถึงเทรดหุ้น งานไทย ซื้อขายออนไลน์ ชีวิตประจำวัน งานครีเอทีฟ และ reverse engineer
 
 ---
 
@@ -142,8 +142,8 @@ SQT-Marketplace/
 ├── plugins/
 │   └── software-development/
 │       ├── .claude-plugin/plugin.json
-│       ├── agents/     (42)
-│       ├── skills/     (114 skill + 29 คำสั่ง)
+│       ├── agents/     (38)
+│       ├── skills/     (44 skill + 1 คำสั่ง)
 │       └── (ไม่มี hooks/ · ใช้ของ plugin superuser ทาง dependencies)
 ├── dist/       ← สร้างจาก plugins/ ด้วย build-targets.mjs (ห้ามแก้มือ)
 ├── docs/

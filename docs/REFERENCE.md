@@ -659,8 +659,8 @@ SQT-Marketplace/
 │   └── software-development/
 │       ├── .claude-plugin/
 │       │   └── plugin.json
-│       ├── agents/         (41 files)
-│       ├── skills/         (110 skill + 29 คำสั่ง)
+│       ├── agents/         (38 files)
+│       ├── skills/         (44 skill + 1 คำสั่ง)
 │       └── (hook อยู่ใน plugins/superuser/hooks/)
 ├── docs/
 │   ├── INSTALL.md

@@ -421,6 +421,22 @@ function controlChars(rel, text) {
 // ---------------------------------------------------------------- self-test
 // กฎ: ตัวตรวจที่ไม่เคยเจออะไรเลย ต้องถือว่าพัง ไม่ใช่ผ่าน
 // self-test พิสูจน์ว่ากฎแต่ละข้อยัง "ยิงโดน" เป้าของมันจริง ไม่ได้เขียว ๆ ไปวัน ๆ
+/** ชื่อ skill เปล่าใน prompt ที่ไม่มีจริง · คืน [{ at, msg }] · ตัดโค้ดบล็อกออกก่อน */
+function badBareSkillRefs(text, skillExists, partExists) {
+  const out = [];
+  text.split('\n').forEach((line, i) => {
+    for (const m of line.matchAll(/`([a-z][a-z0-9-]+)` parts? `([a-z0-9-]+)`((?: · `[a-z0-9-]+`)*)/g)) {
+      const parts = [m[2], ...[...m[3].matchAll(/`([a-z0-9-]+)`/g)].map((x) => x[1])];
+      if (!skillExists(m[1])) out.push({ at: i + 1, msg: `ไม่มี skill \`${m[1]}\` — ถูกรวมหรือเปลี่ยนชื่อแล้ว ดู CHANGELOG ของ plugin` });
+      else if (!partExists(m[1], parts[0])) out.push({ at: i + 1, msg: `ไม่มี part \`${parts[0]}\` ใน skill \`${m[1]}\`` });
+    }
+    // ชื่อที่มี prefix ของ plugin นอก repo (เช่น anthropic-skills:xlsx) ไม่ใช่ของเรา ข้าม · prefix ของเราตรวจโดย badPluginRefs แล้ว
+    for (const m of line.matchAll(/\bskills? `([a-z][a-z0-9-]+)`/g))
+      if (!skillExists(m[1])) out.push({ at: i + 1, msg: `ไม่มี skill \`${m[1]}\` — ถูกรวมหรือเปลี่ยนชื่อแล้ว ดู CHANGELOG ของ plugin` });
+  });
+  return out;
+}
+
 function selfTest() {
   const cases = [
     ['YAML พัง',       '---\nname: x\ndescription: Use when foo: bar happens\n---\n', /YAML พัง/],
@@ -840,6 +856,13 @@ for (const [rel, text] of docFiles)
   if (/^(plugins|prompt)\//.test(rel) && !/CHANGELOG\.md$|review-recall\/cases\//.test(rel))
     for (const { at, msg } of badPluginRefs(text, plugins, hasRef).concat(/human-writing\/SKILL\.md$/.test(rel) ? [] : iconLines(text))) err(`${rel}:${at}`, msg);
 if (existsSync(factsFile)) checkRetired(JSON.parse(readFileSync(factsFile, 'utf8')).retired ?? [], docFiles);
+// ชื่อ skill แบบไม่มี plugin นำหน้าใน prompt/ (`skill `ชื่อ`` · `ชื่อ` part `ส่วน``) ต้องมีจริงใน plugin ใด plugin หนึ่ง
+// บทเรียน 2026-11-29: ยุบ skill แล้ว prompt ของ graphic-design ยังอ้างชื่อเก่า 9 ชื่อ ตัวตรวจ plugin:ชื่อ ข้างบนจับไม่ได้
+const anySkill = (n) => plugins.some((p) => existsSync(join(pluginsDir, p, 'skills', n, 'SKILL.md')));
+const anyPart = (s, n) => plugins.some((p) => existsSync(join(pluginsDir, p, 'skills', s, 'parts', n)));
+for (const [rel, text] of docFiles)
+  if (/^prompt\/.+\/prompt-[^/]+\.md$/.test(rel))
+    for (const { at, msg } of badBareSkillRefs(text, anySkill, anyPart)) err(`${rel}:${at}`, msg);
 
 // skill กลางที่ต้องเหมือนกันทุก plugin (human-writing · agent-patterns) · ทุก agent ต้องชี้ไปที่ human-writing
 // ของกลางของ SuperUser: ต้นฉบับอยู่ที่ plugins/superuser · ทุก plugin ต้องตรงกับต้นฉบับ (sync-superuser.mjs)
