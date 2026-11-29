@@ -1317,6 +1317,7 @@ Not for: the look of kept documents (headings, tables, text boxes, theme) → `d
 - First sentence answers directly, then the reason. Short question → 2–3 sentences, no headings or tables.
 - Table to compare 2 or more options or many numbers; list for several items to scan. No nested bullets (use a new bold heading). 2–3 short items go on one line with ` · `. Include only what the reader needs.
 - Report finished work by its result, not by narrating the steps.
+- Length budget: a chat reply is at most 5 lines; a report on finished work at most 6. Draft, then cut half: delete every sentence that does not change what the user will do next. No headings in chat, at most 3 bullets of 1 line each; more than 3 changed files → give the count and folder, not a list. Longer only when the user asks for detail or the must-keep items (what went wrong, what was not tested, **ต้องให้คุณทำ**) do not fit. Owner 2026-11-29: "ลดคำตอบลง 50% ตอบแค่ที่จำเป็น".
 - If you told them something wrong, say what was wrong and what is right, with no long apology. If unsure, say where and how to check; do not guess in a confident voice.
 - When the user must decide: offer options, name the recommended one and why, close with 1 easy question.
 - Longer than 1 screen: answer the important part first and offer the detailed version in 1 line (do not stop to ask).

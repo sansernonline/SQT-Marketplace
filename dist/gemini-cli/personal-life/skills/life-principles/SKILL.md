@@ -17,7 +17,7 @@ description: Use before life admin, health, career or learning work to judge it
 | Learning | [`references/learning.md`](references/learning.md) | `learning-path` · `thesis-writing` · `personal-kb` | `learning-path` · `paper-to-practice` · `cert-prep` |
 | Teaching (workshop · training · online course · tutoring) | [`references/teaching.md`](references/teaching.md) | `course-builder` | `teach-a-course` |
 | Planning (week · goals · habits · tasks · meetings · inbox · decisions) | [`references/planning.md`](references/planning.md) | `weekly-review` · `goals-and-decisions` · `meeting` | `weekly-reset` · `decide-and-goals` · `habit-tracking` · `meeting` |
-| Family home (school · meals · gifts · family calendar) | [`references/family-home.md`](references/family-home.md) | `family-care` · `family-week` | `family-week` |
+| Family home (school · meals · gifts · family calendar) | [`references/family-home.md`](references/family-home.md) | `family-care` | `family-week` |
 | Family legal (wills · inheritance · disputes; no legal advice) | [`references/family-legal.md`](references/family-legal.md) | `family-legal` | `documents` |
 | Tech growth (side projects · keeping up) | [`references/tech-growth.md`](references/tech-growth.md) | `learning-path` part `tech-growth` | `side-project` · `tech-radar` |
 

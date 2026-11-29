@@ -673,7 +673,7 @@ Every row of the asset table has a really exported file, with the right size, th
 
 Use when: a logo · poster · banner · cover · icon · key visual · one-off social piece, new or redesigned
 Main principles: superuser `design-gate/parts/design-method/guide.md` (12 steps) · the medium's principle file in [`design-principles`](../../design-principles/SKILL.md)
-Main skills: `design-by-type` · `design-gate` (superuser) · `icon-design` (logo · icon) · `print-ready-files` (print) · the medium's skill from the `design-principles` table · agents `art-director` · `design-critic`
+Main skills: `design-by-type` · `design-principles` part `design-fundamentals` (layout basics · flaw list) · `design-gate` (superuser) · `icon-design` (logo · icon) · `print-ready-files` (print) · the medium's skill from the `design-principles` table · agents `art-director` · `design-critic`
 
 ## ขั้นตอน (Steps) (copy into the todo exactly)
 
@@ -1278,6 +1278,7 @@ Open when unsure which skill to call, or when the job crosses into another plugi
 | Slides plus narration as a video (podcast lesson · training clip) | `video-editing` section "สไลด์กับเสียงบรรยาย" (slides with narration) |
 | Not recording audio yourself: Thai narration from a script (text-to-speech · voice cloning of yourself) with subtitles and slide timing | `video-editing` part `narration-th` (agent `video-editor`) |
 | Before sending any visual work · it looks strange when you look at it | `design-review` + agent `design-critic` |
+| Laying out a visual · type sizes, grid, colour roles · learning a new medium or style (study drill) | `design-principles` part `design-fundamentals` |
 | Messy files | `brand-kit` |
 | Writing an answer, report, document, or a label in a diagram | `human-writing` · with choices, many numbers, or connected parts → `human-writing/answer-shape` |
 | The work has repetitive mechanical parts (rename 100 files · compute every row · check every piece) | Make it a script or formula that can run again, do not do it by hand piece by piece |

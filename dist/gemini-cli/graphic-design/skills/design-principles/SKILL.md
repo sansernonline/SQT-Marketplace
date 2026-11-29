@@ -1,6 +1,6 @@
 ---
 name: design-principles
-description: Use before a logo, video, banner, icon or image job to judge good
+description: Use before a logo, banner or video job, or to check type, grid, colour
 ---
 
 # design-principles — what good looks like, per medium
@@ -42,6 +42,8 @@ A playbook never repeats how-to; it links to the skill. A skill never says who d
 | LINE stickers · rich menu | [`references/line.md`](references/line.md) | `line-design`| `image-series` |
 | A set of AI images | general method steps 5, 7, 8 | `image-generation` · `brand-kit`| `image-series` |
 | A brand kit · tidying brand files | general method + logo principle | `brand-kit` (`references/file-organize.md` for files) | `brand-setup` · `asset-cleanup` |
+
+Every static visual also sits on the craft basics in the part [`design-fundamentals`](parts/design-fundamentals/guide.md): content ladder, grid, type scale, colour roles, and the named flaw list the critic uses.
 
 Every medium also follows the general method (`design-method`): the 7-field `เนื้อหา:` brief first, live references, 3 directions that differ, one language per piece, real-use test, a fresh critic. Before any piece ships, the critic checks it with `design-review` against the medium's principle file.
 
