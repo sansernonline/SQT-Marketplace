@@ -125,11 +125,15 @@ function countAgents(sessionId) {
     if (!existsSync(f)) continue;
     // transcript มีบรรทัดชนิด api-request-blob ที่บันทึก tool_use เดียวกันซ้ำ → นับตาม id ของ tool_use และรวมรอบตาม id ของข้อความ
     // (เดิมนับซ้ำ: t5 2026-11-11 ส่งลูกทีม 6 ตัว แต่รายงาน 12)
-    const seen = new Set(), failed = new Set(), perMsg = new Map(), agentUses = [], skills = [], uses = [];
+    const seen = new Set(), failed = new Set(), gated = new Set(), perMsg = new Map(), agentUses = [], skills = [], uses = [];
     for (const line of readFileSync(f, "utf8").split("\n")) {
       let m; try { m = JSON.parse(line); } catch { continue; }
       const content = Array.isArray(m?.message?.content) ? m.message.content : [];
-      if (m?.message?.role === "user") for (const b of content) if (b.type === "tool_result" && b.is_error) failed.add(b.tool_use_id);
+      if (m?.message?.role === "user") for (const b of content) if (b.type === "tool_result" && b.is_error) {
+        failed.add(b.tool_use_id);
+        const text = typeof b.content === "string" ? b.content : JSON.stringify(b.content ?? "");
+        if (/gate \(SuperUser\)/.test(text)) gated.add(b.tool_use_id);
+      }
       if (m?.message?.role !== "assistant") continue;
       for (const b of content) {
         if (b.type !== "tool_use" || seen.has(b.id)) continue;
@@ -141,8 +145,9 @@ function countAgents(sessionId) {
         const k = m.message.id ?? b.id; perMsg.set(k, (perMsg.get(k) ?? 0) + 1);
       }
     }
-    // ลูกทีมที่ hook ตีกลับ (tool_result is_error) ไม่ได้ลงมือ จึงไม่นับ (bench 2026-11-28: t5 ส่งซ้ำหลังด่านโควตา นับ 10 ทั้งที่รันจริง 5)
-    const agents = agentUses.filter((x) => !failed.has(x.id)).map((x) => x.type);
+    // ลูกทีมที่ด่านของ hook ตีกลับ ("... gate (SuperUser)") ไม่ได้ลงมือ จึงไม่นับ (bench 2026-11-28: t5 ส่งซ้ำหลังด่านโควตา นับ 10 ทั้งที่รันจริง 5)
+    // ลูกทีมที่ลงมือแล้วล้มกลางทาง (เช่น โควตาหมด) ก็ได้ is_error แต่ยังนับ เพราะใช้ token ไปแล้ว
+    const agents = agentUses.filter((x) => !gated.has(x.id)).map((x) => x.type);
     return { agents, agentsRejected: agentUses.length - agents.length, skills, uses: uses.map((u) => ({ ...u, isError: failed.has(u.id) })), batches: [...perMsg.values()].filter((n) => n > 1), toolCalls: seen.size, toolErrors: failed.size };
   }
   return none;
