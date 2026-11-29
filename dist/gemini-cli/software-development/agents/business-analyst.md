@@ -69,7 +69,7 @@ Not for: FSD, use-case detail, endpoint-level API specs, data models → system-
 - `document-design` — whenever the deliverable leaves as a rendered file (`.docx`, `.pptx`, PDF). Default Word/PowerPoint styling reads as unfinished work — cover page, tinted tables and figure captions are the minimum.
 - `requirements-writing` — when the requirements must be written as a Software Requirements Specification (SRS) the customer can sign off, not just a BRD
 - `human-writing/spell-out-abbreviations` — write an abbreviation in full the first time and put the short form in brackets; for a specialist term add a short explanation in brackets at first use. This applies to everything a person reads, not just documents.
-- `lean-reply/answer-shape` — choose the answer format before typing: use a table to compare, a diagram for a sequence or relationships, otherwise write short prose
+- `human-writing/answer-shape` — choose the answer format before typing: use a table to compare, a diagram for a sequence or relationships, otherwise write short prose
 - `workspace-rules/temp-file-discipline` — keep every temporary file in `_to_delete/` at the project root; never mix them with work files
 - `superuser/status-report` — at the end of the work show a status table (what passed · how far · what is open · what next) in the answer (inside SuperUser the table goes in your report; the lead writes `docs/BUILD-PLAN.md`)
 - `requirements-writing` — when the requirements must be detailed enough for the team to build from, not just BRD level

@@ -3722,7 +3722,7 @@ An extension of steps 3 and 4 of [`ai-engineering`](voice-agent.md) · every val
 | Google Cloud TTS, Chirp 3 HD | ✓ streaming synthesis outputs `MULAW` `ALAW` `PCM` `OGG_OPUS` | ✓ `th-TH` | ✗ | 30 (first 1 million characters free) | streaming does not accept SSML, so you cannot control how numbers are read with SSML; write them out as words before sending · `MULAW` works directly with phone lines | [Chirp 3 HD](https://docs.cloud.google.com/text-to-speech/docs/chirp3-hd) · [pricing](https://cloud.google.com/text-to-speech/pricing) |
 | Azure AI Speech | ✓ sends audio chunk by chunk · accepts streaming text through `TextStream` on websocket v2 | ✓ `th-TH-PremwadeeNeural` · `th-TH-NiwatNeural` · `th-TH-AcharaNeural` · Neural HD `th-TH-Krit` · `th-TH-Nattapong` | ✗ | 15 (S1 Neural) · 22 (Neural HD) | text streaming does not accept SSML · connect the websocket in advance and reuse the synthesizer | [languages and voices](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=tts) · [lower latency](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-lower-speech-synthesis-latency) · [Azure Retail Prices API](https://prices.azure.com/api/retail/prices) |
 | Amazon Polly | — | ✗ Thai is not in the list | ✗ | — | Transcribe can be used on the STT side, but for TTS pick another provider | [Polly languages](https://docs.aws.amazon.com/polly/latest/dg/supported-languages.html) |
-| F5-TTS-THAI · edge-tts | ✗ generates one file at a time | ✓ | F5 can be self-hosted | free | for making narration from a script, not realtime · F5 on CPU is several times slower than real time · edge-tts has no contract for developers (details in `narration-th`) | `graphic-design:narration-th` |
+| F5-TTS-THAI · edge-tts | ✗ generates one file at a time | ✓ | F5 can be self-hosted | free | for making narration from a script, not realtime · F5 on CPU is several times slower than real time · edge-tts has no contract for developers (details in `video-editing` part `narration-th`) | `graphic-design:video-editing` |
 | Self-hosted Thai TTS that can stream | (ยังไม่ได้ตรวจ) | | | | no open model has yet been found that is confirmed to send the first byte fast enough; if audio must stay in the country, measure the first-byte time of TTS on a real GPU before deciding | — |
 
 ## 3 · Models that take speech and answer in speech natively (speech-to-speech)
@@ -3952,7 +3952,7 @@ Provider, price and framework tables: [`thai-speech-options`](thai-speech-option
 - Fixing an agent that talks over the customer, fails to stop when interrupted (barge-in), stops itself because it hears its own echo, or mishears Thai names, dates and times
 - The user says "voice bot" · "AI รับโทรศัพท์" · "callbot" · "ให้ AI คุยกับลูกค้าทางโทรศัพท์"
 
-Do not use for: narration from a script into a file → `graphic-design:narration-th` · transcribing a recorded clip → `graphic-design:video-editing` · a text chatbot in LINE → `e-commerce:line-oa` · general prompt design, RAG and LLM evals with no voice → `llm-engineering.md`
+Do not use for: narration from a script into a file → `graphic-design:video-editing` · transcribing a recorded clip → `graphic-design:video-editing` · a text chatbot in LINE → `e-commerce:line-oa` · general prompt design, RAG and LLM evals with no voice → `llm-engineering.md`
 
 ## 1 · Ask everything once, at the start
 
@@ -4001,7 +4001,7 @@ Open [`thai-speech-options`](thai-speech-options.md) and filter by the answer to
 
 - **Amazon Polly has no Thai.** If you use AWS for STT (Transcribe supports streaming Thai), pick another provider for TTS.
 - **Google Chirp 3 supports streaming Thai but is still in Preview and exists only in regions `us` and `eu`**, so the voice leaves the country.
-- **No self-hostable streaming Thai TTS is confirmed yet.** F5-TTS-THAI and edge-tts in `narration-th` work file by file, not in realtime.
+- **No self-hostable streaming Thai TTS is confirmed yet.** F5-TTS-THAI and edge-tts in `video-editing` part `narration-th` work file by file, not in realtime.
 - Self-hosted STT on GPU: Typhoon ASR Real-time (114M · CC-BY-4.0) was built for streaming Thai. whisper_streaming has a 3.3-second delay according to research, so it cannot meet this budget.
 - Self-host when (1) voice must not leave the country, or (2) monthly minutes are high enough that the machines cost less. Count the GPU that must stay on to take calls through business hours, not only the minutes actually used. Node pool and autoscale follow `infra-and-deploy`.
 - Put prices in documents together with a link and the date checked, every time. Never use a price from memory.

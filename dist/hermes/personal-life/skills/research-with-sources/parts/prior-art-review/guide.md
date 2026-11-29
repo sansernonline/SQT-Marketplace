@@ -7,7 +7,7 @@
 - Before building or buying a tool, service, template, library or format: check what already exists first.
 - Choosing between several candidates (open source · paid · research · standards) and recording the trade-off.
 
-Not for: taking apart a reference app to build the same kind → `reference-app-research` (plugin `software-development`) · choosing an architecture pattern, not a tool → `architecture` · already decided, only the reason to record → [`decision-desk/decision-log`](../../../decision-desk/parts/decision-log/guide.md) · general research that does not end in choosing something → [`research-with-sources`](../../SKILL.md)
+Not for: taking apart a reference app to build the same kind → `product-planning` part `reference-app-research` (plugin `software-development`) · choosing an architecture pattern, not a tool → `architecture` · already decided, only the reason to record → [`decision-desk/decision-log`](../../../decision-desk/parts/decision-log/guide.md) · general research that does not end in choosing something → [`research-with-sources`](../../SKILL.md)
 
 ## Steps
 1. Narrow the question before searching. It always has 3 things: what it must do · limits it cannot accept · conditions of use. Write it to a file before searching, so you do not drift into changing the question to fit what you find. Examples: `references/question-examples.md`.
@@ -40,4 +40,4 @@ Not for: taking apart a reference app to build the same kind → `reference-app-
 - [`references/licenses.md`](references/licenses.md) — open for every option you will really use (license groups; an AI model has a license separate from its code; a license passes down to models built on top)
 - [`references/research-edition.md`](references/research-edition.md) — open when surveying research
 - [`references/question-examples.md`](references/question-examples.md) — open when the question is still broad
-- Also: [`lean-reply/answer-shape`](../../../lean-reply/parts/answer-shape/guide.md) for the table in the answer · [`workspace-rules/temp-file-discipline`](../../../workspace-rules/parts/temp-file-discipline/guide.md) for files downloaded during the survey
+- Also: [`human-writing/answer-shape`](../../../human-writing/parts/answer-shape/guide.md) for the table in the answer · [`workspace-rules/temp-file-discipline`](../../../workspace-rules/parts/temp-file-discipline/guide.md) for files downloaded during the survey

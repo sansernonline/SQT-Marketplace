@@ -1,6 +1,6 @@
 ---
 name: home-upkeep
-description: Use for home upkeep, floods, moving house or car and motorbike care
+description: Use for home upkeep, bills, subscriptions, floods, moves or vehicles
 argument-hint: '<schedule|flood|move|vehicle> [house type or vehicle]'
 ---
 
@@ -28,3 +28,8 @@ The maintenance calendar is in `references/maintenance-calendar.md`. The notify 
 - A late registry fine is not quoted as certain. Tell the user to ask the registry office, and to notify within 15 days.
 - Say once that this is general information, not engineering, legal or insurance advice.
 - A whole maintenance or vehicle job with several steps → playbooks `superuser/references/playbook-maintenance.md` or `playbook-vehicle.md`.
+
+## Parts
+| When | Open |
+|---|---|
+| Tracking power and water bills or cutting subscriptions | [parts/household-money/guide.md](parts/household-money/guide.md) |

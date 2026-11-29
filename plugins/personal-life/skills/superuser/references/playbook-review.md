@@ -3,7 +3,7 @@
 Use when: checking work before it is sent or really used · "can you look for anything I missed" · the user did it themselves and wants it checked.
 Main principles: [`life-principles`](../../life-principles/SKILL.md) · the file for the kind of piece reviewed, such as [`references/life-admin.md`](../../life-principles/references/life-admin.md) or [`references/career.md`](../../life-principles/references/career.md)
 Result: a verdict with a list of confirmed problems. The verdict is judged against the principle file for that kind of piece. **Does not fix anything automatically**, and it is read-only work that does not create `CONTEXT.md`.
-Main skill: `weekly-review` · `meeting` · `family-legal` · `household-money` · `health-admin` · `job-search` · `learning-path`
+Main skill: `weekly-review` · `meeting` · `family-legal` · `home-upkeep` part `household-money` · `health-admin` · `job-search` · `learning-path`
 
 ## ขั้นตอน (Steps — copy into the todo as written)
 

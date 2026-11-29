@@ -14,14 +14,14 @@
   "image-generation",
   "line-design",
   "marketplace-product-images",
-  "narration-th",
+  "video-editing",
   "print-ready-files",
   "video-editing",
   "video-script"
  ],
  "core_skills": [
   "superuser",
-  "lean-reply",
+  "human-writing",
   "workspace-rules",
   "context-budget",
   "decision-desk",
@@ -102,7 +102,7 @@
    "description": "Use when footage or narration must become a finished file — cut, Thai subtitles, loudness, export. Works with ffmpeg.",
    "skills": [
     "video-editing",
-    "narration-th",
+    "video-editing",
     "brand-kit",
     "video-script"
    ]
@@ -1396,7 +1396,7 @@
     },
     {
      "n": 5,
-     "text": "Once footage or audio exists: cut, join, adjust loudness, pair slides with audio, and export per `video-editing` · Thai subtitles per `video-editing` · if the user will not record audio → generate narration from the script per `narration-th` (gives subtitles and slide timing in one round) · a job that delivers only a brief skips this step · ใคร: `video-editor` ตัวใหม่",
+     "text": "Once footage or audio exists: cut, join, adjust loudness, pair slides with audio, and export per `video-editing` · Thai subtitles per `video-editing` · if the user will not record audio → generate narration from the script per `video-editing` (gives subtitles and slide timing in one round) · a job that delivers only a brief skips this step · ใคร: `video-editor` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1409,7 +1409,7 @@
      },
      "skills": [
       "video-editing",
-      "narration-th"
+      "video-editing"
      ],
      "commands": [],
      "playbooks": [],

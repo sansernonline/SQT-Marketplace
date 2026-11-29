@@ -16,7 +16,7 @@ Everything runs on local tools: the Python scripts in `scripts/` (standard libra
 |---|---|
 | Source code exists but has no documentation, and you need a spec of the old system | `legacy-spec-recovery` |
 | Source code exists, but you have not yet read the part you will change | `code-craft` |
-| You want an app like X that is public | `reference-app-research` first — documents and reviews cost less than taking it apart |
+| You want an app like X that is public | `product-planning` part `reference-app-research` first — documents and reviews cost less than taking it apart |
 
 ## 1 · Before opening the target (every time)
 

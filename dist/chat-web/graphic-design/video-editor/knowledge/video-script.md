@@ -11,7 +11,7 @@ Use when scripting a short clip, Reel, TikTok ad or on-camera talk
 - A script for a person speaking to the camera: review, storytelling, teaching, opinion, vlog, spoken Reel, event host.
 - A spoken script that reads like an article and needs fixing.
 
-Not for: Thai subtitles as `.srt` or editing the finished file → `video-editing` · Thai voice-over made from text with no recording → `narration-th` · a speech with slides → `slide-deck` · minute-by-minute live selling → `sales-copy`.
+Not for: Thai subtitles as `.srt` or editing the finished file → `video-editing` · Thai voice-over made from text with no recording → `video-editing` part `narration-th` · a speech with slides → `slide-deck` · minute-by-minute live selling → `sales-copy`.
 
 ## Pick the job
 | The clip is | Open |
@@ -57,7 +57,7 @@ Not for: Thai subtitles as `.srt` or editing the finished file → `video-editin
 - Writing a short video, Reel, TikTok or Shorts ad from a message
 - Needing a hook, beat sheet, shot list, thumbnail storyboard or captions
 
-Not for: a person speaking on camera → [`on-camera.md`](on-camera.md) · Thai subtitles as .srt → `video-editing` · Thai voice-over without recording → `narration-th`
+Not for: a person speaking on camera → [`on-camera.md`](on-camera.md) · Thai subtitles as .srt → `video-editing` · Thai voice-over without recording → `video-editing` part `narration-th`
 
 ## Steps
 
@@ -202,7 +202,7 @@ A finished script goes on to filming or video generation per [`clip-script.md`](
 | Minute-by-minute live selling | `sales-copy` |
 | Subtitles · on-screen text · safe zone | `video-script` section caption rules |
 | Speech for a meeting/stage presentation with slides | `slide-deck` + speaker notes |
-| Make audio from a script without recording it yourself (text-to-speech) | `narration-th` · write the script here first, then pass it on |
+| Make audio from a script without recording it yourself (text-to-speech) | `video-editing` part `narration-th` · write the script here first, then pass it on |
 
 ---
 

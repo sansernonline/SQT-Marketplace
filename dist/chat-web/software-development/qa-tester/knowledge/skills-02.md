@@ -47,6 +47,11 @@ Use when writing, changing or reviewing code, simple and readable
 
 Pairs with: `ground-rules/simplify` · `project-bootstrap` · `git-and-review` (a lazy diff still gets reviewed)
 
+## Parts
+| When | Open |
+|---|---|
+| Changing coding skills or the developer agent, to measure | [parts/coding-evals/guide.md](parts/coding-evals/guide.md) |
+
 
 ## reference: blast-radius.md
 
@@ -419,7 +424,7 @@ A read-only command, or a one-off script that is thrown away in `_to_delete/`.
 - A newcomer joins the project and cannot find files
 - The `utils/` folder is starting to become a junk drawer
 
-Not for: writing **less** code → `lazy-coding.md` · repo-level folder structure, README, linter → `project-bootstrap` · correctness, security, testing → `git-and-review` · documentation file names → `workspace-rules/document-naming` · product or brand names → `product-naming`
+Not for: writing **less** code → `lazy-coding.md` · repo-level folder structure, README, linter → `project-bootstrap` · correctness, security, testing → `git-and-review` · documentation file names → `workspace-rules/document-naming` · product or brand names → `product-planning` part `product-naming`
 
 ## Steps
 

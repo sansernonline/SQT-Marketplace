@@ -168,7 +168,7 @@ playbook `ship` · agent `devops-engineer` + `quant-analyst` · skill `stack-mql
 
 ## 6. เตรียมขาย: MQL5 Market หรือขายเอง
 
-playbook `ship` · agent `product-manager` + `technical-writer` + `developer` · skill `stack-mql` · `product-naming` · `image-generation` · `human-writing`
+playbook `ship` · agent `product-manager` + `technical-writer` + `developer` · skill `stack-mql` · `product-planning` part `product-naming` · `image-generation` · `human-writing`
 **ต้องมีก่อน:** `backtest-report.md` · `forward-test.md`
 **ผลลัพธ์:** `docs/ea/market-listing.md` · `docs/ea/user-manual.md` · `CHANGELOG.md` · ภาพหน้าจอใน `docs/ea/screenshots/` · **รออนุมัติ:** ส่งขึ้น Market · เปิดขายจริง
 

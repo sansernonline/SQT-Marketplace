@@ -28,6 +28,6 @@ Tested 2026-10-24 with a sample deck of 13 slides from `slide-deck` and 180 seco
 
 ## Self-test record
 
-`python scripts/<name>.py --self-test` of `silences` · `loudnorm2` · `slides_to_video` · `outguard` (the overwrite guard shared by the first 3 · `tts_cues` moved to `narration-th` on 2026-10-28). Without ffmpeg it skips the parts that measure real files and says it skipped. Tested 2026-10-26 with ffmpeg 9.0.2: all 4 passed · 2026-10-28: all 5 passed after adding the overwrite guard, counting `tts_cues` before the split.
+`python scripts/<name>.py --self-test` of `silences` · `loudnorm2` · `slides_to_video` · `outguard` (the overwrite guard shared by the first 3 · `tts_cues` moved to `video-editing` part `narration-th` on 2026-10-28). Without ffmpeg it skips the parts that measure real files and says it skipped. Tested 2026-10-26 with ffmpeg 9.0.2: all 4 passed · 2026-10-28: all 5 passed after adding the overwrite guard, counting `tts_cues` before the split.
 
 Measured facts behind the loudness step (tested 2026-10-24): LRA 5.9 gave Linear · LRA 11.9 and 0 gave Dynamic. A frame-accurate cut with `-c copy` asked for 7 seconds and got 7.13.

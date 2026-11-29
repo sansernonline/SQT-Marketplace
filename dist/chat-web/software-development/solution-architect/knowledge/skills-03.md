@@ -295,7 +295,7 @@ Use it when: opening a new project and deciding which docs it needs · docs are 
 │  │  └─ src/           source files of the figures (.html · .mmd · .drawio)
 │  ├─ decisions/        ADR-NNNN-<slug>.md, one decision per file  [optional]
 │  ├─ runbook-<topic>.md  guide for when the system has problems, one topic per file  [optional]
-│  └─ research/         research on a reference app (`reference-app-research`) [optional]
+│  └─ research/         research on a reference app (`product-planning` part `reference-app-research`) [optional]
 ├─ mockup/              .html that opens and really clicks
 ├─ qa/                  test cases · test results · bugs/ bug reports
 ├─ assets/              logos · icons in all sizes · favicon · wordmark (.svg source + exports)

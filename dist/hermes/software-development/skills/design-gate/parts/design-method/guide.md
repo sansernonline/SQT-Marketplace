@@ -69,7 +69,7 @@ Read `~/.claude/superuser-style.md` (preferred styles + choice log) and the proj
   - video: muted autoplay with subtitles.
 - **Medium craft rules:**
   - Thai typesetting in `human-writing` and `polished-document-style`;
-  - loudness and clarity in graphic-design `video-editing` and `narration-th`;
+  - loudness and clarity in graphic-design `video-editing` and `video-editing` part `narration-th`;
   - depth limits in `design-references` `references/depth-and-light.md`;
   - flat rules in graphic-design `design-by-type/references/flat-design.md`.
 - **Everyone can use it (accessibility):**

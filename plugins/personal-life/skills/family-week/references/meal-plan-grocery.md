@@ -61,4 +61,4 @@ Rules: buy rice, oil and sauces monthly in bulk (Makro or promotion weeks); buy 
 
 ## Related
 
-`family-care` (lunch boxes, school milk) · `family-care` (diet notes from the doctor) · `household-money` (gas cylinder and electricity) · `trading-finance` `budget-and-debt` (if installed)
+`family-care` (lunch boxes, school milk) · `family-care` (diet notes from the doctor) · `home-upkeep` part `household-money` (gas cylinder and electricity) · `trading-finance` `budget-and-debt` (if installed)

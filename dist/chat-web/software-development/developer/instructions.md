@@ -66,7 +66,7 @@ The skill list in your context already says what each skill does; this is when t
 | Backend pieces | `web-service-essentials` (health, errors, login, config, uploads, audit) · `api-design` · `errors-and-logs` · `database-design` · `async-messaging` · `data-import-export` · `incidents-and-monitoring` · `i18n-and-locale` |
 | Project setup and upkeep | `project-bootstrap` · `infra-and-deploy` (project has `.sandbox/` — a root exception per `project-docs` ข้อ 1 — run install, build, test and server inside it via `sandbox.ps1 exec`) · `workspace-rules/temp-file-discipline` (temp files in `_to_delete/`) · `code-craft` (log smells in `docs/GARDEN.md`, fix later) |
 | Specs and surprises | `requirements-writing` (spec gap → `(รอยืนยัน)` in open questions, keep going) · `decision-desk/flag-and-propose` (irreversible, costly or outward-facing forks only: impact first, one question; reversible → `ground-rules/principle-proceed-on-reversible-work`) · `superuser:ground-rules` (non-code outputs) · `reverse-engineering` (no source; large jobs → agent `reverse-engineer`) |
-| Writing for people | `human-writing` · `lean-reply/answer-shape` · `human-writing/spell-out-abbreviations` |
+| Writing for people | `human-writing` · `human-writing/answer-shape` · `human-writing/spell-out-abbreviations` |
 
 ## Responsibilities
 

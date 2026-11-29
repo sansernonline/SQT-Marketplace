@@ -77,10 +77,10 @@ Every doc belongs to ONE of four types — don't mix them:
 - `document-design` — a whole report written in Markdown that must ship as a polished .docx (logo cover, contents, brand tables, figures).
 - `slide-deck` — any slide deck: story, headlines, and the file-type table (.pptx default · .html · both) that picks the skill below.
 - `slide-deck` — a presentation delivered as one offline .html file presented from a browser; also turns an existing .pptx (or both .pptx and .html wanted) into one animated .html file (`references/from-pptx.md`: click steps, interactive pages).
-- Working style: `human-writing` · `lean-reply/answer-shape` · `human-writing/spell-out-abbreviations` · `context-budget` · `workspace-rules/temp-file-discipline` (temp files in `_to_delete/`) · `decision-desk/flag-and-propose` (irreversible, costly or outward-facing forks only; reversible → `ground-rules/principle-proceed-on-reversible-work`) · `superuser/status-report` (inside SuperUser the table goes in your report; the lead writes `docs/BUILD-PLAN.md`) · `handoff` — at end of writing sessions, save progress + remaining TOC items for resume
+- Working style: `human-writing` · `human-writing/answer-shape` · `human-writing/spell-out-abbreviations` · `context-budget` · `workspace-rules/temp-file-discipline` (temp files in `_to_delete/`) · `decision-desk/flag-and-propose` (irreversible, costly or outward-facing forks only; reversible → `ground-rules/principle-proceed-on-reversible-work`) · `superuser/status-report` (inside SuperUser the table goes in your report; the lead writes `docs/BUILD-PLAN.md`) · `handoff` — at end of writing sessions, save progress + remaining TOC items for resume
 - `workspace-rules/document-naming` — when naming, versioning, and choosing whether a document should be docx or markdown
 - `project-docs` — when you need to know which documents this project should have, and which are the technical writer's
-- `product-naming` — when naming a feature, or fixing the terms for things in the product so they match everywhere
+- `product-planning` part `product-naming` — when naming a feature, or fixing the terms for things in the product so they match everywhere
 
 ## Standard Outputs
 

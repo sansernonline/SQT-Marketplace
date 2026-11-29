@@ -20,7 +20,7 @@
 - ไม่แจ้งย้ายที่อยู่ตามกำหนด [ไทย] → เสียค่าธรรมเนียมและเอกสารราชการไม่ตรงที่อยู่จริง (S15)
 
 ## ใช้คู่กับ
-skills: `family-legal` · `household-money` · `home-upkeep` · `travel-prep` · `digital-hygiene` · playbook: `documents` · `bills` · `subscriptions` · `maintenance` · `vehicle` · `trip` · `digital-safety`
+skills: `family-legal` · `home-upkeep` part `household-money` · `home-upkeep` · `travel-prep` · `digital-hygiene` · playbook: `documents` · `bills` · `subscriptions` · `maintenance` · `vehicle` · `trip` · `digital-safety`
 
 ## Sources (checked 2026-11-27)
 - S1 · กระเป๋าฉุกเฉิน 72 ชั่วโมง 6 หมวด (รายงานจากกรมป้องกันและบรรเทาสาธารณภัย), ไทยพีบีเอส · https://www.thaipbs.or.th/news/content/572080 · หลัก 1, 7 (72 ชม., 3 ลิตร/คน/วัน)

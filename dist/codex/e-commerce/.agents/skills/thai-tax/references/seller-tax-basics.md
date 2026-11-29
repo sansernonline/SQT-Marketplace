@@ -6,7 +6,7 @@ General information, not tax advice: confirm figures at rd.go.th or with a tax a
 ## Use when
 - A Thai individual selling online (Shopee · Lazada · TikTok Shop · LINE · Facebook) asks whether to file, what is owed, 60% deemed vs actual expenses, or when to register VAT.
 
-Not for: payroll or salary → `thai-employment` · VAT filing calendar → `tax-vat-th.md` · company vs sole trader → `thai-business-setup` section 2.
+Not for: payroll or salary → `thai-employment` · VAT filing calendar → `tax-vat-th.md` · company vs sole trader → `thai-tax` part `thai-business-setup` section 2.
 
 ## Steps
 1. **Classify income**: selling goods online as an individual is เงินได้ตามมาตรา 40(8) ประมวลรัษฎากร.
@@ -31,7 +31,7 @@ Not for: payroll or salary → `thai-employment` · VAT filing calendar → `tax
 
 ### Income tax brackets (last checked 2026-10-06)
 
-The one copy of this table; `thai-employment` and `thai-business-setup` link here.
+The one copy of this table; `thai-employment` and `thai-tax` part `thai-business-setup` link here.
 
 | Net income (baht/year) | Rate | Tax on band | Cumulative at top |
 |---|---|---|---|

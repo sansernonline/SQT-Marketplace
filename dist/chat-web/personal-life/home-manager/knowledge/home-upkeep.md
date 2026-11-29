@@ -1,6 +1,6 @@
 # skill: home-upkeep
 
-Use for home upkeep, floods, moving house or car and motorbike care
+Use for home upkeep, bills, subscriptions, floods, moves or vehicles
 
 # home-upkeep — house maintenance, flood prep, moving and vehicles
 
@@ -26,6 +26,11 @@ The maintenance calendar is in `references/maintenance-calendar.md`. The notify 
 - A late registry fine is not quoted as certain. Tell the user to ask the registry office, and to notify within 15 days.
 - Say once that this is general information, not engineering, legal or insurance advice.
 - A whole maintenance or vehicle job with several steps → playbooks `superuser/references/playbook-maintenance.md` or `playbook-vehicle.md`.
+
+## Parts
+| When | Open |
+|---|---|
+| Tracking power and water bills or cutting subscriptions | [parts/household-money/guide.md](parts/household-money/guide.md) |
 
 
 ## reference: flood-prep.md
@@ -176,7 +181,7 @@ For a formal quotation format see `e-commerce` `thai-business-docs` (if installe
 
 ## Related
 
-`household-money` (spike traced to aircon) · `vehicle-care.md` · `family-legal` · `trading-finance` `budget-and-debt` (if installed) (sinking fund: set aside 1% of house value a year for repairs — a common rule of thumb)
+`home-upkeep` part `household-money` (spike traced to aircon) · `vehicle-care.md` · `family-legal` · `trading-finance` `budget-and-debt` (if installed) (sinking fund: set aside 1% of house value a year for repairs — a common rule of thumb)
 
 ## References
 
@@ -235,7 +240,7 @@ If vehicles are mentioned, add their tax, พระราชบัญญัต�
 
 Aircon rotation: heavy-use units Mar · Jun · Sep · Dec; light-use units Jun · Dec only (same as the worked example in `home-upkeep`).
 
-Every month: rinse aircon filters, press RCD test button, note meter readings (`household-money`).
+Every month: rinse aircon filters, press RCD test button, note meter readings (`home-upkeep` part `household-money`).
 
 ## Job record
 
@@ -258,7 +263,7 @@ Authorities: กรมการปกครอง (Department of Provincial Admi
 | Here | Elsewhere |
 |---|---|
 | Move-day plan, ทะเบียนบ้าน move, closing and opening utilities, who to tell about the new address, getting a rental deposit back | Whether to move or buy at all → `goals-and-decisions` |
-| | Reading or comparing bills after the move → `household-money` |
+| | Reading or comparing bills after the move → `home-upkeep` part `household-money` |
 | | Inspecting or fixing the new home, contractor quotes → `home-maintenance.md` |
 | | Keeping the papers (ทะเบียนบ้าน, lease, deposit receipts) and their dates → `family-legal` |
 | | Car tax, พ.ร.บ., licence renewal → `vehicle-care.md` · school transfer → `family-care` |
@@ -534,7 +539,7 @@ Honda City (8 full years old on tax expiry, so ตรอ. needed; step-up formul
 
 ## Related
 
-`home-maintenance.md` (one calendar for house and cars) · `household-money` · `family-legal` (registration book, policies, licences) · `trading-finance` `budget-and-debt` (if installed)
+`home-maintenance.md` (one calendar for house and cars) · `home-upkeep` part `household-money` · `family-legal` (registration book, policies, licences) · `trading-finance` `budget-and-debt` (if installed)
 
 
 ## reference: vehicle-record.md

@@ -1368,7 +1368,7 @@ footer        "หน้า N" กลางหน้า สีเทา 9pt
 
 # skill: human-writing
 
-Use before writing anything people read, Thai or English
+Use before writing anything people read, Thai or English, chat too
 
 # human-writing — write like a person: smooth to read, easy to understand
 
@@ -1453,9 +1453,17 @@ Hard rules of the parts (full steps in each guide):
 - spell-out-abbreviations: put a short explanation in brackets the first time you use a technical term an outside reader may not know.
 - translate-th-en: translate meaning one paragraph at a time, not word by word; 1 term = 1 translation across the whole project, recorded in `docs/glossary.md`.
 - polite-message-th-en: say the hard thing clearly; politeness belongs in the wording, not in hiding the request. One ask per message, with a date. Move up one tone level per reminder, never two. Do not stack softeners.
+- answer-shape: whatever structure the content has, the answer uses that shape. Comparison → table · connections → figure · one thing → sentences. A table has content in every cell, 3–5 columns, at most 8 rows in chat; a 1–2 row table, or a figure that draws what one sentence can say, is the wrong shape.
+- answer-shape: if you cannot continue, list only what is blocking and what you need from the user. 1 line per item, at most 4 items.
+- open items: every open item names who it waits on, using `(รอยืนยัน · ผู้ใช้: …)` · `(รอยืนยัน · agent: …)` · `(รอยืนยัน · ภายนอก: …)` (superuser `references/evidence.md`). When the user has anything to do, end with **ต้องให้คุณทำ**: one line per item, starting with a verb, saying exactly what, where and how. Items the agent will do itself never go there. Owner 2026-11-27: "ระบุด้วยว่าอยากให้ user ทำอะไร บอกให้ชัดเจน".
+- short-answers: ตอบคำถามก่อน แล้วค่อยอธิบาย และอธิบายเท่าที่เปลี่ยนการตัดสินใจของเขา. Use words the reader already knows; never translate an English technical term word for word; name the thing instead of "ตัวนี้ / อันนั้น / มัน"; split a stacked reason into sentences. Owner 2026-11-27: "การเรียบเรียงยังดูอ่านยังไม่เข้าใจ". Short still says what went wrong, what was not tested, and where you disagree.
+- caveman: terse mode is for chat only, never documents, reports, commit messages, PR text, code or anything a client sees. Default lite; switch with `caveman lite | full | ultra`; back to normal sentences for security warnings, irreversible actions and ordered multi-step instructions.
 
 | When | Open |
 |---|---|
+| Choosing prose, table, list or figure; comparing options; blocked and must ask | [parts/answer-shape/guide.md](parts/answer-shape/guide.md) |
+| User asks a plain question and wants a short Thai answer | [parts/short-answers/guide.md](parts/short-answers/guide.md) |
+| User wants a terse chat style (caveman lite · full · ultra) | [parts/caveman/guide.md](parts/caveman/guide.md) |
 | First use of an abbreviation or technical term; glossary | [parts/spell-out-abbreviations/guide.md](parts/spell-out-abbreviations/guide.md) |
 | Translating Thai-English, paired files, screen text | [parts/translate-th-en/guide.md](parts/translate-th-en/guide.md) |
 | Awkward message to ask, decline, chase payment, apologise or complain | [parts/polite-message-th-en/guide.md](parts/polite-message-th-en/guide.md) |
@@ -1912,7 +1920,7 @@ Use when a task reads large material or writes long output
 - Context fills unusually fast, or `/compact` triggers often.
 - Setting context rules for the whole team or every project.
 
-Not for: shorter **answers** → `lean-reply/answer-shape` · work summary across sessions → `handoff` · where temp files go → `workspace-rules/temp-file-discipline` · a coding loop that must survive context loss → `spec-to-code-loop` (plugin `software-development`).
+Not for: shorter **answers** → `human-writing/answer-shape` · work summary across sessions → `handoff` · where temp files go → `workspace-rules/temp-file-discipline` · a coding loop that must survive context loss → `spec-to-code-loop` (plugin `software-development`).
 
 ## Steps
 

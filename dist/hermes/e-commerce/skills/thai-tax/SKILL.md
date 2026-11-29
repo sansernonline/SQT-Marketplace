@@ -1,6 +1,6 @@
 ---
 name: thai-tax
-description: Use when a Thai business asks about VAT, e-tax invoices, filing or DBD
+description: Use when starting a Thai business, or for VAT, e-tax, filing or DBD
 ---
 
 # thai-tax — which tax to file, when, and how to issue a tax invoice
@@ -33,3 +33,8 @@ Other files in this folder: `reporting-and-records.md` and `wht-rates.md`. Scrip
 - Late filing: give the surcharge in outline and name the authority; do not promise a waiver.
 
 Whole job with several steps → playbook [year-end](../superuser/references/playbook-year-end.md) (year-end accounts and returns).
+
+## Parts
+| When | Open |
+|---|---|
+| Starting a Thai business | [parts/thai-business-setup/guide.md](parts/thai-business-setup/guide.md) |

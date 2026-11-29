@@ -111,7 +111,7 @@ playbook `documents` (ขั้น 1–2 และ 4: รายการเอ�
 
 ## 4. หาและตัดรายจ่ายรายเดือน
 
-playbook `subscriptions` · agent `life-admin` · skill `household-money`
+playbook `subscriptions` · agent `life-admin` · skill `home-upkeep` part `household-money`
 **ผลลัพธ์:** `subscriptions.md` · **รออนุมัติ:** ยกเลิก / ลดแพ็กเกจ (ผู้ใช้กดเองตามขั้นตอนที่ให้)
 
 ### ข้อมูล (ผู้ใช้กรอก)

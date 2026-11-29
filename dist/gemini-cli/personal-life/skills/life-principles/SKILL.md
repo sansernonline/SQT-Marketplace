@@ -11,7 +11,7 @@ description: Use before life admin, health, career or learning work to judge it
 
 | Kind of work | Principle file | Main skills (full list in each file) | Main playbooks |
 |---|---|---|---|
-| Life admin (documents · bills · home · vehicle · moving · travel · flood · accounts) | [`references/life-admin.md`](references/life-admin.md) | `family-legal` · `household-money` · `home-upkeep` · `travel-prep` · `digital-hygiene` | `documents` · `bills` · `subscriptions` · `maintenance` · `vehicle` · `trip` · `digital-safety` |
+| Life admin (documents · bills · home · vehicle · moving · travel · flood · accounts) | [`references/life-admin.md`](references/life-admin.md) | `family-legal` · `home-upkeep` part `household-money` · `home-upkeep` · `travel-prep` · `digital-hygiene` | `documents` · `bills` · `subscriptions` · `maintenance` · `vehicle` · `trip` · `digital-safety` |
 | Health organising (no diagnosis, no dosing) | [`references/health-care.md`](references/health-care.md) | `health-admin` · `family-care` | `doctor-visit` · `medication-routine` · `checkup-cycle` · `care-setup` |
 | Career | [`references/career.md`](references/career.md) | `job-search` | `job-application` · `interview` · `offer-negotiation` · `promotion-case` · `profile-refresh` |
 | Learning | [`references/learning.md`](references/learning.md) | `learning-path` · `thesis-writing` · `personal-kb` | `learning-path` · `paper-to-practice` · `cert-prep` |

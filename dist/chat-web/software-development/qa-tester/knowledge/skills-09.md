@@ -12,7 +12,7 @@ Use when a task reads large material or writes long output
 - Context fills unusually fast, or `/compact` triggers often.
 - Setting context rules for the whole team or every project.
 
-Not for: shorter **answers** → `lean-reply/answer-shape` · work summary across sessions → `handoff` · where temp files go → `workspace-rules/temp-file-discipline` · a coding loop that must survive context loss → `spec-to-code-loop` (plugin `software-development`).
+Not for: shorter **answers** → `human-writing/answer-shape` · work summary across sessions → `handoff` · where temp files go → `workspace-rules/temp-file-discipline` · a coding loop that must survive context loss → `spec-to-code-loop` (plugin `software-development`).
 
 ## Steps
 
@@ -345,7 +345,7 @@ files_allowed: [research/shipping/**]
 
 ## ใช้อะไร
 - อ่าน: `research/order-stats.md` (น้ำหนักพัสดุจริง จากชิ้น 01)
-- skill: `human-writing` · `lean-reply/answer-shape` · ค้นเว็บ ≥ 3 แหล่งต่อข้อเท็จจริง
+- skill: `human-writing` · `human-writing/answer-shape` · ค้นเว็บ ≥ 3 แหล่งต่อข้อเท็จจริง
 
 ## ขอบเขต
 - เขียนได้เฉพาะ `files_allowed` · ห้ามแก้ `research/order-stats.md` (ของกลาง ต้องเปลี่ยน → แจ้งหัวหน้าทีม)

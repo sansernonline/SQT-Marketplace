@@ -3,7 +3,7 @@
 Use when: "How does X work" · "Why is it done this way" · "Where should this go" · "Are you sure that..."
 Main principles: [`dev-principles`](../../dev-principles/SKILL.md) · [`references/legacy-reverse.md`](../../dev-principles/references/legacy-reverse.md) · [`references/operations.md`](../../dev-principles/references/operations.md)
 Output: an answer that cites real files and lines · **no code edits**
-Main skills: `diagrams` · `context-budget` · `legacy-spec-recovery` (old system with no spec) · `reverse-engineering` (app or binary with no source) · `reference-app-research` (how another product works) · `security-operations` (attack or incident questions)
+Main skills: `diagrams` · `context-budget` · `legacy-spec-recovery` (old system with no spec) · `reverse-engineering` (app or binary with no source) · `product-planning` part `reference-app-research` (how another product works) · `security-operations` (attack or incident questions)
 
 ## ขั้นตอน · Steps (copy into the todo as written)
 

@@ -81,7 +81,7 @@ Credit scoring · VaR · fraud anomaly code · backtesting discipline · model d
 - `ground-rules/principle-prove-it-works` — verify against the real thing before saying done
 - `decision-desk/flag-and-propose` — only for forks that are irreversible, costly or outward-facing: impact first, one question · reversible forks → `ground-rules/principle-proceed-on-reversible-work`
 - `context-budget` — long material goes to files, read in parts
-- `human-writing/spell-out-abbreviations` · `lean-reply/answer-shape` — every document or reply to a person
+- `human-writing/spell-out-abbreviations` · `human-writing/answer-shape` — every document or reply to a person
 - `design-gate/polished-document-style` — for model documentation and backtest reports
 - `architecture` — for pipeline design
 

@@ -1,6 +1,6 @@
 # skill: video-editing
 
-Use when editing video or audio with ffmpeg, Thai subtitles or motion
+Use when editing video or audio with ffmpeg, Thai subtitles, narration
 
 # video-editing — cut, join, adjust audio, and export video
 
@@ -13,7 +13,7 @@ Use when editing video or audio with ffmpeg, Thai subtitles or motion
 - Converting 16:9 to 9:16 · pulling a cover image · exporting MP4 that opens anywhere
 - Joining HTML slides from `slide-deck` with narration into one video (section "สไลด์กับเสียงบรรยายเป็นวิดีโอ")
 
-Not for: hook · script · shot list → `video-script` · Thai subtitles → [`references/subtitles.md`](references/subtitles.md) · Thai narration from a script, no recording → `narration-th` · colour correction, multi-track cutting by eye, effects, motion inside a slide, or batch clips from code → a person in DaVinci Resolve or CapCut, or HyperFrames or Remotion (`video-script` `references/production-tools.md` item 1; the agent writes the checklist). The agent for this job is `video-editor`.
+Not for: hook · script · shot list → `video-script` · Thai subtitles → [`references/subtitles.md`](references/subtitles.md) · Thai narration from a script, no recording → `video-editing` part `narration-th` · colour correction, multi-track cutting by eye, effects, motion inside a slide, or batch clips from code → a person in DaVinci Resolve or CapCut, or HyperFrames or Remotion (`video-script` `references/production-tools.md` item 1; the agent writes the checklist). The agent for this job is `video-editor`.
 
 ## Steps
 0. **Check the machine.** `ffmpeg -version`. If missing, installing on the whole machine goes under "รออนุมัติ". The subtitle filter needs libass (`--enable-libass` in the configuration line).
@@ -33,7 +33,7 @@ Not for: hook · script · shot list → `video-script` · Thai subtitles → [`
 
 ## สไลด์กับเสียงบรรยายเป็นวิดีโอ (Slides with narration as video)
 Every slide's time comes from `data-at` in the deck, in one place. Then prove from the result that the video is as long as the audio and the picture at sampled times is the right slide.
-1. **Set times in the deck.** Every `<section class="slide">` has `data-at="m:ss"`, the time the slide is reached (same meaning as the presenter clock of `slide-deck`). Take times from the finished, cut audio, not estimates. Audio from `narration-th` already has `data_at` per slide in `cues.json`.
+1. **Set times in the deck.** Every `<section class="slide">` has `data-at="m:ss"`, the time the slide is reached (same meaning as the presenter clock of `slide-deck`). Take times from the finished, cut audio, not estimates. Audio from `video-editing` part `narration-th` already has `data_at` per slide in `cues.json`.
 2. **Finish the audio first.** Cut and adjust loudness (steps 4–5) before setting `data-at`, because cutting later shifts every slide.
 3. **Make an image per slide.** `python <html-slide-deck>/scripts/check_deck.py deck.html --out frames` gives `p01.png …` at 1920×1080 (needs Playwright and Pillow). For animated slides add `--wait`. A content-file deck goes through `build_deck.py` first.
 4. **Check the timetable, then build.** `python scripts/slides_to_video.py deck.html frames narration.wav --check`. It stops with a reason when `data-at` does not increase · the number of images differs from slides · the last slide starts after the audio ends. When it passes, drop `--check` and add `-o episode.mp4` (H.264 with AAC at 30 fps, exactly as long as the audio).
@@ -74,6 +74,7 @@ Open the full body in `references/` before doing either job; the hard rules are:
 | [`references/motion-twelve-principles.md`](references/motion-twelve-principles.md) | Full table of the 12 animation principles |
 | [`references/motion-export-gif-webm.md`](references/motion-export-gif-webm.md) | Exporting a small GIF or WebM and checking it |
 | [`references/sources-motion.md`](references/sources-motion.md) | Motion sources and check dates |
+| Thai narration must come from text-to-speech | [parts/narration-th/guide.md](parts/narration-th/guide.md) |
 
 ## References
 - [`references/loudness-and-slides.md`](references/loudness-and-slides.md) — open when picking a platform loudness target, when `slides_to_video.py` misbehaves, or to see the measured results
@@ -140,7 +141,7 @@ Tested 2026-10-24 with a sample deck of 13 slides from `slide-deck` and 180 seco
 
 ## Self-test record
 
-`python scripts/<name>.py --self-test` of `silences` · `loudnorm2` · `slides_to_video` · `outguard` (the overwrite guard shared by the first 3 · `tts_cues` moved to `narration-th` on 2026-10-28). Without ffmpeg it skips the parts that measure real files and says it skipped. Tested 2026-10-26 with ffmpeg 9.0.2: all 4 passed · 2026-10-28: all 5 passed after adding the overwrite guard, counting `tts_cues` before the split.
+`python scripts/<name>.py --self-test` of `silences` · `loudnorm2` · `slides_to_video` · `outguard` (the overwrite guard shared by the first 3 · `tts_cues` moved to `video-editing` part `narration-th` on 2026-10-28). Without ffmpeg it skips the parts that measure real files and says it skipped. Tested 2026-10-26 with ffmpeg 9.0.2: all 4 passed · 2026-10-28: all 5 passed after adding the overwrite guard, counting `tts_cues` before the split.
 
 Measured facts behind the loudness step (tested 2026-10-24): LRA 5.9 gave Linear · LRA 11.9 and 0 gave Dynamic. A frame-accurate cut with `-c copy` asked for 7 seconds and got 7.13.
 

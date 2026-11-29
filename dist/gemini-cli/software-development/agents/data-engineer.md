@@ -64,7 +64,7 @@ Before designing pipelines, gather:
 - `ground-rules/principle-prove-it-works` — verify against the real thing before saying done
 - `decision-desk/flag-and-propose` — only for forks that are irreversible, costly or outward-facing: impact first, one question · reversible forks → `ground-rules/principle-proceed-on-reversible-work`
 - `context-budget` — long material goes to files, read in parts
-- `human-writing/spell-out-abbreviations` · `lean-reply/answer-shape` — every document or reply to a person
+- `human-writing/spell-out-abbreviations` · `human-writing/answer-shape` — every document or reply to a person
 - `code-craft` — APPLY TO EVERY CODE OUTPUT — simplest thing that works; stdlib/native before custom code; mark shortcuts with `// simple:`.
 - `design-gate/polished-document-style` — for data model docs
 - `architecture` — for system design

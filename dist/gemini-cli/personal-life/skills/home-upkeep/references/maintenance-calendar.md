@@ -39,7 +39,7 @@
 
 Aircon rotation: heavy-use units Mar · Jun · Sep · Dec; light-use units Jun · Dec only (same as the worked example in `home-upkeep`).
 
-Every month: rinse aircon filters, press RCD test button, note meter readings (`household-money`).
+Every month: rinse aircon filters, press RCD test button, note meter readings (`home-upkeep` part `household-money`).
 
 ## Job record
 

@@ -1,7 +1,8 @@
 # Changelog — trading-finance
 
-## Unreleased
+## 0.28.0 — 2026-11-29
 
+- FX/CFD: ใส่ผล research · กค 0811/757 ชี้ว่ากำไรค่าเงินเป็น 40(8) · ขาดทุนหักกลบในปีเดียวกันถ้าเป็น 40(8) · ประกาศ ธปท. ฉบับที่ 32 ข้อ 20/3(2) ให้ลงทุนอนุพันธ์ที่ไม่อ้างอิงเงินบาท แต่ขัดกับ FAQ ข้อ 7 · วงเงิน USD 5 ล้านไม่แยกตามความมั่งคั่ง
 - เพิ่ม `scam-check/references/forex-cfd-broker-check.md` (สถานะกฎหมาย FX/CFD ผ่านโบรกเกอร์ต่างประเทศ วิธีเช็กโบรกเกอร์) และ `income-tax-th/references/forex-cfd-tax.md` (ภาษีกำไร FX/CFD ตามกฎนำเงินเข้าไทย ป.161/2566) · `copy-trade-check` ชี้ไปที่ 2 ไฟล์นี้แทนข้อความซ้ำ · รวม `fund-and-bond-picker` `worked-example.md` เข้า `worked-examples.md` · ตัด `trade-journal` ที่ซ้ำใน `money-principles/references/trading.md`
 
 ## 0.27.0 — 2026-11-28

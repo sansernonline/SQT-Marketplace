@@ -47,3 +47,8 @@ description: Use when writing, changing or reviewing code, simple and readable
 - [`assets/naming-reference.md`](assets/naming-reference.md) — function-name prefixes, forbidden-word replacements and the 12-item checklist
 
 Pairs with: `ground-rules/simplify` · `project-bootstrap` · `git-and-review` (a lazy diff still gets reviewed)
+
+## Parts
+| When | Open |
+|---|---|
+| Changing coding skills or the developer agent, to measure | [parts/coding-evals/guide.md](parts/coding-evals/guide.md) |

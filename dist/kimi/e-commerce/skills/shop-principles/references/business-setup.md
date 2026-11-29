@@ -17,7 +17,7 @@
 - นัดโอนเงินหรือส่งของวันที่ธนาคารหรือขนส่งหยุด → จ่ายซัพพลายเออร์ช้า ลูกค้าได้ของช้า (S13, S14, S15)
 
 ## ใช้คู่กับ
-skills: `thai-business-setup` · `thai-employment` · `thai-tax` · `shop-books` · playbook: `business-doc`
+skills: `thai-tax` part `thai-business-setup` · `thai-employment` · `thai-tax` · `shop-books` · playbook: `business-doc`
 
 ## Sources (checked 2026-11-27)
 - S1 · การจัดตั้งธุรกิจประเภทต่าง ๆ, ธนาคารออมสิน · https://www.gsb.or.th/media/2022/11/การจัดตั้งธุรกิจประเภทต่างๆ.pdf · หลัก 1 (ความรับผิดของแต่ละรูปแบบ)

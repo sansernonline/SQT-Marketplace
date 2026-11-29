@@ -1696,7 +1696,7 @@ Users' numbers are back to normal (step 2 values before and after) · the postmo
 Use when: "How does X work" · "Why is it done this way" · "Where should this go" · "Are you sure that..."
 Main principles: [`dev-principles`](../../dev-principles/SKILL.md) · [`references/legacy-reverse.md`](../../dev-principles/references/legacy-reverse.md) · [`references/operations.md`](../../dev-principles/references/operations.md)
 Output: an answer that cites real files and lines · **no code edits**
-Main skills: `diagrams` · `context-budget` · `legacy-spec-recovery` (old system with no spec) · `reverse-engineering` (app or binary with no source) · `reference-app-research` (how another product works) · `security-operations` (attack or incident questions)
+Main skills: `diagrams` · `context-budget` · `legacy-spec-recovery` (old system with no spec) · `reverse-engineering` (app or binary with no source) · `product-planning` part `reference-app-research` (how another product works) · `security-operations` (attack or incident questions)
 
 ## ขั้นตอน · Steps (copy into the todo as written)
 
@@ -1838,7 +1838,7 @@ A person or bot taking over, from any vendor, can read only `CONTEXT.md` and sta
 Use when: the user drops any file from `prompt/software-development/`, or asks for project documents BRD · SRS · mockup · FSD · manual
 Main principles: [`dev-principles`](../../dev-principles/SKILL.md) · [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/documents-diagrams.md`](../../dev-principles/references/documents-diagrams.md) · [`references/product-project.md`](../../dev-principles/references/product-project.md)
 Where to record: status and decisions go in `docs/BUILD-PLAN.md` · team files (`CONTEXT.md` · `IMPROVEMENTS.md`) live in `.claude/superuser/` and are not placed at the project root
-Main skills: `project-docs` · `requirements-writing` · `document-design` · `slide-deck` · `product-planning` · `product-naming` · `workspace-rules/document-naming` · `design-gate/polished-document-style` · `ui-craft` · `superuser/status-report` · `decision-desk/decision-log` · `context-budget`
+Main skills: `project-docs` · `requirements-writing` · `document-design` · `slide-deck` · `product-planning` · `product-planning` part `product-naming` · `workspace-rules/document-naming` · `design-gate/polished-document-style` · `ui-craft` · `superuser/status-report` · `decision-desk/decision-log` · `context-budget`
 
 A prompt file holds only the parts specific to that document. All the shared working rules live here in one place. To change a rule, change it here, not in every prompt.
 
@@ -1846,7 +1846,7 @@ A prompt file holds only the parts specific to that document. All the shared wor
 
 1. Open the principle files [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/documents-diagrams.md`](../../dev-principles/references/documents-diagrams.md) · [`references/product-project.md`](../../dev-principles/references/product-project.md) first. Read `docs/BUILD-PLAN.md` (sections `สถานะล่าสุด` (latest status) and `ตัดสินใจเอง` (decided on own)) and `docs/README.md` if present — the task status, project code, job size, and colour theme are there · ใคร: หัวหน้าทีม
 2. Gather the "ผู้ใช้กรอก" (user fills in) fields of **every document ordered** that are still empty and cannot be found in `docs/` · `ref/` · the code (including values step 1 still lacks), then ask once as a multiple-choice question, where every option has evidence (`superuser` section 6) (if the ordered set includes a mockup → also ask **which app or project's look they like** and **whether they want to choose the visual direction themselves**; if ordered to make a new mockup → ask whether to keep the existing look or design a new one). After you start, do not ask again; for fields still empty, propose a value yourself per step 4 · ใคร: หัวหน้าทีม (ask all at once at the start)
-3. Do one document at a time in the order of the table in the prompt file, and skip documents that were not ordered. Re-read the previous document's result from disk each time, because the user may have edited it. Place files per `project-docs` (`ref/` read-only · `docs/` · `mockup/` · `qa/` · `assets/` · temporary files in `_to_delete/`), create a folder only when there is real content to put in it, and name files per `workspace-rules/document-naming`. Pick the skill for the document type: `requirements-writing` (BRD · SRS) · `document-design` (designed documents) · `slide-deck` · `product-planning` · `product-naming` · ใคร: `business-analyst` · `system-analyst` · `ux-designer` · `technical-writer` ตัวใหม่ by document type
+3. Do one document at a time in the order of the table in the prompt file, and skip documents that were not ordered. Re-read the previous document's result from disk each time, because the user may have edited it. Place files per `project-docs` (`ref/` read-only · `docs/` · `mockup/` · `qa/` · `assets/` · temporary files in `_to_delete/`), create a folder only when there is real content to put in it, and name files per `workspace-rules/document-naming`. Pick the skill for the document type: `requirements-writing` (BRD · SRS) · `document-design` (designed documents) · `slide-deck` · `product-planning` · `product-planning` part `product-naming` · ใคร: `business-analyst` · `system-analyst` · `ux-designer` · `technical-writer` ตัวใหม่ by document type
 4. If a decision is needed midway, do not stop to ask; choose the path with the least impact per `ground-rules/principle-proceed-on-reversible-work` and log it in `decision-desk/decision-log`. For facts (numbers, names, dates, budget), do not guess: put `(รอยืนยัน)` in the pending questions and continue · ใคร: หัวหน้าทีม
 5. If documents conflict, follow the upstream one (SRS over FSD over mockup). If a document conflicts with the running code, follow the code, then log a pending question · **If you change something upstream after downstream is already written → `grep` every old value in `docs/` `qa/` `mockup/` `docs/src/` and fix them all in one round**, and record "ค่าเก่า → ค่าใหม่ · ไฟล์" (old value → new value · file) in `docs/BUILD-PLAN.md` · **Outside facts** (shortcuts of other apps · OS versions · API limits · prices · law) → check against official documents starting with the upstream document, and add a link + date before releasing downstream documents (subagents have no web-search tool → send `general-purpose` to check separately) · ใคร: หัวหน้าทีม
 6. Check (ตรวจ) the document just written — every requirement is checkable, every button in the mockup is really clickable, abbreviations are spelled out the first time, and quoted text has a real source. Do not write `ผ่าน` (pass) unless it was really checked or run (`ground-rules/principle-prove-it-works`) · **Machine checkers that a subagent cannot run** (`solution-architect` · `project-manager` have no shell, while `business-analyst` · `system-analyst` · `technical-writer` have Bash and can run the checkers themselves: render pictures · `check-figure-source.py` · `check-mermaid-theme.mjs` · render .docx) → tell them to end the report with a list of commands, and the lead runs them as soon as the work comes back · **A mockup has 2 gates**: correct (`qa-tester` drives the browser) **and** good-looking (the 7-axis beauty gate of `ui-craft` item 9, by another checker, compared with a picture of the reference app) · a new or redesigned mockup starts from the visual direction in `ui-craft` item 0.1; this does not apply to old files that keep their look · if it does not pass, a fresh instance of the agent that wrote that document does the fix, then it is re-checked under the Reflection rule in `superuser` (a fresh reviewer every round · repeat until no `สูง` and `กลาง` findings remain · within the cap in `team-roles`: 3 rounds for medium work · 5 rounds for large work or work sent to outsiders), and log the result of every round in the review-result field of `docs/BUILD-PLAN.md` · write `ผ่าน` only when the latest round finds no `สูง` or `กลาง` finding (ตัดสินผลตาม [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/documents-diagrams.md`](../../dev-principles/references/documents-diagrams.md) · [`references/product-project.md`](../../dev-principles/references/product-project.md)) · ใคร: `reviewer` ตัวใหม่ checks (ตรวจ) · the agent that wrote that document, ตัวใหม่, fixes on fail
@@ -1987,7 +1987,7 @@ The PR is green · every comment has an answer · it passed an independent check
 
 Use when: creating a new skill · editing SKILL.md · editing an agent file · editing a prompt in `prompt/` (covers pstack's `authoring a skill` · `eval`)
 Main principles: `superuser:work-principles` → `references/skill-authoring.md` (6 principles: when-to-use description · distinct from siblings · short main file · red → green · strictness by fragility · scripts for machine checks)
-Main skills: `learn-loop/repeated-mistakes-to-checks` · `human-writing/spell-out-abbreviations` · `superuser:ground-rules` · `coding-evals`
+Main skills: `learn-loop/repeated-mistakes-to-checks` · `human-writing/spell-out-abbreviations` · `superuser:ground-rules` · `code-craft` part `coding-evals`
 
 ## ขั้นตอน · Steps (copy into the todo as written)
 
@@ -1995,7 +1995,7 @@ Main skills: `learn-loop/repeated-mistakes-to-checks` · `human-writing/spell-ou
 2. Write the description to say "use when" (ใช้เมื่อ) in words the user really says, and it must not contain `": "` outside quotation marks · ใคร: หัวหน้าทีม
 3. Content — short rules · steps that can be followed · what is forbidden. Move mechanical parts out of SKILL.md: `scripts/` for code that runs · `assets/` for templates (SKILL.md only says when to call them) · ใคร: หัวหน้าทีม
 4. Prepare 3–5 test tasks the skill should help with, and 1 that should not call it · ใคร: หัวหน้าทีม
-5. **Blind test** — send 2 fresh subagents on the same task, one with the skill and one without (or with the old version of the skill), then have a 3rd subagent that does not know which result came from which set score them against criteria written beforehand (for a skill about code, take the test tasks from `coding-evals`) (ตัดสินผลตาม `superuser:work-principles` → `references/skill-authoring.md`) · ใคร: `general-purpose` ตัวใหม่ 2 do the task · `reviewer` ตัวใหม่ scores blind
+5. **Blind test** — send 2 fresh subagents on the same task, one with the skill and one without (or with the old version of the skill), then have a 3rd subagent that does not know which result came from which set score them against criteria written beforehand (for a skill about code, take the test tasks from `code-craft` part `coding-evals`) (ตัดสินผลตาม `superuser:work-principles` → `references/skill-authoring.md`) · ใคร: `general-purpose` ตัวใหม่ 2 do the task · `reviewer` ตัวใหม่ scores blind
 6. If the new skill does not clearly win, fix it and test again, or do not add it, then log the result in `decision-desk/decision-log` · ใคร: หัวหน้าทีม
 7. In the SQT-Marketplace repo, run (รัน) `node scripts/check/validate-marketplace.mjs --self-test`, then `node scripts/check/validate-marketplace.mjs` · `node scripts/sync/sync-docs.mjs` · `node scripts/build/build-targets.mjs` · ใคร: หัวหน้าทีม
 8. `superuser/status-report` · ใคร: หัวหน้าทีม
@@ -2160,7 +2160,7 @@ For medium-size work and up, choose **1** playbook, or compose one per `playbook
 
 | playbook | Use when |
 |---|---|
-| [`investigation`](playbook-investigation.md) | A read-only question — how X works · why it is done this way · where something should go · for matters outside the code → `research-with-sources/prior-art-review` · `reference-app-research` ([`triggers`](triggers.md)) |
+| [`investigation`](playbook-investigation.md) | A read-only question — how X works · why it is done this way · where something should go · for matters outside the code → `research-with-sources/prior-art-review` · `product-planning` part `reference-app-research` ([`triggers`](triggers.md)) |
 | [`pickup-and-pause`](playbook-pickup-and-pause.md) | Continue from where it was left · take over from another agent · pause so someone can take over |
 | [`new-project`](playbook-new-project.md) | Start a new project that has no code yet, until it runs and can be proven |
 | [`feature`](playbook-feature.md) | Add or change the behavior of an existing program |
@@ -2578,10 +2578,10 @@ The trigger table lives only in this file (`superuser` section 3 points here). O
 |---|---|
 | Must understand the code before changing it | [`code-craft`](../../code-craft/SKILL.md) → a 10-line map. If the system is big or has several services, use the `system-analyst` agent (it has Bash to run `git log` · `git blame`) or `Explore`, and say in the request "read-only, do not write or edit files" · `solution-architect` takes only the resulting summary and continues the design |
 | Write or review C# · TypeScript · Python · SQL code | The skill for the stack: [`stack-dotnet`](../../stack-dotnet/SKILL.md) · [`stack-typescript`](../../stack-typescript/SKILL.md) · [`stack-python`](../../stack-python/SKILL.md) · [`stack-sql`](../../stack-sql/SKILL.md) — build · test commands · traps · check-before-sending list |
-| Edit a coding skill or playbook · want to know whether the team really codes better | [`coding-evals`](../../coding-evals/SKILL.md) — self-invocation is turned off (`disable-model-invocation`), so tell the user to run `/coding-evals` themselves · run the same set of jobs before and after and compare scores |
+| Edit a coding skill or playbook · want to know whether the team really codes better | [`code-craft`](../../code-craft/parts/coding-evals/guide.md) — self-invocation is turned off (`disable-model-invocation`), so tell the user to run `/coding-evals` themselves · run the same set of jobs before and after and compare scores |
 | Must understand an app or file with no source code (binary · APK · bundle · undocumented file format) | Agent `reverse-engineer` + skill `reverse-engineering` inside playbook `investigation` — only for things the user has the right to |
 | The user asks for ideas · options · the task is big or unclear | A fresh `brainstormer` agent — 2–3 paths on paper, the team lead chooses · if you want to try several real versions → `handoff/parallel-attempts-pick-best` |
-| Research outside the code (market · competitors · work already done · sample apps) | `research-with-sources/prior-art-review` · [`reference-app-research`](../../reference-app-research/SKILL.md) · (if plugin `superuser` is installed) playbook `research` |
+| Research outside the code (market · competitors · work already done · sample apps) | `research-with-sources/prior-art-review` · [`product-planning`](../../product-planning/parts/reference-app-research/guide.md) · (if plugin `superuser` is installed) playbook `research` |
 | About to ask a person "which one is better" | Do not ask yet. If the answer can be seen by actually running it, use playbook `prototype` instead of asking. For taste or business matters that cannot be tried, put them in "ค้างอยู่" (pending) and carry on with the other parts |
 | About to write code that crosses functions or modules | [`code-craft`](../../code-craft/SKILL.md) — set the data shape before the first line, then use `code-craft` |
 | Multi-step work · similar edits in many places · long work | `ground-rules/principle-small-verifiable-steps` |
@@ -2620,7 +2620,7 @@ The trigger table lives only in this file (`superuser` section 3 points here). O
 | Must test through a browser, or want to watch an agent click a web page | The virtual browser in [`infra-and-deploy`](../../infra-and-deploy/SKILL.md) (`up -Browser`, watch live at `127.0.0.1:7900`) |
 | Reading many files · long output · must search the whole repo | `context-budget` |
 | Writing temporary files into the user's folder | `workspace-rules/temp-file-discipline` |
-| Write an answer, report, document, or a label in a diagram | `human-writing` · `human-writing/spell-out-abbreviations` · `lean-reply/answer-shape` |
+| Write an answer, report, document, or a label in a diagram | `human-writing` · `human-writing/spell-out-abbreviations` · `human-writing/answer-shape` |
 | Slides · deck · presentation (any file type) | `slide-deck` (the top table chooses .pptx · .html · conversion from .pptx) · do it as a job with `technical-writer` |
 | A BRD · SRS · FSD document set needs its own cover derived from the logo shape or a real mockup | [`document-design` cover section](../../document-design/references/cover-design.md) |
 | Write a commit or open a PR | `git-and-review` |
@@ -2729,6 +2729,11 @@ Use when writing, changing or reviewing code, simple and readable
 - [`assets/naming-reference.md`](assets/naming-reference.md) — function-name prefixes, forbidden-word replacements and the 12-item checklist
 
 Pairs with: `ground-rules/simplify` · `project-bootstrap` · `git-and-review` (a lazy diff still gets reviewed)
+
+## Parts
+| When | Open |
+|---|---|
+| Changing coding skills or the developer agent, to measure | [parts/coding-evals/guide.md](parts/coding-evals/guide.md) |
 
 
 ## reference: blast-radius.md
@@ -3102,7 +3107,7 @@ A read-only command, or a one-off script that is thrown away in `_to_delete/`.
 - A newcomer joins the project and cannot find files
 - The `utils/` folder is starting to become a junk drawer
 
-Not for: writing **less** code → `lazy-coding.md` · repo-level folder structure, README, linter → `project-bootstrap` · correctness, security, testing → `git-and-review` · documentation file names → `workspace-rules/document-naming` · product or brand names → `product-naming`
+Not for: writing **less** code → `lazy-coding.md` · repo-level folder structure, README, linter → `project-bootstrap` · correctness, security, testing → `git-and-review` · documentation file names → `workspace-rules/document-naming` · product or brand names → `product-planning` part `product-naming`
 
 ## Steps
 

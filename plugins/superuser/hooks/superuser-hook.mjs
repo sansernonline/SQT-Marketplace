@@ -585,7 +585,7 @@ export function looksSmall(text) {
 }
 
 // งานเล็กเปิด skill ไม่เกิน 1 ตัว (bench 2026-11-11: t1 แก้บั๊กไฟล์เดียวเปิด 4 ตัวก่อนลงมือ) · เลือกตัวที่บอกวิธีทำงาน (แก้บั๊ก · ค้นแหล่ง) ก่อนภาษา · ตัวกว้างที่ใช้ทุกงานไม่เลือก
-const BROAD_SKILL = /(^|:)(superuser|human-writing|ground-rules|code-craft|lean-reply)$/;
+const BROAD_SKILL = /(^|:)(superuser|human-writing|ground-rules|code-craft)$/;
 export function pickOne(skills) {
   const tier = (s) => (/(^|:)stack-/.test(s) ? 1 : 0);
   return skills.filter((s) => !BROAD_SKILL.test(s)).sort((a, b) => tier(a) - tier(b)).slice(0, 1);
@@ -1802,7 +1802,7 @@ function selfTest() {
   gates.push(
     ["ตัวบอก skill: แก้ไฟล์ .docx → human-writing + docx", [], true, () => routes("แก้ไฟล์ report.docx ให้หัวข้อเป็นทางการ").includes("docx") && routes("แก้ไฟล์ report.docx ให้หัวข้อเป็นทางการ").includes("human-writing")],
     ["ตัวบอก skill: เขียนอีเมล → human-writing", [], true, () => routes("Write a short email to the client").includes("human-writing")],
-    ["ตัวบอก skill: เทียบ → answer-shape", [], true, () => routes("เปรียบเทียบ PostgreSQL กับ SQL Server").includes("lean-reply")],
+    ["ตัวบอก skill: เทียบ → answer-shape", [], true, () => routes("เปรียบเทียบ PostgreSQL กับ SQL Server").includes("human-writing")],
     ["ตัวบอก skill: โค้ด python → simplify + lazy-coding + stack-python (ตรงกับตาราง skill ใน CLAUDE.global.md)", [], true, () => { const r = routes("เขียนสคริปต์ Python อ่าน csv"); return ["superuser:ground-rules", "code-craft", "stack-python"].every((s) => r.includes(s)); }],
     ["ตัวบอก skill: แถวใหม่ของ skill ที่เคยไม่มี router", [], true, () => routes("ขอ stress test แผนนี้หน่อย").includes("handoff") && routes("ช่วยตั้งชื่อไฟล์รายงานให้ถูก").includes("workspace-rules") && routes("รวมบทเรียนงานนี้").includes("learn-loop") && !routes("สวัสดี").includes("superuser")],
     // คำกว้าง (reflect · stress test · fan-out · naming · รายงานสถานะ) ต้องมีคำบริบทคู่ ข้อความเรื่องโค้ดจะได้ไม่เปิด skill ผิด
@@ -1840,7 +1840,7 @@ function selfTest() {
       && ["แก้เสร็จแล้ว\nช่วย commit ด้วย", "commit แล้วบอกด้วยว่าเปลี่ยนอะไรยังไง", "เสร็จแล้ว commit เลย"].every((p) => routes(p).some((s) => s.endsWith("workspace-rules")))],
     ["ตัวบอก skill: บอก superuser แล้วต่อท้ายคำอธิบายสาขา", [], true, () => routerNotice(["superuser:superuser"], "N").endsWith("\nN") && !routerNotice(["docx"], "N").includes("N")],
     ["ตัวบอก skill: มี superuser → สั่งเปิดแค่ superuser ก่อน ตัวอื่นให้ใส่ในใบสั่งงาน · ไม่มี → เปิดครบทุกตัว", [], true, () => {
-      const lead = routerNotice(["superuser:superuser", "code-craft", "lean-reply"]), solo = routerNotice(["code-craft", "lean-reply"]);
+      const lead = routerNotice(["superuser:superuser", "code-craft", "human-writing"]), solo = routerNotice(["code-craft", "human-writing"]);
       const plan = routerNotice(["superuser:superuser", "design-gate", "code-craft"]);
       return /open `superuser:superuser` first/.test(lead) && lead.includes("brief") && !lead.includes("every one of these") && solo.includes("every one of these")
         && /open `superuser:superuser` · `superuser:design-gate` first/.test(plan);

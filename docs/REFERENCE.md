@@ -197,7 +197,7 @@
 
 ---
 
-## Skills (46)
+## Skills (44)
 
 ### 1. web-service-essentials
 **ใช้กับ:** developer, devops-engineer, fintech-compliance-officer, hipaa-officer, insurance-compliance-officer, legal-compliance-officer, security-engineer, solution-architect, system-analyst
@@ -275,13 +275,7 @@
 
 ---
 
-### 10. reference-app-research
-**ใช้กับ:** product-manager, reverse-engineer
-**Description:** Use when someone wants an app like another app
-
----
-
-### 11. superuser
+### 10. superuser
 **ใช้กับ:** ai-engineer, blockchain-engineer, business-analyst, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-compliance-officer, fintech-engineer, game-designer, game-developer, graphic-designer, growth-specialist, healthcare-engineer, hipaa-officer, insurance-analyst, insurance-compliance-officer, insurance-engineer, iot-engineer, legal-compliance-officer, legaltech-engineer, mobile-engineer, product-manager, project-manager, qa-tester, quant-analyst, recommendation-engineer, reverse-engineer, revops-analyst, security-analyst, security-engineer, seo-specialist, solution-architect, system-analyst, technical-writer, ux-designer
 **Description:** Use at the start of any non-trivial task — a feature, a bug, a refactor, an investigation, a project document set, a review, or a long run the user will check later — or whenever the user types superuser. Picks one playbook, copies its steps into the todo list, routes each step to the right skill and agent, applies the principle index, and proves the result against the real thing before calling it done. Stays on for the rest of the session until the user turns it off.
 **หัวหน้าทีม:** ตัวที่คุยกับผู้ใช้ มี 1 ตัวต่อโปรเจกต์ · สั่งงานและตรวจงาน subagent · เป็นคนเดียวที่เขียนไฟล์กลาง (`CONTEXT.md` · `docs/BUILD-PLAN.md` · `IMPROVEMENTS.md` · inbox) · เลือกขนาดโมเดลใหญ่/กลาง/เล็ก (opus · sonnet · haiku) ตามงาน · สลับโมเดลกลางทางได้ หลังเขียนจุดส่งต่อไว้ใน `CONTEXT.md`
@@ -291,214 +285,209 @@
 
 ---
 
-### 12. security-gate
+### 11. security-gate
 **ใช้กับ:** ai-engineer, blockchain-engineer, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-engineer, game-designer, game-developer, growth-specialist, healthcare-engineer, insurance-analyst, insurance-engineer, iot-engineer, legaltech-engineer, mobile-engineer, qa-tester, quant-analyst, recommendation-engineer, reverse-engineer, security-analyst, security-engineer, solution-architect
 **Description:** Use when writing code securely, or before shipping or merging code
 
 ---
 
-### 13. reverse-engineering
+### 12. reverse-engineering
 **ใช้กับ:** developer, reverse-engineer, solution-architect
 **Description:** Use when a binary, firmware or format has no source
 
 ---
 
-### 14. developer-experience
+### 13. developer-experience
 **ใช้กับ:** devrel-engineer
 **Description:** Use when the users are developers
 
 ---
 
-### 15. game-development
+### 14. game-development
 **ใช้กับ:** game-designer, game-developer
 **Description:** Use when building a game
 
 ---
 
-### 16. mobile-engineering
+### 15. mobile-engineering
 **ใช้กับ:** growth-specialist, mobile-engineer
 **Description:** Use when building a mobile app in code
 
 ---
 
-### 17. security-operations
+### 16. security-operations
 **ใช้กับ:** security-analyst, security-engineer
 **Description:** Use when running SOC, SIEM rules or threat hunting
 
 ---
 
-### 18. stack-dotnet
+### 17. stack-dotnet
 **ใช้กับ:** developer, qa-tester
 **Description:** Use when writing or fixing C# and .NET code
 
 ---
 
-### 19. stack-python
+### 18. stack-python
 **ใช้กับ:** developer, qa-tester
 **Description:** Use when writing or testing Python code
 
 ---
 
-### 20. stack-sql
+### 19. stack-sql
 **ใช้กับ:** developer, qa-tester
 **Description:** Use when writing or reviewing SQL queries
 
 ---
 
-### 21. stack-typescript
+### 20. stack-typescript
 **ใช้กับ:** developer, qa-tester
 **Description:** Use when writing or reviewing TypeScript code
 
 ---
 
-### 22. legacy-spec-recovery
+### 21. legacy-spec-recovery
 **ใช้กับ:** business-analyst, reverse-engineer, system-analyst
 **Description:** Use when a legacy system has code but no spec
 
 ---
 
-### 23. stack-mql
+### 22. stack-mql
 **ใช้กับ:** developer, quant-analyst
 **Description:** Use when writing MQL4 or MQL5 code for MetaTrader
 
 ---
 
-### 24. product-naming
-**ใช้กับ:** graphic-designer, product-manager, technical-writer
-**Description:** Use when naming a product, shop, app or brand
-
----
-
-### 25. data-analysis
+### 23. data-analysis
 **Description:** Use when a CSV, Excel or SQL export must answer a question
 
 ---
 
-### 26. security-audit
+### 24. security-audit
 **ใช้กับ:** fintech-compliance-officer, security-engineer
 **Description:** Use when auditing a whole codebase or drawing a threat model
 
 ---
 
-### 27. design-system
+### 25. design-system
 **ใช้กับ:** ux-designer
 **Description:** Use for design tokens, a Tailwind theme or a starting palette
 
 ---
 
-### 28. ai-engineering
+### 26. ai-engineering
 **ใช้กับ:** ai-engineer, data-engineer, devops-engineer, recommendation-engineer
 **Description:** Use when a system calls an LLM, RAG, an agent, a voice bot or MCP
 
 ---
 
-### 29. architecture
+### 27. architecture
 **ใช้กับ:** clinical-data-analyst, data-engineer, quant-analyst, solution-architect
 **Description:** Use when choosing an architecture, reviewing one or writing an ADR
 
 ---
 
-### 30. async-messaging
+### 28. async-messaging
 **ใช้กับ:** data-engineer, developer, devops-engineer, solution-architect, system-analyst
 **Description:** Use for background jobs, queues, Kafka, RabbitMQ or notifications
 
 ---
 
-### 31. code-craft
+### 29. code-craft
 **ใช้กับ:** ai-engineer, blockchain-engineer, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-engineer, game-designer, game-developer, growth-specialist, healthcare-engineer, insurance-analyst, insurance-engineer, iot-engineer, legaltech-engineer, mobile-engineer, qa-tester, quant-analyst, recommendation-engineer, reverse-engineer, security-analyst, security-engineer, solution-architect
 **Description:** Use when writing, changing or reviewing code, simple and readable
 
 ---
 
-### 32. dev-principles
+### 30. dev-principles
 **Description:** Use before code, tests, ops, docs or screen work to judge it
 
 ---
 
-### 33. diagrams
+### 31. diagrams
 **ใช้กับ:** business-analyst, clinical-data-analyst, developer, devops-engineer, graphic-designer, product-manager, project-manager, qa-tester, quant-analyst, reverse-engineer, revops-analyst, security-engineer, seo-specialist, solution-architect, system-analyst, technical-writer, ux-designer
 **Description:** Use when a doc, slide, README or PR needs a diagram or figure
 
 ---
 
-### 34. document-design
+### 32. document-design
 **ใช้กับ:** business-analyst, devops-engineer, fintech-compliance-officer, graphic-designer, hipaa-officer, insurance-compliance-officer, legal-compliance-officer, product-manager, project-manager, qa-tester, security-engineer, seo-specialist, solution-architect, system-analyst, technical-writer
 **Description:** Use when Word, Excel or PDF must look designed, or to read a .docx
 
 ---
 
-### 35. domain-systems
+### 33. domain-systems
 **ใช้กับ:** blockchain-engineer, clinical-data-analyst, ecommerce-engineer, fintech-compliance-officer, fintech-engineer, growth-specialist, healthcare-engineer, hipaa-officer, insurance-analyst, insurance-compliance-officer, insurance-engineer, iot-engineer, legal-compliance-officer, legaltech-engineer, quant-analyst, recommendation-engineer, revops-analyst, security-engineer, solution-architect
 **Description:** Use for payment, health, insurance, IoT, chain, SaaS, shop or e-sign
 
 ---
 
-### 36. errors-and-logs
+### 34. errors-and-logs
 **ใช้กับ:** developer, devops-engineer, qa-tester, security-engineer, solution-architect
 **Description:** Use when code can fail, needs retry or timeout, or writes logs
 
 ---
 
-### 37. git-and-review
+### 35. git-and-review
 **ใช้กับ:** developer, security-engineer, technical-writer
 **Description:** Use for PR review, PR text, commit messages or git worktrees
 
 ---
 
-### 38. incidents-and-monitoring
+### 36. incidents-and-monitoring
 **ใช้กับ:** data-engineer, developer, devops-engineer, recommendation-engineer, solution-architect
 **Description:** Use when a live system is down, or for metrics, alerts or runbooks
 
 ---
 
-### 39. infra-and-deploy
+### 37. infra-and-deploy
 **ใช้กับ:** developer, devops-engineer, qa-tester, reverse-engineer, security-engineer
 **Description:** Use for Docker, Kubernetes, Terraform, Render or B2 and R2 storage
 
 ---
 
-### 40. product-planning
-**Description:** Use for a product roadmap, sprint plan or sprint retrospective
+### 38. product-planning
+**ใช้กับ:** graphic-designer, product-manager, reverse-engineer, technical-writer
+**Description:** Use to name a product or app, plan a roadmap or sprint, or copy an app
 
 ---
 
-### 41. project-docs
+### 39. project-docs
 **ใช้กับ:** developer, project-manager, solution-architect, technical-writer
 **Description:** Use when choosing project docs, onboarding docs or release notes
 
 ---
 
-### 42. qa-docs
+### 40. qa-docs
 **ใช้กับ:** qa-tester
 **Description:** Use for test cases, test evidence, bug reports or bug triage
 
 ---
 
-### 43. requirements-writing
+### 41. requirements-writing
 **ใช้กับ:** business-analyst, developer, product-manager, qa-tester, system-analyst
 **Description:** Use when writing an SRS, FSD or user stories before code
 
 ---
 
-### 44. slide-deck
+### 42. slide-deck
 **ใช้กับ:** business-analyst, graphic-designer, product-manager, project-manager, technical-writer
 **Description:** Use when planning a slide deck story or an HTML slide deck
 
 ---
 
-### 45. test-automation
+### 43. test-automation
 **ใช้กับ:** developer, devops-engineer, qa-tester
 **Description:** Use for automated, end-to-end or load tests and app verifiers
 
 ---
 
-### 46. web-audit
+### 44. web-audit
 **ใช้กับ:** seo-specialist
 **Description:** Use when checking a page for accessibility, speed or SEO
 
 ---
 
-## Commands (2)
+## Commands (1)
 
 ### 1. /feature-kickoff `<feature description>`
 **Workflow:** BA → Solution Architect → System Analyst → PM

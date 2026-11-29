@@ -1,5 +1,9 @@
 # Changelog — personal-life
 
+## 0.32.0 — 2026-11-29
+
+- ยุบ `household-money` เข้า `home-upkeep/parts/household-money` (skill 18 → 17) · คำสั่ง `/household-money` ใช้ไม่ได้แล้ว เรียกผ่าน home-upkeep (ผู้ใช้สั่ง 2026-11-29)
+
 ## 0.31.0 — 2026-11-28
 
 รวม skill 2 คู่ (20 → 18)
