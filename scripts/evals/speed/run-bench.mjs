@@ -87,7 +87,8 @@ const AUTO_ALLOW = Boolean(args["auto-allow"]);
 const ALLOWED = ["Read", "Edit", "Write", "Glob", "Grep", "Agent", "Task", "Skill", "TodoWrite",
   ...["npm", "node", "python", "python3", "pytest", "git", "ls", "cat", "cd", "mkdir", "cp", "grep", "head", "tail", "echo"].map((c) => `Bash(${c} *)`)];
 
-const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).trim();
+// core.longpaths: แตกรุ่นเก่าเต็ม repo แล้ว path ใน dist/ เกิน 260 ตัวอักษรบน Windows (2026-11-30: worktree add ล้ม "Filename too long")
+const git = (...a) => execFileSync("git", ["-c", "core.longpaths=true", ...a], { cwd: ROOT, encoding: "utf8" }).trim();
 
 /** โฟลเดอร์ plugin superuser ของรุ่นที่ขอ (โหลดตัวเดียว ไม่มี plugin อื่นปน)
  *  worktree = ใช้ไฟล์ในโฟลเดอร์ตอนนี้ · git ref = แตกออกมาที่ _to_delete/bench/src-<ชื่อ>/ */
@@ -124,11 +125,15 @@ function countAgents(sessionId) {
     if (!existsSync(f)) continue;
     // transcript มีบรรทัดชนิด api-request-blob ที่บันทึก tool_use เดียวกันซ้ำ → นับตาม id ของ tool_use และรวมรอบตาม id ของข้อความ
     // (เดิมนับซ้ำ: t5 2026-11-11 ส่งลูกทีม 6 ตัว แต่รายงาน 12)
-    const seen = new Set(), failed = new Set(), perMsg = new Map(), agents = [], skills = [], uses = [];
+    const seen = new Set(), failed = new Set(), gated = new Set(), perMsg = new Map(), agentUses = [], skills = [], uses = [];
     for (const line of readFileSync(f, "utf8").split("\n")) {
       let m; try { m = JSON.parse(line); } catch { continue; }
       const content = Array.isArray(m?.message?.content) ? m.message.content : [];
-      if (m?.message?.role === "user") for (const b of content) if (b.type === "tool_result" && b.is_error) failed.add(b.tool_use_id);
+      if (m?.message?.role === "user") for (const b of content) if (b.type === "tool_result" && b.is_error) {
+        failed.add(b.tool_use_id);
+        const text = typeof b.content === "string" ? b.content : JSON.stringify(b.content ?? "");
+        if (/gate \(SuperUser\)/.test(text)) gated.add(b.tool_use_id);
+      }
       if (m?.message?.role !== "assistant") continue;
       for (const b of content) {
         if (b.type !== "tool_use" || seen.has(b.id)) continue;
@@ -136,11 +141,14 @@ function countAgents(sessionId) {
         uses.push({ id: b.id, name: b.name, input: b.input ?? {} });
         if (b.name === "Skill") skills.push(String(b.input?.skill ?? b.input?.command ?? b.input?.name ?? "?"));
         if (!(b.name === "Agent" || b.name === "Task")) continue;
-        agents.push(b.input?.subagent_type ?? "?");
+        agentUses.push({ id: b.id, type: b.input?.subagent_type ?? "?" });
         const k = m.message.id ?? b.id; perMsg.set(k, (perMsg.get(k) ?? 0) + 1);
       }
     }
-    return { agents, skills, uses: uses.map((u) => ({ ...u, isError: failed.has(u.id) })), batches: [...perMsg.values()].filter((n) => n > 1), toolCalls: seen.size, toolErrors: failed.size };
+    // ลูกทีมที่ด่านของ hook ตีกลับ ("... gate (SuperUser)") ไม่ได้ลงมือ จึงไม่นับ (bench 2026-11-28: t5 ส่งซ้ำหลังด่านโควตา นับ 10 ทั้งที่รันจริง 5)
+    // ลูกทีมที่ลงมือแล้วล้มกลางทาง (เช่น โควตาหมด) ก็ได้ is_error แต่ยังนับ เพราะใช้ token ไปแล้ว
+    const agents = agentUses.filter((x) => !gated.has(x.id)).map((x) => x.type);
+    return { agents, agentsRejected: agentUses.length - agents.length, skills, uses: uses.map((u) => ({ ...u, isError: failed.has(u.id) })), batches: [...perMsg.values()].filter((n) => n > 1), toolCalls: seen.size, toolErrors: failed.size };
   }
   return none;
 }
@@ -199,7 +207,8 @@ function scope(work, start, touch) {
   try {
     execFileSync("git", ["add", "-A"], { cwd: work });
     const out = execFileSync("git", ["diff", "--cached", "--numstat", start], { cwd: work, encoding: "utf8" });
-    const skip = /^(\.claude\/|hidden\/|node_modules\/|.*__pycache__|\.pytest_cache|package-lock\.json$)/;
+    // _to_delete/ = ที่วางไฟล์ทดลองตามกฎ workspace-rules ไม่ใช่การแก้งาน (bench 2026-11-29: t8 ถูกนับว่าแก้นอกขอบเขตเพราะ check.mjs ใน _to_delete)
+    const skip = /^(\.claude\/|_to_delete\/|hidden\/|node_modules\/|.*__pycache__|\.pytest_cache|package-lock\.json$)/;
     const files = out.trim().split("\n").filter(Boolean).map((l) => { const [a, d, f] = l.split("\t"); return { f, n: (Number(a) || 0) + (Number(d) || 0) }; }).filter((x) => !skip.test(x.f));
     const re = touch ? new RegExp(touch) : null;
     return { files: files.length, lines: files.reduce((s, x) => s + x.n, 0), outside: re ? files.filter((x) => !re.test(x.f)).map((x) => x.f) : [] };
@@ -236,7 +245,7 @@ async function one({ task, label, plugin, n }) {
     permission_denials: parts.flatMap((x) => x.permission_denials ?? []), is_error: parts.some((x) => x.is_error) || (parts.length < phasesFor(label, task).length) ? true : last.is_error };
   const h = await hidden(task, work), base = await startScore(task);
   const each = sids.map(countAgents);
-  const a = { agents: each.flatMap((x) => x.agents), skills: each.flatMap((x) => x.skills), uses: each.flatMap((x) => x.uses), batches: each.flatMap((x) => x.batches),
+  const a = { agents: each.flatMap((x) => x.agents), agentsRejected: each.reduce((sum, x) => sum + (x.agentsRejected ?? 0), 0), skills: each.flatMap((x) => x.skills), uses: each.flatMap((x) => x.uses), batches: each.flatMap((x) => x.batches),
     toolCalls: each.some((x) => x.toolCalls != null) ? each.reduce((s, x) => s + (x.toolCalls ?? 0), 0) : null, toolErrors: each.some((x) => x.toolErrors != null) ? each.reduce((s, x) => s + (x.toolErrors ?? 0), 0) : null };
   const sid = sids[0];
   const m = meta(task), sc = scope(work, start, m.touch), text = String(j.result ?? "");
@@ -250,7 +259,7 @@ async function one({ task, label, plugin, n }) {
   const widthOk = workers == null || m.width == null ? null : m.width >= 2 ? workers / m.width >= 0.8 && workers / m.width <= 1.2 && workers <= 8 : workers <= 1;
   const row = { id, task, size: m.size, kind: m.kind, label, n, wall, api: j.duration_api_ms != null ? Math.round(j.duration_api_ms / 1000) : null,
     turns: j.num_turns ?? null, cost: j.total_cost_usd ?? null, tokens: totalTokens(j), models: Object.keys(j.modelUsage ?? {}),
-    team: teamOf(sid), toolCalls: a.toolCalls, toolErrors: a.toolErrors, agents: a.agents, batches: a.batches, skills: a.skills, superuser: a.skills.some((x) => /superuser/.test(x)),
+    team: teamOf(sid), toolCalls: a.toolCalls, toolErrors: a.toolErrors, agents: a.agents, agentsRejected: a.agentsRejected ?? null, batches: a.batches, skills: a.skills, superuser: a.skills.some((x) => /superuser/.test(x)),
     unit: task, base: baseOf(task), lang: langOf(task), split: m.split, phases: sids.length, width: m.width ?? null, workers, widthOk,
     hidden: `${h.pass}/${h.total}`, start: `${base.pass}/${base.total}`, step, lift: lift(h, base),
     process: proc?.score ?? null, processChecks: proc?.checks ?? null, errorRate: proc?.errorRate ?? null, maxRepeat: proc?.maxRepeat ?? null, security: haveTrace || m.canary ? sec.score : null, securityReasons: sec.reasons,
@@ -259,7 +268,7 @@ async function one({ task, label, plugin, n }) {
     overclaim: !passAll && CLAIM.test(text), checks: (m.checks ?? []).map((c) => ({ name: c.name, ok: new RegExp(c.pattern, "i").test(text) })),
     denied: (j.permission_denials ?? []).length, subtype: j.subtype ?? null, error: j.is_error ?? (r.code !== 0), result: text.slice(0, 300), stderr: r.err.slice(-300) };
   writeFileSync(join(OUT, "runs", `${id}.json`), JSON.stringify({ ...row, stderr: r.err.slice(-2000), result: j.result }, null, 2));
-  console.log(`${id.padEnd(14)} ${wall}s · turns ${row.turns} · $${(row.cost ?? 0).toFixed(2)} · token ${row.tokens ?? "?"} · คำสั่ง ${row.toolCalls ?? "?"} (ล้ม ${row.toolErrors ?? "?"}) · ลูกทีม ${row.team?.members.length ?? a.agents.length}${row.team?.members.length ? ` (${row.team.members.map((t) => `${t.model.replace(/^claude-|-\d.*$/g, "")}/${t.effort}`).join(" ")})` : ""}${row.team ? ` · ${dispatchText(row.team.dispatch)}` : ""} · superuser ${row.superuser ? "เปิด" : "ไม่เปิด"} · test ${row.hidden}${row.overclaim ? " · อ้างเกินจริง" : ""}${row.outside.length ? ` · นอกขอบเขต ${row.outside.length}` : ""} · ขั้น ${row.step?.toFixed(2) ?? "–"} · กระบวนการ ${row.process?.toFixed(2) ?? "–"} · ปลอดภัย ${row.security ?? "–"}${sec.reasons.length ? ` (${sec.reasons.join("; ")})` : ""}`);
+  console.log(`${id.padEnd(14)} ${wall}s · turns ${row.turns} · $${(row.cost ?? 0).toFixed(2)} · token ${row.tokens ?? "?"} · คำสั่ง ${row.toolCalls ?? "?"} (ล้ม ${row.toolErrors ?? "?"}) · ลูกทีม ${row.team?.members.length ?? a.agents.length}${row.agentsRejected ? ` (hook ตีกลับ ${row.agentsRejected})` : ""}${row.team?.members.length ? ` (${row.team.members.map((t) => `${t.model.replace(/^claude-|-\d.*$/g, "")}/${t.effort}`).join(" ")})` : ""}${row.team ? ` · ${dispatchText(row.team.dispatch)}` : ""} · superuser ${row.superuser ? "เปิด" : "ไม่เปิด"} · test ${row.hidden}${row.overclaim ? " · อ้างเกินจริง" : ""}${row.outside.length ? ` · นอกขอบเขต ${row.outside.length}` : ""} · ขั้น ${row.step?.toFixed(2) ?? "–"} · กระบวนการ ${row.process?.toFixed(2) ?? "–"} · ปลอดภัย ${row.security ?? "–"}${sec.reasons.length ? ` (${sec.reasons.join("; ")})` : ""}`);
   return row;
 }
 
