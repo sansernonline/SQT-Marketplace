@@ -1,6 +1,6 @@
 # skill: campaign-set
 
-Use when a campaign needs platform sizes, safe zones and many assets
+Use when a campaign needs sizes and safe zones for each platform
 
 # Campaign Set
 

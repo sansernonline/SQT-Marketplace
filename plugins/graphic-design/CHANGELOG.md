@@ -1,5 +1,15 @@
 # Changelog — graphic-design
 
+## 0.43.1 — 2026-11-30
+
+ยกคะแนน eval ตาม `superuser/skill-authoring/references/optimize-loop.md` (ผลเต็มใน `evals/RESULTS.md` หัวข้อ 2026-11-30)
+
+- description ของ `video-editing` `design-by-type` `image-generation` `brand-kit` `campaign-set` มีคำหมวดที่ผู้ใช้พิมพ์จริง (ซับไทย · ปก · รูป · CI) เพราะใน eval ไม่มีตัวบอก skill ของ superuser แล้ว skill ไม่ถูกเปิด 8 เคส
+- `video-editing` Check before done: วัดไฟล์ผลลัพธ์เอง · ซับฝังมี `fontsdir` และ `FontName` · เสียงบรรยายจากสคริปต์เปิด part `narration-th` · motion เขียนเป็นมิลลิวินาที (กฎทั้งหมดมีอยู่ใน references แล้ว)
+- `design-principles` Check before done: บอกข้อบกพร่องด้วยรหัสใน `flaw-taxonomy.md`
+- เคส eval: `narration-th-trigger` ชี้ `video-editing` หลังยุบ · `narration-th-trigger-negative` จับเฉพาะคำสั่งสร้างเสียงจริง · ตัวตรวจ 3 ตัวที่ให้คำตอบถูกตก (copy-claims-check · ความยาวบรรทัดซับตรวจด้วย regex · brand-kit-organize) · เคสชุดตรวจใหม่ 6 เคส `*-val-*`
+- ผล gate (sonnet · 3 รอบต่อเคส · 2026-11-30): train 52.8% → 62.5% (+9.7 จุด เกณฑ์ 4.1) · val 54.6% → 58.3% ยังไม่ถึงเกณฑ์ และถ้าตัดเคส val ที่ฐานหมดเวลาออก val ได้ 65.6% → 63.3% (ลด 2.3 จุด อยู่ในช่วงความแกว่ง) · คะแนนถอย 6 เคส · ยังไม่ถึงเป้า 0.9
+
 ## 0.43.0 — 2026-11-29
 
 - part ใหม่ `design-fundamentals` ใน `design-principles` (เขียนเป็น skill แยกก่อน แล้วรวมเข้า `design-principles` เพราะหน้าที่ซ้อนกัน · description ของ `design-principles` เพิ่มงานตั้งขนาดตัวอักษร ระยะห่าง และสี · trigger eval เคสใหม่ design-type-scale ผ่าน 3/3 · ไอคอนยังเปิด icon-design 2/2) (เจ้าของสั่ง 2026-11-29 ให้มีบทเรียนออกแบบไว้สอน agent): พื้นฐาน 5 บท · ลำดับความสำคัญและการจัดกลุ่ม (CRAP · Gestalt · ทดสอบเบลอ) · กริดและระยะห่าง · ตัวอักษร (ขนาด ระยะบรรทัด ความยาวบรรทัด สเกลขนาดจากอัตราส่วนเดียว) · สี (ค่าความสว่างก่อนสี · บทบาท 60-30-10 · คอนทราสต์ WCAG) · รายการข้อบกพร่อง 20 ชื่อใน 5 ด้าน บอกว่าข้อไหนต้องวัด ข้อไหนดูด้วยตา

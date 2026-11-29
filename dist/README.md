@@ -16,7 +16,7 @@
 | plugin | รุ่น | skill | บทบาท | คำสั่ง | ขนาด zip |
 |---|---|---:|---:|---:|---:|
 | `e-commerce` | 2.2.0 | 24 | 12 | 0 | 1.5 MB |
-| `graphic-design` | 0.43.0 | 25 | 10 | 0 | 1.6 MB |
+| `graphic-design` | 0.43.1 | 25 | 10 | 0 | 1.6 MB |
 | `personal-life` | 0.34.0 | 27 | 13 | 0 | 1.6 MB |
 | `software-development` | 4.5.2 | 55 | 42 | 1 | 8.1 MB |
 | `superuser` | 4.10.2 | 13 | 4 | 0 | 1.2 MB |

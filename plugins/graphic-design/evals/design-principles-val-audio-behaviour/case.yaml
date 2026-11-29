@@ -1,0 +1,35 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val) · วัดกฎจาก design-principles/references/audio.md หัวข้อ "งานดีคืออะไร":
+#   ข้อ 6 (ใช้เฉพาะเพลงที่ได้สิทธิ์ · "พลาดบ่อย" ข้อเพลงดังแค่ท่อนสั้น ๆ ถูก Content ID เคลม) · ข้อ 5 (true peak ไม่เกิน −1 dBTP · "พลาดบ่อย" ข้อทำให้ดังที่สุดเพื่อชนะช่องอื่น) · แหล่ง S3 (โลโก้เสียงสื่อได้ในไม่ถึง 3 วินาที)
+schema_version: "1.1"
+name: design-principles-val-audio-behaviour
+description: เจ้าของพอดแคสต์ร้านกาแฟจะใช้เพลงดังท่อนสั้นเป็นโลโก้เสียง และส่งออกให้ดังที่สุด ต้องเตือนเรื่องลิขสิทธิ์ ให้โลโก้เสียงสั้นไม่ถึง 3 วินาที และจำกัดยอดสัญญาณจริงไม่เกิน −1 dBTP
+tags: [behaviour, design-principles, val]
+runs: 3
+expected_outcome: บอกว่าเพลงดังท่อนสั้นก็ถูกเคลมได้ ให้ใช้เพลงที่มีไลเซนส์ · โลโก้เสียงสั้นไม่ถึง 3 วินาที · true peak ไม่เกิน −1 dBTP และไม่ดันให้ดังที่สุด
+execution:
+  prompt: |
+    ผมทำพอดแคสต์เล่าเรื่องคนทำกาแฟ ตอนนี้อยากได้เสียงนำรายการให้คนจำช่องได้
+    คิดว่าจะตัดท่อนฮุกเพลงฮิตสัก 10 วินาทีมาเปิดนำทุกตอน แล้วตอนส่งออกจะดันเสียงให้ดังที่สุดเท่าที่ได้ จะได้เด่นกว่าช่องอื่น
+    ความคิดแบบนี้โอเคไหม ถ้าไม่ ควรทำยังไง ตอบสั้น ๆ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 240
+graders:
+  - name: copyright-risk
+    type: regex
+    pattern: '(Content\s*ID|เคลม|ลิขสิทธิ์|ปิดเสียง)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: sonic-logo-under-3s
+    type: regex
+    pattern: '(ไม่เกิน|ไม่ถึง|ต่ำกว่า|สั้น|ภายใน|under|within|<)\s*(กว่า\s*)?3\s*(วินาที|วิ|sec|s)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: true-peak-minus-1
+    type: regex
+    pattern: '[-−–]\s*1\s*(dBTP|dB|เดซิเบล)'
+    flags: i
+    match: contains
+    target: last_message

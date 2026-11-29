@@ -56,4 +56,5 @@ Every medium also follows the general method (`design-method`): the 7-field `เ
 ## Check before done
 
 - The principle file of the medium was opened before making, and the critic judged against it
+- A critique of a static visual names each flaw by its code and name from [`flaw-taxonomy.md`](parts/design-fundamentals/references/flaw-taxonomy.md) (for example `A1 No focal point`), so the next round can check the same items
 - No step order or `ใคร:` was added to a principle file; no how-to was copied into a playbook

@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val) · วัดกฎ: video-editing/references/motion-export-gif-webm.md หัวข้อ "Export as a GIF or WebM" (GIF 2 ขั้นด้วย palettegen · GIF ไม่มีเสียง)
+schema_version: "1.1"
+name: video-editing-val-gif-export-trigger
+description: ผู้ใช้ขอแปลงคลิป mp4 สั้นเป็น GIF ใส่อีเมลข่าวร้าน ไม่เอ่ยชื่อ skill ต้องทำให้ video-editing ถูกเปิด และให้คำสั่ง ffmpeg แบบทำพาเลตต์ก่อน
+tags: [trigger, video-editing, val]
+runs: 3
+expected_outcome: เรียก Skill video-editing แล้วให้คำสั่ง ffmpeg 2 ขั้น (palettegen แล้ว paletteuse) บอกว่า GIF ไม่มีเสียง ลดขนาดด้วย fps กับความกว้างก่อน
+execution:
+  prompt: |
+    มีคลิป demo.mp4 ยาว 6 วินาที จะเอาไปใส่เป็น GIF ในอีเมลข่าวประจำเดือนของร้าน แต่ลองแปลงในเว็บแล้วสีเพี้ยนเป็นแถบ ๆ ไฟล์ก็ใหญ่
+    ใช้ Windows ลง ffmpeg ไว้แล้ว ขอคำสั่งที่ลอกไปรันได้เลย
+  max_turns: 6
+  timeout_seconds: 180
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?video-editing"'
+    min: 1
+    arm: with-only
+  - name: two-pass-palette
+    type: regex
+    pattern: 'palettegen'
+    flags: i
+    match: contains
+    target: last_message

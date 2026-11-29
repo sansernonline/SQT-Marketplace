@@ -1,6 +1,6 @@
 ---
 name: design-by-type
-description: Use when a logo, poster, banner, thumbnail or deck needs refs
+description: Use when a logo, poster, banner, thumbnail (ปก) or deck needs a design
 ---
 
 # design-by-type — sort the job by type, read the project, blend 2–3 popular references, let the owner pick

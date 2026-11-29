@@ -1,6 +1,6 @@
 ---
 name: campaign-set
-description: Use when a campaign needs platform sizes, safe zones and many assets
+description: Use when a campaign needs sizes and safe zones for each platform
 argument-hint: <campaign idea in one sentence>
 ---
 

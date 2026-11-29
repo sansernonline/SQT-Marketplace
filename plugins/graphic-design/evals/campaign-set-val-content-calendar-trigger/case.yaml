@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val) · วัดกฎ: campaign-set/references/content-calendar.md หัวข้อ 1 "Ratios and rhythm" (สัดส่วนเริ่มต้น 40/25/20/15)
+schema_version: "1.1"
+name: campaign-set-val-content-calendar-trigger
+description: เจ้าของร้านขนมไทยขอวางแผนโพสต์ IG ทั้งเดือนธันวาคม ไม่เอ่ยชื่อ skill ต้องทำให้ campaign-set ถูกเปิด และให้สัดส่วนเสาหลักเนื้อหาพร้อมจังหวะโพสต์
+tags: [trigger, campaign-set, val]
+runs: 3
+expected_outcome: เรียก Skill campaign-set แล้วให้ปฏิทินคอนเทนต์ทั้งเดือน แบ่งเสาหลักเนื้อหา (สินค้า 40% ฯลฯ) บอกจังหวะที่ทำได้จริง และให้ตรวจวันสำคัญก่อนโพสต์
+execution:
+  prompt: |
+    ร้านขนมไทยของฉันขายทองหยิบ ฝอยทอง ขนมถ้วย มีแค่ฉันกับน้องอีกคนทำกันสองคน
+    เดือนธันวาคมนี้อยากลง IG ให้สม่ำเสมอแต่ไม่เคยวางแผนเลย ไม่รู้ว่าควรโพสต์เรื่องอะไรบ้าง สัดส่วนยังไง สัปดาห์ละกี่โพสต์
+    แล้วเดือนนี้มีวันไหนที่ต้องวางแผนเป็นพิเศษไหม
+  max_turns: 8
+  timeout_seconds: 240
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?campaign-set"'
+    min: 1
+    arm: with-only
+  - name: product-share-40
+    type: regex
+    pattern: '40\s*%'
+    match: contains
+    target: last_message

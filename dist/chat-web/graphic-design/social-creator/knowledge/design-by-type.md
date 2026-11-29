@@ -1,6 +1,6 @@
 # skill: design-by-type
 
-Use when a logo, poster, banner, thumbnail or deck needs refs
+Use when a logo, poster, banner, thumbnail (ปก) or deck needs a design
 
 # design-by-type — sort the job by type, read the project, blend 2–3 popular references, let the owner pick
 
