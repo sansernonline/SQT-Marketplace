@@ -427,15 +427,13 @@ function badBareSkillRefs(text, skillExists, partExists) {
   text.split('\n').forEach((line, i) => {
     if (/^\s*```/.test(line)) { fenced = !fenced; return; }
     if (fenced) return;
-    // "`s` part `p` · `x`" → x เป็น skill อื่น · "`s` parts `p` · `q`" → q เป็น part (หรือ skill ที่ต่อท้ายรายการ)
-    for (const m of line.matchAll(/`([a-z][a-z0-9-]+)` (parts?) `([a-z0-9-]+)`((?: · `[a-z0-9-]+`)*)/g)) {
-      const [, sk, word, first, tail] = m;
+    // ชื่อที่ตามหลัง " · " อาจเป็น part อีกตัวของ skill เดียวกัน หรือ skill อื่น ("`ui-craft` part `windows-app-design` · `code-craft`") จึงยอมทั้ง 2 แบบ
+    for (const m of line.matchAll(/`([a-z][a-z0-9-]+)` parts? `([a-z0-9-]+)`((?: · `[a-z0-9-]+`)*)/g)) {
+      const [, sk, first, tail] = m;
       if (!skillExists(sk)) { out.push({ at: i + 1, msg: gone(sk) }); continue; }
-      const noPart = (p) => out.push({ at: i + 1, msg: `ไม่มี part \`${p}\` ใน skill \`${sk}\`` });
-      if (!partExists(sk, first)) noPart(first);
+      if (!partExists(sk, first)) out.push({ at: i + 1, msg: `ไม่มี part \`${first}\` ใน skill \`${sk}\`` });
       for (const n of names(tail))
-        if (word === 'part') { if (!skillExists(n)) out.push({ at: i + 1, msg: gone(n) }); }
-        else if (!partExists(sk, n) && !skillExists(n)) noPart(n);
+        if (!partExists(sk, n) && !skillExists(n)) out.push({ at: i + 1, msg: `ไม่มีทั้ง part \`${n}\` ใน skill \`${sk}\` และ skill \`${n}\`` });
     }
     // ชื่อที่มี prefix ของ plugin นอก repo (เช่น anthropic-skills:xlsx) ไม่ใช่ของเรา ข้าม · prefix ของเราตรวจโดย badPluginRefs แล้ว
     for (const m of line.matchAll(/\bskills? `([a-z][a-z0-9-]+)`((?: · `[a-z0-9-]+`)*)/g))

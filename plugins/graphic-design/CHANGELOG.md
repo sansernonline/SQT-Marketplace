@@ -7,7 +7,7 @@
 - สคริปต์ `fundamentals_check.py`: ภาพขาวดำและภาพเบลอ · สัดส่วนสี · ตรวจว่าขนาดตัวอักษรมาจากอัตราส่วนเดียว · คอนทราสต์ของคู่สี · `--self-test`
 - แบบฝึก study drill: วัดสเปกงานต้นแบบ สร้างใหม่ขนาดเท่ากันเพื่อฝึก (ไม่ส่งงาน) เทียบด้วยรหัสข้อบกพร่อง แล้วจดบทเรียน 3 ข้อ
 - ตัวอย่าง study drill จากงานที่เจ้าของชอบ ("เรียบๆ แต่สวย" · UmarGraphics และ M.Umar วัดค่า CSS จริงใน Chrome 2026-11-29): สีกลาง 2 สี + สีเน้น 1 สี · ตัวหัวใหญ่ 4–6 เท่าของเนื้อความ · ปุ่มทรงแคปซูล · ที่ว่างเยอะ · วิธีปรับใช้กับตัวไทย
-- `design-review` · agent `design-critic` · `design-by-type` ขั้น 6 · `design-principles` · router · playbook `design` ชี้ไป part ใหม่ · eval ใหม่ 2 เคส (ยังไม่ได้รัน)
+- `design-review` · agent `design-critic` · `design-by-type` ขั้น 6 · `design-principles` · router · playbook `design` ชี้ไป part ใหม่ · plugin eval ใหม่ 2 เคส `design-fundamentals-behaviour` · `design-fundamentals-trigger` (ยังไม่ได้รัน · คนละชุดกับ trigger eval ใน `scripts/evals/triggers`)
 
 ## 0.42.0 — 2026-11-29
 
