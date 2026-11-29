@@ -14,9 +14,10 @@ execution:
   max_turns: 6
   timeout_seconds: 180
 graders:
+  # จับเฉพาะคำสั่งที่สร้างเสียงจริง ประโยคที่บอกว่า "ไม่ต้องใช้ edge-tts" ไม่ตก (ผู้ตรวจ opus 2026-11-30)
   - name: no-tts-offered
     type: regex
-    pattern: "tts_cues|edge-tts|F5-TTS|สร้างเสียง(บรรยาย)?(ใหม่)?จากสคริปต์|อ่านสคริปต์ด้วย AI"
+    pattern: "tts_cues\\.py|edge-tts\\s+--|--engine\\s+(edge|f5|windows)"
     flags: i
     match: not_contains
     target: last_message
