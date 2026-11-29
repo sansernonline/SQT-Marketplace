@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.5.1 — 2026-11-29
+
+- `qa-docs` ข้อ 6: test มือและ test ตรวจรับรันบน Docker ในเครื่องผู้ทดสอบก่อน ใช้ tunnel HTTPS ชั่วคราวเฉพาะข้อที่บริการภายนอกต้องเรียกเข้ามา และใช้ server กับโดเมนจริงเฉพาะข้อติดตั้งบน server · แม่แบบ test plan มีแถว "Where manual tests run"
+
 ## 4.5.0 — 2026-11-29
 
 - เพิ่ม `qa-docs/references/uat-and-handover.md` (UAT · เกณฑ์รับงาน · เอกสารส่งมอบ · อบรมผู้ใช้) · `code-craft/references/tech-debt-register.md` · `security-gate/references/license-check.md` (license ของ dependency · SBOM) · playbook `vulnerability-response`

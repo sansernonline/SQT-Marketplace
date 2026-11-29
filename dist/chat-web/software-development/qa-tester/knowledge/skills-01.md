@@ -25,6 +25,7 @@ Other references: [`test-plan-template.md`](references/test-plan-template.md) ·
 3. **Use a 3-value verdict** where it fits: ผ่าน (pass) · ไม่ผ่าน (fail) · ยืนยันไม่ได้ในขอบเขตนี้ (cannot confirm in this scope). Never write a bare "ok".
 4. **Keep raw files out of the deliverable.** Raw screenshots and run data go in `_to_delete/`, and only the report and the bug files stay in `qa/`.
 5. **Write the bug file from the template.** Do not add, remove or reorder its headings. A value you do not know yet is written `(รอยืนยัน)`, never a guess.
+6. **Run manual and acceptance tests on Docker on the tester's own machine first**, not on a server that still has to be rented. A system that ships as Docker Compose runs the same way on `localhost`, so the plan and each manual case name Docker as the place to test, with the start command. Only when an outside cloud service must call in (an AI connector, a payment webhook, a login callback) does it need a public HTTPS address, and a free temporary tunnel (such as Cloudflare Quick Tunnel) gives one for the test session. Keep a real server and domain for the one install-on-server case. Reason: asking the owner to buy a server and domain before any test can run blocks the whole round (AMEM 2026-11-28).
 
 ## Check before done
 
@@ -703,6 +704,7 @@ Every BR in the traceability table at the end of the test-case file has at least
 | Aspect | Detail |
 |--------|--------|
 | URL | https://staging.example.com |
+| Where manual tests run | Docker Compose on the tester's machine (`docker compose up -d` → `http://localhost:<port>`) · a temporary HTTPS tunnel only for cases where an outside service must call in · a rented server and domain only for the install-on-server case (`qa-docs` step 6) |
 | Test data | Synthetic data (generator) · production copies only with anonymisation that the data owner signs off (Personal Data Protection Act, PDPA) |
 | Browsers | Chromium (every run) · WebKit/iPhone (nightly, pre-prod) · Firefox (pre-prod only, drop if users don't use it) |
 | Devices | iPhone 15, Galaxy S24, iPad Pro |
