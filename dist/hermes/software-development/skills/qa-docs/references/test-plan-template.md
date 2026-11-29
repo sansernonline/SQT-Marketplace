@@ -91,6 +91,7 @@ Every BR in the traceability table at the end of the test-case file has at least
 | Aspect | Detail |
 |--------|--------|
 | URL | https://staging.example.com |
+| Where manual tests run | Docker Compose on the tester's machine (`docker compose up -d` → `http://localhost:<port>`) · a temporary HTTPS tunnel only for cases where an outside service must call in · a rented server and domain only for the install-on-server case (`qa-docs` step 6) |
 | Test data | Synthetic data (generator) · production copies only with anonymisation that the data owner signs off (Personal Data Protection Act, PDPA) |
 | Browsers | Chromium (every run) · WebKit/iPhone (nightly, pre-prod) · Firefox (pre-prod only, drop if users don't use it) |
 | Devices | iPhone 15, Galaxy S24, iPad Pro |
