@@ -18,7 +18,7 @@
 - ซื้อของขวัญแพงหรือเซอร์ไพรส์โดยไม่ถามความต้องการ → ผู้รับประทับใจน้อยกว่าที่คิด และอาจสงสัยเจตนา (S17, S18, S19)
 
 ## ใช้คู่กับ
-skills: `family-care` · `family-week` · playbook: `family-week` · `documents`
+skills: `family-care` · playbook: `family-week` · `documents`
 
 ## Sources (checked 2026-11-27)
 - S1 · Recommended Amount of Sleep for Pediatric Populations (ฉันทามติของ American Academy of Sleep Medicine), PubMed Central · https://pmc.ncbi.nlm.nih.gov/articles/PMC4877308 · หลัก 1 (ช่วงนอนที่แนะนำตามอายุ)

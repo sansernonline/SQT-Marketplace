@@ -84,3 +84,4 @@ Rule: one manager per family, chosen by whoever will support everyone else.
 ## References
 
 - [`references/worked-example.md`](references/worked-example.md) — open for a model setup of one family
+- [`references/digital-legacy.md`](references/digital-legacy.md) — open to let the family reach accounts after a death (Apple Legacy Contact, Google Inactive Account Manager, Facebook)

@@ -346,3 +346,50 @@
 |---|---|---|
 | product-name | 3/3 | product-planning, quick |
 | app-like-another | 3/3 | product-planning |
+
+## 2026-11-29 15:40 · family-merge-after · ผ่าน 6/9 (ช่วง 95% Wilson 35–88%) · $1.86
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-pending-1129\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| family-meal | 3/3 | family-care |
+| family-gift | 3/3 | family-care |
+| design-type-scale | 0/3 | — |
+
+## 2026-11-29 15:42 · design-desc-fix · ผ่าน 3/3 (ช่วง 95% Wilson 44–100%) · $0.74
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-pending-1129\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| design-type-scale | 3/3 | design-principles |
+
+## 2026-11-29 15:44 · family-design-neighbours · ผ่าน 2/6 (ช่วง 95% Wilson 10–70%) · $0.92
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-pending-1129\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| domain-pet | 0/2 | quick |
+| gd-icon | 2/2 | icon-design |
+| gd-thumbnail | 0/2 | quick, design-gate, design-principles |
+
+## 2026-11-29 15:47 · before-family-design · ผ่าน 5/8 (ช่วง 95% Wilson 31–86%) · $1.30
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-pending-1129\_to_delete\2026-11-29-family-week-merge\before\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| domain-pet | 0/2 | quick |
+| gd-thumbnail | 1/2 | quick, design-by-type, design-gate |
+| family-meal | 2/2 | family-care |
+| design-type-scale | 2/2 | design-principles |
+
+## 2026-11-29 15:48 · thumb-recheck · ผ่าน 3/3 (ช่วง 95% Wilson 44–100%) · $0.45
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-pending-1129\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| gd-thumbnail | 3/3 | quick, design-by-type, design-gate, design-principles |

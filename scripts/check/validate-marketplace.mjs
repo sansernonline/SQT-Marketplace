@@ -418,9 +418,34 @@ function controlChars(rel, text) {
   return out;
 }
 
+/** ชื่อ skill เปล่าใน prompt ที่ไม่มีจริง · คืน [{ at, msg }] · ข้ามบรรทัดในโค้ดบล็อก · ตรวจทุกชื่อในรายการที่คั่นด้วย " · " */
+function badBareSkillRefs(text, skillExists, partExists) {
+  const out = [];
+  const names = (tail) => [...tail.matchAll(/`([a-z0-9-]+)`/g)].map((x) => x[1]);
+  const gone = (n) => `ไม่มี skill \`${n}\` — ถูกรวมหรือเปลี่ยนชื่อแล้ว ดู CHANGELOG ของ plugin`;
+  let fenced = false;
+  text.split('\n').forEach((line, i) => {
+    if (/^\s*```/.test(line)) { fenced = !fenced; return; }
+    if (fenced) return;
+    // ชื่อที่ตามหลัง " · " อาจเป็น part อีกตัวของ skill เดียวกัน หรือ skill อื่น ("`ui-craft` part `windows-app-design` · `code-craft`") จึงยอมทั้ง 2 แบบ
+    for (const m of line.matchAll(/`([a-z][a-z0-9-]+)` parts? `([a-z0-9-]+)`((?: · `[a-z0-9-]+`)*)/g)) {
+      const [, sk, first, tail] = m;
+      if (!skillExists(sk)) { out.push({ at: i + 1, msg: gone(sk) }); continue; }
+      if (!partExists(sk, first)) out.push({ at: i + 1, msg: `ไม่มี part \`${first}\` ใน skill \`${sk}\`` });
+      for (const n of names(tail))
+        if (!partExists(sk, n) && !skillExists(n)) out.push({ at: i + 1, msg: `ไม่มีทั้ง part \`${n}\` ใน skill \`${sk}\` และ skill \`${n}\`` });
+    }
+    // ชื่อที่มี prefix ของ plugin นอก repo (เช่น anthropic-skills:xlsx) ไม่ใช่ของเรา ข้าม · prefix ของเราตรวจโดย badPluginRefs แล้ว
+    for (const m of line.matchAll(/\bskills? `([a-z][a-z0-9-]+)`((?: · `[a-z0-9-]+`)*)/g))
+      for (const n of [m[1], ...names(m[2])]) if (!skillExists(n)) out.push({ at: i + 1, msg: gone(n) });
+  });
+  return out;
+}
+
 // ---------------------------------------------------------------- self-test
 // กฎ: ตัวตรวจที่ไม่เคยเจออะไรเลย ต้องถือว่าพัง ไม่ใช่ผ่าน
 // self-test พิสูจน์ว่ากฎแต่ละข้อยัง "ยิงโดน" เป้าของมันจริง ไม่ได้เขียว ๆ ไปวัน ๆ
+
 function selfTest() {
   const cases = [
     ['YAML พัง',       '---\nname: x\ndescription: Use when foo: bar happens\n---\n', /YAML พัง/],
@@ -757,8 +782,15 @@ function selfTest() {
   })();
   console.log(`  ${inc ? '✅' : '❌'} marker include ดึงเนื้อหัวข้อจากต้นฉบับมาแทนที่ · หัวข้อที่ไม่มีโดนจับ`);
   if (inc) ok++;
+  // เหตุการณ์จริง 2026-11-29: ยุบ skill แล้ว prompt ยังอ้างชื่อเก่า · ผู้ตรวจ PR #170 พบว่ารุ่นแรกตรวจแค่ชื่อแรกในรายการ
+  const bare = badBareSkillRefs(
+    'skill `family-care` · `ghost-skill`\n`family-care` parts `family-week` · `ghost-part`\n```\nskill `old-x`\n```\nskill `family-care` · agent `life-admin`\n`family-care` part `family-week` · `family-care`',
+    (n) => n === 'family-care', (sk, p) => sk === 'family-care' && p === 'family-week');
+  const br = bare.length === 2 && bare[0].at === 1 && bare[0].msg.includes('ghost-skill') && bare[1].at === 2 && bare[1].msg.includes('ghost-part');
+  console.log(`  ${br ? '✅' : '❌'} ชื่อ skill และ part ที่ไม่มีจริงใน prompt โดนจับทุกชื่อในรายการ · ในโค้ดบล็อกไม่โดน · ชื่อ agent ไม่นับเป็น skill`);
+  if (br) ok++;
   errors.length = 0; warns.length = 0;
-  const total = cases.length + 31;
+  const total = cases.length + 32;
   console.log(`\nself-test ${ok}/${total} ผ่าน`);
   process.exit(ok === total ? 0 : 1);
 }
@@ -840,6 +872,13 @@ for (const [rel, text] of docFiles)
   if (/^(plugins|prompt)\//.test(rel) && !/CHANGELOG\.md$|review-recall\/cases\//.test(rel))
     for (const { at, msg } of badPluginRefs(text, plugins, hasRef).concat(/human-writing\/SKILL\.md$/.test(rel) ? [] : iconLines(text))) err(`${rel}:${at}`, msg);
 if (existsSync(factsFile)) checkRetired(JSON.parse(readFileSync(factsFile, 'utf8')).retired ?? [], docFiles);
+// ชื่อ skill แบบไม่มี plugin นำหน้าใน prompt/ (`skill `ชื่อ`` · `ชื่อ` part `ส่วน``) ต้องมีจริงใน plugin ใด plugin หนึ่ง
+// บทเรียน 2026-11-29: ยุบ skill แล้ว prompt ของ graphic-design ยังอ้างชื่อเก่า 9 ชื่อ ตัวตรวจ plugin:ชื่อ ข้างบนจับไม่ได้
+const anySkill = (n) => plugins.some((p) => existsSync(join(pluginsDir, p, 'skills', n, 'SKILL.md')));
+const anyPart = (s, n) => plugins.some((p) => existsSync(join(pluginsDir, p, 'skills', s, 'parts', n)));
+for (const [rel, text] of docFiles)
+  if (/^prompt\/.+\/prompt-[^/]+\.md$/.test(rel))
+    for (const { at, msg } of badBareSkillRefs(text, anySkill, anyPart)) err(`${rel}:${at}`, msg);
 
 // skill กลางที่ต้องเหมือนกันทุก plugin (human-writing · agent-patterns) · ทุก agent ต้องชี้ไปที่ human-writing
 // ของกลางของ SuperUser: ต้นฉบับอยู่ที่ plugins/superuser · ทุก plugin ต้องตรงกับต้นฉบับ (sync-superuser.mjs)

@@ -15,6 +15,8 @@ Use for checkups, doctors, medicine, sleep, exercise; no diagnosis
 | "Build a daily medicine schedule from my prescription" | [`references/medication-schedule.md`](references/medication-schedule.md) |
 | "I sleep badly, help me keep a sleep diary" | [`references/sleep-log.md`](references/sleep-log.md) |
 | "I want to start or restart regular exercise" | [`references/exercise-plan.md`](references/exercise-plan.md) |
+| "Which scheme covers me? How do I change my บัตรทอง or social security hospital?" | [`references/health-scheme-rights.md`](references/health-scheme-rights.md) |
+| "I'm stressed or burnt out, where do I get help or book a doctor?" | [`references/mental-wellbeing-admin.md`](references/mental-wellbeing-admin.md) |
 
 The lab results tracker is in `references/results-tracker.md`. The emergency card is in `references/emergency-card.md`.
 
@@ -310,6 +312,77 @@ Habit tracker template:
 Related: `sleep-log.md` (sleep affects recovery) · `doctor-visit-prep.md` · `annual-checkup.md`.
 
 
+## reference: health-scheme-rights.md
+
+# Health scheme rights — which scheme pays, and how to switch the registered hospital
+
+Use when the user asks "which scheme covers me", "how do I change my บัตรทอง hospital", or has just left a job, moved house or lost civil-servant cover.
+
+General information, not advice on a claim. Rules change, so every row carries its source and check date. A row marked `(รอยืนยัน)` was not confirmed on an official page on 2026-11-29: tell the user it is unconfirmed and give the hotline.
+
+## Step 1 — find the scheme the user is under now
+
+A Thai citizen is under one main public scheme at a time. Private insurance sits on top of it and never replaces it.
+
+| Scheme | Who it is for | Hotline | Checked |
+|---|---|---|---|
+| บัตรทอง (หลักประกันสุขภาพแห่งชาติ, National Health Security Office, สปสช.) | Thai citizens with no other public cover | 1330, free, 24 hours | nhso.go.th, 2026-11-29 |
+| ประกันสังคม มาตรา 33 / 39 (Social Security Office, สปส.) | Employees (33) and former employees who keep paying (39) | 1506 | sso.go.th header, 2026-11-29 |
+| สวัสดิการรักษาพยาบาลข้าราชการ (กรมบัญชีกลาง) | Civil servants, their parents, spouse and children | (รอยืนยัน · agent: open cgd.go.th for the hotline and who counts as family) | not opened |
+| Private insurance or employer package | Per policy | The insurer | Read the policy |
+
+The user can check the current scheme in the สปสช. app or by calling 1330 (รอยืนยัน · agent: confirm the app shows the scheme for non-บัตรทอง users).
+
+## Step 2 — switch the บัตรทอง registered unit (หน่วยบริการประจำ)
+
+Facts from สปสช. news pages, published 2025-05-15 and 2023-10-01, opened 2026-11-29:
+
+- Up to **4 changes per fiscal year**, counted from 1 October to 30 September. Before this rule it was once a year.
+- The change takes effect at once, so the user can use the new unit straight away.
+- Moving without changing the house registration (ทะเบียนบ้าน) is allowed. The user needs proof of living in the new area, such as a letter from the house owner (หนังสือรับรองของเจ้าบ้าน), the community leader or the employer, a utility bill, a rent receipt or a lease.
+
+**How to change**
+
+1. Find units near where the user really lives: nhso.go.th → ประชาชน → ค้นหาเครือข่ายหน่วยบริการ, or `mscup.nhso.go.th`.
+2. Change it online with the Thai ID card: the สปสช. app, or LINE official account `@nhso`, menu เปลี่ยนหน่วยบริการ.
+3. A child with no ID card uses the birth certificate (สูติบัตร) with a parent's ID card.
+4. Offline: in a province, go to the health centre (รพ.สต.) or a nearby government hospital in office hours. In Bangkok, go to the สปสช. service centre, Building B, Government Complex, Chaeng Watthana Road, or call 1330.
+
+**Using the right after the change:** go to the registered primary unit first, say you will use บัตรทอง, and show the ID card. If the case is beyond that unit, it refers the patient on.
+
+## Step 3 — switch the ประกันสังคม hospital
+
+- Form: สปส.9-02 แบบเลือกสถานพยาบาลในการรับบริการทางการแพทย์ (seen on the sso.go.th forms list, checked 2026-10-28, see `home-upkeep/references/notify-list.md`).
+- How often, which months and when the change takes effect: (รอยืนยัน · agent: open the sso.go.th page on เปลี่ยนสถานพยาบาล; media say once a year in a set window, not confirmed). Until confirmed, tell the user to ask 1506 or the employer's HR.
+
+## Step 4 — moving between schemes
+
+| Event | What happens | Source |
+|---|---|---|
+| Left a job and did not continue under มาตรา 39 | Social security medical cover lasts 6 more months. After that the user can register for บัตรทอง, and สปสช. registers people whose other state cover ended. The user can then change the unit up to 4 times a year | nhso.go.th, published 2023-10-01, opened 2026-11-29 |
+| Civil-servant cover ended (retired without pension, family member aged out) | สปสช. registers people whose civil-servant or state-enterprise cover ended | same page |
+| Started a job (มาตรา 33) | The employer registers the user with สปส. (รอยืนยัน · agent: confirm on sso.go.th how and when the hospital is chosen) | not opened |
+| Moved house | บัตรทอง: Step 2. ประกันสังคม: Step 3. Add both to the move list in `home-upkeep/references/notify-list.md` | — |
+
+## What to bring to a first visit at a new unit
+
+- Thai ID card (a child: birth certificate and a parent's ID card).
+- The medicine list or labels (`references/medication-schedule.md`) and any referral letter.
+- The latest lab results (`references/results-tracker.md`).
+
+## Check before done
+
+- The user's scheme is named before any step is given.
+- Every count or date has its source and check date, or `(รอยืนยัน)`.
+- Never promise a hospital will accept a case or cover a cost. The hotline or the unit decides.
+
+## Sources
+
+- [สปสช. ย้ำ สิทธิบัตรทองย้ายหน่วยบริการประจำได้ปีละ 4 ครั้ง](https://www.nhso.go.th/th/communicate-th/thnewsforperson/4-2) · viewed 2026-11-29
+- [เปลี่ยนสิทธิรักษาพยาบาลจากประกันสังคมมาเป็นสิทธิบัตรทอง ต้องทำอย่างไร](https://www.nhso.go.th/th/communicate-th/thnewsforperson/News_4063) · viewed 2026-11-29
+- [สำนักงานประกันสังคม, hotline 1506 on the home page](https://www.sso.go.th/wpr/) · viewed 2026-11-29
+
+
 ## reference: medication-schedule.md
 
 <!-- merged from skill `medication-schedule` on 2026-11-27 · description was: Use when building a daily medicine schedule, no dosing advice -->
@@ -379,6 +452,68 @@ Keep a photo of the hospital's drug-allergy card (บัตรแพ้ยา) i
 6. For an older family member: one copy on the fridge, one on the caregiver's phone.
 
 Related: `health-admin` · `family-legal` in `personal-life` (keep the allergy card and prescriptions) · `scam-check` in `trading-finance` (miracle-cure sellers).
+
+
+## reference: mental-wellbeing-admin.md
+
+# Mental wellbeing admin — check in, call for help, book a doctor through the scheme
+
+Use when the user says they are stressed, burnt out, sad for weeks, or not coping, and wants to know where to get help. This file organises the steps. It never diagnoses and never names a condition.
+
+## First: is anyone in danger now
+
+If the user talks about ending their life, harming themselves or someone else, or is in immediate danger, answer that first:
+
+- **1669** for an emergency (medical emergency line).
+- **1323** สายด่วนสุขภาพจิต, the Department of Mental Health hotline: free, 24 hours, listens and counsels for stress, worry, sadness and loss (dmh.go.th, opened 2026-11-29).
+- Ask them to stay with someone they trust while they call.
+
+Only after that, go on with the steps below.
+
+## Step 1 — a private check-in (5 to 10 minutes)
+
+- The Department of Mental Health (กรมสุขภาพจิต) runs a free online self-check, Mental Health Check In (ตรวจสุขภาพใจ), linked from the dmh.go.th home page (opened 2026-11-29). The site itself, `checkin.dmh.go.th`, did not load on 2026-11-29.
+- What it screens for: stress, depression, anxiety and burnout, as described by the audit's search snippet (รอยืนยัน · agent: open checkin.dmh.go.th and copy the list of tests).
+- A screen is not a diagnosis. Whatever the result, the next step is to talk to a person: 1323, a doctor, or someone the user trusts.
+
+Do not read out or interpret the user's score. Say what the site itself recommends for that result, word for word.
+
+## Step 2 — book a doctor through the user's scheme
+
+Find the scheme first with `references/health-scheme-rights.md` Step 1.
+
+| Scheme | Where to start | Source |
+|---|---|---|
+| บัตรทอง | The registered primary unit. If the case is beyond it, the unit refers the patient on | nhso.go.th, opened 2026-11-29 |
+| ประกันสังคม | The registered hospital under the user's social security card (รอยืนยัน · agent: confirm on sso.go.th whether psychiatry needs a referral inside the network) | not opened |
+| ข้าราชการ | Any government hospital (รอยืนยัน · agent: confirm on cgd.go.th) | not opened |
+| Private insurance | Read the policy: many exclude or cap mental health (รอยืนยัน per policy) | the policy |
+
+Use `references/doctor-visit-prep.md` to write the visit note. Useful lines to prepare, in the user's own words:
+
+- What changed, since when, and how often (sleep, appetite, energy, work, relationships).
+- What makes it better or worse.
+- Current medicines, copied from the label (`references/medication-schedule.md`).
+- Questions: "What are my options?" · "How long before I come back?" · "What should make me call earlier?"
+
+## Step 3 — work and paperwork
+
+- Sick leave: ask the doctor for a medical certificate (ใบรับรองแพทย์) on the day. What it says is the doctor's choice.
+- The user decides how much to tell the employer. A certificate does not have to name a condition (รอยืนยัน · agent: check the Labour Protection Act on sick leave wording).
+- A sleep record helps the visit: `references/sleep-log.md`.
+
+## Rules for this file
+
+- Never diagnose, never name a condition, never say a score means something.
+- Never suggest, change or stop a medicine. Medicine questions go to the doctor or pharmacist.
+- Keep it private. A shared family table shows "นัดหมอ" and a time only.
+- Say once that this is general information, not medical advice.
+
+## Sources
+
+- [กรมสุขภาพจิต home page: 1323 hotline and the Mental Health Check In link](https://dmh.go.th/) · viewed 2026-11-29
+- [Mental Health Check In](https://checkin.dmh.go.th/) · did not load on 2026-11-29
+- [สปสช.: using the บัตรทอง right at the primary unit](https://www.nhso.go.th/th/communicate-th/thnewsforperson/News_4063) · viewed 2026-11-29
 
 
 ## reference: question-bank.md

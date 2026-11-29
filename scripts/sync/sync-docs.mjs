@@ -66,7 +66,8 @@ const pending = new Map();
 function edit(relativePath, transform) {
   const file = join(ROOT, relativePath);
   // ตัด \r ออก: เครื่องที่ checkout เป็น CRLF ไม่งั้นทุกไฟล์ "ไม่ตรง" ทั้งที่เนื้อหาเหมือนกัน
-  const before = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+  // ไฟล์เดียวกันถูกแก้หลายฟังก์ชัน (README · PLUGINS) ต้องต่อจากที่ฟังก์ชันก่อนแก้ไว้ ไม่งั้นตัวหลังเขียนทับ (ต้องรัน 2 รอบถึงนิ่ง · พบ 2026-11-29)
+  const before = pending.get(relativePath) ?? readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   const after = transform(before);
   if (after !== before) pending.set(relativePath, after);
 }
@@ -185,6 +186,33 @@ function updateReference(plugins, totals) {
   });
 }
 
+/**
+ * ตัวเลขที่เขียนแบบอิสระในเอกสาร (บรรทัดรวม · ผัง tree · คำอธิบาย marketplace)
+ * บทเรียน 2026-11-29: regex เดิมผูกกับถ้อยคำเต็มประโยค พอถ้อยคำเปลี่ยน --check บอก "ตรงแล้ว" ทั้งที่ README ยังเขียน 271 skills
+ */
+function updateLooseCounts(plugins, totals) {
+  const core = plugins.find((p) => p.name === CORE);
+  const su = plugins.find((p) => p.name === "superuser");
+  const coreTree = (text) => text
+    .replace(/(skills\/\s+\(?)\d+ skill \+ \d+ คำสั่ง/g, `$1${core.skills.length} skill + ${core.commands.length} คำสั่ง`)
+    .replace(/(├── agents\/\s+\()\d+( files)?\)/g, `$1${core.agents.length}$2)`)
+    .replace(/(├── agents\/\s+)\d+ บทบาท/g, `$1${core.agents.length} บทบาท`);
+  edit("README.md", (text) => coreTree(text.replace(
+    /\*\*รวม \d+ agents · \d+ skills · \d+ commands\*\*/,
+    `**รวม ${totals.agents} agents · ${totals.skills} skills · ${totals.commands} commands**`)));
+  edit("docs/REFERENCE.md", coreTree);
+  edit("docs/PLUGINS.md", (text) => coreTree(text.replace(
+    /\(ไม่นับ skill กลาง \d+ ตัวจาก `superuser`\)/,
+    `(ไม่นับ skill กลาง ${su ? su.skills.length : 0} ตัวจาก \`superuser\`)`)));
+  edit("docs/INSTALL.md", (text) => text
+    .replace(/ควรเห็น \d+ agents ของ software-development/, `ควรเห็น ${core.agents.length} agents ของ software-development`)
+    .replace(/ควรเห็น \d+ commands ของ software-development เช่น:\n(- \/[^\n]+\n)+/,
+      `ควรเห็น ${core.commands.length} commands ของ software-development เช่น:\n${core.commands.map((c) => `- /${c}\n`).join("")}`));
+  edit(".claude-plugin/marketplace.json", (text) => text.replace(
+    /— \d+ agents( \([^)]*\))?, \d+ skills and \d+ slash commands/,
+    (_, desc) => `— ${core.agents.length} agents${desc ?? ""}, ${core.skills.length} skills and ${core.commands.length} slash commands`));
+}
+
 // ── รัน ───────────────────────────────────────────────────────────────
 
 const plugins = scanPlugins();
@@ -199,6 +227,7 @@ updateReadme(plugins, totals);
 updatePluginsDoc(plugins, totals);
 updateGlobalReadme(core);
 updateReference(plugins, totals);
+updateLooseCounts(plugins, totals);
 
 console.log(
   `\n  ของจริง: ${plugins.length} plugins · ${totals.agents} agents · ${totals.skills} skills · ${totals.commands} commands` +

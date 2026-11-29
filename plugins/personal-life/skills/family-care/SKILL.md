@@ -1,10 +1,10 @@
 ---
 name: family-care
-description: Use for a baby, school year, elderly parent or pet; no diagnosis
-argument-hint: '<pregnancy|school|elder|pet> [details]'
+description: Use for baby, school, elder, pet, family meals or gifts; no diagnosis
+argument-hint: '<pregnancy|school|elder|pet|week> [details]'
 ---
 
-# family-care — baby, school, elder and pet care paperwork
+# family-care — baby, school, elder and pet care, and the family week
 
 > **One rule:** Organise visits, rights and paperwork. Never judge a symptom, and never suggest a medicine or a dose.
 
@@ -16,6 +16,7 @@ argument-hint: '<pregnancy|school|elder|pet> [details]'
 | "Plan my child's school year, fees and tutoring" | [`references/kids-school.md`](references/kids-school.md) |
 | "I look after an elderly parent. Help with appointments, medicines and home safety" | [`references/elder-care.md`](references/elder-care.md) |
 | "We keep a dog or cat. Vaccines, vet record and yearly budget" | [`references/pet-care.md`](references/pet-care.md) |
+| "Plan the family week, the meals and grocery list, or a gift" | [`parts/family-week/guide.md`](parts/family-week/guide.md) |
 
 The school year planner is in `references/school-year-planner.md`. The vaccine and registration rules are in `references/law-and-vaccines.md`.
 
@@ -26,4 +27,9 @@ The school year planner is in `references/school-year-planner.md`. The vaccine a
 - The ID number, blood group and health details stay in a private file. Never post them in a group chat.
 - A shareable table shows "ยา ตามตาราง" and a time, not drug names.
 - Say once that this is general information, not medical, veterinary, tax or legal advice.
-- A whole care setup with several steps → playbook `superuser/references/playbook-care-setup.md`.
+- A whole care setup with several steps → playbook `superuser/references/playbook-care-setup.md` · a whole family week → `playbook-family-week.md`.
+
+## Parts
+| When | Open |
+|---|---|
+| Planning the family week, meals, groceries or gifts | [parts/family-week/guide.md](parts/family-week/guide.md) |

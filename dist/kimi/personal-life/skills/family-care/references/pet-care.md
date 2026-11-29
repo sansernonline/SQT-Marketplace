@@ -7,7 +7,7 @@ General information, not veterinary or legal advice. The vet decides vaccines an
 - A Thai family keeps a dog or cat and wants a vaccine calendar, a record, a vet-visit checklist or a yearly budget.
 - The user asks what the law requires (rabies vaccine, registration, microchip) or what vaccine schedule to ask the vet about.
 
-Not for: diagnosis or treatment → the vet · pest treatment safe for pets → `home-upkeep` (ask the contractor) · foods toxic to pets (chocolate, grapes, onion, garlic, xylitol) → `family-week`.
+Not for: diagnosis or treatment → the vet · pest treatment safe for pets → `home-upkeep` (ask the contractor) · foods toxic to pets (chocolate, grapes, onion, garlic, xylitol) → part `family-week`.
 
 ## Steps
 1. **Law and schedule questions.** Only the rabies vaccine is required by law (พ.ร.บ.โรคพิษสุนัขบ้า พ.ศ. 2535); everything else is good practice. Open [`law-and-vaccines.md`](law-and-vaccines.md) before quoting the law, registration, microchip rules, or the vaccine schedule. Bangkok's new animal-keeping bylaw has a postponed start date: look up the start date, caps and fines live (WebSearch/WebFetch) before quoting; if the page will not open, mark the value (รอยืนยัน).

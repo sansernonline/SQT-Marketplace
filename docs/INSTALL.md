@@ -140,20 +140,15 @@ git push -u origin main
 /agents
 ```
 
-ควรเห็น 41 agents ของ software-development เช่น project-manager · business-analyst · solution-architect · system-analyst · developer · qa-tester · devops-engineer
+ควรเห็น 38 agents ของ software-development เช่น project-manager · business-analyst · solution-architect · system-analyst · developer · qa-tester · devops-engineer
 
 ### 2. ดู slash commands
 ```
 /help
 ```
 
-ควรเห็น 28 commands ของ software-development เช่น:
-- /feature-kickoff
-- /sprint-plan
-- /code-review-checklist
-- /test-case-template
-- /bug-report-template
-- /retrospective
+ควรเห็น 1 commands ของ software-development เช่น:
+- /api-design
 
 ### 3. ทดลอง skill
 พิมพ์:
@@ -235,7 +230,7 @@ hook เขียน log เฉพาะโปรเจกต์ที่มี 
 
 `dist/claude-web/<plugin>.zip` คือ plugin ที่บีบอัดไว้ 1 ไฟล์ต่อ 1 plugin · **อัปโหลดเข้า claude.ai** แล้วใช้ skill ได้ใน Cowork และแชทบนเว็บหรือเดสก์ท็อปด้วย ไม่ใช่แค่ใน Claude Code
 
-**`software-development.zip`:** 44 skills · 38 agents · 1 commands · `plugin.json` v4.4.0 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
+**`software-development.zip`:** 44 skills · 38 agents · 1 commands · `plugin.json` v4.5.2 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
 
 ---
 

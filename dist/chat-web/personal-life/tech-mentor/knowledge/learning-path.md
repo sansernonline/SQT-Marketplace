@@ -16,7 +16,11 @@ Learn on your own real project, in small wins.
 | "An English error message or doc passage needs a Thai explanation" | [`references/english-tech-reading.md`](references/english-tech-reading.md) |
 | "What changed in the tools I follow this week?" · "What portfolio project should I build?" | [`parts/tech-growth/guide.md`](parts/tech-growth/guide.md) (tech radar · side project picker) |
 
-**Hard rules (paper flow):** Run the example for real. If it cannot run, say why and what was tried. Build only the smallest program that shows the core idea. If infrastructure is lacking, use a simulation and say so. Credit the paper with title, authors and date.
+**Hard rules (paper flow):**
+- **Scope:** one or two core mechanisms of the paper, in one short file the user can read in one sitting. Name what was left out and why, so the user knows it is not the whole system. A full re-implementation hides the idea and cannot be checked in one sitting.
+- **Run:** run it whenever a tool can run code, even when the user says reading is enough, and paste the real output, because code nobody ran can hide a mistake the reader then learns. When no tool can run it, say plainly it was not run, give the run command and the output to expect, so the user can check it in a minute.
+- **Simulation:** without the real infrastructure (several machines, a cluster), simulate it on one machine (threads, processes or objects) and say it is a simulation.
+- **Credit:** paper title, authors and year.
 
 Choosing a practice or portfolio project → [`parts/tech-growth/guide.md`](parts/tech-growth/guide.md).
 

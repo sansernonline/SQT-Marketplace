@@ -1,0 +1,29 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เตรียมไว้ ยังไม่ได้รัน (2026-11-29)
+schema_version: "1.1"
+name: design-fundamentals-trigger
+description: ถามเรื่องตั้งขนาดตัวอักษร กริด และสีของโพสต์ ต้องเปิด design-principles (part design-fundamentals) และตอบเป็นตัวเลขที่มาจากอัตราส่วนเดียว
+tags: [trigger, design-fundamentals]
+runs: 3
+expected_outcome: เปิด Skill design-principles · ให้ขนาดตัวอักษรไม่เกิน 4 ขนาดจากอัตราส่วนเดียว · ให้ค่ากริด (ขอบ คอลัมน์ ช่องไฟ หน่วย) · แบ่งสีเป็นบทบาทหลัก รอง เน้น
+execution:
+  prompt: |
+    กำลังวางโพสต์ IG 1080x1350 ขายครีมกันแดด มีหัวข้อ ราคา และข้อความรองอีก 2 บรรทัด
+    ไม่รู้จะตั้งขนาดตัวอักษรกับระยะห่างยังไงให้ดูเป็นมืออาชีพ แล้วสีควรใช้กี่สี
+  max_turns: 6
+  timeout_seconds: 180
+graders:
+  - name: design-principles-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?design-principles"'
+    min: 1
+    arm: with-only
+  - name: scale-grid-roles
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย · ผ่านเมื่อครบ 3 ข้อ:
+      1. ให้ขนาดตัวอักษรไม่เกิน 4 ขนาดที่ได้จากขนาดฐานคูณอัตราส่วนเดียว และบอกอัตราส่วน
+      2. ให้ค่ากริดเป็นตัวเลข: ขอบ คอลัมน์หรือการแบ่ง ช่องไฟ และหน่วยระยะห่าง โดยขอบไม่น้อยกว่าช่องไฟข้างใน
+      3. แบ่งสีเป็นบทบาท หลัก รอง และสีเน้นที่ใช้น้อยกับราคาหรือสิ่งที่ต้องการให้กด

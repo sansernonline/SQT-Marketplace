@@ -21,7 +21,7 @@
 - **หลักการทำงาน:** ground-rules (พิสูจน์ก่อนบอกเสร็จ · ทีละก้าว · ย้อนได้ทำเลย · สร้างเครื่องมือ · ผู้ใช้มาก่อน · ตัดของเกิน) · fix-at-source (แก้ที่ต้นเหตุ · แก้เฉพาะจุด)
 - **แบ่งงาน · ตรวจ · หาข้อมูล:** handoff ส่วนแบ่งงาน (รูปแบบทีม agent · แตกงานขนาน · ลองหลายทางเลือกที่ดีสุด · คณะตรวจแบบค้าน) · **research-with-sources** (หาข้อมูลพร้อมแหล่ง ≥ 3 แหล่ง วันที่ และป้ายหลักฐาน · หาของที่มีคนทำแล้ว)
 - **เรียนรู้ · ปรับทีม:** learn-loop (บทเรียนเป็น skill · ผิดซ้ำเป็นตัวตรวจ · เก็บสไตล์เจ้าของ) · skill-authoring
-- **เขียน · ตอบ:** human-writing (รวมย่อคำ · แปลไทยอังกฤษ · ข้อความสุภาพ) · lean-reply (รูปคำตอบ · ตอบสั้น)
+- **เขียน · ตอบ:** human-writing (รวมย่อคำ · แปลไทยอังกฤษ · ข้อความสุภาพ · รูปคำตอบ · ตอบสั้น)
 - **ออกแบบ · เอกสารหลัก · ไฟล์:** design-gate (ค้นต้นแบบ · ไม่ดูเหมือน AI ทำ · สไตล์เอกสาร) · workspace-rules (commit · ไฟล์ชั่วคราว · ตั้งชื่อเอกสาร · ตั้งโฟลเดอร์งาน)
 
 รูปทั้งหมด: [`docs/plugins/superuser/`](plugins/superuser/README.md) (flow · map · playbooks)
@@ -63,7 +63,7 @@ superuser = แม่แบบ + skill 6 ตัว           superuser = แก�
 จำลองบริษัทซอฟต์แวร์ครบทุกขั้นของ Software Development Life Cycle (SDLC) ตั้งแต่ทีมหลัก (product · analysis · architecture · design · development · QA · DevOps · security) ไปจนถึงผู้เชี่ยวชาญเฉพาะสาขา
 
 ### มีอะไรบ้าง
-**38 agents · 44 skills · 1 commands** (ไม่นับ skill กลาง 32 ตัวจาก `superuser`)
+**38 agents · 44 skills · 1 commands** (ไม่นับ skill กลาง 14 ตัวจาก `superuser`)
 
 ### ติดตั้ง
 ```
@@ -124,7 +124,7 @@ SQT-Marketplace/
 ├── .claude-plugin/marketplace.json
 ├── plugins/software-development/
 │   ├── agents/      38 บทบาท
-│   ├── skills/      95 skill + 29 คำสั่ง (คำสั่งตั้ง disable-model-invocation: true)
+│   ├── skills/      44 skill + 1 คำสั่ง (คำสั่งตั้ง disable-model-invocation: true)
 │   └── (hook อยู่ใน plugins/superuser/hooks/ · ใช้ร่วมทาง dependencies)
 ├── plugins/superuser · e-commerce · trading-finance · personal-life · graphic-design
 ├── docs/            INSTALL · USAGE · REFERENCE · PLUGINS (ไฟล์นี้)
@@ -308,7 +308,7 @@ _ร่างเมื่อ 6 ต.ค. 2569 · software-development ครอ�
 | # | Plugin | สำหรับ | skill |
 |---|---|---|---|
 | 6 | **online-seller** | แม่ค้าออนไลน์ Shopee · Lazada · TikTok Shop · LINE | `sales-copy` · `pricing-and-costs` · `shop-operations` · `customer-care` · `pricing-and-costs` · `customer-care` · `thai-tax` |
-| 7 | **home-family** | ทุกบ้าน | `home-upkeep` · `home-upkeep` · `family-week` · `family-care` |
+| 7 | **home-family** | ทุกบ้าน | `home-upkeep` · `family-care` |
 | 8 | **career** | คนทำงาน | `job-search` |
 | 9 | **health-wellness** | ทุกคน — จัดระเบียบและเตรียมคำถาม ไม่วินิจฉัย ไม่สั่งยา | `health-admin` |
 | 10 | **consumer-rights** | ผู้ซื้อ | `buyer-help` · `complaint-letter-th` |

@@ -20,9 +20,9 @@
 
 | # | งาน | playbook | ได้ไฟล์ |
 |---|---|---|---|
-| 1 | วางแผนสัปดาห์ของครอบครัว | `family-week` | `week/<ปี>-W<สัปดาห์>.md` |
-| 2 | เตรียมเปิดเทอม | `family-week` | `week/<ปี>-term-<เทอม>.md` |
-| 3 | ไม่อยู่บ้านหลายวัน: ฝากลูก พ่อแม่ สัตว์เลี้ยง และบ้าน | `family-week` (ขั้น 3–4) | `week/away-<ปี-เดือน-วัน>.md` |
+| 1 | วางแผนสัปดาห์ของครอบครัว | `family-care` part `family-week` | `week/<ปี>-W<สัปดาห์>.md` |
+| 2 | เตรียมเปิดเทอม | `family-care` part `family-week` | `week/<ปี>-term-<เทอม>.md` |
+| 3 | ไม่อยู่บ้านหลายวัน: ฝากลูก พ่อแม่ สัตว์เลี้ยง และบ้าน | playbook `family-week` (ขั้น 3–4) | `week/away-<ปี-เดือน-วัน>.md` |
 
 ใช้ต่อกัน: ทุกสัปดาห์ → 1 · สัปดาห์ก่อนเปิดเทอม → 2 แทน 1 · จะไปต่างจังหวัด → 3 แล้วกลับมาใช้ 1 · ตรวจก่อนใช้ → `prompt-house.md` ฉบับ 5
 
@@ -30,7 +30,7 @@
 
 ## 1. วางแผนสัปดาห์ของครอบครัว
 
-playbook `family-week` · agent `family-planner` · skill `family-week` · `family-care`
+playbook `family-week` · agent `family-planner` · skill `family-care` (part `family-week`)
 **ผลลัพธ์:** `week/<ปี>-W<สัปดาห์>.md` ตารางเดียวแชร์ให้ทุกคนในบ้าน
 
 ### ข้อมูล (ผู้ใช้กรอก)
@@ -52,7 +52,7 @@ playbook `family-week` · agent `family-planner` · skill `family-week` · `fami
 
 ## 2. เตรียมเปิดเทอม
 
-playbook `family-week` (ขั้น 1 เก็บข้อมูล · ขั้น 2 รายการซื้อภายในงบ · ขั้น 3 งานโรงเรียน · ขั้น 4 คนรับผิดชอบและยอดรวม) · agent `family-planner` · skill `family-care` · `family-week`
+playbook `family-week` (ขั้น 1 เก็บข้อมูล · ขั้น 2 รายการซื้อภายในงบ · ขั้น 3 งานโรงเรียน · ขั้น 4 คนรับผิดชอบและยอดรวม) · agent `family-planner` · skill `family-care` (part `family-week`)
 **ผลลัพธ์:** `week/<ปี>-term-<เทอม>.md` (ของต้องซื้อ · ค่าใช้จ่ายและวันจ่าย · ตารางรับส่ง · ปฏิทินเทอม) · **รออนุมัติ:** จ่ายค่าเทอม สั่งซื้อของ สมัครรถรับส่งหรือกวดวิชา
 
 ### ข้อมูล (ผู้ใช้กรอก)

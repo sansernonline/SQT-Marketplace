@@ -16,6 +16,7 @@ description: Use when writing, changing or reviewing code, simple and readable
 | Changing code you have not read yet | [`references/code-orientation.md`](references/code-orientation.md) |
 | A small edit to shared code, "what else does this touch?" | [`references/blast-radius.md`](references/blast-radius.md) |
 | "Clean up duplicates or dead code" | [`references/code-gardener.md`](references/code-gardener.md) |
+| "Tech debt", a deliberate shortcut, "what do we fix between features?" | [`references/tech-debt-register.md`](references/tech-debt-register.md) |
 | Logic that crosses functions or modules, many `if`s | [`references/principle-data-shape-first.md`](references/principle-data-shape-first.md) |
 | Replacing an API, table or component | [`references/principle-replace-then-delete.md`](references/principle-replace-then-delete.md) |
 | Code that may run twice or stop halfway, retries | [`references/principle-safe-to-rerun.md`](references/principle-safe-to-rerun.md) |

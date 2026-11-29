@@ -16,7 +16,7 @@
 
 **ขอบเขต:** ไม่ลอกโลโก้ ตัวการ์ตูน หรืองานที่มีเจ้าของ · ขนาดและ safe zone ของแต่ละแพลตฟอร์มตรวจกับหน้า help ของแพลตฟอร์มรอบนี้ ติดวันที่ · การสร้างภาพหรือวิดีโอด้วยเครื่องมือที่เสียเงิน การโพสต์ และการลบไฟล์ต้นฉบับ อยู่ใน "รออนุมัติ" · ไม่มี plugin สร้างภาพหรือวิดีโอติดตั้ง → ส่ง brief และ prompt พร้อมวาง แทนการสร้างเอง
 
-**ภาษาและไฟล์:** เขียนตาม `human-writing` · โครงโฟลเดอร์ตาม `asset-organize` (`00-brand-kit/` · `01-masters/` · `02-exports/` · `03-source-media/` · `04-archive/`) · ชื่อไฟล์ตามที่ skill กำหนด (เช่น `briefs/<asset-name>.md` · `02-exports/<campaign>/asset-matrix.md`)
+**ภาษาและไฟล์:** เขียนตาม `human-writing` · โครงโฟลเดอร์ตาม `brand-kit` `references/file-organize.md` (`00-brand-kit/` · `01-masters/` · `02-exports/` · `03-source-media/` · `04-archive/`) · ชื่อไฟล์ตามที่ skill กำหนด (เช่น `briefs/<asset-name>.md` · `02-exports/<campaign>/asset-matrix.md`)
 
 | # | งาน | playbook | ได้ไฟล์ |
 |---|---|---|---|
@@ -32,7 +32,7 @@
 
 ## 1. แคมเปญหลายแพลตฟอร์ม
 
-playbook `campaign` · agent `social-creator` + `art-director` · skill `campaign-set` · `social-formats`
+playbook `campaign` · agent `social-creator` + `art-director` · skill `campaign-set` (`references/platform-formats.md`)
 **ผลลัพธ์:** `02-exports/<campaign>/asset-matrix.md` + ไฟล์ทุกชิ้น · **รออนุมัติ:** โพสต์ · ยิงโฆษณา
 
 ### ข้อมูล (ผู้ใช้กรอก)
@@ -48,14 +48,14 @@ playbook `campaign` · agent `social-creator` + `art-director` · skill `campaig
 
 1. master concept 1 ชิ้น (ภาพหลัก + ข้อความหลัก) ทำให้ผ่านก่อน
 2. asset matrix: ชิ้น · แพลตฟอร์ม · ขนาด · safe zone · ข้อความ · ลำดับแตกจาก master
-3. ทุกชิ้นตั้งชื่อตามกฎ `asset-organize`
+3. ทุกชิ้นตั้งชื่อตามกฎ `brand-kit` `references/file-organize.md`
 4. ผลตรวจรายชิ้นก่อนส่ง (ตาม `design-review`) — ชิ้นไหนไม่ผ่านบอกตรง ๆ
 
 ---
 
 ## 2. โปรเทศกาลด่วน มีเวลา 1–2 วัน
 
-playbook `campaign` · agent `social-creator` · skill `campaign-set` · `social-formats`
+playbook `campaign` · agent `social-creator` · skill `campaign-set` (`references/platform-formats.md`)
 **ผลลัพธ์:** `02-exports/<campaign>/asset-matrix.md` (ชุดเล็กเฉพาะชิ้นที่จำเป็น) + ไฟล์ทุกชิ้น · **รออนุมัติ:** โพสต์ · ยิงโฆษณา
 
 ### ข้อมูล (ผู้ใช้กรอก)
@@ -83,7 +83,7 @@ playbook `campaign` · agent `social-creator` · skill `campaign-set` · `social
 
 ## 3. มีภาพหลักแล้ว ต้องแตกเป็นทุกขนาด
 
-playbook `campaign` (ขั้น 2 ตาราง asset · ขั้น 4 แตกขนาด · ขั้น 5 ตรวจ — ข้ามขั้น 1 และ 3 เพราะมีชิ้นแม่แล้ว) · agent `social-creator` · skill `social-formats` · `resize-all` · `campaign-set`
+playbook `campaign` (ขั้น 2 ตาราง asset · ขั้น 4 แตกขนาด · ขั้น 5 ตรวจ — ข้ามขั้น 1 และ 3 เพราะมีชิ้นแม่แล้ว) · agent `social-creator` · skill `campaign-set` (`references/platform-formats.md`)
 **ผลลัพธ์:** `02-exports/<campaign>/` ครบทุกขนาด · `asset-matrix.md` · **รออนุมัติ:** โพสต์
 
 ### ข้อมูล (ผู้ใช้กรอก)
@@ -97,7 +97,7 @@ playbook `campaign` (ขั้น 2 ตาราง asset · ขั้น 4 แ�
 1. asset matrix: ชิ้น · แพลตฟอร์ม · ขนาด · safe zone · ชื่อไฟล์
 2. แต่ละขนาดจัดองค์ประกอบใหม่ ไม่ย่อหรือยืดภาพเดิม — บอกว่าขนาดไหนย้ายอะไรไปไว้ตรงไหน
 3. ข้อความอยู่ใน safe zone ทุกขนาด
-4. ภาพหลักเป็นภาพแบนไม่มีเลเยอร์ หรือพื้นที่ไม่พอสำหรับขนาดใหม่ → บอกข้อจำกัด และเขียน brief ขยายภาพตาม `image-editing-brief`
+4. ภาพหลักเป็นภาพแบนไม่มีเลเยอร์ หรือพื้นที่ไม่พอสำหรับขนาดใหม่ → บอกข้อจำกัด และเขียน brief ขยายภาพตาม `image-generation` `references/edit-brief.md`
 5. ผลตรวจรายชิ้น
 
 ---

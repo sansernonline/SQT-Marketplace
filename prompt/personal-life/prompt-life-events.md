@@ -119,7 +119,7 @@ skill `human-writing/polite-message-th-en` · งานเล็ก ทำเล
 
 ## 5. ของขวัญและวันสำคัญ
 
-skill `family-week` · agent `life-admin` · งานกลาง ไม่ต้องเปิด playbook
+skill `family-care` part `family-week` · agent `life-admin` · งานกลาง ไม่ต้องเปิด playbook
 **ผลลัพธ์:** `gift-tracker.md` · **รออนุมัติ:** สั่งซื้อ
 
 ### ข้อมูล (ผู้ใช้กรอก)

@@ -16,7 +16,7 @@
 
 **ขอบเขต:** ไม่ลอกโลโก้ ตัวการ์ตูน หรืองานที่มีเจ้าของ · ขนาดและ safe zone ของแต่ละแพลตฟอร์มตรวจกับหน้า help ของแพลตฟอร์มรอบนี้ ติดวันที่ · การสร้างภาพหรือวิดีโอด้วยเครื่องมือที่เสียเงิน การโพสต์ และการลบไฟล์ต้นฉบับ อยู่ใน "รออนุมัติ" · ไม่มี plugin สร้างภาพหรือวิดีโอติดตั้ง → ส่ง brief และ prompt พร้อมวาง แทนการสร้างเอง
 
-**ภาษาและไฟล์:** เขียนตาม `human-writing` · โครงโฟลเดอร์ตาม `asset-organize` (`00-brand-kit/` · `01-masters/` · `02-exports/` · `03-source-media/` · `04-archive/`) · ชื่อไฟล์ตามที่ skill กำหนด (เช่น `briefs/<asset-name>.md` · `02-exports/<campaign>/asset-matrix.md`)
+**ภาษาและไฟล์:** เขียนตาม `human-writing` · โครงโฟลเดอร์ตาม `brand-kit` `references/file-organize.md` (`00-brand-kit/` · `01-masters/` · `02-exports/` · `03-source-media/` · `04-archive/`) · ชื่อไฟล์ตามที่ skill กำหนด (เช่น `briefs/<asset-name>.md` · `02-exports/<campaign>/asset-matrix.md`)
 
 | # | งาน | playbook | ได้ไฟล์ |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 
 ## 1. ชุดภาพ AI ที่ดูเป็นชุดเดียวกัน
 
-playbook `image-series` · agent `art-director` · skill `style-consistency` · `brief-to-image`
+playbook `image-series` · agent `art-director` · skill `brand-kit` (`references/style-lock.md`) · `image-generation` (`references/prompt-brief.md`)
 **ผลลัพธ์:** `02-exports/<campaign>/style-lock-v<N>.md` · `briefs/<asset-name>.md` ต่อภาพ · **รออนุมัติ:** สร้างภาพด้วยเครื่องมือที่เสียเงิน
 
 ### ข้อมูล (ผู้ใช้กรอก)
@@ -51,7 +51,7 @@ playbook `image-series` · agent `art-director` · skill `style-consistency` · 
 
 ## 2. แก้รูปที่มีอยู่
 
-skill `image-editing-brief` · agent `art-director` · งานกลาง ไม่ต้องเปิด playbook
+skill `image-generation` (`references/edit-brief.md`) · agent `art-director` · งานกลาง ไม่ต้องเปิด playbook
 **ผลลัพธ์:** `briefs/<asset-name>-edit.md` · ไฟล์ใหม่ลง `02-exports/` (ไม่ทับต้นฉบับ)
 
 ### ข้อมูล (ผู้ใช้กรอก)
@@ -70,7 +70,7 @@ skill `image-editing-brief` · agent `art-director` · งานกลาง ไ
 
 ## 3. ภาพสินค้าสำหรับร้านออนไลน์
 
-playbook `image-series` · agent `art-director` · skill `style-consistency` · `image-editing-brief` · `social-formats`
+playbook `image-series` · agent `art-director` · skill `brand-kit` (`references/style-lock.md`) · `image-generation` (`references/edit-brief.md`) · `campaign-set` (`references/platform-formats.md`)
 **ผลลัพธ์:** `02-exports/products/style-lock-v<N>.md` · `briefs/<sku>-<view>.md` ต่อภาพ · ภาพที่แก้แล้วลง `02-exports/products/` (ไม่ทับต้นฉบับ) · **รออนุมัติ:** สร้างหรือแก้ภาพด้วยเครื่องมือที่เสียเงิน · อัปโหลดขึ้นร้าน
 
 ### ข้อมูล (ผู้ใช้กรอก)
@@ -85,8 +85,8 @@ playbook `image-series` · agent `art-director` · skill `style-consistency` · 
 
 1. ข้อกำหนดภาพของแต่ละร้านค้า (ขนาด · อัตราส่วน · สีพื้น · ใส่ข้อความบนภาพปกได้ไหม) ตรวจกับหน้า help สำหรับผู้ขายรอบนี้ ติดวันที่
 2. style lock ของภาพสินค้า: พื้น · แสง · มุม · ระยะ · เงา ให้ทุก SKU ดูเป็นร้านเดียวกัน
-3. brief แก้ภาพต่อรูป (ตัดพื้น · ปรับแสง · แก้เงา) ตาม `image-editing-brief` · สีสินค้าอยู่ในรายการ "ต้องคงไว้" ทุกภาพ
-4. ชุดภาพต่อ SKU ครบตามรายการที่กรอก ตั้งชื่อตาม `asset-organize`
+3. brief แก้ภาพต่อรูป (ตัดพื้น · ปรับแสง · แก้เงา) ตาม `image-generation` `references/edit-brief.md` · สีสินค้าอยู่ในรายการ "ต้องคงไว้" ทุกภาพ
+4. ชุดภาพต่อ SKU ครบตามรายการที่กรอก ตั้งชื่อตาม `brand-kit` `references/file-organize.md`
 5. ผลตรวจทั้งชุดกับ style lock และกับข้อกำหนดของร้านค้า
 
 ### กฎเฉพาะฉบับนี้
@@ -98,7 +98,7 @@ playbook `image-series` · agent `art-director` · skill `style-consistency` · 
 
 ## 4. โพสต์ทั้งเดือนให้หน้าตาเป็นชุดเดียวกัน
 
-playbook `image-series` · agent `art-director` + `social-creator` · skill `style-consistency` · `brief-to-image` · `social-formats`
+playbook `image-series` · agent `art-director` + `social-creator` · skill `brand-kit` (`references/style-lock.md`) · `image-generation` (`references/prompt-brief.md`) · `campaign-set` (`references/platform-formats.md`)
 **ผลลัพธ์:** `02-exports/<YYYY-MM>-content/content-calendar.md` (ตารางโพสต์) · `style-lock-v<N>.md` · `briefs/` ต่อโพสต์ · **รออนุมัติ:** สร้างภาพด้วยเครื่องมือที่เสียเงิน · ตั้งเวลาโพสต์หรือโพสต์
 
 ### ข้อมูล (ผู้ใช้กรอก)

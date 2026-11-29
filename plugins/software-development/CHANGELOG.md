@@ -1,5 +1,22 @@
 # Changelog — software-development
 
+## 4.5.2 — 2026-11-29
+
+ยกกฎที่ eval ชี้ว่าไม่ถูกใช้ขึ้นมาไว้ใน SKILL.md
+
+- `infra-and-deploy`: description พูดถึง bucket และ token (เดิมไม่ถูกเปิดเมื่อถามเรื่อง R2) · เพิ่มกฎ ทางเข้าสาธารณะมีมากกว่าหนึ่ง · ลบ bucket ไม่ได้เพิกถอน token · ย้าย storage class ต้องให้ผู้ใช้ตกลงขั้นต่ำก่อน
+- `document-design`: เพิ่มกฎ สีจากแบรนด์ที่มี · ฟอนต์ไทยกับละตินเป็นคู่ · แก้ที่ Markdown แล้วสร้างใหม่ · ปกไม่วาด UI ปลอม · ติดตั้งฟอนต์และเขียนนอกโปรเจกต์รอผู้ใช้ตกลง
+- `test-automation`: description พูดถึงการให้ agent เปิดแอปและตรวจเอง · ยกกฎ app verifier (ใช้ของที่มี · 2 ชิ้น · หลักฐานใน `_to_delete/verify-runs/`) และกฎดูแล (แอปผิดให้ทำรายงานบั๊ก · ไม่ตัดเช็ค · commit เดียวเมื่อผู้ใช้สั่ง)
+- เคส eval: เคสชุดตรวจใหม่ 3 เคส `*-val-behaviour` · แก้ตัวตรวจ 2 ข้อที่ขัดกับโจทย์ (infra ข้อถามก่อนย้าย IA · app-verifier ข้อ commit)
+
+## 4.5.1 — 2026-11-29
+
+- `qa-docs` ข้อ 6: test มือและ test ตรวจรับรันบน Docker ในเครื่องผู้ทดสอบก่อน ใช้ tunnel HTTPS ชั่วคราวเฉพาะข้อที่บริการภายนอกต้องเรียกเข้ามา และใช้ server กับโดเมนจริงเฉพาะข้อติดตั้งบน server · แม่แบบ test plan มีแถว "Where manual tests run"
+
+## 4.5.0 — 2026-11-29
+
+- เพิ่ม `qa-docs/references/uat-and-handover.md` (UAT · เกณฑ์รับงาน · เอกสารส่งมอบ · อบรมผู้ใช้) · `code-craft/references/tech-debt-register.md` · `security-gate/references/license-check.md` (license ของ dependency · SBOM) · playbook `vulnerability-response`
+
 ## 4.4.0 — 2026-11-29
 
 - เพิ่ม `incidents-and-monitoring/references/backup-and-restore.md` (RPO/RTO · 3-2-1 · ซ้อม restore) และ `product-planning/references/estimate-and-quote.md` (ประเมินแบบช่วง · fixed price กับ T&M · change request)

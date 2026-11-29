@@ -1,5 +1,21 @@
 # Changelog — personal-life
 
+## 0.34.0 — 2026-11-29
+
+- ยุบ `family-week` เข้า `family-care/parts/family-week` (โฟลเดอร์ skill 17 → 16 · ใน README นับ family-week เป็นคำสั่งเพราะตั้ง disable-model-invocation จึงเป็นคำสั่ง 1 → 0) · คำสั่ง `/family-week` ใช้ไม่ได้แล้ว งานเมนู รายการซื้อ และของขวัญเรียกผ่าน family-care · playbook `family-week` คงชื่อเดิม · description ของ family-care เพิ่มคำว่า meals และ gifts (ผู้ใช้สั่ง 2026-11-29)
+
+## 0.33.1 — 2026-11-29
+
+ยกกฎที่ eval ชี้ว่าไม่ถูกใช้ขึ้นมาไว้ใน SKILL.md
+
+- `job-search`: description มีคำว่า LinkedIn (เดิมไม่ถูกเปิดเมื่อขอแก้ LinkedIn) · เพิ่มกฎ ร่างก่อนแล้วถามในข้อความเดียวกัน · CV ผ่าน ATS และบอกเหตุผล · ช่องสาธารณะไม่มีเบอร์โทรและข้อมูลใต้ NDA · ยังทำงานอยู่ใช้ Recruiters only
+- `learning-path`: กฎ paper flow แยกเป็นข้อ (ขอบเขตราว 100 บรรทัด · รันเมื่อมีเครื่องมือ ไม่มีให้บอกว่ายังไม่ได้รัน พร้อมคำสั่งและผลที่คาด · จำลองและบอก · อ้างชื่อ ผู้เขียน ปี)
+- เคส eval: เคสชุดตรวจใหม่ `job-search-val-behaviour` `learning-path-val-behaviour` · learning-path ไม่ขอ Bash (eval บน Windows ไม่มี sandbox) · ขยาย regex `cannot-fully-hide`
+
+## 0.33.0 — 2026-11-29
+
+- reference ใหม่ 5 ไฟล์ (P2 จากผลตรวจช่องว่าง 2026-11-29): `health-admin` health-scheme-rights และ mental-wellbeing-admin · `family-legal` life-event-update-list · `home-upkeep` home-owner-paperwork · `digital-hygiene` digital-legacy · estate-checklist เพิ่มบรรทัดบัญชีดิจิทัล · ภาษีที่ดิน ขั้นตอนกรมการปกครอง ประกันสังคม และ Facebook ยังรอยืนยัน
+
 ## 0.32.0 — 2026-11-29
 
 - ยุบ `household-money` เข้า `home-upkeep/parts/household-money` (skill 18 → 17) · คำสั่ง `/household-money` ใช้ไม่ได้แล้ว เรียกผ่าน home-upkeep (ผู้ใช้สั่ง 2026-11-29)

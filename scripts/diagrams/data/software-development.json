@@ -1,6 +1,6 @@
 {
  "plugin": "software-development",
- "version": "4.3.0",
+ "version": "4.5.2",
  "description": "Simulates a complete software development company — 38 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 95 skills and 29 slash commands for the whole SDLC.",
  "cross": [],
  "skills": [
@@ -28,11 +28,9 @@
   "mobile-engineering",
   "pdpa-compliance",
   "product-planning",
-  "product-planning",
   "project-bootstrap",
   "project-docs",
   "qa-docs",
-  "product-planning",
   "requirements-writing",
   "reverse-engineering",
   "security-audit",
@@ -52,7 +50,6 @@
  ],
  "core_skills": [
   "superuser",
-  "human-writing",
   "workspace-rules",
   "context-budget",
   "decision-desk",
@@ -66,8 +63,7 @@
   "skill-authoring"
  ],
  "commands": [
-  "api-design",
-  "code-craft"
+  "api-design"
  ],
  "agents": [
   {
@@ -420,7 +416,6 @@
     "slide-deck",
     "requirements-writing",
     "diagrams",
-    "product-planning",
     "product-planning"
    ]
   },
@@ -2299,7 +2294,7 @@
     },
     {
      "n": 3,
-     "text": "Do one document at a time in the order of the table in the prompt file, and skip documents that were not ordered. Re-read the previous document's result from disk each time, because the user may have edited it. Place files per `project-docs` (`ref/` read-only · `docs/` · `mockup/` · `qa/` · `assets/` · temporary files in `_to_delete/`), create a folder only when there is real content to put in it, and name files per `workspace-rules/document-naming`. Pick the skill for the document type: `requirements-writing` (BRD · SRS) · `document-design` (designed documents) · `slide-deck` · `product-planning` · `product-planning` · ใคร: `business-analyst` · `system-analyst` · `ux-designer` · `technical-writer` ตัวใหม่ by document type",
+     "text": "Do one document at a time in the order of the table in the prompt file, and skip documents that were not ordered. Re-read the previous document's result from disk each time, because the user may have edited it. Place files per `project-docs` (`ref/` read-only · `docs/` · `mockup/` · `qa/` · `assets/` · temporary files in `_to_delete/`), create a folder only when there is real content to put in it, and name files per `workspace-rules/document-naming`. Pick the skill for the document type: `requirements-writing` (BRD · SRS) · `document-design` (designed documents) · `slide-deck` · `product-planning` · `product-planning` part `product-naming` · ใคร: `business-analyst` · `system-analyst` · `ux-designer` · `technical-writer` ตัวใหม่ by document type",
      "sub": [],
      "phase": "",
      "who": {
@@ -2318,7 +2313,6 @@
       "requirements-writing",
       "document-design",
       "slide-deck",
-      "product-planning",
       "product-planning"
      ],
      "commands": [],
@@ -3094,7 +3088,7 @@
     },
     {
      "n": 5,
-     "text": "**Blind test** — send 2 fresh subagents on the same task, one with the skill and one without (or with the old version of the skill), then have a 3rd subagent that does not know which result came from which set score them against criteria written beforehand (for a skill about code, take the test tasks from `code-craft`) (ตัดสินผลตาม `superuser:work-principles` → `references/skill-authoring.md`) · ใคร: `general-purpose` ตัวใหม่ 2 do the task · `reviewer` ตัวใหม่ scores blind",
+     "text": "**Blind test** — send 2 fresh subagents on the same task, one with the skill and one without (or with the old version of the skill), then have a 3rd subagent that does not know which result came from which set score them against criteria written beforehand (for a skill about code, take the test tasks from `code-craft` part `coding-evals`) (ตัดสินผลตาม `superuser:work-principles` → `references/skill-authoring.md`) · ใคร: `general-purpose` ตัวใหม่ 2 do the task · `reviewer` ตัวใหม่ scores blind",
      "sub": [],
      "phase": "",
      "who": {
@@ -3103,7 +3097,9 @@
       "agents": [],
       "raw": "`general-purpose` ตัวใหม่ 2 do the task · `reviewer` ตัวใหม่ scores blind"
      },
-     "skills": [],
+     "skills": [
+      "code-craft"
+     ],
      "commands": [],
      "playbooks": [],
      "approval": false
@@ -3616,6 +3612,200 @@
      "commands": [],
      "playbooks": [],
      "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "vulnerability-response",
+   "title": "a known vulnerability arrived: judge it, fix it, ship it, tell people",
+   "when": "",
+   "done": "",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Open [`references/security.md`](../../dev-principles/references/security.md) first. Write one status note `docs/security/<YYYY-MM-DD>-<id>.md`: where it came from, the CVE or advisory id, package and version or file, who may read the note, and the time it was learned · keep reports private · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "**Is it real and does it reach us?** Confirm the version we actually run (lockfile, not the manifest), read the advisory, and answer the 3 questions of `security-gate/references/dependency-updates.md` section 2: is the vulnerable function called, can outside input reach it, is it direct or transitive. For a hole in our own code, reproduce it in a copy, never in production · ใคร: `security-engineer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "security-engineer"
+      ],
+      "raw": "`security-engineer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "**Score it.** Record the CVSS (Common Vulnerability Scoring System) base score and vector from the advisory (v4.0 scale: None 0.0 · Low 0.1–3.9 · Medium 4.0–6.9 · High 7.0–8.9 · Critical 9.0–10.0; v3.1 uses the same ranges). The base score measures the flaw, not our risk. Adjust for our case with the Threat part (is exploit code public or is it being used in the wild) and the Environmental part (is it exposed to the internet, does the data matter, do we have a mitigation), and write the final level and the reason. For a hole in our own code with no published score, score it yourself and say so · ใคร: `security-engineer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "security-engineer"
+      ],
+      "raw": "`security-engineer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "**Set the deadline by the final level** (our default, adjust to the contract or SLA) · Critical or actively exploited: start now, fix within 24 hours, workaround first if no fix exists · High: within 7 days · Medium: next planned release, at most 30 days · Low: next dependency update round. A hole that does not reach us may be downgraded only with the reason written · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "**Contain while you fix** if the deadline is short or no fix exists: turn the feature off by flag, block the input path, or add a validation or WAF (web application firewall) rule. A filter is a temporary mitigation only if it blocks every affected path; test with variants of the payload. Prepare the production change under \"รออนุมัติ\" · ใคร: `devops-engineer` ตัวใหม่ · approval: the on-call person",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "devops-engineer"
+      ],
+      "raw": "`devops-engineer` ตัวใหม่ · approval: the on-call person"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "**Fix.** Dependency: update to the fixed version (patch → minor → major, one major per PR, per `dependency-updates.md` section 3); if the fix is only in a new major or a parent pins it, use an override or replacement and note when to remove it. Our own code: write a test that fails because of the hole first, then fix the root cause, per playbook [`bug-fix`](playbook-bug-fix.md) steps 2–8 · ใคร: `developer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "developer"
+      ],
+      "raw": "`developer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [
+      "bug-fix"
+     ],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "**Prove it.** Re-run the whole test set and the scanner; the entry must be gone. Send the original attack input again in a sandbox and see it fail. Check for the same pattern elsewhere in the code · ใคร: `qa-tester` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "qa-tester"
+      ],
+      "raw": "`qa-tester` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "**Draft the notices.** Customers who run the affected version: a short advisory with what is affected, which versions are fixed, the workaround, and when it was fixed, with no exploit code. Reporter: acknowledgement, the timeline, and credit if they agree. Upstream maintainer: a report if we found the hole and nobody has. Write the `CHANGELOG.md` entry under Security (package · from → to · CVE or GHSA id · whether we were reachable) · ใคร: `technical-writer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "technical-writer"
+      ],
+      "raw": "`technical-writer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 9,
+     "text": "**Check (ตรวจ)** with an independent pair of eyes: right version in the lockfile · no new finding · the test proves the hole · the advisory is accurate · no secret or exploit detail in the repo, PR text or notices (ตัดสินผลตาม [`references/security.md`](../../dev-principles/references/security.md)) · fail → fix → recheck · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 10,
+     "text": "**Release and tell people.** Release through playbook [`ship`](playbook-ship.md), with a hotfix branch for Critical and High. If a live system was already hit or data may have leaked, switch to playbook [`incident`](playbook-incident.md) and start the 72-hour personal-data clock if it applies (`pdpa-compliance`). Send the notices only after the fix is live and the user allows it. Close the status note with the timeline, final level, fix and who was told; record anything accepted instead of fixed in `decision-desk/decision-log` with a review date; add the missing check to CI (scanner step, test) so it does not return; then finish with `superuser/status-report` · ใคร: หัวหน้าทีม (ส่งประกาศ: ผู้ใช้ ใน \"รออนุมัติ\")",
+     "sub": [
+      "[FIRST — CVSS v4.0 specification, qualitative severity rating scale (Table 22) and Threat/Environmental metrics](https://www.first.org/cvss/v4-0/specification-document) · [CVSS v3.1 specification](https://www.first.org/cvss/v3-1/specification-document) (same ranges for 0.1–3.9 and 9.0–10.0 seen) · viewed 2026-11-29",
+      "[OWASP Vulnerable Dependency Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html) (patched version → update and test; transitive → act on the direct dependency; WAF only as a temporary mitigation; risk acceptance by a named senior person) · viewed 2026-11-29",
+      "[OWASP Vulnerability Disclosure Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Vulnerability_Disclosure_Cheat_Sheet.html) (acknowledge, timeline, advisory contents, credit) · viewed 2026-11-29",
+      "[OWASP Top 10:2025 A03](https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures) · viewed 2026-11-29",
+      "Deadlines (24 hours · 7 days · 30 days) are our defaults, not from an opened source (รอยืนยัน · agent: เปิด NIST SP 800-218 RV.1–RV.3 และ CISA KEV; ผู้ใช้: ตรวจกับ SLA ลูกค้า)"
+     ],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": true,
+      "agents": [],
+      "raw": "หัวหน้าทีม (ส่งประกาศ: ผู้ใช้ ใน \"รออนุมัติ\")"
+     },
+     "skills": [
+      "pdpa-compliance"
+     ],
+     "commands": [],
+     "playbooks": [
+      "ship",
+      "incident"
+     ],
+     "approval": true
     }
    ],
    "shared": false

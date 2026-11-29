@@ -21,6 +21,8 @@ If there is no stop, stop and ask for one — no sizing without a stop. Get the 
 
 Forex, CFDs (gold, indices), crypto or a prop-firm account → lots, pip value, margin, swap and daily loss limits are in [references/forex-cfd-crypto.md](references/forex-cfd-crypto.md). The rest of this file is SET shares.
 
+TFEX futures (SET50, gold, USD) → contracts from multiplier, stop and margin are in [references/tfex-futures.md](references/tfex-futures.md).
+
 ## SET trading rules that change the answer
 
 | Rule | Value |

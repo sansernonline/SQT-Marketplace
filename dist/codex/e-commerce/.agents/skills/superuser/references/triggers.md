@@ -40,6 +40,7 @@ Moved from `SKILL.md` section 3 · open it when unsure which skill to call, or w
 | Will there be enough cash · sales are good but the bank balance is falling · platform or COD payouts are slow · about to order a big stock batch | `shop-books` + agent `tax-helper` |
 | Social security | `thai-employment` |
 | Starting a new business (individual, partnership or company · registration) | `thai-tax` part `thai-business-setup` + agent `tax-helper` |
+| Opening a new shop end to end: registration, tax, books, PDPA, then the first listing | playbook `business-launch` |
 | Company year-end closing | `thai-tax` |
 | Quotation, receipt, tax invoice | `thai-business-docs` · `thai-tax` |
 | Official letter | `thai-business-docs` + agent `thai-doc-writer` |

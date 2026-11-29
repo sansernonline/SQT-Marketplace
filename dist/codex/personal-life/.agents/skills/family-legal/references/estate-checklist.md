@@ -13,6 +13,7 @@ Fill one row per item. Keep the file private (ID numbers and account numbers are
 - [ ] Title deeds (โฉนด), condo titles (หนังสือกรรมสิทธิ์ห้องชุด), vehicle books, bank books, fund and share statements
 - [ ] Loan contracts, credit cards, guarantees (ค้ำประกัน) — debts pass with the estate up to its value
 - [ ] Insurance policies, provident fund, social security number, employer contact
+- [ ] Digital accounts: where the Apple Legacy Contact access key is kept, who the Google Inactive Account Manager and Facebook legacy contacts are, never a password (`digital-hygiene/references/digital-legacy.md`)
 
 ## Estate table
 

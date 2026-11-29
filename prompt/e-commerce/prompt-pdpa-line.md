@@ -52,7 +52,7 @@ playbook `pdpa-setup` · agent `compliance-helper` · skill `pdpa-workflow`
 
 ## 2. LINE Official Account
 
-playbook `line-oa` · agent `line-admin` · skill `line-oa` · `line-richmenu`
+playbook `line-oa` · agent `line-admin` · skill `line-oa` · `line-design` (plugin `graphic-design`)
 **ผลลัพธ์:** `line-oa/` — คู่มือตั้งค่า · โค้ด webhook (ถ้าทำ bot) · `richmenu.json` · แผน broadcast · **รออนุมัติ:** deploy webhook · ตั้ง rich menu เป็นค่าเริ่มต้น · ส่ง broadcast
 
 ### ข้อมูล (ผู้ใช้กรอก)

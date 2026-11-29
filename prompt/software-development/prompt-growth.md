@@ -78,7 +78,7 @@ agent `growth-specialist` · skill `ground-rules/principle-user-experience-first
 
 ## 3. ภาพประกอบที่ไม่ใช่หน้าจอแอป
 
-agent `graphic-designer` · skill `graphic-design` · `product-planning` part `product-naming` (ถ้ายังไม่มีชื่อ)
+agent `graphic-designer` · skill `design-by-type` part `logo-and-poster` (plugin `graphic-design`) · `product-planning` part `product-naming` (ถ้ายังไม่มีชื่อ)
 **ผลลัพธ์:** `docs/growth/visual-brief-<ชิ้น>.md` (ทิศทาง · ขนาด · ข้อความ) · ไฟล์งานใน `assets/<ชิ้น>/` (SVG / PNG)
 
 ### งาน (ผู้ใช้กรอก)
