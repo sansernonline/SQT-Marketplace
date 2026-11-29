@@ -1,6 +1,6 @@
 ---
 name: image-generation
-description: Use when images are needed, as a route, brief, prompt or edit
+description: Use when a page or post needs images (หารูป ทำรูป), AI or stock
 ---
 
 # Generate real images with AI

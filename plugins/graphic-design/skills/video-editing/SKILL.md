@@ -1,6 +1,6 @@
 ---
 name: video-editing
-description: Use when editing video or audio with ffmpeg, Thai subtitles, narration
+description: Use when cutting or fixing video or audio, ซับไทย, motion, TTS voice
 ---
 
 # video-editing — cut, join, adjust audio, and export video
@@ -44,6 +44,10 @@ Every slide's time comes from `data-at` in the deck, in one place. Then prove fr
 - New machine or edited script: `python scripts/<name>.py --self-test` of `silences` · `loudnorm2` · `slides_to_video` · `outguard` passes (without ffmpeg it skips real-file parts and says so).
 - The original is still there · the output has a new name · the commands used are written down so they can be rerun.
 - The `ffprobe` length matches the intent (picture and audio differ by at most 0.1 second).
+- A reply that gives commands also gives the command that measures the output file itself (`ffprobe` or `loudnorm2.py --measure` on the output), not only the input.
+- Burned-in Thai subtitles: the filter carries `fontsdir=` and `force_style='FontName=<family name>'`, and 1 burned-in frame is pulled to check the tone marks (`references/subtitles.md`).
+- Narration from a script: part `narration-th` was opened · English terms and names go in `words.tsv` · letter-by-letter terms with hyphens (`POS<TAB>พี-โอ-เอส`) · voice made per cue with `tts_cues.py` · with edge, `split_words.py check` runs before the whole episode.
+- Motion timings are written in milliseconds (stagger 40–80 ms), not seconds.
 - Overall loudness is within 1 LU of the target, true peak is not over the ceiling, and the reply says Linear or Dynamic.
 - Pulled the picture at 1 cut point or more and looked at it · told the user which minute to listen to.
 - Video from slides: opened the start of slides at 3 points or more and the picture matches.

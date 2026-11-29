@@ -1,6 +1,6 @@
 ---
 name: brand-kit
-description: Use when a brand, a matching image series or messy files need a system
+description: Use when a brand needs คู่มือแบรนด์, matching images or tidy files
 argument-hint: '[brand or company name]'
 ---
 
