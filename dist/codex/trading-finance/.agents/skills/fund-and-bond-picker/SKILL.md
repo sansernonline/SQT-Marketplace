@@ -14,7 +14,7 @@ description: Use when picking Thai funds, RMF, ThaiESG, bonds or deposits
 | Picking Thai funds, RMF or ThaiESG, or reading a factsheet | [references/mutual-fund-picker.md](references/mutual-fund-picker.md) |
 | Choosing deposits, savings bonds or money funds | [references/bonds-and-deposits.md](references/bonds-and-deposits.md) |
 
-Other files in this folder: `fund-types-and-fees.md`, `products.md`, `rate-risk.md`, and the worked examples in `worked-example.md` and `worked-examples.md`.
+Other files in this folder: `fund-types-and-fees.md`, `products.md`, `rate-risk.md`, and the worked examples in `worked-examples.md`.
 
 ## Steps every part shares
 

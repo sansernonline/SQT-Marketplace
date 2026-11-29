@@ -14,7 +14,7 @@ Use when a Thai seller answers buyer chat, returns or bad reviews
 | A return, refund or bad review came in | [references/returns-and-bad-reviews.md](references/returns-and-bad-reviews.md) |
 | Public answer to a review | [references/review-replies.md](references/review-replies.md) |
 
-Ready-made wording: [references/templates.md](references/templates.md). Worked case: [references/worked-example.md](references/worked-example.md).
+Worked case: [references/worked-example.md](references/worked-example.md).
 
 ## Steps every part shares
 
@@ -38,6 +38,15 @@ Whole job with several steps → playbook [customer-issue](../superuser/referenc
 <!-- merged from skill `chat-reply-templates` on 2026-11-27 · description was: Use when a Thai seller replies to buyer chat on marketplaces -->
 # Chat Reply Templates (Thai)
 
+## Contents
+- [0 · Look for an existing format first](#0--look-for-an-existing-format-first-every-time)
+- [Workflow](#workflow)
+- [Which template](#which-template)
+- [Which chat first](#which-chat-first)
+- [Templates](#templates) (T1–T8, auto-reply after hours)
+- [Rules](#rules)
+- [Related](#related) · [References](#references) · [Run as a command](#run-as-a-command)
+
 ## 0 · Look for an existing format first (every time)
 
 Before using the structure or templates in this file, check whether the user, the client or the project already has its own format:
@@ -49,7 +58,7 @@ Before using the structure or templates in this file, check whether the user, th
 ## Workflow
 
 1. **Read the order first** — order number, items, paid or not, ship date, tracking status, chat history
-2. **Pick the template** from the table and from [templates](templates.md)
+2. **Pick the template** from the table below; the wording is under "Templates"
 3. **Fill every `<...>`** with real facts; never send a template with a blank or a guessed date
 4. **Match the voice** — ค่ะ or ครับ consistently; the shop's name for itself (แอดมิน / ร้าน <name>)
 5. **Say the next step and when** — "แอดมินจะแจ้งกลับภายใน 17:00 วันนี้ค่ะ" and then actually do it
@@ -78,6 +87,64 @@ When chats pile up, answer by money at risk and deadline, not by arrival order:
 | 3 | Same buyer writing for the 2nd or 3rd time about one order | each extra message means the last answer did not solve it |
 | 4 | Late parcel, wrong or damaged item | money and a review at stake |
 | 5 | Pre-sale questions (price, stock, size) | a sale to win, no loss yet |
+
+## Templates
+
+Swap ค่ะ/คะ for ครับ to match the shop voice. Fill every `<...>`. Contents: T1 price · T2 stock, colour and size · T3 late parcel · T4 wrong, missing or damaged item · T5 refund or return · T6 declining a discount · T7 when it ships · T8 receipt or tax invoice · auto-reply after hours.
+
+### T1 Price question
+> สวัสดีค่ะ ขอบคุณที่สนใจ <ชื่อสินค้า> นะคะ ราคาตอนนี้ <ราคา> บาทค่ะ <ถ้ามีโค้ด: ตอนนี้มีโค้ดส่วนลดร้าน <โค้ด> ลด <x> บาท ถึงวันที่ <วันที่> ค่ะ> กดสั่งได้ที่หน้าสินค้าเลยนะคะ มีอะไรสอบถามเพิ่มเติมได้ค่ะ
+
+### T2 Stock, colour and size
+In stock:
+> มีของพร้อมส่งค่ะ <สี/ไซซ์> เหลือ <จำนวน หรือ "อีกไม่กี่ชิ้น"> ค่ะ สั่งวันนี้ก่อน <เวลาตัดรอบ> ส่งออกวันนี้เลยค่ะ
+
+Size help:
+> ไซซ์ <M> รอบอก <xx> ซม. ยาว <xx> ซม. ค่ะ ถ้าคุณลูกค้าใส่ <ไซซ์ปกติ> ปกติ แนะนำ <ไซซ์> ค่ะ ถ้าชอบหลวม ๆ ขยับขึ้นหนึ่งไซซ์ได้ค่ะ
+
+Out of stock:
+> ขออภัยค่ะ <สี/ไซซ์> หมดชั่วคราว ของล็อตใหม่จะเข้าประมาณ <วันที่> ค่ะ กดติดตามร้านหรือกดถูกใจสินค้าไว้ได้เลยนะคะ ตอนนี้มี <ตัวเลือกใกล้เคียง> พร้อมส่งค่ะ
+
+### T3 Late parcel
+Still moving:
+> ขอโทษที่ทำให้รอนะคะ 🙏 แอดมินเช็กให้แล้วค่ะ ส่งออกวันที่ <วันที่> เลขพัสดุ <เลข> ตอนนี้อยู่ที่ <สถานะล่าสุด> (<วันที่>) ระบบประเมินถึงภายใน <ช่วงวันที่> ค่ะ ถ้าเลยวันที่ <วันที่> แล้วยังไม่ได้รับ ทักมาได้เลยนะคะ จะตามกับขนส่งให้ทันทีค่ะ
+
+Stuck 3+ days or marked delivered but not received:
+> แอดมินเปิดเรื่องติดตามกับ <ขนส่ง> ให้แล้วค่ะ เลขเรื่อง <เลข> ถ้าพัสดุสูญหายจริง คุณลูกค้าจะได้รับสินค้าใหม่หรือคืนเงินเต็มจำนวนค่ะ แอดมินจะแจ้งผลภายใน <วันที่/เวลา> ค่ะ
+
+### T4 Wrong, missing or damaged item
+> ขอโทษจริง ๆ ค่ะ 🙏 รบกวนส่งรูปสินค้าที่ได้รับ ป้ายพัสดุ และวิดีโอตอนแกะกล่อง (ถ้ามี) ให้แอดมินดูหน่อยนะคะ แอดมินจะ <ส่งของที่ถูกต้องให้ใหม่ / ส่งชิ้นที่ขาดตามไป> ภายใน <วันที่> โดยคุณลูกค้าไม่ต้องเสียค่าส่งเพิ่มค่ะ
+
+If the case must go through the platform:
+> เพื่อให้คุณลูกค้าได้รับความคุ้มครองเต็มที่ รบกวนกด "คืนเงิน/คืนสินค้า" ในหน้าคำสั่งซื้อ เลือกเหตุผล "<ได้รับสินค้าผิด/ชำรุด>" แล้วแนบรูปไว้นะคะ แอดมินจะกดยอมรับให้ทันทีค่ะ
+
+### T5 Refund or return request
+Accept (see `returns-and-bad-reviews.md` decision table):
+> ได้เลยค่ะ รบกวนกดขอคืนเงินในหน้าคำสั่งซื้อ แอดมินจะอนุมัติภายใน <x> ชั่วโมงค่ะ <ถ้าต้องส่งคืน: ส่งคืนผ่านช่องทางของแพลตฟอร์มได้เลย ไม่มีค่าใช้จ่ายค่ะ>
+
+Change of mind, unopened, inside the policy window:
+> รับคืนได้ค่ะ ขอให้สินค้ายังไม่แกะซีลและอยู่ในสภาพเดิมนะคะ กดขอคืนในหน้าคำสั่งซื้อภายใน <วันที่> ได้เลยค่ะ
+
+Outside policy (decline politely, offer something):
+> แอดมินเข้าใจคุณลูกค้านะคะ แต่สินค้าเลยระยะคืนตามนโยบาย (<x> วันหลังได้รับ) แล้วค่ะ ถ้าสินค้ามีปัญหาการใช้งาน แอดมินยินดีช่วย <ซ่อม/เปลี่ยนชิ้นส่วน/ให้คำแนะนำ> ค่ะ
+
+### T6 Politely declining a discount
+> ขอบคุณที่สนใจนะคะ 😊 ราคานี้เป็นราคาที่ดีที่สุดของร้านแล้วค่ะ เพราะ <ผ้าหนา 12 ออนซ์ เย็บสองชั้น> ค่ะ ถ้าสั่ง <2> ชิ้นขึ้นไป ใช้โค้ด <โค้ด> ลดได้อีก <x> บาท หรือกดติดตามร้านไว้ รอบแคมเปญ <วันที่> จะมีโค้ดลดค่ะ
+
+Never: "ลดไม่ได้ค่ะ" alone, or a private discount sent off-platform.
+
+### T7 When will it ship
+> สั่งและชำระก่อน <14:00> ส่งออกวันเดียวกันค่ะ หลังจากนั้นส่งวันทำการถัดไป ปกติ <กรุงเทพฯ 1–2 วัน ต่างจังหวัด 2–4 วัน> ค่ะ (ตามระบบขนส่ง)
+
+### T8 Receipt or tax invoice
+VAT-registered shop:
+> ออกใบกำกับภาษีเต็มรูปได้ค่ะ รบกวนแจ้งชื่อบริษัท ที่อยู่ เลขประจำตัวผู้เสียภาษี 13 หลัก และสาขา (สำนักงานใหญ่/สาขาที่) ค่ะ
+
+Not VAT-registered:
+> ร้านยังไม่ได้จดทะเบียนภาษีมูลค่าเพิ่ม จึงออกใบกำกับภาษีไม่ได้ค่ะ ออกเป็นใบเสร็จรับเงินได้ค่ะ
+
+### Auto-reply after hours
+> สวัสดีค่ะ ขอบคุณที่ทักร้าน <ชื่อร้าน> นะคะ ตอนนี้นอกเวลาทำการ (<เวลาทำการ>) แอดมินจะตอบกลับภายใน <เวลา> ค่ะ ระหว่างนี้กดสั่งได้ตามปกติ ระบบจะจัดส่งตามรอบค่ะ
 
 ## Rules
 
@@ -238,80 +305,6 @@ Thai text → `human-writing` `references/thai-grammar.md` section 4, the shop-c
 # Sources · returns-and-bad-reviews
 
 ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.bigseller.com/blog/articleDetails/tiktok-shop-launches-no-longer-needed-return-policy.2213.htm · the windows above are from one third-party source, not an official page — confirm each window and response deadline in the platform's own Seller Centre help page before relying on it (รอยืนยัน)
-
-
-## reference: templates.md
-
-# Thai chat templates
-
-Swap ค่ะ/คะ for ครับ to match the shop voice. Fill every `<...>`.
-
-Thai text → `human-writing` `references/thai-grammar.md` section 4, the shop-chat register
-
-## Contents
-- T1 Price question
-- T2 Stock, colour and size
-- T3 Late parcel
-- T4 Wrong, missing or damaged item
-- T5 Refund or return request
-- T6 Politely declining a discount
-- T7 When will it ship
-- T8 Receipt or tax invoice
-- Auto-reply after hours
-
-## T1 Price question
-> สวัสดีค่ะ ขอบคุณที่สนใจ <ชื่อสินค้า> นะคะ ราคาตอนนี้ <ราคา> บาทค่ะ <ถ้ามีโค้ด: ตอนนี้มีโค้ดส่วนลดร้าน <โค้ด> ลด <x> บาท ถึงวันที่ <วันที่> ค่ะ> กดสั่งได้ที่หน้าสินค้าเลยนะคะ มีอะไรสอบถามเพิ่มเติมได้ค่ะ
-
-## T2 Stock, colour and size
-In stock:
-> มีของพร้อมส่งค่ะ <สี/ไซซ์> เหลือ <จำนวน หรือ "อีกไม่กี่ชิ้น"> ค่ะ สั่งวันนี้ก่อน <เวลาตัดรอบ> ส่งออกวันนี้เลยค่ะ
-
-Size help:
-> ไซซ์ <M> รอบอก <xx> ซม. ยาว <xx> ซม. ค่ะ ถ้าคุณลูกค้าใส่ <ไซซ์ปกติ> ปกติ แนะนำ <ไซซ์> ค่ะ ถ้าชอบหลวม ๆ ขยับขึ้นหนึ่งไซซ์ได้ค่ะ
-
-Out of stock:
-> ขออภัยค่ะ <สี/ไซซ์> หมดชั่วคราว ของล็อตใหม่จะเข้าประมาณ <วันที่> ค่ะ กดติดตามร้านหรือกดถูกใจสินค้าไว้ได้เลยนะคะ ตอนนี้มี <ตัวเลือกใกล้เคียง> พร้อมส่งค่ะ
-
-## T3 Late parcel
-Still moving:
-> ขอโทษที่ทำให้รอนะคะ 🙏 แอดมินเช็กให้แล้วค่ะ ส่งออกวันที่ <วันที่> เลขพัสดุ <เลข> ตอนนี้อยู่ที่ <สถานะล่าสุด> (<วันที่>) ระบบประเมินถึงภายใน <ช่วงวันที่> ค่ะ ถ้าเลยวันที่ <วันที่> แล้วยังไม่ได้รับ ทักมาได้เลยนะคะ จะตามกับขนส่งให้ทันทีค่ะ
-
-Stuck 3+ days or marked delivered but not received:
-> แอดมินเปิดเรื่องติดตามกับ <ขนส่ง> ให้แล้วค่ะ เลขเรื่อง <เลข> ถ้าพัสดุสูญหายจริง คุณลูกค้าจะได้รับสินค้าใหม่หรือคืนเงินเต็มจำนวนค่ะ แอดมินจะแจ้งผลภายใน <วันที่/เวลา> ค่ะ
-
-## T4 Wrong, missing or damaged item
-> ขอโทษจริง ๆ ค่ะ 🙏 รบกวนส่งรูปสินค้าที่ได้รับ ป้ายพัสดุ และวิดีโอตอนแกะกล่อง (ถ้ามี) ให้แอดมินดูหน่อยนะคะ แอดมินจะ <ส่งของที่ถูกต้องให้ใหม่ / ส่งชิ้นที่ขาดตามไป> ภายใน <วันที่> โดยคุณลูกค้าไม่ต้องเสียค่าส่งเพิ่มค่ะ
-
-If the case must go through the platform:
-> เพื่อให้คุณลูกค้าได้รับความคุ้มครองเต็มที่ รบกวนกด "คืนเงิน/คืนสินค้า" ในหน้าคำสั่งซื้อ เลือกเหตุผล "<ได้รับสินค้าผิด/ชำรุด>" แล้วแนบรูปไว้นะคะ แอดมินจะกดยอมรับให้ทันทีค่ะ
-
-## T5 Refund or return request
-Accept (see `returns-and-bad-reviews.md` decision table):
-> ได้เลยค่ะ รบกวนกดขอคืนเงินในหน้าคำสั่งซื้อ แอดมินจะอนุมัติภายใน <x> ชั่วโมงค่ะ <ถ้าต้องส่งคืน: ส่งคืนผ่านช่องทางของแพลตฟอร์มได้เลย ไม่มีค่าใช้จ่ายค่ะ>
-
-Change of mind, unopened, inside the policy window:
-> รับคืนได้ค่ะ ขอให้สินค้ายังไม่แกะซีลและอยู่ในสภาพเดิมนะคะ กดขอคืนในหน้าคำสั่งซื้อภายใน <วันที่> ได้เลยค่ะ
-
-Outside policy (decline politely, offer something):
-> แอดมินเข้าใจคุณลูกค้านะคะ แต่สินค้าเลยระยะคืนตามนโยบาย (<x> วันหลังได้รับ) แล้วค่ะ ถ้าสินค้ามีปัญหาการใช้งาน แอดมินยินดีช่วย <ซ่อม/เปลี่ยนชิ้นส่วน/ให้คำแนะนำ> ค่ะ
-
-## T6 Politely declining a discount
-> ขอบคุณที่สนใจนะคะ 😊 ราคานี้เป็นราคาที่ดีที่สุดของร้านแล้วค่ะ เพราะ <ผ้าหนา 12 ออนซ์ เย็บสองชั้น> ค่ะ ถ้าสั่ง <2> ชิ้นขึ้นไป ใช้โค้ด <โค้ด> ลดได้อีก <x> บาท หรือกดติดตามร้านไว้ รอบแคมเปญ <วันที่> จะมีโค้ดลดค่ะ
-
-Never: "ลดไม่ได้ค่ะ" alone, or a private discount sent off-platform.
-
-## T7 When will it ship
-> สั่งและชำระก่อน <14:00> ส่งออกวันเดียวกันค่ะ หลังจากนั้นส่งวันทำการถัดไป ปกติ <กรุงเทพฯ 1–2 วัน ต่างจังหวัด 2–4 วัน> ค่ะ (ตามระบบขนส่ง)
-
-## T8 Receipt or tax invoice
-VAT-registered shop:
-> ออกใบกำกับภาษีเต็มรูปได้ค่ะ รบกวนแจ้งชื่อบริษัท ที่อยู่ เลขประจำตัวผู้เสียภาษี 13 หลัก และสาขา (สำนักงานใหญ่/สาขาที่) ค่ะ
-
-Not VAT-registered:
-> ร้านยังไม่ได้จดทะเบียนภาษีมูลค่าเพิ่ม จึงออกใบกำกับภาษีไม่ได้ค่ะ ออกเป็นใบเสร็จรับเงินได้ค่ะ
-
-## Auto-reply after hours
-> สวัสดีค่ะ ขอบคุณที่ทักร้าน <ชื่อร้าน> นะคะ ตอนนี้นอกเวลาทำการ (<เวลาทำการ>) แอดมินจะตอบกลับภายใน <เวลา> ค่ะ ระหว่างนี้กดสั่งได้ตามปกติ ระบบจะจัดส่งตามรอบค่ะ
 
 
 ## reference: worked-example.md

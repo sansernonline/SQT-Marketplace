@@ -40,6 +40,7 @@ Not for: unfiltered lessons from work → `learn-loop/session-lessons-to-skills`
 - [`references/description-and-frontmatter.md`](references/description-and-frontmatter.md) — open when writing name, description or frontmatter fields
 - [`references/body-shape.md`](references/body-shape.md) — open when drafting or restructuring a body, or costing money
 - [`references/agents-and-playbooks.md`](references/agents-and-playbooks.md) — open when writing an agent, playbook, command file or `INTENT.md`
+- [`references/hooks-and-commands.md`](references/hooks-and-commands.md) — open when a rule must hold every time (write a hook), or when writing a plugin hook or a `/name` command
 - [`references/skill-structure.md`](references/skill-structure.md) — open for templates and the declare-before-writing table
 - [`references/wiring-and-validator.md`](references/wiring-and-validator.md) — open when adding a skill (files to touch) or when the validator complains
 - [`references/eval-cases.md`](references/eval-cases.md) · [`references/eval-loop-rules.md`](references/eval-loop-rules.md) · [`references/eval-audit.md`](references/eval-audit.md) · [`references/optimize-loop.md`](references/optimize-loop.md) — open when writing, running or auditing evals (3 cases per skill; the suite must not die; `-guard`; default 3 runs per case reporting `WITH` `W/OUT` `Δ`; gate by pre-set numbers)

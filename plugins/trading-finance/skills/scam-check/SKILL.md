@@ -21,6 +21,7 @@ A calm second look before an irreversible transfer — and a first-hour plan if 
    | Anyone on the warning list | SEC **Investor Alert**: market.sec.or.th/public/idisc/th/InvestorAlert | Not on it (absence does not prove safety) |
    | Loan, credit card, loan app | Bank of Thailand (bot.or.th) list of licensed lenders (banks, personal-loan, nano-finance); pico-finance at 1359.go.th | Licensed **and** no upfront fee |
    | Insurance | คปภ. (oic.or.th) agent/company lookup | Licensed |
+   | Forex or CFD broker (MT4/MT5) | No Thai licence exists (BOT); check the foreign regulator and the money path in [references/forex-cfd-broker-check.md](references/forex-cfd-broker-check.md) | Exact entity on its regulator's own register **and** deposit by bank transfer to the broker's own account |
    Scammers clone real names — check the **website domain, app publisher and bank account name** match the licensed company. A licensed company never asks you to transfer to a personal account.
 3. **Where the money goes** — transfer to a person's name, a different company, or a "partner" account = stop. Real brokers take deposits only into the customer's own segregated account in the company's name.
 4. **Withdrawal proof** — independent reports of withdrawing, not just screenshots of balances. "Pay a fee / tax / deposit to unlock your withdrawal" = scam, every time.

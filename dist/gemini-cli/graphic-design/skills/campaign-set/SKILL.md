@@ -19,7 +19,7 @@ argument-hint: <campaign idea in one sentence>
 5. **Master first** — design the hero at the main placement's ratio (the one that carries most of the campaign), at its largest canvas. Get it approved before deriving anything. Then derive tallest to widest
 6. **Derive in order** — stills by ratio (9:16 → 4:5 → 1:1 → wide) → covers and banners → motion and video last, built from the still's look
 7. **Name** every file with the `brand-kit` pattern, putting the matrix ID in its optional `<id>` token
-8. **Ship gate** (final check before posting) — each asset passes `design-review`, has its alt text (1 Thai line: what is seen plus the text on the image), its promo claims pass `copy-claims-check`, and its matrix row is ticked. No tick, no post
+8. **Ship gate** (final check before posting) — each asset passes `design-review`, has its alt text (1 Thai line: what is seen plus the text on the image), its promo claims pass `copy-claims-check`, and its matrix row is ticked, and every realistic AI-made or AI-changed asset is labeled per [ai-disclosure.md](references/ai-disclosure.md). No tick, no post
 
 ## Campaign card
 
@@ -86,6 +86,7 @@ Delivers the asset matrix as a checklist. An asset counts as done only after it 
 ## References
 
 - [`references/worked-example.md`](references/worked-example.md) — open to see a 6-row matrix and a file name
+- [`references/ai-disclosure.md`](references/ai-disclosure.md) — open before posting anything made or changed with AI: when to label, and where on TikTok, YouTube, Meta, LINE
 
 ## Parts
 

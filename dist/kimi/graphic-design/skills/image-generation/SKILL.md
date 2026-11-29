@@ -88,6 +88,7 @@ Hard rules of the two absorbed jobs (full steps in each file):
 | Writing a brief and prompt for an AI image | [references/prompt-brief.md](references/prompt-brief.md) · [references/prompt-anatomy.md](references/prompt-anatomy.md) |
 | Tool differences (negative field, Thai text, aspect ratio) | [references/model-differences.md](references/model-differences.md) |
 | A model brief-to-prompt example | [references/prompt-worked-example.md](references/prompt-worked-example.md) |
+| Posting AI-made images or video: when and how to label it per platform | `campaign-set` [references/ai-disclosure.md](../campaign-set/references/ai-disclosure.md) |
 | An image needs edits such as a background swap | [references/edit-brief.md](references/edit-brief.md) · [references/edit-brief-template.md](references/edit-brief-template.md) |
 | A model edit run over 3 rounds | [references/edit-worked-example.md](references/edit-worked-example.md) |
 

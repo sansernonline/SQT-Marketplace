@@ -39,5 +39,5 @@ Weights are starting values the user can change (not yet measured). Every rate n
 ## References
 - [`products.md`](products.md) — open to compare products side by side or answer tax-on-interest questions (savings 20,000 baht exemption, tax-free fixed deposit rules)
 - [`rate-risk.md`](rate-risk.md) — open for the duration example and maturity ladder detail
-- [`worked-example.md`](worked-example.md) — open for a model split of 1,500,000 baht
+- [`worked-examples.md`](worked-examples.md) — open for a model split of 1,500,000 baht
 - [`sources.md`](bonds-and-deposits/sources.md) — sources and check dates (2026-10-26)

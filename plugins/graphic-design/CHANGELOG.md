@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## Unreleased
+
+- `campaign-set/references/ai-disclosure.md`: กติกาติดป้ายเนื้อหาที่ AI สร้างหรือแก้ของ TikTok · YouTube · Meta · LINE พร้อมตารางเมื่อไรต้องติด · เพิ่มข้อใน Ship gate · ข้อกำหนดโฆษณา TikTok และ LINE ยังรอยืนยัน
+
 ## 0.40.1 — 2026-11-28
 
 - `narration-th/scripts/split_words.py`: ค่า `--speedup` หรือ `--splice` ที่ผิดรูป (ไม่มี `=` · ไม่มี `,` · ความเร็วไม่ใช่ตัวเลขหรืออยู่นอก 0.5–2.0) หยุดพร้อมบอกว่าผิดตรงไหนก่อนเรียกบริการเสียง · จุดแก้ที่ทับกันจะข้ามตัวหลังพร้อมแจ้ง ไม่ตัดเสียงเพี้ยน · ลบ `.tmp.wav` แม้ ffmpeg ล้ม

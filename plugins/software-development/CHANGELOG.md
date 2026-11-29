@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## Unreleased
+
+- เพิ่ม `incidents-and-monitoring/references/backup-and-restore.md` (RPO/RTO · 3-2-1 · ซ้อม restore) และ `product-planning/references/estimate-and-quote.md` (ประเมินแบบช่วง · fixed price กับ T&M · change request)
+
 ## 4.3.0 — 2026-11-28
 
 รวม skill ออกแบบหน้าจอ 4 ตัวเป็น `ui-craft` และย้าย `graphic-design` ไป plugin graphic-design (52 → 48)
