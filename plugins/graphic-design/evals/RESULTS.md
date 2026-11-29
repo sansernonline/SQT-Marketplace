@@ -18,8 +18,9 @@
 
 - split ประกาศก่อนรันฐาน: train = เคสที่ v0 ต่ำกว่า 0.9 ลบ 3 เคสที่ eval ทำไม่ได้ (ไม่มี WebSearch: `design-by-type-behaviour` · ไม่มีไฟล์ตั้งต้น: `brand-kit-guidelines-regression` `design-review-trigger`) และลบ `video-editing-subtitles-behaviour` ที่ตัวตรวจถูกแก้ก่อนเห็นผลฐาน · val = 6 เคสใหม่ที่ผู้ช่วยอีกตัวเขียนโดยไม่เห็นคำตอบ
 - ความแกว่งของส่วนต่าง (A/A จากฐาน): train 1.8 · val 2.6 จุด
-- `campaign-set-val-content-calendar-trigger` หมดเวลา 240 วินาทีทั้ง 3 รอบในฐาน (0 คะแนน) ส่วนต่างของ val จึงมาจากเคสนี้เป็นหลัก ถ้าตัดออก val ทรงตัว
-- ที่ยังตก: skill ไม่ถูกเปิดในเคส trigger 5 เคส (รวม val 2 เคส) · `narration-th-*` 3 เคสยังไม่เปิด part · `image-generation-behaviour` ยังวาดกล่องแทนรูป · `brand-kit-organize-behaviour` 1.00 → 0.50 (ยังไม่ได้ไล่ว่าแกว่งหรือถอยจริง)
+- `campaign-set-val-content-calendar-trigger` หมดเวลา 240 วินาทีทั้ง 3 รอบในฐาน (0 คะแนน) ส่วนต่างของ val จึงมาจากเคสนี้เป็นหลัก ถ้าตัดออก val ได้ 65.6% → 63.3% (ลด 2.3 จุด อยู่ในช่วงความแกว่ง 2.6)
+- เคสที่คะแนนถอย 6 เคส (ยังไม่ได้ไล่ว่าแกว่งหรือถอยจริง): `brand-kit-organize-behaviour` 1.00 → 0.50 · `icon-design-regression` 1.00 → 0.67 · `video-editing-subtitles-regression` 1.00 → 0.83 · `brand-kit-val-style-lock-behaviour` (val) 0.78 → 0.56 · `campaign-set-formats-behaviour` 0.50 → 0.33 · `video-editing-trigger` 0.78 → 0.67
+- ที่ยังตก: skill ไม่ถูกเปิดในเคส trigger 5 เคส (รวม val 2 เคส) · `narration-th-*` 3 เคสยังไม่เปิด part · `image-generation-behaviour` ยังวาดกล่องแทนรูป
 - eval ให้เครื่องมือแค่ Read Glob Grep Skill (ไม่มี Write Bash WebSearch) เคสที่ต้องเขียนไฟล์หรือค้นเว็บจึงได้คะแนนต่ำกว่าความจริง
 
 ## 2026-10-26 · skill ใหม่ 3 ตัว · Claude Code 2.1.310 · เคสละ 3 รอบ · ผู้ตัดสิน haiku · 4.60 ดอลลาร์
