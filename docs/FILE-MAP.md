@@ -180,7 +180,7 @@ plugins/<plugin>/
 | ไฟล์ | ทำอะไร | ขั้น |
 |---|---|---|
 | `playbook-business-doc.md` | ร่างเอกสารธุรกิจ | 5 |
-| `playbook-business-launch.md` | เปิดร้านใหม่ตั้งแต่จดทะเบียน: เลือกรูปธุรกิจ ภาษี บัญชี PDPA แล้วลงสินค้าแรก | — |
+| `playbook-business-launch.md` | เปิดร้านใหม่ตั้งแต่จดทะเบียนถึงลงสินค้าชิ้นแรก | 8 |
 | `playbook-buy-decision.md` | ตัดสินใจซื้อของ | 6 |
 | `playbook-complaint.md` | ร้องเรียนร้านค้า | 6 |
 | `playbook-customer-issue.md` | แก้ปัญหาลูกค้าและรีวิว | 5 |
@@ -192,7 +192,7 @@ plugins/<plugin>/
 | `playbook-pdpa-setup.md` | ตั้งระบบ PDPA | 5 |
 | `playbook-pricing-check.md` | ตรวจราคาและกำไร | 5 |
 | `playbook-refund.md` | ขอคืนเงิน | 5 |
-| `playbook-review.md` | ตรวจงานที่เสร็จแล้ว | 6 |
+| `playbook-review.md` | ตรวจงานที่เสร็จแล้ว | 8 |
 | `playbook-stock-sync.md` | ซิงก์สต็อกหลายร้าน | 5 |
 | `playbook-team-project.md` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม | 9 |
 | `playbook-unattended-run.md` | งานยาวไม่ต้องเฝ้า | 7 |
@@ -244,10 +244,10 @@ plugins/<plugin>/
 | `playbook-asset-cleanup.md` | จัดระเบียบไฟล์งาน | 5 |
 | `playbook-brand-setup.md` | ตั้งชุดแบรนด์ใหม่ | 5 |
 | `playbook-campaign.md` | ทำแคมเปญหลายขนาด | 7 |
-| `playbook-design.md` | งานออกแบบชิ้นเดียว (โลโก้ · โปสเตอร์ · แบนเนอร์ · ปก · ไอคอน) ตั้งแต่บรีฟถึงตรวจ | — |
+| `playbook-design.md` | ออกแบบชิ้นงานเดียวหรือชุดเล็ก | 9 |
 | `playbook-image-series.md` | ทำภาพ AI เป็นชุด | 6 |
 | `playbook-learn-from-session.md` | เรียนรู้จากงานที่ทำ | 7 |
-| `playbook-review.md` | ตรวจงานที่เสร็จแล้ว | 6 |
+| `playbook-review.md` | ตรวจงานที่เสร็จแล้ว | 8 |
 | `playbook-team-project.md` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม | 9 |
 | `playbook-unattended-run.md` | งานยาวไม่ต้องเฝ้า | 7 |
 | `playbook-video.md` | ทำคลิปสั้นจากสคริปต์ | 6 |
@@ -320,7 +320,7 @@ plugins/<plugin>/
 | `playbook-paper-to-practice.md` | จากบทความสู่โค้ดจริง | 5 |
 | `playbook-profile-refresh.md` | ปรับ CV และโปรไฟล์ | 5 |
 | `playbook-promotion-case.md` | เตรียมขอขึ้นตำแหน่ง | 5 |
-| `playbook-review.md` | ตรวจงานก่อนส่ง | 6 |
+| `playbook-review.md` | ตรวจงานก่อนส่ง | 8 |
 | `playbook-side-project.md` | เลือกโปรเจกต์ฝึกมือ | 4 |
 | `playbook-subscriptions.md` | ตรวจค่าสมาชิกรายเดือน | 5 |
 | `playbook-teach-a-course.md` | ออกแบบและสอนคอร์ส | 7 |
@@ -567,13 +567,13 @@ plugins/<plugin>/
 | `playbook-project-docs.md` | เขียนเอกสารโปรเจกต์ | 8 |
 | `playbook-prototype.md` | ลองของก่อนตัดสินใจ | 7 |
 | `playbook-refactor.md` | จัดโค้ดใหม่ | 9 |
-| `playbook-review.md` | รีวิวโค้ด | 6 |
+| `playbook-review.md` | รีวิวโค้ด | 8 |
 | `playbook-ship.md` | ส่งมอบงาน | 9 |
 | `playbook-skill-authoring.md` | เขียน skill ใหม่ | 8 |
 | `playbook-team-project.md` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม | 9 |
 | `playbook-unattended-run.md` | ปล่อยให้ทำเองยาว ๆ | 7 |
 | `playbook-visual-parity.md` | ทำหน้าจอให้ตรงต้นแบบ | 9 |
-| `playbook-vulnerability-response.md` | เจอช่องโหว่ในโค้ดหรือ dependency: ประเมินความรุนแรง แก้ ปล่อย แล้วแจ้งผู้เกี่ยวข้อง | — |
+| `playbook-vulnerability-response.md` | รับมือช่องโหว่ที่รู้แล้ว: ประเมิน แก้ ปล่อย แล้วแจ้ง | 10 |
 
 ## superuser
 
@@ -615,7 +615,7 @@ plugins/<plugin>/
 | `playbook-learn-from-session.md` | เรียนรู้จากงานที่ทำ | 7 |
 | `playbook-pickup-and-pause.md` | รับงานต่อ · หยุดงาน | 8 |
 | `playbook-research.md` | ค้นคว้าหาคำตอบ | 7 |
-| `playbook-review.md` | ตรวจงานก่อนส่ง | 6 |
+| `playbook-review.md` | ตรวจงานก่อนส่ง | 8 |
 | `playbook-team-project.md` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม | 9 |
 | `playbook-unattended-run.md` | ปล่อยงานยาวให้ทำเอง | 7 |
 
@@ -663,7 +663,7 @@ plugins/<plugin>/
 | `playbook-money-plan.md` | วางแผนการเงินส่วนตัว | 5 |
 | `playbook-portfolio-check.md` | เช็กพอร์ตลงทุน | 5 |
 | `playbook-pre-trade.md` | เตรียมก่อนเทรด | 6 |
-| `playbook-review.md` | ตรวจงานก่อนส่ง | 6 |
+| `playbook-review.md` | ตรวจงานก่อนส่ง | 8 |
 | `playbook-scam-check.md` | เช็กว่าโดนหลอกไหม | 4 |
 | `playbook-tax-season.md` | ภาษีประจำปี | 5 |
 | `playbook-team-project.md` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม | 9 |

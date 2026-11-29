@@ -35,7 +35,7 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 | playbook | ทำอะไร | ขั้น |
 |---|---|---|
 | [`business-doc`](#pb-business-doc) | ร่างเอกสารธุรกิจ | 5 |
-| `business-launch` | open a new shop, from registration to the first listing | 8 |
+| [`business-launch`](#pb-business-launch) | เปิดร้านใหม่ตั้งแต่จดทะเบียนถึงลงสินค้าชิ้นแรก | 8 |
 | [`buy-decision`](#pb-buy-decision) | ตัดสินใจซื้อของ | 6 |
 | [`complaint`](#pb-complaint) | ร้องเรียนร้านค้า | 6 |
 | [`customer-issue`](#pb-customer-issue) | แก้ปัญหาลูกค้าและรีวิว | 5 |
@@ -59,6 +59,12 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 ### ร่างเอกสารธุรกิจ · `business-doc`
 
 ![ร่างเอกสารธุรกิจ](playbooks/business-doc.png)
+
+<a id="pb-business-launch"></a>
+
+### เปิดร้านใหม่ตั้งแต่จดทะเบียนถึงลงสินค้าชิ้นแรก · `business-launch`
+
+![เปิดร้านใหม่ตั้งแต่จดทะเบียนถึงลงสินค้าชิ้นแรก](playbooks/business-launch.png)
 
 <a id="pb-buy-decision"></a>
 

@@ -124,8 +124,8 @@
   {
    "name": "business-doc",
    "title": "Thai business documents",
-   "when": "",
-   "done": "",
+   "when": "a quotation · invoice · receipt · tax invoice · official letter · contract · leave request · registration papers for a new business",
+   "done": "The document is ready to send, the mandatory fields are complete, the totals match, and every point that needs an expert is flagged.",
    "steps": [
     {
      "n": 1,
@@ -220,8 +220,8 @@
   {
    "name": "business-launch",
    "title": "open a new shop, from registration to the first listing",
-   "when": "",
-   "done": "",
+   "when": "starting a new business or a new online shop · choosing individual, partnership or company · \"ต้องจดทะเบียนอะไรก่อนขาย\" · setting up books, tax and PDPA before the first sale",
+   "done": "The owner has a chosen form with the reason · a registration pack ready to submit (or the registration number) · a tax calendar for the first 12 months · a books sheet that starts on the registration date · a PDPA document set · a first listing waiting under รออนุมัติ. Every value marked (รอยืนยัน) is listed in the report.",
    "steps": [
     {
      "n": 1,
@@ -362,9 +362,7 @@
     {
      "n": 8,
      "text": "Check (ตรวจ): the form and the registration match the facts from step 1 · every fee, threshold and deadline cites the skill file it came from, with its check date · the bank account, the shop accounts and the books carry the same registered name · PDPA documents exist before the first order · nothing that files, pays or publishes was done without approval · ใคร: `reviewer` ตัวใหม่",
-     "sub": [
-      "[Department of Business Development (กรมพัฒนาธุรกิจการค้า)](https://www.dbd.go.th) · viewed 2026-11-29 (home page; the registration rules and fees are cited with their own dates in `thai-tax/parts/thai-business-setup/references/sources.md`)"
-     ],
+     "sub": [],
      "phase": "",
      "who": {
       "lead": false,
@@ -383,8 +381,8 @@
   {
    "name": "buy-decision",
    "title": "deciding on a big purchase",
-   "when": "",
-   "done": "",
+   "when": "buying an appliance, phone, car, course, or high-priced service · torn between several options",
+   "done": "There is a decision table that has been recalculated, every price has a source and a date, and there is 1 recommended option with the reason.",
    "steps": [
     {
      "n": 1,
@@ -500,8 +498,8 @@
   {
    "name": "complaint",
    "title": "complaining up the ladder",
-   "when": "",
-   "done": "",
+   "when": "the shop does not fix the problem, does not ship, or does not do what it promised · bad service and the user wants to complain",
+   "done": "The timeline, the evidence list and the drafts for every rung are ready to send. The actual sending goes under \"รออนุมัติ\" (awaiting approval).",
    "steps": [
     {
      "n": 1,
@@ -613,8 +611,8 @@
   {
    "name": "customer-issue",
    "title": "customer cases, returns, and bad reviews",
-   "when": "",
-   "done": "",
+   "when": "a customer asks or complains · an item is late, wrong, or broken · a refund request · a 1–3 star review",
+   "done": "The draft reply and the chosen route are ready to send, with sending and refunds listed under \"รออนุมัติ\" (awaiting approval).",
    "steps": [
     {
      "n": 1,
@@ -710,8 +708,8 @@
   {
    "name": "learn-from-session",
    "title": "make the team better every round",
-   "when": "",
-   "done": "",
+   "when": "the user says \"รวมบทเรียน\" (merge the lessons) or \"reflect\", and only then. If the user corrects the team on the same issue for the second time, or `.claude/superuser/learn/` has more than 5 notes waiting, tell the user in the report that they should say \"รวมบทเรียน\", but do not start it yourself.",
+   "done": "Every lesson can point to the file it went into · a repeated mistake has a checker proven to catch the real case · the \"ควรรวมไหม\" and \"รวมแล้ว\" fields in the central queue match what was actually done",
    "steps": [
     {
      "n": 1,
@@ -720,7 +718,7 @@
       "The central queue `~/.claude/superuser/IMPROVEMENTS.md` and `IMPROVEMENTS.md`: rows where \"รวมแล้ว\" (merged) = `ยัง` (not yet) and \"ควรรวมไหม\" (should merge?) ≠ `ไม่รวม` (do not merge), sorted by \"ครั้ง\" (times) high to low, then open the evidence under \"ที่มา\" (source). For a central-queue row (this column exists only in the central queue) that is merged and has reached its \"ตรวจวันที่\" (check date), look at the log and fill \"ผลหลังรวม\" (result after merge). It happened again 2 times → that row comes back as this round's job: make it a checker or roll the fix back.",
       "`.claude/superuser/learn/*.md` of the open projects: the \"ควรปรับทีม\" (team should change) table (older notes: \"ควรปรับ skill\"). Merge rows about the same issue into one row and count the times."
      ],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -746,7 +744,7 @@
       "**Cut:** delete lines a checker already catches, or that duplicate another file.",
       "**A new skill or agent:** only for rows the user has `รับ` (accepted) and that cannot be fixed by changing the existing one · a new agent needs a reason about context, tools, or model, otherwise make it a skill."
      ],
-     "phase": "Steps",
+     "phase": "",
      "who": null,
      "skills": [],
      "commands": [],
@@ -757,7 +755,7 @@
      "n": 3,
      "text": "**Drop one-off events.** Once is not yet a lesson · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -773,7 +771,7 @@
      "n": 4,
      "text": "**Every lesson must end as a concrete fix:** a checker · a script · a corrected paragraph. If the existing thing can be fixed, do not create a new one. If a new item contradicts an old one, fix the old one, do not append · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -789,7 +787,7 @@
      "n": 5,
      "text": "**Propose to the user.** A table: type · where · old → new · evidence · times · expected · check date. Ask them to answer item by item `รับ` (accept) · `ไม่รับ` (decline) · `ไว้ทีหลัง` (later). Items not yet `รับ` go under \"รออนุมัติ\" and the files are not edited yet · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -805,7 +803,7 @@
      "n": 6,
      "text": "**Fix only items that are `รับ`** (answered, or `ควรรวม` (should merge) in the queue), one paragraph at a time, never rewriting the whole file. A new checker must be run against the original event to show that it **fails before the fix and passes after**, then keep that event as a test case (a self-test or the script's test). Shared things are fixed in plugin `superuser`, then run `node scripts/sync/sync-superuser.mjs` and `validate-marketplace.mjs` (single-plugin install: propose old → new for the user to fix in the SQT-Marketplace repo) · ใคร: หัวหน้าทีม fixes · `reviewer` ตัวใหม่ checks against the evidence",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -823,7 +821,7 @@
      "n": 7,
      "text": "**Close the list.** Move handled notes to `.claude/superuser/learn/done/`, then in `IMPROVEMENTS.md` and the central queue set the \"ควรรวมไหม\" field to `ควรรวม` or `ไม่รวม (<reason>)` and the \"รวมแล้ว\" field to `แล้ว <date> (<file>)` (done <date> (<file>)), only for rows where files were really fixed · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -841,8 +839,8 @@
   {
    "name": "line-oa",
    "title": "setting up and running a LINE Official Account",
-   "when": "",
-   "done": "",
+   "when": "creating a LINE OA · turning on the Messaging API · building a chatbot · rich menu · broadcast",
+   "done": "The test message really passed, no secret is in code or chat, and the quota has been calculated.",
    "steps": [
     {
      "n": 1,
@@ -962,8 +960,8 @@
   {
    "name": "live-session",
    "title": "prepare a live sales stream",
-   "when": "",
-   "done": "",
+   "when": "going live on TikTok Shop · Shopee Live · Lazada Live · Facebook Live",
+   "done": "The run sheet and checklist are ready to use, and every line has passed the banned-word check.",
    "steps": [
     {
      "n": 1,
@@ -1043,8 +1041,8 @@
   {
    "name": "monthly-close",
    "title": "month-end close — payroll, tax, social security",
-   "when": "",
-   "done": "",
+   "when": "running the monthly payroll · filing withholding tax, value added tax and social security",
+   "done": "A payroll table that has been recalculated, and the filing set for every form of the month ready to file before the due date.",
    "steps": [
     {
      "n": 1,
@@ -1163,8 +1161,8 @@
   {
    "name": "new-product",
    "title": "list a new product with the full set",
-   "when": "",
-   "done": "",
+   "when": "a new product will be listed on 1 or more platforms",
+   "done": "The price table has been recalculated · every platform's listing has passed the banned-word check · the SKU is in the stock file and the quantity shown on each shop is ≤ available − buffer · the actual listing is under \"รออนุมัติ\" (awaiting approval).",
    "steps": [
     {
      "n": 1,
@@ -1288,8 +1286,8 @@
   {
    "name": "pdpa-setup",
    "title": "set up PDPA (Personal Data Protection Act) for an SME",
-   "when": "",
-   "done": "",
+   "when": "starting PDPA work · making a consent form · a data subject has made a request · data has leaked",
+   "done": "The PDPA document set is ready to use, and the steps for requests and breaches have clear deadlines.",
    "steps": [
     {
      "n": 1,
@@ -1385,8 +1383,8 @@
   {
    "name": "pricing-check",
    "title": "checking profit and repricing",
-   "when": "",
-   "done": "",
+   "when": "selling without profit left · fees changed · about to run a discount promotion",
+   "done": "A profit table per SKU per platform, and new prices that meet the target margin.",
    "steps": [
     {
      "n": 1,
@@ -1484,8 +1482,8 @@
   {
    "name": "refund",
    "title": "requesting a refund",
-   "when": "",
-   "done": "",
+   "when": "wanting money back — changed mind after a direct-sale purchase · wrong, fake or broken goods · paid but never received · an unknown or duplicate card charge",
+   "done": "The request is ready to send before the deadline, with a backup plan if it is rejected.",
    "steps": [
     {
      "n": 1,
@@ -1579,8 +1577,8 @@
   {
    "name": "review",
    "title": "checking online-selling and back-office work before it goes out",
-   "when": "",
-   "done": "",
+   "when": "checking work before sending or before real use · \"please look for anything I got wrong\" · the user did the work themselves and wants it checked",
+   "done": "Every item in the report points to a spot in the work and has passed confirmation",
    "steps": [
     {
      "n": 1,
@@ -1718,8 +1716,8 @@
   {
    "name": "stock-sync",
    "title": "keep stock the same across several shops",
-   "when": "",
-   "done": "",
+   "when": "the same goods sell on several platforms and oversell · counts do not match",
+   "done": "The master stock file matches the real goods · the quantity shown in every shop is at most available − buffer · the adjustment list is ready to apply.",
    "steps": [
     {
      "n": 1,
@@ -1817,14 +1815,14 @@
   {
    "name": "team-project",
    "title": "XL multi-day work with people and agents on the team",
-   "when": "",
-   "done": "",
+   "when": "big work that cannot finish in one session · several milestones · real people (teammates) take pieces and work alongside agents · \"โปรเจกต์นี้ทำกับทีม\" (this project is done with a team) · \"งานเป็นเดือน\" (month-long work)",
+   "done": "Every milestone in the \"สถานะล่าสุด\" table is `เสร็จ` with check evidence, and a fresh person or bot can read the single file `CONTEXT.md` and pick up the work without asking\n\n---\n\nRules specific to XL work · **Check per milestone, not at the end of the job.** For month-long work checked only once at the end, finding the break point is too late to fix. · **A person's and an agent's pieces must not touch the same file.** The split table must state `files_allowed` with no overlap at all · shared files are written by the lead alone (`team-files`). · **People deliver slower than agents.** Design so a person's piece does not block an agent's piece (people take pieces needing judgement · agents take mechanical pieces) · a person's piece that is `ติด` or overdue → the lead proposes, under \"รออนุมัติ\", taking it over or sending it to a worker. · **Every day must end at a point where work can be picked up.** No day leaves work sitting purely in chat.",
    "steps": [
     {
      "n": 1,
      "text": "Understand: read the brief · what already exists in the project · constraints (budget · people · time) · ask the owner once, with answer choices · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -1840,7 +1838,7 @@
      "n": 2,
      "text": "Choose a path: `brainstormer` ตัวใหม่ proposes 2–3 paths (a very important path uses MoA) → the lead picks 1 → write the brief per `brief-template` into `docs/BRIEF.md` · ใคร: `brainstormer` ตัวใหม่ → the lead",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": false,
       "user": false,
@@ -1856,7 +1854,7 @@
      "n": 3,
      "text": "Split into milestones: each milestone must end in something checkable that can be shown to the owner · record in the \"สถานะล่าสุด\" (latest status) table in `docs/BUILD-PLAN.md` per `superuser/status-report` · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -1872,7 +1870,7 @@
      "n": 4,
      "text": "Lay out the shared things + the work split table: outline · data shape · templates · shared conventions (language · naming · commit), done by the lead alone · a table `ชิ้น | ไฟล์ที่แตะ | ขนาด | ต้องรอชิ้นไหน | ใคร (คน/agent) · ระดับ` (piece | files touched | size | must wait for which piece | who (person/agent) · tier) makes clear which piece goes to which teammate · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -1888,7 +1886,7 @@
      "n": 5,
      "text": "Write a note for every piece: every XL piece must be a file `handoff/<id>.md` per the skill `handoff` (because it surely crosses sessions), not just a chat message · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -1904,7 +1902,7 @@
      "n": 6,
      "text": "Do the work: agent pieces are sent together in one message, by rank and graph width (`team-roles` \"แบ่งงาน\" (splitting the work) · more than 8 at once → `handoff/parallel-split-and-merge`) · for a person's piece, send the note's path to the teammate with a due date for the returned note · pieces that must wait on others go in the next round · ใคร: ลูกทีมตัวใหม่ (a worker) per piece · ผู้ร่วมทีม (the teammate) per the note",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": false,
       "user": false,
@@ -1920,7 +1918,7 @@
      "n": 7,
      "text": "Prove (พิสูจน์), per milestone: merge the milestone's pieces, then `reviewer` ตัวใหม่ checks the whole milestone in one go against the brief's \"เสร็จเมื่อ\" (done when) · risky work (money · law · health · sent to outsiders) uses `handoff/adversarial-review-panel` · fail → fix → recheck, up to the round ceiling in `team-roles` · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": false,
       "user": false,
@@ -1936,7 +1934,7 @@
      "n": 8,
      "text": "End-of-day sync: collect incoming handover notes (people and agents equal) · update BUILD-PLAN + \"ความคืบหน้า\" (progress) and \"รับงานต่อ\" (pick up the work) in `CONTEXT.md` per playbook `pickup-and-pause` · record decisions in `decision-desk/decision-log` · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -1951,13 +1949,8 @@
     {
      "n": 9,
      "text": "Report to the owner: at the end of a milestone or week, with `superuser/status-report` · items that cost money or cannot be reversed go under \"รออนุมัติ\" without blocking other pieces · ใคร: หัวหน้าทีม",
-     "sub": [
-      "**Check per milestone, not at the end of the job.** For month-long work checked only once at the end, finding the break point is too late to fix.",
-      "**A person's and an agent's pieces must not touch the same file.** The split table must state `files_allowed` with no overlap at all · shared files are written by the lead alone (`team-files`).",
-      "**People deliver slower than agents.** Design so a person's piece does not block an agent's piece (people take pieces needing judgement · agents take mechanical pieces) · a person's piece that is `ติด` or overdue → the lead proposes, under \"รออนุมัติ\", taking it over or sending it to a worker.",
-      "**Every day must end at a point where work can be picked up.** No day leaves work sitting purely in chat."
-     ],
-     "phase": "Steps",
+     "sub": [],
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -1975,14 +1968,14 @@
   {
    "name": "unattended-run",
    "title": "long jobs the user is not watching",
-   "when": "",
-   "done": "",
+   "when": "\"finish it, I'll look when I'm back\" · \"don't ask\" · multi-step work the user will check all at once — for example listing 20 SKUs as a full set on every platform · a profit check of the whole shop · preparing the complaint set for every rung · registering all the household receipts · running payroll and the filing set for a whole month · preparing the whole year-end document set",
+   "done": "All the step 1 conditions pass, or every remaining piece has a reason why it is stuck",
    "steps": [
     {
      "n": 1,
      "text": "Write a checkable end condition: which file must exist · which table must be complete · which draft must be ready to send · running with `claude -p` → always add `--max-budget-usd <budget>` (budget unknown → ask in the single set of questions at the start). Hitting the ceiling = `ติด`, then report how far it got · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -2000,7 +1993,7 @@
      "sub": [
       "**Check external tools before handing out the first piece.** For any piece that needs an MCP (Model Context Protocol) tool, load that tool by name with ToolSearch and call it once to test now (before the user leaves). Cannot call it → mark that piece `ติด` at once, with the fix written step by step (which server to connect · how to log in), then carry on with other pieces. Do not call the API directly with curl or a token in a command instead, because that goes beyond the permission the user gave."
      ],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -2022,7 +2015,7 @@
       "**Still stuck.** Keep it in the report with what is needed from the user · the user answers later → a new session reads `CONTEXT.md` and continues from that piece.",
       "**Stuck because it must be the user** (a decision · a check by eye or ear · spending money or tokens · endorsing text an agent wrote on their behalf): add a row to the \"รอผู้ใช้\" (waiting on the user) table of `CONTEXT.md` and go on to other pieces, without stopping to wait."
      ],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": false,
       "user": false,
@@ -2038,7 +2031,7 @@
      "n": 4,
      "text": "Every time you choose a path on your own, record it in the \"การตัดสินใจ\" (decisions) table at once, do not bundle it to write at the end · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -2056,7 +2049,7 @@
      "sub": [
       "**Messages to outsiders are written as drafts in the outbox.** An email draft, a reply, a review, or a post goes into a file `.claude/superuser/outbound/<date>-<topic>.md` (recipient · channel · ready-to-send text · reason for sending), then move on to the next piece without stopping to wait for a person · drafting needs no approval, actually sending does · the user sends it, or orders it sent later on their behalf · list the outbox item in the \"รอผู้ใช้\" table of `CONTEXT.md`, 1 row per file."
      ],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -2074,7 +2067,7 @@
      "n": 6,
      "text": "After finishing each piece, update \"ความคืบหน้า\" and \"รับงานต่อ\" (pick up the work), then look in `.claude/superuser/inbox/`, so a user coming back midway sees the latest status · starting a new session mid-job → run the \"เสร็จเมื่อ\" (done when) checker of the latest `เสร็จ` piece once before the next piece; fail → fix that piece first · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -2092,7 +2085,7 @@
      "sub": [
       "End the report with a table `ขั้น | ผล | หลักฐาน` (step | result | evidence), 1 row per condition in step 1 · evidence is a file path · link · check result · summarise as **\"ผ่าน X / N\"** (passed X of N) counted from the real checker, not from what workers say · an item that needs a human eye does not count as passed, put it in a separate row `ต้องให้คนดู` (needs a person to look) · for items that failed, give the cause in 1 line."
      ],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -2110,8 +2103,8 @@
   {
    "name": "warranty-claim",
    "title": "warranty register and claims",
-   "when": "",
-   "done": "",
+   "when": "you just bought something with a warranty · you want to keep receipts in order · something broke and you want to know whether it is still under warranty",
+   "done": "Every row of the register matches the real documents, and the claim pack is ready to send (if there is one).",
    "steps": [
     {
      "n": 1,
@@ -2207,8 +2200,8 @@
   {
    "name": "year-end",
    "title": "year-end close: financial statements, shareholder meeting, ภ.ง.ด.50 (PND 50, corporate income tax return) and 50 ทวิ (withholding tax certificate)",
-   "when": "",
-   "done": "",
+   "when": "after the accounting period ends · issuing withholding tax certificates and ภ.ง.ด.1ก (PND 1 Kor, annual employee withholding tax summary) for employees",
+   "done": "The year-end timeline has been checked against official sources, and every person's 50 ทวิ matches the totals.",
    "steps": [
     {
      "n": 1,
