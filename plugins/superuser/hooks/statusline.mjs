@@ -83,8 +83,9 @@ export function render(input, { now = Date.now(), workers = [], branch = null } 
   const model = input.model?.display_name;
   if (model) parts.push(input.effort?.level ? `${model} (${input.effort.level})` : model);
   const dir = String(input.workspace?.current_dir ?? input.cwd ?? "").split(/[\\/]/).filter(Boolean).at(-1);
-  if (dir) parts.push(dir);
-  if (branch) parts.push(`git:${branch.name}${branch.dirty ? "*" : ""}`);
+  // /<โฟลเดอร์>:<branch> · / บอกว่าเป็นรากของงาน · ไม่มี git แสดงแค่ /<โฟลเดอร์>
+  const where = `${dir ? `/${dir}` : ""}${branch ? `:${branch.name}${branch.dirty ? "*" : ""}` : ""}`;
+  if (where) parts.push(where);
   const ctx = num(input.context_window?.used_percentage);
   if (ctx != null) {
     const { used, size } = contextTokens(input);
