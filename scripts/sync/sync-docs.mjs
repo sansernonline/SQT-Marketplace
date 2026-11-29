@@ -66,7 +66,8 @@ const pending = new Map();
 function edit(relativePath, transform) {
   const file = join(ROOT, relativePath);
   // ตัด \r ออก: เครื่องที่ checkout เป็น CRLF ไม่งั้นทุกไฟล์ "ไม่ตรง" ทั้งที่เนื้อหาเหมือนกัน
-  const before = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+  // ไฟล์เดียวกันถูกแก้หลายฟังก์ชัน (README · PLUGINS) ต้องต่อจากที่ฟังก์ชันก่อนแก้ไว้ ไม่งั้นตัวหลังเขียนทับ (ต้องรัน 2 รอบถึงนิ่ง · พบ 2026-11-29)
+  const before = pending.get(relativePath) ?? readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   const after = transform(before);
   if (after !== before) pending.set(relativePath, after);
 }

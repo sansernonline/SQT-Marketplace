@@ -115,7 +115,7 @@ scripts\build-dist.cmd                                                       # �
 /software-development:superuser เพิ่มหน้าจอค้นหาลูกค้า
 ```
 
-SuperUser ทำงานอย่างไร → [docs/plugins/software-development/flow.png](docs/plugins/software-development/flow.png) · รูปของทุก plugin (วิธีทำงาน · แผนผัง · ขั้นตอน playbook) → [docs/plugins/](docs/plugins/README.md) · วิธีใช้ → [docs/USAGE.md](docs/USAGE.md)
+SuperUser ทำงานอย่างไร → [docs/plugins/superuser/](docs/plugins/superuser/README.md) · รูปของทุก plugin (วิธีทำงาน · แผนผัง · ขั้นตอน playbook) → [docs/plugins/](docs/plugins/README.md) · วิธีใช้ → [docs/USAGE.md](docs/USAGE.md)
 
 ---
 
