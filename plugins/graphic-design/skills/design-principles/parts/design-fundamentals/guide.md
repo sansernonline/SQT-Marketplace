@@ -3,7 +3,7 @@
 
 > **One rule:** build in the order hierarchy → grid → type → colour → finish, and judge with the named flaws in [`references/flaw-taxonomy.md`](references/flaw-taxonomy.md), not with "looks off". Anything a number can settle (sizes, gaps, contrast, colour shares) is measured, not eyeballed.
 
-The process (brief → references → directions → critic → hand-off) lives in `superuser` `design-gate/parts/design-method/guide.md`; the per-medium rules live in `design-by-type` and `design-principles`. This skill is the layer under both: the basics a junior designer learns in year one, written so an agent can apply and check them. The owner asked for a design tutorial to train the agents on 2026-11-29.
+The process (brief → references → directions → critic → hand-off) lives in `superuser` `design-gate/parts/design-method/guide.md`; the per-medium rules live in `design-by-type` and in the medium files of `design-principles`. This part is the layer under both: the basics a junior designer learns in year one, written so an agent can apply and check them. The owner asked for a design tutorial to train the agents on 2026-11-29.
 
 ## Use when
 - Building any static visual (post, banner, poster, cover, slide, card, thumbnail) and laying it out, after the direction is picked.
