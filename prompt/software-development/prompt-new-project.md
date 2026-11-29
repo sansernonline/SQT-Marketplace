@@ -57,7 +57,7 @@
 
 ## 0. Research แอปต้นแบบ
 
-agent `product-manager` (มีเครื่องมือค้นเว็บ) · skill `reference-app-research` · `ui-craft` · `superuser:ground-rules`
+agent `product-manager` (มีเครื่องมือค้นเว็บ) · skill `product-planning` part `reference-app-research` · `ui-craft` · `superuser:ground-rules`
 **ใช้เมื่อ:** ผู้ใช้บอกว่าอยากได้แอปแบบเดียวกับแอปที่มีอยู่แล้ว — ไม่มีแอปต้นแบบ ข้ามฉบับนี้
 **ผลลัพธ์:** `docs/research/<ชื่อแอป>-research.md` ไฟล์เดียว · บันทึกดิบใน `_to_delete/research/`
 
@@ -72,7 +72,7 @@ agent `product-manager` (มีเครื่องมือค้นเว็�
 
 ### หัวข้อที่ต้องมี
 
-ตามโครงของ skill `reference-app-research` ข้อ 5: สรุป 5 บรรทัด · ขอบเขตและวิธี · feature · UI · UX (งานหลัก 3–5 อย่าง นับขั้นตอน) · ข้อดีข้อเสียพร้อมความถี่จากเสียงผู้ใช้ · เทียบคู่แข่ง · **ข้อเสนอปรับปรุง `IMP-xx`** · ไม่ควรลอก · ยังไม่รู้ · ตารางส่งต่อไป BRD/SRS/mockup · แหล่งอ้างอิงพร้อมวันที่
+ตามโครงของ skill `product-planning` part `reference-app-research` ข้อ 5: สรุป 5 บรรทัด · ขอบเขตและวิธี · feature · UI · UX (งานหลัก 3–5 อย่าง นับขั้นตอน) · ข้อดีข้อเสียพร้อมความถี่จากเสียงผู้ใช้ · เทียบคู่แข่ง · **ข้อเสนอปรับปรุง `IMP-xx`** · ไม่ควรลอก · ยังไม่รู้ · ตารางส่งต่อไป BRD/SRS/mockup · แหล่งอ้างอิงพร้อมวันที่
 
 ### กฎเฉพาะฉบับนี้
 

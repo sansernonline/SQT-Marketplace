@@ -25,7 +25,7 @@
 | # | งาน | playbook | ได้ไฟล์ |
 |---|---|---|---|
 | 1 | ตั้งโจทย์ · แนวที่อยากได้ · สูตรให้คะแนน (reward) · ล็อกข้อมูล | `project-docs` | `docs/ea/research/GUIDE.md` · `REWARD.md` |
-| 2 | Research หาแนวคิดกลยุทธ์ | `project-docs` + skill `reference-app-research` | `docs/ea/research/IDEAS.md` |
+| 2 | Research หาแนวคิดกลยุทธ์ | `project-docs` + skill `product-planning` part `reference-app-research` | `docs/ea/research/IDEAS.md` |
 | 3 | สร้างเครื่องมือวน: EA แม่แบบ · สั่ง tester · อ่านผล · ให้คะแนน | `new-project` | `<repo>/MQL5/Experts/Lab/` · `tools/lab/` |
 | 4 | วนทดลอง (agent loop แบบ RL) | `feature` | `docs/ea/research/experiments.csv` · `LEARNINGS.md` · `CHAMPION.md` |
 | 5 | รายงานจุดตรวจ และรับไกด์จากผู้ใช้ | `review` | `docs/ea/research/checkpoints/<วันที่>-r<รอบ>.md` |
@@ -78,7 +78,7 @@ playbook `project-docs` · agent `quant-analyst` + `business-analyst` · skill `
 
 ## 2. Research หาแนวคิดกลยุทธ์
 
-playbook `project-docs` · agent `quant-analyst` + `brainstormer` · skill `reference-app-research` · `stack-mql`
+playbook `project-docs` · agent `quant-analyst` + `brainstormer` · skill `product-planning` part `reference-app-research` · `stack-mql`
 **ต้องมีก่อน:** `GUIDE.md`
 **ผลลัพธ์:** `docs/ea/research/IDEAS.md`
 

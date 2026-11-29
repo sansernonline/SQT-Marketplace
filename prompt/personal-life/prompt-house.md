@@ -32,7 +32,7 @@
 
 ## 1. บิลค่าบ้านรายเดือน / บิลแพงผิดปกติ
 
-playbook `bills` · agent `home-manager` · skill `household-money`
+playbook `bills` · agent `home-manager` · skill `home-upkeep` part `household-money`
 **ผลลัพธ์:** `bills/tracker.csv` (ทุกบิลทุกเดือน) · `bills/<ปี-เดือน>-check.md` เมื่อบิลพุ่ง · **รออนุมัติ:** จ่ายบิล · ตั้งหักบัญชี · ยกเลิกบริการ
 
 ### ข้อมูล (ผู้ใช้กรอก)
@@ -73,7 +73,7 @@ playbook `maintenance` · agent `home-manager` · skill `home-upkeep`
 
 ## 3. ย้ายเข้าบ้านหรือคอนโดใหม่
 
-playbook `maintenance` (ขั้น 1 สำรวจบ้าน · ขั้น 2 ปฏิทิน 12 เดือน · ขั้น 5 ตรวจคนรับผิดชอบ) ส่วนตรวจรับบ้านและย้ายมิเตอร์ประกอบเพิ่มตาม `playbook-template` (skill `superuser` หัวข้อ 2) · agent `home-manager` · skill `home-upkeep` · `household-money`
+playbook `maintenance` (ขั้น 1 สำรวจบ้าน · ขั้น 2 ปฏิทิน 12 เดือน · ขั้น 5 ตรวจคนรับผิดชอบ) ส่วนตรวจรับบ้านและย้ายมิเตอร์ประกอบเพิ่มตาม `playbook-template` (skill `superuser` หัวข้อ 2) · agent `home-manager` · skill `home-upkeep` · `home-upkeep` part `household-money`
 **ผลลัพธ์:** `home/move-in.md` (เช็กลิสต์ตรวจรับ · รายการจุดบกพร่อง · งานย้ายมิเตอร์และบริการ · ตารางดูแลปีแรก) · แถวบิลใหม่ใน `bills/tracker.csv` · **รออนุมัติ:** ส่งรายการจุดบกพร่องให้โครงการหรือผู้ขาย · จ้างช่างตรวจบ้าน · จ่ายเงินประกันมิเตอร์ · สมัครอินเทอร์เน็ต
 
 ### ข้อมูล (ผู้ใช้กรอก)

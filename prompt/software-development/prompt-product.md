@@ -29,7 +29,7 @@
 
 ## 1. ตั้งชื่อผลิตภัณฑ์
 
-agent `product-manager` · skill `product-naming`
+agent `product-manager` · skill `product-planning` part `product-naming`
 **ผลลัพธ์:** `docs/naming.md` · **รออนุมัติ:** จดโดเมน · จดเครื่องหมายการค้า · สร้างบัญชีโซเชียล
 
 ### โจทย์ (ผู้ใช้กรอก)
