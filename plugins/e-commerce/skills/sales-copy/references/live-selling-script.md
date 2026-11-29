@@ -1,6 +1,16 @@
 <!-- merged from skill `live-selling-script` on 2026-11-27 · description was: Use when preparing a live selling session -->
 # Live Selling Script
 
+## Contents
+- [0 · Look for an existing format first](#0--look-for-an-existing-format-first-every-time)
+- [Workflow](#workflow)
+- [Run sheet — 60 minutes](#run-sheet--60-minutes-two-products--one-flash-deal)
+- [Pick flash-deal items by expected profit](#pick-flash-deal-items-by-expected-profit-ตัดสินด้วยตัวเลข)
+- [Host lines (Thai)](#host-lines-thai)
+- [Backstage checklist](#backstage-checklist)
+- [Compliance](#compliance)
+- [เรียกเป็นคำสั่ง](#เรียกเป็นคำสั่ง)
+
 ## 0 · Look for an existing format first (every time)
 
 Before using the structure or templates in this file, check whether the user, the client or the project already has its own format:
@@ -15,7 +25,7 @@ Before using the structure or templates in this file, check whether the user, th
 2. **Allocate stock** for the live in `shop-operations` and set the live prices and vouchers in Seller Centre **before** going live
 3. **Pick the hero product** (best seller or best deal) and 1–2 add-ons that pair with it; choose flash-deal items with the knapsack rule below
 4. **Build the run sheet** (template below): 10–15 minute loops
-5. **Write host lines** from [host lines](host-lines.md) — hook, proof, price, call to action per product
+5. **Write host lines** from "Host lines (Thai)" below — hook, proof, price, call to action per product
 6. **Compliance pass** — every claim against `product-listing.md` prohibited claims; every price on air = price in the system
 7. **Rehearse 5 minutes** with the backstage person: who pins products, who answers comments, who watches stock
 8. **After the live**: record viewers, peak viewers, orders, sales, top question; 3 lessons for next time
@@ -50,6 +60,47 @@ Use `decision-desk/decision-scoring` command `knapsack` (`node decide.mjs knapsa
 | Must-keep | the hero product: `"must": true`, so it stays in the set whatever the numbers say |
 
 Read the line "ชุดรองลงมา" in the result (items, total value, gap from the best set in %; shown only when there are 20 items or fewer). If the gap is under 10% (starting value, not yet measured), the host picks by what fits the story of the live.
+
+## Host lines (Thai)
+
+Fill `<...>`; say them word for word until the host is comfortable.
+
+### Opening hook (first 3 seconds — no greeting first)
+- "กระเป๋าใบนี้ใส่โน้ตบุ๊ก 14 นิ้วได้ แถมมีซิป วันนี้ในไลฟ์เหลือ <ราคา> บาทเท่านั้นค่ะ"
+- "ใครผิวแห้งลอกตอนเปิดแอร์ทั้งวัน ดูตัวนี้ค่ะ เนื้อเจลซึมไว ไม่เหนอะ"
+- "<20> ชิ้นสุดท้ายของล็อตนี้ ราคานี้มีแค่ในไลฟ์ค่ะ"
+
+### Re-hook for new viewers (every 10–15 minutes)
+- "ใครเพิ่งเข้ามา ตอนนี้ <สินค้า> ราคาไลฟ์ <ราคา> จากปกติ <ราคา> กดตะกร้าสีเหลือง/ปักหมุดด้านล่างได้เลยค่ะ"
+
+### Show and prove
+- Size: "ดูนะคะ วางเทียบกับมือ กว้าง <xx> ซม. สูง <xx> ซม."
+- Material: "ซูมให้ดูตะเข็บค่ะ เย็บสองชั้น ดึงแรง ๆ ก็ไม่ขาด"
+- Proof: "รีวิวจากคุณ <ชื่อเล่น/ยูสเซอร์> บอกว่า '<ข้อความรีวิวจริง>' ค่ะ"
+- Cosmetic texture: "ทาให้ดูบนหลังมือ เนื้อบางเบา ซึมไว" — describe texture and feel, never an effect the label does not state
+
+### Price and call to action
+- "ราคาปกติ <ราคา> วันนี้ในไลฟ์ <ราคา> กดสั่งตอนนี้ ส่งพรุ่งนี้เช้าค่ะ"
+- "ซื้อคู่กับ <add-on> รวม <ราคา> ประหยัดกว่าซื้อแยก <x> บาทค่ะ"
+- "ใครสั่งแล้ว พิมพ์ 'สั่งแล้ว' ในคอมเมนต์ แอดมินจะเช็กให้ค่ะ"
+
+### Flash deal
+- Start: "Flash Sale เริ่มแล้ว <x> นาที <จำนวน> ชิ้นเท่านั้น ราคา <ราคา> กดเลยค่ะ"
+- Midway: "เหลือ <จำนวนจริง> ชิ้น อีก <นาทีจริง> นาทีค่ะ"
+- End: "หมดแล้วค่ะ ขอบคุณทุกคนนะคะ ใครไม่ทัน รอบหน้า <วัน เวลา> มีอีกค่ะ"
+
+### Answering comments
+- Use the username: "คุณ <ยูสเซอร์> ถามว่ามีสีกรมไหม มีค่ะ เหลือ <x> ใบ"
+- Out of stock: "สีนี้หมดในไลฟ์แล้วค่ะ กดติดตามร้านไว้ ของเข้า <วันที่> ค่ะ"
+- Off-topic or abuse: ignore on air; moderator hides it
+
+### Close
+- "ขอบคุณทุกคนที่มาดูวันนี้นะคะ ไลฟ์หน้า <วัน> <เวลา> มี <สินค้า/ดีล> ค่ะ กดติดตามไว้ จะได้แจ้งเตือนค่ะ"
+
+### Never say
+- "รักษา", "หายขาด", "เห็นผลใน 7 วัน", "ขาวถาวร", "ลดน้ำหนักได้ <x> โล"
+- "หมดแล้ว" when stock remains, or a countdown that resets
+- A competitor's name or "ของร้านอื่นปลอม"
 
 ## Backstage checklist
 

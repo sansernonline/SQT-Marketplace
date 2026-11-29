@@ -15,7 +15,7 @@ description: Use when a Thai seller answers buyer chat, returns or bad reviews
 | A return, refund or bad review came in | [references/returns-and-bad-reviews.md](references/returns-and-bad-reviews.md) |
 | Public answer to a review | [references/review-replies.md](references/review-replies.md) |
 
-Ready-made wording: [references/templates.md](references/templates.md). Worked case: [references/worked-example.md](references/worked-example.md).
+Worked case: [references/worked-example.md](references/worked-example.md).
 
 ## Steps every part shares
 

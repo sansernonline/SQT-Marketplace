@@ -1,5 +1,9 @@
 # Changelog — trading-finance
 
+## Unreleased
+
+- เพิ่ม `scam-check/references/forex-cfd-broker-check.md` (สถานะกฎหมาย FX/CFD ผ่านโบรกเกอร์ต่างประเทศ วิธีเช็กโบรกเกอร์) และ `income-tax-th/references/forex-cfd-tax.md` (ภาษีกำไร FX/CFD ตามกฎนำเงินเข้าไทย ป.161/2566) · `copy-trade-check` ชี้ไปที่ 2 ไฟล์นี้แทนข้อความซ้ำ · รวม `fund-and-bond-picker` `worked-example.md` เข้า `worked-examples.md` · ตัด `trade-journal` ที่ซ้ำใน `money-principles/references/trading.md`
+
 ## 0.27.0 — 2026-11-28
 
 รวม skill 3 ตัวเป็น `trade-journal` (15 → 13)

@@ -13,6 +13,7 @@ description: Use when asking about Thai tax on gains or cutting tax with deducti
 |---|---|
 | How Thai tax applies to gains or dividends | [references/tax-basics-th.md](references/tax-basics-th.md) |
 | Cutting income tax with deductions, and what is worth buying | [references/tax-deduction-planner.md](references/tax-deduction-planner.md) |
+| Tax on forex or CFD profit from an offshore broker | [references/forex-cfd-tax.md](references/forex-cfd-tax.md) |
 
 Other files in this folder: `deductions-2569.md` (caps and rates for the year), `investment-income-rules.md`, `documents-to-keep.md`, `checklist-and-example.md` and `worked-example.md`. Scripts: `scripts/tax.mjs` (with `scripts/example.json`) and the rates file `scripts/rates-2569.json`.
 

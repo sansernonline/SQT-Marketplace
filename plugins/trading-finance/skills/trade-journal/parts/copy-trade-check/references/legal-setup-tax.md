@@ -2,9 +2,9 @@
 
 Full text moved out of SKILL.md. Open it when the answer ends in subscribing with real money (legal), when the user asks for the top-Growth signal (research), when setting up the copy or counting costs (setup), or when asked about tax.
 
-## Legal route in Thailand (full box)
+## Legal route in Thailand
 
-Bank of Thailand (ธปท., BOT) [FAQ 21](https://www.bot.or.th/th/faqs/faqs-21.html), read 2026-11-10: BOT has no policy to license forex businesses, and running a forex service or receiving or sending money to settle forex trades, inside or outside Thailand, is an offence under the Exchange Control Act (พ.ร.บ.ควบคุมการแลกเปลี่ยนเงิน พ.ศ. 2485) — fine up to 20,000 baht, prison up to 3 years, or both (items 2 and 5). So **no forex broker is licensed in Thailand**, and a Thai agent, a Thai personal account or an e-wallet that takes the deposit is outside the law. Item 4 answers the individual's own case: a Thai person may trade on a foreign broker's website "ภายใต้ขอบเขตที่ ธปท. กำหนด", sending money **through a Thai commercial bank**, up to USD 5 million a year, in stocks, bonds, fund units, deposits, derivatives or investment-linked insurance. Whether leveraged forex or CFDs count as "derivatives" in that list is not written (รอยืนยัน). The SEC (ก.ล.ต.) does not supervise forex, because forex is not a securities, derivatives or digital-asset business under its laws (SEC statement of 19 Sep 2022 as reported by [PPTV](https://www.pptvhd36.com/wealth/stock-investment/180854); the SEC's own file returned 403, so รอยืนยัน). Check the broker's name on the SEC [Investor Alert list](https://market.sec.or.th/public/idisc/th/InvestorAlert) (opened 2026-11-10; not being listed proves nothing) and run `scam-check`. **Before any real money leaves Thailand, the user asks BOT on 1213** (ศคง., office hours). This skill never says a transfer is allowed; the user decides.
+The full legal text and its sources now live in one place: `scam-check` → [references/forex-cfd-broker-check.md](../../../../scam-check/references/forex-cfd-broker-check.md) (BOT issues no forex licence · the money path that is an offence · the USD 5 million route through a Thai bank · how to check an offshore broker). Read it before any answer that ends in subscribing with real money. **Before any real money leaves Thailand, the user asks BOT on 1213.** This skill never says a transfer is allowed; the user decides.
 
 ## Why not "highest Growth" (research)
 
@@ -35,4 +35,4 @@ Settings from the MetaTrader 5 help ([signal subscriber](https://www.metatrader5
 
 ## Section 9 · Tax
 
-Revenue Department order ป.161/2566 (15 Sep 2023), amended by ป.162/2566 (20 Nov 2023): a Thai tax resident with foreign-source income must include it in the tax year it is **brought into Thailand**, for income brought in from 1 Jan 2024; income earned before 1 Jan 2024 is outside it. Tax withheld abroad under a double-tax treaty can be credited (RD news 34/2566). Not confirmed: which section of section 40 forex/CFD profit falls under and whether losses offset (รอยืนยัน — ask RD on 1161) · the 180-day residence test comes from search results only (รอยืนยัน). Details → `income-tax-th`.
+The remittance rule (ป.161/2566 and ป.162/2566), the unconfirmed income class, loss offset and the records to keep are in `income-tax-th` → [references/forex-cfd-tax.md](../../../../income-tax-th/references/forex-cfd-tax.md).

@@ -14,8 +14,9 @@ description: Use when writing a listing, a live sale script or a win-back messag
 | Writing or fixing a marketplace product listing | [references/product-listing.md](references/product-listing.md) |
 | Preparing a live selling session, run sheet or host lines | [references/live-selling-script.md](references/live-selling-script.md) |
 | A shop wants lapsed regular customers back | [references/win-back-customers.md](references/win-back-customers.md) |
+| Checking whether a product may be sold online at all (อย., มอก., banned goods) before listing | [references/restricted-products-check.md](references/restricted-products-check.md) |
 
-Shared files: [references/prohibited-claims.md](references/prohibited-claims.md) (claims check for food, supplement and cosmetic items), [references/description-template.md](references/description-template.md), [references/host-lines.md](references/host-lines.md).
+Shared files: [references/prohibited-claims.md](references/prohibited-claims.md) (claims check for food, supplement and cosmetic items), [references/description-template.md](references/description-template.md).
 
 ## Steps every part shares
 

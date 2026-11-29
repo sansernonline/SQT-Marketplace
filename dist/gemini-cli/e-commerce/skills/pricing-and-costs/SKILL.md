@@ -14,6 +14,7 @@ description: Use when pricing after fees, comparing couriers or import unit cost
 | Setting a selling price or checking marketplace fees and margin | [references/marketplace-fees-pricing.md](references/marketplace-fees-pricing.md) |
 | Comparing couriers on last month's parcels | [references/shipping-compare.md](references/shipping-compare.md) |
 | Goods from China, cost per unit after freight, duty and VAT | [references/import-landed-cost.md](references/import-landed-cost.md) |
+| Ads on Shopee, TikTok Shop or Lazada, break-even ROAS, when to stop an ad | [references/paid-ads-roas.md](references/paid-ads-roas.md) |
 
 Fee rates by platform: [references/fee-structures.md](references/fee-structures.md). Script notes: [references/script-and-promotions.md](references/script-and-promotions.md).
 

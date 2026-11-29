@@ -10,6 +10,7 @@
 | Crypto / digital token gains on SEC-licensed Thai exchange, broker or dealer | none | **exempt 1 Jan 2568 – 31 Dec 2572** (กฎกระทรวง ฉบับที่ 399, ราชกิจจานุเบกษา 5 Sep 2568) | — | Keep statements anyway |
 | Crypto gains elsewhere (foreign exchange, P2P, DeFi) | 15% legally applies but rarely withheld | no | taxable at progressive rates as 40(4)(ฌ) | Foreign-held: also falls under the remittance rule below |
 | Staking rewards, airdrops | 15% may apply to 40(4)(ซ) | no — the exemption above is for transfer gains (40(4)(ฌ)) only (รอยืนยัน) | taxable: staking / yield farming on a **digital token** = 40(4)(ซ); on a **cryptocurrency** = 40(8); airdrop, gift or prize = 40(8) (RD guide, รอยืนยัน) | Value at market price on the day received; that value becomes the cost when sold later |
+| FX / CFD profit through a foreign broker | none | no (รอยืนยัน) | income type 40(8) or 40(4)(ช) not settled — see [forex-cfd-tax.md](forex-cfd-tax.md) | Also falls under the remittance rule below |
 | Foreign income earned from 1 Jan 2567 (dividends, gains, interest abroad) | foreign tax | no | taxable in the Thai year it is **brought into Thailand**, if you were in Thailand 180+ days that year (ป.161/2566, ป.162/2566) | Foreign income earned before 2567 is exempt when remitted; claim double-tax-treaty credit for foreign tax paid |
 
 ตรวจล่าสุด 2026-10-06 · แหล่ง:

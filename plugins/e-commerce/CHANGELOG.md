@@ -1,5 +1,9 @@
 # CHANGELOG — e-commerce
 
+## Unreleased
+
+- เพิ่ม `pricing-and-costs/references/paid-ads-roas.md` (ROAS จุดคุ้มทุนจากกำไรต่อชิ้น · Shopee Ads และ GMV Max · TikTok Shop GMV Max · Lazada Sponsored รอยืนยัน) และ `sales-copy/references/restricted-products-check.md` (เช็ก อย. มอก. และสินค้าห้ามขายก่อนลงขาย) · รวม `customer-care/references/templates.md` เข้า `chat-reply-templates.md` และ `sales-copy/references/host-lines.md` เข้า `live-selling-script.md` พร้อมแก้ลิงก์
+
 ## 2.0.1 — 2026-11-28
 
 - ไฟล์ที่ sync มาจาก superuser 4.8.0 ชี้ชื่อใหม่หลังรวม `crew-patterns` และ `chat-prompt-workflows` เข้า `handoff` (ไม่มี skill ของ e-commerce เปลี่ยน)

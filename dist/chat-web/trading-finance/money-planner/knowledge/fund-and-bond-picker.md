@@ -13,7 +13,7 @@ Use when picking Thai funds, RMF, ThaiESG, bonds or deposits
 | Picking Thai funds, RMF or ThaiESG, or reading a factsheet | [references/mutual-fund-picker.md](references/mutual-fund-picker.md) |
 | Choosing deposits, savings bonds or money funds | [references/bonds-and-deposits.md](references/bonds-and-deposits.md) |
 
-Other files in this folder: `fund-types-and-fees.md`, `products.md`, `rate-risk.md`, and the worked examples in `worked-example.md` and `worked-examples.md`.
+Other files in this folder: `fund-types-and-fees.md`, `products.md`, `rate-risk.md`, and the worked examples in `worked-examples.md`.
 
 ## Steps every part shares
 
@@ -75,7 +75,7 @@ Weights are starting values the user can change (not yet measured). Every rate n
 ## References
 - [`products.md`](products.md) — open to compare products side by side or answer tax-on-interest questions (savings 20,000 baht exemption, tax-free fixed deposit rules)
 - [`rate-risk.md`](rate-risk.md) — open for the duration example and maturity ladder detail
-- [`worked-example.md`](worked-example.md) — open for a model split of 1,500,000 baht
+- [`worked-examples.md`](worked-examples.md) — open for a model split of 1,500,000 baht
 - [`sources.md`](bonds-and-deposits/sources.md) — sources and check dates (2026-10-26)
 
 
@@ -210,28 +210,11 @@ price change ≈ − duration (years) × change in market rate (percentage point
 Where to compare: SEC fund search (https://market.sec.or.th/public/mfeds/), Morningstar Thailand (morningstarthailand.com) for star rating and peer rank, AIMC category returns (aimc.or.th), the AMC's own factsheet PDF.
 
 
-## reference: worked-example.md
-
-# Worked example · bonds-and-deposits
-
-Open when you need a model of how to split money and present the result.
-
-1,500,000 baht in one bank's savings account; essential spending 25,000 a month; may need part of it within 2 years.
-
-| Part | Amount | Where | Why |
-|---|---|---|---|
-| Emergency (6 months) | 150,000 | Savings at main bank | Instant access, protected |
-| Short-term | 850,000 | Fixed deposits split over 2 banks (e.g. 500,000 + 350,000) | Every bank under 1 million protected |
-| Locked 3+ years | 500,000 | Savings bond 3-year round, or investment-grade corporate bonds split over at least 3 issuers | Higher rate; the bond part is not DPA-protected — the user decides |
-
-Rates are filled in from each bank's and PDMO's page on the day, with the date (ตัวอย่าง: no rate here is a quote).
-
-
 ## reference: worked-examples.md
 
-# Worked examples · mutual-fund-picker
+# Worked examples · mutual-fund-picker and bonds-and-deposits
 
-Open when showing the user fee drag over 25 years.
+Open when showing the user fee drag over 25 years, or when you need a model of how to split money between deposits and bonds.
 
 ## Worked example — fee drag
 
@@ -249,3 +232,15 @@ For the user's own funds run `node money-calc.mjs fee <file.json>` (script in `p
 ## Worked example — DCA (ลงทุนสม่ำเสมอ)
 
 Moved to `portfolio` (`references/dca-example.md`).
+
+## Worked example — splitting money between deposits and bonds
+
+1,500,000 baht in one bank's savings account; essential spending 25,000 a month; may need part of it within 2 years.
+
+| Part | Amount | Where | Why |
+|---|---|---|---|
+| Emergency (6 months) | 150,000 | Savings at main bank | Instant access, protected |
+| Short-term | 850,000 | Fixed deposits split over 2 banks (e.g. 500,000 + 350,000) | Every bank under 1 million protected |
+| Locked 3+ years | 500,000 | Savings bond 3-year round, or investment-grade corporate bonds split over at least 3 issuers | Higher rate; the bond part is not DPA-protected — the user decides |
+
+Rates are filled in from each bank's and PDMO's page on the day, with the date (ตัวอย่าง: no rate here is a quote).

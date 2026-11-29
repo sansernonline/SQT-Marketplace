@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- เพิ่ม `skill-authoring/references/hooks-and-commands.md` วิธีเขียน hook และ slash command ตามเอกสารทางการ (ตรวจ 2026-11-29) · `learn-loop/repeated-mistakes-to-checks` ชี้มาที่ไฟล์นี้
+
 - แถบล่างแสดงคำสั่ง shell ที่รันเบื้องหลังด้วย (`$ วัดฐาน v0 (20m)`) · hook จด event ใหม่ `shell` ใน `runs.jsonl` เมื่อ Bash รันเบื้องหลัง แยกจาก `run` จึงไม่ปนสถิติลูกทีม · จบเมื่อ `<task-notification>` ตรง tool-use-id (ผู้ใช้ขอ 2026-11-29)
 
 - แถบล่าง: เวลารีเซ็ตอยู่ในวงเล็บ `5h 39% (reset 15:20)` (ผู้ใช้ขอ 2026-11-29)
