@@ -1,6 +1,6 @@
 ---
 name: campaign-set
-description: Use when a campaign needs sizes per platform (IG, TikTok), safe zones
+description: Use when a campaign needs sizes and safe zones for each platform
 argument-hint: <campaign idea in one sentence>
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: brand-kit
-description: Use when a brand needs คู่มือแบรนด์, matching images or tidy files
+description: Use when a brand needs a CI guideline, matching images or tidy files
 argument-hint: '[brand or company name]'
 ---
 

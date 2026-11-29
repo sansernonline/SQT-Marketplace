@@ -1,6 +1,6 @@
 ---
 name: design-by-type
-description: Use when a logo, poster, banner, thumbnail or ปกคลิป needs designing
+description: Use when a logo, poster, banner, thumbnail (ปก) or deck needs a design
 ---
 
 # design-by-type — sort the job by type, read the project, blend 2–3 popular references, let the owner pick
@@ -50,9 +50,7 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 
 ## Check before done
 - The type file was opened and its check list passed on every PNG.
-- Every direction lists 2–3 references with link, popularity number and date, and what came from each.
-- No search tool this round: still give each direction its reference plan (site · search words · sort by most liked or viewed) and the blend recipe (layout · hero · colour from which ref), mark the refs `(รอยืนยัน)`, and say the search runs before the first pixel. A direction with no plan is not done.
-- The 2-line project read exists and the style fits the project, not only the owner's taste.
+- Every direction lists 2–3 references with link, popularity number and date, and what came from each.- The 2-line project read exists and the style fits the project, not only the owner's taste.
 - Stiffness check passed; the `ด่านก่อนลงมือ:` line is complete.
 
 ## References
