@@ -94,7 +94,7 @@ export function render(input, { now = Date.now(), workers = [], branch = null } 
   for (const [label, w] of [["5h", input.rate_limits?.five_hour], ["week", input.rate_limits?.seven_day]]) {
     const used = num(w?.used_percentage);
     if (used == null) continue;
-    const reset = w.resets_at && w.resets_at * 1000 > now ? ` reset ${hhmm(w.resets_at)}` : "";
+    const reset = w.resets_at && w.resets_at * 1000 > now ? ` (reset ${hhmm(w.resets_at)})` : "";
     parts.push(tint(used, `${label} ${Math.round(used)}%${reset}`));
   }
   const lines = [parts.join(" · ")];
