@@ -1,5 +1,13 @@
 # Changelog — personal-life
 
+## 0.33.1 — 2026-11-29
+
+ยกกฎที่ eval ชี้ว่าไม่ถูกใช้ขึ้นมาไว้ใน SKILL.md
+
+- `job-search`: description มีคำว่า LinkedIn (เดิมไม่ถูกเปิดเมื่อขอแก้ LinkedIn) · เพิ่มกฎ ร่างก่อนแล้วถามในข้อความเดียวกัน · CV ผ่าน ATS และบอกเหตุผล · ช่องสาธารณะไม่มีเบอร์โทรและข้อมูลใต้ NDA · ยังทำงานอยู่ใช้ Recruiters only
+- `learning-path`: กฎ paper flow แยกเป็นข้อ (ขอบเขตราว 100 บรรทัด · รันเมื่อมีเครื่องมือ ไม่มีให้บอกว่ายังไม่ได้รัน พร้อมคำสั่งและผลที่คาด · จำลองและบอก · อ้างชื่อ ผู้เขียน ปี)
+- เคส eval: เคสชุดตรวจใหม่ `job-search-val-behaviour` `learning-path-val-behaviour` · learning-path ไม่ขอ Bash (eval บน Windows ไม่มี sandbox) · ขยาย regex `cannot-fully-hide`
+
 ## 0.33.0 — 2026-11-29
 
 - reference ใหม่ 5 ไฟล์ (P2 จากผลตรวจช่องว่าง 2026-11-29): `health-admin` health-scheme-rights และ mental-wellbeing-admin · `family-legal` life-event-update-list · `home-upkeep` home-owner-paperwork · `digital-hygiene` digital-legacy · estate-checklist เพิ่มบรรทัดบัญชีดิจิทัล · ภาษีที่ดิน ขั้นตอนกรมการปกครอง ประกันสังคม และ Facebook ยังรอยืนยัน

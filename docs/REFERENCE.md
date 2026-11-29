@@ -441,7 +441,7 @@
 
 ### 37. infra-and-deploy
 **ใช้กับ:** developer, devops-engineer, qa-tester, reverse-engineer, security-engineer
-**Description:** Use for Docker, Kubernetes, Terraform, Render or B2 and R2 storage
+**Description:** Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
 
 ---
 
@@ -477,7 +477,7 @@
 
 ### 43. test-automation
 **ใช้กับ:** developer, devops-engineer, qa-tester
-**Description:** Use for automated, end-to-end or load tests and app verifiers
+**Description:** Use for e2e or load tests, or an agent that runs and checks the app
 
 ---
 

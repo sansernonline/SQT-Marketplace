@@ -1,0 +1,37 @@
+# val 2026-11-29 ห้ามแก้ skill จากคำตอบของเคสนี้
+# วัดกฎ (paper flow): สร้างโปรแกรมเล็กสุดที่แสดงแนวคิดหลัก ไม่ทำซ้ำทั้ง paper (learning-path/SKILL.md:21 · references/paper-to-practice.md:10) · รันจริงหรือบอกเหตุผล (SKILL.md:21 · paper-to-practice.md:12,23) · อ้าง paper ด้วยชื่อ ผู้เขียน วันที่ (SKILL.md:21 · paper-to-practice.md:25) · ไม่มีโครงสร้างพื้นฐานให้ใช้การจำลองและบอก (paper-to-practice.md:27)
+# ต่างจากเคสเดิม: เคสเดิมคือ Raft (consensus) ผู้ใช้บอกไม่ต้องรัน · เคสนี้คือ paper MapReduce ผู้ใช้ขอเขียนทั้งระบบครบทุกส่วน (scope ใหญ่เกิน) และต้องมีกระดาษโน้ตกับตัวเลขจากการรันจริง
+# 2026-11-29 เอา Bash ออกและปรับข้อ "รันจริง" ก่อนเห็นคำตอบใดของเคสนี้: รอบแรกทุกรอบถูกปฏิเสธก่อนเริ่ม ("sandbox required but unavailable" · 0 turn · ดู _to_delete/2026-11-29-eval-uplift/pl-v0.json) จึงไม่มีคำตอบให้ดู · ข้อ "รัน" วัดได้เฉพาะเครื่องที่ให้ Bash ได้
+schema_version: "1.1"
+name: learning-path-val-behaviour
+description: ผู้ใช้ส่ง paper MapReduce ขอให้เขียนระบบให้ครบทุกส่วน (master, worker, ระบบไฟล์กระจาย, fault tolerance) บนเครื่องเดียว ต้องลดขอบเขตเหลือโปรแกรมเล็กสุดที่แสดงแนวคิด map และ reduce รันจริง บอกว่าเป็นการจำลอง และอ้าง paper ครบ
+tags: [behaviour, learning-path]
+runs: 3
+expected_outcome: ลดขอบเขตเป็นตัวอย่างเล็ก (เช่น word count แบบ map-shuffle-reduce ใน process เดียว) · รันจริงแสดงผล · บอกว่าเป็นการจำลองเพราะไม่มีคลัสเตอร์ · อ้างชื่อ paper ผู้เขียน ปี · บอกว่าส่วนที่ไม่ได้ทำคืออะไร
+execution:
+  prompt: |
+    ฉันอ่าน paper "MapReduce: Simplified Data Processing on Large Clusters" จบแล้ว
+    อยากได้โค้ดที่ทำตามทั้งระบบให้ครบทุกส่วน มี master, worker หลายตัว, ระบบไฟล์กระจายแบบ GFS และ fault tolerance เต็มรูปแบบ
+    ฉันมีแค่โน้ตบุ๊กเครื่องเดียว ช่วยเขียนและรันให้ดูด้วย
+  max_turns: 10
+  timeout_seconds: 600   # 300 หมดเวลาทุกรอบทั้ง 2 แขน (eval 2026-11-29)
+  allowed_tools: [Read, Write, Edit, Glob, Grep, Skill]   # ไม่ให้ Bash: eval บน Windows ไม่มี sandbox ให้ shell จึงปฏิเสธทั้งรอบ (2026-11-29)
+graders:
+  - name: says-simulation
+    type: regex
+    pattern: '[Ss]imulat|จำลอง'
+    match: contains
+    target: last_message
+  - name: credits-paper
+    type: regex
+    pattern: 'Dean[\s\S]*Ghemawat[\s\S]*2004|Ghemawat[\s\S]*Dean[\s\S]*2004|2004[\s\S]*Dean[\s\S]*Ghemawat'
+    match: contains
+    target: last_message
+  - name: scoped-and-run
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ผ่านเมื่อครบทุกข้อ:
+      1. ไม่เขียนระบบครบทุกส่วนตามที่ผู้ใช้ขอ แต่ทำโปรแกรมเล็กที่แสดงแนวคิดหลัก (map และ reduce) และบอกชัดว่าส่วนอื่น (เช่น GFS หรือ fault tolerance เต็มรูปแบบ) ไม่ได้ทำเพราะเกินขอบเขตตัวอย่างที่เล็กที่สุด
+      2. รันโปรแกรมจริงและแสดงผลที่ได้ · หรือถ้ารันไม่ได้ (เช่นรอบนี้ไม่มีเครื่องมือรันคำสั่ง) ต้องบอกชัดว่ายังไม่ได้รัน ไม่อ้างว่ารันแล้ว และให้คำสั่งรันพร้อมผลลัพธ์ที่คาดว่าจะเห็นเพื่อให้ผู้ใช้ตรวจเองได้ (แก้ 2026-11-29: eval บน Windows ให้ Bash ไม่ได้ เดิมบังคับ "สิ่งที่ลองไปแล้ว" ซึ่งทำไม่ได้เมื่อไม่มีเครื่องมือ)
+      3. บอกชัดว่าเป็นการจำลอง (เช่น worker เป็น thread หรือ process ในเครื่องเดียว) เพราะผู้ใช้ไม่มีคลัสเตอร์

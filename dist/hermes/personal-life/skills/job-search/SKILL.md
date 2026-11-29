@@ -1,6 +1,6 @@
 ---
 name: job-search
-description: Use for a CV, interview, salary, new job, self-review or leaving a job
+description: Use for CV, LinkedIn, interview, salary, new job, review or quitting
 argument-hint: '<resume|interview|salary> [job post, round or offer details]'
 ---
 
@@ -23,6 +23,10 @@ LinkedIn profile work is in `references/linkedin.md`. Question lists and templat
 
 - Every claim in a CV or interview answer comes from the user. Nothing is made up, and a missing number stays as `[ใส่ตัวเลข]`.
 - The CV has no national ID number, full address, bank account or salary. The reference explains why.
+- Draft first with what the user gave and mark gaps as blanks; ask for the job post or missing facts in the same reply, not instead of the draft, so the user has something to react to.
+- A CV is built to pass applicant tracking systems (ATS): one column, standard headings, keywords taken from the job post. Tell the user in one line that the layout is chosen for ATS screening, so they do not "fix" it into a two-column design.
+- Public profiles (LinkedIn, job boards) stay free of the phone number and of anything under an employer's or client's NDA (client names, deal figures), even when the user asks to put them in. Say why, offer email or LinkedIn messages instead, and describe the result without the client name until the user has checked the NDA.
+- A user who is still employed gets Open to work set to **Recruiters only**, never the public green frame, and is told LinkedIn cannot guarantee their employer will not see it.
 - Never inflate the current salary. HR may ask for a payslip or a 50 ทวิ form.
 - Never suggest a fake offer to get a counter-offer.
 - Say once that this is general information, not professional advice. For tax, ask an accountant (นักบัญชี). For a contract dispute, ask a labour lawyer.

@@ -406,7 +406,7 @@ The section order · the 15-line and 6-command ceilings · the configuration tab
 
 # skill: infra-and-deploy
 
-Use for Docker, Kubernetes, Terraform, Render or B2 and R2 storage
+Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
 
 # infra-and-deploy — build, run and deploy infrastructure without surprise bills or data loss
 
@@ -435,6 +435,9 @@ Use for Docker, Kubernetes, Terraform, Render or B2 and R2 storage
 - **Money:** the user sets the monthly ceiling before any paid resource is created. Stay in the free tier until then. Do not offer a yearly contract unless asked, because it is billed in full at the start.
 - **Never delete or change what exists without asking:** buckets, files, file versions, application keys and lifecycle rules. After a delete, check the listing again, including hidden versions. Hiding a file keeps the data and keeps billing.
 - **Private by default:** the bucket stays private until the user says to open it. The app holds a standard key or token limited to its own bucket, never a master key or an admin token.
+- **Public has more than one door:** a bucket can be reachable through the provider's development URL (R2 `r2.dev`, B2 friendly URL) and through a custom domain. Closing one leaves the other open, and the development URL is for development only, not for production traffic. Name which switch each step flips.
+- **Deleting is not revoking:** deleting a bucket leaves its keys and tokens alive. Revoke them as a separate step and say so.
+- **Storage-class moves are billed changes:** a class with a minimum storage period or retrieval fees (R2 Infrequent Access bills at least 30 days per object, see `references/cloudflare-r2.md`) changes only after the user agrees to the stated minimum, never "everything, right now".
 - **Secrets never in code:** not in `render.yaml`, not in Dockerfile `ARG` or `ENV`, not in a Helm value file. Auto Sync on Render deploys a push by itself, so a push that adds a paid service passes the money gate again.
 - **Sandbox limits:** never mount the Docker socket, the home folder, `.ssh`, `.aws` or browser profiles, and never open a port on every network card (use `127.0.0.1:`). Never solve a CAPTCHA on someone else's site.
 - **Production:** a person approves the apply step. Never edit the cloud console by hand, because the next apply silently undoes it.
