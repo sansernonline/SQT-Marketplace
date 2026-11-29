@@ -5,7 +5,7 @@
 แถบล่างของ superuser บอกว่าตอนนี้ใช้ model อะไร โควตาเหลือเท่าไร และมีงานเบื้องหลังอะไรค้างอยู่ ทุก 1 นาทีจะจดค่าเหล่านี้ลง log ไว้ทำ dashboard ได้
 
 ```
-Opus 5.5 (high) · Quanton · git:main* · context 34% (69k/200k) · 5h 7% reset 03:50 · week 96% reset 03:00
+Opus 5.5 (high) · /Quanton:main* · context 34% (69k/200k) · 5h 7% reset 03:50 · week 96% reset 03:00
 background 1: ตรวจเอกสาร CONNECT (12m)
 ```
 
@@ -14,8 +14,7 @@ background 1: ตรวจเอกสาร CONNECT (12m)
 | ช่อง | ความหมาย |
 |---|---|
 | `Opus 5.5 (high)` | model ที่ใช้ และระดับความคิด (effort) |
-| `Quanton` | ชื่อโฟลเดอร์ที่เปิดอยู่ |
-| `git:main*` | branch ของ git · `*` = มีไฟล์ที่แก้แล้วยังไม่ commit · ไม่ใช่โฟลเดอร์ git จะไม่แสดงช่องนี้ |
+| `/Quanton:main*` | `/Quanton` = โฟลเดอร์รากที่เปิดอยู่ · `:main` = branch ของ git · `*` = มีไฟล์ที่แก้แล้วยังไม่ commit · ไม่มี git แสดงแค่ `/Quanton` |
 | `context 34% (69k/200k)` | แชตนี้ใช้ความจำ (context window) ไปเท่าไร · 69k คือ token ที่ใช้อยู่ 200k คือขนาดเต็ม · ใกล้ 100% แล้ว Claude Code จะย่อแชตเอง |
 | `5h 7% reset 03:50` | โควตารอบ 5 ชั่วโมงที่ใช้ไป และเวลาที่จะรีเซ็ต |
 | `week 96% reset 03:00` | โควตารายสัปดาห์ |
