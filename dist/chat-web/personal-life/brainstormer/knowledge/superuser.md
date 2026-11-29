@@ -909,7 +909,7 @@ Main skills: `family-care` part `family-week` (`parts/family-week/references/wee
 ## ขั้นตอน · Steps (copy into the todo as written)
 
 1. Open the principle file [`references/family-home.md`](../../life-principles/references/family-home.md) first. Collect the week's information: family members, budget per head, appointments, school tasks, medicines, pet vaccines that are almost due · ใคร: หัวหน้าทีม
-2. Plan the menu and shopping list per `family-care` part `family-week` within the budget, and think about the food that children and older adults need · ใคร: `family-planner` ตัวใหม่
+2. Plan the menu and shopping list per `family-care` (`parts/family-week/references/meal-plan-grocery.md`) within the budget, and think about the food that children and older adults need · ใคร: `family-planner` ตัวใหม่
 3. Put the school tasks, appointments for older adults, medicines, and pet tasks into the same schedule per `family-care` · ใคร: `family-planner` ตัวใหม่
 4. Check (ตรวจ) that every task has a day, a time, and a person responsible, and that the total of the shopping list stays within the budget (ตัดสินผลตาม [`references/family-home.md`](../../life-principles/references/family-home.md)) · ใคร: `reviewer` ตัวใหม่
 

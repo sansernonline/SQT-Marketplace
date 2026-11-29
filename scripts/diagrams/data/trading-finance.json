@@ -1,6 +1,6 @@
 {
  "plugin": "trading-finance",
- "version": "0.27.0",
+ "version": "0.29.0",
  "description": "Trading and personal finance toolkit for Thai investors — watchlists, signals, paper trading, trade journal, position sizing, dividends, budgets and scam checks, plus Thai money skills: investment tax, year-end deduction planning (/tax-plan), mutual funds, retirement, debt payoff and คลินิกแก้หนี้, insurance review and emergency funds, credit bureau reports, bonds and deposits, rebalancing and DCA, and home refinance. Uses whatever market-data plugins you already have.",
  "cross": [],
  "skills": [
@@ -19,7 +19,6 @@
  ],
  "core_skills": [
   "superuser",
-  "human-writing",
   "workspace-rules",
   "context-budget",
   "decision-desk",
@@ -426,7 +425,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open `trading.md` first. Collect at the start, in one question: capital, budget, entry, stop, and a price-history CSV from the broker app if no market-data tool is connected. Then read the thesis for this stock from the user's `watchlist.md` in the finance folder (`market-watch` → `references/watchlist-setup.md` step 5). If there is none, write the thesis (the reason to buy), the entry point, and the point where the thesis is wrong, under `market-watch`. If the trade copies another person's trades or signals, check that source under `trade-journal` first · ใคร: หัวหน้าทีม (reason from the answer at the start; if none, put `(รอยืนยัน)` (pending confirmation))",
+     "text": "Open `trading.md` first. Collect at the start, in one question: capital, budget, entry, stop, and a price-history CSV from the broker app if no market-data tool is connected. Then read the thesis for this stock from the user's `watchlist.md` in the finance folder (`market-watch` → `references/watchlist-setup.md` step 5). If there is none, write the thesis (the reason to buy), the entry point, and the point where the thesis is wrong, under `market-watch`. If the trade copies another person's trades or signals, check that source under `trade-journal` part `copy-trade-check` first · ใคร: หัวหน้าทีม (reason from the answer at the start; if none, put `(รอยืนยัน)` (pending confirmation))",
      "sub": [],
      "phase": "",
      "who": {
@@ -707,7 +706,7 @@
     },
     {
      "n": 2,
-     "text": "If not yet transferred, open `money-safety-tax.md`, then ตรวจ the warning signs under `scam-check` and check the licence on the regulator's website. If the offer is a copy-trading service, check it under `trade-journal` · ใคร: `money-planner` ตัวใหม่",
+     "text": "If not yet transferred, open `money-safety-tax.md`, then ตรวจ the warning signs under `scam-check` and check the licence on the regulator's website. If the offer is a copy-trading service, check it under `trade-journal` part `copy-trade-check` · ใคร: `money-planner` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1088,7 +1087,7 @@
     },
     {
      "n": 4,
-     "text": "Turn it into 1 new rule that can be tested next month, and decide on last month's rule (keep · adjust · drop). The new rule is practised on paper under `trade-journal` before any real money is used · ใคร: `trade-journal-coach` ตัวใหม่ proposes, then it goes under \"รออนุมัติ\" (awaiting approval)",
+     "text": "Turn it into 1 new rule that can be tested next month, and decide on last month's rule (keep · adjust · drop). The new rule is practised on paper under `trade-journal` part `trade-practice` before any real money is used · ใคร: `trade-journal-coach` ตัวใหม่ proposes, then it goes under \"รออนุมัติ\" (awaiting approval)",
      "sub": [],
      "phase": "",
      "who": {

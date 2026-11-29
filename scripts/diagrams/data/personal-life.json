@@ -1,6 +1,6 @@
 {
  "plugin": "personal-life",
- "version": "0.31.0",
+ "version": "0.34.0",
  "description": "Daily-life admin, five categories — life admin (weekly reviews, inbox triage, documents, travel, decisions, subscriptions, digital safety, goals), home and family (bills, maintenance, vehicle, meals, school, elder care, pets, floods, wills), health (exercise, sleep, checkups, medication, doctor visits, pregnancy — never diagnoses), career (CVs, interviews, salary, LinkedIn), and learning (learning paths, papers, tech radar, certs, side projects, thesis). General information only.",
  "cross": [],
  "skills": [
@@ -22,7 +22,6 @@
  ],
  "core_skills": [
   "superuser",
-  "human-writing",
   "workspace-rules",
   "context-budget",
   "decision-desk",
@@ -159,7 +158,7 @@
     },
     {
      "n": 2,
-     "text": "Compare with the 3 months before. If the bill rose by more than 20%, look for the cause per `home-upkeep` (new rate · number of days in the cycle · new appliance · leak) · ใคร: `home-manager` ตัวใหม่",
+     "text": "Compare with the 3 months before. If the bill rose by more than 20%, look for the cause per `home-upkeep` part `household-money` (new rate · number of days in the cycle · new appliance · leak) · ใคร: `home-manager` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -893,7 +892,7 @@
     },
     {
      "n": 2,
-     "text": "Plan the menu and shopping list per `family-care` part `family-week` within the budget, and think about the food that children and older adults need · ใคร: `family-planner` ตัวใหม่",
+     "text": "Plan the menu and shopping list per `family-care` (`parts/family-week/references/meal-plan-grocery.md`) within the budget, and think about the food that children and older adults need · ใคร: `family-planner` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -904,11 +903,11 @@
       ],
       "raw": "`family-planner` ตัวใหม่"
      },
-     "skills": [],
-     "commands": [],
-     "playbooks": [
-      "family-week"
+     "skills": [
+      "family-care"
      ],
+     "commands": [],
+     "playbooks": [],
      "approval": false
     },
     {
@@ -2387,7 +2386,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/tech-growth.md`](../../life-principles/references/tech-growth.md) first. Collect ideas from the user or the idea bank, then score them under `learning-path` — learning value · can be finished in 2 weekends · really usable · ใคร: `tech-mentor` ตัวใหม่",
+     "text": "Open the principle file [`references/tech-growth.md`](../../life-principles/references/tech-growth.md) first. Collect ideas from the user or the idea bank, then score them under `learning-path` part `tech-growth` — learning value · can be finished in 2 weekends · really usable · ใคร: `tech-mentor` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -2470,7 +2469,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the bank or card statement the user sent, and find the monthly repeat charges using the patterns in `home-upkeep` · ใคร: `life-admin` ตัวใหม่",
+     "text": "Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the bank or card statement the user sent, and find the monthly repeat charges using the patterns in `home-upkeep` part `household-money` · ใคร: `life-admin` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {

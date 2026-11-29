@@ -1,6 +1,6 @@
 {
  "plugin": "e-commerce",
- "version": "2.0.0",
+ "version": "2.2.0",
  "description": "Thai online selling, buying and small-business back office — sell on Shopee, Lazada, TikTok Shop, LINE and Facebook (listings, pricing, stock, chat, live, returns), buy with confidence (total cost, warranty, OCPB 1166 complaints, refunds), and run the company (quotations, contracts, VAT and withholding tax, payroll, social security, year-end filing, labour law, PDPA, LINE OA, PromptPay). General information only, not tax or legal advice.",
  "cross": [],
  "skills": [
@@ -14,13 +14,11 @@
   "shop-operations",
   "shop-principles",
   "thai-business-docs",
-  "thai-tax",
   "thai-employment",
   "thai-tax"
  ],
  "core_skills": [
   "superuser",
-  "human-writing",
   "workspace-rules",
   "context-budget",
   "decision-desk",
@@ -107,7 +105,6 @@
    "skills": [
     "thai-tax",
     "thai-employment",
-    "thai-tax",
     "shop-books"
    ]
   },
@@ -132,7 +129,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the paperwork principle file first. Then pick the document type that fits the event, per `thai-business-docs` (quote · billing · payment received · tax invoice). For a new business's registration papers, follow `thai-tax` · ใคร: หัวหน้าทีม",
+     "text": "Open the paperwork principle file first. Then pick the document type that fits the event, per `thai-business-docs` (quote · billing · payment received · tax invoice). For a new business's registration papers, follow `thai-tax` part `thai-business-setup` · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -205,6 +202,169 @@
      "n": 5,
      "text": "Check (ตรวจ) — mandatory fields are complete · figures and words match · contract clauses that need a lawyer are flagged · the document follows the principle file · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "business-launch",
+   "title": "open a new shop, from registration to the first listing",
+   "when": "",
+   "done": "",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Open `business-setup.md` first. Then collect the facts: what will be sold, on which platforms, expected revenue and profit per year, how many owners and how much each puts in, whether any owner or director is a foreigner, and whether staff will be hired. Mark any missing item `(รอยืนยัน)` · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Choose the business form and compare income tax for individual vs juristic person with `thai-tax` part `thai-business-setup` (`references/business-forms.md`, `references/income-tax-compare.md`). If a case in its \"when to ask an accountant or lawyer\" list applies (foreign owner, large capital, high profit), stop and say so · ใคร: `tax-helper` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "tax-helper"
+      ],
+      "raw": "`tax-helper` ตัวใหม่"
+     },
+     "skills": [
+      "thai-tax"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Prepare registration with `thai-business-setup` `references/registration.md`: commercial registration (ทะเบียนพาณิชย์) for an individual, or DBD Biz Regist for a partnership or company (online only from 1 Nov 2026 per that file). Check the fee in the system before paying. The filing itself goes under รออนุมัติ · ใคร: `tax-helper` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "tax-helper"
+      ],
+      "raw": "`tax-helper` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "After the registration number exists: list the checklist from `thai-business-setup` section 4 (bank account in the business name · bookkeeping start date · VAT threshold check · first-hire duties) and build the tax calendar with `thai-tax` (`references/seller-tax-basics.md`, `references/tax-vat-th.md`). Platforms report seller income to the Revenue Department (`thai-tax` `references/reporting-and-records.md`), so the books must match platform payouts from day 1 · ใคร: `tax-helper` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "tax-helper"
+      ],
+      "raw": "`tax-helper` ตัวใหม่"
+     },
+     "skills": [
+      "thai-tax"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Set up the books with `shop-books` (`references/sme-bookkeeping.md`, `references/bookkeeping-sheet.md`): separate shop and personal money, a payout-to-bank match for each platform, and where receipts are kept · ใคร: `tax-helper` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "tax-helper"
+      ],
+      "raw": "`tax-helper` ตัวใหม่"
+     },
+     "skills": [
+      "shop-books"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Set up PDPA basics before collecting any customer or staff data: privacy notice, consent where needed, and the record of processing, with `pdpa-workflow` (full run → playbook `pdpa-setup`) · ใคร: `compliance-helper` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "compliance-helper"
+      ],
+      "raw": "`compliance-helper` ตัวใหม่"
+     },
+     "skills": [
+      "pdpa-workflow"
+     ],
+     "commands": [],
+     "playbooks": [
+      "pdpa-setup"
+     ],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "Open the platform shops in the registered name and list the first product through playbook `new-product` (price after fees, restricted-product check, SKU in the master stock sheet). Opening the shop account and publishing go under รออนุมัติ · ใคร: `shop-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "shop-manager"
+      ],
+      "raw": "`shop-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [
+      "new-product"
+     ],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "Check (ตรวจ): the form and the registration match the facts from step 1 · every fee, threshold and deadline cites the skill file it came from, with its check date · the bank account, the shop accounts and the books carry the same registered name · PDPA documents exist before the first order · nothing that files, pays or publishes was done without approval · ใคร: `reviewer` ตัวใหม่",
+     "sub": [
+      "[Department of Business Development (กรมพัฒนาธุรกิจการค้า)](https://www.dbd.go.th) · viewed 2026-11-29 (home page; the registration rules and fees are cited with their own dates in `thai-tax/parts/thai-business-setup/references/sources.md`)"
+     ],
      "phase": "",
      "who": {
       "lead": false,
@@ -1106,7 +1266,7 @@
     },
     {
      "n": 6,
-     "text": "Check (ตรวจ) banned advertising words, the SKU, and image sizes for each platform (`campaign-set` in graphic-design, ถ้าติดตั้ง), judge the listing against `selling.md`, and recalculate the price and the shown stock against `shop-money.md` principles 1 and 4 (price covers every fee layer · shown stock ≤ available − buffer on every shop) · ใคร: `reviewer` ตัวใหม่",
+     "text": "Check (ตรวจ) the product may be sold online and has the needed อย. or มอก. number (`sales-copy` `references/restricted-products-check.md`), banned advertising words, the SKU, and image sizes for each platform (`campaign-set` in graphic-design, ถ้าติดตั้ง), judge the listing against `selling.md`, and recalculate the price and the shown stock against `shop-money.md` principles 1 and 4 (price covers every fee layer · shown stock ≤ available − buffer on every shop) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1115,7 +1275,9 @@
       "agents": [],
       "raw": "`reviewer` ตัวใหม่"
      },
-     "skills": [],
+     "skills": [
+      "sales-copy"
+     ],
      "commands": [],
      "playbooks": [],
      "approval": false
