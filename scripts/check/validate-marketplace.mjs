@@ -418,24 +418,35 @@ function controlChars(rel, text) {
   return out;
 }
 
-// ---------------------------------------------------------------- self-test
-// กฎ: ตัวตรวจที่ไม่เคยเจออะไรเลย ต้องถือว่าพัง ไม่ใช่ผ่าน
-// self-test พิสูจน์ว่ากฎแต่ละข้อยัง "ยิงโดน" เป้าของมันจริง ไม่ได้เขียว ๆ ไปวัน ๆ
-/** ชื่อ skill เปล่าใน prompt ที่ไม่มีจริง · คืน [{ at, msg }] · ตัดโค้ดบล็อกออกก่อน */
+/** ชื่อ skill เปล่าใน prompt ที่ไม่มีจริง · คืน [{ at, msg }] · ข้ามบรรทัดในโค้ดบล็อก · ตรวจทุกชื่อในรายการที่คั่นด้วย " · " */
 function badBareSkillRefs(text, skillExists, partExists) {
   const out = [];
+  const names = (tail) => [...tail.matchAll(/`([a-z0-9-]+)`/g)].map((x) => x[1]);
+  const gone = (n) => `ไม่มี skill \`${n}\` — ถูกรวมหรือเปลี่ยนชื่อแล้ว ดู CHANGELOG ของ plugin`;
+  let fenced = false;
   text.split('\n').forEach((line, i) => {
-    for (const m of line.matchAll(/`([a-z][a-z0-9-]+)` parts? `([a-z0-9-]+)`((?: · `[a-z0-9-]+`)*)/g)) {
-      const parts = [m[2], ...[...m[3].matchAll(/`([a-z0-9-]+)`/g)].map((x) => x[1])];
-      if (!skillExists(m[1])) out.push({ at: i + 1, msg: `ไม่มี skill \`${m[1]}\` — ถูกรวมหรือเปลี่ยนชื่อแล้ว ดู CHANGELOG ของ plugin` });
-      else if (!partExists(m[1], parts[0])) out.push({ at: i + 1, msg: `ไม่มี part \`${parts[0]}\` ใน skill \`${m[1]}\`` });
+    if (/^\s*```/.test(line)) { fenced = !fenced; return; }
+    if (fenced) return;
+    // "`s` part `p` · `x`" → x เป็น skill อื่น · "`s` parts `p` · `q`" → q เป็น part (หรือ skill ที่ต่อท้ายรายการ)
+    for (const m of line.matchAll(/`([a-z][a-z0-9-]+)` (parts?) `([a-z0-9-]+)`((?: · `[a-z0-9-]+`)*)/g)) {
+      const [, sk, word, first, tail] = m;
+      if (!skillExists(sk)) { out.push({ at: i + 1, msg: gone(sk) }); continue; }
+      const noPart = (p) => out.push({ at: i + 1, msg: `ไม่มี part \`${p}\` ใน skill \`${sk}\`` });
+      if (!partExists(sk, first)) noPart(first);
+      for (const n of names(tail))
+        if (word === 'part') { if (!skillExists(n)) out.push({ at: i + 1, msg: gone(n) }); }
+        else if (!partExists(sk, n) && !skillExists(n)) noPart(n);
     }
     // ชื่อที่มี prefix ของ plugin นอก repo (เช่น anthropic-skills:xlsx) ไม่ใช่ของเรา ข้าม · prefix ของเราตรวจโดย badPluginRefs แล้ว
-    for (const m of line.matchAll(/\bskills? `([a-z][a-z0-9-]+)`/g))
-      if (!skillExists(m[1])) out.push({ at: i + 1, msg: `ไม่มี skill \`${m[1]}\` — ถูกรวมหรือเปลี่ยนชื่อแล้ว ดู CHANGELOG ของ plugin` });
+    for (const m of line.matchAll(/\bskills? `([a-z][a-z0-9-]+)`((?: · `[a-z0-9-]+`)*)/g))
+      for (const n of [m[1], ...names(m[2])]) if (!skillExists(n)) out.push({ at: i + 1, msg: gone(n) });
   });
   return out;
 }
+
+// ---------------------------------------------------------------- self-test
+// กฎ: ตัวตรวจที่ไม่เคยเจออะไรเลย ต้องถือว่าพัง ไม่ใช่ผ่าน
+// self-test พิสูจน์ว่ากฎแต่ละข้อยัง "ยิงโดน" เป้าของมันจริง ไม่ได้เขียว ๆ ไปวัน ๆ
 
 function selfTest() {
   const cases = [
@@ -773,8 +784,15 @@ function selfTest() {
   })();
   console.log(`  ${inc ? '✅' : '❌'} marker include ดึงเนื้อหัวข้อจากต้นฉบับมาแทนที่ · หัวข้อที่ไม่มีโดนจับ`);
   if (inc) ok++;
+  // เหตุการณ์จริง 2026-11-29: ยุบ skill แล้ว prompt ยังอ้างชื่อเก่า · ผู้ตรวจ PR #170 พบว่ารุ่นแรกตรวจแค่ชื่อแรกในรายการ
+  const bare = badBareSkillRefs(
+    'skill `family-care` · `ghost-skill`\n`family-care` parts `family-week` · `ghost-part`\n```\nskill `old-x`\n```\nskill `family-care` · agent `life-admin`\n`family-care` part `family-week` · `family-care`',
+    (n) => n === 'family-care', (sk, p) => sk === 'family-care' && p === 'family-week');
+  const br = bare.length === 2 && bare[0].at === 1 && bare[0].msg.includes('ghost-skill') && bare[1].at === 2 && bare[1].msg.includes('ghost-part');
+  console.log(`  ${br ? '✅' : '❌'} ชื่อ skill และ part ที่ไม่มีจริงใน prompt โดนจับทุกชื่อในรายการ · ในโค้ดบล็อกไม่โดน · ชื่อ agent ไม่นับเป็น skill`);
+  if (br) ok++;
   errors.length = 0; warns.length = 0;
-  const total = cases.length + 31;
+  const total = cases.length + 32;
   console.log(`\nself-test ${ok}/${total} ผ่าน`);
   process.exit(ok === total ? 0 : 1);
 }
