@@ -135,8 +135,8 @@
   {
    "name": "bills",
    "title": "read bills and track monthly costs",
-   "when": "",
-   "done": "",
+   "when": "the electricity or water bill went up · the user wants to track household costs every month · setting up automatic payment",
+   "done": "The bill table matches the real bills, and the explanation of why the bill rose is something that can be checked",
    "steps": [
     {
      "n": 1,
@@ -236,8 +236,8 @@
   {
    "name": "care-setup",
    "title": "set up care for an older adult, a child, or a pet",
-   "when": "",
-   "done": "",
+   "when": "starting to care for an elderly parent · a child starts school or changes school · a new pet arrives",
+   "done": "The personal record and the entitlement list are checked against official sources, with all reminders set",
    "steps": [
     {
      "n": 1,
@@ -315,8 +315,8 @@
   {
    "name": "cert-prep",
    "title": "prepare for a certification exam",
-   "when": "",
-   "done": "",
+   "when": "preparing for AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification.",
+   "done": "The plan covers every topic in the official exam guide, and a practice-exam score table is ready to use.",
    "steps": [
     {
      "n": 1,
@@ -410,8 +410,8 @@
   {
    "name": "checkup-cycle",
    "title": "the yearly health checkup",
-   "when": "",
-   "done": "",
+   "when": "planning the yearly health checkup · comparing hospital packages · recording results across several years",
+   "done": "The checkup plan follows the user's entitlements and is checked against official sources, and the results table is copied exactly from the result sheet (once there is a result sheet)",
    "steps": [
     {
      "n": 1,
@@ -509,8 +509,8 @@
   {
    "name": "decide-and-goals",
    "title": "big decisions and goals",
-   "when": "",
-   "done": "",
+   "when": "making a big decision (job · condo · car · moving house · a large investment) · setting quarterly or new-year goals · building or dropping a habit",
+   "done": "A decision record or goal plan with a review date",
    "steps": [
     {
      "n": 1,
@@ -590,8 +590,8 @@
   {
    "name": "digital-safety",
    "title": "digital safety for the family",
-   "when": "",
-   "done": "",
+   "when": "setting up or checking passwords, 2FA, and passkeys · moving LINE to a new phone · suspecting a hack or a scam",
+   "done": "The account status table and the click-by-click steps are ready, and the user is the one who clicks",
    "steps": [
     {
      "n": 1,
@@ -687,8 +687,8 @@
   {
    "name": "doctor-visit",
    "title": "prepare for a doctor visit and summarize afterward",
-   "when": "",
-   "done": "",
+   "when": "before an appointment with a doctor or hospital · after the visit, when the user wants to write down what they heard · several medicines and no medicine table yet → run playbook `medication-routine` first; step 2 here then uses its table",
+   "done": "The 1-page card is ready to carry, and the after-visit note (if any) contains no diagnosis wording",
    "steps": [
     {
      "n": 1,
@@ -786,8 +786,8 @@
   {
    "name": "documents",
    "title": "register of important documents",
-   "when": "",
-   "done": "",
+   "when": "start of the year · documents expire without anyone noticing · documents cannot be found",
+   "done": "The register covers every category, every row has a storage place and an expiry date, and all reminders are set",
    "steps": [
     {
      "n": 1,
@@ -871,8 +871,8 @@
   {
    "name": "family-week",
    "title": "plan the family's week",
-   "when": "",
-   "done": "",
+   "when": "planning next week's meals, shopping list, school tasks, appointments for older adults, and pet care",
+   "done": "One weekly schedule that can be sent to the family group",
    "steps": [
     {
      "n": 1,
@@ -952,8 +952,8 @@
   {
    "name": "habit-tracking",
    "title": "start exercising or log sleep",
-   "when": "",
-   "done": "",
+   "when": "the user wants to start exercising · sleeps badly or feels tired despite enough sleep · is going to see a doctor about sleep",
+   "done": "The plan or diary is ready to use, and the review date is set",
    "steps": [
     {
      "n": 1,
@@ -1037,8 +1037,8 @@
   {
    "name": "interview",
    "title": "prepare for an interview",
-   "when": "",
-   "done": "",
+   "when": "an interview is scheduled · the user wants to practice · the user must answer hard HR questions (expected salary · why leaving · weaknesses)",
+   "done": "There is a 1-page interview prep card, a 10-question practice set with a scoring rubric, and a thank-you email draft ready to send. After handing over the work, the team lead offers to run a live practice with the user, one question at a time (an offer, not a condition for finishing)",
    "steps": [
     {
      "n": 1,
@@ -1154,8 +1154,8 @@
   {
    "name": "job-application",
    "title": "apply for one position with a complete set",
-   "when": "",
-   "done": "",
+   "when": "there is a job ad to apply to · \"ช่วยสมัครงานนี้\" · changing jobs with a clear target",
+   "done": "The CV · application message · LinkedIn match, pass the 3 criteria (section 4 of superuser), and are drafted ready for the user to submit themselves",
    "steps": [
     {
      "n": 1,
@@ -1307,8 +1307,8 @@
   {
    "name": "learn-from-session",
    "title": "make the team better every round",
-   "when": "",
-   "done": "",
+   "when": "the user says \"รวมบทเรียน\" (merge the lessons) or \"reflect\", and only then. If the user corrects the team on the same issue for the second time, or `.claude/superuser/learn/` has more than 5 notes waiting, tell the user in the report that they should say \"รวมบทเรียน\", but do not start it yourself.",
+   "done": "Every lesson can point to the file it went into · a repeated mistake has a checker proven to catch the real case · the \"ควรรวมไหม\" and \"รวมแล้ว\" fields in the central queue match what was actually done",
    "steps": [
     {
      "n": 1,
@@ -1317,7 +1317,7 @@
       "The central queue `~/.claude/superuser/IMPROVEMENTS.md` and `IMPROVEMENTS.md`: rows where \"รวมแล้ว\" (merged) = `ยัง` (not yet) and \"ควรรวมไหม\" (should merge?) ≠ `ไม่รวม` (do not merge), sorted by \"ครั้ง\" (times) high to low, then open the evidence under \"ที่มา\" (source). For a central-queue row (this column exists only in the central queue) that is merged and has reached its \"ตรวจวันที่\" (check date), look at the log and fill \"ผลหลังรวม\" (result after merge). It happened again 2 times → that row comes back as this round's job: make it a checker or roll the fix back.",
       "`.claude/superuser/learn/*.md` of the open projects: the \"ควรปรับทีม\" (team should change) table (older notes: \"ควรปรับ skill\"). Merge rows about the same issue into one row and count the times."
      ],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -1343,7 +1343,7 @@
       "**Cut:** delete lines a checker already catches, or that duplicate another file.",
       "**A new skill or agent:** only for rows the user has `รับ` (accepted) and that cannot be fixed by changing the existing one · a new agent needs a reason about context, tools, or model, otherwise make it a skill."
      ],
-     "phase": "Steps",
+     "phase": "",
      "who": null,
      "skills": [],
      "commands": [],
@@ -1354,7 +1354,7 @@
      "n": 3,
      "text": "**Drop one-off events.** Once is not yet a lesson · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -1370,7 +1370,7 @@
      "n": 4,
      "text": "**Every lesson must end as a concrete fix:** a checker · a script · a corrected paragraph. If the existing thing can be fixed, do not create a new one. If a new item contradicts an old one, fix the old one, do not append · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -1386,7 +1386,7 @@
      "n": 5,
      "text": "**Propose to the user.** A table: type · where · old → new · evidence · times · expected · check date. Ask them to answer item by item `รับ` (accept) · `ไม่รับ` (decline) · `ไว้ทีหลัง` (later). Items not yet `รับ` go under \"รออนุมัติ\" and the files are not edited yet · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -1402,7 +1402,7 @@
      "n": 6,
      "text": "**Fix only items that are `รับ`** (answered, or `ควรรวม` (should merge) in the queue), one paragraph at a time, never rewriting the whole file. A new checker must be run against the original event to show that it **fails before the fix and passes after**, then keep that event as a test case (a self-test or the script's test). Shared things are fixed in plugin `superuser`, then run `node scripts/sync/sync-superuser.mjs` and `validate-marketplace.mjs` (single-plugin install: propose old → new for the user to fix in the SQT-Marketplace repo) · ใคร: หัวหน้าทีม fixes · `reviewer` ตัวใหม่ checks against the evidence",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -1420,7 +1420,7 @@
      "n": 7,
      "text": "**Close the list.** Move handled notes to `.claude/superuser/learn/done/`, then in `IMPROVEMENTS.md` and the central queue set the \"ควรรวมไหม\" field to `ควรรวม` or `ไม่รวม (<reason>)` and the \"รวมแล้ว\" field to `แล้ว <date> (<file>)` (done <date> (<file>)), only for rows where files were really fixed · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -1438,8 +1438,8 @@
   {
    "name": "learning-path",
    "title": "learn a new technology step by step",
-   "when": "",
-   "done": "",
+   "when": "the user wants to learn a language, framework or concept well enough to use it for real.",
+   "done": "The plan is in steps that fit the time, and the first milestone really runs.",
    "steps": [
     {
      "n": 1,
@@ -1537,8 +1537,8 @@
   {
    "name": "maintenance",
    "title": "year-round home care plan and comparing contractor quotes",
-   "when": "",
-   "done": "",
+   "when": "the user wants a seasonal home maintenance schedule · is about to hire a contractor and must compare prices",
+   "done": "The 12-month calendar and the price comparison table (if any), copied exactly from the documents",
    "steps": [
     {
      "n": 1,
@@ -1634,8 +1634,8 @@
   {
    "name": "medication-routine",
    "title": "medicine schedule and refill reminders",
-   "when": "",
-   "done": "",
+   "when": "the user or someone at home takes several prescribed medicines · forgets doses · runs out of medicine often",
+   "done": "A table where every row matches the label, with all refill reminders set",
    "steps": [
     {
      "n": 1,
@@ -1747,8 +1747,8 @@
   {
    "name": "meeting",
    "title": "before and after a meeting",
-   "when": "",
-   "done": "",
+   "when": "before an important meeting · after a meeting that has notes or a transcript.",
+   "done": "The card or summary is ready to use, and every task has an owner and a date.",
    "steps": [
     {
      "n": 1,
@@ -1830,8 +1830,8 @@
   {
    "name": "offer-negotiation",
    "title": "compare offers and negotiate salary",
-   "when": "",
-   "done": "",
+   "when": "the user got a job offer · has 2 offers to choose from · is asking for a raise · got a counter-offer",
+   "done": "There is a yearly total income table that has been recalculated, and a negotiation message ready to send. Accepting or declining the offer sits under \"รออนุมัติ\"",
    "steps": [
     {
      "n": 1,
@@ -1943,8 +1943,8 @@
   {
    "name": "paper-to-practice",
    "title": "from a paper or article to code that runs",
-   "when": "",
-   "done": "",
+   "when": "the user wants to understand a paper · RFC · long article well enough to use it.",
+   "done": "The sample code runs and passes with its output, and there is a 1-page note.",
    "steps": [
     {
      "n": 1,
@@ -2050,8 +2050,8 @@
   {
    "name": "profile-refresh",
    "title": "refresh the CV and LinkedIn as a set",
-   "when": "",
-   "done": "",
+   "when": "the user has no target job yet but wants to be ready · the CV is several years old · changing career track",
+   "done": "The master CV, the per-track versions, and the LinkedIn draft match in every document",
    "steps": [
     {
      "n": 1,
@@ -2147,8 +2147,8 @@
   {
    "name": "promotion-case",
    "title": "self-review and asking for a promotion",
-   "when": "",
-   "done": "",
+   "when": "the mid-year or year-end performance review · the user wants to ask for a promotion or a raise · starting to log achievements",
+   "done": "The self-review and the talk are ready to use, and every claim has evidence",
    "steps": [
     {
      "n": 1,
@@ -2242,8 +2242,8 @@
   {
    "name": "review",
    "title": "check everyday work before it goes out",
-   "when": "",
-   "done": "",
+   "when": "checking work before it is sent or really used · \"can you look for anything I missed\" · the user did it themselves and wants it checked.",
+   "done": "Every item in the report points to a spot in the work and has passed confirmation",
    "steps": [
     {
      "n": 1,
@@ -2381,8 +2381,8 @@
   {
    "name": "side-project",
    "title": "pick and start a side project",
-   "when": "",
-   "done": "",
+   "when": "the user wants a practice project or a portfolio piece · has too many ideas or none at all.",
+   "done": "There is 1 project with a clear \"done\" definition, and the minimum skeleton runs.",
    "steps": [
     {
      "n": 1,
@@ -2464,8 +2464,8 @@
   {
    "name": "subscriptions",
    "title": "cut subscriptions the user does not use",
-   "when": "",
-   "done": "",
+   "when": "the user wants to find and cancel monthly charges · a free trial is about to end",
+   "done": "A table of all items with the verdicts, and the cancellation steps ready to follow",
    "steps": [
     {
      "n": 1,
@@ -2565,8 +2565,8 @@
   {
    "name": "teach-a-course",
    "title": "design and run a course you will teach",
-   "when": "",
-   "done": "",
+   "when": "the user will teach a workshop · in-company training · online course · tutoring a teammate · \"ช่วยออกแบบหลักสูตร\" · \"ต้องไปสอน\"",
+   "done": "`course/` holds the brief, outcomes, schedule, exercises, rubric, materials, the feedback form and the post-teaching log template; every session points to an outcome with an exercise and an assessment, and the check against `teaching.md` passed.",
    "steps": [
     {
      "n": 1,
@@ -2706,14 +2706,14 @@
   {
    "name": "team-project",
    "title": "XL multi-day work with people and agents on the team",
-   "when": "",
-   "done": "",
+   "when": "big work that cannot finish in one session · several milestones · real people (teammates) take pieces and work alongside agents · \"โปรเจกต์นี้ทำกับทีม\" (this project is done with a team) · \"งานเป็นเดือน\" (month-long work)",
+   "done": "Every milestone in the \"สถานะล่าสุด\" table is `เสร็จ` with check evidence, and a fresh person or bot can read the single file `CONTEXT.md` and pick up the work without asking\n\n---\n\nRules specific to XL work · **Check per milestone, not at the end of the job.** For month-long work checked only once at the end, finding the break point is too late to fix. · **A person's and an agent's pieces must not touch the same file.** The split table must state `files_allowed` with no overlap at all · shared files are written by the lead alone (`team-files`). · **People deliver slower than agents.** Design so a person's piece does not block an agent's piece (people take pieces needing judgement · agents take mechanical pieces) · a person's piece that is `ติด` or overdue → the lead proposes, under \"รออนุมัติ\", taking it over or sending it to a worker. · **Every day must end at a point where work can be picked up.** No day leaves work sitting purely in chat.",
    "steps": [
     {
      "n": 1,
      "text": "Understand: read the brief · what already exists in the project · constraints (budget · people · time) · ask the owner once, with answer choices · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -2729,7 +2729,7 @@
      "n": 2,
      "text": "Choose a path: `brainstormer` ตัวใหม่ proposes 2–3 paths (a very important path uses MoA) → the lead picks 1 → write the brief per `brief-template` into `docs/BRIEF.md` · ใคร: `brainstormer` ตัวใหม่ → the lead",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": false,
       "user": false,
@@ -2745,7 +2745,7 @@
      "n": 3,
      "text": "Split into milestones: each milestone must end in something checkable that can be shown to the owner · record in the \"สถานะล่าสุด\" (latest status) table in `docs/BUILD-PLAN.md` per `superuser/status-report` · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -2761,7 +2761,7 @@
      "n": 4,
      "text": "Lay out the shared things + the work split table: outline · data shape · templates · shared conventions (language · naming · commit), done by the lead alone · a table `ชิ้น | ไฟล์ที่แตะ | ขนาด | ต้องรอชิ้นไหน | ใคร (คน/agent) · ระดับ` (piece | files touched | size | must wait for which piece | who (person/agent) · tier) makes clear which piece goes to which teammate · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -2777,7 +2777,7 @@
      "n": 5,
      "text": "Write a note for every piece: every XL piece must be a file `handoff/<id>.md` per the skill `handoff` (because it surely crosses sessions), not just a chat message · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -2793,7 +2793,7 @@
      "n": 6,
      "text": "Do the work: agent pieces are sent together in one message, by rank and graph width (`team-roles` \"แบ่งงาน\" (splitting the work) · more than 8 at once → `handoff/parallel-split-and-merge`) · for a person's piece, send the note's path to the teammate with a due date for the returned note · pieces that must wait on others go in the next round · ใคร: ลูกทีมตัวใหม่ (a worker) per piece · ผู้ร่วมทีม (the teammate) per the note",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": false,
       "user": false,
@@ -2809,7 +2809,7 @@
      "n": 7,
      "text": "Prove (พิสูจน์), per milestone: merge the milestone's pieces, then `reviewer` ตัวใหม่ checks the whole milestone in one go against the brief's \"เสร็จเมื่อ\" (done when) · risky work (money · law · health · sent to outsiders) uses `handoff/adversarial-review-panel` · fail → fix → recheck, up to the round ceiling in `team-roles` · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": false,
       "user": false,
@@ -2825,7 +2825,7 @@
      "n": 8,
      "text": "End-of-day sync: collect incoming handover notes (people and agents equal) · update BUILD-PLAN + \"ความคืบหน้า\" (progress) and \"รับงานต่อ\" (pick up the work) in `CONTEXT.md` per playbook `pickup-and-pause` · record decisions in `decision-desk/decision-log` · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -2840,13 +2840,8 @@
     {
      "n": 9,
      "text": "Report to the owner: at the end of a milestone or week, with `superuser/status-report` · items that cost money or cannot be reversed go under \"รออนุมัติ\" without blocking other pieces · ใคร: หัวหน้าทีม",
-     "sub": [
-      "**Check per milestone, not at the end of the job.** For month-long work checked only once at the end, finding the break point is too late to fix.",
-      "**A person's and an agent's pieces must not touch the same file.** The split table must state `files_allowed` with no overlap at all · shared files are written by the lead alone (`team-files`).",
-      "**People deliver slower than agents.** Design so a person's piece does not block an agent's piece (people take pieces needing judgement · agents take mechanical pieces) · a person's piece that is `ติด` or overdue → the lead proposes, under \"รออนุมัติ\", taking it over or sending it to a worker.",
-      "**Every day must end at a point where work can be picked up.** No day leaves work sitting purely in chat."
-     ],
-     "phase": "Steps",
+     "sub": [],
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -2864,8 +2859,8 @@
   {
    "name": "tech-radar",
    "title": "weekly technology radar",
-   "when": "",
-   "done": "",
+   "when": "following news of the libraries and tools in use · \"what changed this week\"",
+   "done": "A radar report where every item has an official link, and the radar file is updated with this round's date.",
    "steps": [
     {
      "n": 1,
@@ -2959,8 +2954,8 @@
   {
    "name": "trip",
    "title": "prepare for a trip",
-   "when": "",
-   "done": "",
+   "when": "1–2 weeks before a trip · the passport is about to expire",
+   "done": "A checklist and a single trip plan file, checked against official sources",
    "steps": [
     {
      "n": 1,
@@ -3042,14 +3037,14 @@
   {
    "name": "unattended-run",
    "title": "long jobs the user will not watch",
-   "when": "",
-   "done": "",
+   "when": "\"finish it, I will check back later\" · \"don't ask\" · multi-step work the user will review all at once — for example registering all the household documents · triaging a month of past inbox.",
+   "done": "All the step 1 conditions pass, or every remaining piece has a reason why it is stuck",
    "steps": [
     {
      "n": 1,
      "text": "Write a checkable end condition: which file must exist · which table must be complete · which draft must be ready to send · running with `claude -p` → always add `--max-budget-usd <budget>` (budget unknown → ask in the single set of questions at the start). Hitting the ceiling = `ติด`, then report how far it got · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -3067,7 +3062,7 @@
      "sub": [
       "**Check external tools before handing out the first piece.** For any piece that needs an MCP (Model Context Protocol) tool, load that tool by name with ToolSearch and call it once to test now (before the user leaves). Cannot call it → mark that piece `ติด` at once, with the fix written step by step (which server to connect · how to log in), then carry on with other pieces. Do not call the API directly with curl or a token in a command instead, because that goes beyond the permission the user gave."
      ],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -3089,7 +3084,7 @@
       "**Still stuck.** Keep it in the report with what is needed from the user · the user answers later → a new session reads `CONTEXT.md` and continues from that piece.",
       "**Stuck because it must be the user** (a decision · a check by eye or ear · spending money or tokens · endorsing text an agent wrote on their behalf): add a row to the \"รอผู้ใช้\" (waiting on the user) table of `CONTEXT.md` and go on to other pieces, without stopping to wait."
      ],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": false,
       "user": false,
@@ -3105,7 +3100,7 @@
      "n": 4,
      "text": "Every time you choose a path on your own, record it in the \"การตัดสินใจ\" (decisions) table at once, do not bundle it to write at the end · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -3123,7 +3118,7 @@
      "sub": [
       "**Messages to outsiders are written as drafts in the outbox.** An email draft, a reply, a review, or a post goes into a file `.claude/superuser/outbound/<date>-<topic>.md` (recipient · channel · ready-to-send text · reason for sending), then move on to the next piece without stopping to wait for a person · drafting needs no approval, actually sending does · the user sends it, or orders it sent later on their behalf · list the outbox item in the \"รอผู้ใช้\" table of `CONTEXT.md`, 1 row per file."
      ],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -3141,7 +3136,7 @@
      "n": 6,
      "text": "After finishing each piece, update \"ความคืบหน้า\" and \"รับงานต่อ\" (pick up the work), then look in `.claude/superuser/inbox/`, so a user coming back midway sees the latest status · starting a new session mid-job → run the \"เสร็จเมื่อ\" (done when) checker of the latest `เสร็จ` piece once before the next piece; fail → fix that piece first · ใคร: หัวหน้าทีม",
      "sub": [],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -3159,7 +3154,7 @@
      "sub": [
       "End the report with a table `ขั้น | ผล | หลักฐาน` (step | result | evidence), 1 row per condition in step 1 · evidence is a file path · link · check result · summarise as **\"ผ่าน X / N\"** (passed X of N) counted from the real checker, not from what workers say · an item that needs a human eye does not count as passed, put it in a separate row `ต้องให้คนดู` (needs a person to look) · for items that failed, give the cause in 1 line."
      ],
-     "phase": "Steps",
+     "phase": "",
      "who": {
       "lead": true,
       "user": false,
@@ -3177,8 +3172,8 @@
   {
    "name": "vehicle",
    "title": "renew tax and พ.ร.บ. (compulsory motor insurance), inspection, and service mileage",
-   "when": "",
-   "done": "",
+   "when": "the car tax or พ.ร.บ. is about to expire · an inspection is needed · choosing an insurance class · checking service mileage",
+   "done": "The sequence of steps with documents is checked against official sources, and all reminders are set",
    "steps": [
     {
      "n": 1,
@@ -3262,8 +3257,8 @@
   {
    "name": "weekly-reset",
    "title": "weekly review and clearing the inbox",
-   "when": "",
-   "done": "",
+   "when": "end of the week · the inbox is overflowing · feeling busy but not moving.",
+   "done": "The inbox is fully sorted · 3 key items for next week · reply drafts ready to send.",
    "steps": [
     {
      "n": 1,

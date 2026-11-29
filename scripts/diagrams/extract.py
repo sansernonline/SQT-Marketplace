@@ -59,14 +59,21 @@ def read_playbook(path, skills, commands, agents, playbooks):
     text = re.sub(r"<!--.*?-->", "", read(path))  # ไม่ให้ป้ายบล็อก sync ไปโผล่ในรูป
     title = text.split("\n", 1)[0]
     m = re.match(r"# playbook · ([a-z0-9-]+) — (.+)", title)
-    when = re.search(r"^ใช้เมื่อ: (.+)$", text, re.M)
-    done = re.search(r"## จบเมื่อ\n+(.+?)(\n## |\Z)", text, re.S)
+    when = re.search(r"^(?:ใช้เมื่อ|Use when): (.+)$", text, re.M)
+    done = re.search(r"## (?:จบเมื่อ|Done when)\n+(.+?)(\n## |\Z)", text, re.S)
     steps, current, phase = [], None, ""
     # บาง playbook มีหลายช่วง เช่น "## ขั้นตอน — รับงานต่อ" กับ "## ขั้นตอน — หยุดงาน" ที่นับ 1 ใหม่ทุกช่วง
-    for line in text[text.index("\n## ขั้นตอน"):].split("\n## จบเมื่อ")[0].split("\n"):
-        section = re.match(r"^## ขั้นตอน(?: — ([^(]+?))?\s*(\(|$)", line)
-        if section:
-            phase = (section.group(1) or "").strip()
+    # หัวขั้นตอนรับทั้งไทย "## ขั้นตอน — รับงานต่อ" และอังกฤษ "## ขั้นตอน · Steps — picking up (...)" · ชื่อช่วง = ข้อความหลัง "Steps —" เท่านั้น
+    # ขั้นตอนจบที่หัว "## " ถัดไปที่ไม่ใช่หัวขั้นตอน (Done when · Common excuses · Sources)
+    in_steps = False
+    for line in text.split("\n"):
+        if line.startswith("## "):
+            in_steps = line.startswith("## ขั้นตอน")
+            if in_steps:
+                pre = line[len("## ขั้นตอน"):].split("(")[0]
+                phase = re.sub(r"^[\s·—]*(?:Steps)?[\s·—]*", "", pre).strip()
+            continue
+        if not in_steps:
             continue
         head = re.match(r"^(\d+)\. (.+)$", line)
         if head:

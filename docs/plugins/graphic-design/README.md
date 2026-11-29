@@ -37,7 +37,7 @@ agent 6 · skill 25 (ของ plugin 13 · ของกลางจาก super
 | [`asset-cleanup`](#pb-asset-cleanup) | จัดระเบียบไฟล์งาน | 5 |
 | [`brand-setup`](#pb-brand-setup) | ตั้งชุดแบรนด์ใหม่ | 5 |
 | [`campaign`](#pb-campaign) | ทำแคมเปญหลายขนาด | 7 |
-| [`design`](#pb-design) | one design piece or a small set | 9 |
+| [`design`](#pb-design) | ออกแบบชิ้นงานเดียวหรือชุดเล็ก | 9 |
 | [`image-series`](#pb-image-series) | ทำภาพ AI เป็นชุด | 6 |
 | `learn-from-session` | เรียนรู้จากงานที่ทำ (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
 | [`review`](#pb-review) | ตรวจงานที่เสร็จแล้ว | 8 |
@@ -65,9 +65,9 @@ agent 6 · skill 25 (ของ plugin 13 · ของกลางจาก super
 
 <a id="pb-design"></a>
 
-### one design piece or a small set · `design`
+### ออกแบบชิ้นงานเดียวหรือชุดเล็ก · `design`
 
-![one design piece or a small set](playbooks/design.png)
+![ออกแบบชิ้นงานเดียวหรือชุดเล็ก](playbooks/design.png)
 
 <a id="pb-image-series"></a>
 

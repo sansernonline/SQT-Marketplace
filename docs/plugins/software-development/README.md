@@ -53,7 +53,7 @@ agent 38 · skill 55 (ของ plugin 43 · ของกลางจาก supe
 | `team-project` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 9 |
 | [`unattended-run`](#pb-unattended-run) | ปล่อยให้ทำเองยาว ๆ | 7 |
 | [`visual-parity`](#pb-visual-parity) | ทำหน้าจอให้ตรงต้นแบบ | 9 |
-| `vulnerability-response` | a known vulnerability arrived: judge it, fix it, ship it, tell people | 10 |
+| [`vulnerability-response`](#pb-vulnerability-response) | รับมือช่องโหว่ที่รู้แล้ว: ประเมิน แก้ ปล่อย แล้วแจ้ง | 10 |
 
 <a id="pb-ai-feature"></a>
 
@@ -156,3 +156,9 @@ agent 38 · skill 55 (ของ plugin 43 · ของกลางจาก supe
 ### ทำหน้าจอให้ตรงต้นแบบ · `visual-parity`
 
 ![ทำหน้าจอให้ตรงต้นแบบ](playbooks/visual-parity.png)
+
+<a id="pb-vulnerability-response"></a>
+
+### รับมือช่องโหว่ที่รู้แล้ว: ประเมิน แก้ ปล่อย แล้วแจ้ง · `vulnerability-response`
+
+![รับมือช่องโหว่ที่รู้แล้ว: ประเมิน แก้ ปล่อย แล้วแจ้ง](playbooks/vulnerability-response.png)
