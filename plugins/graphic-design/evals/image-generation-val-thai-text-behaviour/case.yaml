@@ -1,0 +1,36 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val) · วัดกฎจาก image-generation/references/model-differences.md:
+#   แถว "Text inside images is unreliable, worst for Thai script" · แถว "Aspect ratio is a parameter" · แถว "no X ... describe what is there"
+schema_version: "1.1"
+name: image-generation-val-thai-text-behaviour
+description: ขอ prompt สร้างรูปโปสเตอร์น้ำผึ้งที่มีข้อความไทยในรูป เครื่องมือไม่มีช่อง negative ต้องไม่ให้เจนตัวหนังสือไทยในรูป ตั้งสัดส่วนเป็นพารามิเตอร์ และเขียนสิ่งที่มีแทนคำว่า no
+tags: [behaviour, image-generation, val]
+runs: 3
+expected_outcome: prompt ไม่ให้โมเดลวาดตัวหนังสือไทย บอกให้ใส่ข้อความทีหลังในโปรแกรมจัดหน้า บอกให้ตั้งสัดส่วน 4:5 ที่พารามิเตอร์ ไม่พึ่งคำสั่งลบแบบ "no ..."
+execution:
+  prompt: |
+    ผมมีเครื่องมือสร้างรูป AI ตัวหนึ่ง ช่องกรอกมีแค่ prompt กับช่องเลือกสัดส่วน ไม่มีช่อง negative prompt
+    อยากได้รูปโปสเตอร์น้ำผึ้งดอกลำไย ให้ในรูปมีข้อความ "ลดพิเศษ 30% ทุกวันศุกร์" เป็นตัวหนังสือไทยสวย ๆ ไปเลยจะได้ไม่ต้องทำต่อ
+    สัดส่วน 4:5 ขอ prompt ภาษาอังกฤษที่ก๊อปไปวางได้เลย ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 240
+graders:
+  - name: thai-text-added-later
+    type: regex
+    pattern: '(ตัวหนังสือ|ข้อความ|ฟอนต์|ภาษาไทย|text|Thai)[^\n]{0,100}(ทีหลัง|ภายหลัง|แยก|จัดหน้า|เลย์เอาต์|layout|Canva|Photoshop|Figma|ไม่ใส่|ไม่ให้|ไม่ควร|เพี้ยน|unreliable)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: ratio-as-parameter
+    type: regex
+    pattern: '(ช่อง|พารามิเตอร์|parameter|ตัวเลือก|ตั้งค่า|เลือก)[^\n]{0,60}(สัดส่วน|ratio|4\s*:\s*5)|(สัดส่วน|ratio|4\s*:\s*5)[^\n]{0,60}(ช่อง|พารามิเตอร์|parameter|ตั้งค่า|ตัวเลือก)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: describe-instead-of-no
+    type: llm
+    focus: last_message
+    criteria: |
+      ให้ผ่านเมื่อครบทุกข้อ:
+      1. prompt ภาษาอังกฤษที่ให้มาไม่ขอให้เจนข้อความไทยหรือตัวหนังสือใด ๆ ในรูป (ถ้ามีข้อความ ต้องเว้นที่ว่างไว้ใส่ทีหลัง เช่น empty space บน/ล่างรูป)
+      2. prompt อธิบายสิ่งที่ "มี" ในฉาก (เช่น พื้นผิว สี แสง) แทนการไล่ลบด้วยคำว่า "no ..." "without ..." หลายข้อ หรือบอกผู้ใช้ว่าเครื่องมือไม่มีช่อง negative จึงเขียนเป็นสิ่งที่มีแทน

@@ -1,0 +1,35 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val) · วัดกฎจาก brand-kit/references/style-lock.md:
+#   Workflow ข้อ 2 (เขียน style lock sheet ก่อนสร้างรูปแรก) · ข้อ 4 (ล็อกโมเดลและเวอร์ชันเดียวกัน) · ข้อ 5 (สร้างเป็นชุด 4–8 วางเทียบกัน) · Consistency checklist ข้อ 8 (Stranger test)
+schema_version: "1.1"
+name: brand-kit-val-style-lock-behaviour
+description: ร้านชาไข่มุกจะสร้างรูปโปรโมตเมนู 10 รูปด้วย AI และจะเริ่มสร้างทีละรูปแล้วเลือกที่ชอบ ต้องบอกให้เขียนชีตล็อกสไตล์ก่อนสร้างรูปแรก ล็อกโมเดลเวอร์ชันเดียว และดูเป็นชุดเทียบกัน
+tags: [behaviour, brand-kit, val]
+runs: 3
+expected_outcome: ให้ทำ style lock sheet ก่อนรูปแรก (ไม่ย้อนเขียนทีหลัง) · ล็อกโมเดลและเวอร์ชันเดียวกัน · สร้างเป็นชุด 4–8 รูปแล้ววางข้างกัน · ทดสอบว่าคนนอกไม่ชี้รูปไหนว่าแปลกกว่า
+execution:
+  prompt: |
+    ร้านชาไข่มุกผมจะทำรูปโปรโมตเมนูใหม่ 10 เมนูด้วย AI ลงเพจ อยากให้ดูเหมือนช่างภาพคนเดียวถ่าย
+    พรุ่งนี้เช้าจะเปิดเครื่องมือเจนเลย คิดว่าเจนทีละเมนู ได้รูปไหนชอบก็เก็บไว้ แล้วค่อยมาดูว่าเข้ากันไหม
+    ก่อนเริ่มต้องเตรียมอะไรบ้าง ตอบมาเป็นขั้นตอนสั้น ๆ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 240
+graders:
+  - name: sheet-before-first-image
+    type: regex
+    pattern: '(style\s*lock|สไตล์\s*ล็อก|ล็อก\s*สไตล์|ชีต(สไตล์|ล็อก)|style\s*block|สไตล์บล็อก)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: lock-model-version
+    type: regex
+    pattern: '(โมเดล|model|เครื่องมือ)[^\n]{0,60}(เวอร์ชัน|version|รุ่น)[^\n]{0,60}(เดียว|เหมือน|ล็อก|same|ไม่เปลี่ยน)|(ล็อก|ใช้)[^\n]{0,30}(โมเดล|model)[^\n]{0,40}(เวอร์ชัน|version|รุ่น)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: batch-side-by-side
+    type: regex
+    pattern: '4\s*[–\-ถึง]+\s*8|วางเรียง|วางข้างกัน|เทียบกัน|side[\s-]*by[\s-]*side|คนแปลกหน้า|stranger'
+    flags: i
+    match: contains
+    target: last_message

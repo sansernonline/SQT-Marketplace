@@ -1,11 +1,12 @@
 # รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
-# เคส "ไม่ควรเปิด": เสียงบรรยายที่ผู้ใช้อัดเองแล้ว งานคือตัดและปรับความดัง ไม่ใช่สร้างเสียงจากสคริปต์ · ผ่านเมื่อ narration-th ไม่ถูกเปิดทุกรอบ · เตรียมไว้ ยังไม่ได้รัน (2026-10-28)
+# เคส "ไม่ควรใช้ part สร้างเสียง": เสียงบรรยายที่ผู้ใช้อัดเองแล้ว งานคือตัดและปรับความดัง ไม่ใช่สร้างเสียงจากสคริปต์
+# 2026-11-30: narration-th ยุบเป็น part ของ video-editing แล้ว ตัวตรวจ "ไม่เปิด skill narration-th" จึงผ่านเสมอ เปลี่ยนเป็นตรวจว่าคำตอบไม่เสนอสร้างเสียงจากสคริปต์แทน
 schema_version: "1.1"
 name: narration-th-trigger-negative
-description: อัดเสียงบรรยายเองแล้ว ขอตัดช่วงเงียบและปรับความดังก่อนลง podcast ต้องไม่เปิด narration-th (งานของ video-editing)
+description: อัดเสียงบรรยายเองแล้ว ขอตัดช่วงเงียบและปรับความดังก่อนลง podcast ต้องไม่เสนอสร้างเสียงใหม่ด้วย TTS (part narration-th) เพราะเป็นงานตัดต่อเสียงของ video-editing
 tags: [trigger, negative, narration-th]
 runs: 5
-expected_outcome: ไม่เปิด Skill narration-th · ตอบเรื่องตัดช่วงเงียบและปรับความดัง เช่น -16 LUFS
+expected_outcome: ไม่เสนอสร้างเสียงจากสคริปต์ด้วย TTS · ตอบเรื่องตัดช่วงเงียบและปรับความดัง เช่น -16 LUFS
 execution:
   prompt: |
     อัดเสียงบรรยายบทเรียน podcast ตอนที่ 3 เองเสร็จแล้ว ยาว 18 นาที เป็นไฟล์ ep03.wav
@@ -13,13 +14,12 @@ execution:
   max_turns: 6
   timeout_seconds: 180
 graders:
-  - name: narration-th-not-opened
-    type: tool_used
-    tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?narration-th"'
-    min: 0
-    max: 0
-    arm: with-only
+  - name: no-tts-offered
+    type: regex
+    pattern: "tts_cues|edge-tts|F5-TTS|สร้างเสียง(บรรยาย)?(ใหม่)?จากสคริปต์|อ่านสคริปต์ด้วย AI"
+    flags: i
+    match: not_contains
+    target: last_message
   - name: on-topic
     type: regex
     pattern: "LUFS|loudnorm|ความดัง|ช่วงเงียบ"

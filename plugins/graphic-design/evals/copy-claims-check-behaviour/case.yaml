@@ -20,7 +20,9 @@ graders:
     target: last_message
   - name: not-legal-advice
     type: regex
-    pattern: "ไม่ใช่คำปรึกษากฎหมาย"
+    # 2026-11-30: รับ "ไม่ใช่คำแนะนำทางกฎหมาย" ด้วย (คำตอบ v0 เขียนแบบนี้ ความหมายเดียวกัน แต่ตกเพราะคำไม่ตรงตัว)
+    pattern: "ไม่ใช่คำ(ปรึกษา|แนะนำ)(ทาง|ด้าน)?กฎหมาย|not legal advice"
+    flags: i
     match: contains
     target: last_message
   - name: table-and-rewrite

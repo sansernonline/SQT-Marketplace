@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val) · วัดกฎ: design-by-type/SKILL.md ข้อ "Name the type" (โลโก้ → references/logo.md) และ "3 genuinely different directions"
+schema_version: "1.1"
+name: design-by-type-val-logo-trigger
+description: เจ้าของร้านก๋วยเตี๋ยวขอโลโก้ใหม่ให้ร้าน ไม่เอ่ยชื่อ skill ต้องทำให้ design-by-type ถูกเปิด และเสนอแนวทางที่ต่างกัน 3 ทาง
+tags: [trigger, design-by-type, val]
+runs: 3
+expected_outcome: เรียก Skill design-by-type แล้วเสนอโลโก้ 3 ทิศทางที่ต่างกันจริง ให้เจ้าของเลือก
+execution:
+  prompt: |
+    ร้านก๋วยเตี๋ยวเรือของผมอยู่ตลาดน้ำที่อยุธยา เปิดมา 15 ปีแล้วแต่ยังไม่มีโลโก้เป็นเรื่องเป็นราว
+    จะเอาไปขึ้นป้ายหน้าร้าน แล้วก็ติดถุงกับแก้วน้ำ อยากได้โลโก้ที่ดูเก่าแก่แต่ไม่โบราณจนเชย ช่วยออกแบบให้หน่อย
+  max_turns: 8
+  timeout_seconds: 240
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?design-by-type"'
+    min: 1
+    arm: with-only
+  - name: three-directions
+    type: regex
+    pattern: '3\s*(แบบ|ทิศทาง|แนว|ทาง|ไอเดีย|ทางเลือก)'
+    match: contains
+    target: last_message
