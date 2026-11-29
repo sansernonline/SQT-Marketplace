@@ -4,6 +4,7 @@ python scripts/diagrams/build_playbooks.py <โฟลเดอร์ html>
 ได้: <plugin>-pb-<playbook>.html ของทุก playbook ที่ plugin นั้นเป็นเจ้าของ (shared = วาดที่ superuser)
 สีวงกลม = ผู้ลงมือ (หัวหน้าทีม navy · agent น้ำเงิน · ผู้ใช้เขียว · รออนุมัติ = วงกลวงส้ม) · สี plugin อยู่ที่เส้นหลักกับตรา
 จัดหน้าแบบเดียว: รายการบนลงล่าง 1 ขั้นต่อแถว (วง · ชื่อขั้นกับคำอธิบาย · ใครทำและ skill) · เส้นตรงแนวตั้งต่อวง
+ช่อง when · done · phases ใน labels (ภาษาไทย) ใช้ก่อน ไม่มีจึงถอยไปใช้ข้อความในไฟล์
 labels ไม่ครบจำนวนขั้น → ใช้ข้อความจริงตัดสั้นแทน และพิมพ์เตือน
 """
 import glob, json, os, re, sys
@@ -117,7 +118,7 @@ def build(plugin, p, lab):
     for i, (s, short) in enumerate(zip(p["steps"], steps)):
         ph = s.get("phase") or None
         if ph and ph != last_phase:
-            cells.append(f'<div class="phase">ช่วง: {e(clean(ph))}</div>')
+            cells.append(f'<div class="phase">ช่วง: {e(clean(lab.get("phases", {}).get(ph, ph)))}</div>')
         last_phase = ph
         role, d = dot(s, i)
         roles.add(role)
@@ -129,11 +130,11 @@ def build(plugin, p, lab):
             pairs.append((f"s{i-1}", f"s{i}", "main"))
     gates = sum(1 for s in p["steps"] if s["approval"])
     stats = [(len(p["steps"]), "ขั้น")] + ([(gates, "ขั้นรอผู้ใช้อนุมัติ")] if gates else [])
-    body = head(lab.get("short") or p["title"], "ใช้เมื่อ: " + clip(p["when"], 110), plugin,
+    body = head(lab.get("short") or p["title"], "ใช้เมื่อ: " + clip(lab.get("when") or p["when"], 110), plugin,
                 f"playbook-{p['name']}.md", stats)
     body += f'<div class="vlist" style="gap:{24 if len(cells) >= 9 else 32}px">{wires(pairs)}{"".join(cells)}</div>'
     body += (f'<div class="endrow">{kit.dot("pc", "check")}<div class="card" style="flex:1"><span class="pill">จบเมื่อ</span>'
-             f'<div style="margin-top:8px"><span>{e(done_text(p["done"]))}</span></div></div></div>')
+             f'<div style="margin-top:8px"><span>{e(lab.get("done") or done_text(p["done"]))}</span></div></div></div>')
     names = {"core": "หัวหน้าทีม", "agent": "agent", "user": "ผู้ใช้", "gate": "รอผู้ใช้อนุมัติ"}
     for st in p["steps"]:  # บทบาทที่ปรากฏเป็นป้ายก็ต้องมีในคำอธิบาย
         w = st["who"] or {}
