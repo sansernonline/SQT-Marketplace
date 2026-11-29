@@ -3,7 +3,7 @@
   "renamed": {
     "status-report": "superuser",
     "model-scorecard": "superuser",
-    "answer-shape": "lean-reply",
+    "answer-shape": "human-writing",
     "spell-out-abbreviations": "human-writing",
     "translate-th-en": "human-writing",
     "polite-message-th-en": "human-writing",
@@ -33,6 +33,13 @@
     "commit-log": "workspace-rules",
     "temp-file-discipline": "workspace-rules",
     "document-naming": "workspace-rules",
-    "workspace-setup": "workspace-rules"
+    "workspace-setup": "workspace-rules",
+    "lean-reply": "human-writing",
+    "coding-evals": "code-craft",
+    "product-naming": "product-planning",
+    "reference-app-research": "product-planning",
+    "thai-business-setup": "thai-tax",
+    "household-money": "home-upkeep",
+    "narration-th": "video-editing"
   }
 }

@@ -1,6 +1,6 @@
 ---
 name: product-planning
-description: Use for a product roadmap, sprint plan or sprint retrospective
+description: Use for a roadmap, sprint, retro, product name or an app like another
 argument-hint: '<time horizon, e.g. "Q1-Q4 2026", or sprint number or goal>'
 ---
 
@@ -32,3 +32,9 @@ Scoring files: `templates/rice.json` for RICE and `templates/knapsack.json` for 
 - Confidence is a fraction from 0 to 1, never a percentage.
 - A retrospective changes only the retro document and the action items. It does not edit any skill, agent or playbook. Lessons go into the agent team's skills only on a separate order to collect lessons.
 - The sprint plan lists only stories with status Ready from the backlog index.
+
+## Parts
+| When | Open |
+|---|---|
+| Naming a product, shop, app or brand | [parts/product-naming/guide.md](parts/product-naming/guide.md) |
+| Someone wants an app like another app | [parts/reference-app-research/guide.md](parts/reference-app-research/guide.md) |

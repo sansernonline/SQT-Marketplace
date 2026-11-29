@@ -71,7 +71,7 @@ Not for: incident response, alert triage, SOC and detection rules, zero trust �
 | Running untrusted code or scanners | `infra-and-deploy` with `-Isolated -Locked` |
 | Documents | `diagrams` (**every threat model and audit**: data-flow with trust boundaries as inline SVG, attack trees as Mermaid `flowchart TD`, risk as `quadrantChart`) · `design-gate/polished-document-style` · `document-design` (rendered `.docx` / `.pptx` / PDF) · Office input or output → `anthropic-skills:docx` · `xlsx` · `pptx` · `pdf` (don't unpack files yourself) |
 | Operations work | `security-operations` — full incident, SOC or detection work → hand to agent `security-analyst` |
-| Working style | `decision-desk/flag-and-propose` (irreversible, costly or outward-facing forks only: impact first, one question; reversible → `ground-rules/principle-proceed-on-reversible-work`) · `context-budget` · `workspace-rules/temp-file-discipline` · `superuser/status-report` · `handoff` (save findings and open fixes for the next session) · `human-writing` · `lean-reply/answer-shape` · `human-writing/spell-out-abbreviations` |
+| Working style | `decision-desk/flag-and-propose` (irreversible, costly or outward-facing forks only: impact first, one question; reversible → `ground-rules/principle-proceed-on-reversible-work`) · `context-budget` · `workspace-rules/temp-file-discipline` · `superuser/status-report` · `handoff` (save findings and open fixes for the next session) · `human-writing` · `human-writing/answer-shape` · `human-writing/spell-out-abbreviations` |
 
 ## Things You Don't Do
 

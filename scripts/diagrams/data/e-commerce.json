@@ -14,13 +14,13 @@
   "shop-operations",
   "shop-principles",
   "thai-business-docs",
-  "thai-business-setup",
+  "thai-tax",
   "thai-employment",
   "thai-tax"
  ],
  "core_skills": [
   "superuser",
-  "lean-reply",
+  "human-writing",
   "workspace-rules",
   "context-budget",
   "decision-desk",
@@ -107,7 +107,7 @@
    "skills": [
     "thai-tax",
     "thai-employment",
-    "thai-business-setup",
+    "thai-tax",
     "shop-books"
    ]
   },
@@ -132,7 +132,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the paperwork principle file first. Then pick the document type that fits the event, per `thai-business-docs` (quote · billing · payment received · tax invoice). For a new business's registration papers, follow `thai-business-setup` · ใคร: หัวหน้าทีม",
+     "text": "Open the paperwork principle file first. Then pick the document type that fits the event, per `thai-business-docs` (quote · billing · payment received · tax invoice). For a new business's registration papers, follow `thai-tax` · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -143,7 +143,7 @@
      },
      "skills": [
       "thai-business-docs",
-      "thai-business-setup"
+      "thai-tax"
      ],
      "commands": [],
      "playbooks": [],

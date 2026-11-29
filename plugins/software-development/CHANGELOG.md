@@ -1,6 +1,6 @@
 # Changelog — software-development
 
-## Unreleased
+## 4.4.0 — 2026-11-29
 
 - เพิ่ม `incidents-and-monitoring/references/backup-and-restore.md` (RPO/RTO · 3-2-1 · ซ้อม restore) และ `product-planning/references/estimate-and-quote.md` (ประเมินแบบช่วง · fixed price กับ T&M · change request)
 

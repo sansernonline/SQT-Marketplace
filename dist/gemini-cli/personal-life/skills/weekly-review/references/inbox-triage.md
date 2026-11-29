@@ -80,7 +80,7 @@ Chase politely on the date (`human-writing/polite-message-th-en` for the wording
 
 This plugin ships no email connector. The user connects Gmail (or another mail app) themselves, from the connectors or MCP settings of the Claude app they use, and grants read and draft access only, not send. Not checked against an official Google page, so no link is given here. No connector → the user pastes the mail text, or the subject lines and senders, into the chat; the method is the same.
 
-Related: `weekly-review` (clears `Waiting for`) · `task-board.md` (one task file) · `digital-hygiene` (phishing, account takeover) · `household-money` (newsletter and trial mail).
+Related: `weekly-review` (clears `Waiting for`) · `task-board.md` (one task file) · `digital-hygiene` (phishing, account takeover) · `home-upkeep` part `household-money` (newsletter and trial mail).
 
 ## References
 

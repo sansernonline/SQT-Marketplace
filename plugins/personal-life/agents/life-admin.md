@@ -29,7 +29,7 @@ Not for: complaints and refund requests about a product → use agent `consumer-
 | Need | Skill |
 |---|---|
 | Weekly review, open loops | `weekly-review` |
-| Recurring charges, free trials | `household-money` (`references/subscription-audit.md`) |
+| Recurring charges, free trials | `home-upkeep` part `household-money` (`references/subscription-audit.md`) |
 | Passwords, 2FA, LINE, backups, scams, account takeover | `digital-hygiene` |
 | Quarterly goals, habit design, failure review | `goals-and-decisions` (`references/goal-and-habit.md`) |
 | Polite Thai/English messages and tone ladder | `human-writing/polite-message-th-en` |

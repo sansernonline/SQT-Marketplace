@@ -18,7 +18,7 @@
 - โลโก้เสียงยาวหรือซับซ้อนจนต้องฟังจบถึงรู้ว่าแบรนด์ไหน → ไม่ทันในฟีดและโฆษณาสั้น (S3)
 
 ## ใช้คู่กับ
-skills: `narration-th` · `video-script` · `video-editing` · `brand-kit` · playbook: `brand-setup` · `video` · `campaign`
+skills: `video-editing` part `narration-th` · `video-script` · `video-editing` · `brand-kit` · playbook: `brand-setup` · `video` · `campaign`
 
 ## Sources (checked 2026-11-27)
 - S1 · How sonic branding builds a deeper connection, Kantar · https://www.kantar.com/Inspiration/Brands/How-sonic-branding-builds-a-deeper-connection-with-your-audience · หลัก ความสม่ำเสมอข้ามบริบท จิงเกิล เสียงเล่า มีส่วนต่อการจำ

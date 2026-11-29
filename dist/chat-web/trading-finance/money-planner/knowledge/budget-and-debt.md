@@ -437,7 +437,7 @@ Worked example (monthly, single, Bangkok, 2569, salary 35,000): [references/work
 - The goal is not a perfect spreadsheet; it is protecting the payday transfer.
 - If expenses exceed income, say so plainly and cut wants first, never the investment line to zero without saying what it costs long term.
 
-Related (same plugin): `emergency-fund.md`, `debt-payoff.md`, `income-tax-th`, `scam-check` before sending money to any "guaranteed" scheme. If installed: `household-money` (personal-life) to clear forgotten subscriptions.
+Related (same plugin): `emergency-fund.md`, `debt-payoff.md`, `income-tax-th`, `scam-check` before sending money to any "guaranteed" scheme. If installed: `home-upkeep` part `household-money` (personal-life) to clear forgotten subscriptions.
 
 
 ## reference: sources.md

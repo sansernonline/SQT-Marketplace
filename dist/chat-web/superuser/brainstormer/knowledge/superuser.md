@@ -1495,13 +1495,13 @@ Rewritten in our own words, not copied · conflict table · exact produces/consu
 
 Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or when the work crosses into another plugin.
 
-The main document skills (`design-gate/polished-document-style` · `workspace-rules/document-naming` · `human-writing/spell-out-abbreviations` · `human-writing/polite-message-th-en`) live in this core. Design documents, slides, illustrations, and product names (`document-design` · `slide-deck` · `diagrams` · `product-naming`) live in plugin `software-development` · AI images (`image-generation`) in `graphic-design` · meetings (`meeting`) in `personal-life`. If that plugin is not installed, tell the user it exists, then carry on with general knowledge.
+The main document skills (`design-gate/polished-document-style` · `workspace-rules/document-naming` · `human-writing/spell-out-abbreviations` · `human-writing/polite-message-th-en`) live in this core. Design documents, slides, illustrations, and product names (`document-design` · `slide-deck` · `diagrams` · `product-planning` part `product-naming`) live in plugin `software-development` · AI images (`image-generation`) in `graphic-design` · meetings (`meeting`) in `personal-life`. If that plugin is not installed, tell the user it exists, then carry on with general knowledge.
 
 | Situation | Call |
 |---|---|
 | Planning how to do the work (plan first · have another agent check · several agents from different angles · select from a lot · Loop · Graph · Dynamic) | `handoff/agent-patterns` |
 | The user wants a multi-step prompt to paste into chat (have the AI do it and check itself · split work then merge · adjust the plan when new information arrives) | `handoff` part `chat-prompt-workflows` |
-| Writing an answer, report, document, or a label in a diagram | `human-writing` · has options, several numbers, or connected parts → `lean-reply/answer-shape` |
+| Writing an answer, report, document, or a label in a diagram | `human-writing` · has options, several numbers, or connected parts → `human-writing/answer-shape` |
 | The work has repetitive mechanical parts (rename 100 files · compute every row · check every piece) | `ground-rules/principle-build-a-tool-not-handwork` |
 | Giving orders to workers · handing work on · picking up from a previous session · switching models · there is a message in the inbox | `handoff` |
 | About to say done, passed, or fixed | `ground-rules/principle-prove-it-works` |
@@ -1530,10 +1530,10 @@ The main document skills (`design-gate/polished-document-style` · `workspace-ru
 | Writing a temporary file (a data-pull file · a sample · a one-use script) | `workspace-rules/temp-file-discipline` |
 | Starting work in a new folder · the user must type permission for every push · PR · merge, or wants the agent to merge and delete branches itself · `~/.claude/CLAUDE.md` is missing or an old version | `workspace-rules/workspace-setup` (the agent checks and fixes `.gitignore` itself · agent permissions can be added by the agent when the user clearly orders it in chat, otherwise have the user run a single line · a project with no git policy yet: ask once how much to do on its own · the standing rules are run by the user) |
 | Figures in documents (procedures · systems · diagrams) / figures in Markdown files | `diagrams` (plugin `software-development`) |
-| Slides / real images in a web page, slides, or document / naming a product or brand | `slide-deck` (plugin `software-development`) / `image-generation` (plugin `graphic-design`) / `product-naming` (plugin `software-development`) |
+| Slides / real images in a web page, slides, or document / naming a product or brand | `slide-deck` (plugin `software-development`) / `image-generation` (plugin `graphic-design`) / `product-planning` part `product-naming` (plugin `software-development`) |
 | A deck as a single .html file, presented from the browser / already have a .pptx and want an animated .html | `slide-deck`: if a .pptx exists, use its built-in .pptx entry (plugin `software-development`) |
 | Writing a script for a person to speak on camera (influencer clips · reviews · hosts · voiceover) | `video-script` (plugin `graphic-design`): lead visuals or an edited clip with no one speaking → `video-script` |
-| Narration from a script without recording it yourself · editing by command · Thai subtitles as a file | `narration-th` (narration from a script) · `video-editing` (editing) · `video-editing` (plugin `graphic-design`) |
+| Narration from a script without recording it yourself · editing by command · Thai subtitles as a file | `video-editing` part `narration-th` (narration from a script) · `video-editing` (editing) · `video-editing` (plugin `graphic-design`) |
 | Product images for a marketplace · files for a print shop or sign shop · a YouTube clip cover | `marketplace-product-images` · `print-ready-files` · `design-by-type` (plugin `graphic-design`) |
 | Icons in an app that do not match or are not good-looking · app icons · favicon · plugin icons · a pictorial logo mark | `icon-design` (plugin `graphic-design`): for brand icons always ask first for examples the user likes |
 | Fixed deposits, government bonds, corporate bonds · credit bureau · home refinancing · DCA and portfolio rebalancing | `fund-and-bond-picker` · `budget-and-debt` · `portfolio` (plugin `trading-finance`) |

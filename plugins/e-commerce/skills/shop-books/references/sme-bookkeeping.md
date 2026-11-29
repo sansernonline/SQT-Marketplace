@@ -128,7 +128,7 @@ Journal rows: income 18,500 and 4,200 · expenses 1,110, 555, 105, 9,000, 1,200 
 
 ## Related
 
-`cash-flow.md` (forecast from the same journal) · `thai-tax` · `thai-business-docs` · `shop-operations` · `pricing-and-costs` · `thai-employment` · `thai-business-setup`
+`cash-flow.md` (forecast from the same journal) · `thai-tax` · `thai-business-docs` · `shop-operations` · `pricing-and-costs` · `thai-employment` · `thai-tax` part `thai-business-setup`
 
 ## References
 

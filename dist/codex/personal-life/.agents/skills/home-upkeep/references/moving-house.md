@@ -10,7 +10,7 @@ Authorities: กรมการปกครอง (Department of Provincial Admi
 | Here | Elsewhere |
 |---|---|
 | Move-day plan, ทะเบียนบ้าน move, closing and opening utilities, who to tell about the new address, getting a rental deposit back | Whether to move or buy at all → `goals-and-decisions` |
-| | Reading or comparing bills after the move → `household-money` |
+| | Reading or comparing bills after the move → `home-upkeep` part `household-money` |
 | | Inspecting or fixing the new home, contractor quotes → `home-maintenance.md` |
 | | Keeping the papers (ทะเบียนบ้าน, lease, deposit receipts) and their dates → `family-legal` |
 | | Car tax, พ.ร.บ., licence renewal → `vehicle-care.md` · school transfer → `family-care` |

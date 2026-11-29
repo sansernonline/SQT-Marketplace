@@ -20,7 +20,7 @@
 - รันชุดเทสต์และข้อมูลเดิมซ้ำตลอด → จับบั๊กใหม่ไม่ได้ ต้องปรับกรณีและข้อมูล (S1, S2)
 
 ## ใช้คู่กับ
-skills: `test-automation` · `qa-docs` · `coding-evals` · `spec-to-code-loop` · `git-and-review` · playbook: `bug-fix` · `feature` · `ship` · `performance`
+skills: `test-automation` · `qa-docs` · `code-craft` part `coding-evals` · `spec-to-code-loop` · `git-and-review` · playbook: `bug-fix` · `feature` · `ship` · `performance`
 
 ## Sources (checked 2026-11-27)
 - S1 · International Software Testing Qualifications Board (ISTQB) Foundation Level Seven Testing Principles, ASTQB · https://astqb.org/istqb-foundation-level-seven-testing-principles/ · หลัก 1; พลาดบ่อย

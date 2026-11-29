@@ -27,12 +27,12 @@
   "legacy-spec-recovery",
   "mobile-engineering",
   "pdpa-compliance",
-  "product-naming",
+  "product-planning",
   "product-planning",
   "project-bootstrap",
   "project-docs",
   "qa-docs",
-  "reference-app-research",
+  "product-planning",
   "requirements-writing",
   "reverse-engineering",
   "security-audit",
@@ -52,7 +52,7 @@
  ],
  "core_skills": [
   "superuser",
-  "lean-reply",
+  "human-writing",
   "workspace-rules",
   "context-budget",
   "decision-desk",
@@ -67,7 +67,7 @@
  ],
  "commands": [
   "api-design",
-  "coding-evals"
+  "code-craft"
  ],
  "agents": [
   {
@@ -280,7 +280,7 @@
     "superuser",
     "ui-craft",
     "slide-deck",
-    "product-naming",
+    "product-planning",
     "document-design",
     "diagrams"
    ]
@@ -420,8 +420,8 @@
     "slide-deck",
     "requirements-writing",
     "diagrams",
-    "reference-app-research",
-    "product-naming"
+    "product-planning",
+    "product-planning"
    ]
   },
   {
@@ -498,7 +498,7 @@
    "skills": [
     "infra-and-deploy",
     "reverse-engineering",
-    "reference-app-research",
+    "product-planning",
     "superuser",
     "code-craft",
     "security-gate",
@@ -618,7 +618,7 @@
     "git-and-review",
     "slide-deck",
     "project-docs",
-    "product-naming",
+    "product-planning",
     "project-bootstrap"
    ]
   },
@@ -2299,7 +2299,7 @@
     },
     {
      "n": 3,
-     "text": "Do one document at a time in the order of the table in the prompt file, and skip documents that were not ordered. Re-read the previous document's result from disk each time, because the user may have edited it. Place files per `project-docs` (`ref/` read-only · `docs/` · `mockup/` · `qa/` · `assets/` · temporary files in `_to_delete/`), create a folder only when there is real content to put in it, and name files per `workspace-rules/document-naming`. Pick the skill for the document type: `requirements-writing` (BRD · SRS) · `document-design` (designed documents) · `slide-deck` · `product-planning` · `product-naming` · ใคร: `business-analyst` · `system-analyst` · `ux-designer` · `technical-writer` ตัวใหม่ by document type",
+     "text": "Do one document at a time in the order of the table in the prompt file, and skip documents that were not ordered. Re-read the previous document's result from disk each time, because the user may have edited it. Place files per `project-docs` (`ref/` read-only · `docs/` · `mockup/` · `qa/` · `assets/` · temporary files in `_to_delete/`), create a folder only when there is real content to put in it, and name files per `workspace-rules/document-naming`. Pick the skill for the document type: `requirements-writing` (BRD · SRS) · `document-design` (designed documents) · `slide-deck` · `product-planning` · `product-planning` · ใคร: `business-analyst` · `system-analyst` · `ux-designer` · `technical-writer` ตัวใหม่ by document type",
      "sub": [],
      "phase": "",
      "who": {
@@ -2319,7 +2319,7 @@
       "document-design",
       "slide-deck",
       "product-planning",
-      "product-naming"
+      "product-planning"
      ],
      "commands": [],
      "playbooks": [
@@ -3094,7 +3094,7 @@
     },
     {
      "n": 5,
-     "text": "**Blind test** — send 2 fresh subagents on the same task, one with the skill and one without (or with the old version of the skill), then have a 3rd subagent that does not know which result came from which set score them against criteria written beforehand (for a skill about code, take the test tasks from `coding-evals`) (ตัดสินผลตาม `superuser:work-principles` → `references/skill-authoring.md`) · ใคร: `general-purpose` ตัวใหม่ 2 do the task · `reviewer` ตัวใหม่ scores blind",
+     "text": "**Blind test** — send 2 fresh subagents on the same task, one with the skill and one without (or with the old version of the skill), then have a 3rd subagent that does not know which result came from which set score them against criteria written beforehand (for a skill about code, take the test tasks from `code-craft`) (ตัดสินผลตาม `superuser:work-principles` → `references/skill-authoring.md`) · ใคร: `general-purpose` ตัวใหม่ 2 do the task · `reviewer` ตัวใหม่ scores blind",
      "sub": [],
      "phase": "",
      "who": {

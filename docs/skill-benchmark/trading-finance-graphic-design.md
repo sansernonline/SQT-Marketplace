@@ -93,7 +93,7 @@
 | graphic-design | design-by-type | [เครื่อง บางส่วน] ย่อกว้าง 168 px แล้วยังอ่านออก (`SKILL.md:39, 73`) | ย่อได้ด้วยเครื่อง แต่ "อ่านออกไหม" ใช้ OCR ไทยได้เฉพาะข้อความ นอกนั้นคนดู | OCR + คนตัดสิน | ฟรี / คนตัดสิน | ไม่มี | สร้างใหม่ |
 | graphic-design | design-by-type | [รสนิยม] เลือกปกที่ดีสุดจาก 3 แบบด้วยการเทียบเป็นคู่ 2 ครั้งสลับตำแหน่ง (`SKILL.md:40`; `references/thumbnail-pairwise.example.json:1-11`) | ปกที่ชนะเทียบกับ CTR จริงหลังอัปโหลด | ข้อมูล CTR จริง | ต้องรอ log จริง | `thumbnail-pairwise.example.json` | ไม่คุ้ม (ต้องรอข้อมูลจริง) |
 
-สคริปต์ตรวจเครื่องใน graphic-design 12 ตัวใน 8 skill (`brand-kit` · `design-by-type` · `icon-design` ×2 · `line-design` · `narration-th` · `print-ready-files` · `video-editing` ×3) มี self-test ทุกตัว (outguard.py มี 2 จุดอ้างถึง) · skill ที่ตัวเลขชัดแล้วแต่ยังไม่มีตัวตรวจ: `campaign-set` · `design-by-type` · `marketplace-product-images` · `brand-kit` (คอนทราสต์) · `image-generation` · `design-review`
+สคริปต์ตรวจเครื่องใน graphic-design 12 ตัวใน 8 skill (`brand-kit` · `design-by-type` · `icon-design` ×2 · `line-design` · `video-editing` part `narration-th` · `print-ready-files` · `video-editing` ×3) มี self-test ทุกตัว (outguard.py มี 2 จุดอ้างถึง) · skill ที่ตัวเลขชัดแล้วแต่ยังไม่มีตัวตรวจ: `campaign-set` · `design-by-type` · `marketplace-product-images` · `brand-kit` (คอนทราสต์) · `image-generation` · `design-review`
 
 ## จำนวน skill ต่อระดับ (นับตามระดับดีที่สุดที่ skill นั้นมี)
 

@@ -64,7 +64,7 @@ For a formal quotation format see `e-commerce` `thai-business-docs` (if installe
 
 ## Related
 
-`household-money` (spike traced to aircon) · `vehicle-care.md` · `family-legal` · `trading-finance` `budget-and-debt` (if installed) (sinking fund: set aside 1% of house value a year for repairs — a common rule of thumb)
+`home-upkeep` part `household-money` (spike traced to aircon) · `vehicle-care.md` · `family-legal` · `trading-finance` `budget-and-debt` (if installed) (sinking fund: set aside 1% of house value a year for repairs — a common rule of thumb)
 
 ## References
 

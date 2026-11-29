@@ -6,10 +6,10 @@ The trigger table lives only in this file (`superuser` section 3 points here). O
 |---|---|
 | Must understand the code before changing it | [`code-craft`](../../code-craft/SKILL.md) → a 10-line map. If the system is big or has several services, use the `system-analyst` agent (it has Bash to run `git log` · `git blame`) or `Explore`, and say in the request "read-only, do not write or edit files" · `solution-architect` takes only the resulting summary and continues the design |
 | Write or review C# · TypeScript · Python · SQL code | The skill for the stack: [`stack-dotnet`](../../stack-dotnet/SKILL.md) · [`stack-typescript`](../../stack-typescript/SKILL.md) · [`stack-python`](../../stack-python/SKILL.md) · [`stack-sql`](../../stack-sql/SKILL.md) — build · test commands · traps · check-before-sending list |
-| Edit a coding skill or playbook · want to know whether the team really codes better | [`coding-evals`](../../coding-evals/SKILL.md) — self-invocation is turned off (`disable-model-invocation`), so tell the user to run `/coding-evals` themselves · run the same set of jobs before and after and compare scores |
+| Edit a coding skill or playbook · want to know whether the team really codes better | [`code-craft`](../../code-craft/parts/coding-evals/guide.md) — self-invocation is turned off (`disable-model-invocation`), so tell the user to run `/coding-evals` themselves · run the same set of jobs before and after and compare scores |
 | Must understand an app or file with no source code (binary · APK · bundle · undocumented file format) | Agent `reverse-engineer` + skill `reverse-engineering` inside playbook `investigation` — only for things the user has the right to |
 | The user asks for ideas · options · the task is big or unclear | A fresh `brainstormer` agent — 2–3 paths on paper, the team lead chooses · if you want to try several real versions → `handoff/parallel-attempts-pick-best` |
-| Research outside the code (market · competitors · work already done · sample apps) | `research-with-sources/prior-art-review` · [`reference-app-research`](../../reference-app-research/SKILL.md) · (if plugin `superuser` is installed) playbook `research` |
+| Research outside the code (market · competitors · work already done · sample apps) | `research-with-sources/prior-art-review` · [`product-planning`](../../product-planning/parts/reference-app-research/guide.md) · (if plugin `superuser` is installed) playbook `research` |
 | About to ask a person "which one is better" | Do not ask yet. If the answer can be seen by actually running it, use playbook `prototype` instead of asking. For taste or business matters that cannot be tried, put them in "ค้างอยู่" (pending) and carry on with the other parts |
 | About to write code that crosses functions or modules | [`code-craft`](../../code-craft/SKILL.md) — set the data shape before the first line, then use `code-craft` |
 | Multi-step work · similar edits in many places · long work | `ground-rules/principle-small-verifiable-steps` |
@@ -48,7 +48,7 @@ The trigger table lives only in this file (`superuser` section 3 points here). O
 | Must test through a browser, or want to watch an agent click a web page | The virtual browser in [`infra-and-deploy`](../../infra-and-deploy/SKILL.md) (`up -Browser`, watch live at `127.0.0.1:7900`) |
 | Reading many files · long output · must search the whole repo | `context-budget` |
 | Writing temporary files into the user's folder | `workspace-rules/temp-file-discipline` |
-| Write an answer, report, document, or a label in a diagram | `human-writing` · `human-writing/spell-out-abbreviations` · `lean-reply/answer-shape` |
+| Write an answer, report, document, or a label in a diagram | `human-writing` · `human-writing/spell-out-abbreviations` · `human-writing/answer-shape` |
 | Slides · deck · presentation (any file type) | `slide-deck` (the top table chooses .pptx · .html · conversion from .pptx) · do it as a job with `technical-writer` |
 | A BRD · SRS · FSD document set needs its own cover derived from the logo shape or a real mockup | [`document-design` cover section](../../document-design/references/cover-design.md) |
 | Write a commit or open a PR | `git-and-review` |

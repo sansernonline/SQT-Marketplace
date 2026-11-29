@@ -20,7 +20,7 @@
 - ปล่อยไม่ส่งงบการเงินติดต่อกันหลายปี → อาจถูกเพิกถอนทะเบียนร้าง (S20)
 
 ## ใช้คู่กับ
-skills: `thai-business-docs` · `thai-employment` · `thai-tax` · `pdpa-workflow` · `thai-business-setup` · playbook: `business-doc` · `pdpa-setup` · `year-end` · `monthly-close`
+skills: `thai-business-docs` · `thai-employment` · `thai-tax` · `pdpa-workflow` · `thai-tax` part `thai-business-setup` · playbook: `business-doc` · `pdpa-setup` · `year-end` · `monthly-close`
 
 ## Sources (checked 2026-11-27)
 - S1 · ข้อหารือกรมสรรพากร การเก็บรักษาเอกสาร (พ.ร.บ.การบัญชี ม.14, ประมวลรัษฎากร ม.87/3) · https://rd.go.th/25480.html · หลัก 1

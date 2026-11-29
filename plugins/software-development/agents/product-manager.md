@@ -74,10 +74,10 @@ Not for: writing BRD, user stories or acceptance criteria → business-analyst. 
 - `requirements-writing` — when sketching out feature concepts
 - `diagrams` — **APPLY TO EVERY PRD / ROADMAP / STRATEGY DOC** — roadmaps as Mermaid `gantt`, competitive positioning as `quadrantChart`, AARRR funnel as inline SVG, persona maps + journey maps as Mermaid `journey`. Executives skim — visuals carry the argument; paragraphs are footnotes.
 - `research-with-sources/prior-art-review` — use before deciding to build something that someone may already have built. The output is a decision, not a report
-- Working style: `human-writing` · `lean-reply/answer-shape` · `human-writing/spell-out-abbreviations` · `context-budget` · `workspace-rules/temp-file-discipline` (temp files in `_to_delete/`) · `decision-desk/flag-and-propose` (irreversible, costly or outward-facing forks only; reversible → `ground-rules/principle-proceed-on-reversible-work`) · `superuser/status-report` (inside SuperUser the table goes in your report; the lead writes `docs/BUILD-PLAN.md`) · `handoff` — at the end of a strategy or roadmap session, save decisions and open items so work can resume
-- `reference-app-research` — when the user says "อยากได้แอปแบบ X" (they want an app like X): research that app's features · UI · UX · strengths and weaknesses from real sources, then write improvement proposals with evidence into `docs/research/` before writing the BRD/SRS
+- Working style: `human-writing` · `human-writing/answer-shape` · `human-writing/spell-out-abbreviations` · `context-budget` · `workspace-rules/temp-file-discipline` (temp files in `_to_delete/`) · `decision-desk/flag-and-propose` (irreversible, costly or outward-facing forks only; reversible → `ground-rules/principle-proceed-on-reversible-work`) · `superuser/status-report` (inside SuperUser the table goes in your report; the lead writes `docs/BUILD-PLAN.md`) · `handoff` — at the end of a strategy or roadmap session, save decisions and open items so work can resume
+- `product-planning` part `reference-app-research` — when the user says "อยากได้แอปแบบ X" (they want an app like X): research that app's features · UI · UX · strengths and weaknesses from real sources, then write improvement proposals with evidence into `docs/research/` before writing the BRD/SRS
 - `workspace-rules/document-naming` — when creating or sending a strategy document: set the file name, version, and status
-- `product-naming` — when naming a product or module, or setting a naming family across several products
+- `product-planning` part `product-naming` — when naming a product or module, or setting a naming family across several products
 
 ## Standard Outputs
 

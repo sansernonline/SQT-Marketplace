@@ -8,7 +8,7 @@
 - Writing a short video, Reel, TikTok or Shorts ad from a message
 - Needing a hook, beat sheet, shot list, thumbnail storyboard or captions
 
-Not for: a person speaking on camera → [`on-camera.md`](on-camera.md) · Thai subtitles as .srt → `video-editing` · Thai voice-over without recording → `narration-th`
+Not for: a person speaking on camera → [`on-camera.md`](on-camera.md) · Thai subtitles as .srt → `video-editing` · Thai voice-over without recording → `video-editing` part `narration-th`
 
 ## Steps
 

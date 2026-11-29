@@ -18,7 +18,7 @@
 - ไม่มีคำบรรยายเลย หรือใช้คำบรรยายอัตโนมัติโดยไม่ตรวจ → คนปิดเสียงและคนหูไม่ดีตามไม่ได้ (S10, S11)
 
 ## ใช้คู่กับ
-skills: `video-script` · `video-editing` · `narration-th` · `design-by-type` · `brand-kit` · playbook: `video` (เสียง/เพลง/ระดับเสียงดู `audio.md` ในโฟลเดอร์เดียวกัน)
+skills: `video-script` · `video-editing` · `video-editing` part `narration-th` · `design-by-type` · `brand-kit` · playbook: `video` (เสียง/เพลง/ระดับเสียงดู `audio.md` ในโฟลเดอร์เดียวกัน)
 
 ## Sources (checked 2026-11-27)
 - S1 · Measure key moments for audience retention, YouTube Help · https://support.google.com/youtube/answer/1715160 · หลัก ดูส่วน intro (ผู้ชมที่ยังอยู่หลัง 30 วินาที) และให้ชื่อ/ปกตรงเนื้อหา

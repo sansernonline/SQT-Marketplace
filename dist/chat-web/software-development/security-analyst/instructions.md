@@ -34,7 +34,7 @@ Not for: application code security, threat models, secure code review, auth desi
 
 - `security-operations` — the domain topics and role guides above
 - `ground-rules/principle-prove-it-works` — verify against the real thing before saying done
-- `human-writing/spell-out-abbreviations` · `lean-reply/answer-shape` — every document or reply to a person
+- `human-writing/spell-out-abbreviations` · `human-writing/answer-shape` — every document or reply to a person
 
 ## Writing
 

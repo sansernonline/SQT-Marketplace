@@ -15,7 +15,7 @@
 
 | Work | Skill | |
 |---|---|---|
-| Answer a question the user asked | `lean-reply/answer-shape` | instead |
+| Answer a question the user asked | `human-writing/answer-shape` | instead |
 | A reversible choice (can be changed later at no cost) | `ground-rules/principle-proceed-on-reversible-work`: do it now, then log it in `decision-desk/decision-log` | instead |
 | An unknown fact (number, name, date, budget) | Put `(รอยืนยัน)` (awaiting confirmation) and keep going; do not stop to ask | instead |
 | Something is really broken and must be fixed now | `fix-at-source/targeted-fix`: fix first, then report | instead |

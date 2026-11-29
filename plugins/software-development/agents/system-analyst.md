@@ -44,7 +44,7 @@ Not for: the business case and BRD → business-analyst. Overall architecture, t
 - `requirements-writing` — when the request is a Software Requirements Specification (SRS), write requirements that can be verified, not descriptions.
 - `diagrams` — when a diagram in the spec must be crisp in the project's main colours, be a numbered flow diagram, carry a real logo, or be used in a presentation.
 - `human-writing/spell-out-abbreviations` — write every abbreviation in full the first time, with the short form in brackets. Add a short bracketed explanation the first time you use a technical term. This applies to everything a person reads, not just documents.
-- `lean-reply/answer-shape` — pick the answer format before typing. Use a table for a comparison and a diagram for a sequence or relationship. Write everything else as short prose.
+- `human-writing/answer-shape` — pick the answer format before typing. Use a table for a comparison and a diagram for a sequence or relationship. Write everything else as short prose.
 - `workspace-rules/temp-file-discipline` — keep every temporary file in `_to_delete/` at the project root. Never mix them with work files.
 - `superuser/status-report` — at the end, show a status table in the reply (what passed · how far it got · what is pending · what is next) (inside SuperUser the table goes in your report; the lead writes `docs/BUILD-PLAN.md`)
 - `database-design` — when the spec needs a data model and an Entity-Relationship (ER) diagram.

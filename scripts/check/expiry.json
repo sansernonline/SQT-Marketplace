@@ -1,7 +1,7 @@
 {
   "_about": "ข้อเท็จจริงที่หมดอายุตามปฏิทิน · validate-marketplace.mjs เตือนเมื่อเลยวันหรือเหลือไม่ถึง 30 วัน และล้มเมื่อไฟล์ที่อ้างไม่มี · ถึงวันแล้วให้ตรวจแหล่งทางการใหม่ แก้ไฟล์ แล้วลบหรือเลื่อนแถว · date ใช้ ค.ศ. · quote = ข้อความที่ต้องพบในไฟล์ (กันแถวที่อ้างเกินกว่าที่ไฟล์เขียน)",
   "facts": [
-    {"date": "2026-12-31", "file": "plugins/personal-life/skills/household-money/references/household-bills.md", "what": "ค่า Ft 16.23 สตางค์/หน่วย หมดงวด ก.ย.–ธ.ค. 2569 · ตรวจ Ft งวดใหม่ แก้ SKILL.md และ scripts/rates.json", "quote": "16.23 สตางค์/หน่วย"},
+    {"date": "2026-12-31", "file": "plugins/personal-life/skills/home-upkeep/parts/household-money/references/household-bills.md", "what": "ค่า Ft 16.23 สตางค์/หน่วย หมดงวด ก.ย.–ธ.ค. 2569 · ตรวจ Ft งวดใหม่ แก้ SKILL.md และ scripts/rates.json", "quote": "16.23 สตางค์/หน่วย"},
     {"date": "2026-12-31", "file": "plugins/trading-finance/skills/income-tax-th/references/deductions-2569.md", "what": "ลดหย่อนปีภาษี 2569 สิ้นสุด · ทำไฟล์ปีภาษี 2570", "quote": "2569 (income Jan–Dec 2026"},
     {"date": "2027-04-26", "file": "plugins/graphic-design/skills/line-design/references/rich-menu.md", "what": "เพดานของ rich menu API ตรวจทุก 6 เดือน", "quote": "ครั้งหน้า 2027-04-26"},
     {"date": "2027-04-26", "file": "plugins/software-development/skills/design-system/data/looks.csv", "what": "ทบทวน look พาเลต และคู่ฟอนต์ให้ตรงเทรนด์ปัจจุบัน", "quote": "quiet-utility,เครื่องมือเงียบ,quiet utility"},

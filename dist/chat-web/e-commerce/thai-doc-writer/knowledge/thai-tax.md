@@ -1,6 +1,6 @@
 # skill: thai-tax
 
-Use when a Thai business asks about VAT, e-tax invoices, filing or DBD
+Use when starting a Thai business, or for VAT, e-tax, filing or DBD
 
 # thai-tax — which tax to file, when, and how to issue a tax invoice
 
@@ -32,6 +32,11 @@ Other files in this folder: `reporting-and-records.md` and `wht-rates.md`. Scrip
 - Late filing: give the surcharge in outline and name the authority; do not promise a waiver.
 
 Whole job with several steps → playbook [year-end](../superuser/references/playbook-year-end.md) (year-end accounts and returns).
+
+## Parts
+| When | Open |
+|---|---|
+| Starting a Thai business | [parts/thai-business-setup/guide.md](parts/thai-business-setup/guide.md) |
 
 
 ## reference: dbd-annual-filing.md
@@ -70,7 +75,7 @@ Each year end brings 4 deadlines from 2 authorities (DBD and the Revenue Departm
 | บริษัทมหาชนจำกัด | yes (พ.ร.บ.บริษัทมหาชน) | yes | 1 month after AGM | 150 days |
 | Foreign company branch / joint venture | no | no | within 5 months | 150 days |
 
-- Small หจก. with registered capital ≤ 5 M, assets ≤ 30 M and revenue ≤ 30 M may use a **Tax Auditor (TA)** instead of a Certified Public Accountant (CPA, ผู้สอบบัญชีรับอนุญาต) for the audit (same thresholds as `thai-business-setup` section 1, which records a check against the DBD manual on 2026-10-23; not re-verified here — รอยืนยัน).
+- Small หจก. with registered capital ≤ 5 M, assets ≤ 30 M and revenue ≤ 30 M may use a **Tax Auditor (TA)** instead of a Certified Public Accountant (CPA, ผู้สอบบัญชีรับอนุญาต) for the audit (same thresholds as `thai-tax` part `thai-business-setup` section 1, which records a check against the DBD manual on 2026-10-23; not re-verified here — รอยืนยัน).
 
 ## 3. DBD e-Filing
 
@@ -251,7 +256,7 @@ General information, not tax advice: confirm figures at rd.go.th or with a tax a
 ## Use when
 - A Thai individual selling online (Shopee · Lazada · TikTok Shop · LINE · Facebook) asks whether to file, what is owed, 60% deemed vs actual expenses, or when to register VAT.
 
-Not for: payroll or salary → `thai-employment` · VAT filing calendar → `tax-vat-th.md` · company vs sole trader → `thai-business-setup` section 2.
+Not for: payroll or salary → `thai-employment` · VAT filing calendar → `tax-vat-th.md` · company vs sole trader → `thai-tax` part `thai-business-setup` section 2.
 
 ## Steps
 1. **Classify income**: selling goods online as an individual is เงินได้ตามมาตรา 40(8) ประมวลรัษฎากร.
@@ -276,7 +281,7 @@ Not for: payroll or salary → `thai-employment` · VAT filing calendar → `tax
 
 ### Income tax brackets (last checked 2026-10-06)
 
-The one copy of this table; `thai-employment` and `thai-business-setup` link here.
+The one copy of this table; `thai-employment` and `thai-tax` part `thai-business-setup` link here.
 
 | Net income (baht/year) | Rate | Tax on band | Cumulative at top |
 |---|---|---|---|

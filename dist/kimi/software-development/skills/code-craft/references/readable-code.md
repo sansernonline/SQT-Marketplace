@@ -10,7 +10,7 @@
 - A newcomer joins the project and cannot find files
 - The `utils/` folder is starting to become a junk drawer
 
-Not for: writing **less** code → `lazy-coding.md` · repo-level folder structure, README, linter → `project-bootstrap` · correctness, security, testing → `git-and-review` · documentation file names → `workspace-rules/document-naming` · product or brand names → `product-naming`
+Not for: writing **less** code → `lazy-coding.md` · repo-level folder structure, README, linter → `project-bootstrap` · correctness, security, testing → `git-and-review` · documentation file names → `workspace-rules/document-naming` · product or brand names → `product-planning` part `product-naming`
 
 ## Steps
 

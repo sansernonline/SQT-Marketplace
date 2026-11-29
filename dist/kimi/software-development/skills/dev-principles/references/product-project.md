@@ -19,7 +19,7 @@
 - ลอกหน้าจอคู่แข่งทั้งชุด → รับความผิดพลาดของเขามาด้วย และไม่ได้ดีกว่าเขาเลย (S18, S19, S20)
 
 ## ใช้คู่กับ
-skills: `product-planning` · `product-naming` · `reference-app-research` · `requirements-writing` · `project-docs` · playbook: `new-project` · `prototype` · `project-docs`
+skills: `product-planning` · `product-planning` part `product-naming` · `product-planning` part `reference-app-research` · `requirements-writing` · `project-docs` · playbook: `new-project` · `prototype` · `project-docs`
 
 ## Sources (checked 2026-11-27)
 - S1 · The Scrum Guide, Schwaber & Sutherland · https://scrumguides.org/scrum-guide.html · หลัก 3, 5

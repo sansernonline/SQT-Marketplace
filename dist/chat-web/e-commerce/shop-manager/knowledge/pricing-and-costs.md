@@ -119,7 +119,7 @@ CBM = cubic metre (called "คิว" in Thai).
 - Ordering goods from China (1688 · Taobao · a factory) through a freight forwarder, and wanting the cost per unit delivered to the shop
 - Comparing a forwarder's quote for truck versus sea, or an all-in tax package versus paying taxes separately
 
-Do not use when: choosing a business form or registering → `thai-business-setup` · setting selling prices on a platform once the cost is known → `marketplace-fees-pricing.md` · filing monthly VAT and using input tax → `thai-tax`
+Do not use when: choosing a business form or registering → `thai-tax` part `thai-business-setup` · setting selling prices on a platform once the cost is known → `marketplace-fees-pricing.md` · filing monthly VAT and using input tax → `thai-tax`
 
 ## 1 · Formula
 
@@ -193,7 +193,7 @@ These cannot be undone or affect outside people. The agent prepares the informat
 ## 9 · Links to other skills
 
 - Selling price on Shopee Lazada TikTok Shop once the cost is known: `marketplace-fees-pricing.md`
-- Choose a business form, register, and register for VAT: `thai-business-setup`
+- Choose a business form, register, and register for VAT: `thai-tax` part `thai-business-setup`
 - File monthly VAT and input tax: `thai-tax` + agent `tax-helper`
 - Compare domestic shipping: `shipping-compare.md`
 

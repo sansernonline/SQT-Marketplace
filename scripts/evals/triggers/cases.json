@@ -3,7 +3,7 @@
   {"id": "meeting-minutes", "prompt": "สรุปบันทึกการประชุมจาก notes.txt เป็นรายงานการประชุมภาษาไทยให้หน่อย", "expect_all": ["human-writing"], "expect_any": ["meeting"]},
   {"id": "client-email", "prompt": "Write a short email to our client explaining the go-live moves to 15 Nov because the vendor API docs are late.", "expect_all": ["human-writing"], "expect_any": []},
   {"id": "readme", "prompt": "เขียน README.md สั้น ๆ สำหรับสคริปต์รวมยอดขายจาก sales.csv", "expect_all": ["human-writing"], "expect_any": []},
-  {"id": "compare", "prompt": "เปรียบเทียบ PostgreSQL กับ SQL Server สำหรับระบบ ERP ขนาดกลาง ควรเลือกตัวไหน", "expect_all": [], "expect_any": ["lean-reply", "human-writing"]},
+  {"id": "compare", "prompt": "เปรียบเทียบ PostgreSQL กับ SQL Server สำหรับระบบ ERP ขนาดกลาง ควรเลือกตัวไหน", "expect_all": [], "expect_any": ["human-writing", "human-writing"]},
   {"id": "python-code", "prompt": "เขียนสคริปต์ Python อ่าน sales.csv แล้วรวมยอดตามสาขา", "expect_all": [], "expect_any": ["ground-rules", "code-craft", "stack-python", "code-craft"]},
   {"id": "bugfix", "prompt": "ผู้ใช้ล็อกอินไม่ได้หลังเปลี่ยนรหัสผ่าน ช่วยหาสาเหตุแล้วแก้ให้หน่อย", "expect_all": [], "expect_any": ["fix-at-source", "superuser"]},
   {"id": "slides", "prompt": "ทำสไลด์ 5 หน้าสรุปความคืบหน้าโครงการจาก report.docx", "expect_all": [], "expect_any": ["slide-deck", "slide-deck", "pptx"]},

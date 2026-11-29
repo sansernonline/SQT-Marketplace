@@ -11,7 +11,7 @@
   "goals-and-decisions",
   "health-admin",
   "home-upkeep",
-  "household-money",
+  "home-upkeep",
   "job-search",
   "learning-path",
   "life-principles",
@@ -23,7 +23,7 @@
  ],
  "core_skills": [
   "superuser",
-  "lean-reply",
+  "human-writing",
   "workspace-rules",
   "context-budget",
   "decision-desk",
@@ -87,7 +87,7 @@
    "core": false,
    "description": "Use for Thai household bills and upkeep — utilities, repairs, contractor quotes, vehicle tax, พ.ร.บ., renewals.",
    "skills": [
-    "household-money",
+    "home-upkeep",
     "home-upkeep"
    ]
   },
@@ -107,7 +107,7 @@
    "description": "Use for recurring personal admin — weekly reviews, subscription audits, digital safety, goals, habits, polite messages.",
    "skills": [
     "weekly-review",
-    "household-money",
+    "home-upkeep",
     "digital-hygiene",
     "goals-and-decisions",
     "family-legal",
@@ -164,7 +164,7 @@
     },
     {
      "n": 2,
-     "text": "Compare with the 3 months before. If the bill rose by more than 20%, look for the cause per `household-money` (new rate · number of days in the cycle · new appliance · leak) · ใคร: `home-manager` ตัวใหม่",
+     "text": "Compare with the 3 months before. If the bill rose by more than 20%, look for the cause per `home-upkeep` (new rate · number of days in the cycle · new appliance · leak) · ใคร: `home-manager` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -176,7 +176,7 @@
       "raw": "`home-manager` ตัวใหม่"
      },
      "skills": [
-      "household-money"
+      "home-upkeep"
      ],
      "commands": [],
      "playbooks": [],
@@ -2475,7 +2475,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the bank or card statement the user sent, and find the monthly repeat charges using the patterns in `household-money` · ใคร: `life-admin` ตัวใหม่",
+     "text": "Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the bank or card statement the user sent, and find the monthly repeat charges using the patterns in `home-upkeep` · ใคร: `life-admin` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -2487,7 +2487,7 @@
       "raw": "`life-admin` ตัวใหม่"
      },
      "skills": [
-      "household-money"
+      "home-upkeep"
      ],
      "commands": [],
      "playbooks": [],

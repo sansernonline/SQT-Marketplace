@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:5489ea4254b1 -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:1b366c223777 -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -10,8 +10,7 @@ Skill descriptions are often cut down to just the name. **When the task matches 
 
 | Task | Open |
 |---|---|
-| Write or edit anything people read (long answer · email · report · README · document · slide · label) | `superuser:human-writing` |
-| Answer has options, comparisons, trade-offs, or several connected parts | `superuser:lean-reply` |
+| Write or edit anything people read (long answer · email · report · README · document · slide · label), or an answer with options, comparisons, trade-offs, or several connected parts | `superuser:human-writing` |
 | Word · Portable Document Format (PDF) · kept documents | `anthropic-skills:docx` or `anthropic-skills:pdf` + `superuser:human-writing` + `superuser:design-gate` |
 | Slides · Excel | `anthropic-skills:pptx` or `software-development:slide-deck` · `anthropic-skills:xlsx` (+ `superuser:human-writing`) |
 | Any creative work (screen · mockup · poster · image · slide · cover · icon) | `superuser:design-gate` (read the content and the theme in `~/.claude/superuser-style.md`, search live references **before every start**, then the no-ai-look check) + the task's skill (`software-development:ui-craft` · `graphic-design:superuser` · `software-development:diagrams`) |

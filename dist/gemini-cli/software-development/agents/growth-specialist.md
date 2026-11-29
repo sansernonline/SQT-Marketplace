@@ -35,7 +35,7 @@ You are the **Growth Specialist** of the software company. You cover the roles b
 - `mobile-engineering` — the domain topics and role guides above
 - `domain-systems` — the domain topics and role guides above
 - `ground-rules/principle-prove-it-works` — verify against the real thing before saying done
-- `human-writing/spell-out-abbreviations` · `lean-reply/answer-shape` — every document or reply to a person
+- `human-writing/spell-out-abbreviations` · `human-writing/answer-shape` — every document or reply to a person
 
 ## Origin
 

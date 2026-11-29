@@ -1,6 +1,6 @@
 # Changelog — graphic-design
 
-## Unreleased
+## 0.41.0 — 2026-11-29
 
 - `campaign-set/references/ai-disclosure.md`: กติกาติดป้ายเนื้อหาที่ AI สร้างหรือแก้ของ TikTok · YouTube · Meta · LINE พร้อมตารางเมื่อไรต้องติด · เพิ่มข้อใน Ship gate · ข้อกำหนดโฆษณา TikTok และ LINE ยังรอยืนยัน
 

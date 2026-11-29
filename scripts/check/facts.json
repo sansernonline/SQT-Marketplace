@@ -34,7 +34,7 @@
       "files": [
         "plugins/e-commerce/skills/thai-business-docs/references/doc-quotation.md",
         "plugins/e-commerce/skills/thai-tax/references/tax-vat-th.md",
-        "plugins/e-commerce/skills/thai-business-setup/SKILL.md"
+        "plugins/e-commerce/skills/thai-tax/parts/thai-business-setup/guide.md"
       ]
     },
     "deposit-protection": {
@@ -66,7 +66,7 @@
       "files": [
         "plugins/e-commerce/skills/thai-tax/references/seller-tax-basics.md",
         "plugins/trading-finance/skills/income-tax-th/references/deductions-2569.md",
-        "plugins/e-commerce/skills/thai-business-setup/SKILL.md",
+        "plugins/e-commerce/skills/thai-tax/parts/thai-business-setup/guide.md",
         "plugins/trading-finance/skills/income-tax-th/scripts/rates-2569.json"
       ]
     },
@@ -161,12 +161,12 @@
     },
     {
       "old": "`tts-th`",
-      "new": "`narration-th`",
+      "new": "`video-editing`",
       "why": "ผู้ใช้เลือกรวมเข้า video-editing ก่อนออกรุ่น (2026-10-24) แล้วเลือกแยกเป็น skill narration-th เมื่อ 2026-10-28"
     },
     {
       "old": "`video-editing` หัวข้อเสียงบรรยายจากสคริปต์",
-      "new": "`narration-th`",
+      "new": "`video-editing`",
       "why": "ผู้ใช้เลือกแยกเสียงบรรยายจากสคริปต์ออกจาก video-editing เป็น skill ใหม่ · 2026-10-28"
     }
   ],

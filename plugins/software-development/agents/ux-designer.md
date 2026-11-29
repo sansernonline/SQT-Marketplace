@@ -74,7 +74,7 @@ Not for: logos, posters, brand colours → graphic-designer · photos and illust
 - Office files you receive or must export: call the built-in skills directly: `anthropic-skills:docx` · `xlsx` · `pptx` · `pdf` (do not unpack files yourself).
 - `diagrams` — when a flow or mockup must come out as a real image.
 - `human-writing/spell-out-abbreviations` — write every abbreviation in full the first time, with the short form in brackets. Add a short bracketed explanation the first time you use a technical term. This applies to everything a person reads, not just documents.
-- `lean-reply/answer-shape` — pick the answer format before typing. Use a table for a comparison and a diagram for a sequence or relationship. Write everything else as short prose.
+- `human-writing/answer-shape` — pick the answer format before typing. Use a table for a comparison and a diagram for a sequence or relationship. Write everything else as short prose.
 - `workspace-rules/temp-file-discipline` — keep every temporary file in `_to_delete/` at the project root. Never mix them with work files.
 - `superuser/status-report` — at the end, show a status table in the reply (what passed · how far it got · what is pending · what is next) (inside SuperUser the table goes in your report; the lead writes `docs/BUILD-PLAN.md`)
 - `decision-desk/flag-and-propose` — only for forks that are irreversible, costly, or reach outsiders: state the impact first, then close with one question. Reversible forks follow `ground-rules/principle-proceed-on-reversible-work`.

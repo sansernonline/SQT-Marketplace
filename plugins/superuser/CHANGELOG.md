@@ -1,6 +1,6 @@
 # Changelog — superuser
 
-## Unreleased
+## 4.9.0 — 2026-11-29
 
 - เพิ่ม `skill-authoring/references/hooks-and-commands.md` วิธีเขียน hook และ slash command ตามเอกสารทางการ (ตรวจ 2026-11-29) · `learn-loop/repeated-mistakes-to-checks` ชี้มาที่ไฟล์นี้
 

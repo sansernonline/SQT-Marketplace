@@ -12,7 +12,7 @@ Fill the blanks in the template below. Pick the set that matches the kind of wor
 - ชื่องาน: งานส่วนตัว
 - งานนี้คืออะไร: what it covers, and on what cycle
 - กติกา: where the document register file is · the weekly review day · which email plugin to use
-- Example IMPROVEMENTS row: a streaming service moved its cancel button to the website and removed it from the app · evidence: the service's help page + a trial · merge into `household-money` references/cancel-steps.md
+- Example IMPROVEMENTS row: a streaming service moved its cancel button to the website and removed it from the app · evidence: the service's help page + a trial · merge into `home-upkeep` part `household-money` references/cancel-steps.md
 
 **Home and family**
 - ชื่องาน: งานบ้าน

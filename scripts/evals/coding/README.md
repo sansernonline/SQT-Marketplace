@@ -1,7 +1,7 @@
 # scripts/evals/coding — วัดว่าทีมเขียนโค้ดเก่งขึ้นจริงไหม
 
 แก้ skill หรือ agent ที่เกี่ยวกับโค้ดแล้ว → ให้ plugin รุ่นก่อนกับรุ่นหลังทำงานชุดเดียวกัน แล้วเทียบคะแนน
-ต่างจาก `scripts/evals/speed` ตรงที่วัด **คุณภาพ** (เต็ม 10 ต่องาน) ไม่ใช่ความเร็ว · วิธีให้คะแนนอยู่ใน skill `coding-evals` ของ software-development
+ต่างจาก `scripts/evals/speed` ตรงที่วัด **คุณภาพ** (เต็ม 10 ต่องาน) ไม่ใช่ความเร็ว · วิธีให้คะแนนอยู่ใน skill `code-craft` part `coding-evals` ของ software-development
 
 ## วิธีรัน
 

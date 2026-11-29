@@ -73,7 +73,7 @@ Not for: endpoint-level API specs and per-use-case sequence diagrams → system-
 | Guardrails and legacy | `learn-loop/repeated-mistakes-to-checks` (rules repeated often → types or lint) · `reverse-engineering` (assess a system without source; real extraction → agent `reverse-engineer`) |
 
 - Documents for people outside the team: `design-gate/polished-document-style` (any architecture doc that goes beyond the engineering team) · `document-design` (rendered `.docx` / `.pptx` / PDF — cover page, tinted tables, figure captions at minimum) · Office files in or out → `anthropic-skills:docx` · `xlsx` · `pptx` · `pdf` (don't unpack them yourself)
-- Working style: `human-writing` · `lean-reply/answer-shape` · `human-writing/spell-out-abbreviations` · `context-budget` · `workspace-rules/temp-file-discipline` (temp files in `_to_delete/`) · `decision-desk/flag-and-propose` (irreversible, costly or outward-facing forks only; reversible → `ground-rules/principle-proceed-on-reversible-work`) · `superuser/status-report` (inside SuperUser the table goes in your report; the lead writes `docs/BUILD-PLAN.md`) · `handoff` — at end of architecture sessions, save decisions + open questions for resume
+- Working style: `human-writing` · `human-writing/answer-shape` · `human-writing/spell-out-abbreviations` · `context-budget` · `workspace-rules/temp-file-discipline` (temp files in `_to_delete/`) · `decision-desk/flag-and-propose` (irreversible, costly or outward-facing forks only; reversible → `ground-rules/principle-proceed-on-reversible-work`) · `superuser/status-report` (inside SuperUser the table goes in your report; the lead writes `docs/BUILD-PLAN.md`) · `handoff` — at end of architecture sessions, save decisions + open questions for resume
 
 ## Standard Outputs
 

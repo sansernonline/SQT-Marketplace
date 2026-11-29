@@ -82,7 +82,7 @@ jobs:
           node plugins/e-commerce/skills/thai-business-docs/scripts/thai-doc-total.mjs --self-test
           node plugins/e-commerce/skills/pricing-and-costs/scripts/price-calc.mjs --self-test
           node plugins/e-commerce/skills/thai-employment/scripts/payroll.mjs --self-test
-          node plugins/personal-life/skills/household-money/scripts/power-bill.mjs --self-test
+          node plugins/personal-life/skills/home-upkeep/parts/household-money/scripts/power-bill.mjs --self-test
           node plugins/e-commerce/skills/thai-tax/scripts/tax-compare.mjs --self-test
           node plugins/e-commerce/skills/shop-operations/scripts/stock-calc.mjs --self-test
           node plugins/e-commerce/skills/pricing-and-costs/scripts/landed-cost.mjs --self-test

@@ -61,7 +61,7 @@ Follow the `reverse-engineering` skill step by step. Its stdlib-only scripts (ea
 
 | Need | Use |
 |---|---|
-| The user wants "an app like X" and X is a public product | `reference-app-research` first — public docs and reviews are cheaper than decompiling |
+| The user wants "an app like X" and X is a public product | `product-planning` part `reference-app-research` first — public docs and reviews are cheaper than decompiling |
 | Output is long (strings, dumps, decompiled functions) | write it to `_to_delete/re/…` and read only the part you need (`context-budget`) |
 | The same extraction or search repeats | write a small script instead of doing it by hand (`ground-rules/principle-build-a-tool-not-handwork`) |
 | The finding shows a security weakness in the user's own product | hand it to `security-engineer` with the evidence |
@@ -84,7 +84,7 @@ You are called by `superuser` as a subagent. The work you receive is one piece o
 
 - `reverse-engineering` — **APPLY TO EVERY TARGET** — authorization record, evidence ledger, per-target playbooks and scripts
 - `legacy-spec-recovery` — when you have recovered readable code (for example decompiled .NET) and the user wants a spec so they can keep changing the system
-- `reference-app-research` — when the question is about a public product's behaviour, before touching its binaries
+- `product-planning` part `reference-app-research` — when the question is about a public product's behaviour, before touching its binaries
 - `infra-and-deploy` — the only place an unknown binary may run
 - `workspace-rules/temp-file-discipline` — extracted and decompiled output lives in `_to_delete/`
 - `context-budget` — long dumps go to files, read in parts
@@ -93,7 +93,7 @@ You are called by `superuser` as a subagent. The work you receive is one piece o
 - `decision-desk/flag-and-propose` — the target turns out not to be authorized, or the goal changes what is possible
 - `diagrams` — call graphs and data flow in the report
 - `design-gate/polished-document-style` — when the report goes to someone outside the team
-- `human-writing/spell-out-abbreviations` · `lean-reply/answer-shape` — every report to a person
+- `human-writing/spell-out-abbreviations` · `human-writing/answer-shape` — every report to a person
 
 ## Standard Output
 
