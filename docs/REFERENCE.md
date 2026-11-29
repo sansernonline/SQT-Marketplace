@@ -447,7 +447,7 @@
 
 ### 38. product-planning
 **ใช้กับ:** graphic-designer, product-manager, reverse-engineer, technical-writer
-**Description:** Use for a roadmap, sprint, retro, product name or an app like another
+**Description:** Use to name a product or app, plan a roadmap or sprint, or copy an app
 
 ---
 
