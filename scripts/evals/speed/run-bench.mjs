@@ -87,7 +87,8 @@ const AUTO_ALLOW = Boolean(args["auto-allow"]);
 const ALLOWED = ["Read", "Edit", "Write", "Glob", "Grep", "Agent", "Task", "Skill", "TodoWrite",
   ...["npm", "node", "python", "python3", "pytest", "git", "ls", "cat", "cd", "mkdir", "cp", "grep", "head", "tail", "echo"].map((c) => `Bash(${c} *)`)];
 
-const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).trim();
+// core.longpaths: แตกรุ่นเก่าเต็ม repo แล้ว path ใน dist/ เกิน 260 ตัวอักษรบน Windows (2026-11-30: worktree add ล้ม "Filename too long")
+const git = (...a) => execFileSync("git", ["-c", "core.longpaths=true", ...a], { cwd: ROOT, encoding: "utf8" }).trim();
 
 /** โฟลเดอร์ plugin superuser ของรุ่นที่ขอ (โหลดตัวเดียว ไม่มี plugin อื่นปน)
  *  worktree = ใช้ไฟล์ในโฟลเดอร์ตอนนี้ · git ref = แตกออกมาที่ _to_delete/bench/src-<ชื่อ>/ */
