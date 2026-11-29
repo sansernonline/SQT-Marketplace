@@ -11,7 +11,7 @@ const sec = (iso) => Date.parse(iso) / 1000;
 const input = {
   session_id: "0a0d4022-e3b6", model: { id: "claude-opus-5-5", display_name: "Opus 5.5" }, effort: { level: "high" },
   workspace: { current_dir: "C:/w/Quanton", project_dir: "C:/w/Quanton" },
-  context_window: { used_percentage: 34.4 },
+  context_window: { used_percentage: 34.4, context_window_size: 200000 },
   rate_limits: { five_hour: { used_percentage: 7, resets_at: sec("2026-11-28T20:50:00Z") }, seven_day: { used_percentage: 96, resets_at: sec("2026-11-28T20:00:00Z") } },
   cost: { total_cost_usd: 1.25, total_duration_ms: 1800000, total_lines_added: 40, total_lines_removed: 3 },
 };
@@ -20,7 +20,12 @@ const run = (id, extra = {}) => ({ ts: "2026-11-28T23:38:00+07:00", session: "0a
 
 test("บรรทัด 1 ครบทุกช่อง และเวลารีเซ็ตเป็นเวลาไทย", () => {
   const out = plain(render(input, { now, branch: { name: "main", dirty: true } }));
-  assert.equal(out, "Opus 5.5 (high) · Quanton · main* · บริบท 34% · 5 ชม. 7% รีเซ็ต 03:50 · สัปดาห์ 96% รีเซ็ต 03:00");
+  assert.equal(out, "Opus 5.5 (high) · Quanton · main* · context 34% (69k/200k) · 5 ชม. 7% รีเซ็ต 03:50 · สัปดาห์ 96% รีเซ็ต 03:00");
+});
+
+test("context: ไม่มีขนาดหน้าต่างแสดงแค่ % · หน้าต่าง 1M แสดงเป็น M", () => {
+  assert.equal(plain(render({ context_window: { used_percentage: 10 } }, { now })), "context 10%");
+  assert.equal(plain(render({ context_window: { used_percentage: 25, context_window_size: 1000000 } }, { now })), "context 25% (250k/1M)");
 });
 
 test("โควตา ≥ 90% เป็นสีแดง · 70–89% เหลือง", () => {
@@ -56,7 +61,7 @@ test("เกิน 3 งานแสดง +N", () => {
 
 test("snapshot มีช่องคงที่ให้ dashboard", () => {
   const s = snapshot(input, { now, workers: [], branch: { name: "main", dirty: false } });
-  assert.deepEqual(Object.keys(s), ["ts", "session", "project", "branch", "model", "effort", "context_pct", "five_hour", "week", "cost_usd", "duration_min", "lines_added", "lines_removed", "workers"]);
+  assert.deepEqual(Object.keys(s), ["ts", "session", "project", "branch", "model", "effort", "context_pct", "context_tokens", "context_size", "five_hour", "week", "cost_usd", "duration_min", "lines_added", "lines_removed", "workers"]);
   assert.equal(s.session, "0a0d4022");
   assert.equal(s.project, "Quanton");                       // ชื่อโฟลเดอร์ ไม่ใช่ path เต็ม
   assert.deepEqual(s.week, { used: 96, reset: "2026-11-28T20:00:00.000Z" });

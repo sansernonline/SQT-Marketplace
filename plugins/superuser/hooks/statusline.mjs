@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // status line (แถบล่างของ Claude Code) ของ superuser
-//   บรรทัด 1: model (effort) · โฟลเดอร์ · branch git · บริบทแชต % · โควตา 5 ชม. / สัปดาห์ % + เวลารีเซ็ต
+//   บรรทัด 1: model (effort) · โฟลเดอร์ · branch git · context % (token ที่ใช้/ขนาด) · โควตา 5 ชม. / สัปดาห์ % + เวลารีเซ็ต
 //   บรรทัด 2: งานเบื้องหลังที่ยังไม่ส่งผลกลับ (ชื่องาน · เวลาที่ผ่านไป) — มีเมื่อมีงานค้างเท่านั้น
 // และทำ 2 อย่างเบื้องหลัง:
 //   - จดโควตาลง ~/.claude/superuser/quota/<บัญชี>.json ให้ด่านโควตาของ hook และ plan.mjs (แทน quota.mjs record)
@@ -27,6 +27,13 @@ export const fmtMin = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); r
 // สีตามระดับ: < 70 ปกติ · 70–89 เหลือง · ≥ 90 แดง
 const tint = (pct, s) => (pct >= 90 ? `\x1b[31m${s}\x1b[0m` : pct >= 70 ? `\x1b[33m${s}\x1b[0m` : s);
 const num = (x) => (x == null || Number.isNaN(Number(x)) ? null : Number(x));
+// 68400 → "68k" · 1000000 → "1M"
+export const fmtK = (n) => (n >= 1e6 ? `${Math.round(n / 1e5) / 10}M` : `${Math.round(n / 1000)}k`);
+// token ที่แชตใช้อยู่ = % × ขนาดหน้าต่าง (ค่าเดียวกับที่ % มาจาก) · ไม่มีขนาด = null
+export function contextTokens(input) {
+  const pct = num(input.context_window?.used_percentage), size = num(input.context_window?.context_window_size);
+  return pct != null && size ? { used: Math.round((pct / 100) * size), size } : { used: null, size: null };
+}
 
 // โฟลเดอร์ทีมของโปรเจกต์ (.claude/superuser) · ไม่มี → โฟลเดอร์กลาง ~/.claude/superuser (ที่เดียวกับ hook)
 export function teamDirFor(project, home = homedir()) {
@@ -79,7 +86,10 @@ export function render(input, { now = Date.now(), workers = [], branch = null } 
   if (dir) parts.push(dir);
   if (branch) parts.push(`${branch.name}${branch.dirty ? "*" : ""}`);
   const ctx = num(input.context_window?.used_percentage);
-  if (ctx != null) parts.push(tint(ctx, `บริบท ${Math.round(ctx)}%`));
+  if (ctx != null) {
+    const { used, size } = contextTokens(input);
+    parts.push(tint(ctx, `context ${Math.round(ctx)}%${used != null ? ` (${fmtK(used)}/${fmtK(size)})` : ""}`));
+  }
   for (const [label, w] of [["5 ชม.", input.rate_limits?.five_hour], ["สัปดาห์", input.rate_limits?.seven_day]]) {
     const used = num(w?.used_percentage);
     if (used == null) continue;
@@ -106,6 +116,8 @@ export function snapshot(input, { now = Date.now(), workers = [], branch = null 
     model: input.model?.id ?? null,
     effort: input.effort?.level ?? null,
     context_pct: num(input.context_window?.used_percentage),
+    context_tokens: contextTokens(input).used,
+    context_size: contextTokens(input).size,
     five_hour: win(input.rate_limits?.five_hour),
     week: win(input.rate_limits?.seven_day),
     cost_usd: num(input.cost?.total_cost_usd),            // ราคาตามรายการที่ Claude Code คิดเอง ไม่ใช่ยอดเรียกเก็บของแผนรายเดือน
