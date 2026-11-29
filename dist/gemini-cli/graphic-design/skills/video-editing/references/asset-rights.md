@@ -37,6 +37,8 @@ Creative Commons lets owners give set permissions. Read the element letters befo
 | CC BY-ND | Yes | Yes | No, copy and share unchanged only |
 | CC BY-NC | Yes | No | Yes |
 | CC BY-NC-SA | Yes | No | Yes, same-licence sharing |
+| CC BY-NC-ND | Yes | No | No, copy and share unchanged only |
+| CC0 (public domain dedication) | No | Yes | Yes |
 
 Source for the table: Creative Commons licence page (viewed 2026-11-29). For a shop or ad, "NC" (noncommercial) means do not use it. "ND" means no trimming, mixing under a voice-over, or cropping. When the credit is required, write it as the owner asks (title, author, link, licence) in the description or caption.
 
@@ -49,7 +51,7 @@ Source for the table: Creative Commons licence page (viewed 2026-11-29). For a s
 
 ## 5 · Fonts
 
-Fonts are software with a licence. Use Google Fonts under the SIL Open Font License, or a font you bought with a licence that covers the use (screen, video, print, ad). The font table and the question of embedding or printing are in `print-ready-files` `references/print-specs.md`. For video, remember that burned-in text counts as use of the font in a published file: keep the licence text with the project.
+Fonts are software with a licence. Use a Google Fonts family under the licence shown on its own page (most are SIL Open Font License; some are Apache 2.0 or the Ubuntu Font Licence), or a font you bought with a licence that covers the use (screen, video, print, ad). The font table and the question of embedding or printing are in `print-ready-files` `references/print-specs.md`. For video, remember that burned-in text counts as use of the font in a published file: keep the licence text with the project.
 
 ## 6 · Evidence folder
 

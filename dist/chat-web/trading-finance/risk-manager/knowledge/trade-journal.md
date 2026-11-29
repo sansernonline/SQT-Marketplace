@@ -193,7 +193,7 @@ Leave these out of the journal, but keep the original report file for tax and br
 - `balance` rows: deposits and withdrawals
 - `credit` rows: broker bonus or credit
 - swap or commission charged as a separate daily row (some brokers): add it to the trade it belongs to, by symbol and date
-- dividend or interest adjustments on CFD shares: add to the trade's `costs_baht` as a negative cost, and say so in `notes`
+- dividend or interest adjustments on CFD shares: add to the trade's `costs_baht` with the sign the report shows (a long position is usually credited, so a negative cost; a short position is usually charged, so a positive cost), and say so in `notes`
 
 ## 5 · R-multiple for lots
 
