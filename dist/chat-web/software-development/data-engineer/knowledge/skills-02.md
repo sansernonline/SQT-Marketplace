@@ -15,6 +15,7 @@ Use when writing, changing or reviewing code, simple and readable
 | Changing code you have not read yet | [`references/code-orientation.md`](references/code-orientation.md) |
 | A small edit to shared code, "what else does this touch?" | [`references/blast-radius.md`](references/blast-radius.md) |
 | "Clean up duplicates or dead code" | [`references/code-gardener.md`](references/code-gardener.md) |
+| "Tech debt", a deliberate shortcut, "what do we fix between features?" | [`references/tech-debt-register.md`](references/tech-debt-register.md) |
 | Logic that crosses functions or modules, many `if`s | [`references/principle-data-shape-first.md`](references/principle-data-shape-first.md) |
 | Replacing an API, table or component | [`references/principle-replace-then-delete.md`](references/principle-replace-then-delete.md) |
 | Code that may run twice or stop halfway, retries | [`references/principle-safe-to-rerun.md`](references/principle-safe-to-rerun.md) |
@@ -484,6 +485,67 @@ Open when deciding where code, config, constants and tests live. Lazy cuts how m
 - Test: can a tired teammate opening the repo cold guess which file holds a behaviour in 30 seconds? If not, the structure is missing, not too complex.
 
 
+## reference: tech-debt-register.md
+
+# Tech debt register — write the debt down, price it, decide once
+
+Use when: "tech debt" · "we should refactor this someday" · planning what to fix between features · a shortcut was taken on purpose · the gardener's notes need a decision
+
+## 1 · What counts as debt
+
+A known shortcut or flaw that makes later changes slower or riskier. It is not a bug (broken now → playbook `bug-fix`) and not a wish for new features. If nobody has felt it cost anything, it may only be taste: write it, but mark the cost "ยังไม่รู้".
+
+## 2 · The register file — `docs/TECH-DEBT.md`
+
+This is a template the agent writes into the user's repo, so its text stays Thai. Append new rows and never edit old text; close a row by changing its status.
+
+```markdown
+| รหัส | ไฟล์/ส่วนที่เกี่ยว | ปัญหา | ต้นทุนที่เกิดทุกครั้ง | ความเสี่ยงถ้าไม่แก้ | ขนาดงานแก้ | เจ้าของ | ตัดสินใจ | วันทบทวน | สถานะ |
+```
+
+| Column | How to fill |
+|---|---|
+| ต้นทุนที่เกิดทุกครั้ง (cost of delay) | Say it in time or events: "adds about 1 day to every report change", "2 support tickets a month". If no number is known, write what is counted, not a guess |
+| ความเสี่ยงถ้าไม่แก้ (risk if left) | Data loss, outage, security hole, cannot upgrade. Rate `สูง · กลาง · ต่ำ` |
+| ขนาดงานแก้ (fix size) | `S` under half a day · `M` 1 to 3 days · `L` more (our scale; re-estimate when picked up) |
+| ตัดสินใจ (decision) | Exactly one of the 3 decisions below |
+| วันทบทวน (review date) | A date on every row, so "accept" never means "forget" |
+
+## 3 · The 3 decisions
+
+| Decision | When | What happens |
+|---|---|---|
+| **Pay now** | Risk is high, or the cost hits every week, or it blocks the next feature | Make it a task with an owner; run it as playbook `refactor` |
+| **Pay with a feature** | The debt sits in code the next feature must touch anyway | Put the fix in that feature's task; the PR says so; no separate trip |
+| **Accept** | Rarely touched, low risk, the fix costs more than it saves | Write the reason and a review date; if risk is above `ต่ำ` the user sees it and agrees (record in `decision-desk/decision-log`) |
+
+## 4 · Order the list
+
+1. Sort by risk first, then by cost of delay divided by fix size (high cost, small fix first).
+2. Debt in a file changed in the last 30 days (`git log --since`) moves up; debt in code nobody touches moves down.
+3. A security-related row goes to `security-gate`, not through this ordering.
+
+## 5 · Keep it paid down — maintenance share
+
+Set aside a fixed share of each sprint or week for register items, so debt work is not done only "when there is time". Starting point: about 1 day in 5 for a small team (our default, not from a source). After 3 sprints, adjust by how many rows closed. Report at the end of each round: rows opened · closed · accepted · the oldest open row.
+
+## 6 · Use with code-gardener
+
+[`code-gardener.md`](code-gardener.md) notes what it sees in `docs/GARDEN.md` and does not prune. When a gardener theme is reviewed ("ทบทวนแล้ว") and the decision is anything other than "ignore", copy one row into the register and cite the GARDEN line. GARDEN is the log of sightings; the register is the log of decisions. Do not keep the same item open in both.
+
+## 7 · Rules
+
+- A shortcut taken on purpose gets a row the same day, and a `TODO(TD-<รหัส>)` comment at the spot. Otherwise do not take the shortcut.
+- Never close a row without a PR link or a decision note.
+- A debt row is not a reason to widen the current task ([`lazy-coding.md`](lazy-coding.md)).
+
+## Sources
+
+- Our own template; the row format follows the gardener log in [`code-gardener.md`](code-gardener.md).
+- SWEBOK v4, Software Maintenance chapter: not opened, computer.org blocked (รอยืนยัน · agent: เปิด PDF SWEBOK v4 บท Maintenance).
+- The 1-day-in-5 share and the S/M/L scale are our defaults (รอยืนยัน · ผู้ใช้: ปรับตามทีมจริง).
+
+
 ---
 
 # skill: security-gate
@@ -505,6 +567,7 @@ For a whole-codebase audit or a handover, use `security-audit`. For an in-depth 
 | "Write secure code", "is this input safe?", reviewing a diff for security basics | [`references/principle-secure-by-default.md`](references/principle-secure-by-default.md) |
 | A mobile app or an app with no server | [`references/mobile.md`](references/mobile.md) and [`references/android.md`](references/android.md) |
 | A web app or API that must pass OWASP Top 10 | [`references/owasp-top10.md`](references/owasp-top10.md) |
+| Adding a dependency, "can we use this library commercially?", licence list or SBOM for a customer | [`references/license-check.md`](references/license-check.md) |
 
 ## Steps
 
@@ -631,6 +694,74 @@ Automatic route: turn on **Renovate** or **Dependabot** to file PRs in the order
 - `CHANGELOG.md` under the heading Security: package · from → to · vulnerability ID (CVE or GHSA) · 1 line on whether we reach that vulnerability
 - Entries with an accepted risk or an override in the lockfile → `decision-desk/decision-log` with the date to come back and look
 - That round's gate report (`qa/security/<วัน>-gate.md`) points to the CHANGELOG instead of writing it again
+
+
+## reference: license-check.md
+
+# Licence check — can we ship this dependency inside a closed commercial product?
+
+Use when: adding a dependency · before handover to a customer · the customer or contract asks for a list of open-source licences · building an SBOM (software bill of materials) · someone says "it is on GitHub so it is free to use"
+
+This is an engineering check, not legal advice. When a licence is unclear or the policy below says "ask", the user decides and may involve a lawyer (`รออนุมัติ`).
+
+## 1 · Find the licence of every dependency
+
+1. List direct and transitive dependencies from the lockfile (same lockfile rule as [`dependency-updates.md`](dependency-updates.md)).
+2. Read the licence as an SPDX identifier (short standard name such as `MIT`, `Apache-2.0`, `AGPL-3.0-only`). The SPDX License List gives each licence one short identifier, so scanners and humans use the same word.
+3. Tools that read lockfiles and print licences:
+
+| Stack | Command (check the flags on your version) |
+|---|---|
+| Node | `npx license-checker --production --summary` |
+| Python | `pip-licenses --format=markdown` |
+| .NET | `dotnet-project-licenses -i .` |
+| Every stack | `trivy fs --scanners license .` or `syft . -o spdx-json` |
+
+4. Anything with no licence, `UNKNOWN`, `NOASSERTION` or a custom text → treat as "ask" (section 3). No licence means all rights reserved, so we may not use it.
+
+## 2 · Copyleft versus permissive — what changes for a closed product
+
+| Group | Examples (SPDX id) | What it asks of us | Default policy for closed commercial code |
+|---|---|---|---|
+| Permissive | `MIT` · `BSD-2-Clause` · `BSD-3-Clause` · `Apache-2.0` · `ISC` | Keep the copyright and licence text; `Apache-2.0` also asks to keep NOTICE text and gives a patent grant | Allowed |
+| Weak copyleft | `LGPL-3.0-only` · `MPL-2.0` · `EPL-2.0` | Changes to that library or file must stay open; our own code may stay closed if we only use it as intended (for LGPL, dynamic linking and letting the user relink) | Allowed if used unmodified or as a separate component; ask if we change it or link statically |
+| Strong copyleft | `GPL-2.0-only` · `GPL-3.0-only` | Distributing a work that includes it can require the whole work under the GPL | Do not ship inside a closed product; fine as a separate tool we only run |
+| Network copyleft | `AGPL-3.0-only` · `SSPL-1.0` | AGPL section 13: if you modify the program, users who interact with it over a network must be offered the source of your version | Forbidden in anything we host or deliver; ask the user first |
+| Non-commercial or custom | `CC-BY-NC-*` · "free for personal use" · source-available licences | Usually bans commercial use | Forbidden until a lawyer reads it |
+
+Notes that change the answer:
+- A dependency used only at development time (test runner, linter, build tool) that is not shipped rarely creates a duty; record it but do not block.
+- "We only run it on our server" does not remove the duty for AGPL when users reach it over the network.
+- Check the licence per version; some projects change licence between releases.
+- A dual-licensed package (`MIT OR GPL-2.0-only`) lets us pick the permissive side; write which one we chose.
+
+## 3 · Decision per dependency
+
+| Result | Action |
+|---|---|
+| Allowed | Add to the licence list and the notices file |
+| Ask | Stop adding it; put the question in `รออนุมัติ` with the package, version, licence, and how it is used (linked, modified, separate process) |
+| Forbidden | Find a replacement, or write the feature ourselves; record the choice in `decision-desk/decision-log` |
+
+## 4 · Records to keep
+
+- **Licence field in the SBOM.** In SPDX each package has a declared licence (what the authors state; do not fill it from a third-party repository) and a concluded licence (what we conclude governs it). Use a valid SPDX expression, `NONE` when there is no licence, or `NOASSERTION` when we cannot say, and explain `NOASSERTION` in the comments field. CycloneDX carries the same information in its `licenses` field. Generate with `syft` or `trivy` and commit the file at each release.
+- **Notices file** `THIRD-PARTY-NOTICES.md` (or the format the licence asks for): package · version · licence id · copyright line · link to the licence text. Ship it with the product when any licence in the list asks to keep notices (MIT, BSD, Apache-2.0 all do).
+- **Policy file** `docs/LICENSE-POLICY.md`: the table in section 2 as the project accepts it, plus the date the user agreed.
+- Re-run the scan whenever the lockfile changes; make it a CI step that fails on "Forbidden" ids.
+
+## 5 · Handover
+
+The handover pack (`qa-docs/references/uat-and-handover.md`) includes the licence list and the notices file. If the customer's contract has its own licence rules, those win over this default table.
+
+## Sources
+
+- [SPDX License List](https://spdx.org/licenses/) (identifiers; list version 3.29.0 dated 2026-09-16 on the page) · viewed 2026-11-29
+- [SPDX Specification 2.3.1, package information (concluded licence 7.13, declared licence 7.15)](https://spdx.github.io/spdx-spec/v2.3.1/package-information/) · viewed 2026-11-29
+- [OSI — AGPL-3.0 text, section 13 Remote Network Interaction](https://opensource.org/license/agpl-v3) · viewed 2026-11-29
+- [OSI — LGPL-3.0 text, Combined Works](https://opensource.org/license/lgpl-3-0) · [MPL-2.0 text, Larger Work](https://opensource.org/license/mpl-2-0) · [MIT text](https://opensource.org/license/mit) · viewed 2026-11-29
+- [OSI — Open Source Definition](https://opensource.org/osd) (open source still has licence terms; "free of charge" is not a licence) · viewed 2026-11-29
+- The GNU licence pages (gnu.org) returned 403, so GPL strong-copyleft wording is taken from common practice, not an opened page (รอยืนยัน · agent: เปิด gnu.org GPL-3.0 section 5 และ GPL FAQ). Tool command flags (รอยืนยัน · agent: ตรวจ `--help` ของแต่ละตัว)
 
 
 ## reference: mobile.md

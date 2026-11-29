@@ -13,6 +13,7 @@ Two modes: **1 Log a trade** (entry, exit, read) and **2 Review** (weekly or mon
 | Other job | Open |
 |---|---|
 | Practising on paper, or a staged technique course with level gates before real money | [parts/trade-practice/guide.md](parts/trade-practice/guide.md) |
+| Turning an MT4 or MT5 account history export into journal rows | [references/mt-statement-import.md](references/mt-statement-import.md) |
 | Picking or checking a copy-trade signal (MQL5 Signals), its setup, costs and weekly exit check · say the legal box first when real money will leave Thailand | [parts/copy-trade-check/guide.md](parts/copy-trade-check/guide.md) |
 
 ## Mode 1 · Log a trade

@@ -70,3 +70,4 @@ Every row in this table comes from the platform's official page, but there are n
 
 - [`references/sources.md`](references/sources.md) — open when looking up live marketplace image rules (official pages, Lazada gap)
 - [`references/worked-example.md`](references/worked-example.md) — open to see a full 3-platform ceramic-mug run
+- [`references/shoot-brief.md`](references/shoot-brief.md) — open before the owner shoots the product: shot list, angles, light, background, export

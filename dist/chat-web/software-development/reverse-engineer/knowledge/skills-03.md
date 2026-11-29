@@ -1354,6 +1354,51 @@ Main skills: the project's app-checking skill (`test-automation`) · `ui-craft` 
 Every pair has a latest comparison image, and every remaining difference has a reason attached
 
 
+## reference: playbook-vulnerability-response.md
+
+# playbook · vulnerability-response — a known vulnerability arrived: judge it, fix it, ship it, tell people
+
+Use when: a dependabot or scanner alert · a new CVE (Common Vulnerabilities and Exposures entry) in a package we use · a researcher or customer reports a hole in our code · `security-gate` or `security-audit` found a confirmed finding (if production is already being attacked or data may have leaked → `incident` first)
+Main principles: [`dev-principles`](../../dev-principles/SKILL.md) · [`references/security.md`](../../dev-principles/references/security.md) · [`references/operations.md`](../../dev-principles/references/operations.md)
+Main skills: [`security-gate`](../../security-gate/SKILL.md) (`references/dependency-updates.md`) · `security-audit` · `cicd-and-release` · `pdpa-compliance` · `decision-desk/decision-log`
+
+> Every production change waits for a named person's approval (same rule as `incident`). Do not publish details of an unfixed hole in a public issue or chat. The agent does not decide to accept a risk; the user does.
+
+## ขั้นตอน · Steps (copy into the todo as written)
+
+1. Open [`references/security.md`](../../dev-principles/references/security.md) first. Write one status note `docs/security/<YYYY-MM-DD>-<id>.md`: where it came from, the CVE or advisory id, package and version or file, who may read the note, and the time it was learned · keep reports private · ใคร: หัวหน้าทีม
+2. **Is it real and does it reach us?** Confirm the version we actually run (lockfile, not the manifest), read the advisory, and answer the 3 questions of `security-gate/references/dependency-updates.md` section 2: is the vulnerable function called, can outside input reach it, is it direct or transitive. For a hole in our own code, reproduce it in a copy, never in production · ใคร: `security-engineer` ตัวใหม่
+3. **Score it.** Record the CVSS (Common Vulnerability Scoring System) base score and vector from the advisory (v4.0 scale: None 0.0 · Low 0.1–3.9 · Medium 4.0–6.9 · High 7.0–8.9 · Critical 9.0–10.0; v3.1 uses the same ranges). The base score measures the flaw, not our risk. Adjust for our case with the Threat part (is exploit code public or is it being used in the wild) and the Environmental part (is it exposed to the internet, does the data matter, do we have a mitigation), and write the final level and the reason. For a hole in our own code with no published score, score it yourself and say so · ใคร: `security-engineer` ตัวใหม่
+4. **Set the deadline by the final level** (our default, adjust to the contract or SLA) · Critical or actively exploited: start now, fix within 24 hours, workaround first if no fix exists · High: within 7 days · Medium: next planned release, at most 30 days · Low: next dependency update round. A hole that does not reach us may be downgraded only with the reason written · ใคร: หัวหน้าทีม
+5. **Contain while you fix** if the deadline is short or no fix exists: turn the feature off by flag, block the input path, or add a validation or WAF (web application firewall) rule. A filter is a temporary mitigation only if it blocks every affected path; test with variants of the payload. Prepare the production change under "รออนุมัติ" · ใคร: `devops-engineer` ตัวใหม่ · approval: the on-call person
+6. **Fix.** Dependency: update to the fixed version (patch → minor → major, one major per PR, per `dependency-updates.md` section 3); if the fix is only in a new major or a parent pins it, use an override or replacement and note when to remove it. Our own code: write a test that fails because of the hole first, then fix the root cause, per playbook [`bug-fix`](playbook-bug-fix.md) steps 2–8 · ใคร: `developer` ตัวใหม่
+7. **Prove it.** Re-run the whole test set and the scanner; the entry must be gone. Send the original attack input again in a sandbox and see it fail. Check for the same pattern elsewhere in the code · ใคร: `qa-tester` ตัวใหม่
+8. **Draft the notices.** Customers who run the affected version: a short advisory with what is affected, which versions are fixed, the workaround, and when it was fixed, with no exploit code. Reporter: acknowledgement, the timeline, and credit if they agree. Upstream maintainer: a report if we found the hole and nobody has. Write the `CHANGELOG.md` entry under Security (package · from → to · CVE or GHSA id · whether we were reachable) · ใคร: `technical-writer` ตัวใหม่
+9. **Check (ตรวจ)** with an independent pair of eyes: right version in the lockfile · no new finding · the test proves the hole · the advisory is accurate · no secret or exploit detail in the repo, PR text or notices (ตัดสินผลตาม [`references/security.md`](../../dev-principles/references/security.md)) · fail → fix → recheck · ใคร: `reviewer` ตัวใหม่
+10. **Release and tell people.** Release through playbook [`ship`](playbook-ship.md), with a hotfix branch for Critical and High. If a live system was already hit or data may have leaked, switch to playbook [`incident`](playbook-incident.md) and start the 72-hour personal-data clock if it applies (`pdpa-compliance`). Send the notices only after the fix is live and the user allows it. Close the status note with the timeline, final level, fix and who was told; record anything accepted instead of fixed in `decision-desk/decision-log` with a review date; add the missing check to CI (scanner step, test) so it does not return; then finish with `superuser/status-report` · ใคร: หัวหน้าทีม (ส่งประกาศ: ผู้ใช้ ใน "รออนุมัติ")
+
+## Common excuses — read before skipping a step
+
+| Excuse | Reality |
+|---|---|
+| "The scanner says Critical, patch everything tonight" | The base score is not our risk · check reachability and exposure first, then set the deadline |
+| "We do not call that function, so ignore it" | Fine only if you wrote down how you checked and when to look again; silent closing hides it |
+| "Just bump the version, no need to test" | A security update can break behaviour · run the tests and replay the attack input |
+| "Post the details in the issue so the team sees it" | Public details of an unfixed hole help attackers · use the private note |
+
+## Done when
+
+The final level and deadline are written · the fix passed `ship` and the entry is gone from the scan · the original attack input no longer works · affected customers and the reporter were told · the CHANGELOG has the entry
+
+## Sources
+
+- [FIRST — CVSS v4.0 specification, qualitative severity rating scale (Table 22) and Threat/Environmental metrics](https://www.first.org/cvss/v4-0/specification-document) · [CVSS v3.1 specification](https://www.first.org/cvss/v3-1/specification-document) (same ranges for 0.1–3.9 and 9.0–10.0 seen) · viewed 2026-11-29
+- [OWASP Vulnerable Dependency Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html) (patched version → update and test; transitive → act on the direct dependency; WAF only as a temporary mitigation; risk acceptance by a named senior person) · viewed 2026-11-29
+- [OWASP Vulnerability Disclosure Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Vulnerability_Disclosure_Cheat_Sheet.html) (acknowledge, timeline, advisory contents, credit) · viewed 2026-11-29
+- [OWASP Top 10:2025 A03](https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures) · viewed 2026-11-29
+- Deadlines (24 hours · 7 days · 30 days) are our defaults, not from an opened source (รอยืนยัน · agent: เปิด NIST SP 800-218 RV.1–RV.3 และ CISA KEV; ผู้ใช้: ตรวจกับ SLA ลูกค้า)
+
+
 ## reference: playbooks.md
 
 # Software work playbooks
@@ -1368,6 +1413,7 @@ For medium-size work and up, choose **1** playbook, or compose one per `playbook
 | [`pickup-and-pause`](playbook-pickup-and-pause.md) | Continue from where it was left · take over from another agent · pause so someone can take over |
 | [`new-project`](playbook-new-project.md) | Start a new project that has no code yet, until it runs and can be proven |
 | [`feature`](playbook-feature.md) | Add or change the behavior of an existing program |
+| [`vulnerability-response`](playbook-vulnerability-response.md) | A known vulnerability arrived (dependency alert · CVE · reported hole) — judge reach · score CVSS · fix · ship · notify (already attacked → `incident`) |
 | [`incident`](playbook-incident.md) | A live system is down or hurting users now — declare · stop the harm · root cause · blameless postmortem (a bug found in tests or on a dev machine → `bug-fix`) |
 | [`ai-feature`](playbook-ai-feature.md) | Add or improve a feature that calls an LLM · RAG · agent · MCP, measured by an eval set built before the prompt |
 | [`bug-fix`](playbook-bug-fix.md) | Something is broken — an error · a failing test · a wrong screen · a memory leak · a user report |
@@ -1829,6 +1875,8 @@ The trigger table lives only in this file (`superuser` section 3 points here). O
 | A BRD · SRS · FSD document set needs its own cover derived from the logo shape or a real mockup | [`document-design` cover section](../../document-design/references/cover-design.md) |
 | Write a commit or open a PR | `git-and-review` |
 | The work touches login · permissions · outside input · files · money · personal data | [`security-gate`](../../security-gate/SKILL.md) + the specialist skills in its table. For a feature exposed to the outside, send a fresh `security-engineer` to do STRIDE per `security-audit/references/security-templates.md` before writing (or ask the user to run `/software-development:security-audit` themselves, because only the user can call that skill) |
+| A dependabot or scanner alert · a new CVE in a package we use · someone reports a hole in our code · "is this vulnerability serious?" | Playbook [`vulnerability-response`](playbook-vulnerability-response.md) — judge reach first · CVSS adjusted for our exposure · deadline by level · fix then `ship` · tell customers and the reporter · live attack uses `incident` |
+| Adding a dependency · the customer asks for a licence list or SBOM · "is this library allowed in a closed product?" | [`security-gate`](../../security-gate/references/license-check.md) — SPDX id per package · allowed or ask or forbidden · AGPL and GPL traps · notices file |
 | Before `ship` · handover · adding a dependency | [`security-gate`](../../security-gate/SKILL.md) |
 | Check the whole system for vulnerabilities · a pen test from source · the customer asks for security results before accepting the work | [`security-audit`](../../security-audit/SKILL.md) · the gate before every delivery is still `security-gate` |
 | A new project or new design must choose a color tone, a Thai font pair, or a look | [`design-system`](../../design-system/SKILL.md) gives 3 starting directions, then continue with `ui-craft` item 0.1 |
@@ -1902,6 +1950,7 @@ Use when writing, changing or reviewing code, simple and readable
 | Changing code you have not read yet | [`references/code-orientation.md`](references/code-orientation.md) |
 | A small edit to shared code, "what else does this touch?" | [`references/blast-radius.md`](references/blast-radius.md) |
 | "Clean up duplicates or dead code" | [`references/code-gardener.md`](references/code-gardener.md) |
+| "Tech debt", a deliberate shortcut, "what do we fix between features?" | [`references/tech-debt-register.md`](references/tech-debt-register.md) |
 | Logic that crosses functions or modules, many `if`s | [`references/principle-data-shape-first.md`](references/principle-data-shape-first.md) |
 | Replacing an API, table or component | [`references/principle-replace-then-delete.md`](references/principle-replace-then-delete.md) |
 | Code that may run twice or stop halfway, retries | [`references/principle-safe-to-rerun.md`](references/principle-safe-to-rerun.md) |
@@ -2369,3 +2418,64 @@ Open when deciding where code, config, constants and tests live. Lazy cuts how m
 - Tests sit next to the code they test; where the toolchain fixes the test folder (Flutter `test/` mirroring `lib/`), follow it.
 - New project → `project-bootstrap` first; never scatter files at the root to save a minute.
 - Test: can a tired teammate opening the repo cold guess which file holds a behaviour in 30 seconds? If not, the structure is missing, not too complex.
+
+
+## reference: tech-debt-register.md
+
+# Tech debt register — write the debt down, price it, decide once
+
+Use when: "tech debt" · "we should refactor this someday" · planning what to fix between features · a shortcut was taken on purpose · the gardener's notes need a decision
+
+## 1 · What counts as debt
+
+A known shortcut or flaw that makes later changes slower or riskier. It is not a bug (broken now → playbook `bug-fix`) and not a wish for new features. If nobody has felt it cost anything, it may only be taste: write it, but mark the cost "ยังไม่รู้".
+
+## 2 · The register file — `docs/TECH-DEBT.md`
+
+This is a template the agent writes into the user's repo, so its text stays Thai. Append new rows and never edit old text; close a row by changing its status.
+
+```markdown
+| รหัส | ไฟล์/ส่วนที่เกี่ยว | ปัญหา | ต้นทุนที่เกิดทุกครั้ง | ความเสี่ยงถ้าไม่แก้ | ขนาดงานแก้ | เจ้าของ | ตัดสินใจ | วันทบทวน | สถานะ |
+```
+
+| Column | How to fill |
+|---|---|
+| ต้นทุนที่เกิดทุกครั้ง (cost of delay) | Say it in time or events: "adds about 1 day to every report change", "2 support tickets a month". If no number is known, write what is counted, not a guess |
+| ความเสี่ยงถ้าไม่แก้ (risk if left) | Data loss, outage, security hole, cannot upgrade. Rate `สูง · กลาง · ต่ำ` |
+| ขนาดงานแก้ (fix size) | `S` under half a day · `M` 1 to 3 days · `L` more (our scale; re-estimate when picked up) |
+| ตัดสินใจ (decision) | Exactly one of the 3 decisions below |
+| วันทบทวน (review date) | A date on every row, so "accept" never means "forget" |
+
+## 3 · The 3 decisions
+
+| Decision | When | What happens |
+|---|---|---|
+| **Pay now** | Risk is high, or the cost hits every week, or it blocks the next feature | Make it a task with an owner; run it as playbook `refactor` |
+| **Pay with a feature** | The debt sits in code the next feature must touch anyway | Put the fix in that feature's task; the PR says so; no separate trip |
+| **Accept** | Rarely touched, low risk, the fix costs more than it saves | Write the reason and a review date; if risk is above `ต่ำ` the user sees it and agrees (record in `decision-desk/decision-log`) |
+
+## 4 · Order the list
+
+1. Sort by risk first, then by cost of delay divided by fix size (high cost, small fix first).
+2. Debt in a file changed in the last 30 days (`git log --since`) moves up; debt in code nobody touches moves down.
+3. A security-related row goes to `security-gate`, not through this ordering.
+
+## 5 · Keep it paid down — maintenance share
+
+Set aside a fixed share of each sprint or week for register items, so debt work is not done only "when there is time". Starting point: about 1 day in 5 for a small team (our default, not from a source). After 3 sprints, adjust by how many rows closed. Report at the end of each round: rows opened · closed · accepted · the oldest open row.
+
+## 6 · Use with code-gardener
+
+[`code-gardener.md`](code-gardener.md) notes what it sees in `docs/GARDEN.md` and does not prune. When a gardener theme is reviewed ("ทบทวนแล้ว") and the decision is anything other than "ignore", copy one row into the register and cite the GARDEN line. GARDEN is the log of sightings; the register is the log of decisions. Do not keep the same item open in both.
+
+## 7 · Rules
+
+- A shortcut taken on purpose gets a row the same day, and a `TODO(TD-<รหัส>)` comment at the spot. Otherwise do not take the shortcut.
+- Never close a row without a PR link or a decision note.
+- A debt row is not a reason to widen the current task ([`lazy-coding.md`](lazy-coding.md)).
+
+## Sources
+
+- Our own template; the row format follows the gardener log in [`code-gardener.md`](code-gardener.md).
+- SWEBOK v4, Software Maintenance chapter: not opened, computer.org blocked (รอยืนยัน · agent: เปิด PDF SWEBOK v4 บท Maintenance).
+- The 1-day-in-5 share and the S/M/L scale are our defaults (รอยืนยัน · ผู้ใช้: ปรับตามทีมจริง).

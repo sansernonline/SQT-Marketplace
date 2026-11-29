@@ -14,6 +14,7 @@ description: Use for a watchlist, news that moves my stocks or price alerts
 | Following new stocks, or rebuilding a watchlist | [references/watchlist-setup.md](references/watchlist-setup.md) |
 | Which news or events matter for my stocks, or the week ahead | [references/news-impact.md](references/news-impact.md) |
 | Price or news alerts on watched symbols, with cooldowns | [references/alert-set.md](references/alert-set.md) |
+| FOMC, NFP, US CPI or กนง. dates for FX, gold and index trades | [references/fx-macro-calendar.md](references/fx-macro-calendar.md) |
 
 Templates: [references/watchlist-template.md](references/watchlist-template.md). Worked example: [references/worked-example.md](references/worked-example.md). The alert work is run by the `alert-dispatcher` agent.
 

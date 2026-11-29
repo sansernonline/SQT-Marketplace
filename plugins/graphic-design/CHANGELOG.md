@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.42.0 — 2026-11-29
+
+- เพิ่ม 4 reference ระดับ P2: `video-editing/references/asset-rights.md` (สิทธิ์เพลง ภาพ ฟอนต์ ในวิดีโอและโฆษณา) · `campaign-set/references/content-calendar.md` (ปฏิทินโพสต์รายเดือน) · `marketplace-product-images/references/shoot-brief.md` (brief ถ่ายสินค้า) · `print-ready-files/references/label-packaging.md` (ไดไลน์ ขอบตัด ข้อความบังคับบนฉลากอาหารและเครื่องสำอาง) · เพิ่มข้อสิทธิ์ใน Ship gate ของ campaign-set · ยังรอยืนยัน: คลังเพลง Meta · ข้อกำหนดภาพ Shopee/TikTok Shop ที่ต้องเปิดด้วยเบราว์เซอร์ · วันสำคัญและสัดส่วนโพสต์ · ขนาดบาร์โค้ด GS1 · ประกาศ อย. ฉบับที่ 474 ฉบับภาษาไทย
+
 ## 0.41.0 — 2026-11-29
 
 - `campaign-set/references/ai-disclosure.md`: กติกาติดป้ายเนื้อหาที่ AI สร้างหรือแก้ของ TikTok · YouTube · Meta · LINE พร้อมตารางเมื่อไรต้องติด · เพิ่มข้อใน Ship gate · ข้อกำหนดโฆษณา TikTok และ LINE ยังรอยืนยัน

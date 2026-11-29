@@ -181,6 +181,7 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 
 | playbook | use when |
 |---|---|
+| [`business-launch`](references/playbook-business-launch.md) | Starting a new business or online shop · choose the form, register, set up tax, books and PDPA, then list the first product |
 | [`monthly-close`](references/playbook-monthly-close.md) | Run monthly payroll · file withholding tax, VAT and social security |
 | [`year-end`](references/playbook-year-end.md) | After the accounting year ends · issue withholding tax certificates and ภ.ง.ด.1ก (annual withholding tax summary, PND 1 Kor) for staff |
 | [`business-doc`](references/playbook-business-doc.md) | Quotation, invoice, receipt, ใบกำกับภาษี (tax invoice) · หนังสือราชการ (official letter) · contract · leave form |

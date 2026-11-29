@@ -16,6 +16,7 @@ argument-hint: '<schedule|flood|move|vehicle> [house type or vehicle]'
 | "Flood warning, what do I do before the water comes?" | [`references/flood-prep.md`](references/flood-prep.md) |
 | "We are moving house or changing the address" | [`references/moving-house.md`](references/moving-house.md) |
 | "Car or motorbike: tax, inspection, insurance, service or buying one" | [`references/vehicle-care.md`](references/vehicle-care.md) |
+| "Land and building tax, home insurance, common fees, or buying a home" | [`references/home-owner-paperwork.md`](references/home-owner-paperwork.md) |
 
 The maintenance calendar is in `references/maintenance-calendar.md`. The notify list for a move is in `references/notify-list.md`.
 

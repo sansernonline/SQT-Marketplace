@@ -15,6 +15,7 @@ Use when stock oversells on marketplaces or a seller starts the day
 | When to reorder, and how much to order | [references/reorder-point.md](references/reorder-point.md) |
 | Stock that has stopped selling | [references/stuck-stock.md](references/stuck-stock.md) |
 | "What must I do today?" at the start of the shop day | [references/shop-daily-briefing.md](references/shop-daily-briefing.md) |
+| Penalty points · listing removed · shop limited or suspended · appeal · brand owner's IP notice | [references/account-health.md](references/account-health.md) |
 
 Worked numbers for the parts: [references/worked-example.md](references/worked-example.md).
 
@@ -33,6 +34,73 @@ Worked numbers for the parts: [references/worked-example.md](references/worked-e
 - A source that could not be exported today is named as missing in the report, never filled from yesterday.
 
 Whole job with several steps → playbook [stock-sync](../superuser/references/playbook-stock-sync.md).
+
+
+## reference: account-health.md
+
+# Account health, penalties, suspension and IP notices
+
+Use when: a Shopee, Lazada or TikTok Shop seller got penalty points, a listing was removed, the shop was limited or suspended, or a brand owner filed an intellectual property (IP) notice against the shop.
+
+A suspended shop earns nothing, so treat this as the first job of the day. Most points come from the back office (late shipping, cancelling for no stock), so the fix usually sits in `multi-shop-stock.md`, not in the appeal letter.
+
+## How the point systems work
+
+| Platform | What we know | Status |
+|---|---|---|
+| Shopee | Penalty points for conduct (นโยบายระบบคะแนนความประพฤติ). Points add up during a quarter and reset when a new quarter starts. Shopee's own policy page gives worked examples of a shop getting 3 points in a given week. The more points, the more privileges the shop loses step by step. | Policy page exists (Shopee Seller Education, article 7052, opened 2026-11-29; only the title and the summary line rendered). Quarterly reset also in a second source. Point thresholds and the list of penalties per tier: (รอยืนยัน · agent: read article 7052 in a browser and copy the tier table) |
+| Lazada | Points add up and link to Account Health and service metrics; small offences get warnings, big ones get suspension. | One third-party source only (รอยืนยัน · agent: read the penalty policy in Lazada Seller Center help, it needs login) |
+| TikTok Shop | Shop has a performance or violation score and an appeal route in Seller Center. | No rule text opened; TikTok Shop Academy Thailand home opened only (รอยืนยัน · agent: read the TikTok Shop Academy Thailand articles on violation points and appeals) |
+
+Common causes on all three (third-party summary, so treat as a checklist, not a rule): shipping late or cancelling because stock ran out · cancellation or return rate above the platform line · banned items, wrong category, someone else's photos or brand · slow chat and many 1-star reviews (lower visibility, not always points) · fake orders or fake reviews (brushing), which can lead to suspension.
+
+Typical ladder (same source): warning and lower visibility → no campaign or promotion access → shop suspended or closed. Check the real tier in Seller Center before you tell the owner what will happen.
+
+## Steps when points or a notice arrive
+
+1. Open the shop's health page in Seller Center (Shopee: Account Health · Lazada: Account Health · TikTok Shop: shop performance). Write down the date, the current points, each violation, and the deadline shown. Never work from memory or a screenshot from last week.
+2. Sort each violation into one of 3 kinds, because each has a different fix:
+   - **Operations** (late ship · seller cancel · out of stock) → fix the stock and the ship-by routine first: `multi-shop-stock.md` (buffer · oversell flag) and `shop-daily-briefing.md` (orders near the ship-by time).
+   - **Listing** (banned item · wrong category · missing อย. or มอก. number · copied images) → check the product with `sales-copy` `references/restricted-products-check.md`, then fix or delete the listing.
+   - **IP notice** (a brand owner says the item is fake or uses their trademark, photos or copyright) → follow the IP section below.
+3. Decide whether to appeal. Appeal only when you hold proof the decision is wrong (courier scan time, the buyer's chat asking to cancel, an invoice from the brand or its distributor). Without proof an appeal wastes the deadline; fix the cause instead.
+4. Draft the appeal for the owner to send. Keep it short: order or listing number · what the platform says happened · what really happened · the proof attached · what the shop has changed so it does not repeat. Use the platform's own appeal button or form inside Seller Center; the exact path and deadline per platform: (รอยืนยัน · agent: confirm on each Seller Center help page).
+5. Put the appeal under **รออนุมัติ** (awaiting approval). The agent drafts; the owner submits, because the shop owner answers for what the appeal claims.
+6. Record the case in the shop log: date, points before and after, cause, fix, appeal result. If the same cause shows up twice in a quarter, the fix did not work; go back to step 2.
+
+## IP notice against the shop
+
+A notice-and-takedown system lets a rights owner ask the platform to remove a listing. The listing goes first; the seller answers after. Repeat notices can close the shop.
+
+1. Do not relist the same item under a new listing or a new shop. Platforms and the brand owner track repeat sellers, and Thai IP owners report that removed sellers return under new names, which is exactly what enforcement looks for.
+2. Ask the supplier for proof the goods are genuine: an invoice from the brand, its Thai distributor, or a licensed importer. A screenshot of a 1688 or Taobao page is not proof.
+3. If you have the proof, file a counter-notice or appeal through the platform's IP form with the documents. Shopee lists "การละเมิดทรัพย์สินทางปัญญา" as its own policy page under seller policies; the counter-notice steps: (รอยืนยัน · agent: read that Shopee page and the Lazada and TikTok Shop IP pages).
+4. If you have no proof, remove every listing of that item on every channel, stop buying from that supplier, and tell the owner what stock is now unsellable (units × cost, as in `stuck-stock.md`).
+5. If the notice comes as a lawyer's letter or police contact, not a platform message, stop and hand it to a lawyer. Selling counterfeit trademarked goods may be a criminal offence in Thailand (รอยืนยัน · agent: open the Trademark Act section on the DIP site), so the agent does not answer it.
+
+## Avoid the notice in the first place
+
+- Before listing a branded item, keep the supplier invoice that links the goods to the brand. No invoice → do not use the brand name in the title or tags.
+- Use your own photos. Copied photos are a listing violation even when the product is genuine.
+- Words like "เกรดเดียวกับแบรนด์" or "งานมิเรอร์" (mirror copy) still point to a trademark; drop them.
+- Context on enforcement: since 2021 the Department of Intellectual Property (กรมทรัพย์สินทางปัญญา) has run a memorandum of understanding (MOU) on online counterfeits with platforms (Lazada among the first 20 signers), the Department of Business Development and brand owners. Members share infringement reports and work toward one reporting standard across platforms (Tilleke & Gibbins summary; the DIP page itself was not readable this round).
+
+## Check before done
+
+- Every number (points, tier, deadline) carries the date it was read from Seller Center.
+- Each violation has a cause and a fix, not only an appeal.
+- Appeals and counter-notices sit under รออนุมัติ; nothing was sent by the agent.
+- No item with an open IP notice is listed on any channel.
+- Values marked (รอยืนยัน) stay marked until someone reads the platform page.
+
+## Sources
+
+- [Shopee Seller Education: นโยบายคะแนนความประพฤติ (article 7052)](https://seller.shopee.co.th/edu/article/7052) · viewed 2026-11-29 (search result summary and seller policy menu only; body did not render)
+- [Shopee Seller Education search, keyword คะแนนโทษ](https://seller.shopee.co.th/edu/search?keyword=%E0%B8%84%E0%B8%B0%E0%B9%81%E0%B8%99%E0%B8%99%E0%B9%82%E0%B8%97%E0%B8%A9) · viewed 2026-11-29
+- [TikTok Shop Academy Thailand](https://seller-th.tiktok.com/university/home) · viewed 2026-11-29 (home page only)
+- [Flash Fulfillment: seller penalty points on Shopee and Lazada](https://www.flashfulfillment.co.th/en/knowledge-center/seller-penalty-points-rules-shopee-lazada-20260711) · viewed 2026-11-29 (third party)
+- [Tilleke & Gibbins: Beyond takedowns, online IP infringement in Thailand](https://www.tilleke.com/insights/beyond-takedowns-tackling-online-ip-infringement-in-thailand) · viewed 2026-11-29
+- [Tilleke & Gibbins: platforms, brand owners and government against online counterfeiting](https://www.tilleke.com/insights/e-commerce-platforms-team-up-with-brand-owners-and-government-to-fight-online-counterfeiting-in-thailand) · viewed 2026-11-29
 
 
 ## reference: multi-shop-stock.md

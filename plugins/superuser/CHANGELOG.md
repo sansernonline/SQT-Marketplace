@@ -1,5 +1,9 @@
 # Changelog — superuser
 
+## 4.10.0 — 2026-11-29
+
+- เติมแถว P2 ของ gap audit 2026-11-29: เพิ่มหลักคิด `work-principles/references/delegate-and-verify.md` และ `safe-agent-work.md` (ลงตารางใน `work-principles/SKILL.md` และแก้แถว Team work) · `learn-loop/parts/owner-style-capture/references/claude-md.md` (จัด CLAUDE.md และ memory) · `skill-authoring/references/scripts-for-agents.md` (ออกแบบ output สคริปต์ให้โมเดลอ่าน) พร้อมบรรทัดชี้ใน `skill-authoring/SKILL.md` ขั้น 3 · ทุกไฟล์ตรวจแหล่ง 2026-11-29
+
 ## 4.9.0 — 2026-11-29
 
 - เพิ่ม `skill-authoring/references/hooks-and-commands.md` วิธีเขียน hook และ slash command ตามเอกสารทางการ (ตรวจ 2026-11-29) · `learn-loop/repeated-mistakes-to-checks` ชี้มาที่ไฟล์นี้

@@ -50,7 +50,7 @@ Abbreviations: Application Programming Interface (API) · Software Development K
 |---|---|
 | People outside the team read often (public API · SDK · a manual updated every release) · search needed · several versions at once | a docs site (this file) |
 | The team reads it themselves | `README.md` + `docs/*.md` on GitHub is enough |
-| The customer signs for acceptance | `.docx` per `SKILL.md` item 2.1 · a docs site does not replace the handover document |
+| The customer signs for acceptance | `.docx` per `SKILL.md` item 2.1 · a docs site does not replace the handover document (acceptance test and handover pack: `qa-docs/references/uat-and-handover.md`) |
 
 ## 2 · Comparing the 4 generators
 

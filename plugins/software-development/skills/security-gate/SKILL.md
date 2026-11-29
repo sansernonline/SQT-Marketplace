@@ -19,6 +19,7 @@ For a whole-codebase audit or a handover, use `security-audit`. For an in-depth 
 | "Write secure code", "is this input safe?", reviewing a diff for security basics | [`references/principle-secure-by-default.md`](references/principle-secure-by-default.md) |
 | A mobile app or an app with no server | [`references/mobile.md`](references/mobile.md) and [`references/android.md`](references/android.md) |
 | A web app or API that must pass OWASP Top 10 | [`references/owasp-top10.md`](references/owasp-top10.md) |
+| Adding a dependency, "can we use this library commercially?", licence list or SBOM for a customer | [`references/license-check.md`](references/license-check.md) |
 
 ## Steps
 

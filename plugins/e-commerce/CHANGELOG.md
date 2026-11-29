@@ -1,5 +1,9 @@
 # CHANGELOG — e-commerce
 
+## 2.2.0 — 2026-11-29
+
+- เพิ่ม `shop-operations/references/account-health.md` (คะแนนโทษ · โดนระงับร้าน · อุทธรณ์ · โดนแจ้งละเมิดทรัพย์สินทางปัญญา บน Shopee Lazada TikTok Shop · เกณฑ์คะแนนและขั้นอุทธรณ์ของแต่ละแพลตฟอร์มยังรอยืนยัน) และ playbook `business-launch` (เปิดร้านใหม่ตั้งแต่จดทะเบียนจนลงสินค้าแรก) พร้อมแถวใน `triggers.md`
+
 ## 2.1.0 — 2026-11-29
 
 - เพิ่ม `pricing-and-costs/references/paid-ads-roas.md` (ROAS จุดคุ้มทุนจากกำไรต่อชิ้น · Shopee Ads และ GMV Max · TikTok Shop GMV Max · Lazada Sponsored รอยืนยัน) และ `sales-copy/references/restricted-products-check.md` (เช็ก อย. มอก. และสินค้าห้ามขายก่อนลงขาย) · รวม `customer-care/references/templates.md` เข้า `chat-reply-templates.md` และ `sales-copy/references/host-lines.md` เข้า `live-selling-script.md` พร้อมแก้ลิงก์

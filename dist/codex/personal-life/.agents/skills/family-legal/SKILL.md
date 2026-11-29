@@ -15,6 +15,7 @@ argument-hint: '<estate|legal-visit|documents> [details]'
 | "Someone died and there is inheritance, or I want to write a will" | [`references/estate-and-will.md`](references/estate-and-will.md) |
 | "I got a letter from a court or a lawyer, or a dispute with a landlord, debtor or neighbour" | [`references/legal-help-prep.md`](references/legal-help-prep.md) |
 | "Keep a list of IDs, insurance, warranties and when each one expires" | [`references/important-docs.md`](references/important-docs.md) |
+| "I got married, divorced, changed my name, had a baby or changed job: what do I update?" | [`references/life-event-update-list.md`](references/life-event-update-list.md) |
 
 The estate checklist is in `references/estate-checklist.md`. The registry template is in `references/registry-template.md`.
 

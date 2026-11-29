@@ -34,6 +34,10 @@ If the chat history is large, send a small-tier subagent (`haiku` + `low`) to re
 
 **Exception to step 6:** under the sub-section "บันทึกการเลือก" (choice log) beneath "สไตล์ออกแบบที่ชอบ" (preferred design styles), the agent may append at once, per `design-gate/design-references` section "Remember the owner's taste", because it records what the owner chose or typed exactly, not a guess. This log does not count toward the 60-line cap in step 7, and when it passes 20 lines, propose merging it at the end of the job. A 1-line log entry is not yet a preference. Step 3 (seen 2 times) still applies when promoting an entry to a main preference, except for a dislike, which takes effect from the first time. Promotion must go through step 6.
 
+## Related
+
+To organise `CLAUDE.md` and memory files (what goes where, length, which wins, how to revise): [`references/claude-md.md`](references/claude-md.md).
+
 ## How far the style file reaches
 
 If this file conflicts with a playbook default or the answer format, follow this file, **except** for the "รออนุมัติ" items that cannot be pre-approved. The user's instruction in the latest message always beats this file.
