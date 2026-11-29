@@ -1,6 +1,6 @@
 ---
 name: product-planning
-description: Use for a roadmap, sprint, retro, product name or an app like another
+description: Use to name a product or app, plan a roadmap or sprint, or copy an app
 argument-hint: '<time horizon, e.g. "Q1-Q4 2026", or sprint number or goal>'
 ---
 

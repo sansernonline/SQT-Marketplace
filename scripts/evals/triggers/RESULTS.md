@@ -302,3 +302,47 @@
 | เคส | ผ่าน | skill ที่เปิด |
 |---|---|---|
 | gd-clip | 3/3 | quick, video-script |
+
+## 2026-11-29 08:25 · merge6 · ผ่าน 8/16 (ช่วง 95% Wilson 28–72%) · $1.41
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-merge-6\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| compare | 0/2 | quick, stack-sql |
+| domain-tax | 2/2 | thai-tax |
+| chat-short | 0/2 | quick |
+| product-name | 0/2 | quick |
+| app-like-another | 2/2 | product-planning |
+| start-business | 2/2 | thai-tax |
+| power-bill | 0/2 | quick |
+| thai-narration | 2/2 | quick, video-editing |
+
+## 2026-11-29 08:28 · before-merge6 · ผ่าน 2/8 (ช่วง 95% Wilson 7–59%) · $0.61
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-merge-6\_to_delete\2026-11-29-merge-6\before\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| chat-short-old | 0/2 | quick |
+| product-name-old | 2/2 | quick, product-naming |
+| power-bill-old | 0/2 | quick |
+| compare-old | 0/2 | quick, stack-sql |
+
+## 2026-11-29 08:31 · merge6-fix · ผ่าน 4/6 (ช่วง 95% Wilson 30–90%) · $0.52
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-merge-6\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| product-name | 1/3 | quick, product-planning |
+| app-like-another | 3/3 | product-planning |
+
+## 2026-11-29 08:34 · merge6-fix2 · ผ่าน 6/6 (ช่วง 95% Wilson 61–100%) · $0.48
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-merge-6\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| product-name | 3/3 | product-planning, quick |
+| app-like-another | 3/3 | product-planning |

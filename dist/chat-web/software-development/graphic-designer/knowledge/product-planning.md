@@ -1,6 +1,6 @@
 # skill: product-planning
 
-Use for a roadmap, sprint, retro, product name or an app like another
+Use to name a product or app, plan a roadmap or sprint, or copy an app
 
 # product-planning — plan what to build next, sprint by sprint, and learn from each one
 
