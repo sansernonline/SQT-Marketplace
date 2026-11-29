@@ -11,7 +11,6 @@
   "goals-and-decisions",
   "health-admin",
   "home-upkeep",
-  "home-upkeep",
   "job-search",
   "learning-path",
   "life-principles",
@@ -36,9 +35,7 @@
   "research-with-sources",
   "skill-authoring"
  ],
- "commands": [
-  "family-week"
- ],
+ "commands": [],
  "agents": [
   {
    "name": "career-coach",
@@ -67,7 +64,6 @@
    "core": false,
    "description": "Use when a Thai family needs its week organised — meals, groceries, school fees, elder appointments, pet vaccines.",
    "skills": [
-    "family-week",
     "family-care"
    ]
   },
@@ -87,7 +83,6 @@
    "core": false,
    "description": "Use for Thai household bills and upkeep — utilities, repairs, contractor quotes, vehicle tax, พ.ร.บ., renewals.",
    "skills": [
-    "home-upkeep",
     "home-upkeep"
    ]
   },
@@ -113,7 +108,7 @@
     "family-legal",
     "personal-kb",
     "travel-prep",
-    "family-week"
+    "family-care"
    ]
   },
   {
@@ -898,7 +893,7 @@
     },
     {
      "n": 2,
-     "text": "Plan the menu and shopping list per `family-week` within the budget, and think about the food that children and older adults need · ใคร: `family-planner` ตัวใหม่",
+     "text": "Plan the menu and shopping list per `family-care` part `family-week` within the budget, and think about the food that children and older adults need · ใคร: `family-planner` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {

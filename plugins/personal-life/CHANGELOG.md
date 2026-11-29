@@ -1,5 +1,9 @@
 # Changelog — personal-life
 
+## 0.34.0 — 2026-11-29
+
+- ยุบ `family-week` เข้า `family-care/parts/family-week` (skill 17 → 16) · คำสั่ง `/family-week` ใช้ไม่ได้แล้ว งานเมนู รายการซื้อ และของขวัญเรียกผ่าน family-care · playbook `family-week` คงชื่อเดิม · description ของ family-care เพิ่มคำว่า meals และ gifts (ผู้ใช้สั่ง 2026-11-29)
+
 ## 0.33.1 — 2026-11-29
 
 ยกกฎที่ eval ชี้ว่าไม่ถูกใช้ขึ้นมาไว้ใน SKILL.md

@@ -308,7 +308,7 @@ _ร่างเมื่อ 6 ต.ค. 2569 · software-development ครอ�
 | # | Plugin | สำหรับ | skill |
 |---|---|---|---|
 | 6 | **online-seller** | แม่ค้าออนไลน์ Shopee · Lazada · TikTok Shop · LINE | `sales-copy` · `pricing-and-costs` · `shop-operations` · `customer-care` · `pricing-and-costs` · `customer-care` · `thai-tax` |
-| 7 | **home-family** | ทุกบ้าน | `home-upkeep` · `home-upkeep` · `family-week` · `family-care` |
+| 7 | **home-family** | ทุกบ้าน | `home-upkeep` · `family-care` |
 | 8 | **career** | คนทำงาน | `job-search` |
 | 9 | **health-wellness** | ทุกคน — จัดระเบียบและเตรียมคำถาม ไม่วินิจฉัย ไม่สั่งยา | `health-admin` |
 | 10 | **consumer-rights** | ผู้ซื้อ | `buyer-help` · `complaint-letter-th` |

@@ -44,4 +44,4 @@ Sources and check dates: [references/sources.md](elder-care/sources.md)
 
 ## Related
 
-`kids-school.md` (one family calendar) · `family-week` (soft, low-salt menus) · `home-upkeep` (grab bars, lighting as a job) · `personal-life` `family-legal` (ID, ทะเบียนบ้าน, hospital card, will) · `trading-finance` `income-tax-th` · `personal-life` `health-admin` (full medicine schedule and refills) · `personal-life` `health-admin` (symptom list, questions and visit record)
+`kids-school.md` (one family calendar) · part `family-week` (soft, low-salt menus) · `home-upkeep` (grab bars, lighting as a job) · `personal-life` `family-legal` (ID, ทะเบียนบ้าน, hospital card, will) · `trading-finance` `income-tax-th` · `personal-life` `health-admin` (full medicine schedule and refills) · `personal-life` `health-admin` (symptom list, questions and visit record)

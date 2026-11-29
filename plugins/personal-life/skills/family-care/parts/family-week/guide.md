@@ -1,13 +1,7 @@
----
-name: family-week
-description: Use when planning the family week, a meal plan or a gift
-argument-hint: <household size and budget> [school, elder, pet notes]
-disable-model-invocation: true
----
 
 # family-week — the family week, meals, groceries and gifts
 
-Run the `family-planner` agent with `family-week`, plus `family-care` for whatever applies to: **$ARGUMENTS**
+Work with the `family-planner` agent. School, elder and pet items come from the other `family-care` references.
 
 Output one week table (day · who · what · bring) followed by the grocery list by store section. Never add or change a medicine dose — copy only what the doctor's sheet says. The shareable table shows "ยา ตามตาราง" and a time, never drug names, ID numbers or other health details.
 
