@@ -106,7 +106,7 @@ Real examples in `plugins/superuser/hooks/`:
 
 | File | Shows |
 |---|---|
-| `hooks.json` | one script on many events; `matcher` as a list (`Write\|Edit\|MultiEdit`), `*`, and a regex (`mcp__.*(secret\|token)`); an `if` filter (`Read(**/.env*)`); a `timeout` per entry |
+| `hooks.json` | one script on many events; `matcher` as a list (`Write\|Edit\|MultiEdit`), `*`, and a regex (`mcp__.*(secret\|credential\|password\|token)`); an `if` filter (`Read(**/.env*)`); a `timeout` per entry |
 | `guard-rules.json` + `superuser-hook.mjs` | `PreToolUse` answer `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":...}}`; rules kept as data, not in code |
 | `code-pattern-warn.mjs` | `PostToolUse` warning only (never blocks), once per rule per session, reads stdin, silent on bad input, switch-off in config |
 

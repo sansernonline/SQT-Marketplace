@@ -14,7 +14,7 @@ Use when someone asks "how long and how much will this take?", "write me a quote
 Give three numbers per task: **a** optimistic, **m** most likely, **b** pessimistic.
 
 - Expected = (a + 4m + b) / 6. Spread (standard deviation) = (b − a) / 6. For a sum of independent tasks, add the expected values, then take the square root of the sum of squared spreads. About a 90% interval is expected ± 1.645 × spread. Source: Wikipedia, Three-point estimation. Only 1 source was opened (รอยืนยัน · agent: open PMBOK or a university text for the PERT weights).
-- Worked example (ตัวอย่าง): a = 2, m = 4, b = 12 days gives expected 5.3 days and spread 1.7 days. The long tail is why 5.3 is higher than the most likely 4.
+- Worked example (ตัวอย่าง): a = 2, m = 4, b = 12 days gives expected (2 + 4×4 + 12) / 6 = 5.0 days and spread (12 − 2) / 6 = 1.7 days. The long tail is why 5.0 is higher than the most likely 4.
 - Show the customer a range ("6 to 9 weeks"), not one number. A single figure sounds like a promise.
 - Ask the developers, not only the manager. Estimate effort first, then convert to calendar time with real availability (days per week, holidays, other work).
 
