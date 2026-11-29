@@ -44,11 +44,13 @@ export function teamDirFor(project, home = homedir()) {
   return join(home, ".claude", "superuser");
 }
 
-// งานเบื้องหลังของแชตนี้ที่ยังไม่ส่งผลกลับ · runs = บรรทัดจาก runs.jsonl (event run / result)
+// งานเบื้องหลังของแชตนี้ที่ยังไม่ส่งผลกลับ · runs = บรรทัดจาก runs.jsonl
+// event run (ลูกทีม async) · shell (คำสั่ง shell เบื้องหลัง · role "shell") · result (จบแล้ว)
 export function runningWorkers(runs, session, now) {
   const done = new Set(runs.filter((r) => r.event === "result").flatMap((r) => [r.tool_use_id, r.spawned_id]).filter(Boolean));
   const seen = new Set();
-  return runs.filter((r) => r.event === "run" && r.async && (!session || r.session === session)
+  return runs.map((r) => (r.event === "shell" ? { ...r, role: "shell" } : r))
+    .filter((r) => (r.event === "run" || r.event === "shell") && r.async && (!session || r.session === session)
     && now - Date.parse(r.ts) <= RUNNING_WINDOW_H * 3600000
     && !done.has(r.tool_use_id) && !done.has(r.spawned_id)
     && (!r.tool_use_id || (!seen.has(r.tool_use_id) && seen.add(r.tool_use_id))))
@@ -99,7 +101,8 @@ export function render(input, { now = Date.now(), workers = [], branch = null } 
   }
   const lines = [parts.join(" · ")];
   if (workers.length) {
-    const shown = workers.slice(0, 3).map((w) => `${w.name} (${fmtMin(w.minutes * 60000)})`).join(" · ");
+    // $ นำหน้า = คำสั่ง shell · ไม่มี = ลูกทีม (subagent)
+    const shown = workers.slice(0, 3).map((w) => `${w.role === "shell" ? "$ " : ""}${w.name} (${fmtMin(w.minutes * 60000)})`).join(" · ");
     lines.push(`background ${workers.length}: ${shown}${workers.length > 3 ? ` +${workers.length - 3}` : ""}`);
   }
   return lines.filter(Boolean).join("\n");

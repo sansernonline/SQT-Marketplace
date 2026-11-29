@@ -326,8 +326,15 @@ export function runEvents(input, entry, rules) {
   }
   const ti = input.tool_input ?? {};
   if (entry.event === "PostToolUse" && !input.agent_id && !entry.role) {
+    const out = [];
+    // คำสั่ง shell ที่รันเบื้องหลัง (สั่ง run_in_background หรือ Claude Code ย้ายไปเบื้องหลังเองเมื่อเกินเวลา) → แถบล่างแสดงว่ายังรันอยู่
+    // ใช้ event "shell" แยกจาก "run" เพื่อไม่ปนสถิติลูกทีม · จบเมื่อ <task-notification> ที่ tool-use-id ตรงกัน (event result)
+    if (input.tool_name === "Bash" && (ti.run_in_background === true || input.tool_response?.backgroundTaskId)) {
+      out.push({ ...base, event: "shell", tool_use_id: input.tool_use_id ?? null, description: redact(ti.description || String(ti.command ?? ""), 80), async: true });
+    }
     const expect = newExpect(input.tool_name, ti, String(entry.ts ?? "").slice(0, 10));
-    return expect ? [{ ...base, event: "expect", ...expect }] : [];
+    if (expect) out.push({ ...base, event: "expect", ...expect });
+    return out;
   }
   if (entry.event !== "PostToolUse" || !entry.role || input.agent_id) return [];
   const res = input.tool_response, text = responseText(res);
@@ -2064,6 +2071,14 @@ ${rows}
       return w.workers === 4 && w.review_rounds === 1 && old === null && b?.event === "expect" && b.workers === 4
         && newExpect("Bash", { command: `echo "| 2026-11-08 | คาด: ลูกทีม 2 |" >> notes.md` }, "2026-11-08") === null
         && runEvents({ hook_event_name: "PostToolUse", tool_name: "Agent" }, { ts: "t", event: "PostToolUse", role: "x" }, null)[0].model === "inherit";
+    }],
+    ["runs: Bash เบื้องหลังจด event shell (ไม่ใช่ run) · Bash ธรรมดาไม่จด", [], true, () => {
+      const e = { ts: "t", session: "s", event: "PostToolUse" };
+      const bg = runEvents({ tool_name: "Bash", tool_use_id: "toolu_1", tool_input: { command: "npm test", description: "วัดฐาน v0", run_in_background: true }, tool_response: {} }, e, null);
+      const moved = runEvents({ tool_name: "Bash", tool_use_id: "toolu_2", tool_input: { command: "npm run build" }, tool_response: { backgroundTaskId: "b1" } }, e, null);
+      const plain = runEvents({ tool_name: "Bash", tool_use_id: "toolu_3", tool_input: { command: "ls" }, tool_response: {} }, e, null);
+      return bg.length === 1 && bg[0].event === "shell" && bg[0].tool_use_id === "toolu_1" && bg[0].description === "วัดฐาน v0"
+        && moved[0]?.event === "shell" && moved[0].description === "npm run build" && plain.length === 0;
     }],
     ["runs: จับคู่ คาด: กับลูกทีมและรอบตรวจที่สั่งจริงหลังจากนั้น · run ก่อน expect แรกไม่นับ", [], true, () => {
       const r = (ts, event, step) => ({ ts: `2026-11-08T${ts}`, event, step, workers: 2, review_rounds: 1 });
