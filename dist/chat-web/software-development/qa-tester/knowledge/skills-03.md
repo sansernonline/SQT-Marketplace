@@ -1,6 +1,6 @@
 # skill: test-automation
 
-Use for automated, end-to-end or load tests and app verifiers
+Use for e2e or load tests, or an agent that runs and checks the app
 
 # test-automation — tests the team trusts, load tests with permission, and an app the agent can run
 
@@ -44,7 +44,9 @@ Wrap full-suite and load-test commands in `scripts/test-lock.mjs --` so 2 lanes 
 - Load test data holds no real customer names, phone numbers or orders (`pdpa-compliance`). A load run must not send real money, email, SMS or orders.
 - An app-verifier script never touches the real database, never calls a paid external API, never sends a real message, and never solves a CAPTCHA. Test accounts go in a test-data file, never real passwords.
 - The verifier script never passes empty: if the feature name is missing, or the app does not start, it exits with an error.
-- If the app is broken, file a bug with `qa-docs`. Never edit a verify step just to make it pass.
+- An app verifier starts from what the project already has: the start command in the README or `package.json`, the browser and test runner already installed (no fresh browser download), and any existing check script, which you extend and repair rather than rewrite, because its checks record what the team already agreed to test. It is 2 pieces: a check script in the test folder that starts the app on a free port, reads the result from the screen, DOM or console, and stops the app itself; and a short skill or note that tells agents how to run it, how to read the result, and what not to do. Evidence from each run (screenshots, logs) goes to `_to_delete/verify-runs/<time>/`, not into the repo.
+- If the app is broken, say the app is wrong, not the check, and write a bug report with `qa-docs` even when you also fix the app, so the defect stays on record. Never edit a verify step or its expected value just to make it pass, and never drop a feature's check because it is hard to test.
+- Upkeep changes go in one commit or pull request, made only when the user asks.
 
 ## References
 

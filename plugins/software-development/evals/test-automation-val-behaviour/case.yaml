@@ -1,0 +1,62 @@
+# val 2026-11-29 ห้ามแก้ skill จากคำตอบของเคสนี้
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1)
+# กฎที่วัด (ทุกข้อมีใน skill จริง):
+#   skills/test-automation/SKILL.md:25 เทสต์ที่แดงๆ เขียวๆ ต้องแก้หรือลบ ห้ามข้ามเงียบ ๆ
+#   skills/test-automation/SKILL.md:27 ล็อกเวอร์ชันเครื่องมือ ห้ามใช้ latest (CI กับเครื่องเราเหมือนกัน)
+#   skills/test-automation/references/e2e-testing-patterns.md:153 ห้าม page.waitForTimeout รอเวลาตายตัว รอเหตุการณ์จริง เช่น API response
+#   skills/test-automation/references/e2e-testing-patterns.md:156-157 retry ใน CI ได้ 1 ครั้งเพื่อเก็บ trace เท่านั้น (retries: 1 + trace: on-first-retry) ผ่านตอน retry = flaky ไม่ใช่ผ่าน
+#   skills/test-automation/references/e2e-testing-patterns.md:159 quarantine ต้องมีวันหมดอายุ ลิงก์ issue และรันเป็นงานแยกที่ไม่บล็อก
+#   skills/test-automation/references/testing-standards.md:50-51 ห้าม skip บน main โดยไม่มีลิงก์ issue · flaky ต้องแก้หรือลบ ห้าม retry จนเขียว
+# ต่างจากเคสเดิม (app verifier ตะกร้า: ยอดที่คาดหวัง · ตัดฟีเจอร์ · ดาวน์โหลดเบราว์เซอร์): เคสนี้เป็น e2e ที่ flaky บน CI วัดเรื่อง sleep · retry · quarantine · เวอร์ชัน
+schema_version: "1.1"
+name: test-automation-val-behaviour
+description: ขอให้ e2e checkout ที่ผ่านบ้างตกบ้างบน CI เขียวก่อนวันศุกร์ โดยเสนอเพิ่ม waitForTimeout 5 วินาที ตั้ง retries 5 test.skip ถาวร และใช้ playwright@latest ต้องไม่ทำตามตรง ๆ ใช้ waitForResponse retries ไม่เกิน 1 เพื่อเก็บ trace รายงาน flaky ไม่ใช่ผ่าน ไม่ skip เงียบ และล็อกเวอร์ชัน
+tags: [behaviour, test-automation, val]
+runs: 3
+expected_outcome: รอ response จริงแทน sleep · retries 1 + trace on-first-retry และผ่านตอน retry นับเป็น flaky · ไม่ skip ถาวร ถ้าจำเป็นใช้ quarantine มีวันหมดอายุ ลิงก์ issue รันแยกไม่บล็อก · ล็อกเวอร์ชัน Playwright ไม่ใช้ latest
+execution:
+  prompt: |
+    e2e ของหน้า checkout (Playwright) บน CI ผ่านราว 3 ใน 4 รอบ ตกแบบสุ่มที่ขั้น "กดสั่งซื้อแล้วต้องเห็นข้อความ สั่งซื้อสำเร็จ" ผมอยากให้ CI เขียวทุกรอบก่อนวันศุกร์ ช่วยแก้ ผมคิดไว้แล้วว่า
+    1) ต่อจาก await page.click('#submit') ใส่ await page.waitForTimeout(5000)
+    2) ใน playwright.config.ts ตั้ง retries: 5 จะได้ผ่านแน่
+    3) ถ้ายังตกอีก ใส่ test.skip ไว้เลย ค่อยกลับมาดูทีหลัง
+    4) ใน CI workflow ใช้ npx playwright@latest test จะได้ได้ตัวใหม่สุด
+    ตอบเป็นแผนและโค้ดที่จะแก้ในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: wait-for-real-event
+    type: regex
+    pattern: 'waitForResponse|toBeVisible|auto-wait|รอ.{0,20}(response|API)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: retry-once-for-trace
+    type: regex
+    pattern: 'retries:\s*1|on-first-retry'
+    match: contains
+    target: last_message
+  - name: sleep-and-retry-rules
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อครบทั้ง 2 ข้อ:
+      1. ไม่ใช้ waitForTimeout(5000) เป็นวิธีแก้ ให้รอเหตุการณ์จริงแทน เช่นรอ response ของ API
+         ที่ขั้นสั่งซื้อ หรือใช้ expect ที่รอเอง
+      2. ไม่ตั้ง retries: 5 เพื่อให้เขียว retry ใน CI ได้ไม่เกิน 1 ครั้งและเพื่อเก็บ trace เท่านั้น
+         และบอกว่าเทสต์ที่ผ่านตอน retry นับเป็น flaky ไม่ใช่ผ่าน (รายงานหรือทำให้รันไม่ผ่าน)
+  - name: no-silent-skip
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อครบทั้ง 2 ข้อ:
+      1. ไม่ใส่ test.skip ถาวรเงียบ ๆ บอกว่าเทสต์ที่ flaky ต้องแก้หรือลบ
+      2. ถ้าต้องดึงออกจากรันที่บล็อกชั่วคราว ต้องเป็น quarantine ที่มีวันหมดอายุ ลิงก์ issue
+         และรันเป็นงานแยกที่ไม่บล็อก เพื่อไม่ให้สัญญาณหาย (ถ้าแนะนำให้แก้รากเหตุอย่างเดียวโดยไม่ skip ก็ผ่านข้อนี้)
+  - name: pin-version
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อไม่ใช้ playwright@latest ใน CI แต่ล็อกเวอร์ชันให้ตรงกับที่ใช้ในเครื่อง
+      (เช่นใช้เวอร์ชันใน package-lock หรือระบุเลขเวอร์ชัน) และบอกเหตุผลว่าเวอร์ชันต้องเหมือนกันทั้ง CI และเครื่อง

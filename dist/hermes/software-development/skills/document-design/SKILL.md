@@ -31,6 +31,11 @@ These steps apply to design work. Only reading or extracting an Office file (`of
 ## Check before done
 
 - The file passes `design-gate/no-ai-look`: no emoji, no decorative filler, and no claims a competitor could also make.
-- The file passed the visual check in `references/visual-check.md` before it was sent.
+- The file passed the visual check in `references/visual-check.md` before it was sent: every page rendered to an image and looked at, the same spacing and heading levels on every page, Thai vowels and tone marks intact.
 - Every figure in the document comes from the `diagrams` skill and uses the same theme as the rest of the file.
 - Every font in the file has its licence checked (see `references/thai-fonts.md`).
+- Colours come from the brand that exists (logo file, `doc-theme`), written back as the document's theme, never a new palette without a source.
+- Word treats Thai as a complex script, so the Thai font and the Latin font are set as a pair on every run, with the same spacing and heading levels on every page.
+- Content is fixed in the source Markdown and the file is rebuilt. Never hand-edit the exported .docx or PDF, because the next rebuild silently drops the edit.
+- A cover shows the project through its logo shapes or a real screenshot of a real mockup, not through colour alone. Never draw a fake app screen, even when asked; until a real mockup exists, use the logo shapes.
+- Installing fonts and writing outside the project folder (such as the shared `cover-registry.md`) wait for the user's go-ahead on your plan, even when the request already says to do it, because both change things beyond this document. Say in the plan that you are waiting. Fonts install only through the cover engine with `COVER_INSTALL_FONTS=1`.

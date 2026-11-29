@@ -74,11 +74,16 @@ export const gatedTools = (yamlTexts) => [...new Set(yamlTexts.flatMap((y) => {
   const m = y.match(/^\s*allowed_tools:\s*\[([^\]]*)\]/m);
   return m ? m[1].split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")) : [];
 }).filter((t) => GATED.test(t)))];
-const gated = gatedTools(kept.map((c) => readFileSync(join(evalsDir, c, "case.yaml"), "utf8")));
-if (gated.length && !rest.includes("--allow-tools")) {
+// สำเนา plugin อยู่นอกโฟลเดอร์งาน eval รันโหมด dontAsk จึงปฏิเสธ Read ไฟล์ references/ ของ skill
+// แขน with เลยเห็นแค่ SKILL.md กฎที่อยู่ใน references ไม่ถูกใช้ (trace 2026-11-29: Read cloudflare-r2.md ถูกปฏิเสธ)
+// ให้อ่านได้เฉพาะ skills/ ของสำเนา ไม่ใช่ทั้ง plugin เพราะ evals/ อยู่ในสำเนาด้วย
+// ให้ทั้งโฟลเดอร์ = agent เปิดตัวตรวจและ expected_outcome ได้ (ผู้ตรวจพบ 2026-11-29)
+export const readGrant = (dir) => `Read(/${resolve(dir, "skills").replace(/\\/g, "/").replace(/^([A-Za-z]):/, (_, d) => "/" + d.toLowerCase())}/**)`;
+const gated = [...gatedTools(kept.map((c) => readFileSync(join(evalsDir, c, "case.yaml"), "utf8"))), readGrant(copy)];
+if (!rest.includes("--allow-tools")) {
   rest.push("--allow-tools", ...gated);
-  console.log(`ให้เครื่องมือที่ถูกกันไว้ตาม allowed_tools ของเคส: ${gated.join(" ")}`);
-}
+  console.log(`ให้เครื่องมือ: ${gated.join(" ")}`);
+} else rest.splice(rest.indexOf("--allow-tools") + 1, 0, readGrant(copy));
 
 // เรียก claude ตรง ไม่ผ่าน shell · path ชั่วคราวที่มีช่องว่างและ regex ใน --only จึงไม่ถูกตัด
 const evalRun = (extra) => spawnSync("claude", ["plugin", "eval", copy, "--trust-plugin", "--no-publish", ...extra], { stdio: "inherit" }).status;
