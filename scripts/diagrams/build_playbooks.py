@@ -114,6 +114,11 @@ def build(plugin, p, lab):
     if len(steps) != len(p["steps"]):
         warnings.append(f"{plugin}/{p['name']}: labels มี {len(steps)} ขั้น แต่ไฟล์จริงมี {len(p['steps'])} — ใช้ข้อความจริงตัดสั้น")
         steps = [clip(s["text"].rpartition(" · ใคร: ")[0] or s["text"], 40) for s in p["steps"]]
+    # คำอธิบายใต้ชื่อขั้นภาษาไทยจาก labels ("details" ยาวเท่า "steps") · ไม่มีหรือจำนวนไม่ตรง = ใช้ข้อความในไฟล์ playbook
+    details = lab.get("details") or []
+    if details and len(details) != len(p["steps"]):
+        warnings.append(f"{plugin}/{p['name']}: labels มีคำอธิบาย {len(details)} ขั้น แต่ไฟล์จริงมี {len(p['steps'])} — ใช้ข้อความในไฟล์")
+        details = []
     cells, pairs, last_phase, roles = [], [], None, set()
     for i, (s, short) in enumerate(zip(p["steps"], steps)):
         ph = s.get("phase") or None
@@ -123,7 +128,10 @@ def build(plugin, p, lab):
         role, d = dot(s, i)
         roles.add(role)
         tg = tags_html(s, role)
-        desc = desc_text(s, 260) or clip(s["text"].rpartition(" · ใคร:")[0] or s["text"], 260)  # การ์ดกว้าง ใส่คำอธิบายเต็มได้ ตัดเฉพาะที่ยาวมาก
+        desc = (clip(details[i], 260) if details else "") or desc_text(s, 260) or clip(s["text"].rpartition(" · ใคร:")[0] or s["text"], 260)  # การ์ดกว้าง ใส่คำอธิบายเต็มได้ ตัดเฉพาะที่ยาวมาก
+        # คำอธิบายที่ขึ้นต้นซ้ำชื่อขั้นแล้วตามด้วย ":" หรือ "·" ตัดส่วนที่ซ้ำออก · ถ้าต่อเป็นประโยคเดียวกัน (ไม่มีเครื่องหมาย) คงไว้ทั้งประโยค
+        if desc.startswith(short) and re.match(r"\s*[:·]", desc[len(short):]):
+            desc = desc[len(short):].lstrip(" :·").strip()
         sb = f'<div class="sb">{e(desc)}</div>' if desc and desc != short else ""
         cells.append(f'<div class="vrow">{d}<div class="card"><div class="lb">{e(short)}</div>{sb}</div><div>{tg}{branches(s)}</div></div>')
         if i:
@@ -134,7 +142,7 @@ def build(plugin, p, lab):
                 f"playbook-{p['name']}.md", stats)
     body += f'<div class="vlist" style="gap:{24 if len(cells) >= 9 else 32}px">{wires(pairs)}{"".join(cells)}</div>'
     body += (f'<div class="endrow">{kit.dot("pc", "check")}<div class="card" style="flex:1"><span class="pill">จบเมื่อ</span>'
-             f'<div style="margin-top:8px"><span>{e(lab.get("done") or done_text(p["done"]))}</span></div></div></div>')
+             f'<div style="margin-top:8px"><span>{e(clean(lab.get("done") or "") or done_text(p["done"]))}</span></div></div></div>')
     names = {"core": "หัวหน้าทีม", "agent": "agent", "user": "ผู้ใช้", "gate": "รอผู้ใช้อนุมัติ"}
     for st in p["steps"]:  # บทบาทที่ปรากฏเป็นป้ายก็ต้องมีในคำอธิบาย
         w = st["who"] or {}
