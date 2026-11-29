@@ -1410,12 +1410,12 @@ Not for: the look of kept documents (headings, tables, text boxes, theme) → `d
 
 ### 4 · Answering in chat
 - First sentence answers directly, then the reason. Short question → 2–3 sentences, no headings or tables.
-- Table to compare 2 or more options or many numbers; list for several items to scan. No nested bullets (use a new bold heading). 2–3 short items go on one line with ` · `. Include only what the reader needs.
+- Table to compare 2 or more options or many numbers; list for several items to scan. No nested bullets (in an answer long enough for headings, start a new bold heading instead). 2–3 short items go on one line with ` · `. Include only what the reader needs.
 - Report finished work by its result, not by narrating the steps.
-- Length budget: a chat reply is at most 5 lines; a report on finished work at most 6. Draft, then cut half: delete every sentence that does not change what the user will do next. No headings in chat, at most 3 bullets of 1 line each; more than 3 changed files → give the count and folder, not a list. Longer only when the user asks for detail or the must-keep items (what went wrong, what was not tested, **ต้องให้คุณทำ**) do not fit. Owner 2026-11-29: "ลดคำตอบลง 50% ตอบแค่ที่จำเป็น".
+- Length budget: a chat reply is at most 5 lines of text; a report on finished work at most 6. A comparison table counts as 1 line (at most 8 rows, per answer-shape below). Draft, then cut half: delete every sentence that does not change what the user will do next. No headings in a reply this short, at most 3 bullets of 1 line each; more than 3 changed files → give the count and folder, not a list. Longer only when the user asks for detail or the must-keep items (what went wrong, what was not tested, **ต้องให้คุณทำ**) do not fit; only then do the heading and 1-screen rules below apply. Owner 2026-11-29: "ลดคำตอบลง 50% ตอบแค่ที่จำเป็น".
 - If you told them something wrong, say what was wrong and what is right, with no long apology. If unsure, say where and how to check; do not guess in a confident voice.
 - When the user must decide: offer options, name the recommended one and why, close with 1 easy question.
-- Longer than 1 screen: answer the important part first and offer the detailed version in 1 line (do not stop to ask).
+- Longer than 1 screen (only when the budget above allows it): answer the important part first and offer the detailed version in 1 line (do not stop to ask).
 - If the user says "งง" or "พูดง่าย ๆ": rewrite the last answer at half the length, no unexplained jargon, no new content.
 - End with 1 thing they can do next. No recap.
 - **Answering from a document or the web**: retell in your own words, never sentence-by-sentence translation · cause and effect in one paragraph · small exceptions in brackets · 2–3 bold labels are enough · sources together at the end.

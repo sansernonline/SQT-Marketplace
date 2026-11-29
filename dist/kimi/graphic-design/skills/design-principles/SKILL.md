@@ -1,6 +1,6 @@
 ---
 name: design-principles
-description: Use before a logo, banner or video job, or to check type, grid, colour
+description: Use for a logo, banner or video, or to set type size, spacing, colours
 ---
 
 # design-principles — what good looks like, per medium

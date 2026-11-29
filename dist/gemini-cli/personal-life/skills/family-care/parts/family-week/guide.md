@@ -1,4 +1,3 @@
-
 # family-week — the family week, meals, groceries and gifts
 
 Work with the `family-planner` agent. School, elder and pet items come from the other `family-care` references.
