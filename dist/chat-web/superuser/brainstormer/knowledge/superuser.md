@@ -528,7 +528,7 @@ A claim repeated across many documents is not yet confirmed (copies citing copie
 
 Rules:
 - For a public fact with fewer than 3 sources, or sources that conflict: use the value from the official source, label it `จากแหล่ง`, lower the confidence, and append `(รอยืนยัน · agent: …)`. Use `ผู้ใช้` instead only when the user is the one who knows.
-- Every answer that holds a `ผู้ใช้` item ends with a section **ต้องให้คุณทำ**. Write one line per item, starting with a verb and saying where or how ("ตอบว่าเลือกแบบไหน" · "พิมพ์ `! gh auth login`" · "copy ไฟล์ X ไปไว้ที่ Y"). For a test or setup step, add 1 short sentence saying what it checks or unlocks and what the user sees when it worked (owner 2026-11-30). `agent` items go under **ยังไม่รู้** or **ค้าง** with the agent's next step. They never go under **ต้องให้คุณทำ**.
+- Every answer that holds a `ผู้ใช้` item ends with a section **ต้องให้คุณทำ**. Write one line per item, starting with a verb and saying where or how ("ตอบว่าเลือกแบบไหน" · "พิมพ์ `! gh auth login`" · "copy ไฟล์ X ไปไว้ที่ Y"). For a test, a setup step or any step whose purpose is not obvious, add 1 short sentence on the same line saying what it checks or unlocks and what the user sees when it worked (owner 2026-11-30). `agent` items go under **ยังไม่รู้** or **ค้าง** with the agent's next step. They never go under **ต้องให้คุณทำ**.
 - Old text that still has a bare `(รอยืนยัน)` keeps it. Name the waiter when you next edit that line.
 
 ## Full record — claims that decide something important
