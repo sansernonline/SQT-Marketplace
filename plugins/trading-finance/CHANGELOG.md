@@ -1,5 +1,9 @@
 # Changelog — trading-finance
 
+## 0.29.1 — 2026-11-30
+
+- รับ `references/evidence.md` จาก superuser 4.10.3: ข้อใน **ต้องให้คุณทำ** ที่เป็นการทดสอบหรือขั้นตั้งค่า บอกด้วยว่าทำเพื่ออะไรและผ่านแล้วจะเห็นอะไร
+
 ## 0.29.0 — 2026-11-29
 
 - เพิ่ม reference 5 ไฟล์ (P2): `trade-journal/references/mt-statement-import.md` (export ประวัติ MT4/MT5 เป็นแถวสมุดเทรด) · `market-watch/references/fx-macro-calendar.md` (FOMC · NFP · CPI · กนง. พร้อมวันที่และเวลาไทย) · `portfolio/references/foreign-investing.md` (หุ้นและ ETF ต่างประเทศ · W-8BEN · ภาษีเงินปันผลสหรัฐ 15% ตามอนุสัญญาไทย–สหรัฐ) · `position-sizing/references/tfex-futures.md` (จำนวนสัญญาจากตัวคูณและ margin · ตัวเลข TFEX ยังรอยืนยัน) · `stock-fundamentals/references/valuation.md` (P/BV · EV/EBITDA · DDM · DCF แบบง่าย) · ชี้จาก SKILL.md ของแต่ละ skill

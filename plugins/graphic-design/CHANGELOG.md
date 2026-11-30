@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.43.2 — 2026-11-30
+
+- รับ `references/evidence.md` จาก superuser 4.10.3: ข้อใน **ต้องให้คุณทำ** ที่เป็นการทดสอบหรือขั้นตั้งค่า บอกด้วยว่าทำเพื่ออะไรและผ่านแล้วจะเห็นอะไร
+
 ## 0.43.1 — 2026-11-30
 
 ยกคะแนน eval ตาม `superuser/skill-authoring/references/optimize-loop.md` (ผลเต็มใน `evals/RESULTS.md` หัวข้อ 2026-11-30)
