@@ -11,6 +11,8 @@
  *   9. ตัวชี้ `<plugin>:<ชื่อ>` ต้องมี skill หรือ agent ชื่อนั้นใน plugin นั้นจริง → error
  *  10. CHANGELOG: หัวรุ่นเรียงจากใหม่ไปเก่า · Unreleased อยู่บนสุดเท่านั้น · รุ่นบนสุดตรงกับ plugin.json → error
  *  11. ไอคอน ✅ ❌ ⚠ ในเนื้อหา (human-writing ห้าม) · ในโค้ดและ backtick ได้ เพราะอ้างผลที่สคริปต์พิมพ์ → error
+ *  12. เนื้อ plugin เปลี่ยนจาก origin/main แต่ version ใน plugin.json ไม่ขยับ → error
+ *  13. รายการ skill ทุก plugin รวมกันเกินงบ token → warning
  * ทุกฟังก์ชันรับข้อความเข้าและคืนรายการปัญหา (ข้อความ หรือ {at, msg} ของข้อ 3) ไม่อ่านไฟล์เอง (ยกเว้น installedOlder ที่รับ path)
  */
 import { readFileSync, existsSync } from 'node:fs';
@@ -82,6 +84,25 @@ export function decisionRows(text, cap = 20) {
   if (!sec) return [];
   const rows = sec.split(/\r?\n/).filter((l) => l.startsWith('|') && !/^\|[\s:|-]+\|\s*$/.test(l)).length - 1;
   return rows > cap ? [`ตาราง "การตัดสินใจ" มี ${rows} แถว เกิน ${cap} · ย้ายแถวเก่าไป HISTORY.md`] : [];
+}
+
+// 12. claude plugin update เทียบแค่เลขรุ่น เนื้อเปลี่ยนแต่รุ่นเดิม ผู้ใช้จะไม่ได้ของใหม่ (PR #75 ลืมขึ้นรุ่น 2026-11-08)
+// changedFiles = path จาก git diff --name-only · baseVersions/headVersions = { ชื่อ plugin: รุ่น } · plugin ใหม่ที่ base ไม่มี ไม่นับ
+export function unbumpedPlugins(changedFiles, baseVersions, headVersions) {
+  const changed = new Set(changedFiles.map((f) => f.match(/^plugins\/([^/]+)\//)?.[1]).filter(Boolean));
+  return [...changed].sort()
+    .filter((p) => baseVersions[p] && baseVersions[p] === headVersions[p])
+    .map((p) => `plugin "${p}" เนื้อเปลี่ยนจาก origin/main แต่ version ยังเป็น ${headVersions[p]} · ขึ้นเลขรุ่นใน plugins/${p}/.claude-plugin/plugin.json และหัว CHANGELOG ไม่งั้น claude plugin update จะบอกว่าเป็นรุ่นล่าสุดแล้ว`);
+}
+
+// 13. ชื่อ skill อยู่ในรายการเสมอ แต่ถ้ารวมกันเกินงบ Claude Code ตัดคำอธิบายของ skill ที่ใช้น้อยที่สุดก่อน (code.claude.com/docs/en/skills ตรวจ 2026-11-30)
+// งบ 4,000 token = skillListingBudgetFraction 0.02 ที่เครื่องผู้ดูแลตั้งไว้ × context 200k (รอยืนยัน: งบจริงขึ้นกับ context ของ model)
+// ตัวหาร 3 ตัวอักษรต่อ token ปรับให้ตรงกับ /skill-doctor ที่วัดได้ราว 3,400 token เมื่อ 2026-11-30 · entries = [{ name: 'plugin:skill', description }]
+export const LISTING_TOKEN_BUDGET = 4000;
+export function listingOverBudget(entries, budget = LISTING_TOKEN_BUDGET) {
+  const chars = entries.reduce((n, e) => n + e.name.length + e.description.length, 0);
+  const tokens = Math.round(chars / 3);
+  return tokens > budget ? [`รายการ skill ${entries.length} ตัวรวมราว ${tokens} token เกินงบ ${budget} · Claude Code จะตัดคำอธิบายของ skill ที่ใช้น้อยก่อน ให้ย่อคำอธิบายที่ยาวที่สุด หรือตั้ง disable-model-invocation: true ให้ skill ที่เปิดผ่านลิงก์อย่างเดียว`] : [];
 }
 
 // 7. CR ดิบกลางบรรทัด · บทเรียน 2026-10-25: ส่งข้อความผ่าน heredoc แล้ว `\r` ในข้อความกลายเป็นตัว CR จริง ข้อความหายไปเงียบ ๆ

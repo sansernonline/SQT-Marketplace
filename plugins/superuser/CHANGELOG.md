@@ -1,5 +1,10 @@
 # Changelog — superuser
 
+## 4.10.6 — 2026-11-30
+
+- `skill-authoring`: คำอธิบาย skill ขึ้นต้นได้ทั้ง Use when · for · to · before หรือ ใช้เมื่อ แต่ต้องตามด้วยงานหรือสถานการณ์ที่คนพิมพ์จริง (เดิมบอกแค่ Use when ซึ่งไม่ตรงกับ 30 จาก 115 ตัวที่ใช้อยู่) · ยกตัวอย่างจากผล /skill-doctor 2026-11-30
+- validator (นอก plugin): ตรวจว่าเนื้อ plugin เปลี่ยนแล้วขึ้นเลขรุ่นหรือยัง · ตรวจความยาวรวมของรายการ skill · เตือนคำอธิบายที่ไม่ขึ้นต้นตามกฎ
+
 ## 4.10.5 — 2026-11-30
 
 - แก้ของที่ผิดชัดจากรายงานตรวจ plugin ระยะ 1: `ADAPT.md` ใช้ `^4.0` · เพิ่ม `dispatch_gate` ในรายการ gate · คำอธิบาย skill สาขาสั้นราว 40–60 ตัวอักษร · หัวแม่แบบ `playbook-template.md` ตรงกับ playbook จริง (Main principles · Main skills) · `description-and-frontmatter.md` บอกว่าตัดคำอธิบายของ skill ที่ถูกเรียกน้อยที่สุดก่อน · แปลประโยคคำสั่งเป็นอังกฤษใน work-principles · human-writing · targeted-fix
