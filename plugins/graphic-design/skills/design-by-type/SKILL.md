@@ -1,6 +1,6 @@
 ---
 name: design-by-type
-description: Use when a logo, poster, banner, thumbnail (ปก) or deck needs a design
+description: Use when a logo, poster, banner, deck or ปกคลิป needs design or rules
 ---
 
 # design-by-type — sort the job by type, read the project, blend 2–3 popular references, let the owner pick
@@ -16,6 +16,7 @@ This skill adds 3 things on top of `design-gate/design-references`: the type's o
 ## Use when
 - A logo · poster · banner or social ad · YouTube thumbnail · Word/PDF cover · slide deck is about to be designed, from scratch or as a redesign.
 - The owner says the work looks stiff, generic or AI-made, and the job is one of those types.
+- A question about one of those types' rules (YouTube thumbnail size, Test & compare, banner sizes), even with nothing to design yet.
 
 Not for: screens and web pages → `software-development:ui-craft` · icons → `icon-design` · a whole brand kit → `brand-kit` (it calls this skill for the logo) · a quick one-off logo or poster inside a software project, no reference blend → [`parts/logo-and-poster/guide.md`](parts/logo-and-poster/guide.md).
 
@@ -47,6 +48,12 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 6. **Build at real size, polish, and look at it.** Lay out with `design-principles` part `design-fundamentals` first (content ladder, grid line, type scale, greyscale before colour) and run its `fundamentals_check.py` on each PNG. Apply the polish pass in [`references/polish.md`](references/polish.md) (depth, overlap, light, shape) before the first critic. For a logo or icon, also build the **flat design** version of every direction per [`references/flat-design.md`](references/flat-design.md) and show both styles side by side (owner 2026-11-27). Render each direction to PNG, open it, then run the type file's check list and the stiffness check in `design-gate/no-ai-look` (plugin `superuser`) `references/stiffness.md`. Fix and render again until it passes. Then have a fresh `design-critic` give the wow score in [`references/wow-score.md`](references/wow-score.md); send only at 7/10 or more with no 0, else fix the lowest criterion and score again (at most 2 rounds).
 
 7. **Send the 3 directions for the owner to pick** (board page or artifact with the PNGs, the recipe line under each, and the reference links). The owner adjusts from there; record the pick and their words per `design-gate/design-references` "Remember the owner's taste".
+
+## When nobody answers or tools are missing
+
+- **Nobody answers** (an unattended run, or the owner asked for the designs, not a chat): do not stop at a list of questions. Put `(รอยืนยัน · ผู้ใช้: <what to give>)` on facts you do not have (date, time, channel, names, prices) and deliver the 3 directions in this answer.
+- **No web search this session:** still give 3 directions. Under each, name the 2–3 references to open (site from the type file + the exact query) and mark them `(รอยืนยัน · agent: เปิดดูต้นแบบจริง)`. Never write a popularity number you did not see.
+- **No Write or Bash this session:** do not hunt for them with `Agent` or `ToolSearch`, because a helper gets the same tools. Put the file content (HTML or SVG) in the answer as a code block and say it was not rendered or checked.
 
 ## Check before done
 - The type file was opened and its check list passed on every PNG.

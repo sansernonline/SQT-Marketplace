@@ -73,6 +73,8 @@ python <skill>/scripts/fetch_free_image.py --query "thai massage room" \
 - **Use only images that allow both commercial use and modification.** The script already filters (Openverse `license_type=commercial,modification`), so you will not get CC BY-NC (no commercial use) or CC BY-ND (no modification, and cropping counts). Images you find yourself outside the script must be checked for this by you, because a storefront and a sales page are commercial use.
 - CC BY images need credit → add an "เครดิตรูปภาพ" (image credits) link in the footer pointing to the page that shows `CREDITS.md`
 
+**No Write tool this session:** do not hunt for one with `Agent` or `ToolSearch`, because a helper gets the same tools. Draw route 2 anyway and put the full SVG in the answer as a code block, then say it was not rendered or checked.
+
 **Use the same route for the whole set** — do not mix photos and drawings on one page unless the user orders it
 Text, prices and Thai wording → put them in HTML, not in the image
 For any image not yet done → put an `<img>` using the name in `image-list.md` with `alt` · report the status as `รอรูป` (awaiting image), not `เสร็จ`
