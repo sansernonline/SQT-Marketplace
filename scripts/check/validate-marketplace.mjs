@@ -12,7 +12,7 @@
  */
 import { plan as planSuperuser, rulesCopyAction, rulesHeader } from '../sync/sync-superuser.mjs';
 import { plan as planPromptRules, PROMPT_DIR } from '../sync/sync-prompt-rules.mjs';
-import { installedOlder, regressionNeverSeen, undatedClaims, promptTestLine, bigSkills, decisionRows, loneCR, expiredFacts, localToday, badPluginRefs, changelogOrder, iconLines, yamlEscapeTraps, misplacedContextKeys } from './lesson-checks.mjs';
+import { installedOlder, unbumpedPlugins, listingOverBudget, regressionNeverSeen, undatedClaims, promptTestLine, bigSkills, decisionRows, loneCR, expiredFacts, localToday, badPluginRefs, changelogOrder, iconLines, yamlEscapeTraps, misplacedContextKeys } from './lesson-checks.mjs';
 import { skillTestDocs, internalTerms, internalTermScope, loadTerms, invisibleChars } from './content-checks.mjs';
 import { checkManifests } from './validate-manifests.mjs';
 import { plan as planIncludes, expand as expandIncludes } from '../sync/sync-includes.mjs';
@@ -96,6 +96,7 @@ function parseFrontmatter(file, text) {
 // ("that turn is also a model switch" · code.claude.com/docs/en/prompt-caching ดู 2026-11-11) · ใส่ context: fork คู่กันให้รันใน subagent
 const MODEL_NO_FORK = 'ตั้ง model: โดยไม่มี context: fork — skill จะสลับ model ใน context หลักแล้ว prompt cache แตก · ใส่ context: fork หรือเอา model ออก';
 const modelWithoutFork = (fm) => Boolean(fm?.model) && String(fm.context ?? '') !== 'fork';
+const listingEntries = [];   // skill ที่ model เลือกเองได้ ใช้ตรวจงบรายการ skill (lesson-checks ข้อ 13)
 function checkSkill(dir) {
   const file = join(dir, 'SKILL.md');
   const slug = basename(dir);
@@ -126,8 +127,10 @@ function checkSkill(dir) {
     if (userOnly) { /* ตรวจแค่ความยาวกับแท็กด้านบนและล่าง */ }
     else if (description.length < SKILL_DESC_MIN)   warn(file, `description สั้นแค่ ${description.length} ตัว — บอก "ใช้เมื่อไหร่" ให้ครบ ไม่งั้น skill จะไม่ถูกเรียก`);
     if (/<[a-zA-Z/]/.test(description)) err(file, 'description มีแท็ก < > — ไม่อนุญาต');
+    // คำขึ้นต้นที่ใช้จริงทั้ง 115 ตัว (นับ 2026-11-30): Use when 85 · for 18 · before 9 · to 3 · ทุกแบบถูกเรียกได้ถ้าตามด้วยงานที่คนขอ
     // หมายเหตุ: \b ใช้กับอักษรไทยไม่ได้ใน JavaScript regex — ตรวจแบบไม่มี word boundary
-    if (!userOnly && !/(^|[^a-z])use\s|ใช้/i.test(description)) warn(file, 'description ไม่ได้บอกว่าใช้เมื่อไหร่ — ขึ้นต้นด้วย "Use when …" หรือ "ใช้เมื่อ …"');
+    if (!userOnly && !/^(use (when|for|to|before)\s|ใช้เมื่อ)/i.test(description)) warn(file, 'description ไม่ได้ขึ้นต้นด้วย "Use when / for / to / before …" หรือ "ใช้เมื่อ …" ตามด้วยงานที่คนขอ');
+    if (!userOnly) listingEntries.push({ name: `${basename(dirname(dirname(dir)))}:${slug}`, description });
   }
 
   if (modelWithoutFork(fm)) err(file, MODEL_NO_FORK);
@@ -685,6 +688,14 @@ function selfTest() {
   const big = bs.length === 1 && bs[0].includes('2 ไฟล์') && bs[0].indexOf('b 30000') < bs[0].indexOf('a 25000') && bigSkills([{ rel: 'c', bytes: 900 }]).length === 0;
   console.log(`  ${big ? '✅' : '❌'} SKILL.md ใหญ่เกินเตือนบรรทัดเดียว เรียงใหญ่ก่อน · ไฟล์เล็กไม่โดน`);
   if (big) ok++;
+  const ub = unbumpedPlugins(['plugins/a/SKILL.md', 'plugins/b/x.md', 'plugins/c/y.md', 'docs/z.md'], { a: '1.0.0', b: '2.0.0' }, { a: '1.0.0', b: '2.0.1', c: '0.1.0' });
+  const bump = ub.length === 1 && ub[0].includes('"a"') && unbumpedPlugins([], { a: '1.0.0' }, { a: '1.0.0' }).length === 0;
+  console.log(`  ${bump ? '✅' : '❌'} เนื้อเปลี่ยนไม่ขึ้นรุ่นโดนจับ · ขึ้นรุ่นแล้ว · plugin ใหม่ · ไฟล์นอก plugins ไม่โดน`);
+  if (bump) ok++;
+  const entry = (n) => ({ name: 'p:s', description: 'x'.repeat(n) });
+  const lb = listingOverBudget([entry(3000), entry(3000)], 1000).length === 1 && listingOverBudget([entry(300)], 1000).length === 0;
+  console.log(`  ${lb ? '✅' : '❌'} รายการ skill รวมเกินงบ token โดนเตือน · ไม่เกินไม่โดน`);
+  if (lb) ok++;
   const table = (n) => `# t\r\n\r\n## การตัดสินใจ\r\n| วันที่ | เลือก |\r\n|---|---|\r\n${'| x | y |\r\n'.repeat(n)}\r\n## รอผู้ใช้\r\n| a | b |\r\n|---|---|\r\n| 1 | 2 |\r\n`;
   const dr = decisionRows(table(21)).length === 1 && decisionRows(table(20)).length === 0 && decisionRows('# t\n').length === 0;
   console.log(`  ${dr ? '✅' : '❌'} ตารางการตัดสินใจ 21 แถวโดนเตือน · 20 แถว · ตารางหัวข้ออื่น · ไม่มีตาราง ไม่โดน`);
@@ -790,7 +801,7 @@ function selfTest() {
   console.log(`  ${br ? '✅' : '❌'} ชื่อ skill และ part ที่ไม่มีจริงใน prompt โดนจับทุกชื่อในรายการ · ในโค้ดบล็อกไม่โดน · ชื่อ agent ไม่นับเป็น skill`);
   if (br) ok++;
   errors.length = 0; warns.length = 0;
-  const total = cases.length + 32;
+  const total = cases.length + 34;
   console.log(`\nself-test ${ok}/${total} ผ่าน`);
   process.exit(ok === total ? 0 : 1);
 }
@@ -906,6 +917,25 @@ for (const p of plugins) {
   try { repoVersions[p] = JSON.parse(readFileSync(join(pluginsDir, p, '.claude-plugin', 'plugin.json'), 'utf8')).version; } catch { /* plugin.json พัง checkPlugin รายงานแล้ว */ }
 }
 for (const m of installedOlder(join(homedir(), '.claude', 'plugins', 'installed_plugins.json'), repoVersions)) warn('~/.claude/plugins/installed_plugins.json', m);
+// เทียบกับ origin/main รวมไฟล์ที่ยังไม่ commit และไฟล์ใหม่ที่ยังไม่ add · ไม่มี git หรือ origin/main (clone ตื้น · --root ชั่วคราว) → ข้าม (CI เตือน)
+// quotepath=false ไม่งั้นชื่อไฟล์ไทยถูกครอบด้วย " แล้ว regex ^plugins/ ไม่จับ
+const git = (...args) => execFileSync('git', ['-c', 'core.quotepath=false', '-C', ROOT, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+let bumpBase = null;
+try {
+  // --root= ที่อยู่ใต้ repo อื่น git จะเจอ repo แม่ซึ่ง path ไม่ตรง จึงเทียบเฉพาะเมื่อ ROOT คือรากของ repo
+  const sameRoot = (a, b) => a.replace(/\\/g, '/').replace(/\/$/, '').toLowerCase() === b.replace(/\\/g, '/').replace(/\/$/, '').toLowerCase();
+  if (sameRoot(git('rev-parse', '--show-toplevel'), ROOT)) bumpBase = git('merge-base', 'HEAD', 'origin/main');
+} catch { /* ไม่มีฐานให้เทียบ */ }
+if (!bumpBase && process.env.CI) warn('plugin.json', 'ไม่มี origin/main ให้เทียบ จึงไม่ได้ตรวจว่าเนื้อเปลี่ยนแล้วขึ้นเลขรุ่นหรือยัง · ตั้ง fetch-depth: 0 ใน actions/checkout');
+if (bumpBase) {
+  const baseVersions = {};
+  for (const p of plugins) {
+    try { baseVersions[p] = JSON.parse(git('show', `${bumpBase}:plugins/${p}/.claude-plugin/plugin.json`)).version; } catch { /* plugin ใหม่ */ }
+  }
+  const changed = [git('diff', '--name-only', bumpBase), git('ls-files', '--others', '--exclude-standard', 'plugins')].join('\n').split('\n');
+  for (const m of unbumpedPlugins(changed, baseVersions, repoVersions)) err('plugin.json', m);
+}
+for (const m of listingOverBudget(listingEntries)) warn('plugins/*/skills/*/SKILL.md', m);
 for (const p of plugins) {
   const cl = join(pluginsDir, p, 'CHANGELOG.md');
   if (existsSync(cl)) for (const m of changelogOrder(readFileSync(cl, 'utf8').replace(/\r\n/g, '\n'), repoVersions[p])) err(`plugins/${p}/CHANGELOG.md`, m);
