@@ -1,5 +1,12 @@
 # Changelog — software-development
 
+## 4.5.4 — 2026-11-30
+
+- แก้ของที่ผิดชัด: แถว "เลือกสีและฟอนต์ตั้งต้น" ใน `design-system` ชี้ไป `references/design-direction-lookup.md` · ตัดวลี "setting up a new machine" ออกจาก description ของ `project-bootstrap` เพราะเนื้อไม่มี
+- `stack-dotnet`: .NET 8 และ 9 หมดระยะรองรับแล้วเมื่อ 2026-11-10 (เดิมเขียนว่าใกล้หมด) ให้เสนอย้ายไป .NET 10 เป็นงานแยก · ตรวจหน้า support policy ของ Microsoft 2026-11-30
+- `security-engineer`: เวลาแก้ช่องโหว่ 24 ชม./7 วันเป็นค่าตั้งต้น ปรับตามสัญญาหรือ SLA ของลูกค้า
+- หัวข้อใน SKILL.md 5 ตัว (`developer-experience` · `game-development` · `legacy-spec-recovery` · `mobile-engineering` · `security-operations`) และหัว `## ไม่ใช้เมื่อ / ส่งต่อ` ของ agent 8 ตัว เปลี่ยนเป็นภาษาอังกฤษ
+
 ## 4.5.3 — 2026-11-30
 
 - รับ `references/evidence.md` จาก superuser 4.10.3: ข้อใน **ต้องให้คุณทำ** ที่เป็นการทดสอบหรือขั้นตั้งค่า บอกด้วยว่าทำเพื่ออะไรและผ่านแล้วจะเห็นอะไร

@@ -46,7 +46,7 @@ Before assessing HIPAA, gather:
 - Rule map · patient rights · BAA · breach workflow · gotchas · risk-analysis output → skill `domain-systems` → [`references/agent-hipaa-officer.md`](../skills/domain-systems/references/agent-hipaa-officer.md)
 - Administrative / physical / technical safeguards · encryption · logging · breach thresholds · risk assessment template → [`references/hipaa-compliance.md`](../skills/domain-systems/references/hipaa-compliance.md)
 
-## ไม่ใช้เมื่อ / ส่งต่อ
+## When not to use / hand off
 
 Not for: GDPR/PDPA → legal-compliance-officer. PCI-DSS → fintech-compliance-officer. Technical control design → security-engineer.
 

@@ -15,7 +15,7 @@ SuperUser คือหัวหน้าทีม 1 คน: แจกงาน �
 |---|---|---|
 | **แกน** (อ่านทุกงาน · ปิดไม่ได้) | จัดขนาด + งบ (เร็ว/สมดุล/คุณภาพ ปรับทั้งลูกทีมและผู้ตรวจ) · ใบสั่งงาน 5 ข้อในข้อความส่งงาน · แจกงานขนาน + ระดับโมเดลคู่ effort · ประเมินลูกทีม (ผ่าน/แก้/ทำใหม่ + โปรไฟล์) · ตรวจซ้ำด้วยผู้ตรวจตัวใหม่จนผ่าน · คำตอบ 3 ระดับ · ประหยัด token · หัวหน้าเรียนรู้ตัวเอง (คาด/จริง รวม token จาก SUMMARY) | `skills/superuser/SKILL.md` (แกน ไฟล์เดียว) · `references/lead-playbook.md` → `~/.claude/superuser/LEAD-PLAYBOOK.md` · `templates/TEAM.md` → `~/.claude/superuser/TEAM.md` |
 | **แกนที่เปิดเมื่อถึงจังหวะ** | ถามครั้งเดียว · ตัดสินใจเอง · โหวต · รู้ความเสี่ยง · รู้จังหวะหยุด · รายการรออนุมัติทุกสาขา | `references/autonomy.md` |
-| **โมดูล** (ปิดได้) | `context` · `log` (log + token ราย agent ใน SUMMARY) · `improvements` · `learning` · `inbox` · `handoff` (ใบสั่งงานเป็นไฟล์ + ใบส่งงาน) · `patterns_advanced` (MoA · Reranker) · `review_gate` · `split_gate` | `references/modules.md` · `templates/config.json` · `hooks/superuser-hook.mjs` (`moduleOn`) · `references/learning-loop.md` · `references/team-files.md` |
+| **โมดูล** (ปิดได้) | `context` · `log` (log + token ราย agent ใน SUMMARY) · `improvements` · `learning` · `inbox` · `handoff` (ใบสั่งงานเป็นไฟล์ + ใบส่งงาน) · `patterns_advanced` (MoA · Reranker) · `review_gate` · `split_gate` · `dispatch_gate` | `references/modules.md` · `templates/config.json` · `hooks/superuser-hook.mjs` (`moduleOn`) · `references/learning-loop.md` · `references/team-files.md` |
 | **skill เอกสารของแกน** | เอกสาร Markdown (`design-gate/polished-document-style`) · ชื่อไฟล์ (`workspace-rules/document-naming`) · คำย่อ (`human-writing/spell-out-abbreviations`) · ข้อความสุภาพ (`human-writing/polite-message-th-en`) | `plugins/superuser/skills/` · skill เอกสารออกแบบ สไลด์ รูปประกอบ (`document-design` · `slide-deck` · `diagrams` …) อยู่ใน `software-development` · ภาพ AI (`image-generation`) ใน `graphic-design` · ประชุม (`meeting`) ใน `personal-life` |
 | **สาขา** (plugin อื่นต่อยอด) | agent ของสาขา · playbook ของสาขา · เกณฑ์ตรวจของสาขา · รออนุมัติของสาขา · skill เฉพาะทาง | `plugins/<สาขา>/` ประกาศ `dependencies` · ไม่คัดลอก skill agent hook กลาง |
 | **ส่วนตัว** (ของเจ้าของเครื่อง ไม่อยู่ใน plugin) | ค่าตั้งต้น · กฎส่วนตัว · อนุญาตล่วงหน้า | `~/.claude/superuser-style.md` |
@@ -52,7 +52,7 @@ node scripts/sync/sync-superuser.mjs --check  # ตรวจอย่างเ�
 
 ## 2 · ขั้นตอนทำ superuser ของสาขาใหม่
 
-1. สร้างโครง plugin: `.claude-plugin/plugin.json` ใส่ `"dependencies": [{ "name": "superuser", "version": "^3.0" }]` · `skills/` · `agents/` · คำสั่ง (ถ้ามี) เป็น skill ที่ตั้ง `disable-model-invocation: true`
+1. สร้างโครง plugin: `.claude-plugin/plugin.json` ใส่ `"dependencies": [{ "name": "superuser", "version": "^4.0" }]` · `skills/` · `agents/` · คำสั่ง (ถ้ามี) เป็น skill ที่ตั้ง `disable-model-invocation: true`
 2. คัดลอก `skills/superuser/` ของ plugin สาขาที่ใกล้เคียง (เช่น `personal-life`) มาเป็นต้นแบบ แล้วรัน `node scripts/sync/sync-superuser.mjs` ให้ไฟล์กลางตามไปครบ · ห้ามคัดลอก skill · agent · hook กลาง และห้ามคัดลอกแกนจาก `plugins/superuser/skills/superuser/SKILL.md` (sync ตรวจแล้วขึ้น error)
 3. แก้ `SKILL.md` ของสาขาตามตารางข้อ 3 · คงบรรทัด "เปิด `superuser:superuser` ก่อน" ไว้ใต้ชื่อเรื่อง
 4. รัน `node scripts/check/validate-marketplace.mjs` ให้ผ่าน แล้ว `node scripts/sync/sync-docs.mjs`
@@ -64,7 +64,7 @@ node scripts/sync/sync-superuser.mjs --check  # ตรวจอย่างเ�
 
 | หัวข้อ | ปรับอะไร | ตัวอย่างจาก plugin `personal-life` |
 |---|---|---|
-| frontmatter `description` | งานของสาขา ≤ 160 ตัวอักษร ห้ามมี `: ` (YAML พัง) · แบบ "Use when <งานสาขา> spans several steps (<งานตัวอย่าง>) or the user says superuser for <สาขา>." · คำว่า superuser ต้องผูกกับสาขา ไม่งั้นติดตั้ง 3 plugin แล้วติดพร้อมกันทั้ง 3 ตัว | "Use when career work spans several steps (application, CV, interview, offer, promotion) or the user says superuser for a career task." |
+| frontmatter `description` | สั้น ราว 40–60 ตัวอักษร (เพดานของ validator 160) ห้ามมี `: ` (YAML พัง) · แบบ "Use when <งานสาขา> spans several steps" ไม่ใส่ตัวอย่างงานในวงเล็บ เพราะรายการ skill ของทุก session มีงบรวม · ชื่องานของสาขาต้องต่างจากสาขาอื่น ไม่งั้นติดตั้งหลาย plugin แล้วติดพร้อมกันหมด | "Use when daily-life admin spans several steps" |
 | หัวเรื่อง · บรรทัดชี้แกน · บรรทัดใต้ | ชื่อทีม · บรรทัด "เปิด `superuser:superuser` ก่อน" (ห้ามตัด) · ทีมนี้ทำงานอะไร ส่งต่อเรื่องไหนให้ผู้เชี่ยวชาญ | ข้อพิพาทแรงงาน → จัดข้อเท็จจริงแล้วส่งต่อศาลแรงงานหรือทนาย |
 | 1 · กฎ | "ของจริงที่ใช้ตรวจตามข้อ 2" และกฎเฉพาะสาขา 1–3 ข้อ เลข 11 ขึ้นไป (ข้อ 0–10 อยู่ในแกน) · ที่จดการตัดสินใจถ้าไม่ใช่ `CONTEXT.md` | ไม่แต่งประสบการณ์หรือวุฒิ · ตัวเลขเงินเดือนตลาดต้องมีแหล่งและปี |
 | 2 · ตาราง playbook | 4–7 playbook ของงานที่เกิดบ่อยในสาขา + `review` · `unattended-run` · `learn-from-session` · ทุกขั้นจบด้วย `ใคร:` ตาม `playbook-template` (validator ตรวจ) | `job-application` · `interview` · `offer-negotiation` · "ร่าง CV · ใคร: `career-coach` ตัวใหม่" |

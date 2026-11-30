@@ -1,5 +1,8 @@
 # Changelog — trading-finance
 
+## 0.29.2 — 2026-11-30
+- `playbook-template` (สำเนาจากแกน): หัวแม่แบบตรงกับ playbook ที่ใช้จริง (Main principles · Main skills)
+
 ## 0.29.1 — 2026-11-30
 
 - รับ `references/evidence.md` จาก superuser 4.10.3: ข้อใน **ต้องให้คุณทำ** ที่เป็นการทดสอบหรือขั้นตั้งค่า บอกด้วยว่าทำเพื่ออะไรและผ่านแล้วจะเห็นอะไร

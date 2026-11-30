@@ -1,29 +1,29 @@
-# หลักคิด · เขียน skill · agent · playbook
-> skill ที่ดีถูกใช้ตอนที่ควรใช้ อ่านแล้วทำตามได้ และพิสูจน์ได้ว่าทำให้งานดีขึ้นจริง ไม่ใช่แค่ดูครบ
+# Principle · write a skill, agent or playbook
+> A good skill is used when it should be, can be followed as written, and is proven to make the work better, not just to look complete.
 
-## งานดีคืออะไร
-1. **description บอกว่าใช้เมื่อไร ไม่สรุปขั้นตอน** — โมเดลเลือก skill จาก description อย่างเดียว ถ้า description สรุปขั้นตอนไว้ โมเดลจะทำตามบทสรุปแทนการเปิดอ่านเนื้อหา · ตรวจด้วยตา: description ขึ้นต้นด้วย "Use when" หรือ "ใช้เมื่อ" มีคำที่ผู้ใช้พิมพ์จริง และไม่มีลำดับขั้นตอน (S1, S3, S4, S5)
-2. **แยกให้ออกจาก skill ข้างเคียง** — เมื่อมี skill เป็นร้อยตัว โมเดลต้องเลือกถูกตัว ถ้าสองตัวพูดเรื่องเดียวกัน โมเดลจะหยิบสลับกันหรือไม่หยิบเลย · ตรวจด้วยตา: description บอกว่างานไหนไปตัวไหน และชุดทดสอบมีประโยคที่ skill นี้แข่งกับตัวข้างเคียงแล้วต้องชนะ (S1, S2, S3)
-3. **ไฟล์หลักสั้น ใส่เฉพาะสิ่งที่โมเดลยังไม่รู้ รายละเอียดแยกไปไฟล์ที่เปิดเมื่อจำเป็น** — ทุกบรรทัดในไฟล์หลักกินพื้นที่ทุกครั้งที่โมเดลเปิดใช้ ส่วนไฟล์ย่อยไม่เสียอะไรจนกว่าจะเปิด · ตรวจด้วยตา: ไฟล์หลักไม่เกิน 500 บรรทัด ทุกไฟล์ย่อยมีลิงก์จากไฟล์หลักพร้อมบอกว่าเปิดเมื่อไร และไม่มีย่อหน้าที่อธิบายสิ่งที่โมเดลรู้อยู่แล้ว (S1, S2, S3, S5)
-4. **เห็นมันพังก่อนเขียน แล้วเห็นมันผ่านหลังเขียน** — ถ้าไม่เคยเห็น agent ทำพลาดเมื่อไม่มี skill ก็ไม่รู้ว่า skill สอนสิ่งที่ขาดอยู่จริงหรือเปล่า · ตรวจด้วยตา: มีผลรอบไม่มี skill และรอบมี skill จากงานตัวอย่างชุดเดียวกัน ทำโดย agent ตัวใหม่ที่ไม่เห็นบทสนทนาตอนเขียน (S1, S3, S4)
-5. **ความเข้มของคำสั่งตามความเปราะของงาน และบอกเหตุผลแทนการตะโกน** — งานที่พลาดแล้วเสียหายต้องสั่งตรงตัว งานที่ใช้วิจารณญาณต้องให้เหตุผลให้โมเดลคิดต่อเองได้ คำสั่งตัวใหญ่ที่ไม่มีเหตุผลแก้ปัญหาหนึ่งแต่ทำให้อีกเรื่องแย่ลง · ตรวจด้วยตา: คำสั่งแข็งทุกข้อมีเหตุผล 1 บรรทัด และเป็นงานที่พลาดแล้วย้อนยาก ไม่มีคำตัวใหญ่ล้วนเพื่อเน้น (S1, S3, S4)
-6. **งานที่ตรวจด้วยเครื่องได้ ให้เป็นสคริปต์ ไม่ใช่ย่อหน้า** — สคริปต์ให้ผลเหมือนเดิมทุกครั้งและไม่กินพื้นที่บริบท ส่วนย่อหน้าต้องหวังว่าโมเดลจะทำตามครบ · ตรวจด้วยตา: กฎที่เขียนเป็น regex หรือเงื่อนไขได้อยู่ใน `scripts/` หรือตัวตรวจ และเนื้อหาเหลือแต่เรื่องที่ต้องใช้วิจารณญาณ (S1, S3, S4)
+## What good work looks like
+1. **The description says when to use it, not the steps.** The model picks a skill from the description alone. If the description summarises the steps, the model follows the summary instead of opening the body. Eyeball check: the description starts with "Use when" or "ใช้เมื่อ", has words users really type, and has no sequence of steps (S1, S3, S4, S5).
+2. **Keep it distinct from neighbouring skills.** With hundreds of skills the model must pick the right one. If two skills cover the same topic, the model swaps them or picks neither. Eyeball check: the description says which job goes to which skill, and the test set has sentences where this skill competes with a neighbour and must win (S1, S2, S3).
+3. **Keep the main file short, with only what the model does not already know; put detail in files opened when needed.** Every line in the main file costs space each time the skill opens, while sub-files cost nothing until opened. Eyeball check: the main file is at most 500 lines, every sub-file is linked from the main file with when to open it, and no paragraph explains what the model already knows (S1, S2, S3, S5).
+4. **See it fail before you write, then see it pass after.** If you never saw the agent fail without the skill, you do not know the skill teaches something missing. Eyeball check: there are results from a run without the skill and a run with it, on the same sample jobs, done by a fresh agent that did not see the conversation where the skill was written (S1, S3, S4).
+5. **Match instruction strength to how fragile the job is, and give reasons instead of shouting.** A job where a mistake does damage needs a direct order. A job that needs judgement needs reasons so the model can think further. A loud order with no reason fixes one problem and worsens another. Eyeball check: every hard rule has a 1-line reason and covers a job that is hard to undo, and there are no all-caps words used only for emphasis (S1, S3, S4).
+6. **If a machine can check it, make it a script, not a paragraph.** A script gives the same result every time and uses no context space, while a paragraph hopes the model follows it fully. Eyeball check: a rule that can be written as a regex or a condition lives in `scripts/` or a checker, and the text keeps only what needs judgement (S1, S3, S4).
 
-## พลาดบ่อย
-- description สรุปขั้นตอน → agent ทำตามบทสรุป ข้ามขั้นที่อยู่ในเนื้อหา (S4)
-- เขียน skill จากสิ่งที่คิดว่าโมเดลขาด ไม่ได้ลองให้มันทำก่อน → สอนเรื่องที่มันทำได้อยู่แล้ว ส่วนจุดที่พลาดจริงไม่ได้แก้ (S1, S4)
-- ทดสอบใน session เดียวกับที่เขียน → บริบทที่ค้างอยู่ปิดช่องโหว่ของคำสั่งที่เขียนไว้ (S1, S4)
-- ใส่ทุกอย่างในไฟล์หลัก → ถูกเรียกทุกครั้งก็เปลืองบริบท และส่วนที่สำคัญจมหาย (S1, S5)
-- เพิ่ม MUST หรือ NEVER ทุกครั้งที่เจอปัญหา → คำสั่งแข็งขัดกันเอง และโมเดลทำตามตัวอักษรเกินจำเป็น (S3, S4)
+## Common mistakes
+- A description that summarises the steps → the agent follows the summary and skips steps that are in the body (S4).
+- Writing a skill from what you think the model lacks, without letting it try first → it teaches what the model could already do, and the real failure is not fixed (S1, S4).
+- Testing in the same session where you wrote it → leftover context covers the gaps in the instructions you wrote (S1, S4).
+- Putting everything in the main file → it costs context on every call, and the important parts get buried (S1, S5).
+- Adding MUST or NEVER each time a problem appears → hard rules contradict each other and the model follows the letter too far (S3, S4).
 
-## ใช้คู่กับ
-skills: `skill-authoring` (วิธีเขียน · ตัวตรวจ · eval) · `learn-loop` (บทเรียนจากงาน → skill) · `ground-rules` ส่วน `principle-prove-it-works` · playbook: `skill-authoring` (software-development)
+## Use together with
+skills: `skill-authoring` (how to write · checker · eval) · `learn-loop` (lessons from work → skill) · `ground-rules` part `principle-prove-it-works` · playbook: `skill-authoring` (software-development)
 
 ## Sources (checked 2026-11-28)
-- S1 · Skill authoring best practices, Anthropic · https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices · หลัก 1, 2, 3, 4, 5, 6
-- S2 · Extend Claude with skills, Claude Code docs · https://code.claude.com/docs/en/skills · หลัก 2, 3 (อ่านได้ราว 40,000 จาก 121,000 ตัวอักษร ส่วนที่เหลือยังไม่ได้ตรวจ)
-- S3 · skill-creator SKILL.md, anthropics/skills (Apache-2.0) · https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md · หลัก 1, 2, 3, 4, 5, 6
-- S4 · writing-skills SKILL.md, obra/superpowers (MIT) · https://github.com/obra/superpowers/blob/main/skills/writing-skills/SKILL.md · หลัก 1, 4, 5, 6
-- S5 · Specification, Agent Skills · https://agentskills.io/specification · หลัก 1, 3
+- S1 · Skill authoring best practices, Anthropic · https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices · principles 1, 2, 3, 4, 5, 6
+- S2 · Extend Claude with skills, Claude Code docs · https://code.claude.com/docs/en/skills · principles 2, 3 (read about 40,000 of 121,000 characters; the rest is unchecked)
+- S3 · skill-creator SKILL.md, anthropics/skills (Apache-2.0) · https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md · principles 1, 2, 3, 4, 5, 6
+- S4 · writing-skills SKILL.md, obra/superpowers (MIT) · https://github.com/obra/superpowers/blob/main/skills/writing-skills/SKILL.md · principles 1, 4, 5, 6
+- S5 · Specification, Agent Skills · https://agentskills.io/specification · principles 1, 3
 
-หมายเหตุ: แหล่งทั้ง 5 เขียนถึง skill เป็นหลัก หลักทั้ง 6 ข้อใช้กับ agent และ playbook ได้ในส่วนที่เป็นไฟล์คำสั่งให้โมเดลอ่าน ส่วนกติกาเฉพาะของ playbook (ขั้นตรวจโดยคนละคน · `ใคร:`) อยู่ใน `skill-authoring/references/agents-and-playbooks.md` · หลัก 2 แหล่งทั้ง 3 พูดถึงการเลือก skill ให้ถูกตัวท่ามกลางตัวอื่น ไม่มีแหล่งไหนเขียนว่า "skill หนึ่งทำงานเดียว" ตรงตัว · หลัก 5 เรื่องบอกเหตุผล S3 พูดตรง ส่วน S1 และ S4 ยังใช้คำสั่งแข็งในบางที่ จึงเขียนหลักนี้ว่าคำสั่งแข็งใช้ได้เมื่องานเปราะ
+Note: the 5 sources write mainly about skills. All 6 principles apply to agents and playbooks where the file is an instruction file the model reads. The playbook-specific rules (a check step done by a different person · `ใคร:`) are in `skill-authoring/references/agents-and-playbooks.md` · Principle 2: all 3 sources discuss picking the right skill among others, and none states "one skill does one job" in those words · Principle 5 on giving reasons: S3 says it directly, while S1 and S4 still use hard commands in places, so the principle is worded as "hard commands are fine when the job is fragile"

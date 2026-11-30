@@ -1,27 +1,27 @@
-# หลักคิด · มอบงานแล้วตรวจผล
-> ผู้รับงานเห็นแค่ใบสั่งงาน และคนที่ลงมือทำมักมองงานตัวเองว่าผ่าน งานที่มอบจึงต้องมีใบสั่งที่ครบ ขนาดแรงที่พอดีกับงาน และคนละคนตรวจผล
+# Principle · hand off work, then check the result
+> The receiver sees only the brief, and the one who did the work tends to judge it as passing. So a handed-off job needs a complete brief, effort sized to the job, and a different person checking the result.
 
-## งานดีคืออะไร
-1. **ใบสั่งงานคือบริบททั้งหมดของผู้รับ** — ผู้รับงานเริ่มจากหน้าต่างบริบทว่างของตัวเอง และส่งกลับมาแค่สรุป ถ้าคำสั่งสั้นและคลุม ผู้รับจะตีความผิดหรือทำซ้ำกับคนอื่น · ตรวจด้วยตา: ใบสั่งมีเป้า รูปแบบผลที่ต้องการ แหล่งหรือเครื่องมือที่ใช้ และขอบเขตว่าอะไรไม่ใช่งานของเขา (A1, A3)
-2. **แบ่งงานไม่ให้ซ้อนกัน** — Anthropic เจอว่าเมื่อไม่มีขอบเขตชัด ผู้รับ 3 คนค้นเรื่องเดียวกัน 2 คนซ้ำกันและอีกหัวข้อหายไป · ตรวจด้วยตา: อ่านใบสั่งทุกใบเทียบกัน แล้วบอกได้ว่าไม่มีสองใบที่ได้ผลชนิดเดียวกัน (A1)
-3. **แรงที่ใช้ต้องพอดีกับขนาดงาน** — เอเจนต์ประเมินเองไม่ค่อยได้ว่างานนี้ควรใช้แรงเท่าไร จึงลงทุนเกินกับงานง่าย (ตัวอย่างที่ Anthropic ให้: ค้นข้อเท็จจริงง่าย ๆ ใช้ 1 ตัว เรียกเครื่องมือ 3–10 ครั้ง · เทียบกัน 2–4 ตัว · งานใหญ่เกิน 10 ตัว) · ตรวจด้วยตา: ใบสั่งบอกเพดานแรง (จำนวนผู้รับ จำนวนรอบ) ไม่ปล่อยให้ผู้รับตัดสินเอง (A1)
-4. **ผู้รับบอกหลักฐาน ไม่ใช่แค่ว่าเสร็จ** — "ผ่านทุกข้อ" ลอย ๆ บอกอะไรไม่ได้ ต้องเห็นคำสั่งที่รันและผลที่ออกมา หรือภาพหน้าจอ · ตรวจด้วยตา: รายงานกลับมีคำสั่งหรือไฟล์ที่เปิดดูซ้ำได้ (C1)
-5. **คนตรวจต้องไม่ใช่คนทำ** — ผู้ตรวจที่ไม่เคยเห็นเหตุผลระหว่างทำจะไม่ถูกเหตุผลนั้นพาเอนเอียง Claude Code มีคำสั่งรีวิว diff ด้วย subagent ใหม่ที่ไม่เห็นบทสนทนา ส่วน Anthropic ใช้ LLM ผู้ตัดสินตามเกณฑ์ที่ตั้งไว้ และใช้คนทดสอบเก็บสิ่งที่ระบบอัตโนมัติพลาด · ตรวจด้วยตา: ชื่อผู้ตรวจต่างจากผู้ทำ และผู้ตรวจได้เกณฑ์ผ่านก่อนเห็นงาน (C1, A1, A2)
-6. **ตรวจที่ผลสุดท้ายที่ต้องได้ ไม่ใช่ทีละก้าว** — เอเจนต์อาจไปถึงเป้าด้วยทางต่างกันได้ทั้งหมด การบังคับลำดับก้าวทำให้ตัดสินผิด · ตรวจด้วยตา: เกณฑ์ผ่านเขียนเป็นสภาพของงานตอนจบ (A1)
+## What good work looks like
+1. **The brief is the receiver's whole context.** The receiver starts from an empty context window and sends back only a summary. If the order is short and vague, the receiver will misread it or repeat what someone else does. Eyeball check: the brief has the goal, the result format wanted, the sources or tools to use, and the boundary of what is not their job (A1, A3).
+2. **Split the work so pieces do not overlap.** Anthropic found that without clear boundaries, 3 receivers searched the same topic, 2 of them duplicated each other, and another topic was missed. Eyeball check: read all briefs side by side and confirm no two would produce the same kind of result (A1).
+3. **Effort must fit the size of the job.** Agents judge poorly how much effort a job needs, so they over-invest in easy jobs. Anthropic's examples: a simple fact search uses 1 agent with 3–10 tool calls; a comparison uses 2–4 agents; a large job uses more than 10. Eyeball check: the brief states an effort cap (number of receivers, number of rounds) and does not leave it to the receiver (A1).
+4. **The receiver gives evidence, not just "done".** A bare "all passed" says nothing. We need to see the command that ran and its output, or a screenshot. Eyeball check: the report contains a command or a file that can be reopened (C1).
+5. **The checker must not be the doer.** A checker who never saw the doer's reasoning is not swayed by it. Claude Code has a command that reviews a diff with a fresh subagent that cannot see the conversation. Anthropic uses an LLM judge against set criteria, and uses human testers to catch what automation misses. Eyeball check: the checker's name differs from the doer's, and the checker gets the pass criteria before seeing the work (C1, A1, A2).
+6. **Check the final outcome, not each step.** An agent may reach the goal by different valid paths. Forcing a step order leads to wrong verdicts. Eyeball check: the pass criteria are written as the state of the work at the end (A1).
 
-## พลาดบ่อย
-- สั่งแค่ "ไปหาเรื่อง X" → ผู้รับตีความกว้างหรือแคบเกิน และซ้ำกับตัวอื่น (A1)
-- ไม่ระบุเพดานแรง → ผู้รับเริ่มหลายตัวให้งานง่าย หรือค้นไม่จบ (A1)
-- ให้ผู้ทำตรวจงานตัวเอง → เห็นว่าผ่านเพราะรู้ว่าตั้งใจทำอะไร (C1)
-- ส่งผลยาวผ่านหลายทอดจนเพี้ยน → ให้ผู้รับเก็บงานลงไฟล์แล้วส่งกลับแค่ตำแหน่งไฟล์ (A1)
+## Common mistakes
+- Ordering only "go find out about X" → the receiver reads it too broadly or too narrowly, and overlaps with others (A1).
+- No effort cap → the receiver starts many agents for an easy job, or searches without end (A1).
+- Letting the doer check their own work → it looks like a pass because they know what they meant to do (C1).
+- Passing long results through several hands until they drift → have the receiver save the work to a file and return only the file location (A1).
 
-## ใช้คู่กับ
-skills: `handoff` (ใบสั่งและส่งต่องาน) · `ground-rules` ส่วน `principle-small-verifiable-steps` (แบ่งงานเป็นชิ้นตรวจได้) และ `principle-prove-it-works` · วิธีเขียนใบสั่ง: `superuser/references/brief-template.md` · playbook: `team-project` · `review`
+## Use together with
+skills: `handoff` (briefs and hand-offs) · `ground-rules` parts `principle-small-verifiable-steps` (split work into checkable pieces) and `principle-prove-it-works` · how to write a brief: `superuser/references/brief-template.md` · playbooks: `team-project` · `review`
 
 ## Sources (checked 2026-11-29)
-- A1 · How we built our multi-agent research system, Anthropic · https://www.anthropic.com/engineering/multi-agent-research-system · หลัก 1, 2, 3, 5, 6 (ตัวเลขจำนวนเอเจนต์มาจากบทความนี้ ที่เดียว)
-- A2 · Building effective agents, Anthropic · https://www.anthropic.com/engineering/building-effective-agents · หลัก 5 (รูปแบบ evaluator-optimizer: ตัวหนึ่งสร้าง อีกตัวประเมิน) · แนะนำให้ทดสอบใน sandbox และมี guardrail
-- C1 · Best practices for Claude Code · https://code.claude.com/docs/en/best-practices · หลัก 4, 5 (ขอหลักฐานเป็นคำสั่งและผล · รีวิวด้วย subagent ใหม่ที่ไม่เห็นบทสนทนา)
-- C2 · Create custom subagents, Claude Code docs · https://code.claude.com/docs/en/sub-agents · หลัก 1 (subagent ทำงานในหน้าต่างบริบทของตัวเองและคืนเฉพาะสรุป)
+- A1 · How we built our multi-agent research system, Anthropic · https://www.anthropic.com/engineering/multi-agent-research-system · principles 1, 2, 3, 5, 6 (the agent-count numbers come from this article only)
+- A2 · Building effective agents, Anthropic · https://www.anthropic.com/engineering/building-effective-agents · principle 5 (evaluator-optimizer pattern: one builds, another evaluates) · recommends testing in a sandbox and using guardrails
+- C1 · Best practices for Claude Code · https://code.claude.com/docs/en/best-practices · principles 4, 5 (ask for evidence as a command and its result · review with a fresh subagent that cannot see the conversation)
+- C2 · Create custom subagents, Claude Code docs · https://code.claude.com/docs/en/sub-agents · principle 1 (a subagent works in its own context window and returns only a summary)
 
-หมายเหตุ: "ผู้รับเห็นแค่ใบสั่ง" ใช้ A1 กับ C2 ร่วมกัน Cognition "Don't Build Multi-Agents" ที่ `handoff/references/sources.md` อ้างไว้ ยังไม่ได้เปิดรอบนี้ (รอยืนยัน)
+Note: "the receiver sees only the brief" rests on A1 and C2 together. Cognition's "Don't Build Multi-Agents", cited in `handoff/references/sources.md`, was not opened this round (รอยืนยัน)

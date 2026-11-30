@@ -7,7 +7,6 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 - [Health](#health)
 - [Career](#career)
 - [Learning](#learning)
-- [Shortcut commands](#shortcut-commands)
 - [Shared](#shared)
 
 ## Life admin
@@ -79,29 +78,6 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 | Information systems (IS) thesis or research article (proposal · literature review · references · defence) | `thesis-writing` |
 | Has to teach or run training (learning outcomes · timetable · exercises · rubric · evaluation form) | `course-builder` · for slides use `slide-deck` (software-development) |
 | Work turns into code in a real project | `/software-development:superuser` |
-
-## Shortcut commands
-
-(The user types these, in the form `/personal-life:<name>`. The model does not call them itself.)
-
-| Command | What it does | Skill behind it |
-|---|---|---|
-| `home-upkeep` part `household-money` | Read an electricity or water bill, check a bill spike | `home-upkeep` part `household-money` |
-| `health-admin` | Plan the annual health check | `health-admin` |
-| `goals-and-decisions` | Record a big decision | `goals-and-decisions` |
-| `health-admin` | Prepare to see a doctor | `health-admin` |
-| `family-week` | Plan the family's week | `family-care` |
-| `job-search` | Prepare for one round of job interview | `job-search` |
-| `learning-path` | Learn a technology through milestones from real work | `learning-path` |
-| `home-upkeep` | 12-month home care schedule · compare contractor prices | `home-upkeep` |
-| `meeting` | Pre-meeting card · post-meeting summary | `meeting` |
-| `job-search` | Compare job offers · draft negotiation wording | `job-search` |
-| `learning-path` part `tech-growth` | Weekly technology radar | `learning-path` part `tech-growth` |
-| `job-search` | Write or adjust a CV | `job-search` |
-| `home-upkeep` part `household-money` | Check monthly subscriptions | `home-upkeep` part `household-money` |
-| `travel-prep` | Travel checklist · one-file travel plan | `travel-prep` |
-| `weekly-review` | Split the inbox into 6 piles | `weekly-review` |
-| `weekly-review` | 20-minute weekly review | `weekly-review` |
 
 ## Shared
 

@@ -1,5 +1,9 @@
 # Changelog — superuser
 
+## 4.10.5 — 2026-11-30
+
+- แก้ของที่ผิดชัดจากรายงานตรวจ plugin ระยะ 1: `ADAPT.md` ใช้ `^4.0` · เพิ่ม `dispatch_gate` ในรายการ gate · คำอธิบาย skill สาขาสั้นราว 40–60 ตัวอักษร · หัวแม่แบบ `playbook-template.md` ตรงกับ playbook จริง (Main principles · Main skills) · `description-and-frontmatter.md` บอกว่าตัดคำอธิบายของ skill ที่ถูกเรียกน้อยที่สุดก่อน · แปลประโยคคำสั่งเป็นอังกฤษใน work-principles · human-writing · targeted-fix
+
 ## 4.10.4 — 2026-11-30
 
 - hook: ช่อง `status` ว่างใน 329 จาก 332 แถว `result` ที่มาจากรายงานลูกทีม (`<agent-message>`) ใน `runs.jsonl` เดือน 2026-11 · ของ `superuser:worker` ว่างทั้ง 49 แถว · ต้นเหตุคือ Claude Code ใส่บรรทัดกรอบ `[Subagent hand-back] ... The report follows:` ไว้ก่อนรายงาน แล้ว `workerStatus` อ่านบรรทัดกรอบแทนบรรทัดแรกของรายงาน · ตอนนี้ข้ามบรรทัดกรอบ และบรรทัด `[harness: ...]` ที่ harness แทรกเมื่อรายงานมีข้อความคล้ายแท็ก · ผลผู้ตรวจไม่โดนเพราะค้นทั้งรายงาน · แถวเก่าที่ว่างไปแล้วไม่ได้เติมย้อนหลัง

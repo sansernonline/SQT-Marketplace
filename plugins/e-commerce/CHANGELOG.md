@@ -1,12 +1,18 @@
 # CHANGELOG — e-commerce
 
+## 2.2.2 — 2026-11-30
+
+- เพิ่มแถว `account-health.md` ใน `superuser/references/triggers.md` และหน้าที่ "ดูแลสุขภาพบัญชีร้าน" ใน `agents/shop-manager.md` · เติมคำใน description ของ `shop-operations` · ปรับบรรทัด 2.2.0 ให้ตรงความจริง
+- `sales-copy/references/prohibited-claims.md`: ติด (รอยืนยัน) ที่หัวข้อเครื่องสำอาง (ยังไม่ได้อ่านประกาศ อย. ต้นฉบับ) และชี้ไป `graphic-design:copy-claims-check` ถ้าติดตั้ง plugin นั้น
+- `compliance-helper`: หัวข้อ `## ไม่ใช้เมื่อ / ส่งต่อ` เป็น `## When not to use / hand off` ให้เหมือน agent อื่นที่ model อ่านเป็นอังกฤษ
+
 ## 2.2.1 — 2026-11-30
 
 - รับ `references/evidence.md` จาก superuser 4.10.3: ข้อใน **ต้องให้คุณทำ** ที่เป็นการทดสอบหรือขั้นตั้งค่า บอกด้วยว่าทำเพื่ออะไรและผ่านแล้วจะเห็นอะไร
 
 ## 2.2.0 — 2026-11-29
 
-- เพิ่ม `shop-operations/references/account-health.md` (คะแนนโทษ · โดนระงับร้าน · อุทธรณ์ · โดนแจ้งละเมิดทรัพย์สินทางปัญญา บน Shopee Lazada TikTok Shop · เกณฑ์คะแนนและขั้นอุทธรณ์ของแต่ละแพลตฟอร์มยังรอยืนยัน) และ playbook `business-launch` (เปิดร้านใหม่ตั้งแต่จดทะเบียนจนลงสินค้าแรก) พร้อมแถวใน `triggers.md`
+- เพิ่ม `shop-operations/references/account-health.md` (คะแนนโทษ · โดนระงับร้าน · อุทธรณ์ · โดนแจ้งละเมิดทรัพย์สินทางปัญญา บน Shopee Lazada TikTok Shop · เกณฑ์คะแนนและขั้นอุทธรณ์ของแต่ละแพลตฟอร์มยังรอยืนยัน) และ playbook `business-launch` (เปิดร้านใหม่ตั้งแต่จดทะเบียนจนลงสินค้าแรก) (แถวใน `triggers.md` และหน้าที่ใน `agents/shop-manager.md` เพิ่มใน 2.2.2)
 
 ## 2.1.0 — 2026-11-29
 

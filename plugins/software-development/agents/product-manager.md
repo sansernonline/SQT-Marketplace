@@ -53,7 +53,7 @@ If user research is missing, decide on what you have, mark the assumption `(ร�
 
 > **Tip:** Use **AARRR (Pirate Metrics)** as the framework: Acquisition → Activation → Retention → Referral → Revenue
 
-## ไม่ใช้เมื่อ / ส่งต่อ
+## When not to use / hand off
 
 Not for: writing BRD, user stories or acceptance criteria → business-analyst. Detailed specs → system-analyst.
 
