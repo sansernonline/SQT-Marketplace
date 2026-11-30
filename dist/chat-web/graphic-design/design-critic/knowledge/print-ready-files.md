@@ -25,7 +25,7 @@ Not for: screen posts or ads → `campaign-set` (sRGB, not CMYK) · online-store
 7. **Export PDF as the shop asks.** If not specified, use PDF/X-1a (CMYK and spot only, transparency flattened, fonts embedded). PDF/X-4 only if the shop says it accepts it. Add trim marks and bleed; embed every image (not links).
 8. **Check the PDF with tools**, then send with size · quantity · paper, and ask for a proof before the real print.
 
-## ตรวจด้วยคำสั่ง (Check with commands)
+## Check with commands
 ```bash
 pdffonts งาน.pdf        # คอลัมน์ emb ต้องเป็น yes ทุกแถว · ไม่มีแถวเลย = แปลงเป็นเส้นแล้ว
 pdfinfo -box งาน.pdf    # TrimBox = ขนาดจริง · BleedBox ใหญ่กว่า TrimBox ด้านละ 3 มม. (8.5 pt)

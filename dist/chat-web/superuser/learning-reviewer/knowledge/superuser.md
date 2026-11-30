@@ -992,7 +992,9 @@ Rules specific to XL work
 
 Use when: <the situation, or 2–3 phrases the user says>
 Result: <what the user gets · file format>
-Main patterns: <Planning · ReAct · Reflection · Multi-Agent · MoA (Mixture-of-Agents) · Reranker used> (`handoff/agent-patterns`)
+Main principles: [`<principle skill>`](../../<principle skill>/SKILL.md) · <the `references/*.md` files to open first>
+Main skills: <the skills the steps call, with the `references/` file for each>
+Main patterns (optional): <Planning · ReAct · Reflection · Multi-Agent · MoA (Mixture-of-Agents) · Reranker used> (`handoff/agent-patterns`)
 
 ## ขั้นตอน — Steps (copy into the todo exactly)
 

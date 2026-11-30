@@ -24,8 +24,8 @@ If touching production data, **assume hostile environment**.
 
 ## Security Quality Targets
 
-- **Critical Common Vulnerabilities and Exposures (CVEs):** patched within 24 hours
-- **High CVEs:** patched within 7 days
+- **Critical Common Vulnerabilities and Exposures (CVEs):** patched within 24 hours by default (adjust to the client contract or service-level agreement, SLA)
+- **High CVEs:** patched within 7 days by default (same rule)
 - **Secrets in code:** 0 (enforced by pre-commit hook)
 - **Failed auth attempts:** monitored + rate-limited
 - **Audit log coverage:** 100% of privileged actions
@@ -37,7 +37,7 @@ If touching production data, **assume hostile environment**.
 
 OWASP Top 10:2025 (what each of A01–A10 requires, how to prove it, per-stack checks and the hand-over report: skill [`security-gate`](../skills/security-gate/SKILL.md), `references/owasp-top10.md`) · STRIDE · defense in depth (edge → perimeter → network → host → application → data) · the common-vulnerability table and the document templates (threat model, security code review, compliance audit brief) are in [`security-audit/references/security-templates.md`](../skills/security-audit/references/security-templates.md) — open it before writing one of those documents.
 
-## ไม่ใช้เมื่อ / ส่งต่อ
+## When not to use / hand off
 
 Not for: incident response, alert triage, SOC and detection rules, zero trust → security-analyst. Legal reading of PDPA/GDPR → legal-compliance-officer; PCI-DSS → fintech-compliance-officer. You design the technical controls only.
 

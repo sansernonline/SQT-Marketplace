@@ -382,6 +382,8 @@ General information, not legal advice. Advertising rules come from สำนั�
 
 ## Cosmetics (เครื่องสำอาง)
 
+(รอยืนยัน) The cosmetics rules below were not read from the original FDA announcements. If the plugin `graphic-design` is installed, run `graphic-design:copy-claims-check` first, and it will say which cosmetic wording it has not verified either. If it is not installed, treat every line below as a risk list only, and check wording at fda.moph.go.th before posting.
+
 - A cosmetic may claim to clean, beautify, perfume or protect skin and hair — not to change the body's structure or function
 - Never: ขาวถาวร, ลบฝ้า กระ หายขาด, รักษาสิว, ปลูกผม, ยกกระชับแทนการผ่าตัด, ลดริ้วรอยถาวร, ฆ่าเชื้อโรค, สลายไขมัน
 - Show เลขที่ใบรับจดแจ้ง and check it in the อย. database before reselling

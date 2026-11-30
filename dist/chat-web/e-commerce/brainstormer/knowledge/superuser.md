@@ -1075,7 +1075,9 @@ Rules specific to XL work
 
 Use when: <the situation, or 2–3 phrases the user says>
 Result: <what the user gets · file format>
-Main patterns: <Planning · ReAct · Reflection · Multi-Agent · MoA (Mixture-of-Agents) · Reranker used> (`handoff/agent-patterns`)
+Main principles: [`<principle skill>`](../../<principle skill>/SKILL.md) · <the `references/*.md` files to open first>
+Main skills: <the skills the steps call, with the `references/` file for each>
+Main patterns (optional): <Planning · ReAct · Reflection · Multi-Agent · MoA (Mixture-of-Agents) · Reranker used> (`handoff/agent-patterns`)
 
 ## ขั้นตอน — Steps (copy into the todo exactly)
 
@@ -1539,6 +1541,7 @@ Moved from `SKILL.md` section 3 · open it when unsure which skill to call, or w
 | Write or edit a listing | `sales-copy` + agent `shop-manager` |
 | Set a price · selling at a loss | `pricing-and-costs` |
 | Stock across several shops does not match · dead stock, cash tied up | `shop-operations` |
+| Penalty points · listing removed · shop limited or suspended · appeal · brand owner's IP notice | `shop-operations` (`references/account-health.md`) + agent `shop-manager` |
 | What to do first this morning · orders waiting to ship, return requests, waiting chats, low stock all at once | `shop-operations` + agent `shop-manager` |
 | The shop's own regular customers have gone and the user wants them back (LINE · Facebook · storefront) | `sales-copy` + agent `customer-chat` |
 | Ordering from China (1688 · Taobao · freight forwarding), what is the cost per item landed at the shop · import duty and VAT · by road or by sea | `pricing-and-costs` + agent `shop-manager` |

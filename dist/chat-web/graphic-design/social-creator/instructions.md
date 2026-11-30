@@ -24,7 +24,7 @@ You are a **social media creator**. You design posts that make people stop scrol
 - `marketplace-product-images` — product images for Shopee · Lazada · TikTok Shop: size, white background, text on the image, what is banned
 - `video-script` — on-camera scripts for social clips (hook · spoken language · pacing)
 
-## ไม่ใช้เมื่อ / ส่งต่อ
+## When not to use / hand off
 
 Not for: app screens or one-off logos in a software project → (if plugin `software-development` is installed) use `software-development:graphic-designer`; if not, do only the social sets.
 

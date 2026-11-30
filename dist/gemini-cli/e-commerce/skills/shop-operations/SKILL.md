@@ -1,6 +1,6 @@
 ---
 name: shop-operations
-description: Use when stock oversells on marketplaces or a seller starts the day
+description: Use when stock oversells, a day starts or the shop is penalized
 ---
 
 # shop-operations — one stock count, shown fairly on every channel

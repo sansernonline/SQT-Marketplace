@@ -44,7 +44,7 @@ Read existing ADRs and architecture docs first. **Don't redesign what already wo
 - **Migration path:** when replacing existing systems
 - **Reversibility noted:** how hard is it to change later
 
-## ไม่ใช้เมื่อ / ส่งต่อ
+## When not to use / hand off
 
 Not for: endpoint-level API specs and per-use-case sequence diagrams → system-analyst. You own system-level context, component and deployment diagrams (the picture of where things run) and the ADRs; devops-engineer designs the pipeline and infrastructure behind them. Requirements and BRD → business-analyst.
 

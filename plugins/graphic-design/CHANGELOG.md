@@ -1,5 +1,11 @@
 # Changelog — graphic-design
 
+## 0.43.4 — 2026-11-30
+
+- agent 5 ตัว (`art-director` `brand-keeper` `design-critic` `social-creator` `video-editor`): หัวข้อ `## ไม่ใช้เมื่อ / ส่งต่อ` เป็น `## When not to use / hand off`
+- `print-ready-files`: หัวข้อภาษาไทยเป็นอังกฤษ (ตัวอย่างคำสั่งที่มีข้อความไทยคงเดิม)
+- ลบ `icon-design/recolored/t.svg` (ไฟล์ทดสอบ 51 ไบต์ที่หลุดเข้า git ไม่มีไฟล์ใดอ้างถึง)
+
 ## 0.43.3 — 2026-11-30
 
 - บันทึกผล eval รอบ 2 ใน `evals/RESULTS.md`: ข้อแก้ 3 ข้อไม่ผ่าน gate จึงถอนออก skill ไม่เปลี่ยน

@@ -11,7 +11,7 @@ Use whenever the work touches C# code of any kind: ASP.NET Core (Web API · Mode
 ## 1 · Start: read the version first, then run the same commands every time
 
 - Find the Software Development Kit (SDK) version in `global.json`, and the target version in `<TargetFramework>` in `*.csproj` or `Directory.Build.props`.
-- Versions (last checked 2026-10-14 · source: https://dotnet.microsoft.com/platform/support/policy/dotnet-core): `net10.0` is the latest Long Term Support (LTS) release, supported until 2028-11-14 · `net8.0` (LTS) and `net9.0` (Standard Term Support, STS) are near the end, supported until 2026-11-10 · if you meet these 2, tell the owner and do not upgrade on your own mid-task · recheck this page before relying on it.
+- Versions (last checked 2026-11-30 · source: https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core): `net10.0` is the current Long Term Support (LTS) release, supported until 2028-11-14 · `net11.0` is a Standard Term Support (STS) release · `net8.0` and `net9.0` went out of support on 2026-11-10 and get no more security patches · if a repo still targets 8 or 9, tell the owner it is unsupported and propose moving to `net10.0` as its own task; do not upgrade on your own mid-task · recheck this page before relying on it.
 - If you find `net48` or `v4.x` in `<TargetFrameworkVersion>`, it is .NET Framework, so use the legacy commands below.
 
 | Step | .NET (Core) 8+ | .NET Framework 4.x (Windows) |

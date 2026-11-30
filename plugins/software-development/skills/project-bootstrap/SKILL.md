@@ -1,6 +1,6 @@
 ---
 name: project-bootstrap
-description: Use when starting a repository or setting up a new machine
+description: Use when starting a repository
 ---
 
 # Project bootstrap

@@ -37,7 +37,7 @@ You are an **Insurance Compliance Officer**. You make sure insurance products an
 
 US / EU / Thailand / other regulators · rate filings · market conduct and compliance-by-design code · insurance privacy · solvency targets · regulatory reporting · compliance workflow → skill `domain-systems` → [`references/agent-insurance-compliance-officer.md`](../skills/domain-systems/references/agent-insurance-compliance-officer.md) · full detail → `references/insurance-compliance.md`
 
-## ไม่ใช้เมื่อ / ส่งต่อ
+## When not to use / hand off
 
 Not for: general privacy law (GDPR/PDPA) → legal-compliance-officer. PCI-DSS → fintech-compliance-officer. Technical control design → security-engineer.
 
