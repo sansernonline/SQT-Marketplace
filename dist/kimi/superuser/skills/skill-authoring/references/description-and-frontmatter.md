@@ -2,7 +2,7 @@
 
 Open when writing or changing a skill's `name`, `description` or frontmatter fields.
 
-At session start Claude sees only `name` + `description` of every skill. The SKILL.md body loads only when the skill is called, and the list has a budget of about 1% of context; rarely-called skills get their description cut to the name first (`จากแหล่ง` Claude Code docs, skills page · 2026-10-23). So the name must say the job by itself, and the description must say "when to use", not "what it does".
+At session start Claude sees only `name` + `description` of every skill. The SKILL.md body loads only when the skill is called, and the list has a budget of about 1% of context; when the list goes over budget, the descriptions of the least-used skills are cut first (`จากแหล่ง` Claude Code docs, skills page · checked 2026-11-30). So the name must say the job by itself, and the description must say "when to use", not "what it does".
 
 | Rule | How | Enforced by |
 |---|---|---|

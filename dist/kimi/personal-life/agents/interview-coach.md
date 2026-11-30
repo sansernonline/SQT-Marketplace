@@ -1,6 +1,6 @@
 ---
 name: "interview-coach"
-description: "Use when an interview is coming — practice sets, STAR stories, hard Thai HR questions, scoring. Offers → career-coach."
+description: "Use when an interview is coming (practice, STAR stories, hard Thai HR questions, scoring). Offers → career-coach."
 ---
 
 ${base_prompt}

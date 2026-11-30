@@ -22,7 +22,7 @@ Use for design tokens, a Tailwind theme or a starting palette
 | Code already exists; the user wants to know which values it uses and where it leaves the scale | `ui-craft` → `scripts/design_tokens.py` (reads the code → `docs/DESIGN.md`) |
 | Write new tokens, generate CSS from JSON, check that code has no raw values | **this skill** |
 | Spacing and font size scales | `ui-craft` items 1–2 (use the same scale as the tokens you set) |
-| Pick starting colors and fonts | `design-system` |
+| Pick starting colors and fonts | `references/design-direction-lookup.md` (in this skill) |
 | Colors and fonts of a brand that already has a document | `brand-kit` section "เขียนเป็นเอกสาร" (write as a document) (plugin `graphic-design`) → sync into the token file here |
 
 ## Steps

@@ -1,6 +1,6 @@
 # skill: project-bootstrap
 
-Use when starting a repository or setting up a new machine
+Use when starting a repository
 
 # Project bootstrap
 

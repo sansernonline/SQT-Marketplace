@@ -9,9 +9,9 @@ allowed-tools: Read, Grep, Glob
 
 Turn an undocumented system into an as-is spec that a change request can be measured against. The code says **what** the system does; it cannot say whether that was **intended**. Every claim therefore carries a source and a confidence label, and everything the code cannot answer becomes a question for a person.
 
-## ไม่ใช้เมื่อ
+## When not to use
 
-| งาน | ใช้ตัวนี้แทน |
+| Task | Use instead |
 |---|---|
 | No source code, only compiled files or an unknown file format | `reverse-engineering` |
 | Enough code and documents exist, and only a small unread part needs editing | `code-craft` |
@@ -116,7 +116,7 @@ For each request, fill [assets/change-request.md](assets/change-request.md):
 - Manuals lie by omission. Check for one manual that is a copy of another, or a cover page with nothing behind it. Scanned Thai PDFs often have no text layer, so they have to be read page by page as images — slow, so give them their own subagent.
 - The order of the process across screens is rarely written anywhere. Rebuild it from which status each screen lists, not from the manual's table of contents.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/software-development:legacy-spec-recovery <path to legacy code> [module to go deep on | CR text]`
 

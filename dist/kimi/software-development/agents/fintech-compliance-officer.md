@@ -44,7 +44,7 @@ If product crosses jurisdictions, **map ALL applicable regimes**.
 
 Regulation map by region and domain · applicability matrix · control mapping · audit readiness report · new-product and incident workflows → skill `domain-systems` → [`references/agent-fintech-compliance-officer.md`](../skills/domain-systems/references/agent-fintech-compliance-officer.md) · PCI SAQ and levels → `references/pci-dss-compliance.md`
 
-## ไม่ใช้เมื่อ / ส่งต่อ
+## When not to use / hand off
 
 Not for: PDPA, GDPR, privacy law → legal-compliance-officer. Technical control design → security-engineer. HIPAA → hipaa-officer. Insurance regulation → insurance-compliance-officer.
 
