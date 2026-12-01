@@ -20,7 +20,7 @@
 - Deciding big matters on data alone without checking bias or imagining failure → overconfidence (S14, S16)
 
 ## Use with
-skills: `weekly-review` · `goals-and-decisions` · `meeting` · `family-care` part `family-week` · `learning-path` part `tech-growth` · playbook: `weekly-reset` · `decide-and-goals` · `habit-tracking` · `meeting` · `family-week` · `side-project`
+skills: `weekly-review` · `goals-and-decisions` · `meeting` · `family-care` part `family-week` · `learning-path` part `tech-growth` · playbook: `weekly-reset` · `decide-and-goals` · `habit-tracking` · `family-week` · `learning`
 
 ## Sources (checked 2026-11-27)
 - S1 · Weekly Review Checklist, Getting Things Done (David Allen) · https://gettingthingsdone.com/wp-content/uploads/2014/10/Weekly_Review_Checklist.pdf · principles 1, 4, 7

@@ -13,7 +13,7 @@
 - Reading technology news from summary articles without opening the source → missing details of changes that break compatibility (S8, S9)
 
 ## Use with
-skills: `learning-path` · playbook: `side-project` · `tech-radar` · `decide-and-goals`
+skills: `learning-path` · playbook: `learning` · `decide-and-goals`
 
 ## Sources (checked 2026-11-27)
 - S1 · The Official Kanban Guide (limit work in progress), Kanban University · https://kanban.university/kanban-guide/ · principle 1

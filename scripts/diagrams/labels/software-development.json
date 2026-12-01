@@ -31,7 +31,6 @@
   "project-manager": "วางแผน ติดตามงาน ดูความเสี่ยง",
   "qa-tester": "ทำแผนทดสอบและหาบั๊ก",
   "quant-analyst": "คำนวณความเสี่ยงและราคาการเงิน",
-  "recommendation-engineer": "สร้างระบบแนะนำสินค้า",
   "reverse-engineer": "ถอดงานที่ไม่มีซอร์สโค้ด",
   "reviewer": "ตรวจงานที่เสร็จด้วยสายตาใหม่",
   "revops-analyst": "ออกแบบการเก็บเงินแบบสมาชิก",
@@ -618,7 +617,6 @@
   "ข้อมูลและ AI": [
    "ai-engineer",
    "data-engineer",
-   "recommendation-engineer",
    "iot-engineer",
    "blockchain-engineer"
   ],

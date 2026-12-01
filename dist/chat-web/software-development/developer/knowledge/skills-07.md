@@ -221,9 +221,9 @@ Use when a live system is down, for a postmortem, or for metrics, alerts or runb
 |---|---|
 | "Is the system healthy?", "What should we alert on?", "The system is slow, where is it?" | [`references/observability-basics.md`](references/observability-basics.md) (PromQL and Grafana details: [`references/prometheus-grafana.md`](references/prometheus-grafana.md)) |
 | "The site is down", "users cannot log in", "we may have leaked data" | [`references/incident-response.md`](references/incident-response.md) |
-| "Write a runbook", "on-call guide", "what do we do when this alert fires" | [`references/incident-runbook-template.md`](references/incident-runbook-template.md) (full template: [`references/runbook-template.md`](references/runbook-template.md)) |
+| "Write a runbook", "on-call guide", "what do we do when this alert fires" | [`references/runbook-template.md`](references/runbook-template.md) (includes the full template) |
 | "Do we have backups?", "how much data can we lose?", "test the restore" | [`references/backup-and-restore.md`](references/backup-and-restore.md) |
-| "Write a postmortem", "blameless review", "what went wrong last week" | [`references/postmortem-template.md`](references/postmortem-template.md) (full template: [`references/template.md`](references/template.md)) |
+| "Write a postmortem", "blameless review", "what went wrong last week" | [`references/postmortem-template.md`](references/postmortem-template.md) (includes the full template) |
 
 Drills for a runbook: [`references/game-days.md`](references/game-days.md). Alert-to-runbook links: [`references/index-and-alert-links.md`](references/index-and-alert-links.md).
 
@@ -425,7 +425,7 @@ The DevOps engineer should follow this structured response:
 
 > **Tip:** Mitigation ≠ fix. The goal is to cut user impact NOW.
 
-Common mitigations, lowest risk first (same order as `incident-runbook-template.md`):
+Common mitigations, lowest risk first (same order as `runbook-template.md`):
 - **Disable** broken feature (feature flag) · **Rate limit** abusive traffic
 - **Scale up** capacity
 - **Rollback** recent deploy
@@ -477,138 +477,6 @@ Throughout the incident, keep a running **incident log** as plain timestamped li
 - Security breach (live) → `security-analyst` + `pdpa-compliance` section 8 · code vulnerability found → `security-engineer`
 - Customer communication → `technical-writer` + `product-manager`
 - Process improvement → `project-manager`
-
-
-## reference: incident-runbook-template.md
-
-<!-- merged from skill `incident-runbook-template` on 2026-11-27 · description was: Use when writing a runbook or on-call guide -->
-# Incident Runbook Template
-
-## Contents
-
-- [When to use this skill](#when-to-use-this-skill)
-- [When not to use](#when-not-to-use)
-- [Read more when](#read-more-when)
-- [0 · Look for an existing format first (every time)](#0--look-for-an-existing-format-first-every-time)
-- [What's a Runbook?](#whats-a-runbook)
-- [Runbook Quality Standards](#runbook-quality-standards)
-- [Runbook Template](#runbook-template)
-- [Runbook Index and Alert Links](#runbook-index-and-alert-links)
-- [What Makes Runbooks Fail](#what-makes-runbooks-fail)
-- [Game Days](#game-days)
-- [Anti-patterns](#anti-patterns)
-- [Document Look](#document-look)
-
-## When to use this skill
-
-- Writing a runbook for a known failure mode
-- Documenting on-call procedures
-- Creating playbooks for common alerts
-- After a postmortem finds "we need a runbook for X"
-- Onboarding new on-call engineers
-
-## When not to use
-
-| Task | Use this instead |
-|---|---|
-| The incident is over and you must summarise what happened and how to prevent it | `postmortem-template.md` |
-| Setting up a metric alert or dashboard | `observability-basics.md` |
-
-## Read more when
-
-| File | Open when |
-|---|---|
-| [references/runbook-template.md](runbook-template.md) | Every time you start a new runbook. Copy the full template from this file and fill it in |
-| [references/index-and-alert-links.md](index-and-alert-links.md) | If the team has no runbook index page, or alerts do not yet link to a runbook, open this file for examples |
-| [references/game-days.md](game-days.md) | When planning an incident drill to test that a runbook works in practice |
-
-## 0 · Look for an existing format first (every time)
-
-Before using the structure or template in this file, check whether the user, customer or project already has its own format:
-
-- **Where to look:** existing runbooks: `docs/runbooks/` · the on-call team's wiki · the alerting tool in use (PagerDuty · Opsgenie · Grafana) and the real alert names · the organisation's severity levels
-- **Result:** found → use that format (headings, order, field names, numbering) and say in the reply which file's format you used · not found → use the template in this file as a fallback and say that no existing format was found
-- **Still required either way:** alert names, commands and dashboards come from the real system. Do not invent examples.
-
-## What's a Runbook?
-
-A **runbook** answers: "Alert X fired. What do I do?" It is not architecture documentation (the bigger picture) or training material (too much detail).
-## Runbook Quality Standards
-
-A good runbook is:
-
-| Property | Test |
-|----------|------|
-| **Actionable** | Can a tired engineer at 3am follow it? |
-| **Concrete** | Are commands copy-pasteable? |
-| **Tested** | Has someone followed it during a real incident? |
-| **Updated** | Was it last reviewed less than 6 months ago? |
-| **Discoverable** | Can on-call find it from the alert link? |
-| **Concise** | Under 1 page for common cases |
-
-## Runbook Template
-
-The full template is in [references/runbook-template.md](runbook-template.md). Every runbook has these sections in this order, and each section must contain the following.
-
-| Section | Must contain |
-|---|---|
-| Header | Severity · Service · Owner Team · Last Reviewed · Linked Alert |
-| TL;DR (30 seconds) | One paragraph: what broke, what to do first, and whom to call |
-| How to Detect | Symptoms users see and symptoms seen internally · the alert that fires · the dashboard to open |
-| Diagnosis (60 seconds) | A decision flowchart and quick checks written as commands to copy and run, in order |
-| Mitigation Steps | Steps ordered from low risk to high (the same order as `incident-response.md` Phase 3). Every step states Expected effect · **VERIFY** (the command or graph to look at, and the value to expect. If you do not see that value, the step has not worked yet. Do not move to the next step without knowing what the previous step did) and Caveats or If doesn't work · the agent only proposes commands and expected results, and the on-call person runs them or approves them before anything touches production |
-| Escalation Path | Who is called when, in clear minutes |
-| Verification | A checklist to confirm it is really fixed |
-| After Resolution | Log it in the incident channel → update the status page → open a postmortem ticket → update this runbook |
-| Related Runbooks · Background | Links to related runbooks, and a short background of the problem (optional) |
-
-**Mitigation order in the template:** Reduce load (low risk) → Scale up (medium risk) → Rollback recent deploy (higher risk) → Failover to backup region (last resort)
-
-**Escalation order in the template:** If it cannot be fixed in 15 minutes, call the secondary on-call. If two people cannot fix it in 30 minutes, call the service's owning team. If it is still SEV1 after 45 minutes, call the incident commander (IC). If SEV1 runs past 1 hour, call the head of engineering.
-
-**Count it as fixed when** the error rate is back to normal · latency p95 is below the threshold · the status page says "Operational" · there are no new alerts · customers have stopped reporting problems, and you have watched for another 30 minutes.
-
-> Use `postmortem-template.md` skill for the full analysis
-
-## Runbook Index and Alert Links
-
-Keep one index page of runbooks in one place, searchable by service, by alert name, and by the most frequent incidents in the last 90 days.
-
-Every alert **must** link to a runbook through the alert's `runbook_url:` annotation, and should carry a matching `dashboard:` too. Examples of the index page and a Prometheus alerting rule are in [references/index-and-alert-links.md](index-and-alert-links.md).
-
-## What Makes Runbooks Fail
-
-| Problem | Fix |
-|---------|-----|
-| Out of date | Review every 6 months, update after every incident |
-| Too long | Split into 1 runbook per failure mode |
-| Too generic | Be specific to YOUR service |
-| No commands | Include actual copy-paste commands |
-| Not discoverable | Link it from the alert and the index page |
-| No ownership | Each runbook has a team owner |
-| Not tested | Run game days, and follow it during real incidents |
-| Commands rot silently | CI job on every change to `runbooks/`: pull every fenced `bash` block → `bash -n` (parses) · every `./scripts/*.sh` it names exists in the repo · every `kubectl` resource name exists in staging (`kubectl get ... -n staging`) · fail the build on any miss. A command that cannot run at 3am is worse than no runbook (idea from wshobson/agents incident-runbook-templates) |
-
-## Game Days
-
-Test a runbook by deliberately simulating a failure. Each quarter, pick one runbook, simulate the incident in staging, and have on-call follow it. Then update the runbook for the gaps found. The full checklist is in [references/game-days.md](game-days.md).
-
-## Anti-patterns
-
-- **Theoretical runbooks** written by someone who never saw the failure
-- **"Contact the team"** without saying who or how
-- **Treating mitigation as the root-cause fix** (mitigation should be FAST; the fix comes later)
-
-## Document Look
-
-This skill decides **what goes in** the document. It does not decide **how it looks** —
-load the matching skill before writing, not after:
-
-| What is being handed over | Load |
-|---|---|
-| Markdown someone reads (repo, wiki, issue tracker) | `design-gate/polished-document-style` |
-| A rendered `.docx` / `.pptx` / PDF a stakeholder signs off on | `document-design` |
-| The point needs a picture to land | `diagrams`, then `diagrams` |
 
 
 ## reference: index-and-alert-links.md
@@ -698,7 +566,7 @@ Every alert MUST link to a runbook:
 | Log line format and masking | `errors-and-logs` |
 | A trail of who did what | `web-service-essentials` |
 | Health check endpoint | `web-service-essentials` |
-| Steps during an incident | `incident-runbook-template.md` |
+| Steps during an incident | `runbook-template.md` |
 | Post-incident summary | `postmortem-template.md` |
 
 ---
@@ -857,7 +725,7 @@ Technical metrics all green while the business has stalled really happens, and y
 - [Quality Checklist](#quality-checklist)
 - [Common Mistakes](#common-mistakes)
 - [Document Look](#document-look)
-- [References](#references)
+- [Full template to copy](#full-template-to-copy)
 
 ## When to use this skill
 
@@ -870,7 +738,7 @@ Technical metrics all green while the business has stalled really happens, and y
 
 | Task | Use this instead |
 |---|---|
-| The incident is still happening and you need to know what to do now | `incident-runbook-template.md` |
+| The incident is still happening and you need to know what to do now | `runbook-template.md` |
 | An ordinary bug that did not take the real system down | `qa-docs` |
 | Action item "add a load test" (the system went down because of heavy traffic or a full connection pool) | `test-automation` — set p95 and error-rate thresholds · permission gate before firing · smoke test in CI |
 
@@ -900,7 +768,7 @@ Before using the structure or template in this file, check whether the user, cus
 
 ## Output Template
 
-Open [`template.md`](template.md) and fill every section of the full template (summary · impact · timeline · detail with TTD/TTM/TTR · 5 Whys · went well/wrong/lucky · action items with type · lessons · supporting info). For a SEV3 not repeated, SEV4 or near-miss use the quick postmortem below instead.
+Fill every section of the [full template](#full-template-to-copy) at the end of this file (summary · impact · timeline · detail with TTD/TTM/TTR · 5 Whys · went well/wrong/lucky · action items with type · lessons · supporting info). For a SEV3 not repeated, SEV4 or near-miss use the quick postmortem below instead.
 
 ## Blameless Language Guide
 
@@ -956,9 +824,133 @@ load the matching skill before writing, not after:
 
 Default formatting is not neutral — it reads as unfinished work.
 
-## References
+## Full template to copy
 
-- [`template.md`](template.md) — open to write a full postmortem (the full template)
+The full postmortem template, ready to copy and fill in. Section numbers 1–11 below are the ones other files cite (for example section 5, Root Cause Analysis).
+
+````markdown
+## 1. Summary
+
+<3-5 sentences for executives: what happened, impact, what we did, what we learned>
+
+## 2. Impact
+
+- **User-facing:** Yes | No
+- **Users affected:** ~XX,XXX (X%)
+- **Duration:** XX min
+- **Revenue impact:** $XXX (if known)
+- **Data loss:** None | Minor | Significant
+- **SLA breached:** Yes | No
+- **Regulatory implications:** None | <describe> — personal data leaked → `pdpa-compliance` item 8 (notify the สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (Personal Data Protection Committee Office) within 72 hours when the conditions are met)
+
+## 3. Timeline
+
+All times in UTC.
+
+| Time | Event |
+|------|-------|
+| HH:MM | First customer complaint |
+| HH:MM | On-call paged by alert |
+| HH:MM | Investigation started |
+| HH:MM | Root cause identified |
+| HH:MM | Mitigation deployed |
+| HH:MM | Service restored |
+| HH:MM | All clear confirmed |
+
+## 4. What Happened (Detailed)
+
+### Trigger
+What set it off? (deploy · config change · traffic spike · dependency outage · scheduled job) — keep separate from the root cause and from how we noticed
+
+### Detection
+How was the incident detected? Was it automated alerting or customer report?
+- Time to detect (TTD): XX minutes
+- Could we have detected faster? How?
+- If a person noticed before any alert, name the gap type: **coverage** = no rule watched it · **late** = a rule exists but fired too slowly · **noise** = it fired and was ignored. The action item fixes that type (new rule · tighter threshold or window · remove or merge noisy alerts) → alert rules in `observability-basics.md`.
+
+| Measure from first user impact | Minutes |
+|---|---|
+| Time to detect (TTD) | XX |
+| Time to mitigate (impact stops growing) | XX |
+| Time to recover (fully back to normal) | XX |
+
+### Investigation
+What did we look at? What did we rule out?
+- Tools used: ...
+- Wrong turns / red herrings: ...
+
+### Mitigation
+What stopped the bleeding? (Not necessarily the fix)
+- Time to mitigate (TTM): XX minutes
+
+### Resolution
+What was the permanent fix?
+- Time to resolve (TTR): XX minutes
+
+## 5. Root Cause Analysis
+
+Use **5 Whys** technique:
+
+- Why did the service go down? → Database queries timed out
+- Why did queries time out? → Connection pool exhausted
+- Why was the pool exhausted? → A new endpoint didn't release connections
+- Why didn't it release connections? → Missing `finally` block
+- Why wasn't this caught? → No load tests for that endpoint
+
+**Root cause:** <one-sentence statement>
+
+**Contributing factors:**
+- ...
+- ...
+
+## 6. What Went Well
+
+- Monitoring alerted within X minutes
+- Rollback completed quickly thanks to ...
+- Team collaboration on Slack was effective
+- ...
+
+## 7. What Went Wrong
+
+- Took X minutes longer than needed because ...
+- Runbook was outdated
+- Required engineer was offline; no backup
+- ...
+
+## 8. Where We Got Lucky
+
+- Issue happened during business hours; would have been worse at night
+- Customer X didn't notice because they were also having maintenance
+- ...
+
+## 9. Action Items
+
+| # | Action | Owner | Type | Priority | Due Date |
+|---|--------|-------|------|----------|----------|
+| 1 | Add monitoring for X | @alice | Prevent | P1 | YYYY-MM-DD |
+| 2 | Update runbook | @bob | Mitigate | P2 | YYYY-MM-DD |
+| 3 | Add load test for endpoint (see `test-automation`) | @charlie | Prevent | P1 | YYYY-MM-DD |
+
+**Action types:**
+- **Prevent:** stops this from happening again
+- **Detect:** catches it sooner if it happens
+- **Mitigate:** reduces impact when it happens
+- **Process:** improves how we respond
+
+## 10. Lessons Learned
+
+What can other teams learn from this?
+- Lesson 1: ...
+- Lesson 2: ...
+
+## 11. Supporting Information
+
+- Incident channel: #inc-XXX
+- Status page updates: <link>
+- Customer communications: <link>
+- Graphs / dashboards: <link>
+- Related PRs: <links>
+````
 
 
 ## reference: prometheus-grafana.md
@@ -1145,13 +1137,139 @@ Checked 2026-10-27
 
 ## reference: runbook-template.md
 
+<!-- merged from skill `incident-runbook-template` on 2026-11-27 · description was: Use when writing a runbook or on-call guide -->
 # Runbook Template
 
-**Contents:** one full template in 1 block: TL;DR · How to Detect · Diagnosis · Mitigation Steps (steps 1–5) · Escalation Path · Verification · After Resolution · Related Runbooks · Background
+## Contents
 
-- [The whole template](#runbook-template) is in a single block; copy the whole block into a new runbook file
+- [When to use this skill](#when-to-use-this-skill)
+- [When not to use](#when-not-to-use)
+- [Read more when](#read-more-when)
+- [0 · Look for an existing format first (every time)](#0--look-for-an-existing-format-first-every-time)
+- [What's a Runbook?](#whats-a-runbook)
+- [Runbook Quality Standards](#runbook-quality-standards)
+- [Runbook Template](#runbook-template)
+- [Runbook Index and Alert Links](#runbook-index-and-alert-links)
+- [What Makes Runbooks Fail](#what-makes-runbooks-fail)
+- [Game Days](#game-days)
+- [Anti-patterns](#anti-patterns)
+- [Document Look](#document-look)
+- [Full template to copy](#full-template-to-copy)
 
-The full template for one runbook, ready to copy and fill in. The rules for what each section must contain are in `SKILL.md`
+## When to use this skill
+
+- Writing a runbook for a known failure mode
+- Documenting on-call procedures
+- Creating playbooks for common alerts
+- After a postmortem finds "we need a runbook for X"
+- Onboarding new on-call engineers
+
+## When not to use
+
+| Task | Use this instead |
+|---|---|
+| The incident is over and you must summarise what happened and how to prevent it | `postmortem-template.md` |
+| Setting up a metric alert or dashboard | `observability-basics.md` |
+
+## Read more when
+
+| File | Open when |
+|---|---|
+| [Full template to copy](#full-template-to-copy) (the end of this file) | Every time you start a new runbook. Copy the full template and fill it in |
+| [references/index-and-alert-links.md](index-and-alert-links.md) | If the team has no runbook index page, or alerts do not yet link to a runbook, open this file for examples |
+| [references/game-days.md](game-days.md) | When planning an incident drill to test that a runbook works in practice |
+
+## 0 · Look for an existing format first (every time)
+
+Before using the structure or template in this file, check whether the user, customer or project already has its own format:
+
+- **Where to look:** existing runbooks: `docs/runbooks/` · the on-call team's wiki · the alerting tool in use (PagerDuty · Opsgenie · Grafana) and the real alert names · the organisation's severity levels
+- **Result:** found → use that format (headings, order, field names, numbering) and say in the reply which file's format you used · not found → use the template in this file as a fallback and say that no existing format was found
+- **Still required either way:** alert names, commands and dashboards come from the real system. Do not invent examples.
+
+## What's a Runbook?
+
+A **runbook** answers: "Alert X fired. What do I do?" It is not architecture documentation (the bigger picture) or training material (too much detail).
+## Runbook Quality Standards
+
+A good runbook is:
+
+| Property | Test |
+|----------|------|
+| **Actionable** | Can a tired engineer at 3am follow it? |
+| **Concrete** | Are commands copy-pasteable? |
+| **Tested** | Has someone followed it during a real incident? |
+| **Updated** | Was it last reviewed less than 6 months ago? |
+| **Discoverable** | Can on-call find it from the alert link? |
+| **Concise** | Under 1 page for common cases |
+
+## Runbook Template
+
+The full template is in [Full template to copy](#full-template-to-copy) at the end of this file. Every runbook has these sections in this order, and each section must contain the following.
+
+| Section | Must contain |
+|---|---|
+| Header | Severity · Service · Owner Team · Last Reviewed · Linked Alert |
+| TL;DR (30 seconds) | One paragraph: what broke, what to do first, and whom to call |
+| How to Detect | Symptoms users see and symptoms seen internally · the alert that fires · the dashboard to open |
+| Diagnosis (60 seconds) | A decision flowchart and quick checks written as commands to copy and run, in order |
+| Mitigation Steps | Steps ordered from low risk to high (the same order as `incident-response.md` Phase 3). Every step states Expected effect · **VERIFY** (the command or graph to look at, and the value to expect. If you do not see that value, the step has not worked yet. Do not move to the next step without knowing what the previous step did) and Caveats or If doesn't work · the agent only proposes commands and expected results, and the on-call person runs them or approves them before anything touches production |
+| Escalation Path | Who is called when, in clear minutes |
+| Verification | A checklist to confirm it is really fixed |
+| After Resolution | Log it in the incident channel → update the status page → open a postmortem ticket → update this runbook |
+| Related Runbooks · Background | Links to related runbooks, and a short background of the problem (optional) |
+
+**Mitigation order in the template:** Reduce load (low risk) → Scale up (medium risk) → Rollback recent deploy (higher risk) → Failover to backup region (last resort)
+
+**Escalation order in the template:** If it cannot be fixed in 15 minutes, call the secondary on-call. If two people cannot fix it in 30 minutes, call the service's owning team. If it is still SEV1 after 45 minutes, call the incident commander (IC). If SEV1 runs past 1 hour, call the head of engineering.
+
+**Count it as fixed when** the error rate is back to normal · latency p95 is below the threshold · the status page says "Operational" · there are no new alerts · customers have stopped reporting problems, and you have watched for another 30 minutes.
+
+> Use `postmortem-template.md` skill for the full analysis
+
+## Runbook Index and Alert Links
+
+Keep one index page of runbooks in one place, searchable by service, by alert name, and by the most frequent incidents in the last 90 days.
+
+Every alert **must** link to a runbook through the alert's `runbook_url:` annotation, and should carry a matching `dashboard:` too. Examples of the index page and a Prometheus alerting rule are in [references/index-and-alert-links.md](index-and-alert-links.md).
+
+## What Makes Runbooks Fail
+
+| Problem | Fix |
+|---------|-----|
+| Out of date | Review every 6 months, update after every incident |
+| Too long | Split into 1 runbook per failure mode |
+| Too generic | Be specific to YOUR service |
+| No commands | Include actual copy-paste commands |
+| Not discoverable | Link it from the alert and the index page |
+| No ownership | Each runbook has a team owner |
+| Not tested | Run game days, and follow it during real incidents |
+| Commands rot silently | CI job on every change to `runbooks/`: pull every fenced `bash` block → `bash -n` (parses) · every `./scripts/*.sh` it names exists in the repo · every `kubectl` resource name exists in staging (`kubectl get ... -n staging`) · fail the build on any miss. A command that cannot run at 3am is worse than no runbook (idea from wshobson/agents incident-runbook-templates) |
+
+## Game Days
+
+Test a runbook by deliberately simulating a failure. Each quarter, pick one runbook, simulate the incident in staging, and have on-call follow it. Then update the runbook for the gaps found. The full checklist is in [references/game-days.md](game-days.md).
+
+## Anti-patterns
+
+- **Theoretical runbooks** written by someone who never saw the failure
+- **"Contact the team"** without saying who or how
+- **Treating mitigation as the root-cause fix** (mitigation should be FAST; the fix comes later)
+
+## Document Look
+
+This skill decides **what goes in** the document. It does not decide **how it looks** —
+load the matching skill before writing, not after:
+
+| What is being handed over | Load |
+|---|---|
+| Markdown someone reads (repo, wiki, issue tracker) | `design-gate/polished-document-style` |
+| A rendered `.docx` / `.pptx` / PDF a stakeholder signs off on | `document-design` |
+| The point needs a picture to land | `diagrams`, then `diagrams` |
+
+## Full template to copy
+
+The full template for one runbook, ready to copy and fill in. The rules for what each section must contain are in the section "Runbook Template" above.
 
 ````markdown
 # Runbook: <Alert Name or Failure Mode>
@@ -1337,139 +1455,6 @@ Useful for new on-call engineers.
 Source of item 3.1: prometheus.io (metric types · naming · histograms · alerting) and grafana.com (dashboard best practices · provisioning), checked 2026-10-27 · full links are at the end of `references/prometheus-grafana.md`
 
 
-## reference: template.md
-
-# Full postmortem template · postmortem-template
-
-## Contents
-
-- [1. Summary](#1-summary) · [2. Impact](#2-impact) · [3. Timeline](#3-timeline) · [4. What Happened](#4-what-happened-detailed) (Trigger · Detection · Investigation · Mitigation · Resolution) · [5. Root Cause](#5-root-cause-analysis)
-- [6. What Went Well](#6-what-went-well) · [7. What Went Wrong](#7-what-went-wrong) · [8. Where We Got Lucky](#8-where-we-got-lucky) · [9. Action Items](#9-action-items) · [10. Lessons Learned](#10-lessons-learned) · [11. Supporting Information](#11-supporting-information)
-
-## 1. Summary
-
-<3-5 sentences for executives: what happened, impact, what we did, what we learned>
-
-## 2. Impact
-
-- **User-facing:** Yes | No
-- **Users affected:** ~XX,XXX (X%)
-- **Duration:** XX min
-- **Revenue impact:** $XXX (if known)
-- **Data loss:** None | Minor | Significant
-- **SLA breached:** Yes | No
-- **Regulatory implications:** None | <describe> — personal data leaked → `pdpa-compliance` item 8 (notify the สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (Personal Data Protection Committee Office) within 72 hours when the conditions are met)
-
-## 3. Timeline
-
-All times in UTC.
-
-| Time | Event |
-|------|-------|
-| HH:MM | First customer complaint |
-| HH:MM | On-call paged by alert |
-| HH:MM | Investigation started |
-| HH:MM | Root cause identified |
-| HH:MM | Mitigation deployed |
-| HH:MM | Service restored |
-| HH:MM | All clear confirmed |
-
-## 4. What Happened (Detailed)
-
-### Trigger
-What set it off? (deploy · config change · traffic spike · dependency outage · scheduled job) — keep separate from the root cause and from how we noticed
-
-### Detection
-How was the incident detected? Was it automated alerting or customer report?
-- Time to detect (TTD): XX minutes
-- Could we have detected faster? How?
-- If a person noticed before any alert, name the gap type: **coverage** = no rule watched it · **late** = a rule exists but fired too slowly · **noise** = it fired and was ignored. The action item fixes that type (new rule · tighter threshold or window · remove or merge noisy alerts) → alert rules in `observability-basics.md`.
-
-| Measure from first user impact | Minutes |
-|---|---|
-| Time to detect (TTD) | XX |
-| Time to mitigate (impact stops growing) | XX |
-| Time to recover (fully back to normal) | XX |
-
-### Investigation
-What did we look at? What did we rule out?
-- Tools used: ...
-- Wrong turns / red herrings: ...
-
-### Mitigation
-What stopped the bleeding? (Not necessarily the fix)
-- Time to mitigate (TTM): XX minutes
-
-### Resolution
-What was the permanent fix?
-- Time to resolve (TTR): XX minutes
-
-## 5. Root Cause Analysis
-
-Use **5 Whys** technique:
-
-- Why did the service go down? → Database queries timed out
-- Why did queries time out? → Connection pool exhausted
-- Why was the pool exhausted? → A new endpoint didn't release connections
-- Why didn't it release connections? → Missing `finally` block
-- Why wasn't this caught? → No load tests for that endpoint
-
-**Root cause:** <one-sentence statement>
-
-**Contributing factors:**
-- ...
-- ...
-
-## 6. What Went Well
-
-- Monitoring alerted within X minutes
-- Rollback completed quickly thanks to ...
-- Team collaboration on Slack was effective
-- ...
-
-## 7. What Went Wrong
-
-- Took X minutes longer than needed because ...
-- Runbook was outdated
-- Required engineer was offline; no backup
-- ...
-
-## 8. Where We Got Lucky
-
-- Issue happened during business hours; would have been worse at night
-- Customer X didn't notice because they were also having maintenance
-- ...
-
-## 9. Action Items
-
-| # | Action | Owner | Type | Priority | Due Date |
-|---|--------|-------|------|----------|----------|
-| 1 | Add monitoring for X | @alice | Prevent | P1 | YYYY-MM-DD |
-| 2 | Update runbook | @bob | Mitigate | P2 | YYYY-MM-DD |
-| 3 | Add load test for endpoint (see `test-automation`) | @charlie | Prevent | P1 | YYYY-MM-DD |
-
-**Action types:**
-- **Prevent:** stops this from happening again
-- **Detect:** catches it sooner if it happens
-- **Mitigate:** reduces impact when it happens
-- **Process:** improves how we respond
-
-## 10. Lessons Learned
-
-What can other teams learn from this?
-- Lesson 1: ...
-- Lesson 2: ...
-
-## 11. Supporting Information
-
-- Incident channel: #inc-XXX
-- Status page updates: <link>
-- Customer communications: <link>
-- Graphs / dashboards: <link>
-- Related PRs: <links>
-```
-
-
 ---
 
 # skill: i18n-and-locale
@@ -1583,6 +1568,83 @@ Show:   25 ก.ย. 2569 09:42                (viewer's Asia/Bangkok)
 
 ## 4 · Sorting and searching Thai
 
+Open `references/sorting-and-searching-thai.md` (section 4). Never sort Thai by character code, and never add `word-break: break-all`.
+
+## 5 · Numbers, money, and units
+
+Open `references/numbers-money-and-screens.md` (section 5). Store money as an exact decimal plus a currency code; store percent in one form for the whole system.
+
+## 6 · Screens
+
+Open `references/numbers-money-and-screens.md` (section 6). Test with real Thai text, not Lorem ipsum; export CSV for Excel as UTF-8 with a BOM.
+
+## Links to other skills
+
+`errors-and-logs` (error messages that must be translated) · `slide-deck` (Thai fonts in slides) · `data-import-export` (B.E. years in imports · CSV that opens in Excel) · `async-messaging` (multi-language message templates) · `human-writing/translate-th-en` (plugin `superuser`: translating whole documents, a glossary per project)
+
+## References
+
+| When | Open |
+|---|---|
+| Sorting, searching or line-breaking Thai | `references/sorting-and-searching-thai.md` |
+| Money · percent · address · phone · screen layout · CSV export | `references/numbers-money-and-screens.md` |
+| Word segmentation · transliteration to Roman letters · validating national ID numbers in code | `references/thai-text-tools.md` |
+| A term (i18n · collation · ICU · BCP 47 · ARB · BOM) must be explained | `references/abbreviations.md` |
+
+
+## reference: abbreviations.md
+
+## 8 · Abbreviations
+
+- **i18n** — internationalization (making software support many languages and locales; abbreviated this way because 18 letters sit between i and n)
+- **locale** — the set of local conventions: language, date format, numbers, and currency
+- **collation** — a database's rules for ordering and comparing text
+- **UTC** — Coordinated Universal Time (the world standard time; Thailand is UTC+7)
+- **ICU** — International Components for Unicode (the standard library for language rules and sorting)
+- **BCP 47** — Best Current Practice (BCP) 47, the standard for language codes such as `th-TH`, `en-US`
+- **ARB** — Application Resource Bundle (the JSON-style translation file that Flutter `gen-l10n` uses)
+- **BOM** — Byte Order Mark (the 3 bytes at the start of a file that tell Excel it is UTF-8)
+
+
+## reference: numbers-money-and-screens.md
+
+# Numbers, money, units and screens
+
+Moved out of `SKILL.md`: open it when you store or show money, percent, address, phone numbers (section 5) or lay out screens and export CSV (section 6).
+
+## 5 · Numbers, money, and units
+
+| Data | Store | Show |
+|---|---|---|
+| Money | Exact decimal, not float (in the database use `decimal(19,4)` per `stack-sql`) + currency code | `1,250.00 บาท` or `฿1,250.00` |
+| Thousands separator and decimal point | Not stored | Per locale. Some countries swap them relative to Thailand. |
+| Percent | Store as a decimal fraction (`0.075`) or basis points (`750` = 7.5%). **Pick one form for the whole system.** Never store as a whole-number percent, because 7.5% would become 7 or 8 | `7.5%` |
+| Address | Separate fields following the Thai structure (แขวง/เขต or ตำบล/อำเภอ — sub-district/district) | |
+| Phone number | Store in international format `+66812345678` | Show `081-234-5678` |
+
+**Plurals and gender** — Thai has no plural form, but English does.
+So let a library handle it. Do not write `if (count > 1)` yourself, because some languages have more than 2 forms.
+
+## 6 · Screens
+
+| Topic | Rule |
+|---|---|
+| Text length | English can be up to 1.5 times longer than Thai, so **leave room and do not fix a button's width** |
+| Line height | Thai needs more, because upper vowels and tone marks stack 2 levels high |
+| Fonts | Must have every weight for both Thai and English, or the system draws a fake bold |
+| Testing | Test with real text in both languages, **not Lorem ipsum** |
+| Switching language | Save the choice in the user profile, not only in the session. For an app with no user accounts (an offline mobile app), store the value on the device, with the default "follow the device language". |
+| Exporting CSV for Thai users to open in Excel | Use UTF-8 **with a BOM** (otherwise Thai text is garbled). Use `.` for decimals and ISO 8601 UTC for time, such as `2026-10-05T03:15:00Z`. See also `data-import-export`. |
+
+
+## reference: sorting-and-searching-thai.md
+
+# Sorting and searching Thai
+
+Moved out of `SKILL.md`: open it when Thai text must be sorted, searched or line-broken (section 4).
+
+## 4 · Sorting and searching Thai
+
 Standard sorting (by character code) **is wrong for Thai**, because leading vowels such as เ แ โ ใ ไ
 sit before the consonant they are pronounced after.
 
@@ -1602,59 +1664,6 @@ sit before the consonant they are pronounced after.
 >
 > Flutter `Text` breaks Thai lines with the engine's own word segmenter and has no CSS to set.
 > So check with real long Thai text on a real device at both screen sizes, and allow for `maxLines` + `overflow: TextOverflow.ellipsis`.
-
----
-
-## 5 · Numbers, money, and units
-
-| Data | Store | Show |
-|---|---|---|
-| Money | Exact decimal, not float (in the database use `decimal(19,4)` per `stack-sql`) + currency code | `1,250.00 บาท` or `฿1,250.00` |
-| Thousands separator and decimal point | Not stored | Per locale. Some countries swap them relative to Thailand. |
-| Percent | Store as a decimal fraction (`0.075`) or basis points (`750` = 7.5%). **Pick one form for the whole system.** Never store as a whole-number percent, because 7.5% would become 7 or 8 | `7.5%` |
-| Address | Separate fields following the Thai structure (แขวง/เขต or ตำบล/อำเภอ — sub-district/district) | |
-| Phone number | Store in international format `+66812345678` | Show `081-234-5678` |
-
-**Plurals and gender** — Thai has no plural form, but English does.
-So let a library handle it. Do not write `if (count > 1)` yourself, because some languages have more than 2 forms.
-
----
-
-## 6 · Screens
-
-| Topic | Rule |
-|---|---|
-| Text length | English can be up to 1.5 times longer than Thai, so **leave room and do not fix a button's width** |
-| Line height | Thai needs more, because upper vowels and tone marks stack 2 levels high |
-| Fonts | Must have every weight for both Thai and English, or the system draws a fake bold |
-| Testing | Test with real text in both languages, **not Lorem ipsum** |
-| Switching language | Save the choice in the user profile, not only in the session. For an app with no user accounts (an offline mobile app), store the value on the device, with the default "follow the device language". |
-| Exporting CSV for Thai users to open in Excel | Use UTF-8 **with a BOM** (otherwise Thai text is garbled). Use `.` for decimals and ISO 8601 UTC for time, such as `2026-10-05T03:15:00Z`. See also `data-import-export`. |
-
----
-
-## Links to other skills
-
-`errors-and-logs` (error messages that must be translated) · `slide-deck` (Thai fonts in slides) · `data-import-export` (B.E. years in imports · CSV that opens in Excel) · `async-messaging` (multi-language message templates) · `human-writing/translate-th-en` (plugin `superuser`: translating whole documents, a glossary per project)
-
-## References
-
-- [`references/thai-text-tools.md`](references/thai-text-tools.md) — open for word segmentation · transliteration to Roman letters · validating national ID numbers in code
-- [`references/abbreviations.md`](references/abbreviations.md) — open when a term (i18n · collation · ICU · BCP 47 · ARB · BOM) must be explained
-
-
-## reference: abbreviations.md
-
-## 8 · Abbreviations
-
-- **i18n** — internationalization (making software support many languages and locales; abbreviated this way because 18 letters sit between i and n)
-- **locale** — the set of local conventions: language, date format, numbers, and currency
-- **collation** — a database's rules for ordering and comparing text
-- **UTC** — Coordinated Universal Time (the world standard time; Thailand is UTC+7)
-- **ICU** — International Components for Unicode (the standard library for language rules and sorting)
-- **BCP 47** — Best Current Practice (BCP) 47, the standard for language codes such as `th-TH`, `en-US`
-- **ARB** — Application Resource Bundle (the JSON-style translation file that Flutter `gen-l10n` uses)
-- **BOM** — Byte Order Mark (the 3 bytes at the start of a file that tell Excel it is UTF-8)
 
 
 ## reference: thai-text-tools.md

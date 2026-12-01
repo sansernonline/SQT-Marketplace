@@ -57,6 +57,7 @@ The meeting did not happen unless the summary exists. Write it within the hour. 
 - [ ] Prep: the goal line is filled, or the gate said Async or Not ready.
 - [ ] Summary: every decision has a why; every action has one owner and a date (or `[owner?]` / `[date?]` at the top).
 - [ ] Numbers and names were checked against the source.
+- [ ] A fresh `reviewer` checked the summary and the email: every task has an owner and a date, and it holds no text that is not in the notes or the transcript.
 - [ ] Nothing was sent; the send is drafted and waits for the user.
 
 ## References

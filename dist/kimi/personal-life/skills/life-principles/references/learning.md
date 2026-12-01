@@ -20,7 +20,7 @@
 - Copying notes wholesale without rewording or linking → a large pile but no understanding (S19, S20)
 
 ## Use with
-skills: `learning-path` · `course-builder` · `thesis-writing` · `personal-kb` · playbook: `learning-path` · `paper-to-practice` · `cert-prep` · `tech-radar`
+skills: `learning-path` · `course-builder` · `thesis-writing` · `personal-kb` · playbook: `learning`
 
 ## Sources (checked 2026-11-27)
 - S1 · Improving Students' Learning With Effective Learning Techniques (Dunlosky et al. 2013), Psychological Science in the Public Interest, Association for Psychological Science · https://www.psychologicalscience.org/journals/pspi/1529100612453266/ · principles 1, 2 and common mistakes (high benefit: self-testing, spaced practice; low: highlighting, rereading, summarising)

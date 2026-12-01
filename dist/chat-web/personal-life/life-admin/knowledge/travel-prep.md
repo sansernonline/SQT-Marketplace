@@ -45,6 +45,7 @@ Current visa-free list for Thai passports: [references/travel-facts.md](referenc
 - Confirm **validity windows**, not just possession — "6 months beyond entry" or "beyond departure" is the classic failure
 - Never pay for an e-visa or K-ETA through an agent site you found by search ads; type the official address
 - Everything with a confirmation number lives in the itinerary file, nowhere else
+- Before the plan goes to the user, a fresh `reviewer` checks the whole set (visa · expiry dates · confirmation numbers) against official sources
 - Passport photo page and visa page scanned into the important-docs folder (`family-legal`) and available offline
 - Travelling with a foreign spouse or friend into Thailand: they fill the **TDAC** (Thailand Digital Arrival Card) online before arrival; Thai citizens do not
 

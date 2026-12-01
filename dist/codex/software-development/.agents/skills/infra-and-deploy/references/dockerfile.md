@@ -81,4 +81,4 @@ docker build --secret id=npm_token,src=./npm_token.txt .
 
 ## Scan before shipping
 
-`docker build` → scan the image with the team's tool (for example Trivy in `security-gate`) → push → note the digest from the push result (not the tag) in the build result for the deploy step to use · for what the pipeline does, see [`cicd-and-release`](../../cicd-and-release/SKILL.md) item 2
+`docker build` → scan the image with the team's tool (for example Trivy in `security-gate`) → push → note the digest from the push result (not the tag) in the build result for the deploy step to use · for what the pipeline does, see [`cicd-and-release`](../../cicd-and-release/SKILL.md) section 2

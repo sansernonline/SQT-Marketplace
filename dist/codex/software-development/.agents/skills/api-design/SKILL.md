@@ -48,7 +48,7 @@ The system analyst should:
    - Rate limits
    - Idempotency notes
 
-4. **Check every endpoint against the rulebooks from step 0** (URLs, status codes, pagination per `api-conventions.md` · errors per `web-service-essentials` §2). Do not restate the rules in the spec
+4. **Check every endpoint against the rulebooks from step 0** (URLs, status codes, pagination per `api-conventions.md` · errors per `web-service-essentials` `references/error-format.md` section 2). Do not restate the rules in the spec
 
 5. **Plan cross-cutting concerns:**
    - Authentication (Bearer? API key? OAuth?)

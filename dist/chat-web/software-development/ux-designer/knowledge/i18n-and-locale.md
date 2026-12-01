@@ -109,6 +109,83 @@ Show:   25 ก.ย. 2569 09:42                (viewer's Asia/Bangkok)
 
 ## 4 · Sorting and searching Thai
 
+Open `references/sorting-and-searching-thai.md` (section 4). Never sort Thai by character code, and never add `word-break: break-all`.
+
+## 5 · Numbers, money, and units
+
+Open `references/numbers-money-and-screens.md` (section 5). Store money as an exact decimal plus a currency code; store percent in one form for the whole system.
+
+## 6 · Screens
+
+Open `references/numbers-money-and-screens.md` (section 6). Test with real Thai text, not Lorem ipsum; export CSV for Excel as UTF-8 with a BOM.
+
+## Links to other skills
+
+`errors-and-logs` (error messages that must be translated) · `slide-deck` (Thai fonts in slides) · `data-import-export` (B.E. years in imports · CSV that opens in Excel) · `async-messaging` (multi-language message templates) · `human-writing/translate-th-en` (plugin `superuser`: translating whole documents, a glossary per project)
+
+## References
+
+| When | Open |
+|---|---|
+| Sorting, searching or line-breaking Thai | `references/sorting-and-searching-thai.md` |
+| Money · percent · address · phone · screen layout · CSV export | `references/numbers-money-and-screens.md` |
+| Word segmentation · transliteration to Roman letters · validating national ID numbers in code | `references/thai-text-tools.md` |
+| A term (i18n · collation · ICU · BCP 47 · ARB · BOM) must be explained | `references/abbreviations.md` |
+
+
+## reference: abbreviations.md
+
+## 8 · Abbreviations
+
+- **i18n** — internationalization (making software support many languages and locales; abbreviated this way because 18 letters sit between i and n)
+- **locale** — the set of local conventions: language, date format, numbers, and currency
+- **collation** — a database's rules for ordering and comparing text
+- **UTC** — Coordinated Universal Time (the world standard time; Thailand is UTC+7)
+- **ICU** — International Components for Unicode (the standard library for language rules and sorting)
+- **BCP 47** — Best Current Practice (BCP) 47, the standard for language codes such as `th-TH`, `en-US`
+- **ARB** — Application Resource Bundle (the JSON-style translation file that Flutter `gen-l10n` uses)
+- **BOM** — Byte Order Mark (the 3 bytes at the start of a file that tell Excel it is UTF-8)
+
+
+## reference: numbers-money-and-screens.md
+
+# Numbers, money, units and screens
+
+Moved out of `SKILL.md`: open it when you store or show money, percent, address, phone numbers (section 5) or lay out screens and export CSV (section 6).
+
+## 5 · Numbers, money, and units
+
+| Data | Store | Show |
+|---|---|---|
+| Money | Exact decimal, not float (in the database use `decimal(19,4)` per `stack-sql`) + currency code | `1,250.00 บาท` or `฿1,250.00` |
+| Thousands separator and decimal point | Not stored | Per locale. Some countries swap them relative to Thailand. |
+| Percent | Store as a decimal fraction (`0.075`) or basis points (`750` = 7.5%). **Pick one form for the whole system.** Never store as a whole-number percent, because 7.5% would become 7 or 8 | `7.5%` |
+| Address | Separate fields following the Thai structure (แขวง/เขต or ตำบล/อำเภอ — sub-district/district) | |
+| Phone number | Store in international format `+66812345678` | Show `081-234-5678` |
+
+**Plurals and gender** — Thai has no plural form, but English does.
+So let a library handle it. Do not write `if (count > 1)` yourself, because some languages have more than 2 forms.
+
+## 6 · Screens
+
+| Topic | Rule |
+|---|---|
+| Text length | English can be up to 1.5 times longer than Thai, so **leave room and do not fix a button's width** |
+| Line height | Thai needs more, because upper vowels and tone marks stack 2 levels high |
+| Fonts | Must have every weight for both Thai and English, or the system draws a fake bold |
+| Testing | Test with real text in both languages, **not Lorem ipsum** |
+| Switching language | Save the choice in the user profile, not only in the session. For an app with no user accounts (an offline mobile app), store the value on the device, with the default "follow the device language". |
+| Exporting CSV for Thai users to open in Excel | Use UTF-8 **with a BOM** (otherwise Thai text is garbled). Use `.` for decimals and ISO 8601 UTC for time, such as `2026-10-05T03:15:00Z`. See also `data-import-export`. |
+
+
+## reference: sorting-and-searching-thai.md
+
+# Sorting and searching Thai
+
+Moved out of `SKILL.md`: open it when Thai text must be sorted, searched or line-broken (section 4).
+
+## 4 · Sorting and searching Thai
+
 Standard sorting (by character code) **is wrong for Thai**, because leading vowels such as เ แ โ ใ ไ
 sit before the consonant they are pronounced after.
 
@@ -128,59 +205,6 @@ sit before the consonant they are pronounced after.
 >
 > Flutter `Text` breaks Thai lines with the engine's own word segmenter and has no CSS to set.
 > So check with real long Thai text on a real device at both screen sizes, and allow for `maxLines` + `overflow: TextOverflow.ellipsis`.
-
----
-
-## 5 · Numbers, money, and units
-
-| Data | Store | Show |
-|---|---|---|
-| Money | Exact decimal, not float (in the database use `decimal(19,4)` per `stack-sql`) + currency code | `1,250.00 บาท` or `฿1,250.00` |
-| Thousands separator and decimal point | Not stored | Per locale. Some countries swap them relative to Thailand. |
-| Percent | Store as a decimal fraction (`0.075`) or basis points (`750` = 7.5%). **Pick one form for the whole system.** Never store as a whole-number percent, because 7.5% would become 7 or 8 | `7.5%` |
-| Address | Separate fields following the Thai structure (แขวง/เขต or ตำบล/อำเภอ — sub-district/district) | |
-| Phone number | Store in international format `+66812345678` | Show `081-234-5678` |
-
-**Plurals and gender** — Thai has no plural form, but English does.
-So let a library handle it. Do not write `if (count > 1)` yourself, because some languages have more than 2 forms.
-
----
-
-## 6 · Screens
-
-| Topic | Rule |
-|---|---|
-| Text length | English can be up to 1.5 times longer than Thai, so **leave room and do not fix a button's width** |
-| Line height | Thai needs more, because upper vowels and tone marks stack 2 levels high |
-| Fonts | Must have every weight for both Thai and English, or the system draws a fake bold |
-| Testing | Test with real text in both languages, **not Lorem ipsum** |
-| Switching language | Save the choice in the user profile, not only in the session. For an app with no user accounts (an offline mobile app), store the value on the device, with the default "follow the device language". |
-| Exporting CSV for Thai users to open in Excel | Use UTF-8 **with a BOM** (otherwise Thai text is garbled). Use `.` for decimals and ISO 8601 UTC for time, such as `2026-10-05T03:15:00Z`. See also `data-import-export`. |
-
----
-
-## Links to other skills
-
-`errors-and-logs` (error messages that must be translated) · `slide-deck` (Thai fonts in slides) · `data-import-export` (B.E. years in imports · CSV that opens in Excel) · `async-messaging` (multi-language message templates) · `human-writing/translate-th-en` (plugin `superuser`: translating whole documents, a glossary per project)
-
-## References
-
-- [`references/thai-text-tools.md`](references/thai-text-tools.md) — open for word segmentation · transliteration to Roman letters · validating national ID numbers in code
-- [`references/abbreviations.md`](references/abbreviations.md) — open when a term (i18n · collation · ICU · BCP 47 · ARB · BOM) must be explained
-
-
-## reference: abbreviations.md
-
-## 8 · Abbreviations
-
-- **i18n** — internationalization (making software support many languages and locales; abbreviated this way because 18 letters sit between i and n)
-- **locale** — the set of local conventions: language, date format, numbers, and currency
-- **collation** — a database's rules for ordering and comparing text
-- **UTC** — Coordinated Universal Time (the world standard time; Thailand is UTC+7)
-- **ICU** — International Components for Unicode (the standard library for language rules and sorting)
-- **BCP 47** — Best Current Practice (BCP) 47, the standard for language codes such as `th-TH`, `en-US`
-- **ARB** — Application Resource Bundle (the JSON-style translation file that Flutter `gen-l10n` uses)
-- **BOM** — Byte Order Mark (the 3 bytes at the start of a file that tell Excel it is UTF-8)
 
 
 ## reference: thai-text-tools.md

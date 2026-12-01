@@ -177,8 +177,7 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 | playbook | use when |
 |---|---|
 | [`buy-decision`](references/playbook-buy-decision.md) | About to buy an appliance, phone, car, course or high-priced service · torn between several options |
-| [`complaint`](references/playbook-complaint.md) | The shop will not fix, ship or keep its promise · bad service and you want to complain |
-| [`refund`](references/playbook-refund.md) | Want money back — change of mind after a direct sale · wrong, fake or broken item · paid but got nothing · unknown or duplicate card charge |
+| [`complaint`](references/playbook-complaint.md) | The shop will not fix, ship or keep its promise · bad service and you want to complain · want money back — change of mind after a direct sale · wrong, fake or broken item · paid but got nothing · unknown or duplicate card charge |
 | [`warranty-claim`](references/playbook-warranty-claim.md) | Just bought something with a warranty · want receipts kept in order · item broke and you want to know if it is still covered |
 
 **Back-office work**
@@ -264,11 +263,10 @@ Examples of reversible work and this plugin's order of official sources → [`ex
 - File forms or pay real tax and contributions · send documents to an agency or staff
 - Broadcast or push LINE messages to real customers
 - Sign, stamp, or enter real secrets into a system
-- Pay · transfer money · enter a password, card number or account number · accept terms on the user's behalf
-- Delete the user's real files or data — move them to `_to_delete/` instead
-- Hit a CAPTCHA — do not solve it or work around it, tell the user to do it
+- Pay or transfer money for the shop · accept terms on the user's behalf · hand over an account number
+- Also `รออนุมัติ`: the core list (pay or transfer · passwords and card data · delete real data · CAPTCHA) in `superuser:superuser` → `references/autonomy.md` section "รออนุมัติ (awaiting approval): all branches".
 
-**Pre-approved** — the user writes it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "update the local master stock file freely" or "send test LINE messages to the test account freely". An item written this way needs no approval, but only within the stated scope. **Cannot be pre-approved:** messaging customers or shops on the user's behalf · filing forms or paying tax · sending documents or broadcasts on the company's behalf · signing · refunds · lawsuits · buying ads · public posts · paying or transferring money · entering passwords or card data · deleting real data · CAPTCHA
+**Pre-approved** — the user writes it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "update the local master stock file freely" or "send test LINE messages to the test account freely". An item written this way needs no approval, but only within the stated scope. **Cannot be pre-approved (this branch):** messaging customers or shops on the user's behalf · filing forms or paying tax · sending documents or broadcasts on the company's behalf · signing · refunds · lawsuits · buying ads · public posts · plus the core list.
 
 ---
 
@@ -765,24 +763,40 @@ There is a decision table that has been recalculated, every price has a source a
 
 ## reference: playbook-complaint.md
 
-# playbook · complaint — complaining up the ladder
+# playbook · complaint — complain up the ladder, or ask for money back
 
-Use when: the shop does not fix the problem, does not ship, or does not do what it promised · bad service and the user wants to complain
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`customer-care.md`](../../shop-principles/references/customer-care.md)
-Main skill: `buyer-help` (the complaint letter is in `references/complaint-letter.md` · the refund request is in the skill itself)
+Use when: two variants. **complaint** (the shop does not fix the problem, does not ship, or does not do what it promised · bad service and the user wants to complain) · **refund** (wanting money back — changed mind after a direct-sale purchase · wrong, fake or broken goods · paid but never received · an unknown or duplicate card charge)
+Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`customer-care.md`](../../shop-principles/references/customer-care.md) · [`buying.md`](../../shop-principles/references/buying.md) (open both principle files for refund; `customer-care.md` is enough for complaint)
+Main skill: `buyer-help` (the complaint letter is in `references/complaint-letter.md` · the refund request is in `references/refund-request.md`)
 
-## ขั้นตอน (Steps — copy into the todo exactly)
+## ขั้นตอน (Steps — copy into the todo exactly; pick the bullet of the variant in use, skip the rest)
 
-1. Open `customer-care.md` first. Then put the events in a timeline with dates, and make an evidence list. If a piece is missing, tell the user what to collect · ใคร: หัวหน้าทีม
-2. State clearly what is wanted — repair · replacement · refund · apology · compensation. Use the answer given at the start. If there is none, choose according to the damage and mark it `(รอยืนยัน)` (to be confirmed) · ใคร: หัวหน้าทีม
-3. Lay out the ladder following `buyer-help` (`references/complaint-letter.md`) — shop → platform → the agency that takes complaints → consumer court. Then check the channel and time limit of each rung on official websites · ใคร: `consumer-advocate` ตัวใหม่
-4. Draft the letter or message for the first rung in polite, clear Thai, with a reply deadline · ใคร: `consumer-advocate` ตัวใหม่
-5. Prepare drafts for the next rungs in advance, with the condition for when to move up a rung · ใคร: `consumer-advocate` ตัวใหม่
-6. Check (ตรวจ) that every claim points to evidence, the dates match the timeline, there are no threatening or defamatory words, and the letter follows `customer-care.md` · ใคร: `reviewer` ตัวใหม่
+1. Open the principle files first, then gather the evidence (complaint) or classify the case (refund) · ใคร: หัวหน้าทีม for complaint · `consumer-advocate` ตัวใหม่ for refund
+   - complaint: put the events in a timeline with dates, and make an evidence list. If a piece is missing, tell the user what to collect.
+   - refund: classify the case following `buyer-help` and count the deadline of each route's right, then take the route closest to its deadline first.
+2. State what is wanted (complaint) or gather the evidence (refund) · ใคร: หัวหน้าทีม
+   - complaint: state clearly what is wanted — repair · replacement · refund · apology · compensation. Use the answer given at the start. If there is none, choose according to the damage and mark it `(รอยืนยัน)` (to be confirmed).
+   - refund: gather the payment evidence and the condition of the goods.
+3. Choose the route · ใคร: `consumer-advocate` ตัวใหม่ for complaint · หัวหน้าทีม for refund
+   - complaint: lay out the ladder following `buyer-help` (`references/complaint-letter.md`) — shop → platform → the agency that takes complaints → consumer court. Check the channel and time limit of each rung on official websites.
+   - refund: choose the route — ask the shop · open a dispute with the platform · ask the bank to reject the charge · complain. Write the reason in the "การตัดสินใจ" (decisions) table.
+4. Draft the first message · ใคร: `consumer-advocate` ตัวใหม่
+   - complaint: draft the letter or message for the first rung in polite, clear Thai, with a reply deadline.
+   - refund: draft the request, forms and messages needed, with click-by-click steps in the platform's or bank's app.
+5. Prepare the next rungs (complaint only; refund skips this step) · ใคร: `consumer-advocate` ตัวใหม่
+   - complaint: prepare drafts for the next rungs in advance, with the condition for when to move up a rung.
+6. Check (ตรวจ) the drafts against the evidence and the principle files · ใคร: `reviewer` ตัวใหม่
+   - complaint: every claim points to evidence, the dates match the timeline, there are no threatening or defamatory words, and the letter follows `customer-care.md`.
+   - refund: the amount, dates and order number match the evidence, and the request follows both principle files.
+
+**Approval gate.** The team only drafts. Sending a letter or message, opening a dispute with a platform, asking a bank to reject a charge, and approving any refund or return all go under "รออนุมัติ" (awaiting approval) for the user to do. No money moves without that approval.
 
 ## Done when
 
-The timeline, the evidence list and the drafts for every rung are ready to send. The actual sending goes under "รออนุมัติ" (awaiting approval).
+| variant | done when |
+|---|---|
+| complaint | The timeline, the evidence list and the drafts for every rung are ready to send. The actual sending goes under "รออนุมัติ". |
+| refund | The request is ready to send before the deadline, with a backup plan if it is rejected. The actual sending goes under "รออนุมัติ". |
 
 
 ## reference: playbook-customer-issue.md
@@ -968,27 +982,6 @@ Main skills: `pricing-and-costs` · `shop-books` · `thai-tax`
 ## Done when
 
 A profit table per SKU per platform, and new prices that meet the target margin.
-
-
-## reference: playbook-refund.md
-
-# playbook · refund — requesting a refund
-
-Use when: wanting money back — changed mind after a direct-sale purchase · wrong, fake or broken goods · paid but never received · an unknown or duplicate card charge
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`customer-care.md`](../../shop-principles/references/customer-care.md) · [`buying.md`](../../shop-principles/references/buying.md)
-Main skill: `buyer-help` (the complaint letter is in `references/complaint-letter.md`)
-
-## ขั้นตอน (Steps — copy into the todo exactly)
-
-1. Open both principle files first. Then classify the case following `buyer-help` and count the deadline of each route's right, then take the route closest to its deadline first · ใคร: `consumer-advocate` ตัวใหม่
-2. Gather the payment evidence and the condition of the goods · ใคร: หัวหน้าทีม
-3. Choose the route — ask the shop · open a dispute with the platform · ask the bank to reject the charge · complain. Then write the reason in the "การตัดสินใจ" (decisions) table · ใคร: หัวหน้าทีม
-4. Draft the request, forms and messages needed, with click-by-click steps in the platform's or bank's app · ใคร: `consumer-advocate` ตัวใหม่
-5. Check (ตรวจ) that the amount, dates and order number match the evidence, and that the request follows both principle files · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The request is ready to send before the deadline, with a backup plan if it is rejected.
 
 
 ## reference: playbook-review.md

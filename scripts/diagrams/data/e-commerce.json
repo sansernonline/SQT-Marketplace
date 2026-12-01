@@ -1,6 +1,6 @@
 {
  "plugin": "e-commerce",
- "version": "2.2.6",
+ "version": "2.2.9",
  "description": "Thai online selling, buying and small-business back office — sell on Shopee, Lazada, TikTok Shop, LINE and Facebook (listings, pricing, stock, chat, live, returns), buy with confidence (total cost, warranty, OCPB 1166 complaints, refunds), and run the company (quotations, contracts, VAT and withholding tax, payroll, social security, year-end filing, labour law, PDPA, LINE OA, PromptPay). General information only, not tax or legal advice.",
  "cross": [],
  "skills": [
@@ -497,30 +497,40 @@
   },
   {
    "name": "complaint",
-   "title": "complaining up the ladder",
-   "when": "the shop does not fix the problem, does not ship, or does not do what it promised · bad service and the user wants to complain",
-   "done": "The timeline, the evidence list and the drafts for every rung are ready to send. The actual sending goes under \"รออนุมัติ\" (awaiting approval).",
+   "title": "complain up the ladder, or ask for money back",
+   "when": "two variants. **complaint** (the shop does not fix the problem, does not ship, or does not do what it promised · bad service and the user wants to complain) · **refund** (wanting money back — changed mind after a direct-sale purchase · wrong, fake or broken goods · paid but never received · an unknown or duplicate card charge)",
+   "done": "| variant | done when |\n|---|---|\n| complaint | The timeline, the evidence list and the drafts for every rung are ready to send. The actual sending goes under \"รออนุมัติ\". |\n| refund | The request is ready to send before the deadline, with a backup plan if it is rejected. The actual sending goes under \"รออนุมัติ\". |",
    "steps": [
     {
      "n": 1,
-     "text": "Open `customer-care.md` first. Then put the events in a timeline with dates, and make an evidence list. If a piece is missing, tell the user what to collect · ใคร: หัวหน้าทีม",
-     "sub": [],
+     "text": "Open the principle files first, then gather the evidence (complaint) or classify the case (refund) · ใคร: หัวหน้าทีม for complaint · `consumer-advocate` ตัวใหม่ for refund",
+     "sub": [
+      "complaint: put the events in a timeline with dates, and make an evidence list. If a piece is missing, tell the user what to collect.",
+      "refund: classify the case following `buyer-help` and count the deadline of each route's right, then take the route closest to its deadline first."
+     ],
      "phase": "",
      "who": {
       "lead": true,
       "user": false,
-      "agents": [],
-      "raw": "หัวหน้าทีม"
+      "agents": [
+       "consumer-advocate"
+      ],
+      "raw": "หัวหน้าทีม for complaint · `consumer-advocate` ตัวใหม่ for refund"
      },
-     "skills": [],
+     "skills": [
+      "buyer-help"
+     ],
      "commands": [],
      "playbooks": [],
      "approval": false
     },
     {
      "n": 2,
-     "text": "State clearly what is wanted — repair · replacement · refund · apology · compensation. Use the answer given at the start. If there is none, choose according to the damage and mark it `(รอยืนยัน)` (to be confirmed) · ใคร: หัวหน้าทีม",
-     "sub": [],
+     "text": "State what is wanted (complaint) or gather the evidence (refund) · ใคร: หัวหน้าทีม",
+     "sub": [
+      "complaint: state clearly what is wanted — repair · replacement · refund · apology · compensation. Use the answer given at the start. If there is none, choose according to the damage and mark it `(รอยืนยัน)` (to be confirmed).",
+      "refund: gather the payment evidence and the condition of the goods."
+     ],
      "phase": "",
      "who": {
       "lead": true,
@@ -535,16 +545,19 @@
     },
     {
      "n": 3,
-     "text": "Lay out the ladder following `buyer-help` (`references/complaint-letter.md`) — shop → platform → the agency that takes complaints → consumer court. Then check the channel and time limit of each rung on official websites · ใคร: `consumer-advocate` ตัวใหม่",
-     "sub": [],
+     "text": "Choose the route · ใคร: `consumer-advocate` ตัวใหม่ for complaint · หัวหน้าทีม for refund",
+     "sub": [
+      "complaint: lay out the ladder following `buyer-help` (`references/complaint-letter.md`) — shop → platform → the agency that takes complaints → consumer court. Check the channel and time limit of each rung on official websites.",
+      "refund: choose the route — ask the shop · open a dispute with the platform · ask the bank to reject the charge · complain. Write the reason in the \"การตัดสินใจ\" (decisions) table."
+     ],
      "phase": "",
      "who": {
-      "lead": false,
+      "lead": true,
       "user": false,
       "agents": [
        "consumer-advocate"
       ],
-      "raw": "`consumer-advocate` ตัวใหม่"
+      "raw": "`consumer-advocate` ตัวใหม่ for complaint · หัวหน้าทีม for refund"
      },
      "skills": [
       "buyer-help"
@@ -555,8 +568,11 @@
     },
     {
      "n": 4,
-     "text": "Draft the letter or message for the first rung in polite, clear Thai, with a reply deadline · ใคร: `consumer-advocate` ตัวใหม่",
-     "sub": [],
+     "text": "Draft the first message · ใคร: `consumer-advocate` ตัวใหม่",
+     "sub": [
+      "complaint: draft the letter or message for the first rung in polite, clear Thai, with a reply deadline.",
+      "refund: draft the request, forms and messages needed, with click-by-click steps in the platform's or bank's app."
+     ],
      "phase": "",
      "who": {
       "lead": false,
@@ -573,8 +589,10 @@
     },
     {
      "n": 5,
-     "text": "Prepare drafts for the next rungs in advance, with the condition for when to move up a rung · ใคร: `consumer-advocate` ตัวใหม่",
-     "sub": [],
+     "text": "Prepare the next rungs (complaint only; refund skips this step) · ใคร: `consumer-advocate` ตัวใหม่",
+     "sub": [
+      "complaint: prepare drafts for the next rungs in advance, with the condition for when to move up a rung."
+     ],
      "phase": "",
      "who": {
       "lead": false,
@@ -591,8 +609,11 @@
     },
     {
      "n": 6,
-     "text": "Check (ตรวจ) that every claim points to evidence, the dates match the timeline, there are no threatening or defamatory words, and the letter follows `customer-care.md` · ใคร: `reviewer` ตัวใหม่",
-     "sub": [],
+     "text": "Check (ตรวจ) the drafts against the evidence and the principle files · ใคร: `reviewer` ตัวใหม่",
+     "sub": [
+      "complaint: every claim points to evidence, the dates match the timeline, there are no threatening or defamatory words, and the letter follows `customer-care.md`.",
+      "refund: the amount, dates and order number match the evidence, and the request follows both principle files."
+     ],
      "phase": "",
      "who": {
       "lead": false,
@@ -1463,101 +1484,6 @@
     {
      "n": 5,
      "text": "Check (ตรวจ) by recalculating with the spreadsheet formulas. The numbers must match on every row, and the prices follow `shop-money.md` · ใคร: `reviewer` ตัวใหม่",
-     "sub": [],
-     "phase": "",
-     "who": {
-      "lead": false,
-      "user": false,
-      "agents": [],
-      "raw": "`reviewer` ตัวใหม่"
-     },
-     "skills": [],
-     "commands": [],
-     "playbooks": [],
-     "approval": false
-    }
-   ],
-   "shared": false
-  },
-  {
-   "name": "refund",
-   "title": "requesting a refund",
-   "when": "wanting money back — changed mind after a direct-sale purchase · wrong, fake or broken goods · paid but never received · an unknown or duplicate card charge",
-   "done": "The request is ready to send before the deadline, with a backup plan if it is rejected.",
-   "steps": [
-    {
-     "n": 1,
-     "text": "Open both principle files first. Then classify the case following `buyer-help` and count the deadline of each route's right, then take the route closest to its deadline first · ใคร: `consumer-advocate` ตัวใหม่",
-     "sub": [],
-     "phase": "",
-     "who": {
-      "lead": false,
-      "user": false,
-      "agents": [
-       "consumer-advocate"
-      ],
-      "raw": "`consumer-advocate` ตัวใหม่"
-     },
-     "skills": [
-      "buyer-help"
-     ],
-     "commands": [],
-     "playbooks": [],
-     "approval": false
-    },
-    {
-     "n": 2,
-     "text": "Gather the payment evidence and the condition of the goods · ใคร: หัวหน้าทีม",
-     "sub": [],
-     "phase": "",
-     "who": {
-      "lead": true,
-      "user": false,
-      "agents": [],
-      "raw": "หัวหน้าทีม"
-     },
-     "skills": [],
-     "commands": [],
-     "playbooks": [],
-     "approval": false
-    },
-    {
-     "n": 3,
-     "text": "Choose the route — ask the shop · open a dispute with the platform · ask the bank to reject the charge · complain. Then write the reason in the \"การตัดสินใจ\" (decisions) table · ใคร: หัวหน้าทีม",
-     "sub": [],
-     "phase": "",
-     "who": {
-      "lead": true,
-      "user": false,
-      "agents": [],
-      "raw": "หัวหน้าทีม"
-     },
-     "skills": [],
-     "commands": [],
-     "playbooks": [],
-     "approval": false
-    },
-    {
-     "n": 4,
-     "text": "Draft the request, forms and messages needed, with click-by-click steps in the platform's or bank's app · ใคร: `consumer-advocate` ตัวใหม่",
-     "sub": [],
-     "phase": "",
-     "who": {
-      "lead": false,
-      "user": false,
-      "agents": [
-       "consumer-advocate"
-      ],
-      "raw": "`consumer-advocate` ตัวใหม่"
-     },
-     "skills": [],
-     "commands": [],
-     "playbooks": [],
-     "approval": false
-    },
-    {
-     "n": 5,
-     "text": "Check (ตรวจ) that the amount, dates and order number match the evidence, and that the request follows both principle files · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {

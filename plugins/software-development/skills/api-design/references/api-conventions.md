@@ -177,7 +177,7 @@ GET /v1/orders?status=confirmed&createdAt[gte]=2026-01-01&sort=-createdAt&fields
 
 ## 7 · Errors
 
-The error format (RFC 9457 · `requestId` · an `errors` array of `{field, code, message}`) and examples live in one place, `web-service-essentials` section 2. Follow that.
+The error format (RFC 9457 · `requestId` · an `errors` array of `{field, code, message}`) and examples live in one place, `web-service-essentials` `references/error-format.md` section 2. Follow that.
 What still needs agreement is the **field-level error**:
 
 - **`code` is for programs, `message` is for people.** Never make callers write conditions against the message text.
@@ -185,7 +185,7 @@ What still needs agreement is the **field-level error**:
 - **Return the errors for all fields at once**, not one at a time, so users do not have to submit 5 times.
 - If several languages are supported, choose Thai or English text from `Accept-Language`.
 
-**Pick the status to match** the table in `web-service-essentials` section 2. One addition for this skill: return `404` also when you do not want to reveal that the thing exists.
+**Pick the status to match** the table in `web-service-essentials` `references/error-format.md` section 2. One addition for this skill: return `404` also when you do not want to reveal that the thing exists.
 
 ---
 
@@ -254,7 +254,7 @@ Go through every item against the endpoint you added. Fail one and it is not mer
 - [ ] The URL is a plural noun per section 2 · sits under a version per section 3 · has no `GET` that changes data
 - [ ] Every list has pagination and a page-size ceiling (section 4) · filter and sort use the same parameter names as existing endpoints (section 5)
 - [ ] Dates · ids · money are in the formats of section 6 · the response is not a raw database entity
-- [ ] Every error follows `web-service-essentials` §2 and has a fixed `code` (section 7) · a request that creates or pays accepts an idempotency key · an edit accepts `If-Match` (section 8)
+- [ ] Every error follows `web-service-essentials` `references/error-format.md` section 2 and has a fixed `code` (section 7) · a request that creates or pays accepts an idempotency key · an edit accepts `If-Match` (section 8)
 - [ ] Auth and rate limit are stated (section 9) · it is in OpenAPI, and the cURL examples in the docs really run
 - [ ] There is a contract test or an endpoint-level test with at least 1 success case and 1 error case — check the response against OpenAPI in CI · Pact when the caller is on another team · `oasdiff breaking` on every PR: [`contract-testing.md`](contract-testing.md)
 

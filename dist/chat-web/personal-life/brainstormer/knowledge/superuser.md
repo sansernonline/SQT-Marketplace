@@ -169,12 +169,12 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 | playbook | use when |
 |---|---|
 | [`weekly-reset`](references/playbook-weekly-reset.md) | end of the week · overflowing inbox · feels busy but nothing moves |
-| [`meeting`](references/playbook-meeting.md) | before an important meeting · after a meeting, with notes or a transcript |
 | [`documents`](references/playbook-documents.md) | start of the year · documents expire unnoticed · cannot find a document |
 | [`subscriptions`](references/playbook-subscriptions.md) | find and cut monthly charges · a free trial is ending |
-| [`trip`](references/playbook-trip.md) | 1–2 weeks before travel · passport near expiry |
 | [`digital-safety`](references/playbook-digital-safety.md) | set up or check passwords, 2FA, passkeys · move LINE to a new phone · suspect a hack or scam |
 | [`decide-and-goals`](references/playbook-decide-and-goals.md) | a big decision (job, condo, car, moving, lump-sum investing) · set quarterly or new-year goals · start or quit a habit |
+
+No playbook for these two, go straight to the skill: before or after a meeting → skill `meeting` + agent `meeting-prep` · travel → skill `travel-prep`.
 
 **Home and family**
 
@@ -209,12 +209,8 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 
 | playbook | use when |
 |---|---|
-| [`learning-path`](references/playbook-learning-path.md) | want to learn a new language, framework or concept well enough to use it for real |
-| [`paper-to-practice`](references/playbook-paper-to-practice.md) | want to understand a paper, RFC or long article until it is usable |
-| [`tech-radar`](references/playbook-tech-radar.md) | follow news on libraries and tools in use · "สัปดาห์นี้มีอะไรเปลี่ยน" |
+| [`learning`](references/playbook-learning.md) | 5 variants: **learning-path** (learn a new language, framework or concept well enough to use it for real) · **paper-to-practice** (understand a paper, RFC or long article until it is usable) · **tech-radar** (follow news on libraries and tools in use · "สัปดาห์นี้มีอะไรเปลี่ยน") · **cert-prep** (prepare for AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification) · **side-project** (a practice or portfolio project · too many ideas or none · for a thesis or research paper use skill `thesis-writing`) |
 | [`teach-a-course`](references/playbook-teach-a-course.md) | will teach a workshop, in-company training, online course or a teammate · "ต้องไปสอน" |
-| [`cert-prep`](references/playbook-cert-prep.md) | prepare for AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification |
-| [`side-project`](references/playbook-side-project.md) | want a practice or portfolio project · too many ideas or none · for a thesis or research paper use skill `thesis-writing` |
 
 **Shared by all areas**
 
@@ -309,11 +305,10 @@ For examples of reversible work and this plugin's order of official sources → 
 - Delete or archive many emails · move files without a log that lets them be moved back.
 - Change account passwords or security settings. The user always does this.
 - Register for an exam · pay exam fees or buy a course · install software machine-wide or use admin rights · push to a public repo · post an article or on social media.
-- Pay money · any kind of transfer (paying a bill, contractor deposit, renewing tax or insurance) · enter passwords, card numbers or account numbers · accept terms on the user's behalf.
-- Delete the user's real files or data. Move them to `_to_delete/` instead.
-- Hit a CAPTCHA. Do not solve it or dodge it. Tell the user to do it.
+- Pay a bill · contractor deposit · renew tax or insurance, and any other transfer.
+- Also `รออนุมัติ`: the core list (pay or transfer · passwords and card data · delete real data · CAPTCHA) in `superuser:superuser` → `references/autonomy.md` section "รออนุมัติ (awaiting approval): all branches".
 
-**Pre-approved.** If the user wrote it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "ติดป้ายและเก็บถาวรอีเมลโฆษณาได้เลย" · "อัปเดตตารางบิลเมื่อผมส่งรูปบิลมาได้เลย" · "อัปเดตตารางยาในโฟลเดอร์นี้ได้เลยเมื่อผมส่งรูปฉลากมา" · "แก้ CV ในโฟลเดอร์นี้ได้เลยไม่ต้องถาม" · "สร้างโฟลเดอร์ฝึกและติดตั้งแพ็กเกจใน venv ได้เลย", that item needs no `รออนุมัติ`, but only within the written scope. **Cannot be pre-approved:** send messages on the user's behalf · submit applications · accept or decline offers · hand in a resignation · register for or pay for exams and courses · post on the user's behalf · send health data to others · adjust or suggest doses · diagnose · change passwords or security settings · book or cancel paid services · pay or transfer money · enter passwords or card data · delete real data · CAPTCHA
+**Pre-approved.** If the user wrote it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "ติดป้ายและเก็บถาวรอีเมลโฆษณาได้เลย" · "อัปเดตตารางบิลเมื่อผมส่งรูปบิลมาได้เลย" · "อัปเดตตารางยาในโฟลเดอร์นี้ได้เลยเมื่อผมส่งรูปฉลากมา" · "แก้ CV ในโฟลเดอร์นี้ได้เลยไม่ต้องถาม" · "สร้างโฟลเดอร์ฝึกและติดตั้งแพ็กเกจใน venv ได้เลย", that item needs no `รออนุมัติ`, but only within the written scope. **Cannot be pre-approved (this branch):** send messages on the user's behalf · submit applications · accept or decline offers · hand in a resignation · register for or pay for exams and courses · post on the user's behalf · send health data to others · adjust or suggest doses · diagnose · change passwords or security settings · book or cancel paid services · plus the core list.
 
 ---
 
@@ -786,27 +781,6 @@ Main skills: `family-care` (`references/elder-care.md` · `references/kids-schoo
 The personal record and the entitlement list are checked against official sources, with all reminders set
 
 
-## reference: playbook-cert-prep.md
-
-# playbook · cert-prep — prepare for a certification exam
-
-Use when: preparing for AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification.
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/learning.md`](../../life-principles/references/learning.md)
-Main skills: `learning-path` (`references/cert-prep.md`)
-
-## ขั้นตอน (Steps — copy into the todo as written)
-
-1. Open the principle file [`references/learning.md`](../../life-principles/references/learning.md) first. Pull the current official exam guide — topics, weights, format, time — then check that the exam code is still in use · ใคร: `tech-mentor` ตัวใหม่
-2. Build a gap map — topics the user already knows, does not know yet, and needs a lab for · ใคร: หัวหน้าทีม
-3. Make a weekly plan up to the exam date, based on the time the user has · ใคร: `tech-mentor` ตัวใหม่
-4. Set up practice-exam rounds — take it → review wrong answers → go back and revise that topic, and record the score every round · ใคร: `tech-mentor` ตัวใหม่
-5. Check that every topic in the exam guide is in the plan and that study time is split by exam weight (judge the result by [`references/learning.md`](../../life-principles/references/learning.md)) · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The plan covers every topic in the official exam guide, and a practice-exam score table is ready to use.
-
-
 ## reference: playbook-checkup-cycle.md
 
 # playbook · checkup-cycle — the yearly health checkup
@@ -1032,25 +1006,58 @@ Labels kept in Thai because the validator matches them: `ใคร:` = who · `�
 Every lesson can point to the file it went into · a repeated mistake has a checker proven to catch the real case · the "ควรรวมไหม" and "รวมแล้ว" fields in the central queue match what was actually done
 
 
-## reference: playbook-learning-path.md
+## reference: playbook-learning.md
 
-# playbook · learning-path — learn a new technology step by step
+# playbook · learning — learn, prepare, read or follow tech news
 
-Use when: the user wants to learn a language, framework or concept well enough to use it for real.
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/learning.md`](../../life-principles/references/learning.md)
-Main skills: `learning-path` (`references/path-template.md`)
+Use when: one of five variants. **learning-path** (learn a language, framework or concept well enough to use it for real) · **cert-prep** (AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification) · **paper-to-practice** (understand a paper · RFC · long article well enough to use it) · **side-project** (a practice or portfolio project · too many ideas or none) · **tech-radar** (news of the libraries and tools in use · "what changed this week")
+Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/learning.md`](../../life-principles/references/learning.md) for learning-path · cert-prep · paper-to-practice · [`references/tech-growth.md`](../../life-principles/references/tech-growth.md) for side-project · tech-radar
+Main skills: `learning-path` (`references/path-template.md` · `references/cert-prep.md` · `references/paper-to-practice.md`) · `learning-path` part `tech-growth` (`references/side-project-picker.md` · `references/idea-bank.md` · `references/tech-radar.md` · `references/radar-templates.md`) · `thesis-writing` (`references/literature-matrix.md`) when the paper is for a thesis
 
-## ขั้นตอน (Steps — copy into the todo as written)
+## ขั้นตอน (Steps — copy into the todo as written; pick the bullet of the variant in use, skip the rest)
 
-1. Open the principle file [`references/learning.md`](../../life-principles/references/learning.md) first. Find the answers from the information at hand: what the user already knows · which real project it can tie to · how much time per week. Put `(รอยืนยัน)` (pending confirmation) on anything unknown. Do not guess values · ใคร: หัวหน้าทีม
-2. Break it into small milestones under `learning-path`. Each step must produce something that runs and ties to the real project · ใคร: `tech-mentor` ตัวใหม่
-3. Give every milestone an official learning source (the maker's documentation) and a checkpoint for whether to go on or stop · ใคร: `tech-mentor` ตัวใหม่
-4. Build the first milestone as a worked example — code that really runs, with its output · ใคร: `tech-mentor` ตัวใหม่
-5. Check that every milestone has a verifiable outcome and that the total time does not exceed what the user has (judge the result by [`references/learning.md`](../../life-principles/references/learning.md)) · ใคร: `reviewer` ตัวใหม่
+1. Open the principle file of the variant first, then gather the input · ใคร: หัวหน้าทีม for learning-path and tech-radar · `tech-mentor` ตัวใหม่ for cert-prep, paper-to-practice and side-project
+   - learning-path: find from the information at hand what the user already knows · which real project it can tie to · how much time per week. Put `(รอยืนยัน)` (pending confirmation) on anything unknown. Do not guess values.
+   - cert-prep: pull the current official exam guide — topics, weights, format, time — then check that the exam code is still in use.
+   - paper-to-practice: read the abstract · main proposal · experiment results, then write the main idea in plain language in 3 sentences.
+   - side-project: collect ideas from the user or the idea bank, then score them under `learning-path` part `tech-growth` — learning value · can be finished in 2 weekends · really usable.
+   - tech-radar: read the tracked items from the user's radar file. If there is no file yet, build it from the dependencies of the user's project.
+2. Narrow it down to what the work needs · ใคร: หัวหน้าทีม for cert-prep and side-project · `tech-mentor` ตัวใหม่ for the rest
+   - learning-path: break it into small milestones under `learning-path`. Each step must produce something that runs and ties to the real project.
+   - cert-prep: build a gap map — topics the user already knows, does not know yet, and needs a lab for.
+   - paper-to-practice: if there is a hard term or sentence, use `learning-path`. When reading an RFC, watch the difference between MUST · SHOULD · MAY.
+   - side-project: pick the one the user named at the start. If none, pick the highest score and mark it `(รอยืนยัน)`. Cut the scope down to the part that can be finished.
+   - tech-radar: read the official release notes and changelog of each item, from the last round to today. Keep only what affects the user's work — breaking changes · vulnerabilities · features that directly help the work.
+3. Make the plan or the material · ใคร: `tech-mentor` ตัวใหม่
+   - learning-path: give every milestone an official learning source (the maker's documentation) and a checkpoint for whether to go on or stop.
+   - cert-prep: make a weekly plan up to the exam date, based on the time the user has.
+   - paper-to-practice: write the smallest sample code that shows the main idea, using the standard library first.
+   - side-project: write a "done" definition with 3–5 checkable points.
+   - tech-radar: write the radar report from the template — what changed · why it matters · what to do next · what can be skipped.
+4. Build and run the first piece · ใคร: `tech-mentor` ตัวใหม่
+   - learning-path: build the first milestone as a worked example — code that really runs, with its output.
+   - cert-prep: set up practice-exam rounds — take it → review wrong answers → go back and revise that topic, and record the score every round.
+   - paper-to-practice: run it for real, and try 1 case where the idea does not work, to see its limits.
+   - side-project: set up the minimum project skeleton that runs. Pass any larger code work on to `/software-development:superuser`.
+   - tech-radar: no build step. Go straight to step 6.
+5. Write the closing note (paper-to-practice only; other variants skip this step) · ใคร: `tech-mentor` ตัวใหม่
+   - paper-to-practice: write a short note using the `learning-path` paper-to-practice template — when to use it, when not to.
+6. Check the result against the principle file of the variant · ใคร: `reviewer` ตัวใหม่
+   - learning-path: every milestone has a verifiable outcome and the total time does not exceed what the user has.
+   - cert-prep: every topic in the exam guide is in the plan and study time is split by exam weight.
+   - paper-to-practice: rerun the sample code and its failing case, and check the note against the real run.
+   - side-project: run the real skeleton and check that every point of the "done" definition can be measured.
+   - tech-radar: every item has an official link and a version number.
 
 ## Done when
 
-The plan is in steps that fit the time, and the first milestone really runs.
+| variant | done when |
+|---|---|
+| learning-path | The plan is in steps that fit the time, and the first milestone really runs. |
+| cert-prep | The plan covers every topic in the official exam guide, and a practice-exam score table is ready to use. |
+| paper-to-practice | The sample code runs and passes with its output, and there is a 1-page note. |
+| side-project | There is 1 project with a clear "done" definition, and the minimum skeleton runs. |
+| tech-radar | A radar report where every item has an official link, and the radar file is updated with this round's date. |
 
 
 ## reference: playbook-maintenance.md
@@ -1096,26 +1103,6 @@ Main skills: `health-admin` (`references/medication-schedule.md`)
 A table where every row matches the label, with all refill reminders set
 
 
-## reference: playbook-meeting.md
-
-# playbook · meeting — before and after a meeting
-
-Use when: before an important meeting · after a meeting that has notes or a transcript.
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/planning.md`](../../life-principles/references/planning.md)
-Main skills: `meeting` (`references/prep-card.md` · `references/summary-templates.md`) · agent `meeting-prep`
-
-## ขั้นตอน (Steps — copy into the todo as written)
-
-1. Open the principle file [`references/planning.md`](../../life-principles/references/planning.md) first. Before the meeting, make a 1-page card: goal · 3 questions · context to remember · what to ask for · the point where the user will give way · ใคร: `meeting-prep` ตัวใหม่
-2. After the meeting, summarise the decisions, the tasks with owner and due date, and the open questions, under `meeting` leg 2. If the user wants a formal version, make it a Thai meeting minutes report (`references/thai-minutes-template.md`) · ใคร: `meeting-prep` ตัวใหม่
-3. Draft an email that sends the summary to the attendees · ใคร: `meeting-prep` ตัวใหม่ (the user sends it)
-4. Check the summary and the email: every task has an owner and a date, and there is no text that is not in the notes or the transcript (judge the result by [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The card or summary is ready to use, and every task has an owner and a date.
-
-
 ## reference: playbook-offer-negotiation.md
 
 # playbook · offer-negotiation — compare offers and negotiate salary
@@ -1136,27 +1123,6 @@ Main skills: `job-search` (`references/salary-negotiation.md`) · for tax (if pl
 ## Done when
 
 There is a yearly total income table that has been recalculated, and a negotiation message ready to send. Accepting or declining the offer sits under "รออนุมัติ"
-
-
-## reference: playbook-paper-to-practice.md
-
-# playbook · paper-to-practice — from a paper or article to code that runs
-
-Use when: the user wants to understand a paper · RFC · long article well enough to use it.
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/learning.md`](../../life-principles/references/learning.md)
-Main skills: `learning-path` (`references/paper-to-practice.md`) · `thesis-writing` (`references/literature-matrix.md`) when the paper is for a thesis
-
-## ขั้นตอน (Steps — copy into the todo as written)
-
-1. Open the principle file [`references/learning.md`](../../life-principles/references/learning.md) first. Read the abstract · main proposal · experiment results, then write the main idea in plain language in 3 sentences · ใคร: `tech-mentor` ตัวใหม่
-2. If there is a hard term or sentence, use `learning-path`. When reading an RFC, watch the difference between MUST · SHOULD · MAY · ใคร: `tech-mentor` ตัวใหม่
-3. Write the smallest sample code that shows the main idea, using the standard library first · ใคร: `tech-mentor` ตัวใหม่
-4. Run it for real, and try 1 case where the idea does not work, to see its limits · ใคร: `tech-mentor` ตัวใหม่ writes and runs the failing case · `reviewer` ตัวใหม่ reruns it and checks the result
-5. Write a short note using the `learning-path` paper-to-practice template — when to use it, when not to (judge the result by [`references/learning.md`](../../life-principles/references/learning.md)) · ใคร: `tech-mentor` ตัวใหม่ · `reviewer` ตัวใหม่ checks it against the real run
-
-## Done when
-
-The sample code runs and passes with its output, and there is a 1-page note.
 
 
 ## reference: playbook-profile-refresh.md
@@ -1226,26 +1192,6 @@ Main skill: `weekly-review` · `meeting` · `family-legal` · `home-upkeep` part
 
 Every item in the report points to a spot in the work and has passed confirmation
 <!-- superuser:end review-steps -->
-
-
-## reference: playbook-side-project.md
-
-# playbook · side-project — pick and start a side project
-
-Use when: the user wants a practice project or a portfolio piece · has too many ideas or none at all.
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/tech-growth.md`](../../life-principles/references/tech-growth.md)
-Main skills: `learning-path` part `tech-growth` (`references/side-project-picker.md` · `references/idea-bank.md`) · `learning-path`
-
-## ขั้นตอน (Steps — copy into the todo as written)
-
-1. Open the principle file [`references/tech-growth.md`](../../life-principles/references/tech-growth.md) first. Collect ideas from the user or the idea bank, then score them under `learning-path` part `tech-growth` — learning value · can be finished in 2 weekends · really usable · ใคร: `tech-mentor` ตัวใหม่
-2. Pick the one the user named at the start. If none, pick the highest score and mark it `(รอยืนยัน)` (pending confirmation). Cut the scope down to the part that can be finished · ใคร: หัวหน้าทีม
-3. Write a "done" definition with 3–5 checkable points · ใคร: `tech-mentor` ตัวใหม่
-4. Set up the minimum project skeleton that runs. Pass any larger code work on to `/software-development:superuser` (judge the result by [`references/tech-growth.md`](../../life-principles/references/tech-growth.md)) · ใคร: `tech-mentor` ตัวใหม่ · `reviewer` ตัวใหม่ runs the real skeleton and checks that every point of the "done" definition can be measured
-
-## Done when
-
-There is 1 project with a clear "done" definition, and the minimum skeleton runs.
 
 
 ## reference: playbook-subscriptions.md
@@ -1329,27 +1275,6 @@ Rules specific to XL work
 - **Every day must end at a point where work can be picked up.** No day leaves work sitting purely in chat.
 
 
-## reference: playbook-tech-radar.md
-
-# playbook · tech-radar — weekly technology radar
-
-Use when: following news of the libraries and tools in use · "what changed this week"
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/tech-growth.md`](../../life-principles/references/tech-growth.md)
-Main skills: `learning-path` part `tech-growth` (`references/tech-radar.md` · `references/radar-templates.md`)
-
-## ขั้นตอน (Steps — copy into the todo as written)
-
-1. Open the principle file [`references/tech-growth.md`](../../life-principles/references/tech-growth.md) first. Read the tracked items from the user's radar file. If there is no file yet, build it from the dependencies of the user's project · ใคร: หัวหน้าทีม
-2. Read the official release notes and changelog of each item, from the last round to today · ใคร: `tech-mentor` ตัวใหม่
-3. Keep only what affects the user's work — breaking changes · vulnerabilities · features that directly help the work · ใคร: `tech-mentor` ตัวใหม่
-4. Write the radar report from the template — what changed · why it matters · what to do next · what can be skipped · ใคร: `tech-mentor` ตัวใหม่
-5. Check that every item has an official link and a version number (judge the result by [`references/tech-growth.md`](../../life-principles/references/tech-growth.md)) · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-A radar report where every item has an official link, and the radar file is updated with this round's date.
-
-
 ## reference: playbook-template.md
 
 # playbook · <name> — <what it does, in at most 8 words>
@@ -1387,26 +1312,6 @@ How to use this template
 - **A step handed to someone new ends with a stage card** `handoff/<task-id>/<NN>-<step>.md` (`handoff` section 4b) · the next step's brief points to that card only, not to the chat.
 - **Every step says `ใคร:` (who:)** at the end of the line: the lead · a real agent name in backticks (or `general-purpose` · `Explore` · `Plan`) · a fresh agent every step, except holding something hard to transfer, "the same one (holding …)" · the user is not the one doing a middle step (ask together at the start, or "รออนุมัติ").
 - **The check step sits after the last doing step.** A fresh `reviewer` (or a specialist reviewer such as `design-critic` · `qa-tester`) · the lead confirms every finding itself · the user choosing a path does not count as a check · `validate-marketplace.mjs` checks all of this.
-
-
-## reference: playbook-trip.md
-
-# playbook · trip — prepare for a trip
-
-Use when: 1–2 weeks before a trip · the passport is about to expire
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/life-admin.md`](../../life-principles/references/life-admin.md)
-Main skills: `travel-prep` (`references/checklist-template.md` · `references/travel-facts.md`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Check the passport and the destination country's visa rules on official websites (Ministry of Foreign Affairs · embassy) · ใคร: `life-admin` ตัวใหม่
-2. Make a checklist per `travel-prep`: travel insurance, plug adapters, money, internet · ใคร: `life-admin` ตัวใหม่
-3. Put every booking, with its confirmation number, in one file · ใคร: `life-admin` ตัวใหม่
-4. Set reminders for check-in and the time to leave home (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set (visa · expiry dates · confirmation numbers) against official sources
-
-## Done when
-
-A checklist and a single trip plan file, checked against official sources
 
 
 ## reference: playbook-unattended-run.md

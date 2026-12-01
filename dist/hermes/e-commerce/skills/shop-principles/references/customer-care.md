@@ -19,7 +19,7 @@
 - Refunding after the deadline in a direct marketing sale → the buyer may keep the goods until paid, and the seller must pay a penalty (S1, S2)
 
 ## Use with
-skills: `customer-care` · `buyer-help` · playbook: `refund` · `review` · `complaint` · `customer-issue` · `warranty-claim`
+skills: `customer-care` · `buyer-help` · playbook: `review` · `complaint` · `customer-issue` · `warranty-claim`
 
 ## Sources (checked 2026-11-27)
 - S1 · E-commerce seller legal duties and buyer rights in Thailand, Legardy (Civil and Commercial Code s.465, 472-474; Direct Sales and Direct Marketing Act s.33-36) · https://legardy.com/blogs/ecommerce-seller-legal-duties-buyer-rights-thailand · principles 1, 2, 3

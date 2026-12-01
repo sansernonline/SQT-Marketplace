@@ -32,4 +32,4 @@ Other files in this folder: `complaint-letter.md`, `cancellation-notice.md`, `ex
 - Quote hotlines and office addresses only from the file, and tell the buyer to check them on the official site.
 - Never draft threats, false public reviews or defamation; a public review states facts and dates only.
 
-Whole job with several steps → playbook [buy-decision](../superuser/references/playbook-buy-decision.md), [complaint](../superuser/references/playbook-complaint.md), [refund](../superuser/references/playbook-refund.md) or [warranty-claim](../superuser/references/playbook-warranty-claim.md).
+Whole job with several steps → playbook [buy-decision](../superuser/references/playbook-buy-decision.md), [complaint or refund](../superuser/references/playbook-complaint.md) or [warranty-claim](../superuser/references/playbook-warranty-claim.md).

@@ -110,55 +110,15 @@ Show:   25 ก.ย. 2569 09:42                (viewer's Asia/Bangkok)
 
 ## 4 · Sorting and searching Thai
 
-Standard sorting (by character code) **is wrong for Thai**, because leading vowels such as เ แ โ ใ ไ
-sit before the consonant they are pronounced after.
-
-| Need | What to do |
-|---|---|
-| Sort Thai names | Use a Thai collation, such as PostgreSQL `th-TH-x-icu` and SQL Server `Thai_100_CI_AS` |
-| Sort Thai names in a Flutter app | Dart has no built-in Thai collation (`compareTo` sorts by character code), so use the platform `Collator` through a plugin or platform channel. If that is not worth it, sort by creation time instead and tell the user. (`ยังไม่ได้ตรวจ` any package that does this) |
-| Search ignoring case and tone marks | Normalize the text first, then store it in a separate search column |
-| Search for a word mid-sentence | Thai has no spaces, so full-text search that splits words on spaces does not work |
-
-> **Thai is written without spaces between words**, which affects 3 things:
-> search (you need a word segmenter) · line breaking (browsers break mid-word) · truncating text with `...`
->
-> On line breaking: major browsers already break Thai with a dictionary. **Never add `word-break: break-all`**, because it breaks mid-word.
-> (`line-break: strict` only changes the punctuation rules for Chinese, Japanese, and Korean, and does not help Thai.)
-> Then test with real Thai text. Do not test with Lorem ipsum, because it has a space after every word.
->
-> Flutter `Text` breaks Thai lines with the engine's own word segmenter and has no CSS to set.
-> So check with real long Thai text on a real device at both screen sizes, and allow for `maxLines` + `overflow: TextOverflow.ellipsis`.
-
----
+Open `references/sorting-and-searching-thai.md` (section 4). Never sort Thai by character code, and never add `word-break: break-all`.
 
 ## 5 · Numbers, money, and units
 
-| Data | Store | Show |
-|---|---|---|
-| Money | Exact decimal, not float (in the database use `decimal(19,4)` per `stack-sql`) + currency code | `1,250.00 บาท` or `฿1,250.00` |
-| Thousands separator and decimal point | Not stored | Per locale. Some countries swap them relative to Thailand. |
-| Percent | Store as a decimal fraction (`0.075`) or basis points (`750` = 7.5%). **Pick one form for the whole system.** Never store as a whole-number percent, because 7.5% would become 7 or 8 | `7.5%` |
-| Address | Separate fields following the Thai structure (แขวง/เขต or ตำบล/อำเภอ — sub-district/district) | |
-| Phone number | Store in international format `+66812345678` | Show `081-234-5678` |
-
-**Plurals and gender** — Thai has no plural form, but English does.
-So let a library handle it. Do not write `if (count > 1)` yourself, because some languages have more than 2 forms.
-
----
+Open `references/numbers-money-and-screens.md` (section 5). Store money as an exact decimal plus a currency code; store percent in one form for the whole system.
 
 ## 6 · Screens
 
-| Topic | Rule |
-|---|---|
-| Text length | English can be up to 1.5 times longer than Thai, so **leave room and do not fix a button's width** |
-| Line height | Thai needs more, because upper vowels and tone marks stack 2 levels high |
-| Fonts | Must have every weight for both Thai and English, or the system draws a fake bold |
-| Testing | Test with real text in both languages, **not Lorem ipsum** |
-| Switching language | Save the choice in the user profile, not only in the session. For an app with no user accounts (an offline mobile app), store the value on the device, with the default "follow the device language". |
-| Exporting CSV for Thai users to open in Excel | Use UTF-8 **with a BOM** (otherwise Thai text is garbled). Use `.` for decimals and ISO 8601 UTC for time, such as `2026-10-05T03:15:00Z`. See also `data-import-export`. |
-
----
+Open `references/numbers-money-and-screens.md` (section 6). Test with real Thai text, not Lorem ipsum; export CSV for Excel as UTF-8 with a BOM.
 
 ## Links to other skills
 
@@ -166,5 +126,9 @@ So let a library handle it. Do not write `if (count > 1)` yourself, because some
 
 ## References
 
-- [`references/thai-text-tools.md`](references/thai-text-tools.md) — open for word segmentation · transliteration to Roman letters · validating national ID numbers in code
-- [`references/abbreviations.md`](references/abbreviations.md) — open when a term (i18n · collation · ICU · BCP 47 · ARB · BOM) must be explained
+| When | Open |
+|---|---|
+| Sorting, searching or line-breaking Thai | `references/sorting-and-searching-thai.md` |
+| Money · percent · address · phone · screen layout · CSV export | `references/numbers-money-and-screens.md` |
+| Word segmentation · transliteration to Roman letters · validating national ID numbers in code | `references/thai-text-tools.md` |
+| A term (i18n · collation · ICU · BCP 47 · ARB · BOM) must be explained | `references/abbreviations.md` |

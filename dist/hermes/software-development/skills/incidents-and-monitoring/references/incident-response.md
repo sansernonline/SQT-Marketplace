@@ -77,7 +77,7 @@ The DevOps engineer should follow this structured response:
 
 > **Tip:** Mitigation ≠ fix. The goal is to cut user impact NOW.
 
-Common mitigations, lowest risk first (same order as `incident-runbook-template.md`):
+Common mitigations, lowest risk first (same order as `runbook-template.md`):
 - **Disable** broken feature (feature flag) · **Rate limit** abusive traffic
 - **Scale up** capacity
 - **Rollback** recent deploy

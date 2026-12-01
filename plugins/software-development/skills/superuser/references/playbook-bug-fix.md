@@ -17,7 +17,7 @@ Main skills: [`code-craft`](../../code-craft/SKILL.md) · the skill for the stac
 7. Prove it — run the case that used to fail and see it pass, run the nearby cases and see they still pass, then try to reproduce it in the original place once more yourself · ใคร: `qa-tester` ตัวใหม่
 8. **Check (ตรวจ) the diff by review before saying done** — per `git-and-review`: the fix is at the root cause, does not spread beyond the spot, and the step 7 result covers the case that used to fail · for a security bug, look at every spot from step 5 · if it fails → a fresh `developer` fixes it, then loop per the check rounds in [`team-roles`](team-roles.md) (judge the result per [`references/code.md`](../../dev-principles/references/code.md) · [`references/testing.md`](../../dev-principles/references/testing.md)) · ใคร: `reviewer` ตัวใหม่
 9. If this bug is the kind an agent has made before, use `learn-loop/repeated-mistakes-to-checks` · ใคร: หัวหน้าทีม
-10. Deliver per the commit rules in `superuser` section 6, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
+10. Deliver per rule 9 of `superuser` (commit), then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
 
 ## Done when
 

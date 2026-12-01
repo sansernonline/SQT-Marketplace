@@ -170,12 +170,12 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 | playbook | use when |
 |---|---|
 | [`weekly-reset`](references/playbook-weekly-reset.md) | end of the week · overflowing inbox · feels busy but nothing moves |
-| [`meeting`](references/playbook-meeting.md) | before an important meeting · after a meeting, with notes or a transcript |
 | [`documents`](references/playbook-documents.md) | start of the year · documents expire unnoticed · cannot find a document |
 | [`subscriptions`](references/playbook-subscriptions.md) | find and cut monthly charges · a free trial is ending |
-| [`trip`](references/playbook-trip.md) | 1–2 weeks before travel · passport near expiry |
 | [`digital-safety`](references/playbook-digital-safety.md) | set up or check passwords, 2FA, passkeys · move LINE to a new phone · suspect a hack or scam |
 | [`decide-and-goals`](references/playbook-decide-and-goals.md) | a big decision (job, condo, car, moving, lump-sum investing) · set quarterly or new-year goals · start or quit a habit |
+
+No playbook for these two, go straight to the skill: before or after a meeting → skill `meeting` + agent `meeting-prep` · travel → skill `travel-prep`.
 
 **Home and family**
 
@@ -210,12 +210,8 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 
 | playbook | use when |
 |---|---|
-| [`learning-path`](references/playbook-learning-path.md) | want to learn a new language, framework or concept well enough to use it for real |
-| [`paper-to-practice`](references/playbook-paper-to-practice.md) | want to understand a paper, RFC or long article until it is usable |
-| [`tech-radar`](references/playbook-tech-radar.md) | follow news on libraries and tools in use · "สัปดาห์นี้มีอะไรเปลี่ยน" |
+| [`learning`](references/playbook-learning.md) | 5 variants: **learning-path** (learn a new language, framework or concept well enough to use it for real) · **paper-to-practice** (understand a paper, RFC or long article until it is usable) · **tech-radar** (follow news on libraries and tools in use · "สัปดาห์นี้มีอะไรเปลี่ยน") · **cert-prep** (prepare for AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification) · **side-project** (a practice or portfolio project · too many ideas or none · for a thesis or research paper use skill `thesis-writing`) |
 | [`teach-a-course`](references/playbook-teach-a-course.md) | will teach a workshop, in-company training, online course or a teammate · "ต้องไปสอน" |
-| [`cert-prep`](references/playbook-cert-prep.md) | prepare for AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification |
-| [`side-project`](references/playbook-side-project.md) | want a practice or portfolio project · too many ideas or none · for a thesis or research paper use skill `thesis-writing` |
 
 **Shared by all areas**
 
@@ -310,11 +306,10 @@ For examples of reversible work and this plugin's order of official sources → 
 - Delete or archive many emails · move files without a log that lets them be moved back.
 - Change account passwords or security settings. The user always does this.
 - Register for an exam · pay exam fees or buy a course · install software machine-wide or use admin rights · push to a public repo · post an article or on social media.
-- Pay money · any kind of transfer (paying a bill, contractor deposit, renewing tax or insurance) · enter passwords, card numbers or account numbers · accept terms on the user's behalf.
-- Delete the user's real files or data. Move them to `_to_delete/` instead.
-- Hit a CAPTCHA. Do not solve it or dodge it. Tell the user to do it.
+- Pay a bill · contractor deposit · renew tax or insurance, and any other transfer.
+- Also `รออนุมัติ`: the core list (pay or transfer · passwords and card data · delete real data · CAPTCHA) in `superuser:superuser` → `references/autonomy.md` section "รออนุมัติ (awaiting approval): all branches".
 
-**Pre-approved.** If the user wrote it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "ติดป้ายและเก็บถาวรอีเมลโฆษณาได้เลย" · "อัปเดตตารางบิลเมื่อผมส่งรูปบิลมาได้เลย" · "อัปเดตตารางยาในโฟลเดอร์นี้ได้เลยเมื่อผมส่งรูปฉลากมา" · "แก้ CV ในโฟลเดอร์นี้ได้เลยไม่ต้องถาม" · "สร้างโฟลเดอร์ฝึกและติดตั้งแพ็กเกจใน venv ได้เลย", that item needs no `รออนุมัติ`, but only within the written scope. **Cannot be pre-approved:** send messages on the user's behalf · submit applications · accept or decline offers · hand in a resignation · register for or pay for exams and courses · post on the user's behalf · send health data to others · adjust or suggest doses · diagnose · change passwords or security settings · book or cancel paid services · pay or transfer money · enter passwords or card data · delete real data · CAPTCHA
+**Pre-approved.** If the user wrote it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "ติดป้ายและเก็บถาวรอีเมลโฆษณาได้เลย" · "อัปเดตตารางบิลเมื่อผมส่งรูปบิลมาได้เลย" · "อัปเดตตารางยาในโฟลเดอร์นี้ได้เลยเมื่อผมส่งรูปฉลากมา" · "แก้ CV ในโฟลเดอร์นี้ได้เลยไม่ต้องถาม" · "สร้างโฟลเดอร์ฝึกและติดตั้งแพ็กเกจใน venv ได้เลย", that item needs no `รออนุมัติ`, but only within the written scope. **Cannot be pre-approved (this branch):** send messages on the user's behalf · submit applications · accept or decline offers · hand in a resignation · register for or pay for exams and courses · post on the user's behalf · send health data to others · adjust or suggest doses · diagnose · change passwords or security settings · book or cancel paid services · plus the core list.
 
 ---
 

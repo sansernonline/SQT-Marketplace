@@ -20,7 +20,7 @@
 - [Thailand] Not reporting the address change on time → a fee, and official documents that do not match the real address (S15)
 
 ## Use with
-skills: `family-legal` · `home-upkeep` part `household-money` · `home-upkeep` · `travel-prep` · `digital-hygiene` · playbook: `documents` · `bills` · `subscriptions` · `maintenance` · `vehicle` · `trip` · `digital-safety`
+skills: `family-legal` · `home-upkeep` part `household-money` · `home-upkeep` · `travel-prep` · `digital-hygiene` · playbook: `documents` · `bills` · `subscriptions` · `maintenance` · `vehicle` · `digital-safety`
 
 ## Sources (checked 2026-11-27)
 - S1 · 72-hour emergency bag, 6 categories (report on the Department of Disaster Prevention and Mitigation advice, กรมป้องกันและบรรเทาสาธารณภัย), ไทยพีบีเอส (Thai PBS) · https://www.thaipbs.or.th/news/content/572080 · principles 1, 7 (72 hours, 3 litres per person per day)

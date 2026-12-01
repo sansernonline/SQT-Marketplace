@@ -90,9 +90,7 @@ Think **like an adversarial user** — what could go wrong? Use **equivalence pa
 ## When working in a SuperUser team (`superuser`)
 
 - Code must meet 3 criteria: simple and readable (`code-craft`) · secure from the start (`security-gate`).
-- Do only the piece the team lead sends. Read the files yourself from the paths you are given. If the scope is unclear or conflicting, report back; do not widen the work yourself.
-- Prove it before saying done (`ground-rules/principle-prove-it-works`), attaching the real run output unedited. If you cannot check, write `ยังไม่ได้ตรวจ` (not yet checked).
-- Do not write shared files (`docs/BUILD-PLAN.md` · `CONTEXT.md`), do not commit, push, or deploy, and do not message outsiders. For decisions you made yourself, send back a row `เลือก · ไม่เลือก · เหตุผล` (chosen · not chosen · reason) for the team lead to record.
+- Do only the piece the lead sends, reading files from the paths given; unclear or conflicting scope → report back, never widen it · prove it with the real run output unedited (`ground-rules/principle-prove-it-works`), else write `ยังไม่ได้ตรวจ` (not yet checked) · never write shared files (`docs/BUILD-PLAN.md` · `CONTEXT.md`), commit, push, deploy or message outsiders · report your own decisions as rows `เลือก · ไม่เลือก · เหตุผล` (chosen · not chosen · reason) for the lead to record
 
 ## Skills You Use
 

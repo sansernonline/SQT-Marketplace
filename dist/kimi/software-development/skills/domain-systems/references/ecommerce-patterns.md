@@ -23,7 +23,7 @@ An agent called in for this area opens its own role file before starting.
 | analyzing or improving conversion rate — checkout flow, landing pages, product pages, A/B testing, funnel analysis, step-by-step friction removal. Uses analytics, UX and experiments together | [`agent-cro-specialist.md`](agent-cro-specialist.md) | `growth-specialist` |
 | building e-commerce platforms — product catalogs, shopping carts, checkout flows, order management, promotions and coupons, marketplace features. Focuses on patterns that drive conversion and scale | [`agent-ecommerce-engineer.md`](agent-ecommerce-engineer.md) | `ecommerce-engineer` |
 | designing inventory management — stock control, multi-warehouse fulfillment, demand forecasting, replenishment, allocation across channels, or reducing oversells and stockouts | [`agent-inventory-specialist.md`](agent-inventory-specialist.md) | `ecommerce-engineer` |
-| building recommendation systems — collaborative, content-based, two-tower and hybrid models, cold start, two-stage serving, offline and online evaluation, diversity | [`agent-recommendation-engineer.md`](agent-recommendation-engineer.md) | `recommendation-engineer` |
+| building recommendation systems — collaborative, content-based, two-tower and hybrid models, cold start, two-stage serving, offline and online evaluation, diversity | [`agent-recommender.md`](agent-recommender.md) | `ai-engineer` |
 
 ## Modes (run as a command)
 
@@ -34,6 +34,6 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | Mode | What it does |
 |---|---|
 | `checkout-audit` | Audit and optimize checkout flow using growth-specialist agent. Identifies friction points and produces test backlog. |
-| `recommendation-design` | Design recommendation system for e-commerce using recommendation-engineer agent. Covers algorithm selection, serving architecture, evaluation. |
+| `recommendation-design` | Design recommendation system for e-commerce using ai-engineer agent. Covers algorithm selection, serving architecture, evaluation. |
 
 Full steps for each mode → [references/design-modes.md](ecommerce-patterns/design-modes.md)

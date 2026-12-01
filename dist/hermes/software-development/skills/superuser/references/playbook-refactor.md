@@ -14,7 +14,7 @@ Main skills: [`code-craft`](../../code-craft/SKILL.md) · the skill for the stac
 6. Find the impact outside the changed spot per [`code-craft`](../../code-craft/SKILL.md) — indirect callers · data already saved · systems outside the repo · ใคร: `Explore` ตัวใหม่
 7. Run (รัน) the original test suite and compare the result with step 2 — every item must match · ใคร: `qa-tester` ตัวใหม่
 8. Check (ตรวจ) the diff per `git-and-review` — behaviour is unchanged per the list in step 1, the result of step 7 matches step 2, and nothing new snuck in · if it fails → a fresh `developer` fixes, then repeat per the review rounds in [`team-roles`](team-roles.md) (judge the result per [`references/code.md`](../../dev-principles/references/code.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md)) · ใคร: `reviewer` ตัวใหม่
-9. Deliver per the commit rules in `superuser` section 6, each piece must pass tests, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
+9. Deliver per rule 9 of `superuser` (commit), each piece must pass tests, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
 
 ## Done when
 
