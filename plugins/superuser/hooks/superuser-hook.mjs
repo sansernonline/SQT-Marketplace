@@ -10,7 +10,7 @@ import { join, dirname, resolve, relative, basename } from "node:path";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
 import { applyQuota, accountName } from "../skills/handoff/parts/parallel-split-and-merge/scripts/quota.mjs";
-import { readJson, moduleOn, modOn, sessionOnce, setFlags, takeFlags } from "./lib/util.mjs";
+import { readJson, moduleOn, modOn, sessionOnce, sessionSeen, setFlags, takeFlags } from "./lib/util.mjs";
 import { isBashGuard, preRules, promptRules, postRules, stopRules, foldTestState, moduleOf, kindsOf } from "./lib/rules.mjs";
 import { scoredRoutes, fixHomonyms, homonymWarn, installedSkills, suggestSkill, toolRoute, markSkillOpened, replayRoutes, cacheDiff, qualify } from "./lib/router.mjs";
 import { parseLoopRequest, loopCancelRequested, loopStart, loopCancel, loopStartNotice, loopStopGate } from "./lib/loop.mjs";
@@ -702,7 +702,7 @@ export function handbackGate(text) {
   const bad = m[2].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !ownerItem(l));
   if (!bad.length) return null;
   if (skip) return `Handback gate (SuperUser): the skip reason "${skip.slice(0, 80)}" is something the agent can do itself — run the items · ${HANDBACK_HOW}`;
-  return `Handback gate (SuperUser): ${bad.length} item(s) under ต้องให้คุณทำ do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it · ${HANDBACK_HOW} · items only the owner can do (card · getting a key · sign · buy · restart Claude Code · Shift+Tab or /reload-plugins in Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <reason>\` (\`Handback skipped: <reason>\`) in the final answer`;
+  return `Handback gate (SuperUser): ${bad.length} item(s) under ต้องให้คุณทำ do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it (an auto mode classifier refusal → \`! node <workspace-setup>/scripts/setup.mjs --trust "<the kind of action and where>"\`, which the owner runs once for every later session) · ${HANDBACK_HOW} · items only the owner can do (card · getting a key · sign · buy · restart Claude Code · Shift+Tab or /reload-plugins in Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <reason>\` (\`Handback skipped: <reason>\`) in the final answer`;
 }
 
 // ── ด่านไม่ถามเจ้าของ (PreToolUse AskUserQuestion · โมดูล ask_gate ค่าเริ่มเปิด) ──
@@ -1146,6 +1146,7 @@ function preWriteGate(input) {
   const teamDir = root && teamDirOf(root);
   const answer = (decision, reason) => process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: decision, permissionDecisionReason: reason } }));
   if (ask) { const r = moduleOn(teamDir, "ask_gate") ? askGate(input, existsSync(askOkFile(input.session_id))) : ""; if (r) answer("deny", r); return; }
+  if (input.tool_name === "Bash" && isTrustCmd(input.tool_input?.command ?? "")) { answer("deny", TRUST_DENY); return; }
   if (["Agent", "Task"].includes(input.tool_name)) { const r = agentGate(input, teamDir); if (r) answer("deny", r); return; }
   const x = extraPre(input, teamDir, root);
   let deny = "";
@@ -1155,10 +1156,55 @@ function preWriteGate(input) {
   const pii = teamDir && !moduleOn(teamDir, "pii_gate") ? "" : personalDataGate(input.tool_name, input.tool_input ?? {});
   const name = teamDir && moduleOn(teamDir, "name_gate", false) ? fileNameGate(input.tool_name, input.tool_input ?? {}) : "";
   const risky = teamDir && moduleOn(teamDir, "guard", false) ? guardAsk(input.tool_name, input.tool_input ?? {}, teamDir) : "";
-  const asks = [pii, name, risky, ...x.ask].filter(Boolean);
+  const all = [pii, name, risky, ...x.ask].filter(Boolean);
+  // ถามครั้งเดียวต่อ session (โมดูล ask_once): เจ้าของกดอนุญาตด่านไหนแล้ว ครั้งต่อไปใน session เดียวกันแค่เตือน ไม่ถามซ้ำ (เจ้าของสั่ง 2026-12-01)
+  const once = moduleOn(teamDir, "ask_once");
+  const asks = once ? all.filter((a) => EVERY_TIME.test(a) || !sessionSeen(input.session_id, `askok:${askKey(a)}`)) : all;
+  const okBefore = all.filter((a) => !asks.includes(a)).map((a) => `${askKey(a)}: allowed earlier in this session, not asked again`);
   // warn = ไม่ถามและไม่ปฏิเสธ แค่ส่งข้อความเข้า context ของ agent ก่อนเครื่องมือทำงาน
-  if (asks.length) answer("ask", [...asks, ...x.warn].join("\n"));
-  else if (x.warn.length) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: x.warn.join("\n").slice(0, CONTEXT_MAX) } }));
+  if (asks.length) { if (once) notePendingAsk(input, asks.filter((a) => !EVERY_TIME.test(a))); answer("ask", [...asks, ...x.warn].join("\n")); return; }
+  if (once) dropPendingAsk(input);
+  if (okBefore.length || x.warn.length) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: [...okBefore, ...x.warn].join("\n").slice(0, CONTEXT_MAX) } }));
+}
+
+// เจ้าของเท่านั้นที่รัน setup.mjs --trust (เพิ่มสิทธิ์ถาวรให้ตัวกรอง auto mode) · agent เขียนบรรทัดให้เจ้าของใต้ ต้องให้คุณทำ (ผู้ตรวจ 2026-12-02)
+// คำสั่งที่เจ้าของพิมพ์เองด้วย ! ไม่ผ่าน PreToolUse จึงไม่โดนด่านนี้
+const TRUST_RE = /setup\.mjs\b[^\n;&|]*\s--trust(-env)?\b|\baddTrust\s*\(/;
+// git · gh (ข้อความ commit หรือ PR ที่เล่าถึงคำสั่งนี้) ไม่ใช่การรัน
+export const isTrustCmd = (cmd) => !/^\s*(git|gh)\s/.test(String(cmd)) && TRUST_RE.test(String(cmd));
+const TRUST_DENY = "Trust gate (SuperUser): only the owner runs setup.mjs --trust, because it widens the auto mode classifier's permissions for every later session · put it under ต้องให้คุณทำ as `ลองแล้ว: <what was refused> · ! node \"<setup.mjs>\" --trust \"<the kind of action and where>\"` (workspace-setup step 7)";
+
+// ── ถามครั้งเดียวต่อ session ────────────────────────────────────────────────
+// ตอนถาม: จดลายนิ้วมือของเครื่องมือ (ชื่อ + input) กับด่านที่ถาม · PostToolUse ของเครื่องมือเดียวกันภายใน 10 นาที = เจ้าของกดอนุญาต → จำด่านนั้นทั้ง session
+// ด่านแยกตามข้อ: Guard gate แยกตามเหตุผล (อนุญาต rebase ไม่ได้แปลว่าอนุญาต npm publish) · PII แยกตามชนิดข้อมูล (อนุญาตเบอร์โทรไม่ได้แปลว่าอนุญาตเลขบัตร) · ชื่อไฟล์เป็นด่านเดียว
+// ในโหมด auto ตัวกรองของ Claude Code ยังตรวจทุกเครื่องมือตามปกติ ด่านนี้แค่ไม่ถามซ้ำชั้นของ hook เอง
+export const askKey = (s) => {
+  const t = String(s), pii = t.match(/^(PII gate \(SuperUser\)):.*? contains (.+?) · rule/);
+  return (pii ? `${pii[1]}: ${pii[2]}` : t.split(" — ")[0].split(/: (what|new file|the user|rule)\b/)[0]).slice(0, 200);
+};
+// ค่าลับถามทุกครั้ง: แต่ละครั้งเป็นค่าคนละตัวที่เข้า transcript (D24)
+const EVERY_TIME = /^Secret guard/;
+const PEND_MS = 10 * 60 * 1000;
+const pendAskFile = (session) => `${sessionFile(OPEN_DIR, session)}.pendask`;
+const toolPrint = (input) => createHash("sha1").update(`${input.tool_name}\n${JSON.stringify(input.tool_input ?? {})}`).digest("hex");
+function notePendingAsk(input, asks) {
+  if (!asks.length) return;
+  try { mkdirSync(OPEN_DIR, { recursive: true }); writeFileSync(pendAskFile(input.session_id), JSON.stringify({ print: toolPrint(input), keys: asks.map(askKey), at: Date.now() })); } catch { /* จำไม่ได้ = ถามครั้งหน้าตามปกติ */ }
+}
+/** เครื่องมือเดิมกลับมาโดยไม่มีด่านถามแล้ว (เช่น เพิ่ม guard-allow.json หลังเจ้าของปฏิเสธ) → ทิ้งรายการค้าง ไม่ให้ PostToolUse นับเป็นการอนุญาต */
+function dropPendingAsk(input) {
+  try { const p = JSON.parse(readFileSync(pendAskFile(input.session_id), "utf8")); if (p.print === toolPrint(input)) unlinkSync(pendAskFile(input.session_id)); } catch { /* ไม่มีรายการค้าง */ }
+}
+/** PostToolUse: เครื่องมือที่ถามไว้ได้รันภายใน 10 นาที = เจ้าของอนุญาต → จำด่านเหล่านั้นทั้ง session · คืนรายการด่านที่จำ */
+export function confirmPendingAsk(input, now = Date.now()) {
+  try {
+    const p = JSON.parse(readFileSync(pendAskFile(input.session_id), "utf8"));
+    if (p.print !== toolPrint(input)) return [];
+    unlinkSync(pendAskFile(input.session_id));
+    if (!(now - (p.at ?? 0) < PEND_MS)) return [];   // ถามไว้นานแล้ว = อาจถูกปฏิเสธแล้วรันซ้ำทีหลัง ไม่นับ
+    for (const k of p.keys) sessionOnce(input.session_id, `askok:${k}`);
+    return p.keys;
+  } catch { return []; }
 }
 
 // ── ด่านชื่อไฟล์ใหม่ (PreToolUse Write · โมดูล name_gate ค่าเริ่มปิด · ถาม ไม่ปฏิเสธ) ──
@@ -1630,6 +1676,7 @@ function main() {
   // PostToolUse · PostToolUseFailure: leadContext คืนค่าว่างโดยไม่อ่านไฟล์ · ไม่มีโฟลเดอร์ทีมออกที่ !root · ปิด log ออกที่บรรทัดแรกของ logAndNotice
   // writeSync: process.exit ทันทีหลังเขียน · write แบบ async อาจถูกตัดเมื่อข้อความยาว (กฎประจำตัวราว 20 KB)
   const say = (text) => { if (text) writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: text.slice(0, CONTEXT_MAX) } })); };
+  if (event === "PostToolUse") confirmPendingAsk(input);   // ด่านที่เพิ่งถามแล้วเจ้าของอนุญาต → ไม่ถามซ้ำใน session นี้
   if (event === "PostToolUse" && !input.agent_id) markSuperuserOpen(input);   // เลิกเตือนเรื่องงานหลายขั้นเมื่อหัวหน้าทีมเปิด superuser แล้ว
   const speaks = ["SessionStart", "UserPromptSubmit", "SubagentStart"].includes(event) ? claimContext(input) : true;
   if (!speaks) return;   // สำเนา hook อีกตัวส่งข้อความของเหตุการณ์นี้แล้ว (log ก็จดแล้วเช่นกัน)
@@ -2058,6 +2105,25 @@ function selfTest() {
       && handbackGate(`${head}- กด Shift+Tab ใน session AnyMemory\n- พิมพ์ \`/reload-plugins\` ใน session นั้น\n- ใส่ API key ของ OpenAI ใน .env`) === null
       && handbackGate(`${head}- กด Shift+Tab\n\nข้ามลองก่อน: ปุ่มในหน้าต่าง session อื่นต้องกดเอง`) === null;
   }]);
+  gates.push(["ask_once: เครื่องมือที่ถามแล้วได้รัน = อนุญาตทั้ง session · เครื่องมืออื่นไม่นับ · Guard แยกตามข้อ · ค่าลับไม่จำ", [], true, () => {
+    const sid = `selftest-askonce-${process.pid}-${Date.now()}`, pii = "PII gate (SuperUser): what is about to be written to a.md contains a phone number · rule: x";
+    const inp = { session_id: sid, tool_name: "Write", tool_input: { file_path: "a.md", content: "x" } };
+    notePendingAsk(inp, [pii]);
+    const wrong = confirmPendingAsk({ ...inp, tool_input: { file_path: "b.md", content: "x" } });
+    const right = confirmPendingAsk(inp), again = confirmPendingAsk(inp);
+    // ถามไว้เกิน 10 นาที = ไม่นับ (อาจถูกปฏิเสธแล้วรันซ้ำ) · PII แยกตามชนิดข้อมูล
+    notePendingAsk(inp, [pii]); const late = confirmPendingAsk(inp, Date.now() + 11 * 60 * 1000);
+    const idKey = askKey("PII gate (SuperUser): what is about to be written to b.md contains Thai national ID number · rule: x");
+    return wrong.length === 0 && right.join() === "PII gate (SuperUser): a phone number" && again.length === 0 && sessionSeen(sid, "askok:PII gate (SuperUser): a phone number")
+      && late.length === 0 && idKey === "PII gate (SuperUser): Thai national ID number" && !sessionSeen(sid, `askok:${idKey}`)
+      && askKey("Guard gate (SuperUser): rebase rewrites history — rule: x") === "Guard gate (SuperUser): rebase rewrites history"
+      && askKey("File name gate (SuperUser): new file name a b.md has spaces") === "File name gate (SuperUser)"
+      && EVERY_TIME.test("Secret guard (SuperUser): This MCP tool returns secret values as text — rule") && !EVERY_TIME.test(pii);
+  }]);
+  gates.push(["trust gate: agent รัน setup.mjs --trust ไม่ได้ · คำสั่งอื่นของ setup ผ่าน", [], true, () =>
+    isTrustCmd('node "C:/x/setup.mjs" --trust "Read-only checks are allowed"') && isTrustCmd("cd x && node setup.mjs --project . --trust-env \"x\"")
+      && isTrustCmd("node -e \"import('./trust.mjs').then(m=>m.addTrust(p,{allow:['x']}))\"") && !isTrustCmd("node setup.mjs --check --project .")
+      && !isTrustCmd("git commit -m 'feat: node setup.mjs --trust adds a line'") && !isTrustCmd("gh pr create --body 'setup.mjs --trust'")]);
   gates.push(["ask_gate: ปฏิเสธ AskUserQuestion · ผู้ใช้เขียน ถามผม หรือโหมด plan → ผ่าน · ข้อความ ASK_OK", [], true, () =>
     /Ask gate/.test(askGate({ permission_mode: "auto" }, false)) && /ตัดสินใจเอง/.test(askGate({}, false))
       && askGate({ permission_mode: "default" }, true) === "" && askGate({ permission_mode: "plan" }, false) === ""
