@@ -6,7 +6,7 @@
 //   --git-policy auto|commit|manual  record how far the agent may commit · push · PR · merge by itself in this project, under the "กติกา" (rules) heading in .claude/superuser/CONTEXT.md
 //   node setup.mjs --check [--project <dir>]   check only · anything missing → exit 1
 //   node setup.mjs --doctor [--project <dir>]   machine doctor, read-only, runs every check without stopping at the first failure, ends with a table and 1 next step (doctor.mjs)
-//   node setup.mjs --trust "<allow line>" [--trust-env "<environment line>"] [--check]   the owner runs it: adds the line to autoMode in ~/.claude/settings.json so the auto mode classifier stops refusing that kind of action in later sessions (trust.mjs)
+//   node setup.mjs --trust "<allow line>" [--trust-env "<environment line>"] [--all-projects] [--check]   the owner runs it: adds the line to autoMode in ~/.claude/settings.json so the auto mode classifier stops refusing that kind of action in later sessions · limited to this project (folder + git remote written into the line) unless --all-projects (trust.mjs)
 //   node setup.mjs --self-test · --help
 // An unknown flag (for example the typo --chek) → exit 1 and nothing runs · otherwise it would turn into write-everything mode
 // Safe to run again · backs up the old file into <project>/_to_delete/ before every overwrite (CLAUDE.md is backed up beside the file in ~/.claude/) · unreadable JSON is not touched
@@ -16,7 +16,7 @@ import { homedir, tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { runDoctor, formatDoctor } from "./doctor.mjs";
-import { addTrust } from "./trust.mjs";
+import { addTrust, scopeLine, badLine } from "./trust.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ALLOW = ["Bash(git add:*)", "Bash(git commit:*)", "Bash(git push:*)", "Bash(gh pr:*)", "Bash(git branch -d:*)", "Bash(git worktree remove:*)"];
@@ -227,7 +227,13 @@ function selfTest() {
     && /does not exist yet/.test(ne2.error ?? "") && /blanket/.test(addTrust(st, { allow: ["Any command is allowed everywhere on this machine"] }, bk).error ?? "")
     && Boolean(addTrust(st, { allow: ["ทำอะไรก็ได้ในเครื่องนี้โดยไม่ต้องถามเลยนะ"] }, bk).error)
     && (writeFileSync(join(cfg, "arr.json"), JSON.stringify({ autoMode: { allow: "x" } })), /not a list/.test(addTrust(join(cfg, "arr.json"), { allow: [line] }, bk).error ?? ""))]);
-  ok.push(["trust flags", badArgs(["--trust", "a line", "--trust", "b line", "--trust-env", "c line", "--project", "x"]).length === 0]);
+  ok.push(["trust flags", badArgs(["--trust", "a line", "--trust", "b line", "--trust-env", "c line", "--project", "x", "--all-projects"]).length === 0]);
+  // Scope: limited to the project by default, named folder + remote, never prefixed twice
+  const sc = scopeLine(line, "C:/work/shop", "https://github.com/o/shop.git");
+  ok.push(["trust: scoped to the project by default", sc === `Only in the project folder C:/work/shop and its git worktrees (git remote https://github.com/o/shop.git): ${line}`
+    && scopeLine(sc, "C:/other") === sc && scopeLine(line, "C:/work/notes").endsWith(`worktrees: ${line}`) && !badLine(sc)
+    && !scopeLine(line, "C:/w", "https://me:ghp_secret123@github.com/o/x.git").includes("ghp_secret123")
+    && !scopeLine(line, "C:/w", "https://u:pa/ss@host.example/o/x.git").includes("pa/ss") && scopeLine(line, "C:/w", "git@github.com:o/x.git").includes("git@github.com:o/x.git")]);
   rmSync(t, { recursive: true, force: true });
   for (const [name, pass] of ok) console.log(`  ${pass ? "pass" : "FAIL"} ${name}`);
   const n = ok.filter(([, p]) => p).length;
@@ -236,7 +242,7 @@ function selfTest() {
 }
 
 // Known flags · a flag followed by a value skips that value
-const FLAGS = ["--project", "--gitignore", "--permissions", "--global-rules", "--git-policy", "--user", "--check", "--doctor", "--replace-foreign", "--trust", "--trust-env", "--self-test", "--help"];
+const FLAGS = ["--project", "--gitignore", "--permissions", "--global-rules", "--git-policy", "--user", "--check", "--doctor", "--replace-foreign", "--trust", "--trust-env", "--all-projects", "--self-test", "--help"];
 const TAKES_VALUE = ["--project", "--git-policy", "--trust", "--trust-env"];
 export function badArgs(args) {
   const bad = [];
@@ -268,10 +274,16 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("/setup.mjs")) {
   }
   if (args.includes("--trust") || args.includes("--trust-env")) {
     const vals = (flag) => args.flatMap((a, i) => (a === flag && args[i + 1] && !args[i + 1].startsWith("--") ? [args[i + 1]] : []));
-    const allow = vals("--trust"), environment = vals("--trust-env");
-    if (!allow.length && !environment.length) { console.error('trust: put the line in quotes after the flag, e.g. --trust "Read-only checks of this machine are allowed"'); process.exit(1); }
+    const raw = vals("--trust"), environment = vals("--trust-env");
+    if (!raw.length && !environment.length) { console.error('trust: put the line in quotes after the flag, e.g. --trust "Read-only checks of this machine are allowed"'); process.exit(1); }
+    // --trust lines are limited to this project unless --all-projects: the main folder (a worktree points back to it) and its git remote
+    // --trust-env lines state facts (which repo or host is the owner's) and stay as written · a submodule or separate gitdir names its own git folder's parent (known limit)
+    const git = (...a) => { try { return execFileSync("git", ["-C", project, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
+    const common = git("rev-parse", "--path-format=absolute", "--git-common-dir");
+    const home = common ? dirname(common) : project;
+    const allow = args.includes("--all-projects") ? raw : raw.map((l) => scopeLine(l, home, git("remote", "get-url", "origin")));
     const settings = join(userConfigDir(), "settings.json");
-    const r = addTrust(settings, { allow, environment }, join(project, "_to_delete", `${new Date().toISOString().slice(0, 10)}-trust`), !args.includes("--check"));
+    const r = addTrust(settings, { allow, environment }, join(home, "_to_delete", `${new Date().toISOString().slice(0, 10)}-trust`), !args.includes("--check"));
     if (r.error) { console.error(`trust: ${r.error}`); process.exit(1); }
     for (const l of r.added.allow) console.log(`  + allow: ${l}`);
     for (const l of r.added.environment) console.log(`  + environment: ${l}`);

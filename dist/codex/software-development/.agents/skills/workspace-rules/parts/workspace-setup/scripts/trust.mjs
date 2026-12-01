@@ -20,6 +20,22 @@ export function badLine(line) {
   return "";
 }
 
+// Claude Code reads autoMode only from ~/.claude/settings.json (project files are ignored on purpose, docs "Configure auto mode", checked 2026-12-02),
+// so a per-project limit has to live in the line's own words · the classifier reads lines as prose rules
+// Owner 2026-12-02: "แยกงานใครงานมันใช่ไหม" → --trust lines are limited to the project by default, --all-projects keeps them machine-wide
+export const SCOPE_HEAD = "Only in the project folder";
+/** A remote like https://user:token@host/x keeps the user and token out of settings.json, even when the password holds a "/" (reviewer 2026-12-02) */
+export function stripCreds(remote) {
+  const s = String(remote ?? "");
+  try { const u = new URL(s); if (u.username || u.password) { u.username = ""; u.password = ""; } return u.toString(); } catch { return s.replace(/\/\/\S*@/, "//"); }
+}
+/** "Only in the project folder <dir> and its worktrees (git remote <url>): <line>" · a line that already names this scope is left as it is */
+export function scopeLine(line, project, remote = "") {
+  if (String(line).startsWith(SCOPE_HEAD)) return line;
+  remote = stripCreds(remote);
+  return `${SCOPE_HEAD} ${project} and its git worktrees${remote ? ` (git remote ${remote})` : ""}: ${line}`;
+}
+
 /**
  * Add allow and environment lines to autoMode · returns { added: { allow, environment }, backup } or { error }
  * write = false → reports what would be added and changes nothing
