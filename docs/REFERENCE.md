@@ -197,7 +197,7 @@
 
 ---
 
-## Skills (44)
+## Skills (45)
 
 ### 1. web-service-essentials
 **ใช้กับ:** developer, devops-engineer, fintech-compliance-officer, hipaa-officer, insurance-compliance-officer, legal-compliance-officer, security-engineer, solution-architect, system-analyst
@@ -487,6 +487,12 @@
 
 ---
 
+### 45. stack-flutter
+**ใช้กับ:** mobile-engineer
+**Description:** Use when writing or fixing Flutter or Dart code, widgets, state, tests, intl or Thai text in an app
+
+---
+
 ## Commands (1)
 
 ### 1. /feature-kickoff `<feature description>`
@@ -660,7 +666,7 @@ SQT-Marketplace/
 │       ├── .claude-plugin/
 │       │   └── plugin.json
 │       ├── agents/         (37 files)
-│       ├── skills/         (44 skill + 1 คำสั่ง)
+│       ├── skills/         (45 skill + 1 คำสั่ง)
 │       └── (hook อยู่ใน plugins/superuser/hooks/)
 ├── docs/
 │   ├── INSTALL.md

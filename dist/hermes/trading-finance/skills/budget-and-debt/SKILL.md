@@ -16,6 +16,8 @@ description: Use for a budget, emergency fund, debts, credit report or refinance
 | Several debts, snowball or avalanche order | [references/debt-payoff.md](references/debt-payoff.md) |
 | A loan was refused, or checking an NCB credit report | [references/credit-bureau.md](references/credit-bureau.md) |
 | A Thai home loan rate ends, or weighing a refinance | [references/home-refinance.md](references/home-refinance.md) |
+| Buying a house or condo: down payment, loan size, LTV, transfer fees | [references/home-buying.md](references/home-buying.md) |
+| Repaying a กยศ. student loan, payroll deduction, arrears or restructuring | [references/student-loan.md](references/student-loan.md) |
 
 Worksheet and worked numbers: [references/budget-worksheet.md](references/budget-worksheet.md), [references/worked-example.md](references/worked-example.md). Scripts: `scripts/payoff.mjs` (debt order) and `scripts/refinance.mjs` (home loan).
 

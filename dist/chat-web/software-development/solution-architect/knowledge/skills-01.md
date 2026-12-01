@@ -1597,6 +1597,35 @@ Main skills: [`code-craft`](../../code-craft/SKILL.md) · the skill for the stac
 `ต้นเหตุ: … · แก้: … · พิสูจน์: <the case that used to fail and now passes + how it was run>` (root cause · fix · proof)
 
 
+## reference: playbook-dependency-upgrade.md
+
+# playbook · dependency-upgrade — update packages in safe batches, prove it, ship in stages, keep a way back
+
+Use when: "update the dependencies" · packages are months behind · a framework or runtime reaches end of life · a major version is needed (if the trigger is a known vulnerability → `vulnerability-response`; the scan and the risk table live in [`security-gate/references/dependency-updates.md`](../../security-gate/references/dependency-updates.md) and are not repeated here; step 2 only groups the updates into batches)
+Result: updated manifest and lockfile in small PRs · a table of what changed and the result · a rollback note per release
+Main principles: [`dev-principles`](../../dev-principles/SKILL.md) · [`references/operations.md`](../../dev-principles/references/operations.md) · [`references/code.md`](../../dev-principles/references/code.md)
+Main skills: [`security-gate`](../../security-gate/SKILL.md) (`references/dependency-updates.md`) · `cicd-and-release` · `ground-rules/principle-prove-it-works` · `decision-desk/decision-log`
+
+> Rule: one major per PR. Never commit an update without its lockfile. Production rollout waits for a named person's approval.
+
+## ขั้นตอน · Steps (copy into the todo as written)
+
+1. **List what is behind.** Open [`references/operations.md`](../../dev-principles/references/operations.md) first. Run the list command for the stack and save the output to `_to_delete/deps/<YYYY-MM-DD>-outdated.txt`: `npm outdated` · `pip list --outdated` · `dotnet list package --outdated` (add `--highest-minor` to see minor only). Record the test command and its current result first, so a later failure is not blamed on the update · ใคร: `developer` ตัวใหม่
+2. **Plan the batches.** Patch and minor go together, one batch per group (for example one framework family). Each major gets its own batch. Abandoned packages become separate replacement tasks. Fill the table `| แพ็กเกจ | จาก | เป็น | ระดับ | batch | เหตุผล/ความเสี่ยง |` (package · from · to · level · batch · reason/risk). Update the runtime and tools last, after the libraries · ใคร: หัวหน้าทีม
+3. **Read the changelog before touching code.** For every major, and for each minor that mentions deprecated or breaking, read the release notes or migration guide from the source. Write 3 lines per package: what breaks · what we use that is affected · the planned code change · ใคร: `developer` ตัวใหม่
+4. **Do one batch on its own branch.** Update the manifest and regenerate the lockfile with the package manager (`npm install <pkg>@<ver>` · `uv lock --upgrade-package <pkg>` · `dotnet add package <pkg> --version <ver>`; the `uv` flag is `(ยังไม่ได้ตรวจ)`). Review the lockfile diff for unexpected jumps in transitive packages. Fix only what the update broke, with no refactor in the same PR · ใคร: `developer` ตัวใหม่ per batch (a hard major: `model: opus`)
+5. **Test the batch from a clean install.** Remove the installed packages and install from the lockfile only (`npm ci` · a fresh venv with `pip install -r` · `dotnet restore`). Then run build, lint, the whole test set and one real run of the riskiest path, and read the new warnings: deprecation notices are the next batch's work. If it fails 3 times for the same reason, stop and go back to step 3 · ใคร: `qa-tester` ตัวใหม่
+6. **Check (ตรวจ)** the PR: only the planned packages moved · the lockfile is committed · the code change matches the migration notes · no test was deleted or loosened to pass · the scanner shows no new finding (judge per [`references/code.md`](../../dev-principles/references/code.md)) · fail → fix → recheck · ใคร: `reviewer` ตัวใหม่
+7. **Ship in stages.** Merge through playbook [`ship`](playbook-ship.md). Roll out to staging, then to a small share of production (a canary, for example 5%) or one instance. Watch error rate and latency against the numbers from before the update, then roll out the rest. Write the rollback in the PR first: revert the PR and restore the old lockfile, and say whether a data or schema change makes a revert unsafe. Production steps stay under "รออนุมัติ" · ใคร: `devops-engineer` ตัวใหม่ · approval: the on-call person
+8. **Repeat steps 3–7 for the next batch**, majors one at a time. Stop when the plan is done or a batch is not worth its cost. A batch that cannot be fixed in the agreed time goes back to the table with the reason, and the old version stays pinned with a note on when to retry · ใคร: หัวหน้าทีม
+9. **Check the whole round** after the last batch: every row of the table has a result · the lockfile builds from clean · every released batch has a rollback note · nothing is pinned without a reason (judge per [`references/operations.md`](../../dev-principles/references/operations.md)) · ใคร: `reviewer` ตัวใหม่
+10. **Report** the table with before and after versions, what was deferred and why, and the date of the next round. Add one `CHANGELOG.md` line per user-visible change, log deferred or pinned items in `decision-desk/decision-log`, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
+
+## Done when
+
+Every package in the plan is updated or has a written reason to stay, each update was tested from a clean install with the committed lockfile, and each released batch has a rollback note
+
+
 ## reference: playbook-feature.md
 
 # playbook · feature — add or change behavior
@@ -2229,6 +2258,7 @@ For medium-size work and up, choose **1** playbook, or compose one per `playbook
 | [`bug-fix`](playbook-bug-fix.md) | Something is broken — an error · a failing test · a wrong screen · a memory leak · a user report |
 | [`refactor`](playbook-refactor.md) | Change the structure with the same behavior · migrate a system |
 | [`performance`](playbook-performance.md) | Slow · heavy on the machine · you want one number to improve to a target |
+| [`dependency-upgrade`](playbook-dependency-upgrade.md) | Update packages without a known vulnerability — minor batches · one major at a time · changelog · lockfile · staged rollout · rollback (a vulnerability alert → `vulnerability-response`) |
 | [`visual-parity`](playbook-visual-parity.md) | The real screen must match a mockup or the old system |
 | [`prototype`](playbook-prototype.md) | A choice that can be answered by trying it for real, without asking a person |
 | [`review`](playbook-review.md) | Check code, a design or a document before sending |
@@ -2637,7 +2667,8 @@ The trigger table lives only in this file (`superuser` section 3 points here). O
 | Situation | Call |
 |---|---|
 | Must understand the code before changing it | [`code-craft`](../../code-craft/SKILL.md) → a 10-line map. If the system is big or has several services, use the `system-analyst` agent (it has Bash to run `git log` · `git blame`) or `Explore`, and say in the request "read-only, do not write or edit files" · `solution-architect` takes only the resulting summary and continues the design |
-| Write or review C# · TypeScript · Python · SQL code | The skill for the stack: [`stack-dotnet`](../../stack-dotnet/SKILL.md) · [`stack-typescript`](../../stack-typescript/SKILL.md) · [`stack-python`](../../stack-python/SKILL.md) · [`stack-sql`](../../stack-sql/SKILL.md) — build · test commands · traps · check-before-sending list |
+| Write or review C# · TypeScript · Python · SQL · Flutter/Dart code | The skill for the stack: [`stack-dotnet`](../../stack-dotnet/SKILL.md) · [`stack-typescript`](../../stack-typescript/SKILL.md) · [`stack-python`](../../stack-python/SKILL.md) · [`stack-sql`](../../stack-sql/SKILL.md) · [`stack-flutter`](../../stack-flutter/SKILL.md) — build · test commands · traps · check-before-sending list |
+| A page or API is slow from many small queries (N+1) · should we add a cache · cache shows stale data | [`code-craft` slow code and caching](../../code-craft/references/slow-code-and-caching.md) · query plans and indexes use [`stack-sql`](../../stack-sql/references/performance.md) · tuning one number to a target uses playbook `performance` |
 | Edit a coding skill or playbook · want to know whether the team really codes better | [`code-craft`](../../code-craft/parts/coding-evals/guide.md) — self-invocation is turned off (`disable-model-invocation`), so tell the user to run `/coding-evals` themselves · run the same set of jobs before and after and compare scores |
 | Must understand an app or file with no source code (binary · APK · bundle · undocumented file format) | Agent `reverse-engineer` + skill `reverse-engineering` inside playbook `investigation` — only for things the user has the right to |
 | The user asks for ideas · options · the task is big or unclear | A fresh `brainstormer` agent — 2–3 paths on paper, the team lead chooses · if you want to try several real versions → `handoff/parallel-attempts-pick-best` |
@@ -2686,6 +2717,7 @@ The trigger table lives only in this file (`superuser` section 3 points here). O
 | Write a commit or open a PR | `git-and-review` |
 | The work touches login · permissions · outside input · files · money · personal data | [`security-gate`](../../security-gate/SKILL.md) + the specialist skills in its table. For a feature exposed to the outside, send a fresh `security-engineer` to do STRIDE per `security-audit/references/security-templates.md` before writing (or ask the user to run `/software-development:security-audit` themselves, because only the user can call that skill) |
 | A dependabot or scanner alert · a new CVE in a package we use · someone reports a hole in our code · "is this vulnerability serious?" | Playbook [`vulnerability-response`](playbook-vulnerability-response.md) — judge reach first · CVSS adjusted for our exposure · deadline by level · fix then `ship` · tell customers and the reporter · live attack uses `incident` |
+| Upgrade a framework or library to a new major version · many packages are out of date · "อัปเดต dependency" · an end-of-life runtime | Playbook [`dependency-upgrade`](playbook-dependency-upgrade.md) — a security alert on one package uses `vulnerability-response` |
 | Adding a dependency · the customer asks for a licence list or SBOM · "is this library allowed in a closed product?" | [`security-gate`](../../security-gate/references/license-check.md) — SPDX id per package · allowed or ask or forbidden · AGPL and GPL traps · notices file |
 | Before `ship` · handover · adding a dependency | [`security-gate`](../../security-gate/SKILL.md) |
 | Check the whole system for vulnerabilities · a pen test from source · the customer asks for security results before accepting the work | [`security-audit`](../../security-audit/SKILL.md) · the gate before every delivery is still `security-gate` |
@@ -2701,6 +2733,7 @@ The trigger table lives only in this file (`superuser` section 3 points here). O
 - Production is down or users are hurt now → `incident` (it calls `bug-fix` steps for the root cause once stable) · broken only in tests or on a dev machine → `bug-fix`
 - A feature that calls an LLM → `ai-feature` · only checking whether it can work at all → `prototype` first, then `ai-feature`
 - A new project that needs BRD · SRS documents → code uses `new-project` · documents use `project-docs`
+- A security alert on one package → `vulnerability-response` · moving to newer versions on purpose (framework major · a batch of outdated packages) → `dependency-upgrade`
 - `unattended-run` wraps other playbooks and does not choose in their place — inside, each piece still chooses its playbook by the work
 
 
@@ -2759,6 +2792,7 @@ Use when writing, changing or reviewing code, simple and readable
 | Naming a variable, function or file, "hard to read", "where does this go?" | [`references/readable-code.md`](references/readable-code.md) |
 | Changing code you have not read yet | [`references/code-orientation.md`](references/code-orientation.md) |
 | A small edit to shared code, "what else does this touch?" | [`references/blast-radius.md`](references/blast-radius.md) |
+| A slow page or API from N+1 queries, "should we cache this?", cache keys, TTL, stampede | [`references/slow-code-and-caching.md`](references/slow-code-and-caching.md) |
 | "Clean up duplicates or dead code" | [`references/code-gardener.md`](references/code-gardener.md) |
 | "Tech debt", a deliberate shortcut, "what do we fix between features?" | [`references/tech-debt-register.md`](references/tech-debt-register.md) |
 | Logic that crosses functions or modules, many `if`s | [`references/principle-data-shape-first.md`](references/principle-data-shape-first.md) |
@@ -3211,6 +3245,75 @@ Not for: writing **less** code → `lazy-coding.md` · repo-level folder structu
 
 - [`examples.md`](readable-code/examples.md) — open for name, comment and folder-layout examples, and for related skills
 - [`assets/naming-reference.md`](../assets/naming-reference.md) — open for prefix groups, forbidden-word replacements and the 12-item checklist
+
+
+## reference: slow-code-and-caching.md
+
+# Slow code, caching and N+1 on the application side
+
+Open when a page or API is slow because of how the code talks to the database, or someone proposes a cache. Measure first with playbook [`performance`](../../superuser/references/playbook-performance.md). Query plans, indexes and paging are in [`stack-sql/references/performance.md`](../../stack-sql/references/performance.md); schema mistakes are in [`database-design/references/anti-patterns.md`](../../database-design/references/anti-patterns.md). This file covers what those do not.
+
+## 1 · Spot an N+1
+
+N+1 means 1 query loads a list, then 1 more query runs for each row; the definition and the SQL-side fix are in [`stack-sql/references/performance.md`](../../stack-sql/references/performance.md). This section is about finding it from application code.
+
+- Turn on the ORM (Object-Relational Mapper) SQL log in a dev or test run and load one screen. Count the statements.
+- Look for the same statement repeated with a different id, and for a query inside a `for` loop or a `map` callback.
+- Write a test that asserts the query count for the hot path (for example "at most 3 queries"), so it cannot return unseen.
+- In production, use the slow-query log or the database's statistics view and look at calls per request, not only time per call.
+
+## 2 · Fix it: eager load or batch load
+
+| Situation | Fix |
+|---|---|
+| The screen always needs the children | Eager load with the ORM: `Include` (EF Core) · `selectinload` (SQLAlchemy) · `include` (Prisma) |
+| Several parents, children needed sometimes | Batch load: collect the ids, run 1 query with `WHERE parent_id IN (...)`, group the rows in memory |
+| Only a count or a sum is needed | Do it in SQL with `GROUP BY`; never load rows to count them |
+| One-to-many with wide parents | Prefer a separate query (`selectinload` style) over a join, because a join repeats the parent columns on every child row |
+| GraphQL or a nested API | Use a per-request batching loader (the DataLoader pattern) for each relation |
+
+Eager loading everything "just in case" is also a bug: it loads data nobody shows. Load what the screen uses, and select only the needed columns when rows are wide.
+
+## 3 · Other slow-code causes to check before caching
+
+- A query or HTTP call inside a loop: lift it out and do it once.
+- Reading a whole table into memory to filter it: filter in SQL.
+- Calling an outside service one item at a time when it has a batch endpoint.
+- Work that does not need to block the user (email, report, resize): move it to a background job.
+- No timeout on an outside call: one slow dependency then holds every thread.
+
+## 4 · When to cache, and when not to
+
+Cache only after the fixes above are done and the measurement still misses the target. A cache hides a slow path; it does not repair it.
+
+| Cache | Do not cache |
+|---|---|
+| Read far more often than written | Data that must be exact now (balance · stock at checkout · permissions) |
+| Expensive to compute or fetch, and the same for many users | Data unique per request, so the hit rate is near 0 |
+| A little staleness is acceptable, and you can say how much | Anything you cannot invalidate or expire |
+| An outside service with a rate limit | A fast query that an index would fix |
+
+Start with the smallest place that works: a value held in memory for one request, then a process-local cache, then a shared cache (Redis · Memcached) only when you run more than one process. Mark the shortcut per `code-craft` rule 3.
+
+## 5 · Cache key, TTL and invalidation
+
+- **Key** holds everything that changes the answer: a version prefix, the entity, the id, and any parameter such as language, tenant, role or page (`v2:product:42:lang=th`). A missing part leaks one user's data to another. Never put a secret or personal data in the key text.
+- **TTL** (time to live) is a business decision: "price may be up to 5 minutes old". Pick it from how stale the data may be, not from habit. Add random jitter (for example ±10%) so many keys do not expire together. Give every key a TTL, so a forgotten key cannot live forever.
+- **Invalidate** in one of 3 ways: let the TTL run out (simplest, accept staleness) · delete or update the key in the same code path that writes the data, after the database commit and not before · bump the version in the key prefix to drop a whole group at once. Name the writer of each cached value in a comment; a cache with no known writer will go stale.
+- Cache a "not found" result too, with a short TTL, or repeated misses hit the database every time.
+
+## 6 · Stampede (many requests rebuild one expired key at once)
+
+When a popular key expires, hundreds of requests miss together and all hit the database.
+
+- **Single flight**: the first request rebuilds and the others wait for it (a lock per key, or an in-process promise map).
+- **Serve stale while refreshing**: keep a soft TTL shorter than the hard TTL; after the soft TTL, return the old value and refresh in the background.
+- **Jitter** the TTL, and **warm** known hot keys before a launch or deploy.
+- Put a timeout on the lock so a crashed rebuilder cannot block the key forever.
+
+## 7 · Prove it
+
+Record before and after for the same data: query count, latency (median and 95th percentile), and for a cache the hit rate. A cache with a hit rate under about 50% on a hot path is usually not worth its cost, so drop it (a starting value, not measured here). Test once with the cache cold, once warm, and once after a write to confirm the old value is gone.
 
 
 ## reference: structure.md

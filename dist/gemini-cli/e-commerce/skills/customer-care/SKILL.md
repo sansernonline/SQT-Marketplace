@@ -13,6 +13,7 @@ description: Use when a Thai seller answers buyer chat, returns or bad reviews
 |---|---|
 | Reply to a buyer's chat (price, stock, late parcel, haggling) | [references/chat-reply-templates.md](references/chat-reply-templates.md) |
 | A return, refund or bad review came in | [references/returns-and-bad-reviews.md](references/returns-and-bad-reviews.md) |
+| A COD parcel was refused or returned, or COD refusals must be prevented (พัสดุเก็บเงินปลายทางตีกลับ) | [references/cod-refused-parcels.md](references/cod-refused-parcels.md) |
 | Public answer to a review | [references/review-replies.md](references/review-replies.md) |
 
 Worked case: [references/worked-example.md](references/worked-example.md).

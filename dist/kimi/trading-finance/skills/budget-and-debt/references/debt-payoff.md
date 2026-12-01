@@ -68,6 +68,8 @@ Worked example (snowball vs avalanche, 3 debts, with numbers): [references/worke
 
 Last checked 2026-10-06 · Sources: https://www.thairath.co.th/money/personal_finance/finance_banking/2748868
 
+A กยศ. student loan (1% a year, own restructuring scheme and payroll deduction): [`student-loan.md`](student-loan.md).
+
 ## Rules
 
 - Never suggest a new loan to pay minimums.

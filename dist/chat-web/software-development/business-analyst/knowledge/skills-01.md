@@ -2049,6 +2049,35 @@ Main skills: [`code-craft`](../../code-craft/SKILL.md) · the skill for the stac
 `ต้นเหตุ: … · แก้: … · พิสูจน์: <the case that used to fail and now passes + how it was run>` (root cause · fix · proof)
 
 
+## reference: playbook-dependency-upgrade.md
+
+# playbook · dependency-upgrade — update packages in safe batches, prove it, ship in stages, keep a way back
+
+Use when: "update the dependencies" · packages are months behind · a framework or runtime reaches end of life · a major version is needed (if the trigger is a known vulnerability → `vulnerability-response`; the scan and the risk table live in [`security-gate/references/dependency-updates.md`](../../security-gate/references/dependency-updates.md) and are not repeated here; step 2 only groups the updates into batches)
+Result: updated manifest and lockfile in small PRs · a table of what changed and the result · a rollback note per release
+Main principles: [`dev-principles`](../../dev-principles/SKILL.md) · [`references/operations.md`](../../dev-principles/references/operations.md) · [`references/code.md`](../../dev-principles/references/code.md)
+Main skills: [`security-gate`](../../security-gate/SKILL.md) (`references/dependency-updates.md`) · `cicd-and-release` · `ground-rules/principle-prove-it-works` · `decision-desk/decision-log`
+
+> Rule: one major per PR. Never commit an update without its lockfile. Production rollout waits for a named person's approval.
+
+## ขั้นตอน · Steps (copy into the todo as written)
+
+1. **List what is behind.** Open [`references/operations.md`](../../dev-principles/references/operations.md) first. Run the list command for the stack and save the output to `_to_delete/deps/<YYYY-MM-DD>-outdated.txt`: `npm outdated` · `pip list --outdated` · `dotnet list package --outdated` (add `--highest-minor` to see minor only). Record the test command and its current result first, so a later failure is not blamed on the update · ใคร: `developer` ตัวใหม่
+2. **Plan the batches.** Patch and minor go together, one batch per group (for example one framework family). Each major gets its own batch. Abandoned packages become separate replacement tasks. Fill the table `| แพ็กเกจ | จาก | เป็น | ระดับ | batch | เหตุผล/ความเสี่ยง |` (package · from · to · level · batch · reason/risk). Update the runtime and tools last, after the libraries · ใคร: หัวหน้าทีม
+3. **Read the changelog before touching code.** For every major, and for each minor that mentions deprecated or breaking, read the release notes or migration guide from the source. Write 3 lines per package: what breaks · what we use that is affected · the planned code change · ใคร: `developer` ตัวใหม่
+4. **Do one batch on its own branch.** Update the manifest and regenerate the lockfile with the package manager (`npm install <pkg>@<ver>` · `uv lock --upgrade-package <pkg>` · `dotnet add package <pkg> --version <ver>`; the `uv` flag is `(ยังไม่ได้ตรวจ)`). Review the lockfile diff for unexpected jumps in transitive packages. Fix only what the update broke, with no refactor in the same PR · ใคร: `developer` ตัวใหม่ per batch (a hard major: `model: opus`)
+5. **Test the batch from a clean install.** Remove the installed packages and install from the lockfile only (`npm ci` · a fresh venv with `pip install -r` · `dotnet restore`). Then run build, lint, the whole test set and one real run of the riskiest path, and read the new warnings: deprecation notices are the next batch's work. If it fails 3 times for the same reason, stop and go back to step 3 · ใคร: `qa-tester` ตัวใหม่
+6. **Check (ตรวจ)** the PR: only the planned packages moved · the lockfile is committed · the code change matches the migration notes · no test was deleted or loosened to pass · the scanner shows no new finding (judge per [`references/code.md`](../../dev-principles/references/code.md)) · fail → fix → recheck · ใคร: `reviewer` ตัวใหม่
+7. **Ship in stages.** Merge through playbook [`ship`](playbook-ship.md). Roll out to staging, then to a small share of production (a canary, for example 5%) or one instance. Watch error rate and latency against the numbers from before the update, then roll out the rest. Write the rollback in the PR first: revert the PR and restore the old lockfile, and say whether a data or schema change makes a revert unsafe. Production steps stay under "รออนุมัติ" · ใคร: `devops-engineer` ตัวใหม่ · approval: the on-call person
+8. **Repeat steps 3–7 for the next batch**, majors one at a time. Stop when the plan is done or a batch is not worth its cost. A batch that cannot be fixed in the agreed time goes back to the table with the reason, and the old version stays pinned with a note on when to retry · ใคร: หัวหน้าทีม
+9. **Check the whole round** after the last batch: every row of the table has a result · the lockfile builds from clean · every released batch has a rollback note · nothing is pinned without a reason (judge per [`references/operations.md`](../../dev-principles/references/operations.md)) · ใคร: `reviewer` ตัวใหม่
+10. **Report** the table with before and after versions, what was deferred and why, and the date of the next round. Add one `CHANGELOG.md` line per user-visible change, log deferred or pinned items in `decision-desk/decision-log`, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
+
+## Done when
+
+Every package in the plan is updated or has a written reason to stay, each update was tested from a clean install with the committed lockfile, and each released batch has a rollback note
+
+
 ## reference: playbook-feature.md
 
 # playbook · feature — add or change behavior
@@ -2681,6 +2710,7 @@ For medium-size work and up, choose **1** playbook, or compose one per `playbook
 | [`bug-fix`](playbook-bug-fix.md) | Something is broken — an error · a failing test · a wrong screen · a memory leak · a user report |
 | [`refactor`](playbook-refactor.md) | Change the structure with the same behavior · migrate a system |
 | [`performance`](playbook-performance.md) | Slow · heavy on the machine · you want one number to improve to a target |
+| [`dependency-upgrade`](playbook-dependency-upgrade.md) | Update packages without a known vulnerability — minor batches · one major at a time · changelog · lockfile · staged rollout · rollback (a vulnerability alert → `vulnerability-response`) |
 | [`visual-parity`](playbook-visual-parity.md) | The real screen must match a mockup or the old system |
 | [`prototype`](playbook-prototype.md) | A choice that can be answered by trying it for real, without asking a person |
 | [`review`](playbook-review.md) | Check code, a design or a document before sending |
@@ -3089,7 +3119,8 @@ The trigger table lives only in this file (`superuser` section 3 points here). O
 | Situation | Call |
 |---|---|
 | Must understand the code before changing it | [`code-craft`](../../code-craft/SKILL.md) → a 10-line map. If the system is big or has several services, use the `system-analyst` agent (it has Bash to run `git log` · `git blame`) or `Explore`, and say in the request "read-only, do not write or edit files" · `solution-architect` takes only the resulting summary and continues the design |
-| Write or review C# · TypeScript · Python · SQL code | The skill for the stack: [`stack-dotnet`](../../stack-dotnet/SKILL.md) · [`stack-typescript`](../../stack-typescript/SKILL.md) · [`stack-python`](../../stack-python/SKILL.md) · [`stack-sql`](../../stack-sql/SKILL.md) — build · test commands · traps · check-before-sending list |
+| Write or review C# · TypeScript · Python · SQL · Flutter/Dart code | The skill for the stack: [`stack-dotnet`](../../stack-dotnet/SKILL.md) · [`stack-typescript`](../../stack-typescript/SKILL.md) · [`stack-python`](../../stack-python/SKILL.md) · [`stack-sql`](../../stack-sql/SKILL.md) · [`stack-flutter`](../../stack-flutter/SKILL.md) — build · test commands · traps · check-before-sending list |
+| A page or API is slow from many small queries (N+1) · should we add a cache · cache shows stale data | [`code-craft` slow code and caching](../../code-craft/references/slow-code-and-caching.md) · query plans and indexes use [`stack-sql`](../../stack-sql/references/performance.md) · tuning one number to a target uses playbook `performance` |
 | Edit a coding skill or playbook · want to know whether the team really codes better | [`code-craft`](../../code-craft/parts/coding-evals/guide.md) — self-invocation is turned off (`disable-model-invocation`), so tell the user to run `/coding-evals` themselves · run the same set of jobs before and after and compare scores |
 | Must understand an app or file with no source code (binary · APK · bundle · undocumented file format) | Agent `reverse-engineer` + skill `reverse-engineering` inside playbook `investigation` — only for things the user has the right to |
 | The user asks for ideas · options · the task is big or unclear | A fresh `brainstormer` agent — 2–3 paths on paper, the team lead chooses · if you want to try several real versions → `handoff/parallel-attempts-pick-best` |
@@ -3138,6 +3169,7 @@ The trigger table lives only in this file (`superuser` section 3 points here). O
 | Write a commit or open a PR | `git-and-review` |
 | The work touches login · permissions · outside input · files · money · personal data | [`security-gate`](../../security-gate/SKILL.md) + the specialist skills in its table. For a feature exposed to the outside, send a fresh `security-engineer` to do STRIDE per `security-audit/references/security-templates.md` before writing (or ask the user to run `/software-development:security-audit` themselves, because only the user can call that skill) |
 | A dependabot or scanner alert · a new CVE in a package we use · someone reports a hole in our code · "is this vulnerability serious?" | Playbook [`vulnerability-response`](playbook-vulnerability-response.md) — judge reach first · CVSS adjusted for our exposure · deadline by level · fix then `ship` · tell customers and the reporter · live attack uses `incident` |
+| Upgrade a framework or library to a new major version · many packages are out of date · "อัปเดต dependency" · an end-of-life runtime | Playbook [`dependency-upgrade`](playbook-dependency-upgrade.md) — a security alert on one package uses `vulnerability-response` |
 | Adding a dependency · the customer asks for a licence list or SBOM · "is this library allowed in a closed product?" | [`security-gate`](../../security-gate/references/license-check.md) — SPDX id per package · allowed or ask or forbidden · AGPL and GPL traps · notices file |
 | Before `ship` · handover · adding a dependency | [`security-gate`](../../security-gate/SKILL.md) |
 | Check the whole system for vulnerabilities · a pen test from source · the customer asks for security results before accepting the work | [`security-audit`](../../security-audit/SKILL.md) · the gate before every delivery is still `security-gate` |
@@ -3153,6 +3185,7 @@ The trigger table lives only in this file (`superuser` section 3 points here). O
 - Production is down or users are hurt now → `incident` (it calls `bug-fix` steps for the root cause once stable) · broken only in tests or on a dev machine → `bug-fix`
 - A feature that calls an LLM → `ai-feature` · only checking whether it can work at all → `prototype` first, then `ai-feature`
 - A new project that needs BRD · SRS documents → code uses `new-project` · documents use `project-docs`
+- A security alert on one package → `vulnerability-response` · moving to newer versions on purpose (framework major · a batch of outdated packages) → `dependency-upgrade`
 - `unattended-run` wraps other playbooks and does not choose in their place — inside, each piece still chooses its playbook by the work
 
 

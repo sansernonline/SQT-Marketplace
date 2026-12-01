@@ -1,6 +1,6 @@
 {
  "plugin": "software-development",
- "version": "4.5.13",
+ "version": "4.6.0",
  "description": "Simulates a complete software development company — 38 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 95 skills and 29 slash commands for the whole SDLC.",
  "cross": [],
  "skills": [
@@ -39,6 +39,7 @@
   "slide-deck",
   "spec-to-code-loop",
   "stack-dotnet",
+  "stack-flutter",
   "stack-mql",
   "stack-python",
   "stack-sql",
@@ -404,7 +405,8 @@
     "superuser",
     "code-craft",
     "security-gate",
-    "mobile-engineering"
+    "mobile-engineering",
+    "stack-flutter"
    ]
   },
   {
@@ -966,6 +968,187 @@
      "skills": [
       "superuser"
      ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "dependency-upgrade",
+   "title": "update packages in safe batches, prove it, ship in stages, keep a way back",
+   "when": "\"update the dependencies\" · packages are months behind · a framework or runtime reaches end of life · a major version is needed (if the trigger is a known vulnerability → `vulnerability-response`; the scan, risk table and patch-minor-major order live in [`security-gate/references/dependency-updates.md`](../../security-gate/references/dependency-updates.md) and are not repeated here)",
+   "done": "Every package in the plan is updated or has a written reason to stay, each update was tested from a clean install with the committed lockfile, and each released batch has a rollback note",
+   "steps": [
+    {
+     "n": 1,
+     "text": "**List what is behind.** Open [`references/operations.md`](../../dev-principles/references/operations.md) first. Run the list command for the stack and save the output to `_to_delete/deps/<YYYY-MM-DD>-outdated.txt`: `npm outdated` · `pip list --outdated` · `dotnet list package --outdated` (add `--highest-minor` to see minor only). Record the test command and its current result first, so a later failure is not blamed on the update · ใคร: `developer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "developer"
+      ],
+      "raw": "`developer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "**Plan the batches.** Patch and minor go together, one batch per group (for example one framework family). Each major gets its own batch. Abandoned packages become separate replacement tasks. Fill the table `| แพ็กเกจ | จาก | เป็น | ระดับ | batch | เหตุผล/ความเสี่ยง |` (package · from · to · level · batch · reason/risk). Update the runtime and tools last, after the libraries · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "**Read the changelog before touching code.** For every major, and for each minor that mentions deprecated or breaking, read the release notes or migration guide from the source. Write 3 lines per package: what breaks · what we use that is affected · the planned code change · ใคร: `developer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "developer"
+      ],
+      "raw": "`developer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "**Do one batch on its own branch.** Update the manifest and regenerate the lockfile with the package manager (`npm install <pkg>@<ver>` · `uv lock --upgrade-package <pkg>` · `dotnet add package <pkg> --version <ver>`; the `uv` flag is `(ยังไม่ได้ตรวจ)`). Review the lockfile diff for unexpected jumps in transitive packages. Fix only what the update broke, with no refactor in the same PR · ใคร: `developer` ตัวใหม่ per batch (a hard major: `model: opus`)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "developer"
+      ],
+      "raw": "`developer` ตัวใหม่ per batch (a hard major: `model: opus`)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "**Test the batch from a clean install.** Remove the installed packages and install from the lockfile only (`npm ci` · a fresh venv with `pip install -r` · `dotnet restore`). Then run build, lint, the whole test set and one real run of the riskiest path, and read the new warnings: deprecation notices are the next batch's work. If it fails 3 times for the same reason, stop and go back to step 3 · ใคร: `qa-tester` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "qa-tester"
+      ],
+      "raw": "`qa-tester` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "**Check (ตรวจ)** the PR: only the planned packages moved · the lockfile is committed · the code change matches the migration notes · no test was deleted or loosened to pass · the scanner shows no new finding (judge per [`references/code.md`](../../dev-principles/references/code.md)) · fail → fix → recheck · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "**Ship in stages.** Merge through playbook [`ship`](playbook-ship.md). Roll out to staging, then to a small share of production (a canary, for example 5%) or one instance. Watch error rate and latency against the numbers from before the update, then roll out the rest. Write the rollback in the PR first: revert the PR and restore the old lockfile, and say whether a data or schema change makes a revert unsafe. Production steps stay under \"รออนุมัติ\" · ใคร: `devops-engineer` ตัวใหม่ · approval: the on-call person",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "devops-engineer"
+      ],
+      "raw": "`devops-engineer` ตัวใหม่ · approval: the on-call person"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [
+      "ship"
+     ],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "**Repeat steps 3–7 for the next batch**, majors one at a time. Stop when the plan is done or a batch is not worth its cost. A batch that cannot be fixed in the agreed time goes back to the table with the reason, and the old version stays pinned with a note on when to retry · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 9,
+     "text": "**Check the whole round** after the last batch: every row of the table has a result · the lockfile builds from clean · every released batch has a rollback note · nothing is pinned without a reason (judge per [`references/operations.md`](../../dev-principles/references/operations.md)) · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 10,
+     "text": "**Report** the table with before and after versions, what was deferred and why, and the date of the next round. Add one `CHANGELOG.md` line per user-visible change, log deferred or pinned items in `decision-desk/decision-log`, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
      "commands": [],
      "playbooks": [],
      "approval": false
@@ -3148,7 +3331,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Understand: read the brief · what already exists in the project · constraints (budget · people · time) · ask the owner once, with answer choices · ใคร: หัวหน้าทีม",
+     "text": "Understand: read the brief · what already exists in the project · constraints (budget · people · time) · fill gaps by research + vote, a missing fact → `(รอยืนยัน)` · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
