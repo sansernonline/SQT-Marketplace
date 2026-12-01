@@ -8,3 +8,4 @@ plugins/*/evals/results/
 
 # Claude Code: ตั้งค่าส่วนตัวและไฟล์ทำงานของ agent (workspace-setup)
 .claude/
+.env.qa

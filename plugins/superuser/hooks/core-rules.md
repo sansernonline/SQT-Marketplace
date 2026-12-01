@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:53ef8d6d9259 -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:f17321b0a930 -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -32,6 +32,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - **`grep`/`rg` always get `--glob` and end with `| head -50`**
 - **Write intermediate results to `_to_delete/`** and read only what you use · output may be long → `wc -l` first · `test` `build` `install` go to a file, then `tail`
 - **Edit in place, never overwrite the whole file** · **do not re-read a file after editing** · **do not paste what you just wrote into the answer**, name the edited lines only
+- **QA on a test server is yours, as an automated loop**: rebuild the test stack, make a QA account, drive the browser or API, test → fix → retest until it passes · never hand a test you can run to the owner (`superuser` `references/autonomy.md`)
 - **Ask the owner nothing; decide**: order · scope · format · screens · numbers · price · budget · license · law → research + 3-agent vote (+ `payoff` for money), unclear → loses least if wrong · "where is X" → search the machine · only owner-only actions (card · key · sign · login) and approval of irreversible actions (`ยืนยันก่อน`) reach the owner, as notices · no closing questions or "tell me if you want a change" (→ `superuser` `references/autonomy.md`)
 
 ## Finish the job
@@ -64,6 +65,6 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - **Source code lives in a root folder named like the project, lowercase joined with `-`** · the root holds only `ref/` `docs/` `mockup/` `assets/` `qa/` `_to_delete/` `.claude/` and the code folder, created when there is content · README CHANGELOG and config files live in the code folder (`project-docs` type B) · declare exceptions in the README
 - Never delete user files without asking · before overwriting a file the user gave you or that was already sent out, back it up to `_to_delete/` first
 - New file names follow `workspace-rules/document-naming`: lowercase English joined with `-`, no spaces, Thai, emoji, final, new · dates `YYYY-MM-DD` · if the task's skill sets another rule, follow it
-- ID card numbers · account numbers · passwords · One-Time Password (OTP) never go in work files or logs (keep only the last 4 digits) · mask personal data in screenshots
+- ID card numbers · account numbers · passwords · One-Time Password (OTP) never go in work files or logs (keep only the last 4 digits) · the one exception: a QA account the agent made on a test server keeps its password in the project's git-ignored `.env.qa` · mask personal data in screenshots
 - **Never `push` unless told**, except when the **git อัตโนมัติ** (auto git) line in the "กติกา" (rules) section of `CONTEXT.md` is `auto` (no such line → use the **git อัตโนมัติ** default in `~/.claude/superuser-style.md` · no default either → ask once per `workspace-rules/workspace-setup`) · commit only when permitted (user says so · `~/.claude/superuser-style.md` · `docs/AGENT-LOOP.md` · "กติกา" in `CONTEXT.md`), then commit one step at a time per `workspace-rules/commit-log` · not permitted → offer the commit message in the answer · never commit to the main branch without asking
 - Edit paired files (Thai/English · spec/test) all in one round

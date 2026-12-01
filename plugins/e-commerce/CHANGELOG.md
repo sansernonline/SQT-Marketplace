@@ -1,5 +1,9 @@
 # CHANGELOG — e-commerce
 
+## 2.2.6 — 2026-12-01
+
+- แม่แบบ config.json เพิ่มโมดูล `handback_check` (sync จาก superuser)
+
 ## 2.2.5 — 2026-12-01
 
 - `shop-principles` คำอธิบายระบุคำถามว่าร้านทำถูกทางไหม · trigger eval เคสฝึก 1/2 → 3/3 · ชุดตรวจ 2/2
