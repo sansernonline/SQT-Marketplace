@@ -464,6 +464,8 @@
 
 ## 2026-12-01 05:10 · p3-regress · ผ่าน 7/12 (ช่วง 95% Wilson 32–81%) · $2.23
 
+- 5 เคสที่ตก (compare · bugfix · slides · multistep-noname · chat-short) ตกในรอบก่อนแก้ด้วย ดูตารางรอบ 2026-11-2x ในไฟล์นี้ (compare 0/1 0/1 0/2 · bugfix 0/1 0/1 · slides ผ่านด้วย presentation-design ที่ยุบไปแล้ว · multistep-noname 0/1 0/1 · chat-short 0/2)
+
 - plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-phase3\plugins` · listing: ไม่เกินงบ
 
 | เคส | ผ่าน | skill ที่เปิด |
@@ -480,3 +482,16 @@
 | ecom-quotation | 1/1 | thai-business-docs |
 | chat-short | 0/1 | quick |
 | family-meal | 1/1 | family-care |
+
+## 2026-12-01 06:03 · p3-review-fix · ผ่าน 6/12 (ช่วง 95% Wilson 25–75%) · $2.47
+
+- ลองถ้อยคำตามผู้ตรวจ PR #184 (security-audit เติม whole · mobile-engineering ตัด push และ store release) ผลชุดตรวจต่ำกว่าถ้อยคำเดิม จึงคงถ้อยคำเดิมที่วัดในรอบ p3-after
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-phase3\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| p3-security-audit | 3/3 | security-audit |
+| p3v-security-audit | 1/3 | security-audit |
+| p3-mobile-engineering | 1/3 | quick, mobile-engineering |
+| p3v-mobile-engineering | 1/3 | superuser, mobile-engineering |
