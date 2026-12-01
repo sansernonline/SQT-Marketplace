@@ -1,5 +1,9 @@
 # CHANGELOG — e-commerce
 
+## 2.2.3 — 2026-12-01
+
+- `learning-loop` (สำเนาจากแกน): เสนอปรับทีมได้ไม่เกิน 5 ข้อ และผู้ใช้ตอบด้วยข้อความของตัวเองได้
+
 ## 2.2.2 — 2026-11-30
 
 - เพิ่มแถว `account-health.md` ใน `superuser/references/triggers.md` และหน้าที่ "ดูแลสุขภาพบัญชีร้าน" ใน `agents/shop-manager.md` · เติมคำใน description ของ `shop-operations` · ปรับบรรทัด 2.2.0 ให้ตรงความจริง

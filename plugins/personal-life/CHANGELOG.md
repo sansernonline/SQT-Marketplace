@@ -1,5 +1,9 @@
 # Changelog — personal-life
 
+## 0.34.3 — 2026-12-01
+
+- `learning-loop` (สำเนาจากแกน): เสนอปรับทีมได้ไม่เกิน 5 ข้อ และผู้ใช้ตอบด้วยข้อความของตัวเองได้
+
 ## 0.34.2 — 2026-11-30
 
 - ลบหัวข้อ "Shortcut commands" ใน `triggers.md` (ตารางคำสั่งลัด 16 ตัวที่ไม่มีอยู่จริง เพราะไม่มีโฟลเดอร์ commands/) · ตัด description ของ `interview-coach` และ `life-admin` ให้ไม่เกิน 120 ตัวอักษร · `life-admin` หัว "When not to use / hand off" เป็นอังกฤษ

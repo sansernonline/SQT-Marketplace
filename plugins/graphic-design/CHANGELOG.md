@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.43.5 — 2026-12-01
+
+- `learning-loop` (สำเนาจากแกน): เสนอปรับทีมได้ไม่เกิน 5 ข้อ และผู้ใช้ตอบด้วยข้อความของตัวเองได้
+
 ## 0.43.4 — 2026-11-30
 
 - agent 5 ตัว (`art-director` `brand-keeper` `design-critic` `social-creator` `video-editor`): หัวข้อ `## ไม่ใช้เมื่อ / ส่งต่อ` เป็น `## When not to use / hand off`

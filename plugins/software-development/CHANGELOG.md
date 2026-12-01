@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.5.5 — 2026-12-01
+
+- `learning-loop` (สำเนาจากแกน): เสนอปรับทีมได้ไม่เกิน 5 ข้อ และผู้ใช้ตอบด้วยข้อความของตัวเองได้
+
 ## 4.5.4 — 2026-11-30
 
 - แก้ของที่ผิดชัด: แถว "เลือกสีและฟอนต์ตั้งต้น" ใน `design-system` ชี้ไป `references/design-direction-lookup.md` · ตัดวลี "setting up a new machine" ออกจาก description ของ `project-bootstrap` เพราะเนื้อไม่มี

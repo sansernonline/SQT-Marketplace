@@ -1,5 +1,9 @@
 # Changelog — trading-finance
 
+## 0.29.3 — 2026-12-01
+
+- `learning-loop` (สำเนาจากแกน): เสนอปรับทีมได้ไม่เกิน 5 ข้อ และผู้ใช้ตอบด้วยข้อความของตัวเองได้
+
 ## 0.29.2 — 2026-11-30
 - `playbook-template` (สำเนาจากแกน): หัวแม่แบบตรงกับ playbook ที่ใช้จริง (Main principles · Main skills)
 
