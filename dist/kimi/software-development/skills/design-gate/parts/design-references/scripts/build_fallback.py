@@ -1,13 +1,13 @@
-"""สร้าง data/palettes-fallback.csv ใหม่ (คลังสำรองตอนค้นสดไม่ได้) · รันตอนอัปเดตข้อมูลเท่านั้น
+"""Rebuild data/palettes-fallback.csv (the backup library for when live search is unavailable) · run only when updating the data
 
   python build_fallback.py
   python build_fallback.py --self-test
 
-แหล่ง (ตรวจใบอนุญาต 2026-10-27):
-  - Wada · mattdesl/dictionary-of-colour-combinations (MIT) · คู่สีจากหนังสือของ Sanzo Wada
-  - huggingface-projects/color-palettes-sd (CC BY 4.0) · สีที่ถอดจากภาพพร้อมคำบรรยาย · คัดชุดที่มีสีสว่างหรือมืดพอ
-    และสีจัดไม่เกิน 2 สี · 1 คำบรรยายเก็บชุดเดียว
-ทุกชุดจัดเป็น 8 หน้าที่ด้วย roles() ตัวเดียวกับ find_refs.py palette-from
+Sources (licences checked 2026-10-27):
+  - Wada · mattdesl/dictionary-of-colour-combinations (MIT) · colour pairs from Sanzo Wada's book
+  - huggingface-projects/color-palettes-sd (CC BY 4.0) · colours extracted from images with captions · keep sets that have a light or dark
+    colour and at most 2 saturated colours · one set per caption
+Every set is arranged into 8 roles by the same roles() as find_refs.py palette-from
 """
 import csv
 import json
@@ -41,7 +41,7 @@ def get(url, tries=4):
 
 
 def usable(colors):
-    """มีสีสว่างหรือมืดพอเป็นพื้นหรือตัวหนังสือ และสีจัดไม่เกิน 2 สี (กันชุดสีตีกัน)"""
+    """Has a light or dark colour fit for background or text, and at most 2 saturated colours (avoids clashing sets)."""
     return any(lum(c) > 0.75 or lum(c) < 0.03 for c in colors) and sum(sat(c) > 150 for c in colors) <= 2
 
 
@@ -51,8 +51,8 @@ def keywords(prompt):
 
 
 def by_area(colors):
-    """แหล่งข้อมูลไม่มีสัดส่วนพื้นที่ · พื้นใช้สีที่สว่างที่สุดถ้าสว่างพอ หรือสีที่มืดมากถ้ามี
-    ไม่มีทั้งคู่ (เช่นคู่สีของ Wada ที่เป็นสีกลาง) ให้สร้างพื้นอ่อนจากสีที่สว่างที่สุด แล้วสีเดิมทุกสีเป็นสีหลัก รอง เน้น"""
+    """The sources give no area share · background is the lightest colour if light enough, or a very dark colour if there is one.
+    If neither exists (e.g. Wada pairs of mid tones), make a pale background from the lightest colour and treat every original colour as primary, secondary or accent."""
     light, dark = max(colors, key=lum), min(colors, key=lum)
     if lum(light) > 0.6:
         bg = light
@@ -94,11 +94,11 @@ def rows():
 
 def self_test():
     r = roles(by_area(["#f5efe6", "#2b1d14", "#c2461a", "#6f8f72"]))
-    ok = [("ได้ 8 หน้าที่ครบ", list(r) == ROLES),
-          ("พื้นคือสีที่สว่างที่สุด", r["bg"] == "#f5efe6"),
-          ("สีหลักได้ contrast อย่างน้อย 3:1 กับพื้น", contrast(r["primary"], r["bg"]) >= 3),
-          ("ชุดนีออนตีกันไม่ผ่าน", not usable(["#00ff00", "#ff00ff", "#00ffff", "#ffff00"])),
-          ("คำค้นตัดคำทั่วไปออก", keywords("a painting of a Ferrari by Claude Monet") == "ferrari claude monet")]
+    ok = [("all 8 roles present", list(r) == ROLES),
+          ("background is the lightest colour", r["bg"] == "#f5efe6"),
+          ("primary has at least 3:1 contrast with background", contrast(r["primary"], r["bg"]) >= 3),
+          ("clashing neon set is rejected", not usable(["#00ff00", "#ff00ff", "#00ffff", "#ffff00"])),
+          ("search keywords drop common words", keywords("a painting of a Ferrari by Claude Monet") == "ferrari claude monet")]
     for name, passed in ok:
         print(f"  {'ผ่าน' if passed else 'ล้ม'} {name}")
     n = sum(p for _, p in ok)
@@ -110,14 +110,14 @@ def main():
     if "--self-test" in sys.argv:
         sys.exit(0 if self_test() else 1)
     allrows = list(rows())
-    data = [r for r in allrows if good(r)]  # ตัดชุดที่ตัวหนังสือหรือสีหลักได้ contrast ไม่ถึง
-    print(f"ตัดชุดที่ contrast ไม่ถึง {len(allrows) - len(data)} ชุด")
+    data = [r for r in allrows if good(r)]  # drop sets whose text or primary colour lacks contrast
+    print(f"Dropped {len(allrows) - len(data)} sets with too little contrast")
     with OUT.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["id", "source", "keywords", *ROLES])
         w.writeheader()
         w.writerows(data)
     n_w = sum(r["source"] == "wada" for r in data)
-    print(f"เขียน {OUT.name} {len(data)} ชุด (wada {n_w} · sd {len(data) - n_w}) · {OUT.stat().st_size // 1024} KB")
+    print(f"Wrote {OUT.name} {len(data)} sets (wada {n_w} · sd {len(data) - n_w}) · {OUT.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

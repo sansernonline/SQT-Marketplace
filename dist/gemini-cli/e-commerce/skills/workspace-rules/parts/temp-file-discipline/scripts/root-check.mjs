@@ -1,19 +1,19 @@
 #!/usr/bin/env node
-// รากโปรเจกต์ต้องไม่มีไฟล์ชั่วคราว (../SKILL.md · กฎกลางหัวข้อ "ไฟล์และ git") · ลงรายการของที่รากที่อยู่นอกรายการอนุญาต แล้ว exit 1
-//   node root-check.mjs [โฟลเดอร์ราก]            ค่าเริ่ม = โฟลเดอร์ปัจจุบัน
-//   node root-check.mjs . --allow README.md,LICENSE  เพิ่มชื่อที่โปรเจกต์นี้ยกเว้นไว้ (ประกาศใน README ของโปรเจกต์)
+// The project root must hold no temporary files (../SKILL.md · the central rules section "ไฟล์และ git", files and git) · lists root items outside the allowed list, then exit 1
+//   node root-check.mjs [root folder]            default = the current folder
+//   node root-check.mjs . --allow README.md,LICENSE  add names this project exempts (declared in the project README)
 //   node root-check.mjs --self-test
-// ไม่ย้ายหรือลบอะไร · ของที่เจอ ถ้าเป็นของที่ agent สร้างเองให้ย้ายเข้า _to_delete/ ถ้าไม่แน่ใจให้ถามผู้ใช้
+// Moves and deletes nothing · for what it finds: if the agent made it, move it into _to_delete/; if unsure, ask the user
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 
-// รายการตามกฎกลาง: ref docs mockup assets qa _to_delete .claude + โฟลเดอร์โค้ด · ไฟล์คำสั่งของ agent อยู่ที่รากได้
+// The list per the central rules: ref docs mockup assets qa _to_delete .claude + the code folder · agent instruction files may sit in the root
 const ALLOWED = ["ref", "docs", "mockup", "assets", "qa", "_to_delete", ".claude", "CLAUDE.md", "AGENTS.md"];
 
-// โฟลเดอร์โค้ดชื่อเดียวกับโปรเจกต์ ตัวเล็กคั่นด้วย - : "Lumio - Light Meter" → "lumio-light-meter"
+// The code folder is named like the project, lowercase, separated by - : "Lumio - Light Meter" → "lumio-light-meter"
 export const codeFolderName = (dir) => basename(resolve(dir)).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-// .gitignore แบบง่าย: เฉพาะแพตเทิร์นที่ไม่มี / ตรงกลาง · รองรับ * และ ? · ไม่รองรับ ! (นับเป็นไม่ถูกยกเว้น)
+// Simple .gitignore: only patterns with no / in the middle · supports * and ? · does not support ! (counts as not excluded)
 export function gitignoreMatchers(dir) {
   const file = join(dir, ".gitignore");
   if (!existsSync(file)) return [];
@@ -26,7 +26,7 @@ export function strays(dir, extra = []) {
   const allowed = new Set([...ALLOWED, codeFolderName(dir), ...extra]);
   const ignored = gitignoreMatchers(dir);
   return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => !e.name.startsWith(".") || e.name === ".cache") // dotfile เป็นของเครื่องมือ (.git .gitignore .github) · .cache ห้ามใช้เป็นที่ชั่วคราว
+    .filter((e) => !e.name.startsWith(".") || e.name === ".cache") // a dotfile belongs to a tool (.git .gitignore .github) · .cache must not be used as a temporary place
     .filter((e) => !allowed.has(e.name) && !ignored.some((re) => re.test(e.name)))
     .map((e) => (e.isDirectory() ? `${e.name}/` : e.name));
 }
@@ -36,10 +36,10 @@ function main(argv) {
   const i = argv.indexOf("--allow");
   const extra = i >= 0 ? (argv[i + 1] ?? "").split(",").filter(Boolean) : [];
   const dir = argv.find((a, n) => !a.startsWith("--") && n !== i + 1) ?? ".";
-  if (!existsSync(dir)) return fail(`ไม่พบโฟลเดอร์ ${dir} · ใส่พาธรากโปรเจกต์`);
+  if (!existsSync(dir)) return fail(`Folder ${dir} not found · give the project root path`);
   const found = strays(dir, extra);
-  if (!found.length) return console.log(`ผ่าน · รากของ ${resolve(dir)} ไม่มีของนอกรายการ`);
-  fail(`ที่รากมี ${found.length} รายการนอกรายการอนุญาต (โฟลเดอร์โค้ดที่รับได้: ${codeFolderName(dir)}/)\n${found.map((f) => `- ${f}`).join("\n")}\nของชั่วคราว → ย้ายเข้า _to_delete/ · ของที่โปรเจกต์ตั้งใจวาง → --allow <ชื่อ> และประกาศใน README`);
+  if (!found.length) return console.log(`pass · the root of ${resolve(dir)} has nothing outside the list`);
+  fail(`the root has ${found.length} item(s) outside the allowed list (accepted code folder: ${codeFolderName(dir)}/)\n${found.map((f) => `- ${f}`).join("\n")}\ntemporary items → move into _to_delete/ · items the project means to keep there → --allow <name> and declare them in the README`);
 }
 
 function fail(message) {

@@ -49,7 +49,7 @@ Write the toleration in the chart as a value in values (`gpu.tolerations`), beca
 - stt and tts are separate Deployments with `nodeSelector` + toleration + `limits.nvidia.com/gpu` · set a long `startupProbe` for model loading · readiness says the model is really ready
 - Separate namespaces, or at least separate NetworkPolicy: only the voice gateway may call stt/tts
 - PDB of stt/tts per the number of GPU nodes available: with a single node, `maxUnavailable: 1` lets the drain pass and then the service stops; agree on the downtime with the user
-- You may scale with HPA/KEDA, but the ceiling must not exceed the number of GPUs the node pool can grow to, and the user must have set a money ceiling first (`kubernetes-helm.md` section "เงินและของนอกเครื่อง" (money and things outside the machine))
+- You may scale with HPA/KEDA, but the ceiling must not exceed the number of GPUs the node pool can grow to, and the user must have set a money ceiling first (`kubernetes-helm.md` section "Money and things outside the machine")
 - `nvidia.com/gpu` is not overcommitted: 1 pod holds 1 whole GPU (GPU sharing such as time-slicing or MIG `(ยังไม่ได้ตรวจ)` (not yet checked) must be enabled at the device plugin, and read the NVIDIA guide first)
 
 ## Check that the GPU is really usable

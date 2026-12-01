@@ -2,7 +2,7 @@
 
 Extension of [`backblaze-b2.md`](backblaze-b2.md) · Use when deploying the build output of a static site to B2 · B2 facts and Cloudflare steps come from the official docs as of 2026-11-05 · Matters not yet opened carry the label `(ยังไม่ได้ตรวจ)` (not yet checked) · Conclusions that did not come from the docs are written as "our conclusion"
 
-> **One rule:** The files deployed are only a build output that passed the pre-deploy checks. Deploy with the least-privilege application key, and do not use `--delete` until the user approves · Before creating anything that costs money, making a bucket public, or deleting what exists, you must pass the gate in the section "เงินและของนอกเครื่อง" (money and things outside the machine).
+> **One rule:** The files deployed are only a build output that passed the pre-deploy checks. Deploy with the least-privilege application key, and do not use `--delete` until the user approves · Before creating anything that costs money, making a bucket public, or deleting what exists, you must pass the gate in the section "Money and things outside the machine".
 
 ## Contents
 
@@ -51,7 +51,7 @@ Search the repo first: the build tool (`package.json` · `vite.config` · `next.
 | Is there a backend? | If yes → go to `render-deploy.md`, this is not the deploy part |
 | Is it an SPA that uses client-side routing? | Deep links may get 404 (section 2) |
 | Is the domain already on Cloudflare? | Section 5 needs the domain in Cloudflare |
-| Monthly money cap | Decides whether it stays within the free allowance (section "เงินและของนอกเครื่อง") |
+| Monthly money cap | Decides whether it stays within the free allowance (section "Money and things outside the machine") |
 
 No answers → set the bucket Private · do not make it public until the user approves · do not add `--delete` · note in `decision-desk/decision-log` that you chose it yourself, and put `(รอยืนยัน)` (to be confirmed) on the matters the user did not answer
 
@@ -61,7 +61,7 @@ No answers → set the bucket Private · do not make it public until the user ap
 2. B2 through the S3-compatible API **does not support Website Configuration** → there is no index document or error document setting like an S3 static website (s3-compatible-api page · 2026-11-05)
 3. **A folder-style URL does not get `index.html` automatically**, for example `/about/` does not point to `/about/index.html` · the official fix covers only the home page, with a Transform Rule (section 5) · for the rest (our conclusion, from community blogs and gists) link to file names directly, such as `/about.html`, or use a Cloudflare Worker that appends `index.html` `(ยังไม่ได้ตรวจกับเอกสารทางการ)` (not yet checked against the official docs)
 4. **An SPA that uses client-side routing** (such as `/products/12`) gets a 404 from B2 when a deep link is opened directly (our conclusion) · possible fixes: a Worker · hash routing (`/#/products/12`) · build as multiple pages `(ยังไม่ได้ตรวจกับเอกสารทางการ)` (not yet checked against the official docs) · do not guess the setup, ask the user which way to go
-5. Check the build output for `.env` · source maps opened unintentionally · secret files · use `security-gate` on the folder to be synced (see the section "เงินและของนอกเครื่อง" item 4)
+5. Check the build output for `.env` · source maps opened unintentionally · secret files · use `security-gate` on the folder to be synced (see the section "Money and things outside the machine" item 4)
 
 ## 3 · Bucket and key for deploy
 
@@ -127,7 +127,7 @@ Our conclusion, from the file-versions and sync pages, which are not pages that 
 
 (Money and things outside the machine.) This deploy part creates things that cost money and can be opened to the internet. All 4 items are required:
 
-1. **The user sets the money cap** — for price figures and the free allowance see [`infra-and-deploy`](backblaze-b2.md) section "เงินและของนอกเครื่อง", not copied here (the pricing page shows no update date, check again before creating) · a static site usually stays within the free 10 GB if files are small · our conclusion: old versions that pile up from repeated syncs count as stored data · if it goes over the cap, ask the user, never raise the cap yourself
+1. **The user sets the money cap** — for price figures and the free allowance see [`infra-and-deploy`](backblaze-b2.md) section "Money and things outside the machine", not copied here (the pricing page shows no update date, check again before creating) · a static site usually stays within the free 10 GB if files are small · our conclusion: old versions that pile up from repeated syncs count as stored data · if it goes over the cap, ask the user, never raise the cap yourself
 2. **Do not delete, overwrite files, or make a bucket public without asking** — do not use `--delete` · if a bucket name or prefix collides with something existing, stop and ask · read the listing before deploying (`b2 ls --help` for the form)
 3. **After deleting, check again** that it is gone from the listing, **including hidden versions** (old versions stay until you delete them yourself, see [`versions-lifecycle.md`](versions-lifecycle.md)), then summarize the cost incurred for the user
 4. **Making a bucket Private is not the same as revoking a key** (a leaked key still works until deleted or expired) and **stopping the domain pointing is not the same as deleting files** (our conclusion: the files stay, storage is billed, and if the bucket is still Public it can still be reached directly through B2's URL → to take the site down, make the bucket Private) · **a public bucket = anyone who knows the URL can pull files** → never put `.env`, secret files, or unwanted source maps in the synced folder

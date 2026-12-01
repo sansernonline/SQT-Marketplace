@@ -18,7 +18,7 @@ Before every run of the script, tell the user in 1 line what this round will do 
 
 ## The machine doctor (`--doctor`)
 
-When the machine looks set up but things do not work (a hook does not show · an old plugin · a quota gate that stays silent), run `node "<path>" --doctor --project "<folder>"`. **It is read-only** and writes no file. It always runs every check, and one failing check does not stop the next. The result is a table (`ผ่าน` pass · `เตือน` warn · `ล้ม` fail · `ข้าม` skip) that ends with a single "ขั้นถัดไป" (next step), taking a fail before a warn. It exits 1 when any check fails.
+When the machine looks set up but things do not work (a hook does not show · an old plugin · a quota gate that stays silent), run `node "<path>" --doctor --project "<folder>"`. **It is read-only** and writes no file. It always runs every check, and one failing check does not stop the next. The result is a table (`pass` · `warn` · `FAIL` · `skip`) that ends with a single "Next step", taking a fail before a warn. It exits 1 when any check fails.
 
 | Check | What it checks |
 |---|---|
@@ -40,8 +40,8 @@ When the machine looks set up but things do not work (a hook does not show · an
    ```
    node "<path>" --permissions --global-rules --project "<folder>"
    ```
-   Say the result in 1 line and say where the old file is backed up. If `--check` says CLAUDE.md "ไม่ได้มาจาก superuser" (not from superuser), say the script will not touch that file. The user must first move the rules they wrote into `~/.claude/superuser-style.md`, then add `--replace-foreign` to the end of the command themselves.
-6. **The project's git policy.** If `--check` says "ยังไม่ได้เลือก" (not chosen yet) and this task will make commits, first read `~/.claude/superuser-style.md`: a **git อัตโนมัติ** default there is the user's choice for every project, so run `--git-policy <that value>` without asking. No default there → ask the user once with `AskUserQuestion` how much git the agent may do in this project. Options: `commit` (recommended · a commit can be undone locally, and anything that leaves the machine still goes through the user) · `auto` · `manual` (a project the user must review) → run `node "<path>" --git-policy <the choice> --project "<folder>"`. If you work in a worktree, pass `--project` as the main folder, because `.claude/` is not in git and so a worktree does not have the file. Once chosen, do not ask again in that project. While waiting for the answer, behave as `manual`.
+   Say the result in 1 line and say where the old file is backed up. If `--check` says CLAUDE.md "is a file not from superuser", say the script will not touch that file. The user must first move the rules they wrote into `~/.claude/superuser-style.md`, then add `--replace-foreign` to the end of the command themselves.
+6. **The project's git policy.** If `--check` says "not chosen yet" and this task will make commits, first read `~/.claude/superuser-style.md`: a **git อัตโนมัติ** default there is the user's choice for every project, so run `--git-policy <that value>` without asking. No default there → ask the user once with `AskUserQuestion` how much git the agent may do in this project. Options: `commit` (recommended · a commit can be undone locally, and anything that leaves the machine still goes through the user) · `auto` · `manual` (a project the user must review) → run `node "<path>" --git-policy <the choice> --project "<folder>"`. If you work in a worktree, pass `--project` as the main folder, because `.claude/` is not in git and so a worktree does not have the file. Once chosen, do not ask again in that project. While waiting for the answer, behave as `manual`.
 7. **Check again.** After running, run `--check` once more, then say the rules take effect in a new session (reopen Claude Code).
 
 ## Once you have permission: merge to the end in one round

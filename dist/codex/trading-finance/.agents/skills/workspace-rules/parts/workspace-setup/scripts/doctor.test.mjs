@@ -1,4 +1,4 @@
-// node --test doctor.test.mjs · สร้างเครื่องจำลองในโฟลเดอร์ชั่วคราว ไม่แตะ ~/.claude จริง
+// node --test doctor.test.mjs · builds a simulated machine in a temporary folder, never touches the real ~/.claude
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, readdirSync, rmSync, utimesSync, readFileSync } from "node:fs";
@@ -18,7 +18,7 @@ function fake() {
 const by = (r, name) => r.rows.find((x) => x.name === name);
 const installed = (f, version) => writeFileSync(join(f.home, ".claude", "plugins", "installed_plugins.json"), JSON.stringify({ plugins: { "superuser@m": [{ version }] } }));
 
-test("เครื่องสมบูรณ์: ไม่มีข้อล้ม", () => {
+test("a healthy machine: no failed check", () => {
   const f = fake();
   installed(f, "9.9.9");
   const r = runDoctor(f);
@@ -28,20 +28,20 @@ test("เครื่องสมบูรณ์: ไม่มีข้อล้
   rmSync(f.t, { recursive: true, force: true });
 });
 
-test("ไม่หยุดที่ข้อแรกที่พัง: config เสียกับ hook เสียพร้อมกัน ยังได้ครบทุกแถว", () => {
+test("does not stop at the first failure: a broken config and a broken hook together still give every row", () => {
   const f = fake();
   mkdirSync(join(f.project, ".claude", "superuser"), { recursive: true });
   writeFileSync(join(f.project, ".claude", "superuser", "config.json"), "{ broken");
   writeFileSync(join(f.pluginRoot, "hooks", "h.mjs"), "export const = ;\n");
   const r = runDoctor(f);
   assert.equal(r.rows.length, CHECKS.length);
-  assert.equal(by(r, "config โปรเจกต์").status, "fail");
+  assert.equal(by(r, "project config").status, "fail");
   assert.equal(by(r, "hook").status, "fail");
   assert.equal(r.failed, true);
   rmSync(f.t, { recursive: true, force: true });
 });
 
-test("plugin เก่ากว่าต้นฉบับ: เตือนพร้อมคำสั่งอัปเดต", () => {
+test("a plugin older than the source: warns with the update command", () => {
   const f = fake();
   installed(f, "1.0.0");
   const r = by(runDoctor(f), "plugin superuser");
@@ -50,31 +50,31 @@ test("plugin เก่ากว่าต้นฉบับ: เตือนพ�
   rmSync(f.t, { recursive: true, force: true });
 });
 
-test("โควตา: ไฟล์เก่าเกิน 1 ชม. เตือน · accounts ไม่ใช่รายการล้ม", () => {
+test("quota: a file older than 1 h warns · accounts that is not a list fails", () => {
   const f = fake();
   const dir = join(f.home, ".claude", "superuser");
   writeFileSync(join(dir, "accounts.json"), JSON.stringify({ accounts: [{ name: ".claude" }] }));
   writeFileSync(join(dir, "quota", ".claude.json"), "{}");
   const old = new Date(Date.now() - 5 * 3600 * 1000);
   utimesSync(join(dir, "quota", ".claude.json"), old, old);
-  assert.equal(by(runDoctor(f), "ไฟล์โควตา").status, "warn");
+  assert.equal(by(runDoctor(f), "quota files").status, "warn");
   writeFileSync(join(dir, "accounts.json"), JSON.stringify({ accounts: {} }));
-  assert.equal(by(runDoctor(f), "ไฟล์โควตา").status, "fail");
+  assert.equal(by(runDoctor(f), "quota files").status, "fail");
   rmSync(f.t, { recursive: true, force: true });
 });
 
-test("อ่านอย่างเดียว: รันแล้วไฟล์ในเครื่องจำลองไม่เปลี่ยน และมีขั้นถัดไปข้อเดียว", () => {
+test("read-only: after a run the files in the simulated machine are unchanged, and there is a single next step", () => {
   const f = fake();
   const snap = () => JSON.stringify([f.home, f.project, f.pluginRoot].map((d) => readdirSync(d, { recursive: true }).sort()));
   const before = snap();
   const out = formatDoctor(runDoctor(f));
   assert.equal(snap(), before);
-  assert.equal(out.split("ขั้นถัดไป:").length, 2);
-  assert.ok(out.startsWith("| ข้อ |"));
+  assert.equal(out.split("Next step:").length, 2);
+  assert.ok(out.startsWith("| Check |"));
   rmSync(f.t, { recursive: true, force: true });
 });
 
-test("doctor.mjs ไม่มีคำสั่งเขียนไฟล์", () => {
+test("doctor.mjs has no file-writing command", () => {
   const src = readFileSync(new URL("./doctor.mjs", import.meta.url), "utf8");
   assert.ok(!/writeFileSync|mkdirSync|copyFileSync|rmSync|unlinkSync/.test(src));
 });

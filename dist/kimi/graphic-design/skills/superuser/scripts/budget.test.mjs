@@ -1,4 +1,4 @@
-process.env.TZ = "Asia/Bangkok";   // เวลาท้องถิ่น UTC+7 ให้ตรงตัวอย่างใน spec
+process.env.TZ = "Asia/Bangkok";   // local time UTC+7 to match the example in the spec
 import { test } from "node:test";
 import assert from "node:assert/strict";
 const { statusLines, statusJson, weekStats, fmtDur } = await import("./budget.mjs");
@@ -8,7 +8,7 @@ const q = { at: "2026-11-25T08:02:00Z", context: 42,
   five_hour: { used: 1, reset: "2026-11-25T12:30:00Z" },
   week: { used: 65, reset: "2026-11-28T20:00:00Z" } };
 
-test("ตัวอย่างใน spec ตรงทุกบรรทัด", () => {
+test("the example in the spec matches every line", () => {
   const l = statusLines(q, now);
   assert.equal(l[0], "โควตา · อ่านจาก Claude Code 15:02");
   assert.equal(l[1], "รอบ 5 ชม.    ใช้ 1%  · เหลือ 99% · รีเซ็ต 19:30 (อีก 4 ชม. 28 น.)");
@@ -17,7 +17,7 @@ test("ตัวอย่างใน spec ตรงทุกบรรทัด",
   assert.equal(l[4], "งบที่เหลือ    ~10% ต่อวันจนรีเซ็ต (ที่ผ่านมาเฉลี่ย 19%/วัน)");
 });
 
-test("pace น้อยกว่า 1 → ช้ากว่าเฉลี่ย ไม่มีบรรทัดหมดก่อนรีเซ็ต", () => {
+test("pace below 1 → slower than average, no run-out-before-reset line", () => {
   const slow = { ...q, week: { used: 20, reset: "2026-11-28T20:00:00Z" } };
   const l = statusLines(slow, now);
   assert.match(l[3], /→ ช้ากว่าเฉลี่ย$/);
@@ -25,12 +25,12 @@ test("pace น้อยกว่า 1 → ช้ากว่าเฉลี่�
   assert.equal(statusJson(slow, now).week.runout, null);
 });
 
-test("บรรทัดงานนี้: ไม่รู้ขนาดถัง / รู้ขนาดถัง / เกินที่เหลือ", () => {
+test("this-task line: bucket size unknown / known / over what is left", () => {
   assert.match(statusLines(q, now, { k: 2100, hours: 3, workers: 7 }).at(-1), /^งานนี้ {8}คาด ~2,100k ≈ \?% ของสัปดาห์ \(ยังไม่รู้ขนาดถัง\) · ~3 ชม\. · ลูกทีม 7 \(รอยืนยัน\)$/);
   const ok = statusLines(q, now, { k: 2100, capK: 21000 });
   assert.match(ok.at(-1), /≈ 10% ของสัปดาห์/);
   assert.doesNotMatch(ok[3], /งานนี้ทำให้หมด/);
-  const over = statusLines(q, now, { k: 9000, capK: 21000 });   // 43% > เหลือ 35%
+  const over = statusLines(q, now, { k: 9000, capK: 21000 });   // 43% > 35% left
   assert.match(over[3], /· งานนี้ทำให้หมดก่อนรีเซ็ต$/);
 });
 
@@ -46,7 +46,7 @@ test("status --json", () => {
   assert.equal(j.at, q.at);
 });
 
-test("ถังที่เลยเวลารีเซ็ตแล้วไม่แสดง · fmtDur", () => {
+test("a bucket past its reset time is not shown · fmtDur", () => {
   const old = { ...q, five_hour: { used: 5, reset: "2026-11-25T01:00:00Z" } };
   assert.equal(statusLines(old, now).filter((x) => x.startsWith("รอบ 5 ชม.")).length, 0);
   assert.equal(statusJson(old, now).five, null);

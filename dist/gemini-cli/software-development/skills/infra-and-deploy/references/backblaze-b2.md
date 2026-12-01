@@ -3,7 +3,7 @@
 
 Matters not yet opened carry the label `(ยังไม่ได้ตรวจ)` (not yet checked) · conclusions that did not come from the docs are written as "our conclusion".
 
-> **One rule:** The bucket is always Private until the user says to open it, and the app holds an application key limited to its own bucket with the least capability, not the master key · B2 keeps every version of a file until you delete it yourself · Before creating anything that costs money, making it public, or deleting what exists, you must pass the gate in the section "เงินและของนอกเครื่อง" (money and things outside the machine).
+> **One rule:** The bucket is always Private until the user says to open it, and the app holds an application key limited to its own bucket with the least capability, not the master key · B2 keeps every version of a file until you delete it yourself · Before creating anything that costs money, making it public, or deleting what exists, you must pass the gate in the section "Money and things outside the machine".
 
 ## Use when
 

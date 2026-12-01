@@ -56,19 +56,19 @@ const toNum = (v) => (typeof v === 'string' && v.trim() !== '' ? Number(v) : v);
 
 // Throws a Thai message naming the bad row and field; returns { trades, open } (open = rows skipped as unclosed).
 export function validate(rawTrades) {
-  if (!Array.isArray(rawTrades) || rawTrades.length === 0) throw new Error('ต้องมีรายการเทรดอย่างน้อย 1 รายการ');
+  if (!Array.isArray(rawTrades) || rawTrades.length === 0) throw new Error('at least 1 trade is required');
   const trades = [];
   let open = 0;
   rawTrades.forEach((t, i) => {
-    if (!t || typeof t !== 'object') throw new Error(`รายการที่ ${i + 1} ต้องเป็นอ็อบเจกต์`);
+    if (!t || typeof t !== 'object') throw new Error(`trade ${i + 1} must be an object`);
     if (isBlank(t.r_multiple)) { open++; return; }
     const r = toNum(t.r_multiple);
-    if (typeof r !== 'number' || !Number.isFinite(r)) throw new Error(`ช่อง r_multiple ของรายการที่ ${i + 1} ต้องเป็นตัวเลข (ได้ ${JSON.stringify(t.r_multiple)})`);
+    if (typeof r !== 'number' || !Number.isFinite(r)) throw new Error(`field r_multiple of trade ${i + 1} must be a number (got ${JSON.stringify(t.r_multiple)})`);
     const pnl = isBlank(t.pnl_baht) ? null : toNum(t.pnl_baht);
-    if (pnl !== null && (typeof pnl !== 'number' || !Number.isFinite(pnl))) throw new Error(`ช่อง pnl_baht ของรายการที่ ${i + 1} ต้องเป็นตัวเลขหรือเว้นว่าง (ได้ ${JSON.stringify(t.pnl_baht)})`);
+    if (pnl !== null && (typeof pnl !== 'number' || !Number.isFinite(pnl))) throw new Error(`field pnl_baht of trade ${i + 1} must be a number or blank (got ${JSON.stringify(t.pnl_baht)})`);
     trades.push({ r, pnl, account: isBlank(t.account) ? 'all' : String(t.account).toLowerCase(), violation: isViolation(t.violation) });
   });
-  if (trades.length === 0) throw new Error('ไม่มีรายการที่ปิดแล้ว (ช่อง r_multiple ว่างทุกแถว)');
+  if (trades.length === 0) throw new Error('no closed trades (field r_multiple is blank in every row)');
   return { trades, open };
 }
 
@@ -114,7 +114,7 @@ export function statsFor(trades, capital) {
 
 export function analyze(rawTrades, capital) {
   const { trades, open } = validate(rawTrades);
-  if (capital !== undefined && capital !== null && !(typeof capital === 'number' && Number.isFinite(capital) && capital > 0)) throw new Error(`ช่อง capital ต้องเป็นตัวเลขมากกว่า 0 (ได้ ${JSON.stringify(capital)})`);
+  if (capital !== undefined && capital !== null && !(typeof capital === 'number' && Number.isFinite(capital) && capital > 0)) throw new Error(`field capital must be a number greater than 0 (got ${JSON.stringify(capital)})`);
   const groups = [...new Set(trades.map((t) => t.account))];
   return { open, groups: Object.fromEntries(groups.map((g) => [g, statsFor(trades.filter((t) => t.account === g), capital)])) };
 }
@@ -153,49 +153,49 @@ export function report(r) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const near = (a, b) => Math.abs(a - b) < 0.005;
   const throwsWith = (fn, word) => { try { fn(); return false; } catch (e) { return e.message.includes(word); } };
   // SKILL.md worked example: 10 trades -> 40% · 1.75R · 1.20R · -0.02R · drawdown 3.2R (3.1%)
   const Rs = [2, -1, -1, 3, -1.2, 0.5, -1, 1.5, -1, -2];
   const trades = Rs.map((r) => ({ r_multiple: r, pnl_baht: r * 1000, account: 'live' }));
   const s = analyze(trades, 100000).groups.live;
-  t('อัตราชนะ 40%', near(s.winRate, 0.4) && s.wins === 4 && s.losses === 6);
+  t('win rate 40%', near(s.winRate, 0.4) && s.wins === 4 && s.losses === 6);
   // Wilson 4/10 by hand: centre (0.4 + 0.19208) / 1.38416 = 0.4278, half 0.196 x sqrt(9.6 + 3.8416) / 1.38416 = 0.2596 -> 16.8%-68.7%
-  t('ช่วง Wilson 4/10', near(s.winRateCI[0], 0.1682) && near(s.winRateCI[1], 0.6873));
-  t('กำไรเฉลี่ย 1.75R', near(s.avgWin, 1.75));
-  t('ขาดทุนเฉลี่ย 1.20R', near(s.avgLoss, 1.2));
-  t('payoff 1.46 / เสมอทุน 41%', near(s.payoff, 1.458) && near(s.breakevenWinRate, 0.4068));
+  t('Wilson interval 4/10', near(s.winRateCI[0], 0.1682) && near(s.winRateCI[1], 0.6873));
+  t('average win 1.75R', near(s.avgWin, 1.75));
+  t('average loss 1.20R', near(s.avgLoss, 1.2));
+  t('payoff 1.46 / break-even 41%', near(s.payoff, 1.458) && near(s.breakevenWinRate, 0.4068));
   t('expectancy -0.02R', near(s.expectancy, -0.02));
   t('drawdown 3.2R', near(s.maxDrawdownR, 3.2));
-  t('drawdown 3.1% ของทุน', near(s.maxDrawdownPct, (3200 / 103000) * 100));
+  t('drawdown 3.1% of capital', near(s.maxDrawdownPct, (3200 / 103000) * 100));
   t('profit factor 0.97', near(s.profitFactor, 7000 / 7200));
-  t('แพ้ติดกัน 2 ชนะติดกัน 1', s.maxLossStreak === 2 && s.maxWinStreak === 1);
-  t('ตัวอย่างน้อย N=10', s.smallSample === true);
-  t('ตัวอย่างพอ N=20', analyze([...trades, ...trades], 100000).groups.live.smallSample === false);
+  t('losing streak 2, winning streak 1', s.maxLossStreak === 2 && s.maxWinStreak === 1);
+  t('small sample N=10', s.smallSample === true);
+  t('enough sample N=20', analyze([...trades, ...trades], 100000).groups.live.smallSample === false);
   // streaks: 3 wins then 4 losses
   const run = analyze([1, 1, 1, -1, -1, -1, -1].map((r) => ({ r_multiple: r }))).groups.all;
-  t('streak 3 ชนะ 4 แพ้', run.maxWinStreak === 3 && run.maxLossStreak === 4);
+  t('streak 3 wins 4 losses', run.maxWinStreak === 3 && run.maxLossStreak === 4);
   // all winners: no losses -> payoff null, drawdown 0
   const win = analyze([{ r_multiple: 1 }, { r_multiple: 2 }]).groups.all;
-  t('ชนะหมด ไม่มี payoff', win.payoff === null && win.maxDrawdownR === 0 && near(win.expectancy, 1.5));
+  t('all wins: no payoff', win.payoff === null && win.maxDrawdownR === 0 && near(win.expectancy, 1.5));
   // live and paper split; open row skipped; violation counted
   const mix = analyze([{ account: 'live', r_multiple: '1.5', violation: 'moved-stop' }, { account: 'paper', r_multiple: '-1' }, { account: 'live', r_multiple: '' }]);
-  t('แยก live/paper', Object.keys(mix.groups).join() === 'live,paper' && mix.open === 1 && near(mix.groups.live.violationRate, 1));
+  t('live/paper split', Object.keys(mix.groups).join() === 'live,paper' && mix.open === 1 && near(mix.groups.live.violationRate, 1));
   // edge/ts-viol.csv: "no" "false" "0" "ไม่" and blank are not violations (was 75%)
   const viol = analyze(parseCsv(['account,r_multiple,pnl_baht,violation', 'live,2,2000,no', 'live,-1,-1000,False', 'live,1,1000,', 'live,-1,-1000,0', 'live,1,1,ไม่', 'live,1,1,moved-stop'].join('\n'))).groups.live;
-  t('violation no/false/0/ไม่/ว่าง ไม่นับ', near(viol.violationRate, 1 / 6));
+  t('violation no/false/0/ไม่/blank not counted', near(viol.violationRate, 1 / 6));
   // CSV with a quoted comma
   const csv = parseCsv('id,account,reason,r_multiple\n1,live,"broke high, volume 2x",1.55\n2,paper,x,-1\n');
-  t('CSV เครื่องหมายคำพูด', csv.length === 2 && csv[0].reason === 'broke high, volume 2x' && csv[0].r_multiple === '1.55');
-  t('CSV ใช้ได้กับ analyze', near(analyze(csv).groups.live.expectancy, 1.55));
+  t('CSV quotes', csv.length === 2 && csv[0].reason === 'broke high, volume 2x' && csv[0].r_multiple === '1.55');
+  t('CSV works with analyze', near(analyze(csv).groups.live.expectancy, 1.55));
   // input checks name the row and field
-  t('r_multiple เป็นข้อความ', throwsWith(() => analyze([{ r_multiple: 'abc' }]), 'r_multiple'));
-  t('pnl_baht ผิด', throwsWith(() => analyze([{ r_multiple: 1, pnl_baht: 'x' }]), 'pnl_baht'));
-  t('ไม่มีรายการ', throwsWith(() => analyze([]), 'อย่างน้อย 1'));
-  t('capital ผิด', throwsWith(() => analyze([{ r_multiple: 1 }], -5), 'capital'));
-  t('ปิดแล้ว 0 รายการ', throwsWith(() => analyze([{ r_multiple: '' }]), 'ไม่มีรายการที่ปิดแล้ว'));
-  console.log(`self-test ${ok}/${ok + bad} ผ่าน`);
+  t('r_multiple is text', throwsWith(() => analyze([{ r_multiple: 'abc' }]), 'r_multiple'));
+  t('bad pnl_baht', throwsWith(() => analyze([{ r_multiple: 1, pnl_baht: 'x' }]), 'pnl_baht'));
+  t('no trades', throwsWith(() => analyze([]), 'at least 1'));
+  t('bad capital', throwsWith(() => analyze([{ r_multiple: 1 }], -5), 'capital'));
+  t('0 closed trades', throwsWith(() => analyze([{ r_multiple: '' }]), 'no closed trades'));
+  console.log(`self-test ${ok}/${ok + bad} passed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -204,7 +204,7 @@ if (args.includes('--self-test')) selfTest();
 else {
   const capIdx = args.indexOf('--capital');
   const file = args.find((a, i) => !a.startsWith('--') && (capIdx < 0 || i !== capIdx + 1));
-  if (!file) { console.error('ใช้: node trade-stats.mjs <ไฟล์.json|ไฟล์.csv> [--capital 100000] [--json] | --self-test'); process.exit(2); }
+  if (!file) { console.error('usage: node trade-stats.mjs <file.json|file.csv> [--capital 100000] [--json] | --self-test'); process.exit(2); }
   try {
     const text = readFileSync(file, 'utf8');
     const data = file.toLowerCase().endsWith('.csv') ? parseCsv(text) : JSON.parse(text);
@@ -213,7 +213,7 @@ else {
     const r = analyze(trades, capital);
     console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(r));
   } catch (e) {
-    console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+    console.error(`error: ${e instanceof SyntaxError ? `file ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
     process.exit(1);
   }
 }

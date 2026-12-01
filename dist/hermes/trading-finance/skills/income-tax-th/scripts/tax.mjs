@@ -13,27 +13,27 @@ const KNOWN = new Set([...Object.keys(RATES.caps), ...GROUP, 'donation', 'donati
 
 const num = (v, label, { min = 0, strict = false, max } = {}) => {
   if (typeof v !== 'number' || !Number.isFinite(v) || (strict ? v <= min : v < min) || (max !== undefined && v >= max))
-    throw new Error(`ช่อง ${label} ต้องเป็นตัวเลข${strict ? 'มากกว่า' : 'ตั้งแต่'} ${min}${max !== undefined ? ` และน้อยกว่า ${max}` : ''} (ได้ ${JSON.stringify(v)})`);
+    throw new Error(`field ${label} must be a number ${strict ? 'greater than' : 'at least'} ${min}${max !== undefined ? ` and less than ${max}` : ''} (got ${JSON.stringify(v)})`);
 };
 
 // Throws a Thai message naming the bad field; returns the input with defaults filled.
 export function validate(input) {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('ไฟล์ต้องเป็นอ็อบเจกต์ JSON');
-  num(input.salary, 'salary (เงินได้ 40(1)+40(2) ทั้งปี)');
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('the file must be a JSON object');
+  num(input.salary, 'salary (income under sections 40(1)+40(2), full year)');
   const x = { otherIncome: 0, otherExpense: 0, deductions: {}, buy: {}, blockSize: RATES.block_size, ...input };
   num(x.otherIncome, 'otherIncome');
   num(x.otherExpense, 'otherExpense');
-  if (x.otherExpense > x.otherIncome) throw new Error(`ช่อง otherExpense (${x.otherExpense}) มากกว่า otherIncome (${x.otherIncome}) · ค่าใช้จ่ายหักได้ไม่เกินเงินได้`);
+  if (x.otherExpense > x.otherIncome) throw new Error(`field otherExpense (${x.otherExpense}) is greater than otherIncome (${x.otherIncome}) · deductible expenses cannot exceed the income`);
   num(x.blockSize, 'blockSize', { strict: true });
   for (const part of ['deductions', 'buy']) {
-    if (!x[part] || typeof x[part] !== 'object' || Array.isArray(x[part])) throw new Error(`ช่อง ${part} ต้องเป็นอ็อบเจกต์ {"ชื่อ": จำนวนบาท}`);
+    if (!x[part] || typeof x[part] !== 'object' || Array.isArray(x[part])) throw new Error(`field ${part} must be an object {"name": amount in baht}`);
     for (const [k, v] of Object.entries(x[part])) {
-      if (k === 'personal') throw new Error(`ช่อง ${part}.personal ไม่ต้องใส่ · สคริปต์หักส่วนตัว ${RATES.personal.amount} ให้เอง · ลบช่องนี้ออก`);
+      if (k === 'personal') throw new Error(`field ${part}.personal is not needed · the script deducts the personal allowance ${RATES.personal.amount} itself · remove this field`);
       num(v, `${part}.${k}`);
     }
   }
   if (x.dividends !== undefined) {
-    num(x.dividends?.amount, 'dividends.amount (ปันผลหุ้นไทยทั้งปี ก่อนหักภาษี)');
+    num(x.dividends?.amount, 'dividends.amount (Thai share dividends, full year, before tax)');
     x.dividends = { corporateRatePct: RATES.dividend.default_corporate_rate_pct, ...x.dividends };
     num(x.dividends.corporateRatePct, 'dividends.corporateRatePct', { max: 100 });
   }
@@ -177,51 +177,51 @@ export function report(r) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const near = (a, b, tol = 0.5) => Math.abs(a - b) < tol;
   // rate table edges, by hand from deductions-2569.md lines 14-23
-  t('ภาษี 0', taxOf(0) === 0 && marginalRate(0) === 0);
-  t('ภาษี 150,000 = 0', taxOf(150000) === 0);
-  t('ขอบ 300,000 = 7,500 ขั้น 5%', taxOf(300000) === 7500 && marginalRate(300000) === 5);
-  t('300,001 ขึ้นขั้น 10%', near(taxOf(300001), 7500.1, 0.01) && marginalRate(300001) === 10);
-  t('ขอบ 5,000,000 = 1,265,000', taxOf(5000000) === 1265000 && marginalRate(5000000) === 30);
-  t('6,000,000 = 1,615,000 ขั้น 35%', taxOf(6000000) === 1615000 && marginalRate(6000000) === 35);
+  t('tax 0', taxOf(0) === 0 && marginalRate(0) === 0);
+  t('tax on 150,000 = 0', taxOf(150000) === 0);
+  t('edge 300,000 = 7,500, 5% bracket', taxOf(300000) === 7500 && marginalRate(300000) === 5);
+  t('300,001 moves to the 10% bracket', near(taxOf(300001), 7500.1, 0.01) && marginalRate(300001) === 10);
+  t('edge 5,000,000 = 1,265,000', taxOf(5000000) === 1265000 && marginalRate(5000000) === 30);
+  t('6,000,000 = 1,615,000, 35% bracket', taxOf(6000000) === 1615000 && marginalRate(6000000) === 35);
   // SKILL.md worked example: 478,500 -> 25,350; 378,500 -> 15,350; saved 10,000
   const ex = { salary: 720000, deductions: { socialSecurity: 10500, pvd: 36000, lifeInsurance: 20000, ownHealth: 15000 }, buy: { rmf: 50000, thaiesg: 50000 } };
   let r = plan(ex);
-  t('ตัวอย่าง SKILL ก่อน 478,500 / 25,350', r.before.net === 478500 && near(r.before.tax, 25350));
-  t('ตัวอย่าง SKILL หลัง 378,500 / 15,350', r.after.net === 378500 && near(r.after.tax, 15350));
-  t('ตัวอย่าง SKILL ประหยัด 10,000 อัตรา 10%', near(r.saved, 10000) && r.before.rate === 10);
+  t('SKILL example before 478,500 / 25,350', r.before.net === 478500 && near(r.before.tax, 25350));
+  t('SKILL example after 378,500 / 15,350', r.after.net === 378500 && near(r.after.tax, 15350));
+  t('SKILL example saves 10,000 at 10%', near(r.saved, 10000) && r.before.rate === 10);
   // room: RMF 30% x 720,000 = 216,000 - 50,000 = 166,000 (group left 500,000 - 86,000 = 414,000); ThaiESG 216,000 - 50,000
-  t('ห้อง RMF 166,000 ThaiESG 166,000 วงเงินรวม 414,000', r.room.rmf === 166000 && r.room.thaiesg === 166000 && r.room.retirementGroup === 414000);
+  t('room RMF 166,000 ThaiESG 166,000 group limit 414,000', r.room.rmf === 166000 && r.room.thaiesg === 166000 && r.room.retirementGroup === 414000);
   // knapsack example in SKILL.md: net 800,000 -> blocks 10,000 then 7,500
   r = plan({ salary: 960000, deductions: {} });
   t('net 800,000', r.before.net === 800000);
-  t('ก้อน knapsack 10,000 · 7,500 · 7,500', r.blocks[0] === 10000 && r.blocks[1] === 7500 && r.blocks[2] === 7500);
+  t('knapsack blocks 10,000 · 7,500 · 7,500', r.blocks[0] === 10000 && r.blocks[1] === 7500 && r.blocks[2] === 7500);
   // income 0
   r = plan({ salary: 0 });
-  t('รายได้ 0 ภาษี 0 ไม่มีก้อน', r.before.net === 0 && r.before.tax === 0 && r.blocks.length === 0 && r.saved === 0);
+  t('income 0, tax 0, no blocks', r.before.net === 0 && r.before.tax === 0 && r.blocks.length === 0 && r.saved === 0);
   // caps: ThaiESG 30% of 400,000 = 120,000; 500,000 combined cap
   r = plan({ salary: 400000, buy: { thaiesg: 200000 } });
-  t('ThaiESG ตัดที่ 30%', r.after.amt.thaiesg === 120000 && r.warnings.some((w) => w.includes('thaiesg')));
+  t('ThaiESG capped at 30%', r.after.amt.thaiesg === 120000 && r.warnings.some((w) => w.includes('thaiesg')));
   r = plan({ salary: 5000000, deductions: { pvd: 300000, pensionInsurance: 200000 }, buy: { rmf: 100000 } });
-  t('วงเงินรวม 500,000', r.after.groupSum === 600000 && r.room.retirementGroup === 0 && r.room.rmf === 0 && near(r.saved, 0));
+  t('group limit 500,000', r.after.groupSum === 600000 && r.room.retirementGroup === 0 && r.room.rmf === 0 && near(r.saved, 0));
   // tax-basics-th worked example: net 350,000, dividends 40,000 -> include better by 9,000
   r = plan({ salary: 510000, dividends: { amount: 40000 } });
-  t('ปันผล ตัวอย่าง tax-basics-th', r.after.net === 350000 && near(r.dividends.credit, 10000) && r.dividends.better === 'include' && near(r.dividends.gap, 9000));
+  t('dividend: tax-basics-th example', r.after.net === 350000 && near(r.dividends.credit, 10000) && r.dividends.better === 'include' && near(r.dividends.gap, 9000));
   // at a 35% band keep dividends final
   r = plan({ salary: 8000000, dividends: { amount: 100000 } });
-  t('ขั้น 35% ไม่รวมดีกว่า', r.dividends.better === 'final');
+  t('35% bracket: not including is better', r.dividends.better === 'final');
   // bad input names the field
   const throwsWith = (inp, word) => { try { plan(inp); return false; } catch (e) { return e.message.includes(word); } };
-  t('ไม่มี salary', throwsWith({}, 'salary'));
-  t('salary ติดลบ', throwsWith({ salary: -1 }, 'salary'));
-  t('salary ข้อความ', throwsWith({ salary: '720000' }, 'salary'));
-  t('buy ค่าผิด', throwsWith({ salary: 1, buy: { rmf: 'x' } }, 'buy.rmf'));
-  t('ใส่ personal ซ้ำ', throwsWith({ salary: 1, deductions: { personal: 60000 } }, 'personal'));
+  t('missing salary', throwsWith({}, 'salary'));
+  t('negative salary', throwsWith({ salary: -1 }, 'salary'));
+  t('salary is text', throwsWith({ salary: '720000' }, 'salary'));
+  t('buy bad value', throwsWith({ salary: 1, buy: { rmf: 'x' } }, 'buy.rmf'));
+  t('personal given twice', throwsWith({ salary: 1, deductions: { personal: 60000 } }, 'personal'));
   t('corporateRatePct 100', throwsWith({ salary: 1, dividends: { amount: 1, corporateRatePct: 100 } }, 'corporateRatePct'));
-  t('otherExpense เกิน', throwsWith({ salary: 1, otherIncome: 10, otherExpense: 20 }, 'otherExpense'));
-  console.log(`self-test: ${ok} ผ่าน ${bad} ล้ม`);
+  t('otherExpense too high', throwsWith({ salary: 1, otherIncome: 10, otherExpense: 20 }, 'otherExpense'));
+  console.log(`self-test: ${ok} passed ${bad} failed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -229,12 +229,12 @@ const args = process.argv.slice(2);
 if (args.includes('--self-test')) selfTest();
 else {
   const file = args.find((a) => !a.startsWith('--'));
-  if (!file) { console.error('ใช้: node tax.mjs <ไฟล์.json> [--json] | --self-test'); process.exit(2); }
+  if (!file) { console.error('usage: node tax.mjs <file.json> [--json] | --self-test'); process.exit(2); }
   try {
     const r = plan(JSON.parse(readFileSync(file, 'utf8')));
     console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(r));
   } catch (e) {
-    console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+    console.error(`error: ${e instanceof SyntaxError ? `file ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
     process.exit(1);
   }
 }

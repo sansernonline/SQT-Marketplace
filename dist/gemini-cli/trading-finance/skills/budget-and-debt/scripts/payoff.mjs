@@ -12,11 +12,11 @@ const MAX_MONTHS = 1200;
 // Throws a Thai message naming the bad field; returns warnings (list of strings).
 export function validate(input) {
   const num = (v, label, min, strict) => {
-    if (typeof v !== 'number' || !Number.isFinite(v) || (strict ? v <= min : v < min)) throw new Error(`ช่อง ${label} ต้องเป็นตัวเลข${strict ? 'มากกว่า' : 'ตั้งแต่'} ${min} (ได้ ${JSON.stringify(v)})`);
+    if (typeof v !== 'number' || !Number.isFinite(v) || (strict ? v <= min : v < min)) throw new Error(`field ${label} must be a number ${strict ? 'greater than' : 'at least'} ${min} (got ${JSON.stringify(v)})`);
   };
-  if (!input || typeof input !== 'object') throw new Error('ไฟล์ต้องเป็นอ็อบเจกต์ JSON');
+  if (!input || typeof input !== 'object') throw new Error('the file must be a JSON object');
   num(input.budget, 'budget', 0, true);
-  if (!Array.isArray(input.debts) || input.debts.length === 0) throw new Error('ช่อง debts ต้องเป็นรายการหนี้อย่างน้อย 1 ก้อน');
+  if (!Array.isArray(input.debts) || input.debts.length === 0) throw new Error('field debts must be a list with at least 1 debt');
   const warnings = [];
   input.debts.forEach((d, i) => {
     const n = d?.name ?? `ก้อนที่ ${i + 1}`;
@@ -24,16 +24,16 @@ export function validate(input) {
     num(d?.rate, `debts[${i}].rate (${n})`, 0, false);
     if (d?.minPct !== undefined) {
       num(d.minPct, `debts[${i}].minPct (${n})`, 0, true);
-      if (d.minPct > 100) throw new Error(`ช่อง debts[${i}].minPct (${n}) เป็น % ของยอด ต้องไม่เกิน 100 (ได้ ${d.minPct})`);
+      if (d.minPct > 100) throw new Error(`field debts[${i}].minPct (${n}) is a % of the balance and must be at most 100 (got ${d.minPct})`);
       if (d.minFloor !== undefined) num(d.minFloor, `debts[${i}].minFloor (${n})`, 0, false);
-      if (d.min !== undefined) throw new Error(`debts[${i}] (${n}) ใส่ได้อย่างใดอย่างหนึ่ง: min (บาทคงที่) หรือ minPct (% ของยอด) · ลบช่องหนึ่งออก`);
-    } else num(d?.min, `debts[${i}].min (${n}) หรือ minPct`, 0, false);
+      if (d.min !== undefined) throw new Error(`debts[${i}] (${n}): give either min (fixed baht) or minPct (% of the balance), not both · remove one of them`);
+    } else num(d?.min, `debts[${i}].min (${n}) or minPct`, 0, false);
     if (d.rate > 0 && d.rate < 1) warnings.push(`${n}: rate ${d.rate} น้อยกว่า 1 · rate เป็น % ต่อปี (ใส่ 24 ไม่ใช่ 0.24) · ตรวจว่าไม่ได้ใส่เป็นทศนิยม`);
   });
   const seen = new Set();
   input.debts.forEach((d, i) => {
     const n = d.name ?? `ก้อนที่ ${i + 1}`;
-    if (seen.has(n)) throw new Error(`ชื่อหนี้ "${n}" ซ้ำ · ตารางจะทับกันจนหายไป 1 ก้อน · ตั้งชื่อให้ต่างกัน เช่น "${n} (2)"`);
+    if (seen.has(n)) throw new Error(`debt name "${n}" is duplicate · the table would overwrite one debt · give distinct names, e.g. "${n} (2)"`);
     seen.add(n);
   });
   return warnings;
@@ -45,7 +45,7 @@ const minDue = (d) => Math.min(d.bal, d.minPct === undefined ? d.min : Math.max(
 function simulate(input, order) {
   const debts = input.debts.map((d, i) => ({ ...d, name: d.name ?? `ก้อนที่ ${i + 1}`, bal: d.balance, paidMonth: null }));
   const minTotal = debts.reduce((s, d) => s + minDue(d), 0);
-  if (input.budget < minTotal) throw new Error(`งบ ${input.budget} น้อยกว่าผลรวมขั้นต่ำ ${minTotal}`);
+  if (input.budget < minTotal) throw new Error(`budget ${input.budget} is less than the sum of the minimum payments ${minTotal}`);
   let interest = 0;
   let month = 0;
   while (debts.some((d) => d.bal > 0.005) && month < MAX_MONTHS) {
@@ -64,7 +64,7 @@ function simulate(input, order) {
       pool -= p;
     }
     // minPct minimums are charged after interest, so they can exceed the budget even when the opening check passed
-    if (pool < -0.005) throw new Error(`งบ ${input.budget} ไม่พอจ่ายขั้นต่ำเดือนที่ ${month} (${Math.round(input.budget - pool)} รวมดอกเบี้ยเดือนนั้น) · เพิ่มงบ`);
+    if (pool < -0.005) throw new Error(`budget ${input.budget} is not enough for the minimum payments in month ${month} (${Math.round(input.budget - pool)} including that month's interest) · raise the budget`);
     const live = debts.filter((d) => d.bal > 0.005).sort(order);
     for (const d of live) {
       const p = Math.min(pool, d.bal);
@@ -125,69 +125,69 @@ export function report(input, r) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const near = (a, b) => Math.abs(a - b) < 0.01;
-  // 1 ก้อน ดอก 0% 12,000 จ่ายเดือนละ 1,000 = 12 เดือน ดอกเบี้ย 0
+  // 1 debt, 0% interest, 12,000 paying 1,000 a month = 12 months, interest 0
   let r = compare({ budget: 1000, debts: [{ name: 'A', balance: 12000, rate: 0, min: 500 }] });
-  t('0% 12 เดือน', r.avalanche.months === 12 && r.snowball.months === 12);
-  t('0% ไม่มีดอก', near(r.avalanche.interest, 0));
-  // 1 ก้อน 1,000 ดอก 12%/ปี = 10 บาท/เดือน จ่าย 1,010 ปิดเดือนแรก ดอกรวม 10
+  t('0% 12 months', r.avalanche.months === 12 && r.snowball.months === 12);
+  t('0% no interest', near(r.avalanche.interest, 0));
+  // 1 debt of 1,000 at 12%/year = 10 baht/month, paying 1,010 closes it in month 1, total interest 10
   r = compare({ budget: 1010, debts: [{ name: 'A', balance: 1000, rate: 12, min: 100 }] });
-  t('12% ปิดเดือน 1', r.avalanche.months === 1);
-  t('12% ดอก 10', near(r.avalanche.interest, 10));
-  // 2 ก้อน ดอก 0% รวม 3,000 งบ 1,000 = 3 เดือน ทั้งสองวิธี ส่วนต่าง 0
+  t('12% closes in month 1', r.avalanche.months === 1);
+  t('12% interest 10', near(r.avalanche.interest, 10));
+  // 2 debts at 0%, total 3,000, budget 1,000 = 3 months for both methods, gap 0
   r = compare({ budget: 1000, debts: [{ name: 'A', balance: 1000, rate: 0, min: 100 }, { name: 'B', balance: 2000, rate: 0, min: 100 }] });
-  t('2 ก้อน 0%', r.avalanche.months === 3 && r.snowball.months === 3 && near(r.interestGap, 0));
-  // ก้อนเล็กดอกต่ำ + ก้อนใหญ่ดอกสูง: avalanche ต้องดอกน้อยกว่า snowball และ snowball ปิดก้อนเล็กก่อน
+  t('2 debts at 0%', r.avalanche.months === 3 && r.snowball.months === 3 && near(r.interestGap, 0));
+  // small low-rate debt + large high-rate debt: avalanche must pay less interest than snowball, and snowball closes the small debt first
   r = compare({ budget: 1500, debts: [{ name: 'เล็ก', balance: 1000, rate: 5, min: 50 }, { name: 'ใหญ่', balance: 20000, rate: 24, min: 400 }] });
-  t('avalanche ดอกน้อยกว่า', r.interestGap > 0);
-  t('snowball ปิดก้อนเล็กก่อน', r.snowball.paid['เล็ก'] < r.avalanche.paid['เล็ก']);
-  // งบต่ำกว่าขั้นต่ำต้อง error
+  t('avalanche pays less interest', r.interestGap > 0);
+  t('snowball closes the small debt first', r.snowball.paid['เล็ก'] < r.avalanche.paid['เล็ก']);
+  // a budget below the minimums must throw
   let threw = false;
   try { compare({ budget: 100, debts: [{ name: 'A', balance: 1000, rate: 0, min: 500 }] }); } catch { threw = true; }
-  t('งบต่ำกว่าขั้นต่ำ error', threw);
+  t('budget below minimums error', threw);
   // minimums decide the closing order: A 600 min 300, B 1,400 min 200, budget 700, 0% -> A clears month 2, all clear month 3
   r = compare({ budget: 700, debts: [{ name: 'A', balance: 600, rate: 0, min: 300 }, { name: 'B', balance: 1400, rate: 0, min: 200 }] });
-  t('ขั้นต่ำมีผลต่อลำดับ', r.avalanche.paid.A === 2 && r.avalanche.months === 3 && r.snowball.paid.A === 2);
+  t('minimums affect the order', r.avalanche.paid.A === 2 && r.avalanche.months === 3 && r.snowball.paid.A === 2);
   // by hand: budget 1,100 · A 1,000 at 12% min 100 · B 1,000 at 0% min 100 -> interest avalanche 10.10 / snowball 19.10, gap 9.00, 2 months each
   r = compare({ budget: 1100, debts: [{ name: 'A', balance: 1000, rate: 12, min: 100 }, { name: 'B', balance: 1000, rate: 0, min: 100 }] });
-  t('คิดมือ 2 ก้อน', near(r.avalanche.interest, 10.1) && near(r.snowball.interest, 19.1) && near(r.interestGap, 9) && r.avalanche.months === 2 && r.snowball.months === 2);
+  t('hand calculation, 2 debts', near(r.avalanche.interest, 10.1) && near(r.snowball.interest, 19.1) && near(r.interestGap, 9) && r.avalanche.months === 2 && r.snowball.months === 2);
   // never clears: interest 2,000 a month > budget 1,000
   const stuck = { budget: 1000, debts: [{ name: 'A', balance: 100000, rate: 24, min: 500 }] };
   r = compare(stuck);
   const txt = report(stuck, r);
-  t('ไม่หมด months null', r.avalanche.months === null && r.snowball.months === null);
-  t('ไม่หมด ข้อความ', txt.includes('ปลดไม่หมด') && !txt.includes('หมดพร้อมกัน') && !txt.includes('ประหยัดกว่า'));
-  // snowball finishes sooner than avalanche -> say "ช้ากว่า", never "หมดพร้อมกัน"
+  t('not paid off: months null', r.avalanche.months === null && r.snowball.months === null);
+  t('not paid off: text', txt.includes('ปลดไม่หมด') && !txt.includes('หมดพร้อมกัน') && !txt.includes('ประหยัดกว่า'));
+  // snowball finishes sooner than avalanche -> say "ช้ากว่า" (slower), never "หมดพร้อมกัน" (finish together)
   const fake = { avalanche: { months: 10, interest: 100, paid: { A: 10 } }, snowball: { months: 8, interest: 90, paid: { A: 8 } }, interestGap: -10, warnings: [] };
   const t2 = report({ budget: 1 }, fake);
-  t('ติดลบเขียนตามจริง', t2.includes('ช้ากว่า snowball 2 เดือน') && t2.includes('จ่ายดอกเบี้ยมากกว่า snowball 10') && !t2.includes('หมดพร้อมกัน'));
+  t('negative gap is written as it is', t2.includes('ช้ากว่า snowball 2 เดือน') && t2.includes('จ่ายดอกเบี้ยมากกว่า snowball 10') && !t2.includes('หมดพร้อมกัน'));
   // input checks name the field
   const throwsWith = (inp, word) => { try { compare(inp); return false; } catch (e) { return e.message.includes(word); } };
   const D = { name: 'A', balance: 1000, rate: 10, min: 50 };
   t('budget NaN', throwsWith({ budget: NaN, debts: [D] }, 'budget'));
-  t('budget ติดลบ/0', throwsWith({ budget: 0, debts: [D] }, 'budget'));
-  t('ไม่มี min', throwsWith({ budget: 500, debts: [{ name: 'A', balance: 1000, rate: 10 }] }, 'min'));
-  t('balance เป็นข้อความ', throwsWith({ budget: 500, debts: [{ ...D, balance: '1000' }] }, 'balance'));
-  t('ไม่มี debts', throwsWith({ budget: 500, debts: [] }, 'debts'));
-  t('ชื่อซ้ำ error', throwsWith({ budget: 5000, debts: [D, { ...D }] }, 'ซ้ำ'));
+  t('budget negative/0', throwsWith({ budget: 0, debts: [D] }, 'budget'));
+  t('missing min', throwsWith({ budget: 500, debts: [{ name: 'A', balance: 1000, rate: 10 }] }, 'min'));
+  t('balance is text', throwsWith({ budget: 500, debts: [{ ...D, balance: '1000' }] }, 'balance'));
+  t('missing debts', throwsWith({ budget: 500, debts: [] }, 'debts'));
+  t('duplicate name error', throwsWith({ budget: 5000, debts: [D, { ...D }] }, 'duplicate'));
   // minPct by hand: 10,000 at 12%/yr, 8% min, budget 800 -> month 1 interest 100, min 808 > budget 800 -> error
-  t('minPct งบไม่พอขั้นต่ำ error', throwsWith({ budget: 800, debts: [{ name: 'บัตร', balance: 10000, rate: 12, minPct: 8 }] }, 'ขั้นต่ำ'));
+  t('minPct budget below minimums error', throwsWith({ budget: 800, debts: [{ name: 'บัตร', balance: 10000, rate: 12, minPct: 8 }] }, 'minimum'));
   // 2 debts at 0%: A 1,000 min 10% floor 0, B 1,000 fixed 100, budget 300 -> snowball/avalanche tie-break by balance; minimum of A falls with balance
   r = compare({ budget: 300, debts: [{ name: 'A', balance: 1000, rate: 0, minPct: 10 }, { name: 'B', balance: 1000, rate: 0, min: 100 }] });
-  t('minPct 0% รวม 2,000 งบ 300 = 7 เดือน', r.avalanche.months === 7 && near(r.avalanche.interest, 0));
+  t('minPct 0% total 2,000 budget 300 = 7 months', r.avalanche.months === 7 && near(r.avalanche.interest, 0));
   // floor: 1,000 at 0%, 5% min floor 300, budget 300 -> pays 300 a month -> 4 months (300,300,300,100)
   r = compare({ budget: 300, debts: [{ name: 'A', balance: 1000, rate: 0, minPct: 5, minFloor: 300 }] });
   t('minFloor', r.avalanche.months === 4);
-  t('min กับ minPct พร้อมกัน error', throwsWith({ budget: 500, debts: [{ ...D, minPct: 8 }] }, 'อย่างใดอย่างหนึ่ง'));
-  t('rate < 1 เตือน', compare({ budget: 500, debts: [{ ...D, rate: 0.24 }] }).warnings.length === 1);
+  t('min and minPct together error', throwsWith({ budget: 500, debts: [{ ...D, minPct: 8 }] }, 'either min'));
+  t('rate < 1 warns', compare({ budget: 500, debts: [{ ...D, rate: 0.24 }] }).warnings.length === 1);
   const dup = (debts) => { try { compare({ budget: 5000, debts }); return null; } catch (e) { return e.message; } };
   const nm = { balance: 1000, rate: 10, min: 100 };
   const dupMsg = dup([{ ...nm }, { ...nm, name: 'ก้อนที่ 1' }]);
-  t('ชื่อสำรอง ก้อนที่ 1 ชนชื่อจริง = ซ้ำ ไม่ขึ้น undefined', dupMsg !== null && dupMsg.includes('ก้อนที่ 1') && !dupMsg.includes('undefined'));
-  t('ไม่มีชื่อ 2 ก้อน ไม่ถือว่าซ้ำ', dup([{ ...nm }, { ...nm }]) === null);
-  t('ไม่มีชื่อ 1 ก้อน ผ่านและใช้ชื่อสำรอง', Object.keys(compare({ budget: 5000, debts: [{ ...nm }, { ...nm, name: 'B' }] }).avalanche.paid).join() === 'ก้อนที่ 1,B');
-  console.log(`self-test: ${ok} ผ่าน ${bad} ล้ม`);
+  t('fallback name ก้อนที่ 1 clashing with a real name = duplicate, no undefined', dupMsg !== null && dupMsg.includes('ก้อนที่ 1') && !dupMsg.includes('undefined'));
+  t('2 unnamed debts are not duplicates', dup([{ ...nm }, { ...nm }]) === null);
+  t('1 unnamed debt passes and uses the fallback name', Object.keys(compare({ budget: 5000, debts: [{ ...nm }, { ...nm, name: 'B' }] }).avalanche.paid).join() === 'ก้อนที่ 1,B');
+  console.log(`self-test: ${ok} passed ${bad} failed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -195,13 +195,13 @@ const args = process.argv.slice(2);
 if (args.includes('--self-test')) selfTest();
 else {
   const file = args.find((a) => !a.startsWith('--'));
-  if (!file) { console.error('ใช้: node payoff.mjs <ไฟล์.json> [--json] | --self-test'); process.exit(2); }
+  if (!file) { console.error('usage: node payoff.mjs <file.json> [--json] | --self-test'); process.exit(2); }
   try {
     const input = JSON.parse(readFileSync(file, 'utf8'));
     const r = compare(input);
     console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(input, r));
   } catch (e) {
-    console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+    console.error(`error: ${e instanceof SyntaxError ? `file ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
     process.exit(1);
   }
 }

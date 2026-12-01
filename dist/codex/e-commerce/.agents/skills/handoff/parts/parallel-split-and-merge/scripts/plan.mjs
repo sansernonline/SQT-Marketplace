@@ -1,25 +1,25 @@
 #!/usr/bin/env node
-// node plan.mjs <plan.json> [--agents N] [--log <โฟลเดอร์ log>] [--mermaid] [--html <ไฟล์>] [--actual] [--json]
-//   วางแผนกราฟงาน: rank · สายวิกฤต · จำนวนลูกทีม · ลำดับปล่อย · รูป DAG และ Gantt (plan-draw.mjs) · เทียบงานจริงจาก log (plan-actual.mjs)
+// node plan.mjs <plan.json> [--agents N] [--log <log folder>] [--mermaid] [--html <file>] [--actual] [--json]
+//   Plan the task graph: rank · critical path · number of sub-agents · release order · DAG and Gantt drawings (plan-draw.mjs) · compare with actual work from the log (plan-actual.mjs)
 // node plan.mjs --self-test
 // plan.json: { "name": "...", "max_agents": 6, "tasks": [{ "id": "a", "title": "...", "size": 20, "needs": [], "owns": ["src/db.ts"], "solo": false, "step": "code" }] }
-// size = token รวมโดยประมาณ หน่วยพัน (k) หรือป้าย S/M/L · รับรูปแบบของ lab ด้วย (depends_on · exclusive · ไฟล์เป็น array) · ไม่ใช้ library ภายนอก ไม่ใช้ token
+// size = estimated total tokens in thousands (k) or an S/M/L label · also accepts the lab format (depends_on · exclusive · files as an array) · no external library, uses no tokens
 import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const WORKFLOW_AT = 8; // พร้อมกันเกินนี้ต้องเสนอ dynamic workflow ให้ผู้ใช้เริ่ม (parallel-split-and-merge)
-const WORTH_PARALLEL = 1.3; // ขนานแล้วเร็วขึ้นไม่ถึงเท่านี้ ใช้ตัวเดียว เพราะลูกทีมทุกตัวต้องอ่านบริบทใหม่ (ค่าตั้งเอง ยังไม่ได้วัด)
+const WORKFLOW_AT = 8; // above this many at once, offer the user a dynamic workflow to start (parallel-split-and-merge)
+const WORTH_PARALLEL = 1.3; // if parallel is faster by less than this, use one agent, because every sub-agent must re-read the context (own setting, not measured)
 
-// ขนาดแบบป้าย (S/M/L) → token หน่วยพัน · ค่าตั้งเอง ยังไม่ได้วัด · เปลี่ยนได้ด้วยช่อง "sizes" ใน plan.json และค่า k จาก log ปรับต่อ
+// label sizes (S/M/L) → tokens in thousands · own setting, not measured · override with the "sizes" field in plan.json, and the k value from the log adjusts it further
 export const DEFAULT_SIZES = { S: 20, M: 50, L: 100 };
 
 const isList = (x) => x === undefined || (Array.isArray(x) && x.every((v) => typeof v === "string"));
 
-// คิวของโหมด deep research (templates/research-queue.json) → ชิ้นงาน · คำถามเป็นชื่อ · ไฟล์ผลเป็นไฟล์ที่ชิ้นนั้นเป็นเจ้าของ
+// deep research mode queue (templates/research-queue.json) → tasks · the question is the title · the result file is the file that task owns (queue keys stay Thai: they are the template's keys)
 const fromQueue = (q) => ({ name: q["งาน"], max_agents: q["ลูกทีมสูงสุด"], tasks: q["ข้อย่อย"].map((x) => (x && typeof x === "object"
   ? { id: x.id, title: x["คำถาม"], depends_on: x.depends_on, size: x["ขนาด"], owns: x["ไฟล์ผล"] ? [x["ไฟล์ผล"]] : undefined } : x)) });
 
-// รับรูปแบบของ lab ด้วย: ไฟล์เป็น array เปล่า · depends_on แทน needs · exclusive แทน solo · ขนาดเป็นป้าย S/M/L · และไฟล์คิวของ deep research
+// also accepts the lab format: files as an empty array · depends_on instead of needs · exclusive instead of solo · size as an S/M/L label · and the deep research queue file
 export function adapt(raw) {
   if (!raw || typeof raw !== "object") return { tasks: null };
   const plan = Array.isArray(raw) ? { tasks: raw } : Array.isArray(raw["ข้อย่อย"]) ? fromQueue(raw) : { ...raw };
@@ -34,7 +34,7 @@ export function adapt(raw) {
   return plan;
 }
 
-// ตัด id และไฟล์ที่ใส่ซ้ำในชิ้นเดียวกัน · ไม่งั้น needs ซ้ำถูกนับเป็นกราฟวน และ owns ซ้ำฟ้องว่าชนกับตัวเอง
+// drop ids and files repeated within one task · otherwise a repeated needs is counted as a cycle and a repeated owns is reported as clashing with itself
 export function normalize(raw) {
   const plan = adapt(raw);
   return { ...plan, tasks: plan.tasks.map((t) => ({ ...t, needs: [...new Set(t.needs ?? [])], owns: [...new Set(t.owns ?? [])] })) };
@@ -42,49 +42,49 @@ export function normalize(raw) {
 
 export function validate(raw) {
   const plan = adapt(raw);
-  if (!Array.isArray(plan?.tasks)) return ["tasks ต้องเป็นรายการ (array) ของชิ้นงาน"];
+  if (!Array.isArray(plan?.tasks)) return ["tasks must be a list (array) of tasks"];
   const bad = plan.tasks.flatMap((t, i) => (t && typeof t === "object" && !Array.isArray(t)
-    ? [!isList(t.needs) && `${t.id ?? `ชิ้นที่ ${i + 1}`}: needs ต้องเป็นรายการ id`, !isList(t.owns) && `${t.id ?? `ชิ้นที่ ${i + 1}`}: owns ต้องเป็นรายการ path`].filter(Boolean)
-    : [`ชิ้นที่ ${i + 1} ต้องเป็น object`]));
+    ? [!isList(t.needs) && `${t.id ?? `task ${i + 1}`}: needs must be a list of ids`, !isList(t.owns) && `${t.id ?? `task ${i + 1}`}: owns must be a list of paths`].filter(Boolean)
+    : [`task ${i + 1} must be an object`]));
   if (bad.length) return bad;
   const { tasks } = normalize(plan), errors = [], ids = new Set();
-  if (!tasks.length) errors.push("ไม่มีชิ้นงานใน tasks");
+  if (!tasks.length) errors.push("no tasks in tasks");
   for (const t of tasks) {
-    if (!t.id) errors.push(`ชิ้นที่ไม่มี id: ${JSON.stringify(t).slice(0, 60)}`);
-    else if (ids.has(t.id)) errors.push(`id ซ้ำ: ${t.id}`);
+    if (!t.id) errors.push(`task without an id: ${JSON.stringify(t).slice(0, 60)}`);
+    else if (ids.has(t.id)) errors.push(`duplicate id: ${t.id}`);
     ids.add(t.id);
-    if (typeof t.size === "string") errors.push(`${t.id}: ขนาด "${t.size}" ไม่รู้จัก ใช้ตัวเลข หรือ ${Object.keys({ ...DEFAULT_SIZES, ...(plan.sizes ?? {}) }).join("/")}`);
-    else if (!(t.size > 0)) errors.push(`${t.id}: size ต้องมากกว่า 0`);
+    if (typeof t.size === "string") errors.push(`${t.id}: size "${t.size}" not recognised, use a number or ${Object.keys({ ...DEFAULT_SIZES, ...(plan.sizes ?? {}) }).join("/")}`);
+    else if (!(t.size > 0)) errors.push(`${t.id}: size must be greater than 0`);
   }
-  for (const t of tasks) for (const n of t.needs ?? []) if (!ids.has(n)) errors.push(`${t.id}: รอชิ้น ${n} ที่ไม่มีอยู่`);
+  for (const t of tasks) for (const n of t.needs ?? []) if (!ids.has(n)) errors.push(`${t.id}: waits for task ${n}, which does not exist`);
   if (errors.length) return errors;
-  if (!topoOrder(tasks)) return ["กราฟวนเป็นวง: มีชิ้นที่รอกันเองเป็นทอด ๆ จนกลับมาที่เดิม"];
+  if (!topoOrder(tasks)) return ["graph has a cycle: tasks wait on each other in a chain that returns to the start"];
   const before = ancestors(tasks);
   const owner = new Map();
   for (const t of tasks) for (const f of t.owns ?? []) (owner.get(f) ?? owner.set(f, []).get(f)).push(t.id);
   for (const [f, list] of owner) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
     const [a, b] = [list[i], list[j]];
-    if (!before.get(a).has(b) && !before.get(b).has(a)) errors.push(`${a} กับ ${b} เป็นเจ้าของ ${f} ทั้งคู่แต่ไม่ได้รอกัน → ให้ชิ้นหนึ่งรออีกชิ้น`);
+    if (!before.get(a).has(b) && !before.get(b).has(a)) errors.push(`${a} and ${b} both own ${f} but do not wait for each other → make one task wait for the other`);
   }
   return plan.scope === undefined ? errors : [...errors, ...coverage(plan.scope, tasks)];
 }
 
-// ขอบเขตงาน (ไม่บังคับ): ทุกข้อใน scope ต้องอยู่ใน covers ของชิ้นเดียวพอดี ไม่ซ้ำ ไม่ตก
+// work scope (optional): every item in scope must be in the covers of exactly one task, no duplicates, none missed
 function coverage(scope, tasks) {
-  if (!isList(scope)) return ["scope ต้องเป็นรายการขอบเขตงาน (array ของข้อความ)"];
+  if (!isList(scope)) return ["scope must be a list of scope items (array of strings)"];
   const by = new Map(scope.map((s) => [s, []])), errors = [];
   for (const t of tasks) {
-    if (!isList(t.covers)) { errors.push(`${t.id}: covers ต้องเป็นรายการข้อจาก scope`); continue; }
-    for (const c of new Set(t.covers ?? [])) by.has(c) ? by.get(c).push(t.id) : errors.push(`${t.id}: covers "${c}" ไม่อยู่ใน scope → เพิ่มใน scope หรือแก้ชื่อให้ตรง`);
+    if (!isList(t.covers)) { errors.push(`${t.id}: covers must be a list of items from scope`); continue; }
+    for (const c of new Set(t.covers ?? [])) by.has(c) ? by.get(c).push(t.id) : errors.push(`${t.id}: covers "${c}" is not in scope → add it to scope or fix the name to match`);
   }
   for (const [s, ids] of by) {
-    if (!ids.length) errors.push(`ขอบเขต "${s}" ไม่มีชิ้นไหนรับ → ใส่ใน covers ของชิ้นหนึ่ง`);
-    else if (ids.length > 1) errors.push(`ขอบเขต "${s}" ซ้ำใน ${ids.join(" กับ ")} → ให้ชิ้นเดียวรับ`);
+    if (!ids.length) errors.push(`scope item "${s}" is covered by no task → put it in the covers of one task`);
+    else if (ids.length > 1) errors.push(`scope item "${s}" is repeated in ${ids.join(" and ")} → let only one task cover it`);
   }
   return errors;
 }
 
-// เรียงชิ้นที่ต้องทำก่อนขึ้นก่อน · คืน null เมื่อกราฟวน
+// order tasks that must be done first, first · returns null when the graph has a cycle
 function topoOrder(tasks) {
   const left = new Map(tasks.map((t) => [t.id, (t.needs ?? []).length])), order = [];
   const queue = tasks.filter((t) => !left.get(t.id)).map((t) => t.id);
@@ -102,7 +102,7 @@ function ancestors(tasks) {
   return memo;
 }
 
-// rank = ขนาด + rank สูงสุดของชิ้นที่รอชิ้นนี้ · คิดจากชิ้นท้ายย้อนขึ้น
+// rank = size + the highest rank among tasks that wait for this one · computed from the last task backwards
 export function ranks(tasks) {
   const rank = new Map();
   for (const id of topoOrder(tasks).reverse()) {
@@ -113,7 +113,7 @@ export function ranks(tasks) {
   return rank;
 }
 
-// Critical Path Method (CPM): เริ่มเร็วสุด (forward pass) · เริ่มช้าสุด = สายวิกฤต − rank (backward pass) · เผื่อได้ = ช้าสุด − เร็วสุด · ชิ้นที่เผื่อได้ 0 อยู่บนสายวิกฤต
+// Critical Path Method (CPM): earliest start (forward pass) · latest start = critical path − rank (backward pass) · float = latest − earliest · a task with float 0 is on the critical path
 export function slack(tasks, rank) {
   const byId = new Map(tasks.map((t) => [t.id, t])), early = new Map(), end = Math.max(...rank.values());
   for (const id of topoOrder(tasks)) early.set(id, Math.max(0, ...byId.get(id).needs.map((n) => early.get(n) + byId.get(n).size)));
@@ -130,7 +130,7 @@ function criticalPath(tasks, rank) {
   return path;
 }
 
-// จำลองการปล่อยงาน: ชิ้นที่พร้อมเรียง rank สูงก่อน · ชิ้น solo ทำตอนไม่มีชิ้นอื่นทำอยู่ และระหว่างนั้นไม่ปล่อยชิ้นอื่น
+// simulate the release: ready tasks go in order of highest rank first · a solo task runs when nothing else is running, and nothing else is released meanwhile
 export function simulate(tasks, rank, agents) {
   const done = new Set(), running = [], slots = [], out = [];
   let now = 0;
@@ -164,12 +164,12 @@ export function analyse(raw, { agents, k = {} } = {}) {
   const parallelSpeedup = total / parallelMakespan;
   const team = parallelSpeedup < WORTH_PARALLEL ? 1 : wide;
   const sim = simulate(tasks, rank, team);
-  // เวลาต่ำสุด = ขอบล่างตามสูตร · เร็วขึ้น = งานรวม ÷ เวลาที่จำลองปล่อยตาม rank ได้จริง (ไม่เกินงานรวม ÷ เวลาต่ำสุด)
+  // minimum time = the lower bound by formula · speedup = total work ÷ the time the rank-order simulation actually achieves (at most total work ÷ minimum time)
   return { tasks, rank, cpm: slack(tasks, rank), total, cp, cpLen, width, wide, team, parallelMakespan, parallelSpeedup, lowerBound: Math.max(cpLen, total / wide),
     makespan: sim.makespan, speedup: total / sim.makespan, schedule: sim.schedule, needsWorkflow: width > WORKFLOW_AT && cap > WORKFLOW_AT };
 }
 
-// ปัดทศนิยม 1 ตำแหน่งก่อน เพราะ 400 × 0.2 ได้ 80.00000000000001 แล้วจะแสดงเป็น 80.0
+// round to 1 decimal first, because 400 × 0.2 gives 80.00000000000001, which would then display as 80.0
 const n1 = (x) => { const r = Math.round(x * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
 
 const cell = (s) => String(s).replace(/\|/g, "\\|");
@@ -191,7 +191,7 @@ export function render(plan, a) {
   ].join("\n");
 }
 
-// ค่า k ต่อขั้นจาก log ของโปรเจกต์ (model-scorecard) · ไม่มี log → ไม่ปรับ
+// k per step from the project log (model-scorecard) · no log → no adjustment
 async function factorsFrom(logDir) {
   if (!logDir || !existsSync(logDir)) return {};
   const { collectProject } = await import("../../../../superuser/parts/model-scorecard/scripts/collect.mjs");
@@ -217,7 +217,7 @@ function parseArgs(argv) {
   return args;
 }
 
-const USAGE = "ใช้: node plan.mjs <plan.json> [--agents N] [--log <โฟลเดอร์ log>] [--accounts <accounts.json>] [--quota <quota.json>] [--now <เวลา ISO>] [--mermaid] [--html <ไฟล์.html>] [--actual] [--json]";
+const USAGE = "Usage: node plan.mjs <plan.json> [--agents N] [--log <log folder>] [--accounts <accounts.json>] [--quota <quota.json>] [--now <ISO time>] [--mermaid] [--html <file.html>] [--actual] [--json]";
 
 async function runsFrom(logDir) {
   if (!existsSync(logDir)) return [];
@@ -229,14 +229,14 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.selfTest) return (await import("./plan.test.mjs")).selfTest();
   if (!args.file || args.html === undefined && process.argv.includes("--html")) { console.error(USAGE); process.exit(1); }
-  if (args.agents !== undefined && !(Number.isInteger(args.agents) && args.agents >= 1)) { console.error("--agents ต้องเป็นจำนวนเต็มตั้งแต่ 1"); process.exit(1); }
+  if (args.agents !== undefined && !(Number.isInteger(args.agents) && args.agents >= 1)) { console.error("--agents must be an integer of at least 1"); process.exit(1); }
   let text;
-  try { text = readFileSync(args.file, "utf8"); } catch { console.error(`อ่านไฟล์ไม่ได้: ${args.file}`); process.exit(1); }
+  try { text = readFileSync(args.file, "utf8"); } catch { console.error(`cannot read file: ${args.file}`); process.exit(1); }
   let raw;
-  try { raw = JSON.parse(text); } catch (e) { console.error(`JSON ผิดรูปแบบใน ${args.file}: ${e.message}`); process.exit(1); }
-  if (!raw || typeof raw !== "object") { console.error("ไฟล์แผนต้องเป็น object ที่มี tasks หรือเป็นรายการชิ้นงาน (array)"); process.exit(1); }
+  try { raw = JSON.parse(text); } catch (e) { console.error(`malformed JSON in ${args.file}: ${e.message}`); process.exit(1); }
+  if (!raw || typeof raw !== "object") { console.error("the plan file must be an object with tasks, or a list of tasks (array)"); process.exit(1); }
   const plan = adapt(raw);
-  if (plan.max_agents != null && !(Number.isInteger(plan.max_agents) && plan.max_agents >= 1)) { console.error("max_agents ต้องเป็นจำนวนเต็มตั้งแต่ 1"); process.exit(1); }
+  if (plan.max_agents != null && !(Number.isInteger(plan.max_agents) && plan.max_agents >= 1)) { console.error("max_agents must be an integer of at least 1"); process.exit(1); }
   const errors = validate(plan);
   if (errors.length) { console.error(errors.map((e) => `- ${e}`).join("\n")); process.exit(1); }
   const logDir = args.log ?? join(".claude", "superuser", "log");
@@ -254,28 +254,28 @@ async function main() {
   const actual = args.actual ? (await import("./plan-actual.mjs")).actualReport(a, await runsFrom(logDir), team) : null;
   const draw = args.mermaid || args.html ? await import("./plan-draw.mjs") : null;
   console.log([render(adapt(plan), a), assigned ? assigned.render(a, assigned) : "", args.mermaid ? draw.toMermaid(a) : "", actual?.markdown ?? ""].filter(Boolean).join("\n"));
-  if (args.html) { writeFileSync(args.html, draw.toHtml(adapt(plan), a, actual, assigned)); console.log(`เขียนรูป ${args.html}`); }
+  if (args.html) { writeFileSync(args.html, draw.toHtml(adapt(plan), a, actual, assigned)); console.log(`wrote drawing ${args.html}`); }
 }
 
-// บัญชี LLM สำหรับแจกงานข้ามบัญชี: ช่อง accounts ในแผน หรือไฟล์ --accounts (รูปเดียวกับ templates/accounts.json) · --quota เติมโควตาที่เหลือจาก quota.mjs
+// LLM accounts for spreading work across accounts: the accounts field in the plan, or the --accounts file (same shape as templates/accounts.json) · --quota fills in the remaining quota from quota.mjs
 async function accountsFrom(args, plan) {
-  // --now กำหนดเวลาตอนคิดโควตา ใช้ให้ตัวอย่างและการทดสอบได้ผลเดิมทุกครั้ง · ไม่ใส่ = เวลาจริง
+  // --now sets the time used for the quota calculation so examples and tests give the same result every time · omitted = real time
   const now = args.now ? new Date(args.now) : new Date();
-  if (Number.isNaN(now.getTime())) { console.error(`--now ต้องเป็นเวลา ISO เช่น 2026-10-27T09:00:00Z`); process.exit(1); }
+  if (Number.isNaN(now.getTime())) { console.error(`--now must be an ISO time, e.g. 2026-10-27T09:00:00Z`); process.exit(1); }
   let src = plan.accounts ? { accounts: plan.accounts, weights: plan.weights, safety: plan.safety } : null;
   if (args.accounts) {
     try { const j = JSON.parse(readFileSync(args.accounts, "utf8")); src = Array.isArray(j) ? { accounts: j } : j; }
-    catch (e) { console.error(`อ่านไฟล์บัญชีไม่ได้: ${args.accounts} (${e.message})`); process.exit(1); }
+    catch (e) { console.error(`cannot read accounts file: ${args.accounts} (${e.message})`); process.exit(1); }
   }
   if (!src) return null;
   if (args.quota) {
     let snap;
-    try { snap = JSON.parse(readFileSync(args.quota, "utf8")); } catch (e) { console.error(`อ่านไฟล์โควตาไม่ได้: ${args.quota} (${e.message})`); process.exit(1); }
+    try { snap = JSON.parse(readFileSync(args.quota, "utf8")); } catch (e) { console.error(`cannot read quota file: ${args.quota} (${e.message})`); process.exit(1); }
     const { applyQuota } = await import("./quota.mjs");
     src = { ...src, accounts: applyQuota(src.accounts, snap, now) };
   }
   return { ...src, now: now.getTime() };
 }
 
-// ไม่ await ที่ระดับบนสุด เพราะ plan.test.mjs import ไฟล์นี้กลับ ถ้า await จะรอกันเองไม่จบ
+// no top-level await, because plan.test.mjs imports this file back; with await they would wait on each other forever
 if (process.argv[1]?.endsWith("plan.mjs")) main().catch((e) => { console.error(e.message); process.exit(1); });

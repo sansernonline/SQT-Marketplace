@@ -1,15 +1,15 @@
-"""หางานออกแบบต้นแบบจากเว็บที่เก่งงานแต่ละประเภท แล้วถอดสีจากงานที่เลือก · ไม่เก็บสีหรือรูปไว้ในเครื่อง
+"""Find reference designs from the sites best at each type of work, then extract colours from the chosen work · no colours or images are kept on the machine
 
-  python find_refs.py links web "ร้านกาแฟ specialty"         ลิงก์หน้าค้นหาของทุกเว็บในประเภทนั้น (ดู data/sites.csv)
-  python find_refs.py icons "coffee" [-n 12]                 ค้นสด Iconify: ไอคอนรายตัวที่ใบอนุญาตใช้เชิงพาณิชย์ได้
-  python find_refs.py openverse "paper craft" [-n 10]         ค้นสด Openverse: ภาพ CC ที่ใช้เชิงพาณิชย์ได้
-  python find_refs.py palette-from <URL หรือไฟล์รูป> [--out <โฟลเดอร์>]   จับภาพหน้าเว็บแล้วถอดสีหลัก 6 สี
-  python find_refs.py board web "ร้านกาแฟ" [--ref <URL หรือรูป> ...] --out <ไฟล์.html>
-  python find_refs.py fallback "coffee warm" [-n 8]           คลังสำรอง 2,360 ชุด 8 หน้าที่ · ใช้เมื่อค้นสดไม่ได้เท่านั้น
+  python find_refs.py links web "ร้านกาแฟ specialty"         search-page links of every site of that type (see data/sites.csv)
+  python find_refs.py icons "coffee" [-n 12]                 live search of Iconify: single icons whose licence allows commercial use
+  python find_refs.py openverse "paper craft" [-n 10]         live search of Openverse: CC images allowed for commercial use
+  python find_refs.py palette-from <URL or image file> [--out <folder>]   screenshot the page and extract the 6 main colours
+  python find_refs.py board web "ร้านกาแฟ" [--ref <URL or image> ...] --out <file.html>
+  python find_refs.py fallback "coffee warm" [-n 8]           backup library of 2,360 sets with 8 roles · use only when live search is unavailable
   python find_refs.py --self-test
 
-ประเภท (type): web · app · dashboard · slide · document · icon · logo · social · illustration · color · font · motion
-งานจากเว็บแรงบันดาลใจ (Pinterest · Dribbble · Behance ฯลฯ) ใช้ดูเป็นต้นแบบเท่านั้น ห้ามยกภาพมาใส่งาน
+Types: web · app · dashboard · slide · document · icon · logo · social · illustration · color · font · motion
+Work from inspiration sites (Pinterest · Dribbble · Behance etc.) is a reference only · never put its images into the deliverable
 """
 import argparse
 import csv
@@ -27,7 +27,7 @@ SITES = Path(__file__).resolve().parent.parent / "data" / "sites.csv"
 UA = {"User-Agent": "sqt-marketplace design-references (claude code skill)"}
 BLOCKED = ("you have been blocked", "access denied", "just a moment", "verify you are human", "attention required", "captcha")
 LICENSE_OK = {"MIT", "Apache-2.0", "ISC", "CC0-1.0", "OFL-1.1", "CC-BY-4.0", "CC-BY-3.0", "Unlicense", "BSD-3-Clause"}
-# คำไทยที่พบบ่อยในโจทย์ → คำอังกฤษที่เว็บออกแบบใช้ค้น (เป็นคำศัพท์ ไม่ใช่ข้อมูลออกแบบ)
+# Thai words common in briefs → the English words design sites search with (vocabulary, not design data)
 TH = {
     "ร้านกาแฟ": "coffee shop", "กาแฟ": "coffee", "ร้านอาหาร": "restaurant", "อาหาร": "food", "ขนม": "bakery dessert",
     "คลินิก": "clinic", "ทันตกรรม": "dental", "โรงพยาบาล": "hospital", "สุขภาพ": "health", "ความงาม": "beauty",
@@ -49,7 +49,7 @@ TH = {
 
 
 def keywords(query):
-    """แปลงคำไทยเป็นอังกฤษ (รวมคำไทยที่ติดกัน) · คำอังกฤษคงไว้"""
+    """Turn Thai words into English (including Thai words written together) · English words stay."""
     out = []
     for w in query.split():
         if w in TH:
@@ -73,7 +73,7 @@ def sites(kind=None):
 
 
 def search_link(row, q):
-    """เว็บที่ติดธง search=no (ลิงก์ค้นไม่กรองหรือบล็อกบอท) ให้ลิงก์หน้าแรกแทน ไม่สร้างลิงก์ค้น"""
+    """For a site flagged search=no (its search link does not filter or blocks bots), give the home page link instead and build no search link."""
     if row["search"] == "no":
         parts = urllib.parse.urlparse(row["search_url"])
         return f"{parts.scheme}://{parts.netloc}/"
@@ -98,7 +98,7 @@ def get_json(url):
 
 
 def icons(query, n=12):
-    """ค้นทีละคำ (API ของ Iconify หาเจอเมื่อส่งคำเดียว) · ชุดละไม่เกิน 2 ตัว ให้เห็นหลายสไตล์"""
+    """Search one word at a time (the Iconify API finds results when sent one word) · at most 2 per set so several styles show."""
     out, per_set = [], {}
     for word in keywords(query).split() or [query]:
         res = get_json("https://api.iconify.design/search?" + urllib.parse.urlencode({"query": word, "limit": 64}))
@@ -120,7 +120,7 @@ def openverse(query, n=10):
 
 
 def public_url(url):
-    """รับเฉพาะ http(s) ที่ชี้ไปเครื่องสาธารณะ กันการจับภาพเครื่องในวงแลน"""
+    """Accept only http(s) pointing at a public host, so LAN machines are never screenshotted."""
     u = urllib.parse.urlparse(url)
     if u.scheme not in ("http", "https") or not u.hostname:
         return False
@@ -131,10 +131,10 @@ def public_url(url):
 
 
 def capture(url, out_png):
-    """จับภาพหน้าเว็บ · ทุก request รวม redirect และไฟล์ย่อยต้องไปเครื่องสาธารณะ ไม่งั้นตัดทิ้ง (ลดช่อง Server-Side Request Forgery (SSRF) และ DNS rebinding)"""
+    """Screenshot a web page · every request, including redirects and sub-files, must go to a public host or it is dropped (reduces the Server-Side Request Forgery (SSRF) and DNS rebinding gap)."""
     from playwright.sync_api import sync_playwright
     def guard(route):
-        # ตรวจทุก request ไม่จำผลต่อชื่อโฮสต์ · ถ้าจำ โฮสต์ที่เปลี่ยน DNS ไปชี้เครื่องภายในทีหลัง (DNS rebinding) จะหลุด · ยังไม่ปิดสนิท เพราะ Chromium resolve อีกรอบเอง
+        # check every request and do not cache the result per host name · if cached, a host that later changes its DNS to point inside (DNS rebinding) slips through · still not fully closed because Chromium resolves again itself
         if route.request.url.startswith("data:"):
             return route.continue_()
         return route.continue_() if public_url(route.request.url) else route.abort()
@@ -145,22 +145,22 @@ def capture(url, out_png):
         t.route("**/*", guard)
         try:
             t.goto(url, timeout=45000, wait_until="load")
-        except Exception as e:  # เว็บล่ม หมดเวลา หรือ redirect ไปที่อยู่ภายในแล้วถูกตัด
+        except Exception as e:  # site down, timed out, or redirected to an internal address and cut off
             b.close()
-            raise ValueError(f"เปิด {url} ไม่ได้ ({str(e).splitlines()[0][:120]}) · ถ้าเว็บพาไปที่อยู่ภายในเครื่องจะถูกตัดโดยตั้งใจ")
+            raise ValueError(f"Cannot open {url} ({str(e).splitlines()[0][:120]}) · if the site leads to an address inside the machine it is cut off on purpose")
         if not public_url(t.url):
             b.close()
-            raise ValueError(f"{url} พาไปที่อยู่ที่ไม่ใช่เว็บสาธารณะ ({t.url}) จึงไม่จับภาพ")
-        try:  # เว็บที่วาดด้วย JavaScript (Dribbble · Are.na) รอแค่ load ได้ภาพว่าง ทดสอบจริง 2026-11-06
+            raise ValueError(f"{url} leads to an address that is not a public site ({t.url}) so it is not screenshotted")
+        try:  # sites drawn by JavaScript (Dribbble · Are.na) give a blank image if we wait only for load · tested 2026-11-06
             t.wait_for_load_state("networkidle", timeout=8000)
-        except Exception:  # เว็บที่ส่งข้อมูลไม่หยุด ไม่รอเกิน 8 วินาที
+        except Exception:  # a site that never stops sending data · wait at most 8 seconds
             pass
         t.wait_for_timeout(1500)
         text = (t.inner_text("body") or "")[:3000].lower()
         t.screenshot(path=str(out_png), full_page=True)
         b.close()
     if any(s in text for s in BLOCKED):
-        raise ValueError(f"{url} กันบอท ได้หน้าบล็อกแทนเว็บจริง · ให้ผู้ใช้จับภาพหน้าเว็บเอง แล้วส่งไฟล์รูปเข้า palette-from")
+        raise ValueError(f"{url} blocks bots and returned a block page instead of the real site · ask the user to screenshot the page themselves and pass the image file to palette-from")
 
 
 def lum(hex_):
@@ -174,7 +174,7 @@ def contrast(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 
-# ลำดับเดียวกับ --palette ของ design-direction-lookup (สี 8 ตัวแบบไม่ใส่ชื่อ)
+# same order as --palette of design-direction-lookup (8 colours without names)
 ROLES = ["bg", "surface", "text", "text_muted", "primary", "secondary", "accent", "border"]
 ROLE_TH = {"bg": "พื้น", "surface": "พื้นรอง", "border": "เส้นขอบ", "text": "ตัวหนังสือ", "text_muted": "ตัวหนังสือรอง",
            "primary": "สีหลัก", "secondary": "สีรอง", "accent": "สีเน้น"}
@@ -185,7 +185,7 @@ def rgb(h):
 
 
 def mix(a, b, t):
-    """ผสมสี a กับ b ที่สัดส่วน t (0 = a ล้วน)"""
+    """Mix colour a with b at ratio t (0 = pure a)."""
     return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(rgb(a), rgb(b)))
 
 
@@ -203,8 +203,8 @@ def hue(h):
     return 60 * (((g - b) / d) % 6 if mx == r else (b - r) / d + 2 if mx == g else (r - g) / d + 4)
 
 
-MIN_BRAND_AREA = 0.005  # สีหลักต้องมาจากตระกูลสีที่กินพื้นที่ภาพ ≥ 0.5%
-MIN_SHADE_AREA = 0.0005  # เฉดในตระกูลที่เล็กกว่านี้เป็นขอบตัวอักษร ไม่ใช่สีงาน
+MIN_BRAND_AREA = 0.005  # the primary colour must come from a colour family covering ≥ 0.5% of the image
+MIN_SHADE_AREA = 0.0005  # a shade in a family smaller than this is a text edge, not a work colour
 
 
 def hue_gap(a, b):
@@ -212,9 +212,9 @@ def hue_gap(a, b):
 
 
 def brand_color(items):
-    """สีหลักของงาน = เฉดที่อิ่มที่สุดในตระกูลสี (เฉดใกล้กัน 25 องศา) ที่รวมพื้นที่ ≥ 0.5%
-    ไม่ใช้สีที่พื้นที่มากสุด เพราะหน้าเว็บส่วนใหญ่พื้นที่เป็นสีเทาหรือขาว · items = [(hex, สัดส่วน)] ก่อนตัดสีเล็กทิ้ง"""
-    families = []  # [สีตั้งต้น, พื้นที่รวม, [สมาชิก]]
+    """Primary colour of the work = the most saturated shade in a colour family (shades within 25 degrees) whose total area is ≥ 0.5%.
+    Not the colour with the largest area, because most web pages are mostly grey or white · items = [(hex, share)] before small colours are dropped."""
+    families = []  # [seed colour, total area, [members]]
     for h, a in sorted((x for x in items if sat(x[0]) > 40), key=lambda x: x[1], reverse=True):
         fam = next((f for f in families if hue_gap(f[0], h) <= 25), None)
         if fam:
@@ -227,12 +227,12 @@ def brand_color(items):
 
 
 def roles(cols, brand=None):
-    """จัดสีที่ถอดได้ (เรียงตามพื้นที่) ให้เป็น 8 หน้าที่ · หน้าที่ที่ไม่มีสีตรงสร้างจากการผสมสีที่มี
-    พื้น = สีที่กินที่มากสุด · ตัวหนังสือ = contrast สูงสุดกับพื้น · หลัก รอง เน้น = สีอิ่มที่สุด 3 สีที่เฉดต่างกัน"""
+    """Arrange the extracted colours (sorted by area) into 8 roles · a role with no matching colour is made by mixing the colours we have.
+    bg = the colour covering the most area · text = highest contrast with bg · primary, secondary, accent = the 3 most saturated colours with different hues."""
     hexes = [h for h, _ in cols]
     bg = hexes[0]
     text = max(hexes, key=lambda h: contrast(h, bg))
-    if contrast(text, bg) < 7:  # ไม่มีสีเข้มหรือสว่างพอ ใช้ดำหรือขาวอมสีพื้น
+    if contrast(text, bg) < 7:  # no dark or light colour is enough · use black or white tinted with the background
         text = mix(bg, max(("#111111", "#fafafa"), key=lambda e: contrast(e, bg)), 0.92)
     vivid = sorted((h for h in hexes if h not in (bg, text) and sat(h) > 40), key=sat, reverse=True)
     if brand:
@@ -241,7 +241,7 @@ def roles(cols, brand=None):
     for h in vivid:
         if all(min(abs(hue(h) - hue(p)), 360 - abs(hue(h) - hue(p))) > 25 for p in picks):
             picks.append(h)
-    # สีหลักใช้ทำปุ่ม ต้องได้ contrast อย่างน้อย 3:1 กับพื้น (WCAG 1.4.11) · ไม่มีสีไหนถึง ให้เข้มสีที่สดที่สุดเข้าหาสีตัวหนังสือจนถึง
+    # the primary colour is used for buttons and needs at least 3:1 contrast with bg (WCAG 1.4.11) · if none reaches it, darken the most vivid colour toward the text colour until it does
     strong = [h for h in picks if contrast(h, bg) >= 3]
     if strong:
         primary = strong[0]
@@ -254,7 +254,7 @@ def roles(cols, brand=None):
     secondary = picks[1] if len(picks) > 1 else mix(primary, bg, 0.45)
     accent = picks[2] if len(picks) > 2 else (vivid[1] if len(vivid) > 1 and vivid[1] != secondary else mix(primary, text, 0.35))
     surface = mix(bg, text, 0.05)
-    # ตัวหนังสือรองต้องอ่านได้ 4.5:1 ทั้งบนพื้นและพื้นรอง · เริ่มจากจางที่สุดที่ยังผ่าน
+    # muted text must be readable at 4.5:1 on both bg and surface · start from the faintest that still passes
     muted = next((mix(text, bg, t / 100) for t in range(40, -1, -2)
                   if min(contrast(mix(text, bg, t / 100), bg), contrast(mix(text, bg, t / 100), surface)) >= 4.5), text)
     out = {"bg": bg, "surface": surface, "text": text, "text_muted": muted,
@@ -263,18 +263,18 @@ def roles(cols, brand=None):
 
 
 def on_primary(primary, bg):
-    """ตัวหนังสือบนปุ่มสีหลัก ต้อง 4.5:1 · ใช้สีพื้นถ้าผ่าน ไม่ผ่านใช้ขาวหรือดำตัวที่ contrast สูงกว่า"""
+    """Text on a primary-colour button needs 4.5:1 · use the bg colour if it passes, otherwise white or black, whichever has higher contrast."""
     if contrast(bg, primary) >= 4.5:
         return bg
     return max(("#ffffff", "#000000"), key=lambda c: contrast(c, primary))
 
 
 def palette_from_image(path, k=8):
-    """แบ่งสีละเอียด 32 กลุ่มก่อน แล้วรวมกลุ่มที่ใกล้กัน (สีสดพื้นที่น้อยจะไม่ถูกสีพื้นกลืน)
-    เก็บ k สีที่ต่างกันจริงเรียงตามพื้นที่ แล้วจัดเป็น 8 หน้าที่พร้อมค่า contrast"""
+    """Split colours into 32 fine groups first, then merge close groups (a small vivid colour is not swallowed by the background).
+    Keep k truly different colours sorted by area, then arrange them into 8 roles with contrast values."""
     from PIL import Image
     img = Image.open(path)
-    if img.mode in ("RGBA", "LA", "P"):  # ภาพโปร่งใส วางบนพื้นขาวก่อน ไม่งั้นได้สีที่ซ่อนใต้ส่วนโปร่งใส
+    if img.mode in ("RGBA", "LA", "P"):  # a transparent image goes on white first, or we would get colours hidden under the transparent part
         rgba = img.convert("RGBA")
         img = Image.alpha_composite(Image.new("RGBA", rgba.size, "#ffffff"), rgba)
     img = img.convert("RGB")
@@ -282,7 +282,7 @@ def palette_from_image(path, k=8):
     q = img.quantize(colors=32, method=Image.Quantize.MAXCOVERAGE)
     pal, counts = q.getpalette(), sorted(q.getcolors(), reverse=True)
     total = sum(c for c, _ in counts)
-    merged = []  # [hex, สัดส่วน]
+    merged = []  # [hex, share]
     for c, i in counts:
         h = "#%02x%02x%02x" % tuple(pal[i * 3:i * 3 + 3])
         near = next((m for m in merged if sum((x - y) ** 2 for x, y in zip(rgb(m[0]), rgb(h))) < 28 ** 2), None)
@@ -296,11 +296,11 @@ def palette_from_image(path, k=8):
     r = roles(cols, brand)
     on = on_primary(r["primary"], r["bg"])
     if len(cols) < 2:
-        warning = "ภาพมีสีเดียว สีอื่นทั้งหมดสร้างจากการผสม ไม่ได้ถอดจากงานจริง · ใช้ภาพงานที่มีหลายสี"
+        warning = "The image has a single colour; all other colours are made by mixing, not extracted from the real work · use an image of work with several colours"
     elif not brand and sum(a for h, a in cols if sat(h) <= 30) >= 0.97:
-        # หน้าติดกันบอทจับได้ที่ capture() จากข้อความบนหน้า ไม่ใช่จากสีภาพ · ข้อนี้คือภาพเทาจริง
-        warning = ("ภาพเป็นสีเทาหรือขาวเกือบทั้งหมด ไม่มีสีอิ่มตัวที่กินพื้นที่ ≥ 0.5% · งานนี้อาจเป็นขาว-ดำจริง "
-                   "หรือมีแบนเนอร์คุกกี้บังหรือหน้ายังโหลดไม่ขึ้น · เปิดภาพดูก่อนใช้")
+        # a bot-blocked page is caught in capture() from the page text, not from the image colours · this case is a really grey image
+        warning = ("The image is almost all grey or white, with no saturated colour covering ≥ 0.5% · the work may really be black and white, "
+                   "or a cookie banner covers it, or the page has not finished loading · open the image and look before using it")
     else:
         warning = ""
     return {"colors": cols, "roles": r, "on_primary": on, "on_primary_contrast": round(contrast(on, r["primary"]), 1), "warning": warning, "text_contrast": round(contrast(r["text"], r["bg"]), 1),
@@ -312,7 +312,7 @@ def palette_from(src, out_dir=None):
     path = Path(src)
     if not path.is_file():
         if not public_url(src):
-            raise ValueError("ต้องเป็นไฟล์รูป หรือ URL http(s) ของเว็บสาธารณะ")
+            raise ValueError("Must be an image file or an http(s) URL of a public site")
         out = Path(out_dir or tempfile.mkdtemp())
         out.mkdir(parents=True, exist_ok=True)
         path = out / (urllib.parse.urlparse(src).hostname.replace(".", "-") + ".png")
@@ -321,17 +321,17 @@ def palette_from(src, out_dir=None):
 
 
 def fallback(query, n=8):
-    """คลังสำรอง 8 หน้าที่ · ใช้เมื่อค้นสดไม่ได้เท่านั้น"""
+    """Backup library with 8 roles · use only when live search is unavailable."""
     words = keywords(query).lower().split()
     with (SITES.parent / "palettes-fallback.csv").open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    tokens = lambda s: set(s.lower().replace("·", " ").split())  # นับคำเต็ม ไม่นับคำที่ซ่อนในคำอื่น
+    tokens = lambda s: set(s.lower().replace("·", " ").split())  # count whole words, not words hidden inside other words
     scored = sorted(((len(set(words) & tokens(r["keywords"])), r) for r in rows), key=lambda x: x[0], reverse=True)
     return [r for s, r in scored[:n] if s]
 
 
 def shot_src(shot, out):
-    """ภาพหน้าจออยู่ใต้โฟลเดอร์ของหน้า board ใช้ path สั้น · รูปในเครื่องที่อยู่ที่อื่นใช้ file: แทน"""
+    """A screenshot under the board page folder uses a short path · a local image elsewhere uses file: instead."""
     shot, base = Path(shot).resolve(), Path(out).resolve().parent
     return shot.relative_to(base).as_posix() if shot.is_relative_to(base) else shot.as_uri()
 
@@ -341,7 +341,7 @@ def board(kind, query, refs, out):
     for r in refs:
         try:
             pals.append(palette_from(r, Path(out).parent / "ref-shots"))
-        except Exception as e:  # เว็บกันบอทหรือโหลดไม่ขึ้น บอกแล้วทำต่อ
+        except Exception as e:  # site blocks bots or fails to load · report it and carry on
             errs.append(f"{r}: {e}")
     sw = "".join(f'<div class="p"><a href="{html.escape(p["source"])}"><b>{i}.</b> {html.escape(p["source"][:60])}</a>'
                  f'<img src="{html.escape(shot_src(p["shot"], out))}" alt="">'
@@ -363,16 +363,16 @@ div.p span{{width:96px;font-size:11px;opacity:.85}}div.p i{{display:block;height
 
 
 def self_test():
-    ok = [("คำไทยติดกันแปลงเป็นอังกฤษ", keywords("ร้านกาแฟมินิมอล") == "coffee shop minimal"),
-          ("คำอังกฤษคงไว้", keywords("specialty ร้านกาแฟ") == "specialty coffee shop"),
-          ("ทุกประเภทมีอย่างน้อย 2 เว็บ", all(len(sites(k)) >= 2 for k in
+    ok = [("Thai words written together turn into English", keywords("ร้านกาแฟมินิมอล") == "coffee shop minimal"),
+          ("English words stay", keywords("specialty ร้านกาแฟ") == "specialty coffee shop"),
+          ("every type has at least 2 sites", all(len(sites(k)) >= 2 for k in
                                             "web app dashboard slide document icon logo social illustration color font motion".split())),
-          ("ลิงก์ใส่คำค้นแล้ว", all("coffee" in l["url"] or "{q}" not in r["search_url"]
+          ("links contain the search words", all("coffee" in l["url"] or "{q}" not in r["search_url"]
                                    for l, r in zip(links("web", "กาแฟ"), sites("web")) if r["search"] == "yes")),
-          ("เว็บธง search=no ไม่มีลิงก์ค้น", all("?" not in l["url"] and "{q}" not in l["url"]
+          ("a site flagged search=no has no search link", all("?" not in l["url"] and "{q}" not in l["url"]
                                                for l, r in zip(links("web", "กาแฟ"), sites("web")) if r["search"] == "no")),
-          ("มีเว็บติดธง search=no", any(r["search"] == "no" for r in sites())),
-          ("ไม่รับ URL ภายในเครื่อง", not public_url("http://127.0.0.1/") and not public_url("file:///c:/x.png"))]
+          ("some site is flagged search=no", any(r["search"] == "no" for r in sites())),
+          ("internal URLs are refused", not public_url("http://127.0.0.1/") and not public_url("file:///c:/x.png"))]
     with tempfile.TemporaryDirectory() as d:
         from PIL import Image
         img = Image.new("RGB", (100, 100), "#f5efe6")
@@ -385,20 +385,20 @@ def self_test():
         img.save(Path(d) / "t.png")
         p = palette_from_image(Path(d) / "t.png")
         r = p["roles"]
-        ok.append(("ถอดสีเป็น 8 หน้าที่ครบ", list(r) == ROLES and all(len(c) == 7 for c in r.values())))
-        # หน้าเทา 98% มีสีน้ำเงินเข้มแค่ 0.6% รวมหลายเฉด · สีหลักต้องเป็นน้ำเงิน ไม่ใช่เทาอมน้ำเงินที่พื้นที่มากกว่า
+        ok.append(("extracted colours give all 8 roles", list(r) == ROLES and all(len(c) == 7 for c in r.values())))
+        # a 98% grey page has only 0.6% dark blue across several shades · the primary must be the blue, not the bluish grey with more area
         web = Image.new("RGB", (200, 200), "#eceff2")
         for x in range(200):
             for y in range(2):
                 web.putpixel((x, y), (19, 72, 222))
         web.save(Path(d) / "w.png")
         w = palette_from_image(Path(d) / "w.png")
-        ok.append(("หน้าเทา สีหลักคือน้ำเงินอิ่มตัวพื้นที่เล็ก", w["roles"]["primary"] == "#1348de" and not w["warning"]))
-        ok.append(("on_primary ผ่าน 4.5:1", all(contrast(on_primary(c, "#ffffff"), c) >= 4.5
+        ok.append(("grey page: the primary is the small saturated blue", w["roles"]["primary"] == "#1348de" and not w["warning"]))
+        ok.append(("on_primary passes 4.5:1", all(contrast(on_primary(c, "#ffffff"), c) >= 4.5
                                                   for c in ("#7484ad", "#808080", "#1348de", "#ffcc00"))))
-        ok.append(("พื้นสว่าง ตัวหนังสือเข้ม สีหลักคือสีส้มที่ใส่ไว้", r["bg"].startswith("#f") and p["text_contrast"] > 10 and sat(r["primary"]) > 100))
+        ok.append(("light bg, dark text, primary is the orange that was added", r["bg"].startswith("#f") and p["text_contrast"] > 10 and sat(r["primary"]) > 100))
     for name, passed in ok:
-        print(f"  {'ผ่าน' if passed else 'ล้ม'} {name}")
+        print(f"  {'ผ่าน' if passed else 'ไม่ผ่าน'} {name}")
     n = sum(p for _, p in ok)
     print(f"\nself-test {n}/{len(ok)} ผ่าน")
     return n == len(ok)
@@ -418,9 +418,9 @@ def main():
     kinds = sorted({r["type"] for r in sites()})
     need = {"links": 2, "board": 2, "icons": 1, "openverse": 1, "palette-from": 1, "fallback": 1}
     if not a.cmd or len(a.args) < need[a.cmd]:
-        ap.error("ดูวิธีใช้ด้านบน · ประเภท: " + " · ".join(kinds))
+        ap.error("see the usage above · types: " + " · ".join(kinds))
     if a.cmd in ("links", "board") and a.args[0] not in kinds:
-        ap.error("ประเภทต้องเป็น: " + " · ".join(kinds))
+        ap.error("type must be one of: " + " · ".join(kinds))
     try:
         if a.cmd == "links":
             for l in links(a.args[0], " ".join(a.args[1:])):
@@ -434,24 +434,24 @@ def main():
         elif a.cmd == "palette-from":
             p = palette_from(a.args[0], a.out)
             if p["warning"]:
-                print("เตือน: " + p["warning"])
-            print("สีที่ถอดได้ (สัดส่วนพื้นที่): " + " · ".join(f"{c} {x:.0%}" for c, x in p["colors"]))
+                print("Warning: " + p["warning"])
+            print("Extracted colours (share of area): " + " · ".join(f"{c} {x:.0%}" for c, x in p["colors"]))
             for k, c in p["roles"].items():
                 print(f"  {k:11} {c}  {ROLE_TH[k]}")
-            print(f'ตัวหนังสือบนสีหลัก (on_primary) {p["on_primary"]} · {p["on_primary_contrast"]}:1 (ต้อง ≥ 4.5)')
-            print(f'contrast เทียบพื้น: ตัวหนังสือ {p["text_contrast"]}:1 · ตัวหนังสือรอง {p["muted_contrast"]}:1 · สีหลัก {p["primary_contrast"]}:1 · ภาพ {p["shot"]}')
-            print("ส่งเข้า design_draft.py: --palette \"<ชื่อ>:" + ",".join(f"{k}={c}" for k, c in p["roles"].items()) + '"')
+            print(f'Text on the primary colour (on_primary) {p["on_primary"]} · {p["on_primary_contrast"]}:1 (must be ≥ 4.5)')
+            print(f'contrast against bg: text {p["text_contrast"]}:1 · muted text {p["muted_contrast"]}:1 · primary {p["primary_contrast"]}:1 · image {p["shot"]}')
+            print("Pass to design_draft.py: --palette \"<name>:" + ",".join(f"{k}={c}" for k, c in p["roles"].items()) + '"')
         elif a.cmd == "fallback":
-            print("คลังสำรอง (ใช้เมื่อค้นสดไม่ได้ · เทรนด์อาจไม่ทันสมัย) · wada = MIT · sd = CC BY 4.0 huggingface-projects/color-palettes-sd")
+            print("Backup library (use when live search is unavailable · trends may be out of date) · wada = MIT · sd = CC BY 4.0 huggingface-projects/color-palettes-sd")
             for r in fallback(" ".join(a.args), a.n):
                 print(f'{r["id"]:10} ' + " ".join(r[k] for k in ROLES) + f'  {r["keywords"][:40]}')
         else:
             n, e = board(a.args[0], " ".join(a.args[1:]), a.ref, a.out or "references-board.html")
-            print(f"เขียน {a.out or 'references-board.html'} · ถอดสีได้ {n} งาน · พลาด {e} · เปิดในเบราว์เซอร์")
+            print(f"Wrote {a.out or 'references-board.html'} · colours extracted from {n} works · failed {e} · open it in a browser")
     except ValueError as e:
         sys.exit(str(e))
     except OSError as e:
-        sys.exit(f"ค้นหรือเปิดเว็บไม่ได้ ({e}) · ใช้คำสั่ง links แล้วเปิดเอง")
+        sys.exit(f"Cannot search or open the web ({e}) · use the links command and open them yourself")
 
 
 if __name__ == "__main__":

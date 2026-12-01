@@ -1,15 +1,15 @@
 """
-screenshot.py — เรนเดอร์ mockup แล้วถ่ายภาพ เพื่อ "ดูจริง" ก่อนส่งให้ใคร
-ขั้นตอนนี้ห้ามข้าม: เลย์เอาต์ที่พังจะไม่มีทางเห็นจากการอ่านโค้ด
+screenshot.py — renders a mockup and captures it, to "see it for real" before sending it to anyone
+Do not skip this step: a broken layout can never be seen by reading the code.
 
     pip install playwright && playwright install chromium
 
     python screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/
-    python screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 900     # ทดสอบหน้าต่างแคบ
-    python screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --full          # เก็บทั้งหน้าที่เลื่อนได้
-    python screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --hide ".mock-strip,.state-switch"   # ซ่อนแถบควบคุมของ mockup
+    python screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 900     # test a narrow window
+    python screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --full          # capture the whole scrollable page
+    python screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --hide ".mock-strip,.state-switch"   # hide the mockup's control bar
 
-ได้ไฟล์ <ชื่อ>-dark.png และ <ชื่อ>-light.png — ต้องเปิดดูทั้งคู่
+You get <name>-dark.png and <name>-light.png — open both
 """
 
 import argparse
@@ -36,9 +36,9 @@ def shoot(html_path, out_dir, width=1440, height=900, full=False, scale=1, hide=
             )
             page.goto(html.as_uri())
             page.evaluate("t => document.documentElement.dataset.theme = t", theme)
-            if hide:                            # ส่วนควบคุมของ mockup ไม่ใช่งานออกแบบ ไม่ให้ติดภาพ
+            if hide:                            # the mockup's controls are not part of the design, so keep them out of the image
                 page.add_style_tag(content=hide + "{display:none !important}")
-            page.wait_for_timeout(300)          # ให้ transition จบก่อน
+            page.wait_for_timeout(300)          # let the transition finish first
             target = out / f"{stem}-{theme}.png"
             page.screenshot(path=str(target), full_page=full)
             made.append(target)
@@ -50,18 +50,18 @@ def shoot(html_path, out_dir, width=1440, height=900, full=False, scale=1, hide=
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("html", help="ไฟล์ mockup")
-    ap.add_argument("outdir", nargs="?", default="out", help="โฟลเดอร์ปลายทาง")
+    ap.add_argument("html", help="mockup file")
+    ap.add_argument("outdir", nargs="?", default="out", help="output folder")
     ap.add_argument("--width", type=int, default=1440,
-                    help="ความกว้างหน้าต่าง (1440=Large, 900=Medium, 600=Small)")
+                    help="window width (1440=Large, 900=Medium, 600=Small)")
     ap.add_argument("--height", type=int, default=900)
-    ap.add_argument("--full", action="store_true", help="เก็บทั้งหน้ารวมส่วนที่ต้องเลื่อน")
-    ap.add_argument("--scale", type=int, default=1, help="device scale factor (2 = จอ HiDPI)")
-    ap.add_argument("--hide", default="", help="CSS selector ที่ต้องซ่อนก่อนถ่าย เช่น แถบ FR หรือตัวสลับสถานะ")
+    ap.add_argument("--full", action="store_true", help="capture the whole page including the part that needs scrolling")
+    ap.add_argument("--scale", type=int, default=1, help="device scale factor (2 = HiDPI screen)")
+    ap.add_argument("--hide", default="", help="CSS selector to hide before capturing, e.g. the FR bar or the state switch")
     a = ap.parse_args()
 
     if not os.path.exists(a.html):
-        sys.exit("ไม่พบไฟล์: " + a.html)
+        sys.exit("file not found: " + a.html)
     for f in shoot(a.html, a.outdir, a.width, a.height, a.full, a.scale, a.hide):
         print(f)
 

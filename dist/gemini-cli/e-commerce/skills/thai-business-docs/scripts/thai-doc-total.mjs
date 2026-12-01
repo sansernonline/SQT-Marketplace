@@ -18,7 +18,7 @@ export const loadRates = () => JSON.parse(readFileSync(RATES_FILE, 'utf8'));
 // The VAT rate changes about once a year by royal decree · 90 days is a starting value, not measured
 const RATES_MAX_AGE_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
-// toSatang keeps 12 significant digits, so satang stay exact only up to 12 digits; larger amounts also need ล้านล้าน in words
+// toSatang keeps 12 significant digits, so satang stay exact only up to 12 digits; larger amounts would also need the Thai word for trillion (ล้านล้าน) in words
 const MAX_TOTAL_SATANG = 999999999999; // 9,999,999,999.99 baht
 const VAT_MODES = ['exclusive', 'inclusive', 'none'];
 const SATANG_PER_BAHT = 100;
@@ -65,26 +65,26 @@ export function bahtText(satang) {
   return `${baht ? `${integerToThai(baht)}บาท` : ''}${integerToThai(rest)}สตางค์`;
 }
 
-// Throws a Thai message naming the bad field; returns warnings (list of strings).
+// Throws an English message naming the bad field; returns warnings (list of strings).
 export function validate(input) {
   const num = (v, label, min, strict) => {
-    if (typeof v !== 'number' || !Number.isFinite(v) || (strict ? v <= min : v < min)) throw new Error(`ช่อง ${label} ต้องเป็นตัวเลข${strict ? 'มากกว่า' : 'ตั้งแต่'} ${min} (ได้ ${JSON.stringify(v)})`);
+    if (typeof v !== 'number' || !Number.isFinite(v) || (strict ? v <= min : v < min)) throw new Error(`Field ${label} must be a number ${strict ? 'greater than' : 'at least'} ${min} (got ${JSON.stringify(v)})`);
   };
-  if (!input || typeof input !== 'object') throw new Error('ไฟล์ต้องเป็นอ็อบเจกต์ JSON');
-  if (!Array.isArray(input.items) || input.items.length === 0) throw new Error('ช่อง items ต้องเป็นรายการสินค้าอย่างน้อย 1 รายการ');
+  if (!input || typeof input !== 'object') throw new Error('The file must be a JSON object');
+  if (!Array.isArray(input.items) || input.items.length === 0) throw new Error('Field items must be a list with at least 1 item');
   input.items.forEach((it, i) => {
     num(it?.qty, `items[${i}].qty`, 0, true);
     num(it?.price, `items[${i}].price`, 0, false);
     if (it.discount !== undefined) {
       num(it.discount, `items[${i}].discount`, 0, false);
-      if (it.discount > it.qty * it.price) throw new Error(`ช่อง items[${i}].discount (${it.discount}) มากกว่ายอดรายการ ${it.qty * it.price}`);
+      if (it.discount > it.qty * it.price) throw new Error(`Field items[${i}].discount (${it.discount}) is more than the line amount ${it.qty * it.price}`);
     }
   });
-  if (input.vatMode !== undefined && !VAT_MODES.includes(input.vatMode)) throw new Error(`ช่อง vatMode ต้องเป็น ${VAT_MODES.join(' · ')} (ได้ ${JSON.stringify(input.vatMode)})`);
+  if (input.vatMode !== undefined && !VAT_MODES.includes(input.vatMode)) throw new Error(`Field vatMode must be one of ${VAT_MODES.join(' · ')} (got ${JSON.stringify(input.vatMode)})`);
   if (input.vatRate !== undefined) num(input.vatRate, 'vatRate', 0, false);
   if (input.whtRate !== undefined) {
     num(input.whtRate, 'whtRate', 0, false);
-    if (input.whtRate > 100) throw new Error(`ช่อง whtRate ต้องไม่เกิน 100 (ได้ ${input.whtRate})`);
+    if (input.whtRate > 100) throw new Error(`Field whtRate must not be more than 100 (got ${input.whtRate})`);
   }
   const warnings = [];
   for (const [key, label] of [['sellerTaxId', 'ผู้ขาย'], ['buyerTaxId', 'ผู้ซื้อ']]) {
@@ -116,7 +116,7 @@ export function compute(input, rates = loadRates(), today = new Date()) {
   }
   const wht = roundHalfUp((base * (input.whtRate ?? 0)) / 100);
   const net = total - wht;
-  if (total > MAX_TOTAL_SATANG) throw new Error(`ยอดรวม ${total / SATANG_PER_BAHT} บาท เกินเพดาน 9,999,999,999.99 บาทที่สคริปต์อ่านเป็นตัวหนังสือได้ถูก · เช็ค qty และ price หรือแยกเป็นหลายเอกสาร`);
+  if (total > MAX_TOTAL_SATANG) throw new Error(`Total ${total / SATANG_PER_BAHT} baht is over the ceiling of 9,999,999,999.99 baht that the script can write correctly in words · check qty and price, or split into several documents`);
   return { lines, subtotal, base, vat, total, wht, net, totalText: bahtText(total), netText: bahtText(net), warnings };
 }
 
@@ -143,95 +143,95 @@ export function report(input, r) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const item = (price, extra = {}) => ({ name: 'x', qty: 1, price, ...extra });
   // doc-quotation/SKILL.md section 4: 50,000 + VAT 3,500 = 53,500 · WHT 3% of 50,000 = 1,500 · net 52,000
   let r = compute({ items: [item(50000)], whtRate: 3 });
   t('SKILL: VAT 3,500', r.vat === 350000);
-  t('SKILL: รวม 53,500 และหัก 1,500', r.total === 5350000 && r.wht === 150000);
-  t('SKILL: สุทธิ 52,000', r.net === 5200000);
-  t('SKILL: ตัวหนังสือรวม', r.totalText === 'ห้าหมื่นสามพันห้าร้อยบาทถ้วน');
-  t('SKILL: ตัวหนังสือสุทธิ', r.netText === 'ห้าหมื่นสองพันบาทถ้วน');
+  t('SKILL: total 53,500 and withhold 1,500', r.total === 5350000 && r.wht === 150000);
+  t('SKILL: net 52,000', r.net === 5200000);
+  t('SKILL: total in words', r.totalText === 'ห้าหมื่นสามพันห้าร้อยบาทถ้วน');
+  t('SKILL: net in words', r.netText === 'ห้าหมื่นสองพันบาทถ้วน');
   // promptpay-qr/SKILL.md section 4: 20,000 + 1,400 = 21,400 · WHT 600 · net 20,800
   r = compute({ items: [item(200, { qty: 100 })], whtRate: 3 });
-  t('21,400 หัก 600 เหลือ 20,800', r.total === 2140000 && r.wht === 60000 && r.net === 2080000);
+  t('21,400 less 600 leaves 20,800', r.total === 2140000 && r.wht === 60000 && r.net === 2080000);
   // inclusive: 107 -> base 100, VAT 7
   r = compute({ items: [item(107)], vatMode: 'inclusive' });
-  t('รวม VAT 107 = ฐาน 100 + VAT 7', r.base === 10000 && r.vat === 700 && r.total === 10700);
+  t('VAT-inclusive 107 = base 100 + VAT 7', r.base === 10000 && r.vat === 700 && r.total === 10700);
   r = compute({ items: [item(53500)], vatMode: 'inclusive', whtRate: 3 });
-  t('รวม VAT หัก ณ ที่จ่ายจากฐานก่อน VAT', r.base === 5000000 && r.wht === 150000 && r.net === 5200000);
+  t('VAT-inclusive: withholding is on the base before VAT', r.base === 5000000 && r.wht === 150000 && r.net === 5200000);
   r = compute({ items: [item(1000)], vatMode: 'none', whtRate: 3 });
-  t('ไม่จด VAT ไม่มี VAT', r.vat === 0 && r.total === 100000 && r.net === 97000);
+  t('not VAT-registered: no VAT', r.vat === 0 && r.total === 100000 && r.net === 97000);
   // VAT rounded once per document: 3 lines of 0.50 -> subtotal 1.50 -> VAT 0.105 -> 0.11 (per line would be 3 x 0.04 = 0.12)
   r = compute({ items: [item(0.5), item(0.5), item(0.5)] });
-  t('ปัด VAT ทั้งใบ ไม่ปัดรายบรรทัด', r.subtotal === 150 && r.vat === 11);
+  t('VAT rounded once per document, not per line', r.subtotal === 150 && r.vat === 11);
   r = compute({ items: [item(100, { qty: 3, discount: 50 })] });
-  t('จำนวน × ราคา − ส่วนลด', r.subtotal === 25000 && r.vat === 1750);
+  t('qty × price − discount', r.subtotal === 25000 && r.vat === 1750);
   r = compute({ items: [item(0.29, { qty: 50 })] });
-  t('ไม่เพี้ยนจากทศนิยมลอย 0.29 × 50', r.subtotal === 1450);
+  t('no float drift for 0.29 × 50', r.subtotal === 1450);
   r = compute({ items: [item(100)], vatRate: 10 });
-  t('อัตรา VAT รับจาก input', r.vat === 1000);
+  t('VAT rate taken from input', r.vat === 1000);
   // Thai words
   const w = (b) => bahtText(Math.round(b * 100));
-  t('1 หนึ่งบาท', w(1) === 'หนึ่งบาทถ้วน');
-  t('11 สิบเอ็ด', w(11) === 'สิบเอ็ดบาทถ้วน');
-  t('20 ยี่สิบ', w(20) === 'ยี่สิบบาทถ้วน');
-  t('21 ยี่สิบเอ็ด', w(21) === 'ยี่สิบเอ็ดบาทถ้วน');
-  t('101 หนึ่งร้อยเอ็ด', w(101) === 'หนึ่งร้อยเอ็ดบาทถ้วน');
-  t('10,050 หนึ่งหมื่นห้าสิบ', w(10050) === 'หนึ่งหมื่นห้าสิบบาทถ้วน');
-  t('1,234.50 มีสตางค์', w(1234.5) === 'หนึ่งพันสองร้อยสามสิบสี่บาทห้าสิบสตางค์');
-  t('0.01 หนึ่งสตางค์ ไม่มีบาท', w(0.01) === 'หนึ่งสตางค์');
-  t('0.21 ยี่สิบเอ็ดสตางค์', w(0.21) === 'ยี่สิบเอ็ดสตางค์');
-  t('1.01 หนึ่งบาทหนึ่งสตางค์', w(1.01) === 'หนึ่งบาทหนึ่งสตางค์');
-  t('0 ศูนย์บาทถ้วน', w(0) === 'ศูนย์บาทถ้วน');
-  t('1,000,000 หนึ่งล้าน', w(1000000) === 'หนึ่งล้านบาทถ้วน');
-  t('1,000,001 หนึ่งล้านเอ็ด', w(1000001) === 'หนึ่งล้านเอ็ดบาทถ้วน');
-  t('21,400 สองหมื่นหนึ่งพันสี่ร้อย', w(21400) === 'สองหมื่นหนึ่งพันสี่ร้อยบาทถ้วน');
-  t('12,345,678 ตัวเต็ม', w(12345678) === 'สิบสองล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดบาทถ้วน');
+  t('1 baht in words', w(1) === 'หนึ่งบาทถ้วน');
+  t('11 uses เอ็ด', w(11) === 'สิบเอ็ดบาทถ้วน');
+  t('20 uses ยี่', w(20) === 'ยี่สิบบาทถ้วน');
+  t('21 uses ยี่ and เอ็ด', w(21) === 'ยี่สิบเอ็ดบาทถ้วน');
+  t('101 uses เอ็ด', w(101) === 'หนึ่งร้อยเอ็ดบาทถ้วน');
+  t('10,050 in words', w(10050) === 'หนึ่งหมื่นห้าสิบบาทถ้วน');
+  t('1,234.50 has satang', w(1234.5) === 'หนึ่งพันสองร้อยสามสิบสี่บาทห้าสิบสตางค์');
+  t('0.01 is satang only, no baht', w(0.01) === 'หนึ่งสตางค์');
+  t('0.21 in satang', w(0.21) === 'ยี่สิบเอ็ดสตางค์');
+  t('1.01 baht and satang', w(1.01) === 'หนึ่งบาทหนึ่งสตางค์');
+  t('0 baht in words', w(0) === 'ศูนย์บาทถ้วน');
+  t('1,000,000 in words', w(1000000) === 'หนึ่งล้านบาทถ้วน');
+  t('1,000,001 uses ล้านเอ็ด', w(1000001) === 'หนึ่งล้านเอ็ดบาทถ้วน');
+  t('21,400 in words', w(21400) === 'สองหมื่นหนึ่งพันสี่ร้อยบาทถ้วน');
+  t('12,345,678 in full words', w(12345678) === 'สิบสองล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดบาทถ้วน');
   // tax id check and input checks
-  t('เลขผู้เสียภาษีผิดเตือน', compute({ items: [item(1)], sellerTaxId: '1234567890138' }).warnings.length === 1);
-  t('เลขผู้เสียภาษีถูกไม่เตือน', compute({ items: [item(1)], sellerTaxId: '1234567890139', buyerTaxId: '1-2345-67890-13-9' }).warnings.length === 0);
+  t('wrong tax ID warns', compute({ items: [item(1)], sellerTaxId: '1234567890138' }).warnings.length === 1);
+  t('valid tax ID does not warn', compute({ items: [item(1)], sellerTaxId: '1234567890139', buyerTaxId: '1-2345-67890-13-9' }).warnings.length === 0);
   const throwsWith = (inp, word) => { try { compute(inp); return false; } catch (e) { return e.message.includes(word); } };
-  t('ไม่มี items', throwsWith({ items: [] }, 'items'));
+  t('no items', throwsWith({ items: [] }, 'items'));
   t('qty 0', throwsWith({ items: [item(1, { qty: 0 })] }, 'qty'));
-  t('price เป็นข้อความ', throwsWith({ items: [item('100')] }, 'price'));
-  t('ส่วนลดเกินยอด', throwsWith({ items: [item(100, { discount: 101 })] }, 'discount'));
-  t('vatMode ผิด', throwsWith({ items: [item(1)], vatMode: 'both' }, 'vatMode'));
-  t('whtRate เกิน 100', throwsWith({ items: [item(1)], whtRate: 300 }, 'whtRate'));
-  // edge/dt7: ยอดเกินเพดาน · VAT จาก rates.json เตือนเมื่อเก่าหรือหมดช่วงลดอัตรา
-  t('ยอดเกินเพดานปฏิเสธ', throwsWith({ items: [item(99999999999, { qty: 2147483647.5 })] }, 'เพดาน'));
-  t('ยอดใต้เพดานพอดีผ่าน', compute({ items: [item(9999999999.99)], vatMode: 'none' }).total === MAX_TOTAL_SATANG);
+  t('price is text', throwsWith({ items: [item('100')] }, 'price'));
+  t('discount over the line amount', throwsWith({ items: [item(100, { discount: 101 })] }, 'discount'));
+  t('bad vatMode', throwsWith({ items: [item(1)], vatMode: 'both' }, 'vatMode'));
+  t('whtRate over 100', throwsWith({ items: [item(1)], whtRate: 300 }, 'whtRate'));
+  // edge/dt7: total over the ceiling · VAT from rates.json warns when stale or past the reduced-rate period
+  t('total over the ceiling is rejected', throwsWith({ items: [item(99999999999, { qty: 2147483647.5 })] }, 'ceiling'));
+  t('total exactly at the ceiling passes', compute({ items: [item(9999999999.99)], vatMode: 'none' }).total === MAX_TOTAL_SATANG);
   const rates = loadRates();
   const fresh = new Date(`${rates.checked}T00:00:00Z`);
   const plus = (d) => new Date(fresh.getTime() + d * DAY_MS);
-  t('VAT ตั้งต้นจาก rates.json', compute({ items: [item(100)] }, rates, fresh).vat === rates.vat_pct * 100 && rates.vat_pct === 7);
-  t('rates.json ใหม่ไม่เตือน', compute({ items: [item(100)] }, rates, fresh).warnings.length === 0);
-  t('rates.json 91 วันเตือน', compute({ items: [item(100)] }, rates, plus(91)).warnings.length === 1);
-  t('เลยวันสิ้นสุดอัตราลดเตือน', compute({ items: [item(100)] }, rates, new Date('2027-10-01T00:00:00Z')).warnings.some((w) => w.includes('ผ่านมาแล้ว')));
-  t('ใส่ vatRate เองไม่เตือนวันที่', compute({ items: [item(100)], vatRate: 7 }, rates, plus(400)).warnings.length === 0);
-  // rates.json ตรงกับ facts.json (มีเฉพาะใน repo · ข้ามเมื่อยังไม่มีรายการ vat-rate)
+  t('default VAT comes from rates.json', compute({ items: [item(100)] }, rates, fresh).vat === rates.vat_pct * 100 && rates.vat_pct === 7);
+  t('fresh rates.json does not warn', compute({ items: [item(100)] }, rates, fresh).warnings.length === 0);
+  t('rates.json 91 days old warns', compute({ items: [item(100)] }, rates, plus(91)).warnings.length === 1);
+  t('past the end of the reduced rate warns', compute({ items: [item(100)] }, rates, new Date('2027-10-01T00:00:00Z')).warnings.some((w) => w.includes('ผ่านมาแล้ว')));
+  t('own vatRate gives no date warning', compute({ items: [item(100)], vatRate: 7 }, rates, plus(400)).warnings.length === 0);
+  // rates.json matches facts.json (repo only · skipped when there is no vat-rate entry)
   try {
     const fact = JSON.parse(readFileSync(join(dirname(RATES_FILE), '..', '..', '..', '..', '..', 'scripts', 'check', 'facts.json'), 'utf8')).facts['vat-rate'];
-    if (fact) t('VAT ตรง facts.json vat-rate', `${rates.vat_pct}%` === fact.value);
+    if (fact) t('VAT matches facts.json vat-rate', `${rates.vat_pct}%` === fact.value);
   } catch (err) { if (err.code !== 'ENOENT') throw err; }
-  t('รายงานมีตัวหนังสือ', report({ items: [item(50000)], whtRate: 3 }, compute({ items: [item(50000)], whtRate: 3 })).includes('ห้าหมื่นสองพันบาทถ้วน'));
-  console.log(`self-test ${ok}/${ok + bad} ผ่าน`);
+  t('report has the amount in words', report({ items: [item(50000)], whtRate: 3 }, compute({ items: [item(50000)], whtRate: 3 })).includes('ห้าหมื่นสองพันบาทถ้วน'));
+  console.log(`self-test ${ok}/${ok + bad} passed`);
   process.exit(bad ? 1 : 0);
 }
 
-// รัน CLI เฉพาะตอนเรียกไฟล์นี้ตรง ๆ · import จากสคริปต์อื่นได้โดยไม่ออก
+// Run the CLI only when this file is called directly · other scripts can import it without exiting
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 const args = process.argv.slice(2);
 if (!isMain) { /* imported */ } else if (args.includes('--self-test')) selfTest();
 else {
   const file = args.find((a) => !a.startsWith('--'));
-  if (!file) { console.error('ใช้: node thai-doc-total.mjs <ไฟล์.json> [--json] | --self-test'); process.exit(2); }
+  if (!file) { console.error('Usage: node thai-doc-total.mjs <file.json> [--json] | --self-test'); process.exit(2); }
   try {
     const input = JSON.parse(readFileSync(file, 'utf8'));
     const r = compute(input);
     console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(input, r));
   } catch (e) {
-    console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+    console.error(`Error: ${e instanceof SyntaxError ? `File ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `File not found: ${file}` : e.message}`);
     process.exit(1);
   }
 }

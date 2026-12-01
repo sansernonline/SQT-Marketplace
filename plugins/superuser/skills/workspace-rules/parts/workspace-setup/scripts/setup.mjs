@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// ตั้งโปรเจกต์ให้ agent ทำงานจนจบได้: .gitignore · สิทธิ์ merge ใน .claude/settings.local.json · กฎประจำตัวใน ~/.claude/CLAUDE.md
-//   node setup.mjs [--project <dir>] [--gitignore] [--permissions] [--global-rules]   ไม่ใส่ส่วนไหน = ทำครบ 3 ส่วน
-//   --replace-foreign  ยอมแทนที่ ~/.claude/CLAUDE.md ที่ผู้ใช้เขียนเอง (ไม่มี CORE_MARK) · ไม่ใส่ = ไม่แตะไฟล์นั้น
-//   --user  เขียนกฎสิทธิ์ลง ~/.claude/settings.json ให้ใช้ได้ทุกโปรเจกต์ แทน .claude/settings.local.json ของโปรเจกต์
-//   --git-policy auto|commit|manual  จดว่าโปรเจกต์นี้ให้ agent commit · push · PR · merge เองแค่ไหน ลงหัวข้อ "กติกา" ใน .claude/superuser/CONTEXT.md
-//   node setup.mjs --check [--project <dir>]   ตรวจอย่างเดียว · ขาดอะไร → exit 1
-//   node setup.mjs --doctor [--project <dir>]   หมอเครื่อง อ่านอย่างเดียว ตรวจครบทุกข้อไม่หยุดที่ข้อแรกที่พัง จบด้วยตารางและขั้นถัดไป 1 ข้อ (doctor.mjs)
+// Set a project up so the agent can work to the end: .gitignore · merge permissions in .claude/settings.local.json · personal rules in ~/.claude/CLAUDE.md
+//   node setup.mjs [--project <dir>] [--gitignore] [--permissions] [--global-rules]   no part given = do all 3 parts
+//   --replace-foreign  allow replacing a ~/.claude/CLAUDE.md the user wrote (no CORE_MARK) · not given = that file is not touched
+//   --user  write the permission rules into ~/.claude/settings.json so they apply to every project, instead of the project's .claude/settings.local.json
+//   --git-policy auto|commit|manual  record how far the agent may commit · push · PR · merge by itself in this project, under the "กติกา" (rules) heading in .claude/superuser/CONTEXT.md
+//   node setup.mjs --check [--project <dir>]   check only · anything missing → exit 1
+//   node setup.mjs --doctor [--project <dir>]   machine doctor, read-only, runs every check without stopping at the first failure, ends with a table and 1 next step (doctor.mjs)
 //   node setup.mjs --self-test · --help
-// flag ที่ไม่รู้จัก (เช่นพิมพ์ผิด --chek) → exit 1 ไม่รันอะไรเลย · ไม่งั้นจะกลายเป็นโหมดเขียนทุกส่วน
-// เขียนซ้ำได้ไม่พัง · สำรองไฟล์เดิมไว้ใน <project>/_to_delete/ ก่อนเขียนทับทุกครั้ง (CLAUDE.md สำรองไว้ข้างไฟล์ใน ~/.claude/) · JSON ที่อ่านไม่ได้ไม่แตะ
+// An unknown flag (for example the typo --chek) → exit 1 and nothing runs · otherwise it would turn into write-everything mode
+// Safe to run again · backs up the old file into <project>/_to_delete/ before every overwrite (CLAUDE.md is backed up beside the file in ~/.claude/) · unreadable JSON is not touched
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, mkdtempSync, rmSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { homedir, tmpdir } from "node:os";
@@ -18,19 +18,19 @@ import { runDoctor, formatDoctor } from "./doctor.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ALLOW = ["Bash(git add:*)", "Bash(git commit:*)", "Bash(git push:*)", "Bash(gh pr:*)", "Bash(git branch -d:*)", "Bash(git worktree remove:*)"];
-// git push:* กว้างพอจะรวม force push จึงกันไว้ด้วย deny ซึ่งชนะ allow เสมอ
+// git push:* is wide enough to include force push, so it is blocked with deny, which always beats allow
 export const DENY = ["Bash(git push --force:*)", "Bash(git push -f:*)", "Bash(git push --force-with-lease:*)"];
 const userConfigDir = () => process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude");
 export const CORE_MARK = "<!-- sqt-core-rules -->";
 const lf = (s) => s.replace(/\r\n/g, "\n");
 const stamp = () => new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");   // 20261026-142305
 
-// โปรเจกต์ที่เป็น plugin หรือ marketplace เอง: .claude-plugin คือตัวสินค้า ห้าม ignore
+// A project that is itself a plugin or marketplace: .claude-plugin is the product, never ignore it
 export const isPluginRepo = (project) =>
   ["marketplace.json", "plugin.json"].some((f) => existsSync(join(project, ".claude-plugin", f)));
 
 export function wantedIgnores(project) {
-  // _to_delete/ คือที่วางของชั่วคราวตามกฎประจำตัว ห้ามขึ้น git ทุกโปรเจกต์ (ผู้ใช้สั่ง 2026-10-26)
+  // _to_delete/ is the place for temporary things per the personal rules, and must never go into git in any project (user's order 2026-10-26)
   return isPluginRepo(project) ? [".claude/", "_to_delete/"] : [".claude/", ".claude-plugin/", "_to_delete/"];
 }
 
@@ -44,7 +44,7 @@ function backup(project, file, name) {
 
 function tracked(project, path) {
   try { return execFileSync("git", ["-C", project, "ls-files", path], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim().split("\n").filter(Boolean); }
-  catch { return []; }   // ไม่ใช่ git repo
+  catch { return []; }   // not a git repo
 }
 
 // 1. .gitignore
@@ -54,10 +54,10 @@ export function gitignore(project, write) {
   const have = new Set(text.split("\n").map((l) => l.trim()));
   const missing = wantedIgnores(project).filter((p) => !have.has(p) && !have.has(p.replace(/\/$/, "")));
   const out = { missing, notes: [] };
-  if (isPluginRepo(project)) out.notes.push(".claude-plugin/ เป็นตัว plugin หรือ marketplace ของ repo นี้ จึงไม่ ignore");
+  if (isPluginRepo(project)) out.notes.push(".claude-plugin/ is the plugin or marketplace of this repo, so it is not ignored");
   for (const p of wantedIgnores(project)) {
     const t = tracked(project, p);
-    if (t.length) out.notes.push(`${p} มี ${t.length} ไฟล์ที่ commit แล้ว .gitignore ไม่เอาออกให้ · ถ้าจะเอาออกจาก git (ไฟล์ในเครื่องยังอยู่): git rm -r --cached "${p}"`);
+    if (t.length) out.notes.push(`${p} has ${t.length} file(s) already committed, which .gitignore does not remove · to remove them from git (local files stay): git rm -r --cached "${p}"`);
   }
   if (write && missing.length) {
     const add = (text && !text.endsWith("\n") ? "\n" : "") + "\n# Claude Code: ตั้งค่าส่วนตัวและไฟล์ทำงานของ agent (workspace-setup)\n" + missing.join("\n") + "\n";
@@ -71,12 +71,12 @@ function readSettings(file) {
   try { return JSON.parse(readFileSync(file, "utf8")); } catch { return null; }
 }
 
-// 2. สิทธิ์ให้ agent push เปิด PR merge และลบ branch ที่ merge แล้วเองได้
-// กฎที่มีอยู่แล้วในไฟล์ระดับผู้ใช้นับว่าครบ ไม่ต้องเพิ่มซ้ำในโปรเจกต์
+// 2. Permissions so the agent can push, open a PR, merge, and delete a merged branch itself
+// A rule already in the user-level file counts as present, no need to add it again in the project
 export function permissions(project, write, { user = false, userFile = join(userConfigDir(), "settings.json") } = {}) {
   const file = user ? userFile : join(project, ".claude", "settings.local.json");
   const data = readSettings(file);
-  if (data === null) return { file, missing: ALLOW, error: `${file} ไม่ใช่ JSON ที่อ่านได้ — ไม่แตะ แก้ไฟล์ก่อน` };
+  if (data === null) return { file, missing: ALLOW, error: `${file} is not readable JSON — not touched, fix the file first` };
   const list = (d, key) => (Array.isArray(d?.permissions?.[key]) ? d.permissions[key] : []);
   const userData = user ? {} : readSettings(userFile);
   const lack = (key, wanted) => wanted.filter((r) => !list(data, key).includes(r) && !list(userData, key).includes(r));
@@ -91,8 +91,8 @@ export function permissions(project, write, { user = false, userFile = join(user
   return { file, missing };
 }
 
-// 2.1 นโยบาย git ต่อโปรเจกต์ · สิทธิ์ทางเทคนิคมีทุกโปรเจกต์ แต่จะทำเองได้ไหมขึ้นกับบรรทัดนี้
-// CLAUDE.md นับหัวข้อ "กติกา" ใน CONTEXT.md เป็นคำอนุญาตของผู้ใช้อยู่แล้ว
+// 2.1 Git policy per project · the technical permission exists in every project, but whether the agent may act itself depends on this line
+// CLAUDE.md already counts the "กติกา" heading in CONTEXT.md as the user's permission
 export const POLICY_MARK = "- **git อัตโนมัติ:**";
 export const POLICIES = {
   auto: "commit ใน branch งาน · push · เปิด PR · merge · ลบ branch ได้เอง หลัง CI ผ่านและผู้ตรวจตัวใหม่ให้ผ่าน · ไม่ commit ลง main ตรง",
@@ -100,7 +100,7 @@ export const POLICIES = {
   manual: "ไม่ commit · push · merge เอง ผู้ใช้ review เอง · ใส่ข้อความ commit ที่แนะนำไว้ในคำตอบ",
 };
 
-// โมดูล guard ของ hook ปิดเป็นค่าเริ่ม · เปิดเมื่อ config.json มี modules.guard = true
+// The hook's guard module is off by default · on when config.json has modules.guard = true
 export function guardOff(project) {
   try { return JSON.parse(readFileSync(join(project, ".claude", "superuser", "config.json"), "utf8")).modules?.guard !== true; } catch { return true; }
 }
@@ -111,7 +111,7 @@ export function gitPolicy(project, value, write, today = new Date().toISOString(
   const text = lf(raw);
   const line = text.split("\n").find((l) => l.startsWith(POLICY_MARK));
   if (!write || !value) return { file, current: line ?? null };
-  if (!POLICIES[value]) return { file, error: `--git-policy ต้องเป็น ${Object.keys(POLICIES).join(" · ")}` };
+  if (!POLICIES[value]) return { file, error: `--git-policy must be ${Object.keys(POLICIES).join(" · ")}` };
   const next = `${POLICY_MARK} ${POLICIES[value]} (ผู้ใช้เลือก \`${value}\` ${today})`;
   let out;
   if (line) out = text.replace(line, next);
@@ -119,23 +119,23 @@ export function gitPolicy(project, value, write, today = new Date().toISOString(
   else out = `${text}${text && !text.endsWith("\n") ? "\n" : ""}${text ? "\n" : ""}## กติกา\n${next}\n`;
   if (existsSync(file)) backup(project, file, "context-md");
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, raw.includes("\r\n") ? out.replace(/\n/g, "\r\n") : out);   // คงการขึ้นบรรทัดแบบเดิม
+  writeFileSync(file, raw.includes("\r\n") ? out.replace(/\n/g, "\r\n") : out);   // keep the original line endings
   return { file, current: next };
 }
 
-// 3. กฎประจำตัวของเจ้าของ · ต้นฉบับคือ hooks/core-rules.md ของ plugin superuser (ตัดหัวสำเนาออก)
+// 3. The owner's personal rules · the source is hooks/core-rules.md of the superuser plugin (copy header removed)
 export function rulesSource(hooksDir = join(HERE, "..", "..", "..", "..", "..", "hooks")) {
   return lf(readFileSync(join(hooksDir, "core-rules.md"), "utf8")).replace(/^<!-- สำเนาที่ [^\n]*-->\n/, "");
 }
 
-// ไฟล์ที่ไม่มี CORE_MARK คือผู้ใช้เขียนเอง (hook ใช้ CORE_MARK แยกแบบเดียวกัน) → ไม่แตะ เว้นแต่ใส่ replaceForeign
-// สำรองไว้ข้างไฟล์ ไม่ใช่ _to_delete/ ของโปรเจกต์ที่รันอยู่ ซึ่งถูกล้างทิ้งได้ทุกเมื่อ
+// A file without CORE_MARK was written by the user (the hook tells them apart the same way with CORE_MARK) → not touched unless replaceForeign is given
+// Back up beside the file, not in the running project's _to_delete/, which may be cleared at any time
 export function globalRules(project, write, { configDir = userConfigDir(), src = rulesSource(), replaceForeign = false } = {}) {
   const file = join(configDir, "CLAUDE.md");
   const have = existsSync(file) ? lf(readFileSync(file, "utf8")) : null;
   if (have === src) return { missing: [] };
   const foreign = have !== null && !have.includes(CORE_MARK);
-  const why = have === null ? "ยังไม่มีไฟล์" : foreign ? "เป็นไฟล์ที่ไม่ได้มาจาก superuser" : "เป็นกฎรุ่นเก่า";
+  const why = have === null ? "the file does not exist yet" : foreign ? "it is a file not from superuser" : "it is an old version of the rules";
   if (write && foreign && !replaceForeign) return { missing: [file], why, blocked: true };
   if (write) {
     const saved = have === null ? null : `${file}.bak-${stamp()}`;
@@ -155,21 +155,21 @@ function selfTest() {
   writeFileSync(join(proj, ".gitignore"), "node_modules\n");
   writeFileSync(join(hooks, "core-rules.md"), "<!-- สำเนาที่ x -->\n" + CORE_MARK + "\nกฎ\n");
   const ok = [];
-  // .gitignore: โปรเจกต์ทั่วไปได้ 2 บรรทัด · รันซ้ำไม่เพิ่ม · repo ที่เป็น plugin ไม่ ignore .claude-plugin
+  // .gitignore: an ordinary project gets 2 lines · running again adds none · a plugin repo does not ignore .claude-plugin
   gitignore(proj, true); gitignore(proj, true);
   const gi = readFileSync(join(proj, ".gitignore"), "utf8");
   ok.push(["gitignore", gi.startsWith("node_modules\n") && (gi.match(/^\.claude\/$/gm) ?? []).length === 1 && gi.includes(".claude-plugin/") && gi.includes("_to_delete/")]);
   gitignore(plug, true);
   const pg = readFileSync(join(plug, ".gitignore"), "utf8");
   ok.push(["plugin repo", pg.includes(".claude/") && pg.includes("_to_delete/") && !pg.includes(".claude-plugin/")]);
-  // สิทธิ์: เก็บกฎเดิม · ไม่ซ้ำ · มีสำเนาสำรอง · JSON พังไม่แตะ
+  // Permissions: keep the old rules · no duplicates · a backup copy exists · broken JSON is not touched
   mkdirSync(join(proj, ".claude"));
   writeFileSync(join(proj, ".claude", "settings.local.json"), JSON.stringify({ permissions: { allow: ["Bash(ls:*)"] }, x: 1 }));
-  const userFile = join(cfg, "settings.json");   // ไม่ให้ไฟล์จริงของเครื่องมีผลกับผลทดสอบ
+  const userFile = join(cfg, "settings.json");   // so the machine's real file cannot affect the test result
   permissions(proj, true, { userFile }); permissions(proj, true, { userFile });
   const s = JSON.parse(readFileSync(join(proj, ".claude", "settings.local.json"), "utf8"));
   ok.push(["permissions", s.x === 1 && s.permissions.allow[0] === "Bash(ls:*)" && s.permissions.allow.length === 1 + ALLOW.length && permissions(proj, false, { userFile }).missing.length === 0]);
-  // --user: เก็บค่าเดิมในไฟล์ผู้ใช้ · โปรเจกต์ใหม่ที่ไม่มีไฟล์ของตัวเองนับว่าครบเพราะกฎอยู่ระดับผู้ใช้
+  // --user: keep the old values in the user file · a new project without its own file counts as complete because the rules are at user level
   writeFileSync(userFile, JSON.stringify({ theme: "dark" }));
   permissions(proj, true, { user: true, userFile });
   const u = JSON.parse(readFileSync(userFile, "utf8"));
@@ -178,26 +178,26 @@ function selfTest() {
   writeFileSync(join(plug, ".claude", "settings.local.json"), "{ broken");
   const bad = permissions(plug, true, { userFile });
   ok.push(["broken json", Boolean(bad.error) && readFileSync(join(plug, ".claude", "settings.local.json"), "utf8") === "{ broken"]);
-  // กฎประจำตัว: ตัดหัวสำเนา · สำรองไฟล์เดิม · รันซ้ำแล้วไม่ขาด
+  // Personal rules: strip the copy header · back up the old file · running again leaves nothing missing
   writeFileSync(join(cfg, "CLAUDE.md"), "กฎของฉันเอง\n");
   const src = rulesSource(hooks);
   const kept = globalRules(proj, true, { configDir: cfg, src });
-  ok.push(["global rules: ไฟล์ที่ผู้ใช้เขียนเองไม่ถูกแตะถ้าไม่สั่ง", kept.blocked === true && readFileSync(join(cfg, "CLAUDE.md"), "utf8") === "กฎของฉันเอง\n"]);
+  ok.push(["global rules: a file the user wrote is not touched unless ordered", kept.blocked === true && readFileSync(join(cfg, "CLAUDE.md"), "utf8") === "กฎของฉันเอง\n"]);
   const g = globalRules(proj, true, { configDir: cfg, src, replaceForeign: true });
   ok.push(["global rules", src.startsWith(CORE_MARK) && readFileSync(join(cfg, "CLAUDE.md"), "utf8") === src && readFileSync(g.saved, "utf8") === "กฎของฉันเอง\n" && dirname(g.saved) === cfg && globalRules(proj, false, { configDir: cfg, src }).missing.length === 0]);
   writeFileSync(join(cfg, "CLAUDE.md"), CORE_MARK + "\nกฎรุ่นเก่า\n");
-  ok.push(["global rules: รุ่นเก่าของ superuser อัปเดตได้โดยไม่ต้องสั่งเพิ่ม", !globalRules(proj, true, { configDir: cfg, src }).blocked && readFileSync(join(cfg, "CLAUDE.md"), "utf8") === src]);
-  // flag พิมพ์ผิด: รันสคริปต์จริงโดยชี้ ~/.claude ไปโฟลเดอร์ทดสอบ · ต้อง exit 1 และไม่เขียนอะไร
+  ok.push(["global rules: an old superuser version updates without an extra order", !globalRules(proj, true, { configDir: cfg, src }).blocked && readFileSync(join(cfg, "CLAUDE.md"), "utf8") === src]);
+  // A mistyped flag: run the real script with ~/.claude pointed at a test folder · must exit 1 and write nothing
   writeFileSync(join(cfg, "CLAUDE.md"), "กฎของฉันเอง\n");
   const giBefore = readFileSync(join(proj, ".gitignore"), "utf8");
   writeFileSync(join(proj, ".gitignore"), "node_modules\n");
   let code = 0, err = "";
   try { execFileSync(process.execPath, [fileURLToPath(import.meta.url), "--chek", "--project", proj], { env: { ...process.env, CLAUDE_CONFIG_DIR: cfg }, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" }); }
   catch (e) { code = e.status; err = e.stderr; }
-  ok.push(["flag ที่ไม่รู้จัก: exit 1 ไม่เขียนไฟล์", code === 1 && err.includes("--chek") && err.includes("--check") && readFileSync(join(proj, ".gitignore"), "utf8") === "node_modules\n" && readFileSync(join(cfg, "CLAUDE.md"), "utf8") === "กฎของฉันเอง\n"]);
-  ok.push(["ตรวจ flag", badArgs(["--check", "--project", "x", "--git-policy", "auto", "--user"]).length === 0 && badArgs(["--help"]).length === 0 && badArgs(["--global-rules", "stray"]).join() === "stray"]);
+  ok.push(["unknown flag: exit 1, writes no file", code === 1 && err.includes("--chek") && err.includes("--check") && readFileSync(join(proj, ".gitignore"), "utf8") === "node_modules\n" && readFileSync(join(cfg, "CLAUDE.md"), "utf8") === "กฎของฉันเอง\n"]);
+  ok.push(["flag check", badArgs(["--check", "--project", "x", "--git-policy", "auto", "--user"]).length === 0 && badArgs(["--help"]).length === 0 && badArgs(["--global-rules", "stray"]).join() === "stray"]);
   writeFileSync(join(proj, ".gitignore"), giBefore);
-  // นโยบาย git: ยังไม่เลือก → ว่าง · เลือกแล้วเปลี่ยนได้โดยมีบรรทัดเดียว · ไฟล์ที่มีหัวข้อกติกาอยู่แล้วแทรกใต้หัวข้อ
+  // Git policy: not chosen → empty · once chosen it can change and stays a single line · a file that already has the rules heading gets the line under it
   const before = gitPolicy(proj, null, false).current;
   gitPolicy(proj, "manual", true, "2026-01-01"); gitPolicy(proj, "auto", true, "2026-01-02");
   const ctx = readFileSync(join(proj, ".claude", "superuser", "CONTEXT.md"), "utf8");
@@ -207,13 +207,13 @@ function selfTest() {
   const ctx2 = readFileSync(join(plug, ".claude", "superuser", "CONTEXT.md"), "utf8");
   ok.push(["git policy", before === null && ctx.split(POLICY_MARK).length === 2 && ctx.includes("`auto` 2026-01-02") && ctx2.includes(`## กติกา\n${POLICY_MARK}`) && ctx2.includes("- ข้อเดิม") && Boolean(gitPolicy(proj, "yes", true).error)]);
   rmSync(t, { recursive: true, force: true });
-  for (const [name, pass] of ok) console.log(`  ${pass ? "ผ่าน" : "ล้ม"} ${name}`);
+  for (const [name, pass] of ok) console.log(`  ${pass ? "pass" : "FAIL"} ${name}`);
   const n = ok.filter(([, p]) => p).length;
-  console.log(`\nself-test ${n}/${ok.length} ผ่าน`);
+  console.log(`\nself-test ${n}/${ok.length} passed`);
   process.exit(n === ok.length ? 0 : 1);
 }
 
-// flag ที่รู้จัก · ตัวที่ตามด้วยค่าให้ข้ามค่านั้นไป
+// Known flags · a flag followed by a value skips that value
 const FLAGS = ["--project", "--gitignore", "--permissions", "--global-rules", "--git-policy", "--user", "--check", "--doctor", "--replace-foreign", "--self-test", "--help"];
 const TAKES_VALUE = ["--project", "--git-policy"];
 export function badArgs(args) {
@@ -230,17 +230,17 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("/setup.mjs")) {
   if (args.includes("--self-test")) selfTest();
   const bad = badArgs(args);
   if (bad.length || args.includes("--help")) {
-    if (bad.length) console.error(`ไม่รู้จัก: ${bad.join(" ")} · ไม่ได้รันอะไร แก้ตัวสะกดแล้วรันใหม่`);
-    console.error(`flag ที่ใช้ได้: ${FLAGS.join(" ")}\nวิธีใช้อยู่ที่หัวไฟล์ ${fileURLToPath(import.meta.url)} · ตรวจอย่างเดียวใช้ --check`);
+    if (bad.length) console.error(`Unknown: ${bad.join(" ")} · nothing was run, fix the spelling and run again`);
+    console.error(`Valid flags: ${FLAGS.join(" ")}\nUsage is at the top of the file ${fileURLToPath(import.meta.url)} · to check only, use --check`);
     process.exit(bad.length ? 1 : 0);
   }
   const at = args.indexOf("--project");
   const project = resolve(at >= 0 ? args[at + 1] : process.cwd());
   if (args.includes("--doctor")) {
-    // แถวจาก --check เดิม (อ่านอย่างเดียว) ต่อท้ายตารางของหมอเครื่อง
-    const gap = (name, missing, error) => ({ name, status: error || missing.length ? "warn" : "ok", detail: error || (missing.length ? `ขาด ${missing.join(" · ")}` : "ครบ"), fix: `node setup.mjs --${name === ".gitignore" ? "gitignore" : "permissions"} --project "${project}"` });
+    // Rows from the old --check (read-only) appended to the machine doctor's table
+    const gap = (name, missing, error) => ({ name, status: error || missing.length ? "warn" : "ok", detail: error || (missing.length ? `missing ${missing.join(" · ")}` : "complete"), fix: `node setup.mjs --${name === ".gitignore" ? "gitignore" : "permissions"} --project "${project}"` });
     const gi = gitignore(project, false), pm = permissions(project, false);
-    const r = runDoctor({ project, extra: [gap(".gitignore", gi.missing), gap("สิทธิ์ merge", pm.missing, pm.error)] });
+    const r = runDoctor({ project, extra: [gap(".gitignore", gi.missing), gap("merge permissions", pm.missing, pm.error)] });
     console.log(formatDoctor(r));
     process.exit(r.failed ? 1 : 0);
   }
@@ -251,40 +251,40 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("/setup.mjs")) {
   if (run("--gitignore")) {
     const r = gitignore(project, !check);
     gaps += r.missing.length;
-    console.log(`.gitignore: ${r.missing.length ? (check ? "ขาด " : "เพิ่ม ") + r.missing.join(" · ") : "ครบแล้ว"}`);
-    for (const n of r.notes) console.log(`  หมายเหตุ: ${n}`);
+    console.log(`.gitignore: ${r.missing.length ? (check ? "missing " : "added ") + r.missing.join(" · ") : "complete"}`);
+    for (const n of r.notes) console.log(`  note: ${n}`);
   }
   if (run("--permissions")) {
     const r = permissions(project, !check, { user: args.includes("--user") });
-    if (r.error) { console.log(`สิทธิ์: ${r.error}`); gaps++; }
-    else { gaps += r.missing.length; console.log(`สิทธิ์ (${r.file}): ${r.missing.length ? (check ? "ขาด " : "เพิ่ม ") + r.missing.join(" · ") : "ครบแล้ว"}`); }
+    if (r.error) { console.log(`permissions: ${r.error}`); gaps++; }
+    else { gaps += r.missing.length; console.log(`permissions (${r.file}): ${r.missing.length ? (check ? "missing " : "added ") + r.missing.join(" · ") : "complete"}`); }
   }
   if (run("--global-rules")) {
     const r = globalRules(project, !check, { replaceForeign: args.includes("--replace-foreign") });
     gaps += r.missing.length;
-    if (r.blocked) { blocked = true; console.log(`กฎประจำตัว (~/.claude/CLAUDE.md): ไม่แตะ เพราะ${r.why} · ย้ายกฎที่เขียนเองไปไว้ใน ~/.claude/superuser-style.md ก่อน แล้วรันซ้ำพร้อม --replace-foreign`); }
-    else console.log(`กฎประจำตัว (~/.claude/CLAUDE.md): ${r.missing.length ? `${check ? "ต้องติดตั้ง" : "ติดตั้งแล้ว"} (${r.why})${r.saved ? ` · ไฟล์เดิมสำรองไว้ที่ ${r.saved}` : ""}` : "เป็นรุ่นล่าสุดแล้ว"}`);
+    if (r.blocked) { blocked = true; console.log(`personal rules (~/.claude/CLAUDE.md): not touched because ${r.why} · first move the rules you wrote into ~/.claude/superuser-style.md, then run again with --replace-foreign`); }
+    else console.log(`personal rules (~/.claude/CLAUDE.md): ${r.missing.length ? `${check ? "must install" : "installed"} (${r.why})${r.saved ? ` · old file backed up at ${r.saved}` : ""}` : "already the latest version"}`);
   }
   if (run("--git-policy")) {
     const i = args.indexOf("--git-policy");
     const value = i >= 0 && args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : null;
     const r = gitPolicy(project, value, !check && Boolean(value));
-    if (r.error) { console.log(`นโยบาย git: ${r.error}`); gaps++; }
-    // ยังไม่เลือกเป็นคำแนะนำ ไม่นับว่าขาด · ไม่งั้น --check ล้มทุกโปรเจกต์ที่ยังไม่เคยถาม
+    if (r.error) { console.log(`git policy: ${r.error}`); gaps++; }
+    // Not chosen is advice, not counted as missing · otherwise --check fails every project that was never asked
     else if (!r.current) {
-      // ค่าตั้งต้นของผู้ใช้ใน ~/.claude/superuser-style.md ใช้กับทุก project ที่ยังไม่เลือก จึงไม่ต้องถาม
+      // The user's default in ~/.claude/superuser-style.md applies to every project that has not chosen, so no need to ask
       const stylePath = join(userConfigDir(), "superuser-style.md");
       const style = existsSync(stylePath) ? readFileSync(stylePath, "utf8").match(/\*\*git อัตโนมัติ:\s*`?(auto|commit|manual)`?\*\*/)?.[1] : null;
       console.log(style
-        ? `นโยบาย git: project นี้ยังไม่ได้เลือก · ใช้ค่าตั้งต้น ${style} จาก ~/.claude/superuser-style.md · รัน --git-policy ${style} ได้เลยโดยไม่ต้องถาม`
-        : `นโยบาย git: ยังไม่ได้เลือก · ถามผู้ใช้ 1 ครั้ง แล้วรัน --git-policy ${Object.keys(POLICIES).join("|")}`);
+        ? `git policy: this project has not chosen yet · use the default ${style} from ~/.claude/superuser-style.md · run --git-policy ${style} without asking`
+        : `git policy: not chosen yet · ask the user once, then run --git-policy ${Object.keys(POLICIES).join("|")}`);
     }
     else {
-      console.log(`นโยบาย git (${r.file}): ${r.current.slice(POLICY_MARK.length).trim()}`);
-      // นโยบาย auto หรือ commit ให้ agent รัน git เอง · ด่าน guard (ปิดเป็นค่าเริ่ม) กัน force push · reset --hard · rebase จึงแนะนำให้เปิดคู่กัน ไม่เปิดเอง
-      if (guardOff(project)) console.log(`ด่าน guard: ยังปิดอยู่ · เปิดได้ที่ .claude/superuser/config.json {"modules": {"guard": true}} (ปฏิเสธ force push · reset --hard และถามก่อน rebase · npm publish)`);
+      console.log(`git policy (${r.file}): ${r.current.slice(POLICY_MARK.length).trim()}`);
+      // Policy auto or commit lets the agent run git itself · the guard gate (off by default) blocks force push · reset --hard · rebase, so recommend turning it on alongside, never turn it on by itself
+      if (guardOff(project)) console.log(`guard gate: still off · turn it on in .claude/superuser/config.json {"modules": {"guard": true}} (denies force push · reset --hard and asks before rebase · npm publish)`);
     }
   }
-  if (!check && run("--permissions")) console.log("\nกฎสิทธิ์และกฎประจำตัวมีผลกับ session ใหม่ · เปิด Claude Code ใหม่หรือเริ่ม session ใหม่");
+  if (!check && run("--permissions")) console.log("\nThe permission rules and personal rules take effect in a new session · reopen Claude Code or start a new session");
   process.exit((check && gaps) || blocked ? 1 : 0);
 }

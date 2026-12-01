@@ -1,18 +1,18 @@
-"""open_items.py — รวมจุดที่ยังค้างในเอกสาร .docx ทั้งชุด (DRAFT) เป็นทะเบียน Excel ไฟล์เดียว
+"""open_items.py — collect the open points of a whole set of .docx documents (DRAFT) into one Excel register
 
     python open_items.py docs/ docs/<CODE>-OPEN-ITEMS.xlsx --project <CODE>
     python open_items.py --self-test
 
-หาในทุก .docx ของโฟลเดอร์:
-  1. ตารางคำถาม      หัวตารางมี "คำถาม" (หรือ Question)            → 1 แถวต่อคำถามที่ยังไม่ปิด
-  2. ตารางข้อสมมติ    หัวตารางมี "ผู้ยืนยัน" หรือ "สถานะ" + "ข้อสมมติ|ตัวเลข" → แถวที่ยังไม่ตัดสิน
-  3. ตารางลงนาม      หัวตารางมี "บทบาท" + "สถานะ"                  → บทบาทที่ยัง "รอ"
-  4. ป้ายในเนื้อหา    (รอยืนยัน) · (รอวัด…) · (รอ…) ที่อื่นทั้งหมด     → 1 แถวต่อย่อหน้าหรือแถวตาราง
-ข้าม: ตารางประวัติการแก้ไข (หัวมี "เวอร์ชัน" + "แก้อะไร") · บรรทัดสารบัญ (style TOC) · บรรทัดที่อธิบายความหมายของป้าย ·
-"(รอบหลัง)" · แถวที่ปิดแล้ว ("ตอบแล้ว" · "ปิดแล้ว" · "ตัดสินแล้ว" เว้นแต่ตามด้วย "ยังรอ" "ยังต้อง" ฯลฯ)
-หัวข้อของแต่ละรายการอ่านจาก Heading style หรือ outline level ของย่อหน้า
-ผล: แผ่น "สรุป" (นับด้วยสูตร COUNTIFS เปลี่ยนสถานะแล้วนับใหม่เอง) · แผ่น "รายการค้าง" (คอลัมน์ "สถานะ" "คำตอบ" สีเหลืองให้กรอก)
-ต้องมี python-docx >= 1.1 และ openpyxl
+Looks in every .docx of the folder (the Thai words in quotes are what it matches):
+    1. question table     header has "คำถาม" (or Question)            → 1 row per question not yet closed
+    2. assumption table   header has "ผู้ยืนยัน" or "สถานะ" + "ข้อสมมติ|ตัวเลข" → rows not yet decided
+    3. sign-off table     header has "บทบาท" + "สถานะ"                  → roles still "รอ" (waiting)
+    4. tags in the text   (รอยืนยัน) · (รอวัด…) · (รอ…) everywhere else     → 1 row per paragraph or table row
+Skips: revision-history table (header has "เวอร์ชัน" + "แก้อะไร") · table-of-contents lines (style TOC) · lines that explain what a tag means ·
+"(รอบหลัง)" (later round) · closed rows ("ตอบแล้ว" · "ปิดแล้ว" · "ตัดสินแล้ว" unless followed by "ยังรอ" "ยังต้อง" etc.)
+The heading of each item is read from the Heading style or the outline level of the paragraph
+Result: sheet "สรุป" (summary; counted by COUNTIFS formulas, so changing a status recounts by itself) · sheet "รายการค้าง" (open items; the "สถานะ" "คำตอบ" columns are yellow for people to fill in)
+Needs python-docx >= 1.1 and openpyxl
 """
 import argparse
 import datetime
@@ -266,7 +266,7 @@ if __name__ == "__main__":
         self_test()
         raise SystemExit
     if not (a.docs and a.out):
-        ap.error("ต้องระบุ <docs_dir> <out.xlsx>")
+        ap.error("<docs_dir> and <out.xlsx> are required")
     files = sorted(p for p in pathlib.Path(a.docs).glob("*.docx") if not p.name.startswith("~$"))
     allitems = link([it for f in files for it in scan(f)])
     n = write(allitems, a.out, a.project or files[0].stem.split("-")[0])

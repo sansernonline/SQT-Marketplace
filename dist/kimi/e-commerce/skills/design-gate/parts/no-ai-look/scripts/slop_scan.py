@@ -22,49 +22,49 @@ SKIP_DIRS = {'node_modules', 'dist', 'build', '.git', '_to_delete', '.next', 'ou
 LEVELS = ['P0', 'P1', 'P2', 'P3']
 
 HINT = {
-    'gradient-text':     ('P2', 'ตัวอักษรไล่สี → ใช้สีทึบสีเดียว เน้นด้วยขนาดหรือน้ำหนักแทน'),
-    'ai-palette':        ('P2', 'ไล่สีม่วง-น้ำเงิน-ฟ้า → สร้างพาเลตจากสีแบรนด์ของโปรเจกต์'),
-    'radial-halo':       ('P2', 'แสงฟุ้งวงกลมหลังเนื้อหา → ลบ แล้วนำสายตาด้วยระยะห่างและหัวข้อ'),
-    'glassmorphism':     ('P3', 'กระจกฝ้า → ใช้เฉพาะของที่ลอยทับเนื้อหาจริง (เมนู · แถบบนที่เลื่อนทับ)'),
-    'neon-glow':         ('P2', 'เงาเรืองแสงสี → ลบ glow หรือใช้เงาดำจาง ๆ เฉพาะของที่ลอย'),
-    'side-tab':          ('P2', 'แถบสีหนาข้างการ์ดโค้ง → ลบ ถ้าไม่ได้บอกสถานะ/คำเตือน · ใช้พื้นสีทึบหรือป้ายแทน'),
-    'hairline-shadow':   ('P2', 'เส้น 1px + เงากว้างบนกล่องเดียว → เลือกอย่างเดียว'),
-    'huge-radius':       ('P3', 'มุมโค้งใหญ่เกินขนาดกล่อง → ลดให้เข้ากับขนาด (การ์ดทั่วไป 8–16px)'),
-    'grid-bg':           ('P2', 'พื้นหลังลายกริดตกแต่ง → ใช้พื้นเรียบ เก็บกริดไว้กับ canvas/แผนที่'),
-    'stripes':           ('P2', 'ลายทางซ้ำ → ใช้พื้นเรียบ'),
-    'overused-font':     ('P3', 'Inter/Geist เป็นฟอนต์แรก → เลือกฟอนต์ตามบุคลิกแอป (คงไว้ได้ถ้าเป็นฟอนต์แบรนด์)'),
-    'italic-serif-display': ('P2', 'หัวข้อเซอริฟตัวเอียงขนาดใหญ่ → เลือกแบบอักษรตามบุคลิกสินค้า'),
-    'crushed-tracking':  ('P2', 'บีบระยะตัวอักษรแรงเกิน → คลายให้ไม่ต่ำกว่า -0.03em'),
-    'wide-body-tracking': ('P1', 'ถ่างตัวอักษรในเนื้อหา → เก็บไว้กับป้ายสั้นตัวพิมพ์ใหญ่เท่านั้น'),
-    'all-caps-body':     ('P1', 'ย่อหน้าตัวพิมพ์ใหญ่ทั้งหมด → ใช้ sentence case'),
-    'justified':         ('P1', 'จัดชิดสองข้าง → ชิดซ้าย (ภาษาไทยยิ่งห่างเป็นรู)'),
-    'tight-leading':     ('P1', 'ระยะบรรทัดเนื้อหาแน่นเกิน → เริ่มที่ 1.5 (ไทย +0.1)'),
-    'tiny-text':         ('P1', 'ตัวอักษรเล็กกว่า 11px → ขั้นต่ำ 11 · เนื้อหาหลัก 13–16'),
-    'pulsing-dot':       ('P2', 'จุดกระพริบวนไม่หยุด → ให้นิ่ง ขยับเฉพาะตอนสถานะเปลี่ยนจริง'),
-    'blinking-cursor':   ('P2', 'เคอร์เซอร์กระพริบในข้อความนิ่ง → ลบ เก็บไว้ในช่องที่พิมพ์ได้'),
-    'marquee':           ('P2', 'ตัวอักษร/โลโก้เลื่อนเอง → ให้นิ่ง หรือมีปุ่มหยุด'),
-    'bounce-easing':     ('P2', 'easing เด้งเลยเป้า → ease-out ธรรมดา 150–250ms'),
-    'layout-animation':  ('P3', 'animate ขนาด/ระยะ → ใช้ transform/opacity · เลี่ยง transition: all'),
-    'hover-zoom-image':  ('P3', 'รูปซูม/หมุนเมื่อชี้ → ให้นิ่ง เว้นแต่บอกว่ากดได้'),
-    'em-dash-overuse':   ('P2', 'ขีดยาวถี่ในข้อความหน้าจอ → แยกเป็นประโยคด้วยจุด'),
-    'buzzword':          ('P2', 'คำโฆษณากว้าง ๆ → บอกว่าผู้ใช้ทำอะไรได้ ได้อะไรดีขึ้น'),
-    'forced-contrast':   ('P2', 'ประโยคตัดคม "ไม่ใช่ X แต่คือ Y" → อธิบายตรง ๆ'),
-    'theater':           ('P3', 'เรียกสิ่งต่าง ๆ ว่า theater → บอกว่าอะไรไม่ได้ผลและเพราะอะไร'),
-    'eyebrow-badge':     ('P2', 'ป้ายเล็กเหนือหัวข้อหลัก → ลบ หรือย้ายคำที่มีประโยชน์เข้าหัวข้อ'),
-    'icon-tile':         ('P2', 'ไอคอนในกรอบมนเหนือหัวข้อการ์ด → วางไอคอนข้างหัวข้อ หรือเอากรอบออก'),
-    'numbered-labels':   ('P3', 'เลข 01/02/03 หน้าหัวข้อ → ใช้เฉพาะเมื่อมีลำดับจริง'),
-    'nested-cards':      ('P2', 'การ์ดซ้อนการ์ด → ใช้ระยะห่าง ตัวอักษร หรือเส้นคั่นแทน'),
-    'skipped-heading':   ('P1', 'ข้ามระดับหัวข้อ → h1 → h2 → h3 ตามโครงหน้า'),
-    'broken-image':      ('P0', 'รูปไม่มี src หรือเป็นรูปจำลอง → ใส่รูปจริง หรือเอาออก'),
-    'lorem':             ('P0', 'ข้อความ Lorem/ตัวอย่าง → ใช้เนื้อหาสมจริง'),
-    'placeholder-label': ('P0', 'ช่องกรอกมีแค่ placeholder ไม่มี label → ใส่ label ที่มองเห็น'),
-    'low-contrast':      ('P1', 'สีตัวอักษรกับพื้นต่างกันไม่ถึง 4.5:1 → เข้มขึ้น/อ่อนลงจนผ่าน'),
-    'cream-palette':     ('P3', 'พื้นครีม/เบจ → คงไว้ได้ถ้าเป็นของแบรนด์ ไม่ใช่เพราะเคยชิน'),
-    'image-overlay':     ('P3', 'ทับรูปด้วยสีทึบเกือบเต็ม → ลดความทึบ หรือเอารูปออก'),
-    'emoji-heading':     ('P2', 'อีโมจิในหัวข้อหรือแทนไอคอน → ใช้ชุดไอคอน SVG ชุดเดียว หรือไม่ใส่'),
-    'bold-first-bullets': ('P3', 'ทุกข้อในรายการขึ้นต้นด้วยตัวหนา → เขียนเป็นร้อยแก้ว หรือรายการธรรมดา'),
-    'framework-default': ('P3', 'สีตั้งต้นของ framework (indigo/violet ของ Tailwind/shadcn) → ตั้ง token สีแบรนด์เอง'),
-    'stock-opener':      ('P2', 'ประโยคเปิดสำเร็จรูป → เปิดด้วยสิ่งที่สินค้านี้ทำได้คนเดียว พร้อมตัวเลข'),
+    'gradient-text':     ('P2', 'gradient-coloured text → use one solid colour; stress with size or weight instead'),
+    'ai-palette':        ('P2', 'purple-blue-cyan gradient → build the palette from the project brand colour'),
+    'radial-halo':       ('P2', 'round glow behind the content → remove it; guide the eye with spacing and headings'),
+    'glassmorphism':     ('P3', 'frosted glass → use only for things that float over real content (menu · a top bar that scrolls over)'),
+    'neon-glow':         ('P2', 'coloured glow shadow → remove the glow, or use a faint black shadow only on floating things'),
+    'side-tab':          ('P2', 'thick coloured bar beside a rounded card → remove unless it signals status/warning · use a solid fill or a badge instead'),
+    'hairline-shadow':   ('P2', '1px border + wide shadow on one box → pick one'),
+    'huge-radius':       ('P3', 'corner radius too large for the box → reduce to fit the size (ordinary cards 8–16px)'),
+    'grid-bg':           ('P2', 'decorative grid background → use a plain background; keep grids for canvas/maps'),
+    'stripes':           ('P2', 'repeating stripes → use a plain background'),
+    'overused-font':     ('P3', 'Inter/Geist as the first font → choose a font that fits the app personality (keep it if it is the brand font)'),
+    'italic-serif-display': ('P2', 'large italic serif headline → choose a typeface that fits the product personality'),
+    'crushed-tracking':  ('P2', 'letter spacing squeezed too hard → loosen to no lower than -0.03em'),
+    'wide-body-tracking': ('P1', 'wide letter spacing in body text → keep it for short uppercase labels only'),
+    'all-caps-body':     ('P1', 'whole paragraph in uppercase → use sentence case'),
+    'justified':         ('P1', 'justified alignment → align left (Thai gets gaps when justified)'),
+    'tight-leading':     ('P1', 'body line spacing too tight → start at 1.5 (Thai +0.1)'),
+    'tiny-text':         ('P1', 'text smaller than 11px → minimum 11 · main content 13–16'),
+    'pulsing-dot':       ('P2', 'dot that blinks endlessly → keep it still; move only when the status really changes'),
+    'blinking-cursor':   ('P2', 'blinking cursor in static text → remove; keep it in fields that can be typed in'),
+    'marquee':           ('P2', 'text/logos that scroll on their own → keep still, or add a pause button'),
+    'bounce-easing':     ('P2', 'bouncy easing that overshoots the target → plain ease-out 150–250ms'),
+    'layout-animation':  ('P3', 'animating size/spacing → use transform/opacity · avoid transition: all'),
+    'hover-zoom-image':  ('P3', 'image zooms/rotates on hover → keep still unless it signals clickable'),
+    'em-dash-overuse':   ('P2', 'frequent long dashes in screen text → split into sentences with full stops'),
+    'buzzword':          ('P2', 'broad ad words → say what the user can do and what gets better'),
+    'forced-contrast':   ('P2', 'punchy "not X but Y" sentence → explain it directly'),
+    'theater':           ('P3', 'calling things "theater" → say what does not work and why'),
+    'eyebrow-badge':     ('P2', 'small badge above the main heading → remove, or move the useful words into the heading'),
+    'icon-tile':         ('P2', 'icon in a rounded box above a card heading → put the icon beside the heading, or drop the box'),
+    'numbered-labels':   ('P3', 'numbers 01/02/03 before headings → use only when there is a real order'),
+    'nested-cards':      ('P2', 'card inside a card → use spacing, type or dividers instead'),
+    'skipped-heading':   ('P1', 'skipped heading level → h1 → h2 → h3 following the page structure'),
+    'broken-image':      ('P0', 'image with no src or a fake image → add a real image, or remove it'),
+    'lorem':             ('P0', 'Lorem/sample text → use realistic content'),
+    'placeholder-label': ('P0', 'input has only a placeholder and no label → add a visible label'),
+    'low-contrast':      ('P1', 'text and background differ by less than 4.5:1 → darken/lighten until it passes'),
+    'cream-palette':     ('P3', 'cream/beige background → fine to keep if it is the brand, not out of habit'),
+    'image-overlay':     ('P3', 'nearly opaque solid colour over an image → reduce the opacity, or remove the image'),
+    'emoji-heading':     ('P2', 'emoji in a heading or in place of an icon → use one SVG icon set, or none'),
+    'bold-first-bullets': ('P3', 'every list item starts with bold → write prose, or a plain list'),
+    'framework-default': ('P3', 'framework default colour (Tailwind/shadcn indigo/violet) → set your own brand colour tokens'),
+    'stock-opener':      ('P2', 'stock opening sentence → open with what only this product can do, with a number'),
 }
 
 PURPLE = re.compile(r'#(7c3aed|8b5cf6|a855f7|6366f1|9333ea|a78bfa|c084fc|4f46e5|7e22ce|6d28d9)\b|\b(purple|violet|indigo|fuchsia)\b', re.I)
@@ -265,7 +265,7 @@ class Html(HTMLParser):
 def scan_text(path, src, kind=None):
     found = []; ok = {}
     for m in re.finditer(r'slop-ok:\s*([\w-]+)\s*([^*>]*)', src):
-        ok[m.group(1)] = m.group(2).strip(' -') or '(ไม่ได้ให้เหตุผล)'
+        ok[m.group(1)] = m.group(2).strip(' -') or '(no reason given)'
     def out(rule, line):
         found.append({'file': str(path), 'line': line, 'rule': rule, 'level': HINT[rule][0], 'hint': HINT[rule][1], 'kept': ok.get(rule)})
     ext = kind or pathlib.Path(path).suffix.lower()
@@ -301,7 +301,7 @@ def files(paths):
         if p.is_file(): yield p
         elif p.is_dir():
             for f in sorted(p.rglob('*')):
-                inside = set(f.relative_to(p).parts)  # โฟลเดอร์ที่ผู้ใช้ชี้มาเองและที่อยู่เหนือขึ้นไปไม่นับ
+                inside = set(f.relative_to(p).parts)  # the folder the user pointed at, and anything above it, does not count
                 if f.suffix.lower() in EXTS and not (inside & SKIP_DIRS) and '.min.' not in f.name: yield f
 
 MAX_FETCH = 2_000_000
@@ -313,44 +313,44 @@ def sheet_urls(base, html, limit=10):
     for tag in SHEET.findall(html):
         m = re.search(r"href=[\"']?([^\"' >]+)", tag)
         if m: out.append(urllib.parse.urljoin(base, m.group(1)))
-    # หน้าบนเว็บห้ามพาไปอ่านไฟล์ในเครื่อง · file:// ใช้ได้เฉพาะเมื่อหน้าที่ตรวจเป็นไฟล์ในเครื่องเอง
+    # a web page must not lead us to read local files · file:// is allowed only when the page being checked is itself a local file
     allowed = WEB_SCHEMES if base.startswith('file://') else WEB_SCHEMES[:2]
     return [u for u in dict.fromkeys(out) if u.startswith(allowed)][:limit]
 
 def as_url(arg):
-    """path ไฟล์ในเครื่อง (มีเว้นวรรคหรือไดรฟ์ C: ได้) → file:///… · URL เดิมคงไว้"""
+    """Local file path (may contain spaces or a drive like C:) → file:///… · a URL stays as it is."""
     p = pathlib.Path(arg)
     return p.resolve().as_uri() if p.is_file() else arg
 
 def public_host(url):
-    """http(s) ที่ทุก IP ของโฮสต์เป็นเครื่องสาธารณะ · กันการยิงเข้าเครื่องในวงแลนหรือ metadata ของ cloud (Server-Side Request Forgery · SSRF)"""
+    """http(s) where every IP of the host is public · blocks requests into LAN machines or cloud metadata (Server-Side Request Forgery · SSRF)."""
     u = urllib.parse.urlparse(url)
     if u.scheme not in ('http', 'https') or not u.hostname: return False
     try: return all(ipaddress.ip_address(a[4][0]).is_global for a in socket.getaddrinfo(u.hostname, None))
     except (socket.gaierror, ValueError): return False
 
 class PublicRedirect(urllib.request.HTTPRedirectHandler):
-    """ตาม redirect ได้เฉพาะไปเครื่องสาธารณะ · หน้าเว็บที่ส่งต่อไป 127.0.0.1 หรือ 169.254.x ถูกตัด"""
+    """Follow a redirect only to a public host · a page that forwards to 127.0.0.1 or 169.254.x is cut off."""
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not public_host(newurl): raise ValueError(f'ไม่ตาม redirect ไปเครื่องที่ไม่ใช่สาธารณะ: {newurl}')
+        if not public_host(newurl): raise ValueError(f'Not following a redirect to a non-public host: {newurl}')
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 def fetch(url):
-    if not url.startswith(WEB_SCHEMES): raise ValueError('ใช้ได้เฉพาะ http:// https:// file:// หรือ path ไฟล์ในเครื่อง')
+    if not url.startswith(WEB_SCHEMES): raise ValueError('Only http:// https:// file:// or a local file path is allowed')
     if url.startswith('file://'):
         return pathlib.Path(urllib.request.url2pathname(urllib.parse.urlparse(url).path)).read_bytes()[:MAX_FETCH].decode('utf-8', 'replace')
-    if not public_host(url): raise ValueError(f'ไม่ตรวจเครื่องในวงแลนหรือที่ resolve ไม่ได้: {url} · หน้าในเครื่องให้บันทึกเป็นไฟล์แล้วตรวจไฟล์แทน')
+    if not public_host(url): raise ValueError(f'Not checking a LAN host or one that does not resolve: {url} · save a local page as a file and check the file instead')
     req = urllib.request.Request(url, headers={'User-Agent': 'slop-scan/1 (+no-ai-look)'})
     with urllib.request.build_opener(PublicRedirect).open(req, timeout=10) as r:
         return r.read(MAX_FETCH).decode(r.headers.get_content_charset() or 'utf-8', 'replace')
 
 def scan_url(url):
-    """ตรวจหน้าเว็บที่เปิดอยู่จริง: HTML ที่เซิร์ฟเวอร์ส่งมา + stylesheet ที่หน้า <link> ไว้ ไม่รัน JavaScript
-    หน้าที่วาดด้วย JavaScript ทั้งหน้า (SPA) จะเห็นแค่โครง → ตรวจโค้ดต้นทางหรือบันทึกหน้าจากเบราว์เซอร์แล้วตรวจไฟล์แทน"""
+    """Check a live web page: the HTML the server sends + the stylesheets the page links · does not run JavaScript.
+    A page drawn entirely by JavaScript (SPA) shows only its shell → check the source code, or save the page from a browser and check the file."""
     url = as_url(url); html = fetch(url); found = scan_text(url, html, '.html'); n = 1
     for u in sheet_urls(url, html):
         try: found += scan_text(u, fetch(u), '.css'); n += 1
-        except Exception as e: print(f'โหลด {u} ไม่ได้: {e}', file=sys.stderr)
+        except Exception as e: print(f'Cannot load {u}: {e}', file=sys.stderr)
     return found, n
 
 def report(found, as_json, min_level):
@@ -359,13 +359,13 @@ def report(found, as_json, min_level):
     if as_json:
         print(json.dumps(found, ensure_ascii=False, indent=2)); return found
     if not found:
-        print('ไม่พบสัญญาณ AI slop หรือปัญหาพื้นฐาน · สคริปต์ 0 ข้อยังไม่ใช่ผ่าน · ต่อด้วยด่านตา (SKILL.md ข้อ 3.2)'); return found
-    print('| ระดับ | ไฟล์:บรรทัด | กฎ | แก้ยังไง |\n|---|---|---|---|')
+        print('No AI-slop signal or basic problem found · 0 findings from the script is not a pass · continue with the eye check (ด่านตา, SKILL.md item 3.2)'); return found
+    print('| level | file:line | rule | how to fix |\n|---|---|---|---|')
     for f in found:
-        hint = f['hint'] + (f" · **ตั้งใจ:** {f['kept']}" if f['kept'] else '')
+        hint = f['hint'] + (f" · **intentional:** {f['kept']}" if f['kept'] else '')
         print(f"| {f['level']} | {f['file']}:{f['line']} | `{f['rule']}` | {hint} |")
     c = {l: sum(1 for f in found if f['level'] == l and not f['kept']) for l in LEVELS}
-    print(f"\nรวม P0 {c['P0']} · P1 {c['P1']} · P2 {c['P2']} · P3 {c['P3']} (ไม่นับข้อที่ระบุว่าตั้งใจ)")
+    print(f"\nTotal P0 {c['P0']} · P1 {c['P1']} · P2 {c['P2']} · P3 {c['P3']} (not counting findings marked intentional)")
     return found
 
 BAD = {
@@ -436,32 +436,32 @@ def self_test():
     false = [f for n, s in GOOD.items() if n != 'kept.css' for f in scan_text(n, s)]
     kept = scan_text('kept.css', GOOD['kept.css'])
     ok = not missing and not false and kept and all(f['kept'] for f in kept)
-    print(f"กฎทั้งหมด {len(HINT)} · จับได้ {len(got & set(HINT))}")
-    if missing: print('ไม่ยิง:', ', '.join(missing))
-    for f in false: print('จับผิด (ไฟล์ดี):', f['file'], f['line'], f['rule'])
-    if not (kept and all(f['kept'] for f in kept)): print('slop-ok ไม่ทำงาน')
+    print(f"rules in total {len(HINT)} · caught {len(got & set(HINT))}")
+    if missing: print('not fired:', ', '.join(missing))
+    for f in false: print('false alarm (good file):', f['file'], f['line'], f['rule'])
+    if not (kept and all(f['kept'] for f in kept)): print('slop-ok does not work')
     urls = sheet_urls('https://a.co/p/', '<link rel="stylesheet" href="s.css"><link href="/t.css" rel=stylesheet><link rel="icon" href="i.png">')
-    if urls != ['https://a.co/p/s.css', 'https://a.co/t.css']: print('sheet_urls ผิด:', urls); ok = False
-    with tempfile.TemporaryDirectory(prefix='slop dir ') as d:  # เว้นวรรคใน path ต้องใช้ได้
+    if urls != ['https://a.co/p/s.css', 'https://a.co/t.css']: print('sheet_urls wrong:', urls); ok = False
+    with tempfile.TemporaryDirectory(prefix='slop dir ') as d:  # a space in the path must work
         page = pathlib.Path(d) / 'a b.html'
         page.write_text('<link rel="stylesheet" href="s.css"><p>x</p>', encoding='utf-8')
         (pathlib.Path(d) / 's.css').write_text('p{text-align:justify}', encoding='utf-8')
         for arg in (page.resolve().as_uri(), str(page)):
             f, n = scan_url(arg)
-            if n != 2 or 'justified' not in {x['rule'] for x in f}: print('file:// ใช้ไม่ได้:', arg, n); ok = False
-    with tempfile.TemporaryDirectory() as d:  # โฟลเดอร์ที่ผู้ใช้ชี้มาเองต้องไม่ถูกข้าม แม้ชื่ออยู่ใน SKIP_DIRS
+            if n != 2 or 'justified' not in {x['rule'] for x in f}: print('file:// does not work:', arg, n); ok = False
+    with tempfile.TemporaryDirectory() as d:  # a folder the user points at must not be skipped, even if its name is in SKIP_DIRS
         root = pathlib.Path(d); (root / '_to_delete' / 'trial').mkdir(parents=True); (root / 'node_modules').mkdir()
         (root / '_to_delete' / 'trial' / 'a.html').write_text('<p>x</p>', encoding='utf-8')
         (root / 'node_modules' / 'b.html').write_text('<p>x</p>', encoding='utf-8')
         (root / 'c.html').write_text('<p>x</p>', encoding='utf-8')
-        if len(list(files([root / '_to_delete' / 'trial']))) != 1: print('ชี้ _to_delete ตรง ๆ แต่ตรวจไม่ได้'); ok = False
-        if len(list(files([root]))) != 1: print('สแกนจากราก ต้องข้าม _to_delete และ node_modules'); ok = False
+        if len(list(files([root / '_to_delete' / 'trial']))) != 1: print('pointing straight at _to_delete but nothing was checked'); ok = False
+        if len(list(files([root]))) != 1: print('scanning from the root must skip _to_delete and node_modules'); ok = False
     for bad in ('http://127.0.0.1/', 'http://169.254.169.254/latest/', 'http://localhost:8080/', 'http://10.0.0.5/'):
-        try: fetch(bad); print('ยิงเครื่องภายในได้:', bad); ok = False
+        try: fetch(bad); print('internal host was reachable:', bad); ok = False
         except ValueError: pass
-    try: PublicRedirect().redirect_request(None, None, 302, 'Found', {}, 'http://169.254.169.254/'); print('ตาม redirect ไปเครื่องภายในได้'); ok = False
+    try: PublicRedirect().redirect_request(None, None, 302, 'Found', {}, 'http://169.254.169.254/'); print('followed a redirect to an internal host'); ok = False
     except ValueError: pass
-    print('self-test ผ่าน' if ok else 'self-test ล้ม')
+    print('self-test PASS' if ok else 'self-test FAIL')
     return 0 if ok else 1
 
 def main():
@@ -469,21 +469,21 @@ def main():
     ap = argparse.ArgumentParser(description='Scan UI source for AI-slop tells')
     ap.add_argument('paths', nargs='*'); ap.add_argument('--json', action='store_true')
     ap.add_argument('--min', default='P3', choices=LEVELS); ap.add_argument('--self-test', action='store_true')
-    ap.add_argument('--url', action='append', default=[], help='หน้าเว็บที่จะตรวจ (ใส่ซ้ำได้)')
+    ap.add_argument('--url', action='append', default=[], help='web page to check (may repeat)')
     a = ap.parse_args()
     if a.self_test: return self_test()
-    if not a.paths and not a.url: ap.error('ใส่ path ของไฟล์หรือโฟลเดอร์ หรือ --url')
+    if not a.paths and not a.url: ap.error('give a file or folder path, or --url')
     found = []; n_url = 0
     for u in a.url:
         try: f, n = scan_url(u); found += f; n_url += n
-        except Exception as e: print(f'โหลด {u} ไม่ได้: {e}'); return 2
+        except Exception as e: print(f'Cannot load {u}: {e}'); return 2
     fl = list(files(a.paths))
     if not fl and not n_url:
-        print('ไม่พบไฟล์ UI ให้ตรวจ (ตรวจ 0 ไฟล์ = ผิด ไม่ใช่ผ่าน) · ดู path อีกครั้ง'); return 2
+        print('No UI files found to check (0 files checked = an error, not a pass) · check the path again'); return 2
     for f in fl:
         found += scan_text(f, f.read_text(encoding='utf-8', errors='replace'))
     shown = report(found, a.json, a.min)
-    if not a.json: print(f'ตรวจ {len(fl) + n_url} ไฟล์')
+    if not a.json: print(f'Checked {len(fl) + n_url} files')
     return 1 if any(f['level'] in ('P0', 'P1') and not f['kept'] for f in shown) else 0
 
 if __name__ == '__main__':

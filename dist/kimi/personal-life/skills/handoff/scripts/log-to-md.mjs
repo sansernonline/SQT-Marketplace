@@ -1,33 +1,33 @@
 #!/usr/bin/env node
-// รวม .claude/superuser/log/<วันที่>/<agent>.jsonl ทุกไฟล์ เรียงตามเวลา เป็นตาราง Markdown ให้คนอ่านย้อนหลัง
-//   node log-to-md.mjs                 → log วันนี้ ของโปรเจกต์ในโฟลเดอร์ปัจจุบัน
-//   node log-to-md.mjs 2026-10-06      → log วันที่ระบุ
-//   node log-to-md.mjs 2026-10-06 --agent=developer → เฉพาะ agent ตัวเดียว
-//   node log-to-md.mjs 2026-10-06 --out → เขียนเป็น .claude/superuser/log/2026-10-06.md แทนพิมพ์ออกจอ · มีไฟล์อยู่แล้วต้องเติม --force
+// Merge every .claude/superuser/log/<date>/<agent>.jsonl file, sorted by time, into a Markdown table for people to read back
+//   node log-to-md.mjs                 → today's log of the project in the current folder
+//   node log-to-md.mjs 2026-10-06      → the log of the given date
+//   node log-to-md.mjs 2026-10-06 --agent=developer → one agent only
+//   node log-to-md.mjs 2026-10-06 --out → write to .claude/superuser/log/2026-10-06.md instead of printing to the screen · if the file exists, add --force
 //   node log-to-md.mjs --self-test
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const USAGE = "ใช้: node log-to-md.mjs [YYYY-MM-DD] [--agent=<ชื่อ>] [--out [--force]] | --self-test";
+const USAGE = "Usage: node log-to-md.mjs [YYYY-MM-DD] [--agent=<name>] [--out [--force]] | --self-test";
 
-// argument ที่ไม่รู้จักต้องล้ม ไม่ใช่เงียบแล้วได้ log วันนี้ (เคยเกิด: --bogus ได้ตารางวันนี้ exit 0)
+// an unknown argument must fail, not stay silent and give today's log (it happened: --bogus gave today's table with exit 0)
 export function parseArgs(args, today = new Date().toLocaleDateString("sv-SE")) {
   const opts = { day: today, only: undefined, out: false, force: false };
   for (const a of args) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(a)) {
       const d = new Date(`${a}T00:00:00Z`);
-      if (isNaN(d) || !d.toISOString().startsWith(a)) throw new Error(`วันที่ ${a} ไม่มีจริง · ใช้รูป YYYY-MM-DD เช่น 2026-10-06`);
+      if (isNaN(d) || !d.toISOString().startsWith(a)) throw new Error(`date ${a} does not exist · use the form YYYY-MM-DD, e.g. 2026-10-06`);
       opts.day = a;
     } else if (a.startsWith("--agent=") && a.length > 8) opts.only = a.slice(8);
     else if (a === "--out") opts.out = true;
     else if (a === "--force") opts.force = true;
-    else throw new Error(`ไม่รู้จัก "${a}" · วันที่ต้องเป็น YYYY-MM-DD · ${USAGE}`);
+    else throw new Error(`unknown "${a}" · a date must be YYYY-MM-DD · ${USAGE}`);
   }
-  if (opts.force && !opts.out) throw new Error(`--force ใช้คู่กับ --out เท่านั้น · ${USAGE}`);
+  if (opts.force && !opts.out) throw new Error(`--force is used only together with --out · ${USAGE}`);
   return opts;
 }
 
-// ไฟล์ของวันนั้น: 1 ไฟล์ต่อ agent ใน <วันที่>/ · ไฟล์รวมแบบเก่า <วันที่>.jsonl ก็อ่านด้วย
+// files of that day: 1 file per agent in <date>/ · the old combined file <date>.jsonl is read too
 export function readRows(logDir, day, only) {
   const dayDir = join(logDir, day);
   const sources = [
@@ -45,7 +45,7 @@ export function readRows(logDir, day, only) {
 const cell = (value) => String(value ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 const mark = (ok) => (ok === true ? "✓" : ok === false ? "✗" : "");
 
-// agent พร้อม id ย่อ · แถวส่งงานบอกบทบาทที่ถูกเรียก · แถว review บอกผลตรวจ
+// agent with a short id · a spawn row says the role called · a review row says the verdict
 const who = (r) => `${cell(r.agent)}${r.id ? ` · ${cell(r.id)}` : ""}`;
 const what = (r) => {
   if (r.event === "review") return `ตรวจ ${cell(r.task)} รอบ ${cell(r.round)} โดย ${cell(r.by)}${r.by_id ? ` · ${cell(r.by_id)}` : ""} → ${cell(r.result)} · สูง ${cell(r.high)} กลาง ${cell(r.mid)} ต่ำ ${cell(r.low)}`;
@@ -72,17 +72,17 @@ function main(args) {
   if (args.includes("--self-test")) return import("./log-to-md.test.mjs").then((t) => t.selfTest());
   let opts;
   try { opts = parseArgs(args); } catch (e) { return fail(e.message); }
-  // .claude/superuser/ คือที่ใหม่ · .superuser/ คือที่เดิมของโปรเจกต์เก่า
+  // .claude/superuser/ is the new location · .superuser/ is the old location of old projects
   const teamDir = [join(".claude", "superuser"), ".superuser"].map((rel) => join(process.cwd(), rel)).find(existsSync) ?? join(process.cwd(), ".claude", "superuser");
   const logDir = join(teamDir, "log");
   const rows = readRows(logDir, opts.day, opts.only);
-  if (!rows) return fail(`ไม่พบ log ของ ${opts.day} ใน ${logDir}`);
+  if (!rows) return fail(`no log for ${opts.day} in ${logDir}`);
   const md = toMarkdown(rows, opts.day, opts.only);
   if (!opts.out) return process.stdout.write(md);
   const target = join(logDir, `${opts.day}.md`);
-  if (existsSync(target) && !opts.force) return fail(`${target} มีอยู่แล้ว · เติม --force ถ้าจะเขียนทับ หรือดูบนจอโดยไม่ใส่ --out`);
+  if (existsSync(target) && !opts.force) return fail(`${target} already exists · add --force to overwrite, or view it on screen without --out`);
   writeFileSync(target, md);
-  console.log(`เขียน ${target}`);
+  console.log(`wrote ${target}`);
 }
 
 function fail(message) {

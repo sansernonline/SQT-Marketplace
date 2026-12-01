@@ -1,19 +1,19 @@
-"""ตรวจว่าเอกสาร Markdown เดินตามไฟล์แบบ (template) ของ skill
+"""Check that a Markdown document follows the skill template file
 
     python check_outline.py <template.md> <document.md>
     python check_outline.py --self-test
 
-ตรวจ 4 อย่าง:
-  1. หัวข้อ (#) ครบ และเรียงตามแบบ
-  2. ช่องตัวหนา (**ชื่อ:**) ครบ
-  3. หัวตาราง ตรงกับแบบ
-  4. ไม่มีช่องที่ยังไม่เติม — <ข้อความในวงเล็บแหลม> · YYYY-MM-DD · XXXX · ... · ค่าที่ลอกมาจากแบบตรง ๆ
+Four checks:
+  1. Headings (#) are all present and in the template order
+  2. Bold fields (**Name:**) are all present
+  3. Table headers match the template
+  4. No field left unfilled — <text in angle brackets> · YYYY-MM-DD · XXXX · ... · a value copied straight from the template
 
-ในแบบ ใส่ <!-- optional --> ท้ายหัวข้อหรือช่อง = ไม่บังคับ (รวมของที่อยู่ใต้มันจนถึงหัวข้อหรือช่องถัดไป)
-ถ้าหัวข้อแรกของแบบเจอในเอกสารหลายครั้ง (เช่น test case หลายข้อในไฟล์เดียว) จะตรวจทีละก้อน
-ช่องที่ยังไม่รู้ค่าให้เขียน (รอยืนยัน) — ตัวตรวจนับให้ ไม่ถือเป็นข้อผิด
+In the template, put <!-- optional --> at the end of a heading or field to make it optional (this covers what sits under it up to the next heading or field).
+If the template's first heading appears in the document several times (e.g. several test cases in one file), each block is checked on its own.
+Write (รอยืนยัน) in a field whose value is not yet known — the checker counts it and does not treat it as a fault.
 
-exit 0 = ผ่าน · 1 = มีข้อผิด · 2 = ใช้ผิดหรือแบบไม่มีอะไรให้ตรวจ
+exit 0 = pass · 1 = faults found · 2 = wrong usage or the template has nothing to check
 """
 import re
 import sys
@@ -38,7 +38,7 @@ def clean(s):
 
 
 def parse(text):
-    """คืนรายการ (ชนิด, ค่า, บรรทัด, ไม่บังคับ, ค่าในช่อง) ตามลำดับในไฟล์"""
+    """Return a list of (kind, value, line, optional, field value) in file order."""
     items, optional, lines = [], False, strip_code(text).splitlines()
     for n, line in enumerate(lines, 1):
         opt = OPTIONAL in line
@@ -72,10 +72,10 @@ def matches(t, d):
 def label(item):
     kind, value = item[0], item[1]
     if kind == "heading":
-        return f"หัวข้อ '{'#' * value[0]} {value[1]}'"
+        return f"heading '{'#' * value[0]} {value[1]}'"
     if kind == "field":
-        return f"ช่อง '**{value}:**'"
-    return f"ตาราง '| {' | '.join(value)} |'"
+        return f"field '**{value}:**'"
+    return f"table '| {' | '.join(value)} |'"
 
 
 def check_structure(template, doc, offset=0):
@@ -85,11 +85,11 @@ def check_structure(template, doc, offset=0):
         if found is not None:
             d = doc[found]
             if t[0] == "field" and t[4] and d[4] == t[4] and (PLACEHOLDER.search(t[4]) or "|" in t[4] or TOKEN.search(t[4])):
-                errors.append(f"บรรทัด {d[2] + offset}: {label(t)} ยังเป็นค่าจากแบบ '{t[4]}' — เลือกค่าเดียวหรือใส่ (รอยืนยัน)")
+                errors.append(f"line {d[2] + offset}: {label(t)} still holds the template value '{t[4]}' — pick one value or write (รอยืนยัน)")
             pos = found + 1
         elif not t[3]:
             earlier = any(matches(t, d) for d in doc[:pos])
-            errors.append(f"{label(t)} {'ผิดลำดับ — ต้องอยู่หลังหัวข้อก่อนหน้าตามแบบ' if earlier else 'ขาด'}")
+            errors.append(f"{label(t)} {'out of order — must come after the previous heading as in the template' if earlier else 'missing'}")
     return errors
 
 
@@ -101,25 +101,25 @@ def check_unfilled(text):
             word = re.match(r"/?([A-Za-z]+)", inner)
             if inner.startswith(("!--", "http")) or (word and word[1].lower() in HTML_TAGS):
                 continue
-            errors.append(f"บรรทัด {n}: ยังไม่เติม '<{inner}>'")
+            errors.append(f"line {n}: not filled in '<{inner}>'")
         if TOKEN.search(line):
-            errors.append(f"บรรทัด {n}: ยังไม่เติม '{TOKEN.search(line)[0]}'")
+            errors.append(f"line {n}: not filled in '{TOKEN.search(line)[0]}'")
         if re.search(r"(^\s*(?:[-*]|\d+\.)\s*\.\.\.\s*$)|(\|\s*\.\.\.\s*\|)|(:\s*\.\.\.\s*$)", line):
-            errors.append(f"บรรทัด {n}: ยังไม่เติม '...'")
+            errors.append(f"line {n}: not filled in '...'")
     return errors
 
 
 def check(template_text, doc_text):
     template, doc = parse(template_text), parse(doc_text)
     if not template:
-        raise ValueError("แบบไม่มีหัวข้อ ช่อง หรือตารางให้ตรวจ — path ผิดหรือแบบพัง")
+        raise ValueError("the template has no headings, fields or tables to check — wrong path or broken template")
     first = template[0]
     starts = [i for i, d in enumerate(doc) if matches(first, d)]
     if len(starts) > 1:
         errors = []
         for k, s in enumerate(starts):
             block = doc[s:starts[k + 1] if k + 1 < len(starts) else len(doc)]
-            errors += [f"ก้อนที่ {k + 1} (บรรทัด {doc[s][2]}): {e}" for e in check_structure(template, block)]
+            errors += [f"block {k + 1} (line {doc[s][2]}): {e}" for e in check_structure(template, block)]
     else:
         errors = check_structure(template, doc)
     return errors + check_unfilled(doc_text), len(starts) or 1
@@ -129,24 +129,24 @@ def self_test():
     tpl = "# ADR-XXXX: <title>\n\n**Status:** Proposed | Accepted\n\n## Context\n\n## Options <!-- optional -->\n\n| a | b |\n|---|---|\n\n## Decision\n"
     good = "# ADR-0007: Use Postgres\n\n**Status:** Accepted\n\n## Context\nเหตุผล\n\n## Decision\nใช้ Postgres (รอยืนยัน)\n"
     cases = [
-        ("ไฟล์ที่ถูก", good, 0, None),
-        ("ขาดหัวข้อ", good.replace("## Decision", "## Choice"), 1, "ขาด"),
-        ("ผิดลำดับ", "# ADR-0007: X\n\n**Status:** Accepted\n\n## Decision\n\n## Context\n", 1, "ผิดลำดับ"),
-        ("ช่องลอกจากแบบ", good.replace("**Status:** Accepted", "**Status:** Proposed | Accepted"), 1, "ค่าจากแบบ"),
-        ("ยังไม่เติม", good.replace("เหตุผล", "<why>\n- ..."), 2, "ยังไม่เติม"),
-        ("หลายก้อน", good + "\n" + good.replace("## Context", "## Background"), 1, "ก้อนที่ 2"),
+        ("valid file", good, 0, None),
+        ("missing heading", good.replace("## Decision", "## Choice"), 1, "missing"),
+        ("out of order", "# ADR-0007: X\n\n**Status:** Accepted\n\n## Decision\n\n## Context\n", 1, "out of order"),
+        ("field copied from template", good.replace("**Status:** Accepted", "**Status:** Proposed | Accepted"), 1, "template value"),
+        ("not filled in", good.replace("เหตุผล", "<why>\n- ..."), 2, "not filled in"),
+        ("several blocks", good + "\n" + good.replace("## Context", "## Background"), 1, "block 2"),
     ]
     failed = 0
     for name, doc, want, needle in cases:
         errors, _ = check(tpl, doc)
         ok = len(errors) == want and (needle is None or any(needle in e for e in errors))
         failed += not ok
-        print(f"{'ผ่าน' if ok else 'พัง'} · {name} · เจอ {len(errors)} ข้อ (ควร {want})" + ("" if ok else f" → {errors}"))
+        print(f"{'ผ่าน' if ok else 'พัง'} · {name} · found {len(errors)} (expected {want})" + ("" if ok else f" → {errors}"))
     try:
-        check("ไม่มีหัวข้อ", good)
-        print("พัง · แบบว่างต้องถูกปฏิเสธ"); failed += 1
+        check("no headings", good)
+        print("พัง · an empty template must be rejected"); failed += 1
     except ValueError:
-        print("ผ่าน · แบบว่างถูกปฏิเสธ")
+        print("ผ่าน · an empty template is rejected")
     return 1 if failed else 0
 
 
@@ -161,12 +161,12 @@ def main(argv):
         doc_text = doc_path.read_text(encoding="utf-8")
         errors, blocks = check(template_path.read_text(encoding="utf-8"), doc_text)
     except (OSError, ValueError) as e:
-        print(f"ตรวจไม่ได้: {e}")
+        print(f"Cannot check: {e}")
         return 2
     pending = doc_text.count("(รอยืนยัน)")
     for e in errors:
         print(f"✗ {e}")
-    print(f"{doc_path.name}: {'ผ่าน' if not errors else f'ไม่ผ่าน {len(errors)} ข้อ'} · ตรวจ {blocks} ก้อน · (รอยืนยัน) {pending} จุด")
+    print(f"{doc_path.name}: {'ผ่าน' if not errors else f'ไม่ผ่าน {len(errors)} faults'} · {blocks} blocks checked · (รอยืนยัน) {pending} places")
     return 1 if errors else 0
 
 

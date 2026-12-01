@@ -1,7 +1,7 @@
 <!-- merged from skill `render-deploy` on 2026-11-27 · description was: Use when deploying to Render -->
 # render-deploy — release an app to Render with render.yaml, then verify it is really up
 
-> **The one rule:** everything released to Render is in a committed `render.yaml` file, and secrets are never in that file · before creating anything that costs money or deleting anything that exists, pass the gate in the section "Money and off-machine things (เงินและของนอกเครื่อง)"
+> **The one rule:** everything released to Render is in a committed `render.yaml` file, and secrets are never in that file · before creating anything that costs money or deleting anything that exists, pass the gate in the section "Money and things outside the machine"
 
 Render facts come from official docs read 2026-11-05; prices not yet opened carry the label `(ยังไม่ได้ตรวจ)`.
 

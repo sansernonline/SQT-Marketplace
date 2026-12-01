@@ -103,15 +103,15 @@ export function parse(text) {
   const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
   const head = lines.shift()?.toLowerCase().split(',').map((h) => h.trim()) ?? [];
   const ci = head.indexOf('close'), vi = head.indexOf('volume');
-  if (ci < 0) throw new Error('ไม่มีคอลัมน์ close ในหัวตาราง · หัวต้องเป็น date,close,volume (volume ไม่บังคับ)');
+  if (ci < 0) throw new Error('no close column in the header · the header must be date,close,volume (volume is optional)');
   const rows = lines.map((l, k) => {
     const c = l.split(',');
-    const close = Number(c[ci]), volume = vi < 0 || !String(c[vi] ?? '').trim() ? null : Number(c[vi]);  // ช่อง volume ว่าง = ไม่มีข้อมูล ไม่ใช่ 0
-    if (!Number.isFinite(close) || close <= 0) throw new Error(`แถว ${k + 2}: close ต้องเป็นตัวเลขมากกว่า 0 ไม่มีจุลภาคคั่นหลักพัน (ได้ ${JSON.stringify(c[ci])})`);
-    if (volume !== null && (!Number.isFinite(volume) || volume < 0)) throw new Error(`แถว ${k + 2}: volume ต้องเป็นตัวเลขไม่ติดลบ (ได้ ${JSON.stringify(c[vi])})`);
+    const close = Number(c[ci]), volume = vi < 0 || !String(c[vi] ?? '').trim() ? null : Number(c[vi]);  // a blank volume cell = no data, not 0
+    if (!Number.isFinite(close) || close <= 0) throw new Error(`row ${k + 2}: close must be a number greater than 0, with no thousands separator comma (got ${JSON.stringify(c[ci])})`);
+    if (volume !== null && (!Number.isFinite(volume) || volume < 0)) throw new Error(`row ${k + 2}: volume must be a non-negative number (got ${JSON.stringify(c[vi])})`);
     return { date: c[head.indexOf('date')] ?? String(k), close, volume };
   });
-  if (rows.length < 35) throw new Error(`มี ${rows.length} แท่ง · ต้องมีอย่างน้อย 35 แท่งจึงคิด MACD ได้ (แนะนำ 250+)`);
+  if (rows.length < 35) throw new Error(`${rows.length} bars · at least 35 bars are needed to compute MACD (250+ recommended)`);
   return rows;
 }
 
@@ -161,46 +161,46 @@ export function report(a) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const near = (a, b, e = 1e-6) => a !== null && Math.abs(a - b) < e;
-  t('SMA 3 ของ 1..5', JSON.stringify(sma([1, 2, 3, 4, 5], 3)) === JSON.stringify([null, null, 2, 3, 4]));
+  t('SMA 3 of 1..5', JSON.stringify(sma([1, 2, 3, 4, 5], 3)) === JSON.stringify([null, null, 2, 3, 4]));
   // EMA 3 (k = 0.5) seed SMA(1,2,3) = 2 -> 4x0.5 + 2x0.5 = 3 -> 5x0.5 + 3x0.5 = 4
   const e = ema([1, 2, 3, 4, 5], 3);
-  t('EMA 3 คิดมือ', e[2] === 2 && e[3] === 3 && e[4] === 4);
-  t('EMA ข้าม null หัวแถว', near(ema([null, 1, 2, 3, 4], 3)[3], 2));
+  t('EMA 3 by hand', e[2] === 2 && e[3] === 3 && e[4] === 4);
+  t('EMA skips leading nulls', near(ema([null, 1, 2, 3, 4], 3)[3], 2));
   // RSI 2 by hand: closes 1,2,1,2 -> changes +1,-1,+1 · seed g=0.5 l=0.5 -> 50 · then g=(0.5+1)/2=0.75, l=0.25 -> 100-100/4 = 75
   const r = rsi([1, 2, 1, 2], 2);
-  t('RSI 2 คิดมือ', r[1] === null && near(r[2], 50) && near(r[3], 75));
-  t('RSI ขึ้นล้วน = 100', near(rsi([1, 2, 3, 4, 5, 6], 3).at(-1), 100));
-  t('RSI ราคาคงที่ = 50', near(rsi([5, 5, 5, 5, 5], 3).at(-1), 50));
+  t('RSI 2 by hand', r[1] === null && near(r[2], 50) && near(r[3], 75));
+  t('RSI all up = 100', near(rsi([1, 2, 3, 4, 5, 6], 3).at(-1), 100));
+  t('RSI flat price = 50', near(rsi([5, 5, 5, 5, 5], 3).at(-1), 50));
   // MACD of a constant series is 0
   const flat = Array(60).fill(10);
-  t('MACD ราคาคงที่ = 0', near(macd(flat).line.at(-1), 0) && near(macd(flat).signal.at(-1), 0));
+  t('MACD flat price = 0', near(macd(flat).line.at(-1), 0) && near(macd(flat).signal.at(-1), 0));
   // straight line +1 a bar: EMA lags by (n-1)/2 -> MACD = 12.5 - 5.5 = 7 once both settle
   const line = Array.from({ length: 300 }, (_, i) => 100 + i);
-  t('MACD เส้นตรง = 7', near(macd(line).line.at(-1), 7, 1e-6));
+  t('MACD straight line = 7', near(macd(line).line.at(-1), 7, 1e-6));
   // hit rate: up signal at 0 then price 10 bars later higher = hit; down signal at 1 -> also higher = miss
   const closes = Array.from({ length: 20 }, (_, i) => 10 + i);
   const h = hitRate(closes, [{ i: 0, dir: 1 }, { i: 1, dir: -1 }, { i: 15, dir: 1 }], 10);
-  t('hit rate นับเฉพาะที่มีแท่งพอ', h.n === 2 && h.hits === 1 && h.rate === 0.5);
-  t('Wilson 4/10 ตรงค่า trade-stats', near(wilson(4, 10)[0], 0.16818, 1e-4) && near(wilson(4, 10)[1], 0.68733, 1e-4));
-  t('signal RSI ตัด 30 ขึ้น', JSON.stringify(rsiSignals([null, 25, 35, 75, 65])) === JSON.stringify([{ i: 2, dir: 1 }, { i: 4, dir: -1 }]));
+  t('hit rate counts only signals with enough bars', h.n === 2 && h.hits === 1 && h.rate === 0.5);
+  t('Wilson 4/10 matches trade-stats', near(wilson(4, 10)[0], 0.16818, 1e-4) && near(wilson(4, 10)[1], 0.68733, 1e-4));
+  t('signal RSI crosses 30 upward', JSON.stringify(rsiSignals([null, 25, 35, 75, 65])) === JSON.stringify([{ i: 2, dir: 1 }, { i: 4, dir: -1 }]));
   // choice rule: 60% vs 50% with 30 signals each -> intervals overlap -> do not choose (old 5-point rule would have chosen)
   const mk = (name, hits, n) => ({ name, stat: { n, hits, rate: hits / n, ci: wilson(hits, n) } });
-  t('ต่าง 10 จุดที่ 30 สัญญาณ = ยังแยกไม่ออก', choose(mk('A', 18, 30), mk('B', 15, 30)).includes('ยังแยกไม่ออก'));
-  t('ต่างมากที่ 200 สัญญาณ = เลือก', choose(mk('A', 140, 200), mk('B', 90, 200)).startsWith('ใช้ A'));
-  t('น้อยกว่า 30 ทั้งคู่', choose(mk('A', 10, 20), mk('B', 5, 10)).includes('ข้อมูลไม่พอ'));
-  t('ตัวเดียวพอ', choose(mk('A', 20, 30), mk('B', 5, 10)).includes('ใช้ A ได้ตัวเดียว'));
+  t('10 points apart at 30 signals = cannot separate yet', choose(mk('A', 18, 30), mk('B', 15, 30)).includes('ยังแยกไม่ออก'));
+  t('far apart at 200 signals = choose', choose(mk('A', 140, 200), mk('B', 90, 200)).startsWith('ใช้ A'));
+  t('both below 30', choose(mk('A', 10, 20), mk('B', 5, 10)).includes('ข้อมูลไม่พอ'));
+  t('only one is enough', choose(mk('A', 20, 30), mk('B', 5, 10)).includes('ใช้ A ได้ตัวเดียว'));
   const throws = (txt, word) => { try { parse(txt); return false; } catch (err) { return err.message.includes(word); } };
-  t('ไม่มี close error', throws('date,price\n1,2', 'close'));
-  t('close ไม่ใช่เลข error', throws('date,close\n2026-01-01,abc', 'แถว 2'));
-  t('แท่งน้อยไป error', throws('date,close\n2026-01-01,10', '35'));
+  t('missing close error', throws('date,price\n1,2', 'close'));
+  t('close not a number error', throws('date,close\n2026-01-01,abc', 'row 2'));
+  t('too few bars error', throws('date,close\n2026-01-01,10', '35'));
   const csv = 'date,close,volume\n' + line.map((c, i) => `${i},${c},1000`).join('\n');
   const a = analyze(parse(csv));
-  t('analyze ครบ', near(a.sma50, 374.5) && near(a.volumeRatio, 1) && near(a.rsi14, 100));
+  t('analyze complete', near(a.sma50, 374.5) && near(a.volumeRatio, 1) && near(a.rsi14, 100));
   const noVol = analyze(parse('date,close,volume\n' + line.map((c, i) => `${i},${c},${i % 2 ? '' : 1000}`).join('\n')));
-  t('volume ช่องว่างไม่ถูกอ่านเป็น 0', noVol.volumeRatio === null && report(noVol).includes('ไม่มีข้อมูล volume'));
-  console.log(`self-test ${ok}/${ok + bad} ผ่าน`);
+  t('blank volume is not read as 0', noVol.volumeRatio === null && report(noVol).includes('ไม่มีข้อมูล volume'));
+  console.log(`self-test ${ok}/${ok + bad} passed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -208,15 +208,15 @@ const args = process.argv.slice(2);
 if (args.includes('--self-test')) selfTest();
 else {
   const file = args.find((x, i) => !x.startsWith('--') && args[i - 1] !== '--bars');
-  if (!file) { console.error('ใช้: node indicators.mjs <ไฟล์.csv> [--bars 10] [--json] | --self-test'); process.exit(2); }
+  if (!file) { console.error('usage: node indicators.mjs <file.csv> [--bars 10] [--json] | --self-test'); process.exit(2); }
   try {
     const bi = args.indexOf('--bars');
     const bars = bi < 0 ? HIT_BARS : Number(args[bi + 1]);
-    if (!Number.isInteger(bars) || bars < 1) throw new Error(`--bars ต้องเป็นจำนวนเต็มตั้งแต่ 1 (ได้ ${args[bi + 1]})`);
+    if (!Number.isInteger(bars) || bars < 1) throw new Error(`--bars must be an integer of at least 1 (got ${args[bi + 1]})`);
     const a = analyze(parse(readFileSync(file, 'utf8')), bars);
     console.log(args.includes('--json') ? JSON.stringify(a, null, 2) : report(a));
   } catch (err) {
-    console.error(`ผิดพลาด: ${err.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : err.message}`);
+    console.error(`error: ${err.code === 'ENOENT' ? `file not found: ${file}` : err.message}`);
     process.exit(1);
   }
 }

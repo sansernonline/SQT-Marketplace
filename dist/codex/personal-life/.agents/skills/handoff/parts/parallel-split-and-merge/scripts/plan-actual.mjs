@@ -1,19 +1,19 @@
-// เทียบแผนกับงานที่เกิดจริง: อ่านงานลูกทีมจาก log ของ superuser (runs.jsonl ผ่าน model-scorecard) แล้วผูกกับชิ้นในแผน
-// ผูกด้วยคำอธิบายงาน (description ของเครื่องมือ Agent) ที่ขึ้นต้นด้วย id ของชิ้น เช่น "a: ออกแบบตาราง" หรือ "a ออกแบบตาราง"
+// Compare the plan with the work that really happened: read sub-agent work from the superuser log (runs.jsonl via model-scorecard) and link it to tasks in the plan
+// Link by the task description (the description of the Agent tool) that starts with the task id, e.g. "a: design the table" or "a design the table"
 import { score, DEFAULT_WEIGHTS, DEFAULT_SAFETY } from "./plan-assign.mjs";
 
-// ชิ้นที่ใช้ token จริงเกินที่ประเมินกี่เท่าจึงติดธงในสรุป · ค่าตั้งต้น ยังไม่ได้วัด (ต่ำกว่านี้ถือเป็นความคลาดเคลื่อนปกติของการประเมิน)
+// how many times over the estimate a task's real tokens must be to get flagged in the summary · default, not measured (below this counts as normal estimation error)
 const OVER_RATIO = 1.5;
 
-// ปัดทศนิยม 1 ตำแหน่งก่อน เพราะ 400 × 0.2 ได้ 80.00000000000001 แล้วจะแสดงเป็น 80.0
+// round to 1 decimal first, because 400 × 0.2 gives 80.00000000000001, which would then display as 80.0
 const n1 = (x) => { const r = Math.round(x * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
 const realTokens = (r) => r.total_tokens ?? (r.tokens && !r.tokensEstimated ? Object.values(r.tokens).reduce((s, v) => s + (v ?? 0), 0) : null);
 const escRe = (id) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-// id ตามด้วย : หรือช่องว่างเท่านั้น · "-" และ "." เป็นส่วนของ id ได้ (b-2 ไม่ใช่งานของ b)
+// an id is followed only by : or a space · "-" and "." can be part of an id (b-2 is not work of b)
 const startsWithId = (desc, id) => new RegExp(`^\\s*${escRe(id)}(\\s*[:：]|\\s)`).test(desc ?? "");
 const cell = (s) => String(s).replace(/\|/g, "\\|");
 
-// งานแรกของแต่ละชิ้น (ไม่นับขั้น review) · งาน 1 ชิ้นผูกได้กับ id เดียว คือ id ที่ยาวที่สุดที่ตรง
+// the first run of each task (review steps not counted) · one run links to only one id, the longest id that matches
 export function matchRuns(a, runs) {
   const ids = a.tasks.map((t) => t.id).sort((x, y) => y.length - x.length), out = new Map(a.tasks.map((t) => [t.id, null]));
   for (const r of runs.filter((x) => x.step !== "review").sort((x, y) => Date.parse(x.ts) - Date.parse(y.ts))) {
@@ -23,11 +23,11 @@ export function matchRuns(a, runs) {
   return out;
 }
 
-// hook จดเวลา ts ตอนเครื่องมือ Agent คืนผล · งานที่รอผล (ไม่ใช่เบื้องหลัง) ts จึงเป็นเวลาจบ ต้องลบเวลาที่ใช้ออก
+// the hook records ts when the Agent tool returns · for work waited on (not background) ts is the finish time, so subtract the time used
 const startMs = (r) => Date.parse(r.ts) - (!r.async && r.duration_ms > 0 ? r.duration_ms : 0);
 const verdictOf = (r) => r.reviews?.at(-1) ?? r.verdict ?? "–";
 
-// ⑥ เรียนรู้ความเร็วจริงต่อบัญชี: k token ต่อชั่วโมงของงานที่จบแล้ว · ถ่วงแบบ EMA k ← 0.6k + 0.4 × ค่าใหม่ (สูตรเดียวกับ model-scorecard)
+// ⑥ learn the real speed per account: k tokens per hour of finished work · weighted as EMA k ← 0.6k + 0.4 × new value (same formula as model-scorecard)
 export function learnSpeed(rows, accounts) {
   const out = new Map();
   for (const x of [...rows].sort((p, q) => p.start - q.start)) {
@@ -39,7 +39,7 @@ export function learnSpeed(rows, accounts) {
   return out;
 }
 
-// ⑤ คาดการณ์ว่าโควตาของบัญชีพอกับงานที่ค้างไหม · ไม่พอ ให้ย้ายชิ้นใหญ่ก่อนจนที่เหลือพอ · ✦ ส่งไม้ไปบัญชีที่ผ่านกฎเหล็กเดียวกับ ② และคะแนน ③ สูงสุด แล้วหักโควตาปลายทางทุกครั้งที่เสนอ
+// ⑤ predict whether an account's quota covers its pending work · if not, move the biggest tasks first until what is left is enough · ✦ hand over to the account that passes the same hard rules as ② with the highest score ③, and deduct the target quota each time a move is proposed
 export function predictMoves(a, rows, team, est) {
   const safety = team.safety ?? DEFAULT_SAFETY, moves = [];
   const pool = team.accounts.map((b) => ({ ...b, left: b.remaining_k ?? b.cap_k, resetIn: b.reset_in_hours ?? b.window_hours ?? 5, max_parallel: b.max_parallel ?? 1,
@@ -63,7 +63,7 @@ export function predictMoves(a, rows, team, est) {
   return moves;
 }
 
-// อายุของข้อมูลโควตา · เก่ากว่า 1 รอบ (ค่าตั้งต้น 5 ชม.) เตือน เพราะอาจไม่ตรงกับตอนนี้
+// age of the quota data · older than 1 window (default 5 h) → warn, because it may not match now
 const quotaAge = (acc, now = Date.now()) => {
   if (!acc.quota_at) return "ไม่มี (ใช้เต็มถัง)";
   const h = (now - Date.parse(acc.quota_at)) / 3600000;

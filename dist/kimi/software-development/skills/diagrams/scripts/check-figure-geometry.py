@@ -1,10 +1,10 @@
-"""ตรวจเรขาคณิตของรูป HTML: เส้นต้องเป็นแนวตั้งหรือแนวนอน หักมุมด้วยมุมโค้งเท่านั้น (ห้ามเส้นเฉียง ห้ามโค้งอิสระ)
-ป้ายและเลขลำดับไม่ทับกัน และเส้นไม่พาดผ่านตัวหนังสือหรือไอคอน
+"""Checks the geometry of an HTML figure: lines must be vertical or horizontal and turn only with rounded corners (no diagonal lines, no free curves),
+labels and sequence numbers must not overlap, and lines must not cross text or icons.
 
-    python check-figure-geometry.py <ไฟล์ .html หรือโฟลเดอร์>     (exit 0 = ผ่าน)
-    python check-figure-geometry.py --self-test                    (ตรวจตัวตรวจเอง · ข้ามถ้าไม่มี playwright/chromium)
+    python check-figure-geometry.py <.html file or folder>     (exit 0 = pass)
+    python check-figure-geometry.py --self-test                    (checks the checker itself · skipped without playwright/chromium)
 
-ต้องมี playwright (pip install playwright && playwright install chromium)"""
+Needs playwright (pip install playwright && playwright install chromium)"""
 import asyncio, sys
 from pathlib import Path
 try:

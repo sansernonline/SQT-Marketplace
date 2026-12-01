@@ -1,32 +1,32 @@
-// แจกชิ้นงานข้ามหลายบัญชี LLM (ช่วงแจกงานครั้งแรก ① จัดลำดับ ② กรอง ③ ให้คะแนน ④ เลือกแล้วจอง)
-// แนวคิดจาก KC-QUEST ใน lab 03_KC_QUEST ของคอร์ส CWN2026 · เขียนใหม่ ไม่ได้นำโค้ดมา · หน่วยเวลาเป็นชั่วโมง ขนาดเป็น k token
-// บัญชี: { name, tool, speed_k_per_hour, max_parallel, cap_k, remaining_k, reset_in_hours, window_hours }
-export const DEFAULT_WEIGHTS = { U: 0.4, F: 0.2, R: 0.15, V: 0.15, L: -0.1 }; // น้ำหนักตาม lab · ค่าตั้งเอง ยังไม่ได้วัดกับงานเรา
-export const DEFAULT_SAFETY = 1.2; // เผื่อขนาดจริงเกินที่ประเมิน ก่อนรับงานต้องมีโควตาเหลือ ≥ ขนาด × ค่านี้ (σ ของ lab · ค่าตั้งเอง)
-const DEFAULT_WINDOW = 5; // ขีดจำกัดราย 5 ชั่วโมงของแผน Claude (จากแหล่ง ดู SKILL.md หัวข้อ planner)
+// Spread tasks across several LLM accounts (first assignment: ① order ② filter ③ score ④ pick and reserve)
+// Idea from KC-QUEST in lab 03_KC_QUEST of the CWN2026 course · rewritten, no code copied · time in hours, size in k tokens
+// account: { name, tool, speed_k_per_hour, max_parallel, cap_k, remaining_k, reset_in_hours, window_hours }
+export const DEFAULT_WEIGHTS = { U: 0.4, F: 0.2, R: 0.15, V: 0.15, L: -0.1 }; // weights from the lab · own setting, not measured on our work
+export const DEFAULT_SAFETY = 1.2; // margin for the real size exceeding the estimate: before taking a task the remaining quota must be ≥ size × this value (σ of the lab · own setting)
+const DEFAULT_WINDOW = 5; // 5-hour limit of the Claude plan (from source, see the planner section of SKILL.md)
 
 const near = (x) => Math.round(x * 1000) / 1000;
 
 export function validateAccounts(accounts, tasks, safety = DEFAULT_SAFETY) {
-  if (!Array.isArray(accounts) || !accounts.length) return ["accounts ต้องเป็นรายการบัญชีอย่างน้อย 1 บัญชี"];
+  if (!Array.isArray(accounts) || !accounts.length) return ["accounts must be a list with at least 1 account"];
   const errors = [], names = new Set();
   for (const [i, a] of accounts.entries()) {
-    const who = a?.name ?? `บัญชีที่ ${i + 1}`;
-    if (!a?.name) errors.push(`${who}: ต้องมี name`);
-    else if (names.has(a.name)) errors.push(`ชื่อบัญชีซ้ำ: ${a.name}`);
+    const who = a?.name ?? `account ${i + 1}`;
+    if (!a?.name) errors.push(`${who}: name is required`);
+    else if (names.has(a.name)) errors.push(`duplicate account name: ${a.name}`);
     names.add(a?.name);
-    for (const key of ["speed_k_per_hour", "cap_k"]) if (!(a?.[key] > 0)) errors.push(`${who}: ${key} ต้องมากกว่า 0`);
-    if (a?.max_parallel !== undefined && !(Number.isInteger(a.max_parallel) && a.max_parallel >= 1)) errors.push(`${who}: max_parallel ต้องเป็นจำนวนเต็มตั้งแต่ 1`);
+    for (const key of ["speed_k_per_hour", "cap_k"]) if (!(a?.[key] > 0)) errors.push(`${who}: ${key} must be greater than 0`);
+    if (a?.max_parallel !== undefined && !(Number.isInteger(a.max_parallel) && a.max_parallel >= 1)) errors.push(`${who}: max_parallel must be an integer of at least 1`);
   }
   if (errors.length) return errors;
   for (const t of tasks) {
     const fits = accounts.filter((a) => (!t.tool || t.tool === a.tool) && a.cap_k >= t.size * safety);
-    if (!fits.length) errors.push(`${t.id}: ขนาด ${t.size}k × ${safety} ใหญ่กว่าโควตาเต็มถังของทุกบัญชีที่ใช้ได้ ให้แตกชิ้นให้เล็กลง`);
+    if (!fits.length) errors.push(`${t.id}: size ${t.size}k × ${safety} is bigger than the full-bucket quota of every usable account, split the task into smaller ones`);
   }
   return errors;
 }
 
-// ③ คะแนนของบัญชีสำหรับชิ้นนี้ · U ใช้โควตาที่ใกล้รีเซ็ตก่อน · F ใส่ถังที่พอดี · R ถังที่ว่างมาก · V บัญชีเร็วรับชิ้นบนสายวิกฤต · L หักบัญชีที่งานล้น
+// ③ score of an account for this task · U use quota that is close to resetting first · F fill the bucket that fits · R the emptier bucket · V a fast account takes critical-path tasks · L penalise an overloaded account
 export function score(acc, task, { critical, maxSpeed, weights = DEFAULT_WEIGHTS }) {
   const parts = {
     U: 24 / (24 + Math.max(0, acc.resetIn)),
@@ -38,7 +38,7 @@ export function score(acc, task, { critical, maxSpeed, weights = DEFAULT_WEIGHTS
   return { total: Object.entries(weights).reduce((s, [k, w]) => s + w * (parts[k] ?? 0), 0), parts };
 }
 
-// จำลองการแจกงานตามเวลา: ทุกครั้งที่มีชิ้นพร้อม ① เรียง rank ② กรองบัญชีที่ผิดกฎเหล็ก ③ ให้คะแนน ④ เลือกตัวคะแนนสูงสุดแล้วจองโควตาทันที
+// simulate assignment over time: each time a task is ready ① sort by rank ② filter out accounts that break the hard rules ③ score ④ pick the highest score and reserve the quota at once
 export function assign(a, accountsIn, { weights = DEFAULT_WEIGHTS, safety = DEFAULT_SAFETY } = {}) {
   const accounts = accountsIn.map((x) => ({ ...x, max_parallel: x.max_parallel ?? 1, window: x.window_hours ?? DEFAULT_WINDOW,
     left: x.remaining_k ?? x.cap_k, resetIn: x.reset_in_hours ?? x.window_hours ?? DEFAULT_WINDOW, running: [],
@@ -51,7 +51,7 @@ export function assign(a, accountsIn, { weights = DEFAULT_WEIGHTS, safety = DEFA
   const anySolo = () => accounts.some((x) => x.running.some((r) => r.solo));
   const busy = () => accounts.some((x) => x.running.length);
   for (let guard = 0; done.size < a.tasks.length; guard++) {
-    if (guard > 100000) throw new Error("จำลองไม่จบ: ตรวจโควตาและขนาดชิ้นใน accounts");
+    if (guard > 100000) throw new Error("simulation does not finish: check the quota and task sizes in accounts");
     for (const t of ready()) {
       if (anySolo() || (t.solo && busy())) break;
       const ok = accounts.filter((x) => x.running.length < x.max_parallel && x.left >= t.size * safety && (!t.tool || t.tool === x.tool));
@@ -67,15 +67,15 @@ export function assign(a, accountsIn, { weights = DEFAULT_WEIGHTS, safety = DEFA
     const finishes = accounts.flatMap((x) => x.running.map((r) => r.end));
     const resets = accounts.flatMap((x) => [now + x.resetIn, ...(x.weekLeft < x.cap_k && Number.isFinite(x.weekResetIn) ? [now + x.weekResetIn] : [])]);
     const next = Math.min(...finishes, ...(finishes.length && ready().length === 0 ? [] : resets));
-    if (!(next > now - 1e-9)) throw new Error("จำลองย้อนเวลา: ตรวจ window_hours และ reset_in_hours ใน accounts");
+    if (!(next > now - 1e-9)) throw new Error("simulation went back in time: check window_hours and reset_in_hours in accounts");
     const step = next - now;
     now = next;
     for (const x of accounts) {
       x.resetIn -= step; x.weekResetIn -= step;
-      // ถึงรอบรีเซ็ตรายสัปดาห์ → ถังสัปดาห์เต็ม และถัง 5 ชม. กลับมาใช้ได้ (ไม่เกินถังของตัวเอง) · สมมุติว่ารอบ 5 ชม. ไม่ได้กันไว้ต่อ (ยังไม่ได้ตรวจกับแหล่ง)
+      // weekly reset reached → the weekly bucket is full and the 5-hour bucket is usable again (not above its own bucket) · assumes the 5-hour window is not held over (not checked against a source)
       if (x.weekResetIn <= 1e-9) { x.weekLeft = x.week_cap_k ?? Infinity; x.weekResetIn = Infinity; x.left = Math.max(x.left, Math.min(x.cap_k, x.weekLeft)); }
-      // ก้าวเวลา 1 ครั้งอาจข้ามหลายรอบโควตา จึงบวกรอบจนเวลารีเซ็ตถัดไปอยู่ข้างหน้า ไม่งั้นรอบถัดไปได้ next น้อยกว่า now
-      // รีเซ็ตรอบ 5 ชม. เติมถังได้ไม่เกินที่โควตาสัปดาห์เหลือ (ไม่รู้ขนาดถังสัปดาห์ = ไม่จำกัด)
+      // one time step may skip several quota windows, so add windows until the next reset time is ahead, otherwise the next window gets next < now
+      // a 5-hour reset refills the bucket by no more than the weekly quota left (unknown weekly bucket size = unlimited)
       if (x.resetIn <= 1e-9) { x.left = Math.min(x.cap_k, Math.max(0, x.weekLeft)); while (x.resetIn <= 1e-9) x.resetIn += x.window; }
       for (const r of x.running.filter((q) => q.end <= now + 1e-9)) { done.add(r.id); x.running.splice(x.running.indexOf(r), 1); }
     }
@@ -83,7 +83,7 @@ export function assign(a, accountsIn, { weights = DEFAULT_WEIGHTS, safety = DEFA
   return { makespan: now, schedule: out, accounts: accounts.map((x) => ({ name: x.name, tool: x.tool, used: near(out.filter((r) => r.account === x.name).reduce((s, r) => s + a.tasks.find((t) => t.id === r.id).size, 0)), tasks: out.filter((r) => r.account === x.name).length })) };
 }
 
-// ปัดทศนิยม 1 ตำแหน่งก่อน เพราะ 400 × 0.2 ได้ 80.00000000000001 แล้วจะแสดงเป็น 80.0
+// round to 1 decimal first, because 400 × 0.2 gives 80.00000000000001, which would then display as 80.0
 const n1 = (x) => { const r = Math.round(x * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
 
 export function renderAssign(a, res) {

@@ -1,17 +1,17 @@
-// วาดแผนกราฟงานเป็นรูป: Mermaid (เปิดบน GitHub ได้) และ HTML ไฟล์เดียวที่มี SVG ของ DAG กับ Gantt · ไม่ใช้ library ภายนอก
+// Draw the task graph as pictures: Mermaid (opens on GitHub) and a single HTML file with SVG of the DAG and Gantt · no external library
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-// ปัดทศนิยม 1 ตำแหน่งก่อน เพราะ 400 × 0.2 ได้ 80.00000000000001 แล้วจะแสดงเป็น 80.0
+// round to 1 decimal first, because 400 × 0.2 gives 80.00000000000001, which would then display as 80.0
 const n1 = (x) => { const r = Math.round(x * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
 const isCritical = (a, id) => a.cpm.get(id).float === 0;
 
-// เส้นวิกฤต = ทั้ง 2 ปลายเผื่อได้ 0 และลูกเริ่มทันทีที่พ่อจบ
+// critical edge = both ends have float 0 and the child starts as soon as the parent ends
 function criticalEdge(a, from, to) {
   const f = a.cpm.get(from), t = a.cpm.get(to), size = a.tasks.find((x) => x.id === from).size;
   return f.float === 0 && t.float === 0 && Math.abs(t.early - (f.early + size)) < 1e-9;
 }
 
 export function toMermaid(a) {
-  // ชื่อ node ตามลำดับชิ้น ไม่ใช้ id ตรง ๆ เพราะ id ภาษาไทยหรือ a-b กับ a_b จะกลายเป็นชื่อเดียวกัน · id จริงอยู่ในป้าย
+  // node names follow task order, not the id itself, because a Thai id or a-b and a_b would become the same name · the real id is in the label
   const index = new Map(a.tasks.map((t, i) => [t.id, i])), safe = (id) => `n${index.get(id)}`;
   const label = (t) => `${t.id}${t.title ? ` ${t.title}` : ""}<br/>${t.sizeLabel ? `${t.sizeLabel} ` : ""}${n1(t.size)}k · rank ${n1(a.rank.get(t.id))}`.replace(/"/g, "'");
   return [
@@ -25,7 +25,7 @@ export function toMermaid(a) {
   ].join("\n");
 }
 
-// ชั้นของแต่ละชิ้น: วางชิดชิ้นที่รอมันอยู่ (ชั้นสุดท้าย − ทอดที่ยาวที่สุดไปถึงชิ้นท้าย) ชิ้นนอกสายวิกฤตจึงไม่ไปกองซ้ายสุดแล้วลากเส้นยาวทับกล่องอื่น
+// the level of each task: place it next to the task that waits for it (last level − the longest chain to the last task), so tasks off the critical path do not pile at the far left and draw long lines over other boxes
 export function levels(a) {
   const depth = new Map(), height = new Map();
   const down = (id) => depth.get(id) ?? depth.set(id, Math.max(-1, ...a.tasks.find((t) => t.id === id).needs.map(down)) + 1).get(id);
@@ -44,7 +44,7 @@ function dagSvg(a) {
   const width = 40 + cols.size * (W + GX) - GX, height = 40 + Math.max(...[...cols.values()].map((l) => l.length)) * (H + GY) - GY;
   const edges = a.tasks.flatMap((t) => t.needs.map((n) => {
     const p = pos.get(n), c = pos.get(t.id), x1 = p.x + W, y1 = p.y + H / 2, x2 = c.x, y2 = c.y + H / 2, mx = (x1 + x2) / 2;
-    // เส้นนอน → ตั้ง → นอน หักมุมฉากกลางช่อง (ไม่ใช้เส้นโค้ง อ่านง่ายกว่าเมื่อเส้นหลายเส้นเข้ากล่องเดียว)
+    // horizontal → vertical → horizontal, right angle in the middle of the gap (no curves, easier to read when several lines enter one box)
     return `<path class="edge${criticalEdge(a, n, t.id) ? " crit" : ""}" d="M${x1},${y1} H${mx} V${y2} H${x2 - 6}" marker-end="url(#arrow)"/>`;
   }));
   const nodes = a.tasks.map((t) => {
@@ -56,7 +56,7 @@ function dagSvg(a) {
   return `<svg viewBox="0 0 ${width} ${height}" width="${width}" role="img" aria-label="กราฟงาน"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>${edges.join("")}${nodes.join("")}</svg>`;
 }
 
-// แถว Gantt: { label, lane, start, end, crit } · หน่วยแกนตามที่ส่งมา (k token ของแผน หรือ นาทีของงานจริง)
+// Gantt row: { label, lane, start, end, crit } · axis unit as passed in (k tokens of the plan, or minutes of real work)
 function ganttSvg(rows, unit) {
   const LW = 230, BW = 640, RH = 30, end = Math.max(...rows.map((r) => r.end)), scale = BW / end;
   const ticks = Array.from({ length: 6 }, (_, i) => (end * i) / 5);
@@ -73,7 +73,7 @@ export function planRows(a) {
     .map((r) => { const t = a.tasks.find((x) => x.id === r.id); return { label: `ลูกทีม ${r.lane} · ${title(t)}`, start: r.start, end: r.end, crit: isCritical(a, r.id) }; });
 }
 
-// แถว Gantt ของการแจกข้ามบัญชี (หน่วยชั่วโมง) · เรียงตามบัญชีแล้วตามเวลาเริ่ม
+// Gantt rows of the cross-account assignment (hours) · sorted by account, then by start time
 export function accountRows(a, assigned) {
   return [...assigned.schedule].sort((x, y) => x.account.localeCompare(y.account) || x.start - y.start)
     .map((r) => { const t = a.tasks.find((x) => x.id === r.id); return { label: `${r.account} · ${t.id}${t.title ? ` ${t.title}` : ""}`, start: r.start, end: r.end, crit: r.critical }; });

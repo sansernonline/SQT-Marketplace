@@ -1,16 +1,16 @@
-"""build_deck.py — รวม shell + slides เป็นไฟล์ .html ไฟล์เดียว เปิดได้แบบไม่ต่อเน็ต (ยกเว้นฟอนต์)
+"""build_deck.py — merges a shell + slides into a single .html file that opens offline (except fonts)
 
-    python build_deck.py slides.html -o docs/Project_Presentation-v1.0.html --title "ชื่อเด็ค"
-    python build_deck.py slides.html -o out.html --brand <สีหลัก>,<สีสว่าง> --data data.json --css extra.css --js extra.js
+    python build_deck.py slides.html -o docs/Project_Presentation-v1.0.html --title "Deck title"
+    python build_deck.py slides.html -o out.html --brand <main colour>,<light colour> --data data.json --css extra.css --js extra.js
 
-- รูปที่ slides อ้างด้วย path ในเครื่อง (src="...") ถูกฝังเป็น data URI เฉพาะไฟล์รูปที่อยู่ใต้โฟลเดอร์ slides หรือโฟลเดอร์ที่รันคำสั่ง · ไฟล์อื่นถูกข้ามและรายงานว่าหาไม่เจอ · รูปกว้างเกิน --max-width ถูกย่อเป็น JPEG
-- --brand สีหลัก,สีสว่าง[,สีรอง] → แทน --accent/--accent2(/--accent3) และคำนวณ --accent-deep/--accent-tint ให้
-- --theme bright → พื้นสว่าง + ปก/หน้าเปิดส่วน/หน้าปิดเป็นพื้นสีแบรนด์ทึบ (assets/theme-bright.css) · สีเน้นถูกปรับจนอ่านได้ 4.5:1
-  <section data-tone="2"> ใช้สีรองแทนสีหลักทั้งแผ่น
-- --data ไฟล์ JSON ใส่ไว้ที่ตัวแปร DATA ในหน้า สำหรับ JS เพิ่มเติมที่อ่านข้อมูล
-ต้องมี Pillow ถ้าจะย่อรูป
+- Images the slides cite by a local path (src="...") are embedded as data URIs, only image files under the slides folder or the folder the command runs in · other files are skipped and reported as not found · images wider than --max-width are shrunk to JPEG
+- --brand main,light[,secondary] → replaces --accent/--accent2(/--accent3) and computes --accent-deep/--accent-tint
+- --theme bright → light background + cover/section-opener/closing slides on a solid brand colour (assets/theme-bright.css) · accent colours are adjusted until they read at 4.5:1
+  <section data-tone="2"> uses the secondary colour instead of the main colour for the whole slide
+- --data a JSON file put in the DATA variable on the page, for extra JS that reads data
+Needs Pillow to shrink images
 
-    python build_deck.py --self-test       # สร้างเด็คจาก assets/slides-example.html แล้วนับหน้า รูปฝัง สี ชื่อ
+    python build_deck.py --self-test       # build a deck from assets/slides-example.html, then count slides, embedded images, colours and title
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ SHELL = HERE.parent / "assets" / "shell.html"
 
 
 def data_uri(path: Path, max_width: int) -> str:
-    """รูปเล็กฝังตรง · รูปกว้างเกินย่อเป็น JPEG 80% ให้ไฟล์ไม่บวม · SVG ฝังเป็นข้อความ"""
+    """Small images are embedded directly · images that are too wide are shrunk to JPEG 80% so the file does not bloat · SVG is embedded as text"""
     mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
     raw = path.read_bytes()
     if mime in ("image/png", "image/jpeg") and max_width:
@@ -37,7 +37,7 @@ def data_uri(path: Path, max_width: int) -> str:
             if im.width > max_width:
                 im = im.resize((max_width, round(im.height * max_width / im.width)), Image.LANCZOS)
                 buf = io.BytesIO()
-                if im.mode in ("RGBA", "LA", "P"):        # รูปโปร่งใส (โลโก้) เก็บเป็น PNG
+                if im.mode in ("RGBA", "LA", "P"):        # transparent images (logos) are kept as PNG
                     im.save(buf, "PNG", optimize=True)
                 else:
                     im.convert("RGB").save(buf, "JPEG", quality=80, optimize=True)
@@ -59,7 +59,7 @@ def embed_images(html: str, base: Path, max_width: int) -> tuple[str, list[str]]
         mime = mimetypes.guess_type(path.name)[0] or ""
         inside = any(path.is_relative_to(root) for root in (base.resolve(), Path.cwd().resolve()))
         if not path.exists() or not mime.startswith("image/") or not inside:
-            missing.append(src)                          # ฝังเฉพาะรูป ใต้โฟลเดอร์ slides หรือโฟลเดอร์โปรเจกต์
+            missing.append(src)                          # embed only images under the slides folder or the project folder
             return m.group(0)
         return f'{m.group(1)}{data_uri(path, max_width)}{m.group(3)}'
 
@@ -71,7 +71,7 @@ WHITE, INK = "ffffff", "1d1f24"
 
 
 def shade(hex6: str, k: float, toward: str = "09090a") -> str:
-    """ผสมสีแบรนด์กับสีพื้น: k = สัดส่วนสีแบรนด์"""
+    """Mix the brand colour with the background colour: k = share of the brand colour"""
     a, b = [int(hex6[i:i + 2], 16) for i in (0, 2, 4)], [int(toward[i:i + 2], 16) for i in (0, 2, 4)]
     return "#" + "".join(f"{round(x * k + y * (1 - k)):02x}" for x, y in zip(a, b))
 
@@ -86,7 +86,7 @@ def contrast(a: str, b: str) -> float:
 
 
 def readable_on(bg: str, color: str, target: float = 4.5) -> str:
-    """ผสมสีเข้าหาดำทีละนิดจนอ่านได้บนพื้นสว่าง bg · ใช้เป็นสีตัวอักษรเน้น (--accent2) ของธีมสว่าง"""
+    """Darken the colour a little at a time until it reads on the light background bg · used as the accent text colour (--accent2) of the light theme"""
     k, out = 1.0, "#" + color
     while contrast(out, bg) < target and k > .3:
         k -= .05
@@ -95,7 +95,7 @@ def readable_on(bg: str, color: str, target: float = 4.5) -> str:
 
 
 def on_colour(fill: str) -> str:
-    """สีตัวอักษรบนพื้นสีแบรนด์ทึบ: ตัวแรกที่ได้ 4.5:1 จากขาว → เกือบดำ → ดำ (ดำได้ ≥ 4.58 กับทุกสีที่ขาวไม่ถึง)"""
+    """Text colour on a solid brand background: the first that gets 4.5:1 from white → near black → black (black gets ≥ 4.58 on every colour white fails)"""
     for ink in (WHITE, INK, "000000"):
         if contrast(ink, fill) >= 4.5:
             return "#" + ink
@@ -103,13 +103,13 @@ def on_colour(fill: str) -> str:
 
 
 def brand_css(spec: str, theme: str = "dark") -> str:
-    """spec = สีหลัก,สีสว่าง[,สีรอง] · ธีมเข้มคำนวณ deep/tint เข้าหาพื้นมืด · ธีมสว่างคำนวณเข้าหาขาว"""
+    """spec = main,light[,secondary] · the dark theme computes deep/tint toward the dark background · the light theme computes toward white"""
     parts = [c.strip().lstrip("#") for c in spec.split(",") if c.strip()]
     main, light = (parts + parts)[:2]
     third = parts[2] if len(parts) > 2 else main
     if theme != "bright":
         return (f":root{{--accent:#{main};--accent2:#{light};--accent-deep:{shade(main, .2)};"
-                f"--accent-tint:{shade(main, .12)}}}")  # ธีมเข้มคงผลเดิมทุกไบต์ · สีรองและพื้นทึบใช้กับธีม bright
+                f"--accent-tint:{shade(main, .12)}}}")  # the dark theme keeps the output byte for byte · the secondary colour and solid background are used by the bright theme
     panel = shade(main, .06, WHITE)
     return (f":root{{--bg:#{WHITE};--panel:{panel};--line:{shade(main, .2, WHITE)};"
             f"--text:#{INK};--soft:#3a3e46;--muted:#4f5560;--dim:#626873;"
@@ -126,7 +126,7 @@ def build(slides: Path, out: Path, title: str, brand: str | None, data: Path | N
           css: Path | None, js: Path | None, max_width: int, theme: str = "dark") -> list[str]:
     body, missing = embed_images(slides.read_text(encoding="utf-8"), slides.parent, max_width)
     if theme == "bright" and not brand:
-        brand = "2A78D6,1F5FAF"  # สีประจำบ้านบนพื้นขาว · ไม่มีสีของงานเลยเท่านั้น
+        brand = "2A78D6,1F5FAF"  # house colour on a white background · only when the work has no colour at all
     extra_css = ((brand_css(brand, theme) if brand else "")
                  + (BRIGHT_CSS.read_text(encoding="utf-8") if theme == "bright" else "")
                  + (css.read_text(encoding="utf-8") if css else ""))
@@ -159,20 +159,20 @@ def self_test() -> int:
     panel = re.search(r"--panel:(#[0-9a-fA-F]{6})", bright).group(1)
     count = lambda h: len(re.findall(r'<section[^>]*class="slide', h))
     checks = {
-        "จำนวนหน้าเท่าต้นฉบับ": count(page) == count(src) > 0,
-        "ชื่อเด็คอยู่ใน <title>": "<title>Self Test Deck</title>" in page,
-        "สีแบรนด์ลงใน CSS": "--accent:#2A78D6" in page and "--accent-deep:#" in page,
-        "รูปในเครื่องถูกฝังเป็น data URI": 'src="example-logo.png"' not in page and 'src="data:image/png;base64,' in page,
-        "ไม่มีรูปหาย": missing == [],
-        "รูปที่ไม่มีถูกรายงาน": missing_bad == ["no-such.png"],
-        "ไม่เหลือ placeholder": not re.search(r"<!--(TITLE|SLIDES)-->|/\*EXTRA_CSS\*/", page),
-        "ธีมสว่าง: พื้นขาวและปกเป็นพื้นสีแบรนด์ทึบ": "--bg:#ffffff" in bright and ".slide.hero,.slide.close,.divider{background:var(--accent)" in bright,
-        "ธีมสว่าง: สีเหลืองอ่อนถูกเข้มขึ้นจนอ่านได้บนการ์ด": contrast(accent2, panel) >= 4.5,
-        "ธีมสว่าง: บนพื้นเหลืองใช้ตัวอักษรเข้ม": "--on-accent:#1d1f24" in bright,
-        "ธีมสว่าง: หัวเรื่องบนหน้าสีทึบใช้สี on-accent (สีจาก body ไม่สืบทอดค่าใหม่)": "background:var(--accent);color:var(--on-accent)" in bright,
-        "ธีมสว่าง: ตัวอักษรบนพื้นทึบได้ ≥ 4.5:1 ทุกสีที่ทดสอบ": all(
+        "slide count equals the source": count(page) == count(src) > 0,
+        "deck title is in <title>": "<title>Self Test Deck</title>" in page,
+        "brand colour lands in the CSS": "--accent:#2A78D6" in page and "--accent-deep:#" in page,
+        "local images are embedded as data URI": 'src="example-logo.png"' not in page and 'src="data:image/png;base64,' in page,
+        "no image missing": missing == [],
+        "a missing image is reported": missing_bad == ["no-such.png"],
+        "no placeholder left": not re.search(r"<!--(TITLE|SLIDES)-->|/\*EXTRA_CSS\*/", page),
+        "bright theme: white background and cover on a solid brand colour": "--bg:#ffffff" in bright and ".slide.hero,.slide.close,.divider{background:var(--accent)" in bright,
+        "bright theme: a pale yellow is darkened until it reads on the card": contrast(accent2, panel) >= 4.5,
+        "bright theme: dark text on a yellow background": "--on-accent:#1d1f24" in bright,
+        "bright theme: the heading on a solid slide uses the on-accent colour (the body colour does not inherit the new value)": "background:var(--accent);color:var(--on-accent)" in bright,
+        "bright theme: text on a solid background gets ≥ 4.5:1 for every colour tested": all(
             contrast(on_colour(c), c) >= 4.5 for c in ("E4572E", "0E8F86", "E8344E", "2A78D6", "D9534F", "FFD166", "7B2CBF")),
-        "ธีมสว่าง: สีรองลง --accent3": "--accent3:#0E8F86" in bright,
+        "bright theme: the secondary colour goes to --accent3": "--accent3:#0E8F86" in bright,
     }
     for name, ok in checks.items():
         print("ok  " if ok else "FAIL", name)
@@ -182,22 +182,22 @@ def self_test() -> int:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("slides", type=Path, help="ไฟล์ที่มีแต่ <section class=\"slide\"> เรียงกัน")
+    ap.add_argument("slides", type=Path, help="a file holding only <section class=\"slide\"> elements in a row")
     ap.add_argument("-o", "--out", type=Path, required=True)
     ap.add_argument("--title", default="Presentation")
-    ap.add_argument("--brand", help="สีหลัก,สีสว่าง[,สีรอง] ของงาน (hex ไม่มี #) เช่น 2A78D6,5B9BE6 · หาด้วย presentation-design/scripts/source_palette.py")
+    ap.add_argument("--brand", help="main,light[,secondary] colours of the work (hex without #), e.g. 2A78D6,5B9BE6 · find them with presentation-design/scripts/source_palette.py")
     ap.add_argument("--theme", choices=["dark", "bright"], default="dark",
-                    help="bright = พื้นสว่าง ปกและหน้าเปิดส่วนเป็นพื้นสีแบรนด์ทึบ (เด็คใหม่ใช้ตัวนี้ เว้นแต่งานต้นทางเป็นพื้นเข้ม)")
-    ap.add_argument("--data", type=Path, help="JSON → ตัวแปร DATA")
-    ap.add_argument("--css", type=Path, help="CSS เพิ่มของเด็คนี้")
-    ap.add_argument("--js", type=Path, help="JS เพิ่มของเด็คนี้ (ใช้ S · show() · DATA ได้)")
-    ap.add_argument("--max-width", type=int, default=1600, help="ย่อรูปที่กว้างเกินนี้ (0 = ไม่ย่อ)")
+                    help="bright = light background, cover and section-opener slides on a solid brand colour (new decks use this unless the source work has a dark background)")
+    ap.add_argument("--data", type=Path, help="JSON → the DATA variable")
+    ap.add_argument("--css", type=Path, help="extra CSS for this deck")
+    ap.add_argument("--js", type=Path, help="extra JS for this deck (may use S · show() · DATA)")
+    ap.add_argument("--max-width", type=int, default=1600, help="shrink images wider than this (0 = do not shrink)")
     a = ap.parse_args()
     missing = build(a.slides, a.out, a.title, a.brand, a.data, a.css, a.js, a.max_width, a.theme)
     size = a.out.stat().st_size / 1e6
     print(f"wrote {a.out} · {size:.1f} MB")
     if missing:
-        raise SystemExit("ไม่พบรูป: " + ", ".join(missing))
+        raise SystemExit("image not found: " + ", ".join(missing))
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// node scorecard.mjs [--log <โฟลเดอร์ log>] [--out <ไฟล์>]            รายงานของโปรเจกต์นี้ (ค่าเริ่ม .claude/superuser/log → log/MODEL-REPORT.md)
-// node scorecard.mjs --rollup <โปรเจกต์ 1> <โปรเจกต์ 2> ... --out <ไฟล์>  รวมหลายโปรเจกต์ (ใช้เมื่อคนสั่งเท่านั้น · อ่านอย่างเดียว)
-// node scorecard.mjs --pick <ขั้น> [--candidates haiku,sonnet] [--log <โฟลเดอร์>]  จับ model ให้งานถัดไปของขั้นนั้น 1 ครั้งด้วย Thompson sampling
+// node scorecard.mjs [--log <log folder>] [--out <file>]            report of this project (default .claude/superuser/log → log/MODEL-REPORT.md)
+// node scorecard.mjs --rollup <project 1> <project 2> ... --out <file>  combine several projects (only when a person asks · read-only)
+// node scorecard.mjs --pick <step> [--candidates haiku,sonnet] [--log <folder>]  pick a model for the next task of that step, once, with Thompson sampling
 // node scorecard.mjs --self-test
 import { writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname, resolve, sep, basename } from "node:path";
@@ -14,7 +14,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const TEAM_DIRS = [join(".claude", "superuser"), ".superuser"];
 
 const logDirOf = (project) => join(project, TEAM_DIRS.find((d) => existsSync(join(project, d))) ?? TEAM_DIRS[0], "log");
-// Windows ไม่สนตัวพิมพ์ของ path · เทียบแบบตัวพิมพ์เล็กทั้งคู่ ไม่งั้น --out c:/… หลุดกฎ "ห้ามเขียนลงโปรเจกต์ที่อ่าน"
+// Windows ignores the case of paths · compare both in lower case, otherwise --out c:/… slips past the rule "never write into a project being read"
 const norm = (p) => (process.platform === "win32" ? resolve(p).toLowerCase() : resolve(p));
 export const isInside = (file, folder) => (norm(file) + sep).startsWith(norm(folder) + sep);
 
@@ -34,29 +34,29 @@ export function parseArgs(argv) {
 function run(args) {
   const prices = readJson(join(HERE, "..", "references", "prices.json"), null);
   if (args.isRollup) {
-    if (!args.rollup.length || !args.out) return fail("--rollup ต้องมีโฟลเดอร์โปรเจกต์อย่างน้อย 1 โฟลเดอร์ และ --out");
+    if (!args.rollup.length || !args.out) return fail("--rollup needs at least 1 project folder and --out");
     const bad = args.rollup.find((p) => isInside(args.out, p));
-    if (bad) return fail(`--out อยู่ในโปรเจกต์ที่อ่าน (${bad}) · รวมหลายโปรเจกต์ห้ามเขียนลงโปรเจกต์ที่อ่าน`);
+    if (bad) return fail(`--out is inside a project being read (${bad}) · a multi-project rollup must not write into a project being read`);
     return write(args.out, buildReport(args.rollup.map((p) => [basename(resolve(p)), logDirOf(p)]), prices));
   }
   const log = resolve(args.log ?? logDirOf(process.cwd()));
-  if (!existsSync(log)) return fail(`ไม่พบโฟลเดอร์ log: ${log} · ยังไม่มีงานลูกทีมให้สรุป`);
+  if (!existsSync(log)) return fail(`log folder not found: ${log} · no sub-agent work to summarise yet`);
   if (args.pick !== undefined) return pick(args, log, prices);
   write(args.out ?? join(log, "MODEL-REPORT.md"), buildReport([[basename(dirname(dirname(dirname(log)))) || "โปรเจกต์นี้", log]], prices));
 }
 
-// พิมพ์ชื่อ model บรรทัดเดียว ให้หัวหน้าทีมใส่ใน model ของงานถัดไป · ผู้ท้าชิงไม่ถึง 2 ตัว = ไม่มีอะไรให้เลือก
+// print one model name for the lead to put in the model of the next task · fewer than 2 challengers = nothing to choose from
 function pick(args, log, prices) {
-  if (!args.pick || args.pick.startsWith("--")) return fail("--pick ต้องตามด้วยชื่อขั้น เช่น --pick review");
+  if (!args.pick || args.pick.startsWith("--")) return fail("--pick must be followed by a step name, e.g. --pick review");
   const list = contenders(aggregate(collectProject(log, "here").runs, prices), args.pick, prices, args.candidates ?? []);
-  if (list.length < 2) return fail(`ขั้น ${args.pick} มีผู้ท้าชิง ${list.length} ตัว · เพิ่มด้วย --candidates หรือใช้ตามตารางระดับใน superuser หัวข้อ 5`);
+  if (list.length < 2) return fail(`step ${args.pick} has ${list.length} challenger(s) · add more with --candidates or follow the level table in superuser section 5`);
   console.log(pickOnce(list));
 }
 
 function write(file, text) {
   mkdirSync(dirname(resolve(file)), { recursive: true });
   writeFileSync(file, text);
-  console.log(`เขียน ${file}`);
+  console.log(`wrote ${file}`);
 }
 
 function fail(message) {

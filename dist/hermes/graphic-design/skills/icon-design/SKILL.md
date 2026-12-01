@@ -56,7 +56,7 @@ Search prototypes first: live search with the project's words per `design-gate/d
 ## 4 · Check before sending
 
 ```bash
-python scripts/icon_check.py <ไฟล์.svg ...> --out _to_delete/icon-check --brand "#สีแบรนด์"
+python scripts/icon_check.py <files.svg ...> --out _to_delete/icon-check --brand "#brand-color"
 ```
 
 It checks a square viewBox · no text or bitmap images in the file · equal stroke-width across the set · coordinates on the grid, then builds a comparison page at 16 · 24 · 32 · 48 · 128 on white, dark and the brand color, with a blurred image (an icon that is a denser dark blob than its neighbours has too much detail). **Passing does not mean nice**: open the image yourself and send a fresh `design-critic` (answer in at most 10 lines).

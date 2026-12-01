@@ -52,7 +52,7 @@ Search the repo and the machine: Dockerfile · `deploy/` · `Chart.yaml` · `kub
 | Which cloud is the cluster on, and does the network plugin support NetworkPolicy | Decides how to do GPU and NetworkPolicy. If the plugin does not enforce policy, it has no effect |
 | Where secrets are kept (vault · cloud secret manager · none) | Choose External Secrets Operator or Sealed Secrets |
 | Which registry is used, and who signs or scans images | Where to push and pull, and the scan gate |
-| Monthly money ceiling for the GPU node pool | The section "เงินและของนอกเครื่อง" (money and things outside the machine) |
+| Monthly money ceiling for the GPU node pool | The section "Money and things outside the machine" |
 | Who approves going to production | Step 8 stops and waits for that person |
 
 No answer → use the recommended value (secrets: External Secrets if there is a vault, otherwise Sealed Secrets) and note it in `decision-desk/decision-log` or under the heading "ตัดสินใจเอง" (decided on my own) at the end of the report. There is no recommended money ceiling. Write `(รอยืนยัน)` (awaiting confirmation) and never add GPUs beyond what exists.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// node decide.mjs <score|payoff|knapsack|priority|pairwise|review> <ไฟล์.json> [--json]
-// อ่านตัวเลขจากไฟล์ JSON แล้วตัดสินด้วยสูตร ไม่ใช้ความรู้สึก · รูปไฟล์แต่ละแบบดูใน ../templates/<แบบ>.json
+// node decide.mjs <score|payoff|knapsack|priority|pairwise|review> <file.json> [--json]
+// Reads the numbers from a JSON file and decides by formula, not by feel · see ../templates/<type>.json for the file shape of each command
 // node decide.mjs --self-test
 import { readFileSync } from "node:fs";
 import { score, renderScore } from "./lib/score.mjs";
@@ -23,9 +23,9 @@ function main(argv) {
   if (argv.includes("--self-test")) return import("./decide.test.mjs").then((t) => t.selfTest());
   const [command, file] = argv.filter((a) => !a.startsWith("--"));
   const c = COMMANDS[command];
-  if (!c || !file) return fail(`ใช้: node decide.mjs <${Object.keys(COMMANDS).join("|")}> <ไฟล์.json> [--json]`);
+  if (!c || !file) return fail(`Usage: node decide.mjs <${Object.keys(COMMANDS).join("|")}> <file.json> [--json]`);
   let input;
-  try { input = JSON.parse(readFileSync(file, "utf8")); } catch (e) { return fail(`อ่าน ${file} ไม่ได้: ${e.message}`); }
+  try { input = JSON.parse(readFileSync(file, "utf8")); } catch (e) { return fail(`Cannot read ${file}: ${e.message}`); }
   try {
     const result = c.run(input);
     console.log(argv.includes("--json") ? JSON.stringify(result, null, 2) : c.render(result, input));
