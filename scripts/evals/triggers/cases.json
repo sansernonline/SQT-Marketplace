@@ -423,5 +423,503 @@
     "expect_any": [
       "design-principles"
     ]
+  },
+  {
+    "id": "p3-git-and-review",
+    "prompt": "ทีมเรามี 4 คน ชอบ push ทับกันบน main บ่อย อยากวางกติกา branch กับการตั้งชื่อ commit และขั้นตอน pull request ให้ทุกคนทำเหมือนกัน ช่วยร่างให้หน่อย",
+    "expect_all": [],
+    "expect_any": [
+      "git-and-review"
+    ]
+  },
+  {
+    "id": "p3v-git-and-review",
+    "prompt": "ผม review PR ของน้องที่แก้ระบบคิดค่าส่ง diff ยาวมาก 40 ไฟล์ ควรไล่ดูอะไรบ้างก่อนกด approve แล้วเขียนคอมเมนต์ยังไงไม่ให้น้องเสียกำลังใจ",
+    "expect_all": [],
+    "expect_any": [
+      "git-and-review"
+    ]
+  },
+  {
+    "id": "p3-test-automation",
+    "prompt": "โปรเจกต์ Node ของเรายังไม่มี test เลย แต่จะ refactor โมดูลคำนวณส่วนลด อยากได้ชุด unit test คลุมก่อนแก้ ควรเริ่มจากตรงไหนและเขียนยังไง",
+    "expect_all": [],
+    "expect_any": [
+      "test-automation"
+    ]
+  },
+  {
+    "id": "p3v-test-automation",
+    "prompt": "เว็บสั่งอาหารของเราอยากทำ E2E test ตั้งแต่ล็อกอินจนจ่ายเงิน รันใน CI ทุก PR แต่ test ล้มบ้างไม่ล้มบ้าง (flaky) จะทำให้นิ่งยังไง",
+    "expect_all": [],
+    "expect_any": [
+      "test-automation"
+    ]
+  },
+  {
+    "id": "p3-project-docs",
+    "prompt": "ส่งมอบระบบให้ลูกค้าสัปดาห์หน้า ต้องมีเอกสารโปรเจกต์ครบ ทั้งภาพรวมระบบ วิธีติดตั้ง และคู่มือดูแลต่อ ช่วยวางโครงชุดเอกสารให้หน่อย",
+    "expect_all": [],
+    "expect_any": [
+      "project-docs"
+    ]
+  },
+  {
+    "id": "p3v-project-docs",
+    "prompt": "repo นี้คนใหม่เข้ามาแล้วไม่รู้จะเริ่มอ่านตรงไหน README ก็เก่าแล้ว อยากจัดโครงโฟลเดอร์ docs ให้ค้นหาง่ายและอัปเดตตามโค้ดได้",
+    "expect_all": [],
+    "expect_any": [
+      "project-docs"
+    ]
+  },
+  {
+    "id": "p3-errors-and-logs",
+    "prompt": "ระบบ production ขึ้น error 500 เป็นระยะแต่ log มีแต่ข้อความว่า \"something went wrong\" ไม่รู้ต้นเหตุ อยากปรับวิธีจับ error และเขียน log ให้ตามรอยได้",
+    "expect_all": [],
+    "expect_any": [
+      "errors-and-logs"
+    ]
+  },
+  {
+    "id": "p3v-errors-and-logs",
+    "prompt": "เจอ log เต็มไปด้วย password กับเลขบัตรลูกค้าหลุดออกมา และไฟล์ log โตวันละหลาย GB ควรจัดระดับ log กับการ mask ข้อมูลยังไง",
+    "expect_all": [],
+    "expect_any": [
+      "errors-and-logs"
+    ]
+  },
+  {
+    "id": "p3-cicd-and-release",
+    "prompt": "อยากตั้ง pipeline ให้ push เข้า main แล้ว build รัน test และ deploy ขึ้น staging เองอัตโนมัติ ส่วน production ให้กดอนุมัติก่อน ช่วยออกแบบขั้นตอน",
+    "expect_all": [],
+    "expect_any": [
+      "cicd-and-release"
+    ]
+  },
+  {
+    "id": "p3v-cicd-and-release",
+    "prompt": "เราปล่อยเวอร์ชันใหม่ทุกสองสัปดาห์แต่ทุกครั้งมีปัญหา rollback ไม่ได้ และไม่รู้ว่าเวอร์ชันบน server ตรงกับ commit ไหน จะวางระบบ release ใหม่ยังไง",
+    "expect_all": [],
+    "expect_any": [
+      "cicd-and-release"
+    ]
+  },
+  {
+    "id": "p3-diagrams",
+    "prompt": "ช่วยวาดแผนภาพให้ทีมดูหน่อยว่า ลูกค้ากดสั่งซื้อแล้วผ่านระบบอะไรบ้าง ตั้งแต่ web, API, ระบบจ่ายเงิน ไปจนถึงคลังสินค้า",
+    "expect_all": [],
+    "expect_any": [
+      "diagrams"
+    ]
+  },
+  {
+    "id": "p3v-diagrams",
+    "prompt": "อยากได้ sequence diagram ของขั้นตอนล็อกอินด้วย OTP ระหว่างมือถือ เซิร์ฟเวอร์ และบริการส่ง SMS แล้วเอาไปแปะในเอกสารได้",
+    "expect_all": [],
+    "expect_any": [
+      "diagrams"
+    ]
+  },
+  {
+    "id": "p3-data-analysis",
+    "prompt": "มีไฟล์ยอดขาย 2 ปีจากหลายสาขา วันที่ปนทั้ง พ.ศ. กับ ค.ศ. ชื่อสาขาสะกดไม่ตรงกัน อยากรู้ว่าสาขาไหนโตและสินค้าอะไรขายตก ช่วยวิเคราะห์",
+    "expect_all": [],
+    "expect_any": [
+      "data-analysis"
+    ]
+  },
+  {
+    "id": "p3v-data-analysis",
+    "prompt": "ผมมีผลสำรวจความพึงพอใจลูกค้า 800 คน อยากสรุปเป็นกราฟสำหรับพรีเซนต์ผู้บริหาร และบอกให้ชัดว่าตัวเลขไหนเชื่อได้แค่ไหน",
+    "expect_all": [],
+    "expect_any": [
+      "data-analysis"
+    ]
+  },
+  {
+    "id": "p3-architecture",
+    "prompt": "จะทำระบบจองคิวคลินิกหลายสาขา รองรับ 50,000 ผู้ใช้ ควรเป็น monolith หรือแยก microservices และแบ่งส่วนยังไง ช่วยเสนอสถาปัตยกรรม",
+    "expect_all": [],
+    "expect_any": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "p3v-architecture",
+    "prompt": "ระบบเดิมเป็น PHP ก้อนเดียว 8 ปี แก้ทีไรพังที่อื่น อยากรู้ว่าควรค่อย ๆ แยกส่วนไหนออกก่อน และจะตัดสินใจเรื่องนี้ยังไงให้มีเหตุผลรองรับ",
+    "expect_all": [],
+    "expect_any": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "p3-infra-and-deploy",
+    "prompt": "มี API ที่เขียนด้วย Python กับฐานข้อมูล Postgres อยากเอาขึ้น VPS เครื่องเดียวด้วย Docker Compose ให้มี HTTPS และ backup ช่วยวางขั้นตอน",
+    "expect_all": [],
+    "expect_any": [
+      "infra-and-deploy"
+    ]
+  },
+  {
+    "id": "p3v-infra-and-deploy",
+    "prompt": "ค่า cloud เดือนละ 40,000 บาทแล้ว อยากรู้ว่าจะลดโดยย้ายหรือปรับขนาด server ยังไง และควรเขียนโครงสร้างเป็น Terraform ไหม",
+    "expect_all": [],
+    "expect_any": [
+      "infra-and-deploy"
+    ]
+  },
+  {
+    "id": "p3-security-audit",
+    "prompt": "ช่วยตรวจโค้ดระบบสมาชิกของเราหน่อย ว่ามีช่องโหว่ เช่น SQL injection หรือ session หลุดไหม ผลสแกนจากเครื่องมือมา 60 รายการ ไม่รู้อันไหนจริง",
+    "expect_all": [],
+    "expect_any": [
+      "security-audit"
+    ]
+  },
+  {
+    "id": "p3v-security-audit",
+    "prompt": "ก่อนเปิดระบบให้คนนอกใช้ อยากให้ตรวจความปลอดภัยทั้งโปรเจกต์ แล้วสรุปเป็นรายงานแยกตามระดับความรุนแรง พร้อมวิธีแก้",
+    "expect_all": [],
+    "expect_any": [
+      "security-audit"
+    ]
+  },
+  {
+    "id": "p3-web-audit",
+    "prompt": "เว็บบริษัทโหลดช้าบนมือถือ และ Google ขึ้นคะแนน Core Web Vitals ไม่ผ่าน ช่วยตรวจว่าช้าเพราะอะไรและควรแก้อะไรก่อน",
+    "expect_all": [],
+    "expect_any": [
+      "web-audit"
+    ]
+  },
+  {
+    "id": "p3v-web-audit",
+    "prompt": "เว็บร้านค้าเราเปิดใหม่แล้วไม่ติดอันดับ Google เลย อยากให้ตรวจ SEO ทั้งเว็บ ดูเรื่อง title, sitemap, ความเร็ว แล้วจัดลำดับสิ่งที่ต้องแก้",
+    "expect_all": [],
+    "expect_any": [
+      "web-audit"
+    ]
+  },
+  {
+    "id": "p3-qa-docs",
+    "prompt": "มี requirement ของฟีเจอร์สมัครสมาชิก 12 ข้อ อยากได้ test case แบบตารางสำหรับให้ QA ทดสอบเอง พร้อมช่องผลผ่าน ไม่ผ่าน",
+    "expect_all": [],
+    "expect_any": [
+      "qa-docs"
+    ]
+  },
+  {
+    "id": "p3v-qa-docs",
+    "prompt": "ลูกค้าจะมาตรวจรับระบบ ช่วยทำเอกสาร UAT ใบเซ็นรับงานและสคริปต์ทดสอบให้เขาไล่ตามได้เลย",
+    "expect_all": [],
+    "expect_any": [
+      "qa-docs"
+    ]
+  },
+  {
+    "id": "p3-requirements-writing",
+    "prompt": "ลูกค้าบอกมาแค่ว่า \"อยากได้ระบบจัดการสต็อกที่ใช้ง่าย ๆ\" ช่วยเขียนความต้องการให้ชัดพอที่ทีมจะประเมินราคากับเริ่มทำได้",
+    "expect_all": [],
+    "expect_any": [
+      "requirements-writing"
+    ]
+  },
+  {
+    "id": "p3v-requirements-writing",
+    "prompt": "มี user story สิบกว่าข้อที่เขียนกำกวม เช่น \"ระบบต้องเร็ว\" อยากแปลงให้เป็นเงื่อนไขรับงานที่วัดได้",
+    "expect_all": [],
+    "expect_any": [
+      "requirements-writing"
+    ]
+  },
+  {
+    "id": "p3-slide-deck",
+    "prompt": "พรุ่งนี้ต้องเสนอแผนย้ายระบบขึ้น cloud ให้ผู้บริหาร 10 นาที ช่วยทำสไลด์ประมาณ 8 หน้า ที่เล่าจบทันทีและเน้นเรื่องความเสี่ยงกับงบ",
+    "expect_all": [],
+    "expect_any": [
+      "slide-deck"
+    ]
+  },
+  {
+    "id": "p3v-slide-deck",
+    "prompt": "ช่วยแปลงรายงานผลทดสอบ load test 20 หน้าให้เป็นสไลด์สรุป 6 หน้า สำหรับประชุมทีมเทคนิค",
+    "expect_all": [],
+    "expect_any": [
+      "slide-deck"
+    ]
+  },
+  {
+    "id": "p3-document-design",
+    "prompt": "มีไฟล์ Markdown รายงานความคืบหน้าโปรเจกต์ อยากแปลงเป็น Word ที่หน้าตาเป็นมืออาชีพ มีหน้าปก สารบัญ และใช้สีของบริษัท",
+    "expect_all": [],
+    "expect_any": [
+      "document-design",
+      "docx"
+    ]
+  },
+  {
+    "id": "p3v-document-design",
+    "prompt": "ช่วยทำใบเสนอราคา PDF ให้ดูน่าเชื่อถือ ใช้โลโก้กับฟอนต์ตามแบรนด์ มีตารางราคาที่อ่านง่าย",
+    "expect_all": [],
+    "expect_any": [
+      "document-design",
+      "docx"
+    ]
+  },
+  {
+    "id": "p3-developer-experience",
+    "prompt": "ลูกค้านักพัฒนาของเราบ่นว่ากว่าจะเรียก API ตัวแรกสำเร็จใช้เวลาเป็นชั่วโมง อยากลดเวลาเริ่มต้นและทำ error message ให้ช่วยเขาแก้ปัญหาเองได้",
+    "expect_all": [],
+    "expect_any": [
+      "developer-experience"
+    ]
+  },
+  {
+    "id": "p3v-developer-experience",
+    "prompt": "เรากำลังจะทำ SDK ให้ API สำหรับ Python กับ JavaScript ควรออกแบบ retry, pagination และ type ให้เหมาะกับแต่ละภาษายังไง",
+    "expect_all": [],
+    "expect_any": [
+      "developer-experience"
+    ]
+  },
+  {
+    "id": "p3-game-development",
+    "prompt": "จะทำเกมมือถือแนว casual 2D ใช้ Unity หรือ Godot ดี และควรวางโครงสร้างโค้ดกับ asset ยังไงให้ทีม 3 คนทำงานไม่ชนกัน",
+    "expect_all": [],
+    "expect_any": [
+      "game-development"
+    ]
+  },
+  {
+    "id": "p3v-game-development",
+    "prompt": "ออกแบบเกมยิงออนไลน์ 5 ต่อ 5 อยากรู้วิธีจัดการ lag ให้ผู้เล่นรู้สึกลื่น และให้เซิร์ฟเวอร์กันโกงได้",
+    "expect_all": [],
+    "expect_any": [
+      "game-development"
+    ]
+  },
+  {
+    "id": "p3-mobile-engineering",
+    "prompt": "แอปมือถือของเราต้องใช้งานได้ตอนไม่มีเน็ตแล้วซิงก์ทีหลัง ควรออกแบบเก็บข้อมูลในเครื่องและแก้ข้อมูลชนกันยังไง",
+    "expect_all": [],
+    "expect_any": [
+      "mobile-engineering"
+    ]
+  },
+  {
+    "id": "p3v-mobile-engineering",
+    "prompt": "จะส่งแอปขึ้น App Store และ Play Store ครั้งแรก ต้องเตรียมอะไรบ้าง ทั้ง signing, เวอร์ชัน, review และการอัปเดตทีละส่วน",
+    "expect_all": [],
+    "expect_any": [
+      "mobile-engineering"
+    ]
+  },
+  {
+    "id": "p3-security-operations",
+    "prompt": "เมื่อคืนมีคนล็อกอินบัญชีแอดมินจากต่างประเทศ ตีสาม สงสัยโดนแฮก ต้องทำอะไรก่อนหลัง เก็บหลักฐานยังไง และต้องแจ้งใครบ้าง",
+    "expect_all": [],
+    "expect_any": [
+      "security-operations"
+    ]
+  },
+  {
+    "id": "p3v-security-operations",
+    "prompt": "บริษัทเริ่มตั้งทีมดูแลความปลอดภัย อยากวางกระบวนการรับ alert เวรกะ และเขียนกฎตรวจจับพฤติกรรมน่าสงสัยจาก log",
+    "expect_all": [],
+    "expect_any": [
+      "security-operations"
+    ]
+  },
+  {
+    "id": "p3-web-service-essentials",
+    "prompt": "กำลังเริ่มเขียน REST service ใหม่ อยากรู้ว่าควรมี endpoint พื้นฐานอะไร รูปแบบ error ที่ตอบกลับ และการปิดระบบอย่างสุภาพตอน deploy",
+    "expect_all": [],
+    "expect_any": [
+      "web-service-essentials"
+    ]
+  },
+  {
+    "id": "p3v-web-service-essentials",
+    "prompt": "service ของเราตอบ error คนละรูปแบบทุก endpoint และตามรอยคำขอข้ามหลาย service ไม่ได้ ช่วยกำหนดมาตรฐานกลาง",
+    "expect_all": [],
+    "expect_any": [
+      "web-service-essentials"
+    ]
+  },
+  {
+    "id": "p3-stack-dotnet",
+    "prompt": "โปรเจกต์ ASP.NET Core ใช้ EF Core แล้ว query ช้าและเจอปัญหา N+1 ช่วยดูแนวทางแก้และโครงสร้างที่เหมาะ",
+    "expect_all": [],
+    "expect_any": [
+      "stack-dotnet"
+    ]
+  },
+  {
+    "id": "p3v-stack-dotnet",
+    "prompt": "จะเริ่มเว็บ API ด้วย .NET 8 อยากให้ช่วยวางโครงโปรเจกต์ dependency injection การทดสอบ และคำสั่ง build ที่ถูกต้อง",
+    "expect_all": [],
+    "expect_any": [
+      "stack-dotnet"
+    ]
+  },
+  {
+    "id": "p3-i18n-and-locale",
+    "prompt": "ระบบจองของเรากำลังจะรองรับลูกค้าไทยกับญี่ปุ่น ข้อความหลายภาษา วันที่ และเขตเวลาไม่ตรงกัน อยากวางวิธีเก็บและแสดงผลให้ถูก",
+    "expect_all": [],
+    "expect_any": [
+      "i18n-and-locale"
+    ]
+  },
+  {
+    "id": "p3v-i18n-and-locale",
+    "prompt": "ผู้ใช้ไทยค้นหาชื่อสินค้าแล้วเรียงลำดับ ก ไป ฮ ไม่ถูก และปีบางที่ขึ้นเป็น พ.ศ. บางที่เป็น ค.ศ. จะจัดการยังไง",
+    "expect_all": [],
+    "expect_any": [
+      "i18n-and-locale"
+    ]
+  },
+  {
+    "id": "p3-incidents-and-monitoring",
+    "prompt": "ระบบเราล่มไป 40 นาทีเมื่อวาน อยากได้ postmortem แบบไม่โทษคน พร้อมไทม์ไลน์และข้อเสนอแก้ไขที่ทำได้จริง",
+    "expect_all": [],
+    "expect_any": [
+      "incidents-and-monitoring"
+    ]
+  },
+  {
+    "id": "p3v-incidents-and-monitoring",
+    "prompt": "อยากตั้งการเฝ้าระบบให้รู้ก่อนลูกค้าว่าเว็บช้าหรือล่ม ควรวัดอะไร ตั้ง alert ตรงไหน และเขียนคู่มือให้เวรกลางคืนทำตามได้",
+    "expect_all": [],
+    "expect_any": [
+      "incidents-and-monitoring"
+    ]
+  },
+  {
+    "id": "p3-dev-principles",
+    "prompt": "ทีมเราทำโปรเจกต์ซอฟต์แวร์มา 6 เดือน อยากรู้ว่าวิธีเขียนโค้ด ทดสอบ และปล่อยงานแบบนี้ดีพอไหม มาตรฐานที่ควรเป็นคืออะไร",
+    "expect_all": [],
+    "expect_any": [
+      "dev-principles"
+    ]
+  },
+  {
+    "id": "p3v-dev-principles",
+    "prompt": "แผนการทดสอบของเราคือให้ dev ลองกดดูเองก่อนปล่อย แบบนี้พอไหม งานทดสอบที่ดีควรเป็นแบบไหน",
+    "expect_all": [],
+    "expect_any": [
+      "dev-principles"
+    ]
+  },
+  {
+    "id": "p3-shop-principles",
+    "prompt": "ร้านออนไลน์ผมตั้งราคาตามคู่แข่ง ตอบแชทลูกค้าช้า และทำบัญชีจากสมุดจด แบบนี้ถือว่าทำร้านถูกทางไหม ควรปรับอะไร",
+    "expect_all": [],
+    "expect_any": [
+      "shop-principles"
+    ]
+  },
+  {
+    "id": "p3v-shop-principles",
+    "prompt": "ผมเขียนคำโฆษณาสินค้าว่า \"หายขาด 100%\" และเก็บเบอร์ลูกค้าไว้ใน Excel แบบนี้เหมาะสมไหม ร้านที่ทำดีควรทำยังไง",
+    "expect_all": [],
+    "expect_any": [
+      "shop-principles"
+    ]
+  },
+  {
+    "id": "p3-life-principles",
+    "prompt": "ผมเก็บเอกสารครอบครัวกระจายในมือถือกับลิ้นชัก ไม่เคยทบทวนเป้าหมายชีวิตเลย วิธีจัดการชีวิตแบบนี้ดีพอไหม ควรทำอย่างไร",
+    "expect_all": [],
+    "expect_any": [
+      "life-principles"
+    ]
+  },
+  {
+    "id": "p3v-life-principles",
+    "prompt": "แผนดูแลพ่อแม่สูงวัยของฉันคือโทรหาทุกวันอาทิตย์ กับให้พี่สาวดูเรื่องเงิน แผนแบบนี้ครอบคลุมพอไหม งานดูแลครอบครัวที่ดีเป็นยังไง",
+    "expect_all": [],
+    "expect_any": [
+      "life-principles"
+    ]
+  },
+  {
+    "id": "p3-money-principles",
+    "prompt": "แผนลงทุนของผมคือซื้อหุ้นตัวที่เพื่อนแนะนำ ใส่เงินเก็บ 70% ไม่ตั้งจุดตัดขาดทุน แผนแบบนี้ดีพอไหม วิธีลงทุนที่ดีควรเป็นแบบไหน",
+    "expect_all": [],
+    "expect_any": [
+      "money-principles"
+    ]
+  },
+  {
+    "id": "p3v-money-principles",
+    "prompt": "ผมไม่จดรายรับรายจ่าย มีหนี้บัตรเครดิต 3 ใบ แต่ซื้อกองทุนทุกเดือน การจัดการเงินแบบนี้ถูกต้องไหม ควรทำอย่างไร",
+    "expect_all": [],
+    "expect_any": [
+      "money-principles"
+    ]
+  },
+  {
+    "id": "p3-work-principles",
+    "prompt": "งานที่ AI ทำให้ผมทั้งโปรเจกต์ ส่งมอบแบบนี้ถือว่าดีพอไหม มีเกณฑ์กลางอะไรไว้เช็กว่างานเสร็จจริง ไม่ใช่แค่พูดว่าเสร็จ",
+    "expect_all": [],
+    "expect_any": [
+      "work-principles"
+    ]
+  },
+  {
+    "id": "p3v-work-principles",
+    "prompt": "ทีมให้ agent หลายตัวทำงานแบ่งกัน ควรมีหลักคิดอะไรไว้ตัดสินว่างานแต่ละชิ้นดีพอ ไม่ว่าจะเป็นงานประเภทไหน",
+    "expect_all": [],
+    "expect_any": [
+      "work-principles"
+    ]
+  },
+  {
+    "id": "p3-decision-desk",
+    "prompt": "ผมมี 4 ทางเลือกสำหรับเลือกผู้ให้บริการ cloud มีตัวเลขราคา ความเร็ว และความเสี่ยงของแต่ละเจ้า ช่วยให้คะแนนเปรียบเทียบแล้วเลือกให้หน่อย",
+    "expect_all": [],
+    "expect_any": [
+      "decision-desk"
+    ]
+  },
+  {
+    "id": "p3v-decision-desk",
+    "prompt": "ระหว่างทำงานเจอว่าตัวเลขในสเปกสองไฟล์ไม่ตรงกัน และต้องตัดสินใจบางอย่างเองโดยไม่ได้ถามผม ช่วยบันทึกว่าเลือกอะไรเพราะอะไร และย้อนกลับได้ยังไง",
+    "expect_all": [],
+    "expect_any": [
+      "decision-desk"
+    ]
+  },
+  {
+    "id": "p3-learn-loop",
+    "prompt": "agent ทำพลาดเรื่องเดิมซ้ำ 3 ครั้งแล้ว คือลืมเช็กผลก่อนบอกว่าเสร็จ ช่วยทำให้พลาดแบบนี้ไม่เกิดอีก",
+    "expect_all": [],
+    "expect_any": [
+      "learn-loop"
+    ]
+  },
+  {
+    "id": "p3v-learn-loop",
+    "prompt": "จบงานวันนี้แล้ว อยากเก็บบทเรียนจากเซสชันไปปรับ skill ให้ทำงานครั้งหน้าดีขึ้น และให้ระบบจำสไตล์การทำงานของผม",
+    "expect_all": [],
+    "expect_any": [
+      "learn-loop"
+    ]
+  },
+  {
+    "id": "p3-digital-hygiene",
+    "prompt": "ผมใช้รหัสผ่านเดียวกันทุกเว็บ ไม่เคยเปิด 2FA และรูปในมือถือไม่มี backup อยากจัดระเบียบความปลอดภัยดิจิทัลของครอบครัวให้เป็นระบบ",
+    "expect_all": [],
+    "expect_any": [
+      "digital-hygiene"
+    ]
+  },
+  {
+    "id": "p3v-digital-hygiene",
+    "prompt": "อยากเลือก password manager ให้ทั้งบ้าน 4 คน และรู้ว่าควรเปิด 2FA กับบัญชีไหนก่อน เก็บรหัสกู้คืนไว้ที่ไหนดี",
+    "expect_all": [],
+    "expect_any": [
+      "digital-hygiene"
+    ]
   }
 ]

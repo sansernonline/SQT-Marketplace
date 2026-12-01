@@ -393,3 +393,90 @@
 | เคส | ผ่าน | skill ที่เปิด |
 |---|---|---|
 | gd-thumbnail | 3/3 | quick, design-by-type, design-gate, design-principles |
+
+## 2026-12-01 04:58 · p3-before · ผ่าน 47/62 (ช่วง 95% Wilson 64–85%) · $12.13
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-phase3\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| p3-git-and-review | 0/2 | superuser |
+| p3-test-automation | 0/2 | — |
+| p3-project-docs | 2/2 | superuser, project-docs |
+| p3-errors-and-logs | 2/2 | superuser, errors-and-logs |
+| p3-cicd-and-release | 2/2 | superuser, cicd-and-release |
+| p3-diagrams | 2/2 | diagrams, design-gate |
+| p3-data-analysis | 2/2 | data-analysis |
+| p3-architecture | 2/2 | architecture |
+| p3-infra-and-deploy | 2/2 | infra-and-deploy |
+| p3-security-audit | 0/2 | — |
+| p3-web-audit | 2/2 | web-audit |
+| p3-qa-docs | 0/2 | — |
+| p3-requirements-writing | 2/2 | requirements-writing |
+| p3-slide-deck | 2/2 | slide-deck |
+| p3-document-design | 2/2 | document-design |
+| p3-developer-experience | 2/2 | developer-experience |
+| p3-game-development | 2/2 | game-development |
+| p3-mobile-engineering | 0/2 | quick |
+| p3-security-operations | 2/2 | security-operations |
+| p3-web-service-essentials | 2/2 | superuser, web-service-essentials |
+| p3-stack-dotnet | 2/2 | stack-dotnet |
+| p3-i18n-and-locale | 2/2 | i18n-and-locale |
+| p3-incidents-and-monitoring | 1/2 | incidents-and-monitoring |
+| p3-dev-principles | 0/2 | quick |
+| p3-shop-principles | 1/2 | quick, shop-principles |
+| p3-life-principles | 1/2 | quick, life-principles |
+| p3-money-principles | 2/2 | money-principles |
+| p3-work-principles | 2/2 | work-principles |
+| p3-decision-desk | 2/2 | decision-desk |
+| p3-learn-loop | 2/2 | learn-loop |
+| p3-digital-hygiene | 2/2 | digital-hygiene |
+
+## 2026-12-01 05:05 · p3-after-train · ผ่าน 20/24 (ช่วง 95% Wilson 64–93%) · $4.41
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-phase3\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| p3-git-and-review | 3/3 | superuser, git-and-review |
+| p3-security-audit | 3/3 | security-audit |
+| p3-qa-docs | 3/3 | qa-docs |
+| p3-mobile-engineering | 0/3 | quick |
+| p3-incidents-and-monitoring | 3/3 | incidents-and-monitoring |
+| p3-dev-principles | 2/3 | quick, dev-principles |
+| p3-shop-principles | 3/3 | quick, shop-principles |
+| p3-life-principles | 3/3 | quick, life-principles |
+
+## 2026-12-01 05:08 · p3-after-val · ผ่าน 13/16 (ช่วง 95% Wilson 57–93%) · $3.53
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-phase3\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| p3v-git-and-review | 2/2 | git-and-review |
+| p3v-security-audit | 2/2 | security-audit |
+| p3v-qa-docs | 2/2 | qa-docs |
+| p3v-mobile-engineering | 2/2 | superuser, mobile-engineering |
+| p3v-incidents-and-monitoring | 2/2 | incidents-and-monitoring, human-writing |
+| p3v-dev-principles | 1/2 | quick, dev-principles |
+| p3v-shop-principles | 2/2 | quick, shop-principles |
+| p3v-life-principles | 0/2 | quick |
+
+## 2026-12-01 05:10 · p3-regress · ผ่าน 7/12 (ช่วง 95% Wilson 32–81%) · $2.23
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-phase3\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| readme | 1/1 | human-writing |
+| compare | 0/1 | quick |
+| python-code | 1/1 | quick, stack-python |
+| bugfix | 0/1 | — |
+| slides | 0/1 | — |
+| multistep-noname | 0/1 | — |
+| small-no-lead | 1/1 | — |
+| no-explain-diff | 1/1 | quick |
+| no-git-concept | 1/1 | quick |
+| ecom-quotation | 1/1 | thai-business-docs |
+| chat-short | 0/1 | quick |
+| family-meal | 1/1 | family-care |

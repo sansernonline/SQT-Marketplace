@@ -1,6 +1,6 @@
 ---
 name: incidents-and-monitoring
-description: Use when a live system is down, or for metrics, alerts or runbooks
+description: Use when a live system is down, for a postmortem, or for metrics, alerts or runbooks
 argument-hint: '<incident description, e.g. "users cannot log in since 14:00 UTC">'
 ---
 
