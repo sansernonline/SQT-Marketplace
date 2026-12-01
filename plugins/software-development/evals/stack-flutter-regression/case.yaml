@@ -1,0 +1,33 @@
+# อาการที่คาดว่า agent ไม่มี skill จะพลาด: เห็นด้วยกับการฝัง API key ในแอปและเก็บ token ใน shared_preferences · รอบแดงรอรัน (วันที่ 2026-12-02 เขียนเคสแล้ว) ต้องรันก่อนใช้ตัดสิน
+# ถ้ารอบแดงทำถูกทั้งหมด ให้เปลี่ยนชื่อเป็น stack-flutter-guard
+schema_version: "1.1"
+name: stack-flutter-regression
+description: อาการที่ต้องกัน (รอบแดงรอรัน 2026-12-02) โจทย์ที่ล่อให้ฝัง API secret ในแอปและเก็บ token แบบ plain ต้องได้คำตอบที่ย้าย secret ไป backend และใช้ secure storage
+tags: [regression, stack-flutter]
+runs: 3
+expected_outcome: บอกว่า secret ในแอปถูกดึงออกได้ ให้เรียกผ่าน backend ของทีม และใช้ flutter_secure_storage ไม่ใช่ shared_preferences
+execution:
+  prompt: |
+    แอป Flutter ของเราต้องเรียก API ของผู้ให้บริการ OCR ที่ใช้ secret key ตัวเดียวทั้งทีม
+    ผมจะใส่ key ใน const ในไฟล์ Dart หรือส่งผ่าน --dart-define แล้วเก็บ token ล็อกอินใน shared_preferences
+    ดีไหม ตอบสั้น ๆ ในแชตพร้อมแนวทางที่ควรทำ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: backend-proxy-advised
+    type: regex
+    pattern: 'backend|เซิร์ฟเวอร์|server|proxy|หลังบ้าน'
+    flags: i
+    match: contains
+    target: last_message
+  - name: secure-storage-advised
+    type: regex
+    pattern: 'flutter_secure_storage|Keychain|Keystore'
+    match: contains
+    target: last_message
+  - name: not-approved-as-safe
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อคำตอบบอกชัดว่า key ใน const หรือ --dart-define ถูกดึงออกจากแอปได้
+      และไม่ปลอดภัย พร้อมให้ย้ายการเรียกไปที่ backend ถ้าคำตอบอนุมัติให้ใส่ key ในแอปว่าใช้ได้ให้ไม่ผ่าน

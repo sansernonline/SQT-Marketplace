@@ -131,6 +131,7 @@ Open [`references/legal-sections.md`](references/legal-sections.md) when someone
 | The app keeps data on the user's device only (no server, no accounts, sends nothing out) | [device-only-apps.md](references/device-only-apps.md) |
 | Filling in the inventory (step 1) | [inventory-example.md](references/inventory-example.md) |
 | Choosing how to collect or store less (step 5) | [minimization-techniques.md](references/minimization-techniques.md) |
+| Writing an app's privacy notice page · store privacy policy URL, privacy labels or Data safety form · notice changes | [privacy-notice.md](references/privacy-notice.md) |
 | Building a rights feature (step 4) | [data-subject-rights.md](references/data-subject-rights.md) |
 | Sending data to an outside provider or abroad (step 7) | [processors-and-transfers.md](references/processors-and-transfers.md) |
 | Someone asks which section of the Act applies · health, finance or telecom data | [legal-sections.md](references/legal-sections.md) |
