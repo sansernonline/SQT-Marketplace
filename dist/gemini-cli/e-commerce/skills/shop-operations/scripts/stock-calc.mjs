@@ -1,22 +1,22 @@
 #!/usr/bin/env node
-// stock-calc.mjs - ต่อ SKU: available · buffer · วันที่ขายได้ · ระดับ stock · safety stock · จุดสั่งซื้อ · จำนวนสั่ง (Node stdlib only)
+// stock-calc.mjs - per SKU: available · buffer · days of cover · stock tier · safety stock · reorder point · order quantity (Node stdlib only)
 // Usage: node stock-calc.mjs <file.json> [--json]   |   node stock-calc.mjs --self-test
 // File: { "skus": [ { "sku": "BAG-TOTE-BLK-L", "on_hand": 140, "reserved": 14, "avg_daily": 4, "max_daily": 9,
 //   "lead_avg": 10, "lead_max": 14, "cover_days": 45, "orders_per_day": 8, "syncs_per_day": 2 } ] }
-// avg_daily และ max_daily = ชิ้นต่อวันรวมทุกช่องทาง · orders_per_day ไม่บังคับ (ไม่ใส่ = avg_daily) · syncs_per_day ไม่บังคับ (ค่าตั้งต้น 2)
-// ไม่บังคับ: on_order = ชิ้นที่สั่งแล้วยังไม่ถึง (หักออกจากจำนวนสั่ง) · unit_cost = ต้นทุนต่อชิ้น บาท (คิดเงินจม) · days_since_sale = กี่วันแล้วที่ไม่มีการขาย
-// สูตรตาม multi-shop-stock/SKILL.md หัวข้อ Sync rules · Reorder point · Stuck stock
+// avg_daily and max_daily = pieces per day across all channels · orders_per_day is optional (omitted = avg_daily) · syncs_per_day is optional (default 2)
+// Optional: on_order = pieces ordered but not yet arrived (taken off the order quantity) · unit_cost = cost per piece in baht (to count tied-up money) · days_since_sale = days with no sale
+// Formulas follow multi-shop-stock/SKILL.md, sections Sync rules · Reorder point · Stuck stock
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// ค่าตั้งต้น ยังไม่ได้วัด: เส้นแบ่งระดับ stock เป็นจำนวนวันที่ขายได้ (SKILL.md ตาราง Sync rules)
+// Starting values, not measured: stock tier cut-offs in days of cover (SKILL.md Sync rules table)
 const PLENTY_DAYS = 14;
 const VERY_LOW_DAYS = 3;
-// ค่าตั้งต้น ยังไม่ได้วัด: กันออเดอร์ที่เข้ามาพร้อมกันเกินค่าเฉลี่ยระหว่าง 2 รอบ sync
+// Starting value, not measured: covers orders arriving together above the average between 2 sync rounds
 const BUFFER_EXTRA = 2;
 const DEFAULT_SYNCS_PER_DAY = 2;
-// เส้นแบ่งสต็อกค้าง (แนวจาก Anthropic inventory-planner · ยังไม่ได้วัดกับร้านไทย): ไม่ขาย 28 วัน = ช้า · 90 วัน = ตาย · ของพอขายเกิน 120 วัน = ล้น
+// Stuck-stock cut-offs (from the Anthropic inventory-planner · not measured with Thai shops): no sale for 28 days = slow · 90 days = dead · stock for over 120 days of sales = overstock
 const SLOW_DAYS = 28;
 const DEAD_DAYS = 90;
 const OVERSTOCK_DAYS = 120;
@@ -29,23 +29,23 @@ const TIER_TEXT = {
 };
 
 export function validate(input) {
-  if (!input || typeof input !== 'object') throw new Error('ไฟล์ต้องเป็นอ็อบเจกต์ JSON');
-  if (!Array.isArray(input.skus) || input.skus.length === 0) throw new Error('ช่อง skus ต้องมีอย่างน้อย 1 SKU');
+  if (!input || typeof input !== 'object') throw new Error('The file must be a JSON object');
+  if (!Array.isArray(input.skus) || input.skus.length === 0) throw new Error('Field skus must have at least 1 SKU');
   const seen = new Set();
   input.skus.forEach((s, i) => {
-    if (typeof s?.sku === 'string' && seen.has(s.sku)) throw new Error(`SKU "${s.sku}" ซ้ำ (skus[${i}]) · ผลของ 2 แถวจะทับกัน · รวมเป็นแถวเดียวหรือตั้งรหัสให้ต่างกัน`);
+    if (typeof s?.sku === 'string' && seen.has(s.sku)) throw new Error(`SKU "${s.sku}" is a duplicate (skus[${i}]) · the results of 2 rows would overwrite each other · merge them into one row or give different codes`);
     if (typeof s?.sku === 'string') seen.add(s.sku);
-    const at = (f) => `skus[${i}].${f} (${s?.sku ?? `ตัวที่ ${i + 1}`})`;
-    if (!s?.sku || typeof s.sku !== 'string') throw new Error(`ช่อง skus[${i}].sku ต้องเป็นรหัส SKU`);
+    const at = (f) => `skus[${i}].${f} (${s?.sku ?? `number ${i + 1}`})`;
+    if (!s?.sku || typeof s.sku !== 'string') throw new Error(`Field skus[${i}].sku must be a SKU code`);
     const num = (f, required = true) => {
       if (s[f] === undefined && !required) return;
-      if (typeof s[f] !== 'number' || !Number.isFinite(s[f]) || s[f] < 0) throw new Error(`ช่อง ${at(f)} ต้องเป็นตัวเลขตั้งแต่ 0 (ได้ ${JSON.stringify(s[f])})`);
+      if (typeof s[f] !== 'number' || !Number.isFinite(s[f]) || s[f] < 0) throw new Error(`Field ${at(f)} must be a number, 0 or more (got ${JSON.stringify(s[f])})`);
     };
     for (const f of ['on_hand', 'reserved', 'avg_daily', 'max_daily', 'lead_avg', 'lead_max', 'cover_days']) num(f);
     for (const f of ['orders_per_day', 'syncs_per_day', 'on_order', 'unit_cost', 'days_since_sale']) num(f, false);
-    if (s.syncs_per_day === 0) throw new Error(`ช่อง ${at('syncs_per_day')} ต้องมากกว่า 0 (sync อย่างน้อยวันละครั้ง)`);
-    if (s.max_daily < s.avg_daily) throw new Error(`ช่อง ${at('max_daily')} (${s.max_daily}) น้อยกว่า avg_daily (${s.avg_daily}) · ใส่ยอดขายสูงสุดต่อวันของวันปกติ`);
-    if (s.lead_max < s.lead_avg) throw new Error(`ช่อง ${at('lead_max')} (${s.lead_max}) น้อยกว่า lead_avg (${s.lead_avg}) · ใส่วันรอของนานสุดที่เคยเจอ`);
+    if (s.syncs_per_day === 0) throw new Error(`Field ${at('syncs_per_day')} must be greater than 0 (sync at least once a day)`);
+    if (s.max_daily < s.avg_daily) throw new Error(`Field ${at('max_daily')} (${s.max_daily}) is less than avg_daily (${s.avg_daily}) · enter the highest daily sales of a normal day`);
+    if (s.lead_max < s.lead_avg) throw new Error(`Field ${at('lead_max')} (${s.lead_max}) is less than lead_avg (${s.lead_avg}) · enter the longest wait in days you have seen`);
   });
 }
 
@@ -55,18 +55,18 @@ export function calcSku(s) {
   const ordersPerSync = (s.orders_per_day ?? s.avg_daily) / (s.syncs_per_day ?? DEFAULT_SYNCS_PER_DAY);
   const buffer = Math.ceil(ordersPerSync) + BUFFER_EXTRA;
   const days = s.avg_daily > 0 ? available / s.avg_daily : Infinity;
-  // stock ไม่เกิน buffer ขายหลายช่องทางเสี่ยงขายเกินแม้ขายช้า
+  // Stock at or below the buffer: selling on several channels risks overselling even when sales are slow
   const tier = available <= buffer || days < VERY_LOW_DAYS ? 'very_low' : days <= PLENTY_DAYS ? 'low' : 'plenty';
   const safety = s.max_daily * s.lead_max - s.avg_daily * s.lead_avg;
   const reorderPoint = s.avg_daily * s.lead_avg + safety;
-  // ของที่สั่งแล้วยังไม่ถึงนับรวมก่อนตัดสินว่าต้องสั่งอีกไหม
+  // Count what is already on order before deciding whether to order more
   const position = available + (s.on_order ?? 0);
   const sinceSale = s.days_since_sale ?? 0;
   const stuck = sinceSale >= DEAD_DAYS ? 'dead' : sinceSale >= SLOW_DAYS ? 'slow' : Number.isFinite(days) && days > OVERSTOCK_DAYS && available > 0 ? 'overstock' : null;
-  // ช้าหรือตาย ห้ามสั่งซ้ำ · ล้นสต็อกอยู่เหนือจุดสั่งเสมอ
+  // Slow or dead: never reorder · overstock is always above the reorder point
   const belowReorder = !stuck && position <= reorderPoint;
   const reorderQty = belowReorder ? Math.max(0, Math.ceil(s.avg_daily * s.cover_days - (position - reorderPoint))) : 0;
-  // เงินจม: ช้าและตายนับทั้งก้อน · ล้นนับเฉพาะส่วนที่เกิน 120 วัน
+  // Tied-up money: slow and dead count the whole stock · overstock counts only the part beyond 120 days
   const stuckUnits = stuck === 'overstock' ? Math.floor(available - s.avg_daily * OVERSTOCK_DAYS) : stuck ? Math.max(0, s.on_hand) : 0;
   const stuckValue = s.unit_cost === undefined ? null : Math.round(stuckUnits * s.unit_cost * 100) / 100;
   if (available < 0) warnings.push(`${s.sku}: available ติดลบ ${available} (reserved มากกว่า on_hand) · ขายเกินแล้ว นับของจริงและแจ้งลูกค้าก่อน`);
@@ -109,53 +109,53 @@ export function report(r) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const base = { sku: 'BAG-TOTE-BLK-L', on_hand: 140, reserved: 14, avg_daily: 4, max_daily: 9, lead_avg: 10, lead_max: 14, cover_days: 45 };
-  // SKILL.md: safety 86 · จุดสั่ง 126 · available 126 สั่ง 180
+  // SKILL.md: safety 86 · reorder point 126 · available 126, order 180
   let x = calcSku(base);
-  try { validate({ skus: [base, { ...base }] }); t('SKU ซ้ำ หยุด', false); } catch (e) { t('SKU ซ้ำ หยุดพร้อมบอกชื่อ', e.message.includes('BAG-TOTE-BLK-L') && e.message.includes('ซ้ำ')); }
+  try { validate({ skus: [base, { ...base }] }); t('duplicate SKU stops', false); } catch (e) { t('duplicate SKU stops and names it', e.message.includes('BAG-TOTE-BLK-L') && e.message.includes('duplicate')); }
   t('SKILL safety stock 86', x.safety_stock === 86);
-  t('SKILL จุดสั่งซื้อ 126', x.reorder_point === 126);
-  t('SKILL available 126 สั่ง 180', x.available === 126 && x.below_reorder && x.reorder_qty === 180);
-  // SKILL.md: 8 ออเดอร์ต่อวัน sync วันละ 2 ครั้ง → buffer 4 + 2 = 6
+  t('SKILL reorder point 126', x.reorder_point === 126);
+  t('SKILL available 126, order 180', x.available === 126 && x.below_reorder && x.reorder_qty === 180);
+  // SKILL.md: 8 orders per day, 2 syncs per day → buffer 4 + 2 = 6
   t('SKILL buffer 6', calcSku({ ...base, orders_per_day: 8, syncs_per_day: 2 }).buffer === 6);
-  t('available เหนือจุดสั่ง ไม่สั่ง', calcSku({ ...base, on_hand: 300 }).reorder_qty === 0);
-  // ระดับตามวันที่ขายได้: 50 ชิ้น ขาย 4 ต่อวัน = 12.5 วัน (น้อย) · ขาย 0.2 ต่อวัน = 250 วัน (มาก)
+  t('available above the reorder point: no order', calcSku({ ...base, on_hand: 300 }).reorder_qty === 0);
+  // Tier by days of cover: 50 pieces at 4 per day = 12.5 days (low) · at 0.2 per day = 250 days (plenty)
   const fast = calcSku({ ...base, on_hand: 50, reserved: 0 });
   const slow = calcSku({ ...base, on_hand: 50, reserved: 0, avg_daily: 0.2, max_daily: 1 });
-  t('ขายเร็ว 50 ชิ้น = น้อย', fast.tier === 'low' && fast.days_of_cover === 12.5);
-  t('ขายช้า 50 ชิ้น = มาก', slow.tier === 'plenty' && slow.days_of_cover === 250);
-  t('ขายเร็ว 10 ชิ้น = น้อยมาก', calcSku({ ...base, on_hand: 10, reserved: 0 }).tier === 'very_low');
-  t('14 วันพอดี = น้อย', calcSku({ ...base, on_hand: 56, reserved: 0 }).tier === 'low');
-  t('ไม่เกิน buffer = น้อยมาก แม้ขายช้า', calcSku({ ...base, on_hand: 3, reserved: 0, avg_daily: 0.1, max_daily: 1 }).tier === 'very_low');
-  // ค่าขอบ
+  t('fast seller, 50 pieces = low', fast.tier === 'low' && fast.days_of_cover === 12.5);
+  t('slow seller, 50 pieces = plenty', slow.tier === 'plenty' && slow.days_of_cover === 250);
+  t('fast seller, 10 pieces = very low', calcSku({ ...base, on_hand: 10, reserved: 0 }).tier === 'very_low');
+  t('exactly 14 days = low', calcSku({ ...base, on_hand: 56, reserved: 0 }).tier === 'low');
+  t('at or below the buffer = very low even when slow', calcSku({ ...base, on_hand: 3, reserved: 0, avg_daily: 0.1, max_daily: 1 }).tier === 'very_low');
+  // edge values
   x = calcSku({ ...base, avg_daily: 0, max_daily: 0 });
-  t('avg 0 วันขายได้ไม่มี จุดสั่ง 0 เตือน', x.days_of_cover === null && x.reorder_point === 0 && x.warnings.length === 1);
+  t('avg 0: no days of cover, reorder point 0, warns', x.days_of_cover === null && x.reorder_point === 0 && x.warnings.length === 1);
   x = calcSku({ ...base, lead_avg: 0, lead_max: 0 });
-  t('lead 0 จุดสั่ง 0', x.safety_stock === 0 && x.reorder_point === 0);
+  t('lead 0: reorder point 0', x.safety_stock === 0 && x.reorder_point === 0);
   x = calcSku({ ...base, on_hand: 5, reserved: 8 });
-  t('available ติดลบ เตือน แสดง 0', x.available === -3 && x.shown_per_channel === 0 && x.warnings.some((w) => w.includes('ติดลบ')));
+  t('negative available warns and shows 0', x.available === -3 && x.shown_per_channel === 0 && x.warnings.some((w) => w.includes('ติดลบ')));
   const throwsWith = (inp, word) => { try { calc(inp); return false; } catch (e) { return e.message.includes(word); } };
-  t('skus ว่าง', throwsWith({ skus: [] }, 'skus'));
-  t('on_hand เป็นข้อความ', throwsWith({ skus: [{ ...base, on_hand: '1' }] }, 'on_hand'));
-  t('max น้อยกว่า avg', throwsWith({ skus: [{ ...base, max_daily: 1 }] }, 'max_daily'));
-  t('lead_max น้อยกว่า lead_avg', throwsWith({ skus: [{ ...base, lead_max: 5 }] }, 'lead_max'));
-  t('sync 0 ครั้ง', throwsWith({ skus: [{ ...base, syncs_per_day: 0 }] }, 'syncs_per_day'));
-  t('รายงานบอกค่าตั้งต้น', report(calc({ skus: [base] })).includes('ยังไม่ได้วัด'));
-  // สต็อกค้าง
-  t('สั่งแล้ว 10 ชิ้นยังไม่ถึง สั่งเพิ่ม 190 แทน 200', calcSku({ ...base, on_hand: 120 }).reorder_qty === 200 && calcSku({ ...base, on_hand: 120, on_order: 10 }).reorder_qty === 190);
-  t('สั่งแล้วพอ ไม่สั่งซ้ำ', calcSku({ ...base, on_order: 200 }).below_reorder === false);
+  t('empty skus', throwsWith({ skus: [] }, 'skus'));
+  t('on_hand is text', throwsWith({ skus: [{ ...base, on_hand: '1' }] }, 'on_hand'));
+  t('max less than avg', throwsWith({ skus: [{ ...base, max_daily: 1 }] }, 'max_daily'));
+  t('lead_max less than lead_avg', throwsWith({ skus: [{ ...base, lead_max: 5 }] }, 'lead_max'));
+  t('0 syncs', throwsWith({ skus: [{ ...base, syncs_per_day: 0 }] }, 'syncs_per_day'));
+  t('report states the starting values', report(calc({ skus: [base] })).includes('ยังไม่ได้วัด'));
+  // stuck stock
+  t('10 pieces on order: order 190 instead of 200', calcSku({ ...base, on_hand: 120 }).reorder_qty === 200 && calcSku({ ...base, on_hand: 120, on_order: 10 }).reorder_qty === 190);
+  t('enough on order: no reorder', calcSku({ ...base, on_order: 200 }).below_reorder === false);
   x = calcSku({ ...base, days_since_sale: 30, unit_cost: 80 });
-  t('ไม่ขาย 30 วัน = ช้า ไม่สั่ง ไม่คิดวันขายได้', x.stuck === 'slow' && x.reorder_qty === 0 && x.days_of_cover === null);
-  t('ช้า เงินจม = on_hand × ต้นทุน', x.stuck_value === 140 * 80);
-  t('ไม่ขาย 90 วัน = ตาย', calcSku({ ...base, days_since_sale: 90 }).stuck === 'dead');
+  t('no sale for 30 days = slow, no order, no days of cover', x.stuck === 'slow' && x.reorder_qty === 0 && x.days_of_cover === null);
+  t('slow: tied-up money = on_hand × cost', x.stuck_value === 140 * 80);
+  t('no sale for 90 days = dead', calcSku({ ...base, days_since_sale: 90 }).stuck === 'dead');
   x = calcSku({ ...base, on_hand: 600, reserved: 0, unit_cost: 10 });
-  t('150 วัน = ล้น นับส่วนเกิน 120 วัน', x.stuck === 'overstock' && x.stuck_units === 120 && x.stuck_value === 1200);
+  t('150 days = overstock, counts the part beyond 120 days', x.stuck === 'overstock' && x.stuck_units === 120 && x.stuck_value === 1200);
   const all = calc({ skus: [{ ...base, days_since_sale: 30, unit_cost: 80 }, { ...base, sku: 'B', on_hand: 600, reserved: 0, unit_cost: 10 }] });
-  t('รวมเงินจมบรรทัดแรก', all.stuck_value === 12400 && report(all).startsWith('เงินจมในสต็อกค้าง: ฿12,400 (2 SKU)'));
-  t('ค้างแต่ไม่มีต้นทุน เตือน', calcSku({ ...base, days_since_sale: 95 }).warnings.some((w) => w.includes('unit_cost')));
-  t('on_order ติดลบ หยุด', throwsWith({ skus: [{ ...base, on_order: -1 }] }, 'on_order'));
-  console.log(`self-test ${ok}/${ok + bad} ผ่าน`);
+  t('total tied-up money on the first line', all.stuck_value === 12400 && report(all).startsWith('เงินจมในสต็อกค้าง: ฿12,400 (2 SKU)'));
+  t('stuck but no cost warns', calcSku({ ...base, days_since_sale: 95 }).warnings.some((w) => w.includes('unit_cost')));
+  t('negative on_order stops', throwsWith({ skus: [{ ...base, on_order: -1 }] }, 'on_order'));
+  console.log(`self-test ${ok}/${ok + bad} passed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -165,12 +165,12 @@ if (isMain) {
   if (args.includes('--self-test')) selfTest();
   else {
     const file = args.find((a) => !a.startsWith('--'));
-    if (!file) { console.error('ใช้: node stock-calc.mjs <ไฟล์.json> [--json] | --self-test'); process.exit(2); }
+    if (!file) { console.error('Usage: node stock-calc.mjs <file.json> [--json] | --self-test'); process.exit(2); }
     try {
       const r = calc(JSON.parse(readFileSync(file, 'utf8')));
       console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(r));
     } catch (e) {
-      console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+      console.error(`Error: ${e instanceof SyntaxError ? `File ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `File not found: ${file}` : e.message}`);
       process.exit(1);
     }
   }

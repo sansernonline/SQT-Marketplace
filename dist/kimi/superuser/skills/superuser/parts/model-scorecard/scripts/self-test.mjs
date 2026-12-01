@@ -1,4 +1,4 @@
-// --self-test: log จำลองใน tmp 2 โปรเจกต์ → ตรวจตัวเลขในรายงาน การรวมโปรเจกต์ และว่าไม่เขียนลงโปรเจกต์ที่อ่าน
+// --self-test: mock logs of 2 projects in tmp → check the numbers in the report, the project rollup, and that nothing is written into a project being read
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, readdirSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -66,33 +66,33 @@ export async function selfTest() {
   const withUntried = contenders(mixed, "code", PRICES, ["haiku"]);
   const r1 = collectProject(a[1], "proj-a").runs.find((r) => r.spawned_id === "r1");
   const cases = [
-    ["result ส่ง high · mid · low ของผู้ตรวจไปที่งาน", r1?.high === 0 && r1?.mid === 1 && r1?.low === 2],
-    ["PERT: เร็ว P10 10k · กลาง P50 50k · ช้า P90 90k · ค่าคาด (10+200+90)÷6 = 50k · ± (90−10)÷2.56 = 31.25k", pert.o === 10000 && pert.m === 50000 && pert.p === 90000 && pert.mean === 50000 && pert.sd === 31250],
-    ["Beta(3,7) สุ่ม 4000 ครั้ง เฉลี่ยใกล้ 0.3", Math.abs(draws.reduce((s, x) => s + x, 0) / draws.length - 0.3) < 0.02],
-    ["Thompson: ผ่าน 20/22 ชนะ 2/22 เกิน 95%", odds.rows[0].model === "good" && odds.rows[0].pBest > 0.95],
-    ["Thompson หารราคา: ผ่านพอ ๆ กันแต่ถูกกว่า 10 เท่า ชนะ", cheap.rows[0].model === "cheap"],
-    ["--pick คืนชื่อ model ที่อยู่ในรายการ", ["good", "bad"].includes(pickOnce(odds.rows, seeded(3)))],
-    ["ผู้ท้าชิงขั้น code: sonnet + opus จากผลตรวจ + haiku ที่ยังไม่เคยใช้ได้ Beta(1,1)", withUntried.length === 3 && withUntried.some((c) => c.model === "haiku" && c.a === 1 && c.b === 1)],
-    ["รายงานมีหัวข้อขนาดจาก PERT และ model ต่อขั้น", report.includes("## ขนาดชิ้นงานจากงานเก่า") && report.includes("## model ต่อขั้น")],
-    ["นับงานต่อ model × ขั้น", report.includes("| sonnet | code | 2 |")],
-    ["ผ่านรอบแรก 1 ใน 2 (รอบ 2 ผูกกับงานเดิม)", report.includes("50% (1/2)")],
-    ["รอบแก้เฉลี่ย 0.5 (1 รอบแก้ใน 2 งาน)", report.includes("| 0.5 |")],
-    ["ผู้ใช้รับ 1 ปฏิเสธ 1 ผูกกับงานไม่ใช่ผู้ตรวจ", report.includes("| 1/1 |")],
-    ["ค่าใช้จ่ายรวม 2 งาน = $0.03", report.includes("$0.03")],
-    ["คะแนนความคุ้ม = 0.5 ÷ 0.0168 = 29.76", report.includes("29.76")],
-    ["เวลาของงานเบื้องหลังได้จากเวลาผลส่งกลับ (2.0 นาที)", report.includes("| 2.0 นาที |")],
-    ["วันเก่าไม่มี runs.jsonl → แถวหยาบ inherit + ป้าย", report.includes("| inherit (claude-opus-5-5) | code | 1 |") && report.includes("1 วันไม่มี runs.jsonl")],
-    ["token ของวันเก่าเป็นค่าประมาณ (~)", report.includes("~")],
-    ["ตัวอย่างน้อยกว่า 5 ติดป้ายทุกแถว", report.split("## การแจกงาน")[0].split("\n").filter((l) => l.startsWith("| ") && !/^\| (model|ขั้น) \|/.test(l) && !l.includes("ตัวอย่างน้อย")).length === 0],
-    ["ขนาดจริงต่อประเมิน: งานเบื้องหลังได้ token จาก tool_use_id · k = 0.6 + 0.4 × 1.5 = 1.20", report.includes("| research | 1 | 1.20 |")],
-    ["ไม่มีบรรทัดขนาดในใบสั่งงาน → บอกว่ายังไม่มี", buildReport([b], PRICES).includes("ยังไม่มีงานที่ใบสั่งงานมีบรรทัด")],
-    ["ไม่มีราคา → ยังไม่มีราคา", buildReport([a], null).includes("ยังไม่มีราคา")],
-    ["ข้อสังเกตครบ 3 ข้อ", (report.match(/^\d\. /gm) ?? []).length === 3],
-    ["log ว่าง → บอกว่ายังไม่มีงาน", buildReport([["x", join(root, "none")]], PRICES).includes("ยังไม่มีงานลูกทีม")],
-    ["รวม 2 โปรเจกต์: เขียนไฟล์ผลแล้ว มีชื่อทั้งคู่ งาน code ของ sonnet = 3", rollup.status === 0 && existsSync(out) && /proj-a: 2 วัน/.test(readOut(out)) && /proj-b: 1 วัน/.test(readOut(out)) && readOut(out).includes("| sonnet | code | 3 |")],
-    ["รวมแล้วโปรเจกต์ที่อ่านไม่มีไฟล์เพิ่ม", lines(join(root, "proj-a")) === before],
-    ["--out อยู่ในโปรเจกต์ที่อ่าน → ปฏิเสธ ไม่สร้างไฟล์", inside.status === 1 && !existsSync(join(root, "proj-a", "r.md"))],
-    ["win32: path สัมพัทธ์ต่างตัวพิมพ์ (./proj-a กับ ./PROJ-A/r.md) → ปฏิเสธ", process.platform !== "win32" || relative.status === 1],
+    ["result passes the reviewer's high · mid · low to the task", r1?.high === 0 && r1?.mid === 1 && r1?.low === 2],
+    ["PERT: fast P10 10k · middle P50 50k · slow P90 90k · expected (10+200+90)÷6 = 50k · ± (90−10)÷2.56 = 31.25k", pert.o === 10000 && pert.m === 50000 && pert.p === 90000 && pert.mean === 50000 && pert.sd === 31250],
+    ["Beta(3,7) drawn 4000 times averages near 0.3", Math.abs(draws.reduce((s, x) => s + x, 0) / draws.length - 0.3) < 0.02],
+    ["Thompson: 20/22 passed beats 2/22 with over 95%", odds.rows[0].model === "good" && odds.rows[0].pBest > 0.95],
+    ["Thompson divided by price: a similar pass rate but 10 times cheaper wins", cheap.rows[0].model === "cheap"],
+    ["--pick returns a model name that is in the list", ["good", "bad"].includes(pickOnce(odds.rows, seeded(3)))],
+    ["challengers of the code step: sonnet + opus from review results + haiku, never used, gets Beta(1,1)", withUntried.length === 3 && withUntried.some((c) => c.model === "haiku" && c.a === 1 && c.b === 1)],
+    ["the report has the PERT size section and the model-per-step section", report.includes("## ขนาดชิ้นงานจากงานเก่า") && report.includes("## model ต่อขั้น")],
+    ["counts tasks per model × step", report.includes("| sonnet | code | 2 |")],
+    ["first pass 1 of 2 (round 2 links to the same task)", report.includes("50% (1/2)")],
+    ["average fix rounds 0.5 (1 fix round in 2 tasks)", report.includes("| 0.5 |")],
+    ["user accepts 1 rejects 1, linked to the task not the reviewer", report.includes("| 1/1 |")],
+    ["total cost of 2 tasks = $0.03", report.includes("$0.03")],
+    ["value score = 0.5 ÷ 0.0168 = 29.76", report.includes("29.76")],
+    ["time of background work comes from the time the result was returned (2.0 minutes)", report.includes("| 2.0 นาที |")],
+    ["an old day without runs.jsonl → rough inherit row + label", report.includes("| inherit (claude-opus-5-5) | code | 1 |") && report.includes("1 วันไม่มี runs.jsonl")],
+    ["tokens of an old day are an estimate (~)", report.includes("~")],
+    ["fewer than 5 samples puts a label on every row", report.split("## การแจกงาน")[0].split("\n").filter((l) => l.startsWith("| ") && !/^\| (model|ขั้น) \|/.test(l) && !l.includes("ตัวอย่างน้อย")).length === 0],
+    ["real size per estimate: background work gets tokens from tool_use_id · k = 0.6 + 0.4 × 1.5 = 1.20", report.includes("| research | 1 | 1.20 |")],
+    ["no size line in the brief → say there is none yet", buildReport([b], PRICES).includes("ยังไม่มีงานที่ใบสั่งงานมีบรรทัด")],
+    ["no price → says no price yet", buildReport([a], null).includes("ยังไม่มีราคา")],
+    ["all 3 observations present", (report.match(/^\d\. /gm) ?? []).length === 3],
+    ["empty log → says there is no work yet", buildReport([["x", join(root, "none")]], PRICES).includes("ยังไม่มีงานลูกทีม")],
+    ["roll up 2 projects: the result file is written, has both names, sonnet code tasks = 3", rollup.status === 0 && existsSync(out) && /proj-a: 2 วัน/.test(readOut(out)) && /proj-b: 1 วัน/.test(readOut(out)) && readOut(out).includes("| sonnet | code | 3 |")],
+    ["after the rollup the projects read have no extra file", lines(join(root, "proj-a")) === before],
+    ["--out inside a project being read → refused, no file created", inside.status === 1 && !existsSync(join(root, "proj-a", "r.md"))],
+    ["win32: relative paths with different case (./proj-a and ./PROJ-A/r.md) → refused", process.platform !== "win32" || relative.status === 1],
   ];
   const team = [sec(0, "s1", { brief_sections: 5 }), sec(1, "s1", { brief_sections: 4, effort: "high" }), sec(2, "s1", { model: "inherit", brief_sections: 3 }), sec(3, "s1"),
     sec(30, "s1", { step: "review" }), sec(31, "s1", { step: "review" })];
@@ -101,15 +101,15 @@ export async function selfTest() {
   const noBrief = dist(team.map(({ brief_sections, ...r }) => r));
   const [lo, hi] = wilson(9, 27);
   cases.push(
-    ["การแจกงาน ค่าปกติ: ระบุ model 83% · effort 17% · พร้อมกันมากสุด 4 · ใบสั่ง 0.80 · ผ่านรอบแรก 1/2 · verdict ว่าง 1/3 · จริง ÷ คาด 2.00",
+    ["distribution normal case: model named 83% · effort 17% · max concurrent 4 · brief 0.80 · first pass 1/2 · empty verdict 1/3 · real ÷ expected 2.00",
       ["83% (5/6)", "17% (1/6)", "| 4 |", "0.80", "50% (1/2)", "1/3", "| 2.00 |"].every((t) => normal.includes(t))],
-    ["การแจกงาน log ว่าง → บอกว่ายังไม่มีงานให้นับ", dist([]).includes("ยังไม่มีงานลูกทีมให้นับ")],
-    ["การแจกงาน ไม่มีช่อง brief_sections → วัดไม่ได้ ไม่ใช่ 0%", noBrief.includes("วัดไม่ได้ — ต้องมีช่อง brief_sections")],
-    ["การแจกงาน ts ห่าง 5 วินาทีนับพร้อมกัน · ห่าง 6 วินาทีไม่นับ", Math.max(...spread(5)) === 2 && Math.max(...spread(6)) === 1],
-    ["การแจกงาน ts 0,4,8,12,16 ไม่ต่อเป็นสายชุดเดียว (ชุดใหญ่สุด ≤ 2)", Math.max(...simultaneousGroups([0, 4, 8, 12, 16].map((t) => sec(t, "s1")))) <= 2],
-    ["การแจกงาน ลูกทีม ÷ ความกว้าง: 4 ตัวพร้อมกัน ÷ กว้าง 4 = 1.00 · อยู่ในช่วง 1/1", dist(team, { expects: [{ ts: "2026-10-20T09:59:00+07:00", session: "s1", workers: 4, width: 4 }] }).includes("1.00 · 100% (1/1)")],
-    ["การแจกงาน ไม่มี expect → ยังไม่มีบรรทัด คาด: · ไม่มีกว้างสุด → บอกว่ายังไม่มี", dist(team).includes("| คาดแม่นแค่ไหน | ยังไม่มีบรรทัด คาด: |") && normal.includes("ยังไม่มีบรรทัด คาด: ที่มีกว้างสุด")],
-    ["ค่าใช้จ่าย: เขียน cache 1 ชม. คิดราคา cache_write_1h · ไม่มีราคานี้ → ราคา 5 นาที · ไม่มีส่วน 1 ชม. → เท่าเดิม", (() => {
+    ["distribution: empty log → says there is no work to count", dist([]).includes("ยังไม่มีงานลูกทีมให้นับ")],
+    ["distribution: no brief_sections field → cannot measure, not 0%", noBrief.includes("วัดไม่ได้ — ต้องมีช่อง brief_sections")],
+    ["distribution: ts 5 seconds apart count as simultaneous · 6 seconds apart do not", Math.max(...spread(5)) === 2 && Math.max(...spread(6)) === 1],
+    ["distribution: ts 0,4,8,12,16 do not chain into one group (largest group ≤ 2)", Math.max(...simultaneousGroups([0, 4, 8, 12, 16].map((t) => sec(t, "s1")))) <= 2],
+    ["distribution: sub-agents ÷ width: 4 at once ÷ width 4 = 1.00 · within the band 1/1", dist(team, { expects: [{ ts: "2026-10-20T09:59:00+07:00", session: "s1", workers: 4, width: 4 }] }).includes("1.00 · 100% (1/1)")],
+    ["distribution: no expect → no คาด: line yet · no max width → says there is none yet", dist(team).includes("| คาดแม่นแค่ไหน | ยังไม่มีบรรทัด คาด: |") && normal.includes("ยังไม่มีบรรทัด คาด: ที่มีกว้างสุด")],
+    ["cost: writing to the 1-hour cache uses the cache_write_1h price · without that price → the 5-minute price · without a 1-hour part → unchanged", (() => {
       const pr = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "references", "prices.json"), "utf8")).per_mtok["claude-sonnet-5-5"];
       const t = { input: 0, output: 0, cacheRead: 0, cacheCreate: 1e6, cacheCreate1h: 4e5 };
       return pr.cache_write_1h === pr.input * 2 && Math.abs(costOf(t, pr) - (6e5 * pr.cache_write + 4e5 * pr.cache_write_1h) / 1e6) < 1e-9
@@ -120,7 +120,7 @@ export async function selfTest() {
   rmSync(root, { recursive: true, force: true });
   let ok = 0;
   for (const [label, pass] of cases) { console.log(`  ${pass ? "✅" : "❌"} ${label}`); if (pass) ok++; }
-  console.log(`\nself-test ${ok}/${cases.length} ผ่าน`);
+  console.log(`\nself-test ${ok}/${cases.length} passed`);
   process.exit(ok === cases.length ? 0 : 1);
 }
 

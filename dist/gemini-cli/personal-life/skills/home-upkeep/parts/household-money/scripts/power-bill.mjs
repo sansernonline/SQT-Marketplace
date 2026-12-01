@@ -11,30 +11,30 @@ const RATES = JSON.parse(readFileSync(new URL('./rates.json', import.meta.url), 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 function num(v, label, min) {
-  if (!isNum(v) || v < min) throw new Error(`ช่อง ${label} ต้องเป็นตัวเลขตั้งแต่ ${min} (ได้ ${JSON.stringify(v)})`);
+  if (!isNum(v) || v < min) throw new Error(`Field ${label} must be a number, ${min} or more (got ${JSON.stringify(v)})`);
 }
 
 // Fills defaults from rates.json, throws a Thai message naming the bad field; returns the clean input.
 export function validate(input) {
-  if (!input || typeof input !== 'object') throw new Error('ไฟล์ต้องเป็นอ็อบเจกต์ JSON');
+  if (!input || typeof input !== 'object') throw new Error('The file must be a JSON object');
   const tiers = input.tiers ?? RATES.tiers;
   const service = input.service ?? RATES.service;
-  if (!Array.isArray(tiers) || tiers.length === 0) throw new Error(`ช่อง tiers ต้องเป็นรายการขั้นบันไดอย่างน้อย 1 ขั้น · ${RATES.missing}`);
-  if (service === null || service === undefined) throw new Error(`ช่อง service (ค่าบริการ บาท) หายไป · ${RATES.missing}`);
+  if (!Array.isArray(tiers) || tiers.length === 0) throw new Error(`Field tiers must list at least 1 tier · ${RATES.missing}`);
+  if (service === null || service === undefined) throw new Error(`Field service (service charge in baht) is missing · ${RATES.missing}`);
   num(service, 'service', 0);
   let prev = 0;
   tiers.forEach((t, i) => {
     num(t?.rate, `tiers[${i}].rate`, 0);
     const last = i === tiers.length - 1;
-    if (last ? t.upTo !== null : !isNum(t.upTo) || t.upTo <= prev) throw new Error(`ช่อง tiers[${i}].upTo ${last ? 'ของขั้นสุดท้ายต้องเป็น null' : `ต้องเป็นตัวเลขมากกว่าขั้นก่อน (${prev})`} (ได้ ${JSON.stringify(t?.upTo)})`);
+    if (last ? t.upTo !== null : !isNum(t.upTo) || t.upTo <= prev) throw new Error(`Field tiers[${i}].upTo ${last ? 'of the last tier must be null' : `must be a number greater than the previous tier (${prev})`} (got ${JSON.stringify(t?.upTo)})`);
     prev = t.upTo;
   });
-  if (!Array.isArray(input.months) || input.months.length < 1 || input.months.length > 2) throw new Error('ช่อง months ต้องมี 1 เดือน (คิดบิล) หรือ 2 เดือน (เทียบ)');
+  if (!Array.isArray(input.months) || input.months.length < 1 || input.months.length > 2) throw new Error('Field months must have 1 month (compute a bill) or 2 months (compare)');
   const defaultFt = input.ft ?? RATES.ftSatang;
   const months = input.months.map((m, i) => {
     num(m?.units, `months[${i}].units`, 0);
     const ft = m.ft ?? defaultFt;
-    if (!isNum(ft)) throw new Error(`ช่อง months[${i}].ft ต้องเป็นตัวเลข สตางค์/หน่วย (ได้ ${JSON.stringify(ft)})`);
+    if (!isNum(ft)) throw new Error(`Field months[${i}].ft must be a number in satang per unit (got ${JSON.stringify(ft)})`);
     return { label: m.label ?? `เดือนที่ ${i + 1}`, units: m.units, ft };
   });
   return { tiers, service, months };
@@ -80,11 +80,11 @@ export function explain(a, b, vatRate = RATES.vat) {
 
 // Latest month vs the average units of the 3 months before it. Flags when it is MORE than RATES.spikePct above (equal is not a spike).
 export function spike(raw, thresholdPct = RATES.spikePct) {
-  if (!Array.isArray(raw?.months) || raw.months.length !== 4) throw new Error('ช่อง months ต้องมี 4 เดือนพอดี เรียงจากเก่าไปใหม่ (3 เดือนก่อนหน้า + เดือนที่จะเช็ก)');
+  if (!Array.isArray(raw?.months) || raw.months.length !== 4) throw new Error('Field months must have exactly 4 months, oldest first (the 3 earlier months + the month to check)');
   raw.months.forEach((m, i) => num(m?.units, `months[${i}].units`, 0));
   const [a, b, c, latest] = raw.months;
   const avg = (a.units + b.units + c.units) / 3;
-  if (avg === 0) throw new Error('ค่าเฉลี่ย 3 เดือนก่อนหน้าเป็น 0 หน่วย คิดเปอร์เซ็นต์ไม่ได้ · ตรวจว่าเดือนเหล่านั้นไม่ได้กรอกหน่วยเป็น 0 ผิดช่อง');
+  if (avg === 0) throw new Error('The average of the 3 earlier months is 0 units, so a percentage cannot be computed · check that those months were not entered as 0 in the wrong field');
   const pct = ((latest.units - avg) / avg) * 100;
   return { label: latest.label ?? 'เดือนล่าสุด', units: latest.units, avg, pct, thresholdPct, spike: pct > thresholdPct };
 }
@@ -133,55 +133,55 @@ export function report(r) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const near = (a, b) => Math.abs(a - b) < 0.005;
   // by hand: 100 units at 2, rest at 4, service 20, Ft 10 satang
   const tariff = { tiers: [{ upTo: 100, rate: 2 }, { upTo: null, rate: 4 }], service: 20 };
   // 150 units: energy 200+200=400 · Ft 15 · sum 435 · VAT 30.45 · total 465.45
   let r = compute({ ...tariff, months: [{ units: 150, ft: 10 }] });
-  t('150 หน่วย ค่าพลังงาน 400', near(r.bills[0].energy, 400));
-  t('150 หน่วย รวม 465.45', near(r.bills[0].total, 465.45) && near(r.bills[0].vat, 30.45));
+  t('150 units: energy charge 400', near(r.bills[0].energy, 400));
+  t('150 units: total 465.45', near(r.bills[0].total, 465.45) && near(r.bills[0].vat, 30.45));
   // 250 units: energy 200+600=800 · Ft 25 · sum 845 · total 904.15 · diff 438.70 = units 276.67 + tier 133.33 (x1.07)
   r = compute({ ...tariff, months: [{ units: 150, ft: 10 }, { units: 250, ft: 10 }] });
-  t('250 หน่วย รวม 904.15', near(r.bills[1].total, 904.15));
-  t('ส่วนต่าง 438.70', near(r.why.diff, 438.7));
-  t('หน่วยเพิ่ม 296.03', near(r.why.units, 276.6667 * 1.07));
-  t('ขั้นบันได 142.67', near(r.why.tier, 133.3333 * 1.07));
-  t('Ft ไม่เปลี่ยน = 0', near(r.why.ft, 0));
-  t('3 ส่วนรวมเท่าส่วนต่าง', near(r.why.units + r.why.tier + r.why.ft, r.why.diff));
+  t('250 units: total 904.15', near(r.bills[1].total, 904.15));
+  t('difference 438.70', near(r.why.diff, 438.7));
+  t('extra units 296.03', near(r.why.units, 276.6667 * 1.07));
+  t('tier shift 142.67', near(r.why.tier, 133.3333 * 1.07));
+  t('Ft unchanged = 0', near(r.why.ft, 0));
+  t('the 3 parts add up to the difference', near(r.why.units + r.why.tier + r.why.ft, r.why.diff));
   // same units, Ft 10 -> 20: 150 x 0.10 = 15 baht x 1.07 = 16.05
   r = compute({ ...tariff, months: [{ units: 150, ft: 10 }, { units: 150, ft: 20 }] });
-  t('Ft อย่างเดียว 16.05', near(r.why.ft, 16.05) && near(r.why.diff, 16.05) && near(r.why.units, 0) && near(r.why.tier, 0));
+  t('Ft only 16.05', near(r.why.ft, 16.05) && near(r.why.diff, 16.05) && near(r.why.units, 0) && near(r.why.tier, 0));
   // all units in tier 1 -> no tier shift. 40 -> 80 units: avg (80+4)/40 = 2.1 x 40 = 84 x 1.07 = 89.88
   r = compute({ ...tariff, months: [{ units: 40, ft: 10 }, { units: 80, ft: 10 }] });
-  t('ไม่ข้ามขั้น tier 0', near(r.why.tier, 0) && near(r.why.units, 89.88));
+  t('no tier crossed: tier 0', near(r.why.tier, 0) && near(r.why.units, 89.88));
   // 0 units: bill is service + VAT = 20 x 1.07 = 21.40 · compare 0 -> 150 keeps the split without dividing by zero: diff 465.45 - 21.40 = 444.05
   r = compute({ ...tariff, months: [{ units: 0, ft: 10 }, { units: 150, ft: 10 }] });
-  t('0 หน่วย คิดบิล 21.40', near(r.bills[0].total, 21.4));
-  t('0 -> 150 ไม่หารศูนย์', near(r.why.diff, 444.05) && near(r.why.units, 444.05) && near(r.why.tier, 0) && near(r.why.ft, 0));
+  t('0 units: bill 21.40', near(r.bills[0].total, 21.4));
+  t('0 -> 150 does not divide by zero', near(r.why.diff, 444.05) && near(r.why.units, 444.05) && near(r.why.tier, 0) && near(r.why.ft, 0));
   // Ft falls back to rates.json (16.23 satang): 100 units = 16.23
   r = compute({ ...tariff, months: [{ units: 100 }] });
-  t('ft ค่าตั้งต้นจาก rates.json', near(r.bills[0].ftCharge, 16.23));
-  t('report มีส่วนต่าง', report(compute({ ...tariff, months: [{ units: 150, ft: 10 }, { units: 250, ft: 10 }] })).includes('+438.70'));
+  t('default ft comes from rates.json', near(r.bills[0].ftCharge, 16.23));
+  t('report has the difference', report(compute({ ...tariff, months: [{ units: 150, ft: 10 }, { units: 250, ft: 10 }] })).includes('+438.70'));
   const throwsWith = (inp, word, fn = compute) => { try { fn(inp); return false; } catch (e) { return e.message.includes(word); } };
   const M = [{ units: 100, ft: 10 }];
-  t('ไม่มี tiers/service ใน input', throwsWith({ months: M }, 'tiers'));
-  t('ไม่มี service', throwsWith({ tiers: tariff.tiers, months: M }, 'service'));
-  t('ขั้นสุดท้ายต้อง null', throwsWith({ ...tariff, tiers: [{ upTo: 100, rate: 2 }], months: M }, 'null'));
-  t('upTo ไม่เรียง', throwsWith({ ...tariff, tiers: [{ upTo: 100, rate: 2 }, { upTo: 50, rate: 3 }, { upTo: null, rate: 4 }], months: M }, 'tiers[1].upTo'));
-  t('units เป็นข้อความ', throwsWith({ ...tariff, months: [{ units: '100' }] }, 'units'));
-  t('months 3 เดือน', throwsWith({ ...tariff, months: [...M, ...M, ...M] }, 'months'));
+  t('no tiers/service in input', throwsWith({ months: M }, 'tiers'));
+  t('no service', throwsWith({ tiers: tariff.tiers, months: M }, 'service'));
+  t('last tier must be null', throwsWith({ ...tariff, tiers: [{ upTo: 100, rate: 2 }], months: M }, 'null'));
+  t('upTo out of order', throwsWith({ ...tariff, tiers: [{ upTo: 100, rate: 2 }, { upTo: 50, rate: 3 }, { upTo: null, rate: 4 }], months: M }, 'tiers[1].upTo'));
+  t('units is text', throwsWith({ ...tariff, months: [{ units: '100' }] }, 'units'));
+  t('months has 3 months', throwsWith({ ...tariff, months: [...M, ...M, ...M] }, 'months'));
   // spike: 3 months 300 each -> avg 300; 360 = +20% exactly (not a spike), 361 is, 240 is below, 0 avg refused
   const H = (u) => spike({ months: [300, 300, 300, u].map((units) => ({ units })) }, 20);
-  t('เท่ากับเกณฑ์ 20% ไม่ใช่ spike', near(H(360).pct, 20) && H(360).spike === false);
-  t('เกินเกณฑ์ 361 หน่วย เป็น spike', H(361).spike === true);
-  t('ต่ำกว่าค่าเฉลี่ย ไม่ spike', near(H(240).pct, -20) && H(240).spike === false);
-  t('ค่าเฉลี่ยจาก 3 เดือนก่อน', near(spike({ months: [{ units: 100 }, { units: 200 }, { units: 300 }, { units: 400 }] }, 20).avg, 200));
-  t('ข้อมูลไม่ครบ 3 เดือน', throwsWith({ months: [{ units: 1 }, { units: 2 }, { units: 3 }] }, 'ช่อง months', spike));
-  t('ค่าเฉลี่ย 0 ปฏิเสธ', throwsWith({ months: [0, 0, 0, 50].map((units) => ({ units })) }, 'เป็น 0', spike));
-  t('หน่วยติดลบ', throwsWith({ months: [300, 300, -1, 50].map((units) => ({ units })) }, 'units', spike));
-  t('spikeReport มีผล', spikeReport(H(400)).includes('สูงผิดปกติ'));
-  console.log(`self-test ${ok}/${ok + bad} ผ่าน`);
+  t('exactly at the 20% threshold is not a spike', near(H(360).pct, 20) && H(360).spike === false);
+  t('over the threshold at 361 units is a spike', H(361).spike === true);
+  t('below the average is not a spike', near(H(240).pct, -20) && H(240).spike === false);
+  t('average of the 3 earlier months', near(spike({ months: [{ units: 100 }, { units: 200 }, { units: 300 }, { units: 400 }] }, 20).avg, 200));
+  t('data for fewer than 3 months', throwsWith({ months: [{ units: 1 }, { units: 2 }, { units: 3 }] }, 'Field months', spike));
+  t('average 0 is rejected', throwsWith({ months: [0, 0, 0, 50].map((units) => ({ units })) }, 'is 0 units', spike));
+  t('negative units', throwsWith({ months: [300, 300, -1, 50].map((units) => ({ units })) }, 'units', spike));
+  t('spikeReport has the result', spikeReport(H(400)).includes('สูงผิดปกติ'));
+  console.log(`self-test ${ok}/${ok + bad} passed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -189,14 +189,14 @@ const args = process.argv.slice(2);
 if (args.includes('--self-test')) selfTest();
 else {
   const file = args.find((a) => !a.startsWith('--'));
-  if (!file) { console.error('ใช้: node power-bill.mjs <ไฟล์.json> [--json] | --history <ไฟล์.json> | --self-test'); process.exit(2); }
+  if (!file) { console.error('Usage: node power-bill.mjs <file.json> [--json] | --history <file.json> | --self-test'); process.exit(2); }
   try {
     const data = JSON.parse(readFileSync(file, 'utf8'));
     const history = args.includes('--history');
     const r = history ? spike(data) : compute(data);
     console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : (history ? spikeReport : report)(r));
   } catch (e) {
-    console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+    console.error(`Error: ${e instanceof SyntaxError ? `File ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `File not found: ${file}` : e.message}`);
     process.exit(1);
   }
 }

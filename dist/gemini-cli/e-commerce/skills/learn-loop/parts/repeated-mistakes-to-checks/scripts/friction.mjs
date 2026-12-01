@@ -131,7 +131,7 @@ function main(argv) {
   const open = openRows(all);
 
   if (cmd === 'list') {
-    open.forEach((r) => console.log(`${all.indexOf(r) + 1}. [ครั้ง ${countOf(r)}] ${r['เรื่อง']}`));
+    open.forEach((r) => console.log(`${all.indexOf(r) + 1}. [count ${countOf(r)}] ${r['เรื่อง']}`));
     console.log(`open: ${open.length}`);
     return;
   }

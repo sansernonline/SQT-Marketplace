@@ -1,6 +1,6 @@
-"""outguard.py — กันสคริปต์ในโฟลเดอร์นี้เขียนทับไฟล์ผลลัพธ์ที่มีอยู่แล้ว (ใช้ร่วมกันโดย silences · loudnorm2 · slides_to_video)
+"""outguard.py — stop the scripts in this folder from overwriting an existing output file (shared by silences · loudnorm2 · slides_to_video)
 
-เขียนทับได้เมื่อผู้ใช้ใส่ --force เท่านั้น · ไม่ใส่ → ออกพร้อมเสนอชื่อใหม่ (name-v02.mp4)
+Overwriting is allowed only when the user passes --force · without it → exit and suggest a new name (name-v02.mp4)
 """
 from __future__ import annotations
 
@@ -17,11 +17,11 @@ def next_free(out: Path) -> Path:
 
 def refuse_overwrite(out: Path | None, force: bool) -> None:
     if out is not None and out.exists() and not force:
-        sys.exit(f"{out} มีอยู่แล้ว ไม่เขียนทับ · ใช้ชื่อใหม่เช่น {next_free(out)} หรือใส่ --force ถ้าตั้งใจทับ")
+        sys.exit(f"{out} already exists, not overwriting · use a new name such as {next_free(out)} or pass --force if you mean to overwrite")
 
 
 def expect_refusal(script: Path, args: list[str], out: Path) -> bool:
-    """ใช้ใน self-test: สร้างไฟล์ผลลัพธ์ปลอม แล้วรันสคริปต์ ต้องถูกปฏิเสธและไฟล์เดิมไม่ถูกแตะ"""
+    """Used in self-test: create a fake output file, then run the script; it must be refused and the existing file left untouched"""
     import subprocess
     out.write_bytes(b"keep")
     r = subprocess.run([sys.executable, str(script), *args], capture_output=True, text=True,
@@ -33,7 +33,7 @@ if __name__ == "__main__":
     import tempfile
     with tempfile.TemporaryDirectory() as d:
         o = Path(d) / "a.mp4"
-        refuse_overwrite(o, False)  # ยังไม่มีไฟล์ ต้องผ่าน
+        refuse_overwrite(o, False)  # no file yet, must pass
         o.write_bytes(b"x")
         (Path(d) / "a-v02.mp4").write_bytes(b"x")
         ok = next_free(o).name == "a-v03.mp4"

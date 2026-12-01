@@ -2,7 +2,7 @@ import { collectProject } from "./collect.mjs";
 import { chooseSections } from "./choose.mjs";
 import { distributionSection } from "./distribution.mjs";
 
-// รายการงานลูกทีม (จาก collect.mjs) → ตาราง model × ขั้น + ข้อสังเกต 3 ข้อ (markdown)
+// sub-agent run list (from collect.mjs) → model × step table + 3 observations (markdown)
 const STEP_ORDER = ["plan", "research", "design", "write", "code", "test", "review", "other"];
 const THIN = 5;
 const TOKEN_KEYS = ["input", "output", "cacheRead", "cacheCreate"];
@@ -10,7 +10,7 @@ const PER_MTOK = { input: "input", output: "output", cacheRead: "cache_read", ca
 
 export const modelLabel = (r) => (r.model === "inherit" ? `inherit (${r.lead_model ?? "ไม่ทราบ"})` : r.model);
 
-// ราคาไม่ระบุ (ศูนย์ทุกช่อง) = ยังไม่มีราคา · ชื่อสั้นอย่าง sonnet จับคู่กับ id ที่มีคำนั้น
+// price not given (zero in every field) = no price yet · a short name like sonnet matches ids that contain it
 export function priceFor(label, prices) {
   const table = prices?.per_mtok ?? {};
   const id = (label.match(/\(([^)]+)\)/)?.[1] ?? label).toLowerCase();
@@ -19,7 +19,7 @@ export function priceFor(label, prices) {
   return p && Object.values(p).some((v) => v > 0) ? p : null;
 }
 
-// cacheCreate1h = ส่วนของ cacheCreate ที่เขียนลง cache 1 ชั่วโมง (usage.cache_creation.ephemeral_1h_input_tokens) · ราคา cache_write_1h ไม่มี → คิดราคา 5 นาที
+// cacheCreate1h = the part of cacheCreate written to the 1-hour cache (usage.cache_creation.ephemeral_1h_input_tokens) · with no cache_write_1h price → use the 5-minute price
 export const costOf = (tokens, price) => {
   const extra1h = (tokens.cacheCreate1h ?? 0) * ((price.cache_write_1h ?? price.cache_write ?? 0) - (price.cache_write ?? 0));
   return (TOKEN_KEYS.reduce((s, k) => s + (tokens[k] ?? 0) * (price[PER_MTOK[k]] ?? 0), 0) + extra1h) / 1e6;
@@ -119,10 +119,10 @@ export function observations(cells) {
   return [modelGap(cells), heaviestStep(cells), resultCoverage(cells)];
 }
 
-// ขนาดจริงของงาน: token รวมจากข้อความงานเบื้องหลังจบ หรือผลรวม token ที่จดตรง (ไม่ใช้ค่าที่หารเฉลี่ย)
+// real size of a task: total tokens from the finished background-task message, or the sum of tokens recorded directly (not an averaged value)
 export const actualTokens = (r) => r.total_tokens ?? (r.tokens && !r.tokensEstimated ? TOKEN_KEYS.reduce((s, k) => s + (r.tokens[k] ?? 0), 0) : null);
 
-// ค่าปรับขนาดต่อขั้น k ← 0.6k + 0.4 × (จริง ÷ ประเมิน) เรียงตามเวลา (สูตรจาก lab Multi_Agent_Orchestra ของคอร์ส CWN2026)
+// size adjustment per step k ← 0.6k + 0.4 × (real ÷ estimated) in time order (formula from lab Multi_Agent_Orchestra of the CWN2026 course)
 export function sizeFactors(runs) {
   const byStep = new Map();
   for (const r of [...runs].sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts))) {

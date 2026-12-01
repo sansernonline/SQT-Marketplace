@@ -1,12 +1,12 @@
-"""md_to_docx.py — เปลี่ยนรายงาน Markdown 1 ไฟล์เป็น .docx ที่จัดหน้าแล้ว (ปกโลโก้กลาง · สารบัญ · ตารางสีแบรนด์)
+"""md_to_docx.py — turn 1 Markdown report into a laid-out .docx (centered-logo cover · table of contents · brand-colored tables)
 
-    python md_to_docx.py report.md                     # → report.docx ข้างไฟล์ต้นทาง
+    python md_to_docx.py report.md                     # → report.docx next to the source file
     python md_to_docx.py report.md -o _to_delete/Report_v1.0.docx --pdf
-    python md_to_docx.py --self-test                   # แปลงตัวอย่างเล็ก แล้วเปิด .docx กลับมานับหัวข้อ ตาราง รายการ
+    python md_to_docx.py --self-test                   # convert a small sample, then reopen the .docx and count headings, tables, lists
 
-Markdown คือต้นฉบับ แก้ที่ .md แล้วรันใหม่ · ไม่แก้ .docx ด้วยมือ
-ต้องมี python-docx >= 1.1 · ใช้ brandkit.py จาก skill branded-document-design (โฟลเดอร์ข้างกัน)
-รูปแบบ front matter และสิ่งที่แต่ละบรรทัดกลายเป็น → SKILL.md ของ skill นี้
+Markdown is the source: edit the .md and run again · never edit the .docx by hand
+Needs python-docx >= 1.1 · uses brandkit.py from the skill branded-document-design (the folder next to this one)
+Front matter format and what each line becomes → SKILL.md of this skill
 """
 from __future__ import annotations
 
@@ -30,9 +30,9 @@ TABLE_ROW = re.compile(r"^\|.*\|\s*$")
 TABLE_RULE = re.compile(r"^\|[-| :]+\|\s*$")
 
 
-# -- อ่านต้นฉบับ -----------------------------------------------------------------------------------
+# -- reading the source -----------------------------------------------------------------------------------
 def split_front(md: str) -> tuple[dict, str]:
-    """front matter แบบ key: value บรรทัดละค่า → (meta, เนื้อหา)"""
+    """front matter as key: value, one value per line → (meta, body)"""
     m = re.match(r"---\r?\n(.*?)\r?\n---\r?\n(.*)", md, re.S)
     if not m:
         return {}, md
@@ -41,7 +41,7 @@ def split_front(md: str) -> tuple[dict, str]:
 
 
 def inline(text: str) -> list[tuple[str, dict]]:
-    """**ตัวหนา** และ `โค้ด` → ชิ้นส่วนสำหรับ BrandDoc.rich()"""
+    """**bold** and `code` → pieces for BrandDoc.rich()"""
     parts = []
     for piece in re.split(r"(\*\*[^*]+\*\*|`[^`]+`)", text):
         if piece.startswith("**"):
@@ -58,10 +58,10 @@ def plain(text: str) -> str:
 
 
 def widths(rows: list[list[str]], total=9360) -> list[int]:
-    """กว้างตามข้อความยาวสุดของแต่ละคอลัมน์ แบบบีบช่วง → คอลัมน์รหัสและชื่อไม่ถูกตัดกลางคำ"""
+    """Width from the longest text of each column, squeezed to fit → code and name columns are not cut mid-word"""
     longest = [max(min(len(r[i]) if i < len(r) else 0, 120) for r in rows) for i in range(len(rows[0]))]
     raw = [max(n, 14) ** 0.7 for n in longest]
-    raw[0] *= 1.35                                   # คอลัมน์แรกเป็นชื่อหรือหัวข้อ ชื่อไทยต้องไม่ขึ้นบรรทัดใหม่
+    raw[0] *= 1.35                                   # the first column is a name or heading; Thai names must not wrap to a new line
     w = [int(total * n / sum(raw)) for n in raw]
     w[-1] += total - sum(w)
     return w
@@ -71,9 +71,9 @@ def next_line(lines: list[str], i: int) -> str:
     return next((x for x in lines[i + 1:] if x.strip()), "")
 
 
-# -- ส่วนประกอบเฉพาะรายงาน ------------------------------------------------------------------------
+# -- report-specific parts ------------------------------------------------------------------------
 def centered_cover(doc: BrandDoc, meta: dict, base: Path) -> None:
-    """ปกแบบรายงาน: โลโก้กลางหน้า → ชื่อสีแบรนด์ → ชื่อรอง → บรรทัด meta → หมายเหตุตัวเอียง"""
+    """Report cover: centered logo → brand-colored title → subtitle → meta line → italic note"""
     d = doc.doc
     d.add_paragraph().paragraph_format.space_after = Pt(float(meta.get("cover_top_pt", 150)))
 
@@ -99,7 +99,7 @@ def centered_cover(doc: BrandDoc, meta: dict, base: Path) -> None:
 
 
 def numbered(doc: BrandDoc, items: list[str]) -> None:
-    """ใส่เลขเอง เพราะ List Number ของ Word นับต่อข้ามรายการ"""
+    """Number items ourselves, because Word's List Number keeps counting across lists"""
     for k, item in enumerate(items, 1):
         p = doc.rich([(f"{k}.", {"bold": True, "color": "brand"}), ("\t", {})] + inline(item), space_after=2)
         p.paragraph_format.left_indent = Cm(0.9)
@@ -116,7 +116,7 @@ def bullets(doc: BrandDoc, items: list[str]) -> None:
 
 
 def keep_table_together(table, rows: int) -> None:
-    """ตารางสั้น (≤ 8 แถว) อยู่หน้าเดียวกันทั้งตาราง"""
+    """Short table (≤ 8 rows) stays on one page as a whole"""
     if rows <= 8:
         for row in table.rows[:-1]:
             for cell in row.cells:
@@ -124,7 +124,7 @@ def keep_table_together(table, rows: int) -> None:
                     keep_with_next(par)
 
 
-# -- แปลงทีละบรรทัด -------------------------------------------------------------------------------
+# -- convert line by line -------------------------------------------------------------------------------
 def build(md_path: Path, out: Path) -> Path:
     meta, body = split_front(md_path.read_text(encoding="utf-8"))
     use_brand(**{k: meta[k] for k in COLOR_KEYS if k in meta})
@@ -168,7 +168,7 @@ def build(md_path: Path, out: Path) -> Path:
             fig += 1
             cap = doc.figure(str(base / m.group(2)), m.group(1) or None,
                              width_cm=float(meta.get("figure_width_cm", 17)), number=fig)
-            keep_with_next(cap)                              # คำบรรยายอยู่หน้าเดียวกับรูป
+            keep_with_next(cap)                              # caption on the same page as the picture
         elif TABLE_ROW.match(line):
             block = []
             while i < len(lines) and TABLE_ROW.match(lines[i]):
@@ -195,7 +195,7 @@ def build(md_path: Path, out: Path) -> Path:
             continue
         else:
             par = doc.rich(inline(line))
-            if TABLE_ROW.match(next_line(lines, i)):         # บรรทัดนำตารางอยู่หน้าเดียวกับตาราง
+            if TABLE_ROW.match(next_line(lines, i)):         # the line leading into a table stays on the same page as the table
                 keep_with_next(par)
         i += 1
 
@@ -204,14 +204,14 @@ def build(md_path: Path, out: Path) -> Path:
     return out
 
 
-WD_EXPORT_FORMAT_PDF = 17   # ค่า wdExportFormatPDF ของ Word
+WD_EXPORT_FORMAT_PDF = 17   # Word's wdExportFormatPDF value
 
 
-# -- PDF สำหรับตรวจด้วยตา ----------------------------------------------------------------------------
+# -- PDF for visual checking ----------------------------------------------------------------------------
 def to_pdf(docx: Path) -> Path:
-    """Word บน Windows (อัปเดตสารบัญให้ด้วย) ถ้าไม่มี → LibreOffice"""
+    """Word on Windows (also updates the table of contents); if not available → LibreOffice"""
     pdf = docx.with_suffix(".pdf")
-    # path ส่งผ่าน environment variable ไม่ต่อเข้า string คำสั่ง → ชื่อไฟล์ที่มี ' ฉีดคำสั่งไม่ได้
+    # the path goes through an environment variable, not into the command string → a file name containing ' cannot inject a command
     ps = ("$w=New-Object -ComObject Word.Application;$w.Visible=$false;"
           "$d=$w.Documents.Open($env:MD2DOCX_IN);$d.TablesOfContents | % {$_.Update()};$d.Save();"
           f"$d.ExportAsFixedFormat($env:MD2DOCX_OUT,{WD_EXPORT_FORMAT_PDF});$d.Close();$w.Quit()")
@@ -244,26 +244,26 @@ toc: no
 
 
 def self_test() -> int:
-    """แปลง SAMPLE แล้วนับของใน .docx ที่ได้ · python-docx ไม่มี → ข้ามและบอกชัด"""
+    """Convert SAMPLE, then count things in the resulting .docx · python-docx missing → skip and say so clearly"""
     import tempfile
     try:
         import docx
     except ImportError:
-        print("SKIP self-test: ไม่มี python-docx (pip install python-docx)")
+        print("SKIP self-test: python-docx not installed (pip install python-docx)")
         return 0
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "t.md"
         src.write_text(SAMPLE, encoding="utf-8")
         d = docx.Document(str(build(src, Path(tmp) / "t.docx")))
-    # BrandDoc ทำหัวข้อเป็นย่อหน้าธรรมดาที่ติด outlineLvl (ให้สารบัญเห็น) ไม่ใช่สไตล์ Heading
+    # BrandDoc makes headings plain paragraphs with outlineLvl set (so the table of contents sees them), not Heading styles
     heads = [p.text for p in d.paragraphs if p._p.xpath("./w:pPr/w:outlineLvl")]
     bullets = [p for p in d.paragraphs if p.style.name == "List Bullet"]
     checks = {
         "headings == 2": heads == ["หัวข้อหนึ่ง", "หัวข้อย่อย"],
         "bullets == 2": len(bullets) == 2,
-        "numbered 2 ข้อ": sum(p.text.startswith(("1.", "2.")) for p in d.paragraphs) == 2,
+        "numbered 2 items": sum(p.text.startswith(("1.", "2.")) for p in d.paragraphs) == 2,
         "table 2 data rows": any(len(t.rows) == 3 and t.cell(2, 0).text == "ข" for t in d.tables),
-        "callout มีข้อความ": any("ระวังข้อมูลหาย" in c.text for t in d.tables for r in t.rows for c in r.cells),
+        "callout has text": any("ระวังข้อมูลหาย" in c.text for t in d.tables for r in t.rows for c in r.cells),
     }
     for name, ok in checks.items():
         print("ok  " if ok else "FAIL", name)
@@ -275,9 +275,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     if "--self-test" in sys.argv:
         sys.exit(self_test())
-    ap.add_argument("source", type=Path, help="ไฟล์ Markdown ต้นฉบับ")
-    ap.add_argument("-o", "--out", type=Path, help="ไฟล์ .docx ที่จะเขียน (ค่าเริ่มต้น: ชื่อเดียวกับต้นฉบับ)")
-    ap.add_argument("--pdf", action="store_true", help="สร้าง .pdf ไว้ตรวจหน้าตาด้วย")
+    ap.add_argument("source", type=Path, help="source Markdown file")
+    ap.add_argument("-o", "--out", type=Path, help=".docx file to write (default: same name as the source)")
+    ap.add_argument("--pdf", action="store_true", help="also make a .pdf for visual checking")
     a = ap.parse_args()
     out = build(a.source, a.out or a.source.with_suffix(".docx"))
     print("wrote", out)

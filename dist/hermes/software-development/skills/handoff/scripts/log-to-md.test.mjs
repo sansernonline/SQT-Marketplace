@@ -1,4 +1,4 @@
-// --self-test: argument · วันที่ · การอ่าน log และการกันเขียนทับ · รันได้ทั้ง `node log-to-md.test.mjs` และ `node log-to-md.mjs --self-test`
+// --self-test: arguments · dates · reading the log and overwrite protection · runs as `node log-to-md.test.mjs` and `node log-to-md.mjs --self-test`
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,13 +14,13 @@ const run = (cwd, ...args) => {
 };
 
 const CASES = {
-  "ไม่ใส่อะไรได้วันนี้": () => assert.equal(parseArgs([], "2026-10-28").day, "2026-10-28"),
-  "รับวันที่ agent และ --out": () => assert.deepEqual(parseArgs(["2026-10-06", "--agent=dev", "--out"]), { day: "2026-10-06", only: "dev", out: true, force: false }),
-  "argument แปลกถูกปฏิเสธ": () => assert.throws(() => parseArgs(["--bogus"]), /ไม่รู้จัก "--bogus"/),
-  "วันที่ผิดรูปถูกปฏิเสธ": () => assert.throws(() => parseArgs(["2026-1-6"]), /ไม่รู้จัก/),
-  "วันที่ไม่มีจริงถูกปฏิเสธ": () => assert.throws(() => parseArgs(["2026-02-30"]), /ไม่มีจริง/),
-  "--force ต้องคู่กับ --out": () => assert.throws(() => parseArgs(["--force"]), /--out/),
-  "อ่าน log หลายไฟล์ เรียงตามเวลา กรอง agent ได้"() {
+  "no argument gives today": () => assert.equal(parseArgs([], "2026-10-28").day, "2026-10-28"),
+  "accepts a date, agent and --out": () => assert.deepEqual(parseArgs(["2026-10-06", "--agent=dev", "--out"]), { day: "2026-10-06", only: "dev", out: true, force: false }),
+  "an odd argument is rejected": () => assert.throws(() => parseArgs(["--bogus"]), /unknown "--bogus"/),
+  "a malformed date is rejected": () => assert.throws(() => parseArgs(["2026-1-6"]), /unknown/),
+  "a date that does not exist is rejected": () => assert.throws(() => parseArgs(["2026-02-30"]), /does not exist/),
+  "--force must go with --out": () => assert.throws(() => parseArgs(["--force"]), /--out/),
+  "reads several log files, sorted by time, can filter by agent"() {
     const dir = mkdtempSync(join(tmpdir(), "log-to-md-"));
     try {
       mkdirSync(join(dir, "2026-10-06"));
@@ -32,7 +32,7 @@ const CASES = {
       assert.match(toMarkdown(readRows(dir, "2026-10-06"), "2026-10-06"), /2 รายการ · ล้มเหลว 0 · ผู้ใช้แก้ 0 · รอบตรวจ 1/);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   },
-  "--out ไม่เขียนทับไฟล์เดิมถ้าไม่ใส่ --force"() {
+  "--out does not overwrite an existing file without --force"() {
     const root = mkdtempSync(join(tmpdir(), "log-to-md-"));
     try {
       const log = join(root, ".claude", "superuser", "log");
@@ -45,7 +45,7 @@ const CASES = {
       assert.equal(readFileSync(join(log, "2026-10-06.md"), "utf8"), "ของเดิม");
       assert.equal(run(root, "2026-10-06", "--out", "--force").code, 0);
       assert.match(readFileSync(join(log, "2026-10-06.md"), "utf8"), /# SuperUser log/);
-      assert.equal(run(root, "--bogus").code, 1, "argument แปลกจากบรรทัดคำสั่งต้อง exit 1");
+      assert.equal(run(root, "--bogus").code, 1, "an odd argument from the command line must exit 1");
     } finally { rmSync(root, { recursive: true, force: true }); }
   },
 };
@@ -53,9 +53,9 @@ const CASES = {
 export function selfTest() {
   let failed = 0;
   for (const [name, fn] of Object.entries(CASES)) {
-    try { fn(); console.log(`ผ่าน  ${name}`); } catch (e) { failed++; console.log(`ไม่ผ่าน ${name}\n  ${e.message}`); }
+    try { fn(); console.log(`pass  ${name}`); } catch (e) { failed++; console.log(`fail ${name}\n  ${e.message}`); }
   }
-  console.log(`self-test ${Object.keys(CASES).length - failed}/${Object.keys(CASES).length} ผ่าน`);
+  console.log(`self-test ${Object.keys(CASES).length - failed}/${Object.keys(CASES).length} passed`);
   if (failed) process.exitCode = 1;
 }
 

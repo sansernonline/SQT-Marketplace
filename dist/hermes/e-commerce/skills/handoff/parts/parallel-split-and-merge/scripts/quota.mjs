@@ -1,27 +1,27 @@
 #!/usr/bin/env node
-// โควตาของแต่ละบัญชี LLM สำหรับแจกงานข้ามบัญชี · อ่านจากช่องทางในเครื่องเท่านั้น ไม่อ่าน credential ไม่เรียก API เอง
-//   node quota.mjs record                 ให้ status line ของ Claude Code เรียก: อ่าน JSON ทาง stdin (ช่อง rate_limits) แล้วจดลง ~/.claude/superuser/quota/<บัญชี>.json
-//   node quota.mjs snapshot [--out <ไฟล์>] รวมโควตาทุกบัญชี (ไฟล์ที่ record จดไว้ + session ของ Codex) เป็น quota.json ให้ plan.mjs --quota
-// ชื่อบัญชี = ตัวแปร SQT_ACCOUNT หรือชื่อโฟลเดอร์ของ CLAUDE_CONFIG_DIR / CODEX_HOME หรือ "default"
+// Quota of each LLM account for spreading work across accounts · read only from local sources, reads no credentials, calls no API itself
+//   node quota.mjs record                 called by the Claude Code status line: reads JSON from stdin (the rate_limits field) and writes it to ~/.claude/superuser/quota/<account>.json
+//   node quota.mjs snapshot [--out <file>] merge the quota of every account (files written by record + Codex sessions) into quota.json for plan.mjs --quota
+// account name = the SQT_ACCOUNT variable, or the folder name of CLAUDE_CONFIG_DIR / CODEX_HOME, or "default"
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
 export const QUOTA_DIR = join(homedir(), ".claude", "superuser", "quota");
 
-// ชื่อโฟลเดอร์สุดท้าย · แยกเองเพราะ basename บน Linux ไม่แยก path ที่ใช้ \ ของ Windows
+// last folder name · split by hand because basename on Linux does not split Windows paths that use \
 const lastPart = (dir) => dir.replace(/[\\/]+$/, "").split(/[\\/]/).pop();
 
 export function accountName(env = process.env, tool = "claude") {
   if (env.SQT_ACCOUNT) return env.SQT_ACCOUNT;
   const dir = tool === "codex" ? env.CODEX_HOME : env.CLAUDE_CONFIG_DIR;
-  // ไม่ตั้งตัวแปร = โฟลเดอร์ตั้งต้นของเครื่องมือ (~/.claude หรือ ~/.codex) ชื่อจึงตรงกับ hook และแม่แบบ accounts.json
+  // variable not set = the tool's default folder (~/.claude or ~/.codex), so the name matches the hook and the accounts.json template
   return dir ? lastPart(dir) : tool === "codex" ? ".codex" : ".claude";
 }
 
 const iso = (sec) => (sec ? new Date(sec * 1000).toISOString() : null);
 
-// ข้อมูล status line → บันทึกโควตา (ช่องตามเอกสาร code.claude.com/docs/en/statusline · ตรวจ 2026-10-27) · ไม่มีช่อง = แผนที่ไม่มีขีดจำกัดหรือยังไม่ได้ response แรก
+// status line data → quota record (fields per code.claude.com/docs/en/statusline · checked 2026-10-27) · field missing = a plan with no limit, or no first response yet
 export function fromStatusLine(input, env = process.env, now = new Date()) {
   const rl = input?.rate_limits;
   if (!rl) return null;
@@ -32,7 +32,7 @@ export function fromStatusLine(input, env = process.env, now = new Date()) {
   return q;
 }
 
-// event token_count ใน session ของ Codex (rate_limits.primary/secondary · used_percent · window_minutes · resets_at) · ตรวจกับไฟล์จริงในเครื่อง 2026-10-27
+// token_count event in a Codex session (rate_limits.primary/secondary · used_percent · window_minutes · resets_at) · checked against real local files 2026-10-27
 export function fromCodexLine(line, account) {
   const d = JSON.parse(line), rl = d?.payload?.rate_limits ?? d?.payload?.info?.rate_limits;
   if (!rl) return null;
@@ -49,7 +49,7 @@ function newestCodex(home, account) {
     .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs).slice(0, 20);
   for (const f of files) {
     const lines = readFileSync(f, "utf8").split("\n").filter((l) => l.includes('"rate_limits"'));
-    for (const l of lines.reverse()) { try { const q = fromCodexLine(l, account); if (q) return q; } catch { /* บรรทัดเสีย ข้ามไป */ } }
+    for (const l of lines.reverse()) { try { const q = fromCodexLine(l, account); if (q) return q; } catch { /* bad line, skip */ } }
   }
   return null;
 }
@@ -57,7 +57,7 @@ function newestCodex(home, account) {
 export function snapshot({ quotaDir = QUOTA_DIR, codexHomes = [process.env.CODEX_HOME ?? join(homedir(), ".codex")] } = {}) {
   const accounts = [];
   if (existsSync(quotaDir)) for (const f of readdirSync(quotaDir).filter((x) => x.endsWith(".json"))) {
-    try { accounts.push(JSON.parse(readFileSync(join(quotaDir, f), "utf8"))); } catch { /* ไฟล์เสีย ข้ามไป */ }
+    try { accounts.push(JSON.parse(readFileSync(join(quotaDir, f), "utf8"))); } catch { /* bad file, skip */ }
   }
   for (const home of codexHomes) {
     const q = newestCodex(home, process.env.SQT_ACCOUNT && codexHomes.length === 1 ? process.env.SQT_ACCOUNT : lastPart(home));
@@ -66,7 +66,7 @@ export function snapshot({ quotaDir = QUOTA_DIR, codexHomes = [process.env.CODEX
   return { at: new Date().toISOString(), accounts };
 }
 
-// รวมโควตาเข้ากับรายการบัญชีของแผน (ผูกด้วย name = account) · รอบที่เลยเวลารีเซ็ตไปแล้วถือว่าเต็มใหม่ · ถึงขีดรายสัปดาห์แล้วโควตาเป็น 0 จนกว่าจะรีเซ็ต
+// merge quota into the plan's account list (linked by name = account) · a window past its reset time counts as full again · at the weekly limit the quota is 0 until it resets
 export function applyQuota(accounts, snap, now = new Date()) {
   const hours = (isoTime) => (isoTime ? (Date.parse(isoTime) - now.getTime()) / 3600000 : null);
   return accounts.map((a) => {
@@ -75,7 +75,7 @@ export function applyQuota(accounts, snap, now = new Date()) {
     const five = q.five_hour && hours(q.five_hour.reset) > 0 ? q.five_hour : null;
     const week = q.week && hours(q.week.reset) > 0 ? q.week : null;
     if (week && week.used >= 100) return { ...a, remaining_k: 0, week_left_k: 0, reset_in_hours: hours(week.reset), week_reset_in_hours: hours(week.reset), limited_by: "week", quota_at: q.at };
-    // รู้ขนาดถังรายสัปดาห์ (week_cap_k) → คิดเป็น token ทั้ง 2 ถังแล้วเอาตัวที่น้อยกว่า · plan-assign หักถังสัปดาห์ด้วยและเติมถัง 5 ชม. ได้ไม่เกินที่สัปดาห์เหลือ
+    // weekly bucket size known (week_cap_k) → compute both buckets in tokens and take the smaller · plan-assign also deducts the weekly bucket and refills the 5-hour bucket by no more than the week has left
     if (a.week_cap_k) {
       const weekLeft = a.week_cap_k * (week ? 1 - week.used / 100 : 1);
       const fiveLeft = five ? a.cap_k * (1 - five.used / 100) : a.cap_k;
@@ -84,9 +84,9 @@ export function applyQuota(accounts, snap, now = new Date()) {
         limited_by: weekLeft < fiveLeft ? "week" : "five_hour", quota_at: q.at };
     }
     if (!five) return { ...a, quota_at: q.at };
-    // ใช้ส่วนที่เหลือน้อยกว่าระหว่างรอบ 5 ชม. กับรอบยาว · รอบยาวใกล้เต็มแล้ว รอบ 5 ชม. ที่ยังว่างก็ใช้ได้ไม่เต็ม
+    // use the smaller remainder of the 5-hour window and the long window · when the long window is nearly full, the free 5-hour window cannot be used fully
     const fiveShare = 1 - five.used / 100, weekShare = week ? 1 - week.used / 100 : 1;
-    // limited_by บอกว่าถังไหนรั้ง ผู้สั่งงานจะได้รอถึงรีเซ็ตของถังนั้นครั้งเดียว (ชุด 3 2026-11-20: ถังสัปดาห์รั้ง แต่ตั้งเวลาเช็กทุก 5 ชม.)
+    // limited_by says which bucket holds it back, so the dispatcher waits once until that bucket resets (set 3 2026-11-20: the weekly bucket held it back, but checks were scheduled every 5 h)
     return { ...a, remaining_k: a.cap_k * Math.max(0, Math.min(fiveShare, weekShare)), reset_in_hours: hours(five.reset),
       week_reset_in_hours: week ? hours(week.reset) : null, limited_by: weekShare < fiveShare ? "week" : "five_hour", quota_at: q.at };
   });
@@ -98,21 +98,21 @@ async function main() {
     let text = "";
     for await (const chunk of process.stdin) text += chunk;
     let input = null;
-    try { input = JSON.parse(text); } catch { /* status line ส่งข้อมูลเสีย ไม่จดอะไร */ }
+    try { input = JSON.parse(text); } catch { /* status line sent bad data, record nothing */ }
     const q = fromStatusLine(input);
     if (q) { mkdirSync(QUOTA_DIR, { recursive: true }); writeFileSync(join(QUOTA_DIR, `${q.account.replace(/[^\w.-]/g, "_")}.json`), JSON.stringify(q)); }
-    // พิมพ์บรรทัดสั้นให้ status line แสดง
+    // print a short line for the status line to show
     console.log(q?.five_hour ? `${q.account} · 5 ชม. ${Math.round(q.five_hour.used)}%${q.week ? ` · สัปดาห์ ${Math.round(q.week.used)}%` : ""}` : "");
     return;
   }
   if (cmd === "snapshot") {
     const out = rest[rest.indexOf("--out") + 1];
     const snap = snapshot();
-    if (rest.includes("--out") && out) { writeFileSync(out, JSON.stringify(snap, null, 2)); console.log(`เขียน ${out} · ${snap.accounts.length} บัญชี`); }
+    if (rest.includes("--out") && out) { writeFileSync(out, JSON.stringify(snap, null, 2)); console.log(`wrote ${out} · ${snap.accounts.length} accounts`); }
     else console.log(JSON.stringify(snap, null, 2));
     return;
   }
-  console.error("ใช้: node quota.mjs record (ให้ status line เรียก) · node quota.mjs snapshot [--out quota.json]");
+  console.error("Usage: node quota.mjs record (called by the status line) · node quota.mjs snapshot [--out quota.json]");
   process.exit(1);
 }
 

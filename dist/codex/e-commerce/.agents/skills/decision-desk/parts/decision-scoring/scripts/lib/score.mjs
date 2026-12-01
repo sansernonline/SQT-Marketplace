@@ -1,9 +1,9 @@
-// เลือก 1 จากหลายตัวเลือก: กฎเหล็กกรองทิ้ง → normalize min-max → ถ่วงน้ำหนัก → ขยับน้ำหนัก ±20% ดูว่าอันดับ 1 นิ่งไหม
+// Pick 1 of several options: hard rules filter out → min-max normalize → weight → shift weights ±20% to see whether rank 1 holds
 import { num, oneOf, list, unique } from "./check.mjs";
 
 const SWING = 0.2;
 
-// กฎเหล็ก { criterion, min?, max?, equals? } · ไม่ผ่าน = ตัดทิ้ง ไม่เอาไปคิดคะแนน
+// Hard rules { criterion, min?, max?, equals? } · fail = cut, not scored
 function mustFailures(option, must) {
   return must.flatMap((m) => {
     const v = option.values?.[m.criterion];
@@ -15,7 +15,7 @@ function mustFailures(option, must) {
   });
 }
 
-// ทุกเกณฑ์เป็นสเกล 0–1 เดียวกัน · ค่าเท่ากันหมด = 1 ทุกตัว (เกณฑ์นั้นไม่ช่วยแยก)
+// Every criterion on the same 0–1 scale · all values equal = 1 for every option (the criterion does not separate them)
 export function normalize(options, criteria) {
   return options.map((o) => ({
     ...o,
@@ -36,7 +36,7 @@ const weighted = (rows, weights) => {
 };
 
 export function score({ criteria, options, must = [] }) {
-  unique(list(criteria, "criteria"), "ชื่อเกณฑ์"); unique(list(options, "options"));
+  unique(list(criteria, "criteria"), "criterion name"); unique(list(options, "options"));
   for (const c of criteria) { num(c.weight, `criteria ${c.name}: weight`, { above: 0 }); oneOf(c.better ?? "high", ["high", "low"], `criteria ${c.name}: better`); }
   const excluded = [], kept = [];
   for (const o of options) {
@@ -46,7 +46,7 @@ export function score({ criteria, options, must = [] }) {
   if (!kept.length) return { ranked: [], excluded, flips: [], stable: false };
   const weights = Object.fromEntries(criteria.map((c) => [c.name, c.weight]));
   const ranked = weighted(normalize(kept, criteria), weights);
-  // ขยับน้ำหนักทีละเกณฑ์ ×0.8 และ ×1.2 · อันดับ 1 เปลี่ยน = ผลยังไม่นิ่ง
+  // Shift each weight ×0.8 and ×1.2 · rank 1 changes = result not stable
   const flips = criteria.flatMap((c) => [1 - SWING, 1 + SWING].flatMap((f) => {
     const top = weighted(ranked, { ...weights, [c.name]: c.weight * f })[0];
     return top.name !== ranked[0].name ? [{ criterion: c.name, factor: f, top: top.name }] : [];

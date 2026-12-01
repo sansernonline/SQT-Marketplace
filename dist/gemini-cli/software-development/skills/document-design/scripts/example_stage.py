@@ -1,4 +1,4 @@
-"""ตัวอย่างเด็ค Stage ทุกชนิดสไลด์ — รัน: python example_stage.py [สีหลัก] [สีพื้น] [รูปผัง]"""
+"""Sample Stage deck with every slide type — run: python example_stage.py [main color] [background color] [diagram picture]"""
 import os
 import sys
 from brandkit_stage import StageDeck

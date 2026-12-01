@@ -75,7 +75,7 @@ const LABEL = { reddit: 'score', hn: 'points', youtube: 'views' };
 
 export function formatMarkdown(source, items) {
   const lines = [`## ${source}`, ''];
-  if (!items.length) lines.push('(ไม่พบรายการ)');
+  if (!items.length) lines.push('(no items found)');
   for (const it of items) {
     const c = it.comments == null ? '-' : `${it.comments} comments`;
     lines.push(`- ${it.date} · ${it.score} ${LABEL[source]} · ${c} · ${it.title} · ${it.url}`);
@@ -122,12 +122,12 @@ async function main() {
   const out = {};
   const notes = [];
   for (const s of o.sources) {
-    if (!fetchers[s]) { notes.push(`${s}: ล้มเหลว unknown source`); continue; }
-    if (s === 'youtube' && !(await hasYtDlp())) { notes.push('youtube: ข้าม (ไม่มี yt-dlp)'); continue; }
+    if (!fetchers[s]) { notes.push(`${s}: failed, unknown source`); continue; }
+    if (s === 'youtube' && !(await hasYtDlp())) { notes.push('youtube: skipped (yt-dlp not installed)'); continue; }
     try {
       out[s] = filterAndSort(await fetchers[s](o), o.days).slice(0, o.limit);
     } catch (e) {
-      notes.push(`${s}: ล้มเหลว ${e.message}`);
+      notes.push(`${s}: failed ${e.message}`);
     }
   }
   if (o.json) {

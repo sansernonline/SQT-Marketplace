@@ -1,18 +1,18 @@
 import { actualTokens, costOf, costPerRun, priceFor } from "./report.mjs";
 
-// 2 การตัดสินจากงานเก่า: ขนาดชิ้นงาน (reference class + PERT 3 จุด) · model ต่อขั้น (Thompson sampling บน Beta-Binomial)
+// 2 decisions from past work: task size (reference class + 3-point PERT) · model per step (Thompson sampling on Beta-Binomial)
 const THIN = 5;
-// จำนวนสุ่ม Thompson · ค่าตั้งเอง ยังไม่ได้วัดว่าน้อยกว่านี้พอไหม · ความคลาดจากการสุ่มของโอกาสชนะ = √(p(1−p)/4000) ที่ p = 0.95 ราว 0.0035
+// number of Thompson draws · own setting, not measured whether fewer is enough · random error of the win chance = √(p(1−p)/4000) at p = 0.95 is about 0.0035
 const DRAWS = 4000;
 const SURE = 0.95;
 
-// สุ่มแบบกำหนด seed ได้ (mulberry32) ให้รายงานออกมาเหมือนเดิมทุกครั้ง · --pick ใช้ Math.random
+// seedable random (mulberry32) so the report comes out the same every time · --pick uses Math.random
 export function seeded(seed) {
   let a = seed >>> 0;
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-// Gamma(k, 1) แบบ Marsaglia-Tsang (k ≥ 1 เสมอ เพราะ prior Beta(1,1)) → Beta(a, b) = X ÷ (X + Y)
+// Gamma(k, 1) by Marsaglia-Tsang (k ≥ 1 always, because the prior is Beta(1,1)) → Beta(a, b) = X ÷ (X + Y)
 function gamma(k, rand) {
   const d = k - 1 / 3, c = 1 / Math.sqrt(9 * d);
   for (;;) {
@@ -25,7 +25,7 @@ function gamma(k, rand) {
 }
 export const betaDraw = (a, b, rand) => { const x = gamma(a, rand); return x / (x + gamma(b, rand)); };
 
-// ---------- ขนาดชิ้นงานจากงานเก่าของขั้นเดียวกัน ----------
+// ---------- task size from past work of the same step ----------
 const quantile = (sorted, q) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(q * sorted.length) - 1))];
 
 export function pertByStep(runs) {
@@ -37,13 +37,13 @@ export function pertByStep(runs) {
   return [...byStep].map(([step, list]) => {
     const s = list.sort((a, b) => a - b);
     const [o, m, p] = [quantile(s, 0.1), quantile(s, 0.5), quantile(s, 0.9)];
-    // PERT ใช้ (เร็ว + 4 × กลาง + ช้า) ÷ 6 · ใช้ P10/P90 แทนค่าสุดขั้วเพราะ log มีค่าหลุดได้ · ช่วง P10–P90 ของการแจกแจงปกติกว้าง 2.56 เท่าของ sd
+    // PERT uses (fast + 4 × middle + slow) ÷ 6 · uses P10/P90 instead of the extremes because the log can have outliers · the P10–P90 range of a normal distribution is 2.56 times the sd wide
     return { step, n: s.length, o, m, p, mean: (o + 4 * m + p) / 6, sd: (p - o) / 2.56 };
   }).sort((a, b) => b.n - a.n);
 }
 
-// ---------- model ต่อขั้น ----------
-// ผู้ท้าชิงของขั้น = ช่องที่มีผลตรวจแล้ว · --candidates เพิ่ม model ที่ยังไม่เคยใช้ (prior Beta(1,1) · ราคาประมาณจาก token เฉลี่ยของขั้น × ราคา model นั้น)
+// ---------- model per step ----------
+// challengers of a step = cells that already have review results · --candidates adds models never used (prior Beta(1,1) · price estimated from the step's average tokens × that model's price)
 export function contenders(cells, step, prices, extra = []) {
   const own = cells.filter((c) => c.step === step && c.review.n > 0)
     .map((c) => ({ model: c.model, a: 1 + c.review.firstPass, b: 1 + c.review.n - c.review.firstPass, n: c.review.n, cost: costPerRun(c) }));
@@ -57,7 +57,7 @@ export function contenders(cells, step, prices, extra = []) {
   return own;
 }
 
-// ความคุ้ม = โอกาสผ่านรอบแรกที่สุ่มได้ ÷ ค่าใช้จ่ายต่องาน · ถ้ามีตัวไหนไม่มีราคา เทียบแค่โอกาสผ่าน (บอกในรายงาน)
+// value = the drawn first-pass chance ÷ cost per task · if any model has no price, compare only the pass chance (say so in the report)
 const priced = (list) => list.length > 0 && list.every((c) => c.cost > 0);
 const valueOf = (c, theta, usePrice) => (usePrice ? theta / c.cost : theta);
 
@@ -95,7 +95,7 @@ export function chooseSections(runs, cells, prices) {
   for (const [step, list] of steps) {
     const { usePrice, rows } = bestOdds(list);
     const top = rows[0];
-    // ผลตรวจน้อยกว่า THIN: Beta(1+1, 1+0) ของ model ถูกชนะได้ 99% จากผลเดียว (log 2026-11-16: haiku ขั้น write ผลตรวจ 1 ครั้ง) · ห้ามสั่งใช้ประจำ
+    // fewer review results than THIN: Beta(1+1, 1+0) of a model can win 99% from a single result (log 2026-11-16: haiku at the write step, 1 review result) · never order it as the regular choice
     const action = top.n < THIN ? `ตัวอย่างน้อย (${top.model} มีผลตรวจ ${top.n} ครั้ง ต้องถึง ${THIN}) · ใช้ตามตารางระดับใน \`superuser\` หัวข้อ 5`
       : top.pBest >= SURE ? `ใช้ ${top.model} ประจำขั้นนี้` : `ยังไม่ชัด · แต่ละงานจับ 1 ครั้ง \`scorecard.mjs --pick ${step}\``;
     rows.forEach((c, i) => out.push(`| ${i ? "" : step} | ${c.model} | ${c.n} | ${Math.round(c.mean * 100)}% | ${Math.round(c.pBest * 100)}%${usePrice ? "" : " (ไม่มีราคา เทียบแค่โอกาสผ่าน)"} | ${i ? "" : action} |`));

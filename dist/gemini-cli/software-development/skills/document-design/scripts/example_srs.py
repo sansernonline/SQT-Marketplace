@@ -1,5 +1,5 @@
-"""ตัวอย่างเอกสารสั้น ๆ ที่ใช้ทุกองค์ประกอบของ brandkit — ใช้เป็นแบบฝึกหัด/ตรวจสไตล์
-รัน:  python example_srs.py  →  ได้ example_srs.docx (ปกเข้ม · ต้องมี numpy + pillow)
+"""A short sample document that uses every brandkit element — use it as an exercise / to check the style
+Run:  python example_srs.py  →  produces example_srs.docx (dark cover · needs numpy + pillow)
 """
 from brandkit import BrandDoc
 
@@ -16,7 +16,7 @@ doc.cover(
         ("ผู้จัดทำ", "ทีมพัฒนา Square Tech Solutions"),
     ],
     note="v3.5: เพิ่มไอคอนระบบตัวอย่างบนหน้าปกและระบุไฟล์แนบ",
-    style="night",              # ปกเข้ม · ไม่ใส่ style = ปกแถบสีแบบเดิม · logo="path.png" ใส่โลโก้มุมซ้ายบน
+    style="night",              # dark cover · without style = the old colored-band cover · logo="path.png" puts a logo at the top left
 )
 
 doc.h1("1. ภาพรวมระบบ")

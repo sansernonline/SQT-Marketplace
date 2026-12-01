@@ -1,21 +1,21 @@
-"""tts_cues.py — สร้างเสียงบรรยายไทยจากสคริปต์ทีละซับ ได้ไฟล์เสียง ซับ .srt และเวลาของสไลด์ในรอบเดียว
+"""tts_cues.py — generate Thai narration audio from a script, one subtitle at a time · gives the audio file, the .srt subtitles and the slide timings in one run
 
-สคริปต์ (UTF-8):
-  - 1 บรรทัด = 1 ซับ · ใช้ | แบ่งบรรทัดในซับเดียว (เครื่องอ่านต่อกัน)
-  - บรรทัด [สไลด์ 3] = เปลี่ยนเป็นสไลด์ 3 ก่อนซับถัดไป
-  - บรรทัดว่างและบรรทัดที่ขึ้นต้นด้วย # ข้าม
-คำอ่าน (--lexicon ไม่บังคับ): .tsv บรรทัดละ คำ<TAB>คำอ่าน เช่น Git<TAB>กิต · เครื่องอ่านตามคำอ่าน ซับยังแสดงคำเดิม
-สะกดใหม่ (--respell ไม่บังคับ): .tsv บรรทัดละ คำอ่าน<TAB>คำที่เสียงอ่านถูก เช่น คอนโทรลเลอร์<TAB>คอนโทรเล่อ · ใช้หลังคำอ่าน
-  หาคำที่ต้องสะกดใหม่ด้วย term_sample.py ก่อนสร้างทั้งตอน
+Script (UTF-8):
+  - 1 line = 1 subtitle · use | to break a line inside one subtitle (the voice reads it as one run)
+  - a line [สไลด์ 3] (or [slide 3]) = switch to slide 3 before the next subtitle
+  - blank lines and lines starting with # are skipped
+Reading (--lexicon optional): .tsv, one per line: term<TAB>reading, for example Git<TAB>กิต · the voice reads the reading, the subtitle still shows the original term
+Respell (--respell optional): .tsv, one per line: reading<TAB>spelling the voice reads correctly, for example คอนโทรลเลอร์<TAB>คอนโทรเล่อ · applied after the reading
+  find the terms that need respelling with term_sample.py before generating a whole episode
 
-ใช้:
-  python tts_cues.py ep01.txt -o out --engine windows                     # ร่าง: เสียงที่มากับ Windows
-  python tts_cues.py ep01.txt -o out --engine edge --lexicon words.tsv    # ต้อง pip install edge-tts
+Usage:
+  python tts_cues.py ep01.txt -o out --engine windows                     # draft: the voice that comes with Windows
+  python tts_cues.py ep01.txt -o out --engine edge --lexicon words.tsv    # needs pip install edge-tts
   python tts_cues.py ep01.txt -o out --engine f5 --f5-python <F5>/venv/Scripts/python.exe \\
-      --f5-root <F5> --ref me.wav --ref-text "ข้อความที่พูดในไฟล์ me.wav ตรงทุกคำ"
+      --f5-root <F5> --ref me.wav --ref-text "the exact words spoken in me.wav, every word"
 
-ได้: out/narration.wav (48 kHz mono) · out/narration.srt · out/cues.json (เวลาทุกซับ + data-at ของสไลด์)
-     out/cues/ เก็บเสียงทีละซับ · รันซ้ำแล้วสร้างใหม่เฉพาะซับที่ข้อความหรือค่าตั้งเปลี่ยน
+Output: out/narration.wav (48 kHz mono) · out/narration.srt · out/cues.json (time of every subtitle + data-at of the slides)
+     out/cues/ keeps the audio for each subtitle · a rerun regenerates only subtitles whose text or settings changed
 """
 import argparse
 import asyncio
@@ -31,7 +31,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SR = 48000
 SLIDE = re.compile(r"^\[(?:สไลด์|slide)\s*(\d+)\]$", re.I)
-MIN_SUB, MAX_SUB = 0.9, 7.0  # ซับอยู่บนจอ 5/6–7 วินาที ตามตาราง caption ของ video-script
+MIN_SUB, MAX_SUB = 0.9, 7.0  # a subtitle stays on screen 5/6–7 seconds, per the caption table of video-script
 
 
 def parse_script(path):
@@ -47,7 +47,7 @@ def parse_script(path):
         cues.append({"text": "\n".join(p.strip() for p in line.split("|")), "slide": pending})
         pending = None
     if not cues:
-        sys.exit("สคริปต์ไม่มีบรรทัดให้อ่าน")
+        sys.exit("the script has no lines to read")
     return cues
 
 
@@ -59,16 +59,16 @@ def load_lexicon(path):
         if "\t" not in line or line.startswith("#"):
             continue
         word, reading = (s.strip() for s in line.split("\t", 1))
-        if word and reading and word.lower() not in ("คำ", "word"):  # ข้ามแถวว่างและแถวหัวตาราง
+        if word and reading and word.lower() not in ("คำ", "word"):  # skip empty rows and the table header row
             pairs.append((word, reading))
-    return sorted(pairs, key=lambda p: -len(p[0]))  # คำยาวก่อน กัน GitHub ถูกแทนเป็น กิต+Hub
+    return sorted(pairs, key=lambda p: -len(p[0]))  # longer terms first, so GitHub is not replaced as กิต+Hub
 
 
 def spoken_of(text, lexicon, join=False):
-    """join=True (--keep-spaces): คำอ่านรวมเป็นคำเดียว และลบช่องว่างรอบคำละตินที่ถูกแทน · ช่องว่างพวกนี้มีไว้ให้คนอ่าน แต่เครื่องหยุดตรงนั้น"""
+    """join=True (--keep-spaces): readings merge into one word and the spaces around replaced Latin words are removed · those spaces are for human readers, but the voice pauses there"""
     s = " ".join(text.split("\n"))
     for word, reading in lexicon:
-        if re.fullmatch(r"[A-Za-z0-9.+# -]+", word):  # คำละติน (รวมศัพท์หลายคำ): แทนเฉพาะทั้งคำ ไม่สนตัวพิมพ์
+        if re.fullmatch(r"[A-Za-z0-9.+# -]+", word):  # Latin word (including multi-word terms): replace only whole words, ignore case
             pat = rf"(?<![A-Za-z0-9]){re.escape(word)}(?![A-Za-z0-9])"
             say = reading.replace(" ", "") if join else reading
             s = re.sub(rf" *{pat} *" if join else pat, lambda _m: say, s, flags=re.I)
@@ -98,7 +98,7 @@ def _below_million(n):
 
 
 def thai_int(n):
-    """จำนวนเต็มเป็นคำไทยทั้งก้อน เช่น 2569 → สองพันห้าร้อยหกสิบเก้า (ล้านขึ้นไปแบ่งซ้ำ)"""
+    """A whole integer as Thai words, for example 2569 → สองพันห้าร้อยหกสิบเก้า (millions and above are split and repeated)"""
     if n == 0:
         return DIGITS[0]
     hi, lo = divmod(n, 1_000_000)
@@ -106,7 +106,7 @@ def thai_int(n):
 
 
 def numbers_to_thai(s):
-    """เลขอารบิกเป็นคำไทยก่อนส่งเครื่องอ่าน · 0 นำหน้า (เบอร์ รหัส) อ่านทีละตัว · ติดตัวอักษรละติน (ESP32) ไม่แตะ"""
+    """Arabic digits to Thai words before sending to the voice · a leading 0 (phone number, code) is read digit by digit · attached to Latin letters (ESP32) is left alone"""
     def one(m):
         raw = m.group(0).replace(",", "")
         whole, _, frac = raw.partition(".")
@@ -116,13 +116,13 @@ def numbers_to_thai(s):
 
 
 def smooth(s):
-    """ตัดช่องว่างระหว่างอักษรไทยกับอักษรไทย ให้เครื่องอ่านต่อเป็นประโยคเดียว · ช่องว่างทำให้เครื่องหยุดหายใจ"""
+    """Remove spaces between Thai letters and Thai letters, so the voice reads one sentence · a space makes the voice pause for breath"""
     return re.sub(r"(?<=[฀-๿])\s+(?=[฀-๿])", "", s)
 
 
 def read_aloud(text, lexicon, respell, keep_spaces=False):
-    """ข้อความที่ส่งเครื่องอ่าน: คำอ่าน → เลขเป็นคำ → ตัดช่องว่างกลางประโยค → สะกดใหม่ (สะกดใหม่เว้นวรรคเองได้จึงอยู่ท้าย)
-    keep_spaces: ช่องว่างไทย-ไทยเป็นจังหวะเว้นสั้น · "," เป็นที่หยุด (บทพรีเซนต์ประโยคยาวต่อสไลด์ · เจ้าของรับ 2026-11-26)"""
+    """Text sent to the voice: reading → numbers as words → remove spaces mid-sentence → respell (respell may add spaces itself, so it goes last)
+    keep_spaces: Thai-Thai spaces become short pauses · "," is a stop (presentation script with long sentences per slide · owner accepted 2026-11-26)"""
     if keep_spaces:
         s = spoken_of(numbers_to_thai(spoken_of(text, lexicon, join=True)), respell)
         return re.sub(r",(?=\S)", ", ", s).strip()
@@ -143,19 +143,19 @@ def synth_edge(jobs, out, voice, rate):
     try:
         import edge_tts
     except ImportError:
-        sys.exit("ยังไม่มี edge-tts · ติดตั้งใน venv ของงานก่อน: python -m pip install edge-tts")
+        sys.exit("edge-tts is missing · install it in the project venv first: python -m pip install edge-tts")
 
     async def one(job):
-        for attempt in range(3):  # บริการตอบ "No audio was received" เป็นพัก ๆ · ข้อความเดิมลองใหม่แล้วผ่าน (ทดสอบ 2026-10-24)
+        for attempt in range(3):  # the service sometimes answers "No audio was received" · the same text works on retry (tested 2026-10-24)
             try:
-                part = out / f"{job['id']}.mp3.part"  # เขียนเสร็จค่อยเปลี่ยนชื่อ ไฟล์ค้างจากรอบที่ล้มจะไม่ถูกนับว่าเสร็จ
+                part = out / f"{job['id']}.mp3.part"  # rename only after writing finishes · a leftover file from a failed run is not counted as done
                 await edge_tts.Communicate(job["text"], voice or "th-TH-NiwatNeural", rate=rate).save(str(part))
                 part.replace(out / f"{job['id']}.mp3")
                 return
-            except Exception as e:  # noqa: BLE001  ลองใหม่ทุกความผิดพลาดของเครือข่ายและบริการ
+            except Exception as e:  # noqa: BLE001  retry on every network and service error
                 err = e
                 await asyncio.sleep(2 * (attempt + 1))
-        sys.exit(f"edge-tts สร้างไม่ได้ 3 ครั้ง ({type(err).__name__}): {job['text']}")
+        sys.exit(f"edge-tts failed 3 times ({type(err).__name__}): {job['text']}")
 
     async def run():
         for job in jobs:
@@ -165,7 +165,7 @@ def synth_edge(jobs, out, voice, rate):
 
 def synth_f5(jobs, out, a):
     if not (a.f5_python and a.f5_root and a.ref and a.ref_text):
-        sys.exit("--engine f5 ต้องมี --f5-python --f5-root --ref --ref-text (เสียงต้นแบบต้องเป็นเสียงของคุณเองหรือมีหนังสือยินยอม)")
+        sys.exit("--engine f5 needs --f5-python --f5-root --ref --ref-text (the reference voice must be your own or you must have a consent letter)")
     jobfile = out / "f5-jobs.json"
     jobfile.write_text(json.dumps(jobs, ensure_ascii=False), encoding="utf-8")
     subprocess.run([a.f5_python, "-I", str(HERE / "f5_worker.py"), "--root", a.f5_root, "--ckpt", a.f5_ckpt,
@@ -174,9 +174,9 @@ def synth_f5(jobs, out, a):
 
 
 def to_48k_trimmed(src, dst):
-    # ตัดช่วงเงียบหัวท้ายของแต่ละซับ (เหลือ 50 ms) ให้ช่องว่างระหว่างซับเท่ากันทุกเครื่องเสียง
+    # trim the silence at the head and tail of each subtitle (leaving 50 ms) so the gap between subtitles is the same for every voice engine
     trim = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05"
-    part = dst.with_name(dst.name.replace(".48k.wav", ".48k.part.wav"))  # แปลงเสร็จค่อยเปลี่ยนชื่อ ไฟล์ค้างจะไม่ถูกใช้ซ้ำ
+    part = dst.with_name(dst.name.replace(".48k.wav", ".48k.part.wav"))  # rename only after conversion finishes · a leftover file will not be reused
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", f"{trim},areverse,{trim},areverse",
                     "-ac", "1", "-ar", str(SR), "-c:a", "pcm_s16le", str(part)], check=True)
     part.replace(dst)
@@ -188,12 +188,12 @@ def ts(sec):
 
 
 def mss(sec):
-    t = round(sec, 1)  # ปัดก่อนแยกนาที ไม่ให้ 59.97 กลายเป็น 0:60.0
+    t = round(sec, 1)  # round before splitting minutes, so 59.97 does not become 0:60.0
     return f"{int(t // 60)}:{t % 60:04.1f}"
 
 
 def self_test():
-    """ตรวจตัวอ่านสคริปต์ คำอ่าน และเวลา โดยไม่เรียกเครื่องอ่านเสียงหรือเครือข่าย · มี ffmpeg → ตรวจการตัดเงียบหัวท้ายด้วย"""
+    """Check the script reader, readings and timings without calling a voice engine or the network · with ffmpeg → also check the head and tail silence trim"""
     import shutil
     import tempfile
     checks = []
@@ -203,21 +203,21 @@ def self_test():
         lex.write_text("คำ\tคำอ่าน\nGit\tกิต\nGitHub\tกิตฮับ\n", encoding="utf-8")
         cues = parse_script(script)
         lexicon = load_lexicon(lex)
-        checks += [("แบ่งซับและสไลด์", [(c["text"], c["slide"]) for c in cues]
+        checks += [("splits subtitles and slides", [(c["text"], c["slide"]) for c in cues]
                     == [("สวัสดีครับ\nวันนี้มาลอง Git", 2), ("ใช้ GitHub กับ git", 3)]),
-                   ("ข้ามแถวหัวตารางคำอ่าน · คำยาวก่อน", [w for w, _ in lexicon] == ["GitHub", "Git"]),
-                   ("แทนคำอ่านทั้งคำ ไม่สนตัวพิมพ์", spoken_of(cues[1]["text"], lexicon) == "ใช้ กิตฮับ กับ กิต"),
-                   ("สะกดใหม่หลังแทนคำอ่าน", spoken_of(spoken_of("ใช้ GitHub", lexicon), [("กิตฮับ", "กิ๊ตฮับ")]) == "ใช้ กิ๊ตฮับ"),
-                   ("ปีและเลขเป็นคำทั้งก้อน", numbers_to_thai("ปี 2569 มี 1,250,000 บาท 21 ตัว 3.5 โวลต์ เบอร์ 081 ESP32")
+                   ("skips the reading table header row · longer terms first", [w for w, _ in lexicon] == ["GitHub", "Git"]),
+                   ("replaces whole words only, ignoring case", spoken_of(cues[1]["text"], lexicon) == "ใช้ กิตฮับ กับ กิต"),
+                   ("respell applies after reading replacement", spoken_of(spoken_of("ใช้ GitHub", lexicon), [("กิตฮับ", "กิ๊ตฮับ")]) == "ใช้ กิ๊ตฮับ"),
+                   ("years and numbers become whole words", numbers_to_thai("ปี 2569 มี 1,250,000 บาท 21 ตัว 3.5 โวลต์ เบอร์ 081 ESP32")
                     == "ปี สองพันห้าร้อยหกสิบเก้า มี หนึ่งล้านสองแสนห้าหมื่น บาท ยี่สิบเอ็ด ตัว สามจุดห้า โวลต์ เบอร์ ศูนย์แปดหนึ่ง ESP32"),
-                   ("ตัดช่องว่างกลางประโยคไทย คงช่องว่างข้างอักษรละติน", smooth("ปี สองพัน\nห้าร้อย ใช้ Git ได้") == "ปีสองพันห้าร้อยใช้ Git ได้"),
-                   ("--keep-spaces: คงช่องว่างไทย ลบช่องว่างรอบคำที่แทน รวมคำอ่าน",
+                   ("removes spaces mid Thai sentence, keeps spaces next to Latin letters", smooth("ปี สองพัน\nห้าร้อย ใช้ Git ได้") == "ปีสองพันห้าร้อยใช้ Git ได้"),
+                   ("--keep-spaces: keeps Thai spaces, removes spaces around replaced words, merges readings",
                     read_aloud("ส่งผ่าน Tablet เข้าเครื่อง POS,เร็ว", [("Tablet", "แทป เล็ต"), ("POS", "พี-โอ-เอส")], [], keep_spaces=True)
                     == "ส่งผ่านแทปเล็ตเข้าเครื่องพี-โอ-เอส, เร็ว"),
-                   ("เวลา .srt", ts(3661.5) == "01:01:01,500" and ts(0.0004) == "00:00:00,000"),
-                   ("เวลา data-at ปัดไม่ล้นนาที", mss(59.97) == "1:00.0" and mss(75.25) == "1:15.2")]
+                   ("time in .srt", ts(3661.5) == "01:01:01,500" and ts(0.0004) == "00:00:00,000"),
+                   ("time in data-at rounds without overflowing the minute", mss(59.97) == "1:00.0" and mss(75.25) == "1:15.2")]
         if not shutil.which("ffmpeg"):
-            print("ข้ามการตัดเงียบหัวท้าย: ไม่พบ ffmpeg ใน PATH")
+            print("skipping the head and tail silence trim: ffmpeg not found in PATH")
         else:
             src, dst = Path(d) / "pad.wav", Path(d) / "pad.48k.wav"
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono:d=0.5",
@@ -227,7 +227,7 @@ def self_test():
             to_48k_trimmed(src, dst)
             with wave.open(str(dst), "rb") as w:
                 sec, rate = w.getnframes() / w.getframerate(), w.getframerate()
-            checks.append((f"ตัดเงียบหัวท้าย 2.0 → {sec:.2f} วินาที ที่ {rate} Hz", rate == SR and 0.95 <= sec <= 1.2))
+            checks.append((f"head and tail silence trim 2.0 → {sec:.2f} seconds at {rate} Hz", rate == SR and 0.95 <= sec <= 1.2))
     for name, ok in checks:
         print(f"{name}:", "ผ่าน" if ok else "ไม่ผ่าน")
     ok = all(ok for _, ok in checks)
@@ -236,7 +236,7 @@ def self_test():
 
 
 def main():
-    if hasattr(sys.stdout, "reconfigure"):  # เครื่องที่ code page ไม่ใช่ UTF-8 พิมพ์ภาษาไทยผ่าน pipe แล้วล้ม
+    if hasattr(sys.stdout, "reconfigure"):  # on machines whose code page is not UTF-8, printing Thai through a pipe crashes
         sys.stdout.reconfigure(encoding="utf-8")
     if "--self-test" in sys.argv[1:]:
         sys.exit(self_test())
@@ -244,18 +244,18 @@ def main():
     ap.add_argument("script")
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--engine", choices=["windows", "edge", "f5"], required=True)
-    ap.add_argument("--self-test", action="store_true", help="ทดสอบตัวเอง ไม่สร้างเสียงและไม่ใช้เครือข่าย")
-    ap.add_argument("--voice", default="", help="windows: ส่วนหนึ่งของชื่อเสียง (Pattara) · edge: th-TH-NiwatNeural หรือ th-TH-PremwadeeNeural")
-    ap.add_argument("--rate", default="+0%", help="edge: ความเร็ว เช่น -10%%")
+    ap.add_argument("--self-test", action="store_true", help="test itself, no audio is generated and no network is used")
+    ap.add_argument("--voice", default="", help="windows: part of the voice name (Pattara) · edge: th-TH-NiwatNeural or th-TH-PremwadeeNeural")
+    ap.add_argument("--rate", default="+0%", help="edge: speed, for example -10%%")
     ap.add_argument("--lexicon")
-    ap.add_argument("--respell", help="คำอ่าน<TAB>คำที่สะกดให้เสียงอ่านถูก · ใช้หลัง --lexicon")
+    ap.add_argument("--respell", help="reading<TAB>spelling that makes the voice read it correctly · applied after --lexicon")
     ap.add_argument("--keep-spaces", action="store_true",
-                    help="บทพรีเซนต์: ช่องว่างไทยเป็นจังหวะเว้นสั้น ใส่ , ตรงที่ต้องการหยุด · ไม่ใส่ = ตัดช่องว่างไทยทิ้ง (พอดแคสต์)")
-    # ค่าตั้งต้น 4 ตัวนี้ยังไม่ได้วัด · ปรับตามจังหวะของงานได้
-    ap.add_argument("--gap", type=float, default=0.25, help="ช่วงเงียบระหว่างซับ (วินาที) ค่าตั้งต้น ยังไม่ได้วัด")
-    ap.add_argument("--slide-gap", type=float, default=0.6, help="ช่วงเงียบก่อนซับที่เปลี่ยนสไลด์ ค่าตั้งต้น ยังไม่ได้วัด")
-    ap.add_argument("--lead", type=float, default=0.3, help="เงียบก่อนซับแรก (วินาที) ค่าตั้งต้น ยังไม่ได้วัด")
-    ap.add_argument("--tail", type=float, default=0.8, help="เงียบหลังซับสุดท้าย (วินาที) ค่าตั้งต้น ยังไม่ได้วัด")
+                    help="presentation script: Thai spaces become short pauses, put , where a stop is wanted · without it = Thai spaces are removed (podcast)")
+    # these 4 defaults are not measured · adjust to the pace of the work
+    ap.add_argument("--gap", type=float, default=0.25, help="silence between subtitles (seconds), default not measured")
+    ap.add_argument("--slide-gap", type=float, default=0.6, help="silence before a subtitle that changes slide, default not measured")
+    ap.add_argument("--lead", type=float, default=0.3, help="silence before the first subtitle (seconds), default not measured")
+    ap.add_argument("--tail", type=float, default=0.8, help="silence after the last subtitle (seconds), default not measured")
     ap.add_argument("--f5-python")
     ap.add_argument("--f5-root")
     ap.add_argument("--f5-ckpt", default="hf://VIZINTZOR/F5-TTS-THAI/model_1000000.pt")
@@ -275,7 +275,7 @@ def main():
         c["spoken"] = read_aloud(c["text"], lexicon, respell, a.keep_spaces)
         c["id"] = hashlib.sha1(f"{a.engine}|{setting}|{c['spoken']}".encode()).hexdigest()[:12]
 
-    # ใช้ซ้ำทั้งไฟล์ที่แปลงแล้วและไฟล์ดิบที่สร้างเสร็จก่อนงานล้ม (F5 บน CPU สร้างช้า ไม่ควรเริ่มใหม่ทั้งตอน)
+    # reused for both converted files and raw files finished before the job failed (F5 on CPU is slow, do not restart the whole episode)
     raw = lambda i: cache / f"{i}{EXT[a.engine]}"  # noqa: E731
     pending = list({c["id"]: c for c in cues if not (cache / f"{c['id']}.48k.wav").exists()}.values())
     todo = [{"id": c["id"], "text": c["spoken"]} for c in pending if not (raw(c["id"]).exists() and raw(c["id"]).stat().st_size)]
@@ -286,7 +286,7 @@ def main():
          "f5": lambda: synth_f5(todo, cache, a)}[a.engine]()
     for c in pending:
         if not (raw(c["id"]).exists() and raw(c["id"]).stat().st_size):
-            sys.exit(f"ไม่ได้เสียงของซับ: {c['text']}")
+            sys.exit(f"no audio for subtitle: {c['text']}")
         to_48k_trimmed(raw(c["id"]), cache / f"{c['id']}.48k.wav")
     made = time.time() - t0
 
@@ -327,10 +327,10 @@ def main():
                                                "cues": [{k: c[k] for k in ("text", "spoken", "start", "end", "slide")} for c in cues]},
                                               ensure_ascii=False, indent=1), encoding="utf-8")
 
-    print(f"{len(cues)} ซับ · สร้างใหม่ {len(todo)} · ใช้ซ้ำ {len(cues) - len(todo)} · {made:.1f} วินาที · เสียงรวม {total:.2f} วินาที")
-    print("data-at: " + " · ".join(f"สไลด์ {s['slide']}={s['data_at']}" for s in slides))
+    print(f"{len(cues)} subtitles · regenerated {len(todo)} · reused {len(cues) - len(todo)} · {made:.1f} seconds · total audio {total:.2f} seconds")
+    print("data-at: " + " · ".join(f"slide {s['slide']}={s['data_at']}" for s in slides))
     if long_cues:
-        print(f"ซับที่ยาวเกิน {MAX_SUB:.0f} วินาที: {long_cues} · แบ่งบรรทัดในสคริปต์แล้วรันใหม่")
+        print(f"subtitles longer than {MAX_SUB:.0f} seconds: {long_cues} · break the lines in the script and rerun")
 
 
 if __name__ == "__main__":

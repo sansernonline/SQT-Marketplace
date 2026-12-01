@@ -25,7 +25,7 @@ The model is the Independent Study (IS) presentation deck "Few-shot Key Informat
    ```bash
    python scripts/pptx_to_html.py docs/<PRJ>-DECK-v1.0-DRAFT.pptx -o docs/<PRJ>-DECK-v1.0-DRAFT.html --title "<deck title>" --accent <project main colour, none → 2A78D6>
    ```
-   `--accent` = colour of the progress bar and buttons (omitted = the theme's accent1) · images are embedded for you · a line `⚠ แปลงไม่ครบ` (conversion incomplete) must be fixed in the .pptx (step 4)
+   `--accent` = colour of the progress bar and buttons (omitted = the theme's accent1) · images are embedded for you · a line `⚠ not fully converted` must be fixed in the .pptx (step 4)
 4. **Check:** `python scripts/check_html_deck.py docs/<file>.html --out _to_delete/deck-check --pptx docs/<file>.pptx` → fix until **0 problems**, then **open every `sheet-*.png` and look at each sheet**
 5. Rehearse 1 round with the clock (press T) · press → to step through every step to the end
 
@@ -79,7 +79,7 @@ python scripts/pptx_to_html.py deck.pptx -o deck.html --insert 9:demo/flow.html 
 
 ## 5 · Check before sending
 
-- [ ] `pptx_to_html.py` prints no `⚠ แปลงไม่ครบ` line, or you know what each line is and accept it
+- [ ] `pptx_to_html.py` prints no `⚠ not fully converted` line, or you know what each line is and accept it
 - [ ] `check_html_deck.py --pptx` shows 0 problems · page and step counts match the .pptx · pressing ↓ through every step and → through every page reaches the end of the deck · entering a new page puts the player at step 0
 - [ ] Open `sheet-*.png` and compare every sheet with the .pptx: text does not overlap · Thai fonts are not distorted · chart values match
 - [ ] The fonts in the .pptx exist on the machine that will present (if not → use Tahoma / Leelawadee UI instead, text may grow longer and overflow the box)

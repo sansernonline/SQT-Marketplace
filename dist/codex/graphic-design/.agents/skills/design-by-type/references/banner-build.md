@@ -30,7 +30,7 @@ Do not use when:
    - All text lives in the HTML, not in the image, so it can be edited later
 5. **Render and check the size**
    ```bash
-   python scripts/render_banner.py <ไฟล์>.html --size 1200x628 --out <ไฟล์>.png --compare <ภาพต้นแบบ>.png
+   python scripts/render_banner.py <file>.html --size 1200x628 --out <file>.png --compare <reference-image>.png
    ```
    You get a PNG at 2x resolution · it reports which fonts really loaded (Thai font not showing = do not send) · a size mismatch exits with 1 · `--compare` puts the reference on top and our work below · the script writes `<ไฟล์>.built.html` beside the source file (icons are inlined) and it can be deleted
 6. **Check it does not look AI-made** following `design-gate/no-ai-look`: run `slop_scan.py` on the HTML file · for things you deliberately copied from the reference (line pattern · light behind the object) write `slop-ok` with the reason · send the comparison image to a fresh `design-critic` to find 3 points where we lose to the reference, with scores of 1–10 for our work and the reference (answer in at most 10 lines) · fix, then render again

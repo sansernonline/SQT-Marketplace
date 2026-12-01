@@ -1,14 +1,14 @@
 """
-brandkit_stage.py — เด็ค "Stage" (ต้นแบบด้านโครงเด็คเท่านั้น: X Fitness Chatbot Summary v1.2 · สีมาจากโปรเจกต์เอง)
-16:9 · สีพื้นและสีหลักมาจากดีไซน์ของโปรเจกต์ · หัวเรื่อง Chakra Petch · เนื้อความ IBM Plex Sans Thai
-Stage คือโครงหน้าและตัวอักษร ไม่ใช่สีพื้น — พื้นเข้มหรือสว่างตามที่โปรเจกต์ออกแบบไว้
+brandkit_stage.py — "Stage" deck (prototype for the deck structure only: X Fitness Chatbot Summary v1.2 · colors come from the project itself)
+16:9 · background and main colors come from the project's design · headings Chakra Petch · body IBM Plex Sans Thai
+Stage is a page and type layout, not a background color — the background is dark or light as the project designed it
 
     pip install python-pptx
 
     from brandkit_stage import StageDeck
 
     d = StageDeck(accent="2A78D6", bg="09090A", project="Sample Chatbot")
-    #             ^สีหลักของโปรเจกต์  ^สีพื้นของโปรเจกต์ (สว่างหรือเข้มก็ได้)
+    #             ^project main color  ^project background color (light or dark)
     d.cover("Sample Chatbot", ["สรุปการทำงานของแชตบอท", "ตอบจากข้อมูลจริง และไม่ถูกหลอก"],
             meta="ทีมพัฒนา · ตุลาคม 2569", logo="logo.png", mark="mark.png")
     d.figure("องค์ประกอบของระบบ", "แอปเดียวรับทุกช่องทาง ความฉลาดเรียกจาก Typhoon",
@@ -17,12 +17,12 @@ Stage คือโครงหน้าและตัวอักษร ไม�
               [["ค้นความรู้", "LightRAG", "RAM ~250 MB · ค้นถูก 12/12"]])
     d.save("deck.pptx")
 
-สีทั้งเด็คคำนวณจาก 2 ค่าของโปรเจกต์ คือ bg (สีพื้น) และ accent (สีหลัก):
-    เทาทุกระดับ  = ผสม bg กับขาว (พื้นเข้ม) หรือกับดำ (พื้นสว่าง) ตามสัดส่วนคงที่ จึงอมโทนเดียวกับพื้น
-    accent     = สีหลักตามที่ให้มา  → เส้นใต้ชื่อปก · สี่เหลี่ยมหน้าป้ายหมวด · ขีดหน้าบูลเล็ต
-    accent_hi  = accent ที่ปรับความสว่างจนอ่านออกบนพื้นนั้น (contrast ≥ 4.5:1)
-                 → ตัวเลขใหญ่ · เลขลำดับ · คำเน้น · บรรทัดที่ 2 ของปก
-สีหลักใช้กับสิ่งที่ต้องการให้มองเท่านั้น ที่เหลือเป็นเทา
+All colors in the deck are computed from 2 project values: bg (background) and accent (main color):
+        every grey level = bg mixed with white (dark background) or with black (light background) at fixed ratios, so it keeps the background's tone
+        accent     = the main color as given  → line under the cover title · square before the category label · dash before a bullet
+        accent_hi  = accent with brightness adjusted until it is readable on that background (contrast ≥ 4.5:1)
+                                  → big numbers · step numbers · highlighted words · 2nd line of the cover
+The main color is used only for what should be looked at; the rest is grey.
 """
 
 from __future__ import annotations
@@ -36,23 +36,23 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Cm, Emu, Pt
 
-W, H = Cm(33.867), Cm(19.05)            # 16:9 = 13.333 × 7.5 นิ้ว
-M = Cm(1.70)                            # ขอบซ้าย-ขวา
-CW = W - 2 * M                          # ความกว้างเนื้อหา
+W, H = Cm(33.867), Cm(19.05)            # 16:9 = 13.333 × 7.5 inches
+M = Cm(1.70)                            # left-right margin
+CW = W - 2 * M                          # content width
 
-HEAD_FONT = "Chakra Petch"              # หัวเรื่อง ตัวเลข ป้าย — มีไทย+อังกฤษในตระกูลเดียว
-BODY_FONT = "IBM Plex Sans Thai"        # เนื้อความ — ทั้งสองตัวเป็น Google Fonts (OFL) ต้องติดตั้งในเครื่องที่เปิด
+HEAD_FONT = "Chakra Petch"              # headings, numbers, labels — Thai + English in one family
+BODY_FONT = "IBM Plex Sans Thai"        # body text — both are Google Fonts (OFL); must be installed on the machine that opens the file
 
-# ระดับเทา = สัดส่วนที่ผสมสีพื้นเข้าหาขาว (พื้นเข้ม) หรือดำ (พื้นสว่าง)
-# ค่าพื้นเข้มเทียบจากต้นแบบ 09090A แล้วได้ 141417 · 26262B · 34343C · F5F5F4 · D4D4D8 · A3A3A8 · 6B6B72
+# grey levels = share of the background mixed toward white (dark background) or black (light background)
+# dark-background values were matched to the prototype 09090A and give 141417 · 26262B · 34343C · F5F5F4 · D4D4D8 · A3A3A8 · 6B6B72
 SHADES_DARK = {"card": .045, "line": .12, "line_2": .18, "text": .96, "body": .82,
                "muted": .63, "faint": .40}
 SHADES_LIGHT = {"card": -.6, "line": .11, "line_2": .17, "text": .86, "body": .76,
-                "muted": .58, "faint": .44}       # card ติดลบ = ขาวกว่าพื้น (การ์ดลอยบนพื้นสีครีม/เทา)
+                "muted": .58, "faint": .44}       # negative card = whiter than the background (card floats on a cream/grey background)
 
 
 # ---------------------------------------------------------------------------
-# สี
+# colors
 # ---------------------------------------------------------------------------
 
 def _rgb(h):
@@ -78,7 +78,7 @@ def contrast(a, b):
 
 
 def mix(a, b, t):
-    """t = สัดส่วนของ b (0..1)"""
+    """t = share of b (0..1)"""
     ca, cb = _rgb(a), _rgb(b)
     return _hex(tuple(x + (y - x) * t for x, y in zip(ca, cb)))
 
@@ -88,9 +88,9 @@ def is_dark(bg):
 
 
 def fit(color, bg, target=4.5):
-    """ปรับความสว่าง (HSL) โดยคงความสด จน contrast กับพื้น ≥ target
-    พื้นเข้ม → ยกให้สว่างขึ้น · พื้นสว่าง → กดให้เข้มลง
-    (ผสมขาว/ดำตรง ๆ จะได้สีซีดหรือขุ่น เช่น แดงกลายเป็นชมพู)"""
+    """Adjust brightness (HSL) while keeping saturation, until contrast with the background ≥ target
+    dark background → make it lighter · light background → make it darker
+    (mixing straight with white/black gives pale or muddy colors, e.g. red turns pink)"""
     import colorsys
     r, g, b = (v / 255 for v in _rgb(color))
     h, l, s = colorsys.rgb_to_hls(r, g, b)
@@ -103,8 +103,8 @@ def fit(color, bg, target=4.5):
 
 
 def make_theme(accent, bg="09090A", **override):
-    """ชุดสีทั้งเด็คจากสีพื้นกับสีหลักของโปรเจกต์
-    override = ค่าที่โปรเจกต์กำหนดไว้แล้ว เช่น text="1B2430" ใช้แทนค่าที่คำนวณ"""
+    """The deck's whole palette from the project background and main color
+    override = values the project already fixed, e.g. text="1B2430" replaces the computed value"""
     accent, bg = accent.lstrip("#").upper(), bg.lstrip("#").upper()
     dark = is_dark(bg)
     t = {"bg": bg, "dark": dark}
@@ -113,12 +113,12 @@ def make_theme(accent, bg="09090A", **override):
             t[k] = mix(bg, "FFFFFF", v)
         else:
             t[k] = mix(bg, "FFFFFF", -v) if v < 0 else mix(bg, "0E1116", v)
-    # กันพื้นสีจัด: ตัวหนังสือรองต้องยังอ่านออก
+    # guard against saturated backgrounds: secondary text must stay readable
     t["muted"] = fit(t["muted"], bg, 4.5)
     t["faint"] = fit(t["faint"], bg, 3.0)
     t["accent"] = accent
     t["accent_hi"] = fit(accent, bg, 5.0 if dark else 4.5)
-    t["accent_card"] = mix(t["card"], accent, .16)        # พื้นการ์ดที่ต้องเน้น
+    t["accent_card"] = mix(t["card"], accent, .16)        # card background that needs emphasis
     t["accent_line"] = mix(t["card"], accent, .55)
     t["on_accent"] = "FFFFFF" if contrast("FFFFFF", accent) >= 3 else "111111"
     t.update({k: v.lstrip("#").upper() for k, v in override.items()})
@@ -126,12 +126,12 @@ def make_theme(accent, bg="09090A", **override):
 
 
 # ---------------------------------------------------------------------------
-# ตัวช่วยระดับ shape
+# shape-level helpers
 # ---------------------------------------------------------------------------
 
 def _set_fonts(run, face):
-    """ตั้งฟอนต์ให้ครบ latin · ea · cs — ภาษาไทยใน PowerPoint อ่านจาก cs (complex script)
-    ถ้าตั้งแค่ latin สระไทยจะไปใช้ฟอนต์อื่นแบบเงียบ ๆ"""
+    """Set the font for latin · ea · cs — Thai in PowerPoint is read from cs (complex script)
+    if only latin is set, Thai vowels silently use another font"""
     rpr = run._r.get_or_add_rPr()
     for tag in ("a:latin", "a:ea", "a:cs"):
         el = rpr.find(qn(tag))
@@ -144,9 +144,9 @@ def _set_fonts(run, face):
 class StageDeck:
     def __init__(self, accent="2A78D6", bg="09090A", project="", template=None,
                  head_font=HEAD_FONT, body_font=BODY_FONT, block=False, **colors):
-        """accent / bg = สีหลักกับสีพื้นจากดีไซน์ของโปรเจกต์ · head_font / body_font ใช้ของโปรเจกต์ได้
-        block=True = ปกและหน้าคั่นบทเป็นพื้นสีหลักทึบเต็มแผ่น (เด็คสดใส · presentation-design references/deck-theme.md)
-        colors = สีที่โปรเจกต์กำหนดไว้แล้ว เช่น text="1B2430" ทับค่าที่คำนวณ"""
+        """accent / bg = main color and background from the project design · head_font / body_font can use the project's own
+        block=True = cover and section pages get a solid full-slide main-color background (bright deck · presentation-design references/deck-theme.md)
+        colors = colors the project already fixed, e.g. text="1B2430" overrides the computed value"""
         self.t = make_theme(accent, bg, **colors)
         self.block = block
         self.project = project
@@ -155,7 +155,7 @@ class StageDeck:
         self.prs.slide_width, self.prs.slide_height = W, H
         self.blank = self.prs.slide_layouts[6]
 
-    # -- พื้นฐาน ------------------------------------------------------------
+    # -- basics ------------------------------------------------------------
     def _c(self, key):
         return RGBColor.from_string(self.t.get(key, key))
 
@@ -191,8 +191,8 @@ class StageDeck:
 
     def _text(self, s, x, y, w, h, parts, size=18, color="body", bold=False, head=False,
               align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP, spacing=1.25, space_after=0):
-        """parts = ข้อความธรรมดา · หรือ list ของย่อหน้า ซึ่งแต่ละย่อหน้าเป็น str
-        หรือ list ของ (ข้อความ, {"color","bold","size","head"})"""
+        """parts = plain text · or a list of paragraphs, each a str
+        or a list of (text, {"color","bold","size","head"})"""
         box = s.shapes.add_textbox(x, y, w, h)
         tf = box.text_frame
         tf.word_wrap = True
@@ -223,9 +223,9 @@ class StageDeck:
             pic.left = int(x + (max_w - pic.width) / 2)
         return pic
 
-    # -- ส่วนที่ทุกแผ่นมี -----------------------------------------------------
+    # -- parts every slide has -----------------------------------------------------
     def _frame(self, kicker, title, subtitle=None):
-        """ป้ายหมวด (สี่เหลี่ยมสีหลัก + ชื่อหมวด) · หัวสไลด์ · ท้ายกระดาษ · เลขหน้า"""
+        """Category label (main-color square + category name) · slide title · footer · page number"""
         s = self._slide()
         self._rect(s, M, Cm(1.57), Cm(0.30), Cm(0.30), fill="accent")
         self._text(s, M + Cm(0.61), Cm(1.32), Cm(20), Cm(0.76), kicker, 12, "muted",
@@ -246,20 +246,20 @@ class StageDeck:
 
     @contextmanager
     def _on_accent(self):
-        """block=True: ปกและหน้าคั่นบทเป็นพื้นสีหลักทึบ · ตัวอักษรทุกชิ้นบนหน้านั้นใช้สีเดียวที่อ่านได้บนสีหลัก"""
+        """block=True: cover and section pages have a solid main-color background · every text piece on that page uses the one color readable on the main color"""
         if not self.block:
             yield
             return
         saved, a = self.t, self.t["accent"]
         on = next((c for c in ("FFFFFF", "1D1F24", "000000") if contrast(c, a) >= 4.5),
-                  max(("FFFFFF", "000000"), key=lambda c: contrast(c, a)))  # ชุดเดียวกับ build_deck.py on_colour()
+                  max(("FFFFFF", "000000"), key=lambda c: contrast(c, a)))  # same set as build_deck.py on_colour()
         self.t = dict(saved, bg=a, dark=is_dark(a), text=on, accent_hi=on, muted=on, faint=on, accent=on)
         try:
             yield
         finally:
             self.t = saved
 
-    # -- ประเภทสไลด์ ----------------------------------------------------------
+    # -- slide types ----------------------------------------------------------
     def cover(self, *args, **kwargs):
         with self._on_accent():
             return self._cover(*args, **kwargs)
@@ -269,9 +269,9 @@ class StageDeck:
             return self._section(*args, **kwargs)
 
     def _cover(self, title, lines=(), meta=None, logo=None, mark=None):
-        """ปก — lines[0] สีขาว · lines[1] สีหลัก (ประโยคที่อยากให้จำ)
-        logo = โลโก้แนวนอนมุมซ้ายบน · mark = สัญลักษณ์แบรนด์ ใหญ่ จางทางขวา
-        ไม่มี mark → วงแหวนเรขาคณิตจาง ๆ แทน"""
+        """Cover — lines[0] white · lines[1] main color (the sentence to remember)
+        logo = horizontal logo at top left · mark = brand symbol, large, faded on the right
+        no mark → a faint geometric ring instead"""
         s = self._slide()
         if mark:
             pic = self._picture(s, mark, Cm(18.8), Cm(1.4), Cm(16.3), Cm(16.3), center=False)
@@ -297,7 +297,7 @@ class StageDeck:
         return s
 
     def _section(self, number, title, note=None):
-        """คั่นบท — เลขใหญ่สีหลัก + ชื่อบท"""
+        """Section break — big main-color number + section title"""
         s = self._slide()
         self._text(s, M, Cm(5.2), Cm(8), Cm(3.4), f"{number:02d}" if isinstance(number, int)
                    else number, 72, "accent_hi", bold=True, head=True, spacing=1.0)
@@ -309,7 +309,7 @@ class StageDeck:
         return s
 
     def figure(self, kicker, title, image, caption=None, subtitle=None):
-        """รูปเต็มแผ่น — รูปจาก diagram-figures ที่เรนเดอร์ด้วยสีพื้นเดียวกับเด็ค (#accent=..&bg=..)"""
+        """Full-slide picture — a picture from diagram-figures rendered with the same background as the deck (#accent=..&bg=..)"""
         s, top = self._frame(kicker, title, subtitle)
         bottom = Cm(16.0) if caption else Cm(17.0)
         y0 = top - Cm(0.4)
@@ -319,8 +319,8 @@ class StageDeck:
         return s
 
     def compare(self, kicker, title, headers, rows, widths=(1, 1.85, 1.95), subtitle=None):
-        """ตารางเปรียบเทียบแบบเส้นคั่นแถว — คอลัมน์ 1 เทา · 2 หนาขาว · 3 เนื้อความ
-        ไม่เกิน 5 แถว 3–4 คอลัมน์"""
+        """Comparison table with row separators — column 1 grey · 2 bold white · 3 body text
+        at most 5 rows, 3–4 columns"""
         s, top = self._frame(kicker, title, subtitle)
         unit = CW / sum(widths)
         xs, x = [], M
@@ -343,7 +343,7 @@ class StageDeck:
         return s
 
     def stats(self, kicker, title, items, subtitle=None):
-        """ตัวเลข 2–4 ช่อง คั่นด้วยเส้นตั้ง
+        """2–4 number cells separated by vertical lines
         items = [{"value":"10/10","label":"คำถามทดสอบ","sub":"2.7 วินาที",
                   "example":"ตัวอย่าง Q10","qa":[("ถาม","..."),("ตอบ","...")],"note":"อ้างอิง KB-03"}]"""
         s, top = self._frame(kicker, title, subtitle)
@@ -376,7 +376,7 @@ class StageDeck:
         return s
 
     def steps(self, kicker, title, rows, example_head=None, note=None, subtitle=None):
-        """ขั้นตอนแบบมีเลขลำดับ — rows = [(ชื่อขั้น, ทำอะไร, ตัวอย่างหรือ None)] ไม่เกิน 6 ขั้น"""
+        """Numbered steps — rows = [(step name, what to do, example or None)] at most 6 steps"""
         s, top = self._frame(kicker, title, subtitle)
         has_ex = any(len(r) > 2 and r[2] for r in rows)
         xn, xname, xdesc, xex = M, M + Cm(1.5), M + Cm(10.6), M + Cm(22.9)
@@ -405,8 +405,8 @@ class StageDeck:
 
     def points(self, kicker, title, points, image=None, caption=None, side=None, side_caption=None,
                subtitle=None):
-        """ภาพซ้าย + ใจความ 3–5 ข้อ (ขีดสีหลักนำหน้า) · side = ภาพเล็กขวา เช่น QR
-        points = [("ใจความหนา", "คำขยาย"), ...]"""
+        """Picture on the left + 3–5 key points (main-color dash first) · side = small picture on the right, e.g. QR
+        points = [("bold key point", "detail"), ...]"""
         s, top = self._frame(kicker, title, subtitle)
         x = M
         if image:
@@ -430,7 +430,7 @@ class StageDeck:
         return s
 
     def statement(self, kicker, text, sub=None):
-        """ข้อความเดียวกลางแผ่น — สิ่งที่ขอ · ข้อสรุป · คำพูดลูกค้า"""
+        """One statement in the middle of the slide — an ask · a conclusion · a customer quote"""
         s, _ = self._frame(kicker, "")
         self._text(s, M + Cm(2), Cm(6.0), CW - Cm(4), Cm(4.5), text, 36, "text", bold=True,
                    head=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, spacing=1.2)
@@ -445,7 +445,7 @@ class StageDeck:
 
 
 def self_test():
-    """python brandkit_stage.py --self-test — ตรวจสูตรสี แล้วสร้างเด็คเล็ก ๆ ครบชนิดสไลด์ (ไม่ต้องมีฟอนต์ในเครื่อง)"""
+    """python brandkit_stage.py --self-test — check the color formulas, then build a small deck with every slide type (no fonts needed on the machine)"""
     import os
     import struct
     import tempfile
@@ -456,7 +456,7 @@ def self_test():
         assert t["dark"] == is_dark(bg)
         assert contrast(t["muted"], bg) >= 4.4, (accent, bg, t["muted"], contrast(t["muted"], bg))
         assert contrast(t["accent_hi"], bg) >= 4.4, (accent, bg, t["accent_hi"])
-    assert make_theme("2A78D6", text="112233")["text"] == "112233"       # override ชนะค่าที่คำนวณ
+    assert make_theme("2A78D6", text="112233")["text"] == "112233"       # override wins over the computed value
 
     with tempfile.TemporaryDirectory() as tmp:
         png = os.path.join(tmp, "dot.png")
@@ -481,22 +481,22 @@ def self_test():
         assert len(back.slides) == 8, len(back.slides)
         first = " ".join(s.text_frame.text for s in back.slides[0].shapes if s.has_text_frame)
         assert "ชื่อโปรเจกต์" in first and "บรรทัด 2" in first, first
-        assert any(s.shape_type == 13 for s in back.slides[2].shapes), "ไม่มีรูปบนสไลด์ผัง"
+        assert any(s.shape_type == 13 for s in back.slides[2].shapes), "no picture on the diagram slide"
         assert "เทียบ" in " ".join(s.text_frame.text for s in back.slides[3].shapes if s.has_text_frame)
         bright = StageDeck(accent="E4572E", bg="FFFFFF", block=True)
         bright.cover("ปก", ["บรรทัด"])
         bright.section(1, "ส่วน")
         bright.statement("หมวด", "เนื้อหา")
         fill = lambda s: str(s.background.fill.fore_color.rgb)
-        assert [fill(s) for s in bright.prs.slides] == ["E4572E", "E4572E", "FFFFFF"], "block: ปกและคั่นบทต้องเป็นสีหลักทึบ"
-        assert bright.t["bg"] == "FFFFFF", "block: ธีมต้องคืนค่าหลังทำปก"
+        assert [fill(s) for s in bright.prs.slides] == ["E4572E", "E4572E", "FFFFFF"], "block: cover and section must be solid main color"
+        assert bright.t["bg"] == "FFFFFF", "block: theme must be restored after the cover"
         title = next(s for s in bright.prs.slides[0].shapes if s.has_text_frame and s.text_frame.text == "ปก")
         ink = str(title.text_frame.paragraphs[0].runs[0].font.color.rgb)
-        assert contrast(ink, "E4572E") >= 4.5, ("block: ตัวอักษรบนสีหลักต้องได้ 4.5:1", ink)
+        assert contrast(ink, "E4572E") >= 4.5, ("block: text on main color must reach 4.5:1", ink)
         for a in ("0E8F86", "E8344E", "2A78D6", "D9534F", "FFD166", "7B2CBF"):
             deck = StageDeck(accent=a, bg="FFFFFF", block=True)
             with deck._on_accent():
-                assert contrast(deck.t["text"], a) >= 4.5, ("block: ตัวอักษรบนสีหลักต้องได้ 4.5:1", a, deck.t["text"])
+                assert contrast(deck.t["text"], a) >= 4.5, ("block: text on main color must reach 4.5:1", a, deck.t["text"])
     print("self-test ok")
 
 
@@ -505,4 +505,4 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         self_test()
     else:
-        print("ใช้: python brandkit_stage.py --self-test   (ไลบรารีนี้ import ใช้ — ดูตัวอย่างที่ example_stage.py)")
+        print("Usage: python brandkit_stage.py --self-test   (this library is imported — see the example in example_stage.py)")

@@ -37,7 +37,7 @@ Let the script compute instead of reading by eye (once per job; thresholds in [`
 python scripts/print_check.py pdf งาน.pdf --bleed-mm 3     # ระยะตัดตกทุกหน้า + ฟอนต์ฝัง (ต้องมี poppler)
 python scripts/print_check.py ppi --px 1200 --mm 100       # 304.8 ppi · ไวนิลใส่ --kind vinyl [--min-ppi 150]
 python scripts/print_check.py ink 80 70 60 90              # หมึกรวม C+M+Y+K ไม่เกิน 300%
-python scripts/print_check.py --self-test                  # 3 มม. = 8.50 pt · 1200 px ที่ 100 มม. = 304.8 ppi · 8/8
+python scripts/print_check.py --self-test                  # 3 mm = 8.50 pt · 1200 px at 100 mm = 304.8 ppi · 8/8
 ```
 Passing still means you must ask the shop and ask for a proof. With no poppler the script says how to install it; `ppi` and `ink` work right away. The color mode of images inside a PDF: Acrobat Preflight or have the shop check.
 

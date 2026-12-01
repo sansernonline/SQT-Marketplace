@@ -1,5 +1,5 @@
-// เลือกหลายอย่างภายใต้งบ: ไม่เกิน 20 รายการลองทุกชุด ได้ชุดดีสุดจริงและชุดรองลงมา · มากกว่านั้นใช้ greedy ตามค่าที่ได้ต่อต้นทุน
-// max_items (ไม่บังคับ) = เลือกได้ไม่เกินกี่รายการ นับรวมรายการบังคับ · groups { ชื่อ: เพดานต้นทุน } + item.group = ต้นทุนรวมในกลุ่มห้ามเกินเพดาน
+// Pick several under a budget: up to 20 items try every set (true best and runner-up) · more than that uses greedy by value per cost
+// max_items (optional) = most items you may pick, counting must items · groups { name: cost cap } + item.group = total cost in a group must stay under its cap
 import { num, list, unique } from "./check.mjs";
 
 const EXACT_MAX = 20;
@@ -11,13 +11,13 @@ export function knapsack({ budget, items, max_items = Infinity, groups = {} }) {
   for (const it of items) {
     num(it.cost, `${it.name}: cost`, { above: 0 });
     num(it.value, `${it.name}: value`, { min: 0 });
-    if (it.group !== undefined && !(it.group in groups)) throw new Error(`${it.name}: group "${it.group}" ไม่มีใน groups`);
+    if (it.group !== undefined && !(it.group in groups)) throw new Error(`${it.name}: group "${it.group}" is not in groups`);
   }
   for (const [g, cap] of Object.entries(groups)) num(cap, `groups.${g}`, { above: 0 });
   const ranked = items.map((it) => ({ ...it, ratio: it.value / it.cost })).sort((a, b) => b.ratio - a.ratio);
   const fits = makeFits(budget, max_items, groups);
   const must = ranked.filter((it) => it.must);
-  if (!fits(must)) throw new Error("รายการบังคับรวมกันเกินงบ เพดานกลุ่ม หรือ max_items");
+  if (!fits(must)) throw new Error("The must items together exceed the budget, a group cap, or max_items");
   const free = ranked.filter((it) => !it.must);
   const exact = free.length <= EXACT_MAX;
   const [best, runnerUp] = exact ? bestTwo(must, free, fits) : [greedy(must, free, fits), null];
@@ -41,7 +41,7 @@ function makeFits(budget, maxItems, groups) {
   };
 }
 
-// ลองทุกชุด เก็บ 2 อันดับแรก (ค่ามากกว่าชนะ · ค่าเท่ากันต้นทุนน้อยกว่าชนะ)
+// Try every set, keep the top 2 (higher value wins · equal value: lower cost wins)
 function bestTwo(must, free, fits) {
   const better = (a, b) => !b || a.value > b.value || (a.value === b.value && a.cost < b.cost);
   let first = null, second = null;
@@ -55,7 +55,7 @@ function bestTwo(must, free, fits) {
   return [first.set, second?.set ?? null];
 }
 
-// greedy ตามอัตราส่วนอาจแย่มากเมื่อชิ้นใหญ่ชิ้นเดียวคุ้มกว่า จึงเทียบกับชิ้นเดียวที่ค่าสูงสุดด้วย (ได้อย่างน้อยครึ่งของคำตอบดีสุด)
+// Ratio greedy can be very poor when one large item pays better, so also compare with the single highest-value item (gets at least half of the best answer)
 function greedy(must, free, fits) {
   const picked = [...must];
   for (const it of free) if (fits([...picked, it])) picked.push(it);

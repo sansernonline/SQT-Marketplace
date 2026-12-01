@@ -1,8 +1,8 @@
-// เทียบเป็นคู่ → คะแนนความแข็งแบบ Bradley-Terry · ทุกคู่ควรตัดสิน 2 ครั้งสลับตำแหน่ง เพราะ LLM ที่เป็นผู้ตรวจเอียงตามตำแหน่ง
-// คู่ที่สลับแล้วตัวที่วางก่อน (หรือหลัง) ชนะทุกครั้ง = เอียงตามตำแหน่ง นับเสมอ (ฝั่งละครึ่ง) · ทุกตัวได้ชนะ 0.5 ครั้งกับตัวกลางสมมติ กันคะแนนเป็นศูนย์
+// Pairwise comparison → Bradley-Terry strength score · judge every pair twice with positions swapped, because an LLM judge leans by position
+// A pair where, after the swap, the one placed first (or last) wins every time = position bias, counted as a tie (half each) · every item gets 0.5 wins against a phantom middle item so no score is zero
 import { list, unique } from "./check.mjs";
 
-// รอบวนหาคะแนน Bradley-Terry · ค่าตั้งเอง ยังไม่ได้วัดว่าน้อยสุดเท่าไรผลจึงนิ่ง · ถ้าสงสัยให้เพิ่มเป็น 2 เท่าแล้วดูว่าอันดับเปลี่ยนไหม
+// Iterations to find the Bradley-Terry score · self-chosen, not measured for the minimum that is stable · if in doubt, double it and see whether the ranking changes
 const ITER = 500;
 const pairKey = (a, b) => [a, b].sort().join("\u0000");
 
@@ -10,9 +10,9 @@ export function pairwise({ items, judgments }) {
   unique(list(items, "items")); list(judgments, "judgments");
   const known = new Set(items);
   for (const j of judgments) {
-    for (const name of [j.first, j.second]) if (!known.has(name)) throw new Error(`ไม่รู้จัก ${name} ใน judgments`);
-    if (j.first === j.second) throw new Error(`เทียบ ${j.first} กับตัวเองไม่ได้`);
-    if (j.winner !== "tie" && j.winner !== j.first && j.winner !== j.second) throw new Error(`winner ต้องเป็น ${j.first} · ${j.second} หรือ tie (ได้ ${j.winner})`);
+    for (const name of [j.first, j.second]) if (!known.has(name)) throw new Error(`unknown ${name} in judgments`);
+    if (j.first === j.second) throw new Error(`cannot compare ${j.first} with itself`);
+    if (j.winner !== "tie" && j.winner !== j.first && j.winner !== j.second) throw new Error(`winner must be ${j.first} · ${j.second} or tie (got ${j.winner})`);
   }
   const byPair = Map.groupBy(judgments, (j) => pairKey(j.first, j.second));
   const wins = new Map(), games = new Map();
@@ -24,7 +24,7 @@ export function pairwise({ items, judgments }) {
   let swapped = 0, biased = 0;
   for (const list of byPair.values()) {
     const bothOrders = new Set(list.map((j) => j.first)).size === 2;
-    // เอียงตามตำแหน่ง = สลับแล้วตัวที่วางก่อนชนะทุกครั้ง (หรือตัวที่วางหลังชนะทุกครั้ง) ไม่ใช่แค่ผลปนกัน
+    // Position bias = after the swap the one placed first wins every time (or the one placed last wins every time), not just mixed results
     const flipped = bothOrders && (list.every((j) => j.winner === j.first) || list.every((j) => j.winner === j.second));
     if (bothOrders) swapped++;
     if (flipped) biased++;
@@ -39,7 +39,7 @@ export function pairwise({ items, judgments }) {
   return { ranked, pairs: byPair.size, swapped, biased, topWin: ranked[1] ? ranked[0].strength / (ranked[0].strength + ranked[1].strength) : 1 };
 }
 
-// MM algorithm (Hunter 2004): p_i ← W_i ÷ Σ_j n_ij/(p_i + p_j) · ตัวกลางสมมติ p = 1 ให้ชนะ 0.5 และแพ้ 0.5 กับทุกตัว
+// MM algorithm (Hunter 2004): p_i ← W_i ÷ Σ_j n_ij/(p_i + p_j) · phantom middle item p = 1 gets 0.5 wins and 0.5 losses against every item
 export function strengths(items, wins, games) {
   let p = Object.fromEntries(items.map((i) => [i, 1]));
   for (let t = 0; t < ITER; t++) {

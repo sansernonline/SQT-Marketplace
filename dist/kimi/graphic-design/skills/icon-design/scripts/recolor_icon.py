@@ -1,12 +1,12 @@
-"""เปลี่ยนสีไอคอน SVG ที่นักออกแบบทำ (เช่น Fluent แบบสี) ให้เป็นเฉดของแบรนด์ โดยคงแสงเงาเดิมไว้
+"""Recolor SVG icons made by a designer (for example Fluent color style) to the brand's hue while keeping the original light and shadow.
 
-  python recolor_icon.py <ไฟล์.svg ...> --hue 35 --out <โฟลเดอร์> [--squeeze 0.5]
-  python recolor_icon.py --hex "#C2461A" ...      (ใช้เฉดของสีนี้แทน --hue)
+  python recolor_icon.py <files.svg ...> --hue 35 --out <folder> [--squeeze 0.5]
+  python recolor_icon.py --hex "#C2461A" ...      (use the hue of this color instead of --hue)
   python recolor_icon.py --self-test
 
-วิธีคิด: แปลงทุกสีในไฟล์เป็น OKLCH แล้วคงความสว่าง (L) และความอิ่ม (C) ไว้ หมุนแค่เฉด (h)
-ให้ค่าเฉลี่ยของไอคอนตรงเฉดแบรนด์ · สีเทา (C ต่ำ) ไม่แตะ · --squeeze บีบเฉดย่อยเข้าหากัน
-(0 = คงความต่างของเฉดเดิมทั้งหมด · 1 = ทุกจุดเป็นเฉดเดียว) · ใช้กับไฟล์ที่ใบอนุญาตให้ดัดแปลงเท่านั้น
+Method: convert every color in the file to OKLCH, keep lightness (L) and chroma (C), and rotate only the hue (h)
+so the icon's average hue matches the brand hue · greys (low C) are not touched · --squeeze pulls the sub-hues together
+(0 = keep all the original hue differences · 1 = every point gets one hue) · use only with files whose license allows modification
 """
 import argparse
 import math
@@ -16,9 +16,9 @@ import tempfile
 from pathlib import Path
 
 HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
-# รูปแบบสีที่สคริปต์ไม่แปลง: hex 3 · 4 · 8 หลัก · rgb() hsl() · ชื่อสี
+# color formats the script does not convert: hex of 3 · 4 · 8 digits · rgb() hsl() · color names
 OTHER = re.compile(r'#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{3,4}\b|\b(?:rgb|hsl)a?\(|(?:fill|stroke|stop-color)[=:]\s*"?(?!none|url|#|currentColor)[a-zA-Z]+')
-GREY = 0.04  # ความอิ่มต่ำกว่านี้ถือเป็นสีเทา
+GREY = 0.04  # chroma below this counts as grey
 
 
 def to_oklch(hex_):
@@ -48,7 +48,7 @@ def to_hex(L, C, h):
 
 
 def mean_hue(colors):
-    """เฉดเฉลี่ยแบบวงกลม ถ่วงด้วยความอิ่ม · ไม่มีสีสดคืน None"""
+    """Circular mean hue weighted by chroma · None if there is no vivid color"""
     vivid = [to_oklch(c) for c in colors if to_oklch(c)[1] > GREY]
     if not vivid:
         return None
@@ -76,15 +76,15 @@ def self_test():
     svg = '<svg><stop stop-color="#ff921f"/><stop stop-color="#eb4824"/><path fill="#808080"/></svg>'
     out = recolor(svg, 250)
     hues = [to_oklch(c)[2] for c in HEX.findall(out)[:2]]
-    ok.append(("เฉดใหม่อยู่ใกล้ 250", all(abs(((h - 250 + 180) % 360) - 180) < 20 for h in hues)))
-    ok.append(("สีเทาไม่ถูกแตะ", "#808080" in out))
+    ok.append(("new hue is near 250", all(abs(((h - 250 + 180) % 360) - 180) < 20 for h in hues)))
+    ok.append(("grey is not touched", "#808080" in out))
     L0 = [round(to_oklch(c)[0], 2) for c in HEX.findall(svg)[:2]]
     L1 = [round(to_oklch(c)[0], 2) for c in HEX.findall(out)[:2]]
-    ok.append(("ความสว่างคงเดิม (คลาดไม่เกิน 0.05)", all(abs(a - b) <= 0.05 for a, b in zip(L0, L1))))
-    ok.append(("ไฟล์ไม่มีสีสดคืนเดิม", recolor('<svg fill="#777777"/>', 30) == '<svg fill="#777777"/>'))
-    ok.append(("แปลงไปกลับได้สีเดิม", to_hex(*to_oklch("#3a7bd5")) == "#3a7bd5"))
+    ok.append(("lightness unchanged (drift at most 0.05)", all(abs(a - b) <= 0.05 for a, b in zip(L0, L1))))
+    ok.append(("file with no vivid color is returned unchanged", recolor('<svg fill="#777777"/>', 30) == '<svg fill="#777777"/>'))
+    ok.append(("round trip returns the original color", to_hex(*to_oklch("#3a7bd5")) == "#3a7bd5"))
     for name, passed in ok:
-        print(f"  {'ผ่าน' if passed else 'ล้ม'} {name}")
+        print(f"  {'ผ่าน' if passed else 'fail'} {name}")
     n = sum(p for _, p in ok)
     print(f"\nself-test {n}/{len(ok)} ผ่าน")
     return n == len(ok)
@@ -103,24 +103,24 @@ def main():
         sys.exit(0 if self_test() else 1)
     if a.hex:
         if not HEX.fullmatch(a.hex):
-            ap.error("--hex ต้องเป็นสี hex 6 หลัก เช่น #C2461A")
+            ap.error("--hex must be a 6-digit hex color such as #C2461A")
         a.hue = to_oklch(a.hex)[2]
     if a.hue is None or not a.files or not math.isfinite(a.hue):
-        ap.error("ต้องมีไฟล์ SVG และ --hue (ตัวเลข) หรือ --hex")
+        ap.error("need SVG files and --hue (a number) or --hex")
     missing = [str(f) for f in a.files if not f.is_file()]
     if missing:
-        ap.error(f"ไม่พบไฟล์: {', '.join(missing)}")
+        ap.error(f"files not found: {', '.join(missing)}")
     if not 0 <= a.squeeze <= 1:
-        ap.error("--squeeze ต้องอยู่ระหว่าง 0 ถึง 1")
+        ap.error("--squeeze must be between 0 and 1")
     a.out.mkdir(parents=True, exist_ok=True)
     for f in a.files:
         svg = f.read_text(encoding="utf-8")
         if OTHER.search(svg):
-            print(f"เตือน {f.name}: มีสีแบบอื่นนอกจาก #rrggbb ส่วนนั้นไม่ถูกเปลี่ยน")
+            print(f"warning {f.name}: has colors in formats other than #rrggbb, those parts are not changed")
         if mean_hue(set(HEX.findall(svg))) is None:
-            print(f"เตือน {f.name}: ไม่มีสีสดให้เปลี่ยน")
+            print(f"warning {f.name}: no vivid color to change")
         (a.out / f.name).write_text(recolor(svg, a.hue, a.squeeze), encoding="utf-8")
-    print(f"เปลี่ยนสี {len(a.files)} ไฟล์เป็นเฉด {a.hue:.0f} ลง {a.out} · เปิดภาพดูเองทุกครั้ง แล้วรัน icon_check.py")
+    print(f"recolored {len(a.files)} files to hue {a.hue:.0f} into {a.out} · always open the images yourself, then run icon_check.py")
 
 
 if __name__ == "__main__":

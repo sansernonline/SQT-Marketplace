@@ -21,23 +21,23 @@ const MC_SEED = 42;
 
 const num = (v, label, { min = 0, strict = false } = {}) => {
   if (typeof v !== 'number' || !Number.isFinite(v) || (strict ? v <= min : v < min))
-    throw new Error(`ช่อง ${label} ต้องเป็นตัวเลข${strict ? 'มากกว่า' : 'ตั้งแต่'} ${min} (ได้ ${JSON.stringify(v)})`);
+    throw new Error(`field ${label} must be a number ${strict ? 'greater than' : 'at least'} ${min} (got ${JSON.stringify(v)})`);
 };
 
-// Throws a Thai message naming the bad field; returns the input with defaults filled.
+// Throws an error naming the bad field; returns the input with defaults filled.
 export function validate(input) {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('ไฟล์ต้องเป็นอ็อบเจกต์ JSON');
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('the file must be a JSON object');
   const x = { inflationPct: DEFAULT_INFLATION, assets: [], year: new Date().getFullYear() + 543, ...input };
-  num(x.age, 'age (อายุตอนนี้)');
-  num(x.retireAge, 'retireAge (อายุเกษียณ)');
-  num(x.planToAge, 'planToAge (วางแผนถึงอายุ เช่น 85-90)');
-  if (x.retireAge < x.age) throw new Error(`ช่อง retireAge (${x.retireAge}) น้อยกว่า age (${x.age}) · เกษียณแล้วให้ใส่ retireAge เท่ากับ age`);
-  if (x.planToAge <= x.retireAge) throw new Error(`ช่อง planToAge (${x.planToAge}) ต้องมากกว่า retireAge (${x.retireAge})`);
-  num(x.spendMonthly, 'spendMonthly (ค่าใช้จ่ายต่อเดือนวันนี้)', { strict: true });
-  num(x.inflationPct, 'inflationPct (% ต่อปี เช่น 3)');
-  num(x.returnPct, 'returnPct (% ต่อปีของเงินออมใหม่ เช่น 6)');
-  num(x.year, 'year (ปี พ.ศ. ปัจจุบัน)', { min: 2500 });
-  if (!Array.isArray(x.assets)) throw new Error('ช่อง assets ต้องเป็นรายการ [{ "name", "balance", "monthly", "returnPct" }]');
+  num(x.age, 'age (current age)');
+  num(x.retireAge, 'retireAge (retirement age)');
+  num(x.planToAge, 'planToAge (age to plan to, e.g. 85-90)');
+  if (x.retireAge < x.age) throw new Error(`field retireAge (${x.retireAge}) is less than age (${x.age}) · if already retired, set retireAge equal to age`);
+  if (x.planToAge <= x.retireAge) throw new Error(`field planToAge (${x.planToAge}) must be greater than retireAge (${x.retireAge})`);
+  num(x.spendMonthly, 'spendMonthly (monthly spending today)', { strict: true });
+  num(x.inflationPct, 'inflationPct (% per year, e.g. 3)');
+  num(x.returnPct, 'returnPct (% per year on new savings, e.g. 6)');
+  num(x.year, 'year (current Buddhist Era year)', { min: 2500 });
+  if (!Array.isArray(x.assets)) throw new Error('field assets must be a list [{ "name", "balance", "monthly", "returnPct" }]');
   x.assets = x.assets.map((a, i) => {
     const n = a?.name ?? `ก้อนที่ ${i + 1}`;
     const out = { balance: 0, monthly: 0, ...a, name: n };
@@ -48,10 +48,10 @@ export function validate(input) {
   });
   if (x.sso !== undefined) {
     x.sso = { monthsPerYear: 12, ...x.sso };
-    num(x.sso.monthsNow, 'sso.monthsNow (เดือนที่ส่งประกันสังคมแล้ว)');
-    num(x.sso.monthsPerYear, 'sso.monthsPerYear (เดือนที่จะส่งต่อปี ปกติ 12 · หยุดส่งใส่ 0)');
-    if (x.sso.monthsPerYear > 12) throw new Error(`ช่อง sso.monthsPerYear ต้องไม่เกิน 12 (ได้ ${x.sso.monthsPerYear})`);
-    if (x.sso.avgWage !== undefined) num(x.sso.avgWage, 'sso.avgWage (ค่าจ้างเฉลี่ย 60 เดือนสุดท้าย)', { strict: true });
+    num(x.sso.monthsNow, 'sso.monthsNow (months of social security paid so far)');
+    num(x.sso.monthsPerYear, 'sso.monthsPerYear (months paid per year, normally 12 · 0 if stopping)');
+    if (x.sso.monthsPerYear > 12) throw new Error(`field sso.monthsPerYear must be at most 12 (got ${x.sso.monthsPerYear})`);
+    if (x.sso.avgWage !== undefined) num(x.sso.avgWage, 'sso.avgWage (average wage over the last 60 months)', { strict: true });
   }
   x.levers = { ...DEFAULT_LEVERS, ...x.levers };
   num(x.levers.retireLaterYears, 'levers.retireLaterYears', { strict: true });
@@ -127,17 +127,17 @@ const rng = (seed) => () => {
 const normal = (rand) => { let u = 0; while (u === 0) u = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand()); };
 
 export function validateMc(x) {
-  if (!x.mc || typeof x.mc !== 'object') throw new Error('โหมด --mc ต้องมีช่อง mc เช่น "mc": { "sdPct": 10 } · sdPct คือความผันผวนต่อปีของพอร์ตเป็น % ที่ผู้ใช้หาเอง');
+  if (!x.mc || typeof x.mc !== 'object') throw new Error('--mc mode needs an mc field, e.g. "mc": { "sdPct": 10 } · sdPct is the portfolio volatility per year in %, which the user must find');
   const m = { returnPct: x.returnPct, inflationSdPct: 0, runs: MC_RUNS, seed: MC_SEED, ...x.mc };
-  if (m.sdPct === undefined) throw new Error('ช่อง mc.sdPct หายไป · ใส่ความผันผวนต่อปีของพอร์ต (%) เอง เช่นจากส่วนเบี่ยงเบนมาตรฐานใน factsheet ของกองที่ถือ · plugin ไม่มีค่าตั้งต้นเพราะยังไม่มีแหล่งไทยที่ตรวจแล้ว');
-  num(m.sdPct, 'mc.sdPct (ความผันผวนต่อปีของพอร์ต %)');
-  num(m.returnPct, 'mc.returnPct (ผลตอบแทนเฉลี่ยต่อปีก่อนเกษียณ %)', { min: -100 });
+  if (m.sdPct === undefined) throw new Error('field mc.sdPct is missing · enter the portfolio volatility per year (%) yourself, e.g. the standard deviation in the factsheet of the fund held · the plugin has no default because no Thai source has been checked');
+  num(m.sdPct, 'mc.sdPct (portfolio volatility per year %)');
+  num(m.returnPct, 'mc.returnPct (average return per year before retirement %)', { min: -100 });
   m.retiredReturnPct ??= m.returnPct;
-  num(m.retiredReturnPct, 'mc.retiredReturnPct (ผลตอบแทนเฉลี่ยต่อปีหลังเกษียณ %)', { min: -100 });
-  num(m.inflationSdPct, 'mc.inflationSdPct (ความผันผวนของเงินเฟ้อ %)');
-  num(m.runs, 'mc.runs (จำนวนรอบ)', { min: 100 });
+  num(m.retiredReturnPct, 'mc.retiredReturnPct (average return per year after retirement %)', { min: -100 });
+  num(m.inflationSdPct, 'mc.inflationSdPct (inflation volatility %)');
+  num(m.runs, 'mc.runs (number of runs)', { min: 100 });
   num(m.seed, 'mc.seed');
-  if (m.monthlySaving !== undefined) num(m.monthlySaving, 'mc.monthlySaving (เงินออมเพิ่มต่อเดือน)');
+  if (m.monthlySaving !== undefined) num(m.monthlySaving, 'mc.monthlySaving (extra savings per month)');
   m.runs = Math.floor(m.runs);
   return m;
 }
@@ -256,89 +256,89 @@ export function report(r) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const near = (a, b, tol) => Math.abs(a - b) <= tol;
   // SKILL.md worked example
   const ex = { age: 35, retireAge: 60, planToAge: 85, spendMonthly: 30000, returnPct: 6, year: 2569, sso: { monthsNow: 0 }, assets: [{ name: 'PVD', monthly: 4000, returnPct: 5 }] };
   let r = plan(ex).base;
-  t('ค่าใช้จ่าย 753,760 / ปี', near(r.spendYear, 753760, 1));
-  t('เงินที่ต้องมี 18,844,000', near(r.needed, 18844000, 500));
-  t('บำนาญ 35% × 23,000 = 8,050 รวม 2,415,000', r.pension.pct === 35 && near(r.pension.monthly, 8050, 0.001) && near(r.pension.total, 2415000, 0.01));
+  t('spending 753,760 / year', near(r.spendYear, 753760, 1));
+  t('needed 18,844,000', near(r.needed, 18844000, 500));
+  t('pension 35% × 23,000 = 8,050, total 2,415,000', r.pension.pct === 35 && near(r.pension.monthly, 8050, 0.001) && near(r.pension.total, 2415000, 0.01));
   t('PVD 2,382,039', near(r.assetsFV, 2382039, 1));
-  t('ส่วนที่ขาด 14,047,000', near(r.gap, 14047000, 500));
-  t('ตัวคูณ 693.0', near(r.factor, 693.0, 0.05));
-  t('ออม 20,270 / เดือน', near(r.monthly, 20270, 1));
+  t('gap 14,047,000', near(r.gap, 14047000, 500));
+  t('factor 693.0', near(r.factor, 693.0, 0.05));
+  t('saving 20,270 / month', near(r.monthly, 20270, 1));
   // 0 years to retirement: no division by zero, says there is no time left
   r = plan({ ...ex, age: 60 }).base;
-  t('0 ปีถึงเกษียณ', r.years === 0 && r.monthly === null && r.gap > 0 && near(r.spendYear, 360000, 0.01));
-  t('0 ปี รายงานไม่พัง', report(plan({ ...ex, age: 60 })).includes('ไม่มีเวลาออมแล้ว'));
+  t('0 years to retirement', r.years === 0 && r.monthly === null && r.gap > 0 && near(r.spendYear, 360000, 0.01));
+  t('0 years: report does not break', report(plan({ ...ex, age: 60 })).includes('ไม่มีเวลาออมแล้ว'));
   // 0% return: factor = months
   r = plan({ ...ex, returnPct: 0, assets: [{ name: 'PVD', monthly: 4000, returnPct: 0 }] }).base;
-  t('ผลตอบแทน 0% ตัวคูณ = 300', r.factor === 300 && near(r.assetsFV, 1200000, 0.01) && near(r.monthly, r.gap / 300, 0.001));
+  t('return 0%: factor = 300', r.factor === 300 && near(r.assetsFV, 1200000, 0.01) && near(r.monthly, r.gap / 300, 0.001));
   // pension rule edges (SKILL.md line 31)
-  t('179 เดือน = 0', pensionPct(179) === 0);
-  t('180 เดือน = 20%', pensionPct(180) === 20);
-  t('191 เดือน = 20%, 192 = 21.5%', pensionPct(191) === 20 && pensionPct(192) === 21.5);
+  t('179 months = 0', pensionPct(179) === 0);
+  t('180 months = 20%', pensionPct(180) === 20);
+  t('191 months = 20%, 192 = 21.5%', pensionPct(191) === 20 && pensionPct(192) === 21.5);
   // wage ceilings (SKILL.md line 33)
-  t('เพดาน 2568 15,000 · 2571 17,500 · 2572 20,000 · 2575 23,000', ceilingFor(2568) === 15000 && ceilingFor(2571) === 17500 && ceilingFor(2572) === 20000 && ceilingFor(2575) === 23000);
+  t('ceiling 2568 15,000 · 2571 17,500 · 2572 20,000 · 2575 23,000', ceilingFor(2568) === 15000 && ceilingFor(2571) === 17500 && ceilingFor(2572) === 20000 && ceilingFor(2575) === 23000);
   r = plan({ ...ex, sso: { monthsNow: 0, avgWage: 40000 } }).base;
-  t('ค่าจ้างเกินเพดาน ตัดที่เพดาน', r.pension.wage === 23000 && r.warnings.length === 1);
+  t('wage above ceiling is capped at the ceiling', r.pension.wage === 23000 && r.warnings.length === 1);
   // retire before 55: pension paid from 55 only
   r = plan({ ...ex, age: 30, retireAge: 50, sso: { monthsNow: 0 } }).base;
-  t('เกษียณ 50 บำนาญเริ่ม 55', near(r.pension.total, r.pension.monthly * 12 * 30, 0.01));
+  t('retire at 50, pension starts at 55', near(r.pension.total, r.pension.monthly * 12 * 30, 0.01));
   // enough assets: gap 0, saving 0
   r = plan({ ...ex, assets: [{ name: 'มีแล้ว', balance: 20000000, returnPct: 0 }] }).base;
-  t('เงินพอแล้ว ออม 0', r.gap === 0 && r.monthly === 0);
+  t('money already enough: saving 0', r.gap === 0 && r.monthly === 0);
   // levers move the number the right way
   const p = plan(ex);
-  t('เกษียณช้าลงออมน้อยลง', p.levers.later.monthly < p.base.monthly);
-  t('ใช้น้อยลงออมน้อยลง', p.levers.less.monthly < p.base.monthly);
-  t('ช่วงผลตอบแทน 3% มากกว่า 6%', p.range[0].monthly > p.range[2].monthly && near(p.range[2].monthly, 20270, 1));
+  t('retiring later: saving less', p.levers.later.monthly < p.base.monthly);
+  t('spending less: saving less', p.levers.less.monthly < p.base.monthly);
+  t('return range: 3% needs more than 6%', p.range[0].monthly > p.range[2].monthly && near(p.range[2].monthly, 20270, 1));
   // bad input names the field
   const throwsWith = (inp, word) => { try { plan(inp); return false; } catch (e) { return e.message.includes(word); } };
-  t('อายุเกษียณน้อยกว่าอายุ', throwsWith({ ...ex, retireAge: 30 }, 'retireAge'));
-  t('planToAge ไม่เกิน retireAge', throwsWith({ ...ex, planToAge: 60 }, 'planToAge'));
-  t('ไม่มี returnPct', throwsWith({ ...ex, returnPct: undefined }, 'returnPct'));
+  t('retirement age below age', throwsWith({ ...ex, retireAge: 30 }, 'retireAge'));
+  t('planToAge not above retireAge', throwsWith({ ...ex, planToAge: 60 }, 'planToAge'));
+  t('missing returnPct', throwsWith({ ...ex, returnPct: undefined }, 'returnPct'));
   t('spendMonthly 0', throwsWith({ ...ex, spendMonthly: 0 }, 'spendMonthly'));
-  t('assets ค่าผิด', throwsWith({ ...ex, assets: [{ name: 'PVD', monthly: 'x', returnPct: 5 }] }, 'assets[0].monthly'));
-  t('sso.monthsPerYear เกิน 12', throwsWith({ ...ex, sso: { monthsNow: 0, monthsPerYear: 13 } }, 'monthsPerYear'));
+  t('assets bad value', throwsWith({ ...ex, assets: [{ name: 'PVD', monthly: 'x', returnPct: 5 }] }, 'assets[0].monthly'));
+  t('sso.monthsPerYear above 12', throwsWith({ ...ex, sso: { monthsNow: 0, monthsPerYear: 13 } }, 'monthsPerYear'));
   // two-way table: corner cells equal the plan and the single levers
-  t('ตาราง 2 ทาง มุมตรงแผนและคันโยก', p.grid.ages.join() === '60,63,66' && p.grid.spends.join() === '30000,25000,20000'
+  t('2-way grid: corners match plan and levers', p.grid.ages.join() === '60,63,66' && p.grid.spends.join() === '30000,25000,20000'
     && p.grid.monthly[0][0] === p.base.monthly && p.grid.monthly[1][0] === p.levers.later.monthly && p.grid.monthly[0][1] === p.levers.less.monthly
     && p.grid.monthly[2][2] < p.grid.monthly[1][1]);
-  t('ตาราง 2 ทาง ตัดอายุที่เกิน planToAge', plan({ ...ex, planToAge: 64 }).grid.ages.join() === '60,63');
+  t('2-way grid: drops ages beyond planToAge', plan({ ...ex, planToAge: 64 }).grid.ages.join() === '60,63');
   // Monte Carlo. Set 1 (hand-worked): retired at 60, 0% return, 0 volatility, 60,000 a year for 20 years
   const sim = (inp) => { const q = plan(inp); return simulate(q.input, q.base, validateMc(q.input)); };
   const retired = { age: 60, retireAge: 60, planToAge: 80, spendMonthly: 5000, inflationPct: 0, returnPct: 0, year: 2569, mc: { sdPct: 0, runs: 100 } };
   let s = sim({ ...retired, assets: [{ name: 'เงินก้อน', balance: 1200000, returnPct: 0 }] });
-  t('MC 1,200,000 พอดี 20 ปี: อยู่รอด 100% เหลือ 0', s.successPct === 100 && s.atEnd.p50 === 0 && s.atRetire.p50 === 1200000);
+  t('MC 1,200,000 lasts exactly 20 years: survives 100%, 0 left', s.successPct === 100 && s.atEnd.p50 === 0 && s.atRetire.p50 === 1200000);
   s = sim({ ...retired, assets: [{ name: 'เงินก้อน', balance: 1000000, returnPct: 0 }] });
-  t('MC 1,000,000 หมดตอนอายุ 76 (ถอน 16 ปี เหลือ 40,000)', s.successPct === 0 && s.brokeAgeMedian === 76);
+  t('MC 1,000,000 runs out at age 76 (16 years withdrawn, 40,000 left)', s.successPct === 0 && s.brokeAgeMedian === 76);
   // Set 2 (hand-worked, monthly like the plan): 100,000 × (1 + 0.10/12)^24 + 1,000 × ((1 + 0.10/12)^24 − 1) ÷ (0.10/12)
   //   = 122,039.1 + 26,446.9 = 148,486.0
   s = sim({ age: 58, retireAge: 60, planToAge: 61, spendMonthly: 1, inflationPct: 0, returnPct: 10, year: 2569,
     assets: [{ name: 'PVD', balance: 100000, monthly: 1000, returnPct: 10 }], mc: { sdPct: 0, runs: 100, monthlySaving: 0 } });
-  t('MC สะสม 2 ปี รายเดือน = 148,486', near(s.atRetire.p50, 148486, 1));
+  t('MC 2 years of accumulation, monthly = 148,486', near(s.atRetire.p50, 148486, 1));
   // Set 2b: volatility 0 gives the plan's own answer (pot at retirement within 0.1%, and 100% when the plan says enough)
   const flat = (inp) => { const q = plan(inp); return { q, s: simulate(q.input, q.base, validateMc(q.input)) }; };
   let f = flat({ ...ex, mc: { sdPct: 0, runs: 100 } });
   const planPot = f.q.base.assetsFV + f.q.base.monthly * f.q.base.factor;
-  t('MC ผันผวน 0 เงินก้อนตรงแผน (16.43 ล้าน)', Math.abs(f.s.atRetire.p50 - planPot) / planPot <= 0.001 && near(planPot, 16429000, 1000));
-  t('MC ผันผวน 0 แผนบอกพอ โอกาส 100%', f.s.successPct === 100);
+  t('MC volatility 0: pot matches plan (16.43 million)', Math.abs(f.s.atRetire.p50 - planPot) / planPot <= 0.001 && near(planPot, 16429000, 1000));
+  t('MC volatility 0: plan says enough, chance 100%', f.s.successPct === 100);
   f = flat({ ...ex, assets: [{ name: 'PVD', balance: 300000, monthly: 4000, returnPct: 4 }, { name: 'RMF', balance: 50000, monthly: 2000, returnPct: 7 }], mc: { sdPct: 0, runs: 100 } });
   const planPot2 = f.q.base.assetsFV + f.q.base.monthly * f.q.base.factor;
-  t('MC ผันผวน 0 หลายกอง ผลตอบแทนต่างกัน ตรงแผน', Math.abs(f.s.atRetire.p50 - planPot2) / planPot2 <= 0.001 && f.s.successPct === 100);
+  t('MC volatility 0: several funds with different returns match plan', Math.abs(f.s.atRetire.p50 - planPot2) / planPot2 <= 0.001 && f.s.successPct === 100);
   f = flat({ ...ex, assets: [{ name: 'PVD', balance: 30000000, monthly: 0, returnPct: 5 }], mc: { sdPct: 0, runs: 100 } });
-  t('MC ผันผวน 0 มีเงินพอโดยไม่ต้องออมเพิ่ม โอกาส 100%', f.q.base.monthly === 0 && f.s.successPct === 100 && Math.abs(f.s.atRetire.p50 - f.q.base.assetsFV) / f.q.base.assetsFV <= 0.001);
+  t('MC volatility 0: enough money without extra saving, chance 100%', f.q.base.monthly === 0 && f.s.successPct === 100 && Math.abs(f.s.atRetire.p50 - f.q.base.assetsFV) / f.q.base.assetsFV <= 0.001);
   // Set 3: same seed = same answer, more volatility = wider spread, percentiles in order
   const vol = { ...ex, mc: { sdPct: 12, runs: 2000 } };
   const s1 = sim(vol), s2 = sim(vol), s3 = sim({ ...ex, mc: { sdPct: 20, runs: 2000 } });
-  t('MC seed เดิมได้ผลเดิม', s1.successPct === s2.successPct && s1.atEnd.p50 === s2.atEnd.p50);
-  t('MC เปอร์เซ็นไทล์เรียงกัน', s1.atRetire.p10 <= s1.atRetire.p50 && s1.atRetire.p50 <= s1.atRetire.p90);
-  t('MC ผันผวนมากขึ้น p10 ต่ำลง p90 สูงขึ้น', s3.atRetire.p10 < s1.atRetire.p10 && s3.atRetire.p90 > s1.atRetire.p90);
-  t('MC ไม่ใส่ sdPct ต้องหยุด', (() => { try { sim({ ...ex, mc: {} }); return false; } catch (e) { return e.message.includes('mc.sdPct'); } })());
-  t('MC ไม่มีช่อง mc ต้องหยุด', (() => { try { sim(ex); return false; } catch (e) { return e.message.includes('mc'); } })());
-  console.log(`self-test: ${ok} ผ่าน ${bad} ล้ม`);
+  t('MC same seed gives same result', s1.successPct === s2.successPct && s1.atEnd.p50 === s2.atEnd.p50);
+  t('MC percentiles are in order', s1.atRetire.p10 <= s1.atRetire.p50 && s1.atRetire.p50 <= s1.atRetire.p90);
+  t('MC more volatility: p10 lower, p90 higher', s3.atRetire.p10 < s1.atRetire.p10 && s3.atRetire.p90 > s1.atRetire.p90);
+  t('MC without sdPct must stop', (() => { try { sim({ ...ex, mc: {} }); return false; } catch (e) { return e.message.includes('mc.sdPct'); } })());
+  t('MC without mc field must stop', (() => { try { sim(ex); return false; } catch (e) { return e.message.includes('mc'); } })());
+  console.log(`self-test: ${ok} passed ${bad} failed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -346,7 +346,7 @@ const args = process.argv.slice(2);
 if (args.includes('--self-test')) selfTest();
 else {
   const file = args.find((a) => !a.startsWith('--'));
-  if (!file) { console.error('ใช้: node retire.mjs <ไฟล์.json> [--json] [--mc] | --self-test'); process.exit(2); }
+  if (!file) { console.error('usage: node retire.mjs <file.json> [--json] [--mc] | --self-test'); process.exit(2); }
   try {
     const r = plan(JSON.parse(readFileSync(file, 'utf8')));
     if (args.includes('--mc')) {
@@ -354,7 +354,7 @@ else {
       console.log(args.includes('--json') ? JSON.stringify(s, null, 2) : reportMc(r, s));
     } else console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(r));
   } catch (e) {
-    console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+    console.error(`error: ${e instanceof SyntaxError ? `file ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
     process.exit(1);
   }
 }

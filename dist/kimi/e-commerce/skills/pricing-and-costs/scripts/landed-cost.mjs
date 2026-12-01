@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// landed-cost.mjs - ต้นทุนนำเข้าจากจีนถึงร้านต่อชิ้น: CIF · อากร · VAT · ค่าชิปปิ้ง (Node stdlib only)
+// landed-cost.mjs - landed cost per piece for goods imported from China to the shop: CIF · import duty · VAT · shipping agent fee (Node stdlib only)
 // Usage: node landed-cost.mjs <file.json> [--json]   |   node landed-cost.mjs --self-test
 // File: { "qty": 200, "goods_cny": 5000, "fx_thb_per_cny": 5.0, "cn_shipping_cny": 100, "freight_thb": 2400,
 //   "insurance_pct": 1, "duty_pct": 20, "excise_thb": 0, "other_tax_thb": 0, "broker_thb": 1000, "th_delivery_thb": 300 }
-// insurance_pct คิดจากค่าสินค้าเป็นบาท · duty_pct ตามพิกัดสินค้า (ค้นทุกครั้ง ไม่มีค่าตั้งต้น) · excise_thb และ other_tax_thb ไม่บังคับ
-// สูตรตาม import-landed-cost/SKILL.md หัวข้อ 1 · อัตรา VAT อ่านจาก rates.json ข้างไฟล์นี้ พร้อมวันที่ตรวจ
+// insurance_pct is charged on the goods value in baht · duty_pct follows the tariff code (look it up each time, no default) · excise_thb and other_tax_thb are optional
+// Formulas follow import-landed-cost/SKILL.md section 1 · the VAT rate is read from rates.json next to this file, with the date checked
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 
 const RATES_FILE = join(dirname(fileURLToPath(import.meta.url)), 'rates.json');
 export const loadRates = () => JSON.parse(readFileSync(RATES_FILE, 'utf8'));
-// VAT เปลี่ยนตาม พ.ร.ฎ. ราวปีละครั้ง · 90 วันเป็นค่าตั้งต้น ยังไม่ได้วัด
+// VAT changes by royal decree (พ.ร.ฎ.) about once a year · 90 days is a starting value, not measured
 const RATES_MAX_AGE_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -22,12 +22,12 @@ export function validate(input) {
     const v = input[k];
     if (v === undefined && !required) return;
     if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || (positive && v === 0)) {
-      throw new Error(`ช่อง ${k} ต้องเป็นตัวเลข${positive ? 'มากกว่า 0' : 'ตั้งแต่ 0'} (ได้ ${JSON.stringify(v)})`);
+      throw new Error(`Field ${k} must be a number ${positive ? 'greater than 0' : '0 or more'} (got ${JSON.stringify(v)})`);
     }
   };
-  if (!input || typeof input !== 'object') throw new Error('ไฟล์ต้องเป็นอ็อบเจกต์ JSON');
+  if (!input || typeof input !== 'object') throw new Error('The file must be a JSON object');
   num('qty', { positive: true });
-  if (!Number.isInteger(input.qty)) throw new Error(`ช่อง qty ต้องเป็นจำนวนเต็ม (ได้ ${input.qty})`);
+  if (!Number.isInteger(input.qty)) throw new Error(`Field qty must be a whole number (got ${input.qty})`);
   num('goods_cny', { positive: true });
   num('fx_thb_per_cny', { positive: true });
   for (const k of ['cn_shipping_cny', 'freight_thb', 'duty_pct', 'broker_thb', 'th_delivery_thb']) num(k);
@@ -73,7 +73,7 @@ export function calc(input, rates = loadRates(), today = new Date()) {
   return {
     rates: { checked: rates.checked, vat_pct: rates.vat_pct }, lines, cif, duty, vat, total,
     per_unit_no_vat_reg: round2(total / input.qty),
-    // จด VAT และนำเข้าในชื่อตัวเอง: VAT ตอนนำเข้าเป็นภาษีซื้อ ไม่นับเป็นต้นทุน
+    // VAT-registered and importing in its own name: import VAT is input tax, not a cost
     per_unit_vat_reg: round2((total - vat) / input.qty),
     warnings,
   };
@@ -97,46 +97,46 @@ export function report(r, qty) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const rates = loadRates();
   const FRESH = new Date(`${rates.checked}T00:00:00Z`);
   const base = { qty: 200, goods_cny: 5000, fx_thb_per_cny: 5, cn_shipping_cny: 100, freight_thb: 2400, insurance_pct: 1, duty_pct: 20, broker_thb: 1000, th_delivery_thb: 300 };
   const run = (x = {}) => calc({ ...base, ...x }, rates, FRESH);
-  // SKILL.md หัวข้อ 5: 28,150 · 5,630 · 2,364.60 · 37,444.60 · 187.22 · 175.40
+  // SKILL.md section 5: 28,150 · 5,630 · 2,364.60 · 37,444.60 · 187.22 · 175.40
   let r = run();
   t('SKILL CIF 28,150', r.cif === 28150);
-  t('SKILL อากร 5,630', r.duty === 5630);
+  t('SKILL duty 5,630', r.duty === 5630);
   t('SKILL VAT 2,364.60', r.vat === 2364.6);
-  t('SKILL รวม 37,444.60', r.total === 37444.6);
-  t('SKILL ต่อชิ้น 187.22 และ 175.40', r.per_unit_no_vat_reg === 187.22 && r.per_unit_vat_reg === 175.4);
-  t('SKILL ไม่มีคำเตือน', r.warnings.length === 0);
-  // อากร 0% (เช่นใช้ Form E ได้): VAT จาก CIF อย่างเดียว
+  t('SKILL total 37,444.60', r.total === 37444.6);
+  t('SKILL per piece 187.22 and 175.40', r.per_unit_no_vat_reg === 187.22 && r.per_unit_vat_reg === 175.4);
+  t('SKILL has no warnings', r.warnings.length === 0);
+  // Duty 0% (for example Form E can be used): VAT on CIF alone
   r = run({ duty_pct: 0 });
-  t('อากร 0% VAT = CIF × 7%', r.duty === 0 && r.vat === 1970.5);
-  // ไม่ใส่ประกัน: เตือนและคิด 0
+  t('duty 0%: VAT = CIF × 7%', r.duty === 0 && r.vat === 1970.5);
+  // No insurance given: warn and count 0
   const { insurance_pct, ...noIns } = base;
   r = calc(noIns, rates, FRESH);
-  t('ไม่ใส่ประกัน CIF 27,900 และเตือน', r.cif === 27900 && r.warnings.length === 1);
-  // สรรพสามิตเข้าฐาน VAT
+  t('no insurance: CIF 27,900 and a warning', r.cif === 27900 && r.warnings.length === 1);
+  // Excise tax is part of the VAT base
   r = run({ excise_thb: 1000 });
-  t('สรรพสามิตเข้าฐาน VAT', r.vat === round2((28150 + 5630 + 1000) * 0.07));
-  // ค่าขอบ
+  t('excise tax is in the VAT base', r.vat === round2((28150 + 5630 + 1000) * 0.07));
+  // edge values
   const throwsWith = (x, word) => { try { run(x); return false; } catch (e) { return e.message.includes(word); } };
   t('qty 0', throwsWith({ qty: 0 }, 'qty'));
-  t('qty ทศนิยม', throwsWith({ qty: 1.5 }, 'qty'));
-  t('ไม่ใส่ duty_pct', throwsWith({ duty_pct: undefined }, 'duty_pct'));
-  t('fx เป็นข้อความ', throwsWith({ fx_thb_per_cny: '5' }, 'fx_thb_per_cny'));
-  t('duty 0.2 เตือน', run({ duty_pct: 0.2 }).warnings.some((w) => w.includes('duty_pct')));
-  t('fx 0.2 เตือน', run({ fx_thb_per_cny: 0.2 }).warnings.some((w) => w.includes('fx')));
-  t('rates.json 91 วันเตือน', calc(base, rates, new Date(FRESH.getTime() + 91 * DAY_MS)).warnings.length === 1);
-  t('เลยวันสิ้นสุด VAT 7% เตือน', calc(base, rates, new Date('2027-10-01T00:00:00Z')).warnings.some((w) => w.includes('ผ่านมาแล้ว')));
-  // rates.json ตรงกับ facts.json (มีเฉพาะใน repo · ข้ามเมื่อยังไม่มีรายการ vat-rate)
+  t('fractional qty', throwsWith({ qty: 1.5 }, 'qty'));
+  t('no duty_pct', throwsWith({ duty_pct: undefined }, 'duty_pct'));
+  t('fx is text', throwsWith({ fx_thb_per_cny: '5' }, 'fx_thb_per_cny'));
+  t('duty 0.2 warns', run({ duty_pct: 0.2 }).warnings.some((w) => w.includes('duty_pct')));
+  t('fx 0.2 warns', run({ fx_thb_per_cny: 0.2 }).warnings.some((w) => w.includes('fx')));
+  t('rates.json 91 days old warns', calc(base, rates, new Date(FRESH.getTime() + 91 * DAY_MS)).warnings.length === 1);
+  t('past the end of VAT 7% warns', calc(base, rates, new Date('2027-10-01T00:00:00Z')).warnings.some((w) => w.includes('ผ่านมาแล้ว')));
+  // rates.json matches facts.json (repo only · skipped when there is no vat-rate entry)
   try {
     const fact = JSON.parse(readFileSync(join(dirname(RATES_FILE), '..', '..', '..', '..', '..', 'scripts', 'check', 'facts.json'), 'utf8')).facts['vat-rate'];
-    if (fact) t('VAT ตรง facts.json vat-rate', `${rates.vat_pct}%` === fact.value);
+    if (fact) t('VAT matches facts.json vat-rate', `${rates.vat_pct}%` === fact.value);
   } catch (err) { if (err.code !== 'ENOENT') throw err; }
-  t('รายงานมีต้นทุนต่อชิ้น', report(run(), 200).includes('187.22'));
-  console.log(`self-test ${ok}/${ok + bad} ผ่าน`);
+  t('report has the cost per piece', report(run(), 200).includes('187.22'));
+  console.log(`self-test ${ok}/${ok + bad} passed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -146,13 +146,13 @@ if (isMain) {
   if (args.includes('--self-test')) selfTest();
   else {
     const file = args.find((a) => !a.startsWith('--'));
-    if (!file) { console.error('ใช้: node landed-cost.mjs <ไฟล์.json> [--json] | --self-test'); process.exit(2); }
+    if (!file) { console.error('Usage: node landed-cost.mjs <file.json> [--json] | --self-test'); process.exit(2); }
     try {
       const input = JSON.parse(readFileSync(file, 'utf8'));
       const r = calc(input);
       console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(r, input.qty));
     } catch (e) {
-      console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+      console.error(`Error: ${e instanceof SyntaxError ? `File ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `File not found: ${file}` : e.message}`);
       process.exit(1);
     }
   }

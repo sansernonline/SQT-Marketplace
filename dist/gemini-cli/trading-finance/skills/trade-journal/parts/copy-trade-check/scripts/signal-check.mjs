@@ -33,13 +33,13 @@ function toNumber(v, label, field, { optional = false, positive = false } = {}) 
   let s = typeof v === 'number' ? v : String(v ?? '').replace(/\s/g, '');
   if (typeof s === 'string' && /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
   const n = typeof s === 'number' ? s : s === '' ? NaN : Number(s);
-  if (!Number.isFinite(n) || (positive && n <= 0)) throw new Error(`${label}: ช่อง ${field} ต้องเป็นตัวเลข${positive ? 'มากกว่า 0' : ''} ใช้จุดเป็นทศนิยม (ได้ ${JSON.stringify(v)})`);
+  if (!Number.isFinite(n) || (positive && n <= 0)) throw new Error(`${label}: field ${field} must be a number${positive ? ' greater than 0' : ''} · use a dot as the decimal point (got ${JSON.stringify(v)})`);
   return n;
 }
 
 function toTime(v, label) {
   const t = Date.parse(String(v ?? '').trim().replace(/^(\d{4})\.(\d{2})\.(\d{2})/, '$1-$2-$3').replace(' ', 'T'));
-  if (!Number.isFinite(t)) throw new Error(`${label}: ช่อง time อ่านเวลาไม่ได้ (ได้ ${JSON.stringify(v)}) · ใช้รูปแบบ 2024.01.31 13:45 หรือ 2024-01-31T13:45`);
+  if (!Number.isFinite(t)) throw new Error(`${label}: field time cannot be read (got ${JSON.stringify(v)}) · use the format 2024.01.31 13:45 or 2024-01-31T13:45`);
   return t;
 }
 
@@ -61,26 +61,26 @@ function splitLine(line, sep) {
 // CSV (comma, semicolon or tab, picked from the header line) → rows with lower-case keys and a line label
 export function parseCsv(text) {
   const lines = text.replace(/^﻿/, '').split(/\r?\n/).map((t, i) => ({ t, no: i + 1 })).filter((l) => l.t.trim() && !l.t.trim().startsWith('#'));
-  if (lines.length < 2) throw new Error('ไฟล์ต้องมีบรรทัดหัวตารางและข้อมูลอย่างน้อย 1 แถว');
+  if (lines.length < 2) throw new Error('the file needs a header line and at least 1 data row');
   const head = lines[0].t;
   const sep = head.includes('\t') ? '\t' : head.includes(';') && !head.includes(',') ? ';' : ',';
   const keys = splitLine(head, sep).map((k) => k.toLowerCase());
   return lines.slice(1).map((l) => {
     const cells = splitLine(l.t, sep);
-    return Object.fromEntries([...keys.map((k, i) => [k, cells[i]]), ['_label', `บรรทัด ${l.no}`]]);
+    return Object.fromEntries([...keys.map((k, i) => [k, cells[i]]), ['_label', `line ${l.no}`]]);
   });
 }
 
 export function parseJson(data) {
   const list = Array.isArray(data) ? data : data?.deals;
-  if (!Array.isArray(list)) throw new Error('JSON ต้องเป็นรายการดีล [ {...} ] หรือ { "deals": [ ... ] }');
-  return list.map((r, i) => ({ ...Object.fromEntries(Object.entries(r ?? {}).map(([k, v]) => [k.toLowerCase(), v])), _label: `รายการที่ ${i + 1}` }));
+  if (!Array.isArray(list)) throw new Error('JSON must be a list of deals [ {...} ] or { "deals": [ ... ] }');
+  return list.map((r, i) => ({ ...Object.fromEntries(Object.entries(r ?? {}).map(([k, v]) => [k.toLowerCase(), v])), _label: `item ${i + 1}` }));
 }
 
 // rows → closed trades { open, close, volume, profit } + opens (for R_lot) + max open positions per symbol and side (deals mode only)
 export function toTrades(rows) {
-  if (!rows.length) throw new Error('ไม่พบแถวดีลในไฟล์');
-  for (const k of REQUIRED) if (!rows.some((r) => r[k] !== undefined && r[k] !== '')) throw new Error(`ไม่มีช่อง ${k} · หัวตารางต้องมี ${REQUIRED.join(',')} (direction,swap,commission ไม่บังคับ)`);
+  if (!rows.length) throw new Error('no deal rows found in the file');
+  for (const k of REQUIRED) if (!rows.some((r) => r[k] !== undefined && r[k] !== '')) throw new Error(`missing field ${k} · the header must have ${REQUIRED.join(',')} (direction,swap,commission are optional)`);
   const dealsMode = rows.some((r) => r.direction !== undefined && r.direction !== '');
   let skipped = 0;
   const deals = [];
@@ -96,11 +96,11 @@ export function toTrades(rows) {
       // net P/L of a deal = profit + swap + commission (MT5 history columns)
       net: toNumber(r.profit, r._label, 'profit') + toNumber(r.swap, r._label, 'swap', { optional: true }) + toNumber(r.commission, r._label, 'commission', { optional: true }),
     };
-    if (!d.symbol) throw new Error(`${r._label}: ช่อง symbol ว่าง`);
+    if (!d.symbol) throw new Error(`${r._label}: field symbol is empty`);
     if (dealsMode) {
       d.dir = String(r.direction ?? '').trim().toLowerCase();
       if (d.dir === 'out by') d.dir = 'out';
-      if (d.dir !== 'in' && d.dir !== 'out') throw new Error(`${r._label}: ช่อง direction ต้องเป็น in หรือ out (ได้ ${JSON.stringify(r.direction)}) · ดีล in/out ที่กลับทิศยังไม่รองรับ`);
+      if (d.dir !== 'in' && d.dir !== 'out') throw new Error(`${r._label}: field direction must be in or out (got ${JSON.stringify(r.direction)}) · reversing in/out deals are not supported yet`);
     }
     deals.push(d);
   }
@@ -136,11 +136,11 @@ export function toTrades(rows) {
       trades.push({ open, close: d.time, volume: d.volume, profit: d.net });
     }
   }
-  if (!trades.length) throw new Error('ไม่มีไม้ที่ปิดแล้วให้คำนวณ (แถว buy/sell ที่เป็นดีล out หรือไม้ที่ปิดแล้ว)');
+  if (!trades.length) throw new Error('no closed trades to calculate (buy/sell rows that are out deals, or already-closed trades)');
   return { trades, opens: dealsMode ? opens : null, maxOpen: dealsMode ? maxOpen : null, skipped, orphanOuts, dealsMode };
 }
 
-// R_lot = mean lot of the next position opened after a losing close ÷ after a winning close (martingale check, research copytrade-stats ข้อ 2)
+// R_lot = mean lot of the next position opened after a losing close ÷ after a winning close (martingale check, research copytrade-stats item 2)
 function lotRatio(trades, opens) {
   const after = { win: [], loss: [] };
   let j = 0;
@@ -192,7 +192,7 @@ export function analyse(parsed, balance = null) {
     tStat: t,
     // profit factor = gross profit ÷ gross loss (MQL5 docs, environment_state/statistics)
     profitFactor: grossLoss ? grossWin / grossLoss : grossWin ? Infinity : null,
-    // payoff ratio = average win ÷ |average loss| (research copytrade-stats ข้อ 2)
+    // payoff ratio = average win ÷ |average loss| (research copytrade-stats item 2)
     payoff: avgWin !== null && avgLoss ? avgWin / avgLoss : null,
     netProfit: cum,
     maxDrawdown: dd,
@@ -200,12 +200,12 @@ export function analyse(parsed, balance = null) {
     maxDrawdownPct: balance ? (dd / (balance + ddPeak)) * 100 : null,
     // recovery factor = net profit ÷ max drawdown (MQL5 docs, environment_state/statistics)
     recoveryFactor: dd ? cum / dd : null,
-    // worst single loss ÷ average loss (research copytrade-stats ข้อ 2)
+    // worst single loss ÷ average loss (research copytrade-stats item 2)
     worstLossRatio: avgLoss ? -Math.min(...losses) / avgLoss : null,
     lot: lotRatio(trades, opens),
     lotMaxToMedian: Math.max(...lots) / median(lots),
     maxOpen: gridEntry ? { symbol: gridEntry[0].replace('|', ' '), count: gridEntry[1] } : null,
-    // H = average hold of losing trades ÷ winning trades (research copytrade-stats ข้อ 2)
+    // H = average hold of losing trades ÷ winning trades (research copytrade-stats item 2)
     holdRatio: holdWin.length && holdLoss.length && mean(holdWin) > 0 ? mean(holdLoss) / mean(holdWin) : null,
     skipped: parsed.skipped,
     orphanOuts: parsed.orphanOuts,
@@ -280,7 +280,7 @@ export function check(rows, balance = null) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const near = (a, b, e = 0.001) => a !== null && Math.abs(a - b) < e;
   const H = 3600e3;
   const closed = (profits, vol = 0.1) => profits.map((p, i) => ({ time: new Date(Date.UTC(2024, 0, 1) + i * H).toISOString(), symbol: 'EURUSD', type: 'buy', volume: Array.isArray(vol) ? vol[i] : vol, profit: p }));
@@ -294,22 +294,22 @@ function selfTest() {
   // little data, by hand: profits 10 −5 20 −10 15 −5 → mean 4.1667 · sd √(770.833/5) = 12.4164 · t = 0.8220 · PF 45/20 = 2.25 · payoff 15/6.667 = 2.25
   // cumulative 10 5 25 15 30 25 → max DD 10 · recovery 25/10 = 2.5 · worst loss 10 ÷ avg loss 6.667 = 1.5
   let r = check(closed([10, -5, 20, -10, 15, -5]));
-  t('น้อย n', r.trades === 6 && r.wins === 3 && near(r.winRate, 0.5));
-  t('น้อย mean', near(r.meanProfit, 4.16667));
-  t('น้อย t', near(r.tStat, 0.8220));
-  t('น้อย PF', near(r.profitFactor, 2.25));
-  t('น้อย payoff', near(r.payoff, 2.25));
-  t('น้อย DD', near(r.maxDrawdown, 10) && near(r.recoveryFactor, 2.5));
-  t('น้อย worst/avg', near(r.worstLossRatio, 1.5));
-  t('น้อย สรุปไม่ได้', !r.enoughData.ok && r.enoughData.text.includes('ไม่พอสรุป'));
-  t('น้อย R_lot ไม่พอ', r.lot.ratio === null);
+  t('few: n', r.trades === 6 && r.wins === 3 && near(r.winRate, 0.5));
+  t('few: mean', near(r.meanProfit, 4.16667));
+  t('few: t', near(r.tStat, 0.8220));
+  t('few: PF', near(r.profitFactor, 2.25));
+  t('few: payoff', near(r.payoff, 2.25));
+  t('few: DD', near(r.maxDrawdown, 10) && near(r.recoveryFactor, 2.5));
+  t('few: worst/avg', near(r.worstLossRatio, 1.5));
+  t('few: cannot conclude', !r.enoughData.ok && r.enoughData.text.includes('ไม่พอสรุป'));
+  t('few: R_lot not enough', r.lot.ratio === null);
 
   // normal: (+10, −5) × 20 → mean 2.5 · sd 7.5 × √(40/39) = 7.5955 · t = 2.5 × √40 / 7.5955 = 2.0817 · PF 2 · DD 5 · R_lot 1 · no flags
   r = check(closed(Array.from({ length: 40 }, (_, i) => (i % 2 ? -5 : 10))));
-  t('ปกติ t', near(r.tStat, 2.0817));
-  t('ปกติ PF payoff DD', near(r.profitFactor, 2) && near(r.payoff, 2) && near(r.maxDrawdown, 5));
-  t('ปกติ R_lot 1', near(r.lot.ratio, 1) && r.lot.afterWin === 20 && r.lot.afterLoss === 19);
-  t('ปกติ ไม่มีธง พอสรุป', r.flags.length === 0 && r.enoughData.ok);
+  t('normal: t', near(r.tStat, 2.0817));
+  t('normal: PF payoff DD', near(r.profitFactor, 2) && near(r.payoff, 2) && near(r.maxDrawdown, 5));
+  t('normal: R_lot 1', near(r.lot.ratio, 1) && r.lot.afterWin === 20 && r.lot.afterLoss === 19);
+  t('normal: no flags, enough to conclude', r.flags.length === 0 && r.enoughData.ok);
 
   // martingale deals: 6 rounds of open 0.1 → −10, open 0.2 → −20, open 0.4 → +40
   // after a loss the next lot is 0.2 or 0.4 (mean 0.3, 12 samples) · after a win 0.1 (5 samples) → R_lot = 3
@@ -318,46 +318,46 @@ function selfTest() {
   for (let c = 0; c < 6; c++) for (const [v, p] of [[0.1, -10], [0.2, -20], [0.4, 40]]) { mart.push(deal(h++, 'in', v), deal(h++, 'out', v, p)); }
   r = check(mart);
   t('martingale R_lot 3', near(r.lot.ratio, 3) && r.lot.afterLoss === 12 && r.lot.afterWin === 5);
-  t('martingale ธงกฎเหล็ก', r.flags.some((x) => x.hard && x.text.includes('martingale')));
+  t('martingale hard-rule flag', r.flags.some((x) => x.hard && x.text.includes('martingale')));
   t('martingale lot max/median', near(r.lotMaxToMedian, 2));
-  t('martingale ไม่ใช่ grid', r.maxOpen.count === 1);
+  t('martingale is not grid', r.maxOpen.count === 1);
 
   // grid: 5 opens on EURUSD and 2 on USDJPY before any close → max 5 on EURUSD
   const grid = [0, 1, 2, 3, 4].map((i) => deal(i, 'in', 0.01)).concat([deal(5, 'in', 0.01, 0, 'USDJPY'), deal(6, 'in', 0.01, 0, 'USDJPY'), deal(7, 'out', 0.05, 5), deal(8, 'out', 0.02, 1, 'USDJPY')]);
   r = check(grid);
   t('grid 5 EURUSD', r.maxOpen.symbol === 'EURUSD buy' && r.maxOpen.count === 5);
-  t('grid ธงกฎเหล็ก', r.flags.some((x) => x.hard && x.text.includes('grid')));
-  t('grid ปิด 2 ไม้', r.trades === 2);
+  t('grid hard-rule flag', r.flags.some((x) => x.hard && x.text.includes('grid')));
+  t('grid closes 2 trades', r.trades === 2);
 
   // hedge: 3 buys and 3 sells open together on EURUSD → 3 per side, not 6 → no grid flag
   const hedge = [0, 1, 2].map((i) => deal(i, 'in', 0.1, 0, 'EURUSD', 'buy')).concat([3, 4, 5].map((i) => deal(i, 'in', 0.1, 0, 'EURUSD', 'sell')), [6, 7, 8].map((i) => deal(i, 'out', 0.1, 1, 'EURUSD', 'buy')), [9, 10, 11].map((i) => deal(i, 'out', 0.1, 1, 'EURUSD', 'sell')));
   r = check(hedge);
-  t('hedge นับแยกทิศ', r.maxOpen.count === 3 && r.trades === 6 && !r.flags.some((x) => x.text.includes('grid')));
+  t('hedge counts each direction separately', r.maxOpen.count === 3 && r.trades === 6 && !r.flags.some((x) => x.text.includes('grid')));
 
   // nested opens close FIFO: opens at 0 h and 1 h · win closes at 10 h (hold 10) · loss closes at 12 h (hold 11) → H = 1.1 · LIFO would give 12 / 9
   r = check([deal(0, 'in', 0.1), deal(1, 'in', 0.1), deal(10, 'out', 0.1, 5), deal(12, 'out', 0.1, -5)]);
-  t('FIFO เวลาถือ', near(r.holdRatio, 11 / 10));
+  t('FIFO hold time', near(r.holdRatio, 11 / 10));
 
   // first trade loses: cumulative −5 −2 → peak stays 0 → DD 5 (a −∞ start would give 0)
   r = check(closed([-5, 3]));
-  t('DD ไม้แรกขาดทุน', near(r.maxDrawdown, 5));
+  t('DD first trade is a loss', near(r.maxDrawdown, 5));
 
   // R_lot exactly at the limit 1.5: wins use lot 1.5 (follow a loss), losses use lot 1 (follow a win) → 1.5 / 1 → hard flag
   r = check(closed(Array.from({ length: 12 }, (_, i) => (i % 2 ? -5 : 5)), Array.from({ length: 12 }, (_, i) => (i % 2 ? 1 : 1.5))));
-  t('R_lot เท่าเกณฑ์พอดี', r.lot.ratio === 1.5 && r.flags.some((x) => x.hard && x.text.includes('martingale')));
+  t('R_lot exactly at the limit', r.lot.ratio === 1.5 && r.flags.some((x) => x.hard && x.text.includes('martingale')));
 
   // enough trades but t between 1 and 2: (+10, −6) × 20 → mean 2 · sd 8 × √(40/39) = 8.1010 · t = 2 × √40 / 8.1010 = 1.5614 → not enough data
   r = check(closed(Array.from({ length: 40 }, (_, i) => (i % 2 ? -6 : 10))));
-  t('t ระหว่าง 1 กับ 2', r.trades === 40 && near(r.tStat, 1.5614) && !r.enoughData.ok && r.enoughData.text.includes('แยกฝีมือ'));
+  t('t between 1 and 2', r.trades === 40 && near(r.tStat, 1.5614) && !r.enoughData.ok && r.enoughData.text.includes('แยกฝีมือ'));
 
   // holding time: win held 1 h, loss held 3 h → ratio 3 (flag at 2)
   r = check([deal(0, 'in', 0.1), deal(1, 'out', 0.1, 5), deal(2, 'in', 0.1), deal(5, 'out', 0.1, -5)]);
-  t('ถือไม้ขาดทุน 3 เท่า', near(r.holdRatio, 3) && r.flags.some((x) => x.text.includes('ตัดขาดทุน')));
+  t('holds losing trades 3 times longer', near(r.holdRatio, 3) && r.flags.some((x) => x.text.includes('ตัดขาดทุน')));
 
   // worst loss: nine −1 and one −50 → average 5.9 → 50 / 5.9 = 8.47 · payoff 1 / 5.9 = 0.169 → both flags
   r = check(closed([...Array(9).fill(-1), -50, 1]));
-  t('ขาดทุนก้อนใหญ่', near(r.worstLossRatio, 8.4746) && r.flags.some((x) => x.text.includes('ก้อนใหญ่')));
-  t('payoff ต่ำ', near(r.payoff, 0.16949) && r.flags.some((x) => x.text.includes('กำไรเล็ก')));
+  t('unusually large loss', near(r.worstLossRatio, 8.4746) && r.flags.some((x) => x.text.includes('ก้อนใหญ่')));
+  t('low payoff', near(r.payoff, 0.16949) && r.flags.some((x) => x.text.includes('กำไรเล็ก')));
 
   // drawdown with balance: cumulative 10 6 3 11 −1 4 → DD 12 from peak 11 → 12 / (100 + 11) = 10.81%
   r = check(closed([10, -4, -3, 8, -12, 5]), 100);
@@ -366,31 +366,31 @@ function selfTest() {
   // CSV: comment line, tab separator, MT time format, swap and balance row
   const rows = parseCsv('# ตัวอย่าง\ntime\tsymbol\ttype\tvolume\tswap\tprofit\n2024.01.02 10:00\t\tbalance\t0\t0\t1000\n2024.01.02 11:00\tEURUSD\tBuy\t0.10\t-0.50\t10.50\n');
   r = check(rows);
-  t('CSV แท็บ ข้าม balance', r.skipped === 1 && r.trades === 1 && near(r.netProfit, 10));
-  t('CSV ป้ายบรรทัด', rows[1]._label === 'บรรทัด 4');
+  t('CSV tab: skips balance', r.skipped === 1 && r.trades === 1 && near(r.netProfit, 10));
+  t('CSV line label', rows[1]._label === 'line 4');
 
   // input errors name the field and never pass
   const throwsWith = (fn, ...words) => { try { fn(); return false; } catch (e) { return words.every((x) => e.message.includes(x)); } };
-  t('ไม่มี profit', throwsWith(() => check([{ time: '2024-01-01', symbol: 'X', type: 'buy', volume: 1 }]), 'profit'));
-  t('volume ข้อความ', throwsWith(() => check(parseCsv('time,symbol,type,volume,profit\n2024-01-01,X,buy,abc,1')), 'volume', 'บรรทัด 2'));
-  t('volume ศูนย์', throwsWith(() => check(closed([1], 0)), 'volume'));
-  t('ทศนิยมจุลภาค', throwsWith(() => check(parseCsv('time;symbol;type;volume;profit\n2024-01-01;X;buy;0,10;1')), 'volume'));
-  t('เวลาผิด', throwsWith(() => check([{ time: 'เมื่อวาน', symbol: 'X', type: 'buy', volume: 1, profit: 1 }]), 'time'));
-  t('direction ผิด', throwsWith(() => check([deal(0, 'in/out', 0.1)]), 'direction'));
-  t('ไฟล์ว่าง', throwsWith(() => parseCsv('time,symbol\n'), 'หัวตาราง'));
-  t('JSON ผิดรูป', throwsWith(() => parseJson({ rows: [] }), 'deals'));
+  t('missing profit', throwsWith(() => check([{ time: '2024-01-01', symbol: 'X', type: 'buy', volume: 1 }]), 'profit'));
+  t('volume is text', throwsWith(() => check(parseCsv('time,symbol,type,volume,profit\n2024-01-01,X,buy,abc,1')), 'volume', 'line 2'));
+  t('volume zero', throwsWith(() => check(closed([1], 0)), 'volume'));
+  t('decimal comma', throwsWith(() => check(parseCsv('time;symbol;type;volume;profit\n2024-01-01;X;buy;0,10;1')), 'volume'));
+  t('bad time', throwsWith(() => check([{ time: 'เมื่อวาน', symbol: 'X', type: 'buy', volume: 1, profit: 1 }]), 'time'));
+  t('bad direction', throwsWith(() => check([deal(0, 'in/out', 0.1)]), 'direction'));
+  t('empty file', throwsWith(() => parseCsv('time,symbol\n'), 'header'));
+  t('malformed JSON', throwsWith(() => parseJson({ rows: [] }), 'deals'));
 
   // CLI: missing file and broken JSON stop with exit 1, Thai message, no stack trace
   const self = fileURLToPath(import.meta.url);
   const run = (file) => spawnSync(process.execPath, [self, file], { encoding: 'utf8' });
   let c = run(join(tmpdir(), 'signal-check-no-such-file.csv'));
-  t('CLI ไม่พบไฟล์', c.status === 1 && c.stderr.includes('ไม่พบไฟล์') && !/\n\s+at /.test(c.stderr));
+  t('CLI file not found', c.status === 1 && c.stderr.includes('file not found') && !/\n\s+at /.test(c.stderr));
   const badFile = join(mkdtempSync(join(tmpdir(), 'signal-check-')), 'bad.json');
   writeFileSync(badFile, '{ "deals": [ ');
   c = run(badFile);
-  t('CLI JSON พัง', c.status === 1 && c.stderr.includes('JSON') && !/\n\s+at /.test(c.stderr));
+  t('CLI broken JSON', c.status === 1 && c.stderr.includes('JSON') && !/\n\s+at /.test(c.stderr));
 
-  console.log(`self-test: ${ok} ผ่าน ${bad} ล้ม`);
+  console.log(`self-test: ${ok} passed ${bad} failed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -398,16 +398,16 @@ const args = process.argv.slice(2);
 if (args.includes('--self-test')) selfTest();
 else {
   const file = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--balance');
-  if (!file) { console.error('ใช้: node signal-check.mjs <ไฟล์.csv|ไฟล์.json> [--balance 10000] [--json] | --self-test'); process.exit(2); }
+  if (!file) { console.error('usage: node signal-check.mjs <file.csv|file.json> [--balance 10000] [--json] | --self-test'); process.exit(2); }
   try {
     const bi = args.indexOf('--balance');
-    const balance = bi >= 0 ? toNumber(args[bi + 1], 'ตัวเลือก --balance', 'balance', { positive: true }) : null;
+    const balance = bi >= 0 ? toNumber(args[bi + 1], 'option --balance', 'balance', { positive: true }) : null;
     const text = readFileSync(file, 'utf8');
     const rows = /\.json$/i.test(file) ? parseJson(JSON.parse(text)) : parseCsv(text);
     const r = check(rows, balance);
     console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(r));
   } catch (e) {
-    console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+    console.error(`error: ${e instanceof SyntaxError ? `file ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
     process.exit(1);
   }
 }

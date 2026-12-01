@@ -1,7 +1,7 @@
 import { num, list } from "./check.mjs";
 
-// ตรวจอีกรอบคุ้มไหม (marginal value): ค่าของข้อที่คาดว่ารอบหน้าจะเจอ เทียบกับราคาของ 1 รอบ
-// ข้อสูงยังเหลือ = ต้องตรวจซ้ำเสมอ (กฎเหล็ก) · เพดานรอบเป็นกฎเหล็กเหมือนเดิม · ค่าตั้งต้น ข้อสูง 3 · ข้อกลาง 1 · ราคารอบ 2 (หน่วยเดียวกับข้อกลาง)
+// Is another review round worth it (marginal value): value of the findings expected next round vs the price of 1 round
+// A high finding left = always review again (hard rule) · the round cap is still a hard rule · defaults: high 3 · medium 1 · round price 2 (same unit as medium)
 const DEFAULTS = { value: { high: 3, medium: 1 }, round_cost: 2, first_decay: 0.5 };
 
 export function review({ rounds, cap, value: given = {}, round_cost = DEFAULTS.round_cost }) {
@@ -16,7 +16,7 @@ export function review({ rounds, cap, value: given = {}, round_cost = DEFAULTS.r
   const base = { values: v, decay, expectNext, round_cost };
   if (!(last.high ?? 0) && !(last.medium ?? 0)) return { ...base, action: "pass", why: "ไม่เหลือข้อสูงและกลาง" };
   if (n >= cap) return { ...base, action: "stuck", why: `ครบเพดาน ${cap} รอบแล้ว` };
-  // ตรงกับกฎ "หยุดก่อนเพดานเมื่อไม่คืบ" ใน team-roles: 2 รอบติดกันแล้วค่าของข้อที่พบไม่ลดลง
+  // Matches the rule "stop before the cap when not progressing" in team-roles: 2 rounds in a row and the value of findings did not drop
   if (n >= 2 && now >= v[n - 2]) return { ...base, action: "stuck", why: `ค่าของข้อที่พบไม่ลดลง (${v[n - 2]} → ${now}) วิธีเดิมไม่คืบ` };
   if (last.high) return { ...base, action: "again", why: `ยังมีข้อสูง ${last.high} ข้อ ต้องให้ผู้ตรวจตัวใหม่ดูการแก้` };
   if (expectNext < round_cost) return { ...base, action: "fix-and-close", why: `เหลือแต่ข้อกลาง และค่าที่คาดว่ารอบหน้าจะเจอ ${+expectNext.toFixed(2)} ต่ำกว่าราคารอบ ${round_cost}` };

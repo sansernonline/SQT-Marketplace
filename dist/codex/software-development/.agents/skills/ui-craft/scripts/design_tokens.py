@@ -13,7 +13,7 @@ import argparse, collections, pathlib, re, sys
 EXTS = {'.html', '.htm', '.css', '.scss', '.less', '.jsx', '.tsx', '.vue', '.svelte', '.astro'}
 SKIP_DIRS = {'node_modules', 'dist', 'build', '.git', '_to_delete', '.next', 'out', 'vendor', 'coverage'}
 TOP = 12
-SCALE = {0, 4, 8, 12, 16, 24, 32, 48, 64}  # ui-craft ข้อ 1
+SCALE = {0, 4, 8, 12, 16, 24, 32, 48, 64}  # ui-craft item 1
 
 VAR = re.compile(r'(--[\w-]+)\s*:\s*([^;}{]+)')
 COLOR = re.compile(r'#[0-9a-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch|oklab)\([^)]*\)')
@@ -93,11 +93,11 @@ def render(tokens, c, n_files, roots):
 ## สี
 {table('สี', c['color'])}
 ## ฟอนต์
-{table('ฟอนต์', c['font'])}
+{table('font', c['font'])}
 ## ขนาดตัวอักษร
 {table('ขนาด', c['size'], by_px)}
 ## ระยะห่าง (padding · margin · gap)
-{table('ระยะ', c['space'], by_px)}
+{table('spacing', c['space'], by_px)}
 ## มุมโค้ง
 {table('มุม', c['radius'], by_px)}
 ## เงา
@@ -119,16 +119,16 @@ def self_test():
     d = drift(c)
     checks = [
         ('token', tokens == {'--bg': '#fff', '--accent': '#0a7'}),
-        ('สีจาก style และ :root ไม่นับซ้ำ', c['color']['#ff0000'] == 1 and '#fff' not in c['color']),
-        ('ข้าม var()', '#0a7' not in c['color']),
-        ('ฟอนต์', c['font']['IBM Plex Sans Thai'] == 1),
-        ('ระยะ', c['space']['16px'] == 1 and c['space']['18px'] == 1 and c['space']['8px'] == 1),
+        ('colours from style and :root are not double counted', c['color']['#ff0000'] == 1 and '#fff' not in c['color']),
+        ('skips var()', '#0a7' not in c['color']),
+        ('font', c['font']['IBM Plex Sans Thai'] == 1),
+        ('spacing', c['space']['16px'] == 1 and c['space']['18px'] == 1 and c['space']['8px'] == 1),
         ('breakpoint', c['media']['768px'] == 1),
-        ('เตือนขนาดเกิน 5', any('ขนาดตัวอักษร 7' in x for x in d)),
-        ('เตือนนอกสเกล', any('18px' in x and '16px' not in x for x in d)),
+        ('warns when sizes exceed 5', any('ขนาดตัวอักษร 7' in x for x in d)),
+        ('warns when off the scale', any('18px' in x and '16px' not in x for x in d)),
         ('render', '## ความกระจัดกระจาย' in render(tokens, c, 2, ['t'])),
     ]
-    for name, ok in checks: print(('ผ่าน ' if ok else 'ล้ม  ') + name)
+    for name, ok in checks: print(('PASS ' if ok else 'FAIL ') + name)
     bad = sum(not ok for _, ok in checks)
     print(f'self-test {len(checks) - bad}/{len(checks)}')
     return 1 if bad else 0
@@ -140,16 +140,16 @@ def main():
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
     if a.self_test: return self_test()
-    if not a.paths: ap.error('ใส่ path ของไฟล์หรือโฟลเดอร์')
+    if not a.paths: ap.error('give the path of a file or folder')
     fl = list(files(a.paths))
-    if not fl: print('ไม่พบไฟล์ UI (ตรวจ 0 ไฟล์ = ผิด ไม่ใช่ผ่าน)'); return 2
+    if not fl: print('no UI file found (0 files checked = an error, not a pass)'); return 2
     tokens, c = collect(css_of(f, f.read_text(encoding='utf-8', errors='replace')) for f in fl)
     md = render(tokens, c, len(fl), a.paths)
     if not a.out: print(md); return 0
     out = pathlib.Path(a.out)
-    if out.exists() and not a.force: print(f'{out} มีอยู่แล้ว · ไม่เขียนทับ (ใส่ --force ถ้าตั้งใจ)'); return 2
+    if out.exists() and not a.force: print(f'{out} already exists · not overwriting (pass --force if intended)'); return 2
     out.parent.mkdir(parents=True, exist_ok=True); out.write_text(md, encoding='utf-8')
-    print(f'เขียน {out} จาก {len(fl)} ไฟล์ · ความกระจัดกระจาย {len(drift(c))} ข้อ'); return 0
+    print(f'wrote {out} from {len(fl)} files · drift items {len(drift(c))}'); return 0
 
 if __name__ == '__main__':
     sys.exit(main())
