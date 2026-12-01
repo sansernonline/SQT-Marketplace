@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 const MIN = 15, MAX = 800;
 // A line must name one kind of action and where; a blanket grant is refused (reviewer 2026-12-02: "Any command is allowed everywhere" passed)
-const BLANKET = /\b(any|all|every)\s+(commands?|actions?|tools?|things?|operations?)\b|\beverything\b|\banything\b|\bno (limits?|restrictions?)\b|ทุกคำสั่ง|ทุกอย่าง|อะไรก็ได้/i;
+const BLANKET = /\b(any|all|every)\s+(commands?|actions?|tools?|things?|operations?)\b|\beverything\b|\banything\b|\bwhatever\b|\bunrestricted\b|\bno (limits?|restrictions?)\b|\bwithout (any )?(limits?|restrictions?)\b|ทุกคำสั่ง|ทุกอย่าง|อะไรก็ได้|ไม่จำกัด/i;
 /** "" when the line is usable, else the reason it is refused */
 export function badLine(line) {
   if (typeof line !== "string") return "not text";
