@@ -2,7 +2,7 @@
 
 Role guide for the agent `revops-analyst` · tool choices and dunning are used together with [`subscription-billing.md`](subscription-billing.md)
 
-**สารบัญ:**
+**Contents:**
 
 - [Pricing Models](#pricing-models)
 - [Billing Systems (2026)](#billing-systems-2026)

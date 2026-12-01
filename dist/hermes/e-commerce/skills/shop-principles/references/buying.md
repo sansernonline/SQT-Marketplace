@@ -1,37 +1,37 @@
-# หลักคิด · การซื้อ (ซื้อใช้เองหรือซื้อเข้าร้าน เปรียบเทียบ รับประกัน คืนของ เก็บหลักฐาน)
-> การซื้อที่ดีทำให้ได้ของที่คุ้มตลอดอายุใช้งานจากผู้ขายที่ตามตัวได้ และถ้าของมีปัญหา ผู้ซื้อมีหลักฐานและรู้สิทธิพอจะเรียกร้องได้
+# Principle · Buying (for own use or for the shop: comparing, warranty, returns, keeping evidence)
+> A good purchase gives goods worth their cost over their whole life, from a seller who can be traced. If the goods have a problem, the buyer has the evidence and knows enough of their rights to claim.
 
-## งานดีคืออะไร
-1. **เทียบต้นทุนรวมตลอดการเป็นเจ้าของ (Total Cost of Ownership: TCO) ไม่ใช่ราคาป้ายอย่างเดียว** — ต้นทุนจริงรวมค่าส่ง ค่าติดตั้ง ค่าบำรุงรักษา ค่าเสียเวลา และมูลค่าที่ขายต่อได้ สินค้าถูกกว่าตอนซื้ออาจแพงกว่าเมื่อใช้ไปนาน · ตรวจด้วยตา: ตารางเทียบแต่ละตัวเลือกมีคอลัมน์ต้นทุนรวมต่อปีหรือต่อครั้งที่ใช้ ไม่ใช่แค่ราคา (S1, S2, S3)
-2. **เทียบของที่เหมือนกันจริง ด้วยหน่วยเดียวกัน** — หน่วยขายต่างกัน (กรัมกับมิลลิลิตร ต่อชิ้นกับต่อกิโลกรัม) ทำให้เทียบผิด ห่อใหญ่หรือโปรโมชันไม่ได้ถูกต่อหน่วยเสมอไป · ตรวจด้วยตา: ทุกตัวเลือกถูกแปลงเป็นราคาต่อหน่วยเดียวกันก่อนเทียบ และสเปกหรือเงื่อนไขที่เทียบตรงกัน (S4, S5, S6)
-3. **ตรวจว่าผู้ขายมีตัวตนและตามตัวได้ก่อนจ่ายเงิน (เฉพาะไทย)** — สำนักงานคณะกรรมการคุ้มครองผู้บริโภค (สคบ.) เตือนให้ดูว่าผู้ขายจดทะเบียนถูกต้อง มีที่อยู่ในไทย และระบุเงื่อนไขรับประกันและคืนสินค้า ร้านออนไลน์ต้องจดพาณิชย์อิเล็กทรอนิกส์ และเครื่องหมาย DBD Registered ช่วยยืนยันการมีตัวตน · ตรวจด้วยตา: มีชื่อกิจการ ที่อยู่ เลขทะเบียนหรือเครื่องหมายตรวจสอบได้ ก่อนโอนเงินครั้งแรก (S7, S8, S9)
-4. **ขอเงื่อนไขรับประกันเป็นลายลักษณ์อักษร ระบุผู้รับประกัน ระยะเวลา และสิ่งที่ไม่คุ้มครอง (เฉพาะไทย)** — ผู้ซื้อมีสิทธิเมื่อสินค้าชำรุดบกพร่องและสิทธิตามการรับประกัน แต่ต้องมีหลักฐานและรีบแจ้งผู้ขายเมื่อพบปัญหา · ตรวจด้วยตา: มีเอกสารหรือหน้ารับประกันภาษาไทยที่อ่านรู้ว่าใครซ่อม ภายในกี่วัน และอะไรที่ไม่คุ้มครอง พร้อมเก็บใบเสร็จไว้ (S10, S11, S7)
-5. **รู้ว่าสิทธิคืนสินค้าอะไรมีจริงและอะไรไม่มี (เฉพาะไทย)** — กฎหมายไทยไม่ให้สิทธิคืนสินค้าทั่วไป นโยบายคืนเป็นเรื่องสัญญาของแต่ละร้านหรือแพลตฟอร์ม การขายบางประเภทให้สิทธิบอกเลิกภายในกำหนดเวลา ส่วนสินค้าเก็บเงินปลายทางมีมาตรการคุ้มครองของ สคบ. ให้ตรวจเงื่อนไขและเวลาล่าสุดใน `buyer-help` หรือแหล่งทางการ · ตรวจด้วยตา: ก่อนสั่งอ่านนโยบายคืนของร้านแล้วบันทึกไว้ว่าซื้อแบบไหน ใช้สิทธิข้อไหนได้ (S11, S12, S13)
-6. **เก็บหลักฐานตั้งแต่ก่อนสั่งจนถึงวันรับของ** — ภาพหน้าลิสต์พร้อมราคาและวันที่ แชตทั้งหมด หลักฐานโอนที่เห็นชื่อผู้รับ วิดีโอแกะกล่องต่อเนื่อง ใบเสร็จ และหลักฐานเรียกร้องเป็นหนังสือ ใช้พิสูจน์เมื่อของไม่ตรงปก และมาตรการส่งดี ที่ต้องรีบใช้สิทธิหลังรับของ · ตรวจด้วยตา: แฟ้มเดียวต่อออเดอร์ที่มีครบทุกรายการนี้ และจดวันที่รับของไว้ (S11, S12)
-7. **เมื่อซื้อเข้าร้าน นับต้นทุนครบทุกส่วนก่อนตั้งราคาขาย และขอใบกำกับภาษีจากผู้ขายที่จด VAT** — การละต้นทุนบางส่วนทำให้ตั้งราคาต่ำเกินและเงินสดตึง และเอกสารซื้อใช้พิสูจน์ต้นทุนตอนยื่นภาษี · ตรวจด้วยตา: ต้นทุนต่อชิ้นรวมค่าส่งเข้า ค่าธรรมเนียม ของเสีย และมีใบเสร็จหรือใบกำกับภาษีของล็อตนั้น (S2, S3, S14)
+## What good work looks like
+1. **Compare Total Cost of Ownership (TCO), not the sticker price alone** — Real cost includes shipping, installation, maintenance, time spent and resale value. Goods that are cheaper to buy can cost more over long use. · Check: the comparison table has a total-cost column per year or per use for each option, not just price (S1, S2, S3)
+2. **Compare things that are truly the same, in the same unit** — Different selling units (grams vs millilitres, per piece vs per kilogram) lead to wrong comparisons. A bigger pack or a promotion is not always cheaper per unit. · Check: every option is converted to a price per the same unit before comparing, and the specs or terms compared match (S4, S5, S6)
+3. **Check that the seller exists and can be traced before paying (Thailand only)** — The Office of the Consumer Protection Board (สำนักงานคณะกรรมการคุ้มครองผู้บริโภค, สคบ.) advises checking that the seller is properly registered, has an address in Thailand, and states warranty and return terms. Online shops must register as electronic commerce businesses, and the DBD Registered mark helps confirm existence. · Check: a business name, address, and a registration number or verifiable mark exist before the first transfer (S7, S8, S9)
+4. **Ask for warranty terms in writing, naming the warrantor, the period and what is not covered (Thailand only)** — A buyer has rights when goods are defective and rights under the warranty, but needs evidence and must tell the seller promptly when a problem appears. · Check: a Thai-language document or warranty page says who repairs, within how many days, and what is not covered, and the receipt is kept (S10, S11, S7)
+5. **Know which return rights exist and which do not (Thailand only)** — Thai law gives no general right to return goods. A return policy is a contract matter for each shop or platform. Some kinds of sale give a right to cancel within a set time, and cash-on-delivery goods have protection measures from สคบ. Check the latest terms and times in `buyer-help` or an official source. · Check: before ordering, read the shop's return policy and record what kind of purchase it is and which right applies (S11, S12, S13)
+6. **Keep evidence from before ordering until the day of receipt** — Screenshots of the listing with price and date, the whole chat, transfer proof showing the recipient's name, an unbroken unboxing video, the receipt, and written claims all prove the case when goods do not match the listing. The "ส่งดี" measure (สคบ.'s delivery-protection measure) must also be used promptly after receipt. · Check: one folder per order holds every item above, and the receipt date is noted (S11, S12)
+7. **When buying for the shop, count every cost before setting the selling price, and ask VAT-registered sellers for a tax invoice** — Leaving out some costs sets the price too low and squeezes cash. Purchase documents also prove cost when filing tax. · Check: cost per piece includes inbound shipping, fees and waste, and a receipt or tax invoice exists for that lot (S2, S3, S14)
 
-## พลาดบ่อย
-- เลือกของที่ราคาถูกสุดโดยไม่คิดอายุใช้งานและค่าซ่อม → จ่ายรวมแพงกว่าในระยะยาว (S1, S2, S3)
-- เทียบแพ็กใหญ่กับแพ็กเล็กจากราคาป้าย → ซื้อผิดเพราะบางแพ็กใหญ่แพงกว่าต่อหน่วย (S4, S5, S6)
-- โอนเงินให้ร้านที่ไม่มีที่อยู่หรือชื่อกิจการ → ตามเงินคืนยาก ฟ้องร้องลำบาก (S7, S8)
-- เชื่อคำพูดในแชตว่า "รับประกัน" โดยไม่มีเอกสาร → เรียกร้องไม่ได้เมื่อมีปัญหา (S10, S11)
-- ไม่ถ่ายวิดีโอตอนแกะกล่อง หรือไม่จดวันรับของ → พิสูจน์ไม่ได้และอาจเลยกำหนดขอเงินคืน (S11, S12)
+## Common mistakes
+- Choosing the cheapest item without counting lifespan and repair cost → pays more in total over the long run (S1, S2, S3)
+- Comparing a big pack with a small pack by sticker price → buys wrong, because some big packs cost more per unit (S4, S5, S6)
+- Transferring money to a shop with no address or business name → hard to get the money back, hard to sue (S7, S8)
+- Trusting a chat promise of "รับประกัน" (warranty) with no document → cannot claim when a problem comes (S10, S11)
+- Not filming the unboxing, or not noting the receipt date → cannot prove the case and may miss the refund deadline (S11, S12)
 
-## ใช้คู่กับ
+## Use with
 skills: `buyer-help` · `shop-books` · playbook: `buy-decision` · `warranty-claim` · `complaint` · `refund`
 
 ## Sources (checked 2026-11-27)
-- S1 · Total cost of ownership (TCO), NetSuite · https://www.netsuite.com/portal/resource/articles/accounting/total-cost-ownership-tco.shtml · หลัก 1
-- S2 · Total Cost of Ownership whitepaper, University of Missouri Extension · https://extension.missouri.edu/media/wysiwyg/Extensiondata/ExtensionWay/Docs/nexus-TotalCostofOwnershipWhitepaper082019.pdf · หลัก 1, 7
-- S3 · Why using prices in buying decisions often misleads, Psychology Today (บทความความเห็น ไม่ใช่งานวิจัย) · https://www.psychologytoday.com/us/blog/the-science-behind-behavior/201603/why-using-prices-in-buying-decisions-often-misleads · หลัก 1, 7
-- S4 · Summary of consumer research and unit pricing analysis, Competition and Markets Authority (สหราชอาณาจักร ตัวอย่างสินค้าอุปโภคบริโภค) · https://www.gov.uk/government/publications/unit-pricing-analysis-and-consumer-research/summary-of-consumer-research-and-unit-pricing-analysis · หลัก 2
-- S5 · Grocery shopping hack, WA Consumer Protection (ออสเตรเลีย 5 ก.พ. 2569) · https://consumerprotection.wa.gov.au/announcements/the-commissioner-grocery-shopping-hack-make-your-dollar-go-further · หลัก 2
-- S6 · How to compare prices using unit pricing, Which? (สหราชอาณาจักร) · https://www.which.co.uk/consumer-rights/advice/how-to-compare-prices-using-unit-pricing · หลัก 2
-- S7 · คำแนะนำ สคบ. ซื้อสินค้าออนไลน์, เดลินิวส์ (24 พ.ค. 2568) · https://www.dailynews.co.th/news/4741791/ · หลัก 3, 4 (สายด่วน สคบ. 1166)
-- S8 · ผู้ค้าออนไลน์ต้องจดทะเบียนพาณิชย์อิเล็กทรอนิกส์, กรุงเทพธุรกิจ (2564) · https://www.bangkokbiznews.com/business/927223 · หลัก 3
-- S9 · จดทะเบียนพาณิชย์ (การค้า) 2026, ธนาคารกสิกรไทย · https://www.kasikornbank.com/th/kbiz/article/pages/commercial-registration.aspx · หลัก 3
-- S10 · หมวด 2 การคุ้มครองผู้บริโภค (มาตรา 21-42), Legardy (ข้อความกฎหมายอาจไม่ใช่ฉบับล่าสุด) · https://legardy.com/thai-law/consumer-law/consumer-law-section-2 · หลัก 4
-- S11 · E-commerce seller legal duties and buyer rights in Thailand, Legardy · https://legardy.com/blogs/ecommerce-seller-legal-duties-buyer-rights-thailand · หลัก 4, 5, 6
-- S12 · มาตรการส่งดี สคบ. มีผล 3 ต.ค. 2567, ฐานเศรษฐกิจ · https://www.thansettakij.com/business/economy/608263 · หลัก 5, 6
-- S13 · ดีเดย์ 3 ต.ค. เก็บเงินปลายทาง ไม่ต้องรับสินค้าไม่ตรงปก, Thai PBS · https://www.thaipbs.or.th/news/content/344889 · หลัก 5
-- S14 · ขายของออนไลน์ต้องเสียภาษีไหม, FlowAccount · https://flowaccount.com/blog/online-selling-taxes/ · หลัก 7 (เก็บเอกสารต้นทุนและใบกำกับภาษีค่าใช้จ่าย)
+- S1 · Total cost of ownership (TCO), NetSuite · https://www.netsuite.com/portal/resource/articles/accounting/total-cost-ownership-tco.shtml · principle 1
+- S2 · Total Cost of Ownership whitepaper, University of Missouri Extension · https://extension.missouri.edu/media/wysiwyg/Extensiondata/ExtensionWay/Docs/nexus-TotalCostofOwnershipWhitepaper082019.pdf · principles 1, 7
+- S3 · Why using prices in buying decisions often misleads, Psychology Today (opinion article, not research) · https://www.psychologytoday.com/us/blog/the-science-behind-behavior/201603/why-using-prices-in-buying-decisions-often-misleads · principles 1, 7
+- S4 · Summary of consumer research and unit pricing analysis, Competition and Markets Authority (UK, consumer goods examples) · https://www.gov.uk/government/publications/unit-pricing-analysis-and-consumer-research/summary-of-consumer-research-and-unit-pricing-analysis · principle 2
+- S5 · Grocery shopping hack, WA Consumer Protection (Australia, 5 Feb 2569 BE) · https://consumerprotection.wa.gov.au/announcements/the-commissioner-grocery-shopping-hack-make-your-dollar-go-further · principle 2
+- S6 · How to compare prices using unit pricing, Which? (UK) · https://www.which.co.uk/consumer-rights/advice/how-to-compare-prices-using-unit-pricing · principle 2
+- S7 · คำแนะนำ สคบ. ซื้อสินค้าออนไลน์, เดลินิวส์ (24 May 2568 BE) · https://www.dailynews.co.th/news/4741791/ · principles 3, 4 (สคบ. hotline 1166)
+- S8 · ผู้ค้าออนไลน์ต้องจดทะเบียนพาณิชย์อิเล็กทรอนิกส์, กรุงเทพธุรกิจ (2564 BE) · https://www.bangkokbiznews.com/business/927223 · principle 3
+- S9 · จดทะเบียนพาณิชย์ (การค้า) 2026, ธนาคารกสิกรไทย · https://www.kasikornbank.com/th/kbiz/article/pages/commercial-registration.aspx · principle 3
+- S10 · หมวด 2 การคุ้มครองผู้บริโภค (มาตรา 21-42), Legardy (legal text may not be the latest version) · https://legardy.com/thai-law/consumer-law/consumer-law-section-2 · principle 4
+- S11 · E-commerce seller legal duties and buyer rights in Thailand, Legardy · https://legardy.com/blogs/ecommerce-seller-legal-duties-buyer-rights-thailand · principles 4, 5, 6
+- S12 · มาตรการส่งดี สคบ. มีผล 3 ต.ค. 2567, ฐานเศรษฐกิจ · https://www.thansettakij.com/business/economy/608263 · principles 5, 6
+- S13 · ดีเดย์ 3 ต.ค. เก็บเงินปลายทาง ไม่ต้องรับสินค้าไม่ตรงปก, Thai PBS · https://www.thaipbs.or.th/news/content/344889 · principle 5
+- S14 · ขายของออนไลน์ต้องเสียภาษีไหม, FlowAccount · https://flowaccount.com/blog/online-selling-taxes/ · principle 7 (keep cost documents and expense tax invoices)

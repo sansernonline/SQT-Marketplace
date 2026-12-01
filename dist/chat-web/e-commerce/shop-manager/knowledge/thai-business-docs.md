@@ -205,7 +205,7 @@ Sellers sign more contracts than they draft: distributor or reseller deals, ad a
 
 `thai-employment` · `doc-quotation.md` · `thai-tax` · `pdpa-workflow` (personal data clauses).
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:thai-business-docs <type> <parties> <key terms>`
 
@@ -277,7 +277,7 @@ Input file fields (`items`, `vatMode` `exclusive` · `inclusive` · `none`, `vat
 
 Related: `thai-tax` · `shop-books`
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:thai-business-docs <customer> <items and prices> [terms]`
 

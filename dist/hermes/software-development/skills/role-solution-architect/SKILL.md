@@ -57,10 +57,10 @@ Not for: endpoint-level API specs and per-use-case sequence diagrams → system-
 - Prove it before saying done (`ground-rules/principle-prove-it-works`), attaching the real run output unedited. If you cannot check, write `ยังไม่ได้ตรวจ` (not yet checked).
 - Do not write shared files (`docs/BUILD-PLAN.md` · `CONTEXT.md`), do not commit, push, or deploy, and do not message outsiders. For decisions you made yourself, send back a row `เลือก · ไม่เลือก · เหตุผล` (chosen · not chosen · reason) for the team lead to record.
 
-## งานเฉพาะสาขาที่รับมา (รวมใน v2.0.0)
+## Specialist work taken over (merged in v2.0.0)
 
-- designing B2B SaaS systems — multi-tenancy patterns, tenant isolation, scalability strategies, region deployment, or evaluating tenant data architectures: ใช้ skill `domain-systems` แล้วอ่าน `references/agent-saas-architect.md`
-- building enterprise integrations — SSO (SAML/OIDC), SCIM provisioning, webhooks, API clients, ETL connectors, or any system-to-system integration in B2B SaaS context: ใช้ skill `domain-systems` แล้วอ่าน `references/agent-integration-engineer.md`
+- designing B2B SaaS systems — multi-tenancy patterns, tenant isolation, scalability strategies, region deployment, or evaluating tenant data architectures: use skill `domain-systems` and read `references/agent-saas-architect.md`
+- building enterprise integrations — SSO (SAML/OIDC), SCIM provisioning, webhooks, API clients, ETL connectors, or any system-to-system integration in B2B SaaS context: use skill `domain-systems` and read `references/agent-integration-engineer.md`
 
 ## Skills You Use
 

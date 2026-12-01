@@ -1,55 +1,55 @@
-# หลักคิด · ระบบในงานที่มีกฎหมายหรือเงินเกี่ยวข้อง
-> ซอฟต์แวร์ที่แตะเงิน สุขภาพ อุปกรณ์จริง หรือเอกสารทางกฎหมาย ต้องพิสูจน์ย้อนหลังได้ว่าเกิดอะไรขึ้น และเมื่อพลาดต้องเสียหายน้อยที่สุด
+# Principle · systems in work that involves law or money
+> Software that touches money, health, physical devices or legal documents must be able to prove afterwards what happened, and when it fails it must do the least harm.
 
-หลักข้ามโดเมน ไม่ใช่รายโดเมน: ใช้กับการชำระเงิน สุขภาพ ประกันภัย อุปกรณ์ Internet of Things (IoT) สัญญาอัจฉริยะ ระบบเช่าใช้หลายผู้เช่า การชำระเงินหน้าร้านออนไลน์ และเอกสารกฎหมาย. ไฟล์นี้ไม่ใช่คำแนะนำทางกฎหมายหรือการแพทย์รายกรณี
+Cross-domain principles, not per-domain ones: they apply to payments, health, insurance, Internet of Things (IoT) devices, smart contracts, multi-tenant (SaaS) systems, online checkout and legal documents. This file is not case-specific legal or medical advice.
 
-## งานดีคืออะไร
-1. **ทุกคำสั่งที่ขยับเงินรันซ้ำแล้วได้ผลเท่าเดิม ด้วยรหัสกันซ้ำที่ผู้เรียกเป็นคนสร้าง** — เครือข่ายหลุดแล้วลองใหม่เป็นเรื่องปกติ ถ้าไม่กันซ้ำจะตัดเงินสองรอบ · ตรวจด้วยตา: เรียกคำขอจ่ายเดิมซ้ำแล้วได้ผลลัพธ์เดิมและเงินขยับครั้งเดียว และถ้าส่งรหัสเดิมกับข้อมูลต่างกันระบบปฏิเสธ · **เฉพาะไทย**: ผู้ให้บริการระบบหรือบริการชำระเงินที่เข้าข่าย พ.ร.บ.ระบบการชำระเงิน พ.ศ. 2560 ต้องขออนุญาตหรือขึ้นทะเบียนกับ ธนาคารแห่งประเทศไทย (ธปท.) ก่อนทำธุรกิจ (S1, S2, S3, S4)
-2. **บันทึกเหตุการณ์แบบต่อท้ายอย่างเดียว บอกได้ว่าใครทำอะไรเมื่อไร และแก้ผิดด้วยรายการใหม่ ไม่ใช่เขียนทับ** — บันทึกที่แก้ย้อนหลังได้ใช้เป็นหลักฐานไม่ได้ · ตรวจด้วยตา: ไม่มีคำสั่งแก้หรือลบแถวประวัติ มี log ที่กันการแก้ และ log ไม่มีรหัสผ่านหรือเลขบัตร · **เฉพาะไทย**: กฎหมายและหน่วยกำกับอาจกำหนดให้เก็บข้อมูลจราจร/การเข้าใช้ไว้ตามระยะเวลาที่กำหนด ตรวจระยะเวลาล่าสุดใน `web-service-essentials` และ `pdpa-compliance` หรือแหล่งทางการ (S5, S6, S7, S8, S9)
-3. **เก็บข้อมูลเท่าที่จำเป็นต่อวัตถุประสงค์ และข้อมูลอ่อนไหวอย่างสุขภาพต้องมีฐานชัดเจน** — ข้อมูลที่ไม่เก็บรั่วไม่ได้ · ตรวจด้วยตา: ทุกช่องข้อมูลมีเหตุผลรองรับ ข้อมูลยืนยันตัวตนของบัตรไม่ถูกเก็บหลังอนุมัติแม้เข้ารหัส และเปลี่ยนไปใช้โทเคนจากผู้ให้บริการ · **เฉพาะไทย**: พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล มาตรา 22 เก็บเท่าที่จำเป็น และมาตรา 26 ข้อมูลสุขภาพต้องได้รับความยินยอมโดยชัดแจ้งเว้นแต่มีข้อยกเว้น (S10, S11, S12, S13)
-4. **ของที่ปล่อยแล้วแก้ยาก (เฟิร์มแวร์อุปกรณ์ สัญญาอัจฉริยะ) ต้องผ่านด่านก่อนปล่อยหนักกว่า และมีทางอัปเดตที่ปลอดภัย ย้อนได้ หรือหยุดฉุกเฉิน** — แก้หลังปล่อยทำไม่ได้หรือแพง และอัปเดตที่ไม่ตรวจลายเซ็นคือช่องโจมตี · ตรวจด้วยตา: อัปเดตมีลายเซ็นตรวจก่อนติดตั้ง กันย้อนไปรุ่นเก่าที่มีช่องโหว่ ไฟดับกลางอัปเดตแล้วเครื่องไม่พัง และสัญญามีสิทธิ์ผู้ดูแลจำกัด มีทดสอบและทางหยุด (S14, S15, S16)
-5. **แยกข้อมูลผู้เช่าที่ชั้นข้อมูลและสถาปัตยกรรม ไม่พึ่งแค่หน้าจอซ่อนปุ่ม** — ผู้ใช้ที่ล็อกอินถูกต้องยังเข้าถึงข้อมูลผู้เช่าอื่นได้ถ้าไม่มีการบังคับขอบเขต · ตรวจด้วยตา: ทุกคำค้นผูกรหัสผู้เช่าจากเซสชันฝั่งเซิร์ฟเวอร์ ไม่ใช่ค่าที่ไคลเอนต์ส่ง และมีเทสต์ที่พิสูจน์ว่าผู้เช่า A เปิดข้อมูล B ไม่ได้ (S17, S18, S19, S20)
-6. **หน้าชำระเงินแสดงยอดรวมจริงก่อนกดจ่าย และปุ่มสั่งซื้อบอกชัดว่าผูกพันต้องจ่าย** — ค่าที่โผล่ท้ายสุดคือเหตุอันดับหนึ่งที่คนทิ้งตะกร้าและเป็นรูปแบบที่หน่วยงานกำกับเล่นงาน · ตรวจด้วยตา: เห็นยอดรวมรวมค่าส่งและภาษีตั้งแต่ก่อนกรอกข้อมูลส่วนตัว ปุ่มสุดท้ายใช้คำที่บอกว่าจ่ายเงิน (กฎหมายสหภาพยุโรปกำหนดไว้) และไม่บังคับสมัครสมาชิกเพื่อซื้อ (S21, S22, S23)
-7. **เอกสารที่ลงนามอิเล็กทรอนิกส์ระบุตัวผู้ลงนามและเจตนาอนุมัติได้ และพิสูจน์ได้ว่าเนื้อหาไม่ถูกแก้หลังลงนาม** — กฎหมายยอมรับข้อมูลอิเล็กทรอนิกส์เมื่อวิธีการเชื่อถือได้ · ตรวจด้วยตา: ไฟล์ที่เปิดดูภายหลังตรวจลายเซ็นได้ แสดงว่าใคร เมื่อไร และเปลี่ยนเนื้อหาแล้วลายเซ็นไม่ผ่าน · **เฉพาะไทย**: พ.ร.บ.ว่าด้วยธุรกรรมทางอิเล็กทรอนิกส์ พ.ศ. 2544 มาตรา 9 ลายมือชื่อต้องระบุตัวและแสดงการยอมรับข้อความ มาตรา 10 ต้นฉบับต้องรักษาความครบถ้วนด้วยวิธีที่เชื่อถือได้ (S24, S25, S26)
-8. **แลกเปลี่ยนข้อมูลสุขภาพและเอกสารควบคุมด้วยมาตรฐานสากลที่เครื่องอ่านได้ ไม่ใช้รูปแบบเฉพาะของระบบเรา** — ระบบที่คุยกันไม่ได้ทำให้ต้องคีย์ซ้ำและผิดพลาด · ตรวจด้วยตา: ข้อมูลส่งออกอยู่ในรูปแบบมาตรฐาน เช่น Fast Healthcare Interoperability Resources (FHIR) ที่ระบุเวอร์ชัน · **เฉพาะไทย**: สำนักงานพัฒนาธุรกรรมทางอิเล็กทรอนิกส์ (สพธอ.) วางข้อเสนอแนะมาตรฐาน ขมธอ. 34-2566 ใบรับรองแพทย์อิเล็กทรอนิกส์บน FHIR (S27, S28, S26)
+## What good work looks like
+1. **Every command that moves money gives the same result when re-run, using an idempotency key created by the caller** — Dropped networks and retries are normal, and without duplicate protection the money is taken twice · Check by eye: repeating the same payment request gives the same result and the money moves once, and the system rejects the same key sent with different data · **Thailand only:** a payment system or service provider covered by the พ.ร.บ.ระบบการชำระเงิน พ.ศ. 2560 (Payment Systems Act B.E. 2560) must get a license or register with ธนาคารแห่งประเทศไทย (ธปท., Bank of Thailand) before doing business (S1, S2, S3, S4)
+2. **Record events append-only, show who did what and when, and correct mistakes with a new entry, never by overwriting** — A record that can be edited afterwards cannot serve as evidence · Check by eye: no command edits or deletes history rows, the log is tamper-resistant, and the log has no passwords or card numbers · **Thailand only:** law and regulators may require traffic/access data to be kept for a set period; check the latest period in `web-service-essentials` and `pdpa-compliance` or an official source (S5, S6, S7, S8, S9)
+3. **Collect only the data the purpose needs, and sensitive data such as health needs a clear legal basis** — Data you do not keep cannot leak · Check by eye: every data field has a reason, card verification data is not kept after approval even if encrypted, and storage moves to provider tokens · **Thailand only:** พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล (Personal Data Protection Act, PDPA) section 22 says collect only what is necessary, and section 26 says health data needs explicit consent unless an exception applies (S10, S11, S12, S13)
+4. **Things that are hard to fix once released (device firmware, smart contracts) pass a heavier gate before release and have a safe update path, a rollback, or an emergency stop** — Fixing after release is impossible or costly, and an update with no signature check is an attack path · Check by eye: updates carry a signature checked before install, rollback to an old vulnerable version is blocked, a power cut mid-update does not brick the device, and a contract has limited admin rights, tests and a stop path (S14, S15, S16)
+5. **Separate tenant data at the data layer and in the architecture, not just by hiding buttons on screen** — A correctly logged-in user can still reach another tenant's data if scope is not enforced · Check by eye: every query is bound to the tenant ID from the server-side session, not a value the client sends, and a test proves tenant A cannot open tenant B's data (S17, S18, S19, S20)
+6. **The checkout page shows the real total before the user pays, and the order button states plainly that it commits the buyer to pay** — Costs that appear at the very end are the top reason people abandon carts and a pattern regulators act against · Check by eye: the total including shipping and tax is visible before personal details are entered, the final button uses wording that says payment (European Union law requires this), and signing up is not forced in order to buy (S21, S22, S23)
+7. **An electronically signed document identifies the signer and the intent to approve, and proves the content was not changed after signing** — The law accepts electronic data when the method is reliable · Check by eye: a file opened later can have its signature verified, shows who and when, and fails verification if the content is changed · **Thailand only:** the พ.ร.บ.ว่าด้วยธุรกรรมทางอิเล็กทรอนิกส์ พ.ศ. 2544 (Electronic Transactions Act B.E. 2544) section 9 says a signature must identify the signer and show acceptance of the message, and section 10 says the original must keep its integrity by a reliable method (S24, S25, S26)
+8. **Exchange health data and controlled documents with machine-readable international standards, not a format only our system uses** — Systems that cannot talk to each other force re-keying and errors · Check by eye: exported data uses a standard format such as Fast Healthcare Interoperability Resources (FHIR) with the version stated · **Thailand only:** สำนักงานพัฒนาธุรกรรมทางอิเล็กทรอนิกส์ (สพธอ., Electronic Transactions Development Agency, ETDA) published the standard recommendation ขมธอ. 34-2566 for electronic medical certificates on FHIR (S27, S28, S26)
 
-## พลาดบ่อย
-- คำขอจ่ายเงินไม่มีรหัสกันซ้ำ แล้วลองใหม่เมื่อหมดเวลา → ลูกค้าถูกตัดเงินซ้ำ (S1, S2)
-- แก้ยอดในตารางเดิมแทนบันทึกรายการแก้ไข → ตรวจสอบย้อนหลังไม่ได้ (S5, S8)
-- เก็บรหัสตรวจสอบบัตรไว้ "ชั่วคราว" → ผิดข้อกำหนดแม้เข้ารหัสแล้ว (S12)
-- ส่งเฟิร์มแวร์โดยไม่เซ็นหรือไม่มีทางย้อน → อุปกรณ์ถูกยึดหรือพังทั้งฝูง (S14, S15)
-- ซ่อนค่าธรรมเนียมจนหน้าสุดท้าย → ลูกค้าทิ้งตะกร้าและเข้าข่ายรูปแบบหลอก (S21, S22)
-- ใช้รหัสผู้เช่าที่ไคลเอนต์ส่งมาเป็นตัวกรองสิทธิ์ → ข้อมูลข้ามผู้เช่ารั่ว (S17, S20)
+## Common mistakes
+- Payment requests with no idempotency key, then retry on timeout → the customer is charged twice (S1, S2)
+- Edit the amount in the existing table instead of recording a correcting entry → no audit afterwards (S5, S8)
+- Keep the card verification code "temporarily" → breaks the requirement even when encrypted (S12)
+- Ship firmware unsigned or with no rollback path → devices are hijacked or the whole fleet is bricked (S14, S15)
+- Hide fees until the last page → customers abandon the cart and it counts as a deceptive pattern (S21, S22)
+- Use a tenant ID sent by the client as the permission filter → data leaks across tenants (S17, S20)
 
-## ใช้คู่กับ
+## Use with
 skills: `domain-systems` · `web-service-essentials` · `pdpa-compliance` · playbook: `feature` · `review` · `ship`
 
 ## Sources (checked 2026-11-27)
-- S1 · Idempotent requests, Stripe API · https://docs.stripe.com/api/idempotent_requests · หลัก 1 (รหัสกันซ้ำ ลองใหม่ได้ ตรวจพารามิเตอร์ตรงกัน)
-- S2 · Making retries safe with idempotent APIs, Amazon Builders' Library · https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/ · หลัก 1
-- S3 · The Idempotency-Key HTTP Header Field, IETF Internet-Draft · https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/ · หลัก 1
-- S4 · การกำกับตาม พ.ร.บ. ระบบการชำระเงิน พ.ศ. 2560, ธปท. · https://www.bot.or.th/th/our-roles/payment-systems/payment-act-oversight.html · หลัก 1 (ไทย)
-- S5 · สรุปประกาศการเก็บข้อมูลจราจรคอมพิวเตอร์, iLaw · https://www.ilaw.or.th/articles/4832 · หลัก 2 (ไทย มีหน้าที่เก็บข้อมูลจราจร)
-- S6 · Books: an immutable double-entry accounting database service, Square Engineering · https://developer.squareup.com/blog/books-an-immutable-double-entry-accounting-database-service/ · หลัก 2 (แก้ด้วยรายการใหม่)
-- S7 · Logging Cheat Sheet, OWASP · https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html · หลัก 2 (when where who what กันแก้ ไม่ log ความลับ)
-- S8 · 45 CFR 164.312 Technical safeguards (b) Audit controls, US Code of Federal Regulations · https://www.law.cornell.edu/cfr/text/45/164.312 · หลัก 2
-- S9 · Guide to Computer Security Log Management (SP 800-92), NIST · https://csrc.nist.gov/pubs/sp/800/92/final · หลัก 2
-- S10 · Personal Data Protection Act B.E. 2562 (unofficial English translation) · https://pdpa.msu.ac.th/wp-content/uploads/2022/05/EN-PDPA-2019.pdf · หลัก 3 (ม.22, 26, 37)
-- S11 · Article 5 Principles relating to processing of personal data, GDPR · https://gdpr-info.eu/art-5-gdpr/ · หลัก 3 (data minimisation, purpose limitation)
-- S12 · Why is storage of sensitive authentication data after authorization not permitted, PCI Security Standards Council FAQ · https://www.pcisecuritystandards.org/faq/articles/Frequently_Asked_Question/for-pci-dss-why-is-storage-of-sensitive-authentication-data-sad-after-authorization-not-permitted-even-when-there-are-no-primary-account-numbers-pans-in-an-environment/ · หลัก 3
-- S13 · PDPA Presentation, สำนักงานคณะกรรมการ ก.ล.ต. · https://www.sec.or.th/TH/Documents/Seminars/20200305-Presentation-PDPA.pdf · หลัก 3 (เก็บเท่าที่จำเป็น ข้อมูลอ่อนไหว)
-- S14 · ETSI EN 303 645 Cyber Security for Consumer IoT, ETSI · https://www.etsi.org/deliver/etsi_en/303600_303699/303645/02.01.01_60/en_303645v020101p.pdf · หลัก 4 (5.3 อัปเดตปลอดภัย ตรวจความถูกต้อง)
-- S15 · RFC 9019 A Firmware Update Architecture for IoT, IETF · https://www.rfc-editor.org/rfc/rfc9019 · หลัก 4 (เซ็นแมนิเฟสต์ กันย้อนรุ่น fail-safe)
-- S16 · Smart contract security, ethereum.org · https://ethereum.org/en/developers/docs/smart-contracts/security/ · หลัก 4 (แก้ไม่ได้ ทดสอบและตรวจก่อน ทางหยุดฉุกเฉิน)
-- S17 · Multi-Tenant Security Cheat Sheet, OWASP · https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html · หลัก 5
-- S18 · Tenant isolation, AWS SaaS Architecture Fundamentals · https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/tenant-isolation.html · หลัก 5
-- S19 · Tenancy models for a multitenant solution, Microsoft Azure Architecture Center · https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/tenancy-models · หลัก 5
-- S20 · A01:2021 Broken Access Control, OWASP Top 10 · https://top10.owasp.org/2021/A01_2021-Broken_Access_Control/ · หลัก 5
-- S21 · Cart Abandonment Rate Statistics, Baymard Institute · https://baymard.com/blog/cart-abandonment-rate-statistics · หลัก 6 (ค่าใช้จ่ายสูง 40% ต้องสมัครสมาชิก 18% ไม่เห็นยอดรวม 12%)
-- S22 · Bringing Dark Patterns to Light, FTC · https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf · หลัก 6
-- S23 · Directive 2011/83/EU Article 8, Consumer Rights · https://www.legislation.gov.uk/eudr/2011/83/article/8 · หลัก 6 (ปุ่มต้องบอกว่าผูกพันต้องจ่าย)
-- S24 · Electronic Transactions Act B.E. 2544 (English translation), ETDA · https://etda.or.th/getattachment/8faa736b-3235-49c8-8b01-d37ff53a9a45/ENG-Version.aspx · หลัก 7 (ม.9, 10, 12)
-- S25 · สรุป พ.ร.บ.ธุรกรรมทางอิเล็กทรอนิกส์ (ม.7, 9, 10, 26), สพธอ. · https://etda.or.th/getattachment/95a6dcdc-1517-4e1c-b436-19301bf01f9a/เอกสารบทความสงพมพออก-(Print-Out).aspx · หลัก 7
-- S26 · ขมธอ. 34-2566 ใบรับรองแพทย์อิเล็กทรอนิกส์ (Electronic Medical Certificate), สพธอ. · https://etda.or.th/getattachment/3daecda8-9a69-4968-be10-facb507f5510/ขมธอ-34-2566.aspx · หลัก 7, 8 (โครงสร้างบน FHIR การลงลายมือชื่อและตรวจเอกสาร)
-- S27 · FHIR Overview, HL7 · https://hl7.org/fhir/ · หลัก 8
-- S28 · Fast Healthcare Interoperability Resources, HealthIT.gov (ONC) · https://healthit.gov/interoperability/investments/fhir/ · หลัก 8
+- S1 · Idempotent requests, Stripe API · https://docs.stripe.com/api/idempotent_requests · principle 1 (idempotency key, safe to retry, check parameters match)
+- S2 · Making retries safe with idempotent APIs, Amazon Builders' Library · https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/ · principle 1
+- S3 · The Idempotency-Key HTTP Header Field, IETF Internet-Draft · https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/ · principle 1
+- S4 · การกำกับตาม พ.ร.บ. ระบบการชำระเงิน พ.ศ. 2560 (Oversight under the Payment Systems Act B.E. 2560), ธปท. · https://www.bot.or.th/th/our-roles/payment-systems/payment-act-oversight.html · principle 1 (Thailand)
+- S5 · สรุปประกาศการเก็บข้อมูลจราจรคอมพิวเตอร์ (Summary of the computer traffic data retention notice), iLaw · https://www.ilaw.or.th/articles/4832 · principle 2 (Thailand, duty to keep traffic data)
+- S6 · Books: an immutable double-entry accounting database service, Square Engineering · https://developer.squareup.com/blog/books-an-immutable-double-entry-accounting-database-service/ · principle 2 (correct with a new entry)
+- S7 · Logging Cheat Sheet, OWASP · https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html · principle 2 (when, where, who, what; tamper-proof; do not log secrets)
+- S8 · 45 CFR 164.312 Technical safeguards (b) Audit controls, US Code of Federal Regulations · https://www.law.cornell.edu/cfr/text/45/164.312 · principle 2
+- S9 · Guide to Computer Security Log Management (SP 800-92), NIST · https://csrc.nist.gov/pubs/sp/800/92/final · principle 2
+- S10 · Personal Data Protection Act B.E. 2562 (unofficial English translation) · https://pdpa.msu.ac.th/wp-content/uploads/2022/05/EN-PDPA-2019.pdf · principle 3 (ม.22, 26, 37)
+- S11 · Article 5 Principles relating to processing of personal data, GDPR · https://gdpr-info.eu/art-5-gdpr/ · principle 3 (data minimisation, purpose limitation)
+- S12 · Why is storage of sensitive authentication data after authorization not permitted, PCI Security Standards Council FAQ · https://www.pcisecuritystandards.org/faq/articles/Frequently_Asked_Question/for-pci-dss-why-is-storage-of-sensitive-authentication-data-sad-after-authorization-not-permitted-even-when-there-are-no-primary-account-numbers-pans-in-an-environment/ · principle 3
+- S13 · PDPA Presentation, สำนักงานคณะกรรมการ ก.ล.ต. (Securities and Exchange Commission, Thailand) · https://www.sec.or.th/TH/Documents/Seminars/20200305-Presentation-PDPA.pdf · principle 3 (collect only what is necessary, sensitive data)
+- S14 · ETSI EN 303 645 Cyber Security for Consumer IoT, ETSI · https://www.etsi.org/deliver/etsi_en/303600_303699/303645/02.01.01_60/en_303645v020101p.pdf · principle 4 (5.3 secure updates, verify integrity)
+- S15 · RFC 9019 A Firmware Update Architecture for IoT, IETF · https://www.rfc-editor.org/rfc/rfc9019 · principle 4 (sign the manifest, block rollback, fail-safe)
+- S16 · Smart contract security, ethereum.org · https://ethereum.org/en/developers/docs/smart-contracts/security/ · principle 4 (cannot be changed, test and audit first, emergency stop)
+- S17 · Multi-Tenant Security Cheat Sheet, OWASP · https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html · principle 5
+- S18 · Tenant isolation, AWS SaaS Architecture Fundamentals · https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/tenant-isolation.html · principle 5
+- S19 · Tenancy models for a multitenant solution, Microsoft Azure Architecture Center · https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/tenancy-models · principle 5
+- S20 · A01:2021 Broken Access Control, OWASP Top 10 · https://top10.owasp.org/2021/A01_2021-Broken_Access_Control/ · principle 5
+- S21 · Cart Abandonment Rate Statistics, Baymard Institute · https://baymard.com/blog/cart-abandonment-rate-statistics · principle 6 (extra costs too high 40%, forced account creation 18%, total not visible 12%)
+- S22 · Bringing Dark Patterns to Light, FTC · https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf · principle 6
+- S23 · Directive 2011/83/EU Article 8, Consumer Rights · https://www.legislation.gov.uk/eudr/2011/83/article/8 · principle 6 (the button must say it commits the buyer to pay)
+- S24 · Electronic Transactions Act B.E. 2544 (English translation), ETDA · https://etda.or.th/getattachment/8faa736b-3235-49c8-8b01-d37ff53a9a45/ENG-Version.aspx · principle 7 (ม.9, 10, 12)
+- S25 · สรุป พ.ร.บ.ธุรกรรมทางอิเล็กทรอนิกส์ (Summary of the Electronic Transactions Act) (ม.7, 9, 10, 26), สพธอ. · https://etda.or.th/getattachment/95a6dcdc-1517-4e1c-b436-19301bf01f9a/เอกสารบทความสงพมพออก-(Print-Out).aspx · principle 7
+- S26 · ขมธอ. 34-2566 ใบรับรองแพทย์อิเล็กทรอนิกส์ (Electronic Medical Certificate), สพธอ. · https://etda.or.th/getattachment/3daecda8-9a69-4968-be10-facb507f5510/ขมธอ-34-2566.aspx · principle 7, 8 (structure on FHIR, signing and verifying the document)
+- S27 · FHIR Overview, HL7 · https://hl7.org/fhir/ · principle 8
+- S28 · Fast Healthcare Interoperability Resources, HealthIT.gov (ONC) · https://healthit.gov/interoperability/investments/fhir/ · principle 8

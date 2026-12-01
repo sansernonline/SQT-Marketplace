@@ -1,6 +1,6 @@
 > เดิมคือ agent `dx-engineer` ใน plugin `software-development-devtools` แล้วรวมเข้า agent `devrel-engineer` ใน v2.0.0 ไฟล์นี้คือคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)

@@ -1,6 +1,6 @@
 > Formerly named multi-tenancy-patterns (no longer a separate skill; the content is in this file) in plugin `software-development-saas-b2b` — merged into `domain-systems` in v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Tenancy Model Selection](#tenancy-model-selection)

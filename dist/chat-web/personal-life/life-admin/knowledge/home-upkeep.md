@@ -156,7 +156,7 @@ General information, not engineering advice. Electrical, gas, structural and roo
 
 Costs vary by city and size — get 2 quotes; a figure marked (รอยืนยัน) is a planning guess, not a price.
 
-ตรวจล่าสุด 2026-10-26 · Season months are long-run averages (the hot season has started late Feb to early Mar in recent years); check the TMD seasonal outlook at https://www.tmd.go.th/forecast/seasonal each year. Prices and the aircon electricity figure have no official source and stay (รอยืนยัน). Details: [`sources.md`](sources.md).
+Last checked 2026-10-26 · Season months are long-run averages (the hot season has started late Feb to early Mar in recent years); check the TMD seasonal outlook at https://www.tmd.go.th/forecast/seasonal each year. Prices and the aircon electricity figure have no official source and stay (รอยืนยัน). Details: [`sources.md`](sources.md).
 
 ## Contractor quote checklist
 
@@ -189,8 +189,7 @@ For a formal quotation format see `e-commerce` `thai-business-docs` (if installe
 - [`worked-example.md`](worked-example.md) — open when you want a filled-in aircon schedule and quote comparison
 - [`sources.md`](sources.md) — open when you must re-check season dates
 
-## เรียกเป็นคำสั่ง
-
+## Run as a command
 `/personal-life:home-upkeep <"schedule" | job to quote> [house type, aircon count]`
 
 Run `home-upkeep` with the `home-manager` agent for: **the user's request**
@@ -482,7 +481,7 @@ New place:  electricity MEA/PEA · water MWA/PWA · meter photos taken YYYY-MM-D
 
 # Sources · home-maintenance
 
-ตรวจล่าสุด 2026-10-26 · Season months: the กรมอุตุนิยมวิทยา (TMD) winter outlook runs mid-Oct 2569 to mid-Feb 2570, and TMD declared the rainy season on 15 May 2568 (news reports: https://www.naewna.com/n/?p=113925 · https://www.thairath.co.th/news/society/2787259 · https://www.thansettakij.com/general-news/641947); the hot season actually started late Feb to early Mar in recent years, so the table shows long-run averages — check the TMD seasonal outlook at https://www.tmd.go.th/forecast/seasonal each year. Prices and the aircon electricity figure have no official source and stay (รอยืนยัน).
+Last checked 2026-10-26 · Season months: the กรมอุตุนิยมวิทยา (TMD) winter outlook runs mid-Oct 2569 to mid-Feb 2570, and TMD declared the rainy season on 15 May 2568 (news reports: https://www.naewna.com/n/?p=113925 · https://www.thairath.co.th/news/society/2787259 · https://www.thansettakij.com/general-news/641947); the hot season actually started late Feb to early Mar in recent years, so the table shows long-run averages — check the TMD seasonal outlook at https://www.tmd.go.th/forecast/seasonal each year. Prices and the aircon electricity figure have no official source and stay (รอยืนยัน).
 
 
 ## reference: vehicle-care.md
@@ -519,7 +518,7 @@ General information, not legal or insurance advice — กรมการขน�
 | ตรอ. inspection also required | any vehicle whose tax is overdue more than 1 year (stated on the DLT page; no second source — รอยืนยัน) | ค้าง > 1 ปี |
 | Inspection fee at a private ตรอ. | sources conflict: the DLT page (2559) says car ≤1,600 kg empty weight 150 บาท, >1,600 kg 250, motorbike 60; KTC (2569) says ≤2,000 kg 200, >2,000 kg 300, motorbike 60, and some stations charge motorbikes 100–150 (รอยืนยัน; tell the user the amount is not confirmed and to ask the station) | varies by ตรอ. |
 | Late tax surcharge | 1% per month of the tax due | 1%/เดือน |
-| Tax unpaid over 3 years | registration cancelled (ระงับทะเบียน); return plates and book, pay up to 3 years back + surcharge, re-register | 3 ปี |
+| Tax unpaid over 3 years | registration cancelled (ระงับทะเบียน); return plates and book, pay up to 3 years back + surcharge, re-register | 3 years |
 | พ.ร.บ. premium | private car ≤7 seats 645.21 บาท/ปี; private motorbike ≤75 cc 161.57 · 75–125 cc 323.14 · 125–150 cc 430.14 · >150 cc 645.21 (sellers and banks agree; no OIC premium table found — รอยืนยัน) | |
 | พ.ร.บ. cover | **Paid at once, no fault needed (ค่าเสียหายเบื้องต้น):** medical up to 30,000 บาท/คน; death or permanent disability 35,000. **After fault is settled:** medical up to 80,000; death or total permanent disability 500,000; loss of organs 200,000–500,000; inpatient 200 บาท/วัน up to 20 days; total up to 504,000/คน. A driver at fault gets the initial amount only (คปภ. order 51/2568, confirmed 2026-10-26) | |
 

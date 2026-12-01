@@ -2,7 +2,7 @@
 
 Role guide for the agent `recommendation-engineer` · in-store placements · email · A/B test are in [`recommendation-systems.md`](recommendation-systems.md)
 
-**สารบัญ:**
+**Contents:**
 
 - [Recommendation Strategies](#recommendation-strategies)
 - [Content-Based Filtering](#content-based-filtering)

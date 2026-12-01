@@ -1,6 +1,6 @@
 > เดิมคือ agent `healthcare-engineer` ใน plugin `software-development-healthcare` แล้วถูกรวมเข้า agent `healthcare-engineer` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)

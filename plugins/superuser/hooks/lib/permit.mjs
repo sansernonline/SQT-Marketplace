@@ -87,14 +87,14 @@ export function permitDecision(input = {}, { root = null, rules = [], allow = []
   if (READ_TOOLS.has(tool)) {
     const p = inp.file_path ?? inp.path ?? inp.notebook_path ?? null;
     if (p && PROTECTED.some((re) => re.test(String(p).replace(/\\/g, "/")))) return null;   // อ่านความลับต้องถาม
-    return { behavior: "allow", why: `${tool} อ่านอย่างเดียว` };
+    return { behavior: "allow", why: `${tool} is read-only` };
   }
   if (EDIT_TOOLS.has(tool)) {
     const rel = inside(base, inp.file_path ?? inp.notebook_path);
     if (!rel || rel === "." || PROTECTED.some((re) => re.test(rel))) return null;
-    return { behavior: "allow", why: `${tool} ในโฟลเดอร์งาน (${rel})` };
+    return { behavior: "allow", why: `${tool} inside the work folder (${rel})` };
   }
-  if (tool === "Bash" && bashSafe(inp.command, base)) return { behavior: "allow", why: "คำสั่งในรายการปลอดภัย" };
+  if (tool === "Bash" && bashSafe(inp.command, base)) return { behavior: "allow", why: "command is on the safe list" };
   return null;
 }
 

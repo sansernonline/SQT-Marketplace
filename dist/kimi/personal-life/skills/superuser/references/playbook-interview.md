@@ -11,7 +11,7 @@ Main skills: `job-search` (`references/interview-prep.md` · `references/questio
 3. Build a bank of 6–8 STAR stories from real experience, tied to the job's must-haves · ใคร: `interview-coach` ตัวใหม่
 4. Prepare answers to the standard questions Thai HR asks and to the salary question, taking the expected figure from `job-search` (`references/salary-negotiation.md`) · ใคร: `interview-coach` ตัวใหม่
 5. Prepare a practice set of 10 questions, with a 1–5 scoring rubric · 1 fix point per question · a sample answer per question · ใคร: `interview-coach` ตัวใหม่
-6. Prepare 3 questions to ask back, and draft a thank-you email for after the interview (ตัดสินผลตาม [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `interview-coach` ตัวใหม่ then `reviewer` ตัวใหม่ checks (ตรวจ) the whole interview prep set before it reaches the user
+6. Prepare 3 questions to ask back, and draft a thank-you email for after the interview (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `interview-coach` ตัวใหม่ then `reviewer` ตัวใหม่ checks the whole interview prep set before it reaches the user
 
 ## Done when
 

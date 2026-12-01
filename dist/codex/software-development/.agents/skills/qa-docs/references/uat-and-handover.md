@@ -36,7 +36,7 @@ Write them in the sign-off sheet so nobody argues later. Suggested default (adju
 | Blocking defect | Anything that stops a main task, loses data or gives a wrong number: fix and retest before sign-off |
 | Non-blocking defect | Cosmetic or a workaround exists: goes on a punch list with an owner and a date |
 | Retest | Only failed rows plus anything the fix touched (`code-craft/references/blast-radius.md`) |
-| Silence | State in the contract how many working days without a reply count as accepted (รอยืนยัน · ผู้ใช้/ทนาย: จำนวนวันที่ตกลงกับลูกค้า, never assume) |
+| Silence | State in the contract how many working days without a reply count as accepted (รอยืนยัน · ผู้ใช้/ทนาย: the number of days agreed with the customer, never assume) |
 | Changes | A new wish during UAT is a change request, not a defect (`product-planning/references/estimate-and-quote.md`) |
 
 Other forms of acceptance exist (operational acceptance of backup and failover, contract or regulatory acceptance, alpha and beta testing). Ask which the contract names; do not add forms it does not ask for.
@@ -88,4 +88,4 @@ Make it by role, short, on the real system with training data.
 ## Sources
 
 - [ISTQB Glossary — user acceptance testing](https://glossary.istqb.org/en_US/term/user-acceptance-testing-4) · definition read through the mirror [istqb-glossary.page](https://istqb-glossary.page/user-acceptance-testing/), because the official page loads by script · viewed 2026-11-29
-- Sign-off wording, the silence period and support hours are our defaults, not from a standard (รอยืนยัน · ผู้ใช้: ตรวจกับสัญญาจริงและทนาย)
+- Sign-off wording, the silence period and support hours are our defaults, not from a standard (รอยืนยัน · ผู้ใช้: check against the real contract and a lawyer)

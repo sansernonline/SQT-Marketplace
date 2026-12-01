@@ -1,4 +1,4 @@
-# โหมดออกแบบ
+# Design modes
 
 Use when the user asks to design an insurance claims flow or underwriting model. Modes — claims-flow-design · underwriting-model-design.
 

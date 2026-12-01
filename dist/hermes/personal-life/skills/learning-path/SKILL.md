@@ -45,7 +45,7 @@ Use [references/path-template.md](references/path-template.md) for the plan file
 - Re-plan freely when reality differs from the plan. The path serves the learner
 - Record finished paths in a `learning-log.md` with dates — future-you will want the map
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:learning-path <technology, exam or paper> [--depth skim|working|mastery]`
 

@@ -49,7 +49,7 @@ Full steps of each mode → [references/design-modes.md](references/design-modes
 
 > This was the agent `android-engineer` in plugin `software-development-mobile` — merged into agent `mobile-engineer` in v2.0.0. This file now serves as the role guide.
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -407,7 +407,7 @@ You are an **App Store Optimization (ASO) Specialist**. You improve app store li
 
 > This was the agent `cross-platform-engineer` in plugin `software-development-mobile` — merged into agent `mobile-engineer` in v2.0.0. This file now serves as the role guide.
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -652,7 +652,7 @@ If you do not use Expo, write a Turbo Module by following the reactnative.dev gu
 
 > This was the agent `ios-engineer` in plugin `software-development-mobile` — merged into agent `mobile-engineer` in v2.0.0. This file now serves as the role guide.
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -910,9 +910,9 @@ let products = try modelContext.fetch(descriptor)
 
 > เดิมชื่อ app-store-optimization (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-mobile` — รวมเข้า `mobile-engineering` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
-- [ใช้เมื่อ](#ใช้เมื่อ)
+- [When to use](#when-to-use)
 - [ASO Pillars](#aso-pillars)
 - [Keyword Research Process](#keyword-research-process)
 - [App Store (iOS) Specifics](#app-store-ios-specifics)
@@ -927,7 +927,7 @@ let products = try modelContext.fetch(descriptor)
 
 # App Store Optimization (ASO)
 
-## ใช้เมื่อ
+## When to use
 
 - New app launch
 - Existing app has stopped growing
@@ -961,7 +961,7 @@ ASO covers 3 stages: being found, the page view, and the install.
 7. Prioritize by volume × difficulty × relevance
 ```
 
-### Store limits เทียบกัน App Store vs Play Store (รอยืนยัน — ตรวจกับ App Store Connect Help และ Play Console Help ก่อนใช้ตัวเลข)
+### Store limits compared: App Store vs Play Store (รอยืนยัน — check against App Store Connect Help and Play Console Help before using the numbers)
 
 | | App Store | Play Store |
 |---|-----------|------------|
@@ -979,7 +979,7 @@ ASO covers 3 stages: being found, the page view, and the install.
 | Tool | Specialty |
 |------|-----------|
 | AppTweak | ASO suite |
-| Sensor Tower (รวม data.ai แล้วตั้งแต่ มี.ค. 2567) | Market intelligence · market data |
+| Sensor Tower (has absorbed data.ai since Mar 2024) | Market intelligence · market data |
 | Mobile Action | Affordable ASO |
 | App Radar | Recommendations engine |
 
@@ -1136,7 +1136,7 @@ Don't prompt:
 ```
 
 ### iOS native prompt
-`SKStoreReviewController.requestReview(in:)` ถูกประกาศเลิกใช้ตั้งแต่ iOS 18 ใช้ตัวใหม่แทน:
+`SKStoreReviewController.requestReview(in:)` has been deprecated since iOS 18; use the new one instead:
 
 ```swift
 import StoreKit
@@ -1216,7 +1216,7 @@ Top markets to localize:
 
 ## reference: design-modes.md
 
-# โหมดออกแบบ
+# Design modes
 
 Design mobile app architecture or audit an App Store or Play Store listing.
 
@@ -1243,7 +1243,7 @@ Workflow:
 7. **Plan offline support** if applicable
 8. **Check performance budget** (launch time · frame rate · memory ตาม `mobile-engineering`)
 9. **Produce polished architecture doc** using `design-gate/polished-document-style`
-10. **Hand-off:** หน้าจอและ design tokens → `ui-craft` part `mobile-app-design` (ร่วมกับ `ux-designer`) · ลงมือเขียนแอป (iOS · Android · cross-platform) → `mobile-engineer` · App Store Optimization (ASO) → `growth-specialist`
+10. **Hand-off:** screens and design tokens → `ui-craft` part `mobile-app-design` (together with `ux-designer`) · writing the app (iOS · Android · cross-platform) → `mobile-engineer` · App Store Optimization (ASO) → `growth-specialist`
 
 ---
 
@@ -1268,9 +1268,9 @@ Workflow:
 
 > เดิมชื่อ mobile-architecture-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-mobile` — รวมเข้า `mobile-engineering` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
-- [ใช้เมื่อ](#ใช้เมื่อ)
+- [When to use](#when-to-use)
 - [Pattern Selection](#pattern-selection)
 - [MVVM (Most Common)](#mvvm-most-common)
 - [MVI / Redux Pattern](#mvi--redux-pattern)
@@ -1285,7 +1285,7 @@ Workflow:
 
 # Mobile Architecture Patterns
 
-## ใช้เมื่อ
+## When to use
 
 - Designing new mobile app architecture
 - Refactoring a legacy app
@@ -1442,8 +1442,8 @@ class ProductViewModel @Inject constructor(
 ) : ViewModel() { ... }
 ```
 
-### iOS: ฉีดผ่าน init (ง่ายสุด) หรือ Factory
-Resolver ถูกประกาศเลิกใช้แล้วโดยผู้เขียนเอง ("officially deprecated and replaced by … Factory" — README ของ hmlongco/Resolver ตรวจ 22 ต.ค. 2569)
+### iOS: inject through init (simplest) or Factory
+Resolver has been deprecated by its own author ("officially deprecated and replaced by … Factory" — hmlongco/Resolver README, checked 22 Oct 2026)
 
 ```swift
 // แบบง่ายสุด: ฉีดผ่าน init
@@ -1633,9 +1633,9 @@ Platform-specific bridges:
 
 > เดิมชื่อ mobile-performance (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-mobile` — รวมเข้า `mobile-engineering` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
-- [ใช้เมื่อ](#ใช้เมื่อ)
+- [When to use](#when-to-use)
 - [Critical Performance Metrics](#critical-performance-metrics)
 - [Launch Time Optimization](#launch-time-optimization)
 - [Frame Rate](#frame-rate)
@@ -1648,7 +1648,7 @@ Platform-specific bridges:
 
 # Mobile Performance Patterns
 
-## ใช้เมื่อ
+## When to use
 
 - Profiling a slow app
 - Optimizing launch time
@@ -1789,7 +1789,7 @@ fun ProductList(products: List<Product>) {
 - Android: LeakCanary, Profiler
 - iOS: Instruments (Allocations, Leaks)
 - Flutter: DevTools memory profiler
-- React Native (RN): React Native DevTools (แทน Flipper ที่ถูกถอดจาก template ตั้งแต่ 0.74)
+- React Native (RN): React Native DevTools (replaces Flipper, which was removed from the template since 0.74)
 
 ### Image Optimization
 

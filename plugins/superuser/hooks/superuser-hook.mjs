@@ -628,7 +628,7 @@ export function looksBig(text) {
   const commaItems = QUESTION.test(t) ? 0 : Math.max(...t.split("\n").map((l) => l.split(/,|\|/).length));
   return looksRisky(t) || BIG.test(t) || many.test(t) || items >= 5 || commaItems >= 5 || t.length >= 2500;
 }
-export const MEDIUM_NOTE = "งานกลาง: do it yourself, no need to open superuser — except work touching money · law, contracts, or employment · personal data · health or medicine · delete, overwrite, or force · live systems · sent to outsiders or many people: open skill superuser instead, with a reviewer · start the work or the plan with 3 lines `เป้า:` · `เสร็จเมื่อ:` (a check anyone can run) · `เสี่ยง:` and give every step its check · independent code pieces totaling ≥ 200 lines with a test: send agent `worker` in parallel in one message · finish with evidence (tests pass, or check the requirements one by one), then add the line `ข้ามรีวิว: <ผลตรวจ>`";
+export const MEDIUM_NOTE = "งานกลาง: do it yourself, no need to open superuser — except work touching money · law, contracts, or employment · personal data · health or medicine · delete, overwrite, or force · live systems · sent to outsiders or many people: open skill superuser instead, with a reviewer · start the work or the plan with 3 lines `เป้า:` · `เสร็จเมื่อ:` (a check anyone can run) · `เสี่ยง:` and give every step its check · independent code pieces totaling ≥ 200 lines with a test: send agent `worker` in parallel in one message · finish with evidence (tests pass, or check the requirements one by one), then add the line `ข้ามรีวิว: <check result>`";
 // งานเล็กส่งให้ skill `quick` (context: fork · model: haiku) ทำแทน model หลัก · subagent ไม่เห็นแชต จึงต้องส่งทุกอย่างใน args
 // (bench t1 2026-11-11: opus ทำเอง ~$0.27–0.32 ต่อบั๊กไฟล์เดียว) · skill ที่ตัวบอกเลือกได้ส่งชื่อให้ quick เปิดเอง
 export const smallNotice = (skills) => `งานเล็ก → call Skill \`superuser:quick\`, args = request · file paths · needed chat facts${skills.length ? ` · also open ${tick(skills)}` : ""}; relay result · \`เกินงานเล็ก\` or \`ขาดบริบท\` → do it yourself`;
@@ -675,7 +675,7 @@ const SKIP_PATH = /(^|[\\/])(_to_delete|\.claude|node_modules|scratchpad)([\\/]|
 export function reviewGate(s) {
   if (!s.usedSuperuser || s.edited.length < REVIEW_MIN_FILES || s.lastCheck > s.lastEdit) return null;
   if (s.pending?.length) return null;   // ลูกทีมยังทำงานเบื้องหลังอยู่ = งานยังไม่จบ ยังไม่ถึงเวลาตรวจ (บทเรียน 2026-10-26)
-  return `Review gate (SuperUser): ${s.edited.length} work file(s) edited, but no new reviewer ran after the last edit — send a new \`reviewer\` per rule 3 (the work · the user's request · done-when), then fix the สูง and กลาง findings before finishing · if it is a small task the lead can truly check alone, put the line \`ข้ามรีวิว: <เหตุผล>\` (in an English reply: \`Review skipped: <reason>\`) in the final answer`;
+  return `Review gate (SuperUser): ${s.edited.length} work file(s) edited, but no new reviewer ran after the last edit — send a new \`reviewer\` per rule 3 (the work · the user's request · done-when), then fix the สูง and กลาง findings before finishing · if it is a small task the lead can truly check alone, put the line \`ข้ามรีวิว: <reason>\` (in an English reply: \`Review skipped: <reason>\`) in the final answer`;
 }
 
 // ต้องให้คุณทำ ใส่เฉพาะที่ agent ทำเองไม่ได้ (autonomy.md) · ทุกข้อต้องบอกว่าลองแล้ว หรือเป็นของที่เจ้าของต้องทำเอง
@@ -688,7 +688,7 @@ export function handbackGate(text) {
   const m = (text ?? "").match(/\*\*(ต้องให้คุณทำ|What you need to do)\s*:?\s*\*\*:?[^\n]*\n\s*\n?([\s\S]*?)(?=\n\s*\n|\n\*\*|$)/i);
   if (!m || /(^|\n)\s*(ข้ามลองก่อน|Handback skipped)\s*:\s*\S/i.test(text)) return null;
   const bad = m[2].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !OWNER_ONLY.test(l));
-  return bad.length ? `Handback gate (SuperUser): ${bad.length} item(s) under ต้องให้คุณทำ do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it · items only the owner can do (card · key · sign · buy · restart Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <เหตุผล>\` (\`Handback skipped: <reason>\`) in the final answer` : null;
+  return bad.length ? `Handback gate (SuperUser): ${bad.length} item(s) under ต้องให้คุณทำ do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it · items only the owner can do (card · key · sign · buy · restart Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <reason>\` (\`Handback skipped: <reason>\`) in the final answer` : null;
 }
 
 // คืนเหตุผลที่ไม่ให้จบ (หรือ "") · ด่านรีวิวก่อน แล้วกฎ stop ใน guard-rules.json (R7) · บล็อกได้ครั้งเดียวต่อการหยุด (stop_hook_active)
@@ -1206,7 +1206,7 @@ export function resumeGate(s, hasContext, root) {
   const n = s.sinceResume?.length ?? 0;
   if (!hasContext || n < REVIEW_MIN_FILES || s.pending?.length) return null;
   let card = ""; try { if (root) card = `\nDraft card (check, edit, paste): ${draftCard(root)}`; } catch { /* ร่างการ์ดไม่ได้ก็ข้ามเงียบ ๆ */ }
-  return `Resume gate (SuperUser): ${n} work file(s) edited since "รับงานต่อ" in CONTEXT.md was last touched — update it per handoff section 5 before finishing (close done items · remove your own claim · add what the next session must do first) · if nothing changed for the next session, put the line \`ข้ามรับงานต่อ: <เหตุผล>\` (in an English reply: \`Pickup skipped: <reason>\`) in the final answer${card}`;
+  return `Resume gate (SuperUser): ${n} work file(s) edited since "รับงานต่อ" in CONTEXT.md was last touched — update it per handoff section 5 before finishing (close done items · remove your own claim · add what the next session must do first) · if nothing changed for the next session, put the line \`ข้ามรับงานต่อ: <reason>\` (in an English reply: \`Pickup skipped: <reason>\`) in the final answer${card}`;
 }
 
 // Stop: การ์ดงานที่เปิดอยู่ (status doing หรือ failed · ไฟล์หลักฐานแก้ไขภายใน 24 ชม.) → ไม่ให้จบ · ข้ามได้ด้วยบรรทัด `ข้ามการ์ด: <เหตุผล>`
@@ -1227,7 +1227,7 @@ export function cardGate(root, lastAssistantText, now = Date.now()) {
   }
   if (!open.length || /(^|\n)\s*ข้ามการ์ด\s*:\s*\S/.test(lastAssistantText ?? "")) return null;
   const cardMjs = join(HERE, "..", "skills", "ground-rules", "parts", "principle-prove-it-works", "scripts", "card.mjs");
-  return `Card gate (SuperUser): card(s) ${open.join(", ")} are not proven — run \`node "${cardMjs}" verify <id>\` until it passes, or \`node "${cardMjs}" abandon <id> --reason …\` · if this session did not work on these cards, or to finish anyway, put the line \`ข้ามการ์ด: <เหตุผล>\` in the final answer`;
+  return `Card gate (SuperUser): card(s) ${open.join(", ")} are not proven — run \`node "${cardMjs}" verify <id>\` until it passes, or \`node "${cardMjs}" abandon <id> --reason …\` · if this session did not work on these cards, or to finish anyway, put the line \`ข้ามการ์ด: <reason>\` in the final answer`;
 }
 
 // ── สรุป log ให้คนอ่าน (Stop ของหัวหน้าทีม) ─────────────────────────────

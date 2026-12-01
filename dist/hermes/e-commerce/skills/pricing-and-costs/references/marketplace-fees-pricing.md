@@ -55,7 +55,7 @@ Input file format, warnings and script path: [`script-and-promotions.md`](script
 - [`script-and-promotions.md`](script-and-promotions.md) — open when preparing the script input file, pricing a promotion or campaign, or pricing LINE/Facebook sales
 - [`worked-example.md`](worked-example.md) — open to see the formula run on one product across 3 platforms, and the VAT-registered case
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:pricing-and-costs <product> <cost> <platform> [current price, category, target margin]`
 

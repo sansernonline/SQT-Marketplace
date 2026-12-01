@@ -1,6 +1,6 @@
 > เดิมชื่อ llm-evaluation-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-ai` — รวมเข้า `ai-engineering` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [The Core Principle](#the-core-principle)
@@ -145,7 +145,7 @@ Use [RAGAS framework](https://docs.ragas.io/) for this.
 - Open each PDF and read the real pages, then have each question state the file + the page that holds the answer + `key_facts` · mix tables, 2-level table headers, footnotes, answers that span pages, and questions the documents cannot answer (replying that there is no information is correct)
 - Split into 3 sets by where the answer comes from: from the PDFs (169 questions) · from the database, computed with formulas and SQL (79 questions) · multi-turn conversations (check that it understands "อันนั้น" (that one) and "ตัวเมื่อกี้" (the one just now))
 - Let code check whatever code can check (was the right page retrieved, do the numbers match). For the rest, have several judges work in parallel and score 0 / 0.5 / 1 with a reason · the judge must not be the model being measured
-- ผลรอบนั้น: ชุด PDF ผ่าน 95.9%
+- Result of that round: the PDF set passed 95.9%
 
 ### Operational Metrics (Always Track)
 

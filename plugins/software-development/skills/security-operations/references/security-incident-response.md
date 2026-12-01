@@ -1,6 +1,6 @@
 > เดิมชื่อ security-incident-response (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-cybersecurity` — รวมเข้า `security-operations` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [PICERL Lifecycle](#picerl-lifecycle)

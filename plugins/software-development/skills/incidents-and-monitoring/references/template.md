@@ -17,7 +17,7 @@
 - **Revenue impact:** $XXX (if known)
 - **Data loss:** None | Minor | Significant
 - **SLA breached:** Yes | No
-- **Regulatory implications:** None | <describe> — ข้อมูลส่วนบุคคลรั่ว → `pdpa-compliance` ข้อ 8 (แจ้งสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคลภายใน 72 ชั่วโมง เมื่อเข้าเงื่อนไข)
+- **Regulatory implications:** None | <describe> — personal data leaked → `pdpa-compliance` item 8 (notify the สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (Personal Data Protection Committee Office) within 72 hours when the conditions are met)
 
 ## 3. Timeline
 

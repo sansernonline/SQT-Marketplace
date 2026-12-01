@@ -11,7 +11,7 @@
 | A friend's hacked LINE or Facebook asking to borrow money | "Can you transfer ฿5,000 urgently? I'll return it tonight" | Call the friend on a phone number you already have before sending anything |
 | Investment / job / "like and earn" groups | Small payouts first, then bigger deposits | See `scam-check` in `trading-finance` (if installed) |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://thailand.prd.go.th/en/content/category/detail/id/2078/iid/327803 · https://www.thebangkokinsight.com/news/the-bangkok-insight-th/899307/
+Last checked 2026-10-06 · Sources: https://thailand.prd.go.th/en/content/category/detail/id/2078/iid/327803 · https://www.thebangkokinsight.com/news/the-bangkok-insight-th/899307/
 
 **Family rule**: if a call asks for money, a one-time password (OTP), or an app install, hang up, then call back on a number you already know.
 
@@ -29,4 +29,4 @@ Write this on a card and stick it on the fridge. Fill in the blanks now.
 | 45–60 | Save evidence: screenshots, call logs, slips, URLs. File a police report online at thaipoliceonline.go.th (รอยืนยัน: the URL and the process) | — |
 | Next day | Check the password manager for any reused password and change it. Uninstall any remote app installed. If one was installed, back up the photos and factory-reset the phone | — |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.prachachat.net/hilight-prachachat/news-1695153 (1441 AOC, 24 hours, account freeze)
+Last checked 2026-10-06 · Sources: https://www.prachachat.net/hilight-prachachat/news-1695153 (1441 AOC, 24 hours, account freeze)

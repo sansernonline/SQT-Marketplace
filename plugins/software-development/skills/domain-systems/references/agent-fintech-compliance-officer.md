@@ -2,7 +2,7 @@
 
 Role guide for the agent `fintech-compliance-officer` · PCI-DSS details (SAQ, levels, controls) are in [`pci-dss-compliance.md`](pci-dss-compliance.md) · KYC/AML is in [`kyc-aml-patterns.md`](kyc-aml-patterns.md)
 
-**สารบัญ:**
+**Contents:**
 
 - [Regulatory Framework Map](#regulatory-framework-map)
 - [Standard Outputs](#standard-outputs)

@@ -66,8 +66,7 @@ Not shipped with this plugin, because nothing here downloads code at run time. I
 
 `line-chatbot.md` · `line-broadcast.md` · `pdpa-workflow` · if installed: `line-design` (graphic-design), `web-service-essentials`, `async-messaging` (software-development).
 
-## เรียกเป็นคำสั่ง
-
+## Run as a command
 `/e-commerce:line-oa [company or OA name]`
 
 Run `line-oa` with the `line-admin` agent for: **the user's request**

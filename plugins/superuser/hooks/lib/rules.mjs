@@ -115,12 +115,12 @@ export function ruleContext(input, teamDir, root, dir, extra = {}) {
   };
 }
 
-const label = (r) => r.label ?? "ด่านกฎ (SuperUser)";
+const label = (r) => r.label ?? "Rule gate (SuperUser)";
 export function hitText(h, ctx) {
   const r = h.rule;
-  const how = r.project ? "" : ` · ถ้าผู้ใช้สั่งไว้จริง เพิ่ม "${r.id}" ใน .claude/superuser/guard-allow.json ("allow") แล้วลองใหม่`;
+  const how = r.project ? "" : ` · if the user really asked for it, add "${r.id}" to .claude/superuser/guard-allow.json ("allow") and try again`;
   const note = h.decision === "warn" && r.token && ctx.promptNote ? ` · ${ctx.promptNote}` : "";
-  return `${label(r)}: ${r.reason}${r.rule ? ` — กฎ: ${r.rule}` : ""}${h.decision === "warn" ? note : how}`;
+  return `${label(r)}: ${r.reason}${r.rule ? ` — rule: ${r.rule}` : ""}${h.decision === "warn" ? note : how}`;
 }
 
 /** ก่อนเครื่องมือทำงาน (PreToolUse) · คืน { deny, ask: [], warn: [] } */

@@ -11,6 +11,6 @@ POST   https://api.line.me/v2/bot/user/{userId}/richmenu/{richMenuId}    link to
 DELETE https://api.line.me/v2/bot/user/{userId}/richmenu                 unlink → user falls back to default
 ```
 
-Many users at once: `POST /v2/bot/richmenu/bulk/link` (up to 500 user IDs per call · ตรวจล่าสุด 2026-10-26 ในหน้าอ้างอิง API).
+Many users at once: `POST /v2/bot/richmenu/bulk/link` (up to 500 user IDs per call · last checked 2026-10-26 in the API reference).
 
 What a user sees, highest priority first: **per-user menu (API) > default menu (API) > default menu set in OA Manager**.

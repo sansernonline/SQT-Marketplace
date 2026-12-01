@@ -543,7 +543,7 @@ Set aside a fixed share of each sprint or week for register items, so debt work 
 
 - Our own template; the row format follows the gardener log in [`code-gardener.md`](code-gardener.md).
 - SWEBOK v4, Software Maintenance chapter: not opened, computer.org blocked (รอยืนยัน · agent: เปิด PDF SWEBOK v4 บท Maintenance).
-- The 1-day-in-5 share and the S/M/L scale are our defaults (รอยืนยัน · ผู้ใช้: ปรับตามทีมจริง).
+- The 1-day-in-5 share and the S/M/L scale are our defaults (รอยืนยัน · ผู้ใช้: adjust to the real team).
 
 
 ---
@@ -761,7 +761,7 @@ The handover pack (`qa-docs/references/uat-and-handover.md`) includes the licenc
 - [OSI — AGPL-3.0 text, section 13 Remote Network Interaction](https://opensource.org/license/agpl-v3) · viewed 2026-11-29
 - [OSI — LGPL-3.0 text, Combined Works](https://opensource.org/license/lgpl-3-0) · [MPL-2.0 text, Larger Work](https://opensource.org/license/mpl-2-0) · [MIT text](https://opensource.org/license/mit) · viewed 2026-11-29
 - [OSI — Open Source Definition](https://opensource.org/osd) (open source still has licence terms; "free of charge" is not a licence) · viewed 2026-11-29
-- The GNU licence pages (gnu.org) returned 403, so GPL strong-copyleft wording is taken from common practice, not an opened page (รอยืนยัน · agent: เปิด gnu.org GPL-3.0 section 5 และ GPL FAQ). Tool command flags (รอยืนยัน · agent: ตรวจ `--help` ของแต่ละตัว)
+- The GNU licence pages (gnu.org) returned 403, so GPL strong-copyleft wording is taken from common practice, not an opened page (รอยืนยัน · agent: open gnu.org GPL-3.0 section 5 and the GPL FAQ). Tool command flags (รอยืนยัน · agent: check `--help` of each tool)
 
 
 ## reference: mobile.md

@@ -43,7 +43,7 @@ The lead sends the path of a **review package** (layout and lenses: `skills/supe
 
 ## Severity
 
-| ระดับ | ใช้เมื่อ |
+| Level | Use when |
 |---|---|
 | สูง | Really wrong · costs money or rights, or carries legal risk · fails the "จบเมื่อ" (done-when) · secret data leaks |
 | กลาง | The user must fix it before use · a requested part is missing · a number has no source |

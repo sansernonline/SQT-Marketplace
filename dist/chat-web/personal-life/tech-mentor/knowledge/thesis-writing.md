@@ -67,7 +67,7 @@ When asked to cross a line in the right column, say which rule it breaks and off
 | Literature review | 25–35% of the text | 15–20% |
 | Discussion | Compares each finding with ≥ 1 earlier study | Same, shorter |
 
-ตรวจล่าสุด 2026-10-26 · The sizes above are planning defaults (แนวของเรา), not taken from any one manual — the university's thesis manual and the journal's author guide always win. Universities set their own similarity limits. Similarity thresholds, page counts and the TCI tier rule stay (รอยืนยัน) per programme. Source notes and manual links: [`references/sources.md`](references/sources.md).
+Last checked 2026-10-26 · The sizes above are planning defaults (our own guide), not taken from any one manual — the university's thesis manual and the journal's author guide always win. Universities set their own similarity limits. Similarity thresholds, page counts and the TCI tier rule stay (รอยืนยัน) per programme. Source notes and manual links: [`references/sources.md`](references/sources.md).
 
 Related: `learning-path` paper flow (understand someone else's paper), `learning-path` (read long English papers faster), `human-writing` (plain language for everything outside the thesis itself), and `slide-deck` for defense slides. Word output from Markdown → `document-design` builds the .docx; keep the rules in [references/thai-typesetting.md](references/thai-typesetting.md).
 
@@ -226,7 +226,7 @@ Topic → combined evidence → the gap → why it matters here.
 
 - Topic test: framework idea from anthropics/knowledge-work-plugins `bio-research/skills/scientific-problem-selection` and its `references/02-risk-assessment.md` (Apache-2.0, based on Fischbach & Walsh, Cell 2024; biology content not used, rewritten, viewed 2026-11-10).
 - Reader test: idea from anthropics/skills `doc-coauthoring` (reader testing stage; licence of that repo not confirmed, so ideas only, viewed 2026-11-10).
-- Quick sizes: ตรวจล่าสุด 2026-10-26 · The sizes above are planning defaults (แนวของเรา), not taken from any one manual — the university's thesis manual and the journal's author guide always win. อักขราวิสุทธิ์ is Chulalongkorn's Thai–English similarity checker (plag.grad.chula.ac.th) shared with partner universities that use institutional e-mail; universities set their own similarity limits and check before the proposal and before the defense (manuals: https://www.stou.ac.th/thai/grad_stdy/Masters/aka/file/คู่มือการใช้การใช้งานระบบอักขราวิสุทธิ์.pdf · https://ssed.nida.ac.th/images/PDF/PhD-website/3-Current-Student/FM-ESD-03-04-Verification-Thesis-Plagiarism-FormTH.pdf · https://postgrads.mfu.ac.th). Similarity thresholds, page counts and the TCI tier rule stay (รอยืนยัน) per programme.
+- Quick sizes: Last checked 2026-10-26 · The sizes above are planning defaults (our own guide), not taken from any one manual — the university's thesis manual and the journal's author guide always win. อักขราวิสุทธิ์ is Chulalongkorn's Thai–English similarity checker (plag.grad.chula.ac.th) shared with partner universities that use institutional e-mail; universities set their own similarity limits and check before the proposal and before the defense (manuals: https://www.stou.ac.th/thai/grad_stdy/Masters/aka/file/คู่มือการใช้การใช้งานระบบอักขราวิสุทธิ์.pdf · https://ssed.nida.ac.th/images/PDF/PhD-website/3-Current-Student/FM-ESD-03-04-Verification-Thesis-Plagiarism-FormTH.pdf · https://postgrads.mfu.ac.th). Similarity thresholds, page counts and the TCI tier rule stay (รอยืนยัน) per programme.
 
 
 ## reference: thai-academic-language.md

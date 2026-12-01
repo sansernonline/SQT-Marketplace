@@ -53,7 +53,7 @@ The `simplify` part below is a skill about what the work contains. It is not Cla
 | Repeated or mechanical work | [parts/principle-build-a-tool-not-handwork/guide.md](parts/principle-build-a-tool-not-handwork/guide.md) |
 | Tempted to stop and ask | [parts/principle-proceed-on-reversible-work/guide.md](parts/principle-proceed-on-reversible-work/guide.md) |
 | Choosing what the user feels | [parts/principle-user-experience-first/guide.md](parts/principle-user-experience-first/guide.md) |
-| Work may hold more than needed; ทำให้ง่าย | [parts/simplify/guide.md](parts/simplify/guide.md) |
+| Work may hold more than needed; make it simple | [parts/simplify/guide.md](parts/simplify/guide.md) |
 
 ## Check before done
 - Raw result from the real thing seen this round, or `ยังไม่ได้ตรวจ` written.

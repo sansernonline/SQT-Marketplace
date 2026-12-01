@@ -1,6 +1,6 @@
 > เดิมชื่อ kyc-aml-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-fintech` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [The 5 Pillars of AML Program](#the-5-pillars-of-aml-program)

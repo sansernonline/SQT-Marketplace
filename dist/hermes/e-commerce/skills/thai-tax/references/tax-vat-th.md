@@ -83,7 +83,7 @@ A 20,000 baht + VAT service payment to a company: WHT 600, pay 20,800, file ภ.
 
 `thai-employment` (ภ.ง.ด.1, 50 ทวิ) · `e-tax-invoice.md` · `dbd-annual-filing.md` (ภ.ง.ด.50) · `thai-business-docs` · `income-tax-th` in `trading-finance` (if installed) (personal investment tax).
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:thai-tax [company|personal] [--month <n>]`
 

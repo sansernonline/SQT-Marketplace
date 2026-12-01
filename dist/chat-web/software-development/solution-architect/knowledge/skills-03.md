@@ -178,7 +178,7 @@ The technical writer should:
 
    **Day 1-7: Setup & Orientation**
    - Environment setup checklist
-   - Setup check before hand-over: run every setup command in the README on a clean checkout (fresh clone or a `infra-and-deploy` container), note the first step that fails, and fix the README — the guide must not paper over a broken README (แนวคิดจาก borghei codebase-onboarding · เขียนใหม่)
+   - Setup check before hand-over: run every setup command in the README on a clean checkout (fresh clone or a `infra-and-deploy` container), note the first step that fails, and fix the README — the guide must not paper over a broken README (idea from borghei codebase-onboarding · rewritten)
    - Tool access (Slack, GitHub, Amazon Web Services (AWS), etc.) — put the link to where access is requested; never put passwords or tokens in the document
    - Key people to meet (intros)
    - Codebase tour (key directories)
@@ -1032,7 +1032,7 @@ Data warehouses for analysis (star schema · SCD · ELT) are in [`warehouse-mode
 
 Every pipeline must give the same result when run again (`code-craft`) and must always pass values into SQL as parameters.
 
-**สารบัญ:**
+**Contents:**
 
 - [Pipeline Patterns](#pipeline-patterns)
 - [Data Catalog Pattern](#data-catalog-pattern)
@@ -1533,7 +1533,7 @@ estimated row count differs from the actual by more than 10 times · a `Nested L
 
 For an analytics warehouse, not an application database.
 
-**สารบัญ:**
+**Contents:**
 
 - [ELT vs ETL (Modern Default: ELT)](#elt-vs-etl-modern-default-elt)
 - [Tech Stack (2026 Recommendations)](#tech-stack-2026-recommendations)
@@ -2081,7 +2081,7 @@ Show the time in the viewer's time zone, but store it as UTC (see `i18n-and-loca
 
 ## reference: auth-flows.md
 
-# ลำดับขั้นของแต่ละ flow
+# Order of steps in each flow
 
 Step-by-step order for session, JWT, OAuth with PKCE and password reset. Use it when writing code, or when reviewing whether the code covers every step. The requirements and mistakes to avoid are in `SKILL.md`
 
@@ -2558,7 +2558,7 @@ Right: 2026/09/25/01J9Z8K7X2M4.xlsx         random · split into folders by date
 
 ## reference: libraries-and-code.md
 
-# ไลบรารีและโค้ดตัวอย่าง
+# Libraries and example code
 
 Sample code for storing passwords, rate-limiting tools, and recommended libraries by language
 
@@ -2633,7 +2633,7 @@ Verify:
 
 ## reference: per-stack.md
 
-# .NET และ Angular
+# .NET and Angular
 
 > Caution: the code in this file is **not yet compiled or tested** (unlike `assets/health.node.js` and
 > `assets/health_py.py`, which have been run against every endpoint). It is the standard setup of
@@ -2641,11 +2641,11 @@ Verify:
 
 ---
 
-## สารบัญ
+## Contents
 
 1. [ASP.NET Core — health checks](#aspnet-core--health-checks)
-2. [Angular — ฝั่งที่เรียกใช้](#angular--ฝั่งที่เรียกใช้)
-3. [ตารางเทียบ](#ตารางเทียบ)
+2. [Angular — the calling side](#angular--the-calling-side)
+3. [Comparison table](#comparison-table)
 
 ---
 
@@ -2796,7 +2796,7 @@ builder.Services.Configure<HostOptions>(o =>
 
 Host shutdown order (.NET 8+): `ApplicationStopping` → `StoppingAsync` → `StopAsync` of the hosted services (including Kestrel) → `StoppedAsync` → `ApplicationStopped` — per the .NET Generic Host page at learn.microsoft.com (checked 22 Oct 2026)
 
-### สิ่งที่ต้องเปิดก่อน deploy
+### What to turn on before deploy
 
 Register services only **before** `builder.Build()`. After Build the service list is read-only, and calling `builder.Services.Add…` then throws `InvalidOperationException` at app start.
 
@@ -2836,9 +2836,9 @@ To avoid writing your own middleware, use the package `NetEscapades.AspNetCore.S
 
 ---
 
-## Angular — ฝั่งที่เรียกใช้
+## Angular — the calling side
 
-**Interceptor ใส่ request id ทุก request** (คู่กับ `errors-and-logs`):
+**Interceptor that adds a request id to every request** (pairs with `errors-and-logs`):
 
 ```ts
 export const requestIdInterceptor: HttpInterceptorFn = (req, next) => {
@@ -2874,16 +2874,16 @@ this.http.get<ReadyResponse>('/health/ready').subscribe(r => this.status.set(r))
 
 ---
 
-## ตารางเทียบ
+## Comparison table
 
-| เรื่อง | .NET | Node/Express | Python/FastAPI |
+| Topic | .NET | Node/Express | Python/FastAPI |
 |---|---|---|---|
 | health | `AddHealthChecks()` + tag | `createHealthRouter()` | `make_health_router()` |
-| error envelope | `ProblemDetails` (มีในตัว) | `express-problem-json` หรือเขียน middleware | `HTTPException` + custom handler |
+| error envelope | `ProblemDetails` (built in) | `express-problem-json` or write your own middleware | `HTTPException` + custom handler |
 | request id | middleware + `LogContext` | `AsyncLocalStorage` | `ContextVar` + middleware |
-| graceful shutdown | `IHostedLifecycleService.StoppingAsync` | `server.close()` ใน `SIGTERM` | `lifespan` context ของ FastAPI |
-| security headers | `UseHsts()` (HTTP Strict Transport Security (HSTS) เท่านั้น) + middleware สั้น ๆ หรือ `NetEscapades.AspNetCore.SecurityHeaders` | `helmet` | `secure` middleware |
-| OpenAPI | `Microsoft.AspNetCore.OpenApi` (`AddOpenApi()` + `MapOpenApi()` · มากับ template ตั้งแต่ .NET 9) · ทางเลือก: Swashbuckle / NSwag | `swagger-jsdoc` | มีในตัว `/docs` |
+| graceful shutdown | `IHostedLifecycleService.StoppingAsync` | `server.close()` on `SIGTERM` | FastAPI `lifespan` context |
+| security headers | `UseHsts()` (HTTP Strict Transport Security (HSTS) only) + a short middleware or `NetEscapades.AspNetCore.SecurityHeaders` | `helmet` | `secure` middleware |
+| OpenAPI | `Microsoft.AspNetCore.OpenApi` (`AddOpenApi()` + `MapOpenApi()` · ships with the template since .NET 9) · alternatives: Swashbuckle / NSwag | `swagger-jsdoc` | built in at `/docs` |
 | rate limit | `AddRateLimiter` | `express-rate-limit` | `slowapi` |
 
 ## Wiring the ready-made health router

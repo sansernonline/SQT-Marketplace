@@ -203,9 +203,9 @@ General information, not legal or financial advice — for lawsuits or garnishme
 
 Credit card minimum payment: look up the current BOT minimum % and the date it applies until live (WebSearch/WebFetch) before quoting, at https://www.bot.or.th/th/news-and-media/news/news-20251204-2.html or a newer BOT notice; if the page will not open, mark the value (รอยืนยัน).
 
-A lender charging above these, or an unlicensed lender (เงินกู้นอกระบบ), is outside the rules — informal loans above 15% per year are illegal under the Civil and Commercial Code (ป.พ.พ. ม.654) and the 2560 loan-interest act; report to police or **1359**, the ศูนย์รับแจ้งการเงินนอกระบบ สำนักงานเศรษฐกิจการคลัง (office hours; 1359.go.th, ตรวจ 2026-10-26 · https://www.1359.go.th/contact/ , https://www.thansettakij.com/finance/489385).
+A lender charging above these, or an unlicensed lender (เงินกู้นอกระบบ), is outside the rules — informal loans above 15% per year are illegal under the Civil and Commercial Code (ป.พ.พ. ม.654) and the 2560 loan-interest act; report to police or **1359**, the ศูนย์รับแจ้งการเงินนอกระบบ สำนักงานเศรษฐกิจการคลัง (office hours; 1359.go.th, checked 2026-10-26 · https://www.1359.go.th/contact/ , https://www.thansettakij.com/finance/489385).
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.bot.or.th/th/news-and-media/news/news-20251204-2.html , https://www.prachachat.net/finance/news-1368667 · เพดาน 16/25/24/33% ตรวจล่าสุด 2026-10-25 · แหล่ง: https://www.bot.or.th/content/dam/bot/documents/th/our-services/bot-license-check/interest.pdf (ประกาศ ธปท. สนส. 11-13/2563 · เช่าซื้อ 10/15/23% อยู่ในเอกสารเดียวกัน ตรวจ 2026-10-25 แหล่งเดียว) , https://www.thairath.co.th/money/personal_finance/finance_banking/2843164 , https://www.sawad.co.th/article/legal-interest-rates-and-calculation (25/24/33%) , https://www.tcc.or.th/credit-card-interest/ (16%)
+Last checked 2026-10-06 · Sources: https://www.bot.or.th/th/news-and-media/news/news-20251204-2.html , https://www.prachachat.net/finance/news-1368667 · Caps 16/25/24/33% last checked 2026-10-25 · Sources: https://www.bot.or.th/content/dam/bot/documents/th/our-services/bot-license-check/interest.pdf (BOT notice สนส. 11-13/2563 · hire purchase 10/15/23% is in the same document, checked 2026-10-25, one source only) , https://www.thairath.co.th/money/personal_finance/finance_banking/2843164 , https://www.sawad.co.th/article/legal-interest-rates-and-calculation (25/24/33%) , https://www.tcc.or.th/credit-card-interest/ (16%)
 
 ## Workflow
 
@@ -252,7 +252,7 @@ Worked example (snowball vs avalanche, 3 debts, with numbers): [references/worke
 | Cannot reach the lender / unfair treatment | BOT Financial Consumer Protection Center (ศคง.) hotline 1213 |
 | Already sued | Attend court mediation; ask court legal aid or Lawyers Council |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.thairath.co.th/money/personal_finance/finance_banking/2748868
+Last checked 2026-10-06 · Sources: https://www.thairath.co.th/money/personal_finance/finance_banking/2748868
 
 ## Rules
 
@@ -427,7 +427,7 @@ A budget that survives contact with real life. Worksheet: [references/budget-wor
 - Emergency and sinking funds: separate high-interest savings account; deposit protection limit and rules: `emergency-fund.md` "Deposit protection".
 - Investment: broker / fund account, auto-debited.
 
-ตรวจล่าสุด 2026-10-26 · ประกันสังคม 5% ค่าจ้าง 1,650–17,500 สูงสุด 875 บาทต่อเดือนตั้งแต่ 1 ม.ค. 2569 (2572 เพดาน 20,000) แหล่ง: https://www.sso.go.th (ข่าวนนทบุรี 35688 · 27 ธ.ค. 2568 และหน้าบริการ 605_605) , https://www.krungsri.com/th/krungsri-the-coach/life/good-life/sso-section-33-rate-increase · คุ้มครองเงินฝาก 1 ล้านบาทต่อคนต่อสถาบัน แหล่ง: https://www.dpa.or.th/News/kar-prab-wngngein-khumkhrxng-thi-1-lan-bath , https://www.bangkokbank.com/th-TH/Personal/Grow-Club/DPA , https://www.bangkokbiznews.com/news/952780
+Last checked 2026-10-26 · Social security 5% of wage 1,650–17,500, max 875 baht a month from 1 Jan 2569 (cap 20,000 from 2572). Sources: https://www.sso.go.th (Nonthaburi news 35688 · 27 Dec 2568, and service page 605_605) , https://www.krungsri.com/th/krungsri-the-coach/life/good-life/sso-section-33-rate-increase · Deposit protection 1 million baht per person per institution. Sources: https://www.dpa.or.th/News/kar-prab-wngngein-khumkhrxng-thi-1-lan-bath , https://www.bangkokbank.com/th-TH/Personal/Grow-Club/DPA , https://www.bangkokbiznews.com/news/952780
 
 Worked example (monthly, single, Bangkok, 2569, salary 35,000): [references/worked-example.md](worked-example.md)
 

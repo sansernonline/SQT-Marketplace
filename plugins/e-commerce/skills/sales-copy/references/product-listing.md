@@ -73,7 +73,7 @@ Use real product photos — no AI-generated people and no text baked into images
 - `graphic-design` `marketplace-product-images` (if installed) — product photo sizes, white background, rejected images · banner and post sizes → `campaign-set`
 - `line-oa` — when the LINE shop is the channel
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:sales-copy <product> <platform(s)> [key features, price, category]`
 

@@ -51,7 +51,7 @@ Trust verified-purchase reviews with photos after weeks of use and reviews that 
 
 Related: `warranty-tracker.md` · `refund-request.md` · `scam-check` in `trading-finance` (if installed; deals that are too good) · `budget-and-debt` in `trading-finance` (if installed).
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:buyer-help <product category> [option A] [option B] [budget]`
 

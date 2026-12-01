@@ -10,7 +10,7 @@ Main skills: `learning-path` part `tech-growth` (`references/tech-radar.md` · `
 2. Read the official release notes and changelog of each item, from the last round to today · ใคร: `tech-mentor` ตัวใหม่
 3. Keep only what affects the user's work — breaking changes · vulnerabilities · features that directly help the work · ใคร: `tech-mentor` ตัวใหม่
 4. Write the radar report from the template — what changed · why it matters · what to do next · what can be skipped · ใคร: `tech-mentor` ตัวใหม่
-5. ตรวจ that every item has an official link and a version number (ตัดสินผลตาม [`references/tech-growth.md`](../../life-principles/references/tech-growth.md)) · ใคร: `reviewer` ตัวใหม่
+5. Check that every item has an official link and a version number (judge the result by [`references/tech-growth.md`](../../life-principles/references/tech-growth.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 

@@ -1,6 +1,6 @@
 > เดิมคือ agent `actuarial-engineer` ใน plugin `software-development-insurtech` แล้วถูกรวมเข้า agent `insurance-analyst` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)

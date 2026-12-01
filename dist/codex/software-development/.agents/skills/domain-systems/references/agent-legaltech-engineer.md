@@ -1,6 +1,6 @@
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `legaltech-engineer` ใน plugin `software-development-legaltech` แล้วรวมเข้า agent `legaltech-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)

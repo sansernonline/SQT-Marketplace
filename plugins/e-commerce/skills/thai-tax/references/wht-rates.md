@@ -41,4 +41,4 @@ Legal basis: ประมวลรัษฎากร ม.3 เตรส, ม.50,
 - **Wrong form** — individual on ภ.ง.ด.3, juristic person on ภ.ง.ด.53, employee on ภ.ง.ด.1. Mixing them up means amending both.
 - **Deadline** — remit by the 7th of the following month on paper, or by the e-Filing deadline online (paper date + the current extension, see `tax-vat-th.md` section 2); surcharge 1.5% per month after that.
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.rd.go.th (คำสั่ง ท.ป.4/2528) · https://www.infoquest.co.th/?p=601636 (e-WHT)
+Last checked 2026-10-06 · sources: https://www.rd.go.th (Revenue Department Order ท.ป.4/2528) · https://www.infoquest.co.th/?p=601636 (e-WHT)

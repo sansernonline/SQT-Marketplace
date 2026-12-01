@@ -1,4 +1,4 @@
-# Choose segments under the quota (ตัดสินด้วยตัวเลข)
+# Choose segments under the quota
 
 Moved from `SKILL.md` section 2. Open when the quota cannot cover every segment.
 

@@ -59,7 +59,7 @@ Courier A: envelope ฿28, box ฿35, COD 2.5% → (0.6 × 28 + 0.4 × 35) + 0.3
 Courier B: envelope ฿25, box ฿38, COD 3% → 15 + 15.2 + 4.05 = **฿34.25 per order** (illustrative quotes).
 Near tie — decide on pick-up reliability and COD payout speed, not the rate card.
 
-## Score the couriers (ตัดสินด้วยตัวเลข)
+## Score the couriers
 
 Ranking by cost alone hides a courier that breaks 3% of parcels. Use `decision-desk/decision-scoring` command `score` (`node decide.mjs score <file.json>`): one option per courier, numbers from your own last month.
 

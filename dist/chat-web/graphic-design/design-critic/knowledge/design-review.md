@@ -60,7 +60,7 @@ Alt text: every post, banner or video cover that goes out has 1 line of alt text
 - [`design-principles/parts/design-fundamentals/references/flaw-taxonomy.md`](../design-principles/parts/design-fundamentals/references/flaw-taxonomy.md) — open for the flaw codes and which flaws are measured
 - Related: `brand-kit` (point 7) · `campaign-set` (safe zones, point 4) · `brand-kit` (sibling comparison, point 7)
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/graphic-design:design-review <path to the asset>`
 
@@ -123,7 +123,7 @@ Blocking fails (1, 3, 8): <list or none>
 
 # Sources · design-review
 
-- Point 3: WCAG 2.2 criterion 1.4.3 — ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html · the 3:1 for graphics is criterion 1.4.11 (anthropics/knowledge-work-plugins `design/skills/accessibility-review`, Apache-2.0 · ideas only, rewritten · ตรวจ 2026-11-10; (ยังไม่ได้เปิดหน้า W3C ของ 1.4.11 ในรอบนี้))
+- Point 3: WCAG 2.2 criterion 1.4.3 — last checked 2026-10-06 · source: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html · the 3:1 for graphics is criterion 1.4.11 (anthropics/knowledge-work-plugins `design/skills/accessibility-review`, Apache-2.0 · ideas only, rewritten · checked 2026-11-10; (the W3C page for 1.4.11 was not opened this round))
 
 
 ## reference: worked-critique.md

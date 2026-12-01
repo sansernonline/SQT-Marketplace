@@ -972,17 +972,17 @@ The 2 validators and `render_report.mjs` have `--self-test` (`fingerprint.mjs` i
 
 ## reference: security-templates.md
 
-# แม่แบบงานความปลอดภัย — threat model · security review · compliance brief
+# Security work templates — threat model · security review · compliance brief
 
-**สารบัญ:** กรอบที่ใช้ (OWASP Top 10 · STRIDE · Defense in Depth) · Quick Reference: Common Vulnerabilities · แม่แบบเอกสาร: Threat Model · Security Code Review · Compliance Audit Brief
+**Contents:** Frameworks used (OWASP Top 10 · STRIDE · Defense in Depth) · Quick Reference: Common Vulnerabilities · Document templates: Threat Model · Security Code Review · Compliance Audit Brief
 
 The agent and `/threat-model` open this file when they need to write a real document · fill it from real facts, and mark what you do not know with `(รอยืนยัน)` (awaiting confirmation)
 
-- [กรอบที่ใช้](#กรอบที่ใช้) — Open Worldwide Application Security Project (OWASP) Top 10:2025 · STRIDE (Spoofing · Tampering · Repudiation · Information disclosure · Denial of service · Elevation of privilege) · defense in depth
+- [Frameworks used](#frameworks-used) — Open Worldwide Application Security Project (OWASP) Top 10:2025 · STRIDE (Spoofing · Tampering · Repudiation · Information disclosure · Denial of service · Elevation of privilege) · defense in depth
 - [Quick Reference: Common Vulnerabilities](#quick-reference-common-vulnerabilities)
-- [แม่แบบเอกสาร](#แม่แบบเอกสาร) — threat model · security code review · compliance audit brief
+- [Document templates](#document-templates) — threat model · security code review · compliance audit brief
 
-## กรอบที่ใช้
+## Frameworks used
 
 ### OWASP Top 10:2025 (Web Application)
 A01 Broken Access Control (รวม Server-Side Request Forgery, SSRF) · A02 Security Misconfiguration · A03 Software Supply Chain Failures · A04 Cryptographic Failures · A05 Injection · A06 Insecure Design · A07 Authentication Failures · A08 Software or Data Integrity Failures · A09 Security Logging and Alerting Failures · A10 Mishandling of Exceptional Conditions
@@ -1031,7 +1031,7 @@ Data (Encryption, masking, access controls)
 | Mass assignment | POST extra field → admin=true | Explicit field allowlist |
 | Insecure deserialization | Object inputs → remote code execution (RCE) | Don't deserialize untrusted data |
 
-## แม่แบบเอกสาร
+## Document templates
 
 ### Threat Model (STRIDE)
 
@@ -1261,7 +1261,7 @@ The security engineer should:
    - Infrastructure hardening → `devops-engineer`
    - Compliance documentation → `technical-writer`
 
-**อ่านเพิ่มเมื่อต้องใช้:** [`security-templates.md`](security-templates.md) — แม่แบบเอกสารความปลอดภัย
+**Read more when needed:** [`security-templates.md`](security-templates.md) — security document templates
 
 
 ## reference: verify.md
@@ -1593,7 +1593,7 @@ Co-authored-by: ...      ← attribution
 
 - [ ] Type matches the change (not just "chore" for everything)
 - [ ] Scope is meaningful (component/module name)
-- [ ] Subject is imperative, aims for ≤50 chars and never exceeds 72 — count the text after `type(scope): ` as it shows on screen (a Thai vowel or tone mark joins its consonant) · กติกาเต็มอยู่ใน `superuser` skill `workspace-rules/commit-log`
+- [ ] Subject is imperative, aims for ≤50 chars and never exceeds 72 — count the text after `type(scope): ` as it shows on screen (a Thai vowel or tone mark joins its consonant) · the full rules are in `superuser` skill `workspace-rules/commit-log`
 - [ ] Body explains WHY (if change isn't obvious)
 - [ ] Breaking changes marked with `!` AND `BREAKING CHANGE:` footer
 - [ ] Linked to issue/ticket when applicable
@@ -1690,7 +1690,7 @@ Moved out of [SKILL.md](code-review-checklist.md). Open it for a large or unfami
 - [Summary Writing](#summary-writing)
 - [References](#references)
 
-ข้อความภาษาไทย → `human-writing` `thai-grammar.md` หัวข้อ 4 ระดับ ธุรกิจ
+Thai text → `human-writing` `thai-grammar.md` section 4, level ธุรกิจ (business)
 
 ## When to use this skill
 

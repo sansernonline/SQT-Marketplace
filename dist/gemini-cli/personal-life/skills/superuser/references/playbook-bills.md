@@ -8,9 +8,9 @@ Main skills: `home-upkeep` part `household-money` (`references/household-bills.m
 
 1. Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the real bill the user sent. Copy the units, amount, Ft charge, and due date into the tracking table · ใคร: `home-manager` ตัวใหม่
 2. Compare with the 3 months before. If the bill rose by more than 20%, look for the cause per `home-upkeep` part `household-money` (new rate · number of days in the cycle · new appliance · leak) · ใคร: `home-manager` ตัวใหม่
-3. Check (ตรวจ) the current rate on the website of the local electricity or water authority · ใคร: `home-manager` ตัวใหม่
+3. Check the current rate on the website of the local electricity or water authority · ใคร: `home-manager` ตัวใหม่
 4. Summarize the possible causes from most to least likely, and what the user can check at home · ใคร: `home-manager` ตัวใหม่
-5. Set a reminder for the due date of every bill (ตัดสินผลตาม [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) the whole set against the real bills and the official websites
+5. Set a reminder for the due date of every bill (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set against the real bills and the official websites
 
 ## Done when
 

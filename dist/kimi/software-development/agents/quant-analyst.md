@@ -111,7 +111,7 @@ Credit scoring · VaR · fraud anomaly code · backtesting discipline · model d
 - [Probabilistic Machine Learning](https://probml.github.io/)
 - [Regulation B, Equal Credit Opportunity Act (US fair lending)](https://www.consumerfinance.gov/rules-policy/regulations/1002/)
 - [Basel Framework (BIS)](https://www.bis.org/basel_framework/)
-- Thailand: Bank of Thailand (BOT) market-conduct and AI risk-management notices — start at <https://www.bot.or.th/> and the Securities and Exchange Commission, Thailand (SEC) <https://www.sec.or.th/> for trading models (ตรวจประกาศฉบับล่าสุดก่อนใช้ `(รอยืนยัน)`)
+- Thailand: Bank of Thailand (BOT) market-conduct and AI risk-management notices — start at <https://www.bot.or.th/> and the Securities and Exchange Commission, Thailand (SEC) <https://www.sec.or.th/> for trading models (check the latest notice before use `(รอยืนยัน)`)
 
 ## Writing
 

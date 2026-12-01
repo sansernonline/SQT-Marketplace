@@ -10,7 +10,7 @@ Main skills: `job-search` (`references/resume-th-en.md` · `references/linkedin.
 2. Set 1–2 target tracks, then find the keywords recruiters use from at least 5 real job ads · ใคร: `career-coach` ตัวใหม่ (take the tracks from the answer given at the start; if there is none, pick the track that best fits the history and tag it `(รอยืนยัน)` (awaiting confirmation))
 3. Write a master CV that includes everything, then make a short version for each track · ใคร: `career-coach` ตัวใหม่
 4. Adjust LinkedIn (headline · About · Featured · skills) to match the master CV · ใคร: `career-coach` ตัวใหม่
-5. Check (ตรวจ) that dates and positions match everywhere, and that there is no personal data that should not be included (age · religion · ID number) unless the user asks for it (ตัดสินผลตาม [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
+5. Check that dates and positions match everywhere, and that there is no personal data that should not be included (age · religion · ID number) unless the user asks for it (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 

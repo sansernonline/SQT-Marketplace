@@ -71,7 +71,7 @@ If you want emphasis, change the **color** or the **size** first; do not rush to
 
 ---
 
-## 3 · หน้าการตลาดและ landing ที่ไม่มี motion
+## 3 · Marketing and landing pages without motion
 
 Use for pages people read down one section at a time (sales page · product home page · launch page) · apps and dashboards use sections 1–2 · pages that move section by section with scrolling → `ui-craft` part `web-app-design`
 

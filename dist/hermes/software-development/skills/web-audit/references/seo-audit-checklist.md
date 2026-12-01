@@ -10,7 +10,7 @@
 - [Quality Checklist for the Audit Itself](#quality-checklist-for-the-audit-itself)
 - [Anti-patterns](#anti-patterns)
 - [Document Look](#document-look)
-- [เรียกเป็นคำสั่ง](#เรียกเป็นคำสั่ง)
+- [Run as a command](#run-as-a-command)
 
 Search engine optimization (SEO) audit.
 
@@ -83,7 +83,7 @@ load the matching skill before writing, not after:
 | A rendered `.docx` / `.pptx` / PDF a stakeholder signs off on | `document-design` |
 | The point needs a picture to land | `diagrams`, then `diagrams` |
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/software-development:web-audit <URL or page/site description>`
 

@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.5.11 — 2026-12-01
+
+- แปลไฟล์ที่ model อ่านเป็นอังกฤษ (ผู้ใช้สั่ง 2026-12-01): principle ทั้งชุดและบรรทัดไทยที่เป็นคำสั่งใน skill · agent · playbook · คงไทยไว้ในแม่แบบที่ส่งถึงผู้ใช้ ตัวอย่างภาษาไทย ป้ายที่ validator อ่าน ชื่อกฎหมายและหน่วยงาน
+
 ## 4.5.10 — 2026-12-01
 
 - `git-and-review/references/commit-message-format.md`: กติกา subject (เป้า 50 เพดาน 72) และ body เป็นข้อ ตรงกับ `workspace-rules/commit-log` ใน superuser 4.10.13

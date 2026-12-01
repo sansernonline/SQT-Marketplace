@@ -1,4 +1,4 @@
-# โหมดออกแบบ
+# Design modes
 
 Review business-to-business (B2B) software as a service (SaaS) architecture or design an enterprise integration.
 

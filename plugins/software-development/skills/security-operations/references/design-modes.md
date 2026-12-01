@@ -1,4 +1,4 @@
-# โหมดออกแบบ
+# Design modes
 
 Design a security operations center (SOC) or run a threat hunt with the security-analyst agent (soc-design or threat-hunt).
 

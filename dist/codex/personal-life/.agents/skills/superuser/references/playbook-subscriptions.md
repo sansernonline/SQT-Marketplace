@@ -10,7 +10,7 @@ Main skills: `home-upkeep` part `household-money` (`references/subscription-audi
 2. Make a table of the cost per use · ใคร: `life-admin` ตัวใหม่
 3. Decide on each item: cancel · downgrade · switch to a different month · keep, with the reason · ใคร: `life-admin` ตัวใหม่ proposes (the user decides under "รออนุมัติ" (awaiting approval))
 4. Write click-by-click cancellation steps for each service. The real act of cancelling sits under "รออนุมัติ" · ใคร: `life-admin` ตัวใหม่
-5. Set a reminder before each free trial ends (ตัดสินผลตาม [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) the amounts and steps against the statement
+5. Set a reminder before each free trial ends (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks the amounts and steps against the statement
 
 ## Done when
 

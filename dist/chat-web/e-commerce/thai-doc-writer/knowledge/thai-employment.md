@@ -451,7 +451,7 @@ Set the deletion date in the calendar from the day the position closes. Then rec
 
 ## reference: job-ad-english.md
 
-# แม่แบบประกาศรับสมัคร (English)
+# Job ad template (English)
 
 Moved from `../SKILL.md` section 2 · the rules on words to fix before posting an ad stay in `hiring-th.md` section 2
 
@@ -665,7 +665,7 @@ General information under พ.ร.บ.คุ้มครองแรงงาน
 | Child care — newborn ill/disabled | +15 days | 50% of wage | new 2568 | |
 | Pregnant employee | may ask for temporary lighter duties | — | ม.42 | no dismissal because of pregnancy (ม.43) |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.infoquest.co.th/?p=551748 · https://flowaccount.com/blog/maternity-leave-law/
+Last checked 2026-10-06 · Sources: https://www.infoquest.co.th/?p=551748 · https://flowaccount.com/blog/maternity-leave-law/
 
 ## Termination checklist
 
@@ -901,7 +901,7 @@ Last checked 2026-10-06 (sources in [`sources.md`](payroll-th/sources.md)).
 - [`50-tawi.md`](50-tawi.md) — open when issuing a 50 ทวิ
 - [`sources.md`](payroll-th/sources.md) — sources and check dates
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:thai-employment [month|year-end] [--employees <file>]`
 
@@ -979,7 +979,7 @@ Who pays how much, what the money buys, and what the employer must file by when.
 | 2575 onwards | 23,000 | 1,150 |
 
 The 5% employee share covers: sickness, maternity, disability, death 1.5% · child allowance and old age 3% · unemployment 0.5%.
-Minimum base 1,650 baht (ข่าวอ้างข้อความกฎกระทรวง "ไม่ต่ำกว่า 1,650 ไม่เกิน 17,500 ใช้ตั้งแต่ 1 ม.ค. 2569" ตรวจ 2026-10-22 · รอยืนยัน กับราชกิจจานุเบกษา).
+Minimum base 1,650 baht (news quoting the ministerial regulation: "not below 1,650, not above 17,500, from 1 Jan 2569"; checked 2026-10-22 · รอยืนยัน against the Royal Gazette).
 
 Sources and check dates: [references/sources.md](social-security-th/sources.md)
 

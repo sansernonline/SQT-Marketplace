@@ -59,10 +59,10 @@ export function seenBefore(session, file, found, dir = STATE_DIR) {
 }
 
 export function message(file, found) {
-  const lines = found.slice(0, MAX_SHOWN).map((f) => `- ${f.level} บรรทัด ${f.line} \`${f.rule}\` — ${f.hint}`);
-  const more = found.length > MAX_SHOWN ? `\n- …อีก ${found.length - MAX_SHOWN} ข้อ (รัน slop_scan.py กับไฟล์นี้เพื่อดูทั้งหมด)` : "";
-  return `ด่านหน้าตา (no-ai-look · slop_scan): ${file}\n${lines.join("\n")}${more}\n`
-    + "แก้ตามคำแนะนำ หรือถ้าตั้งใจ ใส่ `/* slop-ok: <rule> <เหตุผล> */` (CSS) หรือ `<!-- slop-ok: <rule> <เหตุผล> -->` (HTML) ในไฟล์เดียวกัน · ผลนี้เป็นเหตุให้ดู ไม่ใช่คำสั่งให้เปลี่ยน · ยังต้องดูภาพจริงด้วยตา";
+  const lines = found.slice(0, MAX_SHOWN).map((f) => `- ${f.level} line ${f.line} \`${f.rule}\` — ${f.hint}`);
+  const more = found.length > MAX_SHOWN ? `\n- …${found.length - MAX_SHOWN} more (run slop_scan.py on this file to see them all)` : "";
+  return `Look gate (no-ai-look · slop_scan): ${file}\n${lines.join("\n")}${more}\n`
+    + "Fix as suggested, or if it is intended, put `/* slop-ok: <rule> <reason> */` (CSS) or `<!-- slop-ok: <rule> <reason> -->` (HTML) in the same file · this result is a reason to look, not an order to change · you still have to look at the real render yourself";
 }
 
 export function decide(input, scanFn = scan, stateDir = STATE_DIR) {

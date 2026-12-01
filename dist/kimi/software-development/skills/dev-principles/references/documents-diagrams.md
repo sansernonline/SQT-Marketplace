@@ -1,42 +1,42 @@
-# หลักคิด · เอกสาร สไลด์ และไดอะแกรมที่วิศวกรทำ
-> ผู้อ่านเปิดแล้วเข้าใจสาระของแต่ละหน้าหรือแต่ละภาพได้เองโดยไม่ต้องมีคนอธิบาย และทั้งชุดดูเป็นงานเดียวกัน
+# Principle · documents, slides and diagrams that engineers make
+> A reader can open each page or picture and understand its point alone, with no one explaining, and the whole set looks like one piece of work.
 
-วิธีออกแบบเชิงลึกของทีมอยู่ใน superuser `design-gate/parts/design-method/guide.md` และสไตล์กลางของโปรเจกต์ ไฟล์นี้ให้เฉพาะหลักที่ตรวจด้วยตาได้
+The team's in-depth design method is in superuser `design-gate/parts/design-method/guide.md` and the project's central style. This file gives only the principles a reviewer can check by eye.
 
-## งานดีคืออะไร
-1. **หนึ่งหน้าหรือหนึ่งสไลด์ ข้อความหลักเดียว เขียนเป็นประโยคสรุปเป็นหัวเรื่อง แล้วใช้ภาพหรือตัวเลขเป็นหลักฐาน** — หัวข้อเป็นแค่หัวเรื่องกับบูลเล็ตให้ผู้อ่านหาประเด็นเอง · ตรวจด้วยตา: อ่านเฉพาะหัวเรื่องทุกหน้าต่อกันแล้วได้เรื่องเล่าครบ และทุกหน้ามีชื่อไม่ซ้ำ (S1, S2, S3)
-2. **ไดอะแกรมหนึ่งภาพตอบคำถามเดียวของผู้อ่านกลุ่มเดียว ที่ระดับรายละเอียดเดียว ถ้าซับซ้อนให้แยกเป็นหลายมุมมอง** — ภาพที่ยัดทุกอย่างอ่านไม่ออกและแก้ยาก · ตรวจด้วยตา: บอกได้ในประโยคเดียวว่าภาพนี้ตอบคำถามอะไร และไม่ปนส่วนที่รันจริงกับส่วนที่เป็นโครงสร้างในภาพเดียวกัน (S4, S5, S6)
-3. **ทุกกล่องมีชื่อและชนิด ทุกเส้นมีทิศทางและป้ายบอกความสัมพันธ์ มีชื่อภาพและคำอธิบายสัญลักษณ์** — ลูกศรไม่มีป้ายให้ตีความได้หลายอย่าง · ตรวจด้วยตา: ไม่มีกล่องหรือเส้นที่ผู้อ่านต้องเดา และไม่ต้องอ่านเนื้อเรื่องประกอบก็ตีความภาพได้ (S4, S5, S6)
-4. **ทั้งชุดใช้สไตล์เดียว: สี ตัวอักษร ระยะห่าง และสัญลักษณ์เดียวกัน สร้างจากเทมเพลตกลาง ไม่ตกแต่งรายหน้า** — สิ่งที่หน้าตาเหมือนกันควรหมายถึงสิ่งเดียวกัน ความสม่ำเสมอลดแรงที่ผู้อ่านต้องใช้ · ตรวจด้วยตา: วางหน้าเรียงกันแล้วสี ขนาดหัวเรื่อง และรูปทรงที่หมายถึงสิ่งเดียวกันตรงกันทุกหน้า และไม่มีองค์ประกอบตกแต่งที่ไม่ได้สื่ออะไร (S6, S7, S8, S3)
-5. **อ่านออกด้วยขนาดและความต่างสีที่พอ** — ความต่างสีข้อความต่ำทำให้ผู้ที่สายตาไม่ดีอ่านไม่ได้ และอ่านยากขึ้นเมื่อฉายหรือพิมพ์ · ตรวจด้วยตา: ข้อความปกติมีความต่างสีกับพื้นอย่างน้อย 4.5:1 ข้อความใหญ่อย่างน้อย 3:1 ตามมาตรฐาน WCAG 2.2 และอ่านชัดเมื่อฉายหรือพิมพ์ขาวดำ (S9, S8, S3)
-6. **ไม่ให้สีเป็นตัวบอกความหมายอย่างเดียว ใช้ชุดสีที่คนตาบอดสีแยกออก และเสริมด้วยรูปทรงหรือป้าย** — ผู้ที่ตาบอดสีแยกสีบางคู่ไม่ออก ภาพที่แยกชุดข้อมูลด้วยสีอย่างเดียวจึงหายไปจากสายตาเขา · ตรวจด้วยตา: แปลงภาพเป็นขาวดำแล้วยังแยกชุดข้อมูลหรือสถานะออก (S9, S10, S11)
-7. **ภาพและแผนภูมิมีข้อความทดแทน และเอกสารมีโครงหัวข้อที่โปรแกรมอ่านหน้าจอไล่ได้** — ผู้ที่มองไม่เห็นภาพต้องได้สาระเดียวกัน · ตรวจด้วยตา: ทุกภาพที่สื่อสาระมีคำอธิบายสั้น และภาพซับซ้อนมีคำอธิบายยาวหรือตารางข้อมูลประกอบในเนื้อหา ลำดับหัวข้อไม่ข้ามระดับ (S12, S3, S9)
-8. **ข้อความไทยตัดบรรทัดตามขอบเขตคำ ฝังฟอนต์ที่มีสระและวรรณยุกต์ครบ และตรวจจากไฟล์ที่ส่งออกจริง** — ไทยไม่เว้นวรรคระหว่างคำ ตัวตัดบรรทัดที่ไม่รู้จักคำจะตัดกลางคำ · ตรวจด้วยตา: ไม่มีคำไทยถูกหั่นข้ามบรรทัด สระและวรรณยุกต์ซ้อนไม่ชนกัน ไฟล์ส่งออกแล้วเปิดบนเครื่องอื่นยังถูก · **เฉพาะไทย** (S13, S14, S15)
+## What good work looks like
+1. **One page or slide, one main message: write it as a summary sentence in the title, then use a picture or numbers as evidence** — A title that is only a topic with bullets leaves the reader to find the point · Check by eye: reading only the titles of all pages in a row gives the full story, and no two pages share a title (S1, S2, S3)
+2. **One diagram answers one question for one group of readers at one level of detail; if it is complex, split it into several views** — A picture with everything in it is unreadable and hard to change · Check by eye: you can say in one sentence what question the picture answers, and it does not mix what runs at runtime with what is structure in the same picture (S4, S5, S6)
+3. **Every box has a name and a type, every line has a direction and a label for the relationship, and the diagram has a title and a legend** — An arrow with no label can be read several ways · Check by eye: no box or line makes the reader guess, and the picture can be read without the body text (S4, S5, S6)
+4. **The whole set uses one style: the same colors, fonts, spacing and symbols, built from a central template, with no per-page decoration** — Things that look the same should mean the same, and consistency lowers the reader's effort · Check by eye: lay the pages side by side and colors, title sizes and shapes that mean the same thing match on every page, with no decoration that says nothing (S6, S7, S8, S3)
+5. **Readable by size and enough color contrast** — Low text contrast makes reading impossible for people with weak eyesight, and harder when projected or printed · Check by eye: normal text has a contrast ratio of at least 4.5:1 against its background and large text at least 3:1, per the Web Content Accessibility Guidelines (WCAG) 2.2 standard, and it stays clear when projected or printed in black and white (S9, S8, S3)
+6. **Never let color alone carry meaning; use a palette that color-blind people can tell apart, and add shapes or labels** — Some color-blind people cannot tell certain pairs apart, so a picture that separates data series by color alone disappears for them · Check by eye: convert the picture to black and white and you can still tell the data series or statuses apart (S9, S10, S11)
+7. **Pictures and charts have text alternatives, and the document has a heading structure a screen reader can walk through** — People who cannot see the picture must get the same substance · Check by eye: every picture that carries meaning has a short description, a complex picture has a long description or a data table alongside in the content, and heading levels are not skipped (S12, S3, S9)
+8. **Break Thai text at word boundaries, embed a font that has all vowels and tone marks, and check the actually exported file** — Thai has no spaces between words, and a line breaker that does not know words will cut mid-word · Check by eye: no Thai word is split across lines, stacked vowels and tone marks do not collide, and the exported file still looks right when opened on another machine · **Thailand only** (S13, S14, S15)
 
-## พลาดบ่อย
-- ใส่ทุกอย่างในสไลด์เดียวให้ "ครบ" → ไม่มีใครรู้ว่าต้องจำอะไร (S1, S2)
-- ไดอะแกรมอัตโนมัติที่แต่ละภาพหน้าตาต่างกัน → ทั้งชุดดูเหมือนหลายคนทำและอ่านเทียบกันไม่ได้ (S6, S7)
-- ลูกศรไม่มีป้ายหรือชี้สองทางโดยไม่บอกเหตุผล → ผู้อ่านเดาทิศทางข้อมูลผิด (S4, S6)
-- ใช้สีบอกสถานะอย่างเดียว (เขียวผ่านแดงไม่ผ่าน) → ผู้ที่ตาบอดสีหรือพิมพ์ขาวดำแยกไม่ออก (S9, S10)
-- ปรับสีหรือฟอนต์ทีละหน้าด้วยมือ → แก้ธีมทีหลังต้องไล่ทีละหน้า (S3, S8)
-- ตรวจแค่ในโปรแกรมแก้ไข ไม่เปิดไฟล์ที่ส่งออก → ฟอนต์หายและตัดคำไทยเพี้ยนตอนผู้อ่านเปิดจริง (S14, S15)
+## Common mistakes
+- Put everything on one slide to be "complete" → nobody knows what to remember (S1, S2)
+- Auto-generated diagrams where every picture looks different → the set looks made by several people and cannot be compared (S6, S7)
+- Arrows with no label, or two-way arrows with no stated reason → readers guess the data direction wrong (S4, S6)
+- Use color alone for status (green pass, red fail) → color-blind readers or black-and-white prints cannot tell them apart (S9, S10)
+- Adjust colors or fonts by hand page by page → changing the theme later means going through every page (S3, S8)
+- Check only in the editor and never open the exported file → fonts go missing and Thai word breaks go wrong when the reader opens it (S14, S15)
 
-## ใช้คู่กับ
+## Use with
 skills: `document-design` · `diagrams` · `slide-deck` · `graphic-design:design-by-type` · playbook: `project-docs` · `review` · superuser: `design-gate/parts/design-method/guide.md`
 
 ## Sources (checked 2026-11-27)
-- S1 · Assertion-Evidence Approach, Michael Alley, Penn State · https://www.assertion-evidence.com/ · หลัก 1 (หัวเรื่องเป็นประโยคสรุป พร้อมหลักฐานภาพ)
-- S2 · How the design of presentation slides affects audience comprehension (Garner and Alley, 2013), International Journal of Engineering Education · https://pure.psu.edu/en/publications/how-the-design-of-presentation-slides-affects-audience-comprehens/ · หลัก 1 (นักศึกษา 110 คน เข้าใจดีกว่า เหนื่อยสมองน้อยกว่า)
-- S3 · Make your PowerPoint presentations accessible, Microsoft Support · https://support.microsoft.com/en-us/office/make-your-powerpoint-presentations-accessible-to-people-with-disabilities-6f7772b2-2f33-4bd2-8ca7-dae3b2b3ef25 · หลัก 1, 4, 5, 7 (ชื่อสไลด์ไม่ซ้ำ ใช้เลย์เอาต์ในตัว ความต่างสี ข้อความทดแทน)
-- S4 · Architecture design diagrams, Microsoft Azure Well-Architected Framework · https://learn.microsoft.com/en-ca/azure/well-architected/architect-role/design-diagrams · หลัก 2, 3 (หนึ่งภาพหนึ่งคำถาม ตำนาน ลูกศรมีทิศ)
-- S5 · Crafting Architectural Diagrams, InfoQ · https://www.infoq.com/articles/crafting-architectural-diagrams · หลัก 2, 3 (ระดับนามธรรมเดียว ตำนานอธิบายทุกสัญลักษณ์)
-- S6 · Diagrams notation, C4 model (Simon Brown) · https://c4model.com/diagrams/notation · หลัก 2, 3, 4 (ชื่อภาพ ชนิดองค์ประกอบ เส้นมีป้าย สีและสัญลักษณ์สม่ำเสมอ)
-- S7 · 10 Usability Heuristics, Nielsen Norman Group · https://www.nngroup.com/articles/ten-usability-heuristics/ · หลัก 4 (ความสม่ำเสมอ ความเรียบง่าย)
-- S8 · Typography, GOV.UK Design System · https://design-system.service.gov.uk/styles/typography/ · หลัก 4, 5 (ลำดับหัวข้อคงที่ ตัวอักษรเนื้อหาขนาดมาตรฐาน)
-- S9 · Web Content Accessibility Guidelines (WCAG) 2.2, W3C · https://www.w3.org/TR/WCAG22/ · หลัก 5, 6, 7 (SC 1.4.3 สัดส่วน 4.5:1 และ 3:1 สำหรับตัวใหญ่, SC 1.4.1 ห้ามใช้สีอย่างเดียว)
-- S10 · Color Universal Design: How to make figures and presentations that are friendly to colorblind people, Okabe and Ito · https://jfly.uni-koeln.de/color/ · หลัก 6 (ชุดสีที่แยกได้ เสริมรูปทรงหรือป้าย)
-- S11 · Accessibility principles, Android Developers · https://developer.android.com/guide/topics/ui/accessibility/principles · หลัก 6 (จับคู่สีกับรูปร่าง ข้อความ หรือไอคอน)
-- S12 · Complex Images, W3C Web Accessibility Initiative Tutorials · https://www.w3.org/WAI/tutorials/images/complex · หลัก 7 (คำอธิบายสั้นและยาว)
-- S13 · Requirements for Thai Text Layout, W3C · https://www.w3.org/TR/thai-lreq/ · หลัก 8 (ไม่มีช่องว่างระหว่างคำ สระและวรรณยุกต์ซ้อนหลายชั้น)
-- S14 · Boundary Analysis, ICU User Guide · https://unicode-org.github.io/icu/userguide/boundaryanalysis/ · หลัก 8 (ไทยต้องใช้พจนานุกรมตัดคำ)
-- S15 · CSS Text Module Level 3, W3C · https://www.w3.org/TR/css-text-3/ · หลัก 8 (ไทย ลาว เขมร ต้องมีทรัพยากรคำศัพท์เพื่อหาจุดตัดบรรทัด)
+- S1 · Assertion-Evidence Approach, Michael Alley, Penn State · https://www.assertion-evidence.com/ · principle 1 (title is a summary sentence, with visual evidence)
+- S2 · How the design of presentation slides affects audience comprehension (Garner and Alley, 2013), International Journal of Engineering Education · https://pure.psu.edu/en/publications/how-the-design-of-presentation-slides-affects-audience-comprehens/ · principle 1 (110 students understood better and had lower mental load)
+- S3 · Make your PowerPoint presentations accessible, Microsoft Support · https://support.microsoft.com/en-us/office/make-your-powerpoint-presentations-accessible-to-people-with-disabilities-6f7772b2-2f33-4bd2-8ca7-dae3b2b3ef25 · principle 1, 4, 5, 7 (unique slide titles, built-in layouts, color contrast, alt text)
+- S4 · Architecture design diagrams, Microsoft Azure Well-Architected Framework · https://learn.microsoft.com/en-ca/azure/well-architected/architect-role/design-diagrams · principle 2, 3 (one picture, one question; legend; arrows have direction)
+- S5 · Crafting Architectural Diagrams, InfoQ · https://www.infoq.com/articles/crafting-architectural-diagrams · principle 2, 3 (one abstraction level; legend explains every symbol)
+- S6 · Diagrams notation, C4 model (Simon Brown) · https://c4model.com/diagrams/notation · principle 2, 3, 4 (diagram title, element types, labelled lines, consistent colors and symbols)
+- S7 · 10 Usability Heuristics, Nielsen Norman Group · https://www.nngroup.com/articles/ten-usability-heuristics/ · principle 4 (consistency, simplicity)
+- S8 · Typography, GOV.UK Design System · https://design-system.service.gov.uk/styles/typography/ · principle 4, 5 (fixed heading hierarchy, standard body text size)
+- S9 · Web Content Accessibility Guidelines (WCAG) 2.2, W3C · https://www.w3.org/TR/WCAG22/ · principle 5, 6, 7 (SC 1.4.3 ratio 4.5:1, and 3:1 for large text; SC 1.4.1 forbids color alone)
+- S10 · Color Universal Design: How to make figures and presentations that are friendly to colorblind people, Okabe and Ito · https://jfly.uni-koeln.de/color/ · principle 6 (distinguishable palette, add shapes or labels)
+- S11 · Accessibility principles, Android Developers · https://developer.android.com/guide/topics/ui/accessibility/principles · principle 6 (pair color with shape, text or icon)
+- S12 · Complex Images, W3C Web Accessibility Initiative Tutorials · https://www.w3.org/WAI/tutorials/images/complex · principle 7 (short and long descriptions)
+- S13 · Requirements for Thai Text Layout, W3C · https://www.w3.org/TR/thai-lreq/ · principle 8 (no spaces between words, vowels and tone marks stack in layers)
+- S14 · Boundary Analysis, ICU User Guide · https://unicode-org.github.io/icu/userguide/boundaryanalysis/ · principle 8 (Thai needs a dictionary for word breaking)
+- S15 · CSS Text Module Level 3, W3C · https://www.w3.org/TR/css-text-3/ · principle 8 (Thai, Lao and Khmer need a word-list resource to find line-break points)

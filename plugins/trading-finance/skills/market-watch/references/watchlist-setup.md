@@ -63,7 +63,7 @@ No target price, no "upside", no buy or sell rating: the file records whether th
 - One line per name in reviews — if it needs a paragraph, the thesis is not clear.
 - Data from whatever market-data plugin is installed; if none, say so and use free public pages (set.or.th company pages), always with the as-of date.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/trading-finance:market-watch <add|review|clean> [symbol or notes]`
 

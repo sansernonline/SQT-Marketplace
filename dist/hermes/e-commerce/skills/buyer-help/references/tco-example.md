@@ -2,7 +2,7 @@
 
 Moved from `SKILL.md` (Total cost of ownership). The decision-matrix file for the same case is `templates/score-example.json`.
 
-Assumptions: 8 hours a day, 365 days; electricity ≈ 4.13 baht per unit incl. VAT (กกพ. average 3.86 before VAT for bills from ก.ย. 2569; your home tier may differ — see `personal-life:home-upkeep` if installed, or mea.or.th / pea.co.th) · ตรวจล่าสุด 2026-10-22 · แหล่ง: https://erc.or.th/th/news-release/3472. Ft/tariff changes each period — a Thai PBS report of 23 Jul 2026 puts Sep–Dec 2569 at 3.95 baht before VAT (secondary source, erc.or.th not opened: รอยืนยัน), so recompute with the current rate. Power draws are illustrative averages — use the model's label figures.
+Assumptions: 8 hours a day, 365 days; electricity ≈ 4.13 baht per unit incl. VAT (กกพ. average 3.86 before VAT for bills from ก.ย. 2569; your home tier may differ — see `personal-life:home-upkeep` if installed, or mea.or.th / pea.co.th) · Last checked 2026-10-22 · Sources: https://erc.or.th/th/news-release/3472. Ft/tariff changes each period — a Thai PBS report of 23 Jul 2026 puts Sep–Dec 2569 at 3.95 baht before VAT (secondary source, erc.or.th not opened: รอยืนยัน), so recompute with the current rate. Power draws are illustrative averages — use the model's label figures.
 
 | | A: fixed-speed | B: inverter |
 |---|---|---|

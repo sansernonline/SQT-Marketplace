@@ -2,7 +2,7 @@
 
 Business Requirements Document (BRD) template, the version sent to stakeholders, for the agent `business-analyst` · format it following `design-gate/polished-document-style`
 
-**สารบัญ:**
+**Contents:**
 
 - [Standard Output: Polished BRD (Mode B)](#standard-output-polished-brd-mode-b) — template sections: Executive Summary · Business Objective · Stakeholders · Scope · Business Requirements · Business Rules · Assumptions & Constraints · Open Questions · Process Flow · Sign-off
 

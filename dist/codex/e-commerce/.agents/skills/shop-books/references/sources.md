@@ -2,7 +2,7 @@
 
 ## Section 1 — who must keep what
 
-ตรวจล่าสุด 2026-10-25 · แหล่ง: https://www.rd.go.th/38625.html (กรมสรรพากร "ผู้มีหน้าที่จัดทำรายงานเงินสดรับ-จ่าย" · ผู้ไม่ได้จด VAT ที่มีเงินได้ 40(5)–(8)) · https://www.krungsri.com/th/krungsri-the-coach/taxes/tax-knowledge/income-expense-accounting-manual · https://flowaccount.com/blog/income-expense-accounting-record/ · the number of the Revenue Department announcement that sets the cash receipts and payments report format, and how many days after a transaction an entry must be made (รอยืนยัน)
+Last checked 2026-10-25 · sources: https://www.rd.go.th/38625.html (Revenue Department [กรมสรรพากร], "who must keep the cash receipts and payments report": sellers not VAT-registered with income under section 40(5)–(8)) · https://www.krungsri.com/th/krungsri-the-coach/taxes/tax-knowledge/income-expense-accounting-manual · https://flowaccount.com/blog/income-expense-accounting-record/ · the number of the Revenue Department announcement that sets the cash receipts and payments report format, and how many days after a transaction an entry must be made (รอยืนยัน)
 
 ## Section 2 — how long to keep documents
 

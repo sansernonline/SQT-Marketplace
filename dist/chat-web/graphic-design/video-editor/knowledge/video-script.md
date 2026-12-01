@@ -104,7 +104,7 @@ Viewers decide in the first 3 seconds, and most watch with the sound off: write 
 
 Related: `video-editing` (text timing) · `campaign-set` (canvas, safe zones) · `brand-kit` · `campaign-set` (V rows in the matrix)
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/graphic-design:video-script <the message> [target platform and length]`
 
@@ -434,7 +434,7 @@ Save as UTF-8 so Thai characters survive upload.
 
 # Sources · video-script
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง (caption and on-screen text rules): https://partnerhelp.netflixstudios.com/hc/en-us/articles/220448308 (Thai Timed Text Style Guide) · https://partnerhelp.netflixstudios.com/hc/en-us/articles/215758617 (durations) · Meta safe zone: https://www.facebook.com/business/ads-guide/update/image/instagram-story
+Last checked 2026-10-06 · แหล่ง (caption and on-screen text rules): https://partnerhelp.netflixstudios.com/hc/en-us/articles/220448308 (Thai Timed Text Style Guide) · https://partnerhelp.netflixstudios.com/hc/en-us/articles/215758617 (durations) · Meta safe zone: https://www.facebook.com/business/ads-guide/update/image/instagram-story
 
 
 ## reference: sources-on-camera.md

@@ -1,4 +1,4 @@
-# ไลบรารีและโค้ดตัวอย่าง
+# Libraries and example code
 
 Sample code for storing passwords, rate-limiting tools, and recommended libraries by language
 

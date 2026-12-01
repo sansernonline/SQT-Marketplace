@@ -12,7 +12,7 @@ A customer-facing bot that admits what it does not know, and uses free reply mes
 | Quota | **free, not counted** | **counted per recipient** against the package (`line-oa-setup.md` §5) |
 | Limit | token is single-use, use within about **1 minute**; up to 5 message objects | up to 5 message objects per call |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://developers.line.biz/en/reference/messaging-api/ ("within one minute", subject to change)
+Last checked 2026-10-06 · Sources: https://developers.line.biz/en/reference/messaging-api/ ("within one minute", subject to change)
 
 Design rule: answer inside the reply window whenever possible. If the answer needs a slow lookup (> ~20 s), reply at once with "รับเรื่องแล้วค่ะ กำลังตรวจสอบให้นะคะ" and send the result later by push — or better, by a staff reply in OA Manager chat (also free).
 
@@ -63,7 +63,7 @@ KB entry template and a handoff message set: [references/kb-template.md](kb-temp
 
 `line-oa-setup.md` · `line-broadcast.md` · `pdpa-workflow` · `customer-care` · if installed: `line-design` (graphic-design), `async-messaging` (software-development), `ai-engineering` (software-development) for the LLM classifier, prompts and evals.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:line-oa [what customers ask about, or "improve existing"]`
 

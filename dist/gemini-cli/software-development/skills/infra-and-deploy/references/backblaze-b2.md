@@ -30,7 +30,7 @@ Not for: file types and virus scanning → `web-service-essentials` · an app wi
 9. To open a bucket to the public, do it only when the user says so. Every file in the bucket becomes open to the internet, so put non-public files in another bucket. Details → `s3-and-presign.md`.
 10. After deleting anything, check again that it is gone from the listing, including hidden versions, then summarize the cost incurred for the user.
 
-## เงินและของนอกเครื่อง
+## Money and things outside the machine
 
 (Money and things outside the machine.) This skill creates things that cost money and can be opened to the internet. All 4 items are required:
 

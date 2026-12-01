@@ -2,7 +2,7 @@
 
 For an analytics warehouse, not an application database.
 
-**สารบัญ:**
+**Contents:**
 
 - [ELT vs ETL (Modern Default: ELT)](#elt-vs-etl-modern-default-elt)
 - [Tech Stack (2026 Recommendations)](#tech-stack-2026-recommendations)

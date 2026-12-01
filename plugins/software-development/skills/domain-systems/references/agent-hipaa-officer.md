@@ -2,7 +2,7 @@
 
 Role guide for the agent `hipaa-officer` · all 3 safeguard groups · choosing a vendor that signs a BAA · breach notification criteria are in [`hipaa-compliance.md`](hipaa-compliance.md)
 
-**สารบัญ:**
+**Contents:**
 
 - [HIPAA Rule Map](#hipaa-rule-map)
 - [Patient Rights (Privacy Rule)](#patient-rights-privacy-rule)

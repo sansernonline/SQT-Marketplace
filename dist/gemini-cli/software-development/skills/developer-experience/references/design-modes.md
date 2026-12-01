@@ -1,4 +1,4 @@
-# โหมดออกแบบ
+# Design modes
 
 Audit developer experience (DX) or design a software development kit (SDK) with the devrel-engineer agent (dx-audit or sdk-design).
 

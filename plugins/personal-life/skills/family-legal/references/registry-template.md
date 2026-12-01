@@ -18,7 +18,7 @@
 | Lease (สัญญาเช่า) | Usually 1 year | 60 days — notice period is in the contract | Landlord |
 | ทะเบียนบ้าน, สูติบัตร, ทะเบียนสมรส, โฉนด, เล่มทะเบียนรถ | No expiry | — | Record location; know the replacement office (อำเภอ/เขต, สำนักงานที่ดิน, ขนส่ง) |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.thaipbs.or.th/news/content/302339 · https://www.thairath.co.th/lifestyle/life/2859846 · https://www.sanook.com/campus/1432579/ · https://www.autospinn.com/2021/04/driver-s-license-82416
+Last checked 2026-10-06 · Sources: https://www.thaipbs.or.th/news/content/302339 · https://www.thairath.co.th/lifestyle/life/2859846 · https://www.sanook.com/campus/1432579/ · https://www.autospinn.com/2021/04/driver-s-license-82416
 
 ## CSV template
 

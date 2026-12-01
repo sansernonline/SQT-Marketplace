@@ -1,6 +1,6 @@
 > เดิมชื่อ technical-content (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-devtools` — รวมเข้า `developer-experience` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Audience Mental Model](#audience-mental-model)

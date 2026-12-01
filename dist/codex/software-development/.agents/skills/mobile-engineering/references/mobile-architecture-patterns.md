@@ -1,8 +1,8 @@
 > เดิมชื่อ mobile-architecture-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-mobile` — รวมเข้า `mobile-engineering` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
-- [ใช้เมื่อ](#ใช้เมื่อ)
+- [When to use](#when-to-use)
 - [Pattern Selection](#pattern-selection)
 - [MVVM (Most Common)](#mvvm-most-common)
 - [MVI / Redux Pattern](#mvi--redux-pattern)
@@ -17,7 +17,7 @@
 
 # Mobile Architecture Patterns
 
-## ใช้เมื่อ
+## When to use
 
 - Designing new mobile app architecture
 - Refactoring a legacy app
@@ -174,8 +174,8 @@ class ProductViewModel @Inject constructor(
 ) : ViewModel() { ... }
 ```
 
-### iOS: ฉีดผ่าน init (ง่ายสุด) หรือ Factory
-Resolver ถูกประกาศเลิกใช้แล้วโดยผู้เขียนเอง ("officially deprecated and replaced by … Factory" — README ของ hmlongco/Resolver ตรวจ 22 ต.ค. 2569)
+### iOS: inject through init (simplest) or Factory
+Resolver has been deprecated by its own author ("officially deprecated and replaced by … Factory" — hmlongco/Resolver README, checked 22 Oct 2026)
 
 ```swift
 // แบบง่ายสุด: ฉีดผ่าน init

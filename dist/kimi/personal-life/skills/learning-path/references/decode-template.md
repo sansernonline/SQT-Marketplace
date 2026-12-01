@@ -34,7 +34,7 @@ Full list: `human-writing` `references/thai-grammar.md` section 7.
 2. Condition first (f2): put conditions and time before the result, and do not hang them at the end with "เมื่อ…"
 3. No มัน / ถูก- calque: say who does it, and drop a subject that is already known
 4. Keep the English term, add the Thai once: header (ส่วนหัว) then header
-5. Read aloud: ถ้าสะดุด เขียนใหม่
+5. Read aloud: if you stumble, rewrite it
 
 ## RFC 2119 / RFC 8174 keyword table
 

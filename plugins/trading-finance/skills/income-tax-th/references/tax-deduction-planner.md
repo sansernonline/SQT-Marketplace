@@ -61,7 +61,7 @@ Input file shape, keys with a cap check, output fields and where rates live → 
 - [`script.md`](script.md) — open when writing the script's input file or reading its output
 - [`knapsack.md`](knapsack.md) — open when several items compete for one budget
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/trading-finance:income-tax-th [yearly income and what you already have, e.g. "salary 60k/month, PVD 5%, life 20k"]`
 

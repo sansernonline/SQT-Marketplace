@@ -13,11 +13,11 @@
 | FX / CFD profit through a foreign broker | none | no (รอยืนยัน) | income type 40(8) or 40(4)(ช) not settled — see [forex-cfd-tax.md](forex-cfd-tax.md) | Also falls under the remittance rule below |
 | Foreign income earned from 1 Jan 2567 (dividends, gains, interest abroad) | foreign tax | no | taxable in the Thai year it is **brought into Thailand**, if you were in Thailand 180+ days that year (ป.161/2566, ป.162/2566) | Foreign income earned before 2567 is exempt when remitted; claim double-tax-treaty credit for foreign tax paid |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง:
+Last checked 2026-10-06 · Sources:
 - https://www.rd.go.th/fileadmin/user_upload/lorkhor/newsbanner/2024/1/QnA161-162-1.pdf (foreign income)
 - https://www.thairath.co.th/money/investment/digital_assets/2881566 (crypto exemption, กฎกระทรวง 399)
 - https://www.krungsri.com/th/about-krungsri/about-us/overview/announce/exemption-tax-interest-savings-deposit (savings interest 20,000)
-- ตรวจล่าสุด 2026-10-25 (staking, airdrop): https://www.rd.go.th/fileadmin/user_upload/lorkhor/newsbanner/2022/03/Instructions_for_paying_personal_income_tax.pdf (คู่มือกรมสรรพากร มี.ค. 2565 หน้า 18–21) , https://www.finnomena.com/z-admin/cryptocurrency-tax/ (token = 40(4)(ซ)) , https://thestandard.co/cryptocurrency-tax-summary/ (airdrop = 40(8)) · แหล่งอิสระยังไม่ครบ 3 ต่อข้อ และคู่มือเป็นฉบับปี 2565
+- Last checked 2026-10-25 (staking, airdrop): https://www.rd.go.th/fileadmin/user_upload/lorkhor/newsbanner/2022/03/Instructions_for_paying_personal_income_tax.pdf (Revenue Department guide, Mar 2565, pages 18–21) , https://www.finnomena.com/z-admin/cryptocurrency-tax/ (token = 40(4)(ซ)) , https://thestandard.co/cryptocurrency-tax-summary/ (airdrop = 40(8)) · Fewer than 3 independent sources per point, and the guide is the 2565 edition
 
 ## Dividend tax credit formula
 

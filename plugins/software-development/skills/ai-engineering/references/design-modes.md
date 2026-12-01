@@ -1,4 +1,4 @@
-# โหมดออกแบบ
+# Design modes
 
 Design a RAG system or an LLM evaluation suite with the ai-engineer agent (rag-design or llm-eval).
 

@@ -13,4 +13,4 @@
 
 Durations: `short1–4` 50 · 100 · 150 · 200 ms · `medium1–4` 250 · 300 · 350 · 400 ms · `long1–4` 450 · 500 · 550 · 600 ms · `extra-long1–4` 700 · 800 · 900 · 1000 ms. Our timing table above sits inside these bands (small change = short, enter/leave = medium, transition = long or extra-long).
 
-ตรวจล่าสุด 2026-10-23 · แหล่ง: material-web, file `tokens/versions/v0_192/_md-sys-motion.scss` (Apache-2.0, Google LLC) https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-sys-motion.scss
+Last checked 2026-10-23 · Sources: material-web, file `tokens/versions/v0_192/_md-sys-motion.scss` (Apache-2.0, Google LLC) https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-sys-motion.scss

@@ -1,6 +1,6 @@
 > เดิมชื่อ prompt-engineering-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-ai` — รวมเข้า `ai-engineering` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [The 5 Pillars of Good Prompts](#the-5-pillars-of-good-prompts)

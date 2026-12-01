@@ -45,7 +45,7 @@ Full steps of each mode → [references/design-modes.md](references/design-modes
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `game-designer` ใน plugin `software-development-gaming` และรวมเข้า agent `game-designer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -384,7 +384,7 @@ A <genre> where you <core verb> to <player goal>.
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `game-developer` ใน plugin `software-development-gaming` และรวมเข้า agent `game-developer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -700,7 +700,7 @@ Supports keyboard, gamepad, touch, VR controllers from same code.
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `live-ops-specialist` ใน plugin `software-development-gaming` และรวมเข้า agent `game-designer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -990,7 +990,7 @@ Tool list: [`live-ops-patterns.md` → Tools (2026)](live-ops-patterns.md#tools-
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `multiplayer-engineer` ใน plugin `software-development-gaming` และรวมเข้า agent `game-developer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -1474,7 +1474,7 @@ The game-developer agent should:
 
 > เดิมชื่อ game-architecture (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-gaming` — รวมเข้า `game-development` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Engine Selection (Decision Tree)](#engine-selection-decision-tree)
@@ -1860,7 +1860,7 @@ public class Weapon : MonoBehaviour {
 
 > เดิมชื่อ live-ops-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-gaming` — รวมเข้า `game-development` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [The Retention Funnel](#the-retention-funnel)
@@ -2262,7 +2262,7 @@ bot_suspects = segments.filter(
 
 > เดิมชื่อ multiplayer-netcode (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-gaming` — รวมเข้า `game-development` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Architecture Decision](#architecture-decision)

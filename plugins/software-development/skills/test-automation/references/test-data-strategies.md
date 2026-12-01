@@ -1,4 +1,4 @@
-# Test Data Strategy — ทางเลือกทั้ง 4 แบบ
+# Test Data Strategy — the 4 options
 
 The pros and cons of each way to prepare test data, with code examples of the recommended way
 

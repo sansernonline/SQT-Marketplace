@@ -5,7 +5,7 @@
 
 - [Where bug reports live](#where-bug-reports-live)
 - [When to use this skill](#when-to-use-this-skill)
-- [ไม่ใช้เมื่อ](#ไม่ใช้เมื่อ)
+- [When not to use](#when-not-to-use)
 - [0 · Look for an existing format first (every time)](#0--look-for-an-existing-format-first-every-time)
 - [Severity vs Priority](#severity-vs-priority)
 - [Output Template](#output-template)
@@ -13,7 +13,7 @@
 - [Steps to Reproduce Rules](#steps-to-reproduce-rules)
 - [Quality Checklist](#quality-checklist)
 - [Document Look](#document-look)
-- [เรียกเป็นคำสั่ง](#เรียกเป็นคำสั่ง)
+- [Run as a command](#run-as-a-command)
 
 ## Where bug reports live
 
@@ -25,7 +25,7 @@ One file per bug in `qa/bugs/BUG-<NNNN>-<slug>.md` at the project root. Attach s
 - Converting user complaints into bug tickets
 - Reproducing an issue and documenting findings
 
-## ไม่ใช้เมื่อ
+## When not to use
 
 | Task | Use this instead |
 |---|---|
@@ -132,7 +132,7 @@ Load the matching skill before writing, not after:
 
 Default formatting is not neutral. It looks like unfinished work.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/software-development:qa-docs <brief description of the bug>`
 

@@ -14,7 +14,7 @@
 - [7 · Deploy to staging](#7--deploy-to-staging)
 - [8 · Promote to production](#8--promote-to-production)
 - [9 · rollback](#9--rollback)
-- [เงินและของนอกเครื่อง (money and things outside the machine)](#เงินและของนอกเครื่อง-money-and-things-outside-the-machine)
+- [Money and things outside the machine](#money-and-things-outside-the-machine)
 - [Check before sending](#check-before-sending)
 - [References](#references)
 
@@ -142,7 +142,7 @@ Check before promoting (every item must pass, otherwise stop):
 - Rollback does not undo database migrations or messages already in Kafka · a separate data rollback plan is needed (`cicd-and-release` sections 7 and 9)
 - Roll back to a version (digest) that passed before. Do not rebuild for a "quick fix".
 
-## เงินและของนอกเครื่อง (money and things outside the machine)
+## Money and things outside the machine
 
 GPU node pools and load balancers cost money. Do this:
 

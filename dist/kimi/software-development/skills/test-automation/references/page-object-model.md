@@ -1,4 +1,4 @@
-# Page Object Model (POM) — ตัวอย่างโค้ด
+# Page Object Model (POM) — code examples
 
 An example comparing a test with no abstraction and a test that uses a Page Object · use it when setting up a test suite or reviewing tests that copy the same steps
 

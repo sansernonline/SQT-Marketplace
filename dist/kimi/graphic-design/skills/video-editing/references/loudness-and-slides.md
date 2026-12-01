@@ -2,7 +2,7 @@
 
 Open this when choosing a loudness target for a platform, when `slides_to_video.py` misbehaves, or when you need the measured results behind the defaults.
 
-## ค่าความดังต่อแพลตฟอร์ม (Loudness targets per platform)
+## Loudness targets per platform
 
 Loudness targets change and differ per destination, so this skill stores none. Destinations to look up: Apple Podcasts · Spotify (music, podcast, podcast ads) · YouTube · TikTok · Audible (ACX) · broadcast (EBU R 128). For each one find the integrated loudness target, the true peak ceiling, and whether the platform publishes a figure at all. Some platforms publish nothing, and secondary sources quote numbers the platform never wrote, so say which kind each value is. ACX uses dB RMS, a different unit from LUFS.
 

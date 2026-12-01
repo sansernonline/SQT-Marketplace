@@ -212,7 +212,7 @@ Search engine optimization (SEO) brief for one page.
 
 Use when writing a brief for a single page (not an audit of the whole site) · Google rich results: since 8 Aug 2023, FAQ is shown only for authoritative government and health sites · HowTo is no longer shown — source [Google Search Central blog: Changes to HowTo and FAQ rich results](https://developers.google.com/search/blog/2023/08/howto-faq-changes) (checked 22 Oct 2026)
 
-**สารบัญ:**
+**Contents:**
 
 - [Keyword Research Framework](#keyword-research-framework)
 - [Title Tag Formula](#title-tag-formula)
@@ -402,7 +402,7 @@ Status uses the same set as `superuser`: `เสร็จ` · `ทำอยู�
 - [Quality Checklist for the Audit Itself](#quality-checklist-for-the-audit-itself)
 - [Anti-patterns](#anti-patterns)
 - [Document Look](#document-look)
-- [เรียกเป็นคำสั่ง](#เรียกเป็นคำสั่ง)
+- [Run as a command](#run-as-a-command)
 
 Search engine optimization (SEO) audit.
 
@@ -475,7 +475,7 @@ load the matching skill before writing, not after:
 | A rendered `.docx` / `.pptx` / PDF a stakeholder signs off on | `document-design` |
 | The point needs a picture to land | `diagrams`, then `diagrams` |
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/software-development:web-audit <URL or page/site description>`
 

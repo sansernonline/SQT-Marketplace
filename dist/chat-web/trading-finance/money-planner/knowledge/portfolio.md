@@ -139,7 +139,7 @@ Tracker template: [references/dividend-template.md](dividend-template.md). Gener
 
 On the XD day the price usually opens lower by about the dividend — buying the day before XD just to "collect" it gains nothing before tax and loses 10% to withholding.
 
-ตรวจล่าสุด 2026-10-06 · sources: [`sources.md`](dividend-tracker/sources.md)
+Last checked 2026-10-06 · sources: [`sources.md`](dividend-tracker/sources.md)
 
 ## Formulas
 
@@ -336,7 +336,7 @@ Holdings table, return and firing checks (illustrative, as of 2026-10-31): [refe
 
 Headline (total value, month return, as-of) · data checks that fired · holdings table · allocation (asset class, sector) · YTD realised P/L and dividends · where the return came from · risk checks that fired · one question for the user. Command: `/portfolio`.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/trading-finance:portfolio [--file <path>]`
 

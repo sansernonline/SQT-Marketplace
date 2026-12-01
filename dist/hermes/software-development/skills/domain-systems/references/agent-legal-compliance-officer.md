@@ -2,7 +2,7 @@
 
 Role guide for the agent `legal-compliance-officer` · for the full PDPA (legal bases · consent · rights · breach notice within 72 hours) use the skill `pdpa-compliance` · document retention periods differ by country, so check the real law before use (รอยืนยัน, awaiting confirmation)
 
-**สารบัญ:**
+**Contents:**
 
 - [Privacy Regulations Overview](#privacy-regulations-overview)
 - [Records Retention](#records-retention)

@@ -11,7 +11,7 @@
 - [Step 5 — timeline after the offer and the levers besides base](#step-5--timeline-after-the-offer-and-the-levers-besides-base)
 - [Counter-offer rules (current employer tries to keep you)](#counter-offer-rules-current-employer-tries-to-keep-you)
 - [Rules](#rules)
-- [เรียกเป็นคำสั่ง](#เรียกเป็นคำสั่ง)
+- [Run as a command](#run-as-a-command)
 - [References](#references)
 
 Negotiate on **total compensation per year**, not base salary per month.
@@ -122,7 +122,7 @@ Many Thai companies, and most large ones, have a salary band (กรอบเง
 - Probation: under the Labour Protection Act §118, severance starts after 120 days of continuous work regardless of probation label — check the offer letter does not imply otherwise.
 - Keep every offer letter in `family-legal`.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:job-search <offer|raise|counter> [offer details]`
 

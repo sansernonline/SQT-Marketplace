@@ -5,15 +5,15 @@ Internet-connected device systems: managing many devices · processing at the ed
 
 **Open only the files that match the job.** Do not read them all, because each file is already the full guide to its topic.
 
-## หัวข้อ
+## Topics
 
-| ใช้เมื่อ | อ่าน |
+| Use when | Read |
 |---|---|
 | managing fleets of IoT devices — provisioning, monitoring, configuration, OTA updates, decommissioning. Patterns for hundreds to millions of devices | [`device-fleet-management.md`](device-fleet-management.md) |
 | designing edge computing systems — deciding device/edge/cloud placement, edge runtime selection, edge ML inference, offline-first design, sync patterns | [`edge-computing-architecture.md`](edge-computing-architecture.md) |
 | implementing MQTT clients/brokers, designing topic structures, choosing QoS levels, implementing retained messages, will/testament, or MQTT 5 features. Concrete patterns for production systems | [`mqtt-protocol-patterns.md`](mqtt-protocol-patterns.md) |
 
-## คู่มือบทบาท
+## Role guides
 
 An agent called in for this area opens its own role file before starting work · read the table of contents first, then read only the sections the job uses
 
@@ -24,7 +24,7 @@ An agent called in for this area opens its own role file before starting work ·
 | developing embedded firmware — bare metal, RTOS (FreeRTOS, Zephyr), microcontroller programming (ARM Cortex, ESP32, RISC-V), low-power design, or peripheral integration | [`agent-firmware-engineer.md`](agent-firmware-engineer.md) | `iot-engineer` |
 | designing MQTT topology, configuring brokers (EMQX, HiveMQ, Mosquitto, AWS IoT Core), designing topic structures, implementing pub/sub patterns, or scaling MQTT to millions of devices | [`agent-mqtt-specialist.md`](agent-mqtt-specialist.md) | `iot-engineer` |
 
-## โหมดออกแบบ (เรียกเป็นคำสั่ง)
+## Modes (run as a command)
 
 `/software-development:domain-systems <iot-architecture | device-fleet-design> <details>`
 
@@ -35,4 +35,4 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | `iot-architecture` | Design IoT system architecture using the iot-engineer agent. Covers connectivity, data flow, edge tier. |
 | `device-fleet-design` | Design device fleet management — provisioning, OTA, monitoring, config. Uses iot-engineer agent. |
 
-ขั้นตอนเต็มของแต่ละโหมด → [references/design-modes.md](iot-systems/design-modes.md)
+Full steps for each mode → [references/design-modes.md](iot-systems/design-modes.md)

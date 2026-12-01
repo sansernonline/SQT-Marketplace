@@ -78,7 +78,7 @@ Copy values **exactly as printed**, including the unit and the lab's reference r
 
 Related: `doctor-visit-prep.md` (questions about results) · `medication-schedule.md` · `family-legal` in `personal-life` (store the PDF reports) · `exercise-plan.md`.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:health-admin <plan|log|trend> [age] [sex] [scheme — sso|gold|civil|private]`
 

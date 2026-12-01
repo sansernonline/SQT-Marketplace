@@ -5,15 +5,15 @@ Insurance software — policies · claims · underwriting · actuarial maths · 
 
 **Open only the files that match the job.** Do not read them all, because each file is the full guide to its topic.
 
-## หัวข้อ
+## Topics
 
-| ใช้เมื่อ | อ่าน |
+| Use when | Read |
 |---|---|
 | implementing claims processing — FNOL flows, triage logic, reserves management, fraud detection, settlement calculation, subrogation, repair network integration | [`claims-workflow-patterns.md`](claims-workflow-patterns.md) |
 | building underwriting models — risk scoring, rating algorithms, GLM/GBM pricing, eligibility logic, fairness testing, regulatory documentation | [`underwriting-models.md`](underwriting-models.md) |
 | navigating insurance regulatory requirements — US state filings (SERFF), Solvency II (EU), market conduct, NAIC model laws, country-specific (TH OIC, etc.), data privacy in insurance context | [`insurance-compliance.md`](insurance-compliance.md) |
 
-## คู่มือบทบาท
+## Role guides
 
 An agent called in for this area opens its own role file before starting · read the table of contents first, then read only the sections the job uses
 
@@ -25,7 +25,7 @@ An agent called in for this area opens its own role file before starting · read
 | building underwriting systems — risk assessment, rating models, eligibility rules, data enrichment from external sources, automated decisioning, manual review queues | [`agent-underwriting-analyst.md`](agent-underwriting-analyst.md) | `insurance-analyst` |
 | insurance regulatory compliance — US state filings, Solvency II, Thailand OIC, market conduct, insurance privacy, solvency and regulatory reporting | [`agent-insurance-compliance-officer.md`](agent-insurance-compliance-officer.md) | `insurance-compliance-officer` |
 
-## โหมดออกแบบ (เรียกเป็นคำสั่ง)
+## Modes (run as a command)
 
 `/software-development:domain-systems <claims-flow-design | underwriting-model-design> <details>`
 
@@ -36,4 +36,4 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | `claims-flow-design` | Design claims processing flow using insurance-engineer agent. |
 | `underwriting-model-design` | Design an underwriting model using the insurance-analyst agent. |
 
-ขั้นตอนเต็มของแต่ละโหมด → [references/design-modes.md](insurance-systems/design-modes.md)
+Full steps for each mode → [references/design-modes.md](insurance-systems/design-modes.md)

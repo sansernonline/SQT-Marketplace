@@ -29,4 +29,4 @@ Merchant text varies by bank and by card network. Match on the **stable part** o
 | VAT on foreign e-services (VAT for e-Service, VES) | 7%, collected since 1 September 2021 (1 ก.ย. 2564) | Usually already included in the listed price |
 | Card foreign-transaction / currency-conversion fee | About 1–2.5% depending on issuer and card (รอยืนยัน with the user's card issuer) | Shown as a separate line or built into the exchange rate |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.thaipost.net/economy-news/23941/ (VES collection) · https://marketeeronline.co/archives/344124 (card FX fee, not an issuer's own page, hence รอยืนยัน)
+Last checked 2026-10-06 · Sources: https://www.thaipost.net/economy-news/23941/ (VES collection) · https://marketeeronline.co/archives/344124 (card FX fee, not an issuer's own page, hence รอยืนยัน)

@@ -81,11 +81,11 @@ Short, specific, one thing you discussed. Templates in Thai and English → [ref
 - Do not memorise scripts word for word; know the story beats.
 - Inappropriate personal questions (religion, pregnancy plans) — answer briefly or redirect; the user decides. Note it for later if it reflects the culture.
 
-ข้อความภาษาไทย (thank-you note, follow-up) → `human-writing` `thai-grammar.md` หัวข้อ 4 ระดับ สมัครงาน
+Thai text (thank-you note, follow-up) → `human-writing` `thai-grammar.md` section 4, job-application register (ระดับ สมัครงาน)
 
 Related: `resume-th-en.md` (stories must match the CV) · `salary-negotiation.md` · `human-writing/polite-message-th-en` (follow-up messages) · `meeting`.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:job-search <company> <role> [round — hr|manager|technical|final] [th|en]`
 

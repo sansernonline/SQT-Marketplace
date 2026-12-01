@@ -1,6 +1,6 @@
 > เดิมชื่อ clinical-workflows (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-healthcare` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Clinical Software Principles](#clinical-software-principles)

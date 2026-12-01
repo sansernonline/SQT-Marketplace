@@ -55,7 +55,7 @@ Viewers decide in the first 3 seconds, and most watch with the sound off: write 
 
 Related: `video-editing` (text timing) · `campaign-set` (canvas, safe zones) · `brand-kit` · `campaign-set` (V rows in the matrix)
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/graphic-design:video-script <the message> [target platform and length]`
 

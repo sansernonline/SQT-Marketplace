@@ -1,6 +1,6 @@
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `tokenomics-designer` ใน plugin `software-development-web3` แล้วตั้งแต่ v2.0.0 ย้ายมารวมใน agent `blockchain-engineer`
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)

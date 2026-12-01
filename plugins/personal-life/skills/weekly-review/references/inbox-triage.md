@@ -87,7 +87,7 @@ Related: `weekly-review` (clears `Waiting for`) · `task-board.md` (one task fil
 - [`worked-example.md`](inbox-triage/worked-example.md) — open for a sample Monday session and a full `priority` input
 - [`sources.md`](inbox-triage/sources.md) — bank notice source (checked 2026-10-06) and credits
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:weekly-review [--days 7]`
 

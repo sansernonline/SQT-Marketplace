@@ -1,4 +1,4 @@
-# Runbook Index และการผูก runbook กับ alert
+# Runbook index and linking a runbook to an alert
 
 An example runbook index page and an example of linking a runbook from an alert; use it when setting up the team's runbook system for the first time
 

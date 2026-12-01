@@ -1,6 +1,6 @@
 > เดิมเป็น skill `smart-contract-testing` ใน plugin `software-development-web3` · ตั้งแต่ v2.0.0 ย้ายมารวมใน `domain-systems`
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Testing Tools (2026)](#testing-tools-2026)

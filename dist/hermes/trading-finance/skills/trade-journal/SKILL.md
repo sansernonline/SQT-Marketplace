@@ -78,7 +78,7 @@ Output (mode 2): one page: stats table (live, paper separately) · sample-size w
 
 Related: strategy practice in `trade-journal` part `trade-practice`; sizing fixes in `position-sizing`.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/trading-finance:trade-journal <entry|exit|read|review> [trade details or week|month]`
 

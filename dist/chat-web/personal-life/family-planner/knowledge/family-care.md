@@ -145,7 +145,7 @@ General information, not medical or legal advice — ask the doctor or pharmacis
 
 | Right | Who / amount | How |
 |---|---|---|
-| เบี้ยยังชีพผู้สูงอายุ (old-age allowance) | 60–69 ปี 600 · 70–79 ปี 700 · 80–89 ปี 800 · 90+ ปี 1,000 บาท/เดือน | Register at the อปท. (เทศบาล/อบต./สำนักงานเขต in Bangkok) where the person is in the ทะเบียนบ้าน; people turning 60 in the next fiscal year register in advance. Paid on the 10th of each month (earlier working day if a holiday). A 2568 report of new bands 700/850/1,000/1,250 is disputed; prd.go.th and Bangkok Biznews (9 Oct 2569) still show 600–1,000 — checked 2026-10-22, confirm with the อปท. (รอยืนยัน) |
+| เบี้ยยังชีพผู้สูงอายุ (old-age allowance) | ages 60–69: 600 · 70–79: 700 · 80–89: 800 · 90+: 1,000 บาท per month | Register at the อปท. (เทศบาล/อบต./สำนักงานเขต in Bangkok) where the person is in the ทะเบียนบ้าน; people turning 60 in the next fiscal year register in advance. Paid on the 10th of each month (earlier working day if a holiday). A 2568 report of new bands 700/850/1,000/1,250 is disputed; prd.go.th and Bangkok Biznews (9 Oct 2569) still show 600–1,000 — checked 2026-10-22, confirm with the อปท. (รอยืนยัน) |
 | Eligibility condition | Under the ระเบียบกระทรวงมหาดไทย พ.ศ. 2566 the allowance is for people without other state pensions/welfare; the "ไม่มีรายได้เพียงพอ" criterion and later amendments (รอยืนยัน the current rule with the อปท.) | |
 | บัตรทอง / หลักประกันสุขภาพแห่งชาติ (Universal Coverage Scheme, UCS) | Thai citizens without another scheme | สปสช. hotline 1330; check or change the registered hospital in the สปสช. app / LINE @nhso |
 | สิทธิข้าราชการ (Civil Servant Medical Benefit Scheme, CSMBS) | Parents of a government officer are covered via the officer | กรมบัญชีกลาง; register the parents in the officer's family data |
@@ -499,7 +499,7 @@ Child: ________ · School: ________ · Grade: ____ · Year: ____
 
 # Sources · pregnancy-and-baby
 
-ตรวจล่าสุด 2026-10-26 · แหล่ง: SSO maternity https://www.sso.go.th (หน้ากรณีคลอดบุตร) · birth registration https://www.bora.dopa.go.th/?p=36845 · EPI https://iris.who.int/server/api/core/bitstreams/3c016051-dc1e-4feb-b8bc-577b3f2e7927/content · HPV https://ddc.moph.go.th/uploads/publish/1607620240902103035.pdf · ANC 8 ครั้ง กรมอนามัย https://wellnesshospitalhpc7kk.anamai.moph.go.th/th/c-ebook/215344 · labour law, child allowance and newborn grant: prd.go.th news (pages returned 404 to the checker) with PPTV · Thansettakij · Bangkokbiznews · ThaiPBS
+Last checked 2026-10-26 · Sources: SSO maternity https://www.sso.go.th (หน้ากรณีคลอดบุตร) · birth registration https://www.bora.dopa.go.th/?p=36845 · EPI https://iris.who.int/server/api/core/bitstreams/3c016051-dc1e-4feb-b8bc-577b3f2e7927/content · HPV https://ddc.moph.go.th/uploads/publish/1607620240902103035.pdf · ANC 8 ครั้ง กรมอนามัย https://wellnesshospitalhpc7kk.anamai.moph.go.th/th/c-ebook/215344 · labour law, child allowance and newborn grant: prd.go.th news (pages returned 404 to the checker) with PPTV · Thansettakij · Bangkokbiznews · ThaiPBS
 
 
 ## reference: worked-example.md

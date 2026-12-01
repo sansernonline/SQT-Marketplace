@@ -63,8 +63,7 @@ Related: `weekly-review` (put the trial-end reminders there), `family-legal` (co
 
 - [`worked-example.md`](subscription-audit/worked-example.md) — open for a filled-in quarterly audit table
 
-## เรียกเป็นคำสั่ง
-
+## Run as a command
 `/personal-life:home-upkeep <statement files or folder> [--months 3|12]`
 
 Run the `home-upkeep` part `household-money` skill with the `life-admin` agent on: **the user's request**

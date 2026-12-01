@@ -41,4 +41,4 @@ The security engineer should:
    - Infrastructure hardening → `devops-engineer`
    - Compliance documentation → `technical-writer`
 
-**อ่านเพิ่มเมื่อต้องใช้:** [`security-templates.md`](security-templates.md) — แม่แบบเอกสารความปลอดภัย
+**Read more when needed:** [`security-templates.md`](security-templates.md) — security document templates

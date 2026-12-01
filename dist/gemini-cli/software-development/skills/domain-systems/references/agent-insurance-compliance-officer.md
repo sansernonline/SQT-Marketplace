@@ -2,7 +2,7 @@
 
 Role guide for the agent `insurance-compliance-officer` · the full details of SERFF · RBC · Solvency II · OIC · examinations are in [`insurance-compliance.md`](insurance-compliance.md) · the figures and the number of states come from the model's knowledge and have not been checked against official sources (รอยืนยัน, awaiting confirmation)
 
-**สารบัญ:**
+**Contents:**
 
 - [Regulatory Frameworks](#regulatory-frameworks)
 - [Product + Rate Filings (US)](#product--rate-filings-us)

@@ -765,7 +765,7 @@ This skeleton answers "what does 1 message (request · job · document) pass thr
 - [Accessibility checklist](#accessibility-checklist)
 - [Anti-patterns](#anti-patterns)
 - [Quick-start recipe](#quick-start-recipe)
-- [ไม่ให้ดูเหมือน AI ทำ](#ไม่ให้ดูเหมือน-ai-ทำ)
+- [Avoid the AI look](#avoid-the-ai-look)
 
 
 > **Pre-work gate (every time):** read the content and write the `เนื้อหา:` brief → read the owner's theme → search live references → 3 genuinely different directions → run the `design-gate/no-ai-look` check before sending · follow the "ด่านก่อนลงมือ" (pre-work gate) section of `design-gate/design-references` (plugin `superuser`) even when a brand exists (the brand controls colour and fonts, while the search finds the structure of this piece) · close the work with a `ด่านก่อนลงมือ:` line
@@ -949,7 +949,7 @@ When a markdown doc needs a design picture (clickable app screens go to the plat
 4. **Add a feature reference table** below the visuals — what each element means
 5. **Cross-check accessibility checklist** before delivery
 
-## ไม่ให้ดูเหมือน AI ทำ
+## Avoid the AI look
 
 Before sending, go through item 3 of `design-gate/no-ai-look` — for HTML work, run its script · every piece must also pass eye check 3.2 (a web page adds items 10–14), because a script result of 0 items is not yet a pass · the bans in this file are specific to this work, and the full list for all media is there
 

@@ -543,7 +543,7 @@ Set aside a fixed share of each sprint or week for register items, so debt work 
 
 - Our own template; the row format follows the gardener log in [`code-gardener.md`](code-gardener.md).
 - SWEBOK v4, Software Maintenance chapter: not opened, computer.org blocked (รอยืนยัน · agent: เปิด PDF SWEBOK v4 บท Maintenance).
-- The 1-day-in-5 share and the S/M/L scale are our defaults (รอยืนยัน · ผู้ใช้: ปรับตามทีมจริง).
+- The 1-day-in-5 share and the S/M/L scale are our defaults (รอยืนยัน · ผู้ใช้: adjust to the real team).
 
 
 ---
@@ -740,7 +740,7 @@ Never drop a feature from the map because it is hard to test. Prepare upkeep fix
 
 ## reference: auth-in-e2e.md
 
-# Authentication in E2E — ตัวอย่างการล็อกอินในเทสต์
+# Authentication in E2E — example of logging in within tests
 
 Three ways to log in within a test suite, ordered from worst to best, with Playwright code examples
 
@@ -1432,7 +1432,7 @@ Observations:
 
 ## reference: page-object-model.md
 
-# Page Object Model (POM) — ตัวอย่างโค้ด
+# Page Object Model (POM) — code examples
 
 An example comparing a test with no abstraction and a test that uses a Page Object · use it when setting up a test suite or reviewing tests that copy the same steps
 
@@ -1898,7 +1898,7 @@ Checked 2026-10-28 (opened through a web-fetch tool that summarises pages with a
 
 ## reference: test-data-strategies.md
 
-# Test Data Strategy — ทางเลือกทั้ง 4 แบบ
+# Test Data Strategy — the 4 options
 
 The pros and cons of each way to prepare test data, with code examples of the recommended way
 
@@ -2285,7 +2285,7 @@ Co-authored-by: ...      ← attribution
 
 - [ ] Type matches the change (not just "chore" for everything)
 - [ ] Scope is meaningful (component/module name)
-- [ ] Subject is imperative, aims for ≤50 chars and never exceeds 72 — count the text after `type(scope): ` as it shows on screen (a Thai vowel or tone mark joins its consonant) · กติกาเต็มอยู่ใน `superuser` skill `workspace-rules/commit-log`
+- [ ] Subject is imperative, aims for ≤50 chars and never exceeds 72 — count the text after `type(scope): ` as it shows on screen (a Thai vowel or tone mark joins its consonant) · the full rules are in `superuser` skill `workspace-rules/commit-log`
 - [ ] Body explains WHY (if change isn't obvious)
 - [ ] Breaking changes marked with `!` AND `BREAKING CHANGE:` footer
 - [ ] Linked to issue/ticket when applicable
@@ -2382,7 +2382,7 @@ Moved out of [SKILL.md](code-review-checklist.md). Open it for a large or unfami
 - [Summary Writing](#summary-writing)
 - [References](#references)
 
-ข้อความภาษาไทย → `human-writing` `thai-grammar.md` หัวข้อ 4 ระดับ ธุรกิจ
+Thai text → `human-writing` `thai-grammar.md` section 4, level ธุรกิจ (business)
 
 ## When to use this skill
 

@@ -13,7 +13,7 @@
 | 1 | [LINE Official Account](#1--line-official-account-line-oa) |
 | 2 | [Other social platforms](#2--other-social-platforms) |
 | 3 | [Print work](#3--print-work) |
-| 4 | [ไฟล์ที่ต้องส่งมอบ](#4--ไฟล์ที่ต้องส่งมอบ) (files to deliver) |
+| 4 | [Files to deliver](#4--files-to-deliver) |
 
 ---
 
@@ -86,7 +86,7 @@ because the app's buttons and captions cover them
 
 ---
 
-## 4 · ไฟล์ที่ต้องส่งมอบ
+## 4 · Files to deliver
 
 **Logo** — sending only a pixel-based image file is not enough
 

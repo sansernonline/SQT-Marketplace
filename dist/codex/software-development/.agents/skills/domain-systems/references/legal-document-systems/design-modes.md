@@ -1,4 +1,4 @@
-# โหมดออกแบบ
+# Design modes
 
 Design a contract analysis system or audit e-signature compliance.
 

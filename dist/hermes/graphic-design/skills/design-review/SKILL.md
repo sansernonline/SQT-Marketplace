@@ -62,7 +62,7 @@ Alt text: every post, banner or video cover that goes out has 1 line of alt text
 - [`design-principles/parts/design-fundamentals/references/flaw-taxonomy.md`](../design-principles/parts/design-fundamentals/references/flaw-taxonomy.md) — open for the flaw codes and which flaws are measured
 - Related: `brand-kit` (point 7) · `campaign-set` (safe zones, point 4) · `brand-kit` (sibling comparison, point 7)
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/graphic-design:design-review <path to the asset>`
 

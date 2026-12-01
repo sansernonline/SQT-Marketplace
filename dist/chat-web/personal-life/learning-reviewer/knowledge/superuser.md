@@ -756,9 +756,9 @@ Main skills: `home-upkeep` part `household-money` (`references/household-bills.m
 
 1. Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the real bill the user sent. Copy the units, amount, Ft charge, and due date into the tracking table · ใคร: `home-manager` ตัวใหม่
 2. Compare with the 3 months before. If the bill rose by more than 20%, look for the cause per `home-upkeep` part `household-money` (new rate · number of days in the cycle · new appliance · leak) · ใคร: `home-manager` ตัวใหม่
-3. Check (ตรวจ) the current rate on the website of the local electricity or water authority · ใคร: `home-manager` ตัวใหม่
+3. Check the current rate on the website of the local electricity or water authority · ใคร: `home-manager` ตัวใหม่
 4. Summarize the possible causes from most to least likely, and what the user can check at home · ใคร: `home-manager` ตัวใหม่
-5. Set a reminder for the due date of every bill (ตัดสินผลตาม [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) the whole set against the real bills and the official websites
+5. Set a reminder for the due date of every bill (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set against the real bills and the official websites
 
 ## Done when
 
@@ -775,10 +775,10 @@ Main skills: `family-care` (`references/elder-care.md` · `references/kids-schoo
 
 ## ขั้นตอน · Steps (copy into the todo as written)
 
-1. Open the principle files [`references/family-home.md`](../../life-principles/references/family-home.md) · [`references/health-care.md`](../../life-principles/references/health-care.md) first. List the related entitlements (elderly living allowance · medical coverage · child subsidy · tax deductions). Check (ตรวจ) them against official agency websites, with the documents needed and the filing steps · ใคร: `family-planner` ตัวใหม่
+1. Open the principle files [`references/family-home.md`](../../life-principles/references/family-home.md) · [`references/health-care.md`](../../life-principles/references/health-care.md) first. List the related entitlements (elderly living allowance · medical coverage · child subsidy · tax deductions). Check them against official agency websites, with the documents needed and the filing steps · ใคร: `family-planner` ตัวใหม่
 2. Make a personal record: the older adult's doctor appointments and medicines · the school term calendar · the pet's vaccine history. For elder care, add a home fall-prevention checklist and a handover note for caregivers · ใคร: `family-planner` ตัวใหม่
 3. Make an `.ics` reminder file for every due date, for the user to import into their own calendar · ใคร: `family-planner` ตัวใหม่
-4. Check (ตรวจ) the whole set (entitlements · medicines · appointments · dates in the `.ics` file) against official websites and the real documents (ตัดสินผลตาม [`references/family-home.md`](../../life-principles/references/family-home.md) · [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: `reviewer` ตัวใหม่
+4. Check the whole set (entitlements · medicines · appointments · dates in the `.ics` file) against official websites and the real documents (judge the result by [`references/family-home.md`](../../life-principles/references/family-home.md) · [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: `reviewer` ตัวใหม่
    If it fails, a fresh `family-planner` fixes it and a fresh `reviewer` checks again (at most 5 rounds)
 
 ## Done when
@@ -796,11 +796,11 @@ Main skills: `learning-path` (`references/cert-prep.md`)
 
 ## ขั้นตอน (Steps — copy into the todo as written)
 
-1. Open the principle file [`references/learning.md`](../../life-principles/references/learning.md) first. Pull the current official exam guide — topics, weights, format, time — then ตรวจ that the exam code is still in use · ใคร: `tech-mentor` ตัวใหม่
+1. Open the principle file [`references/learning.md`](../../life-principles/references/learning.md) first. Pull the current official exam guide — topics, weights, format, time — then check that the exam code is still in use · ใคร: `tech-mentor` ตัวใหม่
 2. Build a gap map — topics the user already knows, does not know yet, and needs a lab for · ใคร: หัวหน้าทีม
 3. Make a weekly plan up to the exam date, based on the time the user has · ใคร: `tech-mentor` ตัวใหม่
 4. Set up practice-exam rounds — take it → review wrong answers → go back and revise that topic, and record the score every round · ใคร: `tech-mentor` ตัวใหม่
-5. ตรวจ that every topic in the exam guide is in the plan and that study time is split by exam weight (ตัดสินผลตาม [`references/learning.md`](../../life-principles/references/learning.md)) · ใคร: `reviewer` ตัวใหม่
+5. Check that every topic in the exam guide is in the plan and that study time is split by exam weight (judge the result by [`references/learning.md`](../../life-principles/references/learning.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 
@@ -818,10 +818,10 @@ Main skills: `health-admin` (`references/annual-checkup.md` · `references/resul
 ## ขั้นตอน · Steps (copy into the todo as written)
 
 1. Open the principle file [`references/health-care.md`](../../life-principles/references/health-care.md) first. Note the age range and sex of the person being checked, and the entitlements they have (Social Security · Gold Card (universal coverage) · company benefits) · ใคร: หัวหน้าทีม
-2. Make the checkup list for the age range from `health-admin`, and check (ตรวจ) it against official agency websites to see which items are free under the entitlement · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) against the official websites
-3. Compare the package the user sent with the items that are already free, and say what extra the user could pay for · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) before it reaches the user
+2. Make the checkup list for the age range from `health-admin`, and check it against official agency websites to see which items are free under the entitlement · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks against the official websites
+3. Compare the package the user sent with the items that are already free, and say what extra the user could pay for · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks before it reaches the user
 4. Prepare the checkup-day checklist: fasting · documents · questions · ใคร: `health-organizer` ตัวใหม่
-5. After the checkup, copy the values from the result sheet into the multi-year tracking table **exactly, with no interpretation**. For a value the lab flags as abnormal, write it down as a question for the doctor (ตัดสินผลตาม [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: `health-organizer` ตัวใหม่ copies the values · `reviewer` ตัวใหม่ checks (ตรวจ) against the result sheet, and checks the checkup-day checklist from step 4, before it reaches the user
+5. After the checkup, copy the values from the result sheet into the multi-year tracking table **exactly, with no interpretation**. For a value the lab flags as abnormal, write it down as a question for the doctor (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: `health-organizer` ตัวใหม่ copies the values · `reviewer` ตัวใหม่ checks against the result sheet, and checks the checkup-day checklist from step 4, before it reaches the user
 
 ## Done when
 
@@ -841,7 +841,7 @@ Main skills: `goals-and-decisions` (`references/entry-template.md` · `reference
 1. Open the principle file [`references/planning.md`](../../life-principles/references/planning.md) first. For a decision, record it per `goals-and-decisions`: options, reasons, expected result, confidence, review date · ใคร: หัวหน้าทีม
 2. For goals, set at most 3 measurable goals and design the habit with the 2-minute rule, per `goals-and-decisions` · ใคร: `life-admin` ตัวใหม่
 3. Set a reminder for the review date · ใคร: `life-admin` ตัวใหม่
-4. Check (ตรวจ) that every goal can be measured by a number or by yes/no, and that the decision record was written before the result was known (ตัดสินผลตาม [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `reviewer` ตัวใหม่
+4. Check that every goal can be measured by a number or by yes/no, and that the decision record was written before the result was known (judge the result by [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 
@@ -862,7 +862,7 @@ Main skills: `digital-hygiene` (`references/scams-and-takeover.md` · `reference
 2. List each person's important accounts: email, bank, LINE, social media. Ask about their status (password manager · 2FA or passkey · photo backup) once, at the start of the work. If the user does not know, write `(รอยืนยัน)` (awaiting confirmation) · ใคร: หัวหน้าทีม
 3. Make a status table for password manager · 2FA or passkey · photo backup, from the answers the user gave at the start (if unknown, `(รอยืนยัน)`) · ใคร: `life-admin` ตัวใหม่
 4. Write click-by-click steps for the user to do themselves, starting with the riskiest account · ใคร: `life-admin` ตัวใหม่ (the user follows the steps themselves)
-5. Draft a scam warning message for the family (ตัดสินผลตาม [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) the whole set before it reaches the user
+5. Draft a scam warning message for the family (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set before it reaches the user
 
 ## Done when
 
@@ -882,8 +882,8 @@ Main skills: `health-admin` (`references/doctor-visit-prep.md` · `references/qu
 1. Open the principle file [`references/health-care.md`](../../life-principles/references/health-care.md) first. Put the symptoms in a timeline from the user's own words: when it started, what it is like, what makes it better or worse. Do not interpret. A follow-up visit with no new symptom: write "no new symptom" and list changes since the last visit instead · ใคร: หัวหน้าทีม
 2. List the medicines in use and the drug allergy history from the real labels · ใคร: `health-organizer` ตัวใหม่
 3. Write the 3 most important questions from `references/question-bank.md` (the doctor often has time for only 3); for an older adult on several medicines, ask the doctor to review whether every medicine is still needed and whether any raises the risk of falling (asked, never decided by us) · ใคร: `health-organizer` ตัวใหม่
-4. Combine everything into a 1-page card the user can carry, with who comes along to take notes, and the appointment slip, referral letter and health-care rights card to bring · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) before it reaches the user against `health-care.md` principles 1, 2 and 5 (few questions · timeline · current medicine list · note-taker · older-adult risks), with no diagnosis wording
-5. After the visit, write down what the doctor said, the medicines prescribed, and the next appointment, as the user tells it, then update the medicine table from playbook `medication-routine` (ตัดสินผลตาม [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: หัวหน้าทีม writes it down from the user · `health-organizer` ตัวใหม่ updates the medicine table · `reviewer` ตัวใหม่ checks (ตรวจ) the medicine table against what the doctor prescribed
+4. Combine everything into a 1-page card the user can carry, with who comes along to take notes, and the appointment slip, referral letter and health-care rights card to bring · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks before it reaches the user against `health-care.md` principles 1, 2 and 5 (few questions · timeline · current medicine list · note-taker · older-adult risks), with no diagnosis wording
+5. After the visit, write down what the doctor said, the medicines prescribed, and the next appointment, as the user tells it, then update the medicine table from playbook `medication-routine` (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: หัวหน้าทีม writes it down from the user · `health-organizer` ตัวใหม่ updates the medicine table · `reviewer` ตัวใหม่ checks the medicine table against what the doctor prescribed
 
 ## Done when
 
@@ -903,7 +903,7 @@ Main skills: `family-legal` (`references/important-docs.md` · `references/regis
 1. Open the principle files [`references/life-admin.md`](../../life-principles/references/life-admin.md) · [`references/family-legal.md`](../../life-principles/references/family-legal.md) first. List the documents by the categories in `family-legal`: ID cards, passports, house, car, insurance, contracts, education · ใคร: `doc-caretaker` ตัวใหม่
 2. Each row says where the document is kept (original · scan), when it expires, and where to renew it. **Do not write full ID or account numbers** · ใคร: `doc-caretaker` ตัวใหม่
 3. Name the scan files so they can be found, per `family-legal` (format `YYYY-MM-DD_ผู้ถือ_รายการ.ext`, that is, date_holder_item) · ใคร: `doc-caretaker` ตัวใหม่
-4. Set reminders before expiry, at the lead time each document needs (ตัดสินผลตาม [`references/life-admin.md`](../../life-principles/references/life-admin.md) · [`references/family-legal.md`](../../life-principles/references/family-legal.md)) · ใคร: `doc-caretaker` ตัวใหม่ then `reviewer` ตัวใหม่ checks (ตรวจ) the expiry dates and storage places against the register
+4. Set reminders before expiry, at the lead time each document needs (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md) · [`references/family-legal.md`](../../life-principles/references/family-legal.md)) · ใคร: `doc-caretaker` ตัวใหม่ then `reviewer` ตัวใหม่ checks the expiry dates and storage places against the register
 
 ## Done when
 
@@ -923,7 +923,7 @@ Main skills: `family-care` part `family-week` (`parts/family-week/references/wee
 1. Open the principle file [`references/family-home.md`](../../life-principles/references/family-home.md) first. Collect the week's information: family members, budget per head, appointments, school tasks, medicines, pet vaccines that are almost due · ใคร: หัวหน้าทีม
 2. Plan the menu and shopping list per `family-care` (`parts/family-week/references/meal-plan-grocery.md`) within the budget, and think about the food that children and older adults need · ใคร: `family-planner` ตัวใหม่
 3. Put the school tasks, appointments for older adults, medicines, and pet tasks into the same schedule per `family-care` · ใคร: `family-planner` ตัวใหม่
-4. Check (ตรวจ) that every task has a day, a time, and a person responsible, and that the total of the shopping list stays within the budget (ตัดสินผลตาม [`references/family-home.md`](../../life-principles/references/family-home.md)) · ใคร: `reviewer` ตัวใหม่
+4. Check that every task has a day, a time, and a person responsible, and that the total of the shopping list stays within the budget (judge the result by [`references/family-home.md`](../../life-principles/references/family-home.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 
@@ -940,10 +940,10 @@ Main skills: `health-admin` (`references/exercise-plan.md`) · `goals-and-decisi
 
 ## ขั้นตอน · Steps (copy into the todo as written)
 
-1. Open the principle files [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md) first. Check (ตรวจ) the screening questions in `health-admin` before starting to exercise. If the user answers "yes" to any of them, they should see a doctor first · ใคร: หัวหน้าทีม
+1. Open the principle files [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md) first. Check the screening questions in `health-admin` before starting to exercise. If the user answers "yes" to any of them, they should see a doctor first · ใคร: หัวหน้าทีม
 2. Set a review point after 2 weeks, based on the real log and not on feelings, and design the habit per `goals-and-decisions` · ใคร: หัวหน้าทีม
-3. For exercise, make a starter plan per `health-admin` (`references/exercise-plan.md`) that follows the World Health Organization physical activity guidelines, then increase slowly · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) before it reaches the user
-4. For sleep, use a 2-week sleep diary and the sleep hygiene checklist from `health-admin` (`references/sleep-log.md`) (ตัดสินผลตาม [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) before it reaches the user
+3. For exercise, make a starter plan per `health-admin` (`references/exercise-plan.md`) that follows the World Health Organization physical activity guidelines, then increase slowly · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks before it reaches the user
+4. For sleep, use a 2-week sleep diary and the sleep hygiene checklist from `health-admin` (`references/sleep-log.md`) (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks before it reaches the user
 
 ## Done when
 
@@ -965,7 +965,7 @@ Main skills: `job-search` (`references/interview-prep.md` · `references/questio
 3. Build a bank of 6–8 STAR stories from real experience, tied to the job's must-haves · ใคร: `interview-coach` ตัวใหม่
 4. Prepare answers to the standard questions Thai HR asks and to the salary question, taking the expected figure from `job-search` (`references/salary-negotiation.md`) · ใคร: `interview-coach` ตัวใหม่
 5. Prepare a practice set of 10 questions, with a 1–5 scoring rubric · 1 fix point per question · a sample answer per question · ใคร: `interview-coach` ตัวใหม่
-6. Prepare 3 questions to ask back, and draft a thank-you email for after the interview (ตัดสินผลตาม [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `interview-coach` ตัวใหม่ then `reviewer` ตัวใหม่ checks (ตรวจ) the whole interview prep set before it reaches the user
+6. Prepare 3 questions to ask back, and draft a thank-you email for after the interview (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `interview-coach` ตัวใหม่ then `reviewer` ตัวใหม่ checks the whole interview prep set before it reaches the user
 
 ## Done when
 
@@ -988,7 +988,7 @@ Main skills: `job-search` (`references/resume-th-en.md` · `references/linkedin.
 4. Write the CV for this job with `job-search`. Every bullet needs an action + a result + a number, and uses the language of the reader (Thai · English · both) · ใคร: `career-coach` ตัวใหม่
 5. Adjust the LinkedIn headline and About section to match the CV with `job-search` (`references/linkedin.md`). Positions and dates must not conflict · ใคร: `career-coach` ตัวใหม่
 6. Draft a short application message or cover letter that speaks to 2–3 must-haves with evidence · ใคร: `career-coach` ตัวใหม่
-7. Check (ตรวจ) that every keyword from step 2 appears in the CV, that dates and positions match in every document, and that the ATS can read the file (no tables, text boxes, or images in place of text) (ตัดสินผลตาม [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
+7. Check that every keyword from step 2 appears in the CV, that dates and positions match in every document, and that the ATS can read the file (no tables, text boxes, or images in place of text) (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
 8. If the user wants, prepare for the first-round interview with the playbook `interview`. Submitting the application sits under "รออนุมัติ" (awaiting approval) · ใคร: หัวหน้าทีม (submit: the user)
 
 ## Done when
@@ -1046,7 +1046,7 @@ Main skills: `learning-path` (`references/path-template.md`)
 2. Break it into small milestones under `learning-path`. Each step must produce something that runs and ties to the real project · ใคร: `tech-mentor` ตัวใหม่
 3. Give every milestone an official learning source (the maker's documentation) and a checkpoint for whether to go on or stop · ใคร: `tech-mentor` ตัวใหม่
 4. Build the first milestone as a worked example — code that really runs, with its output · ใคร: `tech-mentor` ตัวใหม่
-5. ตรวจ that every milestone has a verifiable outcome and that the total time does not exceed what the user has (ตัดสินผลตาม [`references/learning.md`](../../life-principles/references/learning.md)) · ใคร: `reviewer` ตัวใหม่
+5. Check that every milestone has a verifiable outcome and that the total time does not exceed what the user has (judge the result by [`references/learning.md`](../../life-principles/references/learning.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 
@@ -1067,7 +1067,7 @@ Main skills: `home-upkeep` (`references/maintenance-calendar.md`)
 2. Make a 12-month calendar by season (hot, rainy, cool) from `home-upkeep` · ใคร: `home-manager` ตัวใหม่
 3. Compare the contractor quotes: is the scope of work the same, the materials, the warranty, the deposit terms · ใคร: `home-manager` ตัวใหม่
 4. List the questions to ask the contractor before paying a deposit · ใคร: `home-manager` ตัวใหม่
-5. Check (ตรวจ) that every task in the calendar has a month and a person responsible, and that the numbers in the table match the quotes (ตัดสินผลตาม [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `reviewer` ตัวใหม่
+5. Check that every task in the calendar has a month and a person responsible, and that the numbers in the table match the quotes (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 
@@ -1088,7 +1088,7 @@ Main skills: `health-admin` (`references/medication-schedule.md`)
 2. Arrange them in a daily table by meal · ใคร: `health-organizer` ตัวใหม่
 3. Calculate the date each medicine will run out from the amount left, then set a reminder 7 days before · ใคร: `health-organizer` ตัวใหม่
 4. Make a drug allergy list and a medicine list to carry to the doctor, each with a "last updated" date and what each medicine is for; give a copy to every carer · ใคร: `health-organizer` ตัวใหม่
-5. Check (ตรวจ) that every row matches the label, the lists carry a last-updated date and reached every carer, that there is no dosing advice, and flag only duplicates with the same name and dose (do not judge drug interactions) (ตัดสินผลตาม [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: `reviewer` ตัวใหม่
+5. Check that every row matches the label, the lists carry a last-updated date and reached every carer, that there is no dosing advice, and flag only duplicates with the same name and dose (do not judge drug interactions) (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: `reviewer` ตัวใหม่
 6. Confirm what was found yourself, then put the whole medicine list in as 1 question for the pharmacist to check whether any drugs interact, and include the duplicates in the report · ใคร: หัวหน้าทีม
 
 ## Done when
@@ -1109,7 +1109,7 @@ Main skills: `meeting` (`references/prep-card.md` · `references/summary-templat
 1. Open the principle file [`references/planning.md`](../../life-principles/references/planning.md) first. Before the meeting, make a 1-page card: goal · 3 questions · context to remember · what to ask for · the point where the user will give way · ใคร: `meeting-prep` ตัวใหม่
 2. After the meeting, summarise the decisions, the tasks with owner and due date, and the open questions, under `meeting` leg 2. If the user wants a formal version, make it a Thai meeting minutes report (`references/thai-minutes-template.md`) · ใคร: `meeting-prep` ตัวใหม่
 3. Draft an email that sends the summary to the attendees · ใคร: `meeting-prep` ตัวใหม่ (the user sends it)
-4. ตรวจ the summary and the email: every task has an owner and a date, and there is no text that is not in the notes or the transcript (ตัดสินผลตาม [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `reviewer` ตัวใหม่
+4. Check the summary and the email: every task has an owner and a date, and there is no text that is not in the notes or the transcript (judge the result by [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 
@@ -1122,7 +1122,7 @@ The card or summary is ready to use, and every task has an owner and a date.
 
 Use when: the user got a job offer · has 2 offers to choose from · is asking for a raise · got a counter-offer
 Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/career.md`](../../life-principles/references/career.md)
-Main skills: `job-search` (`references/salary-negotiation.md`) · for tax (ถ้าติดตั้ง plugin `trading-finance`) use `trading-finance:income-tax-th`; if it is not, use general knowledge with `(รอยืนยัน)` (awaiting confirmation)
+Main skills: `job-search` (`references/salary-negotiation.md`) · for tax (if plugin `trading-finance` is installed) use `trading-finance:income-tax-th`; if it is not, use general knowledge with `(รอยืนยัน)` (awaiting confirmation)
 
 ## ขั้นตอน · Steps (copy into the todo as written)
 
@@ -1131,7 +1131,7 @@ Main skills: `job-search` (`references/salary-negotiation.md`) · for tax (ถ�
 3. Find market data for the position from named sources with a year. If you get fewer than 3 sources, add the `จากแหล่ง` label, lower the confidence, and append `(รอยืนยัน)` · ใคร: `career-coach` ตัวใหม่
 4. Set the target figure, the lowest acceptable figure, and the reasons the user can cite · ใคร: `career-coach` ตัวใหม่ drafts (any figure the user did not give gets `(รอยืนยัน)` · sending the real figure sits under "รออนุมัติ" (awaiting approval))
 5. Draft what to say or write, in Thai and English: thanks · the figure asked for · the reason · what is flexible · ใคร: `career-coach` ตัวใหม่
-6. Check (ตรวจ) by recalculating every cell with a formula, and make sure no sentence misstates the current salary (ตัดสินผลตาม [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
+6. Check by recalculating every cell with a formula, and make sure no sentence misstates the current salary (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 
@@ -1151,8 +1151,8 @@ Main skills: `learning-path` (`references/paper-to-practice.md`) · `thesis-writ
 1. Open the principle file [`references/learning.md`](../../life-principles/references/learning.md) first. Read the abstract · main proposal · experiment results, then write the main idea in plain language in 3 sentences · ใคร: `tech-mentor` ตัวใหม่
 2. If there is a hard term or sentence, use `learning-path`. When reading an RFC, watch the difference between MUST · SHOULD · MAY · ใคร: `tech-mentor` ตัวใหม่
 3. Write the smallest sample code that shows the main idea, using the standard library first · ใคร: `tech-mentor` ตัวใหม่
-4. Run it for real, and try 1 case where the idea does not work, to see its limits · ใคร: `tech-mentor` ตัวใหม่ writes and runs the failing case · `reviewer` ตัวใหม่ reruns it and ตรวจ the result
-5. Write a short note using the `learning-path` paper-to-practice template — when to use it, when not to (ตัดสินผลตาม [`references/learning.md`](../../life-principles/references/learning.md)) · ใคร: `tech-mentor` ตัวใหม่ · `reviewer` ตัวใหม่ checks it against the real run
+4. Run it for real, and try 1 case where the idea does not work, to see its limits · ใคร: `tech-mentor` ตัวใหม่ writes and runs the failing case · `reviewer` ตัวใหม่ reruns it and checks the result
+5. Write a short note using the `learning-path` paper-to-practice template — when to use it, when not to (judge the result by [`references/learning.md`](../../life-principles/references/learning.md)) · ใคร: `tech-mentor` ตัวใหม่ · `reviewer` ตัวใหม่ checks it against the real run
 
 ## Done when
 
@@ -1173,7 +1173,7 @@ Main skills: `job-search` (`references/resume-th-en.md` · `references/linkedin.
 2. Set 1–2 target tracks, then find the keywords recruiters use from at least 5 real job ads · ใคร: `career-coach` ตัวใหม่ (take the tracks from the answer given at the start; if there is none, pick the track that best fits the history and tag it `(รอยืนยัน)` (awaiting confirmation))
 3. Write a master CV that includes everything, then make a short version for each track · ใคร: `career-coach` ตัวใหม่
 4. Adjust LinkedIn (headline · About · Featured · skills) to match the master CV · ใคร: `career-coach` ตัวใหม่
-5. Check (ตรวจ) that dates and positions match everywhere, and that there is no personal data that should not be included (age · religion · ID number) unless the user asks for it (ตัดสินผลตาม [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
+5. Check that dates and positions match everywhere, and that there is no personal data that should not be included (age · religion · ID number) unless the user asks for it (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 
@@ -1194,7 +1194,7 @@ Main skills: `job-search` part `career-growth` (`references/performance-self-rev
 2. Write each achievement as its effect on the business (money · time · risk · customers), with numbers · ใคร: `career-coach` ตัวใหม่
 3. Compare with the criteria of the next position. Separate the criteria already met, with evidence, from the ones still missing · ใคร: `career-coach` ตัวใหม่
 4. Draft the self-review on the company's form, and draft a 3-minute talk for the manager · ใคร: `career-coach` ตัวใหม่
-5. Check (ตรวจ) that every claim points to evidence, and that there are no figures the user did not provide (ตัดสินผลตาม [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
+5. Check that every claim points to evidence, and that there are no figures the user did not provide (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 
@@ -1241,7 +1241,7 @@ Main skills: `learning-path` part `tech-growth` (`references/side-project-picker
 1. Open the principle file [`references/tech-growth.md`](../../life-principles/references/tech-growth.md) first. Collect ideas from the user or the idea bank, then score them under `learning-path` part `tech-growth` — learning value · can be finished in 2 weekends · really usable · ใคร: `tech-mentor` ตัวใหม่
 2. Pick the one the user named at the start. If none, pick the highest score and mark it `(รอยืนยัน)` (pending confirmation). Cut the scope down to the part that can be finished · ใคร: หัวหน้าทีม
 3. Write a "done" definition with 3–5 checkable points · ใคร: `tech-mentor` ตัวใหม่
-4. Set up the minimum project skeleton that runs. Pass any larger code work on to `/software-development:superuser` (ตัดสินผลตาม [`references/tech-growth.md`](../../life-principles/references/tech-growth.md)) · ใคร: `tech-mentor` ตัวใหม่ · `reviewer` ตัวใหม่ runs the real skeleton and ตรวจ that every point of the "done" definition can be measured
+4. Set up the minimum project skeleton that runs. Pass any larger code work on to `/software-development:superuser` (judge the result by [`references/tech-growth.md`](../../life-principles/references/tech-growth.md)) · ใคร: `tech-mentor` ตัวใหม่ · `reviewer` ตัวใหม่ runs the real skeleton and checks that every point of the "done" definition can be measured
 
 ## Done when
 
@@ -1262,7 +1262,7 @@ Main skills: `home-upkeep` part `household-money` (`references/subscription-audi
 2. Make a table of the cost per use · ใคร: `life-admin` ตัวใหม่
 3. Decide on each item: cancel · downgrade · switch to a different month · keep, with the reason · ใคร: `life-admin` ตัวใหม่ proposes (the user decides under "รออนุมัติ" (awaiting approval))
 4. Write click-by-click cancellation steps for each service. The real act of cancelling sits under "รออนุมัติ" · ใคร: `life-admin` ตัวใหม่
-5. Set a reminder before each free trial ends (ตัดสินผลตาม [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) the amounts and steps against the statement
+5. Set a reminder before each free trial ends (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks the amounts and steps against the statement
 
 ## Done when
 
@@ -1284,7 +1284,7 @@ Main skills: `course-builder` (`references/git-one-day-example.md` · `reference
 3. Build the timed schedule per `course-builder` section 3; every session points to an outcome number, and hands-on time is written next to teaching time · ใคร: `tech-mentor` ตัวใหม่
 4. Write the exercises from guided to alone and the rubric with sample work per `course-builder` sections 4–5 · ใคร: `tech-mentor` ตัวใหม่
 5. Make the handouts and feedback form per `course-builder` sections 6–9; slides per `slide-deck` if software-development is installed, otherwise the handout alone · ใคร: `tech-mentor` ตัวใหม่
-6. Check (ตรวจ) the whole `course/` folder against [`references/teaching.md`](../../life-principles/references/teaching.md): every session ↔ outcome ↔ exercise ↔ assessment links up, the schedule fits the hours in the brief, materials are readable and their sources and licences are written · ใคร: `reviewer` ตัวใหม่
+6. Check the whole `course/` folder against [`references/teaching.md`](../../life-principles/references/teaching.md): every session ↔ outcome ↔ exercise ↔ assessment links up, the schedule fits the hours in the brief, materials are readable and their sources and licences are written · ใคร: `reviewer` ตัวใหม่
 7. Report: the folder, what is still `(รอยืนยัน)`, and the feedback form and post-teaching log to fill in after the session (`course-builder` → `references/materials-feedback-online-copyright.md` section 7) · ใคร: หัวหน้าทีม
 
 ## Done when
@@ -1343,7 +1343,7 @@ Main skills: `learning-path` part `tech-growth` (`references/tech-radar.md` · `
 2. Read the official release notes and changelog of each item, from the last round to today · ใคร: `tech-mentor` ตัวใหม่
 3. Keep only what affects the user's work — breaking changes · vulnerabilities · features that directly help the work · ใคร: `tech-mentor` ตัวใหม่
 4. Write the radar report from the template — what changed · why it matters · what to do next · what can be skipped · ใคร: `tech-mentor` ตัวใหม่
-5. ตรวจ that every item has an official link and a version number (ตัดสินผลตาม [`references/tech-growth.md`](../../life-principles/references/tech-growth.md)) · ใคร: `reviewer` ตัวใหม่
+5. Check that every item has an official link and a version number (judge the result by [`references/tech-growth.md`](../../life-principles/references/tech-growth.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 
@@ -1399,10 +1399,10 @@ Main skills: `travel-prep` (`references/checklist-template.md` · `references/tr
 
 ## ขั้นตอน · Steps (copy into the todo as written)
 
-1. Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Check (ตรวจ) the passport and the destination country's visa rules on official websites (Ministry of Foreign Affairs · embassy) · ใคร: `life-admin` ตัวใหม่
+1. Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Check the passport and the destination country's visa rules on official websites (Ministry of Foreign Affairs · embassy) · ใคร: `life-admin` ตัวใหม่
 2. Make a checklist per `travel-prep`: travel insurance, plug adapters, money, internet · ใคร: `life-admin` ตัวใหม่
 3. Put every booking, with its confirmation number, in one file · ใคร: `life-admin` ตัวใหม่
-4. Set reminders for check-in and the time to leave home (ตัดสินผลตาม [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) the whole set (visa · expiry dates · confirmation numbers) against official sources
+4. Set reminders for check-in and the time to leave home (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set (visa · expiry dates · confirmation numbers) against official sources
 
 ## Done when
 
@@ -1458,9 +1458,9 @@ Main skills: `home-upkeep` (`references/vehicle-care.md` · `references/vehicle-
 ## ขั้นตอน · Steps (copy into the todo as written)
 
 1. Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the data from the registration book or the policy: expiry dates of the tax, พ.ร.บ., insurance, and driving licence · ใคร: `home-manager` ตัวใหม่
-2. Check (ตรวจ) the current conditions on the Department of Land Transport website: is an inspection needed, can it be renewed online · ใคร: `home-manager` ตัวใหม่
+2. Check the current conditions on the Department of Land Transport website: is an inspection needed, can it be renewed online · ใคร: `home-manager` ตัวใหม่
 3. Make the sequence of steps per `home-upkeep`: private inspection centre (ตรอ.) inspection (if needed) → พ.ร.บ. → tax, with the documents needed · ใคร: `home-manager` ตัวใหม่
-4. Set reminders per `home-upkeep`: tax 90 days before expiry · พ.ร.บ., insurance, and driving licence 30 days before expiry. Also set service reminders by kilometres (ตัดสินผลตาม [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) the whole set against the real registration book and official websites
+4. Set reminders per `home-upkeep`: tax 90 days before expiry · พ.ร.บ., insurance, and driving licence 30 days before expiry. Also set service reminders by kilometres (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set against the real registration book and official websites
 
 ## Done when
 
@@ -1478,10 +1478,10 @@ Main skills: `weekly-review` (`references/inbox-triage.md` · `references/task-b
 ## ขั้นตอน (Steps — copy into the todo as written)
 
 1. Open the principle file [`references/planning.md`](../../life-principles/references/planning.md) first. Pull the week's calendar and email from the installed connector into a file in `_to_delete/`. If there is no connector, use what the user sent. Then pass the path to a new `life-admin` to read on · ใคร: หัวหน้าทีม pulls it into the file
-2. Sort email into 6 piles under `weekly-review`: must verify first (Verify) · reply today · this week · forward · file into a folder (File) · archive (Archive). Email that asks for money or account information always goes in "must verify first" · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ ตรวจ that all email asking for money or account information is in the "must verify first" pile
+2. Sort email into 6 piles under `weekly-review`: must verify first (Verify) · reply today · this week · forward · file into a folder (File) · archive (Archive). Email that asks for money or account information always goes in "must verify first" · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks that all email asking for money or account information is in the "must verify first" pile
 3. Review under `weekly-review` what got done, what slipped, what is waiting on whom, what is due · ใคร: `life-admin` ตัวใหม่
 4. Every 4 weeks, run `weekly-review` to find recurring meetings that achieve nothing · ใคร: `life-admin` ตัวใหม่
-5. Summarise the 3 key items for next week and draft replies to the email that needs a reply today (ตัดสินผลตาม [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: หัวหน้าทีม summarises and drafts · `reviewer` ตัวใหม่ checks the drafts before they reach the user, then the user decides which items to do this week
+5. Summarise the 3 key items for next week and draft replies to the email that needs a reply today (judge the result by [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: หัวหน้าทีม summarises and drafts · `reviewer` ตัวใหม่ checks the drafts before they reach the user, then the user decides which items to do this week
 
 ## Done when
 

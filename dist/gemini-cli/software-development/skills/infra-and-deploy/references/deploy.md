@@ -13,7 +13,7 @@ Extension of [`backblaze-b2.md`](backblaze-b2.md) · Use when deploying the buil
 - [5 · Connect the domain with Cloudflare](#5--connect-the-domain-with-cloudflare)
 - [6 · Check after deploy — never say it is live just because sync finished](#6--check-after-deploy--never-say-it-is-live-just-because-sync-finished)
 - [7 · Rollback](#7--rollback)
-- [เงินและของนอกเครื่อง (money and things outside the machine)](#เงินและของนอกเครื่อง)
+- [Money and things outside the machine](#money-and-things-outside-the-machine)
 - [Check before sending](#check-before-sending)
 
 ## Use when
@@ -123,7 +123,7 @@ Our conclusion, from the file-versions and sync pages, which are not pages that 
 3. The safer way: upload to a per-release prefix (for example `releases/<version>/`) and have the Transform Rule point to the current prefix · rollback = edit the rule to point to the previous release (you must edit both the path rule and the home page rule that points to that release's `index.html`) · **not yet tried with B2**, try a test bucket before production use
 4. After a rollback, repeat the checks in section 6 (the cache may still hold the wrong new release)
 
-## เงินและของนอกเครื่อง
+## Money and things outside the machine
 
 (Money and things outside the machine.) This deploy part creates things that cost money and can be opened to the internet. All 4 items are required:
 

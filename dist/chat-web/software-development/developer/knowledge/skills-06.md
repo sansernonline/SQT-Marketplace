@@ -865,7 +865,7 @@ Data warehouses for analysis (star schema · SCD · ELT) are in [`warehouse-mode
 
 Every pipeline must give the same result when run again (`code-craft`) and must always pass values into SQL as parameters.
 
-**สารบัญ:**
+**Contents:**
 
 - [Pipeline Patterns](#pipeline-patterns)
 - [Data Catalog Pattern](#data-catalog-pattern)
@@ -1366,7 +1366,7 @@ estimated row count differs from the actual by more than 10 times · a `Nested L
 
 For an analytics warehouse, not an application database.
 
-**สารบัญ:**
+**Contents:**
 
 - [ELT vs ETL (Modern Default: ELT)](#elt-vs-etl-modern-default-elt)
 - [Tech Stack (2026 Recommendations)](#tech-stack-2026-recommendations)

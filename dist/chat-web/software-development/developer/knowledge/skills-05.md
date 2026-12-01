@@ -1006,7 +1006,7 @@ This skeleton answers "what does 1 message (request · job · document) pass thr
 - [Accessibility checklist](#accessibility-checklist)
 - [Anti-patterns](#anti-patterns)
 - [Quick-start recipe](#quick-start-recipe)
-- [ไม่ให้ดูเหมือน AI ทำ](#ไม่ให้ดูเหมือน-ai-ทำ)
+- [Avoid the AI look](#avoid-the-ai-look)
 
 
 > **Pre-work gate (every time):** read the content and write the `เนื้อหา:` brief → read the owner's theme → search live references → 3 genuinely different directions → run the `design-gate/no-ai-look` check before sending · follow the "ด่านก่อนลงมือ" (pre-work gate) section of `design-gate/design-references` (plugin `superuser`) even when a brand exists (the brand controls colour and fonts, while the search finds the structure of this piece) · close the work with a `ด่านก่อนลงมือ:` line
@@ -1190,7 +1190,7 @@ When a markdown doc needs a design picture (clickable app screens go to the plat
 4. **Add a feature reference table** below the visuals — what each element means
 5. **Cross-check accessibility checklist** before delivery
 
-## ไม่ให้ดูเหมือน AI ทำ
+## Avoid the AI look
 
 Before sending, go through item 3 of `design-gate/no-ai-look` — for HTML work, run its script · every piece must also pass eye check 3.2 (a web page adds items 10–14), because a script result of 0 items is not yet a pass · the bans in this file are specific to this work, and the full list for all media is there
 
@@ -1951,7 +1951,7 @@ Show the time in the viewer's time zone, but store it as UTC (see `i18n-and-loca
 
 ## reference: auth-flows.md
 
-# ลำดับขั้นของแต่ละ flow
+# Order of steps in each flow
 
 Step-by-step order for session, JWT, OAuth with PKCE and password reset. Use it when writing code, or when reviewing whether the code covers every step. The requirements and mistakes to avoid are in `SKILL.md`
 
@@ -2428,7 +2428,7 @@ Right: 2026/09/25/01J9Z8K7X2M4.xlsx         random · split into folders by date
 
 ## reference: libraries-and-code.md
 
-# ไลบรารีและโค้ดตัวอย่าง
+# Libraries and example code
 
 Sample code for storing passwords, rate-limiting tools, and recommended libraries by language
 
@@ -2503,7 +2503,7 @@ Verify:
 
 ## reference: per-stack.md
 
-# .NET และ Angular
+# .NET and Angular
 
 > Caution: the code in this file is **not yet compiled or tested** (unlike `assets/health.node.js` and
 > `assets/health_py.py`, which have been run against every endpoint). It is the standard setup of
@@ -2511,11 +2511,11 @@ Verify:
 
 ---
 
-## สารบัญ
+## Contents
 
 1. [ASP.NET Core — health checks](#aspnet-core--health-checks)
-2. [Angular — ฝั่งที่เรียกใช้](#angular--ฝั่งที่เรียกใช้)
-3. [ตารางเทียบ](#ตารางเทียบ)
+2. [Angular — the calling side](#angular--the-calling-side)
+3. [Comparison table](#comparison-table)
 
 ---
 
@@ -2666,7 +2666,7 @@ builder.Services.Configure<HostOptions>(o =>
 
 Host shutdown order (.NET 8+): `ApplicationStopping` → `StoppingAsync` → `StopAsync` of the hosted services (including Kestrel) → `StoppedAsync` → `ApplicationStopped` — per the .NET Generic Host page at learn.microsoft.com (checked 22 Oct 2026)
 
-### สิ่งที่ต้องเปิดก่อน deploy
+### What to turn on before deploy
 
 Register services only **before** `builder.Build()`. After Build the service list is read-only, and calling `builder.Services.Add…` then throws `InvalidOperationException` at app start.
 
@@ -2706,9 +2706,9 @@ To avoid writing your own middleware, use the package `NetEscapades.AspNetCore.S
 
 ---
 
-## Angular — ฝั่งที่เรียกใช้
+## Angular — the calling side
 
-**Interceptor ใส่ request id ทุก request** (คู่กับ `errors-and-logs`):
+**Interceptor that adds a request id to every request** (pairs with `errors-and-logs`):
 
 ```ts
 export const requestIdInterceptor: HttpInterceptorFn = (req, next) => {
@@ -2744,16 +2744,16 @@ this.http.get<ReadyResponse>('/health/ready').subscribe(r => this.status.set(r))
 
 ---
 
-## ตารางเทียบ
+## Comparison table
 
-| เรื่อง | .NET | Node/Express | Python/FastAPI |
+| Topic | .NET | Node/Express | Python/FastAPI |
 |---|---|---|---|
 | health | `AddHealthChecks()` + tag | `createHealthRouter()` | `make_health_router()` |
-| error envelope | `ProblemDetails` (มีในตัว) | `express-problem-json` หรือเขียน middleware | `HTTPException` + custom handler |
+| error envelope | `ProblemDetails` (built in) | `express-problem-json` or write your own middleware | `HTTPException` + custom handler |
 | request id | middleware + `LogContext` | `AsyncLocalStorage` | `ContextVar` + middleware |
-| graceful shutdown | `IHostedLifecycleService.StoppingAsync` | `server.close()` ใน `SIGTERM` | `lifespan` context ของ FastAPI |
-| security headers | `UseHsts()` (HTTP Strict Transport Security (HSTS) เท่านั้น) + middleware สั้น ๆ หรือ `NetEscapades.AspNetCore.SecurityHeaders` | `helmet` | `secure` middleware |
-| OpenAPI | `Microsoft.AspNetCore.OpenApi` (`AddOpenApi()` + `MapOpenApi()` · มากับ template ตั้งแต่ .NET 9) · ทางเลือก: Swashbuckle / NSwag | `swagger-jsdoc` | มีในตัว `/docs` |
+| graceful shutdown | `IHostedLifecycleService.StoppingAsync` | `server.close()` on `SIGTERM` | FastAPI `lifespan` context |
+| security headers | `UseHsts()` (HTTP Strict Transport Security (HSTS) only) + a short middleware or `NetEscapades.AspNetCore.SecurityHeaders` | `helmet` | `secure` middleware |
+| OpenAPI | `Microsoft.AspNetCore.OpenApi` (`AddOpenApi()` + `MapOpenApi()` · ships with the template since .NET 9) · alternatives: Swashbuckle / NSwag | `swagger-jsdoc` | built in at `/docs` |
 | rate limit | `AddRateLimiter` | `express-rate-limit` | `slowapi` |
 
 ## Wiring the ready-made health router

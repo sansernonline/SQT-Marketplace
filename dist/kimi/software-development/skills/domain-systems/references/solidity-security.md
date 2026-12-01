@@ -1,6 +1,6 @@
 > เดิมเป็น skill `solidity-security` ใน plugin `software-development-web3` · ตั้งแต่ v2.0.0 ย้ายมารวมใน `domain-systems`
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Top Vulnerabilities (2026)](#top-vulnerabilities-2026)

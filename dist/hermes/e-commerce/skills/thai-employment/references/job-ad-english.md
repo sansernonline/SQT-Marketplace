@@ -1,4 +1,4 @@
-# แม่แบบประกาศรับสมัคร (English)
+# Job ad template (English)
 
 Moved from `../SKILL.md` section 2 · the rules on words to fix before posting an ad stay in `hiring-th.md` section 2
 

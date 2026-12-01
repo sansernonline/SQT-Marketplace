@@ -22,23 +22,23 @@ const STATE_DIR = join(tmpdir(), `sqt-code-pattern-${USER}`);
 
 // exts = ส่วนต่อท้ายไฟล์ที่ใช้กฎนี้ · path = ใช้กับเส้นทางไฟล์แทน (เช่น workflow)
 export const RULES = [
-  { id: "js-eval", exts: JS, re: /\beval\s*\(|new\s+Function\s*\(/, msg: "eval หรือ new Function รันข้อความเป็นโค้ด ถ้าข้อความมาจากผู้ใช้คือช่องให้รันคำสั่งได้ · ใช้ JSON.parse หรือตารางฟังก์ชันแทน" },
+  { id: "js-eval", exts: JS, re: /\beval\s*\(|new\s+Function\s*\(/, msg: "eval or new Function runs text as code; if the text comes from the user, it lets them run commands · use JSON.parse or a table of functions instead" },
   // js-exec ไม่จับ util.promisify(exec)(...) และไม่เตือน .exec ของตัวแปรที่ชื่อมี re · regex · pattern (ถือว่าเป็น RegExp)
-  { id: "js-exec", exts: JS, re: /(?<!\/[a-z]{0,6}\.)(?<!(?<![\w$])(?:re|rx|regex|regexp|pattern|matcher|[\w$]{0,40}(?:Re|RE|Rx|Regex|REGEX|RegExp|Pattern|PATTERN|Matcher)|[\w$]{0,40}_(?:re|rx|regex|pattern))\.)(?<!RegExp\([^)]{0,200}\)\.)\bexec(?:Sync)?\s*\(\s*(?:`[^`]{0,500}\$\{|[^)]{0,300}\+)/, msg: "exec ต่อสตริงจากตัวแปรเป็น command injection · ใช้ execFile หรือ spawn ที่ส่ง argument เป็น array" },
-  { id: "js-innerhtml", exts: [...JS, ...HTML], re: /\.(?:inner|outer)HTML\s*=(?!=)|dangerouslySetInnerHTML|\bv-html\b|document\.write\s*\(/, msg: "ใส่ HTML จากตัวแปรโดยตรงเสี่ยง XSS · ใช้ textContent หรือ sanitize ด้วย DOMPurify ก่อน" },
-  { id: "js-sql-concat", exts: JS, re: /\.(?:query|execute|raw)\s*\(\s*(?:`[^`]{0,500}\$\{|["'][^"']{0,500}["']\s*\+)/, msg: "ต่อสตริงเป็น SQL เสี่ยง SQL injection · ใช้ parameter (? หรือ $1)" },
-  { id: "tls-off", exts: [...JS, ...PY], re: /rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0|verify\s*=\s*False/, msg: "ปิดการตรวจใบรับรอง TLS ทำให้ถูกดักกลางทางได้ · ใส่ CA ที่ถูกต้องแทนการปิด" },
-  { id: "py-pickle", exts: PY, re: /\b(?:c?[Pp]ickle|dill|marshal|shelve)\.loads?\s*\(|read_pickle\s*\(|allow_pickle\s*=\s*True/, msg: "pickle และพวกเดียวกันรันโค้ดได้เมื่อโหลดไฟล์ที่ไม่น่าเชื่อถือ · ใช้ JSON หรือ schema ที่ตรวจชนิด" },
-  { id: "py-yaml", exts: PY, re: /\byaml\.(?:unsafe_load|load)\s*\((?![^)]{0,300}Safe)/, msg: "yaml.load รันโค้ด Python ได้ · ใช้ yaml.safe_load" },
-  { id: "py-torch", exts: PY, re: /\btorch\.load\s*\((?![^)]{0,300}weights_only\s*=\s*True)/, msg: "torch.load ค่าเริ่มต้นแกะ pickle รันโค้ดได้ · ใส่ weights_only=True" },
-  { id: "py-shell", exts: PY, re: /\bsubprocess\.\w+\([^)]{0,300}shell\s*=\s*True|\bos\.system\s*\(/, msg: "shell=True หรือ os.system กับข้อความจากผู้ใช้เป็น command injection · ส่ง argument เป็น list โดยไม่ใช้ shell" },
-  { id: "py-eval", exts: PY, re: /(?<![\w.])(?:eval|exec)\s*\(/, msg: "eval และ exec รันข้อความเป็นโค้ด · ใช้ ast.literal_eval ถ้าต้องการแค่ค่าคงที่" },
-  { id: "weak-cipher", exts: [...JS, ...PY, ...CS], re: /MODE_ECB|CipherMode\.ECB|aes-\d+-ecb|createCipher\s*\(/i, msg: "โหมด ECB ไม่ซ่อนรูปแบบของข้อมูล · ใช้ AES-GCM" },
-  { id: "dotnet-binaryformatter", exts: CS, re: /\bBinaryFormatter\b|TypeNameHandling\.(?:All|Auto|Objects|Arrays)|\bNetDataContractSerializer\b/, msg: "BinaryFormatter และ TypeNameHandling แกะข้อมูลเป็นชนิดที่ผู้ส่งเลือกได้ รันโค้ดได้ · ใช้ System.Text.Json กับชนิดที่ประกาศไว้" },
-  { id: "dotnet-sql-concat", exts: CS, re: /new\s+SqlCommand\s*\(\s*(?:\$"|@\$"|"[^"]*"\s*\+)|FromSqlRaw\s*\(\s*\$"|ExecuteSqlRaw\s*\(\s*\$"/, msg: "ต่อสตริงเป็น SQL เสี่ยง SQL injection · ใช้ SqlParameter หรือ FromSqlInterpolated" },
-  { id: "dotnet-tls-off", exts: CS, re: /ServerCertificateCustomValidationCallback\s*=\s*[^;]{0,300}(?:true|DangerousAcceptAnyServerCertificateValidator)|ServerCertificateValidationCallback\s*[+]?=\s*[^;]{0,300}true/, msg: "รับทุกใบรับรองคือปิดการตรวจ TLS · ใช้ใบรับรองที่ถูกต้อง" },
-  { id: "html-no-sri", exts: HTML, re: /<script\b(?![^>]{0,500}\bintegrity=)[^>]{0,500}\bsrc=["']https?:\/\//i, msg: "script จาก CDN ภายนอกไม่มี integrity (SRI) ถ้า CDN ถูกแก้ ผู้ใช้โดนรันโค้ดแปลกปลอม · ใส่ integrity และ crossorigin หรือโฮสต์เอง" },
-  { id: "gha-injection", path: /\.github[\\/]workflows[\\/][^\\/]+\.ya?ml$/, re: /\$\{\{\s*github\.event\.(?:issue\.(?:title|body)|pull_request\.(?:title|body|head\.ref)|comment\.body|review\.body|head_commit\.message)/, msg: "ใส่ข้อความจาก issue หรือ PR ลงใน run: ตรง ๆ เป็น command injection · ส่งผ่าน env: แล้วอ้าง \"$VAR\"" },
+  { id: "js-exec", exts: JS, re: /(?<!\/[a-z]{0,6}\.)(?<!(?<![\w$])(?:re|rx|regex|regexp|pattern|matcher|[\w$]{0,40}(?:Re|RE|Rx|Regex|REGEX|RegExp|Pattern|PATTERN|Matcher)|[\w$]{0,40}_(?:re|rx|regex|pattern))\.)(?<!RegExp\([^)]{0,200}\)\.)\bexec(?:Sync)?\s*\(\s*(?:`[^`]{0,500}\$\{|[^)]{0,300}\+)/, msg: "exec with a string built from variables is command injection · use execFile or spawn with the arguments as an array" },
+  { id: "js-innerhtml", exts: [...JS, ...HTML], re: /\.(?:inner|outer)HTML\s*=(?!=)|dangerouslySetInnerHTML|\bv-html\b|document\.write\s*\(/, msg: "putting HTML from a variable straight into the page risks XSS · use textContent, or sanitize with DOMPurify first" },
+  { id: "js-sql-concat", exts: JS, re: /\.(?:query|execute|raw)\s*\(\s*(?:`[^`]{0,500}\$\{|["'][^"']{0,500}["']\s*\+)/, msg: "building SQL by joining strings risks SQL injection · use parameters (? or $1)" },
+  { id: "tls-off", exts: [...JS, ...PY], re: /rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0|verify\s*=\s*False/, msg: "turning off TLS certificate checks lets traffic be intercepted · add the right CA instead of turning the check off" },
+  { id: "py-pickle", exts: PY, re: /\b(?:c?[Pp]ickle|dill|marshal|shelve)\.loads?\s*\(|read_pickle\s*\(|allow_pickle\s*=\s*True/, msg: "pickle and its kin run code when they load an untrusted file · use JSON or a schema that checks types" },
+  { id: "py-yaml", exts: PY, re: /\byaml\.(?:unsafe_load|load)\s*\((?![^)]{0,300}Safe)/, msg: "yaml.load can run Python code · use yaml.safe_load" },
+  { id: "py-torch", exts: PY, re: /\btorch\.load\s*\((?![^)]{0,300}weights_only\s*=\s*True)/, msg: "torch.load unpickles by default and can run code · add weights_only=True" },
+  { id: "py-shell", exts: PY, re: /\bsubprocess\.\w+\([^)]{0,300}shell\s*=\s*True|\bos\.system\s*\(/, msg: "shell=True or os.system with text from the user is command injection · pass the arguments as a list without a shell" },
+  { id: "py-eval", exts: PY, re: /(?<![\w.])(?:eval|exec)\s*\(/, msg: "eval and exec run text as code · use ast.literal_eval if you only need constant values" },
+  { id: "weak-cipher", exts: [...JS, ...PY, ...CS], re: /MODE_ECB|CipherMode\.ECB|aes-\d+-ecb|createCipher\s*\(/i, msg: "ECB mode does not hide patterns in the data · use AES-GCM" },
+  { id: "dotnet-binaryformatter", exts: CS, re: /\bBinaryFormatter\b|TypeNameHandling\.(?:All|Auto|Objects|Arrays)|\bNetDataContractSerializer\b/, msg: "BinaryFormatter and TypeNameHandling deserialize into types the sender picks and can run code · use System.Text.Json with declared types" },
+  { id: "dotnet-sql-concat", exts: CS, re: /new\s+SqlCommand\s*\(\s*(?:\$"|@\$"|"[^"]*"\s*\+)|FromSqlRaw\s*\(\s*\$"|ExecuteSqlRaw\s*\(\s*\$"/, msg: "building SQL by joining strings risks SQL injection · use SqlParameter or FromSqlInterpolated" },
+  { id: "dotnet-tls-off", exts: CS, re: /ServerCertificateCustomValidationCallback\s*=\s*[^;]{0,300}(?:true|DangerousAcceptAnyServerCertificateValidator)|ServerCertificateValidationCallback\s*[+]?=\s*[^;]{0,300}true/, msg: "accepting every certificate turns TLS checks off · use a valid certificate" },
+  { id: "html-no-sri", exts: HTML, re: /<script\b(?![^>]{0,500}\bintegrity=)[^>]{0,500}\bsrc=["']https?:\/\//i, msg: "script from an outside CDN has no integrity (SRI); if the CDN is tampered with, users run foreign code · add integrity and crossorigin, or host the file yourself" },
+  { id: "gha-injection", path: /\.github[\\/]workflows[\\/][^\\/]+\.ya?ml$/, re: /\$\{\{\s*github\.event\.(?:issue\.(?:title|body)|pull_request\.(?:title|body|head\.ref)|comment\.body|review\.body|head_commit\.message)/, msg: "putting issue or PR text straight into run: is command injection · pass it through env: and refer to \"$VAR\"" },
 ];
 
 export function newText(input) {
@@ -80,7 +80,7 @@ export function decide(input, dir = STATE_DIR) {
   const fresh = unseen(input.session_id ?? "", findHits(file, newText(input)), dir);
   if (!fresh.length) return null;
   const lines = fresh.map((h) => `- \`${h.id}\`: ${h.msg}`);
-  return { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `เตือนรูปแบบโค้ดเสี่ยง (code-pattern-warn) ใน ${file}\n${lines.join("\n")}\nเป็นข้อเตือนให้ตรวจ ไม่ใช่คำสั่งให้เปลี่ยน · ถ้าตั้งใจและปลอดภัยแล้ว (ข้อมูลไม่ได้มาจากผู้ใช้) เขียนเหตุผลสั้น ๆ ไว้ใน comment แล้วทำต่อ` } };
+  return { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `Risky code pattern warning (code-pattern-warn) in ${file}\n${lines.join("\n")}\nThis is a warning to check, not an order to change · if it is intended and already safe (the data does not come from the user), write a short reason in a comment and carry on` } };
 }
 
 function selfTest() {

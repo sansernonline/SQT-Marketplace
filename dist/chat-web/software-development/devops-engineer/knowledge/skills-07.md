@@ -264,7 +264,7 @@ what percentage of deploys break · how long recovery takes
 
 ## reference: deployment-plan-template.md
 
-# แม่แบบแผน deploy
+# Deployment plan template
 
 Open when you actually need to write this kind of document · put `(รอยืนยัน)` on anything you do not know
 
@@ -1165,7 +1165,7 @@ Never drop a feature from the map because it is hard to test. Prepare upkeep fix
 
 ## reference: auth-in-e2e.md
 
-# Authentication in E2E — ตัวอย่างการล็อกอินในเทสต์
+# Authentication in E2E — example of logging in within tests
 
 Three ways to log in within a test suite, ordered from worst to best, with Playwright code examples
 
@@ -1857,7 +1857,7 @@ Observations:
 
 ## reference: page-object-model.md
 
-# Page Object Model (POM) — ตัวอย่างโค้ด
+# Page Object Model (POM) — code examples
 
 An example comparing a test with no abstraction and a test that uses a Page Object · use it when setting up a test suite or reviewing tests that copy the same steps
 
@@ -2323,7 +2323,7 @@ Checked 2026-10-28 (opened through a web-fetch tool that summarises pages with a
 
 ## reference: test-data-strategies.md
 
-# Test Data Strategy — ทางเลือกทั้ง 4 แบบ
+# Test Data Strategy — the 4 options
 
 The pros and cons of each way to prepare test data, with code examples of the recommended way
 
