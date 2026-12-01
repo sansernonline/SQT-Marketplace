@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSy
 import { tmpdir } from "node:os";
 import { join, dirname, resolve, relative, extname } from "node:path";
 import { execFileSync } from "node:child_process";
-import { readJson, semverGt, modOn, moduleOn } from "./util.mjs";
+import { readJson, semverGt, modOn, moduleOn, sessionOnce } from "./util.mjs";
 
 // ── ข้อยกเว้นของกฎเปิด session ─────────────────────────────────────────
 export const ESCAPE_CLAUSE = "subagents skip this · user instructions win";
@@ -44,6 +44,19 @@ export function versionNotice({ hereDir, configDir, now = Date.now() }) {
   if (seen.version === latest && now - (seen.at ?? 0) < 86400000) return "";
   try { mkdirSync(dirname(stamp), { recursive: true }); writeFileSync(stamp, JSON.stringify({ version: latest, at: now })); } catch { /* เขียนไม่ได้ก็แจ้งทุกครั้ง */ }
   return `plugin superuser has a new version ${latest} (in use: ${mine}) — tell the user once: run \`claude plugin marketplace update\`, then \`claude plugin update superuser\` · the agent does not update it itself · turn this notice off in .claude/superuser/config.json {"modules": {"version_notice": false}}`;
+}
+
+// ── session เก่าที่ยังรันรุ่นก่อนติดตั้ง ──────────────────────────────────────────────────────
+// บทเรียน 2026-12-01: session AnyMemory เปิดค้างตั้งแต่ 4.10.4 ไม่มีด่าน handback ของ 4.10.13 จึงยกงานทดสอบให้เจ้าของ ทั้งที่ติดตั้ง 4.10.16 แล้ว
+// รุ่นที่ติดตั้ง = installed_plugins.json · แจ้งครั้งเดียวต่อ session ต่อรุ่น ตอนรับข้อความผู้ใช้ (versionNotice ข้างบนแจ้งแค่ตอนเปิด session)
+export function staleSessionNotice({ hereDir, configDir, sid, once = sessionOnce }) {
+  if (!sid) return "";   // ไม่มี session id = นับครั้งเดียวร่วมกันทุก session ไม่ได้ (ผู้ตรวจ 2026-12-01)
+  const mine = readJson(join(hereDir, "..", ".claude-plugin", "plugin.json"), {}).version;
+  const rows = Object.entries(readJson(join(configDir, "plugins", "installed_plugins.json"), {}).plugins ?? {})
+    .filter(([k]) => /^superuser@/.test(k)).flatMap(([, v]) => (Array.isArray(v) ? v : [v]));
+  const installed = rows.map((r) => r?.version).filter(Boolean).sort((a, b) => (semverGt(a, b) ? -1 : 1))[0];
+  if (!mine || !installed || !semverGt(installed, mine) || !once(sid, `stale:${installed}`)) return "";
+  return `superuser ${installed} is installed but this session still runs ${mine}, so rules added since ${mine} are missing here — put this line under ต้องให้คุณทำ in your next answer: type \`/reload-plugins\` in this session (Claude Code's own command, the agent cannot run it)`;
 }
 
 // ── digest ตอนเริ่ม session (P8 เขียนสคริปต์ที่สร้างไฟล์นี้) ─────────────────────────────────

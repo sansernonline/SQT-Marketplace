@@ -20,7 +20,7 @@ import { permitDecision, permitOutput, permitCases } from "./lib/permit.mjs";
 let pickup = {};
 try { pickup = await import("../skills/handoff/scripts/pickup.mjs"); } catch { /* ไม่มีไฟล์ */ }
 const draftCard = (root) => pickup.draftCard(root), countClosed = (text) => pickup.countClosed?.(text) ?? 0;
-import { ESCAPE_CLAUSE, scopeOk, versionNotice, digestNotice, lintHint, bashChecks, sessionStartListener } from "./lib/notices.mjs";
+import { ESCAPE_CLAUSE, scopeOk, versionNotice, staleSessionNotice, digestNotice, lintHint, bashChecks, sessionStartListener } from "./lib/notices.mjs";
 export { moduleOn };
 
 // โฟลเดอร์สถานะใน tmpdir แยกต่อผู้ใช้ · เครื่อง Linux ที่ใช้ร่วมกัน /tmp เป็นของทุกคน ชื่อตายตัวจะให้คนอื่นสร้างหรือแก้ไฟล์ล่วงหน้าได้
@@ -682,13 +682,43 @@ export function reviewGate(s) {
 // (บทเรียน 2026-12-01: ส่ง install-global-rules.ps1 และ rebuild docker คืนผู้ใช้โดยไม่ลองก่อน) · ข้ามได้ด้วย `ข้ามลองก่อน: <เหตุผล>`
 // ไม่มีคำว่า password หรือ login: ทดสอบเปลี่ยนรหัสบนเครื่องทดสอบเป็นงานของ agent (ผู้ใช้สั่ง 2026-12-01) · ล็อกอินบัญชีของเจ้าของจริงให้เขียน ลองแล้ว:
 // restart นับเฉพาะ Claude Code (restart container เป็นงานของ agent · ผู้ตรวจ PR #185)
-const OWNER_ONLY = /ลองแล้ว|\btried\b|บัตร|การ์ด|\bcard\b|คีย์|\bkey\b|เซ็น|\bsign|ซื้อ|จ่าย|โอน|\bpay|\bbuy|restart (the )?claude code|รีสตาร์ท claude code|เปิด claude code ใหม่|ลองพิมพ์|ลองถาม|คนที่ไม่เคย|someone|a person/i;
+// key นับเฉพาะเมื่อเจ้าของต้องหา key มาให้ ไม่ใช่ทุกบรรทัดที่มีคำว่า key (บทเรียน 2026-12-01: "restart gateway ให้อ่าน key ใหม่" หลุดด่าน)
+// คำสั่งในหน้าจอ Claude Code (Shift+Tab · /reload-plugins · /login) agent สั่งแทนไม่ได้ จึงเป็นของเจ้าของ
+// รายการที่มีคำสั่งให้รัน (คำสั่งใน backtick ที่ไม่ใช่ /คำสั่ง · รัน · run · restart · rebuild) เป็นงานของ agent แม้มีคำว่า key (ผู้ตรวจ 2026-12-01: "restart gateway หลังใส่ key ใหม่")
+const TRIED = /ลองแล้ว|\btried\b/i;
+const CC_UI = /restart (the )?claude code|รีสตาร์ท claude code|เปิด claude code ใหม่|shift\s*\+\s*tab|(^|[\s`])\/(reload-plugins|plugin|permissions)(?=$|[\s`'")])/i;
+const RUNNABLE = /`(?!\/)[^`]+`|(^|[\s(])(รัน|run|restart|rebuild|รีสตาร์ท|รีบิลด์)(?=[\s`]|$)/i;
+const OWNER_ONLY = /บัตร|การ์ด|\bcard\b|(ใส่|กรอก|วาง|ขอ|สมัคร|หา)\s*(\S+\s+){0,2}?(api\s*)?(key\b|คีย์)|\b(enter|paste|provide|get) (your |an? |the )?(\S+ )?(api )?key\b|เซ็น|\bsign|ซื้อ|จ่าย|โอน|\bpay|\bbuy|ลองพิมพ์|ลองถาม|คนที่ไม่เคย|someone|a person/i;
+const ownerItem = (l) => TRIED.test(l) || CC_UI.test(l) || (!RUNNABLE.test(l) && OWNER_ONLY.test(l));
+// เหตุผลข้ามที่ agent แก้ได้เอง (บทเรียน 2026-12-01 Hermes: ยกให้เจ้าของเปิดหน้าต่างใหม่ restart gateway ตอบอนุมัติ และคุยทดสอบเอง)
+const WEAK_SKIP = /หน้าต่างใหม่|เปิด\s*(หน้าต่าง|terminal|powershell)\s*ใหม่|terminal ใหม่|new (terminal |powershell |shell )?window|(?<!non-)interactive|ตอบอนุมัติ|กดอนุมัติ|ตอบ.{0,10}หน้าจอ|approv\w* (the |a )?prompt|ตัวแปร.{0,20}(ใหม่|หน้าต่าง)|env(ironment)? var/i;
+const HANDBACK_HOW = "how: env vars set for new windows → read them into the same command ([Environment]::GetEnvironmentVariable('X','User')) · a CLI that asks to approve → its flag from --help (--yes · --accept-hooks · --non-interactive) or pipe the answer in · \"chat one round\" → its one-shot mode (-p · -q) · \"look at the page\" → the API or a browser script with the QA account in .env.qa";
 export function handbackGate(text) {
   // หัวข้อรับทั้ง **ต้องให้คุณทำ** · **ต้องให้คุณทำ:** · **ต้องให้คุณทำ**: · ข้ามบรรทัดว่างหลังหัวข้อ · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
   const m = (text ?? "").match(/\*\*(ต้องให้คุณทำ|What you need to do)\s*:?\s*\*\*:?[^\n]*\n\s*\n?([\s\S]*?)(?=\n\s*\n|\n\*\*|$)/i);
-  if (!m || /(^|\n)\s*(ข้ามลองก่อน|Handback skipped)\s*:\s*\S/i.test(text)) return null;
-  const bad = m[2].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !OWNER_ONLY.test(l));
-  return bad.length ? `Handback gate (SuperUser): ${bad.length} item(s) under ต้องให้คุณทำ do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it · items only the owner can do (card · key · sign · buy · restart Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <reason>\` (\`Handback skipped: <reason>\`) in the final answer` : null;
+  if (!m) return null;
+  const skip = (text.match(/(^|\n)\s*(ข้ามลองก่อน|Handback skipped)\s*:\s*(\S[^\n]*)/i) ?? [])[3];
+  if (skip && !WEAK_SKIP.test(skip)) return null;
+  const bad = m[2].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !ownerItem(l));
+  if (!bad.length) return null;
+  if (skip) return `Handback gate (SuperUser): the skip reason "${skip.slice(0, 80)}" is something the agent can do itself — run the items · ${HANDBACK_HOW}`;
+  return `Handback gate (SuperUser): ${bad.length} item(s) under ต้องให้คุณทำ do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it · ${HANDBACK_HOW} · items only the owner can do (card · getting a key · sign · buy · restart Claude Code · Shift+Tab or /reload-plugins in Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <reason>\` (\`Handback skipped: <reason>\`) in the final answer`;
+}
+
+// ── ด่านไม่ถามเจ้าของ (PreToolUse AskUserQuestion · โมดูล ask_gate ค่าเริ่มเปิด) ──
+// เจ้าของสั่ง 2026-12-01: "auto mode แบบจริงๆ ไม่ต้องมานั่งถามอะไรเลย ให้ตัดสินใจด้วยการ research + vote"
+// ผ่านได้เมื่อ: ข้อความล่าสุดของผู้ใช้ขอให้ถาม (askOk) · โหมด plan ที่ผู้ใช้เปิดเอง
+const ASK_OK = /ถามผม|ถามฉัน|ถามก่อน|ถามได้|ให้ผมเลือก|ให้ฉันเลือก|ขอเลือกเอง|เดี๋ยวเลือกเอง|\bask me\b|let me (choose|pick|decide)/i;
+// ตัดประโยคปฏิเสธออกก่อน: "ไม่ต้องถามผม" · "ห้ามถามก่อน" · "don't ask me" ไม่ใช่การขอให้ถาม (ผู้ตรวจ 2026-12-01)
+const ASK_NEG = /(ไม่ต้อง|ห้าม|อย่า|ไม่)\s*(มา)?\s*(นั่ง)?\s*ถาม\S*|\b(don'?t|do not|never|no need to|stop)\s+ask(ing)?\b(\s+me)?/gi;
+export const wantsAsk = (text) => ASK_OK.test(String(text ?? "").replace(ASK_NEG, " "));
+export function askGate({ permission_mode: mode } = {}, askOk = false) {
+  if (askOk || mode === "plan") return "";
+  return "Ask gate (SuperUser): the owner asked for no questions (2026-12-01) — decide this yourself: search the machine and the web first, a 3-agent vote when the choice changes the work (superuser references/autonomy.md), unclear → the option that loses least if wrong · carry on, then list it at the end under ตัดสินใจเอง with its D<n> and how to change it · only owner-only actions (card · getting a key · sign · Claude Code settings) and approval of an irreversible action go in the final answer under ต้องให้คุณทำ, never as a question mid-task · questions open again only when the owner's own message says ถามผม";
+}
+const askOkFile = (session) => `${sessionFile(OPEN_DIR, session)}.askok`;
+function noteAskOk(session, ok) {
+  try { if (ok) { mkdirSync(OPEN_DIR, { recursive: true }); writeFileSync(askOkFile(session), "1"); } else if (existsSync(askOkFile(session))) unlinkSync(askOkFile(session)); } catch { /* จำไม่ได้ = ด่านทำงานตามปกติ */ }
 }
 
 // คืนเหตุผลที่ไม่ให้จบ (หรือ "") · ด่านรีวิวก่อน แล้วกฎ stop ใน guard-rules.json (R7) · บล็อกได้ครั้งเดียวต่อการหยุด (stop_hook_active)
@@ -1110,10 +1140,12 @@ function extraPre(input, teamDir, root) {
 }
 
 function preWriteGate(input) {
-  if (input.hook_event_name !== "PreToolUse" || !(PRE_TOOLS.includes(input.tool_name) || /^mcp__/.test(input.tool_name ?? ""))) return;
+  const ask = input.tool_name === "AskUserQuestion";
+  if (input.hook_event_name !== "PreToolUse" || !(ask || PRE_TOOLS.includes(input.tool_name) || /^mcp__/.test(input.tool_name ?? ""))) return;
   const root = findProjectRoot(input.cwd ?? process.cwd());
   const teamDir = root && teamDirOf(root);
   const answer = (decision, reason) => process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: decision, permissionDecisionReason: reason } }));
+  if (ask) { const r = moduleOn(teamDir, "ask_gate") ? askGate(input, existsSync(askOkFile(input.session_id))) : ""; if (r) answer("deny", r); return; }
   if (["Agent", "Task"].includes(input.tool_name)) { const r = agentGate(input, teamDir); if (r) answer("deny", r); return; }
   const x = extraPre(input, teamDir, root);
   let deny = "";
@@ -1536,6 +1568,8 @@ function eventExtras(input, event, teamDir, root) {
   }
   if (event === "UserPromptSubmit" && lead && !NOT_USER.test(String(input.prompt ?? ""))) {
     const text = String(input.prompt ?? "");
+    noteAskOk(input.session_id, wantsAsk(text));
+    if (modOn(teamDir, "version_notice")) parts.push(staleSessionNotice({ hereDir: HERE, configDir, sid: input.session_id }));
     if (modOn(teamDir, "completion_loop")) {
       if (loopCancelRequested(text)) { if (loopCancel(input.session_id)) parts.push("วนจนเสร็จ: stopped as the user asked"); }
       else { const req = parseLoopRequest(text); if (req && loopStart(input.session_id, req)) parts.push(loopStartNotice(req)); }
@@ -2014,6 +2048,30 @@ function selfTest() {
       && /Handback gate/.test(handbackGate("เสร็จ\n\n**ต้องให้คุณทำ:**\n- rebuild docker") ?? "")
       && /Handback gate/.test(handbackGate("เสร็จ\n\n**ต้องให้คุณทำ**:\n\n1. rerun the e2e suite") ?? "")
       && /Handback gate/.test(handbackGate(`${head}- restart docker container amem`) ?? "");
+  }]);
+  gates.push(["handback: คำตอบ Hermes จริง 2026-12-01 → เตือนครบ 4 ข้อ · เหตุผลข้ามที่ agent ทำเองได้ → ยังเตือน · Shift+Tab /reload-plugins ขอ key → ผ่าน", [], true, () => {
+    const head = "เสร็จ\n\n**ต้องให้คุณทำ**\n";
+    const hermes = `${head}- ปิดหน้าต่าง Hermes ที่เปิดค้างอยู่ทั้งหมด แล้วเปิด PowerShell หน้าต่างใหม่\n- รัน \`hermes gateway restart\` เพื่อให้ gateway ที่รันเบื้องหลังอ่าน key ใหม่\n- \`cd\` ไปที่โฟลเดอร์โปรเจกต์ไหนก็ได้ แล้วพิมพ์ \`hermes\` พอ Hermes ถามเรื่องคำสั่ง \`amem-hook\` ให้ตอบอนุมัติ\n- คุยกับ Hermes 1 รอบแล้วพิมพ์ \`/exit\``;
+    return /4 item\(s\)/.test(handbackGate(hermes) ?? "")
+      && /can do itself/.test(handbackGate(`${hermes}\n\nข้ามลองก่อน: ต้องเปิดหน้าต่างใหม่ให้ตัวแปรเข้า`) ?? "")
+      && /can do itself/.test(handbackGate(`${head}- run hermes and approve the hook\n\nHandback skipped: the CLI is interactive`) ?? "")
+      && handbackGate(`${head}- กด Shift+Tab ใน session AnyMemory\n- พิมพ์ \`/reload-plugins\` ใน session นั้น\n- ใส่ API key ของ OpenAI ใน .env`) === null
+      && handbackGate(`${head}- กด Shift+Tab\n\nข้ามลองก่อน: ปุ่มในหน้าต่าง session อื่นต้องกดเอง`) === null;
+  }]);
+  gates.push(["ask_gate: ปฏิเสธ AskUserQuestion · ผู้ใช้เขียน ถามผม หรือโหมด plan → ผ่าน · ข้อความ ASK_OK", [], true, () =>
+    /Ask gate/.test(askGate({ permission_mode: "auto" }, false)) && /ตัดสินใจเอง/.test(askGate({}, false))
+      && askGate({ permission_mode: "default" }, true) === "" && askGate({ permission_mode: "plan" }, false) === ""
+      && wantsAsk("ถามผมก่อนนะว่าจะใช้สีไหน") && wantsAsk("let me pick the logo") && !wantsAsk("ทำต่อจนเสร็จ ไม่ต้องถาม")
+      // ประโยคปฏิเสธต้องไม่เปิดด่าน (ผู้ตรวจ 2026-12-01)
+      && !wantsAsk("ไม่ต้องถามผม ทำเลย") && !wantsAsk("ห้ามถามผมนะ") && !wantsAsk("ไม่ต้องถามก่อน") && !wantsAsk("don't ask me, just do it") && !wantsAsk("ไม่ต้องมานั่งถามอะไรเลย")
+      && !/config\.json/.test(askGate({}, false))]);
+  gates.push(["handback: งานที่มีคำสั่งให้รันไม่ผ่านแม้มีคำว่า key · /login เป็นหน้าเว็บ ไม่ใช่ของเจ้าของ · ใส่ <ชื่อ> key ผ่าน · non-interactive ไม่ใช่เหตุผลอ่อน", [], true, () => {
+    const head = "เสร็จ\n\n**ต้องให้คุณทำ**\n";
+    return /Handback gate/.test(handbackGate(`${head}- restart gateway หลังใส่ key ใหม่`) ?? "")
+      && /Handback gate/.test(handbackGate(`${head}- เปิดหน้า /login ดูว่า redirect ถูก`) ?? "")
+      && /Handback gate/.test(handbackGate(`${head}- แก้ /config/app.json แล้วลองใหม่`) ?? "")
+      && handbackGate(`${head}- ใส่ OpenAI key ใน .env`) === null
+      && handbackGate(`${head}- rebuild docker\n\nข้ามลองก่อน: เครื่องนี้ไม่มี docker และ CLI เป็นแบบ non-interactive อยู่แล้ว`) === null;
   }]);
   gates.push(["config: ปิด log ได้ · ไม่มี key = เปิด · ไม่มีไฟล์ = เปิด", [], true, () => moduleOn(cfgDir, "log") === false && moduleOn(cfgDir, "review_gate") === true && moduleOn(cfgDir, "inbox") === true && moduleOn(join(cfgDir, "none"), "log") === true]);
   // เหตุการณ์จริง 2026-10-26: rename ล้มบน Windows แล้วทิ้ง state.json.<pid>.tmp ค้าง 8 ไฟล์ · จำลองด้วยปลายทางที่เป็นโฟลเดอร์ (rename ล้มทุกระบบ)

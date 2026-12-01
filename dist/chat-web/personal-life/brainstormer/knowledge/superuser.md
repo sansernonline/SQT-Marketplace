@@ -701,7 +701,7 @@ This file is identical in every plugin. The original lives in plugin `superuser`
    - **The round sent together fails** → use the `learning-reviewer` note as is, do not send again. The lead adds 1 line at the end of the `learn/` file saying how many check rounds in total and the final result.
    - **Lessons dropped along the way.** Whoever finds a lesson at any time drops 1 item as 1 file in `learn/drop/<date>-<short-word>.md` (what happened · evidence · where it should be fixed). Do not judge while writing whether it is worth it — hesitation is what makes lessons get lost. At the end of the job, send this folder to `learning-reviewer` to read together. Duplicate or same-type items merge into one, and used files move to `learn/drop/used/`.
 3. **The lead checks the evidence for every item**, then puts every item that passes under the heading "ควรปรับทีม" (team should change) in the end-of-job answer, most useful first. There is no cap on the number of items; the evidence check is the filter. If no item has evidence, omit this heading.
-4. **The user reviews item by item (human review).** Ask once, in the end-of-job answer, using a choice-style question tool if there is one (if not, list the choices under each item and ask them to answer with item number and choice). **Each item offers the choices that fit it**, no fixed number:
+4. **The user reviews item by item (human review).** List the items in the end-of-job answer under **ต้องให้คุณทำ**, with the choices under each item, so the owner answers with item number and choice (no `AskUserQuestion`: the Ask gate refuses it). **Each item offers the choices that fit it**, no fixed number:
    - one accept choice per place the change could reasonably go, each naming the place (the skill, reference or playbook step), when `learning-reviewer` named more than one
    - decline · later
    - free text, always open (in a choice tool this is the built-in "Other" box): the user types their own version ("add it to both", "put it in Z instead", "accept only the first half")
@@ -1252,7 +1252,7 @@ Main patterns: Planning → Multi-Agent → Reflection per milestone (`handoff/a
 
 Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
 
-1. Understand: read the brief · what already exists in the project · constraints (budget · people · time) · ask the owner once, with answer choices · ใคร: หัวหน้าทีม
+1. Understand: read the brief · what already exists in the project · constraints (budget · people · time) · fill gaps by research + vote, a missing fact → `(รอยืนยัน)` · ใคร: หัวหน้าทีม
 2. Choose a path: `brainstormer` ตัวใหม่ proposes 2–3 paths (a very important path uses MoA) → the lead picks 1 → write the brief per `brief-template` into `docs/BRIEF.md` · ใคร: `brainstormer` ตัวใหม่ → the lead
 3. Split into milestones: each milestone must end in something checkable that can be shown to the owner · record in the "สถานะล่าสุด" (latest status) table in `docs/BUILD-PLAN.md` per `superuser/status-report` · ใคร: หัวหน้าทีม
 4. Lay out the shared things + the work split table: outline · data shape · templates · shared conventions (language · naming · commit), done by the lead alone · a table `ชิ้น | ไฟล์ที่แตะ | ขนาด | ต้องรอชิ้นไหน | ใคร (คน/agent) · ระดับ` (piece | files touched | size | must wait for which piece | who (person/agent) · tier) makes clear which piece goes to which teammate · ใคร: หัวหน้าทีม

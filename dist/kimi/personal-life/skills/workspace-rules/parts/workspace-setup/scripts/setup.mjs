@@ -277,7 +277,7 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("/setup.mjs")) {
       const style = existsSync(stylePath) ? readFileSync(stylePath, "utf8").match(/\*\*git อัตโนมัติ:\s*`?(auto|commit|manual)`?\*\*/)?.[1] : null;
       console.log(style
         ? `git policy: this project has not chosen yet · use the default ${style} from ~/.claude/superuser-style.md · run --git-policy ${style} without asking`
-        : `git policy: not chosen yet · ask the user once, then run --git-policy ${Object.keys(POLICIES).join("|")}`);
+        : `git policy: not chosen yet · decide it yourself without asking (workspace-setup step 6: read the repo, 3-agent vote), run --git-policy ${Object.keys(POLICIES).join("|")}, then list it under ตัดสินใจเอง`);
     }
     else {
       console.log(`git policy (${r.file}): ${r.current.slice(POLICY_MARK.length).trim()}`);
