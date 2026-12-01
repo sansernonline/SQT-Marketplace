@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.43.8 — 2026-12-01
+
+- แม่แบบ config.json เพิ่มโมดูล `handback_check` (sync จาก superuser)
+
 ## 0.43.7 — 2026-12-01
 
 - eval รอบ 3: วัดฐานใหม่ · เคสที่ต้องค้นเว็บได้ WebSearch/WebFetch 6 เคส · เคส val ใหม่ 6 เคส · split-round3.json เก็บใน repo · train 54.8% · val 74.1% · $7.03 (evals/RESULTS.md)

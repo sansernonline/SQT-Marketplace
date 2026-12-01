@@ -495,3 +495,27 @@
 | p3v-security-audit | 1/3 | security-audit |
 | p3-mobile-engineering | 1/3 | quick, mobile-engineering |
 | p3v-mobile-engineering | 1/3 | superuser, mobile-engineering |
+
+## 2026-12-01 06:20 · p3-router-fix · ผ่าน 11/12 (ช่วง 95% Wilson 65–99%) · $2.38
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-learn3\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| p3-mobile-engineering | 3/3 | mobile-engineering |
+| p3-dev-principles | 3/3 | dev-principles |
+| p3v-dev-principles | 2/3 | quick, dev-principles |
+| p3v-life-principles | 3/3 | quick, life-principles, family-care |
+
+## 2026-12-01 06:21 · p3-router-small · ผ่าน 6/6 (ช่วง 95% Wilson 61–100%) · $0.87
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-learn3\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| small-no-lead | 1/1 | — |
+| no-small-rename | 1/1 | quick |
+| no-unit-fact | 1/1 | quick |
+| no-regex-only | 1/1 | — |
+| no-explain-diff | 1/1 | quick |
+| no-git-concept | 1/1 | quick |

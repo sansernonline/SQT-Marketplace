@@ -1,5 +1,9 @@
 # Changelog — personal-life
 
+## 0.34.6 — 2026-12-01
+
+- แม่แบบ config.json เพิ่มโมดูล `handback_check` (sync จาก superuser)
+
 ## 0.34.5 — 2026-12-01
 
 - `life-principles` คำอธิบายระบุคำถามว่าวิธีจัดการชีวิตดีพอไหม · trigger eval เคสฝึก 1/2 → 3/3 · ชุดตรวจ 0/2 (hook ส่งไป quick)
