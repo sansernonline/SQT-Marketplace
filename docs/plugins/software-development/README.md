@@ -4,7 +4,7 @@
 
 ทีมซอฟต์แวร์ครบชุด ตั้งแต่โจทย์จนส่งมอบ
 
-agent 37 · skill 55 (ของ plugin 43 · ของกลางจาก superuser 12) · คำสั่ง 1 · playbook 20 · ส่งงานต่อให้ —
+agent 37 · skill 56 (ของ plugin 44 · ของกลางจาก superuser 12) · คำสั่ง 1 · playbook 21 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/software-development/`](../../../plugins/software-development/)
 
@@ -36,6 +36,7 @@ agent 37 · skill 55 (ของ plugin 43 · ของกลางจาก supe
 |---|---|---|
 | [`ai-feature`](#pb-ai-feature) | ฟีเจอร์ AI วัดด้วยชุดทดสอบ | 8 |
 | [`bug-fix`](#pb-bug-fix) | แก้บั๊ก | 10 |
+| [`dependency-upgrade`](#pb-dependency-upgrade) | อัปเดต dependency ทีละชุด ทดสอบ ปล่อยทีละขั้น และถอยกลับได้ | 10 |
 | [`feature`](#pb-feature) | เพิ่มฟีเจอร์ | 10 |
 | [`housekeeping`](#pb-housekeeping) | เก็บกวาดเครื่อง | 5 |
 | [`incident`](#pb-incident) | ระบบจริงล่ม | 8 |
@@ -66,6 +67,12 @@ agent 37 · skill 55 (ของ plugin 43 · ของกลางจาก supe
 ### แก้บั๊ก · `bug-fix`
 
 ![แก้บั๊ก](playbooks/bug-fix.png)
+
+<a id="pb-dependency-upgrade"></a>
+
+### อัปเดต dependency ทีละชุด ทดสอบ ปล่อยทีละขั้น และถอยกลับได้ · `dependency-upgrade`
+
+![อัปเดต dependency ทีละชุด ทดสอบ ปล่อยทีละขั้น และถอยกลับได้](playbooks/dependency-upgrade.png)
 
 <a id="pb-feature"></a>
 

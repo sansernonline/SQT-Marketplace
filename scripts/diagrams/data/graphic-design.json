@@ -1,6 +1,6 @@
 {
  "plugin": "graphic-design",
- "version": "0.43.11",
+ "version": "0.44.0",
  "description": "Creative design beyond product UI — brand kits, AI image generation and briefs with style consistency, social media formats, marketplace product images, YouTube thumbnails, print-ready files, campaign sets, LINE rich menus, app and UI icons, video editing with Thai subtitles and narration, speaking scripts, motion basics, and a design-review checklist.",
  "cross": [],
  "skills": [
@@ -1024,7 +1024,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Understand: read the brief · what already exists in the project · constraints (budget · people · time) · ask the owner once, with answer choices · ใคร: หัวหน้าทีม",
+     "text": "Understand: read the brief · what already exists in the project · constraints (budget · people · time) · fill gaps by research + vote, a missing fact → `(รอยืนยัน)` · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {

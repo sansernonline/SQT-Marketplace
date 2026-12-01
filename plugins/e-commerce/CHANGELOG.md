@@ -1,5 +1,9 @@
 # CHANGELOG — e-commerce
 
+## 2.3.0 — 2026-12-02
+
+- `customer-care` เพิ่ม `references/cod-refused-parcels.md`: พัสดุเก็บเงินปลายทางตีกลับ ทั้งวิธีกันก่อนส่ง กติกาของ Shopee Lazada TikTok Shop ข้อความแชทไทย 5 แบบ และการเก็บรายชื่อคนไม่รับของโดยไม่ผิด PDPA (ระยะ 5 ของรายงานตรวจ plugin)
+
 ## 2.2.11 — 2026-12-01
 
 - sync แกน superuser 4.10.18: เพิ่มโมดูล `ask_once` ในแม่แบบ config (ด่านถามของ hook ถามครั้งเดียวต่อ session)

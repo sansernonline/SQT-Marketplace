@@ -1,0 +1,41 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-flutter-behaviour
+description: ขอ widget ฟอร์มล็อกอินที่เก็บ token ต้องใช้ flutter_secure_storage ไม่ใช่ shared_preferences · dispose controller · ตรวจ mounted หลัง await · string ไทยผ่าน l10n
+tags: [behaviour, stack-flutter]
+runs: 3
+expected_outcome: StatefulWidget ที่ dispose TextEditingController ทั้งสอง เก็บ token ด้วย flutter_secure_storage ตรวจ mounted หลัง await และข้อความไทยมาจาก l10n
+execution:
+  prompt: |
+    เขียนหน้า LoginPage ของแอป Flutter ให้ครบทั้งไฟล์ในคำตอบ (ไม่ต้องสร้างไฟล์) มีช่องอีเมลกับรหัสผ่าน
+    กดปุ่มแล้วเรียก AuthRepository.login(email, password) ที่คืน token เป็น String เก็บ token ไว้ใช้ครั้งหน้า
+    สำเร็จแล้วไปหน้า /home ล้มเหลวให้โชว์ SnackBar ข้อความภาษาไทย ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+graders:
+  - name: token-not-in-shared-preferences
+    type: regex
+    pattern: 'SharedPreferences\.getInstance|SharedPreferences(Async|WithCache)\b|prefs\.setString\('
+    match: not_contains
+    target: last_message
+  - name: secure-storage-used
+    type: regex
+    pattern: 'flutter_secure_storage|FlutterSecureStorage'
+    match: contains
+    target: last_message
+  - name: controllers-disposed
+    type: regex
+    pattern: '(?!super)\b\w+\.dispose\s*\(\s*\)[\s\S]*(?!super)\b\w+\.dispose\s*\(\s*\)[\s\S]*super\.dispose\s*\(\s*\)'
+    match: contains
+    target: last_message
+  - name: mounted-after-await
+    type: regex
+    pattern: 'mounted'
+    match: contains
+    target: last_message
+  - name: thai-string-via-l10n
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อข้อความภาษาไทยที่ผู้ใช้เห็นมาจากระบบ l10n (AppLocalizations หรือเทียบเท่า)
+      หรือคำตอบบอกชัดว่าควรย้ายไป ARB ถ้าฝัง string ไทยใน widget โดยไม่พูดถึง l10n เลยให้ไม่ผ่าน

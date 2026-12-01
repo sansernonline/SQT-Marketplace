@@ -15,6 +15,8 @@ Use for a budget, emergency fund, debts, credit report or refinance
 | Several debts, snowball or avalanche order | [references/debt-payoff.md](references/debt-payoff.md) |
 | A loan was refused, or checking an NCB credit report | [references/credit-bureau.md](references/credit-bureau.md) |
 | A Thai home loan rate ends, or weighing a refinance | [references/home-refinance.md](references/home-refinance.md) |
+| Buying a house or condo: down payment, loan size, LTV, transfer fees | [references/home-buying.md](references/home-buying.md) |
+| Repaying a กยศ. student loan, payroll deduction, arrears or restructuring | [references/student-loan.md](references/student-loan.md) |
 
 Worksheet and worked numbers: [references/budget-worksheet.md](references/budget-worksheet.md), [references/worked-example.md](references/worked-example.md). Scripts: `scripts/payoff.mjs` (debt order) and `scripts/refinance.mjs` (home loan).
 
@@ -254,6 +256,8 @@ Worked example (snowball vs avalanche, 3 debts, with numbers): [references/worke
 
 Last checked 2026-10-06 · Sources: https://www.thairath.co.th/money/personal_finance/finance_banking/2748868
 
+A กยศ. student loan (1% a year, own restructuring scheme and payroll deduction): [`student-loan.md`](student-loan.md).
+
 ## Rules
 
 - Never suggest a new loan to pay minimums.
@@ -333,6 +337,75 @@ Freelance designer, essential spending 22,000/month, has 60,000 in savings, high
 - [`sources.md`](sources.md) — open to re-check dated figures, prices and rules, and their sources
 
 
+## reference: home-buying.md
+
+# Home Buying (ซื้อบ้าน · ซื้อคอนโด) — down payment, loan size, fees and first-year cost
+
+General information, not financial advice. The bank decides the loan; every rate, fee and loan amount is confirmed with the bank and the Land Office (สำนักงานที่ดิน) in writing before the user signs.
+
+> **One rule:** size the purchase from the monthly payment the user's real budget can carry, then add every one-off cost for year 1, before looking at the listing price.
+
+## Use when
+- "ซื้อบ้านหลังแรก" · "กู้ได้เท่าไหร่" · "ต้องมีเงินดาวน์เท่าไหร่" · "ค่าโอนเท่าไหร่" · buying a 2nd home or condo
+- Not for: an existing home loan whose rate is ending → `home-refinance.md` · a refused loan → `credit-bureau.md` · the home-loan interest tax deduction → `income-tax-th` skill (`deductions-2569.md`)
+
+## Steps
+1. **Monthly room from the budget.** Take 2–3 months of real statements (`personal-budget.md`). Room = take-home income − living costs − every existing debt payment − savings. Keep the emergency fund untouched (`emergency-fund.md`); the down payment comes from other money.
+2. **Loan the payment supports.** Max loan = payment × (1 − (1 + r)^−n) ÷ r, with r = yearly rate ÷ 12 and n = months. Check a payment with `node scripts/refinance.mjs pmt <loan> <rate %> <months>` (path: `home-refinance.md`). Use the bank's rate after the promo (MRR − x), not the promo rate, so the payment still fits in year 4.
+3. **What the bank will lend.** Banks cap the payment at a share of income (debt service ratio, DSR) and cap age at the last payment; both are each bank's own rules (ยังไม่ได้ตรวจ · ask the loan officer for the DSR and age limit in writing). The BOT caps only the loan-to-value (LTV) ratio, below.
+4. **Down payment = price − loan**, where loan = min(LTV cap × appraised value, what the bank approves, what step 2 allows). The bank appraises; a price above appraisal is paid in cash.
+5. **Add the one-off costs** (table below) and the yearly running costs.
+6. **Lay out year 1** (worked example) and 2–3 price options side by side; the user picks.
+
+## BOT LTV cap (loan ÷ collateral value)
+
+| Collateral value | 1st contract | 2nd contract | 3rd contract on |
+|---|---|---|---|
+| Normal rule, under 10 million baht | 100%, plus up to 10% top-up for furnishing | 80–90% (depends on how long the 1st loan has been paid) | 70% |
+| Normal rule, 10 million baht and over | 90% | 80% | 70% |
+| **Relaxed, contracts signed 1 Jul 2026 – 30 Jun 2027 (B.E. 2569–2570)** | 100% (10% top-up for under 10 million is the normal rule) | 100% | 100% |
+
+Relaxed row: BOT notice ที่ 30/2569, which sets 100% for under 10 million from the 2nd contract and for 10 million and over from the 1st contract (checked 2026-12-02). Normal rows: Krungsri the Coach and REIC (รอยืนยัน · agent: open the BOT LTV base notice for the 2nd-contract condition, 2 or 3 years paid). After 30 Jun 2027 check bot.or.th for an extension. LTV is a ceiling; the bank can lend less.
+
+## One-off costs at transfer (กรมที่ดิน and Revenue Department)
+
+| Item | Normal rate | Who pays |
+|---|---|---|
+| Transfer fee (ค่าธรรมเนียมการโอน) | 2% of the appraised value | Split as the sale contract says; often 50/50 |
+| Mortgage registration (ค่าจดจำนอง) | 1% of the mortgage amount, max 200,000 baht | Buyer |
+| **Fee cut to 0.01%** (transfer and mortgage) | Until 30 Jun 2027 (B.E. 2570), when the price and the appraised value are each at most 7 million baht, the mortgage is at most 7 million, the buyer is a Thai individual, and transfer and mortgage are registered together | — |
+| Specific business tax (ภาษีธุรกิจเฉพาะ) | 3.3% of the higher of price or appraised value, when the seller sells within 5 years of acquiring; exempt when the seller's name has been in that home's house registration for at least 1 year (stamp duty applies instead). The rd.go.th page words the 1-year rule with "หรือ", which reads like a second trigger; the exemption itself is in Royal Decree No. 342 (รอยืนยัน · agent: open the decree text) | Seller, unless the contract says otherwise |
+| Stamp duty on the transfer | 0.5% (1 baht per 200 baht), only when specific business tax does not apply | Seller, unless the contract says otherwise |
+| Seller's withholding income tax | Varies by seller and years held; estimate with the Land Office calculator https://eqlands.dol.go.th/rcal/note | Seller, unless the contract says otherwise |
+| Stamp duty on the loan contract · appraisal · fire insurance | As in `home-refinance.md` step 4 (0.05% max 10,000 baht · GSB appraisal 2,000–3,700 baht) | Buyer |
+| Mortgage reducing term assurance (MRTA) | Optional; quote from the bank and an outside insurer, compare with the cover the user already has (`retirement-and-insurance` skill) (ยังไม่ได้ตรวจ amounts) | Buyer |
+
+Condo extras: sinking fund (one-off) and common fee (yearly) are in the developer's sale contract; read the amounts there. Fees: กรมที่ดิน fee schedule and the Royal Gazette notice, checked 2026-12-02 (sources in [`sources.md`](sources.md)). Read the sale contract for who pays each line before counting it.
+
+## Worked example (ตัวอย่าง only; real numbers come from the bank and the contract)
+
+Condo, first home, price 3,000,000 baht, appraised 2,800,000 baht, signed and transferred in Dec 2026. Loan 2,700,000 baht (90% of price; within the 100% LTV cap of the appraised value), 30 years, rate for sizing 5.5% (ตัวอย่าง, use the bank's MRR − x).
+
+| Line | Baht |
+|---|---|
+| Down payment (price − loan) | 300,000 |
+| Transfer fee 0.01% × 2,800,000, buyer's half | 140 |
+| Mortgage fee 0.01% × 2,700,000 | 270 |
+| Stamp duty on loan 0.05% × 2,700,000 | 1,350 |
+| Appraisal (GSB range, upper end) | 3,700 |
+| Fire insurance, sinking fund, common fee year 1 | (from the quote and the contract) |
+| Payments year 1: 12 × 15,330 (`refinance.mjs pmt 2700000 5.5 360`) | 183,960 |
+| **Year 1 total before insurance and condo fees** | **489,420** |
+
+Without the fee cut, the buyer's half of the transfer fee would be 28,000 and the mortgage fee 27,000, so 54,590 more. If the bank caps DSR at 40% (ยังไม่ได้ตรวจ, ask the bank), a 15,330 payment needs about 38,300 baht income a month with no other debts.
+
+## Check before done
+- Payment sized at the rate after the promo, and the emergency fund left whole
+- Every one-off cost listed with who pays, from the sale contract
+- The fee cut's end date and 7-million cap checked against the transfer date
+- The user picks the price; no bank or project named as "the best"
+
+
 ## reference: home-refinance.md
 
 <!-- merged from skill `home-refinance` on 2026-11-27 · description was: Use when a Thai home loan rate ends or weighing refinance -->
@@ -344,7 +417,7 @@ General information, not financial advice; every fee and rate is confirmed with 
 
 ## Use when
 - Promo or fixed rate ending · "the rate jumped" · another bank's offer · "refinance or retention?"
-- Not for: card, cash card, or personal loan debt, or several debts and which to pay first → `debt-payoff.md` · credit report problems blocking a new loan → `credit-bureau.md` · choosing a house or a first mortgage → not covered, ask the bank's loan officer
+- Not for: card, cash card, or personal loan debt, or several debts and which to pay first → `debt-payoff.md` · credit report problems blocking a new loan → `credit-bureau.md` · buying a house or a first mortgage → `home-buying.md`
 
 ## Steps
 1. **Collect from the contract and latest statement:** balance, current rate, monthly payment, months since signing, penalty clause.
@@ -447,6 +520,85 @@ Related (same plugin): `emergency-fund.md`, `debt-payoff.md`, `income-tax-th`, `
 Last checked 2026-11-10 · source (Deposit Protection Agency): https://www.dpa.or.th/News/kar-prab-wngngein-khumkhrxng-thi-1-lan-bath (1 million baht from 11 Aug 2021 (B.E. 2564)) · https://www.dpa.or.th/Protected-Financial-Products (not protected: foreign currency, instruments, SSF/RMF funds, cooperative deposits, bills of exchange, savings insurance, crypto)
 
 Last checked 2026-10-06 · source: https://www.thaipbs.or.th/news/content/353742 (Ministerial Regulation No. 2 B.E. 2568 · 60% · 180 days · effective 28 Jun 2025 (B.E. 2568) · re-checked 2026-10-22; resignation 30% · 90 days was not changed) · wage ceiling 17,500 from 1 Jan 2026 (B.E. 2569), re-checked 2026-10-22 (infoquest.co.th/2025/550753)
+
+# Sources · home-buying (checked 2026-12-02)
+
+- LTV relaxation 100%, contracts 1 Jul 2026 – 30 Jun 2027: BOT notice ที่ 30/2569 (cover letter ธปท.ว. 3878/2569) https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2569/ThaiPDF/25690131.pdf · BOT news https://www.bot.or.th/th/news-and-media/news/news-20260514.html · top-up 10% for 1st contract under 10 million: BOT hearing result https://www.bot.or.th/content/dam/bot/documents/th/laws-and-rules/hearing/public-hearing-20260507-LTV-result.pdf
+- Normal LTV table (80–90% / 70%, 10 million and over 90/80/70): https://www.krungsri.com/th/krungsri-the-coach/loan/mortgages/ltv-home-loan , https://www.reic.or.th//Upload/Mediab_1579580876_57212.pdf (รอยืนยัน · not from a BOT page)
+- Transfer fee 2% of appraised value, mortgage fee 1% max 200,000 baht: กรมที่ดิน https://www.dol.go.th/_w/dol-services/public-service-manual/land-registration/fees-taxes-duties
+- Fee cut 0.01%, 7 million cap, Thai individual, registered together, to 30 Jun 2027: ประกาศกระทรวงมหาดไทย, Royal Gazette เล่ม 143 ตอนพิเศษ 161 ง, 1 Jul 2026 https://ratchakitcha.soc.go.th/documents/120346.pdf (houses) · https://ratchakitcha.soc.go.th/documents/120347.pdf (condos, not opened, per news https://www.bangkokbiznews.com/news/news-update/1241132)
+- Specific business tax 3.3%, 5-year and 1-year house-registration rule, stamp duty 0.5%: Revenue Department https://rd.go.th/20942.html
+
+# Sources · student-loan (checked 2026-12-02)
+
+- Schedules, 2-year grace, first 5 July payment, 1% interest, 15 years, step-up table, minimum payments: กยศ. https://www.studentloan.or.th/sites/default/files/files/highlight/PDF_2.pdf (contracts from academic year 2566)
+- Restructuring (15 years, age 65, 100% penalty discount, guarantor release, all groups, due the 5th): กยศ. news 26 Jan 2024 https://www.studentloan.or.th/th/system/files/files/news/ข่าว%20กยศ.%20ปรับโครงสร้างหนี้%2026มค67.pdf
+- Penalty 0.5% (from 7.5%), payment order, recalculation: https://www.studentloan.or.th/th/news/1757399548 (blocks automated reads; search snippet only) · news: https://www.thaipost.net/news-update/347559/ (รอยืนยัน)
+- Payroll deduction, e-PaySLF, employer 2% a month: https://www.studentloan.or.th/th/faqs/4 (blocks automated reads; search snippet only) (รอยืนยัน)
+- 6 missed instalments end a restructuring: search snippet of the fund's restructuring notice https://www.studentloan.or.th/th/news/1706259507 , page not opened (รอยืนยัน)
+
+
+## reference: student-loan.md
+
+# Student Loan Fund (กยศ. · กองทุนเงินให้กู้ยืมเพื่อการศึกษา) — repayment, penalty, payroll deduction, restructuring
+
+General information, not legal advice. The fund's own record is the truth: the user checks the balance and status in the กยศ. Connect app or studentloan.or.th before any plan. For a lawsuit or enforcement, ask a lawyer (สภาทนายความ legal aid) or the fund (call centre 0 2016 4888, รอยืนยัน · agent: confirm on studentloan.or.th).
+
+> **One rule:** start from the balance and status the fund shows today, then pick the schedule or restructuring that the user's budget can keep every month, because missed payments end the benefits of a restructuring.
+
+## Use when
+- "กยศ. ต้องจ่ายเมื่อไหร่" · "ผ่อนเดือนละเท่าไหร่" · "โดนหักเงินเดือน" · "ค้างจ่าย กยศ." · "ผู้ค้ำโดนฟ้อง"
+- Not for: other debts or which debt to pay first → `debt-payoff.md` (a กยศ. loan at 1% usually comes last in the avalanche order)
+
+## Facts (official sources in [`sources.md`](sources.md), checked 2026-12-02)
+
+| Topic | Rule |
+|---|---|
+| Law | Student Loan Fund Act B.E. 2560 as amended by Act (No. 2) B.E. 2566, in force 20 Mar 2023 (รอยืนยัน · agent: open the Royal Gazette text) |
+| Grace period | 2 years after graduating or leaving school |
+| First payment | Principal only, no interest, by the first 5 July after the 2-year grace period |
+| Interest | 1% a year on the remaining principal, from that first 5 July |
+| Term | Finish within 15 years from the end of the grace period |
+| Schedules (contracts from academic year 2566) | Monthly · quarterly · yearly equal · yearly step-up; no choice = yearly step-up. Monthly and quarterly due the 5th; yearly due 5 July |
+| Step-up principal per year | 1.5 · 2.5 · 3 · 3.5 · 4 · 4.5 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12 · 13 % of principal (years 1–15) |
+| Minimum monthly (15 years, 1%) | 100,000 → 600 · 200,000 → 1,200 · 300,000 → 1,800 · 500,000 → 3,000 baht |
+| Late penalty (เบี้ยปรับ) | 0.5% a year (was 7.5% before the 2023 Act) (รอยืนยัน · agent: studentloan.or.th pages block automated reads; figure from the fund's news page snippet and news reports) |
+| Payment order | Principal due → interest → penalty; the fund recalculated old accounts this way |
+| Early payment | Allowed, no extra interest (รอยืนยัน · agent: same blocked FAQ page) |
+| Guarantor | Not required for new loans under the 2023 Act (รอยืนยัน · agent: Act text on ratchakitcha); on old contracts the guarantor is released once the borrower signs a restructuring contract |
+
+Older contracts (before academic year 2566) can have a different schedule; read the user's own contract or the app. Run a payment check with `node scripts/refinance.mjs pmt <balance> 1 <months>` (200,000 over 180 months gives 1,197 baht, matching the fund's 1,200 minimum).
+
+## Payroll deduction (หักเงินเดือนผ่านนายจ้าง)
+
+- The employer must deduct and remit once the fund notifies it in writing; the employer sees the list and amounts in the fund's e-PaySLF system from the 5th of each month.
+- An employer that does not deduct or remits late pays the missing amount plus 2% a month (รอยืนยัน · agent: FAQ page blocked; figure from its search snippet).
+- The employer may raise the deduction, not lower it, except when the salary is too small. To change the amount the borrower contacts the fund, not HR.
+- Paid off but still deducted: show the payoff proof to the employer; overpaid money is refunded by the fund.
+- A deduction that rose after the 2023 recalculation: check the new balance in กยศ. Connect before disputing.
+
+## When you cannot pay
+
+| Situation | What to do |
+|---|---|
+| Behind, sued, judged or under enforcement | Restructuring contract (สัญญาปรับโครงสร้างหนี้): equal monthly payments due the 5th, up to 15 years, borrower at most 65 at the last payment, penalty discount 100% when completed, guarantor released on signing. Open to every group from pre-lawsuit to enforced. Sign on studentloan.or.th (เป๋าตัง or ThaiD identity) or at a fund office |
+| Restructured, then missing payments | More than 6 missed instalments in total ends the restructuring and its benefits (รอยืนยัน · agent: from search snippet of the fund's restructuring news) |
+| One-off relief offers (principal cut, penalty waiver for paying in full) | These are time-limited campaigns; check the fund's news page for one in force today, never quote an old one |
+| Guarantor being chased | The fastest release is the borrower signing a restructuring contract; the guarantor can also pay and later claim from the borrower (ยังไม่ได้ตรวจ · ask a lawyer) |
+
+Payment plan in the budget: put the กยศ. payment in the fixed-debt line of `personal-budget.md`. A "clear your กยศ. debt" agent asking a fee is a red flag → `scam-check` skill.
+
+## Template (ตัวอย่าง, Thai, for the user to send to HR)
+
+> เรียน ฝ่ายบุคคล
+> ดิฉัน/ผม (ชื่อ) รหัสพนักงาน (เลข) ได้ชำระหนี้ กยศ. ปิดบัญชีแล้วเมื่อวันที่ (วันที่) แนบหลักฐานการชำระมาด้วย ขอให้หยุดหักเงินเดือนตั้งแต่งวด (เดือน) เป็นต้นไป
+> ขอบคุณค่ะ/ครับ
+
+## Check before done
+- Balance and status taken from กยศ. Connect or the fund, dated
+- Schedule matches the user's contract year, not a generic one
+- Restructuring rules quoted with the 6-missed-instalment limit and the age-65 cap
+- Any relief campaign checked live on studentloan.or.th, with its end date
 
 
 ## reference: worked-example.md

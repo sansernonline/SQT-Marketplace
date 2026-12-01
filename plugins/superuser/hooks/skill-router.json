@@ -32,6 +32,7 @@
     { "pattern": "python|\\.py\\b|fastapi|django|pandas", "skills": ["stack-python"] },
     { "pattern": "typescript|javascript|node\\.js|nodejs|\\bnpm\\b|angular|\\breact\\b|\\.tsx?\\b", "skills": ["stack-typescript"] },
     { "pattern": "c#|\\.net\\b|asp\\.net|dotnet|entity framework", "skills": ["stack-dotnet"] },
+    { "pattern": "flutter|\\bdart\\b|\\.dart\\b|pubspec|riverpod", "skills": ["stack-flutter"] },
     { "pattern": "\\bsql\\b|stored procedure|postgres|sql server", "skills": ["stack-sql"] },
     { "pattern": "\\bmql[45]?\\b|metatrader|expert advisor", "skills": ["stack-mql"] },
     { "pattern": "บั๊ก|\\bbug|\\berror\\b|พัง|ใช้ไม่ได้|ไม่ทำงาน|ล่ม|\\bcrash|\\bfail(s|ed|ing)?\\b|exception|หาสาเหตุ", "skills": ["fix-at-source"] },
@@ -114,6 +115,7 @@
     "rules": [
       { "on": "file", "pattern": "\\.py$", "skills": ["stack-python"], "weight": 2 },
       { "on": "file", "pattern": "\\.(cs|csproj|cshtml|razor)$", "skills": ["stack-dotnet"], "weight": 2 },
+      { "on": "file", "pattern": "\\.dart$", "skills": ["stack-flutter"], "weight": 2 },
       { "on": "file", "pattern": "\\.(ts|tsx|mts|cts|jsx)$", "skills": ["stack-typescript"], "weight": 2 },
       { "on": "file", "pattern": "\\.sql$", "skills": ["stack-sql"], "weight": 2 },
       { "on": "file", "pattern": "\\.(mq4|mq5|mqh)$", "skills": ["stack-mql"], "weight": 2 },

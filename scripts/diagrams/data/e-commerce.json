@@ -1,6 +1,6 @@
 {
  "plugin": "e-commerce",
- "version": "2.2.9",
+ "version": "2.3.0",
  "description": "Thai online selling, buying and small-business back office — sell on Shopee, Lazada, TikTok Shop, LINE and Facebook (listings, pricing, stock, chat, live, returns), buy with confidence (total cost, warranty, OCPB 1166 complaints, refunds), and run the company (quotations, contracts, VAT and withholding tax, payroll, social security, year-end filing, labour law, PDPA, LINE OA, PromptPay). General information only, not tax or legal advice.",
  "cross": [],
  "skills": [
@@ -1746,7 +1746,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Understand: read the brief · what already exists in the project · constraints (budget · people · time) · ask the owner once, with answer choices · ใคร: หัวหน้าทีม",
+     "text": "Understand: read the brief · what already exists in the project · constraints (budget · people · time) · fill gaps by research + vote, a missing fact → `(รอยืนยัน)` · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {

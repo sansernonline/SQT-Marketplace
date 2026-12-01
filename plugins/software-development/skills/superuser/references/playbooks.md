@@ -16,6 +16,7 @@ For medium-size work and up, choose **1** playbook, or compose one per `playbook
 | [`bug-fix`](playbook-bug-fix.md) | Something is broken — an error · a failing test · a wrong screen · a memory leak · a user report |
 | [`refactor`](playbook-refactor.md) | Change the structure with the same behavior · migrate a system |
 | [`performance`](playbook-performance.md) | Slow · heavy on the machine · you want one number to improve to a target |
+| [`dependency-upgrade`](playbook-dependency-upgrade.md) | Update packages without a known vulnerability — minor batches · one major at a time · changelog · lockfile · staged rollout · rollback (a vulnerability alert → `vulnerability-response`) |
 | [`visual-parity`](playbook-visual-parity.md) | The real screen must match a mockup or the old system |
 | [`prototype`](playbook-prototype.md) | A choice that can be answered by trying it for real, without asking a person |
 | [`review`](playbook-review.md) | Check code, a design or a document before sending |

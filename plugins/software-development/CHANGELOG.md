@@ -1,5 +1,15 @@
 # Changelog — software-development
 
+## 4.6.0 — 2026-12-02
+
+เติมช่องว่างตามระยะ 5 ของรายงานตรวจ plugin (ผู้ใช้สั่ง "ทำระยะ 5")
+
+- skill ใหม่ `stack-flutter`: กฎเขียนและแก้โค้ด Flutter กับ Dart ทุกวัน (null safety · widget · state · async · test · ข้อความไทย) พร้อมเคส eval 3 ไฟล์ที่ยังไม่ได้รัน · agent `mobile-engineer` ชี้มาที่ skill นี้แล้ว
+- playbook ใหม่ `dependency-upgrade`: อัปเดต dependency ทีละชุด ทดสอบจากการติดตั้งใหม่ ปล่อยทีละขั้น และเขียนวิธีถอยกลับไว้ก่อน ส่วนช่องโหว่ที่รู้แล้วยังใช้ `vulnerability-response`
+- `code-craft` เพิ่ม `references/slow-code-and-caching.md`: หา N+1 จาก log ของ query แล้วรวบเป็นครั้งเดียว และเลือกว่าจะแคชไหม ตั้ง key กับอายุ แล้วล้างเมื่อไร
+- `pdpa-compliance` เพิ่ม `references/privacy-notice.md`: หน้าประกาศความเป็นส่วนตัวของแอปตามมาตรา 23 กับข้อกำหนดของ App Store และ Google Play พร้อมโครงหัวข้อไทยและอังกฤษ
+- `triggers.md` เพิ่ม 3 แถว (Flutter · N+1 และแคช · อัปเดต dependency)
+
 ## 4.5.15 — 2026-12-01
 
 - sync แกน superuser 4.10.18: เพิ่มโมดูล `ask_once` ในแม่แบบ config (ด่านถามของ hook ถามครั้งเดียวต่อ session)

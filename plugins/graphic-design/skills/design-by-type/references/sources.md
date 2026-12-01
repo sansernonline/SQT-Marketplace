@@ -20,3 +20,9 @@ Ideas were rewritten and checked against real renders; no file copied.
 ## Site access on 2026-11-19
 - Blocked to scripts: Behance (after ~5 pages, 403), Pinterest, GraphicRiver, Canva, Freepik (security filter), Venngage
 - Dribbble hides counts on shot pages when not logged in for some shots; counts on the search page still show
+
+## Menu and price tag (viewed 2026-12-02)
+- Official: [OCPB, รู้หรือไม่ เกี่ยวกับ service charge](https://www.ocpb.go.th/news_view.php?nid=6954) (page dated 2559; duty to show service charge, fine up to 10,000 baht) · [Phetchaburi Commerce Office](https://phetchaburi.moc.go.th/th/content/category/detail/id/161/iid/122926) (notice 68/2568 dated 1 July 2568, มาตรา 28 and 40) · [Ranong Commerce Office](https://ranong.moc.go.th/th/content/category/detail/id/3536/iid/129065) · [Nakhon Pathom Commerce Office](https://nakhonpathom.moc.go.th/th/content/category/detail/id/161/iid/152645)
+- News on notice 68 clauses (Arabic numerals, Thai item names, extra charges beside the price, fine up to 10,000 baht): [Posttoday 2568-08-19](https://www.posttoday.com/smart-sme/728941) · [Nation Thailand 2025-08-19](https://www.nationthailand.com/business/economy/40054202)
+- Full text of notice 68 not found on ratchakitcha.soc.go.th or dit.go.th on 2026-12-02
+- Sign letter height vs distance: [USSC on-premise sign standards 2018](https://usscfoundation.org/wp-content/uploads/2018/03/USSC-Guideline-Standards-for-On-Premise-Signs-2018.pdf) · [FHWA legibility study](https://www.fhwa.dot.gov/publications/research/safety/15027/004.cfm) (30 ft per inch as the road-sign index)

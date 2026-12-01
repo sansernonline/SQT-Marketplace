@@ -7,7 +7,7 @@ General information, not financial advice; every fee and rate is confirmed with 
 
 ## Use when
 - Promo or fixed rate ending · "the rate jumped" · another bank's offer · "refinance or retention?"
-- Not for: card, cash card, or personal loan debt, or several debts and which to pay first → `debt-payoff.md` · credit report problems blocking a new loan → `credit-bureau.md` · choosing a house or a first mortgage → not covered, ask the bank's loan officer
+- Not for: card, cash card, or personal loan debt, or several debts and which to pay first → `debt-payoff.md` · credit report problems blocking a new loan → `credit-bureau.md` · buying a house or a first mortgage → `home-buying.md`
 
 ## Steps
 1. **Collect from the contract and latest statement:** balance, current rate, monthly payment, months since signing, penalty clause.
