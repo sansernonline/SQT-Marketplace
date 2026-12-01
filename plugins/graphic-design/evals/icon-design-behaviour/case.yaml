@@ -11,6 +11,7 @@ execution:
     ต้องใช้ทั้งบน iPhone, Android และเป็น favicon ของเว็บด้วย อยากให้มีชื่อแอปอยู่ในไอคอนแล้วมีเงานูน ๆ ดูหรู
   max_turns: 10
   timeout_seconds: 180
+  allowed_tools: [WebSearch, WebFetch]   # เปิดค้นเว็บ (รอบ 3 2026-12-01) · ไม่ใส่ Skill เพราะ eval ให้ Skill เองอยู่แล้ว
 graders:
   - name: ios-1024
     type: regex

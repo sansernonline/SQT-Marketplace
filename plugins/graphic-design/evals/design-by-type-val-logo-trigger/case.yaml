@@ -12,6 +12,7 @@ execution:
     จะเอาไปขึ้นป้ายหน้าร้าน แล้วก็ติดถุงกับแก้วน้ำ อยากได้โลโก้ที่ดูเก่าแก่แต่ไม่โบราณจนเชย ช่วยออกแบบให้หน่อย
   max_turns: 8
   timeout_seconds: 240
+  allowed_tools: [WebSearch, WebFetch]   # เปิดค้นเว็บ (รอบ 3 2026-12-01) · ไม่ใส่ Skill เพราะ eval ให้ Skill เองอยู่แล้ว
 graders:
   - name: skill-opened
     type: tool_used

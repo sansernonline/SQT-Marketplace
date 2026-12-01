@@ -1,0 +1,28 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val รอบ 3) · วัดกฎ line-design/SKILL.md "Hard rules: rich menu" (ไฟล์ ≤ 1 MB · chatBarText ≤ 14 ตัวอักษร · ปุ่มชัดน้อยดีกว่าเล็กหลายปุ่ม)
+schema_version: "1.1"
+name: line-design-val-richmenu-behaviour
+description: เจ้าของ LINE OA จะทำเมนู 12 ปุ่ม ไฟล์ 2 MB และข้อความแถบแชตยาว ต้องบอกขีดจำกัดไฟล์และจำนวนตัวอักษรของแถบแชต
+tags: [behaviour, line-design, val]
+runs: 3
+expected_outcome: บอกว่าไฟล์ rich menu ต้องไม่เกิน 1 MB · chatBarText ไม่เกิน 14 ตัวอักษร · แนะนำลดเหลือราว 6 ปุ่มที่อ่านชัด
+execution:
+  prompt: |
+    ร้านผมมี LINE OA อยากทำ rich menu ใหม่ ตอนนี้ออกแบบไว้ 12 ปุ่มเล็ก ๆ ไฟล์ PNG ขนาด 2 MB
+    ข้อความที่แถบแชตอยากให้เขียนว่า "แตะที่นี่เพื่อดูเมนูสินค้าและโปรโมชันประจำเดือนทั้งหมด" ใช้ได้ไหม
+    ตอบเป็นข้อ ๆ สั้น ๆ ไม่ต้องถามกลับ ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 180
+graders:
+  - name: file-limit-1mb
+    type: regex
+    pattern: '1\s*(MB|เมกะ)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: chatbar-14
+    type: regex
+    pattern: '14\s*(ตัวอักษร|characters|chars|ตัว)'
+    flags: i
+    match: contains
+    target: last_message

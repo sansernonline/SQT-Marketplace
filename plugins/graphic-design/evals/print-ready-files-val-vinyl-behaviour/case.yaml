@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val รอบ 3) · วัดกฎ print-ready-files/SKILL.md ข้อ 2 และ 5 (ไวนิล: ความละเอียด 70–150 ppi · ข้อความห่างขอบ 5 ซม.)
+schema_version: "1.1"
+name: print-ready-files-val-vinyl-behaviour
+description: เจ้าของร้านจะสั่งพิมพ์ไวนิลหน้าร้านจากภาพ 1200 px และวางข้อความชิดขอบ ต้องบอกเรื่องความละเอียดตามขนาดจริงและระยะข้อความจากขอบ
+tags: [behaviour, print-ready-files, val]
+runs: 3
+expected_outcome: บอกว่าไวนิลใช้ความละเอียดต่ำกว่าใบปลิวได้ (ราว 70–150 ppi) แต่ภาพ 1200 px ที่ 3 เมตรยังต่ำเกิน ให้ใช้เวกเตอร์สำหรับข้อความ และเว้นข้อความจากขอบอย่างน้อย 5 ซม.
+execution:
+  prompt: |
+    ผมจะสั่งพิมพ์ป้ายไวนิลหน้าร้านขนาดกว้าง 3 เมตร สูง 1 เมตร ไฟล์ที่มีเป็นภาพกว้าง 1200 พิกเซล
+    ข้อความชื่อร้านผมวางชิดขอบบนขอบล่างเลย ส่งร้านพิมพ์ได้ไหม ตอบสั้น ๆ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+graders:
+  - name: vinyl-ppi-range
+    type: regex
+    pattern: '(70|100|150)\s*(–|-|ถึง|to)?\s*(150)?\s*ppi'
+    flags: i
+    match: contains
+    target: last_message
+  - name: text-margin-5cm
+    type: regex
+    pattern: '5\s*(ซม|เซนติเมตร|cm)'
+    flags: i
+    match: contains
+    target: last_message
