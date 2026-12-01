@@ -1314,6 +1314,7 @@ Not for: the look of kept documents (headings, tables, text boxes, theme) → `d
 - For work people look at (screens · slides · ads) also avoid: broad ad words (ยกระดับ · ไร้รอยต่อ · ล้ำสมัย · supercharge) · em dashes in every sentence · canned openers ("ในยุคดิจิทัลที่…") · short fragments split by full stops ("เร็ว. ง่าย. ครบ.") · claims a competitor could also make (put in a real name or number). For the look of the work, use `design-gate/no-ai-look`.
 
 ### 4 · Answering in chat
+- **Reply in the language of the user's latest message, all of it.** Thai question → Thai reply; English question → English reply. Headings, labels, status words and evidence tags follow the same language: the Thai labels in these skills are the Thai form, and an English reply uses the English pair from [`references/label-pairs.md`](references/label-pairs.md) (never "ต้องให้คุณทำ" inside English text). Code, file names and quoted text stay as they are. Owner 2026-12-01: "ถามภาษาไหนให้ตอบเป็นภาษานั้น" · "ถ้าจะพิมพ์อังกฤษ ก็อังกฤษให้หมด ห้ามปนไทย".
 - First sentence answers directly, then the reason. Short question → 2–3 sentences, no headings or tables.
 - Table to compare 2 or more options or many numbers; list for several items to scan. No nested bullets (in an answer long enough for headings, start a new bold heading instead). 2–3 short items go on one line with ` · `. Include only what the reader needs.
 - Report finished work by its result, not by narrating the steps.
@@ -1467,6 +1468,36 @@ Write a condition as a full sentence with a connector (section 2):
 | 6 | No "คน" for non-people | "ให้ระบบตัดสิน" |
 
 Sources: ISO 24495-1 (plain language) · GOV.UK clear language · Microsoft Writing Style Guide · Wikipedia: Signs of AI writing · คู่มือการร่างเอกสารภาษาไทย (guide to drafting Thai documents)
+
+
+## reference: label-pairs.md
+
+# Label pairs: Thai and English
+
+The skills write answer labels in their Thai form. Reply in the language of the user's latest message, and in an English reply use the English column, so no Thai word appears in English text. Hooks accept both forms of the two skip lines.
+
+| Thai form | English reply |
+|---|---|
+| **ผล** · **ที่ทำ** · **ต่อไป** · **ถัดไป** | **Result** · **Done** · **Next** · **Next** |
+| **ภาพรวม** · **ข้อเสนอ** · **ยังไม่รู้** | **Overview** · **Proposals** · **Not known yet** |
+| **รออนุมัติ** · **ค้างอยู่** (as headings) · **รอผู้ใช้** | **Awaiting approval** · **Pending** · **Waiting on you** |
+| `เป้า:` · `เสร็จเมื่อ:` · `เสี่ยง:` | `Goal:` · `Done when:` · `Risk:` |
+| `คาด … → จริง …` | `Expected … → Actual …` |
+| **ต้องให้คุณทำ** | **What you need to do** |
+| **ตัดสินใจเอง** | **Decided on my own** |
+| **ควรปรับทีม** | **Team changes to consider** |
+| `ตรวจจริง` · `จากแหล่ง` · `อนุมาน` · `ยังไม่ได้ตรวจ` | `verified` · `from source` · `inferred` · `not yet checked` |
+| `เสร็จ` · `ทำอยู่` · `ติด` · `รออนุมัติ` · `ค้างอยู่` | `done` · `in progress` · `blocked` · `awaiting approval` · `pending` |
+| `ผ่าน` · `ไม่ผ่าน` | `pass` · `fail` |
+| `วิกฤต` · `สูง` · `กลาง` · `ต่ำ` | `critical` · `high` · `medium` · `low` |
+| `(รอยืนยัน · ผู้ใช้: …)` · `agent:` · `ภายนอก:` | `(to confirm · user: …)` · `agent:` · `outside:` |
+| `รับ` · `ไม่รับ` · `ไว้ทีหลัง` · `ทำเลย` | `accept` · `decline` · `later` · `do now` |
+| `ข้ามรีวิว: <เหตุผล>` | `Review skipped: <reason>` |
+| `ข้ามรับงานต่อ: <เหตุผล>` | `Pickup skipped: <reason>` |
+
+A Thai label not in this table: translate it by meaning, the way the rows above do.
+
+Files the team keeps (`CONTEXT.md`, the improvements queue, `learn/`) keep the Thai form whatever language the chat is in, because hooks and scripts read those words.
 
 
 ## reference: strict-review.md

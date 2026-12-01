@@ -671,7 +671,7 @@ const SKIP_PATH = /(^|[\\/])(_to_delete|\.claude|node_modules|scratchpad)([\\/]|
 export function reviewGate(s) {
   if (!s.usedSuperuser || s.edited.length < REVIEW_MIN_FILES || s.lastCheck > s.lastEdit) return null;
   if (s.pending?.length) return null;   // ลูกทีมยังทำงานเบื้องหลังอยู่ = งานยังไม่จบ ยังไม่ถึงเวลาตรวจ (บทเรียน 2026-10-26)
-  return `Review gate (SuperUser): ${s.edited.length} work file(s) edited, but no new reviewer ran after the last edit — send a new \`reviewer\` per rule 3 (the work · the user's request · done-when), then fix the สูง and กลาง findings before finishing · if it is a small task the lead can truly check alone, put the line \`ข้ามรีวิว: <เหตุผล>\` in the final answer`;
+  return `Review gate (SuperUser): ${s.edited.length} work file(s) edited, but no new reviewer ran after the last edit — send a new \`reviewer\` per rule 3 (the work · the user's request · done-when), then fix the สูง and กลาง findings before finishing · if it is a small task the lead can truly check alone, put the line \`ข้ามรีวิว: <เหตุผล>\` (in an English reply: \`Review skipped: <reason>\`) in the final answer`;
 }
 
 // คืนเหตุผลที่ไม่ให้จบ (หรือ "") · ด่านรีวิวก่อน แล้วกฎ stop ใน guard-rules.json (R7) · บล็อกได้ครั้งเดียวต่อการหยุด (stop_hook_active)
@@ -782,8 +782,9 @@ export function foldTranscript(s, lines) {
       if (b.type === "text" && b.text) {
         s.lastText = b.text;
         // บรรทัด ข้ามรีวิว: นับเป็นจุดตรวจ · รอบถัดไปจะบล็อกอีกก็ต่อเมื่อแก้ไฟล์งานหลังจุดนี้ (เดิมดูแค่ข้อความล่าสุด จึงบล็อกซ้ำทุกรอบ · บทเรียน 2026-11-11)
-        if (/(^|\n)\s*ข้ามรีวิว\s*:\s*\S/.test(b.text)) s.lastCheck = i;   // ต้องขึ้นต้นบรรทัด · ข้อความที่แค่อ้างถึงกลางประโยคไม่นับ
-        if (/(^|\n)\s*ข้ามรับงานต่อ\s*:\s*\S/.test(b.text)) s.sinceResume = [];
+        // คำตอบภาษาอังกฤษใช้ป้ายอังกฤษ (ผู้ใช้สั่ง 2026-12-01 ตอบตามภาษาที่ถาม ห้ามปนไทย)
+        if (/(^|\n)\s*(ข้ามรีวิว|Review skipped)\s*:\s*\S/i.test(b.text)) s.lastCheck = i;   // ต้องขึ้นต้นบรรทัด · ข้อความที่แค่อ้างถึงกลางประโยคไม่นับ
+        if (/(^|\n)\s*(ข้ามรับงานต่อ|Pickup skipped)\s*:\s*\S/i.test(b.text)) s.sinceResume = [];
       }
       if (b.type !== "tool_use") continue;
       const inp = b.input ?? {};
@@ -1184,7 +1185,7 @@ export function resumeGate(s, hasContext, root) {
   const n = s.sinceResume?.length ?? 0;
   if (!hasContext || n < REVIEW_MIN_FILES || s.pending?.length) return null;
   let card = ""; try { if (root) card = `\nDraft card (check, edit, paste): ${draftCard(root)}`; } catch { /* ร่างการ์ดไม่ได้ก็ข้ามเงียบ ๆ */ }
-  return `Resume gate (SuperUser): ${n} work file(s) edited since "รับงานต่อ" in CONTEXT.md was last touched — update it per handoff section 5 before finishing (close done items · remove your own claim · add what the next session must do first) · if nothing changed for the next session, put the line \`ข้ามรับงานต่อ: <เหตุผล>\` in the final answer${card}`;
+  return `Resume gate (SuperUser): ${n} work file(s) edited since "รับงานต่อ" in CONTEXT.md was last touched — update it per handoff section 5 before finishing (close done items · remove your own claim · add what the next session must do first) · if nothing changed for the next session, put the line \`ข้ามรับงานต่อ: <เหตุผล>\` (in an English reply: \`Pickup skipped: <reason>\`) in the final answer${card}`;
 }
 
 // Stop: การ์ดงานที่เปิดอยู่ (status doing หรือ failed · ไฟล์หลักฐานแก้ไขภายใน 24 ชม.) → ไม่ให้จบ · ข้ามได้ด้วยบรรทัด `ข้ามการ์ด: <เหตุผล>`
@@ -1683,6 +1684,7 @@ function selfTest() {
     ["ด่านรีวิว: ข้อความจบมาเป็นบรรทัด queue-operation → นับว่าจบ", [skill, edit("a"), edit("b"), edit("c"), ...launched("t1"), JSON.stringify({ type: "queue-operation", content: "<task-notification><task-id>a-t1</task-id><status>completed</status></task-notification>" })], true],
     ["ด่านรีวิว: ผล Bash ที่อ้างข้อความ launched ไม่นับเป็นลูกทีม → เตือน", [skill, edit("a"), edit("b"), edit("c"), ...quoted("b1")], true],
     ["ด่านรีวิว: ใส่ ข้ามรีวิว: → ผ่าน", [skill, edit("a"), edit("b"), edit("c"), say("ข้ามรีวิว: งานเล็ก แก้ข้อความ 3 ไฟล์")], false],
+    ["ด่านรีวิว: คำตอบอังกฤษใส่ Review skipped: → ผ่าน", [skill, edit("a"), edit("b"), edit("c"), say("Review skipped: small text fix in 3 files")], false],
     ["ด่านรีวิว: ไม่ได้ใช้ superuser → ผ่าน", [edit("a"), edit("b"), edit("c")], false],
     ["ด่านรีวิว: ไฟล์ใน _to_delete ไม่นับ", [skill, edit("a"), edit("b"), edit("_to_delete/x")], false],
     ["ด่านรีวิว: ข้ามรีวิว แล้วรอบถัดไปไม่ได้แก้ไฟล์เพิ่ม → ผ่าน", [skill, edit("a"), edit("b"), edit("c"), say("ข้ามรีวิว: งานเล็ก"), say("รอผลเบื้องหลังอยู่")], false],
@@ -2359,6 +2361,7 @@ ${rows}
     ["resume_check: แก้ไฟล์งาน 3 ไฟล์ ไม่แตะ CONTEXT.md → เตือนก่อนจบ", [skill, edit("a"), edit("b"), edit("c")], true, (l) => resumeGate(fold(l), true)],
     ["resume_check: แตะ CONTEXT.md หลังแก้ → ไม่เตือน · แก้ต่ออีก 2 ไฟล์ยังไม่ถึงเกณฑ์", [edit("a"), edit("b"), edit("c"), T({ type: "tool_use", name: "Edit", input: { file_path: "/p/.claude/superuser/CONTEXT.md" } }), edit("d"), edit("e")], false, (l) => resumeGate(fold(l), true)],
     ["resume_check: บรรทัด ข้ามรับงานต่อ: นับเป็นจุดอัปเดต · ไม่มี CONTEXT.md ไม่เตือน", [edit("a"), edit("b"), edit("c"), say("เสร็จ\nข้ามรับงานต่อ: งานทดลอง")], false, (l) => resumeGate(fold(l), true) || resumeGate(fold([edit("a"), edit("b"), edit("c")]), false)],
+    ["resume_check: คำตอบอังกฤษ Pickup skipped: นับเป็นจุดอัปเดต", [edit("a"), edit("b"), edit("c"), say("Done\nPickup skipped: trial run")], false, (l) => resumeGate(fold(l), true)],
     ["card_gate: การ์ด doing บล็อก · failed บล็อก · done ไม่บล็อก · abandoned ไม่บล็อก", [], true, () => {
       const r = join(tmpdir(), `sqt-card-test-${process.pid}`), ev = join(r, ".claude", "superuser", "evidence"); mkdirSync(ev, { recursive: true });
       const put = (id, o) => writeFileSync(join(ev, `${id}.json`), JSON.stringify({ id, ...o }));
