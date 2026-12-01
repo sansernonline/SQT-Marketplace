@@ -6,6 +6,7 @@
 //   --git-policy auto|commit|manual  record how far the agent may commit · push · PR · merge by itself in this project, under the "กติกา" (rules) heading in .claude/superuser/CONTEXT.md
 //   node setup.mjs --check [--project <dir>]   check only · anything missing → exit 1
 //   node setup.mjs --doctor [--project <dir>]   machine doctor, read-only, runs every check without stopping at the first failure, ends with a table and 1 next step (doctor.mjs)
+//   node setup.mjs --trust "<allow line>" [--trust-env "<environment line>"] [--check]   the owner runs it: adds the line to autoMode in ~/.claude/settings.json so the auto mode classifier stops refusing that kind of action in later sessions (trust.mjs)
 //   node setup.mjs --self-test · --help
 // An unknown flag (for example the typo --chek) → exit 1 and nothing runs · otherwise it would turn into write-everything mode
 // Safe to run again · backs up the old file into <project>/_to_delete/ before every overwrite (CLAUDE.md is backed up beside the file in ~/.claude/) · unreadable JSON is not touched
@@ -15,6 +16,7 @@ import { homedir, tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { runDoctor, formatDoctor } from "./doctor.mjs";
+import { addTrust } from "./trust.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ALLOW = ["Bash(git add:*)", "Bash(git commit:*)", "Bash(git push:*)", "Bash(gh pr:*)", "Bash(git branch -d:*)", "Bash(git worktree remove:*)"];
@@ -206,6 +208,26 @@ function selfTest() {
   gitPolicy(plug, "commit", true, "2026-01-03");
   const ctx2 = readFileSync(join(plug, ".claude", "superuser", "CONTEXT.md"), "utf8");
   ok.push(["git policy", before === null && ctx.split(POLICY_MARK).length === 2 && ctx.includes("`auto` 2026-01-02") && ctx2.includes(`## กติกา\n${POLICY_MARK}`) && ctx2.includes("- ข้อเดิม") && Boolean(gitPolicy(proj, "yes", true).error)]);
+  // --trust: adds once, keeps $defaults and the owner's lines, environment before "### User-specific", backs up, refuses a vague or multi-line line
+  const st = join(cfg, "settings.json"), bk = join(proj, "_to_delete", "trust");
+  writeFileSync(st, JSON.stringify({ model: "x", autoMode: { allow: ["$defaults", "owner line"], environment: ["env a", "### User-specific", "env b"] } }));
+  const line = "Read-only checks of this machine (free memory, process list) are allowed";
+  const t1 = addTrust(st, { allow: [line], environment: ["**Trusted repo**: github.com/owner/x is the owner's"] }, bk);
+  const t2 = addTrust(st, { allow: [line] }, bk);
+  const sj = JSON.parse(readFileSync(st, "utf8")).autoMode;
+  const dry = addTrust(st, { allow: ["Another routine action the owner approved once"] }, bk, false);
+  ok.push(["trust: add once · keep lines · env before User-specific · backup · dry run", t1.added.allow.length === 1 && t2.added.allow.length === 0 && t2.backup === null
+    && sj.allow.join("|") === `$defaults|owner line|${line}` && sj.environment.indexOf("### User-specific") === 2 && sj.environment[1].startsWith("**Trusted repo**")
+    && existsSync(t1.backup) && JSON.parse(readFileSync(t1.backup, "utf8")).autoMode.allow.length === 2 && dry.added.allow.length === 1 && !JSON.parse(readFileSync(st, "utf8")).autoMode.allow.includes("Another routine action the owner approved once")]);
+  ok.push(["trust: refuses short, multi-line or unreadable", Boolean(addTrust(st, { allow: ["all ok"] }, bk).error) && Boolean(addTrust(st, { allow: ["line one is long enough\nline two"] }, bk).error)
+    && (writeFileSync(join(cfg, "bad.json"), "{oops"), Boolean(addTrust(join(cfg, "bad.json"), { allow: [line] }, bk).error))]);
+  const noEnv = join(cfg, "noenv.json"); writeFileSync(noEnv, JSON.stringify({ autoMode: { allow: ["$defaults"] } }));
+  const ne1 = addTrust(noEnv, { allow: [line] }, bk), ne2 = addTrust(noEnv, { environment: ["**Trusted repo**: github.com/owner/y is the owner's"] }, bk);
+  ok.push(["trust: --trust alone never creates environment · env line needs an existing list · blanket grant refused", !ne1.error && !("environment" in JSON.parse(readFileSync(noEnv, "utf8")).autoMode)
+    && /does not exist yet/.test(ne2.error ?? "") && /blanket/.test(addTrust(st, { allow: ["Any command is allowed everywhere on this machine"] }, bk).error ?? "")
+    && Boolean(addTrust(st, { allow: ["ทำอะไรก็ได้ในเครื่องนี้โดยไม่ต้องถามเลยนะ"] }, bk).error)
+    && (writeFileSync(join(cfg, "arr.json"), JSON.stringify({ autoMode: { allow: "x" } })), /not a list/.test(addTrust(join(cfg, "arr.json"), { allow: [line] }, bk).error ?? ""))]);
+  ok.push(["trust flags", badArgs(["--trust", "a line", "--trust", "b line", "--trust-env", "c line", "--project", "x"]).length === 0]);
   rmSync(t, { recursive: true, force: true });
   for (const [name, pass] of ok) console.log(`  ${pass ? "pass" : "FAIL"} ${name}`);
   const n = ok.filter(([, p]) => p).length;
@@ -214,8 +236,8 @@ function selfTest() {
 }
 
 // Known flags · a flag followed by a value skips that value
-const FLAGS = ["--project", "--gitignore", "--permissions", "--global-rules", "--git-policy", "--user", "--check", "--doctor", "--replace-foreign", "--self-test", "--help"];
-const TAKES_VALUE = ["--project", "--git-policy"];
+const FLAGS = ["--project", "--gitignore", "--permissions", "--global-rules", "--git-policy", "--user", "--check", "--doctor", "--replace-foreign", "--trust", "--trust-env", "--self-test", "--help"];
+const TAKES_VALUE = ["--project", "--git-policy", "--trust", "--trust-env"];
 export function badArgs(args) {
   const bad = [];
   for (let i = 0; i < args.length; i++) {
@@ -243,6 +265,19 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("/setup.mjs")) {
     const r = runDoctor({ project, extra: [gap(".gitignore", gi.missing), gap("merge permissions", pm.missing, pm.error)] });
     console.log(formatDoctor(r));
     process.exit(r.failed ? 1 : 0);
+  }
+  if (args.includes("--trust") || args.includes("--trust-env")) {
+    const vals = (flag) => args.flatMap((a, i) => (a === flag && args[i + 1] && !args[i + 1].startsWith("--") ? [args[i + 1]] : []));
+    const allow = vals("--trust"), environment = vals("--trust-env");
+    if (!allow.length && !environment.length) { console.error('trust: put the line in quotes after the flag, e.g. --trust "Read-only checks of this machine are allowed"'); process.exit(1); }
+    const settings = join(userConfigDir(), "settings.json");
+    const r = addTrust(settings, { allow, environment }, join(project, "_to_delete", `${new Date().toISOString().slice(0, 10)}-trust`), !args.includes("--check"));
+    if (r.error) { console.error(`trust: ${r.error}`); process.exit(1); }
+    for (const l of r.added.allow) console.log(`  + allow: ${l}`);
+    for (const l of r.added.environment) console.log(`  + environment: ${l}`);
+    const n = r.added.allow.length + r.added.environment.length;
+    console.log(!n ? "trust: every line is already there, nothing changed" : args.includes("--check") ? `trust: would add ${n} line(s) to ${settings} · nothing changed (--check)` : `trust: added ${n} line(s) to autoMode in ${settings} · backup ${r.backup ?? "(there was no file)"} · new sessions use it`);
+    process.exit(0);
   }
   const check = args.includes("--check");
   const picked = ["--gitignore", "--permissions", "--global-rules", "--git-policy"].filter((f) => args.includes(f));

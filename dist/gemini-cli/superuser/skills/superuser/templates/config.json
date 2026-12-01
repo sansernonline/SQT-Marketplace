@@ -18,6 +18,7 @@
     "card_gate": true,
     "handback_check": true,
     "ask_gate": true,
+    "ask_once": true,
     "ui_scan": true,
     "code_patterns": true,
     "pii_gate": true,
