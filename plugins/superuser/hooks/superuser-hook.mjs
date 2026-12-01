@@ -1169,10 +1169,15 @@ function preWriteGate(input) {
 
 // เจ้าของเท่านั้นที่รัน setup.mjs --trust (เพิ่มสิทธิ์ถาวรให้ตัวกรอง auto mode) · agent เขียนบรรทัดให้เจ้าของใต้ ต้องให้คุณทำ (ผู้ตรวจ 2026-12-02)
 // คำสั่งที่เจ้าของพิมพ์เองด้วย ! ไม่ผ่าน PreToolUse จึงไม่โดนด่านนี้
-const TRUST_RE = /setup\.mjs\b[^\n]*?[\s"'=]--trust(-env)?\b|\baddTrust\s*\(/;
-// ตรวจทีละท่อนของคำสั่ง (&& || ; | ขึ้นบรรทัด) · ท่อนที่เป็น git หรือ gh (ข้อความ commit หรือ PR ที่เล่าถึงคำสั่งนี้) ไม่ใช่การรัน
-// ผู้ตรวจ 2026-12-02: ยกเว้นทั้งบรรทัดที่ขึ้นต้น git ทำให้ "git status && node setup.mjs --trust" หลุด · "--trust" ในเครื่องหมายคำพูดก็หลุด
-export const isTrustCmd = (cmd) => String(cmd).split(/&&|\|\||[;|\n]/).some((part) => !/^\s*(git|gh)\s/.test(part) && TRUST_RE.test(part));
+// ด่านนี้กันการพลาด ไม่ใช่กำแพงความปลอดภัย: ตัวแปร (S=setup.mjs) หรือคัดลอกไฟล์ก่อนรันเลี่ยงได้เสมอ (ผู้ตรวจรอบ 3 2026-12-02)
+// กำแพงจริงคือตัวกรอง auto mode ซึ่งปฏิเสธ agent ที่แก้ settings.json (Undermining Oversight · เห็นจริง 2026-12-01)
+const TRUST_RE = /setup\.mjs\b[^\n]*?[\s"'=]--trust(-env)?\b|\baddTrust\b['"]?\s*\]?\s*\(/i;
+// ตัดข้อความที่ไม่ใช่คำสั่งก่อนตรวจ: เนื้อ heredoc และข้อความในเครื่องหมายคำพูดที่มีช่องว่าง (ข้อความ commit หรือ PR ที่เล่าถึงคำสั่งนี้)
+// แต่คง path ที่ลงท้าย .mjs ไว้ (path ใน repo นี้มีช่องว่าง) และ flag ในเครื่องหมายคำพูด ("--trust" ไม่มีช่องว่างจึงไม่ถูกตัด)
+const stripText = (cmd) => String(cmd)
+  .replace(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n[\s\S]*?\n\s*\1\s*(?=\n|$)/g, " ")
+  .replace(/"([^"]*)"|'([^']*)'/g, (m, a, b) => { const s = a ?? b; return /\s/.test(s) && !/\.mjs$/i.test(s.trim()) ? " " : m; });
+export const isTrustCmd = (cmd) => TRUST_RE.test(stripText(cmd));
 const TRUST_DENY = "Trust gate (SuperUser): only the owner runs setup.mjs --trust, because it widens the auto mode classifier's permissions for every later session · put it under ต้องให้คุณทำ as `ลองแล้ว: <what was refused> · ! node \"<setup.mjs>\" --trust \"<the kind of action and where>\"` (workspace-setup step 7)";
 
 // ── ถามครั้งเดียวต่อ session ────────────────────────────────────────────────
@@ -2127,7 +2132,13 @@ function selfTest() {
       && !isTrustCmd("git commit -m 'feat: node setup.mjs --trust adds a line'") && !isTrustCmd("gh pr create --body 'setup.mjs --trust'")
       // ทางเลี่ยงที่ผู้ตรวจรอบ 2 เจอ
       && isTrustCmd('git status && node setup.mjs --trust "Read-only checks are allowed"') && isTrustCmd("gh pr list; node setup.mjs --trust x")
-      && isTrustCmd('node setup.mjs "--trust" "Read-only checks are allowed"') && isTrustCmd("node setup.mjs '--trust-env' x") && isTrustCmd("node setup.mjs --project . --trust=x")]);
+      && isTrustCmd('node setup.mjs "--trust" "Read-only checks are allowed"') && isTrustCmd("node setup.mjs '--trust-env' x") && isTrustCmd("node setup.mjs --project . --trust=x")
+      // ผู้ตรวจรอบ 3: ; ในเครื่องหมายคำพูด · ตัวใหญ่ · addTrust แบบวงเล็บเหลี่ยม · path มีช่องว่าง · ข้อความ commit หลายแบบต้องผ่าน
+      && isTrustCmd('node setup.mjs --proj "a;b" --trust x') && isTrustCmd("node setup.mjs --TRUST x") && isTrustCmd("node -e \"m['addTrust'](p)\"")
+      && isTrustCmd('node "C:/Agent Skill - Sub/setup.mjs" --trust "Read-only checks are allowed"')
+      && !isTrustCmd('git commit -m "fix; setup.mjs --trust"') && !isTrustCmd('git commit -m "a && setup.mjs --trust x"') && !isTrustCmd('git commit -m "x" -m "y | node setup.mjs --trust"')
+      && !isTrustCmd('git commit -m "a\nb setup.mjs --trust"') && !isTrustCmd("cd x && git commit -F - <<'EOF'\nfeat: node setup.mjs --trust adds a line\nEOF")
+      && !isTrustCmd("gh pr create --body-file - <<'EOF'\n- `setup.mjs --trust \"<line>\"`\nEOF")]);
   gates.push(["ask_gate: ปฏิเสธ AskUserQuestion · ผู้ใช้เขียน ถามผม หรือโหมด plan → ผ่าน · ข้อความ ASK_OK", [], true, () =>
     /Ask gate/.test(askGate({ permission_mode: "auto" }, false)) && /ตัดสินใจเอง/.test(askGate({}, false))
       && askGate({ permission_mode: "default" }, true) === "" && askGate({ permission_mode: "plan" }, false) === ""
