@@ -19,6 +19,9 @@ import { permitDecision, permitOutput, permitCases } from "./lib/permit.mjs";
 // pickup.mjs หายหรือพัง → ข้ามการ์ดร่างและการนับข้อปิด ด่านอื่นยังทำงาน (reviewer 2026-11-25)
 let pickup = {};
 try { pickup = await import("../skills/handoff/scripts/pickup.mjs"); } catch { /* ไม่มีไฟล์ */ }
+// card.mjs เป็นที่เดียวที่รู้กฎการ์ด · import ไม่รัน CLI เพราะรันเฉพาะเมื่อเป็นไฟล์หลัก
+let cardLib = null;
+try { cardLib = await import("../skills/ground-rules/parts/principle-prove-it-works/scripts/card.mjs"); } catch { /* ไม่มีไฟล์ → ไม่แสดงสถานะการ์ด */ }
 const draftCard = (root) => pickup.draftCard(root), countClosed = (text) => pickup.countClosed?.(text) ?? 0;
 import { ESCAPE_CLAUSE, scopeOk, versionNotice, staleSessionNotice, digestNotice, lintHint, bashChecks, sessionStartListener } from "./lib/notices.mjs";
 export { moduleOn };
@@ -1314,6 +1317,44 @@ export function cardGate(root, lastAssistantText, now = Date.now()) {
   return `Card gate (SuperUser): card(s) ${open.join(", ")} are not proven — run \`node "${cardMjs}" verify <id>\` until it passes, or \`node "${cardMjs}" abandon <id> --reason …\` · if this session did not work on these cards, or to finish anyway, put the line \`ข้ามการ์ด: <reason>\` in the final answer`;
 }
 
+// SessionStart: short card status (counts · doing/failed cards · next ready cards) · "" when there is nothing to say
+// Card header and status rules come from card.mjs (parseCard · statusOf). Any unreadable file is skipped silently.
+export function cardStatusNotice(root) {
+  if (!cardLib) return "";
+  const state = join(root, ".claude", "superuser"), evDir = join(state, "evidence"), cardDir = join(state, "cards");
+  if (!existsSync(evDir) && !existsSync(cardDir)) return "";
+  const cards = new Map();   // id → { title, depends }
+  const status = new Map();  // id → status
+  const names = (dir, ext) => { try { return readdirSync(dir).filter((n) => n.endsWith(ext)).sort(); } catch { return []; } };
+  for (const f of names(cardDir, ".md")) {
+    try {
+      const c = cardLib.parseCard(readFileSync(join(cardDir, f), "utf8"));
+      const id = (typeof c.id === "string" && c.id) || f.slice(0, -3);
+      cards.set(id, { title: typeof c.title === "string" ? c.title : "", depends: Array.isArray(c.depends) ? c.depends : [] });
+      status.set(id, "todo");
+    } catch { /* half-written card file: skip */ }
+  }
+  for (const f of names(evDir, ".json")) {
+    try {
+      const e = JSON.parse(readFileSync(join(evDir, f), "utf8"));
+      const id = String(e.id ?? f.slice(0, -5));
+      if (cards.has(id)) status.set(id, cardLib.statusOf(e)); // evidence without a card is ignored
+    } catch { /* half-written evidence file: skip */ }
+  }
+  if (!status.size) return "";
+  const count = {};
+  for (const s of status.values()) count[s] = (count[s] ?? 0) + 1;
+  const label = (id) => `${id}${cards.get(id)?.title ? " " + cards.get(id).title.slice(0, 40) : ""}`;
+  const pick = (want, n) => [...status].filter(([, s]) => s === want).map(([id]) => id).slice(0, n).map(label).join(" · ");
+  const ready = [...cards].filter(([id, c]) => status.get(id) === "todo" && c.depends.every((d) => status.get(d) === "done")).map(([id]) => id).slice(0, 2).map(label).join(" · ");
+  const lines = [`Cards: ${["todo", "doing", "failed", "done", "abandoned"].filter((s) => count[s]).map((s) => `${count[s]} ${s}`).join(" · ")}`];
+  const doing = pick("doing", 3), failed = pick("failed", 3);
+  if (doing) lines.push(`Doing: ${doing}`);
+  if (failed) lines.push(`Failed: ${failed}`);
+  if (ready) lines.push(`Next ready: ${ready}`);
+  return lines.join("\n").slice(0, 500);
+}
+
 // ── สรุป log ให้คนอ่าน (Stop ของหัวหน้าทีม) ─────────────────────────────
 // อ่าน log/<วันที่>/*.jsonl แล้วเขียน log/SUMMARY.md: ราย agent สะสม · งานที่ส่งออกวันนี้ · รายวัน 30 วัน
 // วันที่ผ่านไปแล้วเก็บผลนับไว้ใน log/<วันที่>/day.json จะได้ไม่อ่านซ้ำทุกครั้ง · วันนี้นับใหม่ทุกครั้ง
@@ -1702,6 +1743,7 @@ function main() {
   }
   if (event === "SessionStart" && !input.agent_id && moduleOn(teamDir, "resume_check")) {
     try { back = [back, resumeAgeNotice(teamDir, root)].filter(Boolean).join("\n"); } catch { /* CONTEXT.md พังต้องไม่ทำให้กฎหาย */ }
+    try { back = [back, cardStatusNotice(root)].filter(Boolean).join("\n"); } catch { /* card files broken must not drop the rules */ }
   }
   say([notice, back, more, lead].filter(Boolean).join("\n\n"));   // ข้อความ inbox และตำแหน่งงานสั้นและสำคัญ วางก่อนกฎ จะได้ไม่ถูกตัดท้าย
 }
@@ -2560,6 +2602,18 @@ ${rows}
       const rf = cardGate(r, ""); put("T-01", { started: {}, abandoned: { reason: "x" } });
       const ab = cardGate(r, ""); rmSync(r, { recursive: true, force: true });
       return /T-01 are not proven/.test(doing) && /card\.mjs/.test(doing) && !!failed && done === null && !!rf && ab === null;
+    }],
+    ["resume_check: SessionStart แสดงสถานะการ์ด (doing · failed · ถัดไป) สั้น · ไม่มี evidence/cards = ไม่พูด · ไฟล์พังไม่โยน", [], true, () => {
+      const r = join(tmpdir(), `sqt-card-test5-${process.pid}`), st = join(r, ".claude", "superuser"), ev = join(st, "evidence"), cd = join(st, "cards");
+      mkdirSync(st, { recursive: true });
+      const none = cardStatusNotice(r); mkdirSync(ev, { recursive: true }); mkdirSync(cd, { recursive: true });
+      const card = (id, title, dep) => writeFileSync(join(cd, `${id}.md`), `---\nid: ${id}\ntitle: ${title}\ndepends: ${dep}\n---\nbody\n`);
+      card("T-01", "Login", "[]"); card("T-02", "Logout", "[]"); card("T-03", "Profile", "[]"); card("T-04", "Settings", "[T-01]"); card("T-05", "Later", "[T-03]");
+      const put = (id, o) => writeFileSync(join(ev, `${id}.json`), JSON.stringify({ id, ...o }));
+      put("T-01", { verified: { pass: true } }); put("T-02", { started: {} }); put("T-03", { verified: { pass: false } });
+      writeFileSync(join(ev, "T-09.json"), "{broken"); writeFileSync(join(cd, "T-08.md"), "---\nid");
+      const t = cardStatusNotice(r); rmSync(r, { recursive: true, force: true });
+      return none === "" && /Doing: T-02 Logout/.test(t) && /Failed: T-03 Profile/.test(t) && /Next ready: T-04 Settings/.test(t) && !t.includes("T-05") && /1 done/.test(t) && t.length <= 500 && t.split("\n").length <= 6;
     }],
     ["card_gate: บรรทัด ข้ามการ์ด: ไม่บล็อก · อ้างกลางประโยคยังบล็อก", [], true, () => {
       const r = join(tmpdir(), `sqt-card-test2-${process.pid}`), ev = join(r, ".claude", "superuser", "evidence"); mkdirSync(ev, { recursive: true });
