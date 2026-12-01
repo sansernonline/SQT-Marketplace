@@ -23,49 +23,49 @@ const onTick = (price, tick) => Math.abs(price / tick - Math.round(price / tick)
 const floorTo = (value, step) => Math.floor(value / step + 1e-9) * step;
 
 const num = (v, label, { min = 0, strict = true } = {}) => {
-  if (typeof v !== 'number' || !Number.isFinite(v) || (strict ? v <= min : v < min)) throw new Error(`ช่อง ${label} ต้องเป็นตัวเลข${strict ? 'มากกว่า' : 'ตั้งแต่'} ${min} (ได้ ${JSON.stringify(v)})`);
+  if (typeof v !== 'number' || !Number.isFinite(v) || (strict ? v <= min : v < min)) throw new Error(`field ${label} must be a number ${strict ? 'greater than' : 'at least'} ${min} (got ${JSON.stringify(v)})`);
 };
 
 // Throws a Thai message naming the bad field; returns warnings (list of strings).
 export function validate(input) {
-  if (!input || typeof input !== 'object') throw new Error('ไฟล์ต้องเป็นอ็อบเจกต์ JSON');
+  if (!input || typeof input !== 'object') throw new Error('the file must be a JSON object');
   const type = input.type ?? 'share';
-  if (!['share', 'etf', 'crypto', 'forex'].includes(type)) throw new Error(`ช่อง type ต้องเป็น share, etf, crypto หรือ forex (ได้ ${JSON.stringify(input.type)})`);
+  if (!['share', 'etf', 'crypto', 'forex'].includes(type)) throw new Error(`field type must be share, etf, crypto or forex (got ${JSON.stringify(input.type)})`);
   num(input.capital, 'capital');
   num(input.riskPct, 'riskPct');
   const warnings = [];
   if (input.riskPct > MAX_RISK_PCT) {
     const by = typeof input.riskPctApprovedBy === 'string' ? input.riskPctApprovedBy.trim() : '';
-    if (!by) throw new Error(`riskPct ${input.riskPct}% เกินเพดาน ${MAX_RISK_PCT}% · ลดเป็น ${MAX_RISK_PCT} หรือต่ำกว่า หรือใส่ช่อง riskPctApprovedBy บอกว่าผู้ใช้เขียนค่านี้ไว้ที่ไหน (เช่น "CONTEXT.md 2026-10-28")`);
+    if (!by) throw new Error(`riskPct ${input.riskPct}% is above the ceiling ${MAX_RISK_PCT}% · lower it to ${MAX_RISK_PCT} or less, or add field riskPctApprovedBy saying where the user wrote this value (e.g. "CONTEXT.md 2026-10-28")`);
     warnings.push(`riskPct ${input.riskPct}% เกินเพดาน ${MAX_RISK_PCT}% · ผู้ใช้อนุมัติไว้: ${by}`);
   }
   if (input.gapMultiplier !== undefined) {
     num(input.gapMultiplier, 'gapMultiplier');
-    if (input.gapMultiplier < 1) throw new Error(`ช่อง gapMultiplier ต้องไม่น้อยกว่า 1 (ได้ ${input.gapMultiplier}) · ใช้ 1.5–2 เมื่อราคาอาจกระโดดข้าม stop`);
+    if (input.gapMultiplier < 1) throw new Error(`field gapMultiplier must be at least 1 (got ${input.gapMultiplier}) · use 1.5–2 when the price may jump past the stop`);
   }
   if (input.openRiskPct !== undefined) num(input.openRiskPct, 'openRiskPct', { strict: false });
   if (type === 'forex') {
-    if (input.stopPips === undefined || input.stopPips === null) throw new Error('ไม่มี stop-loss (ช่อง stopPips) · ไม่คำนวณขนาดไม้โดยไม่มี stop');
+    if (input.stopPips === undefined || input.stopPips === null) throw new Error('no stop-loss (field stopPips) · the position size is not calculated without a stop');
     num(input.stopPips, 'stopPips');
     num(input.pipValuePerLot, 'pipValuePerLot');
     num(input.costPerLot ?? 0, 'costPerLot', { strict: false });
     num(input.volumeStep ?? 0.01, 'volumeStep');
     if (input.leverage !== undefined || input.price !== undefined) {
-      num(input.price, 'price (ราคาเข้า ใช้คิด margin)');
-      num(input.leverage, 'leverage (เช่น 100 สำหรับ 1:100)');
+      num(input.price, 'price (entry price, used for margin)');
+      num(input.leverage, 'leverage (e.g. 100 for 1:100)');
       num(input.contractSize ?? STANDARD_CONTRACT, 'contractSize');
     }
     return warnings;
   }
   num(input.entry, 'entry');
-  if (input.stop === undefined || input.stop === null) throw new Error('ไม่มี stop-loss (ช่อง stop) · ไม่คำนวณขนาดไม้โดยไม่มี stop');
+  if (input.stop === undefined || input.stop === null) throw new Error('no stop-loss (field stop) · the position size is not calculated without a stop');
   num(input.stop, 'stop');
-  if (input.stop === input.entry) throw new Error('ช่อง stop เท่ากับ entry · ความเสี่ยงต่อหุ้นเป็น 0 คำนวณไม่ได้');
+  if (input.stop === input.entry) throw new Error('field stop equals entry · risk per share is 0, cannot calculate');
   num(input.costPerShare ?? 0, 'costPerShare', { strict: false });
   if (input.lot !== undefined) num(input.lot, 'lot');
   if (input.maxPositionPct !== undefined) num(input.maxPositionPct, 'maxPositionPct');
   if (input.avgDailyValue !== undefined) num(input.avgDailyValue, 'avgDailyValue');
-  if (type === 'crypto') num(input.lot, 'lot (step ของเหรียญ)');
+  if (type === 'crypto') num(input.lot, 'lot (coin step size)');
   else warnings.push(...checkTicks(input, type));
   return warnings;
 }
@@ -75,7 +75,7 @@ function checkTicks(input, type) {
   for (const field of ['entry', 'stop']) {
     const price = input[field];
     const tick = type === 'etf' ? TICKS.etf : tickFor(price, TICKS.bands);
-    if (!onTick(price, tick)) throw new Error(`ช่อง ${field} ${price} ไม่อยู่บน tick (tick ${tick} บาท) · ปรับเป็นราคาที่หาร ${tick} ลงตัว`);
+    if (!onTick(price, tick)) throw new Error(`field ${field} ${price} is not on a tick (tick ${tick} baht) · change it to a price divisible by ${tick}`);
   }
   return [];
 }
@@ -147,59 +147,59 @@ export function report(input, r) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const near = (a, b) => Math.abs(a - b) < 0.01;
   const throwsWith = (inp, word) => { try { compute(inp); return false; } catch (e) { return e.message.includes(word); } };
   const S = { capital: 100000, riskPct: 1, entry: 48.5, stop: 47.5, costPerShare: 0.19 };
   // SKILL.md worked example: raw 840 -> 800 by risk; concentration caps at 200; real risk 238
   let r = compute({ ...S, maxPositionPct: 100 });
-  t('ตัวอย่าง SKILL ไม่ติดเพดาน = 800', r.size === 800 && r.bound === 'risk' && near(r.rawSize, 840.34));
+  t('SKILL example not hitting the ceiling = 800', r.size === 800 && r.bound === 'risk' && near(r.rawSize, 840.34));
   r = compute(S);
-  t('ตัวอย่าง SKILL เพดาน 10% = 200', r.size === 200 && r.bound === 'concentration' && near(r.realRisk, 238) && near(r.value, 9700));
-  t('งบความเสี่ยง 1,000', near(r.budget, 1000));
+  t('SKILL example with 10% ceiling = 200', r.size === 200 && r.bound === 'concentration' && near(r.realRisk, 238) && near(r.value, 9700));
+  t('risk budget 1,000', near(r.budget, 1000));
   // stop 45.50 -> risk 3.19/share -> raw 313.5 -> 300, still capped at 200
-  t('stop กว้าง 45.50', compute({ ...S, stop: 45.5 }).size === 200 && compute({ ...S, stop: 45.5, maxPositionPct: 100 }).size === 300);
+  t('wide stop 45.50', compute({ ...S, stop: 45.5 }).size === 200 && compute({ ...S, stop: 45.5, maxPositionPct: 100 }).size === 300);
   // liquidity: 5% of 100,000 = 5,000 baht -> 100 shares
-  t('สภาพคล่องจำกัด', compute({ ...S, avgDailyValue: 100000 }).bound === 'liquidity');
+  t('liquidity limits', compute({ ...S, avgDailyValue: 100000 }).bound === 'liquidity');
   r = compute({ ...S, capital: 10000, stop: 30 });
-  t('size 0 เมื่อ stop กว้าง', r.size === 0 && r.bound === null);
+  t('size 0 when the stop is wide', r.size === 0 && r.bound === null);
   // forex SKILL example: 100 / (30 x 10 + 10) = 0.322 -> 0.32 lots, risk 99.2
   r = compute({ type: 'forex', capital: 10000, riskPct: 1, stopPips: 30, pipValuePerLot: 10, costPerLot: 10 });
   t('forex 0.32 lot', near(r.size, 0.32) && near(r.realRisk, 99.2));
   // crypto: 1,000 / 10 = 100 coins by risk; cap 10% of 100,000 = 10,000 / 100 = 100 coins
   r = compute({ type: 'crypto', capital: 100000, riskPct: 1, entry: 100, stop: 90, lot: 1 });
-  t('crypto 100 เหรียญ', r.size === 100);
+  t('crypto 100 coins', r.size === 100);
   // size under 1 coin must print with the step's decimals: step 0.0001, 0.05 coin (10% cap)
   const tiny = { type: 'crypto', capital: 10000, riskPct: 1, entry: 20000, stop: 19980, lot: 0.0001 };
-  t('crypto เศษเหรียญพิมพ์ทศนิยม', report(tiny, compute(tiny)).includes('0.0500 เหรียญ'));
+  t('crypto fractional coins print decimals', report(tiny, compute(tiny)).includes('0.0500 เหรียญ'));
   const fx = { type: 'forex', capital: 10000, riskPct: 1, stopPips: 30, pipValuePerLot: 10, costPerLot: 10 };
-  t('forex พิมพ์ 0.32 lots', report(fx, compute(fx)).includes('0.32 lot'));
-  t('ไม่มี stop error', throwsWith({ ...S, stop: undefined }, 'stop-loss'));
-  t('forex ไม่มี stop error', throwsWith({ type: 'forex', capital: 1000, riskPct: 1, pipValuePerLot: 10 }, 'stopPips'));
+  t('forex prints 0.32 lots', report(fx, compute(fx)).includes('0.32 lot'));
+  t('missing stop error', throwsWith({ ...S, stop: undefined }, 'stop-loss'));
+  t('forex missing stop error', throwsWith({ type: 'forex', capital: 1000, riskPct: 1, pipValuePerLot: 10 }, 'stopPips'));
   // tick 0.10 for 25-50 baht · 0.02 for 5-10 baht (SET from 16 Nov 2569)
-  t('48.30 ลง tick 0.10 ผ่าน', compute({ ...S, entry: 48.3 }).size > 0);
-  t('48.35 ไม่ลง tick หยุด', throwsWith({ ...S, entry: 48.35 }, 'entry'));
-  t('tick stop ผิด', throwsWith({ ...S, stop: 47.45 }, 'stop'));
-  t('48.50 ไม่เตือน', compute(S).warnings.length === 0);
+  t('48.30 is on tick 0.10: passes', compute({ ...S, entry: 48.3 }).size > 0);
+  t('48.35 is off tick: stops', throwsWith({ ...S, entry: 48.35 }, 'entry'));
+  t('stop off tick', throwsWith({ ...S, stop: 47.45 }, 'stop'));
+  t('48.50 gives no warning', compute(S).warnings.length === 0);
   t('ETF tick 0.01', compute({ ...S, type: 'etf', entry: 10.07, stop: 9.97 }).size > 0);
   t('tickFor 9.90 · 400', tickFor(9.9, TICKS.bands) === 0.02 && tickFor(400, TICKS.bands) === 2);
   t('capital NaN', throwsWith({ ...S, capital: NaN }, 'capital'));
-  t('riskPct เป็นข้อความ', throwsWith({ ...S, riskPct: '1' }, 'riskPct'));
+  t('riskPct is text', throwsWith({ ...S, riskPct: '1' }, 'riskPct'));
   t('stop = entry', throwsWith({ ...S, stop: 48.5 }, 'stop'));
-  t('type ผิด', throwsWith({ ...S, type: 'bond' }, 'type'));
-  t('riskPct > 2 ไม่มีผู้อนุมัติ error', throwsWith({ ...S, riskPct: 3 }, 'riskPctApprovedBy'));
-  t('riskPct > 2 มีผู้อนุมัติ เตือน', compute({ ...S, riskPct: 3, riskPctApprovedBy: 'CONTEXT.md 2026-10-28' }).warnings.length === 1);
+  t('bad type', throwsWith({ ...S, type: 'bond' }, 'type'));
+  t('riskPct > 2 without approver error', throwsWith({ ...S, riskPct: 3 }, 'riskPctApprovedBy'));
+  t('riskPct > 2 with approver warns', compute({ ...S, riskPct: 3, riskPctApprovedBy: 'CONTEXT.md 2026-10-28' }).warnings.length === 1);
   t('forex riskPct 50 error', throwsWith({ ...fx, riskPct: 50 }, 'riskPctApprovedBy'));
   // forex-cfd-crypto.md worked example: 0.32 lots x 100,000 x 1.085 / 100 = 347.2
   t('forex margin 347', near(compute({ ...fx, price: 1.085, leverage: 100 }).margin, 347.2));
-  t('forex leverage ไม่มี price error', throwsWith({ ...fx, leverage: 100 }, 'price'));
+  t('forex leverage without price error', throwsWith({ ...fx, leverage: 100 }, 'price'));
   // gap x2 on the SKILL example: real risk 238 -> 476
   t('gapMultiplier 2', near(compute({ ...S, gapMultiplier: 2 }).gapRisk, 476));
   t('gapMultiplier < 1 error', throwsWith({ ...S, gapMultiplier: 0.5 }, 'gapMultiplier'));
   // open risk 5.9% + 0.238% = 6.138% > 6 -> warn; 3% + 0.238% -> no warning
-  t('ความเสี่ยงรวมเกิน 6% เตือน', compute({ ...S, openRiskPct: 5.9 }).warnings.some((w) => w.includes('ความเสี่ยงรวม')));
-  t('ความเสี่ยงรวมไม่เกิน ไม่เตือน', compute({ ...S, openRiskPct: 3 }).warnings.length === 0 && near(compute({ ...S, openRiskPct: 3 }).totalOpenRiskPct, 3.238));
-  console.log(`self-test ${ok}/${ok + bad} ผ่าน`);
+  t('total risk above 6% warns', compute({ ...S, openRiskPct: 5.9 }).warnings.some((w) => w.includes('ความเสี่ยงรวม')));
+  t('total risk within limit: no warning', compute({ ...S, openRiskPct: 3 }).warnings.length === 0 && near(compute({ ...S, openRiskPct: 3 }).totalOpenRiskPct, 3.238));
+  console.log(`self-test ${ok}/${ok + bad} passed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -207,13 +207,13 @@ const args = process.argv.slice(2);
 if (args.includes('--self-test')) selfTest();
 else {
   const file = args.find((a) => !a.startsWith('--'));
-  if (!file) { console.error('ใช้: node size.mjs <ไฟล์.json> [--json] | --self-test'); process.exit(2); }
+  if (!file) { console.error('usage: node size.mjs <file.json> [--json] | --self-test'); process.exit(2); }
   try {
     const input = JSON.parse(readFileSync(file, 'utf8'));
     const r = compute(input);
     console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(input, r));
   } catch (e) {
-    console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+    console.error(`error: ${e instanceof SyntaxError ? `file ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
     process.exit(1);
   }
 }

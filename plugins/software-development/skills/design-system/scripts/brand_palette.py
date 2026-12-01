@@ -1,6 +1,7 @@
-"""สร้างพาเลต 2 โหมด (light · dark) ตามคอลัมน์ของ data/palettes.csv จากสีแบรนด์ที่พบข้ามหลายเว็บ
+"""Build a 2-mode palette (light · dark) with the columns of data/palettes.csv from brand colors found across several sites
 
-ใช้จาก brand_colors.py --palette · สีหลักและ accent เลื่อนเฉดจากของจริงเสมอ เพื่อไม่ให้หน้าตาเหมือนแบรนด์ใดแบรนด์หนึ่ง
+Used from brand_colors.py --palette · the primary and accent hues are always shifted from the real ones, so the result does not look like any one brand
+The notes_th and name_th texts are written into Thai deliverables (DESIGN.md, palettes.csv), so they stay Thai
 """
 import colorsys
 import sys
@@ -10,10 +11,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_data import COLUMNS, TAILWIND_HEX  # noqa: E402
 from design_draft import best_on_primary, color_distance, contrast, luminance, palette_problems, rgb  # noqa: E402
 
-HUE_SHIFT_DEGREES = 8  # เลื่อนเฉดพอให้ไม่ใช่สีของแบรนด์ แต่ยังอยู่ในโทนเดียวกับวงการ
-SAME_COLOR_ACROSS_SITES = 48  # ระยะ RGB ที่ถือว่า 2 เว็บใช้สีเดียวกัน · หลวมกว่าการรวมสีในเว็บเดียว
+HUE_SHIFT_DEGREES = 8  # shift the hue enough to stop it being a brand color, but keep it in the field tone
+SAME_COLOR_ACROSS_SITES = 48  # RGB distance that counts as 2 sites using the same color · looser than merging colors within one site
 MIN_ACCENT_DISTANCE = 60
-MAX_BUTTON_LIGHTNESS = 0.85  # สีอ่อนกว่านี้เป็นพื้นรองของแบรนด์ ไม่ใช่สีปุ่ม · เคยได้ accent ฟ้าจัดจาก #D8DFFD
+MAX_BUTTON_LIGHTNESS = 0.85  # lighter than this is a secondary brand background, not a button color · once got a vivid blue accent from #D8DFFD
 STATUS_HUES = {'success': 140, 'warning': 32, 'danger': 4}
 
 
@@ -22,7 +23,7 @@ def to_hls(hex_color):
 
 
 def to_hex(hue, lightness, saturation):
-    """hue เป็นองศา · ถ้าตรงสีตั้งต้นของ Tailwind ให้ขยับความสว่างนิดเดียวจนพ้น"""
+    """hue is in degrees · if it hits a Tailwind default color, nudge the lightness a little until it clears"""
     while True:
         r, g, b = colorsys.hls_to_rgb((hue % 360) / 360, lightness, saturation)
         value = '#{:02X}{:02X}{:02X}'.format(*(round(c * 255) for c in (r, g, b)))
@@ -32,7 +33,7 @@ def to_hex(hue, lightness, saturation):
 
 
 def shift_until(hue, saturation, lightness, step, is_ok):
-    """เลื่อนความสว่างทีละ step จนผ่าน is_ok · ไม่ผ่านจนสุดช่วงคืนค่าสุดท้าย"""
+    """Move the lightness by step until is_ok passes · if it never passes, return the last value"""
     value = to_hex(hue, lightness, saturation)
     while not is_ok(value) and 0.02 < lightness < 0.98:
         lightness += step
@@ -41,7 +42,7 @@ def shift_until(hue, saturation, lightness, step, is_ok):
 
 
 def common_colors(sites):
-    """สีแบรนด์ที่หลายเว็บใช้ร่วมกัน เรียงตามจำนวนเว็บ แล้วตามน้ำหนักรวม (น้ำหนักต่อเว็บถูกทำให้รวมเป็น 1)"""
+    """Brand colors shared by several sites, sorted by number of sites then by total weight (the weight per site is normalised to sum to 1)"""
     groups = []
     for site in sites:
         total = sum(c['weight'] for c in site['brand']) or 1
@@ -90,17 +91,17 @@ def dark_row(hue, saturation, accent_hue, accent_saturation):
 
 
 def build_palette(palette_id, sites, fetched_on):
-    """คืน (แถว light, แถว dark) ตามคอลัมน์ palettes.csv · ไม่มีสีแบรนด์เลยหรือพาเลตไม่ผ่าน → SystemExit"""
+    """Return (light row, dark row) with the palettes.csv columns · no brand colors at all, or a palette that fails → SystemExit"""
     usable = [s for s in sites if s['brand']]
     if not usable:
-        raise SystemExit('ไม่มีเว็บที่ดึงสีแบรนด์ได้ จึงสร้างพาเลตไม่ได้ · ลองเว็บอื่นในวงการ หรือถอดสีจากงานต้นแบบแล้วส่งด้วย design_draft.py --palette')
+        raise SystemExit('No site gave brand colors, so no palette can be built · try other sites in the field, or take colors from a reference work and pass them with design_draft.py --palette')
     primary, accent = pick_primary_and_accent(common_colors(usable))
     hue, _, saturation = to_hls(primary['hex'])
     hue_degrees = hue * 360 + HUE_SHIFT_DEGREES
     if accent:
         accent_hue, _, accent_saturation = to_hls(accent['hex'])
         accent_degrees = accent_hue * 360 + HUE_SHIFT_DEGREES
-    else:  # ทุกเว็บใช้โทนเดียว → accent เป็นสีตรงข้ามค่อนข้างสงบ
+    else:  # every site uses one tone → the accent is a fairly calm opposite color
         accent_degrees, accent_saturation = hue_degrees + 150, 0.5
     saturation, accent_saturation = min(max(saturation, 0.35), 0.8), min(max(accent_saturation, 0.35), 0.8)
     hosts = ' '.join(s['host'] for s in usable)
@@ -125,12 +126,12 @@ def shift_hue(hex_color, degrees):
     return to_hex(hue * 360 + degrees, lightness, saturation)
 
 
-MAX_REFIT = 0.10  # ปรับความสว่างได้ไม่เกินนี้ ไกลกว่านี้ถือว่าสีเพี้ยนจากต้นแบบ ให้พาเลตถูกตัดตามเดิม
+MAX_REFIT = 0.10  # lightness may change by at most this · further than that the color has drifted from the reference, so the palette is dropped as before
 NEEDED_CONTRAST = {'text': 4.5, 'text_muted': 4.5, 'primary': 3.0}
 
 
 def refit_after_shift(roles):
-    """เลื่อนเฉดทำให้ความสว่างที่ตามนุษย์เห็นเปลี่ยน · สีที่ contrast ตกต่ำกว่าเกณฑ์ → ปรับความสว่างทีละ 1% (ห่างจากพื้นขึ้น) จนผ่าน"""
+    """Shifting hue changes the lightness the human eye sees · a color whose contrast falls below the threshold → adjust lightness by 1% at a time (away from the background) until it passes"""
     grounds = [roles['bg'], roles['surface']]
     away = -0.01 if luminance(roles['bg']) > 0.5 else 0.01
     fixed = dict(roles)
@@ -145,10 +146,10 @@ def refit_after_shift(roles):
 
 
 def palette_from_roles(palette_id, roles, fetched_on, reference_shift=None):
-    """สี 8 หน้าที่ (bg surface text text_muted primary secondary accent border) ที่ถอดจากงานจริง → (light, dark)
-    light ใช้สีที่ให้มาตรง ๆ · on_primary และสีสถานะคิดให้ผ่าน contrast · dark คิดจากเฉดของ primary และ accent
-    secondary ไม่มีช่องในตาราง จึงบันทึกใน notes_th
-    reference_shift: None = สีของผู้ใช้เอง · จำนวนองศา = สีแบรนด์ของต้นแบบคนอื่น เลื่อนเฉดทุกสีตามนั้นก่อนใช้"""
+    """8 roles (bg surface text text_muted primary secondary accent border) taken from a real work → (light, dark)
+    light uses the given colors as they are · on_primary and the status colors are computed to pass contrast · dark is computed from the hues of primary and accent
+    secondary has no column in the table, so it is recorded in notes_th
+    reference_shift: None = the user's own colors · degrees = brand colors of someone else's reference, every color's hue is shifted by that amount before use"""
     if reference_shift:
         roles = {r: shift_hue(c, reference_shift) for r, c in roles.items()}
         roles = refit_after_shift(roles)
@@ -173,14 +174,14 @@ def palette_from_roles(palette_id, roles, fetched_on, reference_shift=None):
 
 
 def self_test():
-    """python brand_palette.py --self-test · ตรวจ common_colors กับ palette_from_roles (build_palette มี test ใน brand_colors.py)"""
+    """python brand_palette.py --self-test · checks common_colors and palette_from_roles (build_palette is tested in brand_colors.py)"""
     sites = [{'host': 'a.test', 'brand': [{'hex': '#B5462A', 'weight': 5}, {'hex': '#0E7C86', 'weight': 2}]},
              {'host': 'b.test', 'brand': [{'hex': '#B8482C', 'weight': 3}]}]
     groups = common_colors(sites)
-    assert groups[0]['hosts'] == ['a.test', 'b.test'] and groups[0]['hex'] == '#B5462A', groups   # สีใกล้กันรวมเป็นกลุ่มเดียว
+    assert groups[0]['hosts'] == ['a.test', 'b.test'] and groups[0]['hex'] == '#B5462A', groups   # close colors merge into one group
     primary, accent = pick_primary_and_accent(groups)
     assert accent and accent['hex'] == '#0E7C86', accent
-    assert common_colors([{'host': 'x', 'brand': [{'hex': '#D8DFFD', 'weight': 5}]}]) == []        # สีอ่อนไม่ใช่สีปุ่ม
+    assert common_colors([{'host': 'x', 'brand': [{'hex': '#D8DFFD', 'weight': 5}]}]) == []        # a light color is not a button color
     roles = {'bg': '#FAF7F2', 'surface': '#FFFFFF', 'text': '#2B1D18', 'text_muted': '#6B5A52',
              'primary': '#B5462A', 'secondary': '#E8B04B', 'accent': '#0E7C86', 'border': '#E6DDD3'}
     light, dark = palette_from_roles('roles-test', roles, '2026-10-28')
@@ -188,10 +189,10 @@ def self_test():
     assert not palette_problems({'light': light, 'dark': dark})
     assert contrast(light['on_primary'], light['primary']) >= 4.5 and contrast(dark['text'], dark['bg']) >= 7
     assert '#E8B04B' in light['notes_th'] and '2026-10-28' in light['notes_th']
-    low = dict(roles, text_muted='#DDDDDD')                    # text_muted อ่านไม่ออกบนพื้น → ต้องไม่ผ่านเงียบ ๆ
+    low = dict(roles, text_muted='#DDDDDD')                    # text_muted unreadable on the background → must not pass silently
     try:
         palette_from_roles('bad', low, '2026-10-28')
-        raise AssertionError('พาเลตที่ contrast ต่ำต้องถูกปฏิเสธ')
+        raise AssertionError('a palette with low contrast must be rejected')
     except SystemExit as stop:
         assert 'ไม่ผ่าน' in str(stop)
     print('self-test ok')
@@ -201,4 +202,4 @@ if __name__ == '__main__':
     if sys.argv[1:] == ['--self-test']:
         self_test()
     else:
-        print('ใช้: python brand_palette.py --self-test (ไฟล์นี้ถูกเรียกจาก brand_colors.py --palette)')
+        print('Usage: python brand_palette.py --self-test (this file is called from brand_colors.py --palette)')

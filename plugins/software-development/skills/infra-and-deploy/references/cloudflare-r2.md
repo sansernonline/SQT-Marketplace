@@ -16,7 +16,7 @@
 
 R2 facts come from the official docs read on 2026-11-05. Anything not yet read carries the label `(ยังไม่ได้ตรวจ)` (not yet checked).
 
-> **One rule:** the bucket stays private until the user says to open it, and the app holds only a token that can read and write its own bucket. Before you create anything that costs money, make anything public, or delete something that exists, pass the gate in the section "Money and things outside the machine (เงินและของนอกเครื่อง)".
+> **One rule:** the bucket stays private until the user says to open it, and the app holds only a token that can read and write its own bucket. Before you create anything that costs money, make anything public, or delete something that exists, pass the gate in the section "Money and things outside the machine".
 
 > Read from `infra-and-deploy` when the user picks Cloudflare R2. Sections below keep their own numbering.
 

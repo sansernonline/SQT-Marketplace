@@ -17,10 +17,10 @@ const DEFAULT_BAND_POINTS = 5;
 const DEFAULT_MAX_MONTHS = 12;
 
 const num = (v, label, min = 0, strict = false) => {
-  if (typeof v !== 'number' || !Number.isFinite(v) || (strict ? v <= min : v < min)) throw new Error(`ช่อง ${label} ต้องเป็นตัวเลข${strict ? 'มากกว่า' : 'ตั้งแต่'} ${min} (ได้ ${JSON.stringify(v)})`);
+  if (typeof v !== 'number' || !Number.isFinite(v) || (strict ? v <= min : v < min)) throw new Error(`field ${label} must be a number ${strict ? 'greater than' : 'at least'} ${min} (got ${JSON.stringify(v)})`);
 };
 const list = (v, label) => {
-  if (!Array.isArray(v) || v.length === 0) throw new Error(`ช่อง ${label} ต้องเป็นรายการอย่างน้อย 1 แถว`);
+  if (!Array.isArray(v) || v.length === 0) throw new Error(`field ${label} must be a list with at least 1 row`);
   return v;
 };
 const opt = (v, def) => (v === undefined ? def : v);
@@ -39,24 +39,24 @@ export function snapshot(input) {
       value = h.shares * h.price;
       if (h.value !== undefined && Math.abs(h.value - value) > Math.max(1, value * 0.005)) warnings.push(`${n}: value ${h.value} ไม่ตรงกับ shares × price ${value} · ใช้ shares × price · ลบช่องที่ไม่แน่ใจออกหรือแก้ให้ตรงกัน`);
     } else if (h.value !== undefined) value = h.value;
-    else throw new Error(`ช่อง ${L('value')} หายไป · ใส่ value หรือ shares + price`);
+    else throw new Error(`field ${L('value')} is missing · give value, or shares + price`);
     if (h.avgCost !== undefined) {
       num(h.avgCost, L('avgCost'));
-      if (h.shares === undefined) throw new Error(`ช่อง ${L('shares')} หายไป · avgCost ต้องมี shares ด้วย`);
+      if (h.shares === undefined) throw new Error(`field ${L('shares')} is missing · avgCost needs shares too`);
       cost = h.avgCost * h.shares;
     }
     return { name: n, value, cost, pl: cost === null ? null : value - cost, plPct: cost ? pct(value - cost, cost) : null };
   });
   const total = rows.reduce((s, r) => s + r.value, 0);
-  if (total <= 0) throw new Error('มูลค่ารวมเป็น 0 · ตรวจช่อง value / shares / price');
+  if (total <= 0) throw new Error('total value is 0 · check fields value / shares / price');
   rows.forEach((r) => { r.weight = pct(r.value, total); });
   const out = { total, pl: rows.reduce((s, r) => s + (r.pl ?? 0), 0), rows, ret: null, warnings };
   if (input.startValue !== undefined) {
     num(input.startValue, 'startValue', 0, true);
     const dep = opt(input.netDeposits, 0);
-    if (typeof dep !== 'number' || !Number.isFinite(dep)) throw new Error(`ช่อง netDeposits ต้องเป็นตัวเลข (ถอนออกใส่ติดลบ) (ได้ ${JSON.stringify(dep)})`);
+    if (typeof dep !== 'number' || !Number.isFinite(dep)) throw new Error(`field netDeposits must be a number (negative for withdrawals) (got ${JSON.stringify(dep)})`);
     const base = input.startValue + dep * 0.5; // deposits assumed mid-period (Modified Dietz shortcut)
-    if (base <= 0) throw new Error('startValue + netDeposits × 0.5 ต้องมากกว่า 0 · ถอนเกินมูลค่าต้นงวด ตรวจตัวเลข');
+    if (base <= 0) throw new Error('startValue + netDeposits × 0.5 must be greater than 0 · withdrawals exceed the starting value, check the numbers');
     out.ret = pct(total - input.startValue - dep, base);
   }
   return out;
@@ -71,14 +71,14 @@ export function attribution(input) {
     const L = (f) => `holdings[${i}].${f} (${n})`;
     num(h.startValue, L('startValue')); num(h.endValue, L('endValue'));
     const dep = opt(h.deposits, 0), div = opt(h.dividends, 0);
-    if (typeof dep !== 'number' || !Number.isFinite(dep)) throw new Error(`ช่อง ${L('deposits')} ต้องเป็นตัวเลข (ขายออกใส่ติดลบ) (ได้ ${JSON.stringify(dep)})`);
+    if (typeof dep !== 'number' || !Number.isFinite(dep)) throw new Error(`field ${L('deposits')} must be a number (negative for sales) (got ${JSON.stringify(dep)})`);
     num(div, L('dividends'));
     const price = h.endValue - h.startValue - dep; // market move only: new money is not a gain
     return { name: n, startValue: h.startValue, deposits: dep, endValue: h.endValue, price, dividends: div, gain: price + div };
   });
   const start = rows.reduce((s, r) => s + r.startValue, 0), dep = rows.reduce((s, r) => s + r.deposits, 0);
   const base = start + dep * 0.5; // same mid-period shortcut as snapshot
-  if (base <= 0) throw new Error('มูลค่าต้นงวดรวม + เงินเข้าครึ่งหนึ่งต้องมากกว่า 0 · ตรวจ startValue และ deposits');
+  if (base <= 0) throw new Error('total starting value + half of the deposits must be greater than 0 · check startValue and deposits');
   const gain = rows.reduce((s, r) => s + r.gain, 0);
   const moved = rows.reduce((s, r) => s + Math.abs(r.gain), 0);
   rows.forEach((r) => { r.contributionPct = pct(r.gain, base); r.sharePct = moved > 0 ? pct(Math.abs(r.gain), moved) : null; });
@@ -89,18 +89,18 @@ export function attribution(input) {
 // --- drift: deviation from target and months for DCA to close the gap --------------------
 export function drift(input) {
   const h = input?.holdings, t = input?.target;
-  if (!h || typeof h !== 'object' || !t || typeof t !== 'object') throw new Error('ต้องมีช่อง holdings และ target เป็นอ็อบเจกต์ {ชื่อ: ตัวเลข}');
+  if (!h || typeof h !== 'object' || !t || typeof t !== 'object') throw new Error('fields holdings and target are required, each an object {name: number}');
   const names = Object.keys(t);
-  if (names.length < 2) throw new Error('ช่อง target ต้องมีอย่างน้อย 2 สินทรัพย์');
-  for (const k of Object.keys(h)) if (!(k in t)) throw new Error(`holdings มี "${k}" แต่ target ไม่มี · ใส่ target ของ ${k} (0 ได้)`);
+  if (names.length < 2) throw new Error('field target must have at least 2 assets');
+  for (const k of Object.keys(h)) if (!(k in t)) throw new Error(`holdings has "${k}" but target does not · add a target for ${k} (0 is allowed)`);
   names.forEach((k) => { num(t[k], `target.${k}`); num(opt(h[k], 0), `holdings.${k}`); });
   const tSum = names.reduce((s, k) => s + t[k], 0);
-  if (Math.abs(tSum - 100) > 0.01) throw new Error(`ช่อง target รวมได้ ${tSum} ต้องรวม 100 (หน่วยเป็น %)`);
+  if (Math.abs(tSum - 100) > 0.01) throw new Error(`field target sums to ${tSum} but must sum to 100 (unit is %)`);
   const dca = opt(input.monthlyDca, 0); num(dca, 'monthlyDca');
   const band = opt(input.bandPoints, DEFAULT_BAND_POINTS); num(band, 'bandPoints');
   const maxMonths = opt(input.maxMonths, DEFAULT_MAX_MONTHS); num(maxMonths, 'maxMonths');
   const total = names.reduce((s, k) => s + opt(h[k], 0), 0);
-  if (total <= 0) throw new Error('มูลค่ารวมใน holdings เป็น 0');
+  if (total <= 0) throw new Error('total value in holdings is 0');
   const rows = names.map((k) => {
     const value = opt(h[k], 0), share = t[k] / 100, targetBaht = share * total, gap = targetBaht - value;
     // months = gap ÷ (DCA × (1 − target share)), all new money into this line; null = DCA alone never closes it
@@ -126,9 +126,9 @@ export function dividend(input) {
     let wht;
     if (h.withholdingPct !== undefined) { num(h.withholdingPct, L('withholdingPct')); wht = h.withholdingPct; }
     else if (src === 'thai-listed' || src === 'thai-fund') wht = DIVIDEND_WHT_PCT;
-    else if (src === 'foreign') throw new Error(`ช่อง ${L('withholdingPct')} หายไป · ปันผลต่างประเทศหักตามประเทศ ใส่อัตราที่ตรวจแล้ว ไม่รู้ให้เขียน (รอยืนยัน) แล้วเว้นแถวนี้`);
-    else throw new Error(`ช่อง ${L('source')} ต้องเป็น thai-listed · thai-fund · foreign (ได้ ${JSON.stringify(src)})`);
-    if (wht > 100) throw new Error(`ช่อง ${L('withholdingPct')} เกิน 100`);
+    else if (src === 'foreign') throw new Error(`field ${L('withholdingPct')} is missing · foreign dividend withholding depends on the country · give a checked rate; if unknown, write (รอยืนยัน) and leave this row out`);
+    else throw new Error(`field ${L('source')} must be thai-listed · thai-fund · foreign (got ${JSON.stringify(src)})`);
+    if (wht > 100) throw new Error(`field ${L('withholdingPct')} is above 100`);
     const gross = h.dps * h.shares, tax = (gross * wht) / 100;
     const r = { symbol: n, status: opt(h.status, 'declared'), gross, withheldPct: wht, tax, net: gross - tax, trailingYield: null, yieldOnCost: null };
     if (h.dps12m !== undefined && h.price !== undefined) { num(h.dps12m, L('dps12m')); num(h.price, L('price'), 0, true); r.trailingYield = pct(h.dps12m, h.price); }
@@ -146,7 +146,7 @@ export function afterTax(input) {
     const L = (f) => `options[${i}].${f} (${n})`;
     num(o.amount, L('amount'), 0, true); num(o.ratePct, L('ratePct')); num(o.years, L('years'), 0, true);
     const wht = opt(o.withholdingPct, INTEREST_WHT_PCT); num(wht, L('withholdingPct'));
-    if (wht > 100) throw new Error(`ช่อง ${L('withholdingPct')} เกิน 100`);
+    if (wht > 100) throw new Error(`field ${L('withholdingPct')} is above 100`);
     // amount × rate × (1 − 0.15) × years
     const gross = o.amount * (o.ratePct / 100) * o.years, tax = (gross * wht) / 100;
     return { name: n, amount: o.amount, ratePct: o.ratePct, years: o.years, withheldPct: wht, gross, tax, net: gross - tax, netRatePct: o.ratePct * (1 - wht / 100) };
@@ -157,12 +157,12 @@ export function afterTax(input) {
 // --- fee: fee drag, amount × (1 + return − TER)^years -------------------------------------
 export function fee(input) {
   num(input?.amount, 'amount', 0, true); num(input.years, 'years', 0, true);
-  if (typeof input.grossReturnPct !== 'number' || !Number.isFinite(input.grossReturnPct)) throw new Error(`ช่อง grossReturnPct ต้องเป็นตัวเลข % ต่อปีก่อนหักค่าธรรมเนียม (ได้ ${JSON.stringify(input.grossReturnPct)})`);
+  if (typeof input.grossReturnPct !== 'number' || !Number.isFinite(input.grossReturnPct)) throw new Error(`field grossReturnPct must be a number, % per year before fees (got ${JSON.stringify(input.grossReturnPct)})`);
   const rows = list(input.funds, 'funds').map((f, i) => {
     const n = f?.name ?? `กองที่ ${i + 1}`;
     num(f.terPct, `funds[${i}].terPct (${n})`);
     const net = input.grossReturnPct - f.terPct;
-    if (net <= -100) throw new Error(`funds[${i}] (${n}): ผลตอบแทนหลังหักค่าธรรมเนียม ${net}% ต่ำกว่า −100% · ตรวจ terPct`);
+    if (net <= -100) throw new Error(`funds[${i}] (${n}): return after fees ${net}% is below −100% · check terPct`);
     return { name: n, terPct: f.terPct, netReturnPct: net, value: input.amount * (1 + net / 100) ** input.years };
   });
   const best = Math.max(...rows.map((r) => r.value));
@@ -223,7 +223,7 @@ export function report(cmd, r) {
 // --- self-test: worked examples in each SKILL.md + edge cases -------------------------------
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const near = (a, x, tol = 0.01) => Math.abs(a - x) < tol;
   const throwsWith = (fn, inp, word) => { try { fn(inp); return false; } catch (e) { return e.message.includes(word); } };
 
@@ -232,18 +232,18 @@ function selfTest() {
     { name: 'ABC', shares: 2000, avgCost: 42, price: 49 }, { name: 'DEF', shares: 1000, avgCost: 60, price: 45 },
     { name: 'SET50 index fund', shares: 4000, avgCost: 11.5, price: 12.25 }, { name: 'Money market fund', value: 78000 }, { name: 'Cash at broker', value: 30000 }] };
   let r = snapshot(snap);
-  t('snapshot รวม 300,000', near(r.total, 300000));
+  t('snapshot total 300,000', near(r.total, 300000));
   t('snapshot P/L +2,000', near(r.pl, 2000));
   t('snapshot ABC 32.7%', r.rows[0].weight.toFixed(1) === '32.7' && r.rows[0].plPct.toFixed(1) === '16.7');
   t('snapshot DEF −25%', near(r.rows[1].plPct, -25));
-  t('snapshot ผลตอบแทน +1.7%', r.ret.toFixed(1) === '1.7');
-  t('snapshot ไม่มี startValue ไม่คิดผลตอบแทน', snapshot({ holdings: [{ name: 'A', value: 1 }] }).ret === null);
-  t('snapshot ถอนเงินติดลบได้', near(snapshot({ startValue: 100, netDeposits: -20, holdings: [{ name: 'A', value: 90 }] }).ret, 10 / 90 * 100));
+  t('snapshot return +1.7%', r.ret.toFixed(1) === '1.7');
+  t('snapshot without startValue gives no return', snapshot({ holdings: [{ name: 'A', value: 1 }] }).ret === null);
+  t('snapshot allows negative deposits', near(snapshot({ startValue: 100, netDeposits: -20, holdings: [{ name: 'A', value: 90 }] }).ret, 10 / 90 * 100));
   const mis = snapshot({ holdings: [{ name: 'A', shares: 100, price: 10, value: 5000 }, { name: 'B', shares: 100, price: 10, value: 1000 }] });
-  t('value ไม่ตรง shares×price เตือน 1 ครั้ง (ตรงกันไม่เตือน)', mis.warnings.length === 1 && mis.warnings[0].startsWith('A:') && report('snapshot', mis).includes('คำเตือน') && snap && r.warnings.length === 0);
-  t('snapshot มูลค่ารวม 0 error', throwsWith(snapshot, { holdings: [{ name: 'A', value: 0 }] }, 'มูลค่ารวม'));
-  t('snapshot shares ติดลบ error', throwsWith(snapshot, { holdings: [{ name: 'A', shares: -1, price: 10 }] }, 'shares'));
-  t('snapshot ไม่มี value error', throwsWith(snapshot, { holdings: [{ name: 'A' }] }, 'value'));
+  t('value differs from shares×price: 1 warning (no warning when equal)', mis.warnings.length === 1 && mis.warnings[0].startsWith('A:') && report('snapshot', mis).includes('คำเตือน') && snap && r.warnings.length === 0);
+  t('snapshot total value 0 error', throwsWith(snapshot, { holdings: [{ name: 'A', value: 0 }] }, 'total value'));
+  t('snapshot negative shares error', throwsWith(snapshot, { holdings: [{ name: 'A', shares: -1, price: 10 }] }, 'shares'));
+  t('snapshot missing value error', throwsWith(snapshot, { holdings: [{ name: 'A' }] }, 'value'));
   t('snapshot startValue 0 error', throwsWith(snapshot, { startValue: 0, holdings: [{ name: 'A', value: 1 }] }, 'startValue'));
 
   // attribution set 1 (hand-worked, examples/attribution.json): ABC +8,000 price +1,440 dividend = +9,440 · DEF −5,000
@@ -253,57 +253,57 @@ function selfTest() {
     { name: 'SET50 index fund', startValue: 39000, deposits: 10000, endValue: 49000 }, { name: 'Money market fund', startValue: 77800, endValue: 78000 },
     { name: 'Cash at broker', startValue: 30000, endValue: 30000 }] };
   r = attribution(att);
-  t('attribution ABC +9,440 DEF −5,000 กอง 0', near(r.rows[0].gain, 9440) && near(r.rows[1].gain, -5000) && near(r.rows[2].gain, 0) && near(r.rows[2].price, 0));
-  t('attribution รวม +4,640 ผลตอบแทน 1.59%', near(r.gain, 4640) && near(r.returnPct, 4640 / 291800 * 100, 1e-9) && r.returnPct.toFixed(2) === '1.59');
-  t('attribution ABC 64.5% ของการขยับ ถูกเรียกชื่อ', r.rows[0].sharePct.toFixed(1) === '64.5' && r.oneName === 'ABC');
-  t('attribution ส่วนต่อผลตอบแทนรวมกันเท่าผลตอบแทนพอร์ต', near(r.rows.reduce((s, x) => s + x.contributionPct, 0), r.returnPct, 1e-9));
+  t('attribution ABC +9,440 DEF −5,000 pile 0', near(r.rows[0].gain, 9440) && near(r.rows[1].gain, -5000) && near(r.rows[2].gain, 0) && near(r.rows[2].price, 0));
+  t('attribution total +4,640 return 1.59%', near(r.gain, 4640) && near(r.returnPct, 4640 / 291800 * 100, 1e-9) && r.returnPct.toFixed(2) === '1.59');
+  t('attribution ABC 64.5% of the move is named', r.rows[0].sharePct.toFixed(1) === '64.5' && r.oneName === 'ABC');
+  t('attribution contributions add up to the portfolio return', near(r.rows.reduce((s, x) => s + x.contributionPct, 0), r.returnPct, 1e-9));
   // set 2 (hand-worked): A 100 → 110 · B 100 → 95 with 5 dividend = 0 · total +10 on 200 = 5% · A is all of the movement
   r = attribution({ holdings: [{ name: 'A', startValue: 100, endValue: 110 }, { name: 'B', startValue: 100, endValue: 95, dividends: 5 }] });
-  t('attribution ชุด 2: 5% · A 100%', near(r.returnPct, 5) && near(r.rows[0].sharePct, 100) && near(r.rows[1].gain, 0) && r.oneName === 'A');
-  t('attribution ไม่มีอะไรขยับ ไม่เรียกชื่อ', attribution({ holdings: [{ name: 'A', startValue: 1, endValue: 1 }] }).oneName === null);
-  t('attribution ไม่มี endValue error', throwsWith(attribution, { holdings: [{ name: 'A', startValue: 1 }] }, 'endValue'));
-  t('attribution ปันผลติดลบ error', throwsWith(attribution, { holdings: [{ name: 'A', startValue: 1, endValue: 1, dividends: -1 }] }, 'dividends'));
+  t('attribution set 2: 5% · A 100%', near(r.returnPct, 5) && near(r.rows[0].sharePct, 100) && near(r.rows[1].gain, 0) && r.oneName === 'A');
+  t('attribution nothing moved: no name called', attribution({ holdings: [{ name: 'A', startValue: 1, endValue: 1 }] }).oneName === null);
+  t('attribution missing endValue error', throwsWith(attribution, { holdings: [{ name: 'A', startValue: 1 }] }, 'endValue'));
+  t('attribution negative dividends error', throwsWith(attribution, { holdings: [{ name: 'A', startValue: 1, endValue: 1, dividends: -1 }] }, 'dividends'));
 
   // rebalance-and-dca worked example: deviation 10.9 · 20 months > 12 · DCA 20,000 → 10 months
   const dr = { holdings: { Equity: 780000, Bonds: 320000 }, target: { Equity: 60, Bonds: 40 }, monthlyDca: 10000 };
   r = drift(dr);
-  t('drift ส่วนเบี่ยง 10.9', r.rows[0].deviation.toFixed(1) === '10.9' && r.rows[1].deviation.toFixed(1) === '-10.9');
-  t('drift ช่อง 120,000', near(r.rows[1].gap, 120000) && near(r.rows[0].gap, -120000));
-  t('drift 20 เดือน เกิน N', r.months === 20 && r.closeWith === 'Bonds' && r.verdict === 'offer-switch');
+  t('drift deviation 10.9', r.rows[0].deviation.toFixed(1) === '10.9' && r.rows[1].deviation.toFixed(1) === '-10.9');
+  t('drift gap 120,000', near(r.rows[1].gap, 120000) && near(r.rows[0].gap, -120000));
+  t('drift 20 months exceeds N', r.months === 20 && r.closeWith === 'Bonds' && r.verdict === 'offer-switch');
   r = drift({ ...dr, monthlyDca: 20000 });
-  t('drift DCA 20,000 = 10 เดือน', r.months === 10 && r.verdict === 'dca');
-  t('drift ในกรอบ', drift({ ...dr, holdings: { Equity: 640000, Bonds: 460000 } }).verdict === 'within-band');
-  t('drift DCA 0 ปิดไม่ได้', drift({ ...dr, monthlyDca: 0 }).months === null);
-  t('drift target ไม่ครบ 100 error', throwsWith(drift, { ...dr, target: { Equity: 60, Bonds: 30 } }, 'รวม 100'));
-  t('drift DCA ติดลบ error', throwsWith(drift, { ...dr, monthlyDca: -1 }, 'monthlyDca'));
-  t('drift ชื่อไม่ตรง error', throwsWith(drift, { ...dr, holdings: { Equity: 1, Gold: 1 } }, 'Gold'));
+  t('drift DCA 20,000 = 10 months', r.months === 10 && r.verdict === 'dca');
+  t('drift within band', drift({ ...dr, holdings: { Equity: 640000, Bonds: 460000 } }).verdict === 'within-band');
+  t('drift DCA 0 cannot close the gap', drift({ ...dr, monthlyDca: 0 }).months === null);
+  t('drift target not summing to 100 error', throwsWith(drift, { ...dr, target: { Equity: 60, Bonds: 30 } }, 'must sum to 100'));
+  t('drift negative DCA error', throwsWith(drift, { ...dr, monthlyDca: -1 }, 'monthlyDca'));
+  t('drift mismatched names error', throwsWith(drift, { ...dr, holdings: { Equity: 1, Gold: 1 } }, 'Gold'));
 
   // dividend-tracker worked example: 2,000 × 0.80 = 1,600 · 160 · 1,440 · trailing 4.5%
   r = dividend({ holdings: [{ symbol: 'ABC', shares: 2000, dps: 0.8, price: 40, dps12m: 1.8 }] });
   t('dividend 1,600/160/1,440', near(r.gross, 1600) && near(r.tax, 160) && near(r.net, 1440));
   t('dividend yield 4.5%', near(r.rows[0].trailingYield, 4.5));
-  t('dividend 0 หุ้น = 0', dividend({ holdings: [{ symbol: 'X', shares: 0, dps: 1 }] }).net === 0);
-  t('dividend ต่างประเทศไม่ใส่อัตรา error', throwsWith(dividend, { holdings: [{ symbol: 'X', shares: 1, dps: 1, source: 'foreign' }] }, 'withholdingPct'));
-  t('dividend dps ติดลบ error', throwsWith(dividend, { holdings: [{ symbol: 'X', shares: 1, dps: -1 }] }, 'dps'));
-  t('dividend ประมาณการติดป้าย', dividend({ holdings: [{ symbol: 'X', shares: 1, dps: 1, status: 'estimated' }] }).hasEstimates);
+  t('dividend 0 shares = 0', dividend({ holdings: [{ symbol: 'X', shares: 0, dps: 1 }] }).net === 0);
+  t('dividend foreign without rate error', throwsWith(dividend, { holdings: [{ symbol: 'X', shares: 1, dps: 1, source: 'foreign' }] }, 'withholdingPct'));
+  t('dividend negative dps error', throwsWith(dividend, { holdings: [{ symbol: 'X', shares: 1, dps: -1 }] }, 'dps'));
+  t('dividend estimate is labelled', dividend({ holdings: [{ symbol: 'X', shares: 1, dps: 1, status: 'estimated' }] }).hasEstimates);
 
   // bonds-and-deposits formula: amount × rate × (1 − 0.15) × years · 500,000 at 1.80% for 3 years (the ออมพลัส example rate)
   r = afterTax({ options: [{ name: 'savings bond 3y', amount: 500000, ratePct: 1.8, years: 3 }] });
   t('afterTax 22,950', near(r.rows[0].net, 22950) && near(r.rows[0].tax, 4050) && near(r.rows[0].netRatePct, 1.53));
-  t('afterTax อัตรา 0 = 0', afterTax({ options: [{ amount: 1, ratePct: 0, years: 1 }] }).rows[0].net === 0);
-  t('afterTax เงินต้น 0 error', throwsWith(afterTax, { options: [{ amount: 0, ratePct: 1, years: 1 }] }, 'amount'));
-  t('afterTax อัตราติดลบ error', throwsWith(afterTax, { options: [{ amount: 1, ratePct: -1, years: 1 }] }, 'ratePct'));
+  t('afterTax rate 0 = 0', afterTax({ options: [{ amount: 1, ratePct: 0, years: 1 }] }).rows[0].net === 0);
+  t('afterTax principal 0 error', throwsWith(afterTax, { options: [{ amount: 0, ratePct: 1, years: 1 }] }, 'amount'));
+  t('afterTax negative rate error', throwsWith(afterTax, { options: [{ amount: 1, ratePct: -1, years: 1 }] }, 'ratePct'));
 
   // mutual-fund-picker fee drag: 100,000 · 25 years · 7% → ≈506,000 / ≈355,000 · gap ≈151,000 (≈30%)
   r = fee({ amount: 100000, years: 25, grossReturnPct: 7, funds: [{ name: 'Index', terPct: 0.3 }, { name: 'Active', terPct: 1.8 }] });
   t('fee 506,000', Math.round(r.rows[0].value / 1000) === 506);
   t('fee 355,000', Math.round(r.rows[1].value / 1000) === 355);
-  t('fee ต่าง ≈151,000 ≈30%', Math.round(r.rows[1].lostVsBest / 1000) === 151 && Math.round(r.rows[1].lostPctOfBest) === 30);
-  t('fee TER 0 = ทบต้นเต็ม', near(fee({ amount: 100, years: 1, grossReturnPct: 10, funds: [{ terPct: 0 }] }).rows[0].value, 110));
-  t('fee TER ติดลบ error', throwsWith(fee, { amount: 1, years: 1, grossReturnPct: 7, funds: [{ name: 'X', terPct: -1 }] }, 'terPct'));
+  t('fee difference ≈151,000 ≈30%', Math.round(r.rows[1].lostVsBest / 1000) === 151 && Math.round(r.rows[1].lostPctOfBest) === 30);
+  t('fee TER 0 = full compounding', near(fee({ amount: 100, years: 1, grossReturnPct: 10, funds: [{ terPct: 0 }] }).rows[0].value, 110));
+  t('fee negative TER error', throwsWith(fee, { amount: 1, years: 1, grossReturnPct: 7, funds: [{ name: 'X', terPct: -1 }] }, 'terPct'));
   t('fee years 0 error', throwsWith(fee, { amount: 1, years: 0, grossReturnPct: 7, funds: [{ terPct: 1 }] }, 'years'));
 
-  console.log(`self-test: ${ok} ผ่าน ${bad} ล้ม`);
+  console.log(`self-test: ${ok} passed ${bad} failed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -311,12 +311,12 @@ const args = process.argv.slice(2);
 if (args.includes('--self-test')) selfTest();
 else {
   const [cmd, file] = args.filter((a) => !a.startsWith('--'));
-  if (!COMMANDS[cmd] || !file) { console.error(`ใช้: node money-calc.mjs <${Object.keys(COMMANDS).join('|')}> <ไฟล์.json> [--json] | --self-test`); process.exit(2); }
+  if (!COMMANDS[cmd] || !file) { console.error(`usage: node money-calc.mjs <${Object.keys(COMMANDS).join('|')}> <file.json> [--json] | --self-test`); process.exit(2); }
   try {
     const r = COMMANDS[cmd](JSON.parse(readFileSync(file, 'utf8')));
     console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(cmd, r));
   } catch (e) {
-    console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+    console.error(`error: ${e instanceof SyntaxError ? `file ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
     process.exit(1);
   }
 }

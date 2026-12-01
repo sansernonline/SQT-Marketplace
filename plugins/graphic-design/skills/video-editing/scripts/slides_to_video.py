@@ -1,12 +1,12 @@
-"""slides_to_video.py — ต่อภาพสไลด์กับเสียงบรรยายเป็นวิดีโอ ตามเวลา data-at ของแต่ละแผ่น
+"""slides_to_video.py — join slide images with narration audio into a video, following each slide's data-at time
 
     python slides_to_video.py deck.html frames/ narration.wav -o episode.mp4
-    python slides_to_video.py deck.html frames/ narration.wav -o episode.mp4 --check   # พิมพ์ตารางเวลาอย่างเดียว
+    python slides_to_video.py deck.html frames/ narration.wav -o episode.mp4 --check   # print the timing table only
 
-- deck.html  เด็คที่ build แล้วจาก html-slide-deck · ทุก <section class="slide"> มี data-at="m:ss" = เวลาที่ควรถึงแผ่นนั้น
-- frames/    ภาพ p01.png p02.png … จาก check_deck.py (1920×1080) จำนวนเท่ากับสไลด์
-- แผ่นที่ n แสดงตั้งแต่ data-at ของมันถึง data-at ของแผ่นถัดไป · แผ่นสุดท้ายแสดงจนเสียงจบ
-ใช้แค่ Python มาตรฐาน + ffmpeg/ffprobe ใน PATH
+- deck.html  a deck already built from html-slide-deck · every <section class="slide"> has data-at="m:ss" = the time that slide should be reached
+- frames/    images p01.png p02.png … from check_deck.py (1920×1080), as many as there are slides
+- slide n shows from its own data-at to the data-at of the next slide · the last slide shows until the audio ends
+Standard Python only + ffmpeg/ffprobe in PATH
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ ATTR = re.compile(r'([\w-]+)\s*=\s*"([^"]*)"')
 
 
 def slide_starts(deck: Path) -> list[float]:
-    """เวลาเริ่มของทุกสไลด์ตามลำดับในไฟล์ (วินาที)"""
+    """Start time of every slide in file order (seconds)"""
     starts = []
     for tag in SECTION.finditer(deck.read_text(encoding="utf-8")):
         attrs = dict(ATTR.findall(tag.group(1)))
@@ -31,14 +31,14 @@ def slide_starts(deck: Path) -> list[float]:
             continue
         at = attrs.get("data-at")
         if at is None:
-            sys.exit(f"สไลด์ลำดับที่ {len(starts) + 1} ไม่มี data-at — ใส่เวลาให้ครบทุกแผ่นก่อน")
+            sys.exit(f"slide number {len(starts) + 1} has no data-at — put a time on every slide first")
         parts = [float(p) for p in at.split(":")]
         starts.append(sum(v * 60 ** i for i, v in enumerate(reversed(parts))))
     if not starts:
-        sys.exit("ไม่พบ <section class=\"slide\"> ในไฟล์ — ใช้ไฟล์ที่ build แล้ว ไม่ใช่ไฟล์เนื้อหา")
+        sys.exit("no <section class=\"slide\"> found in the file — use the built file, not the content file")
     bad = [i + 1 for i in range(1, len(starts)) if starts[i] <= starts[i - 1]]
     if bad:
-        sys.exit(f"data-at ต้องเพิ่มขึ้นทุกแผ่น · แผ่นที่ผิด: {bad}")
+        sys.exit(f"data-at must increase on every slide · offending slides: {bad}")
     return starts
 
 
@@ -49,7 +49,7 @@ def media_seconds(path: Path) -> float:
 
 
 def self_test() -> int:
-    """ตรวจตัวอ่าน data-at ด้วยเด็คตัวอย่าง · มี ffmpeg → สร้างวิดีโอ 2 แผ่นจากภาพสีพื้นกับเสียง 3 วินาทีแล้ววัดความยาว"""
+    """Check the data-at reader with a sample deck · with ffmpeg → build a 2-slide video from solid-color images and 3 seconds of audio, then measure its length"""
     import shutil
     import tempfile
     checks = []
@@ -57,16 +57,16 @@ def self_test() -> int:
         deck = Path(d) / "deck.html"
         deck.write_text('<section class="cover"></section><section class="slide" data-at="0:00"></section>\n'
                         '<section data-at="1:05.5" class="slide wide"></section>', encoding="utf-8")
-        checks.append(("อ่าน data-at และข้าม section ที่ไม่ใช่สไลด์", slide_starts(deck) == [0.0, 65.5]))
+        checks.append(("reads data-at and skips sections that are not slides", slide_starts(deck) == [0.0, 65.5]))
         deck.write_text('<section class="slide" data-at="0:10"></section><section class="slide" data-at="0:05"></section>',
                         encoding="utf-8")
         try:
             slide_starts(deck)
-            checks.append(("ปฏิเสธ data-at ที่ลดลง", False))
+            checks.append(("rejects a decreasing data-at", False))
         except SystemExit:
-            checks.append(("ปฏิเสธ data-at ที่ลดลง", True))
+            checks.append(("rejects a decreasing data-at", True))
         if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
-            print("ข้ามการสร้างวิดีโอจริง: ไม่พบ ffmpeg/ffprobe ใน PATH")
+            print("skipping the real video build: ffmpeg/ffprobe not found in PATH")
         else:
             deck.write_text('<section class="slide" data-at="0:00"></section><section class="slide" data-at="0:01.5"></section>',
                             encoding="utf-8")
@@ -80,8 +80,8 @@ def self_test() -> int:
             r = subprocess.run([sys.executable, __file__, str(deck), str(frames), str(audio), "-o", str(out)],
                                capture_output=True, text=True, encoding="utf-8", errors="replace")
             sec = media_seconds(out) if out.exists() else 0.0
-            checks.append((f"สร้างวิดีโอจริง ยาว {sec:.2f} วินาที (เสียง 3.00)", r.returncode == 0 and abs(sec - 3.0) < 0.15))
-            checks.append(("ไม่เขียนทับไฟล์ที่มีอยู่", expect_refusal(Path(__file__), [str(deck), str(frames), str(audio), "-o", str(out)], out)))
+            checks.append((f"builds a real video of {sec:.2f} seconds (audio 3.00)", r.returncode == 0 and abs(sec - 3.0) < 0.15))
+            checks.append(("does not overwrite an existing file", expect_refusal(Path(__file__), [str(deck), str(frames), str(audio), "-o", str(out)], out)))
     for name, ok in checks:
         print(f"{name}:", "ผ่าน" if ok else "ไม่ผ่าน")
     ok = all(ok for _, ok in checks)
@@ -90,7 +90,7 @@ def self_test() -> int:
 
 
 def main() -> None:
-    if hasattr(sys.stdout, "reconfigure"):  # เครื่องที่ code page ไม่ใช่ UTF-8 พิมพ์ภาษาไทยผ่าน pipe แล้วล้ม
+    if hasattr(sys.stdout, "reconfigure"):  # on machines whose code page is not UTF-8, printing Thai through a pipe crashes
         sys.stdout.reconfigure(encoding="utf-8")
     if "--self-test" in sys.argv[1:]:
         sys.exit(self_test())
@@ -100,9 +100,9 @@ def main() -> None:
     ap.add_argument("audio", type=Path)
     ap.add_argument("-o", "--out", type=Path, default=Path("episode.mp4"))
     ap.add_argument("--fps", type=int, default=30)
-    ap.add_argument("--force", action="store_true", help="เขียนทับไฟล์ผลลัพธ์ที่มีอยู่ (ไม่ใส่ = ปฏิเสธ)")
-    ap.add_argument("--check", action="store_true", help="พิมพ์ตารางเวลาแล้วจบ ไม่สร้างวิดีโอ")
-    ap.add_argument("--self-test", action="store_true", help="ทดสอบตัวเอง (ไม่มี ffmpeg ข้ามส่วนสร้างวิดีโอจริง)")
+    ap.add_argument("--force", action="store_true", help="overwrite an existing output file (without it = refuse)")
+    ap.add_argument("--check", action="store_true", help="print the timing table and stop, no video is built")
+    ap.add_argument("--self-test", action="store_true", help="test itself (without ffmpeg the real video build is skipped)")
     a = ap.parse_args()
     if not a.check:
         refuse_overwrite(a.out, a.force)
@@ -110,18 +110,18 @@ def main() -> None:
     starts = slide_starts(a.deck)
     frames = sorted(a.frames.glob("p[0-9][0-9].png"))
     if len(frames) != len(starts):
-        sys.exit(f"สไลด์ {len(starts)} แผ่น แต่ภาพ {len(frames)} ไฟล์ — รัน check_deck.py ใหม่กับเด็คเดียวกัน")
+        sys.exit(f"{len(starts)} slides but {len(frames)} image files — rerun check_deck.py on the same deck")
     total = media_seconds(a.audio)
     if starts[-1] >= total:
-        sys.exit(f"แผ่นสุดท้ายเริ่ม {starts[-1]:.1f} วินาที แต่เสียงยาวแค่ {total:.1f} วินาที — แก้ data-at หรือเสียง")
+        sys.exit(f"the last slide starts at {starts[-1]:.1f} seconds but the audio is only {total:.1f} seconds long — fix data-at or the audio")
     ends = starts[1:] + [total]
     if starts[0] > 0:
-        print(f"แผ่นแรกเริ่มที่ {starts[0]:.1f} วินาที · ให้แผ่นแรกขึ้นตั้งแต่วินาทีที่ 0 แทน")
+        print(f"the first slide starts at {starts[0]:.1f} seconds · make the first slide appear from second 0 instead")
         starts[0] = 0.0
-    print("แผ่น | เริ่ม | ยาว (วินาที)")
+    print("slide | start | length (seconds)")
     for n, (s, e) in enumerate(zip(starts, ends), 1):
         print(f"{n:>4} | {s:>6.1f} | {e - s:>6.1f}")
-    print(f"รวม {total:.1f} วินาที")
+    print(f"total {total:.1f} seconds")
     if a.check:
         return
 
@@ -129,16 +129,16 @@ def main() -> None:
     lines = []
     for f, s, e in zip(frames, starts, ends):
         lines += [f"file '{f.resolve().as_posix()}'", f"duration {e - s:.3f}"]
-    lines.append(f"file '{frames[-1].resolve().as_posix()}'")  # concat demuxer ใช้ duration ของแผ่นสุดท้ายเมื่อมีไฟล์ซ้ำต่อท้าย
+    lines.append(f"file '{frames[-1].resolve().as_posix()}'")  # the concat demuxer uses the duration of the last slide when a duplicate file is appended
     listing.write_text("\n".join(lines) + "\n", encoding="utf-8")
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", *(["-y"] if a.force else []),
            "-f", "concat", "-safe", "0", "-i", str(listing), "-i", str(a.audio),
            "-vf", f"fps={a.fps},format=yuv420p", "-c:v", "libx264", "-tune", "stillimage", "-crf", "20",
-           # -t ตัดที่ความยาวเสียงพอดี · -shortest อย่างเดียวยังเหลือภาพเกินราว 1–2 วินาทีเมื่อมี filter
+           # -t cuts at exactly the audio length · -shortest alone leaves about 1–2 seconds of extra picture when a filter is used
            "-c:a", "aac", "-b:a", "192k", "-t", f"{total:.3f}", "-movflags", "+faststart", str(a.out)]
     subprocess.run(cmd, check=True)
     listing.unlink()
-    print(f"เขียน {a.out} · ยาว {media_seconds(a.out):.2f} วินาที (เสียง {total:.2f})")
+    print(f"wrote {a.out} · length {media_seconds(a.out):.2f} seconds (audio {total:.2f})")
 
 
 if __name__ == "__main__":

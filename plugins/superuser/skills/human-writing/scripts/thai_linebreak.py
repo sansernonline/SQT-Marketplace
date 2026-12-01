@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""ตัดคำภาษาไทยในไฟล์ .docx .md .txt ให้ Word และโปรแกรมอื่นขึ้นบรรทัดใหม่ตรงรอยต่อคำ
+"""Mark word breaks in Thai text in .docx .md .txt files so Word and other programs wrap lines at word boundaries.
 
-ปัญหา: ภาษาไทยไม่เว้นวรรคระหว่างคำ ถ้าโปรแกรมหาจุดตัดไม่เจอ ข้อความชิดสองข้างจะยืดช่องไฟทีละตัวอักษร
-แก้: ใส่ zero-width space (U+200B ไม่เห็นบนจอ) ระหว่างคำไทย · ผูกตัวเลขกับคำข้าง ๆ ด้วย non-breaking space (U+00A0)
-     · ติดป้ายภาษาไทยให้ run ใน .docx · แจ้งย่อหน้าที่ใช้จัดแบบกระจายตัวอักษร
+Problem: Thai has no spaces between words. If a program cannot find a break point, justified text stretches the spacing letter by letter.
+Fix: insert a zero-width space (U+200B, invisible on screen) between Thai words · bind numbers to their neighbouring words with a non-breaking space (U+00A0)
+     · tag runs in .docx as Thai · report paragraphs set to distributed alignment
 
-ใช้:
-  python thai_linebreak.py รายงาน.docx              แก้ในที่ · เก็บต้นฉบับไว้ใน _to_delete/ ข้างไฟล์
-  python thai_linebreak.py รายงาน.docx --check      ตรวจอย่างเดียว ไม่เขียนไฟล์
-  python thai_linebreak.py รายงาน.docx --align left เปลี่ยนการจัดย่อหน้าภาษาไทยเป็นชิดซ้าย (หรือ both = ชิดสองข้าง)
-  python thai_linebreak.py บท1.md                    ไฟล์ข้อความ (ก่อนแปลงด้วย pandoc)
-  python thai_linebreak.py --self-test              ตรวจตัวเอง ใช้ตัวตัดคำจำลอง ไม่ต้องมี pythainlp
+Usage:
+  python thai_linebreak.py report.docx              fix in place · keep the original in _to_delete/ next to the file
+  python thai_linebreak.py report.docx --check      check only, write nothing
+  python thai_linebreak.py report.docx --align left set Thai paragraphs to left-aligned (or both = justified)
+  python thai_linebreak.py ch1.md                   text file (before converting with pandoc)
+  python thai_linebreak.py --self-test              self-check with a fake tokenizer, no pythainlp needed
 
-ต้องมี: pip install pythainlp lxml
+Requires: pip install pythainlp lxml
 """
 import argparse, re, shutil, sys, zipfile
 from pathlib import Path
@@ -20,11 +20,11 @@ from pathlib import Path
 try:
     from pythainlp.tokenize import word_tokenize
 except ImportError:
-    word_tokenize = None  # --self-test ใช้ตัวตัดคำจำลองได้ · งานจริงต้องมี (ตรวจใน main)
+    word_tokenize = None  # --self-test can use a fake tokenizer · real work needs it (checked in main)
 
 ZWSP, NBSP = "​", " "
 THAI = re.compile(r"[฀-๿]")
-# ตัวเลขกับคำที่ติดกัน ห้ามแยกบรรทัด: "4 ประเด็น" · "ตารางที่ 1" · "Week 12" · "พ.ศ. 2569"
+# A number and the word next to it must not split across lines: "4 ประเด็น" · "ตารางที่ 1" · "Week 12" · "พ.ศ. 2569"
 GLUE = [
     re.compile(r"(?<=[0-9๐-๙]) (?=[฀-๿%])"),
     re.compile(r"(?<=[฀-๿A-Za-z.]) (?=[0-9๐-๙])"),
@@ -34,13 +34,13 @@ q = lambda tag: f"{{{W}}}{tag}"
 
 
 def break_points(text: str) -> list[int]:
-    """ตำแหน่งที่ใส่ ZWSP ได้: รอยต่อระหว่างคำไทย 2 คำที่ติดกัน"""
+    """Positions where ZWSP can go: the joint between 2 adjacent Thai words."""
     if not THAI.search(text):
         return []
     points, pos, prev = [], 0, ""
     for tok in word_tokenize(text, engine="newmm", keep_whitespace=True):
         if pos and THAI.search(prev[-1:]) and THAI.search(tok[:1]) and text[pos - 1] != ZWSP:
-            # ไม่ตัดหน้าไม้ยมก ฯ และสระ/วรรณยุกต์ที่ขึ้นต้นบรรทัดไม่ได้
+            # do not break before ๆ ฯ or vowels/tone marks that cannot start a line
             if tok[0] not in "ๆฯะ-ฺๅ็-๎":
                 points.append(pos)
         pos += len(tok)
@@ -49,7 +49,7 @@ def break_points(text: str) -> list[int]:
 
 
 def fix_text(text: str) -> str:
-    text = text.replace(ZWSP, "")  # รันซ้ำได้ผลเดิม
+    text = text.replace(ZWSP, "")  # running again gives the same result
     for p in reversed(break_points(text)):
         text = text[:p] + ZWSP + text[p:]
     for g in GLUE:
@@ -66,7 +66,7 @@ def fix_paragraph(p, stats, align):
     clean = full.replace(ZWSP, "")
     points = set(break_points(clean))
     stats["breaks"] += len(points)
-    # ใส่ ZWSP ตามตำแหน่งของทั้งย่อหน้า แล้วแบ่งคืนให้แต่ละ run (คำที่ข้าม run ก็ตัดถูก)
+    # insert ZWSP by position over the whole paragraph, then hand it back to each run (words that span runs are cut correctly)
     offset = 0
     for t in ts:
         src = (t.text or "").replace(ZWSP, "")
@@ -132,7 +132,7 @@ def do_docx(path: Path, check: bool, align):
 
 def do_text(path: Path, check: bool):
     text = path.read_text(encoding="utf-8")
-    # ข้ามโค้ดใน ``` และ ` ` ไม่ให้ ZWSP เข้าไปปนในโค้ด
+    # skip code in ``` and ` ` so ZWSP does not leak into code
     chunks = re.split(r"(```[\s\S]*?```|`[^`\n]*`)", text)
     out = "".join(c if c.startswith("`") else fix_text(c) for c in chunks)
     report(path, dict(breaks=out.count(ZWSP)))
@@ -148,16 +148,16 @@ def backup(path: Path):
 
 
 def report(path, s):
-    line = f"{path.name}: จุดตัดคำ {s.get('breaks', 0)}"
+    line = f"{path.name}: word breaks {s.get('breaks', 0)}"
     if "paragraphs" in s:
-        line += f" · ย่อหน้าไทย {s['paragraphs']} · ติดป้ายภาษาไทย {s['lang_tagged']} run"
+        line += f" · Thai paragraphs {s['paragraphs']} · runs tagged Thai {s['lang_tagged']}"
         if s["distributed"]:
-            line += f" · จัดแบบกระจายตัวอักษร {s['distributed']} ย่อหน้า (ใช้ --align both หรือ left)"
+            line += f" · distributed alignment {s['distributed']} paragraphs (use --align both or left)"
     print(line)
 
 
 def self_test():
-    """ใช้ตัวตัดคำจำลองจากรายการคำ ผลจึงคงที่ไม่ขึ้นกับรุ่นของ pythainlp · ไม่ทดสอบ .docx (ต้องมี lxml)"""
+    """Use a fake tokenizer built from a word list, so results do not depend on the pythainlp version · does not test .docx (needs lxml)"""
     import tempfile
     global word_tokenize
     words = ["สวัสดี", "ครับ", "เด็ก", "ๆ", "ตาราง", "ที่", "ประเด็น"]
@@ -172,11 +172,11 @@ def self_test():
 
     real, word_tokenize = word_tokenize, fake_tokenize
     cases = {
-        "ใส่จุดตัดระหว่างคำไทย": lambda: break_points("สวัสดีครับ") == [6],
-        "ไม่ตัดหน้าไม้ยมก": lambda: break_points("เด็กๆ") == [],
-        "ข้อความไม่มีไทยไม่แตะ": lambda: break_points("hello world") == [] and fix_text("hello world") == "hello world",
-        "รันซ้ำได้ผลเดิม": lambda: fix_text(fix_text("สวัสดีครับ")) == fix_text("สวัสดีครับ") == "สวัสดี" + ZWSP + "ครับ",
-        "ผูกตัวเลขกับคำข้าง ๆ": lambda: fix_text("ตารางที่ 1") == "ตาราง" + ZWSP + "ที่" + NBSP + "1" and NBSP in fix_text("4 ประเด็น"),
+        "inserts a break between Thai words": lambda: break_points("สวัสดีครับ") == [6],
+        "does not break before ๆ": lambda: break_points("เด็กๆ") == [],
+        "text without Thai is left alone": lambda: break_points("hello world") == [] and fix_text("hello world") == "hello world",
+        "running again gives the same result": lambda: fix_text(fix_text("สวัสดีครับ")) == fix_text("สวัสดีครับ") == "สวัสดี" + ZWSP + "ครับ",
+        "binds numbers to neighbouring words": lambda: fix_text("ตารางที่ 1") == "ตาราง" + ZWSP + "ที่" + NBSP + "1" and NBSP in fix_text("4 ประเด็น"),
     }
 
     def text_file_case():
@@ -187,12 +187,12 @@ def self_test():
             out = f.read_text(encoding="utf-8")
             return out.startswith("`สวัสดีครับ`") and ZWSP in out and (Path(d) / "_to_delete" / "a.before-linebreak.md").exists()
 
-    cases["ไฟล์ .md ข้ามโค้ดและสำรองต้นฉบับ"] = text_file_case
+    cases["a .md file skips code and backs up the original"] = text_file_case
     failed = 0
     for name, fn in cases.items():
         try:
             ok = fn()
-        except Exception as e:  # noqa: BLE001 — รายงานเป็นข้อไม่ผ่าน ไม่ล้มทั้งชุด
+        except Exception as e:  # noqa: BLE001 — report as a failed case, do not abort the whole set
             ok = False
             name += f" ({e})"
         failed += not ok
@@ -206,11 +206,11 @@ if __name__ == "__main__":
     if "--self-test" in sys.argv:
         sys.exit(self_test())
     if word_tokenize is None:
-        sys.exit("ต้องติดตั้ง pythainlp ก่อน: pip install pythainlp")
-    ap = argparse.ArgumentParser(description="ตัดคำภาษาไทยให้ขึ้นบรรทัดสวย")
+        sys.exit("pythainlp must be installed first: pip install pythainlp")
+    ap = argparse.ArgumentParser(description="Mark Thai word breaks for clean line wrapping")
     ap.add_argument("files", nargs="+", type=Path)
-    ap.add_argument("--check", action="store_true", help="ตรวจอย่างเดียว")
-    ap.add_argument("--align", choices=["left", "both"], help="เปลี่ยนการจัดย่อหน้าภาษาไทย")
+    ap.add_argument("--check", action="store_true", help="check only")
+    ap.add_argument("--align", choices=["left", "both"], help="change the alignment of Thai paragraphs")
     a = ap.parse_args()
     for f in a.files:
         if f.suffix.lower() == ".docx":
@@ -218,4 +218,4 @@ if __name__ == "__main__":
         elif f.suffix.lower() in (".md", ".txt"):
             do_text(f, a.check)
         else:
-            print(f"{f.name}: ข้าม — รองรับ .docx .md .txt (HTML ใช้ CSS ตาม references/thai-line-breaking.md)")
+            print(f"{f.name}: skipped — supports .docx .md .txt (for HTML use CSS per references/thai-line-breaking.md)")
