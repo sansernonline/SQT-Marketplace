@@ -2285,7 +2285,7 @@ Co-authored-by: ...      ← attribution
 
 - [ ] Type matches the change (not just "chore" for everything)
 - [ ] Scope is meaningful (component/module name)
-- [ ] Subject is imperative, aims for ≤50 chars and never exceeds 72 — Thai subjects count base consonants only; vowels and tone marks do not count · กติกาเต็มอยู่ใน `superuser` skill `workspace-rules/commit-log`
+- [ ] Subject is imperative, aims for ≤50 chars and never exceeds 72 — count the text after `type(scope): ` as it shows on screen (a Thai vowel or tone mark joins its consonant) · กติกาเต็มอยู่ใน `superuser` skill `workspace-rules/commit-log`
 - [ ] Body explains WHY (if change isn't obvious)
 - [ ] Breaking changes marked with `!` AND `BREAKING CHANGE:` footer
 - [ ] Linked to issue/ticket when applicable

@@ -32,13 +32,13 @@ A change that breaks existing behavior → `!` after the type (`feat(api)!: ...`
 
 ## Message rules
 - The subject says **what changes for the reader**, not which file: `fix(stock): เบิกของเท่ากับที่เหลือพอดีได้แล้ว`, not `fix: แก้ items.js บรรทัด 42`.
-- Aim for 50 characters, hard max 72 · no trailing period. Can't fit in 72 → the commit holds too many changes; split it.
+- Aim for 50 characters, hard max 72, counting the text after `type(scope): ` as it shows on screen (a Thai vowel or tone mark joins its consonant) · no trailing period. Can't fit in 72 → the commit holds too many changes; split it.
 - Must complete the sentence "If applied, this commit will ...".
 - English → imperative, lowercase (`add`, not `added`). Thai repo → the subject may be Thai, but `type(scope):` stays English so tools can read it.
 - scope = the module or feature name (`auth` · `report` · `stock`), never `misc`.
 - Small change the subject fully explains → no body.
 - Otherwise a bulleted body, one bullet per change, at most 5 bullets:
-  - Start each bullet with a capitalised imperative verb (`Clean` · `Use` · `Guard` · `Add` · `Remove`), no period at the end. Thai repo → the bullet may be Thai.
+  - Start each bullet with a capitalised imperative verb (`Clean` · `Use` · `Guard` · `Add` · `Remove`), no period at the end (avoid `etc.` and `...`). A tool name always written lowercase (`npm` · `git`) or with mixed case (`iOS` · `e2e`) may lead. Thai repo → the bullet may be Thai.
   - Say what changed in behaviour, plus *why* when it isn't obvious (`... to prevent an endless loop`).
   - Mention defaults, fallbacks, side effects or limits the reader needs to know.
   - Don't explain *how* line by line → the diff shows that.

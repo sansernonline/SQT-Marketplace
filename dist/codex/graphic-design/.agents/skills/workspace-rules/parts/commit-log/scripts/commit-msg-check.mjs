@@ -14,6 +14,7 @@ const HEADER = /^([a-z]+)(?:\(([^)]*)\))?(!)?: (.+)$/;
 const BANNED = [/\bwip\b/i, /\bfinal\b/i, /แก้นิดหน่อย/, /^(update code|fix bugs?|bug ?fix(es)?)$/i]; // SKILL.md หัวข้อ 5
 const FILE_NAME = /\b[\w.-]+\.(m?js|ts|tsx|py|cs|java|go|php|rb|sql|json|ya?ml|html|css|md)\b/g;
 const NOT_PAST = new Set(["need", "embed", "seed", "feed", "speed", "shed", "proceed", "exceed", "succeed", "red", "bed", "shared"]); // ลงท้าย ed แต่ไม่ใช่รูปอดีตของคำสั่ง (shared = คำคุณศัพท์ เช่น shared config)
+const LOWER_NAMES = new Set(["npm", "pnpm", "yarn", "git", "gh", "pip", "uv", "node", "deno", "bun", "docker", "kubectl", "curl", "dotnet", "go"]); // ชื่อเครื่องมือที่เขียนตัวเล็กเสมอ
 const FOOTER = /^([\w-]+: |[\w-]+ #|BREAKING CHANGE: )/;
 
 const graphemes = (s) => [...new Intl.Segmenter("th", { granularity: "grapheme" }).segment(s)].length;
@@ -42,11 +43,11 @@ export function check(message) {
   const body = rest.filter((l) => l.trim() && !FOOTER.test(l) && !/^\s/.test(l));
   for (const b of body.filter((l) => /^[-*] /.test(l))) {
     const word = b.slice(2).split(/\s/)[0];
-    if (/^[a-z]/.test(word)) broken.push(`ข้อใน body ขึ้นต้นด้วยคำกริยาตัวใหญ่ · "${word}" → "${word[0].toUpperCase()}${word.slice(1)}"`);
+    if (/^[a-z]+$/.test(word) && !LOWER_NAMES.has(word)) broken.push(`ข้อใน body ขึ้นต้นด้วยคำกริยาตัวใหญ่ · "${word}" → "${word[0].toUpperCase()}${word.slice(1)}"`);
     if (/[.。]$/.test(b)) broken.push(`ข้อใน body ลงท้ายด้วยจุด · ลบจุดท้าย: "${b}"`);
   }
   if (body.length > BODY_LINES) broken.push(`body ${body.length} บรรทัด เกิน ${BODY_LINES} · เหลือเฉพาะเหตุผล`);
-  const wide = rest.filter((l) => graphemes(l) > BODY_WIDTH && !/https?:\/\//.test(l));
+  const wide = rest.filter((l) => graphemes(l) > BODY_WIDTH && !/https?:\/\//.test(l) && !FOOTER.test(l)); // trailer ตัดบรรทัดไม่ได้
   if (wide.length) broken.push(`body มี ${wide.length} บรรทัดยาวเกิน ${BODY_WIDTH} ตัว · ขึ้นบรรทัดใหม่`);
   return broken;
 }
