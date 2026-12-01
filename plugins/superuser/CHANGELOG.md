@@ -1,5 +1,9 @@
 # Changelog — superuser
 
+## 4.10.20 — 2026-12-02
+
+- router จับคำว่า Flutter · Dart · pubspec · riverpod และไฟล์ `.dart` แล้วเสนอ `software-development:stack-flutter` (skill ใหม่ในระยะ 5 ของรายงานตรวจ plugin)
+
 ## 4.10.19 — 2026-12-02
 
 - `--trust` จำกัดเฉพาะ project เป็นค่าเริ่ม (ผู้ใช้ถาม 2026-12-02: "ใช้งานใน folder นั้นๆใช่ไหม ... แยกงานใครงานมันใช่ไหม"): Claude Code อ่าน `autoMode` จาก `~/.claude/settings.json` เท่านั้น ไฟล์ settings ของ project ถูกข้ามโดยตั้งใจ (เอกสาร Configure auto mode) สคริปต์จึงเขียนโฟลเดอร์หลักของ project และ git remote นำหน้าบรรทัด `--trust` เพื่อขอให้ตัวกรองใช้เฉพาะที่นั่น (ตัวกรองอ่านเป็นข้อความ จึงเป็นการขอ ไม่ใช่กำแพง) · บรรทัด `--trust-env` บอกข้อเท็จจริงจึงคงไว้ตามเดิม · worktree ชี้กลับโฟลเดอร์หลัก · ตัดชื่อผู้ใช้และ token ใน remote URL ออก (รวมรหัสที่มี /) · `--all-projects` ใช้ได้ทุก project
