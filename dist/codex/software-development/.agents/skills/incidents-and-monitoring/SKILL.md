@@ -14,9 +14,9 @@ argument-hint: '<incident description, e.g. "users cannot log in since 14:00 UTC
 |---|---|
 | "Is the system healthy?", "What should we alert on?", "The system is slow, where is it?" | [`references/observability-basics.md`](references/observability-basics.md) (PromQL and Grafana details: [`references/prometheus-grafana.md`](references/prometheus-grafana.md)) |
 | "The site is down", "users cannot log in", "we may have leaked data" | [`references/incident-response.md`](references/incident-response.md) |
-| "Write a runbook", "on-call guide", "what do we do when this alert fires" | [`references/incident-runbook-template.md`](references/incident-runbook-template.md) (full template: [`references/runbook-template.md`](references/runbook-template.md)) |
+| "Write a runbook", "on-call guide", "what do we do when this alert fires" | [`references/runbook-template.md`](references/runbook-template.md) (includes the full template) |
 | "Do we have backups?", "how much data can we lose?", "test the restore" | [`references/backup-and-restore.md`](references/backup-and-restore.md) |
-| "Write a postmortem", "blameless review", "what went wrong last week" | [`references/postmortem-template.md`](references/postmortem-template.md) (full template: [`references/template.md`](references/template.md)) |
+| "Write a postmortem", "blameless review", "what went wrong last week" | [`references/postmortem-template.md`](references/postmortem-template.md) (includes the full template) |
 
 Drills for a runbook: [`references/game-days.md`](references/game-days.md). Alert-to-runbook links: [`references/index-and-alert-links.md`](references/index-and-alert-links.md).
 

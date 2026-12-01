@@ -8,20 +8,7 @@ Use for a logo, banner or video, or to set type size, spacing, colours
 
 The same 3 layers apply to every plugin; the shared table and the principles for every job are in `superuser:work-principles`.
 
-## 3 layers, one job each
-
-| Layer | Answers | Who reads it | Where |
-|---|---|---|---|
-| **Principle** | What is good, and why? | everyone, maker and critic | general: superuser `design-gate/parts/design-method/guide.md` (12 steps) · per medium: the table below |
-| **skill** | How do I make this piece right? (rules, numbers, scripts) | the agent doing the piece | the skill named in the table |
-| **playbook** | In what order, who does each step, when is it done? | the team lead | `superuser/references/playbook-*.md` of this plugin |
-
-How to tell which layer a sentence belongs to:
-- a line with `ใคร:` → playbook only;
-- a line with a number or a working rule (24 px · 4.5:1 · 3 seconds) → skill, unless the number is the principle itself and cites its source;
-- a line that says why something is good → principle.
-
-A playbook never repeats how-to; it links to the skill. A skill never says who does it; it may end with 1 line "whole job → playbook `<name>`".
+The 3 layers (principle · skill · playbook), which layer a sentence belongs to, and the rule that a playbook never repeats how-to: `superuser:work-principles` section "3 layers, one job each". The general design principle is superuser `design-gate/parts/design-method/guide.md` (12 steps); per medium, see the table below.
 
 ## Medium → principle → skills → playbook
 
@@ -48,15 +35,13 @@ Every medium also follows the general method (`design-method`): the 7-field `เ
 
 ## Adding a medium
 
-1. Write `references/<medium>.md` in the format of the existing files: `What good work looks like` (6–8 principles, each with why + how to check by eye) · `Common mistakes` · `Use with` · sources.
-2. Each principle needs at least 3 reliable sources that agree; drop it otherwise.
-3. Add 1 row to the table above.
+Follow `superuser:work-principles` section "Adding a principle" (format and source rule), then add 1 row to the table above.
 
 ## Check before done
 
 - The principle file of the medium was opened before making, and the critic judged against it
 - A critique of a static visual names each flaw by its code and name from [`flaw-taxonomy.md`](parts/design-fundamentals/references/flaw-taxonomy.md) (for example `A1 No focal point`), so the next round can check the same items
-- No step order or `ใคร:` was added to a principle file; no how-to was copied into a playbook
+- The `work-principles` checks also hold (see `superuser:work-principles` section "Check before done")
 
 
 ## reference: audio.md

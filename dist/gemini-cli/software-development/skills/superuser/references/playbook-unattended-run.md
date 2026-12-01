@@ -11,7 +11,7 @@ Common `รออนุมัติ` (awaiting approval) items: deploy · delete
 
 - The done condition (step 1) uses things a machine can check: which test suite must pass · which screen must be clickable · if the task is unclear, let a fresh `brainstormer` help break down the work (step 2)
 - For multi-day or multi-phase work, write the phase plan into the task table in `docs/BUILD-PLAN.md`; the team lead coordinates and does not write code itself (shared items and small pieces it may do itself)
-- After a piece passes review, commit on the work's branch per rule 9 of `superuser` (if not permitted → leave it in the files and summarise the diff at the end)
+- After a piece passes review, commit per rule 9 of `superuser` (not permitted → summarise the diff at the end)
 - After getting blocked, keep the leftover work in branch `stuck/<ID>` and return the line of work to green tests · if the user answers later → continue per playbook `pickup-and-pause`
 - If the project has `.sandbox/`, use mode `-Isolated` (or one sandbox per piece when working in parallel) and `sync` the results out as a patch at the end
 

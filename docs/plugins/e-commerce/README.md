@@ -4,7 +4,7 @@
 
 ขายออนไลน์ ซื้ออย่างมั่นใจ และงานหลังบ้านบริษัทไทย
 
-agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก superuser 12) · คำสั่ง 0 · playbook 19 · ส่งงานต่อให้ —
+agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก superuser 12) · คำสั่ง 0 · playbook 18 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/e-commerce/`](../../../plugins/e-commerce/)
 
@@ -37,7 +37,7 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 | [`business-doc`](#pb-business-doc) | ร่างเอกสารธุรกิจ | 5 |
 | [`business-launch`](#pb-business-launch) | เปิดร้านใหม่ตั้งแต่จดทะเบียนถึงลงสินค้าชิ้นแรก | 8 |
 | [`buy-decision`](#pb-buy-decision) | ตัดสินใจซื้อของ | 6 |
-| [`complaint`](#pb-complaint) | ร้องเรียนร้านค้า | 6 |
+| [`complaint`](#pb-complaint) | ร้องเรียนหรือขอคืนเงิน | 6 |
 | [`customer-issue`](#pb-customer-issue) | แก้ปัญหาลูกค้าและรีวิว | 5 |
 | `learn-from-session` | เรียนรู้จากงานที่ทำ (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
 | [`line-oa`](#pb-line-oa) | ตั้งและใช้ LINE OA | 6 |
@@ -46,7 +46,6 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 | [`new-product`](#pb-new-product) | ลงสินค้าใหม่ | 6 |
 | [`pdpa-setup`](#pb-pdpa-setup) | ตั้งระบบ PDPA | 5 |
 | [`pricing-check`](#pb-pricing-check) | ตรวจราคาและกำไร | 5 |
-| [`refund`](#pb-refund) | ขอคืนเงิน | 5 |
 | [`review`](#pb-review) | ตรวจงานที่เสร็จแล้ว | 8 |
 | [`stock-sync`](#pb-stock-sync) | ซิงก์สต็อกหลายร้าน | 5 |
 | `team-project` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 9 |
@@ -74,9 +73,9 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 
 <a id="pb-complaint"></a>
 
-### ร้องเรียนร้านค้า · `complaint`
+### ร้องเรียนหรือขอคืนเงิน · `complaint`
 
-![ร้องเรียนร้านค้า](playbooks/complaint.png)
+![ร้องเรียนหรือขอคืนเงิน](playbooks/complaint.png)
 
 <a id="pb-customer-issue"></a>
 
@@ -119,12 +118,6 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 ### ตรวจราคาและกำไร · `pricing-check`
 
 ![ตรวจราคาและกำไร](playbooks/pricing-check.png)
-
-<a id="pb-refund"></a>
-
-### ขอคืนเงิน · `refund`
-
-![ขอคืนเงิน](playbooks/refund.png)
 
 <a id="pb-review"></a>
 

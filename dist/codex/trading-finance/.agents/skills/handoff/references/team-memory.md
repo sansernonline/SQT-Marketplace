@@ -37,6 +37,11 @@ What gets committed and what does not has its rules in one place, [`team-files`]
 
 The project root keeps only standard folders, so team files live in `.claude/superuser/`. An old project that has `CONTEXT.md` · `IMPROVEMENTS.md` at the root and `.superuser/` can keep using them (the hook still reads `.superuser/`), then move into `.claude/superuser/` when convenient.
 
+From `handoff` SKILL.md section 2 (moved verbatim):
+
+- Files: `CONTEXT.md` (everyone reads first) · `handoff/<piece>.md` (task sheet + delivery sheet, 1 piece per file) · `handoff/<piece>/` (long results) · `notes/` · `ledger/` · `out-of-scope/` · `log/` · `inbox/` · `learn/`.
+- The real work product (code · documents · images) lives in the project's normal folders. `handoff/` keeps only instructions, summaries and in-between material.
+
 ## 2 · Set up in a project (first time)
 
 1. Create `.claude/superuser/log/` · `learn/` · `handoff/` and `inbox/done/`, because the hook (the script that records the log automatically) writes the log only in projects that have `.claude/superuser/` and does not create this folder itself.

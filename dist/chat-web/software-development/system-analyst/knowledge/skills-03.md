@@ -15,8 +15,6 @@ Use when designing or changing a database schema
 
 Not for: overall architecture → `architecture` · endpoints and JSON shapes → `api-design` · passwords, tokens, permissions → `web-service-essentials` · running migrations in a pipeline → `cicd-and-release`
 
-**Syntax specific to each database, data types compared, and the migration commands of each Object-Relational Mapping (ORM) tool** are in `references/per-stack.md`.
-
 ---
 
 ## 1 · Choose the database type first
@@ -37,31 +35,9 @@ In almost every case this is better than running 2 separate databases.
 
 ---
 
-## 2 · Naming rules — choose once, use across the whole system
+## 2 · Naming rules
 
-| What you name | Format | Example |
-|---|---|---|
-| Table | `snake_case` **plural** | `orders`, `order_items` |
-| Column | `snake_case` singular | `created_at`, `total_amount` |
-| primary key | `id` | `id` |
-| foreign key | `<singular table>_id` | `customer_id` |
-| Join table | `<a>_<b>` in alphabetical order | `role_users` ✓ (not `user_roles`) |
-| index | `ix_<table>_<column>` | `ix_orders_customer_id` |
-| unique | `ux_<table>_<column>` | `ux_users_email` |
-| foreign key constraint | `fk_<table>_<target table>` | `fk_orders_customers` |
-| check constraint | `ck_<table>_<topic>` | `ck_orders_total_non_negative` |
-
-**Do not:**
-
-- Wrong: put the data type in the name, such as `name_varchar`, `is_active_bit`
-- Wrong: prefix a column with the table name, such as `order_order_date` (it is already in the `orders` table)
-- Wrong: use reserved words such as `user`, `order`, `group`, `key`, which need quotes every time. Use `users`, `orders` instead.
-- Wrong: use abbreviations people cannot read, such as `cst_nm`. It saves 8 characters but costs 3 years of confusion.
-
-> SQL Server may use `PascalCase` if the existing project already does.
-> **Using one style across the whole system matters more than which style is right.** Do not switch midway.
-
----
+Open `references/naming-and-identifiers.md` (section 2) before naming a table, column, key, index or constraint.
 
 ## 3 · Columns every table must have
 
@@ -78,7 +54,7 @@ Add these as needed:
 | `deleted_at timestamptz` | Data must be recoverable, or the law requires keeping it | **Every query must filter on it**, or deleted data shows up |
 | `created_by` / `updated_by` | You must be able to say who changed it | Store the user id, not the name |
 | `row_version` / `xmin` | Several people can edit at the same time | Use with the ETag in `api-design` |
-| `tenant_id` | Multi-tenant system | See section 10 |
+| `tenant_id` | Multi-tenant system | Open `references/multi-tenant.md` (section 10) |
 
 > **soft delete (delete by only setting a flag) has a cost**: every unique constraint must be rethought.
 > `ux_users_email` will block signing up with the same email again, even though the old account was deleted.
@@ -88,37 +64,11 @@ Add these as needed:
 
 ## 4 · Choose the identifier type
 
-| Type | Pros | Cons | Use when |
-|---|---|---|---|
-| `bigint` auto-increment | Small, fast, index does not fragment, easy to read when tracing problems | Next id can be guessed · ids collide when merging data from several places | Default, single system, single database |
-| **UUIDv7 / ULID** | Sorted by time · can be generated on the app side · no collisions | 16 bytes · hard to read by eye | Distributed system · id needed before saving · id appears in a URL |
-| `UUIDv4` fully random | No collisions, cannot be guessed | **index fragments, and writes get clearly slower with lots of data** | Avoid if you can |
-
-> **UUIDv4 as a primary key is the most common trap.**
-> Fully random values make every insert land in the middle of the index structure.
-> You do not feel it at tens of thousands of rows, but at tens of millions it gets so slow you must rebuild.
-> If you must use a UUID, use **v7**, which starts with the time, so it grows in order like bigint.
-
-**A number people see is not the primary key**: a purchase order number such as `SO-2026-00042` that the customer refers to
-should be stored as a separate column with a unique constraint, and the primary key should not be shown.
-
----
+Open `references/naming-and-identifiers.md` (section 4). Default: `bigint`; if you need a UUID, use v7, never v4.
 
 ## 5 · How much normalisation is enough
 
-**Always start at Third Normal Form (3NF)**: each fact is stored in one place.
-
-You may denormalise (accept duplicated data) only when all 3 of these hold:
-
-1. You measured and it is truly slow (with numbers, not a feeling).
-2. You know how the duplicated data will be updated so that the copies match.
-3. You wrote the reason in the table comment.
-
-**A commonly accepted exception**: data that must be "frozen" at a point in time.
-The product price in a purchase order must be copied into `order_items.unit_price`
-and not joined to `products.price`, because today's price is not the price on the day the customer bought.
-
----
+Open `references/indexes-and-normalisation.md` (section 5). Start at 3NF; denormalise only with measured numbers and a written reason.
 
 ## 6 · Four data types people get wrong all the time
 
@@ -126,33 +76,7 @@ Details of the 4 data types people get wrong all the time (money · time · enum
 
 ## 7 · index — where to put one so it works
 
-**Must have:**
-
-- Every foreign key (most databases **do not create it automatically**)
-- Columns in the `WHERE` of frequently run queries
-- Columns used in `ORDER BY` together with pagination
-
-**composite index (an index on several columns): column order matters**
-
-```sql
--- query: WHERE tenant_id = ? AND status = ? ORDER BY created_at DESC
-CREATE INDEX ix_orders_tenant_status_created
-  ON orders (tenant_id, status, created_at DESC);
-```
-
-Order the columns by condition type: **equals → range → sort**.
-An index `(a, b)` works for a query that filters on `a` alone, but **not** for one that filters on `b` alone.
-
-**Do not add an index when:**
-
-- The table has fewer than a few thousand rows, because the database reads the whole table faster
-- The column has many repeated values, such as `is_active` where 95% are true
-- The table is written far more often than read, because every index adds cost on every write
-
-> **Measure before guessing**: `EXPLAIN ANALYZE` (PostgreSQL) or the execution plan (SQL Server)
-> tells you whether the index is really used. Guessing that it "should help" is wrong more often than right.
-
----
+Open `references/indexes-and-normalisation.md` (section 7). Always index every foreign key; measure with `EXPLAIN ANALYZE` before adding others.
 
 ## 8 · Constraints live in the database, not only in the app
 
@@ -183,22 +107,9 @@ If you put `CASCADE` in the wrong place just once, deleting 1 customer wipes 10 
 
 The expand-and-contract steps, and example migrations that deploy without downtime, are in [`migrations`](references/migrations.md).
 
-Data warehouses for analysis (star schema · SCD · ELT) are in [`warehouse-modeling`](references/warehouse-modeling.md) · pipelines that can rerun safely (incremental · backfill · data quality tests · checklist before going to production) are in [`data-pipeline-patterns`](references/data-pipeline-patterns.md).
-
 ## 10 · Multi-tenant systems
 
-| Style | How separate | Cost | Fits |
-|---|---|---|---|
-| A `tenant_id` column in every table | Low: one slip and data leaks across tenants | Cheapest | Many tenants, small data per tenant |
-| A separate schema per tenant | Medium | Migrations must loop over every schema | Tens to hundreds of tenants |
-| A separate database per tenant | Highest | Most expensive | Enterprise customers who require separation |
-
-> **Important:** if you choose the `tenant_id` style, **enforce it at the lowest layer, not by adding it to each query**.
-> Use the database's row-level security, or the ORM's global filter.
-> A single query that forgets `WHERE tenant_id = ?` shows one customer's data to another,
-> and no error appears at all.
-
----
+Open `references/multi-tenant.md` (section 10). If you use `tenant_id`, enforce it at the lowest layer (row-level security or the ORM global filter).
 
 ## 11 · Personal data
 
@@ -209,6 +120,33 @@ Data warehouses for analysis (star schema · SCD · ELT) are in [`warehouse-mode
 - Never copy real data onto a developer machine without masking it.
 
 ---
+
+## 12 · Anti-patterns
+
+Open `references/anti-patterns.md` (section 12) when reviewing a schema.
+
+---
+
+## References
+
+| When | Open |
+|---|---|
+| Syntax specific to each database, data types compared, or the migration commands of each Object-Relational Mapping (ORM) tool | `references/per-stack.md` |
+| Naming a table, column, key or constraint · choosing an identifier type | `references/naming-and-identifiers.md` |
+| Deciding how far to normalise · placing an index | `references/indexes-and-normalisation.md` |
+| Money · time · enum or status · boolean | `references/data-types.md` |
+| Expand-and-contract migrations | `references/migrations.md` |
+| One system serving several customers | `references/multi-tenant.md` |
+| Reviewing a schema for common mistakes | `references/anti-patterns.md` |
+| Data warehouse (star schema · SCD · ELT) | `references/warehouse-modeling.md` |
+| Pipelines that can rerun safely (incremental · backfill · data quality tests · checklist before going to production) | `references/data-pipeline-patterns.md` |
+
+
+## reference: anti-patterns.md
+
+# Schema anti-patterns
+
+Moved out of `SKILL.md`: open it to review a schema against the common mistakes (section 12).
 
 ## 12 · Anti-patterns
 
@@ -414,6 +352,55 @@ If you store the year 2569 in the database, every function will compute duration
 ---
 
 
+## reference: indexes-and-normalisation.md
+
+# Normalisation and indexes
+
+Moved out of `SKILL.md`: open it when you decide how far to normalise (section 5) or where to put an index (section 7).
+
+## 5 · How much normalisation is enough
+
+**Always start at Third Normal Form (3NF)**: each fact is stored in one place.
+
+You may denormalise (accept duplicated data) only when all 3 of these hold:
+
+1. You measured and it is truly slow (with numbers, not a feeling).
+2. You know how the duplicated data will be updated so that the copies match.
+3. You wrote the reason in the table comment.
+
+**A commonly accepted exception**: data that must be "frozen" at a point in time.
+The product price in a purchase order must be copied into `order_items.unit_price`
+and not joined to `products.price`, because today's price is not the price on the day the customer bought.
+
+## 7 · index — where to put one so it works
+
+**Must have:**
+
+- Every foreign key (most databases **do not create it automatically**)
+- Columns in the `WHERE` of frequently run queries
+- Columns used in `ORDER BY` together with pagination
+
+**composite index (an index on several columns): column order matters**
+
+```sql
+-- query: WHERE tenant_id = ? AND status = ? ORDER BY created_at DESC
+CREATE INDEX ix_orders_tenant_status_created
+  ON orders (tenant_id, status, created_at DESC);
+```
+
+Order the columns by condition type: **equals → range → sort**.
+An index `(a, b)` works for a query that filters on `a` alone, but **not** for one that filters on `b` alone.
+
+**Do not add an index when:**
+
+- The table has fewer than a few thousand rows, because the database reads the whole table faster
+- The column has many repeated values, such as `is_active` where 95% are true
+- The table is written far more often than read, because every index adds cost on every write
+
+> **Measure before guessing**: `EXPLAIN ANALYZE` (PostgreSQL) or the execution plan (SQL Server)
+> tells you whether the index is really used. Guessing that it "should help" is wrong more often than right.
+
+
 ## reference: migrations.md
 
 # 9 · migration — change the schema without taking the system down
@@ -447,6 +434,73 @@ If you do it in one round, you must accept that the system has to go down
 may take 40 minutes on production and hold the table lock the whole time
 
 ---
+
+
+## reference: multi-tenant.md
+
+# Multi-tenant systems
+
+Moved out of `SKILL.md`: open it when one system serves several customers (section 10).
+
+## 10 · Multi-tenant systems
+
+| Style | How separate | Cost | Fits |
+|---|---|---|---|
+| A `tenant_id` column in every table | Low: one slip and data leaks across tenants | Cheapest | Many tenants, small data per tenant |
+| A separate schema per tenant | Medium | Migrations must loop over every schema | Tens to hundreds of tenants |
+| A separate database per tenant | Highest | Most expensive | Enterprise customers who require separation |
+
+> **Important:** if you choose the `tenant_id` style, **enforce it at the lowest layer, not by adding it to each query**.
+> Use the database's row-level security, or the ORM's global filter.
+> A single query that forgets `WHERE tenant_id = ?` shows one customer's data to another,
+> and no error appears at all.
+
+
+## reference: naming-and-identifiers.md
+
+# Naming rules and identifier types
+
+Moved out of `SKILL.md`: open it when you name tables and columns (section 2) or choose a primary key type (section 4).
+
+## 2 · Naming rules — choose once, use across the whole system
+
+| What you name | Format | Example |
+|---|---|---|
+| Table | `snake_case` **plural** | `orders`, `order_items` |
+| Column | `snake_case` singular | `created_at`, `total_amount` |
+| primary key | `id` | `id` |
+| foreign key | `<singular table>_id` | `customer_id` |
+| Join table | `<a>_<b>` in alphabetical order | `role_users` ✓ (not `user_roles`) |
+| index | `ix_<table>_<column>` | `ix_orders_customer_id` |
+| unique | `ux_<table>_<column>` | `ux_users_email` |
+| foreign key constraint | `fk_<table>_<target table>` | `fk_orders_customers` |
+| check constraint | `ck_<table>_<topic>` | `ck_orders_total_non_negative` |
+
+**Do not:**
+
+- Wrong: put the data type in the name, such as `name_varchar`, `is_active_bit`
+- Wrong: prefix a column with the table name, such as `order_order_date` (it is already in the `orders` table)
+- Wrong: use reserved words such as `user`, `order`, `group`, `key`, which need quotes every time. Use `users`, `orders` instead.
+- Wrong: use abbreviations people cannot read, such as `cst_nm`. It saves 8 characters but costs 3 years of confusion.
+
+> SQL Server may use `PascalCase` if the existing project already does.
+> **Using one style across the whole system matters more than which style is right.** Do not switch midway.
+
+## 4 · Choose the identifier type
+
+| Type | Pros | Cons | Use when |
+|---|---|---|---|
+| `bigint` auto-increment | Small, fast, index does not fragment, easy to read when tracing problems | Next id can be guessed · ids collide when merging data from several places | Default, single system, single database |
+| **UUIDv7 / ULID** | Sorted by time · can be generated on the app side · no collisions | 16 bytes · hard to read by eye | Distributed system · id needed before saving · id appears in a URL |
+| `UUIDv4` fully random | No collisions, cannot be guessed | **index fragments, and writes get clearly slower with lots of data** | Avoid if you can |
+
+> **UUIDv4 as a primary key is the most common trap.**
+> Fully random values make every insert land in the middle of the index structure.
+> You do not feel it at tens of thousands of rows, but at tens of millions it gets so slow you must rebuild.
+> If you must use a UUID, use **v7**, which starts with the time, so it grows in order like bigint.
+
+**A number people see is not the primary key**: a purchase order number such as `SO-2026-00042` that the customer refers to
+should be stored as a separate column with a unique constraint, and the primary key should not be shown.
 
 
 ## reference: per-stack.md

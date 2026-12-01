@@ -17,11 +17,7 @@ Not for: build and deploy pipeline → `cicd-and-release` · per-environment set
 
 ## 1 · Folder layout
 
-**The root (the folder the user opens) follows `project-docs` → `references/project-doc-set.md` item 1, layout B.** The root tree, the ecosystem layout and the SuperUser file locations (`.claude/superuser/`) are defined there and only there. Code lives in `<project-name>/`. Its inner layout is:
-
-Inside `<project-name>/` (lowercase project name, words joined by `-`): `README.md` (item 2) · `CHANGELOG.md` · `ARCHITECTURE.md` · `CONTRIBUTING.md` · `LICENSE` (these 3 only when the conditions in `references/readme-skeleton.md` section 2 apply) · `.env.example` (only when the project really reads environment variables · `web-service-essentials`) · `.editorconfig` · `.gitattributes` · `.gitignore` (build output · secrets · `_to_delete/`) · `src/` (unit tests sit beside the code files · `code-craft` → `references/readable-code.md` item 7) · `tests/` (integration · e2e only, or stacks whose tools require it, see "Exceptions by stack" below) · `scripts/` (setup · seed · migrate). The annotated tree is in [`references/code-folder.md`](references/code-folder.md). ADRs (architecture decision records) and runbooks live in `docs/` at the root, not in the code folder (`project-docs` → `references/project-doc-set.md` item 1).
-
-**Extensions and sub-programs go in `extension/`.** When the app ships add-ons or small companion programs that belong to it (a browser extension · an IDE or app plugin · a hook client or CLI · an SDK · a tray helper · a worker that cannot run alone), put each one in `<project-name>/extension/<name>/`, named lowercase with `-` (`extension/chrome/` · `extension/hook-client/` · `extension/sdk-python/`). The folder is always named `extension/` (never `plugins/` `addons/` `packages/` `tools/`), so whoever opens the repo sees the main app first and every add-on in one place. Each `extension/<name>/` has its own README (what it extends · how to build and run · how it talks to the main app) and its own build and tests in its own stack's layout; CI builds and tests every one, and a workspace tool (pnpm · npm · Cargo · .NET solution) lists `extension/*`. The main app's code stays in `src/` (or the stack's folder). Create `extension/` when the first add-on is written, not in advance. An add-on that grows its own doc set (SRS · mockup · its own release cycle) is a sub-project: move it to `ecosystem/` per `project-docs` → `references/project-doc-set.md` item 1.
+**The root (the folder the user opens) follows `project-docs` → `references/project-doc-set.md` item 1, layout B.** The root tree, the ecosystem layout and the SuperUser file locations (`.claude/superuser/`) are defined there and only there. Code lives in `<project-name>/`. For its inner layout, the `extension/` folder, per-stack exceptions, layout A and the stray-folder fix, open [`references/folder-layout.md`](references/folder-layout.md).
 
 **Code folder name.** Take the project folder name, lowercase it, and turn each run of spaces and punctuation into a single `-`:
 `Lumio - Light Meter/` → `lumio-light-meter/`
@@ -30,38 +26,13 @@ Run every build, test and run command from inside this folder. In languages that
 **Root rules (the top level of the project folder):**
 - Hold only what is in the `project-docs` → `references/project-doc-set.md` item 1 layout. Exceptions are declared in the project's README. README, CHANGELOG and config files live in the repo. Received `.docx`/`.xlsx` files go in `ref/`. Ones we write go in `docs/`.
 - **Temporary files never live at the root.** If a temp file an agent created lands at the root, move it into `_to_delete/` at once.
-- If a build leaves a stray folder at the root (such as an empty `build/` or `lib/` after moving the code), a tool cache still remembers the old path. Clear the cache (`flutter clean` · delete `obj/`) and build again.
 - Folder and file names in the repo are lowercase with hyphens and no spaces. **The exception is a language with its own convention.** Follow that language.
-
-**Exceptions by stack.** The code folder name, the test folder and the file names follow what the language's tools expect. Do not force `src/`. Test files normally sit beside the code files; use a separate test folder only for stacks whose tools require one (.NET: `tests/` with a separate test `.csproj` · Dart / Flutter: `lib/`, `test/` and `integration_test/` required). The full per-stack table is in [`references/code-folder.md`](references/code-folder.md). When another skill writes `tests/` or `test/`, read it as "the test folder of that stack". Pick one name and use it across the whole repo.
-
-**Layout A** (use only when the user asks · this item owns the layout). Add `<project-name>/docs/` inside the code folder, as plain markdown. The inner layout matches the `docs/` of layout B (`README.md` index · `decisions/ADR-NNNN-<slug>.md` · `runbook-<topic>.md` · `research/`). It has no `.docx` or PNG deliverables. The rest of the root still follows the `project-docs` → `references/project-doc-set.md` item 1 layout, without a `docs/` at the root.
-
-**`docs/README.md` is an index, not content:**
-
-Template → `assets/starter-files.md` (columns: document · read when · owner · last updated)
 
 ---
 
 ## 2 · README — broad outline, then survey the project before choosing sections
 
-READMEs differ from job to job. A web app · library · CLI (Command-Line Interface) · mobile app · monorepo · infra or script project needs different sections and commands. So work in 3 layers:
-
-**Layer 1 · Broad outline (fixed).** The README must answer these questions for a newcomer, in the order they need them:
-What is this and who uses it → what must be on the machine → install and run → configure → common commands (test) → project structure → architecture → build → deploy → troubleshooting → contributing → contact → license
-Drop any question the project has nothing for. The exception is "configure", which must say there are no external settings.
-
-**Layer 2 · Survey before writing (every time).** Record the results in `_to_delete/readme-survey.md` and use them to decide layer 3.
-1. **Read the project:** package manifest files (`package.json` · `*.csproj` · `pyproject.toml` · `pubspec.yaml` and so on) · version-pin files · `Dockerfile` / `compose` · CI (Continuous Integration) files · `Makefile` / scripts · `.env.example` · top-level folders → this gives the project type, stack, the commands that really exist and the system's components (`code-craft` if the code is large).
-2. **Search the official documentation for that stack** (`research-with-sources`): install, run, test and build commands, and which files to commit, for the version the project uses. Never put commands from memory or from the fallback table into the README without checking them.
-3. **Look at 2–3 READMEs of well-known projects of the same type** (search by project type + stack) to see which extra sections readers in that field expect. For example, a library has code samples and a table of supported versions · a CLI has command options · infra has what to prepare in the cloud account · a mobile app has flavors and how to sign the app.
-4. If search is impossible (no internet), use the layer 3 fallback tables and mark each unchecked command `(รอยืนยัน)` (awaiting confirmation).
-
-**Layer 3 · Choose sections and commands.** Arrange the sections from layer 1 plus the extra sections found in step 3. Take commands from steps 1–2. The full table (what each section answers · how long it should be · where to move it when too long) is in [`references/readme-skeleton.md`](references/readme-skeleton.md). It is a fallback and a length guide, not a list that must be complete.
-
-- **The README holds only what a newcomer uses in the first 30 minutes.** Move anything longer to `ARCHITECTURE.md` · `CONTRIBUTING.md` · `docs/runbook-deploy.md` and link back (see the "split into other files" table and the `ARCHITECTURE.md` template in the same file).
-- **Fallback tables by language** (Node · .NET · Python · Java · Go · Flutter · Rust · Laravel) → [`references/readme-by-stack.md`](references/readme-by-stack.md). Use them as the starting point for the layer 2 step 2 search. For a stack not in the tables, search the official documentation directly.
-- Copy-ready templates (Node · Flutter / Android) → `assets/starter-files.md`. An app with no DB or Docker must still list everything needed on the machine.
+Open [`references/readme-workflow.md`](references/readme-workflow.md) before writing a README: layer 1 outline, layer 2 survey (record it in `_to_delete/readme-survey.md`), layer 3 choice of sections.
 
 > **Every command must have been run on a clean machine.** Most READMEs are wrong because the author
 > already has everything on their own machine and cannot see the missing steps.
@@ -72,44 +43,15 @@ Drop any question the project has nothing for. The exception is "configure", whi
 
 ## 3 · CHANGELOG
 
-Use the Keep a Changelog 1.1.0 format. Order the headings in each version as follows and drop headings with no items: **เปลี่ยนที่ทำให้ของเดิมพัง** (breaking changes; our own addition, always on top) · เพิ่ม · เปลี่ยน · จะเลิกใช้ · เอาออก · แก้ · ความปลอดภัย. Keep `[ยังไม่ปล่อย]` (unreleased) at the top at all times. Put the newest version first. Write dates as `YYYY-MM-DD`. The full example is in [`references/changelog-examples.md`](references/changelog-examples.md).
-
-**Is a CHANGELOG needed?**
-
-| Situation | CHANGELOG |
-|---|---|
-| Delivered to a customer, with a UAT (user acceptance testing) round or a version number | Required — the customer and the acceptance reviewer see what this round delivers |
-| Others call it (API · library · app with users) | Required — they learn whether they must change anything on their side |
-| Prototype · personal script · solo work with no release rounds | Not needed — `git log` is enough · write the reason in the README |
-
-**Write for the people who use the product.** 1 item per line, stating the result the user sees, not a commit list, file names or ticket numbers. Leave out invisible work unless it can be felt. "เปลี่ยนที่ทำให้ของเดิมพัง" is always on top. The full rules and the wrong → right examples are in [`references/changelog-examples.md`](references/changelog-examples.md).
-- For version numbers and bump rules, see `cicd-and-release`.
+Keep a Changelog 1.1.0, with `[ยังไม่ปล่อย]` always on top. Open [`references/changelog-rules.md`](references/changelog-rules.md) for the heading order and the table that says when one is needed.
 
 ---
 
-## 4 · Formatters and linters — end the style arguments
+## 4 · Formatters and linters · 5 · Dependencies
 
-- `.editorconfig` (indentation · line endings · encoding) for every language · template with `.gitattributes` → `assets/starter-files.md`
-- The formatter fixes style on save (Prettier · dotnet format · black/ruff · `dart format`). The linter catches only real mistakes (ESLint · .NET analyzers · ruff · `flutter analyze`).
-- Set `end_of_line = lf` and `.gitattributes` `* text=auto eol=lf`. Otherwise a team mixing Windows with other systems gets pull requests that diff the whole file.
-- **The formatter decides for people.** Any setting is fine, but the whole team must use the same one.
-- Have CI check it too, instead of trusting that everyone set up their machine the same way.
-- When turning it on in an old project, format the whole repo in **one commit with nothing else in it**,
-  then add that commit to `.git-blame-ignore-revs`.
+Set up `.editorconfig`, `.gitattributes` (`end_of_line = lf`), a formatter and a linter, and have CI check them. Always commit the lock file. Open [`references/formatters-and-dependencies.md`](references/formatters-and-dependencies.md) for the details.
 
 ---
-
-## 5 · Dependencies
-
-- **Always commit the lock file**, and install on CI with a command that follows the lock (`npm ci` · `flutter pub get --enforce-lockfile`). Otherwise each day's build gets a different set.
-- Check for vulnerabilities in the pipeline (`cicd-and-release`). Update on a schedule: patch monthly, minor quarterly, not only when something breaks.
-- A new dependency needs a reason in the pull request (`code-craft`).
-
-**Before adding a library, ask 3 questions:** can the language's standard library do it, is the project still alive, and
-does the license allow use in work that is sold (see `research-with-sources/prior-art-review`)?
-
----
-
 ## 6 · Checklist when opening a new project
 
 Tick `[x]` only for items you **ran or opened in this round**. For an item not yet built or run, write `[ ]` and say what is pending. For an item that does not apply to this project, write `N/A — <reason>`.
@@ -127,12 +69,19 @@ Tick `[x]` only for items you **ran or opened in this round**. For an item not y
 - [ ] **Have someone who did not set up the project follow the README, and time them**
 
 ---
+
 ## References
 
-- [`references/code-folder.md`](references/code-folder.md) — annotated code-folder tree and the per-stack table (Node · .NET · Python · Dart / Flutter); open when choosing code, test and file-name layout
-- [`references/readme-skeleton.md`](references/readme-skeleton.md) · [`references/readme-by-stack.md`](references/readme-by-stack.md) — README section table and fallback commands by language; open at layer 3 of item 2
-- [`references/changelog-examples.md`](references/changelog-examples.md) — open when writing a CHANGELOG entry
-- Temp files → `workspace-rules/temp-file-discipline` · commits that can build a CHANGELOG → `git-and-review` · before adding a dependency → `code-craft`, `research-with-sources/prior-art-review` · file templates → `assets/starter-files.md`
+| When | Open |
+|---|---|
+| Choosing the inner layout, `extension/`, layout A, or the `docs/README.md` index | [`references/folder-layout.md`](references/folder-layout.md) |
+| Choosing code, test and file-name layout per stack | [`references/code-folder.md`](references/code-folder.md) |
+| Writing a README (outline · survey · sections) | [`references/readme-workflow.md`](references/readme-workflow.md) · [`references/readme-skeleton.md`](references/readme-skeleton.md) · [`references/readme-by-stack.md`](references/readme-by-stack.md) |
+| Writing a CHANGELOG entry | [`references/changelog-rules.md`](references/changelog-rules.md) · [`references/changelog-examples.md`](references/changelog-examples.md) |
+| Setting up formatters, linters, lock files, a new library | [`references/formatters-and-dependencies.md`](references/formatters-and-dependencies.md) |
+| File templates | `assets/starter-files.md` |
+
+Temp files → `workspace-rules/temp-file-discipline` · commits that can build a CHANGELOG → `git-and-review` · before adding a dependency → `code-craft`, `research-with-sources/prior-art-review`
 
 
 ## reference: changelog-examples.md
@@ -196,6 +145,26 @@ Write what the user sees, not a list of commits:
 - The heading "เปลี่ยนที่ทำให้ของเดิมพัง" must always sit at the **top** of that version. Every deprecation, removal and breaking change must be listed, even a small one.
 
 
+## reference: changelog-rules.md
+
+# CHANGELOG rules — format and when one is needed
+
+This is the detail of `SKILL.md` section 3. Examples are in [`changelog-examples.md`](changelog-examples.md).
+
+Use the Keep a Changelog 1.1.0 format. Order the headings in each version as follows and drop headings with no items: **เปลี่ยนที่ทำให้ของเดิมพัง** (breaking changes; our own addition, always on top) · เพิ่ม · เปลี่ยน · จะเลิกใช้ · เอาออก · แก้ · ความปลอดภัย. Keep `[ยังไม่ปล่อย]` (unreleased) at the top at all times. Put the newest version first. Write dates as `YYYY-MM-DD`. The full example is in [`references/changelog-examples.md`](changelog-examples.md).
+
+**Is a CHANGELOG needed?**
+
+| Situation | CHANGELOG |
+|---|---|
+| Delivered to a customer, with a UAT (user acceptance testing) round or a version number | Required — the customer and the acceptance reviewer see what this round delivers |
+| Others call it (API · library · app with users) | Required — they learn whether they must change anything on their side |
+| Prototype · personal script · solo work with no release rounds | Not needed — `git log` is enough · write the reason in the README |
+
+**Write for the people who use the product.** 1 item per line, stating the result the user sees, not a commit list, file names or ticket numbers. Leave out invisible work unless it can be felt. "เปลี่ยนที่ทำให้ของเดิมพัง" is always on top. The full rules and the wrong → right examples are in [`references/changelog-examples.md`](changelog-examples.md).
+- For version numbers and bump rules, see `cicd-and-release`.
+
+
 ## reference: code-folder.md
 
 # Code folder layout — full tree
@@ -233,6 +202,54 @@ Do not force `src/`. Test files normally sit beside the code files. Use a separa
 | Dart / Flutter | `lib/` | `test/` · `integration_test/` **required** (same layout as `lib/`) | `snake_case.dart` (lint `file_names`) · `android/` `ios/` stay in the repo |
 
 When another skill writes `tests/` or `test/`, read it as "the test folder of that stack". Pick one name and use it across the whole repo.
+
+
+## reference: folder-layout.md
+
+# Folder layout — inner layout, extensions, stack exceptions, layout A
+
+These are the parts of `SKILL.md` section 1 that only some runs need. The root rule, the code folder name and the root rules stay in `SKILL.md`.
+
+Inside `<project-name>/` (lowercase project name, words joined by `-`): `README.md` (item 2) · `CHANGELOG.md` · `ARCHITECTURE.md` · `CONTRIBUTING.md` · `LICENSE` (these 3 only when the conditions in `references/readme-skeleton.md` section 2 apply) · `.env.example` (only when the project really reads environment variables · `web-service-essentials`) · `.editorconfig` · `.gitattributes` · `.gitignore` (build output · secrets · `_to_delete/`) · `src/` (unit tests sit beside the code files · `code-craft` → `references/readable-code.md` item 7) · `tests/` (integration · e2e only, or stacks whose tools require it, see "Exceptions by stack" below) · `scripts/` (setup · seed · migrate). The annotated tree is in [`references/code-folder.md`](code-folder.md). ADRs (architecture decision records) and runbooks live in `docs/` at the root, not in the code folder (`project-docs` → `references/project-doc-set.md` item 1).
+
+**Extensions and sub-programs go in `extension/`.** When the app ships add-ons or small companion programs that belong to it (a browser extension · an IDE or app plugin · a hook client or CLI · an SDK · a tray helper · a worker that cannot run alone), put each one in `<project-name>/extension/<name>/`, named lowercase with `-` (`extension/chrome/` · `extension/hook-client/` · `extension/sdk-python/`). The folder is always named `extension/` (never `plugins/` `addons/` `packages/` `tools/`), so whoever opens the repo sees the main app first and every add-on in one place. Each `extension/<name>/` has its own README (what it extends · how to build and run · how it talks to the main app) and its own build and tests in its own stack's layout; CI builds and tests every one, and a workspace tool (pnpm · npm · Cargo · .NET solution) lists `extension/*`. The main app's code stays in `src/` (or the stack's folder). Create `extension/` when the first add-on is written, not in advance. An add-on that grows its own doc set (SRS · mockup · its own release cycle) is a sub-project: move it to `ecosystem/` per `project-docs` → `references/project-doc-set.md` item 1.
+
+**Exceptions by stack.** The code folder name, the test folder and the file names follow what the language's tools expect. Do not force `src/`. Test files normally sit beside the code files; use a separate test folder only for stacks whose tools require one (.NET: `tests/` with a separate test `.csproj` · Dart / Flutter: `lib/`, `test/` and `integration_test/` required). The full per-stack table is in [`references/code-folder.md`](code-folder.md). When another skill writes `tests/` or `test/`, read it as "the test folder of that stack". Pick one name and use it across the whole repo.
+
+**Layout A** (use only when the user asks · this item owns the layout). Add `<project-name>/docs/` inside the code folder, as plain markdown. The inner layout matches the `docs/` of layout B (`README.md` index · `decisions/ADR-NNNN-<slug>.md` · `runbook-<topic>.md` · `research/`). It has no `.docx` or PNG deliverables. The rest of the root still follows the `project-docs` → `references/project-doc-set.md` item 1 layout, without a `docs/` at the root.
+
+**`docs/README.md` is an index, not content:**
+
+Template → `../assets/starter-files.md` (columns: document · read when · owner · last updated)
+
+**Stray folder at the root (moved out of the root rules in `SKILL.md` section 1):**
+- If a build leaves a stray folder at the root (such as an empty `build/` or `lib/` after moving the code), a tool cache still remembers the old path. Clear the cache (`flutter clean` · delete `obj/`) and build again.
+
+
+## reference: formatters-and-dependencies.md
+
+# Formatters, linters and dependencies
+
+This is the detail of `SKILL.md` sections 4 and 5.
+
+## 4 · Formatters and linters — end the style arguments
+
+- `.editorconfig` (indentation · line endings · encoding) for every language · template with `.gitattributes` → `../assets/starter-files.md`
+- The formatter fixes style on save (Prettier · dotnet format · black/ruff · `dart format`). The linter catches only real mistakes (ESLint · .NET analyzers · ruff · `flutter analyze`).
+- Set `end_of_line = lf` and `.gitattributes` `* text=auto eol=lf`. Otherwise a team mixing Windows with other systems gets pull requests that diff the whole file.
+- **The formatter decides for people.** Any setting is fine, but the whole team must use the same one.
+- Have CI check it too, instead of trusting that everyone set up their machine the same way.
+- When turning it on in an old project, format the whole repo in **one commit with nothing else in it**,
+  then add that commit to `.git-blame-ignore-revs`.
+
+## 5 · Dependencies
+
+- **Always commit the lock file**, and install on CI with a command that follows the lock (`npm ci` · `flutter pub get --enforce-lockfile`). Otherwise each day's build gets a different set.
+- Check for vulnerabilities in the pipeline (`cicd-and-release`). Update on a schedule: patch monthly, minor quarterly, not only when something breaks.
+- A new dependency needs a reason in the pull request (`code-craft`).
+
+**Before adding a library, ask 3 questions:** can the language's standard library do it, is the project still alive, and
+does the license allow use in work that is sold (see `research-with-sources/prior-art-review`)?
 
 
 ## reference: readme-by-stack.md
@@ -400,6 +417,36 @@ The 5 main sources used to count the "Sources" column in item 1:
 Supporting sources: [GitHub community health files](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file) · [About code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) · [matklad: ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html) · [arc42](https://arc42.org/overview) · [C4 model diagrams](https://c4model.com/diagrams) · [Diátaxis](https://diataxis.fr/) · [Twelve-Factor: Config](https://12factor.net/config) · [Build, release, run](https://12factor.net/build-release-run)
 
 The section order · the 15-line and 6-command ceilings · the configuration table · the troubleshooting and short-architecture sections are this skill's own judgment, not the sources' words.
+
+
+## reference: readme-workflow.md
+
+# README workflow — outline, survey, choose sections
+
+This is the detail of `SKILL.md` section 2. Open it before writing or rewriting a README.
+
+READMEs differ from job to job. A web app · library · CLI (Command-Line Interface) · mobile app · monorepo · infra or script project needs different sections and commands. So work in 3 layers:
+
+**Layer 1 · Broad outline (fixed).** The README must answer these questions for a newcomer, in the order they need them:
+What is this and who uses it → what must be on the machine → install and run → configure → common commands (test) → project structure → architecture → build → deploy → troubleshooting → contributing → contact → license
+Drop any question the project has nothing for. The exception is "configure", which must say there are no external settings.
+
+**Layer 2 · Survey before writing (every time).** Record the results in `_to_delete/readme-survey.md` and use them to decide layer 3.
+1. **Read the project:** package manifest files (`package.json` · `*.csproj` · `pyproject.toml` · `pubspec.yaml` and so on) · version-pin files · `Dockerfile` / `compose` · CI (Continuous Integration) files · `Makefile` / scripts · `.env.example` · top-level folders → this gives the project type, stack, the commands that really exist and the system's components (`code-craft` if the code is large).
+2. **Search the official documentation for that stack** (`research-with-sources`): install, run, test and build commands, and which files to commit, for the version the project uses. Never put commands from memory or from the fallback table into the README without checking them.
+3. **Look at 2–3 READMEs of well-known projects of the same type** (search by project type + stack) to see which extra sections readers in that field expect. For example, a library has code samples and a table of supported versions · a CLI has command options · infra has what to prepare in the cloud account · a mobile app has flavors and how to sign the app.
+4. If search is impossible (no internet), use the layer 3 fallback tables and mark each unchecked command `(รอยืนยัน)` (awaiting confirmation).
+
+**Layer 3 · Choose sections and commands.** Arrange the sections from layer 1 plus the extra sections found in step 3. Take commands from steps 1–2. The full table (what each section answers · how long it should be · where to move it when too long) is in [`references/readme-skeleton.md`](readme-skeleton.md). It is a fallback and a length guide, not a list that must be complete.
+
+- **The README holds only what a newcomer uses in the first 30 minutes.** Move anything longer to `ARCHITECTURE.md` · `CONTRIBUTING.md` · `docs/runbook-deploy.md` and link back (see the "split into other files" table and the `ARCHITECTURE.md` template in the same file).
+- **Fallback tables by language** (Node · .NET · Python · Java · Go · Flutter · Rust · Laravel) → [`references/readme-by-stack.md`](readme-by-stack.md). Use them as the starting point for the layer 2 step 2 search. For a stack not in the tables, search the official documentation directly.
+- Copy-ready templates (Node · Flutter / Android) → `../assets/starter-files.md`. An app with no DB or Docker must still list everything needed on the machine.
+
+> **Every command must have been run on a clean machine.** Most READMEs are wrong because the author
+> already has everything on their own machine and cannot see the missing steps.
+>
+> **1 install command, 1 run command.** If there are 12 steps, write them as `scripts/setup.sh`.
 
 
 ---
@@ -1225,7 +1272,7 @@ docker build --secret id=npm_token,src=./npm_token.txt .
 
 ## Scan before shipping
 
-`docker build` → scan the image with the team's tool (for example Trivy in `security-gate`) → push → note the digest from the push result (not the tag) in the build result for the deploy step to use · for what the pipeline does, see [`cicd-and-release`](../../cicd-and-release/SKILL.md) item 2
+`docker build` → scan the image with the team's tool (for example Trivy in `security-gate`) → push → note the digest from the push result (not the tag) in the build result for the deploy step to use · for what the pipeline does, see [`cicd-and-release`](../../cicd-and-release/SKILL.md) section 2
 
 
 ## reference: example.md
@@ -1426,7 +1473,7 @@ helm history clinic -n clinic-production
 helm rollback clinic <revision> -n clinic-production --wait
 ```
 
-No revision (or 0) = go back to the previous version · `--wait` waits until resources are ready ([helm rollback](https://helm.sh/docs/helm/helm_rollback/)) · rollback reverses only what the chart controls: database migrations and messages already in Kafka are not reversed; see [`cicd-and-release`](../../cicd-and-release/SKILL.md) items 7 and 9
+No revision (or 0) = go back to the previous version · `--wait` waits until resources are ready ([helm rollback](https://helm.sh/docs/helm/helm_rollback/)) · rollback reverses only what the chart controls: database migrations and messages already in Kafka are not reversed; see [`cicd-and-release`](../../cicd-and-release/references/pipeline-design.md) item 7 and [item 9](../../cicd-and-release/references/release-and-rollback.md)
 
 
 ## reference: infra-as-code.md

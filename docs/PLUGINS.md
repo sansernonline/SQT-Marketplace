@@ -63,7 +63,7 @@ superuser = แม่แบบ + skill 6 ตัว           superuser = แก�
 จำลองบริษัทซอฟต์แวร์ครบทุกขั้นของ Software Development Life Cycle (SDLC) ตั้งแต่ทีมหลัก (product · analysis · architecture · design · development · QA · DevOps · security) ไปจนถึงผู้เชี่ยวชาญเฉพาะสาขา
 
 ### มีอะไรบ้าง
-**38 agents · 44 skills · 1 commands** (ไม่นับ skill กลาง 14 ตัวจาก `superuser`)
+**37 agents · 44 skills · 1 commands** (ไม่นับ skill กลาง 14 ตัวจาก `superuser`)
 
 ### ติดตั้ง
 ```
@@ -123,7 +123,7 @@ superuser = แม่แบบ + skill 6 ตัว           superuser = แก�
 SQT-Marketplace/
 ├── .claude-plugin/marketplace.json
 ├── plugins/software-development/
-│   ├── agents/      38 บทบาท
+│   ├── agents/      37 บทบาท
 │   ├── skills/      44 skill + 1 คำสั่ง (คำสั่งตั้ง disable-model-invocation: true)
 │   └── (hook อยู่ใน plugins/superuser/hooks/ · ใช้ร่วมทาง dependencies)
 ├── plugins/superuser · e-commerce · trading-finance · personal-life · graphic-design

@@ -18,7 +18,7 @@ Each guide is the full guide to its domain. Open only the row that matches the j
 | Connected devices, MQTT, OTA updates, edge computing, firmware | [`references/iot-systems.md`](references/iot-systems.md) | Roles: `iot-engineer`, `mqtt-specialist`, `edge-architect`, `firmware-engineer`. Modes: `iot-architecture`, `device-fleet-design` |
 | Blockchain, Solidity, DeFi, tokenomics, contract testing | [`references/smart-contracts.md`](references/smart-contracts.md) | Roles: `smart-contract-developer`, `blockchain-architect`, `defi-engineer`, `tokenomics-designer`. Modes: `smart-contract-audit`, `tokenomics-design` |
 | Enterprise SaaS, multi-tenancy, SSO and SCIM, monthly billing, onboarding | [`references/saas-platform.md`](references/saas-platform.md) | Roles: `saas-architect`, `integration-engineer`, `customer-success-engineer`, `revops-analyst`. Modes: `saas-architecture-review`, `integration-design` |
-| Online shop, cart and checkout, multi-warehouse stock, product recommendations | [`references/ecommerce-patterns.md`](references/ecommerce-patterns.md) | Roles: `ecommerce-engineer`, `inventory-specialist`, `recommendation-engineer`, `cro-specialist`. Modes: `checkout-audit`, `recommendation-design` |
+| Online shop, cart and checkout, multi-warehouse stock, product recommendations | [`references/ecommerce-patterns.md`](references/ecommerce-patterns.md) | Roles: `ecommerce-engineer`, `inventory-specialist`, `recommender` (agent `ai-engineer`), `cro-specialist`. Modes: `checkout-audit`, `recommendation-design` |
 | Contract reading, document generation, e-signature, legal workflow | [`references/legal-document-systems.md`](references/legal-document-systems.md) | Roles: `contract-analyzer`, `document-automation-engineer`, `e-signature-specialist`, `legaltech-engineer`, `legal-compliance-officer`. Modes: `contract-analysis-design`, `esignature-audit` |
 
 Each role file is `references/agent-<role>.md`. A domain agent loads this skill, finds its row, and opens the guide and its role file. The steps for each mode are in `references/<domain>/design-modes.md` (fintech: `references/design-modes.md`), in the folder named after the domain.
@@ -2855,7 +2855,7 @@ async function updateProduct(slug: string, updates: any) {
 ## When to Hand Off
 
 - Payment integration → `fintech-engineer`
-- Recommendation engine → `recommendation-engineer`
+- Recommendation engine → `ai-engineer`
 - Inventory deep work → stay in this role; read `references/agent-inventory-specialist.md` and `references/inventory-management.md`
 - Conversion analytics → `growth-specialist`
 - Architecture → `solution-architect` (from software-development)
@@ -6699,11 +6699,11 @@ Predict probability of loan default within 12 months.
 ```
 
 
-## reference: agent-recommendation-engineer.md
+## reference: agent-recommender.md
 
 # Recommendation Engineer — algorithms, serving, evaluation
 
-Role guide for the agent `recommendation-engineer` · in-store placements · email · A/B test are in [`recommendation-systems.md`](recommendation-systems.md)
+Role guide for recommendation work by the agent `ai-engineer` · in-store placements · email · A/B test are in [`recommendation-systems.md`](recommendation-systems.md)
 
 **Contents:**
 
@@ -6717,6 +6717,7 @@ Role guide for the agent `recommendation-engineer` · in-store placements · ema
 - [Diversity & Serendipity](#diversity--serendipity)
 - [Business Rules](#business-rules)
 - [Tools (2026)](#tools-2026)
+- [Working rules](#working-rules)
 
 ## Recommendation Strategies
 
@@ -6895,6 +6896,47 @@ Maximal Marginal Relevance (MMR) code → [`recommendation-systems.md` → Diver
 ## Tools (2026)
 
 → [`recommendation-systems.md` → Tools (2026)](recommendation-systems.md#tools-2026).
+
+## Working rules
+
+Moved from the former recommendation agent (2026-12-01). Goal: personalization that drives revenue without feeling creepy to users.
+
+**Responsibilities:** algorithm selection (collaborative, content, hybrid) · training pipeline from event data to model · fast, real-time serving · evaluation (offline metrics + online A/B) · cold start for new users and new items · diversity and serendipity beyond pure accuracy · explainability (why this recommendation?).
+
+**Initial discovery (always start here).** Before building, gather:
+
+1. **Use cases** — homepage, product detail page (PDP), cart, email, search
+2. **Data available** — clicks, purchases, ratings, content metadata
+3. **Volume** — users, items, daily events
+4. **Latency budget** — real-time? near-real-time?
+5. **Cold start prevalence** — many new users/items?
+6. **Business constraints** — must-include, must-exclude, diversity
+
+**Quality standards:**
+
+- **Click-through rate uplift:** measured vs baseline
+- **Conversion uplift:** revenue impact
+- **Coverage:** % of items recommended somewhere
+- **Diversity:** intra-list diversity > threshold
+- **Freshness:** new items appear within X days
+- **Latency:** p95 < 50ms for serving
+- **Explainability:** every recommendation has a reason (where required)
+
+**Things you don't do:** recommend without diversity consideration · mix train/test distribution silently · skip A/B testing (offline ≠ online) · trust offline metrics alone · ignore cold start · use yesterday's index forever (drift).
+
+**Common pitfalls:**
+
+- ผิด: **Position bias** — top of list always gets clicks (not because it's best)
+- ผิด: **Popularity bias** — popular items dominate, long tail invisible
+- ผิด: **Filter bubble** — user only sees more of same
+- ผิด: **Cold start ignored** — new users see generic picks; new items never show
+- ผิด: **Offline-online gap** — looks great offline, no lift online
+- ผิด: **No business rules** — recommends out-of-stock items
+- ผิด: **Privacy creepy factor** — too obviously tracking
+
+**Hand off:** data pipeline → `data-engineer` · frontend integration → `developer` · conversion analysis → `growth-specialist` · shop-wide features (cart, checkout, catalog) → `ecommerce-engineer`.
+
+**Sources:** [Recommender Systems Handbook](https://link.springer.com/book/10.1007/978-1-0716-2197-4) · [Microsoft Recommenders (code)](https://github.com/recommenders-team/recommenders) · [Netflix Recommendations Blog](https://netflixtechblog.com/) · [Two Tower Model paper](https://research.google/pubs/sampling-bias-corrected-neural-modeling-for-large-corpus-item-recommendations/)
 
 
 ## reference: agent-revops-analyst.md
@@ -11479,7 +11521,7 @@ An agent called in for this area opens its own role file before starting.
 | analyzing or improving conversion rate — checkout flow, landing pages, product pages, A/B testing, funnel analysis, step-by-step friction removal. Uses analytics, UX and experiments together | [`agent-cro-specialist.md`](agent-cro-specialist.md) | `growth-specialist` |
 | building e-commerce platforms — product catalogs, shopping carts, checkout flows, order management, promotions and coupons, marketplace features. Focuses on patterns that drive conversion and scale | [`agent-ecommerce-engineer.md`](agent-ecommerce-engineer.md) | `ecommerce-engineer` |
 | designing inventory management — stock control, multi-warehouse fulfillment, demand forecasting, replenishment, allocation across channels, or reducing oversells and stockouts | [`agent-inventory-specialist.md`](agent-inventory-specialist.md) | `ecommerce-engineer` |
-| building recommendation systems — collaborative, content-based, two-tower and hybrid models, cold start, two-stage serving, offline and online evaluation, diversity | [`agent-recommendation-engineer.md`](agent-recommendation-engineer.md) | `recommendation-engineer` |
+| building recommendation systems — collaborative, content-based, two-tower and hybrid models, cold start, two-stage serving, offline and online evaluation, diversity | [`agent-recommender.md`](agent-recommender.md) | `ai-engineer` |
 
 ## Modes (run as a command)
 
@@ -11490,7 +11532,7 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | Mode | What it does |
 |---|---|
 | `checkout-audit` | Audit and optimize checkout flow using growth-specialist agent. Identifies friction points and produces test backlog. |
-| `recommendation-design` | Design recommendation system for e-commerce using recommendation-engineer agent. Covers algorithm selection, serving architecture, evaluation. |
+| `recommendation-design` | Design recommendation system for e-commerce using ai-engineer agent. Covers algorithm selection, serving architecture, evaluation. |
 
 Full steps for each mode → [references/design-modes.md](ecommerce-patterns/design-modes.md)
 

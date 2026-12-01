@@ -4,7 +4,7 @@ Marketplace สำหรับ Claude Code · **6 plugins** — ทีมพั�
 
 🔗 [sansernonline/SQT-Marketplace](https://github.com/sansernonline/SQT-Marketplace)
 
-**รวม 70 agents · 114 skills · 1 commands** — ตั้งแต่บริษัทซอฟต์แวร์ครบวงจร ไปจนถึงเทรดหุ้น งานไทย ซื้อขายออนไลน์ ชีวิตประจำวัน งานครีเอทีฟ และ reverse engineer
+**รวม 69 agents · 114 skills · 1 commands** — ตั้งแต่บริษัทซอฟต์แวร์ครบวงจร ไปจนถึงเทรดหุ้น งานไทย ซื้อขายออนไลน์ ชีวิตประจำวัน งานครีเอทีฟ และ reverse engineer
 
 ---
 
@@ -28,7 +28,7 @@ scripts\build-dist.cmd                                                       # �
 | Plugin | Agents | Skills | Commands | สำหรับ |
 |--------|:-----:|:------:|:--------:|--------|
 | **`superuser`** | 4 | 14 | 0 | หัวหน้างานกลาง — จัดขนาด ใบสั่งงาน 5 ข้อ แจกลูกทีม ตรวจซ้ำจนผ่าน วัด token · ใช้เดี่ยวได้ หรือเป็นแกนให้ plugin อื่น ([ADAPT.md](plugins/superuser/ADAPT.md)) |
-| **`software-development`** | 38 | 44 | 1 | บริษัทซอฟต์แวร์ครบทุกสาขา |
+| **`software-development`** | 37 | 44 | 1 | บริษัทซอฟต์แวร์ครบทุกสาขา |
 | **`trading-finance`** | 5 | 13 | 0 | เทรดหุ้น การเงินส่วนตัว ภาษีและลดหย่อน เกษียณ หนี้ ประกัน |
 | **`personal-life`** | 9 | 16 | 0 | ชีวิตประจำวันตัวเดียวครบ 5 หมวด — จัดการชีวิต (ประชุม เอกสาร ค่าสมาชิก ความปลอดภัยบัญชี) · บ้านและครอบครัว (บิล รถ ลูก ผู้สูงอายุ สัตว์เลี้ยง) · สุขภาพ (จัดระเบียบ ไม่วินิจฉัย) · อาชีพ (เรซูเม่ สัมภาษณ์ เงินเดือน) · เรียนรู้ (เรียนเทคโนโลยี paper ใบรับรอง side project วิทยานิพนธ์ — รวม `dev-learning` เดิม) |
 | **`e-commerce`** | 8 | 13 | 0 | ซื้อขายออนไลน์ทั้งสองฝั่งและงานหลังบ้านบริษัทไทย — ขาย: Shopee · Lazada · TikTok Shop · LINE · ไลฟ์ · สต็อก · ซื้อ: เทียบก่อนซื้อ ประกัน ร้องเรียน สคบ. ขอคืนเงิน · หลังบ้าน: LINE OA · เอกสาร · ภาษี · เงินเดือน · กฎหมายแรงงาน · PDPA · พร้อมเพย์ (รวม `online-seller` · `consumer-rights` · `thai-workplace` เดิม) |
@@ -143,7 +143,7 @@ SQT-Marketplace/
 ├── plugins/
 │   └── software-development/
 │       ├── .claude-plugin/plugin.json
-│       ├── agents/     (38)
+│       ├── agents/     (37)
 │       ├── skills/     (44 skill + 1 คำสั่ง)
 │       └── (ไม่มี hooks/ · ใช้ของ plugin superuser ทาง dependencies)
 ├── dist/       ← สร้างจาก plugins/ ด้วย build-targets.mjs (ห้ามแก้มือ)

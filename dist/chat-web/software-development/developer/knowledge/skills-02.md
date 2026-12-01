@@ -220,7 +220,7 @@ The list of domain-specific agents in software-development and of agents in othe
 
 | Rule | Detail |
 |---|---|
-| **Domain-specific work** | Mobile app → `mobile-engineer` · Large Language Model (LLM) / Machine Learning (ML) → `ai-engineer` · data → `data-engineer` · finance → `fintech-engineer` · health → `healthcare-engineer` · online store → `ecommerce-engineer` · insurance → `insurance-engineer` · legal documents → `legaltech-engineer` · regulatory work → `fintech-compliance-officer` · `hipaa-officer` · `insurance-compliance-officer` · `legal-compliance-officer` · domain models and numbers → `quant-analyst` · `clinical-data-analyst` · `insurance-analyst` · `recommendation-engineer` · `revops-analyst` · Security Operations Center (SOC) and security incidents → `security-analyst` · conversion and store listing → `growth-specialist` · developer products → `devrel-engineer` · games → `game-developer` · `game-designer` · IoT → `iot-engineer` · blockchain → `blockchain-engineer` · taking apart things with no source → `reverse-engineer` · photos and illustrations in web, apps, slides → `graphic-design:image-artist` — each one opens its own domain skill before starting |
+| **Domain-specific work** | Mobile app → `mobile-engineer` · Large Language Model (LLM) / Machine Learning (ML) / recommendations → `ai-engineer` · data → `data-engineer` · finance → `fintech-engineer` · health → `healthcare-engineer` · online store → `ecommerce-engineer` · insurance → `insurance-engineer` · legal documents → `legaltech-engineer` · regulatory work → `fintech-compliance-officer` · `hipaa-officer` · `insurance-compliance-officer` · `legal-compliance-officer` · domain models and numbers → `quant-analyst` · `clinical-data-analyst` · `insurance-analyst` · `revops-analyst` · Security Operations Center (SOC) and security incidents → `security-analyst` · conversion and store listing → `growth-specialist` · developer products → `devrel-engineer` · games → `game-developer` · `game-designer` · IoT → `iot-engineer` · blockchain → `blockchain-engineer` · taking apart things with no source → `reverse-engineer` · photos and illustrations in web, apps, slides → `graphic-design:image-artist` — each one opens its own domain skill before starting |
 | **Everyday work** (when that plugin is installed) | Tax, payroll, Thai documents, LINE OA → `tax-helper` · `thai-doc-writer` · `line-admin` (e-commerce) · stocks and position size → `market-analyst` · `risk-manager` · budget, debt, personal tax, scammers → `money-planner` (trading-finance) · selling online → `shop-manager` · `customer-chat` (e-commerce) · personal errands → `life-admin` (personal-life) · home → `home-manager` (personal-life) · career → `career-coach` (personal-life) · health → `health-organizer` (personal-life) · consumer complaints → `consumer-advocate` (e-commerce) · visual work → `art-director` (graphic-design). If the work has several steps in that domain, hand it to that plugin's `/<plugin>:superuser`. If the plugin is not installed, tell the user it exists, then continue with general knowledge and the `ยังไม่ได้ตรวจ` (not yet checked) tag |
 
 ## Model levels for code work
@@ -794,7 +794,7 @@ Main skills: [`code-craft`](../../code-craft/SKILL.md) · the skill for the stac
 7. Prove it — run the case that used to fail and see it pass, run the nearby cases and see they still pass, then try to reproduce it in the original place once more yourself · ใคร: `qa-tester` ตัวใหม่
 8. **Check (ตรวจ) the diff by review before saying done** — per `git-and-review`: the fix is at the root cause, does not spread beyond the spot, and the step 7 result covers the case that used to fail · for a security bug, look at every spot from step 5 · if it fails → a fresh `developer` fixes it, then loop per the check rounds in [`team-roles`](team-roles.md) (judge the result per [`references/code.md`](../../dev-principles/references/code.md) · [`references/testing.md`](../../dev-principles/references/testing.md)) · ใคร: `reviewer` ตัวใหม่
 9. If this bug is the kind an agent has made before, use `learn-loop/repeated-mistakes-to-checks` · ใคร: หัวหน้าทีม
-10. Deliver per the commit rules in `superuser` section 6, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
+10. Deliver per rule 9 of `superuser` (commit), then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
 
 ## Done when
 
@@ -806,7 +806,7 @@ Main skills: [`code-craft`](../../code-craft/SKILL.md) · the skill for the stac
 # playbook · feature — add or change behavior
 
 Use when: a new feature · changing existing behavior · following requirements in an SRS or FSD
-Main principles: [`dev-principles`](../../dev-principles/SKILL.md) · [`references/code.md`](../../dev-principles/references/code.md) · [`references/testing.md`](../../dev-principles/references/testing.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md)
+Main principles: [`dev-principles`](../../dev-principles/SKILL.md) (3 files in step 1)
 Main skills: [`code-craft`](../../code-craft/SKILL.md) · the skill for the stack (`stack-dotnet` · `stack-typescript` · `stack-python` · `stack-sql` · `stack-mql`) · `test-automation` · `spec-to-code-loop` (if there are several requirements)
 Pick the skill for the part you touch: `api-design` · `web-service-essentials` · `database-design` · `async-messaging` · `errors-and-logs` · `i18n-and-locale` · `architecture` · `requirements-writing` · `domain-systems` · `ai-engineering` · `data-analysis` · `data-import-export` · `mobile-engineering` · `game-development` · `developer-experience` · screens: `ui-craft` parts `web-app-design` · `mobile-app-design` · `windows-app-design` · `design-system`
 
@@ -821,14 +821,14 @@ Pick the skill for the part you touch: `api-design` · `web-service-essentials` 
 4. At the spot you will touch, delete what is unused first, then add ([`code-craft`](../../code-craft/SKILL.md)) · ใคร: `developer` ตัวใหม่
 5. Split the work into small pieces that can be checked one by one, each piece 1 requirement or 1 screen, then send each piece to a `developer` agent ตัวใหม่ with the map from step 1, the file locations, and the pass criteria · Pieces that do not wait on each other (different files · different modules) go out together in one message, even if each is short · ใคร: `developer` ตัวใหม่ per piece
    - **Test before code** for a piece with logic (calculation · conditions · state): write a test that fails → run it and see it red → write the code until green → clean up. For a pure screen piece, check with the app-checking skill instead.
-6. Check (ตรวจ) every piece before moving to the piece that waits on it — that piece's tests must pass, and click through the real app with the project's app-check skill (judge the result per [`references/code.md`](../../dev-principles/references/code.md) · [`references/testing.md`](../../dev-principles/references/testing.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md)) · ใคร: `qa-tester` ตัวใหม่
+6. Check (ตรวจ) every piece before moving to the piece that waits on it — that piece's tests must pass, and click through the real app with the project's app-check skill (judge per the 3 principle files in step 1) · ใคร: `qa-tester` ตัวใหม่
    - **Every new behavior and every decision you made yourself needs at least 1 test that locks it in**, and the test must fail when the code is wrong (`ground-rules/principle-prove-it-works`)
-7. **Check (ตรวจ) by review before saying done — do not skip.** Small diff: correctness and edge cases · much logic or state: `handoff/adversarial-review-panel` with at least 2 angles, correctness and simplicity. If a dependency is added or a risky area is touched, also pass it through [`security-gate`](../../security-gate/SKILL.md) and judge it against `security.md` (access checked on the server: a user without the role gets 403) (judge the result per [`references/code.md`](../../dev-principles/references/code.md) · [`references/testing.md`](../../dev-principles/references/testing.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md)) · ใคร: `reviewer` ตัวใหม่ (much logic: `reviewer` ตัวใหม่ per angle · risky area: `security-engineer` ตัวใหม่ อ่านอย่างเดียว · ไม่แก้ไฟล์)
+7. **Check (ตรวจ) by review before saying done — do not skip.** Small diff: correctness and edge cases · much logic or state: `handoff/adversarial-review-panel` with at least 2 angles, correctness and simplicity. If a dependency is added or a risky area is touched, also pass it through [`security-gate`](../../security-gate/SKILL.md) and judge it against `security.md` (access checked on the server: a user without the role gets 403) (judge per the 3 principle files in step 1) · ใคร: `reviewer` ตัวใหม่ (much logic: `reviewer` ตัวใหม่ per angle · risky area: `security-engineer` ตัวใหม่ อ่านอย่างเดียว · ไม่แก้ไฟล์)
    - All tests passing does not mean there are no bugs — for every finding the review confirmed, write a failing test first, then fix
    - A screen that has a mockup or must match the old system ends its check with playbook `visual-parity`
 8. Fix the findings the lead has confirmed — write the failing test first, then fix · ใคร: `developer` ตัวใหม่
-9. Check (ตรวจ) again — look at every earlier finding and every changed spot, and repeat until no `สูง` (high) or `กลาง` (medium) finding is left, per [`team-roles`](team-roles.md) (judge the result per [`references/code.md`](../../dev-principles/references/code.md) · [`references/testing.md`](../../dev-principles/references/testing.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md)) · ใคร: `reviewer` ตัวใหม่
-10. When everything passes, deliver per the commit rules in `superuser` section 6, open a PR (`git-and-review`) when the user asks, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
+9. Check (ตรวจ) again — look at every earlier finding and every changed spot, and repeat until no `สูง` (high) or `กลาง` (medium) finding is left, per [`team-roles`](team-roles.md) (judge per the 3 principle files in step 1) · ใคร: `reviewer` ตัวใหม่
+10. When everything passes, deliver per rule 9 of `superuser` (commit), open a PR (`git-and-review`) when the user asks, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
 
 ## Common excuses — read before skipping a step
 
@@ -973,7 +973,7 @@ Every lesson can point to the file it went into · a repeated mistake has a chec
 # playbook · new-project — start a new project until you have something that runs and can be proven
 
 Use when: "Make app X for me" · "Try setting up a project" · there is no code yet or only an empty folder (if you need the full document set, BRD · SRS, first, use playbook `project-docs` first, then come back here)
-Main principles: [`dev-principles`](../../dev-principles/SKILL.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md) · [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/testing.md`](../../dev-principles/references/testing.md)
+Main principles: [`dev-principles`](../../dev-principles/SKILL.md) (3 files in step 1)
 Main skills: `project-bootstrap` · [`project-docs`](../../project-docs/SKILL.md) · `requirements-writing` · `spec-to-code-loop` · `architecture` · `code-craft` · [`security-gate`](../../security-gate/SKILL.md) · [`test-automation`](../../test-automation/SKILL.md) · `infra-and-deploy` · `diagrams`
 Pick the skill for the part you touch: `api-design` · `web-service-essentials` · `database-design` · `async-messaging` · `errors-and-logs` · `i18n-and-locale` · `architecture` · `requirements-writing` · `domain-systems` · `ai-engineering` · `data-analysis` · `data-import-export` · `mobile-engineering` · `game-development` · `developer-experience` · screens: `ui-craft` parts `web-app-design` · `mobile-app-design` · `windows-app-design` · `design-system`
 
@@ -981,14 +981,14 @@ Pick the skill for the part you touch: `api-design` · `web-service-essentials` 
 
 1. Open the principle files [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md) · [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/testing.md`](../../dev-principles/references/testing.md) first. **Scope that fits on one sheet of paper** — if an SRS with FR codes already exists, use those codes as the task codes in the task table of `docs/BUILD-PLAN.md` per [`spec-to-code-loop`](../../spec-to-code-loop/SKILL.md). If not, make short codes from the scope (`F-01` …) and write what is done, what is not done, and which behaviours can be read more than one way (for example, a calculator that multiplies before adding, or computes left to right). For items that can be guessed and reversed, choose yourself, then log them in `decision-desk/decision-log` with `(รอยืนยัน)` (pending confirmation). For unknown facts (numbers, names, dates, budget), do not guess the value: put `(รอยืนยัน)` where it is used, and collect them once under "ค้างอยู่" (pending) · **Timeline**: if there is a project plan (`docs/<รหัส>-PLAN-*`) → put the plan's `M…` code in the `milestone` column of the task table · if none → arrange the rows into 3–5 milestones where the user can see results (for example, set up the skeleton + verify → core features → secondary features → review + delivery), with a milestone table and 1 Gantt picture from `diagrams` (the picture goes in `docs/figures/`, then link it in `BUILD-PLAN.md`) per the template of `superuser/status-report` · a duration the user did not give → `(รอยืนยัน)` · ใคร: หัวหน้าทีม (unclear brief: `brainstormer` ตัวใหม่ · timeline: `project-manager` ตัวใหม่)
 2. **Choose the least technology that is enough** — use the standard parts of the language and platform before a framework. Every dependency needs a reason in `decision-desk/decision-log` and a locked version (lock file). **Check (ตรวจ) the toolchain first** (`flutter doctor` · `dotnet --info` · `node -v` etc.). If an SDK is missing and can be installed into the user's folder (reversible), install it right away and log it in `decision-desk/decision-log` with the path; but if it needs a machine-wide install or admin rights, prepare the commands under "รออนุมัติ" (awaiting approval) and continue with the other parts · **Check the machine before starting**: is the port you will use free (`docker ps --format "{{.Names}} {{.Ports}}"` · Windows `netstat -ano | findstr :<พอร์ต>` · macOS/Linux `lsof -i :<พอร์ต>`). If another project's container holds the port → you may `docker stop <ชื่อ>` (reversible; log in `decision-desk/decision-log` which one you stopped), but **never** `docker rm` · remove a volume · kill a process that is not this project's. If one of those is truly needed → put it under "รออนุมัติ" or switch to another port · ใคร: `solution-architect` ตัวใหม่ chooses the technology · `developer` ตัวใหม่ checks and installs the toolchain (needs Bash)
-3. **State the data shape and lay out the file structure** — set up the folders per [`project-docs`](../../project-docs/SKILL.md) layout B: files received (SRS) go in `ref/`, documents we write go in `docs/`, and source code goes in `<project-name>/` (project name lowercase, joined by `-`). Business rules are pure functions that touch no screen or database. Split the layers as input → business rules → display or store. Organize folders by function, put tests next to the code, and make the README answer "how to run · how to test · what is where" (`project-bootstrap`) · ใคร: `developer` ตัวใหม่
+3. **State the data shape and lay out the file structure** — set up the folders per [`project-docs`](../../project-docs/SKILL.md) layout B (project name lowercase, joined by `-`). Business rules are pure functions that touch no screen or database. Split the layers as input → business rules → display or store. Organize folders by function, put tests next to the code, and make the README answer "how to run · how to test · what is where" (`project-bootstrap`) · ใคร: `developer` ตัวใหม่
 4. **Build verify before feature 2** — verify is a script that runs the real app and checks the result. As soon as the first screen exists, create `<project-name>/test/e2e/verify.*` and a verify skill per `test-automation`. For a mobile app, verify must drive a real build on an emulator and inject hardware values (for example the emulator's sensor values), and write down which items still need trying on a real device (`ground-rules/principle-prove-it-works`). For a project that will be used for a long time, also set up [`infra-and-deploy`](../../infra-and-deploy/SKILL.md) · ใคร: `qa-tester` ตัวใหม่
 5. **Build one piece at a time per playbook `feature`** — write unit tests for the rules, break the code in 1 spot and the test must fail, drive the real screen with verify, and look at the screenshot yourself · ใคร: `developer` ตัวใหม่ per piece
-6. **Check (ตรวจ) with a review panel of 3 angles** (`handoff/adversarial-review-panel`) (judge the result per [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md) · [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/testing.md`](../../dev-principles/references/testing.md)) · ใคร: `reviewer` ตัวใหม่ per angle
-7. **[`security-gate`](../../security-gate/SKILL.md)** — check (ตรวจ) by scanning secrets, dependencies, and code. The lead keeps the report in `qa/security/`. For a web app or API, add an OWASP report item by item A01–A10 per [`references/owasp-top10.md`](../../security-gate/references/owasp-top10.md) (judge the result per [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md) · [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/testing.md`](../../dev-principles/references/testing.md)) · ใคร: `security-engineer` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์)
+6. **Check (ตรวจ) with a review panel of 3 angles** (`handoff/adversarial-review-panel`) (judge per the 3 principle files in step 1) · ใคร: `reviewer` ตัวใหม่ per angle
+7. **[`security-gate`](../../security-gate/SKILL.md)** — check (ตรวจ) by scanning secrets, dependencies, and code. The lead keeps the report in `qa/security/`. For a web app or API, add an OWASP report item by item A01–A10 per [`references/owasp-top10.md`](../../security-gate/references/owasp-top10.md) (judge per the 3 principle files in step 1) · ใคร: `security-engineer` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์)
 8. Fix every finding from steps 6–7 that the lead has confirmed — write the failing test first, then fix · ใคร: `developer` ตัวใหม่
-9. Check (ตรวจ) again — look at every earlier finding and every changed spot, and repeat until no `สูง` (high) or `กลาง` (medium) finding is left, per [`team-roles`](team-roles.md) (judge the result per [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md) · [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/testing.md`](../../dev-principles/references/testing.md)) · ใคร: `reviewer` ตัวใหม่
-10. **Deliver** — `docs/BUILD-PLAN.md` (status · history · `ตัดสินใจเอง` (decided on own)) · README · temporary files only in `_to_delete/` · commit per the commit rules in `superuser` section 6 · ใคร: หัวหน้าทีม
+9. Check (ตรวจ) again — look at every earlier finding and every changed spot, and repeat until no `สูง` (high) or `กลาง` (medium) finding is left, per [`team-roles`](team-roles.md) (judge per the 3 principle files in step 1) · ใคร: `reviewer` ตัวใหม่
+10. **Deliver** — `docs/BUILD-PLAN.md` (status · history · `ตัดสินใจเอง` (decided on own)) · README · temporary files only in `_to_delete/` · commit per rule 9 of `superuser` · ใคร: หัวหน้าทีม
 
 ## Done when
 
@@ -1009,7 +1009,7 @@ Main skills: `code-craft` · `ground-rules/principle-prove-it-works` · `decisio
 2. **Measure the baseline at least 3 rounds** on the same data set and the same machine. If `.sandbox/` exists (a root exception per `project-docs` → `references/project-doc-set.md` item 1), measure inside the sandbox, then save the raw values to `_to_delete/perf/<เรื่อง>.tsv` · ใคร: `qa-tester` ตัวใหม่
 3. Find what limits that number — profiler · trace · query plan · timing log per stage. If you get a profile file (cpuprofile · heap snapshot), read it with a tool; do not guess from the code · ใคร: `developer` ตัวใหม่ (hard root cause: `model: opus`)
 4. Form hypotheses one at a time, for example "slow because of X; if X is fixed the number should drop by about Y" · ใคร: `developer` ตัวใหม่ (given the result of step 3)
-5. Fix one at a time (`code-craft`), then re-measure 3 rounds. If it is really better, beyond the noise of the measurement, keep it, and commit once per fix that works, with the before/after numbers in the message (per the commit rules in `superuser` section 6; if not allowed, keep it as a separate patch in `_to_delete/perf/`). If it is not better, revert the fix cleanly before trying the next one, and do not stack fixes that are not proven · ใคร: `developer` ตัวใหม่ fixes · `qa-tester` ตัวใหม่ measures
+5. Fix one at a time (`code-craft`), then re-measure 3 rounds. If it is really better, beyond the noise of the measurement, keep it, and commit once per fix that works, with the before/after numbers in the message (per rule 9 of `superuser` (commit); if not allowed, keep it as a separate patch in `_to_delete/perf/`). If it is not better, revert the fix cleanly before trying the next one, and do not stack fixes that are not proven · ใคร: `developer` ตัวใหม่ fixes · `qa-tester` ตัวใหม่ measures
 6. Put every hypothesis in the table `| สมมติฐาน | ก่อน | หลัง | เก็บ/ทิ้ง |` (hypothesis | before | after | keep/drop) in `decision-desk/decision-log` · ใคร: หัวหน้าทีม
 7. Repeat steps 4–6 until the target is met, or until the remaining hypotheses are not worth it. If 3 fixes in a row fail in the same direction, go back to step 3, because what was thought to be the limit may be wrong · ใคร: หัวหน้าทีม
 8. Check (ตรวจ) the whole set — the fixes kept · the raw values · the hypothesis table (judge the result per [`references/operations.md`](../../dev-principles/references/operations.md) · [`references/code.md`](../../dev-principles/references/code.md)) · ใคร: `reviewer` ตัวใหม่
@@ -1116,7 +1116,7 @@ Main skills: [`code-craft`](../../code-craft/SKILL.md) · the skill for the stac
 6. Find the impact outside the changed spot per [`code-craft`](../../code-craft/SKILL.md) — indirect callers · data already saved · systems outside the repo · ใคร: `Explore` ตัวใหม่
 7. Run (รัน) the original test suite and compare the result with step 2 — every item must match · ใคร: `qa-tester` ตัวใหม่
 8. Check (ตรวจ) the diff per `git-and-review` — behaviour is unchanged per the list in step 1, the result of step 7 matches step 2, and nothing new snuck in · if it fails → a fresh `developer` fixes, then repeat per the review rounds in [`team-roles`](team-roles.md) (judge the result per [`references/code.md`](../../dev-principles/references/code.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md)) · ใคร: `reviewer` ตัวใหม่
-9. Deliver per the commit rules in `superuser` section 6, each piece must pass tests, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
+9. Deliver per rule 9 of `superuser` (commit), each piece must pass tests, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
 
 ## Done when
 
@@ -1166,7 +1166,7 @@ Use when: "Open a PR" · "Keep the PR green" · "Fix per the review comments" ·
 Main principles: [`dev-principles`](../../dev-principles/SKILL.md) · [`references/operations.md`](../../dev-principles/references/operations.md) · [`references/security.md`](../../dev-principles/references/security.md)
 Main skills: `git-and-review` · `cicd-and-release` · [`security-gate`](../../security-gate/SKILL.md) · `handoff/adversarial-review-panel`
 
-> The agent **does not commit · push · merge by itself** unless permitted under the commit rule in `superuser` section 6. For a step that needs that permission when it has not been granted, prepare the command under "รออนุมัติ" (awaiting approval) and carry on with the other parts
+> The agent **does not commit · push · merge by itself** unless permitted under rule 9 of `superuser` (commit). For a step that needs that permission when it has not been granted, prepare the command under "รออนุมัติ" (awaiting approval) and carry on with the other parts
 
 ## ขั้นตอน · Steps (copy into the todo as written)
 
@@ -1312,7 +1312,7 @@ Common `รออนุมัติ` (awaiting approval) items: deploy · delete
 
 - The done condition (step 1) uses things a machine can check: which test suite must pass · which screen must be clickable · if the task is unclear, let a fresh `brainstormer` help break down the work (step 2)
 - For multi-day or multi-phase work, write the phase plan into the task table in `docs/BUILD-PLAN.md`; the team lead coordinates and does not write code itself (shared items and small pieces it may do itself)
-- After a piece passes review, commit on the work's branch per rule 9 of `superuser` (if not permitted → leave it in the files and summarise the diff at the end)
+- After a piece passes review, commit per rule 9 of `superuser` (not permitted → summarise the diff at the end)
 - After getting blocked, keep the leftover work in branch `stuck/<ID>` and return the line of work to green tests · if the user answers later → continue per playbook `pickup-and-pause`
 - If the project has `.sandbox/`, use mode `-Isolated` (or one sandbox per piece when working in parallel) and `sync` the results out as a patch at the end
 
@@ -2477,7 +2477,7 @@ Run the `security-engineer` agent on: **the user's request**
 1. Scope is the whole codebase, a handover, or a pen test of source → follow `security-audit`.
 2. Scope is a diff, a branch before merge, or a newly added dependency → follow `security-gate`.
 3. Not sure → ask once which of the two; infra-only scope follows `security-audit` with the infra files as the unit list and the checks in [`security-audit/references/infra-checklist.md`](../../security-audit/references/infra-checklist.md) (exposed ports, weak IAM, public buckets, unencrypted storage, container images, headers, insecure defaults).
-4. Severity comes from `security-audit` section 5 (confirmed findings only), never from the vulnerability type alone.
+4. Severity comes from `security-audit` [`severity`](../../security-audit/references/severity.md) section 5 (confirmed findings only), never from the vulnerability type alone.
 5. Hand-off: code fixes → `developer` · infra fixes → `devops-engineer` · architecture → `solution-architect` · new feature design → `/threat-model`.
 
 
@@ -2508,14 +2508,12 @@ Use when work is split across agents, handed on, or made a chat prompt
 | This session → next session · switching model · context nearly full | **Resume** (`รับงานต่อ`) in `CONTEXT.md` (section 5) | Lead |
 | Team → a person · another bot · Quix · Agent Desk | **Hand-off package** (section 6) | Lead |
 
-Quix (work queue) and Agent Desk (task board) are optional external tools that read the header of `handoff/*.md`. Everything here works without them.
+Quix and Agent Desk are optional; see `references/outside-team.md`.
 
 ## 2 · `.claude/superuser/` — the team's shared store
 All files, first-time setup, inbox and log: [`team-memory`](references/team-memory.md). Commit rules: [`team-files`](../superuser/references/team-files.md).
 
-- Files: `CONTEXT.md` (everyone reads first) · `handoff/<piece>.md` (task sheet + delivery sheet, 1 piece per file) · `handoff/<piece>/` (long results) · `notes/` · `ledger/` · `out-of-scope/` · `log/` · `inbox/` · `learn/`.
 - **Piece name** `<date>-<2-digit sequence>-<short English words>`, the same for the file, the folder and the log.
-- The real work product (code · documents · images) lives in the project's normal folders. `handoff/` keeps only instructions, summaries and in-between material.
 - **Do not commit** `handoff/` `notes/` `ledger/` `out-of-scope/` (put them in `.gitignore` along with `log/`). Before writing to these, `git check-ignore <path>` must find it and the path must not be a symlink. If that fails, do not write; tell the user to add it to `.gitignore`. When work is done, move anything of lasting value up to `CONTEXT.md` or `HISTORY.md`.
 - **Never put in** secrets · ID card numbers · full account numbers · other people's data.
 
@@ -2524,78 +2522,34 @@ The header is machine-readable (Quix · Agent Desk read it); the content is huma
 
 Header fields: `id` · `from` · `to` · `tier` (ใหญ่ · กลาง · เล็ก + effort) · `status` (เสร็จ · ทำอยู่ · ติด · รออนุมัติ · ค้างอยู่) · `depends_on` · `files_allowed` · optional `claimed_by` · `claimed_at` (section 5). Sections in order: `## เป้า` (goal, with `ขนาด: <n>k`) · `## เสร็จเมื่อ` · `## ใช้อะไร` (files to read, skills) · `## ขอบเขต` (writable files, what not to do) · `## ส่งกลับแบบไหน` (delivery sheet appended, message back about 40 lines or fewer). Full example → [`references/sheet-examples.md`](references/sheet-examples.md).
 
-- Code work uses the same sheet: `to: software-development:developer` · `files_allowed: [src/auth/**]` · done-when = tests pass · skill = `stack-*`.
 - A normal piece puts the 5-item sheet in the message that sends the task (`superuser` section 5). Write a file only for a piece that crosses sessions or goes to another person or bot; then the instruction is one line: `ทำตาม .claude/superuser/handoff/<id>.md`. Pass the path, not the content.
-- A brief picked up several days later uses `superuser/templates/DURABLE-BRIEF.md`: write behavior and interface names, not paths or line numbers; include testable acceptance criteria and what is out of scope. A sheet for a piece done today may use paths.
-- State the intent of the rule, not only the condition. For a fix or retry round, add `## รอบก่อน` (previous worker's report + what must change) and send a new worker.
-- A sheet to `reviewer` has no lead opinion in it (`superuser` section 5).
-- **Workers that review or research:** a conclusion that something is "outdated", "wrong" or "contradictory" must attach `file:line` and say whether it checked that it was not on purpose (history sections · script-generated numbers · noted exceptions). Put this in every such sheet. The lead opens a few at random before believing them.
+- Sub-cases (code work · durable brief · retry round · reviewer · review or research workers): open `references/sheet-examples.md` (Task sheet rules).
 
 ## 4 · Delivery sheet (`ใบส่งงาน`)
-The worker appends it to its own task sheet, then edits `status:`. The message back = path + result + 1-line summary. Heading `## ส่ง — <date time> · <agent> · <model>`, then fields **ผล** · **ของที่ได้** · **ตรวจแล้วด้วย** · **ตัดสินใจเอง** · **ลองแล้วพัง** · **ค้างอยู่ · ไม่แน่ใจ** (example in `references/sheet-examples.md`).
-
-- **ผล** is 1 of 4 values (`superuser` section 5): `เสร็จ` · `เสร็จ มีข้อกังวล` · `ขาดบริบท` · `ติด`.
-- `เสร็จ` needs evidence in `ตรวจแล้วด้วย`. If there is none → `status: ติด` or `ค้างอยู่`.
-- **ลองแล้วพัง:** note every path tried that did not work, with a 1-line reason (`dead_ends` in the header if a machine must read it), so the next worker does not walk it again.
-- A result longer than 40 lines → write it to `handoff/<id>/` and cite the path.
-- The lead reads the delivery sheet, checks it against `เสร็จเมื่อ` itself, then moves any `ตัดสินใจเอง` that affects other work up to the "การตัดสินใจ" table in `CONTEXT.md`.
+The worker appends it to its own task sheet, edits `status:`, and messages back path + result + 1-line summary.
+`ผล` is `เสร็จ` · `เสร็จ มีข้อกังวล` · `ขาดบริบท` · `ติด`, and `เสร็จ` needs evidence. Full rules: open `references/sheet-examples.md` (Delivery sheet rules).
 
 ## 4b · Stage card (`การ์ดขั้น`) — between playbook steps
-Each step hands the next one a fixed file, so the next step never has to dig through the chat or redo the survey (idea from the define → plan → build → test → review → ship commands of addyosmani/agent-skills and BMAD's per-role documents, both read 2026-11-25).
-- A step whose output goes to a new worker, a new session or another model ends by writing `handoff/<task-id>/<NN>-<step>.md` (`NN` = step number · `step` = understand · plan · do · prove · report). Steps the lead finishes alone in one sitting may skip the file.
-- At most 20 lines, 4 headings: **ได้อะไร** (what was produced, with paths) · **ตัดสินใจ** (choices later steps must keep) · **ยังเปิด** (open questions, `(รอยืนยัน)`) · **ขั้นต่อไปต้องรู้** (inputs and done-when for the next step).
-- The next step's brief points to the newest card only (`ใช้จาก: handoff/<task-id>/02-plan.md`); it opens earlier cards only when that card names them.
-- On pause, `รับงานต่อ` points to the newest card instead of repeating its content.
+A step handed to a new worker, session or model ends with `handoff/<task-id>/<NN>-<step>.md`; the next brief points to that card only. Open `references/stage-card.md`.
 
 ## 5 · Resuming work (`รับงานต่อ`) — across sessions · switching model · context nearly full
 The `## รับงานต่อ` section in `CONTEXT.md` follows these rules. The `## ความคืบหน้า` table beside it belongs to `superuser/status-report`.
+Full rules for every part below: open `references/resume.md`.
 
-**Before handing over** (end of session · before switching model · context use passes half in a long job · quota runs out, below), update `รับงานต่อ`:
-- **ทำต่อเป็นข้อแรก:** 1 item, doable at once, pointing to a file or `handoff/<id>.md`.
-- **ชิ้นที่ยังเปิด:** the `id`s whose `status` is not `เสร็จ`.
-- **รออนุมัติ:** ready but irreversible work; name the file or command (omit if none).
-- **ค้างอยู่:** questions the agent cannot pass alone, and whom to ask (`ไม่มี` if none).
-- **ระวัง:** traps found · what must not be torn up (already decided) · failed paths from every delivery sheet.
-- **ส่งมาแล้ว N ครั้ง:** count real handoffs only (end of session · switching model), not `/compact`. If the receiver sees N ≥ 2, old text may linger; check against the real thing before following it.
-- **สมุดงาน:** point to `notes/<plan>.md` and `ledger/<plan>.md` of the open plan ([`team-memory`](references/team-memory.md) section 8). A multi-piece plan is done only when the line `Task N: complete` is in its ledger.
-- **Tag every item** `ตรวจจริง` (seen yourself this session) or `ยังไม่ได้ตรวจ` (remembered). No tag = not yet checked. The receiver may believe the first at once and must check the second before use. The same applies to any status file a task keeps outside `CONTEXT.md` (such as `_to_delete/<task>/status.md`), and above all to a line that says the user decided or forbade something: write where they said it, or tag it `ยังไม่ได้ตรวจ` (2026-11-20: "the owner banned Canva and Pinterest" was the agent's own rule written as the owner's, and the next session repeated it to the user).
-- **Date every item** (`YYYY-MM-DD`, updated when the item changes). The hook module `resume_check` uses it: at session start it names items over 14 days old and claims over 24 hours old; at the end it blocks once when 3+ work files were edited but `CONTEXT.md` was not touched (`ข้ามรับงานต่อ: <reason>` passes it).
-- **Close what is done in the same round:** a finished item leaves `รับงานต่อ` at once; write 1 line with its evidence (PR · commit · file) in `HISTORY.md`. A done item left in the list gets picked up again by the next reader.
-- **Draft card:** when the resume gate fires, it appends a drafted card (`node scripts/pickup.mjs draft`: date · branch · changed files · last commit · `ต่อไป: (รอยืนยัน)`). Check it, edit it, then paste it into `รับงานต่อ`; never paste it unread.
-- **Archive closed items:** `node scripts/pickup.mjs archive [--context <path>]` moves items whose bold head carries a status in brackets starting with `ปิด` or `เสร็จ` (e.g. `(ปิด · …)`, `(เสร็จ 2026-11-23)`; not `(ปิดบางส่วน)` and not when the head also says `ติด` or `ทำอยู่`), and items starting `(เดิม)`, to `CONTEXT-archive.md` under today's date. At session start the hook says so when 3+ such items sit in `รับงานต่อ`.
+**Before handing over** (end of session · switching model · context past half · quota out): update `รับงานต่อ`, tag and date every item, close finished items.
 
-**Quota runs out** (the quota gate blocks, `budget.mjs start` says `ไม่เพียงพอ`, or the remaining quota drops below the next piece). The user's order still stands, so save and continue later instead of stopping silently:
-1. Finish or stop the piece in hand at a clean point; do not send a worker that will not fit.
-2. Write `รับงานต่อ` (or the task's status file): `รอโควตา: <binding window> รีเซ็ต <YYYY-MM-DD HH:MM>` · what is done (with evidence) · what is left, in order · the exact order to resume with (the user's words, or the task's brief path).
-3. If the session stays open, set one one-shot wake-up (`CronCreate`, `recurring: false`) a few minutes after that reset, with the resume order as its prompt. Do not poll every 5 hours: when the weekly window binds, a 5-hour reset does not help. A session-only timer dies with the session, so the note in step 2 is what a new session resumes from; the SessionStart hook names `รอโควตา` items whose reset has passed.
-4. Tell the user in the answer, in one line, what was done, what is waiting and when it resumes.
-This is also why the quota gate exists: workers chained one after another are checked before each send so none stops halfway.
+**Quota runs out:** stop at a clean point, write `รอโควตา: <window> รีเซ็ต <YYYY-MM-DD HH:MM>`, set one one-shot wake-up, tell the user.
 
-**Claim before starting (1 item, 1 taker).** Two sessions or vendors reading the same `CONTEXT.md` will otherwise start the same item.
-- Re-read `รับงานต่อ` just before starting, then add to the item `รับโดย: <tool>/<branch or session> · <YYYY-MM-DD HH:MM>`. A `handoff/<id>.md` gets `claimed_by` and `claimed_at` in its header and `status: ทำอยู่`.
-- With git worktrees, a branch's own copy of `CONTEXT.md` cannot see other branches' claims: also run `git worktree list` and `git branch -a`, since a branch named for the item is a claim too. If the project keeps one shared `CONTEXT.md` outside git (as in a root `AGENTS.md`), write the claim there, not in your branch's copy.
-- An item already `รับโดย` someone else → take another. Take it over only when the claim is over 24 hours old and nothing happened since: no new commit on its branch and no new `log/` line after the claim time (without git, no file in the piece modified since). Write `รับต่อจาก <old taker>` and say so in the answer.
-- Stopping without finishing → remove your `รับโดย` or change it to `ค้างอยู่` with the reason, so it does not block others.
+**Claim before starting (1 item, 1 taker):** add `รับโดย: <tool>/<branch> · <YYYY-MM-DD HH:MM>`; claimed by someone else → take another.
 
-**Flag contradictions, do not pick a side silently.** Notes (`CONTEXT.md` · ledger · delivery sheet · memory) that disagree with the real thing, or with each other, mislead every later reader.
-- Note versus real thing (note says done, test fails · note says file exists, it does not) → the real thing wins: rewrite the note line to what you saw, tagged `ตรวจจริง <date>`, in the same round.
-- Two notes disagree and you cannot check now → tag both `ขัดกัน: ดู <other place>` and keep working on the parts not affected. If settling it needs the user (a decision · money · eyes), add a row to "รอผู้ใช้".
-- Writing a new fact that replaces an older line → fix or delete the older line in the same edit, never leave both.
+**Flag contradictions, do not pick a side silently:** the real thing beats the note; tag unchecked clashes `ขัดกัน`.
 
-Switching to another vendor (Codex · Gemini) or back to Claude → [`team-memory`](references/team-memory.md) section 3. Test: a new model that reads only `CONTEXT.md` must be able to start the first item without asking; if not, write more.
+**Start-of-work ritual** (every new lead session and every worker): read your sheet, check the last finished gate against the real thing, claim, start.
 
-**Start-of-work ritual** (every new lead session and every worker):
-1. Read your own sheet: worker → `handoff/<id>.md`; lead → `CONTEXT.md` "รับงานต่อ" + `inbox/` (which messages count as orders → `team-memory` section 4).
-2. With git: `git log --oneline -10` and `git status` to see what happened last and whether edits were left unfinished. Without git: read "ความคืบหน้า" and file modified dates. Read `notes/<plan>.md` and compare the original brief with what the user orders now. Use "คำตอบที่ได้แล้ว" instead of asking again.
-3. Walk the tracking files (`ledger/` · delivery sheet · progress) to the last finished gate, then check that gate's real state (run the test · open the file) before building on it. Matches → go on. Does not match (ledger says done, test fails) → fix the note per "Flag contradictions" above, fix the earlier gate, add a row to "รอผู้ใช้", continue with other parts. No tracking file → start fresh; do not guess it is the same work.
-4. Claim the item (above), then start `ทำต่อเป็นข้อแรก` or the goal in the task sheet.
+Test: a new model reading only `CONTEXT.md` can start the first item without asking.
 
 ## 6 · Sending outside the team — people · other bots · Quix · Agent Desk
-Hand-off package = `CONTEXT.md` + the still-open `handoff/` pieces + `docs/BRIEF.md` (if it exists).
-- A person reads `CONTEXT.md` first, then opens `handoff/<id>.md` one piece at a time.
-- A teammate who takes a piece uses the same task sheet as an agent, with the person's name in `to:` (such as `to: คน-แต้ม`), and writes the delivery sheet at the end of the same file. Only for XL work per `superuser` → `references/playbook-team-project.md`.
-- A machine reads the header per [`handoff.schema.json`](references/handoff.schema.json). Field names are a contract; do not rename them without raising the schema's version number.
-- Agent Desk draws its board from `to` · `status` · `tier` · `depends_on`; Quix uses the same files as a queue.
+Package = `CONTEXT.md` + open `handoff/` pieces + `docs/BRIEF.md`. Open `references/outside-team.md`.
 
 ## 7 · Rules that keep handoffs from breaking
 - Pass the path, not the content (content is lost over hops and wastes tokens).
@@ -2610,11 +2564,11 @@ The lead picks the pattern without asking the user; workers never write to the s
 
 | When | Open |
 |---|---|
-| Choosing how the team works (Loop · Graph · Dynamic · Multi-Agent) at planning time | [parts/agent-patterns/guide.md](parts/agent-patterns/guide.md) |
-| Independent pieces done at the same time, merged into one report | [parts/parallel-split-and-merge/guide.md](parts/parallel-split-and-merge/guide.md) |
-| No work yet or the best form is unknown: build several versions and choose | [parts/parallel-attempts-pick-best/guide.md](parts/parallel-attempts-pick-best/guide.md) |
-| One finished piece about to ship: a panel of 3 hunts for faults | [parts/adversarial-review-panel/guide.md](parts/adversarial-review-panel/guide.md) |
-| A multi-step prompt (Loop · Graph · Dynamic) the user pastes into a chat app | [parts/chat-prompt-workflows/guide.md](parts/chat-prompt-workflows/guide.md) |
+| Choosing a pattern (Loop · Graph · Dynamic · Multi-Agent) | [agent-patterns](parts/agent-patterns/guide.md) |
+| Independent pieces at once, merged into one report | [parallel-split-and-merge](parts/parallel-split-and-merge/guide.md) |
+| Best form unknown: build several versions and choose | [parallel-attempts-pick-best](parts/parallel-attempts-pick-best/guide.md) |
+| One finished piece about to ship: 3 reviewers hunt for faults | [adversarial-review-panel](parts/adversarial-review-panel/guide.md) |
+| A multi-step prompt pasted into a chat app | [chat-prompt-workflows](parts/chat-prompt-workflows/guide.md) |
 
 ## 9 · Our files versus Claude Code's built-in memory
 Unsure whether a note goes into `CONTEXT.md` · `CLAUDE.md` · `.claude/rules/` or auto memory → [`team-memory`](references/team-memory.md) section 7.
@@ -2626,11 +2580,7 @@ Unsure whether a note goes into `CONTEXT.md` · `CLAUDE.md` · `.claude/rules/` 
 - Nothing under `handoff/` `notes/` `ledger/` is committed or holds secrets.
 
 ## References
-- [`references/sheet-examples.md`](references/sheet-examples.md) — open when writing a task sheet or delivery sheet
-- [`references/team-memory.md`](references/team-memory.md) — open for first-time setup, vendor switch, inbox, log, workbooks, auto memory
-- [`references/handoff.schema.json`](references/handoff.schema.json) — open when a machine reads the header
-- [`references/crew-rules.md`](references/crew-rules.md) — open when splitting work across agents
-- [`references/sources.md`](references/sources.md) — sources and licences
+[sheet-examples](references/sheet-examples.md) · [resume](references/resume.md) · [stage-card](references/stage-card.md) · [outside-team](references/outside-team.md) · [team-memory](references/team-memory.md) (setup · vendor switch · inbox · log · memory) · [crew-rules](references/crew-rules.md) · [handoff.schema.json](references/handoff.schema.json) (machine-read header) · [sources](references/sources.md)
 
 
 ## reference: crew-rules.md
@@ -2657,6 +2607,69 @@ Unsure whether a note goes into `CONTEXT.md` · `CLAUDE.md` · `.claude/rules/` 
 - Pieces cover the whole task with no gap and no overlap.
 - Every worker returned; failed pieces are marked not checked.
 - Serious items were opened by the main session.
+
+
+## reference: outside-team.md
+
+# Sending outside the team — people · other bots · Quix · Agent Desk
+
+Full text of `handoff` SKILL.md section 6, moved here verbatim.
+
+Hand-off package = `CONTEXT.md` + the still-open `handoff/` pieces + `docs/BRIEF.md` (if it exists).
+- A person reads `CONTEXT.md` first, then opens `handoff/<id>.md` one piece at a time.
+- A teammate who takes a piece uses the same task sheet as an agent, with the person's name in `to:` (such as `to: คน-แต้ม`), and writes the delivery sheet at the end of the same file. Only for XL work per `superuser` → `references/playbook-team-project.md`.
+- A machine reads the header per [`handoff.schema.json`](handoff.schema.json). Field names are a contract; do not rename them without raising the schema's version number.
+- Agent Desk draws its board from `to` · `status` · `tier` · `depends_on`; Quix uses the same files as a queue.
+
+Quix (work queue) and Agent Desk (task board) are optional external tools that read the header of `handoff/*.md`. Everything here works without them.
+
+
+## reference: resume.md
+
+# Resuming work — full rules for `รับงานต่อ`
+
+Full text of `handoff` SKILL.md section 5, moved here verbatim. SKILL.md keeps a short summary of each part.
+
+**Before handing over** (end of session · before switching model · context use passes half in a long job · quota runs out, below), update `รับงานต่อ`:
+- **ทำต่อเป็นข้อแรก:** 1 item, doable at once, pointing to a file or `handoff/<id>.md`.
+- **ชิ้นที่ยังเปิด:** the `id`s whose `status` is not `เสร็จ`.
+- **รออนุมัติ:** ready but irreversible work; name the file or command (omit if none).
+- **ค้างอยู่:** questions the agent cannot pass alone, and whom to ask (`ไม่มี` if none).
+- **ระวัง:** traps found · what must not be torn up (already decided) · failed paths from every delivery sheet.
+- **ส่งมาแล้ว N ครั้ง:** count real handoffs only (end of session · switching model), not `/compact`. If the receiver sees N ≥ 2, old text may linger; check against the real thing before following it.
+- **สมุดงาน:** point to `notes/<plan>.md` and `ledger/<plan>.md` of the open plan ([`team-memory`](team-memory.md) section 8). A multi-piece plan is done only when the line `Task N: complete` is in its ledger.
+- **Tag every item** `ตรวจจริง` (seen yourself this session) or `ยังไม่ได้ตรวจ` (remembered). No tag = not yet checked. The receiver may believe the first at once and must check the second before use. The same applies to any status file a task keeps outside `CONTEXT.md` (such as `_to_delete/<task>/status.md`), and above all to a line that says the user decided or forbade something: write where they said it, or tag it `ยังไม่ได้ตรวจ` (2026-11-20: "the owner banned Canva and Pinterest" was the agent's own rule written as the owner's, and the next session repeated it to the user).
+- **Date every item** (`YYYY-MM-DD`, updated when the item changes). The hook module `resume_check` uses it: at session start it names items over 14 days old and claims over 24 hours old; at the end it blocks once when 3+ work files were edited but `CONTEXT.md` was not touched (`ข้ามรับงานต่อ: <reason>` passes it).
+- **Close what is done in the same round:** a finished item leaves `รับงานต่อ` at once; write 1 line with its evidence (PR · commit · file) in `HISTORY.md`. A done item left in the list gets picked up again by the next reader.
+- **Draft card:** when the resume gate fires, it appends a drafted card (`node scripts/pickup.mjs draft`: date · branch · changed files · last commit · `ต่อไป: (รอยืนยัน)`). Check it, edit it, then paste it into `รับงานต่อ`; never paste it unread.
+- **Archive closed items:** `node scripts/pickup.mjs archive [--context <path>]` moves items whose bold head carries a status in brackets starting with `ปิด` or `เสร็จ` (e.g. `(ปิด · …)`, `(เสร็จ 2026-11-23)`; not `(ปิดบางส่วน)` and not when the head also says `ติด` or `ทำอยู่`), and items starting `(เดิม)`, to `CONTEXT-archive.md` under today's date. At session start the hook says so when 3+ such items sit in `รับงานต่อ`.
+
+**Quota runs out** (the quota gate blocks, `budget.mjs start` says `ไม่เพียงพอ`, or the remaining quota drops below the next piece). The user's order still stands, so save and continue later instead of stopping silently:
+1. Finish or stop the piece in hand at a clean point; do not send a worker that will not fit.
+2. Write `รับงานต่อ` (or the task's status file): `รอโควตา: <binding window> รีเซ็ต <YYYY-MM-DD HH:MM>` · what is done (with evidence) · what is left, in order · the exact order to resume with (the user's words, or the task's brief path).
+3. If the session stays open, set one one-shot wake-up (`CronCreate`, `recurring: false`) a few minutes after that reset, with the resume order as its prompt. Do not poll every 5 hours: when the weekly window binds, a 5-hour reset does not help. A session-only timer dies with the session, so the note in step 2 is what a new session resumes from; the SessionStart hook names `รอโควตา` items whose reset has passed.
+4. Tell the user in the answer, in one line, what was done, what is waiting and when it resumes.
+This is also why the quota gate exists: workers chained one after another are checked before each send so none stops halfway.
+
+**Claim before starting (1 item, 1 taker).** Two sessions or vendors reading the same `CONTEXT.md` will otherwise start the same item.
+- Re-read `รับงานต่อ` just before starting, then add to the item `รับโดย: <tool>/<branch or session> · <YYYY-MM-DD HH:MM>`. A `handoff/<id>.md` gets `claimed_by` and `claimed_at` in its header and `status: ทำอยู่`.
+- With git worktrees, a branch's own copy of `CONTEXT.md` cannot see other branches' claims: also run `git worktree list` and `git branch -a`, since a branch named for the item is a claim too. If the project keeps one shared `CONTEXT.md` outside git (as in a root `AGENTS.md`), write the claim there, not in your branch's copy.
+- An item already `รับโดย` someone else → take another. Take it over only when the claim is over 24 hours old and nothing happened since: no new commit on its branch and no new `log/` line after the claim time (without git, no file in the piece modified since). Write `รับต่อจาก <old taker>` and say so in the answer.
+- Stopping without finishing → remove your `รับโดย` or change it to `ค้างอยู่` with the reason, so it does not block others.
+
+**Flag contradictions, do not pick a side silently.** Notes (`CONTEXT.md` · ledger · delivery sheet · memory) that disagree with the real thing, or with each other, mislead every later reader.
+- Note versus real thing (note says done, test fails · note says file exists, it does not) → the real thing wins: rewrite the note line to what you saw, tagged `ตรวจจริง <date>`, in the same round.
+- Two notes disagree and you cannot check now → tag both `ขัดกัน: ดู <other place>` and keep working on the parts not affected. If settling it needs the user (a decision · money · eyes), add a row to "รอผู้ใช้".
+- Writing a new fact that replaces an older line → fix or delete the older line in the same edit, never leave both.
+
+
+Switching to another vendor (Codex · Gemini) or back to Claude → [`team-memory`](team-memory.md) section 3. Test: a new model that reads only `CONTEXT.md` must be able to start the first item without asking; if not, write more.
+
+**Start-of-work ritual** (every new lead session and every worker):
+1. Read your own sheet: worker → `handoff/<id>.md`; lead → `CONTEXT.md` "รับงานต่อ" + `inbox/` (which messages count as orders → `team-memory` section 4).
+2. With git: `git log --oneline -10` and `git status` to see what happened last and whether edits were left unfinished. Without git: read "ความคืบหน้า" and file modified dates. Read `notes/<plan>.md` and compare the original brief with what the user orders now. Use "คำตอบที่ได้แล้ว" instead of asking again.
+3. Walk the tracking files (`ledger/` · delivery sheet · progress) to the last finished gate, then check that gate's real state (run the test · open the file) before building on it. Matches → go on. Does not match (ledger says done, test fails) → fix the note per "Flag contradictions" above, fix the earlier gate, add a row to "รอผู้ใช้", continue with other parts. No tracking file → start fresh; do not guess it is the same work.
+4. Claim the item (above), then start `ทำต่อเป็นข้อแรก` or the goal in the task sheet.
 
 
 ## reference: sheet-examples.md
@@ -2715,6 +2728,24 @@ Code work uses the same sheet, differing only in fields: `to: software-developme
 
 2026-10-26: "PLUGINS.md is outdated" was a Roadmap section kept on purpose. "Skill 49 is wrong" was a shared total.
 
+## Task sheet rules (moved from SKILL.md section 3)
+
+- Code work uses the same sheet: `to: software-development:developer` · `files_allowed: [src/auth/**]` · done-when = tests pass · skill = `stack-*`.
+- A brief picked up several days later uses `superuser/templates/DURABLE-BRIEF.md`: write behavior and interface names, not paths or line numbers; include testable acceptance criteria and what is out of scope. A sheet for a piece done today may use paths.
+- State the intent of the rule, not only the condition. For a fix or retry round, add `## รอบก่อน` (previous worker's report + what must change) and send a new worker.
+- A sheet to `reviewer` has no lead opinion in it (`superuser` section 5).
+- **Workers that review or research:** a conclusion that something is "outdated", "wrong" or "contradictory" must attach `file:line` and say whether it checked that it was not on purpose (history sections · script-generated numbers · noted exceptions). Put this in every such sheet. The lead opens a few at random before believing them.
+
+## Delivery sheet rules (moved from SKILL.md section 4)
+
+The worker appends it to its own task sheet, then edits `status:`. The message back = path + result + 1-line summary. Heading `## ส่ง — <date time> · <agent> · <model>`, then fields **ผล** · **ของที่ได้** · **ตรวจแล้วด้วย** · **ตัดสินใจเอง** · **ลองแล้วพัง** · **ค้างอยู่ · ไม่แน่ใจ** (example in `references/sheet-examples.md`).
+
+- **ผล** is 1 of 4 values (`superuser` section 5): `เสร็จ` · `เสร็จ มีข้อกังวล` · `ขาดบริบท` · `ติด`.
+- `เสร็จ` needs evidence in `ตรวจแล้วด้วย`. If there is none → `status: ติด` or `ค้างอยู่`.
+- **ลองแล้วพัง:** note every path tried that did not work, with a 1-line reason (`dead_ends` in the header if a machine must read it), so the next worker does not walk it again.
+- A result longer than 40 lines → write it to `handoff/<id>/` and cite the path.
+- The lead reads the delivery sheet, checks it against `เสร็จเมื่อ` itself, then moves any `ตัดสินใจเอง` that affects other work up to the "การตัดสินใจ" table in `CONTEXT.md`.
+
 
 ## reference: sources.md
 
@@ -2723,6 +2754,19 @@ Code work uses the same sheet, differing only in fields: `to: software-developme
 Sources of the workbook and resume mechanisms: code-modernization (Apache-2.0) · mercadopago (Apache-2.0) · math-proof (Apache-2.0) · superpowers (MIT) · mattpocock-skills (MIT) · aws (Apache-2.0) · vsql-extension-builder (license not stated, mechanism only) · claude-remember (no redistribution, mechanism only) · seen 2026-11-10 · details per file in `team-memory` section 8
 
 Sources (`จากแหล่ง`): Anthropic — *How we built our multi-agent research system* (2025-06) · *Effective harnesses for long-running agents* (2025-11) · *Effective context engineering for AI agents* (2025-09) · Cognition — *Don't Build Multi-Agents* (2025-06) · *Multi-Agents: What's Actually Working* (2026-04)
+
+
+## reference: stage-card.md
+
+# Stage card (`การ์ดขั้น`) — between playbook steps
+
+Full text of `handoff` SKILL.md section 4b, moved here verbatim.
+
+Each step hands the next one a fixed file, so the next step never has to dig through the chat or redo the survey (idea from the define → plan → build → test → review → ship commands of addyosmani/agent-skills and BMAD's per-role documents, both read 2026-11-25).
+- A step whose output goes to a new worker, a new session or another model ends by writing `handoff/<task-id>/<NN>-<step>.md` (`NN` = step number · `step` = understand · plan · do · prove · report). Steps the lead finishes alone in one sitting may skip the file.
+- At most 20 lines, 4 headings: **ได้อะไร** (what was produced, with paths) · **ตัดสินใจ** (choices later steps must keep) · **ยังเปิด** (open questions, `(รอยืนยัน)`) · **ขั้นต่อไปต้องรู้** (inputs and done-when for the next step).
+- The next step's brief points to the newest card only (`ใช้จาก: handoff/<task-id>/02-plan.md`); it opens earlier cards only when that card names them.
+- On pause, `รับงานต่อ` points to the newest card instead of repeating its content.
 
 
 ## reference: team-memory.md
@@ -2765,6 +2809,11 @@ Part of skill `handoff` · lives only in plugin `superuser` (merged from `work-s
 What gets committed and what does not has its rules in one place, [`team-files`](../../superuser/references/team-files.md). `docs/` and `AGENTS.md` / `GEMINI.md` are the project's normal documents.
 
 The project root keeps only standard folders, so team files live in `.claude/superuser/`. An old project that has `CONTEXT.md` · `IMPROVEMENTS.md` at the root and `.superuser/` can keep using them (the hook still reads `.superuser/`), then move into `.claude/superuser/` when convenient.
+
+From `handoff` SKILL.md section 2 (moved verbatim):
+
+- Files: `CONTEXT.md` (everyone reads first) · `handoff/<piece>.md` (task sheet + delivery sheet, 1 piece per file) · `handoff/<piece>/` (long results) · `notes/` · `ledger/` · `out-of-scope/` · `log/` · `inbox/` · `learn/`.
+- The real work product (code · documents · images) lives in the project's normal folders. `handoff/` keeps only instructions, summaries and in-between material.
 
 ## 2 · Set up in a project (first time)
 

@@ -4,7 +4,7 @@
 
 ---
 
-## Agents (38)
+## Agents (37)
 
 > หัวข้อด้านล่างอธิบาย 12 ตัวแรกเท่านั้น · หน้าที่ล่าสุดของทุกตัวอยู่ในไฟล์ `plugins/software-development/agents/*.md` · บทบาทกลาง `brainstormer` · `reviewer` · `learning-reviewer` อยู่ที่ [superuser](#62-superuser)
 
@@ -276,7 +276,7 @@
 ---
 
 ### 10. superuser
-**ใช้กับ:** ai-engineer, blockchain-engineer, business-analyst, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-compliance-officer, fintech-engineer, game-designer, game-developer, graphic-designer, growth-specialist, healthcare-engineer, hipaa-officer, insurance-analyst, insurance-compliance-officer, insurance-engineer, iot-engineer, legal-compliance-officer, legaltech-engineer, mobile-engineer, product-manager, project-manager, qa-tester, quant-analyst, recommendation-engineer, reverse-engineer, revops-analyst, security-analyst, security-engineer, seo-specialist, solution-architect, system-analyst, technical-writer, ux-designer
+**ใช้กับ:** ai-engineer, blockchain-engineer, business-analyst, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-compliance-officer, fintech-engineer, game-designer, game-developer, graphic-designer, growth-specialist, healthcare-engineer, hipaa-officer, insurance-analyst, insurance-compliance-officer, insurance-engineer, iot-engineer, legal-compliance-officer, legaltech-engineer, mobile-engineer, product-manager, project-manager, qa-tester, quant-analyst, reverse-engineer, revops-analyst, security-analyst, security-engineer, seo-specialist, solution-architect, system-analyst, technical-writer, ux-designer
 **Description:** Use at the start of any non-trivial task — a feature, a bug, a refactor, an investigation, a project document set, a review, or a long run the user will check later — or whenever the user types superuser. Picks one playbook, copies its steps into the todo list, routes each step to the right skill and agent, applies the principle index, and proves the result against the real thing before calling it done. Stays on for the rest of the session until the user turns it off.
 **หัวหน้าทีม:** ตัวที่คุยกับผู้ใช้ มี 1 ตัวต่อโปรเจกต์ · สั่งงานและตรวจงาน subagent · เป็นคนเดียวที่เขียนไฟล์กลาง (`CONTEXT.md` · `docs/BUILD-PLAN.md` · `IMPROVEMENTS.md` · inbox) · เลือกขนาดโมเดลใหญ่/กลาง/เล็ก (opus · sonnet · haiku) ตามงาน · สลับโมเดลกลางทางได้ หลังเขียนจุดส่งต่อไว้ใน `CONTEXT.md`
 **ไม่หยุดถาม:** งานที่ย้อนกลับไม่ได้ → เตรียมไว้ใน "รออนุมัติ" แล้วทำส่วนอื่นต่อ · ผู้ใช้อนุญาตล่วงหน้าได้ใน `~/.claude/superuser-style.md` หรือ `docs/AGENT-LOOP.md` (ยกเว้น deploy production · ลบข้อมูลจริง · จ่ายเงิน) · ค้นเองใช้ได้เมื่อแหล่งที่น่าเชื่อถืออย่างน้อย 3 แหล่งยืนยันตรงกัน
@@ -286,7 +286,7 @@
 ---
 
 ### 11. security-gate
-**ใช้กับ:** ai-engineer, blockchain-engineer, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-engineer, game-designer, game-developer, growth-specialist, healthcare-engineer, insurance-analyst, insurance-engineer, iot-engineer, legaltech-engineer, mobile-engineer, qa-tester, quant-analyst, recommendation-engineer, reverse-engineer, security-analyst, security-engineer, solution-architect
+**ใช้กับ:** ai-engineer, blockchain-engineer, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-engineer, game-designer, game-developer, growth-specialist, healthcare-engineer, insurance-analyst, insurance-engineer, iot-engineer, legaltech-engineer, mobile-engineer, qa-tester, quant-analyst, reverse-engineer, security-analyst, security-engineer, solution-architect
 **Description:** Use when writing code securely, or before shipping or merging code
 
 ---
@@ -375,7 +375,7 @@
 ---
 
 ### 26. ai-engineering
-**ใช้กับ:** ai-engineer, data-engineer, devops-engineer, recommendation-engineer
+**ใช้กับ:** ai-engineer, data-engineer, devops-engineer
 **Description:** Use when a system calls an LLM, RAG, an agent, a voice bot or MCP
 
 ---
@@ -393,7 +393,7 @@
 ---
 
 ### 29. code-craft
-**ใช้กับ:** ai-engineer, blockchain-engineer, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-engineer, game-designer, game-developer, growth-specialist, healthcare-engineer, insurance-analyst, insurance-engineer, iot-engineer, legaltech-engineer, mobile-engineer, qa-tester, quant-analyst, recommendation-engineer, reverse-engineer, security-analyst, security-engineer, solution-architect
+**ใช้กับ:** ai-engineer, blockchain-engineer, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-engineer, game-designer, game-developer, growth-specialist, healthcare-engineer, insurance-analyst, insurance-engineer, iot-engineer, legaltech-engineer, mobile-engineer, qa-tester, quant-analyst, reverse-engineer, security-analyst, security-engineer, solution-architect
 **Description:** Use when writing, changing or reviewing code, simple and readable
 
 ---
@@ -416,7 +416,7 @@
 ---
 
 ### 33. domain-systems
-**ใช้กับ:** blockchain-engineer, clinical-data-analyst, ecommerce-engineer, fintech-compliance-officer, fintech-engineer, growth-specialist, healthcare-engineer, hipaa-officer, insurance-analyst, insurance-compliance-officer, insurance-engineer, iot-engineer, legal-compliance-officer, legaltech-engineer, quant-analyst, recommendation-engineer, revops-analyst, security-engineer, solution-architect
+**ใช้กับ:** ai-engineer, blockchain-engineer, clinical-data-analyst, ecommerce-engineer, fintech-compliance-officer, fintech-engineer, growth-specialist, healthcare-engineer, hipaa-officer, insurance-analyst, insurance-compliance-officer, insurance-engineer, iot-engineer, legal-compliance-officer, legaltech-engineer, quant-analyst, revops-analyst, security-engineer, solution-architect
 **Description:** Use for payment, health, insurance, IoT, chain, SaaS, shop or e-sign
 
 ---
@@ -434,7 +434,7 @@
 ---
 
 ### 36. incidents-and-monitoring
-**ใช้กับ:** data-engineer, developer, devops-engineer, recommendation-engineer, solution-architect
+**ใช้กับ:** ai-engineer, data-engineer, developer, devops-engineer, solution-architect
 **Description:** Use when a live system is down, for a postmortem, or for metrics, alerts or runbooks
 
 ---
@@ -659,7 +659,7 @@ SQT-Marketplace/
 │   └── software-development/
 │       ├── .claude-plugin/
 │       │   └── plugin.json
-│       ├── agents/         (38 files)
+│       ├── agents/         (37 files)
 │       ├── skills/         (44 skill + 1 คำสั่ง)
 │       └── (hook อยู่ใน plugins/superuser/hooks/)
 ├── docs/

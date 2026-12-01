@@ -4,7 +4,7 @@
 
 จัดการงานธุระ เอกสาร ประชุม เป้าหมาย บ้าน สุขภาพ อาชีพ และการเรียนรู้
 
-agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก superuser 12) · คำสั่ง 0 · playbook 31 · ส่งงานต่อให้ —
+agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก superuser 12) · คำสั่ง 0 · playbook 25 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/personal-life/`](../../../plugins/personal-life/)
 
@@ -36,7 +36,6 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 |---|---|---|
 | [`bills`](#pb-bills) | ไล่ดูบิลค่าน้ำค่าไฟ | 5 |
 | [`care-setup`](#pb-care-setup) | ตั้งระบบดูแลผู้สูงอายุ | 4 |
-| [`cert-prep`](#pb-cert-prep) | เตรียมสอบใบรับรอง | 5 |
 | [`checkup-cycle`](#pb-checkup-cycle) | วางแผนตรวจสุขภาพปีนี้ | 5 |
 | [`decide-and-goals`](#pb-decide-and-goals) | ตัดสินใจและตั้งเป้า | 4 |
 | [`digital-safety`](#pb-digital-safety) | ความปลอดภัยออนไลน์ | 5 |
@@ -47,21 +46,16 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 | [`interview`](#pb-interview) | เตรียมสัมภาษณ์ | 6 |
 | [`job-application`](#pb-job-application) | สมัครงาน | 8 |
 | `learn-from-session` | เรียนรู้จากงานที่ผ่านมา (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
-| [`learning-path`](#pb-learning-path) | วางเส้นทางเรียน | 5 |
+| [`learning`](#pb-learning) | เรียนรู้ เตรียมสอบ อ่าน paper และตามข่าวเทคโนโลยี | 6 |
 | [`maintenance`](#pb-maintenance) | วางแผนซ่อมบำรุงบ้าน | 5 |
 | [`medication-routine`](#pb-medication-routine) | จัดตารางกินยา | 6 |
-| [`meeting`](#pb-meeting) | เตรียมและสรุปประชุม | 4 |
 | [`offer-negotiation`](#pb-offer-negotiation) | ต่อรองข้อเสนองาน | 6 |
-| [`paper-to-practice`](#pb-paper-to-practice) | จากบทความสู่โค้ดจริง | 5 |
 | [`profile-refresh`](#pb-profile-refresh) | ปรับ CV และโปรไฟล์ | 5 |
 | [`promotion-case`](#pb-promotion-case) | เตรียมขอขึ้นตำแหน่ง | 5 |
 | [`review`](#pb-review) | ตรวจงานก่อนส่ง | 8 |
-| [`side-project`](#pb-side-project) | เลือกโปรเจกต์ฝึกมือ | 4 |
 | [`subscriptions`](#pb-subscriptions) | ตรวจค่าสมาชิกรายเดือน | 5 |
 | [`teach-a-course`](#pb-teach-a-course) | ออกแบบและสอนคอร์ส | 7 |
 | `team-project` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 9 |
-| [`tech-radar`](#pb-tech-radar) | ตามข่าวเทคโนโลยี | 5 |
-| [`trip`](#pb-trip) | เตรียมเที่ยว | 4 |
 | [`unattended-run`](#pb-unattended-run) | ให้ทำงานยาวเอง | 7 |
 | [`vehicle`](#pb-vehicle) | ต่อภาษีและประกันรถ | 4 |
 | [`weekly-reset`](#pb-weekly-reset) | รีเซ็ตประจำสัปดาห์ | 5 |
@@ -77,12 +71,6 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 ### ตั้งระบบดูแลผู้สูงอายุ · `care-setup`
 
 ![ตั้งระบบดูแลผู้สูงอายุ](playbooks/care-setup.png)
-
-<a id="pb-cert-prep"></a>
-
-### เตรียมสอบใบรับรอง · `cert-prep`
-
-![เตรียมสอบใบรับรอง](playbooks/cert-prep.png)
 
 <a id="pb-checkup-cycle"></a>
 
@@ -138,11 +126,11 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 
 ![สมัครงาน](playbooks/job-application.png)
 
-<a id="pb-learning-path"></a>
+<a id="pb-learning"></a>
 
-### วางเส้นทางเรียน · `learning-path`
+### เรียนรู้ เตรียมสอบ อ่าน paper และตามข่าวเทคโนโลยี · `learning`
 
-![วางเส้นทางเรียน](playbooks/learning-path.png)
+![เรียนรู้ เตรียมสอบ อ่าน paper และตามข่าวเทคโนโลยี](playbooks/learning.png)
 
 <a id="pb-maintenance"></a>
 
@@ -156,23 +144,11 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 
 ![จัดตารางกินยา](playbooks/medication-routine.png)
 
-<a id="pb-meeting"></a>
-
-### เตรียมและสรุปประชุม · `meeting`
-
-![เตรียมและสรุปประชุม](playbooks/meeting.png)
-
 <a id="pb-offer-negotiation"></a>
 
 ### ต่อรองข้อเสนองาน · `offer-negotiation`
 
 ![ต่อรองข้อเสนองาน](playbooks/offer-negotiation.png)
-
-<a id="pb-paper-to-practice"></a>
-
-### จากบทความสู่โค้ดจริง · `paper-to-practice`
-
-![จากบทความสู่โค้ดจริง](playbooks/paper-to-practice.png)
 
 <a id="pb-profile-refresh"></a>
 
@@ -192,12 +168,6 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 
 ![ตรวจงานก่อนส่ง](playbooks/review.png)
 
-<a id="pb-side-project"></a>
-
-### เลือกโปรเจกต์ฝึกมือ · `side-project`
-
-![เลือกโปรเจกต์ฝึกมือ](playbooks/side-project.png)
-
 <a id="pb-subscriptions"></a>
 
 ### ตรวจค่าสมาชิกรายเดือน · `subscriptions`
@@ -209,18 +179,6 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 ### ออกแบบและสอนคอร์ส · `teach-a-course`
 
 ![ออกแบบและสอนคอร์ส](playbooks/teach-a-course.png)
-
-<a id="pb-tech-radar"></a>
-
-### ตามข่าวเทคโนโลยี · `tech-radar`
-
-![ตามข่าวเทคโนโลยี](playbooks/tech-radar.png)
-
-<a id="pb-trip"></a>
-
-### เตรียมเที่ยว · `trip`
-
-![เตรียมเที่ยว](playbooks/trip.png)
 
 <a id="pb-unattended-run"></a>
 

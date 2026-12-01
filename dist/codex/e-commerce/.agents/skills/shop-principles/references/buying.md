@@ -18,7 +18,7 @@
 - Not filming the unboxing, or not noting the receipt date → cannot prove the case and may miss the refund deadline (S11, S12)
 
 ## Use with
-skills: `buyer-help` · `shop-books` · playbook: `buy-decision` · `warranty-claim` · `complaint` · `refund`
+skills: `buyer-help` · `shop-books` · playbook: `buy-decision` · `warranty-claim` · `complaint`
 
 ## Sources (checked 2026-11-27)
 - S1 · Total cost of ownership (TCO), NetSuite · https://www.netsuite.com/portal/resource/articles/accounting/total-cost-ownership-tco.shtml · principle 1

@@ -2282,7 +2282,7 @@ Embed each figure as an image with a numbered caption, for example `![Figure 4-1
 
 #### Error Responses
 
-Every error body is `application/problem+json` (RFC 9457): `type` · `title` · `status` · `detail` · `requestId`, plus `errors[]` for validation. Shape and status rules: `web-service-essentials` §2.
+Every error body is `application/problem+json` (RFC 9457): `type` · `title` · `status` · `detail` · `requestId`, plus `errors[]` for validation. Shape and status rules: `web-service-essentials` `references/error-format.md` section 2.
 
 | Code | When | `type` (suffix) |
 |:----:|:-----|:-----|

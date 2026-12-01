@@ -30,7 +30,7 @@
 | Log line format and masking | `errors-and-logs` |
 | A trail of who did what | `web-service-essentials` |
 | Health check endpoint | `web-service-essentials` |
-| Steps during an incident | `incident-runbook-template.md` |
+| Steps during an incident | `runbook-template.md` |
 | Post-incident summary | `postmortem-template.md` |
 
 ---

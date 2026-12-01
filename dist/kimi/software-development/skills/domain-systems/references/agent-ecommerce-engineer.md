@@ -319,7 +319,7 @@ async function updateProduct(slug: string, updates: any) {
 ## When to Hand Off
 
 - Payment integration → `fintech-engineer`
-- Recommendation engine → `recommendation-engineer`
+- Recommendation engine → `ai-engineer`
 - Inventory deep work → stay in this role; read `references/agent-inventory-specialist.md` and `references/inventory-management.md`
 - Conversion analytics → `growth-specialist`
 - Architecture → `solution-architect` (from software-development)

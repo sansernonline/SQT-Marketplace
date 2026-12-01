@@ -10,18 +10,6 @@ Use when software stores personal data in Thailand
 > Caution: this is guidance for people who build systems. **It is not legal advice.**
 > Anything with legal effect must be decided by a legal adviser.
 
-## Shortcut — apps whose data stays on the user's device only
-
-If the app has no server, no accounts and sends no data out, skip the sections on processors and databases. Then check only these 3 things.
-
-| Item | Why it still matters | What to do |
-|---|---|---|
-| Android Auto Backup | By default the system backs up app data to Google Drive on its own | Set `android:allowBackup` and `android:dataExtractionRules` to match your intent, and record the reason in `decision-desk/decision-log` |
-| Export · share sheet (the system's share window) | This is the only way data leaves the device | Send only what the user selected, and do not attach location or image metadata without telling them |
-| Data the app store forces you to declare | Google Play requires the Data safety form for every app | Fill it in truthfully (if you collect nothing, say so). Whether requesting camera permission requires a privacy policy is `(รอยืนยัน)` (awaiting confirmation), so prepare a short page first |
-
-If you later add analytics · crash reports or user accounts, the app is no longer device-only. Go back and apply the whole skill.
-
 ## When to use this skill
 
 - The system stores names, phone numbers, emails, addresses, ID card numbers, photos or other data that identifies a person
@@ -40,22 +28,14 @@ If you later add analytics · crash reports or user accounts, the app is no long
 | Where to keep keys | `web-service-essentials` |
 | Consent forms, privacy notices and a company's PDPA documents (not a software system) | (if plugin `e-commerce` is installed) `e-commerce:pdpa-workflow`; if it is not, use item 3 of this skill as the outline |
 
----
-
 ## 1 · Make the inventory first
 
 **Without this inventory you cannot answer "where is my data?"**
 
-| Data | Stored where | Why collected | Legal basis | Kept how long | Who can see it | Sent to whom |
-|---|---|---|---|---|---|---|
-| Full name | `users.name` | Identify the customer | Contract | 5 years after the account closes | Sales · admins | — |
-| Phone number | `users.phone` | Send delivery status | Contract | Same as the row above | Same as the row above | SMS provider |
-| National ID number | `kyc.id_number` | Legally required identity check | Legal obligation | 10 years | Compliance team | — |
+Columns and example rows: [`references/inventory-example.md`](references/inventory-example.md).
 
 **List every place that really holds data**: main database · backups · logs · analytics systems ·
 file storage · spreadsheets the team keeps by hand · mobile apps (Android Auto Backup and files exported through the share sheet)
-
----
 
 ## 2 · Legal basis — not everything needs consent
 
@@ -72,8 +52,6 @@ file storage · spreadsheets the team keeps by hand · mobile apps (Android Auto
 >
 > A button labeled "accept all" that blocks use of the service unless pressed does not count as freely given consent.
 
----
-
 ## 3 · Consent that works in practice
 
 | Required | Details |
@@ -89,20 +67,11 @@ Required table: `consent` — `user_id` · `purpose` · `granted` · `granted_at
 `policy_version` · `source` · `ip`
 **Keep it as history, never overwrite.** You must be able to prove later what the person agreed to at that time.
 
----
-
 ## 4 · Data subject rights
 
 The system must be **able to do these for real**, not wait for manual work each time. In general you must respond within 30 days.
 
-| Right | What the system must be able to do |
-|---|---|
-| Access | Produce a copy of all that person's data |
-| Rectification | Correct inaccurate data, then **pass the correction on to every place the data was sent** |
-| **Erasure** | Delete for real from every place in active use, including logs. For backups, take them out of use (if one is restored, delete again) and let them expire through the rotation cycle (see item 6). Tell the data subject by which date the data in backups will be gone. |
-| Restriction | Stop using the data temporarily without deleting it |
-| Portability | Export in a machine-readable format |
-| Objection | Stop the marketing or processing the person objects to |
+What the system must do per right: [`references/data-subject-rights.md`](references/data-subject-rights.md).
 
 > **"Erasure" is the hardest one.** Data sits in the database, backups, logs, analytics systems
 > and outside providers. **Design for deletion from day one**, not a hunt afterward.
@@ -110,18 +79,9 @@ The system must be **able to do these for real**, not wait for manual work each 
 > Soft delete alone **does not count as deletion**. Data the law requires you to keep (such as tax documents)
 > may be kept, but you must tell the data subject what you keep and why.
 
----
-
 ## 5 · Collect only what you need
 
-| Principle | Example |
-|---|---|
-| **Do not ask for what you do not use** | An online shop does not need the national ID number |
-| Store a range instead of the exact value | Store an age range, not the birth date, if you only use it to group people |
-| **Hash or anonymize** for analytics | A statistics system does not need to know who is who |
-| Column-level encryption | ID numbers, health data |
-| Mask on display | `x-xxxx-xxxx-12-3` |
-| **Keep sensitive data out of the main table** | Easier to restrict and audit |
+Techniques (ranges · hashing · column encryption · masking · a separate table): [`references/minimization-techniques.md`](references/minimization-techniques.md).
 
 **Sensitive data has a stricter tier** (section 26), for example race, ethnic origin, political opinion, creed, religion or philosophy, sexual behavior,
 criminal record, **health data**, disability, trade union data, genetic data, biometric data, and other data that affects the subject in a similar way.
@@ -131,8 +91,6 @@ It may be collected only when truly necessary, and needs stricter measures than 
 
 **Do not export a full-data Excel file for someone who needs only the totals.**
 
----
-
 ## 6 · Retention
 
 - Set it **per data type**, not one value for the whole system
@@ -141,22 +99,9 @@ It may be collected only when truly necessary, and needs stricter measures than 
 - Data backups need a rotation cycle that makes old data disappear on its own in the end
 - Before the first real deletion, show the list of what will be deleted and have a person approve it
 
----
-
 ## 7 · Outside providers and sending data abroad
 
-| Topic | What to do |
-|---|---|
-| List of processors | List what data goes to whom — cloud · SMS · email · analytics · chat |
-| Contract | Have a data processing agreement with every one |
-| Sending abroad | Check that the destination country has adequate standards, or that standard contract clauses cover it |
-| Analytics and ad trackers | Count as sending data out — **they need a legal basis** |
-| Ending a service | You must get the data back and have them delete it for real |
-
-> **The most commonly forgotten spot:** an analytics plugin added on day one sends users' behavior
-> data abroad every day, and nobody ever put it on the list.
-
----
+Open [`references/processors-and-transfers.md`](references/processors-and-transfers.md) before any data goes to an outside provider or abroad. Analytics and ad trackers count as sending data out — **they need a legal basis**.
 
 ## 8 · When data leaks — the first 72 hours
 
@@ -173,7 +118,89 @@ It may be collected only when truly necessary, and needs stricter measures than 
 **Prepare in advance, not when it happens** — who decides to notify · the legal adviser's phone number ·
 the notification message template · how to pull the list of affected people
 
----
+## 10 · Frequently cited sections and regulated sectors
+
+Open [`references/legal-sections.md`](references/legal-sections.md) when someone asks "which section is this?", and before designing for health · finance · telecom (their own regulators add rules).
+
+## References
+
+| When | Open |
+|---|---|
+| A term (controller · processor · sensitive data) must be explained | [glossary.md](references/glossary.md) |
+| The app keeps data on the user's device only (no server, no accounts, sends nothing out) | [device-only-apps.md](references/device-only-apps.md) |
+| Filling in the inventory (step 1) | [inventory-example.md](references/inventory-example.md) |
+| Choosing how to collect or store less (step 5) | [minimization-techniques.md](references/minimization-techniques.md) |
+| Building a rights feature (step 4) | [data-subject-rights.md](references/data-subject-rights.md) |
+| Sending data to an outside provider or abroad (step 7) | [processors-and-transfers.md](references/processors-and-transfers.md) |
+| Someone asks which section of the Act applies · health, finance or telecom data | [legal-sections.md](references/legal-sections.md) |
+| Marketing messages · exported files · deletion jobs · after a leak: which other skill | [related-skills.md](references/related-skills.md) |
+
+
+## reference: data-subject-rights.md
+
+# Data subject rights: what the system must do
+
+Moved from `SKILL.md` step 4. "Item 6" means step 6 (Retention) in `SKILL.md`.
+
+| Right | What the system must be able to do |
+|---|---|
+| Access | Produce a copy of all that person's data |
+| Rectification | Correct inaccurate data, then **pass the correction on to every place the data was sent** |
+| **Erasure** | Delete for real from every place in active use, including logs. For backups, take them out of use (if one is restored, delete again) and let them expire through the rotation cycle (see item 6). Tell the data subject by which date the data in backups will be gone. |
+| Restriction | Stop using the data temporarily without deleting it |
+| Portability | Export in a machine-readable format |
+| Objection | Stop the marketing or processing the person objects to |
+
+
+## reference: device-only-apps.md
+
+# Apps whose data stays on the user's device only
+
+Moved from `SKILL.md`. Open it when the app has no server, no accounts and sends no data out.
+
+## Shortcut — apps whose data stays on the user's device only
+
+If the app has no server, no accounts and sends no data out, skip the sections on processors and databases. Then check only these 3 things.
+
+| Item | Why it still matters | What to do |
+|---|---|---|
+| Android Auto Backup | By default the system backs up app data to Google Drive on its own | Set `android:allowBackup` and `android:dataExtractionRules` to match your intent, and record the reason in `decision-desk/decision-log` |
+| Export · share sheet (the system's share window) | This is the only way data leaves the device | Send only what the user selected, and do not attach location or image metadata without telling them |
+| Data the app store forces you to declare | Google Play requires the Data safety form for every app | Fill it in truthfully (if you collect nothing, say so). Whether requesting camera permission requires a privacy policy is `(รอยืนยัน)` (awaiting confirmation), so prepare a short page first |
+
+If you later add analytics · crash reports or user accounts, the app is no longer device-only. Go back and apply the whole skill.
+
+
+## reference: glossary.md
+
+# PDPA glossary
+
+- **PDPA** — Personal Data Protection Act (พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562)
+- **Personal data** — data that identifies a person, directly or indirectly
+- **Sensitive data** — the special category of personal data, such as health, race, religion
+- **Data controller** — whoever decides how data is collected and used (usually the system owner)
+- **Data processor** — whoever processes data on the controller's instructions, such as a cloud provider
+- **Data subject** — the person the data belongs to
+
+
+## reference: inventory-example.md
+
+# Inventory table with an example
+
+Moved from `SKILL.md` step 1. Use these columns for the inventory.
+
+| Data | Stored where | Why collected | Legal basis | Kept how long | Who can see it | Sent to whom |
+|---|---|---|---|---|---|---|
+| Full name | `users.name` | Identify the customer | Contract | 5 years after the account closes | Sales · admins | — |
+| Phone number | `users.phone` | Send delivery status | Contract | Same as the row above | Same as the row above | SMS provider |
+| National ID number | `kyc.id_number` | Legally required identity check | Legal obligation | 10 years | Compliance team | — |
+
+
+## reference: legal-sections.md
+
+# Frequently cited sections of the Act
+
+Moved from `SKILL.md` step 10. "Item" numbers in the table point to the steps in `SKILL.md`.
 
 ## 10 · Frequently cited sections, and abbreviations
 
@@ -194,25 +221,48 @@ Use this when a customer or the legal team asks "which section is this?" (checke
 
 **Sectors with a second layer of rules** — health · finance · telecom have their own regulators (กระทรวงสาธารณสุข (Ministry of Public Health) · ธปท. (Bank of Thailand, BOT) / ก.ล.ต. (Securities and Exchange Commission, SEC) / คปภ. (Office of Insurance Commission, OIC) · กสทช. (National Broadcasting and Telecommunications Commission, NBTC)) that add conditions on confidentiality, retention and breach notice. Check that sector's rules before designing, and do not rely on PDPA alone
 
-## 11 · Links to other skills
+
+## reference: minimization-techniques.md
+
+# Ways to collect and keep less data
+
+Moved from `SKILL.md` step 5.
+
+| Principle | Example |
+|---|---|
+| **Do not ask for what you do not use** | An online shop does not need the national ID number |
+| Store a range instead of the exact value | Store an age range, not the birth date, if you only use it to group people |
+| **Hash or anonymize** for analytics | A statistics system does not need to know who is who |
+| Column-level encryption | ID numbers, health data |
+| Mask on display | `x-xxxx-xxxx-12-3` |
+| **Keep sensitive data out of the main table** | Easier to restrict and audit |
+
+
+## reference: processors-and-transfers.md
+
+# Outside providers and sending data abroad
+
+Moved from `SKILL.md` step 7. Open it before any data goes to an outside provider or abroad.
+
+| Topic | What to do |
+|---|---|
+| List of processors | List what data goes to whom — cloud · SMS · email · analytics · chat |
+| Contract | Have a data processing agreement with every one |
+| Sending abroad | Check that the destination country has adequate standards, or that standard contract clauses cover it |
+| Analytics and ad trackers | Count as sending data out — **they need a legal basis** |
+| Ending a service | You must get the data back and have them delete it for real |
+
+> **The most commonly forgotten spot:** an analytics plugin added on day one sends users' behavior
+> data abroad every day, and nobody ever put it on the list.
+
+
+## reference: related-skills.md
+
+# Links to other skills
+
+Moved from `SKILL.md` step 11.
 
 Also: `async-messaging` (sending and unsubscribing from marketing messages; consent stays here) · `data-import-export` (masking exported files) · `web-service-essentials` (retention of attached files) · `async-messaging` (jobs that delete expired data) · `incidents-and-monitoring` (after a leak).
-
-## References
-
-- [`references/glossary.md`](references/glossary.md) — open when a term (controller · processor · sensitive data) must be explained
-
-
-## reference: glossary.md
-
-# PDPA glossary
-
-- **PDPA** — Personal Data Protection Act (พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562)
-- **Personal data** — data that identifies a person, directly or indirectly
-- **Sensitive data** — the special category of personal data, such as health, race, religion
-- **Data controller** — whoever decides how data is collected and used (usually the system owner)
-- **Data processor** — whoever processes data on the controller's instructions, such as a cloud provider
-- **Data subject** — the person the data belongs to
 
 
 ---
@@ -228,13 +278,15 @@ Use when setting up or fixing CI/CD, Jenkins, releases or rollback
 
 ## Pick the part
 
-| Job (what the user says) | Open |
+| When | Open |
 |---|---|
-| Pipeline stages, branches, environments, gates, versions, "which commit is production running?" | This file: sections 1 to 10 |
+| Build once and promote (2) · environments and gates (5) · secrets in the pipeline (6) | This file |
+| Pipeline stages and times (1) · versions and tags (3) · branches (4) · database migration (7) · slow or flaky pipeline and common symptoms (10) | [`references/pipeline-design.md`](references/pipeline-design.md) |
+| Release method, canary widening numbers (8) · rollback criteria and rehearsal (9) | [`references/release-and-rollback.md`](references/release-and-rollback.md) |
+| Android or Flutter app releases | [`references/android-flutter.md`](references/android-flutter.md) |
 | Pipeline files for GitHub Actions, Azure DevOps or GitLab CI | [`references/per-platform.md`](references/per-platform.md) |
 | A Jenkinsfile, Jenkins credentials, Helm deploy from Jenkins | [`references/jenkins-pipeline.md`](references/jenkins-pipeline.md) and [`references/jenkinsfile-voice-clinic.md`](references/jenkinsfile-voice-clinic.md) |
 | Release day plan, who approves, what to check after deploy | [`references/deployment-plan-template.md`](references/deployment-plan-template.md) |
-| Android or Flutter app releases | Section "Android / Flutter apps" at the end of this file |
 
 ## When to use this skill
 
@@ -257,28 +309,6 @@ Use when setting up or fixing CI/CD, Jenkins, releases or rollback
 | Health check the pipeline uses to decide | `web-service-essentials` | alongside |
 | Commit messages that can generate release notes automatically | `git-and-review` | alongside |
 
-**Working pipeline files for GitHub Actions, Azure DevOps and GitLab** are in `references/per-platform.md`.
-**Read more when needed:** [`references/deployment-plan-template.md`](references/deployment-plan-template.md) — plan template
-
----
-
-## 1 · Pipeline stages
-
-| Order | Stage | Blocks when | Acceptable time |
-|:--:|---|---|---|
-| 1 | Check code format + lint | a rule is broken | < 1 minute |
-| 2 | Build | compile fails · a warning set as an error appears | < 3 minutes |
-| 3 | Unit test | a test fails · coverage is below the threshold | < 5 minutes |
-| 4 | Check dependencies + secrets leaked into git | a high-severity vulnerability or a secret is found | < 2 minutes |
-| 5 | Create the artifact + stamp the version | — | < 2 minutes |
-| 6 | Deploy to staging | — | |
-| 7 | Integration + end-to-end test | a test fails | < 15 minutes |
-| 8 | **Human gate** (production only) | nobody has clicked approve yet | |
-| 9 | Deploy to production | — | |
-| 10 | Post-deploy check | a failed health check triggers an automatic rollback | < 2 minutes |
-
-**Stages 1–5 are CI. They must run on every pull request**, not only at merge.
-**Stages 1–5 together should finish within 10 minutes.** If they take longer, people start looking for ways to skip them.
 
 ---
 
@@ -296,41 +326,6 @@ commit → build → artifact v1.4.0+abc1234 ─┬→ staging  (this one)
 
 > Wrong: **running `git pull` on the production machine and building there.** Nobody then knows which commit is running,
 > and the dependencies pulled at that moment may not be the set that was tested.
-
----
-
-## 3 · A version must trace back to a commit
-
-Use Semantic Versioning (SemVer): `MAJOR.MINOR.PATCH`
-
-| Which number goes up | When |
-|---|---|
-| MAJOR | a change that breaks the callers (see the table in `api-design`) |
-| MINOR | a new capability; old behavior still works |
-| PATCH | a bug fix |
-
-- **The git tag is the source of truth.** `v1.4.0` points to exactly one commit.
-- Attach the commit hash to the artifact too, for example `1.4.0+abc1234`
-- The `/version` endpoint must return the same value (see `web-service-essentials`). A mobile app with no endpoint shows it on the "About" page instead.
-- **Exception for Flutter / Android:** the number after `+` in `pubspec.yaml` is the versionCode, which must be an integer, so it cannot hold a hash (see the section "Android / Flutter apps")
-- Before 1.0.0, use `0.x` and treat big changes as still allowed
-
----
-
-## 4 · Branches
-
-| Style | How | Fits |
-|---|---|---|
-| **trunk-based** (recommended) | short-lived branches of 1–2 days, merged into `main` often · unfinished work hidden behind a feature flag | most teams · frequent releases |
-| release branch | `main` + `release/1.4` for urgent fixes | software that customers install themselves · several versions to maintain at once |
-| gitflow | `develop` + `feature` + `release` + `hotfix` | big releases, rarely · usually more complex than needed |
-
-**Rules that hold whichever style you pick:**
-
-- `main` must be deployable at all times
-- Protect `main`: require a pull request and a green CI, and never push directly
-- Expect merge conflicts on any branch older than 1 week
-- Delete the branch right after merging (`gh pr merge --delete-branch`) · turn on "Automatically delete head branches" in the repo's Settings → General on GitHub so it deletes after every PR · a deleted branch can be restored from the PR page
 
 ---
 
@@ -360,116 +355,6 @@ Full detail is in `web-service-essentials`.
 
 ---
 
-## 7 · Database migration in the pipeline
-
-```
-deploy schema (expand) → deploy code → check → deploy schema (contract) in the next round
-```
-
-- Run the migration as **its own stage** before the code deploy, not when the app boots
-  (if several app instances boot at once, the migrations collide and can corrupt data)
-- Use an account that can change the schema only in this stage. The account the app runs with must not be able to change the schema.
-- A migration must work with the previous code version too, or rolling back the code will break the system
-- Always back up first, and **test that the restore really works**
-- **Exception: databases on the user's device** (SQLite · sqflite · drift on mobile) must migrate when the app opens, because there is no other way.
-  The rules above apply to server databases shared by several instances. For an on-device migration, write tests that start from every schema version ever released.
-
-For the expand/contract method, see `database-design` item 9.
-
----
-
-## 8 · Release methods
-
-| Method | How it works | Needs | Fits |
-|---|---|---|---|
-| stop and replace | shut down → replace → start | nothing | internal systems · can shut down at night |
-| **rolling** | replace machines one at a time | a reliable health check · both versions can run together | the default for systems that run several instances |
-| blue-green | bring up the whole new set, then switch traffic | 2 times the resources, temporarily | must roll back within seconds |
-| canary | release to 5% of users first, then widen 5 → 25 → 100% by the numeric criteria below | metrics that split by version | large systems · high risk |
-
-> **Rolling has a point people often forget:** during the deploy, the old and new versions serve at the same time.
-> The API and schema must therefore work with both versions. If you did not design for this, some users will hit errors on every deploy.
-
-**Criteria for widening a canary (numeric, agreed before the deploy).** Use burn rate (the rate at which the error budget is spent) by the formula in [`incidents-and-monitoring`](../incidents-and-monitoring/SKILL.md) section 4.1, measured on the new version's traffic only. Do not copy the formula here.
-
-| Step | Traffic | Hold at least | Widen when (all must pass) |
-|---|---|---|---|
-| 1 | 5% | 30 minutes and at least 1,000 requests | short-window burn rate < 1 · p95 (95th percentile) latency no more than 1.2 times the old version (starting value, not yet measured) · health check passes on every machine |
-| 2 | 25% | 1 hour | same criteria again |
-| 3 | 100% | watch the first hour | short-window burn rate < 1 |
-
-The hold time and the minimum request count are starting values, not yet measured. Adjust them to real traffic. If traffic is too low to reach 1,000 requests in 30 minutes, hold longer until it does. Do not lower the criteria. For a system with no SLO (Service Level Objective), use this criterion instead: the new version's errors ≤ max(2 times the old version, the old version + 0.5 percentage points) (starting value, not yet measured).
-
-A **feature flag** (a switch that turns a feature on or off) separates "releasing the code" from "turning the feature on".
-
-- You can merge unfinished code into `main` with the flag off
-- Turn it on for some groups first, and turn it off instantly without a deploy
-- **A flag needs an expiry date**, because a flag left for 1 year becomes two code paths that nobody dares to delete.
-  Remove it within 2 sprints after it reaches 100%.
-
----
-
-## 9 · Rollback
-
-**Set the criteria in advance.** Do not decide while everyone is panicking and arguing over whether to wait a little longer. Use the burn rate from [`incidents-and-monitoring`](../incidents-and-monitoring/SKILL.md) section 4.1 instead of "errors above X%":
-
-| Condition (new version's traffic) | Action |
-|---|---|
-| burn rate ≥ 14.4 over both the 1-hour and the 5-minute windows | roll back at once, without waiting for anyone |
-| burn rate ≥ 6 over both the 6-hour and the 30-minute windows | roll back and open an incident |
-| burn rate 1–6 | stop widening, stay at the current step, have a person look |
-| p95 latency above 2 times the old version for 10 minutes (starting value, not yet measured) or the health check fails | roll back |
-
-During a 5% canary, when the 1-hour window is not yet full, you may use the short window (5 minutes) with the 14.4 criterion. But the request count must first reach the minimum for that step before you trust the number.
-
-| Required | Criterion |
-|---|---|
-| Rollback command | works with a single command |
-| Time taken | under 5 minutes |
-| **Real rehearsal** | at least once a quarter, on staging |
-| Data | a migration already applied must not break the old code |
-
-> **A rollback that has never been rehearsed is the same as no rollback**, because you find out it does not work at the moment you need it.
-
-- No Friday-evening deploy while the team cannot yet roll back with a single command.
-- No manual deploy by following steps in a Word file: on the day the author is out sick, nobody can deploy.
-
----
-
-## 10 · The pipeline must be fast and trustworthy
-
-| Problem | Fix |
-|---|---|
-| Slow | cache dependencies · run several test sets in parallel · move slow tests to a nightly run |
-| Tests with unstable results (flaky) | **quarantine at once** and open a task to fix, because a test that sometimes fails and sometimes passes makes people stop reading results |
-| Everyone waits in the queue | add runners · let pull requests run only the relevant parts |
-| The build is not the same every time | lock dependency versions (lock file) · pin image versions by digest |
-
-**Metrics worth watching:** how often you release · how long from commit to live ·
-what percentage of deploys break · how long recovery takes
-
-**Common symptoms and the first place to look**
-
-| Symptom | Look here first |
-|---|---|
-| Passes on the machine, fails on CI | lock file not committed · environment variables that exist only locally · file name letter case (Linux tells them apart) · the runner's time zone is UTC |
-| Fails sometimes | flaky tests (row above) · jobs running at the same time fight over the same port or database · runner out of memory |
-| Slower every week | the cache key changes every time so it never hits · an unpinned image is pulled again · one test suite grows and is not split |
-| Deploy is green but nothing changes on the server | reusing an old artifact or the `latest` tag · CDN or reverse proxy cache · an old instance still receives traffic |
-| permission denied or an empty secret on a branch or PR | a PR from a fork gets no secrets · environment protection rule · the token expired or its scope is too small |
-
----
-
-## Android / Flutter apps — differences from servers
-
-| Topic | Rule |
-|---|---|
-| Version number | `pubspec.yaml` `version: X.Y.Z+N` · `X.Y.Z` follows SemVer · **`N` is the versionCode, an integer that only goes up** (for example the CI run number) · pass the commit hash through `--dart-define=GIT_SHA=<hash>` and show it on the "About" page |
-| Build once | `flutter build appbundle --release` gives one Android App Bundle (AAB) file, then promote that same file through the Play tracks: internal → closed → production · do not rebuild per track |
-| Staged release | production uses a staged rollout in % (for example 5 → 20 → 50 → 100) instead of a server canary · Play tracks stand in for the environments in section 5 |
-| Rollback | **you cannot roll back a version on Play**, because the versionCode cannot go down and devices that already installed it do not go back. Halt the rollout, then release a fix with a higher versionCode, and rehearse this procedure instead of section 9 |
-| Signing key | keep the upload key in the CI secret store as base64 + the password as a separate secret · `android/key.properties` and `*.jks` go in `.gitignore` · **back up the key outside CI in at least 1 place.** If you lose it, you cannot update the app until Play support resets it (use Play App Signing so Google holds the real key) |
-
 ## Check before done
 
 - **Never** rebuild for production. The artifact that passed staging is the one that ships.
@@ -479,6 +364,21 @@ what percentage of deploys break · how long recovery takes
 - **Production needs a person who clicks approve.** A canary or staged rollout uses numbers agreed before the deploy.
 - **Rehearse the rollback.** On Google Play a version cannot be rolled back, so halt the rollout and release a fix with a higher versionCode.
 - **Back up the Android upload key** outside CI in at least one place, and keep it out of git.
+
+
+## reference: android-flutter.md
+
+# Android / Flutter apps: differences from servers
+
+Moved out of `SKILL.md`. Section numbers 5 and 9 below refer to `SKILL.md` section 5 and `release-and-rollback.md` section 9.
+
+| Topic | Rule |
+|---|---|
+| Version number | `pubspec.yaml` `version: X.Y.Z+N` · `X.Y.Z` follows SemVer · **`N` is the versionCode, an integer that only goes up** (for example the CI run number) · pass the commit hash through `--dart-define=GIT_SHA=<hash>` and show it on the "About" page |
+| Build once | `flutter build appbundle --release` gives one Android App Bundle (AAB) file, then promote that same file through the Play tracks: internal → closed → production · do not rebuild per track |
+| Staged release | production uses a staged rollout in % (for example 5 → 20 → 50 → 100) instead of a server canary · Play tracks stand in for the environments in section 5 |
+| Rollback | **you cannot roll back a version on Play**, because the versionCode cannot go down and devices that already installed it do not go back. Halt the rollout, then release a fix with a higher versionCode, and rehearse this procedure instead of section 9 |
+| Signing key | keep the upload key in the CI secret store as base64 + the password as a separate secret · `android/key.properties` and `*.jks` go in `.gitignore` · **back up the key outside CI in at least 1 place.** If you lose it, you cannot update the app until Play support resets it (use Play App Signing so Google holds the real key) |
 
 
 ## reference: deployment-plan-template.md
@@ -608,7 +508,7 @@ Alongside: `cicd-and-release` (read first · general pipeline principles) · `we
 ## 1 · Declarative Pipeline layout
 
 - Use Declarative, not Scripted · put `agent none` at the top and let each stage declare its own `agent` · with `agent none`, Jenkins requires every stage to have an `agent` ([Pipeline Syntax](https://www.jenkins.io/doc/book/pipeline/syntax/))
-- Order the stages as in `cicd-and-release` section 1: lint → test → build + scan → staging → test on staging → approval → production → post-deploy check
+- Order the stages as in `cicd-and-release` (`references/pipeline-design.md`) section 1: lint → test → build + scan → staging → test on staging → approval → production → post-deploy check
 - Use a Multibranch Pipeline, because `when { branch 'main' }` works only in multibranch · deploy stages run only on `main` · a PR runs only lint · test · build
 - **Put `beforeAgent true` on `when`.** By default it is evaluated after the agent is allocated, which wastes a pod on branches that do not deploy. **Put `beforeOptions true` on any stage with `input`.** By default `when` is not evaluated before `input`, so the approval prompt appears even when the branch is not `main`. `beforeOptions true` overrides `beforeInput` and `beforeAgent` ([Pipeline Syntax, section on when](https://www.jenkins.io/doc/book/pipeline/syntax/#when))
 - Always set these `options`
@@ -648,7 +548,7 @@ Alongside: `cicd-and-release` (read first · general pipeline principles) · `we
 
 ## 4 · Build the image
 
-1. Tag with the commit SHA (`GIT_COMMIT` cut to 12 characters), never `latest` · the tag points at one commit, so you can trace back (`cicd-and-release` section 3)
+1. Tag with the commit SHA (`GIT_COMMIT` cut to 12 characters), never `latest` · the tag points at one commit, so you can trace back (`cicd-and-release`, `references/pipeline-design.md` section 3)
 2. Build once, push once, then read the **digest** from `docker buildx build --push --metadata-file meta.json`, key `containerimage.digest` ([buildx build](https://docs.docker.com/reference/cli/docker/buildx/build/))
 3. Staging and production use the same digest, passed along with `env.IMAGE_DIGEST`, with no rebuild
 4. Scan for vulnerabilities before deploy: `trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 <image>@<digest>` · `--exit-code` is the exit code returned when issues are found, which fails the stage ([Trivy CLI](https://trivy.dev/latest/docs/references/configuration/cli/trivy_image/) · [filtering](https://trivy.dev/latest/docs/configuration/filtering/)) `(ยังไม่ได้ตรวจ: the default value of --exit-code in the docs)`
@@ -672,8 +572,8 @@ helm upgrade --install clinic deploy/chart/clinic-voice -n clinic-production \
   - `input message: '...', ok: 'Deploy', submitter: 'release-managers'` · `submitter` is the list of users or groups who may click, separated by commas · leave it out and anyone can click ([Pipeline Syntax](https://www.jenkins.io/doc/book/pipeline/syntax/))
   - A stage-level `input` runs before the agent is allocated, so it holds no executor while waiting · also set a `timeout` on that stage so it does not hang overnight
   - The approver should not be the person who pushed that commit `(our own criterion, not an official value)` · record who clicked with `submitterParameter` `(ยังไม่ได้ตรวจ: the description on the step page)`
-- **Rollback:** `helm rollback <release> [REVISION]` · with no revision number it goes back to the previous revision · see the numbers with `helm history <release>` ([helm rollback](https://helm.sh/docs/helm/helm_rollback/)) · put it in `post { failure { ... } }` of the post-deploy check stage · for principles and drills → `cicd-and-release` section 9
-- Database migration is its own stage before the code deploy → `cicd-and-release` section 7
+- **Rollback:** `helm rollback <release> [REVISION]` · with no revision number it goes back to the previous revision · see the numbers with `helm history <release>` ([helm rollback](https://helm.sh/docs/helm/helm_rollback/)) · put it in `post { failure { ... } }` of the post-deploy check stage · for principles and drills → `cicd-and-release` (`references/release-and-rollback.md`) section 9
+- Database migration is its own stage before the code deploy → `cicd-and-release` (`references/pipeline-design.md`) section 7
 
 ## 6 · Many services
 
@@ -1175,6 +1075,170 @@ CMD ["node", "dist/main.js"]
 
 > **Every platform can do the same things**, so do not choose by feature list.
 > Pick the one that lives where the repo lives, and put your effort into the content of the pipeline instead.
+
+
+## reference: pipeline-design.md
+
+# Pipeline design: stages, versions, branches, migrations, speed
+
+Moved out of `SKILL.md` because only some runs need it. Section numbers are unchanged.
+
+Contents: [1 Pipeline stages](#1--pipeline-stages) · [3 Versions](#3--a-version-must-trace-back-to-a-commit) · [4 Branches](#4--branches) · [7 Database migration](#7--database-migration-in-the-pipeline) · [10 Fast and trustworthy](#10--the-pipeline-must-be-fast-and-trustworthy)
+
+## 1 · Pipeline stages
+
+| Order | Stage | Blocks when | Acceptable time |
+|:--:|---|---|---|
+| 1 | Check code format + lint | a rule is broken | < 1 minute |
+| 2 | Build | compile fails · a warning set as an error appears | < 3 minutes |
+| 3 | Unit test | a test fails · coverage is below the threshold | < 5 minutes |
+| 4 | Check dependencies + secrets leaked into git | a high-severity vulnerability or a secret is found | < 2 minutes |
+| 5 | Create the artifact + stamp the version | — | < 2 minutes |
+| 6 | Deploy to staging | — | |
+| 7 | Integration + end-to-end test | a test fails | < 15 minutes |
+| 8 | **Human gate** (production only) | nobody has clicked approve yet | |
+| 9 | Deploy to production | — | |
+| 10 | Post-deploy check | a failed health check triggers an automatic rollback | < 2 minutes |
+
+**Stages 1–5 are CI. They must run on every pull request**, not only at merge.
+**Stages 1–5 together should finish within 10 minutes.** If they take longer, people start looking for ways to skip them.
+
+
+## 3 · A version must trace back to a commit
+
+Use Semantic Versioning (SemVer): `MAJOR.MINOR.PATCH`
+
+| Which number goes up | When |
+|---|---|
+| MAJOR | a change that breaks the callers (see the table in `api-design`) |
+| MINOR | a new capability; old behavior still works |
+| PATCH | a bug fix |
+
+- **The git tag is the source of truth.** `v1.4.0` points to exactly one commit.
+- Attach the commit hash to the artifact too, for example `1.4.0+abc1234`
+- The `/version` endpoint must return the same value (see `web-service-essentials`). A mobile app with no endpoint shows it on the "About" page instead.
+- **Exception for Flutter / Android:** the number after `+` in `pubspec.yaml` is the versionCode, which must be an integer, so it cannot hold a hash (see the section "Android / Flutter apps")
+- Before 1.0.0, use `0.x` and treat big changes as still allowed
+
+
+## 4 · Branches
+
+| Style | How | Fits |
+|---|---|---|
+| **trunk-based** (recommended) | short-lived branches of 1–2 days, merged into `main` often · unfinished work hidden behind a feature flag | most teams · frequent releases |
+| release branch | `main` + `release/1.4` for urgent fixes | software that customers install themselves · several versions to maintain at once |
+| gitflow | `develop` + `feature` + `release` + `hotfix` | big releases, rarely · usually more complex than needed |
+
+**Rules that hold whichever style you pick:**
+
+- `main` must be deployable at all times
+- Protect `main`: require a pull request and a green CI, and never push directly
+- Expect merge conflicts on any branch older than 1 week
+- Delete the branch right after merging (`gh pr merge --delete-branch`) · turn on "Automatically delete head branches" in the repo's Settings → General on GitHub so it deletes after every PR · a deleted branch can be restored from the PR page
+
+
+## 7 · Database migration in the pipeline
+
+```
+deploy schema (expand) → deploy code → check → deploy schema (contract) in the next round
+```
+
+- Run the migration as **its own stage** before the code deploy, not when the app boots
+  (if several app instances boot at once, the migrations collide and can corrupt data)
+- Use an account that can change the schema only in this stage. The account the app runs with must not be able to change the schema.
+- A migration must work with the previous code version too, or rolling back the code will break the system
+- Always back up first, and **test that the restore really works**
+- **Exception: databases on the user's device** (SQLite · sqflite · drift on mobile) must migrate when the app opens, because there is no other way.
+  The rules above apply to server databases shared by several instances. For an on-device migration, write tests that start from every schema version ever released.
+
+For the expand/contract method, see `database-design` item 9.
+
+
+## 10 · The pipeline must be fast and trustworthy
+
+| Problem | Fix |
+|---|---|
+| Slow | cache dependencies · run several test sets in parallel · move slow tests to a nightly run |
+| Tests with unstable results (flaky) | **quarantine at once** and open a task to fix, because a test that sometimes fails and sometimes passes makes people stop reading results |
+| Everyone waits in the queue | add runners · let pull requests run only the relevant parts |
+| The build is not the same every time | lock dependency versions (lock file) · pin image versions by digest |
+
+**Metrics worth watching:** how often you release · how long from commit to live ·
+what percentage of deploys break · how long recovery takes
+
+**Common symptoms and the first place to look**
+
+| Symptom | Look here first |
+|---|---|
+| Passes on the machine, fails on CI | lock file not committed · environment variables that exist only locally · file name letter case (Linux tells them apart) · the runner's time zone is UTC |
+| Fails sometimes | flaky tests (row above) · jobs running at the same time fight over the same port or database · runner out of memory |
+| Slower every week | the cache key changes every time so it never hits · an unpinned image is pulled again · one test suite grows and is not split |
+| Deploy is green but nothing changes on the server | reusing an old artifact or the `latest` tag · CDN or reverse proxy cache · an old instance still receives traffic |
+| permission denied or an empty secret on a branch or PR | a PR from a fork gets no secrets · environment protection rule · the token expired or its scope is too small |
+
+
+## reference: release-and-rollback.md
+
+# Release methods and rollback
+
+Moved out of `SKILL.md` because only some runs need it. Section numbers are unchanged.
+
+Contents: [8 Release methods](#8--release-methods) · [9 Rollback](#9--rollback)
+
+## 8 · Release methods
+
+| Method | How it works | Needs | Fits |
+|---|---|---|---|
+| stop and replace | shut down → replace → start | nothing | internal systems · can shut down at night |
+| **rolling** | replace machines one at a time | a reliable health check · both versions can run together | the default for systems that run several instances |
+| blue-green | bring up the whole new set, then switch traffic | 2 times the resources, temporarily | must roll back within seconds |
+| canary | release to 5% of users first, then widen 5 → 25 → 100% by the numeric criteria below | metrics that split by version | large systems · high risk |
+
+> **Rolling has a point people often forget:** during the deploy, the old and new versions serve at the same time.
+> The API and schema must therefore work with both versions. If you did not design for this, some users will hit errors on every deploy.
+
+**Criteria for widening a canary (numeric, agreed before the deploy).** Use burn rate (the rate at which the error budget is spent) by the formula in [`incidents-and-monitoring`](../../incidents-and-monitoring/SKILL.md) section 4.1, measured on the new version's traffic only. Do not copy the formula here.
+
+| Step | Traffic | Hold at least | Widen when (all must pass) |
+|---|---|---|---|
+| 1 | 5% | 30 minutes and at least 1,000 requests | short-window burn rate < 1 · p95 (95th percentile) latency no more than 1.2 times the old version (starting value, not yet measured) · health check passes on every machine |
+| 2 | 25% | 1 hour | same criteria again |
+| 3 | 100% | watch the first hour | short-window burn rate < 1 |
+
+The hold time and the minimum request count are starting values, not yet measured. Adjust them to real traffic. If traffic is too low to reach 1,000 requests in 30 minutes, hold longer until it does. Do not lower the criteria. For a system with no SLO (Service Level Objective), use this criterion instead: the new version's errors ≤ max(2 times the old version, the old version + 0.5 percentage points) (starting value, not yet measured).
+
+A **feature flag** (a switch that turns a feature on or off) separates "releasing the code" from "turning the feature on".
+
+- You can merge unfinished code into `main` with the flag off
+- Turn it on for some groups first, and turn it off instantly without a deploy
+- **A flag needs an expiry date**, because a flag left for 1 year becomes two code paths that nobody dares to delete.
+  Remove it within 2 sprints after it reaches 100%.
+
+
+## 9 · Rollback
+
+**Set the criteria in advance.** Do not decide while everyone is panicking and arguing over whether to wait a little longer. Use the burn rate from [`incidents-and-monitoring`](../../incidents-and-monitoring/SKILL.md) section 4.1 instead of "errors above X%":
+
+| Condition (new version's traffic) | Action |
+|---|---|
+| burn rate ≥ 14.4 over both the 1-hour and the 5-minute windows | roll back at once, without waiting for anyone |
+| burn rate ≥ 6 over both the 6-hour and the 30-minute windows | roll back and open an incident |
+| burn rate 1–6 | stop widening, stay at the current step, have a person look |
+| p95 latency above 2 times the old version for 10 minutes (starting value, not yet measured) or the health check fails | roll back |
+
+During a 5% canary, when the 1-hour window is not yet full, you may use the short window (5 minutes) with the 14.4 criterion. But the request count must first reach the minimum for that step before you trust the number.
+
+| Required | Criterion |
+|---|---|
+| Rollback command | works with a single command |
+| Time taken | under 5 minutes |
+| **Real rehearsal** | at least once a quarter, on staging |
+| Data | a migration already applied must not break the old code |
+
+> **A rollback that has never been rehearsed is the same as no rollback**, because you find out it does not work at the moment you need it.
+
+- No Friday-evening deploy while the team cannot yet roll back with a single command.
+- No manual deploy by following steps in a Word file: on the day the author is out sick, nobody can deploy.
 
 
 ## reference: sources.md

@@ -15,8 +15,6 @@ Use when designing or changing a database schema
 
 Not for: overall architecture → `architecture` · endpoints and JSON shapes → `api-design` · passwords, tokens, permissions → `web-service-essentials` · running migrations in a pipeline → `cicd-and-release`
 
-**Syntax specific to each database, data types compared, and the migration commands of each Object-Relational Mapping (ORM) tool** are in `references/per-stack.md`.
-
 ---
 
 ## 1 · Choose the database type first
@@ -37,31 +35,9 @@ In almost every case this is better than running 2 separate databases.
 
 ---
 
-## 2 · Naming rules — choose once, use across the whole system
+## 2 · Naming rules
 
-| What you name | Format | Example |
-|---|---|---|
-| Table | `snake_case` **plural** | `orders`, `order_items` |
-| Column | `snake_case` singular | `created_at`, `total_amount` |
-| primary key | `id` | `id` |
-| foreign key | `<singular table>_id` | `customer_id` |
-| Join table | `<a>_<b>` in alphabetical order | `role_users` ✓ (not `user_roles`) |
-| index | `ix_<table>_<column>` | `ix_orders_customer_id` |
-| unique | `ux_<table>_<column>` | `ux_users_email` |
-| foreign key constraint | `fk_<table>_<target table>` | `fk_orders_customers` |
-| check constraint | `ck_<table>_<topic>` | `ck_orders_total_non_negative` |
-
-**Do not:**
-
-- Wrong: put the data type in the name, such as `name_varchar`, `is_active_bit`
-- Wrong: prefix a column with the table name, such as `order_order_date` (it is already in the `orders` table)
-- Wrong: use reserved words such as `user`, `order`, `group`, `key`, which need quotes every time. Use `users`, `orders` instead.
-- Wrong: use abbreviations people cannot read, such as `cst_nm`. It saves 8 characters but costs 3 years of confusion.
-
-> SQL Server may use `PascalCase` if the existing project already does.
-> **Using one style across the whole system matters more than which style is right.** Do not switch midway.
-
----
+Open `references/naming-and-identifiers.md` (section 2) before naming a table, column, key, index or constraint.
 
 ## 3 · Columns every table must have
 
@@ -78,7 +54,7 @@ Add these as needed:
 | `deleted_at timestamptz` | Data must be recoverable, or the law requires keeping it | **Every query must filter on it**, or deleted data shows up |
 | `created_by` / `updated_by` | You must be able to say who changed it | Store the user id, not the name |
 | `row_version` / `xmin` | Several people can edit at the same time | Use with the ETag in `api-design` |
-| `tenant_id` | Multi-tenant system | See section 10 |
+| `tenant_id` | Multi-tenant system | Open `references/multi-tenant.md` (section 10) |
 
 > **soft delete (delete by only setting a flag) has a cost**: every unique constraint must be rethought.
 > `ux_users_email` will block signing up with the same email again, even though the old account was deleted.
@@ -88,37 +64,11 @@ Add these as needed:
 
 ## 4 · Choose the identifier type
 
-| Type | Pros | Cons | Use when |
-|---|---|---|---|
-| `bigint` auto-increment | Small, fast, index does not fragment, easy to read when tracing problems | Next id can be guessed · ids collide when merging data from several places | Default, single system, single database |
-| **UUIDv7 / ULID** | Sorted by time · can be generated on the app side · no collisions | 16 bytes · hard to read by eye | Distributed system · id needed before saving · id appears in a URL |
-| `UUIDv4` fully random | No collisions, cannot be guessed | **index fragments, and writes get clearly slower with lots of data** | Avoid if you can |
-
-> **UUIDv4 as a primary key is the most common trap.**
-> Fully random values make every insert land in the middle of the index structure.
-> You do not feel it at tens of thousands of rows, but at tens of millions it gets so slow you must rebuild.
-> If you must use a UUID, use **v7**, which starts with the time, so it grows in order like bigint.
-
-**A number people see is not the primary key**: a purchase order number such as `SO-2026-00042` that the customer refers to
-should be stored as a separate column with a unique constraint, and the primary key should not be shown.
-
----
+Open `references/naming-and-identifiers.md` (section 4). Default: `bigint`; if you need a UUID, use v7, never v4.
 
 ## 5 · How much normalisation is enough
 
-**Always start at Third Normal Form (3NF)**: each fact is stored in one place.
-
-You may denormalise (accept duplicated data) only when all 3 of these hold:
-
-1. You measured and it is truly slow (with numbers, not a feeling).
-2. You know how the duplicated data will be updated so that the copies match.
-3. You wrote the reason in the table comment.
-
-**A commonly accepted exception**: data that must be "frozen" at a point in time.
-The product price in a purchase order must be copied into `order_items.unit_price`
-and not joined to `products.price`, because today's price is not the price on the day the customer bought.
-
----
+Open `references/indexes-and-normalisation.md` (section 5). Start at 3NF; denormalise only with measured numbers and a written reason.
 
 ## 6 · Four data types people get wrong all the time
 
@@ -126,33 +76,7 @@ Details of the 4 data types people get wrong all the time (money · time · enum
 
 ## 7 · index — where to put one so it works
 
-**Must have:**
-
-- Every foreign key (most databases **do not create it automatically**)
-- Columns in the `WHERE` of frequently run queries
-- Columns used in `ORDER BY` together with pagination
-
-**composite index (an index on several columns): column order matters**
-
-```sql
--- query: WHERE tenant_id = ? AND status = ? ORDER BY created_at DESC
-CREATE INDEX ix_orders_tenant_status_created
-  ON orders (tenant_id, status, created_at DESC);
-```
-
-Order the columns by condition type: **equals → range → sort**.
-An index `(a, b)` works for a query that filters on `a` alone, but **not** for one that filters on `b` alone.
-
-**Do not add an index when:**
-
-- The table has fewer than a few thousand rows, because the database reads the whole table faster
-- The column has many repeated values, such as `is_active` where 95% are true
-- The table is written far more often than read, because every index adds cost on every write
-
-> **Measure before guessing**: `EXPLAIN ANALYZE` (PostgreSQL) or the execution plan (SQL Server)
-> tells you whether the index is really used. Guessing that it "should help" is wrong more often than right.
-
----
+Open `references/indexes-and-normalisation.md` (section 7). Always index every foreign key; measure with `EXPLAIN ANALYZE` before adding others.
 
 ## 8 · Constraints live in the database, not only in the app
 
@@ -183,22 +107,9 @@ If you put `CASCADE` in the wrong place just once, deleting 1 customer wipes 10 
 
 The expand-and-contract steps, and example migrations that deploy without downtime, are in [`migrations`](references/migrations.md).
 
-Data warehouses for analysis (star schema · SCD · ELT) are in [`warehouse-modeling`](references/warehouse-modeling.md) · pipelines that can rerun safely (incremental · backfill · data quality tests · checklist before going to production) are in [`data-pipeline-patterns`](references/data-pipeline-patterns.md).
-
 ## 10 · Multi-tenant systems
 
-| Style | How separate | Cost | Fits |
-|---|---|---|---|
-| A `tenant_id` column in every table | Low: one slip and data leaks across tenants | Cheapest | Many tenants, small data per tenant |
-| A separate schema per tenant | Medium | Migrations must loop over every schema | Tens to hundreds of tenants |
-| A separate database per tenant | Highest | Most expensive | Enterprise customers who require separation |
-
-> **Important:** if you choose the `tenant_id` style, **enforce it at the lowest layer, not by adding it to each query**.
-> Use the database's row-level security, or the ORM's global filter.
-> A single query that forgets `WHERE tenant_id = ?` shows one customer's data to another,
-> and no error appears at all.
-
----
+Open `references/multi-tenant.md` (section 10). If you use `tenant_id`, enforce it at the lowest layer (row-level security or the ORM global filter).
 
 ## 11 · Personal data
 
@@ -209,6 +120,33 @@ Data warehouses for analysis (star schema · SCD · ELT) are in [`warehouse-mode
 - Never copy real data onto a developer machine without masking it.
 
 ---
+
+## 12 · Anti-patterns
+
+Open `references/anti-patterns.md` (section 12) when reviewing a schema.
+
+---
+
+## References
+
+| When | Open |
+|---|---|
+| Syntax specific to each database, data types compared, or the migration commands of each Object-Relational Mapping (ORM) tool | `references/per-stack.md` |
+| Naming a table, column, key or constraint · choosing an identifier type | `references/naming-and-identifiers.md` |
+| Deciding how far to normalise · placing an index | `references/indexes-and-normalisation.md` |
+| Money · time · enum or status · boolean | `references/data-types.md` |
+| Expand-and-contract migrations | `references/migrations.md` |
+| One system serving several customers | `references/multi-tenant.md` |
+| Reviewing a schema for common mistakes | `references/anti-patterns.md` |
+| Data warehouse (star schema · SCD · ELT) | `references/warehouse-modeling.md` |
+| Pipelines that can rerun safely (incremental · backfill · data quality tests · checklist before going to production) | `references/data-pipeline-patterns.md` |
+
+
+## reference: anti-patterns.md
+
+# Schema anti-patterns
+
+Moved out of `SKILL.md`: open it to review a schema against the common mistakes (section 12).
 
 ## 12 · Anti-patterns
 
@@ -414,6 +352,55 @@ If you store the year 2569 in the database, every function will compute duration
 ---
 
 
+## reference: indexes-and-normalisation.md
+
+# Normalisation and indexes
+
+Moved out of `SKILL.md`: open it when you decide how far to normalise (section 5) or where to put an index (section 7).
+
+## 5 · How much normalisation is enough
+
+**Always start at Third Normal Form (3NF)**: each fact is stored in one place.
+
+You may denormalise (accept duplicated data) only when all 3 of these hold:
+
+1. You measured and it is truly slow (with numbers, not a feeling).
+2. You know how the duplicated data will be updated so that the copies match.
+3. You wrote the reason in the table comment.
+
+**A commonly accepted exception**: data that must be "frozen" at a point in time.
+The product price in a purchase order must be copied into `order_items.unit_price`
+and not joined to `products.price`, because today's price is not the price on the day the customer bought.
+
+## 7 · index — where to put one so it works
+
+**Must have:**
+
+- Every foreign key (most databases **do not create it automatically**)
+- Columns in the `WHERE` of frequently run queries
+- Columns used in `ORDER BY` together with pagination
+
+**composite index (an index on several columns): column order matters**
+
+```sql
+-- query: WHERE tenant_id = ? AND status = ? ORDER BY created_at DESC
+CREATE INDEX ix_orders_tenant_status_created
+  ON orders (tenant_id, status, created_at DESC);
+```
+
+Order the columns by condition type: **equals → range → sort**.
+An index `(a, b)` works for a query that filters on `a` alone, but **not** for one that filters on `b` alone.
+
+**Do not add an index when:**
+
+- The table has fewer than a few thousand rows, because the database reads the whole table faster
+- The column has many repeated values, such as `is_active` where 95% are true
+- The table is written far more often than read, because every index adds cost on every write
+
+> **Measure before guessing**: `EXPLAIN ANALYZE` (PostgreSQL) or the execution plan (SQL Server)
+> tells you whether the index is really used. Guessing that it "should help" is wrong more often than right.
+
+
 ## reference: migrations.md
 
 # 9 · migration — change the schema without taking the system down
@@ -447,6 +434,73 @@ If you do it in one round, you must accept that the system has to go down
 may take 40 minutes on production and hold the table lock the whole time
 
 ---
+
+
+## reference: multi-tenant.md
+
+# Multi-tenant systems
+
+Moved out of `SKILL.md`: open it when one system serves several customers (section 10).
+
+## 10 · Multi-tenant systems
+
+| Style | How separate | Cost | Fits |
+|---|---|---|---|
+| A `tenant_id` column in every table | Low: one slip and data leaks across tenants | Cheapest | Many tenants, small data per tenant |
+| A separate schema per tenant | Medium | Migrations must loop over every schema | Tens to hundreds of tenants |
+| A separate database per tenant | Highest | Most expensive | Enterprise customers who require separation |
+
+> **Important:** if you choose the `tenant_id` style, **enforce it at the lowest layer, not by adding it to each query**.
+> Use the database's row-level security, or the ORM's global filter.
+> A single query that forgets `WHERE tenant_id = ?` shows one customer's data to another,
+> and no error appears at all.
+
+
+## reference: naming-and-identifiers.md
+
+# Naming rules and identifier types
+
+Moved out of `SKILL.md`: open it when you name tables and columns (section 2) or choose a primary key type (section 4).
+
+## 2 · Naming rules — choose once, use across the whole system
+
+| What you name | Format | Example |
+|---|---|---|
+| Table | `snake_case` **plural** | `orders`, `order_items` |
+| Column | `snake_case` singular | `created_at`, `total_amount` |
+| primary key | `id` | `id` |
+| foreign key | `<singular table>_id` | `customer_id` |
+| Join table | `<a>_<b>` in alphabetical order | `role_users` ✓ (not `user_roles`) |
+| index | `ix_<table>_<column>` | `ix_orders_customer_id` |
+| unique | `ux_<table>_<column>` | `ux_users_email` |
+| foreign key constraint | `fk_<table>_<target table>` | `fk_orders_customers` |
+| check constraint | `ck_<table>_<topic>` | `ck_orders_total_non_negative` |
+
+**Do not:**
+
+- Wrong: put the data type in the name, such as `name_varchar`, `is_active_bit`
+- Wrong: prefix a column with the table name, such as `order_order_date` (it is already in the `orders` table)
+- Wrong: use reserved words such as `user`, `order`, `group`, `key`, which need quotes every time. Use `users`, `orders` instead.
+- Wrong: use abbreviations people cannot read, such as `cst_nm`. It saves 8 characters but costs 3 years of confusion.
+
+> SQL Server may use `PascalCase` if the existing project already does.
+> **Using one style across the whole system matters more than which style is right.** Do not switch midway.
+
+## 4 · Choose the identifier type
+
+| Type | Pros | Cons | Use when |
+|---|---|---|---|
+| `bigint` auto-increment | Small, fast, index does not fragment, easy to read when tracing problems | Next id can be guessed · ids collide when merging data from several places | Default, single system, single database |
+| **UUIDv7 / ULID** | Sorted by time · can be generated on the app side · no collisions | 16 bytes · hard to read by eye | Distributed system · id needed before saving · id appears in a URL |
+| `UUIDv4` fully random | No collisions, cannot be guessed | **index fragments, and writes get clearly slower with lots of data** | Avoid if you can |
+
+> **UUIDv4 as a primary key is the most common trap.**
+> Fully random values make every insert land in the middle of the index structure.
+> You do not feel it at tens of thousands of rows, but at tens of millions it gets so slow you must rebuild.
+> If you must use a UUID, use **v7**, which starts with the time, so it grows in order like bigint.
+
+**A number people see is not the primary key**: a purchase order number such as `SO-2026-00042` that the customer refers to
+should be stored as a separate column with a unique constraint, and the primary key should not be shown.
 
 
 ## reference: per-stack.md
@@ -1066,7 +1120,7 @@ The list of domain-specific agents in software-development and of agents in othe
 
 | Rule | Detail |
 |---|---|
-| **Domain-specific work** | Mobile app → `mobile-engineer` · Large Language Model (LLM) / Machine Learning (ML) → `ai-engineer` · data → `data-engineer` · finance → `fintech-engineer` · health → `healthcare-engineer` · online store → `ecommerce-engineer` · insurance → `insurance-engineer` · legal documents → `legaltech-engineer` · regulatory work → `fintech-compliance-officer` · `hipaa-officer` · `insurance-compliance-officer` · `legal-compliance-officer` · domain models and numbers → `quant-analyst` · `clinical-data-analyst` · `insurance-analyst` · `recommendation-engineer` · `revops-analyst` · Security Operations Center (SOC) and security incidents → `security-analyst` · conversion and store listing → `growth-specialist` · developer products → `devrel-engineer` · games → `game-developer` · `game-designer` · IoT → `iot-engineer` · blockchain → `blockchain-engineer` · taking apart things with no source → `reverse-engineer` · photos and illustrations in web, apps, slides → `graphic-design:image-artist` — each one opens its own domain skill before starting |
+| **Domain-specific work** | Mobile app → `mobile-engineer` · Large Language Model (LLM) / Machine Learning (ML) / recommendations → `ai-engineer` · data → `data-engineer` · finance → `fintech-engineer` · health → `healthcare-engineer` · online store → `ecommerce-engineer` · insurance → `insurance-engineer` · legal documents → `legaltech-engineer` · regulatory work → `fintech-compliance-officer` · `hipaa-officer` · `insurance-compliance-officer` · `legal-compliance-officer` · domain models and numbers → `quant-analyst` · `clinical-data-analyst` · `insurance-analyst` · `revops-analyst` · Security Operations Center (SOC) and security incidents → `security-analyst` · conversion and store listing → `growth-specialist` · developer products → `devrel-engineer` · games → `game-developer` · `game-designer` · IoT → `iot-engineer` · blockchain → `blockchain-engineer` · taking apart things with no source → `reverse-engineer` · photos and illustrations in web, apps, slides → `graphic-design:image-artist` — each one opens its own domain skill before starting |
 | **Everyday work** (when that plugin is installed) | Tax, payroll, Thai documents, LINE OA → `tax-helper` · `thai-doc-writer` · `line-admin` (e-commerce) · stocks and position size → `market-analyst` · `risk-manager` · budget, debt, personal tax, scammers → `money-planner` (trading-finance) · selling online → `shop-manager` · `customer-chat` (e-commerce) · personal errands → `life-admin` (personal-life) · home → `home-manager` (personal-life) · career → `career-coach` (personal-life) · health → `health-organizer` (personal-life) · consumer complaints → `consumer-advocate` (e-commerce) · visual work → `art-director` (graphic-design). If the work has several steps in that domain, hand it to that plugin's `/<plugin>:superuser`. If the plugin is not installed, tell the user it exists, then continue with general knowledge and the `ยังไม่ได้ตรวจ` (not yet checked) tag |
 
 ## Model levels for code work
@@ -1640,7 +1694,7 @@ Main skills: [`code-craft`](../../code-craft/SKILL.md) · the skill for the stac
 7. Prove it — run the case that used to fail and see it pass, run the nearby cases and see they still pass, then try to reproduce it in the original place once more yourself · ใคร: `qa-tester` ตัวใหม่
 8. **Check (ตรวจ) the diff by review before saying done** — per `git-and-review`: the fix is at the root cause, does not spread beyond the spot, and the step 7 result covers the case that used to fail · for a security bug, look at every spot from step 5 · if it fails → a fresh `developer` fixes it, then loop per the check rounds in [`team-roles`](team-roles.md) (judge the result per [`references/code.md`](../../dev-principles/references/code.md) · [`references/testing.md`](../../dev-principles/references/testing.md)) · ใคร: `reviewer` ตัวใหม่
 9. If this bug is the kind an agent has made before, use `learn-loop/repeated-mistakes-to-checks` · ใคร: หัวหน้าทีม
-10. Deliver per the commit rules in `superuser` section 6, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
+10. Deliver per rule 9 of `superuser` (commit), then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
 
 ## Done when
 
@@ -1652,7 +1706,7 @@ Main skills: [`code-craft`](../../code-craft/SKILL.md) · the skill for the stac
 # playbook · feature — add or change behavior
 
 Use when: a new feature · changing existing behavior · following requirements in an SRS or FSD
-Main principles: [`dev-principles`](../../dev-principles/SKILL.md) · [`references/code.md`](../../dev-principles/references/code.md) · [`references/testing.md`](../../dev-principles/references/testing.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md)
+Main principles: [`dev-principles`](../../dev-principles/SKILL.md) (3 files in step 1)
 Main skills: [`code-craft`](../../code-craft/SKILL.md) · the skill for the stack (`stack-dotnet` · `stack-typescript` · `stack-python` · `stack-sql` · `stack-mql`) · `test-automation` · `spec-to-code-loop` (if there are several requirements)
 Pick the skill for the part you touch: `api-design` · `web-service-essentials` · `database-design` · `async-messaging` · `errors-and-logs` · `i18n-and-locale` · `architecture` · `requirements-writing` · `domain-systems` · `ai-engineering` · `data-analysis` · `data-import-export` · `mobile-engineering` · `game-development` · `developer-experience` · screens: `ui-craft` parts `web-app-design` · `mobile-app-design` · `windows-app-design` · `design-system`
 
@@ -1667,14 +1721,14 @@ Pick the skill for the part you touch: `api-design` · `web-service-essentials` 
 4. At the spot you will touch, delete what is unused first, then add ([`code-craft`](../../code-craft/SKILL.md)) · ใคร: `developer` ตัวใหม่
 5. Split the work into small pieces that can be checked one by one, each piece 1 requirement or 1 screen, then send each piece to a `developer` agent ตัวใหม่ with the map from step 1, the file locations, and the pass criteria · Pieces that do not wait on each other (different files · different modules) go out together in one message, even if each is short · ใคร: `developer` ตัวใหม่ per piece
    - **Test before code** for a piece with logic (calculation · conditions · state): write a test that fails → run it and see it red → write the code until green → clean up. For a pure screen piece, check with the app-checking skill instead.
-6. Check (ตรวจ) every piece before moving to the piece that waits on it — that piece's tests must pass, and click through the real app with the project's app-check skill (judge the result per [`references/code.md`](../../dev-principles/references/code.md) · [`references/testing.md`](../../dev-principles/references/testing.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md)) · ใคร: `qa-tester` ตัวใหม่
+6. Check (ตรวจ) every piece before moving to the piece that waits on it — that piece's tests must pass, and click through the real app with the project's app-check skill (judge per the 3 principle files in step 1) · ใคร: `qa-tester` ตัวใหม่
    - **Every new behavior and every decision you made yourself needs at least 1 test that locks it in**, and the test must fail when the code is wrong (`ground-rules/principle-prove-it-works`)
-7. **Check (ตรวจ) by review before saying done — do not skip.** Small diff: correctness and edge cases · much logic or state: `handoff/adversarial-review-panel` with at least 2 angles, correctness and simplicity. If a dependency is added or a risky area is touched, also pass it through [`security-gate`](../../security-gate/SKILL.md) and judge it against `security.md` (access checked on the server: a user without the role gets 403) (judge the result per [`references/code.md`](../../dev-principles/references/code.md) · [`references/testing.md`](../../dev-principles/references/testing.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md)) · ใคร: `reviewer` ตัวใหม่ (much logic: `reviewer` ตัวใหม่ per angle · risky area: `security-engineer` ตัวใหม่ อ่านอย่างเดียว · ไม่แก้ไฟล์)
+7. **Check (ตรวจ) by review before saying done — do not skip.** Small diff: correctness and edge cases · much logic or state: `handoff/adversarial-review-panel` with at least 2 angles, correctness and simplicity. If a dependency is added or a risky area is touched, also pass it through [`security-gate`](../../security-gate/SKILL.md) and judge it against `security.md` (access checked on the server: a user without the role gets 403) (judge per the 3 principle files in step 1) · ใคร: `reviewer` ตัวใหม่ (much logic: `reviewer` ตัวใหม่ per angle · risky area: `security-engineer` ตัวใหม่ อ่านอย่างเดียว · ไม่แก้ไฟล์)
    - All tests passing does not mean there are no bugs — for every finding the review confirmed, write a failing test first, then fix
    - A screen that has a mockup or must match the old system ends its check with playbook `visual-parity`
 8. Fix the findings the lead has confirmed — write the failing test first, then fix · ใคร: `developer` ตัวใหม่
-9. Check (ตรวจ) again — look at every earlier finding and every changed spot, and repeat until no `สูง` (high) or `กลาง` (medium) finding is left, per [`team-roles`](team-roles.md) (judge the result per [`references/code.md`](../../dev-principles/references/code.md) · [`references/testing.md`](../../dev-principles/references/testing.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md)) · ใคร: `reviewer` ตัวใหม่
-10. When everything passes, deliver per the commit rules in `superuser` section 6, open a PR (`git-and-review`) when the user asks, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
+9. Check (ตรวจ) again — look at every earlier finding and every changed spot, and repeat until no `สูง` (high) or `กลาง` (medium) finding is left, per [`team-roles`](team-roles.md) (judge per the 3 principle files in step 1) · ใคร: `reviewer` ตัวใหม่
+10. When everything passes, deliver per rule 9 of `superuser` (commit), open a PR (`git-and-review`) when the user asks, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
 
 ## Common excuses — read before skipping a step
 
@@ -1819,7 +1873,7 @@ Every lesson can point to the file it went into · a repeated mistake has a chec
 # playbook · new-project — start a new project until you have something that runs and can be proven
 
 Use when: "Make app X for me" · "Try setting up a project" · there is no code yet or only an empty folder (if you need the full document set, BRD · SRS, first, use playbook `project-docs` first, then come back here)
-Main principles: [`dev-principles`](../../dev-principles/SKILL.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md) · [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/testing.md`](../../dev-principles/references/testing.md)
+Main principles: [`dev-principles`](../../dev-principles/SKILL.md) (3 files in step 1)
 Main skills: `project-bootstrap` · [`project-docs`](../../project-docs/SKILL.md) · `requirements-writing` · `spec-to-code-loop` · `architecture` · `code-craft` · [`security-gate`](../../security-gate/SKILL.md) · [`test-automation`](../../test-automation/SKILL.md) · `infra-and-deploy` · `diagrams`
 Pick the skill for the part you touch: `api-design` · `web-service-essentials` · `database-design` · `async-messaging` · `errors-and-logs` · `i18n-and-locale` · `architecture` · `requirements-writing` · `domain-systems` · `ai-engineering` · `data-analysis` · `data-import-export` · `mobile-engineering` · `game-development` · `developer-experience` · screens: `ui-craft` parts `web-app-design` · `mobile-app-design` · `windows-app-design` · `design-system`
 
@@ -1827,14 +1881,14 @@ Pick the skill for the part you touch: `api-design` · `web-service-essentials` 
 
 1. Open the principle files [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md) · [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/testing.md`](../../dev-principles/references/testing.md) first. **Scope that fits on one sheet of paper** — if an SRS with FR codes already exists, use those codes as the task codes in the task table of `docs/BUILD-PLAN.md` per [`spec-to-code-loop`](../../spec-to-code-loop/SKILL.md). If not, make short codes from the scope (`F-01` …) and write what is done, what is not done, and which behaviours can be read more than one way (for example, a calculator that multiplies before adding, or computes left to right). For items that can be guessed and reversed, choose yourself, then log them in `decision-desk/decision-log` with `(รอยืนยัน)` (pending confirmation). For unknown facts (numbers, names, dates, budget), do not guess the value: put `(รอยืนยัน)` where it is used, and collect them once under "ค้างอยู่" (pending) · **Timeline**: if there is a project plan (`docs/<รหัส>-PLAN-*`) → put the plan's `M…` code in the `milestone` column of the task table · if none → arrange the rows into 3–5 milestones where the user can see results (for example, set up the skeleton + verify → core features → secondary features → review + delivery), with a milestone table and 1 Gantt picture from `diagrams` (the picture goes in `docs/figures/`, then link it in `BUILD-PLAN.md`) per the template of `superuser/status-report` · a duration the user did not give → `(รอยืนยัน)` · ใคร: หัวหน้าทีม (unclear brief: `brainstormer` ตัวใหม่ · timeline: `project-manager` ตัวใหม่)
 2. **Choose the least technology that is enough** — use the standard parts of the language and platform before a framework. Every dependency needs a reason in `decision-desk/decision-log` and a locked version (lock file). **Check (ตรวจ) the toolchain first** (`flutter doctor` · `dotnet --info` · `node -v` etc.). If an SDK is missing and can be installed into the user's folder (reversible), install it right away and log it in `decision-desk/decision-log` with the path; but if it needs a machine-wide install or admin rights, prepare the commands under "รออนุมัติ" (awaiting approval) and continue with the other parts · **Check the machine before starting**: is the port you will use free (`docker ps --format "{{.Names}} {{.Ports}}"` · Windows `netstat -ano | findstr :<พอร์ต>` · macOS/Linux `lsof -i :<พอร์ต>`). If another project's container holds the port → you may `docker stop <ชื่อ>` (reversible; log in `decision-desk/decision-log` which one you stopped), but **never** `docker rm` · remove a volume · kill a process that is not this project's. If one of those is truly needed → put it under "รออนุมัติ" or switch to another port · ใคร: `solution-architect` ตัวใหม่ chooses the technology · `developer` ตัวใหม่ checks and installs the toolchain (needs Bash)
-3. **State the data shape and lay out the file structure** — set up the folders per [`project-docs`](../../project-docs/SKILL.md) layout B: files received (SRS) go in `ref/`, documents we write go in `docs/`, and source code goes in `<project-name>/` (project name lowercase, joined by `-`). Business rules are pure functions that touch no screen or database. Split the layers as input → business rules → display or store. Organize folders by function, put tests next to the code, and make the README answer "how to run · how to test · what is where" (`project-bootstrap`) · ใคร: `developer` ตัวใหม่
+3. **State the data shape and lay out the file structure** — set up the folders per [`project-docs`](../../project-docs/SKILL.md) layout B (project name lowercase, joined by `-`). Business rules are pure functions that touch no screen or database. Split the layers as input → business rules → display or store. Organize folders by function, put tests next to the code, and make the README answer "how to run · how to test · what is where" (`project-bootstrap`) · ใคร: `developer` ตัวใหม่
 4. **Build verify before feature 2** — verify is a script that runs the real app and checks the result. As soon as the first screen exists, create `<project-name>/test/e2e/verify.*` and a verify skill per `test-automation`. For a mobile app, verify must drive a real build on an emulator and inject hardware values (for example the emulator's sensor values), and write down which items still need trying on a real device (`ground-rules/principle-prove-it-works`). For a project that will be used for a long time, also set up [`infra-and-deploy`](../../infra-and-deploy/SKILL.md) · ใคร: `qa-tester` ตัวใหม่
 5. **Build one piece at a time per playbook `feature`** — write unit tests for the rules, break the code in 1 spot and the test must fail, drive the real screen with verify, and look at the screenshot yourself · ใคร: `developer` ตัวใหม่ per piece
-6. **Check (ตรวจ) with a review panel of 3 angles** (`handoff/adversarial-review-panel`) (judge the result per [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md) · [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/testing.md`](../../dev-principles/references/testing.md)) · ใคร: `reviewer` ตัวใหม่ per angle
-7. **[`security-gate`](../../security-gate/SKILL.md)** — check (ตรวจ) by scanning secrets, dependencies, and code. The lead keeps the report in `qa/security/`. For a web app or API, add an OWASP report item by item A01–A10 per [`references/owasp-top10.md`](../../security-gate/references/owasp-top10.md) (judge the result per [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md) · [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/testing.md`](../../dev-principles/references/testing.md)) · ใคร: `security-engineer` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์)
+6. **Check (ตรวจ) with a review panel of 3 angles** (`handoff/adversarial-review-panel`) (judge per the 3 principle files in step 1) · ใคร: `reviewer` ตัวใหม่ per angle
+7. **[`security-gate`](../../security-gate/SKILL.md)** — check (ตรวจ) by scanning secrets, dependencies, and code. The lead keeps the report in `qa/security/`. For a web app or API, add an OWASP report item by item A01–A10 per [`references/owasp-top10.md`](../../security-gate/references/owasp-top10.md) (judge per the 3 principle files in step 1) · ใคร: `security-engineer` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์)
 8. Fix every finding from steps 6–7 that the lead has confirmed — write the failing test first, then fix · ใคร: `developer` ตัวใหม่
-9. Check (ตรวจ) again — look at every earlier finding and every changed spot, and repeat until no `สูง` (high) or `กลาง` (medium) finding is left, per [`team-roles`](team-roles.md) (judge the result per [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md) · [`references/requirements-docs.md`](../../dev-principles/references/requirements-docs.md) · [`references/testing.md`](../../dev-principles/references/testing.md)) · ใคร: `reviewer` ตัวใหม่
-10. **Deliver** — `docs/BUILD-PLAN.md` (status · history · `ตัดสินใจเอง` (decided on own)) · README · temporary files only in `_to_delete/` · commit per the commit rules in `superuser` section 6 · ใคร: หัวหน้าทีม
+9. Check (ตรวจ) again — look at every earlier finding and every changed spot, and repeat until no `สูง` (high) or `กลาง` (medium) finding is left, per [`team-roles`](team-roles.md) (judge per the 3 principle files in step 1) · ใคร: `reviewer` ตัวใหม่
+10. **Deliver** — `docs/BUILD-PLAN.md` (status · history · `ตัดสินใจเอง` (decided on own)) · README · temporary files only in `_to_delete/` · commit per rule 9 of `superuser` · ใคร: หัวหน้าทีม
 
 ## Done when
 
@@ -1855,7 +1909,7 @@ Main skills: `code-craft` · `ground-rules/principle-prove-it-works` · `decisio
 2. **Measure the baseline at least 3 rounds** on the same data set and the same machine. If `.sandbox/` exists (a root exception per `project-docs` → `references/project-doc-set.md` item 1), measure inside the sandbox, then save the raw values to `_to_delete/perf/<เรื่อง>.tsv` · ใคร: `qa-tester` ตัวใหม่
 3. Find what limits that number — profiler · trace · query plan · timing log per stage. If you get a profile file (cpuprofile · heap snapshot), read it with a tool; do not guess from the code · ใคร: `developer` ตัวใหม่ (hard root cause: `model: opus`)
 4. Form hypotheses one at a time, for example "slow because of X; if X is fixed the number should drop by about Y" · ใคร: `developer` ตัวใหม่ (given the result of step 3)
-5. Fix one at a time (`code-craft`), then re-measure 3 rounds. If it is really better, beyond the noise of the measurement, keep it, and commit once per fix that works, with the before/after numbers in the message (per the commit rules in `superuser` section 6; if not allowed, keep it as a separate patch in `_to_delete/perf/`). If it is not better, revert the fix cleanly before trying the next one, and do not stack fixes that are not proven · ใคร: `developer` ตัวใหม่ fixes · `qa-tester` ตัวใหม่ measures
+5. Fix one at a time (`code-craft`), then re-measure 3 rounds. If it is really better, beyond the noise of the measurement, keep it, and commit once per fix that works, with the before/after numbers in the message (per rule 9 of `superuser` (commit); if not allowed, keep it as a separate patch in `_to_delete/perf/`). If it is not better, revert the fix cleanly before trying the next one, and do not stack fixes that are not proven · ใคร: `developer` ตัวใหม่ fixes · `qa-tester` ตัวใหม่ measures
 6. Put every hypothesis in the table `| สมมติฐาน | ก่อน | หลัง | เก็บ/ทิ้ง |` (hypothesis | before | after | keep/drop) in `decision-desk/decision-log` · ใคร: หัวหน้าทีม
 7. Repeat steps 4–6 until the target is met, or until the remaining hypotheses are not worth it. If 3 fixes in a row fail in the same direction, go back to step 3, because what was thought to be the limit may be wrong · ใคร: หัวหน้าทีม
 8. Check (ตรวจ) the whole set — the fixes kept · the raw values · the hypothesis table (judge the result per [`references/operations.md`](../../dev-principles/references/operations.md) · [`references/code.md`](../../dev-principles/references/code.md)) · ใคร: `reviewer` ตัวใหม่
@@ -1962,7 +2016,7 @@ Main skills: [`code-craft`](../../code-craft/SKILL.md) · the skill for the stac
 6. Find the impact outside the changed spot per [`code-craft`](../../code-craft/SKILL.md) — indirect callers · data already saved · systems outside the repo · ใคร: `Explore` ตัวใหม่
 7. Run (รัน) the original test suite and compare the result with step 2 — every item must match · ใคร: `qa-tester` ตัวใหม่
 8. Check (ตรวจ) the diff per `git-and-review` — behaviour is unchanged per the list in step 1, the result of step 7 matches step 2, and nothing new snuck in · if it fails → a fresh `developer` fixes, then repeat per the review rounds in [`team-roles`](team-roles.md) (judge the result per [`references/code.md`](../../dev-principles/references/code.md) · [`references/architecture-api.md`](../../dev-principles/references/architecture-api.md)) · ใคร: `reviewer` ตัวใหม่
-9. Deliver per the commit rules in `superuser` section 6, each piece must pass tests, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
+9. Deliver per rule 9 of `superuser` (commit), each piece must pass tests, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
 
 ## Done when
 
@@ -2012,7 +2066,7 @@ Use when: "Open a PR" · "Keep the PR green" · "Fix per the review comments" ·
 Main principles: [`dev-principles`](../../dev-principles/SKILL.md) · [`references/operations.md`](../../dev-principles/references/operations.md) · [`references/security.md`](../../dev-principles/references/security.md)
 Main skills: `git-and-review` · `cicd-and-release` · [`security-gate`](../../security-gate/SKILL.md) · `handoff/adversarial-review-panel`
 
-> The agent **does not commit · push · merge by itself** unless permitted under the commit rule in `superuser` section 6. For a step that needs that permission when it has not been granted, prepare the command under "รออนุมัติ" (awaiting approval) and carry on with the other parts
+> The agent **does not commit · push · merge by itself** unless permitted under rule 9 of `superuser` (commit). For a step that needs that permission when it has not been granted, prepare the command under "รออนุมัติ" (awaiting approval) and carry on with the other parts
 
 ## ขั้นตอน · Steps (copy into the todo as written)
 
@@ -2158,7 +2212,7 @@ Common `รออนุมัติ` (awaiting approval) items: deploy · delete
 
 - The done condition (step 1) uses things a machine can check: which test suite must pass · which screen must be clickable · if the task is unclear, let a fresh `brainstormer` help break down the work (step 2)
 - For multi-day or multi-phase work, write the phase plan into the task table in `docs/BUILD-PLAN.md`; the team lead coordinates and does not write code itself (shared items and small pieces it may do itself)
-- After a piece passes review, commit on the work's branch per rule 9 of `superuser` (if not permitted → leave it in the files and summarise the diff at the end)
+- After a piece passes review, commit per rule 9 of `superuser` (not permitted → summarise the diff at the end)
 - After getting blocked, keep the leftover work in branch `stuck/<ID>` and return the line of work to green tests · if the user answers later → continue per playbook `pickup-and-pause`
 - If the project has `.sandbox/`, use mode `-Isolated` (or one sandbox per piece when working in parallel) and `sync` the results out as a patch at the end
 

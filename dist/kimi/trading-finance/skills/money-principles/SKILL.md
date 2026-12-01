@@ -22,11 +22,8 @@ Every job also follows `superuser:work-principles` (prove it works · small step
 
 ## Adding a kind of work
 
-1. Write `references/<work>.md` in the same format: `What good work looks like` (6–8 principles, each with why + how a reviewer checks it) · `Common mistakes` · `Use with` · sources.
-2. Each principle needs at least 3 reliable sources that agree; drop it otherwise.
-3. Add 1 row to the table above.
+Follow `superuser:work-principles` section "Adding a principle" (format and source rule), then add 1 row to the table above.
 
 ## Check before done
 
-- The principle file for this kind of work was opened before starting, and the reviewer judged against it
-- No step order or `ใคร:` went into a principle file; no how-to was copied into a playbook
+See `superuser:work-principles` section "Check before done".

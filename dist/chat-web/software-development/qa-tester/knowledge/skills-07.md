@@ -819,7 +819,7 @@ docker build --secret id=npm_token,src=./npm_token.txt .
 
 ## Scan before shipping
 
-`docker build` → scan the image with the team's tool (for example Trivy in `security-gate`) → push → note the digest from the push result (not the tag) in the build result for the deploy step to use · for what the pipeline does, see [`cicd-and-release`](../../cicd-and-release/SKILL.md) item 2
+`docker build` → scan the image with the team's tool (for example Trivy in `security-gate`) → push → note the digest from the push result (not the tag) in the build result for the deploy step to use · for what the pipeline does, see [`cicd-and-release`](../../cicd-and-release/SKILL.md) section 2
 
 
 ## reference: example.md
@@ -1020,7 +1020,7 @@ helm history clinic -n clinic-production
 helm rollback clinic <revision> -n clinic-production --wait
 ```
 
-No revision (or 0) = go back to the previous version · `--wait` waits until resources are ready ([helm rollback](https://helm.sh/docs/helm/helm_rollback/)) · rollback reverses only what the chart controls: database migrations and messages already in Kafka are not reversed; see [`cicd-and-release`](../../cicd-and-release/SKILL.md) items 7 and 9
+No revision (or 0) = go back to the previous version · `--wait` waits until resources are ready ([helm rollback](https://helm.sh/docs/helm/helm_rollback/)) · rollback reverses only what the chart controls: database migrations and messages already in Kafka are not reversed; see [`cicd-and-release`](../../cicd-and-release/references/pipeline-design.md) item 7 and [item 9](../../cicd-and-release/references/release-and-rollback.md)
 
 
 ## reference: infra-as-code.md

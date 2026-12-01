@@ -12,7 +12,7 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | Mode | What it does |
 |---|---|
 | `checkout-audit` | Audit and optimize checkout flow using growth-specialist agent. Identifies friction points and produces test backlog. |
-| `recommendation-design` | Design recommendation system for e-commerce using recommendation-engineer agent. Covers algorithm selection, serving architecture, evaluation. |
+| `recommendation-design` | Design recommendation system for e-commerce using ai-engineer agent. Covers algorithm selection, serving architecture, evaluation. |
 
 ---
 
@@ -75,7 +75,7 @@ The conversion rate optimization (CRO) specialist should:
 
 ## Mode: `recommendation-design`
 
-Use the `recommendation-engineer` agent to design recommendations for: **the user's request**
+Use the `ai-engineer` agent to design recommendations for: **the user's request**
 
 The recommendation engineer should:
 

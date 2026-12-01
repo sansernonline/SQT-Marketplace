@@ -1529,8 +1529,11 @@ Use when building an HTTP backend, login, config, uploads or audit
 
 | Job (what the user says) | Open |
 |---|---|
-| New service, health check, ping, readiness, version endpoint, graceful shutdown, one error format | This file: sections 1 to 4 |
-| Login with sessions, JWT, OAuth, SSO, MFA, passwords, lockout | [`references/auth-implementation-patterns.md`](references/auth-implementation-patterns.md) · [`references/auth-flows.md`](references/auth-flows.md) · [`references/mfa.md`](references/mfa.md) · [`references/api-auth-and-authorization.md`](references/api-auth-and-authorization.md) |
+| New service, health check, ping, readiness, version endpoint | This file: section 1 |
+| Kubernetes probes, response shape, graceful shutdown, how to check the endpoints | [`references/health-and-shutdown.md`](references/health-and-shutdown.md) |
+| One error format, status codes, request id | [`references/error-format.md`](references/error-format.md) |
+| What must exist before deploy (timeouts, body limit, CORS, security headers), ready-made code | [`references/pre-deploy-and-code.md`](references/pre-deploy-and-code.md) |
+| Login with sessions, JWT, OAuth, SSO, MFA, passwords, lockout, API keys, RBAC | [`references/auth-implementation-patterns.md`](references/auth-implementation-patterns.md) |
 | Settings differ by environment, secrets must stay hidden, `.env` files | [`references/config-and-secrets.md`](references/config-and-secrets.md) |
 | Users upload files, or the app serves stored files | [`references/file-upload-and-storage.md`](references/file-upload-and-storage.md) |
 | The system must record who did what and when | [`references/audit-trail.md`](references/audit-trail.md) |
@@ -1570,170 +1573,16 @@ Use when building an HTTP backend, login, config, uploads or audit
 
 \* If you do not want the public to see the commit hash in `/version`, restrict it so only the internal network can call it.
 
-**Wire it to Kubernetes like this** — live and ready must point to different paths, or the point above means nothing.
-
-```yaml
-livenessProbe:            # dead → restart the container
-  httpGet: { path: /health/live, port: 3000 }
-  initialDelaySeconds: 15 # let the app start first, or it gets killed before it can listen
-  periodSeconds: 10
-  failureThreshold: 3     # restart only after 3 failures in a row (30 seconds)
-readinessProbe:           # not ready → remove from the Service for a while, no restart
-  httpGet: { path: /health/ready, port: 3000 }
-  initialDelaySeconds: 5
-  periodSeconds: 10
-```
-
-For an app with a long warm-up (loading a model · a big cache), add a `startupProbe` pointing to `/health/live` with a high `failureThreshold`, instead of stretching the liveness `initialDelaySeconds`.
-
-### Response shape (the same in every language)
-
-```jsonc
-// GET /health/ready → 200 normally · 503 when a critical dependency is down
-{
-  "status": "up",                       // up | degraded | down
-  "timestamp": "2026-08-31T09:42:13.482Z",
-  "checks": {
-    "db":    { "status": "up",   "durationMs": 12 },
-    "redis": { "status": "up",   "durationMs": 3 },
-    "mail":  { "status": "down", "durationMs": 3001, "error": "smtp timeout" }
-  }
-}
-```
-
-```jsonc
-// GET /version → 200
-{
-  "name": "orders-api", "version": "1.4.0", "commit": "abc1234",
-  "buildTime": "2026-08-31T09:00:00Z", "env": "production", "host": "pod-7f9c"
-}
-```
-
-**3 states, not 2:**
-- `up` — everything is normal → 200
-- `degraded` — a **non-critical** dependency is down (such as email) but the service can still take traffic → 200
-- `down` — a critical dependency is down (such as the DB) → **503**
-
-**Every check must have a timeout** (default 3 seconds). Otherwise a hung dependency
-makes the health endpoint hang too, and the orchestrator makes the wrong decision for the whole system.
+Open `references/health-and-shutdown.md` (section 1, continued) for the Kubernetes wiring, the response shape and the 3 states. Every check must have a timeout (default 3 seconds).
 
 **Never send a stack trace or connection string out through these endpoints**, because anyone can call them.
 
----
+## Steps
 
-## 2 · One error format for the whole system
-
-Follow **RFC 9457 (`application/problem+json`)**, which is a real standard, so you do not invent your own.
-
-```jsonc
-// 422 — the format is right, but the data fails a rule (see the table below)
-{
-  "type": "https://api.example.com/errors/validation",
-  "title": "ข้อมูลที่ส่งมาไม่ถูกต้อง",
-  "status": 422,
-  "detail": "จำนวนสินค้าต้องมากกว่า 0",
-  "instance": "/api/v1/orders",
-  "requestId": "a3f9c1b2",              // matches the cid in the log — trace the case at once
-  "errors": [                           // validation only · every field in one response
-    { "field": "items[0].qty", "code": "min_value", "message": "ต้องมากกว่า 0" }
-  ]
-}
-```
-
-- `field` is the full path including array indexes · `code` is for programs · `message` is for people
-
-| Status | Use when |
-|---|---|
-| 400 | Malformed data |
-| 401 | Not yet authenticated |
-| 403 | Authenticated but not allowed |
-| 404 | The thing does not exist |
-| 409 | Conflicts with current state (duplicate, overwrite) |
-| 422 | Format is right but breaks a business rule |
-| 429 | Called too often — must have `Retry-After` |
-| 500 | Our side broke — **never send internal details out**, send `requestId` instead |
-
-> **A 500 must say only "an error occurred, please report this requestId".** The real details stay in the log.
-> Sending a stack trace out is like handing the system's blueprint to someone looking for a way in.
-
----
-
-## 3 · Request id
-
-- Accept it from the **`X-Request-Id`** header only when it matches `^[A-Za-z0-9-]{1,64}$` · if it is missing or does not match → create a new one (a uuid cut to 8 characters).
-  This value goes into every log line. If you accept it as is, the sender can insert new lines or fake text into the log (log injection).
-- **Return it in a response header every time**, including on errors.
-- Put it in every log line (see `errors-and-logs`) and in the error body.
-- Pass it on to the downstream service every time you call across systems.
-
-When a customer calls to say "it broke", ask for the requestId and `grep` once to find the whole story.
-
----
-
-## 4 · Graceful shutdown
-
-On a new deploy the orchestrator sends `SIGTERM`. If the app dies at once, requests in progress are cut off midway.
-
-```
-SIGTERM → 1. Stop accepting new requests (make /health/ready answer down at once)
-          2. Wait for in-flight requests to finish (timeout 15–30 seconds)
-          3. Close the DB pool / queues / files
-          4. exit(0)
-```
-
-> Step 1 matters more than it looks. `/health/ready` must answer `down` about 5 seconds **before** the real shutdown,
-> so the load balancer removes us from the pool in time. Otherwise traffic keeps arriving while we are closing.
-
----
-
-## 5 · What must exist before deploy (not optional)
-
-- **Timeouts everywhere**: incoming requests, outgoing calls, and DB queries. Without a timeout, the moment a downstream is slow, the whole system hangs with it.
-- **Limit body size** (for example 1MB) to stop memory blowing up from a large payload.
-- **Cross-Origin Resource Sharing (CORS) names the origin explicitly** — `*` is allowed only for a public API with no cookies.
-- **Rate limit** at least on the login endpoint and on anything that sends a one-time password (OTP)/email.
-- **Security headers**: `X-Content-Type-Options: nosniff` · `Content-Security-Policy: frame-ancestors 'none'` (replaces the old `X-Frame-Options` header · also add `X-Frame-Options: DENY` for old browsers) ·
-  `Strict-Transport-Security` (HTTP Strict Transport Security · HSTS)
-  Node: `helmet` sets them all in one line · .NET: `UseHsts()` sets only HSTS, and the rest needs a short middleware or the package `NetEscapades.AspNetCore.SecurityHeaders` (example in `references/per-stack.md`)
-- **Turn off the full error page in production** (`app.UseDeveloperExceptionPage()` in dev only)
-- **Put the version in the path**: `/api/v1/...` from day one, because moving later costs much more.
-- **OpenAPI** generated from the real code, not written by hand and then forgotten.
-
----
-
-## 6 · Ready-made code
-
-| File | Stack | Status |
-|---|---|---|
-| `assets/health.node.js` | Node / Express | ✓ all 4 endpoints run and tested, plus the degraded/down/timeout cases |
-| `assets/health_py.py` | Python / FastAPI | ✓ run and tested the same way, results match on every field |
-| `references/per-stack.md` | .NET (ASP.NET Core health checks) + Angular | Caution: not yet compiled or tested |
-
-Usage snippets for the Node and Python routers: [`references/per-stack.md`](references/per-stack.md).
-
----
-
-## 7 · Check the work
-
-```bash
-curl -i localhost:8080/ping                    # 200 pong
-curl -s localhost:8080/health/live  | jq
-curl -s localhost:8080/health/ready | jq
-curl -s localhost:8080/version      | jq
-
-# stop the DB and call again — ready must be 503 but live must still be 200
-docker stop mydb && curl -i localhost:8080/health/ready && curl -i localhost:8080/health/live
-```
-
-- [ ] `/health/live` does **not** touch the DB — it still answers 200 with the DB stopped
-- [ ] `/health/ready` answers 503 when a critical dependency is down
-- [ ] When a non-critical dependency is down, the result is `degraded` + 200 (still takes traffic)
-- [ ] Every check has a timeout — make a dependency hang, and the endpoint must answer within ~3 seconds
-- [ ] `/version` matches the commit actually deployed
-- [ ] Every response has `X-Request-Id`, including a 500
-- [ ] Trigger a 500 and confirm no stack trace / connection string leaks out
-- [ ] After `SIGTERM`, in-flight requests finish before the app closes
-- [ ] `/ping` is not written to the log (or the file fills up with pings)
+1. Build the 4 endpoints above. Open `references/health-and-shutdown.md` for the probe wiring and response shape.
+2. Set one error format and a request id for the whole system: open `references/error-format.md` (sections 2 and 3).
+3. Make shutdown graceful: open `references/health-and-shutdown.md` (section 4).
+4. Before deploy, go through `references/pre-deploy-and-code.md` (section 5) and check the work with `references/health-and-shutdown.md` (section 7).
 
 ## Check before done
 
@@ -1741,51 +1590,8 @@ docker stop mydb && curl -i localhost:8080/health/ready && curl -i localhost:808
 - **Never** put a secret in git, in a log, or in a file sent to the browser. Log only "set" or the last 4 characters of a secret.
 - **Never** use the file name the user sent as the stored name. Check the file's real contents, not its extension, and strip EXIF location data from photos.
 - **Never** edit or delete an audit record. Write a correction entry instead, and never record passwords, tokens, ID card numbers or health data in it.
-- Every request, outgoing call and database query has a timeout, and the sections 5 and 7 checks pass before deploy.
-
-
-## reference: api-auth-and-authorization.md
-
-# API Authentication และ Authorization Patterns
-
-How each type of API authentication works, principles for managing API keys, and examples of RBAC and ABAC
-
-## Pattern 7: API Authentication
-
-| Method | Use case | Token format |
-|--------|----------|--------------|
-| **API Keys** | Server-to-server, simple | `sk_live_xxx` |
-| **OAuth 2.0 Client Credentials** | Service-to-service | JWT bearer |
-| **mTLS** (both sides present certificates) | High-security, internal | X.509 certs |
-| **HMAC signing** | Webhook verification | `HMAC-SHA256` |
-
-### API Key best practices
-- Prefix with environment: `sk_test_xxx`, `sk_live_xxx`
-- Show the secret ONCE, when it is created
-- Store it hashed (like a password)
-- Allow scopes/permissions per key
-- Allow expiry and replacement
-- Show when each key was last used
-- Let users revoke a key instantly
-
-## Authorization Patterns (after authentication)
-
-### RBAC (Role-Based Access Control)
-```
-User → Role → Permissions
-e.g., user@example.com → admin → [users.read, users.write, billing.read]
-```
-
-### Enforcing a role on an endpoint
-- Check on the server in middleware before the handler runs; never trust a role sent by the client
-- Deny by default: a route with no rule is closed
-- No or bad credentials → `401`; signed in but without the role → `403`; do not reveal whether the resource exists
-- Test both: a request without the role gets `403`, one with it gets `200` (name tests after the rule, e.g. `A01_non_manager_gets_403`)
-
-### ABAC (Attribute-Based) — fine-grained
-```
-Allow if user.department === resource.department AND action === "read"
-```
+- Every request, outgoing call and database query has a timeout, and the checks in `references/pre-deploy-and-code.md` (section 5) and `references/health-and-shutdown.md` (section 7) pass before deploy.
+- **Never** send a stack trace or connection string out through an error body or a health endpoint. Send `requestId` instead.
 
 
 ## reference: audit-trail.md
@@ -1949,64 +1755,12 @@ Show it as a sentence people can read, not raw JSON (the sample below is the Tha
 Show the time in the viewer's time zone, but store it as UTC (see `i18n-and-locale`).
 
 
-## reference: auth-flows.md
-
-# Order of steps in each flow
-
-Step-by-step order for session, JWT, OAuth with PKCE and password reset. Use it when writing code, or when reviewing whether the code covers every step. The requirements and mistakes to avoid are in `SKILL.md`
-
-## Pattern 1: Session-Based Auth — Flow
-
-```
-1. User submits credentials
-2. Server validates, creates session ID
-3. Server stores session in Redis/DB
-4. Server sets HttpOnly Secure cookie
-5. Client sends cookie on every request
-6. Server looks up session, identifies user
-```
-
-## Pattern 2: JWT — Flow
-
-```
-1. User submits credentials
-2. Server validates, signs JWT
-3. Client stores JWT (in HttpOnly cookie preferred)
-4. Client sends JWT on every request (Authorization header or cookie)
-5. Server verifies signature, extracts claims
-```
-
-## Pattern 3: OAuth 2.0 / OIDC — Authorization Code Flow with PKCE
-
-PKCE = Proof Key for Code Exchange. It stops a stolen code from being swapped for a token.
-
-```
-1. App → IdP: /authorize?code_challenge=...
-2. User logs in at IdP
-3. IdP → App: /callback?code=...
-4. App → IdP: /token (with code_verifier)
-5. IdP → App: access_token + id_token + refresh_token
-```
-
-## Pattern 5: Password reset flow
-
-```
-1. User requests reset (enter email)
-2. Server: always show "if email exists, link sent" (don't leak)
-3. Generate random token (≥ 256 bits), hash it, store with expiry (15 min)
-4. Email link with raw token
-5. User clicks → /reset?token=...
-6. Server hashes input, compares, verifies expiry
-7. User sets new password (apply policy)
-8. Invalidate all existing sessions
-9. Send confirmation email
-```
-
-
 ## reference: auth-implementation-patterns.md
 
 <!-- merged from skill `auth-implementation-patterns` on 2026-11-27 · description was: Use when building login with sessions, JWT, OAuth or SSO -->
 # auth-implementation-patterns — secure login, token, MFA and authorization choices
+
+Contents: [Use when](#use-when) · [Steps](#steps) · [Check before done](#check-before-done) · [Order of steps](#order-of-steps-in-each-flow) · [MFA](#pattern-4-multi-factor-authentication-mfa) · [API auth](#api-authentication-และ-authorization-patterns)
 
 ## Use when
 - Building login/signup/logout or a password reset flow.
@@ -2028,18 +1782,18 @@ PKCE = Proof Key for Code Exchange. It stops a stolen code from being swapped fo
 
 3. **JWT (microservices, mobile, single-page app (SPA) with a backend API).** JWT is overused: with a single backend, sessions are simpler and safer. Algorithm `RS256` or `ES256`, not `HS256` for distributed systems. Access token 5–15 min. Refresh token lives days, is stored separately, is revocable, and is replaced each time it is used. Required claims `sub`, `iat`, `exp`, `iss`, `aud`. Store in an `HttpOnly Secure` cookie. Have a way to cancel tokens (blocklist, short expiry). Avoid: accepting `alg: none` (check the algorithm explicitly) · skipping signature verification · sensitive data in the payload (base64, not encrypted).
 
-4. **OAuth 2.0 / OIDC ("Login with Google/GitHub", handing login to an identity provider (IdP)).** Always Authorization Code Flow with PKCE, even for confidential clients (steps in [`auth-flows.md`](auth-flows.md)). Validate the `id_token` signature with the IdP's JWKS, and validate `aud`, `iss`, `exp`, `nonce`. Use the `state` parameter against cross-site request forgery (CSRF) and validate it. Match `code_verifier` to `code_challenge`. Use a library (Auth0, Passport.js), do not write your own. Avoid: implicit flow · Resource Owner Password Credentials flow (both deprecated).
+4. **OAuth 2.0 / OIDC ("Login with Google/GitHub", handing login to an identity provider (IdP)).** Always Authorization Code Flow with PKCE, even for confidential clients (steps in [order of steps](#order-of-steps-in-each-flow)). Validate the `id_token` signature with the IdP's JWKS, and validate `aud`, `iss`, `exp`, `nonce`. Use the `state` parameter against cross-site request forgery (CSRF) and validate it. Match `code_verifier` to `code_challenge`. Use a library (Auth0, Passport.js), do not write your own. Avoid: implicit flow · Resource Owner Password Credentials flow (both deprecated).
 
-5. **MFA.** For a new app use WebAuthn (passkeys) by default (no shared secret to steal). Use TOTP when users need easy standard 2FA. Use SMS or email only as a last resort (SMS is not safe against SIM swap). Details: [`mfa.md`](mfa.md).
+5. **MFA.** For a new app use WebAuthn (passkeys) by default (no shared secret to steal). Use TOTP when users need easy standard 2FA. Use SMS or email only as a last resort (SMS is not safe against SIM swap). Details: [MFA details](#pattern-4-multi-factor-authentication-mfa).
 
 6. **Passwords.**
    - Hash with **Argon2id** (preferred) or **bcrypt** with cost ≥ 12. Never MD5, SHA-1, raw SHA-256 or plain text.
    - Policy per NIST SP 800-63B-4 (checked 2026-10-14): minimum **15 characters** when the password is the only factor, **8** when used only inside MFA. Check against breached passwords (Have I Been Pwned (HIBP) API). Allow long passphrases (any maximum at least 64) and special characters. No forced composition rules, no forced regular changes (only on suspected breach).
-   - Reset flow: the response is the same whether or not the email exists. Token random, ≥ 256 bits, stored as a hash, expires in 15 minutes. After the new password is set, revoke all old sessions and send a confirmation email. All 9 steps: [`auth-flows.md`](auth-flows.md).
+   - Reset flow: the response is the same whether or not the email exists. Token random, ≥ 256 bits, stored as a hash, expires in 15 minutes. After the new password is set, revoke all old sessions and send a confirmation email. All 9 steps: [order of steps](#order-of-steps-in-each-flow).
 
 7. **Lockout and rate limiting.** 5 failed attempts in 15 min → lock 15 min; 10 in 1 hour → lock 1 hour; key on IP + email together. Message "Too many failed attempts. Try again in 15 minutes." Never "Account locked." (reveals the account exists). Use existing tools: [`libraries-and-code.md`](libraries-and-code.md).
 
-8. **API authentication.** API key for simple server-to-server · OAuth 2.0 Client Credentials for service-to-service · mTLS for high-security internal · HMAC signing for webhooks. For an API key, show the secret once at creation, store it as a hash, let users revoke it at once. Table: [`api-auth-and-authorization.md`](api-auth-and-authorization.md).
+8. **API authentication.** API key for simple server-to-server · OAuth 2.0 Client Credentials for service-to-service · mTLS for high-security internal · HMAC signing for webhooks. For an API key, show the secret once at creation, store it as a hash, let users revoke it at once. Table: [API authentication table](#api-authentication-และ-authorization-patterns).
 
 9. **Authorization.** RBAC (Role-Based Access Control) as the main model; ABAC (Attribute-Based Access Control) when permissions depend on data attributes. Check at every endpoint, on the server, using the user from the session or token. Never trust a role sent by the client or JWT claims as the authorization source.
 
@@ -2056,11 +1810,141 @@ PKCE = Proof Key for Code Exchange. It stops a stolen code from being swapped fo
 - [ ] No homemade crypto or auth; no reversible password storage
 
 ## References
-- [`auth-flows.md`](auth-flows.md) — open when writing session, JWT, OAuth with PKCE or password reset code
-- [`mfa.md`](mfa.md) — open when building MFA (TOTP setup, WebAuthn, SMS limits)
-- [`api-auth-and-authorization.md`](api-auth-and-authorization.md) — open when designing API keys or RBAC/ABAC
 - [`libraries-and-code.md`](libraries-and-code.md) — open when choosing a library or needing hashing and rate-limit samples
 - [`sources.md`](sources.md) — NIST source and check date
+
+---
+
+## Reference material merged from `auth-flows.md`, `mfa.md` and `api-auth-and-authorization.md` (2026-12-01)
+
+## Order of steps in each flow
+
+Step-by-step order for session, JWT, OAuth with PKCE and password reset. Use it when writing code, or when reviewing whether the code covers every step. The requirements and mistakes to avoid are in `SKILL.md`
+
+### Pattern 1: Session-Based Auth — Flow
+
+```
+1. User submits credentials
+2. Server validates, creates session ID
+3. Server stores session in Redis/DB
+4. Server sets HttpOnly Secure cookie
+5. Client sends cookie on every request
+6. Server looks up session, identifies user
+```
+
+### Pattern 2: JWT — Flow
+
+```
+1. User submits credentials
+2. Server validates, signs JWT
+3. Client stores JWT (in HttpOnly cookie preferred)
+4. Client sends JWT on every request (Authorization header or cookie)
+5. Server verifies signature, extracts claims
+```
+
+### Pattern 3: OAuth 2.0 / OIDC — Authorization Code Flow with PKCE
+
+PKCE = Proof Key for Code Exchange. It stops a stolen code from being swapped for a token.
+
+```
+1. App → IdP: /authorize?code_challenge=...
+2. User logs in at IdP
+3. IdP → App: /callback?code=...
+4. App → IdP: /token (with code_verifier)
+5. IdP → App: access_token + id_token + refresh_token
+```
+
+### Pattern 5: Password reset flow
+
+```
+1. User requests reset (enter email)
+2. Server: always show "if email exists, link sent" (don't leak)
+3. Generate random token (≥ 256 bits), hash it, store with expiry (15 min)
+4. Email link with raw token
+5. User clicks → /reset?token=...
+6. Server hashes input, compares, verifies expiry
+7. User sets new password (apply policy)
+8. Invalidate all existing sessions
+9. Send confirmation email
+```
+
+## Pattern 4: Multi-Factor Authentication (MFA)
+
+Details of all 3 types of multi-factor authentication. Use it when choosing or building MFA
+
+### TOTP (Google Authenticator, Authy)
+**When:** standard two-factor login (2FA), easy for users. TOTP = time-based one-time password.
+
+```
+Setup:
+1. Server generates random secret (160 bits)
+2. Server shows QR code: otpauth://totp/...?secret=...
+3. User scans with authenticator app
+4. User confirms with first code
+5. Server stores secret encrypted
+
+Verify:
+1. User enters 6-digit code
+2. Server computes expected code(s) (±1 window for clock drift)
+3. Match → grant access
+```
+
+### WebAuthn (Passkeys) — Future-proof
+**When:** you want login that phishing can't beat, no SMS, hardware keys
+
+- Use `@simplewebauthn` library
+- Supports Touch ID, Face ID, YubiKey
+- No shared secret, so nothing to phish
+- Default for new apps in 2026+
+
+### SMS / Email codes
+**When:** there's no other option (users without smartphone apps)
+
+- Note: SMS is **NOT secure** (SIM swap attacks)
+- Use only as a last resort, never as the main method
+- Use strict rate limits
+- Codes: 6 digits, 5 min expiry
+
+## API Authentication และ Authorization Patterns
+
+How each type of API authentication works, principles for managing API keys, and examples of RBAC and ABAC
+
+### Pattern 7: API Authentication
+
+| Method | Use case | Token format |
+|--------|----------|--------------|
+| **API Keys** | Server-to-server, simple | `sk_live_xxx` |
+| **OAuth 2.0 Client Credentials** | Service-to-service | JWT bearer |
+| **mTLS** (both sides present certificates) | High-security, internal | X.509 certs |
+| **HMAC signing** | Webhook verification | `HMAC-SHA256` |
+
+#### API Key best practices
+- Prefix with environment: `sk_test_xxx`, `sk_live_xxx`
+- Show the secret ONCE, when it is created
+- Store it hashed (like a password)
+- Allow scopes/permissions per key
+- Allow expiry and replacement
+- Show when each key was last used
+- Let users revoke a key instantly
+
+### Authorization Patterns (after authentication)
+
+#### RBAC (Role-Based Access Control)
+```
+User → Role → Permissions
+e.g., user@example.com → admin → [users.read, users.write, billing.read]
+```
+
+#### Enforcing a role on an endpoint
+- Check on the server in middleware before the handler runs; never trust a role sent by the client
+- Deny by default: a route with no rule is closed
+- No or bad credentials → `401`; signed in but without the role → `403`; do not reveal whether the resource exists
+- Test both: a request without the role gets `403`, one with it gets `200` (name tests after the rule, e.g. `A01_non_manager_gets_403`)
+
+#### ABAC (Attribute-Based) — fine-grained
+```
+Allow if user.department === resource.department AND action === "read"
+```
 
 
 ## reference: config-and-secrets.md
@@ -2287,6 +2171,60 @@ instead of embedding the value at build time (`import.meta.env`), which locks th
 ---
 
 
+## reference: error-format.md
+
+# Error format and request id
+
+Sections 2 and 3 of the old `SKILL.md`: the one error format (RFC 9457) and the request id rules.
+
+## 2 · One error format for the whole system
+
+Follow **RFC 9457 (`application/problem+json`)**, which is a real standard, so you do not invent your own.
+
+```jsonc
+// 422 — the format is right, but the data fails a rule (see the table below)
+{
+  "type": "https://api.example.com/errors/validation",
+  "title": "ข้อมูลที่ส่งมาไม่ถูกต้อง",
+  "status": 422,
+  "detail": "จำนวนสินค้าต้องมากกว่า 0",
+  "instance": "/api/v1/orders",
+  "requestId": "a3f9c1b2",              // matches the cid in the log — trace the case at once
+  "errors": [                           // validation only · every field in one response
+    { "field": "items[0].qty", "code": "min_value", "message": "ต้องมากกว่า 0" }
+  ]
+}
+```
+
+- `field` is the full path including array indexes · `code` is for programs · `message` is for people
+
+| Status | Use when |
+|---|---|
+| 400 | Malformed data |
+| 401 | Not yet authenticated |
+| 403 | Authenticated but not allowed |
+| 404 | The thing does not exist |
+| 409 | Conflicts with current state (duplicate, overwrite) |
+| 422 | Format is right but breaks a business rule |
+| 429 | Called too often — must have `Retry-After` |
+| 500 | Our side broke — **never send internal details out**, send `requestId` instead |
+
+> **A 500 must say only "an error occurred, please report this requestId".** The real details stay in the log.
+> Sending a stack trace out is like handing the system's blueprint to someone looking for a way in.
+
+---
+
+## 3 · Request id
+
+- Accept it from the **`X-Request-Id`** header only when it matches `^[A-Za-z0-9-]{1,64}$` · if it is missing or does not match → create a new one (a uuid cut to 8 characters).
+  This value goes into every log line. If you accept it as is, the sender can insert new lines or fake text into the log (log injection).
+- **Return it in a response header every time**, including on errors.
+- Put it in every log line (see `errors-and-logs`) and in the error body.
+- Pass it on to the downstream service every time you call across systems.
+
+When a customer calls to say "it broke", ask for the requestId and `grep` once to find the whole story.
+
+
 ## reference: file-upload-and-storage.md
 
 <!-- merged from skill `file-upload-and-storage` on 2026-11-27 · description was: Use when users upload files or an app serves stored files -->
@@ -2426,6 +2364,104 @@ Right: 2026/09/25/01J9Z8K7X2M4.xlsx         random · split into folders by date
 | Backup | Files belong in the backup plan just like the database, **and a restore must have been tested for real.** |
 
 
+## reference: health-and-shutdown.md
+
+# Health endpoints, shutdown and checks
+
+Details of sections 1, 4 and 7 of `SKILL.md`: Kubernetes probes, response shapes, graceful shutdown and the check list. Contents: [Probes](#1--the-4-basic-endpoints-continued) · [Shutdown](#4--graceful-shutdown) · [Check the work](#7--check-the-work)
+
+## 1 · The 4 basic endpoints (continued)
+
+**Wire it to Kubernetes like this** — live and ready must point to different paths, or the point above means nothing.
+
+```yaml
+livenessProbe:            # dead → restart the container
+  httpGet: { path: /health/live, port: 3000 }
+  initialDelaySeconds: 15 # let the app start first, or it gets killed before it can listen
+  periodSeconds: 10
+  failureThreshold: 3     # restart only after 3 failures in a row (30 seconds)
+readinessProbe:           # not ready → remove from the Service for a while, no restart
+  httpGet: { path: /health/ready, port: 3000 }
+  initialDelaySeconds: 5
+  periodSeconds: 10
+```
+
+For an app with a long warm-up (loading a model · a big cache), add a `startupProbe` pointing to `/health/live` with a high `failureThreshold`, instead of stretching the liveness `initialDelaySeconds`.
+
+### Response shape (the same in every language)
+
+```jsonc
+// GET /health/ready → 200 normally · 503 when a critical dependency is down
+{
+  "status": "up",                       // up | degraded | down
+  "timestamp": "2026-08-31T09:42:13.482Z",
+  "checks": {
+    "db":    { "status": "up",   "durationMs": 12 },
+    "redis": { "status": "up",   "durationMs": 3 },
+    "mail":  { "status": "down", "durationMs": 3001, "error": "smtp timeout" }
+  }
+}
+```
+
+```jsonc
+// GET /version → 200
+{
+  "name": "orders-api", "version": "1.4.0", "commit": "abc1234",
+  "buildTime": "2026-08-31T09:00:00Z", "env": "production", "host": "pod-7f9c"
+}
+```
+
+**3 states, not 2:**
+- `up` — everything is normal → 200
+- `degraded` — a **non-critical** dependency is down (such as email) but the service can still take traffic → 200
+- `down` — a critical dependency is down (such as the DB) → **503**
+
+**Every check must have a timeout** (default 3 seconds). Otherwise a hung dependency
+makes the health endpoint hang too, and the orchestrator makes the wrong decision for the whole system.
+
+**Never send a stack trace or connection string out through these endpoints**, because anyone can call them.
+
+---
+
+## 4 · Graceful shutdown
+
+On a new deploy the orchestrator sends `SIGTERM`. If the app dies at once, requests in progress are cut off midway.
+
+```
+SIGTERM → 1. Stop accepting new requests (make /health/ready answer down at once)
+          2. Wait for in-flight requests to finish (timeout 15–30 seconds)
+          3. Close the DB pool / queues / files
+          4. exit(0)
+```
+
+> Step 1 matters more than it looks. `/health/ready` must answer `down` about 5 seconds **before** the real shutdown,
+> so the load balancer removes us from the pool in time. Otherwise traffic keeps arriving while we are closing.
+
+---
+
+## 7 · Check the work
+
+```bash
+curl -i localhost:8080/ping                    # 200 pong
+curl -s localhost:8080/health/live  | jq
+curl -s localhost:8080/health/ready | jq
+curl -s localhost:8080/version      | jq
+
+# stop the DB and call again — ready must be 503 but live must still be 200
+docker stop mydb && curl -i localhost:8080/health/ready && curl -i localhost:8080/health/live
+```
+
+- [ ] `/health/live` does **not** touch the DB — it still answers 200 with the DB stopped
+- [ ] `/health/ready` answers 503 when a critical dependency is down
+- [ ] When a non-critical dependency is down, the result is `degraded` + 200 (still takes traffic)
+- [ ] Every check has a timeout — make a dependency hang, and the endpoint must answer within ~3 seconds
+- [ ] `/version` matches the commit actually deployed
+- [ ] Every response has `X-Request-Id`, including a 500
+- [ ] Trigger a 500 and confirm no stack trace / connection string leaks out
+- [ ] After `SIGTERM`, in-flight requests finish before the app closes
+- [ ] `/ping` is not written to the log (or the file fills up with pings)
+
+
 ## reference: libraries-and-code.md
 
 # Libraries and example code
@@ -2459,46 +2495,6 @@ Use existing tools:
 | Go | `oauth2`, `golang-jwt` | Standard |
 | Rust | `axum-login`, `jsonwebtoken` | — |
 | Any | Auth0, Clerk, Supabase Auth | Managed (faster) |
-
-
-## reference: mfa.md
-
-# Pattern 4: Multi-Factor Authentication (MFA)
-
-Details of all 3 types of multi-factor authentication. Use it when choosing or building MFA
-
-## TOTP (Google Authenticator, Authy)
-**When:** standard two-factor login (2FA), easy for users. TOTP = time-based one-time password.
-
-```
-Setup:
-1. Server generates random secret (160 bits)
-2. Server shows QR code: otpauth://totp/...?secret=...
-3. User scans with authenticator app
-4. User confirms with first code
-5. Server stores secret encrypted
-
-Verify:
-1. User enters 6-digit code
-2. Server computes expected code(s) (±1 window for clock drift)
-3. Match → grant access
-```
-
-## WebAuthn (Passkeys) — Future-proof
-**When:** you want login that phishing can't beat, no SMS, hardware keys
-
-- Use `@simplewebauthn` library
-- Supports Touch ID, Face ID, YubiKey
-- No shared secret, so nothing to phish
-- Default for new apps in 2026+
-
-## SMS / Email codes
-**When:** there's no other option (users without smartphone apps)
-
-- Note: SMS is **NOT secure** (SIM swap attacks)
-- Use only as a last resort, never as the main method
-- Use strict rate limits
-- Codes: 6 digits, 5 min expiry
 
 
 ## reference: per-stack.md
@@ -2777,6 +2773,38 @@ app.include_router(make_health_router(
             "mail": {"critical": False, "run": smtp.verify}},
 ))
 ```
+
+
+## reference: pre-deploy-and-code.md
+
+# Pre-deploy list and ready-made code
+
+Sections 5 and 6 of the old `SKILL.md`: what must exist before deploy, and the ready-made code files.
+
+## 5 · What must exist before deploy (not optional)
+
+- **Timeouts everywhere**: incoming requests, outgoing calls, and DB queries. Without a timeout, the moment a downstream is slow, the whole system hangs with it.
+- **Limit body size** (for example 1MB) to stop memory blowing up from a large payload.
+- **Cross-Origin Resource Sharing (CORS) names the origin explicitly** — `*` is allowed only for a public API with no cookies.
+- **Rate limit** at least on the login endpoint and on anything that sends a one-time password (OTP)/email.
+- **Security headers**: `X-Content-Type-Options: nosniff` · `Content-Security-Policy: frame-ancestors 'none'` (replaces the old `X-Frame-Options` header · also add `X-Frame-Options: DENY` for old browsers) ·
+  `Strict-Transport-Security` (HTTP Strict Transport Security · HSTS)
+  Node: `helmet` sets them all in one line · .NET: `UseHsts()` sets only HSTS, and the rest needs a short middleware or the package `NetEscapades.AspNetCore.SecurityHeaders` (example in `references/per-stack.md`)
+- **Turn off the full error page in production** (`app.UseDeveloperExceptionPage()` in dev only)
+- **Put the version in the path**: `/api/v1/...` from day one, because moving later costs much more.
+- **OpenAPI** generated from the real code, not written by hand and then forgotten.
+
+---
+
+## 6 · Ready-made code
+
+| File | Stack | Status |
+|---|---|---|
+| `assets/health.node.js` | Node / Express | ✓ all 4 endpoints run and tested, plus the degraded/down/timeout cases |
+| `assets/health_py.py` | Python / FastAPI | ✓ run and tested the same way, results match on every field |
+| `references/per-stack.md` | .NET (ASP.NET Core health checks) + Angular | Caution: not yet compiled or tested |
+
+Usage snippets for the Node and Python routers: [`references/per-stack.md`](per-stack.md).
 
 
 ## reference: sources.md

@@ -1,10 +1,10 @@
 # SQT software-development — Gemini CLI
 
-> สร้างอัตโนมัติจาก plugins/software-development/ โดย scripts/build/build-targets.mjs (v4.5.12) · ห้ามแก้ไฟล์นี้โดยตรง
+> สร้างอัตโนมัติจาก plugins/software-development/ โดย scripts/build/build-targets.mjs (v4.5.13) · ห้ามแก้ไฟล์นี้โดยตรง
 
 Simulates a complete software development company — 38 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 95 skills and 29 slash commands for the whole SDLC.
 
-ชุดนี้มี skill 55 ตัว · บทบาท 42 บทบาท · คำสั่งสำเร็จรูป 1 คำสั่ง
+ชุดนี้มี skill 55 ตัว · บทบาท 41 บทบาท · คำสั่งสำเร็จรูป 1 คำสั่ง
 
 - **skill** → โหลดเองเมื่องานตรงกับคำอธิบาย ไม่ต้องสั่ง
 - **บทบาท (agent)** → เรียกใช้เป็น subagent ด้วยชื่อ · คำสั่งสำเร็จรูปเรียกด้วย `/ชื่อคำสั่ง`
@@ -12,7 +12,7 @@ Simulates a complete software development company — 38 agents from product, an
 
 ## บทบาททั้งหมด
 
-- **ai-engineer** — Use when building with LLMs or machine learning (RAG, prompts, evals, training, serving).
+- **ai-engineer** — Use when building with LLMs or machine learning (RAG, prompts, evals, training, serving, recommendations).
 - **blockchain-engineer** — Use when building on blockchains (smart contracts, Solidity, Solana, DeFi, audits).
 - **business-analyst** — Use when gathering requirements or writing a BRD or user stories. FSD → system-analyst.
 - **clinical-data-analyst** — Use when analyzing healthcare data (clinical dashboards, patient outcomes, research).
@@ -40,7 +40,6 @@ Simulates a complete software development company — 38 agents from product, an
 - **project-manager** — Use for project plans, timelines, sprints, risks or status reports. Scope → product-manager.
 - **qa-tester** — Use when creating test plans, test cases, bug reports or exploratory tests before release.
 - **quant-analyst** — Use for quant risk, credit and trading models or backtests. Insurance → insurance-analyst.
-- **recommendation-engineer** — Use when building recommendation systems (related items, personalized ranking).
 - **reverse-engineer** — Use to understand or recreate software without source (binary, APK). Authorized only.
 - **revops-analyst** — Use when designing subscription billing, pricing tiers or revenue analytics (MRR, churn).
 - **security-analyst** — Use for security operations (incidents, alert triage, SOC). App code → security-engineer.

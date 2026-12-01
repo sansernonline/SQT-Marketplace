@@ -32,7 +32,7 @@ Alongside: `cicd-and-release` (read first · general pipeline principles) · `we
 ## 1 · Declarative Pipeline layout
 
 - Use Declarative, not Scripted · put `agent none` at the top and let each stage declare its own `agent` · with `agent none`, Jenkins requires every stage to have an `agent` ([Pipeline Syntax](https://www.jenkins.io/doc/book/pipeline/syntax/))
-- Order the stages as in `cicd-and-release` section 1: lint → test → build + scan → staging → test on staging → approval → production → post-deploy check
+- Order the stages as in `cicd-and-release` (`references/pipeline-design.md`) section 1: lint → test → build + scan → staging → test on staging → approval → production → post-deploy check
 - Use a Multibranch Pipeline, because `when { branch 'main' }` works only in multibranch · deploy stages run only on `main` · a PR runs only lint · test · build
 - **Put `beforeAgent true` on `when`.** By default it is evaluated after the agent is allocated, which wastes a pod on branches that do not deploy. **Put `beforeOptions true` on any stage with `input`.** By default `when` is not evaluated before `input`, so the approval prompt appears even when the branch is not `main`. `beforeOptions true` overrides `beforeInput` and `beforeAgent` ([Pipeline Syntax, section on when](https://www.jenkins.io/doc/book/pipeline/syntax/#when))
 - Always set these `options`
@@ -72,7 +72,7 @@ Alongside: `cicd-and-release` (read first · general pipeline principles) · `we
 
 ## 4 · Build the image
 
-1. Tag with the commit SHA (`GIT_COMMIT` cut to 12 characters), never `latest` · the tag points at one commit, so you can trace back (`cicd-and-release` section 3)
+1. Tag with the commit SHA (`GIT_COMMIT` cut to 12 characters), never `latest` · the tag points at one commit, so you can trace back (`cicd-and-release`, `references/pipeline-design.md` section 3)
 2. Build once, push once, then read the **digest** from `docker buildx build --push --metadata-file meta.json`, key `containerimage.digest` ([buildx build](https://docs.docker.com/reference/cli/docker/buildx/build/))
 3. Staging and production use the same digest, passed along with `env.IMAGE_DIGEST`, with no rebuild
 4. Scan for vulnerabilities before deploy: `trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 <image>@<digest>` · `--exit-code` is the exit code returned when issues are found, which fails the stage ([Trivy CLI](https://trivy.dev/latest/docs/references/configuration/cli/trivy_image/) · [filtering](https://trivy.dev/latest/docs/configuration/filtering/)) `(ยังไม่ได้ตรวจ: the default value of --exit-code in the docs)`
@@ -96,8 +96,8 @@ helm upgrade --install clinic deploy/chart/clinic-voice -n clinic-production \
   - `input message: '...', ok: 'Deploy', submitter: 'release-managers'` · `submitter` is the list of users or groups who may click, separated by commas · leave it out and anyone can click ([Pipeline Syntax](https://www.jenkins.io/doc/book/pipeline/syntax/))
   - A stage-level `input` runs before the agent is allocated, so it holds no executor while waiting · also set a `timeout` on that stage so it does not hang overnight
   - The approver should not be the person who pushed that commit `(our own criterion, not an official value)` · record who clicked with `submitterParameter` `(ยังไม่ได้ตรวจ: the description on the step page)`
-- **Rollback:** `helm rollback <release> [REVISION]` · with no revision number it goes back to the previous revision · see the numbers with `helm history <release>` ([helm rollback](https://helm.sh/docs/helm/helm_rollback/)) · put it in `post { failure { ... } }` of the post-deploy check stage · for principles and drills → `cicd-and-release` section 9
-- Database migration is its own stage before the code deploy → `cicd-and-release` section 7
+- **Rollback:** `helm rollback <release> [REVISION]` · with no revision number it goes back to the previous revision · see the numbers with `helm history <release>` ([helm rollback](https://helm.sh/docs/helm/helm_rollback/)) · put it in `post { failure { ... } }` of the post-deploy check stage · for principles and drills → `cicd-and-release` (`references/release-and-rollback.md`) section 9
+- Database migration is its own stage before the code deploy → `cicd-and-release` (`references/pipeline-design.md`) section 7
 
 ## 6 · Many services
 

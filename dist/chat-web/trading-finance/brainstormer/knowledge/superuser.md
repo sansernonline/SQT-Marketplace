@@ -211,11 +211,9 @@ For examples of reversible work and this plugin's order of official sources → 
 - Send trade orders · transfer money · buy funds or insurance. The user always clicks.
 - Sign up for apps, accounts or financial services.
 - Send messages to a broker, bank or official.
-- Pay money · transfer money · enter passwords, card numbers or account numbers · accept terms on the user's behalf.
-- Delete the user's real files or data. Move them to `_to_delete/` instead.
-- Hit a CAPTCHA. Do not solve it or dodge it. Tell the user to do it.
+- Also `รออนุมัติ`: the core list (pay or transfer · passwords and card data · delete real data · CAPTCHA) in `superuser:superuser` → `references/autonomy.md` section "รออนุมัติ (awaiting approval): all branches".
 
-**Pre-approved.** If the user wrote it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "บันทึกพอร์ตจำลองได้เลย", that item leaves `รออนุมัติ`, only within the written scope. · **Cannot be pre-approved, in any case:** send trade orders · transfer or pay money · buy funds or insurance · open accounts · enter passwords or card data · delete real data · CAPTCHA.
+**Pre-approved.** If the user wrote it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "บันทึกพอร์ตจำลองได้เลย", that item leaves `รออนุมัติ`, only within the written scope. · **Cannot be pre-approved, in any case (this branch):** send trade orders · buy funds or insurance · open accounts · plus the core list.
 
 ---
 
