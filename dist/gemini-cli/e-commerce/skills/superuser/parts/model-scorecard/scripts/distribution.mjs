@@ -1,4 +1,4 @@
-// หัวข้อ "การแจกงาน": ตัววัดการแจกงานที่นับจาก log ได้เอง (นิยามอยู่ในหัวข้อ H ของ scripts/check/improve-plugin-prompt.md)
+// section "การแจกงาน" (work distribution): distribution measures counted from the log itself (defined in section H of scripts/check/improve-plugin-prompt.md)
 const THIN = 5;
 const SAME_MOMENT_MS = 5000;
 const MAX_WIDTH = 8;
@@ -14,7 +14,7 @@ export function wilson(k, n) {
   return [Math.max(0, mid - half), Math.min(1, mid + half)];
 }
 
-// ลูกทีมลงมือ (ไม่ใช่ review) ใน session เดียวกันที่ ts ห่างจาก run แรกของชุดไม่เกิน 5 วินาที นับเป็นชุดเดียว (ไม่ต่อเป็นสาย) · คืนขนาดของแต่ละชุด
+// working sub-agents (not review) in the same session whose ts is within 5 seconds of the first run of the group count as one group (not chained) · returns the size of each group
 export function simultaneousGroups(runs) {
   const bySession = Map.groupBy(runs.filter((r) => r.step !== "review"), (r) => r.session);
   const sizes = [];
@@ -31,7 +31,7 @@ export function simultaneousGroups(runs) {
   return sizes;
 }
 
-// 1 งาน = บรรทัด expect กับ run ที่ตามมาจนถึง expect ถัดไปใน session เดียวกัน (แบบเดียวกับ expectVsActual ใน hook แต่แยกตาม session)
+// 1 job = an expect line and the runs that follow it up to the next expect in the same session (same as expectVsActual in the hook but split by session)
 export function planSegments(runs, expects) {
   const events = [...expects.map((e) => ({ ...e, event: "expect" })), ...runs.map((r) => ({ ...r, event: "run" }))];
   const segments = [];
@@ -82,7 +82,7 @@ function briefRow(runs) {
   return row("ใบสั่งงานครบ", `${(avg / 5).toFixed(2)} (เฉลี่ย ${avg.toFixed(1)} จาก 5 ส่วน)`, counted.length);
 }
 
-// ผลผู้ตรวจ = result ที่ spawned_id ตรงกับ run ขั้น review (collect.mjs เลือกมาให้แล้ว)
+// reviewer result = a result whose spawned_id matches a review-step run (already chosen by collect.mjs)
 function reviewRows(results) {
   const first = results.filter((r) => r.round === 1);
   const empty = results.filter((r) => !r.verdict).length;

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""ค้นข้อมูลออกแบบ (อุตสาหกรรม · พาเลต · ฟอนต์ · look · กฎ UX · กราฟ · landing · stack) ด้วยคำไทยหรืออังกฤษ
+"""Search the design data (industry · palette · font · look · UX rule · chart · landing · stack) with Thai or English words
 
-BM25 เขียนเอง · ตัดคำไทยด้วยพจนานุกรมจากคอลัมน์ keywords ของทุกไฟล์ (เลือกคำยาวสุดก่อน)
-ตัวอักษรไทยที่ไม่อยู่ในพจนานุกรมแตกเป็นคู่ตัวอักษร (bigram) · คำค้นขยายด้วยตารางคำพ้องไทย-อังกฤษ
-คะแนนหรือความครอบคลุมต่ำเกินไป → ตอบว่าไม่พบที่ตรง ไม่เดา · Python stdlib ล้วน
+Hand-written BM25 · Thai words are segmented with a dictionary built from the keywords columns of every file (longest word first)
+Thai characters not in the dictionary split into character pairs (bigrams) · the query is expanded with a Thai-English synonym table
+Score or coverage too low → answers "no match", never guesses · Python stdlib only
 
   python design_search.py "ร้านทองออนไลน์" --domain industry
   python design_search.py "date picker" --domain ux -n 5 --json
@@ -23,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 DATA_DIR = HERE.parent / 'data'
 FIXTURES = HERE / 'fixtures'
 
-# domain → (ไฟล์, คอลัมน์น้ำหนัก 2, คอลัมน์น้ำหนัก 1, คอลัมน์ที่แสดง)
+# domain → (file, weight-2 columns, weight-1 columns, columns shown)
 DOMAINS = {
     'industry': ('industries.csv', ['name_th', 'name_en', 'keywords_th', 'keywords_en'], ['personality'], ['name_th', 'name_en']),
     'palette': ('palettes.csv', ['name_th', 'keywords'], ['notes_th'], ['name_th', 'primary', 'accent']),
@@ -33,7 +33,7 @@ DOMAINS = {
     'chart': ('charts.csv', ['keywords', 'data_shape', 'goal'], ['chart', 'thai_notes'], ['goal', 'chart']),
     'landing': ('landing.csv', ['goal_th', 'keywords'], ['sections', 'cta_th'], ['goal_th', 'sections']),
     'stack': (None, ['topic', 'keywords'], ['rule_th', 'do'], ['topic', 'rule_th']),
-    # ข้อมูลจาก ui-ux-pro-max-skill (MIT · data/upstream/uipro/README.md) · ภาษาอังกฤษ ค้นด้วยคำอังกฤษได้ผลดีกว่า
+    # data from ui-ux-pro-max-skill (MIT · data/upstream/uipro/README.md) · English, so English queries work better
     'style': ('UPSTREAM/styles.csv', ['Style Category', 'Keywords', 'Aliases', 'Best For'], ['AI Prompt Keywords', 'Effects & Animation'],
               ['Style Category', 'Best For', 'Do Not Use For', 'Primary Colors', 'Effects & Animation', 'CSS/Technical Keywords']),
     'product': ('UPSTREAM/ui-reasoning.csv', ['UI_Category', 'Style_Priority'], ['Color_Mood', 'Typography_Mood', 'Recommended_Pattern'],
@@ -50,7 +50,7 @@ DOMAINS = {k: (v[0].replace('UPSTREAM/', 'upstream/uipro/') if v[0] else None, *
 KEYWORD_COLUMNS = {'keywords', 'keywords_th', 'keywords_en', 'name_th', 'topic', 'category', 'goal_th',
                    'data_shape', 'goal', 'thai_style'}
 
-# กลุ่มคำพ้อง ไทย ↔ อังกฤษ · คำในกลุ่มเดียวกันขยายหากัน (น้ำหนักต่ำกว่าคำที่พิมพ์มา)
+# Thai ↔ English synonym groups · words in one group expand each other (with a lower weight than the typed word)
 SYNONYM_GROUPS = [
     'ร้านทอง|ทอง|ทองคำ|gold|jewelry|jewellery', 'เครื่องประดับ|jewelry|jewellery',
     'ร้านกาแฟ|คาเฟ่|กาแฟ|cafe|coffee', 'ร้านอาหาร|อาหาร|restaurant|food', 'เบเกอรี่|ขนม|bakery|dessert',
@@ -82,7 +82,7 @@ SYNONYM_GROUPS = [
 STOPWORDS = set('ที่ และ ของ ใน ให้ เป็น การ แบบ อยาก ได้ มี กับ สำหรับ หรือ ไม่ คือ จะ ก็ ทำ ด้วย แล้ว ซึ่ง โดย '
                 'ความ ผ่าน อยากได้ ต้องการ หน่อย ช่วย the a an of for and or to in on with my our we i is are '
                 'need needs want wants that this'.split())
-# คำไทยทั่วไปที่ใส่พจนานุกรมไว้ให้ตัดโจทย์ได้ถูกที่ (ไม่ได้ใช้ให้คะแนน)
+# common Thai words put in the dictionary so the brief is split in the right places (not used for scoring)
 COMMON_TH = ('เว็บ เว็บไซต์ แอป แอพ ร้าน ขาย ซื้อ ลูกค้า มือถือ ใช้ งาน หน้า ระบบ ออนไลน์ เก่า ใหม่ ปี อายุ คน '
              'โทน ภาษาไทย ไทย บริษัท องค์กร บริการ เมนู ข้อมูล จัดการ ผู้ใช้ วัยรุ่น ครอบครัว').split()
 
@@ -100,7 +100,7 @@ def read_csv(path):
 
 
 def normalize(text):
-    """ตัวพิมพ์เล็ก · ตัดจุดในตัวย่อไทย (พ.ศ. → พศ)"""
+    """Lowercase · drop the dots in Thai abbreviations (พ.ศ. → พศ)"""
     return re.sub(r'(?<=[฀-๿])\.', '', (text or '').lower())
 
 
@@ -109,7 +109,7 @@ def split_values(value):
 
 
 def stem(word):
-    """ตัดพหูพจน์อังกฤษแบบง่าย (contracts → contract · stories → story) ให้คำค้นกับข้อมูลตรงกัน"""
+    """Simple English plural stripping (contracts → contract · stories → story) so the query matches the data"""
     if word in ('news', 'series', 'ios', 'sms', 'kpis'):
         return word
     if len(word) > 4 and word.endswith('ies'):
@@ -120,7 +120,7 @@ def stem(word):
 
 
 class Tokenizer:
-    """ตัดคำไทยด้วยพจนานุกรม (คำยาวสุดก่อน) · ละตินตัดตามตัวอักษร-ตัวเลข"""
+    """Segment Thai with the dictionary (longest word first) · Latin is split by letters and digits"""
 
     def __init__(self, words):
         self.words = {w for w in words if re.search(r'[฀-๿]', w) and len(w) > 1}
@@ -141,7 +141,7 @@ class Tokenizer:
         return None
 
     def split_compound(self, word):
-        """คำประสมที่ประกอบด้วยคำในพจนานุกรมทั้งคำ → คืนคำย่อย (ร้านทอง → ร้าน ทอง)"""
+        """A compound made entirely of dictionary words → return the parts (ร้านทอง → ร้าน ทอง)"""
         parts, i = [], 0
         while i < len(word):
             piece = self.longest_word(word, i, exclude=word)
@@ -152,7 +152,7 @@ class Tokenizer:
         return parts
 
     def thai(self, run):
-        """คืน [(token, เป็นคำในพจนานุกรมไหม)]"""
+        """Return [(token, is it a dictionary word)]"""
         out, unknown, i = [], '', 0
 
         def flush():
@@ -175,7 +175,7 @@ class Tokenizer:
         return out
 
     def tokens(self, text):
-        """คืน [(token, เป็นคำเต็มไหม)] · bigram ไทยเป็นคำไม่เต็ม"""
+        """Return [(token, is it a whole word)] · a Thai bigram is not a whole word"""
         out = []
         for m in TOKEN_RE.finditer(normalize(text)):
             tok = m.group()
@@ -199,7 +199,7 @@ def synonym_map(tokenize_word):
 
 
 class Corpus:
-    """ข้อมูลทุกไฟล์ในโฟลเดอร์ data · สร้างพจนานุกรมไทยร่วมกันครั้งเดียว"""
+    """Every file in the data folder · builds one shared Thai dictionary"""
 
     def __init__(self, data_dir=DATA_DIR):
         self.data_dir = Path(data_dir)
@@ -239,16 +239,16 @@ class Corpus:
 
 def domain_file(domain, stack=None):
     if domain not in DOMAINS:
-        raise SystemExit(f'ไม่รู้จัก domain "{domain}" · ใช้ได้: {", ".join(DOMAINS)}')
+        raise SystemExit(f'Unknown domain "{domain}" · available: {", ".join(DOMAINS)}')
     if domain == 'stack':
         if not stack:
-            raise SystemExit('domain stack ต้องใส่ --stack <ชื่อ> เช่น --stack blazor')
+            raise SystemExit('domain stack needs --stack <name>, e.g. --stack blazor')
         return f'stacks/{stack}.csv'
     return DOMAINS[domain][0]
 
 
 class Index:
-    """BM25 (k1 1.5 · b 0.75) · แถวที่ id ซ้ำ (พาเลต 2 โหมด) รวมเป็นเอกสารเดียว"""
+    """BM25 (k1 1.5 · b 0.75) · rows with the same id (a palette has 2 modes) merge into one document"""
     K1, B = 1.5, 0.75
 
     def __init__(self, corpus, domain, stack=None):
@@ -257,10 +257,10 @@ class Index:
         rows = corpus.rows(domain, stack)
         if not rows and domain == 'stack':
             names = sorted(p.stem for p in (corpus.data_dir / 'stacks').glob('*.csv'))
-            raise SystemExit(f'ไม่มีไฟล์ stack "{stack}" · มี: {", ".join(names) or "(ยังไม่มี)"}')
+            raise SystemExit(f'No stack file "{stack}" · available: {", ".join(names) or "(none yet)"}')
         self.docs = {}
         for n, row in enumerate(rows):
-            if row.get('Status', '').strip().lower() == 'deprecated':  # สไตล์ที่ต้นทางเลิกใช้
+            if row.get('Status', '').strip().lower() == 'deprecated':  # styles the source has deprecated
                 continue
             row.setdefault('id', row.get('Style ID') or row.get('No') or str(n + 1))
             doc = self.docs.setdefault(row['id'], {'rows': [], 'tf': {}})
@@ -282,7 +282,7 @@ class Index:
         return math.log(1 + (n - df + 0.5) / (df + 0.5)) if df else 0.0
 
     def query_terms(self, query):
-        """คืน [(concept, {token: น้ำหนัก})] · 1 concept = 1 คำที่พิมพ์มา + คำพ้อง"""
+        """Return [(concept, {token: weight})] · 1 concept = 1 typed word + its synonyms"""
         concepts = []
         for tok, whole in self.corpus.tokenizer.tokens(query):
             terms = {tok: 1.0 if whole else BIGRAM_WEIGHT}
@@ -298,7 +298,7 @@ class Index:
         for tok, terms in concepts:
             best_idf = max(self.idf(t) for t in terms)
             if best_idf == 0:
-                continue  # คำนี้ไม่มีในข้อมูลเลย ไม่นับเข้าความครอบคลุม
+                continue  # this word is nowhere in the data, so it does not count toward coverage
             concept_weight = best_idf * max(terms.values())
             possible += concept_weight
             hit = 0.0
@@ -312,7 +312,7 @@ class Index:
         return total, (covered / possible if possible else 0.0)
 
     def search(self, query, n=3, min_coverage=None):
-        """min_coverage ต่ำกว่าค่าตั้งต้นใช้ได้เมื่อคำค้นยาวและต้องการหลายผล (ตัวร่างหากฎ UX จากโจทย์ทั้งย่อหน้า)"""
+        """min_coverage below the default is allowed when the query is long and many results are wanted (the drafter finds UX rules from a whole paragraph of brief)"""
         floor = ABSTAIN_COVERAGE if min_coverage is None else min_coverage
         concepts = self.query_terms(query)
         results = []
@@ -329,18 +329,18 @@ def has_thai(text):
     return bool(re.search(r'[฀-๿]', text))
 
 
-PALETTE_BANNER = 'คลังสีสำรอง · เทรนด์สีเปลี่ยนเร็ว ค้นสดตาม design-references ของ superuser ก่อน แล้วใช้คลังนี้เมื่อค้นสดไม่ได้'
+PALETTE_BANNER = 'Backup palette store · color trends change fast, so search live with the superuser design-references first and use this store only when live search is not possible'
 
 
 def print_results(domain, query, results, show):
     if domain == 'palette':
         print(PALETTE_BANNER)
     if not results:
-        print(f'ไม่พบที่ตรงกับ "{query}" ใน {domain} · ลองคำอื่น 2–5 คำ (ไทยหรืออังกฤษ) หรือเปลี่ยน domain · ห้ามแต่งผลเอง')
+        print(f'No match for "{query}" in {domain} · try other words (2–5 words, Thai or English) or another domain · do not invent a result')
         return
     for rank, r in enumerate(results, 1):
         detail = ' · '.join(r['row'].get(c, '') for c in show if r['row'].get(c))
-        print(f'{rank}. {r["id"]}  (คะแนน {r["score"]} · ครอบคลุม {int(r["coverage"] * 100)} %)  {detail}')
+        print(f'{rank}. {r["id"]}  (score {r["score"]} · coverage {int(r["coverage"] * 100)} %)  {detail}')
 
 
 def run_eval(corpus, path):
@@ -355,12 +355,12 @@ def run_eval(corpus, path):
             g[0] += hit
             g[1] += 1
         if not hit:
-            misses.append(f'  [{case["split"]}] {case["domain"]} "{case["query"]}" คาด {case["expect_ids"]} ได้ {ids or "ไม่พบ"}')
+            misses.append(f'  [{case["split"]}] {case["domain"]} "{case["query"]}" expected {case["expect_ids"]} got {ids or "none"}')
     for key in sorted(groups):
         ok, total = groups[key]
         print(f'{key:<18} {ok}/{total} = {ok / total * 100:.1f} %')
     if misses:
-        print('ไม่ติด 3 อันดับแรก:')
+        print('Not in the top 3:')
         print('\n'.join(misses))
     holdout = groups.get('holdout', [0, 1])
     return holdout[0] / holdout[1]
@@ -375,39 +375,39 @@ def self_test():
         checks.append((name, ok))
 
     words = [t for t, _ in tok.tokens('ร้านกาแฟมินิมอล')]
-    check('ตัดคำไทยติดกัน ร้านกาแฟ + มินิมอล', 'ร้านกาแฟ' in words and 'มินิมอล' in words)
-    check('คำประสมแตกคำย่อย ร้านทอง → ทอง', 'ทอง' in [t for t, _ in tok.tokens('ร้านทอง')])
-    check('ไม่ตัดกลางพยางค์ (ท่องเที่ยว ไม่ได้คำว่า ทอง)', 'ทอง' not in [t for t, _ in tok.tokens('ท่องเที่ยว')])
-    check('ละตินมีขีด e-commerce → ecommerce', 'ecommerce' in [t for t, _ in tok.tokens('E-commerce')])
+    check('segments run-together Thai: ร้านกาแฟ + มินิมอล', 'ร้านกาแฟ' in words and 'มินิมอล' in words)
+    check('a compound splits into parts: ร้านทอง → ทอง', 'ทอง' in [t for t, _ in tok.tokens('ร้านทอง')])
+    check('does not cut mid-syllable (ท่องเที่ยว does not yield ทอง)', 'ทอง' not in [t for t, _ in tok.tokens('ท่องเที่ยว')])
+    check('Latin with a hyphen: e-commerce → ecommerce', 'ecommerce' in [t for t, _ in tok.tokens('E-commerce')])
 
     def top(domain, q, stack=None):
         res = corpus.search(domain, q, 3, stack)
         return res[0]['id'] if res else None
 
-    check('ไทยหาอุตสาหกรรม', top('industry', 'เว็บขายทองรูปพรรณ ร้านเก่าในเยาวราช') == 'gold-shop')
-    check('อังกฤษหาแถวไทยผ่านคำพ้อง', top('industry', 'coffee shop website') == 'coffee-shop')
+    check('Thai query finds an industry', top('industry', 'เว็บขายทองรูปพรรณ ร้านเก่าในเยาวราช') == 'gold-shop')
+    check('English query finds a Thai row through synonyms', top('industry', 'coffee shop website') == 'coffee-shop')
     check('อังกฤษ dentist → dental-clinic', top('industry', 'dentist booking site') == 'dental-clinic')
-    check('ไทยหากฎ UX พ.ศ.', top('ux', 'ช่องวันที่ปีพ.ศ.') == 'th-date-be')
-    check('อังกฤษหากฎ UX ปุ่ม', top('ux', 'touch target size for elderly') == 'touch-target')
-    check('พาเลต 2 โหมดรวมเป็น 1 ผล', len([r for r in corpus.search('palette', 'gold', 5) if r['id'] == 'gold-ink']) == 1)
+    check('Thai query finds the UX rule for พ.ศ.', top('ux', 'ช่องวันที่ปีพ.ศ.') == 'th-date-be')
+    check('English query finds the UX rule for buttons', top('ux', 'touch target size for elderly') == 'touch-target')
+    check('a 2-mode palette merges into 1 result', len([r for r in corpus.search('palette', 'gold', 5) if r['id'] == 'gold-ink']) == 1)
     check('stack blazor', top('stack', 'ฟอร์ม validation', 'blazor') == 'blazor-form')
-    check('กราฟแนวโน้ม', top('chart', 'ยอดขายรายเดือน แนวโน้ม') == 'trend-line')
-    check('ไม่พบ → งดตอบ (อังกฤษมั่ว)', corpus.search('industry', 'quantum zebra spaceship', 3) == [])
-    check('ไม่พบ → งดตอบ (ไทยมั่ว)', corpus.search('industry', 'ภูเขาไฟระเบิดกลางทะเลสาบ', 3) == [])
-    real = Corpus(DATA_DIR)  # ข้อมูลต้นทาง uipro ไม่อยู่ใน fixtures · ตรวจกับไฟล์จริง
+    check('trend chart', top('chart', 'ยอดขายรายเดือน แนวโน้ม') == 'trend-line')
+    check('no match → abstains (English nonsense)', corpus.search('industry', 'quantum zebra spaceship', 3) == [])
+    check('no match → abstains (Thai nonsense)', corpus.search('industry', 'ภูเขาไฟระเบิดกลางทะเลสาบ', 3) == [])
+    real = Corpus(DATA_DIR)  # the uipro source data is not in the fixtures · check against the real files
 
     def top_real(domain, q):
         res = real.search(domain, q, 3)
         return res[0]['id'] if res else None
     check('uipro style glass → glassmorphism', top_real('style', 'glass frosted blur') == 'glassmorphism')
-    check('uipro style ข้ามที่ต้นทางเลิกใช้', all(r['rows'][0].get('Status', '').lower() != 'deprecated'
+    check('uipro style skips what the source deprecated', all(r['rows'][0].get('Status', '').lower() != 'deprecated'
                                                for r in real.search('style', 'minimal clean', 20)))
-    check('uipro slide-strategy ไทยผ่านคำพ้อง สไลด์ขอทุน', top_real('slide-strategy', 'สไลด์ขอทุนนักลงทุน') is not None)
+    check('uipro slide-strategy: Thai query through synonyms (สไลด์ขอทุน)', top_real('slide-strategy', 'สไลด์ขอทุนนักลงทุน') is not None)
     check('uipro motion scroll reveal', top_real('motion', 'scroll reveal') is not None)
     failed = [n for n, ok in checks if not ok]
     for name, ok in checks:
-        print(('ผ่าน     ' if ok else 'ไม่ผ่าน  ') + name)
-    print(f'self-test: {len(checks) - len(failed)}/{len(checks)} ผ่าน')
+        print(('pass     ' if ok else 'FAIL     ') + name)
+    print(f'self-test: {len(checks) - len(failed)}/{len(checks)} passed')
     return not failed
 
 
@@ -418,7 +418,7 @@ def main():
     ap.add_argument('--stack')
     ap.add_argument('-n', type=int, default=3)
     ap.add_argument('--json', action='store_true')
-    ap.add_argument('--data', default=str(DATA_DIR), help='โฟลเดอร์ข้อมูล (ค่าตั้งต้น ../data)')
+    ap.add_argument('--data', default=str(DATA_DIR), help='data folder (default ../data)')
     ap.add_argument('--eval', metavar='CASES_JSON')
     ap.add_argument('--self-test', action='store_true')
     args = ap.parse_args()
@@ -431,7 +431,7 @@ def main():
         run_eval(corpus, args.eval)
         return
     if not args.query:
-        ap.error('ใส่คำค้น หรือ --eval หรือ --self-test')
+        ap.error('give a query, or --eval, or --self-test')
     results = corpus.search(args.domain, args.query, args.n, args.stack)
     if args.json:
         print(json.dumps([{k: r[k] for k in ('id', 'score', 'coverage', 'rows')} for r in results],

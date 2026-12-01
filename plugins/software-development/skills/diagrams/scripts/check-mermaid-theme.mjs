@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * check-mermaid-theme.mjs — ทุกบล็อก ```mermaid ต้องขึ้นต้นด้วยบรรทัดธีม %%{init
+ * check-mermaid-theme.mjs — every ```mermaid block must start with the theme line %%{init
  *
- * ใช้:
- *   node check-mermaid-theme.mjs docs                 ไล่ทุกไฟล์ .md ในโฟลเดอร์ (ข้าม node_modules · .git · _to_delete)
+ * Usage:
+ *   node check-mermaid-theme.mjs docs                 scans every .md file in the folder (skips node_modules · .git · _to_delete)
  *   node check-mermaid-theme.mjs docs/srs.md README.md
- *   node check-mermaid-theme.mjs --self-test          พิสูจน์ว่าตัวตรวจยังจับได้
+ *   node check-mermaid-theme.mjs --self-test          proves the checker still catches problems
  *
- * exit 0 = ทุกบล็อกมีธีม · exit 1 = พบบล็อกที่ไม่มี (บอก ไฟล์:บรรทัด) หรือไม่พบบล็อก mermaid เลย
- * ไม่ใช้ dependency ภายนอก
+ * exit 0 = every block has the theme · exit 1 = a block without it was found (reports file:line) or no mermaid block was found at all
+ * No external dependency
  */
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -16,7 +16,7 @@ import { join, relative } from 'node:path';
 
 const SKIP = new Set(['node_modules', '.git', '_to_delete', 'dist']);
 
-/** คืนรายการ { line, first } ของบล็อกที่บรรทัดแรก (ไม่นับบรรทัดว่าง) ไม่ใช่ %%{init */
+/** Returns a list of { line, first } for blocks whose first line (blank lines not counted) is not %%{init */
 export function findBadBlocks(text) {
   const lines = text.split(/\r?\n/);
   const bad = [];
@@ -28,7 +28,7 @@ export function findBadBlocks(text) {
     while (j < lines.length && lines[j].trim() === '') j++;
     const first = (lines[j] ?? '').trim();
     if (!first.startsWith('%%{init')) bad.push({ line: i + 1, first: first.slice(0, 40) });
-    while (j < lines.length && !/^\s*(```|~~~)\s*$/.test(lines[j])) j++;   // ข้ามไปท้ายบล็อก
+    while (j < lines.length && !/^\s*(```|~~~)\s*$/.test(lines[j])) j++;   // skip to the end of the block
     i = j;
   }
   return { blocks, bad };
@@ -41,17 +41,17 @@ function walk(p) {
 
 function selfTest() {
   const good = '```mermaid\n%%{init: {"theme":"base"}}%%\nflowchart LR\n  A --> B\n```\n';
-  const bad = 'ข้อความ\n\n```mermaid\nflowchart LR\n  A --> B\n```\n';
+  const bad = 'text\n\n```mermaid\nflowchart LR\n  A --> B\n```\n';
   const blank = '```mermaid\n\n%%{init: {}}%%\nsequenceDiagram\n```\n';
   const cases = [
-    ['บล็อกมีธีมผ่าน', findBadBlocks(good).bad.length === 0],
-    ['บล็อกไม่มีธีมถูกจับที่บรรทัด 3', findBadBlocks(bad).bad[0]?.line === 3],
-    ['บรรทัดว่างก่อน %%{init ยังนับว่ามีธีม', findBadBlocks(blank).bad.length === 0],
-    ['นับบล็อกได้ 2 จาก 2', findBadBlocks(good + bad).blocks === 2],
+    ['a block with the theme passes', findBadBlocks(good).bad.length === 0],
+    ['a block without the theme is caught at line 3', findBadBlocks(bad).bad[0]?.line === 3],
+    ['a blank line before %%{init still counts as having the theme', findBadBlocks(blank).bad.length === 0],
+    ['counts 2 of 2 blocks', findBadBlocks(good + bad).blocks === 2],
   ];
   for (const [name, ok] of cases) console.log(`${ok ? '✓' : '✗'} ${name}`);
   const fail = cases.filter((c) => !c[1]).length;
-  console.log(fail ? `✗ self-test ไม่ผ่าน ${fail}/${cases.length}` : `✓ self-test ผ่าน ${cases.length}/${cases.length}`);
+  console.log(fail ? `✗ self-test FAIL ${fail}/${cases.length}` : `✓ self-test PASS ${cases.length}/${cases.length}`);
   process.exit(fail ? 1 : 0);
 }
 
@@ -65,19 +65,19 @@ if (!args.length || args.includes('--help')) {
 let total = 0;
 const errors = [];
 for (const a of args) {
-  if (!existsSync(a)) { console.error('ไม่พบ: ' + a); process.exit(1); }
+  if (!existsSync(a)) { console.error('not found: ' + a); process.exit(1); }
   for (const file of walk(a)) {
     const { blocks, bad } = findBadBlocks(readFileSync(file, 'utf8'));
     total += blocks;
-    for (const b of bad) errors.push(`${relative(process.cwd(), file)}:${b.line} ไม่มีบรรทัดธีม %%{init — บรรทัดแรกคือ "${b.first}"`);
+    for (const b of bad) errors.push(`${relative(process.cwd(), file)}:${b.line} missing the theme line %%{init — the first line is "${b.first}"`);
   }
 }
 
-// ตรวจศูนย์รายการ = path ผิด ไม่ใช่ผ่าน
-if (total === 0) { console.error('✗ ไม่พบบล็อก mermaid เลย — path ถูกไหม'); process.exit(1); }
+// checking zero items = a wrong path, not a pass
+if (total === 0) { console.error('✗ no mermaid block found — is the path right?'); process.exit(1); }
 if (errors.length) {
-  console.error(`✗ ไม่ผ่าน — ${errors.length} จาก ${total} บล็อกไม่มีธีม (บรรทัดธีมอยู่ใน software-diagrams/assets/mermaid-theme.md)`);
+  console.error(`✗ FAIL — ${errors.length} of ${total} blocks have no theme (the theme line is in software-diagrams/assets/mermaid-theme.md)`);
   for (const e of errors) console.error('  ✗ ' + e);
   process.exit(1);
 }
-console.log(`✓ ผ่าน — ${total} บล็อก mermaid มีบรรทัดธีมครบ`);
+console.log(`✓ PASS — all ${total} mermaid blocks have the theme line`);

@@ -1,13 +1,13 @@
-"""pptx_to_html.py — แปลง .pptx เป็นเด็ค .html ไฟล์เดียว ที่ทุกชิ้นเลื่อนเข้ามาทีละกลุ่ม
+"""pptx_to_html.py — converts a .pptx into a single .html deck where every element slides in group by group
 
-    python pptx_to_html.py deck.pptx -o deck.html --accent E4572E --title "ชื่อเด็ค"
+    python pptx_to_html.py deck.pptx -o deck.html --accent E4572E --title "Deck title"
 
-ได้: ไฟล์เดียว (รูปฝังในไฟล์) · ตำแหน่งตรงกับ PowerPoint · โน้ตผู้พูดจาก notes · สารบัญจาก section
-animation ใส่ให้เอง (หัวข้อพุ่งจากซ้าย · ข้อความลอยขึ้น · กล่องเด้ง · เส้นลากตามทิศ · ตารางขึ้นทีละแถว · กราฟแท่งโต · ตัวเลขใหญ่นับขึ้น)
-animation แบบ "On Click" ใน PowerPoint กลายเป็นขั้นในหน้า (→ เปิดทีละขั้นก่อนไปหน้าถัดไป)
-ของที่แปลงไม่ได้ (SmartArt · วิดีโอ · กราฟบางชนิด · รูปทรงแปลก) ขึ้นเป็นกล่องลายเตือน และพิมพ์รายการใน stdout
-    python pptx_to_html.py --self-test     # แปลง .pptx ตัวอย่าง 3 หน้า แล้วนับหน้า ขั้น ข้อความในไฟล์ .html
-ต้องมี python-pptx
+You get: one file (images embedded) · positions match PowerPoint · speaker notes from notes · table of contents from sections
+Animation is added automatically (title flies in from the left · text floats up · boxes pop · lines draw along their direction · tables appear row by row · bars grow · big numbers count up)
+"On Click" animation in PowerPoint becomes a step inside the slide (→ reveal step by step before moving to the next slide)
+Things that cannot be converted (SmartArt · video · some chart types · unusual shapes) show as a hatched warning box and are listed on stdout
+    python pptx_to_html.py --self-test     # convert a 3-slide sample .pptx, then count slides, steps and text in the .html file
+Needs python-pptx
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def esc(s: str) -> str:
 class Deck:
     def __init__(self, path: Path):
         self.prs = Presentation(str(path))
-        self.k = 1920 / self.prs.slide_width            # px ต่อ EMU · กว้าง 1920 เสมอ
+        self.k = 1920 / self.prs.slide_width            # px per EMU · always 1920 wide
         self.W, self.H = 1920, round(self.prs.slide_height * self.k)
         theme = self._theme()
         self.scheme = {}
@@ -72,7 +72,7 @@ class Deck:
 
     # ---------------------------------------------------------------- colour
     def color(self, holder) -> str | None:
-        """holder = element ที่มี a:solidFill (หรือเป็น solidFill เอง) · คืน '#RRGGBB'"""
+        """holder = an element that has a:solidFill (or is the solidFill itself) · returns '#RRGGBB'"""
         if holder is None:
             return None
         fill = holder if etree.QName(holder).localname == "solidFill" else q(holder, "a:solidFill")
@@ -99,10 +99,10 @@ class Deck:
             l = l * (int(mod.get("val")) / 100000 if mod is not None else 1) + (int(off.get("val")) / 100000 if off is not None else 0)
             r, g, b = colorsys.hls_to_rgb(h, min(1, max(0, l)), s)
         tint, shade = c.find("a:tint", NS), c.find("a:shade", NS)
-        if tint is not None:                              # ผสมขาว: ยิ่งค่าน้อยยิ่งอ่อน
+        if tint is not None:                              # mix with white: the smaller the value, the lighter
             t = int(tint.get("val")) / 100000
             r, g, b = (x * t + (1 - t) for x in (r, g, b))
-        if shade is not None:                             # ผสมดำ
+        if shade is not None:                             # mix with black
             t = int(shade.get("val")) / 100000
             r, g, b = (x * t for x in (r, g, b))
         out = "#%02X%02X%02X" % (round(r * 255), round(g * 255), round(b * 255))
@@ -114,12 +114,12 @@ class Deck:
 
 # ---------------------------------------------------------------- text
 def is_title(shape) -> bool:
-    """ชื่อเรื่องจริง (TITLE · CENTER_TITLE) · SUBTITLE ไม่นับ"""
+    """The real title (TITLE · CENTER_TITLE) · SUBTITLE does not count"""
     return shape.is_placeholder and str(shape.placeholder_format.type).split(" ")[0] in ("TITLE", "CENTER_TITLE")
 
 
 def layout_placeholders(shape, slide):
-    """placeholder ของ layout และ master ที่ shape นี้รับค่ามา"""
+    """The layout and master placeholders this shape inherits from"""
     if not shape.is_placeholder:
         return []
     idx, typ = shape.placeholder_format.idx, shape.placeholder_format.type
@@ -133,8 +133,8 @@ def layout_placeholders(shape, slide):
 
 
 def inherited(deck, shape, slide, lvl: int, attr: str, sub: str = "/a:defRPr"):
-    """หาค่าที่ไม่ได้ตั้งไว้ตรง ๆ ตามลำดับที่ PowerPoint ใช้: lstStyle ของ shape → placeholder ของ layout → master → txStyles
-    sub="/a:defRPr" = ค่าตัวอักษร (sz · b · i · fill) · sub="" = ค่าย่อหน้า (algn)"""
+    """Find a value that is not set directly, in the order PowerPoint uses: the shape's lstStyle → layout placeholder → master → txStyles
+    sub="/a:defRPr" = font values (sz · b · i · fill) · sub="" = paragraph values (algn)"""
     tag = f"a:lvl{lvl + 1}pPr"
     chain = [q(shape._element, f".//a:lstStyle/{tag}{sub}")]
     chain += [q(ph._element, f".//a:lstStyle/{tag}{sub}") for ph in layout_placeholders(shape, slide)]
@@ -162,7 +162,7 @@ def run_css(deck, shape, slide, para, rpr, scale, fallback=None):
     css = []
     sz = get("sz")
     size = (int(sz.get("sz")) / 100 if sz is not None else 18) * scale
-    css.append(f"font-size:{size * 2:.1f}px")                 # 1 pt = 2 px บนเวที 1920 (13.33 นิ้ว)
+    css.append(f"font-size:{size * 2:.1f}px")                 # 1 pt = 2 px on the 1920 stage (13.33 inches)
     b = get("b")
     if b is not None and b.get("b") in ("1", "true"):
         css.append("font-weight:700")
@@ -200,7 +200,7 @@ def text_html(deck, shape, slide) -> str:
         return ""
     bpr = q(body, "a:bodyPr")
     if bpr.get("vert", "horz") != "horz":
-        warnings.append("ข้อความแนวตั้ง (แสดงเป็นแนวนอน)")
+        warnings.append("vertical text (shown horizontally)")
     auto = q(bpr, "a:normAutofit")
     scale = int(auto.get("fontScale", 100000)) / 100000 if auto is not None else 1
     ins = [deck.px(int(bpr.get(k, d))) for k, d in (("tIns", 45720), ("rIns", 91440), ("bIns", 45720), ("lIns", 91440))]
@@ -209,7 +209,7 @@ def text_html(deck, shape, slide) -> str:
     anchor = {"ctr": "center", "b": "flex-end"}.get(anchor_val, "flex-start")
     nvsp = q(shape._element, ".//p:cNvSpPr")
     textbox = nvsp is not None and nvsp.get("txBox") == "1"
-    # ข้อความใน autoshape ที่ไม่ได้ตั้งแนวไว้ PowerPoint จัดกลาง · กล่องข้อความชิดซ้าย
+    # text in an autoshape with no alignment set: PowerPoint centres it · a text box aligns left
     default_algn = "ctr" if not shape.is_placeholder and not textbox and etree.QName(shape._element).localname == "sp" else None
     wrap = "white-space:nowrap;" if bpr.get("wrap") == "none" else ""
     out = []
@@ -217,7 +217,7 @@ def text_html(deck, shape, slide) -> str:
         ppr = q(para, "a:pPr")
         style = []
         algn = ppr.get("algn") if ppr is not None else None
-        if algn is None and default_algn:                     # autoshape: otherStyle ของ master ไม่มีผลกับแนว
+        if algn is None and default_algn:                     # autoshape: the master's otherStyle has no effect on alignment
             lst = q(shape._element, f".//a:lstStyle/a:lvl{int(ppr.get('lvl', 0)) + 1 if ppr is not None else 1}pPr")
             algn = lst.get("algn") if lst is not None and lst.get("algn") else default_algn
         if algn is None:
@@ -229,7 +229,7 @@ def text_html(deck, shape, slide) -> str:
             pts, pct = q(ppr, f"{tag}/a:spcPts"), q(ppr, f"{tag}/a:spcPct")
             if pts is not None:
                 style.append(f"{prop}:{int(pts.get('val')) / 100 * 2:.1f}px")
-            elif pct is not None:                              # % ของขนาดตัวอักษร
+            elif pct is not None:                              # % of the font size
                 style.append(f"{prop}:{int(pct.get('val')) / 100000:.2f}em")
         ln, ln_pts = q(ppr, "a:lnSpc/a:spcPct"), q(ppr, "a:lnSpc/a:spcPts")
         if ln is not None:
@@ -256,7 +256,7 @@ def text_html(deck, shape, slide) -> str:
             css, size = run_css(deck, shape, slide, para, q(para, "a:endParaRPr"), scale)
             biggest = size
             spans.append(f'<span style="{css}">&#8203;</span>')
-        # ความสูงบรรทัดตามตัวที่ใหญ่สุดในย่อหน้า แบบ PowerPoint (ไม่ใช่ 36px ของกล่อง)
+        # line height follows the largest character in the paragraph, as PowerPoint does (not the box's 36px)
         style.insert(0, f"font-size:{biggest * 2:.1f}px")
         out.append(f'<p style="{";".join(style)}">{bullet}{"".join(spans)}</p>')
     pad = " ".join(f"{v}px" for v in ins)
@@ -269,7 +269,7 @@ def geometry(deck, el, off, shape=None):
     if xfrm is None:
         xfrm = q(el, "p:xfrm")
     if xfrm is None:
-        if shape is not None and shape.is_placeholder and shape.width:   # ตำแหน่งรับมาจาก layout
+        if shape is not None and shape.is_placeholder and shape.width:   # position inherited from the layout
             x, y = off(shape.left, shape.top)
             return {"x": deck.px(x), "y": deck.px(y), "w": deck.px(shape.width * off.sx), "h": deck.px(shape.height * off.sy),
                     "rot": 0, "fh": False, "fv": False}
@@ -282,7 +282,7 @@ def geometry(deck, el, off, shape=None):
 
 
 class Offset:
-    """แปลงพิกัดลูกในกลุ่ม (ซ้อนกันได้) เป็นพิกัดสไลด์"""
+    """Convert child coordinates inside a group (nesting allowed) to slide coordinates"""
     def __init__(self, parent=None, grp=None):
         self.parent, self.fx, self.fy = parent, 1.0, 1.0
         if grp is not None:
@@ -309,7 +309,7 @@ def box_style(g, extra=""):
 
 
 def paint(deck, el):
-    """(สีพื้น, สีเส้น, ความหนาเส้น px) · ไม่ได้ตั้งไว้ใน spPr → ใช้ p:style ของ shape (fillRef · lnRef) แบบที่ PowerPoint ทำ"""
+    """(fill colour, line colour, line width px) · if not set in spPr → use the shape's p:style (fillRef · lnRef) as PowerPoint does"""
     sppr, style = q(el, "p:spPr"), q(el, "p:style")
     declared = any(q(sppr, t) is not None for t in ("a:solidFill", "a:noFill", "a:gradFill", "a:blipFill", "a:pattFill"))
     fill = deck.color(q(sppr, "a:solidFill"))
@@ -402,7 +402,7 @@ def table_html(deck, shape, slide, g, k):
     tbl = q(shape._element, ".//a:tbl")
     cols = [deck.px(int(c.get("w"))) for c in tbl.findall("a:tblGrid/a:gridCol", NS)]
     tpr = q(tbl, "a:tblPr")
-    styled = q(tpr, "a:tableStyleId") is not None             # สไตล์ตารางของ PowerPoint → ประมาณด้วย accent1: หัวเข้ม · แถวสลับอ่อน
+    styled = q(tpr, "a:tableStyleId") is not None             # PowerPoint table style → approximated with accent1: dark header · light alternating rows
     acc = "#" + deck.scheme.get("accent1", "4472C4")
     rows = []
     for ri, tr in enumerate(tbl.findall("a:tr", NS)):
@@ -447,7 +447,7 @@ def table_html(deck, shape, slide, g, k):
 
 
 def nice_axis(vmax: float) -> tuple[float, float]:
-    """ค่าสูงสุดและระยะขีดที่เป็นเลขกลม (1 · 2 · 2.5 · 5 × 10^n) ประมาณ 5 ขีด"""
+    """A round maximum and tick step (1 · 2 · 2.5 · 5 × 10^n), about 5 ticks"""
     raw = max(vmax, 1e-9) / 5
     mag = 10 ** math.floor(math.log10(raw))
     step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw)
@@ -457,7 +457,7 @@ def nice_axis(vmax: float) -> tuple[float, float]:
 def chart_html(deck, shape, g, k):
     try:
         return _chart_html(deck, shape, g, k)
-    except Exception as exc:                              # noqa: BLE001 — กราฟเดียวพังต้องไม่ทำให้ทั้งเด็คพัง
+    except Exception as exc:                              # noqa: BLE001 — one broken chart must not break the whole deck
         return unsupported(g, k, f"กราฟ ({exc.__class__.__name__}: {exc})"[:80])
 
 
@@ -466,13 +466,13 @@ def _chart_html(deck, shape, g, k):
         ch = shape.chart
         plot = ch.plots[0]
         if len(ch.plots) > 1:
-            warnings.append("กราฟ combo (แสดงแค่ชนิดแรก)")
+            warnings.append("combo chart (only the first type is shown)")
         kind = str(ch.chart_type).split(".")[-1].split(" ")[0]
         cats = [str(c) for c in plot.categories]
         series = [(s.name, [v or 0 for v in s.values]) for s in plot.series]
         labels = plot.has_data_labels
         fmt = plot.data_labels.number_format if labels and not plot.data_labels.number_format_is_linked else ""
-    except Exception as exc:                              # noqa: BLE001 — กราฟที่อ่านไม่ได้ไม่ควรทำให้ทั้งเด็คพัง
+    except Exception as exc:                              # noqa: BLE001 — an unreadable chart should not break the whole deck
         try:
             kind = str(shape.chart.chart_type).split(" ")[0]
         except Exception:                                 # noqa: BLE001
@@ -481,7 +481,7 @@ def _chart_html(deck, shape, g, k):
     pal = [deck.color(q(s._element, "c:spPr")) or "#%s" % deck.scheme.get(f"accent{j + 1}", "4472C4")
            for j, s in enumerate(plot.series)]
     W, H = g["w"], g["h"]
-    # ขนาดตัวอักษรของแต่ละส่วนตามที่ตั้งในกราฟ (pt × 2 = px) · ไม่ตั้ง = ขนาดทั้งกราฟ หรือ 16px
+    # font size of each part as set in the chart (pt × 2 = px) · not set = the whole chart's size, or 16px
     cx = etree.fromstring(ch.part.blob)
     def fsz(part):
         el = cx.find(f".//c:{part}//a:defRPr[@sz]", NS)
@@ -491,7 +491,7 @@ def _chart_html(deck, shape, g, k):
     title = ch.chart_title.text_frame.text if ch.has_title and ch.chart_title.has_text_frame else ""
     top, bottom, left, right = (48 if title else 12), 70, 56, 12
     vmax, step = nice_axis(max([max(v) for _, v in series if v] + [0]) or 1)
-    try:                                                  # ค่าที่ตั้งไว้บนแกนใน PowerPoint ชนะค่าที่คำนวณ
+    try:                                                  # a value set on the axis in PowerPoint wins over the computed one
         ax = ch.value_axis
         vmax = ax.maximum_scale or vmax
         step = ax.major_unit or (nice_axis(vmax)[1] if ax.maximum_scale else step)
@@ -515,7 +515,7 @@ def _chart_html(deck, shape, g, k):
         horiz = kind.startswith("BAR")
         n, m = len(cats), len(series)
         stacked = "STACKED" in kind
-        if stacked:                                       # ซ้อนกัน: แกนตามผลรวมต่อหมวด · 100% = แปลงเป็นร้อยละก่อน
+        if stacked:                                       # stacked: axis follows the total per category · 100% = convert to percent first
             if kind.endswith("100"):
                 sums = [sum(v[ci] for _, v in series if ci < len(v)) or 1 for ci in range(n)]
                 series = [(nm, [x / sums[ci] * 100 for ci, x in enumerate(v)]) for nm, v in series]
@@ -523,7 +523,7 @@ def _chart_html(deck, shape, g, k):
             if kind.endswith("100"):
                 vmax, step = 100, 20
         base = [0.0] * n
-        try:                                              # กราฟแท่งนอน: PowerPoint วางหมวดแรกไว้ล่างสุด เว้นแต่กลับแกน
+        try:                                              # horizontal bar chart: PowerPoint puts the first category at the bottom unless the axis is reversed
             flip = horiz and not ch.category_axis.reverse_order
         except (ValueError, AttributeError):
             flip = horiz
@@ -577,7 +577,7 @@ def _chart_html(deck, shape, g, k):
         pts = plot.series[0].points
         cols = [deck.color(q(pts[j].format._element, "c:spPr")) if j < len(pts) else None for j in range(len(vals))]
         cols = [c or "#%s" % deck.scheme.get(f"accent{j % 6 + 1}", "4472C4") for j, c in enumerate(cols)]
-        svg = svg[:1 + bool(title)]                      # ทิ้ง legend ชื่อ series · pie ใช้ชื่อหมวดแทน
+        svg = svg[:1 + bool(title)]                      # drop the series-name legend · pie uses category names instead
         cx, cy, r = W / 2, top + ph / 2 + 10, min(pw, ph) / 2
         total, a0 = sum(vals) or 1, -math.pi / 2
         for j, v in enumerate(vals):
@@ -651,7 +651,7 @@ def shape_html(deck, slide, part, shape, el, off, k, anim_title):
         elif prst in ("rect", "roundRect", "ellipse", "donut", "snip1Rect", "round2SameRect", "flowChartProcess", "flowChartAlternateProcess"):
             out.append(f'<div data-a="box" class="s b {prst}" style="--k:{k};{box_style(g, ";" + ";".join(looks))}"></div>')
         else:
-            warnings.append(f"รูปทรง {prst} (วาดเป็นสี่เหลี่ยม)")
+            warnings.append(f"shape {prst} (drawn as a rectangle)")
             out.append(f'<div data-a="box" class="s b {prst}" style="--k:{k};{box_style(g, ";" + ";".join(looks))}"></div>')
     txt = text_html(deck, shape, slide)
     if txt and re.sub(r"<[^>]+>|&#8203;", "", txt).strip():
@@ -663,7 +663,7 @@ def shape_html(deck, slide, part, shape, el, off, k, anim_title):
 
 # ---------------------------------------------------------------- slide
 def click_steps(slide) -> dict[str, int]:
-    """spid → ขั้นที่ (1, 2, …) จาก animation แบบ On Click ใน mainSeq"""
+    """spid → step number (1, 2, …) from the On Click animation in mainSeq"""
     seq = slide._element.find(".//p:timing//p:cTn[@nodeType='mainSeq']", NS)
     steps = {}
     if seq is None:
@@ -680,7 +680,7 @@ def spid(el) -> str:
 
 
 def flatten(shapes, off, groups=()):
-    """ทุก shape ในสไลด์ รวมลูกในกลุ่ม · groups = id ของกลุ่มที่ครอบอยู่ (ขั้นของกลุ่มใช้กับลูกด้วย)"""
+    """Every shape on the slide, including children in groups · groups = ids of the enclosing groups (a group's step applies to its children too)"""
     for sh in shapes:
         if sh.shape_type is not None and str(sh.shape_type).startswith("GROUP"):
             yield from flatten(sh.shapes, Offset(off, sh._element), groups + (spid(sh._element),))
@@ -689,7 +689,7 @@ def flatten(shapes, off, groups=()):
 
 
 def stagger(items):
-    """--k ตามลำดับการอ่าน: แถวละ 1 จังหวะ (บนลงล่าง) · ชิ้นในแถวเดียวกันเข้าพร้อมกัน"""
+    """--k in reading order: 1 beat per row (top to bottom) · pieces in the same row enter together"""
     rows, ks = [], []
     for g in items:
         if g is None:
@@ -787,11 +787,11 @@ def self_test() -> int:
         h = out.read_text(encoding="utf-8")
     steps = sorted(re.findall(r'data-step="(\d+)"', h))
     checks = {
-        "3 หน้า (section.slide)": len(re.findall(r'<section[^>]*class="slide', h)) == 3,
-        "เมนูตรงชื่อหน้า": re.findall(r'data-menu="([^"]*)"', h) == ["Slide 1", "Slide 2", "Slide 3"],
-        "ขั้น 1 มี 2 ชิ้น ขั้น 2 มี 1 ชิ้น": steps == ["1", "1", "2"],
-        "ข้อความกล่องอยู่ในไฟล์": "Step box 2" in h,
-        "ไม่มีกล่องเตือนแปลงไม่ได้": 'class="s unsupported' not in h and not warnings,
+        "3 slides (section.slide)": len(re.findall(r'<section[^>]*class="slide', h)) == 3,
+        "menu matches the slide names": re.findall(r'data-menu="([^"]*)"', h) == ["Slide 1", "Slide 2", "Slide 3"],
+        "step 1 has 2 pieces and step 2 has 1 piece": steps == ["1", "1", "2"],
+        "box text is in the file": "Step box 2" in h,
+        "no unsupported warning box": 'class="s unsupported' not in h and not warnings,
     }
     for name, ok in checks.items():
         print("ok  " if ok else "FAIL", name)
@@ -804,23 +804,23 @@ def main() -> None:
     ap.add_argument("pptx", type=Path)
     ap.add_argument("-o", "--out", type=Path)
     ap.add_argument("--title", default="")
-    ap.add_argument("--accent", default="", help="สีแถบความคืบหน้าและปุ่ม เช่น E4572E · ไม่ใส่ = accent1 ของธีม")
+    ap.add_argument("--accent", default="", help="colour of the progress bar and buttons, e.g. E4572E · omitted = the theme's accent1")
     ap.add_argument("--insert", action="append", default=[], metavar="N:file.html",
-                    help='แทรกหน้าที่เขียนเอง (หน้าโต้ตอบ · demo) หลังหน้า N ของ .pptx · ไฟล์มี <section class="slide"> ได้หลายหน้า'
-                         " และ <style> <script> ของตัวเอง · ใส่ซ้ำได้")
+                    help='insert hand-written slides (interactive slides · demos) after slide N of the .pptx · the file may hold several <section class="slide"> slides'
+                         " and its own <style> <script> · may be repeated")
     a = ap.parse_args()
     deck = Deck(a.pptx)
     secs = sections(deck.prs)
     slides = [slide_html(deck, s, n, secs.get(n - 1, "" if n > 1 else "เริ่ม")) for n, s in enumerate(deck.prs.slides, 1)]
     extra_css, extra_js = [], []
-    for spec in sorted(a.insert, key=lambda x: (-int(x.split(":", 1)[0]), -a.insert.index(x))):  # แทรกจากท้าย เลขหน้าเดิมไม่เลื่อน
+    for spec in sorted(a.insert, key=lambda x: (-int(x.split(":", 1)[0]), -a.insert.index(x))):  # insert from the end so the original slide numbers do not shift
         n, path = spec.split(":", 1)
         src = Path(path).read_text(encoding="utf-8")
         extra_css += re.findall(r"<style>(.*?)</style>", src, re.S)
         extra_js += re.findall(r"<script>(.*?)</script>", src, re.S)
         found = re.findall(r'<section class="slide.*?</section>', src, re.S)
         if not found:
-            raise SystemExit(f'{path}: ไม่มี <section class="slide">')
+            raise SystemExit(f'{path}: no <section class="slide">')
         slides[int(n):int(n)] = [x.replace('<section class="slide', '<section data-inserted="1" class="slide', 1) for x in found]
     acc = "#" + (a.accent.lstrip("#") or deck.scheme.get("accent1", "E4572E"))
     markers = "".join(f'<marker id="m{c[1:]}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
@@ -835,9 +835,9 @@ def main() -> None:
            + "".join(f"<script>{x}</script>" for x in extra_js) + "</body></html>")
     target = a.out or a.pptx.with_suffix(".html")
     target.write_text(out, encoding="utf-8")
-    print(f"OK {target} · {len(slides)} หน้า · {len(out) // 1024} KB")
+    print(f"OK {target} · {len(slides)} slides · {len(out) // 1024} KB")
     for w in sorted(set(warnings)):
-        print(f"  ⚠ แปลงไม่ครบ: {w} × {warnings.count(w)}")
+        print(f"  ⚠ not fully converted: {w} × {warnings.count(w)}")
 
 
 if __name__ == "__main__":

@@ -1,10 +1,10 @@
 import { num, oneOf, list } from "./check.mjs";
 
-// ผลไม่แน่นอน: ตารางผลลัพธ์ ตัวเลือก × สถานการณ์ → ค่าคาดหวัง (ถ้ารู้โอกาส) และ minimax regret (ถ้าไม่รู้หรือย้อนไม่ได้)
+// Uncertain outcomes: payoff table option × scenario → expected value (if probabilities are known) and minimax regret (if unknown or irreversible)
 export function payoff({ options, scenarios, table, better = "high" }) {
   list(options, "options"); list(scenarios, "scenarios"); oneOf(better, ["high", "low"], "better");
   for (const o of options) {
-    if (table?.[o]?.length !== scenarios.length) throw new Error(`table.${o} ต้องมี ${scenarios.length} ค่า ตามจำนวน scenarios`);
+    if (table?.[o]?.length !== scenarios.length) throw new Error(`table.${o} must have ${scenarios.length} values, one per scenario`);
     table[o].forEach((v, j) => num(v, `table.${o}[${j}]`));
   }
   for (const x of scenarios) if (x.p !== undefined) num(x.p, `scenarios ${x.name}: p`, { min: 0 });
@@ -22,7 +22,7 @@ export function payoff({ options, scenarios, table, better = "high" }) {
       regret,
     };
   });
-  // ตัวที่ได้ค่าดีสุดเท่ากัน รวมเป็น "x เสมอ y" ไม่หยิบตัวแรกแล้วบอกว่าดีสุด
+  // Options tied for best are joined as "x เสมอ y" (x ties y), not the first one called best
   const pick = (key, dir) => {
     const top = [...rows].sort((a, b) => dir * (a[key] - b[key]))[0][key];
     return rows.filter((o) => Math.abs(o[key] - top) < 1e-9).map((o) => o.name).join(" เสมอ ");

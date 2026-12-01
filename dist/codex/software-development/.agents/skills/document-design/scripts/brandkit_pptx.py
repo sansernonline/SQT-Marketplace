@@ -1,6 +1,6 @@
 """
-brandkit_pptx.py — สไลด์ PowerPoint โทนเดียวกับ brandkit.py (สไตล์เดียวกัน)
-16:9 · พื้นขาว · แถบ accent ไล่สีน้ำเงิน-ม่วง · ตัวหนังสือ Tahoma
+brandkit_pptx.py — PowerPoint slides in the same tone as brandkit.py (same style)
+16:9 · white background · accent bar with a blue-violet gradient · Tahoma text
 
     pip install python-pptx
 
@@ -37,8 +37,8 @@ def rgb(token):
 
 
 def _fmt(tf, size, color, bold=False, align=PP_ALIGN.LEFT, space_after=6):
-    """ตั้งฟอนต์ทุกย่อหน้าใน text frame — ต้องตั้ง latin ผ่าน run.font.name
-    และปล่อยให้ PowerPoint ใช้ฟอนต์เดียวกับข้อความไทย (Tahoma มีทั้งสองชุด)"""
+    """Set the font for every paragraph in a text frame — latin must be set through run.font.name
+    and PowerPoint must be left to use the same font for Thai text (Tahoma has both sets)"""
     for p in tf.paragraphs:
         p.alignment = align
         p.space_after = Pt(space_after)
@@ -55,7 +55,7 @@ class BrandDeck:
         self.prs.slide_width, self.prs.slide_height = W, H
         self.blank = self.prs.slide_layouts[6]
 
-    # -- ชิ้นส่วนพื้นฐาน ---------------------------------------------------
+    # -- basic pieces ---------------------------------------------------
     def _slide(self):
         return self.prs.slides.add_slide(self.blank)
 
@@ -91,7 +91,7 @@ class BrandDeck:
         return box
 
     def _accent_bar(self, slide, y=Emu(0), h=Inches(0.09)):
-        """แถบ accent บาง ๆ ด้านบนสไลด์ — ตัวเชื่อมสายตาให้ทั้งเด็คดูเป็นชุดเดียว"""
+        """Thin accent bar at the top of the slide — ties the whole deck together visually"""
         return self._rect(slide, Emu(0), y, W, h, fill="brand")
 
     def _footer(self, slide, left_text=""):
@@ -101,7 +101,7 @@ class BrandDeck:
         self._text(slide, str(n), W - MARGIN - Inches(0.6), H - Inches(0.62),
                    Inches(0.6), Inches(0.3), 10, "text_faint", align=PP_ALIGN.RIGHT)
 
-    # -- ประเภทสไลด์ -------------------------------------------------------
+    # -- slide types -------------------------------------------------------
     def title_slide(self, title, subtitle=None, meta=None):
         s = self._slide()
         self._rect(s, Emu(0), Emu(0), W, H, fill="brand_tint")
@@ -136,7 +136,7 @@ class BrandDeck:
             self._text(s, subtitle, MARGIN, Inches(1.2), W - 2 * MARGIN,
                        Inches(0.4), 13, "text_muted")
             y = Inches(1.75)
-        # ขีดสั้นใต้หัวข้อ — อ่านว่า "ตั้งใจ" กว่าเส้นคั่นเต็มความกว้าง
+        # short dash under the heading — reads as more "deliberate" than a full-width divider line
         self._rect(s, MARGIN, y - Inches(0.18), Inches(1.15), Inches(0.045),
                    fill="brand_2")
         return s, y
@@ -211,7 +211,7 @@ class BrandDeck:
         top = y + Inches(0.3)
         max_h = H - top - Inches(1.1)
         pic = s.shapes.add_picture(image_path, MARGIN, top, height=Emu(int(max_h)))
-        if pic.width > W - 2 * MARGIN:      # กว้างเกิน → ยึดความกว้างแทน
+        if pic.width > W - 2 * MARGIN:      # too wide → fit to the width instead
             sp = s.shapes._spTree
             sp.remove(pic._element)
             pic = s.shapes.add_picture(image_path, MARGIN, top,
@@ -241,13 +241,13 @@ class BrandDeck:
 
 
 def self_test():
-    """python brandkit_pptx.py --self-test — สร้างเด็คเล็ก ๆ ครบทุกชนิดสไลด์ แล้วเปิดกลับมาตรวจ"""
+    """python brandkit_pptx.py --self-test — build a small deck with every slide type, then reopen it to check"""
     import os
     import struct
     import tempfile
     import zlib
     with tempfile.TemporaryDirectory() as tmp:
-        png = os.path.join(tmp, "dot.png")                  # PNG 2x2 สร้างเอง ไม่ต้องมี pillow
+        png = os.path.join(tmp, "dot.png")                  # a 2x2 PNG made by hand, so pillow is not needed
         raw = b"".join(b"\x00" + b"\x20\x60\xc0" * 2 for _ in range(2))
         chunk = lambda k, d: struct.pack(">I", len(d)) + k + d + struct.pack(">I", zlib.crc32(k + d))
         with open(png, "wb") as f:
@@ -270,7 +270,7 @@ def self_test():
             assert want in texts[i], (i, want, texts[i])
         table = next(s.table for s in back.slides[4].shapes if s.has_table)
         assert [c.text for c in table.rows[2].cells] == ["M-02", "ค้าง"]
-        assert any(s.shape_type == 13 for s in back.slides[5].shapes), "ไม่มีรูปบนสไลด์ภาพ"   # 13 = picture
+        assert any(s.shape_type == 13 for s in back.slides[5].shapes), "no picture on the picture slide"   # 13 = picture
     print("self-test ok")
 
 
@@ -279,4 +279,4 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         self_test()
     else:
-        print("ใช้: python brandkit_pptx.py --self-test   (ไลบรารีนี้ import ใช้ — ดูตัวอย่างที่ example_deck.py)")
+        print("Usage: python brandkit_pptx.py --self-test   (this library is imported — see the example in example_deck.py)")

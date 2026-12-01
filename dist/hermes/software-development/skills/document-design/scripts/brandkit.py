@@ -1,15 +1,15 @@
 """
-brandkit.py — ตัวช่วยสร้างเอกสาร Word (.docx) ที่มีหน้าตาเป็นระบบเดียวกัน
-สไตล์อ้างอิงจาก ชุดเอกสารซอฟต์แวร์ตัวอย่าง (ฟอนต์ Tahoma · accent น้ำเงิน-ม่วง · ตารางหัวฟ้าอ่อน)
+brandkit.py — helper that builds Word (.docx) documents with one consistent look
+Style based on a sample software document set (font Tahoma · blue-violet accent · light-blue table header)
 
-ใช้กับ python-docx >= 1.1
+Works with python-docx >= 1.1
     pip install python-docx
 
-ตัวอย่างสั้นที่สุด
+Shortest example
 ------------------
     from brandkit import BrandDoc, TOKENS
 
-    doc = BrandDoc()                       # A4 · Tahoma · สีประจำบ้าน
+    doc = BrandDoc()                       # A4 · Tahoma · house colors
     doc.cover("เอกสารข้อกำหนดซอฟต์แวร์ (Software Specification)",
               subtitle="ระบบตัวอย่าง — Project Control & Monitor",
               meta="เวอร์ชันเอกสาร 3.5  •  ปรับปรุง 19 กรกฎาคม 2026",
@@ -23,7 +23,7 @@ brandkit.py — ตัวช่วยสร้างเอกสาร Word (.do
     doc.callout("tip", "ข้อแนะนำ", "เขียน callout สั้น ๆ 1–3 บรรทัดเท่านั้น")
     doc.save("out.docx")
 
-ทุกเมธอดคืนค่าอ็อบเจกต์ที่สร้าง จึงต่อยอด/ปรับแต่งเพิ่มเองได้เสมอ
+Every method returns the object it creates, so you can always extend or adjust it.
 """
 
 from __future__ import annotations
@@ -40,24 +40,24 @@ from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Pt, RGBColor
 
 # ---------------------------------------------------------------------------
-# 1 · Design tokens — แก้ที่เดียว เปลี่ยนทั้งเอกสาร
+# 1 · Design tokens — change one place, change the whole document
 # ---------------------------------------------------------------------------
 
 TOKENS = {
-    # แบรนด์
-    "brand": "2A78D6",        # น้ำเงินหลัก — หัวข้อ H1, ตัวเลข KPI, ลิงก์
-    "brand_2": "6A5CD6",      # ม่วง — accent รอง, แถบ callout
-    "brand_deep": "2A4C86",   # น้ำเงินเข้ม — H2, หัวตาราง
-    "brand_tint": "EDF1FB",   # ฟ้าอ่อนมาก — พื้นหัวตาราง, พื้น KPI
-    "brand_tint_2": "F6F8FD", # ฟ้าอ่อนกว่า — แถวสลับในตารางยาว
-    # ตัวอักษร
-    "text": "333B4A",         # หัวข้อย่อย/ข้อความเน้น
-    "text_body": "414957",    # เนื้อความ
-    "text_muted": "676D7A",   # คำบรรยายรูป, meta, footer (≥ 4.5:1 บนขาวและ brand_tint)
+    # brand
+    "brand": "2A78D6",        # main blue — H1 headings, KPI numbers, links
+    "brand_2": "6A5CD6",      # violet — secondary accent, callout bar
+    "brand_deep": "2A4C86",   # dark blue — H2, table header
+    "brand_tint": "EDF1FB",   # very light blue — table header fill, KPI fill
+    "brand_tint_2": "F6F8FD", # lighter blue — alternate rows in long tables
+    # text
+    "text": "333B4A",         # sub-headings / emphasized text
+    "text_body": "414957",    # body text
+    "text_muted": "676D7A",   # figure captions, meta, footer (≥ 4.5:1 on white and brand_tint)
     "text_faint": "A9AEB9",
-    # เส้น
+    # lines
     "line": "E4E7EE",
-    # สถานะ (ใช้กับ pill / callout / ตารางสรุป)
+    # status (used for pill / callout / summary table)
     "green": "17794A", "green_bg": "E9F7EF",
     "blue": "2160AB",  "blue_bg": "EAF2FD",
     "amber": "96660D", "amber_bg": "FDF5E4",
@@ -66,31 +66,31 @@ TOKENS = {
     "grey": "626A7A",  "grey_bg": "F2F4F8",
 }
 
-# ฟอนต์: Tahoma ปลอดภัยที่สุดสำหรับเอกสารไทย+อังกฤษบน Windows/Word
-# (มีทุกเครื่อง · วรรณยุกต์ไม่ลอย · น้ำหนัก bold อ่านง่าย)
+# Font: Tahoma is the safest for Thai+English documents on Windows/Word
+# (on every machine · tone marks do not float · bold weight reads well)
 FONT = "Tahoma"
-# ฟอนต์ช่องละติน (ascii/hAnsi) แยกจากช่องไทย (cs/eastAsia) — ค่าเริ่มต้นเป็นตัวเดียวกัน
-# ถ้าใช้คู่ฟอนต์ เช่น Noto Sans + Noto Sans Thai ให้ตั้ง 2 ค่านี้ แล้วเรียก thai_runs() ก่อน save (ข้อ 2 ของ SKILL.md)
+# The Latin slot (ascii/hAnsi) is separate from the Thai slot (cs/eastAsia) — both default to the same font
+# For a font pair such as Noto Sans + Noto Sans Thai, set these 2 values, then call thai_runs() before save (item 2 of SKILL.md)
 LATIN_FONT = FONT
-MONO = "Consolas"   # ห้ามใช้ฟอนต์ variable เช่น Cascadia Mono — Word export PDF แล้วตกเป็น Calibri
+MONO = "Consolas"   # do not use variable fonts such as Cascadia Mono — Word falls back to Calibri on PDF export
 
-# ความกว้างเนื้อหา A4 ขอบซ้าย/ขวา 2 ซม. = 17 ซม. = 9638 twips (แนวนอน 25.7 ซม. = 14570)
+# A4 content width with 2 cm left/right margins = 17 cm = 9638 twips (landscape 25.7 cm = 14570)
 BODY_TWIPS = 9638
 
-# ขนาด (pt)
+# sizes (pt)
 SIZE = {
     "cover_title": 20, "cover_subtitle": 14.5, "cover_meta": 9, "cover_note": 8,
     "h1": 16, "h2": 12.5, "h3": 11.5,
     "body": 11, "table": 11, "small": 9, "caption": 8.5, "footer": 9,
 }
 
-# ปกเข้ม (style="night")
+# dark cover (style="night")
 NIGHT_BASE, NIGHT_RULE = "1C1C22", "3A3A48"
-NIGHT_LABEL, NIGHT_VALUE = "CFCCDE", "F4F3F8"   # ตัวเล็กบนพื้นเข้ม: ≥ 8.5pt และสีนี้ขึ้นไป
+NIGHT_LABEL, NIGHT_VALUE = "CFCCDE", "F4F3F8"   # small text on dark: ≥ 8.5pt and this color or lighter
 NIGHT_TITLE_PT, NIGHT_SMALL_PT = 32, 8.5
 
 CALLOUT_KINDS = {
-    #  key   : (สี bg, สีขอบซ้าย, สีตัวอักษรหัวข้อ, สัญลักษณ์)
+    #  key   : (bg color, left border color, heading text color, symbol)
     "tip":     ("blue_bg",   "brand",    "blue",   "💡"),
     "note":    ("grey_bg",   "text_muted", "grey", "ℹ️"),
     "warning": ("amber_bg",  "amber",    "amber",  "⚠️"),
@@ -101,7 +101,7 @@ CALLOUT_KINDS = {
 
 
 # ---------------------------------------------------------------------------
-# 2 · ตัวช่วยระดับ XML
+# 2 · XML-level helpers
 # ---------------------------------------------------------------------------
 
 def _el(tag, **attrs):
@@ -113,9 +113,9 @@ def _el(tag, **attrs):
 
 def style_run(run, *, size=None, color=None, bold=False, italic=False,
               font=None, mono=False):
-    """ตั้งฟอนต์ให้ครบทั้ง latin / complex-script — จำเป็นสำหรับภาษาไทย
-    ถ้าตั้งแต่ run.font.size อย่างเดียว ตัวอักษรไทยจะไม่เปลี่ยนขนาดตาม
-    เพราะ Word ถือว่าไทยเป็น complex script (ต้องตั้ง szCs / bCs / iCs ด้วย)"""
+    """Set the font for both latin and complex-script — required for Thai.
+    If you set only run.font.size, Thai characters do not change size,
+    because Word treats Thai as complex script (szCs / bCs / iCs must be set too)"""
     thai = font or FONT
     latin = MONO if mono else (font or LATIN_FONT)
     run.font.name = latin
@@ -142,7 +142,7 @@ def style_run(run, *, size=None, color=None, bold=False, italic=False,
     return run
 
 
-# ลำดับ element ภายใน <w:rPr> ตามสเปก ECMA-376 — Word จะเมินค่าที่วางผิดลำดับ
+# Element order inside <w:rPr> per spec ECMA-376 — Word ignores values placed out of order
 _RPR_ORDER = ["rStyle", "rFonts", "b", "bCs", "i", "iCs", "caps", "smallCaps",
               "strike", "dstrike", "outline", "shadow", "emboss", "imprint",
               "noProof", "snapToGrid", "vanish", "webHidden", "color", "spacing",
@@ -152,7 +152,7 @@ _RPR_ORDER = ["rStyle", "rFonts", "b", "bCs", "i", "iCs", "caps", "smallCaps",
 
 
 def order_rpr(rpr):
-    """เรียง child ของ rPr ใหม่ให้ถูกลำดับ — จำเป็นเมื่อเราแทรก element เอง"""
+    """Re-sort the children of rPr into the right order — needed when we insert elements ourselves"""
     idx = {qn("w:" + t): i for i, t in enumerate(_RPR_ORDER)}
     children = list(rpr)
     for c in children:
@@ -162,13 +162,13 @@ def order_rpr(rpr):
 
 
 def shade(cell, hex_or_token):
-    """ระบายพื้นหลังเซลล์ตาราง"""
+    """Fill the background of a table cell"""
     fill = TOKENS.get(hex_or_token, hex_or_token)
     cell._tc.get_or_add_tcPr().append(_el("w:shd", val="clear", color="auto", fill=fill))
 
 
 def cell_margins(table, top=50, left=90, bottom=50, right=90):
-    """ระยะขอบในเซลล์ (หน่วย twips · 20 twips = 1pt) — ค่าเริ่มต้นของ Word แน่นเกินไป"""
+    """Cell padding (unit twips · 20 twips = 1pt) — Word's default is too tight"""
     tblpr = table._tbl.tblPr
     mar = _el("w:tblCellMar")
     for tag, val in (("top", top), ("left", left), ("bottom", bottom), ("right", right)):
@@ -178,11 +178,11 @@ def cell_margins(table, top=50, left=90, bottom=50, right=90):
 
 
 def vcenter(cell):
-    """จัดข้อความให้อยู่กึ่งกลางแนวตั้งของช่องตาราง"""
+    """Center the text vertically in the table cell"""
     cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
 
 def set_borders(table, color="line", size=4, inside=True):
-    """เส้นตาราง: บาง สีเทาอ่อน — ไม่ใช่เส้นดำหนาแบบ default"""
+    """Table borders: thin, light grey — not the thick black default"""
     col = TOKENS.get(color, color)
     tblpr = table._tbl.tblPr
     borders = _el("w:tblBorders")
@@ -193,8 +193,8 @@ def set_borders(table, color="line", size=4, inside=True):
 
 
 def fixed_widths(table, widths):
-    """บังคับความกว้างคอลัมน์ให้ตรงตามที่กำหนด (หน่วย twips)
-    python-docx อย่างเดียวไม่พอ — Word จะคำนวณใหม่ถ้าไม่ปิด autofit + ไม่ตั้ง tblGrid"""
+    """Force column widths to the given values (unit twips)
+    python-docx alone is not enough — Word recalculates unless autofit is off and tblGrid is set"""
     tbl = table._tbl
     tblpr = tbl.tblPr
     tblpr.append(_el("w:tblLayout", type="fixed"))
@@ -214,7 +214,7 @@ def fixed_widths(table, widths):
 
 
 def row_borders(table, color="line", size=4):
-    """เส้นแนวนอนบางระหว่างแถว ไม่มีเส้นตั้งและไม่มีเส้นกรอบบน"""
+    """Thin horizontal line between rows, no vertical lines and no top frame line"""
     borders = _el("w:tblBorders")
     for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
         if edge in ("bottom", "insideH"):
@@ -233,7 +233,7 @@ def no_borders(table):
 
 
 def left_accent(cell, color="brand", size=24):
-    """แถบสีหนาด้านซ้ายของเซลล์ — ใช้ทำ callout"""
+    """Thick colored bar on the left of the cell — used for callouts"""
     tcpr = cell._tc.get_or_add_tcPr()
     borders = _el("w:tcBorders")
     borders.append(_el("w:left", val="single", sz=size, space=0,
@@ -242,18 +242,18 @@ def left_accent(cell, color="brand", size=24):
 
 
 def repeat_header(row):
-    """ให้แถวหัวตารางซ้ำทุกหน้าเวลาตารางยาวข้ามหน้า"""
+    """Repeat the table header row on every page when a long table crosses pages"""
     trpr = row._tr.get_or_add_trPr()
     trpr.append(_el("w:tblHeader", val="true"))
 
 
 def keep_with_next(paragraph):
-    """กันหัวข้อค้างท้ายหน้าโดยที่เนื้อหาไปอยู่หน้าถัดไป"""
+    """Keep a heading from being left at the bottom of a page while its content goes to the next page"""
     paragraph.paragraph_format.keep_with_next = True
 
 
 def cell_border(cell, edge, color=None, size=4):
-    """เส้นขอบ 1 ด้านของเซลล์ (หน่วย 1/8 pt) · color=None = ไม่มีเส้นด้านนั้น"""
+    """One border of a cell (unit 1/8 pt) · color=None = no line on that side"""
     tcpr = cell._tc.get_or_add_tcPr()
     borders = tcpr.find(qn("w:tcBorders"))
     if borders is None:
@@ -266,19 +266,19 @@ def cell_border(cell, edge, color=None, size=4):
 
 
 def mix(color, other="FFFFFF", amount=0.5):
-    """ผสมสี `color` เข้ากับ `other` (amount = สัดส่วนของ other) — ใช้ทำสีอ่อน/เข้มจาก palette"""
+    """Blend `color` with `other` (amount = share of other) — used to make light/dark colors from the palette"""
     a, b = TOKENS.get(color, color), TOKENS.get(other, other)
     return "".join("%02X" % round(int(a[i:i + 2], 16) * (1 - amount) + int(b[i:i + 2], 16) * amount)
                    for i in (0, 2, 4))
 
 
-# ลำดับซ้อนภาพบนปกเข้ม — เลขแบบที่ Word ใช้ (Word จัดเลขน้อย ๆ ใหม่ตอนบันทึก)
+# Z-order of images on the dark cover — numbers as Word uses them (Word renumbers small numbers on save)
 Z_BG, Z_LINE, Z_LOGO = 251658240, 251659264, 251660288
 
 
 def anchor_picture(paragraph, image, x_cm, y_cm, w_cm, h_cm, z, rel_v="page"):
-    """ภาพลอยหลังข้อความ ยึดกับย่อหน้า (ไม่ใช่ header — Word แสดงภาพใน header จางลง)
-    x อิงขอบหน้ากระดาษ · y อิงขอบหน้า (rel_v="page") หรือบนของย่อหน้า (rel_v="paragraph")"""
+    """Floating image behind the text, anchored to a paragraph (not the header — Word shows header images faded)
+    x is relative to the page edge · y is relative to the page edge (rel_v="page") or the top of the paragraph (rel_v="paragraph")"""
     run = paragraph.add_run()
     run.add_picture(image, width=Cm(w_cm), height=Cm(h_cm))
     drawing = run._r.find(qn("w:drawing"))
@@ -300,13 +300,13 @@ def anchor_picture(paragraph, image, x_cm, y_cm, w_cm, h_cm, z, rel_v="page"):
             anchor.append(child)
     drawing.remove(inline)
     drawing.append(anchor)
-    paragraph._p.remove(run._r)          # ต้องอยู่ต้นย่อหน้า เพื่อให้ภาพตกหน้าปก
+    paragraph._p.remove(run._r)          # must be at the start of the paragraph so the image lands on the cover page
     ppr = paragraph._p.find(qn("w:pPr"))
     paragraph._p.insert(1 if ppr is not None else 0, run._r)
 
 
 def add_field(paragraph, instr, **run_kwargs):
-    """แทรก field code ของ Word (PAGE, NUMPAGES, TOC ...)"""
+    """Insert a Word field code (PAGE, NUMPAGES, TOC ...)"""
     run = paragraph.add_run()
     style_run(run, **run_kwargs)
     r = run._r
@@ -322,17 +322,17 @@ def add_field(paragraph, instr, **run_kwargs):
 
 
 # ---------------------------------------------------------------------------
-# 3 · ตัวสร้างเอกสาร
+# 3 · Document builder
 # ---------------------------------------------------------------------------
 
 @dataclass
 class BrandDoc:
-    """เอกสาร Word ที่ตั้งค่าสไตล์ให้เรียบร้อยแล้ว"""
+    """A Word document with styles already set up"""
 
     path_template: str | None = None
     page: str = "A4"                  # "A4" | "Letter"
-    margins_cm: tuple = (2.2, 2.0, 2.2, 2.0)   # บน ขวา ล่าง ซ้าย
-    footer_text: str = "หน้า"          # ข้อความนำหน้าเลขหน้า ("" = ไม่ใส่คำนำหน้า)
+    margins_cm: tuple = (2.2, 2.0, 2.2, 2.0)   # top right bottom left
+    footer_text: str = "หน้า"          # text before the page number ("" = no prefix); Thai because it prints in the document
     doc: Document = field(init=False)
 
     def __post_init__(self):
@@ -341,7 +341,7 @@ class BrandDoc:
         self._setup_normal_style()
         self._setup_footer()
 
-    # -- ตั้งค่าเริ่มต้น ---------------------------------------------------
+    # -- default setup ---------------------------------------------------
     def _setup_page(self):
         s = self.doc.sections[0]
         if self.page == "A4":
@@ -364,7 +364,7 @@ class BrandDoc:
         rpr.append(_el("w:szCs", val=str(int(SIZE["body"] * 2))))
         pf = st.paragraph_format
         pf.space_after = Pt(6)
-        pf.line_spacing = 1.32          # เอกสารไทยต้องการระยะบรรทัดมากกว่าอังกฤษ
+        pf.line_spacing = 1.32          # Thai documents need more line spacing than English
 
     def _setup_footer(self):
         p = self.doc.sections[0].footer.paragraphs[0]
@@ -382,24 +382,24 @@ class BrandDoc:
         style_run(p.add_run(""), size=pt)
         return p
 
-    # -- บล็อกระดับหน้า ----------------------------------------------------
+    # -- page-level blocks ----------------------------------------------------
     def cover(self, title, subtitle=None, meta=None, note=None, logo=None,
               logo_width_cm=None, eyebrow=None, meta_rows=None,
               top_space_pt=24, page_break=True, style="light", art_colors=None):
-        """style="light" (ค่าเริ่มต้น) = ปกแถบสี · style="night" = ปกเข้มเต็มหน้า (ดู _cover_night)
-        logo_width_cm: light 2.6 ซม. · night 4.6 ซม.
+        """style="light" (default) = colored-band cover · style="night" = full-page dark cover (see _cover_night)
+        logo_width_cm: light 2.6 cm · night 4.6 cm
 
-        ปกแบบ light — หน้าปกแบบมีแถบสี: eyebrow + ชื่อเอกสาร + ชื่อระบบ บนแถบสีแบรนด์ (ตัวอักษรขาว)
-        แล้วกล่อง metadata (เวอร์ชัน/วันที่/ผู้จัดทำ/สถานะ) ช่วงล่างของหน้า
+        light cover — cover with a colored band: eyebrow + document title + system name on the brand-colored band (white text)
+        then a metadata box (version/date/author/status) in the lower part of the page
         meta_rows = [("เวอร์ชัน", "3.5"), ("ปรับปรุง", "19 ก.ค. 2026"), ...]
-        ถ้าไม่ส่ง meta_rows จะ fallback ไปใช้บรรทัด meta เดิม"""
+        If meta_rows is not given, falls back to the single meta line"""
         if style == "night":
             return self._cover_night(title, subtitle, meta, note, logo, logo_width_cm or 4.6,
                                      eyebrow, meta_rows, page_break, art_colors)
         logo_width_cm = logo_width_cm or 2.6
         self._spacer(10)
 
-        # --- แถบสีหัวปก ---
+        # --- cover band ---
         band = self.doc.add_table(rows=1, cols=1)
         fixed_widths(band, [BODY_TWIPS]); no_borders(band)
         cell = band.rows[0].cells[0]
@@ -430,14 +430,14 @@ class BrandDoc:
 
         self._spacer(top_space_pt)
 
-        # --- กล่อง metadata ล่างหน้า ---
+        # --- metadata box at the bottom of the page ---
         rows = meta_rows
         if not rows and meta:
             rows = [("รายละเอียด", meta)]
         if rows:
             mt = self.doc.add_table(rows=len(rows), cols=2)
             fixed_widths(mt, [2400, 6960]); set_borders(mt, color="line", size=4)
-            cell_margins(mt, top=70, left=360, bottom=70, right=360)  # ให้ตัวอักษรตรงแนวกับแถบหัวปก
+            cell_margins(mt, top=70, left=360, bottom=70, right=360)  # align text with the cover band
             for i, (label, value) in enumerate(rows):
                 lc, vc = mt.rows[i].cells
                 shade(lc, "brand_tint"); vcenter(lc); vcenter(vc)
@@ -456,15 +456,15 @@ class BrandDoc:
 
     def _cover_night(self, title, subtitle, meta, note, logo, logo_width_cm, eyebrow, meta_rows,
                      page_break, art_colors):
-        """ปกเข้มเต็มหน้า: พื้นเทาเข้ม #1C1C22 + แสงจางสีแบรนด์ · โลโก้ (ถ้ามี) เล็กมุมซ้ายบน
-        ชื่อเอกสารชิดใต้โลโก้ · เส้นแสงใต้ชื่อ · ตารางข้อมูลค่อนไปท้ายหน้า
-        art_colors = (สี 1, สี 2, สี 3) ของเส้นแสงและแสงพื้น · ค่าเริ่มต้นมาจาก brand_2 → brand → brand อ่อน
-        ต้องมี numpy + pillow (cover_art.py อยู่โฟลเดอร์เดียวกับไฟล์นี้)"""
+        """Full-page dark cover: dark grey #1C1C22 background + faint brand-color glow · logo (if any) small at top left
+        document title right under the logo · glow line under the title · info table near the bottom of the page
+        art_colors = (color 1, color 2, color 3) for the glow lines and background glow · default comes from brand_2 → brand → light brand
+        Needs numpy + pillow (cover_art.py is in the same folder as this file)"""
         import math
         import cover_art
 
         sec = self.doc.sections[0]
-        sec.different_first_page_header_footer = True      # ปกไม่มี footer
+        sec.different_first_page_header_footer = True      # no footer on the cover
         top, right, bottom, left = self.margins_cm
         text_w = sec.page_width.cm - left - right
         body_pt, col_pt = (sec.page_height.cm - top - bottom) * 28.35, text_w * 28.35
@@ -559,8 +559,8 @@ class BrandDoc:
             top.set(qn("w:" + k), str(v))
 
     def _break_after_last(self):
-        """ขึ้นหน้าใหม่ต่อท้ายย่อหน้าสุดท้ายของปก แทนการเพิ่มย่อหน้าตัวแบ่งหน้าใหม่
-        เพราะถ้าปกเต็มหน้าพอดี ย่อหน้าตัวแบ่งจะตกไปหน้า 2 แล้วได้หน้าว่าง 1 หน้า"""
+        """Start a new page at the end of the last cover paragraph instead of adding a new page-break paragraph
+        because if the cover fills the page exactly, the break paragraph falls onto page 2 and leaves 1 blank page"""
         body = self.doc.element.body
         kids = [k for k in body if k.tag != qn("w:sectPr")]
         if kids and kids[-1].tag == qn("w:p"):
@@ -569,15 +569,15 @@ class BrandDoc:
             self.doc.add_page_break()
 
     def toc(self, heading="สารบัญ", levels="1-3"):
-        """แทรก field สารบัญ — ผู้ใช้กด F9 ใน Word เพื่ออัปเดต
-        (LibreOffice/Word จะสร้างรายการให้อัตโนมัติเมื่อ refresh)"""
+        """Insert a table-of-contents field — the user presses F9 in Word to update it
+        (LibreOffice/Word builds the list automatically on refresh)"""
         self.h1(heading, numbered=False)
         p = self.doc.add_paragraph()
         add_field(p, f'TOC \\o "{levels}" \\h \\z \\u', size=SIZE["body"])
         self.doc.add_page_break()
         return p
 
-    # -- หัวข้อและเนื้อความ -------------------------------------------------
+    # -- headings and body ---------------------------------------------------
     def h1(self, text, numbered=True, space_before=18):
         p = self.doc.add_paragraph()
         p.paragraph_format.space_before = Pt(space_before)
@@ -606,8 +606,8 @@ class BrandDoc:
         return p
 
     def _tag_outline(self, paragraph, level):
-        """ใส่ outline level เพื่อให้ TOC / Navigation pane เห็นหัวข้อ
-        โดยไม่ต้องใช้ built-in Heading style (ซึ่งจะทับสีที่เราตั้งไว้)"""
+        """Set the outline level so the TOC / Navigation pane can see the heading
+        without using the built-in Heading style (which would overwrite the colors we set)"""
         ppr = paragraph._p.get_or_add_pPr()
         ppr.append(_el("w:outlineLvl", val=str(level - 1)))
 
@@ -627,8 +627,8 @@ class BrandDoc:
         return p
 
     def rich(self, parts, align=None, space_after=6):
-        """ย่อหน้าที่ผสมหลายรูปแบบในบรรทัดเดียว
-        parts = [("ข้อความ", {"bold": True, "color": "brand"}), ("ต่อ", {})]"""
+        """Paragraph that mixes several formats in one line
+        parts = [("text", {"bold": True, "color": "brand"}), ("more", {})]"""
         p = self.para(None, align=align, space_after=space_after)
         for text, opts in parts:
             style_run(p.add_run(text), size=opts.pop("size", SIZE["body"]), **opts)
@@ -644,7 +644,7 @@ class BrandDoc:
         return out
 
     def code(self, text, lang=None):
-        """บล็อกโค้ด — พื้นเทาอ่อน ฟอนต์ monospace"""
+        """Code block — light grey background, monospace font"""
         t = self.doc.add_table(rows=1, cols=1)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
         no_borders(t)
@@ -663,14 +663,14 @@ class BrandDoc:
         self._spacer(6)
         return t
 
-    # -- ตาราง --------------------------------------------------------------
+    # -- tables --------------------------------------------------------------
     def table(self, headers, rows, widths=None, zebra=False, align=None,
               first_col_bold=False, size=None, header_style="tint"):
-        """ตารางมาตรฐาน: หัวพื้นอ่อนของสีแบรนด์ (brand ผสมขาว 80%) ตัวหนา brand_deep
-        ไม่มีเส้นบน มีเส้น brand หนา 1.5pt ใต้แถวหัวเส้นเดียว เส้นแถวเทาบาง
-        header_style="classic" = แบบเดิม (หัว brand_tint · กริดเทาบางครบทุกเส้น)
-        widths — รายการความกว้างหน่วย twips (รวมกัน = BODY_TWIPS 9638 สำหรับ A4 ขอบ 2 ซม.)
-        align  — รายการ 'left'|'center'|'right' ต่อคอลัมน์"""
+        """Standard table: light header fill of the brand color (brand mixed 80% with white), bold brand_deep text
+        no top line, a single 1.5pt brand line under the header row, thin grey row lines
+        header_style="classic" = old style (brand_tint header · thin grey full grid)
+        widths — list of column widths in twips (total = BODY_TWIPS 9638 for A4 with 2 cm margins)
+        align  — list of 'left'|'center'|'right' per column"""
         size = size or SIZE["table"]
         t = self.doc.add_table(rows=1, cols=len(headers))
         t.autofit = widths is None
@@ -713,7 +713,7 @@ class BrandDoc:
         return t
 
     def kpi_row(self, items, width_twips=BODY_TWIPS):
-        """แถบตัวเลขสรุปแนวนอน — items = [("19", "โครงการทั้งหมด"), ...]"""
+        """Horizontal summary number strip — items = [("19", "โครงการทั้งหมด"), ...]"""
         t = self.doc.add_table(rows=1, cols=len(items))
         no_borders(t)
         cell_margins(t, 120, 120, 120, 120)
@@ -733,9 +733,9 @@ class BrandDoc:
         self._spacer(7)
         return t
 
-    # -- องค์ประกอบเสริม ----------------------------------------------------
+    # -- extra elements ----------------------------------------------------
     def callout(self, kind, title, body):
-        """กล่องข้อความ: tip | note | warning | critical | success | question"""
+        """Text box: tip | note | warning | critical | success | question"""
         bg, accent, fg, icon = CALLOUT_KINDS[kind]
         t = self.doc.add_table(rows=1, cols=1)
         no_borders(t)
@@ -752,7 +752,7 @@ class BrandDoc:
         return t
 
     def figure(self, image_path, caption=None, width_cm=15.5, number=None):
-        """รูปกลางหน้า + คำบรรยายตัวเอียงสีเทาใต้รูป"""
+        """Centered picture + grey italic caption under it"""
         p = self.doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_before = Pt(8)
@@ -768,7 +768,7 @@ class BrandDoc:
         return p
 
     def pill_table(self, headers, rows, status_col, palette=None, widths=None):
-        """ตารางที่คอลัมน์สถานะถูกย้อมสีตามค่า
+        """Table whose status column is colored by value
         palette = {"เสร็จ": "green", "กำลังทำ": "amber", "ค้าง": "red"}"""
         palette = palette or {}
         t = self.table(headers, rows, widths=widths)
@@ -785,14 +785,14 @@ class BrandDoc:
         return t
 
     def signoff(self, roles, title="การลงนามอนุมัติ"):
-        """ตารางเซ็นอนุมัติท้ายเอกสาร — roles = [("Product Owner", "คุณ..."), ...]"""
+        """Approval sign-off table at the end of the document — roles = [("Product Owner", "คุณ..."), ...]"""
         self.h2(title)
         return self.table(["บทบาท", "ชื่อ-นามสกุล", "ลายเซ็น", "วันที่"],
                           [[r, n, "", ""] for r, n in roles],
                           widths=[2400, 2900, 2400, 1660])
 
     def landscape_section(self):
-        """เปิดส่วนแนวนอน สำหรับตารางกว้างหรือแผนภาพใหญ่"""
+        """Open a landscape section for wide tables or large diagrams"""
         s = self.doc.add_section(WD_SECTION.NEW_PAGE)
         s.page_width, s.page_height = s.page_height, s.page_width
         return s
@@ -806,26 +806,26 @@ class BrandDoc:
 
 
 # ---------------------------------------------------------------------------
-# 4 · ยูทิลิตี
+# 4 · Utilities
 # ---------------------------------------------------------------------------
 
 def to_pdf(docx_path, outdir="."):
-    """แปลงเป็น PDF ด้วย LibreOffice (ต้องมี soffice ในเครื่อง)
-    ใช้ตรวจงานด้วยสายตาก่อนส่งมอบเสมอ"""
+    """Convert to PDF with LibreOffice (soffice must be installed)
+    Always use this to check the work visually before delivery"""
     import subprocess
     try:
         r = subprocess.run(["soffice", "--headless", "--convert-to", "pdf",
                             "--outdir", outdir, docx_path],
                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
     except FileNotFoundError:
-        raise RuntimeError("ไม่พบคำสั่ง soffice — ติดตั้ง LibreOffice แล้วเพิ่มโฟลเดอร์ program ลง PATH") from None
+        raise RuntimeError("soffice command not found — install LibreOffice and add its program folder to PATH") from None
     if r.returncode != 0:
-        raise RuntimeError(f"soffice แปลง {docx_path} เป็น PDF ไม่สำเร็จ (exit {r.returncode}): {r.stderr.strip()[:500]}")
+        raise RuntimeError(f"soffice failed to convert {docx_path} to PDF (exit {r.returncode}): {r.stderr.strip()[:500]}")
     return docx_path.rsplit("/", 1)[-1].replace(".docx", ".pdf")
 
 
 def use_brand(**overrides):
-    """เปลี่ยน palette ทั้งชุดสำหรับลูกค้า/โปรเจกต์อื่น
+    """Change the whole palette for another customer/project
         use_brand(brand="C1121F", brand_deep="780000", brand_tint="FDECEC")"""
     TOKENS.update({k: v.lstrip("#").upper() for k, v in overrides.items()})
     check_contrast()
@@ -839,28 +839,28 @@ def _lum(h):
 
 
 def contrast(a, b):
-    """อัตราส่วน contrast ตาม WCAG ระหว่างสี hex 2 สี"""
+    """WCAG contrast ratio between 2 hex colors"""
     hi, lo = sorted((_lum(a), _lum(b)), reverse=True)
     return (hi + 0.05) / (lo + 0.05)
 
 
 def check_contrast():
-    """หยุดทันทีถ้าชุดสีไม่ผ่านเกณฑ์ใน SKILL.md ข้อ 0:
-    ข้อความ/text_muted ≥ 4.5 · brand_deep ≥ 7 · brand (H1 และ KPI ตัวใหญ่) ≥ 3"""
+    """Stop immediately if the palette fails the thresholds in SKILL.md item 0:
+    text/text_muted ≥ 4.5 · brand_deep ≥ 7 · brand (H1 and large KPI) ≥ 3"""
     t = TOKENS
     rules = [
         ("text_body", "FFFFFF", 4.5), ("text_muted", "FFFFFF", 4.5), ("text_muted", t["brand_tint"], 4.5),
         ("brand_deep", "FFFFFF", 7.0), ("brand_deep", t["brand_tint"], 7.0),
         ("brand", "FFFFFF", 3.0), ("brand", t["brand_tint"], 3.0),
     ]
-    bad = [f"{fg} {t[fg]} บน {bg} = {contrast(t[fg], bg):.2f} (ต้อง ≥ {need})"
+    bad = [f"{fg} {t[fg]} on {bg} = {contrast(t[fg], bg):.2f} (need ≥ {need})"
            for fg, bg, need in rules if contrast(t[fg], bg) < need]
     if bad:
-        raise ValueError("ชุดสีไม่ผ่านเกณฑ์ contrast — ปรับความเข้มแล้วลองใหม่: " + " · ".join(bad))
+        raise ValueError("palette fails the contrast thresholds — adjust the shades and try again: " + " · ".join(bad))
 
 
 # ---------------------------------------------------------------------------
-# ฟอนต์คู่ (ละติน + ไทยคนละตัว) — Word ไม่ใช้ช่อง cs กับตัวอักษรไทยเสมอ
+# Font pair (Latin + Thai in different fonts) — Word does not always use the cs slot for Thai characters
 # ---------------------------------------------------------------------------
 import copy as _copy
 import re as _re
@@ -869,10 +869,10 @@ _THAI = _re.compile(r"([฀-๿]+)")
 
 
 def thai_runs(root):
-    """แยกข้อความไทยในทุก run ออกเป็น run ของตัวเอง แล้วตั้งทั้ง 4 ช่องเป็น FONT (ฟอนต์ไทย)
-    เหตุ: Word วาดไทยด้วยฟอนต์ช่องละตินถ้าฟอนต์นั้นมีตัวไทย ถ้าไม่มีจะตกไป Browallia New
-    การตั้ง cs อย่างเดียวจึงไม่พอเมื่อ LATIN_FONT ไม่ใช่ฟอนต์ไทย
-    ใช้: thai_runs(doc.element.body) และกับ header/footer ทุกส่วน ก่อน doc.save()"""
+    """Split the Thai text of every run into its own run, then set all 4 slots to FONT (the Thai font)
+    Why: Word draws Thai with the Latin-slot font if that font has Thai glyphs; if not, it falls back to Browallia New
+    so setting cs alone is not enough when LATIN_FONT is not a Thai font
+    Use: thai_runs(doc.element.body) and on every header/footer part, before doc.save()"""
     W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
     for r in list(root.iter(W + "r")):
         kids = [k for k in r if k.tag != W + "rPr"]
@@ -902,8 +902,8 @@ def thai_runs(root):
 
 
 def embed_fonts(doc):
-    """ให้ Word ฝังฟอนต์ไว้ในไฟล์ตอนบันทึก — ใช้เมื่อฟอนต์ไม่ได้มีทุกเครื่อง (เช่น Noto)
-    และสัญญาอนุญาตยอมให้ฝัง (OFL ยอม) · ไฟล์ใหญ่ขึ้นหลาย MB"""
+    """Make Word embed the fonts in the file on save — use when the font is not on every machine (e.g. Noto)
+    and the license allows embedding (OFL allows) · the file grows by several MB"""
     settings = doc.settings.element
     settings.insert(0, _el("w:saveSubsetFonts"))
     settings.insert(0, _el("w:embedTrueTypeFonts"))
@@ -911,17 +911,17 @@ def embed_fonts(doc):
 
 
 def self_test():
-    """python brandkit.py --self-test — สร้างเอกสารเล็ก ๆ แล้วเปิดกลับมาตรวจ (ไม่ต้องมี Word)"""
+    """python brandkit.py --self-test — build a small document and reopen it to check (Word not needed)"""
     import os
     import tempfile
     saved = dict(TOKENS)
     try:
         assert abs(contrast("000000", "FFFFFF") - 21) < 0.01 and contrast("777777", "777777") == 1
         assert mix("000000", "FFFFFF", 0.5) in ("808080", "7F7F7F")
-        check_contrast()                                   # ชุดสีตั้งต้นต้องผ่านเกณฑ์
+        check_contrast()                                   # the default palette must pass the thresholds
         try:
-            use_brand(brand="FFFF00")                      # เหลืองบนขาว contrast ต่ำ ต้องถูกปฏิเสธ
-            raise AssertionError("use_brand ต้องปฏิเสธสีเหลืองบนขาว")
+            use_brand(brand="FFFF00")                      # yellow on white has low contrast and must be rejected
+            raise AssertionError("use_brand must reject yellow on white")
         except ValueError:
             pass
         TOKENS.update(saved)
@@ -939,10 +939,10 @@ def self_test():
             back = Document(out)
         text = "".join(back.element.body.itertext())          # รวมข้อความในตารางด้วย (ปกอยู่ในตาราง)
         for want in ("ชื่อเอกสารทดสอบ", "ภาพรวม", "ย่อหน้า hello", "เนื้อ callout", "ข้อแนะนำ"):
-            assert want in text, f"หาไม่เจอในไฟล์ที่บันทึก: {want}"
+            assert want in text, f"not found in the saved file: {want}"
         grid = [[c.text for c in r.cells] for t in back.tables for r in t.rows if r.cells[0].text.startswith(("หัว", "a"))]
         assert grid == [["หัว A", "หัว B"], ["a1", "b1"], ["a2", "b2"]], grid
-        # thai_runs: ข้อความไทยปนละตินต้องถูกแยก run และ run ไทยได้ฟอนต์ FONT ครบ 4 ช่อง
+        # thai_runs: Thai mixed with Latin must be split into runs and the Thai run gets FONT in all 4 slots
         probe = BrandDoc()
         probe.doc.add_paragraph("abc ไทย def")
         thai_runs(probe.doc.element.body)
@@ -951,10 +951,10 @@ def self_test():
         rfonts = runs[1]._r.rPr.find(qn("w:rFonts"))
         assert all(rfonts.get(qn("w:" + a)) == FONT for a in ("ascii", "hAnsi", "cs", "eastAsia"))
         try:
-            import numpy  # noqa: F401  ปกเข้มต้องใช้ numpy + pillow
+            import numpy  # noqa: F401  dark cover needs numpy + pillow
             from PIL import Image  # noqa: F401
         except ImportError:
-            print("ข้ามปกเข้ม: ไม่มี numpy/pillow (pip install numpy pillow)")
+            print("skipping dark cover: numpy/pillow not installed (pip install numpy pillow)")
         else:
             night = BrandDoc()
             night.cover("Night", subtitle="x", style="night")
@@ -969,4 +969,4 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         self_test()
     else:
-        print("ใช้: python brandkit.py --self-test   (ไลบรารีนี้ import ใช้ — ดูตัวอย่างที่หัวไฟล์)")
+        print("Usage: python brandkit.py --self-test   (this library is imported — see the example at the top of the file)")

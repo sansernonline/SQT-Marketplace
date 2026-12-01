@@ -81,7 +81,7 @@ def self_test():
         assert "3 ปี" in str(e)
     else:
         raise AssertionError("ข้อมูล 3 ปีต้องถูกปฏิเสธ")
-    print("self-test ผ่าน 3/3")
+    print("self-test PASS 3/3")
 
 
 def main():

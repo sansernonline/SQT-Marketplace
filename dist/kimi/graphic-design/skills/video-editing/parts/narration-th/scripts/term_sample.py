@@ -1,12 +1,12 @@
-"""term_sample.py — ฟังคำอ่านศัพท์ทุกคำก่อนสร้างเสียงทั้งตอน: อ่านทีละคำแบบ "1, คอนโทรเล่อ" ได้ไฟล์เสียงชาย 1 ไฟล์ หญิง 1 ไฟล์ และรายการเลข
+"""term_sample.py — listen to the reading of every term before generating a whole episode: reads one term at a time like "1, คอนโทรเล่อ" and gives 1 male audio file, 1 female audio file and a numbered list
 
-ผู้ฟังจดเลขคำที่เพี้ยน แล้วเปิด term-sample-list.md ดูว่าคำนั้นส่งคำอ่านอะไรให้เสียง · แก้ใน --respell แล้วรันซ้ำ สร้างใหม่เฉพาะคำที่เปลี่ยน
+The listener notes the numbers of terms that sound wrong, then opens term-sample-list.md to see what reading that term sent to the voice · fix it in --respell and rerun, only changed terms are regenerated
 
-ใช้ (ต้อง pip install edge-tts และมี ffmpeg):
-  python term_sample.py --lexicon words.tsv -o terms                                  # ทุกคำในไฟล์คำอ่าน
-  python term_sample.py --lexicon words.tsv --respell respell.tsv --script ep01.txt -o terms   # เฉพาะคำที่มีในสคริปต์
+Usage (needs pip install edge-tts and ffmpeg):
+  python term_sample.py --lexicon words.tsv -o terms                                  # every term in the reading file
+  python term_sample.py --lexicon words.tsv --respell respell.tsv --script ep01.txt -o terms   # only terms that appear in the script
 
-ได้: terms/term-sample-male.mp3 · terms/term-sample-female.mp3 · terms/term-sample-list.md · terms/cache/ (เสียงทีละคำ)
+Output: terms/term-sample-male.mp3 · terms/term-sample-female.mp3 · terms/term-sample-list.md · terms/cache/ (audio per term)
 """
 import argparse
 import asyncio
@@ -18,14 +18,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tts_cues import load_lexicon, spoken_of  # noqa: E402
 
-# ความเร็วที่ผู้ใช้ฟังแล้วเลือก (2026-11-09 · 338 คำ): +10%/+8% เร็วไป · +0%/-2% ฟังศัพท์ทันทุกคำ
+# speeds the user listened to and chose (2026-11-09 · 338 terms): +10%/+8% too fast · +0%/-2% every term is easy to follow
 VOICES = {"male": ("th-TH-NiwatNeural", "+0%"), "female": ("th-TH-PremwadeeNeural", "-2%")}
-GAP = 0.7  # วินาทีระหว่างคำ พอให้จดเลข
+GAP = 0.7  # seconds between terms, enough to note the number
 
 
 def pick_terms(lexicon, respell, script_text=None):
-    """คืน [(คำเขียน, คำที่ส่งให้เสียงอ่าน)] · มีสคริปต์ → เฉพาะคำที่ปรากฏ"""
-    base = None if script_text is None else spoken_of(script_text, [])  # spoken_of เปลี่ยนขึ้นบรรทัดเป็นเว้นวรรค เทียบหลังแปลงเท่านั้น
+    """Return [(written term, text sent to the voice to read)] · with a script → only terms that appear"""
+    base = None if script_text is None else spoken_of(script_text, [])  # spoken_of turns line breaks into spaces · compare only after conversion
     terms = []
     for word, reading in lexicon:
         if base is None or spoken_of(base, [(word, "\0")]) != base:
@@ -37,18 +37,18 @@ async def say(text, voice, rate, path, sem):
     import edge_tts
     if path.exists():
         return True
-    part = path.with_suffix(".part")  # เขียนเสร็จและไม่ว่างค่อยเปลี่ยนชื่อ ไฟล์ว่างจากรอบที่ล้มจะไม่ถูกนับว่าเสร็จ
+    part = path.with_suffix(".part")  # rename only after writing finishes and the file is not empty · an empty file from a failed run is not counted as done
     async with sem:
-        for k in range(6):  # บริการตอบ "No audio was received" เป็นพัก ๆ (เจอ 3 จาก 676 คำ 2026-11-09) ลองใหม่แล้วผ่าน
+        for k in range(6):  # the service sometimes answers "No audio was received" (3 of 676 terms on 2026-11-09) · retrying works
             try:
                 await edge_tts.Communicate(text, voice, rate=rate).save(str(part))
                 if part.stat().st_size:
                     part.replace(path)
                     return True
-            except Exception:  # noqa: BLE001  ลองใหม่ทุกความผิดพลาดของเครือข่ายและบริการ
+            except Exception:  # noqa: BLE001  retry on every network and service error
                 pass
             await asyncio.sleep(3 * (k + 1))
-    print("สร้างไม่ได้:", text)
+    print("could not generate:", text)
     return False
 
 
@@ -56,19 +56,19 @@ def build(terms, out, voices):
     try:
         import edge_tts  # noqa: F401
     except ImportError:
-        sys.exit("ยังไม่มี edge-tts · ติดตั้งใน venv ของงานก่อน: python -m pip install edge-tts")
+        sys.exit("edge-tts is missing · install it in the project venv first: python -m pip install edge-tts")
     cache = out / "cache"
     cache.mkdir(parents=True, exist_ok=True)
     files = {who: [cache / (hashlib.sha1(f"{v}|{r}|{n}, {sp}".encode()).hexdigest()[:12] + ".mp3")
                    for n, (_, sp) in enumerate(terms, 1)] for who, (v, r) in voices.items()}
 
     async def run():
-        sem = asyncio.Semaphore(2)  # 2 คำพร้อมกัน · มากกว่านี้บริการปฏิเสธบ่อยขึ้น (ยังไม่ได้วัด)
+        sem = asyncio.Semaphore(2)  # 2 terms at a time · more than this and the service refuses more often (not measured)
         jobs = [say(f"{n}, {sp}", v, r, files[who][n - 1], sem)
                 for who, (v, r) in voices.items() for n, (_, sp) in enumerate(terms, 1)]
         return await asyncio.gather(*jobs)
     if not all(asyncio.run(run())):
-        sys.exit("บางคำยังไม่ได้เสียง · รันคำสั่งเดิมซ้ำ จะสร้างเฉพาะคำที่ขาด")
+        sys.exit("some terms have no audio yet · rerun the same command, only the missing terms will be generated")
 
     gap = cache / "gap.mp3"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
@@ -87,10 +87,10 @@ def build(terms, out, voices):
 def self_test():
     lexicon = [("Controller", "คอนโทรลเลอร์"), ("IoT", "ไอโอที"), ("Git", "กิต")]
     respell = [("คอนโทรลเลอร์", "คอนโทรเล่อ")]
-    checks = [("สะกดใหม่หลังแปลงคำอ่าน", pick_terms(lexicon, respell)[0] == ("Controller", "คอนโทรเล่อ")),
-              ("เลือกเฉพาะคำในสคริปต์ ไม่สนตัวพิมพ์", [w for w, _ in pick_terms(lexicon, [], "ต่อ iot\nกับ controller\n")]
+    checks = [("respelling applies after the reading conversion", pick_terms(lexicon, respell)[0] == ("Controller", "คอนโทรเล่อ")),
+              ("picks only terms in the script, ignoring case", [w for w, _ in pick_terms(lexicon, [], "ต่อ iot\nกับ controller\n")]
                == ["Controller", "IoT"]),
-              ("ไม่จับคำที่ซ้อนในคำอื่น", pick_terms(lexicon, [], "GitHub") == [])]
+              ("does not match a term inside another word", pick_terms(lexicon, [], "GitHub") == [])]
     for name, ok in checks:
         print(f"{name}:", "ผ่าน" if ok else "ไม่ผ่าน")
     ok = all(ok for _, ok in checks)
@@ -104,22 +104,22 @@ def main():
     if "--self-test" in sys.argv[1:]:
         sys.exit(self_test())
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--lexicon", required=True, help="คำ<TAB>คำอ่าน แบบเดียวกับ tts_cues.py")
-    ap.add_argument("--respell", help="คำอ่าน<TAB>คำที่สะกดให้เสียงอ่านถูก (แก้หลังฟัง)")
-    ap.add_argument("--script", help="สคริปต์ของตอน · ใส่แล้วเลือกเฉพาะคำที่มีในสคริปต์")
+    ap.add_argument("--lexicon", required=True, help="term<TAB>reading, same format as tts_cues.py")
+    ap.add_argument("--respell", help="reading<TAB>spelling that makes the voice read it correctly (fix after listening)")
+    ap.add_argument("--script", help="the episode's script · when given, only terms in the script are picked")
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--male-rate", default=VOICES["male"][1])
     ap.add_argument("--female-rate", default=VOICES["female"][1])
-    ap.add_argument("--self-test", action="store_true", help="ทดสอบตัวเลือกคำ ไม่ใช้เครือข่าย")
+    ap.add_argument("--self-test", action="store_true", help="test the term picking, no network")
     a = ap.parse_args()
     script_text = Path(a.script).read_text(encoding="utf-8-sig") if a.script else None
     terms = pick_terms(load_lexicon(a.lexicon), load_lexicon(a.respell), script_text)
     if not terms:
-        sys.exit("ไม่มีคำให้อ่าน · ตรวจไฟล์คำอ่านหรือสคริปต์")
+        sys.exit("no terms to read · check the reading file or the script")
     voices = {"male": (VOICES["male"][0], a.male_rate), "female": (VOICES["female"][0], a.female_rate)}
     out = Path(a.out)
     build(terms, out, voices)
-    print(f"{len(terms)} คำ → {out / 'term-sample-male.mp3'} · {out / 'term-sample-female.mp3'} · {out / 'term-sample-list.md'}")
+    print(f"{len(terms)} terms → {out / 'term-sample-male.mp3'} · {out / 'term-sample-female.mp3'} · {out / 'term-sample-list.md'}")
 
 
 if __name__ == "__main__":

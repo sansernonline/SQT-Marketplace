@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""ตรวจชุดข้อมูลของ design-direction-lookup (data/*.csv) ก่อนเข้า repo
+"""Check the data set of design-direction-lookup (data/*.csv) before it enters the repo
 
-  python check_data.py [--data <โฟลเดอร์>] [--today YYYY-MM-DD]
+  python check_data.py [--data <folder>] [--today YYYY-MM-DD]
   python check_data.py --self-test
 
-ตรวจ: คอลัมน์ครบ · id ไม่ซ้ำ · อ้าง id ข้ามไฟล์มีจริง · contrast WCAG 2.2 ทุกพาเลตทั้ง 2 โหมด ·
-ไม่มีค่าสีตั้งต้นของ Tailwind · ฟอนต์ไทยในคู่ฟอนต์มีใน thai-fonts.csv และมีละตินคู่ ·
-ไม่ใช้ฟอนต์ที่ no-ai-look นับว่าใช้ซ้ำจนเป็นหน้าตา AI · วันตรวจเก่ากว่า 365 วันเตือน
-exit 0 = ไม่มี error · exit 1 = มี error (คำเตือนไม่ทำให้ล้ม)
-Python stdlib เท่านั้น
+Checks: all columns present · ids unique · cross-file ids exist · WCAG 2.2 contrast of every palette in both modes ·
+no Tailwind default colors · Thai fonts in font pairs exist in thai-fonts.csv and have a Latin partner ·
+no font that no-ai-look counts as overused to the point of an AI look · warns when the checked date is older than 365 days
+exit 0 = no errors · exit 1 = errors (warnings do not fail the run)
+Python stdlib only
 """
 import argparse
 import csv
@@ -28,7 +28,7 @@ COLUMNS = {
     'industries.csv': ['id', 'name_th', 'name_en', 'keywords_th', 'keywords_en', 'personality', 'looks',
                        'palette_ids', 'font_pair_ids', 'cautions_th', 'decision_rule_th'],
 }
-# ชุดกฎ (ux-rules · charts · landing · stacks/*.csv) · ทุกช่องห้ามว่าง
+# rule sets (ux-rules · charts · landing · stacks/*.csv) · no cell may be empty
 RULE_COLUMNS = {
     'ux-rules.csv': ['id', 'category', 'rule_th', 'why_th', 'keywords_th', 'keywords_en', 'severity', 'platform', 'source'],
     'charts.csv': ['id', 'data_shape', 'goal', 'chart', 'avoid', 'thai_notes', 'keywords'],
@@ -40,21 +40,21 @@ PLATFORMS = {'all', 'web', 'mobile', 'desktop'}
 SKILL_NAME = re.compile(r'(?:[a-z0-9-]+:)?([a-z0-9][a-z0-9-]*)')
 PLUGINS_DIR = Path(__file__).resolve().parents[4]
 COLOR_ROLES = COLUMNS['palettes.csv'][4:15]
-# (ข้อความ, พื้น, ขั้นต่ำ, บังคับ) · WCAG 2.2 ข้อ 1.4.3 ข้อความ 4.5:1 · ข้อ 1.4.11 ขอบของช่องกรอก 3:1
+# (text, background, minimum, required) · WCAG 2.2 1.4.3 text 4.5:1 · 1.4.11 input borders 3:1
 CONTRAST_RULES = [('text', 'bg', 4.5, True), ('text', 'surface', 4.5, True), ('text_muted', 'bg', 4.5, True),
                   ('on_primary', 'primary', 4.5, True), ('border', 'bg', 3.0, False)]
 THAI_STYLES = {'looped', 'loopless', 'display', 'mono'}
 PAIR_STYLES = {'looped', 'loopless', 'mixed', 'display'}
 HAS_LATIN = {'yes', 'no', 'varies', 'unverified'}
-# ชื่อบุคลิกตาม ui-craft/references/app-character.md ข้อ 2
+# personality names from ui-craft/references/app-character.md section 2 (matched against data, so they stay Thai)
 PERSONALITIES = {'1 เครื่องมือทำงาน', '2 การเงิน สุขภาพ ราชการ', '3 ไลฟ์สไตล์ ช้อปปิ้ง อาหาร',
                  '4 บันเทิง โซเชียล เกมเบา', '5 เด็ก การเรียนรู้', '6 พรีเมียม สร้างสรรค์'}
-# Inter/Geist: no-ai-look slop_scan.py กฎ overused-font · Roboto/Poppins/Montserrat: ค่าตั้งต้นที่เจอบ่อยในงาน AI
+# Inter/Geist: no-ai-look slop_scan.py rule overused-font · Roboto/Poppins/Montserrat: defaults often seen in AI work
 OVERUSED_FONTS = {'inter', 'geist', 'roboto', 'poppins', 'montserrat'}
 MIN_REFS = 3
 MAX_AGE_DAYS = 365
 
-# Tailwind CSS v3 default palette ทุกเฉด 50–950 (tailwindcss/src/public/colors.js) · v4 ใช้ oklch ที่แปลงมาจากชุดเดียวกัน
+# Tailwind CSS v3 default palette, all shades 50–950 (tailwindcss/src/public/colors.js) · v4 uses oklch converted from the same set
 _TW = {
     'slate': 'f8fafc f1f5f9 e2e8f0 cbd5e1 94a3b8 64748b 475569 334155 1e293b 0f172a 020617',
     'gray': 'f9fafb f3f4f6 e5e7eb d1d5db 9ca3af 6b7280 4b5563 374151 1f2937 111827 030712',
@@ -88,7 +88,7 @@ def split_values(field):
 
 
 def font_parts(field):
-    """'Noto Sans Thai + Noto Sans' → ['Noto Sans Thai', 'Noto Sans'] · ตัดหมายเหตุในวงเล็บทิ้ง"""
+    """'Noto Sans Thai + Noto Sans' → ['Noto Sans Thai', 'Noto Sans'] · drops notes in brackets"""
     return [re.sub(r'\(.*?\)', '', p).strip() for p in re.split(r'[+;]', field or '') if p.strip()]
 
 
@@ -106,7 +106,7 @@ def contrast(a, b):
 
 
 def is_cream(hex_color):
-    """เกณฑ์เดียวกับ no-ai-look slop_scan.py กฎ cream-palette"""
+    """Same rule as no-ai-look slop_scan.py cream-palette"""
     r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
     return r >= 0xF0 and g >= 0xE6 and 0xD0 <= b <= 0xEE and r - b >= 10
 
@@ -127,18 +127,18 @@ def load(data_dir, report, columns=COLUMNS):
     for name, cols in columns.items():
         path = data_dir / name
         if not path.exists():
-            report.error(name, 'ไม่มีไฟล์')
+            report.error(name, 'file is missing')
             tables[name] = []
             continue
         with path.open(encoding='utf-8-sig', newline='') as f:
             reader = csv.DictReader(f)
             if reader.fieldnames != cols:
-                report.error(name, f'คอลัมน์ไม่ตรง ต้องเป็น {",".join(cols)} ได้ {",".join(reader.fieldnames or [])}')
+                report.error(name, f'columns do not match, expected {",".join(cols)} got {",".join(reader.fieldnames or [])}')
             rows = list(reader)
         for i, row in enumerate(rows, start=2):
             row['_where'] = f'{name}:{i}'
             if None in row or any(v is None for v in row.values()):
-                report.error(row['_where'], 'จำนวนช่องไม่เท่าหัวตาราง (มีจุลภาคเกินหรือขาด)')
+                report.error(row['_where'], 'cell count differs from the header (extra or missing comma)')
         tables[name] = rows
     return tables
 
@@ -148,9 +148,9 @@ def check_unique(rows, key, report):
     for row in rows:
         k = key(row)
         if not k or not k[0]:
-            report.error(row['_where'], 'id ว่าง')
+            report.error(row['_where'], 'id is empty')
         elif k in seen:
-            report.error(row['_where'], f'id {k} ซ้ำกับ {seen[k]}')
+            report.error(row['_where'], f'id {k} duplicates {seen[k]}')
         else:
             seen[k] = row['_where']
     return seen
@@ -160,12 +160,12 @@ def check_date(row, report, today):
     try:
         d = dt.date.fromisoformat(row.get('checked', ''))
     except ValueError:
-        report.error(row['_where'], f'checked "{row.get("checked")}" ไม่ใช่วันที่ YYYY-MM-DD')
+        report.error(row['_where'], f'checked "{row.get("checked")}" is not a YYYY-MM-DD date')
         return
     if d > today:
-        report.error(row['_where'], f'checked {d} อยู่ในอนาคต')
+        report.error(row['_where'], f'checked {d} is in the future')
     elif (today - d).days > MAX_AGE_DAYS:
-        report.warn(row['_where'], f'ตรวจล่าสุด {d} เกิน {MAX_AGE_DAYS} วัน ตรวจซ้ำ')
+        report.warn(row['_where'], f'last checked {d}, over {MAX_AGE_DAYS} days ago · recheck')
 
 
 def check_thai_fonts(rows, report, today):
@@ -173,53 +173,53 @@ def check_thai_fonts(rows, report, today):
     for r in rows:
         w = r['_where']
         if r['style'] not in THAI_STYLES:
-            report.error(w, f'style "{r["style"]}" ต้องเป็น {"|".join(sorted(THAI_STYLES))}')
+            report.error(w, f'style "{r["style"]}" must be {"|".join(sorted(THAI_STYLES))}')
         if r['has_latin'] not in HAS_LATIN:
-            report.error(w, f'has_latin "{r["has_latin"]}" ต้องเป็น {"|".join(sorted(HAS_LATIN))}')
+            report.error(w, f'has_latin "{r["has_latin"]}" must be {"|".join(sorted(HAS_LATIN))}')
         if not r['licence'].strip():
-            report.error(w, 'licence ว่าง (ตรวจไม่ได้ให้ใส่ unverified)')
+            report.error(w, 'licence is empty (put unverified if it cannot be checked)')
         elif r['licence'] == 'unverified':
-            report.warn(w, f'{r["family"]} ยังไม่ได้ตรวจใบอนุญาต')
+            report.warn(w, f'{r["family"]} licence not checked yet')
         if not r['source_url'].startswith('https://'):
-            report.error(w, 'source_url ต้องเป็นลิงก์ https')
+            report.error(w, 'source_url must be an https link')
         check_date(r, report, today)
     return {r['family'].strip().lower(): r for r in rows}
 
 
-VOICES = {'rounded', 'angular', 'modern', 'formal', 'classic', 'hand'}  # บุคลิกตัวอักษร · ui-craft references/font-voice.md
+VOICES = {'rounded', 'angular', 'modern', 'formal', 'classic', 'hand'}  # font voices · ui-craft references/font-voice.md
 
 
 def check_font_pairs(rows, fonts, report, today):
     for r in rows:
         w = r['_where']
         if r['voice'] not in VOICES:
-            report.error(w, f'voice "{r["voice"]}" ต้องเป็น {"|".join(sorted(VOICES))}')
+            report.error(w, f'voice "{r["voice"]}" must be {"|".join(sorted(VOICES))}')
         for role in ('heading', 'body', 'numeric'):
             parts = font_parts(r[role])
             if not parts:
-                report.error(w, f'{role} ว่าง')
+                report.error(w, f'{role} is empty')
                 continue
             for p in parts:
                 if p.lower() in OVERUSED_FONTS:
-                    report.error(w, f'{role} ใช้ {p} ซึ่งเป็นฟอนต์ที่ใช้ซ้ำจนเป็นหน้าตา AI (no-ai-look overused-font)')
+                    report.error(w, f'{role} uses {p}, a font overused to the point of an AI look (no-ai-look overused-font)')
             if role == 'numeric':
                 continue
             thai = fonts.get(parts[0].lower())
             if not thai:
-                report.error(w, f'{role} ฟอนต์แรก "{parts[0]}" ต้องเป็นฟอนต์ไทยที่มีใน thai-fonts.csv')
+                report.error(w, f'{role} first font "{parts[0]}" must be a Thai font listed in thai-fonts.csv')
             elif thai['has_latin'] != 'yes' and len(parts) < 2:
-                report.error(w, f'{role} {parts[0]} has_latin={thai["has_latin"]} ต้องระบุฟอนต์ละตินคู่ เช่น "{parts[0]} + Noto Sans"')
+                report.error(w, f'{role} {parts[0]} has_latin={thai["has_latin"]} needs a Latin partner font, e.g. "{parts[0]} + Noto Sans"')
             elif thai['licence'] == 'unverified':
-                report.warn(w, f'{role} ใช้ {parts[0]} ที่ยังไม่ได้ตรวจใบอนุญาต')
+                report.warn(w, f'{role} uses {parts[0]}, licence not checked yet')
         if r['thai_style'] not in PAIR_STYLES:
-            report.error(w, f'thai_style "{r["thai_style"]}" ต้องเป็น {"|".join(sorted(PAIR_STYLES))}')
+            report.error(w, f'thai_style "{r["thai_style"]}" must be {"|".join(sorted(PAIR_STYLES))}')
         try:
             if not 12 <= float(r['min_body_px']) <= 24:
-                report.error(w, f'min_body_px {r["min_body_px"]} นอกช่วง 12–24')
+                report.error(w, f'min_body_px {r["min_body_px"]} is outside 12–24')
             if not 1.3 <= float(r['line_height']) <= 2.0:
-                report.error(w, f'line_height {r["line_height"]} นอกช่วง 1.3–2.0 (ไทยต้องมีที่ให้สระบนล่าง)')
+                report.error(w, f'line_height {r["line_height"]} is outside 1.3–2.0 (Thai needs room for the vowels above and below)')
         except ValueError:
-            report.error(w, 'min_body_px หรือ line_height ไม่ใช่ตัวเลข')
+            report.error(w, 'min_body_px or line_height is not a number')
         check_date(r, report, today)
 
 
@@ -229,26 +229,26 @@ def check_palettes(rows, report):
         w = f'{r["_where"]} {r["id"]}/{r["mode"]}'
         modes.setdefault(r['id'], []).append(r['mode'])
         if r['mode'] not in ('light', 'dark'):
-            report.error(w, f'mode "{r["mode"]}" ต้องเป็น light|dark')
+            report.error(w, f'mode "{r["mode"]}" must be light|dark')
         bad = False
         for role in COLOR_ROLES:
             v = r[role].strip()
             if not HEX.fullmatch(v):
-                report.error(w, f'{role} "{v}" ไม่ใช่ #RRGGBB')
+                report.error(w, f'{role} "{v}" is not #RRGGBB')
                 bad = True
             elif v.lower() in TAILWIND_HEX:
-                report.error(w, f'{role} {v} เป็นสีตั้งต้นของ Tailwind')
+                report.error(w, f'{role} {v} is a Tailwind default color')
         if bad:
             continue
         for fg, bg, need, hard in CONTRAST_RULES:
             ratio = contrast(r[fg], r[bg])
             if ratio < need:
-                (report.error if hard else report.warn)(w, f'{fg}/{bg} {ratio:.2f}:1 ต่ำกว่า {need}:1')
+                (report.error if hard else report.warn)(w, f'{fg}/{bg} {ratio:.2f}:1 is below {need}:1')
         if r['mode'] == 'light' and is_cream(r['bg']):
-            report.warn(w, f'bg {r["bg"]} เป็นพื้นครีม (no-ai-look cream-palette) ต้องมีเหตุผลจากวัสดุใน notes_th')
+            report.warn(w, f'bg {r["bg"]} is a cream background (no-ai-look cream-palette) · notes_th must give a reason from the material')
     for pid, ms in modes.items():
         if sorted(ms) != ['dark', 'light']:
-            report.error(f'palettes.csv {pid}', f'ต้องมี light และ dark อย่างละ 1 แถว ได้ {ms}')
+            report.error(f'palettes.csv {pid}', f'needs exactly 1 light row and 1 dark row, got {ms}')
     return set(modes)
 
 
@@ -256,9 +256,9 @@ def check_refs(row, col, valid, report):
     ids = split_values(row[col])
     for i in ids:
         if i not in valid:
-            report.error(row['_where'], f'{col} อ้าง "{i}" ที่ไม่มีจริง')
+            report.error(row['_where'], f'{col} references "{i}" which does not exist')
     if len(set(ids)) < MIN_REFS:
-        report.error(row['_where'], f'{col} ต้องมีอย่างน้อย {MIN_REFS} ตัวที่ไม่ซ้ำ ได้ {len(set(ids))}')
+        report.error(row['_where'], f'{col} needs at least {MIN_REFS} distinct ids, got {len(set(ids))}')
 
 
 def check_industries(rows, looks, palettes, pairs, report):
@@ -266,11 +266,11 @@ def check_industries(rows, looks, palettes, pairs, report):
         w = r['_where']
         for p in split_values(r['personality']):
             if p not in PERSONALITIES:
-                report.error(w, f'personality "{p}" ไม่ตรงชื่อใน app-character.md')
+                report.error(w, f'personality "{p}" does not match a name in app-character.md')
         if not split_values(r['personality']):
-            report.error(w, 'personality ว่าง')
+            report.error(w, 'personality is empty')
         if len(split_values(r['keywords_th'])) < 2:
-            report.error(w, 'keywords_th ต้องมีอย่างน้อย 2 คำ คั่นด้วย ;')
+            report.error(w, 'keywords_th needs at least 2 words separated by ;')
         check_refs(r, 'looks', looks, report)
         check_refs(r, 'palette_ids', palettes, report)
         check_refs(r, 'font_pair_ids', pairs, report)
@@ -284,7 +284,7 @@ def check_rule_sets(data_dir, report):
     """ux-rules · charts · landing · stacks/*.csv"""
     stack_files = sorted((data_dir / 'stacks').glob('*.csv')) if (data_dir / 'stacks').is_dir() else []
     if not stack_files:
-        report.error('stacks/', 'ไม่มีไฟล์ stack')
+        report.error('stacks/', 'no stack files')
     columns = dict(RULE_COLUMNS, **{f'stacks/{p.name}': STACK_COLUMNS for p in stack_files})
     tables = load(data_dir, report, columns)
     unverified = 0
@@ -295,16 +295,16 @@ def check_rule_sets(data_dir, report):
             w = r['_where']
             empty = [c for c in columns[name] if not (r.get(c) or '').strip()]
             if empty:
-                report.error(w, f'ช่องว่าง: {",".join(empty)}')
+                report.error(w, f'empty cells: {",".join(empty)}')
             key = (group, r.get('id'))
             if key in seen:
-                report.error(w, f'id {r.get("id")} ซ้ำกับ {seen[key]}')
+                report.error(w, f'id {r.get("id")} duplicates {seen[key]}')
             else:
                 seen[key] = w
             if 'severity' in r and r['severity'] and r['severity'] not in SEVERITIES:
-                report.error(w, f'severity "{r["severity"]}" ต้องเป็น {"|".join(sorted(SEVERITIES))}')
+                report.error(w, f'severity "{r["severity"]}" must be {"|".join(sorted(SEVERITIES))}')
             if 'platform' in r and r['platform'] and r['platform'] not in PLATFORMS:
-                report.error(w, f'platform "{r["platform"]}" ต้องเป็น {"|".join(sorted(PLATFORMS))}')
+                report.error(w, f'platform "{r["platform"]}" must be {"|".join(sorted(PLATFORMS))}')
             src = (r.get('source') or '').strip()
             if 'source' not in columns[name] or not src:
                 continue
@@ -314,11 +314,11 @@ def check_rule_sets(data_dir, report):
                 pass
             elif SKILL_NAME.fullmatch(src):
                 if not skill_exists(SKILL_NAME.fullmatch(src).group(1)):
-                    report.error(w, f'source "{src}" ไม่ใช่ชื่อ skill ที่มีใน plugins/')
+                    report.error(w, f'source "{src}" is not a skill name that exists in plugins/')
             else:
-                report.error(w, f'source "{src}" ต้องเป็นลิงก์ http(s) · ชื่อ skill · หรือ unverified')
+                report.error(w, f'source "{src}" must be an http(s) link · a skill name · or unverified')
     if unverified:
-        report.warn('ชุดกฎ', f'source = unverified {unverified} แถว ยังไม่มีแหล่งอ้าง')
+        report.warn('rule sets', f'source = unverified in {unverified} rows, no source cited yet')
     return {n: len(rows) for n, rows in tables.items()}
 
 
@@ -367,26 +367,26 @@ GOOD = {
 }
 HEADERS = dict(COLUMNS, **RULE_COLUMNS, **{'stacks/react.csv': STACK_COLUMNS, 'stacks/flutter.csv': STACK_COLUMNS})
 
-# (ชื่อกรณี · ไฟล์ · แถวที่แทนแถวแรก · ข้อความที่ต้องเจอใน error)
+# (case name · file · row that replaces the first row · text that must appear in an error)
 BAD = [
-    ('Noto ไม่มีละตินคู่', 'font-pairs.csv', 'p1,Noto Sans Thai,IBM Plex Sans Thai,IBM Plex Mono,loopless,x,16,1.6,x,x,{d},modern', 'ต้องระบุฟอนต์ละตินคู่'),
+    ('Noto without a Latin partner', 'font-pairs.csv', 'p1,Noto Sans Thai,IBM Plex Sans Thai,IBM Plex Mono,loopless,x,16,1.6,x,x,{d},modern', 'needs a Latin partner font'),
     ('Inter', 'font-pairs.csv', 'p1,IBM Plex Sans Thai,Noto Sans Thai + Inter,IBM Plex Mono,loopless,x,16,1.6,x,x,{d},modern', 'Inter'),
-    ('ฟอนต์ไทยไม่มีในรายการ', 'font-pairs.csv', 'p1,Kanit,IBM Plex Sans Thai,IBM Plex Mono,loopless,x,16,1.6,x,x,{d},modern', 'thai-fonts.csv'),
-    ('voice ไม่รู้จัก', 'font-pairs.csv', 'p1,IBM Plex Sans Thai,IBM Plex Sans Thai,IBM Plex Mono,loopless,x,16,1.6,x,x,{d},cute', 'voice'),
-    ('สี Tailwind', 'palettes.csv', 'c1,ก,k,light,#F7F7F4,#FFFFFE,#1A1C1A,#5E605C,#4F46E5,#FAFAF8,#A0522D,#8A8A86,#2E6B3A,#8A5300,#A3241B,x', 'Tailwind'),
-    ('contrast ตก', 'palettes.csv', 'c1,ก,k,light,#F7F7F4,#FFFFFE,#1A1C1A,#B0B0AC,#1B4D3E,#FAFAF8,#A0522D,#8A8A86,#2E6B3A,#8A5300,#A3241B,x', 'text_muted/bg'),
-    ('อ้าง id ไม่มี', 'industries.csv', 'i1,ร้าน,shop,ร้าน;ค้า,shop,3 ไลฟ์สไตล์ ช้อปปิ้ง อาหาร,l1;l2;zz,c1;c2;c3,p1;p2;p3,x,x', 'อ้าง "zz"'),
-    ('อ้างไม่ถึง 3', 'industries.csv', 'i1,ร้าน,shop,ร้าน;ค้า,shop,3 ไลฟ์สไตล์ ช้อปปิ้ง อาหาร,l1;l1;l2,c1;c2;c3,p1;p2;p3,x,x', 'อย่างน้อย 3'),
-    ('บุคลิกผิดชื่อ', 'industries.csv', 'i1,ร้าน,shop,ร้าน;ค้า,shop,ขายของ,l1;l2;l3,c1;c2;c3,p1;p2;p3,x,x', 'personality'),
-    ('id ซ้ำ', 'looks.csv', 'l2,ก,l,k,flat,100ms,dense,x', 'ซ้ำ'),
-    ('คอลัมน์ขาด', 'looks.csv', None, 'คอลัมน์ไม่ตรง'),
-    ('severity ผิด', 'ux-rules.csv', 'u1,form,กฎ,เหตุ,ฟอร์ม,form,critical,all,ui-craft', 'severity'),
-    ('platform ผิด', 'ux-rules.csv', 'u1,form,กฎ,เหตุ,ฟอร์ม,form,high,tv,ui-craft', 'platform'),
-    ('ช่องว่าง', 'charts.csv', 'c1,time series,,line,pie,พ.ศ.,trend', 'ช่องว่าง: goal'),
-    ('source ไม่ใช่ลิงก์', 'stacks/react.csv', 'r1,form,กฎ,do,dont,react,ดูในเอกสาร', 'source'),
-    ('skill ไม่มีจริง', 'stacks/react.csv', 'r1,form,กฎ,do,dont,react,no-such-skill-xyz', 'ไม่ใช่ชื่อ skill'),
-    ('id ซ้ำข้ามไฟล์ stack', 'stacks/react.csv', 'f1,form,กฎ,do,dont,react,https://react.dev/', 'ซ้ำ'),
-    ('คอลัมน์ landing ผิด', 'landing.csv', None, 'คอลัมน์ไม่ตรง'),
+    ('Thai font not in the list', 'font-pairs.csv', 'p1,Kanit,IBM Plex Sans Thai,IBM Plex Mono,loopless,x,16,1.6,x,x,{d},modern', 'thai-fonts.csv'),
+    ('unknown voice', 'font-pairs.csv', 'p1,IBM Plex Sans Thai,IBM Plex Sans Thai,IBM Plex Mono,loopless,x,16,1.6,x,x,{d},cute', 'voice'),
+    ('Tailwind color', 'palettes.csv', 'c1,ก,k,light,#F7F7F4,#FFFFFE,#1A1C1A,#5E605C,#4F46E5,#FAFAF8,#A0522D,#8A8A86,#2E6B3A,#8A5300,#A3241B,x', 'Tailwind'),
+    ('contrast too low', 'palettes.csv', 'c1,ก,k,light,#F7F7F4,#FFFFFE,#1A1C1A,#B0B0AC,#1B4D3E,#FAFAF8,#A0522D,#8A8A86,#2E6B3A,#8A5300,#A3241B,x', 'text_muted/bg'),
+    ('references a missing id', 'industries.csv', 'i1,ร้าน,shop,ร้าน;ค้า,shop,3 ไลฟ์สไตล์ ช้อปปิ้ง อาหาร,l1;l2;zz,c1;c2;c3,p1;p2;p3,x,x', 'references "zz"'),
+    ('fewer than 3 references', 'industries.csv', 'i1,ร้าน,shop,ร้าน;ค้า,shop,3 ไลฟ์สไตล์ ช้อปปิ้ง อาหาร,l1;l1;l2,c1;c2;c3,p1;p2;p3,x,x', 'at least 3'),
+    ('wrong personality name', 'industries.csv', 'i1,ร้าน,shop,ร้าน;ค้า,shop,ขายของ,l1;l2;l3,c1;c2;c3,p1;p2;p3,x,x', 'personality'),
+    ('duplicate id', 'looks.csv', 'l2,ก,l,k,flat,100ms,dense,x', 'duplicates'),
+    ('missing column', 'looks.csv', None, 'columns do not match'),
+    ('wrong severity', 'ux-rules.csv', 'u1,form,กฎ,เหตุ,ฟอร์ม,form,critical,all,ui-craft', 'severity'),
+    ('wrong platform', 'ux-rules.csv', 'u1,form,กฎ,เหตุ,ฟอร์ม,form,high,tv,ui-craft', 'platform'),
+    ('empty cell', 'charts.csv', 'c1,time series,,line,pie,พ.ศ.,trend', 'empty cells: goal'),
+    ('source is not a link', 'stacks/react.csv', 'r1,form,กฎ,do,dont,react,ดูในเอกสาร', 'source'),
+    ('skill does not exist', 'stacks/react.csv', 'r1,form,กฎ,do,dont,react,no-such-skill-xyz', 'is not a skill name'),
+    ('id duplicated across stack files', 'stacks/react.csv', 'f1,form,กฎ,do,dont,react,https://react.dev/', 'duplicates'),
+    ('wrong landing columns', 'landing.csv', None, 'columns do not match'),
 ]
 
 
@@ -412,37 +412,37 @@ def self_test():
         rep, _ = run(folder, today)
         if rep.errors:
             failed += 1
-            print('FAIL ชุดดีควรได้ error 0:', *rep.errors, sep='\n  ')
+            print('FAIL a good set should give 0 errors:', *rep.errors, sep='\n  ')
         else:
-            print('ok   ชุดดี error 0')
-        unv = any('unverified 1 แถว' in w for w in rep.warnings)
-        print(('ok  ' if unv else 'FAIL') + ' source unverified → เตือน 1 แถว ไม่ใช่ error')
+            print('ok   good set, 0 errors')
+        unv = any('unverified in 1 rows' in w for w in rep.warnings)
+        print(('ok  ' if unv else 'FAIL') + ' source unverified → warning for 1 row, not an error')
         failed += not unv
         write_set(folder, '2024-01-01')
         rep, _ = run(folder, today)
-        stale = [w for w in rep.warnings if 'เกิน 365' in w]
-        print(('ok  ' if stale and not rep.errors else 'FAIL') + ' วันตรวจเก่า → เตือน ไม่ใช่ error')
+        stale = [w for w in rep.warnings if 'over 365' in w]
+        print(('ok  ' if stale and not rep.errors else 'FAIL') + ' old checked date → warning, not an error')
         failed += not (stale and not rep.errors)
         for label, name, row, expect in BAD:
             write_set(folder, today.isoformat(), (name, row))
             rep, _ = run(folder, today)
             hit = any(expect in e for e in rep.errors)
-            print(('ok  ' if hit else 'FAIL') + f' {label} → error มีคำว่า "{expect}"')
+            print(('ok  ' if hit else 'FAIL') + f' {label} → error contains "{expect}"')
             if not hit:
                 failed += 1
-                print('     ได้:', rep.errors)
+                print('     got:', rep.errors)
     for a, b, want in (('#000000', '#FFFFFF', 21.0), ('#777777', '#FFFFFF', 4.48)):
         got = round(contrast(a, b), 2)
-        print(('ok  ' if got == want else 'FAIL') + f' contrast {a}/{b} = {got} (ต้อง {want})')
+        print(('ok  ' if got == want else 'FAIL') + f' contrast {a}/{b} = {got} (expected {want})')
         failed += got != want
-    print('self-test ' + ('ผ่าน' if not failed else f'ล้ม {failed} ข้อ'))
+    print('self-test ' + ('passed' if not failed else f'failed {failed} checks'))
     return 1 if failed else 0
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--data', default=str(Path(__file__).resolve().parent.parent / 'data'))
-    ap.add_argument('--today', help='วันที่ใช้เทียบอายุข้อมูล (ค่าเริ่มต้น วันนี้)')
+    ap.add_argument('--today', help='date used to age the data (default today)')
     ap.add_argument('--self-test', action='store_true')
     args = ap.parse_args()
     if args.self_test:
@@ -453,8 +453,8 @@ def main():
         print('ERROR', e)
     for w in report.warnings:
         print('WARN ', w)
-    print(' · '.join(f'{n} {c} แถว' for n, c in counts.items()))
-    print(f'error {len(report.errors)} · เตือน {len(report.warnings)}')
+    print(' · '.join(f'{n} {c} rows' for n, c in counts.items()))
+    print(f'errors {len(report.errors)} · warnings {len(report.warnings)}')
     return 1 if report.errors else 0
 
 

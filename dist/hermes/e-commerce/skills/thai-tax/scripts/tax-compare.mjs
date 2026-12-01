@@ -1,27 +1,27 @@
 #!/usr/bin/env node
-// tax-compare.mjs - ภาษีคนขายของออนไลน์ 40(8): หักเหมา 60% เทียบหักตามจริง และบุคคลธรรมดาเทียบบริษัท SME (Node stdlib only)
+// tax-compare.mjs - income tax for online sellers, section 40(8): flat 60% deduction vs actual expenses, and individual vs SME company (Node stdlib only)
 // Usage: node tax-compare.mjs <file.json> [--json] [--payoff]   |   node tax-compare.mjs --self-test
-// โหมด seller (ค่าตั้งต้น): { "sales": 1200000, "actual_expenses": 900000, "allowances": 60000 }
-//   allowances = ลดหย่อนรวมทั้งปี (ไม่ใส่ = ลดหย่อนส่วนตัวใน rates.json) · ไม่รวมเงินได้ประเภทอื่น (เงินเดือน → payroll-th)
-// โหมด company: { "mode": "company", "company_yearly_cost": 60000, "allowances": 60000,
-//   "scenarios": [ { "name": "กำไร 300,000", "profit": 300000, "p": 0.4, "sales": 2000000 } ] }
-//   profit = กำไรก่อนภาษีหลังหักค่าใช้จ่ายจริง · p = โอกาสที่ผู้ใช้ให้ (ไม่เดาแทน) · sales ไม่บังคับ ใส่แล้วคิดวิธีที่ 2 (0.5%) ให้ฝั่งบุคคล
-//   company_yearly_cost = ค่าทำบัญชีและสอบบัญชีที่บริษัทจ่ายเพิ่ม (ถามผู้ใช้หรือใบเสนอราคาจริง)
-//   --payoff พิมพ์ JSON สำหรับ `decide.mjs payoff` (ภาษี + ค่าใช้จ่ายเพิ่ม ยิ่งน้อยยิ่งดี)
-// อัตราทุกตัวอยู่ใน rates.json ข้างไฟล์นี้ พร้อมวันที่ตรวจ · เก่ากว่า 90 วันขึ้นคำเตือน
+// seller mode (default): { "sales": 1200000, "actual_expenses": 900000, "allowances": 60000 }
+//   allowances = total allowances for the year (omitted = the personal allowance in rates.json) · excludes other income types (salary → payroll-th)
+// company mode: { "mode": "company", "company_yearly_cost": 60000, "allowances": 60000,
+//   "scenarios": [ { "name": "profit 300,000", "profit": 300000, "p": 0.4, "sales": 2000000 } ] }
+//   profit = profit before tax after actual expenses · p = probability given by the user (never guessed) · sales is optional; if given, method 2 (0.5%) is also computed for the individual side
+//   company_yearly_cost = extra bookkeeping and audit fees the company pays (ask the user, or use a real quotation)
+//   --payoff prints JSON for `decide.mjs payoff` (tax + extra costs, lower is better)
+// All rates live in rates.json next to this file, with the date checked · older than 90 days raises a warning
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 
 const RATES_FILE = join(dirname(fileURLToPath(import.meta.url)), 'rates.json');
 export const loadRates = () => JSON.parse(readFileSync(RATES_FILE, 'utf8'));
-// อัตราภาษีเปลี่ยนปีละครั้งหรือน้อยกว่า · 90 วันเป็นค่าตั้งต้น ยังไม่ได้วัด (เท่ากับ payroll.mjs)
+// Tax rates change once a year or less · 90 days is a starting value, not measured (same as payroll.mjs)
 const RATES_MAX_AGE_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
-// ภาษีขั้นบันได แบบเดียวกับ payroll-th/scripts/payroll.mjs (skill ติดตั้งแยกกันได้ จึงไม่ import ข้าม skill)
+// Progressive tax, same as payroll-th/scripts/payroll.mjs (skills can be installed apart, so no cross-skill import)
 export function progressiveTax(net, brackets) {
   let tax = 0;
   let lower = 0;
@@ -33,7 +33,7 @@ export function progressiveTax(net, brackets) {
   return round2(tax);
 }
 
-// วิธีที่ 2: เงินได้นอกจากเงินเดือน x 0.5% ใช้เมื่อเงินได้ถึงเกณฑ์และภาษีวิธีนี้เกิน 5,000
+// Method 2: income other than salary x 0.5%, used when income reaches the threshold and this tax is over 5,000
 export function minTax(income, rates) {
   const m = rates.min_tax;
   if (income < m.applies_from_income) return 0;
@@ -56,7 +56,7 @@ function staleWarning(rates, today) {
 }
 
 const num = (v, label) => {
-  if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(`ช่อง ${label} ต้องเป็นตัวเลขตั้งแต่ 0 (ได้ ${JSON.stringify(v)})`);
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(`Field ${label} must be a number, 0 or more (got ${JSON.stringify(v)})`);
 };
 
 export function compareSeller(input, rates = loadRates(), today = new Date()) {
@@ -77,16 +77,16 @@ export function compareCompany(input, rates = loadRates(), today = new Date()) {
   num(input.company_yearly_cost, 'company_yearly_cost');
   const allowances = input.allowances ?? rates.personal_allowance;
   num(allowances, 'allowances');
-  if (!Array.isArray(input.scenarios) || input.scenarios.length === 0) throw new Error('ช่อง scenarios ต้องมีสถานการณ์กำไรอย่างน้อย 1 แบบ เช่น [{ "name": "กำไร 1 ล้าน", "profit": 1000000, "p": 1 }]');
+  if (!Array.isArray(input.scenarios) || input.scenarios.length === 0) throw new Error('Field scenarios needs at least 1 profit scenario, for example [{ "name": "profit 1M", "profit": 1000000, "p": 1 }]');
   input.scenarios.forEach((s, i) => {
-    if (!s?.name) throw new Error(`ช่อง scenarios[${i}].name ต้องเป็นข้อความ`);
+    if (!s?.name) throw new Error(`Field scenarios[${i}].name must be text`);
     num(s.profit, `scenarios[${i}].profit`);
-    if (typeof s.p !== 'number' || s.p < 0 || s.p > 1) throw new Error(`ช่อง scenarios[${i}].p ต้องเป็นโอกาส 0 ถึง 1 ที่ผู้ใช้ให้ (ได้ ${JSON.stringify(s.p)}) · ไม่เดาแทนผู้ใช้`);
+    if (typeof s.p !== 'number' || s.p < 0 || s.p > 1) throw new Error(`Field scenarios[${i}].p must be a probability from 0 to 1 given by the user (got ${JSON.stringify(s.p)}) · never guess it for the user`);
     if (s.sales !== undefined) num(s.sales, `scenarios[${i}].sales`);
-    if (input.scenarios.findIndex((x) => x.name === s.name) !== i) throw new Error(`ช่อง scenarios[${i}].name "${s.name}" ซ้ำกับสถานการณ์ก่อนหน้า · ตารางผลจะแยกไม่ออก · ตั้งชื่อให้ต่างกัน`);
+    if (input.scenarios.findIndex((x) => x.name === s.name) !== i) throw new Error(`Field scenarios[${i}].name "${s.name}" duplicates an earlier scenario · the result table could not tell them apart · give each a different name`);
   });
   const sumP = input.scenarios.reduce((t, s) => t + s.p, 0);
-  if (Math.abs(sumP - 1) > 0.001) throw new Error(`โอกาสของทุกสถานการณ์รวมกันได้ ${round2(sumP)} ต้องเป็น 1 · ถามผู้ใช้ใหม่`);
+  if (Math.abs(sumP - 1) > 0.001) throw new Error(`The probabilities of all scenarios add up to ${round2(sumP)} but must be 1 · ask the user again`);
   const warnings = staleWarning(rates, today);
   warnings.push('ฝั่งบุคคลธรรมดาคิดจากกำไรหลังหักค่าใช้จ่ายจริง ยังไม่ได้ลองหักเหมา 60% · ถ้าหักเหมาแล้วภาษีต่ำกว่า ส่วนต่างกับบริษัทจะแคบลง ให้รันโหมด seller เทียบอีกรอบ');
   const rows = input.scenarios.map((s) => {
@@ -100,13 +100,13 @@ export function compareCompany(input, rates = loadRates(), today = new Date()) {
 }
 
 export function compare(input, rates = loadRates(), today = new Date()) {
-  if (!input || typeof input !== 'object') throw new Error('ไฟล์ต้องเป็นอ็อบเจกต์ JSON');
+  if (!input || typeof input !== 'object') throw new Error('The file must be a JSON object');
   if (input.mode === 'company') return compareCompany(input, rates, today);
   if (input.mode !== undefined && input.mode !== 'seller') throw new Error(`ช่อง mode ต้องเป็น seller หรือ company (ได้ ${JSON.stringify(input.mode)})`);
   return compareSeller(input, rates, today);
 }
 
-// JSON สำหรับ decide.mjs payoff: ภาษีรวมค่าใช้จ่ายเพิ่ม ยิ่งน้อยยิ่งดี
+// JSON for decide.mjs payoff: tax plus extra costs, lower is better
 export function toPayoff(r) {
   return {
     _note: `จาก tax-compare.mjs · อัตราตรวจล่าสุด ${r.rates.checked} · ไม่รวมภาษีชั้นที่ 2 ตอนจ่ายเงินออกจากบริษัท (เงินเดือนกรรมการหรือเงินปันผล) ให้นักบัญชีคิดเพิ่ม`,
@@ -141,56 +141,56 @@ export function report(r) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const rates = loadRates();
   const FRESH = new Date(`${rates.checked}T00:00:00Z`);
   const seller = (i) => compareSeller(i, rates, FRESH);
-  // SKILL.md: ขาย 1,200,000 ต้นทุนจริง 900,000 → หักเหมา 19,500 · หักจริง 4,500 ยกขึ้นเป็น 6,000
+  // SKILL.md: sales 1,200,000, actual cost 900,000 → flat deduction 19,500 · actual 4,500 raised to 6,000
   let r = seller({ sales: 1200000, actual_expenses: 900000 });
-  t('SKILL หักเหมา เงินได้สุทธิ 420,000', r.deemed.net_income === 420000);
-  t('SKILL หักเหมา 19,500', r.deemed.payable === 19500);
-  t('SKILL หักจริง ขั้นบันได 4,500', r.actual.normal_tax === 4500);
-  t('SKILL หักจริง 0.5% ยกเป็น 6,000', r.actual.min_tax === 6000 && r.actual.payable === 6000);
-  t('SKILL หักจริงถูกกว่า', r.cheaper === 'actual');
-  // เกณฑ์ 120,000: 119,999 ไม่เข้าวิธีที่ 2 · 120,000 เข้า แต่ 0.5% = 600 ไม่เกิน 5,000 จึงไม่ใช้
-  t('119,999 ไม่คิดวิธีที่ 2', minTax(119999, rates) === 0);
-  t('120,000 วิธีที่ 2 = 600 ไม่เกิน 5,000 ไม่ใช้', minTax(120000, rates) === 0);
-  t('1,000,000 วิธีที่ 2 = 5,000 พอดี ไม่ใช้', minTax(1000000, rates) === 0);
-  t('1,000,200 วิธีที่ 2 = 5,001 ใช้', minTax(1000200, rates) === 5001);
-  // ค่าขอบ
+  t('SKILL flat deduction: net income 420,000', r.deemed.net_income === 420000);
+  t('SKILL flat deduction: 19,500', r.deemed.payable === 19500);
+  t('SKILL actual: progressive tax 4,500', r.actual.normal_tax === 4500);
+  t('SKILL actual: 0.5% raises it to 6,000', r.actual.min_tax === 6000 && r.actual.payable === 6000);
+  t('SKILL actual is cheaper', r.cheaper === 'actual');
+  // Threshold 120,000: 119,999 does not reach method 2 · 120,000 does, but 0.5% = 600 is not over 5,000, so it is not used
+  t('119,999 does not use method 2', minTax(119999, rates) === 0);
+  t('120,000 method 2 = 600, not over 5,000, not used', minTax(120000, rates) === 0);
+  t('1,000,000 method 2 = exactly 5,000, not used', minTax(1000000, rates) === 0);
+  t('1,000,200 method 2 = 5,001, used', minTax(1000200, rates) === 5001);
+  // edge values
   r = seller({ sales: 0, actual_expenses: 0 });
-  t('ขาย 0 ภาษี 0', r.deemed.payable === 0 && r.actual.payable === 0 && r.warnings.length === 0);
+  t('sales 0 gives tax 0', r.deemed.payable === 0 && r.actual.payable === 0 && r.warnings.length === 0);
   r = seller({ sales: 100000, actual_expenses: 150000 });
-  t('ต้นทุนเกินยอดขาย เตือน เงินได้สุทธิ 0', r.warnings.some((w) => w.includes('ขาดทุน')) && r.actual.net_income === 0);
-  t('ต้นทุนต่ำ หักเหมาถูกกว่า', seller({ sales: 1200000, actual_expenses: 300000 }).cheaper === 'deemed');
-  t('ลดหย่อนน้อยกว่าส่วนตัว เตือน', seller({ sales: 500000, actual_expenses: 0, allowances: 0 }).warnings.length === 1);
-  // บุคคลเทียบบริษัท: ตรงกับ thai-business-setup/references/income-tax-compare.md (กำไร 1,000,000 → 103,000 ต่อ 105,000)
+  t('cost over sales warns, net income 0', r.warnings.some((w) => w.includes('ขาดทุน')) && r.actual.net_income === 0);
+  t('low cost: flat deduction is cheaper', seller({ sales: 1200000, actual_expenses: 300000 }).cheaper === 'deemed');
+  t('allowances below the personal one warns', seller({ sales: 500000, actual_expenses: 0, allowances: 0 }).warnings.length === 1);
+  // Individual vs company: matches thai-business-setup/references/income-tax-compare.md (profit 1,000,000 → 103,000 vs 105,000)
   const company = (i) => compareCompany({ company_yearly_cost: 60000, ...i }, rates, FRESH);
   const c = company({ scenarios: [{ name: 'a', profit: 300000, p: 0.4 }, { name: 'b', profit: 1000000, p: 0.4 }, { name: 'c', profit: 3000000, p: 0.2 }] });
-  t('กำไร 1 ล้าน บุคคล 103,000 บริษัท 105,000', c.rows[1].personal === 103000 && c.rows[1].company_tax === 105000);
-  t('กำไร 300,000 บุคคล 4,500 บริษัท 0', c.rows[0].personal === 4500 && c.rows[0].company_tax === 0);
-  t('กำไร 3 ล้าน บุคคล 647,000 บริษัท 405,000', c.rows[2].personal === 647000 && c.rows[2].company_tax === 405000);
-  t('บริษัทเกิน 3 ล้าน ส่วนเกิน 20%', progressiveTax(4000000, rates.sme_company_brackets) === 405000 + 200000);
-  t('บุคคลใส่ sales ใช้วิธีที่ 2', company({ scenarios: [{ name: 'x', profit: 100000, p: 1, sales: 4000000 }] }).rows[0].personal === 20000);
+  t('profit 1M: individual 103,000, company 105,000', c.rows[1].personal === 103000 && c.rows[1].company_tax === 105000);
+  t('profit 300,000: individual 4,500, company 0', c.rows[0].personal === 4500 && c.rows[0].company_tax === 0);
+  t('profit 3M: individual 647,000, company 405,000', c.rows[2].personal === 647000 && c.rows[2].company_tax === 405000);
+  t('company over 3M: excess at 20%', progressiveTax(4000000, rates.sme_company_brackets) === 405000 + 200000);
+  t('individual with sales uses method 2', company({ scenarios: [{ name: 'x', profit: 100000, p: 1, sales: 4000000 }] }).rows[0].personal === 20000);
   const p = toPayoff(c);
-  t('payoff ตรงไฟล์ b3', JSON.stringify(p.table) === JSON.stringify({ 'บุคคลธรรมดา': [4500, 103000, 647000], 'บริษัท SME': [60000, 165000, 465000] }) && p.better === 'low');
+  t('payoff matches file b3', JSON.stringify(p.table) === JSON.stringify({ 'บุคคลธรรมดา': [4500, 103000, 647000], 'บริษัท SME': [60000, 165000, 465000] }) && p.better === 'low');
   const throwsWith = (fn, word) => { try { fn(); return false; } catch (e) { return e.message.includes(word); } };
-  t('ชื่อสถานการณ์ซ้ำ หยุด', throwsWith(() => company({ scenarios: [{ name: 'a', profit: 1, p: 0.5 }, { name: 'a', profit: 2, p: 0.5 }] }), 'ซ้ำ'));
-  t('โหมด company เตือนหักเหมา 60%', c.warnings.some((w) => w.includes('เหมา 60%')));
-  t('โอกาสรวมไม่เท่า 1', throwsWith(() => company({ scenarios: [{ name: 'a', profit: 1, p: 0.5 }] }), 'รวมกัน'));
-  t('ไม่ใส่โอกาส', throwsWith(() => company({ scenarios: [{ name: 'a', profit: 1 }] }), 'p'));
-  t('sales ติดลบ', throwsWith(() => seller({ sales: -1, actual_expenses: 0 }), 'sales'));
-  t('actual_expenses เป็นข้อความ', throwsWith(() => seller({ sales: 1, actual_expenses: '1' }), 'actual_expenses'));
-  t('mode ผิด', throwsWith(() => compare({ mode: 'x' }, rates, FRESH), 'mode'));
-  t('rates.json 91 วัน เตือน', compareSeller({ sales: 1, actual_expenses: 0 }, rates, new Date(FRESH.getTime() + 91 * DAY_MS)).warnings.length === 1);
-  t('รายงานพิมพ์วันที่ตรวจ', report(seller({ sales: 1200000, actual_expenses: 900000 })).includes(rates.checked));
-  // ขั้นบันไดตรงกับ facts.json (มีเฉพาะใน repo)
+  t('duplicate scenario name stops', throwsWith(() => company({ scenarios: [{ name: 'a', profit: 1, p: 0.5 }, { name: 'a', profit: 2, p: 0.5 }] }), 'duplicates'));
+  t('company mode warns about the flat 60% deduction', c.warnings.some((w) => w.includes('เหมา 60%')));
+  t('probabilities not adding to 1', throwsWith(() => company({ scenarios: [{ name: 'a', profit: 1, p: 0.5 }] }), 'add up'));
+  t('no probability given', throwsWith(() => company({ scenarios: [{ name: 'a', profit: 1 }] }), 'p'));
+  t('negative sales', throwsWith(() => seller({ sales: -1, actual_expenses: 0 }), 'sales'));
+  t('actual_expenses is text', throwsWith(() => seller({ sales: 1, actual_expenses: '1' }), 'actual_expenses'));
+  t('bad mode', throwsWith(() => compare({ mode: 'x' }, rates, FRESH), 'mode'));
+  t('rates.json 91 days old warns', compareSeller({ sales: 1, actual_expenses: 0 }, rates, new Date(FRESH.getTime() + 91 * DAY_MS)).warnings.length === 1);
+  t('report prints the date checked', report(seller({ sales: 1200000, actual_expenses: 900000 })).includes(rates.checked));
+  // Brackets match facts.json (repo only)
   const facts = join(dirname(RATES_FILE), '..', '..', '..', '..', '..', 'scripts', 'check', 'facts.json');
   try {
     const f = JSON.parse(readFileSync(facts, 'utf8')).facts;
     t('ขั้นสูงสุดตรง facts.json pit-top-bracket', `${rates.brackets.at(-1).rate_pct}%` === f['pit-top-bracket'].value);
   } catch (err) { if (err.code !== 'ENOENT') throw err; }
-  console.log(`self-test ${ok}/${ok + bad} ผ่าน`);
+  console.log(`self-test ${ok}/${ok + bad} passed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -200,15 +200,15 @@ if (isMain) {
   if (args.includes('--self-test')) selfTest();
   else {
     const file = args.find((a) => !a.startsWith('--'));
-    if (!file) { console.error('ใช้: node tax-compare.mjs <ไฟล์.json> [--json] [--payoff] | --self-test'); process.exit(2); }
+    if (!file) { console.error('Usage: node tax-compare.mjs <file.json> [--json] [--payoff] | --self-test'); process.exit(2); }
     try {
       const r = compare(JSON.parse(readFileSync(file, 'utf8')));
       if (args.includes('--payoff')) {
-        if (r.mode !== 'company') throw new Error('--payoff ใช้กับ "mode": "company" เท่านั้น');
+        if (r.mode !== 'company') throw new Error('--payoff works only with "mode": "company"');
         console.log(JSON.stringify(toPayoff(r), null, 2));
       } else console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(r));
     } catch (e) {
-      console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+      console.error(`Error: ${e instanceof SyntaxError ? `File ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `File not found: ${file}` : e.message}`);
       process.exit(1);
     }
   }

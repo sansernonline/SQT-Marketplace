@@ -1,26 +1,26 @@
 #!/usr/bin/env node
 /**
- * check-design-tokens.mjs — ยามเฝ้าประตูของระบบดีไซน์
+ * check-design-tokens.mjs — the design system's gatekeeper
  *
- * ตรวจ 3 ข้อ:
- *   1. โค้ดคอมโพเนนต์ไม่มีสีดิบ (#rrggbb / rgb() / rgba() / hsl()) — ต้องอ้าง var(--token)
- *   2. ทุก var(--x) ที่ถูกอ้าง มีนิยามจริงในไฟล์ token (จับ typo)
- *   3. token แกนหลักครบตามสัญญา
+ * Checks 3 things:
+ *   1. component code has no raw colours (#rrggbb / rgb() / rgba() / hsl()) — it must cite var(--token)
+ *   2. every var(--x) that is cited is really defined in the token file (catches typos)
+ *   3. the core tokens are all present as the contract requires
  *
- * ใช้:
- *   node check-design-tokens.mjs <ไฟล์ token> <โฟลเดอร์ที่จะตรวจ> [ตัวเลือก]
+ * Usage:
+ *   node check-design-tokens.mjs <token file> <folder to check> [options]
  *
  *   node check-design-tokens.mjs src/styles.css src/app
  *   node check-design-tokens.mjs src/theme.css src --ext ts,tsx,jsx,vue,svelte,html,css
  *   node check-design-tokens.mjs src/styles.css src/app --ignore src/app/vendor
  *   node check-design-tokens.mjs src/theme.css src --require --bg,--ink,--signal
- *   node check-design-tokens.mjs mockup/ABC-mockup.html mockup --ext html   (mockup ไฟล์เดียว: token ฝังในไฟล์เอง)
- *   node check-design-tokens.mjs --self-test      พิสูจน์ว่าตัวตรวจยังจับถูกและไม่จับผิด
+ *   node check-design-tokens.mjs mockup/ABC-mockup.html mockup --ext html   (a single-file mockup: the tokens are embedded in the file itself)
+ *   node check-design-tokens.mjs --self-test      proves the checker still catches the right things and flags nothing wrongly
  *
- * ใส่ใน package.json:  "lint:tokens": "node tools/check-design-tokens.mjs src/styles.css src/app"
- * แล้วต่อเข้า CI — ถ้าไม่บังคับด้วยเครื่อง ระบบดีไซน์จะพังภายในสามสัปดาห์
+ * Put in package.json:  "lint:tokens": "node tools/check-design-tokens.mjs src/styles.css src/app"
+ * then wire it into CI — without machine enforcement the design system breaks within three weeks
  *
- * exit 0 = ผ่าน · exit 1 = พบการละเมิด
+ * exit 0 = pass · exit 1 = a violation was found
  */
 
 import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -29,7 +29,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-/* -------------------------------------------------------------- อ่านอาร์กิวเมนต์ */
+/* -------------------------------------------------------------- read the arguments */
 const argv = process.argv.slice(2);
 if (argv[0] === '--self-test') selfTest();
 if (argv.length < 2 || argv.includes('--help')) {
@@ -47,8 +47,8 @@ const SRC_DIR = resolve(argv[1]);
 const EXT = opt('ext', 'ts,tsx,js,jsx,vue,svelte,html,css,scss').split(',');
 const IGNORE = opt('ignore', 'node_modules,dist,.git').split(',');
 
-/** token แกนหลักที่ต้องมี — ค่าเริ่มต้นคือชุดของ web-app-design
-    ระบบดีไซน์อื่นมี token คนละชุด ให้ส่งของตัวเองมาทาง --require
+/** Core tokens that must exist — the default is web-app-design's set.
+    Other design systems have different tokens; pass your own through --require
       --require --bg,--surface,--ink,--signal,--r-card */
 const DEFAULT_REQUIRED = [
   '--brand', '--brand-2', '--brand-50', '--brand-100',
@@ -58,29 +58,29 @@ const DEFAULT_REQUIRED = [
 ];
 const REQUIRED = opt('require', '') ? opt('require', '').split(',') : DEFAULT_REQUIRED;
 
-/** เส้นแบ่ง: ในไฟล์ token เอง อนุญาตสีดิบเฉพาะ "ก่อน" บรรทัดนี้ */
+/** Dividing line: inside the token file itself, raw colours are allowed only "before" this line */
 const BASE_MARKER = opt('marker', '=========================== base');
 
-/** ไม่นับ HTML entity (&#9734; · &#128193;) และลิงก์ภายในหน้า (href="#add") ว่าเป็นสี */
+/** HTML entities (&#9734; · &#128193;) and in-page links (href="#add") do not count as colours */
 const RAW_COLOUR = /(?<!&|href=["'])#[0-9a-fA-F]{3,8}\b|\brgba?\(\s*[\d.]|\bhsla?\(\s*[\d.]/g;
 const VAR_USE = /var\(\s*(--[a-zA-Z0-9-]+)/g;
 
 /**
- * ลบ "เนื้อใน" ของคอมเมนต์ทิ้ง แต่คงจำนวนบรรทัดไว้เท่าเดิม
- * จำเป็นมาก ไม่งั้นคอมเมนต์ที่อธิบายกฎ (เช่น "ต้องใช้ var(--token)")
- * จะถูกรายงานเป็นความผิดเสียเอง — และคนจะเลิกเชื่อผลตรวจทันที
+ * Delete the "inside" of comments but keep the line count the same.
+ * This is essential; otherwise a comment that explains the rule (e.g. "must use var(--token)")
+ * would be reported as a violation itself — and people would stop trusting the result at once
  */
 function stripComments(src) {
   const blank = (m) => m.replace(/[^\n]/g, ' ');
   return src
     .replace(/\/\*[\s\S]*?\*\//g, blank)        // /* ... */  (CSS + JS)
     .replace(/<!--[\s\S]*?-->/g, blank)          // <!-- ... --> (HTML)
-    .replace(/(^|[^:])\/\/[^\n]*/g, (m, p1) => p1 + blank(m.slice(p1.length)));  // // ... (ไม่กิน https://)
+    .replace(/(^|[^:])\/\/[^\n]*/g, (m, p1) => p1 + blank(m.slice(p1.length)));  // // ... (does not eat https://)
 }
 
-/* -------------------------------------------------------------- ตรวจไฟล์ */
-if (!existsSync(TOKENS_FILE)) { console.error('ไม่พบไฟล์ token: ' + TOKENS_FILE); process.exit(1); }
-if (!existsSync(SRC_DIR)) { console.error('ไม่พบโฟลเดอร์: ' + SRC_DIR); process.exit(1); }
+/* -------------------------------------------------------------- check the files */
+if (!existsSync(TOKENS_FILE)) { console.error('token file not found: ' + TOKENS_FILE); process.exit(1); }
+if (!existsSync(SRC_DIR)) { console.error('folder not found: ' + SRC_DIR); process.exit(1); }
 
 function walk(dir) {
   const out = [];
@@ -98,53 +98,53 @@ const defined = new Set([...tokensCss.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)].map((m
 const errors = [];
 const ROOT = process.cwd();
 
-/* (3) token แกนหลักครบ */
+/* (3) core tokens present */
 for (const t of REQUIRED) {
-  if (!defined.has(t)) errors.push(`ขาด token แกนหลัก ${t} ใน ${relative(ROOT, TOKENS_FILE)}`);
+  if (!defined.has(t)) errors.push(`core token ${t} is missing from ${relative(ROOT, TOKENS_FILE)}`);
 }
 
-/* (1) + (2) ไล่ทุกไฟล์ในโฟลเดอร์เป้าหมาย */
+/* (1) + (2) scan every file in the target folder */
 const files = walk(SRC_DIR).filter((f) => resolve(f) !== TOKENS_FILE);
 for (const file of files) {
   const rel = relative(ROOT, file);
   stripComments(readFileSync(file, 'utf8')).split('\n').forEach((line, i) => {
     for (const m of line.matchAll(RAW_COLOUR)) {
-      errors.push(`${rel}:${i + 1} hardcode สี "${m[0]}" — ต้องใช้ var(--token)`);
+      errors.push(`${rel}:${i + 1} hardcoded colour "${m[0]}" — use var(--token)`);
     }
     for (const m of line.matchAll(VAR_USE)) {
-      if (!defined.has(m[1])) errors.push(`${rel}:${i + 1} อ้าง token ที่ไม่มีนิยาม ${m[1]}`);
+      if (!defined.has(m[1])) errors.push(`${rel}:${i + 1} cites an undefined token ${m[1]}`);
     }
   });
 }
 
-/* ไฟล์ token เอง: สีดิบได้เฉพาะในบล็อกนิยามด้านบน */
+/* the token file itself: raw colours only in the definition block above */
 {
   const rel = relative(ROOT, TOKENS_FILE);
   const idx = tokensCss.indexOf(BASE_MARKER);
   if (idx < 0) {
-    errors.push(`${rel}: ไม่พบเส้นแบ่ง "${BASE_MARKER}" — แยกบล็อก token ไม่ได้ ` +
-                `(ใส่คอมเมนต์คั่น หรือระบุ --marker)`);
+    errors.push(`${rel}: dividing line "${BASE_MARKER}" not found — cannot split the token block ` +
+                `(add a divider comment or give --marker)`);
   } else {
     const before = tokensCss.slice(0, idx).split('\n').length - 1;
     stripComments(tokensCss.slice(idx)).split('\n').forEach((line, i) => {
       for (const m of line.matchAll(RAW_COLOUR)) {
-        errors.push(`${rel}:${before + i + 1} hardcode สี "${m[0]}" นอกบล็อก token`);
+        errors.push(`${rel}:${before + i + 1} hardcoded colour "${m[0]}" outside the token block`);
       }
       for (const m of line.matchAll(VAR_USE)) {
-        if (!defined.has(m[1])) errors.push(`${rel}:${before + i + 1} อ้าง token ที่ไม่มีนิยาม ${m[1]}`);
+        if (!defined.has(m[1])) errors.push(`${rel}:${before + i + 1} cites an undefined token ${m[1]}`);
       }
     });
   }
 }
 
-/* -------------------------------------------------------------- สรุป */
+/* -------------------------------------------------------------- summary */
 if (errors.length) {
-  console.error(`✗ ไม่ผ่าน — พบ ${errors.length} รายการ ` +
-                `(ตรวจ ${files.length} ไฟล์, token ${defined.size} ตัว)`);
+  console.error(`✗ FAIL — found ${errors.length} items ` +
+                `(checked ${files.length} files, ${defined.size} tokens)`);
   for (const e of errors) console.error('  ✗ ' + e);
   process.exit(1);
 }
-console.log(`✓ ผ่าน — ตรวจ ${files.length} ไฟล์, ไม่มีสี hardcode, token ${defined.size} ตัวถูกอ้างครบถ้วน`);
+console.log(`✓ PASS — checked ${files.length} files, no hardcoded colour, all ${defined.size} tokens are cited`);
 
 /* -------------------------------------------------------------- --self-test */
 function selfTest() {
@@ -159,11 +159,11 @@ function selfTest() {
   const tokens = ':root { --bg: #ffffff; }\n/* =========================== base */\nbody { background: var(--bg); }\n';
   const oneFile = `<style>${tokens}</style>\n<a href="#s-add">เพิ่ม</a> <p>&#9734;</p>`;
   const cases = [
-    ['HTML entity ไม่ใช่สี', { 'tokens.css': tokens, 'src/a.html': '<p>&#9734; &#128193; &#xE710;</p>' }, 'tokens.css', 0, ''],
-    ['href="#add" ไม่ใช่สี', { 'tokens.css': tokens, 'src/a.html': '<a href="#add">เพิ่ม</a>' }, 'tokens.css', 0, ''],
-    ['mockup ไฟล์เดียว token ฝังในไฟล์', { 'src/m.html': oneFile }, 'src/m.html', 0, ''],
-    ['สีดิบต้องถูกจับ', { 'tokens.css': tokens, 'src/a.css': '.x { color: #abc; }' }, 'tokens.css', 1, '#abc'],
-    ['token สะกดผิดต้องถูกจับ', { 'tokens.css': tokens, 'src/a.css': '.x { color: var(--bgg); }' }, 'tokens.css', 1, '--bgg'],
+    ['an HTML entity is not a colour', { 'tokens.css': tokens, 'src/a.html': '<p>&#9734; &#128193; &#xE710;</p>' }, 'tokens.css', 0, ''],
+    ['href="#add" is not a colour', { 'tokens.css': tokens, 'src/a.html': '<a href="#add">เพิ่ม</a>' }, 'tokens.css', 0, ''],
+    ['single-file mockup with tokens embedded', { 'src/m.html': oneFile }, 'src/m.html', 0, ''],
+    ['a raw colour must be caught', { 'tokens.css': tokens, 'src/a.css': '.x { color: #abc; }' }, 'tokens.css', 1, '#abc'],
+    ['a misspelled token must be caught', { 'tokens.css': tokens, 'src/a.css': '.x { color: var(--bgg); }' }, 'tokens.css', 1, '--bgg'],
   ];
   let fail = 0;
   for (const [name, files, tokenFile, code, needle] of cases) {
@@ -173,6 +173,6 @@ function selfTest() {
     console.log(`${ok ? '✓' : '✗'} ${name} (exit ${r.status})`);
   }
   rmSync(dir, { recursive: true, force: true });
-  console.log(fail ? `✗ self-test ไม่ผ่าน ${fail}/${cases.length}` : `✓ self-test ผ่าน ${cases.length}/${cases.length}`);
+  console.log(fail ? `✗ self-test FAIL ${fail}/${cases.length}` : `✓ self-test PASS ${cases.length}/${cases.length}`);
   process.exit(fail ? 1 : 0);
 }

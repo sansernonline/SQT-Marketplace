@@ -12,34 +12,34 @@ const SECTORS = ['general', 'bank', 'insurance'];
 
 const num = (v, label, { min = -Infinity, strict = false } = {}) => {
   if (typeof v !== 'number' || !Number.isFinite(v) || (strict ? v <= min : v < min))
-    throw new Error(`ช่อง ${label} ต้องเป็นตัวเลข${min === -Infinity ? '' : `${strict ? 'มากกว่า' : 'ตั้งแต่'} ${min}`} (ได้ ${JSON.stringify(v)})`);
+    throw new Error(`field ${label} must be a number${min === -Infinity ? '' : ` ${strict ? 'greater than' : 'at least'} ${min}`} (got ${JSON.stringify(v)})`);
 };
 const optNum = (x, k, label, o) => { if (x[k] !== undefined) num(x[k], label, o); };
 const pct = (a, b) => (a / b) * 100;
 const growth = (now, prev) => (prev === undefined || prev === 0 ? null : pct(now - prev, Math.abs(prev)));
 
 export function validate(input) {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('ข้อมูลบริษัทต้องเป็นอ็อบเจกต์ JSON');
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('the company data must be a JSON object');
   const x = { unit: 1, sector: 'general', ...input };
   const n = x.symbol ?? 'บริษัท';
-  if (!SECTORS.includes(x.sector)) throw new Error(`${n}: ช่อง sector ต้องเป็น ${SECTORS.join(' · ')} (ได้ ${JSON.stringify(x.sector)})`);
-  if (!x.statementDate) throw new Error(`${n}: ช่อง statementDate หายไป · ใส่วันสิ้นงวดของงบ เช่น 2026-09-30`);
-  num(x.unit, `${n}: unit (หน่วยของตัวเลขในงบ 1 = บาท · 1000 = พันบาท)`, { min: 0, strict: true });
-  num(x.price, `${n}: price (ราคาหุ้น บาท)`, { min: 0, strict: true });
-  num(x.shares, `${n}: shares (จำนวนหุ้นจดทะเบียนที่ชำระแล้ว หน่วยเป็นหุ้น)`, { min: 0, strict: true });
-  num(x.netProfit, `${n}: netProfit (กำไรสุทธิส่วนที่เป็นของผู้ถือหุ้นบริษัทใหญ่ 12 เดือนล่าสุด)`);
-  num(x.equity, `${n}: equity (ส่วนของผู้ถือหุ้นบริษัทใหญ่)`);
+  if (!SECTORS.includes(x.sector)) throw new Error(`${n}: field sector must be ${SECTORS.join(' · ')} (got ${JSON.stringify(x.sector)})`);
+  if (!x.statementDate) throw new Error(`${n}: field statementDate is missing · give the period-end date of the statements, e.g. 2026-09-30`);
+  num(x.unit, `${n}: unit (unit of the statement figures: 1 = baht · 1000 = thousand baht)`, { min: 0, strict: true });
+  num(x.price, `${n}: price (share price, baht)`, { min: 0, strict: true });
+  num(x.shares, `${n}: shares (number of paid-up registered shares, in shares)`, { min: 0, strict: true });
+  num(x.netProfit, `${n}: netProfit (net profit attributable to the parent's shareholders, last 12 months)`);
+  num(x.equity, `${n}: equity (equity attributable to the parent's shareholders)`);
   for (const [k, l, o] of [
-    ['totalLiabilities', 'totalLiabilities (หนี้สินรวม)', { min: 0 }],
-    ['revenue', 'revenue (รายได้รวม 12 เดือน)', { min: 0 }],
-    ['revenuePrev', 'revenuePrev (รายได้ 12 เดือนก่อนหน้า)', { min: 0 }],
-    ['netProfitPrev', 'netProfitPrev (กำไรสุทธิ 12 เดือนก่อนหน้า)', {}],
-    ['ebit', 'ebit (กำไรก่อนดอกเบี้ยและภาษี)', {}],
-    ['interestExpense', 'interestExpense (ต้นทุนทางการเงิน)', { min: 0 }],
-    ['dps', 'dps (ปันผลต่อหุ้น 12 เดือน บาท)', { min: 0 }],
-    ['oneOff', 'oneOff (กำไรพิเศษที่ไม่เกิดซ้ำ ใส่ติดลบถ้าเป็นขาดทุนพิเศษ)', {}],
+    ['totalLiabilities', 'totalLiabilities (total liabilities)', { min: 0 }],
+    ['revenue', 'revenue (total revenue, 12 months)', { min: 0 }],
+    ['revenuePrev', 'revenuePrev (revenue, previous 12 months)', { min: 0 }],
+    ['netProfitPrev', 'netProfitPrev (net profit, previous 12 months)', {}],
+    ['ebit', 'ebit (earnings before interest and tax)', {}],
+    ['interestExpense', 'interestExpense (finance cost)', { min: 0 }],
+    ['dps', 'dps (dividend per share, 12 months, baht)', { min: 0 }],
+    ['oneOff', 'oneOff (one-off profit that will not repeat; negative for a one-off loss)', {}],
   ]) optNum(x, k, `${n}: ${l}`, o);
-  if (x.sector === 'general' && x.totalLiabilities === undefined) throw new Error(`${n}: ช่อง totalLiabilities หายไป · บริษัททั่วไปต้องใช้คิด D/E`);
+  if (x.sector === 'general' && x.totalLiabilities === undefined) throw new Error(`${n}: field totalLiabilities is missing · a general company needs it for D/E`);
   return x;
 }
 
@@ -104,7 +104,7 @@ export function screen(r, s) {
 
 export function run(input) {
   if (input && Array.isArray(input.companies)) {
-    if (input.companies.length === 0) throw new Error('ช่อง companies ว่าง');
+    if (input.companies.length === 0) throw new Error('field companies is empty');
     const rows = input.companies.map(ratios);
     const s = input.screen;
     if (s !== undefined) for (const k of ['maxPE', 'minROE', 'maxDE', 'minYield']) optNum(s, k, `screen.${k}`, {});
@@ -138,7 +138,7 @@ export function report(out) {
 
 function selfTest() {
   let ok = 0, bad = 0;
-  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('ล้ม:', name)); };
+  const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const near = (a, b, tol = 1e-6) => a !== null && a !== undefined && Math.abs(a - b) <= tol;
   const throwsWith = (inp, word) => { try { run(inp); return false; } catch (e) { return e.message.includes(word); } };
 
@@ -150,44 +150,44 @@ function selfTest() {
   t('A EPS 2.5', near(r.eps, 2.5)); t('A P/E 16', near(r.pe, 16)); t('A BVPS 20', near(r.bvps, 20)); t('A P/BV 2', near(r.pbv, 2));
   t('A ROE 12.5', near(r.roe, 12.5)); t('A D/E 0.75', near(r.de, 0.75)); t('A yield 3.75', near(r.yield, 3.75)); t('A payout 60', near(r.payout, 60));
   t('A coverage 9', near(r.coverage, 9)); t('A margin 8.33', near(r.netMargin, 25 / 3, 1e-9)); t('A growth 20/25', near(r.revenueGrowth, 20) && near(r.profitGrowth, 25));
-  t('A ไม่มีธง', r.flags.length === 0);
+  t('A has no flags', r.flags.length === 0);
   // same company in thousand baht gives the same ratios
   const Ak = { ...A, unit: 1000, netProfit: 2.5e6, netProfitPrev: 2e6, equity: 20e6, totalLiabilities: 15e6, revenue: 30e6, revenuePrev: 25e6, ebit: 3.6e6, interestExpense: 0.4e6 };
   const rk = ratios(Ak);
-  t('หน่วยพันบาทได้ค่าเดิม', near(rk.eps, 2.5) && near(rk.pe, 16) && near(rk.roe, 12.5) && near(rk.de, 0.75) && near(rk.coverage, 9));
+  t('thousand-baht unit gives the same values', near(rk.eps, 2.5) && near(rk.pe, 16) && near(rk.roe, 12.5) && near(rk.de, 0.75) && near(rk.coverage, 9));
   // one-off: 0.5 bn of the 2.5 bn is a land sale -> core EPS 2.0, core P/E 20
   r = ratios({ ...A, oneOff: 0.5e9 });
-  t('A กำไรปกติ EPS 2.0 P/E 20', near(r.coreEps, 2) && near(r.corePe, 20));
+  t('A core profit EPS 2.0 P/E 20', near(r.coreEps, 2) && near(r.corePe, 20));
 
   // Set B (hand-worked, loss maker): EPS -0.5 · P/E none · BVPS 5 · P/BV 1 · ROE -10% · D/E 3 · coverage 0.75 · revenue +150% · yield 4%
   const B = { symbol: 'BBB', statementDate: '2026-06-30', price: 5, shares: 100e6, netProfit: -50e6, equity: 500e6, totalLiabilities: 1500e6,
     revenue: 1000e6, revenuePrev: 400e6, ebit: 30e6, interestExpense: 40e6, dps: 0.2 };
   r = ratios(B);
-  t('B EPS -0.5 P/E ใช้ไม่ได้', near(r.eps, -0.5) && r.pe === null);
+  t('B EPS -0.5 P/E not usable', near(r.eps, -0.5) && r.pe === null);
   t('B P/BV 1 ROE -10', near(r.pbv, 1) && near(r.roe, -10));
   t('B D/E 3 coverage 0.75', near(r.de, 3) && near(r.coverage, 0.75));
-  t('B yield 4 payout ใช้ไม่ได้', near(r.yield, 4) && r.payout === null);
-  t('B ธง 5 ข้อ (EPS · D/E · coverage · ปันผลตอนขาดทุน · รายได้ +150%)', r.flags.length === 5);
+  t('B yield 4 payout not usable', near(r.yield, 4) && r.payout === null);
+  t('B 5 flags (EPS · D/E · coverage · dividend while loss-making · revenue +150%)', r.flags.length === 5);
 
   // bank: D/E and coverage not computed, note given
   r = ratios({ symbol: 'BANK', sector: 'bank', statementDate: '2026-09-30', price: 150, shares: 2e9, netProfit: 40e9, equity: 400e9 });
-  t('ธนาคารไม่คิด D/E', r.de === undefined && r.coverage === undefined && r.notes[0].includes('NPL'));
-  t('ธนาคาร ROE 10 P/BV 0.75', near(r.roe, 10) && near(r.pbv, 0.75));
+  t('bank has no D/E', r.de === undefined && r.coverage === undefined && r.notes[0].includes('NPL'));
+  t('bank ROE 10 P/BV 0.75', near(r.roe, 10) && near(r.pbv, 0.75));
   // negative equity
   r = ratios({ ...B, equity: -10e6 });
-  t('ทุนติดลบ P/BV ROE D/E ใช้ไม่ได้', r.pbv === null && r.roe === null && r.de === null);
+  t('negative equity: P/BV ROE D/E not usable', r.pbv === null && r.roe === null && r.de === null);
   // screen: A passes, B fails with reasons
   const sc = run({ companies: [A, B], screen: { maxPE: 20, minROE: 10, maxDE: 1.5 } });
-  t('คัดกรอง A ผ่าน B ไม่ผ่าน', sc.results[0].pass && !sc.results[1].pass && sc.results[1].why.length >= 3);
-  t('รายงานบอกว่าไม่ใช่คำแนะนำ', report(sc).includes('ไม่ใช่หุ้นที่ควรซื้อ'));
+  t('screen: A passes, B fails', sc.results[0].pass && !sc.results[1].pass && sc.results[1].why.length >= 3);
+  t('report says it is not advice', report(sc).includes('ไม่ใช่หุ้นที่ควรซื้อ'));
   // bad input names the field
-  t('ไม่มี statementDate', throwsWith({ ...A, statementDate: undefined }, 'statementDate'));
-  t('ราคา 0', throwsWith({ ...A, price: 0 }, 'price'));
-  t('หุ้น 0', throwsWith({ ...A, shares: 0 }, 'shares'));
-  t('บริษัททั่วไปไม่มีหนี้สินรวม', throwsWith({ ...A, totalLiabilities: undefined }, 'totalLiabilities'));
-  t('sector ผิด', throwsWith({ ...A, sector: 'tech' }, 'sector'));
-  t('companies ว่าง', throwsWith({ companies: [] }, 'companies'));
-  console.log(`self-test: ${ok} ผ่าน ${bad} ล้ม`);
+  t('missing statementDate', throwsWith({ ...A, statementDate: undefined }, 'statementDate'));
+  t('price 0', throwsWith({ ...A, price: 0 }, 'price'));
+  t('shares 0', throwsWith({ ...A, shares: 0 }, 'shares'));
+  t('general company without total liabilities', throwsWith({ ...A, totalLiabilities: undefined }, 'totalLiabilities'));
+  t('bad sector', throwsWith({ ...A, sector: 'tech' }, 'sector'));
+  t('empty companies', throwsWith({ companies: [] }, 'companies'));
+  console.log(`self-test: ${ok} passed ${bad} failed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -195,12 +195,12 @@ const args = process.argv.slice(2);
 if (args.includes('--self-test')) selfTest();
 else {
   const file = args.find((a) => !a.startsWith('--'));
-  if (!file) { console.error('ใช้: node ratios.mjs <ไฟล์.json> [--json] | --self-test'); process.exit(2); }
+  if (!file) { console.error('usage: node ratios.mjs <file.json> [--json] | --self-test'); process.exit(2); }
   try {
     const out = run(JSON.parse(readFileSync(file, 'utf8')));
     console.log(args.includes('--json') ? JSON.stringify(out, null, 2) : report(out));
   } catch (e) {
-    console.error(`ผิดพลาด: ${e instanceof SyntaxError ? `ไฟล์ ${file} ไม่ใช่ JSON ที่ถูกต้อง (${e.message})` : e.code === 'ENOENT' ? `ไม่พบไฟล์ ${file}` : e.message}`);
+    console.error(`error: ${e instanceof SyntaxError ? `file ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
     process.exit(1);
   }
 }

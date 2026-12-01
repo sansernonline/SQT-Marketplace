@@ -10,7 +10,7 @@ import { buildCard, draftCard, archive, countClosed } from "./pickup.mjs";
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "pickup.mjs");
 const tmp = () => mkdtempSync(join(tmpdir(), "pickup-"));
 
-// รูปร่างเหมือน CONTEXT.md จริง: 16 ข้อ · ปิด/เสร็จ/(เดิม) ปนกัน (เนื้อหาสมมติ)
+// same shape as the real CONTEXT.md: 16 items · closed/done/(เดิม) mixed (made-up content)
 function fixture() {
   const items = [];
   for (let i = 1; i <= 16; i++) {
@@ -22,7 +22,7 @@ function fixture() {
   return `## ความคืบหน้า\n- **ปิด:** แถวนี้ไม่ใช่ของ รับงานต่อ\n\n## รับงานต่อ\n${items.join("\n")}\n\n## ไฟล์อื่น\n- **เสร็จ** ต้องไม่โดนแตะ\n`;
 }
 
-test("buildCard: รูปแบบการ์ด + ตัดไฟล์เกิน 15", () => {
+test("buildCard: card format + files over 15 are cut", () => {
   const files = Array.from({ length: 17 }, (_, i) => `f${i}.js`);
   const c = buildCard({ date: "2026-11-25", branch: "main", files, lastCommit: "fix x" });
   assert.match(c, /^- \*\*2026-11-25 main \(กำลังทำ\):\*\* f0\.js, /);
@@ -31,18 +31,18 @@ test("buildCard: รูปแบบการ์ด + ตัดไฟล์เก
   assert.ok(c.endsWith(" · last commit: fix x · ต่อไป: (รอยืนยัน · agent: เขียนงานถัดไป)"));
 });
 
-test("buildCard/draftCard: ไม่ใช่ git → ไม่ใช่ git", () => {
+test("buildCard/draftCard: not git → says ไม่ใช่ git (not a git repo)", () => {
   assert.ok(buildCard({ date: "d", branch: "-", files: null, lastCommit: "" }).includes("ไม่ใช่ git"));
   const d = tmp();
   try {
     const out = spawnSync("node", [SCRIPT, "draft", "--root", d], { encoding: "utf8" }).stdout;
-    // tmp อาจอยู่ใต้ repo ของเครื่อง จึงตรวจแค่รูปแบบเมื่อไม่ใช่ git
+    // tmp may be under a repo on this machine, so check only the format when it is not git
     assert.match(out, /^- \*\*\d{4}-\d{2}-\d{2} .+ \(กำลังทำ\):\*\* /);
     assert.ok(typeof draftCard(d) === "string");
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
-test("archive: ย้ายข้อที่ปิด · ส่วนอื่นไม่แตะ · รันซ้ำไม่ย้ายเพิ่ม", () => {
+test("archive: moves closed items · leaves the rest untouched · a rerun moves nothing more", () => {
   const d = tmp();
   try {
     const ctx = join(d, "CONTEXT.md");
@@ -50,7 +50,7 @@ test("archive: ย้ายข้อที่ปิด · ส่วนอื่�
     writeFileSync(ctx, src);
     assert.equal(countClosed(src), 7);
     const r1 = spawnSync("node", [SCRIPT, "archive", "--context", ctx], { encoding: "utf8" });
-    assert.equal(r1.stdout.trim(), "ย้าย 7 รายการ · เหลือ 9 รายการ");
+    assert.equal(r1.stdout.trim(), "moved 7 items · 9 items left");
     const after = readFileSync(ctx, "utf8");
     assert.ok(after.startsWith("## ความคืบหน้า\n- **ปิด:** แถวนี้ไม่ใช่ของ รับงานต่อ"));
     assert.ok(after.endsWith("## ไฟล์อื่น\n- **เสร็จ** ต้องไม่โดนแตะ\n"));
@@ -61,24 +61,24 @@ test("archive: ย้ายข้อที่ปิด · ส่วนอื่�
     assert.ok(arch.includes("  - รายละเอียดของข้อ 4"));
     assert.ok(arch.includes("- (เดิม) ข้อ 9"));
     const r2 = spawnSync("node", [SCRIPT, "archive", "--context", ctx], { encoding: "utf8" });
-    assert.equal(r2.stdout.trim(), "ย้าย 0 รายการ · เหลือ 9 รายการ");
+    assert.equal(r2.stdout.trim(), "moved 0 items · 9 items left");
     assert.equal(readFileSync(ctx, "utf8"), after);
     assert.equal(readFileSync(join(d, "CONTEXT-archive.md"), "utf8"), arch);
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
-test("countClosed: ปิดบางส่วน · ยังไม่เสร็จ · ยังไม่ปิด ไม่นับว่าปิด", () => {
+test("countClosed: partly closed · not done · not closed yet do not count as closed", () => {
   const src = "## รับงานต่อ\n- **(ปิดบางส่วน 2026-11-18):** a\n- **งาน x (ยังไม่เสร็จ):** b\n- **งาน y ยังไม่ปิด:** c\n- **งาน z (เสร็จ):** d\n\n## ไฟล์อื่น\n";
   assert.equal(countClosed(src), 1);
 });
 
-test("countClosed: ปิด/เสร็จ กลางประโยค หรือมี ติด/ทำอยู่ ยังเปิด (เคสจาก reviewer)", () => {
+test("countClosed: ปิด/เสร็จ (closed/done) mid-sentence, or with ติด/ทำอยู่ (blocked/in progress), stays open (cases from the reviewer)", () => {
   const open = ["**แก้ hook ให้เสร็จก่อนวันศุกร์ (ทำอยู่):**", "**รอปิดงานกับลูกค้า**", "**ต้องทำให้เสร็จ**", "**เสร็จแล้วรอ merge (ติด)**", "**ปิด PR ของ x (ทำอยู่)**"];
   const src = `## รับงานต่อ\n${open.map((h) => `- ${h} x`).join("\n")}\n- **งาน a (ปิด · A 6):** y\n- **งาน b (เสร็จ 2026-11-23):** z\n`;
   assert.equal(countClosed(src), 2);
 });
 
-test("archive: archive() ต่อท้ายใต้หัววันที่เดิมไม่ซ้ำหัว", () => {
+test("archive: archive() appends under the existing date heading without repeating it", () => {
   const d = tmp();
   try {
     const ctx = join(d, "CONTEXT.md");

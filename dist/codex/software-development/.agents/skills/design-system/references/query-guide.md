@@ -23,7 +23,7 @@ For use with `scripts/design_search.py` · search works in Thai, English and a m
 
 ## When the search finds nothing
 
-The searcher answers "ไม่พบที่ตรง" (no match found) when the words of the request that exist in the data are covered less than 25 %. Do this in order:
+The searcher answers "No match for ..." (no match found) when the words of the request that exist in the data are covered less than 25 %. Do this in order:
 
 1. Switch to the words people in that field use, or switch language once (`ร้านขายยา` → `pharmacy`)
 2. If it still finds nothing, tell the user plainly that the data has no row for this, choose the closest row yourself, and write it under `## ตัดสินใจเอง` (decided on my own)

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// บรรทัดแจ้งโควตาในแชต ตอนเริ่มและตอนจบงาน superuser (ผู้ใช้ขอ 2026-11-20)
+// Quota line in chat at the start and end of superuser work (user asked 2026-11-20)
 //   node budget.mjs start --estimate 2100 [--hours 3] [--workers 7] [--pieces 7]
 //   node budget.mjs end
 //   node budget.mjs status [--json]
-// start จดยอดโควตาตอนเริ่มไว้ที่ <team>/log/budget-start.json · end เทียบ % สัปดาห์ที่ใช้จริงกับที่คาด
-// ตัวเลข token เป็นหน่วยเดียวกับ "ขนาด: Nk" ในใบสั่งงาน (ไม่รวม cache) จึงเทียบกับด่านโควตาได้ตรง
+// start records the quota at the start in <team>/log/budget-start.json · end compares the weekly % really used with the estimate
+// token numbers use the same unit as "ขนาด: Nk" in the brief (cache excluded), so they compare directly with the quota gate
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,18 +25,18 @@ const clock = (hoursAhead) => {
 };
 const readRuns = (days) => {
   const dir = join(teamDir, "log");
-  if (!existsSync(dir)) return [];   // งานแรกของเครื่อง ยังไม่มี log
+  if (!existsSync(dir)) return [];   // first work on this machine, no log yet
   return readdirSync(dir).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().slice(-days)
     .flatMap((d) => { try { return readFileSync(join(dir, d, "runs.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)); } catch { return []; } });
 };
-// เลือกบัญชีแบบเดียวกับด่านโควตาใน hook (accountName + จับคู่ตามชื่อ) · เครื่องที่มีหลายบัญชีจะได้ไม่ปนกัน
+// pick the account the same way as the quota gate in the hook (accountName + match by name) · a machine with several accounts does not mix them up
 const account = accountName(process.env, "claude");
 const quotaRaw = () => {
   try { return JSON.parse(readFileSync(join(homedir(), ".claude", "superuser", "quota", `${account.replace(/[^\w.-]/g, "_")}.json`), "utf8")); } catch { return null; }
 };
 const accConf = () => { try { return JSON.parse(readFileSync(join(homedir(), ".claude", "superuser", "accounts.json"), "utf8")).accounts?.find((a) => a?.name === account) ?? null; } catch { return null; } };
 
-// ---- คำนวณล้วน (รับ quota + now เข้ามา ไม่อ่านไฟล์) ----
+// ---- pure calculation (takes quota + now in, reads no files) ----
 const WEEK_H = 168;
 const pad2 = (n) => String(n).padStart(2, "0");
 const DAYS = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
@@ -49,7 +49,7 @@ export function fmtDur(h) {
   return hh ? `${hh} ชม. ${m % 60} น.` : `${m} น.`;
 }
 const hoursTo = (w, now) => (Date.parse(w.reset) - now.getTime()) / 3600000;
-const liveAt = (w, now) => (w && Date.parse(w.reset) > now.getTime() ? w : null);   // ถังที่เลยเวลารีเซ็ตแล้ว = ข้อมูลเก่า ไม่ใช้
+const liveAt = (w, now) => (w && Date.parse(w.reset) > now.getTime() ? w : null);   // a bucket past its reset time = old data, not used
 
 export function weekStats(week, now) {
   const hrs = hoursTo(week, now), el = 1 - hrs / WEEK_H, elH = WEEK_H - hrs, used = week.used;
@@ -60,7 +60,7 @@ export function weekStats(week, now) {
     daily_left: hrs > 0 ? left / (hrs / 24) : null, daily_avg: elH > 0 ? used / (elH / 24) : null };
 }
 
-// q = ไฟล์โควตา · est = { k, hours, workers, capK } ถ้ามีจะพิมพ์บรรทัด งานนี้
+// q = quota file · est = { k, hours, workers, capK } if present, prints the "งานนี้" (this task) line
 export function statusLines(q, now, est = null) {
   const five = liveAt(q.five_hour, now), week = liveAt(q.week, now);
   const out = [`โควตา · อ่านจาก Claude Code ${q.at ? hhmm(new Date(q.at)) : "?"}`];
@@ -116,17 +116,17 @@ function main() {
       const resetAt = clock(left.limited_by === "week" ? left.week_reset_in_hours : left.reset_in_hours);
       console.log(enough ? "ความเพียงพอ: เพียงพอ" : `ความเพียงพอ: ไม่เพียงพอ${share != null ? ` · ดำเนินการได้ ${share} จาก ${pieces} งานในรอบนี้` : ""} · งานที่เหลือจะบันทึกสถานะตาม handoff หัวข้อ 5 แล้วดำเนินการต่อหลังรีเซ็ต ${resetAt}`);
     }
-    // อ่านโควตาไม่ได้ = ไม่เขียนทับจุดเริ่มเดิมที่ยังใช้ได้
+    // quota cannot be read = do not overwrite the earlier start point that is still usable
     if (q) mkdirSync(join(teamDir, "log"), { recursive: true });
     if (q) writeFileSync(join(teamDir, "log", "budget-start.json"), JSON.stringify({ at: now.toISOString(), estimate_k: adj ?? null, est_pct: adj && capK ? (adj / capK) * 100 : null, five_used: q?.five_hour?.used ?? null, five_reset: q?.five_hour?.reset ?? null, week_used: q?.week?.used ?? null, week_reset: q?.week?.reset ?? null }));
   } else if (args[0] === "end") {
-    let s = null; try { s = JSON.parse(readFileSync(join(teamDir, "log", "budget-start.json"), "utf8")); } catch { /* ไม่มีจุดเริ่ม */ }
+    let s = null; try { s = JSON.parse(readFileSync(join(teamDir, "log", "budget-start.json"), "utf8")); } catch { /* no start point */ }
     if (!s) { console.log("สรุปการใช้งาน: ไม่ทราบ (ไม่ได้รัน budget.mjs start ตอนเริ่มงาน)"); process.exit(0); }
     const q = quotaRaw(), now = new Date(), since = Date.parse(s.at);
     if (!q) { console.log(noQuota()); process.exit(0); }
     const workers = readRuns(2).filter((r) => r.event === "run" && Date.parse(r.ts) >= since).length;
     const week = liveAt(q.week, now), five = liveAt(q.five_hour, now);
-    // ถังสัปดาห์รีเซ็ตระหว่างงาน (reset ต่างจากตอนเริ่ม) → ส่วนต่างใช้ไม่ได้
+    // the weekly bucket reset during the work (reset differs from the start) → the difference is unusable
     const delta = week && s.week_used != null && (!s.week_reset || s.week_reset === q.week.reset) ? Math.max(0, week.used - s.week_used) : null;
     const ws = week ? weekStats(week, now) : null;
     console.log(`ใช้จริง ${delta == null ? "?" : Math.round(delta * 10) / 10}% ของสัปดาห์ (คาด ${s.est_pct == null ? "?" : Math.round(s.est_pct * 10) / 10}%) · ${fmtH((now - since) / 3600000)} · ลูกทีม ${workers}`);
@@ -136,7 +136,7 @@ function main() {
     if (!q) console.log(json ? "null" : noQuota());
     else console.log(json ? JSON.stringify(statusJson(q, now)) : statusLines(q, now).join("\n"));
   } else {
-    console.log("ใช้: node budget.mjs start --estimate <k> [--hours N] [--workers N] [--pieces N] · node budget.mjs end · node budget.mjs status [--json]");
+    console.log("Usage: node budget.mjs start --estimate <k> [--hours N] [--workers N] [--pieces N] · node budget.mjs end · node budget.mjs status [--json]");
   }
 }
 

@@ -1,9 +1,9 @@
-"""f5_worker.py — สร้างเสียงทีละซับด้วย F5-TTS-THAI (เลียนเสียงจากคลิปต้นแบบ) · tts_cues.py เรียกให้
-ต้องรันด้วย python ของ venv ที่ติดตั้ง F5-TTS-THAI (โปรแกรมนั้นใช้ torch ของมันเอง):
+"""f5_worker.py — generate audio one subtitle at a time with F5-TTS-THAI (imitates the voice of a reference clip) · called by tts_cues.py
+Must run with the python of the venv where F5-TTS-THAI is installed (that program uses its own torch):
   <F5>/venv/Scripts/python.exe -I f5_worker.py --root <F5> --jobs jobs.json --out dir --ref me.wav --ref-text "..."
-ค่าตาม f5_tts_webui.py ของ F5-TTS-THAI: โมเดล v1 · cfg 2 · cross fade 0.15 · ตัดตัวอักษรต่อท่อน 250
-(ค่าตั้งต้นของฟังก์ชัน infer_tts · ช่องในหน้าเว็บตั้ง 300 · ซับแต่ละซับสั้นกว่านี้มากจึงไม่ถูกตัด)
-ไม่แก้ไฟล์ของโปรแกรมที่ติดตั้ง
+Values follow f5_tts_webui.py of F5-TTS-THAI: model v1 · cfg 2 · cross fade 0.15 · split text into chunks of 250 characters
+(the default of the infer_tts function · the web page field is set to 300 · each subtitle is much shorter than that so it is never split)
+Does not modify the files of the installed program
 """
 import argparse
 import json
@@ -11,32 +11,32 @@ import sys
 import time
 from pathlib import Path
 
-INSTALL_HINT = """ยังไม่มีแพ็กเกจที่ F5-TTS-THAI ต้องใช้ ({name}) ใน python ตัวนี้: {exe}
-- รันด้วย python ของ venv ที่ติดตั้ง F5-TTS-THAI ไม่ใช่ python ของเครื่อง เช่น <F5>/venv/Scripts/python.exe
-- ยังไม่ได้ติดตั้ง: ทำตาม README ของ F5-TTS-THAI (github.com/VYNCX/F5-TTS-THAI) ใน venv ของมันเอง
-  การติดตั้ง torch กินพื้นที่หลาย GB ให้ผู้ใช้อนุมัติก่อน (skill narration-th)
-- ไม่อยากติดตั้ง: ใช้ tts_cues.py --engine edge หรือ --engine windows แทน"""
+INSTALL_HINT = """A package that F5-TTS-THAI needs ({name}) is missing from this python: {exe}
+- run with the python of the venv where F5-TTS-THAI is installed, not the machine's python, for example <F5>/venv/Scripts/python.exe
+- not installed yet: follow the README of F5-TTS-THAI (github.com/VYNCX/F5-TTS-THAI) inside its own venv
+  installing torch takes several GB, get the user's approval first (skill narration-th)
+- if you do not want to install it: use tts_cues.py --engine edge or --engine windows instead"""
 
 try:
     import numpy as np
     import soundfile as sf
     import torch
     import torchaudio
-except ModuleNotFoundError as e:  # ยังไม่ได้ติดตั้ง → พิมพ์วิธีแก้แทน traceback ยาว ๆ
+except ModuleNotFoundError as e:  # not installed → print the fix instead of a long traceback
     sys.exit(INSTALL_HINT.format(name=e.name or "?", exe=sys.executable))
-except ImportError as e:  # ติดตั้งแล้วแต่โหลดไม่ขึ้น เช่น DLL พัง → บอกข้อความจริง
-    sys.exit(f"โหลดแพ็กเกจไม่สำเร็จ: {e}")
+except ImportError as e:  # installed but fails to load, for example a broken DLL → show the real message
+    sys.exit(f"failed to load the package: {e}")
 
 
 def _load_with_soundfile(uri, *args, **kwargs):
-    # torchaudio 2.9 ขึ้นไปอ่านไฟล์ผ่าน torchcodec ซึ่งต้องมี DLL ของ FFmpeg รุ่น shared · ffmpeg.exe แบบไฟล์เดียวไม่พอ
+    # torchaudio 2.9 and later read files through torchcodec, which needs the DLLs of a shared-build FFmpeg · a single-file ffmpeg.exe is not enough
     data, sr = sf.read(str(uri), dtype="float32", always_2d=True)
     return torch.from_numpy(np.ascontiguousarray(data.T)), sr
 
 
-torchaudio.load = _load_with_soundfile  # มีผลเฉพาะใน process นี้
+torchaudio.load = _load_with_soundfile  # affects only this process
 
-try:  # ต้อง import หลังแทน torchaudio.load
+try:  # must import after replacing torchaudio.load
     from cached_path import cached_path  # noqa: E402
     from f5_tts.cleantext.th_normalize import normalize_text  # noqa: E402
     from f5_tts.infer.utils_infer import (infer_process, load_model, load_vocoder,  # noqa: E402
@@ -46,10 +46,10 @@ try:  # ต้อง import หลังแทน torchaudio.load
 except ModuleNotFoundError as e:
     sys.exit(INSTALL_HINT.format(name=e.name or "?", exe=sys.executable))
 except ImportError as e:
-    sys.exit(f"โหลดแพ็กเกจไม่สำเร็จ: {e}")
+    sys.exit(f"failed to load the package: {e}")
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--root", required=True, help="โฟลเดอร์ที่ติดตั้ง F5-TTS-THAI (มี vocab/vocab.txt)")
+ap.add_argument("--root", required=True, help="folder where F5-TTS-THAI is installed (contains vocab/vocab.txt)")
 ap.add_argument("--ckpt", default="hf://VIZINTZOR/F5-TTS-THAI/model_1000000.pt")
 ap.add_argument("--jobs", required=True)
 ap.add_argument("--out", required=True)
@@ -59,7 +59,7 @@ ap.add_argument("--nfe", type=int, default=32)
 ap.add_argument("--speed", type=float, default=1.0)
 ap.add_argument("--seed", type=int, default=42)
 a = ap.parse_args()
-if hasattr(sys.stdout, "reconfigure"):  # เครื่องที่ code page ไม่ใช่ UTF-8 พิมพ์ผ่าน pipe แล้วล้ม
+if hasattr(sys.stdout, "reconfigure"):  # on machines whose code page is not UTF-8, printing through a pipe crashes
     sys.stdout.reconfigure(encoding="utf-8")
 
 t0 = time.time()
@@ -74,7 +74,7 @@ for job in json.loads(Path(a.jobs).read_text(encoding="utf-8")):
     seed_everything(a.seed)
     wave, sr, _ = infer_process(ref_audio, ref_text, normalize_text(job["text"]), model, vocoder,
                                 cross_fade_duration=0.15, nfe_step=a.nfe, speed=a.speed, cfg_strength=2, set_max_chars=250)
-    part = Path(a.out) / f"{job['id']}.part.wav"  # เขียนเสร็จค่อยเปลี่ยนชื่อ ไฟล์ค้างจากรอบที่ถูกหยุดจะไม่ถูกนับว่าเสร็จ
+    part = Path(a.out) / f"{job['id']}.part.wav"  # rename only after writing finishes · a leftover file from a stopped run is not counted as done
     sf.write(part, wave, sr)
     remove_silence_for_generated_wav(str(part))
     part.replace(Path(a.out) / f"{job['id']}.wav")

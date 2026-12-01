@@ -81,8 +81,8 @@ test('CLI list, draft (skip existing) and close', () => {
 
     const l = run('list');
     assert.equal(l.status, 0);
-    assert.match(l.stdout, /1\. \[ครั้ง 3\] A/);
-    assert.match(l.stdout, /5\. \[ครั้ง 2\] E/);
+    assert.match(l.stdout, /1\. \[count 3\] A/);
+    assert.match(l.stdout, /5\. \[count 2\] E/);
 
     const d1 = run('draft', '--out', out);
     assert.equal(d1.status, 0);
@@ -119,7 +119,7 @@ test('closing a row does not shift the numbers of the others (reviewer repro)', 
     const rows = parseTable(fs.readFileSync(file, 'utf8'));
     assert.deepEqual(rows.map((r) => r['รวมแล้ว'] === 'ยัง'), [false, false, true]);
     assert.match(rows[1]['รวมแล้ว'], /\(F-2\)/);
-    assert.match(run('list').stdout, /^3\. \[ครั้ง 2\] CCC/);
+    assert.match(run('list').stdout, /^3\. \[count 2\] CCC/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

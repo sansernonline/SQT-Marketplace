@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-// ตรวจข้อความ commit ตามกฎที่เป็นกลไกใน ../SKILL.md หัวข้อ 3–5 · ผิดข้อไหนบอกข้อนั้นแล้ว exit 1
+// Check a commit message against the mechanical rules in ../SKILL.md sections 3–5 · names each rule broken, then exit 1
 //   node commit-msg-check.mjs "feat(auth): เพิ่มล็อกอินด้วย LINE"
 //   node commit-msg-check.mjs --file .git/COMMIT_EDITMSG
 //   node commit-msg-check.mjs --self-test
-// เรื่องที่ต้องใช้วิจารณญาณ (subject บอกผลต่อคนอ่านไหม · ใช้ chore กับฟีเจอร์ไหม · ค่าลับ) ยังต้องตรวจด้วยตา
+// Judgment calls (does the subject tell the reader the effect · chore used for a feature · secrets) still need eyes
 import { readFileSync } from "node:fs";
 
 export const TYPES = ["feat", "fix", "docs", "style", "refactor", "test", "chore", "perf", "ci", "build", "revert"];
-const SUBJECT_MAX = 72; // guide.md "Message rules" · เป้า 50 เพดาน 72 · นับเป็นตัวที่เห็นบนจอ (สระและวรรณยุกต์ไทยรวมกับพยัญชนะ)
-const BODY_WIDTH = 72; // SKILL.md หัวข้อ 4 · ความกว้างที่ git log แสดงพอดีหน้าจอ
-const BODY_LINES = 5; // guide.md "Message rules" · body เป็นข้อ ไม่เกิน 5 ข้อ (บรรทัดต่อที่ย่อหน้าไม่นับ)
+const SUBJECT_MAX = 72; // guide.md "Message rules" · target 50, cap 72 · counted as characters seen on screen (Thai vowels and tone marks merge with the consonant)
+const BODY_WIDTH = 72; // SKILL.md section 4 · the width at which git log fits the screen
+const BODY_LINES = 5; // guide.md "Message rules" · body is bullets, at most 5 (an indented continuation line does not count)
 const HEADER = /^([a-z]+)(?:\(([^)]*)\))?(!)?: (.+)$/;
-const BANNED = [/\bwip\b/i, /\bfinal\b/i, /แก้นิดหน่อย/, /^(update code|fix bugs?|bug ?fix(es)?)$/i]; // SKILL.md หัวข้อ 5
+const BANNED = [/\bwip\b/i, /\bfinal\b/i, /แก้นิดหน่อย/, /^(update code|fix bugs?|bug ?fix(es)?)$/i]; // SKILL.md section 5
 const FILE_NAME = /\b[\w.-]+\.(m?js|ts|tsx|py|cs|java|go|php|rb|sql|json|ya?ml|html|css|md)\b/g;
-const NOT_PAST = new Set(["need", "embed", "seed", "feed", "speed", "shed", "proceed", "exceed", "succeed", "red", "bed", "shared"]); // ลงท้าย ed แต่ไม่ใช่รูปอดีตของคำสั่ง (shared = คำคุณศัพท์ เช่น shared config)
-const LOWER_NAMES = new Set(["npm", "pnpm", "yarn", "git", "gh", "pip", "uv", "node", "deno", "bun", "docker", "kubectl", "curl", "dotnet", "go"]); // ชื่อเครื่องมือที่เขียนตัวเล็กเสมอ
+const NOT_PAST = new Set(["need", "embed", "seed", "feed", "speed", "shed", "proceed", "exceed", "succeed", "red", "bed", "shared"]); // ends in ed but is not the past tense of a command (shared = adjective, as in shared config)
+const LOWER_NAMES = new Set(["npm", "pnpm", "yarn", "git", "gh", "pip", "uv", "node", "deno", "bun", "docker", "kubectl", "curl", "dotnet", "go"]); // tool names that are always lowercase
 const FOOTER = /^([\w-]+: |[\w-]+ #|BREAKING CHANGE: )/;
 
 const graphemes = (s) => [...new Intl.Segmenter("th", { granularity: "grapheme" }).segment(s)].length;
@@ -22,33 +22,33 @@ const graphemes = (s) => [...new Intl.Segmenter("th", { granularity: "grapheme" 
 export function check(message) {
   const lines = message.replace(/\r/g, "").replace(/\n+$/, "").split("\n").filter((l) => !l.startsWith("#"));
   const header = lines[0]?.trim() ?? "";
-  if (!header) return ["ข้อความว่าง · บรรทัดแรกต้องเป็น <type>(<scope>): <subject>"];
-  if (/^Merge (pull request|branch|remote-tracking branch) /.test(header) || /^Revert ".+"$/.test(header)) return []; // git merge และ git revert เขียนเอง ไม่ใช่ข้อความที่ agent เขียน
+  if (!header) return ["empty message · the first line must be <type>(<scope>): <subject>"];
+  if (/^Merge (pull request|branch|remote-tracking branch) /.test(header) || /^Revert ".+"$/.test(header)) return []; // git writes merge and revert messages itself, not the agent
   const broken = [];
   const m = header.match(HEADER);
-  if (!m) return [`บรรทัดแรกผิดรูป · ต้องเป็น <type>(<scope>): <subject> เช่น fix(stock): เบิกของที่เหลือพอดีได้ · ได้ "${header}"`];
-  const [, type, scope, , subject] = m; // ! หลัง type พอบอกว่าของเดิมพัง footer BREAKING CHANGE: ใส่หรือไม่ก็ได้ตาม Conventional Commits
-  if (!TYPES.includes(type)) broken.push(`type "${type}" ไม่มีในรายการ · ใช้ ${TYPES.join(" ")}`);
-  if (scope !== undefined && !scope.trim()) broken.push("scope ว่าง · ใส่ชื่อโมดูล หรือตัดวงเล็บออก");
-  if (/^misc$/i.test(scope ?? "")) broken.push("scope ห้ามเป็น misc · ใช้ชื่อโมดูลหรือฟีเจอร์ เช่น auth report stock");
-  if (type !== "revert" && graphemes(subject) > SUBJECT_MAX) broken.push(`subject ยาว ${graphemes(subject)} ตัว เกิน ${SUBJECT_MAX} · ตัดคำ ย้ายเหตุผลไป body`);
-  if (/[.。]$/.test(subject)) broken.push("subject ลงท้ายด้วยจุด · ลบจุดท้ายออก");
+  if (!m) return [`first line has the wrong shape · must be <type>(<scope>): <subject>, for example fix(stock): เบิกของที่เหลือพอดีได้ · got "${header}"`];
+  const [, type, scope, , subject] = m; // ! after the type is enough to say something broke · the BREAKING CHANGE: footer is optional per Conventional Commits
+  if (!TYPES.includes(type)) broken.push(`type "${type}" is not in the list · use ${TYPES.join(" ")}`);
+  if (scope !== undefined && !scope.trim()) broken.push("empty scope · give a module name, or drop the parentheses");
+  if (/^misc$/i.test(scope ?? "")) broken.push("scope must not be misc · use a module or feature name such as auth report stock");
+  if (type !== "revert" && graphemes(subject) > SUBJECT_MAX) broken.push(`subject is ${graphemes(subject)} characters, over ${SUBJECT_MAX} · cut words, move the reason to the body`);
+  if (/[.。]$/.test(subject)) broken.push("subject ends with a period · remove the final period");
   const first = subject.split(/\s/)[0];
-  if (/^[A-Z][a-z]+$/.test(first)) broken.push(`subject อังกฤษขึ้นต้นตัวเล็ก · "${first}" → "${first.toLowerCase()}"`);
-  if (/^[a-z]+ed$/i.test(first) && !NOT_PAST.has(first.toLowerCase())) broken.push(`subject อังกฤษใช้รูปคำสั่ง · "${first}" → รูปปัจจุบัน เช่น added → add`);
-  if (BANNED.some((re) => re.test(subject))) broken.push("มีคำต้องห้าม (WIP · final · update code · fix bug · แก้นิดหน่อย) · บอกว่าอะไรเปลี่ยนสำหรับคนอ่าน");
-  if ((subject.match(FILE_NAME) ?? []).length >= 2) broken.push("subject เป็นรายชื่อไฟล์ · diff บอกอยู่แล้ว ให้บอกว่าอะไรเปลี่ยน");
+  if (/^[A-Z][a-z]+$/.test(first)) broken.push(`English subject starts lowercase · "${first}" → "${first.toLowerCase()}"`);
+  if (/^[a-z]+ed$/i.test(first) && !NOT_PAST.has(first.toLowerCase())) broken.push(`English subject uses the imperative · "${first}" → present form, for example added → add`);
+  if (BANNED.some((re) => re.test(subject))) broken.push("banned wording (WIP · final · update code · fix bug · แก้นิดหน่อย) · say what changed for the reader");
+  if ((subject.match(FILE_NAME) ?? []).length >= 2) broken.push("subject is a list of file names · the diff already shows that, say what changed");
   const rest = lines.slice(1);
-  if (rest.length && rest[0].trim()) broken.push("ต้องเว้น 1 บรรทัดว่างระหว่างบรรทัดแรกกับ body");
+  if (rest.length && rest[0].trim()) broken.push("leave 1 blank line between the first line and the body");
   const body = rest.filter((l) => l.trim() && !FOOTER.test(l) && !/^\s/.test(l));
   for (const b of body.filter((l) => /^[-*] /.test(l))) {
     const word = b.slice(2).split(/\s/)[0];
-    if (/^[a-z]+$/.test(word) && !LOWER_NAMES.has(word)) broken.push(`ข้อใน body ขึ้นต้นด้วยคำกริยาตัวใหญ่ · "${word}" → "${word[0].toUpperCase()}${word.slice(1)}"`);
-    if (/[.。]$/.test(b)) broken.push(`ข้อใน body ลงท้ายด้วยจุด · ลบจุดท้าย: "${b}"`);
+    if (/^[a-z]+$/.test(word) && !LOWER_NAMES.has(word)) broken.push(`body bullet must start with a capitalized verb · "${word}" → "${word[0].toUpperCase()}${word.slice(1)}"`);
+    if (/[.。]$/.test(b)) broken.push(`body bullet ends with a period · remove it: "${b}"`);
   }
-  if (body.length > BODY_LINES) broken.push(`body ${body.length} บรรทัด เกิน ${BODY_LINES} · เหลือเฉพาะเหตุผล`);
-  const wide = rest.filter((l) => graphemes(l) > BODY_WIDTH && !/https?:\/\//.test(l) && !FOOTER.test(l)); // trailer ตัดบรรทัดไม่ได้
-  if (wide.length) broken.push(`body มี ${wide.length} บรรทัดยาวเกิน ${BODY_WIDTH} ตัว · ขึ้นบรรทัดใหม่`);
+  if (body.length > BODY_LINES) broken.push(`body has ${body.length} bullets, over ${BODY_LINES} · keep only the reasons`);
+  const wide = rest.filter((l) => graphemes(l) > BODY_WIDTH && !/https?:\/\//.test(l) && !FOOTER.test(l)); // a trailer cannot be wrapped
+  if (wide.length) broken.push(`body has ${wide.length} lines wider than ${BODY_WIDTH} characters · wrap them`);
   return broken;
 }
 
@@ -56,11 +56,11 @@ function main(argv) {
   if (argv.includes("--self-test")) return import("./commit-msg-check.test.mjs").then((t) => t.selfTest());
   const i = argv.indexOf("--file");
   let message;
-  try { message = i >= 0 ? readFileSync(argv[i + 1], "utf8") : argv.find((a) => !a.startsWith("--")); } catch (e) { return fail(`อ่าน ${argv[i + 1]} ไม่ได้: ${e.message}`); }
-  if (message === undefined) return fail('ใช้: node commit-msg-check.mjs "<ข้อความ>" | --file <ไฟล์> | --self-test');
+  try { message = i >= 0 ? readFileSync(argv[i + 1], "utf8") : argv.find((a) => !a.startsWith("--")); } catch (e) { return fail(`Cannot read ${argv[i + 1]}: ${e.message}`); }
+  if (message === undefined) return fail('Usage: node commit-msg-check.mjs "<message>" | --file <file> | --self-test');
   const broken = check(message);
-  if (!broken.length) return console.log("ผ่าน");
-  fail(`ไม่ผ่าน ${broken.length} ข้อ\n${broken.map((b) => `- ${b}`).join("\n")}`);
+  if (!broken.length) return console.log("pass");
+  fail(`FAIL ${broken.length} issue(s)\n${broken.map((b) => `- ${b}`).join("\n")}`);
 }
 
 function fail(message) {

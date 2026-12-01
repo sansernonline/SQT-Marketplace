@@ -1,4 +1,4 @@
-"""ตัวอย่างสไลด์ที่ใช้ทุกชนิดของ brandkit_pptx — รัน: python example_deck.py"""
+"""Sample slides using every type of brandkit_pptx — run: python example_deck.py"""
 from brandkit_pptx import BrandDeck
 
 d = BrandDeck()

@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""จับท่าที่ AI ชอบใช้ในภาษาไทย (ตามรหัสกฎใน references/thai-grammar.md) — เตือนอย่างเดียว ไม่ตัดสินว่าอ่านลื่น
+"""Detect habits AI often shows in Thai writing (by the rule codes in references/thai-grammar.md) — warns only, does not judge whether it reads smoothly.
 
-จับได้: t-block (คำต้องเลี่ยง) · t-budget (ซึ่ง/โดย/ดังนั้น เกิน 1 ต่อย่อหน้า · ทั้งนี้ เปิดย่อหน้า)
-        · t-padding (ทำการ มีการ ได้มีการ มีความ) · f3 (จุดกลางย่อหน้า) · g-yamok (ๆ ไม่เว้นวรรค)
-        · t-dash (— และ ;) · t-thuk (ถูก เกิน 2 ต่อย่อหน้า) · t-reassure (ไม่ต้องกังวล)
-ไม่จับ: โครงประโยค f1 f2 f4–f7 · ระดับภาษา · ความลื่น — ยังต้องอ่านเอง
+Catches: t-block (words to avoid) · t-budget (ซึ่ง/โดย/ดังนั้น more than 1 per paragraph · a paragraph opening with ทั้งนี้)
+        · t-padding (ทำการ มีการ ได้มีการ มีความ) · f3 (full stop mid-paragraph) · g-yamok (ๆ without a space)
+        · t-dash (— and ;) · t-thuk (ถูก more than 2 per paragraph) · t-reassure (ไม่ต้องกังวล)
+Does not catch: sentence structure f1 f2 f4–f7 · register · smoothness — still needs a human read.
 
-ใช้:
-  python thai_tells.py รายงาน.md บท2.md     แสดงจุดที่เจอ (ไฟล์:บรรทัด รหัส ข้อความ) และสรุป · exit 0 เสมอ
-  python thai_tells.py รายงาน.md --strict   เจอแล้ว exit 1 (ใช้เป็น check ใน CI หรือ hook)
-  python thai_tells.py --self-test          พิสูจน์ว่ายังจับได้จริง
+Usage:
+  python thai_tells.py report.md ch2.md     show hits (file:line code text) and a summary · always exit 0
+  python thai_tells.py report.md --strict  exit 1 when anything is found (use as a check in CI or a hook)
+  python thai_tells.py --self-test         prove it still catches real cases
 
-ไฟล์ .html .htm: ตัด <script> <style> และค่า data: ก่อนตรวจ (base64 กับ JavaScript ไม่ใช่ข้อความที่คนอ่าน)
-ข้ามข้อความใน `backtick` · บล็อกโค้ด ``` · และในเครื่องหมายคำพูด "…" (ยกมาพูดถึง) · ต้องมีแค่ Python 3.9+ ไม่ติดตั้งอะไรเพิ่ม
+For .html .htm files: strips <script> <style> and data: values before checking (base64 and JavaScript are not text people read).
+Skips text in `backticks` · ``` code blocks · and in quotation marks "…" (quoted as a mention) · needs only Python 3.9+, nothing to install.
 """
 import re, sys
 from pathlib import Path
@@ -23,19 +23,19 @@ BLOCK = [
     "เป็นสิ่งสำคัญที่ต้องตระหนัก", "มีความสำคัญ", "การที่", "ในเรื่องของ", "ในส่วนของ", "อย่างมหาศาล",
     "อย่างน่าทึ่ง", "อย่างไม่น่าเชื่อ", "ทุกสิ่งที่คุณต้องรู้", "โดยสรุปแล้ว", "กล่าวโดยสรุป", "นั่นเอง!", "ไม่ต้องกังวล",
 ]
-# "การที่" จับเฉพาะรูป "การที่…นั้น" กับขึ้นต้นประโยค ไม่งั้นเจอ "เหตุการณ์ที่" ด้วย
-# ภาษาไทยไม่เว้นวรรคระหว่างคำ จึงไม่ใช้ขอบคำ (\b) จับ — ใช้คำยกเว้นแทน
+# "การที่" matches only the form "การที่…นั้น" at a sentence start, or it would also hit "เหตุการณ์ที่"
+# Thai has no spaces between words, so word boundaries (\b) are not used — an exception list is used instead
 BLOCK_RE = [(w, re.compile(re.escape(w))) for w in BLOCK if w != "การที่"]
 BLOCK_RE.append(("การที่…นั้น", re.compile(r"(?:^|\s)การที่[ก-๛\s]{2,40}?นั้น")))
-# ตามด้วย ์ คือคำอื่น ("ทำการ์ด" · "มีการ์ตูน") ไม่ใช่คำเติม
+# Followed by ์ it is another word ("ทำการ์ด" · "มีการ์ตูน"), not padding
 PADDING = re.compile(r"(?:ได้มีการ|ได้ทำการ|ทำการ|มีการ)(?!์)|มีความ(?=[ก-๛])")
 PADDING_OK = re.compile(r"(วันทำการ|เวลาทำการ|ทำการค้า|ทำการบ้าน|ทำการเกษตร|ทำการตลาด|มีความสุข|มีความหมาย|มีความเห็น|มีความรู้|มีความผิด|มีความจำเป็น|มีความเสี่ยง)")
 BUDGET = {"ซึ่ง": re.compile(r"ซึ่ง"), "โดย": re.compile(r"โดย(?!ตรง|เฉพาะ|รวม|สาร|ทั่วไป|ปกติ|ประมาณ|เร็ว|ไม่|ย่อ|ส่วนใหญ่|ที่ไม่|ดี)"), "ดังนั้น": re.compile(r"ดังนั้น")}
 ABBR_OK = ("ดร", "นพ", "พญ", "ผศ", "รศ", "ศ", "บจก", "บมจ", "จก", "น", "ศ", "พ", "ค", "อ", "ต", "จ", "ฯลฯ", "กม", "ตร", "ม", "ชม")
-PERIOD = re.compile(r"([ก-๛]{2,})\.\s+(?=[ก-๛])")  # คำไทย ≥2 ตัว ตามด้วยจุด แล้วคำไทย = จบประโยคด้วยจุด
+PERIOD = re.compile(r"([ก-๛]{2,})\.\s+(?=[ก-๛])")  # Thai word of 2+ letters, then a full stop, then a Thai word = sentence ended with a full stop
 YAMOK = re.compile(r"[ก-๛]ๆ|ๆ[ก-๛]")
 DASH = re.compile(r"\s[—–]\s|;")
-EMPTY_CELL = re.compile(r"\|\s*[—–]\s*(?=\|)")  # ขีดเดี่ยวในช่องตาราง = "ไม่มี" ไม่ใช่ขีดยาวในประโยค
+EMPTY_CELL = re.compile(r"\|\s*[—–]\s*(?=\|)")  # a lone dash in a table cell = "none", not a long dash in a sentence
 THUK = re.compile(r"ถูก(?!ต้อง|ใจ|กฎ|ลง|กว่า|ที่สุด|สุขลักษณะ|หวย|คอ|ชะตา|อก|ปาก|โฉลก|แพง)(?=[ก-๛])")
 STRIP = [re.compile(r"```.*?```", re.S), re.compile(r"`[^`\n]*`"), re.compile(r"\"[^\"\n]{1,200}\""), re.compile(r"“[^”\n]{1,200}”")]
 
@@ -53,13 +53,13 @@ def strip_html_code(text: str) -> str:
 
 def clean(text: str) -> str:
     for rx in STRIP:
-        # แทนด้วยช่องว่างแต่เก็บขึ้นบรรทัดไว้ · บล็อกโค้ดหลายบรรทัดจะได้ไม่ทำให้เลขบรรทัดหลังบล็อกเลื่อน
+        # replace with spaces but keep newlines · so a multi-line code block does not shift the line numbers after it
         text = rx.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
     return text
 
 
 def scan(text: str):
-    """คืน list ของ (บรรทัด, รหัส, ข้อความที่เจอ) — ย่อหน้า = บรรทัดที่คั่นด้วยบรรทัดว่าง"""
+    """Return a list of (line, code, matched text) — a paragraph = lines separated by a blank line."""
     hits, lines = [], clean(text).split("\n")
     for i, line in enumerate(lines, 1):
         if not re.search(TH, line):
@@ -79,8 +79,8 @@ def scan(text: str):
         for m in DASH.finditer(EMPTY_CELL.sub("| x ", line)):
             hits.append((i, "t-dash", m.group(0).strip() or ";"))
         if line.lstrip().startswith("ทั้งนี้"):
-            hits.append((i, "t-budget", "ทั้งนี้ เปิดย่อหน้า"))
-    # งบต่อย่อหน้า
+            hits.append((i, "t-budget", "paragraph opens with ทั้งนี้"))
+    # per-paragraph budget
     start, para = 1, []
     for i, line in enumerate(lines + [""], 1):
         if line.strip():
@@ -93,10 +93,10 @@ def scan(text: str):
             for word, rx in BUDGET.items():
                 n = len(rx.findall(joined))
                 if n > 1:
-                    hits.append((start, "t-budget", f"{word} {n} ครั้งในย่อหน้า (งบ 1)"))
+                    hits.append((start, "t-budget", f"{word} {n} times in the paragraph (budget 1)"))
             n = len(THUK.findall(joined))
             if n > 2:
-                hits.append((start, "t-thuk", f"ถูก {n} ครั้งในย่อหน้า"))
+                hits.append((start, "t-thuk", f"ถูก {n} times in the paragraph"))
             para = []
     return sorted(hits)
 
@@ -121,12 +121,12 @@ def self_test() -> int:
     want = {"t-block", "t-padding", "t-budget", "f3", "g-yamok", "t-dash", "t-thuk"}
     missed = want - codes
     false = scan(good)
-    # เลขบรรทัดหลังบล็อกโค้ดหลายบรรทัดต้องไม่เลื่อน: คำต้องเลี่ยงอยู่บรรทัด 5
+    # line numbers after a multi-line code block must not shift: the word to avoid is on line 5
     after_code = [ln for ln, c, _ in scan("ก่อนโค้ด\n```\nx = 1\n```\nในยุคปัจจุบัน ทุกอย่างเปลี่ยน\n") if c == "t-block"]
-    print("ของเสียจับได้:", sorted(codes), "| พลาด:", sorted(missed) or "-")
-    print("ของดีเตือนผิด:", false or "-")
-    print("เลขบรรทัดหลังบล็อกโค้ด:", after_code, "(ต้องเป็น [5])")
-    print("HTML ตัด script/style/data: แล้วเหลือแต่ข้อความจริง:", html_hits, "(ต้องเป็น t-block บรรทัด 7 อันเดียว)")
+    print("bad sample caught:", sorted(codes), "| missed:", sorted(missed) or "-")
+    print("false alarms on good sample:", false or "-")
+    print("line number after code block:", after_code, "(must be [5])")
+    print("HTML with script/style/data: stripped leaves only real text:", html_hits, "(must be a single t-block on line 7)")
     ok = not missed and not false and after_code == [5] and [(h[0], h[1]) for h in html_hits] == [(7, "t-block")]
     print("self-test", "ผ่าน" if ok else "ไม่ผ่าน")
     return 0 if ok else 1
@@ -146,7 +146,7 @@ def main(argv) -> int:
         hits = scan(strip_html_code(text) if f.lower().endswith((".html", ".htm")) else text)
         report(f, hits)
         total += len(hits)
-    print(f"\nเจอ {total} จุด ใน {len(files)} ไฟล์ · เตือนอย่างเดียว ตัดสินด้วยการอ่านออกเสียง" if total else "ไม่เจอท่าที่สคริปต์รู้จัก · ยังต้องอ่านเองตาม thai-grammar หัวข้อ 1 และ 4")
+    print(f"\nFound {total} hits in {len(files)} files · warnings only, judge by reading aloud" if total else "No habit the script knows was found · still read it yourself per thai-grammar sections 1 and 4")
     return 1 if strict and total else 0
 
 

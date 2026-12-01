@@ -1,13 +1,13 @@
-"""click_steps.py — ใส่ animation แบบ On Click (Fade) ให้ shape ในสไลด์ ที่สร้างด้วย python-pptx
+"""click_steps.py — adds On Click (Fade) animation to shapes on a slide built with python-pptx
 
     from click_steps import add_click_steps
-    add_click_steps(slide, [[box1, label1], [box2], [arrow, box3]])   # 3 ขั้น · ขั้นละกี่ชิ้นก็ได้
+    add_click_steps(slide, [[box1, label1], [box2], [arrow, box3]])   # 3 steps · any number of pieces per step
 
-PowerPoint เล่นเป็นคลิกทีละขั้น และ pptx_to_html.py แปลงเป็นขั้นในหน้า (→ เปิดทีละขั้น)
-เรียกซ้ำกับสไลด์เดิม = เขียนทับลำดับเดิม
+PowerPoint plays it one click per step, and pptx_to_html.py converts it to steps inside the slide (→ reveals one step at a time)
+Calling again on the same slide = overwrites the old order
 
-    python click_steps.py --self-test      # สร้าง .pptx 3 หน้า (มี 2 ขั้นในหน้า 2) แล้วอ่านขั้นกลับมานับ
-ต้องมี python-pptx (ไม่มี → self-test ข้ามและบอกชัด)
+    python click_steps.py --self-test      # build a 3-slide .pptx (2 steps on slide 2), then read the steps back and count them
+Needs python-pptx (missing → the self-test is skipped and says so)
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def _el(tag: str, parent=None, **attrs):
 
 
 def add_click_steps(slide, steps: list[list]) -> None:
-    """steps = รายการขั้น · แต่ละขั้นคือรายการ shape ที่โผล่พร้อมกันเมื่อคลิก"""
+    """steps = list of steps · each step is a list of shapes that appear together on click"""
     sld = slide._element
     old = sld.find(f"{{{P}}}timing")
     if old is not None:
@@ -56,7 +56,7 @@ def add_click_steps(slide, steps: list[list]) -> None:
             _el("spTgt", _el("tgtEl", fade), spid=spid)
     for evt, tag in (("onPrev", "prevCondLst"), ("onNext", "nextCondLst")):
         _el("sldTgt", _el("tgtEl", _el("cond", _el(tag, seq), evt=evt, delay=0)))
-    # ลำดับใน p:sld: cSld · clrMapOvr · transition (อาจห่อใน mc:AlternateContent) · timing · extLst
+    # order in p:sld: cSld · clrMapOvr · transition (may be wrapped in mc:AlternateContent) · timing · extLst
     ext = sld.find(f"{{{P}}}extLst")
     if ext is not None:
         ext.addprevious(timing)
@@ -65,7 +65,7 @@ def add_click_steps(slide, steps: list[list]) -> None:
 
 
 def sample_deck(path):
-    """.pptx ตัวอย่างสำหรับ --self-test ของสคริปต์ในโฟลเดอร์นี้ · หน้า 2 มี 2 ขั้น (ขั้น 1 = 2 ชิ้น, ขั้น 2 = 1 ชิ้น)"""
+    """A sample .pptx for the --self-test of the scripts in this folder · slide 2 has 2 steps (step 1 = 2 pieces, step 2 = 1 piece)"""
     from pptx import Presentation
     from pptx.util import Inches
     prs = Presentation()
@@ -86,18 +86,18 @@ def self_test() -> int:
     try:
         from pptx import Presentation
     except ImportError:
-        print("SKIP self-test: ไม่มี python-pptx (pip install python-pptx)")
+        print("SKIP self-test: python-pptx is missing (pip install python-pptx)")
         return 0
     from pptx_to_html import click_steps
     with tempfile.TemporaryDirectory() as tmp:
         prs = Presentation(str(sample_deck(f"{tmp}/t.pptx")))
     got = [click_steps(s) for s in prs.slides]
     checks = {
-        "3 หน้า": len(got) == 3,
-        "หน้า 1 และ 3 ไม่มีขั้น": not got[0] and not got[2],
-        "หน้า 2 มี 3 ชิ้น": len(got[1]) == 3,
-        "หน้า 2 มี 2 ขั้น (1 กับ 2)": sorted(set(got[1].values())) == [1, 2],
-        "ขั้น 1 มี 2 ชิ้น ขั้น 2 มี 1 ชิ้น": sorted(list(got[1].values()).count(k) for k in (1, 2)) == [1, 2],
+        "3 slides": len(got) == 3,
+        "slides 1 and 3 have no steps": not got[0] and not got[2],
+        "slide 2 has 3 pieces": len(got[1]) == 3,
+        "slide 2 has 2 steps (1 and 2)": sorted(set(got[1].values())) == [1, 2],
+        "step 1 has 2 pieces and step 2 has 1 piece": sorted(list(got[1].values()).count(k) for k in (1, 2)) == [1, 2],
     }
     for name, ok in checks.items():
         print("ok  " if ok else "FAIL", name)

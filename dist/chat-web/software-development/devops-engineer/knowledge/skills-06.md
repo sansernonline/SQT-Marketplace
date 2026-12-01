@@ -448,7 +448,7 @@ Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
 
 Matters not yet opened carry the label `(ยังไม่ได้ตรวจ)` (not yet checked) · conclusions that did not come from the docs are written as "our conclusion".
 
-> **One rule:** The bucket is always Private until the user says to open it, and the app holds an application key limited to its own bucket with the least capability, not the master key · B2 keeps every version of a file until you delete it yourself · Before creating anything that costs money, making it public, or deleting what exists, you must pass the gate in the section "เงินและของนอกเครื่อง" (money and things outside the machine).
+> **One rule:** The bucket is always Private until the user says to open it, and the app holds an application key limited to its own bucket with the least capability, not the master key · B2 keeps every version of a file until you delete it yourself · Before creating anything that costs money, making it public, or deleting what exists, you must pass the gate in the section "Money and things outside the machine".
 
 ## Use when
 
@@ -553,7 +553,7 @@ Cloudflare R2 docs read 2026-11-05: [S3 API](https://developers.cloudflare.com/r
 
 R2 facts come from the official docs read on 2026-11-05. Anything not yet read carries the label `(ยังไม่ได้ตรวจ)` (not yet checked).
 
-> **One rule:** the bucket stays private until the user says to open it, and the app holds only a token that can read and write its own bucket. Before you create anything that costs money, make anything public, or delete something that exists, pass the gate in the section "Money and things outside the machine (เงินและของนอกเครื่อง)".
+> **One rule:** the bucket stays private until the user says to open it, and the app holds only a token that can read and write its own bucket. Before you create anything that costs money, make anything public, or delete something that exists, pass the gate in the section "Money and things outside the machine".
 
 > Read from `infra-and-deploy` when the user picks Cloudflare R2. Sections below keep their own numbering.
 
@@ -743,7 +743,7 @@ B2's figures are from the pricing page, which shows no date · R2's figures are 
 
 Extension of [`backblaze-b2.md`](backblaze-b2.md) · Use when deploying the build output of a static site to B2 · B2 facts and Cloudflare steps come from the official docs as of 2026-11-05 · Matters not yet opened carry the label `(ยังไม่ได้ตรวจ)` (not yet checked) · Conclusions that did not come from the docs are written as "our conclusion"
 
-> **One rule:** The files deployed are only a build output that passed the pre-deploy checks. Deploy with the least-privilege application key, and do not use `--delete` until the user approves · Before creating anything that costs money, making a bucket public, or deleting what exists, you must pass the gate in the section "เงินและของนอกเครื่อง" (money and things outside the machine).
+> **One rule:** The files deployed are only a build output that passed the pre-deploy checks. Deploy with the least-privilege application key, and do not use `--delete` until the user approves · Before creating anything that costs money, making a bucket public, or deleting what exists, you must pass the gate in the section "Money and things outside the machine".
 
 ## Contents
 
@@ -792,7 +792,7 @@ Search the repo first: the build tool (`package.json` · `vite.config` · `next.
 | Is there a backend? | If yes → go to `render-deploy.md`, this is not the deploy part |
 | Is it an SPA that uses client-side routing? | Deep links may get 404 (section 2) |
 | Is the domain already on Cloudflare? | Section 5 needs the domain in Cloudflare |
-| Monthly money cap | Decides whether it stays within the free allowance (section "เงินและของนอกเครื่อง") |
+| Monthly money cap | Decides whether it stays within the free allowance (section "Money and things outside the machine") |
 
 No answers → set the bucket Private · do not make it public until the user approves · do not add `--delete` · note in `decision-desk/decision-log` that you chose it yourself, and put `(รอยืนยัน)` (to be confirmed) on the matters the user did not answer
 
@@ -802,7 +802,7 @@ No answers → set the bucket Private · do not make it public until the user ap
 2. B2 through the S3-compatible API **does not support Website Configuration** → there is no index document or error document setting like an S3 static website (s3-compatible-api page · 2026-11-05)
 3. **A folder-style URL does not get `index.html` automatically**, for example `/about/` does not point to `/about/index.html` · the official fix covers only the home page, with a Transform Rule (section 5) · for the rest (our conclusion, from community blogs and gists) link to file names directly, such as `/about.html`, or use a Cloudflare Worker that appends `index.html` `(ยังไม่ได้ตรวจกับเอกสารทางการ)` (not yet checked against the official docs)
 4. **An SPA that uses client-side routing** (such as `/products/12`) gets a 404 from B2 when a deep link is opened directly (our conclusion) · possible fixes: a Worker · hash routing (`/#/products/12`) · build as multiple pages `(ยังไม่ได้ตรวจกับเอกสารทางการ)` (not yet checked against the official docs) · do not guess the setup, ask the user which way to go
-5. Check the build output for `.env` · source maps opened unintentionally · secret files · use `security-gate` on the folder to be synced (see the section "เงินและของนอกเครื่อง" item 4)
+5. Check the build output for `.env` · source maps opened unintentionally · secret files · use `security-gate` on the folder to be synced (see the section "Money and things outside the machine" item 4)
 
 ## 3 · Bucket and key for deploy
 
@@ -868,7 +868,7 @@ Our conclusion, from the file-versions and sync pages, which are not pages that 
 
 (Money and things outside the machine.) This deploy part creates things that cost money and can be opened to the internet. All 4 items are required:
 
-1. **The user sets the money cap** — for price figures and the free allowance see [`infra-and-deploy`](backblaze-b2.md) section "เงินและของนอกเครื่อง", not copied here (the pricing page shows no update date, check again before creating) · a static site usually stays within the free 10 GB if files are small · our conclusion: old versions that pile up from repeated syncs count as stored data · if it goes over the cap, ask the user, never raise the cap yourself
+1. **The user sets the money cap** — for price figures and the free allowance see [`infra-and-deploy`](backblaze-b2.md) section "Money and things outside the machine", not copied here (the pricing page shows no update date, check again before creating) · a static site usually stays within the free 10 GB if files are small · our conclusion: old versions that pile up from repeated syncs count as stored data · if it goes over the cap, ask the user, never raise the cap yourself
 2. **Do not delete, overwrite files, or make a bucket public without asking** — do not use `--delete` · if a bucket name or prefix collides with something existing, stop and ask · read the listing before deploying (`b2 ls --help` for the form)
 3. **After deleting, check again** that it is gone from the listing, **including hidden versions** (old versions stay until you delete them yourself, see [`versions-lifecycle.md`](versions-lifecycle.md)), then summarize the cost incurred for the user
 4. **Making a bucket Private is not the same as revoking a key** (a leaked key still works until deleted or expired) and **stopping the domain pointing is not the same as deleting files** (our conclusion: the files stay, storage is billed, and if the bucket is still Public it can still be reached directly through B2's URL → to take the site down, make the bucket Private) · **a public bucket = anyone who knows the URL can pull files** → never put `.env`, secret files, or unwanted source maps in the synced folder
@@ -1285,7 +1285,7 @@ Write the toleration in the chart as a value in values (`gpu.tolerations`), beca
 - stt and tts are separate Deployments with `nodeSelector` + toleration + `limits.nvidia.com/gpu` · set a long `startupProbe` for model loading · readiness says the model is really ready
 - Separate namespaces, or at least separate NetworkPolicy: only the voice gateway may call stt/tts
 - PDB of stt/tts per the number of GPU nodes available: with a single node, `maxUnavailable: 1` lets the drain pass and then the service stops; agree on the downtime with the user
-- You may scale with HPA/KEDA, but the ceiling must not exceed the number of GPUs the node pool can grow to, and the user must have set a money ceiling first (`kubernetes-helm.md` section "เงินและของนอกเครื่อง" (money and things outside the machine))
+- You may scale with HPA/KEDA, but the ceiling must not exceed the number of GPUs the node pool can grow to, and the user must have set a money ceiling first (`kubernetes-helm.md` section "Money and things outside the machine")
 - `nvidia.com/gpu` is not overcommitted: 1 pod holds 1 whole GPU (GPU sharing such as time-slicing or MIG `(ยังไม่ได้ตรวจ)` (not yet checked) must be enabled at the device plugin, and read the NVIDIA guide first)
 
 ## Check that the GPU is really usable
@@ -1725,7 +1725,7 @@ Search the repo and the machine: Dockerfile · `deploy/` · `Chart.yaml` · `kub
 | Which cloud is the cluster on, and does the network plugin support NetworkPolicy | Decides how to do GPU and NetworkPolicy. If the plugin does not enforce policy, it has no effect |
 | Where secrets are kept (vault · cloud secret manager · none) | Choose External Secrets Operator or Sealed Secrets |
 | Which registry is used, and who signs or scans images | Where to push and pull, and the scan gate |
-| Monthly money ceiling for the GPU node pool | The section "เงินและของนอกเครื่อง" (money and things outside the machine) |
+| Monthly money ceiling for the GPU node pool | The section "Money and things outside the machine" |
 | Who approves going to production | Step 8 stops and waits for that person |
 
 No answer → use the recommended value (secrets: External Secrets if there is a vault, otherwise Sealed Secrets) and note it in `decision-desk/decision-log` or under the heading "ตัดสินใจเอง" (decided on my own) at the end of the report. There is no recommended money ceiling. Write `(รอยืนยัน)` (awaiting confirmation) and never add GPUs beyond what exists.
@@ -2011,7 +2011,7 @@ Open from `docker-sandbox.md` section 5 when you run Playwright MCP inside the l
 <!-- merged from skill `render-deploy` on 2026-11-27 · description was: Use when deploying to Render -->
 # render-deploy — release an app to Render with render.yaml, then verify it is really up
 
-> **The one rule:** everything released to Render is in a committed `render.yaml` file, and secrets are never in that file · before creating anything that costs money or deleting anything that exists, pass the gate in the section "Money and off-machine things (เงินและของนอกเครื่อง)"
+> **The one rule:** everything released to Render is in a committed `render.yaml` file, and secrets are never in that file · before creating anything that costs money or deleting anything that exists, pass the gate in the section "Money and things outside the machine"
 
 Render facts come from official docs read 2026-11-05; prices not yet opened carry the label `(ยังไม่ได้ตรวจ)`.
 

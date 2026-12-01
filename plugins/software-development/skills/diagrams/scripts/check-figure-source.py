@@ -1,15 +1,15 @@
-"""check-figure-source.py — ไฟล์ต้นทางของรูปต้องเริ่มจากโครงของ diagram-figures
+"""check-figure-source.py — a figure's source file must start from a diagram-figures template
 
-ใช้:
-  python check-figure-source.py docs/figures/src            ไล่ทุก .html ในโฟลเดอร์
+Usage:
+  python check-figure-source.py docs/figures/src            scans every .html in the folder
   python check-figure-source.py docs/figures/src/fig1.html
   python check-figure-source.py --self-test
 
-ผ่านเมื่อไฟล์มีอย่างใดอย่างหนึ่ง:
-  <!-- from diagram-figures/assets/<โครง>.html -->      (บรรทัดที่ผู้เขียนรูปใส่เอง)
-  หัวคอมเมนต์ "โครงที่ N · ... — ของ skill `diagrams`" ที่ติดมากับโครงทุกตัว
+Passes when the file has either of these:
+  <!-- from diagram-figures/assets/<template>.html -->      (a line the figure author adds)
+  the comment header "โครงที่ N · ... — ของ skill `diagrams`" (template no. N, from the diagrams skill) that comes with every template
 
-exit 0 = ผ่าน · exit 1 = มีไฟล์ที่ไม่ได้เริ่มจากโครง หรือไม่พบไฟล์ .html เลย
+exit 0 = pass · exit 1 = a file did not start from a template, or no .html file was found
 """
 import re
 import sys
@@ -20,21 +20,21 @@ MARKER = re.compile(r"<!--\s*from\s+diagram-figures/assets/figure-[\w-]+\.html\s
 
 
 def check(text: str) -> bool:
-    """True เมื่อไฟล์บอกที่มาว่าเริ่มจากโครงของ diagram-figures"""
+    """True when the file states that it started from a diagram-figures template"""
     return bool(MARKER.search(text))
 
 
 def self_test() -> None:
     cases = [
-        ("บรรทัด from ผ่าน", check("<!-- from diagram-figures/assets/figure-flow.html -->\n<div>")),
-        ("หัวคอมเมนต์ของโครงผ่าน", check("<!--\n  โครงที่ 4 · Flow — ของ skill `diagrams`\n-->")),
-        ("ไม่มีที่มาถูกจับ", not check("<html><body>kit ของตัวเอง</body></html>")),
-        ("from ที่ชี้ไฟล์อื่นถูกจับ", not check("<!-- from my-kit/figure.html -->")),
+        ("a from line passes", check("<!-- from diagram-figures/assets/figure-flow.html -->\n<div>")),
+        ("a template comment header passes", check("<!--\n  โครงที่ 4 · Flow — ของ skill `diagrams`\n-->")),
+        ("no source is caught", not check("<html><body>own kit</body></html>")),
+        ("a from pointing at another file is caught", not check("<!-- from my-kit/figure.html -->")),
     ]
     for name, ok in cases:
         print(("✓ " if ok else "✗ ") + name)
     fail = sum(not ok for _, ok in cases)
-    print(f"✗ self-test ไม่ผ่าน {fail}/{len(cases)}" if fail else f"✓ self-test ผ่าน {len(cases)}/{len(cases)}")
+    print(f"✗ self-test FAIL {fail}/{len(cases)}" if fail else f"✓ self-test PASS {len(cases)}/{len(cases)}")
     sys.exit(1 if fail else 0)
 
 
@@ -45,14 +45,14 @@ def main(args: list[str]) -> None:
         print(__doc__)
         sys.exit(1)
     files = [f for a in args for f in (sorted(Path(a).rglob("*.html")) if Path(a).is_dir() else [Path(a)])]
-    if not files:  # ตรวจศูนย์ไฟล์ = path ผิด ไม่ใช่ผ่าน
-        print("✗ ไม่พบไฟล์ .html — path ถูกไหม")
+    if not files:  # checking zero files = a wrong path, not a pass
+        print("✗ no .html file found — is the path right?")
         sys.exit(1)
     bad = [f for f in files if not check(f.read_text(encoding="utf-8"))]
     for f in bad:
-        print(f"✗ {f} ไม่ได้เริ่มจากโครงของ diagram-figures — คัดลอก assets/figure-*.html "
-              "แล้วใส่ <!-- from diagram-figures/assets/<โครง>.html -->")
-    print(f"✗ ไม่ผ่าน {len(bad)}/{len(files)} ไฟล์" if bad else f"✓ ผ่าน — {len(files)} ไฟล์เริ่มจากโครงของ diagram-figures")
+        print(f"✗ {f} did not start from a diagram-figures template — copy assets/figure-*.html "
+              "and add <!-- from diagram-figures/assets/<template>.html -->")
+    print(f"✗ FAIL {len(bad)}/{len(files)} files" if bad else f"✓ PASS — {len(files)} files start from a diagram-figures template")
     sys.exit(1 if bad else 0)
 
 

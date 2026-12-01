@@ -1,12 +1,12 @@
-"""silences.py — หาช่วงเงียบในเสียงหรือวิดีโอ แล้วตัดออก (เหลือช่วงพูดต่อกัน)
+"""silences.py — find silent stretches in audio or video and cut them out (leaving the speech joined together)
 
-    python silences.py in.wav                              # พิมพ์ช่วงเงียบและช่วงที่จะเก็บ
-    python silences.py in.mp4 -o tight.mp4 --min 0.8       # ตัดช่วงเงียบที่ยาวเกิน 0.8 วินาที
-    python silences.py in.wav --noise -40 --pad 0.2        # เสียงพื้นเบามาก ลดเกณฑ์ · เว้นขอบช่วงพูด 0.2 วินาที
+    python silences.py in.wav                              # print the silences and the parts to keep
+    python silences.py in.mp4 -o tight.mp4 --min 0.8       # cut silences longer than 0.8 seconds
+    python silences.py in.wav --noise -40 --pad 0.2        # very quiet background: lower the threshold · keep 0.2 seconds around speech
 
---noise คือเกณฑ์เงียบ (dB) · ตั้งให้ต่ำกว่าเสียงพูดเบาสุดแต่สูงกว่าเสียงพื้นห้อง: ดูค่า mean_volume จาก
-`ffmpeg -i in.wav -af volumedetect -f null -` ก่อน (ค่าตั้งต้น -35 ยังไม่ได้วัด)
-ใช้แค่ Python มาตรฐาน + ffmpeg/ffprobe ใน PATH
+--noise is the silence threshold (dB) · set it below the quietest speech but above the room noise: look at mean_volume from
+`ffmpeg -i in.wav -af volumedetect -f null -` first (the default -35 is not measured)
+Standard Python only + ffmpeg/ffprobe in PATH
 """
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def keep_ranges(gaps, total: float, pad: float) -> list[tuple[float, float]]:
         cur = max(e - pad, 0.0)
     if total - cur > 0.05:
         keep.append((cur, total))
-    merged = []  # pad เกินครึ่งช่องเงียบทำให้ช่วงทับกัน · รวมเป็นช่วงเดียว
+    merged = []  # pad larger than half a silent gap makes ranges overlap · merge them into one range
     for s, e in keep:
         if merged and s <= merged[-1][1]:
             merged[-1] = (merged[-1][0], max(merged[-1][1], e))
@@ -59,26 +59,26 @@ def keep_ranges(gaps, total: float, pad: float) -> list[tuple[float, float]]:
 
 
 def self_test() -> int:
-    """ตรวจ keep_ranges ด้วยตัวเลขที่รู้คำตอบ · มี ffmpeg → สร้างเสียง 1 วิ + เงียบ 1.5 วิ + เสียง 1 วิ แล้ววัดจริง"""
+    """Check keep_ranges with numbers whose answers are known · with ffmpeg → build 1 s of sound + 1.5 s silence + 1 s of sound and measure for real"""
     import shutil
     import tempfile
-    cases = [  # (ช่วงเงียบ, ยาวรวม, pad, ที่ต้องได้)
+    cases = [  # (silent ranges, total length, pad, expected result)
         ([(1.0, 2.5)], 3.5, 0.0, [(0.0, 1.0), (2.5, 3.5)]),
         ([(1.0, 2.5)], 3.5, 0.2, [(0.0, 1.2), (2.3, 3.5)]),
-        ([(0.0, 1.0)], 3.0, 0.0, [(1.0, 3.0)]),               # เงียบตั้งแต่ต้นไฟล์
-        ([(2.0, None)], 3.0, 0.0, [(0.0, 2.0)]),               # เงียบจนจบไฟล์
-        ([], 3.0, 0.15, [(0.0, 3.0)]),                         # ไม่มีช่วงเงียบ
-        ([(1.0, 1.4)], 3.0, 0.3, [(0.0, 3.0)]),                # pad เกินครึ่งช่องเงียบ ต้องรวมไม่ซ้อน
+        ([(0.0, 1.0)], 3.0, 0.0, [(1.0, 3.0)]),               # silent from the start of the file
+        ([(2.0, None)], 3.0, 0.0, [(0.0, 2.0)]),               # silent until the end of the file
+        ([], 3.0, 0.15, [(0.0, 3.0)]),                         # no silence
+        ([(1.0, 1.4)], 3.0, 0.3, [(0.0, 3.0)]),                # pad larger than half a silent gap: must merge, not overlap
     ]
     ok = True
     for gaps, total, pad, want in cases:
         got = [(round(s, 3), round(e, 3)) for s, e in keep_ranges(gaps, total, pad)]
         if got != want:
             ok = False
-            print(f"keep_ranges{gaps, total, pad} ได้ {got} ต้องเป็น {want}")
-    print("คำนวณช่วงที่เก็บ:", "ผ่าน" if ok else "ไม่ผ่าน", f"({len(cases)} กรณี)")
+            print(f"keep_ranges{gaps, total, pad} got {got} expected {want}")
+    print("compute ranges to keep:", "ผ่าน" if ok else "ไม่ผ่าน", f"({len(cases)} cases)")
     if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
-        print("ข้ามการวัดเสียงจริง: ไม่พบ ffmpeg/ffprobe ใน PATH")
+        print("skipping the real audio measurement: ffmpeg/ffprobe not found in PATH")
     else:
         with tempfile.TemporaryDirectory() as d:
             src = Path(d) / "tone-gap-tone.wav"
@@ -89,47 +89,47 @@ def self_test() -> int:
                             "-filter_complex", "[0][1][2]concat=n=3:v=0:a=1", str(src)], check=True)
             gaps = silences(src, -35.0, 0.7)
             hit = len(gaps) == 1 and abs(gaps[0][0] - 1.0) < 0.1 and gaps[0][1] and abs(gaps[0][1] - 2.5) < 0.1
-            print("วัดเสียงจริงด้วย ffmpeg:", "ผ่าน" if hit else f"ไม่ผ่าน ได้ {gaps} ต้องเป็นราว [(1.0, 2.5)]")
+            print("real audio measured with ffmpeg:", "ผ่าน" if hit else f"ไม่ผ่าน got {gaps} expected about [(1.0, 2.5)]")
             ok = ok and bool(hit)
     with tempfile.TemporaryDirectory() as d:
         out = Path(d) / "o.mp4"
         hit = expect_refusal(Path(__file__), [str(Path(d) / "none.wav"), "-o", str(out)], out)
-        print("ไม่เขียนทับไฟล์ที่มีอยู่:", "ผ่าน" if hit else "ไม่ผ่าน")
+        print("does not overwrite an existing file:", "ผ่าน" if hit else "ไม่ผ่าน")
         ok = ok and hit
     print("self-test", "ผ่าน" if ok else "ไม่ผ่าน")
     return 0 if ok else 1
 
 
 def main() -> None:
-    if hasattr(sys.stdout, "reconfigure"):  # เครื่องที่ code page ไม่ใช่ UTF-8 พิมพ์ภาษาไทยผ่าน pipe แล้วล้ม
+    if hasattr(sys.stdout, "reconfigure"):  # on machines whose code page is not UTF-8, printing Thai through a pipe crashes
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("src", type=Path, nargs="?")
     ap.add_argument("-o", "--out", type=Path)
-    ap.add_argument("--noise", type=float, default=-35.0, help="เกณฑ์เงียบ dB (ค่าตั้งต้น -35 ยังไม่ได้วัด)")
-    ap.add_argument("--min", type=float, default=0.7, help="ตัดเฉพาะช่วงเงียบที่ยาวกว่านี้ วินาที (ค่าตั้งต้น 0.7 · สั้นกว่านี้มักเป็นจังหวะหายใจ ยังไม่ได้วัด)")
-    ap.add_argument("--pad", type=float, default=0.15, help="เว้นขอบก่อนและหลังช่วงพูด วินาที (ค่าตั้งต้น 0.15 · กันคำท้ายขาด ยังไม่ได้วัด)")
-    ap.add_argument("--force", action="store_true", help="เขียนทับไฟล์ผลลัพธ์ที่มีอยู่ (ไม่ใส่ = ปฏิเสธ)")
-    ap.add_argument("--self-test", action="store_true", help="ทดสอบตัวเอง (ไม่มี ffmpeg ข้ามส่วนวัดเสียงจริง)")
+    ap.add_argument("--noise", type=float, default=-35.0, help="silence threshold in dB (default -35, not measured)")
+    ap.add_argument("--min", type=float, default=0.7, help="cut only silences longer than this, in seconds (default 0.7 · shorter ones are usually breaths, not measured)")
+    ap.add_argument("--pad", type=float, default=0.15, help="margin before and after speech, in seconds (default 0.15 · keeps the last word from being clipped, not measured)")
+    ap.add_argument("--force", action="store_true", help="overwrite an existing output file (without it = refuse)")
+    ap.add_argument("--self-test", action="store_true", help="test itself (without ffmpeg the real audio measurement is skipped)")
     a = ap.parse_args()
     if a.self_test:
         sys.exit(self_test())
     if not a.src:
-        sys.exit("ใส่ path ของไฟล์เสียงหรือวิดีโอ")
-    refuse_overwrite(a.out, a.force)  # ก่อนเรียก ffprobe/ffmpeg ใด ๆ
+        sys.exit("give the path of an audio or video file")
+    refuse_overwrite(a.out, a.force)  # before calling any ffprobe/ffmpeg
 
     total = duration(a.src)
     gaps = silences(a.src, a.noise, a.min)
     keep = keep_ranges(gaps, total, a.pad)
-    print(f"ยาว {total:.2f} วินาที · ช่วงเงียบ {len(gaps)} ช่วง")
+    print(f"length {total:.2f} seconds · {len(gaps)} silences")
     for s, e in gaps:
-        print(f"  เงียบ {s:7.2f} → {('จบไฟล์' if e is None else f'{e:7.2f}')}")
+        print(f"  silent {s:7.2f} → {('end of file' if e is None else f'{e:7.2f}')}")
     kept = sum(e - s for s, e in keep)
-    print(f"เก็บ {len(keep)} ช่วง รวม {kept:.2f} วินาที (ตัดออก {total - kept:.2f})")
+    print(f"keep {len(keep)} ranges totaling {kept:.2f} seconds (cut {total - kept:.2f})")
     if not a.out:
         return
     if not keep:
-        sys.exit("ไม่เหลือช่วงพูดเลย — เกณฑ์ --noise สูงเกินไป")
+        sys.exit("no speech left — the --noise threshold is too high")
     video = has_video(a.src)
     parts, labels = [], []
     for n, (s, e) in enumerate(keep):
@@ -146,7 +146,7 @@ def main() -> None:
             "-b:a", "192k"] if video else ["-map", "[a]"]
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(a.src),
                     "-filter_complex", graph, *maps, *(["-y"] if a.force else []), str(a.out)], check=True)
-    print(f"เขียน {a.out} · ยาว {duration(a.out):.2f} วินาที")
+    print(f"wrote {a.out} · length {duration(a.out):.2f} seconds")
 
 
 if __name__ == "__main__":
