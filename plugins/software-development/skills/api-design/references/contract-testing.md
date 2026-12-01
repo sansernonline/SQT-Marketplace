@@ -5,7 +5,7 @@ The document `docs/API-CONVENTIONS.md` states the rules · the OpenAPI file stat
 ## 1 · OpenAPI as the contract
 
 - Generate it from the real code (annotations · decorators · the framework's generator) and commit the resulting file — do not hand-write it separately · when the 2 sides differ, the code side is the truth, and the diff in the file is what the reviewer sees
-- Every response has a schema, including errors (`web-service-essentials` §2) · every field has a `format` for dates · ids · money, per §6 of the main `api-conventions.md`
+- Every response has a schema, including errors (`web-service-essentials` `references/error-format.md` section 2) · every field has a `format` for dates · ids · money, per §6 of the main `api-conventions.md`
 
 ## 2 · Check responses against the spec in CI (provider side)
 

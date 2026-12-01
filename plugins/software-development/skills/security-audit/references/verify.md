@@ -6,7 +6,7 @@ The verifier is a fresh `reviewer` every time. `reviewer` has no web tools, so t
 
 - 1 candidate (remove the `proposed_severity` field so the proposed level does not steer it)
 - The needed parts of `architecture.md`: users, rights, controls, and controls that sit outside the repo
-- The verdict and severity tables from `SKILL.md` sections 4 and 5
+- The verdict table from `SKILL.md` section 4 and the severity table from [`severity`](severity.md) section 5
 - Whether the lab can run, and the command that starts it
 - The JSON result shape below
 

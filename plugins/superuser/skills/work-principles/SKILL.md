@@ -26,12 +26,7 @@ A playbook never repeats how-to; it links to the skill. A skill never says who d
 
 | Principle | Where |
 |---|---|
-| Prove it works: see the real result before saying done | `ground-rules` · part `principle-prove-it-works` |
-| Small steps you can check one by one | `ground-rules` · part `principle-small-verifiable-steps` |
-| Build a tool instead of repeating handwork | `ground-rules` · part `principle-build-a-tool-not-handwork` |
-| Go ahead on work that can be undone; stop on what cannot | `ground-rules` · part `principle-proceed-on-reversible-work` |
-| The person's experience comes first | `ground-rules` · part `principle-user-experience-first` |
-| Keep it simple | `ground-rules` · part `simplify` |
+| The 6 principles of `ground-rules` (prove it works · small steps · build a tool · reversible work first · the person's experience first · keep it simple) | `ground-rules` · one part each: `principle-*` and `simplify` |
 | Fix the root cause, not the symptom | `fix-at-source` · part `principle-fix-root-cause` |
 | Write in human language people can read | `human-writing` |
 | Check facts against sources | `research-with-sources` |

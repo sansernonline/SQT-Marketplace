@@ -78,13 +78,11 @@ Examples of reversible work and this plugin's order of official sources → [`ex
 - Spend paid credits of image or video tools beyond the budget the user set
 - Use images, fonts or music with unclear licences
 - Overwrite or delete original files
-- Pay · transfer money · enter a password, card number or account number · accept terms on the user's behalf
-- Delete the user's real files or data — move them to `_to_delete/` instead
-- Hit a CAPTCHA — do not solve it or work around it, tell the user to do it
+- Also `รออนุมัติ`: the core list (pay or transfer · passwords and card data · delete real data · CAPTCHA) in `superuser:superuser` → `references/autonomy.md` section "รออนุมัติ (awaiting approval): all branches".
 
 **Choosing which images to make under a credit budget** — ask the user to score each image's importance 1–10. Mark must-have images `must`, then run `node <decision-scoring>/scripts/decide.mjs knapsack file.json` (`<decision-scoring>` is the folder of skill `superuser:decision-desk`). The result always stays within budget. Example: [`credit-knapsack.example.json`](../campaign-set/references/credit-knapsack.example.json) (made-up numbers, run OK 2026-10-28: 35 used of budget 40). The budget is a ceiling the user set. Past it, go back to `รออนุมัติ`.
 
-**Pre-approved** — the user writes it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "up to 20 trial images per job". That item then needs no approval, but only within the stated scope. **Cannot be pre-approved:** posting or running ads on the user's behalf · using infringing work · paying or transferring money · entering passwords or card data · deleting real data · CAPTCHA
+**Pre-approved** — the user writes it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "up to 20 trial images per job". That item then needs no approval, but only within the stated scope. **Cannot be pre-approved (this branch):** posting or running ads on the user's behalf · using infringing work · plus the core list.
 
 ---
 

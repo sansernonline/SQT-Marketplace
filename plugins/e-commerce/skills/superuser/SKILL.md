@@ -48,8 +48,7 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 | playbook | use when |
 |---|---|
 | [`buy-decision`](references/playbook-buy-decision.md) | About to buy an appliance, phone, car, course or high-priced service · torn between several options |
-| [`complaint`](references/playbook-complaint.md) | The shop will not fix, ship or keep its promise · bad service and you want to complain |
-| [`refund`](references/playbook-refund.md) | Want money back — change of mind after a direct sale · wrong, fake or broken item · paid but got nothing · unknown or duplicate card charge |
+| [`complaint`](references/playbook-complaint.md) | The shop will not fix, ship or keep its promise · bad service and you want to complain · want money back — change of mind after a direct sale · wrong, fake or broken item · paid but got nothing · unknown or duplicate card charge |
 | [`warranty-claim`](references/playbook-warranty-claim.md) | Just bought something with a warranty · want receipts kept in order · item broke and you want to know if it is still covered |
 
 **Back-office work**
@@ -135,11 +134,10 @@ Examples of reversible work and this plugin's order of official sources → [`ex
 - File forms or pay real tax and contributions · send documents to an agency or staff
 - Broadcast or push LINE messages to real customers
 - Sign, stamp, or enter real secrets into a system
-- Pay · transfer money · enter a password, card number or account number · accept terms on the user's behalf
-- Delete the user's real files or data — move them to `_to_delete/` instead
-- Hit a CAPTCHA — do not solve it or work around it, tell the user to do it
+- Pay or transfer money for the shop · accept terms on the user's behalf · hand over an account number
+- Also `รออนุมัติ`: the core list (pay or transfer · passwords and card data · delete real data · CAPTCHA) in `superuser:superuser` → `references/autonomy.md` section "รออนุมัติ (awaiting approval): all branches".
 
-**Pre-approved** — the user writes it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "update the local master stock file freely" or "send test LINE messages to the test account freely". An item written this way needs no approval, but only within the stated scope. **Cannot be pre-approved:** messaging customers or shops on the user's behalf · filing forms or paying tax · sending documents or broadcasts on the company's behalf · signing · refunds · lawsuits · buying ads · public posts · paying or transferring money · entering passwords or card data · deleting real data · CAPTCHA
+**Pre-approved** — the user writes it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "update the local master stock file freely" or "send test LINE messages to the test account freely". An item written this way needs no approval, but only within the stated scope. **Cannot be pre-approved (this branch):** messaging customers or shops on the user's behalf · filing forms or paying tax · sending documents or broadcasts on the company's behalf · signing · refunds · lawsuits · buying ads · public posts · plus the core list.
 
 ---
 

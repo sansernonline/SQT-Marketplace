@@ -5,7 +5,7 @@ Open when the repo has Terraform · OpenTofu · Pulumi · docker-compose · Dock
 ## Lane rules
 
 - Check from files in the repo only · never scan ports, never call a real cloud, never open a real bucket to prove it, unless the user allows it in writing and it is a test environment
-- Results from `trivy config` · `checkov` · `tfsec` · `hadolint` are candidates for this lane, not findings yet (section 3 of SKILL.md)
+- Results from `trivy config` · `checkov` · `tfsec` · `hadolint` are candidates for this lane, not findings yet ([`scanners-and-related-skills`](scanners-and-related-skills.md), section 3)
 - The real state on the cloud may differ from the files (edited in the console outside IaC), so these usually end at `needs_validation` if you have no permission to read the real state
 - How to write and fix IaC is in [`infra-and-deploy`](../../infra-and-deploy/SKILL.md) · [`infra-and-deploy`](../../infra-and-deploy/SKILL.md) · this file only says what to hunt
 
@@ -25,4 +25,4 @@ Open when the repo has Terraform · OpenTofu · Pulumi · docker-compose · Dock
 
 - build and CI/CD (workflows · lockfiles · registries) are in [`classes-supply-chain`](classes-supply-chain.md)
 - Secrets leaked in IaC go to section 4 of [`attack-classes`](attack-classes.md) · SSRF to cloud metadata is in section 9 of the same file
-- Severity levels follow section 5 of SKILL.md, only for confirmed items
+- Severity levels follow [`severity`](severity.md) (section 5), only for confirmed items

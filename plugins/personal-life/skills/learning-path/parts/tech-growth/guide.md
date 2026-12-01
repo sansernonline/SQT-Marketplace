@@ -18,4 +18,4 @@ The radar templates are in `references/radar-templates.md`. Project ideas are in
 - A side project starts with one user and one main flow. Sign-up, roles and settings are cut first.
 - Never expand scope in the middle of a build. New ideas go to the idea list for later.
 - A date or effect not checked against an official source is marked `(รอยืนยัน)` and put under Know, never Skip.
-- A whole side project or radar cycle with several steps → playbooks `superuser/references/playbook-side-project.md` or `playbook-tech-radar.md`.
+- A whole side project or radar cycle with several steps → playbook `superuser/references/playbook-learning.md` (variants side-project and tech-radar).

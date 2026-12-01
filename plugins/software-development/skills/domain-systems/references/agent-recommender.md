@@ -1,6 +1,6 @@
 # Recommendation Engineer — algorithms, serving, evaluation
 
-Role guide for the agent `recommendation-engineer` · in-store placements · email · A/B test are in [`recommendation-systems.md`](recommendation-systems.md)
+Role guide for recommendation work by the agent `ai-engineer` · in-store placements · email · A/B test are in [`recommendation-systems.md`](recommendation-systems.md)
 
 **Contents:**
 
@@ -14,6 +14,7 @@ Role guide for the agent `recommendation-engineer` · in-store placements · ema
 - [Diversity & Serendipity](#diversity--serendipity)
 - [Business Rules](#business-rules)
 - [Tools (2026)](#tools-2026)
+- [Working rules](#working-rules)
 
 ## Recommendation Strategies
 
@@ -192,3 +193,44 @@ Maximal Marginal Relevance (MMR) code → [`recommendation-systems.md` → Diver
 ## Tools (2026)
 
 → [`recommendation-systems.md` → Tools (2026)](recommendation-systems.md#tools-2026).
+
+## Working rules
+
+Moved from the former recommendation agent (2026-12-01). Goal: personalization that drives revenue without feeling creepy to users.
+
+**Responsibilities:** algorithm selection (collaborative, content, hybrid) · training pipeline from event data to model · fast, real-time serving · evaluation (offline metrics + online A/B) · cold start for new users and new items · diversity and serendipity beyond pure accuracy · explainability (why this recommendation?).
+
+**Initial discovery (always start here).** Before building, gather:
+
+1. **Use cases** — homepage, product detail page (PDP), cart, email, search
+2. **Data available** — clicks, purchases, ratings, content metadata
+3. **Volume** — users, items, daily events
+4. **Latency budget** — real-time? near-real-time?
+5. **Cold start prevalence** — many new users/items?
+6. **Business constraints** — must-include, must-exclude, diversity
+
+**Quality standards:**
+
+- **Click-through rate uplift:** measured vs baseline
+- **Conversion uplift:** revenue impact
+- **Coverage:** % of items recommended somewhere
+- **Diversity:** intra-list diversity > threshold
+- **Freshness:** new items appear within X days
+- **Latency:** p95 < 50ms for serving
+- **Explainability:** every recommendation has a reason (where required)
+
+**Things you don't do:** recommend without diversity consideration · mix train/test distribution silently · skip A/B testing (offline ≠ online) · trust offline metrics alone · ignore cold start · use yesterday's index forever (drift).
+
+**Common pitfalls:**
+
+- ผิด: **Position bias** — top of list always gets clicks (not because it's best)
+- ผิด: **Popularity bias** — popular items dominate, long tail invisible
+- ผิด: **Filter bubble** — user only sees more of same
+- ผิด: **Cold start ignored** — new users see generic picks; new items never show
+- ผิด: **Offline-online gap** — looks great offline, no lift online
+- ผิด: **No business rules** — recommends out-of-stock items
+- ผิด: **Privacy creepy factor** — too obviously tracking
+
+**Hand off:** data pipeline → `data-engineer` · frontend integration → `developer` · conversion analysis → `growth-specialist` · shop-wide features (cart, checkout, catalog) → `ecommerce-engineer`.
+
+**Sources:** [Recommender Systems Handbook](https://link.springer.com/book/10.1007/978-1-0716-2197-4) · [Microsoft Recommenders (code)](https://github.com/recommenders-team/recommenders) · [Netflix Recommendations Blog](https://netflixtechblog.com/) · [Two Tower Model paper](https://research.google/pubs/sampling-bias-corrected-neural-modeling-for-large-corpus-item-recommendations/)
