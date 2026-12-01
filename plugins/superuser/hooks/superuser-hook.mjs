@@ -579,10 +579,12 @@ const listed = (t) => !QUESTION.test(t) && (spacedList(t) || LIST_JOIN.test(t.re
 // คำสั่งสั้นที่แตะของนอกเครื่องหรือคนอื่น ไม่นับเป็นงานเล็ก ให้ตกไปงานกลางซึ่งมีข้อความเตือนหมวดเสี่ยง (ผู้ตรวจ 2026-11-11: "git push origin main" · "reset database ของ staging" ได้งานเล็ก)
 const OUTWARD = /จ่าย|โอน|\bpush\b|\bmerge\b|release|ปล่อย|reset|ยกเลิก|ใบเสนอราคา|server|เซิร์ฟเวอร์|staging|database|ฐานข้อมูล|ลูกค้า|ผู้ใช้|\busers?\b|ส่ง/i;
 // คำถามขอแนวออกแบบ มาตรฐาน หรือวิธีที่ควรทำ สั้นแต่ต้องใช้ความรู้ของ skill จึงไม่ส่งไป quick (trigger eval 2026-12-01)
+// ยกเว้นคำถามที่ผูกกับไฟล์เดียว typo หรือบรรทัด ซึ่งยังเป็นงานเล็ก (ผู้ตรวจ PR #185)
 const ADVICE = /ควร(ออกแบบ|วาง|จัด|เริ่ม|ทำ|ปรับ)\S*\s*\S*\s*(ยังไง|อย่างไร|อะไร|จากตรงไหน)|ออกแบบ\S*.*(ยังไง|อย่างไร)|ดีพอ(ไหม|มั้ย|หรือยัง)|ถูกทาง(ไหม|มั้ย)|มาตรฐาน\S*(ที่)?ควร|best practice|how should (we|i)\b|good enough\b/i;
+const asksAdvice = (t) => ADVICE.test(t) && !(t.match(SMALL_FILE_REF) ?? []).length && !/\btypo\b|คำผิด|บรรทัด(ที่)?\s*\d+|line \d+/i.test(t);
 export function looksSmall(text) {
   const t = String(text ?? "").trim();
-  if (!t || NOT_SMALL.test(t) || ADVICE.test(t) || looksBig(t) || actionCount(t) >= 2 || listed(t) || (t.match(/^\s*\d+[.)]\s+\S/gm) ?? []).length >= 2 || (t.match(/^#{2,}\s/gm) ?? []).length >= 2) return false;
+  if (!t || NOT_SMALL.test(t) || asksAdvice(t) || looksBig(t) || actionCount(t) >= 2 || listed(t) || (t.match(/^\s*\d+[.)]\s+\S/gm) ?? []).length >= 2 || (t.match(/^#{2,}\s/gm) ?? []).length >= 2) return false;
   const files = new Set((t.match(SMALL_FILE_REF) ?? []).map((f) => f.toLowerCase()));
   // คำสั่งสั้นบรรทัดเดียวที่มีกริยาไม่เกิน 1 ตัว ("สลับหน้า 4 มาเป็นหน้า 3" · "create repository on github") = งานเล็ก (ชุดคำขอจริง 2026-11-11)
   return files.size === 1 || (files.size === 0 && t.length < 300 && QUESTION.test(t)) || (files.size === 0 && /\btypo\b|คำผิด|บรรทัด(ที่)?\s*\d+|line \d+/i.test(t))
@@ -679,12 +681,14 @@ export function reviewGate(s) {
 // ต้องให้คุณทำ ใส่เฉพาะที่ agent ทำเองไม่ได้ (autonomy.md) · ทุกข้อต้องบอกว่าลองแล้ว หรือเป็นของที่เจ้าของต้องทำเอง
 // (บทเรียน 2026-12-01: ส่ง install-global-rules.ps1 และ rebuild docker คืนผู้ใช้โดยไม่ลองก่อน) · ข้ามได้ด้วย `ข้ามลองก่อน: <เหตุผล>`
 // ไม่มีคำว่า password หรือ login: ทดสอบเปลี่ยนรหัสบนเครื่องทดสอบเป็นงานของ agent (ผู้ใช้สั่ง 2026-12-01) · ล็อกอินบัญชีของเจ้าของจริงให้เขียน ลองแล้ว:
-const OWNER_ONLY = /ลองแล้ว|\btried\b|บัตร|การ์ด|\bcard\b|คีย์|\bkey\b|เซ็น|\bsign|ซื้อ|จ่าย|โอน|\bpay|\bbuy|restart|เปิด Claude Code ใหม่|ลองพิมพ์|ลองถาม|คนที่ไม่เคย|someone|a person/i;
+// restart นับเฉพาะ Claude Code (restart container เป็นงานของ agent · ผู้ตรวจ PR #185)
+const OWNER_ONLY = /ลองแล้ว|\btried\b|บัตร|การ์ด|\bcard\b|คีย์|\bkey\b|เซ็น|\bsign|ซื้อ|จ่าย|โอน|\bpay|\bbuy|restart (the )?claude code|รีสตาร์ท claude code|เปิด claude code ใหม่|ลองพิมพ์|ลองถาม|คนที่ไม่เคย|someone|a person/i;
 export function handbackGate(text) {
-  const m = (text ?? "").match(/\*\*(ต้องให้คุณทำ|What you need to do)\*\*[^\n]*\n([\s\S]*?)(?=\n\s*\n|\n\*\*|$)/);
+  // หัวข้อรับทั้ง **ต้องให้คุณทำ** · **ต้องให้คุณทำ:** · **ต้องให้คุณทำ**: · ข้ามบรรทัดว่างหลังหัวข้อ · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
+  const m = (text ?? "").match(/\*\*(ต้องให้คุณทำ|What you need to do)\s*:?\s*\*\*:?[^\n]*\n\s*\n?([\s\S]*?)(?=\n\s*\n|\n\*\*|$)/i);
   if (!m || /(^|\n)\s*(ข้ามลองก่อน|Handback skipped)\s*:\s*\S/i.test(text)) return null;
-  const bad = m[2].split("\n").filter((l) => /^\s*[-*]\s+\S/.test(l) && !OWNER_ONLY.test(l));
-  return bad.length ? `Handback gate (SuperUser): ${bad.length} item(s) under ต้องให้คุณทำ do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it · items only the owner can do (card · key · login · sign · buy · restart · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <เหตุผล>\` (\`Handback skipped: <reason>\`) in the final answer` : null;
+  const bad = m[2].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !OWNER_ONLY.test(l));
+  return bad.length ? `Handback gate (SuperUser): ${bad.length} item(s) under ต้องให้คุณทำ do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it · items only the owner can do (card · key · sign · buy · restart Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <เหตุผล>\` (\`Handback skipped: <reason>\`) in the final answer` : null;
 }
 
 // คืนเหตุผลที่ไม่ให้จบ (หรือ "") · ด่านรีวิวก่อน แล้วกฎ stop ใน guard-rules.json (R7) · บล็อกได้ครั้งเดียวต่อการหยุด (stop_hook_active)
@@ -1922,6 +1926,8 @@ function selfTest() {
       "ทีมเราทำโปรเจกต์ซอฟต์แวร์มา 6 เดือน อยากรู้ว่าวิธีเขียนโค้ด ทดสอบ และปล่อยงานแบบนี้ดีพอไหม มาตรฐานที่ควรเป็นคืออะไร",
       "how should we design the retry policy for our payment webhooks?"]
       .map((s) => [`งานเล็ก: คำถามขอแนวออกแบบหรือมาตรฐาน → ไม่เล็ก · ${s.slice(0, 30)}`, [], false, () => looksSmall(s)]),
+    ...["ควรทำยังไงกับ typo ใน README", "ปุ่มนี้ออกแบบยังไงให้สีตรง theme ใน src/a.css", "best practice ของ naming ตัวแปรใน src/a.ts คืออะไร"]
+      .map((s) => [`งานเล็ก: คำถามแนวออกแบบที่ผูกไฟล์เดียวหรือ typo → ยังเล็ก · ${s.slice(0, 30)}`, [], true, () => looksSmall(s)]),
     ["งานเล็ก: TASK.md ของ bench t1 ทั้งไฟล์ · แก้ null check ไฟล์เดียว → เล็ก", [], true, () => {
       let t1 = ""; try { t1 = readFileSync(join(HERE, "..", "..", "..", "scripts", "evals", "speed", "tasks", "t1", "TASK.md"), "utf8"); } catch { return true; }   // สำเนาที่ติดตั้งไม่มี scripts/
       return looksSmall(t1) && looksSmall("fix the null check in src/cart.js") && looksSmall("ยอดติดลบใน src/total.js ผิด ช่วยแก้ให้หน่อย")
@@ -2003,7 +2009,11 @@ function selfTest() {
       && handbackGate(`${head}- ลองแล้ว: classifier ปฏิเสธ docker compose · วางคำสั่ง ! cp a b ครั้งเดียว\n- ซื้อ VPS แล้วบอกผม\n- ให้คนที่ไม่เคยใช้ลองต่อเอง`) === null
       && handbackGate(`Done\n\n**What you need to do**\n- Restart Claude Code, then try one English question`) === null
       && handbackGate(`${head}- rebuild docker\n\nข้ามลองก่อน: เครื่องนี้ไม่มี docker`) === null
-      && handbackGate("เสร็จ ไม่มีอะไรต้องทำ") === null;
+      && handbackGate("เสร็จ ไม่มีอะไรต้องทำ") === null
+      // รูปหัวข้อที่มีโคลอน · บรรทัดว่างหลังหัวข้อ · รายการเลข · restart container ไม่ใช่ของเจ้าของ (ผู้ตรวจ PR #185)
+      && /Handback gate/.test(handbackGate("เสร็จ\n\n**ต้องให้คุณทำ:**\n- rebuild docker") ?? "")
+      && /Handback gate/.test(handbackGate("เสร็จ\n\n**ต้องให้คุณทำ**:\n\n1. rerun the e2e suite") ?? "")
+      && /Handback gate/.test(handbackGate(`${head}- restart docker container amem`) ?? "");
   }]);
   gates.push(["config: ปิด log ได้ · ไม่มี key = เปิด · ไม่มีไฟล์ = เปิด", [], true, () => moduleOn(cfgDir, "log") === false && moduleOn(cfgDir, "review_gate") === true && moduleOn(cfgDir, "inbox") === true && moduleOn(join(cfgDir, "none"), "log") === true]);
   // เหตุการณ์จริง 2026-10-26: rename ล้มบน Windows แล้วทิ้ง state.json.<pid>.tmp ค้าง 8 ไฟล์ · จำลองด้วยปลายทางที่เป็นโฟลเดอร์ (rename ล้มทุกระบบ)
