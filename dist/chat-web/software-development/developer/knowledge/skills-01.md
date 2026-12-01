@@ -630,7 +630,7 @@ Use for e2e or load tests, or an agent that runs and checks the app
 
 | Job (what the user says) | Open |
 |---|---|
-| "Which commit broke the tests?", "the suite was green last week" | [`scripts/culprit.mjs`](scripts/culprit.mjs) `--good <commit> --test "<cmd>"` · finds the first bad commit in a temporary worktree and names its card · "two agents ran heavy tests and the machine froze" → wrap heavy runs in [`scripts/test-lock.mjs`](scripts/test-lock.mjs) `-- <cmd>` (one at a time per machine) |
+| "Which commit broke the tests?", "the suite was green last week" | [`scripts/culprit.mjs`](scripts/culprit.mjs) `--good <commit> --test "<cmd>"` · finds the first bad commit in a temporary worktree and names its card · "two agents ran heavy tests and the machine froze" → wrap heavy runs in `superuser` `ground-rules/parts/principle-prove-it-works/scripts/test-lock.mjs` `-- <cmd>` (one at a time per machine) |
 | "Set up tests", "tests are flaky", "what should a good test look like?" | [`references/testing-standards.md`](references/testing-standards.md) |
 | "Write end-to-end tests", "the browser test keeps failing" | [`references/e2e-testing-patterns.md`](references/e2e-testing-patterns.md) |
 | "How many users can it hold?", "will it be slow at peak?" | [`references/load-testing.md`](references/load-testing.md) |
@@ -655,7 +655,7 @@ Pick once per project and write it in `CLAUDE.md`. The default is `gate`, becaus
 | `targeted` | the tests the test runner links to the changed files (`jest --findRelatedTests`, `vitest related`, `pytest --testmon`), so a break in a neighbour shows early | at the milestone gate card |
 | `gate` (default) | only the test files the card adds or names in `done_when` | once, on a gate card that `depends` on every card of the milestone |
 
-Wrap full-suite and load-test commands in `scripts/test-lock.mjs --` so 2 lanes never run them at once. When the gate card fails, `scripts/culprit.mjs` finds the commit that broke it, and names the card when the commit subject holds the card id (write commits as `T-03: …`).
+Wrap full-suite and load-test commands in `superuser` `ground-rules/parts/principle-prove-it-works/scripts/test-lock.mjs --` so 2 lanes never run them at once. When the gate card fails, `scripts/culprit.mjs` finds the commit that broke it, and names the card when the commit subject holds the card id (write commits as `T-03: …`).
 
 ## Check before done
 
