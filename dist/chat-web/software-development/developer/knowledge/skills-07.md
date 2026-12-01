@@ -209,7 +209,7 @@ Abbreviations: small and medium enterprises (SME) · Application Programming Int
 
 # skill: incidents-and-monitoring
 
-Use when a live system is down, or for metrics, alerts or runbooks
+Use when a live system is down, for a postmortem, or for metrics, alerts or runbooks
 
 # incidents-and-monitoring — watch a live system, run an incident, write it up
 

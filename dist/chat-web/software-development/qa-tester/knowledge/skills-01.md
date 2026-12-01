@@ -1,6 +1,6 @@
 # skill: qa-docs
 
-Use for test cases, test evidence, bug reports or bug triage
+Use when writing test cases or a QA checklist from requirements, test evidence, or bug reports and triage
 
 # qa-docs — test cases, proof of each run, bug reports, and bug triage
 

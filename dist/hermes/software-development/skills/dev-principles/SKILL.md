@@ -1,6 +1,6 @@
 ---
 name: dev-principles
-description: Use before code, tests, ops, docs or screen work to judge it
+description: Use when asking if code, tests or the way a team ships is good enough, or what the standard is
 ---
 
 # dev-principles — what good looks like for software-development work

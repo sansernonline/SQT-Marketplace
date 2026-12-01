@@ -1,6 +1,6 @@
 ---
 name: life-principles
-description: Use before life admin, health, career or learning work to judge it
+description: Use when asking if your way of handling papers, health, career, learning or goals is good enough
 ---
 
 # life-principles — what good looks like for personal-life work

@@ -311,7 +311,7 @@
 
 ### 15. mobile-engineering
 **ใช้กับ:** growth-specialist, mobile-engineer
-**Description:** Use when building a mobile app in code
+**Description:** Use when building a mobile app in code, such as offline sync, local data, push or a store release
 
 ---
 
@@ -364,7 +364,7 @@
 
 ### 24. security-audit
 **ใช้กับ:** fintech-compliance-officer, security-engineer
-**Description:** Use when auditing a whole codebase or drawing a threat model
+**Description:** Use when checking a codebase for holes like SQL injection or leaked sessions, triaging scan results, or a threat model
 
 ---
 
@@ -399,7 +399,7 @@
 ---
 
 ### 30. dev-principles
-**Description:** Use before code, tests, ops, docs or screen work to judge it
+**Description:** Use when asking if code, tests or the way a team ships is good enough, or what the standard is
 
 ---
 
@@ -429,13 +429,13 @@
 
 ### 35. git-and-review
 **ใช้กับ:** developer, security-engineer, technical-writer
-**Description:** Use for PR review, PR text, commit messages or git worktrees
+**Description:** Use for PR review, PR or commit text, team branch and merge rules, or git worktrees
 
 ---
 
 ### 36. incidents-and-monitoring
 **ใช้กับ:** data-engineer, developer, devops-engineer, recommendation-engineer, solution-architect
-**Description:** Use when a live system is down, or for metrics, alerts or runbooks
+**Description:** Use when a live system is down, for a postmortem, or for metrics, alerts or runbooks
 
 ---
 
@@ -459,7 +459,7 @@
 
 ### 40. qa-docs
 **ใช้กับ:** qa-tester
-**Description:** Use for test cases, test evidence, bug reports or bug triage
+**Description:** Use when writing test cases or a QA checklist from requirements, test evidence, or bug reports and triage
 
 ---
 
