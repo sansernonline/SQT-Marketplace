@@ -17,6 +17,7 @@
     "resume_check": true,
     "card_gate": true,
     "handback_check": true,
+    "ask_gate": true,
     "ui_scan": true,
     "code_patterns": true,
     "pii_gate": true,
