@@ -70,6 +70,10 @@ Lines changed (added + removed), code and tests counted apart:
 
 Values set by us, not measured (รอยืนยัน · agent: adjust from `card.mjs stats` after 20 cards) · override with `"card_caps": {"S": [100, 200], ...}` in `.claude/superuser/config.json`.
 
+## Session start
+
+When `resume_check` is on and the project has `evidence/` or `cards/`, the SessionStart hook tells the lead the count per status, the `doing` and `failed` cards, and the next ready cards (up to 4 lines).
+
 ## Stop gate
 
 When a project has `evidence/`, the Stop hook blocks the end of the session once per stop while a card touched in the last 24 hours is `doing` or `failed`; a second stop in a row goes through (Claude Code lets a Stop hook block only once), so the gate is a reminder the lead cannot miss, not a lock. If this session did not work on those cards, write the skip line. Verify it, abandon it, or write the line `ข้ามการ์ด: <reason>` in the final answer. Turn the gate off with `"card_gate": false` in `config.json` modules.
@@ -87,4 +91,4 @@ When a project has `evidence/`, the Stop hook blocks the end of the session once
 | `card.mjs next [--parallel]` | the next ready card, or the set that can run together |
 | `card.mjs stats` | review failures by kind |
 
-Software projects add: `spec-to-code-loop/scripts/spec-matrix.mjs` (every scenario has a test) as a `done_when` line · `test-automation/scripts/test-lock.mjs` around heavy tests · `test-automation/scripts/culprit.mjs` when the suite breaks · `git-and-review/scripts/lane.mjs` and `merge-queue.mjs` for parallel cards (all in plugin `software-development`).
+Software projects add: `scripts/spec-matrix.mjs` (every scenario has a test) as a `done_when` line · `scripts/test-lock.mjs` around heavy tests · `test-automation/scripts/culprit.mjs` when the suite breaks · `git-and-review/scripts/lane.mjs` and `merge-queue.mjs` for parallel cards (`lane.mjs`, `merge-queue.mjs` and `culprit.mjs` are in plugin `software-development`; `spec-matrix.mjs` and `test-lock.mjs` are in this part's `scripts/`).

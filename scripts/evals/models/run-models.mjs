@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { run, prepare, cleanup, parseNodeTest } from "../coding/lib.mjs";
 import { PLAN_PROMPT, PLAN_HARD_PROMPT, scorePlan, scorePlanHard, selfTest } from "./plan-task.mjs";
 import { PASS_SCORE, MIN_LOWER, modelStats, recommendation, uncountedModels } from "./summary.mjs";
+import { holdLock } from "../../../plugins/superuser/skills/ground-rules/parts/principle-prove-it-works/scripts/test-lock.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const EVALS = resolve(HERE, "..");
@@ -308,5 +309,5 @@ async function verify() {
 mkdirSync(WORK, { recursive: true });
 if (args.verify) await verify();
 else if (args.plan) printPlan();
-else if (args.run) await paidRun();
+else if (args.run) { if (!(await holdLock("claude-eval"))) process.exit(2); await paidRun(); } // a second run waits for the first
 else { console.error("ใส่ --verify (ฟรี) · --plan (ฟรี) · หรือ --run (เรียก claude จริง เสียเงิน) · วิธีใช้อยู่ใน scripts/evals/models/README.md"); process.exit(1); }

@@ -20,6 +20,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { wilson } from "../speed/stats.mjs";
+import { holdLock } from "../../../plugins/superuser/skills/ground-rules/parts/principle-prove-it-works/scripts/test-lock.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
@@ -340,7 +341,7 @@ async function paidRun() {
 }
 
 if (has("verify")) verify();
-else if (has("run")) await paidRun();
+else if (has("run")) { if (!(await holdLock("claude-eval"))) process.exit(2); await paidRun(); } // a second run waits for the first
 else {
   console.error("ใส่ --verify (ตรวจชุดเคส ฟรี) หรือ --run (เรียก claude จริง เสียเงิน) · วิธีใช้อยู่ใน scripts/evals/review-recall/README.md");
   process.exit(1);

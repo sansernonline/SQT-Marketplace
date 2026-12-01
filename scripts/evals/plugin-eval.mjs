@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { activeCopies, collisionMessage } from "./ab/installed-collision.mjs";
+import { holdLock } from "../../plugins/superuser/skills/ground-rules/parts/principle-prove-it-works/scripts/test-lock.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
@@ -57,6 +58,7 @@ for (const c of cases) if (only && !new RegExp(only).test(c)) rmSync(join(evalsD
 const kept = cases.filter((c) => !only || new RegExp(only).test(c));
 if (!kept.length) { console.error(`--only "${only}" ไม่ตรงเคสไหนเลย`); process.exit(2); }
 console.log(`สำเนา: ${copy} · เคส ${kept.length}: ${kept.join(" ")}`);
+if (!(await holdLock("claude-eval"))) process.exit(2); // one paid or heavy claude run at a time per machine; a second run waits here
 
 // เคสที่มี scaffold_script ต้องรันด้วย --scaffold ไม่งั้นโฟลเดอร์ที่รันว่างและเคสตก 0 ทั้ง 2 แขน (no-ai-look 2026-11-09)
 // สคริปต์อยู่ใน plugins/ ของ repo นี้และผ่าน PR แล้ว จึงเปิดให้เอง · ไม่อยากรัน → ส่ง --no-scaffold

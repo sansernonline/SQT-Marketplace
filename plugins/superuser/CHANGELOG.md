@@ -1,5 +1,12 @@
 # Changelog — superuser
 
+## 4.11.0 — 2026-12-02
+
+รับแนวคิดจาก Super Agent Framework เข้าแกนเพิ่ม (ผู้ใช้สั่ง 2026-12-02 "ข้อ 1,2,3 เอาใส่มาใน superuser ได้เลย")
+
+- ย้าย `test-lock.mjs` (คิวงานทดสอบหนัก ให้รันทีละงานในเครื่องเดียว) และ `spec-matrix.mjs` (ทุกฉากในสเปกต้องมี test) จาก software-development มาไว้ข้าง `card.mjs` ใน `ground-rules/parts/principle-prove-it-works/scripts/` ทุกสาขาจึงใช้ได้ · `test-lock.mjs` เพิ่ม `acquireLock` กับ `holdLock` ให้สคริปต์อื่น import ได้ โดยคำสั่งเดิมกับ exit code ไม่เปลี่ยน
+- ตอนเริ่ม session ของหัวหน้าทีม ถ้า project มีการ์ด hook จะบอกสถานะการ์ดไม่เกิน 4 บรรทัด (จำนวนต่อสถานะ · การ์ดที่ทำอยู่หรือไม่ผ่าน · การ์ดถัดไปที่พร้อมทำ) อยู่ในโมดูล `resume_check`
+
 ## 4.10.20 — 2026-12-02
 
 - router จับคำว่า Flutter · Dart · pubspec · riverpod และไฟล์ `.dart` แล้วเสนอ `software-development:stack-flutter` (skill ใหม่ในระยะ 5 ของรายงานตรวจ plugin)
