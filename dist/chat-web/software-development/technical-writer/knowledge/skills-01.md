@@ -36,6 +36,7 @@ Not for: the look of kept documents (headings, tables, text boxes, theme) → `d
 - For work people look at (screens · slides · ads) also avoid: broad ad words (ยกระดับ · ไร้รอยต่อ · ล้ำสมัย · supercharge) · em dashes in every sentence · canned openers ("ในยุคดิจิทัลที่…") · short fragments split by full stops ("เร็ว. ง่าย. ครบ.") · claims a competitor could also make (put in a real name or number). For the look of the work, use `design-gate/no-ai-look`.
 
 ### 4 · Answering in chat
+- **Reply in the language of the user's latest message, all of it.** Thai question → Thai reply; English question → English reply. Headings, labels, status words and evidence tags follow the same language: the Thai labels in these skills are the Thai form, and an English reply uses the English pair from [`references/label-pairs.md`](references/label-pairs.md) (never "ต้องให้คุณทำ" inside English text). Code, file names and quoted text stay as they are. Owner 2026-12-01: "ถามภาษาไหนให้ตอบเป็นภาษานั้น" · "ถ้าจะพิมพ์อังกฤษ ก็อังกฤษให้หมด ห้ามปนไทย".
 - First sentence answers directly, then the reason. Short question → 2–3 sentences, no headings or tables.
 - Table to compare 2 or more options or many numbers; list for several items to scan. No nested bullets (in an answer long enough for headings, start a new bold heading instead). 2–3 short items go on one line with ` · `. Include only what the reader needs.
 - Report finished work by its result, not by narrating the steps.
@@ -189,6 +190,36 @@ Write a condition as a full sentence with a connector (section 2):
 | 6 | No "คน" for non-people | "ให้ระบบตัดสิน" |
 
 Sources: ISO 24495-1 (plain language) · GOV.UK clear language · Microsoft Writing Style Guide · Wikipedia: Signs of AI writing · คู่มือการร่างเอกสารภาษาไทย (guide to drafting Thai documents)
+
+
+## reference: label-pairs.md
+
+# Label pairs: Thai and English
+
+The skills write answer labels in their Thai form. Reply in the language of the user's latest message, and in an English reply use the English column, so no Thai word appears in English text. Hooks accept both forms of the two skip lines.
+
+| Thai form | English reply |
+|---|---|
+| **ผล** · **ที่ทำ** · **ต่อไป** · **ถัดไป** | **Result** · **Done** · **Next** · **Next** |
+| **ภาพรวม** · **ข้อเสนอ** · **ยังไม่รู้** | **Overview** · **Proposals** · **Not known yet** |
+| **รออนุมัติ** · **ค้างอยู่** (as headings) · **รอผู้ใช้** | **Awaiting approval** · **Pending** · **Waiting on you** |
+| `เป้า:` · `เสร็จเมื่อ:` · `เสี่ยง:` | `Goal:` · `Done when:` · `Risk:` |
+| `คาด … → จริง …` | `Expected … → Actual …` |
+| **ต้องให้คุณทำ** | **What you need to do** |
+| **ตัดสินใจเอง** | **Decided on my own** |
+| **ควรปรับทีม** | **Team changes to consider** |
+| `ตรวจจริง` · `จากแหล่ง` · `อนุมาน` · `ยังไม่ได้ตรวจ` | `verified` · `from source` · `inferred` · `not yet checked` |
+| `เสร็จ` · `ทำอยู่` · `ติด` · `รออนุมัติ` · `ค้างอยู่` | `done` · `in progress` · `blocked` · `awaiting approval` · `pending` |
+| `ผ่าน` · `ไม่ผ่าน` | `pass` · `fail` |
+| `วิกฤต` · `สูง` · `กลาง` · `ต่ำ` | `critical` · `high` · `medium` · `low` |
+| `(รอยืนยัน · ผู้ใช้: …)` · `agent:` · `ภายนอก:` | `(to confirm · user: …)` · `agent:` · `outside:` |
+| `รับ` · `ไม่รับ` · `ไว้ทีหลัง` · `ทำเลย` | `accept` · `decline` · `later` · `do now` |
+| `ข้ามรีวิว: <เหตุผล>` | `Review skipped: <reason>` |
+| `ข้ามรับงานต่อ: <เหตุผล>` | `Pickup skipped: <reason>` |
+
+A Thai label not in this table: translate it by meaning, the way the rows above do.
+
+Files the team keeps (`CONTEXT.md`, the improvements queue, `learn/`) keep the Thai form whatever language the chat is in, because hooks and scripts read those words.
 
 
 ## reference: strict-review.md
@@ -1242,13 +1273,19 @@ This file is identical in every plugin. The original lives in plugin `superuser`
    - **Skip.** For a job where the user made no correction and there was no **`ตัดสินใจเอง`** (decided on my own), send the first-round `reviewer` alone first. If it passes → skip and note in the log why it was skipped. If it fails → send `learning-reviewer` with the next round.
    - **The round sent together fails** → use the `learning-reviewer` note as is, do not send again. The lead adds 1 line at the end of the `learn/` file saying how many check rounds in total and the final result.
    - **Lessons dropped along the way.** Whoever finds a lesson at any time drops 1 item as 1 file in `learn/drop/<date>-<short-word>.md` (what happened · evidence · where it should be fixed). Do not judge while writing whether it is worth it — hesitation is what makes lessons get lost. At the end of the job, send this folder to `learning-reviewer` to read together. Duplicate or same-type items merge into one, and used files move to `learn/drop/used/`.
-3. **The lead checks the evidence for every item**, then puts items that pass (at most 5, most useful first) under the heading "ควรปรับทีม" (team should change) in the end-of-job answer. An item may also propose where a rule should be added (which skill, reference or playbook step), not only what to change. If no item has evidence, omit this heading.
-4. **The user reviews item by item (human review).** Ask once, in the end-of-job answer, using a choice-style question tool if there is one (if not, ask them to answer with item numbers). Every item also takes a free-text answer: the user may type their own version ("add it to X too", "put it in Y instead", "accept only the first half"). Each item takes one of these answers:
+3. **The lead checks the evidence for every item**, then puts every item that passes under the heading "ควรปรับทีม" (team should change) in the end-of-job answer, most useful first. There is no cap on the number of items; the evidence check is the filter. If no item has evidence, omit this heading.
+4. **The user reviews item by item (human review).** Ask once, in the end-of-job answer, using a choice-style question tool if there is one (if not, list the choices under each item and ask them to answer with item number and choice). **Each item offers the choices that fit it**, no fixed number:
+   - one accept choice per place the change could reasonably go, each naming the place (the skill, reference or playbook step), when `learning-reviewer` named more than one
+   - decline · later
+   - free text, always open (in a choice tool this is the built-in "Other" box): the user types their own version ("add it to both", "put it in Z instead", "accept only the first half")
+   - when a choice tool caps the number of options, leave out "later", because no answer already means later, then merge the least likely places into the free text · "do now" added to any accept choice or to the typed text means accept + do now
+
+   How each answer is recorded:
 
    | User chooses | "ควรรวมไหม" (should merge?) field in the central queue | What follows |
    |---|---|---|
-   | `รับ + ทำเลย` (accept + do now) | `ควรรวม` (should merge) | The lead opens the playbook [`learn-from-session`](playbook-learn-from-session.md) in that round for this item only, without waiting for the user to say "รวมบทเรียน" |
-   | `รับ` (accept) | `ควรรวม` | The user can order it right away, or wait for the next "รวมบทเรียน" · at session start the hook reports how many accepted items are waiting to be merged |
+   | `รับ + ทำเลย` (accept + do now) | `ควรรวม (<place>)` (should merge) | The lead opens the playbook [`learn-from-session`](playbook-learn-from-session.md) in that round for this item only, without waiting for the user to say "รวมบทเรียน" |
+   | `รับ · เพิ่มใน <place>` (accept) | `ควรรวม (<place>)` | The change goes where the chosen choice says · the user can order it right away, or wait for the next "รวมบทเรียน" · at session start the hook reports how many accepted items are waiting to be merged |
    | `ไม่รับ` (decline) | `ไม่รวม (<the user's reason>)` (do not merge) | Do not propose this again unless there is new evidence · if it is an idea to remember permanently, write 1 file in `out-of-scope/` (template `OUT-OF-SCOPE.md`) · before proposing a new item, match it by idea against the files in that folder first; if found → give the earlier decision instead of proposing again |
    | Free text (the user's own wording) | `ควรรวม (<the user's text>)`, with any pipe character in the text written as `/` so the table row stays intact (the hook counts every value that starts with `ควรรวม`) | The user's text replaces the proposal: change, add or move what they say, nothing more · if the text says "ทำเลย" (do now), handle it like `รับ + ทำเลย` · if the text turns the item down, record `ไม่รวม (<the user's text>)` and handle it like `ไม่รับ` · if it is unclear which item it answers, apply it to the item number it names |
    | `ไว้ทีหลัง` (later) or no answer | `ใหม่` (new) | Waits in the queue |

@@ -37,6 +37,7 @@ Not for: the look of kept documents (headings, tables, text boxes, theme) → `d
 - For work people look at (screens · slides · ads) also avoid: broad ad words (ยกระดับ · ไร้รอยต่อ · ล้ำสมัย · supercharge) · em dashes in every sentence · canned openers ("ในยุคดิจิทัลที่…") · short fragments split by full stops ("เร็ว. ง่าย. ครบ.") · claims a competitor could also make (put in a real name or number). For the look of the work, use `design-gate/no-ai-look`.
 
 ### 4 · Answering in chat
+- **Reply in the language of the user's latest message, all of it.** Thai question → Thai reply; English question → English reply. Headings, labels, status words and evidence tags follow the same language: the Thai labels in these skills are the Thai form, and an English reply uses the English pair from [`references/label-pairs.md`](references/label-pairs.md) (never "ต้องให้คุณทำ" inside English text). Code, file names and quoted text stay as they are. Owner 2026-12-01: "ถามภาษาไหนให้ตอบเป็นภาษานั้น" · "ถ้าจะพิมพ์อังกฤษ ก็อังกฤษให้หมด ห้ามปนไทย".
 - First sentence answers directly, then the reason. Short question → 2–3 sentences, no headings or tables.
 - Table to compare 2 or more options or many numbers; list for several items to scan. No nested bullets (in an answer long enough for headings, start a new bold heading instead). 2–3 short items go on one line with ` · `. Include only what the reader needs.
 - Report finished work by its result, not by narrating the steps.

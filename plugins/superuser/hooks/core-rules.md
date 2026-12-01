@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:366ec31dcdd5 -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:df513e0bf850 -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -52,7 +52,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 
 ## Answering
 
-- Reply to the user in Thai (their language) unless they write in another language.
+- Reply in the language of the user's latest message, all of it: Thai question → Thai reply, English question → English reply. Headings and labels follow that language (English pairs: `human-writing` `references/label-pairs.md`); never mix Thai words into an English reply.
 - Answer first, no preamble, do not repeat the question, no closing recap · compare 2 or more things in a table · spell out abbreviations on first use
 - **Answers, reports, documents, and diagrams are written in plain human language** per `human-writing`
 - If not yet checked, say so plainly, never narrate as if checked · for figures that change over time, give the source you actually opened and the date
