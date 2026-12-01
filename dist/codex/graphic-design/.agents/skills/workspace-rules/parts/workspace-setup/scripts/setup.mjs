@@ -271,7 +271,14 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("/setup.mjs")) {
     const r = gitPolicy(project, value, !check && Boolean(value));
     if (r.error) { console.log(`นโยบาย git: ${r.error}`); gaps++; }
     // ยังไม่เลือกเป็นคำแนะนำ ไม่นับว่าขาด · ไม่งั้น --check ล้มทุกโปรเจกต์ที่ยังไม่เคยถาม
-    else if (!r.current) console.log(`นโยบาย git: ยังไม่ได้เลือก · ถามผู้ใช้ 1 ครั้ง แล้วรัน --git-policy ${Object.keys(POLICIES).join("|")}`);
+    else if (!r.current) {
+      // ค่าตั้งต้นของผู้ใช้ใน ~/.claude/superuser-style.md ใช้กับทุก project ที่ยังไม่เลือก จึงไม่ต้องถาม
+      const stylePath = join(userConfigDir(), "superuser-style.md");
+      const style = existsSync(stylePath) ? readFileSync(stylePath, "utf8").match(/\*\*git อัตโนมัติ:\s*`?(auto|commit|manual)`?\*\*/)?.[1] : null;
+      console.log(style
+        ? `นโยบาย git: project นี้ยังไม่ได้เลือก · ใช้ค่าตั้งต้น ${style} จาก ~/.claude/superuser-style.md · รัน --git-policy ${style} ได้เลยโดยไม่ต้องถาม`
+        : `นโยบาย git: ยังไม่ได้เลือก · ถามผู้ใช้ 1 ครั้ง แล้วรัน --git-policy ${Object.keys(POLICIES).join("|")}`);
+    }
     else {
       console.log(`นโยบาย git (${r.file}): ${r.current.slice(POLICY_MARK.length).trim()}`);
       // นโยบาย auto หรือ commit ให้ agent รัน git เอง · ด่าน guard (ปิดเป็นค่าเริ่ม) กัน force push · reset --hard · rebase จึงแนะนำให้เปิดคู่กัน ไม่เปิดเอง

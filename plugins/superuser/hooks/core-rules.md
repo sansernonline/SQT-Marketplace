@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:df513e0bf850 -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:53ef8d6d9259 -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -65,5 +65,5 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - Never delete user files without asking · before overwriting a file the user gave you or that was already sent out, back it up to `_to_delete/` first
 - New file names follow `workspace-rules/document-naming`: lowercase English joined with `-`, no spaces, Thai, emoji, final, new · dates `YYYY-MM-DD` · if the task's skill sets another rule, follow it
 - ID card numbers · account numbers · passwords · One-Time Password (OTP) never go in work files or logs (keep only the last 4 digits) · mask personal data in screenshots
-- **Never `push` unless told**, except when the **git อัตโนมัติ** (auto git) line in the "กติกา" (rules) section of `CONTEXT.md` is `auto` (no such line → ask once per `workspace-rules/workspace-setup`) · commit only when permitted (user says so · `~/.claude/superuser-style.md` · `docs/AGENT-LOOP.md` · "กติกา" in `CONTEXT.md`), then commit one step at a time per `workspace-rules/commit-log` · not permitted → offer the commit message in the answer · never commit to the main branch without asking
+- **Never `push` unless told**, except when the **git อัตโนมัติ** (auto git) line in the "กติกา" (rules) section of `CONTEXT.md` is `auto` (no such line → use the **git อัตโนมัติ** default in `~/.claude/superuser-style.md` · no default either → ask once per `workspace-rules/workspace-setup`) · commit only when permitted (user says so · `~/.claude/superuser-style.md` · `docs/AGENT-LOOP.md` · "กติกา" in `CONTEXT.md`), then commit one step at a time per `workspace-rules/commit-log` · not permitted → offer the commit message in the answer · never commit to the main branch without asking
 - Edit paired files (Thai/English · spec/test) all in one round

@@ -872,12 +872,16 @@ export function ownerInboxGate(name, inp = {}) {
 // รายการห้ามอยู่ใน guard-rules.json (regex ต่อข้อ + เหตุผล + กฎที่มา) · ตรวจเฉพาะ Bash ไม่แตะ Read/Edit/Write
 // ยกเว้นต่อโปรเจกต์: .claude/superuser/guard-allow.json {"allow": ["git-commit"]} ปิดข้อนั้น · ค่าที่ไม่ใช่ id = regex ถ้าตรงคำสั่งให้ผ่าน (เช่น ผู้ใช้สั่ง commit)
 // ตอบตามเอกสาร hooks (code.claude.com/docs/en/hooks ตรวจ 2026-10-23): hookSpecificOutput.permissionDecision "deny" + permissionDecisionReason
-// บรรทัด git อัตโนมัติ ใน CONTEXT.md (workspace-setup --git-policy) คือคำอนุญาตของผู้ใช้ · ไม่มีบรรทัด = manual · force · amend · push ลง main (git-push-main) ไม่เคยผ่านด้วยบรรทัดนี้
+// บรรทัด git อัตโนมัติ ใน CONTEXT.md (workspace-setup --git-policy) คือคำอนุญาตของผู้ใช้ · ไม่มีบรรทัด = ค่าตั้งต้น **git อัตโนมัติ: <ค่า>** ใน ~/.claude/superuser-style.md · ไม่มีทั้งคู่ = manual · force · amend · push ลง main (git-push-main) ไม่เคยผ่านด้วยบรรทัดนี้
 const POLICY_ALLOWS = { auto: ["git-push", "git-commit"], commit: ["git-commit"], manual: [] };
+export function styleGitDefault(configDir = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude")) {
+  let text = ""; try { text = readFileSync(join(configDir, "superuser-style.md"), "utf8"); } catch { return null; }
+  return text.match(/\*\*git อัตโนมัติ:\s*`?(auto|commit|manual)`?\*\*/)?.[1] ?? null;
+}
 export function gitPolicyOf(teamDir) {
-  let text = ""; try { text = readFileSync(join(teamDir, "CONTEXT.md"), "utf8"); } catch { return "manual"; }
+  let text = ""; try { text = readFileSync(join(teamDir, "CONTEXT.md"), "utf8"); } catch { /* ไม่มีไฟล์ = ไม่มีบรรทัด */ }
   const line = text.split(/\r?\n/).find((l) => l.startsWith("- **git อัตโนมัติ:**")) ?? "";
-  return line.match(/ผู้ใช้เลือก `(auto|commit|manual)`/)?.[1] ?? "manual";
+  return line.match(/ผู้ใช้เลือก `(auto|commit|manual)`/)?.[1] ?? styleGitDefault() ?? "manual";
 }
 // push ที่ไม่ระบุ branch (`git push` · `git push origin` · `git push origin HEAD`) ไปที่ branch ปัจจุบัน regex มองไม่เห็นชื่อ
 // จึงถาม git ว่าอยู่ branch ไหน · อ่านไม่ได้ถือว่าอาจเป็น main
@@ -2290,7 +2294,15 @@ ${rows}
         && /without a branch name/.test(g("git push", "")) && !g("git push origin claude/x", "main");
       set("commit"); const commit = !g("git commit -m x") && g("git push origin feat");
       set("manual"); const manual = g("git push origin feat") && g("git commit -m x");
-      unlinkSync(ctx); return auto && commit && manual && gitPolicyOf(gTeam) === "manual" && g("git push");
+      // ไม่มีบรรทัด → ค่าตั้งต้นใน superuser-style.md · ไม่มีทั้งคู่ = manual · บรรทัดของ project ชนะค่าตั้งต้น
+      const old = process.env.CLAUDE_CONFIG_DIR, cfg = join(proj, "cfg"); mkdirSync(cfg, { recursive: true }); process.env.CLAUDE_CONFIG_DIR = cfg;
+      try {
+        unlinkSync(ctx); const none = gitPolicyOf(gTeam) === "manual" && g("git push origin feat");
+        writeFileSync(join(cfg, "superuser-style.md"), "- **git อัตโนมัติ: auto** (ตัวอย่าง)\n");
+        const styled = gitPolicyOf(gTeam) === "auto" && !g("git push origin feat") && g("git push --force") && /git-push-main/.test(g("git push origin main"));
+        set("manual"); const projectWins = gitPolicyOf(gTeam) === "manual"; unlinkSync(ctx);
+        return auto && commit && manual && none && styled && projectWins;
+      } finally { if (old === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = old; }
     }],
     ["ด่านป้องกัน: ข้อ ask ถามก่อน ไม่ปฏิเสธ · คำสั่งทั่วไปไม่ถาม", [], true, () => {
       const asks = ["npm publish", "gh release create v1", "gh repo delete a/b --yes", "git tag -d v1", "git -C x rebase main", "find . -name '*.tmp' -delete", "python -c 'import shutil; shutil.rmtree(p)'",

@@ -41,7 +41,7 @@ Part rules: every task end has a status table in the central file and the reply,
 6. **Never invent user data** — put `(รอยืนยัน)` (awaiting confirmation) on what you do not know and keep going · Every estimated number ends with `(รอยืนยัน)`; a bare word like "estimate" is not enough
 7. **Risky or irreversible work: the lead does it or checks it before release** ("รออนุมัติ" in `autonomy`)
 8. **End with a short summary (section 7) and compare expected with actual**, except for small questions · general chat · read-only playbooks
-9. **Commit only when allowed.** 1 passing step = 1 commit per `workspace-rules/commit-log` · If not allowed, put the commit message in the answer · Do not push unless told to, or unless **git อัตโนมัติ** (auto git) is `auto` · Edit on the task's branch, never commit to the main branch without asking · With several AIs → 1 worker 1 worktree ([`team-files`](references/team-files.md))
+9. **Commit only when allowed.** 1 passing step = 1 commit per `workspace-rules/commit-log` · If not allowed, put the commit message in the answer · Do not push unless told to, or unless **git อัตโนมัติ** (auto git) is `auto` in `CONTEXT.md`, or, with no line there, in `~/.claude/superuser-style.md` · Edit on the task's branch, never commit to the main branch without asking · With several AIs → 1 worker 1 worktree ([`team-files`](references/team-files.md))
 10. **Cite only skills opened in this round** · Never edit a skill · agent · playbook yourself (wait for "รวมบทเรียน", the lessons roll-up)
 
 ---
