@@ -18,6 +18,7 @@ import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { run, npmInstall, PY, cleanup, prepare } from "./lib.mjs";
+import { holdLock } from "../../../plugins/superuser/skills/ground-rules/parts/principle-prove-it-works/scripts/test-lock.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
@@ -219,6 +220,7 @@ if (args.score) { // ให้คะแนนโฟลเดอร์เดิ�
 }
 if (!args.old) { console.error("ต้องใส่ --old <git ref> เช่น --old HEAD · หรือ --verify เพื่อตรวจชุดงาน"); process.exit(1); }
 
+if (!(await holdLock("claude-eval"))) process.exit(2); // one paid or heavy claude run at a time per machine; a second run waits here
 mkdirSync(join(OUT, "runs"), { recursive: true });
 const versions = [["old", pluginDirs("old", args.old)], ["new", pluginDirs("new", args.new)]];
 for (const [label, dirs] of versions) console.log(`${label}: โหลด ${dirs.map((d) => relative(ROOT, d)).join(" · ")}`);

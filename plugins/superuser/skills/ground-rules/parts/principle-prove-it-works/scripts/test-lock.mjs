@@ -48,22 +48,14 @@ function pidAlive(pid) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function main(argv) {
-  const dd = argv.indexOf('--');
-  const opts = dd === -1 ? argv : argv.slice(0, dd);
-  const cmd = dd === -1 ? [] : argv.slice(dd + 1);
-  let name = 'default';
-  let wait = 1800;
-  for (let i = 0; i < opts.length; i++) {
-    if (opts[i] === '--name') name = opts[++i];
-    else if (opts[i] === '--wait') wait = Number(opts[++i]);
-  }
-  if (cmd.length === 0 || typeof name !== 'string' || !/^[\w.-]+$/.test(name) || Number.isNaN(wait)) {
-    console.error('Usage: test-lock.mjs [--name <lock>] [--wait <sec>] -- <command...>');
-    return 2;
-  }
+// Wait for the lock and take it. Returns { release, holder } once held, or null when `wait` seconds ran out.
+// Names of the locks this process tree already holds travel in TEST_LOCK_HELD (comma list, inherited by children),
+// so a child asking for a lock its parent holds returns at once instead of waiting for its own parent.
+const heldNames = () => (process.env.TEST_LOCK_HELD ?? '').split(',').filter(Boolean);
+
+export async function acquireLock(name = 'default', wait = 1800, command = '') {
   const file = lockPath(name);
-  const command = cmd.join(' ');
+  if (heldNames().includes(name)) return { release: () => {}, file, nested: true };
   const deadline = Date.now() + wait * 1000;
   let announced = false;
   for (;;) {
@@ -96,17 +88,53 @@ export async function main(argv) {
     const left = deadline - Date.now();
     if (left <= 0) {
       console.error(`Gave up after ${wait} s waiting for lock "${name}".`);
-      return 2;
+      return null;
     }
     await sleep(Math.min(2000, left));
   }
   // Delete the lock only while it is still ours: a run longer than 6 h may have lost it to another waiter.
+  process.env.TEST_LOCK_HELD = [...heldNames(), name].join(',');
   const release = () => {
+    process.env.TEST_LOCK_HELD = heldNames().filter((n) => n !== name).join(',');
     let raw = '';
     try { raw = readFileSync(file, 'utf8'); } catch { return; } // already gone
     // Matching the raw text (not JSON.parse) still frees our own lock if the file got cut short.
     if (raw.includes(`"pid":${process.pid},`)) rmSync(file, { force: true });
   };
+  return { release, file };
+}
+
+// For a script that does its own heavy work: wait for the lock, hold it until the process ends
+// (normal exit, Ctrl-C or kill), then free it. Returns false when the wait timed out.
+export async function holdLock(name = 'default', wait = 1800, command = process.argv.slice(1).join(' ')) {
+  const lock = await acquireLock(name, wait, command);
+  if (!lock) return false;
+  // On Windows a kill skips exit handlers, so the lock is then freed by the dead-pid check in acquireLock.
+  process.on('exit', lock.release);
+  const onSignal = () => { lock.release(); process.exit(130); };
+  process.on('SIGINT', onSignal);
+  process.on('SIGTERM', onSignal);
+  return true;
+}
+
+export async function main(argv) {
+  const dd = argv.indexOf('--');
+  const opts = dd === -1 ? argv : argv.slice(0, dd);
+  const cmd = dd === -1 ? [] : argv.slice(dd + 1);
+  let name = 'default';
+  let wait = 1800;
+  for (let i = 0; i < opts.length; i++) {
+    if (opts[i] === '--name') name = opts[++i];
+    else if (opts[i] === '--wait') wait = Number(opts[++i]);
+  }
+  if (cmd.length === 0 || typeof name !== 'string' || !/^[\w.-]+$/.test(name) || Number.isNaN(wait)) {
+    console.error('Usage: test-lock.mjs [--name <lock>] [--wait <sec>] -- <command...>');
+    return 2;
+  }
+  const command = cmd.join(' ');
+  const lock = await acquireLock(name, wait, command);
+  if (!lock) return 2;
+  const release = lock.release;
   let child = null;
   const onSignal = () => {
     if (child && child.exitCode === null) { try { child.kill(); } catch { /* already gone */ } }

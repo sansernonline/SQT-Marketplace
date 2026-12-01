@@ -36,6 +36,7 @@ import { fileURLToPath } from "node:url";
 import { teamOf, teamLines, dispatchText } from "./team.mjs";
 import { median, medianRatioCI, passHatK, fmtCI, diffCI, wilson, meanCI } from "./stats.mjs";
 import { stepScore, lift, processScore, securityGate, combined, CLAIM } from "./dims.mjs";
+import { holdLock } from "../../../plugins/superuser/skills/ground-rules/parts/principle-prove-it-works/scripts/test-lock.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
@@ -280,6 +281,7 @@ if (args["dry-run"]) {
   for (const task of UNITS) for (const label of [OLD, "new"]) console.log(`── ${task} (${meta(task).size} · ${meta(task).kind} · ชุด ${meta(task).split} · ภาษา ${langOf(task)}) · ${label} · prompt=${PROMPT_MODE} · plugin=${label === "none" ? "ไม่โหลด" : PLUGIN}\n${phasesFor(label, task).map((p, i, all) => (all.length > 1 ? `[ช่วง ${i + 1}/${all.length}] ` : "") + p).join("\n")}\n`);
   process.exit(0);
 }
+if (!args["from-runs"] && !(await holdLock("claude-eval"))) process.exit(2); // one paid claude run at a time per machine; a second run waits here
 mkdirSync(join(OUT, "runs"), { recursive: true });
 // --from-runs: สรุปจากผลรายรอบที่บันทึกไว้แล้ว ไม่รันใหม่ (ใช้เมื่อ bench ถูกหยุดกลางทาง)
 const FROM_RUNS = Boolean(args["from-runs"]);

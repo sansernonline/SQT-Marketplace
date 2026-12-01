@@ -101,8 +101,9 @@ jobs:
         run: >-
           node --test
           plugins/superuser/skills/ground-rules/parts/principle-prove-it-works/scripts/card.test.mjs
+          plugins/superuser/skills/ground-rules/parts/principle-prove-it-works/scripts/spec-matrix.test.mjs
+          plugins/superuser/skills/ground-rules/parts/principle-prove-it-works/scripts/test-lock.test.mjs
           plugins/superuser/skills/learn-loop/parts/repeated-mistakes-to-checks/scripts/friction.test.mjs
-          plugins/software-development/skills/spec-to-code-loop/scripts/spec-matrix.test.mjs
           plugins/software-development/skills/test-automation/scripts/*.test.mjs
           plugins/software-development/skills/git-and-review/scripts/*.test.mjs
           plugins/software-development/skills/project-docs/scripts/docs-truth.test.mjs

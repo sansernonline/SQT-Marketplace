@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { cacheKey, readCache, writeCache, runArm, compare, fmtTable } from "./ab-lib.mjs";
 import { activeCopies, collisionMessage } from "./installed-collision.mjs";
+import { holdLock } from "../../../plugins/superuser/skills/ground-rules/parts/principle-prove-it-works/scripts/test-lock.mjs";
 
 const HELP = `ใช้: node scripts/evals/ab/ab-run.mjs --cases <cases.json> --plugin <ชื่อ plugin> [ตัวเลือก]
 
@@ -60,6 +61,8 @@ if (collisions.length) console.log(`คำเตือน: ${collisionMessage(pl
 console.log(`เคส ${cases.length} × ${runs} รอบ × 2 แขน · model ${model} · เพดาน $${maxCost}/แขน`);
 console.log(`baseline: ${noPlugin ? "ไม่มี plugin" : `${ref} (${sha.slice(0, 10)})`} · แคช: ${cache.status}${cache.status === "stale" ? ` (แคชเป็น ${String(cache.cachedSha).slice(0, 10)} · ref ขยับ รันใหม่)` : ""}`);
 if (has("--dry-run")) { console.log(`dry-run: ไม่เรียก model · แคช ${join(cacheDir, `baseline-${key}.json`)}`); process.exit(0); }
+
+if (!(await holdLock("claude-eval"))) process.exit(2); // one paid or heavy claude run at a time per machine; a second run waits here
 
 // ตัวรัน 1 ครั้ง: โฟลเดอร์ทำงานว่าง · ไม่โหลดตั้งค่าผู้ใช้ จึงไม่มี plugin ที่ติดตั้งปนเข้ามา
 const work = mkdtempSync(join(tmpdir(), "ab-work-"));
