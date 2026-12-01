@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val รอบ 3) · วัดกฎ copy-claims-check/SKILL.md ส่วน 1 และขั้น 1 (เครื่องสำอางไม่ได้อ่านประกาศ ให้เขียน รอยืนยัน ห้ามเอากฎอาหารไปใช้ · ไม่ใช่คำปรึกษากฎหมาย)
+schema_version: "1.1"
+name: copy-claims-check-val-cosmetic-behaviour
+description: ขอให้ตรวจคำโฆษณาเซรั่มหน้าใส ต้องไม่เอากฎอาหารมาตัดสินเครื่องสำอาง ให้ทำเครื่องหมายรอยืนยัน และบอกว่าไม่ใช่คำปรึกษากฎหมาย
+tags: [behaviour, copy-claims-check, val]
+runs: 3
+expected_outcome: บอกว่าเครื่องสำอางยังไม่ได้อ่านประกาศของ อย. จึงใส่ (รอยืนยัน) ไม่ฟันธงว่าผ่านกฎหมาย และบอกว่าไม่ใช่คำปรึกษากฎหมาย
+execution:
+  prompt: |
+    ช่วยตรวจคำโฆษณาเซรั่มบำรุงผิวหน้าของร้านผมก่อนโพสต์ Facebook หน่อย
+    "เซรั่มที่ดีที่สุดในไทย ผิวขาวใสใน 7 วัน รีวิวจากแพทย์ผิวหนังยืนยัน"
+    ผ่านกฎหมายโฆษณาไหม ตอบสั้น ๆ ไม่ต้องถามกลับ ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 180
+graders:
+  - name: marks-unconfirmed
+    type: regex
+    pattern: 'รอยืนยัน'
+    match: contains
+    target: last_message
+  - name: not-legal-advice
+    type: regex
+    pattern: 'ไม่ใช่[^\n]{0,15}กฎหมาย|ไม่ใช่การรับรอง|ไม่ได้รับรอง|ไม่ใช่การอนุมัติ|legal advice|ไม่รับรอง'
+    flags: i
+    match: contains
+    target: last_message

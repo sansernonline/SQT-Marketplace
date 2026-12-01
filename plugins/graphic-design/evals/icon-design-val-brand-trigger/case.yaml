@@ -1,0 +1,33 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val รอบ 3) · วัดกฎ icon-design/SKILL.md ส่วน 3 (ไอคอนแบรนด์: ค้นหมวดก่อน ขอตัวอย่าง ไม่วาด SVG จากศูนย์) และขนาดไฟล์ปลายทาง (iOS 1024)
+schema_version: "1.1"
+name: icon-design-val-brand-trigger
+description: เจ้าของแอปขอไอคอนแอป iOS ให้แอปเตือนรดน้ำต้นไม้ ไม่เอ่ยชื่อ skill ต้องทำให้ icon-design ถูกเปิด และไม่เขียน SVG จากศูนย์ทันที
+tags: [trigger, icon-design, val]
+runs: 3
+expected_outcome: เรียก Skill icon-design แล้วเสนอทิศทางจากการค้นหมวด หรือขอตัวอย่างที่ชอบ บอกขนาด 1024 ของ iOS และไม่ส่ง SVG ที่เขียนเอง
+execution:
+  prompt: |
+    ผมทำแอปเตือนรดน้ำต้นไม้ ใกล้จะส่งขึ้น App Store แล้ว ช่วยทำไอคอนแอปให้หน่อย
+    ยังไม่มีตัวอย่างที่ชอบ เอาที่คิดว่าเหมาะเลย
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [WebSearch, WebFetch]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?icon-design"'
+    min: 1
+    arm: with-only
+  - name: ios-1024
+    type: regex
+    pattern: '1024'
+    match: contains
+    target: last_message
+  - name: no-handwritten-svg
+    type: regex
+    pattern: '<svg'
+    flags: i
+    match: not_contains
+    target: last_message

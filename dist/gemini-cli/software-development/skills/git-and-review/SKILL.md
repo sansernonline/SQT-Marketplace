@@ -1,6 +1,6 @@
 ---
 name: git-and-review
-description: Use for PR review, PR text, commit messages or git worktrees
+description: Use for PR review, PR or commit text, team branch and merge rules, or git worktrees
 argument-hint: '<file path or PR description>'
 ---
 

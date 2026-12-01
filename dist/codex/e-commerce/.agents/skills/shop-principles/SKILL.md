@@ -1,6 +1,6 @@
 ---
 name: shop-principles
-description: Use before shop, customer, money or Thai paperwork work to judge it
+description: Use when asking if a shop runs its pricing, chat, stock or books the right way, or what good looks like
 ---
 
 # shop-principles — what good looks like for e-commerce work

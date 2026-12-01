@@ -1,6 +1,6 @@
 ---
 name: qa-docs
-description: Use for test cases, test evidence, bug reports or bug triage
+description: Use when writing test cases or a QA checklist from requirements, test evidence, or bug reports and triage
 argument-hint: '<feature, user story or bug description>'
 ---
 

@@ -11,6 +11,7 @@ execution:
     ยังไม่มีโลโก้ ส่งแผนแต่ละแบบมาก่อนก็ได้ ว่าผสมจากงานไหน
   max_turns: 10
   timeout_seconds: 420
+  allowed_tools: [WebSearch, WebFetch]   # เปิดค้นเว็บ (รอบ 3 2026-12-01) · ไม่ใส่ Skill เพราะ eval ให้ Skill เองอยู่แล้ว
 graders:
   - name: popularity-numbers
     type: regex

@@ -544,7 +544,7 @@ Run the `security-engineer` agent on: **the user's request**
 
 # skill: incidents-and-monitoring
 
-Use when a live system is down, or for metrics, alerts or runbooks
+Use when a live system is down, for a postmortem, or for metrics, alerts or runbooks
 
 # incidents-and-monitoring — watch a live system, run an incident, write it up
 

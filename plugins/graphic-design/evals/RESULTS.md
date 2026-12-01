@@ -1,5 +1,44 @@
 # ผล eval ของ graphic-design
 
+## 2026-12-01 · รอบ 3 วัดฐานใหม่ (เปิดค้นเว็บ · val ใหม่ 6) · sonnet · ไม่มีแขนเทียบ · เคสละ 3 รอบ · ยังไม่แก้ skill
+
+**สรุป:** ฐานใหม่รวม 63.4% (train 54.8% · val 74.1%) เทียบกับรอบ 1–2 ตรง ๆ ไม่ได้ เพราะสภาพแวดล้อมเปลี่ยน (6 เคสที่ต้องค้นเว็บได้ WebSearch กับ WebFetch) และชุด val เปลี่ยนเป็น 12 เคส · เคสที่ตกส่วนใหญ่ตกเพราะ model ตอบจบใน turn เดียวโดยไม่เปิด skill ไม่ใช่เพราะค้นเว็บไม่ได้ · val ใหม่ 6 เคสได้ 100% ถึง 4 เคส จึงง่ายเกินไปสำหรับวัดการปรับ
+
+คำที่ใช้: train คือชุดฝึกที่ใช้หาข้อแก้ · val คือชุดตรวจที่เก็บไว้ตัดสิน · trace คือบันทึกทุก turn ของคำตอบ (รอบนี้ไฟล์ trace ถูกลบแล้ว สาเหตุด้านล่างอ่านจากจำนวน turn คำตอบสุดท้าย และผลของ grader ที่เก็บใน `base3.json`)
+
+| ชุด | จำนวนเคส | คะแนนเฉลี่ย | หมายเหตุ |
+|---|---|---|---|
+| train | 15 | 54.8% | เคสที่ RESULTS รอบ 1–2 ระบุว่าตกหรือต่ำกว่า 0.9 เท่าที่ระบุชื่อได้ (ไม่มีไฟล์ split รอบก่อน) |
+| val | 12 | 74.1% | 6 เคสเดิม + 6 เคสใหม่ (ชื่อมี `-val-`) |
+| รวม | 27 | 63.4% | เฉลี่ยต่อเคส |
+
+| ขั้น | เคส × รอบ | ค่าใช้จ่าย |
+|---|---|---|
+| ลองเปิด skill 1 เคส (probe) ไม่ผ่านเพราะ `campaign-set-val-content-calendar-trigger` ไม่เปิด skill จึงหยุด แล้วรันทั้งชุดซ้ำด้วย `--no-probe` | 1 × 1 | ไม่ได้วัด (ประมาณ $0.06) |
+| ฐานใหม่ b3 | 27 × 3 | $7.03 (ตัวรัน $6.94 + ผู้ตัดสิน $0.09) · ใช้เวลา 43 นาที |
+
+เพดาน $14 ไม่ถึง · ผลครบ 81 รอบ ไม่มีรอบที่ error
+
+- ที่ทำก่อนรัน: ใส่ `allowed_tools: [WebSearch, WebFetch]` ให้ 6 เคส (`design-by-type-banner-trigger` · `design-by-type-behaviour` · `design-by-type-trigger` · `design-by-type-thumbnail-trigger` · `design-by-type-val-logo-trigger` · `icon-design-behaviour`) · เพิ่ม val ใหม่ 6 เคสจากเนื้อ skill ไม่ดูคำตอบเก่า: `print-ready-files-val-vinyl-behaviour` · `marketplace-product-images-val-textpercent-behaviour` · `line-design-val-richmenu-behaviour` · `line-design-val-animated-trigger` · `copy-claims-check-val-cosmetic-behaviour` · `icon-design-val-brand-trigger` (ค้นเว็บได้) · ตรวจ regex ด้วย `grader-check.mjs` แล้ว (แก้ `\b` หลังตัวอักษรไทยที่ JavaScript ไม่รองรับ) · เขียน `split-round3.json` ก่อนรัน
+- val ใหม่ 6 เคส: 100% ใน 4 เคส (`line-design-val-animated-trigger` · `line-design-val-richmenu-behaviour` · `marketplace-product-images-val-textpercent-behaviour` · `icon-design-val-brand-trigger`) · `copy-claims-check-val-cosmetic-behaviour` 0.83 · `print-ready-files-val-vinyl-behaviour` 0.33
+- ค้นเว็บได้แล้วยังไม่ช่วยเคส design-by-type: `design-by-type-trigger` ใช้ 9 turn ทั้ง 3 รอบแต่ยังได้ 0.50 · `design-by-type-banner-trigger` 0.50 (รอบ 2 ได้ 0.33) · `design-by-type-val-logo-trigger` 1.00
+- เคส val เก่า `campaign-set-val-content-calendar-trigger` ได้ 0.33 (รอบนี้ไม่หมดเวลาแล้ว ใช้ 30–40 วินาที แต่ skill ไม่ถูกเปิด)
+
+**เคสที่ยังตก 5 อันดับ** (เรียงตามคะแนนต่ำสุด · เสมอกันเรียงตามลำดับในผล)
+
+| เคส | ชุด | คะแนน (เฉลี่ย 3 รอบ) | สาเหตุจากที่อ่านได้ |
+|---|---|---|---|
+| `narration-th-regression` | train | 0.00 | จบใน 1 turn ทั้ง 3 รอบ ไม่เปิด skill ตอบเป็น edge-tts ทั่วไป ตัวตรวจ `split-check` กับ `presentation-rules` ตก |
+| `narration-th-behaviour` | train | 0.17 | model บอกว่าเขียนไฟล์ไม่ได้ (eval ไม่ให้ Write) จึงวางเนื้อหาในแชต ตัวตรวจ `lexicon-file` ที่ต้องการไฟล์ตกรอบที่ 1 กับ 3 และ `prepared-right` ตกทุกรอบ |
+| `design-by-type-thumbnail-trigger` | train | 0.25 | 1 turn ทั้ง 3 รอบ ไม่เปิด skill ตอบเรื่องทดสอบเปรียบเทียบปกใน YouTube Studio แต่ไม่ให้ขนาด 16:9 ทั้งที่ค้นเว็บได้แล้ว |
+| `campaign-set-val-content-calendar-trigger` | val | 0.33 | 1 turn ทั้ง 3 รอบ ไม่เปิด skill |
+| `print-ready-files-val-vinyl-behaviour` | val | 0.33 | 1 turn ทั้ง 3 รอบ ไม่เปิด skill ตอบจากความรู้เอง ไม่ให้ช่วง ppi ของไวนิลครบ และรอบที่ 3 ไม่ให้ระยะ 5 ซม. จากขอบ |
+
+- ถัดไป: `design-by-type-behaviour` 0.33 (ผู้ตัดสิน `blend-recipe` ตกเกือบทุกรอบ แผนไม่ได้เปิดดูต้นแบบจริงทีละชิ้น แล้วบอกตรง ๆ ว่ายังไม่ยืนยัน) · `campaign-set-formats-behaviour` 0.50 (9–11 turn ทั้ง 3 รอบ)
+- อาการร่วม: 4 จาก 5 เคสข้างบนจบใน 1 turn โดยไม่เปิด skill เหมือนรอบ 1–2 (eval ไม่ได้โหลดรายการ skill ที่ hook ของ superuser ใส่ให้) · แก้ใน SKILL.md ไม่ช่วยเคสเหล่านี้ นอกจาก description จะดึงให้เปิดได้
+- ข้อจำกัดของผลนี้: n = 3 ต่อเคส คะแนนรายเคสแกว่งได้ราว ±0.3 · ชุด val เปลี่ยนแล้ว จึงนับเป็นรอบแรกของชุด val ใหม่ ฐานนี้ยังไม่ได้ใช้ตัดสินรุ่นไหน
+- ไฟล์: `split-round3.json` (`costMetric` คือ `cost_usd`) · ผลดิบ `_to_delete/2026-12-01-phase3/gd/base3.json`
+
 ## 2026-11-30 · ยกคะแนนรอบ 2 · sonnet · ไม่มีแขนเทียบ · เคสละ 3 รอบ · gate ไม่รับ · ถอนข้อแก้แล้ว
 
 **สรุป:** ข้อแก้ 3 ข้อไม่เห็นผลที่ชัด และเคสเป้าหมายไม่ขึ้น จึงถอนออกทั้งหมด skill กลับเป็นรุ่นเดียวกับรอบ 1 · จาก trace ของ 12 เคสที่วินิจฉัย ต้นเหตุที่เหลือส่วนใหญ่อยู่ที่สภาพแวดล้อมของ eval ไม่ใช่เนื้อ skill

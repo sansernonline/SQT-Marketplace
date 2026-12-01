@@ -1,6 +1,6 @@
 # skill: security-audit
 
-Use when auditing a whole codebase or drawing a threat model
+Use when checking a codebase for holes like SQL injection or leaked sessions, triaging scan results, or a threat model
 
 # security-audit — hunt for vulnerabilities across the whole system from code, and verify every item before reporting
 

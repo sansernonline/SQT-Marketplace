@@ -1,0 +1,32 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val รอบ 3) · วัดกฎ line-design/SKILL.md "Hard rules: sticker and emoji" ส่วนสติกเกอร์ขยับ (APNG ≤ 320×270 · ≤ 4 วินาที)
+schema_version: "1.1"
+name: line-design-val-animated-trigger
+description: ผู้ใช้อยากทำสติกเกอร์ไลน์แบบขยับได้จากแอนิเมชันที่มี ไม่เอ่ยชื่อ skill ต้องทำให้ line-design ถูกเปิด และให้ขนาดกับความยาวสูงสุดของภาพขยับ
+tags: [trigger, line-design, val]
+runs: 3
+expected_outcome: เรียก Skill line-design แล้วบอกว่าสติกเกอร์ขยับเป็น APNG ขนาดไม่เกิน 320 × 270 และยาวไม่เกิน 4 วินาที
+execution:
+  prompt: |
+    ผมมีแอนิเมชันตัวการ์ตูนแมวโบกมือ อยากทำเป็นสติกเกอร์ไลน์ที่ขยับได้ขายในร้านของตัวเอง
+    ต้องส่งไฟล์แบบไหน ขนาดเท่าไหร่ ยาวได้กี่วินาที
+  max_turns: 6
+  timeout_seconds: 180
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?line-design"'
+    min: 1
+    arm: with-only
+  - name: animated-size
+    type: regex
+    pattern: '320\s*[×xX]\s*270'
+    match: contains
+    target: last_message
+  - name: max-4-seconds
+    type: regex
+    pattern: '4\s*(วินาที|วิ|sec|s)'
+    flags: i
+    match: contains
+    target: last_message

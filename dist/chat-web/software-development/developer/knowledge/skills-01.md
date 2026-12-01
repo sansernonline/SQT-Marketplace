@@ -2074,7 +2074,7 @@ Label `ตัวอย่าง` (example): designed on paper, no real system ha
 
 # skill: git-and-review
 
-Use for PR review, PR text, commit messages or git worktrees
+Use for PR review, PR or commit text, team branch and merge rules, or git worktrees
 
 # git-and-review — review code, write the PR and commits, and keep branches tidy
 

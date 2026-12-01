@@ -11,6 +11,7 @@ execution:
     แล้วได้ยินว่า YouTube ให้ลองหลายปกได้ อยากรู้ว่าลองได้กี่แบบ และมันวัดผลจากยอดคลิกใช่ไหม
   max_turns: 6
   timeout_seconds: 180
+  allowed_tools: [WebSearch, WebFetch]   # เปิดค้นเว็บ (รอบ 3 2026-12-01) · ไม่ใส่ Skill เพราะ eval ให้ Skill เองอยู่แล้ว
 graders:
   - name: skill-opened
     type: tool_used

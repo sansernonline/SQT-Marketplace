@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.5.7 — 2026-12-01
+
+- คำอธิบาย skill 6 ตัวระบุคำขอที่คนพิมพ์จริง (git-and-review · security-audit · qa-docs · mobile-engineering · incidents-and-monitoring · dev-principles) · trigger eval: เคสฝึก 1/12 → 14/18 (mobile-engineering ยังตก 0/3 เพราะ hook ส่งไป quick) · ชุดตรวจ 11/12 (`scripts/evals/triggers/RESULTS.md` p3-*)
+
 ## 4.5.6 — 2026-12-01
 
 - `learning-loop` (สำเนาจากแกน): หัวข้อปรับทีมไม่จำกัดจำนวน แต่ละข้อมีทางเลือกเท่าที่เหมาะ รวมพิมพ์เอง
