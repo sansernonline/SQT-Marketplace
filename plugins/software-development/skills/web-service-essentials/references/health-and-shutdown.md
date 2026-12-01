@@ -1,6 +1,6 @@
 # Health endpoints, shutdown and checks
 
-Details of sections 1, 4 and 7 of `SKILL.md`: Kubernetes probes, response shapes, graceful shutdown and the check list. Contents: [Probes](#1--the-4-basic-endpoints) · [Shutdown](#4--graceful-shutdown) · [Check the work](#7--check-the-work)
+Details of sections 1, 4 and 7 of `SKILL.md`: Kubernetes probes, response shapes, graceful shutdown and the check list. Contents: [Probes](#1--the-4-basic-endpoints-continued) · [Shutdown](#4--graceful-shutdown) · [Check the work](#7--check-the-work)
 
 ## 1 · The 4 basic endpoints (continued)
 

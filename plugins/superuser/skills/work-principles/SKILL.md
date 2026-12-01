@@ -63,7 +63,7 @@ A plugin's principle skill is read only when that plugin is installed. This skil
 ## Adding a principle
 
 1. It goes in the plugin whose work it describes; a principle true for every job goes here.
-2. Format: `What good work looks like` (6–8 principles, each with why + how a reviewer checks it) · `Common mistakes` · `Use with` · sources.
+2. Format: `What good work looks like` (6–8 principles, each with why + how a reviewer checks it, on a line labelled `Check by eye:` — `Check by ear:` for sound, `Check:` in shop-principles) · `Common mistakes` · `Use with` · sources.
 3. Each principle needs at least 3 reliable sources that agree; drop it otherwise.
 
 ## Check before done

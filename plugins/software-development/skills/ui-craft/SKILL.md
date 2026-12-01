@@ -38,7 +38,15 @@ The project's own look beats the platform part's starter theme. Full text, with 
 Open `references/direction-steps.md` (section 0.1): 1 hero screen · reference app · 3 different directions · comparison page · choose 1 · identity.
 
 ### 1–8 · Spacing scale `4 8 12 16 24 32 48 64` · type scale · visual order · sections · contrast · 5 states · motion · density
-Open `references/screen-rules.md` (sections 1–8).
+Open `references/screen-rules.md` (sections 1–8) for the full rules, tables and exceptions. The core of each:
+1. Every padding · margin · gap is on the scale, except measured values listed in `references/scales.md`
+2. At most 5 sizes per screen · smallest 11 · 2 weights · lines of 45–75 characters · Thai line-height +0.1
+3. One level-1 item per screen (solid brand color + largest size) · one primary button
+4. Separate with spacing first, then a light line, then a shade; shadow only for things that really float
+5. Contrast: normal text 4.5 : 1 · large text, input borders and meaningful icons 3 : 1
+6. Every screen has Empty · Loading · Error · Partial · Success
+7. Motion 100–350ms, never over 400ms · respect `prefers-reduced-motion`
+8. Pick one density (32–36 · 40–44 · 48–56px) and keep it · tap targets ≥ 44 pt iOS · ≥ 48 dp Android
 
 ### 9–10 · Check the work and anti-patterns
 Open `references/review-process.md` (sections 9–10). A mockup sent for approval must pass the beauty gate `ด่านสวย`, scored by a reviewer who did not make it.

@@ -6,12 +6,12 @@ Main skill: `buyer-help` (the complaint letter is in `references/complaint-lette
 
 ## ขั้นตอน (Steps — copy into the todo exactly; pick the bullet of the variant in use, skip the rest)
 
-1. Open the principle files first, then gather the evidence · ใคร: หัวหน้าทีม
+1. Open the principle files first, then gather the evidence (complaint) or classify the case (refund) · ใคร: หัวหน้าทีม for complaint · `consumer-advocate` ตัวใหม่ for refund
    - complaint: put the events in a timeline with dates, and make an evidence list. If a piece is missing, tell the user what to collect.
-   - refund: gather the payment evidence and the condition of the goods.
-2. Classify the case and state what is wanted · ใคร: `consumer-advocate` ตัวใหม่ for refund · หัวหน้าทีม for complaint
-   - complaint: state clearly what is wanted — repair · replacement · refund · apology · compensation. Use the answer given at the start. If there is none, choose according to the damage and mark it `(รอยืนยัน)` (to be confirmed).
    - refund: classify the case following `buyer-help` and count the deadline of each route's right, then take the route closest to its deadline first.
+2. State what is wanted (complaint) or gather the evidence (refund) · ใคร: หัวหน้าทีม
+   - complaint: state clearly what is wanted — repair · replacement · refund · apology · compensation. Use the answer given at the start. If there is none, choose according to the damage and mark it `(รอยืนยัน)` (to be confirmed).
+   - refund: gather the payment evidence and the condition of the goods.
 3. Choose the route · ใคร: `consumer-advocate` ตัวใหม่ for complaint · หัวหน้าทีม for refund
    - complaint: lay out the ladder following `buyer-help` (`references/complaint-letter.md`) — shop → platform → the agency that takes complaints → consumer court. Check the channel and time limit of each rung on official websites.
    - refund: choose the route — ask the shop · open a dispute with the platform · ask the bank to reject the charge · complain. Write the reason in the "การตัดสินใจ" (decisions) table.

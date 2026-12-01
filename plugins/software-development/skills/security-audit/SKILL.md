@@ -45,11 +45,13 @@ Do them in order and never skip a step. There are only 2 ways to finish: the res
 | 5 Verify | 1 verifier per candidate that has never seen the hunt, told to **try to refute**. It rereads every cited place in the code itself and runs in the lab if permitted. | A fresh `reviewer` (no web tools) | A verdict per candidate |
 | 6 Record check + report | The lead writes `findings.json`, runs the validators, a fresh set rechecks the records; a correction that changes substance (severity, root cause, impact, verdict) needs a third agent | A fresh `reviewer` · team lead | `REPORT.md` · `NEEDS-VALIDATION.md` |
 
-Full wording of rows 1, 2, 4 and 6: [`references/steps-detail.md`](references/steps-detail.md).
+Rows 1, 2, 4 and 6 in full: [`references/steps-detail.md`](references/steps-detail.md).
 
-**The team lead alone writes `ledger.json` and `findings.json`.** Sub-agents return JSON for the lead to merge and never edit the files themselves, because if several write at once, rows overwrite each other and the coverage count goes wrong.
+**A real secret leaked (any step): do not wait for step 5.** Stop, tell the user at once per `security-gate` step 4, then record it as a finding.
 
-If a sub-agent result has prose wrapped around the JSON or the wrong shape, discard it and send a new agent. Do not repair it yourself, because repairing means guessing what the sub-agent meant.
+**The team lead alone writes `ledger.json` and `findings.json`.** Sub-agents return JSON for the lead to merge and never edit the files: parallel writes overwrite rows and break the coverage count.
+
+A sub-agent result with prose around the JSON or the wrong shape: discard it and send a new agent. Do not repair it: that means guessing what it meant.
 
 ## 4 · The 3 verdicts
 

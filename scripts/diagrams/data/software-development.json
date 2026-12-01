@@ -1,6 +1,6 @@
 {
  "plugin": "software-development",
- "version": "4.5.11",
+ "version": "4.5.13",
  "description": "Simulates a complete software development company — 38 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 95 skills and 29 slash commands for the whole SDLC.",
  "cross": [],
  "skills": [
@@ -954,7 +954,7 @@
     },
     {
      "n": 10,
-     "text": "Deliver per the commit rules in `superuser` section 6, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม",
+     "text": "Deliver per rule 9 of `superuser` (commit), then finish with `superuser/status-report` · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -2009,7 +2009,7 @@
     },
     {
      "n": 5,
-     "text": "Fix one at a time (`code-craft`), then re-measure 3 rounds. If it is really better, beyond the noise of the measurement, keep it, and commit once per fix that works, with the before/after numbers in the message (per the commit rules in `superuser` section 6; if not allowed, keep it as a separate patch in `_to_delete/perf/`). If it is not better, revert the fix cleanly before trying the next one, and do not stack fixes that are not proven · ใคร: `developer` ตัวใหม่ fixes · `qa-tester` ตัวใหม่ measures",
+     "text": "Fix one at a time (`code-craft`), then re-measure 3 rounds. If it is really better, beyond the noise of the measurement, keep it, and commit once per fix that works, with the before/after numbers in the message (per rule 9 of `superuser` (commit); if not allowed, keep it as a separate patch in `_to_delete/perf/`). If it is not better, revert the fix cleanly before trying the next one, and do not stack fixes that are not proven · ใคร: `developer` ตัวใหม่ fixes · `qa-tester` ตัวใหม่ measures",
      "sub": [],
      "phase": "",
      "who": {
@@ -2671,7 +2671,7 @@
     },
     {
      "n": 9,
-     "text": "Deliver per the commit rules in `superuser` section 6, each piece must pass tests, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม",
+     "text": "Deliver per rule 9 of `superuser` (commit), each piece must pass tests, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {

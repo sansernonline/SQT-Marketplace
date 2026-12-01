@@ -28,7 +28,7 @@ All files, first-time setup, inbox and log: [`team-memory`](references/team-memo
 ## 3 · Task sheet (`ใบสั่งงาน`)
 The header is machine-readable (Quix · Agent Desk read it); the content is human language. **All 5 sections must be there, or it is not sent yet.**
 
-Sections in order: `## เป้า` (with `ขนาด: <n>k`) · `## เสร็จเมื่อ` · `## ใช้อะไร` · `## ขอบเขต` · `## ส่งกลับแบบไหน`. Header fields and a full example: open `references/sheet-examples.md`.
+Header fields: `id` · `from` · `to` · `tier` (ใหญ่ · กลาง · เล็ก + effort) · `status` (เสร็จ · ทำอยู่ · ติด · รออนุมัติ · ค้างอยู่) · `depends_on` · `files_allowed` · optional `claimed_by` · `claimed_at` (section 5). Sections in order: `## เป้า` (goal, with `ขนาด: <n>k`) · `## เสร็จเมื่อ` · `## ใช้อะไร` (files to read, skills) · `## ขอบเขต` (writable files, what not to do) · `## ส่งกลับแบบไหน` (delivery sheet appended, message back about 40 lines or fewer). Full example → [`references/sheet-examples.md`](references/sheet-examples.md).
 
 - A normal piece puts the 5-item sheet in the message that sends the task (`superuser` section 5). Write a file only for a piece that crosses sessions or goes to another person or bot; then the instruction is one line: `ทำตาม .claude/superuser/handoff/<id>.md`. Pass the path, not the content.
 - Sub-cases (code work · durable brief · retry round · reviewer · review or research workers): open `references/sheet-examples.md` (Task sheet rules).
@@ -54,7 +54,7 @@ Full rules for every part below: open `references/resume.md`.
 
 **Start-of-work ritual** (every new lead session and every worker): read your sheet, check the last finished gate against the real thing, claim, start.
 
-Test: a new model that reads only `CONTEXT.md` must be able to start the first item without asking.
+Test: a new model reading only `CONTEXT.md` can start the first item without asking.
 
 ## 6 · Sending outside the team — people · other bots · Quix · Agent Desk
 Package = `CONTEXT.md` + open `handoff/` pieces + `docs/BRIEF.md`. Open `references/outside-team.md`.
@@ -88,13 +88,4 @@ Unsure whether a note goes into `CONTEXT.md` · `CLAUDE.md` · `.claude/rules/` 
 - Nothing under `handoff/` `notes/` `ledger/` is committed or holds secrets.
 
 ## References
-| When | Open |
-|---|---|
-| Task or delivery sheet | [sheet-examples](references/sheet-examples.md) |
-| `รับงานต่อ` in full | [resume](references/resume.md) |
-| Stage card | [stage-card](references/stage-card.md) |
-| Outside the team | [outside-team](references/outside-team.md) |
-| Setup · vendor switch · inbox · log · memory | [team-memory](references/team-memory.md) |
-| Machine reads the header | [handoff.schema.json](references/handoff.schema.json) |
-| Splitting work | [crew-rules](references/crew-rules.md) |
-| Sources | [sources](references/sources.md) |
+[sheet-examples](references/sheet-examples.md) · [resume](references/resume.md) · [stage-card](references/stage-card.md) · [outside-team](references/outside-team.md) · [team-memory](references/team-memory.md) (setup · vendor switch · inbox · log · memory) · [crew-rules](references/crew-rules.md) · [handoff.schema.json](references/handoff.schema.json) (machine-read header) · [sources](references/sources.md)

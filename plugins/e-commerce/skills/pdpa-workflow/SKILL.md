@@ -47,6 +47,8 @@ Consent is the weakest basis — it can be withdrawn. Pick the basis first (ม.
 
 ### C. Data-subject request (DSR)
 Follow the 7 steps in [`references/data-subject-requests.md`](references/data-subject-requests.md): log · verify identity · acknowledge · search every system · decide per item · reply in writing by day 30 · forward if we only process for someone else.
+- Verify identity in proportion to the risk: matching the LINE account, phone or order is enough for most requests; checks so heavy they stop a real person are a refusal in disguise.
+- Acknowledge within a few days. Write every refusal with its reason and the law relied on, and keep it with the ROPA (the Act requires refusals to be recorded).
 
 ### D. Breach response (clock starts when you become aware)
 | Hour | Action |

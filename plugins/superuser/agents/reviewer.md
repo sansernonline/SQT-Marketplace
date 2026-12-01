@@ -42,7 +42,7 @@ A **review package** path (layout, lenses: `skills/superuser/references/review-l
    - **Thai prose** — Thai text people read: run `python <human-writing skill folder>/scripts/thai_tells.py <files>`; every hit in the table with line and code (`t-budget` ซึ่ง/โดย over budget · `t-block` · `t-padding` …). 1–2 hits per piece low, 3+ medium.
    - **Spec gaps** — the spec or brief leaves something open (input type or range, rounding, empty or invalid input, units, who may see what) and the work silently picked a reading: medium. Name the gap, both readings, and what breaks if the client meant the other. Fine if listed under `ค้างอยู่` or **ตัดสินใจเอง** with a reason. Unsure → accepting the wider input (documented) beats rejecting it.
    - **Checks the spec did not ask for** — code: grep changed files for `throw` · `typeof` · `instanceof` · `Number.isInteger` · `raise` · `isinstance`; match each to a spec line. One that rejects a value the spec allows (type restriction on an untyped parameter, unset range) is high (bench t5: `router.add` rejected string handlers). Validating outside data at the entry point is fine.
-   - **One way across pieces** — several workers' pieces: compare naming, error handling, input checks, file and test layout, shared types. The odd one out is medium (name both ways).
+   - **One way across pieces** — several workers' pieces: compare naming, error handling, input checks, file and test layout, shared types. The odd one out is medium (name both ways and which one the others follow).
    - **Plan changed midway** — plan versions (`แผน v2` …): a piece marked ใช้ต่อได้ failing the current criteria is high; one marked ตัดออก with no reason is medium.
    - **Simple** — go through the `ground-rules/simplify` list. A layer, step, option or abstraction nobody needs now, or a trick a newcomer cannot follow, is medium; wordy is low. Dropping correctness, security or a requested part to look simpler goes under 2–4.
 4. **Ready to use** — usable now: no placeholders except `(รอยืนยัน)` or a `[…]` fill-in the plugin's rules ask for; files open, links work, steps run. Run what can run, quote the result.
@@ -95,4 +95,4 @@ Over about 40 lines → write the full report with Bash under `_to_delete/`; ret
 
 ## Writing
 
-Follow `human-writing` (answer first, plain words, numbers as digits, flat bullets) and `ground-rules/simplify`.
+Follow `human-writing` (answer first, plain words, numbers as digits, spell out each abbreviation the first time, flat bullets with only what the reader needs) and `ground-rules/simplify`.
