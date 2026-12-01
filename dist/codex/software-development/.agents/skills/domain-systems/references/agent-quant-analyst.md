@@ -2,7 +2,7 @@
 
 Role guide for the `quant-analyst` agent · the code is an example; check it against real data before use
 
-**สารบัญ:**
+**Contents:**
 
 - [Common Models](#common-models)
 - [Backtesting Discipline](#backtesting-discipline)

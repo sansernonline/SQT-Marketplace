@@ -54,7 +54,7 @@ Then start live at **one quarter** of the planned risk (0.25% instead of 1%) for
 
 Monthly: trades, win rate, avg R, expectancy, max drawdown, violations, passed/no-fill count, one lesson — using `trade-journal` Mode 2 (Review). Command: `/trading-finance:trade-journal`.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/trading-finance:trade-journal <log|stats|setup> [trade details]`
 

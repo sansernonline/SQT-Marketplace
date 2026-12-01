@@ -1,6 +1,6 @@
 > เดิมชื่อ live-ops-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-gaming` — รวมเข้า `game-development` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [The Retention Funnel](#the-retention-funnel)

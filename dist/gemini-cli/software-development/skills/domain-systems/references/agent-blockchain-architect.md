@@ -1,6 +1,6 @@
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `blockchain-architect` ใน plugin `software-development-web3` แล้วรวมเข้า agent `blockchain-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)

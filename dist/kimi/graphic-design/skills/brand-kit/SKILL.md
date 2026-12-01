@@ -64,7 +64,7 @@ Draw the clear-space box on a page in the kit (`logo/usage.png`) — people foll
 - Confirm every font licence from the licence file in the download, not from a blog
 - Keep the kit beside the work: [references/file-organize.md](references/file-organize.md) puts it at `00-brand-kit/`
 
-## เขียนเป็นเอกสาร (full brand guideline)
+## Write as a document (full brand guideline)
 
 Use this when an organisation or team needs a full guide (tone of voice, key messages, approval rules, file storage) or must sync colours into design tokens · a small shop is fine with the Workflow above
 
@@ -79,7 +79,7 @@ Use this when an organisation or team needs a full guide (tone of voice, key mes
 - `design-review` — point 7 checks every asset against this kit
 - [references/file-organize.md](references/file-organize.md) — folder and naming
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/graphic-design:brand-kit [brand or company name]`
 

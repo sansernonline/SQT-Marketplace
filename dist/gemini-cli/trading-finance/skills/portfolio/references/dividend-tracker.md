@@ -16,7 +16,7 @@ Tracker template: [references/dividend-template.md](dividend-template.md). Gener
 
 On the XD day the price usually opens lower by about the dividend — buying the day before XD just to "collect" it gains nothing before tax and loses 10% to withholding.
 
-ตรวจล่าสุด 2026-10-06 · sources: [`sources.md`](dividend-tracker/sources.md)
+Last checked 2026-10-06 · sources: [`sources.md`](dividend-tracker/sources.md)
 
 ## Formulas
 

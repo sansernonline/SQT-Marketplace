@@ -483,7 +483,7 @@ what percentage of deploys break · how long recovery takes
 
 ## reference: deployment-plan-template.md
 
-# แม่แบบแผน deploy
+# Deployment plan template
 
 Open when you actually need to write this kind of document · put `(รอยืนยัน)` on anything you do not know
 
@@ -1423,7 +1423,7 @@ Ideas adapted from REA's `evidence-workflows.md` (MIT · © 2026 morluto), rewri
 | Section | |
 |---|---|
 | [1 · Authorization record](#1--authorization-record) | [2 · Evidence ledger](#2--evidence-ledger) |
-| [3 · Unknowns](#3--unknowns) | [4 · เทียบ 2 รุ่นหรือ 2 ไฟล์](#4--เทียบ-2-รุ่นหรือ-2-ไฟล์) |
+| [3 · Unknowns](#3--unknowns) | [4 · Compare 2 versions or 2 files](#4--compare-2-versions-or-2-files) |
 | [5 · Large multi-question jobs](#5--large-multi-question-jobs) | [6 · Check what was rebuilt](#6--check-what-was-rebuilt) |
 
 ## 1 · Authorization record
@@ -1481,7 +1481,7 @@ The evidence table has 1 row per thing seen · keep long output in a side file a
 - Record every constant or design choice that is seen but cannot be explained (odd numbers · a version field with only one value seen).
 - Close an item only with evidence actually seen, never because it can be guessed.
 
-## 4 · เทียบ 2 รุ่นหรือ 2 ไฟล์
+## 4 · Compare 2 versions or 2 files
 
 Look at both sides completely before saying "same", "added" or "missing". Otherwise it is an unknown.
 
@@ -1607,7 +1607,7 @@ python -I scripts/sourcemap_list.py _to_delete/re/<ชื่อ>/app --extract _
 
 ## 5 · Compare 2 versions
 
-- Extract each version once, then compare the file lists and SHA-256 (see [evidence-ledger](evidence-ledger.md#4--เทียบ-2-รุ่นหรือ-2-ไฟล์)).
+- Extract each version once, then compare the file lists and SHA-256 (see [evidence-ledger](evidence-ledger.md#4--compare-2-versions-or-2-files)).
 - Say "added" or "missing" only after you have checked the other side in full.
 - A value computed at run time stays unknown until you see it at run time (ask first, following [runtime-observation](runtime-observation.md)).
 

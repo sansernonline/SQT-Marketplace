@@ -2,7 +2,7 @@
 
 Template for the agent `project-manager` · moved from the agent file (2026-10-14) · the short status table at the end of a job is in the SKILL.md of `superuser/status-report`, while this file holds the project plan and the weekly report for stakeholders
 
-**สารบัญ:**
+**Contents:**
 
 - [Standard Output: Polished Project Plan](#standard-output-polished-project-plan)
 - [Standard Output: Polished Status Report](#standard-output-polished-status-report)

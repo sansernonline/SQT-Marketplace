@@ -44,7 +44,7 @@ Each role file is `references/agent-<role>.md`. A domain agent loads this skill,
 
 > เดิมคือ agent `actuarial-engineer` ใน plugin `software-development-insurtech` แล้วถูกรวมเข้า agent `insurance-analyst` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -305,7 +305,7 @@ for scenario_name, shocks in scenarios.items():
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `blockchain-architect` ใน plugin `software-development-web3` แล้วรวมเข้า agent `blockchain-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -579,7 +579,7 @@ For EVM L1-L2: use the native bridge for the canonical token and accept slower w
 
 > เดิมคือ agent `claims-processing-specialist` ใน plugin `software-development-insurtech` แล้วถูกรวมเข้า agent `insurance-engineer` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -852,7 +852,7 @@ async function adjustReserve(claim, category, newAmount, rationale) {
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `contract-analyzer` ใน plugin `software-development-legaltech` แล้วรวมเข้า agent `legaltech-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -1098,7 +1098,7 @@ async def review_with_consent(contract, user):
 
 > เดิมคือ agent `cro-specialist` ใน plugin `software-development-ecommerce` แล้วรวมเข้า agent `growth-specialist` ใน v2.0.0 ไฟล์นี้คือคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -1475,7 +1475,7 @@ expected_lift = trace.posterior['diff'].mean()
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `customer-success-engineer` ใน plugin `software-development-saas-b2b` แล้วรวมเข้า agent `growth-specialist` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -1693,7 +1693,7 @@ flowchart LR
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `defi-engineer` ใน plugin `software-development-web3` แล้วตั้งแต่ v2.0.0 ย้ายมารวมใน agent `blockchain-engineer`
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -1922,7 +1922,7 @@ contract Emergency {
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `document-automation-engineer` ใน plugin `software-development-legaltech` แล้วรวมเข้า agent `legaltech-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -2245,7 +2245,7 @@ return { document: newlyGenerated, changes_from_last: diff };
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `e-signature-specialist` ใน plugin `software-development-legaltech` แล้วรวมเข้า agent `legaltech-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -2536,7 +2536,7 @@ app.post('/webhook/docusign', verifyDocusignSignature, async (req) => {
 
 > เดิมคือ agent `ecommerce-engineer` ใน plugin `software-development-ecommerce` แล้วรวมเข้า agent `ecommerce-engineer` ใน v2.0.0 ไฟล์นี้คือคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -2883,7 +2883,7 @@ async function updateProduct(slug: string, updates: any) {
 
 > เดิมคือ agent `edge-architect` ใน plugin `software-development-iot` แล้วถูกรวมเข้า agent `iot-engineer` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -3067,7 +3067,7 @@ async function reconcile() {
 
 > เดิมคือ agent `fhir-specialist` ใน plugin `software-development-healthcare` แล้วถูกรวมเข้า agent `healthcare-engineer` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -3368,7 +3368,7 @@ GET <content-location-url>
 
 Role guide for the agent `fintech-compliance-officer` · PCI-DSS details (SAQ, levels, controls) are in [`pci-dss-compliance.md`](pci-dss-compliance.md) · KYC/AML is in [`kyc-aml-patterns.md`](kyc-aml-patterns.md)
 
-**สารบัญ:**
+**Contents:**
 
 - [Regulatory Framework Map](#regulatory-framework-map)
 - [Standard Outputs](#standard-outputs)
@@ -3541,7 +3541,7 @@ Role guide for the agent `fintech-compliance-officer` · PCI-DSS details (SAQ, l
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `fintech-engineer` ใน plugin `software-development-fintech` และรวมเข้า agent `fintech-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -3782,7 +3782,7 @@ interface AuditEvent {
 
 > เดิมคือ agent `firmware-engineer` ใน plugin `software-development-iot` แล้วถูกรวมเข้า agent `iot-engineer` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -3966,7 +3966,7 @@ extern const i2c_driver_t esp32_i2c;
 
 > เดิมคือ agent `healthcare-engineer` ใน plugin `software-development-healthcare` แล้วถูกรวมเข้า agent `healthcare-engineer` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -4218,7 +4218,7 @@ The bedside side (all 5 rights: patient, drug, dose, route, time) is in [`clinic
 
 Role guide for the agent `hipaa-officer` · all 3 safeguard groups · choosing a vendor that signs a BAA · breach notification criteria are in [`hipaa-compliance.md`](hipaa-compliance.md)
 
-**สารบัญ:**
+**Contents:**
 
 - [HIPAA Rule Map](#hipaa-rule-map)
 - [Patient Rights (Privacy Rule)](#patient-rights-privacy-rule)
@@ -4384,7 +4384,7 @@ Use `design-gate/polished-document-style` skill to produce:
 
 Role guide for the agent `insurance-compliance-officer` · the full details of SERFF · RBC · Solvency II · OIC · examinations are in [`insurance-compliance.md`](insurance-compliance.md) · the figures and the number of states come from the model's knowledge and have not been checked against official sources (รอยืนยัน, awaiting confirmation)
 
-**สารบัญ:**
+**Contents:**
 
 - [Regulatory Frameworks](#regulatory-frameworks)
 - [Product + Rate Filings (US)](#product--rate-filings-us)
@@ -4597,7 +4597,7 @@ Ongoing monitoring
 
 > เดิมคือ agent `insurance-engineer` ใน plugin `software-development-insurtech` แล้วถูกรวมเข้า agent `insurance-engineer` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -4892,7 +4892,7 @@ async function processRenewals(daysAhead: number = 60) {
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `integration-engineer` ใน plugin `software-development-saas-b2b` แล้วรวมเข้า agent `solution-architect` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -5066,7 +5066,7 @@ try {
 
 > เดิมคือ agent `inventory-specialist` ใน plugin `software-development-ecommerce` แล้วรวมเข้า agent `ecommerce-engineer` ใน v2.0.0 ไฟล์นี้คือคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -5408,7 +5408,7 @@ stateDiagram-v2
 
 > เดิมคือ agent `iot-engineer` ใน plugin `software-development-iot` แล้วถูกรวมเข้า agent `iot-engineer` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -5602,7 +5602,7 @@ NEVER:
 
 Role guide for the agent `legal-compliance-officer` · for the full PDPA (legal bases · consent · rights · breach notice within 72 hours) use the skill `pdpa-compliance` · document retention periods differ by country, so check the real law before use (รอยืนยัน, awaiting confirmation)
 
-**สารบัญ:**
+**Contents:**
 
 - [Privacy Regulations Overview](#privacy-regulations-overview)
 - [Records Retention](#records-retention)
@@ -5800,7 +5800,7 @@ Use polished doc style:
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `legaltech-engineer` ใน plugin `software-development-legaltech` แล้วรวมเข้า agent `legaltech-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -6054,7 +6054,7 @@ async function checkRetention() {
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `mqtt-specialist` ใน plugin `software-development-iot` แล้วรวมเข้า agent `iot-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -6298,7 +6298,7 @@ Key metrics:
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `payment-integration` ใน plugin `software-development-fintech` และรวมเข้า agent `fintech-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -6510,7 +6510,7 @@ Daily job:
 
 Role guide for the `quant-analyst` agent · the code is an example; check it against real data before use
 
-**สารบัญ:**
+**Contents:**
 
 - [Common Models](#common-models)
 - [Backtesting Discipline](#backtesting-discipline)
@@ -6705,7 +6705,7 @@ Predict probability of loan default within 12 months.
 
 Role guide for the agent `recommendation-engineer` · in-store placements · email · A/B test are in [`recommendation-systems.md`](recommendation-systems.md)
 
-**สารบัญ:**
+**Contents:**
 
 - [Recommendation Strategies](#recommendation-strategies)
 - [Content-Based Filtering](#content-based-filtering)
@@ -6903,7 +6903,7 @@ Maximal Marginal Relevance (MMR) code → [`recommendation-systems.md` → Diver
 
 Role guide for the agent `revops-analyst` · tool choices and dunning are used together with [`subscription-billing.md`](subscription-billing.md)
 
-**สารบัญ:**
+**Contents:**
 
 - [Pricing Models](#pricing-models)
 - [Billing Systems (2026)](#billing-systems-2026)
@@ -7095,7 +7095,7 @@ Recommendation:
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `saas-architect` ใน plugin `software-development-saas-b2b` แล้วรวมเข้า agent `solution-architect` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -7361,7 +7361,7 @@ log.info('Order created', {
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `smart-contract-developer` ใน plugin `software-development-web3` แล้วตั้งแต่ v2.0.0 ย้ายมารวมใน agent `blockchain-engineer`
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -7638,7 +7638,7 @@ Common auditors (2026):
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `tokenomics-designer` ใน plugin `software-development-web3` แล้วตั้งแต่ v2.0.0 ย้ายมารวมใน agent `blockchain-engineer`
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -7967,7 +7967,7 @@ Alternative: token grants to original holders
 
 > เดิมคือ agent `underwriting-analyst` ใน plugin `software-development-insurtech` แล้วถูกรวมเข้า agent `insurance-analyst` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -8241,7 +8241,7 @@ if decision == 'decline' and used_consumer_report:
 
 > เดิมชื่อ checkout-optimization (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-ecommerce` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [The Numbers (Why It Matters)](#the-numbers-why-it-matters)
@@ -8574,7 +8574,7 @@ Funnel by:
 
 > เดิมชื่อ claims-workflow-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-insurtech` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Claim Lifecycle](#claim-lifecycle)
@@ -8938,7 +8938,7 @@ const TOUCH_POINTS = [
 
 Guide for the `clinical-data-analyst` agent · every SQL query is an example; adapt table names and codes to the real system
 
-**สารบัญ:**
+**Contents:**
 
 - [Common Clinical Analyses](#common-clinical-analyses)
 - [Clinical Codes](#clinical-codes)
@@ -9194,7 +9194,7 @@ What is X for population Y during period Z?
 
 > เดิมชื่อ clinical-workflows (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-healthcare` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Clinical Software Principles](#clinical-software-principles)
@@ -9554,7 +9554,7 @@ interface PlannedActivity {
 
 > เดิมชื่อ contract-parsing-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-legaltech` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Document → Structure Pipeline](#document--structure-pipeline)
@@ -9813,7 +9813,7 @@ def extract_money(text):
 
 ## Risk Pattern Detection
 
-Start from a fixed clause list so every contract gets the same 10 checks, then flag each one (แนวคิดจาก borghei contract-review (เขียนใหม่)):
+Start from a fixed clause list so every contract gets the same 10 checks, then flag each one (idea from borghei contract-review (rewritten)):
 
 | # | Clause | RED (block) | YELLOW (negotiate) | GREEN |
 |---|---|---|---|---|
@@ -9935,7 +9935,7 @@ class ParsedContract:
 
 > เดิมเป็น skill `defi-patterns` ใน plugin `software-development-web3` · ตั้งแต่ v2.0.0 ย้ายมารวมใน `domain-systems`
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [AMM Patterns](#amm-patterns)
@@ -10435,7 +10435,7 @@ The compliance officer should:
 
 > เดิมชื่อ device-fleet-management (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-iot` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Device Lifecycle](#device-lifecycle)
@@ -10770,7 +10770,7 @@ Stagger to avoid thundering herd
 
 > เดิมเป็น skill `document-automation-patterns` ใน plugin `software-development-legaltech` แล้วรวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Template Language Choice](#template-language-choice)
@@ -11158,7 +11158,7 @@ System:
 
 > เดิมชื่อ e-signature-compliance (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-legaltech` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Signature Levels](#signature-levels)
@@ -11461,16 +11461,16 @@ Online shops — checkout and conversion · multi-warehouse stock · product rec
 
 **Open only the files that match the job.** Do not read them all. Each file is the full guide to its topic.
 
-## หัวข้อ
+## Topics
 
-| ใช้เมื่อ | อ่าน |
+| Use when | Read |
 |---|---|
 | designing or improving a checkout flow — form design, guest vs login, payment methods, mobile patterns, trust signals, cutting friction (based on Baymard research and industry benchmarks) | [`checkout-optimization.md`](checkout-optimization.md) |
 | building inventory systems — stock levels, reservations, multi-warehouse, safety stock, replenishment, demand forecasting, marketplace sync. Proven patterns that stop overselling and stockouts | [`inventory-management.md`](inventory-management.md) |
 | building product recommendations — "you may also like", "frequently bought together", personalized homepage, cart upsells, personalized email. Covers picking candidates, ranking, diversity and serving | [`recommendation-systems.md`](recommendation-systems.md) |
 | connecting to Thai marketplaces — Shopee, Lazada, TikTok Shop, LINE SHOPPING and LINE Pay: partner sign-up, request signing, order · stock · shipping endpoints, webhooks, rate limits, sandbox, and the back-office SaaS Thai sellers use instead | [`thai-marketplace-apis.md`](thai-marketplace-apis.md) |
 
-## คู่มือบทบาท
+## Role guides
 
 An agent called in for this area opens its own role file before starting.
 
@@ -11481,7 +11481,7 @@ An agent called in for this area opens its own role file before starting.
 | designing inventory management — stock control, multi-warehouse fulfillment, demand forecasting, replenishment, allocation across channels, or reducing oversells and stockouts | [`agent-inventory-specialist.md`](agent-inventory-specialist.md) | `ecommerce-engineer` |
 | building recommendation systems — collaborative, content-based, two-tower and hybrid models, cold start, two-stage serving, offline and online evaluation, diversity | [`agent-recommendation-engineer.md`](agent-recommendation-engineer.md) | `recommendation-engineer` |
 
-## โหมดออกแบบ (เรียกเป็นคำสั่ง)
+## Modes (run as a command)
 
 `/software-development:domain-systems <checkout-audit | recommendation-design> <details>`
 
@@ -11492,14 +11492,14 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | `checkout-audit` | Audit and optimize checkout flow using growth-specialist agent. Identifies friction points and produces test backlog. |
 | `recommendation-design` | Design recommendation system for e-commerce using recommendation-engineer agent. Covers algorithm selection, serving architecture, evaluation. |
 
-ขั้นตอนเต็มของแต่ละโหมด → [references/design-modes.md](ecommerce-patterns/design-modes.md)
+Full steps for each mode → [references/design-modes.md](ecommerce-patterns/design-modes.md)
 
 
 ## reference: edge-computing-architecture.md
 
 > เดิมชื่อ edge-computing-architecture (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-iot` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Edge Tier Decision](#edge-tier-decision)
@@ -11820,7 +11820,7 @@ Break-even depends on:
 
 > เดิมชื่อ enterprise-integration (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-saas-b2b` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [SSO Implementation](#sso-implementation)
@@ -12200,7 +12200,7 @@ class SalesforceClient {
 
 > เดิมชื่อ fhir-implementation (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-healthcare` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [FHIR Quick Reference](#fhir-quick-reference)
@@ -12574,16 +12574,16 @@ Systems that money flows through — payment gateway · KYC/AML · PCI-DSS · fi
 
 **Open only the files that match the job.** Do not read every file, because each file is already the full guide to its topic.
 
-## หัวข้อ
+## Topics
 
-| ใช้เมื่อ | อ่าน |
+| Use when | Read |
 |---|---|
 | integrating with payment gateways (Stripe, Adyen, Omise, 2C2P, PromptPay), implementing checkout flows, handling 3D Secure / SCA, managing payment retries, or building robust webhook processing | [`payment-gateway-integration.md`](payment-gateway-integration.md) |
 | Build the PromptPay QR (EMVCo) payload for the payment page | `e-commerce:shop-books` |
 | implementing customer identification (KYC), anti-money laundering (AML) controls, sanctions screening, PEP checks, transaction monitoring, or suspicious activity reporting. Covers risk-based approach, vendor integration, and ongoing monitoring | [`kyc-aml-patterns.md`](kyc-aml-patterns.md) |
 | handling card data, reducing PCI scope, selecting SAQ type, designing CDE (Cardholder Data Environment), preparing for PCI assessment, or implementing PCI-DSS v4 controls. Provides concrete guidance on the 12 requirements with implementation patterns | [`pci-dss-compliance.md`](pci-dss-compliance.md) |
 
-## คู่มือบทบาท
+## Role guides
 
 An agent called in for this area opens its own role file before starting work · read the table of contents first, then read only the sections the job uses
 
@@ -12594,7 +12594,7 @@ An agent called in for this area opens its own role file before starting work ·
 | financial regulation work — regulation map by region, applicability matrix, control mapping, audit readiness report, regulatory review and incident notification workflows | [`agent-fintech-compliance-officer.md`](agent-fintech-compliance-officer.md) | `fintech-compliance-officer` |
 | quantitative finance — credit scoring, VaR, fraud anomaly models, backtesting, model documentation card and backtest report | [`agent-quant-analyst.md`](agent-quant-analyst.md) | `quant-analyst` |
 
-## โหมดออกแบบ (เรียกเป็นคำสั่ง)
+## Modes (run as a command)
 
 `/software-development:domain-systems <transaction-flow-design | pci-audit> <details>`
 
@@ -12605,7 +12605,7 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | `transaction-flow-design` | Design end-to-end financial transaction flow using fintech-engineer agent. Covers idempotency, state machine, audit, reconciliation. |
 | `pci-audit` | Run a PCI-DSS readiness audit using fintech-compliance-officer agent. Identifies scope, gaps, and produces remediation plan. |
 
-ขั้นตอนเต็มของแต่ละโหมด → [references/design-modes.md](design-modes.md)
+Full steps for each mode → [references/design-modes.md](design-modes.md)
 
 
 ## reference: healthcare-systems.md
@@ -12617,16 +12617,16 @@ Software that touches patient data — clinical workflow · FHIR · HIPAA · cli
 
 **Open only the files that match the job.** Do not read them all, because each file is the full guide to its topic.
 
-## หัวข้อ
+## Topics
 
-| ใช้เมื่อ | อ่าน |
+| Use when | Read |
 |---|---|
 | designing clinical software workflows — order entry, medication management, clinical decision support, care plans, patient handoffs. Bridges clinical processes and software design | [`clinical-workflows.md`](clinical-workflows.md) |
 | implementing FHIR R4/R5 — choosing resources, designing profiles, building FHIR APIs, integrating with EHRs via SMART on FHIR, validating resources, or mapping legacy data to FHIR. Concrete patterns and gotchas | [`fhir-implementation.md`](fhir-implementation.md) |
 | project in Thailand / Thai patients — health data is sensitive personal data under the Personal Data Protection Act (PDPA) of Thailand: explicit consent, breach notice to the regulator within 72 hours. HIPAA is US-only; use it only when the project also serves the US | skill `pdpa-compliance` |
 | implementing HIPAA Security Rule safeguards (administrative, physical, technical), conducting risk assessments, preparing for OCR audits, designing BAA workflows, or evaluating cloud services for PHI workloads. Provides concrete engineering patterns | [`hipaa-compliance.md`](hipaa-compliance.md) |
 
-## คู่มือบทบาท
+## Role guides
 
 An agent called to work in this area opens its own role file before starting · read the table of contents first, then read only the sections the job uses
 
@@ -12637,11 +12637,11 @@ An agent called to work in this area opens its own role file before starting · 
 | analysing clinical data — cohorts, readmission and mortality rates, HEDIS/CMS measures, risk adjustment, small-cell suppression, clinical analysis reports | [`clinical-analytics.md`](clinical-analytics.md) | `clinical-data-analyst` |
 | HIPAA compliance work — rule map, patient rights, BAAs, breach response workflow, de-identification gotchas, risk analysis report | [`agent-hipaa-officer.md`](agent-hipaa-officer.md) | `hipaa-officer` |
 
-## อ้างอิงภายนอก
+## External references
 
 - anthropics/healthcare `fhir-developer` (github.com/anthropics/healthcare) — real validation code and value sets · ToS: link only, do not copy
 
-## โหมดออกแบบ (เรียกเป็นคำสั่ง)
+## Modes (run as a command)
 
 `/software-development:domain-systems <fhir-design | hipaa-audit> <details>`
 
@@ -12652,14 +12652,14 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | `fhir-design` | Design a Fast Healthcare Interoperability Resources (FHIR) API for healthcare interoperability using healthcare-engineer agent. Selects resources, defines profiles, designs SMART on FHIR flow. |
 | `hipaa-audit` | Run a Health Insurance Portability and Accountability Act (HIPAA) readiness audit using hipaa-officer agent. Covers all 3 safeguard categories and produces remediation roadmap. For a Thai project it also covers the Personal Data Protection Act (PDPA). |
 
-ขั้นตอนเต็มของแต่ละโหมด → [references/design-modes.md](healthcare-systems/design-modes.md)
+Full steps for each mode → [references/design-modes.md](healthcare-systems/design-modes.md)
 
 
 ## reference: hipaa-compliance.md
 
 > เดิมชื่อ hipaa-compliance (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-healthcare` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Three Safeguard Categories (Security Rule)](#three-safeguard-categories-security-rule)
@@ -13032,7 +13032,7 @@ raise Exception(f"Invalid SSN for patient {patient_id}")
 
 > เดิมชื่อ insurance-compliance (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-insurtech` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Regulatory Landscape Overview](#regulatory-landscape-overview)
@@ -13443,15 +13443,15 @@ Insurance software — policies · claims · underwriting · actuarial maths · 
 
 **Open only the files that match the job.** Do not read them all, because each file is the full guide to its topic.
 
-## หัวข้อ
+## Topics
 
-| ใช้เมื่อ | อ่าน |
+| Use when | Read |
 |---|---|
 | implementing claims processing — FNOL flows, triage logic, reserves management, fraud detection, settlement calculation, subrogation, repair network integration | [`claims-workflow-patterns.md`](claims-workflow-patterns.md) |
 | building underwriting models — risk scoring, rating algorithms, GLM/GBM pricing, eligibility logic, fairness testing, regulatory documentation | [`underwriting-models.md`](underwriting-models.md) |
 | navigating insurance regulatory requirements — US state filings (SERFF), Solvency II (EU), market conduct, NAIC model laws, country-specific (TH OIC, etc.), data privacy in insurance context | [`insurance-compliance.md`](insurance-compliance.md) |
 
-## คู่มือบทบาท
+## Role guides
 
 An agent called in for this area opens its own role file before starting · read the table of contents first, then read only the sections the job uses
 
@@ -13463,7 +13463,7 @@ An agent called in for this area opens its own role file before starting · read
 | building underwriting systems — risk assessment, rating models, eligibility rules, data enrichment from external sources, automated decisioning, manual review queues | [`agent-underwriting-analyst.md`](agent-underwriting-analyst.md) | `insurance-analyst` |
 | insurance regulatory compliance — US state filings, Solvency II, Thailand OIC, market conduct, insurance privacy, solvency and regulatory reporting | [`agent-insurance-compliance-officer.md`](agent-insurance-compliance-officer.md) | `insurance-compliance-officer` |
 
-## โหมดออกแบบ (เรียกเป็นคำสั่ง)
+## Modes (run as a command)
 
 `/software-development:domain-systems <claims-flow-design | underwriting-model-design> <details>`
 
@@ -13474,14 +13474,14 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | `claims-flow-design` | Design claims processing flow using insurance-engineer agent. |
 | `underwriting-model-design` | Design an underwriting model using the insurance-analyst agent. |
 
-ขั้นตอนเต็มของแต่ละโหมด → [references/design-modes.md](insurance-systems/design-modes.md)
+Full steps for each mode → [references/design-modes.md](insurance-systems/design-modes.md)
 
 
 ## reference: inventory-management.md
 
 > เดิมชื่อ inventory-management (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-ecommerce` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Core Stock Concepts](#core-stock-concepts)
@@ -13953,15 +13953,15 @@ Internet-connected device systems: managing many devices · processing at the ed
 
 **Open only the files that match the job.** Do not read them all, because each file is already the full guide to its topic.
 
-## หัวข้อ
+## Topics
 
-| ใช้เมื่อ | อ่าน |
+| Use when | Read |
 |---|---|
 | managing fleets of IoT devices — provisioning, monitoring, configuration, OTA updates, decommissioning. Patterns for hundreds to millions of devices | [`device-fleet-management.md`](device-fleet-management.md) |
 | designing edge computing systems — deciding device/edge/cloud placement, edge runtime selection, edge ML inference, offline-first design, sync patterns | [`edge-computing-architecture.md`](edge-computing-architecture.md) |
 | implementing MQTT clients/brokers, designing topic structures, choosing QoS levels, implementing retained messages, will/testament, or MQTT 5 features. Concrete patterns for production systems | [`mqtt-protocol-patterns.md`](mqtt-protocol-patterns.md) |
 
-## คู่มือบทบาท
+## Role guides
 
 An agent called in for this area opens its own role file before starting work · read the table of contents first, then read only the sections the job uses
 
@@ -13972,7 +13972,7 @@ An agent called in for this area opens its own role file before starting work ·
 | developing embedded firmware — bare metal, RTOS (FreeRTOS, Zephyr), microcontroller programming (ARM Cortex, ESP32, RISC-V), low-power design, or peripheral integration | [`agent-firmware-engineer.md`](agent-firmware-engineer.md) | `iot-engineer` |
 | designing MQTT topology, configuring brokers (EMQX, HiveMQ, Mosquitto, AWS IoT Core), designing topic structures, implementing pub/sub patterns, or scaling MQTT to millions of devices | [`agent-mqtt-specialist.md`](agent-mqtt-specialist.md) | `iot-engineer` |
 
-## โหมดออกแบบ (เรียกเป็นคำสั่ง)
+## Modes (run as a command)
 
 `/software-development:domain-systems <iot-architecture | device-fleet-design> <details>`
 
@@ -13983,14 +13983,14 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | `iot-architecture` | Design IoT system architecture using the iot-engineer agent. Covers connectivity, data flow, edge tier. |
 | `device-fleet-design` | Design device fleet management — provisioning, OTA, monitoring, config. Uses iot-engineer agent. |
 
-ขั้นตอนเต็มของแต่ละโหมด → [references/design-modes.md](iot-systems/design-modes.md)
+Full steps for each mode → [references/design-modes.md](iot-systems/design-modes.md)
 
 
 ## reference: kyc-aml-patterns.md
 
 > เดิมชื่อ kyc-aml-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-fintech` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [The 5 Pillars of AML Program](#the-5-pillars-of-aml-program)
@@ -14304,15 +14304,15 @@ Legal document software — reading contracts · automatic document generation �
 
 **Open only the files that match the job.** Do not read them all, because each file is the full guide to its topic.
 
-## หัวข้อ
+## Topics
 
-| ใช้เมื่อ | อ่าน |
+| Use when | Read |
 |---|---|
 | extracting structure and clauses from contracts with NLP and ML. Patterns for clause identification, party extraction, date parsing, value extraction, and LLM-assisted analysis | [`contract-parsing-patterns.md`](contract-parsing-patterns.md) |
 | building document automation — template languages, variable systems, conditional logic, intake forms, multi-format output (DOCX, PDF, HTML) | [`document-automation-patterns.md`](document-automation-patterns.md) |
 | implementing electronic signatures with legal compliance — eIDAS, ESIGN, UETA, country-specific frameworks, signature levels (SES/AES/QES), authentication requirements | [`e-signature-compliance.md`](e-signature-compliance.md) |
 
-## คู่มือบทบาท
+## Role guides
 
 An agent called in for this area opens its own role file before starting.
 
@@ -14324,11 +14324,11 @@ An agent called in for this area opens its own role file before starting.
 | building e-signature platforms, integrating DocuSign/Adobe Acrobat Sign, designing signing workflows, ensuring legal validity (eIDAS, ESIGN, local laws), or handling authentication for signing | [`agent-e-signature-specialist.md`](agent-e-signature-specialist.md) | `legaltech-engineer` |
 | legal-tech regulatory compliance — privacy regimes, records retention and legal hold, e-discovery, bar rules, data residency, cross-border transfers, compliance audit | [`agent-legal-compliance-officer.md`](agent-legal-compliance-officer.md) | `legal-compliance-officer` |
 
-## agent ของสายนี้
+## Agents for this area
 
 `legaltech-engineer` · `legal-compliance-officer`
 
-## โหมดออกแบบ (เรียกเป็นคำสั่ง)
+## Modes (run as a command)
 
 `/software-development:domain-systems <contract-analysis-design | esignature-audit> <details>`
 
@@ -14339,14 +14339,14 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | `contract-analysis-design` | Design contract analysis system using legaltech-engineer agent. |
 | `esignature-audit` | Audit e-signature system compliance using legaltech-engineer agent. |
 
-ขั้นตอนเต็มของแต่ละโหมด → [references/design-modes.md](legal-document-systems/design-modes.md)
+Full steps for each mode → [references/design-modes.md](legal-document-systems/design-modes.md)
 
 
 ## reference: mqtt-protocol-patterns.md
 
 > เดิมชื่อ mqtt-protocol-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-iot` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [MQTT Version Selection](#mqtt-version-selection)
@@ -14698,7 +14698,7 @@ Wrong: Many overlapping subscriptions:
 
 > Formerly named multi-tenancy-patterns (no longer a separate skill; the content is in this file) in plugin `software-development-saas-b2b` — merged into `domain-systems` in v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Tenancy Model Selection](#tenancy-model-selection)
@@ -15105,7 +15105,7 @@ async def offboard_tenant(tenant_id):
 
 > เดิมชื่อ payment-gateway-integration (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-fintech` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Gateway Selection (Detailed)](#gateway-selection-detailed)
@@ -15570,7 +15570,7 @@ async function executeRefund(refundRequestId: string) {
 
 > เดิมชื่อ pci-dss-compliance (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-fintech` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Scope Reduction First (Most Important)](#scope-reduction-first-most-important)
@@ -15862,7 +15862,7 @@ Before QSA arrives:
 
 > เดิมชื่อ recommendation-systems (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-ecommerce` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [E-commerce Recommendation Surfaces](#e-commerce-recommendation-surfaces)
@@ -16177,15 +16177,15 @@ Enterprise-sold SaaS: multi-tenant · SSO/SCIM · monthly billing · customer on
 
 **Open only the files that match the task.** Do not read them all, because each file is a full guide to its topic.
 
-## หัวข้อ
+## Topics
 
-| ใช้เมื่อ | อ่าน |
+| Use when | Read |
 |---|---|
 | implementing multi-tenancy in SaaS — row-level isolation, schema-per-tenant, DB-per-tenant, tenant context propagation, noisy neighbor mitigation. Concrete implementation patterns | [`multi-tenancy-patterns.md`](multi-tenancy-patterns.md) |
 | integrating with enterprise systems — SSO (SAML/OIDC), SCIM provisioning, webhooks, iPaaS (Zapier, Workato), API client design, or building robust integration platforms | [`enterprise-integration.md`](enterprise-integration.md) |
 | implementing subscription billing — Stripe Billing/Chargebee setup, usage metering, dunning, revenue recognition, multi-currency, proration. Covers production patterns for B2B SaaS | [`subscription-billing.md`](subscription-billing.md) |
 
-## คู่มือบทบาท
+## Role guides
 
 An agent called to work in this area opens its own role file before starting.
 
@@ -16196,7 +16196,7 @@ An agent called to work in this area opens its own role file before starting.
 | building enterprise integrations — SSO (SAML/OIDC), SCIM provisioning, webhooks, API clients, ETL connectors, or any system-to-system integration in B2B SaaS context | [`agent-integration-engineer.md`](agent-integration-engineer.md) | `solution-architect` |
 | designing subscription billing, pricing tiers, usage metering, revenue recognition and SaaS revenue metrics (MRR, ARR, NRR, churn) | [`agent-revops-analyst.md`](agent-revops-analyst.md) | `revops-analyst` |
 
-## โหมดออกแบบ (เรียกเป็นคำสั่ง)
+## Modes (run as a command)
 
 `/software-development:domain-systems <saas-architecture-review | integration-design> <details>`
 
@@ -16207,14 +16207,14 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | `saas-architecture-review` | Review B2B SaaS architecture using solution-architect agent. Covers multi-tenancy, isolation, scaling. |
 | `integration-design` | Design enterprise integration using solution-architect agent. Covers single sign-on (SSO), System for Cross-domain Identity Management (SCIM), webhooks, application programming interface (API) client. |
 
-ขั้นตอนเต็มของแต่ละโหมด → [references/design-modes.md](saas-platform/design-modes.md)
+Full steps for each mode → [references/design-modes.md](saas-platform/design-modes.md)
 
 
 ## reference: smart-contract-testing.md
 
 > เดิมเป็น skill `smart-contract-testing` ใน plugin `software-development-web3` · ตั้งแต่ v2.0.0 ย้ายมารวมใน `domain-systems`
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Testing Tools (2026)](#testing-tools-2026)
@@ -16573,7 +16573,7 @@ The full steps of each mode → [references/design-modes.md](smart-contracts/des
 
 > เดิมเป็น skill `solidity-security` ใน plugin `software-development-web3` · ตั้งแต่ v2.0.0 ย้ายมารวมใน `domain-systems`
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Top Vulnerabilities (2026)](#top-vulnerabilities-2026)
@@ -16887,7 +16887,7 @@ Severity Low:
 
 > เดิมชื่อ subscription-billing (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-saas-b2b` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Choose Tool, Don't Build](#choose-tool-dont-build)
@@ -17336,7 +17336,7 @@ Abbreviations: Application Programming Interface (API) · Independent Software V
 
 > เดิมชื่อ underwriting-models (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-insurtech` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Modeling Approaches](#modeling-approaches)

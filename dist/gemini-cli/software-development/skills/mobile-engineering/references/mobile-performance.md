@@ -1,8 +1,8 @@
 > เดิมชื่อ mobile-performance (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-mobile` — รวมเข้า `mobile-engineering` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
-- [ใช้เมื่อ](#ใช้เมื่อ)
+- [When to use](#when-to-use)
 - [Critical Performance Metrics](#critical-performance-metrics)
 - [Launch Time Optimization](#launch-time-optimization)
 - [Frame Rate](#frame-rate)
@@ -15,7 +15,7 @@
 
 # Mobile Performance Patterns
 
-## ใช้เมื่อ
+## When to use
 
 - Profiling a slow app
 - Optimizing launch time
@@ -156,7 +156,7 @@ fun ProductList(products: List<Product>) {
 - Android: LeakCanary, Profiler
 - iOS: Instruments (Allocations, Leaks)
 - Flutter: DevTools memory profiler
-- React Native (RN): React Native DevTools (แทน Flipper ที่ถูกถอดจาก template ตั้งแต่ 0.74)
+- React Native (RN): React Native DevTools (replaces Flipper, which was removed from the template since 0.74)
 
 ### Image Optimization
 

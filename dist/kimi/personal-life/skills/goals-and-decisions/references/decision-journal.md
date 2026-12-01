@@ -72,8 +72,7 @@ A full dated entry with its revisit and verdict: [references/scoring-example.md]
 
 Related: `weekly-review` (surfaces revisit dates) · `goal-and-habit.md`.
 
-## เรียกเป็นคำสั่ง
-
+## Run as a command
 `/personal-life:goals-and-decisions <the decision, in one sentence>`
 
 Run the `goals-and-decisions` skill for: **the user's request**

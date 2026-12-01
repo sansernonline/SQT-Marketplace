@@ -2,7 +2,7 @@
 
 Section 1 deadlines:
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.thansettakij.com/technology/660448 · https://muic.mahidol.ac.th/th/news/siththikaarekhaathuengkh-muulswnbukhkhl-right-to-access-maatraa-30 · official text: https://www.pdpc.or.th
+Last checked 2026-10-06 · Sources: https://www.thansettakij.com/technology/660448 · https://muic.mahidol.ac.th/th/news/siththikaarekhaathuengkh-muulswnbukhkhl-right-to-access-maatraa-30 · official text: https://www.pdpc.or.th
 
 Section C (data-subject request) flow:
 

@@ -19,9 +19,9 @@ Department of Consular Affairs list, July 2026 — 35 destinations. Recheck befo
 | 60 days | Cambodia (รอยืนยัน: some reports say 14 days under the bilateral deal, checked 2026-10-22), Samoa |
 | 30 days | China (mutual agreement since 1 Mar 2024; max 90 days in 180), Hong Kong, Macau, Indonesia, Malaysia, Singapore, Vietnam, Laos, Philippines, Maldives, Mongolia, Kazakhstan, Kyrgyz Republic, Tajikistan, Russia, Türkiye, Seychelles, South Africa, Timor-Leste |
 | 15 days | Japan — temporary, extended to 30 June 2027 |
-| 14 days | Brunei, Oman, Myanmar (airport entry only); Taiwan — trial extended 1 Aug 2026 to 31 Jul 2027, no extension of stay (announced by the Taipei Economic and Cultural Office in Thailand 17 Jul 2026; ตรวจล่าสุด 2026-10-14 · แหล่ง: https://www.nationthailand.com/news/general/40068763 · https://www.dailynews.co.th/news/6035608/ — official page not found, รอยืนยัน) |
+| 14 days | Brunei, Oman, Myanmar (airport entry only); Taiwan — trial extended 1 Aug 2026 to 31 Jul 2027, no extension of stay (announced by the Taipei Economic and Cultural Office in Thailand 17 Jul 2026; Last checked 2026-10-14 · Sources: https://www.nationthailand.com/news/general/40068763 · https://www.dailynews.co.th/news/6035608/ — official page not found, รอยืนยัน) |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.nationthailand.com/news/40068149 · https://www.nationthailand.com/news/40068390 · https://english.beijing.gov.cn/latest/lawsandpolicies/202403/t20240301_3578010.html
+Last checked 2026-10-06 · Sources: https://www.nationthailand.com/news/40068149 · https://www.nationthailand.com/news/40068390 · https://english.beijing.gov.cn/latest/lawsandpolicies/202403/t20240301_3578010.html
 
 If the country is not on the list, a visa is needed (Schengen countries, UK, US, Canada, Australia, New Zealand, India e-visa, etc.). Use the embassy or official e-visa site.
 
@@ -33,7 +33,7 @@ If the country is not on the list, a visa is needed (Schengen countries, UK, US,
 | TDAC — Thailand Digital Arrival Card | Non-Thai nationals entering Thailand (since 1 May 2025); Thai citizens exempt | tdac.immigration.go.th — free; fill before arrival |
 | Arrival cards abroad | Varies (Japan Visit Japan Web, Singapore SG Arrival Card, etc.) | Fill on the official site/app 1–3 days before |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.universalweather.com/blog/thailand-introduces-mandatory-digital-arrival-card-for-all-foreign-nationals-effective-may-1-2025/ · https://loyaltylobby.com/2026/01/02/south-korea-extends-k-eta-waiver-through-december-2026-for-select-nationals-of-22-countries/
+Last checked 2026-10-06 · Sources: https://www.universalweather.com/blog/thailand-introduces-mandatory-digital-arrival-card-for-all-foreign-nationals-effective-may-1-2025/ · https://loyaltylobby.com/2026/01/02/south-korea-extends-k-eta-waiver-through-december-2026-for-select-nationals-of-22-countries/
 
 ## Thai passport fees
 
@@ -44,7 +44,7 @@ If the country is not on the list, a visa is needed (Schengen countries, UK, US,
 
 Queue: qpassport.in.th. Adults: ID card + old passport. Standard delivery by post 2–5 working days; postage fee (รอยืนยัน).
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.thaipbs.or.th/news/content/302339 · https://www.thairath.co.th/lifestyle/life/2859846
+Last checked 2026-10-06 · Sources: https://www.thaipbs.or.th/news/content/302339 · https://www.thairath.co.th/lifestyle/life/2859846
 
 ## Travel insurance minimums
 
@@ -53,7 +53,7 @@ Queue: qpassport.in.th. Adults: ID card + old passport. Standard delivery by pos
 | Schengen visa | Medical incl. emergency treatment, hospitalisation and repatriation, minimum €30,000, valid in all Schengen states for the whole stay |
 | Others | Usually not required for entry but strongly advised — check medical limit, repatriation, pre-existing conditions, flight delay, baggage, adventure-sport exclusions |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.axa-schengen.com/en/schengen-travel-insurance/30000-euro-coverage (EU Regulation 810/2009)
+Last checked 2026-10-06 · Sources: https://www.axa-schengen.com/en/schengen-travel-insurance/30000-euro-coverage (EU Regulation 810/2009)
 
 ## Plugs and voltage
 
@@ -74,4 +74,4 @@ Thailand: A, B, C, O · 230 V · 50 Hz. Most phone/laptop chargers are 100–240
 | Switzerland | C, J | 230 V |
 | Australia | I | 230 V |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.worldstandards.eu/electricity/plug-voltage-by-country/
+Last checked 2026-10-06 · Sources: https://www.worldstandards.eu/electricity/plug-voltage-by-country/

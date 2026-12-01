@@ -10,7 +10,7 @@ Find out which channel bills the charge before cancelling. The statement descrip
 4. Free trial: cancel **at least 24 hours before the trial ends** or it renews
 5. Apple generally does not refund the unused part of a period. Access continues to the end of the paid period
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://support.apple.com/en-us/118428
+Last checked 2026-10-06 · Sources: https://support.apple.com/en-us/118428
 
 ## Google Play
 
@@ -19,7 +19,7 @@ Find out which channel bills the charge before cancelling. The statement descrip
 3. Uninstalling the app does **not** cancel the subscription
 4. You keep access for the time already paid
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://support.google.com/googleplay/answer/7018481
+Last checked 2026-10-06 · Sources: https://support.google.com/googleplay/answer/7018481
 
 ## Direct to the merchant (Netflix, Spotify and others)
 

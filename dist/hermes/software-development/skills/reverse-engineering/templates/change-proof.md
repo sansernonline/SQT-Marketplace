@@ -28,7 +28,7 @@
 
 ## 2. ชั้น build: เทียบของที่ build แล้ว
 
-ใช้วิธีในหัวข้อ "เทียบ 2 รุ่นหรือ 2 ไฟล์" ของ [evidence-ledger](../references/evidence-ledger.md) เช่น `compare_members.py` หรือรายการไฟล์ใน archive ทั้ง 2 รุ่น
+ใช้วิธีในหัวข้อ "Compare 2 versions or 2 files" ของ [evidence-ledger](../references/evidence-ledger.md#4--compare-2-versions-or-2-files) เช่น `compare_members.py` หรือรายการไฟล์ใน archive ทั้ง 2 รุ่น
 
 | เทียบอะไร | ผล | ตรงที่ตั้งใจไหม |
 |---|---|---|

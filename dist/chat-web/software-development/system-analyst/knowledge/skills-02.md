@@ -1413,7 +1413,7 @@ Shared material: the difference between FSD and SRS is in [`references/fsd-vs-sr
 
 Business Requirements Document (BRD) template, the version sent to stakeholders, for the agent `business-analyst` · format it following `design-gate/polished-document-style`
 
-**สารบัญ:**
+**Contents:**
 
 - [Standard Output: Polished BRD (Mode B)](#standard-output-polished-brd-mode-b) — template sections: Executive Summary · Business Objective · Stakeholders · Scope · Business Requirements · Business Rules · Assumptions & Constraints · Open Questions · Process Flow · Sign-off
 
@@ -2047,7 +2047,7 @@ Based on ISO/IEC/IEEE 29148. Sections: 1 Introduction · purpose · scope · def
 
 # Stakeholder document (Mode B) — style, diagrams, templates
 
-**สารบัญ:** Document Structure · Formatting Rules (hierarchy · markers · callouts · tables · badges) · Diagrams · Templates: Use Case · API Endpoint · Data Model
+**Contents:** Document Structure · Formatting Rules (hierarchy · markers · callouts · tables · badges) · Diagrams · Templates: Use Case · API Endpoint · Data Model
 
 Moved from the system-analyst agent. Read when writing a Mode B document. A Mode A use case follows `SKILL.md` §4 and [`worked-examples.md`](worked-examples.md); the templates below are the same content in reviewer-friendly form, never a different format.
 
@@ -2371,7 +2371,7 @@ Minimum figures:
 ## Bilingual documents
 
 - Choose 1 main language and put the other in brackets or a 2nd column; never switch back and forth.
-- First time a technical term appears, write Thai (full English name: abbreviation), for example ปัญญาประดิษฐ์ (Artificial Intelligence: AI), per the rule "เอกสารภาษาไทย" in `human-writing/spell-out-abbreviations`. Afterwards use the Thai or the abbreviation, one way through the document.
+- First time a technical term appears, write Thai (full English name: abbreviation), for example ปัญญาประดิษฐ์ (Artificial Intelligence: AI), per the rule "Thai documents" in `human-writing/spell-out-abbreviations`. Afterwards use the Thai or the abbreviation, one way through the document.
 - Thai text: `human-writing` `references/thai-grammar.md` section 4, the business register.
 - Field names, API names, and status names in the database are always English even if the document is Thai; otherwise people translate them differently when writing code.
 - Complete the glossary in section 1.3: Thai term · English term · meaning · name in the system.

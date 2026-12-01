@@ -12,14 +12,14 @@ This skill writes the brief and prompt. Generation happens in whatever image too
 ## Contents
 - [Workflow](#workflow)
 - [Prompt anatomy (in this order)](#prompt-anatomy-in-this-order)
-- [Pick the image (ตัดสินด้วยตัวเลข)](#pick-the-image-ตัดสินด้วยตัวเลข)
+- [Pick the image](#pick-the-image)
 - [Model differences (general, check your tool's docs)](#model-differences-general-check-your-tools-docs)
 - [Failure modes — what to change when the image misses](#failure-modes--what-to-change-when-the-image-misses)
 - [Worked example — brief to prompt](#worked-example--brief-to-prompt)
 - [Rules](#rules)
 - [Not an AI look](#not-an-ai-look)
 - [Related](#related)
-- [เรียกเป็นคำสั่ง](#เรียกเป็นคำสั่ง)
+- [Run as a command](#run-as-a-command)
 
 ## Workflow
 
@@ -50,7 +50,7 @@ This skill writes the brief and prompt. Generation happens in whatever image too
 Lens and light vocabulary: see [prompt-anatomy.md](prompt-anatomy.md).
 One tactile 3D object as the hero (paper cut, clay, felt): use the 8-line template (subject · material · light · shadow · lens · background · one colour · negatives) and its worked example in [prompt-anatomy.md](prompt-anatomy.md), section "Tactile 3D hero object".
 
-## Pick the image (ตัดสินด้วยตัวเลข)
+## Pick the image
 
 Use `decision-desk/decision-scoring` command `score` (`node decide.mjs score <file.json>`) on the 3–4 variations. The score picks among images that are already acceptable; taste is the user's final call.
 
@@ -106,7 +106,7 @@ Every prompt carries the items in `design-gate/no-ai-look` section 4 (named styl
 - `image-generation` — fixing an image instead of regenerating
 - `design-review` — the check before it ships
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/graphic-design:image-generation <what the image must show> [where it will be used]`
 

@@ -7,9 +7,9 @@ Main skills: `home-upkeep` (`references/vehicle-care.md` · `references/vehicle-
 ## ขั้นตอน · Steps (copy into the todo as written)
 
 1. Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the data from the registration book or the policy: expiry dates of the tax, พ.ร.บ., insurance, and driving licence · ใคร: `home-manager` ตัวใหม่
-2. Check (ตรวจ) the current conditions on the Department of Land Transport website: is an inspection needed, can it be renewed online · ใคร: `home-manager` ตัวใหม่
+2. Check the current conditions on the Department of Land Transport website: is an inspection needed, can it be renewed online · ใคร: `home-manager` ตัวใหม่
 3. Make the sequence of steps per `home-upkeep`: private inspection centre (ตรอ.) inspection (if needed) → พ.ร.บ. → tax, with the documents needed · ใคร: `home-manager` ตัวใหม่
-4. Set reminders per `home-upkeep`: tax 90 days before expiry · พ.ร.บ., insurance, and driving licence 30 days before expiry. Also set service reminders by kilometres (ตัดสินผลตาม [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) the whole set against the real registration book and official websites
+4. Set reminders per `home-upkeep`: tax 90 days before expiry · พ.ร.บ., insurance, and driving licence 30 days before expiry. Also set service reminders by kilometres (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set against the real registration book and official websites
 
 ## Done when
 

@@ -69,7 +69,7 @@ Template (append to `weekly-reviews.md`, newest on top) and a filled week: [refe
 
 Related: `references/task-board.md` (the task file steps 1–3 read and update) · `references/calendar-audit.md` (monthly) · `goals-and-decisions` (quarterly) · `family-legal` · `home-upkeep` part `household-money` · `family-care` part `family-week` (occasions in the next 14 days).
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:weekly-review [--deep]`
 
@@ -261,7 +261,7 @@ Related: `weekly-review` (clears `Waiting for`) · `task-board.md` (one task fil
 - [`worked-example.md`](inbox-triage/worked-example.md) — open for a sample Monday session and a full `priority` input
 - [`sources.md`](inbox-triage/sources.md) — bank notice source (checked 2026-10-06) and credits
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:weekly-review [--days 7]`
 

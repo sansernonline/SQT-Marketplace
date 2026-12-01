@@ -24,7 +24,7 @@ Contents
 
 Tax saved by a deduction = deduction × your marginal rate (the band your last baht of net income falls in), until the deduction pushes you into a lower band. A 10,000-baht deduction saves 0 / 500 / 1,000 / 1,500 / 2,000 / 2,500 / 3,000 / 3,500 baht in each band above.
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.rd.go.th/59670.html , https://www.kalberry.com/en/thailand/blog/tax-deductions-2026-complete-list/
+Last checked 2026-10-06 · Sources: https://www.rd.go.th/59670.html , https://www.kalberry.com/en/thailand/blog/tax-deductions-2026-complete-list/
 
 ## 2. Expense deduction (ค่าใช้จ่าย)
 
@@ -69,7 +69,7 @@ Tax saved by a deduction = deduction × your marginal rate (the band your last b
 
 ThaiESG after 2569: max 100,000 and 8-year hold for 2570–2575 per SEC Q&A (รอยืนยัน — check before advising for 2570).
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.sec.or.th/TH/Documents/Thai%20ESGX/QA-LTF-to-Thai%20ESGX-010468.pdf , https://www.thairath.co.th/money/economics/thai_economics/2899435
+Last checked 2026-10-06 · Sources: https://www.sec.or.th/TH/Documents/Thai%20ESGX/QA-LTF-to-Thai%20ESGX-010468.pdf , https://www.thairath.co.th/money/economics/thai_economics/2899435
 
 ## 6. Home, donations, stimulus
 
@@ -81,7 +81,7 @@ ThaiESG after 2569: max 100,000 and 8-year hold for 2570–2575 per SEC Q&A (ร
 | Political party donation | 10,000 | — |
 | Easy e-Receipt / ช้อปดีมีคืน | 2568: 50,000 (30,000 general VAT shops + 20,000 OTOP/community enterprise, e-Tax Invoice or e-Receipt only, 16 Jan–28 Feb 2568) | **no 2569 round** — news (Dec 2568, Feb 2569) reports the Finance Ministry will not continue it; no Cabinet approval or RD notice seen as of 2026-10-25; plan without it (รอยืนยัน: no official statement found) |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.thairath.co.th/money/economics/thai_economics/2832789 , https://www.bangkokbiznews.com/economics/1214725 · Easy e-Receipt 2569 ตรวจล่าสุด 2026-10-25 ไม่พบประกาศ (https://www.rd.go.th) · ข่าวว่าคลังไม่ต่อ: https://thethaiger.com/th/news/1509461/ , https://www.sanook.com/money/946276/ , https://www.bangkokbiznews.com/economics/1221930
+Last checked 2026-10-06 · Sources: https://www.thairath.co.th/money/economics/thai_economics/2832789 , https://www.bangkokbiznews.com/economics/1214725 · Easy e-Receipt 2569 last checked 2026-10-25, no announcement found (https://www.rd.go.th) · News that the Finance Ministry will not continue it: https://thethaiger.com/th/news/1509461/ , https://www.sanook.com/money/946276/ , https://www.bangkokbiznews.com/economics/1221930
 
 ## 7. What changed versus tax year 2568
 

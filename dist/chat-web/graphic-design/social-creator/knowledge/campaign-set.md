@@ -73,7 +73,7 @@ Before handing over, run the check in `design-gate/no-ai-look` (section 3): its 
 - `line-design` — when the campaign includes a LINE rich menu or sticker set
 - `brand-kit` — names and folders
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/graphic-design:campaign-set <campaign idea in one sentence>`
 

@@ -418,7 +418,7 @@ Phase 1:    Phase 2:           Phase 3:
 
 # Architecture Overview Document Template
 
-**สารบัญ:** แม่แบบเต็ม 1 บล็อก: Context · Quality Attributes · High-Level Architecture · Components · Data Flow · Tech Stack · Cross-Cutting Concerns · Trade-offs · References
+**Contents:** one full template in 1 block: Context · Quality Attributes · High-Level Architecture · Components · Data Flow · Tech Stack · Cross-Cutting Concerns · Trade-offs · References
 
 Open this only when you actually need to write this kind of document · put `(รอยืนยัน)` (awaiting confirmation) on anything you do not know
 
@@ -614,7 +614,7 @@ Details for each are in [references/advanced-patterns.md](advanced-patterns.md).
 
 When you make a decision, record it with the **adr-writer** skill. Architecture decisions are trade-offs. Future you, or whoever replaces you, needs to know why.
 
-**อ่านเพิ่มเมื่อต้องใช้:** [`architecture-overview-template.md`](architecture-overview-template.md) — แม่แบบภาพรวมสถาปัตยกรรม
+**Read more when needed:** [`architecture-overview-template.md`](architecture-overview-template.md) — architecture overview template
 
 
 ## reference: architecture-review.md

@@ -90,4 +90,4 @@ Details for each are in [references/advanced-patterns.md](advanced-patterns.md).
 
 When you make a decision, record it with the **adr-writer** skill. Architecture decisions are trade-offs. Future you, or whoever replaces you, needs to know why.
 
-**อ่านเพิ่มเมื่อต้องใช้:** [`architecture-overview-template.md`](architecture-overview-template.md) — แม่แบบภาพรวมสถาปัตยกรรม
+**Read more when needed:** [`architecture-overview-template.md`](architecture-overview-template.md) — architecture overview template

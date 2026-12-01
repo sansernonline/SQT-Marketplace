@@ -1,8 +1,8 @@
 > เดิมชื่อ app-store-optimization (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-mobile` — รวมเข้า `mobile-engineering` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
-- [ใช้เมื่อ](#ใช้เมื่อ)
+- [When to use](#when-to-use)
 - [ASO Pillars](#aso-pillars)
 - [Keyword Research Process](#keyword-research-process)
 - [App Store (iOS) Specifics](#app-store-ios-specifics)
@@ -17,7 +17,7 @@
 
 # App Store Optimization (ASO)
 
-## ใช้เมื่อ
+## When to use
 
 - New app launch
 - Existing app has stopped growing
@@ -51,7 +51,7 @@ ASO covers 3 stages: being found, the page view, and the install.
 7. Prioritize by volume × difficulty × relevance
 ```
 
-### Store limits เทียบกัน App Store vs Play Store (รอยืนยัน — ตรวจกับ App Store Connect Help และ Play Console Help ก่อนใช้ตัวเลข)
+### Store limits compared: App Store vs Play Store (รอยืนยัน — check against App Store Connect Help and Play Console Help before using the numbers)
 
 | | App Store | Play Store |
 |---|-----------|------------|
@@ -69,7 +69,7 @@ ASO covers 3 stages: being found, the page view, and the install.
 | Tool | Specialty |
 |------|-----------|
 | AppTweak | ASO suite |
-| Sensor Tower (รวม data.ai แล้วตั้งแต่ มี.ค. 2567) | Market intelligence · market data |
+| Sensor Tower (has absorbed data.ai since Mar 2024) | Market intelligence · market data |
 | Mobile Action | Affordable ASO |
 | App Radar | Recommendations engine |
 
@@ -226,7 +226,7 @@ Don't prompt:
 ```
 
 ### iOS native prompt
-`SKStoreReviewController.requestReview(in:)` ถูกประกาศเลิกใช้ตั้งแต่ iOS 18 ใช้ตัวใหม่แทน:
+`SKStoreReviewController.requestReview(in:)` has been deprecated since iOS 18; use the new one instead:
 
 ```swift
 import StoreKit

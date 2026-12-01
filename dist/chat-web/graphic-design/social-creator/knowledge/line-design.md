@@ -51,7 +51,7 @@ POST   https://api.line.me/v2/bot/user/{userId}/richmenu/{richMenuId}    link to
 DELETE https://api.line.me/v2/bot/user/{userId}/richmenu                 unlink → user falls back to default
 ```
 
-Many users at once: `POST /v2/bot/richmenu/bulk/link` (up to 500 user IDs per call · ตรวจล่าสุด 2026-10-26 ในหน้าอ้างอิง API).
+Many users at once: `POST /v2/bot/richmenu/bulk/link` (up to 500 user IDs per call · last checked 2026-10-26 in the API reference).
 
 What a user sees, highest priority first: **per-user menu (API) > default menu (API) > default menu set in OA Manager**.
 
@@ -95,7 +95,7 @@ Grid: 3 columns × 2 rows. Column widths 833 / 834 / 833, row height 843.
 
 # Sources · line-design
 
-ตรวจล่าสุด 2026-10-26 (ตรวจซ้ำทุก 6 เดือน ครั้งหน้า 2027-04-26) · แหล่ง: https://developers.line.biz/en/reference/messaging-api/ (หัวข้อ Requirements for rich menu image · rich menu object · bulk link) · https://developers.line.biz/en/docs/messaging-api/using-rich-menus/ · ค่าในตารางนี้เป็นเพดานที่ API ของ LINE กำหนดเอง จึงใช้หน้าอ้างอิง API ทางการเป็นแหล่งหลัก (เกินเพดาน API ตอบ error ทันที)
+Last checked 2026-10-26 (re-check every 6 months, next 2027-04-26) · source: https://developers.line.biz/en/reference/messaging-api/ (sections: Requirements for rich menu image · rich menu object · bulk link) · https://developers.line.biz/en/docs/messaging-api/using-rich-menus/ · the values in this table are caps set by the LINE API itself, so the official API reference is the main source (over the cap the API returns an error at once)
 
 
 ## reference: rich-menu.md
@@ -113,7 +113,7 @@ Grid: 3 columns × 2 rows. Column widths 833 / 834 / 833, row height 843.
 Not for: stickers and emoji → the sticker body (`sticker.md`) · OA setup, chatbot, broadcast → `line-oa` (plugin `e-commerce`, if installed)
 
 ## Hard limits
-`campaign-set` points here for rich menu sizes, so this table is the one copy. `../scripts/richmenu_check.py` reads these numbers (stored in [`richmenu-limits.json`](richmenu-limits.json)); re-check against https://developers.line.biz/en/reference/messaging-api/ every 6 months (ตรวจล่าสุด 2026-10-26 · ครั้งหน้า 2027-04-26).
+`campaign-set` points here for rich menu sizes, so this table is the one copy. `../scripts/richmenu_check.py` reads these numbers (stored in [`richmenu-limits.json`](richmenu-limits.json)); re-check against https://developers.line.biz/en/reference/messaging-api/ every 6 months (Last checked 2026-10-26 · ครั้งหน้า 2027-04-26).
 
 | Item | Limit |
 |---|---|

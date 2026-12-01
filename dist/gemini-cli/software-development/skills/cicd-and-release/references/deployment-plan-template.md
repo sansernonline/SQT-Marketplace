@@ -1,4 +1,4 @@
-# แม่แบบแผน deploy
+# Deployment plan template
 
 Open when you actually need to write this kind of document · put `(รอยืนยัน)` on anything you do not know
 

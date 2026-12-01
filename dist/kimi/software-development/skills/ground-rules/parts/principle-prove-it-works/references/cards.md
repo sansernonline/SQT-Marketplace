@@ -68,7 +68,7 @@ Lines changed (added + removed), code and tests counted apart:
 | M | 300 | 600 |
 | L | 800 | 1600 |
 
-Values set by us, not measured (รอยืนยัน · agent: ปรับจาก `card.mjs stats` หลังใช้ 20 การ์ด) · override with `"card_caps": {"S": [100, 200], ...}` in `.claude/superuser/config.json`.
+Values set by us, not measured (รอยืนยัน · agent: adjust from `card.mjs stats` after 20 cards) · override with `"card_caps": {"S": [100, 200], ...}` in `.claude/superuser/config.json`.
 
 ## Stop gate
 

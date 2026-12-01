@@ -53,7 +53,7 @@ Full steps of each mode → [references/design-modes.md](references/design-modes
 
 > เดิมคือ agent `devrel-engineer` ใน plugin `software-development-devtools` แล้วรวมเข้า agent `devrel-engineer` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -237,7 +237,7 @@ Blog post (full)
 
 > เดิมคือ agent `docs-engineer` ใน plugin `software-development-devtools` แล้วรวมเข้า agent `devrel-engineer` ใน v2.0.0 ไฟล์นี้จึงเป็นคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -475,7 +475,7 @@ docs.example.com/zh    (Chinese)
 
 > เดิมคือ agent `dx-engineer` ใน plugin `software-development-devtools` แล้วรวมเข้า agent `devrel-engineer` ใน v2.0.0 ไฟล์นี้คือคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -606,7 +606,7 @@ kubectl get pods -n production
 
 > เดิมคือ agent `sdk-builder` ใน plugin `software-development-devtools` แล้วรวมเข้า agent `devrel-engineer` ใน v2.0.0 ไฟล์นี้คือคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -851,7 +851,7 @@ await client.charges.create(data, {
 
 ## reference: design-modes.md
 
-# โหมดออกแบบ
+# Design modes
 
 Audit developer experience (DX) or design a software development kit (SDK) with the devrel-engineer agent (dx-audit or sdk-design).
 
@@ -901,7 +901,7 @@ Workflow:
 
 > เดิมชื่อ developer-experience (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-devtools` — รวมเข้า `developer-experience` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Core DX Principles](#core-dx-principles)
@@ -1224,7 +1224,7 @@ NPS = % promoters - % detractors
 
 > เดิมชื่อ sdk-design-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-devtools` — รวมเข้า `developer-experience` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Idiomatic Naming](#idiomatic-naming)
@@ -1587,7 +1587,7 @@ Merged from plugin `software-development-devtools` (formerly named developer-exp
 
 > เดิมชื่อ technical-content (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-devtools` — รวมเข้า `developer-experience` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Audience Mental Model](#audience-mental-model)

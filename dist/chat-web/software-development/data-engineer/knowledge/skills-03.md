@@ -43,7 +43,7 @@ Whole job (eval set → baseline → change one thing at a time → ship) → pl
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `llm-architect` ใน plugin `software-development-ai` แล้วรวมเข้า agent `ai-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -408,7 +408,7 @@ Levers:
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `ml-engineer` ใน plugin `software-development-ai` แล้วรวมเข้า agent `ai-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -697,7 +697,7 @@ Hand model to `ai-engineer` with:
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `mlops-engineer` ใน plugin `software-development-ai` แล้วรวมเข้า agent `ai-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -1051,7 +1051,7 @@ prediction = model.predict(features)
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `prompt-engineer` ใน plugin `software-development-ai` แล้วรวมเข้า agent `ai-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)
@@ -1863,7 +1863,7 @@ Not checked: the real cost per report of our system · the internal steps of the
 
 ## reference: design-modes.md
 
-# โหมดออกแบบ
+# Design modes
 
 Design a RAG system or an LLM evaluation suite with the ai-engineer agent (rag-design or llm-eval).
 
@@ -2095,7 +2095,7 @@ toolsets = ["core", "config"]
 
 > เดิมชื่อ llm-evaluation-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-ai` — รวมเข้า `ai-engineering` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [The Core Principle](#the-core-principle)
@@ -2240,7 +2240,7 @@ Use [RAGAS framework](https://docs.ragas.io/) for this.
 - Open each PDF and read the real pages, then have each question state the file + the page that holds the answer + `key_facts` · mix tables, 2-level table headers, footnotes, answers that span pages, and questions the documents cannot answer (replying that there is no information is correct)
 - Split into 3 sets by where the answer comes from: from the PDFs (169 questions) · from the database, computed with formulas and SQL (79 questions) · multi-turn conversations (check that it understands "อันนั้น" (that one) and "ตัวเมื่อกี้" (the one just now))
 - Let code check whatever code can check (was the right page retrieved, do the numbers match). For the rest, have several judges work in parallel and score 0 / 0.5 / 1 with a reason · the judge must not be the model being measured
-- ผลรอบนั้น: ชุด PDF ผ่าน 95.9%
+- Result of that round: the PDF set passed 95.9%
 
 ### Operational Metrics (Always Track)
 
@@ -2730,7 +2730,7 @@ A complete example: `assets/inventory-mcp/server.py` (113 lines · read-only SQL
 
 > เดิมชื่อ prompt-engineering-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-ai` — รวมเข้า `ai-engineering` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [The 5 Pillars of Good Prompts](#the-5-pillars-of-good-prompts)
@@ -3170,7 +3170,7 @@ When output is wrong:
 
 > เดิมชื่อ rag-architecture (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-ai` — รวมเข้า `ai-engineering` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [When NOT to RAG](#when-not-to-rag)
@@ -3479,7 +3479,7 @@ results = evaluate(
 
 ## Advanced Patterns
 
-Pick one query transform at a time and measure recall before adding another (แนวคิดจาก borghei rag-architect (MIT+Commons Clause → เขียนใหม่))
+Pick one query transform at a time and measure recall before adding another (idea from borghei rag-architect (MIT+Commons Clause → rewritten))
 
 | Transform | What it does | Use when | Cost |
 |---|---|---|---|

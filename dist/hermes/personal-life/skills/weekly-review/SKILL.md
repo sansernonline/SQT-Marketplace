@@ -71,7 +71,7 @@ Template (append to `weekly-reviews.md`, newest on top) and a filled week: [refe
 
 Related: `references/task-board.md` (the task file steps 1–3 read and update) · `references/calendar-audit.md` (monthly) · `goals-and-decisions` (quarterly) · `family-legal` · `home-upkeep` part `household-money` · `family-care` part `family-week` (occasions in the next 14 days).
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:weekly-review [--deep]`
 

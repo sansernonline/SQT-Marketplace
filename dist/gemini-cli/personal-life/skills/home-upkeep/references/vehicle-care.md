@@ -30,7 +30,7 @@ General information, not legal or insurance advice — กรมการขน�
 | ตรอ. inspection also required | any vehicle whose tax is overdue more than 1 year (stated on the DLT page; no second source — รอยืนยัน) | ค้าง > 1 ปี |
 | Inspection fee at a private ตรอ. | sources conflict: the DLT page (2559) says car ≤1,600 kg empty weight 150 บาท, >1,600 kg 250, motorbike 60; KTC (2569) says ≤2,000 kg 200, >2,000 kg 300, motorbike 60, and some stations charge motorbikes 100–150 (รอยืนยัน; tell the user the amount is not confirmed and to ask the station) | varies by ตรอ. |
 | Late tax surcharge | 1% per month of the tax due | 1%/เดือน |
-| Tax unpaid over 3 years | registration cancelled (ระงับทะเบียน); return plates and book, pay up to 3 years back + surcharge, re-register | 3 ปี |
+| Tax unpaid over 3 years | registration cancelled (ระงับทะเบียน); return plates and book, pay up to 3 years back + surcharge, re-register | 3 years |
 | พ.ร.บ. premium | private car ≤7 seats 645.21 บาท/ปี; private motorbike ≤75 cc 161.57 · 75–125 cc 323.14 · 125–150 cc 430.14 · >150 cc 645.21 (sellers and banks agree; no OIC premium table found — รอยืนยัน) | |
 | พ.ร.บ. cover | **Paid at once, no fault needed (ค่าเสียหายเบื้องต้น):** medical up to 30,000 บาท/คน; death or permanent disability 35,000. **After fault is settled:** medical up to 80,000; death or total permanent disability 500,000; loss of organs 200,000–500,000; inpatient 200 บาท/วัน up to 20 days; total up to 504,000/คน. A driver at fault gets the initial amount only (คปภ. order 51/2568, confirmed 2026-10-26) | |
 

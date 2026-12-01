@@ -107,7 +107,7 @@ Health data is sensitive, so the risk is high. Contain: delete the message, ask 
 
 `line-oa` (chat logs) · `thai-employment` (health certificates) · `thai-business-docs` (data clauses) · if installed: `pdpa-compliance`, `web-service-essentials` (software-development).
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:pdpa-workflow <consent|breach|request|vendor> [details]`
 

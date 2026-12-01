@@ -14,7 +14,7 @@ All fonts below are distributed under the **SIL Open Font License 1.1** (OFL): f
 | Anuphan | Loopless | Built in | Variable | Minimal geometric | Noto Sans Thai Looped body |
 | LINE Seed Sans TH | Loopless | Built in | 4 | Friendly, app-like voice | Itself, or Sarabun for long body |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://github.com/google/fonts/tree/main/ofl (folders sarabun, kanit, prompt, ibmplexsansthai, notosansthai, anuphan) · https://github.com/line/seed (LINE Seed, OFL 1.1) · weight counts (รอยืนยัน on Google Fonts specimen page)
+Last checked 2026-10-06 · Sources: https://github.com/google/fonts/tree/main/ofl (folders sarabun, kanit, prompt, ibmplexsansthai, notosansthai, anuphan) · https://github.com/line/seed (LINE Seed, OFL 1.1) · weight counts (รอยืนยัน on Google Fonts specimen page)
 
 ## Notes that trip people up
 

@@ -152,7 +152,7 @@ Image sizes per platform and banner formats → `graphic-design` `campaign-set` 
 - [Host lines (Thai)](#host-lines-thai)
 - [Backstage checklist](#backstage-checklist)
 - [Compliance](#compliance)
-- [เรียกเป็นคำสั่ง](#เรียกเป็นคำสั่ง)
+- [Run as a command](#run-as-a-command)
 
 ## 0 · Look for an existing format first (every time)
 
@@ -263,7 +263,7 @@ Fill `<...>`; say them word for word until the host is comfortable.
 - Alcohol: selling alcoholic drinks through electronic channels has been banned since Dec 2020 (รอยืนยัน current status); tobacco and e-cigarettes cannot be sold
 - Never show a buyer's full name, phone or address on screen when reading orders aloud — first name or username only
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:sales-copy <platform> <length in minutes> <products with price and stock>`
 
@@ -349,7 +349,7 @@ Use real product photos — no AI-generated people and no text baked into images
 - `graphic-design` `marketplace-product-images` (if installed) — product photo sizes, white background, rejected images · banner and post sizes → `campaign-set`
 - `line-oa` — when the LINE shop is the channel
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:sales-copy <product> <platform(s)> [key features, price, category]`
 

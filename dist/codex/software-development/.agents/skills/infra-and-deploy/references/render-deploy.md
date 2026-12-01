@@ -71,7 +71,7 @@ When it fails, read logs in order build → pre-deploy → start. Whichever comm
 2. A Dashboard rollback **turns auto-deploy off**: fix the root cause, then turn it back on in Settings.
 3. Does not roll back: data on disk · plan · custom domain · database schema. A migration that dropped a column needs more than an app rollback.
 
-## Money and off-machine things (เงินและของนอกเครื่อง)
+## Money and things outside the machine
 
 This skill creates things that cost money and can be reached from the internet. All 4 must hold:
 1. **The user sets the money ceiling.** Before creating anything paid (including later pushes where Auto Sync creates it), state the plan and monthly price from the current pricing page `(ยังไม่ได้ตรวจราคา ไปเปิดอ่านก่อน)`; if it exceeds the ceiling, ask the user; never raise it yourself.

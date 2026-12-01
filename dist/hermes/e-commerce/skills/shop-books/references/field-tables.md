@@ -45,7 +45,7 @@ Tag 30 needs a bill-payment agreement with a bank, but reconciliation is automat
 - Computed over the whole payload **including the literal `6304`** (ID and length of the CRC field), then the 4 hex digits are appended.
 - Self-test: CRC of `123456789` must be `29B1`.
 
-## Worked example (ตรวจด้วย `promptpay.mjs --self-test`)
+## Worked example (checked with `promptpay.mjs --self-test`)
 
 Mobile 081-234-5678.
 

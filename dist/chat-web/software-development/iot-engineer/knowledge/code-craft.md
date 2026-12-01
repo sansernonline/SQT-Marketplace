@@ -543,4 +543,4 @@ Set aside a fixed share of each sprint or week for register items, so debt work 
 
 - Our own template; the row format follows the gardener log in [`code-gardener.md`](code-gardener.md).
 - SWEBOK v4, Software Maintenance chapter: not opened, computer.org blocked (รอยืนยัน · agent: เปิด PDF SWEBOK v4 บท Maintenance).
-- The 1-day-in-5 share and the S/M/L scale are our defaults (รอยืนยัน · ผู้ใช้: ปรับตามทีมจริง).
+- The 1-day-in-5 share and the S/M/L scale are our defaults (รอยืนยัน · ผู้ใช้: adjust to the real team).

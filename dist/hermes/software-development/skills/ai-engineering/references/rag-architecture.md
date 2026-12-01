@@ -1,6 +1,6 @@
 > เดิมชื่อ rag-architecture (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-ai` — รวมเข้า `ai-engineering` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [When NOT to RAG](#when-not-to-rag)
@@ -309,7 +309,7 @@ results = evaluate(
 
 ## Advanced Patterns
 
-Pick one query transform at a time and measure recall before adding another (แนวคิดจาก borghei rag-architect (MIT+Commons Clause → เขียนใหม่))
+Pick one query transform at a time and measure recall before adding another (idea from borghei rag-architect (MIT+Commons Clause → rewritten))
 
 | Transform | What it does | Use when | Cost |
 |---|---|---|---|

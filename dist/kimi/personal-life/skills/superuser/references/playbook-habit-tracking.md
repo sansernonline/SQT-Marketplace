@@ -6,10 +6,10 @@ Main skills: `health-admin` (`references/exercise-plan.md`) · `goals-and-decisi
 
 ## ขั้นตอน · Steps (copy into the todo as written)
 
-1. Open the principle files [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md) first. Check (ตรวจ) the screening questions in `health-admin` before starting to exercise. If the user answers "yes" to any of them, they should see a doctor first · ใคร: หัวหน้าทีม
+1. Open the principle files [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md) first. Check the screening questions in `health-admin` before starting to exercise. If the user answers "yes" to any of them, they should see a doctor first · ใคร: หัวหน้าทีม
 2. Set a review point after 2 weeks, based on the real log and not on feelings, and design the habit per `goals-and-decisions` · ใคร: หัวหน้าทีม
-3. For exercise, make a starter plan per `health-admin` (`references/exercise-plan.md`) that follows the World Health Organization physical activity guidelines, then increase slowly · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) before it reaches the user
-4. For sleep, use a 2-week sleep diary and the sleep hygiene checklist from `health-admin` (`references/sleep-log.md`) (ตัดสินผลตาม [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks (ตรวจ) before it reaches the user
+3. For exercise, make a starter plan per `health-admin` (`references/exercise-plan.md`) that follows the World Health Organization physical activity guidelines, then increase slowly · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks before it reaches the user
+4. For sleep, use a 2-week sleep diary and the sleep hygiene checklist from `health-admin` (`references/sleep-log.md`) (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks before it reaches the user
 
 ## Done when
 

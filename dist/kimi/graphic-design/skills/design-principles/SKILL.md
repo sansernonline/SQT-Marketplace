@@ -13,7 +13,7 @@ The same 3 layers apply to every plugin; the shared table and the principles for
 
 | Layer | Answers | Who reads it | Where |
 |---|---|---|---|
-| **หลักคิด** (principles) | What is good, and why? | everyone, maker and critic | general: superuser `design-gate/parts/design-method/guide.md` (12 steps) · per medium: the table below |
+| **Principle** | What is good, and why? | everyone, maker and critic | general: superuser `design-gate/parts/design-method/guide.md` (12 steps) · per medium: the table below |
 | **skill** | How do I make this piece right? (rules, numbers, scripts) | the agent doing the piece | the skill named in the table |
 | **playbook** | In what order, who does each step, when is it done? | the team lead | `superuser/references/playbook-*.md` of this plugin |
 
@@ -49,7 +49,7 @@ Every medium also follows the general method (`design-method`): the 7-field `เ
 
 ## Adding a medium
 
-1. Write `references/<medium>.md` in the format of the existing files: `งานดีคืออะไร` (6–8 principles, each with why + how to check by eye) · `พลาดบ่อย` · `ใช้คู่กับ` · sources.
+1. Write `references/<medium>.md` in the format of the existing files: `What good work looks like` (6–8 principles, each with why + how to check by eye) · `Common mistakes` · `Use with` · sources.
 2. Each principle needs at least 3 reliable sources that agree; drop it otherwise.
 3. Add 1 row to the table above.
 

@@ -4,7 +4,7 @@
 ## Contents
 
 - [When to use this skill](#when-to-use-this-skill)
-- [ไม่ใช้เมื่อ](#ไม่ใช้เมื่อ)
+- [When not to use](#when-not-to-use)
 - [0 · Look for an existing format first (every time)](#0--look-for-an-existing-format-first-every-time)
 - [Core Principles](#core-principles)
 - [Severity Levels](#severity-levels)
@@ -22,9 +22,9 @@
 - After significant bugs that reached production
 - After a security incident
 
-## ไม่ใช้เมื่อ
+## When not to use
 
-| งาน | ใช้ตัวนี้แทน |
+| Task | Use this instead |
 |---|---|
 | The incident is still happening and you need to know what to do now | `incident-runbook-template.md` |
 | An ordinary bug that did not take the real system down | `qa-docs` |

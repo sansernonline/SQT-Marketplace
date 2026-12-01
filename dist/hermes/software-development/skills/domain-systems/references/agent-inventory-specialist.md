@@ -1,6 +1,6 @@
 > เดิมคือ agent `inventory-specialist` ใน plugin `software-development-ecommerce` แล้วรวมเข้า agent `ecommerce-engineer` ใน v2.0.0 ไฟล์นี้คือคู่มือบทบาท
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (Always Start Here)](#initial-discovery-always-start-here)

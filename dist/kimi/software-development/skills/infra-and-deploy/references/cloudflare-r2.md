@@ -9,7 +9,7 @@
 - [5 · Upload from the browser with a presigned PUT](#5--upload-from-the-browser-with-a-presigned-put)
 - [6 · Make files public](#6--make-files-public)
 - [7 · Lifecycle and Infrequent Access (IA)](#7--lifecycle-and-infrequent-access-ia)
-- [Money and things outside the machine (เงินและของนอกเครื่อง)](#money-and-things-outside-the-machine-เงนและของนอกเครอง)
+- [Money and things outside the machine](#money-and-things-outside-the-machine)
 - [Check before sending](#check-before-sending)
 - [References](#references)
 
@@ -131,7 +131,7 @@ Set rules to delete automatically or move to IA: `npx wrangler r2 bucket lifecyc
 - `lifecycle set` replaces the whole set (it works by replacement `(ยังไม่ได้ตรวจ)`) → always run `list` first so you do not overwrite the user's existing rules.
 - Full fields of the lifecycle JSON `(ยังไม่ได้ตรวจ)`
 
-## Money and things outside the machine (เงินและของนอกเครื่อง)
+## Money and things outside the machine
 
 This skill can create things that cost money and expose files to the internet. All 4 items are required:
 

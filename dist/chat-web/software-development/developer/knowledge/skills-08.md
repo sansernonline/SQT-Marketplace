@@ -482,7 +482,7 @@ Not for: file types and virus scanning → `web-service-essentials` · an app wi
 9. To open a bucket to the public, do it only when the user says so. Every file in the bucket becomes open to the internet, so put non-public files in another bucket. Details → `s3-and-presign.md`.
 10. After deleting anything, check again that it is gone from the listing, including hidden versions, then summarize the cost incurred for the user.
 
-## เงินและของนอกเครื่อง
+## Money and things outside the machine
 
 (Money and things outside the machine.) This skill creates things that cost money and can be opened to the internet. All 4 items are required:
 
@@ -553,7 +553,7 @@ Cloudflare R2 docs read 2026-11-05: [S3 API](https://developers.cloudflare.com/r
 - [5 · Upload from the browser with a presigned PUT](#5--upload-from-the-browser-with-a-presigned-put)
 - [6 · Make files public](#6--make-files-public)
 - [7 · Lifecycle and Infrequent Access (IA)](#7--lifecycle-and-infrequent-access-ia)
-- [Money and things outside the machine (เงินและของนอกเครื่อง)](#money-and-things-outside-the-machine-เงนและของนอกเครอง)
+- [Money and things outside the machine](#money-and-things-outside-the-machine)
 - [Check before sending](#check-before-sending)
 - [References](#references)
 
@@ -675,7 +675,7 @@ Set rules to delete automatically or move to IA: `npx wrangler r2 bucket lifecyc
 - `lifecycle set` replaces the whole set (it works by replacement `(ยังไม่ได้ตรวจ)`) → always run `list` first so you do not overwrite the user's existing rules.
 - Full fields of the lifecycle JSON `(ยังไม่ได้ตรวจ)`
 
-## Money and things outside the machine (เงินและของนอกเครื่อง)
+## Money and things outside the machine
 
 This skill can create things that cost money and expose files to the internet. All 4 items are required:
 
@@ -761,7 +761,7 @@ Extension of [`backblaze-b2.md`](backblaze-b2.md) · Use when deploying the buil
 - [5 · Connect the domain with Cloudflare](#5--connect-the-domain-with-cloudflare)
 - [6 · Check after deploy — never say it is live just because sync finished](#6--check-after-deploy--never-say-it-is-live-just-because-sync-finished)
 - [7 · Rollback](#7--rollback)
-- [เงินและของนอกเครื่อง (money and things outside the machine)](#เงินและของนอกเครื่อง)
+- [Money and things outside the machine](#money-and-things-outside-the-machine)
 - [Check before sending](#check-before-sending)
 
 ## Use when
@@ -871,7 +871,7 @@ Our conclusion, from the file-versions and sync pages, which are not pages that 
 3. The safer way: upload to a per-release prefix (for example `releases/<version>/`) and have the Transform Rule point to the current prefix · rollback = edit the rule to point to the previous release (you must edit both the path rule and the home page rule that points to that release's `index.html`) · **not yet tried with B2**, try a test bucket before production use
 4. After a rollback, repeat the checks in section 6 (the cache may still hold the wrong new release)
 
-## เงินและของนอกเครื่อง
+## Money and things outside the machine
 
 (Money and things outside the machine.) This deploy part creates things that cost money and can be opened to the internet. All 4 items are required:
 
@@ -1694,7 +1694,7 @@ If you want at least 1 worker always present (no cold start), set `minReplicaCou
 - [7 · Deploy to staging](#7--deploy-to-staging)
 - [8 · Promote to production](#8--promote-to-production)
 - [9 · rollback](#9--rollback)
-- [เงินและของนอกเครื่อง (money and things outside the machine)](#เงินและของนอกเครื่อง-money-and-things-outside-the-machine)
+- [Money and things outside the machine](#money-and-things-outside-the-machine)
 - [Check before sending](#check-before-sending)
 - [References](#references)
 
@@ -1822,7 +1822,7 @@ Check before promoting (every item must pass, otherwise stop):
 - Rollback does not undo database migrations or messages already in Kafka · a separate data rollback plan is needed (`cicd-and-release` sections 7 and 9)
 - Roll back to a version (digest) that passed before. Do not rebuild for a "quick fix".
 
-## เงินและของนอกเครื่อง (money and things outside the machine)
+## Money and things outside the machine
 
 GPU node pools and load balancers cost money. Do this:
 
@@ -2088,7 +2088,7 @@ When it fails, read logs in order build → pre-deploy → start. Whichever comm
 2. A Dashboard rollback **turns auto-deploy off**: fix the root cause, then turn it back on in Settings.
 3. Does not roll back: data on disk · plan · custom domain · database schema. A migration that dropped a column needs more than an app rollback.
 
-## Money and off-machine things (เงินและของนอกเครื่อง)
+## Money and things outside the machine
 
 This skill creates things that cost money and can be reached from the internet. All 4 must hold:
 1. **The user sets the money ceiling.** Before creating anything paid (including later pushes where Auto Sync creates it), state the plan and monthly price from the current pricing page `(ยังไม่ได้ตรวจราคา ไปเปิดอ่านก่อน)`; if it exceeds the ceiling, ask the user; never raise it yourself.
@@ -2472,7 +2472,7 @@ The technical writer should:
 
    **Day 1-7: Setup & Orientation**
    - Environment setup checklist
-   - Setup check before hand-over: run every setup command in the README on a clean checkout (fresh clone or a `infra-and-deploy` container), note the first step that fails, and fix the README — the guide must not paper over a broken README (แนวคิดจาก borghei codebase-onboarding · เขียนใหม่)
+   - Setup check before hand-over: run every setup command in the README on a clean checkout (fresh clone or a `infra-and-deploy` container), note the first step that fails, and fix the README — the guide must not paper over a broken README (idea from borghei codebase-onboarding · rewritten)
    - Tool access (Slack, GitHub, Amazon Web Services (AWS), etc.) — put the link to where access is requested; never put passwords or tokens in the document
    - Key people to meet (intros)
    - Codebase tour (key directories)

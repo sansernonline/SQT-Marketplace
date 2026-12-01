@@ -204,7 +204,7 @@ Each line: date · symbol · event · why it matters to this user (which thesis 
 - Do not turn news into a buy/sell call; give what to watch, the decision stays with the user.
 - A "news" item urging a quick purchase via a link, a LINE group or a guaranteed return is a scam signal — route to `scam-check`.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/trading-finance:market-watch [today | week-ahead | results <symbol>]`
 
@@ -223,7 +223,7 @@ Run the `market-watch` skill: **the user's request**
 
 # Sources · watchlist-setup
 
-ตรวจล่าสุด 2026-10-26 · แหล่ง: เครื่องหมาย https://www.set.or.th/en/market/information/trading-procedure/trading-signs , https://www.set.or.th/en/listing/listed-company/simplified-regulations/disclosure/c-sign-posting , https://media.set.or.th/rulebook/circular-letter/attachment-file/237.pdf · กำหนดส่งงบ https://www.set.or.th/en/listing/listed-company/simplified-regulations/disclosure/periodic-disclosure , https://www.sec.or.th/TH/Documents/Report56/FAQ-FinancialStatement-issuer.pdf , https://publish.sec.or.th/nrs/10198s.pdf
+Last checked 2026-10-26 · Sources: trading signs https://www.set.or.th/en/market/information/trading-procedure/trading-signs , https://www.set.or.th/en/listing/listed-company/simplified-regulations/disclosure/c-sign-posting , https://media.set.or.th/rulebook/circular-letter/attachment-file/237.pdf · Financial statement deadlines: https://www.set.or.th/en/listing/listed-company/simplified-regulations/disclosure/periodic-disclosure , https://www.sec.or.th/TH/Documents/Report56/FAQ-FinancialStatement-issuer.pdf , https://publish.sec.or.th/nrs/10198s.pdf
 
 Idea: `thesis-tracker` in anthropics/financial-services equity-research (Apache-2.0, viewed 2026-11-10), with the institutional parts (short ideas, price targets) left out.
 
@@ -295,7 +295,7 @@ No target price, no "upside", no buy or sell rating: the file records whether th
 - One line per name in reviews — if it needs a paragraph, the thesis is not clear.
 - Data from whatever market-data plugin is installed; if none, say so and use free public pages (set.or.th company pages), always with the as-of date.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/trading-finance:market-watch <add|review|clean> [symbol or notes]`
 

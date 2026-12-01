@@ -45,6 +45,6 @@ python -I scripts/sourcemap_list.py _to_delete/re/<ชื่อ>/app --extract _
 
 ## 5 · Compare 2 versions
 
-- Extract each version once, then compare the file lists and SHA-256 (see [evidence-ledger](evidence-ledger.md#4--เทียบ-2-รุ่นหรือ-2-ไฟล์)).
+- Extract each version once, then compare the file lists and SHA-256 (see [evidence-ledger](evidence-ledger.md#4--compare-2-versions-or-2-files)).
 - Say "added" or "missing" only after you have checked the other side in full.
 - A value computed at run time stays unknown until you see it at run time (ask first, following [runtime-observation](runtime-observation.md)).

@@ -2,11 +2,11 @@
 
 ## Products, DPA, tax
 
-ตรวจล่าสุด 2026-10-26 · คุ้มครองเงินฝาก แหล่ง: https://www.dpa.or.th/News/kar-prab-wngngein-khumkhrxng-thi-1-lan-bath , https://www.dpa.or.th/Protected-Financial-Products , https://www.bot.or.th/th/satang-story/rights-responsibility/savings-book.html , https://www.bangkokbiznews.com/news/952780 · ดอกเบี้ยออมทรัพย์ 20,000 แหล่ง: https://www.krungsri.com/th/about-krungsri/about-us/overview/announce/exemption-tax-interest-savings-deposit , https://www.finnomena.com/?p=138665 , https://www.bangkokbiznews.com/finance/investment/1040107 · ฝากประจำปลอดภาษี แหล่ง: https://www.rd.go.th/30666.html , https://www.scb.co.th/th/personal-banking/deposits/long-term-deposit-accounts/bonus-fixed-account-24-months , https://www.gsb.or.th/personals/fixed-deposit/ · ฝากประจำหัก 15% มี 2 แหล่ง (krungsri.com · bangkokbiznews) · กองทุนตลาดเงิน T+1 มีแหล่งเดียว (รอยืนยัน ต่อกอง)
+Last checked 2026-10-26 · Deposit protection. Sources: https://www.dpa.or.th/News/kar-prab-wngngein-khumkhrxng-thi-1-lan-bath , https://www.dpa.or.th/Protected-Financial-Products , https://www.bot.or.th/th/satang-story/rights-responsibility/savings-book.html , https://www.bangkokbiznews.com/news/952780 · Savings interest exemption 20,000. Sources: https://www.krungsri.com/th/about-krungsri/about-us/overview/announce/exemption-tax-interest-savings-deposit , https://www.finnomena.com/?p=138665 , https://www.bangkokbiznews.com/finance/investment/1040107 · Tax-free fixed deposit. Sources: https://www.rd.go.th/30666.html , https://www.scb.co.th/th/personal-banking/deposits/long-term-deposit-accounts/bonus-fixed-account-24-months , https://www.gsb.or.th/personals/fixed-deposit/ · Fixed deposit with 15% withheld: 2 sources (krungsri.com · bangkokbiznews) · Money market fund T+1: one source (รอยืนยัน per fund)
 
 ## Corporate bonds
 
-ตรวจล่าสุด 2026-10-26 · แหล่ง: https://www.sec.or.th/TH/Pages/Investors/education-debt-CR.aspx , https://www.thaibma.or.th/pdf/Article/Credit%20Rating%20Symbol.pdf , https://www.trisrating.com/ , https://www.thaibma.or.th/pdf/Article/thaibond/27.pdf
+Last checked 2026-10-26 · Sources: https://www.sec.or.th/TH/Pages/Investors/education-debt-CR.aspx , https://www.thaibma.or.th/pdf/Article/Credit%20Rating%20Symbol.pdf , https://www.trisrating.com/ , https://www.thaibma.or.th/pdf/Article/thaibond/27.pdf
 
 ## Rate risk
 

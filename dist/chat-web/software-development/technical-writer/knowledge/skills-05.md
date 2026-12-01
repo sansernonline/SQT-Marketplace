@@ -178,7 +178,7 @@ The technical writer should:
 
    **Day 1-7: Setup & Orientation**
    - Environment setup checklist
-   - Setup check before hand-over: run every setup command in the README on a clean checkout (fresh clone or a `infra-and-deploy` container), note the first step that fails, and fix the README — the guide must not paper over a broken README (แนวคิดจาก borghei codebase-onboarding · เขียนใหม่)
+   - Setup check before hand-over: run every setup command in the README on a clean checkout (fresh clone or a `infra-and-deploy` container), note the first step that fails, and fix the README — the guide must not paper over a broken README (idea from borghei codebase-onboarding · rewritten)
    - Tool access (Slack, GitHub, Amazon Web Services (AWS), etc.) — put the link to where access is requested; never put passwords or tokens in the document
    - Key people to meet (intros)
    - Codebase tour (key directories)
@@ -912,9 +912,9 @@ Sample wording for a Thai customer (ตัวอย่าง):
 
 ## reference: product-doc-templates.md
 
-# แม่แบบเอกสาร product — vision · roadmap · PRD brief
+# Product document templates — vision · roadmap · PRD brief
 
-**สารบัญ:** Product Vision Statement · Polished Roadmap · Product Requirements Document (PRD) Brief
+**Contents:** Product Vision Statement · Polished Roadmap · Product Requirements Document (PRD) Brief
 
 Open this only when you actually need to write this kind of document · put `(รอยืนยัน)` (awaiting confirmation) on anything you do not know
 
@@ -1132,7 +1132,7 @@ The product manager should:
    - Technical feasibility → `solution-architect`
    - Delivery planning → `project-manager`
 
-**อ่านเพิ่มเมื่อต้องใช้:** [`product-doc-templates.md`](product-doc-templates.md) — แม่แบบเอกสารผลิตภัณฑ์
+**Read more when needed:** [`product-doc-templates.md`](product-doc-templates.md) — product document templates
 
 ## References
 

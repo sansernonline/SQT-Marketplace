@@ -1,15 +1,15 @@
-# หลักคิด · Short-form video
+# Principle · Short-form video
 > Win the first two seconds, make sense with or without sound, and leave the viewer one clear thing to do or feel.
 
-## งานดีคืออะไร
-1. **Open with the hook, not the intro** — viewers swipe fast, and most of an ad's effect lands in the first seconds, so the core message must start in the first 2–3 seconds · ตรวจด้วยตา: watch only the first 3 seconds with no context; can you say what this is about and why to keep watching?
-2. **Sound carries the message, text backs it up** — most viewers on TikTok and Reels watch with sound, and ads without it get skipped more, but some viewers are muted and captions add view time · ตรวจด้วยตา: watch once with sound off; the point must still land through picture and on-screen text, and once with sound on, voice or music must add something.
-3. **Fill the vertical frame and keep key items clear of the app buttons** — Reels, TikTok and Shorts are full-screen 9:16, and the platform interface covers the edges and the lower part · ตรวจด้วยตา: put a safe-zone overlay on the preview; faces, captions and the call to action (CTA) must sit inside it.
-4. **Look native and human, not like a TV ad** — platforms report that casual, creator-style, real-people content blends into the feed and holds watch time better than polished commercials · ตรวจด้วยตา: scroll past it between normal posts; if it looks like an ad at a glance, it is too slick.
-5. **One simple message, short and lively** — tight framing, quick scene changes and a single idea keep attention, and longer ads shrink the audience that stays · ตรวจด้วยตา: write the message in one sentence; cut every shot that does not serve it, and flag any shot that holds still with nothing new.
-6. **End on a clear next step or a strong feeling** — viewers who know what to do or feel next act more, and a clear CTA plus an emotional ending lifts results · ตรวจด้วยตา: look at the last 3 seconds; is there one CTA or one emotional peak, readable and not hidden by the interface?
+## What good work looks like
+1. **Open with the hook, not the intro** — viewers swipe fast, and most of an ad's effect lands in the first seconds, so the core message must start in the first 2–3 seconds · Check by eye: watch only the first 3 seconds with no context; can you say what this is about and why to keep watching?
+2. **Sound carries the message, text backs it up** — most viewers on TikTok and Reels watch with sound, and ads without it get skipped more, but some viewers are muted and captions add view time · Check by eye: watch once with sound off; the point must still land through picture and on-screen text, and once with sound on, voice or music must add something.
+3. **Fill the vertical frame and keep key items clear of the app buttons** — Reels, TikTok and Shorts are full-screen 9:16, and the platform interface covers the edges and the lower part · Check by eye: put a safe-zone overlay on the preview; faces, captions and the call to action (CTA) must sit inside it.
+4. **Look native and human, not like a TV ad** — platforms report that casual, creator-style, real-people content blends into the feed and holds watch time better than polished commercials · Check by eye: scroll past it between normal posts; if it looks like an ad at a glance, it is too slick.
+5. **One simple message, short and lively** — tight framing, quick scene changes and a single idea keep attention, and longer ads shrink the audience that stays · Check by eye: write the message in one sentence; cut every shot that does not serve it, and flag any shot that holds still with nothing new.
+6. **End on a clear next step or a strong feeling** — viewers who know what to do or feel next act more, and a clear CTA plus an emotional ending lifts results · Check by eye: look at the last 3 seconds; is there one CTA or one emotional peak, readable and not hidden by the interface?
 
-## พลาดบ่อย
+## Common mistakes
 - Logo, slow intro or "hello, today I will..." first → the viewer swipes before the hook arrives.
 - Message only in the voice-over → muted viewers get nothing.
 - Text or CTA in the bottom strip or the right edge → hidden by caption, buttons and username.
@@ -17,7 +17,7 @@
 - Polished TV spot reused as is → feels like an interruption, gets skipped.
 - Three ideas in one clip, no ending action → viewer remembers nothing and does nothing.
 
-## ใช้คู่กับ
+## Use with
 skills: `video-script` · `video-editing` · `video-editing` part `narration-th` · playbook: `video` · general method: superuser `design-gate/parts/design-method/guide.md`
 
 ## Sources (checked 2026-11-27)

@@ -2,7 +2,7 @@
 
 Guide for the `clinical-data-analyst` agent · every SQL query is an example; adapt table names and codes to the real system
 
-**สารบัญ:**
+**Contents:**
 
 - [Common Clinical Analyses](#common-clinical-analyses)
 - [Clinical Codes](#clinical-codes)

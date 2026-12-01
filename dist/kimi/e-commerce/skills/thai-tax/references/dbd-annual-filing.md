@@ -67,7 +67,7 @@ Each year end brings 4 deadlines from 2 authorities (DBD and the Revenue Departm
 
 - [`sources.md`](dbd-annual-filing/sources.md) — sources and check dates for section 1; open when re-checking a deadline
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:thai-tax [company|partnership] [--year-end <date>]`
 

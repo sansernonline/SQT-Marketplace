@@ -62,7 +62,7 @@ Draw the clear-space box on a page in the kit (`logo/usage.png`) — people foll
 - Confirm every font licence from the licence file in the download, not from a blog
 - Keep the kit beside the work: [references/file-organize.md](references/file-organize.md) puts it at `00-brand-kit/`
 
-## เขียนเป็นเอกสาร (full brand guideline)
+## Write as a document (full brand guideline)
 
 Use this when an organisation or team needs a full guide (tone of voice, key messages, approval rules, file storage) or must sync colours into design tokens · a small shop is fine with the Workflow above
 
@@ -77,7 +77,7 @@ Use this when an organisation or team needs a full guide (tone of voice, key mes
 - `design-review` — point 7 checks every asset against this kit
 - [references/file-organize.md](references/file-organize.md) — folder and naming
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/graphic-design:brand-kit [brand or company name]`
 
@@ -485,7 +485,7 @@ Count files before and after (`(Get-ChildItem -Recurse -File).Count` or `find . 
 
 # Sources · brand-kit
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+Last checked 2026-10-06 · Sources: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
 
 
 ## reference: style-lock-sheet.md
@@ -654,7 +654,7 @@ All fonts below are distributed under the **SIL Open Font License 1.1** (OFL): f
 | Anuphan | Loopless | Built in | Variable | Minimal geometric | Noto Sans Thai Looped body |
 | LINE Seed Sans TH | Loopless | Built in | 4 | Friendly, app-like voice | Itself, or Sarabun for long body |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://github.com/google/fonts/tree/main/ofl (folders sarabun, kanit, prompt, ibmplexsansthai, notosansthai, anuphan) · https://github.com/line/seed (LINE Seed, OFL 1.1) · weight counts (รอยืนยัน on Google Fonts specimen page)
+Last checked 2026-10-06 · Sources: https://github.com/google/fonts/tree/main/ofl (folders sarabun, kanit, prompt, ibmplexsansthai, notosansthai, anuphan) · https://github.com/line/seed (LINE Seed, OFL 1.1) · weight counts (รอยืนยัน on Google Fonts specimen page)
 
 ## Notes that trip people up
 

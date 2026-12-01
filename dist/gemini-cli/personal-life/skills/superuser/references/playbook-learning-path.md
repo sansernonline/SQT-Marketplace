@@ -10,7 +10,7 @@ Main skills: `learning-path` (`references/path-template.md`)
 2. Break it into small milestones under `learning-path`. Each step must produce something that runs and ties to the real project · ใคร: `tech-mentor` ตัวใหม่
 3. Give every milestone an official learning source (the maker's documentation) and a checkpoint for whether to go on or stop · ใคร: `tech-mentor` ตัวใหม่
 4. Build the first milestone as a worked example — code that really runs, with its output · ใคร: `tech-mentor` ตัวใหม่
-5. ตรวจ that every milestone has a verifiable outcome and that the total time does not exceed what the user has (ตัดสินผลตาม [`references/learning.md`](../../life-principles/references/learning.md)) · ใคร: `reviewer` ตัวใหม่
+5. Check that every milestone has a verifiable outcome and that the total time does not exceed what the user has (judge the result by [`references/learning.md`](../../life-principles/references/learning.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 

@@ -1,6 +1,6 @@
 > เดิมเป็น skill `document-automation-patterns` ใน plugin `software-development-legaltech` แล้วรวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Template Language Choice](#template-language-choice)

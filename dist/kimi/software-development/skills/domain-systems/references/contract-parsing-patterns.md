@@ -1,6 +1,6 @@
 > เดิมชื่อ contract-parsing-patterns (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-legaltech` — รวมเข้า `domain-systems` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Document → Structure Pipeline](#document--structure-pipeline)
@@ -259,7 +259,7 @@ def extract_money(text):
 
 ## Risk Pattern Detection
 
-Start from a fixed clause list so every contract gets the same 10 checks, then flag each one (แนวคิดจาก borghei contract-review (เขียนใหม่)):
+Start from a fixed clause list so every contract gets the same 10 checks, then flag each one (idea from borghei contract-review (rewritten)):
 
 | # | Clause | RED (block) | YELLOW (negotiate) | GREEN |
 |---|---|---|---|---|

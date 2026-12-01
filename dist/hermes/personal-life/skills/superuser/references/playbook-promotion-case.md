@@ -10,7 +10,7 @@ Main skills: `job-search` part `career-growth` (`references/performance-self-rev
 2. Write each achievement as its effect on the business (money · time · risk · customers), with numbers · ใคร: `career-coach` ตัวใหม่
 3. Compare with the criteria of the next position. Separate the criteria already met, with evidence, from the ones still missing · ใคร: `career-coach` ตัวใหม่
 4. Draft the self-review on the company's form, and draft a 3-minute talk for the manager · ใคร: `career-coach` ตัวใหม่
-5. Check (ตรวจ) that every claim points to evidence, and that there are no figures the user did not provide (ตัดสินผลตาม [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
+5. Check that every claim points to evidence, and that there are no figures the user did not provide (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
 
 ## Done when
 

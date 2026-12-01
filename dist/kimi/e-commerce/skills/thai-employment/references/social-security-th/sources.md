@@ -6,4 +6,4 @@ Unemployment sources, checked 2026-11-10: [thainews.prd.go.th news 1231742](http
 
 ## Wage cap (section 1)
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.infoquest.co.th/2025/550753 · https://www.krungsri.com/th/krungsri-the-coach/life/good-life/sso-section-33-rate-increase · https://www.bangkokbiznews.com/health/labour/1136027
+Last checked 2026-10-06 · Sources: https://www.infoquest.co.th/2025/550753 · https://www.krungsri.com/th/krungsri-the-coach/life/good-life/sso-section-33-rate-increase · https://www.bangkokbiznews.com/health/labour/1136027

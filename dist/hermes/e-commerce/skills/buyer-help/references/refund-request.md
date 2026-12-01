@@ -25,7 +25,7 @@ Under the พ.ร.บ.ขายตรงและตลาดแบบตรง 
 - **มาตรา 36** — the business must refund in full within **15 days** of receiving the cancellation notice; late refunds attract a penalty set by the committee.
 - **มาตรา 30–31** — the business must give you sales documents in Thai stating the cancellation right clearly.
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://legardy.com/thai-law/direct-sell-law/direct-sell-law-section-3 · https://www.drthawip.com/book/export/html/3439
+Last checked 2026-10-06 · Sources: https://legardy.com/thai-law/direct-sell-law/direct-sell-law-section-3 · https://www.drthawip.com/book/export/html/3439
 Section text comes from 2 secondary websites. Check the official law at krisdika.go.th (Office of the Council of State) · ocpb.go.th. The official text has not been opened and checked yet (รอยืนยัน).
 
 Whether a particular online shop counts as a "direct marketer" under the Act depends on the business (registered ผู้ประกอบธุรกิจตลาดแบบตรง, selling through its own media) — if in doubt, send the notice anyway within 7 days and ask สคบ. 1166.
@@ -51,7 +51,7 @@ Notice template (Thai, มาตรา 33) and how to send it so the date is pro
 
 Unauthorised card transactions: under the BOT fraud measures (first Oct 2564, restated Mar 2566), banks refund debit-card holders within 5 working days (วันทำการ) and do not bill credit-card holders for the amount and interest, once it is reasonable that the cardholder was not at fault. Since 13 Apr 2568 the พ.ร.ก. มาตรการป้องกันและปราบปรามอาชญากรรมทางเทคโนโลยี (ฉบับที่ 2) also makes banks, payment providers, phone networks and platforms share the loss when they did not follow their regulator's standard (BOT standard for banks announced 28 Apr 2568; the days limit inside it not checked — รอยืนยัน).
 
-ตรวจล่าสุด 2026-10-14 · แหล่ง: https://www.bot.or.th/th/news-and-media/news/news-20211019.html · https://www.bot.or.th/th/news-and-media/news/news-20250428.html · https://www.thebangkokinsight.com/news/stock-finance/finance/1437029/ · https://thethaiger.com/th/news/488483/
+Last checked 2026-10-14 · Sources: https://www.bot.or.th/th/news-and-media/news/news-20211019.html · https://www.bot.or.th/th/news-and-media/news/news-20250428.html · https://www.thebangkokinsight.com/news/stock-finance/finance/1437029/ · https://thethaiger.com/th/news/488483/
 
 ## Step 2 — refund refused? Escalate one rung at a time
 
@@ -64,7 +64,7 @@ Unauthorised card transactions: under the BOT fraud measures (first Oct 2564, re
 | 3 | สำนักงานคณะกรรมการคุ้มครองผู้บริโภค (สคบ., Office of the Consumer Protection Board) | Hotline **1166**, OCPB Connect app, online at **complaint.ocpb.go.th** (register with บัตรประชาชน), or in person; provinces → สคบ.จังหวัด at the provincial hall | สคบ. may call both sides to a mediation; can sue on the consumer's behalf in some cases | Mediation fails |
 | 4 | ศาล — consumer case (คดีผู้บริโภค) | File at the court where the cause arose (มูลคดีเกิด) or where the business is domiciled — not simply where you live (รอยืนยัน — one official court page so far); can be filed **orally** with a court case officer (เจ้าพนักงานคดี) who writes it down | Court hearing | — |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.marketingoops.com/digital-life/ocpb-online-complaint/ · https://www.mitihoon.com/2026/06/05/647541/ (สคบ. channels 1166, OCPB Connect, ocpb.go.th) — verify the URL at www.ocpb.go.th before sending. Hotline 1166 and the online complaint site checked on the official page https://complaint.ocpb.go.th on 2026-11-10.
+Last checked 2026-10-06 · Sources: https://www.marketingoops.com/digital-life/ocpb-online-complaint/ · https://www.mitihoon.com/2026/06/05/647541/ (สคบ. channels 1166, OCPB Connect, ocpb.go.th) — verify the URL at www.ocpb.go.th before sending. Hotline 1166 and the online complaint site checked on the official page https://complaint.ocpb.go.th on 2026-11-10.
 
 Consumer court basics (พ.ร.บ.วิธีพิจารณาคดีผู้บริโภค พ.ศ. 2551):
 - A consumer (or the body suing for them) pays no court fees to file or at any step of the case, but the final costs order is not covered; the court may make the consumer pay the waived fees if the claim was baseless, inflated or abusive; a business that sues is not exempt (มาตรา 18)

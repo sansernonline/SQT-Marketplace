@@ -465,7 +465,7 @@ General information, not legal advice. No กรมการปกครอง (
 | Lease (สัญญาเช่า) | Usually 1 year | 60 days — notice period is in the contract | Landlord |
 | ทะเบียนบ้าน, สูติบัตร, ทะเบียนสมรส, โฉนด, เล่มทะเบียนรถ | No expiry | — | Record location; know the replacement office (อำเภอ/เขต, สำนักงานที่ดิน, ขนส่ง) |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.thaipbs.or.th/news/content/302339 · https://www.thairath.co.th/lifestyle/life/2859846 · https://www.sanook.com/campus/1432579/ · https://www.autospinn.com/2021/04/driver-s-license-82416
+Last checked 2026-10-06 · Sources: https://www.thaipbs.or.th/news/content/302339 · https://www.thairath.co.th/lifestyle/life/2859846 · https://www.sanook.com/campus/1432579/ · https://www.autospinn.com/2021/04/driver-s-license-82416
 
 ## CSV template
 
@@ -489,7 +489,7 @@ Open in any spreadsheet; sort by `end_date`. Do not add columns per section — 
 
 # Sources · estate-and-will
 
-ตรวจล่าสุด 2026-10-26 · แหล่ง: กรมการปกครอง ทะเบียนพินัยกรรม https://www.bora.dopa.go.th/wp-content/uploads/2024/01/4.pdf · คู่มือ 1548 https://callcenter1548.bora.dopa.go.th/wp-content/uploads/2025/09/250108.pdf · พ.ร.บ.ภาษีการรับมรดก 2558 https://www.rd.go.th/fileadmin/user_upload/kormor/newlaw/deathduty.pdf · https://www.rd.go.th/56657.html · ศาลแพ่งพระโขนง https://civilpkc.coj.go.th/th/content/category/detail/id/22/iid/294474 · ป.พ.พ. wording from legardy.com (krisdika.go.th did not open on the check date, so section shares and deadlines without an official page stay รอยืนยัน)
+Last checked 2026-10-26 · Sources: กรมการปกครอง ทะเบียนพินัยกรรม https://www.bora.dopa.go.th/wp-content/uploads/2024/01/4.pdf · คู่มือ 1548 https://callcenter1548.bora.dopa.go.th/wp-content/uploads/2025/09/250108.pdf · พ.ร.บ.ภาษีการรับมรดก 2558 https://www.rd.go.th/fileadmin/user_upload/kormor/newlaw/deathduty.pdf · https://www.rd.go.th/56657.html · ศาลแพ่งพระโขนง https://civilpkc.coj.go.th/th/content/category/detail/id/22/iid/294474 · ป.พ.พ. wording from legardy.com (krisdika.go.th did not open on the check date, so section shares and deadlines without an official page stay รอยืนยัน)
 
 
 ## reference: worked-example.md

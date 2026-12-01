@@ -211,7 +211,7 @@ The handover pack (`qa-docs/references/uat-and-handover.md`) includes the licenc
 - [OSI — AGPL-3.0 text, section 13 Remote Network Interaction](https://opensource.org/license/agpl-v3) · viewed 2026-11-29
 - [OSI — LGPL-3.0 text, Combined Works](https://opensource.org/license/lgpl-3-0) · [MPL-2.0 text, Larger Work](https://opensource.org/license/mpl-2-0) · [MIT text](https://opensource.org/license/mit) · viewed 2026-11-29
 - [OSI — Open Source Definition](https://opensource.org/osd) (open source still has licence terms; "free of charge" is not a licence) · viewed 2026-11-29
-- The GNU licence pages (gnu.org) returned 403, so GPL strong-copyleft wording is taken from common practice, not an opened page (รอยืนยัน · agent: เปิด gnu.org GPL-3.0 section 5 และ GPL FAQ). Tool command flags (รอยืนยัน · agent: ตรวจ `--help` ของแต่ละตัว)
+- The GNU licence pages (gnu.org) returned 403, so GPL strong-copyleft wording is taken from common practice, not an opened page (รอยืนยัน · agent: open gnu.org GPL-3.0 section 5 and the GPL FAQ). Tool command flags (รอยืนยัน · agent: check `--help` of each tool)
 
 
 ## reference: mobile.md
@@ -948,7 +948,7 @@ load the matching skill before writing, not after:
 
 ## reference: index-and-alert-links.md
 
-# Runbook Index และการผูก runbook กับ alert
+# Runbook index and linking a runbook to an alert
 
 An example runbook index page and an example of linking a runbook from an alert; use it when setting up the team's runbook system for the first time
 
@@ -1183,7 +1183,7 @@ Technical metrics all green while the business has stalled really happens, and y
 ## Contents
 
 - [When to use this skill](#when-to-use-this-skill)
-- [ไม่ใช้เมื่อ](#ไม่ใช้เมื่อ)
+- [When not to use](#when-not-to-use)
 - [0 · Look for an existing format first (every time)](#0--look-for-an-existing-format-first-every-time)
 - [Core Principles](#core-principles)
 - [Severity Levels](#severity-levels)
@@ -1201,9 +1201,9 @@ Technical metrics all green while the business has stalled really happens, and y
 - After significant bugs that reached production
 - After a security incident
 
-## ไม่ใช้เมื่อ
+## When not to use
 
-| งาน | ใช้ตัวนี้แทน |
+| Task | Use this instead |
 |---|---|
 | The incident is still happening and you need to know what to do now | `incident-runbook-template.md` |
 | An ordinary bug that did not take the real system down | `qa-docs` |
@@ -1482,7 +1482,7 @@ Checked 2026-10-27
 
 # Runbook Template
 
-**สารบัญ:** แม่แบบเต็ม 1 บล็อก: TL;DR · How to Detect · Diagnosis · Mitigation Steps (ขั้น 1–5) · Escalation Path · Verification · After Resolution · Related Runbooks · Background
+**Contents:** one full template in 1 block: TL;DR · How to Detect · Diagnosis · Mitigation Steps (steps 1–5) · Escalation Path · Verification · After Resolution · Related Runbooks · Background
 
 - [The whole template](#runbook-template) is in a single block; copy the whole block into a new runbook file
 
@@ -1693,7 +1693,7 @@ Source of item 3.1: prometheus.io (metric types · naming · histograms · alert
 - **Revenue impact:** $XXX (if known)
 - **Data loss:** None | Minor | Significant
 - **SLA breached:** Yes | No
-- **Regulatory implications:** None | <describe> — ข้อมูลส่วนบุคคลรั่ว → `pdpa-compliance` ข้อ 8 (แจ้งสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคลภายใน 72 ชั่วโมง เมื่อเข้าเงื่อนไข)
+- **Regulatory implications:** None | <describe> — personal data leaked → `pdpa-compliance` item 8 (notify the สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (Personal Data Protection Committee Office) within 72 hours when the conditions are met)
 
 ## 3. Timeline
 

@@ -13,7 +13,7 @@ Main skills: `code-craft` · `ground-rules/principle-prove-it-works` · `decisio
 5. Fix one at a time (`code-craft`), then re-measure 3 rounds. If it is really better, beyond the noise of the measurement, keep it, and commit once per fix that works, with the before/after numbers in the message (per the commit rules in `superuser` section 6; if not allowed, keep it as a separate patch in `_to_delete/perf/`). If it is not better, revert the fix cleanly before trying the next one, and do not stack fixes that are not proven · ใคร: `developer` ตัวใหม่ fixes · `qa-tester` ตัวใหม่ measures
 6. Put every hypothesis in the table `| สมมติฐาน | ก่อน | หลัง | เก็บ/ทิ้ง |` (hypothesis | before | after | keep/drop) in `decision-desk/decision-log` · ใคร: หัวหน้าทีม
 7. Repeat steps 4–6 until the target is met, or until the remaining hypotheses are not worth it. If 3 fixes in a row fail in the same direction, go back to step 3, because what was thought to be the limit may be wrong · ใคร: หัวหน้าทีม
-8. Check (ตรวจ) the whole set — the fixes kept · the raw values · the hypothesis table (ตัดสินผลตาม [`references/operations.md`](../../dev-principles/references/operations.md) · [`references/code.md`](../../dev-principles/references/code.md)) · ใคร: `reviewer` ตัวใหม่
+8. Check (ตรวจ) the whole set — the fixes kept · the raw values · the hypothesis table (judge the result per [`references/operations.md`](../../dev-principles/references/operations.md) · [`references/code.md`](../../dev-principles/references/code.md)) · ใคร: `reviewer` ตัวใหม่
 9. Report — the before/after numbers with the number of rounds measured, and what limits the number now, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
 
 ## Done when

@@ -1,4 +1,4 @@
-# Authentication in E2E — ตัวอย่างการล็อกอินในเทสต์
+# Authentication in E2E — example of logging in within tests
 
 Three ways to log in within a test suite, ordered from worst to best, with Playwright code examples
 

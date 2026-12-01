@@ -81,7 +81,7 @@ Last checked 2026-10-06 (sources in [`sources.md`](payroll-th/sources.md)).
 - [`50-tawi.md`](50-tawi.md) — open when issuing a 50 ทวิ
 - [`sources.md`](payroll-th/sources.md) — sources and check dates
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:thai-employment [month|year-end] [--employees <file>]`
 

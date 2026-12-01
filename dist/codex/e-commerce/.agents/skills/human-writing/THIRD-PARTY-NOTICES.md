@@ -1,6 +1,6 @@
 # Third-party notices — human-writing
 
-`references/thai-grammar.md` และ `references/strict-review.md` ดัดแปลงจากโครงสร้างและกฎใน [chakrit/kien-thai](https://github.com/chakrit/kien-thai) (ดึงเมื่อ 2026-10-22 · commit 3695c88) · MIT License กำหนดให้ประกาศลิขสิทธิ์และข้อความอนุญาตนี้ต้องติดไปกับสำเนาหรือส่วนสำคัญของงาน จึงเก็บไว้ที่นี่ทั้งฉบับ · ไม่ได้นำข้อความตัวอย่างจาก `corpus/` และ `exemplars.md` ของ repo นั้นมาใช้ เพราะเป็นข้อความของผู้อื่นที่ MIT ไม่ครอบคลุม
+`references/thai-grammar.md` and `references/strict-review.md` are adapted from the structure and rules in [chakrit/kien-thai](https://github.com/chakrit/kien-thai) (fetched 2026-10-22 · commit 3695c88) · the MIT License requires this copyright notice and permission text to travel with every copy or substantial portion of the work, so the full text is kept here · the sample texts in `corpus/` and `exemplars.md` of that repo were not used, because they are other people's writing that MIT does not cover
 
 ```
 MIT License

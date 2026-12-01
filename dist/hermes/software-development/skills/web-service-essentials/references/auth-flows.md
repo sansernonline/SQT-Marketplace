@@ -1,4 +1,4 @@
-# ลำดับขั้นของแต่ละ flow
+# Order of steps in each flow
 
 Step-by-step order for session, JWT, OAuth with PKCE and password reset. Use it when writing code, or when reviewing whether the code covers every step. The requirements and mistakes to avoid are in `SKILL.md`
 

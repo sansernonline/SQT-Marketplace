@@ -52,7 +52,7 @@ Then update `medication-schedule.md` and the `annual-checkup.md` results table, 
 
 Related: `medication-schedule.md` · `annual-checkup.md` · `sleep-log.md` · `meeting`.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:health-admin <before|after> [reason for visit]`
 

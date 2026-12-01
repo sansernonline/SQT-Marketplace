@@ -68,6 +68,6 @@ When asked to cross a line in the right column, say which rule it breaks and off
 | Literature review | 25–35% of the text | 15–20% |
 | Discussion | Compares each finding with ≥ 1 earlier study | Same, shorter |
 
-ตรวจล่าสุด 2026-10-26 · The sizes above are planning defaults (แนวของเรา), not taken from any one manual — the university's thesis manual and the journal's author guide always win. Universities set their own similarity limits. Similarity thresholds, page counts and the TCI tier rule stay (รอยืนยัน) per programme. Source notes and manual links: [`references/sources.md`](references/sources.md).
+Last checked 2026-10-26 · The sizes above are planning defaults (our own guide), not taken from any one manual — the university's thesis manual and the journal's author guide always win. Universities set their own similarity limits. Similarity thresholds, page counts and the TCI tier rule stay (รอยืนยัน) per programme. Source notes and manual links: [`references/sources.md`](references/sources.md).
 
 Related: `learning-path` paper flow (understand someone else's paper), `learning-path` (read long English papers faster), `human-writing` (plain language for everything outside the thesis itself), and `slide-deck` for defense slides. Word output from Markdown → `document-design` builds the .docx; keep the rules in [references/thai-typesetting.md](references/thai-typesetting.md).

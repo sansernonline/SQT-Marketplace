@@ -29,7 +29,7 @@ The `radar.md` tracking list and the report skeleton are in [references/radar-te
 - 1 page at most — a radar you do not read is worse than none
 - Monthly: prune the radar list. Remove entries nobody acted on in 3 months
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:learning-path [--deep <project>]`
 

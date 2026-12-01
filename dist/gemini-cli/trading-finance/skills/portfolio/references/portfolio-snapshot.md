@@ -73,7 +73,7 @@ Holdings table, return and firing checks (illustrative, as of 2026-10-31): [refe
 
 Headline (total value, month return, as-of) · data checks that fired · holdings table · allocation (asset class, sector) · YTD realised P/L and dividends · where the return came from · risk checks that fired · one question for the user. Command: `/portfolio`.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/trading-finance:portfolio [--file <path>]`
 

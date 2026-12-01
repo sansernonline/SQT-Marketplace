@@ -58,7 +58,7 @@ The product manager should:
    - Technical feasibility → `solution-architect`
    - Delivery planning → `project-manager`
 
-**อ่านเพิ่มเมื่อต้องใช้:** [`product-doc-templates.md`](product-doc-templates.md) — แม่แบบเอกสารผลิตภัณฑ์
+**Read more when needed:** [`product-doc-templates.md`](product-doc-templates.md) — product document templates
 
 ## References
 

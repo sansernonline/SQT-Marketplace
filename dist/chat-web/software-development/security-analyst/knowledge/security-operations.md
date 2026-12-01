@@ -53,7 +53,7 @@ Full steps of each mode → [references/design-modes.md](references/design-modes
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `incident-responder` ใน plugin `software-development-cybersecurity` แล้วรวมเข้า agent `security-analyst` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery (URGENT)](#initial-discovery-urgent)
@@ -350,7 +350,7 @@ Use `design-gate/polished-document-style` + `incidents-and-monitoring` skills.
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `security-architect` ใน plugin `software-development-cybersecurity` แล้วรวมเข้า agent `security-analyst` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -643,7 +643,7 @@ Use `design-gate/polished-document-style` skill (from superuser).
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `soc-analyst` ใน plugin `software-development-cybersecurity` แล้วรวมเข้า agent `security-analyst` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -862,7 +862,7 @@ Map observed behaviors to ATT&CK tactics/techniques:
 
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `threat-hunter` ใน plugin `software-development-cybersecurity` แล้วรวมเข้า agent `security-analyst` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)
@@ -1117,7 +1117,7 @@ for ioc in iocs:
 
 ## reference: design-modes.md
 
-# โหมดออกแบบ
+# Design modes
 
 Design a security operations center (SOC) or run a threat hunt with the security-analyst agent (soc-design or threat-hunt).
 
@@ -1170,7 +1170,7 @@ Workflow:
 
 > เดิมชื่อ security-incident-response (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-cybersecurity` — รวมเข้า `security-operations` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [PICERL Lifecycle](#picerl-lifecycle)
@@ -1477,7 +1477,7 @@ Include:
 
 > เดิมชื่อ soc-operations (ไม่ใช่ skill แยกแล้ว เนื้อหาอยู่ที่ไฟล์นี้) ใน plugin `software-development-cybersecurity` — รวมเข้า `security-operations` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [SOC Tier Structure](#soc-tier-structure)
@@ -1730,7 +1730,7 @@ Tier 3 (24+ months):
 
 > Formerly named threat-detection-patterns (no longer a separate skill; the content is in this file) in plugin `software-development-cybersecurity` — merged into `security-operations` in v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [When to use this skill](#when-to-use-this-skill)
 - [Detection Engineering Process](#detection-engineering-process)

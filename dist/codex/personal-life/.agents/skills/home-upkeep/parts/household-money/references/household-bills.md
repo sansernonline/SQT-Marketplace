@@ -12,7 +12,7 @@
 - [Worked example](#worked-example)
 - [Internet and mobile](#internet-and-mobile)
 - [Related](#related)
-- [เรียกเป็นคำสั่ง](#เรียกเป็นคำสั่ง)
+- [Run as a command](#run-as-a-command)
 - [References](#references)
 
 Know what each line on the bill means, log it every month, and catch a spike in the month it happens rather than 3 months later.
@@ -107,8 +107,7 @@ A May bill of 412 units against a 318-unit average (+30%) is a spike; the full i
 
 `home-upkeep` · `trading-finance` `budget-and-debt` (if installed) · `family-legal` (keep the meter number, electricity customer number CA/รหัสผู้ใช้ไฟ, and water account number there)
 
-## เรียกเป็นคำสั่ง
-
+## Run as a command
 `/personal-life:home-upkeep <bill figures or "tracker"> [month]`
 
 Run `home-upkeep` part `household-money` with the `home-manager` agent for: **the user's request**

@@ -105,7 +105,7 @@ Health data is sensitive, so the risk is high. Contain: delete the message, ask 
 
 `line-oa` (chat logs) · `thai-employment` (health certificates) · `thai-business-docs` (data clauses) · if installed: `pdpa-compliance`, `web-service-essentials` (software-development).
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:pdpa-workflow <consent|breach|request|vendor> [details]`
 
@@ -178,7 +178,7 @@ Notice to people (send in Thai): "เมื่อวันที่ {…} บร
 
 Section 1 deadlines:
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.thansettakij.com/technology/660448 · https://muic.mahidol.ac.th/th/news/siththikaarekhaathuengkh-muulswnbukhkhl-right-to-access-maatraa-30 · official text: https://www.pdpc.or.th
+Last checked 2026-10-06 · Sources: https://www.thansettakij.com/technology/660448 · https://muic.mahidol.ac.th/th/news/siththikaarekhaathuengkh-muulswnbukhkhl-right-to-access-maatraa-30 · official text: https://www.pdpc.or.th
 
 Section C (data-subject request) flow:
 

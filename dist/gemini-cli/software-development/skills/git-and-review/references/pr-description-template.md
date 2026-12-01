@@ -11,7 +11,7 @@
 - [Summary Writing](#summary-writing)
 - [References](#references)
 
-ข้อความภาษาไทย → `human-writing` `thai-grammar.md` หัวข้อ 4 ระดับ ธุรกิจ
+Thai text → `human-writing` `thai-grammar.md` section 4, level ธุรกิจ (business)
 
 ## When to use this skill
 

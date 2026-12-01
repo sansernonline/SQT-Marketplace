@@ -9,4 +9,4 @@ Thresholds and rates (income tax, 40(8), VAT) · last checked 2026-10-06
 - Section 40(8) flat 60% standard deduction: Revenue Department news, Oct 2560 https://media.thaigov.go.th (not yet compared with the current announcement).
 - Brackets are from the tax year 2568 ภ.ง.ด.90 instructions, same as `thai-tax` part `thai-business-setup` section 2; no change announced for tax year 2569 as of the check date.
 
-Who reports sales (ตรวจล่าสุด 2026-10-06) · แหล่ง: https://www.kasikornbank.com/th/kwealth/Pages/e-payment-tax.aspx · https://brandinside.asia/?p=160771 · thresholds as reported; regulation text (รอยืนยัน) at rd.go.th
+Who reports sales (Last checked 2026-10-06) · Sources: https://www.kasikornbank.com/th/kwealth/Pages/e-payment-tax.aspx · https://brandinside.asia/?p=160771 · thresholds as reported; regulation text (รอยืนยัน) at rd.go.th

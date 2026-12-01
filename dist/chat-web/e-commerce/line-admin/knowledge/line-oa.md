@@ -173,7 +173,7 @@ A customer-facing bot that admits what it does not know, and uses free reply mes
 | Quota | **free, not counted** | **counted per recipient** against the package (`line-oa-setup.md` §5) |
 | Limit | token is single-use, use within about **1 minute**; up to 5 message objects | up to 5 message objects per call |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://developers.line.biz/en/reference/messaging-api/ ("within one minute", subject to change)
+Last checked 2026-10-06 · Sources: https://developers.line.biz/en/reference/messaging-api/ ("within one minute", subject to change)
 
 Design rule: answer inside the reply window whenever possible. If the answer needs a slow lookup (> ~20 s), reply at once with "รับเรื่องแล้วค่ะ กำลังตรวจสอบให้นะคะ" and send the result later by push — or better, by a staff reply in OA Manager chat (also free).
 
@@ -224,7 +224,7 @@ KB entry template and a handoff message set: [references/kb-template.md](kb-temp
 
 `line-oa-setup.md` · `line-broadcast.md` · `pdpa-workflow` · `customer-care` · if installed: `line-design` (graphic-design), `async-messaging` (software-development), `ai-engineering` (software-development) for the LLM classifier, prompts and evals.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:line-oa [what customers ask about, or "improve existing"]`
 
@@ -301,8 +301,7 @@ Not shipped with this plugin, because nothing here downloads code at run time. I
 
 `line-chatbot.md` · `line-broadcast.md` · `pdpa-workflow` · if installed: `line-design` (graphic-design), `web-service-essentials`, `async-messaging` (software-development).
 
-## เรียกเป็นคำสั่ง
-
+## Run as a command
 `/e-commerce:line-oa [company or OA name]`
 
 Run `line-oa` with the `line-admin` agent for: **the user's request**
@@ -336,7 +335,7 @@ Do not put the server with a real token into the project's `.mcp.json`, because 
 
 ## reference: segment-knapsack.md
 
-# Choose segments under the quota (ตัดสินด้วยตัวเลข)
+# Choose segments under the quota
 
 Moved from `SKILL.md` section 2. Open when the quota cannot cover every segment.
 
@@ -356,8 +355,8 @@ Example: 15,000 messages left. Segment A 4,600 people, 3% click, ฿12 per click
 
 # Sources · line-oa-setup
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://developers.line.biz/en/docs/basics/channel-access-token/
-ตรวจล่าสุด 2026-10-22 (หน้าทางการ LINE for Business ยืนยัน 1,280 / 1,780 บาท ไม่รวม VAT 7%) · แหล่ง: https://lineforbusiness.com/th/service/line-oa-features/broadcast-message
+Last checked 2026-10-06 · source: https://developers.line.biz/en/docs/basics/channel-access-token/
+Last checked 2026-10-22 (official LINE for Business page confirms 1,280 / 1,780 baht excluding 7% VAT) · source: https://lineforbusiness.com/th/service/line-oa-features/broadcast-message
 - Checked on npm 2026-10-28: `@line/line-bot-mcp-server` version 0.5.0 — github.com/line/line-bot-mcp-server
 
 

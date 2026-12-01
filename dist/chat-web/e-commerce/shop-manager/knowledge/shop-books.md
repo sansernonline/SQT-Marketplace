@@ -320,7 +320,7 @@ Tag 30 needs a bill-payment agreement with a bank, but reconciliation is automat
 - Computed over the whole payload **including the literal `6304`** (ID and length of the CRC field), then the 4 hex digits are appended.
 - Self-test: CRC of `123456789` must be `29B1`.
 
-## Worked example (ตรวจด้วย `promptpay.mjs --self-test`)
+## Worked example (checked with `promptpay.mjs --self-test`)
 
 Mobile 081-234-5678.
 
@@ -595,7 +595,7 @@ Journal rows: income 18,500 and 4,200 · expenses 1,110, 555, 105, 9,000, 1,200 
 
 ## Section 1 — who must keep what
 
-ตรวจล่าสุด 2026-10-25 · แหล่ง: https://www.rd.go.th/38625.html (กรมสรรพากร "ผู้มีหน้าที่จัดทำรายงานเงินสดรับ-จ่าย" · ผู้ไม่ได้จด VAT ที่มีเงินได้ 40(5)–(8)) · https://www.krungsri.com/th/krungsri-the-coach/taxes/tax-knowledge/income-expense-accounting-manual · https://flowaccount.com/blog/income-expense-accounting-record/ · the number of the Revenue Department announcement that sets the cash receipts and payments report format, and how many days after a transaction an entry must be made (รอยืนยัน)
+Last checked 2026-10-25 · sources: https://www.rd.go.th/38625.html (Revenue Department [กรมสรรพากร], "who must keep the cash receipts and payments report": sellers not VAT-registered with income under section 40(5)–(8)) · https://www.krungsri.com/th/krungsri-the-coach/taxes/tax-knowledge/income-expense-accounting-manual · https://flowaccount.com/blog/income-expense-accounting-record/ · the number of the Revenue Department announcement that sets the cash receipts and payments report format, and how many days after a transaction an entry must be made (รอยืนยัน)
 
 ## Section 2 — how long to keep documents
 

@@ -116,11 +116,11 @@ Short, specific, one thing you discussed. Templates in Thai and English → [ref
 - Do not memorise scripts word for word; know the story beats.
 - Inappropriate personal questions (religion, pregnancy plans) — answer briefly or redirect; the user decides. Note it for later if it reflects the culture.
 
-ข้อความภาษาไทย (thank-you note, follow-up) → `human-writing` `thai-grammar.md` หัวข้อ 4 ระดับ สมัครงาน
+Thai text (thank-you note, follow-up) → `human-writing` `thai-grammar.md` section 4, job-application register (ระดับ สมัครงาน)
 
 Related: `resume-th-en.md` (stories must match the CV) · `salary-negotiation.md` · `human-writing/polite-message-th-en` (follow-up messages) · `meeting`.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:job-search <company> <role> [round — hr|manager|technical|final] [th|en]`
 
@@ -218,7 +218,7 @@ Related: `salary-negotiation.md` · `interview-prep.md`.
 
 ## Sources
 
-ตรวจล่าสุด 2026-10-26 · banner 1,584 × 396 px (4:1, JPG or PNG under 8 MB) agrees across secondary guides (https://linearity.io/blog/linkedin-size-guide/ · https://magicstudio.com/blog/linkedin-background-photo/) · the official LinkedIn help page found (https://www.linkedin.com/help/linkedin/answer/a563309) covers company Pages only (cover 1,512 × 256 px), so the personal banner size stays (รอยืนยัน) — tell the user it is the commonly published size, not an official one
+Last checked 2026-10-26 · banner 1,584 × 396 px (4:1, JPG or PNG under 8 MB) agrees across secondary guides (https://linearity.io/blog/linkedin-size-guide/ · https://magicstudio.com/blog/linkedin-background-photo/) · the official LinkedIn help page found (https://www.linkedin.com/help/linkedin/answer/a563309) covers company Pages only (cover 1,512 × 256 px), so the personal banner size stays (รอยืนยัน) — tell the user it is the commonly published size, not an official one
 
 
 ## reference: offer-scoring-example.md
@@ -343,7 +343,7 @@ If there is no reply 3 working days after the stated timeline, send one polite f
 - [LinkedIn profile](#linkedin-profile)
 - [Not an AI look](#not-an-ai-look)
 - [References](#references)
-- [เรียกเป็นคำสั่ง](#เรียกเป็นคำสั่ง)
+- [Run as a command](#run-as-a-command)
 
 A CV gets a few seconds of a recruiter's first look, and it has to survive 2 readers: the applicant tracking system (ATS) that parses it, and the person who skims it.
 
@@ -441,7 +441,7 @@ Related: `interview-prep.md` (every bullet becomes a Situation, Task, Action, Re
 - [`templates.md`](templates.md) — fill-in templates (English, Thai, cover email) and a worked example of a summary line; open when drafting
 - [`linkedin.md`](linkedin.md) — LinkedIn headline, About, Thai keyword table, settings, checklist and banner-size source; open for a LinkedIn profile
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:job-search <th|en|both|linkedin> [job post URL or text]`
 
@@ -468,7 +468,7 @@ Run the `career-coach` agent with the `job-search` skill: **the user's request**
 - [Step 5 — timeline after the offer and the levers besides base](#step-5--timeline-after-the-offer-and-the-levers-besides-base)
 - [Counter-offer rules (current employer tries to keep you)](#counter-offer-rules-current-employer-tries-to-keep-you)
 - [Rules](#rules)
-- [เรียกเป็นคำสั่ง](#เรียกเป็นคำสั่ง)
+- [Run as a command](#run-as-a-command)
 - [References](#references)
 
 Negotiate on **total compensation per year**, not base salary per month.
@@ -579,7 +579,7 @@ Many Thai companies, and most large ones, have a salary band (กรอบเง
 - Probation: under the Labour Protection Act §118, severance starts after 120 days of continuous work regardless of probation label — check the offer letter does not imply otherwise.
 - Keep every offer letter in `family-legal`.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:job-search <offer|raise|counter> [offer details]`
 
@@ -598,9 +598,9 @@ Run the `career-coach` agent with the `job-search` skill: **the user's request**
 
 # Sources · salary-negotiation
 
-ตรวจล่าสุด 22 ต.ค. 2569 · กองทุนสำรองเลี้ยงชีพ: https://www.sec.or.th/TH/Template3/Articles/2566/160566.pdf · ประกันสังคม: https://www.krungsri.com/th/krungsri-the-coach/life/good-life/sso-section-33-rate-increase · https://www.thansettakij.com/general-news/646834 (ข่าววันที่ 18 ธ.ค. 2568 รายงานว่ากฎกระทรวงลงราชกิจจานุเบกษาแล้ว ไม่ได้ระบุวันประกาศ) · https://www.bakermckenzie.com/en/insight/publications/alerts/2025/12/thailand-higher-wage-base-for-ssf-contributions
+Last checked 22 Oct 2569 (B.E.) · Provident fund (กองทุนสำรองเลี้ยงชีพ): https://www.sec.or.th/TH/Template3/Articles/2566/160566.pdf · Social security (ประกันสังคม): https://www.krungsri.com/th/krungsri-the-coach/life/good-life/sso-section-33-rate-increase · https://www.thansettakij.com/general-news/646834 (news dated 18 Dec 2568 reports the ministerial regulation is in the Royal Gazette; it does not give the announcement date) · https://www.bakermckenzie.com/en/insight/publications/alerts/2025/12/thailand-higher-wage-base-for-ssf-contributions
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.robertwalters.co.th/salarysurvey.html · https://adecco.co.th/en/knowledge-center/detail/salary-guide/download-adecco-thailand-salary-guide-2025
+Last checked 2026-10-06 · Sources: https://www.robertwalters.co.th/salarysurvey.html · https://adecco.co.th/en/knowledge-center/detail/salary-guide/download-adecco-thailand-salary-guide-2025
 
 
 ## reference: templates.md

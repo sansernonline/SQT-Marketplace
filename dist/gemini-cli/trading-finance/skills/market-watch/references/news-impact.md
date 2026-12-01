@@ -74,7 +74,7 @@ Each line: date · symbol · event · why it matters to this user (which thesis 
 - Do not turn news into a buy/sell call; give what to watch, the decision stays with the user.
 - A "news" item urging a quick purchase via a link, a LINE group or a guaranteed return is a scam signal — route to `scam-check`.
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/trading-finance:market-watch [today | week-ahead | results <symbol>]`
 

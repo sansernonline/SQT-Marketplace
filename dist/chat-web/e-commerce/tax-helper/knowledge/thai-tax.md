@@ -110,7 +110,7 @@ Each year end brings 4 deadlines from 2 authorities (DBD and the Revenue Departm
 
 - [`sources.md`](dbd-annual-filing/sources.md) — sources and check dates for section 1; open when re-checking a deadline
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:thai-tax [company|partnership] [--year-end <date>]`
 
@@ -324,9 +324,9 @@ Related: `pricing-and-costs` (VAT `v` in the price formula) · `thai-business-do
 
 Last checked 2026-10-25 (VAT surcharge) · sources: https://www.rd.go.th/3361.html , https://www.prosofterp.com/Article/Detail/141129 , https://www.auditorasia.com/th/process_add_money · criminal fines of 100/200 and 300/500 baht (filing late by no more than 7 days / more than 7 days) were found only in secondary sources; no official regulation found yet
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.infoquest.co.th/?p=601636 · https://www.kasikornbank.com/th/business/sme/financial-services/ecertificate/Pages/e-withholding-tax.aspx
+Last checked 2026-10-06 · sources: https://www.infoquest.co.th/?p=601636 · https://www.kasikornbank.com/th/business/sme/financial-services/ecertificate/Pages/e-withholding-tax.aspx
 
-ตรวจล่าสุด 2026-10-25 (พ.ร.ฎ. ฉบับที่ 807 ลงราชกิจจานุเบกษา 23 ส.ค. 2569 ใช้ 1 ต.ค. 2569 – 30 ก.ย. 2570) · แหล่ง: https://www.rd.go.th/1603.html · https://www.thaipbs.or.th/news/content/509779 · https://www.thansettakij.com/economy/667217 · https://www.prd.go.th/th/content/category/detail/id/33/iid/526275
+Last checked 2026-10-25 (Royal Decree No. 807 [พ.ร.ฎ. ฉบับที่ 807] published in the Royal Gazette 23 Aug 2569, in force 1 Oct 2569 – 30 Sep 2570) · sources: https://www.rd.go.th/1603.html · https://www.thaipbs.or.th/news/content/509779 · https://www.thansettakij.com/economy/667217 · https://www.prd.go.th/th/content/category/detail/id/33/iid/526275
 
 
 ## reference: tax-vat-th.md
@@ -416,7 +416,7 @@ A 20,000 baht + VAT service payment to a company: WHT 600, pay 20,800, file ภ.
 
 `thai-employment` (ภ.ง.ด.1, 50 ทวิ) · `e-tax-invoice.md` · `dbd-annual-filing.md` (ภ.ง.ด.50) · `thai-business-docs` · `income-tax-th` in `trading-finance` (if installed) (personal investment tax).
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:thai-tax [company|personal] [--month <n>]`
 
@@ -474,7 +474,7 @@ Legal basis: ประมวลรัษฎากร ม.3 เตรส, ม.50,
 - **Wrong form** — individual on ภ.ง.ด.3, juristic person on ภ.ง.ด.53, employee on ภ.ง.ด.1. Mixing them up means amending both.
 - **Deadline** — remit by the 7th of the following month on paper, or by the e-Filing deadline online (paper date + the current extension, see `tax-vat-th.md` section 2); surcharge 1.5% per month after that.
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.rd.go.th (คำสั่ง ท.ป.4/2528) · https://www.infoquest.co.th/?p=601636 (e-WHT)
+Last checked 2026-10-06 · sources: https://www.rd.go.th (Revenue Department Order ท.ป.4/2528) · https://www.infoquest.co.th/?p=601636 (e-WHT)
 
 
 ## reference: worked-example.md

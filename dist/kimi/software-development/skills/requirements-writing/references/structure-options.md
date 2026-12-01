@@ -47,7 +47,7 @@ Minimum figures:
 ## Bilingual documents
 
 - Choose 1 main language and put the other in brackets or a 2nd column; never switch back and forth.
-- First time a technical term appears, write Thai (full English name: abbreviation), for example ปัญญาประดิษฐ์ (Artificial Intelligence: AI), per the rule "เอกสารภาษาไทย" in `human-writing/spell-out-abbreviations`. Afterwards use the Thai or the abbreviation, one way through the document.
+- First time a technical term appears, write Thai (full English name: abbreviation), for example ปัญญาประดิษฐ์ (Artificial Intelligence: AI), per the rule "Thai documents" in `human-writing/spell-out-abbreviations`. Afterwards use the Thai or the abbreviation, one way through the document.
 - Thai text: `human-writing` `references/thai-grammar.md` section 4, the business register.
 - Field names, API names, and status names in the database are always English even if the document is Thai; otherwise people translate them differently when writing code.
 - Complete the glossary in section 1.3: Thai term · English term · meaning · name in the system.
