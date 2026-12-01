@@ -1,5 +1,9 @@
 # Changelog — superuser
 
+## 4.10.10 — 2026-12-01
+
+- autonomy: build · rebuild · restart ระบบทดสอบในเครื่องของ project เอง (Docker compose · container · โมเดลทดสอบ) นับว่าย้อนได้ ทำเลยไม่ถาม · ไม่รวมลบ volume และหยุดบริการที่คนใช้จริง · **ต้องให้คุณทำ** ใส่เฉพาะสิ่งที่ agent ทำเองไม่ได้ (ผู้ใช้สั่ง 2026-12-01)
+
 ## 4.10.9 — 2026-12-01
 
 - push · PR · merge: project ที่ยังไม่มีบรรทัด **git อัตโนมัติ** ใช้ค่าตั้งต้นใน `~/.claude/superuser-style.md` ก่อน ไม่ถามผู้ใช้ซ้ำทุก project (CLAUDE.global · กฎข้อ 9 · workspace-setup ข้อ 6)
