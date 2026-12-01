@@ -15,7 +15,7 @@
 - Older history comes back only from the **backup on the same platform** (iCloud ↔ iPhone, Google Drive ↔ Android). Back up on the old phone just before moving
 - Keep the old phone until you have confirmed everything works on the new one
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://help.line.me/line/smartphone/categoryId/20007834?lang=th · https://www.sanook.com/hitech/1625046/
+Last checked 2026-10-06 · Sources: https://help.line.me/line/smartphone/categoryId/20007834?lang=th · https://www.sanook.com/hitech/1625046/
 
 ## The phone number itself (SIM-swap defence)
 
@@ -25,6 +25,6 @@
 | Block incoming international calls | Dial `*138*1#` and call. To undo: `*138*2#` | Works on AIS, dtac and True. Relatives abroad will not get through either |
 | Ask the operator to require ID in person for SIM replacement | Visit a shop | Policy varies by operator (รอยืนยัน) |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.thaipbs.or.th/news/content/340403 · https://droidsans.com/block-inter-calling-gang-callcenter/
+Last checked 2026-10-06 · Sources: https://www.thaipbs.or.th/news/content/340403 · https://droidsans.com/block-inter-calling-gang-callcenter/
 
 **Sign of a SIM swap**: the phone suddenly shows "No service" or "SOS only" while others around you have signal, followed by one-time password (OTP) or password-reset emails. Treat it as the first hour of a takeover (see [scams-and-takeover.md](scams-and-takeover.md)).

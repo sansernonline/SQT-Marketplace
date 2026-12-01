@@ -13,7 +13,7 @@
 - [LinkedIn profile](#linkedin-profile)
 - [Not an AI look](#not-an-ai-look)
 - [References](#references)
-- [เรียกเป็นคำสั่ง](#เรียกเป็นคำสั่ง)
+- [Run as a command](#run-as-a-command)
 
 A CV gets a few seconds of a recruiter's first look, and it has to survive 2 readers: the applicant tracking system (ATS) that parses it, and the person who skims it.
 
@@ -111,7 +111,7 @@ Related: `interview-prep.md` (every bullet becomes a Situation, Task, Action, Re
 - [`templates.md`](templates.md) — fill-in templates (English, Thai, cover email) and a worked example of a summary line; open when drafting
 - [`linkedin.md`](linkedin.md) — LinkedIn headline, About, Thai keyword table, settings, checklist and banner-size source; open for a LinkedIn profile
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/personal-life:job-search <th|en|both|linkedin> [job post URL or text]`
 

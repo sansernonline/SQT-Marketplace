@@ -32,7 +32,7 @@ Not for: hook · script · shot list → `video-script` · Thai subtitles → [`
 8. **Export.** H.264 with AAC · `-pix_fmt yuv420p` · `-movflags +faststart` · size and fps per `production-tools.md` item 3.
 9. **Measure the result.** Length: `ffprobe -v error -show_entries stream=codec_type,duration -of csv=p=0 out.mp4`. Loudness: `python scripts/loudnorm2.py out.mp4 --measure`. Pull the picture at the cut point and look at it. Then have the user listen to the part that was cut.
 
-## สไลด์กับเสียงบรรยายเป็นวิดีโอ (Slides with narration as video)
+## Slides with narration as video
 Every slide's time comes from `data-at` in the deck, in one place. Then prove from the result that the video is as long as the audio and the picture at sampled times is the right slide.
 1. **Set times in the deck.** Every `<section class="slide">` has `data-at="m:ss"`, the time the slide is reached (same meaning as the presenter clock of `slide-deck`). Take times from the finished, cut audio, not estimates. Audio from `video-editing` part `narration-th` already has `data_at` per slide in `cues.json`.
 2. **Finish the audio first.** Cut and adjust loudness (steps 4–5) before setting `data-at`, because cutting later shifts every slide.

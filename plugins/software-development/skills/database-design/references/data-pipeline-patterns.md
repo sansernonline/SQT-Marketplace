@@ -2,7 +2,7 @@
 
 Every pipeline must give the same result when run again (`code-craft`) and must always pass values into SQL as parameters.
 
-**สารบัญ:**
+**Contents:**
 
 - [Pipeline Patterns](#pipeline-patterns)
 - [Data Catalog Pattern](#data-catalog-pattern)

@@ -1,6 +1,6 @@
 > ไฟล์นี้คือคู่มือบทบาท เดิมเป็น agent `mqtt-specialist` ใน plugin `software-development-iot` แล้วรวมเข้า agent `iot-engineer` ใน v2.0.0
 
-**สารบัญ:** 
+**Contents:** 
 
 - [Your Responsibilities](#your-responsibilities)
 - [Initial Discovery](#initial-discovery)

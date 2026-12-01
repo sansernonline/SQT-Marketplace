@@ -1,6 +1,6 @@
 # Runbook Template
 
-**สารบัญ:** แม่แบบเต็ม 1 บล็อก: TL;DR · How to Detect · Diagnosis · Mitigation Steps (ขั้น 1–5) · Escalation Path · Verification · After Resolution · Related Runbooks · Background
+**Contents:** one full template in 1 block: TL;DR · How to Detect · Diagnosis · Mitigation Steps (steps 1–5) · Escalation Path · Verification · After Resolution · Related Runbooks · Background
 
 - [The whole template](#runbook-template) is in a single block; copy the whole block into a new runbook file
 

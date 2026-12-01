@@ -62,7 +62,7 @@ export function extraGates(env) {
     }],
     ["ความลับ: ข้อใหม่ไม่ไปรั่วเข้าด่าน guard เดิม (guard ปิด ไม่ถูกเรียก)", [], true, () => env.isBashGuard({ id: "git-push" }) && !env.isBashGuard({ id: "x", on: ["bash", "file"] }) && !env.isBashGuard({ id: "s", module: "secret_scan" })],
     // ── prompt · post · stop
-    ["กฎ prompt: ข้อความมีคีย์ → เตือนให้หมุนคีย์ · ข้อความทั่วไปเงียบ", [], true, () => /หมุน/.test(promptRules({ prompt: `ใช้คีย์ ${AWS} นี้` }, team, proj, HERE).warn.join()) && !promptRules({ prompt: "ช่วยเขียนอีเมล" }, team, proj, HERE).warn.length],
+    ["กฎ prompt: ข้อความมีคีย์ → เตือนให้หมุนคีย์ · ข้อความทั่วไปเงียบ", [], true, () => /rotate/.test(promptRules({ prompt: `ใช้คีย์ ${AWS} นี้` }, team, proj, HERE).warn.join()) && !promptRules({ prompt: "ช่วยเขียนอีเมล" }, team, proj, HERE).warn.length],
     ["กฎ prompt: พูดถึงการลบ → ฝากธงไว้แจ้งตอนเครื่องมือแรก · ข้อความ slash ไม่ฝาก", [], true, () => promptRules({ prompt: "ลบไฟล์ temp ให้หน่อย" }, team, proj, HERE).flags.length === 1 && !promptRules({ prompt: "/clear ลบไฟล์" }, team, proj, HERE).flags.length],
     ["กฎ prompt: ธงถูกหยิบครั้งเดียว", [], true, () => { const d = join(base, "flags"); const k = `f-${process.pid}`; setFlags(k, ["a"], d); return takeFlags(k, d).length === 1 && takeFlags(k, d).length === 0; }],
     ["กฎ post: gh ไม่ได้ล็อกอิน → ชี้ทาง · คำสั่งสำเร็จเงียบ", [], true, () => postRules({ tool_name: "Bash", tool_input: { command: "gh pr list" }, tool_response: { stderr: "To get started with GitHub CLI, please run: gh auth login" } }, team, proj, HERE).length === 1
@@ -97,7 +97,7 @@ export function extraGates(env) {
       const c = toolRoute({ ...ipc, tool_input: { command: "git commit -m x" }, session_id: `t4-${process.pid}` }, router, { inst, sessDir: sess });
       const im = toolRoute({ ...ipc, tool_name: "Write", tool_input: { file_path: "/p/m.txt", content: "from fastapi import FastAPI" }, session_id: `t5-${process.pid}` }, router, { inst, sessDir: sess });
       const miss = toolRoute({ ...ipc, tool_input: { command: "kubectl get pods" }, session_id: `t6-${process.pid}` }, router, { inst, sessDir: sess });
-      return /workspace-rules/.test(c) && /stack-python/.test(im) && /ยังไม่ได้ติดตั้ง/.test(miss) && /ไม่ติดตั้งเอง/.test(miss);
+      return /workspace-rules/.test(c) && /stack-python/.test(im) && /not installed/.test(miss) && /do not install it yourself/.test(miss);
     }],
     ["ตัวบอกตามเครื่องมือ: skill ทุกชื่อใน byTool และ scored มีจริงใน plugins/", [], true, () => {
       const root = join(HERE, "..", ".."), names = new Set();
@@ -130,12 +130,12 @@ export function extraGates(env) {
       const a = loopStep(s, "ยังไม่เสร็จ"), b = loopStep(s, "เสร็จ\n<promise> เทสต์ผ่าน </promise>"), c = loopStep(s, "<promise>อย่างอื่น</promise>");
       return a.action === "block" && a.state.iter === 1 && b.action === "allow" && b.done === "promise" && c.action === "block";
     }],
-    ["วนจนเสร็จ: ครบรอบสูงสุด → ปล่อยจบพร้อมแจ้ง ไม่วนไม่สิ้นสุด", [], true, () => { const r = loopStep({ promise: "p", max: 2, iter: 1 }, "x"); return r.action === "allow" && r.done === "max" && /ครบ 2 รอบ/.test(r.reason); }],
+    ["วนจนเสร็จ: ครบรอบสูงสุด → ปล่อยจบพร้อมแจ้ง ไม่วนไม่สิ้นสุด", [], true, () => { const r = loopStep({ promise: "p", max: 2, iter: 1 }, "x"); return r.action === "allow" && r.done === "max" && /reached 2 rounds/.test(r.reason); }],
     ["วนจนเสร็จ: ไฟล์สถานะต่อ session · Stop บล็อกแล้วนับ · แท็กตรงลบไฟล์ · session อื่นไม่โดน", [], true, () => {
       loopStart(sid, { promise: "จบ", max: 5 }, lp);
       const g = (text, id = sid) => loopStopGate({ session_id: id, stop_hook_active: true }, { dir: lp, lastText: text });
       const one = g("ยัง"), two = g("ยัง"), other = g("ยัง", "other"), done = g("<promise>จบ</promise>");
-      return /รอบ 1\/5/.test(one.block) && /รอบ 2\/5/.test(two.block) && other === null && Boolean(done.say) && loopActive(sid, lp) === null && g("ยัง") === null;
+      return /round 1\/5/.test(one.block) && /round 2\/5/.test(two.block) && other === null && Boolean(done.say) && loopActive(sid, lp) === null && g("ยัง") === null;
     }],
     // ── digest · 42
     ["ลายนิ้วมือ: ไม่มีไฟล์ → ทำงานทุกที่ · มี marker → ทำงานเฉพาะโฟลเดอร์ที่ตรง (รวมโฟลเดอร์ลูก)", [], true, () => {
@@ -159,13 +159,13 @@ export function extraGates(env) {
       const none = digestNotice(team) === ""; writeFileSync(join(team, "digest.md"), "สรุป\n".repeat(2000));
       const t = digestNotice(team); return none && t.includes("digest.md") && t.length < 3200;
     }],
-    ["ข้อยกเว้น subagent: ข้อความเตือนงานหลายขั้นมีทางข้ามของ subagent และให้คำสั่งผู้ใช้ชนะ", [], true, () => env.MULTISTEP_REMINDER.includes(ESCAPE_CLAUSE) && /subagent/.test(ESCAPE_CLAUSE) && /คำสั่งผู้ใช้ชนะ/.test(ESCAPE_CLAUSE)],
+    ["ข้อยกเว้น subagent: ข้อความเตือนงานหลายขั้นมีทางข้ามของ subagent และให้คำสั่งผู้ใช้ชนะ", [], true, () => env.MULTISTEP_REMINDER.includes(ESCAPE_CLAUSE) && /subagent/.test(ESCAPE_CLAUSE) && /user instructions win/.test(ESCAPE_CLAUSE)],
     // ── lint · 37 · 48 · 38
-    ["lint เบา: JSON พัง → แจ้งพร้อมบอกว่าไม่ได้ตรวจอะไร · JSON ดี · ไฟล์ที่ไม่ใช่โค้ด → เงียบ", [], true, () => /ไม่ได้ตรวจความปลอดภัย/.test(lintHint({ tool_name: "Write", tool_input: { file_path: join(proj, "bad.json") } })) && !lintHint({ tool_name: "Write", tool_input: { file_path: join(proj, "ok.json") } }) && !lintHint({ tool_name: "Write", tool_input: { file_path: join(proj, ".env") } })],
+    ["lint เบา: JSON พัง → แจ้งพร้อมบอกว่าไม่ได้ตรวจอะไร · JSON ดี · ไฟล์ที่ไม่ใช่โค้ด → เงียบ", [], true, () => /does not check security/.test(lintHint({ tool_name: "Write", tool_input: { file_path: join(proj, "bad.json") } })) && !lintHint({ tool_name: "Write", tool_input: { file_path: join(proj, "ok.json") } }) && !lintHint({ tool_name: "Write", tool_input: { file_path: join(proj, ".env") } })],
     ["lint เบา: .mjs ไวยากรณ์ผิด → แจ้ง · .mjs ถูก → เงียบ · เครื่องหมาย merge → แจ้ง", [], true, () => {
       writeFileSync(join(proj, "b.mjs"), "const = ;"); writeFileSync(join(proj, "g.mjs"), "export const a = 1;\n"); writeFileSync(join(proj, "m.md"), "a\n<<<<<<< HEAD\nb\n");
       const L = (f) => lintHint({ tool_name: "Edit", tool_input: { file_path: join(proj, f) } });
-      return /ไวยากรณ์/.test(L("b.mjs")) && !L("g.mjs") && /ขัดแย้ง merge/.test(L("m.md"));
+      return /syntax error/.test(L("b.mjs")) && !L("g.mjs") && /merge conflict/.test(L("m.md"));
     }],
     ["ตัวฟัง: สคริปต์ใต้ hooks/ รับเฉพาะบรรทัด [hook] · หมดเวลา = ไม่ทราบผล · ไม่ผ่าน = fail", [], true, () => {
       const ok = runListener(mkListener("ok.mjs", 'console.log("noise");console.log("[hook] hello");'), { teamDir: team, configDir: conf, cwd: proj });

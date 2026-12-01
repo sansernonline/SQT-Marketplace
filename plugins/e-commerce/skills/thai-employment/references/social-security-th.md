@@ -21,7 +21,7 @@ Who pays how much, what the money buys, and what the employer must file by when.
 | 2575 onwards | 23,000 | 1,150 |
 
 The 5% employee share covers: sickness, maternity, disability, death 1.5% · child allowance and old age 3% · unemployment 0.5%.
-Minimum base 1,650 baht (ข่าวอ้างข้อความกฎกระทรวง "ไม่ต่ำกว่า 1,650 ไม่เกิน 17,500 ใช้ตั้งแต่ 1 ม.ค. 2569" ตรวจ 2026-10-22 · รอยืนยัน กับราชกิจจานุเบกษา).
+Minimum base 1,650 baht (news quoting the ministerial regulation: "not below 1,650, not above 17,500, from 1 Jan 2569"; checked 2026-10-22 · รอยืนยัน against the Royal Gazette).
 
 Sources and check dates: [references/sources.md](social-security-th/sources.md)
 

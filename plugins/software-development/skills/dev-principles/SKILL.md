@@ -31,7 +31,7 @@ Every job also follows `superuser:work-principles` (prove it works · small step
 
 ## Adding a kind of work
 
-1. Write `references/<work>.md` in the same format: `งานดีคืออะไร` (6–8 principles, each with why + how a reviewer checks it) · `พลาดบ่อย` · `ใช้คู่กับ` · sources.
+1. Write `references/<work>.md` in the same format: `What good work looks like` (6–8 principles, each with why + how a reviewer checks it) · `Common mistakes` · `Use with` · sources.
 2. Each principle needs at least 3 reliable sources that agree; drop it otherwise.
 3. Add 1 row to the table above.
 

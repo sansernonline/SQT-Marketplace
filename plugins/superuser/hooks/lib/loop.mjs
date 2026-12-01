@@ -37,18 +37,18 @@ export function loopStart(sid, req, dir = DIR, now = Date.now()) {
 export function loopCancel(sid, dir = DIR) { try { unlinkSync(file(dir, sid)); return true; } catch { return false; } }
 export const loopActive = (sid, dir = DIR) => readJson(file(dir, sid), null);
 
-export const loopStartNotice = (req) => `วนจนเสร็จ: เริ่มแล้ว · คำสัญญา "${req.promise}" · สูงสุด ${req.max} รอบ · ทำงานต่อเนื่องและตรวจผลจริงทุกรอบ · เมื่อคำสัญญาเป็นจริงแล้วเท่านั้น เขียน <promise>${req.promise}</promise> เป็นบรรทัดสุดท้ายของคำตอบ · ผู้ใช้หยุดเองด้วยการพิมพ์ \`หยุดวน\``;
+export const loopStartNotice = (req) => `วนจนเสร็จ: started · promise "${req.promise}" · at most ${req.max} rounds · keep working and check the real result every round · only once the promise is true, write <promise>${req.promise}</promise> as the last line of the answer · the user stops it by typing \`หยุดวน\``;
 
 /** ตัดสินรอบนี้ · state = สถานะที่บันทึกไว้ · คืน { action, reason, done, state } */
 export function loopStep(state, lastText) {
   const want = norm(state.promise);
   const promised = [...String(lastText ?? "").matchAll(/<promise>([\s\S]*?)<\/promise>/g)].some((m) => norm(m[1]) === want);
-  if (promised) return { action: "allow", done: "promise", reason: `วนจนเสร็จ: สำเร็จหลัง ${state.iter + 1} รอบ (คำสัญญา "${state.promise}")` };
+  if (promised) return { action: "allow", done: "promise", reason: `วนจนเสร็จ: succeeded after ${state.iter + 1} round(s) (promise "${state.promise}")` };
   const iter = (state.iter ?? 0) + 1;
-  if (iter >= state.max) return { action: "allow", done: "max", reason: `วนจนเสร็จ: ครบ ${state.max} รอบแล้วคำสัญญา "${state.promise}" ยังไม่ถูกยืนยัน — หยุดวน · สรุปให้ผู้ใช้ว่าทำถึงไหน ติดอะไร` };
+  if (iter >= state.max) return { action: "allow", done: "max", reason: `วนจนเสร็จ: reached ${state.max} rounds and the promise "${state.promise}" is still not confirmed — stop looping · tell the user how far you got and what is blocking` };
   return {
     action: "block", done: null, state: { ...state, iter },
-    reason: `วนจนเสร็จ รอบ ${iter}/${state.max}: คำสัญญา "${state.promise}" ยังไม่ถูกยืนยัน — ตรวจผลจริง (รัน test หรือคำสั่งตรวจ) แล้วทำส่วนที่เหลือ · เมื่อเป็นจริงทั้งหมดแล้วเท่านั้น เขียน <promise>${state.promise}</promise> เป็นบรรทัดสุดท้าย · ห้ามเขียนแท็กนี้ทั้งที่ยังไม่จริง · ผู้ใช้หยุดเองด้วยการพิมพ์ \`หยุดวน\``,
+    reason: `วนจนเสร็จ round ${iter}/${state.max}: the promise "${state.promise}" is not confirmed yet — check the real result (run the tests or a check command), then do the rest · only once all of it is true, write <promise>${state.promise}</promise> as the last line · never write this tag while it is not true · the user stops it by typing \`หยุดวน\``,
   };
 }
 

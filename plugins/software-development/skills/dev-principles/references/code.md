@@ -1,47 +1,47 @@
-# หลักคิด · การเขียนโค้ด
-> โค้ดต้องง่ายต่อการอ่าน แก้ และไว้ใจได้ โดยคนที่มาดูทีหลังเข้าใจได้โดยไม่ต้องถามผู้เขียน
+# Principle · writing code
+> Code must be easy to read, change and trust, so that someone who comes later understands it without asking the author.
 
-หลักที่มี skill เป็นเจ้าของอยู่แล้ว ไม่ซ้ำที่นี่: รูปข้อมูลก่อน `code-craft` · แทนที่ก่อนลบ `code-craft` · รันซ้ำได้ปลอดภัย `code-craft` · ปลอดภัยเป็นค่าเริ่มต้น `security-gate` · เขียนเท่าที่จำเป็น `code-craft` · อ่านง่าย `code-craft`. ไฟล์นี้เพิ่มเฉพาะส่วนที่ skill เหล่านั้นไม่ครอบคลุม
+Principles already owned by a skill are not repeated here: data shape first `code-craft` · replace before delete `code-craft` · safe to re-run `code-craft` · secure by default `security-gate` · write only what is needed `code-craft` · easy to read `code-craft`. This file adds only what those skills do not cover.
 
-## งานดีคืออะไร
-1. **หนึ่งการเปลี่ยนแปลง หนึ่งเป้าหมาย และแยกการจัดโครงสร้างใหม่ออกจากการเพิ่มพฤติกรรม** — ชุดเล็กถูกตรวจเร็วและละเอียดกว่า มีบั๊กน้อยกว่า และย้อนกลับง่ายกว่า · ตรวจด้วยตา: สรุปการเปลี่ยนแปลงได้ในประโยคเดียว และ diff ไม่ปนการย้ายหรือเปลี่ยนชื่อกับการแก้ตรรกะ (S1, S2, S3)
-2. **ทุกการเปลี่ยนแปลงมีคนอื่นอ่านก่อนเข้าสายหลัก และตัดสินจากว่าโค้ดดีขึ้นหรือไม่ ไม่รอให้สมบูรณ์แบบ** — การตรวจได้ทั้งจับข้อบกพร่องและถ่ายทอดความรู้ และคนคนเดียวเขียนแล้วดันขึ้นระบบจริงเองเป็นความเสี่ยง · ตรวจด้วยตา: ประวัติการ merge ทุกรายการมีผู้ตรวจที่ไม่ใช่ผู้เขียน (S4, S5, S6)
-3. **ให้เครื่องมือบังคับสไตล์ ไม่ใช่คนเถียงกันในรีวิว** — คู่มือสไตล์ที่ระบุไว้เป็นข้อสรุป ส่วนที่ไม่ได้ระบุเป็นความชอบส่วนตัว ตัวจัดรูปแบบอัตโนมัติตัดการเถียงออก · ตรวจด้วยตา: ไม่มีความเห็นรีวิวเรื่องเว้นวรรค ย่อหน้า หรือลำดับ import เพราะเครื่องจัดให้แล้ว (S4, S7, S8, S9)
-4. **เจอข้อผิดพลาดที่จุดเกิด จัดการเฉพาะที่แก้ได้ ที่เหลือปล่อยให้ล้มอย่างชัดเจน** — ระบบที่ล้มชัดวินิจฉัยง่ายกว่าระบบที่ทำงานต่อด้วยสถานะไม่แน่นอน · ตรวจด้วยตา: ไม่มี catch ว่างหรือ catch กว้างที่กลืนข้อผิดพลาด ข้อความ error บอกว่าอะไรผิดโดยไม่เปิดรายละเอียดภายในให้ผู้ใช้ (S10, S11, S12)
-5. **เงิน เวลา และข้อความใช้ชนิดข้อมูลและรูปแบบมาตรฐาน** — ทศนิยมแบบไบนารีแทนเศษทศนิยมบางค่าไม่ได้ ยอดจึงเพี้ยนสะสม และเวลาที่ไม่มีโซนเวลาเทียบหรือเรียงไม่ได้ · ตรวจด้วยตา: จำนวนเงินใช้ชนิดทศนิยมแบบฐานสิบหรือจำนวนเต็มหน่วยย่อย เวลาเก็บเป็น Coordinated Universal Time (UTC) ตามรูปแบบ Request for Comments (RFC) 3339 และเหตุการณ์ในอนาคตเก็บรหัสโซนเวลาไว้ด้วย · **เฉพาะไทย**: RFC 3339 กำหนดปีคริสต์ศักราช จึงเก็บแบบนั้น แล้วแปลงเป็น พ.ศ. ตอนแสดงผล ซึ่งมาตรฐาน Unicode ตั้งปฏิทินพุทธเป็นค่าแสดงผลเริ่มต้นของไทย (S13, S14, S15, S16)
-6. **เพิ่ม dependency เมื่อคุ้มกว่าเขียนเอง และตรวจก่อนเสมอ** — ทุกไลบรารีคือความเสี่ยงที่รับมาทั้งชุด รวมของที่มันดึงตามมา · ตรวจด้วยตา: ทุก dependency ใหม่มีเหตุผลใน change นั้น ดูแลอยู่ มี license ชัด ไม่มีช่องโหว่ค้างนาน และใช้เฉพาะส่วนที่จำเป็น (S6, S17, S18)
-7. **เขียนให้ทดสอบได้ ด้วยการแยกสิ่งที่ไม่แน่นอนออกจากตรรกะ** — นาฬิกา เครือข่าย และสุ่ม ทำให้ผลต่างกันทุกรอบ เมื่อแยกเป็นช่องสลับได้ การทดสอบจึงนิ่ง · ตรวจด้วยตา: ตรรกะธุรกิจรับเวลาและ dependency เข้ามาจากข้างนอก ไม่เรียกนาฬิการะบบหรือบริการภายนอกตรงๆ ในตรรกะ (S19, S20, S21)
+## What good work looks like
+1. **One change, one goal, and keep restructuring separate from adding behavior** — Small batches are reviewed faster and more carefully, have fewer bugs and are easier to roll back · Check by eye: the change can be summarized in one sentence, and the diff does not mix moves or renames with logic fixes (S1, S2, S3)
+2. **Every change is read by someone else before it reaches the main line, and is judged on whether it improves the code, not on perfection** — Review both catches defects and spreads knowledge, and one person writing and pushing to production alone is a risk · Check by eye: every merge in the history has a reviewer who is not the author (S4, S5, S6)
+3. **Let tools enforce style; do not argue it in review** — A stated style guide gives a conclusion, and anything it does not state is personal preference; an automatic formatter removes the argument · Check by eye: no review comments about whitespace, indentation or import order, because the machine handles them (S4, S7, S8, S9)
+4. **Catch an error where it happens, handle only what you can fix, and let the rest fail clearly** — A system that fails clearly is easier to diagnose than one that keeps running in an unknown state · Check by eye: no empty catch or broad catch that swallows errors; the error message says what went wrong without exposing internals to the user (S10, S11, S12)
+5. **Money, time and text use standard types and formats** — Binary floating point cannot represent some decimal fractions, so totals drift, and time without a time zone cannot be compared or sorted · Check by eye: amounts use a base-10 decimal type or integer minor units; time is stored in Coordinated Universal Time (UTC) in Request for Comments (RFC) 3339 format; future events also store the time zone ID · **Thailand only:** RFC 3339 requires the Common Era (CE) year, so store it that way and convert to the Buddhist Era (พ.ศ.) at display time; the Unicode standard sets the Buddhist calendar as Thailand's default display (S13, S14, S15, S16)
+6. **Add a dependency only when it beats writing it yourself, and always vet it first** — Every library is a risk taken on as a whole set, including what it pulls in · Check by eye: every new dependency has a reason in that change, is maintained, has a clear license, has no long-open vulnerabilities, and only the needed part is used (S6, S17, S18)
+7. **Write for testability by separating the uncertain from the logic** — Clocks, networks and randomness give different results each run; once they are separated into swappable seams, tests become stable · Check by eye: business logic takes time and dependencies from outside and does not call the system clock or external services directly (S19, S20, S21)
 
-## พลาดบ่อย
-- ผสม refactor กับฟีเจอร์ในการเปลี่ยนครั้งเดียว → ตรวจไม่ละเอียด ย้อนกลับยาก (S1)
-- catch แล้วเงียบ หรือ log แล้วทำต่อ → ระบบพังโดยไม่มีใครรู้ หาสาเหตุไม่เจอ (S10, S11)
-- ใช้ float คำนวณเงิน หรือเก็บเวลาท้องถิ่นเป็นข้อความไม่มีโซน → ยอดไม่ลงตัว เวลาเลื่อนข้ามฤดูหรือข้ามประเทศ (S13, S15)
-- ปล่อยให้รีวิวเป็นที่เถียงเรื่องสไตล์ → งานช้า ประเด็นสำคัญถูกมองข้าม (S4, S8)
-- เพิ่มไลบรารีทั้งตัวเพื่อฟังก์ชันเล็กๆ → พื้นผิวโจมตีและภาระอัปเกรดโตเกินประโยชน์ (S6, S17)
-- เรียกเวลาปัจจุบันหรือเรียกเครือข่ายตรงในตรรกะ → เทสต์ผ่านบ้างล้มบ้างจนไม่มีใครเชื่อ (S19, S20)
+## Common mistakes
+- Mix a refactor with a feature in one change → reviewed carelessly, hard to roll back (S1)
+- Catch and stay silent, or log and carry on → the system breaks unnoticed and the cause cannot be found (S10, S11)
+- Use float for money, or store local time as text with no zone → totals do not balance, times shift across seasons or countries (S13, S15)
+- Let review become a style debate → slow work, important issues missed (S4, S8)
+- Add a whole library for a small function → attack surface and upgrade burden outgrow the benefit (S6, S17)
+- Call the current time or the network directly in logic → tests pass sometimes and fail sometimes until nobody trusts them (S19, S20)
 
-## ใช้คู่กับ
+## Use with
 skills: `code-craft` · `security-gate` · `git-and-review` · `errors-and-logs` · `web-service-essentials` · `test-automation` · `stack-typescript` · `stack-python` · `stack-dotnet` · `stack-sql` · `stack-mql` · `project-bootstrap` · playbook: `feature` · `bug-fix` · `refactor` · `review` · `housekeeping`
 
 ## Sources (checked 2026-11-27)
-- S1 · Small CLs, Google Engineering Practices · https://google.github.io/eng-practices/review/developer/small-cls.html · หลัก 1 (ชุดเล็ก แยก refactor)
-- S2 · Working in small batches, DevOps Research and Assessment (DORA) · https://dora.dev/capabilities/working-in-small-batches/ · หลัก 1
-- S3 · Continuous Integration, Martin Fowler · https://martinfowler.com/articles/continuousIntegration.html · หลัก 1
-- S4 · The Standard of Code Review, Google Engineering Practices · https://google.github.io/eng-practices/review/reviewer/standard.html · หลัก 2, 3
-- S5 · Expectations, Outcomes, and Challenges of Modern Code Review, Microsoft Research · https://www.microsoft.com/en-us/research/publication/expectations-outcomes-and-challenges-of-modern-code-review/ · หลัก 2
-- S6 · A03:2025 Software Supply Chain Failures, Open Worldwide Application Security Project (OWASP) Top 10:2025 · https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/ · หลัก 2, 6
-- S7 · What to look for in a code review, Google Engineering Practices · https://google.github.io/eng-practices/review/reviewer/looking-for.html · หลัก 3
-- S8 · Why Prettier, Prettier docs · https://prettier.io/docs/why-prettier · หลัก 3
-- S9 · The Black code style, Black docs · https://black.readthedocs.io/en/stable/the_black_code_style/index.html · หลัก 3 (รูปแบบคงที่)
-- S10 · Best practices for exceptions, Microsoft Learn · https://learn.microsoft.com/en-us/dotnet/standard/exceptions/best-practices-for-exceptions · หลัก 4
-- S11 · A10:2025 Mishandling of Exceptional Conditions, OWASP Top 10:2025 · https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/ · หลัก 4
-- S12 · Error Handling Cheat Sheet, OWASP · https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html · หลัก 4
-- S13 · decimal, Python documentation · https://docs.python.org/3/library/decimal.html · หลัก 5 (เงิน)
-- S14 · RFC 3339 Date and Time on the Internet, IETF · https://www.rfc-editor.org/rfc/rfc3339.html · หลัก 5 (เวลา)
-- S15 · Working with Time Zones, W3C Internationalization · https://www.w3.org/International/wiki/WorkingWithTimeZones · หลัก 5
-- S16 · Unicode LDML Dates (TR35), Unicode Consortium · https://unicode.org/reports/tr35/tr35-dates.html · หลัก 5 (ไทยใช้ปฏิทินพุทธเป็นค่าแสดงผลเริ่มต้น)
-- S17 · Our Software Dependency Problem, Russ Cox · https://research.swtch.com/deps · หลัก 6
-- S18 · Concise Guide for Evaluating Open Source Software, OpenSSF · https://best.openssf.org/Concise-Guide-for-Evaluating-Open-Source-Software · หลัก 6
-- S19 · Eradicating Non-Determinism in Tests, Martin Fowler · https://martinfowler.com/articles/nonDeterminism.html · หลัก 7
-- S20 · Test Doubles, Software Engineering at Google (บทที่ 13) · https://abseil.io/resources/swe-book/html/ch13.html · หลัก 7
-- S21 · The Practical Test Pyramid, Martin Fowler · https://martinfowler.com/articles/practical-test-pyramid.html · หลัก 7 (แยกบริการภายนอกด้วย stub)
+- S1 · Small CLs, Google Engineering Practices · https://google.github.io/eng-practices/review/developer/small-cls.html · principle 1 (small batches, separate refactors)
+- S2 · Working in small batches, DevOps Research and Assessment (DORA) · https://dora.dev/capabilities/working-in-small-batches/ · principle 1
+- S3 · Continuous Integration, Martin Fowler · https://martinfowler.com/articles/continuousIntegration.html · principle 1
+- S4 · The Standard of Code Review, Google Engineering Practices · https://google.github.io/eng-practices/review/reviewer/standard.html · principle 2, 3
+- S5 · Expectations, Outcomes, and Challenges of Modern Code Review, Microsoft Research · https://www.microsoft.com/en-us/research/publication/expectations-outcomes-and-challenges-of-modern-code-review/ · principle 2
+- S6 · A03:2025 Software Supply Chain Failures, Open Worldwide Application Security Project (OWASP) Top 10:2025 · https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/ · principle 2, 6
+- S7 · What to look for in a code review, Google Engineering Practices · https://google.github.io/eng-practices/review/reviewer/looking-for.html · principle 3
+- S8 · Why Prettier, Prettier docs · https://prettier.io/docs/why-prettier · principle 3
+- S9 · The Black code style, Black docs · https://black.readthedocs.io/en/stable/the_black_code_style/index.html · principle 3 (fixed format)
+- S10 · Best practices for exceptions, Microsoft Learn · https://learn.microsoft.com/en-us/dotnet/standard/exceptions/best-practices-for-exceptions · principle 4
+- S11 · A10:2025 Mishandling of Exceptional Conditions, OWASP Top 10:2025 · https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/ · principle 4
+- S12 · Error Handling Cheat Sheet, OWASP · https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html · principle 4
+- S13 · decimal, Python documentation · https://docs.python.org/3/library/decimal.html · principle 5 (money)
+- S14 · RFC 3339 Date and Time on the Internet, IETF · https://www.rfc-editor.org/rfc/rfc3339.html · principle 5 (time)
+- S15 · Working with Time Zones, W3C Internationalization · https://www.w3.org/International/wiki/WorkingWithTimeZones · principle 5
+- S16 · Unicode LDML Dates (TR35), Unicode Consortium · https://unicode.org/reports/tr35/tr35-dates.html · principle 5 (Thailand uses the Buddhist calendar as the default display)
+- S17 · Our Software Dependency Problem, Russ Cox · https://research.swtch.com/deps · principle 6
+- S18 · Concise Guide for Evaluating Open Source Software, OpenSSF · https://best.openssf.org/Concise-Guide-for-Evaluating-Open-Source-Software · principle 6
+- S19 · Eradicating Non-Determinism in Tests, Martin Fowler · https://martinfowler.com/articles/nonDeterminism.html · principle 7
+- S20 · Test Doubles, Software Engineering at Google (chapter 13) · https://abseil.io/resources/swe-book/html/ch13.html · principle 7
+- S21 · The Practical Test Pyramid, Martin Fowler · https://martinfowler.com/articles/practical-test-pyramid.html · principle 7 (isolate external services with stubs)

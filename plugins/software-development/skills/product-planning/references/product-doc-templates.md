@@ -1,6 +1,6 @@
-# แม่แบบเอกสาร product — vision · roadmap · PRD brief
+# Product document templates — vision · roadmap · PRD brief
 
-**สารบัญ:** Product Vision Statement · Polished Roadmap · Product Requirements Document (PRD) Brief
+**Contents:** Product Vision Statement · Polished Roadmap · Product Requirements Document (PRD) Brief
 
 Open this only when you actually need to write this kind of document · put `(รอยืนยัน)` (awaiting confirmation) on anything you do not know
 

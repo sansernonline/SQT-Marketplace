@@ -17,7 +17,7 @@ General information under พ.ร.บ.คุ้มครองแรงงาน
 | Child care — newborn ill/disabled | +15 days | 50% of wage | new 2568 | |
 | Pregnant employee | may ask for temporary lighter duties | — | ม.42 | no dismissal because of pregnancy (ม.43) |
 
-ตรวจล่าสุด 2026-10-06 · แหล่ง: https://www.infoquest.co.th/?p=551748 · https://flowaccount.com/blog/maternity-leave-law/
+Last checked 2026-10-06 · Sources: https://www.infoquest.co.th/?p=551748 · https://flowaccount.com/blog/maternity-leave-law/
 
 ## Termination checklist
 

@@ -1,38 +1,38 @@
-# หลักคิด · การเริ่มธุรกิจในไทย (รูปแบบกิจการ ทะเบียน VAT แยกเงิน และวันหยุด)
-> การตั้งร้านต้องทำให้ร้านถูกกฎหมายตั้งแต่วันแรก รู้ว่าตัวเองกำไรจริงเท่าไร และไม่ถูกจังหวะวันหยุดหรือเกณฑ์ภาษีจับได้โดยไม่ทันตั้งตัว
+# Principle · Starting a business in Thailand (business form, registration, VAT, separating money, holidays)
+> Setting up a shop must make it legal from day 1, show the owner the real profit, and keep the owner from being caught off guard by a holiday or a tax threshold.
 
-## งานดีคืออะไร
-1. **เลือกรูปแบบกิจการจากความรับผิด ภาษี ความน่าเชื่อถือ และภาระงานเอกสาร ไม่ใช่จากความง่ายอย่างเดียว (เฉพาะไทย)** — บุคคลธรรมดากับห้างหุ้นส่วนสามัญรับผิดในหนี้ธุรกิจไม่จำกัด ส่วนบริษัทจำกัดรับผิดเพียงค่าหุ้นที่ยังชำระไม่ครบ แต่มีภาระบัญชีและกฎหมายมากกว่า · ตรวจด้วยตา: มีเหตุผลเป็นลายลักษณ์อักษรว่าเลือกรูปแบบนี้เพราะอะไร และมีเงื่อนไขว่าเมื่อใดจะทบทวน เช่น กำไรโตหรือต้องขอสินเชื่อ (S1, S2, S3)
-2. **จดทะเบียนพาณิชย์ให้ทันเวลา และร้านออนไลน์ต้องจดพาณิชย์อิเล็กทรอนิกส์ (เฉพาะไทย)** — กฎกำหนดให้ยื่นภายใน 30 วันนับจากเริ่มขาย และการไม่จดมีโทษปรับ เครื่องหมาย DBD Registered ของกรมพัฒนาธุรกิจการค้า (DBD) เป็นตัวช่วยสร้างความเชื่อมั่น ไม่บังคับ · ตรวจด้วยตา: มีใบทะเบียนพาณิชย์ที่ลงวันที่ไม่เกิน 30 วันหลังเริ่มขาย และชื่อกิจการตรงกับที่ใช้ขายจริง (S4, S5, S6)
-3. **ติดตามรายได้รวมทุกช่องทางเทียบเกณฑ์ภาษีมูลค่าเพิ่ม (Value Added Tax: VAT) 1.8 ล้านบาทต่อปี (เฉพาะไทย)** — กรมสรรพากรกำหนดให้จดทะเบียน VAT ภายใน 30 วันนับจากวันที่รายได้เกินเกณฑ์ และรายได้ที่ต้องนับคือยอดขายก่อนหักค่าธรรมเนียมแพลตฟอร์ม · ตรวจด้วยตา: มีตารางรายได้สะสมรวม Shopee Lazada TikTok Facebook เว็บไซต์ ที่เห็นว่าใกล้เกณฑ์ก่อนถึงจริง (S7, S8, S9, S4)
-4. **แยกเงินธุรกิจออกจากเงินส่วนตัว ทั้งบัญชีธนาคาร บัตร และสมุดบัญชี** — เงินปนกันทำให้ยอดในบัญชีหลอกว่ากำไร ยื่นภาษีและขอสินเชื่อยาก และเจ้าของบุคคลธรรมดาเสี่ยงรับผิดส่วนตัวอยู่แล้ว · ตรวจด้วยตา: รับเงินลูกค้าและจ่ายค่าของเข้าออกบัญชีเดียวเท่านั้น เจ้าของเบิกเป็นยอดคงที่ที่บันทึกไว้ (S10, S11, S12)
-5. **เก็บบันทึกรายรับรายจ่ายและเอกสารตั้งแต่วันที่เกิดรายการ ไม่รอถึงฤดูยื่นภาษี** — รายงานแต่ละแพลตฟอร์ม หลักฐานโอนเงิน ใบเสร็จต้นทุนสินค้า ค่าส่ง ค่าโฆษณา ใช้ทั้งหักค่าใช้จ่ายตามจริงและพิสูจน์ตัวเลข ส่วนร้านที่จด VAT ต้องเก็บสำเนาใบกำกับภาษีและบันทึกตามระยะเวลาที่กฎหมายกำหนด (ดู skill `shop-books`) · ตรวจด้วยตา: สุ่มรายการขายเดือนที่แล้ว 5 รายการ ต้องไล่ถึงเอกสารต้นทางได้ทุกรายการ (S8, S9, S7)
-6. **วางแผนล่วงหน้ารอบวันหยุดธนาคารและวันหยุดขนส่ง** — ธนาคารไทยมีวันหยุดตามที่ ธปท. ประกาศ และคณะรัฐมนตรีเพิ่มวันหยุดพิเศษได้เมื่อใกล้ถึงวัน ดูวันหยุดล่าสุดใน `thai-employment` ส่วนขนส่งบางเจ้าหยุดหรือส่งช้าช่วงสงกรานต์ ลูกค้าจึงอาจเข้าใจว่าร้านส่งช้า · ตรวจด้วยตา: ปฏิทินร้านมีวันหยุดธนาคารและรอบปิดรับส่งของ และมีประกาศถึงลูกค้าก่อนวันหยุดยาว (S13, S14, S15, S16)
+## What good work looks like
+1. **Choose the business form by liability, tax, credibility and paperwork load, not by ease alone (Thailand only)** — A natural person and an ordinary partnership have unlimited liability for business debts. A limited company is liable only for unpaid share value, but carries more accounting and legal duties. · Check: a written reason exists for choosing this form, with a condition for when to review it, such as profit growing or needing a loan (S1, S2, S3)
+2. **Register the commerce registration (จดทะเบียนพาณิชย์) on time; an online shop must register as an electronic commerce business (Thailand only)** — The rule requires filing within 30 days of starting to sell, and not registering carries a fine. The DBD Registered mark of the Department of Business Development (กรมพัฒนาธุรกิจการค้า, DBD) helps build trust but is not mandatory. · Check: a commerce registration certificate dated no later than 30 days after the start of selling, with a business name that matches the name actually used to sell (S4, S5, S6)
+3. **Track total revenue across all channels against the Value Added Tax (VAT) threshold of 1.8 million baht per year (Thailand only)** — The Revenue Department (กรมสรรพากร) requires VAT registration within 30 days of the date revenue passes the threshold. Revenue to count is sales before platform fees. · Check: a running revenue sheet that combines Shopee, Lazada, TikTok, Facebook and the website, and shows the shop is nearing the threshold before it arrives (S7, S8, S9, S4)
+4. **Keep business money apart from personal money: bank account, cards and books** — Mixed money makes the account balance look like profit, makes tax filing and loans harder, and a natural-person owner already risks personal liability. · Check: customer payments and supplier payments go through one account only, and the owner draws a fixed, recorded amount (S10, S11, S12)
+5. **Keep income and expense records and documents from the day each transaction happens, not until tax season** — Platform reports, transfer proofs, goods-cost receipts, shipping and ad costs are used both to deduct actual expenses and to prove the numbers. A VAT-registered shop must keep copies of tax invoices and records for the period the law sets (see skill `shop-books`). · Check: sample 5 sales from last month; every one must trace back to its source document (S8, S9, S7)
+6. **Plan ahead around bank holidays and carrier holidays** — Thai banks close on the days the Bank of Thailand (ธนาคารแห่งประเทศไทย, ธปท.) announces, and the Cabinet can add special holidays close to the date. See the latest holidays in `thai-employment`. Some carriers close or deliver late during Songkran, so customers may think the shop ships slowly. · Check: the shop calendar lists bank holidays and carrier cut-off dates, and customers get a notice before a long holiday (S13, S14, S15, S16)
 
-## พลาดบ่อย
-- ขายบน Facebook หรือ TikTok มาปีแล้วไม่จดพาณิชย์ → โดนปรับสูงสุด 2,000 บาทและปรับรายวัน (S4, S5, S6)
-- นับรายได้เฉพาะยอดที่เข้าบัญชีหลังหักค่าธรรมเนียม → รายได้จริงเกิน 1.8 ล้านบาทโดยไม่รู้ตัว จด VAT ช้า (S8, S7)
-- ใช้บัญชีส่วนตัวรับเงินลูกค้า → แยกกำไรจริงไม่ได้ ขอสินเชื่อธุรกิจยาก (S10, S11)
-- เลือกจดบริษัทเพราะดูดี โดยยังไม่คำนวณภาระบัญชีและค่าใช้จ่ายประจำ → ภาระเกินรายได้ช่วงแรก (S2, S3)
-- นัดโอนเงินหรือส่งของวันที่ธนาคารหรือขนส่งหยุด → จ่ายซัพพลายเออร์ช้า ลูกค้าได้ของช้า (S13, S14, S15)
+## Common mistakes
+- Selling on Facebook or TikTok for a year without commerce registration → fined up to 2,000 baht, plus a daily fine (S4, S5, S6)
+- Counting only the money that reaches the account after fees → real revenue passes 1.8 million baht unnoticed, and VAT registration is late (S8, S7)
+- Receiving customer money in a personal account → real profit cannot be separated, and a business loan is hard to get (S10, S11)
+- Registering a company because it looks good, without working out the accounting load and fixed costs → the load exceeds revenue in the early months (S2, S3)
+- Scheduling a transfer or shipment on a day the bank or carrier is closed → the supplier is paid late and the customer gets goods late (S13, S14, S15)
 
-## ใช้คู่กับ
+## Use with
 skills: `thai-tax` part `thai-business-setup` · `thai-employment` · `thai-tax` · `shop-books` · playbook: `business-doc`
 
 ## Sources (checked 2026-11-27)
-- S1 · การจัดตั้งธุรกิจประเภทต่าง ๆ, ธนาคารออมสิน · https://www.gsb.or.th/media/2022/11/การจัดตั้งธุรกิจประเภทต่างๆ.pdf · หลัก 1 (ความรับผิดของแต่ละรูปแบบ)
-- S2 · เพิ่งเริ่มธุรกิจ จะรู้ได้อย่างไรว่าเมื่อไหร่ควรจดบริษัท, ธนาคารกสิกรไทย · https://www.kasikornbank.com/th/business/sme/Digital-banking/kshop/pages/when-to-incorporate.aspx · หลัก 1 (เปรียบเทียบบุคคลธรรมดากับนิติบุคคล)
-- S3 · รูปแบบองค์กรธุรกิจแบบใดที่เหมาะสมกับลักษณะกิจการ, Wonder Legal · https://www.wonder.legal/th/guide/รูปแบบองค์กรธุรกิจแบบใดที่เหมาะสมกับลักษณะกิจการของท่านที่สุด-เช่น-บุคคลธรรมดา-ห้างหุ้นส่วน-บริษัท · หลัก 1
-- S4 · จดทะเบียนพาณิชย์ (การค้า) 2026, ธนาคารกสิกรไทย · https://www.kasikornbank.com/th/kbiz/article/pages/commercial-registration.aspx · หลัก 2, 3 (30 วัน ปรับ 2,000 บาท)
-- S5 · ผู้ค้าออนไลน์ต้องจดทะเบียนพาณิชย์อิเล็กทรอนิกส์, กรุงเทพธุรกิจ (14 มี.ค. 2564 อ้างประกาศกระทรวงพาณิชย์ ฉบับที่ 11 พ.ศ. 2553) · https://www.bangkokbiznews.com/business/927223 · หลัก 2
-- S6 · e-commerce registration, OfficeMate (2564 อาจไม่เป็นปัจจุบัน ตรวจที่ dbd.go.th) · https://www.ofm.co.th/blog/e-commerce-registration/ · หลัก 2
-- S7 · ขายของออนไลน์ต้องเสียภาษีไหม, FlowAccount · https://flowaccount.com/blog/online-selling-taxes/ · หลัก 3, 5
-- S8 · สรุปจบที่เดียว ขายของออนไลน์ต้องจ่ายภาษีอะไรบ้าง, ไทยรัฐ · https://www.thairath.co.th/money/personal_finance/finance_banking/2778210 · หลัก 3, 5
-- S9 · แนวทางภาษีมูลค่าเพิ่มสำหรับ SME, กรมสรรพากร (เอกสารปี 2565 อัตรา VAT ในเอกสารล้าสมัย ใช้เฉพาะเกณฑ์และการเก็บเอกสาร) · https://www.rd.go.th/region/07/fileadmin/071/002_newsannounce/2565/guidelines_SME_260865.pdf · หลัก 3, 5
-- S10 · ทำไมต้องแยกเงินส่วนตัวกับเงินธุรกิจ, ธนาคารกสิกรไทย (มีเนื้อหาส่งเสริมบริการธนาคาร) · https://www.kasikornbank.com/th/kbiz/article/pages/separate-personal-business-money.aspx · หลัก 4
-- S11 · ทำไมต้องแยกบัญชีธุรกิจกับส่วนตัว, FlowAccount · https://flowaccount.com/blog/seperate-your-personal-and-business-finances/ · หลัก 4
-- S12 · Open a business bank account, U.S. Small Business Administration · https://www.sba.gov/business-guide/launch-your-business/open-business-bank-account · หลัก 4 (บริบทสหรัฐ ใช้เป็นหลักทั่วไป)
-- S13 · ประกาศ ธปท. ที่ 61/2569 วันหยุดพิเศษ 16 ธ.ค. 2569, ธนาคารแห่งประเทศไทย · https://www.bot.or.th/th/news-and-media/news/news-20261117.html · หลัก 6
-- S14 · วันหยุดธนาคารปี 2569, PPTV HD36 · https://www.pptvhd36.com/wealth/trick-trend/254884 · หลัก 6
-- S15 · สงกรานต์ 2569 ขนส่งพัสดุหยุดวันไหน, PPTV HD36 · https://www.pptvhd36.com/news/สังคม/273008 · หลัก 6
-- S16 · อัปเดตขนส่งช่วงสงกรานต์ 2569, BigSeller (ผู้ให้บริการซอฟต์แวร์) · https://www.bigseller.com/blog/articleDetails/4452/ขนส่งหยุดสงกรานต์.htm · หลัก 6
+- S1 · การจัดตั้งธุรกิจประเภทต่าง ๆ, ธนาคารออมสิน · https://www.gsb.or.th/media/2022/11/การจัดตั้งธุรกิจประเภทต่างๆ.pdf · principle 1 (liability of each form)
+- S2 · เพิ่งเริ่มธุรกิจ จะรู้ได้อย่างไรว่าเมื่อไหร่ควรจดบริษัท, ธนาคารกสิกรไทย · https://www.kasikornbank.com/th/business/sme/Digital-banking/kshop/pages/when-to-incorporate.aspx · principle 1 (natural person vs legal entity)
+- S3 · รูปแบบองค์กรธุรกิจแบบใดที่เหมาะสมกับลักษณะกิจการ, Wonder Legal · https://www.wonder.legal/th/guide/รูปแบบองค์กรธุรกิจแบบใดที่เหมาะสมกับลักษณะกิจการของท่านที่สุด-เช่น-บุคคลธรรมดา-ห้างหุ้นส่วน-บริษัท · principle 1
+- S4 · จดทะเบียนพาณิชย์ (การค้า) 2026, ธนาคารกสิกรไทย · https://www.kasikornbank.com/th/kbiz/article/pages/commercial-registration.aspx · principles 2, 3 (30 days, 2,000 baht fine)
+- S5 · ผู้ค้าออนไลน์ต้องจดทะเบียนพาณิชย์อิเล็กทรอนิกส์, กรุงเทพธุรกิจ (14 Mar 2564 BE, citing Ministry of Commerce announcement no. 11 of 2553 BE) · https://www.bangkokbiznews.com/business/927223 · principle 2
+- S6 · e-commerce registration, OfficeMate (2564 BE, may be out of date; check at dbd.go.th) · https://www.ofm.co.th/blog/e-commerce-registration/ · principle 2
+- S7 · ขายของออนไลน์ต้องเสียภาษีไหม, FlowAccount · https://flowaccount.com/blog/online-selling-taxes/ · principles 3, 5
+- S8 · สรุปจบที่เดียว ขายของออนไลน์ต้องจ่ายภาษีอะไรบ้าง, ไทยรัฐ · https://www.thairath.co.th/money/personal_finance/finance_banking/2778210 · principles 3, 5
+- S9 · แนวทางภาษีมูลค่าเพิ่มสำหรับ SME, กรมสรรพากร (2565 BE document; the VAT rate in it is out of date, use only the threshold and document keeping) · https://www.rd.go.th/region/07/fileadmin/071/002_newsannounce/2565/guidelines_SME_260865.pdf · principles 3, 5
+- S10 · ทำไมต้องแยกเงินส่วนตัวกับเงินธุรกิจ, ธนาคารกสิกรไทย (contains promotion of bank services) · https://www.kasikornbank.com/th/kbiz/article/pages/separate-personal-business-money.aspx · principle 4
+- S11 · ทำไมต้องแยกบัญชีธุรกิจกับส่วนตัว, FlowAccount · https://flowaccount.com/blog/seperate-your-personal-and-business-finances/ · principle 4
+- S12 · Open a business bank account, U.S. Small Business Administration · https://www.sba.gov/business-guide/launch-your-business/open-business-bank-account · principle 4 (US context, used as a general principle)
+- S13 · ประกาศ ธปท. ที่ 61/2569 วันหยุดพิเศษ 16 ธ.ค. 2569, ธนาคารแห่งประเทศไทย · https://www.bot.or.th/th/news-and-media/news/news-20261117.html · principle 6
+- S14 · วันหยุดธนาคารปี 2569, PPTV HD36 · https://www.pptvhd36.com/wealth/trick-trend/254884 · principle 6
+- S15 · สงกรานต์ 2569 ขนส่งพัสดุหยุดวันไหน, PPTV HD36 · https://www.pptvhd36.com/news/สังคม/273008 · principle 6
+- S16 · อัปเดตขนส่งช่วงสงกรานต์ 2569, BigSeller (software provider) · https://www.bigseller.com/blog/articleDetails/4452/ขนส่งหยุดสงกรานต์.htm · principle 6

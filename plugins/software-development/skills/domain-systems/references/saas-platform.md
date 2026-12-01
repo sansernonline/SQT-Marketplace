@@ -5,15 +5,15 @@ Enterprise-sold SaaS: multi-tenant · SSO/SCIM · monthly billing · customer on
 
 **Open only the files that match the task.** Do not read them all, because each file is a full guide to its topic.
 
-## หัวข้อ
+## Topics
 
-| ใช้เมื่อ | อ่าน |
+| Use when | Read |
 |---|---|
 | implementing multi-tenancy in SaaS — row-level isolation, schema-per-tenant, DB-per-tenant, tenant context propagation, noisy neighbor mitigation. Concrete implementation patterns | [`multi-tenancy-patterns.md`](multi-tenancy-patterns.md) |
 | integrating with enterprise systems — SSO (SAML/OIDC), SCIM provisioning, webhooks, iPaaS (Zapier, Workato), API client design, or building robust integration platforms | [`enterprise-integration.md`](enterprise-integration.md) |
 | implementing subscription billing — Stripe Billing/Chargebee setup, usage metering, dunning, revenue recognition, multi-currency, proration. Covers production patterns for B2B SaaS | [`subscription-billing.md`](subscription-billing.md) |
 
-## คู่มือบทบาท
+## Role guides
 
 An agent called to work in this area opens its own role file before starting.
 
@@ -24,7 +24,7 @@ An agent called to work in this area opens its own role file before starting.
 | building enterprise integrations — SSO (SAML/OIDC), SCIM provisioning, webhooks, API clients, ETL connectors, or any system-to-system integration in B2B SaaS context | [`agent-integration-engineer.md`](agent-integration-engineer.md) | `solution-architect` |
 | designing subscription billing, pricing tiers, usage metering, revenue recognition and SaaS revenue metrics (MRR, ARR, NRR, churn) | [`agent-revops-analyst.md`](agent-revops-analyst.md) | `revops-analyst` |
 
-## โหมดออกแบบ (เรียกเป็นคำสั่ง)
+## Modes (run as a command)
 
 `/software-development:domain-systems <saas-architecture-review | integration-design> <details>`
 
@@ -35,4 +35,4 @@ Two modes. Read the first word of **the user's request**: if it names a mode, ru
 | `saas-architecture-review` | Review B2B SaaS architecture using solution-architect agent. Covers multi-tenancy, isolation, scaling. |
 | `integration-design` | Design enterprise integration using solution-architect agent. Covers single sign-on (SSO), System for Cross-domain Identity Management (SCIM), webhooks, application programming interface (API) client. |
 
-ขั้นตอนเต็มของแต่ละโหมด → [references/design-modes.md](saas-platform/design-modes.md)
+Full steps for each mode → [references/design-modes.md](saas-platform/design-modes.md)

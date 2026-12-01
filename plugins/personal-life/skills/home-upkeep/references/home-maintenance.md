@@ -38,7 +38,7 @@ General information, not engineering advice. Electrical, gas, structural and roo
 
 Costs vary by city and size — get 2 quotes; a figure marked (รอยืนยัน) is a planning guess, not a price.
 
-ตรวจล่าสุด 2026-10-26 · Season months are long-run averages (the hot season has started late Feb to early Mar in recent years); check the TMD seasonal outlook at https://www.tmd.go.th/forecast/seasonal each year. Prices and the aircon electricity figure have no official source and stay (รอยืนยัน). Details: [`sources.md`](sources.md).
+Last checked 2026-10-26 · Season months are long-run averages (the hot season has started late Feb to early Mar in recent years); check the TMD seasonal outlook at https://www.tmd.go.th/forecast/seasonal each year. Prices and the aircon electricity figure have no official source and stay (รอยืนยัน). Details: [`sources.md`](sources.md).
 
 ## Contractor quote checklist
 
@@ -71,8 +71,7 @@ For a formal quotation format see `e-commerce` `thai-business-docs` (if installe
 - [`worked-example.md`](worked-example.md) — open when you want a filled-in aircon schedule and quote comparison
 - [`sources.md`](sources.md) — open when you must re-check season dates
 
-## เรียกเป็นคำสั่ง
-
+## Run as a command
 `/personal-life:home-upkeep <"schedule" | job to quote> [house type, aircon count]`
 
 Run `home-upkeep` with the `home-manager` agent for: **the user's request**

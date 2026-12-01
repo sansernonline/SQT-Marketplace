@@ -32,7 +32,7 @@ export function homonymWarn(input, router, sessDir) {
   if (input.tool_name !== "Skill") return "";
   const h = (router?.homonyms ?? []).find((x) => x.name === input.tool_input?.skill);
   if (!h || !sessionOnce(input.session_id, `homonym:${h.name}`, sessDir)) return "";
-  return `ชื่อ skill \`${h.name}\` ซ้ำกับของในตัว Claude Code — งานของเครื่องนี้หมายถึง \`${h.use}\`${h.note ? ` (${h.note})` : ""} · ถ้าตั้งใจใช้ตัวในตัวของ Claude Code ทำต่อได้ · ไม่ใช่ให้เรียก \`${h.use}\` ก็เรียกใหม่`;
+  return `The skill name \`${h.name}\` is also a Claude Code built-in — on this machine the work means \`${h.use}\`${h.note ? ` (${h.note})` : ""} · if you meant the Claude Code built-in, carry on · if not, call \`${h.use}\` instead`;
 }
 
 // ── รายการ skill ที่ติดตั้งจริง (ตรวจรายการจริงก่อนแนะนำ · ข้อ 78 และ 46) ─────────────────
@@ -77,7 +77,7 @@ export function suggestSkill(name, inst) {
   if (n.length < 5 || isInstalled(n, inst)) return "";
   let best = "", d = 3;
   for (const c of [...inst.full, ...inst.bare]) { const e = editDistance(n.split(":").pop().toLowerCase(), c.split(":").pop().toLowerCase()); if (e < d) { d = e; best = c; } }
-  return best ? `ไม่พบ skill "${n}" ในเครื่อง — หมายถึง \`${best}\` ไหม · ถ้าเป็นชื่อ skill ในตัวของ Claude Code ทำต่อได้` : "";
+  return best ? `Skill "${n}" is not on this machine — did you mean \`${best}\`? · if it is a Claude Code built-in skill, carry on` : "";
 }
 
 // ── บอก skill ตอนจะลงมือ ตามชื่อไฟล์ · คำสั่ง · import ──────────────────────────────
@@ -100,7 +100,7 @@ export function toolRoute(input, router, { inst, sessDir } = {}) {
   let chosen = [...cand].map(([s, w]) => [qualify(s, inst), w]).filter(([s]) => !sessionSeen(input.session_id, key(s), sessDir)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, cfg.maxSkills ?? 3).map(([s]) => s);
   const build = (xs) => {
     const have = xs.filter((s) => isInstalled(s, inst)), miss = xs.filter((s) => !isInstalled(s, inst));
-    return [have.length && `ตรงกับ skill ${listSkills(have)} — เปิดด้วยเครื่องมือ Skill ก่อนลงมือชิ้นนี้ (ตัวที่เปิดแล้วใน session ข้ามได้)`, miss.length && `skill ${listSkills(miss)} ยังไม่ได้ติดตั้งในเครื่อง — บอกผู้ใช้ ไม่ติดตั้งเอง`].filter(Boolean).join(" · ");
+    return [have.length && `Matches skill ${listSkills(have)} — open it with the Skill tool before starting this piece (skip any already opened in this session)`, miss.length && `skill ${listSkills(miss)} is not installed on this machine — tell the user; do not install it yourself`].filter(Boolean).join(" · ");
   };
   while (chosen.length > 1 && Buffer.byteLength(build(chosen)) > (cfg.maxBytes ?? 700)) chosen.pop();
   if (!chosen.length) return "";

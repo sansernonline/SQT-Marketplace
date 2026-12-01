@@ -57,7 +57,7 @@ Input file fields (`items`, `vatMode` `exclusive` · `inclusive` · `none`, `vat
 
 Related: `thai-tax` · `shop-books`
 
-## เรียกเป็นคำสั่ง
+## Run as a command
 
 `/e-commerce:thai-business-docs <customer> <items and prices> [terms]`
 

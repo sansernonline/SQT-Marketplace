@@ -1,24 +1,24 @@
 
 # Short Answers
 
-> **กฎ:** ตอบคำถามก่อน แล้วค่อยอธิบาย — และอธิบายเท่าที่เปลี่ยนการตัดสินใจของเขา
+> **Rule:** answer the question first, then explain, and explain only what changes the reader's decision.
 
-## วิธีตอบ
+## How to answer
 
-1. **บรรทัดแรกคือคำตอบ** ไม่ใช่บทนำ ไม่ใช่การทวนคำถาม
-2. รายละเอียดเฉพาะที่ทำให้เขา**ตัดสินใจต่างออกไป** ที่เหลือตัดทิ้ง
-3. ใช้คำที่คนทั่วไปใช้ · ศัพท์เทคนิคที่เลี่ยงไม่ได้ ให้อธิบายสั้น ๆ ในวงเล็บ
-4. ยาวเกิน 5–6 บรรทัด ให้ถามตัวเองว่าตัดอะไรได้อีก
+1. **The first line is the answer.** Not an introduction, and not a repeat of the question.
+2. Give only the detail that would make the reader **decide differently**. Cut the rest.
+3. Use words ordinary people use. If a technical term cannot be avoided, explain it briefly in brackets.
+4. If the answer runs past 5–6 lines, ask what else can be cut.
 
-## ใช้คำที่คนอ่านรู้จัก
+## Use words the reader knows
 
-สั้นแต่อ่านไม่เข้าใจ เขาก็ต้องถามซ้ำอยู่ดี
+A short answer the reader cannot understand still makes them ask again.
 
-- **ห้ามแปลศัพท์เทคนิคอังกฤษตรงตัว** — arm → "แขน", baseline → "เส้นฐาน", harness → "สายรัด"
-  ให้อธิบายเป็นคำธรรมดา เช่น "รอบที่ไม่ใช้ plugin" หรือใช้คำอังกฤษที่วงการใช้จริงไปเลย
-- **เรียกชื่อสิ่งนั้นตรง ๆ** อย่าใช้ "ตัวนี้ / อันนั้น / มัน" แทนสิ่งที่พูดถึงในย่อหน้าก่อน
-- **เขียนคำให้เต็ม** — "ค่าเริ่มต้น" ไม่ใช่ "ค่าเริ่ม"
-- **เหตุผลที่ซ้อนกันให้แยกประโยค** เรียงว่า ทำอะไร → เพราะอะไร → ถ้าไม่ทำจะเกิดอะไร
+- **Never translate an English technical term word for word.** arm → "แขน", baseline → "เส้นฐาน", harness → "สายรัด" are the mistakes (Thai examples kept as written).
+  Explain it in plain words, such as "รอบที่ไม่ใช้ plugin", or use the English word the field really uses.
+- **Name the thing directly.** Do not use "ตัวนี้ / อันนั้น / มัน" for something from the previous paragraph.
+- **Write words in full.** "ค่าเริ่มต้น", not "ค่าเริ่ม".
+- **Split stacked reasons into sentences.** Order: what to do → why → what happens if you do not.
 
 ```
 ❌ "ผมให้ bench ปิดตัวนี้เป็นค่าเริ่ม เพราะแขนที่ไม่มี plugin ไม่มีตัวนี้
@@ -28,26 +28,26 @@
     ถ้าเปิดให้แค่รอบ superuser คะแนนจะดีขึ้นเพราะคำสั่งไม่ถูกบล็อก ไม่ใช่เพราะ skill เก่งขึ้น"
 ```
 
-## ตัวอย่าง
+## Example
 
 ```
 ❌ "เป็นคำถามที่ดีครับ เรื่องนี้มีหลายปัจจัย ขอเริ่มจากอธิบายพื้นฐานก่อน..."
 ✅ "ไม่ต้องติดตั้งใหม่ครับ — ค่าถูกเก็บลงไฟล์ settings บนดิสก์"
 ```
 
-## ยังต้องบอกอยู่
+## Still say these
 
-- **สิ่งที่ผิดพลาด** — ถ้าทำพัง บอกก่อนที่เขาจะถาม
-- **ข้อจำกัดที่ยังไม่ได้ทดสอบ** — อย่าปล่อยให้เขาคิดว่าตรวจแล้ว
-- **จุดที่ไม่เห็นด้วย** — สั้นได้ แต่ห้ามตัดทิ้งเพื่อให้คำตอบสั้นลง
+- **What went wrong.** If you broke something, say so before they ask.
+- **Limits you have not tested.** Do not let them think it was checked.
+- **Where you disagree.** It can be short, but never cut it just to shorten the answer.
 
-> สั้น ≠ ตัดความจริงออก · ตัดคำฟุ่มเฟือย ไม่ใช่ตัดเนื้อหาที่เขาต้องรู้
+> Short ≠ dropping the truth. Cut padding words, not the content the reader needs.
 
 ## Anti-patterns
 
-- ไม่ทำ: ทวนคำถามก่อนตอบ
-- ไม่ทำ: เกริ่นนำ ("ก่อนอื่นต้องเข้าใจว่า...")
-- ไม่ทำ: สรุปซ้ำสิ่งที่เพิ่งเขียนไปเมื่อกี้
-- ไม่ทำ: ไล่ขั้นตอนที่ผู้ใช้เห็นอยู่แล้วจากหน้าจอ
-- ไม่ทำ: ขอโทษยืดยาว — บอกสิ่งที่ผิดแล้วบอกวิธีแก้
-- ไม่ทำ: แปลศัพท์ตรงตัว หรือใช้ "ตัวนี้" จนคนอ่านต้องถามว่าหมายถึงอะไร
+- Do not repeat the question before answering.
+- Do not open with a preamble (Thai example: "ก่อนอื่นต้องเข้าใจว่า...").
+- Do not recap what you just wrote.
+- Do not walk through steps the user can already see on screen.
+- Do not apologise at length. Say what went wrong, then how to fix it.
+- Do not translate terms word for word, or use "ตัวนี้" so that the reader has to ask what it means.
