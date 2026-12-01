@@ -7,9 +7,9 @@
 import { readFileSync } from "node:fs";
 
 export const TYPES = ["feat", "fix", "docs", "style", "refactor", "test", "chore", "perf", "ci", "build", "revert"];
-const SUBJECT_MAX = 50; // SKILL.md หัวข้อ 4 · นับเป็นตัวที่เห็นบนจอ (สระและวรรณยุกต์ไทยรวมกับพยัญชนะ)
+const SUBJECT_MAX = 72; // guide.md "Message rules" · เป้า 50 เพดาน 72 · นับเป็นตัวที่เห็นบนจอ (สระและวรรณยุกต์ไทยรวมกับพยัญชนะ)
 const BODY_WIDTH = 72; // SKILL.md หัวข้อ 4 · ความกว้างที่ git log แสดงพอดีหน้าจอ
-const BODY_LINES = 3; // SKILL.md หัวข้อ 4 "body ไม่เกิน 3 บรรทัดสั้น"
+const BODY_LINES = 5; // guide.md "Message rules" · body เป็นข้อ ไม่เกิน 5 ข้อ (บรรทัดต่อที่ย่อหน้าไม่นับ)
 const HEADER = /^([a-z]+)(?:\(([^)]*)\))?(!)?: (.+)$/;
 const BANNED = [/\bwip\b/i, /\bfinal\b/i, /แก้นิดหน่อย/, /^(update code|fix bugs?|bug ?fix(es)?)$/i]; // SKILL.md หัวข้อ 5
 const FILE_NAME = /\b[\w.-]+\.(m?js|ts|tsx|py|cs|java|go|php|rb|sql|json|ya?ml|html|css|md)\b/g;
@@ -39,7 +39,12 @@ export function check(message) {
   if ((subject.match(FILE_NAME) ?? []).length >= 2) broken.push("subject เป็นรายชื่อไฟล์ · diff บอกอยู่แล้ว ให้บอกว่าอะไรเปลี่ยน");
   const rest = lines.slice(1);
   if (rest.length && rest[0].trim()) broken.push("ต้องเว้น 1 บรรทัดว่างระหว่างบรรทัดแรกกับ body");
-  const body = rest.filter((l) => l.trim() && !FOOTER.test(l));
+  const body = rest.filter((l) => l.trim() && !FOOTER.test(l) && !/^\s/.test(l));
+  for (const b of body.filter((l) => /^[-*] /.test(l))) {
+    const word = b.slice(2).split(/\s/)[0];
+    if (/^[a-z]/.test(word)) broken.push(`ข้อใน body ขึ้นต้นด้วยคำกริยาตัวใหญ่ · "${word}" → "${word[0].toUpperCase()}${word.slice(1)}"`);
+    if (/[.。]$/.test(b)) broken.push(`ข้อใน body ลงท้ายด้วยจุด · ลบจุดท้าย: "${b}"`);
+  }
   if (body.length > BODY_LINES) broken.push(`body ${body.length} บรรทัด เกิน ${BODY_LINES} · เหลือเฉพาะเหตุผล`);
   const wide = rest.filter((l) => graphemes(l) > BODY_WIDTH && !/https?:\/\//.test(l));
   if (wide.length) broken.push(`body มี ${wide.length} บรรทัดยาวเกิน ${BODY_WIDTH} ตัว · ขึ้นบรรทัดใหม่`);

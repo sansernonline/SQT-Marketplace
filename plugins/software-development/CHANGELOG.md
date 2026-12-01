@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.5.10 — 2026-12-01
+
+- `git-and-review/references/commit-message-format.md`: กติกา subject (เป้า 50 เพดาน 72) และ body เป็นข้อ ตรงกับ `workspace-rules/commit-log` ใน superuser 4.10.13
+
 ## 4.5.9 — 2026-12-01
 
 - แม่แบบ config.json เพิ่มโมดูล `handback_check` (sync จาก superuser)
