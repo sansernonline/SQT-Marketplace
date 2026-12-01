@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.43.12 — 2026-12-01
+
+- sync แกน superuser 4.10.17: เพิ่มโมดูล `ask_gate` ในแม่แบบ config · `learning-loop` และ `playbook-team-project` เลิกถามเจ้าของ ใช้ค้นคว้าและโหวตแทน (ผู้ใช้สั่ง 2026-12-01 ไม่ให้ถามเลย)
+
 ## 0.43.11 — 2026-12-01
 
 - ระยะ 4 รายงานตรวจ plugin (ผู้ใช้สั่ง 2026-12-01): แยก SKILL.md ที่ยาวเป็นไฟล์สั้นกับ references · ทำ agent ให้บาง · ยุบ playbook ที่ซ้ำ · ตัดเนื้อซ้ำใน principle และรายการขออนุมัติ

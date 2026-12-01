@@ -1,5 +1,10 @@
 # Changelog — software-development
 
+## 4.5.14 — 2026-12-01
+
+- sync แกน superuser 4.10.17: เพิ่มโมดูล `ask_gate` ในแม่แบบ config · `learning-loop` และ `playbook-team-project` เลิกถามเจ้าของ ใช้ค้นคว้าและโหวตแทน (ผู้ใช้สั่ง 2026-12-01 ไม่ให้ถามเลย)
+- `test-automation` ข้อ 5: บริการที่การทดสอบต้องใช้ (ฐานข้อมูล · คิว · ที่รับอีเมล · ตัวจำลอง API ภายนอก) ให้ agent ตั้งใน Docker Desktop เครื่องนี้เองด้วย `docker-compose.qa.yml` ตั้งชื่อ container volume network เป็น `<project>-<service>-qa` ให้รู้ว่าเป็นตัวทดสอบ ไม่แตะของที่ไม่ลงท้าย `-qa` (ผู้ใช้สั่ง 2026-12-01)
+
 ## 4.5.13 — 2026-12-01
 
 - ระยะ 4 รายงานตรวจ plugin (ผู้ใช้สั่ง 2026-12-01): แยก SKILL.md ที่ยาวเป็นไฟล์สั้นกับ references · ทำ agent ให้บาง · ยุบ playbook ที่ซ้ำ · ตัดเนื้อซ้ำใน principle และรายการขออนุมัติ
