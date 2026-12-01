@@ -32,12 +32,29 @@ A change that breaks existing behavior → `!` after the type (`feat(api)!: ...`
 
 ## Message rules
 - The subject says **what changes for the reader**, not which file: `fix(stock): เบิกของเท่ากับที่เหลือพอดีได้แล้ว`, not `fix: แก้ items.js บรรทัด 42`.
-- At most 50 characters · no trailing period.
+- Aim for 50 characters, hard max 72, counting the text after `type(scope): ` as it shows on screen (a Thai vowel or tone mark joins its consonant) · no trailing period. Can't fit in 72 → the commit holds too many changes; split it.
+- Must complete the sentence "If applied, this commit will ...".
 - English → imperative, lowercase (`add`, not `added`). Thai repo → the subject may be Thai, but `type(scope):` stays English so tools can read it.
 - scope = the module or feature name (`auth` · `report` · `stock`), never `misc`.
-- Body at most 3 short lines, wrapped at 72 characters. `Closes #123` closes an issue; `Refs #456` refers without closing.
+- Small change the subject fully explains → no body.
+- Otherwise a bulleted body, one bullet per change, at most 5 bullets:
+  - Start each bullet with a capitalised imperative verb (`Clean` · `Use` · `Guard` · `Add` · `Remove`), no period at the end (avoid `etc.` and `...`). A tool name always written lowercase (`npm` · `git`) or with mixed case (`iOS` · `e2e`) may lead. Thai repo → the bullet may be Thai.
+  - Say what changed in behaviour, plus *why* when it isn't obvious (`... to prevent an endless loop`).
+  - Mention defaults, fallbacks, side effects or limits the reader needs to know.
+  - Don't explain *how* line by line → the diff shows that.
+- Blank line between subject, body and footer · wrap lines at 72 characters. `Closes #123` closes an issue; `Refs #456` refers without closing.
+- Fits more than one type → make separate commits instead of picking one.
 - Add the co-author line as the system or the user specifies.
 - Do not use: `update code` · `fix bug` · `WIP` · `final` · `แก้นิดหน่อย` · a list of file names (the diff says it) · `chore` for a real feature or fix.
+
+## Example
+```
+fix(sql): validate start time in SumTallySheetByHours
+
+- Clean bad SumStartTime / RequireTime values to empty string
+- Use TRY_CONVERT for start time, default to 08:00
+- Guard SumPeriadHrs <= 0 to prevent an endless loop
+```
 
 ## Check before done
 - Permission to commit was confirmed; nothing from item 4 is staged; no secrets.
