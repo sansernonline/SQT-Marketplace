@@ -724,8 +724,118 @@ function noteAskOk(session, ok) {
   try { if (ok) { mkdirSync(OPEN_DIR, { recursive: true }); writeFileSync(askOkFile(session), "1"); } else if (existsSync(askOkFile(session))) unlinkSync(askOkFile(session)); } catch { /* จำไม่ได้ = ด่านทำงานตามปกติ */ }
 }
 
+// ── request_ledger: no message the person types is dropped (owner 2026-12-02) ──────────────
+// Stop (lead): read the transcript, append new human requests to <team dir>/requests.jsonl, regenerate requests.md.
+// The gate asks for one `คำขอ:` line only when this turn has a mid-turn queued request or an older request is still open.
+// Any read or parse error → skip silently, never block.
+const REQ_OPEN = ["ทำอยู่", "ติด", "รออนุมัติ", "ค้างอยู่"];
+const REQ_STATUS = { เสร็จ: "เสร็จ", ทำอยู่: "ทำอยู่", ติด: "ติด", รออนุมัติ: "รออนุมัติ", ค้างอยู่: "ค้างอยู่", done: "เสร็จ", doing: "ทำอยู่", blocked: "ติด", "awaiting approval": "รออนุมัติ", pending: "ค้างอยู่" };
+const REQ_WORDS = Object.keys(REQ_STATUS).sort((a, b) => b.length - a.length).join("|");
+const REQ_SKIP = /^\s*<(local-command|command-|task-notification|system-reminder)/;
+const oneLine = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n);
+
+// Human requests of the transcript in order: { key, text, queued, idx }
+export function humanRequests(transcriptPath) {
+  const out = [];
+  const lines = readFileSync(transcriptPath, "utf8").split("\n");
+  lines.forEach((line, idx) => {
+    if (!line.includes('"user"') && !line.includes("queued_command")) return;
+    let o; try { o = JSON.parse(line); } catch { return; }
+    if (o.isSidechain) return;
+    // isCompactSummary · isVisibleInTranscriptOnly: the summary Claude Code writes after compaction is a user record nobody typed
+    if (o.type === "user" && !o.isMeta && !o.isCompactSummary && !o.isVisibleInTranscriptOnly && typeof o.message?.content === "string" && o.message.content.trim() && !REQ_SKIP.test(o.message.content) && o.uuid) {
+      out.push({ key: o.uuid, text: o.message.content, queued: false, idx, at: o.timestamp });
+    } else if (o.attachment?.type === "queued_command" && o.attachment.origin?.kind === "human" && typeof o.attachment.prompt === "string" && o.attachment.prompt.trim()) {
+      const key = o.attachment.source_uuid ?? o.uuid;
+      if (key) out.push({ key, text: o.attachment.prompt, queued: true, idx, at: o.timestamp });
+    }
+  });
+  return out;
+}
+
+// Text of the last assistant message that has text (the final answer)
+export function lastAssistantText(transcriptPath) {
+  const lines = readFileSync(transcriptPath, "utf8").split("\n");
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (!lines[i].includes('"assistant"')) continue;
+    let o; try { o = JSON.parse(lines[i]); } catch { continue; }
+    if (o.isSidechain || o.message?.role !== "assistant" || !Array.isArray(o.message.content)) continue;
+    const t = o.message.content.filter((b) => b.type === "text" && b.text).map((b) => b.text).join("\n");
+    if (t) return t;
+  }
+  return "";
+}
+
+function ledgerRead(dir) {
+  const file = join(dir, "requests.jsonl");
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+}
+
+function ledgerWrite(dir, rows) {
+  writeAtomic(join(dir, "requests.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + (rows.length ? "\n" : ""));
+  const rank = (r) => (REQ_OPEN.includes(r.status) ? 0 : 1);
+  const shown = rows.map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || b[1] - a[1]).slice(0, 50).map((x) => x[0]);
+  const cell = (s) => String(s).replace(/\|/g, "\\|");
+  writeAtomic(join(dir, "requests.md"), ["# คำขอของผู้ใช้", "", "| id | เวลา | ข้อความ | สถานะ |", "|---|---|---|---|", ...shown.map((r) => `| ${r.id} | ${r.at} | ${cell(r.text)} | ${r.status} |`)].join("\n") + "\n");
+}
+
+// opts: { transcript, session, lastText, active (stop_hook_active: never block), now }
+// Returns the block reason or "". Writes the ledger.
+export function requestLedger(dir, opts) {
+  try {
+    const reqs = humanRequests(opts.transcript);
+    if (!reqs.length) return "";
+    const rows = ledgerRead(dir);
+    const known = new Set(rows.map((r) => r.key));
+    const fresh = reqs.filter((r) => !known.has(r.key));
+    // This turn starts at the last typed (not queued) request; unseen older ones are history → recorded as answered
+    const turnStart = Math.max(-1, ...reqs.filter((r) => !r.queued).map((r) => r.idx));
+    let n = Math.max(0, ...rows.map((r) => Number(String(r.id).slice(1)) || 0));
+    const now = new Date(opts.now ?? Date.now()).toISOString();
+    const mine = [];
+    for (const r of fresh) {
+      const row = { id: `R${++n}`, at: r.at ?? now, session: opts.session ?? null, text: oneLine(r.text, 300), status: "ตอบแล้ว", key: r.key, ...(r.queued ? { queued: true } : {}) };
+      rows.push(row);
+      if (r.idx >= turnStart) mine.push(row);
+    }
+    // Only this session's `ทำอยู่` rows gate later turns · ติด · รออนุมัติ · ค้างอยู่ are parked (shown at SessionStart and in requests.md) so a request waiting days does not demand a line in every answer, and another session's work never gates this one
+    const older = rows.filter((r) => !mine.includes(r) && r.status === "ทำอยู่" && r.session === (opts.session ?? null));
+    const need = [...older, ...mine];
+    const gate = mine.some((r) => r.queued) || older.length > 0;
+    const m = /(^|\n)\s*(?:คำขอ|Requests)\s*:([^\n]*)/.exec(opts.lastText ?? "");
+    const given = {};
+    if (m) for (const x of m[2].matchAll(new RegExp(String.raw`\bR(\d+)\s*[:=-]?\s*(${REQ_WORDS})`, "gi"))) given[`R${x[1]}`] = REQ_STATUS[x[2].toLowerCase()];
+    const missing = gate ? need.filter((r) => !given[r.id]) : [];
+    if (missing.length && !opts.active) {
+      for (const r of mine) r.status = "ทำอยู่";   // keep this turn's requests visible as open until the line passes
+      ledgerWrite(dir, rows);
+      const list = missing.map((r) => `${r.id} "${oneLine(r.text, 60)}"`).join(" · ");
+      return `Request ledger (SuperUser): the final answer must hold one line starting \`คำขอ:\` (English answer: \`Requests:\`) that names each request with a status word (เสร็จ · ทำอยู่ · ติด · รออนุมัติ · ค้างอยู่ / done · doing · blocked · awaiting approval · pending), e.g. \`คำขอ: ${missing[0].id} เสร็จ\` · missing: ${list} · turn it off in .claude/superuser/config.json {"modules": {"request_ledger": false}}`;
+    }
+    for (const r of rows) if (given[r.id]) r.status = given[r.id];
+    if (missing.length) for (const r of mine) if (!given[r.id]) r.status = "ทำอยู่";   // retry after a block: stay open, never block twice
+    if (fresh.length || Object.keys(given).length) ledgerWrite(dir, rows);
+  } catch { /* ledger trouble must never block the end of a turn */ }
+  return "";
+}
+
+// SessionStart (lead): at most 3 lines for requests still open
+export function requestNotice(dir) {
+  try {
+    return ledgerRead(dir).filter((r) => REQ_OPEN.includes(r.status)).slice(-3).map((r) => `คำขอค้าง: ${r.id} ${r.status} · ${oneLine(r.text, 50)}`).join("\n");
+  } catch { return ""; }
+}
+
 // คืนเหตุผลที่ไม่ให้จบ (หรือ "") · ด่านรีวิวก่อน แล้วกฎ stop ใน guard-rules.json (R7) · บล็อกได้ครั้งเดียวต่อการหยุด (stop_hook_active)
+// The ledger runs beside the other gates, never before them: one block carries both reasons, so the ledger cannot use up the once-per-stop block the review gate needs
 function stopGate(input, teamDir, root) {
+  const ledger = !input.agent_id && input.transcript_path && existsSync(input.transcript_path) && moduleOn(teamDir, "request_ledger")
+    ? requestLedger(teamDir, { transcript: input.transcript_path, session: input.session_id, lastText: lastAssistantText(input.transcript_path), active: !!input.stop_hook_active }) : "";
+  return [otherStopGates(input, teamDir, root), ledger].filter(Boolean).join("\n\n");
+}
+
+function otherStopGates(input, teamDir, root) {
   if (input.stop_hook_active || !input.transcript_path || !existsSync(input.transcript_path)) return "";
   const review = moduleOn(teamDir, "review_gate"), rules = modOn(teamDir, "stop_rules"), resume = moduleOn(teamDir, "resume_check"), card = moduleOn(teamDir, "card_gate"), handback = moduleOn(teamDir, "handback_check");
   if (!review && !rules && !resume && !card && !handback) return "";
@@ -1745,6 +1855,7 @@ function main() {
     try { back = [back, resumeAgeNotice(teamDir, root)].filter(Boolean).join("\n"); } catch { /* CONTEXT.md พังต้องไม่ทำให้กฎหาย */ }
     try { back = [back, cardStatusNotice(root)].filter(Boolean).join("\n"); } catch { /* card files broken must not drop the rules */ }
   }
+  if (event === "SessionStart" && !input.agent_id && moduleOn(teamDir, "request_ledger")) back = [back, requestNotice(teamDir)].filter(Boolean).join("\n");
   say([notice, back, more, lead].filter(Boolean).join("\n\n"));   // ข้อความ inbox และตำแหน่งงานสั้นและสำคัญ วางก่อนกฎ จะได้ไม่ถูกตัดท้าย
 }
 
@@ -2638,6 +2749,51 @@ ${rows}
       writeFileSync(join(gTeam, "config.json"), JSON.stringify({ modules: { card_gate: false } }));
       const off = moduleOn(gTeam, "card_gate"); unlinkSync(join(gTeam, "config.json"));
       return off === false && moduleOn(gTeam, "card_gate") === true && readJson(join(HERE, "..", "skills", "superuser", "templates", "config.json"), {}).modules?.card_gate === true;
+    }],
+    ["request_ledger: queued request triggers the gate · full คำขอ: line passes and writes statuses · retry after a block never blocks twice", [], true, () => {
+      const d = join(tmpdir(), `sqt-req-test-${process.pid}`); mkdirSync(d, { recursive: true });
+      const tr = join(d, "t.jsonl"), ob = (o) => JSON.stringify(o);
+      const typed = (u, text) => ob({ type: "user", uuid: u, message: { role: "user", content: text } });
+      const queued = (u, text) => ob({ attachment: { type: "queued_command", prompt: text, source_uuid: u, origin: { kind: "human" } } });
+      const ans = (text) => ob({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } });
+      const summary = ob({ type: "user", uuid: "u0", isCompactSummary: true, isVisibleInTranscriptOnly: true, message: { role: "user", content: "This session is being continued from a previous conversation" } });
+      writeFileSync(tr, [summary, typed("u1", "ทำข้อ 1"), queued("u2", "เพิ่มข้อ 2 ด้วย"), ans("เสร็จแล้ว")].join("\n") + "\n");
+      const b = requestLedger(d, { transcript: tr, session: "s", lastText: "เสร็จแล้ว" });
+      const retry = requestLedger(d, { transcript: tr, session: "s", lastText: "เสร็จแล้ว", active: true });
+      const bad = requestLedger(d, { transcript: tr, session: "s", lastText: "คำขอ: R1 เสร็จ" });
+      const ok = requestLedger(d, { transcript: tr, session: "s", lastText: "คำขอ: R1 เสร็จ · R2 done" });
+      const rows = readFileSync(join(d, "requests.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+      const md = readFileSync(join(d, "requests.md"), "utf8");
+      rmSync(d, { recursive: true, force: true });
+      return /R1 "ทำข้อ 1" · R2 "เพิ่มข้อ 2/.test(b) && retry === "" && /R2/.test(bad) && ok === "" && rows.length === 2 && rows.every((r) => r.status === "เสร็จ") && md.includes("| id | เวลา | ข้อความ | สถานะ |");
+    }],
+    ["request_ledger: single typed request is recorded as ตอบแล้ว without a gate · SessionStart shows open requests (max 3 lines)", [], true, () => {
+      const d = join(tmpdir(), `sqt-req-test2-${process.pid}`); mkdirSync(d, { recursive: true });
+      const tr = join(d, "t.jsonl");
+      writeFileSync(tr, JSON.stringify({ type: "user", uuid: "u1", message: { role: "user", content: "ถามอย่างเดียว" } }) + "\n");
+      const one = requestLedger(d, { transcript: tr, session: "s", lastText: "ตอบ" });
+      const row = JSON.parse(readFileSync(join(d, "requests.jsonl"), "utf8").trim());
+      const none = requestNotice(d);
+      writeFileSync(join(d, "requests.jsonl"), [1, 2, 3, 4].map((n) => JSON.stringify({ id: `R${n}`, status: "ทำอยู่", text: `งาน ${n}`, key: `k${n}` })).join("\n") + "\n");
+      const shown = requestNotice(d).split("\n");
+      rmSync(d, { recursive: true, force: true });
+      return one === "" && row.status === "ตอบแล้ว" && row.id === "R1" && none === "" && shown.length === 3 && shown[2] === "คำขอค้าง: R4 ทำอยู่ · งาน 4";
+    }],
+    ["request_ledger: this session's ทำอยู่ request gates a later single-request turn · parked (ติด) and other-session rows do not · time comes from the transcript · broken transcript does not throw · module off does nothing", [], true, () => {
+      const d = join(tmpdir(), `sqt-req-test3-${process.pid}`); mkdirSync(d, { recursive: true });
+      const tr = join(d, "t.jsonl");
+      const old = (id, status, session) => JSON.stringify({ id, status, session, text: "เก่า", key: `k${id}` });
+      writeFileSync(join(d, "requests.jsonl"), [old("R1", "ทำอยู่", "s"), old("R2", "ติด", "s"), old("R3", "ทำอยู่", "other")].join("\n") + "\n");
+      writeFileSync(tr, JSON.stringify({ type: "user", uuid: "u9", timestamp: "2026-12-02T01:02:03.000Z", message: { role: "user", content: "ใหม่" } }) + "\n");
+      const gated = requestLedger(d, { transcript: tr, session: "s", lastText: "ตอบ" });
+      const r4 = readFileSync(join(d, "requests.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).find((r) => r.id === "R4");
+      if (!/R1 "เก่า" · R4 "ใหม่"$/.test(gated.split(" · turn it off")[0]) || /R2|R3/.test(gated.split("missing:")[1]) || r4?.at !== "2026-12-02T01:02:03.000Z") { rmSync(d, { recursive: true, force: true }); return false; }
+      writeFileSync(tr, "{broken\nnot json\n");
+      let threw = false; try { requestLedger(d, { transcript: tr, session: "s", lastText: "" }); requestLedger(d, { transcript: join(d, "none.jsonl"), session: "s", lastText: "" }); } catch { threw = true; }
+      writeFileSync(join(d, "config.json"), JSON.stringify({ modules: { request_ledger: false } }));
+      const off = moduleOn(d, "request_ledger") === false && stopGate({ transcript_path: tr, session_id: "s" }, d, d) === "";
+      rmSync(d, { recursive: true, force: true });
+      return !threw && off;
     }],
     ["hooks.json: parse ได้ · PreToolUse จับ Bash · มี SessionStart และ PostCompact", [], true, () => {
       const h = readJson(join(HERE, "hooks.json"), null)?.hooks;
