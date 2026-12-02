@@ -1,5 +1,5 @@
 # ติดตั้งกฎประจำตัวลง ~/.claude/ — รันครั้งเดียวต่อเครื่อง
-# ใช้ (จากรากของ repo):  powershell -ExecutionPolicy Bypass -File .\scripts\install\install-global-rules.ps1
+# ใช้ (จากรากของ repo):  powershell -ExecutionPolicy Bypass -File scripts/install/install-global-rules.ps1
 
 $ErrorActionPreference = "Stop"
 $src  = Join-Path $PSScriptRoot "CLAUDE.global.md"

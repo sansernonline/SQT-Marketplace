@@ -31,7 +31,7 @@ background 2: ตรวจเอกสาร CONNECT (12m) · $ วัดฐา�
 เครื่องใหม่ใช้คำสั่งเดียว ติดตั้งพร้อมกฎประจำตัว (`~/.claude/CLAUDE.md`):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install\install-global-rules.ps1   # Windows
+powershell -ExecutionPolicy Bypass -File scripts/install/install-global-rules.ps1   # Windows
 bash scripts/install/install-global-rules.sh                                         # macOS / Linux
 ```
 

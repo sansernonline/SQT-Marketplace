@@ -13,7 +13,7 @@ Marketplace สำหรับ Claude Code · **6 plugins** — ทีมพั�
 ปลั๊กอินผูกกับบัญชี ย้ายเครื่องแล้วตามไปเอง · แต่ `~/.claude/CLAUDE.md` (กฎประจำตัว) เป็นไฟล์บนเครื่อง ย้ายเครื่องต้องติดตั้งใหม่ทุกครั้ง
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install\install-global-rules.ps1 # Windows
+powershell -ExecutionPolicy Bypass -File scripts/install/install-global-rules.ps1   # Windows
 bash scripts/install/install-global-rules.sh                                         # macOS / Linux
 scripts\build-dist.cmd                                                       # ตรวจ → ซิงก์เอกสาร → สร้าง dist/ ในคำสั่งเดียว
 ```
