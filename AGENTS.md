@@ -39,7 +39,7 @@ scripts\build-dist.cmd                           # validate → claude plugin va
 
 แก้อะไรใน `plugins/superuser` → รัน `node scripts/sync/sync-superuser.mjs` ก่อน · รายละเอียดสคริปต์ทั้งหมดอยู่ใน `scripts/README.md`
 
-แก้ `scripts/install/CLAUDE.global.md` → หลัง merge รัน `powershell -ExecutionPolicy Bypass -File scripts/install/install-global-rules.ps1` เองจากรากของ repo ตามนี้ทุกตัวอักษร (ตรงกับ `permissions.allow` · ห่อด้วย `cd … &&` หรือ `| tail` แล้ว auto mode ปฏิเสธ) · ไม่ส่งให้ผู้ใช้รัน
+ถ้าแก้ `scripts/install/CLAUDE.global.md` ให้ agent รัน `powershell -ExecutionPolicy Bypass -File scripts/install/install-global-rules.ps1` เองจากรากของ repo หลัง merge และพิมพ์ตามนี้ทุกตัวอักษร เพราะรูปนี้ตรงกับกฎ `permissions.allow` ถ้าห่อด้วย `cd … &&` หรือ `| tail` คำสั่งจะไม่ตรงกฎ แล้ว auto mode จะปฏิเสธ จึงไม่ต้องส่งคำสั่งนี้ให้ผู้ใช้รัน
 
 ## ภาษา
 
