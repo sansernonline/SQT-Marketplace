@@ -733,7 +733,8 @@ const REQ_OPEN = ["ทำอยู่", "ติด", "รออนุมัต�
 const REQ_STATUS = { เสร็จ: "เสร็จ", ทำอยู่: "ทำอยู่", ติด: "ติด", รออนุมัติ: "รออนุมัติ", ค้างอยู่: "ค้างอยู่", done: "เสร็จ", doing: "ทำอยู่", blocked: "ติด", "awaiting approval": "รออนุมัติ", pending: "ค้างอยู่" };
 // Thai words have no \b: ติด must not match ติดตั้ง (install) · ติดต่อ · ติดตาม · English words stand alone
 const REQ_WORD_RE = () => /(?<![A-Za-z])(?:awaiting approval|done|doing|blocked|pending)(?![A-Za-z])|เสร็จ|ทำอยู่|ติด(?!ตั้ง|ต่อ|ตาม)|รออนุมัติ|ค้างอยู่/gi;
-const REQ_SKIP = /^\s*(<(local-command|command-|task-notification|system-reminder)|\[Request interrupted)/;
+// <bash-input> · <bash-stdout> คือคำสั่ง ! ที่ผู้ใช้รันเองและผลของมัน ไม่ใช่คำขอถึง agent (บทเรียน 2026-12-02: จดเป็น R18 R19)
+const REQ_SKIP = /^\s*(<(local-command|command-|task-notification|system-reminder|bash-input|bash-stdout|bash-stderr)|\[Request interrupted)/;
 const oneLine = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n);
 // What the person typed: plain string content, or text blocks beside a pasted image (never a tool result)
 const typedText = (c) => typeof c === "string" ? c
@@ -2950,13 +2951,15 @@ ${rows}
         && p("คำขอ: เสร็จ: R8 R9 · ทำอยู่: R10") === '{"R8":"เสร็จ","R9":"เสร็จ","R10":"ทำอยู่"}'
         && p("คำขอ: R11 ติดตั้งแล้ว") === "{}" && p("คำขอ: PR194 เสร็จ") === "{}" && p("ไม่มีบรรทัดคำขอ R1 เสร็จ") === "{}";
     }],
-    ["request_ledger: typed text beside a pasted image counts · tool results and [Request interrupted] do not · a held lock skips the stop without writing · a stale lock is taken over", [], true, () => {
+    ["request_ledger: typed text beside a pasted image counts · tool results, [Request interrupted] and ! command input or output do not · a held lock skips the stop without writing · a stale lock is taken over", [], true, () => {
       const d = join(tmpdir(), `sqt-req-test5-${process.pid}`); mkdirSync(d, { recursive: true });
       const tr = join(d, "t.jsonl"), ob = (o) => JSON.stringify(o);
       writeFileSync(tr, [
         ob({ type: "user", uuid: "a1", message: { role: "user", content: [{ type: "text", text: "ดูรูปนี้" }, { type: "image", source: {} }] } }),
         ob({ type: "user", uuid: "a2", message: { role: "user", content: [{ type: "tool_result", tool_use_id: "x", content: "ok" }] } }),
         ob({ type: "user", uuid: "a3", message: { role: "user", content: [{ type: "text", text: "[Request interrupted by user]" }] } }),
+        ob({ type: "user", uuid: "a4", message: { role: "user", content: "<bash-input> powershell -File x.ps1</bash-input>" } }),
+        ob({ type: "user", uuid: "a5", message: { role: "user", content: "<bash-stdout></bash-stdout><bash-stderr>failed</bash-stderr>" } }),
       ].join("\n") + "\n");
       const texts = humanRequests(tr).map((r) => r.text);
       const lock = join(d, "requests.lock");
