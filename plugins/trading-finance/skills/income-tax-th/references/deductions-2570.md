@@ -69,7 +69,7 @@ Standing rules with no end date, carried from 2569 (RD deduction list, section 8
 | **Combined retirement cap** | **500,000** | PVD + GPF + teachers' fund + RMF + กอช. + pension insurance together |
 | **ThaiESG** | **30% of income, max 100,000** (was 300,000 in 2567–2569) | **outside** the 500,000 cap; units bought from 1 Jan 2570 must be held **8 years** (was 5) |
 | Super Savings Fund (SSF) | 0 for new buys | no deduction for purchases from 2568; units bought 2563–2567 must still be held 10 years or the tax saved is repaid |
-| LTF switched to ThaiESGX in May–Jun 2568 (กฎกระทรวง ฉบับที่ 126 ข้อ 2 (107)) | the part of the switched value above 300,000 and up to 500,000, in equal parts over 2569–2572 (so at most 50,000 a year) | an exemption, outside the 500,000 cap; hold all switched units 5 years from the switch notice or the tax saved is repaid |
+| LTF switched to ThaiESGX in May–Jun 2568 (กฎกระทรวง ฉบับที่ 126 ข้อ 2 (107), as amended by ฉบับที่ 398) | the part of the switched value above 300,000 and up to 500,000, in equal parts over 2569–2572 (so at most 50,000 a year) | an exemption, outside the 500,000 cap; hold all switched units 5 years from the switch notice or the tax saved is repaid |
 
 ThaiESG basis: the original measure (RD news 5/2567, 21 Nov 2566) gives 30% of income, max 100,000, 8-year hold, for units bought up to 31 Dec 2575. กฎกระทรวง ฉบับที่ 395 (พ.ศ. 2567) raised it to 300,000 with a 5-year hold only for units bought 1 Jan 2567 – 31 Dec 2569, so 2570 purchases fall back to the original rule. No extension of the 300,000 cap into 2570 found as of 2026-12-02.
 
