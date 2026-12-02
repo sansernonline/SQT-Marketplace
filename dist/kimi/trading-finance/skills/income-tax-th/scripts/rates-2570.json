@@ -1,0 +1,97 @@
+{
+  "tax_year": 2570,
+  "checked": "2026-12-02",
+  "source": "ค่าทุกตัวคัดจาก references/deductions-2570.md (ตรวจ 2026-12-02) · ต้นทาง https://www.rd.go.th/fileadmin/download/tax_deductions_update280168.pdf และ https://www.rd.go.th/59670.html · ThaiESG จาก https://www.rd.go.th/fileadmin/user_upload/news/2567thai/news5_2567.pdf กับ กฎกระทรวง ฉบับที่ 395 https://ratchakitcha.soc.go.th/documents/52639.pdf · ปันผลจาก investment-income-rules.md บรรทัด 15",
+  "brackets_source": "deductions-2570.md หัวข้อ 1 · ขั้นสูงสุด 35% เมื่อเงินได้สุทธิเกิน 5,000,000 (ประมวลรัษฎากร ไม่มีวันสิ้นสุด)",
+  "brackets": [
+    { "up_to": 150000, "rate_pct": 0 },
+    { "up_to": 300000, "rate_pct": 5 },
+    { "up_to": 500000, "rate_pct": 10 },
+    { "up_to": 750000, "rate_pct": 15 },
+    { "up_to": 1000000, "rate_pct": 20 },
+    { "up_to": 2000000, "rate_pct": 25 },
+    { "up_to": 5000000, "rate_pct": 30 },
+    { "up_to": null, "rate_pct": 35 }
+  ],
+  "expense": {
+    "rate_pct": 50,
+    "max": 100000,
+    "source": "deductions-2570.md หัวข้อ 2 (40(1)+40(2) รวมกัน)"
+  },
+  "personal": {
+    "amount": 60000,
+    "source": "deductions-2570.md หัวข้อ 3"
+  },
+  "caps": {
+    "socialSecurity": {
+      "max": 10500,
+      "source": "deductions-2570.md หัวข้อ 4 · ฐานค่าจ้าง 17,500 × 5% × 12 (ช่วง 2569–2571) (รอยืนยัน · agent: ราชกิจจานุเบกษา)"
+    },
+    "lifeInsurance": {
+      "max": 100000,
+      "source": "deductions-2570.md หัวข้อ 4"
+    },
+    "ownHealth": {
+      "max": 25000,
+      "source": "deductions-2570.md หัวข้อ 4"
+    },
+    "parentsHealth": {
+      "max": 15000,
+      "source": "deductions-2570.md หัวข้อ 4"
+    },
+    "pensionInsurance": {
+      "pct_of_income": 15,
+      "max": 200000,
+      "source": "deductions-2570.md หัวข้อ 4"
+    },
+    "rmf": {
+      "pct_of_income": 30,
+      "max": 500000,
+      "source": "deductions-2570.md หัวข้อ 5"
+    },
+    "nsf": {
+      "max": 30000,
+      "source": "deductions-2570.md หัวข้อ 5"
+    },
+    "thaiesg": {
+      "pct_of_income": 30,
+      "max": 100000,
+      "source": "deductions-2570.md หัวข้อ 5 · ซื้อตั้งแต่ 1 ม.ค. 2570 ถือ 8 ปี (นอกวงเงินรวม 500,000) · 300,000 ใช้แค่ซื้อปี 2567–2569 ตาม กฎกระทรวง ฉบับที่ 395"
+    },
+    "homeLoanInterest": {
+      "max": 100000,
+      "source": "deductions-2570.md หัวข้อ 6"
+    },
+    "politicalParty": {
+      "max": 10000,
+      "source": "deductions-2570.md หัวข้อ 6"
+    }
+  },
+  "life_plus_health_max": 100000,
+  "life_plus_health_source": "deductions-2570.md หัวข้อ 4",
+  "pvd_pct_of_wage": 15,
+  "pvd_source": "deductions-2570.md หัวข้อ 5",
+  "retirement_group": {
+    "keys": [
+      "pvd",
+      "gpf",
+      "rmf",
+      "nsf",
+      "pensionInsurance"
+    ],
+    "max": 500000,
+    "source": "deductions-2570.md หัวข้อ 5"
+  },
+  "donation": {
+    "double_multiplier": 2,
+    "max_pct_of_net": 10,
+    "source": "deductions-2570.md หัวข้อ 6 (10% ของเงินได้หลังหักค่าลดหย่อนอื่น) · 2 เท่าสำหรับการศึกษาและกีฬาปี 2570 รอ พ.ร.ฎ. (รอยืนยัน · ภายนอก: ราชกิจจานุเบกษา)"
+  },
+  "dividend": {
+    "withholding_pct": 10,
+    "default_corporate_rate_pct": 20,
+    "source": "investment-income-rules.md บรรทัด 6 (หัก 10%) และ 21-30 (เครดิต = ปันผล × t ÷ (100 − t), บริษัทจดทะเบียนส่วนใหญ่ t = 20%)"
+  },
+  "block_size": 50000,
+  "block_size_source": "ขนาดก้อนตามตัวอย่าง knapsack ใน SKILL.md (RMF 50,000, ThaiESG 50,000) · ค่าตั้งต้น ไม่ใช่กฎภาษี"
+}

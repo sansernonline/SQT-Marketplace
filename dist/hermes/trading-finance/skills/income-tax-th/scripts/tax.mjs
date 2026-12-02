@@ -1,15 +1,24 @@
 #!/usr/bin/env node
 // tax.mjs - Thai personal income tax before / after a deduction plan (Node stdlib only)
-// Usage: node tax.mjs <file.json> [--json]   |   node tax.mjs --self-test
+// Usage: node tax.mjs <file.json> [--year 2569|2570] [--json]   |   node tax.mjs --self-test
+//   --year picks the tax year (default 2569 while 2569 returns are still being filed, until about 8 Apr 2027, รอยืนยัน · ภายนอก: กรมสรรพากร has not announced the online deadline)
 // File: { "salary": 720000, "deductions": { "socialSecurity": 10500, "pvd": 36000 }, "buy": { "rmf": 50000, "thaiesg": 50000 },
 //         "dividends": { "amount": 40000 } }   (optional: otherIncome, otherExpense, blockSize)
-// Every rate and cap comes from rates-2569.json (field checked = date the reference was last checked).
+// Every rate and cap comes from rates-<year>.json (field checked = date the reference was last checked).
 import { readFileSync } from 'node:fs';
 
-const RATES = JSON.parse(readFileSync(new URL('./rates-2569.json', import.meta.url), 'utf8'));
-const GROUP = new Set(RATES.retirement_group.keys);
-// Keys the script knows. Others (spouse, child, parents, disabled, pregnancy, gpf) are taken as entered, without a cap check.
-const KNOWN = new Set([...Object.keys(RATES.caps), ...GROUP, 'donation', 'donationDouble']);
+export const YEARS = [2569, 2570];
+export const DEFAULT_YEAR = 2569;
+let RATES, GROUP, KNOWN;
+// Loads rates-<year>.json; every function below uses the year loaded last.
+export function useYear(year) {
+  if (!YEARS.includes(year)) throw new Error(`--year must be one of ${YEARS.join(', ')} (got ${Number.isNaN(year) ? 'a value that is not a number' : year})`);
+  RATES = JSON.parse(readFileSync(new URL(`./rates-${year}.json`, import.meta.url), 'utf8'));
+  GROUP = new Set(RATES.retirement_group.keys);
+  // Keys the script knows. Others (spouse, child, parents, disabled, pregnancy, gpf) are taken as entered, without a cap check.
+  KNOWN = new Set([...Object.keys(RATES.caps), ...GROUP, 'donation', 'donationDouble']);
+}
+useYear(DEFAULT_YEAR);
 
 const num = (v, label, { min = 0, strict = false, max } = {}) => {
   if (typeof v !== 'number' || !Number.isFinite(v) || (strict ? v <= min : v < min) || (max !== undefined && v >= max))
@@ -55,7 +64,7 @@ export function marginalRate(net) {
   return RATES.brackets.find((b) => b.up_to === null || net <= b.up_to).rate_pct;
 }
 
-// Applies every cap from rates-2569.json; returns { total, warnings }.
+// Applies every cap from the year's rates file; returns { total, warnings }.
 function allowances(x, items, base) {
   const warnings = [];
   const amt = { ...items };
@@ -108,8 +117,8 @@ export function plan(input) {
   const after = scenario(x, all);
   const unknown = Object.keys(all).filter((k) => !KNOWN.has(k));
   const warnings = [...new Set([...after.warnings, ...before.warnings])];
-  if (unknown.length) warnings.push(`ไม่ได้ตรวจเพดาน: ${unknown.join(', ')} · ตรวจเองกับ references/deductions-2569.md`);
-  // Room left after the plan (each cap from rates-2569.json)
+  if (unknown.length) warnings.push(`ไม่ได้ตรวจเพดาน: ${unknown.join(', ')} · ตรวจเองกับ references/deductions-${RATES.tax_year}.md`);
+  // Room left after the plan (each cap from the year's rates file)
   const cap = (k) => Math.min(RATES.caps[k].max, (after.base * RATES.caps[k].pct_of_income) / 100);
   const groupRoom = Math.max(0, RATES.retirement_group.max - after.groupSum);
   const room = {
@@ -146,7 +155,7 @@ const fmt = (n) => Math.round(n).toLocaleString('en-US');
 export function report(r) {
   const { before: b, after: a, room } = r;
   const out = [
-    `ปีภาษี ${RATES.tax_year} · อัตราและเพดานจาก rates-2569.json (ตรวจ ${RATES.checked})`,
+    `ปีภาษี ${RATES.tax_year} · อัตราและเพดานจาก rates-${RATES.tax_year}.json (ตรวจ ${RATES.checked})`,
     ...r.warnings.map((w) => `คำเตือน: ${w}`),
     '',
     '| รายการ | ก่อนแผน | หลังแผน |',
@@ -179,6 +188,8 @@ function selfTest() {
   let ok = 0, bad = 0;
   const t = (name, cond) => { cond ? ok++ : (bad++, console.error('FAIL:', name)); };
   const near = (a, b, tol = 0.5) => Math.abs(a - b) < tol;
+  useYear(2569);
+  t('default year is 2569', RATES.tax_year === DEFAULT_YEAR && DEFAULT_YEAR === 2569);
   // rate table edges, by hand from deductions-2569.md lines 14-23
   t('tax 0', taxOf(0) === 0 && marginalRate(0) === 0);
   t('tax on 150,000 = 0', taxOf(150000) === 0);
@@ -221,18 +232,60 @@ function selfTest() {
   t('personal given twice', throwsWith({ salary: 1, deductions: { personal: 60000 } }, 'personal'));
   t('corporateRatePct 100', throwsWith({ salary: 1, dividends: { amount: 1, corporateRatePct: 100 } }, 'corporateRatePct'));
   t('otherExpense too high', throwsWith({ salary: 1, otherIncome: 10, otherExpense: 20 }, 'otherExpense'));
+  // tax year 2570 (deductions-2570.md): same brackets and caps, ThaiESG max 100,000
+  useYear(2570);
+  t('2570 file loaded', RATES.tax_year === 2570);
+  t('2570 brackets unchanged: 5,000,000 = 1,265,000', taxOf(5000000) === 1265000 && marginalRate(300001) === 10);
+  r = plan(ex);
+  t('2570 SKILL example unchanged (ThaiESG 50,000 under 100,000)', r.after.net === 378500 && near(r.saved, 10000));
+  t('2570 room ThaiESG 100,000 - 50,000 = 50,000', r.room.thaiesg === 50000 && r.room.rmf === 166000);
+  r = plan({ salary: 2000000, buy: { thaiesg: 300000 } });
+  t('2570 ThaiESG capped at 100,000', r.after.amt.thaiesg === 100000 && r.warnings.some((w) => w.includes('thaiesg')));
+  r = plan({ salary: 400000, buy: { thaiesg: 200000 } });
+  t('2570 ThaiESG 30% of 400,000 = 120,000 > 100,000 cap', r.after.amt.thaiesg === 100000);
+  t('2570 social security cap 10,500', plan({ salary: 720000, deductions: { socialSecurity: 12000 } }).after.amt.socialSecurity === 10500);
+  // same 2,000,000 salary with ThaiESG 300,000: 2569 counts all of it
+  useYear(2569);
+  t('2569 ThaiESG 300,000 counts in full', plan({ salary: 2000000, buy: { thaiesg: 300000 } }).after.amt.thaiesg === 300000);
+  let yearErr = '';
+  try { useYear(2571); } catch (e) { yearErr = e.message; }
+  t('unknown year names --year', yearErr.includes('--year'));
+  // command line: both --year forms, default, unknown flags rejected
+  t('--year=2570 is read', parseArgs(['in.json', '--year=2570'])?.year === 2570);
+  t('--year 2570 is read', parseArgs(['--year', '2570', 'in.json'])?.year === 2570 && parseArgs(['--year', '2570', 'in.json']).file === 'in.json');
+  t('no --year gives 2569', parseArgs(['in.json', '--json'])?.year === 2569);
+  t('unknown flag and empty --year= rejected', parseArgs(['in.json', '--yr=2570']) === null && parseArgs(['in.json', '--year=']) === null);
   console.log(`self-test: ${ok} passed ${bad} failed`);
   process.exit(bad ? 1 : 0);
 }
 
+// Reads <file> [--year N | --year=N] [--json]; returns { file, year, json } or null when the usage line should be shown.
+export function parseArgs(argv) {
+  const out = { file: null, year: DEFAULT_YEAR, json: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--json') out.json = true;
+    else if (a === '--year' || a.startsWith('--year=')) {
+      const v = a === '--year' ? argv[++i] : a.slice('--year='.length);
+      if (!v) return null;
+      out.year = Number(v);
+    } else if (a.startsWith('--') || out.file !== null) return null;
+    else out.file = a;
+  }
+  return out.file === null ? null : out;
+}
+
 const args = process.argv.slice(2);
+const USAGE = `usage: node tax.mjs <file.json> [--year ${YEARS.join('|')}] [--json] | --self-test · --year defaults to ${DEFAULT_YEAR} (2569 returns are filed until 31 Mar 2027 on paper, online about 8 Apr 2027 (รอยืนยัน · ภายนอก: กรมสรรพากร has not announced the online deadline))`;
 if (args.includes('--self-test')) selfTest();
 else {
-  const file = args.find((a) => !a.startsWith('--'));
-  if (!file) { console.error('usage: node tax.mjs <file.json> [--json] | --self-test'); process.exit(2); }
+  const opt = parseArgs(args);
+  if (!opt) { console.error(USAGE); process.exit(2); }
+  const { file } = opt;
   try {
+    useYear(opt.year);
     const r = plan(JSON.parse(readFileSync(file, 'utf8')));
-    console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(r));
+    console.log(opt.json ? JSON.stringify(r, null, 2) : report(r));
   } catch (e) {
     console.error(`error: ${e instanceof SyntaxError ? `file ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
     process.exit(1);

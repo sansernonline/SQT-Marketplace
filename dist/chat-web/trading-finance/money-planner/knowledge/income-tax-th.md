@@ -14,13 +14,13 @@ Use when asking about Thai tax on gains or cutting tax with deductions
 | Cutting income tax with deductions, and what is worth buying | [references/tax-deduction-planner.md](references/tax-deduction-planner.md) |
 | Tax on forex or CFD profit from an offshore broker | [references/forex-cfd-tax.md](references/forex-cfd-tax.md) |
 
-Other files in this folder: `deductions-2569.md` (caps and rates for the year), `investment-income-rules.md`, `documents-to-keep.md`, `checklist-and-example.md` and `worked-example.md`. Scripts: `scripts/tax.mjs` (with `scripts/example.json`) and the rates file `scripts/rates-2569.json`.
+Other files in this folder: `deductions-2569.md` and `deductions-2570.md` (caps and rates per tax year), `investment-income-rules.md`, `documents-to-keep.md`, `checklist-and-example.md` and `worked-example.md`. Scripts: `scripts/tax.mjs` (with `scripts/example.json`) and the rates files `scripts/rates-2569.json` and `scripts/rates-2570.json`.
 
 ## Steps every part shares
 
 1. Collect the year's income, expenses and the allowances already locked in from the user's own documents.
-2. Run `node scripts/tax.mjs <file.json>` for every tax figure.
-3. Take every cap and rate from `deductions-2569.md`, and write the year checked next to it.
+2. Run `node scripts/tax.mjs <file.json> [--year 2569|2570]` for every tax figure (default 2569).
+3. Take every cap and rate from the year's file (`deductions-2569.md` for income in 2026, `deductions-2570.md` for 2027), and write the year checked next to it.
 
 ## Check before done
 
@@ -55,8 +55,9 @@ Open when walking the deduction checklist with the user (workflow step 5), or wh
 | 11 | Parents' health insurance | 15,000 | parents' income ≤ 30,000 |
 | 12 | Pension insurance | 15% income, 200,000 | inside 500,000 cap |
 | 13 | RMF | 30% income, 500,000 | inside 500,000 cap |
-| 14 | ThaiESG | 30% income, 300,000 | outside 500,000 cap |
+| 14 | ThaiESG | 30% income, 300,000 (2570: 100,000, 8-year hold) | outside 500,000 cap |
 | 15 | SSF | none for new buys | old units still under 10-year hold? |
+| 15a | LTF switched to ThaiESGX in 2568 | (switched value − 300,000, at most 200,000) ÷ 4 a year, 2569–2572 | switched in May–Jun 2568? units still held 5 years? |
 | 16 | Home loan interest | 100,000 | bank certificate |
 | 17 | Donations ×2 (schools, state hospitals, sport) | within 10% of net | e-Donation recorded? |
 | 18 | Donations ×1 | within 10% of net | e-Donation recorded? |
@@ -81,7 +82,7 @@ Salary 60,000/month, no bonus = 720,000. PVD 5% = 36,000. Life premium 20,000, h
 | Tax | 7,500 + 10% × 178,500 = **25,350** | 7,500 + 10% × 78,500 = **15,350** |
 | **Saved** | | **10,000** |
 
-Checks: RMF 50,000 ≤ 30% × 720,000 = 216,000; PVD 36,000 + RMF 50,000 = 86,000 ≤ 500,000; ThaiESG 50,000 ≤ 216,000 and ≤ 300,000. Net income stays in the 10% band, so every baht saved 10%. Cost: 50,000 locked to age 55, 50,000 locked 5 years.
+Checks: RMF 50,000 ≤ 30% × 720,000 = 216,000; PVD 36,000 + RMF 50,000 = 86,000 ≤ 500,000; ThaiESG 50,000 ≤ 216,000 and ≤ 300,000 (also ≤ 100,000, so the same amounts fit 2570). Net income stays in the 10% band, so every baht saved 10%. Cost: 50,000 locked to age 55, and 50,000 of ThaiESG locked 5 years when bought in 2569, or 8 years when bought in 2570.
 
 
 ## reference: deductions-2569.md
@@ -154,10 +155,11 @@ Last checked 2026-10-06 · Sources: https://www.rd.go.th/59670.html , https://ww
 | **Combined retirement cap** | **500,000** | PVD + GPF + teachers' fund + RMF + กอช. + pension insurance together |
 | ThaiESG | 30% of income, max 300,000 | **outside** the 500,000 cap; for buys in 2567–2569 hold 5 full years; ThaiESGX new money merges into this 300,000 in 2569 |
 | Super Savings Fund (SSF) | 0 for new buys | no deduction for purchases from 2568; units bought 2563–2567 must still be held 10 years or the tax saved is repaid |
+| LTF switched to ThaiESGX in May–Jun 2568 (กฎกระทรวง ฉบับที่ 126 ข้อ 2 (107), as amended by ฉบับที่ 398) | the part of the switched value above 300,000 and up to 500,000, in equal parts over 2569–2572 (so at most 50,000 a year) | an exemption, outside the 500,000 cap; hold all switched units 5 years from the switch notice or the tax saved is repaid |
 
-ThaiESG after 2569: max 100,000 and 8-year hold for 2570–2575 per SEC Q&A (รอยืนยัน — check before advising for 2570).
+ThaiESG after 2569: max 100,000 and 8-year hold for units bought 2570–2575, confirmed 2026-12-02 against RD and กฎกระทรวง ฉบับที่ 395 → [`deductions-2570.md`](deductions-2570.md).
 
-Last checked 2026-10-06 · Sources: https://www.sec.or.th/TH/Documents/Thai%20ESGX/QA-LTF-to-Thai%20ESGX-010468.pdf , https://www.thairath.co.th/money/economics/thai_economics/2899435
+Last checked 2026-10-06 (table) and 2026-12-02 (the ThaiESG-after-2569 line and the LTF switch row) · Sources: https://www.sec.or.th/TH/Documents/Thai%20ESGX/QA-LTF-to-Thai%20ESGX-010468.pdf , https://www.thairath.co.th/money/economics/thai_economics/2899435 · 2026-12-02: https://www.rd.go.th/fileadmin/user_upload/news/2567thai/news5_2567.pdf , https://ratchakitcha.soc.go.th/documents/52639.pdf , https://www.rd.go.th/2502.html
 
 ## 6. Home, donations, stimulus
 
@@ -174,9 +176,117 @@ Last checked 2026-10-06 · Sources: https://www.thairath.co.th/money/economics/t
 ## 7. What changed versus tax year 2568
 
 - Social security cap up from 9,000 to 10,500
-- ThaiESGX separate 300,000 (May–Jun 2568 window) and LTF switch up to 500,000 were 2568-only
+- ThaiESGX separate 300,000 (May–Jun 2568 window) was 2568-only; the LTF switch window closed 30 Jun 2568, but the switched value above 300,000 (up to 500,000) is exempt in equal parts over 2569–2572
 - Easy e-Receipt: no 2569 round as of 2026-10-25; news reports the Finance Ministry will not continue it (last round 16 Jan–28 Feb 2568, cap 50,000)
 - Proposed TISA savings account not law at check date — do not plan on it
+
+
+## reference: deductions-2570.md
+
+# Thai personal income tax — deductions and rates, tax year 2570 (income Jan–Dec 2027, filed early 2028)
+
+Use this file for money paid in 2027. For returns on 2026 income (filed by 31 March 2027 on paper, about 8 April online (รอยืนยัน · ภายนอก: กรมสรรพากร)) use [`deductions-2569.md`](deductions-2569.md). Checked 2026-12-02; tax year 2570 has not started, so measures announced later in 2027 are not here.
+
+Contents
+1. [Progressive rate table](#1-progressive-rate-table-อัตราภาษีเงินได้บุคคลธรรมดาแบบขั้นบันได)
+2. [Expense deduction](#2-expense-deduction-ค่าใช้จ่าย)
+3. [Family allowances](#3-family-allowances-ค่าลดหย่อนส่วนตัวและครอบครัว)
+4. [Insurance and social security](#4-insurance-and-social-security)
+5. [Retirement and investment funds (and the 500,000 combined cap)](#5-retirement-and-investment-funds)
+6. [Home, donations, stimulus](#6-home-donations-stimulus)
+7. [What changed versus tax year 2569](#7-what-changed-versus-tax-year-2569)
+8. [Sources](#8-sources)
+
+## 1. Progressive rate table (อัตราภาษีเงินได้บุคคลธรรมดาแบบขั้นบันได)
+
+Same as 2569. The table is in the Revenue Code (amended 2560) and the 0–150,000 exemption is a royal decree; neither has an end date.
+
+| Net income (เงินได้สุทธิ), baht | Rate | Tax on the full band | Cumulative tax at top of band |
+|---|---|---|---|
+| 0 – 150,000 | exempt | 0 | 0 |
+| 150,001 – 300,000 | 5% | 7,500 | 7,500 |
+| 300,001 – 500,000 | 10% | 20,000 | 27,500 |
+| 500,001 – 750,000 | 15% | 37,500 | 65,000 |
+| 750,001 – 1,000,000 | 20% | 50,000 | 115,000 |
+| 1,000,001 – 2,000,000 | 25% | 250,000 | 365,000 |
+| 2,000,001 – 5,000,000 | 30% | 900,000 | 1,265,000 |
+| over 5,000,000 | 35% | — | — |
+
+## 2. Expense deduction (ค่าใช้จ่าย)
+
+| Income type | Deduction |
+|---|---|
+| 40(1) salary + 40(2) fees/commission combined | 50%, max 100,000 |
+| 40(8) business, online sellers | 60% flat for most trades, or actual expenses with records |
+
+## 3. Family allowances (ค่าลดหย่อนส่วนตัวและครอบครัว)
+
+Standing rules with no end date, carried from 2569 (RD deduction list, section 8).
+
+| Item | Cap, baht | Condition |
+|---|---|---|
+| Personal (ส่วนตัว) | 60,000 | automatic |
+| Spouse (คู่สมรส) | 60,000 | legally married, spouse has no income |
+| Child (บุตร) | 30,000 each | under 20, or under 25 and studying |
+| 2nd child onward born 2561 (2018) or later | 60,000 each | same |
+| Parents (บิดามารดา) | 30,000 each | age 60+, own income not over 30,000/yr; one child claims per parent; ล.ย.03 form |
+| Disabled dependant (ผู้พิการ/ทุพพลภาพ) | 60,000 each | disability card |
+| Pregnancy and childbirth (ฝากครรภ์และคลอดบุตร) | 60,000 per pregnancy | actual cost |
+
+## 4. Insurance and social security
+
+| Item | Cap, baht | Condition |
+|---|---|---|
+| Social security (เงินสมทบประกันสังคม) | 10,500 | wage ceiling 17,500 × 5% = 875/month for 2569–2571 under the 2568 ministerial regulation on the contribution wage base; ceiling rises to 20,000 in 2572 (รอยืนยัน · agent: open the Royal Gazette text; news and an SSO page agree, gazette PDF not opened) |
+| Life insurance (เบี้ยประกันชีวิต) | 100,000 | term 10 years or more, Thai insurer |
+| Own health insurance (เบี้ยประกันสุขภาพตนเอง) | 25,000 | life + health together max 100,000 |
+| Parents' health insurance (เบี้ยประกันสุขภาพบิดามารดา) | 15,000 | parents' income not over 30,000 |
+| Pension life insurance (ประกันชีวิตแบบบำนาญ) | 15% of income, max 200,000 | inside the 500,000 cap; unused normal life cap (100,000) can be used first |
+
+## 5. Retirement and investment funds
+
+| Item | Cap, baht | Holding rule |
+|---|---|---|
+| Provident fund (PVD, กองทุนสำรองเลี้ยงชีพ) employee contribution | 15% of wage, max 500,000 | first 10,000 is an exemption, the rest a deduction |
+| Government Pension Fund (GPF, กบข.) / private teachers' fund | 15% of wage | — |
+| Retirement Mutual Fund (RMF) | 30% of income, max 500,000 | hold 5 years and redeem at age 55+ |
+| National Savings Fund (กอช.) | 30,000 | — |
+| **Combined retirement cap** | **500,000** | PVD + GPF + teachers' fund + RMF + กอช. + pension insurance together |
+| **ThaiESG** | **30% of income, max 100,000** (was 300,000 in 2567–2569) | **outside** the 500,000 cap; units bought from 1 Jan 2570 must be held **8 years** (was 5) |
+| Super Savings Fund (SSF) | 0 for new buys | no deduction for purchases from 2568; units bought 2563–2567 must still be held 10 years or the tax saved is repaid |
+| LTF switched to ThaiESGX in May–Jun 2568 (กฎกระทรวง ฉบับที่ 126 ข้อ 2 (107), as amended by ฉบับที่ 398) | the part of the switched value above 300,000 and up to 500,000, in equal parts over 2569–2572 (so at most 50,000 a year) | an exemption, outside the 500,000 cap; hold all switched units 5 years from the switch notice or the tax saved is repaid |
+
+ThaiESG basis: the original measure (RD news 5/2567, 21 Nov 2566) gives 30% of income, max 100,000, 8-year hold, for units bought up to 31 Dec 2575. กฎกระทรวง ฉบับที่ 395 (พ.ศ. 2567) raised it to 300,000 with a 5-year hold only for units bought 1 Jan 2567 – 31 Dec 2569, so 2570 purchases fall back to the original rule. No extension of the 300,000 cap into 2570 found as of 2026-12-02.
+
+## 6. Home, donations, stimulus
+
+| Item | Cap, baht | Condition |
+|---|---|---|
+| Home loan interest (ดอกเบี้ยกู้ซื้อที่อยู่อาศัย) | 100,000 | lender's interest certificate; co-borrowers split |
+| Donations for education, sport and state hospitals via e-Donation | 2 × amount | together with general donations, max 10% of income after other deductions. State hospitals: พ.ร.ฎ. ฉบับที่ 663 (พ.ศ. 2561), for donations from 1 Jan 2561 onward, no end date. Education and sport: Cabinet on 16 มิ.ย. 2569 approved two draft royal decrees for donations 1 Jan 2568 – 31 Dec 2570 (RD news 15/2569); the royal decrees not yet found in ราชกิจจานุเบกษา (รอยืนยัน · ภายนอก: ราชกิจจานุเบกษา has not published them) |
+| General donations (temples, charities) | 1 × amount | max 10% of income after other deductions |
+| Political party donation | 10,000 | — |
+| Easy e-Receipt / ช้อปดีมีคืน | none | no round for 2570 announced as of 2026-12-02 (none for 2569 either); plan without it (รอยืนยัน · ภายนอก: กระทรวงการคลัง/ครม. has not announced one) |
+
+Not carried into 2570 because each was a one-off: domestic tourism (2567), home and car flood repairs (2567), new home construction (2567–2568), the ThaiESGX separate 300,000 for new money (2568). The LTF switch itself closed on 30 Jun 2568, but its exemption still runs to 2572 (section 5).
+
+## 7. What changed versus tax year 2569
+
+- ThaiESG: cap down from 300,000 to 100,000 (still 30% of income) and hold up from 5 to 8 years for units bought in 2570
+- Double deduction for education and sport donations: extension to end of 2570 approved by Cabinet, royal decree pending (รอยืนยัน · ภายนอก: ราชกิจจานุเบกษา has not published it)
+- Everything else in sections 1–5 is unchanged
+
+## 8. Sources
+
+All checked 2026-12-02.
+- RD deduction list (การหักลดหย่อน, updated 28 Jan 2568): https://www.rd.go.th/fileadmin/download/tax_deductions_update280168.pdf
+- RD rate table: https://www.rd.go.th/59670.html
+- ThaiESG original measure, RD news 5/2567: https://www.rd.go.th/fileadmin/user_upload/news/2567thai/news5_2567.pdf
+- กฎกระทรวง ฉบับที่ 395 (พ.ศ. 2567), ราชกิจจานุเบกษา เล่ม 141 ตอนที่ 77 ก, 3 ธ.ค. 2567: https://ratchakitcha.soc.go.th/documents/52639.pdf
+- Donation extension for education and sport, RD news 15/2569 (16 มิ.ย. 2569): https://www.rd.go.th/fileadmin/user_upload/news/2569thai/news15_2569.pdf
+- State hospital 2×, พ.ร.ฎ. ฉบับที่ 663 (ราชกิจจานุเบกษา เล่ม 135 ตอนที่ 98 ก, 22 พ.ย. 2561): https://www.rd.go.th/fileadmin/user_upload/kormor/newlaw/dc663.pdf
+- LTF switch exemption, กฎกระทรวง ฉบับที่ 126 ข้อ 2 (107) as amended by ฉบับที่ 398 (RD consolidated text, updated 16-11-2026): https://www.rd.go.th/2502.html
+- Social security wage ceiling 2569–2571 (news on the 2568 regulation): https://www.thairath.co.th/money/economics/thai_economics/2899435 , https://www.thebangkokinsight.com/news/politics-general/general/1591608/
 
 
 ## reference: documents-to-keep.md
@@ -322,11 +432,11 @@ Example (made-up numbers): salary 1,500,000 a year. After the expense deduction 
 
 Open when writing the input file for `scripts/tax.mjs` or reading its output.
 
-Input: `{ "salary": 720000, "deductions": { "socialSecurity": 10500, "pvd": 36000, "lifeInsurance": 20000, "ownHealth": 15000 }, "buy": { "rmf": 50000, "thaiesg": 50000 }, "dividends": { "amount": 40000 } }`. `salary` = 40(1) + 40(2) for the year; other income goes in `otherIncome` with its own expense in `otherExpense` (reference section 2 of `deductions-2569.md`). The personal 60,000 and the expense deduction are added by the script. Keys with a cap check: `socialSecurity` `lifeInsurance` `ownHealth` `parentsHealth` `pensionInsurance` `pvd` `gpf` `rmf` `nsf` `thaiesg` `homeLoanInterest` `politicalParty` `donation` `donationDouble`; any other key (spouse, child, parents) is counted as entered and listed as not checked.
+Input: `{ "salary": 720000, "deductions": { "socialSecurity": 10500, "pvd": 36000, "lifeInsurance": 20000, "ownHealth": 15000 }, "buy": { "rmf": 50000, "thaiesg": 50000 }, "dividends": { "amount": 40000 } }`. `salary` = 40(1) + 40(2) for the year; other income goes in `otherIncome` with its own expense in `otherExpense` (reference section 2 of `deductions-2569.md` or `deductions-2570.md`). The personal 60,000 and the expense deduction are added by the script. Keys with a cap check: `socialSecurity` `lifeInsurance` `ownHealth` `parentsHealth` `pensionInsurance` `pvd` `gpf` `rmf` `nsf` `thaiesg` `homeLoanInterest` `politicalParty` `donation` `donationDouble`; any other key (spouse, child, parents) is counted as entered and listed as not checked. An LTF switched to ThaiESGX in 2568 goes under `deductions` as `ltfSwitch` for 2569–2572: the script does not check it, so work it out by hand as (switched value − 300,000, at most 200,000) ÷ 4, and 0 when the switched value was 300,000 or less.
 
 Output: net income, tax before / after / saved, marginal rate, room left (RMF, ThaiESG, pension insurance, 500,000 combined cap), knapsack `value` per 50,000 block, and with `dividends` the cost of keeping the 10% as final versus including with the credit (formula from `tax-basics-th.md`). The 30% caps use income without dividends.
 
-Rates and caps live in `scripts/rates-2569.json` (`checked` date, `source` line in the reference file); a new tax year needs a new file from a checked reference, never edited from memory.
+Rates and caps live in `scripts/rates-2569.json` and `scripts/rates-2570.json` (`checked` date, `source` line in the reference file); pick the year with `--year 2569|2570`, default 2569. A new tax year needs a new file from a checked reference, never edited from memory.
 
 
 ## reference: sources.md
@@ -401,13 +511,13 @@ Not for: filing itself (ภ.ง.ด.90/91, deadlines) and dividends, interest, c
 
 ## Steps
 
-1. **Fix the tax year.** Planning in October 2026 means tax year 2569, filed Jan–Mar 2570. Money must be paid by **31 December**. Do not use 2568-only items (ThaiESGX May–June window, LTF switch, 9,000 SSO) for 2569.
+1. **Fix the tax year.** Planning in October 2026 means tax year 2569, filed Jan–Mar 2570. Money must be paid by **31 December**. Do not use 2568-only items (ThaiESGX May–June window, 9,000 SSO) for 2569. An LTF already switched to ThaiESGX in 2568 still gives an exemption each year 2569–2572 (the part above 300,000, up to 500,000, in equal parts, so at most 50,000 a year); switched value not known → `(รอยืนยัน · ผู้ใช้: LTF value switched in 2568)`. Money paid in 2027 is tax year 2570: run with `--year 2570` and take caps from [`deductions-2570.md`](deductions-2570.md) (ThaiESG drops to 100,000 with an 8-year hold).
 2. **Collect income** in one question if missing: yearly salary + bonus (employer's ทวิ 50 estimate or payslips × 12), freelance 40(2), other income, PVD rate, social security deducted, premiums already paid.
-3. **Compute tax now** with `node scripts/tax.mjs <file.json>` (never by hand): income − expense deduction (50%, max 100,000 for salary) − allowances already locked in = net income → rate table. Caps and rates → [`deductions-2569.md`](deductions-2569.md), never from memory.
+3. **Compute tax now** with `node scripts/tax.mjs <file.json> --year <tax year from step 1>` (never by hand): income − expense deduction (50%, max 100,000 for salary) − allowances already locked in = net income → rate table. Caps and rates → [`deductions-2569.md`](deductions-2569.md) (2569) or [`deductions-2570.md`](deductions-2570.md) (2570), never from memory.
 4. **Find the marginal rate.** A 1-baht deduction saves the marginal rate of the band the net income falls in. A deduction that crosses into a lower band saves the lower rate on the crossing part (`tax.mjs` prints the rate before and after). If net income is already in the 0% band, stop: more deductions save nothing.
 5. **Walk the checklist** (20 items with caps and the question to ask) in [`checklist-and-example.md`](checklist-and-example.md); for each line ask "already have it / can still add / not applicable".
-6. **Size the funds last.** Room left: RMF ≤ 30% of income, ThaiESG ≤ 30% and 300,000, and PVD + RMF + pension insurance + กอช. ≤ 500,000 combined. When items compete for one budget, use `decision-desk/decision-scoring` command `knapsack` (script path in `decision-desk/decision-scoring`, superuser plugin; fields, example, `value` per block → [`knapsack.md`](knapsack.md)). One block changes the saving of the next, so **after the script gives a set, put it under `buy` and rerun `tax.mjs`** and show that figure, not the sum of the estimates.
-7. **Recompute** and show before / after / saved, and the cash the plan locks up (RMF to age 55, ThaiESG 5 years).
+6. **Size the funds last.** Room left: RMF ≤ 30% of income, ThaiESG ≤ 30% and 300,000 (2569) or 100,000 (2570), and PVD + RMF + pension insurance + กอช. ≤ 500,000 combined. When items compete for one budget, use `decision-desk/decision-scoring` command `knapsack` (script path in `decision-desk/decision-scoring`, superuser plugin; fields, example, `value` per block → [`knapsack.md`](knapsack.md)). One block changes the saving of the next, so **after the script gives a set, put it under `buy` and rerun `tax.mjs`** and show that figure, not the sum of the estimates.
+7. **Recompute** and show before / after / saved, and the cash the plan locks up (RMF to age 55, ThaiESG 5 years for 2569 buys, 8 years for 2570 buys).
 8. **List the paperwork** for January: 50 ทวิ, insurance premium certificates (ask the insurer to send data to RD), fund tax certificates (ask the AMC to send data), home loan interest certificate, e-Donation, ล.ย.03 for parents.
 
 Rules:
@@ -421,11 +531,11 @@ Rules:
 ## Tax script
 
 ```
-node scripts/tax.mjs <file.json> [--json]     # example file: scripts/example.json
+node scripts/tax.mjs <file.json> [--year 2569|2570] [--json]     # default 2569 · example file: scripts/example.json
 node scripts/tax.mjs --self-test
 ```
 
-Input file shape, keys with a cap check, output fields and where rates live → [`script.md`](script.md). Put other income in `otherIncome`, a purchase plan under `buy`, dividends under `dividends`. A new tax year needs a new `scripts/rates-2569.json`-style file from a checked reference, never edited from memory.
+Input file shape, keys with a cap check, output fields and where rates live → [`script.md`](script.md). Put other income in `otherIncome`, a purchase plan under `buy`, dividends under `dividends`. A new tax year needs a new `scripts/rates-<year>.json` file from a checked reference and its year added to `YEARS` in `tax.mjs`, never edited from memory.
 
 **Script path:** installed: `ls -d ~/.claude/plugins/cache/*/trading-finance/*/skills/income-tax-th/scripts/tax.mjs | sort -V | tail -1` · in the SQT-Marketplace repo: `plugins/trading-finance/skills/income-tax-th/scripts/tax.mjs` · Node only, no dependencies.
 
@@ -439,13 +549,14 @@ Input file shape, keys with a cap check, output fields and where rates live → 
 ## Check before done
 
 - Every tax figure comes from a `tax.mjs` run in this session (not added up by hand), and the final plan was rerun as one `buy` set.
-- `rates-2569.json` `checked` date is stated; the tax year in the answer matches `tax_year` in that file.
+- The rates file's `checked` date is stated; the tax year in the answer matches `tax_year` in the file the script printed (`rates-2569.json` or `rates-2570.json`).
 - Each `คำเตือน` line from the script is either fixed in the input or repeated to the user.
 - Room left and the cash locked up are in the answer.
 
 ## References
 
-- [`deductions-2569.md`](deductions-2569.md) — open for current caps and the rate table
+- [`deductions-2569.md`](deductions-2569.md) — open for caps and the rate table, tax year 2569 (income 2026)
+- [`deductions-2570.md`](deductions-2570.md) — open for tax year 2570 (money paid in 2027)
 - [`checklist-and-example.md`](checklist-and-example.md) — open to walk the 20-item checklist or show a worked before / after example
 - [`script.md`](script.md) — open when writing the script's input file or reading its output
 - [`knapsack.md`](knapsack.md) — open when several items compete for one budget
