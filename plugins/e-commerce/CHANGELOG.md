@@ -1,5 +1,9 @@
 # CHANGELOG — e-commerce
 
+## 2.3.3 — 2026-12-02
+
+- ตัวอย่าง `config.json` ของ superuser สาขานี้มีโมดูล `language_check` ตามแกน superuser 4.14.0
+
 ## 2.3.2 — 2026-12-02
 
 - `brief-template.md` ของ superuser สาขานี้มีบรรทัด `ชนิด:` สำหรับผู้ตรวจ ตามแกน superuser 4.13.0
