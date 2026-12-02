@@ -14,7 +14,7 @@ Before using the structure or template in this file, check whether the user, the
 - **Every format still needs:** choose the style to fit this round: a normal round can use Start/Stop/Continue · a round with a major event uses a timeline · a quiet team uses write-first-then-speak · always open with the action items left open from the last round
 
 ## 1. Set the Stage
-Ask the user once, at the start, all of the following (sprint facts and the retro input in step 2); do not stop to ask again. Anything the user doesn't know → write `(รอยืนยัน)` (awaiting confirmation) and keep going:
+Take the following from the conversation and the sprint files (sprint facts and the retro input in step 2); do not ask. Anything missing → write `(รอยืนยัน · ผู้ใช้: <what to give>)` and keep going:
 - What was the sprint goal?
 - Was it achieved? (yes/partial/no)
 - Any major events during sprint?

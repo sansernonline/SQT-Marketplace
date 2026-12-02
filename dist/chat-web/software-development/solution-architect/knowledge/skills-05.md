@@ -1410,7 +1410,7 @@ Everything runs on local tools: the Python scripts in `scripts/` (standard libra
 1. **Authorization record** — ask the user, then write on the first line of `_to_delete/re/<ชื่อเป้าหมาย>/ledger.md` and in the report header why you have the right: the user's own file · a client's file under a contract that allows the work · a licence that permits analysis · a CTF (Capture The Flag) challenge · a malware sample analysed in isolation · if none of these applies, stop. The form is in [evidence-ledger](references/evidence-ledger.md).
 2. **Scope stays with the target and the agreed steps** — write down the file name, the goal, the questions and the steps you will take. Do not extend to other files, processes, devices or websites, and do not add actions the user did not ask for. If the user says only "my app", ask which one. Never pick up a file you found nearby instead.
 3. **Work on a copy** — copy the target into the work folder first and never edit the original. Put extracted results in `_to_delete/re/<ชื่อเป้าหมาย>/`, not in the user's source. Record the SHA-256 and the origin of the target (`certutil -hashfile <ไฟล์> SHA256` on Windows · `sha256sum` elsewhere).
-4. **Agree the goal of the work** — explain a feature · recover a file format or algorithm · recover lost source · compare the deployed build with the repo · rebuild in our own language. Each goes to a different depth. If it is unclear, ask once.
+4. **Agree the goal of the work** — explain a feature · recover a file format or algorithm · recover lost source · compare the deployed build with the repo · rebuild in our own language. Each goes to a different depth. If unclear, pick the shallowest depth that answers the request and list it under ตัดสินใจเอง.
 
 ## 2 · Safety: always ask, and what you never do
 
@@ -2138,7 +2138,7 @@ Runtime observation is behavior evidence, not containment. A debugger and Frida 
 
 | Actor | Method | Must ask |
 |---|---|---|
-| The user clicks, the agent reads the result | The user opens DevTools or records a HAR and sends the file | Ask once which page and which step to look at |
+| The user clicks, the agent reads the result | The user opens DevTools or records a HAR and sends the file | Pick the page and step from the goal; unknown → `(รอยืนยัน · ผู้ใช้: which page and step)` |
 | The agent drives the browser or app itself | Playwright in `infra-and-deploy`, following the announced steps | **Every time** · opening a new page may wipe an unsaved form; tell the user first |
 
 Report clearly who clicked. For passive viewing, never write that the agent clicked, opened a page, or saw what happened before recording began.

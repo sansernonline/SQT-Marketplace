@@ -24,9 +24,9 @@ This skill holds the levels and the gates. The how-to lives in these skills; ope
 | Forex or CFD with real money | `trade-journal` part `copy-trade-check` legal box | The BOT rules before any money leaves Thailand |
 | Guaranteed-profit course, LINE group "teacher", pay to join signals | `scam-check` — stop here | |
 
-## 1 · Before level 0 — ask once
+## 1 · Before level 0 — set the starting values
 
-Ask in one message, with defaults the user can accept: market (default SET stocks) · timeframe (default daily) · paper capital, the amount they would really trade (`paper-trading.md` setup) · the drawdown they could sit through in R (default 10R, starting value, not yet measured) · 3 or more symbols **they** pick from their own watchlist for backtests. Do not suggest symbols. Create `course-progress.md` from the template in [references/levels.md](levels.md) section 7.
+Use the defaults below and list them under ตัดสินใจเอง: market (default SET stocks) · timeframe (default daily) · paper capital, the amount they would really trade (`paper-trading.md` setup) · the drawdown they could sit through in R (default 10R, starting value, not yet measured) · 3 or more symbols from **their** own watchlist for backtests (none given → `(รอยืนยัน · ผู้ใช้: 3 symbols from your watchlist)`). Do not suggest symbols. Create `course-progress.md` from the template in [references/levels.md](levels.md) section 7.
 
 ## 2 · The levels
 

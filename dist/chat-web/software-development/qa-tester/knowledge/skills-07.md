@@ -20,7 +20,7 @@ Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
 
 ## Steps every part shares
 
-1. **Search the repo before asking.** Read the existing config, scripts and variable names first, then ask the user once, with every question together.
+1. **Search the repo before asking.** Read the existing config, scripts and variable names first, then decide the rest (list under ตัดสินใจเอง).
 2. **Pass the money gate before anything paid.** State the plan and monthly price from the current pricing page, with the date you checked it. If the user has not set a limit, create nothing paid.
 3. **Show the plan before the change.** For Terraform, a person reads the `plan` in a pull request first. For a deletion, list the listing first, then ask.
 
@@ -65,7 +65,7 @@ Not for: file types and virus scanning → `web-service-essentials` · an app wi
 
 ## Steps
 
-1. Search the repo first: the S3 library in use · `B2_*` `R2_*` or `AWS_*` variables · `wrangler.toml` (R2) · existing upload code · `b2 --version` · the existing bucket list (read only). Then ask once together: monthly money cap · upload from browser or server · must files be public · must version history be kept.
+1. Search the repo first: the S3 library in use · `B2_*` `R2_*` or `AWS_*` variables · `wrangler.toml` (R2) · existing upload code · `b2 --version` · the existing bucket list (read only). Then settle without asking: monthly money cap (none found → `(รอยืนยัน · ผู้ใช้: monthly cap)`, stay in the free tier) · upload from browser or server · must files be public (default private) · must version history be kept (default keep); list them under ตัดสินใจเอง.
 2. Pick the provider (B2 or R2). For R2, read [`cloudflare-r2.md`](cloudflare-r2.md) and use its token, endpoint, CORS, public-access, lifecycle and money-gate sections in place of the B2 ones below; its rules are equally binding. If the user does not answer: bucket Private · stay within the free 10 GB · create nothing that costs money until you get the money cap · upload through the server · not public. Note in `decision-desk/decision-log` that you chose it yourself and put `(รอยืนยัน)` (to be confirmed) on the unanswered matters.
 3. Use the S3 SDK by default (B2 CLI `b2` for creating buckets and lifecycle). Prices, routes and the R2 comparison → `costs.md`. Endpoint, signature v4, HTTPS only, and what B2 does not support (object ACL · tagging · website configuration) → `s3-and-presign.md`.
 4. Create the bucket as Private, after passing the money gate. If the name collides with something existing, stop and ask.
@@ -123,7 +123,7 @@ Not for: file types and virus scanning → `web-service-essentials` · an app wi
 Request (in Thai): "เว็บร้านให้ลูกค้าอัปโหลดสลิปโอนเงิน อยากเก็บที่ R2 เปิดดูได้เฉพาะแอดมิน งบไม่เกิน 5 USD ต่อเดือน" (A shop site lets customers upload payment slips. Store them in R2, viewable only by admins, budget at most 5 USD a month.)
 
 1. Search the repo: Express · multer writing to disk · no CORS · `npx wrangler r2 bucket list` shows no bucket with the same name.
-2. Ask once: is the upload from the browser · is it public · which data region? Answer: "browser · not public · none" (example).
+2. Decide: is the upload from the browser · is it public · which data region? Decision: "browser · not public · none" (example).
 3. Result: private bucket `shop-slips` · an Object Read & Write token limited to that bucket, passed through environment variables, checked as OK/MISSING without printing the value · the server issues a presigned PUT valid for 5 minutes, checks type (images and PDF) and size first, and the key is `slips/<uuid>` (created by the server) · CORS set for the site's origin · admins view through a presigned GET, r2.dev stays off · usage compared with the free 10 GB-month before creating · `cors list` shows the rule that was set.
 
 
@@ -140,7 +140,7 @@ Cloudflare R2 docs read 2026-11-05: [S3 API](https://developers.cloudflare.com/r
 
 - [Use when](#use-when)
 - [Related skills](#related-skills)
-- [1 · Search first, then ask once](#1--search-first-then-ask-once)
+- [1 · Search first, then decide](#1--search-first-then-decide)
 - [2 · Choose the route](#2--choose-the-route)
 - [3 · Create the bucket and token](#3--create-the-bucket-and-token)
 - [4 · Connect with an S3 client](#4--connect-with-an-s3-client)
@@ -175,7 +175,7 @@ Not for: deciding which file types are accepted and how to virus-scan them → `
 - On Render, set R2 variables as `sync: false` (`render-deploy.md`). A pipeline that needs R2 at build or deploy time uses its own token, separate from the app token (`cicd-and-release`).
 - `security-gate` scans the repo for secrets before push. `security-gate` covers outside input (file name, type, size) in section 5.
 
-## 1 · Search first, then ask once
+## 1 · Search first, then decide
 
 Search the repo first: the S3 library in use · `R2_*` or `AWS_*` variables · `wrangler.toml` / `wrangler.jsonc` · existing upload code · `npx wrangler --version` · `npx wrangler r2 bucket list` (reads the list of what exists).
 
@@ -348,7 +348,7 @@ Extension of [`backblaze-b2.md`](backblaze-b2.md) · Use when deploying the buil
 
 ## Contents
 
-- [1 · Search before asking, then ask once together](#1--search-before-asking-then-ask-once-together)
+- [1 · Search first, then decide](#1--search-first-then-decide)
 - [2 · Prepare the site so B2 can serve it](#2--prepare-the-site-so-b2-can-serve-it)
 - [3 · Bucket and key for deploy](#3--bucket-and-key-for-deploy)
 - [4 · Deploy with b2 sync](#4--deploy-with-b2-sync)
@@ -384,7 +384,7 @@ Do not use when: an app with a backend (API · server · database · SSR) → [`
 | Check SEO before launch | [`web-audit`](../../web-audit/SKILL.md) | Use after step 6 on the live URL |
 | B2 prices · keys · file versions · lifecycle | [`infra-and-deploy`](backblaze-b2.md) | Price figures live there, not copied here |
 
-## 1 · Search before asking, then ask once together
+## 1 · Search first, then decide
 
 Search the repo first: the build tool (`package.json` · `vite.config` · `next.config`) · the build output folder (`dist/` `build/` `out/`) · whether it uses a client-side router · whether it `fetch`es any API · `b2 --version` · whether `.github/workflows` already exists
 
@@ -1279,7 +1279,7 @@ If you want at least 1 worker always present (no cold start), set `minReplicaCou
 
 - [Use when](#use-when)
 - [Use another skill instead or together](#use-another-skill-instead-or-together)
-- [1 · Search first, then ask once](#1--search-first-then-ask-once)
+- [1 · Search first, then decide](#1--search-first-then-decide)
 - [2 · Dockerfile](#2--dockerfile)
 - [3 · manifest](#3--manifest)
 - [4 · Helm chart](#4--helm-chart)
@@ -1317,9 +1317,9 @@ Do not use when: there is no cluster yet and machines or a node pool must be cre
 | Metrics · alerts · dashboards (Prometheus/Grafana) | [`incidents-and-monitoring`](../../incidents-and-monitoring/SKILL.md) | This one only lets the pod expose metrics |
 | Kafka itself (topic · partition · consumer) | [`async-messaging`](../../async-messaging/SKILL.md) | This one only covers scaling consumers by queue (step 3.7) |
 
-## 1 · Search first, then ask once
+## 1 · Search first, then decide
 
-Search the repo and the machine: Dockerfile · `deploy/` · `Chart.yaml` · `kubectl config current-context` (read only) · `helm version` · existing pipelines. Ask once, and only for what you cannot find yourself:
+Search the repo and the machine: Dockerfile · `deploy/` · `Chart.yaml` · `kubectl config current-context` (read only) · `helm version` · existing pipelines. Settle what you cannot find yourself, without asking:
 
 | Question | Why it matters |
 |---|---|
@@ -1625,8 +1625,8 @@ Not for: your own Kubernetes or VM → `kubernetes-helm.md` · `infra-as-code.md
 
 ## Steps
 
-### 1 · Search before asking, then ask once, all together
-Search the repo first: `render.yaml` · `package.json` / `requirements.txt` / `Dockerfile` · start command · the `PORT` variable · health endpoint · migration runner · `render --version` · whether a Render MCP exists. Then ask together:
+### 1 · Search first, then decide
+Search the repo first: `render.yaml` · `package.json` / `requirements.txt` / `Dockerfile` · start command · the `PORT` variable · health endpoint · migration runner · `render --version` · whether a Render MCP exists. Then settle each item below without asking:
 - Monthly money ceiling (decides free or paid plan)
 - Real production or an experiment (free cannot be used for real work)
 - Does the database already exist or is it new (never create over the existing one)

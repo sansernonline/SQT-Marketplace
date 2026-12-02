@@ -1423,7 +1423,7 @@ Not for: browser E2E (Playwright/Cypress) → `e2e-testing-patterns.md` · a rea
 
 ### 1 · Use what exists; ask only when a new one must be added
 - If the project already has a framework, or the stack ships one with its SDK (Flutter `flutter_test` · Angular CLI), use it. Do not ask; 2 systems in one project is worse than one you do not like.
-- If a new test package must be installed, put the question in the single round of questions before starting (use `AskUserQuestion` if available), covering **framework** (options per stack in [`per-stack.md`](per-stack.md)) and **scope now**: unit only · unit + integration (real DB through Testcontainers of the same type as production; in-memory SQLite only when production is SQLite) · full set including E2E (continue to `e2e-testing-patterns.md`).
+- If a new test package must be installed, decide before starting, without asking (list under ตัดสินใจเอง), covering **framework** (options per stack in [`per-stack.md`](per-stack.md)) and **scope now**: unit only · unit + integration (real DB through Testcontainers of the same type as production; in-memory SQLite only when production is SQLite) · full set including E2E (continue to `e2e-testing-patterns.md`).
 - If the need appears mid-work, pick the recommended option (first in the table) and record it under "ตัดสินใจเอง" in the report. Do not stop to ask.
 
 ### 2 · Keep the pyramid: unit 75% · integration 20% · E2E 5%
@@ -1718,7 +1718,7 @@ You will run a complete feature kickoff workflow. The feature is:
 Execute these steps **in order**, using sub-agents:
 
 1. **Business Analyst** — Use the `business-analyst` agent to:
-   - Ask the user once at the start, only what would change the whole BRD (other unknowns → `(รอยืนยัน)`, keep going)
+   - Do not ask: decide what changes the whole BRD by research + vote (list under ตัดสินใจเอง); missing facts → `(รอยืนยัน · ผู้ใช้: <what to give>)`, keep going
    - Produce a Business Requirements Document (BRD) with objective, scope, stakeholders, business rules
    - Write user stories with acceptance criteria into `docs/USER-STORIES.md` (`user-story-writer.md` — read the file first, continue its IDs, update the index table)
 
@@ -1842,7 +1842,7 @@ The SRS says what the system **must be able to do**. The FSD says **how** the sy
 
 ## 2 · Working order
 
-1. Read the whole SRS or BRD first, then **list the items that are still unclear**. Ask once, at the start, as multiple choice. Every option has evidence (skill `superuser` item 6). Ask only about items where different readings would change the whole deliverable (options = the possible readings, citing the item in the SRS/BRD). Mark the rest `(รอยืนยัน)` and keep going.
+1. Read the whole SRS or BRD first, then **list the items that are still unclear**. Do not ask. Where different readings would change the whole deliverable, pick the reading that loses least if wrong, cite the SRS/BRD item, and list it under ตัดสินใจเอง. Mark missing facts `(รอยืนยัน · ผู้ใช้: <what to give>)` and keep going.
 2. Confirm who the document is for: developers only (**Mode A**, the default), or also a customer who reads it to sign off (**Mode B**: the same 11 sections in the same order, only laid out so a reviewer can read them easily; see [references/stakeholder-doc-templates.md](stakeholder-doc-templates.md)).
 3. Go use case by use case, not screen by screen. Screens come from use cases, not the other way around.
 4. Write the business rules separately first, then refer to them from the steps (item 7).

@@ -28,7 +28,7 @@ Runtime observation is behavior evidence, not containment. A debugger and Frida 
 
 | Actor | Method | Must ask |
 |---|---|---|
-| The user clicks, the agent reads the result | The user opens DevTools or records a HAR and sends the file | Ask once which page and which step to look at |
+| The user clicks, the agent reads the result | The user opens DevTools or records a HAR and sends the file | Pick the page and step from the goal; unknown → `(รอยืนยัน · ผู้ใช้: which page and step)` |
 | The agent drives the browser or app itself | Playwright in `infra-and-deploy`, following the announced steps | **Every time** · opening a new page may wipe an unsaved form; tell the user first |
 
 Report clearly who clicked. For passive viewing, never write that the agent clicked, opened a page, or saw what happened before recording began.

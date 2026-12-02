@@ -125,7 +125,7 @@ This is a template the agent writes into the user's repo, so its text stays Thai
    - If it is not worth fixing, write the reason.
 3. **Choose the themes to fix by numbers.** Use the skill `decision-desk/decision-scoring`, command `knapsack`.
    - **Hard rule (not in the table, hand over at once):** a theme that is a vulnerability → `security-gate` · a theme that already makes data or results wrong → the `bug-fix` playbook.
-   - Budget = the hours the user set for tidy-up work this round (if not set → ask once, do not guess).
+   - Budget = the hours the user set for tidy-up work this round (if not set → `(รอยืนยัน · ผู้ใช้: tidy-up hours this round)`, plan the smallest safe batch, do not guess).
    - A theme's cost = the estimated hours to fix · its value = number of repeats (counted from the log table) × minutes lost each time (estimated, tag it `อนุมาน` if not measured).
    - A theme that falls out of the best set and has a low value per hour = "not worth fixing". Write the reason as numbers in the table. Read the "next best set" line in the result (shown when there are 20 items or fewer). If it is within 10% of the best set (a default, not yet measured), let the user choose.
 4. Add rows to the "ทบทวนแล้ว" (reviewed) table, then propose to the user which theme to do first, and start fixing only once the user has chosen.
@@ -2043,7 +2043,7 @@ Not for: browser E2E (Playwright/Cypress) → `e2e-testing-patterns.md` · a rea
 
 ### 1 · Use what exists; ask only when a new one must be added
 - If the project already has a framework, or the stack ships one with its SDK (Flutter `flutter_test` · Angular CLI), use it. Do not ask; 2 systems in one project is worse than one you do not like.
-- If a new test package must be installed, put the question in the single round of questions before starting (use `AskUserQuestion` if available), covering **framework** (options per stack in [`per-stack.md`](per-stack.md)) and **scope now**: unit only · unit + integration (real DB through Testcontainers of the same type as production; in-memory SQLite only when production is SQLite) · full set including E2E (continue to `e2e-testing-patterns.md`).
+- If a new test package must be installed, decide before starting, without asking (list under ตัดสินใจเอง), covering **framework** (options per stack in [`per-stack.md`](per-stack.md)) and **scope now**: unit only · unit + integration (real DB through Testcontainers of the same type as production; in-memory SQLite only when production is SQLite) · full set including E2E (continue to `e2e-testing-patterns.md`).
 - If the need appears mid-work, pick the recommended option (first in the table) and record it under "ตัดสินใจเอง" in the report. Do not stop to ask.
 
 ### 2 · Keep the pyramid: unit 75% · integration 20% · E2E 5%

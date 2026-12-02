@@ -14,8 +14,8 @@ Not for: your own Kubernetes or VM → `kubernetes-helm.md` · `infra-as-code.md
 
 ## Steps
 
-### 1 · Search before asking, then ask once, all together
-Search the repo first: `render.yaml` · `package.json` / `requirements.txt` / `Dockerfile` · start command · the `PORT` variable · health endpoint · migration runner · `render --version` · whether a Render MCP exists. Then ask together:
+### 1 · Search first, then decide
+Search the repo first: `render.yaml` · `package.json` / `requirements.txt` / `Dockerfile` · start command · the `PORT` variable · health endpoint · migration runner · `render --version` · whether a Render MCP exists. Then settle each item below without asking:
 - Monthly money ceiling (decides free or paid plan)
 - Real production or an experiment (free cannot be used for real work)
 - Does the database already exist or is it new (never create over the existing one)

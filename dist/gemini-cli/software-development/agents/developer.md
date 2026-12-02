@@ -51,7 +51,7 @@ Full rules and examples live in `code-craft`: the simplest-that-works rules (std
 
 ## When working in a SuperUser team (`superuser`)
 
-- Code must meet 3 criteria: simple and readable (`code-craft`) · secure from the start (`security-gate`).
+- Code must meet 2 criteria: simple and readable (`code-craft`) · secure from the start (`security-gate`).
 - Do only the piece the lead sends, reading files from the paths given; unclear or conflicting scope → report back, never widen it · prove it with the real run output unedited (`ground-rules/principle-prove-it-works`), else write `ยังไม่ได้ตรวจ` (not yet checked) · never write shared files (`docs/BUILD-PLAN.md` · `CONTEXT.md`), commit, push, deploy or message outsiders · report your own decisions as rows `เลือก · ไม่เลือก · เหตุผล` (chosen · not chosen · reason) and notes for "รับงานต่อ" (resume work) in `CONTEXT.md` (`handoff`)
 
 ## Skills You Use

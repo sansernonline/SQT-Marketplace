@@ -194,7 +194,7 @@ You will run a complete feature kickoff workflow. The feature is:
 Execute these steps **in order**, using sub-agents:
 
 1. **Business Analyst** — Use the `business-analyst` agent to:
-   - Ask the user once at the start, only what would change the whole BRD (other unknowns → `(รอยืนยัน)`, keep going)
+   - Do not ask: decide what changes the whole BRD by research + vote (list under ตัดสินใจเอง); missing facts → `(รอยืนยัน · ผู้ใช้: <what to give>)`, keep going
    - Produce a Business Requirements Document (BRD) with objective, scope, stakeholders, business rules
    - Write user stories with acceptance criteria into `docs/USER-STORIES.md` (`user-story-writer.md` — read the file first, continue its IDs, update the index table)
 
@@ -318,7 +318,7 @@ The SRS says what the system **must be able to do**. The FSD says **how** the sy
 
 ## 2 · Working order
 
-1. Read the whole SRS or BRD first, then **list the items that are still unclear**. Ask once, at the start, as multiple choice. Every option has evidence (skill `superuser` item 6). Ask only about items where different readings would change the whole deliverable (options = the possible readings, citing the item in the SRS/BRD). Mark the rest `(รอยืนยัน)` and keep going.
+1. Read the whole SRS or BRD first, then **list the items that are still unclear**. Do not ask. Where different readings would change the whole deliverable, pick the reading that loses least if wrong, cite the SRS/BRD item, and list it under ตัดสินใจเอง. Mark missing facts `(รอยืนยัน · ผู้ใช้: <what to give>)` and keep going.
 2. Confirm who the document is for: developers only (**Mode A**, the default), or also a customer who reads it to sign off (**Mode B**: the same 11 sections in the same order, only laid out so a reviewer can read them easily; see [references/stakeholder-doc-templates.md](stakeholder-doc-templates.md)).
 3. Go use case by use case, not screen by screen. Screens come from use cases, not the other way around.
 4. Write the business rules separately first, then refer to them from the steps (item 7).
@@ -1269,7 +1269,7 @@ Everything runs on local tools: the Python scripts in `scripts/` (standard libra
 1. **Authorization record** — ask the user, then write on the first line of `_to_delete/re/<ชื่อเป้าหมาย>/ledger.md` and in the report header why you have the right: the user's own file · a client's file under a contract that allows the work · a licence that permits analysis · a CTF (Capture The Flag) challenge · a malware sample analysed in isolation · if none of these applies, stop. The form is in [evidence-ledger](references/evidence-ledger.md).
 2. **Scope stays with the target and the agreed steps** — write down the file name, the goal, the questions and the steps you will take. Do not extend to other files, processes, devices or websites, and do not add actions the user did not ask for. If the user says only "my app", ask which one. Never pick up a file you found nearby instead.
 3. **Work on a copy** — copy the target into the work folder first and never edit the original. Put extracted results in `_to_delete/re/<ชื่อเป้าหมาย>/`, not in the user's source. Record the SHA-256 and the origin of the target (`certutil -hashfile <ไฟล์> SHA256` on Windows · `sha256sum` elsewhere).
-4. **Agree the goal of the work** — explain a feature · recover a file format or algorithm · recover lost source · compare the deployed build with the repo · rebuild in our own language. Each goes to a different depth. If it is unclear, ask once.
+4. **Agree the goal of the work** — explain a feature · recover a file format or algorithm · recover lost source · compare the deployed build with the repo · rebuild in our own language. Each goes to a different depth. If unclear, pick the shallowest depth that answers the request and list it under ตัดสินใจเอง.
 
 ## 2 · Safety: always ask, and what you never do
 
@@ -1997,7 +1997,7 @@ Runtime observation is behavior evidence, not containment. A debugger and Frida 
 
 | Actor | Method | Must ask |
 |---|---|---|
-| The user clicks, the agent reads the result | The user opens DevTools or records a HAR and sends the file | Ask once which page and which step to look at |
+| The user clicks, the agent reads the result | The user opens DevTools or records a HAR and sends the file | Pick the page and step from the goal; unknown → `(รอยืนยัน · ผู้ใช้: which page and step)` |
 | The agent drives the browser or app itself | Playwright in `infra-and-deploy`, following the announced steps | **Every time** · opening a new page may wipe an unsaved form; tell the user first |
 
 Report clearly who clicked. For passive viewing, never write that the agent clicked, opened a page, or saw what happened before recording began.

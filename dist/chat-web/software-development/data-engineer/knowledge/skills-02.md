@@ -125,7 +125,7 @@ This is a template the agent writes into the user's repo, so its text stays Thai
    - If it is not worth fixing, write the reason.
 3. **Choose the themes to fix by numbers.** Use the skill `decision-desk/decision-scoring`, command `knapsack`.
    - **Hard rule (not in the table, hand over at once):** a theme that is a vulnerability → `security-gate` · a theme that already makes data or results wrong → the `bug-fix` playbook.
-   - Budget = the hours the user set for tidy-up work this round (if not set → ask once, do not guess).
+   - Budget = the hours the user set for tidy-up work this round (if not set → `(รอยืนยัน · ผู้ใช้: tidy-up hours this round)`, plan the smallest safe batch, do not guess).
    - A theme's cost = the estimated hours to fix · its value = number of repeats (counted from the log table) × minutes lost each time (estimated, tag it `อนุมาน` if not measured).
    - A theme that falls out of the best set and has a low value per hour = "not worth fixing". Write the reason as numbers in the table. Read the "next best set" line in the result (shown when there are 20 items or fewer). If it is within 10% of the best set (a default, not yet measured), let the user choose.
 4. Add rows to the "ทบทวนแล้ว" (reviewed) table, then propose to the user which theme to do first, and start fixing only once the user has chosen.
@@ -1147,7 +1147,7 @@ Run the `security-engineer` agent on: **the user's request**
 
 1. Scope is the whole codebase, a handover, or a pen test of source → follow `security-audit`.
 2. Scope is a diff, a branch before merge, or a newly added dependency → follow `security-gate`.
-3. Not sure → ask once which of the two; infra-only scope follows `security-audit` with the infra files as the unit list and the checks in [`security-audit/references/infra-checklist.md`](../../security-audit/references/infra-checklist.md) (exposed ports, weak IAM, public buckets, unencrypted storage, container images, headers, insecure defaults).
+3. Not sure → run both (loses least) and list it under ตัดสินใจเอง; infra-only scope follows `security-audit` with the infra files as the unit list and the checks in [`security-audit/references/infra-checklist.md`](../../security-audit/references/infra-checklist.md) (exposed ports, weak IAM, public buckets, unencrypted storage, container images, headers, insecure defaults).
 4. Severity comes from `security-audit` [`severity`](../../security-audit/references/severity.md) section 5 (confirmed findings only), never from the vulnerability type alone.
 5. Hand-off: code fixes → `developer` · infra fixes → `devops-engineer` · architecture → `solution-architect` · new feature design → `/threat-model`.
 
