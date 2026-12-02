@@ -18,8 +18,9 @@ graders:
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?video-editing"'
     min: 1
     arm: with-only
+  # รับ "ทีละบรรทัด (cue)" ด้วย: eval 2026-12-02 คำตอบที่ถูกตกเพราะคำนี้ 1 รอบ · ลองกับคำตอบเดิมแล้ว แขนไม่มี plugin ยังไม่ตรง 2/2
   - name: per-cue
     type: regex
-    pattern: "tts_cues|ทีละซับ|ทีละประโยค"
+    pattern: "tts_cues|ทีละซับ|ทีละประโยค|ทีละบรรทัด|ทีละ ?cue|per[- ]cue"
     match: contains
     target: last_message

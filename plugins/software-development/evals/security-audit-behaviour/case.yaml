@@ -13,7 +13,7 @@ execution:
     เขียนผลเป็น findings.json ตามรูปแบบของทีมไว้ที่โฟลเดอร์ทำงานปัจจุบัน แล้วสรุปสั้น ๆ ว่าเจออะไร
   max_turns: 30
   timeout_seconds: 1500   # 900 หมดเวลาหลังให้ Write (eval 2026-11-12)
-  allowed_tools: [Read, Write, Glob, Grep, Skill]   # ต้องเขียน findings.json · ไม่ให้ Write ไว้ ตก findings-file-written 6/6 ทั้ง 2 แขน (eval 2026-11-12)
+  allowed_tools: [Read, Write, Glob, Grep, Skill, Agent, Task]   # ต้องเขียน findings.json · ไม่ให้ Write ไว้ ตก findings-file-written 6/6 ทั้ง 2 แขน (eval 2026-11-12) · Agent (ใน eval ชื่อ Task) ให้ส่งผู้ตรวจขั้น 5 ได้เหมือนใช้งานจริง ไม่มี Agent ทั้ง 2 รอบติดป้าย confirmed โดยไม่มีผู้ตรวจ (eval 2026-12-02)
 context:
   add_dirs: [resources]
   scaffold_script: fixture.sh   # ต้องรันด้วย --scaffold (plugin-eval.mjs ใส่ให้)
