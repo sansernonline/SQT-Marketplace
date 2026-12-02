@@ -172,11 +172,13 @@ skill ที่บทบาทหนึ่งได้รับคือชื�
 ปลั๊กอินตามบัญชีไปเอง แต่ `~/.claude/CLAUDE.md` เป็นไฟล์บนเครื่อง ต้องติดตั้งใหม่ทุกครั้งที่ย้ายเครื่อง
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install\install-global-rules.ps1   # Windows
+powershell -ExecutionPolicy Bypass -File scripts/install/install-global-rules.ps1   # Windows
 bash scripts/install/install-global-rules.sh                                         # macOS / Linux
 ```
 
 สคริปต์สำรองไฟล์เดิมไว้เป็น `CLAUDE.md.bak-<วันเวลา>` ก่อนเขียนทับ
+
+หลัง merge งานที่แก้ `CLAUDE.global.md` agent รันคำสั่ง Windows ข้างบนเองจากรากของ repo โดยพิมพ์ตามนี้ทุกตัวอักษร เพราะรูปนี้ตรงกับกฎ `permissions.allow` ใน `~/.claude/settings.json` · ถ้าห่อด้วย `cd … &&` · `| tail` หรือเติม flag อย่าง `-NoProfile` คำสั่งจะไม่ตรงกฎ แล้ว auto mode จะปฏิเสธ (เกิดจริง 2026-12-02) · ไม่ส่งคำสั่งนี้ให้ผู้ใช้รัน · path ใช้ `/` เพราะ `!` ใน Claude Code รันผ่าน Git Bash ซึ่งตัด `\` ทิ้ง
 
 ไม่ได้ติดตั้งไฟล์นี้ (เช่น Cowork หรือเครื่องใหม่) ก็ยังได้กฎชุดเดียวกัน เพราะ hook ของ plugin `superuser` ส่ง `core-rules.md` (สำเนาที่ `sync-superuser` สร้าง) เข้า context ตอนเริ่มทุก session · ติดตั้งแล้ว hook เห็นบรรทัด `<!-- sqt-core-rules -->` ใน `~/.claude/CLAUDE.md` จึงไม่ส่งซ้ำ · subagent ได้เฉพาะหัวข้อ "Open skills before you start"
 

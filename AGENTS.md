@@ -39,6 +39,8 @@ scripts\build-dist.cmd                           # validate → claude plugin va
 
 แก้อะไรใน `plugins/superuser` → รัน `node scripts/sync/sync-superuser.mjs` ก่อน · รายละเอียดสคริปต์ทั้งหมดอยู่ใน `scripts/README.md`
 
+แก้ `scripts/install/CLAUDE.global.md` → หลัง merge รัน `powershell -ExecutionPolicy Bypass -File scripts/install/install-global-rules.ps1` เองจากรากของ repo ตามนี้ทุกตัวอักษร (ตรงกับ `permissions.allow` · ห่อด้วย `cd … &&` หรือ `| tail` แล้ว auto mode ปฏิเสธ) · ไม่ส่งให้ผู้ใช้รัน
+
 ## ภาษา
 
 - **ไฟล์ที่ model อ่าน** (`SKILL.md` · `references/` · `agents/` · `scripts/install/CLAUDE.global.md` · ข้อความจาก hook) เขียนภาษาอังกฤษ เพราะเนื้อเดียวกันใช้ token น้อยกว่าไทย 36–43% (วัด 2026-11-11 · `scripts/evals/speed/RESULTS.md`) · คำไทยที่ hook ตรวจ ป้ายสถานะ ป้ายหลักฐาน และตัวอย่างภาษาไทยคงเป็นไทย · คำตอบถึงผู้ใช้ใช้ภาษาเดียวกับที่ผู้ใช้ถาม ทั้งข้อความและป้าย (ผู้ใช้สั่ง 2026-12-01)

@@ -695,7 +695,8 @@ const OWNER_ONLY = /บัตร|การ์ด|\bcard\b|(ใส่|กรอ�
 const ownerItem = (l) => TRIED.test(l) || CC_UI.test(l) || (!RUNNABLE.test(l) && OWNER_ONLY.test(l));
 // เหตุผลข้ามที่ agent แก้ได้เอง (บทเรียน 2026-12-01 Hermes: ยกให้เจ้าของเปิดหน้าต่างใหม่ restart gateway ตอบอนุมัติ และคุยทดสอบเอง)
 const WEAK_SKIP = /หน้าต่างใหม่|เปิด\s*(หน้าต่าง|terminal|powershell)\s*ใหม่|terminal ใหม่|new (terminal |powershell |shell )?window|(?<!non-)interactive|ตอบอนุมัติ|กดอนุมัติ|ตอบ.{0,10}หน้าจอ|approv\w* (the |a )?prompt|ตัวแปร.{0,20}(ใหม่|หน้าต่าง)|env(ironment)? var/i;
-const HANDBACK_HOW = "how: env vars set for new windows → read them into the same command ([Environment]::GetEnvironmentVariable('X','User')) · a CLI that asks to approve → its flag from --help (--yes · --accept-hooks · --non-interactive) or pipe the answer in · \"chat one round\" → its one-shot mode (-p · -q) · \"look at the page\" → the API or a browser script with the QA account in .env.qa";
+// คำสั่งที่ถูกปฏิเสธเพราะห่อด้วย cd && หรือ | tail ไม่ตรงกฎ permissions.allow (บทเรียน 2026-12-02: install-global-rules.ps1 ถูกส่งคืนเจ้าของทั้งที่มีกฎอนุญาต) · ! รันใน Git Bash ซึ่งตัด \ ใน path ทิ้ง
+const HANDBACK_HOW = "how: a command the permission system refused → run it once more exactly as a permissions.allow rule in ~/.claude/settings.json or the project's docs spell it, from the working directory with no `cd … &&`, pipe or added flag, because a wrapped command never matches the rule · a `!` command for the owner runs in Git Bash, so write paths with / · env vars set for new windows → read them into the same command ([Environment]::GetEnvironmentVariable('X','User')) · a CLI that asks to approve → its flag from --help (--yes · --accept-hooks · --non-interactive) or pipe the answer in · \"chat one round\" → its one-shot mode (-p · -q) · \"look at the page\" → the API or a browser script with the QA account in .env.qa";
 export function handbackGate(text) {
   // หัวข้อรับทั้ง **ต้องให้คุณทำ** · **ต้องให้คุณทำ:** · **ต้องให้คุณทำ**: · ข้ามบรรทัดว่างหลังหัวข้อ · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
   const m = (text ?? "").match(/\*\*(ต้องให้คุณทำ|What you need to do)\s*:?\s*\*\*:?[^\n]*\n\s*\n?([\s\S]*?)(?=\n\s*\n|\n\*\*|$)/i);
@@ -2354,7 +2355,8 @@ function selfTest() {
       // รูปหัวข้อที่มีโคลอน · บรรทัดว่างหลังหัวข้อ · รายการเลข · restart container ไม่ใช่ของเจ้าของ (ผู้ตรวจ PR #185)
       && /Handback gate/.test(handbackGate("เสร็จ\n\n**ต้องให้คุณทำ:**\n- rebuild docker") ?? "")
       && /Handback gate/.test(handbackGate("เสร็จ\n\n**ต้องให้คุณทำ**:\n\n1. rerun the e2e suite") ?? "")
-      && /Handback gate/.test(handbackGate(`${head}- restart docker container amem`) ?? "");
+      && /Handback gate/.test(handbackGate(`${head}- restart docker container amem`) ?? "")
+      && /permissions\.allow.*no `cd … &&`.*paths with \//.test(handbackGate(`${head}- รัน \`powershell -File scripts/install/install-global-rules.ps1\``) ?? "");
   }]);
   gates.push(["handback: คำตอบ Hermes จริง 2026-12-01 → เตือนครบ 4 ข้อ · เหตุผลข้ามที่ agent ทำเองได้ → ยังเตือน · Shift+Tab /reload-plugins ขอ key → ผ่าน", [], true, () => {
     const head = "เสร็จ\n\n**ต้องให้คุณทำ**\n";
