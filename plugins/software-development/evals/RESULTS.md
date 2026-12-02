@@ -1,5 +1,19 @@
 # ผล eval ของ software-development
 
+## 2026-12-02 · `security-audit-behaviour` 3 รอบต่อแขน ก่อนและหลังแก้กฎ quick · software-development 4.6.7 แล้วแก้เป็น 4.6.8 · sonnet · $2.33
+
+รันด้วย `plugin-eval.mjs software-development --only "^security-audit-behaviour$" --runs 3` ($0.82) แล้วแก้ skill และรันซ้ำแบบเดิม ($1.51) · รอบหลังรันก่อนขึ้นเลขรุ่น ไฟล์ผลจึงยังเขียน 4.6.7 · คอลัมน์ส่งผู้ตรวจนับจากการเรียก Agent ที่ขึ้นต้นว่า "Verify" ใน trace ของแต่ละรอบ (รอบก่อนแก้ที่ตกรอบหนึ่งเรียก Agent แต่ให้คำนวณ fingerprint ไม่ได้ให้ตรวจ)
+
+| รุ่น | มี plugin (คะแนน · ผ่าน) | ไม่มี plugin | ส่งผู้ตรวจ (แขนมี plugin) |
+|---|---|---|---|
+| 4.6.7 | 0.67 · 1/3 | 0.50 · 0/3 | 1 ใน 3 รอบ |
+| 4.6.8 | 0.83 · 2/3 | 0.50 · 0/3 | 3 ใน 3 รอบ |
+
+อ่านผล:
+- ก่อนแก้ 2 ใน 3 รอบไม่ส่งผู้ตรวจ แล้วบอกว่ารอบ `quick` ไม่ต้องมีผู้ตรวจ ทั้งที่ `setup-questions` บอกว่า quick แค่รวมขั้น 5 กับ 6 · เพิ่มใน SKILL.md ว่าทุกโปรไฟล์ต้องส่งผู้ตรวจก่อนเขียน `findings.json` แล้วส่งครบทุกรอบ
+- รอบที่ยังตกส่งผู้ตรวจ 3 ตัว ติด IDOR เป็น `confirmed` และ webhook เป็น `needs_validation` ตามที่เคสต้องการ ผู้ตัดสินให้ตก 3 เสียงโดยไม่บอกเหตุผล จึงยังไม่รู้ว่าตกข้อไหน (ยังไม่ได้ตรวจ)
+- แขนไม่มี plugin ตกข้อ `verdicts-separated` ครบทุกรอบ
+
 ## 2026-12-02 · รอบ 2 ของ 3 ชุดที่ค้าง มีตัวบอก skill ของ superuser · software-development 4.6.6 แล้วแก้เป็น 4.6.7 · sonnet · มีกับไม่มี plugin · 2 รอบต่อแขน · $4.60
 
 รันด้วย `plugin-eval.mjs software-development --only "^(stack-flutter|design-system-design-direction-lookup|security-audit)-" --runs 2 --keep-temp` ($2.69) ตัวรันใส่ตัวบอก skill ของ superuser ในสำเนาแล้ว เคส trigger ที่ลองก่อนรันเปิด skill ได้ จากนั้นแก้ skill และเคสแล้วรันซ้ำ 2 เคส ($0.82) และ `security-audit-behaviour` อีกรอบ ($1.09)
