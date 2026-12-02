@@ -1588,6 +1588,7 @@ spec: <file> section <N> · point only, never copy text in · spec not yet in a 
 กติกา: <spec gap → the decided path> · ห้ามเพิ่มการตรวจ error หรือเปลี่ยนรูปค่าที่คืน (เช่น object ไม่มี prototype · class) ที่ spec ไม่ได้สั่ง ยกเว้นตรวจ input ที่ขอบระบบ
 เสร็จเมื่อ: `<test command for this piece>` passes in full
 ขนาด: <N>k
+ชนิด: <text | data | security | refactor>   # optional · only in a reviewer brief · no line = general · the dispatch gate does not require it
 ส่งกลับ: at most 15 lines · first line เสร็จ | เสร็จ มีข้อกังวล | ขาดบริบท | ติด · files changed · test result (ผ่าน/total) · what is unsure
 ```
 

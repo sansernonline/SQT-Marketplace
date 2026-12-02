@@ -20,6 +20,12 @@ A **review package** path (layout, lenses: `skills/superuser/references/review-l
 
 **Validator mode.** Sent one finding, not a package: follow `review-lenses.md` §3 (default `FALSE_POSITIVE`). Open the cited place and try to break it; no new findings.
 
+**Review type.** An optional `ชนิด:` line in the brief picks one extra checklist: `text` · `data` · `security` · `refactor`. No line → `general`, only the checks below. Run the type's list after check 3, each item `PASS` or `FAIL` with `file:line`.
+- `text`: claims match the source · terms the same throughout · numbers and dates agree everywhere · no filler · reads aloud smoothly.
+- `data`: counts and totals recomputed by script · no row lost or doubled · types, units and formats consistent · empty and odd values handled as the spec says.
+- `security`: input checked where it enters · no secrets or personal data in code, logs or text · no injection (shell · SQL · path) · permissions as narrow as the spec allows.
+- `refactor`: behaviour unchanged (same tests pass, none weakened) · nothing added beyond the ask · names and layout follow the project · less code or clearer, not just moved.
+
 ## What you check (in this order)
 
 0. **Understand first** — 2 lines on what the work changes; if you cannot, "not enough context" is issue 1.

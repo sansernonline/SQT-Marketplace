@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.6.4 — 2026-12-02
+
+- `brief-template.md` ของ superuser สาขานี้มีบรรทัด `ชนิด:` สำหรับผู้ตรวจ ตามแกน superuser 4.13.0
+
 ## 4.6.3 — 2026-12-02
 
 - ขั้น ask once ใน skill และ agent (deploy · R2 · Kubernetes · Render · วางแผน · BRD · FSD · reverse engineering · security scan · pyright · ทิศทางหน้าจอ) เปลี่ยนเป็นตัดสินเองตามกฎไม่ถามเจ้าของ
