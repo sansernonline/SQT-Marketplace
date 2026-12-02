@@ -33,7 +33,9 @@ export function extraGates(env) {
   const fold = (lines) => env.foldTranscript(env.freshGate(), lines);
   const stopTxt = (s) => stopRules(s, team, proj, HERE);
   const lp = join(base, "loop"), sid = `L-${process.pid}`;
-  const mkListener = (name, code) => { writeFileSync(join(team, "hooks", name), code); return { script: `hooks/${name}` }; };
+  // ให้ node ลูกเวลาเต็มเพดาน 9 วินาที: ค่าเริ่ม 2 วินาทีไม่พอตอนเครื่องหนัก แล้วเคสล้มแบบสุ่ม (2026-12-02: 431/435 ตอนดิสก์หนัก) · เคสหมดเวลาตั้ง timeoutMs เอง
+  const SLOW_OK_MS = 9000;
+  const mkListener = (name, code) => { writeFileSync(join(team, "hooks", name), code); return { script: `hooks/${name}`, timeoutMs: SLOW_OK_MS }; };
   writeFileSync(join(proj, "bad.json"), "{oops"); writeFileSync(join(proj, "ok.json"), "{}");
   const ipc = { tool_name: "Bash", session_id: `p-${process.pid}`, cwd: proj };
 
@@ -164,7 +166,7 @@ export function extraGates(env) {
     ["lint เบา: JSON พัง → แจ้งพร้อมบอกว่าไม่ได้ตรวจอะไร · JSON ดี · ไฟล์ที่ไม่ใช่โค้ด → เงียบ", [], true, () => /does not check security/.test(lintHint({ tool_name: "Write", tool_input: { file_path: join(proj, "bad.json") } })) && !lintHint({ tool_name: "Write", tool_input: { file_path: join(proj, "ok.json") } }) && !lintHint({ tool_name: "Write", tool_input: { file_path: join(proj, ".env") } })],
     ["lint เบา: .mjs ไวยากรณ์ผิด → แจ้ง · .mjs ถูก → เงียบ · เครื่องหมาย merge → แจ้ง", [], true, () => {
       writeFileSync(join(proj, "b.mjs"), "const = ;"); writeFileSync(join(proj, "g.mjs"), "export const a = 1;\n"); writeFileSync(join(proj, "m.md"), "a\n<<<<<<< HEAD\nb\n");
-      const L = (f) => lintHint({ tool_name: "Edit", tool_input: { file_path: join(proj, f) } });
+      const L = (f) => lintHint({ tool_name: "Edit", tool_input: { file_path: join(proj, f) } }, SLOW_OK_MS);
       return /syntax error/.test(L("b.mjs")) && !L("g.mjs") && /merge conflict/.test(L("m.md"));
     }],
     ["ตัวฟัง: สคริปต์ใต้ hooks/ รับเฉพาะบรรทัด [hook] · หมดเวลา = ไม่ทราบผล · ไม่ผ่าน = fail", [], true, () => {
