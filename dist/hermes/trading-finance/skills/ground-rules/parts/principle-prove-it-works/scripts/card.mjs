@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Work cards with computed status: a card is done only when its done_when commands pass, it stayed in scope and it is not oversized.
-// Usage: node card.mjs <start|verify|review|abandon|status|next|stats> [<id>] [options] [--root <dir>] [--state <dir>]
+// Usage: node card.mjs <start|verify|review|abandon|status|next|stats|diff> [<id>] [options] [--root <dir>] [--state <dir>]
 // Files live in <state>/{cards,evidence,evidence/reviews,config.json}; <state> defaults to <root>/.claude/superuser (--state <dir> changes it). Git and done_when commands run in <root>. Exit 0 ok · 1 check failed · 2 usage or input error.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -168,6 +168,20 @@ function cmdStart(root, state, id, flags) {
   if (notDone.length) die(`Cannot start ${id}: not done yet: ${notDone.join(', ')}`, 1);
   const old = readJson(evidencePath(state, id));
   if (old && statusOf(old) !== 'abandoned' && !flags.restart) die(`${id} already has evidence (${statusOf(old)}). Use --restart to start again.`, 1);
+  // Prerun: a check that already passes cannot see the missing work, so refuse unless the card marks it passes_by_design.
+  // Skipped on --restart (part of the work may be done, so checks may pass) · 60 s per check by default, so a check that
+  // needs a server or hangs costs a minute, not ten · a check that errors or times out counts as failing, so start goes on
+  const timeout = flags.timeout === undefined ? 60 : Number(flags.timeout);
+  if (!(timeout > 0)) die('--timeout must be a number of seconds.');
+  const byDesign = list(card.passes_by_design);
+  for (const cmd of flags.restart ? [] : list(card.done_when).filter(c => !byDesign.includes(c))) {
+    if (runCommand(root, cmd, timeout).exit === 0) {
+      die(`Cannot start ${id}: this done_when check already passes, so it cannot see the missing work: ${cmd}
+Fix the check so it fails before the work. If it should pass from the start, add the exact line under passes_by_design in cards/${id}.md:
+passes_by_design:
+  - ${cmd}`, 1);
+    }
+  }
   const commit = git(root, ['rev-parse', 'HEAD'])?.trim() || null;
   const dirty = {};
   if (commit) {
@@ -255,6 +269,24 @@ function cmdVerify(root, state, id, flags) {
   console.log(`${id}: ${pass ? 'PASS' : 'FAIL'} · attempt ${ev.attempts} · ${commands.length} commands · ${changed.length} files changed · lines code ${lines.code}/${capCode} test ${lines.test}/${capTest}`);
   for (const r of reasons) console.log(`- ${r}`);
   return pass ? 0 : 1;
+}
+
+// Prints git diff limited to the card's touch paths, from the start commit (or HEAD if not started),
+// then new untracked files inside touch as `+` lines (git diff leaves them out) · no touch line → whole diff, with a warning
+function cmdDiff(root, state, id) {
+  const card = loadCard(state, id);
+  const base = readJson(evidencePath(state, id))?.started?.commit || 'HEAD';
+  const paths = list(card.touch).map(g => `:(glob)${g}`);
+  if (!paths.length) console.error(`warning: ${id} has no touch line, so this is the whole diff`);
+  const spec = paths.length ? ['--', ...paths] : [];
+  const out = git(root, ['diff', '--relative', base, ...spec]);
+  if (out === null) die('git diff failed: is this a git repo with a commit?', 1);
+  process.stdout.write(out);
+  for (const f of gitLines(git(root, ['ls-files', '--others', '--exclude-standard', ...spec]))) {
+    const text = readFileSync(join(root, f), 'utf8');
+    process.stdout.write(`new file (untracked): ${f}\n${text.split('\n').map(l => `+${l}`).join('\n')}\n`);
+  }
+  return 0;
 }
 
 function cmdReview(state, id, result, flags) {
@@ -356,7 +388,7 @@ function parseArgs(argv) {
   return { pos, flags };
 }
 
-const USAGE = 'Usage: node card.mjs <start|verify|review|abandon|status|next|stats> [<id>] [options] [--root <dir>] [--state <dir>]';
+const USAGE = 'Usage: node card.mjs <start|verify|review|abandon|status|next|stats|diff> [<id>] [options] [--root <dir>] [--state <dir>]';
 
 export function main(argv) {
   try {
@@ -373,6 +405,7 @@ export function main(argv) {
       case 'status': return cmdStatus(root, state, flags);
       case 'next': return cmdNext(state, flags);
       case 'stats': return cmdStats(state);
+      case 'diff': return cmdDiff(root, state, id);
       default: die(USAGE);
     }
   } catch (e) {
