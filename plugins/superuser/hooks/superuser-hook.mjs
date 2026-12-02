@@ -706,7 +706,7 @@ export function handbackGate(text) {
   const bad = m[2].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !ownerItem(l));
   if (!bad.length) return null;
   if (skip) return `Handback gate (SuperUser): the skip reason "${skip.slice(0, 80)}" is something the agent can do itself — run the items · ${HANDBACK_HOW}`;
-  return `Handback gate (SuperUser): ${bad.length} item(s) under ต้องให้คุณทำ do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it (an auto mode classifier refusal → \`! node <workspace-setup>/scripts/setup.mjs --trust "<the kind of action and where>"\`, which the owner runs once for every later session) · ${HANDBACK_HOW} · items only the owner can do (card · getting a key · sign · buy · restart Claude Code · Shift+Tab or /reload-plugins in Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <reason>\` (\`Handback skipped: <reason>\`) in the final answer`;
+  return `Handback gate (SuperUser): ${bad.length} item(s) under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it (an auto mode classifier refusal → \`! node <workspace-setup>/scripts/setup.mjs --trust "<the kind of action and where>"\`, which the owner runs once for every later session) · ${HANDBACK_HOW} · items only the owner can do (card · getting a key · sign · buy · restart Claude Code · Shift+Tab or /reload-plugins in Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <reason>\` (\`Handback skipped: <reason>\`) in the final answer`;
 }
 
 // ── ด่านไม่ถามเจ้าของ (PreToolUse AskUserQuestion · โมดูล ask_gate ค่าเริ่มเปิด) ──
@@ -718,7 +718,7 @@ const ASK_NEG = /(ไม่ต้อง|ห้าม|อย่า|ไม่)\s*(
 export const wantsAsk = (text) => ASK_OK.test(String(text ?? "").replace(ASK_NEG, " "));
 export function askGate({ permission_mode: mode } = {}, askOk = false) {
   if (askOk || mode === "plan") return "";
-  return "Ask gate (SuperUser): the owner asked for no questions (2026-12-01) — decide this yourself: search the machine and the web first, a 3-agent vote when the choice changes the work (superuser references/autonomy.md), unclear → the option that loses least if wrong · carry on, then list it at the end under ตัดสินใจเอง with its D<n> and how to change it · only owner-only actions (card · getting a key · sign · Claude Code settings) and approval of an irreversible action go in the final answer under ต้องให้คุณทำ, never as a question mid-task · questions open again only when the owner's own message says ถามผม";
+  return "Ask gate (SuperUser): the owner asked for no questions (2026-12-01) — decide this yourself: search the machine and the web first, a 3-agent vote when the choice changes the work (superuser references/autonomy.md), unclear → the option that loses least if wrong · carry on, then list it at the end under **ตัดสินใจเอง** (English reply: **Decided on my own**) with its D<n> and how to change it · only owner-only actions (card · getting a key · sign · Claude Code settings) and approval of an irreversible action go in the final answer under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one), never as a question mid-task · questions open again only when the owner's own message says ถามผม";
 }
 const askOkFile = (session) => `${sessionFile(OPEN_DIR, session)}.askok`;
 function noteAskOk(session, ok) {
@@ -889,17 +889,29 @@ export function promptLanguage(text) {
 export function languageNote(text) {
   const lang = promptLanguage(text);
   if (lang === "th") return "Language: the user wrote in Thai, so every line they read is Thai: each progress update between tool calls, the short status line when asked what you are doing, and the final answer · logs keep their language (tool-call descriptions, code, file names, command output)";
-  if (lang === "en") return "Language: the user wrote in English, so every line they read is English, labels too (`human-writing` references/label-pairs.md) · logs keep their language";
+  if (lang === "en") return "Language: the user wrote in English, so every line they read is English, headings and labels too: use the English column of `human-writing` references/label-pairs.md (What you need to do · Next options · Decided on my own), never the Thai form · logs keep their language";
   return "";
 }
 
 // Stop (lead): the user's latest typed request was Thai but the final answer holds no Thai at all → block once.
 // Asked for another language (อังกฤษ · English) → no check. Short answers (under 40 characters) pass.
 export function languageGate(lastPrompt, finalText) {
-  if (promptLanguage(lastPrompt) !== "th" || /อังกฤษ|english|แปล|translat|ญี่ปุ่น|จีน|เกาหลี|ลาว|เวียดนาม/i.test(lastPrompt ?? "")) return "";
+  const lang = promptLanguage(lastPrompt);
+  if (lang === "en") return englishGate(lastPrompt, finalText);
+  if (lang !== "th" || /อังกฤษ|english|แปล|translat|ญี่ปุ่น|จีน|เกาหลี|ลาว|เวียดนาม/i.test(lastPrompt ?? "")) return "";
   const answer = String(finalText ?? "").replace(/```[\s\S]*?```|`[^`]*`/g, " ");
   if (answer.trim().length < 40 || /[ก-๙]/.test(answer) || /[぀-ヿ㐀-鿿가-힯຀-໿]/.test(answer)) return "";
   return "Language (SuperUser): the user wrote in Thai, but the final answer has no Thai — rewrite the answer in Thai (headings and labels too; code and file names stay as they are) · turn it off in .claude/superuser/config.json {\"modules\": {\"language_check\": false}}";
+}
+
+// The other direction (owner 2026-12-02: an English chat kept getting Thai headings such as ต้องให้คุณทำ and ทำต่อได้, because the
+// rules and hook notices name the Thai form): an English request answered with Thai words outside code spans and quotes → block once.
+// Thai may stay in code, paths, quoted text and the skip lines. Asked for Thai (ไทย · Thai · translate) → no check.
+export function englishGate(lastPrompt, finalText) {
+  if (/ไทย|thai|แปล|translat/i.test(lastPrompt ?? "")) return "";
+  const answer = String(finalText ?? "").replace(/```[\s\S]*?```|`[^`]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
+  if ((answer.match(/[ก-๙]/g) ?? []).length < 4) return "";
+  return "Language (SuperUser): the user wrote in English, but the final answer has Thai words outside code spans and quotes — rewrite it in English, headings and labels too, with the English column of `human-writing` references/label-pairs.md (ต้องให้คุณทำ → What you need to do · ทำต่อได้ → Next options · ตัดสินใจเอง → Decided on my own · ผล/ที่ทำ/ต่อไป → Result/Done/Next · status words) · Thai stays only in code, file names, quoted text and the skip lines · turn it off in .claude/superuser/config.json {\"modules\": {\"language_check\": false}}";
 }
 
 // SessionStart (lead): at most 3 lines for requests still open
@@ -1393,7 +1405,7 @@ const stripText = (cmd) => String(cmd)
   .replace(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n[\s\S]*?\n\s*\1\s*(?=\n|$)/g, " ")
   .replace(/"([^"]*)"|'([^']*)'/g, (m, a, b) => { const s = a ?? b; return /\s/.test(s) && !/\.mjs$/i.test(s.trim()) ? " " : m; });
 export const isTrustCmd = (cmd) => TRUST_RE.test(stripText(cmd));
-const TRUST_DENY = "Trust gate (SuperUser): only the owner runs setup.mjs --trust, because it widens the auto mode classifier's permissions for every later session · put it under ต้องให้คุณทำ as `ลองแล้ว: <what was refused> · ! node \"<setup.mjs>\" --trust \"<the kind of action and where>\"` (workspace-setup step 7)";
+const TRUST_DENY = "Trust gate (SuperUser): only the owner runs setup.mjs --trust, because it widens the auto mode classifier's permissions for every later session · put it under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) as `ลองแล้ว: <what was refused> · ! node \"<setup.mjs>\" --trust \"<the kind of action and where>\"` (workspace-setup step 7)";
 
 // ── ถามครั้งเดียวต่อ session ────────────────────────────────────────────────
 // ตอนถาม: จดลายนิ้วมือของเครื่องมือ (ชื่อ + input) กับด่านที่ถาม · PostToolUse ของเครื่องมือเดียวกันภายใน 10 นาที = เจ้าของกดอนุญาต → จำด่านนั้นทั้ง session
@@ -2908,6 +2920,18 @@ ${rows}
         && promptLanguage("ทำไม error นี้ขึ้น\n" + "TypeError: cannot read properties of undefined at parse\n".repeat(8)) === "th"
         && promptLanguage("API key ของ LINE ต้องเอามาจากไหน") === "th" && promptLanguage("superuser มีการเก็บคำค้นเป็น vector หรือยังนะ https://github.com/x/y") === "th"
         && /progress update/.test(languageNote("ทำงานค้างไว้ให้จบ")) && /label-pairs/.test(languageNote("what is still pending here?")) && languageNote("ok") === "";
+    }],
+    ["language_check: an English request answered with Thai headings blocks once · Thai in code spans or quotes, an English answer, a short one or a request for Thai passes", [], true, () => {
+      const th = "**ต้องให้คุณทำ**\n- ติดตั้ง plugin ใหม่ในเครื่อง";
+      const en = "**What you need to do**\n- Reinstall the plugin on this machine.";
+      return /Language \(SuperUser\)/.test(languageGate("finish the pending work please", th))
+        && /What you need to do/.test(languageGate("finish the pending work please", th))
+        && languageGate("finish the pending work please", en) === ""
+        && languageGate("finish the pending work please", "Renamed `ต้องให้คุณทำ` and the \"ทำต่อได้\" label in the hook; nothing else changed.") === ""
+        && languageGate("please translate this to Thai", th) === ""
+        && languageGate("finish the pending work please", "Done.") === ""
+        && /every line they read is English/.test(languageNote("finish the pending work please"))
+        && /What you need to do/.test(languageNote("finish the pending work please"));
     }],
     ["language_check: Stop blocks once a Thai request answered with no Thai at all · a Thai answer, a short one, code-only English, an English request or a request for English passes", [], true, () => {
       const en = "All three pull requests are merged and the plugins are updated on this machine.";
