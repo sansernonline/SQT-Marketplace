@@ -2,7 +2,7 @@
 
 - [Use when](#use-when)
 - [Related skills](#related-skills)
-- [1 · Search first, then ask once](#1--search-first-then-ask-once)
+- [1 · Search first, then decide](#1--search-first-then-decide)
 - [2 · Choose the route](#2--choose-the-route)
 - [3 · Create the bucket and token](#3--create-the-bucket-and-token)
 - [4 · Connect with an S3 client](#4--connect-with-an-s3-client)
@@ -37,7 +37,7 @@ Not for: deciding which file types are accepted and how to virus-scan them → `
 - On Render, set R2 variables as `sync: false` (`render-deploy.md`). A pipeline that needs R2 at build or deploy time uses its own token, separate from the app token (`cicd-and-release`).
 - `security-gate` scans the repo for secrets before push. `security-gate` covers outside input (file name, type, size) in section 5.
 
-## 1 · Search first, then ask once
+## 1 · Search first, then decide
 
 Search the repo first: the S3 library in use · `R2_*` or `AWS_*` variables · `wrangler.toml` / `wrangler.jsonc` · existing upload code · `npx wrangler --version` · `npx wrangler r2 bucket list` (reads the list of what exists).
 

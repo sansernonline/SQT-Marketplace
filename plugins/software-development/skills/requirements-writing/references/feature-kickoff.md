@@ -8,7 +8,7 @@ You will run a complete feature kickoff workflow. The feature is:
 Execute these steps **in order**, using sub-agents:
 
 1. **Business Analyst** — Use the `business-analyst` agent to:
-   - Ask the user once at the start, only what would change the whole BRD (other unknowns → `(รอยืนยัน)`, keep going)
+   - Do not ask: decide what changes the whole BRD by research + vote (list under ตัดสินใจเอง); missing facts → `(รอยืนยัน · ผู้ใช้: <what to give>)`, keep going
    - Produce a Business Requirements Document (BRD) with objective, scope, stakeholders, business rules
    - Write user stories with acceptance criteria into `docs/USER-STORIES.md` (`user-story-writer.md` — read the file first, continue its IDs, update the index table)
 

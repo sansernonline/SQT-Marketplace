@@ -6,7 +6,7 @@ Extension of [`backblaze-b2.md`](backblaze-b2.md) · Use when deploying the buil
 
 ## Contents
 
-- [1 · Search before asking, then ask once together](#1--search-before-asking-then-ask-once-together)
+- [1 · Search first, then decide](#1--search-first-then-decide)
 - [2 · Prepare the site so B2 can serve it](#2--prepare-the-site-so-b2-can-serve-it)
 - [3 · Bucket and key for deploy](#3--bucket-and-key-for-deploy)
 - [4 · Deploy with b2 sync](#4--deploy-with-b2-sync)
@@ -42,7 +42,7 @@ Do not use when: an app with a backend (API · server · database · SSR) → [`
 | Check SEO before launch | [`web-audit`](../../web-audit/SKILL.md) | Use after step 6 on the live URL |
 | B2 prices · keys · file versions · lifecycle | [`infra-and-deploy`](backblaze-b2.md) | Price figures live there, not copied here |
 
-## 1 · Search before asking, then ask once together
+## 1 · Search first, then decide
 
 Search the repo first: the build tool (`package.json` · `vite.config` · `next.config`) · the build output folder (`dist/` `build/` `out/`) · whether it uses a client-side router · whether it `fetch`es any API · `b2 --version` · whether `.github/workflows` already exists
 
