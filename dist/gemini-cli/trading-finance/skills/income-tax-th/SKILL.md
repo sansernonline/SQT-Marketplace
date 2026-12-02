@@ -15,13 +15,13 @@ description: Use when asking about Thai tax on gains or cutting tax with deducti
 | Cutting income tax with deductions, and what is worth buying | [references/tax-deduction-planner.md](references/tax-deduction-planner.md) |
 | Tax on forex or CFD profit from an offshore broker | [references/forex-cfd-tax.md](references/forex-cfd-tax.md) |
 
-Other files in this folder: `deductions-2569.md` (caps and rates for the year), `investment-income-rules.md`, `documents-to-keep.md`, `checklist-and-example.md` and `worked-example.md`. Scripts: `scripts/tax.mjs` (with `scripts/example.json`) and the rates file `scripts/rates-2569.json`.
+Other files in this folder: `deductions-2569.md` and `deductions-2570.md` (caps and rates per tax year), `investment-income-rules.md`, `documents-to-keep.md`, `checklist-and-example.md` and `worked-example.md`. Scripts: `scripts/tax.mjs` (with `scripts/example.json`) and the rates files `scripts/rates-2569.json` and `scripts/rates-2570.json`.
 
 ## Steps every part shares
 
 1. Collect the year's income, expenses and the allowances already locked in from the user's own documents.
-2. Run `node scripts/tax.mjs <file.json>` for every tax figure.
-3. Take every cap and rate from `deductions-2569.md`, and write the year checked next to it.
+2. Run `node scripts/tax.mjs <file.json> [--year 2569|2570]` for every tax figure (default 2569).
+3. Take every cap and rate from the year's file (`deductions-2569.md` for income in 2026, `deductions-2570.md` for 2027), and write the year checked next to it.
 
 ## Check before done
 

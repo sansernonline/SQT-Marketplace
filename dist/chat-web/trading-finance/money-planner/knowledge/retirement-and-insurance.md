@@ -190,7 +190,7 @@ Example: 25 years (300 months) contributions → 20% + 1.5% × 10 = 35%. At aver
 |---|---|---|
 | PVD (กองทุนสำรองเลี้ยงชีพ) | until leaving employer; keep it in the fund on job change to keep tax benefits | first choice — employer match is free money; raise own rate to get full match |
 | RMF | 5 years held and age 55 | top up after PVD; inside the 500,000 combined cap |
-| ThaiESG | 5 years (buys 2567–2569) | medium-term, not age-locked; outside the cap |
+| ThaiESG | 5 years (buys 2567–2569) · 8 years (buys 2570–2575) | medium-term, not age-locked; outside the cap |
 | Pension insurance (ประกันบำนาญ) | to payout age | guaranteed income, low return; inside the cap |
 | กอช. = National Savings Fund (กองทุนการออมแห่งชาติ), for ม.40 / informal workers | to age 60 | government matching contribution |
 

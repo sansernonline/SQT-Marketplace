@@ -6,7 +6,7 @@
 account,asset_class,symbol,market,currency,units,avg_cost,locked_until,note
 ```
 
-`asset_class`: `thai-stock`, `foreign-stock`, `equity-fund`, `bond-fund`, `money-market`, `rmf`, `thaiesg`, `pvd`, `digital-asset`, `deposit`, `cash`. `locked_until` for RMF (age 55), ThaiESG (5 years), PVD (leaving job / retirement), fixed deposits.
+`asset_class`: `thai-stock`, `foreign-stock`, `equity-fund`, `bond-fund`, `money-market`, `rmf`, `thaiesg`, `pvd`, `digital-asset`, `deposit`, `cash`. `locked_until` for RMF (age 55), ThaiESG (5 years for buys 2567–2569, 8 years for buys 2570–2575), PVD (leaving job / retirement), fixed deposits.
 
 ## One-page layout (`snapshot-YYYY-MM.md`)
 
