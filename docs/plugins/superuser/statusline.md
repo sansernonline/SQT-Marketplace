@@ -1,6 +1,6 @@
 # แถบล่างของ Claude Code (status line)
 
-[← superuser](README.md)
+[← superuser](README.md) · [แถบงานเบื้องหลังเหนือช่องพิมพ์](background-band.md)
 
 แถบล่างของ superuser บอกว่าตอนนี้ใช้ model อะไร โควตาเหลือเท่าไร และมีงานเบื้องหลังอะไรค้างอยู่ ทุก 1 นาทีจะจดค่าเหล่านี้ลง log ไว้ทำ dashboard ได้
 

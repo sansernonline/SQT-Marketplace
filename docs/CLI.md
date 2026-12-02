@@ -54,19 +54,9 @@
 
 ### แถบงานเบื้องหลังเหนือช่องพิมพ์ (เฉพาะเครื่องที่ติดตั้ง mod `bg-tasks-band`)
 
-mod นี้อยู่ที่ `~/.claude/local-mods/bg-tasks-band` ไม่ได้อยู่ใน repo แต่ละงานแสดงแบบนี้:
+mod นี้อยู่ที่ `~/.claude/local-mods/bg-tasks-band` ไม่ได้อยู่ใน repo แต่ละงานเป็น 1 แถว (ชนิด · ชื่องาน · เวลาที่ผ่านไป · token) กด `[+]` หน้างานเพื่อดูโฟลเดอร์และสิ่งที่กำลังทำ หรือกด `[+]` ท้ายหัวแถบเพื่อกางทุกงาน · ไปที่แถบด้วย `Ctrl+X` แล้ว `Tab` จากนั้นใช้ลูกศร · `Enter` · `d` · `Esc`
 
-```
-Background: 2 running | 52k tokens so far | /tasks to view or stop
-  - agent superuser:reviewer sonnet | Review the fix                     4m | 52k tokens
-      at ...\SQT-Marketplace-claude-fix | Bash git diff origin/main..HEAD
-```
-
-- บรรทัดแรกของแต่ละงานบอกชนิด · ชื่องาน และชิดขวาคือเวลาที่ผ่านไปกับ token ที่ใช้
-- บรรทัดที่สองบอกโฟลเดอร์ที่งานนั้นทำอยู่ และสิ่งที่กำลังทำ (shell แสดงคำสั่ง ส่วน agent แสดงเครื่องมือที่เรียกล่าสุด)
-- ถ้าพื้นที่ไม่พอ แถบจะซ่อนบรรทัดที่สองก่อน แล้วรวมงานที่เหลือเป็นบรรทัด `+N more | /tasks to see all`
-- พับหรือกางแถบด้วย `Ctrl+X` ตามด้วย `Ctrl+A` หรือคลิก `[-]` · ถ้าจะเลื่อนดูด้วยลูกศร ให้คลิกที่แถบหรือกด `Ctrl+X` ตามด้วย `Tab` ก่อน ลูกศรจึงจะเลื่อนแถบ ตอนที่แถบไม่ได้ถูกเลือก ลูกศรยังใช้กับช่องพิมพ์ตามปกติ
-- แก้ mod แล้วให้ขึ้นรุ่นใน `.claude-plugin/plugin.json` จากนั้นรัน `claude plugin marketplace update local-mods` · `claude plugin update bg-tasks-band@local-mods` และ `/reload-plugins`
+วิธีใช้และปุ่มลัดทั้งหมดอยู่ที่ [`docs/plugins/superuser/background-band.md`](plugins/superuser/background-band.md)
 
 ## ปุ่มที่ใช้บ่อย
 
