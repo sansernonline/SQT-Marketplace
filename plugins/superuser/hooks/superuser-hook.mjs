@@ -884,12 +884,13 @@ export function stopGate(input, teamDir, root) {
 // The turn's final answer: Claude Code hands it to Stop as `last_assistant_message`, because the transcript is written
 // asynchronously and may not hold it yet when the hook runs (hooks docs, checked 2026-12-02 · seen live: a `คำขอ: R12 เสร็จ`
 // line went unread) · older versions without the field → the transcript
-export const finalTextOf = (input) => typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastAssistantText(input.transcript_path);
+// An empty field (a turn that ended on a tool call) also falls back, so it never hides the transcript's text
+export const finalTextOf = (input) => typeof input.last_assistant_message === "string" && input.last_assistant_message.trim() ? input.last_assistant_message : lastAssistantText(input.transcript_path);
 
 // The transcript fold may lag the final answer, so its skip lines are applied here too: `ข้ามรีวิว:` counts as a check
 // after every edit, `ข้ามรับงานต่อ:` clears the resume list, and the card and handback gates read the answer itself
 export function withFinalText(s, text) {
-  if (typeof text !== "string") return s;
+  if (typeof text !== "string" || !text.trim()) return s;
   s.lastText = text;
   if (/(^|\n)\s*(ข้ามรีวิว|Review skipped)\s*:\s*\S/i.test(text)) s.lastCheck = Number.MAX_SAFE_INTEGER;
   if (/(^|\n)\s*(ข้ามรับงานต่อ|Pickup skipped)\s*:\s*\S/i.test(text)) s.sinceResume = [];
@@ -2864,17 +2865,18 @@ ${rows}
         JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "กำลังทำ" }] } })].join("\n") + "\n");
       writeFileSync(join(d, "requests.jsonl"), JSON.stringify({ id: "R1", status: "ทำอยู่", session: "s", text: "ทำข้อ 1", key: "u1" }) + "\n");
       const input = { transcript_path: tr, session_id: "s", last_assistant_message: "ทำครบแล้ว\n\nคำขอ: R1 เสร็จ" };
-      const text = finalTextOf(input), fallback = finalTextOf({ transcript_path: tr });
+      const text = finalTextOf(input), fallback = finalTextOf({ transcript_path: tr }), blank = finalTextOf({ transcript_path: tr, last_assistant_message: "" });
       const reason = requestLedger(d, { transcript: tr, session: "s", lastText: text });
       const row = JSON.parse(readFileSync(join(d, "requests.jsonl"), "utf8").trim());
       rmSync(d, { recursive: true, force: true });
       const s = withFinalText({ lastText: "old", lastCheck: 2, lastEdit: 9, sinceResume: ["a.md"] }, "เสร็จ\nข้ามรีวิว: งานเล็ก\nข้ามรับงานต่อ: ไม่มีอะไรเปลี่ยน");
       const kept = withFinalText({ lastText: "old", lastCheck: 2, lastEdit: 9, sinceResume: ["a.md"] }, undefined);
       const plain = withFinalText({ lastText: "old", lastCheck: 2, lastEdit: 9, sinceResume: ["a.md"] }, "อ้างถึง ข้ามรีวิว: กลางประโยค");
+      const empty = withFinalText({ lastText: "old", lastCheck: 2, lastEdit: 9, sinceResume: ["a.md"] }, "  ");
       return reason === "" && row.status === "เสร็จ" && fallback === "กำลังทำ"
         && s.lastText.startsWith("เสร็จ") && s.lastCheck > s.lastEdit && s.sinceResume.length === 0
         && kept.lastText === "old" && kept.lastCheck === 2 && kept.sinceResume.length === 1
-        && plain.lastCheck === 2 && plain.sinceResume.length === 1;
+        && plain.lastCheck === 2 && plain.sinceResume.length === 1 && empty.lastText === "old" && blank === "กำลังทำ";
     }],
     ["request_ledger: คำขอ line read in list/bold form, id lists, ranges, brackets, status first · ติดตั้ง and PR194 are not statuses or ids", [], true, () => {
       const p = (t) => JSON.stringify(parseRequestLine(t));
