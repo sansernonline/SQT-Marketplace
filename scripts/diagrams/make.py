@@ -3,7 +3,7 @@
 python scripts/diagrams/make.py            ทุกรูป + หน้า README
 python scripts/diagrams/make.py trading-finance   เฉพาะ plugin ที่ระบุ (ยังสร้างภาพรวมและ hook ใหม่ด้วย)
 
-ขั้น: extract.py → build.py (map · ภาพรวม · hook) + build_playbooks.py (playbook ละรูป) + flow/build_flow.py (flow เป็นชุด)
+ขั้น: extract.py → build.py (map · ภาพรวม · hook) + flow/build_flow.py (flow ของ plugin สาขา) + v2/ (flow 6 รูปและ playbook 7 ใบของ superuser วาดเอง · playbook ของ plugin อื่นสร้างอัตโนมัติ)
 + compare/build_compare.py (รูปตารางเทียบ → docs/<ชื่อ>.png)
 → render.py (PNG) → ย้ายเข้าโฟลเดอร์ของแต่ละ plugin → pages.py
 ผังโฟลเดอร์: docs/plugins/<plugin>/map.png · flow/<k>-<ชื่อ>.png · playbooks/<playbook>.png
@@ -45,8 +45,11 @@ if __name__ == "__main__":
     shutil.rmtree(WORK, ignore_errors=True)
     run(os.path.join(HERE, "extract.py"))
     run(os.path.join(HERE, "build.py"), html)
-    run(os.path.join(HERE, "build_playbooks.py"), html)
     run(os.path.join(HERE, "flow", "build_flow.py"), ROOT, html)
+    # แนวใหม่ (v2): flow ของ superuser เขียนทับชื่อเดียวกับที่ build_flow สร้าง · playbook ทุกใบมาจากที่นี่
+    run(os.path.join(HERE, "v2", "flow_superuser.py"), html)
+    run(os.path.join(HERE, "v2", "pb_superuser.py"), html)
+    run(os.path.join(HERE, "v2", "pb_auto.py"), html)
     run(os.path.join(HERE, "compare", "build_compare.py"), html)
     files = sorted(glob.glob(os.path.join(html, "*.html")))
     if only:

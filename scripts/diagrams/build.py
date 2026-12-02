@@ -1,7 +1,7 @@
 """สร้าง HTML ของรูป diagram ทุกใบจาก data/ + labels/ → โฟลเดอร์ที่ระบุ
 
 python scripts/diagrams/build.py <โฟลเดอร์ html>
-ได้: <plugin>-map.html (ทุก plugin) · marketplace-overview.html · hook-lifecycle.html · รูป playbook อยู่ที่ build_playbooks.py
+ได้: <plugin>-map.html (ทุก plugin) · marketplace-overview.html · hook-lifecycle.html · รูป playbook อยู่ที่ v2/pb_auto.py และ v2/pb_superuser.py
 ไม่มี labels/<plugin>.json → พิมพ์เตือน
 """
 import glob, html, json, os, sys
