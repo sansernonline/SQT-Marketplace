@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.6.2 — 2026-12-02
+
+- ตัวอย่าง `config.json` ของ superuser สาขานี้มีโมดูล `request_ledger` (สมุดคำขอ) ตามแกน superuser 4.12.0
+
 ## 4.6.1 — 2026-12-02
 
 - `test-lock.mjs` กับ `spec-matrix.mjs` ย้ายไปอยู่ในแกน superuser (`ground-rules/parts/principle-prove-it-works/scripts/`) · `test-automation` กับ `spec-to-code-loop` ชี้ไปที่ใหม่แล้ว

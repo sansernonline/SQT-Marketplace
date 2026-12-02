@@ -16,6 +16,8 @@ The core `SKILL.md` section 7 holds only the short form · Open this file before
 - **Improvement proposals ≤ 3** and **team adjustments, every one with evidence** (learning module, each with the choices that fit it, including a typed answer) · Leave out if nothing real · Do not act on them until the user orders it
 - **Headings** (Thai form below; an English reply uses the English pairs in `human-writing` [`references/label-pairs.md`](../../human-writing/references/label-pairs.md)): bold, only those with content, normally 3: **ผล** (done or not, what was gained, evidence · `ข้ามรีวิว:` if review was skipped) · **ที่ทำ** (for several pieces with different statuses use a status table: task · status · who · evidence · status uses 5 words `เสร็จ` `ทำอยู่` `ติด` `รออนุมัติ` `ค้างอยู่`) · **ต่อไป** · add when real content exists: **ตัดสินใจเอง** · **รออนุมัติ** · **ค้างอยู่**
 - **One point per bullet** · no nesting · cut: how it was done behind the scenes · problems fixed that do not affect the user · numbers not used for a decision
+- **Request line**: when the turn had a message typed mid-turn, or an older request of this session is still `ทำอยู่` (see `.claude/superuser/requests.md`), add one line `คำขอ: R12 เสร็จ · R13 ทำอยู่` (English answer: `Requests: R12 done · R13 doing`) with a status word per id: `เสร็จ · ทำอยู่ · ติด · รออนุมัติ · ค้างอยู่`
+- The request ledger gate (`request_ledger` in `modules.md`) blocks once when this line is missing or lacks an id
 
 ## Full quality bar (section 4)
 

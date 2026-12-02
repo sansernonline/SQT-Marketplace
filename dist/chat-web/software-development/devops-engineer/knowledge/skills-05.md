@@ -216,6 +216,8 @@ The skills write answer labels in their Thai form. Reply in the language of the 
 | `รับ` · `ไม่รับ` · `ไว้ทีหลัง` · `ทำเลย` | `accept` · `decline` · `later` · `do now` |
 | `ข้ามรีวิว: <เหตุผล>` | `Review skipped: <reason>` |
 | `ข้ามรับงานต่อ: <เหตุผล>` | `Pickup skipped: <reason>` |
+| `คำขอ: R12 เสร็จ · R13 ทำอยู่` | `Requests: R12 done · R13 doing` |
+| `เสร็จ` · `ทำอยู่` · `ติด` · `รออนุมัติ` · `ค้างอยู่` (status words) | `done` · `doing` · `blocked` · `awaiting approval` · `pending` |
 
 A Thai label not in this table: translate it by meaning, the way the rows above do.
 

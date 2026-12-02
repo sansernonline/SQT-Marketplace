@@ -1,5 +1,9 @@
 # CHANGELOG — e-commerce
 
+## 2.3.1 — 2026-12-02
+
+- ตัวอย่าง `config.json` ของ superuser สาขานี้มีโมดูล `request_ledger` (สมุดคำขอ) ตามแกน superuser 4.12.0
+
 ## 2.3.0 — 2026-12-02
 
 - `customer-care` เพิ่ม `references/cod-refused-parcels.md`: พัสดุเก็บเงินปลายทางตีกลับ ทั้งวิธีกันก่อนส่ง กติกาของ Shopee Lazada TikTok Shop ข้อความแชทไทย 5 แบบ และการเก็บรายชื่อคนไม่รับของโดยไม่ผิด PDPA (ระยะ 5 ของรายงานตรวจ plugin)
