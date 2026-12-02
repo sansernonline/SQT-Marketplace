@@ -17,6 +17,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 from fig import C, Fig, e, figure, html_page, plugin_version  # noqa: E402
 from pb_superuser import HAND_DRAWN  # noqa: E402
+from textkit import clean, cut_at, done_text, tw, wrap  # noqa: E402
 
 try:
     from palette import COLOR  # noqa: E402
@@ -32,60 +33,6 @@ LANE_ICON = {"core": "users", "agent": "bot", "user": "user"}
 HANDOFF = {("core", "agent"): "สั่งงาน", ("agent", "core"): "รายงานกลับ", ("core", "user"): "ขอให้ผู้ใช้ตอบ", ("user", "core"): "ผู้ใช้ตอบ",
            ("agent", "user"): "ส่งให้ผู้ใช้", ("user", "agent"): "ส่งต่อ"}
 warnings = []
-
-COMBINING = set(range(0x0E30, 0x0E3B)) | {0x0E45} | set(range(0x0E47, 0x0E4F))
-LEADING = set(range(0x0E40, 0x0E45))
-
-
-def tw(s, size):
-    """ความกว้างโดยประมาณ (px) · สระบน-ล่างและวรรณยุกต์ไม่กินที่"""
-    n = sum(0 if ord(ch) in COMBINING and ord(ch) not in (0x0E30, 0x0E32, 0x0E33, 0x0E45) else (1.0 if ord(ch) > 0x2000 or ch.isalpha() and ord(ch) > 0x0E00 else 0.58) for ch in s)
-    return n * size * 0.56
-
-
-def cut_at(s, size, maxw):
-    """ตำแหน่งตัดที่ไม่เกิน maxw · ชอบช่องว่าง · ไม่ตัดกลางสระ"""
-    i = 0
-    while i < len(s) and tw(s[:i + 1], size) <= maxw:
-        i += 1
-    if i >= len(s):
-        return len(s)
-    sp = s.rfind(" ", 0, i + 1)
-    if sp > i * 0.45:
-        return sp
-    while i > 1 and (ord(s[i]) in COMBINING or ord(s[i - 1]) in LEADING):
-        i -= 1
-    return max(i, 1)
-
-
-def wrap(s, size, maxw, maxlines):
-    lines = []
-    s = s.strip()
-    while s and len(lines) < maxlines:
-        k = cut_at(s, size, maxw)
-        lines.append(s[:k].rstrip())
-        s = s[k:].lstrip()
-    if s:  # ยังเหลือ → ตัดท้ายบรรทัดสุดท้ายแล้วใส่ …
-        last = lines[-1]
-        while last and tw(last + "…", size) > maxw:
-            last = last[:-1]
-        lines[-1] = last.rstrip(" ·—,") + "…"
-    return lines
-
-
-def clean(text):
-    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
-    text = re.sub(r"(?:^|\s)-{3,}(?=\s|$)", " ", text)
-    return re.sub(r"\s+", " ", re.sub(r"`|\*\*", "", text)).strip()
-
-
-def done_text(raw):
-    """เกณฑ์จบจากไฟล์: ย่อหน้าแรก · แม่แบบที่เว้นช่องกรอกเปลี่ยนเป็นชื่อช่อง"""
-    raw = re.split(r"\n\s*(?:---|\n)", raw.strip())[0]
-    text = clean(raw)
-    labels = re.findall(r"([^\s·:]+):\s*(?:…|<)", text)
-    return f"รายงาน {len(labels)} บรรทัด: " + " · ".join(labels) if labels else text
-
 
 def lane_of(s):
     who = s["who"] or {}

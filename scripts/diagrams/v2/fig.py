@@ -10,7 +10,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 C = dict(bg="#F6F8FA", ink="#1A2233", ink2="#425066", ink3="#5F6B7E", line="#7C8AA0", rule="#D5DCE5",
-         user="#8B5CF6", agent="#2B7FFF", core="#1E3A8A", gate="#EA580C", hook="#475569")
+         user="#8B5CF6", agent="#2B7FFF", core="#1E3A8A", gate="#EA580C", hook="#475569", skill="#0E8F80")
 ICONS = {
     "user": '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -68,6 +68,19 @@ class Fig:
         self.text(tx, round(ty, 1), title, size=tsize, color=tc, weight=600, anchor=anchor)
         if sub:
             self.text(tx, round(ty + tsize * 1.4 + 1, 1), list(sub), size=13, color=sc, anchor=anchor)
+
+    def card(self, x, y, w, h, title, subs=(), role="agent", hero=False, dashed=False, tsize=14.5, pad=18, sub_color=None):
+        """กล่องที่ข้อความจัดมาแล้ว (title · subs เป็นรายการบรรทัด) · ผู้เรียกตัดคำและคำนวณ h เอง"""
+        self.node(x, y, w, h, "", (), role=role, hero=hero, dashed=dashed)
+        tc = "#fff" if hero else (C["ink3"] if dashed else C["ink"])
+        sc = "rgba(255,255,255,.85)" if hero else (sub_color or C["ink3"])
+        self.text(x + pad, y + 8 + tsize * 1.1, title, size=tsize, color=tc, weight=600, lh=1.4)
+        n = len(title) if isinstance(title, list) else 1
+        if subs:
+            self.text(x + pad, y + 8 + tsize * 1.1 + tsize * 1.4 * (n - 1) + 20, list(subs), size=12.5, color=sc, lh=1.4)
+
+    def image(self, href, x, y, w, h):
+        self.add(f'<image href="{href}" x="{x}" y="{y}" width="{w}" height="{h}"/>')
 
     def store(self, x, y, w, h, title, sub=(), role="hook"):
         """ไฟล์ · มุมพับขวาบน"""
@@ -162,6 +175,8 @@ SW = {
     "blocked": ("block", C["gate"], "เส้นประส้มมีกากบาท = ทางที่ถูกกันหรือไม่มีอยู่จริง"),
     "dashed": ("dash", "#AEB8C6", "เส้นประเทา = อ่านหรือวนซ้ำ ไม่ได้ส่งของใหม่"),
     "gated": ("dash", C["gate"], "เส้นประส้ม = ทางที่รอผู้ใช้หรือถูกกัน"),
+    "skill": ("dot", C["skill"], "จำนวน skill ที่ agent เปิดใช้"),
+    "exit": ("dash", "#AEB8C6", "เส้นประเทา = ทางออก hook ไม่ทำอะไรต่อ"),
     "mate": ("dot", C["hook"], "ผู้ร่วมทีม (คน)"),
     "off": ("off", C["line"], "กรอบประ = ปิดอยู่ตั้งต้น"), "gatebar": ("bar", C["gate"], "แถบส้ม = ด่านที่กันไม่ให้ทำต่อ"),
 }
@@ -194,13 +209,13 @@ def used_keys(body, legend):
     dashed_gate = 'stroke="%s"' % C["gate"] in shown and 'stroke-dasharray="6 5"' in shown
     out = []
     for k in legend:
-        if k in ("user", "core", "agent", "gate", "hook") and C[k] not in shown:
+        if k in ("user", "core", "agent", "gate", "hook", "skill") and C[k] not in shown:
             continue
         if k == "solid" and C["line"] not in shown:
             continue
         if k == "hero" and 'stroke="%s" stroke-width="2.2"' % C["agent"] not in shown:
             continue
-        if k == "dashed" and "#AEB8C6" not in shown:
+        if k in ("dashed", "exit") and "#AEB8C6" not in shown:
             continue
         if k in ("blocked", "gated"):
             continue

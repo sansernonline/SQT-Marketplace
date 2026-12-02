@@ -64,3 +64,16 @@ P["superuser"] = {
  "o4": ["ส่ง · โพสต์ · ลบ", "เตรียมพร้อมกด<br>ผู้ใช้ทำเอง<br>(รออนุมัติ)"],
  "gloss": [["ADAPT.md", "คู่มือเอาแม่แบบไปทำ superuser ของสาขา"], ["sync-superuser", "สคริปต์คัดลอกของกลางไปทุก plugin"], ["superuser:begin", "ป้ายบล็อกของกลางใน SKILL.md ห้ามแก้ใน plugin สาขา"], ["จัดขนาดงาน", "เล็ก ทำเลย · กลาง เลือก playbook · ใหญ่ brainstorm ก่อน"]],
 }
+
+# software-development
+P["software-development"] = dict(
+    title="งานซอฟต์แวร์", src_note="โค้ด · test · เอกสารโปรเจกต์",
+    inputs=[("ไฟล์ใน prompt/", "ชุดเอกสารโปรเจกต์")],
+    loop=["", "", "agent ตามบท + agent สาขา<br>แบ่งงานขนาน<br>สคริปต์แทนมือ", "verify skill · รีวิว ห้ามข้าม<br>security-gate", ""],
+    big="ดีไซน์ข้ามระบบ · root cause ยาก · รีวิวหาจุดผิด", mid="โค้ดและเอกสารทั่วไป · feature · bug fix", small="งานกลไก · ค้นไฟล์ · แก้ชื่อหลายจุด",
+    d1="แก้ไฟล์ · สร้าง branch · รัน test<br>ร่างเอกสาร · ทุกอย่างใน sandbox",
+    d2="ไม่ครบ = ทางที่ย้อนง่ายสุด + <code>(รอยืนยัน)</code>",
+    appr=["deploy", "ลบของผู้ใช้", "commit", "push", "merge", "ส่งออกนอก", "ค่าลับจริง", "จ่ายเงิน", "ติดตั้งทั้งเครื่อง"],
+    o4=("PR ขึ้น branch หลัก", "playbook ship<br>merge เมื่อคนอนุมัติ<br>(รออนุมัติ)"),
+    gloss=[], gate=[("เรียบง่าย", "lazy-coding"), ("โครงแบบวิศวกร", "readable-code"), ("ปลอดภัยตั้งแต่ต้น", "secure-by-default")],
+)
