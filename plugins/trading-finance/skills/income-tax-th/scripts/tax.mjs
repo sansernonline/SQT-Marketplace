@@ -12,7 +12,7 @@ export const DEFAULT_YEAR = 2569;
 let RATES, GROUP, KNOWN;
 // Loads rates-<year>.json; every function below uses the year loaded last.
 export function useYear(year) {
-  if (!YEARS.includes(year)) throw new Error(`--year must be one of ${YEARS.join(', ')} (got ${JSON.stringify(year)})`);
+  if (!YEARS.includes(year)) throw new Error(`--year must be one of ${YEARS.join(', ')} (got ${Number.isNaN(year) ? 'a value that is not a number' : year})`);
   RATES = JSON.parse(readFileSync(new URL(`./rates-${year}.json`, import.meta.url), 'utf8'));
   GROUP = new Set(RATES.retirement_group.keys);
   // Keys the script knows. Others (spouse, child, parents, disabled, pregnancy, gpf) are taken as entered, without a cap check.

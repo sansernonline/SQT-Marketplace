@@ -1,6 +1,6 @@
 # Thai personal income tax — deductions and rates, tax year 2570 (income Jan–Dec 2027, filed early 2028)
 
-Use this file for money paid in 2027. For returns on 2026 income (filed until about April 2027) use [`deductions-2569.md`](deductions-2569.md). Checked 2026-12-02; tax year 2570 has not started, so measures announced later in 2027 are not here.
+Use this file for money paid in 2027. For returns on 2026 income (filed by 31 March 2027 on paper, about 8 April online (รอยืนยัน · ภายนอก: กรมสรรพากร)) use [`deductions-2569.md`](deductions-2569.md). Checked 2026-12-02; tax year 2570 has not started, so measures announced later in 2027 are not here.
 
 Contents
 1. [Progressive rate table](#1-progressive-rate-table-อัตราภาษีเงินได้บุคคลธรรมดาแบบขั้นบันได)
