@@ -1,5 +1,9 @@
 # Changelog — personal-life
 
+## 0.34.12 — 2026-12-02
+
+- ตัวอย่าง `config.json` ของ superuser สาขานี้มีโมดูล `request_ledger` (สมุดคำขอ) ตามแกน superuser 4.12.0
+
 ## 0.34.11 — 2026-12-01
 
 - sync แกน superuser 4.10.18: เพิ่มโมดูล `ask_once` ในแม่แบบ config (ด่านถามของ hook ถามครั้งเดียวต่อ session)
