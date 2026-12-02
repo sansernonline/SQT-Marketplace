@@ -104,7 +104,8 @@ function card(root, id, fm) {
   mkdirSync(dir, { recursive: true });
   const lines = { id, title: `Card ${id}`, ...fm };
   const body = Object.entries(lines).map(([k, v]) => `${k}: ${v}`).join('\n');
-  writeFileSync(join(dir, `${id}.md`), `---\n${body}\ndone_when:\n  - node -e "process.exit(0)"\n---\nBody\n`);
+  const ok = '  - node -e "process.exit(0)"';
+  writeFileSync(join(dir, `${id}.md`), `---\n${body}\ndone_when:\n${ok}\npasses_by_design:\n${ok}\n---\nBody\n`);
 }
 
 function run(root, ...args) {
@@ -257,7 +258,9 @@ test('without git: verify skips scope checks and adds a warning', () => {
 function rawCard(state, id, front) {
   const dir = join(state, 'cards');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `${id}.md`), `---\nid: ${id}\ntitle: Card ${id}\n${front}\n---\nBody\n`);
+  const items = front.split('\n').filter(l => l.startsWith('- '));
+  const design = items.length ? `\npasses_by_design:\n${items.join('\n')}` : '';
+  writeFileSync(join(dir, `${id}.md`), `---\nid: ${id}\ntitle: Card ${id}\n${front}${design}\n---\nBody\n`);
 }
 const cardsDir = root => join(root, '.claude', 'superuser');
 
@@ -372,4 +375,55 @@ test('the home folder is never taken as the project even when ~/.claude/superuse
     assert.equal(r.status, 0, r.stderr);
     assert.doesNotMatch(r.stdout, /H-01/);
   } finally { rmSync(home, { recursive: true, force: true }); }
+});
+
+// ---------- prerun and diff ----------
+
+function rawDone(root, id, extra, lines) {
+  const dir = join(root, '.claude', 'superuser', 'cards');
+  mkdirSync(dir, { recursive: true });
+  const done = lines.map(l => `  - ${l}`).join('\n');
+  writeFileSync(join(dir, `${id}.md`), `---\nid: ${id}\ntitle: Card ${id}\n${extra}done_when:\n${done}\n---\nBody\n`);
+}
+const PASS = 'node -e "process.exit(0)"', FAIL = 'node -e "process.exit(1)"';
+
+test('start refuses when a done_when check already passes, and says which and how to mark it', () => {
+  const root = makeRepo();
+  try {
+    rawDone(root, 'T-01', '', [FAIL, PASS]);
+    const r = run(root, 'start', 'T-01');
+    assert.equal(r.code, 1);
+    assert.ok(r.out.includes(PASS) && r.out.includes('passes_by_design'), r.out);
+    assert.ok(!r.out.includes(`already passes, so it cannot see the missing work: ${FAIL}`));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('start allows a passing check marked passes_by_design', () => {
+  const root = makeRepo();
+  try {
+    rawDone(root, 'T-01', `passes_by_design:\n  - ${PASS}\n`, [FAIL, PASS]);
+    assert.equal(run(root, 'start', 'T-01').code, 0);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('start allows a card whose checks all fail', () => {
+  const root = makeRepo();
+  try {
+    rawDone(root, 'T-01', '', [FAIL]);
+    assert.equal(run(root, 'start', 'T-01').code, 0);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('diff prints only the changes inside the card touch paths', () => {
+  const root = makeRepo();
+  try {
+    card(root, 'T-01', { touch: '[src/**]' });
+    run(root, 'start', 'T-01');
+    writeFileSync(join(root, 'src/a.js'), 'line\nmore\n');
+    writeFileSync(join(root, 'other/o.js'), 'line\nelse\n');
+    const d = run(root, 'diff', 'T-01');
+    assert.equal(d.code, 0, d.out);
+    assert.ok(d.out.includes('src/a.js'));
+    assert.ok(!d.out.includes('other/o.js'));
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
