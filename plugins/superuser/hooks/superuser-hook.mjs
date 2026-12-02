@@ -730,9 +730,13 @@ function noteAskOk(session, ok) {
 // Any read or parse error → skip silently, never block.
 const REQ_OPEN = ["ทำอยู่", "ติด", "รออนุมัติ", "ค้างอยู่"];
 const REQ_STATUS = { เสร็จ: "เสร็จ", ทำอยู่: "ทำอยู่", ติด: "ติด", รออนุมัติ: "รออนุมัติ", ค้างอยู่: "ค้างอยู่", done: "เสร็จ", doing: "ทำอยู่", blocked: "ติด", "awaiting approval": "รออนุมัติ", pending: "ค้างอยู่" };
-const REQ_WORDS = Object.keys(REQ_STATUS).sort((a, b) => b.length - a.length).join("|");
-const REQ_SKIP = /^\s*<(local-command|command-|task-notification|system-reminder)/;
+// Thai words have no \b: ติด must not match ติดตั้ง (install) · ติดต่อ · ติดตาม · English words stand alone
+const REQ_WORD_RE = () => /(?<![A-Za-z])(?:awaiting approval|done|doing|blocked|pending)(?![A-Za-z])|เสร็จ|ทำอยู่|ติด(?!ตั้ง|ต่อ|ตาม)|รออนุมัติ|ค้างอยู่/gi;
+const REQ_SKIP = /^\s*(<(local-command|command-|task-notification|system-reminder)|\[Request interrupted)/;
 const oneLine = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n);
+// What the person typed: plain string content, or text blocks beside a pasted image (never a tool result)
+const typedText = (c) => typeof c === "string" ? c
+  : Array.isArray(c) && !c.some((b) => b?.type === "tool_result") ? c.filter((b) => b?.type === "text" && b.text).map((b) => b.text).join("\n") : "";
 
 // Human requests of the transcript in order: { key, text, queued, idx }
 export function humanRequests(transcriptPath) {
@@ -742,9 +746,10 @@ export function humanRequests(transcriptPath) {
     if (!line.includes('"user"') && !line.includes("queued_command")) return;
     let o; try { o = JSON.parse(line); } catch { return; }
     if (o.isSidechain) return;
+    const text = o.type === "user" ? typedText(o.message?.content) : "";
     // isCompactSummary · isVisibleInTranscriptOnly: the summary Claude Code writes after compaction is a user record nobody typed
-    if (o.type === "user" && !o.isMeta && !o.isCompactSummary && !o.isVisibleInTranscriptOnly && typeof o.message?.content === "string" && o.message.content.trim() && !REQ_SKIP.test(o.message.content) && o.uuid) {
-      out.push({ key: o.uuid, text: o.message.content, queued: false, idx, at: o.timestamp });
+    if (o.type === "user" && !o.isMeta && !o.isCompactSummary && !o.isVisibleInTranscriptOnly && text.trim() && !REQ_SKIP.test(text) && o.uuid) {
+      out.push({ key: o.uuid, text, queued: false, idx, at: o.timestamp });
     } else if (o.attachment?.type === "queued_command" && o.attachment.origin?.kind === "human" && typeof o.attachment.prompt === "string" && o.attachment.prompt.trim()) {
       const key = o.attachment.source_uuid ?? o.uuid;
       if (key) out.push({ key, text: o.attachment.prompt, queued: true, idx, at: o.timestamp });
@@ -780,12 +785,55 @@ function ledgerWrite(dir, rows) {
   writeAtomic(join(dir, "requests.md"), ["# คำขอของผู้ใช้", "", "| id | เวลา | ข้อความ | สถานะ |", "|---|---|---|---|", ...shown.map((r) => `| ${r.id} | ${r.at} | ${cell(r.text)} | ${r.status} |`)].join("\n") + "\n");
 }
 
+// Statuses named on the `คำขอ:` line: { R12: "เสร็จ", ... } · the line may sit in a list or bold (`- **คำขอ:** ...`)
+// Split into segments at · ; | · each id takes the next status word in its segment, else the last one before it, so
+// `R1, R2 เสร็จ` · `R1-R3 done` · `R1 (เสร็จ)` · `เสร็จ: R1 R2 · ทำอยู่: R3` all read as meant
+export function parseRequestLine(text) {
+  const given = {};
+  const m = /(?:^|\n)[\s>*_-]*(?:คำขอ|Requests)[*_]*\s*:[*_]*([^\n]*)/i.exec(text ?? "");
+  if (!m) return given;
+  for (const seg of m[1].split(/[·;|]/)) {
+    const words = [...seg.matchAll(REQ_WORD_RE())].map((w) => ({ s: REQ_STATUS[w[0].toLowerCase()], at: w.index }));
+    if (!words.length) continue;
+    for (const x of seg.matchAll(/(?<![A-Za-z])R(\d+)(?:\s*[-–]\s*R?(\d+))?/gi)) {
+      const a = Number(x[1]), b = Math.min(Number(x[2] ?? x[1]), a + 50);
+      const s = (words.find((w) => w.at > x.index) ?? words.at(-1)).s;
+      for (let i = a; i <= b; i++) given[`R${i}`] = s;
+    }
+  }
+  return given;
+}
+
+// Two sessions of one project share requests.jsonl: hold <dir>/requests.lock from read to write so ids never collide
+// and no row is overwritten · lock older than 10 s = left by a crash → taken over · busy 2 s → skip this stop (the rows
+// stay unknown, so the next stop records them)
+function withLedgerLock(dir, fn) {
+  mkdirSync(dir, { recursive: true });
+  const lock = join(dir, "requests.lock");
+  const nap = new Int32Array(new SharedArrayBuffer(4));
+  for (let i = 0; i < 40; i++) {
+    try { closeSync(openSync(lock, "wx")); } catch {
+      try { if (Date.now() - statSync(lock).mtimeMs > 10_000) unlinkSync(lock); } catch { /* the other side just released it */ }
+      Atomics.wait(nap, 0, 0, 50);
+      continue;
+    }
+    try { return fn(); } finally { try { unlinkSync(lock); } catch { /* already gone */ } }
+  }
+  return "";
+}
+
 // opts: { transcript, session, lastText, active (stop_hook_active: never block), now }
 // Returns the block reason or "". Writes the ledger.
 export function requestLedger(dir, opts) {
   try {
     const reqs = humanRequests(opts.transcript);
     if (!reqs.length) return "";
+    return withLedgerLock(dir, () => ledgerTurn(dir, opts, reqs));
+  } catch { return ""; }   // ledger trouble must never block the end of a turn
+}
+
+function ledgerTurn(dir, opts, reqs) {
+  {
     const rows = ledgerRead(dir);
     const known = new Set(rows.map((r) => r.key));
     const fresh = reqs.filter((r) => !known.has(r.key));
@@ -803,9 +851,7 @@ export function requestLedger(dir, opts) {
     const older = rows.filter((r) => !mine.includes(r) && r.status === "ทำอยู่" && r.session === (opts.session ?? null));
     const need = [...older, ...mine];
     const gate = mine.some((r) => r.queued) || older.length > 0;
-    const m = /(^|\n)\s*(?:คำขอ|Requests)\s*:([^\n]*)/.exec(opts.lastText ?? "");
-    const given = {};
-    if (m) for (const x of m[2].matchAll(new RegExp(String.raw`\bR(\d+)\s*[:=-]?\s*(${REQ_WORDS})`, "gi"))) given[`R${x[1]}`] = REQ_STATUS[x[2].toLowerCase()];
+    const given = parseRequestLine(opts.lastText);
     const missing = gate ? need.filter((r) => !given[r.id]) : [];
     if (missing.length && !opts.active) {
       for (const r of mine) r.status = "ทำอยู่";   // keep this turn's requests visible as open until the line passes
@@ -816,7 +862,7 @@ export function requestLedger(dir, opts) {
     for (const r of rows) if (given[r.id]) r.status = given[r.id];
     if (missing.length) for (const r of mine) if (!given[r.id]) r.status = "ทำอยู่";   // retry after a block: stay open, never block twice
     if (fresh.length || Object.keys(given).length) ledgerWrite(dir, rows);
-  } catch { /* ledger trouble must never block the end of a turn */ }
+  }
   return "";
 }
 
@@ -2794,6 +2840,35 @@ ${rows}
       const off = moduleOn(d, "request_ledger") === false && stopGate({ transcript_path: tr, session_id: "s" }, d, d) === "";
       rmSync(d, { recursive: true, force: true });
       return !threw && off;
+    }],
+    ["request_ledger: คำขอ line read in list/bold form, id lists, ranges, brackets, status first · ติดตั้ง and PR194 are not statuses or ids", [], true, () => {
+      const p = (t) => JSON.stringify(parseRequestLine(t));
+      return p("- **คำขอ:** R1 เสร็จ") === '{"R1":"เสร็จ"}'
+        && p("คำขอ: R1, R2 เสร็จ · R3 ทำอยู่") === '{"R1":"เสร็จ","R2":"เสร็จ","R3":"ทำอยู่"}'
+        && p("Requests: R4-R6 done") === '{"R4":"เสร็จ","R5":"เสร็จ","R6":"เสร็จ"}'
+        && p("คำขอ: R7 (รออนุมัติ)") === '{"R7":"รออนุมัติ"}'
+        && p("คำขอ: เสร็จ: R8 R9 · ทำอยู่: R10") === '{"R8":"เสร็จ","R9":"เสร็จ","R10":"ทำอยู่"}'
+        && p("คำขอ: R11 ติดตั้งแล้ว") === "{}" && p("คำขอ: PR194 เสร็จ") === "{}" && p("ไม่มีบรรทัดคำขอ R1 เสร็จ") === "{}";
+    }],
+    ["request_ledger: typed text beside a pasted image counts · tool results and [Request interrupted] do not · a held lock skips the stop without writing · a stale lock is taken over", [], true, () => {
+      const d = join(tmpdir(), `sqt-req-test5-${process.pid}`); mkdirSync(d, { recursive: true });
+      const tr = join(d, "t.jsonl"), ob = (o) => JSON.stringify(o);
+      writeFileSync(tr, [
+        ob({ type: "user", uuid: "a1", message: { role: "user", content: [{ type: "text", text: "ดูรูปนี้" }, { type: "image", source: {} }] } }),
+        ob({ type: "user", uuid: "a2", message: { role: "user", content: [{ type: "tool_result", tool_use_id: "x", content: "ok" }] } }),
+        ob({ type: "user", uuid: "a3", message: { role: "user", content: [{ type: "text", text: "[Request interrupted by user]" }] } }),
+      ].join("\n") + "\n");
+      const texts = humanRequests(tr).map((r) => r.text);
+      const lock = join(d, "requests.lock");
+      writeFileSync(lock, "");
+      const t0 = Date.now(); const held = requestLedger(d, { transcript: tr, session: "s", lastText: "" }); const waited = Date.now() - t0;
+      const wroteWhileHeld = existsSync(join(d, "requests.jsonl"));
+      utimesSync(lock, new Date(Date.now() - 60_000), new Date(Date.now() - 60_000));
+      requestLedger(d, { transcript: tr, session: "s", lastText: "" });
+      const rows = readFileSync(join(d, "requests.jsonl"), "utf8").trim().split("\n");
+      const lockGone = !existsSync(lock);
+      rmSync(d, { recursive: true, force: true });
+      return JSON.stringify(texts) === '["ดูรูปนี้"]' && held === "" && !wroteWhileHeld && waited >= 1000 && rows.length === 1 && lockGone;
     }],
     ["hooks.json: parse ได้ · PreToolUse จับ Bash · มี SessionStart และ PostCompact", [], true, () => {
       const h = readJson(join(HERE, "hooks.json"), null)?.hooks;
