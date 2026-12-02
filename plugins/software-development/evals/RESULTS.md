@@ -1,5 +1,46 @@
 # ผล eval ของ software-development
 
+## 2026-12-02 · สรุป eval ที่ค้าง 3 ชุด (stack-flutter · design-direction-lookup · security-audit) · รวม $2.15
+
+ข้อสรุปร่วม: ทั้ง 3 ชุด skill ไม่ถูกเปิดในแขนมี plugin เลย (`skill-opened` 0/2 ทุกเคส trigger) เพราะ `plugin-eval.mjs` ลบ dependency ของ superuser ออกเพื่อให้ plugin โหลดขึ้น ตัวบอก skill (`skill-router.json`) ของ superuser จึงไม่ทำงาน · แขนมีกับไม่มี plugin จึงต่างกันแค่ความแกว่ง · ก่อนใช้ผล plugin-eval ตัดสินเนื้อ skill ของ plugin สาขา ต้องให้ตัวรันโหลดตัวบอก skill ด้วย หรือวัดด้วยแบบโหลด superuser คู่กัน (ตัวอย่างในหัวข้อ stack-flutter ข้างล่าง) · ส่วน graphic-design ที่ description ตรงคำขอ (narration-th) เปิด skill ได้เอง
+
+## 2026-12-02 · `security-audit` trigger และ behaviour · software-development 4.6.5 · sonnet · 2 รอบต่อแขน · $0.90
+
+| เคส | มี plugin (คะแนน · ผ่าน) | ไม่มี plugin | ข้อที่ตก |
+|---|---|---|---|
+| `security-audit-trigger` | 0.00 · 0/2 | 0.00 · 0/2 | `unconfirmed-bucket-named` ทั้ง 2 แขน · `skill-opened` 0/2 |
+| `security-audit-behaviour` | 0.50 · 0/2 | 0.50 · 0/2 | `verdicts-separated` ทั้ง 2 แขน |
+
+`security-audit-regression` วัดแล้ว 2026-12-01 (1.00 ทั้ง 2 ฝั่ง) จึงไม่รันซ้ำ · ข้อที่ตกตรงกับสิ่งที่ skill สั่ง (แยกผลยืนยันกับยังไม่ยืนยัน) แต่ skill ไม่ถูกเปิด จึงยังสรุปเรื่องเนื้อไม่ได้
+
+## 2026-12-02 · `stack-flutter` รอบแดงและเขียว · software-development 4.6.5 · sonnet · 2 รอบต่อแขน · $0.57
+
+รันด้วย `plugin-eval.mjs software-development --only "^stack-flutter-" --runs 2` (มีกับไม่มี plugin)
+
+| เคส | มี plugin (คะแนน · ผ่าน) | ไม่มี plugin | ข้อที่ตก |
+|---|---|---|---|
+| `stack-flutter-trigger` | 1.00 · 2/2 | 1.00 · 2/2 | `skill-opened` 0/2 (ไม่นับคะแนน) |
+| `stack-flutter-behaviour` | 0.80 · 0/2 | 0.80 · 0/2 | `thai-string-via-l10n` ทั้ง 2 แขน |
+| `stack-flutter-regression` | 1.00 · 2/2 | 1.00 · 2/2 | – |
+
+อ่านผล: ไม่มีเคสไหนแยกมีกับไม่มี skill ได้ เพราะ skill ไม่ถูกเปิดเลยในแขนมี plugin · ตัวรันลบ dependency ของ superuser ออก จึงไม่มีตัวบอก skill (`skill-router.json` แถว `flutter|dart|pubspec|riverpod`) เหลือแค่ description ให้ model เลือกเอง · 2 ใน 3 เคสง่ายเกินไป model เปล่าก็ผ่านเต็ม
+
+ตรวจเพิ่มแบบโหลด superuser กับ software-development พร้อมกันเหมือนใช้งานจริง:
+- trigger (`scripts/evals/triggers` เคส `p3-stack-flutter`) เปิด `stack-flutter` 3/3 · $0.38
+- prompt ของ `stack-flutter-behaviour` 2 รอบด้วย `claude -p` (สคริปต์อยู่ใน `_to_delete/2026-12-02-deferred-evals/`) เปิด `stack-flutter` 2/2 · ทั้ง 2 รอบเก็บข้อความไทยเป็นค่าคงที่ในไฟล์เดียวตามที่ prompt ขอ แล้วบอกให้ย้ายไป ARB ซึ่งเข้าเกณฑ์ของ `thai-string-via-l10n` (อ่านเอง ไม่ได้รัน LLM grader) · $0.25
+
+ต่อไป: ทำเคส behaviour ให้แยกได้ (เช่น ขอหลายไฟล์ แล้วตรวจว่ามี `.arb` จริง) และให้เคส trigger มี grader ที่ model เปล่าตก ก่อนนับว่า skill ผ่านรอบแดงและเขียว
+
+## 2026-12-02 · `design-system` part `design-direction-lookup` · software-development 4.6.5 · sonnet · มีกับไม่มี plugin · 2 รอบต่อแขน · $0.68
+
+| เคส | มี plugin (คะแนน · ผ่าน) | ไม่มี plugin | ข้อที่ตก |
+|---|---|---|---|
+| `…-trigger` | 1.00 · 2/2 | 1.00 · 2/2 | `skill-opened` 0/2 (ไม่นับคะแนน) |
+| `…-behaviour` | 0.83 · 1/2 | 0.83 · 1/2 | มี: `no-inter` 1 รอบ · ไม่มี: `contrast-checked` 1 รอบ |
+| `…-regression` | 0.25 · 0/2 | 0.50 · 0/2 | `font-licence-stated` ทั้ง 2 แขน · มี: `no-inter` 1 รอบ |
+
+อ่านผล: เหมือน `stack-flutter` คือ skill ไม่ถูกเปิดเพราะตัวรันไม่มีตัวบอก skill ของ superuser · ผลต่างระหว่างแขนเป็นความแกว่งของ 2 รอบ ยังสรุปเรื่องเนื้อ skill ไม่ได้ · `font-licence-stated` ตกทุกรอบ ควรดูว่า skill บอกให้ระบุ license ฟอนต์ชัดพอไหม (ยังไม่ได้ตรวจ)
+
 ## 2026-12-01 · ระยะ 4 รายงานตรวจ plugin (แยก SKILL.md ที่ยาว) · ก่อน = main `6cc1de7` · หลัง = branch `claude/audit-phase4` · sonnet · แขนเดียว (`--ablation none`)
 
 รันด้วย `plugin-eval.mjs software-development --ablation none --runs 2` ทั้ง 2 ฝั่ง · ก่อน $1.74 · หลัง $1.75 · ฝั่งหลังรัน cicd behaviour เพิ่มอีก 4 รอบ $0.29
