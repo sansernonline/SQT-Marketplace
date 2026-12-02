@@ -67,7 +67,7 @@ Last checked 2026-10-06 · Sources: https://www.rd.go.th/59670.html , https://ww
 | ThaiESG | 30% of income, max 300,000 | **outside** the 500,000 cap; for buys in 2567–2569 hold 5 full years; ThaiESGX new money merges into this 300,000 in 2569 |
 | Super Savings Fund (SSF) | 0 for new buys | no deduction for purchases from 2568; units bought 2563–2567 must still be held 10 years or the tax saved is repaid |
 
-ThaiESG after 2569: max 100,000 and 8-year hold for 2570–2575 per SEC Q&A (รอยืนยัน — check before advising for 2570).
+ThaiESG after 2569: max 100,000 and 8-year hold for units bought 2570–2575, confirmed 2026-12-02 against RD and กฎกระทรวง ฉบับที่ 395 → [`deductions-2570.md`](deductions-2570.md).
 
 Last checked 2026-10-06 · Sources: https://www.sec.or.th/TH/Documents/Thai%20ESGX/QA-LTF-to-Thai%20ESGX-010468.pdf , https://www.thairath.co.th/money/economics/thai_economics/2899435
 

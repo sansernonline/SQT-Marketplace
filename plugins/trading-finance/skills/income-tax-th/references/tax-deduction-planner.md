@@ -12,7 +12,7 @@ Not for: filing itself (ภ.ง.ด.90/91, deadlines) and dividends, interest, c
 
 ## Steps
 
-1. **Fix the tax year.** Planning in October 2026 means tax year 2569, filed Jan–Mar 2570. Money must be paid by **31 December**. Do not use 2568-only items (ThaiESGX May–June window, LTF switch, 9,000 SSO) for 2569.
+1. **Fix the tax year.** Planning in October 2026 means tax year 2569, filed Jan–Mar 2570. Money must be paid by **31 December**. Do not use 2568-only items (ThaiESGX May–June window, LTF switch, 9,000 SSO) for 2569. Money paid in 2027 is tax year 2570: run with `--year 2570` and take caps from [`deductions-2570.md`](deductions-2570.md) (ThaiESG drops to 100,000 with an 8-year hold).
 2. **Collect income** in one question if missing: yearly salary + bonus (employer's ทวิ 50 estimate or payslips × 12), freelance 40(2), other income, PVD rate, social security deducted, premiums already paid.
 3. **Compute tax now** with `node scripts/tax.mjs <file.json>` (never by hand): income − expense deduction (50%, max 100,000 for salary) − allowances already locked in = net income → rate table. Caps and rates → [`deductions-2569.md`](deductions-2569.md), never from memory.
 4. **Find the marginal rate.** A 1-baht deduction saves the marginal rate of the band the net income falls in. A deduction that crosses into a lower band saves the lower rate on the crossing part (`tax.mjs` prints the rate before and after). If net income is already in the 0% band, stop: more deductions save nothing.
@@ -32,11 +32,11 @@ Rules:
 ## Tax script
 
 ```
-node scripts/tax.mjs <file.json> [--json]     # example file: scripts/example.json
+node scripts/tax.mjs <file.json> [--year 2569|2570] [--json]     # default 2569 · example file: scripts/example.json
 node scripts/tax.mjs --self-test
 ```
 
-Input file shape, keys with a cap check, output fields and where rates live → [`script.md`](script.md). Put other income in `otherIncome`, a purchase plan under `buy`, dividends under `dividends`. A new tax year needs a new `scripts/rates-2569.json`-style file from a checked reference, never edited from memory.
+Input file shape, keys with a cap check, output fields and where rates live → [`script.md`](script.md). Put other income in `otherIncome`, a purchase plan under `buy`, dividends under `dividends`. A new tax year needs a new `scripts/rates-<year>.json` file from a checked reference and its year added to `YEARS` in `tax.mjs`, never edited from memory.
 
 **Script path:** installed: `ls -d ~/.claude/plugins/cache/*/trading-finance/*/skills/income-tax-th/scripts/tax.mjs | sort -V | tail -1` · in the SQT-Marketplace repo: `plugins/trading-finance/skills/income-tax-th/scripts/tax.mjs` · Node only, no dependencies.
 
@@ -50,13 +50,14 @@ Input file shape, keys with a cap check, output fields and where rates live → 
 ## Check before done
 
 - Every tax figure comes from a `tax.mjs` run in this session (not added up by hand), and the final plan was rerun as one `buy` set.
-- `rates-2569.json` `checked` date is stated; the tax year in the answer matches `tax_year` in that file.
+- The rates file's `checked` date is stated; the tax year in the answer matches `tax_year` in the file the script printed (`rates-2569.json` or `rates-2570.json`).
 - Each `คำเตือน` line from the script is either fixed in the input or repeated to the user.
 - Room left and the cash locked up are in the answer.
 
 ## References
 
-- [`deductions-2569.md`](deductions-2569.md) — open for current caps and the rate table
+- [`deductions-2569.md`](deductions-2569.md) — open for caps and the rate table, tax year 2569 (income 2026)
+- [`deductions-2570.md`](deductions-2570.md) — open for tax year 2570 (money paid in 2027)
 - [`checklist-and-example.md`](checklist-and-example.md) — open to walk the 20-item checklist or show a worked before / after example
 - [`script.md`](script.md) — open when writing the script's input file or reading its output
 - [`knapsack.md`](knapsack.md) — open when several items compete for one budget
