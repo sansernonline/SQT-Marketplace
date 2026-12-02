@@ -22,7 +22,7 @@ Scoring files: `templates/rice.json` for RICE and `templates/knapsack.json` for 
 ## Steps every part shares
 
 1. Look for the team's existing format first (roadmap, backlog file, last retro). Use it before writing a new one.
-2. Ask the user once for the facts that change the whole plan. Other unknowns are written as `(รอยืนยัน)` (awaiting confirmation), and the work goes on.
+2. Do not ask. Decide the choices that change the plan by research + vote (list under ตัดสินใจเอง); write missing facts as `(รอยืนยัน · ผู้ใช้: <what to give>)` and go on.
 3. Score items by putting them in a JSON file and running `decision-desk/decision-scoring` (`priority` for RICE, `knapsack` for capacity). Do not do the arithmetic by hand.
 4. Save the output to its own file, such as `docs/sprints/sprint-NN.md`. Never overwrite an earlier sprint.
 

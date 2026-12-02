@@ -5,7 +5,7 @@
 
 - [Use when](#use-when)
 - [Use another skill instead or together](#use-another-skill-instead-or-together)
-- [1 · Search first, then ask once](#1--search-first-then-ask-once)
+- [1 · Search first, then decide](#1--search-first-then-decide)
 - [2 · Dockerfile](#2--dockerfile)
 - [3 · manifest](#3--manifest)
 - [4 · Helm chart](#4--helm-chart)
@@ -43,9 +43,9 @@ Do not use when: there is no cluster yet and machines or a node pool must be cre
 | Metrics · alerts · dashboards (Prometheus/Grafana) | [`incidents-and-monitoring`](../../incidents-and-monitoring/SKILL.md) | This one only lets the pod expose metrics |
 | Kafka itself (topic · partition · consumer) | [`async-messaging`](../../async-messaging/SKILL.md) | This one only covers scaling consumers by queue (step 3.7) |
 
-## 1 · Search first, then ask once
+## 1 · Search first, then decide
 
-Search the repo and the machine: Dockerfile · `deploy/` · `Chart.yaml` · `kubectl config current-context` (read only) · `helm version` · existing pipelines. Ask once, and only for what you cannot find yourself:
+Search the repo and the machine: Dockerfile · `deploy/` · `Chart.yaml` · `kubectl config current-context` (read only) · `helm version` · existing pipelines. Settle what you cannot find yourself, without asking:
 
 | Question | Why it matters |
 |---|---|

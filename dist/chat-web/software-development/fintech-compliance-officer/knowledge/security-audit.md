@@ -1181,7 +1181,7 @@ return <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(user.bio) }} /
 
 # Setup questions and profiles
 
-Moved from section 1 of SKILL.md: the questions to ask once at the start, the three profiles, and the small-project shortcut.
+Moved from section 1 of SKILL.md: the setup choices to settle at the start, the three profiles, and the small-project shortcut.
 
 ## 1 · Ask everything once at the start
 

@@ -21,7 +21,7 @@ description: Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
 
 ## Steps every part shares
 
-1. **Search the repo before asking.** Read the existing config, scripts and variable names first, then ask the user once, with every question together.
+1. **Search the repo before asking.** Read the existing config, scripts and variable names first, then decide the rest (list under ตัดสินใจเอง).
 2. **Pass the money gate before anything paid.** State the plan and monthly price from the current pricing page, with the date you checked it. If the user has not set a limit, create nothing paid.
 3. **Show the plan before the change.** For Terraform, a person reads the `plan` in a pull request first. For a deletion, list the listing first, then ask.
 

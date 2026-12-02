@@ -1,5 +1,11 @@
 # Changelog — software-development
 
+## 4.6.3 — 2026-12-02
+
+- ขั้น ask once ใน skill และ agent (deploy · R2 · Kubernetes · Render · วางแผน · BRD · FSD · reverse engineering · security scan · pyright · ทิศทางหน้าจอ) เปลี่ยนเป็นตัดสินเองตามกฎไม่ถามเจ้าของ
+- agent 8 ตัวเขียนว่าโค้ดต้องผ่าน 3 เกณฑ์ แต่เขียนไว้ 2 ข้อ แก้เป็น 2
+- `docx_build.py --self-test` หา `brandkit` เจอแล้ว (ไฟล์ย้ายไป `document-design/scripts` ตอนรวม skill)
+
 ## 4.6.2 — 2026-12-02
 
 - ตัวอย่าง `config.json` ของ superuser สาขานี้มีโมดูล `request_ledger` (สมุดคำขอ) ตามแกน superuser 4.12.0

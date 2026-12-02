@@ -15,7 +15,7 @@
 
 ## 1 · Before searching — narrow the frame
 
-Be able to answer these before searching. Ask once at the start as a multiple-choice question, and every option carries evidence (skill `superuser` section 6). Ask only what changes the scope of the whole job (the name and edition of the reference app; the edition options come from that app's official pricing page). For the rest, choose yourself and give the reason, or mark `(รอยืนยัน)` (awaiting confirmation) and carry on:
+Be able to answer these before searching. Do not ask. Take the app name and edition from the request; if missing, pick the closest edition from the app's official pricing page and list it under ตัดสินใจเอง. For the rest, choose yourself and give the reason, or mark `(รอยืนยัน · ผู้ใช้: <what to give>)` and carry on:
 
 | Question | Why it matters |
 |---|---|

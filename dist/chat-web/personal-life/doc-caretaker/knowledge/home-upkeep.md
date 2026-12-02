@@ -338,9 +338,9 @@ Authorities: กรมการปกครอง (Department of Provincial Admi
 | | Keeping the papers (ทะเบียนบ้าน, lease, deposit receipts) and their dates → `family-legal` |
 | | Car tax, พ.ร.บ., licence renewal → `vehicle-care.md` · school transfer → `family-care` |
 
-## Ask once at the start
+## Facts to collect at the start
 
-Old place rented or owned · new place rented or owned · same province or not · who moves (how many people) · move date · electricity area (MEA = Bangkok, Nonthaburi, Samut Prakan; elsewhere PEA) and water (MWA or PWA) at both places · car or motorbike · children in school. Missing answers → `(รอยืนยัน)` and carry on.
+Old place rented or owned · new place rented or owned · same province or not · who moves (how many people) · move date · electricity area (MEA = Bangkok, Nonthaburi, Samut Prakan; elsewhere PEA) and water (MWA or PWA) at both places · car or motorbike · children in school. Read them from the conversation; a missing one → `(รอยืนยัน · ผู้ใช้: <what to give>)` and carry on.
 
 ## 1 · ทะเบียนบ้าน — three ways to move it
 
@@ -397,7 +397,7 @@ Steps: give notice in writing (keep a photo of the signed copy) → on the last 
 
 ## Workflow
 
-1. **Answers from "Ask once"** → choose the ทะเบียนบ้าน way (ย้ายปลายทาง unless the user prefers otherwise).
+1. **Facts from "Facts to collect at the start"** → choose the ทะเบียนบ้าน way (ย้ายปลายทาง unless the user said otherwise; list it under ตัดสินใจเอง).
 2. **Timeline** with real dates: T−30 notice to landlord, book movers, ask the new เจ้าบ้าน for ID copy and consent · T−7 book internet, gather deposit receipts · T−1 meter photos at the old place · T0 meter photos at the new place, start of the 15-day clock · T+1 to T+15 ทะเบียนบ้าน, utilities, notify list · deposit due date.
 3. **Record in `family-legal`:** update the ทะเบียนบ้าน row, add rows for the new lease and each deposit receipt (`section = contract`, `amount` = deposit, `end_date` = refund due date, `ref_no` last 4 only), and run its `due-dates.mjs` for the watch.
 4. **Report:** a table of task · date due · where · what to bring · done, with every `(รอยืนยัน)` listed at the end.
