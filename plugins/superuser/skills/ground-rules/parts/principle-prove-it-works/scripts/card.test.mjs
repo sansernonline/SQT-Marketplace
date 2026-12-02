@@ -421,9 +421,25 @@ test('diff prints only the changes inside the card touch paths', () => {
     run(root, 'start', 'T-01');
     writeFileSync(join(root, 'src/a.js'), 'line\nmore\n');
     writeFileSync(join(root, 'other/o.js'), 'line\nelse\n');
+    writeFileSync(join(root, 'src/new.js'), 'brand new\n');
+    writeFileSync(join(root, 'other/new.js'), 'outside\n');
     const d = run(root, 'diff', 'T-01');
     assert.equal(d.code, 0, d.out);
     assert.ok(d.out.includes('src/a.js'));
     assert.ok(!d.out.includes('other/o.js'));
+    assert.ok(d.out.includes('new file (untracked): src/new.js') && d.out.includes('+brand new'), d.out);
+    assert.ok(!d.out.includes('other/new.js'), d.out);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('start --restart skips the prerun, since part of the work may already pass', () => {
+  const root = makeRepo();
+  try {
+    rawDone(root, 'T-01', '', [FAIL]);
+    assert.equal(run(root, 'start', 'T-01').code, 0);
+    rawDone(root, 'T-01', '', [PASS]);
+    assert.equal(run(root, 'start', 'T-01').code, 1);
+    const r = run(root, 'start', 'T-01', '--restart');
+    assert.equal(r.code, 0, r.out);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

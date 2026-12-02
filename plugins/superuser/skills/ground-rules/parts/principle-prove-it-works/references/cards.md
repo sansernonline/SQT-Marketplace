@@ -38,7 +38,7 @@ Notes for the worker.
 ## The loop
 
 1. The lead writes the cards. `card.mjs next --parallel` lists the cards that can run at the same time (dependencies done, no overlapping `touch`).
-2. `card.mjs start <id>` — first runs every `done_when` command and refuses to start (exit 1) if one already passes, because a check that passes before the work cannot see the missing work. The message shows which command passed. A check that should pass from the start (for example a guard that must stay green) is listed under `passes_by_design` with the exact same line. Then it records the start commit and which files were already dirty, so old changes are not blamed on this card.
+2. `card.mjs start <id>` — first runs every `done_when` command and refuses to start (exit 1) if one already passes, because a check that passes before the work cannot see the missing work. The message shows which command passed. A check that should pass from the start (for example a guard that must stay green) is listed under `passes_by_design` with the exact same line. A check that errors or runs past `--timeout` (60 s by default here) counts as failing, so the card starts. `--restart` skips this prerun, because part of the work may already pass. Keep `done_when` free of side effects (no build output, no migration), since the prerun runs it before the dirty-file snapshot. Then it records the start commit and which files were already dirty, so old changes are not blamed on this card.
 3. The worker edits only files that match `touch`.
 4. `card.mjs verify <id>` — runs every `done_when` command, then fails the card if a file outside `touch` or inside `dont_touch` changed, or if it changed more than 2 times the size cap. Over the cap but under 2 times → warning; the reviewer decides or the lead splits the card.
 5. A fresh reviewer checks the card. The lead records the round: `card.mjs review <id> pass` or `card.mjs review <id> fail --kind spec-mismatch,missing-test --note "..."`. A fail reopens the card; the worker fixes it and runs verify again.
@@ -84,8 +84,8 @@ When a project has `evidence/`, the Stop hook blocks the end of the session once
 
 | Command | Does |
 |---|---|
-| `card.mjs start <id> [--restart]` | begin a card (dependencies must be done) |
-| `card.mjs diff <id>` | print `git diff` from the start commit, limited to the card's `touch` paths; a reviewer reads only that |
+| `card.mjs start <id> [--restart] [--timeout <sec>]` | begin a card (dependencies must be done; prerun of `done_when`, 60 s per check by default, skipped on `--restart`) |
+| `card.mjs diff <id>` | print `git diff` from the start commit, limited to the card's `touch` paths, plus new untracked files there; a reviewer reads only that · no `touch` line → whole diff with a warning |
 | `card.mjs verify <id> [--timeout <sec>]` | run the checks, write evidence, exit 0 pass · 1 fail |
 | `card.mjs review <id> pass\|fail [--kind a,b] [--note text]` | record a review round |
 | `card.mjs abandon <id> --reason <text>` | give up a card |

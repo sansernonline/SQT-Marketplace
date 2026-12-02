@@ -169,10 +169,12 @@ function cmdStart(root, state, id, flags) {
   const old = readJson(evidencePath(state, id));
   if (old && statusOf(old) !== 'abandoned' && !flags.restart) die(`${id} already has evidence (${statusOf(old)}). Use --restart to start again.`, 1);
   // Prerun: a check that already passes cannot see the missing work, so refuse unless the card marks it passes_by_design.
-  const timeout = flags.timeout === undefined ? 600 : Number(flags.timeout);
+  // Skipped on --restart (part of the work may be done, so checks may pass) · 60 s per check by default, so a check that
+  // needs a server or hangs costs a minute, not ten · a check that errors or times out counts as failing, so start goes on
+  const timeout = flags.timeout === undefined ? 60 : Number(flags.timeout);
   if (!(timeout > 0)) die('--timeout must be a number of seconds.');
   const byDesign = list(card.passes_by_design);
-  for (const cmd of list(card.done_when).filter(c => !byDesign.includes(c))) {
+  for (const cmd of flags.restart ? [] : list(card.done_when).filter(c => !byDesign.includes(c))) {
     if (runCommand(root, cmd, timeout).exit === 0) {
       die(`Cannot start ${id}: this done_when check already passes, so it cannot see the missing work: ${cmd}
 Fix the check so it fails before the work. If it should pass from the start, add the exact line under passes_by_design in cards/${id}.md:
@@ -269,14 +271,21 @@ function cmdVerify(root, state, id, flags) {
   return pass ? 0 : 1;
 }
 
-// Prints git diff limited to the card's touch paths, from the start commit (or HEAD if not started).
+// Prints git diff limited to the card's touch paths, from the start commit (or HEAD if not started),
+// then new untracked files inside touch as `+` lines (git diff leaves them out) · no touch line → whole diff, with a warning
 function cmdDiff(root, state, id) {
   const card = loadCard(state, id);
   const base = readJson(evidencePath(state, id))?.started?.commit || 'HEAD';
   const paths = list(card.touch).map(g => `:(glob)${g}`);
-  const out = git(root, ['diff', '--relative', base, ...(paths.length ? ['--', ...paths] : [])]);
+  if (!paths.length) console.error(`warning: ${id} has no touch line, so this is the whole diff`);
+  const spec = paths.length ? ['--', ...paths] : [];
+  const out = git(root, ['diff', '--relative', base, ...spec]);
   if (out === null) die('git diff failed: is this a git repo with a commit?', 1);
   process.stdout.write(out);
+  for (const f of gitLines(git(root, ['ls-files', '--others', '--exclude-standard', ...spec]))) {
+    const text = readFileSync(join(root, f), 'utf8');
+    process.stdout.write(`new file (untracked): ${f}\n${text.split('\n').map(l => `+${l}`).join('\n')}\n`);
+  }
   return 0;
 }
 
