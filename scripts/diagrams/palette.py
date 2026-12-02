@@ -1,4 +1,4 @@
-"""สีประจำ plugin + ไอคอน — นิยามที่เดียว ใช้ร่วมใน kit/ · build.py · v2/pb_auto.py · flow/build_flow.py
+"""สีประจำ plugin + ไอคอน — นิยามที่เดียว ใช้ร่วมใน kit/ · v2/ · compare/ · flow/build_flow.py
 
 ไอคอนอ่านจาก plugins/<plugin>/assets/icon.svg (ไอคอนประจำ plugin ตัวจริง) · สีประจำ plugin คือสีกลางของกรอบไอคอน
 เข้มขึ้นจนไอคอนขาวบนพื้นสีได้ ≥ 3.4:1 · plugin ที่ยุบไปแล้ว (ข้อมูลเก่ายังอ้างชื่อ) ใช้ของ plugin ที่รับไป

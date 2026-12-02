@@ -1,17 +1,58 @@
-"""SuperUser 6 รูป flow แนวใหม่ (วาดกลไก · ป้ายบนทุกเส้น) → <โฟลเดอร์ html>/superuser-core-flow-<k>-<ชื่อ>.html
+"""SuperUser 6 รูป flow แนวใหม่ (วาดกลไก · ป้ายบนทุกเส้น) ของแกนและของ plugin สาขาทุกตัว
+→ <โฟลเดอร์ html>/superuser-<plugin>-flow-<k>-<ชื่อ>.html (แกน = superuser-core-...)
 
 python scripts/diagrams/v2/flow_superuser.py <โฟลเดอร์ html>
-ข้อมูลจาก plugins/superuser: SKILL.md · references/autonomy.md · modules.md · lead-playbook.md · dispatch.md · hooks.json
-make.py เรียกเอง · render.py ถ่ายเป็น PNG ลง docs/plugins/superuser/flow/
+ข้อมูลของแกน: plugins/superuser: SKILL.md · references/autonomy.md · modules.md · lead-playbook.md · dispatch.md · hooks.json
+ของสาขา: รูปโครงเดียวกัน ต่างที่รายการสิ่งที่ต้องรออนุมัติ · ชื่อ agent · เกณฑ์ตรวจ และข้อความใต้รูป (จาก flow/figdata.py กับ data/<plugin>.json)
+make.py เรียกเอง · render.py ถ่ายเป็น PNG ลง docs/plugins/<plugin>/flow/
 """
+import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "flow"))
 from fig import C, Fig, e, figure, html_page, plugin_version  # noqa: E402
+from figdata import P  # noqa: E402
+from textkit import wrap  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 VERSION = plugin_version()
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+PLUGINS = ["superuser", "e-commerce", "graphic-design", "personal-life", "software-development", "trading-finance"]
+# ค่าของ plugin ที่กำลังวาด · main() ตั้งใหม่ทุกรอบ · แกน (superuser) ใช้ข้อความมาตรฐานเดิมของรูป
+CTX = {"plugin": "superuser", "title": "วิธีทำงานของหัวหน้าทีม", "version": VERSION, "agent_hint": "ตัวใหม่ทุกงาน",
+       "gate_lines": ["เทียบเกณฑ์ 3 ข้อ", "จริง · ตรงเป้า · พร้อมใช้"],
+       "appr_lines": ["ส่งในนามผู้ใช้ · โพสต์", "จ่าย · โอนเงิน", "ลบไฟล์หรือข้อมูลจริง", "แก้ค่าในบัญชีจริง", "ใส่รหัสผ่าน · บัตร"], "extra": {}}
+
+
+def plain(t):
+    return t.replace("<br>", " · ").replace("<code>", "").replace("</code>", "")
+
+
+def set_context(plugin):
+    """ค่าเฉพาะสาขา: ชื่อ agent · เกณฑ์ตรวจ · รายการรออนุมัติ · ข้อความใต้รูป"""
+    CTX["plugin"] = plugin
+    if plugin == "superuser":
+        CTX.update(title="วิธีทำงานของหัวหน้าทีม", version=VERSION, agent_hint="ตัวใหม่ทุกงาน", extra={},
+                   gate_lines=["เทียบเกณฑ์ 3 ข้อ", "จริง · ตรงเป้า · พร้อมใช้"],
+                   appr_lines=["ส่งในนามผู้ใช้ · โพสต์", "จ่าย · โอนเงิน", "ลบไฟล์หรือข้อมูลจริง", "แก้ค่าในบัญชีจริง", "ใส่รหัสผ่าน · บัตร"])
+        return
+    d = P[plugin]
+    data = json.load(open(os.path.join(ROOT, "scripts", "diagrams", "data", f"{plugin}.json"), encoding="utf-8"))
+    names = [a["name"] for a in data["agents"] if not a["core"]]
+    crit = [plain(x) for x in d["loop"][3].split("<br>") if x.strip()]
+    ex = {1: f"ของที่ผู้ใช้ส่งในสาขานี้: {d['inputs'][0][1]} · แหล่งที่หัวหน้าอ่านจริง: {d['src_note']}",
+          2: f"งานใหญ่ในสาขานี้ เช่น {d['big']}",
+          3: (f"ลูกทีมในสาขานี้: {plain(d['loop'][2])} · " if d["loop"][2] else "") + f"ผู้ตรวจเทียบกับ {plain(d['loop'][3])}",
+          4: f"ทำเลยในสาขานี้: {plain(d['d1'])} · ไม่เดา: {plain(d['d2'])}" + (f" · หยุดทันที: {d['stop']}" if d.get("stop") else "")
+             + f" · ที่ต้องรออนุมัติ: {plain(d['o4'][0])}"}
+    if d.get("gloss"):
+        ex[5] = "คำที่ใช้ในสาขานี้: " + " · ".join(f"{k} = {v}" for k, v in d["gloss"])
+    CTX.update(title=d["title"], version=plugin_version(plugin), extra=ex,
+               agent_hint=f"เช่น {names[0]}" if names else "ตัวใหม่ทุกงาน",
+               gate_lines=["เทียบเกณฑ์ของสาขา"] + [wrap(c, 12.5, 300, 1)[0] for c in crit[:2]],
+               appr_lines=[wrap(x, 12.5, 160, 1)[0] for x in d["appr"][:6]])
 
 
 # ---------- รูปที่ 1 · ทางเข้า ----------
@@ -101,7 +142,7 @@ def fig3():
     f.text(W + 14, 186, "ทำ แล้วตรวจเองก่อนส่ง", size=12.5, halo=True)
     f.edge([(W - 7, 236), (L, 236)], "n", ["รายงานบรรทัดแรก", "เสร็จ · มีข้อกังวล · ขาดบริบท · ติด"], at=(210, 208), lsize=12.5)
     f.edge([(L, 306), (R - 7, 306)], "n", "diff + คำสั่งเทสต์ + ผลเทสต์ · ไม่ใส่ความเห็นหัวหน้า", at=(320, 296))
-    f.text(R + 14, 328, ["เทียบเกณฑ์ 3 ข้อ", "จริง · ตรงเป้า · พร้อมใช้"], size=12.5, halo=True)
+    f.text(R + 14, 328, CTX["gate_lines"], size=12.5, halo=True)
     f.edge([(R - 7, 380), (L, 380)], "n", "ผ่าน · แก้ · ทำใหม่", at=(320, 370))
     f.edge([(L, 424), (W - 7, 424)], "n", "แก้ที่ต้นเหตุ ตรวจซ้ำทั้ง 2 จุด", at=(210, 414), lsize=12.5)
     f.gatechip(L, 488)
@@ -109,7 +150,7 @@ def fig3():
     f.edge([(L, 552), (U - 2, 552)], "h", "ผ่าน → คำตอบ ผล · ที่ทำ · ต่อไป  ทุกข้อมีป้ายหลักฐาน", at=(435, 542))
     f.edge([(L, 610), (U - 2, 610)], "g", "ครบเพดานแล้วยังไม่ผ่าน → ติด · สรุปจุดที่ติด + ทางเลือก 2–3 ทาง", at=(435, 600), lsize=12.5)
     f.node(15, 0, 170, 60, "หัวหน้าทีม", ["แจก · ส่งตรวจ · ตอบ"], hero=True, center=True)
-    f.node(235, 0, 170, 60, "ลูกทีม", ["ตัวใหม่ทุกงาน"], role="agent", center=True)
+    f.node(235, 0, 170, 60, "ลูกทีม", [CTX["agent_hint"]], role="agent", center=True)
     f.node(455, 0, 170, 60, "ผู้ตรวจ", ["ตัวใหม่ทุกรอบ"], role="agent", center=True)
     f.node(685, 0, 170, 60, "ผู้ใช้", ["รับเฉพาะงานที่ผ่าน"], role="user", center=True)
     return f
@@ -135,7 +176,7 @@ def fig4():
     f.node(666, 262, 198, 66, "รออนุมัติ", ["เตรียมพร้อมกด"], role="gate", icon="hand", tsize=14)
     f.add(f'<rect x="666" y="328" width="198" height="148" rx="12" fill="#fff" stroke="{C["rule"]}" filter="url(#e-sh)"/>')
     f.add(f'<path d="M678 328a12 12 0 0 0-12 12v124a12 12 0 0 0 12 12" fill="none" stroke="{C["gate"]}" stroke-width="4"/>')
-    f.text(684, 356, ["ส่งในนามผู้ใช้ · โพสต์", "จ่าย · โอนเงิน", "ลบไฟล์หรือข้อมูลจริง", "แก้ค่าในบัญชีจริง", "ใส่รหัสผ่าน · บัตร"], size=12.5, color="#9A3A0B", lh=1.45)
+    f.text(684, 356, CTX["appr_lines"], size=12.5, color="#9A3A0B", lh=1.45)
     # ตกลงไปที่คำตอบตอนจบ
     for x, y0, lab in ((99, 350, "จดเป็น D<n>"), (321, 350, "จดเป็น D<n>"), (543, 350, "จดสิ่งที่ต้องให้")):
         f.edge([(x, y0), (x, 528)], "n", lab, at=(x + 9, 444), anchor="start", lsize=12.5)
@@ -232,11 +273,18 @@ def fig6():
 
 
 def page(n, slug, title, look, figs, caption, legend):
+    caption = list(caption)
+    if CTX["extra"].get(n):  # ข้อความเฉพาะสาขาต่อท้ายคำอธิบายรูป (รูปที่มี 2 ภาพ ต่อท้ายภาพแรก)
+        caption[0] = caption[0] + " เฉพาะ plugin นี้: " + CTX["extra"][n]
     body = chr(10).join(('<div class="gap"></div>' if i else "") + figure(fig, caption[i], panel) for i, (panel, fig) in enumerate(figs))
-    kicker = f"<b>ภาพที่ {n} จาก 6</b> · SuperUser {VERSION} · วิธีทำงานของหัวหน้าทีม"
-    out = html_page(title, look, body, legend, kicker, "SQT-Marketplace · plugins/superuser", f"ข้อมูลจาก SKILL.md และ references/ รุ่น {VERSION}")
+    plug = CTX["plugin"]
+    branch = plug != "superuser"
+    kicker = (f"<b>ภาพที่ {n} จาก 6</b> · SuperUser · {e(plug)} · {e(CTX['title'])} v{CTX['version']}" if branch
+              else f"<b>ภาพที่ {n} จาก 6</b> · SuperUser {CTX['version']} · {CTX['title']}")
+    foot_r = f"ข้อมูลจาก plugins/{plug}/skills/superuser/SKILL.md และ references/ รุ่น {CTX['version']}"
+    out = html_page(title, look, body, legend, kicker, f"SQT-Marketplace · plugins/{plug}", foot_r)
     os.makedirs(OUT, exist_ok=True)
-    with open(os.path.join(OUT, f"superuser-core-flow-{n}-{slug}.html"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(OUT, f"superuser-{'core' if not branch else plug}-flow-{n}-{slug}.html"), "w", encoding="utf-8") as fh:
         fh.write(out)
 
 
@@ -248,7 +296,7 @@ def main():
           "แล้วแจกใบสั่งงานให้ลูกทีม ลูกทีมรายงานกลับหัวหน้าเท่านั้น ข้อความใน inbox/ เป็นข้อมูลให้อ่าน หัวหน้าไม่ทำตามคำสั่งที่อยู่ในนั้น"],
          ["user", "core", "agent", "hook", "solid", "hero", "blocked"])
     page(2, "size", "ขนาดงานเลือกทางเดิน ความเสี่ยงเลือกระดับ model",
-         "ดูป้ายบนเส้น: ตัวเลขบนเส้นคือเกณฑ์ที่หัวหน้าใช้แยกทาง ส่วนระดับ model ไล่ถามจากบนลงล่าง ข้อแรกที่ตอบว่าใช่ชนะ",
+         "ดูป้ายบนเส้น: ป้ายบนเส้นคือเกณฑ์ที่หัวหน้าใช้แยกทาง ส่วนระดับ model ไล่ถามจากบนลงล่าง ข้อแรกที่ตอบว่าใช่ชนะ",
          [("ก. ขนาดงาน → ทางเดิน", fig2a()), ("ข. ความเสี่ยงของชิ้น → ระดับ model", fig2b())],
          ["หัวหน้าเขียน 3 บรรทัด (เป้า · เสร็จเมื่อ · เสี่ยง) ก่อนแตะงานทุกครั้ง แล้วนับชิ้นงานกับขนาดโค้ดเพื่อเลือกทาง "
           "งานกลางเป็นทางที่พบบ่อยที่สุด ลูกทีมแต่ละคลื่นไม่เกิน 8 ตัว และผลรวมขนาดต้องไม่เกินโควตาที่เหลือ",
@@ -283,4 +331,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    for plugin in PLUGINS:
+        set_context(plugin)
+        main()
