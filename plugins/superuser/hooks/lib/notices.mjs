@@ -73,7 +73,7 @@ export function digestNotice(teamDir) {
 export const LINT_SCOPE = "checks only JSON · .mjs/.cjs syntax · merge conflict markers — does not check security, logic or style (for deeper security use skill security-gate)";
 const LINT_SKIP = /(^|[\\/])(node_modules|\.git|_to_delete)([\\/]|$)/;
 const TEXT_EXT = /\.(?:json|mjs|cjs|js|ts|tsx|jsx|py|cs|md|html|css|yml|yaml|sql)$/i;
-export function lintHint(input) {
+export function lintHint(input, timeoutMs = 3000) {
   if (!["Write", "Edit", "MultiEdit"].includes(input.tool_name)) return "";
   const path = String(input.tool_input?.file_path ?? "");
   if (!path || LINT_SKIP.test(path) || !TEXT_EXT.test(path)) return "";
@@ -82,7 +82,7 @@ export function lintHint(input) {
   if (/\.json$/i.test(path)) { try { JSON.parse(text.replace(/^﻿/, "")); } catch (e) { problems.push(`JSON does not parse (${String(e.message).slice(0, 80)})`); } }
   if (/^(?:<{7} |>{7} |={7}$)/m.test(text)) problems.push("merge conflict markers (<<<<<<< · ======= · >>>>>>>) are left in the file");
   if (/\.(?:mjs|cjs)$/i.test(path) && !problems.length) {
-    try { execFileSync(process.execPath, ["--check", path], { timeout: 3000, stdio: ["ignore", "ignore", "pipe"], windowsHide: true }); }
+    try { execFileSync(process.execPath, ["--check", path], { timeout: timeoutMs, stdio: ["ignore", "ignore", "pipe"], windowsHide: true }); }
     catch (e) { if (!e.killed && e.status) problems.push(`syntax error (${String(e.stderr ?? "").split("\n").find((l) => /Error/.test(l))?.slice(0, 100) ?? "node --check failed"})`); }
   }
   return problems.length ? `Light lint (SuperUser): ${path.split(/[\\/]/).pop()} — ${problems.join(" · ")} · fix it before moving on · ${LINT_SCOPE}` : "";
