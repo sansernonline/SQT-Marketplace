@@ -872,9 +872,16 @@ function ledgerTurn(dir, opts, reqs) {
 // Code spans, paths and URLs are left out before counting, so a Thai prompt naming English files still reads as Thai.
 export function promptLanguage(text) {
   const t = String(text ?? "").replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+|[A-Za-z]:[\\/]\S*|(?:\.{0,2}\/)?[\w.-]+\/[\w./-]+/g, " ");
-  const thai = (t.match(/[ก-๙]/g) ?? []).length, latinWords = (t.match(/[A-Za-z]{2,}/g) ?? []).length;
-  if (thai >= 4) return "th";
-  return latinWords >= 3 ? "en" : "";
+  // The person's own words are the first line they typed, with quoted text taken out: pasted logs usually start on a
+  // later line, and a Thai word quoted in an English request ("fix the label \"ตรวจสอบ\"") is not the request's language.
+  // Thai wins with 1 Thai letter per 3 Latin ones or more, since Thai requests often name English terms (API · LINE).
+  const count = (s, re) => (s.match(re) ?? []).length;
+  const unquote = (s) => s.replace(/"[^"\n]*"|“[^”\n]*”/g, " ");
+  const first = unquote(t.split("\n").find((l) => /[A-Za-zก-๙]/.test(l)) ?? "");
+  const own = count(first, /[A-Za-zก-๙]/g) >= 4 ? first : unquote(t);
+  const thai = count(own, /[ก-๙]/g), latin = count(own, /[A-Za-z]/g);
+  if (thai >= 4 && thai * 3 >= latin) return "th";
+  return count(own, /[A-Za-z]{2,}/g) >= 3 ? "en" : "";
 }
 
 export function languageNote(text) {
@@ -887,9 +894,9 @@ export function languageNote(text) {
 // Stop (lead): the user's latest typed request was Thai but the final answer holds no Thai at all → block once.
 // Asked for another language (อังกฤษ · English) → no check. Short answers (under 40 characters) pass.
 export function languageGate(lastPrompt, finalText) {
-  if (promptLanguage(lastPrompt) !== "th" || /อังกฤษ|english/i.test(lastPrompt ?? "")) return "";
+  if (promptLanguage(lastPrompt) !== "th" || /อังกฤษ|english|แปล|translat|ญี่ปุ่น|จีน|เกาหลี|ลาว|เวียดนาม/i.test(lastPrompt ?? "")) return "";
   const answer = String(finalText ?? "").replace(/```[\s\S]*?```|`[^`]*`/g, " ");
-  if (answer.trim().length < 40 || /[ก-๙]/.test(answer)) return "";
+  if (answer.trim().length < 40 || /[ก-๙]/.test(answer) || /[぀-ヿ㐀-鿿가-힯຀-໿]/.test(answer)) return "";
   return "Language (SuperUser): the user wrote in Thai, but the final answer has no Thai — rewrite the answer in Thai (headings and labels too; code and file names stay as they are) · turn it off in .claude/superuser/config.json {\"modules\": {\"language_check\": false}}";
 }
 
@@ -2894,6 +2901,9 @@ ${rows}
         && promptLanguage("แก้ `src/app.ts` ให้หน่อย plugins/superuser/hooks/x.mjs") === "th"
         && promptLanguage("please fix the parser in src/parser.js") === "en"
         && promptLanguage("/reload-plugins") === "" && promptLanguage("") === ""
+        && promptLanguage('fix the label "ตรวจสอบ" in the signup form please') === "en"
+        && promptLanguage("ทำไม error นี้ขึ้น\n" + "TypeError: cannot read properties of undefined at parse\n".repeat(8)) === "th"
+        && promptLanguage("API key ของ LINE ต้องเอามาจากไหน") === "th" && promptLanguage("superuser มีการเก็บคำค้นเป็น vector หรือยังนะ https://github.com/x/y") === "th"
         && /progress update/.test(languageNote("ทำงานค้างไว้ให้จบ")) && /label-pairs/.test(languageNote("what is still pending here?")) && languageNote("ok") === "";
     }],
     ["language_check: Stop blocks once a Thai request answered with no Thai at all · a Thai answer, a short one, code-only English, an English request or a request for English passes", [], true, () => {
@@ -2904,7 +2914,9 @@ ${rows}
         && languageGate("ทำงานค้างไว้ให้จบ", "เสร็จ\n```\nAll three pull requests are merged and the plugins are updated\n```") === ""
         && languageGate("finish the pending work please", en) === ""
         && languageGate("ช่วยเขียนอีเมลภาษาอังกฤษถึงลูกค้า", en) === ""
-        && languageGate(undefined, en) === "";
+        && languageGate(undefined, en) === ""
+        && languageGate("ช่วยแปลประโยคนี้เป็นญี่ปุ่น", "ありがとうございます。明日の会議は十時から始まります。よろしくお願いします。") === ""
+        && languageGate('fix the label "ตรวจสอบ" in the signup form please', en) === "";
     }],
     ["Stop reads the final answer from last_assistant_message before the transcript (which may lag): the ledger takes its คำขอ line · ข้ามรีวิว and ข้ามรับงานต่อ in it count", [], true, () => {
       const d = join(tmpdir(), `sqt-final-text-${process.pid}`); mkdirSync(d, { recursive: true });
