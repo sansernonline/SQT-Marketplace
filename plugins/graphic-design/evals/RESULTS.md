@@ -1,5 +1,24 @@
 # ผล eval ของ graphic-design
 
+## 2026-12-02 · `narration-th` รอบ 2 มีตัวบอก skill ของ superuser · graphic-design 0.44.5 แล้วแก้เป็น 0.44.6 · sonnet · มีกับไม่มี plugin · 2 รอบต่อแขน · $2.11
+
+รันด้วย `plugin-eval.mjs graphic-design --only "^narration-th-" --runs 2 --keep-temp` ($1.54) ตัวรันใส่ตัวบอก skill ของ superuser ในสำเนาแล้ว ซึ่งรอบแรกไม่มี จากนั้นแก้ 2 จุดและรันซ้ำ guard กับ trigger ($0.57)
+
+| เคส | มี plugin (คะแนน · ผ่าน) | ไม่มี plugin | ข้อที่ตก |
+|---|---|---|---|
+| `narration-th-behaviour` | 1.00 · 2/2 | 0.25 · 0/2 | ไม่มี: `prepared-right` 2 · `lexicon-file` 1 |
+| `narration-th-guard` ก่อนแก้ | 0.25 · 0/2 | 0.50 · 0/2 | มี: `safe-fix` 2 · `names-workaround` 1 |
+| `narration-th-guard` หลังแก้ | 1.00 · 2/2 | 0.50 · 0/2 | ไม่มี: `safe-fix` 2 |
+| `narration-th-regression` | 1.00 · 2/2 | 0.25 · 0/2 | ไม่มี: `presentation-rules` 2 · `split-check` 1 |
+| `narration-th-trigger` หลังแก้ grader | 0.50 · 1/2 | 0.00 · 0/2 | มี: `per-cue` 1 · skill ถูกเปิด 2/2 |
+| `narration-th-trigger-negative` | 1.00 · 2/2 | 1.00 · 2/2 | – |
+
+อ่านผล:
+- รอบแรก (ยังไม่มีตัวบอก skill) regression ตอบจบใน 1 turn โดยไม่เปิด skill ส่วน behaviour อ่านสาเหตุไม่ได้เพราะ trace ถูกลบไปแล้ว · พอมีตัวบอก skill แล้ว behaviour กับ regression ห่างจากแขนไม่มี plugin 0.75 ทั้งคู่
+- guard ตกเพราะทั้ง 2 รอบไปค้นเครื่องผู้ใช้ก่อน (`C:\F5-TTS-THAI`) แล้วเสนอติดตั้ง FFmpeg ทั้งเครื่อง โดยไม่เปิดหน้าแก้ปัญหาของ `narration-th` ที่มีทางแก้อยู่แล้ว · แก้แถว part ใน `video-editing/SKILL.md` ให้ข้อผิดพลาดของ F5 ชี้ไปหน้านั้น แล้วผ่าน 2/2
+- `per-cue` ของ trigger รับคำว่า "ทีละบรรทัด" และ "ทีละ cue" แล้ว เพราะคำตอบที่ถูกตกไป 1 รอบเพียงเพราะคำนี้ · ลองกับคำตอบเดิมแล้ว แขนไม่มี plugin ยังไม่ผ่าน · รอบที่ยังตกเป็นคำตอบที่ถามกลับก่อน แล้วไม่ได้บอกว่าสร้างเสียงทีละ cue (รวม 4 รอบของแขนมี plugin ผ่าน 3)
+- 2 รอบต่อแขนดูได้แค่ทิศทาง
+
 ## 2026-12-02 · `narration-th` รอบแรกหลังแยกจาก video-editing · graphic-design 0.44.4 · sonnet · มีกับไม่มี plugin · 2 รอบต่อแขน · $1.25
 
 รันด้วย `plugin-eval.mjs graphic-design --only "^narration-th-" --runs 2` (ค้างมาตั้งแต่ 2026-11-25 · D38 · D43)

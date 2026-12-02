@@ -1,5 +1,11 @@
 # Changelog — superuser
 
+## 4.14.6 — 2026-12-02
+
+ผู้ใช้สั่ง "รัน eval ต่อให้จบเลย ทำให้จบ"
+
+- `skill-authoring` บอกแล้วว่า `plugin-eval.mjs` ใส่ตัวบอก skill ของ superuser ลงในสำเนาของ plugin สาขา เดิมตัวรันลบ dependency ออกทั้งก้อน แขนที่มี plugin จึงไม่มีบรรทัด "ให้เปิด skill นี้" แบบที่เจอตอนใช้งานจริง แล้ว skill ของ software-development ถูกเปิด 0 จาก 2 รอบทุกเคส ถ้าอยากวัดว่า description อย่างเดียวพาให้เปิด skill ได้ไหม ให้ใส่ `--no-router`
+
 ## 4.14.5 — 2026-12-02
 
 ผู้ใช้สั่ง "do all tasks" (งานที่ค้างจาก D38)

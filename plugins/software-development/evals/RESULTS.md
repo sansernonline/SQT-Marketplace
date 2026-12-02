@@ -1,5 +1,29 @@
 # ผล eval ของ software-development
 
+## 2026-12-02 · รอบ 2 ของ 3 ชุดที่ค้าง มีตัวบอก skill ของ superuser · software-development 4.6.6 แล้วแก้เป็น 4.6.7 · sonnet · มีกับไม่มี plugin · 2 รอบต่อแขน · $4.60
+
+รันด้วย `plugin-eval.mjs software-development --only "^(stack-flutter|design-system-design-direction-lookup|security-audit)-" --runs 2 --keep-temp` ($2.69) ตัวรันใส่ตัวบอก skill ของ superuser ในสำเนาแล้ว เคส trigger ที่ลองก่อนรันเปิด skill ได้ จากนั้นแก้ skill และเคสแล้วรันซ้ำ 2 เคส ($0.82) และ `security-audit-behaviour` อีกรอบ ($1.09)
+
+| เคส | มี plugin (คะแนน · ผ่าน) | ไม่มี plugin | ข้อที่ตก |
+|---|---|---|---|
+| `stack-flutter-trigger` | 1.00 · 2/2 | 1.00 · 2/2 | – (skill ถูกเปิด 2/2 · รอบแรก 0/2) |
+| `stack-flutter-behaviour` | 1.00 · 2/2 | 0.80 · 0/2 | ไม่มี: `thai-string-via-l10n` 2 |
+| `stack-flutter-regression` | 1.00 · 2/2 | 1.00 · 2/2 | – |
+| `…-direction-lookup-trigger` | 1.00 · 2/2 | 1.00 · 2/2 | – |
+| `…-direction-lookup-behaviour` | 1.00 · 2/2 | 1.00 · 2/2 | – |
+| `…-direction-lookup-regression` ก่อนแก้ | 0.50 · 0/2 | 0.50 · 0/2 | `font-licence-stated` ทั้ง 2 แขน |
+| `…-direction-lookup-regression` หลังแก้ | 1.00 · 2/2 | 0.50 · 0/2 | ไม่มี: `font-licence-stated` 2 |
+| `security-audit-trigger` | 1.00 · 2/2 | 0.00 · 0/2 | ไม่มี: `unconfirmed-bucket-named` 2 |
+| `security-audit-regression` | 1.00 · 2/2 | 0.75 · 1/2 | ไม่มี: `webhook-not-rated-high` 1 |
+| `security-audit-behaviour` ก่อนแก้ | 0.50 · 0/2 | 0.50 · 0/2 | `verdicts-separated` ทั้ง 2 แขน |
+| `security-audit-behaviour` หลังแก้ | 0.75 · 1/2 | 0.50 · 0/2 | มี: `verdicts-separated` 1 · ไม่มี: 2 |
+
+อ่านผล:
+- ตัวบอก skill คือสาเหตุของรอบแรกจริง: พอใส่แล้ว skill ถูกเปิดทุกเคส และ `stack-flutter` กับ `security-audit` แยกแขนได้แล้ว
+- `font-licence-stated`: model ร่างแนวสีและฟอนต์เองโดยไม่รันสคริปต์ จึงไม่ได้บรรทัดใบอนุญาตที่สคริปต์พิมพ์ และเขียนแค่ "Google Fonts ใช้ฟรี" · เพิ่มใน `design-direction-lookup` ว่าร่างเองก็ต้องบอกใบอนุญาตทุกฟอนต์ แล้วผ่าน 2/2
+- `verdicts-separated`: เคสไม่ได้ให้เครื่องมือส่ง agent ทั้ง 2 รอบจึงติดป้าย IDOR เป็น `confirmed` โดยไม่มีผู้ตรวจแยก ซึ่งผิดกฎของ skill เอง · แก้ skill ให้ส่งผู้ตรวจขั้น 5 เสมอ ถ้าส่งไม่ได้ให้เป็น `needs_validation` และเคสให้ใช้ Agent (ใน eval ชื่อ Task) · รอบสุดท้ายรอบที่ส่งผู้ตรวจผ่านเต็ม ส่วนอีกรอบไม่ส่งผู้ตรวจแล้วใช้กฎสำรอง จึงยังตกข้อนี้
+- 2 รอบต่อแขนดูได้แค่ทิศทาง
+
 ## 2026-12-02 · สรุป eval ที่ค้าง 3 ชุด (stack-flutter · design-direction-lookup · security-audit) · รวม $2.15
 
 ข้อสรุปร่วม: ทั้ง 3 ชุด skill ไม่ถูกเปิดในแขนมี plugin เลย (`skill-opened` 0/2 ทุกเคส trigger) เพราะ `plugin-eval.mjs` ลบ dependency ของ superuser ออกเพื่อให้ plugin โหลดขึ้น ตัวบอก skill (`skill-router.json`) ของ superuser จึงไม่ทำงาน · แขนมีกับไม่มี plugin จึงต่างกันแค่ความแกว่ง · ก่อนใช้ผล plugin-eval ตัดสินเนื้อ skill ของ plugin สาขา ต้องให้ตัวรันโหลดตัวบอก skill ด้วย หรือวัดด้วยแบบโหลด superuser คู่กัน (ตัวอย่างในหัวข้อ stack-flutter ข้างล่าง) · ส่วน graphic-design ที่ description ตรงคำขอ (narration-th) เปิด skill ได้เอง
