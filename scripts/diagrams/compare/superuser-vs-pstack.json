@@ -52,7 +52,7 @@
         ["คิวข้อความถึงทีม", "`.superuser/inbox/` — คนหรือ bot วางไฟล์ หัวหน้าหยิบทำตามลำดับ"],
         ["เอกสารโปรเจกต์ครบชุด", "playbook `project-docs` · SRS · FSD · ADR · ดีไซน์ระบบหน้าจอ"],
         ["ต้นฉบับกลาง", "plugin `superuser` + `sync-superuser.mjs` + `ADAPT.md`"],
-        ["เขียนโค้ดตาม stack", "`code-craft` · `stack-*` 4 ตัว · `code-craft`"],
+        ["เขียนโค้ดตาม stack", "`code-craft` · `stack-*` 4 ตัว"],
         ["หลายสาขา", "39 agent ในซอฟต์แวร์ + plugin อื่นอีก 11 ตัว รวม superuser (การเงิน ภาษี ร้านค้า สุขภาพ ฯลฯ)"]
       ]
     },
