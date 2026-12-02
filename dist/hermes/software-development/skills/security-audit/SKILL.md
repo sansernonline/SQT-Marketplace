@@ -47,7 +47,7 @@ Do them in order and never skip a step. There are only 2 ways to finish: the res
 
 Rows 1, 2, 4 and 6 in full: [`references/steps-detail.md`](references/steps-detail.md).
 
-**Step 5 is a fresh sub-agent even for a 4-file repo**: send it with the Agent tool (named `Task` in some versions). **No way to send a verifier** (neither tool exists, or the run forbids sub-agents): no item becomes `confirmed`, because the lead hunted it and `verified_by` must differ from `hunted_by`. Record each strong candidate as `needs_validation` with `check_plan` "independent verify (step 5) not done", and say first in the report that the hunter has not been checked (eval 2026-12-02: both runs marked IDOR `confirmed` with no verifier).
+**Step 5 is a fresh sub-agent in every profile, `quick` included, even for a 4-file repo**: before writing `findings.json`, send one verifier per candidate with the Agent tool (named `Task` in some versions). `quick` only merges steps 5 and 6 (`setup-questions`); it never drops the verifier (eval 2026-12-02: 2 of 3 runs skipped it, saying a quick round needs none). **No way to send a verifier** (neither tool exists, or the run forbids sub-agents): no item becomes `confirmed`, because the lead hunted it and `verified_by` must differ from `hunted_by`. Record each strong candidate as `needs_validation` with `check_plan` "independent verify (step 5) not done", and say first in the report that the hunter has not been checked (eval 2026-12-02: both runs marked IDOR `confirmed` with no verifier).
 
 **A real secret leaked (any step): do not wait for step 5.** Stop, tell the user at once per `security-gate` step 4, then record it as a finding.
 
