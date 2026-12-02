@@ -6,6 +6,7 @@ Fig = ผืนวาด (node · store · edge · diamond · frame · pill) · 
 import html
 import json
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -174,7 +175,7 @@ SW = {
     "solid": ("line", C["line"], "เส้นทึบ = ส่งของจริง ป้ายบนเส้นบอกว่าส่งอะไร"), "hero": ("line", C["agent"], "เส้นน้ำเงิน = ทางหลักของรูป"),
     "blocked": ("block", C["gate"], "เส้นประส้มมีกากบาท = ทางที่ถูกกันหรือไม่มีอยู่จริง"),
     "dashed": ("dash", "#AEB8C6", "เส้นประเทา = อ่านหรือวนซ้ำ ไม่ได้ส่งของใหม่"),
-    "gated": ("dash", C["gate"], "เส้นประส้ม = ทางที่รอผู้ใช้หรือถูกกัน"),
+    "gated": ("dash", C["gate"], "เส้นประส้มไม่มีกากบาท = ทางที่รอผู้ใช้หรือถูกกัน"),
     "skill": ("dot", C["skill"], "จำนวน skill ที่ agent เปิดใช้"),
     "exit": ("dash", "#AEB8C6", "เส้นประเทา = ทางออก hook ไม่ทำอะไรต่อ"),
     "mate": ("dot", C["hook"], "ผู้ร่วมทีม (คน)"),
@@ -203,7 +204,6 @@ def plugin_version(plugin="superuser"):
 
 def used_keys(body, legend):
     """คำอธิบายสีเอาเฉพาะที่ปรากฏในรูปจริง (ไม่นับ <defs>) · เส้นประส้มไม่มีกากบาทใช้ป้าย gated แทน blocked"""
-    import re
     shown = re.sub(r"<defs>.*?</defs>", "", body, flags=re.S)
     cross = "l8 8M" in shown
     dashed_gate = 'stroke="%s"' % C["gate"] in shown and 'stroke-dasharray="6 5"' in shown
@@ -220,9 +220,11 @@ def used_keys(body, legend):
         if k in ("blocked", "gated"):
             continue
         out.append(k)
+    n_dash = len(re.findall(r'<[^>]*stroke="%s"[^>]*stroke-dasharray="6 5"' % C["gate"], shown))         + len(re.findall(r'<[^>]*stroke-dasharray="6 5"[^>]*stroke="%s"' % C["gate"], shown))
+    n_cross = shown.count("l8 8M")
     if cross:
         out.append("blocked")
-    elif dashed_gate:
+    if dashed_gate and (not cross or n_dash > n_cross):
         out.append("gated")
     return out
 
@@ -233,7 +235,12 @@ def html_page(title, look, body, legend, kicker, foot_l, foot_r):
                        kicker=kicker, foot_l=e(foot_l), foot_r=e(foot_r))
 
 
+def nobreak(s):
+    """ชื่อภาษาอังกฤษที่มีขีด (live-seller) ไม่ให้ขึ้นบรรทัดใหม่กลางชื่อ"""
+    return re.sub(r"[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+", lambda m: f'<span style="white-space:nowrap">{m.group(0)}</span>', s)
+
+
 def figure(fig, caption="", panel=""):
     return ("<figure>" + (f'<div class="panel">{e(panel)}</div>' if panel else "") + fig.svg()
-            + (f"<figcaption>{e(caption)}</figcaption>" if caption else "") + "</figure>")
+            + (f"<figcaption>{nobreak(e(caption))}</figcaption>" if caption else "") + "</figure>")
 

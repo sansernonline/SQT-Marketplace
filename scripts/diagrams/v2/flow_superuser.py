@@ -99,7 +99,8 @@ def fig2a():
         f.node(560, y - 34, 304, 68, title, [sub], role="core" if size == "เล็ก" else "agent")
     f.node(0, 150, 190, 84, "3 บรรทัดก่อนแตะงาน", ["เป้า · เสร็จเมื่อ · เสี่ยง", "ไม่บอกงบ → สมดุล"], role="core")
     f.diamond(275, 192, 50, 34, "ขนาด?")
-    f.text(275, 250, "ไม่แน่ใจ → ขึ้นไป 1 ขนาด", size=12.5, anchor="middle", halo=True)
+    f.edge([(275, 210), (275, 236)], "n")
+    f.text(275, 256, "ไม่แน่ใจ → ขึ้นไป 1 ขนาด", size=12.5, anchor="middle", halo=True)
     f.add(f'<rect x="0" y="288" width="318" height="78" rx="10" fill="#fff" stroke="{C["line"]}" stroke-dasharray="4 4"/>')
     f.text(16, 314, ["ก่อนแจกงาน จด 1 บรรทัด  คาด: ขนาด · ลูกทีม · รอบ · ระดับ", "ตอนจบเทียบกับที่เกิดจริง"], size=12.5, color=C["ink2"])
     return f
@@ -124,6 +125,7 @@ def fig2b():
         f.pill(x, 382, 90, m, color=C["agent"])
         if i:
             f.edge([(x - 75, 382), (x - 47, 382)], "n")
+    f.edge([(732, 308), (732, 344)], "n", "งานเสี่ยง ตรวจรอบสุดท้าย", at=(722, 330), anchor="end", lsize=12.5)
     f.node(600, 344, 264, 58, "ผู้ตรวจรอบสุดท้าย งานเสี่ยง", ["opus + high"], role="gate", tsize=14)
     return f
 
@@ -319,7 +321,7 @@ def main():
          [(None, fig5())],
          ["hook จดทุก action เอง หัวหน้าจดลง IMPROVEMENTS.md ทันทีที่เจอของใช้ซ้ำได้ และจดลง LEAD-PLAYBOOK.md เมื่อคาดกับจริงต่างเกิน 2 เท่า "
           "หรือพลาดแบบเดิมเป็นครั้งที่ 2 ตอนจบ learning-reviewer เสนอข้อปรับทีมพร้อมหลักฐาน ผู้ใช้เลือกทีละข้อ"],
-         ["user", "core", "agent", "hook", "solid", "hero", "dashed"])
+         ["user", "core", "agent", "hook", "gate", "solid", "hero", "dashed"])
     f6, shown = fig6()
     page(6, "modules", "แกนทำงานทุกครั้ง ส่วนโมดูลเกาะตามจังหวะของ session",
          "ดูว่าแต่ละด่านทำงานตอนไหน: โมดูลอยู่ใต้เหตุการณ์ที่มันทำงาน แถบส้มคือด่านที่กันไม่ให้ทำต่อ ปิดทีละตัวได้ใน config.json",

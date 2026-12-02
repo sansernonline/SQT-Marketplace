@@ -56,7 +56,7 @@ plugins/<plugin>/
 | agent | `brainstormer` | คิดทางเลือกเมื่องานคลุมเครือ | `agents/brainstormer.md` |
 | agent | `learning-reviewer` | ทบทวนวิธีทำงานและเสนอแก้ | `agents/learning-reviewer.md` |
 | agent | `reviewer` | ตรวจงานด้วยสายตาใหม่ | `agents/reviewer.md` |
-| agent | `worker` | ลูกทีมทั่วไปที่ไม่โต้ตอบ เขียนแต่ไฟล์ผลลัพธ์ ตอบสถานะบรรทัดเดียว | `agents/worker.md` |
+| agent | `worker` | ทำชิ้นงานที่แจกมา แล้วรายงานกลับ | `agents/worker.md` |
 | hook | `hooks/` | hook ของ SuperUser: ส่งกฎประจำตัวตอนเริ่ม · บอก skill ที่ต้องเปิด · เขียน log การทำงาน · เตือนเมื่อมีข้อความใน inbox | `hooks.json` · `superuser-hook.mjs` · `core-rules.md` · `skill-router.json` |
 
 **ไฟล์ข้างใน `skills/superuser/`** (นอกจาก playbook ของแต่ละ plugin)
@@ -582,7 +582,7 @@ plugins/<plugin>/
 | `agents/brainstormer.md` | คิดทางเลือกเมื่องานคลุมเครือ · ของกลาง |
 | `agents/learning-reviewer.md` | ทบทวนวิธีทำงานและเสนอแก้ · ของกลาง |
 | `agents/reviewer.md` | ตรวจงานด้วยสายตาใหม่ · ของกลาง |
-| `agents/worker.md` | ลูกทีมทั่วไปที่ไม่โต้ตอบ เขียนแต่ไฟล์ผลลัพธ์ ตอบสถานะบรรทัดเดียว · ของกลาง |
+| `agents/worker.md` | ทำชิ้นงานที่แจกมา แล้วรายงานกลับ · ของกลาง |
 
 ### skill (1 + ของกลาง 13)
 
