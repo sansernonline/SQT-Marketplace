@@ -18,6 +18,7 @@ The core `SKILL.md` section 7 holds only the short form · Open this file before
 - **One point per bullet** · no nesting · cut: how it was done behind the scenes · problems fixed that do not affect the user · numbers not used for a decision
 - **Request line**: when the turn had a message typed mid-turn, or an older request of this session is still `ทำอยู่` (see `.claude/superuser/requests.md`), add one line `คำขอ: R12 เสร็จ · R13 ทำอยู่` (English answer: `Requests: R12 done · R13 doing`) with a status word per id: `เสร็จ · ทำอยู่ · ติด · รออนุมัติ · ค้างอยู่`
 - The request ledger gate (`request_ledger` in `modules.md`) blocks once when this line is missing or lacks an id
+- **ทำต่อได้** (English: Next options), last, only when real optional next steps exist: 2–4 numbered options, one recommended with a short reason, and a line saying the user can reply with a digit or several in order · it offers, never asks, and the work never waits for it · a reply of digits only picks from this list (`human-writing` part `answer-shape` steps 6–9)
 
 ## Full quality bar (section 4)
 

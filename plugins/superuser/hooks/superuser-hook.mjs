@@ -866,6 +866,40 @@ function ledgerTurn(dir, opts, reqs) {
   return "";
 }
 
+// ── language_check: reply in the language the person wrote in, progress updates too (owner 2026-12-01, 2026-12-02) ──
+// Seen 2026-12-02: a Thai request got English progress lines between tool calls, because the rule said "reply" and the
+// engine's own nudges ("say in a few words what you're doing") are English. Logs keep their own language.
+// Code spans, paths and URLs are left out before counting, so a Thai prompt naming English files still reads as Thai.
+export function promptLanguage(text) {
+  const t = String(text ?? "").replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+|[A-Za-z]:[\\/]\S*|(?:\.{0,2}\/)?[\w.-]+\/[\w./-]+/g, " ");
+  // The person's own words are the first line they typed, with quoted text taken out: pasted logs usually start on a
+  // later line, and a Thai word quoted in an English request ("fix the label \"ตรวจสอบ\"") is not the request's language.
+  // Thai wins with 1 Thai letter per 3 Latin ones or more, since Thai requests often name English terms (API · LINE).
+  const count = (s, re) => (s.match(re) ?? []).length;
+  const unquote = (s) => s.replace(/"[^"\n]*"|“[^”\n]*”/g, " ");
+  const first = unquote(t.split("\n").find((l) => /[A-Za-zก-๙]/.test(l)) ?? "");
+  const own = count(first, /[A-Za-zก-๙]/g) >= 4 ? first : unquote(t);
+  const thai = count(own, /[ก-๙]/g), latin = count(own, /[A-Za-z]/g);
+  if (thai >= 4 && thai * 3 >= latin) return "th";
+  return count(own, /[A-Za-z]{2,}/g) >= 3 ? "en" : "";
+}
+
+export function languageNote(text) {
+  const lang = promptLanguage(text);
+  if (lang === "th") return "Language: the user wrote in Thai, so every line they read is Thai: each progress update between tool calls, the short status line when asked what you are doing, and the final answer · logs keep their language (tool-call descriptions, code, file names, command output)";
+  if (lang === "en") return "Language: the user wrote in English, so every line they read is English, labels too (`human-writing` references/label-pairs.md) · logs keep their language";
+  return "";
+}
+
+// Stop (lead): the user's latest typed request was Thai but the final answer holds no Thai at all → block once.
+// Asked for another language (อังกฤษ · English) → no check. Short answers (under 40 characters) pass.
+export function languageGate(lastPrompt, finalText) {
+  if (promptLanguage(lastPrompt) !== "th" || /อังกฤษ|english|แปล|translat|ญี่ปุ่น|จีน|เกาหลี|ลาว|เวียดนาม/i.test(lastPrompt ?? "")) return "";
+  const answer = String(finalText ?? "").replace(/```[\s\S]*?```|`[^`]*`/g, " ");
+  if (answer.trim().length < 40 || /[ก-๙]/.test(answer) || /[぀-ヿ㐀-鿿가-힯຀-໿]/.test(answer)) return "";
+  return "Language (SuperUser): the user wrote in Thai, but the final answer has no Thai — rewrite the answer in Thai (headings and labels too; code and file names stay as they are) · turn it off in .claude/superuser/config.json {\"modules\": {\"language_check\": false}}";
+}
+
 // SessionStart (lead): at most 3 lines for requests still open
 export function requestNotice(dir) {
   try {
@@ -875,17 +909,37 @@ export function requestNotice(dir) {
 
 // คืนเหตุผลที่ไม่ให้จบ (หรือ "") · ด่านรีวิวก่อน แล้วกฎ stop ใน guard-rules.json (R7) · บล็อกได้ครั้งเดียวต่อการหยุด (stop_hook_active)
 // The ledger runs beside the other gates, never before them: one block carries both reasons, so the ledger cannot use up the once-per-stop block the review gate needs
-function stopGate(input, teamDir, root) {
+export function stopGate(input, teamDir, root) {
   const ledger = !input.agent_id && input.transcript_path && existsSync(input.transcript_path) && moduleOn(teamDir, "request_ledger")
-    ? requestLedger(teamDir, { transcript: input.transcript_path, session: input.session_id, lastText: lastAssistantText(input.transcript_path), active: !!input.stop_hook_active }) : "";
-  return [otherStopGates(input, teamDir, root), ledger].filter(Boolean).join("\n\n");
+    ? requestLedger(teamDir, { transcript: input.transcript_path, session: input.session_id, lastText: finalTextOf(input), active: !!input.stop_hook_active }) : "";
+  let language = "";
+  if (!input.agent_id && !input.stop_hook_active && input.transcript_path && moduleOn(teamDir, "language_check")) {
+    try { language = languageGate(humanRequests(input.transcript_path).filter((r) => !r.queued).at(-1)?.text, finalTextOf(input)); } catch { /* unreadable transcript → no check */ }
+  }
+  return [otherStopGates(input, teamDir, root), ledger, language].filter(Boolean).join("\n\n");
+}
+
+// The turn's final answer: Claude Code hands it to Stop as `last_assistant_message`, because the transcript is written
+// asynchronously and may not hold it yet when the hook runs (hooks docs, checked 2026-12-02 · seen live: a `คำขอ: R12 เสร็จ`
+// line went unread) · older versions without the field → the transcript
+// An empty field (a turn that ended on a tool call) also falls back, so it never hides the transcript's text
+export const finalTextOf = (input) => typeof input.last_assistant_message === "string" && input.last_assistant_message.trim() ? input.last_assistant_message : lastAssistantText(input.transcript_path);
+
+// The transcript fold may lag the final answer, so its skip lines are applied here too: `ข้ามรีวิว:` counts as a check
+// after every edit, `ข้ามรับงานต่อ:` clears the resume list, and the card and handback gates read the answer itself
+export function withFinalText(s, text) {
+  if (typeof text !== "string" || !text.trim()) return s;
+  s.lastText = text;
+  if (/(^|\n)\s*(ข้ามรีวิว|Review skipped)\s*:\s*\S/i.test(text)) s.lastCheck = Number.MAX_SAFE_INTEGER;
+  if (/(^|\n)\s*(ข้ามรับงานต่อ|Pickup skipped)\s*:\s*\S/i.test(text)) s.sinceResume = [];
+  return s;
 }
 
 function otherStopGates(input, teamDir, root) {
   if (input.stop_hook_active || !input.transcript_path || !existsSync(input.transcript_path)) return "";
   const review = moduleOn(teamDir, "review_gate"), rules = modOn(teamDir, "stop_rules"), resume = moduleOn(teamDir, "resume_check"), card = moduleOn(teamDir, "card_gate"), handback = moduleOn(teamDir, "handback_check");
   if (!review && !rules && !resume && !card && !handback) return "";
-  const s = gateState(teamDir, input.transcript_path);
+  const s = withFinalText(gateState(teamDir, input.transcript_path), input.last_assistant_message);
   return (review && reviewGate(s)) || (resume && resumeGate(s, !!contextFile(teamDir, root), root)) || (card && cardGate(root, s.lastText)) || (handback && handbackGate(s.lastText)) || (rules && stopRules(s, teamDir, root, HERE, input)) || "";
 }
 
@@ -1823,6 +1877,7 @@ function eventExtras(input, event, teamDir, root) {
       if (loopCancelRequested(text)) { if (loopCancel(input.session_id)) parts.push("วนจนเสร็จ: stopped as the user asked"); }
       else { const req = parseLoopRequest(text); if (req && loopStart(input.session_id, req)) parts.push(loopStartNotice(req)); }
     }
+    if (moduleOn(teamDir, "language_check")) parts.push(languageNote(text));
     const r = promptRules(input, teamDir, root, HERE);
     parts.push(...r.warn);
     if (r.flags.length) setFlags(input.session_id, r.flags);   // แจ้งตอนเครื่องมือแรกหลังข้อความนี้ (ข้อ 43)
@@ -2840,6 +2895,49 @@ ${rows}
       const off = moduleOn(d, "request_ledger") === false && stopGate({ transcript_path: tr, session_id: "s" }, d, d) === "";
       rmSync(d, { recursive: true, force: true });
       return !threw && off;
+    }],
+    ["language_check: a Thai prompt naming English paths and code reads as Thai, an English one as English, a slash command as neither · the prompt note says progress updates follow the language", [], true, () => {
+      return promptLanguage("ช่วยดูหน่อย C:\\Users\\sanse\\OneDrive\\Desktop\\New folder ผมคุยภาษาไทย") === "th"
+        && promptLanguage("แก้ `src/app.ts` ให้หน่อย plugins/superuser/hooks/x.mjs") === "th"
+        && promptLanguage("please fix the parser in src/parser.js") === "en"
+        && promptLanguage("/reload-plugins") === "" && promptLanguage("") === ""
+        && promptLanguage('fix the label "ตรวจสอบ" in the signup form please') === "en"
+        && promptLanguage("ทำไม error นี้ขึ้น\n" + "TypeError: cannot read properties of undefined at parse\n".repeat(8)) === "th"
+        && promptLanguage("API key ของ LINE ต้องเอามาจากไหน") === "th" && promptLanguage("superuser มีการเก็บคำค้นเป็น vector หรือยังนะ https://github.com/x/y") === "th"
+        && /progress update/.test(languageNote("ทำงานค้างไว้ให้จบ")) && /label-pairs/.test(languageNote("what is still pending here?")) && languageNote("ok") === "";
+    }],
+    ["language_check: Stop blocks once a Thai request answered with no Thai at all · a Thai answer, a short one, code-only English, an English request or a request for English passes", [], true, () => {
+      const en = "All three pull requests are merged and the plugins are updated on this machine.";
+      return /Language \(SuperUser\)/.test(languageGate("ทำงานค้างไว้ให้จบ", en))
+        && languageGate("ทำงานค้างไว้ให้จบ", "merge ครบ 3 PR แล้ว อัปเดต plugin ในเครื่องแล้ว") === ""
+        && languageGate("ทำงานค้างไว้ให้จบ", "Done.") === ""
+        && languageGate("ทำงานค้างไว้ให้จบ", "เสร็จ\n```\nAll three pull requests are merged and the plugins are updated\n```") === ""
+        && languageGate("finish the pending work please", en) === ""
+        && languageGate("ช่วยเขียนอีเมลภาษาอังกฤษถึงลูกค้า", en) === ""
+        && languageGate(undefined, en) === ""
+        && languageGate("ช่วยแปลประโยคนี้เป็นญี่ปุ่น", "ありがとうございます。明日の会議は十時から始まります。よろしくお願いします。") === ""
+        && languageGate('fix the label "ตรวจสอบ" in the signup form please', en) === "";
+    }],
+    ["Stop reads the final answer from last_assistant_message before the transcript (which may lag): the ledger takes its คำขอ line · ข้ามรีวิว and ข้ามรับงานต่อ in it count", [], true, () => {
+      const d = join(tmpdir(), `sqt-final-text-${process.pid}`); mkdirSync(d, { recursive: true });
+      const tr = join(d, "t.jsonl");
+      // The transcript still ends at the earlier answer; the final one exists only in the hook input
+      writeFileSync(tr, [JSON.stringify({ type: "user", uuid: "u1", message: { role: "user", content: "ทำข้อ 1" } }),
+        JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "กำลังทำ" }] } })].join("\n") + "\n");
+      writeFileSync(join(d, "requests.jsonl"), JSON.stringify({ id: "R1", status: "ทำอยู่", session: "s", text: "ทำข้อ 1", key: "u1" }) + "\n");
+      const input = { transcript_path: tr, session_id: "s", last_assistant_message: "ทำครบแล้ว\n\nคำขอ: R1 เสร็จ" };
+      const text = finalTextOf(input), fallback = finalTextOf({ transcript_path: tr }), blank = finalTextOf({ transcript_path: tr, last_assistant_message: "" });
+      const reason = requestLedger(d, { transcript: tr, session: "s", lastText: text });
+      const row = JSON.parse(readFileSync(join(d, "requests.jsonl"), "utf8").trim());
+      rmSync(d, { recursive: true, force: true });
+      const s = withFinalText({ lastText: "old", lastCheck: 2, lastEdit: 9, sinceResume: ["a.md"] }, "เสร็จ\nข้ามรีวิว: งานเล็ก\nข้ามรับงานต่อ: ไม่มีอะไรเปลี่ยน");
+      const kept = withFinalText({ lastText: "old", lastCheck: 2, lastEdit: 9, sinceResume: ["a.md"] }, undefined);
+      const plain = withFinalText({ lastText: "old", lastCheck: 2, lastEdit: 9, sinceResume: ["a.md"] }, "อ้างถึง ข้ามรีวิว: กลางประโยค");
+      const empty = withFinalText({ lastText: "old", lastCheck: 2, lastEdit: 9, sinceResume: ["a.md"] }, "  ");
+      return reason === "" && row.status === "เสร็จ" && fallback === "กำลังทำ"
+        && s.lastText.startsWith("เสร็จ") && s.lastCheck > s.lastEdit && s.sinceResume.length === 0
+        && kept.lastText === "old" && kept.lastCheck === 2 && kept.sinceResume.length === 1
+        && plain.lastCheck === 2 && plain.sinceResume.length === 1 && empty.lastText === "old" && blank === "กำลังทำ";
     }],
     ["request_ledger: คำขอ line read in list/bold form, id lists, ranges, brackets, status first · ติดตั้ง and PR194 are not statuses or ids", [], true, () => {
       const p = (t) => JSON.stringify(parseRequestLine(t));

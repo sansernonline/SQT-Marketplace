@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.6.5 — 2026-12-02
+
+- ตัวอย่าง `config.json` ของ superuser สาขานี้มีโมดูล `language_check` ตามแกน superuser 4.14.0
+
 ## 4.6.4 — 2026-12-02
 
 - `brief-template.md` ของ superuser สาขานี้มีบรรทัด `ชนิด:` สำหรับผู้ตรวจ ตามแกน superuser 4.13.0

@@ -17,6 +17,7 @@
     "resume_check": true,
     "card_gate": true,
     "request_ledger": true,
+    "language_check": true,
     "handback_check": true,
     "ask_gate": true,
     "ask_once": true,

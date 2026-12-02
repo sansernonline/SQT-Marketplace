@@ -1,5 +1,9 @@
 # Changelog — trading-finance
 
+## 0.31.1 — 2026-12-02
+
+- ตัวอย่าง `config.json` ของ superuser สาขานี้มีโมดูล `language_check` ตามแกน superuser 4.14.0
+
 ## 0.31.0 — 2026-12-02
 
 ไฟล์ภาษีปี 2570 (เงินได้ ม.ค.–ธ.ค. 2027)
