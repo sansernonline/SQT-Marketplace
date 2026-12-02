@@ -19,7 +19,7 @@ Open when walking the deduction checklist with the user (workflow step 5), or wh
 | 11 | Parents' health insurance | 15,000 | parents' income ≤ 30,000 |
 | 12 | Pension insurance | 15% income, 200,000 | inside 500,000 cap |
 | 13 | RMF | 30% income, 500,000 | inside 500,000 cap |
-| 14 | ThaiESG | 30% income, 300,000 | outside 500,000 cap |
+| 14 | ThaiESG | 30% income, 300,000 (2570: 100,000, 8-year hold) | outside 500,000 cap |
 | 15 | SSF | none for new buys | old units still under 10-year hold? |
 | 16 | Home loan interest | 100,000 | bank certificate |
 | 17 | Donations ×2 (schools, state hospitals, sport) | within 10% of net | e-Donation recorded? |
@@ -45,4 +45,4 @@ Salary 60,000/month, no bonus = 720,000. PVD 5% = 36,000. Life premium 20,000, h
 | Tax | 7,500 + 10% × 178,500 = **25,350** | 7,500 + 10% × 78,500 = **15,350** |
 | **Saved** | | **10,000** |
 
-Checks: RMF 50,000 ≤ 30% × 720,000 = 216,000; PVD 36,000 + RMF 50,000 = 86,000 ≤ 500,000; ThaiESG 50,000 ≤ 216,000 and ≤ 300,000. Net income stays in the 10% band, so every baht saved 10%. Cost: 50,000 locked to age 55, 50,000 locked 5 years.
+Checks: RMF 50,000 ≤ 30% × 720,000 = 216,000; PVD 36,000 + RMF 50,000 = 86,000 ≤ 500,000; ThaiESG 50,000 ≤ 216,000 and ≤ 300,000 (also ≤ 100,000, so the same plan fits 2570). Net income stays in the 10% band, so every baht saved 10%. Cost: 50,000 locked to age 55, 50,000 locked 5 years.

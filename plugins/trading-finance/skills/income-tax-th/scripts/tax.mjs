@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // tax.mjs - Thai personal income tax before / after a deduction plan (Node stdlib only)
 // Usage: node tax.mjs <file.json> [--year 2569|2570] [--json]   |   node tax.mjs --self-test
-//   --year picks the tax year (default 2569 while 2569 returns are still being filed, until about 8 Apr 2027)
+//   --year picks the tax year (default 2569 while 2569 returns are still being filed, until about 8 Apr 2027, รอยืนยัน · ภายนอก: กรมสรรพากร has not announced the online deadline)
 // File: { "salary": 720000, "deductions": { "socialSecurity": 10500, "pvd": 36000 }, "buy": { "rmf": 50000, "thaiesg": 50000 },
 //         "dividends": { "amount": 40000 } }   (optional: otherIncome, otherExpense, blockSize)
 // Every rate and cap comes from rates-<year>.json (field checked = date the reference was last checked).
@@ -250,22 +250,42 @@ function selfTest() {
   let yearErr = '';
   try { useYear(2571); } catch (e) { yearErr = e.message; }
   t('unknown year names --year', yearErr.includes('--year'));
+  // command line: both --year forms, default, unknown flags rejected
+  t('--year=2570 is read', parseArgs(['in.json', '--year=2570'])?.year === 2570);
+  t('--year 2570 is read', parseArgs(['--year', '2570', 'in.json'])?.year === 2570 && parseArgs(['--year', '2570', 'in.json']).file === 'in.json');
+  t('no --year gives 2569', parseArgs(['in.json', '--json'])?.year === 2569);
+  t('unknown flag and empty --year= rejected', parseArgs(['in.json', '--yr=2570']) === null && parseArgs(['in.json', '--year=']) === null);
   console.log(`self-test: ${ok} passed ${bad} failed`);
   process.exit(bad ? 1 : 0);
 }
 
+// Reads <file> [--year N | --year=N] [--json]; returns { file, year, json } or null when the usage line should be shown.
+export function parseArgs(argv) {
+  const out = { file: null, year: DEFAULT_YEAR, json: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--json') out.json = true;
+    else if (a === '--year' || a.startsWith('--year=')) {
+      const v = a === '--year' ? argv[++i] : a.slice('--year='.length);
+      if (!v) return null;
+      out.year = Number(v);
+    } else if (a.startsWith('--') || out.file !== null) return null;
+    else out.file = a;
+  }
+  return out.file === null ? null : out;
+}
+
 const args = process.argv.slice(2);
-const USAGE = `usage: node tax.mjs <file.json> [--year ${YEARS.join('|')}] [--json] | --self-test · --year defaults to ${DEFAULT_YEAR} (2569 returns are filed until about 8 Apr 2027)`;
+const USAGE = `usage: node tax.mjs <file.json> [--year ${YEARS.join('|')}] [--json] | --self-test · --year defaults to ${DEFAULT_YEAR} (2569 returns are filed until 31 Mar 2027 on paper, online about 8 Apr 2027 (รอยืนยัน · ภายนอก: กรมสรรพากร has not announced the online deadline))`;
 if (args.includes('--self-test')) selfTest();
 else {
-  const yi = args.indexOf('--year');
-  const yearArg = yi === -1 ? null : args[yi + 1];
-  const file = args.find((a, i) => !a.startsWith('--') && !(yi !== -1 && i === yi + 1));
-  if (!file || (yi !== -1 && !yearArg)) { console.error(USAGE); process.exit(2); }
+  const opt = parseArgs(args);
+  if (!opt) { console.error(USAGE); process.exit(2); }
+  const { file } = opt;
   try {
-    useYear(yearArg === null ? DEFAULT_YEAR : Number(yearArg));
+    useYear(opt.year);
     const r = plan(JSON.parse(readFileSync(file, 'utf8')));
-    console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(r));
+    console.log(opt.json ? JSON.stringify(r, null, 2) : report(r));
   } catch (e) {
     console.error(`error: ${e instanceof SyntaxError ? `file ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
     process.exit(1);

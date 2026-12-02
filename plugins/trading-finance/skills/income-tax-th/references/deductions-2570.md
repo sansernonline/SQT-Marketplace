@@ -44,7 +44,7 @@ Standing rules with no end date, carried from 2569 (RD deduction list, section 8
 | Spouse (คู่สมรส) | 60,000 | legally married, spouse has no income |
 | Child (บุตร) | 30,000 each | under 20, or under 25 and studying |
 | 2nd child onward born 2561 (2018) or later | 60,000 each | same |
-| Parents (บิดามารดา) | 30,000 each | age 60+, own income not over 30,000/yr; one child claims per parent |
+| Parents (บิดามารดา) | 30,000 each | age 60+, own income not over 30,000/yr; one child claims per parent; ล.ย.03 form |
 | Disabled dependant (ผู้พิการ/ทุพพลภาพ) | 60,000 each | disability card |
 | Pregnancy and childbirth (ฝากครรภ์และคลอดบุตร) | 60,000 per pregnancy | actual cost |
 
@@ -56,7 +56,7 @@ Standing rules with no end date, carried from 2569 (RD deduction list, section 8
 | Life insurance (เบี้ยประกันชีวิต) | 100,000 | term 10 years or more, Thai insurer |
 | Own health insurance (เบี้ยประกันสุขภาพตนเอง) | 25,000 | life + health together max 100,000 |
 | Parents' health insurance (เบี้ยประกันสุขภาพบิดามารดา) | 15,000 | parents' income not over 30,000 |
-| Pension life insurance (ประกันชีวิตแบบบำนาญ) | 15% of income, max 200,000 | inside the 500,000 cap |
+| Pension life insurance (ประกันชีวิตแบบบำนาญ) | 15% of income, max 200,000 | inside the 500,000 cap; unused normal life cap (100,000) can be used first |
 
 ## 5. Retirement and investment funds
 
@@ -68,7 +68,8 @@ Standing rules with no end date, carried from 2569 (RD deduction list, section 8
 | National Savings Fund (กอช.) | 30,000 | — |
 | **Combined retirement cap** | **500,000** | PVD + GPF + teachers' fund + RMF + กอช. + pension insurance together |
 | **ThaiESG** | **30% of income, max 100,000** (was 300,000 in 2567–2569) | **outside** the 500,000 cap; units bought from 1 Jan 2570 must be held **8 years** (was 5) |
-| Super Savings Fund (SSF) | 0 for new buys | no deduction for purchases from 2568 |
+| Super Savings Fund (SSF) | 0 for new buys | no deduction for purchases from 2568; units bought 2563–2567 must still be held 10 years or the tax saved is repaid |
+| LTF switched to ThaiESGX in May–Jun 2568 (กฎกระทรวง ฉบับที่ 126 ข้อ 2 (107)) | the part of the switched value above 300,000 and up to 500,000, in equal parts over 2569–2572 (so at most 50,000 a year) | an exemption, outside the 500,000 cap; hold all switched units 5 years from the switch notice or the tax saved is repaid |
 
 ThaiESG basis: the original measure (RD news 5/2567, 21 Nov 2566) gives 30% of income, max 100,000, 8-year hold, for units bought up to 31 Dec 2575. กฎกระทรวง ฉบับที่ 395 (พ.ศ. 2567) raised it to 300,000 with a 5-year hold only for units bought 1 Jan 2567 – 31 Dec 2569, so 2570 purchases fall back to the original rule. No extension of the 300,000 cap into 2570 found as of 2026-12-02.
 
@@ -77,17 +78,17 @@ ThaiESG basis: the original measure (RD news 5/2567, 21 Nov 2566) gives 30% of i
 | Item | Cap, baht | Condition |
 |---|---|---|
 | Home loan interest (ดอกเบี้ยกู้ซื้อที่อยู่อาศัย) | 100,000 | lender's interest certificate; co-borrowers split |
-| Donations for education, sport and state hospitals via e-Donation | 2 × amount | together with general donations, max 10% of income after other deductions. The double deduction for education and sport donations was extended to 31 Dec 2570 by Cabinet on 16 มิ.ย. 2569 as two draft royal decrees (รอยืนยัน · ภายนอก: the royal decrees not yet found in ราชกิจจานุเบกษา) |
+| Donations for education, sport and state hospitals via e-Donation | 2 × amount | together with general donations, max 10% of income after other deductions. State hospitals: พ.ร.ฎ. ฉบับที่ 663 (พ.ศ. 2561), for donations from 1 Jan 2561 onward, no end date. Education and sport: Cabinet on 16 มิ.ย. 2569 approved two draft royal decrees for donations 1 Jan 2568 – 31 Dec 2570 (RD news 15/2569); the royal decrees not yet found in ราชกิจจานุเบกษา (รอยืนยัน · ภายนอก: ราชกิจจานุเบกษา has not published them) |
 | General donations (temples, charities) | 1 × amount | max 10% of income after other deductions |
 | Political party donation | 10,000 | — |
 | Easy e-Receipt / ช้อปดีมีคืน | none | no round for 2570 announced as of 2026-12-02 (none for 2569 either); plan without it (รอยืนยัน · ภายนอก: กระทรวงการคลัง/ครม. has not announced one) |
 
-Not carried into 2570 because each was a one-off: domestic tourism (2567), home and car flood repairs (2567), new home construction (2567–2568), ThaiESGX separate 300,000 and LTF switch (2568).
+Not carried into 2570 because each was a one-off: domestic tourism (2567), home and car flood repairs (2567), new home construction (2567–2568), the ThaiESGX separate 300,000 for new money (2568). The LTF switch itself closed on 30 Jun 2568, but its exemption still runs to 2572 (section 5).
 
 ## 7. What changed versus tax year 2569
 
 - ThaiESG: cap down from 300,000 to 100,000 (still 30% of income) and hold up from 5 to 8 years for units bought in 2570
-- Double deduction for education and sport donations: extension to end of 2570 approved by Cabinet, royal decree pending (รอยืนยัน)
+- Double deduction for education and sport donations: extension to end of 2570 approved by Cabinet, royal decree pending (รอยืนยัน · ภายนอก: ราชกิจจานุเบกษา has not published it)
 - Everything else in sections 1–5 is unchanged
 
 ## 8. Sources
@@ -97,5 +98,7 @@ All checked 2026-12-02.
 - RD rate table: https://www.rd.go.th/59670.html
 - ThaiESG original measure, RD news 5/2567: https://www.rd.go.th/fileadmin/user_upload/news/2567thai/news5_2567.pdf
 - กฎกระทรวง ฉบับที่ 395 (พ.ศ. 2567), ราชกิจจานุเบกษา เล่ม 141 ตอนที่ 77 ก, 3 ธ.ค. 2567: https://ratchakitcha.soc.go.th/documents/52639.pdf
-- Donation extension, Cabinet 16 มิ.ย. 2569 (news; the official prd.go.th page would not open, certificate error): https://www.thaipbs.or.th/news/content/507149
+- Donation extension for education and sport, RD news 15/2569 (16 มิ.ย. 2569): https://www.rd.go.th/fileadmin/user_upload/news/2569thai/news15_2569.pdf
+- State hospital 2×, พ.ร.ฎ. ฉบับที่ 663 (ราชกิจจานุเบกษา เล่ม 135 ตอนที่ 98 ก, 22 พ.ย. 2561): https://www.rd.go.th/fileadmin/user_upload/kormor/newlaw/dc663.pdf
+- LTF switch exemption, กฎกระทรวง ฉบับที่ 126 ข้อ 2 (107) as amended by ฉบับที่ 398 (RD consolidated text, updated 16-11-2026): https://www.rd.go.th/2502.html
 - Social security wage ceiling 2569–2571 (news on the 2568 regulation): https://www.thairath.co.th/money/economics/thai_economics/2899435 , https://www.thebangkokinsight.com/news/politics-general/general/1591608/

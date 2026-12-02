@@ -66,10 +66,11 @@ Last checked 2026-10-06 · Sources: https://www.rd.go.th/59670.html , https://ww
 | **Combined retirement cap** | **500,000** | PVD + GPF + teachers' fund + RMF + กอช. + pension insurance together |
 | ThaiESG | 30% of income, max 300,000 | **outside** the 500,000 cap; for buys in 2567–2569 hold 5 full years; ThaiESGX new money merges into this 300,000 in 2569 |
 | Super Savings Fund (SSF) | 0 for new buys | no deduction for purchases from 2568; units bought 2563–2567 must still be held 10 years or the tax saved is repaid |
+| LTF switched to ThaiESGX in May–Jun 2568 (กฎกระทรวง ฉบับที่ 126 ข้อ 2 (107)) | the part of the switched value above 300,000 and up to 500,000, in equal parts over 2569–2572 (so at most 50,000 a year) | an exemption, outside the 500,000 cap; hold all switched units 5 years from the switch notice or the tax saved is repaid |
 
 ThaiESG after 2569: max 100,000 and 8-year hold for units bought 2570–2575, confirmed 2026-12-02 against RD and กฎกระทรวง ฉบับที่ 395 → [`deductions-2570.md`](deductions-2570.md).
 
-Last checked 2026-10-06 · Sources: https://www.sec.or.th/TH/Documents/Thai%20ESGX/QA-LTF-to-Thai%20ESGX-010468.pdf , https://www.thairath.co.th/money/economics/thai_economics/2899435
+Last checked 2026-10-06 (table) and 2026-12-02 (the ThaiESG-after-2569 line and the LTF switch row) · Sources: https://www.sec.or.th/TH/Documents/Thai%20ESGX/QA-LTF-to-Thai%20ESGX-010468.pdf , https://www.thairath.co.th/money/economics/thai_economics/2899435 · 2026-12-02: https://www.rd.go.th/fileadmin/user_upload/news/2567thai/news5_2567.pdf , https://ratchakitcha.soc.go.th/documents/52639.pdf , https://www.rd.go.th/2502.html
 
 ## 6. Home, donations, stimulus
 
@@ -86,6 +87,6 @@ Last checked 2026-10-06 · Sources: https://www.thairath.co.th/money/economics/t
 ## 7. What changed versus tax year 2568
 
 - Social security cap up from 9,000 to 10,500
-- ThaiESGX separate 300,000 (May–Jun 2568 window) and LTF switch up to 500,000 were 2568-only
+- ThaiESGX separate 300,000 (May–Jun 2568 window) was 2568-only; the LTF switch window closed 30 Jun 2568, but the switched value above 300,000 (up to 500,000) is exempt in equal parts over 2569–2572
 - Easy e-Receipt: no 2569 round as of 2026-10-25; news reports the Finance Ministry will not continue it (last round 16 Jan–28 Feb 2568, cap 50,000)
 - Proposed TISA savings account not law at check date — do not plan on it
