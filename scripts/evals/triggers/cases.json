@@ -921,5 +921,13 @@
     "expect_any": [
       "digital-hygiene"
     ]
+  },
+  {
+    "id": "p3-stack-flutter",
+    "prompt": "แอปมือถือของเราเขียนด้วย Flutter หน้า CheckoutPage กดปุ่มจ่ายเงินแล้วรอผลจาก API จากนั้นสั่ง Navigator.of(context).pushReplacement ตัว analyzer เตือน use_build_context_synchronously ช่วยบอกวิธีแก้ที่ถูกต้อง",
+    "expect_all": [],
+    "expect_any": [
+      "stack-flutter"
+    ]
   }
 ]

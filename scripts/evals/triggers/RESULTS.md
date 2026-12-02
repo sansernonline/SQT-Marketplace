@@ -519,3 +519,11 @@
 | no-regex-only | 1/1 | — |
 | no-explain-diff | 1/1 | quick |
 | no-git-concept | 1/1 | quick |
+
+## 2026-12-02 09:11 · flutter-router · ผ่าน 3/3 (ช่วง 95% Wilson 44–100%) · $0.38
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-deferred-evals\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| p3-stack-flutter | 3/3 | superuser, stack-flutter |

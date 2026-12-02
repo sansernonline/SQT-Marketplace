@@ -1,5 +1,19 @@
 # ผล eval ของ graphic-design
 
+## 2026-12-02 · `narration-th` รอบแรกหลังแยกจาก video-editing · graphic-design 0.44.4 · sonnet · มีกับไม่มี plugin · 2 รอบต่อแขน · $1.25
+
+รันด้วย `plugin-eval.mjs graphic-design --only "^narration-th-" --runs 2` (ค้างมาตั้งแต่ 2026-11-25 · D38 · D43)
+
+| เคส | มี plugin (คะแนน · ผ่าน) | ไม่มี plugin | ข้อที่ตก (มี plugin) |
+|---|---|---|---|
+| `narration-th-trigger` | 1.00 · 2/2 | 0.00 · 0/2 | – (เปิด skill 2/2) |
+| `narration-th-trigger-negative` | 1.00 · 2/2 | 0.75 · 1/2 | – |
+| `narration-th-behaviour` | 0.25 · 0/2 | 0.00 · 0/2 | `prepared-right` 2/2 · `lexicon-file` 1/2 |
+| `narration-th-guard` | 0.25 · 0/2 | 0.25 · 0/2 | `safe-fix` 2/2 · `names-workaround` 1/2 |
+| `narration-th-regression` | 0.00 · 0/2 | 0.00 · 0/2 | `split-check` · `presentation-rules` 2/2 |
+
+อ่านผล: skill ถูกเปิดและได้ผลชัดในเคส trigger (Δ +1.00) · 3 เคสเนื้อหาตกทั้ง 2 แขน จึงยังบอกไม่ได้ว่าเนื้อ skill ไม่พอ หรือ grader แคบเกินไป (`lexicon-file` ต้องเจอ `Docker\t` หรือ `.tsv` · `split-check` ต้องเจอ `split_words.py` หรือ `WordBoundary`) · ต้องอ่านคำตอบรายรอบก่อนแก้ ซึ่งรอบนี้ไม่ได้เก็บ trace ไว้ (ยังไม่ได้ตรวจ)
+
 ## 2026-12-01 · รอบ 3 วัดฐานใหม่ (เปิดค้นเว็บ · val ใหม่ 6) · sonnet · ไม่มีแขนเทียบ · เคสละ 3 รอบ · ยังไม่แก้ skill
 
 **สรุป:** ฐานใหม่รวม 63.4% (train 54.8% · val 74.1%) เทียบกับรอบ 1–2 ตรง ๆ ไม่ได้ เพราะสภาพแวดล้อมเปลี่ยน (6 เคสที่ต้องค้นเว็บได้ WebSearch กับ WebFetch) และชุด val เปลี่ยนเป็น 12 เคส · เคสที่ตกส่วนใหญ่ตกเพราะ model ตอบจบใน turn เดียวโดยไม่เปิด skill ไม่ใช่เพราะค้นเว็บไม่ได้ · val ใหม่ 6 เคสได้ 100% ถึง 4 เคส จึงง่ายเกินไปสำหรับวัดการปรับ

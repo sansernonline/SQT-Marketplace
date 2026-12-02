@@ -1,5 +1,13 @@
 # Changelog — software-development
 
+## 4.6.6 — 2026-12-02
+
+ผู้ใช้สั่ง "do all tasks" (eval ที่ค้างจาก D38)
+
+- จดผล eval ที่ค้าง 3 ชุดใน `evals/RESULTS.md`: `stack-flutter` รอบแดงและเขียว · `design-system` part `design-direction-lookup` · `security-audit` trigger และ behaviour (รวม $2.15) · ทั้ง 3 ชุด skill ไม่ถูกเปิดในแขนมี plugin เพราะตัวรันลบ dependency ของ superuser ออก ตัวบอก skill จึงไม่ทำงาน ผลจึงยังตัดสินเนื้อ skill ไม่ได้
+- ตรวจ `stack-flutter` แบบโหลด superuser คู่กันเหมือนใช้งานจริง: เปิด skill 3/3 (trigger) และ 2/2 (behaviour) และคำตอบบอกให้ย้ายข้อความไทยไป ARB ตามที่ skill สั่ง
+- เคส `stack-flutter-regression` แก้หมายเหตุ "รอบแดงรอรัน" เป็นรันแล้ว
+
 ## 4.6.5 — 2026-12-02
 
 - ตัวอย่าง `config.json` ของ superuser สาขานี้มีโมดูล `language_check` ตามแกน superuser 4.14.0

@@ -873,7 +873,12 @@ function ledgerTurn(dir, opts, reqs) {
 // engine's own nudges ("say in a few words what you're doing") are English. Logs keep their own language.
 // Code spans, paths and URLs are left out before counting, so a Thai prompt naming English files still reads as Thai.
 export function promptLanguage(text) {
-  const t = String(text ?? "").replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+|[A-Za-z]:[\\/]\S*|(?:\.{0,2}\/)?[\w.-]+\/[\w./-]+/g, " ");
+  // Text the person pasted arrives wrapped in <pasted_content …> tags and is not their own words; the tag line itself
+  // read as English (2026-12-02: a Thai question under a pasted English block got the English note) · a prompt that is
+  // only a paste is judged on the pasted text
+  const raw = String(text ?? ""), typed = raw.replace(/<pasted_content\b[^>]*>[\s\S]*?<\/pasted_content\b[^>]*>/g, " ");
+  const own0 = /[A-Za-zก-๙]/.test(typed) ? typed : raw.replace(/<\/?pasted_content\b[^>]*>/g, " ");
+  const t = own0.replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+|[A-Za-z]:[\\/]\S*|(?:\.{0,2}\/)?[\w.-]+\/[\w./-]+/g, " ");
   // The person's own words are the first line they typed, with quoted text taken out: pasted logs usually start on a
   // later line, and a Thai word quoted in an English request ("fix the label \"ตรวจสอบ\"") is not the request's language.
   // Thai wins with 1 Thai letter per 3 Latin ones or more, since Thai requests often name English terms (API · LINE).
@@ -2918,6 +2923,9 @@ ${rows}
         && promptLanguage("/reload-plugins") === "" && promptLanguage("") === ""
         && promptLanguage('fix the label "ตรวจสอบ" in the signup form please') === "en"
         && promptLanguage("ทำไม error นี้ขึ้น\n" + "TypeError: cannot read properties of undefined at parse\n".repeat(8)) === "th"
+        && promptLanguage('\n\n<pasted_content id="115c">\nNext options\n1. Redraw the flow images. Recommended.\n2. Keep as is.\n</pasted_content id="115c">\n\n\nพวกคำตอบ สามารถใส่ตัวเลข 1.1 ได้ไหม คุณว่าอย่างไร') === "th"
+        && promptLanguage('please explain this error\n<pasted_content id="a1">\nข้อผิดพลาด: ไม่พบไฟล์ที่ต้องการ\n</pasted_content id="a1">') === "en"
+        && promptLanguage('<pasted_content id="b2">\nสรุปการประชุมวันนี้ให้หน่อย\n</pasted_content id="b2">') === "th"
         && promptLanguage("API key ของ LINE ต้องเอามาจากไหน") === "th" && promptLanguage("superuser มีการเก็บคำค้นเป็น vector หรือยังนะ https://github.com/x/y") === "th"
         && /progress update/.test(languageNote("ทำงานค้างไว้ให้จบ")) && /label-pairs/.test(languageNote("what is still pending here?")) && languageNote("ok") === "";
     }],

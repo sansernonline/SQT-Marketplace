@@ -1,5 +1,11 @@
 # Changelog — graphic-design
 
+## 0.44.5 — 2026-12-02
+
+ผู้ใช้สั่ง "do all tasks" (eval ที่ค้างจาก D38)
+
+- จดผล eval `narration-th` รอบแรกใน `evals/RESULTS.md` ($1.25): เคส trigger มี plugin ผ่าน 2/2 ไม่มี plugin 0/2 (เปิด skill เองได้) · 3 เคสเนื้อหา (behaviour · guard · regression) ตกทั้ง 2 แขน ต้องอ่านคำตอบรายรอบก่อนแก้ skill หรือ grader
+
 ## 0.44.4 — 2026-12-02
 
 - ตัวอย่าง `config.json` ของ superuser สาขานี้มีโมดูล `language_check` ตามแกน superuser 4.14.0
