@@ -92,6 +92,7 @@ Not for: a project whose look already passed the beauty gate (copy the sibling p
    - The 3 looks must not repeat, and any 2 directions need main colors far apart (under 20 degrees of hue counts as the same tone). An existing DESIGN.md is not overwritten unless `--force` is given.
    - If the brief matches no industry, the draft uses a temporary industry `custom`. If the source data contains ad words (ยกระดับ · ไร้รอยต่อ · seamless · elevate), the draft stops; fix the data.
    - Flags and the full order of the draft: [`draft-details.md`](draft-details.md).
+   - Drafting by hand because the script cannot run: keep what the script prints, above all the licence of every font (column `licence` of `data/thai-fonts.csv`, such as SIL Open Font License 1.1; a font not in the table gets "licence not checked"), because a site that sells needs a licence that allows commercial web use. "Free on Google Fonts" is not a licence (eval 2026-12-02: hand drafts left it out in 4 of 4 runs).
 4. **After the draft:**
    1. Open the comparison page and look at both modes yourself; do not trust the contrast numbers alone. In some Thai fonts the upper vowels hit the previous line.
    2. Send the 3 directions to `ui-craft` step 0.1 stage 3 (a fresh subagent per direction; an agent that cannot call a sub-team does each direction in turn and notes it under "ตัดสินใจเอง"). Each direction adds 1 bold move of its own; the draft does not choose it.
@@ -103,6 +104,7 @@ Not for: a project whose look already passed the beauty gate (copy the sibling p
 - [ ] With a network: searched live per `design-gate/design-references`, and DESIGN.md lists the URLs of real business sites and design sources viewed, with the viewing date of each. With no network: DESIGN.md has the backup-store warning.
 - [ ] If you changed the search or the data: `--eval references/relevance-cases.json` and the holdout is not below 85 %.
 - [ ] DESIGN.md has 3 directions with distinct looks and says they are a starting point, not a verdict.
+- [ ] Every font in the answer or DESIGN.md has its licence named.
 - [ ] The comparison page has no Inter as the main font, no Tailwind default colors, and no Thai font without a Latin partner.
 - [ ] The project's existing DESIGN.md was not overwritten by accident (no `--force` unless needed).
 

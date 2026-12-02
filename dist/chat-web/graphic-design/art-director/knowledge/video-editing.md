@@ -78,7 +78,7 @@ Open the full body in `references/` before doing either job; the hard rules are:
 | [`references/motion-twelve-principles.md`](references/motion-twelve-principles.md) | Full table of the 12 animation principles |
 | [`references/motion-export-gif-webm.md`](references/motion-export-gif-webm.md) | Exporting a small GIF or WebM and checking it |
 | [`references/sources-motion.md`](references/sources-motion.md) | Motion sources and check dates |
-| Thai narration must come from text-to-speech | [parts/narration-th/guide.md](parts/narration-th/guide.md) |
+| Thai narration must come from text-to-speech, or F5-TTS-THAI, edge-tts or the Windows voice fails (`Could not load libtorchcodec` · missing English words · odd sounds): read its [troubleshooting](parts/narration-th/references/troubleshooting.md) before looking at the user's machine | [parts/narration-th/guide.md](parts/narration-th/guide.md) |
 
 ## References
 - [`references/loudness-and-slides.md`](references/loudness-and-slides.md) — open when picking a platform loudness target, when `slides_to_video.py` misbehaves, or to see the measured results
