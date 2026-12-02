@@ -1,6 +1,6 @@
 {
  "plugin": "software-development",
- "version": "4.6.0",
+ "version": "4.6.5",
  "description": "Simulates a complete software development company — 38 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 95 skills and 29 slash commands for the whole SDLC.",
  "cross": [],
  "skills": [
@@ -978,7 +978,7 @@
   {
    "name": "dependency-upgrade",
    "title": "update packages in safe batches, prove it, ship in stages, keep a way back",
-   "when": "\"update the dependencies\" · packages are months behind · a framework or runtime reaches end of life · a major version is needed (if the trigger is a known vulnerability → `vulnerability-response`; the scan, risk table and patch-minor-major order live in [`security-gate/references/dependency-updates.md`](../../security-gate/references/dependency-updates.md) and are not repeated here)",
+   "when": "\"update the dependencies\" · packages are months behind · a framework or runtime reaches end of life · a major version is needed (if the trigger is a known vulnerability → `vulnerability-response`; the scan and the risk table live in [`security-gate/references/dependency-updates.md`](../../security-gate/references/dependency-updates.md) and are not repeated here; step 2 only groups the updates into batches)",
    "done": "Every package in the plan is updated or has a written reason to stay, each update was tested from a clean install with the committed lockfile, and each released batch has a rollback note",
    "steps": [
     {
@@ -2444,18 +2444,16 @@
     },
     {
      "n": 2,
-     "text": "Gather the \"ผู้ใช้กรอก\" (user fills in) fields of **every document ordered** that are still empty and cannot be found in `docs/` · `ref/` · the code (including values step 1 still lacks), then ask once as a multiple-choice question, where every option has evidence (`superuser` section 6) (if the ordered set includes a mockup → also ask **which app or project's look they like** and **whether they want to choose the visual direction themselves**; if ordered to make a new mockup → ask whether to keep the existing look or design a new one). After you start, do not ask again; for fields still empty, propose a value yourself per step 4 · ใคร: หัวหน้าทีม (ask all at once at the start)",
+     "text": "Gather the \"ผู้ใช้กรอก\" (user fills in) fields of **every document ordered** that are still empty and cannot be found in `docs/` · `ref/` · the code (including values step 1 still lacks), then do not ask: propose a value yourself per step 4 (a mockup in the set → choose **which app or project's look** and the visual direction by research + vote; a new mockup keeps the existing look unless the order says new); a fact only the user knows → `(รอยืนยัน · ผู้ใช้: <what to give>)`; list the picks under ตัดสินใจเอง · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
       "lead": true,
       "user": false,
       "agents": [],
-      "raw": "หัวหน้าทีม (ask all at once at the start)"
+      "raw": "หัวหน้าทีม"
      },
-     "skills": [
-      "superuser"
-     ],
+     "skills": [],
      "commands": [],
      "playbooks": [],
      "approval": false

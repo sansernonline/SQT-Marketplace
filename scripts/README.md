@@ -214,8 +214,11 @@ python scripts/diagrams/make.py trading-finance   # เฉพาะ plugin เ�
 | `kit/` | ชิ้นส่วนกลางของทุกรูป แนววงกลมไล่สีกับการ์ดขาวบนลายจุด อ่านจากบนลงล่าง (ผู้ใช้เลือก 2026-10-28: เส้นตั้งหรือนอนเท่านั้น · มีชื่อและคำอธิบายทุกขั้น): `kit.css` สีบทบาท ขนาด การ์ด · `kit.js` วาดเส้นหักมุมฉากด้วย D3 · `kit.py` ชิ้น HTML · `icons/` ไอคอน Lucide 0.460.0 (ISC) · `vendor/` D3 7.9.0 (ISC) ฝังในหน้า ไม่โหลดจากเน็ต — เปลี่ยนหน้าตาแก้ที่นี่ที่เดียว ไม่วาดไอคอนเอง |
 | `palette.py` | สีและตราประจำ plugin — ที่เดียว ทุกตัวสร้างใช้ร่วมกัน |
 | `build.py` | HTML ของ `map` · ภาพรวม · hook |
-| `build_playbooks.py` | HTML ของ playbook ละ 1 รูป · ขั้นที่ labels ไม่มีหรือจำนวนขั้นไม่ตรง → ใช้ข้อความจริงตัดสั้น แล้วพิมพ์ `เตือน:` |
-| `flow/build_flow.py` | HTML ของชุด flow 6 รูปต่อ plugin (วิธีทำงานของ SuperUser) · คำสั้นอยู่ใน `flow/figdata.py` |
+| `v2/fig.py` | ตัววาดแนวใหม่ (SVG เขียนด้วยมือ · เลน · กรอบช่วง · ป้ายบนทุกเส้น) ใช้ร่วมกันทุกตัวใน `v2/` |
+| `v2/pb_auto.py` | playbook ของ plugin ทุกตัว ใบละ 1 รูป สร้างอัตโนมัติจาก `data/` + `labels/` (เลนตามผู้ลงมือ · ขั้นรออนุมัติเป็นกล่องส้ม) · ขั้นที่ labels ไม่มีหรือจำนวนไม่ตรง → ใช้ข้อความจริงตัดสั้น แล้วพิมพ์ `เตือน:` |
+| `v2/pb_superuser.py` | playbook 7 ใบของ superuser วาดเองทีละใบ (ชื่อใน `HAND_DRAWN`) · `pb_auto.py` ข้ามชื่อเหล่านี้ · เพิ่มหรือเปลี่ยนขั้นของใบเหล่านี้ต้องแก้ภาพด้วยมือ |
+| `v2/flow_superuser.py` | flow 6 รูปของ superuser วาดเอง (ทางเข้า · ขนาด · วนตรวจ · ตัดสินใจ · จำ · โมดูล) → `docs/plugins/superuser/flow/` |
+| `flow/build_flow.py` | HTML ของชุด flow 6 รูปของ plugin สาขา (แนวเดิม) · คำสั้นอยู่ใน `flow/figdata.py` · ของ superuser ถูก `v2/flow_superuser.py` เขียนทับ |
 | `compare/build_compare.py` | รูปตารางเทียบ 1 รูปต่อ `compare/<ชื่อ>.json` → `docs/<ชื่อ>.png` (ตอนนี้มี `superuser-vs-pstack`) · แก้เนื้อหาที่ไฟล์ json |
 | `render.py` | HTML → PNG กว้าง 1920 px |
 | `pages.py` | เขียน `docs/plugins/README.md` และ README ของแต่ละ plugin — อย่าแก้หน้าพวกนั้นด้วยมือ |
