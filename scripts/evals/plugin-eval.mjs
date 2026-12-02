@@ -4,13 +4,14 @@
 // เสีย 35.39 ดอลลาร์ก่อนรู้ (2026-10-26) · สคริปต์นี้ทำสำเนาที่ลบ dependencies แล้วลอง 1 เคส trigger ก่อนรันทั้งชุด
 //   node scripts/evals/plugin-eval.mjs <plugin> [--only <regex ชื่อเคส>] [--no-probe] [--no-scaffold] [อาร์กิวเมนต์อื่นส่งต่อให้ claude plugin eval]
 //   ตัวอย่าง: node scripts/evals/plugin-eval.mjs personal-life --only "^(flood-prep|estate-and-will)-" --max-cost-usd 5 -j 4
-//   --only ใช้แทน --case ที่ไม่รับปีกกา · skill กลางของ superuser จะไม่อยู่ในรอบนั้น
+//   --only ใช้แทน --case ที่ไม่รับปีกกา · skill ของ superuser จะไม่อยู่ในรอบนั้น แต่ตัวบอก skill ของมันถูกใส่ในสำเนาให้ (ปิดด้วย --no-router)
 import { cpSync, rmSync, readFileSync, writeFileSync, readdirSync, existsSync, mkdtempSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { activeCopies, collisionMessage } from "./ab/installed-collision.mjs";
+import { addRouter } from "./ab/eval-router.mjs";
 import { holdLock } from "../../plugins/superuser/skills/ground-rules/parts/principle-prove-it-works/scripts/test-lock.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -21,6 +22,7 @@ if (args.includes("-h") || args.includes("--help") || !args.length) {
   --no-probe        ข้ามการลองเคส trigger 1 เคสก่อนรันทั้งชุด
   --no-scaffold     ไม่เปิด --scaffold ให้เคสที่มี scaffold_script
   --allow-installed ไม่หยุดเมื่อ plugin นี้ติดตั้งและเปิดอยู่ในเครื่อง (ตัวรันโหลดเฉพาะสำเนาใน repo จึงเป็นแค่คำเตือน)
+  --no-router       ไม่ใส่ตัวบอก skill ของ superuser ในสำเนา (วัดว่า description อย่างเดียวพาให้เปิด skill ได้ไหม)
 เรียก model จริง มีค่าใช้จ่าย · ใส่ --max-cost-usd ทุกครั้ง · รายละเอียด: scripts/evals/README.md`);
   process.exit(0);
 }
@@ -32,7 +34,8 @@ if (only === "" || only?.startsWith("--")) { console.error("--only ต้อง�
 const probe = !args.includes("--no-probe");
 const noScaffold = args.includes("--no-scaffold");   // ของตัวรันนี้ ไม่ส่งต่อ: claude plugin eval ไม่ได้ระบุ flag นี้ในเอกสาร
 const allowInstalled = args.includes("--allow-installed");   // ของตัวรันนี้ ไม่ส่งต่อ
-const rest = args.filter((a) => a !== "--no-probe" && a !== "--no-scaffold" && a !== "--allow-installed");
+const noRouter = args.includes("--no-router");   // ของตัวรันนี้ ไม่ส่งต่อ
+const rest = args.filter((a) => !["--no-probe", "--no-scaffold", "--allow-installed", "--no-router"].includes(a));
 const source = join(ROOT, "plugins", plugin ?? "");
 if (!plugin || !existsSync(join(source, ".claude-plugin", "plugin.json"))) {
   console.error(`ไม่เจอ plugins/${plugin ?? "<plugin>"} · ใช้: node scripts/evals/plugin-eval.mjs <plugin> [--only <regex>] [--no-probe] [--no-scaffold] [...]`);
@@ -51,6 +54,9 @@ const manifest = join(copy, ".claude-plugin", "plugin.json");
 const data = JSON.parse(readFileSync(manifest, "utf8"));
 delete data.dependencies;
 writeFileSync(manifest, JSON.stringify(data, null, 2));
+// ตัวบอก skill ของ superuser อยู่ใน superuser ซึ่งถูกตัดออกพร้อม dependencies · ใส่เฉพาะส่วนตัวบอกให้แขนมี plugin เหมือนใช้งานจริง
+// ไม่มีตัวบอก skill ของ software-development ถูกเปิด 0/2 ทุกเคส (2026-12-02) · อยากวัดแค่ description → --no-router
+if (!noRouter && addRouter(copy, plugin, join(ROOT, "plugins", "superuser", "hooks"))) console.log("ใส่ตัวบอก skill ของ superuser ในสำเนาแล้ว (ปิดด้วย --no-router)");
 const evalsDir = join(copy, "evals");
 if (!existsSync(evalsDir)) { console.error(`plugins/${plugin} ไม่มีโฟลเดอร์ evals/`); process.exit(2); }
 const cases = readdirSync(evalsDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);

@@ -1,0 +1,40 @@
+// Eval-only skill router for a branch plugin run alone.
+// `claude plugin eval` loads one plugin, so a branch plugin runs without superuser and without the
+// UserPromptSubmit router that names its skills in real use: stack-flutter, design-direction-lookup and
+// security-audit were opened 0/2 in the with-plugin arm (RESULTS software-development 2026-12-02).
+// addRouter() copies superuser's hooks folder into the plugin copy and adds a hook that runs only the
+// router, keeping skills of the plugin under test (the copy has no superuser skills to open).
+import { cpSync, mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const DIR = "eval-router";
+
+/** Router skill names that belong to `plugin` and exist in the copy, as `plugin:skill`. */
+export function ownSkills(routed, plugin, hasSkill) {
+  const out = routed.flatMap((s) => {
+    const [owner, name] = s.includes(":") ? s.split(":") : [plugin, s];
+    return owner === plugin && hasSkill(name) ? [`${plugin}:${name}`] : [];
+  });
+  return [...new Set(out)];
+}
+
+/** Adds the router hook to a plugin copy. A plugin that already has hooks is left alone. */
+export function addRouter(copy, plugin, superuserHooks) {
+  const hooksJson = join(copy, "hooks", "hooks.json");
+  if (plugin === "superuser" || existsSync(hooksJson)) return false;
+  const root = join(copy, DIR);
+  cpSync(superuserHooks, join(root, "hooks"), { recursive: true });
+  // superuser-hook.mjs lists ../skills on import and imports quota.mjs from there; nothing else is needed
+  const quota = join("skills", "handoff", "parts", "parallel-split-and-merge", "scripts", "quota.mjs");
+  cpSync(join(superuserHooks, "..", quota), join(root, quota));
+  cpSync(join(HERE, "eval-router-hook.mjs"), join(root, "route.mjs"));
+  cpSync(join(HERE, "eval-router.mjs"), join(root, "eval-router-lib.mjs"));
+  mkdirSync(dirname(hooksJson), { recursive: true });
+  const command = `node "\${CLAUDE_PLUGIN_ROOT}/${DIR}/route.mjs" ${plugin}`;
+  writeFileSync(hooksJson, JSON.stringify({ hooks: { UserPromptSubmit: [{ hooks: [{ type: "command", command, timeout: 10 }] }] } }, null, 2));
+  return true;
+}
+
+export const readRouter = (root) => JSON.parse(readFileSync(join(root, "hooks", "skill-router.json"), "utf8"));
