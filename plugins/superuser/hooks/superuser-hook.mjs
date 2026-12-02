@@ -875,17 +875,32 @@ export function requestNotice(dir) {
 
 // คืนเหตุผลที่ไม่ให้จบ (หรือ "") · ด่านรีวิวก่อน แล้วกฎ stop ใน guard-rules.json (R7) · บล็อกได้ครั้งเดียวต่อการหยุด (stop_hook_active)
 // The ledger runs beside the other gates, never before them: one block carries both reasons, so the ledger cannot use up the once-per-stop block the review gate needs
-function stopGate(input, teamDir, root) {
+export function stopGate(input, teamDir, root) {
   const ledger = !input.agent_id && input.transcript_path && existsSync(input.transcript_path) && moduleOn(teamDir, "request_ledger")
-    ? requestLedger(teamDir, { transcript: input.transcript_path, session: input.session_id, lastText: lastAssistantText(input.transcript_path), active: !!input.stop_hook_active }) : "";
+    ? requestLedger(teamDir, { transcript: input.transcript_path, session: input.session_id, lastText: finalTextOf(input), active: !!input.stop_hook_active }) : "";
   return [otherStopGates(input, teamDir, root), ledger].filter(Boolean).join("\n\n");
+}
+
+// The turn's final answer: Claude Code hands it to Stop as `last_assistant_message`, because the transcript is written
+// asynchronously and may not hold it yet when the hook runs (hooks docs, checked 2026-12-02 · seen live: a `คำขอ: R12 เสร็จ`
+// line went unread) · older versions without the field → the transcript
+export const finalTextOf = (input) => typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastAssistantText(input.transcript_path);
+
+// The transcript fold may lag the final answer, so its skip lines are applied here too: `ข้ามรีวิว:` counts as a check
+// after every edit, `ข้ามรับงานต่อ:` clears the resume list, and the card and handback gates read the answer itself
+export function withFinalText(s, text) {
+  if (typeof text !== "string") return s;
+  s.lastText = text;
+  if (/(^|\n)\s*(ข้ามรีวิว|Review skipped)\s*:\s*\S/i.test(text)) s.lastCheck = Number.MAX_SAFE_INTEGER;
+  if (/(^|\n)\s*(ข้ามรับงานต่อ|Pickup skipped)\s*:\s*\S/i.test(text)) s.sinceResume = [];
+  return s;
 }
 
 function otherStopGates(input, teamDir, root) {
   if (input.stop_hook_active || !input.transcript_path || !existsSync(input.transcript_path)) return "";
   const review = moduleOn(teamDir, "review_gate"), rules = modOn(teamDir, "stop_rules"), resume = moduleOn(teamDir, "resume_check"), card = moduleOn(teamDir, "card_gate"), handback = moduleOn(teamDir, "handback_check");
   if (!review && !rules && !resume && !card && !handback) return "";
-  const s = gateState(teamDir, input.transcript_path);
+  const s = withFinalText(gateState(teamDir, input.transcript_path), input.last_assistant_message);
   return (review && reviewGate(s)) || (resume && resumeGate(s, !!contextFile(teamDir, root), root)) || (card && cardGate(root, s.lastText)) || (handback && handbackGate(s.lastText)) || (rules && stopRules(s, teamDir, root, HERE, input)) || "";
 }
 
@@ -2840,6 +2855,26 @@ ${rows}
       const off = moduleOn(d, "request_ledger") === false && stopGate({ transcript_path: tr, session_id: "s" }, d, d) === "";
       rmSync(d, { recursive: true, force: true });
       return !threw && off;
+    }],
+    ["Stop reads the final answer from last_assistant_message before the transcript (which may lag): the ledger takes its คำขอ line · ข้ามรีวิว and ข้ามรับงานต่อ in it count", [], true, () => {
+      const d = join(tmpdir(), `sqt-final-text-${process.pid}`); mkdirSync(d, { recursive: true });
+      const tr = join(d, "t.jsonl");
+      // The transcript still ends at the earlier answer; the final one exists only in the hook input
+      writeFileSync(tr, [JSON.stringify({ type: "user", uuid: "u1", message: { role: "user", content: "ทำข้อ 1" } }),
+        JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "กำลังทำ" }] } })].join("\n") + "\n");
+      writeFileSync(join(d, "requests.jsonl"), JSON.stringify({ id: "R1", status: "ทำอยู่", session: "s", text: "ทำข้อ 1", key: "u1" }) + "\n");
+      const input = { transcript_path: tr, session_id: "s", last_assistant_message: "ทำครบแล้ว\n\nคำขอ: R1 เสร็จ" };
+      const text = finalTextOf(input), fallback = finalTextOf({ transcript_path: tr });
+      const reason = requestLedger(d, { transcript: tr, session: "s", lastText: text });
+      const row = JSON.parse(readFileSync(join(d, "requests.jsonl"), "utf8").trim());
+      rmSync(d, { recursive: true, force: true });
+      const s = withFinalText({ lastText: "old", lastCheck: 2, lastEdit: 9, sinceResume: ["a.md"] }, "เสร็จ\nข้ามรีวิว: งานเล็ก\nข้ามรับงานต่อ: ไม่มีอะไรเปลี่ยน");
+      const kept = withFinalText({ lastText: "old", lastCheck: 2, lastEdit: 9, sinceResume: ["a.md"] }, undefined);
+      const plain = withFinalText({ lastText: "old", lastCheck: 2, lastEdit: 9, sinceResume: ["a.md"] }, "อ้างถึง ข้ามรีวิว: กลางประโยค");
+      return reason === "" && row.status === "เสร็จ" && fallback === "กำลังทำ"
+        && s.lastText.startsWith("เสร็จ") && s.lastCheck > s.lastEdit && s.sinceResume.length === 0
+        && kept.lastText === "old" && kept.lastCheck === 2 && kept.sinceResume.length === 1
+        && plain.lastCheck === 2 && plain.sinceResume.length === 1;
     }],
     ["request_ledger: คำขอ line read in list/bold form, id lists, ranges, brackets, status first · ติดตั้ง and PR194 are not statuses or ids", [], true, () => {
       const p = (t) => JSON.stringify(parseRequestLine(t));
