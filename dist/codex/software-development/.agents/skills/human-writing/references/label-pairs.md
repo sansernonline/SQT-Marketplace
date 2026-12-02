@@ -24,6 +24,8 @@ The skills write answer labels in their Thai form. Reply in the language of the 
 | `คำขอ: R12 เสร็จ · R13 ทำอยู่` | `Requests: R12 done · R13 doing` |
 | `เสร็จ` · `ทำอยู่` · `ติด` · `รออนุมัติ` · `ค้างอยู่` (status words) | `done` · `doing` · `blocked` · `awaiting approval` · `pending` |
 
+A rule, hook notice or skill names the Thai form only to identify the label. When the user wrote in English, never copy the Thai form into the reply: write the English column, headings included (`What you need to do`, `Next options`, `Decided on my own`). The Stop hook (`language_check`) blocks an English request answered with Thai words outside code spans and quotes.
+
 A Thai label not in this table: translate it by meaning, the way the rows above do.
 
 Files the team keeps (`CONTEXT.md`, the improvements queue, `learn/`) keep the Thai form whatever language the chat is in, because hooks and scripts read those words.

@@ -56,7 +56,7 @@ export function staleSessionNotice({ hereDir, configDir, sid, once = sessionOnce
     .filter(([k]) => /^superuser@/.test(k)).flatMap(([, v]) => (Array.isArray(v) ? v : [v]));
   const installed = rows.map((r) => r?.version).filter(Boolean).sort((a, b) => (semverGt(a, b) ? -1 : 1))[0];
   if (!mine || !installed || !semverGt(installed, mine) || !once(sid, `stale:${installed}`)) return "";
-  return `superuser ${installed} is installed but this session still runs ${mine}, so rules added since ${mine} are missing here — put this line under ต้องให้คุณทำ in your next answer: type \`/reload-plugins\` in this session (Claude Code's own command, the agent cannot run it)`;
+  return `superuser ${installed} is installed but this session still runs ${mine}, so rules added since ${mine} are missing here — put this line under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) in your next answer: type \`/reload-plugins\` in this session (Claude Code's own command, the agent cannot run it)`;
 }
 
 // ── digest ตอนเริ่ม session (P8 เขียนสคริปต์ที่สร้างไฟล์นี้) ─────────────────────────────────
