@@ -52,7 +52,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 
 ## Answering
 
-- Reply in the language of the user's latest message, all of it: Thai question → Thai reply, English question → English reply. Headings and labels follow that language (English pairs: `human-writing` `references/label-pairs.md`); never mix Thai words into an English reply.
+- Reply in the language of the user's latest message, all of it: Thai question → Thai reply, English question → English reply. This includes every progress update between tool calls and the status line when asked what you are doing; only logs (tool-call descriptions, code, file names, command output) keep their own language. Headings and labels follow that language (English pairs: `human-writing` `references/label-pairs.md`); never mix Thai words into an English reply.
 - Answer first, no preamble, do not repeat the question, no closing recap · compare 2 or more things in a table · spell out abbreviations on first use
 - **Answers, reports, documents, and diagrams are written in plain human language** per `human-writing`
 - If not yet checked, say so plainly, never narrate as if checked · for figures that change over time, give the source you actually opened and the date

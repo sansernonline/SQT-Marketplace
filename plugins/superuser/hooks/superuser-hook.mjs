@@ -866,6 +866,33 @@ function ledgerTurn(dir, opts, reqs) {
   return "";
 }
 
+// ── language_check: reply in the language the person wrote in, progress updates too (owner 2026-12-01, 2026-12-02) ──
+// Seen 2026-12-02: a Thai request got English progress lines between tool calls, because the rule said "reply" and the
+// engine's own nudges ("say in a few words what you're doing") are English. Logs keep their own language.
+// Code spans, paths and URLs are left out before counting, so a Thai prompt naming English files still reads as Thai.
+export function promptLanguage(text) {
+  const t = String(text ?? "").replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+|[A-Za-z]:[\\/]\S*|(?:\.{0,2}\/)?[\w.-]+\/[\w./-]+/g, " ");
+  const thai = (t.match(/[ก-๙]/g) ?? []).length, latinWords = (t.match(/[A-Za-z]{2,}/g) ?? []).length;
+  if (thai >= 4) return "th";
+  return latinWords >= 3 ? "en" : "";
+}
+
+export function languageNote(text) {
+  const lang = promptLanguage(text);
+  if (lang === "th") return "Language: the user wrote in Thai, so every line they read is Thai: each progress update between tool calls, the short status line when asked what you are doing, and the final answer · logs keep their language (tool-call descriptions, code, file names, command output)";
+  if (lang === "en") return "Language: the user wrote in English, so every line they read is English, labels too (`human-writing` references/label-pairs.md) · logs keep their language";
+  return "";
+}
+
+// Stop (lead): the user's latest typed request was Thai but the final answer holds no Thai at all → block once.
+// Asked for another language (อังกฤษ · English) → no check. Short answers (under 40 characters) pass.
+export function languageGate(lastPrompt, finalText) {
+  if (promptLanguage(lastPrompt) !== "th" || /อังกฤษ|english/i.test(lastPrompt ?? "")) return "";
+  const answer = String(finalText ?? "").replace(/```[\s\S]*?```|`[^`]*`/g, " ");
+  if (answer.trim().length < 40 || /[ก-๙]/.test(answer)) return "";
+  return "Language (SuperUser): the user wrote in Thai, but the final answer has no Thai — rewrite the answer in Thai (headings and labels too; code and file names stay as they are) · turn it off in .claude/superuser/config.json {\"modules\": {\"language_check\": false}}";
+}
+
 // SessionStart (lead): at most 3 lines for requests still open
 export function requestNotice(dir) {
   try {
@@ -878,7 +905,11 @@ export function requestNotice(dir) {
 export function stopGate(input, teamDir, root) {
   const ledger = !input.agent_id && input.transcript_path && existsSync(input.transcript_path) && moduleOn(teamDir, "request_ledger")
     ? requestLedger(teamDir, { transcript: input.transcript_path, session: input.session_id, lastText: finalTextOf(input), active: !!input.stop_hook_active }) : "";
-  return [otherStopGates(input, teamDir, root), ledger].filter(Boolean).join("\n\n");
+  let language = "";
+  if (!input.agent_id && !input.stop_hook_active && input.transcript_path && moduleOn(teamDir, "language_check")) {
+    try { language = languageGate(humanRequests(input.transcript_path).filter((r) => !r.queued).at(-1)?.text, finalTextOf(input)); } catch { /* unreadable transcript → no check */ }
+  }
+  return [otherStopGates(input, teamDir, root), ledger, language].filter(Boolean).join("\n\n");
 }
 
 // The turn's final answer: Claude Code hands it to Stop as `last_assistant_message`, because the transcript is written
@@ -1839,6 +1870,7 @@ function eventExtras(input, event, teamDir, root) {
       if (loopCancelRequested(text)) { if (loopCancel(input.session_id)) parts.push("วนจนเสร็จ: stopped as the user asked"); }
       else { const req = parseLoopRequest(text); if (req && loopStart(input.session_id, req)) parts.push(loopStartNotice(req)); }
     }
+    if (moduleOn(teamDir, "language_check")) parts.push(languageNote(text));
     const r = promptRules(input, teamDir, root, HERE);
     parts.push(...r.warn);
     if (r.flags.length) setFlags(input.session_id, r.flags);   // แจ้งตอนเครื่องมือแรกหลังข้อความนี้ (ข้อ 43)
@@ -2856,6 +2888,23 @@ ${rows}
       const off = moduleOn(d, "request_ledger") === false && stopGate({ transcript_path: tr, session_id: "s" }, d, d) === "";
       rmSync(d, { recursive: true, force: true });
       return !threw && off;
+    }],
+    ["language_check: a Thai prompt naming English paths and code reads as Thai, an English one as English, a slash command as neither · the prompt note says progress updates follow the language", [], true, () => {
+      return promptLanguage("ช่วยดูหน่อย C:\\Users\\sanse\\OneDrive\\Desktop\\New folder ผมคุยภาษาไทย") === "th"
+        && promptLanguage("แก้ `src/app.ts` ให้หน่อย plugins/superuser/hooks/x.mjs") === "th"
+        && promptLanguage("please fix the parser in src/parser.js") === "en"
+        && promptLanguage("/reload-plugins") === "" && promptLanguage("") === ""
+        && /progress update/.test(languageNote("ทำงานค้างไว้ให้จบ")) && /label-pairs/.test(languageNote("what is still pending here?")) && languageNote("ok") === "";
+    }],
+    ["language_check: Stop blocks once a Thai request answered with no Thai at all · a Thai answer, a short one, code-only English, an English request or a request for English passes", [], true, () => {
+      const en = "All three pull requests are merged and the plugins are updated on this machine.";
+      return /Language \(SuperUser\)/.test(languageGate("ทำงานค้างไว้ให้จบ", en))
+        && languageGate("ทำงานค้างไว้ให้จบ", "merge ครบ 3 PR แล้ว อัปเดต plugin ในเครื่องแล้ว") === ""
+        && languageGate("ทำงานค้างไว้ให้จบ", "Done.") === ""
+        && languageGate("ทำงานค้างไว้ให้จบ", "เสร็จ\n```\nAll three pull requests are merged and the plugins are updated\n```") === ""
+        && languageGate("finish the pending work please", en) === ""
+        && languageGate("ช่วยเขียนอีเมลภาษาอังกฤษถึงลูกค้า", en) === ""
+        && languageGate(undefined, en) === "";
     }],
     ["Stop reads the final answer from last_assistant_message before the transcript (which may lag): the ledger takes its คำขอ line · ข้ามรีวิว and ข้ามรับงานต่อ in it count", [], true, () => {
       const d = join(tmpdir(), `sqt-final-text-${process.pid}`); mkdirSync(d, { recursive: true });
