@@ -38,11 +38,13 @@ export function homonymWarn(input, router, sessDir) {
 // ── รายการ skill ที่ติดตั้งจริง (ตรวจรายการจริงก่อนแนะนำ · ข้อ 78 และ 46) ─────────────────
 // dev: plugins/<plugin>/skills/<skill> ข้าง hook นี้ · ติดตั้งแล้ว: <config>/plugins/cache/<marketplace>/<plugin>/<รุ่น>/skills/<skill> · เก็บผลใน tmp 6 ชั่วโมง
 const listDirs = (p) => { try { return readdirSync(p, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); } catch { return []; } };
+// หลักคิดอยู่ principles/ และโหลดเป็น skill เหมือนกัน (plugin.json "skills")
+const SKILL_DIRS = ["skills", "principles"];
 export function scanInstalled({ pluginsDir, cacheDir }) {
   const full = new Set(), bare = new Set();
   const add = (plugin, skill) => { bare.add(skill); full.add(`${plugin}:${skill}`); };
-  if (pluginsDir) for (const p of listDirs(pluginsDir)) for (const s of listDirs(join(pluginsDir, p, "skills"))) add(p, s);
-  if (cacheDir) for (const m of listDirs(cacheDir)) for (const p of listDirs(join(cacheDir, m))) for (const v of listDirs(join(cacheDir, m, p))) for (const s of listDirs(join(cacheDir, m, p, v, "skills"))) add(p, s);
+  if (pluginsDir) for (const p of listDirs(pluginsDir)) for (const d of SKILL_DIRS) for (const s of listDirs(join(pluginsDir, p, d))) add(p, s);
+  if (cacheDir) for (const m of listDirs(cacheDir)) for (const p of listDirs(join(cacheDir, m))) for (const v of listDirs(join(cacheDir, m, p))) for (const d of SKILL_DIRS) for (const s of listDirs(join(cacheDir, m, p, v, d))) add(p, s);
   return { full: [...full], bare: [...bare] };
 }
 export function installedSkills({ hereDir, configDir, now = Date.now(), cacheFile = join(tmpdir(), `sqt-superuser-installed-${TMP_USER}.json`) } = {}) {

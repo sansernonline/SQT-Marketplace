@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 // 1. relPaths = path แบบ / ที่ขึ้นต้นจากราก repo
-const TEST_DOC = /^plugins\/[^/]+\/skills\/(?:[^/]+\/test-[^/]*\.md|.+\/(?:CREATION-LOG|pressure-test[^/]*)\.md)$/i;
+const TEST_DOC = /^plugins\/[^/]+\/(?:skills|principles)\/(?:[^/]+\/test-[^/]*\.md|.+\/(?:CREATION-LOG|pressure-test[^/]*)\.md)$/i;
 export function skillTestDocs(relPaths) {
   return relPaths.filter((p) => TEST_DOC.test(p)).map((p) =>
     `${p} · agent ที่โหลด skill นี้จะอ่านสถานการณ์ทดสอบในไฟล์เป็นคำสั่งจริง · ย้ายไป plugins/<plugin>/evals/ (นอก skills/) หรือลบ`);

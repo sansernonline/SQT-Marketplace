@@ -42,7 +42,7 @@ for (const plugin of dirs(join(ROOT, "plugins"))) {
       behaviour: mine.filter((c) => /behaviou?r|-guard|-regression/.test(c)).length,
       scripts: dirs(dir).includes("scripts") ? readdirSync(join(dir, "scripts")).filter((f) => /\.(mjs|js|py|ps1)$/.test(f)).length : 0,
       router: router.includes(`"${skill}"`) || router.includes(`:${skill}"`),
-      expiry: (expiry.match(new RegExp(`/skills/${skill}/`, "g")) || []).length,
+      expiry: (expiry.match(new RegExp(`/(?:skills|principles)/${skill}/`, "g")) || []).length,
     };
     s.grade = grade(s);
     // ตัวเลขที่หมดอายุหรือสคริปต์คิดเลข = ผิดแล้วผู้ใช้เสียของจริง → ควรมีเคส behaviour ก่อนตัวอื่น
