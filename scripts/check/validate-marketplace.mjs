@@ -771,8 +771,8 @@ function selfTest() {
   const ic = iconLines('- ❌ **ลบไฟล์ผู้ใช้**\nบรรทัด `⚠ แปลงไม่ครบ` จากสคริปต์\n```\n# ✅ ในโค้ด\n```\n| a | ✓ |').length === 1;
   console.log(`  ${ic ? '✅' : '❌'} ไอคอนในเนื้อหาโดนจับ · ใน backtick บล็อกโค้ด และ ✓ ✗ ในตารางไม่โดน`);
   if (ic) ok++;
-  const ye = yamlEscapeTraps('pattern: "1280\\s*x"\n# "\\s ในคอมเมนต์"\npattern: \'1280\\s*x\'\npattern: "a\\\\sb \\n ok"\nx: "\u0008"\nprompt: |\n  ใน block a\\sb "x\\s"\nnext: "ok"\n    pattern: "(?i)contrast"\n    input_match: \'(?i)metformin\'\n    pattern: "(?:a|b)"').length === 4;
-  console.log(`  ${ye ? '✅' : '❌'} case.yaml ที่มี \\s ใน "..." อักขระควบคุม และ (?i) ใน pattern โดนจับ · '...' คอมเมนต์ block scalar escape ที่ YAML รับ และ (?:…) ไม่โดน`);
+  const ye = yamlEscapeTraps('pattern: "1280\\s*x"\n# "\\s ในคอมเมนต์"\npattern: \'1280\\s*x\'\npattern: "a\\\\sb \\n ok"\nx: "\u0008"\nprompt: |\n  ใน block a\\sb "x\\s"\n  เช่น a: b\nnext: "ok"\n    pattern: "(?i)contrast"\n    input_match: \'(?i)metformin\'\n    pattern: "(?:a|b)"\nexpected_outcome: คอมเมนต์ // simple: บอก\r\ndescription: เวลา 10:30 น. https://x.y # a: b\n    pattern: \'//\\s*simple:\'').length === 5;
+  console.log(`  ${ye ? '✅' : '❌'} case.yaml ที่มี \\s ใน "..." อักขระควบคุม (?i) ใน pattern และ ": " ในค่าที่ไม่ครอบเครื่องหมายคำพูดโดนจับ · '...' คอมเมนต์ block scalar escape ที่ YAML รับ (?:…) เวลา 10:30 และ URL ไม่โดน`);
   if (ye) ok++;
   const mc = misplacedContextKeys('execution:\n  prompt: x\n  add_dirs: [resources]\n  scaffold_script: f.sh\ncontext:\n  add_dirs: [resources]\n  scaffold_script: f.sh').length === 2;
   console.log(`  ${mc ? '✅' : '❌'} case.yaml ที่วาง add_dirs หรือ scaffold_script ใต้ execution: โดนจับ · ใต้ context: ไม่โดน`);

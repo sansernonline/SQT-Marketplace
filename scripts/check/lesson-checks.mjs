@@ -181,6 +181,14 @@ function badDoubleQuoteEscape(line) {
   return false;
 }
 
+// ค่าแบบ plain (ไม่ขึ้นต้นด้วย ' " | > [ {) ที่มี ": " หรือจบด้วย ":" · YAML อ่านเป็นคีย์ใหม่ ทั้งไฟล์โหลดไม่ขึ้น
+// เจอจริง: expected_outcome ของ code-craft-behaviour มี "// simple: บอก…" เคสหายจากรอบ eval 2026-12-04 โดยตัวตรวจไม่เตือน
+export function unquotedColon(line) {
+  const m = line.replace(/\r$/, '').match(/^\s*(?:-\s+)?[\w-]+:\s+(\S.*)$/);
+  if (!m || /^['"|>[{&*!#]/.test(m[1])) return false;
+  return /:(\s|$)/.test(m[1].replace(/\s+#.*$/, ''));
+}
+
 // ข้าม block scalar (key: | หรือ >) เพราะข้างในไม่มี escape · ไม่ตามสตริง "..." ที่ขึ้นบรรทัดใหม่ (พบน้อย ยอมหลุด)
 export function yamlEscapeTraps(text) {
   const out = [];
@@ -193,6 +201,7 @@ export function yamlEscapeTraps(text) {
     else if (badDoubleQuoteEscape(line)) out.push({ at: i + 1, msg: 'ใน YAML แบบ "..." ใช้ \\s \\d ตรง ๆ ไม่ได้ ไฟล์จะโหลดไม่ขึ้น — ครอบด้วย \'...\' แทน หรือเขียน \\\\s' });
     // ตัวให้คะแนนเป็น JavaScript ซึ่งไม่รับ (?i) ในตัว pattern · grader error เงียบ 27 ตัว (eval 2026-11-12)
     else if (/^\s*(?:-\s*)?(?:pattern|input_match):.*\(\?[imsx]+\)/.test(line)) out.push({ at: i + 1, msg: '(?i) ในตัว regex ใช้ไม่ได้กับตัวให้คะแนน (JavaScript) grader จะ error — ลบออกแล้วใส่ flags: i' });
+    else if (unquotedColon(line)) out.push({ at: i + 1, msg: 'ค่าที่ไม่ได้ครอบเครื่องหมายคำพูดมี ": " YAML จะอ่านเป็นคีย์ใหม่และไฟล์โหลดไม่ขึ้น — ครอบทั้งค่าด้วย \'...\'' });
   });
   return out;
 }
