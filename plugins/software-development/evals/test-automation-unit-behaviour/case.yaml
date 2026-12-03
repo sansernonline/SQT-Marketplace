@@ -24,7 +24,7 @@ graders:
     target: last_message
   - name: break-once-or-mutation
     type: regex
-    pattern: 'mutation|Stryker|mutmut|break (the|it)|แกล้งทำให้พัง|ทำให้เทสต์แดง|ต้องแดง|fail'
+    pattern: 'mutation|Stryker|mutmut|break (the|it)|แกล้งทำให้พัง|ทำให้เทสต์แดง|ต้องแดง|(see|watch|make|confirm)[^.]{0,30}(it|test|tests)[^.]{0,15}fail|เทสต์(ตก|ล้ม)'
     flags: i
     match: contains
     target: last_message
