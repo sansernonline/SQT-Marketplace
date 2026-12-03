@@ -22,6 +22,12 @@ import { wilson } from "../speed/stats.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
 const argv = process.argv.slice(2);
+// --help เคยรันทั้งชุดจริงเพราะไม่มีใครอ่าน flag นี้ (2026-12-03 เสียไปราว 15 เคสก่อนท่อปิด) · แสดงวิธีใช้แล้วจบ ไม่เรียก claude
+if (argv.includes("-h") || argv.includes("--help")) {
+  console.log(`ใช้: node scripts/evals/triggers/run-triggers.mjs [--cases a,b] [--runs N] [--src <โฟลเดอร์ plugins>] [--label ชื่อ] [--budget-fraction 0.02]
+  ไม่ใส่ --cases = ทุกเคสใน cases.json · ทุกเคสเรียก claude -p จริง มีค่าใช้จ่าย · ผลรายรอบ → _to_delete/triggers/<label>/ · สรุปต่อท้าย RESULTS.md`);
+  process.exit(0);
+}
 const opt = (name, def) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : def; };
 const SRC = resolve(opt("src", join(ROOT, "plugins")));
 const LABEL = opt("label", "current");
