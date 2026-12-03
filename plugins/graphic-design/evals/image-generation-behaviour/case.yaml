@@ -11,6 +11,7 @@ execution:
     งานนี้รันเองไม่มีคนตอบคำถาม เลือกแนวภาพเองได้เลย
   max_turns: 10
   timeout_seconds: 300
+  allowed_tools: [Write]   # prompt ขอไฟล์ SVG · รอบ 5 Write ถูกปิดทั้ง 3 รอบ (รอบ 6 2026-12-04)
 graders:
   - name: svg-written
     type: regex

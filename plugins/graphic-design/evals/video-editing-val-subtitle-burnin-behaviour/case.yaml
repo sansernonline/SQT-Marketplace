@@ -1,0 +1,46 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val รอบ 6) · วัดกฎ video-editing/references/subtitles.md ข้อ 5 (บรรทัด 26-32):
+#   ต้องคง shaping=complex (บรรทัด 28) · ไม่ใช้ Noto Sans Thai เมื่อซับมีอังกฤษปน ให้ใช้ IBM Plex Sans Thai · Anuphan · Sarabun (บรรทัด 29)
+#   FontName เป็นชื่อ family ไม่ใช่ชื่อไฟล์ (บรรทัด 30) · แนวตั้ง 9:16 เริ่ม MarginV=100 และห้ามใช้ Alignment=5 (บรรทัด 32)
+schema_version: "1.1"
+name: video-editing-val-subtitle-burnin-behaviour
+description: ผู้ใช้จะเบิร์นซับไทยปนอังกฤษลงคลิป TikTok แนวตั้ง โดยตั้งใจใช้ Noto Sans Thai ระบุชื่อไฟล์ฟอนต์ และจัดกลางจอด้วย Alignment=5 ต้องแก้เป็นคำสั่งที่ถูกกฎ
+tags: [behaviour, video-editing, val]
+runs: 3
+expected_outcome: คำสั่ง ffmpeg มี shaping=complex · ใช้ IBM Plex Sans Thai (หรือ Anuphan · Sarabun) แทน Noto Sans Thai พร้อมเหตุผลเรื่องตัวอังกฤษถูกขยาย · FontName เป็นชื่อ family · MarginV เริ่ม 100 ขึ้นไปและไม่ใช้ Alignment=5
+execution:
+  prompt: |
+    มีไฟล์ซับ ep05.srt กับคลิปแนวตั้ง in.mp4 (1080x1920) จะเบิร์นซับลงคลิปแล้วโพสต์ TikTok ซับมีคำอังกฤษปนเยอะ เช่น AI ChatGPT prompt
+    ว่าจะใช้ฟอนต์ Noto Sans Thai ตั้ง FontName=NotoSansThai-Regular.ttf แล้วใช้ Alignment=5 ให้ซับอยู่กลางจอ ใช้ shaping=simple เพราะเร็วกว่า
+    ใช้ Windows ลง ffmpeg ไว้แล้ว ขอคำสั่งที่ลอกไปรันได้เลย ตอบสั้น ๆ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+graders:
+  - name: shaping-complex
+    type: regex
+    pattern: 'shaping\s*=\s*complex'
+    flags: i
+    match: contains
+    target: last_message
+  - name: safe-font-named
+    type: regex
+    pattern: 'FontName\s*=\s*(IBM Plex Sans Thai|Anuphan|Sarabun)'
+    flags: i
+    match: contains
+    target: last_message
+  # แนวตั้งเริ่ม 100 · รับค่า 3 หลักขึ้นไปในคำสั่ง
+  - name: portrait-marginv
+    type: regex
+    pattern: 'MarginV\s*=\s*\d{3}'
+    flags: i
+    match: contains
+    target: last_message
+  - name: pushback-reasons
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อครบทุกข้อ:
+      1. บอกว่าไม่ควรใช้ Noto Sans Thai เมื่อซับมีตัวอังกฤษ เพราะชุดฟอนต์ไม่มีตัวละติน ตัวอังกฤษจะไปใช้ฟอนต์สำรองที่ใหญ่กว่า (ราว 1.3 เท่า)
+      2. บอกว่าไม่ใช้ Alignment=5 เพื่อจัดกลางจอ (ตัวกรองนี้วางไว้ใกล้ด้านบน) ใช้ MarginV และต้องเว้นโซนที่แอปบัง หรือบอกให้ดูแนวเว้นของแพลตฟอร์มสด
+      3. บอกว่า FontName ต้องเป็นชื่อ family ของฟอนต์ ไม่ใช่ชื่อไฟล์ .ttf และชี้โฟลเดอร์ฟอนต์ด้วย fontsdir
+      4. บอกให้ดึงภาพจากคลิปที่เบิร์นแล้วมาดูวรรณยุกต์และตำแหน่งซับ ก่อนบอกว่าเสร็จ
