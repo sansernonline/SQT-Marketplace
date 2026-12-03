@@ -24,7 +24,7 @@ Other plugins have their own `superuser` (`/<plugin>:superuser`). The list is in
 
 ## 2 · Understand the task, then pick a playbook
 
-For medium tasks and up, pick **1** from [`playbooks`](references/playbooks.md) and read the whole file before starting.
+For medium tasks and up, pick **1** from [`playbooks`](../../playbooks/index.md) and read the whole file before starting.
 
 ---
 
@@ -38,7 +38,7 @@ Shared skills (principles · checking · splitting work · documents · images �
 
 ## 4 · Code criteria and principle index
 
-**Code criteria — every diff must pass all 3** (full criteria and the principle index for every group are in [`principles`](references/principles.md))
+**Code criteria — every diff must pass all 3** (full criteria and the principle index for every group are in [`dev-principles/code-criteria`](../../principles/dev-principles/references/code-criteria.md))
 - **Simple** — nothing not yet needed · the shortest diff that is still correct · `code-craft`
 - **Engineer-grade structure** — folders by feature · 1 file 1 job · settings outside code · tests beside code · `code-craft`
 - **Secure from the start** — validate input immediately · SQL uses parameters · check permissions on the server · secrets outside code · [`security-gate`](../security-gate/SKILL.md)

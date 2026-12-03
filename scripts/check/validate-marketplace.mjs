@@ -183,15 +183,19 @@ function checkPlugin(dir) {
   if (!j.description) warn(pj, 'ไม่มี description');
   checkPluginDescription(pj, j.description);
 
-  for (const sub of ['skills', 'agents', 'commands']) {
+  for (const sub of ['skills', 'principles', 'agents', 'commands']) {
     const d = join(dir, sub);
     if (!existsSync(d)) continue;
+    const isSkillDir = sub === 'skills' || sub === 'principles';
     for (const e of readdirSync(d)) {
       const p = join(d, e);
-      if (sub === 'skills' && statSync(p).isDirectory()) checkSkill(p);
-      if (sub !== 'skills' && e.endsWith('.md')) checkAgent(p, sub === 'agents' ? AGENT_DESC_SOFT : COMMAND_DESC_SOFT);
+      if (isSkillDir && statSync(p).isDirectory()) checkSkill(p);
+      if (!isSkillDir && e.endsWith('.md')) checkAgent(p, sub === 'agents' ? AGENT_DESC_SOFT : COMMAND_DESC_SOFT);
     }
   }
+  const rels = (d, pre = '') => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? rels(join(d, e.name), `${pre}${e.name}/`) : [`${pre}${e.name}`]) : [];
+  const layoutFiles = ['skills', 'principles', 'playbooks'].flatMap((s) => rels(join(dir, s), `${s}/`));
+  for (const m of layoutProblems(layoutFiles, j)) err(`plugins/${slug}/${m.split(': ')[0]}`, m.slice(m.indexOf(': ') + 2));
 
   // MCP server มาได้ 3 ทาง: .mcp.json · "mcpServers" ใน plugin.json (object หรือ path ไปไฟล์ JSON) · รายการใน marketplace.json
   const local = (rel) => { const p = join(dir, rel.replace(/^\.\//, '')); return existsSync(p) ? readFileSync(p, 'utf8') : null; };
@@ -442,6 +446,24 @@ function badBareSkillRefs(text, skillExists, partExists) {
     for (const m of line.matchAll(/\bskills? `([a-z][a-z0-9-]+)`((?: · `[a-z0-9-]+`)*)/g))
       for (const n of [m[1], ...names(m[2])]) if (!skillExists(n)) out.push({ at: i + 1, msg: gone(n) });
   });
+  return out;
+}
+
+// ---------------------------------------------------------------- 3 ชั้นแยกโฟลเดอร์
+// หลักคิดอยู่ principles/<ชื่อ>-principles/ · playbook อยู่ playbooks/ · skill อยู่ skills/ (ผู้ใช้เลือก 2026-12-03)
+// principles/ โหลดเป็น skill ได้ก็ต่อเมื่อ plugin.json มี "skills" ที่รวม ./principles/ — ขาดแล้วหลักคิดหายจากรายการเงียบ ๆ (ทดสอบ claude 2.1.335 วันที่ 2026-12-03)
+export function layoutProblems(files, manifest) {
+  const out = [];
+  for (const f of files) {
+    if (/^skills\/[^/]+-principles\//.test(f)) out.push(`${f}: หลักคิดต้องอยู่ใน principles/<ชื่อ>/ ไม่ใช่ skills/`);
+    if (/^skills\/[^/]+\/references\/(lead-playbook|playbook-[^/]+)\.md$/.test(f)) out.push(`${f}: playbook ต้องอยู่ใน playbooks/ ไม่ใช่ references/ ของ skill`);
+    if (/^principles\/[^/]+\.md$/.test(f)) out.push(`${f}: ไฟล์ใน principles/ ต้องอยู่ในโฟลเดอร์ <ชื่อ>-principles/ ที่มี SKILL.md`);
+  }
+  const paths = [].concat(manifest?.skills ?? []).map((s) => String(s).replace(/^\.\//, '').replace(/\/$/, ''));
+  if (files.some((f) => f.startsWith('principles/'))) {
+    if (!paths.includes('principles')) out.push('plugin.json: มีโฟลเดอร์ principles/ แต่ "skills" ไม่มี "./principles/" — หลักคิดจะไม่ถูกโหลด');
+    if (!paths.includes('skills')) out.push('plugin.json: "skills" ต้องมี "./skills/" ด้วย เขียนครบทั้ง 2 โฟลเดอร์');
+  }
   return out;
 }
 
@@ -800,8 +822,14 @@ function selfTest() {
   const br = bare.length === 2 && bare[0].at === 1 && bare[0].msg.includes('ghost-skill') && bare[1].at === 2 && bare[1].msg.includes('ghost-part');
   console.log(`  ${br ? '✅' : '❌'} ชื่อ skill และ part ที่ไม่มีจริงใน prompt โดนจับทุกชื่อในรายการ · ในโค้ดบล็อกไม่โดน · ชื่อ agent ไม่นับเป็น skill`);
   if (br) ok++;
+  // 3 ชั้นแยกโฟลเดอร์ (2026-12-03): หลักคิดหรือ playbook ที่หลุดกลับไปใต้ skills/ และ plugin.json ที่ลืม ./principles/ ต้องโดนจับ
+  const layGood = layoutProblems(['skills/a/SKILL.md', 'principles/x-principles/SKILL.md', 'playbooks/playbook-a.md'], { skills: ['./skills/', './principles/'] }).length === 0;
+  const layBad = layoutProblems(['skills/x-principles/SKILL.md', 'skills/superuser/references/playbook-a.md', 'principles/loose.md', 'principles/y-principles/SKILL.md'], {});
+  const lay = layGood && layBad.length === 5 && layBad[3].includes('./principles/');
+  console.log(`  ${lay ? '✅' : '❌'} หลักคิดและ playbook ใต้ skills/ โดนจับ · plugin.json ที่ไม่โหลด principles/ โดนจับ · โครงถูกผ่าน`);
+  if (lay) ok++;
   errors.length = 0; warns.length = 0;
-  const total = cases.length + 34;
+  const total = cases.length + 35;
   console.log(`\nself-test ${ok}/${total} ผ่าน`);
   process.exit(ok === total ? 0 : 1);
 }
@@ -830,7 +858,7 @@ if (existsSync(mp)) {
 
 // playbook ของ superuser ทุก plugin — playbook-template เป็นแม่แบบ ไม่ตรวจ
 for (const p of plugins) {
-  const refDir = join(pluginsDir, p, 'skills', 'superuser', 'references');
+  const refDir = join(pluginsDir, p, 'playbooks');
   if (!existsSync(refDir)) continue;
   const hasAgent = (name) => {
     const [plug, agent] = name.includes(':') ? name.split(':') : [p, name];
@@ -878,14 +906,14 @@ const teamDir = join(ROOT, '.claude', 'superuser');
 for (const [rel, text] of docFiles.concat(existsSync(teamDir) ? markdownFiles(teamDir) : []))
   for (const { at, msg } of loneCR(text)) err(`${rel}:${at}`, msg);
 // ตัวชี้ plugin:ชื่อ ใน plugins/ และ prompt/ · CHANGELOG (ประวัติ) และเคสที่ตั้งใจพังของ review-recall ข้าม
-const hasRef = (p, n) => existsSync(join(pluginsDir, p, 'skills', n, 'SKILL.md')) || existsSync(join(pluginsDir, p, 'agents', `${n}.md`));
+const hasRef = (p, n) => ['skills', 'principles'].some((s) => existsSync(join(pluginsDir, p, s, n, 'SKILL.md'))) || existsSync(join(pluginsDir, p, 'agents', `${n}.md`));
 for (const [rel, text] of docFiles)
   if (/^(plugins|prompt)\//.test(rel) && !/CHANGELOG\.md$|review-recall\/cases\//.test(rel))
     for (const { at, msg } of badPluginRefs(text, plugins, hasRef).concat(/human-writing\/SKILL\.md$/.test(rel) ? [] : iconLines(text))) err(`${rel}:${at}`, msg);
 if (existsSync(factsFile)) checkRetired(JSON.parse(readFileSync(factsFile, 'utf8')).retired ?? [], docFiles);
 // ชื่อ skill แบบไม่มี plugin นำหน้าใน prompt/ (`skill `ชื่อ`` · `ชื่อ` part `ส่วน``) ต้องมีจริงใน plugin ใด plugin หนึ่ง
 // บทเรียน 2026-11-29: ยุบ skill แล้ว prompt ของ graphic-design ยังอ้างชื่อเก่า 9 ชื่อ ตัวตรวจ plugin:ชื่อ ข้างบนจับไม่ได้
-const anySkill = (n) => plugins.some((p) => existsSync(join(pluginsDir, p, 'skills', n, 'SKILL.md')));
+const anySkill = (n) => plugins.some((p) => ['skills', 'principles'].some((s) => existsSync(join(pluginsDir, p, s, n, 'SKILL.md'))));
 const anyPart = (s, n) => plugins.some((p) => existsSync(join(pluginsDir, p, 'skills', s, 'parts', n)));
 for (const [rel, text] of docFiles)
   if (/^prompt\/.+\/prompt-[^/]+\.md$/.test(rel))
@@ -959,8 +987,7 @@ for (const p of plugins) {
     if (basename(f) === 'case.yaml') for (const { at, msg } of misplacedContextKeys(text)) err(`${relOf(f)}:${at}`, msg);
     for (const { at, msg } of undatedClaims(text)) warn(`${relOf(f)}:${at}`, msg);
   }
-  const skills = join(pluginsDir, p, 'skills');
-  if (existsSync(skills)) for (const f of walkFiles(skills, ['SKILL.md'])) {
+  for (const skills of [join(pluginsDir, p, 'skills'), join(pluginsDir, p, 'principles')]) if (existsSync(skills)) for (const f of walkFiles(skills, ['SKILL.md'])) {
     const text = readFileSync(f, 'utf8');
     skillSizes.push({ rel: relOf(f), bytes: Buffer.byteLength(text.replace(/\r\n/g, '\n')) });
     for (const { at, msg } of undatedClaims(text)) warn(`${relOf(f)}:${at}`, msg);

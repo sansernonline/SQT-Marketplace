@@ -21,9 +21,9 @@ export const SHARED_ONLY_IN_SUPERUSER = [
 export const SKILL_POINTER = "เปิด `superuser:superuser` ก่อน";
 // ไฟล์ใน skill superuser ที่คัดลอกไปทุก plugin (skill superuser ของแต่ละ plugin ปรับตามสาขา จึงยังเป็นสำเนา)
 export const SHARED_FILES = [
-  "skills/superuser/references/playbook-learn-from-session.md",
-  "skills/superuser/references/playbook-template.md",
-  "skills/superuser/references/playbook-team-project.md",
+  "playbooks/playbook-learn-from-session.md",
+  "playbooks/playbook-template.md",
+  "playbooks/playbook-team-project.md",
   "skills/superuser/references/learning-loop.md",
   "skills/superuser/references/brief-template.md",
   "skills/superuser/references/team-files.md",
@@ -37,14 +37,14 @@ export const SHARED_FILES = [
   "skills/superuser/templates/OUT-OF-SCOPE.md",
   "skills/superuser/templates/DURABLE-BRIEF.md",
   "skills/superuser/templates/improvements-queue.md",
-  "skills/superuser/references/lead-playbook.md",
+  "playbooks/lead-playbook.md",
   "skills/superuser/templates/TEAM.md",
   "skills/superuser/templates/config.json",
 ];
 export const SKILL = "skills/superuser/SKILL.md";
 const REF = "skills/superuser/references";
 // ไฟล์ที่มีบล็อกกลาง · ส่วนนอกบล็อกแต่ละ plugin เขียนเอง · SKILL.md ของสาขาไม่มีบล็อกแล้ว (มีเฉพาะส่วนสาขา + บรรทัดชี้ไปแกน)
-export const BLOCK_FILES = [`${REF}/playbook-review.md`, `${REF}/playbook-unattended-run.md`];
+export const BLOCK_FILES = ["playbooks/playbook-review.md", "playbooks/playbook-unattended-run.md"];
 // plugin ที่เขียนไฟล์นี้เองทั้งไฟล์ ไม่รับบล็อก (เหตุผลใน plugins/superuser/ADAPT.md ข้อ 1)
 export const OPT_OUT = {};
 // แม่แบบ CONTEXT.md ของแต่ละ plugin · บล็อก context สร้างจาก templates ของ superuser · plugin ไหนไม่มีไฟล์นี้ ข้าม

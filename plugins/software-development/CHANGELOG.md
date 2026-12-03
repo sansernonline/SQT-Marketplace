@@ -1,5 +1,13 @@
 # Changelog — software-development
 
+## 4.7.0 — 2026-12-03
+
+ผู้ใช้สั่ง "แยก principle, playbook เป็น folder ที่ชัดเจนในแต่ละ plugin" แล้วเลือกทางย้ายครบ
+
+- หลักคิด `dev-principles` ย้ายจาก `skills/` ไปอยู่ `principles/dev-principles/` · `plugin.json` เพิ่ม `"skills": ["./skills/", "./principles/"]` Claude Code จึงยังโหลดเป็น skill ชื่อเดิม `software-development:dev-principles` (ทดสอบกับ Claude Code 2.1.335 วันที่ 2026-12-03)
+- playbook ทุกใบ รวม `lead-playbook.md` และแม่แบบ ย้ายจาก `skills/superuser/references/` ไปอยู่ `playbooks/` · ลิงก์ที่ชี้ไปหาทุกจุดแก้ตามแล้ว
+- `skills/superuser/references/principles.md` (เกณฑ์ 3 ข้อที่ทุก diff ต้องผ่าน) ย้ายไปอยู่ `principles/dev-principles/references/code-criteria.md` · ตารางเลือก playbook `references/playbooks.md` ย้ายไปเป็น `playbooks/index.md`
+
 ## 4.6.10 — 2026-12-03
 
 ผู้ใช้สั่ง "ทำต่อให้จบเลย" (eval ที่ค้างหลัง PR #212)

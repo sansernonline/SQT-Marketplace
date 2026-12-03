@@ -1,5 +1,15 @@
 # Changelog — superuser
 
+## 4.15.0 — 2026-12-03
+
+ผู้ใช้สั่ง "แยก principle, playbook เป็น folder ที่ชัดเจนในแต่ละ plugin" แล้วเลือกทางย้ายครบ
+
+- หลักคิด `work-principles` ย้ายจาก `skills/` ไปอยู่ `principles/work-principles/` · `plugin.json` เพิ่ม `"skills": ["./skills/", "./principles/"]` Claude Code จึงยังโหลดเป็น skill ชื่อเดิม `superuser:work-principles` (ทดสอบกับ Claude Code 2.1.335 วันที่ 2026-12-03)
+- playbook ทุกใบ รวม `lead-playbook.md` และแม่แบบ ย้ายจาก `skills/superuser/references/` ไปอยู่ `playbooks/` · ลิงก์ที่ชี้ไปหาทุกจุดแก้ตามแล้ว
+- `work-principles` บอกที่อยู่ของ 3 ชั้นใหม่ และเพิ่มกฎว่าชั้นไหนลิงก์ไปชั้นไหนได้ (playbook ชี้ skill และหลักคิด · skill ชี้หลักคิดได้แต่ไม่กำหนดลำดับงาน · หลักคิดไม่มีขั้นตอน · playbook ไม่เปิด playbook อื่นกลางทาง)
+- `skill-authoring`: บอกที่วางหลักคิดและ playbook · เกณฑ์ความยาวคำอธิบายเขียนให้ตรงกับตัวตรวจ (เตือนเมื่อเกิน 70 ตัว เพดาน 160) · บอกว่า `scripts/evals/triggers` และ `scripts/check/facts.json` อยู่ใน repo SQT-Marketplace ไม่ได้มากับ plugin
+- `ground-rules`: merge เข้า main ยังเป็นงานรออนุมัติ เว้นแต่หัวข้อกติกาใน `CONTEXT.md` ของโปรเจกต์อนุญาต
+
 ## 4.14.9 — 2026-12-03
 
 ผู้ใช้สั่ง "ทำต่อให้จบเลย" (eval ที่ค้างหลัง PR #212)

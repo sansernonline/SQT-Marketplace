@@ -1,6 +1,6 @@
 {
  "plugin": "personal-life",
- "version": "0.34.16",
+ "version": "0.35.0",
  "description": "Daily-life admin, five categories — life admin (weekly reviews, inbox triage, documents, travel, decisions, subscriptions, digital safety, goals), home and family (bills, maintenance, vehicle, meals, school, elder care, pets, floods, wills), health (exercise, sleep, checkups, medication, doctor visits, pregnancy — never diagnoses), career (CVs, interviews, salary, LinkedIn), and learning (learning paths, papers, tech radar, certs, side projects, thesis). General information only.",
  "cross": [],
  "skills": [
@@ -140,7 +140,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the real bill the user sent. Copy the units, amount, Ft charge, and due date into the tracking table · ใคร: `home-manager` ตัวใหม่",
+     "text": "Open the principle file [`references/life-admin.md`](../principles/life-principles/references/life-admin.md) first. Read the real bill the user sent. Copy the units, amount, Ft charge, and due date into the tracking table · ใคร: `home-manager` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -214,7 +214,7 @@
     },
     {
      "n": 5,
-     "text": "Set a reminder for the due date of every bill (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set against the real bills and the official websites",
+     "text": "Set a reminder for the due date of every bill (judge the result by [`references/life-admin.md`](../principles/life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set against the real bills and the official websites",
      "sub": [],
      "phase": "",
      "who": {
@@ -241,7 +241,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle files [`references/family-home.md`](../../life-principles/references/family-home.md) · [`references/health-care.md`](../../life-principles/references/health-care.md) first. List the related entitlements (elderly living allowance · medical coverage · child subsidy · tax deductions). Check them against official agency websites, with the documents needed and the filing steps · ใคร: `family-planner` ตัวใหม่",
+     "text": "Open the principle files [`references/family-home.md`](../principles/life-principles/references/family-home.md) · [`references/health-care.md`](../principles/life-principles/references/health-care.md) first. List the related entitlements (elderly living allowance · medical coverage · child subsidy · tax deductions). Check them against official agency websites, with the documents needed and the filing steps · ใคร: `family-planner` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -295,7 +295,7 @@
     },
     {
      "n": 4,
-     "text": "Check the whole set (entitlements · medicines · appointments · dates in the `.ics` file) against official websites and the real documents (judge the result by [`references/family-home.md`](../../life-principles/references/family-home.md) · [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: `reviewer` ตัวใหม่",
+     "text": "Check the whole set (entitlements · medicines · appointments · dates in the `.ics` file) against official websites and the real documents (judge the result by [`references/family-home.md`](../principles/life-principles/references/family-home.md) · [`references/health-care.md`](../principles/life-principles/references/health-care.md)) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -320,7 +320,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/health-care.md`](../../life-principles/references/health-care.md) first. Note the age range and sex of the person being checked, and the entitlements they have (Social Security · Gold Card (universal coverage) · company benefits) · ใคร: หัวหน้าทีม",
+     "text": "Open the principle file [`references/health-care.md`](../principles/life-principles/references/health-care.md) first. Note the age range and sex of the person being checked, and the entitlements they have (Social Security · Gold Card (universal coverage) · company benefits) · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -392,7 +392,7 @@
     },
     {
      "n": 5,
-     "text": "After the checkup, copy the values from the result sheet into the multi-year tracking table **exactly, with no interpretation**. For a value the lab flags as abnormal, write it down as a question for the doctor (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: `health-organizer` ตัวใหม่ copies the values · `reviewer` ตัวใหม่ checks against the result sheet, and checks the checkup-day checklist from step 4, before it reaches the user",
+     "text": "After the checkup, copy the values from the result sheet into the multi-year tracking table **exactly, with no interpretation**. For a value the lab flags as abnormal, write it down as a question for the doctor (judge the result by [`references/health-care.md`](../principles/life-principles/references/health-care.md)) · ใคร: `health-organizer` ตัวใหม่ copies the values · `reviewer` ตัวใหม่ checks against the result sheet, and checks the checkup-day checklist from step 4, before it reaches the user",
      "sub": [],
      "phase": "",
      "who": {
@@ -419,7 +419,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/planning.md`](../../life-principles/references/planning.md) first. For a decision, record it per `goals-and-decisions`: options, reasons, expected result, confidence, review date · ใคร: หัวหน้าทีม",
+     "text": "Open the principle file [`references/planning.md`](../principles/life-principles/references/planning.md) first. For a decision, record it per `goals-and-decisions`: options, reasons, expected result, confidence, review date · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -475,7 +475,7 @@
     },
     {
      "n": 4,
-     "text": "Check that every goal can be measured by a number or by yes/no, and that the decision record was written before the result was known (judge the result by [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `reviewer` ตัวใหม่",
+     "text": "Check that every goal can be measured by a number or by yes/no, and that the decision record was written before the result was known (judge the result by [`references/planning.md`](../principles/life-principles/references/planning.md)) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -500,7 +500,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. If the user is being hacked or tricked into transferring money right now, do the first-hour steps in `digital-hygiene` before anything else · ใคร: หัวหน้าทีม (talk to the user at once)",
+     "text": "Open the principle file [`references/life-admin.md`](../principles/life-principles/references/life-admin.md) first. If the user is being hacked or tricked into transferring money right now, do the first-hour steps in `digital-hygiene` before anything else · ใคร: หัวหน้าทีม (talk to the user at once)",
      "sub": [],
      "phase": "",
      "who": {
@@ -570,7 +570,7 @@
     },
     {
      "n": 5,
-     "text": "Draft a scam warning message for the family (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set before it reaches the user",
+     "text": "Draft a scam warning message for the family (judge the result by [`references/life-admin.md`](../principles/life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set before it reaches the user",
      "sub": [],
      "phase": "",
      "who": {
@@ -597,7 +597,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/health-care.md`](../../life-principles/references/health-care.md) first. Put the symptoms in a timeline from the user's own words: when it started, what it is like, what makes it better or worse. Do not interpret. A follow-up visit with no new symptom: write \"no new symptom\" and list changes since the last visit instead · ใคร: หัวหน้าทีม",
+     "text": "Open the principle file [`references/health-care.md`](../principles/life-principles/references/health-care.md) first. Put the symptoms in a timeline from the user's own words: when it started, what it is like, what makes it better or worse. Do not interpret. A follow-up visit with no new symptom: write \"no new symptom\" and list changes since the last visit instead · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -667,7 +667,7 @@
     },
     {
      "n": 5,
-     "text": "After the visit, write down what the doctor said, the medicines prescribed, and the next appointment, as the user tells it, then update the medicine table from playbook `medication-routine` (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: หัวหน้าทีม writes it down from the user · `health-organizer` ตัวใหม่ updates the medicine table · `reviewer` ตัวใหม่ checks the medicine table against what the doctor prescribed",
+     "text": "After the visit, write down what the doctor said, the medicines prescribed, and the next appointment, as the user tells it, then update the medicine table from playbook `medication-routine` (judge the result by [`references/health-care.md`](../principles/life-principles/references/health-care.md)) · ใคร: หัวหน้าทีม writes it down from the user · `health-organizer` ตัวใหม่ updates the medicine table · `reviewer` ตัวใหม่ checks the medicine table against what the doctor prescribed",
      "sub": [],
      "phase": "",
      "who": {
@@ -696,7 +696,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle files [`references/life-admin.md`](../../life-principles/references/life-admin.md) · [`references/family-legal.md`](../../life-principles/references/family-legal.md) first. List the documents by the categories in `family-legal`: ID cards, passports, house, car, insurance, contracts, education · ใคร: `doc-caretaker` ตัวใหม่",
+     "text": "Open the principle files [`references/life-admin.md`](../principles/life-principles/references/life-admin.md) · [`references/family-legal.md`](../principles/life-principles/references/family-legal.md) first. List the documents by the categories in `family-legal`: ID cards, passports, house, car, insurance, contracts, education · ใคร: `doc-caretaker` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -754,7 +754,7 @@
     },
     {
      "n": 4,
-     "text": "Set reminders before expiry, at the lead time each document needs (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md) · [`references/family-legal.md`](../../life-principles/references/family-legal.md)) · ใคร: `doc-caretaker` ตัวใหม่ then `reviewer` ตัวใหม่ checks the expiry dates and storage places against the register",
+     "text": "Set reminders before expiry, at the lead time each document needs (judge the result by [`references/life-admin.md`](../principles/life-principles/references/life-admin.md) · [`references/family-legal.md`](../principles/life-principles/references/family-legal.md)) · ใคร: `doc-caretaker` ตัวใหม่ then `reviewer` ตัวใหม่ checks the expiry dates and storage places against the register",
      "sub": [],
      "phase": "",
      "who": {
@@ -781,7 +781,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/family-home.md`](../../life-principles/references/family-home.md) first. Collect the week's information: family members, budget per head, appointments, school tasks, medicines, pet vaccines that are almost due · ใคร: หัวหน้าทีม",
+     "text": "Open the principle file [`references/family-home.md`](../principles/life-principles/references/family-home.md) first. Collect the week's information: family members, budget per head, appointments, school tasks, medicines, pet vaccines that are almost due · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -837,7 +837,7 @@
     },
     {
      "n": 4,
-     "text": "Check that every task has a day, a time, and a person responsible, and that the total of the shopping list stays within the budget (judge the result by [`references/family-home.md`](../../life-principles/references/family-home.md)) · ใคร: `reviewer` ตัวใหม่",
+     "text": "Check that every task has a day, a time, and a person responsible, and that the total of the shopping list stays within the budget (judge the result by [`references/family-home.md`](../principles/life-principles/references/family-home.md)) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -862,7 +862,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle files [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md) first. Check the screening questions in `health-admin` before starting to exercise. If the user answers \"yes\" to any of them, they should see a doctor first · ใคร: หัวหน้าทีม",
+     "text": "Open the principle files [`references/health-care.md`](../principles/life-principles/references/health-care.md) · [`references/planning.md`](../principles/life-principles/references/planning.md) first. Check the screening questions in `health-admin` before starting to exercise. If the user answers \"yes\" to any of them, they should see a doctor first · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -918,7 +918,7 @@
     },
     {
      "n": 4,
-     "text": "For sleep, use a 2-week sleep diary and the sleep hygiene checklist from `health-admin` (`references/sleep-log.md`) (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks before it reaches the user",
+     "text": "For sleep, use a 2-week sleep diary and the sleep hygiene checklist from `health-admin` (`references/sleep-log.md`) (judge the result by [`references/health-care.md`](../principles/life-principles/references/health-care.md) · [`references/planning.md`](../principles/life-principles/references/planning.md)) · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks before it reaches the user",
      "sub": [],
      "phase": "",
      "who": {
@@ -947,7 +947,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/career.md`](../../life-principles/references/career.md) first. Collect the details: company, position, which round, who interviews, which language, date and time · ใคร: หัวหน้าทีม",
+     "text": "Open the principle file [`references/career.md`](../principles/life-principles/references/career.md) first. Collect the details: company, position, which round, who interviews, which language, date and time · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -1037,7 +1037,7 @@
     },
     {
      "n": 6,
-     "text": "Prepare 3 questions to ask back, and draft a thank-you email for after the interview (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `interview-coach` ตัวใหม่ then `reviewer` ตัวใหม่ checks the whole interview prep set before it reaches the user",
+     "text": "Prepare 3 questions to ask back, and draft a thank-you email for after the interview (judge the result by [`references/career.md`](../principles/life-principles/references/career.md)) · ใคร: `interview-coach` ตัวใหม่ then `reviewer` ตัวใหม่ checks the whole interview prep set before it reaches the user",
      "sub": [],
      "phase": "",
      "who": {
@@ -1064,7 +1064,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/career.md`](../../life-principles/references/career.md) first. Collect the raw material: current CV · job ad · LinkedIn link · the language the company uses. For any item that is missing, write `(รอยืนยัน)` (awaiting confirmation) and carry on · ใคร: หัวหน้าทีม",
+     "text": "Open the principle file [`references/career.md`](../principles/life-principles/references/career.md) first. Collect the raw material: current CV · job ad · LinkedIn link · the language the company uses. For any item that is missing, write `(รอยืนยัน)` (awaiting confirmation) and carry on · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -1174,7 +1174,7 @@
     },
     {
      "n": 7,
-     "text": "Check that every keyword from step 2 appears in the CV, that dates and positions match in every document, and that the ATS can read the file (no tables, text boxes, or images in place of text) (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่",
+     "text": "Check that every keyword from step 2 appears in the CV, that dates and positions match in every document, and that the ATS can read the file (no tables, text boxes, or images in place of text) (judge the result by [`references/career.md`](../principles/life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1238,7 +1238,7 @@
      "n": 2,
      "text": "**Classify**, ใคร: หัวหน้าทีม",
      "sub": [
-      "**Count the mistake types first.** Tag every row `ไม่ได้เปิด skill` (did not open the skill) · `เปิดแต่ไม่ทำตาม` (opened but did not follow) · `ไม่มีกฎ` (no rule) (definitions in the agent `learning-reviewer`), then count. Mostly `ไม่ได้เปิด` → this round's job is to fix how skills are signalled (`triggers.md` · `hooks/skill-router.json`), not to write more text in the skill.",
+      "**Count the mistake types first.** Tag every row `ไม่ได้เปิด skill` (did not open the skill) · `เปิดแต่ไม่ทำตาม` (opened but did not follow) · `ไม่มีกฎ` (no rule) (definitions in the agent `learning-reviewer`), then count. Mostly `ไม่ได้เปิด` → this round's job is to fix how skills are signalled (`../skills/superuser/references/triggers.md` · `hooks/skill-router.json`), not to write more text in the skill.",
       "**A skill that has absorbed 3 merged lessons but mistakes did not drop.** Stop adding text. Propose one of: a checker, a paired example (before → after), or rolling the fix back.",
       "**A repeated mistake** (found 2 or more times · `correction: true` in the log for the same issue): make it a checker, do not write more warnings (`learn-loop/repeated-mistakes-to-checks` if present, otherwise a check script or an item in the pre-send checklist).",
       "**A method that worked, or a skill that says something wrong:** fix the paragraph in SKILL.md (`learn-loop/session-lessons-to-skills` if present).",
@@ -1501,7 +1501,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Survey the house from what the user tells you: how many air conditioners, the water pump, the roof, the age of the house · ใคร: หัวหน้าทีม",
+     "text": "Open the principle file [`references/life-admin.md`](../principles/life-principles/references/life-admin.md) first. Survey the house from what the user tells you: how many air conditioners, the water pump, the roof, the age of the house · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -1573,7 +1573,7 @@
     },
     {
      "n": 5,
-     "text": "Check that every task in the calendar has a month and a person responsible, and that the numbers in the table match the quotes (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `reviewer` ตัวใหม่",
+     "text": "Check that every task in the calendar has a month and a person responsible, and that the numbers in the table match the quotes (judge the result by [`references/life-admin.md`](../principles/life-principles/references/life-admin.md)) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1598,7 +1598,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/health-care.md`](../../life-principles/references/health-care.md) first. Copy the drug name, dose, time, and before or after meals from the label exactly, one drug at a time. If anything is missing, write `[ถามเภสัชกร]` (ask the pharmacist) · ใคร: `health-organizer` ตัวใหม่",
+     "text": "Open the principle file [`references/health-care.md`](../principles/life-principles/references/health-care.md) first. Copy the drug name, dose, time, and before or after meals from the label exactly, one drug at a time. If anything is missing, write `[ถามเภสัชกร]` (ask the pharmacist) · ใคร: `health-organizer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1670,7 +1670,7 @@
     },
     {
      "n": 5,
-     "text": "Check that every row matches the label, the lists carry a last-updated date and reached every carer, that there is no dosing advice, and flag only duplicates with the same name and dose (do not judge drug interactions) (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: `reviewer` ตัวใหม่",
+     "text": "Check that every row matches the label, the lists carry a last-updated date and reached every carer, that there is no dosing advice, and flag only duplicates with the same name and dose (do not judge drug interactions) (judge the result by [`references/health-care.md`](../principles/life-principles/references/health-care.md)) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1711,7 +1711,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/career.md`](../../life-principles/references/career.md) first. Collect the figures from real documents: offer letter · payslip · benefits. If a figure is missing, write `(รอยืนยัน)` · ใคร: หัวหน้าทีม",
+     "text": "Open the principle file [`references/career.md`](../principles/life-principles/references/career.md) first. Collect the figures from real documents: offer letter · payslip · benefits. If a figure is missing, write `(รอยืนยัน)` · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -1799,7 +1799,7 @@
     },
     {
      "n": 6,
-     "text": "Check by recalculating every cell with a formula, and make sure no sentence misstates the current salary (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่",
+     "text": "Check by recalculating every cell with a formula, and make sure no sentence misstates the current salary (judge the result by [`references/career.md`](../principles/life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1824,7 +1824,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/career.md`](../../life-principles/references/career.md) first. Read the current CV and profile. List the positions, dates, and achievements, and note where the information conflicts · ใคร: `career-coach` ตัวใหม่",
+     "text": "Open the principle file [`references/career.md`](../principles/life-principles/references/career.md) first. Read the current CV and profile. List the positions, dates, and achievements, and note where the information conflicts · ใคร: `career-coach` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1896,7 +1896,7 @@
     },
     {
      "n": 5,
-     "text": "Check that dates and positions match everywhere, and that there is no personal data that should not be included (age · religion · ID number) unless the user asks for it (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่",
+     "text": "Check that dates and positions match everywhere, and that there is no personal data that should not be included (age · religion · ID number) unless the user asks for it (judge the result by [`references/career.md`](../principles/life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1921,7 +1921,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/career.md`](../../life-principles/references/career.md) first. Collect achievements from real material: praise emails · reports · system figures · this year's KPI targets · ใคร: หัวหน้าทีม",
+     "text": "Open the principle file [`references/career.md`](../principles/life-principles/references/career.md) first. Collect achievements from real material: praise emails · reports · system figures · this year's KPI targets · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -1991,7 +1991,7 @@
     },
     {
      "n": 5,
-     "text": "Check that every claim points to evidence, and that there are no figures the user did not provide (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่",
+     "text": "Check that every claim points to evidence, and that there are no figures the user did not provide (judge the result by [`references/career.md`](../principles/life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -2032,7 +2032,7 @@
     },
     {
      "n": 2,
-     "text": "Prepare the review package per [`review-lenses`](review-lenses.md) item 1: the intent of the work in 1 paragraph (who uses it, for what; if unsure, choose the interpretation with the least impact and do not stop to ask) · the diff as a file · the spec's conditions quoted exactly · the `head:` id · the author's reasoning kept separate in `author-notes.md`, with no opinion on pass or fail put in the prompt · ใคร: หัวหน้าทีม",
+     "text": "Prepare the review package per [`review-lenses`](../skills/superuser/references/review-lenses.md) item 1: the intent of the work in 1 paragraph (who uses it, for what; if unsure, choose the interpretation with the least impact and do not stop to ask) · the diff as a file · the spec's conditions quoted exactly · the `head:` id · the author's reasoning kept separate in `author-notes.md`, with no opinion on pass or fail put in the prompt · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -2048,7 +2048,7 @@
     },
     {
      "n": 3,
-     "text": "Choose lenses by the kind of work from [`review-lenses`](review-lenses.md) item 2 (every job has `spec` and `quality`), then follow the checklist of this playbook's main skill (none → a related skill) · ใคร: หัวหน้าทีม",
+     "text": "Choose lenses by the kind of work from [`review-lenses`](../skills/superuser/references/review-lenses.md) item 2 (every job has `spec` and `quality`), then follow the checklist of this playbook's main skill (none → a related skill) · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -2155,7 +2155,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the bank or card statement the user sent, and find the monthly repeat charges using the patterns in `home-upkeep` part `household-money` · ใคร: `life-admin` ตัวใหม่",
+     "text": "Open the principle file [`references/life-admin.md`](../principles/life-principles/references/life-admin.md) first. Read the bank or card statement the user sent, and find the monthly repeat charges using the patterns in `home-upkeep` part `household-money` · ใคร: `life-admin` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -2229,7 +2229,7 @@
     },
     {
      "n": 5,
-     "text": "Set a reminder before each free trial ends (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks the amounts and steps against the statement",
+     "text": "Set a reminder before each free trial ends (judge the result by [`references/life-admin.md`](../principles/life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks the amounts and steps against the statement",
      "sub": [],
      "phase": "",
      "who": {
@@ -2256,7 +2256,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/teaching.md`](../../life-principles/references/teaching.md) first. Ask the organizer's 6 questions in one go per `course-builder` section 1 and write `course/brief.md`; anything unknown gets `(รอยืนยัน)` · ใคร: หัวหน้าทีม",
+     "text": "Open the principle file [`references/teaching.md`](../principles/life-principles/references/teaching.md) first. Ask the organizer's 6 questions in one go per `course-builder` section 1 and write `course/brief.md`; anything unknown gets `(รอยืนยัน)` · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -2354,7 +2354,7 @@
     },
     {
      "n": 6,
-     "text": "Check the whole `course/` folder against [`references/teaching.md`](../../life-principles/references/teaching.md): every session ↔ outcome ↔ exercise ↔ assessment links up, the schedule fits the hours in the brief, materials are readable and their sources and licences are written · ใคร: `reviewer` ตัวใหม่",
+     "text": "Check the whole `course/` folder against [`references/teaching.md`](../principles/life-principles/references/teaching.md): every session ↔ outcome ↔ exercise ↔ assessment links up, the schedule fits the hours in the brief, materials are readable and their sources and licences are written · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -2685,7 +2685,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the data from the registration book or the policy: expiry dates of the tax, พ.ร.บ., insurance, and driving licence · ใคร: `home-manager` ตัวใหม่",
+     "text": "Open the principle file [`references/life-admin.md`](../principles/life-principles/references/life-admin.md) first. Read the data from the registration book or the policy: expiry dates of the tax, พ.ร.บ., insurance, and driving licence · ใคร: `home-manager` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -2741,7 +2741,7 @@
     },
     {
      "n": 4,
-     "text": "Set reminders per `home-upkeep`: tax 90 days before expiry · พ.ร.บ., insurance, and driving licence 30 days before expiry. Also set service reminders by kilometres (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set against the real registration book and official websites",
+     "text": "Set reminders per `home-upkeep`: tax 90 days before expiry · พ.ร.บ., insurance, and driving licence 30 days before expiry. Also set service reminders by kilometres (judge the result by [`references/life-admin.md`](../principles/life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set against the real registration book and official websites",
      "sub": [],
      "phase": "",
      "who": {
@@ -2770,7 +2770,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/planning.md`](../../life-principles/references/planning.md) first. Pull the week's calendar and email from the installed connector into a file in `_to_delete/`. If there is no connector, use what the user sent. Then pass the path to a new `life-admin` to read on · ใคร: หัวหน้าทีม pulls it into the file",
+     "text": "Open the principle file [`references/planning.md`](../principles/life-principles/references/planning.md) first. Pull the week's calendar and email from the installed connector into a file in `_to_delete/`. If there is no connector, use what the user sent. Then pass the path to a new `life-admin` to read on · ใคร: หัวหน้าทีม pulls it into the file",
      "sub": [],
      "phase": "",
      "who": {
@@ -2846,7 +2846,7 @@
     },
     {
      "n": 5,
-     "text": "Summarise the 3 key items for next week and draft replies to the email that needs a reply today (judge the result by [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: หัวหน้าทีม summarises and drafts · `reviewer` ตัวใหม่ checks the drafts before they reach the user, then the user decides which items to do this week",
+     "text": "Summarise the 3 key items for next week and draft replies to the email that needs a reply today (judge the result by [`references/planning.md`](../principles/life-principles/references/planning.md)) · ใคร: หัวหน้าทีม summarises and drafts · `reviewer` ตัวใหม่ checks the drafts before they reach the user, then the user decides which items to do this week",
      "sub": [],
      "phase": "",
      "who": {

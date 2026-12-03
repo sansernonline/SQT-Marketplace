@@ -37,38 +37,38 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 
 | playbook | use when |
 |---|---|
-| [`new-product`](references/playbook-new-product.md) | A new product to list on one or more platforms |
-| [`pricing-check`](references/playbook-pricing-check.md) | Selling but no profit left · fees changed · planning a price promotion |
-| [`stock-sync`](references/playbook-stock-sync.md) | Same stock sold on several platforms and oversold · counts do not match |
-| [`customer-issue`](references/playbook-customer-issue.md) | A customer asks or complains · parcel late, wrong or damaged · refund request · 1–3 star review |
-| [`live-session`](references/playbook-live-session.md) | Going live on TikTok Shop · Shopee Live · Lazada Live · Facebook Live |
+| [`new-product`](../../playbooks/playbook-new-product.md) | A new product to list on one or more platforms |
+| [`pricing-check`](../../playbooks/playbook-pricing-check.md) | Selling but no profit left · fees changed · planning a price promotion |
+| [`stock-sync`](../../playbooks/playbook-stock-sync.md) | Same stock sold on several platforms and oversold · counts do not match |
+| [`customer-issue`](../../playbooks/playbook-customer-issue.md) | A customer asks or complains · parcel late, wrong or damaged · refund request · 1–3 star review |
+| [`live-session`](../../playbooks/playbook-live-session.md) | Going live on TikTok Shop · Shopee Live · Lazada Live · Facebook Live |
 
 **Buying side**
 
 | playbook | use when |
 |---|---|
-| [`buy-decision`](references/playbook-buy-decision.md) | About to buy an appliance, phone, car, course or high-priced service · torn between several options |
-| [`complaint`](references/playbook-complaint.md) | The shop will not fix, ship or keep its promise · bad service and you want to complain · want money back — change of mind after a direct sale · wrong, fake or broken item · paid but got nothing · unknown or duplicate card charge |
-| [`warranty-claim`](references/playbook-warranty-claim.md) | Just bought something with a warranty · want receipts kept in order · item broke and you want to know if it is still covered |
+| [`buy-decision`](../../playbooks/playbook-buy-decision.md) | About to buy an appliance, phone, car, course or high-priced service · torn between several options |
+| [`complaint`](../../playbooks/playbook-complaint.md) | The shop will not fix, ship or keep its promise · bad service and you want to complain · want money back — change of mind after a direct sale · wrong, fake or broken item · paid but got nothing · unknown or duplicate card charge |
+| [`warranty-claim`](../../playbooks/playbook-warranty-claim.md) | Just bought something with a warranty · want receipts kept in order · item broke and you want to know if it is still covered |
 
 **Back-office work**
 
 | playbook | use when |
 |---|---|
-| [`business-launch`](references/playbook-business-launch.md) | Starting a new business or online shop · choose the form, register, set up tax, books and PDPA, then list the first product |
-| [`monthly-close`](references/playbook-monthly-close.md) | Run monthly payroll · file withholding tax, VAT and social security |
-| [`year-end`](references/playbook-year-end.md) | After the accounting year ends · issue withholding tax certificates and ภ.ง.ด.1ก (annual withholding tax summary, PND 1 Kor) for staff |
-| [`business-doc`](references/playbook-business-doc.md) | Quotation, invoice, receipt, ใบกำกับภาษี (tax invoice) · หนังสือราชการ (official letter) · contract · leave form |
-| [`pdpa-setup`](references/playbook-pdpa-setup.md) | Starting PDPA · building a consent form · a data-subject request arrives · data breach |
-| [`line-oa`](references/playbook-line-oa.md) | Create a LINE OA · enable Messaging API · build a chatbot · rich menu · broadcast |
+| [`business-launch`](../../playbooks/playbook-business-launch.md) | Starting a new business or online shop · choose the form, register, set up tax, books and PDPA, then list the first product |
+| [`monthly-close`](../../playbooks/playbook-monthly-close.md) | Run monthly payroll · file withholding tax, VAT and social security |
+| [`year-end`](../../playbooks/playbook-year-end.md) | After the accounting year ends · issue withholding tax certificates and ภ.ง.ด.1ก (annual withholding tax summary, PND 1 Kor) for staff |
+| [`business-doc`](../../playbooks/playbook-business-doc.md) | Quotation, invoice, receipt, ใบกำกับภาษี (tax invoice) · หนังสือราชการ (official letter) · contract · leave form |
+| [`pdpa-setup`](../../playbooks/playbook-pdpa-setup.md) | Starting PDPA · building a consent form · a data-subject request arrives · data breach |
+| [`line-oa`](../../playbooks/playbook-line-oa.md) | Create a LINE OA · enable Messaging API · build a chatbot · rich menu · broadcast |
 
 **Shared by all sides**
 
 | playbook | use when |
 |---|---|
-| [`review`](references/playbook-review.md) | Check online-selling or back-office work before sending or going live — your own work or the user's |
-| [`unattended-run`](references/playbook-unattended-run.md) | Long or multi-step work while the user is away — "finish it, I'll check later" · "don't ask" |
-| [`learn-from-session`](references/playbook-learn-from-session.md) | User says "รวมบทเรียน" · "reflect" · the same team error keeps recurring |
+| [`review`](../../playbooks/playbook-review.md) | Check online-selling or back-office work before sending or going live — your own work or the user's |
+| [`unattended-run`](../../playbooks/playbook-unattended-run.md) | Long or multi-step work while the user is away — "finish it, I'll check later" · "don't ask" |
+| [`learn-from-session`](../../playbooks/playbook-learn-from-session.md) | User says "รวมบทเรียน" · "reflect" · the same team error keeps recurring |
 
 ---
 

@@ -18,4 +18,4 @@
 - Never say "you get nothing" about probation from memory. A row the user cannot work out stays `[ตรวจ]` and goes to the labour office or a lawyer.
 - An exit agreement that says the user gives up all further claims needs a lawyer or the labour office to read it before signing.
 - Preparing a complaint or a visit to a lawyer → `family-legal`.
-- A whole promotion case with several steps → playbook `superuser/references/playbook-promotion-case.md`.
+- A whole promotion case with several steps → playbook `playbooks/playbook-promotion-case.md`.

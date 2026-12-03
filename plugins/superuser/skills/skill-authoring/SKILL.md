@@ -9,16 +9,16 @@ description: Use when creating or changing a skill, agent or playbook
 
 ## Use when
 - Create a new skill, agent or playbook in `plugins/<plugin>/`; change a description or move a skill across plugins.
-- Write or change a skill's evals; `/skill-doctor` or `scripts/evals/triggers` says a skill is not being called.
+- Write or change a skill's evals; `/skill-doctor` or `scripts/evals/triggers` (in the SQT-Marketplace repo, not shipped with the plugin) says a skill is not being called.
 - Review a skill someone else wrote before merging.
 
-Not for: unfiltered lessons from work → `learn-loop/session-lessons-to-skills` first (it picks the skill, then come here) · a repeated mistake that can become an automatic check → `learn-loop/repeated-mistakes-to-checks` · a team lead splitting skill writing among team members → playbook `skill-authoring` in plugin `software-development` (`skills/superuser/references/playbook-skill-authoring.md`), which uses these rules.
+Not for: unfiltered lessons from work → `learn-loop/session-lessons-to-skills` first (it picks the skill, then come here) · a repeated mistake that can become an automatic check → `learn-loop/repeated-mistakes-to-checks` · a team lead splitting skill writing among team members → playbook `skill-authoring` in plugin `software-development` (`playbooks/playbook-skill-authoring.md`), which uses these rules.
 
 ## Steps
 1. Declare before writing: name · target size · 3 topics not covered · which file holds what (knowledge · contract · steps), per [`skill-structure`](references/skill-structure.md). Do 1 real run of the task first and keep the methods that worked.
 2. Write `description` to start with `Use when …`, `Use for …`, `Use to …`, `Use before …` or `ใช้เมื่อ …`, followed by the request or situation a user names ("Use for a logo, banner or video", not "Use before design work"), at most 160 characters, no `: ` in an unquoted value, no `<` `>`. It says when to use the skill, never summarises the steps. Put in words users really type (Thai and English). Check overlap with `grep -rn "^description:" plugins/*/skills/*/SKILL.md | grep -i <word>`; if siblings overlap, say in the description which takes what. Full rules, frontmatter fields and the outside-Claude-Code limits: [`description-and-frontmatter`](references/description-and-frontmatter.md).
 3. Write the body as a recipe saying what to do, not as prohibitions, with a 1-line reason and no capitals for shouting. Body at most 500 lines; sometimes-used detail goes to `references/<topic>.md` (over 300 lines needs a table of contents), machine work to `scripts/`, templates to `templates/` or `assets/`. If a new rule contradicts an old one, fix the old one. Point to another skill's section instead of copying it. Details: [`body-shape`](references/body-shape.md). For a script the agent runs, design its output for a model reader: [`scripts-for-agents`](references/scripts-for-agents.md).
-4. Every number or fact carries a source and date, or `(ยังไม่ได้ตรวจ)`. Put changing numbers in `scripts/check/facts.json` if the validator should warn when stale.
+4. Every number or fact carries a source and date, or `(ยังไม่ได้ตรวจ)`. Put changing numbers in `scripts/check/facts.json` (SQT-Marketplace repo) if the validator should warn when stale.
 5. If the skill spends money or creates things outside the machine (cloud machines · GPU · purchases · per-call APIs), build in all 4 safeguards: (1) a money ceiling set by the user, which the skill cannot raise and must ask about first; (2) never delete or cancel the user's own things without asking; (3) after deleting, re-check with a list command that they are gone, then summarise the real cost; (4) say plainly that stop is not destroy, since a stopped item still bills for storage. Use `disable-model-invocation: true` when the model must not call it itself, the least-privilege key, and report environment checks as OK or MISSING without printing values.
 6. For an agent, a playbook, a plugin command file or `INTENT.md`, follow [`agents-and-playbooks`](references/agents-and-playbooks.md): an agent needs a `## Writing` heading pointing to `human-writing`; a playbook has numbered steps each ending `ใคร:` and a check step by someone other than the doer.
 7. Wire the skill: add a row to `plugins/superuser/hooks/skill-router.json` and test 3–5 real sentences (match) plus 1 unrelated (no match). Touch every file in the wiring list in [`wiring-and-validator`](references/wiring-and-validator.md). Edit JSON or YAML that holds a regex with Edit or a script file, never a Bash heredoc (`\\b` becomes a backspace; happened 5 times up to 2026-10-26).
@@ -35,7 +35,7 @@ Not for: unfiltered lessons from work → `learn-loop/session-lessons-to-skills`
 - `version` in `plugin.json` bumped after content changes (manual check) · after installing, count the skills in a fresh chat.
 
 ## References
-- [`work-principles/references/skill-authoring.md`](../work-principles/references/skill-authoring.md) — open first: what a good skill is and why (6 principles, sources)
+- [`work-principles/references/skill-authoring.md`](../../principles/work-principles/references/skill-authoring.md) — open first: what a good skill is and why (6 principles, sources)
 - [`references/eval-format.md`](references/eval-format.md) — open for the official eval format
 - [`references/description-and-frontmatter.md`](references/description-and-frontmatter.md) — open when writing name, description or frontmatter fields
 - [`references/body-shape.md`](references/body-shape.md) — open when drafting or restructuring a body, or costing money

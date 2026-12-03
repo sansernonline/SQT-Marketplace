@@ -1,5 +1,13 @@
 # Changelog — personal-life
 
+## 0.35.0 — 2026-12-03
+
+ผู้ใช้สั่ง "แยก principle, playbook เป็น folder ที่ชัดเจนในแต่ละ plugin" แล้วเลือกทางย้ายครบ
+
+- หลักคิด `life-principles` ย้ายจาก `skills/` ไปอยู่ `principles/life-principles/` · `plugin.json` เพิ่ม `"skills": ["./skills/", "./principles/"]` Claude Code จึงยังโหลดเป็น skill ชื่อเดิม `personal-life:life-principles` (ทดสอบกับ Claude Code 2.1.335 วันที่ 2026-12-03)
+- playbook ทุกใบ รวม `lead-playbook.md` และแม่แบบ ย้ายจาก `skills/superuser/references/` ไปอยู่ `playbooks/` · ลิงก์ที่ชี้ไปหาทุกจุดแก้ตามแล้ว
+- `weekly-review/references/task-board.md` ตัวอย่างงานใช้ `<วันที่>` แทนวันที่จริงที่เลยกำหนดไปแล้ว
+
 ## 0.34.16 — 2026-12-02
 
 - ตัวอย่าง `config.json` ของ superuser สาขานี้มีโมดูล `language_check` ตามแกน superuser 4.14.0

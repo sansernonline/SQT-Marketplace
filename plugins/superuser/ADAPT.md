@@ -13,14 +13,14 @@ SuperUser คือหัวหน้าทีม 1 คน: แจกงาน �
 
 | อยู่ไหน | มีอะไร | ไฟล์ |
 |---|---|---|
-| **แกน** (อ่านทุกงาน · ปิดไม่ได้) | จัดขนาด + งบ (เร็ว/สมดุล/คุณภาพ ปรับทั้งลูกทีมและผู้ตรวจ) · ใบสั่งงาน 5 ข้อในข้อความส่งงาน · แจกงานขนาน + ระดับโมเดลคู่ effort · ประเมินลูกทีม (ผ่าน/แก้/ทำใหม่ + โปรไฟล์) · ตรวจซ้ำด้วยผู้ตรวจตัวใหม่จนผ่าน · คำตอบ 3 ระดับ · ประหยัด token · หัวหน้าเรียนรู้ตัวเอง (คาด/จริง รวม token จาก SUMMARY) | `skills/superuser/SKILL.md` (แกน ไฟล์เดียว) · `references/lead-playbook.md` → `~/.claude/superuser/LEAD-PLAYBOOK.md` · `templates/TEAM.md` → `~/.claude/superuser/TEAM.md` |
+| **แกน** (อ่านทุกงาน · ปิดไม่ได้) | จัดขนาด + งบ (เร็ว/สมดุล/คุณภาพ ปรับทั้งลูกทีมและผู้ตรวจ) · ใบสั่งงาน 5 ข้อในข้อความส่งงาน · แจกงานขนาน + ระดับโมเดลคู่ effort · ประเมินลูกทีม (ผ่าน/แก้/ทำใหม่ + โปรไฟล์) · ตรวจซ้ำด้วยผู้ตรวจตัวใหม่จนผ่าน · คำตอบ 3 ระดับ · ประหยัด token · หัวหน้าเรียนรู้ตัวเอง (คาด/จริง รวม token จาก SUMMARY) | `skills/superuser/SKILL.md` (แกน ไฟล์เดียว) · `playbooks/lead-playbook.md` → `~/.claude/superuser/LEAD-PLAYBOOK.md` · `templates/TEAM.md` → `~/.claude/superuser/TEAM.md` |
 | **แกนที่เปิดเมื่อถึงจังหวะ** | ถามครั้งเดียว · ตัดสินใจเอง · โหวต · รู้ความเสี่ยง · รู้จังหวะหยุด · รายการรออนุมัติทุกสาขา | `references/autonomy.md` |
 | **โมดูล** (ปิดได้) | `context` · `log` (log + token ราย agent ใน SUMMARY) · `improvements` · `learning` · `inbox` · `handoff` (ใบสั่งงานเป็นไฟล์ + ใบส่งงาน) · `patterns_advanced` (MoA · Reranker) · `review_gate` · `split_gate` · `dispatch_gate` | `references/modules.md` · `templates/config.json` · `hooks/superuser-hook.mjs` (`moduleOn`) · `references/learning-loop.md` · `references/team-files.md` |
 | **skill เอกสารของแกน** | เอกสาร Markdown (`design-gate/polished-document-style`) · ชื่อไฟล์ (`workspace-rules/document-naming`) · คำย่อ (`human-writing/spell-out-abbreviations`) · ข้อความสุภาพ (`human-writing/polite-message-th-en`) | `plugins/superuser/skills/` · skill เอกสารออกแบบ สไลด์ รูปประกอบ (`document-design` · `slide-deck` · `diagrams` …) อยู่ใน `software-development` · ภาพ AI (`image-generation`) ใน `graphic-design` · ประชุม (`meeting`) ใน `personal-life` |
 | **สาขา** (plugin อื่นต่อยอด) | agent ของสาขา · playbook ของสาขา · เกณฑ์ตรวจของสาขา · รออนุมัติของสาขา · skill เฉพาะทาง | `plugins/<สาขา>/` ประกาศ `dependencies` · ไม่คัดลอก skill agent hook กลาง |
 | **ส่วนตัว** (ของเจ้าของเครื่อง ไม่อยู่ใน plugin) | ค่าตั้งต้น · กฎส่วนตัว · อนุญาตล่วงหน้า | `~/.claude/superuser-style.md` |
 
-สิ่งที่สาขาส่งเข้าแกนได้ (extension contract): `agents/*.md` · `skills/superuser/SKILL.md` ส่วนสาขา · `skills/superuser/references/playbook-*.md` · `examples.md` · `triggers.md` · `review` ขั้น 1 · `unattended-run` หัวไฟล์ · `context-template` หัวข้อ "ค่าของ plugin นี้" — นอกนั้นแก้ที่แกนแล้ว sync
+สิ่งที่สาขาส่งเข้าแกนได้ (extension contract): `agents/*.md` · `skills/superuser/SKILL.md` ส่วนสาขา · `playbooks/playbook-*.md` · `examples.md` · `triggers.md` · `review` ขั้น 1 · `unattended-run` หัวไฟล์ · `context-template` หัวข้อ "ค่าของ plugin นี้" — นอกนั้นแก้ที่แกนแล้ว sync
 
 ---
 

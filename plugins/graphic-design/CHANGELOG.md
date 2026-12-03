@@ -1,5 +1,12 @@
 # Changelog — graphic-design
 
+## 0.45.0 — 2026-12-03
+
+ผู้ใช้สั่ง "แยก principle, playbook เป็น folder ที่ชัดเจนในแต่ละ plugin" แล้วเลือกทางย้ายครบ
+
+- หลักคิด `design-principles` ย้ายจาก `skills/` ไปอยู่ `principles/design-principles/` · `plugin.json` เพิ่ม `"skills": ["./skills/", "./principles/"]` Claude Code จึงยังโหลดเป็น skill ชื่อเดิม `graphic-design:design-principles` (ทดสอบกับ Claude Code 2.1.335 วันที่ 2026-12-03)
+- playbook ทุกใบ รวม `lead-playbook.md` และแม่แบบ ย้ายจาก `skills/superuser/references/` ไปอยู่ `playbooks/` · ลิงก์ที่ชี้ไปหาทุกจุดแก้ตามแล้ว
+
 ## 0.44.8 — 2026-12-03
 
 ผู้ใช้สั่ง "ทำต่อให้จบเลย" (eval ที่ค้างหลัง PR #212)
