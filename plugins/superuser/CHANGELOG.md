@@ -1,5 +1,14 @@
 # Changelog — superuser
 
+## 4.16.0 — 2026-12-03
+
+ผู้ใช้สั่ง "ทำต่อ 1-4" หลังงานแยกหลักคิดและ playbook (รูปแผนภาพ · ข้อตรวจใหม่ · ตารางข้ออ้าง · เคส eval ให้ skill ที่ยังไม่มี)
+
+- `work-principles` เพิ่มหัวข้อ "Excuses that do not count" 8 แถว ทุกแถวมาจากทางลัดที่ agent ทำจริงใน repo นี้ พร้อมวันที่และที่มา · หัวข้อ "Adding a principle" บอกว่าหลักคิดที่เป็นวินัยมีหัวข้อนี้ได้ และห้ามใส่ข้ออ้างที่ยังไม่มีใครทำจริง
+- เคส eval ใหม่ 18 เคส ให้ `fix-at-source` · `ground-rules` · `learn-loop` · `skill-authoring` · `workspace-rules` · `work-principles` · 3 ตัวแรกที่มีอาการพลาดจริงลงวันที่ ได้เคส `-regression`
+- เคสของส่วนย่อย 7 ไฟล์ติดป้ายชื่อ skill หลัก (`decision-desk` · `design-gate`) ใน `tags` · ตาราง README ของ evals สร้างใหม่
+- เคสใหม่ทุกเคสยังไม่ได้รัน eval จริง (เสียเงิน) · regex ของเคสพฤติกรรมตรวจกับคำตอบอ้างอิงด้วย `grader-check.mjs` แล้ว · skill ที่ไม่มีหลักฐานว่าเคยพลาดจริง ใช้เคส `-no-trigger` แทน `-regression`
+
 ## 4.15.1 — 2026-12-03
 
 ผู้ใช้สั่ง "ทำข้อ 1,2,3"
