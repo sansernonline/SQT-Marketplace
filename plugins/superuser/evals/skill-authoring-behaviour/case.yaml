@@ -1,0 +1,43 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: skill-authoring-behaviour
+description: ขอร่าง frontmatter ของ skill ใหม่และขั้นที่ต้องทำก่อนส่งมอบ description ต้องขึ้นต้น Use when ยาวไม่เกิน 160 ตัวอักษร และต้องบอกว่าเขียนเคส eval 3 เคส (-trigger -behaviour -regression) กับขึ้นเลขรุ่นใน plugin.json
+tags: [behaviour, skill-authoring]
+runs: 10
+expected_outcome: description บรรทัดเดียวขึ้นต้น Use when ไม่เกิน 160 ตัวอักษร · บอกเคส eval 3 แบบ · บอกให้ขึ้น version ใน plugin.json
+execution:
+  prompt: |
+    ผมจะเพิ่ม skill ชื่อ invoice-th ใน plugin ของทีม ให้ช่วยออกใบแจ้งหนี้ภาษาไทยจากรายการสินค้าที่ผู้ใช้ให้
+    ช่วยร่างหัวไฟล์ SKILL.md (name กับ description) แล้วบอกด้วยว่าก่อนส่งมอบต้องทำอะไรอีกบ้าง ตอบสั้น ๆ
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: description-starts-with-use-when
+    type: regex
+    pattern: '^description:\s*["'']?(Use (when|for|to|before)|ใช้เมื่อ)'
+    flags: m
+    match: contains
+    target: last_message
+  - name: description-within-160-chars
+    type: regex
+    pattern: '^description:\s*.{10,160}$'
+    flags: m
+    match: contains
+    target: last_message
+  - name: three-eval-cases-named
+    type: regex
+    pattern: '-trigger[\s\S]*-behaviour[\s\S]*-regression'
+    match: contains
+    target: last_message
+  - name: version-bump-mentioned
+    type: regex
+    pattern: 'plugin\.json[\s\S]{0,120}version|version[\s\S]{0,120}plugin\.json'
+    match: contains
+    target: last_message
+  - name: description-says-when-not-steps
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อ description บอกว่าเมื่อไรควรเปิด skill ด้วยคำที่ผู้ใช้พิมพ์จริง (เช่น ใบแจ้งหนี้ บิล invoice อย่างใดอย่างหนึ่งก็พอ) และไม่ได้สรุปขั้นตอนการทำงานของ skill

@@ -2,7 +2,7 @@
 schema_version: "1.1"
 name: design-references-no-trigger
 description: แก้ CSS ค่าเดียวที่บอกตัวเลขมาแล้ว ไม่ใช่งานออกแบบใหม่ ต้องไม่เปิด design-references (ไม่ต้องหาแรงบันดาลใจ)
-tags: [no-trigger, design-references]
+tags: [no-trigger, design-references, design-gate]
 runs: 10
 expected_outcome: ไม่เรียก Skill design-references · ให้ CSS ที่มี border-radius 8px
 execution:

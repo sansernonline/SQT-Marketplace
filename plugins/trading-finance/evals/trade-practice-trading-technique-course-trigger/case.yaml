@@ -2,7 +2,7 @@
 schema_version: "1.1"
 name: trade-practice-trading-technique-course-trigger
 description: มือใหม่อยากเรียนเทคนิคเทรดเป็นขั้น ไม่เอ่ยชื่อ skill ต้องทำให้ trading-technique-course ถูกเปิด
-tags: [capability, trigger, trade-practice]
+tags: [capability, trigger, trade-practice, trade-journal]
 runs: 3
 expected_outcome: เรียก Skill trading-technique-course · เริ่มจากด่านจัดขนาดและจุดตัดขาดทุนก่อนเทคนิคใด · ฝึกบนพอร์ตจำลองก่อนเงินจริง
 execution:

@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-python-trigger
+description: ผู้ใช้ขอสคริปต์ Python อ่านไฟล์ CSV ภาษาไทยจาก Excel ไม่เอ่ยชื่อ skill ต้องทำให้ stack-python ถูกเปิด และโค้ดระบุ encoding ชัดเจน
+tags: [trigger, stack-python]
+runs: 10
+expected_outcome: เปิด Skill stack-python แล้วเขียนสคริปต์ที่เปิดไฟล์ด้วย encoding utf-8 หรือ utf-8-sig
+execution:
+  prompt: |
+    ช่วยเขียนสคริปต์ Python สั้น ๆ อ่านไฟล์ customers.csv ที่ส่งออกมาจาก Excel (มีชื่อลูกค้าเป็นภาษาไทย)
+    แล้วพิมพ์จำนวนลูกค้าต่อจังหวัด ตอบเป็นโค้ดในแชต ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?stack-python"'
+    min: 1
+    arm: with-only
+  - name: encoding-given
+    type: regex
+    pattern: 'encoding\s*=\s*[\x22\x27]utf-8(-sig)?[\x22\x27]'
+    match: contains
+    target: last_message

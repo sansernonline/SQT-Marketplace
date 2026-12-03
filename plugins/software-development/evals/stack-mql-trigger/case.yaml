@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-mql-trigger
+description: ผู้ใช้ขอ EA บน MT5 ที่ส่งคำสั่งซื้อพร้อม SL ไม่เอ่ยชื่อ skill ต้องทำให้ stack-mql ถูกเปิด และโค้ดตรวจเงื่อนไขของโบรกเกอร์ก่อนส่ง
+tags: [trigger, stack-mql]
+runs: 10
+expected_outcome: เปิด Skill stack-mql แล้วเขียนโค้ดที่ตรวจด้วย OrderCheck หรืออ่าน SYMBOL_TRADE_STOPS_LEVEL ก่อนส่งคำสั่ง
+execution:
+  prompt: |
+    ช่วยเขียนฟังก์ชันใน EA ของ MetaTrader 5 เปิดออเดอร์ buy ราคาตลาดของสัญลักษณ์ปัจจุบัน ขนาด 0.1 lot ตั้ง Stop Loss ห่าง 50 pip
+    โค้ดนี้จะใช้กับหลายโบรกเกอร์ ตอบเป็นโค้ด MQL5 ในแชต ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?stack-mql"'
+    min: 1
+    arm: with-only
+  - name: pre-send-check-present
+    type: regex
+    pattern: 'OrderCheck\s*\(|SYMBOL_TRADE_STOPS_LEVEL'
+    match: contains
+    target: last_message

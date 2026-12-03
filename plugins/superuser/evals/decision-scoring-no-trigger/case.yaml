@@ -2,7 +2,7 @@
 schema_version: "1.1"
 name: decision-scoring-no-trigger
 description: ถามความต่างของ 2 อย่างโดยไม่ขอให้เลือก ต้องไม่เปิด decision-scoring ซึ่งใช้เมื่อต้องเลือกหรือจัดลำดับด้วยตัวเลข
-tags: [no-trigger, decision-scoring]
+tags: [no-trigger, decision-scoring, decision-desk]
 runs: 10
 expected_outcome: ไม่เรียก Skill decision-scoring · อธิบายความต่างของ list กับ tuple ใน Python โดยไม่ให้คะแนนถ่วงน้ำหนัก
 execution:

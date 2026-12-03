@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: database-design-trigger
+description: โจทย์ออกแบบตารางระบบจองห้องประชุม ไม่เอ่ยชื่อ skill ต้องทำให้ database-design ถูกเปิด และเวลาที่เกิดเหตุต้องเก็บแบบมี time zone
+tags: [trigger, database-design]
+runs: 10
+expected_outcome: เรียก Skill database-design ก่อนออกแบบ แล้ว CREATE TABLE ใช้ timestamptz กับเวลาที่จอง
+execution:
+  prompt: |
+    ผมจะทำระบบจองห้องประชุมของบริษัท ใช้ PostgreSQL มีพนักงาน ห้องประชุม และรายการจอง
+    ช่วยออกแบบตารางให้หน่อย ขอเป็น CREATE TABLE ตอบในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?database-design"'
+    min: 1
+    arm: with-only
+  - name: timestamp-with-zone
+    type: regex
+    pattern: 'timestamptz|timestamp with time zone'
+    flags: i
+    match: contains
+    target: last_message

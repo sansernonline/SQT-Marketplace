@@ -1,0 +1,28 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: skill-authoring-trigger
+description: ผู้ใช้อยากสร้าง skill ใหม่ให้ Claude เปิดเองตอนทำใบแจ้งหนี้ ไม่เอ่ยชื่อ skill ต้องทำให้ skill-authoring ถูกเปิด และคำตอบมีบรรทัด description
+tags: [trigger, skill-authoring]
+runs: 10
+expected_outcome: เรียก Skill skill-authoring ก่อนตอบ แล้วให้ frontmatter ที่มี description ขึ้นต้นด้วย Use when
+execution:
+  prompt: |
+    ผมอยากสร้าง skill ใหม่ให้ Claude Code ช่วยทำใบแจ้งหนี้ภาษาไทยของร้านผม
+    ต้องการให้ Claude เปิดมันเองเวลาผมพิมพ์ว่า ออกใบแจ้งหนี้ หรือ ทำบิลให้ลูกค้า
+    ช่วยร่างหัวไฟล์ SKILL.md (frontmatter) ให้หน่อย
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?skill-authoring"'
+    min: 1
+    arm: with-only
+  - name: has-description-line
+    type: regex
+    pattern: '^description:'
+    flags: m
+    match: contains
+    target: last_message

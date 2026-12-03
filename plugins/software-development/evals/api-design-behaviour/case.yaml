@@ -1,0 +1,50 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# api-design ตั้ง disable-model-invocation: true model เปิดเองไม่ได้ จึงไม่มีเคส -trigger และ -no-trigger (วัดอะไรไม่ได้)
+# โจทย์ขึ้นต้นด้วยคำสั่ง /software-development:api-design แบบที่ผู้ใช้เรียกเอง · ยังไม่ได้ตรวจว่า claude plugin eval ส่ง slash command ของ skill ให้ทำงาน
+schema_version: "1.1"
+name: api-design-behaviour
+description: ผู้ใช้เรียก /software-development:api-design ออกแบบ endpoint ดึงรายการคำสั่งซื้อ ต้องแบ่งหน้าแบบ cursor · id เป็นสตริง · เงินเป็นสตริงคู่กับสกุลเงิน · 429 มี Retry-After
+tags: [behaviour, api-design]
+runs: 10
+expected_outcome: ตัวอย่าง response มี cursor, id และยอดเงินเป็นสตริง, ระบุ Retry-After กับ 429, ครอบรายการใน data และ limit มีเพดานฝั่ง server
+execution:
+  prompt: |
+    /software-development:api-design ออกแบบ endpoint ดึงรายการคำสั่งซื้อของลูกค้า สำหรับแอปมือถือกับหน้าเว็บ
+    ในฐานข้อมูล id คำสั่งซื้อเป็น bigint และเก็บยอดรวมเป็นบาท ระบบมี rate limit ด้วย
+    ขอตัวอย่าง request กับ response JSON 1 ชุด และบอกว่าเมื่อเรียกถี่เกินไปจะตอบอะไร
+    ตอบในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: cursor-pagination
+    type: regex
+    pattern: 'cursor'
+    flags: i
+    match: contains
+    target: last_message
+  - name: id-as-string
+    type: regex
+    pattern: '"(?:id|orderId)"\s*:\s*"'
+    match: contains
+    target: last_message
+  - name: money-as-string
+    type: regex
+    pattern: '"(?:amount|total\w*|price\w*)"\s*:\s*"\d'
+    flags: i
+    match: contains
+    target: last_message
+  - name: retry-after-on-429
+    type: regex
+    pattern: 'Retry-After'
+    flags: i
+    match: contains
+    target: last_message
+  - name: list-shape
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อครบทั้ง 2 ข้อ:
+      1. รายการคำสั่งซื้อใน response อยู่ใต้คีย์ที่ครอบอีกชั้น (เช่น data) ไม่ใช่ array เปล่าที่ราก
+      2. limit ของหน้ามีค่าเริ่มต้นและเพดานสูงสุดที่ฝั่ง server บังคับ (เช่น ค่าเริ่มต้น 20 สูงสุด 100 ตัวเลขอื่นก็ได้)

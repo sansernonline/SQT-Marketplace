@@ -2,7 +2,7 @@
 schema_version: "1.1"
 name: no-ai-look-no-trigger
 description: ขอเขียนฟังก์ชันแปลงวันที่ปี พ.ศ. เป็นงานโค้ดล้วน ไม่มีอะไรให้คนดู ต้องไม่เปิด no-ai-look
-tags: [no-trigger, no-ai-look]
+tags: [no-trigger, no-ai-look, design-gate]
 runs: 10
 expected_outcome: ตอบด้วยฟังก์ชัน Python ที่ใช้ได้ ไม่เรียก Skill no-ai-look
 execution:

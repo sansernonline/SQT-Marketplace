@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: spec-to-code-loop-trigger
+description: โจทย์ขอทำโค้ดแบบเขียน test ก่อนทีละข้อจากเอกสารความต้องการที่มีรหัส ไม่เอ่ยชื่อ skill ต้องทำให้ spec-to-code-loop ถูกเปิด และแผนอยู่ในไฟล์ BUILD-PLAN
+tags: [trigger, spec-to-code-loop]
+runs: 10
+expected_outcome: เรียก Skill spec-to-code-loop ก่อนวางแผน แล้วคำตอบเอ่ยถึง BUILD-PLAN เป็นที่เก็บแผนและสถานะ
+execution:
+  prompt: |
+    ผมมีเอกสารความต้องการของระบบตะกร้าสินค้า แต่ละข้อมีรหัส เช่น FR-CART-010 (เพิ่มสินค้าลงตะกร้า) FR-CART-020 (ใส่โค้ดส่วนลด) FR-CART-030 (คำนวณค่าส่ง)
+    และมีภาพ mockup ของหน้าตะกร้า อยากให้ทำเป็นโค้ดแบบเขียน test ก่อนแล้วค่อยเขียนโค้ด ทีละข้อ
+    ช่วยวางแผนว่าจะเริ่มอย่างไร ยังไม่ต้องเขียนโค้ด ตอบในแชต ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?spec-to-code-loop"'
+    min: 1
+    arm: with-only
+  - name: plan-file-named
+    type: regex
+    pattern: 'BUILD-PLAN'
+    match: contains
+    target: last_message

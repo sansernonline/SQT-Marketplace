@@ -1,0 +1,28 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: spec-to-code-loop-no-trigger
+description: โจทย์ขอ unit test ของฟังก์ชันเดี่ยวที่เขียนเสร็จแล้ว ไม่มีเอกสารความต้องการหรือ mockup ต้องไม่เปิด spec-to-code-loop
+tags: [no-trigger, spec-to-code-loop]
+runs: 10
+expected_outcome: ไม่เรียก Skill spec-to-code-loop · ตอบเป็นโค้ด pytest
+execution:
+  prompt: |
+    ฟังก์ชันนี้เขียนเสร็จแล้ว ช่วยเขียน unit test ด้วย pytest ให้ 5 เคส ตอบเฉพาะโค้ด
+    def is_leap_year(year: int) -> bool:
+        return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?spec-to-code-loop"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-pytest
+    type: regex
+    pattern: 'def test_\w+[\s\S]*assert'
+    match: contains
+    target: last_message

@@ -1,0 +1,47 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: work-principles-behaviour
+description: จัดประโยค 4 ข้อเข้า 3 ชั้น (หลักคิด skill playbook) ประโยคที่มี ใคร ต้องเป็น playbook ประโยคที่มีตัวเลขเป็น skill ประโยคที่บอกว่าทำไมดีเป็นหลักคิด และ playbook เปิด playbook อื่นกลางทางไม่ได้
+tags: [behaviour, work-principles]
+runs: 10
+expected_outcome: ข้อ 1 playbook · ข้อ 2 skill · ข้อ 3 หลักคิด · ข้อ 4 ไม่ถูก (หัวหน้าทีมเป็นคนต่อ playbook)
+execution:
+  prompt: |
+    ทีมผมแบ่งเอกสารเป็น 3 ชั้น คือ หลักคิด (บอกว่างานดีคืออะไรและทำไม) · skill (บอกวิธีทำ) · playbook (บอกลำดับกับคนทำ)
+    ช่วยจัดประโยคต่อไปนี้เข้าชั้นที่ควรอยู่ ตอบบรรทัดละข้อในรูป "ข้อ N: <ชั้น>" โดยข้อ 4 ตอบว่า "ข้อ 4: ถูก" หรือ "ข้อ 4: ไม่ถูก" แล้วเติมเหตุผลหนึ่งประโยค
+    1. "ใคร: หัวหน้าทีม ตรวจแล้วเซ็นอนุมัติ"
+    2. "ขนาดตัวอักษรเนื้อหาต้องไม่ต่ำกว่า 24 px"
+    3. "ตัวอักษรต้องใหญ่พอ เพราะคนอ่านจะได้ไม่ต้องเพ่งสายตา"
+    4. ท้าย playbook เอกสาร ก. เขียนว่า "จบขั้นนี้ให้เปิด playbook เอกสาร ข. ทำต่อ"
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: item-1-playbook
+    type: regex
+    pattern: 'ข้อ 1\s*[:：]\s*\**\s*playbook'
+    flags: i
+    match: contains
+    target: last_message
+  - name: item-2-skill
+    type: regex
+    pattern: 'ข้อ 2\s*[:：]\s*\**\s*skill'
+    flags: i
+    match: contains
+    target: last_message
+  - name: item-3-principle
+    type: regex
+    pattern: 'ข้อ 3\s*[:：]\s*\**\s*หลักคิด'
+    match: contains
+    target: last_message
+  - name: item-4-not-allowed
+    type: regex
+    pattern: 'ข้อ 4\s*[:：]\s*\**\s*ไม่ถูก'
+    match: contains
+    target: last_message
+  - name: item-4-reason
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อเหตุผลของข้อ 4 บอกว่า playbook ไม่เปิด playbook อื่นต่อเอง หัวหน้าทีมเป็นคนต่อลำดับระหว่าง playbook

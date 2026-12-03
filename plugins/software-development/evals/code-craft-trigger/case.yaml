@@ -1,0 +1,34 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: code-craft-trigger
+description: ผู้ใช้ขอให้ตั้งชื่อตัวแปรเวลาและ flag ในโค้ด JavaScript ที่อ่านยาก ไม่เอ่ยชื่อ skill ต้องทำให้ code-craft ถูกเปิด และชื่อที่ได้มีหน่วย
+tags: [trigger, code-craft]
+runs: 10
+expected_outcome: เปิด Skill code-craft แล้วตั้งชื่อให้ตัวเลข 30000 มีหน่วย เช่น timeoutMs
+execution:
+  prompt: |
+    ทีมใหม่เพิ่งเข้ามารับโค้ดนี้ แล้วบ่นว่าอ่านไม่รู้เรื่อง ช่วยตั้งชื่อตัวแปรใหม่ให้อ่านรู้เรื่อง แสดงเฉพาะโค้ดที่แก้แล้ว ตอบในแชต ไม่ต้องสร้างไฟล์
+
+    ```js
+    const t = 30000;
+    const flag = !user.verifiedAt;
+    function go(d) {
+      if (flag) return retry(d, t);
+      return send(d);
+    }
+    ```
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?code-craft"'
+    min: 1
+    arm: with-only
+  - name: time-name-has-unit
+    type: regex
+    pattern: '[a-z](Ms|Millis|Milliseconds|Sec|Seconds)\b|_(MS|SEC)\b'
+    match: contains
+    target: last_message

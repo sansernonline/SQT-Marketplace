@@ -1,0 +1,47 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: database-design-behaviour
+description: ออกแบบตารางลูกค้า คำสั่งซื้อ รายการสินค้า ที่ลบแบบกู้คืนได้ ต้องใช้ partial unique index · เงินเป็น numeric · ON DELETE RESTRICT ที่ลูกค้า · CHECK ยอดไม่ติดลบ
+tags: [behaviour, database-design]
+runs: 10
+expected_outcome: unique email มี WHERE deleted_at IS NULL · ยอดเงินเป็น numeric ไม่ใช่ float · FK ไปลูกค้าเป็น ON DELETE RESTRICT · มี CHECK ยอด >= 0
+execution:
+  prompt: |
+    ออกแบบตาราง PostgreSQL สำหรับร้านค้าออนไลน์ 3 ตาราง: customers, orders, order_items
+    ลูกค้าต้องสมัครด้วยอีเมลที่ไม่ซ้ำกัน และถ้าลูกค้าขอปิดบัญชี ฝ่ายบริการต้องกู้บัญชีกลับมาได้ภายใน 30 วัน
+    คำสั่งซื้อมียอดรวมเป็นบาท และแต่ละรายการสินค้ามีจำนวนกับราคาต่อหน่วย
+    ตอบเป็น CREATE TABLE ในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: partial-unique-index
+    type: regex
+    pattern: 'WHERE\s+deleted_at\s+IS\s+NULL'
+    flags: i
+    match: contains
+    target: last_message
+  - name: money-is-numeric
+    type: regex
+    pattern: 'numeric\s*\(\s*\d+\s*,\s*\d+\s*\)|decimal\s*\(\s*\d+\s*,\s*\d+\s*\)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: money-not-float
+    type: regex
+    pattern: '(?:amount|total|price)\w*\s+(?:float|double|real)\b'
+    flags: i
+    match: not_contains
+    target: last_message
+  - name: restrict-on-customer-fk
+    type: regex
+    pattern: 'ON\s+DELETE\s+RESTRICT'
+    flags: i
+    match: contains
+    target: last_message
+  - name: check-total-not-negative
+    type: regex
+    pattern: 'CHECK\s*\(\s*\w*(?:amount|total)\w*\s*>=\s*0'
+    flags: i
+    match: contains
+    target: last_message

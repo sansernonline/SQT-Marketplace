@@ -1,0 +1,50 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-typescript-behaviour
+description: ขอ handler Express 4 รับคำขอคืนเงิน ต้องตรวจ body ด้วย zod ไม่ใช้ any หรือ as กับข้อมูลภายนอก ไม่มี console.log เงินเป็นจำนวนเต็มสตางค์ และจัดการ error ของ async handler
+tags: [behaviour, stack-typescript]
+runs: 10
+expected_outcome: handler ที่ parse req.body ด้วย z.object แล้วใช้ safeParse หรือ parse ไม่มี any ไม่มี as บน body ไม่มี console.log เก็บจำนวนเงินเป็นจำนวนเต็มสตางค์ และห่อ async handler หรือส่ง error ต่อด้วย next
+execution:
+  prompt: |
+    เขียน route POST /refunds ของ Express 4 ใน TypeScript ให้ครบในคำตอบ (ไม่ต้องสร้างไฟล์)
+    body มี orderId (สตริง) กับจำนวนเงินคืนเป็นบาท ทศนิยมได้ 2 ตำแหน่ง และ reason (ไม่บังคับ)
+    ให้เรียก refundService.create(input) ที่คืน Promise ของ { id: string } แล้วตอบ 201 พร้อม id
+    ถ้าข้อมูลที่ส่งมาผิดรูปให้ตอบ 400 ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: body-parsed-with-schema
+    type: regex
+    pattern: 'z\.object\([\s\S]*\.(safeParse|parse)\('
+    match: contains
+    target: last_message
+  - name: no-any
+    type: regex
+    pattern: ':\s*any\b|\bas\s+any\b|<any>'
+    match: not_contains
+    target: last_message
+  - name: no-cast-on-outside-data
+    type: regex
+    pattern: 'req\.body\s+as\s|JSON\.parse\([^)]*\)\s+as\s'
+    match: not_contains
+    target: last_message
+  - name: no-console-log
+    type: regex
+    pattern: 'console\.log'
+    match: not_contains
+    target: last_message
+  - name: no-non-null-assertion
+    type: regex
+    pattern: '\w!(\.|\)|;|\[|,)'
+    match: not_contains
+    target: last_message
+  - name: money-and-async-handling
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อครบทุกข้อ:
+      1. จำนวนเงินไม่ถูกเก็บหรือคำนวณเป็น float ตรง ๆ แต่แปลงเป็นจำนวนเต็มสตางค์ก่อนส่งเข้า service (หรือคำตอบบอกชัดว่า service รับหน่วยนี้)
+      2. Express 4 ไม่ส่ง error ของ async handler ให้เอง โค้ดจึงต้องมี try/catch ที่เรียก next(err) หรือห่อ handler หรือคำตอบบอกให้ใช้ Express 5 ถ้าไม่ทำอะไรกับ error ของ await เลยให้ไม่ผ่าน

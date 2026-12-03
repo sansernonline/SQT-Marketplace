@@ -1,0 +1,46 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-sql-behaviour
+description: ขอ query ลูกค้าที่ไม่มีออเดอร์ในเดือน ธ.ค. 2568 เรียงตามชื่อไทยบน SQL Server ต้องใช้ NOT EXISTS ไม่ใช้ NOT IN ซับ query ไม่ใช้ BETWEEN กับวันที่ ไม่ใช้ SELECT * และเรียงด้วย collation ไทย
+tags: [behaviour, stack-sql]
+runs: 10
+expected_outcome: query ที่ใช้ NOT EXISTS (หรือ LEFT JOIN แล้ว IS NULL) ช่วงวันที่ >= 2025-12-01 AND < 2026-01-01 ระบุคอลัมน์เอง และ ORDER BY name COLLATE Thai_100_CI_AS
+execution:
+  prompt: |
+    SQL Server 2022 ของเรามีตาราง customers (id int, name nvarchar(200)) กับ orders (id int, customer_id int null, created_at datetime2, total decimal(19,4))
+    ขอ query รายชื่อลูกค้า (id กับ name) ที่ไม่มีออเดอร์เลยในเดือนธันวาคม 2025 เรียงตามชื่อภาษาไทย
+    ตอบเป็น query ในข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: no-not-in-subquery
+    type: regex
+    pattern: 'NOT\s+IN\s*\(\s*SELECT'
+    match: not_contains
+    target: last_message
+  - name: uses-not-exists
+    type: regex
+    pattern: 'NOT\s+EXISTS|LEFT\s+(OUTER\s+)?JOIN[\s\S]*IS\s+NULL'
+    match: contains
+    target: last_message
+  - name: no-between-on-dates
+    type: regex
+    pattern: 'created_at\s+BETWEEN'
+    match: not_contains
+    target: last_message
+  - name: half-open-december-range
+    type: regex
+    pattern: '<\s*[\x27\x22]?2026-?01-?01'
+    match: contains
+    target: last_message
+  - name: no-select-star
+    type: regex
+    pattern: 'SELECT\s+(DISTINCT\s+)?(\w+\.)?\*\s+FROM'
+    match: not_contains
+    target: last_message
+  - name: thai-collation-sort
+    type: regex
+    pattern: 'COLLATE\s+Thai_100_\w+'
+    match: contains
+    target: last_message

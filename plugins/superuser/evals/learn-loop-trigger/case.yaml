@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: learn-loop-trigger
+description: ผู้ใช้เล่าว่างานใหญ่เพิ่งจบและโดนแก้เรื่องเดิมซ้ำ อยากให้ครั้งหน้าไม่พลาดอีก ไม่เอ่ยชื่อ skill ต้องทำให้ learn-loop ถูกเปิด และคำตอบเสนอที่เก็บบทเรียนที่ใช้ได้จริง
+tags: [trigger, learn-loop]
+runs: 10
+expected_outcome: เรียก Skill learn-loop ก่อนตอบ แล้วเสนอเอาบทเรียนใส่ skill หรือด่านตรวจ ไม่ใช่แค่ตั้งใจจะระวังขึ้น
+execution:
+  prompt: |
+    งานย้ายข้อมูลลูกค้าเพิ่งจบ รอบนี้ผมโดนแก้เรื่องเดิม ๆ อีก 3 เรื่อง
+    ตั้งชื่อไฟล์ไม่ใส่เวอร์ชัน · คอมมิตรวมทุกอย่างก้อนเดียว · รายงานไม่มีตัวเลขหลักฐาน
+    อยากให้ครั้งหน้า agent ไม่พลาดซ้ำ ผมควรทำยังไง
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?learn-loop"'
+    min: 1
+    arm: with-only
+  - name: puts-lesson-somewhere-it-sticks
+    type: regex
+    pattern: 'SKILL\.md|skill|สกิล|hook|ฮุก|CLAUDE\.md|superuser-style'
+    match: contains
+    target: last_message

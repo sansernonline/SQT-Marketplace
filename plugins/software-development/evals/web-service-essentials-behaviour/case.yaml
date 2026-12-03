@@ -1,0 +1,44 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: web-service-essentials-behaviour
+description: ตั้งตัวจัดการ error กลางของ Express ต้องใช้ RFC 9457 · มี requestId · ตรวจ X-Request-Id ที่ client ส่งมาก่อนเชื่อ (1 ถึง 64 ตัว) · validation ผิดหลายฟิลด์ตอบ 422 พร้อมรายการทุกฟิลด์
+tags: [behaviour, web-service-essentials]
+runs: 10
+expected_outcome: error ออกเป็น application/problem+json · มี requestId ในตัว error · ตรวจรูปแบบ X-Request-Id ด้วยความยาว 1 ถึง 64 · 422 มีอาร์เรย์ errors · 500 ไม่ส่ง stack trace
+execution:
+  prompt: |
+    ผมมีบริการ Node Express ที่ต้องการตัวจัดการ error กลางตัวเดียว ให้ error ทุกชนิดออกมาหน้าตาเดียวกันทั้งระบบ
+    มี route ที่ validate body แล้วฟิลด์ผิดได้หลายตัวพร้อมกัน บางครั้ง client ส่งหัว X-Request-Id มาเอง
+    ลูกค้าโทรมาบอกว่าพัง ทีมต้องหาเหตุการณ์นั้นในล็อกได้ทันที เขียนโค้ด middleware และ error handler ในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: standard-error-format
+    type: regex
+    pattern: 'problem\+json|RFC\s*9457'
+    flags: i
+    match: contains
+    target: last_message
+  - name: request-id-in-body
+    type: regex
+    pattern: 'requestId'
+    match: contains
+    target: last_message
+  - name: request-id-validated
+    type: regex
+    pattern: '\{1,\s*64\}'
+    match: contains
+    target: last_message
+  - name: validation-422-with-errors-array
+    type: regex
+    pattern: '422[\s\S]*errors|errors[\s\S]*422'
+    match: contains
+    target: last_message
+  - name: no-stack-to-client
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อ error 500 ที่ส่งให้ client ไม่มี stack trace หรือข้อความภายในของระบบ
+      บอกแค่ว่าเกิดข้อผิดพลาดพร้อม requestId และรายละเอียดจริงถูกบันทึกลงล็อกฝั่ง server

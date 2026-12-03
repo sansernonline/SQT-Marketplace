@@ -1,0 +1,40 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: workspace-rules-behaviour
+description: ใบเสนอราคา Word ที่จะส่งให้ลูกค้าตรวจ ต้องตั้งชื่อรูปแบบ รหัสโครงการ-ประเภท-vเลขรุ่น-สถานะ ไม่มี final ไม่มีชื่อคน และเขียนแถวประวัติการแก้ไขที่ระบุว่าแก้อะไรจริง
+tags: [behaviour, workspace-rules]
+runs: 10
+expected_outcome: ชื่อไฟล์แบบ ACME-QUOTE-v0.2-DRAFT.docx (หรือ REVIEW) · ไม่มี final · แถวประวัติบอกว่าเพิ่มหัวข้อบำรุงรักษารายปี 2 หัวข้อ
+execution:
+  prompt: |
+    ใบเสนอราคาโครงการเว็บไซต์ของบริษัท ACME ผมแก้รอบที่ 2 แล้ว เพิ่มหัวข้อค่าบำรุงรักษารายปี 2 หัวข้อ ตามที่ลูกค้าขอ
+    จะส่งไฟล์ Word ให้ลูกค้าตรวจวันนี้ (2026-12-03) ฉบับแรกที่ลูกค้าเห็นคือ v0.1 ผมชื่อสมชาย
+    ตั้งชื่อไฟล์ให้หน่อย แล้วเขียนแถวประวัติการแก้ไขที่ต้องใส่ในหน้าแรกของไฟล์ให้ด้วย
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: file-name-format
+    type: regex
+    pattern: 'ACME-QUOTE-v\d+\.\d+-(DRAFT|REVIEW)(-\d{4}-\d{2}-\d{2})?\.docx'
+    match: contains
+    target: last_message
+  - name: no-final-or-person-in-file-name
+    type: regex
+    pattern: '[\w-]*(final|ล่าสุด|แก้แล้ว|somchai|สมชาย)[\w-]*\.docx'
+    flags: i
+    match: not_contains
+    target: last_message
+  - name: revision-row-has-date
+    type: regex
+    pattern: '\|\s*0\.2\s*\|\s*2026-12-03\s*\|'
+    match: contains
+    target: last_message
+  - name: revision-row-is-concrete
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อครบ 2 ข้อ:
+      1. คอลัมน์ แก้อะไร ระบุเนื้อหาที่เปลี่ยนจริง (เพิ่มหัวข้อค่าบำรุงรักษารายปี 2 หัวข้อ) ไม่ใช่ข้อความกว้าง ๆ เช่น ปรับปรุงเนื้อหา
+      2. มีเหตุผลของการแก้ (ลูกค้าขอ) และเลขรุ่นสูงกว่า 0.1 ไม่ย้อนเลข

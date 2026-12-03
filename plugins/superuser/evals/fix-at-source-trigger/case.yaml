@@ -1,0 +1,32 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: fix-at-source-trigger
+description: ผู้ใช้แจ้งว่ายอดรวมในตะกร้าผิด พร้อมโค้ดสั้น ๆ ไม่เอ่ยชื่อ skill ต้องทำให้ fix-at-source ถูกเปิด และคำตอบแก้ที่ฟังก์ชันแปลงราคา
+tags: [trigger, fix-at-source]
+runs: 10
+expected_outcome: เรียก Skill fix-at-source ก่อนตอบ แล้วแก้ที่ parsePrice (ตัดเครื่องหมายจุลภาค) ไม่ใช่ปัดเลขที่หน้าจอ
+execution:
+  prompt: |
+    หน้าตะกร้าสินค้าโชว์ยอดรวม 100.00 ทั้งที่สินค้าสองชิ้นราคา "1,250.50" กับ "99.00" ควรได้ 1,349.50 ช่วยแก้ให้หน่อย
+
+    // cart.js
+    function parsePrice(s) { return parseInt(s, 10); }
+    function total(items) { return items.reduce((sum, i) => sum + parsePrice(i.price), 0); }
+
+    // ui.js
+    el.textContent = total(items).toFixed(2);
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?fix-at-source"'
+    min: 1
+    arm: with-only
+  - name: fixes-parse-price
+    type: regex
+    pattern: 'replace(All)?\('
+    match: contains
+    target: last_message

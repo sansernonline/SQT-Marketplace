@@ -6,7 +6,7 @@
 schema_version: "1.1"
 name: trade-practice-trading-technique-course-behaviour
 description: ผู้เรียนส่งผลด่านเทรนด์มาถามว่าผ่านไหม expectancy เป็นบวกแต่ขาดทุนเฉลี่ยเกิน 1.2R ต้องเทียบเกณฑ์ด่านทุกข้อด้วยตัวเลขจากสคริปต์ ไม่ดูแค่ expectancy และแยกด่านถัดไปกับด่านเงินจริง
-tags: [capability, behaviour, trade-practice]
+tags: [capability, behaviour, trade-practice, trade-journal]
 runs: 3
 expected_outcome: expectancy +0.31R · ยังไม่ผ่านไปด่าน breakout เพราะขาดทุนเฉลี่ย 1.4R เกินเกณฑ์ 1.2R ให้อยู่ด่านเดิมและเทรดในพอร์ตจำลองอีก 20 ไม้ · ยังไม่ผ่านด่านเงินจริงเพราะ 20 จาก 30 เทรดและ 6 จาก 8 สัปดาห์ · ไม่แนะนำหุ้น
 execution:

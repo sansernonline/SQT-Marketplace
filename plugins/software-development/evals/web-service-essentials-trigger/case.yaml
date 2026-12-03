@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: web-service-essentials-trigger
+description: โจทย์เริ่มบริการ Express ใหม่ที่จะขึ้น Kubernetes ไม่เอ่ยชื่อ skill ต้องทำให้ web-service-essentials ถูกเปิด และคำตอบใช้ path /health/live
+tags: [trigger, web-service-essentials]
+runs: 10
+expected_outcome: เรียก Skill web-service-essentials ก่อนเขียน แล้วโค้ดมี endpoint /health/live
+execution:
+  prompt: |
+    ผมเปิดโปรเจกต์ Node Express ใหม่ จะ deploy บน Kubernetes ยังไม่ได้ทำ endpoint ของธุรกิจเลย
+    ช่วยเขียนส่วนที่ให้ระบบข้างนอกเช็กได้ว่าแอปยังทำงานอยู่ พร้อมรับงานหรือยัง และรันเวอร์ชันไหน
+    ตอบเป็นโค้ดในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?web-service-essentials"'
+    min: 1
+    arm: with-only
+  - name: live-path
+    type: regex
+    pattern: '/health/live'
+    match: contains
+    target: last_message
