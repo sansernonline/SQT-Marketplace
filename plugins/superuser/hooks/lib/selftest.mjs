@@ -7,7 +7,7 @@ import { readJson, moduleOn, semverGt, setFlags, takeFlags } from "./util.mjs";
 import { preRules, promptRules, postRules, stopRules } from "./rules.mjs";
 import { scoreRule, scoredRoutes, fixHomonyms, homonymWarn, toolRoute, suggestSkill, replayRoutes, qualify } from "./router.mjs";
 import { parseLoopRequest, loopCancelRequested, loopStep, loopStart, loopStopGate, loopActive } from "./loop.mjs";
-import { scopeOk, versionNotice, digestNotice, lintHint, runListener, bashChecks, ESCAPE_CLAUSE } from "./notices.mjs";
+import { scopeOk, versionNotice, digestNotice, lintHint, runListener, bashChecks, commandDir, ESCAPE_CLAUSE } from "./notices.mjs";
 
 // principles/ โหลดเป็น skill เหมือน skills/ (plugin.json "skills")
 const skillExists = (root, s) => readdirSync(root).some((p) => ["skills", "principles"].some((d) => existsSync(join(root, p, d, s, "SKILL.md"))));
@@ -198,6 +198,17 @@ export function extraGates(env) {
       script(2); writeFileSync(join(team, "config.json"), JSON.stringify({ modules: { commit_check: false } })); const off = go(); writeFileSync(join(team, "config.json"), "{}");
       // spent: no budget left → unknown and a warning, never a refusal
       return !none.deny && /manifest ไม่ตรง/.test(bad.deny) && !spent.deny && spent.warn.length === 1 && !crash.deny && crash.warn.length === 1 && !ok.deny && !ok.warn.length && !off.deny;
+    }],
+    ["ตัวตรวจ commit ใช้โฟลเดอร์ที่ commit จริง: cd <dir> && git commit · git -C <dir> · cd ตัวสุดท้าย · โฟลเดอร์ที่ไม่มีอยู่ใช้โฟลเดอร์ของ session · /c/ ของ Git Bash บน Windows", [], true, () => {
+      const bad = join(base, "repo-bad"), good = join(base, "repo-good");
+      for (const [d, code] of [[bad, 2], [good, 0]]) { mkdirSync(join(d, "scripts", "check"), { recursive: true }); writeFileSync(join(d, "scripts", "check", "validate-manifests.mjs"), `console.log("manifest ไม่ตรง");process.exit(${code});`); }
+      const go = (command, cwd) => bashChecks({ tool_input: { command }, cwd }, team, conf, SLOW_OK_MS);
+      const cdGood = go(`cd "${good}" && git commit -m "x"`, bad), dashC = go(`git -C "${good}" commit -m "x"`, bad);
+      const cdBad = go(`cd "${bad}" && git add -A && git commit -m "x"`, good), lastCd = go(`cd "${bad}" && cd "${good}" && git commit -m "x"`, bad);
+      const missing = go(`cd "${join(base, "nope")}" && git commit -m "x"`, bad);
+      const subshell = commandDir(`(cd "${good}" && git commit -m "x")`, bad) === good && commandDir(`pushd "${good}" && git commit -m "x"`, bad) === good;
+      const winPath = process.platform !== "win32" || commandDir("cd /c/Windows && git commit -m x", bad).toLowerCase() === "c:\\windows";
+      return !cdGood.deny && !dashC.deny && /manifest ไม่ตรง/.test(cdBad.deny) && !lastCd.deny && /manifest ไม่ตรง/.test(missing.deny) && commandDir("git status", bad) === bad && winPath && subshell;
     }],
     ["hooks.json: PreToolUse มี if สำหรับ Read .env · ครอบ Skill และ MCP · ยังจับ Bash", [], true, () => {
       const h = readJson(join(HERE, "hooks.json"), {}).hooks?.PreToolUse ?? [];

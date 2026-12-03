@@ -2,7 +2,7 @@
 // ตัวฟัง (listener) ภายนอกของโปรเจกต์ (37 · 48) · ตรวจสถานะก่อน push (38) · ข้อยกเว้น subagent ของกฎเปิด session (42)
 // ทุกฟังก์ชันล้มเงียบ (คืนค่าว่าง) · ไม่มีตัวไหนบล็อกนอกจากตัวฟังที่โปรเจกต์ตั้งเองและตอบว่าไม่ผ่านชัดเจน
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync, unlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { tmpdir, homedir } from "node:os";
 import { join, dirname, resolve, relative, extname } from "node:path";
 import { execFileSync } from "node:child_process";
 import { readJson, semverGt, modOn, moduleOn, sessionOnce } from "./util.mjs";
@@ -118,6 +118,27 @@ export function runListener(spec, { teamDir, configDir, cwd }) {
 const GIT_PREFIX = String.raw`\bgit\s+(?:-[A-Za-z]\s+(?:"[^"]*"|'[^']*'|\S+)\s+|-\S+\s+)*`;
 export const isGitCommit = (cmd) => new RegExp(`${GIT_PREFIX}commit\\b`).test(cmd);
 export const isGitPush = (cmd) => new RegExp(`${GIT_PREFIX}push\\b`).test(cmd);
+
+// The folder a git commit or push really runs in: `git -C <dir>`, else the last `cd <dir>` before git, else the
+// session folder. Checking the session folder blocked a worktree commit over files missing only in the main
+// folder (2026-12-03) · a folder that does not exist falls back to the session folder, as before
+// Not covered: a second `-C` (git joins a/b; this reads a) · this gate catches mistakes, not a deliberate cd elsewhere
+const Q_ARG = String.raw`("[^"]*"|'[^']*'|[^\s;&|]+)`;
+const unquote = (s) => s.replace(/^(["'])(.*)\1$/, "$2");
+const gitBashPath = (p) => (process.platform === "win32" ? p.replace(/^\/([a-zA-Z])(?=\/|$)/, (_, d) => `${d.toUpperCase()}:`) : p);
+export function commandDir(cmd, cwd) {
+  const git = new RegExp(`${GIT_PREFIX}(?:commit|push)\\b`).exec(cmd);
+  if (!git) return cwd;
+  const at = git[0].match(new RegExp(String.raw`\s-C\s+${Q_ARG}`));
+  let dir = at ? unquote(at[1]) : null;
+  if (!dir) {
+    const cds = [...cmd.slice(0, git.index).matchAll(new RegExp(String.raw`(?:^|&&|;|\|\||\()\s*(?:cd|pushd)\s+${Q_ARG}`, "g"))];
+    dir = cds.length ? unquote(cds.at(-1)[1]) : null;
+  }
+  if (!dir) return cwd;
+  const full = resolve(cwd, gitBashPath(dir.replace(/^~(?=\/|$)/, homedir())));
+  return existsSync(full) ? full : cwd;
+}
 // ตัวตรวจของ repo ที่มีสคริปต์ครบ (ข้อ 37 · P6): validate-manifests.mjs --fail-code=2 และ content-checks.mjs --commit-msg <ไฟล์> · รันเฉพาะเมื่อ repo มีสคริปต์นั้น
 // exit 2 = ไม่ผ่านจริง (ปฏิเสธ commit) · crash · หมดเวลา · exit อื่น = เปิดทาง (ไม่ทราบผล) · สวิตช์ modules.commit_check
 // Both scripts share one budget: 8 s each ran up to 16 s, past the 10 s the PreToolUse hook gets (hooks.json).
@@ -145,8 +166,7 @@ export function repoCommitChecks(cmd, cwd, budgetMs = 8000) {
 // 4 s, was 2 s: little room for git status on this repo's 18,000-file worktree under load, and a timeout skips the
 // warning without a word (reviewer, PR #202) · the push path runs only this and the listener, inside the hook's 10 s
 export function pushCheck(cmd, cwd, timeoutMs = 4000) {
-  const at = cmd.match(/\bgit\s+-C\s+(?:"([^"]*)"|'([^']*)'|(\S+))/i);
-  const dir = at ? (at[1] ?? at[2] ?? at[3]) : cwd;
+  const dir = commandDir(cmd, cwd);
   try {
     const out = execFileSync("git", ["-C", dir, "status", "--porcelain", "-uno"], { encoding: "utf8", timeout: timeoutMs, stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
     const n = out.split("\n").filter(Boolean).length;
@@ -172,7 +192,7 @@ export function bashChecks(input, teamDir, configDir, commitBudgetMs = 8000) {
     else if (r.status === "ok" && text) out.warn.push(text);
   }
   if (point === "pre-commit" && modOn(teamDir, "commit_check")) {
-    const r = repoCommitChecks(cmd, cwd, commitBudgetMs);
+    const r = repoCommitChecks(cmd, commandDir(cmd, cwd), commitBudgetMs);
     if (r.fail.length) out.deny ||= `Commit check gate (SuperUser): ${r.fail.join(" | ")} — fix what it reports, then commit again · turn it off in .claude/superuser/config.json {"modules": {"commit_check": false}}`;
     else if (r.unknown) out.warn.push("The repo's commit check has no result (could not run or timed out) — it was not checked");
   }

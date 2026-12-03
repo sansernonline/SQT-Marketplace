@@ -1,5 +1,11 @@
 # Changelog — software-development
 
+## 4.7.1 — 2026-12-03
+
+ผู้ใช้สั่ง "ทำข้อ 1,2,3"
+
+- ลบไอคอนของ plugin (`assets/icon.png` และ `icon.svg`) และบรรทัด `icon` ใน `plugin.json` เพราะเอกสาร manifest ของ Claude Code บอกว่าช่องนี้ใส่หรือไม่ใส่ก็ได้ และ Claude Code ไม่อ่าน ใช้แค่หน้า directory ของ Anthropic ซึ่ง plugin ชุดนี้ไม่ได้ส่งไป
+
 ## 4.7.0 — 2026-12-03
 
 ผู้ใช้สั่ง "แยก principle, playbook เป็น folder ที่ชัดเจนในแต่ละ plugin" แล้วเลือกทางย้ายครบ
