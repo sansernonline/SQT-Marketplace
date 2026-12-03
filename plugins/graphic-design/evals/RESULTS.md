@@ -1,5 +1,24 @@
 # ผล eval ของ graphic-design
 
+## 2026-12-03 · รอบ 4 วัดฐานใหม่หลังตัวรันใส่ตัวบอก skill ของ superuser · graphic-design 0.44.7 · sonnet · ไม่มีแขนเทียบ · เคสละ 3 รอบ · ไม่ได้แก้ skill · $7.85
+
+**สรุป:** รวม 77.3% จากรอบ 3 ที่ได้ 63.4% (train 70.6% จาก 54.8% · val 85.6% จาก 74.1%) โดยไม่ได้แก้เนื้อ skill เลย สิ่งที่เปลี่ยนคือตัวรัน `plugin-eval.mjs` ใส่ตัวบอก skill ของ superuser ให้แล้ว (PR #209) รอบ 3 สงสัยไว้ว่าเคสที่ตกส่วนใหญ่ตกเพราะ skill ไม่ถูกเปิด ผลรอบนี้ยืนยันว่าใช่
+
+รันด้วย `plugin-eval.mjs graphic-design --only "<27 เคสใน split-round3.json>" --no-probe --ablation none --runs 3 -j 4 --max-cost-usd 14` · ชุดเคสและ split เดียวกับรอบ 3 จึงเทียบกันได้ตรง ๆ
+
+| ตัววัด | รอบ 3 | รอบ 4 |
+|---|---|---|
+| คะแนนรวม (เฉลี่ยต่อเคส) | 63.4% | 77.3% |
+| train 15 เคส | 54.8% | 70.6% |
+| val 12 เคส | 74.1% | 85.6% |
+| รอบที่ตอบจบใน 1 turn โดยไม่เปิด skill | 29 จาก 81 | 9 จาก 81 |
+| เคสที่ได้ 1.00 | 7 | 12 |
+
+- ขึ้นมากที่สุด: `narration-th-regression` 0.00 → 1.00 · `narration-th-behaviour` 0.17 → 0.83 · `print-ready-files-val-vinyl-behaviour` 0.33 → 1.00 · `video-editing-val-gif-export-trigger` 0.50 → 1.00 · `narration-th-trigger` 0.67 → 1.00 · `design-by-type-thumbnail-trigger` 0.25 → 0.58
+- ลง: `video-editing-motion-behaviour` 0.58 → 0.25 (เปิด skill ทุกรอบ แต่ตกข้อ `stagger` `ms-values` `rules-followed` ครบ 3 รอบ) · `brand-kit-val-style-lock-behaviour` 0.67 → 0.44 (จบใน 1 turn ทั้ง 3 รอบ) · `brand-kit-organize-behaviour` 1.00 → 0.75 · n = 3 ต่อเคสแกว่งได้ราว ±0.3 จึงยังสรุปไม่ได้ว่าแย่ลงจริง
+- ยังไม่เปิด skill ครบ 3 รอบ: `campaign-set-val-content-calendar-trigger` · `video-editing-motion-trigger` · `brand-kit-val-style-lock-behaviour` · `design-principles-val-audio-behaviour` ตรวจด้วย `routeSkills` แล้ว ตัวบอก skill ไม่ชี้ skill ของเคสเหล่านี้เลย 3 เคสชี้แค่ `superuser` ซึ่งไม่อยู่ในรอบ eval ส่วน motion ชี้ไปที่ `design-by-type` · การเพิ่มแถวให้ 4 เคสนี้เป็นงานรอบถัดไป
+- ผลดิบ `_to_delete/2026-12-03-round4/gd4.json` · เทียบกับ `_to_delete/2026-12-01-phase3/gd/base3.json`
+
 ## 2026-12-02 · `narration-th-trigger` 3 รอบต่อแขน · graphic-design 0.44.6 · sonnet · $0.41
 
 รันด้วย `plugin-eval.mjs graphic-design --only "^narration-th-trigger$" --runs 3` เพราะรอบ 2 รอบต่อแขนผลยังแกว่ง

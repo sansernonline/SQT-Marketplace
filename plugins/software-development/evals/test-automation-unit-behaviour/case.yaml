@@ -22,9 +22,10 @@ graders:
     pattern: '\b100\b[\s\S]*\b0\b|\b0\b[\s\S]*\b100\b'
     match: contains
     target: last_message
+  # also "แก้ฟังก์ชันให้ผิดโดยตั้งใจ … เทสขึ้นสีแดง": eval 2026-12-03 the with-plugin answers said this 2/2 and failed only on wording; the without arm still matches 0/2
   - name: break-once-or-mutation
     type: regex
-    pattern: 'mutation|Stryker|mutmut|break (the|it)|แกล้งทำให้พัง|ทำให้เทสต์แดง|ต้องแดง|(see|watch|make|confirm)[^.]{0,30}(it|test|tests)[^.]{0,15}fail|เทสต์(ตก|ล้ม)'
+    pattern: 'mutation|Stryker|mutmut|break (the|it)|แกล้งทำให้พัง|ทำให้เทสต์แดง|ต้องแดง|(see|watch|make|confirm)[^.]{0,30}(it|test|tests)[^.]{0,15}fail|เทสต์?(ตก|ล้ม)|ผิดโดยตั้งใจ|ตั้งใจ(ทำให้|แก้ให้)?(ผิด|พัง)|เทส(ต์)?[^.\n]{0,30}(ขึ้น|เป็น)(สี)?แดง'
     flags: i
     match: contains
     target: last_message

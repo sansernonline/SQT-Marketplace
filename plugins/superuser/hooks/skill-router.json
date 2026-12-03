@@ -111,7 +111,7 @@
     { "pattern": "ประกัน(สุขภาพ|ชีวิต|อุบัติเหตุ|โรคร้ายแรง|สะสมทรัพย์|บำนาญ)|คุ้มครองพอ|ทุนประกัน|(วางแผน|เก็บเงิน|เงิน|ออม|กองทุน|ประกัน)[^\\n]{0,20}เกษียณ|เกษียณ[^\\n]{0,20}(เงิน|ออม|กองทุน|ประกัน|พอไหม|ใช้กี่)|\\bannuity\\b|(health|life) insurance|\\bretirement (plan|planning|savings?|funds?)\\b", "skills": ["retirement-and-insurance"] },
     { "pattern": "หายขาด|เห็นผล\\s*100|การันตีผล|ได้ผล\\s*100|(ผอม|ขาว|หาย|ปลอดภัย)\\s*100\\s*%|100\\s*%\\s*(ปลอดภัย|หายขาด|ได้ผล)|ที่หนึ่งในไทย|อันดับ\\s*1\\s*ของไทย|\\bguaranteed (results?|cure)\\b|เลขที่?\\s*อย\\.", "skills": ["copy-claims-check"] },
     { "pattern": "จุดตัดขาดทุน|ตัดขาดทุน|stop[- ]?loss|ขนาดไม้|ไซส์ไม้|lot ?size|position siz|เสี่ยงกี่ ?%|risk per trade", "skills": ["position-sizing"] },
-    { "pattern": "unit\\s*tests?|เขียน\\s*เทสต์|เทสต์\\s*ฟังก์ชัน|ทดสอบ\\s*ฟังก์ชัน|test\\s+this\\s+function", "skills": ["test-automation"] }
+    { "pattern": "unit\\s*tests?|เขียน\\s*เทส(ต์)?|ฟังก์ชันนี้[^\\n]{0,60}ให้\\s*(ทดสอบ|เทส(ต์)?)|(ทดสอบ|เทส(ต์)?)\\s*ฟังก์ชัน|test\\s+this\\s+function", "skills": ["test-automation"] }
   ],
   "_scored": "ให้คะแนนถ่วงน้ำหนักต่อ skill (ข้อ 47) · anyOf รวมน้ำหนักที่ตรง · allOf ต้องตรงครบ · noneOf ตรง = ไม่นับ · minScore ค่าเริ่ม 1 · on: prompt (ข้อความผู้ใช้) · file (path ไฟล์) · command (คำสั่ง Bash) · ปรับการ route ได้โดยไม่ต้องเขียน regex ก้อนใหญ่ · hook/lib/router.mjs",
   "scored": [
