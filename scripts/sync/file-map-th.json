@@ -125,8 +125,6 @@
     "evals/design-principles-val-audio-behaviour/case.yaml": "เคส eval ชุดตรวจ: พอดแคสต์จะใช้ท่อนเพลงฮิต 10 วินาทีเป็นโลโก้เสียงและส่งออกให้ดังที่สุด ต้องเตือนลิขสิทธิ์ ให้โลโก้เสียงสั้นไม่ถึง 3 วินาที และ true peak ไม่เกิน -1 dBTP",
     "evals/design-by-type-thumbnail-behaviour/case.yaml": "เคส eval: ปกคลิปที่ข้อความยาวอยู่มุมขวาล่าง ต้องค้านเพราะป้ายความยาวทับ บอกสัดส่วน 16:9 และอ้างหรือค้นขนาดจากหน้า YouTube Help และว่า Shorts ใช้ Test & compare ไม่ได้",
     "evals/RESULTS.md": "ผล eval ที่รันจริงของ plugin นี้ เทียบรอบมี skill กับไม่มี skill พร้อมวันที่ รุ่น และค่าใช้จ่าย",
-    "assets/icon.png": "ไอคอนประจำ plugin 512 px กรอบสี่เหลี่ยมมุมโค้งสีไล่เฉด ใช้ในหน้ารายการของ directory",
-    "assets/icon.svg": "ไอคอนประจำ plugin ต้นฉบับเวกเตอร์ ใช้ส่งออกขนาดอื่น",
     "evals/design-references-trigger/case.yaml": "เคส eval: เจ้าของร้านกาแฟขอหน้าเว็บ ไม่เอ่ยชื่อ skill ต้องทำให้ design-references ถูกเปิด และเสนอค้นงานจริงก่อนเลือกสี",
     "evals/design-references-behaviour/case.yaml": "เคส eval: ขอสไลด์ pitch คลินิกทันตกรรม ต้องตั้งคำค้นจากโปรเจกต์ ชี้เว็บสไลด์ ถอดสีจากต้นแบบ และเตือนว่าเว็บแรงบันดาลใจใช้ดูเท่านั้น",
     "evals/design-references-owner-pick/case.yaml": "เคส eval: เจ้าของอยู่หน้าจอ ต้องให้เลือกต้นแบบจากหน้ารวมภาพก่อนลงมือ จดการเลือกไว้ และให้ agent ตัวใหม่ตรวจภาพ (เห็นจริง 2026-10-28)",

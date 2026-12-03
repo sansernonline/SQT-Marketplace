@@ -1,5 +1,11 @@
 # Changelog — trading-finance
 
+## 0.31.2 — 2026-12-03
+
+ผู้ใช้สั่ง "ทำข้อ 1,2,3"
+
+- ลบไอคอนของ plugin (`assets/icon.png` และ `icon.svg`) และบรรทัด `icon` ใน `plugin.json` เพราะเอกสาร manifest ของ Claude Code บอกว่าช่องนี้ใส่หรือไม่ใส่ก็ได้ และ Claude Code ไม่อ่าน ใช้แค่หน้า directory ของ Anthropic ซึ่ง plugin ชุดนี้ไม่ได้ส่งไป
+
 ## 0.31.1 — 2026-12-02
 
 - ตัวอย่าง `config.json` ของ superuser สาขานี้มีโมดูล `language_check` ตามแกน superuser 4.14.0

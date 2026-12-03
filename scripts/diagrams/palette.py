@@ -1,6 +1,6 @@
 """สีประจำ plugin + ไอคอน — นิยามที่เดียว ใช้ร่วมใน kit/ · v2/ · compare/ · flow/build_flow.py
 
-ไอคอนอ่านจาก plugins/<plugin>/assets/icon.svg (ไอคอนประจำ plugin ตัวจริง) · สีประจำ plugin คือสีกลางของกรอบไอคอน
+ไอคอนอ่านจาก scripts/diagrams/icons/<plugin>.svg (ย้ายมาจาก plugins/<plugin>/assets/ เมื่อ 2026-12-03 เพราะ plugin เลิกมีไอคอน Claude Code ไม่อ่านช่อง icon) · สีประจำ plugin คือสีกลางของกรอบไอคอน
 เข้มขึ้นจนไอคอนขาวบนพื้นสีได้ ≥ 3.4:1 · plugin ที่ยุบไปแล้ว (ข้อมูลเก่ายังอ้างชื่อ) ใช้ของ plugin ที่รับไป
 """
 import base64
@@ -14,7 +14,7 @@ MERGED = {"career": "personal-life", "health-wellness": "personal-life", "home-f
 
 
 def _icon(plugin):
-    with open(os.path.join(ROOT, "plugins", MERGED.get(plugin, plugin), "assets", "icon.svg"), encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(__file__), "icons", f"{MERGED.get(plugin, plugin)}.svg"), encoding="utf-8") as f:
         return f.read()
 
 
