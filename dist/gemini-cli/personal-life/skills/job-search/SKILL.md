@@ -30,4 +30,4 @@ LinkedIn profile work is in `references/linkedin.md`. Question lists and templat
 - Never inflate the current salary. HR may ask for a payslip or a 50 ทวิ form.
 - Never suggest a fake offer to get a counter-offer.
 - Say once that this is general information, not professional advice. For tax, ask an accountant (นักบัญชี). For a contract dispute, ask a labour lawyer.
-- A whole job search with several steps → playbook `superuser/references/playbook-job-application.md`, `playbook-interview.md` or `playbook-offer-negotiation.md`, whichever fits.
+- A whole job search with several steps → playbook `playbooks/playbook-job-application.md`, `playbook-interview.md` or `playbook-offer-negotiation.md`, whichever fits.

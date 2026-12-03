@@ -53,7 +53,7 @@ Part rules: every task end has a status table in the central file and the reply,
 - **Small**: 1 piece · code total < 200 lines → the lead does it alone, no playbook
 - **Medium**: 2–8 independent pieces · code total ≥ 200 lines → the best-fit playbook
 - **Large or unclear**: over 8 pieces · a wrong pick is costly → `brainstormer` → [`brief-template`](references/brief-template.md) → playbook
-- **XL**: several days, other people involved → [`team-project`](references/playbook-team-project.md)
+- **XL**: several days, other people involved → [`team-project`](../../playbooks/playbook-team-project.md)
 - Unsure → go one size up
 
 **Budget**: if the user gives none, use `สมดุล` (balanced) · **Expect**: 1 line in "การตัดสินใจ" before dispatch, `คาด: size · workers · review rounds · level`, then compare at the end · The 7 playbooks and the budget table are in `sizing`
@@ -166,38 +166,38 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 
 | playbook | use when |
 |---|---|
-| [`new-product`](references/playbook-new-product.md) | A new product to list on one or more platforms |
-| [`pricing-check`](references/playbook-pricing-check.md) | Selling but no profit left · fees changed · planning a price promotion |
-| [`stock-sync`](references/playbook-stock-sync.md) | Same stock sold on several platforms and oversold · counts do not match |
-| [`customer-issue`](references/playbook-customer-issue.md) | A customer asks or complains · parcel late, wrong or damaged · refund request · 1–3 star review |
-| [`live-session`](references/playbook-live-session.md) | Going live on TikTok Shop · Shopee Live · Lazada Live · Facebook Live |
+| [`new-product`](../../playbooks/playbook-new-product.md) | A new product to list on one or more platforms |
+| [`pricing-check`](../../playbooks/playbook-pricing-check.md) | Selling but no profit left · fees changed · planning a price promotion |
+| [`stock-sync`](../../playbooks/playbook-stock-sync.md) | Same stock sold on several platforms and oversold · counts do not match |
+| [`customer-issue`](../../playbooks/playbook-customer-issue.md) | A customer asks or complains · parcel late, wrong or damaged · refund request · 1–3 star review |
+| [`live-session`](../../playbooks/playbook-live-session.md) | Going live on TikTok Shop · Shopee Live · Lazada Live · Facebook Live |
 
 **Buying side**
 
 | playbook | use when |
 |---|---|
-| [`buy-decision`](references/playbook-buy-decision.md) | About to buy an appliance, phone, car, course or high-priced service · torn between several options |
-| [`complaint`](references/playbook-complaint.md) | The shop will not fix, ship or keep its promise · bad service and you want to complain · want money back — change of mind after a direct sale · wrong, fake or broken item · paid but got nothing · unknown or duplicate card charge |
-| [`warranty-claim`](references/playbook-warranty-claim.md) | Just bought something with a warranty · want receipts kept in order · item broke and you want to know if it is still covered |
+| [`buy-decision`](../../playbooks/playbook-buy-decision.md) | About to buy an appliance, phone, car, course or high-priced service · torn between several options |
+| [`complaint`](../../playbooks/playbook-complaint.md) | The shop will not fix, ship or keep its promise · bad service and you want to complain · want money back — change of mind after a direct sale · wrong, fake or broken item · paid but got nothing · unknown or duplicate card charge |
+| [`warranty-claim`](../../playbooks/playbook-warranty-claim.md) | Just bought something with a warranty · want receipts kept in order · item broke and you want to know if it is still covered |
 
 **Back-office work**
 
 | playbook | use when |
 |---|---|
-| [`business-launch`](references/playbook-business-launch.md) | Starting a new business or online shop · choose the form, register, set up tax, books and PDPA, then list the first product |
-| [`monthly-close`](references/playbook-monthly-close.md) | Run monthly payroll · file withholding tax, VAT and social security |
-| [`year-end`](references/playbook-year-end.md) | After the accounting year ends · issue withholding tax certificates and ภ.ง.ด.1ก (annual withholding tax summary, PND 1 Kor) for staff |
-| [`business-doc`](references/playbook-business-doc.md) | Quotation, invoice, receipt, ใบกำกับภาษี (tax invoice) · หนังสือราชการ (official letter) · contract · leave form |
-| [`pdpa-setup`](references/playbook-pdpa-setup.md) | Starting PDPA · building a consent form · a data-subject request arrives · data breach |
-| [`line-oa`](references/playbook-line-oa.md) | Create a LINE OA · enable Messaging API · build a chatbot · rich menu · broadcast |
+| [`business-launch`](../../playbooks/playbook-business-launch.md) | Starting a new business or online shop · choose the form, register, set up tax, books and PDPA, then list the first product |
+| [`monthly-close`](../../playbooks/playbook-monthly-close.md) | Run monthly payroll · file withholding tax, VAT and social security |
+| [`year-end`](../../playbooks/playbook-year-end.md) | After the accounting year ends · issue withholding tax certificates and ภ.ง.ด.1ก (annual withholding tax summary, PND 1 Kor) for staff |
+| [`business-doc`](../../playbooks/playbook-business-doc.md) | Quotation, invoice, receipt, ใบกำกับภาษี (tax invoice) · หนังสือราชการ (official letter) · contract · leave form |
+| [`pdpa-setup`](../../playbooks/playbook-pdpa-setup.md) | Starting PDPA · building a consent form · a data-subject request arrives · data breach |
+| [`line-oa`](../../playbooks/playbook-line-oa.md) | Create a LINE OA · enable Messaging API · build a chatbot · rich menu · broadcast |
 
 **Shared by all sides**
 
 | playbook | use when |
 |---|---|
-| [`review`](references/playbook-review.md) | Check online-selling or back-office work before sending or going live — your own work or the user's |
-| [`unattended-run`](references/playbook-unattended-run.md) | Long or multi-step work while the user is away — "finish it, I'll check later" · "don't ask" |
-| [`learn-from-session`](references/playbook-learn-from-session.md) | User says "รวมบทเรียน" · "reflect" · the same team error keeps recurring |
+| [`review`](../../playbooks/playbook-review.md) | Check online-selling or back-office work before sending or going live — your own work or the user's |
+| [`unattended-run`](../../playbooks/playbook-unattended-run.md) | Long or multi-step work while the user is away — "finish it, I'll check later" · "don't ask" |
+| [`learn-from-session`](../../playbooks/playbook-learn-from-session.md) | User says "รวมบทเรียน" · "reflect" · the same team error keeps recurring |
 
 ---
 
@@ -579,50 +579,6 @@ How to run each pattern, its cost and its traps are in `handoff/agent-patterns`.
 | **Reranker** | dozens of search terms → score by match to the product · popularity → put the top 5 in the product title · 20–30 product reviews → score credibility → read the top 3–5 in full · several tax-rate sources → score by officialness and recency → use the top 3 |
 
 
-## reference: lead-playbook.md
-
-# The lead learns about itself — `~/.claude/superuser/LEAD-PLAYBOOK.md`
-
-This file is identical in every plugin. The original lives in plugin `superuser`. It is a core file (not turned off by config).
-
-`IMPROVEMENTS.md` and the learning round look at where the **team** went wrong. This file looks at where the **lead** decided wrong: sized wrong · gave work to the wrong worker · set the model tier too high or too low · split pieces too small or too large · set too few check rounds.
-
-## The 3-step loop
-
-1. **Predict before handing out work** (section 2 of `superuser`): 1 line in the "การตัดสินใจ" (decisions) table of `CONTEXT.md` (no context file → at the end of the answer):
-   `คาด: ขนาด กลาง · ลูกทีม 3 · รอบตรวจ 2 · ระดับ กลาง`
-2. **Compare when closing the job** (section 7): 1 line under **ผล**: `คาด ลูกทีม 3 · รอบ 2 → จริง ลูกทีม 5 · รอบ 3`
-3. **Record when a condition is met**: a difference of more than 2 times in any one field, or the same kind of difference for the 2nd time (for example a medium document job again used more check rounds than predicted) → add or fix 1 row in this file. If no condition is met, do not record.
-
-## When to use it
-
-- Before sizing any new job, open this file if it exists (≤ 40 rows, quick to read). If you find a row matching the job → use the value in the "ทำแบบนี้แทน" (do this instead) column, and note in the "คาด" line which row you used.
-- A row whose prediction was right 3 times in a row when used → set its "มั่นใจ" (confidence) column to `ใช้ได้` (works). A row that still missed 2 times when used → fix the row or delete it.
-
-## Template
-
-```markdown
-# LEAD-PLAYBOOK — บทเรียนการตัดสินใจของหัวหน้า
-
-ไม่เกิน 40 แถว · เก่าสุดที่ `ใช้ได้` แล้วเกิน 10 แถว → รวมเป็นกฎสั้นในหัวข้อ "กฎที่ตกผลึก"
-
-| วันที่ | งานแบบไหน | คาด | จริง | ทำแบบนี้แทน | มั่นใจ |
-|---|---|---|---|---|---|
-| 2026-10-22 | เอกสารกลาง 5–8 หน้า มี 3 แหล่งขึ้นไป | ลูกทีม 2 · รอบ 1 | ลูกทีม 2 · รอบ 3 | ให้ผู้ตรวจรอบแรกตรวจแหล่งก่อนตรวจภาษา · คาดรอบ 2 | ลอง |
-
-## กฎที่ตกผลึก
-- งานที่มีตัวเลขจากหลายแหล่ง → ตรวจแหล่งก่อน ตรวจภาษาทีหลัง
-```
-
-The "มั่นใจ" column uses 2 words: `ลอง` (trying) · `ใช้ได้` (works).
-
-## Do not
-
-- Do not record customer names, money figures, or secret values (the file lives outside the project).
-- Do not record worker lessons (they go to `TEAM.md` or `IMPROVEMENTS.md`).
-- Do not edit a skill or playbook from this file itself. When the user says "รวมบทเรียน" (merge the lessons) → the playbook `learn-from-session` reads this file too, then proposes moving the "กฎที่ตกผลึก" (crystallised rules) into section 2 of `superuser`.
-
-
 ## reference: learning-loop.md
 
 # Learning round and central queue — details
@@ -657,7 +613,7 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
    | User chooses | "ควรรวมไหม" (should merge?) field in the central queue | What follows |
    |---|---|---|
-   | `รับ + ทำเลย` (accept + do now) | `ควรรวม (<place>)` (should merge) | The lead opens the playbook [`learn-from-session`](playbook-learn-from-session.md) in that round for this item only, without waiting for the user to say "รวมบทเรียน" |
+   | `รับ + ทำเลย` (accept + do now) | `ควรรวม (<place>)` (should merge) | The lead opens the playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md) in that round for this item only, without waiting for the user to say "รวมบทเรียน" |
    | `รับ · เพิ่มใน <place>` (accept) | `ควรรวม (<place>)` | The change goes where the chosen choice says · the user can order it right away, or wait for the next "รวมบทเรียน" · at session start the hook reports how many accepted items are waiting to be merged |
    | `ไม่รับ` (decline) | `ไม่รวม (<the user's reason>)` (do not merge) | Do not propose this again unless there is new evidence · if it is an idea to remember permanently, write 1 file in `out-of-scope/` (template `OUT-OF-SCOPE.md`) · before proposing a new item, match it by idea against the files in that folder first; if found → give the earlier decision instead of proposing again |
    | Free text (the user's own wording) | `ควรรวม (<the user's text>)`, with any pipe character in the text written as `/` so the table row stays intact (the hook counts every value that starts with `ควรรวม`) | The user's text replaces the proposal: change, add or move what they say, nothing more · if the text says "ทำเลย" (do now), handle it like `รับ + ทำเลย` · if the text turns the item down, record `ไม่รวม (<the user's text>)` and handle it like `ไม่รับ` · if it is unclear which item it answers, apply it to the item number it names |
@@ -665,8 +621,8 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
    **Timing.** When sending the answer, record every item in the central queue as `ใหม่` first. Whenever the user answers (this round or the next), the lead edits the existing row per the table. If you can ask with a choice tool before sending the answer, you can record the real value straight away.
 
-   Anything new must get `รับ` before it is created: a new playbook → [`playbook-template`](playbook-template.md) · a new skill or agent → the plugin's skill-writing playbook (if any), otherwise copy the structure from an existing skill or agent in the same branch · a user rule → 1 line in `~/.claude/superuser-style.md`, which works from every project.
-5. **Edit the real files.** The user says "รวมบทเรียน" or "reflect" → playbook [`learn-from-session`](playbook-learn-from-session.md). If the user does not say so, the notes wait, and nobody edits a skill.
+   Anything new must get `รับ` before it is created: a new playbook → [`playbook-template`](../../../playbooks/playbook-template.md) · a new skill or agent → the plugin's skill-writing playbook (if any), otherwise copy the structure from an existing skill or agent in the same branch · a user rule → 1 line in `~/.claude/superuser-style.md`, which works from every project.
+5. **Edit the real files.** The user says "รวมบทเรียน" or "reflect" → playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md). If the user does not say so, the notes wait, and nobody edits a skill.
 
 ## The machine's central queue — `~/.claude/superuser/IMPROVEMENTS.md`
 
@@ -685,515 +641,11 @@ The column template and the values used in each field live in one place, the [qu
 - **Lessons live at the point of use.** The queue is only a holding place. A merged lesson must end up in a skill, a checker, or a playbook that gets opened during the work, not in a list someone must go and search.
 
 
-## reference: playbook-business-doc.md
-
-# playbook · business-doc — Thai business documents
-
-Use when: a quotation · invoice · receipt · tax invoice · official letter · contract · leave request · registration papers for a new business
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`thai-paperwork.md`](../../shop-principles/references/thai-paperwork.md) · for a new business [`business-setup.md`](../../shop-principles/references/business-setup.md)
-Main skills: `thai-business-docs` · `thai-tax` part `thai-business-setup` (registration papers) · `thai-tax` · `thai-employment` · agent `thai-doc-writer`
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the paperwork principle file first. Then pick the document type that fits the event, per `thai-business-docs` (quote · billing · payment received · tax invoice). For a new business's registration papers, follow `thai-tax` part `thai-business-setup` · ใคร: หัวหน้าทีม
-2. Collect the parties' details and line items from real sources · put the tax ID and address exactly as the user gave them · ใคร: หัวหน้าทีม
-3. Draft in the skill's format — a tax invoice has every field the law requires · an official letter follows the correspondence regulations · a contract follows the contract-clause checklist · ใคร: `thai-doc-writer` ตัวใหม่
-4. Calculate VAT, withholding tax, and the total in Thai words using the formulas · ใคร: `thai-doc-writer` ตัวใหม่
-5. Check (ตรวจ) — mandatory fields are complete · figures and words match · contract clauses that need a lawyer are flagged · the document follows the principle file · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The document is ready to send, the mandatory fields are complete, the totals match, and every point that needs an expert is flagged.
-
-
-## reference: playbook-business-launch.md
-
-# playbook · business-launch — open a new shop, from registration to the first listing
-
-Use when: starting a new business or a new online shop · choosing individual, partnership or company · "ต้องจดทะเบียนอะไรก่อนขาย" · setting up books, tax and PDPA before the first sale
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`business-setup.md`](../../shop-principles/references/business-setup.md) · [`thai-paperwork.md`](../../shop-principles/references/thai-paperwork.md)
-Main skills: `thai-tax` part `thai-business-setup` · `thai-tax` · `shop-books` · `pdpa-workflow` · `sales-copy` · agents `tax-helper` · `compliance-helper` · `shop-manager`
-
-The order matters: the business form decides where to register, registration decides the name on the bank account and the shop, and the books must start on the registration date. Every fee, threshold and deadline comes from the skill named in the step, which holds the source and check date; this playbook adds no number of its own.
-
-## ขั้นตอน · Steps (copy into the todo exactly)
-
-1. Open `business-setup.md` first. Then collect the facts: what will be sold, on which platforms, expected revenue and profit per year, how many owners and how much each puts in, whether any owner or director is a foreigner, and whether staff will be hired. Mark any missing item `(รอยืนยัน)` · ใคร: หัวหน้าทีม
-2. Choose the business form and compare income tax for individual vs juristic person with `thai-tax` part `thai-business-setup` (`references/business-forms.md`, `references/income-tax-compare.md`). If a case in its "when to ask an accountant or lawyer" list applies (foreign owner, large capital, high profit), stop and say so · ใคร: `tax-helper` ตัวใหม่
-3. Prepare registration with `thai-business-setup` `references/registration.md`: commercial registration (ทะเบียนพาณิชย์) for an individual, or DBD Biz Regist for a partnership or company (online only from 1 Nov 2026 per that file). Check the fee in the system before paying. The filing itself goes under รออนุมัติ · ใคร: `tax-helper` ตัวใหม่
-4. After the registration number exists: list the checklist from `thai-business-setup` section 4 (bank account in the business name · bookkeeping start date · VAT threshold check · first-hire duties) and build the tax calendar with `thai-tax` (`references/seller-tax-basics.md`, `references/tax-vat-th.md`). Platforms report seller income to the Revenue Department (`thai-tax` `references/reporting-and-records.md`), so the books must match platform payouts from day 1 · ใคร: `tax-helper` ตัวใหม่
-5. Set up the books with `shop-books` (`references/sme-bookkeeping.md`, `references/bookkeeping-sheet.md`): separate shop and personal money, a payout-to-bank match for each platform, and where receipts are kept · ใคร: `tax-helper` ตัวใหม่
-6. Set up PDPA basics before collecting any customer or staff data: privacy notice, consent where needed, and the record of processing, with `pdpa-workflow` (full run → playbook `pdpa-setup`) · ใคร: `compliance-helper` ตัวใหม่
-7. Open the platform shops in the registered name and list the first product through playbook `new-product` (price after fees, restricted-product check, SKU in the master stock sheet). Opening the shop account and publishing go under รออนุมัติ · ใคร: `shop-manager` ตัวใหม่
-8. Check (ตรวจ): the form and the registration match the facts from step 1 · every fee, threshold and deadline cites the skill file it came from, with its check date · the bank account, the shop accounts and the books carry the same registered name · PDPA documents exist before the first order · nothing that files, pays or publishes was done without approval · ใคร: `reviewer` ตัวใหม่
-
-## รออนุมัติ (awaiting approval)
-
-Submitting a registration · paying a fee · registering for VAT · opening a bank account · opening a shop account · publishing a listing. The agent prepares the data and drafts; the owner does these.
-
-## Done when
-
-The owner has a chosen form with the reason · a registration pack ready to submit (or the registration number) · a tax calendar for the first 12 months · a books sheet that starts on the registration date · a PDPA document set · a first listing waiting under รออนุมัติ. Every value marked (รอยืนยัน) is listed in the report.
-
-## Sources
-
-- [Department of Business Development (กรมพัฒนาธุรกิจการค้า)](https://www.dbd.go.th) · viewed 2026-11-29 (home page; the registration rules and fees are cited with their own dates in `thai-tax/parts/thai-business-setup/references/sources.md`)
-
-
-## reference: playbook-buy-decision.md
-
-# playbook · buy-decision — deciding on a big purchase
-
-Use when: buying an appliance, phone, car, course, or high-priced service · torn between several options
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`buying.md`](../../shop-principles/references/buying.md)
-Main skills: `buyer-help`
-
-## ขั้นตอน (Steps — copy into the todo exactly)
-
-1. Open `buying.md` first. Then gather the needs — what it is for, the budget, what it must have, what it must not have. For any item you do not know, put `(รอยืนยัน)` (to be confirmed) and do not guess a value · ใคร: หัวหน้าทีม
-2. Shortlist 2–4 options, then take the specs and prices from the maker's website or an official shop, with the date viewed · ใคร: `consumer-advocate` ตัวใหม่
-3. Build a weighted decision table and work out the total cost over the useful life (price · electricity · repairs · consumables) · ใคร: `consumer-advocate` ตัวใหม่
-4. Check (ตรวจ) the reviews with the fake-review criteria in `buyer-help`. Drop reviews that fail, and say how many were dropped and why · ใคร: `consumer-advocate` ตัวใหม่ picks the reviews · `reviewer` ตัวใหม่ checks that the picking follows the criteria
-5. Compare the warranty terms and claim channels with `buyer-help` · ใคร: `consumer-advocate` ตัวใหม่
-6. Recommend 1 option with the reason, and 1 backup. Placing the order goes under "รออนุมัติ" (awaiting approval) · ใคร: หัวหน้าทีม · `reviewer` ตัวใหม่ checks the whole set against `buying.md` before it reaches the user (placing the order: ผู้ใช้)
-
-## Done when
-
-There is a decision table that has been recalculated, every price has a source and a date, and there is 1 recommended option with the reason.
-
-
-## reference: playbook-complaint.md
-
-# playbook · complaint — complain up the ladder, or ask for money back
-
-Use when: two variants. **complaint** (the shop does not fix the problem, does not ship, or does not do what it promised · bad service and the user wants to complain) · **refund** (wanting money back — changed mind after a direct-sale purchase · wrong, fake or broken goods · paid but never received · an unknown or duplicate card charge)
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`customer-care.md`](../../shop-principles/references/customer-care.md) · [`buying.md`](../../shop-principles/references/buying.md) (open both principle files for refund; `customer-care.md` is enough for complaint)
-Main skill: `buyer-help` (the complaint letter is in `references/complaint-letter.md` · the refund request is in `references/refund-request.md`)
-
-## ขั้นตอน (Steps — copy into the todo exactly; pick the bullet of the variant in use, skip the rest)
-
-1. Open the principle files first, then gather the evidence (complaint) or classify the case (refund) · ใคร: หัวหน้าทีม for complaint · `consumer-advocate` ตัวใหม่ for refund
-   - complaint: put the events in a timeline with dates, and make an evidence list. If a piece is missing, tell the user what to collect.
-   - refund: classify the case following `buyer-help` and count the deadline of each route's right, then take the route closest to its deadline first.
-2. State what is wanted (complaint) or gather the evidence (refund) · ใคร: หัวหน้าทีม
-   - complaint: state clearly what is wanted — repair · replacement · refund · apology · compensation. Use the answer given at the start. If there is none, choose according to the damage and mark it `(รอยืนยัน)` (to be confirmed).
-   - refund: gather the payment evidence and the condition of the goods.
-3. Choose the route · ใคร: `consumer-advocate` ตัวใหม่ for complaint · หัวหน้าทีม for refund
-   - complaint: lay out the ladder following `buyer-help` (`references/complaint-letter.md`) — shop → platform → the agency that takes complaints → consumer court. Check the channel and time limit of each rung on official websites.
-   - refund: choose the route — ask the shop · open a dispute with the platform · ask the bank to reject the charge · complain. Write the reason in the "การตัดสินใจ" (decisions) table.
-4. Draft the first message · ใคร: `consumer-advocate` ตัวใหม่
-   - complaint: draft the letter or message for the first rung in polite, clear Thai, with a reply deadline.
-   - refund: draft the request, forms and messages needed, with click-by-click steps in the platform's or bank's app.
-5. Prepare the next rungs (complaint only; refund skips this step) · ใคร: `consumer-advocate` ตัวใหม่
-   - complaint: prepare drafts for the next rungs in advance, with the condition for when to move up a rung.
-6. Check (ตรวจ) the drafts against the evidence and the principle files · ใคร: `reviewer` ตัวใหม่
-   - complaint: every claim points to evidence, the dates match the timeline, there are no threatening or defamatory words, and the letter follows `customer-care.md`.
-   - refund: the amount, dates and order number match the evidence, and the request follows both principle files.
-
-**Approval gate.** The team only drafts. Sending a letter or message, opening a dispute with a platform, asking a bank to reject a charge, and approving any refund or return all go under "รออนุมัติ" (awaiting approval) for the user to do. No money moves without that approval.
-
-## Done when
-
-| variant | done when |
-|---|---|
-| complaint | The timeline, the evidence list and the drafts for every rung are ready to send. The actual sending goes under "รออนุมัติ". |
-| refund | The request is ready to send before the deadline, with a backup plan if it is rejected. The actual sending goes under "รออนุมัติ". |
-
-
-## reference: playbook-customer-issue.md
-
-# playbook · customer-issue — customer cases, returns, and bad reviews
-
-Use when: a customer asks or complains · an item is late, wrong, or broken · a refund request · a 1–3 star review
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`customer-care.md`](../../shop-principles/references/customer-care.md)
-Main skills: `customer-care` · agent `customer-chat`
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open `customer-care.md` first. Then read the chat or review and the real order data — parcel status, dates, shop policy · ใคร: หัวหน้าทีม
-2. Classify the case, then choose the route per `customer-care`: reply · exchange · refund · dispute with the platform · ใคร: `customer-chat` ตัวใหม่
-3. Draft a polite Thai reply in the shop's tone of voice, within platform policy · ใคร: `customer-chat` ตัวใหม่
-4. For a public review, draft a reply that does not argue and does not reveal customer data · ใคร: `customer-chat` ตัวใหม่
-5. Check (ตรวจ) that the reply promises nothing the shop cannot do, that the facts match the order, and that the reply follows `customer-care.md` · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The draft reply and the chosen route are ready to send, with sending and refunds listed under "รออนุมัติ" (awaiting approval).
-
-
-## reference: playbook-learn-from-session.md
-
-# playbook · learn-from-session — make the team better every round
-
-Use when: the user says "รวมบทเรียน" (merge the lessons) or "reflect", and only then. If the user corrects the team on the same issue for the second time, or `.claude/superuser/learn/` has more than 5 notes waiting, tell the user in the report that they should say "รวมบทเรียน", but do not start it yourself.
-Principle: making the same mistake several times means fixing the team's tools (skill · playbook · checks), not just telling an agent to be careful.
-This file is identical in every plugin. The original lives in plugin `superuser`.
-
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. **Gather**, in this order · ใคร: หัวหน้าทีม
-   - The central queue `~/.claude/superuser/IMPROVEMENTS.md` and `IMPROVEMENTS.md`: rows where "รวมแล้ว" (merged) = `ยัง` (not yet) and "ควรรวมไหม" (should merge?) ≠ `ไม่รวม` (do not merge), sorted by "ครั้ง" (times) high to low, then open the evidence under "ที่มา" (source). For a central-queue row (this column exists only in the central queue) that is merged and has reached its "ตรวจวันที่" (check date), look at the log and fill "ผลหลังรวม" (result after merge). It happened again 2 times → that row comes back as this round's job: make it a checker or roll the fix back.
-   - `.claude/superuser/learn/*.md` of the open projects: the "ควรปรับทีม" (team should change) table (older notes: "ควรปรับ skill"). Merge rows about the same issue into one row and count the times.
-2. **Classify**, ใคร: หัวหน้าทีม
-   - **Count the mistake types first.** Tag every row `ไม่ได้เปิด skill` (did not open the skill) · `เปิดแต่ไม่ทำตาม` (opened but did not follow) · `ไม่มีกฎ` (no rule) (definitions in the agent `learning-reviewer`), then count. Mostly `ไม่ได้เปิด` → this round's job is to fix how skills are signalled (`triggers.md` · `hooks/skill-router.json`), not to write more text in the skill.
-   - **A skill that has absorbed 3 merged lessons but mistakes did not drop.** Stop adding text. Propose one of: a checker, a paired example (before → after), or rolling the fix back.
-   - **A repeated mistake** (found 2 or more times · `correction: true` in the log for the same issue): make it a checker, do not write more warnings (`learn-loop/repeated-mistakes-to-checks` if present, otherwise a check script or an item in the pre-send checklist).
-   - **A method that worked, or a skill that says something wrong:** fix the paragraph in SKILL.md (`learn-loop/session-lessons-to-skills` if present).
-   - **A playbook assembled on the spot and reused 2 or more times:** propose it as a permanent playbook per [`playbook-template`](playbook-template.md).
-   - **Fixing an agent or playbook:** fix the matching paragraph · a playbook must still pass `validate-marketplace.mjs`.
-   - **A user rule:** 1 line in `~/.claude/superuser-style.md`, which works from every project.
-   - **Cut:** delete lines a checker already catches, or that duplicate another file.
-   - **A new skill or agent:** only for rows the user has `รับ` (accepted) and that cannot be fixed by changing the existing one · a new agent needs a reason about context, tools, or model, otherwise make it a skill.
-3. **Drop one-off events.** Once is not yet a lesson · ใคร: หัวหน้าทีม
-4. **Every lesson must end as a concrete fix:** a checker · a script · a corrected paragraph. If the existing thing can be fixed, do not create a new one. If a new item contradicts an old one, fix the old one, do not append · ใคร: หัวหน้าทีม
-5. **Propose to the user.** A table: type · where · old → new · evidence · times · expected · check date. Ask them to answer item by item `รับ` (accept) · `ไม่รับ` (decline) · `ไว้ทีหลัง` (later). Items not yet `รับ` go under "รออนุมัติ" and the files are not edited yet · ใคร: หัวหน้าทีม
-6. **Fix only items that are `รับ`** (answered, or `ควรรวม` (should merge) in the queue), one paragraph at a time, never rewriting the whole file. A new checker must be run against the original event to show that it **fails before the fix and passes after**, then keep that event as a test case (a self-test or the script's test). Shared things are fixed in plugin `superuser`, then run `node scripts/sync/sync-superuser.mjs` and `validate-marketplace.mjs` (single-plugin install: propose old → new for the user to fix in the SQT-Marketplace repo) · ใคร: หัวหน้าทีม fixes · `reviewer` ตัวใหม่ checks against the evidence
-7. **Close the list.** Move handled notes to `.claude/superuser/learn/done/`, then in `IMPROVEMENTS.md` and the central queue set the "ควรรวมไหม" field to `ควรรวม` or `ไม่รวม (<reason>)` and the "รวมแล้ว" field to `แล้ว <date> (<file>)` (done <date> (<file>)), only for rows where files were really fixed · ใคร: หัวหน้าทีม
-
-## Done when
-
-Every lesson can point to the file it went into · a repeated mistake has a checker proven to catch the real case · the "ควรรวมไหม" and "รวมแล้ว" fields in the central queue match what was actually done
-
-
-## reference: playbook-line-oa.md
-
-# playbook · line-oa — setting up and running a LINE Official Account
-
-Use when: creating a LINE OA · turning on the Messaging API · building a chatbot · rich menu · broadcast
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`line-oa.md`](../../shop-principles/references/line-oa.md)
-Main skills: `line-oa` · `graphic-design:line-design` (if installed) · agent `line-admin`
-
-## ขั้นตอน (Steps — copy into the todo exactly)
-
-1. Open `line-oa.md` first. Then check the account's plan and message quota on LINE's official pages · ใคร: `line-admin` ตัวใหม่
-2. Set up the channel and webhook following `line-oa` — verify the X-Line-Signature signature, and keep secrets in a config file that the user fills in personally · ใคร: `line-admin` ตัวใหม่ (the user fills in the secrets personally)
-3. Chatbot — group real customer questions by intent, then answer from the knowledge base. If unsure, hand over to staff, and never invent prices or stock · ใคร: `line-admin` ตัวใหม่
-4. Rich menu — build the image size and tap areas following `graphic-design:line-design` (not installed → use the sizes from LINE's official documents and tag them `ยังไม่ได้ตรวจ` (not yet checked)) · ใคร: `line-admin` ตัวใหม่
-5. Broadcast — calculate the quota before sending. The actual send must wait for approval · ใคร: `line-admin` ตัวใหม่ calculates the quota, then ผู้ใช้อนุมัติ the actual send (the user approves)
-6. Test (ทดสอบ) with an echo or a test message to a test account · ใคร: `line-admin` ตัวใหม่ sends to the test account · `reviewer` ตัวใหม่ checks the result against the log, the quota calculation and `line-oa.md`
-
-## Done when
-
-The test message really passed, no secret is in code or chat, and the quota has been calculated.
-
-
-## reference: playbook-live-session.md
-
-# playbook · live-session — prepare a live sales stream
-
-Use when: going live on TikTok Shop · Shopee Live · Lazada Live · Facebook Live
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`selling.md`](../../shop-principles/references/selling.md)
-Main skills: `sales-copy` · agent `live-seller`
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open `selling.md` first. Then choose the products and deals for the live, and check that stock and prices still leave a profit · ใคร: `shop-manager` ตัวใหม่
-2. Make a minute-by-minute run sheet per `sales-copy` — opening hook · product order · flash deal timing · closing lines · ใคร: `live-seller` ตัวใหม่
-3. Make the back-office checklist — who answers chat, which stock is locked, product links · ใคร: `live-seller` ตัวใหม่
-4. Check (ตรวจ) every spoken line against the list of banned advertising words and against `selling.md`, and check the checklist against real stock · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The run sheet and checklist are ready to use, and every line has passed the banned-word check.
-
-
-## reference: playbook-monthly-close.md
-
-# playbook · monthly-close — month-end close — payroll, tax, social security
-
-Use when: running the monthly payroll · filing withholding tax, value added tax and social security
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`shop-money.md`](../../shop-principles/references/shop-money.md) · [`thai-paperwork.md`](../../shop-principles/references/thai-paperwork.md)
-Main skills: `shop-books` · `thai-employment` · `thai-tax` · agent `tax-helper`
-
-## ขั้นตอน (Steps — copy into the todo exactly)
-
-1. Open both principle files first. Then collect the real data for the month — from the shop's books per `shop-books` (bank and PromptPay QR statements) and the payroll inputs: employee list, salary, overtime, attendance bonus, absence and leave deductions, provident fund. If the data is incomplete, put `(รอยืนยัน)` (to be confirmed) · ใคร: หัวหน้าทีม
-2. Check this year's rates and caps on official websites — the social security wage base and tax rates · ใคร: `tax-helper` ตัวใหม่
-3. Calculate gross → net per person with spreadsheet formulas following `thai-employment` (tax withheld by the annualised estimate) · ใคร: `tax-helper` ตัวใหม่
-4. Make the list of forms due this month with their due dates, following `thai-tax` and `thai-employment` · ใคร: `tax-helper` ตัวใหม่
-5. Prepare the filing files and click-by-click steps on the e-Filing system — the actual filing and payment must wait for approval · ใคร: `tax-helper` ตัวใหม่ prepares, then the user files and pays personally
-6. Check (ตรวจ) — the totals in the forms and filing files must match the payroll table, and recalculate 1 person by hand. Judge the close against both principle files · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-A payroll table that has been recalculated, and the filing set for every form of the month ready to file before the due date.
-
-
-## reference: playbook-new-product.md
-
-# playbook · new-product — list a new product with the full set
-
-Use when: a new product will be listed on 1 or more platforms
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`selling.md`](../../shop-principles/references/selling.md) · [`shop-money.md`](../../shop-principles/references/shop-money.md)
-Main skills: `sales-copy` · `pricing-and-costs` · `shop-operations`
-
-## ขั้นตอน · Steps (copy into the todo exactly)
-
-1. Open `selling.md` and `shop-money.md` first. Then collect the data — product, cost per unit, platforms, shop type, category, parcel weight and size, stock on hand, and the SKU this product already has on any other shop. Mark any missing item `(รอยืนยัน)` (awaiting confirmation) · ใคร: หัวหน้าทีม
-2. Work out the real shipping cost from the parcel size per `pricing-and-costs` (`references/shipping-compare.md`, volumetric weight) · ใคร: `shop-manager` ตัวใหม่
-3. Set the price per platform with the formula in `pricing-and-costs`, as a table, and tell the user to check the rates against Seller Centre · ใคร: `shop-manager` ตัวใหม่
-4. Write the product name, search keywords, description, and image checklist per platform, following `sales-copy` · ใคร: `shop-manager` ตัวใหม่
-5. Set the SKU and enter it in the master stock file per `shop-operations` (`references/multi-shop-stock.md`), with a reorder point. If the product already sells on another shop, reuse that SKU and set the quantity shown on each shop to at most available − buffer with `scripts/stock-calc.mjs`; an existing oversell problem → playbook `stock-sync` · ใคร: `shop-manager` ตัวใหม่
-6. Check (ตรวจ) the product may be sold online and has the needed อย. or มอก. number (`sales-copy` `references/restricted-products-check.md`), banned advertising words, the SKU, and image sizes for each platform (`campaign-set` in graphic-design, ถ้าติดตั้ง), judge the listing against `selling.md`, and recalculate the price and the shown stock against `shop-money.md` principles 1 and 4 (price covers every fee layer · shown stock ≤ available − buffer on every shop) · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The price table has been recalculated · every platform's listing has passed the banned-word check · the SKU is in the stock file and the quantity shown on each shop is ≤ available − buffer · the actual listing is under "รออนุมัติ" (awaiting approval).
-
-
-## reference: playbook-pdpa-setup.md
-
-# playbook · pdpa-setup — set up PDPA (Personal Data Protection Act) for an SME
-
-Use when: starting PDPA work · making a consent form · a data subject has made a request · data has leaked
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`thai-paperwork.md`](../../shop-principles/references/thai-paperwork.md)
-Main skills: `pdpa-workflow` · agent `compliance-helper`
-
-## ขั้นตอน · Steps (copy into the todo exactly)
-
-1. If data is leaking right now, run the breach-response steps in `pdpa-workflow` before anything else, and start the clock for notifying the authority · ใคร: หัวหน้าทีม (talk to the user at once)
-2. Open `thai-paperwork.md` first. Then list the personal data the company keeps — what, whose, why, the legal basis, and how long · ใคร: `compliance-helper` ตัวใหม่
-3. Draft the consent form, the privacy notice, and the record of processing activities · ใคร: `compliance-helper` ตัวใหม่
-4. Set out the steps for handling data subject requests, with deadlines · ใคร: `compliance-helper` ตัวใหม่
-5. Check (ตรวจ) — every activity has a legal basis, every point that needs a lawyer is flagged, and the documents follow `thai-paperwork.md` · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The PDPA document set is ready to use, and the steps for requests and breaches have clear deadlines.
-
-
-## reference: playbook-pricing-check.md
-
-# playbook · pricing-check — checking profit and repricing
-
-Use when: selling without profit left · fees changed · about to run a discount promotion
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`shop-money.md`](../../shop-principles/references/shop-money.md)
-Main skills: `pricing-and-costs` · `shop-books` · `thai-tax`
-
-## ขั้นตอน (Steps — copy into the todo exactly)
-
-1. Open `shop-money.md` first. Then pull the current cost and selling price of every SKU involved · ใคร: `shop-manager` ตัวใหม่
-2. Work out the real profit per item per platform after every fee, shipping and discounts, and check the cash that comes in per `shop-books` · ใคร: `shop-manager` ตัวใหม่
-3. Make the new price or the discount cap that still meets the target margin · ใคร: `shop-manager` ตัวใหม่
-4. If sales are near the VAT registration threshold, point to `thai-tax` · ใคร: หัวหน้าทีม
-5. Check (ตรวจ) by recalculating with the spreadsheet formulas. The numbers must match on every row, and the prices follow `shop-money.md` · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-A profit table per SKU per platform, and new prices that meet the target margin.
-
-
-## reference: playbook-review.md
-
-# playbook · review — checking online-selling and back-office work before it goes out
-
-Use when: checking work before sending or before real use · "please look for anything I got wrong" · the user did the work themselves and wants it checked
-Result: a verdict with a list of confirmed problems. **No automatic fixing**, and it is read-only work, so it does not create `CONTEXT.md`
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · the file of the kind of work checked (table in that SKILL.md; the checkers in step 4 judge against it)
-Main skills: sales side `sales-copy` · `pricing-and-costs` · `customer-care` · buying side `buyer-help` · back office `thai-employment` · `thai-tax` · `thai-business-docs` · `pdpa-workflow`
-
-## ขั้นตอน (Steps — copy into the todo exactly)
-
-1. Set the scope — the piece to check, and the source documents to compare against (cost · fees in Seller Centre · platform policy · stock file · evidence · timeline · shop or platform terms · rates from official websites · payroll table · official forms), and open the principle file of that kind of work · ใคร: หัวหน้าทีม
-<!-- superuser:begin review-steps -->
-2. Prepare the review package per [`review-lenses`](review-lenses.md) item 1: the intent of the work in 1 paragraph (who uses it, for what; if unsure, choose the interpretation with the least impact and do not stop to ask) · the diff as a file · the spec's conditions quoted exactly · the `head:` id · the author's reasoning kept separate in `author-notes.md`, with no opinion on pass or fail put in the prompt · ใคร: หัวหน้าทีม
-3. Choose lenses by the kind of work from [`review-lenses`](review-lenses.md) item 2 (every job has `spec` and `quality`), then follow the checklist of this playbook's main skill (none → a related skill) · ใคร: หัวหน้าทีม
-4. Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker "do not edit the work (you may write your own report in `_to_delete/`)" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)
-5. Confirm (ยืนยัน) item by item. Each finding goes to 1 confirmer per finding, who does not know who found it. The default is `FALSE_POSITIVE`; it becomes `ยืนยัน` (confirmed) only with evidence and confidence of at least 80, per item 3 of `review-lenses` · ใคร: `reviewer` ตัวใหม่ (read-only)
-6. Split into 3 groups: สูง · กลาง · ต่ำ (high · medium · low, as defined in `reviewer`). Items that cannot be confirmed get `ยังไม่ได้ตรวจ`. Record every item you dismiss in `ledger.md` with a reason from the list (`false_positive` · `intentional` · `deferred` · `rejected` · `มีมาก่อน` (pre-existing)), then read the file back and count so it matches the number dismissed. Round 2 and later: compare the previous round's items with the diff to see they were really fixed · ใคร: หัวหน้าทีม
-7. Check freshness before reporting. Compare `head:` in the package with the real current state. Mismatch, or a checker still running, failed, or had its result cut → report that the result is stale or incomplete and do not count it as clean · ใคร: หัวหน้าทีม
-8. Report: a 1-line verdict (`ส่งได้` (ready to deliver) · `ส่งได้หลังแก้` (deliver after fixes) · `ยังไม่ควรส่ง` (not yet ready to deliver)), then the list and a work summary per `superuser` section 7 · ใคร: หัวหน้าทีม
-
-## Done when
-
-Every item in the report points to a spot in the work and has passed confirmation
-<!-- superuser:end review-steps -->
-
-
-## reference: playbook-stock-sync.md
-
-# playbook · stock-sync — keep stock the same across several shops
-
-Use when: the same goods sell on several platforms and oversell · counts do not match
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`shop-money.md`](../../shop-principles/references/shop-money.md)
-Main skills: `shop-operations`
-
-## ขั้นตอน · Steps (copy into the todo exactly)
-
-1. Open `shop-money.md` first. Then merge the stock figures from every shop and the real goods in the warehouse into one master file · ใคร: `shop-manager` ตัวใหม่
-2. Give SKUs the same naming style in every shop · ใคร: `shop-manager` ตัวใหม่
-3. Set the stock sync rules, a buffer (stock held back from sale) per shop, and the reorder point, per `shop-operations` · ใคร: `shop-manager` ตัวใหม่
-4. Make an adjustment list per shop (which shop, which SKU, from how many to how many), and keep the edits in the live shops under "รออนุมัติ" (awaiting approval) · ใคร: `shop-manager` ตัวใหม่ · ผู้ใช้อนุมัติการแก้ในร้านจริง
-5. Check (ตรวจ) that the quantity shown in each shop does not exceed available − buffer (real stock in the warehouse − reserved stock − buffer), that a sync cadence is set, and that the rules follow `shop-money.md` · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The master stock file matches the real goods · the quantity shown in every shop is at most available − buffer · the adjustment list is ready to apply.
-
-
-## reference: playbook-team-project.md
-
-# playbook · team-project — XL multi-day work with people and agents on the team
-
-Use when: big work that cannot finish in one session · several milestones · real people (teammates) take pieces and work alongside agents · "โปรเจกต์นี้ทำกับทีม" (this project is done with a team) · "งานเป็นเดือน" (month-long work)
-Result: `docs/BRIEF.md` + `docs/BUILD-PLAN.md` split into milestones and pieces · a `handoff/<id>.md` note for every piece · work that can be picked up across days without asking
-Main patterns: Planning → Multi-Agent → Reflection per milestone (`handoff/agent-patterns`)
-
-**3 roles, never swap them.** The **owner** (the user: decides what awaits approval, does not do middle steps) · the **teammate** (a person: takes a `handoff` note and works like a worker, and writes the handover note back the same way) · the **worker** (an agent: per `team-roles`). People and agents use the same work order; only the `to:` field differs, holding a person's name.
-
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. Understand: read the brief · what already exists in the project · constraints (budget · people · time) · fill gaps by research + vote, a missing fact → `(รอยืนยัน)` · ใคร: หัวหน้าทีม
-2. Choose a path: `brainstormer` ตัวใหม่ proposes 2–3 paths (a very important path uses MoA) → the lead picks 1 → write the brief per `brief-template` into `docs/BRIEF.md` · ใคร: `brainstormer` ตัวใหม่ → the lead
-3. Split into milestones: each milestone must end in something checkable that can be shown to the owner · record in the "สถานะล่าสุด" (latest status) table in `docs/BUILD-PLAN.md` per `superuser/status-report` · ใคร: หัวหน้าทีม
-4. Lay out the shared things + the work split table: outline · data shape · templates · shared conventions (language · naming · commit), done by the lead alone · a table `ชิ้น | ไฟล์ที่แตะ | ขนาด | ต้องรอชิ้นไหน | ใคร (คน/agent) · ระดับ` (piece | files touched | size | must wait for which piece | who (person/agent) · tier) makes clear which piece goes to which teammate · ใคร: หัวหน้าทีม
-5. Write a note for every piece: every XL piece must be a file `handoff/<id>.md` per the skill `handoff` (because it surely crosses sessions), not just a chat message · ใคร: หัวหน้าทีม
-6. Do the work: agent pieces are sent together in one message, by rank and graph width (`team-roles` "แบ่งงาน" (splitting the work) · more than 8 at once → `handoff/parallel-split-and-merge`) · for a person's piece, send the note's path to the teammate with a due date for the returned note · pieces that must wait on others go in the next round · ใคร: ลูกทีมตัวใหม่ (a worker) per piece · ผู้ร่วมทีม (the teammate) per the note
-7. Prove (พิสูจน์), per milestone: merge the milestone's pieces, then `reviewer` ตัวใหม่ checks the whole milestone in one go against the brief's "เสร็จเมื่อ" (done when) · risky work (money · law · health · sent to outsiders) uses `handoff/adversarial-review-panel` · fail → fix → recheck, up to the round ceiling in `team-roles` · ใคร: `reviewer` ตัวใหม่
-8. End-of-day sync: collect incoming handover notes (people and agents equal) · update BUILD-PLAN + "ความคืบหน้า" (progress) and "รับงานต่อ" (pick up the work) in `CONTEXT.md` per playbook `pickup-and-pause` · record decisions in `decision-desk/decision-log` · ใคร: หัวหน้าทีม
-9. Report to the owner: at the end of a milestone or week, with `superuser/status-report` · items that cost money or cannot be reversed go under "รออนุมัติ" without blocking other pieces · ใคร: หัวหน้าทีม
-
-## Done when
-
-Every milestone in the "สถานะล่าสุด" table is `เสร็จ` with check evidence, and a fresh person or bot can read the single file `CONTEXT.md` and pick up the work without asking
-
----
-
-Rules specific to XL work
-- **Check per milestone, not at the end of the job.** For month-long work checked only once at the end, finding the break point is too late to fix.
-- **A person's and an agent's pieces must not touch the same file.** The split table must state `files_allowed` with no overlap at all · shared files are written by the lead alone (`team-files`).
-- **People deliver slower than agents.** Design so a person's piece does not block an agent's piece (people take pieces needing judgement · agents take mechanical pieces) · a person's piece that is `ติด` or overdue → the lead proposes, under "รออนุมัติ", taking it over or sending it to a worker.
-- **Every day must end at a point where work can be picked up.** No day leaves work sitting purely in chat.
-
-
-## reference: playbook-template.md
-
-# playbook · <name> — <what it does, in at most 8 words>
-
-Use when: <the situation, or 2–3 phrases the user says>
-Result: <what the user gets · file format>
-Main principles: [`<principle skill>`](../../<principle skill>/SKILL.md) · <the `references/*.md` files to open first>
-Main skills: <the skills the steps call, with the `references/` file for each>
-Main patterns (optional): <Planning · ReAct · Reflection · Multi-Agent · MoA (Mixture-of-Agents) · Reranker used> (`handoff/agent-patterns`)
-
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. Understand: <what to read · what to compare against> · ใคร: หัวหน้าทีม
-2. Plan: <split into checkable pieces> · ใคร: หัวหน้าทีม (unclear brief: `brainstormer` ตัวใหม่)
-3. Do: <one piece at a time> · ใคร: `<branch agent>` ตัวใหม่ per piece (<model tier>)
-4. Prove (พิสูจน์): <what to check against the real thing, and with what> · ใคร: `reviewer` ตัวใหม่ (or the branch's specialist reviewer) · fail → fix → recheck
-5. Report: <what must be in the answer> · ใคร: หัวหน้าทีม
-
-## Done when
-
-<1–2 lines of checkable conditions>
-
----
-
-How to use this template
-- **Assemble on the spot during the work.** Write to this structure straight into the todo, no file needed, and say in the final report that it was assembled on the spot.
-- **Make it a permanent playbook.** When the same pattern is used 2 or more times and the user agrees, create `references/playbook-<name>.md` and add 1 row to the playbook table in section 2 of `superuser`.
-- Each step must be checkable. A step you cannot give a "done when" must be split smaller, and the total is at most 9 steps.
-- **Tie requirements to criteria before doing.** For work with many requirements, the planning step writes a table `ข้อกำหนด | อยู่ส่วนไหนของงาน | ตรวจด้วยอะไร` (requirement | where in the work | how to check). A requirement with no place or no way to check is the one that will slip · the prove step uses this table, row by row.
-- **Detail only the next 2–3 steps.** Further steps get only a heading · a step that breaks twice → split into sub-steps, do not retry the same way (the ADaPT idea — As-needed Decomposition and Planning: split the task when it fails).
-- **A step that cannot be undone locally** (migration · overwriting a file · deleting) → back up or dry-run first within the same step · a step that affects outsiders still goes to "รออนุมัติ" (awaiting approval) as before.
-- **Building something new.** The first doing step is a thin path that works end to end, 1 line from start to finish, then fill in part by part.
-- **A step handed to someone new ends with a stage card** `handoff/<task-id>/<NN>-<step>.md` (`handoff` section 4b) · the next step's brief points to that card only, not to the chat.
-- **Every step says `ใคร:` (who:)** at the end of the line: the lead · a real agent name in backticks (or `general-purpose` · `Explore` · `Plan`) · a fresh agent every step, except holding something hard to transfer, "the same one (holding …)" · the user is not the one doing a middle step (ask together at the start, or "รออนุมัติ").
-- **The check step sits after the last doing step.** A fresh `reviewer` (or a specialist reviewer such as `design-critic` · `qa-tester`) · the lead confirms every finding itself · the user choosing a path does not count as a check · `validate-marketplace.mjs` checks all of this.
-
-
-## reference: playbook-unattended-run.md
-
-# playbook · unattended-run — long jobs the user is not watching
-
-Use when: "finish it, I'll look when I'm back" · "don't ask" · multi-step work the user will check all at once — for example listing 20 SKUs as a full set on every platform · a profit check of the whole shop · preparing the complaint set for every rung · registering all the household receipts · running payroll and the filing set for a whole month · preparing the whole year-end document set
-This is a wrapper around the work, not a replacement for the work's playbook — it controls carrying on until the end, while each piece inside still picks its playbook by the job as usual
-Main skills: the "การตัดสินใจ" (decisions) and "รับงานต่อ" (pick up the work) tables in `CONTEXT.md` · sections 6 and 7 of `superuser`
-ลูกทีมต่อชิ้น (workers per piece): the branch agent for the piece's role (`shop-manager` · `customer-chat` · `live-seller` · `consumer-advocate` · `tax-helper` · `thai-doc-writer` · `compliance-helper` · `line-admin`), a fresh one
-ผู้ตรวจต่อชิ้น (checker per piece): a fresh `reviewer`
-รออนุมัติที่เจอบ่อย (common items awaiting approval): going live · changing prices in the shop · sending messages to customers · refunds · sending letters · opening disputes · placing orders · filing forms · paying tax · LINE broadcast
-
-<!-- superuser:begin unattended-steps -->
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. Write a checkable end condition: which file must exist · which table must be complete · which draft must be ready to send · running with `claude -p` → always add `--max-budget-usd <budget>` (budget unknown → ask in the single set of questions at the start). Hitting the ceiling = `ติด`, then report how far it got · ใคร: หัวหน้าทีม
-2. Split the work into pieces that each end with a check (pieces whose check can be a command → write them as cards and let `ground-rules/parts/principle-prove-it-works/scripts/card.mjs verify` decide, per `references/cards.md` of that part; the Stop gate then stops the session once per stop while a card is unproven), record them in the "ความคืบหน้า" (progress) table in `CONTEXT.md`, choose a sub-playbook for each piece, and hand them out to fresh subagents one piece at a time · ใคร: หัวหน้าทีม
-   - **Check external tools before handing out the first piece.** For any piece that needs an MCP (Model Context Protocol) tool, load that tool by name with ToolSearch and call it once to test now (before the user leaves). Cannot call it → mark that piece `ติด` at once, with the fix written step by step (which server to connect · how to log in), then carry on with other pieces. Do not call the API directly with curl or a token in a command instead, because that goes beyond the permission the user gave.
-3. Do one piece at a time. Pass the section 4 criteria, then go to the next piece. Breaks twice → split into sub-steps, do not retry the same way · after 3 rounds → record it as `ติด` and go to other pieces · ใคร: workers per the `ลูกทีมต่อชิ้น` line above, a fresh one per piece · check (ตรวจ): per the `ผู้ตรวจต่อชิ้น` line above
-   - **After getting stuck.** Record in "ค้างอยู่" (pending) what was tried · where the problem probably is · what is needed to go on. Keep the unfinished work separately as a draft, not over pieces that already passed.
-   - **A piece that must wait for a stuck piece.** Record it as `ติด` with reason `รอ <piece>` (waiting for <piece>), without trying.
-   - **All other pieces are done.** Have a fresh agent on a larger model try once more from that note (an answer in the inbox → start from the answer).
-   - **Still stuck.** Keep it in the report with what is needed from the user · the user answers later → a new session reads `CONTEXT.md` and continues from that piece.
-   - **Stuck because it must be the user** (a decision · a check by eye or ear · spending money or tokens · endorsing text an agent wrote on their behalf): add a row to the "รอผู้ใช้" (waiting on the user) table of `CONTEXT.md` and go on to other pieces, without stopping to wait.
-4. Every time you choose a path on your own, record it in the "การตัดสินใจ" (decisions) table at once, do not bundle it to write at the end · ใคร: หัวหน้าทีม
-5. If you meet an item that is "รออนุมัติ" (example in the `รออนุมัติที่เจอบ่อย` line above · full list in `autonomy`, section "รออนุมัติ — ทุกสาขา" of `superuser`), prepare it ready to press, never do it yourself; put questions the user must answer under "ค้างอยู่" · ใคร: หัวหน้าทีม (approval: the user)
-   - **Messages to outsiders are written as drafts in the outbox.** An email draft, a reply, a review, or a post goes into a file `.claude/superuser/outbound/<date>-<topic>.md` (recipient · channel · ready-to-send text · reason for sending), then move on to the next piece without stopping to wait for a person · drafting needs no approval, actually sending does · the user sends it, or orders it sent later on their behalf · list the outbox item in the "รอผู้ใช้" table of `CONTEXT.md`, 1 row per file.
-6. After finishing each piece, update "ความคืบหน้า" and "รับงานต่อ" (pick up the work), then look in `.claude/superuser/inbox/`, so a user coming back midway sees the latest status · starting a new session mid-job → run the "เสร็จเมื่อ" (done when) checker of the latest `เสร็จ` piece once before the next piece; fail → fix that piece first · ใคร: หัวหน้าทีม
-7. When the job is finished, check all the step 1 conditions once more, run the learning round, then report once: what is done · what is stuck · how many decisions made on your own · what awaits approval · what is pending · ใคร: หัวหน้าทีม (re-checking the conditions: `reviewer` ตัวใหม่)
-   - End the report with a table `ขั้น | ผล | หลักฐาน` (step | result | evidence), 1 row per condition in step 1 · evidence is a file path · link · check result · summarise as **"ผ่าน X / N"** (passed X of N) counted from the real checker, not from what workers say · an item that needs a human eye does not count as passed, put it in a separate row `ต้องให้คนดู` (needs a person to look) · for items that failed, give the cause in 1 line.
-
-## Done when
-
-All the step 1 conditions pass, or every remaining piece has a reason why it is stuck
-<!-- superuser:end unattended-steps -->
-
-
-## reference: playbook-warranty-claim.md
-
-# playbook · warranty-claim — warranty register and claims
-
-Use when: you just bought something with a warranty · you want to keep receipts in order · something broke and you want to know whether it is still under warranty
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`customer-care.md`](../../shop-principles/references/customer-care.md) · [`buying.md`](../../shop-principles/references/buying.md)
-Main skills: `buyer-help`
-
-## ขั้นตอน · Steps (copy into the todo exactly)
-
-1. Open both principle files first. Then create or open the register per `buyer-help` — product · purchase date · shop · warranty end · where the receipt is kept · ใคร: `consumer-advocate` ตัวใหม่
-2. Add the items the user sent, reading from the real receipt or warranty card · ใคร: `consumer-advocate` ตัวใหม่
-3. If a claim is planned, check that the item is still under warranty, read the exclusion terms, and prepare the documents and the message to the service center · ใคร: `consumer-advocate` ตัวใหม่ checks eligibility and prepares the documents
-4. Set a reminder 30 days before the warranty ends for items worth checking before then · ใคร: หัวหน้าทีม
-5. Check (ตรวจ) the register, the reminders, and the claim pack (if any) before it reaches the user, judged against both principle files · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-Every row of the register matches the real documents, and the claim pack is ready to send (if there is one).
-
-
-## reference: playbook-year-end.md
-
-# playbook · year-end — year-end close: financial statements, shareholder meeting, ภ.ง.ด.50 (PND 50, corporate income tax return) and 50 ทวิ (withholding tax certificate)
-
-Use when: after the accounting period ends · issuing withholding tax certificates and ภ.ง.ด.1ก (PND 1 Kor, annual employee withholding tax summary) for employees
-Main principles: [`shop-principles`](../../shop-principles/SKILL.md) · [`thai-paperwork.md`](../../shop-principles/references/thai-paperwork.md)
-Main skills: `thai-tax` · `thai-employment`
-
-## ขั้นตอน · Steps (copy into the todo exactly)
-
-1. Open `thai-paperwork.md` first. Then count back from the period end date per `thai-tax` — shareholder meeting · financial statements audited · บอจ.5 (Bor Or Jor 5, shareholder list) · ภ.ง.ด.50 · ใคร: `tax-helper` ตัวใหม่
-2. Check the deadlines and penalties on the websites of the Department of Business Development and the Revenue Department · ใคร: `tax-helper` ตัวใหม่
-3. Prepare ภ.ง.ด.1ก and 50 ทวิ from the full-year payroll table · ใคร: `tax-helper` ตัวใหม่
-4. List the documents needed from the auditor and the directors, with the date each is needed · ใคร: `tax-helper` ตัวใหม่
-5. Check (ตรวจ) — the full-year amounts in each 50 ทวิ must match the 12-month totals, and the timeline and forms follow `thai-paperwork.md` · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The year-end timeline has been checked against official sources, and every person's 50 ทวิ matches the totals.
-
-
 ## reference: review-lenses.md
 
 # review-lenses — review package · lenses · item-by-item validator gate
 
-Used with [`playbook-review`](playbook-review.md) · `reviewer` · skill `handoff/adversarial-review-panel` of plugin superuser · everywhere a fresh reviewer is used.
+Used with [`playbook-review`](../../../playbooks/playbook-review.md) · `reviewer` · skill `handoff/adversarial-review-panel` of plugin superuser · everywhere a fresh reviewer is used.
 
 The one flow in brief: **review package → reviewer holds lenses (checklists) → validator confirms item by item → log dismissed items with reasons → freshness check before reporting.** Reviewers find problems easily. Validators leave only the real ones. The package and the freshness check make everyone look at the same version of the work.
 
@@ -1380,7 +832,7 @@ The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/`
 | `.claude/superuser/log/` · `inbox/` · `learn/` | The log the hook records · incoming messages · learning-round notes | Details in [`learning-loop`](learning-loop.md) |
 | `.claude/superuser/handoff/` | Work order + handover note, 1 piece per file (`<id>.md`) · a piece's long result in `<id>/` | Format per the skill `handoff` · the lead writes the order, a worker appends its own handover note |
 | `.claude/superuser/log/SUMMARY.md` | A log summary for people: cumulative per agent (tasks received · finished normally · failed · working time) · tasks sent to workers today · daily for 30 days | The hook writes it each time the lead finishes a round, never edit by hand · "finished normally" is not a check result; check results are in `docs/BUILD-PLAN.md` or `CONTEXT.md` |
-| `.claude/superuser/outbound/` | Draft messages to outsiders awaiting the user to send | The lead writes them · actually sending needs approval · details in [`playbook-unattended-run`](playbook-unattended-run.md) item 5 |
+| `.claude/superuser/outbound/` | Draft messages to outsiders awaiting the user to send | The lead writes them · actually sending needs approval · details in [`playbook-unattended-run`](../../../playbooks/playbook-unattended-run.md) item 5 |
 | `.claude/superuser/notes/` · `ledger/` · `out-of-scope/` · `learn/drop/` | The plan's notebook · ledger · rejected ideas · lessons dropped along the way | The lead writes them · before writing, `git check-ignore` must find it and the path must not be a symlink · details in `handoff` → `team-memory` section 8 |
 | `docs/BRIEF.md` | Summary of a big job after brainstorming, per [`brief-template`](brief-template.md) | Overwrite when the job changes direction |
 | `_to_delete/` | Temporary things · files that were "deleted" | Never really delete; move them here |
@@ -1408,7 +860,7 @@ When you find something new that also fits other jobs, record 1 row **at once**,
 - **ใครเจอ** (who found it): an agent name such as `<plugin>:reviewer` · `หัวหน้าทีม` (the lead) · `ผู้ใช้` (the user) · several are ordered with → · the one who writes it into the file is always the lead.
 - **The same issue found again:** add evidence to the existing row, do not add a row.
 - **After recording a new row:** also add 1 row to the central queue `~/.claude/superuser/IMPROVEMENTS.md` ([`learning-loop`](learning-loop.md)).
-- **Merging into a skill:** only when the user says "รวมบทเรียน" (merge the lessons) (playbook [`learn-from-session`](playbook-learn-from-session.md)) · during other work, never edit a skill in SQT-Marketplace yourself.
+- **Merging into a skill:** only when the user says "รวมบทเรียน" (merge the lessons) (playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md)) · during other work, never edit a skill in SQT-Marketplace yourself.
 
 ## Several AIs in one repo (หลาย AI ใน repo เดียว)
 
@@ -1460,7 +912,7 @@ Problem levels use one set in every file: **สูง · กลาง · ต่�
 - **The team lead confirms every item the reviewer finds**: read that spot or run it to see it, and do not let the reviewer confirm its own work · `reviewer` has no web search tool (to prevent data leaks) · for items marked `(ยังไม่ได้ตรวจ — ต้องค้นเว็บ)` (not yet checked, needs web search) the lead searches itself under the 3-source rule before closing the task, and does not leave them open
 - **Every step gets a fresh agent**, sent with the previous report · you may reuse the same one when it holds something hard to move (an unsaved file · a running server), and write "same agent (holding …)" · for a fix round after a review round, you may send a follow-up message to the same fixer (no need to re-read files) and write "same agent (fix round)" · the reviewer is always fresh · changing the model tier = always a fresh agent
 - **The user is not the one who does a middle step of a playbook**: what must be learned from the user is asked once at the start as a choice question, every option with evidence (skill `superuser` section 6) · no step asks and waits for an answer midway · no answer → use the recommended option and note it under **ตัดสินใจเอง** · an irreversible or paid decision goes to "รออนุมัติ" at the end and does not block other steps
-- **A teammate (a person) is not the user**: for an XL task with real teammates, the person takes a piece like a worker: receives a `handoff/<id>.md` sheet (the `to:` field is the person's name), follows its "เสร็จเมื่อ", then writes a handoff sheet back into the same file · all the same rules (files touched · report format · the 4 status values) · the task owner still does not do a middle step per the previous item · playbook details in [`team-project`](playbook-team-project.md)
+- **A teammate (a person) is not the user**: for an XL task with real teammates, the person takes a piece like a worker: receives a `handoff/<id>.md` sheet (the `to:` field is the person's name), follows its "เสร็จเมื่อ", then writes a handoff sheet back into the same file · all the same rules (files touched · report format · the 4 status values) · the task owner still does not do a middle step per the previous item · playbook details in [`team-project`](../../../playbooks/playbook-team-project.md)
 - `validate-marketplace.mjs` checks every item above
 
 ## Splitting the work (medium tasks and up): simple, and every piece goes one way

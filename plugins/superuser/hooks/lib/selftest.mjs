@@ -9,7 +9,8 @@ import { scoreRule, scoredRoutes, fixHomonyms, homonymWarn, toolRoute, suggestSk
 import { parseLoopRequest, loopCancelRequested, loopStep, loopStart, loopStopGate, loopActive } from "./loop.mjs";
 import { scopeOk, versionNotice, digestNotice, lintHint, runListener, bashChecks, ESCAPE_CLAUSE } from "./notices.mjs";
 
-const skillExists = (root, s) => readdirSync(root).some((p) => existsSync(join(root, p, "skills", s, "SKILL.md")));
+// principles/ โหลดเป็น skill เหมือน skills/ (plugin.json "skills")
+const skillExists = (root, s) => readdirSync(root).some((p) => ["skills", "principles"].some((d) => existsSync(join(root, p, d, s, "SKILL.md"))));
 
 export function extraGates(env) {
   const { HERE } = env;

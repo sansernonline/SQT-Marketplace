@@ -1386,7 +1386,7 @@ Use when writing an SRS, FSD or user stories before code
 | "Write the SRS", "software requirements spec", "review this SRS before sign-off", "tender or SOW requirements" | [`references/srs-writing.md`](references/srs-writing.md) |
 | "Write the FSD", "functional spec", "developers keep asking questions" | [`references/fsd-writing.md`](references/fsd-writing.md) |
 | "Write user stories", "acceptance criteria", "split this requirement into stories" | [`references/user-story-writer.md`](references/user-story-writer.md) |
-| "Start this feature", "feature kickoff", "from idea to BRD, FSD and plan" | [`references/feature-kickoff.md`](references/feature-kickoff.md) (playbook: `superuser/references/playbook-feature.md`) |
+| "Start this feature", "feature kickoff", "from idea to BRD, FSD and plan" | [`references/feature-kickoff.md`](references/feature-kickoff.md) (playbook: `playbooks/playbook-feature.md`) |
 
 Shared material: the difference between FSD and SRS is in [`references/fsd-vs-srs.md`](references/fsd-vs-srs.md). Templates are in `assets/` (`srs-outline.md`, `fsd-outline.md`, `user-stories.md`). Reader checks are in [`references/reader-test.md`](references/reader-test.md) and [`references/review-checklist.md`](references/review-checklist.md).
 

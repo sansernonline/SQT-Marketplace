@@ -20,4 +20,4 @@ The bill tracker template is in `references/bill-tracker-template.md`. Statement
 - Units and percentages are calculated by the script, not by hand: `node power-bill.mjs --history scripts/example-history.json`.
 - A charge nobody can name may be fraud. Call the card issuer, and see `digital-hygiene`.
 - Say once that this is general information, not financial advice. For a large money decision, ask a licensed adviser.
-- A whole bills or subscriptions job → playbooks `superuser/references/playbook-bills.md` or `playbook-subscriptions.md`.
+- A whole bills or subscriptions job → playbooks `playbooks/playbook-bills.md` or `playbook-subscriptions.md`.

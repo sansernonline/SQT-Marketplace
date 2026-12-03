@@ -32,4 +32,4 @@ Fee rates by platform: [references/fee-structures.md](references/fee-structures.
 - Import duty: there is no default rate; the tariff code and rate are checked for each lot.
 - General information only, not accounting, tax or legal advice; an accountant (นักบัญชี) signs off the VAT treatment.
 
-Whole job with several steps → playbook [pricing-check](../superuser/references/playbook-pricing-check.md).
+Whole job with several steps → playbook [pricing-check](../../playbooks/playbook-pricing-check.md).

@@ -54,7 +54,7 @@ Part rules: every task end has a status table in the central file and the reply,
 - **Small**: 1 piece · code total < 200 lines → the lead does it alone, no playbook
 - **Medium**: 2–8 independent pieces · code total ≥ 200 lines → the best-fit playbook
 - **Large or unclear**: over 8 pieces · a wrong pick is costly → `brainstormer` → [`brief-template`](references/brief-template.md) → playbook
-- **XL**: several days, other people involved → [`team-project`](references/playbook-team-project.md)
+- **XL**: several days, other people involved → [`team-project`](../../playbooks/playbook-team-project.md)
 - Unsure → go one size up
 
 **Budget**: if the user gives none, use `สมดุล` (balanced) · **Expect**: 1 line in "การตัดสินใจ" before dispatch, `คาด: size · workers · review rounds · level`, then compare at the end · The 7 playbooks and the budget table are in `sizing`
@@ -154,7 +154,7 @@ Other plugins have their own `superuser` (`/<plugin>:superuser`). The list is in
 
 ## 2 · Understand the task, then pick a playbook
 
-For medium tasks and up, pick **1** from [`playbooks`](references/playbooks.md) and read the whole file before starting.
+For medium tasks and up, pick **1** from [`playbooks`](../../playbooks/index.md) and read the whole file before starting.
 
 ---
 
@@ -168,7 +168,7 @@ Shared skills (principles · checking · splitting work · documents · images �
 
 ## 4 · Code criteria and principle index
 
-**Code criteria — every diff must pass all 3** (full criteria and the principle index for every group are in [`principles`](references/principles.md))
+**Code criteria — every diff must pass all 3** (full criteria and the principle index for every group are in [`dev-principles/code-criteria`](../dev-principles/references/code-criteria.md))
 - **Simple** — nothing not yet needed · the shortest diff that is still correct · `code-craft`
 - **Engineer-grade structure** — folders by feature · 1 file 1 job · settings outside code · tests beside code · `code-craft`
 - **Secure from the start** — validate input immediately · SQL uses parameters · check permissions on the server · secrets outside code · [`security-gate`](../security-gate/SKILL.md)

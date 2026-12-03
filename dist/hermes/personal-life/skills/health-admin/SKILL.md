@@ -36,4 +36,4 @@ The lab results tracker is in `references/results-tracker.md`. The emergency car
 - Say once that this is general information, not medical advice.
 - Medicines are copied from the label word for word. A label that is unclear is marked `[ถามเภสัชกร]`.
 - Health details stay private. A shared family table shows "ยา ตามตาราง" and a time, never drug names.
-- A whole checkup cycle or medicine routine with several steps → playbooks `superuser/references/playbook-checkup-cycle.md`, `playbook-doctor-visit.md` or `playbook-medication-routine.md`.
+- A whole checkup cycle or medicine routine with several steps → playbooks `playbooks/playbook-checkup-cycle.md`, `playbook-doctor-visit.md` or `playbook-medication-routine.md`.

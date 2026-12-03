@@ -1,7 +1,7 @@
 """SuperUser 7 playbook แนวใหม่ (วาดเองทีละใบ) → <โฟลเดอร์ html>/superuser-pb-<ชื่อ>.html
 
 python scripts/diagrams/v2/pb_superuser.py <โฟลเดอร์ html>
-ข้อมูลจาก plugins/superuser/skills/superuser/references/playbook-*.md · make.py เรียกเอง · pb_auto.py ข้ามชื่อเหล่านี้
+ข้อมูลจาก plugins/superuser/playbooks/playbook-*.md · make.py เรียกเอง · pb_auto.py ข้ามชื่อเหล่านี้
 """
 import os
 import sys
@@ -252,7 +252,7 @@ def pb_unattended():
 def page(n, slug, title, look, fig, caption, legend=LEG):
     kicker = f"<b>playbook {n} จาก 7</b> · SuperUser {VERSION} · {slug}"
     out = html_page(title, look, figure(fig, caption), legend, kicker, "SQT-Marketplace · plugins/superuser",
-                    f"ข้อมูลจาก references/playbook-{slug}.md รุ่น {VERSION}")
+                    f"ข้อมูลจาก playbooks/playbook-{slug}.md รุ่น {VERSION}")
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, f"superuser-pb-{slug}.html"), "w", encoding="utf-8") as fh:
         fh.write(out)

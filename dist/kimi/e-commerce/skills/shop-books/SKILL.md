@@ -31,4 +31,4 @@ Other files in this folder: `13-week-forecast.md`, `bookkeeping-sheet.md`, `clos
 - A QR image is regenerated from the payload, never edited by hand.
 - General information, not accounting or tax advice; a bookkeeper (ผู้ทำบัญชี) or accountant (นักบัญชี) signs off the books.
 
-Whole job with several steps → playbook [monthly-close](../superuser/references/playbook-monthly-close.md) (month-end steps) or [pricing-check](../superuser/references/playbook-pricing-check.md) (profit check).
+Whole job with several steps → playbook [monthly-close](../../playbooks/playbook-monthly-close.md) (month-end steps) or [pricing-check](../../playbooks/playbook-pricing-check.md) (profit check).

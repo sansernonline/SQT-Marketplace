@@ -22,7 +22,7 @@ The goal tracker is in `references/tracker-template.md`. The decision entry form
 - Never edit an old decision entry. Revisits are appended below it.
 - Never shame a missed habit. One miss is normal, and two in a row means the system needs changing.
 - Say once that money decisions are general information, not financial advice. For a large sum, talk to a licensed adviser or an accountant (นักบัญชี).
-- A whole decision or goals cycle with several steps → playbooks `superuser/references/playbook-decide-and-goals.md` or `playbook-habit-tracking.md`.
+- A whole decision or goals cycle with several steps → playbooks `playbooks/playbook-decide-and-goals.md` or `playbook-habit-tracking.md`.
 
 
 ## reference: decision-journal.md

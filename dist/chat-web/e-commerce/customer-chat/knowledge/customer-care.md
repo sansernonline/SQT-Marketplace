@@ -31,7 +31,7 @@ Worked case: [references/worked-example.md](references/worked-example.md).
 - No refund, discount or compensation that the owner has not approved.
 - Check each platform's response deadline for returns and disputes in its Seller Centre, and write the date checked.
 
-Whole job with several steps → playbook [customer-issue](../superuser/references/playbook-customer-issue.md).
+Whole job with several steps → playbook [customer-issue](../../playbooks/playbook-customer-issue.md).
 
 
 ## reference: chat-reply-templates.md

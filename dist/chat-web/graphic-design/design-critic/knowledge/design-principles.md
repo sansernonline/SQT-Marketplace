@@ -14,15 +14,15 @@ The 3 layers (principle · skill · playbook), which layer a sentence belongs to
 
 | Medium | Principle file | Main skills | Playbook |
 |---|---|---|---|
-| Logo · wordmark · brand mark | [`design-by-type/references/logo.md`](../design-by-type/references/logo.md) (Beauty rules) + [`meaning-first.md`](../design-by-type/references/meaning-first.md) | `design-by-type` · `brand-kit` · `icon-design` | `design` · `brand-setup` |
-| Poster · flyer · key visual | [`design-by-type/references/poster.md`](../design-by-type/references/poster.md) | `design-by-type` · `print-ready-files` | `design` |
-| Banner · social post · ad | [`design-by-type/references/banner.md`](../design-by-type/references/banner.md) | `design-by-type` · `campaign-set` · `copy-claims-check` | `design` · `campaign` |
-| Word/PDF cover · slide deck | [`document-cover.md`](../design-by-type/references/document-cover.md) · [`slides.md`](../design-by-type/references/slides.md) | `design-by-type` · `brand-kit` | `design` |
+| Logo · wordmark · brand mark | [`design-by-type/references/logo.md`](../../skills/design-by-type/references/logo.md) (Beauty rules) + [`meaning-first.md`](../../skills/design-by-type/references/meaning-first.md) | `design-by-type` · `brand-kit` · `icon-design` | `design` · `brand-setup` |
+| Poster · flyer · key visual | [`design-by-type/references/poster.md`](../../skills/design-by-type/references/poster.md) | `design-by-type` · `print-ready-files` | `design` |
+| Banner · social post · ad | [`design-by-type/references/banner.md`](../../skills/design-by-type/references/banner.md) | `design-by-type` · `campaign-set` · `copy-claims-check` | `design` · `campaign` |
+| Word/PDF cover · slide deck | [`document-cover.md`](../../skills/design-by-type/references/document-cover.md) · [`slides.md`](../../skills/design-by-type/references/slides.md) | `design-by-type` · `brand-kit` | `design` |
 | Icons · favicon · app icon | [`references/icon.md`](references/icon.md) | `icon-design` | `design` |
 | Short video · Reels · TikTok · ads | [`references/video.md`](references/video.md) | `video-script` · `video-editing` · `video-editing` part `narration-th`| `video` |
 | Long video (tutorial · review · interview · narrated presentation) | [`references/long-video.md`](references/long-video.md) | `video-script` · `video-editing` · `video-editing` part `narration-th` | `video` |
 | Audio (sonic logo · jingle · voice-over · podcast) | [`references/audio.md`](references/audio.md) | `video-editing` part `narration-th` · `video-script` · `video-editing` · `brand-kit` | `video` · `brand-setup` |
-| Motion graphics · animated logo | [`video-editing/references/motion-twelve-principles.md`](../video-editing/references/motion-twelve-principles.md) | `video-editing` | `video` |
+| Motion graphics · animated logo | [`video-editing/references/motion-twelve-principles.md`](../../skills/video-editing/references/motion-twelve-principles.md) | `video-editing` | `video` |
 | YouTube thumbnail | [`references/thumbnail.md`](references/thumbnail.md) | `design-by-type` | `image-series` |
 | Product images (Shopee · Lazada · TikTok Shop) | [`references/product-images.md`](references/product-images.md) | `marketplace-product-images` · `image-generation` | `image-series` |
 | LINE stickers · rich menu | [`references/line.md`](references/line.md) | `line-design`| `image-series` |

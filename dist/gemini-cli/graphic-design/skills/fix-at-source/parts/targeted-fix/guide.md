@@ -1,7 +1,7 @@
 
 # แก้ตรงจุด (Targeted Fix) — fix the one spot that is wrong, and prove it
 
-> **In SuperUser:** bug-fix work starts from the `bug-fix` playbook (`superuser` → `references/playbook-bug-fix.md` (plugin `software-development`)). This skill is the "make the smallest fix" step. To find the real cause, use [`fix-at-source/principle-fix-root-cause`](../principle-fix-root-cause/guide.md)
+> **In SuperUser:** bug-fix work starts from the `bug-fix` playbook (`playbooks/playbook-bug-fix.md` (plugin `software-development`)). This skill is the "make the smallest fix" step. To find the real cause, use [`fix-at-source/principle-fix-root-cause`](../principle-fix-root-cause/guide.md)
 
 > **One rule:** fix what was reported, no more, no less. A fix that also changes 3 other things is a new bug waiting to happen and a change nobody can review.
 

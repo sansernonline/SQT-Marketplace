@@ -54,7 +54,7 @@ Part rules: every task end has a status table in the central file and the reply,
 - **Small**: 1 piece · code total < 200 lines → the lead does it alone, no playbook
 - **Medium**: 2–8 independent pieces · code total ≥ 200 lines → the best-fit playbook
 - **Large or unclear**: over 8 pieces · a wrong pick is costly → `brainstormer` → [`brief-template`](references/brief-template.md) → playbook
-- **XL**: several days, other people involved → [`team-project`](references/playbook-team-project.md)
+- **XL**: several days, other people involved → [`team-project`](../../playbooks/playbook-team-project.md)
 - Unsure → go one size up
 
 **Budget**: if the user gives none, use `สมดุล` (balanced) · **Expect**: 1 line in "การตัดสินใจ" before dispatch, `คาด: size · workers · review rounds · level`, then compare at the end · The 7 playbooks and the budget table are in `sizing`
@@ -169,11 +169,11 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 
 | playbook | use when |
 |---|---|
-| [`weekly-reset`](references/playbook-weekly-reset.md) | end of the week · overflowing inbox · feels busy but nothing moves |
-| [`documents`](references/playbook-documents.md) | start of the year · documents expire unnoticed · cannot find a document |
-| [`subscriptions`](references/playbook-subscriptions.md) | find and cut monthly charges · a free trial is ending |
-| [`digital-safety`](references/playbook-digital-safety.md) | set up or check passwords, 2FA, passkeys · move LINE to a new phone · suspect a hack or scam |
-| [`decide-and-goals`](references/playbook-decide-and-goals.md) | a big decision (job, condo, car, moving, lump-sum investing) · set quarterly or new-year goals · start or quit a habit |
+| [`weekly-reset`](../../playbooks/playbook-weekly-reset.md) | end of the week · overflowing inbox · feels busy but nothing moves |
+| [`documents`](../../playbooks/playbook-documents.md) | start of the year · documents expire unnoticed · cannot find a document |
+| [`subscriptions`](../../playbooks/playbook-subscriptions.md) | find and cut monthly charges · a free trial is ending |
+| [`digital-safety`](../../playbooks/playbook-digital-safety.md) | set up or check passwords, 2FA, passkeys · move LINE to a new phone · suspect a hack or scam |
+| [`decide-and-goals`](../../playbooks/playbook-decide-and-goals.md) | a big decision (job, condo, car, moving, lump-sum investing) · set quarterly or new-year goals · start or quit a habit |
 
 No playbook for these two, go straight to the skill: before or after a meeting → skill `meeting` + agent `meeting-prep` · travel → skill `travel-prep`.
 
@@ -181,45 +181,45 @@ No playbook for these two, go straight to the skill: before or after a meeting �
 
 | playbook | use when |
 |---|---|
-| [`bills`](references/playbook-bills.md) | electricity or water bill went up · track household costs monthly · set up auto-debit |
-| [`maintenance`](references/playbook-maintenance.md) | want a seasonal home-care schedule · hiring a contractor and must compare quotes |
-| [`vehicle`](references/playbook-vehicle.md) | road tax or compulsory insurance (พ.ร.บ.) near expiry · inspection due · choose an insurance class · check service interval |
-| [`family-week`](references/playbook-family-week.md) | plan next week's meals, groceries, school tasks, elder appointments and pet care |
-| [`care-setup`](references/playbook-care-setup.md) | start caring for elderly parents · a child starts or changes school · a new pet arrives |
+| [`bills`](../../playbooks/playbook-bills.md) | electricity or water bill went up · track household costs monthly · set up auto-debit |
+| [`maintenance`](../../playbooks/playbook-maintenance.md) | want a seasonal home-care schedule · hiring a contractor and must compare quotes |
+| [`vehicle`](../../playbooks/playbook-vehicle.md) | road tax or compulsory insurance (พ.ร.บ.) near expiry · inspection due · choose an insurance class · check service interval |
+| [`family-week`](../../playbooks/playbook-family-week.md) | plan next week's meals, groceries, school tasks, elder appointments and pet care |
+| [`care-setup`](../../playbooks/playbook-care-setup.md) | start caring for elderly parents · a child starts or changes school · a new pet arrives |
 
 **Health**
 
 | playbook | use when |
 |---|---|
-| [`checkup-cycle`](references/playbook-checkup-cycle.md) | plan the yearly checkup · compare hospital packages · record results across years |
-| [`doctor-visit`](references/playbook-doctor-visit.md) | before a doctor or hospital appointment · after the visit, note what was said |
-| [`medication-routine`](references/playbook-medication-routine.md) | self or family takes several prescribed medicines · forgets doses · runs out often |
-| [`habit-tracking`](references/playbook-habit-tracking.md) | want to start exercising · sleeps badly or is tired despite enough sleep · about to see a doctor about sleep |
+| [`checkup-cycle`](../../playbooks/playbook-checkup-cycle.md) | plan the yearly checkup · compare hospital packages · record results across years |
+| [`doctor-visit`](../../playbooks/playbook-doctor-visit.md) | before a doctor or hospital appointment · after the visit, note what was said |
+| [`medication-routine`](../../playbooks/playbook-medication-routine.md) | self or family takes several prescribed medicines · forgets doses · runs out often |
+| [`habit-tracking`](../../playbooks/playbook-habit-tracking.md) | want to start exercising · sleeps badly or is tired despite enough sleep · about to see a doctor about sleep |
 
 **Career**
 
 | playbook | use when |
 |---|---|
-| [`job-application`](references/playbook-job-application.md) | a job posting to apply for · "ช่วยสมัครงานนี้" · changing jobs with a clear target |
-| [`interview`](references/playbook-interview.md) | an interview is scheduled · want to practise · must answer hard HR questions (expected salary · why leave · weaknesses) |
-| [`offer-negotiation`](references/playbook-offer-negotiation.md) | got a job offer · two offers to choose from · asking for a raise · got a counter-offer |
-| [`promotion-case`](references/playbook-promotion-case.md) | mid-year or year-end review · want to ask for a promotion or raise · start logging achievements |
-| [`profile-refresh`](references/playbook-profile-refresh.md) | no target job yet but want to prepare · CV is years old · changing career field |
+| [`job-application`](../../playbooks/playbook-job-application.md) | a job posting to apply for · "ช่วยสมัครงานนี้" · changing jobs with a clear target |
+| [`interview`](../../playbooks/playbook-interview.md) | an interview is scheduled · want to practise · must answer hard HR questions (expected salary · why leave · weaknesses) |
+| [`offer-negotiation`](../../playbooks/playbook-offer-negotiation.md) | got a job offer · two offers to choose from · asking for a raise · got a counter-offer |
+| [`promotion-case`](../../playbooks/playbook-promotion-case.md) | mid-year or year-end review · want to ask for a promotion or raise · start logging achievements |
+| [`profile-refresh`](../../playbooks/playbook-profile-refresh.md) | no target job yet but want to prepare · CV is years old · changing career field |
 
 **Learning**
 
 | playbook | use when |
 |---|---|
-| [`learning`](references/playbook-learning.md) | 5 variants: **learning-path** (learn a new language, framework or concept well enough to use it for real) · **paper-to-practice** (understand a paper, RFC or long article until it is usable) · **tech-radar** (follow news on libraries and tools in use · "สัปดาห์นี้มีอะไรเปลี่ยน") · **cert-prep** (prepare for AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification) · **side-project** (a practice or portfolio project · too many ideas or none · for a thesis or research paper use skill `thesis-writing`) |
-| [`teach-a-course`](references/playbook-teach-a-course.md) | will teach a workshop, in-company training, online course or a teammate · "ต้องไปสอน" |
+| [`learning`](../../playbooks/playbook-learning.md) | 5 variants: **learning-path** (learn a new language, framework or concept well enough to use it for real) · **paper-to-practice** (understand a paper, RFC or long article until it is usable) · **tech-radar** (follow news on libraries and tools in use · "สัปดาห์นี้มีอะไรเปลี่ยน") · **cert-prep** (prepare for AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification) · **side-project** (a practice or portfolio project · too many ideas or none · for a thesis or research paper use skill `thesis-writing`) |
+| [`teach-a-course`](../../playbooks/playbook-teach-a-course.md) | will teach a workshop, in-company training, online course or a teammate · "ต้องไปสอน" |
 
 **Shared by all areas**
 
 | playbook | use when |
 |---|---|
-| [`review`](references/playbook-review.md) | check daily-life work before sending or real use, whether self-made or user-made |
-| [`unattended-run`](references/playbook-unattended-run.md) | long or multi-step work while the user is away · "ทำให้เสร็จ เดี๋ยวกลับมาดู" · "ไม่ต้องถาม" |
-| [`learn-from-session`](references/playbook-learn-from-session.md) | user says "รวมบทเรียน" · "reflect" · the team keeps making the same mistake |
+| [`review`](../../playbooks/playbook-review.md) | check daily-life work before sending or real use, whether self-made or user-made |
+| [`unattended-run`](../../playbooks/playbook-unattended-run.md) | long or multi-step work while the user is away · "ทำให้เสร็จ เดี๋ยวกลับมาดู" · "ไม่ต้องถาม" |
+| [`learn-from-session`](../../playbooks/playbook-learn-from-session.md) | user says "รวมบทเรียน" · "reflect" · the team keeps making the same mistake |
 
 ---
 

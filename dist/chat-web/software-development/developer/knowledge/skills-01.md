@@ -133,7 +133,7 @@ This is a template the agent writes into the user's repo, so its text stays Thai
 
 ## Set it to run by itself
 
-Set up a scheduled task in the Claude app or Windows Task Scheduler: run `claude -p "ใช้ code-gardener รอบสำรวจ"` every day, and `"... รอบทบทวน"` every Monday and Thursday. If it runs unattended, use a sandbox (`.sandbox/`, see `infra-and-deploy`) in `-Isolated -Locked` mode and allow only the tools this skill uses · for the full steps see [`playbook-unattended-run`](../../superuser/references/playbook-unattended-run.md) · command inside the sandbox (isolated mode only — `sandbox.ps1 claude` refuses mount mode): to run unattended, use `.\.sandbox\sandbox.ps1 exec "claude -p '<command>'"` after logging in inside the sandbox. `exec` uses `compose exec -T`, whereas `sandbox.ps1 claude` can pass arguments on but has no `-T`, so it needs a terminal window, which Task Scheduler does not have (whether to add `-T` to `claude` is รอยืนยัน (awaiting confirmation)) · an unattended round does only the survey round and the review round (writing a log), and never edits code or commits.
+Set up a scheduled task in the Claude app or Windows Task Scheduler: run `claude -p "ใช้ code-gardener รอบสำรวจ"` every day, and `"... รอบทบทวน"` every Monday and Thursday. If it runs unattended, use a sandbox (`.sandbox/`, see `infra-and-deploy`) in `-Isolated -Locked` mode and allow only the tools this skill uses · for the full steps see [`playbook-unattended-run`](../../../playbooks/playbook-unattended-run.md) · command inside the sandbox (isolated mode only — `sandbox.ps1 claude` refuses mount mode): to run unattended, use `.\.sandbox\sandbox.ps1 exec "claude -p '<command>'"` after logging in inside the sandbox. `exec` uses `compose exec -T`, whereas `sandbox.ps1 claude` can pass arguments on but has no `-T`, so it needs a terminal window, which Task Scheduler does not have (whether to add `-T` to `claude` is รอยืนยัน (awaiting confirmation)) · an unattended round does only the survey round and the review round (writing a log), and never edits code or commits.
 
 
 ## reference: code-orientation.md
@@ -473,7 +473,7 @@ Not for: writing **less** code → `lazy-coding.md` · repo-level folder structu
 
 # Slow code, caching and N+1 on the application side
 
-Open when a page or API is slow because of how the code talks to the database, or someone proposes a cache. Measure first with playbook [`performance`](../../superuser/references/playbook-performance.md). Query plans, indexes and paging are in [`stack-sql/references/performance.md`](../../stack-sql/references/performance.md); schema mistakes are in [`database-design/references/anti-patterns.md`](../../database-design/references/anti-patterns.md). This file covers what those do not.
+Open when a page or API is slow because of how the code talks to the database, or someone proposes a cache. Measure first with playbook [`performance`](../../../playbooks/playbook-performance.md). Query plans, indexes and paging are in [`stack-sql/references/performance.md`](../../stack-sql/references/performance.md); schema mistakes are in [`database-design/references/anti-patterns.md`](../../database-design/references/anti-patterns.md). This file covers what those do not.
 
 ## 1 · Spot an N+1
 
@@ -2235,7 +2235,7 @@ Moved from `worktree-and-branch.md` section 4 (2026-11-10)
 <!-- merged from skill `code-review-checklist` on 2026-11-27 · description was: Use when reviewing a pull request or your own code -->
 # Code Review Checklist — review a pull request or your own code, with actionable comments
 
-> **In SuperUser:** start from the playbook [`review`](../../superuser/references/playbook-review.md), then use this checklist for ordinary reviews. High-risk work or a large diff → `handoff/adversarial-review-panel`.
+> **In SuperUser:** start from the playbook [`review`](../../../playbooks/playbook-review.md), then use this checklist for ordinary reviews. High-risk work or a large diff → `handoff/adversarial-review-panel`.
 
 ## Use when
 - Reviewing a pull request, self-reviewing before submitting, or auditing an existing module

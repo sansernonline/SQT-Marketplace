@@ -33,7 +33,7 @@ Other files in this folder include `leave-and-severance.md`, `leave-forms.md`, `
 - A check summary lists names and issues only, never ID card numbers or bank account numbers.
 - Holiday dates come from the official announcement, never from a formula.
 
-Whole job with several steps → playbook [monthly-close](../superuser/references/playbook-monthly-close.md) (payroll, tax and social security at month end).
+Whole job with several steps → playbook [monthly-close](../../playbooks/playbook-monthly-close.md) (payroll, tax and social security at month end).
 
 
 ## reference: 50-tawi.md

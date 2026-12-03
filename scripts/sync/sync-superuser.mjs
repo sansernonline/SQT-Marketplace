@@ -21,9 +21,9 @@ export const SHARED_ONLY_IN_SUPERUSER = [
 export const SKILL_POINTER = "เปิด `superuser:superuser` ก่อน";
 // ไฟล์ใน skill superuser ที่คัดลอกไปทุก plugin (skill superuser ของแต่ละ plugin ปรับตามสาขา จึงยังเป็นสำเนา)
 export const SHARED_FILES = [
-  "skills/superuser/references/playbook-learn-from-session.md",
-  "skills/superuser/references/playbook-template.md",
-  "skills/superuser/references/playbook-team-project.md",
+  "playbooks/playbook-learn-from-session.md",
+  "playbooks/playbook-template.md",
+  "playbooks/playbook-team-project.md",
   "skills/superuser/references/learning-loop.md",
   "skills/superuser/references/brief-template.md",
   "skills/superuser/references/team-files.md",
@@ -37,14 +37,14 @@ export const SHARED_FILES = [
   "skills/superuser/templates/OUT-OF-SCOPE.md",
   "skills/superuser/templates/DURABLE-BRIEF.md",
   "skills/superuser/templates/improvements-queue.md",
-  "skills/superuser/references/lead-playbook.md",
+  "playbooks/lead-playbook.md",
   "skills/superuser/templates/TEAM.md",
   "skills/superuser/templates/config.json",
 ];
 export const SKILL = "skills/superuser/SKILL.md";
 const REF = "skills/superuser/references";
 // ไฟล์ที่มีบล็อกกลาง · ส่วนนอกบล็อกแต่ละ plugin เขียนเอง · SKILL.md ของสาขาไม่มีบล็อกแล้ว (มีเฉพาะส่วนสาขา + บรรทัดชี้ไปแกน)
-export const BLOCK_FILES = [`${REF}/playbook-review.md`, `${REF}/playbook-unattended-run.md`];
+export const BLOCK_FILES = ["playbooks/playbook-review.md", "playbooks/playbook-unattended-run.md"];
 // plugin ที่เขียนไฟล์นี้เองทั้งไฟล์ ไม่รับบล็อก (เหตุผลใน plugins/superuser/ADAPT.md ข้อ 1)
 export const OPT_OUT = {};
 // แม่แบบ CONTEXT.md ของแต่ละ plugin · บล็อก context สร้างจาก templates ของ superuser · plugin ไหนไม่มีไฟล์นี้ ข้าม
@@ -113,12 +113,14 @@ export function plan(root) {
   }
   // ชื่อ skill ในตัวบอก skill ต้องมีจริง
   const router = JSON.parse(readFileSync(join(source, "hooks", "skill-router.json"), "utf8"));
-  const known = new Set([...(router.external ?? []), ...readdirSync(pluginsDir).flatMap((p) => existsSync(join(pluginsDir, p, "skills")) ? readdirSync(join(pluginsDir, p, "skills")) : [])]);
+  // หลักคิดใน principles/ โหลดเป็น skill เหมือนกัน (plugin.json "skills")
+  const skillDirs = ["skills", "principles"];
+  const known = new Set([...(router.external ?? []), ...readdirSync(pluginsDir).flatMap((p) => skillDirs.flatMap((d) => existsSync(join(pluginsDir, p, d)) ? readdirSync(join(pluginsDir, p, d)) : []))]);
   for (const r of router.rules ?? []) {
     try { new RegExp(r.pattern, "i"); } catch (e) { problems.push(`skill-router.json pattern พัง (${e.message}) — ต้องแก้มือ`); }
     // backspace ที่มาแทนขอบคำ \b เมื่อเขียนผ่าน heredoc ใน Bash · เกิด 5 ครั้งถึง 2026-10-26
     if (/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(r.pattern)) problems.push(`skill-router.json pattern ของ ${(r.skills ?? []).join(",")} มีอักขระควบคุม (มักเป็น backspace แทน \\b) — เขียนใหม่ด้วย Edit หรือสคริปต์ที่เป็นไฟล์`);
-    for (const s of r.skills ?? []) if (s.includes(":") ? !existsSync(join(pluginsDir, s.split(":")[0], "skills", s.split(":")[1], "SKILL.md")) : !known.has(s)) problems.push(`skill-router.json อ้าง skill "${s}" ที่ไม่มีใน plugins/ — ต้องแก้มือ`);
+    for (const s of r.skills ?? []) if (s.includes(":") ? !skillDirs.some((d) => existsSync(join(pluginsDir, s.split(":")[0], d, s.split(":")[1], "SKILL.md"))) : !known.has(s)) problems.push(`skill-router.json อ้าง skill "${s}" ที่ไม่มีใน plugins/ — ต้องแก้มือ`);
   }
   for (const p of targets) {
     for (const rel of SHARED_ONLY_IN_SUPERUSER) {

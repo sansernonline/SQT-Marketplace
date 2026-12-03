@@ -1,6 +1,6 @@
 {
  "plugin": "graphic-design",
- "version": "0.44.6",
+ "version": "0.45.0",
  "description": "Creative design beyond product UI — brand kits, AI image generation and briefs with style consistency, social media formats, marketplace product images, YouTube thumbnails, print-ready files, campaign sets, LINE rich menus, app and UI icons, video editing with Thai subtitles and narration, speaking scripts, motion basics, and a design-review checklist.",
  "cross": [],
  "skills": [
@@ -267,7 +267,7 @@
     },
     {
      "n": 4,
-     "text": "Make 5 real-use templates, then run `design-review` on every piece and check it against the medium's principle file in [`design-principles`](../../design-principles/SKILL.md) (logo first) · ใคร: `brand-keeper` ตัวใหม่ makes the templates · `design-critic` ตัวใหม่ checks (ตรวจ)",
+     "text": "Make 5 real-use templates, then run `design-review` on every piece and check it against the medium's principle file in [`design-principles`](../principles/design-principles/SKILL.md) (logo first) · ใคร: `brand-keeper` ตัวใหม่ makes the templates · `design-critic` ตัวใหม่ checks (ตรวจ)",
      "sub": [],
      "phase": "",
      "who": {
@@ -390,7 +390,7 @@
     },
     {
      "n": 5,
-     "text": "Run `design-review` on every piece, then check (ตรวจ) against the medium's principle file in [`design-principles`](../../design-principles/SKILL.md) (banner · video) and the brand kit. Check every claim in the copy per `copy-claims-check` · ใคร: `design-critic` ตัวใหม่ then `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only, does not edit files)",
+     "text": "Run `design-review` on every piece, then check (ตรวจ) against the medium's principle file in [`design-principles`](../principles/design-principles/SKILL.md) (banner · video) and the brand kit. Check every claim in the copy per `copy-claims-check` · ใคร: `design-critic` ตัวใหม่ then `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only, does not edit files)",
      "sub": [],
      "phase": "",
      "who": {
@@ -431,7 +431,7 @@
     },
     {
      "n": 7,
-     "text": "Review round: check (ตรวจ) every earlier item and the changed spots, per [`team-roles`](team-roles.md) · ใคร: `reviewer` ตัวใหม่",
+     "text": "Review round: check (ตรวจ) every earlier item and the changed spots, per [`team-roles`](../skills/superuser/references/team-roles.md) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -579,7 +579,7 @@
     },
     {
      "n": 8,
-     "text": "Check (ตรวจ) again every earlier finding and every changed spot, until no `สูง` (high) or `กลาง` (medium) is left, per [`team-roles`](team-roles.md) · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "text": "Check (ตรวจ) again every earlier finding and every changed spot, until no `สูง` (high) or `กลาง` (medium) is left, per [`team-roles`](../skills/superuser/references/team-roles.md) · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
      "sub": [],
      "phase": "",
      "who": {
@@ -721,7 +721,7 @@
     },
     {
      "n": 6,
-     "text": "Run the medium's checker scripts (LINE: `line-design` `scripts/richmenu_check.py` and `scripts/sticker_check.py` must report all pass), compare the set with the real logo or brand kit (`brand-keeper` ตัวใหม่), then check (ตรวจ) the whole set against the medium's principle file in [`design-principles`](../../design-principles/SKILL.md) (thumbnail · product images · LINE), then run `design-review` on it · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "text": "Run the medium's checker scripts (LINE: `line-design` `scripts/richmenu_check.py` and `scripts/sticker_check.py` must report all pass), compare the set with the real logo or brand kit (`brand-keeper` ตัวใหม่), then check (ตรวจ) the whole set against the medium's principle file in [`design-principles`](../principles/design-principles/SKILL.md) (thumbnail · product images · LINE), then run `design-review` on it · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
      "sub": [],
      "phase": "",
      "who": {
@@ -773,7 +773,7 @@
      "n": 2,
      "text": "**Classify**, ใคร: หัวหน้าทีม",
      "sub": [
-      "**Count the mistake types first.** Tag every row `ไม่ได้เปิด skill` (did not open the skill) · `เปิดแต่ไม่ทำตาม` (opened but did not follow) · `ไม่มีกฎ` (no rule) (definitions in the agent `learning-reviewer`), then count. Mostly `ไม่ได้เปิด` → this round's job is to fix how skills are signalled (`triggers.md` · `hooks/skill-router.json`), not to write more text in the skill.",
+      "**Count the mistake types first.** Tag every row `ไม่ได้เปิด skill` (did not open the skill) · `เปิดแต่ไม่ทำตาม` (opened but did not follow) · `ไม่มีกฎ` (no rule) (definitions in the agent `learning-reviewer`), then count. Mostly `ไม่ได้เปิด` → this round's job is to fix how skills are signalled (`../skills/superuser/references/triggers.md` · `hooks/skill-router.json`), not to write more text in the skill.",
       "**A skill that has absorbed 3 merged lessons but mistakes did not drop.** Stop adding text. Propose one of: a checker, a paired example (before → after), or rolling the fix back.",
       "**A repeated mistake** (found 2 or more times · `correction: true` in the log for the same issue): make it a checker, do not write more warnings (`learn-loop/repeated-mistakes-to-checks` if present, otherwise a check script or an item in the pre-send checklist).",
       "**A method that worked, or a skill that says something wrong:** fix the paragraph in SKILL.md (`learn-loop/session-lessons-to-skills` if present).",
@@ -901,7 +901,7 @@
     },
     {
      "n": 2,
-     "text": "Prepare the review package per [`review-lenses`](review-lenses.md) item 1: the intent of the work in 1 paragraph (who uses it, for what; if unsure, choose the interpretation with the least impact and do not stop to ask) · the diff as a file · the spec's conditions quoted exactly · the `head:` id · the author's reasoning kept separate in `author-notes.md`, with no opinion on pass or fail put in the prompt · ใคร: หัวหน้าทีม",
+     "text": "Prepare the review package per [`review-lenses`](../skills/superuser/references/review-lenses.md) item 1: the intent of the work in 1 paragraph (who uses it, for what; if unsure, choose the interpretation with the least impact and do not stop to ask) · the diff as a file · the spec's conditions quoted exactly · the `head:` id · the author's reasoning kept separate in `author-notes.md`, with no opinion on pass or fail put in the prompt · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -917,7 +917,7 @@
     },
     {
      "n": 3,
-     "text": "Choose lenses by the kind of work from [`review-lenses`](review-lenses.md) item 2 (every job has `spec` and `quality`), then follow the checklist of this playbook's main skill (none → a related skill) · ใคร: หัวหน้าทีม",
+     "text": "Choose lenses by the kind of work from [`review-lenses`](../skills/superuser/references/review-lenses.md) item 2 (every job has `spec` and `quality`), then follow the checklist of this playbook's main skill (none → a related skill) · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -1409,7 +1409,7 @@
     },
     {
      "n": 6,
-     "text": "Check (ตรวจ) the cut against [`design-principles/references/video.md`](../../design-principles/references/video.md), and that the Thai subtitles can be read in time at the real speed, that text does not fall outside the platform's safe zone, and that the exported file (if any) has the length and loudness that were measured · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only, does not edit files)",
+     "text": "Check (ตรวจ) the cut against [`design-principles/references/video.md`](../principles/design-principles/references/video.md), and that the Thai subtitles can be read in time at the real speed, that text does not fall outside the platform's safe zone, and that the exported file (if any) has the length and loudness that were measured · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only, does not edit files)",
      "sub": [],
      "phase": "",
      "who": {

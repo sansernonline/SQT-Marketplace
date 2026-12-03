@@ -29,8 +29,8 @@ const rows = [];
 for (const plugin of dirs(join(ROOT, "plugins"))) {
   if (onlyPlugin && plugin !== onlyPlugin) continue;
   const cases = dirs(join(ROOT, "plugins", plugin, "evals"));
-  for (const skill of dirs(join(ROOT, "plugins", plugin, "skills"))) {
-    const dir = join(ROOT, "plugins", plugin, "skills", skill);
+  for (const [sub, skill] of ["skills", "principles"].flatMap((d) => dirs(join(ROOT, "plugins", plugin, d)).map((n) => [d, n]))) {
+    const dir = join(ROOT, "plugins", plugin, sub, skill);
     const skillMd = join(dir, "SKILL.md");
     if (!existsSync(skillMd)) continue;
     const mine = cases.filter((c) => c === skill || c.startsWith(skill + "-"));

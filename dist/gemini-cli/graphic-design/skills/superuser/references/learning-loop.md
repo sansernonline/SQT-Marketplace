@@ -30,7 +30,7 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
    | User chooses | "ควรรวมไหม" (should merge?) field in the central queue | What follows |
    |---|---|---|
-   | `รับ + ทำเลย` (accept + do now) | `ควรรวม (<place>)` (should merge) | The lead opens the playbook [`learn-from-session`](playbook-learn-from-session.md) in that round for this item only, without waiting for the user to say "รวมบทเรียน" |
+   | `รับ + ทำเลย` (accept + do now) | `ควรรวม (<place>)` (should merge) | The lead opens the playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md) in that round for this item only, without waiting for the user to say "รวมบทเรียน" |
    | `รับ · เพิ่มใน <place>` (accept) | `ควรรวม (<place>)` | The change goes where the chosen choice says · the user can order it right away, or wait for the next "รวมบทเรียน" · at session start the hook reports how many accepted items are waiting to be merged |
    | `ไม่รับ` (decline) | `ไม่รวม (<the user's reason>)` (do not merge) | Do not propose this again unless there is new evidence · if it is an idea to remember permanently, write 1 file in `out-of-scope/` (template `OUT-OF-SCOPE.md`) · before proposing a new item, match it by idea against the files in that folder first; if found → give the earlier decision instead of proposing again |
    | Free text (the user's own wording) | `ควรรวม (<the user's text>)`, with any pipe character in the text written as `/` so the table row stays intact (the hook counts every value that starts with `ควรรวม`) | The user's text replaces the proposal: change, add or move what they say, nothing more · if the text says "ทำเลย" (do now), handle it like `รับ + ทำเลย` · if the text turns the item down, record `ไม่รวม (<the user's text>)` and handle it like `ไม่รับ` · if it is unclear which item it answers, apply it to the item number it names |
@@ -38,8 +38,8 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
    **Timing.** When sending the answer, record every item in the central queue as `ใหม่` first. Whenever the user answers (this round or the next), the lead edits the existing row per the table. If you can ask with a choice tool before sending the answer, you can record the real value straight away.
 
-   Anything new must get `รับ` before it is created: a new playbook → [`playbook-template`](playbook-template.md) · a new skill or agent → the plugin's skill-writing playbook (if any), otherwise copy the structure from an existing skill or agent in the same branch · a user rule → 1 line in `~/.claude/superuser-style.md`, which works from every project.
-5. **Edit the real files.** The user says "รวมบทเรียน" or "reflect" → playbook [`learn-from-session`](playbook-learn-from-session.md). If the user does not say so, the notes wait, and nobody edits a skill.
+   Anything new must get `รับ` before it is created: a new playbook → [`playbook-template`](../../../playbooks/playbook-template.md) · a new skill or agent → the plugin's skill-writing playbook (if any), otherwise copy the structure from an existing skill or agent in the same branch · a user rule → 1 line in `~/.claude/superuser-style.md`, which works from every project.
+5. **Edit the real files.** The user says "รวมบทเรียน" or "reflect" → playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md). If the user does not say so, the notes wait, and nobody edits a skill.
 
 ## The machine's central queue — `~/.claude/superuser/IMPROVEMENTS.md`
 

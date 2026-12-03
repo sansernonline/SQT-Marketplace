@@ -84,7 +84,7 @@ The table of related skills (slides · Word handouts · learners' data · contra
 | Git example; its 2 lessons for pre-built repos (section 10) · common mistakes (section 12) | [`references/git-one-day-example.md`](references/git-one-day-example.md) · [`references/lessons-and-common-mistakes.md`](references/lessons-and-common-mistakes.md) |
 | Re-check dated figures, prices, rules and sources | [`references/sources.md`](references/sources.md) |
 
-- A whole course with several steps → playbook `superuser/references/playbook-teach-a-course.md` · what good teaching is → `life-principles` → `references/teaching.md`.
+- A whole course with several steps → playbook `playbooks/playbook-teach-a-course.md` · what good teaching is → `life-principles` → `references/teaching.md`.
 
 
 ## reference: git-one-day-example.md

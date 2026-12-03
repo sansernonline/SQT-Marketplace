@@ -34,7 +34,7 @@ Worksheet and worked numbers: [references/budget-worksheet.md](references/budget
 - Every fee and rate in a refinance is confirmed with the bank in writing before the user signs.
 - Read the user's own credit report before guessing why a loan was refused; a lender needs the user's consent to view it.
 
-Whole job with several steps → playbook [money-plan](../superuser/references/playbook-money-plan.md).
+Whole job with several steps → playbook [money-plan](../../playbooks/playbook-money-plan.md).
 
 
 ## reference: budget-worksheet.md

@@ -31,7 +31,7 @@ Templates: [references/snapshot-template.md](references/snapshot-template.md), [
 - Never rebalance by selling RMF, ThaiESG or old SSF units early, because the tax saved must be repaid.
 - An unreadable figure in a screenshot or PDF is asked about, never guessed.
 
-Whole job with several steps → playbook [portfolio-check](../superuser/references/playbook-portfolio-check.md).
+Whole job with several steps → playbook [portfolio-check](../../playbooks/playbook-portfolio-check.md).
 
 
 ## reference: before-order-and-tax-wrappers.md

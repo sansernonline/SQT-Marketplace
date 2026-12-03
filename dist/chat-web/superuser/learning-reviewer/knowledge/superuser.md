@@ -53,7 +53,7 @@ Part rules: every task end has a status table in the central file and the reply,
 - **Small**: 1 piece · code total < 200 lines → the lead does it alone, no playbook
 - **Medium**: 2–8 independent pieces · code total ≥ 200 lines → the best-fit playbook
 - **Large or unclear**: over 8 pieces · a wrong pick is costly → `brainstormer` → [`brief-template`](references/brief-template.md) → playbook
-- **XL**: several days, other people involved → [`team-project`](references/playbook-team-project.md)
+- **XL**: several days, other people involved → [`team-project`](../../playbooks/playbook-team-project.md)
 - Unsure → go one size up
 
 **Budget**: if the user gives none, use `สมดุล` (balanced) · **Expect**: 1 line in "การตัดสินใจ" before dispatch, `คาด: size · workers · review rounds · level`, then compare at the end · The 7 playbooks and the budget table are in `sizing`
@@ -282,7 +282,7 @@ Global Constraints: superpowers (MIT) · `skills/writing-plans` · viewed 2026-1
 
 # deep research — many questions in parallel, every claim checked
 
-A mode that builds on the [`research`](playbook-research.md) playbook. The lead splits the topic into sub-questions → a central queue file → workers search in parallel → a checker matches every claim to the text in its source → the lead merges one report. Evidence labels follow [`evidence`](evidence.md).
+A mode that builds on the [`research`](../../../playbooks/playbook-research.md) playbook. The lead splits the topic into sub-questions → a central queue file → workers search in parallel → a checker matches every claim to the text in its source → the lead merges one report. Evidence labels follow [`evidence`](evidence.md).
 
 ## Contents
 
@@ -632,50 +632,6 @@ The core `SKILL.md` section 7 holds only the short form · Open this file before
 **True**: every fact and number comes from the user, a document, or a checked source; if none, put `(รอยืนยัน)` · **On target**: matches the "goal" and "done-when", with unrelated parts cut · **Ready to use**: the user can use it at once with no fixing or guessing · simple per `ground-rules/simplify`
 
 
-## reference: lead-playbook.md
-
-# The lead learns about itself — `~/.claude/superuser/LEAD-PLAYBOOK.md`
-
-This file is identical in every plugin. The original lives in plugin `superuser`. It is a core file (not turned off by config).
-
-`IMPROVEMENTS.md` and the learning round look at where the **team** went wrong. This file looks at where the **lead** decided wrong: sized wrong · gave work to the wrong worker · set the model tier too high or too low · split pieces too small or too large · set too few check rounds.
-
-## The 3-step loop
-
-1. **Predict before handing out work** (section 2 of `superuser`): 1 line in the "การตัดสินใจ" (decisions) table of `CONTEXT.md` (no context file → at the end of the answer):
-   `คาด: ขนาด กลาง · ลูกทีม 3 · รอบตรวจ 2 · ระดับ กลาง`
-2. **Compare when closing the job** (section 7): 1 line under **ผล**: `คาด ลูกทีม 3 · รอบ 2 → จริง ลูกทีม 5 · รอบ 3`
-3. **Record when a condition is met**: a difference of more than 2 times in any one field, or the same kind of difference for the 2nd time (for example a medium document job again used more check rounds than predicted) → add or fix 1 row in this file. If no condition is met, do not record.
-
-## When to use it
-
-- Before sizing any new job, open this file if it exists (≤ 40 rows, quick to read). If you find a row matching the job → use the value in the "ทำแบบนี้แทน" (do this instead) column, and note in the "คาด" line which row you used.
-- A row whose prediction was right 3 times in a row when used → set its "มั่นใจ" (confidence) column to `ใช้ได้` (works). A row that still missed 2 times when used → fix the row or delete it.
-
-## Template
-
-```markdown
-# LEAD-PLAYBOOK — บทเรียนการตัดสินใจของหัวหน้า
-
-ไม่เกิน 40 แถว · เก่าสุดที่ `ใช้ได้` แล้วเกิน 10 แถว → รวมเป็นกฎสั้นในหัวข้อ "กฎที่ตกผลึก"
-
-| วันที่ | งานแบบไหน | คาด | จริง | ทำแบบนี้แทน | มั่นใจ |
-|---|---|---|---|---|---|
-| 2026-10-22 | เอกสารกลาง 5–8 หน้า มี 3 แหล่งขึ้นไป | ลูกทีม 2 · รอบ 1 | ลูกทีม 2 · รอบ 3 | ให้ผู้ตรวจรอบแรกตรวจแหล่งก่อนตรวจภาษา · คาดรอบ 2 | ลอง |
-
-## กฎที่ตกผลึก
-- งานที่มีตัวเลขจากหลายแหล่ง → ตรวจแหล่งก่อน ตรวจภาษาทีหลัง
-```
-
-The "มั่นใจ" column uses 2 words: `ลอง` (trying) · `ใช้ได้` (works).
-
-## Do not
-
-- Do not record customer names, money figures, or secret values (the file lives outside the project).
-- Do not record worker lessons (they go to `TEAM.md` or `IMPROVEMENTS.md`).
-- Do not edit a skill or playbook from this file itself. When the user says "รวมบทเรียน" (merge the lessons) → the playbook `learn-from-session` reads this file too, then proposes moving the "กฎที่ตกผลึก" (crystallised rules) into section 2 of `superuser`.
-
-
 ## reference: learning-loop.md
 
 # Learning round and central queue — details
@@ -710,7 +666,7 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
    | User chooses | "ควรรวมไหม" (should merge?) field in the central queue | What follows |
    |---|---|---|
-   | `รับ + ทำเลย` (accept + do now) | `ควรรวม (<place>)` (should merge) | The lead opens the playbook [`learn-from-session`](playbook-learn-from-session.md) in that round for this item only, without waiting for the user to say "รวมบทเรียน" |
+   | `รับ + ทำเลย` (accept + do now) | `ควรรวม (<place>)` (should merge) | The lead opens the playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md) in that round for this item only, without waiting for the user to say "รวมบทเรียน" |
    | `รับ · เพิ่มใน <place>` (accept) | `ควรรวม (<place>)` | The change goes where the chosen choice says · the user can order it right away, or wait for the next "รวมบทเรียน" · at session start the hook reports how many accepted items are waiting to be merged |
    | `ไม่รับ` (decline) | `ไม่รวม (<the user's reason>)` (do not merge) | Do not propose this again unless there is new evidence · if it is an idea to remember permanently, write 1 file in `out-of-scope/` (template `OUT-OF-SCOPE.md`) · before proposing a new item, match it by idea against the files in that folder first; if found → give the earlier decision instead of proposing again |
    | Free text (the user's own wording) | `ควรรวม (<the user's text>)`, with any pipe character in the text written as `/` so the table row stays intact (the hook counts every value that starts with `ควรรวม`) | The user's text replaces the proposal: change, add or move what they say, nothing more · if the text says "ทำเลย" (do now), handle it like `รับ + ทำเลย` · if the text turns the item down, record `ไม่รวม (<the user's text>)` and handle it like `ไม่รับ` · if it is unclear which item it answers, apply it to the item number it names |
@@ -718,8 +674,8 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
    **Timing.** When sending the answer, record every item in the central queue as `ใหม่` first. Whenever the user answers (this round or the next), the lead edits the existing row per the table. If you can ask with a choice tool before sending the answer, you can record the real value straight away.
 
-   Anything new must get `รับ` before it is created: a new playbook → [`playbook-template`](playbook-template.md) · a new skill or agent → the plugin's skill-writing playbook (if any), otherwise copy the structure from an existing skill or agent in the same branch · a user rule → 1 line in `~/.claude/superuser-style.md`, which works from every project.
-5. **Edit the real files.** The user says "รวมบทเรียน" or "reflect" → playbook [`learn-from-session`](playbook-learn-from-session.md). If the user does not say so, the notes wait, and nobody edits a skill.
+   Anything new must get `รับ` before it is created: a new playbook → [`playbook-template`](../../../playbooks/playbook-template.md) · a new skill or agent → the plugin's skill-writing playbook (if any), otherwise copy the structure from an existing skill or agent in the same branch · a user rule → 1 line in `~/.claude/superuser-style.md`, which works from every project.
+5. **Edit the real files.** The user says "รวมบทเรียน" or "reflect" → playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md). If the user does not say so, the notes wait, and nobody edits a skill.
 
 ## The machine's central queue — `~/.claude/superuser/IMPROVEMENTS.md`
 
@@ -777,7 +733,7 @@ The working files live in `.claude/superuser/` of the work folder, and only the 
 | **secret_scan** | `secret_scan` | The secrets gate (PreToolUse · Write · Edit · Bash · Read · MCP tools): refuses when what is to be written or run contains a real provider key · writing a secret value into `.env` · reading a `.env` that holds keys · appending a secret file to an outbound command · pulling secrets from a CLI (`aws secretsmanager` etc.) · a bare `cat` or `grep` passes · per-item exceptions in `guard-allow.json` · **works even without a team folder** | Must watch itself that no secrets enter files or chat (`safety` item 4) |
 | **rules · post_hints · prompt_rules · stop_rules** | `rules` · `post_hints` · `prompt_rules` · `stop_rules` | Rules in the same format as `guard-rules.json` for the events bash · file · read · tool · prompt · post · stop · outcomes are `deny` · `ask` · `warn` · `block` · conditions from the transcript are possible · built-in examples: `stop-no-test`, code edited but no test run → not allowed to finish, once, passed by a line `ข้ามเทสต์: <reason>` (skip tests: reason) · `post-hint-*` points to a fix when a command fails in a known way, does not block · project rules in `.claude/superuser/rules.json` | No event-based rules; only `guard` for Bash remains |
 | **route_by_tool · suggest** | `route_by_tool` · `suggest` | Tells a skill at work time based on the file, command, or import touched (at most 3 · once per session per agent) · guesses a mistyped skill name and separates synonyms (`ground-rules/simplify` → `superuser:ground-rules`) · for a skill not installed, tell the user, do not install it yourself | The router sees only the text the user typed |
-| **completion_loop** | `completion_loop` | Loop until done: the user types `วนจนเสร็จ: <คำสัญญา> · สูงสุด N รอบ` (loop until done: <promise> · at most N rounds; default 10 · ceiling 50) → the hook does not let it finish until the final message has `<promise>คำสัญญา</promise>` exactly · state is tied to one session · `หยุดวน` (stop looping) cancels · used with [`playbook-unattended-run`](playbook-unattended-run.md) | A long job ends when the lead thinks it is done |
+| **completion_loop** | `completion_loop` | Loop until done: the user types `วนจนเสร็จ: <คำสัญญา> · สูงสุด N รอบ` (loop until done: <promise> · at most N rounds; default 10 · ceiling 50) → the hook does not let it finish until the final message has `<promise>คำสัญญา</promise>` exactly · state is tied to one session · `หยุดวน` (stop looping) cancels · used with [`playbook-unattended-run`](../../../playbooks/playbook-unattended-run.md) | A long job ends when the lead thinks it is done |
 | **version_notice · digest** | `version_notice` · `digest` | At session start, announces a new plugin version once a day or when the version changes · adds `.claude/superuser/digest.md` (made with `superuser/parts/model-scorecard/scripts/digest.mjs` · cut at 3,000 characters) | Does not know a new version exists · picks up work from `CONTEXT.md` only |
 | **listeners · commit_check · push_check · lint_post** | `listeners` (**off by default** because it runs the repo's scripts at session open without going through the `/hooks` page) · `commit_check` · `push_check` · `lint_post` | Before `git commit`, run the repo's existing checkers (`validate-manifests.mjs --fail-code=2` · `content-checks.mjs --commit-msg`); only exit 2 refuses, a crash or timeout = warn "result unknown" · before push, check status within 2 seconds, silent when clean · after a file edit, a light check (JSON · `.mjs` · merge markers) and says what was not checked · the project's listeners in `.claude/superuser/listeners.json` accept only scripts under `hooks/`, output begins with `[hook]`, at most 200 lines | Must run the checkers itself before commit |
 | **name_gate** | `name_gate` · **off by default** | The new-file-name gate (PreToolUse hook · Write for a file that does not exist yet): a name with spaces, Thai letters, an emoji, or the words final · new → ask the user before writing, do not refuse · does not check capital letters (README.md · customer-facing document names per `workspace-rules/document-naming`) · skips `_to_delete` and test fixtures | Must watch new file names itself |
@@ -812,277 +768,9 @@ The working files live in `.claude/superuser/` of the work folder, and only the 
 For jobs over 1 step. **May skip**: a small question · general chat · a read-only playbook · a job where the user made no correction and there was no **`ตัดสินใจเอง`** (decided on my own) → send the first-round `reviewer` alone first; if it passes → skip and note in the log.
 1. **During the work, apply the lesson at once.** The user corrects or changes direction → fix every piece with the same kind of error, apply it to the remaining steps, and pass it on to the next worker. The user corrects a **public fact** → check it against a source first; if the source disagrees → say so in 1 line with the source, then do what the user chooses. Record it starting with `ผู้ใช้แก้ —` (user corrected —).
 2. **At the end.** Send a fresh `learning-reviewer` (medium tier) together with the `reviewer` for the round expected to be last, in the same message → the lead checks the evidence, every item that passes goes under "ควรปรับทีม" (team should change), no cap → for each item the user picks from the choices that fit it (accept with a place to add · decline · later · their own typed answer), item by item.
-3. Skill · agent · playbook files change only when the user says "รวมบทเรียน" or "reflect" ([`learn-from-session`](playbook-learn-from-session.md)).
+3. Skill · agent · playbook files change only when the user says "รวมบทเรียน" or "reflect" ([`learn-from-session`](../../../playbooks/playbook-learn-from-session.md)).
 
 The full procedure (the `review` line · the `learn/` file · the central queue · a failed last round) is in [`learning-loop`](learning-loop.md). The lead's own lessons (sizing · handing out work · tokens) are separate in `LEAD-PLAYBOOK.md`, which is core and is not turned off by this module.
-
-
-## reference: playbook-document.md
-
-# playbook · document — write a document that other people will read
-
-Use when: a report · plan · summary · letter · important message · a document that will be passed on
-Result: a document the reader can use at once, written per `human-writing`
-Main principles: [`work-principles`](../../work-principles/SKILL.md) · `human-writing` (and `design-gate` when the document is looked at, such as a cover or a deck)
-Main pattern: Planning · Reflection (`handoff/agent-patterns`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open `human-writing` first. Identify the reader · what they will do after reading · the file format to deliver · ใคร: หัวหน้าทีม
-2. Gather the facts before writing. Anything with no evidence gets `(รอยืนยัน)` (awaiting confirmation) and is never made up · ใคร: `general-purpose` ตัวใหม่
-3. Lay out the structure: conclusion first → reasons → details → what the reader must do · ใคร: หัวหน้าทีม
-4. Draft one section at a time following the structure · numbers as numerals · 1 topic, 1 term · ใคร: `general-purpose` ตัวใหม่
-5. Check (ตรวจ) against `human-writing`: a fresh subagent reads as the real reader would: can they understand it · can they act on it · is anything missing · compare the numbers against the source · ใคร: `reviewer` ตัวใหม่
-6. Fix the points the team lead has confirmed · ใคร: `general-purpose` ตัวใหม่
-7. Check (ตรวจ) again: look at every earlier finding and every changed spot, then open the real file and look once more (headings · tables · links · images) per [`team-roles`](team-roles.md) · ใคร: `reviewer` ตัวใหม่
-8. Send: if it must go to other people, prepare it in "รออนุมัติ" (awaiting approval) and do not send it yourself · ใคร: หัวหน้าทีม (sends: ผู้ใช้)
-
-## Done when
-
-The target reader can use the document without asking back, and every number matches the source
-
-
-## reference: playbook-learn-from-session.md
-
-# playbook · learn-from-session — make the team better every round
-
-Use when: the user says "รวมบทเรียน" (merge the lessons) or "reflect", and only then. If the user corrects the team on the same issue for the second time, or `.claude/superuser/learn/` has more than 5 notes waiting, tell the user in the report that they should say "รวมบทเรียน", but do not start it yourself.
-Principle: making the same mistake several times means fixing the team's tools (skill · playbook · checks), not just telling an agent to be careful.
-This file is identical in every plugin. The original lives in plugin `superuser`.
-
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. **Gather**, in this order · ใคร: หัวหน้าทีม
-   - The central queue `~/.claude/superuser/IMPROVEMENTS.md` and `IMPROVEMENTS.md`: rows where "รวมแล้ว" (merged) = `ยัง` (not yet) and "ควรรวมไหม" (should merge?) ≠ `ไม่รวม` (do not merge), sorted by "ครั้ง" (times) high to low, then open the evidence under "ที่มา" (source). For a central-queue row (this column exists only in the central queue) that is merged and has reached its "ตรวจวันที่" (check date), look at the log and fill "ผลหลังรวม" (result after merge). It happened again 2 times → that row comes back as this round's job: make it a checker or roll the fix back.
-   - `.claude/superuser/learn/*.md` of the open projects: the "ควรปรับทีม" (team should change) table (older notes: "ควรปรับ skill"). Merge rows about the same issue into one row and count the times.
-2. **Classify**, ใคร: หัวหน้าทีม
-   - **Count the mistake types first.** Tag every row `ไม่ได้เปิด skill` (did not open the skill) · `เปิดแต่ไม่ทำตาม` (opened but did not follow) · `ไม่มีกฎ` (no rule) (definitions in the agent `learning-reviewer`), then count. Mostly `ไม่ได้เปิด` → this round's job is to fix how skills are signalled (`triggers.md` · `hooks/skill-router.json`), not to write more text in the skill.
-   - **A skill that has absorbed 3 merged lessons but mistakes did not drop.** Stop adding text. Propose one of: a checker, a paired example (before → after), or rolling the fix back.
-   - **A repeated mistake** (found 2 or more times · `correction: true` in the log for the same issue): make it a checker, do not write more warnings (`learn-loop/repeated-mistakes-to-checks` if present, otherwise a check script or an item in the pre-send checklist).
-   - **A method that worked, or a skill that says something wrong:** fix the paragraph in SKILL.md (`learn-loop/session-lessons-to-skills` if present).
-   - **A playbook assembled on the spot and reused 2 or more times:** propose it as a permanent playbook per [`playbook-template`](playbook-template.md).
-   - **Fixing an agent or playbook:** fix the matching paragraph · a playbook must still pass `validate-marketplace.mjs`.
-   - **A user rule:** 1 line in `~/.claude/superuser-style.md`, which works from every project.
-   - **Cut:** delete lines a checker already catches, or that duplicate another file.
-   - **A new skill or agent:** only for rows the user has `รับ` (accepted) and that cannot be fixed by changing the existing one · a new agent needs a reason about context, tools, or model, otherwise make it a skill.
-3. **Drop one-off events.** Once is not yet a lesson · ใคร: หัวหน้าทีม
-4. **Every lesson must end as a concrete fix:** a checker · a script · a corrected paragraph. If the existing thing can be fixed, do not create a new one. If a new item contradicts an old one, fix the old one, do not append · ใคร: หัวหน้าทีม
-5. **Propose to the user.** A table: type · where · old → new · evidence · times · expected · check date. Ask them to answer item by item `รับ` (accept) · `ไม่รับ` (decline) · `ไว้ทีหลัง` (later). Items not yet `รับ` go under "รออนุมัติ" and the files are not edited yet · ใคร: หัวหน้าทีม
-6. **Fix only items that are `รับ`** (answered, or `ควรรวม` (should merge) in the queue), one paragraph at a time, never rewriting the whole file. A new checker must be run against the original event to show that it **fails before the fix and passes after**, then keep that event as a test case (a self-test or the script's test). Shared things are fixed in plugin `superuser`, then run `node scripts/sync/sync-superuser.mjs` and `validate-marketplace.mjs` (single-plugin install: propose old → new for the user to fix in the SQT-Marketplace repo) · ใคร: หัวหน้าทีม fixes · `reviewer` ตัวใหม่ checks against the evidence
-7. **Close the list.** Move handled notes to `.claude/superuser/learn/done/`, then in `IMPROVEMENTS.md` and the central queue set the "ควรรวมไหม" field to `ควรรวม` or `ไม่รวม (<reason>)` and the "รวมแล้ว" field to `แล้ว <date> (<file>)` (done <date> (<file>)), only for rows where files were really fixed · ใคร: หัวหน้าทีม
-
-## Done when
-
-Every lesson can point to the file it went into · a repeated mistake has a checker proven to catch the real case · the "ควรรวมไหม" and "รวมแล้ว" fields in the central queue match what was actually done
-
-
-## reference: playbook-pickup-and-pause.md
-
-# playbook · pickup-and-pause — pick up unfinished work · pause so others can take over
-
-Use when: "ทำต่อจากเมื่อวาน" (continue from yesterday) · "ค้างไว้ตรงไหน" (where did we leave off) · taking over from another agent or vendor · "พอก่อน เดี๋ยวมาทำต่อ" (enough for now, I'll continue later)
-Result: a status summary checked against the real thing (when picking up) · a "รับงานต่อ" (pick up the work) section in `CONTEXT.md` that someone else can read and start from at once (when pausing)
-Main patterns: ReAct · Reflection (`handoff/agent-patterns`)
-
-Code work (branch · sandbox/docker · server · test) → the same playbook in plugin `software-development`
-
-## ขั้นตอน — Steps — picking up (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. Read the "รับงานต่อ" section in `CONTEXT.md` · `notes/<plan>.md` (compare the original brief with what the user orders now · use "คำตอบที่ได้แล้ว" (answers already received) instead of asking again) · `ledger/<plan>.md` · messages waiting in `.claude/superuser/inbox/` · handover notes still open in `.claude/superuser/handoff/` (`status` is not `เสร็จ`) · the latest log for what the previous agent really did · ใคร: หัวหน้าทีม
-   - Also read the "รอผู้ใช้" (waiting on the user) table in `CONTEXT.md`: a row that already has an answer in the inbox or the latest message → delete the row and start from the work it unlocks.
-2. Check (ตรวจ) the real thing, do not trust the notes alone. Check the most recently finished gate according to the tracking file (run tests · open that gate's files) · open the work files · check numbers or data the notes claim · the last file-edit date · (if there is git) `git status` and `git log --oneline -10` · ใคร: `reviewer` ตัวใหม่
-3. Write a status summary of no more than 10 lines: what is done · what is left · where it conflicts with the notes · ใคร: หัวหน้าทีม
-   - A note that does not match the real thing → rewrite the note to what was seen, or tag `ขัดกัน` when it cannot be checked now (`handoff` section 5 "Flag contradictions").
-   - The latest gate's check result does not match the notes → go back and make the earlier gate pass, add a row in "รอผู้ใช้", then continue with other parts · no tracking file for this work is found → start over, do not resume on your own.
-4. Claim the item (`รับโดย:` per `handoff` section 5; an item already claimed by someone else → take another), start with "ทำต่อเป็นข้อแรก" (continue first with), then choose or assemble a playbook for the remaining work · ใคร: หัวหน้าทีม
-
-## ขั้นตอน — Steps — pausing (copy into the todo exactly)
-
-1. Bring the piece in progress to a point that can be checked, or roll back to the last checkable point. Do not leave work half-done without saying so · ใคร: ตัวเดิม (ถือ: the piece not yet saved)
-2. Things not yet saved permanently (draft files · uncommitted edits): if they cannot be saved properly, copy them to `_to_delete/pause-<date>/` and say so in the report · ใคร: หัวหน้าทีม
-3. `superuser/status-report` updates "ความคืบหน้า" (progress) · `decision-desk/decision-log` records decisions not yet recorded · ใคร: หัวหน้าทีม
-4. Close completed handover notes (write `Task N: complete` in the plan's ledger) · remove finished items from "รับงานต่อ" (1 line each to `HISTORY.md`) and your own unfinished `รับโดย:` (or mark it `ค้างอยู่`), then rewrite the "รับงานต่อ" section in `CONTEXT.md` through `handoff`: handed over N times (add 1) · continue first with · pieces still open · what to watch out for · ใคร: หัวหน้าทีม · `reviewer` ตัวใหม่ checks against the real thing
-
-Details of notes · ledger · counter are in `handoff` → `team-memory` section 8 · the resume mechanism comes from vsql-extension-builder (no licence stated, take only the mechanism · see 2026-11-10).
-
-## Done when
-
-A person or bot taking over, from any vendor, can read only `CONTEXT.md` and continue the work without asking.
-
-
-## reference: playbook-research.md
-
-# playbook · research — find information that can be confirmed
-
-Use when: you must find an answer that needs evidence · compare options · "ช่วยหาข้อมูล" (help me find information) · numbers or rules that may have changed
-Result: an answer with sources, the date checked, and labels per [`evidence`](evidence.md) (`ตรวจจริง` · `จากแหล่ง` · `อนุมาน` · `ยังไม่ได้ตรวจ`) · user data you do not know gets `(รอยืนยัน)`
-Main principles: [`work-principles`](../../work-principles/SKILL.md) · `research-with-sources`
-Main patterns: Reranker · ReAct (`handoff/agent-patterns`)
-Deep mode: 4 or more sub-questions · the user asks for "deep research" or "วิจัยละเอียด" (research in detail) · a report needing a citation in every paragraph → use [`deep-research`](deep-research.md) instead of the 7 steps below (file queue · workers search in parallel · every claim checked)
-
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. Open `research-with-sources` first. Write 1–3 clear questions, then state what the user will do with the answer and how much of an answer is enough · ใคร: หัวหน้าทีม
-2. Gather widely, 10–30 sources: official sources first, then standards, then named tool maintainers or experts · ใคร: `general-purpose` ตัวใหม่ · return a table of source · link · conclusion of no more than about 40 lines; a long result is written to a file and the path is sent
-3. Score each source 0–3 on 4 items: matches the question · credible · recent enough · complete. If there are many sources, have a small-tier subagent do the first cut · ใคร: `general-purpose` ตัวใหม่ (small tier)
-4. Read in full only the 3–5 top-scoring sources, then record the answer with link and date · ใคร: `general-purpose` ตัวใหม่
-5. Decide. If ≥ 3 independent sources agree, label it `จากแหล่ง` (high confidence when an official source is among them) · what you reasoned from a source gets `อนุมาน` · if fewer than 3 or they conflict, use the value from the official source, label it `จากแหล่ง`, lower the confidence 1 level, append `(รอยืนยัน)`, and say where they conflict · ใคร: หัวหน้าทีม
-6. Check (ตรวจ) against `research-with-sources`: a fresh subagent spot-checks 3 important numbers against the real source · ใคร: `reviewer` ตัวใหม่
-7. Report: answer first, the source scoring table at the end, and say plainly what is still unknown · ใคร: หัวหน้าทีม
-
-## Done when
-
-Every number and claim in the answer has a source, a date, and a label
-
-
-## reference: playbook-review.md
-
-# playbook · review — check work before delivery
-
-Use when: checking work before delivery or real use · "ช่วยดูหน่อยว่ามีอะไรพลาด" (take a look and see if anything is wrong) · the user did it themselves and wants it checked
-Result: a verdict with a list of confirmed problems · **does not fix anything automatically** · read-only work, does not create `CONTEXT.md`
-
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. Set the scope: the piece to check, and the source to compare against · ใคร: หัวหน้าทีม
-<!-- superuser:begin review-steps -->
-2. Prepare the review package per [`review-lenses`](review-lenses.md) item 1: the intent of the work in 1 paragraph (who uses it, for what; if unsure, choose the interpretation with the least impact and do not stop to ask) · the diff as a file · the spec's conditions quoted exactly · the `head:` id · the author's reasoning kept separate in `author-notes.md`, with no opinion on pass or fail put in the prompt · ใคร: หัวหน้าทีม
-3. Choose lenses by the kind of work from [`review-lenses`](review-lenses.md) item 2 (every job has `spec` and `quality`), then follow the checklist of this playbook's main skill (none → a related skill) · ใคร: หัวหน้าทีม
-4. Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker "do not edit the work (you may write your own report in `_to_delete/`)" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)
-5. Confirm (ยืนยัน) item by item. Each finding goes to 1 confirmer per finding, who does not know who found it. The default is `FALSE_POSITIVE`; it becomes `ยืนยัน` (confirmed) only with evidence and confidence of at least 80, per item 3 of `review-lenses` · ใคร: `reviewer` ตัวใหม่ (read-only)
-6. Split into 3 groups: สูง · กลาง · ต่ำ (high · medium · low, as defined in `reviewer`). Items that cannot be confirmed get `ยังไม่ได้ตรวจ`. Record every item you dismiss in `ledger.md` with a reason from the list (`false_positive` · `intentional` · `deferred` · `rejected` · `มีมาก่อน` (pre-existing)), then read the file back and count so it matches the number dismissed. Round 2 and later: compare the previous round's items with the diff to see they were really fixed · ใคร: หัวหน้าทีม
-7. Check freshness before reporting. Compare `head:` in the package with the real current state. Mismatch, or a checker still running, failed, or had its result cut → report that the result is stale or incomplete and do not count it as clean · ใคร: หัวหน้าทีม
-8. Report: a 1-line verdict (`ส่งได้` (ready to deliver) · `ส่งได้หลังแก้` (deliver after fixes) · `ยังไม่ควรส่ง` (not yet ready to deliver)), then the list and a work summary per `superuser` section 7 · ใคร: หัวหน้าทีม
-
-## Done when
-
-Every item in the report points to a spot in the work and has passed confirmation
-<!-- superuser:end review-steps -->
-
-
-## reference: playbook-team-project.md
-
-# playbook · team-project — XL multi-day work with people and agents on the team
-
-Use when: big work that cannot finish in one session · several milestones · real people (teammates) take pieces and work alongside agents · "โปรเจกต์นี้ทำกับทีม" (this project is done with a team) · "งานเป็นเดือน" (month-long work)
-Result: `docs/BRIEF.md` + `docs/BUILD-PLAN.md` split into milestones and pieces · a `handoff/<id>.md` note for every piece · work that can be picked up across days without asking
-Main patterns: Planning → Multi-Agent → Reflection per milestone (`handoff/agent-patterns`)
-
-**3 roles, never swap them.** The **owner** (the user: decides what awaits approval, does not do middle steps) · the **teammate** (a person: takes a `handoff` note and works like a worker, and writes the handover note back the same way) · the **worker** (an agent: per `team-roles`). People and agents use the same work order; only the `to:` field differs, holding a person's name.
-
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. Understand: read the brief · what already exists in the project · constraints (budget · people · time) · fill gaps by research + vote, a missing fact → `(รอยืนยัน)` · ใคร: หัวหน้าทีม
-2. Choose a path: `brainstormer` ตัวใหม่ proposes 2–3 paths (a very important path uses MoA) → the lead picks 1 → write the brief per `brief-template` into `docs/BRIEF.md` · ใคร: `brainstormer` ตัวใหม่ → the lead
-3. Split into milestones: each milestone must end in something checkable that can be shown to the owner · record in the "สถานะล่าสุด" (latest status) table in `docs/BUILD-PLAN.md` per `superuser/status-report` · ใคร: หัวหน้าทีม
-4. Lay out the shared things + the work split table: outline · data shape · templates · shared conventions (language · naming · commit), done by the lead alone · a table `ชิ้น | ไฟล์ที่แตะ | ขนาด | ต้องรอชิ้นไหน | ใคร (คน/agent) · ระดับ` (piece | files touched | size | must wait for which piece | who (person/agent) · tier) makes clear which piece goes to which teammate · ใคร: หัวหน้าทีม
-5. Write a note for every piece: every XL piece must be a file `handoff/<id>.md` per the skill `handoff` (because it surely crosses sessions), not just a chat message · ใคร: หัวหน้าทีม
-6. Do the work: agent pieces are sent together in one message, by rank and graph width (`team-roles` "แบ่งงาน" (splitting the work) · more than 8 at once → `handoff/parallel-split-and-merge`) · for a person's piece, send the note's path to the teammate with a due date for the returned note · pieces that must wait on others go in the next round · ใคร: ลูกทีมตัวใหม่ (a worker) per piece · ผู้ร่วมทีม (the teammate) per the note
-7. Prove (พิสูจน์), per milestone: merge the milestone's pieces, then `reviewer` ตัวใหม่ checks the whole milestone in one go against the brief's "เสร็จเมื่อ" (done when) · risky work (money · law · health · sent to outsiders) uses `handoff/adversarial-review-panel` · fail → fix → recheck, up to the round ceiling in `team-roles` · ใคร: `reviewer` ตัวใหม่
-8. End-of-day sync: collect incoming handover notes (people and agents equal) · update BUILD-PLAN + "ความคืบหน้า" (progress) and "รับงานต่อ" (pick up the work) in `CONTEXT.md` per playbook `pickup-and-pause` · record decisions in `decision-desk/decision-log` · ใคร: หัวหน้าทีม
-9. Report to the owner: at the end of a milestone or week, with `superuser/status-report` · items that cost money or cannot be reversed go under "รออนุมัติ" without blocking other pieces · ใคร: หัวหน้าทีม
-
-## Done when
-
-Every milestone in the "สถานะล่าสุด" table is `เสร็จ` with check evidence, and a fresh person or bot can read the single file `CONTEXT.md` and pick up the work without asking
-
----
-
-Rules specific to XL work
-- **Check per milestone, not at the end of the job.** For month-long work checked only once at the end, finding the break point is too late to fix.
-- **A person's and an agent's pieces must not touch the same file.** The split table must state `files_allowed` with no overlap at all · shared files are written by the lead alone (`team-files`).
-- **People deliver slower than agents.** Design so a person's piece does not block an agent's piece (people take pieces needing judgement · agents take mechanical pieces) · a person's piece that is `ติด` or overdue → the lead proposes, under "รออนุมัติ", taking it over or sending it to a worker.
-- **Every day must end at a point where work can be picked up.** No day leaves work sitting purely in chat.
-
-
-## reference: playbook-template.md
-
-# playbook · <name> — <what it does, in at most 8 words>
-
-Use when: <the situation, or 2–3 phrases the user says>
-Result: <what the user gets · file format>
-Main principles: [`<principle skill>`](../../<principle skill>/SKILL.md) · <the `references/*.md` files to open first>
-Main skills: <the skills the steps call, with the `references/` file for each>
-Main patterns (optional): <Planning · ReAct · Reflection · Multi-Agent · MoA (Mixture-of-Agents) · Reranker used> (`handoff/agent-patterns`)
-
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. Understand: <what to read · what to compare against> · ใคร: หัวหน้าทีม
-2. Plan: <split into checkable pieces> · ใคร: หัวหน้าทีม (unclear brief: `brainstormer` ตัวใหม่)
-3. Do: <one piece at a time> · ใคร: `<branch agent>` ตัวใหม่ per piece (<model tier>)
-4. Prove (พิสูจน์): <what to check against the real thing, and with what> · ใคร: `reviewer` ตัวใหม่ (or the branch's specialist reviewer) · fail → fix → recheck
-5. Report: <what must be in the answer> · ใคร: หัวหน้าทีม
-
-## Done when
-
-<1–2 lines of checkable conditions>
-
----
-
-How to use this template
-- **Assemble on the spot during the work.** Write to this structure straight into the todo, no file needed, and say in the final report that it was assembled on the spot.
-- **Make it a permanent playbook.** When the same pattern is used 2 or more times and the user agrees, create `references/playbook-<name>.md` and add 1 row to the playbook table in section 2 of `superuser`.
-- Each step must be checkable. A step you cannot give a "done when" must be split smaller, and the total is at most 9 steps.
-- **Tie requirements to criteria before doing.** For work with many requirements, the planning step writes a table `ข้อกำหนด | อยู่ส่วนไหนของงาน | ตรวจด้วยอะไร` (requirement | where in the work | how to check). A requirement with no place or no way to check is the one that will slip · the prove step uses this table, row by row.
-- **Detail only the next 2–3 steps.** Further steps get only a heading · a step that breaks twice → split into sub-steps, do not retry the same way (the ADaPT idea — As-needed Decomposition and Planning: split the task when it fails).
-- **A step that cannot be undone locally** (migration · overwriting a file · deleting) → back up or dry-run first within the same step · a step that affects outsiders still goes to "รออนุมัติ" (awaiting approval) as before.
-- **Building something new.** The first doing step is a thin path that works end to end, 1 line from start to finish, then fill in part by part.
-- **A step handed to someone new ends with a stage card** `handoff/<task-id>/<NN>-<step>.md` (`handoff` section 4b) · the next step's brief points to that card only, not to the chat.
-- **Every step says `ใคร:` (who:)** at the end of the line: the lead · a real agent name in backticks (or `general-purpose` · `Explore` · `Plan`) · a fresh agent every step, except holding something hard to transfer, "the same one (holding …)" · the user is not the one doing a middle step (ask together at the start, or "รออนุมัติ").
-- **The check step sits after the last doing step.** A fresh `reviewer` (or a specialist reviewer such as `design-critic` · `qa-tester`) · the lead confirms every finding itself · the user choosing a path does not count as a check · `validate-marketplace.mjs` checks all of this.
-
-
-## reference: playbook-unattended-run.md
-
-# playbook · unattended-run — long work the user is not watching
-
-Use when: "ทำให้เสร็จ เดี๋ยวกลับมาดู" (finish it, I'll come back to look) · "ไม่ต้องถาม" (don't ask) · multi-step work the user will check in one go
-It is a wrapper around the work, not a replacement for the work's playbook: it controls carrying on until finished, while each piece inside still chooses its playbook by the work as usual.
-`ลูกทีมต่อชิ้น` (worker per piece): `general-purpose` ตัวใหม่
-`ผู้ตรวจต่อชิ้น` (checker per piece): `reviewer` ตัวใหม่
-`รออนุมัติที่เจอบ่อย` (commonly found awaiting-approval items): sending a message to outsiders · paying money · deleting the user's files
-
-<!-- superuser:begin unattended-steps -->
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. Write a checkable end condition: which file must exist · which table must be complete · which draft must be ready to send · running with `claude -p` → always add `--max-budget-usd <budget>` (budget unknown → ask in the single set of questions at the start). Hitting the ceiling = `ติด`, then report how far it got · ใคร: หัวหน้าทีม
-2. Split the work into pieces that each end with a check (pieces whose check can be a command → write them as cards and let `ground-rules/parts/principle-prove-it-works/scripts/card.mjs verify` decide, per `references/cards.md` of that part; the Stop gate then stops the session once per stop while a card is unproven), record them in the "ความคืบหน้า" (progress) table in `CONTEXT.md`, choose a sub-playbook for each piece, and hand them out to fresh subagents one piece at a time · ใคร: หัวหน้าทีม
-   - **Check external tools before handing out the first piece.** For any piece that needs an MCP (Model Context Protocol) tool, load that tool by name with ToolSearch and call it once to test now (before the user leaves). Cannot call it → mark that piece `ติด` at once, with the fix written step by step (which server to connect · how to log in), then carry on with other pieces. Do not call the API directly with curl or a token in a command instead, because that goes beyond the permission the user gave.
-3. Do one piece at a time. Pass the section 4 criteria, then go to the next piece. Breaks twice → split into sub-steps, do not retry the same way · after 3 rounds → record it as `ติด` and go to other pieces · ใคร: workers per the `ลูกทีมต่อชิ้น` line above, a fresh one per piece · check (ตรวจ): per the `ผู้ตรวจต่อชิ้น` line above
-   - **After getting stuck.** Record in "ค้างอยู่" (pending) what was tried · where the problem probably is · what is needed to go on. Keep the unfinished work separately as a draft, not over pieces that already passed.
-   - **A piece that must wait for a stuck piece.** Record it as `ติด` with reason `รอ <piece>` (waiting for <piece>), without trying.
-   - **All other pieces are done.** Have a fresh agent on a larger model try once more from that note (an answer in the inbox → start from the answer).
-   - **Still stuck.** Keep it in the report with what is needed from the user · the user answers later → a new session reads `CONTEXT.md` and continues from that piece.
-   - **Stuck because it must be the user** (a decision · a check by eye or ear · spending money or tokens · endorsing text an agent wrote on their behalf): add a row to the "รอผู้ใช้" (waiting on the user) table of `CONTEXT.md` and go on to other pieces, without stopping to wait.
-4. Every time you choose a path on your own, record it in the "การตัดสินใจ" (decisions) table at once, do not bundle it to write at the end · ใคร: หัวหน้าทีม
-5. If you meet an item that is "รออนุมัติ" (example in the `รออนุมัติที่เจอบ่อย` line above · full list in `autonomy`, section "รออนุมัติ — ทุกสาขา" of `superuser`), prepare it ready to press, never do it yourself; put questions the user must answer under "ค้างอยู่" · ใคร: หัวหน้าทีม (approval: the user)
-   - **Messages to outsiders are written as drafts in the outbox.** An email draft, a reply, a review, or a post goes into a file `.claude/superuser/outbound/<date>-<topic>.md` (recipient · channel · ready-to-send text · reason for sending), then move on to the next piece without stopping to wait for a person · drafting needs no approval, actually sending does · the user sends it, or orders it sent later on their behalf · list the outbox item in the "รอผู้ใช้" table of `CONTEXT.md`, 1 row per file.
-6. After finishing each piece, update "ความคืบหน้า" and "รับงานต่อ" (pick up the work), then look in `.claude/superuser/inbox/`, so a user coming back midway sees the latest status · starting a new session mid-job → run the "เสร็จเมื่อ" (done when) checker of the latest `เสร็จ` piece once before the next piece; fail → fix that piece first · ใคร: หัวหน้าทีม
-7. When the job is finished, check all the step 1 conditions once more, run the learning round, then report once: what is done · what is stuck · how many decisions made on your own · what awaits approval · what is pending · ใคร: หัวหน้าทีม (re-checking the conditions: `reviewer` ตัวใหม่)
-   - End the report with a table `ขั้น | ผล | หลักฐาน` (step | result | evidence), 1 row per condition in step 1 · evidence is a file path · link · check result · summarise as **"ผ่าน X / N"** (passed X of N) counted from the real checker, not from what workers say · an item that needs a human eye does not count as passed, put it in a separate row `ต้องให้คนดู` (needs a person to look) · for items that failed, give the cause in 1 line.
-
-## Done when
-
-All the step 1 conditions pass, or every remaining piece has a reason why it is stuck
-<!-- superuser:end unattended-steps -->
-
-## Sources
-
-Checking tools before starting and stopping when absent: pagerduty (LICENSE present, type not yet stated) · `commands/pre-commit-risk-scoring.md` and rootly · `agents/deploy-guardian.md` · outbox: claude-remember (redistribution not permitted · take the mechanism only) · `outbound/README.md` · see 2026-11-10
 
 
 ## reference: review-gate.md
@@ -1125,7 +813,7 @@ Reasons: a test that fails before the fix filters patches twice as accurately (a
 
 # review-lenses — review package · lenses · item-by-item validator gate
 
-Used with [`playbook-review`](playbook-review.md) · `reviewer` · skill `handoff/adversarial-review-panel` of plugin superuser · everywhere a fresh reviewer is used.
+Used with [`playbook-review`](../../../playbooks/playbook-review.md) · `reviewer` · skill `handoff/adversarial-review-panel` of plugin superuser · everywhere a fresh reviewer is used.
 
 The one flow in brief: **review package → reviewer holds lenses (checklists) → validator confirms item by item → log dismissed items with reasons → freshness check before reporting.** Reviewers find problems easily. Validators leave only the real ones. The package and the freshness check make everyone look at the same version of the work.
 
@@ -1309,9 +997,9 @@ One lead is good at 4 things: **dispatching** · **rating team members** · **ma
 | Size | Judged by | What to do |
 |---|---|---|
 | **Small** | 1 piece (piece = a part that can be done without waiting on others, e.g. 1 module with its tests) · code task: total expected < 200 lines even across several files · ≤ 50k tokens · a single question · a one-spot fix · instantly reversible | The lead does it alone: no split, no playbook or reference, no log or team files · check the result before answering · answer as one word or 3 lines (section 7) |
-| **Medium** | 2–8 independent pieces · code task: total expected ≥ 200 lines (below this, splitting costs more and is no faster, bench 2026-11-11) · several steps, but the way is known (a known way still needs splitting) | The best-fit playbook (table below) · no match → compose one per [`playbook-template`](playbook-template.md) · number of workers = width of the task graph |
+| **Medium** | 2–8 independent pieces · code task: total expected ≥ 200 lines (below this, splitting costs more and is no faster, bench 2026-11-11) · several steps, but the way is known (a known way still needs splitting) | The best-fit playbook (table below) · no match → compose one per [`playbook-template`](../../../playbooks/playbook-template.md) · number of workers = width of the task graph |
 | **Large or unclear** | (the hook counts ≥ 5 pieces or risky work as "must open this skill", which may be medium in this table) over 8 pieces, or a critical path longer than 4 pieces · several possible routes · a wrong pick is costly | A fresh `brainstormer` proposes 2–3 routes → the lead picks 1 → brief per [`brief-template`](brief-template.md) at `docs/BRIEF.md` → playbook · lay out the whole graph first; worker count comes from graph width, with non-overlapping duties |
-| **XL (several days · milestones · people on the team)** | cannot finish in one session · a real person takes a piece alongside an agent | [`team-project`](playbook-team-project.md) — brief → BUILD-PLAN splits milestones → a `handoff` note for every piece · check per milestone · close the day with "รับงานต่อ" (pickup) |
+| **XL (several days · milestones · people on the team)** | cannot finish in one session · a real person takes a piece alongside an agent | [`team-project`](../../../playbooks/playbook-team-project.md) — brief → BUILD-PLAN splits milestones → a `handoff` note for every piece · check per milestone · close the day with "รับงานต่อ" (pickup) |
 
 The numeric thresholds are defaults and not yet measured (tied to S/M/L 20/50/100k and WORKFLOW_AT 8 in `plan.mjs`) · For an unknown piece size, use that step's PERT expected value from `superuser/model-scorecard` (section "ขนาดชิ้นงานจากงานเก่า", piece size from past work) · Unsure of size → treat as one size up · Used more than 2 times the planned workers and still not done → review the plan and log 1 row in "การตัดสินใจ"
 
@@ -1327,7 +1015,7 @@ The numeric thresholds are defaults and not yet measured (tied to S/M/L 20/50/10
 
 ## Expectation
 
-**Expectation**: 1 line in "การตัดสินใจ" before dispatch: `คาด: size <small/medium/large> · workers <N> · review rounds <N> · level <small/medium/large>` (Graph form appends `· critical path <N>k · max width <N> · speedup <N> times`) · At the end compare with what actually happened and with the tokens from `log/SUMMARY.md` (section 7) · A repeated gap is a lesson for the lead, logged per [`lead-playbook`](lead-playbook.md) · Before sizing, open `~/.claude/superuser/LEAD-PLAYBOOK.md` if it exists
+**Expectation**: 1 line in "การตัดสินใจ" before dispatch: `คาด: size <small/medium/large> · workers <N> · review rounds <N> · level <small/medium/large>` (Graph form appends `· critical path <N>k · max width <N> · speedup <N> times`) · At the end compare with what actually happened and with the tokens from `log/SUMMARY.md` (section 7) · A repeated gap is a lesson for the lead, logged per [`lead-playbook`](../../../playbooks/lead-playbook.md) · Before sizing, open `~/.claude/superuser/LEAD-PLAYBOOK.md` if it exists
 
 ## Choosing a playbook
 
@@ -1335,13 +1023,13 @@ For medium tasks and up, pick **1** playbook or compose your own, and read the w
 
 | playbook | use when |
 |---|---|
-| [`research`](playbook-research.md) | finding information or an answer that must be confirmed · comparing options |
-| [`document`](playbook-document.md) | a document, report, plan, or text others will read |
-| [`review`](playbook-review.md) | checking work before sending or before real use |
-| [`unattended-run`](playbook-unattended-run.md) | a long task the user will not watch — "ทำให้เสร็จ" (get it done) · "ไม่ต้องถาม" (no questions) |
-| [`learn-from-session`](playbook-learn-from-session.md) | "รวมบทเรียน" (roll up lessons) · "reflect" · fixing a team that repeats the same issue |
-| [`pickup-and-pause`](playbook-pickup-and-pause.md) | "ทำต่อจากเมื่อวาน" (continue from yesterday) · taking over from another agent · "พอก่อน" (stop for now) |
-| [`team-project`](playbook-team-project.md) | an XL task over several days with milestones · a real person takes pieces alongside an agent |
+| [`research`](../../../playbooks/playbook-research.md) | finding information or an answer that must be confirmed · comparing options |
+| [`document`](../../../playbooks/playbook-document.md) | a document, report, plan, or text others will read |
+| [`review`](../../../playbooks/playbook-review.md) | checking work before sending or before real use |
+| [`unattended-run`](../../../playbooks/playbook-unattended-run.md) | a long task the user will not watch — "ทำให้เสร็จ" (get it done) · "ไม่ต้องถาม" (no questions) |
+| [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md) | "รวมบทเรียน" (roll up lessons) · "reflect" · fixing a team that repeats the same issue |
+| [`pickup-and-pause`](../../../playbooks/playbook-pickup-and-pause.md) | "ทำต่อจากเมื่อวาน" (continue from yesterday) · taking over from another agent · "พอก่อน" (stop for now) |
+| [`team-project`](../../../playbooks/playbook-team-project.md) | an XL task over several days with milestones · a real person takes pieces alongside an agent |
 
 Examples of model levels and team shapes for this plugin → [`examples`](examples.md)
 
@@ -1366,7 +1054,7 @@ The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/`
 | `.claude/superuser/log/` · `inbox/` · `learn/` | The log the hook records · incoming messages · learning-round notes | Details in [`learning-loop`](learning-loop.md) |
 | `.claude/superuser/handoff/` | Work order + handover note, 1 piece per file (`<id>.md`) · a piece's long result in `<id>/` | Format per the skill `handoff` · the lead writes the order, a worker appends its own handover note |
 | `.claude/superuser/log/SUMMARY.md` | A log summary for people: cumulative per agent (tasks received · finished normally · failed · working time) · tasks sent to workers today · daily for 30 days | The hook writes it each time the lead finishes a round, never edit by hand · "finished normally" is not a check result; check results are in `docs/BUILD-PLAN.md` or `CONTEXT.md` |
-| `.claude/superuser/outbound/` | Draft messages to outsiders awaiting the user to send | The lead writes them · actually sending needs approval · details in [`playbook-unattended-run`](playbook-unattended-run.md) item 5 |
+| `.claude/superuser/outbound/` | Draft messages to outsiders awaiting the user to send | The lead writes them · actually sending needs approval · details in [`playbook-unattended-run`](../../../playbooks/playbook-unattended-run.md) item 5 |
 | `.claude/superuser/notes/` · `ledger/` · `out-of-scope/` · `learn/drop/` | The plan's notebook · ledger · rejected ideas · lessons dropped along the way | The lead writes them · before writing, `git check-ignore` must find it and the path must not be a symlink · details in `handoff` → `team-memory` section 8 |
 | `docs/BRIEF.md` | Summary of a big job after brainstorming, per [`brief-template`](brief-template.md) | Overwrite when the job changes direction |
 | `_to_delete/` | Temporary things · files that were "deleted" | Never really delete; move them here |
@@ -1394,7 +1082,7 @@ When you find something new that also fits other jobs, record 1 row **at once**,
 - **ใครเจอ** (who found it): an agent name such as `<plugin>:reviewer` · `หัวหน้าทีม` (the lead) · `ผู้ใช้` (the user) · several are ordered with → · the one who writes it into the file is always the lead.
 - **The same issue found again:** add evidence to the existing row, do not add a row.
 - **After recording a new row:** also add 1 row to the central queue `~/.claude/superuser/IMPROVEMENTS.md` ([`learning-loop`](learning-loop.md)).
-- **Merging into a skill:** only when the user says "รวมบทเรียน" (merge the lessons) (playbook [`learn-from-session`](playbook-learn-from-session.md)) · during other work, never edit a skill in SQT-Marketplace yourself.
+- **Merging into a skill:** only when the user says "รวมบทเรียน" (merge the lessons) (playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md)) · during other work, never edit a skill in SQT-Marketplace yourself.
 
 ## Several AIs in one repo (หลาย AI ใน repo เดียว)
 
@@ -1446,7 +1134,7 @@ Problem levels use one set in every file: **สูง · กลาง · ต่�
 - **The team lead confirms every item the reviewer finds**: read that spot or run it to see it, and do not let the reviewer confirm its own work · `reviewer` has no web search tool (to prevent data leaks) · for items marked `(ยังไม่ได้ตรวจ — ต้องค้นเว็บ)` (not yet checked, needs web search) the lead searches itself under the 3-source rule before closing the task, and does not leave them open
 - **Every step gets a fresh agent**, sent with the previous report · you may reuse the same one when it holds something hard to move (an unsaved file · a running server), and write "same agent (holding …)" · for a fix round after a review round, you may send a follow-up message to the same fixer (no need to re-read files) and write "same agent (fix round)" · the reviewer is always fresh · changing the model tier = always a fresh agent
 - **The user is not the one who does a middle step of a playbook**: what must be learned from the user is asked once at the start as a choice question, every option with evidence (skill `superuser` section 6) · no step asks and waits for an answer midway · no answer → use the recommended option and note it under **ตัดสินใจเอง** · an irreversible or paid decision goes to "รออนุมัติ" at the end and does not block other steps
-- **A teammate (a person) is not the user**: for an XL task with real teammates, the person takes a piece like a worker: receives a `handoff/<id>.md` sheet (the `to:` field is the person's name), follows its "เสร็จเมื่อ", then writes a handoff sheet back into the same file · all the same rules (files touched · report format · the 4 status values) · the task owner still does not do a middle step per the previous item · playbook details in [`team-project`](playbook-team-project.md)
+- **A teammate (a person) is not the user**: for an XL task with real teammates, the person takes a piece like a worker: receives a `handoff/<id>.md` sheet (the `to:` field is the person's name), follows its "เสร็จเมื่อ", then writes a handoff sheet back into the same file · all the same rules (files touched · report format · the 4 status values) · the task owner still does not do a middle step per the previous item · playbook details in [`team-project`](../../../playbooks/playbook-team-project.md)
 - `validate-marketplace.mjs` checks every item above
 
 ## Splitting the work (medium tasks and up): simple, and every piece goes one way

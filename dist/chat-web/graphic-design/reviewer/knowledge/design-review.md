@@ -18,7 +18,7 @@ Not for: a second look at text, code or a plan → a new `reviewer` agent · fix
 1. Know the job: placement, campaign sentence, one action (from the `campaign-set` card). Without it, point 1 cannot be judged.
 2. View at real size: on a phone for social (or 375 px wide on screen), at arm's length for print proofs. Look at the exported file, not the layout.
 3. 2-second test: look for 2 seconds, look away, say what it was about. Then squint, zoom to 10%, or blur 10 px: what still shows is the real hierarchy. If the offer or the one action disappears and the photo stays, point 2 fails whatever the sizes say.
-4. Score the 8 points below, pass or fail by the criteria, 1 line each. Name each fail with its flaw code from `design-principles` part `design-fundamentals` [`flaw-taxonomy.md`](../design-principles/parts/design-fundamentals/references/flaw-taxonomy.md) (e.g. `A4 misaligned`), and settle contrast, sizes and colour shares with its `scripts/fundamentals_check.py`, not by eye. On a first sketch check points 1 and 2 only; before it ships check all 8 plus the defects list.
+4. Score the 8 points below, pass or fail by the criteria, 1 line each. Name each fail with its flaw code from `design-principles` part `design-fundamentals` [`flaw-taxonomy.md`](../../principles/design-principles/parts/design-fundamentals/references/flaw-taxonomy.md) (e.g. `A4 misaligned`), and settle contrast, sizes and colour shares with its `scripts/fundamentals_check.py`, not by eye. On a first sketch check points 1 and 2 only; before it ships check all 8 plus the defects list.
 5. Rank the top 3 fixes by impact on the one action. Each fix names the element, the change and the amount (not "feels busy"; say "remove the second badge; the price badge alone carries the offer"). With more than 3 candidates, rank with `decision-desk/decision-scoring` `priority`: `node <decision-scoring>/scripts/decide.mjs priority fixes.json` (`<decision-scoring>` = folder of skill `superuser:decision-desk`): reach = how many pieces in the set the fault touches, impact 0.25–3 on the one action, confidence 0–1, effort in hours; example [fix-priority.example.json](references/fix-priority.example.json) (made-up numbers, run 2026-10-28); a tie → the cheaper fix first.
 6. Name 1 specific thing to keep that the fixes must not break.
 7. Write the result with the sheet in [review-sheet.md](references/review-sheet.md).
@@ -57,7 +57,7 @@ Alt text: every post, banner or video cover that goes out has 1 line of alt text
 - [`references/fix-priority.example.json`](references/fix-priority.example.json) — open when ranking more than 3 fixes
 - [`references/worked-critique.md`](references/worked-critique.md) — open for a model critique (IG story) and weak-to-strong fix wording
 - [`references/sources.md`](references/sources.md) — WCAG source and check dates
-- [`design-principles/parts/design-fundamentals/references/flaw-taxonomy.md`](../design-principles/parts/design-fundamentals/references/flaw-taxonomy.md) — open for the flaw codes and which flaws are measured
+- [`design-principles/parts/design-fundamentals/references/flaw-taxonomy.md`](../../principles/design-principles/parts/design-fundamentals/references/flaw-taxonomy.md) — open for the flaw codes and which flaws are measured
 - Related: `brand-kit` (point 7) · `campaign-set` (safe zones, point 4) · `brand-kit` (sibling comparison, point 7)
 
 ## Run as a command
