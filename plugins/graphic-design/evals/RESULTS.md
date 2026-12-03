@@ -1,5 +1,18 @@
 # ผล eval ของ graphic-design
 
+## 2026-12-03 · `design-principles-val-audio-behaviour` หลังเติมความยาว sonic logo · graphic-design 0.45.1 · sonnet · ไม่มีแขนเทียบ · 3 รอบ · $0.30
+
+| รอบ | คะแนน | ข้อที่ตก | เปิด skill · อ่าน `audio.md` |
+|---|---|---|---|
+| ก่อนแก้ (หัวข้อ 4 เคสด้านล่าง) | 0.67 | `sonic-logo-under-3s` 3 | 3/3 · – |
+| หลังเติมตัวเลข แต่ตัวรันยังหาแค่ `skills/` ($0.11) | 0.67 | `sonic-logo-under-3s` 3 | 0/3 · 0/3 |
+| หลังแก้ตัวรัน ($0.19) | 1.00 | – | 3/3 · 3/3 |
+
+อ่านผล:
+- `references/audio.md` ไม่มีตัวเลขความยาว sonic logo · เติมว่า "ราว 2–3 วินาที ตัวยาวไม่เกินราว 5 วินาที" พร้อมแหล่ง S15 (Listen: "running 2-3 seconds") และ S16 (Wubble: "typically 2-5 seconds") ที่เปิดยืนยันแล้ว และบอกตรง ๆ ว่าไม่มีมาตรฐานทางการ (คำพูดจากทั้ง 2 หน้าเก็บไว้ที่ `_to_delete/2026-12-03-sonic-logo/sources.md` ในโฟลเดอร์หลัก) · grader รับช่วง "2–3 วินาที" ด้วย แต่ต้องมีคำว่า sonic โลโก้ หรือเสียงนำอยู่ก่อนตัวเลข จึงไม่จับ "fade 1-3 วินาที" (ลองกับคำตอบ 3 รอบล่าสุดแล้ว ยังผ่านครบ)
+- รอบที่สองไม่เปิด skill เลย เพราะ PR #215 ย้าย `design-principles` ไปอยู่ `principles/` แต่ตัวรัน eval ยังหา skill ใน `skills/` อย่างเดียว ตัวบอก skill จึงตัดชื่อนี้ทิ้ง และสิทธิ์อ่านไฟล์ก็ครอบแค่ `skills/` · แก้ `scripts/evals/ab/eval-router*.mjs` และ `plugin-eval.mjs` ให้อ่านโฟลเดอร์ skill จาก `plugin.json` แล้วเปิดและอ่านครบ 3/3
+- ผล eval ของ skill หลักคิดทุก plugin ที่รันหลัง PR #215 แต่ก่อนการแก้นี้ จึงวัดแบบไม่มีตัวบอก skill · ผลดิบ `_to_delete/2026-12-03-sonic-logo/{audio,audio2}.json` ในโฟลเดอร์หลัก
+
 ## 2026-12-03 · 4 เคสที่ยังไม่เปิด skill ในรอบ 4 หลังเพิ่มแถวตัวบอก skill · superuser 4.14.10 · graphic-design 0.44.9 · sonnet · ไม่มีแขนเทียบ · เคสละ 3 รอบ · $1.06
 
 รันด้วย `plugin-eval.mjs graphic-design --only "<4 เคส>" --no-probe --ablation none --runs 3` ($0.88) แล้วแก้ `brand-kit` และรันเคส style lock ซ้ำ ($0.18)
