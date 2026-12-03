@@ -458,6 +458,8 @@ export function layoutProblems(files, manifest) {
     if (/^skills\/[^/]+-principles\//.test(f)) out.push(`${f}: หลักคิดต้องอยู่ใน principles/<ชื่อ>/ ไม่ใช่ skills/`);
     if (/^skills\/[^/]+\/references\/(lead-playbook|playbook-[^/]+)\.md$/.test(f)) out.push(`${f}: playbook ต้องอยู่ใน playbooks/ ไม่ใช่ references/ ของ skill`);
     if (/^principles\/[^/]+\.md$/.test(f)) out.push(`${f}: ไฟล์ใน principles/ ต้องอยู่ในโฟลเดอร์ <ชื่อ>-principles/ ที่มี SKILL.md`);
+    if (/^principles\/[^/]+\/SKILL\.md$/.test(f) && !/^principles\/[^/]+-principles\//.test(f)) out.push(`${f}: โฟลเดอร์ใน principles/ ต้องชื่อ <ชื่อ>-principles`);
+    if (/^playbooks\/[^/]+\//.test(f)) out.push(`${f}: playbook วางตรงใน playbooks/ ไม่ซ้อนโฟลเดอร์ย่อย`);
   }
   const paths = [].concat(manifest?.skills ?? []).map((s) => String(s).replace(/^\.\//, '').replace(/\/$/, ''));
   if (files.some((f) => f.startsWith('principles/'))) {
@@ -824,8 +826,8 @@ function selfTest() {
   if (br) ok++;
   // 3 ชั้นแยกโฟลเดอร์ (2026-12-03): หลักคิดหรือ playbook ที่หลุดกลับไปใต้ skills/ และ plugin.json ที่ลืม ./principles/ ต้องโดนจับ
   const layGood = layoutProblems(['skills/a/SKILL.md', 'principles/x-principles/SKILL.md', 'playbooks/playbook-a.md'], { skills: ['./skills/', './principles/'] }).length === 0;
-  const layBad = layoutProblems(['skills/x-principles/SKILL.md', 'skills/superuser/references/playbook-a.md', 'principles/loose.md', 'principles/y-principles/SKILL.md'], {});
-  const lay = layGood && layBad.length === 5 && layBad[3].includes('./principles/');
+  const layBad = layoutProblems(['skills/x-principles/SKILL.md', 'skills/superuser/references/playbook-a.md', 'principles/loose.md', 'principles/y-principles/SKILL.md', 'principles/notes/SKILL.md', 'playbooks/old/playbook-b.md'], {});
+  const lay = layGood && layBad.length === 7 && layBad.some((m) => m.includes('./principles/')) && layBad.some((m) => m.startsWith('principles/notes/')) && layBad.some((m) => m.startsWith('playbooks/old/'));
   console.log(`  ${lay ? '✅' : '❌'} หลักคิดและ playbook ใต้ skills/ โดนจับ · plugin.json ที่ไม่โหลด principles/ โดนจับ · โครงถูกผ่าน`);
   if (lay) ok++;
   errors.length = 0; warns.length = 0;

@@ -233,7 +233,7 @@ function main() {
     const cases = readJson(join(ROOT, "scripts/evals/triggers/cases.json"));
     if (!Array.isArray(cases)) continue;
     const runs = findResultFiles([dir]).filter((f) => /-\d+\.json$/.test(f)).map(readJson).filter(Boolean);
-    const pluginOf = (skill) => readdirSync(join(ROOT, "plugins")).find((p) => existsSync(join(ROOT, "plugins", p, "skills", skill))) ?? "?";
+    const pluginOf = (skill) => readdirSync(join(ROOT, "plugins")).find((p) => ["skills", "principles"].some((d) => existsSync(join(ROOT, "plugins", p, d, skill)))) ?? "?";
     tallyTriggers(cases, runs, acc, pluginOf);
   }
   if (!Object.keys(acc).length) {

@@ -1,5 +1,22 @@
 # ผล eval ของ graphic-design
 
+## 2026-12-03 · 4 เคสที่ยังไม่เปิด skill ในรอบ 4 หลังเพิ่มแถวตัวบอก skill · superuser 4.14.10 · graphic-design 0.44.9 · sonnet · ไม่มีแขนเทียบ · เคสละ 3 รอบ · $1.06
+
+รันด้วย `plugin-eval.mjs graphic-design --only "<4 เคส>" --no-probe --ablation none --runs 3` ($0.88) แล้วแก้ `brand-kit` และรันเคส style lock ซ้ำ ($0.18)
+
+| เคส | รอบ 4 | หลังเพิ่มแถว | หลังแก้ brand-kit | เปิด skill |
+|---|---|---|---|---|
+| `campaign-set-val-content-calendar-trigger` | 0.50 | 1.00 | – | 3/3 (เดิม 0/3) |
+| `video-editing-motion-trigger` | 0.50 | 1.00 | – | 3/3 (เดิม 0/3) |
+| `brand-kit-val-style-lock-behaviour` | 0.44 | 0.56 | 0.89 | 3/3 (เดิม 0/3) |
+| `design-principles-val-audio-behaviour` | 0.67 | 0.67 | – | 3/3 (เดิม 0/3) |
+
+อ่านผล:
+- แถวใหม่ 4 แถวทำให้ทั้ง 4 เคสเปิด skill ครบทุกรอบ และเคส trigger 2 เคสขึ้นเป็น 1.00
+- style lock: skill ถูกเปิดแต่ไม่ได้เปิดไฟล์ `references/style-lock.md` ที่มีกฎ "ใช้โมเดลและรุ่นเดิมทั้งชุด" จึงตกข้อ `lock-model-version` ครบ 3 รอบ · เติมกฎนี้ในบรรทัดสรุปของ SKILL.md แล้วผ่าน 3/3 เหลือตก `batch-side-by-side` 1 รอบ
+- เสียงนำรายการ: ยังตกข้อ `sonic-logo-under-3s` ครบ 3 รอบ เพราะ `design-principles/references/audio.md` ไม่มีตัวเลขความยาวของ sonic logo เลย การเติมตัวเลขต้องหาแหล่งอ้างอิงก่อน จึงยังไม่แก้ (รอยืนยัน · agent: หาแหล่งที่ระบุความยาว sonic logo)
+- ผลดิบ `_to_delete/2026-12-03-gd-router/{gd5,bk}.json`
+
 ## 2026-12-03 · รอบ 4 วัดฐานใหม่หลังตัวรันใส่ตัวบอก skill ของ superuser · graphic-design 0.44.7 · sonnet · ไม่มีแขนเทียบ · เคสละ 3 รอบ · ไม่ได้แก้ skill · $7.85
 
 **สรุป:** รวม 77.3% จากรอบ 3 ที่ได้ 63.4% (train 70.6% จาก 54.8% · val 85.6% จาก 74.1%) โดยไม่ได้แก้เนื้อ skill เลย สิ่งที่เปลี่ยนคือตัวรัน `plugin-eval.mjs` ใส่ตัวบอก skill ของ superuser ให้แล้ว (PR #209) รอบ 3 สงสัยไว้ว่าเคสที่ตกส่วนใหญ่ตกเพราะ skill ไม่ถูกเปิด ผลรอบนี้ยืนยันว่าใช่
@@ -16,8 +33,8 @@
 
 - ขึ้นมากที่สุด: `narration-th-regression` 0.00 → 1.00 · `narration-th-behaviour` 0.17 → 0.83 · `print-ready-files-val-vinyl-behaviour` 0.33 → 1.00 · `video-editing-val-gif-export-trigger` 0.50 → 1.00 · `narration-th-trigger` 0.67 → 1.00 · `design-by-type-thumbnail-trigger` 0.25 → 0.58
 - ลง: `video-editing-motion-behaviour` 0.58 → 0.25 (เปิด skill ทุกรอบ แต่ตกข้อ `stagger` `ms-values` `rules-followed` ครบ 3 รอบ) · `brand-kit-val-style-lock-behaviour` 0.67 → 0.44 (จบใน 1 turn ทั้ง 3 รอบ) · `brand-kit-organize-behaviour` 1.00 → 0.75 · n = 3 ต่อเคสแกว่งได้ราว ±0.3 จึงยังสรุปไม่ได้ว่าแย่ลงจริง
-- ยังไม่เปิด skill ครบ 3 รอบ: `campaign-set-val-content-calendar-trigger` · `video-editing-motion-trigger` · `brand-kit-val-style-lock-behaviour` · `design-principles-val-audio-behaviour` ตรวจด้วย `routeSkills` แล้ว ตัวบอก skill ไม่ชี้ skill ของเคสเหล่านี้เลย 3 เคสชี้แค่ `superuser` ซึ่งไม่อยู่ในรอบ eval ส่วน motion ชี้ไปที่ `design-by-type` · การเพิ่มแถวให้ 4 เคสนี้เป็นงานรอบถัดไป
-- ผลดิบ `_to_delete/2026-12-03-round4/gd4.json` · เทียบกับ `_to_delete/2026-12-01-phase3/gd/base3.json`
+- ยังไม่เปิด skill ครบ 3 รอบ: `campaign-set-val-content-calendar-trigger` 0.50 · `video-editing-motion-trigger` 0.50 · `brand-kit-val-style-lock-behaviour` 0.44 · `design-principles-val-audio-behaviour` 0.67 ตรวจด้วย `routeSkills` แล้ว ตัวบอก skill ไม่ชี้ skill ของเคสเหล่านี้เลย 3 เคสชี้แค่ `superuser` ซึ่งไม่อยู่ในรอบ eval ส่วน motion ชี้ไปที่ `design-by-type` · การเพิ่มแถวให้ 4 เคสนี้เป็นงานรอบถัดไป
+- ผลดิบ `gd4.json` อยู่ใน `_to_delete/` ของ worktree รอบนั้นและถูกลบไปพร้อม worktree หลัง merge จึงตรวจย้อนไม่ได้แล้ว · ตัวเลขในหัวข้อนี้มาจากสรุปที่อ่านจากไฟล์นั้นก่อนลบ · รอบ 3 เทียบกับ `_to_delete/2026-12-01-phase3/gd/base3.json` ในโฟลเดอร์หลัก
 
 ## 2026-12-02 · `narration-th-trigger` 3 รอบต่อแขน · graphic-design 0.44.6 · sonnet · $0.41
 

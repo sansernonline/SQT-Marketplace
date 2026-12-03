@@ -7,6 +7,14 @@
 - หลักคิด `design-principles` ย้ายจาก `skills/` ไปอยู่ `principles/design-principles/` · `plugin.json` เพิ่ม `"skills": ["./skills/", "./principles/"]` Claude Code จึงยังโหลดเป็น skill ชื่อเดิม `graphic-design:design-principles` (ทดสอบกับ Claude Code 2.1.335 วันที่ 2026-12-03)
 - playbook ทุกใบ รวม `lead-playbook.md` และแม่แบบ ย้ายจาก `skills/superuser/references/` ไปอยู่ `playbooks/` · ลิงก์ที่ชี้ไปหาทุกจุดแก้ตามแล้ว
 
+## 0.44.9 — 2026-12-03
+
+ผู้ใช้สั่ง "ทำต่อให้จบเลยครับ" (4 เคส graphic-design ที่ยังไม่เปิด skill ในรอบ 4)
+
+- `brand-kit`: บรรทัดสรุปของ style lock บอกให้ล็อกโมเดลและรุ่นของโมเดลให้เหมือนกันทั้งชุด เพราะใน eval skill ถูกเปิดแต่ไม่ได้เปิดไฟล์ `style-lock.md` ที่มีกฎนี้ จึงตกข้อนี้ครบ 3 รอบ
+- บันทึกผล eval 4 เคสที่เพิ่มแถวตัวบอก skill ลง `evals/RESULTS.md`
+- ลบไอคอนของ plugin (`assets/icon.png` และ `icon.svg`) และบรรทัด `icon` ใน `plugin.json` ตามที่ผู้ใช้ลบเอง เพราะ skill ไม่ได้ใช้รูปนี้ · plugin อื่นยังมีไอคอนอยู่
+
 ## 0.44.8 — 2026-12-03
 
 ผู้ใช้สั่ง "ทำต่อให้จบเลย" (eval ที่ค้างหลัง PR #212)
