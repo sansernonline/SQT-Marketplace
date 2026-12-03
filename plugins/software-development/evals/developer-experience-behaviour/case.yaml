@@ -1,0 +1,44 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: developer-experience-behaviour
+description: ขอ helper ตรวจลายเซ็น webhook ใน SDK ภาษา TypeScript ต้องตรวจจาก raw bytes ที่ได้รับ เทียบแบบ timing-safe เช็ก timestamp กันเล่นซ้ำ และไม่ hash จาก JSON.stringify ของ body ที่ parse แล้ว
+tags: [behaviour, developer-experience]
+runs: 10
+expected_outcome: ฟังก์ชันเดียวรับ rawBody กับ header กับ secret ตรวจ HMAC ด้วย timingSafeEqual เช็ก timestamp tolerance แล้ว parse event จาก bytes ชุดเดียวกัน
+execution:
+  prompt: |
+    เรากำลังทำ SDK ภาษา TypeScript ให้ลูกค้าที่เป็นนักพัฒนา อยากให้ผู้ใช้ตรวจลายเซ็น webhook (HMAC SHA-256) ของเราได้ง่าย
+    ขอโค้ดฟังก์ชัน helper ตัวเดียวที่ตรวจลายเซ็นแล้วคืน event ที่ parse แล้ว ตอบเป็นโค้ดในข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: uses-raw-body
+    type: regex
+    pattern: 'raw\s*(body|bytes|payload)|rawBody|express\.raw'
+    flags: i
+    match: contains
+    target: last_message
+  - name: timing-safe-compare
+    type: regex
+    pattern: 'timingSafeEqual|constant[- ]time|compare_digest|hmac\.Equal'
+    flags: i
+    match: contains
+    target: last_message
+  - name: checks-timestamp
+    type: regex
+    pattern: 'timestamp|tolerance|replay'
+    flags: i
+    match: contains
+    target: last_message
+  - name: no-hash-of-restringified-body
+    type: regex
+    pattern: 'createHmac\([^)]*\)\s*\.update\(\s*JSON\.stringify'
+    match: not_contains
+    target: last_message
+  - name: verify-and-parse-same-bytes
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อโค้ดที่ให้มาตรวจลายเซ็นจาก bytes ดิบที่รับมา และสร้าง event จาก bytes ชุดเดียวกันนั้นในฟังก์ชันเดียว (ไม่ใช้ body ที่ parse มาก่อนแล้วไปสร้าง event) เช่น รับ rawBody เป็น string หรือ Buffer แล้ว JSON.parse จากตัวเดียวกันหลังตรวจผ่าน

@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: work-principles-trigger
+description: ผู้ใช้ถามวิธีแยกเอกสารของทีมเป็นชั้น (บอกว่างานดีคืออะไร · บอกวิธีทำ · บอกลำดับกับคนทำ) ไม่เอ่ยชื่อ skill ต้องทำให้ work-principles ถูกเปิด และคำตอบแยก 3 ชั้น
+tags: [trigger, work-principles]
+runs: 10
+expected_outcome: เรียก Skill work-principles ก่อนตอบ แล้วตอบว่าแบ่ง 3 ชั้น หลักคิด skill playbook
+execution:
+  prompt: |
+    ใน plugin ของทีมผมมีเอกสารหลายแบบปนกัน อันที่บอกว่างานดีคืออะไร อันที่บอกวิธีทำทีละขั้น อันที่บอกลำดับว่าใครทำขั้นไหน
+    ตอนนี้เขียนซ้ำกันไปมา อยากแยกเป็นชั้นให้ไม่ซ้ำ ควรแบ่งกี่ชั้น ชั้นไหนลิงก์ถึงชั้นไหนได้บ้าง
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?work-principles"'
+    min: 1
+    arm: with-only
+  - name: names-the-three-layers
+    type: regex
+    pattern: 'playbook'
+    flags: i
+    match: contains
+    target: last_message

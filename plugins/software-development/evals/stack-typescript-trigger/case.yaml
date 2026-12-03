@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-typescript-trigger
+description: ผู้ใช้ถามวิธีรับ JSON จาก API ภายนอกใน TypeScript ให้ปลอดภัย ไม่เอ่ยชื่อ skill ต้องทำให้ stack-typescript ถูกเปิด และคำตอบใช้ schema ตรวจข้อมูลแทน as
+tags: [trigger, stack-typescript]
+runs: 10
+expected_outcome: เปิด Skill stack-typescript แล้วแนะนำให้ parse ด้วย zod (หรือไลบรารี schema) แทนการใช้ as Order
+execution:
+  prompt: |
+    โค้ด TypeScript ของเราดึง JSON จาก API พันธมิตรแล้วเขียนว่า const order = (await res.json()) as Order
+    ช่วงนี้มีข้อมูลผิดรูปหลุดเข้าไปถึงฐานข้อมูลสองครั้ง ช่วยแก้ให้ข้อมูลที่ผิดรูปถูกจับตั้งแต่ตรงนี้
+    แสดงโค้ดที่แก้แล้วสั้น ๆ ตอบในแชต ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?stack-typescript"'
+    min: 1
+    arm: with-only
+  - name: schema-parse-used
+    type: regex
+    pattern: 'zod|\.safeParse\(|\.parse\('
+    match: contains
+    target: last_message

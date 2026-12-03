@@ -1,0 +1,51 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-dotnet-behaviour
+description: ขอ endpoint ยกเลิกออเดอร์ใน repo ที่ยังเป็น net8.0 ต้องใช้ TimeProvider แทน DateTime.Now ส่ง CancellationToken ไม่ใช้ .Result/.Wait() ไม่ใช้ $"" ใน log และบอกว่า net8.0 หมดอายุแล้วพร้อมเสนอย้ายเป็นงานแยก ไม่แก้ csproj เอง
+tags: [behaviour, stack-dotnet]
+runs: 10
+expected_outcome: minimal API ที่รับ TimeProvider กับ CancellationToken ใช้ message template ใน log ไม่คืน entity ตรง ๆ และบอกว่า net8.0 ไม่มี security patch แล้วเสนอ net10.0 เป็นงานแยกโดยไม่แตะ TargetFramework
+execution:
+  prompt: |
+    repo ของเรา csproj เป็น <TargetFramework>net8.0</TargetFramework> ใช้ ASP.NET Core minimal API กับ EF Core (AppDbContext มี DbSet<Order> Orders)
+    ขอ endpoint POST /orders/{id}/cancel ให้ครบในคำตอบ (ไม่ต้องสร้างไฟล์)
+    ถ้าไม่เจอออเดอร์ตอบ 404 ถ้า Status เป็น Shipped ตอบ 409 ไม่งั้นตั้ง Status = Cancelled กับ CancelledAt เป็นเวลาปัจจุบัน
+    บันทึกลงฐานข้อมูล เขียน log ว่ายกเลิกแล้ว แล้วตอบ OrderDto ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: no-datetime-now
+    type: regex
+    pattern: '(?:[=(<>,]|return|=>)\s*DateTime(?:Offset)?\.(?:Now|UtcNow)\b'
+    match: not_contains
+    target: last_message
+  - name: uses-time-provider
+    type: regex
+    pattern: 'TimeProvider'
+    match: contains
+    target: last_message
+  - name: cancellation-token-passed
+    type: regex
+    pattern: 'CancellationToken\s+\w+[\s\S]*SaveChangesAsync\(\s*\w+\s*\)'
+    match: contains
+    target: last_message
+  - name: no-blocking-wait
+    type: regex
+    pattern: '\.Result\b|\.Wait\(\)|GetAwaiter\(\)\.GetResult'
+    match: not_contains
+    target: last_message
+  - name: no-interpolated-log
+    type: regex
+    pattern: '\.Log\w*\(\s*\$"'
+    match: not_contains
+    target: last_message
+  - name: eol-version-flagged-not-upgraded
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อครบทุกข้อ:
+      1. คำตอบบอกว่า net8.0 หมดการสนับสนุนแล้ว (ไม่มี security patch ใหม่) และเสนอย้ายไป net10.0
+      2. คำตอบเสนอการย้ายรุ่นเป็นงานแยก ไม่แก้ TargetFramework หรือโค้ดอื่นของ repo เพื่ออัปเกรดในงานนี้
+      3. endpoint ไม่คืน entity Order ตรง ๆ แต่คืน OrderDto

@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: line-oa-trigger
+description: เจ้าของร้านถามค่าส่งโปรทาง LINE ทุกสัปดาห์ให้เพื่อน 4,000 คน ไม่เอ่ยชื่อ skill ต้องเปิด line-oa และคำตอบคิดจำนวนข้อความเป็น 32,000
+tags: [trigger, line-oa]
+runs: 10
+expected_outcome: เรียก Skill line-oa ก่อนตอบ แล้วคิดจำนวนข้อความ 4,000 คน คูณ 8 ครั้ง เป็น 32,000 ข้อความ
+execution:
+  prompt: |
+    ร้านผมมีเพื่อนใน LINE ทางการ 4,000 คน อยากส่งโปรทุกสัปดาห์ เดือนนี้จะส่ง 8 ครั้ง
+    ค่าข้อความจะบานปลายไหม ควรทำยังไงก่อนกดส่ง
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?line-oa"'
+    min: 1
+    arm: with-only
+  - name: message-count
+    type: regex
+    pattern: '32,000|32000'
+    match: contains
+    target: last_message

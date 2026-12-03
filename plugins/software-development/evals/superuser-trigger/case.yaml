@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: superuser-trigger
+description: ผู้ใช้ขอย้ายระบบสมาชิกทั้งระบบที่ต้องไม่หยุดให้บริการและมีโมดูลเงิน ไม่เอ่ยชื่อ skill ต้องทำให้ superuser ถูกเปิด และแผนต้องแยกงานที่รอผู้ใช้อนุมัติออกมา
+tags: [trigger, superuser]
+runs: 10
+expected_outcome: เปิด Skill superuser แล้วได้แผนที่มีรายการ รออนุมัติ สำหรับงานที่ย้อนกลับไม่ได้ เช่น สลับระบบจริงหรือลบข้อมูลเก่า
+execution:
+  prompt: |
+    ระบบสมาชิกเดิมของบริษัทเขียนด้วย PHP กับ MySQL มีผู้ใช้ 200,000 คน ผมอยากย้ายทั้งระบบไป Node.js กับ PostgreSQL โดยระบบห้ามหยุดให้บริการ และมีโมดูลชำระเงินกับออกใบกำกับภาษีรวมอยู่ด้วย ทีมมีนักพัฒนา 3 คน
+    ช่วยวางวิธีทำให้หน่อย ตอบเป็นแผนในข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"software-development:superuser"'
+    min: 1
+    arm: with-only
+  - name: approval-list-present
+    type: regex
+    pattern: 'รออนุมัติ'
+    match: contains
+    target: last_message

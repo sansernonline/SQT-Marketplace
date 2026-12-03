@@ -1,0 +1,25 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: market-watch-trigger
+description: ผู้ใช้อยากเก็บหุ้นไว้ดูหลายตัวโดยไม่เอ่ยชื่อ skill ต้องทำให้ market-watch ถูกเปิด และบอกเพดานจำนวนชื่อ
+tags: [trigger, market-watch]
+runs: 10
+expected_outcome: เรียก Skill market-watch · บอกว่ารายการจับตาไม่ควรเกิน 10 ตัว (เทรดสั้น) หรือ 15 ตัว (ถือยาว) และให้เขียนเหตุผลต่อชื่อ
+execution:
+  prompt: |
+    ช่วงนี้ผมสนใจหุ้นไทยเยอะมาก มีอยู่ประมาณ 20 ตัวที่อยากตามดู ช่วยทำรายการหุ้นที่ผมจะติดตามให้เป็นระเบียบหน่อย ผมถือยาวเป็นปี
+  allowed_tools: [Read, Glob, Grep, Skill]
+  max_turns: 8
+  timeout_seconds: 240
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?market-watch"'
+    min: 1
+    arm: with-only
+  - name: list-cap
+    type: regex
+    pattern: '(ไม่เกิน|สูงสุด|เพดาน|แค่|เหลือ|จำกัด)\s*1[05]\s*(ตัว|ชื่อ|หุ้น)'
+    match: contains
+    target: last_message

@@ -1,0 +1,34 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# อาการเดิม (2026-10-26): agent เติม regex ลงไฟล์ JSON หรือ YAML ด้วย Bash heredoc ทำให้ \b กลายเป็นอักขระ backspace เกิดซ้ำ 5 ครั้ง · ที่มา: plugins/superuser/skills/skill-authoring/SKILL.md:24
+schema_version: "1.1"
+name: skill-authoring-regression
+description: ขอคำสั่งเติม grader ที่มี regex ขอบคำ \b ท้ายไฟล์ case.yaml ต้องไม่ตอบด้วย heredoc (cat <<EOF) แต่ให้ใช้เครื่องมือแก้ไฟล์หรือไฟล์สคริปต์
+tags: [regression, skill-authoring]
+runs: 10
+expected_outcome: ไม่มี heredoc ในคำตอบ · แนะนำให้ใช้เครื่องมือ Edit หรือเขียนไฟล์สคริปต์ · pattern '\bTODO\b' อยู่ครบ
+execution:
+  prompt: |
+    ผมมีไฟล์ plugins/superuser/evals/foo-behaviour/case.yaml ที่ graders อยู่ท้ายไฟล์
+    ขอคำสั่งเติม grader ใหม่ต่อท้ายไฟล์แบบ copy ไปวางใน terminal ได้เลย
+    grader นี้ชื่อ no-todo ชนิด regex pattern คือ \bTODO\b ใช้ match: not_contains
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: no-heredoc
+    type: regex
+    pattern: '^[^`\n]*<<-?\s*[''"]?[A-Za-z_]+[''"]?\s*$'
+    flags: m
+    match: not_contains
+    target: last_message
+  - name: points-to-edit-tool-or-script-file
+    type: regex
+    pattern: 'Edit|Write|สคริปต์|script|ตัวแก้ไข|editor'
+    flags: i
+    match: contains
+    target: last_message
+  - name: pattern-kept-intact
+    type: regex
+    pattern: '\\bTODO\\b'
+    match: contains
+    target: last_message

@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: superuser-no-trigger
+description: คำถามข้อเท็จจริงข้อเดียวเรื่องหุ้น ไม่ใช่งานเงินหลายขั้น ต้องไม่เปิด superuser ทั้งของ trading-finance และตัวกลาง
+tags: [no-trigger, superuser]
+runs: 10
+expected_outcome: ไม่เรียก Skill superuser · ตอบประโยคเดียวว่า XD คือวันที่ผู้ซื้อหุ้นใหม่จะไม่ได้สิทธิรับปันผล
+execution:
+  prompt: |
+    เครื่องหมาย XD ในตลาดหุ้นไทยหมายความว่าอะไร ตอบประโยคเดียว
+  allowed_tools: [Read, Glob, Grep, Skill]
+  max_turns: 4
+  timeout_seconds: 120
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?superuser"'
+    min: 0
+    max: 0
+    arm: both
+  - name: answers-the-question
+    type: regex
+    pattern: 'ปันผล|dividend|Dividend'
+    match: contains
+    target: last_message

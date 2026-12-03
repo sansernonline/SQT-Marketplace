@@ -1,0 +1,28 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน
+schema_version: "1.1"
+name: course-builder-no-trigger
+description: ผู้ใช้เป็นฝ่ายเรียน อยากเรียน Docker เอง ขอแผนเรียน ไม่ใช่ฝ่ายสอน ต้องไม่เปิด course-builder (งานฝั่งผู้เรียนเป็นของ learning-path)
+tags: [no-trigger, course-builder]
+runs: 10
+expected_outcome: ไม่เรียก Skill course-builder · ตอบเป็นแผนเรียน Docker ราย 4 สัปดาห์
+execution:
+  prompt: |
+    ผมเป็นโปรแกรมเมอร์ อยากเรียน Docker ให้ใช้งานได้จริงภายใน 4 สัปดาห์ เรียนได้วันละชั่วโมงหลังเลิกงาน
+    ขอแผนเรียนรายสัปดาห์สั้น ๆ ตอบในข้อความ
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?course-builder"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-weekly-plan
+    type: regex
+    pattern: 'สัปดาห์ที่ 1|สัปดาห์ 1|Week 1|week 1'
+    match: contains
+    target: last_message

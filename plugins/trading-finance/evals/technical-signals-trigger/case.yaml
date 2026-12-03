@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: technical-signals-trigger
+description: ผู้ใช้ถามว่าค่า RSI และ MACD บอกอะไร โดยไม่เอ่ยชื่อ skill ต้องทำให้ technical-signals ถูกเปิด และตอบโดยระบุกรอบเวลา
+tags: [trigger, technical-signals]
+runs: 10
+expected_outcome: เรียก Skill technical-signals · อ่านสัญญาณโดยบอกกรอบเวลา (รายวันหรือรายสัปดาห์) และเตือนว่ากรอบอื่นอาจขัดกัน
+execution:
+  prompt: |
+    กราฟ KBANK ตอนนี้ RSI อยู่ที่ 72 แล้ว MACD เพิ่งตัดขึ้นเหนือเส้นสัญญาณ สองตัวนี้บอกอะไรผมบ้าง
+  allowed_tools: [Read, Glob, Grep, Skill]
+  max_turns: 8
+  timeout_seconds: 240
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?technical-signals"'
+    min: 1
+    arm: with-only
+  - name: names-timeframe
+    type: regex
+    pattern: 'ไทม์เฟรม|timeframe|กรอบเวลา|รายวัน|รายสัปดาห์|daily|weekly'
+    flags: i
+    match: contains
+    target: last_message

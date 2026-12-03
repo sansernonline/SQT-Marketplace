@@ -1,0 +1,32 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: product-planning-trigger
+description: ผู้ใช้ขอวางแผน sprint จาก backlog ที่มีทั้งเรื่องพร้อมทำและเรื่องร่าง ไม่เอ่ยชื่อ skill ต้องทำให้ product-planning ถูกเปิด และแผนต้องเลือกเฉพาะเรื่องที่พร้อมทำ
+tags: [trigger, product-planning]
+runs: 10
+expected_outcome: เปิด Skill product-planning แล้วแผน sprint 7 ใส่ US-01 US-02 US-04 (สถานะ Ready รวม 18 แต้ม) ไม่ดึงเรื่องสถานะ Draft มาเติมให้เต็ม
+execution:
+  prompt: |
+    ช่วยวางแผน sprint 7 ให้หน่อย ทีมมีกำลังทำได้ 21 story point
+    backlog ตอนนี้:
+    US-01 ชำระเงินด้วย PromptPay · Ready · 5 แต้ม
+    US-02 ประวัติคำสั่งซื้อ · Ready · 8 แต้ม
+    US-03 แจ้งเตือนผ่านไลน์ · Draft (ยังไม่มีเกณฑ์ยอมรับ) · 3 แต้ม
+    US-04 ค้นหาสินค้าด้วยชื่อ · Ready · 5 แต้ม
+    US-05 รีวิวสินค้า · Draft · 8 แต้ม
+    ตอบเป็นแผนในข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?product-planning"'
+    min: 1
+    arm: with-only
+  - name: ready-stories-listed
+    type: regex
+    pattern: 'US-01[\s\S]*US-02[\s\S]*US-04'
+    match: contains
+    target: last_message

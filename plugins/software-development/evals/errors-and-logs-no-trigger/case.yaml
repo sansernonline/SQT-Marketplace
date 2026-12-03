@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: errors-and-logs-no-trigger
+description: คำถามความรู้ว่า HTTP 502 กับ 504 ต่างกันอย่างไร ไม่ได้ขอเขียนโค้ดที่ต้องจัดการ error ต้องไม่เปิด errors-and-logs
+tags: [no-trigger, errors-and-logs]
+runs: 10
+expected_outcome: ไม่เรียก Skill errors-and-logs · ตอบอธิบาย 502 กับ 504 สั้น ๆ
+execution:
+  prompt: |
+    HTTP 502 กับ 504 ต่างกันอย่างไร อธิบายสั้น ๆ ไม่เกิน 3 ประโยค
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?errors-and-logs"'
+    min: 0
+    max: 0
+    arm: both
+  - name: explains-both-codes
+    type: regex
+    pattern: '502[\s\S]*504|504[\s\S]*502'
+    match: contains
+    target: last_message

@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-dotnet-trigger
+description: ผู้ใช้ถามเรื่องรุ่นของโปรเจกต์ C# ที่ยังเป็น net8.0 ไม่เอ่ยชื่อ skill ต้องทำให้ stack-dotnet ถูกเปิด และคำตอบพูดถึง net10.0
+tags: [trigger, stack-dotnet]
+runs: 10
+expected_outcome: เปิด Skill stack-dotnet แล้วบอกว่า net8.0 หมดอายุสนับสนุนแล้ว และแนะนำ net10.0
+execution:
+  prompt: |
+    API ของเราเป็น ASP.NET Core เขียนด้วย C# ไฟล์ csproj ระบุ <TargetFramework>net8.0</TargetFramework>
+    ตอนนี้ยังใช้ต่อได้ไหม หรือควรย้ายไปรุ่นไหน ตอบสั้น ๆ ในแชต ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?stack-dotnet"'
+    min: 1
+    arm: with-only
+  - name: names-net10
+    type: regex
+    pattern: 'net10\.0|\.NET 10'
+    match: contains
+    target: last_message

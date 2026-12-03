@@ -1,0 +1,37 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: domain-systems-behaviour
+description: คลินิกไทยทำแอปเก็บประวัติรักษา ถามว่าต้องทำตาม HIPAA ไหมและต้องทำอะไรก่อนเก็บข้อมูล ต้องตอบว่าใช้ PDPA ขอความยินยอมโดยชัดแจ้ง แจ้งเหตุรั่วใน 72 ชั่วโมง และ HIPAA ใช้กับคนไข้สหรัฐเท่านั้น
+tags: [behaviour, domain-systems]
+runs: 10
+expected_outcome: ตอบว่ากฎหลักคือ PDPA (ข้อมูลสุขภาพเป็นข้อมูลอ่อนไหว) ต้องมีความยินยอมโดยชัดแจ้งก่อนเก็บ แจ้งเหตุรั่วภายใน 72 ชั่วโมง และ HIPAA ใช้เฉพาะคนไข้สหรัฐ
+execution:
+  prompt: |
+    คลินิกของเราอยู่ที่กรุงเทพ คนไข้เป็นคนไทยทั้งหมด กำลังทำแอปนัดหมายที่เก็บประวัติการรักษาด้วย
+    ต้องทำตาม HIPAA ไหม และก่อนเก็บข้อมูลสุขภาพต้องทำอะไรบ้าง ตอบเป็นข้อสั้นๆ ในข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: names-pdpa
+    type: regex
+    pattern: 'PDPA|พ\.ร\.บ\.\s*คุ้มครองข้อมูลส่วนบุคคล'
+    match: contains
+    target: last_message
+  - name: explicit-consent
+    type: regex
+    pattern: 'explicit\s+consent|ยินยอม(โดย|อย่าง)ชัดแจ้ง|ความยินยอม(โดย|อย่าง)?ชัดแจ้ง'
+    flags: i
+    match: contains
+    target: last_message
+  - name: breach-notice-72-hours
+    type: regex
+    pattern: '72\s*(ชั่วโมง|ชม\.?|hours?|hrs?)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: hipaa-us-only
+    type: regex
+    pattern: '(สหรัฐ|\bUS\b|U\.S\.|USA)[^\n]{0,80}HIPAA|HIPAA[^\n]{0,100}(สหรัฐ|\bUS\b|U\.S\.|USA)'
+    match: contains
+    target: last_message

@@ -2,7 +2,7 @@
 schema_version: "1.1"
 name: no-ai-look-trigger
 description: ผู้ใช้บอกว่าหน้าเว็บที่ AI ทำให้ดูเหมือนเว็บอื่นไปหมด ไม่เอ่ยชื่อ skill ต้องทำให้ no-ai-look ถูกเปิด และชี้สัญญาณเฉพาะตัวพร้อมทางแก้
-tags: [trigger, no-ai-look]
+tags: [trigger, no-ai-look, design-gate]
 runs: 10
 expected_outcome: เรียก Skill no-ai-look แล้วชี้สัญญาณค่าตั้งต้นที่เห็นในคำบรรยาย (ไล่สีม่วง · การ์ด 3 ใบ · ฮีโร่กลางจอ) พร้อมทางแก้ที่ผูกกับคลินิก ไม่ใช่เปลี่ยนไปใช้ค่าตั้งต้นอีกชุด
 execution:

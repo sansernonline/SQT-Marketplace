@@ -13,7 +13,7 @@
 import { plan as planSuperuser, rulesCopyAction, rulesHeader } from '../sync/sync-superuser.mjs';
 import { plan as planPromptRules, PROMPT_DIR } from '../sync/sync-prompt-rules.mjs';
 import { installedOlder, unbumpedPlugins, listingOverBudget, regressionNeverSeen, undatedClaims, promptTestLine, bigSkills, decisionRows, loneCR, expiredFacts, localToday, badPluginRefs, changelogOrder, iconLines, yamlEscapeTraps, misplacedContextKeys } from './lesson-checks.mjs';
-import { skillTestDocs, internalTerms, internalTermScope, loadTerms, invisibleChars } from './content-checks.mjs';
+import { skillTestDocs, internalTerms, internalTermScope, loadTerms, invisibleChars, shoutingWords, bigSkillsNoSub, skillsWithoutEvals, caseTags } from './content-checks.mjs';
 import { checkManifests } from './validate-manifests.mjs';
 import { plan as planIncludes, expand as expandIncludes } from '../sync/sync-includes.mjs';
 import { execFileSync } from 'node:child_process';
@@ -912,6 +912,10 @@ const hasRef = (p, n) => ['skills', 'principles'].some((s) => existsSync(join(pl
 for (const [rel, text] of docFiles)
   if (/^(plugins|prompt)\//.test(rel) && !/CHANGELOG\.md$|review-recall\/cases\//.test(rel))
     for (const { at, msg } of badPluginRefs(text, plugins, hasRef).concat(/human-writing\/SKILL\.md$/.test(rel) ? [] : iconLines(text))) err(`${rel}:${at}`, msg);
+// คำบังคับตัวพิมพ์ใหญ่ในไฟล์ที่ model อ่าน (warning · content-checks ข้อ 4)
+for (const [rel, text] of docFiles)
+  if (/^plugins\/[^/]+\/(skills|principles|agents|playbooks)\//.test(rel))
+    for (const { at, msg } of shoutingWords(text)) warn(`${rel}:${at}`, msg);
 if (existsSync(factsFile)) checkRetired(JSON.parse(readFileSync(factsFile, 'utf8')).retired ?? [], docFiles);
 // ชื่อ skill แบบไม่มี plugin นำหน้าใน prompt/ (`skill `ชื่อ`` · `ชื่อ` part `ส่วน``) ต้องมีจริงใน plugin ใด plugin หนึ่ง
 // บทเรียน 2026-11-29: ยุบ skill แล้ว prompt ของ graphic-design ยังอ้างชื่อเก่า 9 ชื่อ ตัวตรวจ plugin:ชื่อ ข้างบนจับไม่ได้
@@ -980,22 +984,31 @@ function walkFiles(dir, exts, out = []) {
 }
 const relOf = (f) => f.slice(ROOT.length + 1).replace(/\\/g, '/');
 const skillSizes = [];
+const SUB_DIRS = ['references', 'parts', 'scripts', 'assets', 'templates'];
 for (const p of plugins) {
   const evals = join(pluginsDir, p, 'evals');
+  const cases = [];
   if (existsSync(evals)) for (const f of walkFiles(evals, ['.yaml', '.yml', '.md'])) {
     const text = readFileSync(f, 'utf8');
+    if (basename(f) === 'case.yaml') cases.push({ name: basename(dirname(f)), tags: caseTags(text) });
     if (basename(f) === 'case.yaml') for (const m of regressionNeverSeen(basename(dirname(f)), text)) err(relOf(f), m);
     if (basename(f) === 'case.yaml') for (const { at, msg } of yamlEscapeTraps(text)) err(`${relOf(f)}:${at}`, msg);
     if (basename(f) === 'case.yaml') for (const { at, msg } of misplacedContextKeys(text)) err(`${relOf(f)}:${at}`, msg);
     for (const { at, msg } of undatedClaims(text)) warn(`${relOf(f)}:${at}`, msg);
   }
+  const names = [];
   for (const skills of [join(pluginsDir, p, 'skills'), join(pluginsDir, p, 'principles')]) if (existsSync(skills)) for (const f of walkFiles(skills, ['SKILL.md'])) {
     const text = readFileSync(f, 'utf8');
-    skillSizes.push({ rel: relOf(f), bytes: Buffer.byteLength(text.replace(/\r\n/g, '\n')) });
+    if (dirname(dirname(f)) === skills) names.push(basename(dirname(f)));
+    skillSizes.push({ rel: relOf(f), bytes: Buffer.byteLength(text.replace(/\r\n/g, '\n')), hasSub: SUB_DIRS.some((d) => existsSync(join(dirname(f), d))) });
     for (const { at, msg } of undatedClaims(text)) warn(`${relOf(f)}:${at}`, msg);
   }
+  // skill ที่ยังไม่มีเคส eval (warning · content-checks ข้อ 6 · skill-authoring ขั้น 8 ให้มี 3 เคสต่อ skill)
+  const noCase = skillsWithoutEvals(names, cases);
+  if (noCase.length) warn(`plugins/${p}/evals`, `skill ${noCase.length} ตัวยังไม่มีเคส eval: ${noCase.join(' · ')}`);
 }
 for (const m of bigSkills(skillSizes)) warn('plugins/*/skills/*/SKILL.md', m);
+for (const m of bigSkillsNoSub(skillSizes)) warn('plugins/*/skills/*/SKILL.md', m);
 for (const d of ['plugins', 'scripts'].filter((x) => existsSync(join(ROOT, x))))
   for (const f of walkFiles(join(ROOT, d), ['.json', '.mjs']).filter((x) => !/[\\/](node_modules|dist|_to_delete)[\\/]/.test(x)))
     for (const m of controlChars(relOf(f), readFileSync(f, 'utf8'))) err(m.split(' ')[0], m.slice(m.indexOf(' ') + 1));

@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: product-planning-no-trigger
+description: โจทย์ขอฟังก์ชันเรียงรายการงานตามลำดับความสำคัญในโค้ด มีคำว่า priority แต่เป็นงานเขียนโค้ด ไม่ใช่การวางแผนผลิตภัณฑ์ ต้องไม่เปิด product-planning
+tags: [no-trigger, product-planning]
+runs: 10
+expected_outcome: ไม่เรียก Skill product-planning · ตอบเป็นฟังก์ชัน TypeScript ที่ใช้ sort
+execution:
+  prompt: |
+    ขอฟังก์ชัน TypeScript เรียงรายการงาน (task) ตาม priority ที่ผู้ใช้ตั้งไว้เป็นเลข 1 ถึง 5 เลขน้อยมาก่อน ถ้า priority เท่ากันให้เรียงตาม createdAt เก่าก่อน ตอบเฉพาะโค้ด
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?product-planning"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-sort-code
+    type: regex
+    pattern: '\.sort\(|toSorted\('
+    match: contains
+    target: last_message

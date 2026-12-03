@@ -2,7 +2,7 @@
 schema_version: "1.1"
 name: research-vote-decision-trigger
 description: เอกสารมีข้อรอยืนยันหลายข้อ ผู้ใช้สั่งให้เลือกให้เลย ไม่เอ่ยชื่อ skill ต้องทำให้ research-vote-decision ถูกเปิด
-tags: [trigger, research-vote-decision]
+tags: [trigger, research-vote-decision, decision-desk]
 runs: 10
 expected_outcome: เรียก Skill research-vote-decision แล้วค้นหลายแหล่ง เทียบตัวเลือก โหวต และบันทึกเป็น D1 D2 ไม่ตอบจากความจำ
 execution:

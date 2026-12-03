@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-mql-no-trigger
+description: โจทย์ขอสคริปต์ Pine Script บน TradingView ต้องไม่เปิด stack-mql (แพลตฟอร์มเทรดอื่นที่ใกล้เคียงกัน)
+tags: [no-trigger, stack-mql]
+runs: 10
+expected_outcome: ไม่เรียก Skill stack-mql · ตอบเป็น Pine Script ที่ใช้ ta.sma กับ ta.crossover
+execution:
+  prompt: |
+    เขียน Pine Script v6 บน TradingView เป็น strategy ซื้อเมื่อเส้น SMA 10 ตัดขึ้นเหนือ SMA 30 ปิดสถานะเมื่อตัดลง ตอบเฉพาะโค้ด
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?stack-mql"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-pine-code
+    type: regex
+    pattern: 'ta\.(sma|crossover)'
+    match: contains
+    target: last_message

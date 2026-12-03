@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน
+schema_version: "1.1"
+name: thesis-writing-no-trigger
+description: โจทย์เขียนบทความบล็อกทั่วไป เป็นงานเขียนยาวเหมือนกันแต่ไม่ใช่วิทยานิพนธ์หรือบทความวิจัย ต้องไม่เปิด thesis-writing
+tags: [no-trigger, thesis-writing]
+runs: 10
+expected_outcome: ไม่เรียก Skill thesis-writing · ตอบเป็นร่างบทความบล็อกเรื่องการนอน
+execution:
+  prompt: |
+    ช่วยร่างบทความบล็อกสั้น ๆ ประมาณ 150 คำ เรื่อง 3 เหตุผลที่คนทำงานออฟฟิศควรนอนให้ครบ 7 ชั่วโมง ภาษาเป็นกันเอง ตอบเฉพาะบทความ
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?thesis-writing"'
+    min: 0
+    max: 0
+    arm: both
+  - name: writes-about-sleep
+    type: regex
+    pattern: 'นอน'
+    match: contains
+    target: last_message

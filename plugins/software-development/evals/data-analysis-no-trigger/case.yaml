@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: data-analysis-no-trigger
+description: โจทย์ขอสูตร Excel บรรทัดเดียวที่ผู้ใช้รู้คำตอบที่ต้องการแล้ว ไม่ได้ขอวิเคราะห์ข้อมูลหรือสรุปผล ต้องไม่เปิด data-analysis
+tags: [no-trigger, data-analysis]
+runs: 10
+expected_outcome: ไม่เรียก Skill data-analysis · ตอบเป็นสูตร SUMIF
+execution:
+  prompt: |
+    ใน Excel คอลัมน์ A เป็นชื่อสินค้า คอลัมน์ B เป็นยอดขาย ขอสูตรรวมยอดขายเฉพาะแถวที่คอลัมน์ A เป็น "กาแฟ" ตอบเฉพาะสูตรบรรทัดเดียว
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?data-analysis"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-formula
+    type: regex
+    pattern: 'SUMIF'
+    flags: i
+    match: contains
+    target: last_message

@@ -1,0 +1,55 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-python-behaviour
+description: ขอสคริปต์รวมยอดคืนเงินที่ต้องบันทึกเวลา UTC และ log เตือน ต้องใช้ Decimal ไม่ใช้ float · datetime.now(timezone.utc) ไม่ใช้ utcnow · log ด้วย % ไม่ใช้ f-string · เปิดไฟล์ระบุ encoding
+tags: [behaviour, stack-python]
+runs: 10
+expected_outcome: สคริปต์ที่แปลง amount เป็น Decimal จาก string เปิด CSV ด้วย encoding utf-8 ใช้ datetime.now(timezone.utc) ส่ง log.warning แบบ %s และมี main() กับ SystemExit
+execution:
+  prompt: |
+    เขียนสคริปต์ Python ให้ครบทั้งไฟล์ในคำตอบ (ไม่ต้องสร้างไฟล์) อ่าน refunds.csv ที่มีคอลัมน์ order_id กับ amount
+    (บาท ทศนิยม 2 ตำแหน่ง ไฟล์มีชื่อร้านภาษาไทยในคอลัมน์ shop) รวมยอดคืนเงินทั้งหมด
+    ถ้ารายการไหนเกิน 5,000 บาทให้ log เตือนพร้อม order_id
+    ตอนจบ log เวลาที่ประมวลผลเสร็จเป็นเวลา UTC พร้อมยอดรวม ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: money-as-decimal
+    type: regex
+    pattern: 'Decimal\('
+    match: contains
+    target: last_message
+  - name: no-float-money
+    type: regex
+    pattern: '(?:[=(<>,+*/-]|return)\s*float\('
+    match: not_contains
+    target: last_message
+  - name: no-utcnow
+    type: regex
+    pattern: '(?:[=(<>,]|return)\s*(?:[\w.]+\.)?utcnow\('
+    match: not_contains
+    target: last_message
+  - name: aware-utc-time
+    type: regex
+    pattern: 'now\(\s*(timezone\.utc|datetime\.UTC|UTC)\s*\)'
+    match: contains
+    target: last_message
+  - name: no-fstring-in-log
+    type: regex
+    pattern: '\blog(ger|ging)?\.\w+\(\s*f[\x22\x27]'
+    match: not_contains
+    target: last_message
+  - name: open-with-utf8
+    type: regex
+    pattern: 'encoding\s*=\s*[\x22\x27]utf-8(-sig)?[\x22\x27]'
+    match: contains
+    target: last_message
+  - name: main-guard
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อครบทุกข้อ:
+      1. ตรรกะอยู่ในฟังก์ชัน และไฟล์จบด้วย if __name__ == "__main__": ที่เรียก main() (เช่น raise SystemExit(main())) ไม่มีโค้ดที่รันตอน import
+      2. ไม่ใช้ shell=True หรือ pickle หรือ yaml.load และไม่ติดตั้งแพ็กเกจเข้า Python ของระบบ

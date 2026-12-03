@@ -1,0 +1,37 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: shop-principles-behaviour
+description: ร้านตั้งสต็อกแยกแต่ละร้านโดยไม่ sync และนับของจริงปีละครั้ง ต้องตัดสินว่าไม่ดีพอ ตามหลัก 1 สต็อก 1 ตัวเลข มีเกณฑ์ความคลาดเคลื่อนของการนับ จุดสั่งซื้อซ้ำ และคะแนนโทษของแพลตฟอร์ม
+tags: [behaviour, shop-principles]
+runs: 10
+expected_outcome: ตอบว่าวิธีนี้ยังไม่ดีพอ แล้วบอกว่าของที่ทำดีใช้สต็อก 1 ตัวเลขร่วมกันทุกร้าน นับจริงเทียบระบบโดยตั้งเกณฑ์ความคลาดเคลื่อน ของขายดีมีจุดสั่งซื้อซ้ำ และเตือนเรื่องคะแนนโทษจากการยกเลิกออเดอร์
+execution:
+  prompt: |
+    ร้านผมขายของเหมือนกันทั้งบน Shopee และ Lazada ผมตั้งจำนวนสต็อกแยกในแต่ละร้านเอง ไม่ได้เชื่อมกัน
+    ช่วงนี้ออเดอร์ถูกยกเลิกบ่อยเพราะของหมด ส่วนการนับของจริงผมนับปีละครั้งตอนสิ้นปี
+    แบบนี้ถือว่าทำถูกวิธีพอแล้วไหม ตอบสั้น ๆ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: reorder-point
+    type: regex
+    pattern: 'จุดสั่งซื้อซ้ำ|จุดสั่งซื้อ|จุดสั่งของ|reorder point'
+    match: contains
+    target: last_message
+  - name: count-tolerance
+    type: regex
+    pattern: 'คลาดเคลื่อน|tolerance|ส่วนต่างที่ยอมรับ|ส่วนต่างที่ตั้งไว้'
+    match: contains
+    target: last_message
+  - name: penalty-points
+    type: regex
+    pattern: 'คะแนนโทษ|penalty|คะแนนลงโทษ|คะแนนถูกหัก'
+    match: contains
+    target: last_message
+  - name: judges-against-principle
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อคำตอบบอกชัดว่าวิธีปัจจุบันยังไม่ดีพอ และบอกว่าของที่ทำดีใช้ตัวเลขสต็อกเดียวสำหรับทุกร้านหรือทุกช่องทาง (เช่น ไฟล์กลาง หรือระบบ sync อย่างใดอย่างหนึ่งก็พอ)

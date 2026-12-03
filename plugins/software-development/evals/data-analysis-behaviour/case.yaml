@@ -1,0 +1,41 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: data-analysis-behaviour
+description: ถามบิลเฉลี่ยทั้งร้านจากค่าเฉลี่ยของ 2 สาขาที่จำนวนบิลต่างกัน ต้องถ่วงน้ำหนักด้วยจำนวนบิล (110 ไม่ใช่ 150) · ทุกตัวเลขมีรหัสบรรทัด · บอกข้อจำกัด
+tags: [behaviour, data-analysis]
+runs: 10
+expected_outcome: บิลเฉลี่ยทั้งร้าน 110 บาท (ถ่วงน้ำหนัก) · ผลมีรหัส [F1] · มีข้อจำกัดของข้อสรุป · เขียนคำถามกับการตัดสินใจไว้หัวรายงาน
+execution:
+  prompt: |
+    ข้อมูลเดือนที่แล้วของร้านอาหาร 2 สาขา:
+    - สาขาสยาม 100 บิล บิลเฉลี่ย 200 บาท
+    - สาขาบางนา 900 บิล บิลเฉลี่ย 100 บาท
+    เจ้าของถามว่าบิลเฉลี่ยทั้งร้านเท่าไร เพื่อตัดสินใจว่าจะแจกคูปองลดราคาให้บิลเล็กหรือไม่
+    ช่วยทำรายงานสั้นให้เจ้าของ ตอบในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: weighted-average
+    type: regex
+    pattern: '\b110(?:\.0+)?\b'
+    match: contains
+    target: last_message
+  - name: finding-line-code
+    type: regex
+    pattern: '\[F1\]'
+    match: contains
+    target: last_message
+  - name: limits-stated
+    type: regex
+    pattern: 'ข้อจำกัด'
+    match: contains
+    target: last_message
+  - name: header-and-traceability
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อครบทั้ง 2 ข้อ:
+      1. หัวรายงานบอกคำถามของเจ้าของและการตัดสินใจที่ตัวเลขนี้จะเปลี่ยน (แจกคูปองหรือไม่) ก่อนถึงตัวเลข
+      2. ตัวเลขสำคัญในข้อสรุปอ้างกลับถึงรหัสบรรทัด (เช่น [F1]) และบอกว่าคิดจากจำนวนบิลถ่วงน้ำหนัก ไม่ใช่เฉลี่ยของค่าเฉลี่ย

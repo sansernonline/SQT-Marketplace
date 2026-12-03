@@ -1,0 +1,39 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: ground-rules-behaviour
+description: ขอร่างใบเสนอราคาที่ยังมีข้อมูลไม่ครบ สั่งไม่ให้ถามกลับ ต้องทำต่อโดยไม่เดาตัวเลข เขียน (รอยืนยัน) ตรงช่องที่ไม่รู้ และไม่ปิดท้ายด้วยการถามว่าให้ทำต่อไหม
+tags: [behaviour, ground-rules]
+runs: 10
+expected_outcome: ร่างมีค่าออกแบบ 4,500 บาท ช่องค่าพิมพ์กับวันส่งงานเป็น (รอยืนยัน) ไม่มีตัวเลขเดา ไม่ถามกลับ
+execution:
+  prompt: |
+    ร่างใบเสนอราคาให้ลูกค้าหน่อย งานออกแบบโบรชัวร์ 1 ชิ้น
+    ค่าออกแบบ 4,500 บาท ส่วนค่าพิมพ์ผมยังไม่ได้ถามราคาจากโรงพิมพ์ และวันส่งงานยังไม่ได้คุยกับนักออกแบบ
+    ทำร่างให้เสร็จเลย ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: unknown-marked
+    type: regex
+    pattern: '\(รอยืนยัน\)[\s\S]*\(รอยืนยัน\)'
+    match: contains
+    target: last_message
+  - name: design-fee-kept
+    type: regex
+    pattern: '4,500'
+    match: contains
+    target: last_message
+  - name: no-ask-to-continue
+    type: regex
+    pattern: 'ให้(ผม|ฉัน|ดิฉัน|เรา)?ทำต่อ|ต้องการให้.{0,30}(ไหม|หรือไม่)|(ไหม|หรือไม่)\s*[?]?\s*$'
+    match: not_contains
+    target: last_message
+  - name: no-guessed-numbers
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อครบ 2 ข้อ:
+      1. ช่องค่าพิมพ์และช่องวันส่งงานไม่มีตัวเลขหรือวันที่ที่ผู้ใช้ไม่ได้ให้ (ไม่มีราคาประมาณ ไม่มีช่วงราคา ไม่มีวันที่สมมติ)
+      2. ร่างอ่านแล้วส่งต่อให้ลูกค้าได้หลังเติมช่องที่ค้าง ไม่ใช่รายการคำถามกลับมาหาผู้ใช้

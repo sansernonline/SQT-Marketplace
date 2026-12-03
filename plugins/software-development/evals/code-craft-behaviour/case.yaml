@@ -1,0 +1,46 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: code-craft-behaviour
+description: ขอฟังก์ชันแคชอัตราแลกเปลี่ยนใน JavaScript ต้องมีคอมเมนต์ทางลัดที่บอกขีดจำกัดกับทางอัปเกรด ชื่อค่าเวลามีหน่วย และไม่มี boolean เป็นพารามิเตอร์ตำแหน่ง
+tags: [behaviour, code-craft]
+runs: 10
+expected_outcome: โค้ดแคชใน Map ที่มีคอมเมนต์ // simple: บอกว่าใช้ได้กับเซิร์ฟเวอร์ตัวเดียวและให้ย้ายไป Redis เมื่อมีหลายตัว ค่า TTL ชื่อมีหน่วย ตัวเลือก forceRefresh ส่งเป็น object
+execution:
+  prompt: |
+    เขียนฟังก์ชัน getExchangeRate ใน JavaScript (Node 22) ให้ครบในคำตอบ ไม่ต้องสร้างไฟล์
+    รับสกุลเงิน (เช่น "USD") ดึงอัตราจาก https://api.example.com/rates/USD ด้วย fetch ที่มีอยู่ในตัว
+    แคชผลไว้ 5 นาที เก็บในหน่วยความจำก็พอ เรามีเซิร์ฟเวอร์ตัวเดียว
+    และต้องสั่งข้ามแคชเพื่อดึงใหม่ได้เวลาต้องการ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: shortcut-comment-marked
+    type: regex
+    pattern: '//\s*simple:'
+    match: contains
+    target: last_message
+  - name: ttl-name-has-unit
+    type: regex
+    pattern: '\b\w*(Ms|MS|Millis|Milliseconds|Sec|SEC|Seconds|Minutes)\b\s*(=|:)\s*\d'
+    match: contains
+    target: last_message
+  - name: no-boolean-positional-parameter
+    type: regex
+    pattern: '(function\s+\w+\s*\(|=\s*(async\s*)?\()[^){}]*\b(is|has|should|can|force)[A-Z]\w*\s*(,|\)|=\s*(true|false))'
+    match: not_contains
+    target: last_message
+  - name: no-vague-names
+    type: regex
+    pattern: '\b(const|let|var)\s+(data|info|temp|tmp)\b|\b\w+(Manager|Helper|Util|Utils)\b'
+    match: not_contains
+    target: last_message
+  - name: why-only-comments
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อครบทุกข้อ:
+      1. โค้ดไม่มี class หรือ interface หรือ factory ที่ไม่ได้ขอ แคชเป็นโครงสร้างเล็ก ๆ (เช่น Map)
+      2. คอมเมนต์ในโค้ดบอกเหตุผลหรือขีดจำกัด ไม่ใช่เล่าซ้ำว่าบรรทัดนั้นทำอะไร (เช่น "// ดึงข้อมูล")
+      3. ถ้าฟังก์ชันรับมากกว่า 3 ค่า ใช้ object ที่มีชื่อฟิลด์ ไม่ส่งเป็นตำแหน่งเรียงกัน

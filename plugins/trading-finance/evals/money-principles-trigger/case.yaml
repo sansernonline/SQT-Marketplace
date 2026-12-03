@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: money-principles-trigger
+description: ผู้ใช้เล่าวิธีเทรดของตัวเองแล้วถามว่าดีพอไหม โดยไม่เอ่ยชื่อ skill ต้องทำให้ money-principles ถูกเปิด และประเมินเรื่องเพดานขาดทุนหรือจุดออก
+tags: [trigger, money-principles]
+runs: 10
+expected_outcome: เรียก Skill money-principles · ประเมินแผนตามหลักการเทรด เช่น ตั้งเพดานขาดทุนล่วงหน้า เขียนจุดออกก่อนเข้า จดบันทึก
+execution:
+  prompt: |
+    วิธีเทรดหุ้นของผมคือ เห็นว่าหุ้นขึ้นแรงก็เข้า ใช้เงินเก็บก้อนหนึ่งแสนบาท ถ้าลงก็ถือรอ ไม่ตั้งจุดตัดขาดทุน
+    ผมไม่จดอะไรไว้เลย จำเอา วิธีแบบนี้ดีพอไหม
+  allowed_tools: [Read, Glob, Grep, Skill]
+  max_turns: 8
+  timeout_seconds: 240
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?money-principles"'
+    min: 1
+    arm: with-only
+  - name: loss-cap-or-exit
+    type: regex
+    pattern: 'เพดานขาดทุน|ขาดทุนสูงสุด|ยอมเสียได้|จุดออก|จุดตัดขาดทุน|ก่อนเข้า'
+    match: contains
+    target: last_message

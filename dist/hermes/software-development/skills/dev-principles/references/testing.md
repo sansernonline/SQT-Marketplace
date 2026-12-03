@@ -19,6 +19,15 @@
 - Reporting only "ทดสอบแล้วผ่าน" (tested and passed) → no one knows what ran on which version, so it cannot be rechecked and the remaining risk cannot be judged (S15, S16)
 - Rerunning the same test suite and data forever → new bugs go unfound, so cases and data must be varied (S1, S2)
 
+## Excuses that do not count
+Each row is a shortcut an agent really took in this repo, written as the excuse behind it. If you catch yourself thinking one of them, run the check instead.
+
+| The excuse | Why it does not hold | Seen |
+|---|---|---|
+| "The change is right; the failing test must be flaky or unrelated." | Rerun it. If it still fails, it is a failure until a test that isolates the cause says otherwise (principle 4), and the report shows the output (principle 7). | runs without superuser reported done with failing tests 3 times (2026-11-18 · `scripts/evals/speed/RESULTS.md`) |
+| "A broad 'must not contain' check is safer." | It also fails correct answers that quote the word. Run every assertion against a known-good answer before trusting it (`scripts/evals/gate/grader-check.mjs`). | `principle-prove-it-works-behaviour-hedge` failed on a quoted "น่าจะใช้ได้" (2026-11-09 · cause inferred from the saved answer · superuser `evals/RESULTS.md`) |
+| "More proof is always better, so I will keep a mutation script too." | A test that failed before the fix and passes after is the evidence (principle 5). Extra harnesses cost more without changing the verdict. | a kept mutation script made one task 2.5 times dearer with the same score (bench 2026-11-29 · `superuser` rule 3) |
+
 ## Use with
 skills: `test-automation` · `qa-docs` · `code-craft` part `coding-evals` · `spec-to-code-loop` · `git-and-review` · playbook: `bug-fix` · `feature` · `ship` · `performance`
 

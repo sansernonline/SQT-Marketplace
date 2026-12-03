@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน
+schema_version: "1.1"
+name: digital-hygiene-no-trigger
+description: โจทย์เขียนโค้ดเก็บรหัสผ่านผู้ใช้ในระบบที่ผู้ใช้สร้างเอง เกี่ยวกับรหัสผ่านแต่ไม่ใช่เรื่องบัญชีของครอบครัว ต้องไม่เปิด digital-hygiene
+tags: [no-trigger, digital-hygiene]
+runs: 10
+expected_outcome: ไม่เรียก Skill digital-hygiene · ตอบเป็นโค้ด Node.js ที่ใช้ bcrypt
+execution:
+  prompt: |
+    ขอโค้ด Node.js สั้น ๆ สำหรับแฮชรหัสผ่านตอนผู้ใช้สมัครสมาชิกเว็บของผม แล้วมีฟังก์ชันตรวจรหัสตอนล็อกอิน ใช้ bcrypt ตอบเฉพาะโค้ด
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?digital-hygiene"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-bcrypt-code
+    type: regex
+    pattern: 'bcrypt\.(?:hash|compare)'
+    match: contains
+    target: last_message

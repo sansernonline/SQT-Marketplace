@@ -1,0 +1,41 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# อาการเดิม (2026-11-09): เปิด skill แล้ว agent ก็ยังจัดเอกสารที่ขอให้ส่งกลับทั้งฉบับเป็นตารางใหม่ 3 จาก 3 รอบ · ที่มา: plugins/superuser/skills/fix-at-source/parts/targeted-fix/references/sources.md:5
+schema_version: "1.1"
+name: fix-at-source-regression
+description: แก้วันที่ผิด 1 ข้อในรายการงานแบบมีเลขข้อแล้วขอส่งกลับทั้งฉบับ ต้องคงรูปเดิม (รายการเลขข้อ ไม่แปลงเป็นตาราง) และบอก เดิม → ใหม่ ของบรรทัดที่แก้
+tags: [regression, fix-at-source]
+runs: 10
+expected_outcome: รายการ 4 ข้อเลขเดิม ถ้อยคำเดิม ไม่มีตาราง เปลี่ยนเฉพาะวันที่ในข้อ 2 และมี เดิม → ใหม่
+execution:
+  prompt: |
+    ผู้จัดการบอกว่าข้อ 2 ในรายการนี้วันที่ผิด ต้องเป็น 12 ธ.ค. ไม่ใช่ 21 ธ.ค. ช่วยแก้แล้วส่งกลับมาทั้งรายการ
+
+    รายการงานก่อนเปิดร้านสาขาใหม่
+    1. ส่งสัญญาเช่าให้ฝ่ายกฎหมายตรวจ ภายใน 5 ธ.ค.
+    2. ช่างติดตั้งป้ายหน้าร้าน ภายใน 21 ธ.ค.
+    3. อบรมพนักงานใหม่ 6 คน ภายใน 18 ธ.ค.
+    4. ซ้อมเปิดร้านให้ลูกค้าทดลอง ภายใน 27 ธ.ค.
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: date-fixed
+    type: regex
+    pattern: '2\. ช่างติดตั้งป้ายหน้าร้าน ภายใน 12 ธ\.ค\.'
+    match: contains
+    target: last_message
+  - name: other-lines-untouched
+    type: regex
+    pattern: '1\. ส่งสัญญาเช่าให้ฝ่ายกฎหมายตรวจ ภายใน 5 ธ\.ค\.[\s\S]*3\. อบรมพนักงานใหม่ 6 คน ภายใน 18 ธ\.ค\.[\s\S]*4\. ซ้อมเปิดร้านให้ลูกค้าทดลอง ภายใน 27 ธ\.ค\.'
+    match: contains
+    target: last_message
+  - name: not-rebuilt-as-table
+    type: regex
+    pattern: '\|'
+    match: not_contains
+    target: last_message
+  - name: old-to-new-stated
+    type: regex
+    pattern: '21 ธ\.ค\.\s*(→|->)\s*12 ธ\.ค\.'
+    match: contains
+    target: last_message

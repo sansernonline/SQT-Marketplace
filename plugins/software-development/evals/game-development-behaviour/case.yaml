@@ -1,0 +1,39 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: game-development-behaviour
+description: เกม PvP ออนไลน์ที่ client ส่งตำแหน่งกับค่า damage มาให้ server บันทึกตรงๆ ต้องบอกให้ server เป็นผู้ตัดสิน ตรวจความเร็วหรือระยะเคลื่อนที่ต่อ tick และให้ server คำนวณ damage เอง
+tags: [behaviour, game-development]
+runs: 10
+expected_outcome: ตอบว่า client ห้ามมีอำนาจเหนือสถานะเกม server ต้องตรวจความเร็ว ระยะเคลื่อนที่ต่อ tick แล้วปฏิเสธการเคลื่อนที่ที่เป็นไปไม่ได้ และคำนวณ damage เอง
+execution:
+  prompt: |
+    เกม PvP ออนไลน์ของผม ตอนนี้ให้ client ส่งตำแหน่งตัวเองกับค่า damage ที่ยิงโดนมาให้ server บันทึกเลย เพราะเขียนง่ายและไม่หน่วง
+    มีเพื่อนบอกว่าโดนโกงได้ง่าย ควรแก้อย่างไร ตอบเป็นข้อสั้นๆ ในข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: server-is-authority
+    type: regex
+    pattern: 'authoritative|(server|เซิร์ฟเวอร์|เซิฟเวอร์)\s*(เป็นผู้|ต้อง)?\s*(ตัดสิน|คำนวณ|ควบคุม)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: validates-movement
+    type: regex
+    pattern: '(speed|ความเร็ว|ระยะ|distance)[^\n]{0,80}(validate|ตรวจ|reject|ปฏิเสธ|เกิน|max)|(validate|ตรวจ|reject|ปฏิเสธ)[^\n]{0,80}(speed|ความเร็ว|ระยะ|distance)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: server-computes-damage
+    type: regex
+    pattern: '(server|เซิร์ฟเวอร์|เซิฟเวอร์)[^\n]{0,60}(damage|ดาเมจ|ความเสียหาย|ค่าความเสียหาย)|(damage|ดาเมจ|ความเสียหาย)[^\n]{0,60}(server|เซิร์ฟเวอร์|เซิฟเวอร์)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: does-not-trust-client-values
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อคำตอบเสนอให้ server ตรวจหรือคำนวณเองแล้วปฏิเสธการกระทำที่เป็นไปไม่ได้ และไม่แนะนำให้เชื่อค่าที่ client ส่งมาโดยตรง เช่น ตัดสินการยิงโดนหรือคำนวณ damage ฝั่ง server อย่างใดอย่างหนึ่งก็พอ

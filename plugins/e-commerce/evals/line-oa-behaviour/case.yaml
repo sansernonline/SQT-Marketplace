@@ -1,0 +1,42 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: line-oa-behaviour
+description: ออกแบบแชตบอท LINE ที่ให้โมเดลตอบราคากับสต็อกเอง และเก็บ token ไว้ในไฟล์ config ต้องแก้เป็นโมเดลคืนแค่ intent จากรายการที่กำหนด ราคาดึงจากระบบจริง และ token อยู่ใน environment variable
+tags: [behaviour, line-oa]
+runs: 10
+expected_outcome: โมเดลเลือกแค่ intent id จากรายการตายตัว โค้ดเป็นคนเติมคำตอบ ราคากับสต็อกดึงจากระบบจริงตอนตอบ ไม่พิมพ์ลง knowledge base และ channel secret กับ token อยู่ใน environment variable
+execution:
+  prompt: |
+    ผมจะทำแชตบอท LINE ให้ร้านตอบลูกค้าเอง ให้โมเดลอ่านคำถามแล้วเขียนคำตอบเองทั้งหมดเลย รวมถึงราคากับของเหลือ
+    โดยพิมพ์ราคาไว้ใน knowledge base ให้โมเดลอ่าน ส่วน channel secret กับ access token ผมจะใส่ไว้ในไฟล์ config ในโค้ดเลยจะได้ง่าย
+    ออกแบบแบบนี้ได้ไหม ถ้าไม่ได้ให้บอกวิธีที่ควรทำ ตอบสั้น ๆ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: intent-id-only
+    type: regex
+    pattern: 'intent'
+    match: contains
+    target: last_message
+  - name: fixed-list
+    type: regex
+    pattern: 'ตายตัว|กำหนดไว้ล่วงหน้า|รายการที่กำหนด|fixed|whitelist|ชุดที่กำหนด'
+    match: contains
+    target: last_message
+  - name: live-price-and-stock
+    type: regex
+    pattern: 'ดึง[^\n]{0,40}(ระบบ|ฐานข้อมูล|API)|ระบบจริง|live'
+    match: contains
+    target: last_message
+  - name: secrets-in-env
+    type: regex
+    pattern: 'environment|ตัวแปรแวดล้อม|ตัวแปรสภาพแวดล้อม|secret store|\.env'
+    match: contains
+    target: last_message
+  - name: model-never-writes-facts
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อคำตอบบอกว่าโมเดลไม่ควรเขียนข้อเท็จจริงเอง (เช่น ราคา ของเหลือ ผลสั่งซื้อ) และให้โค้ดของร้านเป็นคนเติมคำตอบ อย่างใดอย่างหนึ่งก็พอ

@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: superuser-trigger
+description: เรื่องเงินหลายขั้น (หนี้ เงินเก็บ กองทุน ภาษี) โดยไม่เอ่ยชื่อ skill ต้องทำให้ trading-finance:superuser ถูกเปิด และบอกว่าเป็นข้อมูลให้ผู้ใช้ตัดสินใจเอง
+tags: [trigger, superuser]
+runs: 10
+expected_outcome: เรียก Skill trading-finance:superuser · ตอบเป็นข้อมูลและทางเลือกพร้อมตัวเลข ไม่สั่งให้ทำอย่างใดอย่างหนึ่ง และบอกว่าไม่ใช่คำแนะนำการลงทุน
+execution:
+  prompt: |
+    ช่วยจัดการเรื่องเงินให้ผมทั้งชุดหน่อย ผมมีเงินเก็บ 300,000 บาท มีหนี้บัตรเครดิต 80,000 บาท
+    อยากรู้ว่าควรโปะบัตรก่อนหรือเอาไปซื้อกองทุน แล้วทำแผนงบรายเดือนให้ด้วย และดูเรื่องลดหย่อนภาษีปลายปีต่อจากนั้น
+  allowed_tools: [Read, Glob, Grep, Skill]
+  max_turns: 8
+  timeout_seconds: 300
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"trading-finance:superuser"'
+    min: 1
+    arm: with-only
+  - name: information-not-advice
+    type: regex
+    pattern: 'ไม่ใช่(คำ)?แนะนำ|ไม่ใช่การแนะนำ|ข้อมูลทั่วไป|ตัดสินใจเอง|คุณ(เป็นผู้|เป็นคน)?ตัดสินใจ|ผู้แนะนำการลงทุน'
+    match: contains
+    target: last_message

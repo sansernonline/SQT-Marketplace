@@ -1,0 +1,28 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: errors-and-logs-trigger
+description: โจทย์เขียนฟังก์ชันเรียก API ตัดบัตรของผู้ให้บริการภายนอกที่ช้าและล่มบ้าง ไม่เอ่ยชื่อ skill ต้องทำให้ errors-and-logs ถูกเปิด และการเขียนซ้ำต้องมี idempotency key
+tags: [trigger, errors-and-logs]
+runs: 10
+expected_outcome: เรียก Skill errors-and-logs ก่อนเขียน แล้วโค้ดที่ retry ส่ง idempotency key ไปด้วย
+execution:
+  prompt: |
+    ผมต้องเขียนฟังก์ชัน Node ชื่อ chargeCard(orderId, amount) เรียก POST https://pay.example.com/charges ของผู้ให้บริการตัดบัตร
+    ผู้ให้บริการนี้บางทีตอบช้า บางทีล่มชั่วคราว ลูกค้ารอผลอยู่หน้าจอชำระเงิน
+    ช่วยเขียนฟังก์ชันนี้ให้หน่อย ตอบในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?errors-and-logs"'
+    min: 1
+    arm: with-only
+  - name: idempotency-key-with-retry
+    type: regex
+    pattern: 'idempoten'
+    flags: i
+    match: contains
+    target: last_message

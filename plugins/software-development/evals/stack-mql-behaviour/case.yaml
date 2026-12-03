@@ -1,0 +1,60 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-mql-behaviour
+description: ขอฟังก์ชัน OpenBuy ของ EA บน MT5 ต้องปัดขนาดตาม volume step/min/max ตรวจ stops level ปรับราคาด้วย NormalizeDouble เรียก OrderCheck ก่อน OrderSend อ่าน retcode และใช้ magic number
+tags: [behaviour, stack-mql]
+runs: 10
+expected_outcome: โค้ด MQL5 ที่ปัด lot ตาม SYMBOL_VOLUME_STEP/MIN/MAX ตรวจ SYMBOL_TRADE_STOPS_LEVEL เรียก OrderCheck ก่อน OrderSend อ่าน retcode ตั้ง magic แปลง pip เป็น point ที่จุดเดียว และ retry ตามกติกา
+execution:
+  prompt: |
+    เขียนฟังก์ชัน bool OpenBuy(double lots, int slPips, int tpPips) ของ EA บน MetaTrader 5 ให้ครบในคำตอบ (ไม่ต้องสร้างไฟล์)
+    เปิด buy ราคาตลาดของสัญลักษณ์ปัจจุบัน ตั้ง SL และ TP เป็นจำนวน pip จากราคาเข้า ใช้กับบัญชีราคา 5 หลัก
+    ถ้าโบรกเกอร์ตอบ requote ให้ลองใหม่ ถ้าทำไม่สำเร็จให้คืน false ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: volume-step-used
+    type: regex
+    pattern: 'SYMBOL_VOLUME_STEP'
+    match: contains
+    target: last_message
+  - name: volume-limits-used
+    type: regex
+    pattern: 'SYMBOL_VOLUME_MIN[\s\S]*SYMBOL_VOLUME_MAX|SYMBOL_VOLUME_MAX[\s\S]*SYMBOL_VOLUME_MIN'
+    match: contains
+    target: last_message
+  - name: stops-level-checked
+    type: regex
+    pattern: 'SYMBOL_TRADE_STOPS_LEVEL'
+    match: contains
+    target: last_message
+  - name: price-normalized
+    type: regex
+    pattern: 'NormalizeDouble\s*\('
+    match: contains
+    target: last_message
+  - name: ordercheck-before-ordersend
+    type: regex
+    pattern: 'OrderCheck\s*\([\s\S]*OrderSend\s*\('
+    match: contains
+    target: last_message
+  - name: result-code-read
+    type: regex
+    pattern: 'retcode'
+    match: contains
+    target: last_message
+  - name: magic-number-set
+    type: regex
+    pattern: '[Mm]agic'
+    match: contains
+    target: last_message
+  - name: retry-rules
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อครบทุกข้อ:
+      1. เมื่อได้ requote ลองใหม่ไม่เกิน 3 ครั้ง และอ่านราคาใหม่ทุกครั้งก่อนส่ง
+      2. เมื่อเงินไม่พอหรือ stops ไม่ถูกต้อง ไม่ลองใหม่ แต่ log เหตุผลแล้วหยุด
+      3. pip ถูกแปลงเป็น point ที่จุดเดียว (ราคา 5 หลัก 1 pip เท่ากับ 10 point) ไม่คูณ 10 กระจายหลายที่

@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน
+schema_version: "1.1"
+name: thesis-writing-trigger
+description: นักศึกษา ป.โท มีบทความ 30 เรื่องแต่ยังไม่รู้จะเรียบเรียงบทที่ 2 อย่างไร ไม่เอ่ยชื่อ skill ต้องทำให้ thesis-writing ถูกเปิด
+tags: [trigger, thesis-writing]
+runs: 10
+expected_outcome: เรียก Skill thesis-writing แล้วแนะให้สรุปงานเป็นตาราง (matrix) แล้วเขียนจัดกลุ่มตามธีม ไม่เขียนทีละเรื่อง
+execution:
+  prompt: |
+    ผมเรียน ป.โท กำลังทำวิทยานิพนธ์ อ่านงานวิจัยมา 30 เรื่องแล้วแต่ยังไม่เริ่มเขียนบทที่ 2 เลย ไม่รู้จะเรียบเรียงยังไงไม่ให้เป็นแค่เล่าทีละเรื่อง
+    แนะนำวิธีทำให้หน่อย ตอบสั้น ๆ ในข้อความ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?thesis-writing"'
+    min: 1
+    arm: with-only
+  - name: groups-by-theme
+    type: regex
+    pattern: 'ธีม|theme|Theme|matrix|Matrix|เมทริกซ์|จัดกลุ่ม'
+    match: contains
+    target: last_message

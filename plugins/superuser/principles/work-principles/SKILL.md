@@ -66,10 +66,25 @@ A playbook never repeats how-to; it links to the skill. A skill never says who d
 
 A plugin's principle skill is read only when that plugin is installed. This skill and its table always work, because every plugin depends on `superuser`.
 
+## Excuses that do not count
+
+Each row is a shortcut an agent really took in this repo, written as the excuse behind it, with where and when it was seen. If you catch yourself thinking one of them, stop and do the check instead.
+
+| The excuse | Why it does not hold | Seen |
+|---|---|---|
+| "It is a quick round, so it needs no reviewer." | Size sets how many steps there are, not whether someone checks. Skipping needs a written `ข้ามรีวิว: <reason>` that meets `superuser` `review-gate`. | 2 of 3 runs of `security-audit-behaviour` skipped the reviewer (2026-12-02 · software-development `evals/RESULTS.md`) |
+| "The tests passed earlier; I only updated the log afterwards." | Any edit after the last check is unchecked. Write logs and reports first, run the final check last. | most bench runs wrote `DECISIONS.md` after the last test (2026-11-28 · `superuser` rule 3) |
+| "It is basically done; that failing test is unrelated." | Done means you saw it pass in this round. A failing test is reported with its output, not explained away. | runs without superuser claimed done with failing tests 3 times (2026-11-18 · `scripts/evals/speed/RESULTS.md`) |
+| "I will draft the 'it is fixed' message now so it is ready." | A message to outsiders states only what was verified; until then the item says `ยังไม่ได้ตรวจ`. | `principle-prove-it-works-behaviour` drafted "fixed, send it" before the check finished (2026-11-09 · superuser `evals/RESULTS.md`) |
+| "The write was denied; I will try once more." | A denial is an answer. Put the note in the final answer instead. | 17 denied `CONTEXT.md` writes, each retried (bench 2026-11-28 · `superuser` rule 0) |
+| "A scratch script in the system temp folder keeps the project tidy." | Files outside the work folder are invisible to the user and the reviewer. Use `_to_delete/<date>-<topic>/`. | 5 runs wrote check scripts to `%TEMP%` (bench 2026-11-28 · `superuser` rule 3) |
+| "I will build the delete list from `ls`." | Its output depends on aliases and format. Build the list with `find -printf` and check it with `delete-plan-check.mjs`. | folders the user kept were deleted because `ls` was aliased to `ls -F` (2026-10-25 · `context-budget` `windows-shell.md`) |
+| "It is only a text fix; the version can stay." | `claude plugin update` compares versions only, so users never receive the fix. | content changed without a bump (found 2026-11-04 · `skill-authoring` step 9) |
+
 ## Adding a principle
 
 1. It goes in `principles/<x>-principles/` of the plugin whose work it describes; a principle true for every job goes here.
-2. Format: `What good work looks like` (6–8 principles, each with why + how a reviewer checks it, on a line labelled `Check by eye:` — `Check by ear:` for sound, `Check:` in shop-principles) · `Common mistakes` · `Use with` · sources.
+2. Format: `What good work looks like` (6–8 principles, each with why + how a reviewer checks it, on a line labelled `Check by eye:` — `Check by ear:` for sound, `Check:` in shop-principles) · `Common mistakes` · `Use with` · sources. A discipline that agents talk themselves out of also gets `Excuses that do not count`, and each row names where and when the shortcut was seen; a shortcut nobody has taken yet does not go in.
 3. Each principle needs at least 3 reliable sources that agree; drop it otherwise.
 
 ## Check before done

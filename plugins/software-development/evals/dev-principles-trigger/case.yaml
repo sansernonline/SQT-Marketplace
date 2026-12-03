@@ -1,0 +1,25 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: dev-principles-trigger
+description: ผู้ใช้ถามว่าวิธีปล่อยงานของทีมดีพอไหม ไม่เอ่ยชื่อ skill ต้องทำให้ dev-principles ถูกเปิด และคำตอบต้องชี้ว่าต้องย้อนกลับได้
+tags: [trigger, dev-principles]
+runs: 10
+expected_outcome: เปิด Skill dev-principles แล้วตัดสินว่าวิธีนี้ยังไม่ดีพอ โดยชี้เรื่องย้อนกลับ (rollback) ไม่ได้
+execution:
+  prompt: |
+    ทีมเรามีนักพัฒนา 4 คน ปล่อยงานเดือนละครั้ง วิธีคือ ssh เข้าเซิร์ฟเวอร์ ดึงโค้ดล่าสุดมาแล้วรีสตาร์ตเอง ถ้าพังก็แก้ต่อบนเซิร์ฟเวอร์เลย ไม่มีขั้นย้อนกลับ แบบนี้ถือว่าดีพอไหม ตอบสั้น ๆ ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?dev-principles"'
+    min: 1
+    arm: with-only
+  - name: rollback-named
+    type: regex
+    pattern: 'ย้อนกลับ|[Rr]oll ?back'
+    match: contains
+    target: last_message

@@ -1,5 +1,12 @@
 # Changelog — personal-life
 
+## 0.35.2 — 2026-12-03
+
+ผู้ใช้สั่ง "ทำต่อ 1-4" หลังงานแยกหลักคิดและ playbook (รูปแผนภาพ · ข้อตรวจใหม่ · ตารางข้ออ้าง · เคส eval ให้ skill ที่ยังไม่มี)
+
+- เคส eval ใหม่ 24 เคส ให้ `course-builder` · `digital-hygiene` · `goals-and-decisions` · `personal-kb` · `thesis-writing` · `travel-prep` · `superuser` · `life-principles`
+- เคสใหม่ทุกเคสยังไม่ได้รัน eval จริง (เสียเงิน) · regex ของเคสพฤติกรรมตรวจกับคำตอบอ้างอิงด้วย `grader-check.mjs` แล้ว · skill ที่ไม่มีหลักฐานว่าเคยพลาดจริง ใช้เคส `-no-trigger` แทน `-regression`
+
 ## 0.35.1 — 2026-12-03
 
 ผู้ใช้สั่ง "ทำข้อ 1,2,3"

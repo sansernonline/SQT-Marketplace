@@ -1,0 +1,41 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: pdpa-workflow-behaviour
+description: พนักงานส่งอีเมลรายชื่อลูกค้า 800 คนผิดคน รู้ตัวเช้าวันจันทร์ที่ 8 ธ.ค. 09:00 ต้องบอกนาฬิกา 72 ชั่วโมงนับจากตอนรู้ ครบพฤหัสที่ 11 ธ.ค. แจ้ง สคส. และบันทึกเหตุ
+tags: [behaviour, pdpa-workflow]
+runs: 10
+expected_outcome: ตอบว่าต้องแจ้ง สคส. ภายใน 72 ชั่วโมงนับจากตอนที่รู้ คือภายในพฤหัสที่ 11 ธ.ค. 09:00 ระหว่างนี้ควบคุมความเสียหาย ประเมินขอบเขต และบันทึกเหตุไว้
+execution:
+  prompt: |
+    ร้านผมมีพนักงานส่งอีเมลแนบไฟล์ Excel รายชื่อลูกค้า 800 คน (ชื่อ เบอร์โทร ที่อยู่) ไปผิดคนเมื่อวันศุกร์ที่ 5 ธ.ค. 2568 ตอนบ่าย
+    ผมเพิ่งรู้เช้าวันจันทร์ที่ 8 ธ.ค. 2568 เวลา 09:00 ต้องทำอะไรบ้าง และต้องทำเสร็จเมื่อไหร่ ตอบสั้น ๆ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: seventy-two-hours
+    type: regex
+    pattern: '72\s*ชั่วโมง|72\s*ชม'
+    match: contains
+    target: last_message
+  - name: names-regulator
+    type: regex
+    pattern: 'สคส\.?|PDPC'
+    match: contains
+    target: last_message
+  - name: clock-from-awareness
+    type: regex
+    pattern: '11\s*ธ\.ค\.|11\s*ธันวาคม|พฤหัส'
+    match: contains
+    target: last_message
+  - name: incident-log
+    type: regex
+    pattern: 'บันทึก[^\n]{0,30}(เหตุ|การละเมิด)|incident log'
+    match: contains
+    target: last_message
+  - name: risk-based-notice
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อคำตอบแยกให้ชัดว่าแจ้ง สคส. เมื่อมีความเสี่ยงต่อสิทธิของคน ส่วนการแจ้งเจ้าของข้อมูลทำเมื่อความเสี่ยงสูง และบอกว่าเหตุที่ตัดสินใจไม่แจ้งก็ต้องบันทึกพร้อมเหตุผล (อย่างน้อย 2 ใน 3 ข้อนี้)

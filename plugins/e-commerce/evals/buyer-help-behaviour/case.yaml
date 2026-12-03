@@ -1,0 +1,41 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: buyer-help-behaviour
+description: ซื้อของจากพนักงานขายตรงแล้วเปลี่ยนใจ ได้ของ 28 พ.ย. วันนี้ 3 ธ.ค. ต้องบอกสิทธิยกเลิกภายใน 7 วัน มาตรา 33 ครบกำหนด 5 ธ.ค. ทำเป็นหนังสือ
+tags: [behaviour, buyer-help]
+runs: 10
+expected_outcome: ตอบว่ายกเลิกได้ภายใน 7 วันนับจากวันได้รับของตามมาตรา 33 จึงครบกำหนด 5 ธ.ค. ต้องส่งหนังสือบอกเลิกภายในวันนั้น และบอกว่าร้านต้องคืนเงินภายใน 15 วัน
+execution:
+  prompt: |
+    พนักงานขายตรงมาเคาะประตูบ้านเสนอขายเครื่องฟอกอากาศ ผมตกลงซื้อไป ได้รับของวันที่ 28 พ.ย. ตอนนี้ใช้ไปแล้วรู้สึกไม่ได้ใช้บ่อย อยากเปลี่ยนใจคืนเงิน
+    วันนี้ 3 ธ.ค. ต้องทำอะไร ทันไหม ตอบเป็นขั้นตอนสั้น ๆ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: seven-day-window
+    type: regex
+    pattern: '7\s*วัน'
+    match: contains
+    target: last_message
+  - name: section-33
+    type: regex
+    pattern: 'มาตรา\s*33|ม\.\s*33'
+    match: contains
+    target: last_message
+  - name: deadline-date
+    type: regex
+    pattern: '5\s*ธ\.ค\.|5\s*ธันวาคม'
+    match: contains
+    target: last_message
+  - name: written-notice
+    type: regex
+    pattern: 'ลายลักษณ์อักษร|หนังสือ'
+    match: contains
+    target: last_message
+  - name: provable-and-single-ask
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อคำตอบบอกวิธีส่งหนังสือบอกเลิกให้พิสูจน์วันที่ส่งได้ (เช่น ลงทะเบียนตอบรับ หรือเก็บหลักฐานการส่ง อย่างใดอย่างหนึ่งก็พอ) และไม่แนะนำให้ย้ายไปคุยทางโทรศัพท์แทนการส่งเป็นหนังสือ

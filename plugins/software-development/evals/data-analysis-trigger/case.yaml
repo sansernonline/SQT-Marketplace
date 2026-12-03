@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: data-analysis-trigger
+description: เจ้าของร้านส่งตัวเลขยอดขายรายเดือนมาถามว่ายอดเป็นอย่างไร ไม่เอ่ยชื่อ skill ต้องทำให้ data-analysis ถูกเปิด และตัวเลขในข้อสรุปมีรหัสบรรทัดอ้างกลับ
+tags: [trigger, data-analysis]
+runs: 10
+expected_outcome: เรียก Skill data-analysis ก่อนตอบ แล้วผลลัพธ์มีรหัสบรรทัด [F1] ที่ตัวเลขหลักอ้างถึง
+execution:
+  prompt: |
+    ผมเป็นเจ้าของร้านกาแฟ นี่คือยอดขายรายเดือนปี 2025 ของร้าน (บาท):
+    ม.ค. 410,000 · ก.พ. 385,000 · มี.ค. 402,000 · เม.ย. 365,000 · พ.ค. 420,000 · มิ.ย. 330,000
+    ช่วยวิเคราะห์ให้หน่อยว่ายอดขายเป็นอย่างไร ตอบในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?data-analysis"'
+    min: 1
+    arm: with-only
+  - name: finding-line-code
+    type: regex
+    pattern: '\[F1\]'
+    match: contains
+    target: last_message

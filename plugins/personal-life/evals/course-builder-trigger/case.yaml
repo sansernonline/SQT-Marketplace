@@ -1,0 +1,28 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน
+schema_version: "1.1"
+name: course-builder-trigger
+description: ผู้ใช้ต้องไปสอนเวิร์กช็อปให้ทีมที่ทำงานด้วยกัน ขอให้ช่วยวางหลักสูตร ไม่เอ่ยชื่อ skill ต้องทำให้ course-builder ถูกเปิด
+tags: [trigger, course-builder]
+runs: 10
+expected_outcome: เรียก Skill course-builder แล้วตอบด้วยผลลัพธ์การเรียนรู้ที่ผู้เรียนทำได้ ไม่ใช่แค่หัวข้อที่จะสอน
+execution:
+  prompt: |
+    พรุ่งนี้หัวหน้าสั่งให้ผมไปสอนทีมขายของบริษัท 12 คนเรื่องทำรายงานยอดขายด้วย Excel Pivot Table ครึ่งวัน
+    ผมสอนไม่เคยเลย ช่วยวางหลักสูตรให้หน่อยว่าควรเริ่มจากตรงไหน
+    ตอบในข้อความ ไม่ต้องสร้างไฟล์
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?course-builder"'
+    min: 1
+    arm: with-only
+  - name: outcome-or-question-present
+    type: regex
+    pattern: 'ผลลัพธ์การเรียนรู้|learning outcome|Learning outcome|ผู้เรียนสามารถ|ผู้เรียนทำ'
+    match: contains
+    target: last_message

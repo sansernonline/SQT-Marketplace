@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: developer-experience-trigger
+description: ผู้ใช้ถามว่าจะทำ SDK ให้ API ที่มี OpenAPI spec 60 endpoint ใน 4 ภาษาอย่างไร ไม่เอ่ยชื่อ skill ต้องทำให้ developer-experience ถูกเปิด และแนะนำให้สร้างจาก spec ไม่เขียนมือทั้งชุด
+tags: [trigger, developer-experience]
+runs: 10
+expected_outcome: เปิด Skill developer-experience แล้วแนะนำให้ generate SDK จาก OpenAPI spec (เช่น Stainless Fern Speakeasy) แทนการเขียนมือครบ 4 ภาษา
+execution:
+  prompt: |
+    บริษัทเรามี REST API สำหรับนักพัฒนาภายนอก 60 endpoint มีไฟล์ OpenAPI spec อยู่แล้ว ลูกค้าขอ SDK ภาษา Python, Java, Go และ TypeScript
+    ควรให้ทีมเขียนมือทีละภาษา หรือทำอย่างอื่น ตอบสั้นๆ ในข้อความ ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?developer-experience"'
+    min: 1
+    arm: with-only
+  - name: generate-from-spec
+    type: regex
+    pattern: 'generat|Stainless|Fern|Speakeasy|สร้างอัตโนมัติ|เจน(เนอเรต)?\s*(โค้ด|จาก)|สร้าง(โค้ด)?จาก\s*(OpenAPI|spec)'
+    flags: i
+    match: contains
+    target: last_message

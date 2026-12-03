@@ -1,5 +1,14 @@
 # Changelog — software-development
 
+## 4.8.0 — 2026-12-03
+
+ผู้ใช้สั่ง "ทำต่อ 1-4" หลังงานแยกหลักคิดและ playbook (รูปแผนภาพ · ข้อตรวจใหม่ · ตารางข้ออ้าง · เคส eval ให้ skill ที่ยังไม่มี)
+
+- `dev-principles` ไฟล์ `references/testing.md` และ `references/code.md` เพิ่มหัวข้อ "Excuses that do not count" ไฟล์ละ 3 แถว จากทางลัดที่ agent ทำจริงพร้อมวันที่
+- เคส eval ใหม่ 64 เคส ให้ 22 skill: `code-craft` · `stack-python` · `stack-typescript` · `stack-sql` · `stack-dotnet` · `stack-mql` · `api-design` · `database-design` · `errors-and-logs` · `web-service-essentials` · `spec-to-code-loop` · `data-analysis` · `developer-experience` · `domain-systems` · `game-development` · `i18n-and-locale` · `mobile-engineering` · `product-planning` · `security-operations` · `web-audit` · `superuser` · `dev-principles`
+- `api-design` ตั้ง `disable-model-invocation: true` จึงมีแค่เคสพฤติกรรมที่ผู้ใช้เรียกด้วย `/software-development:api-design` · `superuser` ได้เคส `-regression` จากอาการจริง 2026-11-11 (แบ่งโค้ดราว 100 บรรทัดให้ลูกทีม 4 คน แพงขึ้น 1.6 เท่า)
+- เคสใหม่ทุกเคสยังไม่ได้รัน eval จริง (เสียเงิน) · regex ของเคสพฤติกรรมตรวจกับคำตอบอ้างอิงด้วย `grader-check.mjs` แล้ว · skill ที่ไม่มีหลักฐานว่าเคยพลาดจริง ใช้เคส `-no-trigger` แทน `-regression`
+
 ## 4.7.1 — 2026-12-03
 
 ผู้ใช้สั่ง "ทำข้อ 1,2,3"

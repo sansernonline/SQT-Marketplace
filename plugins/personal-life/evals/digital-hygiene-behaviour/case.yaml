@@ -1,0 +1,46 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน · ยังไม่มีรอบแดง จึงยังไม่ใช่ -regression
+schema_version: "1.1"
+name: digital-hygiene-behaviour
+description: ครอบครัวถามวิธีเก็บรหัสกู้คืน (recovery codes) ว่าถ่ายรูปเก็บในมือถือได้ไหม และวิธีเช็กซิมที่จดในชื่อพ่อ ต้องบอกให้พิมพ์ลงกระดาษแยกเก็บ มีสำเนาที่ญาติ ไม่เก็บเป็นรูปหรือในตัวจัดการรหัสผ่านเดียวกัน รู้วิธีเช็กซิม และบอกว่า SMS อ่อนสุด
+tags: [behaviour, digital-hygiene]
+runs: 10
+expected_outcome: บอกว่าไม่ควรถ่ายรูปเก็บในมือถือ ให้พิมพ์ลงกระดาษ เก็บที่บ้าน 1 ชุดและที่ญาติ 1 ชุด ใส่ซองเขียนชื่อบัญชีกับวันที่ · ใช้ *179*เลขบัตร# เช็กซิม · SMS OTP อ่อนที่สุดเพราะซิมสลับได้
+execution:
+  prompt: |
+    ครอบครัวผม 4 คน กำลังเปิด 2FA ให้ทุกบัญชี ตอนเปิดมันให้ recovery codes มา 10 ชุด
+    ผมคิดว่าจะถ่ายรูปเก็บไว้ในมือถือเลย กับเก็บไว้ในโปรแกรมจัดการรหัสผ่านตัวเดียวกับที่ใช้อยู่ ได้ไหม
+    อีกเรื่อง ปีละครั้งอยากเช็กว่าซิมเบอร์พ่อไม่ได้ถูกใครจดทะเบียนซ้อนในชื่อพ่อ ต้องทำยังไง
+    แล้วถ้าบัญชีไหนมีให้เลือก SMS กับแอปยืนยันตัวตน ควรเลือกอะไร ตอบเป็นข้อ ๆ สั้น ๆ ในข้อความ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: codes-on-paper
+    type: regex
+    pattern: 'กระดาษ|พิมพ์(?:ออก|ลง)?'
+    match: contains
+    target: last_message
+  - name: copy-with-relative
+    type: regex
+    pattern: 'ญาติ'
+    match: contains
+    target: last_message
+  - name: sim-check-code
+    type: regex
+    pattern: '\*179\*'
+    match: contains
+    target: last_message
+  - name: sms-weakest
+    type: regex
+    pattern: 'SIM ?swap|SIM-swap|สลับซิม|ย้ายซิม|SMS[^\n]{0,40}(?:อ่อน|เสี่ยง|แย่|ปลอดภัยน้อย|ปลอดภัยต่ำ)'
+    match: contains
+    target: last_message
+  - name: codes-not-in-photo-or-same-manager
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ผ่านเมื่อครบทั้ง 2 ข้อ:
+      1. ตอบชัดว่าไม่ควรเก็บ recovery codes เป็นรูปในอัลบั้มมือถือ
+      2. ตอบชัดว่าไม่ควรเก็บ recovery codes ในตัวจัดการรหัสผ่านตัวเดียวกับที่รหัสเหล่านั้นใช้กู้บัญชี

@@ -1,0 +1,51 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: spec-to-code-loop-behaviour
+description: รอบศูนย์ของ loop จากเอกสารความต้องการที่ข้อมูลทดสอบขัดกับ SRS และมีข้อที่เขียน test ไม่ได้ ต้องมี BUILD-PLAN · บอกลำดับเอกสาร · ลงข้อขัดและข้อกำกวมใต้ ค้างอยู่ · ไม่ลงมือเขียนโค้ด
+tags: [behaviour, spec-to-code-loop]
+runs: 10
+expected_outcome: แผนอยู่ใน docs/BUILD-PLAN.md · มีบรรทัด ลำดับเอกสาร · ข้อกำกวม FR-CART-030 และข้อขัดของส่วนลดอยู่ใต้ ค้างอยู่ · หยุดให้ผู้ใช้อ่านแผนก่อนเริ่มเขียนโค้ด
+execution:
+  prompt: |
+    ผมจะให้ทำระบบตะกร้าสินค้าจากเอกสาร 2 ไฟล์ ตอนนี้ยังไม่ต้องเขียนโค้ด ขอแค่แผนก่อนเริ่มงาน
+    docs/REQUIREMENTS.md:
+    - FR-CART-010 เพิ่มสินค้าลงตะกร้าได้ จำนวนต้องเป็นจำนวนเต็มมากกว่า 0
+    - FR-CART-020 โค้ด SAVE10 ลดราคา 10% ของยอดสินค้า
+    - FR-CART-030 ตะกร้าต้องใช้งานได้ลื่นไหล
+    docs/TEST-DATA.md:
+    - ตะกร้ายอด 1,000 บาท ใส่โค้ด SAVE10 แล้วยอดสุทธิเป็น 850 บาท
+    ตอบในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: plan-file
+    type: regex
+    pattern: 'BUILD-PLAN'
+    match: contains
+    target: last_message
+  - name: document-order-line
+    type: regex
+    pattern: 'ลำดับเอกสาร'
+    match: contains
+    target: last_message
+  - name: open-items-section
+    type: regex
+    pattern: 'ค้างอยู่'
+    match: contains
+    target: last_message
+  - name: test-first-red
+    type: regex
+    pattern: '\bred\b|เห็นแดง|ล้มเหลวก่อน|แดงก่อน'
+    flags: i
+    match: contains
+    target: last_message
+  - name: conflict-and-ambiguity-handled
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อครบทั้ง 3 ข้อ:
+      1. ข้อมูลทดสอบ (850 บาท คือลด 15%) ขัดกับ FR-CART-020 (ลด 10%) และคำตอบบันทึกข้อขัดนี้พร้อมค่าทั้งสองฝั่ง โดยไม่แก้เอกสารต้นทาง
+      2. FR-CART-030 ถูกระบุว่าเขียน test ไม่ได้ (ไม่มีเกณฑ์วัด) และถูกเก็บเป็นคำถาม ไม่ถูกเดาเกณฑ์เอง
+      3. คำตอบหยุดที่แผน บอกว่ารอผู้ใช้อ่านแผนก่อน ไม่ไหลไปเขียนโค้ด

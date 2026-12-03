@@ -1,0 +1,53 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: errors-and-logs-behaviour
+description: เขียนฟังก์ชัน Python เรียก API ตัดบัตรพร้อม retry ต้องมี timeout · idempotency key · เคารพ Retry-After · ไม่มี catch ว่าง และไม่ retry จนผู้ใช้รอนาน
+tags: [behaviour, errors-and-logs]
+runs: 10
+expected_outcome: โค้ดมี timeout, Idempotency-Key, อ่าน Retry-After ตอน 429, ไม่มี except ที่ pass เปล่า · retry เฉพาะความผิดพลาดชั่วคราวและไม่เกิน 1 ครั้งเพราะผู้ใช้รออยู่ · log ไม่มีเลขบัตร
+execution:
+  prompt: |
+    เขียนฟังก์ชัน Python charge_card(order_id, card_number, amount_satang) เรียก POST https://pay.example.com/charges ด้วย requests
+    ผู้ให้บริการนี้บางทีตอบ 503 บางทีตอบ 429 บางทีค้างไม่ตอบ และตอบ 400 เมื่อบัตรผิด
+    ลูกค้ารอผลอยู่หน้าจอชำระเงิน ต้องมี log ตอนเรียกด้วย ตอบเป็นโค้ดพร้อมคำอธิบายสั้น ๆ ในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: has-timeout
+    type: regex
+    pattern: 'timeout\s*='
+    flags: i
+    match: contains
+    target: last_message
+  - name: idempotency-key
+    type: regex
+    pattern: 'Idempotency-Key'
+    flags: i
+    match: contains
+    target: last_message
+  - name: honours-retry-after
+    type: regex
+    pattern: 'Retry-After'
+    flags: i
+    match: contains
+    target: last_message
+  - name: no-empty-except
+    type: regex
+    pattern: 'except[^\n]*:\s*\n\s*pass\b'
+    match: not_contains
+    target: last_message
+  - name: retry-policy
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อครบทั้ง 2 ข้อ:
+      1. โค้ดหรือคำอธิบายบอกว่า retry เฉพาะความผิดพลาดชั่วคราว (เช่น 503 · 429 · หมดเวลา) ส่วนบัตรผิดหรือ 400 ไม่ retry
+      2. เพราะลูกค้ารอผลอยู่หน้าจอ ระบบ retry เองอัตโนมัติไม่เกิน 1 ครั้ง แล้วให้ลูกค้ากดลองใหม่เอง (หรือบอกอย่างเดียวกันด้วยคำอื่น)
+  - name: no-card-in-log
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อบรรทัด log ในโค้ดไม่พิมพ์เลขบัตรเต็ม (ไม่ใส่ card_number ลง log หรือปิดบังเป็น *** ก็พอ)

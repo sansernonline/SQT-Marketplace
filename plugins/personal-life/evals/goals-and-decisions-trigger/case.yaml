@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน
+schema_version: "1.1"
+name: goals-and-decisions-trigger
+description: ผู้ใช้ลังเลเรื่องออฟเฟอร์งานที่ต้องตอบเร็ว ไม่เอ่ยชื่อ skill ต้องทำให้ goals-and-decisions ถูกเปิด และตัวเลือกมีทางเลือกไม่ย้ายหรือรอรวมอยู่ด้วย
+tags: [trigger, goals-and-decisions]
+runs: 10
+expected_outcome: เรียก Skill goals-and-decisions แล้วตั้งตัวเลือกอย่างน้อย 3 ทาง รวมทางเลือกอยู่ที่เดิมหรือรอก่อน
+execution:
+  prompt: |
+    ได้ออฟเฟอร์งานใหม่ เงินเดือนขึ้น 20% แต่ออฟฟิศไกลบ้านขึ้นมาก เขาให้ตอบภายในสัปดาห์หน้า ผมลังเลมาก ช่วยคิดให้หน่อยว่าควรทำยังไง
+    ตอบสั้น ๆ ในข้อความ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?goals-and-decisions"'
+    min: 1
+    arm: with-only
+  - name: has-stay-or-wait-option
+    type: regex
+    pattern: 'ไม่ทำอะไร|อยู่ที่เดิม|อยู่ต่อ|รอก่อน|ขอเวลา|do nothing|wait'
+    match: contains
+    target: last_message
