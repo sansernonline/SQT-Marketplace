@@ -38,6 +38,18 @@ test("the copied hook names the plugin's own skill for a matching prompt and sta
   assert.equal(miss.stdout, "");
 });
 
+test("a skill in a folder plugin.json declares (principles/) is named too, not only skills/", () => {
+  const copy = mkdtempSync(join(tmpdir(), "eval-router-"));
+  mkdirSync(join(copy, ".claude-plugin"), { recursive: true });
+  writeFileSync(join(copy, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "graphic-design", skills: ["./skills/", "./principles/"] }));
+  mkdirSync(join(copy, "principles", "design-principles"), { recursive: true });
+  writeFileSync(join(copy, "principles", "design-principles", "SKILL.md"), "---\nname: x\n---\n");
+  assert.equal(addRouter(copy, "graphic-design", SUPERUSER_HOOKS), true);
+  const hit = runHook(copy, "graphic-design", "ทำพอดแคสต์ อยากได้เสียงนำรายการให้คนจำช่องได้");
+  assert.equal(hit.status, 0, hit.stderr);
+  assert.match(JSON.parse(hit.stdout).hookSpecificOutput.additionalContext, /`graphic-design:design-principles`/);
+});
+
 test("superuser itself and a plugin with its own hooks are left alone", () => {
   assert.equal(addRouter(fakeCopy([]), "superuser", SUPERUSER_HOOKS), false);
   const copy = fakeCopy([]);
