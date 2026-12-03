@@ -1,11 +1,22 @@
 # Changelog — superuser
 
-## 4.14.11 — 2026-12-03
+## 4.15.1 — 2026-12-03
 
 ผู้ใช้สั่ง "ทำข้อ 1,2,3"
 
 - ด่านตรวจก่อน commit และการตรวจก่อน push ใช้โฟลเดอร์ที่คำสั่งรันจริง (`git -C <dir>` หรือ `cd`/`pushd` ตัวสุดท้ายก่อน git รวมใน `( … )`) แทนโฟลเดอร์ของ session · เดิม commit ใน worktree ถูกปฏิเสธเพราะไฟล์ที่หายในโฟลเดอร์หลัก ทั้งที่ worktree ถูกต้องครบ (เกิดจริง 2026-12-03) · โฟลเดอร์ที่หาไม่เจอใช้โฟลเดอร์ของ session เหมือนเดิม · self-test เพิ่ม 1 ข้อ
 - ลบไอคอนของ plugin (`assets/icon.png` และ `icon.svg`) และบรรทัด `icon` ใน `plugin.json` เพราะเอกสาร manifest ของ Claude Code บอกว่าช่องนี้ใส่หรือไม่ใส่ก็ได้ และ Claude Code ไม่อ่าน ใช้แค่หน้า directory ของ Anthropic ซึ่ง plugin ชุดนี้ไม่ได้ส่งไป · ไฟล์ svg ของไอคอนทั้ง 6 plugin ย้ายไปที่ `scripts/diagrams/icons/` เพราะสคริปต์วาดแผนภาพใน docs ใช้ไอคอนและสีประจำ plugin จากไฟล์นี้ (ผู้ตรวจพบว่าสคริปต์จะพังถ้าไม่ย้าย)
+
+## 4.15.0 — 2026-12-03
+
+ผู้ใช้สั่ง "แยก principle, playbook เป็น folder ที่ชัดเจนในแต่ละ plugin" แล้วเลือกทางย้ายครบ
+
+- หลักคิด `work-principles` ย้ายจาก `skills/` ไปอยู่ `principles/work-principles/` · `plugin.json` เพิ่ม `"skills": ["./skills/", "./principles/"]` Claude Code จึงยังโหลดเป็น skill ชื่อเดิม `superuser:work-principles` (ทดสอบกับ Claude Code 2.1.335 วันที่ 2026-12-03)
+- playbook ทุกใบ รวม `lead-playbook.md` และแม่แบบ ย้ายจาก `skills/superuser/references/` ไปอยู่ `playbooks/` · ลิงก์ที่ชี้ไปหาทุกจุดแก้ตามแล้ว
+- `work-principles` บอกที่อยู่ของ 3 ชั้นใหม่ และเพิ่มกฎว่าชั้นไหนลิงก์ไปชั้นไหนได้ (playbook ชี้ skill และหลักคิด · skill ชี้หลักคิดได้แต่ไม่กำหนดลำดับงาน · หลักคิดไม่มีขั้นตอน · playbook ไม่เปิด playbook อื่นกลางทาง)
+- `skill-authoring`: บอกที่วางหลักคิดและ playbook · เกณฑ์ความยาวคำอธิบายเขียนให้ตรงกับตัวตรวจ (เตือนเมื่อเกิน 70 ตัว เพดาน 160) · บอกว่า `scripts/evals/triggers` และ `scripts/check/facts.json` อยู่ใน repo SQT-Marketplace ไม่ได้มากับ plugin
+- `ground-rules`: merge เข้า main ยังเป็นงานรออนุมัติ เว้นแต่หัวข้อกติกาใน `CONTEXT.md` ของโปรเจกต์อนุญาต
+- self-test ของ hook และตัวตรวจชื่อในตัวบอก skill หาชื่อ skill ใน `principles/` ด้วย (แถวใหม่ที่ชี้ `design-principles` จึงไม่ถูกนับว่าหาย)
 
 ## 4.14.10 — 2026-12-03
 

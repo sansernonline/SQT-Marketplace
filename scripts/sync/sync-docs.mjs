@@ -38,10 +38,11 @@ function scanPlugins() {
   return listDir(join(ROOT, "plugins")).filter((name) => !name.startsWith(".")).map((name) => {
     const dir = join(ROOT, "plugins", name);
     // skill ที่มี disable-model-invocation: true = คำสั่งที่ผู้ใช้พิมพ์เอง (slash command) · นับแยกจาก skill
-    const all = listDir(join(dir, "skills")).map((skillName) => {
-      const fm = readFrontmatter(join(dir, "skills", skillName, "SKILL.md"));
+    // หลักคิดใน principles/ โหลดเป็น skill เหมือนกัน (plugin.json "skills") จึงนับรวม เรียงชื่อรวมกันให้ลำดับเหมือนเดิม
+    const all = ["skills", "principles"].flatMap((sub) => listDir(join(dir, sub)).map((skillName) => {
+      const fm = readFrontmatter(join(dir, sub, skillName, "SKILL.md"));
       return { name: skillName, description: fm.description ?? "", command: String(fm["disable-model-invocation"]) === "true" };
-    });
+    })).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     return {
       name,
       agents: listDir(join(dir, "agents")).map((f) => f.replace(/\.md$/, "")),

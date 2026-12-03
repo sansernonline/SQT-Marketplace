@@ -26,4 +26,4 @@ Other files in this folder: `paper-ledger.md` (the paper record), `levels.md` (t
 - No level and no real money before its gate is met in the user's own journal numbers.
 - A failed gate means the user stays on the same level, not skips ahead.
 
-Whole job with several steps → playbook [trade-review](../../../superuser/references/playbook-trade-review.md) for the weekly or monthly review.
+Whole job with several steps → playbook [trade-review](../../../../playbooks/playbook-trade-review.md) for the weekly or monthly review.

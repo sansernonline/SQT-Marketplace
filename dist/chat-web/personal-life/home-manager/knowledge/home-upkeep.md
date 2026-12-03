@@ -26,7 +26,7 @@ The maintenance calendar is in `references/maintenance-calendar.md`. The notify 
 - Never invent a price or a loan rate. Every figure comes from the user's quote. A value that cannot be checked is marked `(รอยืนยัน)`.
 - A late registry fine is not quoted as certain. Tell the user to ask the registry office, and to notify within 15 days.
 - Say once that this is general information, not engineering, legal or insurance advice.
-- A whole maintenance or vehicle job with several steps → playbooks `superuser/references/playbook-maintenance.md` or `playbook-vehicle.md`.
+- A whole maintenance or vehicle job with several steps → playbooks `playbooks/playbook-maintenance.md` or `playbook-vehicle.md`.
 
 ## Parts
 | When | Open |

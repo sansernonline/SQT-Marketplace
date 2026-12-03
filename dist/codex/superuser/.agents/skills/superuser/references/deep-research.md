@@ -1,6 +1,6 @@
 # deep research — many questions in parallel, every claim checked
 
-A mode that builds on the [`research`](playbook-research.md) playbook. The lead splits the topic into sub-questions → a central queue file → workers search in parallel → a checker matches every claim to the text in its source → the lead merges one report. Evidence labels follow [`evidence`](evidence.md).
+A mode that builds on the [`research`](../../../playbooks/playbook-research.md) playbook. The lead splits the topic into sub-questions → a central queue file → workers search in parallel → a checker matches every claim to the text in its source → the lead merges one report. Evidence labels follow [`evidence`](evidence.md).
 
 ## Contents
 

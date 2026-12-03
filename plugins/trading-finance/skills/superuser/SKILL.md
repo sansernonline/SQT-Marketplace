@@ -31,15 +31,15 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 
 | playbook | use when |
 |---|---|
-| [`pre-trade`](references/playbook-pre-trade.md) | about to buy or sell a stock · "ซื้อกี่หุ้นดี" · "เข้าตอนนี้ดีไหม" |
-| [`trade-review`](references/playbook-trade-review.md) | "สรุปผลเทรด" · repeating the same loss · review cycle is due |
-| [`portfolio-check`](references/playbook-portfolio-check.md) | "พอร์ตตอนนี้เป็นอย่างไร" · month end · dividend season |
-| [`money-plan`](references/playbook-money-plan.md) | monthly budget · emergency fund · debt payoff · retirement plan · insurance review · fund choice |
-| [`tax-season`](references/playbook-tax-season.md) | October to December · questions on tax for dividends, stock gains, crypto, foreign income · filing taxes early in the year |
-| [`scam-check`](references/playbook-scam-check.md) | about to send money to an investment, app, LINE group, or someone claiming to be an official · just sent money and fear a scam |
-| [`review`](references/playbook-review.md) | check finance and investing work before sending or real use, whether self-made or user-made |
-| [`unattended-run`](references/playbook-unattended-run.md) | long or multi-step work while the user is away · "ทำให้เสร็จ เดี๋ยวกลับมาดู" · "ไม่ต้องถาม" |
-| [`learn-from-session`](references/playbook-learn-from-session.md) | user says "รวมบทเรียน" · "reflect" · the team keeps making the same mistake |
+| [`pre-trade`](../../playbooks/playbook-pre-trade.md) | about to buy or sell a stock · "ซื้อกี่หุ้นดี" · "เข้าตอนนี้ดีไหม" |
+| [`trade-review`](../../playbooks/playbook-trade-review.md) | "สรุปผลเทรด" · repeating the same loss · review cycle is due |
+| [`portfolio-check`](../../playbooks/playbook-portfolio-check.md) | "พอร์ตตอนนี้เป็นอย่างไร" · month end · dividend season |
+| [`money-plan`](../../playbooks/playbook-money-plan.md) | monthly budget · emergency fund · debt payoff · retirement plan · insurance review · fund choice |
+| [`tax-season`](../../playbooks/playbook-tax-season.md) | October to December · questions on tax for dividends, stock gains, crypto, foreign income · filing taxes early in the year |
+| [`scam-check`](../../playbooks/playbook-scam-check.md) | about to send money to an investment, app, LINE group, or someone claiming to be an official · just sent money and fear a scam |
+| [`review`](../../playbooks/playbook-review.md) | check finance and investing work before sending or real use, whether self-made or user-made |
+| [`unattended-run`](../../playbooks/playbook-unattended-run.md) | long or multi-step work while the user is away · "ทำให้เสร็จ เดี๋ยวกลับมาดู" · "ไม่ต้องถาม" |
+| [`learn-from-session`](../../playbooks/playbook-learn-from-session.md) | user says "รวมบทเรียน" · "reflect" · the team keeps making the same mistake |
 
 ---
 

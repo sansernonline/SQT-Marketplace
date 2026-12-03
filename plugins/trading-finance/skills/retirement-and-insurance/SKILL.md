@@ -30,4 +30,4 @@ Other files in this folder: `beneficiaries-and-rules.md` (who receives the money
 - Never buy cover only for the tax deduction; cover is decided by the risks the user actually has.
 - The Social Security wage ceiling and the pension rules are checked on the official page of the current year (รอยืนยัน with the Social Security Office, hotline 1506).
 
-Whole job with several steps → playbook [money-plan](../superuser/references/playbook-money-plan.md).
+Whole job with several steps → playbook [money-plan](../../playbooks/playbook-money-plan.md).

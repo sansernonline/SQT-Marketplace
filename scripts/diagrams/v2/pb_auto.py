@@ -159,7 +159,7 @@ def build(plugin, p, lab, version):
     look = "ใช้เมื่อ: " + (when if len(when) <= 150 else when[:cut_at(when, 16, 780)].rstrip(" ·,") + "…")
     return html_page(title, look,
                      figure(f, cap), legend, kicker, f"SQT-Marketplace · plugins/{plugin}",
-                     f"ข้อมูลจาก references/playbook-{p['name']}.md รุ่น {version}")
+                     f"ข้อมูลจาก playbooks/playbook-{p['name']}.md รุ่น {version}")
 
 
 if __name__ == "__main__":

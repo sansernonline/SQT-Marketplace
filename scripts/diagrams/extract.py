@@ -1,7 +1,7 @@
 """ดึงข้อเท็จจริงของทุก plugin จากไฟล์จริง → scripts/diagrams/data/<plugin>.json
 
 python scripts/diagrams/extract.py
-อ่าน: agents/*.md · skills/*/SKILL.md · skills/superuser/references/playbook-*.md
+อ่าน: agents/*.md · skills/*/SKILL.md · principles/*/SKILL.md · playbooks/playbook-*.md
 ไม่เดาอะไร — ข้อความสั้นในกล่องอยู่ใน labels/<plugin>.json (คนหรือ agent เขียน)
 """
 import json, os, re
@@ -32,10 +32,13 @@ def frontmatter(text):
 
 def read_skills(base):
     skills, commands = [], []
-    for name in sorted(os.listdir(os.path.join(base, "skills"))):
-        meta, _ = frontmatter(read(os.path.join(base, "skills", name, "SKILL.md")))
-        (commands if meta.get("disable-model-invocation") == "true" else skills).append(name)
-    return skills, commands
+    # หลักคิด (principles/) โหลดเป็น skill เหมือนกัน จึงนับรวม
+    for sub in ("skills", "principles"):
+        folder = os.path.join(base, sub)
+        for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            meta, _ = frontmatter(read(os.path.join(folder, name, "SKILL.md")))
+            (commands if meta.get("disable-model-invocation") == "true" else skills).append(name)
+    return sorted(skills), sorted(commands)
 
 
 def read_agents(base, known):
@@ -102,12 +105,12 @@ def read_plugin(name):
     skills, commands = read_skills(base)
     meta = json.loads(read(os.path.join(base, ".claude-plugin", "plugin.json")))
     agents = read_agents(base, set(skills) | set(commands))
-    ref = os.path.join(base, "skills", "superuser", "references")
+    ref = os.path.join(base, "playbooks")
     files = sorted(f for f in os.listdir(ref) if f.startswith("playbook-") and f != "playbook-template.md") if os.path.isdir(ref) else []
     pb_names = {f[9:-3] for f in files}
     names = {a["name"] for a in agents}
     playbooks = [read_playbook(os.path.join(ref, f), set(skills), set(commands), names, pb_names) for f in files]
-    core_ref = os.path.join(ROOT, "plugins", "superuser", "skills", "superuser", "references")
+    core_ref = os.path.join(ROOT, "plugins", "superuser", "playbooks")
     for pb, f in zip(playbooks, files):
         # เหมือนต้นฉบับกลางทุกตัวอักษร → วาดครั้งเดียวในรูปของ superuser
         same = os.path.exists(os.path.join(core_ref, f)) and read(os.path.join(ref, f)) == read(os.path.join(core_ref, f))

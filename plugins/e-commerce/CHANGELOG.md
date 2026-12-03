@@ -1,10 +1,17 @@
 # CHANGELOG — e-commerce
 
-## 2.3.4 — 2026-12-03
+## 2.4.1 — 2026-12-03
 
 ผู้ใช้สั่ง "ทำข้อ 1,2,3"
 
 - ลบไอคอนของ plugin (`assets/icon.png` และ `icon.svg`) และบรรทัด `icon` ใน `plugin.json` เพราะเอกสาร manifest ของ Claude Code บอกว่าช่องนี้ใส่หรือไม่ใส่ก็ได้ และ Claude Code ไม่อ่าน ใช้แค่หน้า directory ของ Anthropic ซึ่ง plugin ชุดนี้ไม่ได้ส่งไป
+
+## 2.4.0 — 2026-12-03
+
+ผู้ใช้สั่ง "แยก principle, playbook เป็น folder ที่ชัดเจนในแต่ละ plugin" แล้วเลือกทางย้ายครบ
+
+- หลักคิด `shop-principles` ย้ายจาก `skills/` ไปอยู่ `principles/shop-principles/` · `plugin.json` เพิ่ม `"skills": ["./skills/", "./principles/"]` Claude Code จึงยังโหลดเป็น skill ชื่อเดิม `e-commerce:shop-principles` (ทดสอบกับ Claude Code 2.1.335 วันที่ 2026-12-03)
+- playbook ทุกใบ รวม `lead-playbook.md` และแม่แบบ ย้ายจาก `skills/superuser/references/` ไปอยู่ `playbooks/` · ลิงก์ที่ชี้ไปหาทุกจุดแก้ตามแล้ว
 
 ## 2.3.3 — 2026-12-02
 

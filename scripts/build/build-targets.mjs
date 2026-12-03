@@ -22,7 +22,7 @@
  *   dist/chat-web/<plugin>/<บทบาท>/     ChatGPT Custom GPT / Gemini Gem → instructions.md + knowledge/
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync, cpSync, statSync, mkdtempSync } from "node:fs";
-import { join, dirname, resolve } from "node:path";
+import { join, dirname, resolve, posix } from "node:path";
 import { tmpdir } from "node:os";
 import { deflateRawSync, crc32 } from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -95,7 +95,9 @@ const loaded = listDir(join(ROOT, "plugins")).map((plugin) => {
   const dir = join(ROOT, "plugins", plugin);
   const read = (sub, toItem) => listDir(join(dir, sub)).map((n) => toItem(n, join(dir, sub, n)));
   const meta = JSON.parse(readFileSync(join(dir, ".claude-plugin", "plugin.json"), "utf8"));
-  const all = read("skills", (name, path) => ({ name, path, ...parse(join(path, "SKILL.md")) }));
+  // หลักคิดอยู่ principles/<ชื่อ>/ (plugin.json "skills" โหลดให้ Claude Code) · ปลายทางอื่นโหลดได้โฟลเดอร์เดียว จึงวางรวมกับ skill ตอนสร้าง (distPath)
+  const all = [...read("skills", (name, path) => ({ name, path, from: `skills/${name}`, ...parse(join(path, "SKILL.md")) })),
+    ...read("principles", (name, path) => ({ name, path, from: `principles/${name}`, ...parse(join(path, "SKILL.md")) }))];
   // skill ที่มี disable-model-invocation: true = คำสั่งที่ผู้ใช้พิมพ์เอง → แปลงเป็นคำสั่งของปลายทาง
   const isCommand = (s) => s.fields["disable-model-invocation"] === "true";
   // skill ที่มี context: fork (เช่น quick) ใช้ model · effort · context ซึ่งปลายทางอื่นปฏิเสธ และทำงานคู่กับ hook ของ Claude Code เท่านั้น → ไม่ส่งออก
@@ -135,15 +137,19 @@ const plugins = loaded.map((p) => {
   const merged = fromCore ? mergedSuperuser(p) : null;
   const skills = [
     ...p.skills.map((s) => (merged && s.name === "superuser" ? merged : s)),
-    ...(fromCore ? core.skills.filter((s) => SHARED_SKILLS.includes(s.name) && !p.skillByName.has(s.name)) : []),
+    // หลักคิดของแกน (work-principles) ไปด้วย เพราะ playbook กลางและ skill-authoring ลิงก์ไปหา (เดิมลิงก์พังในชุดของสาขา)
+    ...(fromCore ? core.skills.filter((s) => (SHARED_SKILLS.includes(s.name) || s.from.startsWith("principles/")) && !p.skillByName.has(s.name)) : []),
   ];
   const have = new Set(p.agents.map((a) => a.name));
   const agents = [...p.agents, ...(fromCore ? core.agents.filter((a) => SHARED_AGENTS.includes(a.name) && !have.has(a.name)) : [])];
   // ไฟล์ของกลางสำหรับ zip: skill · agent · hook วางที่ path เดียวกันใน plugin นี้ · reference ของแกนที่สาขาไม่มี (autonomy · modules · playbook กลาง) ใส่ให้ด้วย
   const ownRefs = new Set(filesUnder(join(p.dir, "skills", "superuser"), "skills/superuser/").map((f) => f.name));
+  const ownPlaybooks = new Set(filesUnder(join(p.dir, "playbooks"), "playbooks/").map((f) => f.name));
   const shared = [
     ...(fromCore ? SHARED_SKILLS.flatMap((n) => filesUnder(join(core.dir, "skills", n), `skills/${n}/`)) : []),
+    ...(fromCore ? core.skills.filter((s) => s.from.startsWith("principles/")).flatMap((s) => filesUnder(s.path, `${s.from}/`)) : []),
     ...(fromCore && merged ? filesUnder(join(core.dir, "skills", "superuser"), "skills/superuser/").filter((f) => !ownRefs.has(f.name) && !/SKILL\.md$/.test(f.name)) : []),
+    ...(fromCore && merged ? filesUnder(join(core.dir, "playbooks"), "playbooks/").filter((f) => !ownPlaybooks.has(f.name)) : []),
     ...(fromCore ? SHARED_AGENTS.map((n) => ({ path: join(core.dir, "agents", `${n}.md`), name: `agents/${n}.md` })) : []),
     ...(fromCore ? filesUnder(join(core.dir, "hooks"), "hooks/") : []),
   ].filter((f) => existsSync(f.path));
@@ -183,13 +189,47 @@ ${roles}
 `;
 }
 
-// วาง skill ทุกตัวของ plugin ลงโฟลเดอร์ปลายทาง · superuser สาขา → SKILL.md แกน + สาขา และ reference ของแกนที่สาขาไม่มี
+// ปลายทางอื่นโหลด skill จากโฟลเดอร์เดียว → principles/<ชื่อ>/ ไปอยู่ skills/<ชื่อ>/ · playbooks/ อยู่ข้าง skills/ เหมือนต้นฉบับ
+// ลิงก์สัมพัทธ์ใน .md ที่ข้ามไป skill · หลักคิด · playbook จึงต้องคำนวณใหม่ตามที่วางจริง (ทั้ง 2 ฝั่งของลิงก์อาจย้าย)
+const distPath = (v) => v.replace(/^principles\//, "skills/");
+const IN_PLUGIN = /^(skills|principles|playbooks|agents|hooks)\//;
+export function relinkDist(text, fromV) {
+  const toV = distPath(fromV);
+  const fix = (tok) => {
+    const [, path, tail = ""] = tok.match(/^([^#?]*)([#?].*)?$/);
+    if (!path || !path.includes("/") || /^(https?:|mailto:|\/|~)|[:*<>{}$|]/i.test(path)) return null;
+    const target = posix.normalize(posix.join(posix.dirname(fromV), path));
+    if (!IN_PLUGIN.test(target) || (distPath(target) === target && toV === fromV)) return null;
+    let rel = posix.relative(posix.dirname(toV), distPath(target));
+    if (path.endsWith("/") && !rel.endsWith("/")) rel += "/";
+    return rel === path ? null : rel + tail;
+  };
+  return text
+    .replace(/\]\(([^)\s]+)\)/g, (all, t) => { const r = fix(t); return r ? `](${r})` : all; })
+    .replace(/`([^`\s]+)`/g, (all, t) => { const r = fix(t); return r ? "`" + r + "`" : all; });
+}
+// คัดลอกโฟลเดอร์แล้วแก้ลิงก์ใน .md · from = path ต้นฉบับเทียบรากของ plugin (เช่น principles/dev-principles)
+function placeTree(src, out, from) {
+  if (!existsSync(src)) return;
+  cpSync(src, out, COPY);
+  for (const f of filesUnder(out).filter((f) => f.name.endsWith(".md"))) {
+    const text = readFileSync(f.path, "utf8"), next = relinkDist(text, `${from}/${f.name}`);
+    if (next !== text) writeFileSync(f.path, next);
+  }
+}
+
+// วาง skill ทุกตัวของ plugin ลงโฟลเดอร์ปลายทาง · superuser สาขา → SKILL.md แกน + สาขา และ reference กับ playbook ของแกนที่สาขาไม่มี
 function placeSkills(p, dir) {
-  for (const s of p.skills) cpSync(s.path, join(dir, s.name), COPY);
+  const root = dirname(dir);
+  for (const s of p.skills) placeTree(s.path, join(dir, s.name), s.from);
+  placeTree(join(p.dir, "playbooks"), join(root, "playbooks"), "playbooks");
   if (!p.merged) return;
   const head = readFileSync(join(p.merged.path, "SKILL.md"), "utf8").match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/)?.[0] ?? "";
-  write(join(dir, "superuser", "SKILL.md"), `${head}\n${p.merged.body}`);
-  for (const f of p.shared.filter((f) => f.name.startsWith("skills/superuser/"))) cpSync(f.path, join(dir, f.name.replace(/^skills\//, "")), COPY);
+  write(join(dir, "superuser", "SKILL.md"), relinkDist(`${head}\n${p.merged.body}`, "skills/superuser/SKILL.md"));
+  for (const f of p.shared.filter((f) => /^(skills\/superuser|playbooks)\//.test(f.name))) {
+    const out = f.name.startsWith("playbooks/") ? join(root, f.name) : join(dir, f.name.replace(/^skills\//, ""));
+    if (f.name.endsWith(".md")) write(out, relinkDist(readFileSync(f.path, "utf8"), f.name)); else cpSync(f.path, out, COPY);
+  }
 }
 
 // ── Codex CLI ─────────────────────────────────────────────────────────
@@ -438,10 +478,19 @@ function buildClaudeWeb(p) {
     const head = text.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/)?.[0] ?? "";
     return { ...f, data: Buffer.from(`${head}\n${p.merged.body}`) };
   };
-  const own = filesUnder(p.dir, `${p.plugin}/`).map((f) => f.name === `${p.plugin}/.claude-plugin/plugin.json` && p.shared.length
-    ? { ...f, data: Buffer.from(JSON.stringify({ ...p.meta, dependencies: undefined }, null, 2) + "\n") }
-    : f.name === `${p.plugin}/skills/superuser/SKILL.md` && p.merged ? mergedSkill(f) : local(f));
-  const files = [...own, ...p.shared.map((f) => local({ ...f, name: `${p.plugin}/${f.name}` }))]
+  // หลักคิดวางใน skills/ ของ zip (ไม่พึ่ง "skills" ใน plugin.json ซึ่งยังไม่ได้ตรวจว่า claude.ai อ่าน) · ลิงก์ใน .md คำนวณใหม่ด้วย relinkDist
+  const pre = `${p.plugin}/`;
+  const placed = (f) => {
+    const from = f.name.slice(pre.length);
+    const name = pre + distPath(from);
+    if (!f.name.endsWith(".md")) return { ...f, name };
+    const text = (f.data ?? readFileSync(f.path)).toString("utf8"), next = relinkDist(text, from);
+    return next === text && name === f.name ? f : { ...f, name, data: Buffer.from(next) };
+  };
+  const own = filesUnder(p.dir, pre).map((f) => f.name === `${p.plugin}/.claude-plugin/plugin.json`
+    ? { ...f, data: Buffer.from(JSON.stringify({ ...p.meta, dependencies: p.shared.length ? undefined : p.meta.dependencies, skills: undefined }, null, 2) + "\n") }
+    : f.name === `${p.plugin}/skills/superuser/SKILL.md` && p.merged ? mergedSkill(f) : local(f)).map(placed);
+  const files = [...own, ...p.shared.map((f) => placed(local({ ...f, name: `${p.plugin}/${f.name}` })))]
     .filter((f) => !WEB_SKIP.some((re) => re.test(f.name)) && !JUNK.test(f.name) && !p.forked.has(f.name.split("/skills/")[1]?.split("/")[0]))
     .sort((a, b) => (a.name < b.name ? -1 : 1));
   const out = join(DIST, "claude-web", `${p.plugin}.zip`);

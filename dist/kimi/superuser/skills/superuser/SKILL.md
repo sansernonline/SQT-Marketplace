@@ -54,7 +54,7 @@ Part rules: every task end has a status table in the central file and the reply,
 - **Small**: 1 piece · code total < 200 lines → the lead does it alone, no playbook
 - **Medium**: 2–8 independent pieces · code total ≥ 200 lines → the best-fit playbook
 - **Large or unclear**: over 8 pieces · a wrong pick is costly → `brainstormer` → [`brief-template`](references/brief-template.md) → playbook
-- **XL**: several days, other people involved → [`team-project`](references/playbook-team-project.md)
+- **XL**: several days, other people involved → [`team-project`](../../playbooks/playbook-team-project.md)
 - Unsure → go one size up
 
 **Budget**: if the user gives none, use `สมดุล` (balanced) · **Expect**: 1 line in "การตัดสินใจ" before dispatch, `คาด: size · workers · review rounds · level`, then compare at the end · The 7 playbooks and the budget table are in `sizing`

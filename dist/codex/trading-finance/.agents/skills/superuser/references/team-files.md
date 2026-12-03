@@ -16,7 +16,7 @@ The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/`
 | `.claude/superuser/log/` · `inbox/` · `learn/` | The log the hook records · incoming messages · learning-round notes | Details in [`learning-loop`](learning-loop.md) |
 | `.claude/superuser/handoff/` | Work order + handover note, 1 piece per file (`<id>.md`) · a piece's long result in `<id>/` | Format per the skill `handoff` · the lead writes the order, a worker appends its own handover note |
 | `.claude/superuser/log/SUMMARY.md` | A log summary for people: cumulative per agent (tasks received · finished normally · failed · working time) · tasks sent to workers today · daily for 30 days | The hook writes it each time the lead finishes a round, never edit by hand · "finished normally" is not a check result; check results are in `docs/BUILD-PLAN.md` or `CONTEXT.md` |
-| `.claude/superuser/outbound/` | Draft messages to outsiders awaiting the user to send | The lead writes them · actually sending needs approval · details in [`playbook-unattended-run`](playbook-unattended-run.md) item 5 |
+| `.claude/superuser/outbound/` | Draft messages to outsiders awaiting the user to send | The lead writes them · actually sending needs approval · details in [`playbook-unattended-run`](../../../playbooks/playbook-unattended-run.md) item 5 |
 | `.claude/superuser/notes/` · `ledger/` · `out-of-scope/` · `learn/drop/` | The plan's notebook · ledger · rejected ideas · lessons dropped along the way | The lead writes them · before writing, `git check-ignore` must find it and the path must not be a symlink · details in `handoff` → `team-memory` section 8 |
 | `docs/BRIEF.md` | Summary of a big job after brainstorming, per [`brief-template`](brief-template.md) | Overwrite when the job changes direction |
 | `_to_delete/` | Temporary things · files that were "deleted" | Never really delete; move them here |
@@ -44,7 +44,7 @@ When you find something new that also fits other jobs, record 1 row **at once**,
 - **ใครเจอ** (who found it): an agent name such as `<plugin>:reviewer` · `หัวหน้าทีม` (the lead) · `ผู้ใช้` (the user) · several are ordered with → · the one who writes it into the file is always the lead.
 - **The same issue found again:** add evidence to the existing row, do not add a row.
 - **After recording a new row:** also add 1 row to the central queue `~/.claude/superuser/IMPROVEMENTS.md` ([`learning-loop`](learning-loop.md)).
-- **Merging into a skill:** only when the user says "รวมบทเรียน" (merge the lessons) (playbook [`learn-from-session`](playbook-learn-from-session.md)) · during other work, never edit a skill in SQT-Marketplace yourself.
+- **Merging into a skill:** only when the user says "รวมบทเรียน" (merge the lessons) (playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md)) · during other work, never edit a skill in SQT-Marketplace yourself.
 
 ## Several AIs in one repo (หลาย AI ใน repo เดียว)
 

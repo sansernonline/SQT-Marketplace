@@ -30,4 +30,4 @@ Other files in this folder: `deductions-2569.md` and `deductions-2570.md` (caps 
 - Keep the documents for each deduction (receipts, certificates, statements) in the list from `documents-to-keep.md`.
 - Dividend and gain treatment is checked against the current year's rules before it is stated as fact.
 
-Whole job with several steps → playbook [tax-season](../superuser/references/playbook-tax-season.md).
+Whole job with several steps → playbook [tax-season](../../playbooks/playbook-tax-season.md).

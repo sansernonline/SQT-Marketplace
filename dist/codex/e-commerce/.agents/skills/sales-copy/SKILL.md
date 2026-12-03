@@ -32,4 +32,4 @@ Shared files: [references/prohibited-claims.md](references/prohibited-claims.md)
 - Live: show only a buyer's first name or username on screen, never a full name, phone or address.
 - Marketplace buyers are never messaged outside the platform.
 
-Whole job with several steps → playbook [new-product](../superuser/references/playbook-new-product.md) or [live-session](../superuser/references/playbook-live-session.md).
+Whole job with several steps → playbook [new-product](../../playbooks/playbook-new-product.md) or [live-session](../../playbooks/playbook-live-session.md).

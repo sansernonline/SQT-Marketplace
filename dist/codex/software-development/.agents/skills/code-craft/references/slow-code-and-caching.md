@@ -1,6 +1,6 @@
 # Slow code, caching and N+1 on the application side
 
-Open when a page or API is slow because of how the code talks to the database, or someone proposes a cache. Measure first with playbook [`performance`](../../superuser/references/playbook-performance.md). Query plans, indexes and paging are in [`stack-sql/references/performance.md`](../../stack-sql/references/performance.md); schema mistakes are in [`database-design/references/anti-patterns.md`](../../database-design/references/anti-patterns.md). This file covers what those do not.
+Open when a page or API is slow because of how the code talks to the database, or someone proposes a cache. Measure first with playbook [`performance`](../../../playbooks/playbook-performance.md). Query plans, indexes and paging are in [`stack-sql/references/performance.md`](../../stack-sql/references/performance.md); schema mistakes are in [`database-design/references/anti-patterns.md`](../../database-design/references/anti-patterns.md). This file covers what those do not.
 
 ## 1 · Spot an N+1
 

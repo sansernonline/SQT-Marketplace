@@ -50,16 +50,20 @@ function labels(plugin) {
 
 function scan(name) {
   const dir = join(ROOT, "plugins", name);
-  const skills = list(join(dir, "skills")).map((s) => ({
+  const skillsIn = (sub) => list(join(dir, sub)).map((s) => ({
     name: s,
-    command: String(frontmatter(join(dir, "skills", s, "SKILL.md"))["disable-model-invocation"]) === "true",
-    files: walk(join(dir, "skills", s)).filter((f) => f !== "SKILL.md"),
+    command: String(frontmatter(join(dir, sub, s, "SKILL.md"))["disable-model-invocation"]) === "true",
+    files: walk(join(dir, sub, s)).filter((f) => f !== "SKILL.md"),
   }));
+  const skills = skillsIn("skills");
+  // หลักคิด (principles/) โหลดเป็น skill ผ่าน "skills" ใน plugin.json · playbook (playbooks/) เปิดผ่านลิงก์จาก skill superuser
+  const principles = skillsIn("principles");
+  const playbooks = list(join(dir, "playbooks")).filter((f) => f.endsWith(".md"));
   const agents = list(join(dir, "agents")).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
-  const other = walk(dir).filter((f) => !f.startsWith("skills/") && !f.startsWith("agents/"));
+  const other = walk(dir).filter((f) => !/^(skills|agents|principles|playbooks)\//.test(f));
   // .claude-plugin ขึ้นต้นด้วยจุด walk ข้าม จึงเพิ่มเอง
   if (existsSync(join(dir, ".claude-plugin", "plugin.json"))) other.unshift(".claude-plugin/plugin.json");
-  return { name, skills, agents, other, labels: labels(name) };
+  return { name, skills, principles, playbooks, agents, other, labels: labels(name) };
 }
 
 const plugins = list(join(ROOT, "plugins")).map(scan);
@@ -84,19 +88,17 @@ const files = (arr) => (arr.length ? arr.map(code).join(" · ") : "—");
 // ── เขียนเอกสาร ─────────────────────────────────────────────────────────
 
 const playbooksOf = (p) =>
-  p.skills.find((s) => s.name === "superuser")?.files
-    .filter((f) => /^references\/playbook-.+\.md$/.test(f) && f !== "references/playbook-template.md")
-    .map((f) => f.slice("references/playbook-".length, -3)) ?? [];
+  p.playbooks.filter((f) => /^playbook-.+\.md$/.test(f) && f !== "playbook-template.md").map((f) => f.slice("playbook-".length, -3));
 
 function overview() {
   const rows = plugins.map((p) => {
     const cmd = p.skills.filter((s) => s.command).length;
-    const fileCount = p.skills.reduce((n, s) => n + s.files.length + 1, 0) + p.agents.length + p.other.length;
-    return `| [${code(p.name)}](#${p.name}) | ${p.labels.tagline ?? ""} | ${p.agents.length} | ${p.skills.length - cmd} | ${cmd} | ${playbooksOf(p).length} | ${fileCount} |`;
+    const fileCount = [...p.skills, ...p.principles].reduce((n, s) => n + s.files.length + 1, 0) + p.playbooks.length + p.agents.length + p.other.length;
+    return `| [${code(p.name)}](#${p.name}) | ${p.labels.tagline ?? ""} | ${p.agents.length} | ${p.skills.length - cmd} | ${cmd} | ${p.principles.length} | ${playbooksOf(p).length} | ${fileCount} |`;
   });
   return [
-    "| plugin | ทำอะไร | agent | skill | คำสั่ง | playbook | ไฟล์ทั้งหมด |",
-    "|---|---|---|---|---|---|---|",
+    "| plugin | ทำอะไร | agent | skill | คำสั่ง | หลักคิด | playbook | ไฟล์ทั้งหมด |",
+    "|---|---|---|---|---|---|---|---|",
     ...rows,
   ].join("\n");
 }
@@ -113,13 +115,16 @@ function layout() {
     "│  ├─ references/              รายละเอียดที่ skill เปิดอ่านเมื่อต้องใช้ (ไม่โหลดทุกครั้ง)",
     "│  ├─ templates/               แบบไฟล์ที่คัดลอกไปใช้ในโปรเจกต์",
     "│  └─ scripts/                 สคริปต์ที่ skill เรียกใช้",
+    "├─ principles/<ชื่อ>-principles/  หลักคิด: งานที่ดีคืออะไร และทำไม (โหลดเป็น skill ผ่าน \"skills\" ใน plugin.json)",
+    "├─ playbooks/playbook-*.md     ขั้นตอนของงานแต่ละแบบ: ลำดับขั้น และใครทำขั้นไหน · lead-playbook.md คือบทเรียนของหัวหน้าทีม",
     "└─ (hooks/ มีใน superuser ที่เดียว · ดู ของกลาง)",
     "```",
     "",
     "- **skill** → Claude โหลดเองเมื่องานตรงกับ description",
     "- **คำสั่ง** → skill ที่ Claude ไม่โหลดเอง ต้องพิมพ์ `/<plugin>:<ชื่อ>`",
     "- **agent** → ลูกทีมที่หัวหน้าทีม (SuperUser) ส่งงานให้",
-    "- **playbook** → ขั้นตอนของงานแต่ละแบบ อยู่ใน `skills/superuser/references/playbook-*.md`",
+    "- **หลักคิด** → งานที่ดีคืออะไร อยู่ใน `principles/` แยกจาก skill · อ่านก่อนลงมือ และใช้ตัดสินงานที่เสร็จแล้ว",
+    "- **playbook** → ขั้นตอนของงานแต่ละแบบ อยู่ใน `playbooks/playbook-*.md` · skill `superuser` ของ plugin เป็นตัวเลือก playbook",
   ].join("\n");
 }
 
@@ -193,9 +198,14 @@ function pluginSection(p) {
   if (commands.length) {
     out.push(`### คำสั่ง (${commands.length}) — พิมพ์ ${code(`/${p.name}:<ชื่อ>`)}`, "", ...head, ...skillRows(p, commands), "");
   }
+  if (p.principles.length) {
+    out.push(`### หลักคิด (${p.principles.length}) — ${code("principles/")}`, "", "| โฟลเดอร์ใน `principles/` | ใช้ทำอะไร | ไฟล์ในโฟลเดอร์ (นอกจาก SKILL.md) |", "|---|---|---|",
+      ...p.principles.map((s) => `| ${code(s.name)} | ${skillTh(s.name)} | ${files(s.files)} |`), "");
+  }
   const pbs = playbooksOf(p);
+  const pbOther = p.playbooks.filter((f) => !/^playbook-(?!template).+\.md$/.test(f));
   out.push(
-    `### playbook (${pbs.length}) — ${code("skills/superuser/references/")}`,
+    `### playbook (${pbs.length}) — ${code("playbooks/")}${pbOther.length ? ` · ไฟล์อื่นในโฟลเดอร์: ${files(pbOther)}` : ""}`,
     "",
     "| ไฟล์ | ทำอะไร | ขั้น |",
     "|---|---|---|",

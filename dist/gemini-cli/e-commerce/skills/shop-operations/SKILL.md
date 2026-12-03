@@ -34,4 +34,4 @@ Worked numbers for the parts: [references/worked-example.md](references/worked-e
 - The daily briefing lists decisions and stops there: it sends no replies, cancels no order and places no reorder.
 - A source that could not be exported today is named as missing in the report, never filled from yesterday.
 
-Whole job with several steps → playbook [stock-sync](../superuser/references/playbook-stock-sync.md).
+Whole job with several steps → playbook [stock-sync](../../playbooks/playbook-stock-sync.md).

@@ -26,4 +26,4 @@ The estate checklist is in `references/estate-checklist.md`. The registry templa
 - Court and police papers go to a lawyer or the legal aid line in the same week, even if the user thinks the claim is wrong.
 - Never store a full ID number, passport number, account number, password or one-time password (OTP). Last 4 digits at most.
 - Estate lists are kept private. Share a copy without numbers with the other heirs.
-- A whole document or estate job with several steps → playbook `superuser/references/playbook-documents.md`.
+- A whole document or estate job with several steps → playbook `playbooks/playbook-documents.md`.
