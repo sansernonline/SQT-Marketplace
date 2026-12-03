@@ -11,6 +11,15 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIR = "eval-router";
 
+/** Skill folders the plugin declares in plugin.json `skills` (a path or a list), else ./skills/.
+ *  PR #215 added ./principles/; a router that looked only in skills/ dropped every principles skill (2026-12-03). */
+export function skillDirs(pluginRoot) {
+  let declared;
+  try { declared = JSON.parse(readFileSync(join(pluginRoot, ".claude-plugin", "plugin.json"), "utf8")).skills; } catch { /* no manifest: default */ }
+  const list = Array.isArray(declared) ? declared : declared ? [declared] : ["./skills/"];
+  return list.map((d) => join(pluginRoot, d));
+}
+
 /** Router skill names that belong to `plugin` and exist in the copy, as `plugin:skill`. */
 export function ownSkills(routed, plugin, hasSkill) {
   const out = routed.flatMap((s) => {

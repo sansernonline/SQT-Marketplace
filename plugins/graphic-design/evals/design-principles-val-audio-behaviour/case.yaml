@@ -21,9 +21,11 @@ graders:
     flags: i
     match: contains
     target: last_message
+  # also the range "2–3 วินาที" that design-principles references/audio.md now states (S3 · S15 · S16, checked 2026-12-03)
+  # a logo word must come first, so "fade 1-3 วินาที" does not pass · the 3 correct answers of 2026-12-03 still match
   - name: sonic-logo-under-3s
     type: regex
-    pattern: '(ไม่เกิน|ไม่ถึง|ต่ำกว่า|สั้น|ภายใน|under|within|<)\s*(กว่า\s*)?3\s*(วินาที|วิ|sec|s)'
+    pattern: '(sonic|logo|โลโก้|เสียงนำ|เสียงประจำ|jingle|จิงเกิล)[^\n]{0,60}((ไม่เกิน|ไม่ถึง|ต่ำกว่า|สั้น|ภายใน|under|within|<)\s*(กว่า\s*)?3\s*(วินาที|วิ|sec|s)|\b[12]\s*[-–]\s*3\s*(วินาที|วิ|sec|seconds?))'
     flags: i
     match: contains
     target: last_message
