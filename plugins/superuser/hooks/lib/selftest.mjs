@@ -105,7 +105,7 @@ export function extraGates(env) {
     ["ตัวบอกตามเครื่องมือ: skill ทุกชื่อใน byTool และ scored มีจริงใน plugins/", [], true, () => {
       const root = join(HERE, "..", ".."), names = new Set();
       for (const r of [...(router.byTool?.rules ?? []), ...(router.scored ?? [])]) for (const s of r.skills ?? [r.skill]) names.add(s);
-      return [...names].every((s) => s.includes(":") ? existsSync(join(root, s.split(":")[0], "skills", s.split(":")[1], "SKILL.md")) : skillExists(root, s));
+      return [...names].every((s) => s.includes(":") ? ["skills", "principles"].some((d) => existsSync(join(root, s.split(":")[0], d, s.split(":")[1], "SKILL.md"))) : skillExists(root, s));
     }],
     ["คำพ้องรูป: simplify → superuser:ground-rules · ชื่ออื่นไม่เปลี่ยน · เรียกชื่อเปล่าเตือนครั้งเดียว", [], true, () => {
       const w = () => homonymWarn({ tool_name: "Skill", tool_input: { skill: "ground-rules" }, session_id: `h-${process.pid}` }, router, sess);

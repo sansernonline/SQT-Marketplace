@@ -516,7 +516,7 @@ export function routeSkills(prompt, router) {
 }
 
 // skill ของ plugin นี้บอกด้วยชื่อเต็ม superuser:<ชื่อ> · ชื่อสั้นที่ชนกับ plugin อื่นทำให้เครื่องมือ Skill ปฏิเสธ (human-writing ชนกับ software-company รุ่นเก่า 2026-11-11)
-const OWN_SKILLS = new Set(readdirSync(fileURLToPath(new URL("../skills", import.meta.url)), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name));
+const OWN_SKILLS = new Set(["skills", "principles"].flatMap((sub) => { try { return readdirSync(fileURLToPath(new URL(`../${sub}`, import.meta.url)), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); } catch { return []; } }));
 export const fullName = (s) => (!s.includes(":") && OWN_SKILLS.has(s) ? `superuser:${s}` : s);
 const tick = (xs) => xs.map((s) => `\`${fullName(s)}\``).join(" · ");
 export function routerNotice(skills, note = "") {

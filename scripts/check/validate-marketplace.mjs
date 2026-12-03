@@ -920,7 +920,7 @@ if (existsSync(factsFile)) checkRetired(JSON.parse(readFileSync(factsFile, 'utf8
 // ชื่อ skill แบบไม่มี plugin นำหน้าใน prompt/ (`skill `ชื่อ`` · `ชื่อ` part `ส่วน``) ต้องมีจริงใน plugin ใด plugin หนึ่ง
 // บทเรียน 2026-11-29: ยุบ skill แล้ว prompt ของ graphic-design ยังอ้างชื่อเก่า 9 ชื่อ ตัวตรวจ plugin:ชื่อ ข้างบนจับไม่ได้
 const anySkill = (n) => plugins.some((p) => ['skills', 'principles'].some((s) => existsSync(join(pluginsDir, p, s, n, 'SKILL.md'))));
-const anyPart = (s, n) => plugins.some((p) => existsSync(join(pluginsDir, p, 'skills', s, 'parts', n)));
+const anyPart = (s, n) => plugins.some((p) => ['skills', 'principles'].some((d) => existsSync(join(pluginsDir, p, d, s, 'parts', n))));
 for (const [rel, text] of docFiles)
   if (/^prompt\/.+\/prompt-[^/]+\.md$/.test(rel))
     for (const { at, msg } of badBareSkillRefs(text, anySkill, anyPart)) err(`${rel}:${at}`, msg);

@@ -1,5 +1,12 @@
 # Changelog — superuser
 
+## 4.16.1 — 2026-12-04
+
+ผู้ใช้สั่ง "แก้ปัญหาให้จบ" (เครื่องมือที่หา skill แค่ใน `skills/` หลัง PR #215 ย้าย skill หลักคิดไป `principles/`)
+
+- ตัวบอก skill รู้จัก skill ใน `principles/` แล้ว: การสแกน skill ที่ติดตั้ง (`hooks/lib/router.mjs`) และชื่อเต็ม `superuser:<ชื่อ>` (`superuser-hook.mjs`) ดูทั้ง `skills/` และ `principles/` · เดิม skill หลักคิดอย่าง `work-principles` ถูกบอกด้วยชื่อสั้น ซึ่งชนกับ plugin อื่นได้ · self-test 437/437
+- เครื่องมือของ repo ที่ไล่รายชื่อ skill ดู `principles/` ด้วย: `content-checks.mjs` (ไฟล์บันทึกการทดสอบ) · `validate-marketplace.mjs` (ชื่อ part ที่อ้างแบบสั้น) · `evals/scorecard.mjs` (นับวันหมดอายุ)
+
 ## 4.16.0 — 2026-12-03
 
 ผู้ใช้สั่ง "ทำต่อ 1-4" หลังงานแยกหลักคิดและ playbook (รูปแผนภาพ · ข้อตรวจใหม่ · ตารางข้ออ้าง · เคส eval ให้ skill ที่ยังไม่มี)
