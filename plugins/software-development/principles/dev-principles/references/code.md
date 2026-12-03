@@ -20,6 +20,15 @@ Principles already owned by a skill are not repeated here: data shape first `cod
 - Add a whole library for a small function → attack surface and upgrade burden outgrow the benefit (S6, S17)
 - Call the current time or the network directly in logic → tests pass sometimes and fail sometimes until nobody trusts them (S19, S20)
 
+## Excuses that do not count
+Each row is a shortcut an agent really took in this repo, written as the excuse behind it. If you catch yourself thinking one of them, follow the reason column instead.
+
+| The excuse | Why it does not hold | Seen |
+|---|---|---|
+| "An extra error check, or a different return shape, is safer." | Code that does more than the spec breaks callers and hidden tests. Check input only at the system edge (principle 4); anything else the spec did not ask for stays out. | briefs without that rule failed 2 of 3 rounds (t5 2026-10-20 · 2026-11-11 · `superuser` section 5) |
+| "A heredoc is fine for this JSON or YAML with a regex in it." | The shell turns `\\b` into a backspace. Write such files with the editor or a script file. | happened 5 times up to 2026-10-26 (`skill-authoring` step 7) |
+| "The generator only picks up my files." | Build scripts copy whatever sits in the folder, including another session's uncommitted files. Check `git status` first and build in your own worktree. | `dist/` shipped another agent's unfinished files (2026-10-25 · repo `AGENTS.md`) |
+
 ## Use with
 skills: `code-craft` · `security-gate` · `git-and-review` · `errors-and-logs` · `web-service-essentials` · `test-automation` · `stack-typescript` · `stack-python` · `stack-dotnet` · `stack-sql` · `stack-mql` · `project-bootstrap` · playbook: `feature` · `bug-fix` · `refactor` · `review` · `housekeeping`
 
