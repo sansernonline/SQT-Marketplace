@@ -189,13 +189,14 @@ export function extraGates(env) {
       const okc = go("git commit -m x"); writeFileSync(join(team, "listeners.json"), "{}"); const offDefault = (writeFileSync(join(team, "config.json"), "{}"), true);
       return offDefault && /manifest ไม่ตรง/.test(c.deny) && !s.deny && !s.warn.length && !p.deny && /CI แดง/.test(p.warn.join()) && !okc.deny;
     }],
-    ["ตัวตรวจ commit ของ repo: validate-manifests exit 2 → ปฏิเสธ · exit 1 หรือ crash → เปิดทาง+เตือนไม่ทราบผล · ไม่มีสคริปต์ → เงียบ · ปิดโมดูล → ไม่รัน", [], true, () => {
+    ["ตัวตรวจ commit ของ repo: validate-manifests exit 2 → ปฏิเสธ · exit 1 crash หรือเวลาหมดงบ → เปิดทาง+เตือนไม่ทราบผล · ไม่มีสคริปต์ → เงียบ · ปิดโมดูล → ไม่รัน", [], true, () => {
       const repo = join(base, "repo"), chk = join(repo, "scripts", "check"); mkdirSync(chk, { recursive: true });
-      const go = (cwd = repo) => bashChecks({ tool_input: { command: 'git commit -m "x"' }, cwd }, team, conf);
+      const go = (cwd = repo, budget = SLOW_OK_MS) => bashChecks({ tool_input: { command: 'git commit -m "x"' }, cwd }, team, conf, budget);
       const none = go(proj); const script = (code) => writeFileSync(join(chk, "validate-manifests.mjs"), `console.log("manifest ไม่ตรง");process.exit(${code});`);
-      script(2); const bad = go(); script(1); const crash = go(); script(0); const ok = go();
+      script(2); const bad = go(); const spent = go(repo, 1); script(1); const crash = go(); script(0); const ok = go();
       script(2); writeFileSync(join(team, "config.json"), JSON.stringify({ modules: { commit_check: false } })); const off = go(); writeFileSync(join(team, "config.json"), "{}");
-      return !none.deny && /manifest ไม่ตรง/.test(bad.deny) && !crash.deny && crash.warn.length === 1 && !ok.deny && !ok.warn.length && !off.deny;
+      // spent: no budget left → unknown and a warning, never a refusal
+      return !none.deny && /manifest ไม่ตรง/.test(bad.deny) && !spent.deny && spent.warn.length === 1 && !crash.deny && crash.warn.length === 1 && !ok.deny && !ok.warn.length && !off.deny;
     }],
     ["hooks.json: PreToolUse มี if สำหรับ Read .env · ครอบ Skill และ MCP · ยังจับ Bash", [], true, () => {
       const h = readJson(join(HERE, "hooks.json"), {}).hooks?.PreToolUse ?? [];

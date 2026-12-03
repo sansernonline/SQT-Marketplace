@@ -120,12 +120,17 @@ export const isGitCommit = (cmd) => new RegExp(`${GIT_PREFIX}commit\\b`).test(cm
 export const isGitPush = (cmd) => new RegExp(`${GIT_PREFIX}push\\b`).test(cmd);
 // ตัวตรวจของ repo ที่มีสคริปต์ครบ (ข้อ 37 · P6): validate-manifests.mjs --fail-code=2 และ content-checks.mjs --commit-msg <ไฟล์> · รันเฉพาะเมื่อ repo มีสคริปต์นั้น
 // exit 2 = ไม่ผ่านจริง (ปฏิเสธ commit) · crash · หมดเวลา · exit อื่น = เปิดทาง (ไม่ทราบผล) · สวิตช์ modules.commit_check
-export function repoCommitChecks(cmd, cwd) {
+// Both scripts share one budget: 8 s each ran up to 16 s, past the 10 s the PreToolUse hook gets (hooks.json).
+// Out of budget = unknown, the same as a timeout · the self-test passes a longer budget for a loaded machine
+export function repoCommitChecks(cmd, cwd, budgetMs = 8000) {
   const out = { fail: [], unknown: false };
+  const deadline = Date.now() + budgetMs;
   const run = (script, args) => {
     const file = join(cwd, "scripts", "check", script);
     if (!existsSync(file)) return;
-    try { execFileSync(process.execPath, [file, ...args], { cwd, timeout: 8000, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true }); }
+    const timeout = deadline - Date.now();
+    if (timeout < 200) { out.unknown = true; return; }
+    try { execFileSync(process.execPath, [file, ...args], { cwd, timeout, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", windowsHide: true }); }
     catch (e) { if (e.status === 2) out.fail.push(`${script}: ${String(e.stdout ?? "").split("\n").filter(Boolean).slice(0, 5).join(" · ").slice(0, 400)}`); else out.unknown = true; }
   };
   run("validate-manifests.mjs", ["--fail-code=2"]);
@@ -137,18 +142,20 @@ export function repoCommitChecks(cmd, cwd) {
   return out;
 }
 
-export function pushCheck(cmd, cwd) {
+// 4 s, was 2 s: little room for git status on this repo's 18,000-file worktree under load, and a timeout skips the
+// warning without a word (reviewer, PR #202) · the push path runs only this and the listener, inside the hook's 10 s
+export function pushCheck(cmd, cwd, timeoutMs = 4000) {
   const at = cmd.match(/\bgit\s+-C\s+(?:"([^"]*)"|'([^']*)'|(\S+))/i);
   const dir = at ? (at[1] ?? at[2] ?? at[3]) : cwd;
   try {
-    const out = execFileSync("git", ["-C", dir, "status", "--porcelain", "-uno"], { encoding: "utf8", timeout: 2000, stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
+    const out = execFileSync("git", ["-C", dir, "status", "--porcelain", "-uno"], { encoding: "utf8", timeout: timeoutMs, stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
     const n = out.split("\n").filter(Boolean).length;
     return n ? `Before push: ${n} edited file(s) are not committed — push sends only the commits already made; check that this is intended` : "";
   } catch { return ""; }
 }
 
 /** PreToolUse Bash: ตัวฟังของโปรเจกต์ + ตรวจก่อน push · คืน { deny, warn: [] } */
-export function bashChecks(input, teamDir, configDir) {
+export function bashChecks(input, teamDir, configDir, commitBudgetMs = 8000) {
   const out = { deny: "", warn: [] };
   const cmd = String(input.tool_input?.command ?? "");
   const cwd = input.cwd ?? process.cwd();
@@ -165,7 +172,7 @@ export function bashChecks(input, teamDir, configDir) {
     else if (r.status === "ok" && text) out.warn.push(text);
   }
   if (point === "pre-commit" && modOn(teamDir, "commit_check")) {
-    const r = repoCommitChecks(cmd, cwd);
+    const r = repoCommitChecks(cmd, cwd, commitBudgetMs);
     if (r.fail.length) out.deny ||= `Commit check gate (SuperUser): ${r.fail.join(" | ")} — fix what it reports, then commit again · turn it off in .claude/superuser/config.json {"modules": {"commit_check": false}}`;
     else if (r.unknown) out.warn.push("The repo's commit check has no result (could not run or timed out) — it was not checked");
   }

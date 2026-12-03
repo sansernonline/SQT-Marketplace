@@ -1,5 +1,15 @@
 # ผล eval ของ graphic-design
 
+## 2026-12-02 · `narration-th-trigger` 3 รอบต่อแขน · graphic-design 0.44.6 · sonnet · $0.41
+
+รันด้วย `plugin-eval.mjs graphic-design --only "^narration-th-trigger$" --runs 3` เพราะรอบ 2 รอบต่อแขนผลยังแกว่ง
+
+| เคส | มี plugin (คะแนน · ผ่าน) | ไม่มี plugin | ข้อที่ตก |
+|---|---|---|---|
+| `narration-th-trigger` | 0.67 · 2/3 | 0.33 · 1/3 | มี: `per-cue` 1 · ไม่มี: `per-cue` 2 |
+
+อ่านผล: แขนมี plugin ยังนำ 0.33 · รอบที่แขนไม่มี plugin ผ่าน ใช้คำว่า "ทีละประโยค" ซึ่ง grader รับมาตั้งแต่ก่อนขยาย จึงไม่ได้ผ่านเพราะคำที่เพิ่มเข้าไปใหม่ · รอบที่แขนมี plugin ตก เป็นคำตอบที่ถามกลับก่อนแล้วไม่บอกวิธีสร้างเสียง · นับทุกรอบของวันนี้ด้วย grader ปัจจุบัน แขนมี plugin ผ่าน `per-cue` 5 จาก 7 รอบ
+
 ## 2026-12-02 · `narration-th` รอบ 2 มีตัวบอก skill ของ superuser · graphic-design 0.44.5 แล้วแก้เป็น 0.44.6 · sonnet · มีกับไม่มี plugin · 2 รอบต่อแขน · $2.11
 
 รันด้วย `plugin-eval.mjs graphic-design --only "^narration-th-" --runs 2 --keep-temp` ($1.54) ตัวรันใส่ตัวบอก skill ของ superuser ในสำเนาแล้ว ซึ่งรอบแรกไม่มี จากนั้นแก้ 2 จุดและรันซ้ำ guard กับ trigger ($0.57)

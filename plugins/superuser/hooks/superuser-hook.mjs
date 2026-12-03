@@ -85,11 +85,23 @@ const CORRECTION = /(ไม่ใช่|ผิด|อย่า|บอกแล�
 // รายงานลูกทีม (<agent-message) แจ้งงานจบ (<task-notification) และ prompt ผู้ตัดสินของ eval มาในช่องข้อความผู้ใช้ แต่ไม่ใช่ผู้ใช้แก้งาน
 // ข้อความที่วางมา (<pasted_content>…</pasted_content>) ตัดทิ้งก่อน แล้วดูแค่คำที่ผู้ใช้พิมพ์เอง (log 2026-10-27 ถึง 11-08: เดิมนับ 118 · หลังกรอง 34)
 const NOT_USER = /^\s*(<(agent-message|task-notification)|คุณเป็นผู้ตัดสิน)/i;
-const PASTED = /<pasted_content[^>]*>[\s\S]*?(<\/pasted_content>|$)/gi;
+// The person's own words: text outside <pasted_content …> blocks. The closing tag carries the id too
+// (</pasted_content id="…">), blocks can nest, and an unclosed block runs to the end. A regex that only knew the bare
+// closing tag dropped everything typed after a paste (reviewer, PR #205).
+export function outsidePaste(text) {
+  const raw = String(text ?? "");
+  let depth = 0, at = 0, own = "";
+  for (const m of raw.matchAll(/<(\/?)pasted_content\b[^>]*>/gi)) {
+    if (depth === 0) own += raw.slice(at, m.index) + " ";
+    depth = m[1] ? Math.max(0, depth - 1) : depth + 1;
+    at = m.index + m[0].length;
+  }
+  return depth === 0 ? own + raw.slice(at) : own;
+}
 
 export function isCorrection(prompt) {
   const text = String(prompt ?? "");
-  return !NOT_USER.test(text) && CORRECTION.test(text.replace(PASTED, ""));
+  return !NOT_USER.test(text) && CORRECTION.test(outsidePaste(text));
 }
 
 // .claude/superuser/ คือที่ใหม่ · .superuser/ คือที่เดิมของโปรเจกต์ที่สร้างไว้ก่อน
@@ -876,7 +888,7 @@ export function promptLanguage(text) {
   // Text the person pasted arrives wrapped in <pasted_content …> tags and is not their own words; the tag line itself
   // read as English (2026-12-02: a Thai question under a pasted English block got the English note) · a prompt that is
   // only a paste is judged on the pasted text
-  const raw = String(text ?? ""), typed = raw.replace(/<pasted_content\b[^>]*>[\s\S]*?<\/pasted_content\b[^>]*>/g, " ");
+  const raw = String(text ?? ""), typed = outsidePaste(raw);
   const own0 = /[A-Za-zก-๙]/.test(typed) ? typed : raw.replace(/<\/?pasted_content\b[^>]*>/g, " ");
   const t = own0.replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+|[A-Za-z]:[\\/]\S*|(?:\.{0,2}\/)?[\w.-]+\/[\w./-]+/g, " ");
   // The person's own words are the first line they typed, with quoted text taken out: pasted logs usually start on a
@@ -2559,7 +2571,7 @@ ${rows}
         r("10:40", "run", "review"), r("10:41", "result"), r("11:00", "expect"), r("11:10", "run", "code")]);
       return p.length === 2 && p[0].actual.workers === 2 && p[0].actual.review_rounds === 2 && p[0].expect.workers === 2 && p[1].actual.workers === 1 && p[1].actual.review_rounds === 0;
     }],
-    ["แก้งาน: ข้อความ <agent-message / <task-notification ไม่นับว่าผู้ใช้แก้", [], true, () => !isCorrection("<agent-message from=x>ผิดที่ไฟล์ไหน ไม่ใช่ปัญหา") && !isCorrection("  <task-notification>wrong</task-notification>") && !isCorrection("<pasted_content id=1>ไม่ใช่</pasted_content>") && isCorrection("<pasted_content id=1>log</pasted_content> ไม่ใช่ แก้ใหม่") && !isCorrection("คุณเป็นผู้ตัดสิน ตอบว่าผิดหรือไม่") && isCorrection("ไม่ใช่ แก้ใหม่") && isCorrection("it is wrong <agent-message")],
+    ["แก้งาน: ข้อความ <agent-message / <task-notification ไม่นับว่าผู้ใช้แก้", [], true, () => !isCorrection("<agent-message from=x>ผิดที่ไฟล์ไหน ไม่ใช่ปัญหา") && !isCorrection("  <task-notification>wrong</task-notification>") && !isCorrection("<pasted_content id=1>ไม่ใช่</pasted_content>") && isCorrection("<pasted_content id=1>log</pasted_content> ไม่ใช่ แก้ใหม่") && isCorrection('<pasted_content id="p1">\nlog line\n</pasted_content id="p1">\nไม่ใช่ แก้ใหม่') && !isCorrection('ดูให้หน่อย <pasted_content id="p2">\nไม่ใช่ error นี้') && !isCorrection("คุณเป็นผู้ตัดสิน ตอบว่าผิดหรือไม่") && isCorrection("ไม่ใช่ แก้ใหม่") && isCorrection("it is wrong <agent-message")],
     ["คิวปรับทีม: นับเฉพาะข้อที่รับแล้วยังไม่รวม (ตาราง 1 + bullet 1)", [], true, () => pendingImprovements(qHome) === 2 && pendingImprovements(join(qHome, "none")) === 0],
     ["คาด: ไม่มีแถว คาด: ของวันนี้ → เตือน (แถวเก่าไม่นับ · ตารางว่างก็เตือน) · มีของวันนี้ → เงียบ · effort ขาดเมื่อมี model", [], true, () => {
       ctxWith("| 2026-10-24 | ก | ข | ค |\n"); const a = decisionsLackExpect(cDir, "2026-10-24");
@@ -2925,6 +2937,8 @@ ${rows}
         && promptLanguage("ทำไม error นี้ขึ้น\n" + "TypeError: cannot read properties of undefined at parse\n".repeat(8)) === "th"
         && promptLanguage('\n\n<pasted_content id="115c">\nNext options\n1. Redraw the flow images. Recommended.\n2. Keep as is.\n</pasted_content id="115c">\n\n\nพวกคำตอบ สามารถใส่ตัวเลข 1.1 ได้ไหม คุณว่าอย่างไร') === "th"
         && promptLanguage('please explain this error\n<pasted_content id="a1">\nข้อผิดพลาด: ไม่พบไฟล์ที่ต้องการ\n</pasted_content id="a1">') === "en"
+        && promptLanguage('<pasted_content id="o">\nOuter English\n<pasted_content id="i">\ninner\n</pasted_content id="i">\nmore English words here\n</pasted_content id="o">\nช่วยดูให้หน่อย') === "th"
+        && promptLanguage('ช่วยแปลข้อความนี้\n<pasted_content id="u">\nThis is the English text to translate') === "th"
         && promptLanguage('<pasted_content id="b2">\nสรุปการประชุมวันนี้ให้หน่อย\n</pasted_content id="b2">') === "th"
         && promptLanguage("API key ของ LINE ต้องเอามาจากไหน") === "th" && promptLanguage("superuser มีการเก็บคำค้นเป็น vector หรือยังนะ https://github.com/x/y") === "th"
         && /progress update/.test(languageNote("ทำงานค้างไว้ให้จบ")) && /label-pairs/.test(languageNote("what is still pending here?")) && languageNote("ok") === "";
