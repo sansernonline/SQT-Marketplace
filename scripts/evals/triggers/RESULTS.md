@@ -580,3 +580,22 @@
 | b4-copy-claims-check | 1/1 | copy-claims-check |
 | b4-position-sizing | 1/1 | position-sizing |
 | b4-test-automation | 1/1 | quick, test-automation |
+
+## 2026-12-03 13:22 · b4-x3 · ผ่าน 30/30 (ช่วง 95% Wilson 89–100%) · $2.89
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-eval-round4\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| b4-thai-employment | 3/3 | thai-employment |
+| b4-income-tax-th | 3/3 | superuser, income-tax-th |
+| b4-fund-and-bond-picker | 3/3 | fund-and-bond-picker |
+| b4-pricing-and-costs | 3/3 | quick, pricing-and-costs |
+| b4-line-design | 3/3 | line-design, design-gate, quick |
+| b4-async-messaging | 3/3 | quick, async-messaging |
+| b4-retirement-and-insurance | 3/3 | retirement-and-insurance |
+| b4-copy-claims-check | 3/3 | copy-claims-check |
+| b4-position-sizing | 3/3 | position-sizing |
+| b4-test-automation | 3/3 | quick, test-automation |
+
+**อ่านผล b4-x3:** แบบที่ merge ใน PR #212 วัดซ้ำ 3 รอบต่อเคส ผ่าน 30/30 (ช่วง 95% Wilson 89–100%) · ยืนยันผล 10/10 ของรอบ 1 รอบต่อเคส ทั้ง `async-messaging` และ `test-automation` ที่เคยพลาดก็ผ่านครบ 3 รอบ

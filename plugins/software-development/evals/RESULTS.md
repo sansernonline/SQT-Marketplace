@@ -1,5 +1,20 @@
 # ผล eval ของ software-development
 
+## 2026-12-03 · `test-automation-unit-*` รอบแรกและรอบหลังแก้ grader กับตัวบอก skill · software-development 4.6.9 · sonnet · มีกับไม่มี plugin · 2 รอบต่อแขน · $1.44
+
+รันด้วย `plugin-eval.mjs software-development --only "^test-automation-unit-" --runs 2 --keep-temp` ($0.71) แล้วแก้แล้วรันซ้ำแบบเดิม ($0.73)
+
+| เคส | รอบแรก มี plugin | รอบแรก ไม่มี | หลังแก้ มี plugin | หลังแก้ ไม่มี |
+|---|---|---|---|---|
+| `test-automation-unit-trigger` | 1.00 · 2/2 | 1.00 · 2/2 | 1.00 · 2/2 | 1.00 · 2/2 |
+| `test-automation-unit-behaviour` | 0.75 · 0/2 | 0.75 · 0/2 | 1.00 · 2/2 | 0.75 · 0/2 |
+| `test-automation-unit-regression` | 0.50 · 0/2 | 0.50 · 0/2 | 1.00 · 2/2 | 0.75 · 1/2 |
+
+อ่านผล:
+- behaviour รอบแรกตกเพราะ grader แคบ คำตอบของแขนมี plugin บอกให้ "แก้ฟังก์ชันให้ผิดโดยตั้งใจ แล้วดูว่าเทสขึ้นสีแดง" ครบ 2 รอบ ซึ่งตรงกับขั้น 4 ของ skill แต่ grader รู้จักแค่คำอย่าง mutation · ขยาย grader แล้ว และลองกับคำตอบเดิมแล้ว แขนไม่มี plugin ยังไม่ผ่าน
+- regression รอบแรก skill ไม่ถูกเปิด เพราะคำขอ "ฟังก์ชันนี้ … ให้ทดสอบโดยเรียก" ไม่ตรงแถวตัวบอก skill · ขยายแถวให้รับ "ฟังก์ชัน … ทดสอบ" แล้วเปิดครบทุกรอบ · grader `literal-expected-values` รับค่าที่คาดแบบตาราง `[1.01, 55]` ของ `test.each` ด้วย
+- หลังแก้ แขนมี plugin เปิด `test-automation` ครบ 6 จาก 6 รอบ (นับจาก trace) · 2 รอบต่อแขนดูได้แค่ทิศทาง
+
 ## 2026-12-02 · `security-audit-behaviour` 3 รอบต่อแขน ก่อนและหลังแก้กฎ quick · software-development 4.6.7 แล้วแก้เป็น 4.6.8 · sonnet · $2.33
 
 รันด้วย `plugin-eval.mjs software-development --only "^security-audit-behaviour$" --runs 3` ($0.82) แล้วแก้ skill และรันซ้ำแบบเดิม ($1.51) · รอบหลังรันก่อนขึ้นเลขรุ่น ไฟล์ผลจึงยังเขียน 4.6.7 · คอลัมน์ส่งผู้ตรวจนับจากการเรียก Agent ที่ขึ้นต้นว่า "Verify" ใน trace ของแต่ละรอบ (รอบก่อนแก้ที่ตกรอบหนึ่งเรียก Agent แต่ให้คำนวณ fingerprint ไม่ได้ให้ตรวจ)
