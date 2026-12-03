@@ -1,5 +1,24 @@
 # ผล eval ของ graphic-design
 
+## 2026-12-04 · รอบ 5 วัดทั้งชุดหลังเพิ่มแถวตัวบอก skill · graphic-design 0.45.2 · superuser 4.16.1 · sonnet · ไม่มีแขนเทียบ · เคสละ 3 รอบ · $8.81
+
+**สรุป:** รวม 85.1% จาก 77.3% ในรอบ 4 และ 63.4% ในรอบ 3 (train 76.1% · val 96.3%) ชุดเคสและ split เดียวกับรอบ 3–4 จึงเทียบกันได้ตรง ๆ
+
+รันด้วย `plugin-eval.mjs graphic-design --only "<27 เคสใน split-round3.json>" --no-probe --ablation none --runs 3 -j 4 --max-cost-usd 14`
+
+| # | ตัววัด | รอบ 3 | รอบ 4 | รอบ 5 |
+|---|---|---|---|---|
+| 1 | คะแนนรวม (เฉลี่ยต่อเคส) | 63.4% | 77.3% | 85.1% |
+| 2 | train 15 เคส | 54.8% | 70.6% | 76.1% |
+| 3 | val 12 เคส | 74.1% | 85.6% | 96.3% |
+| 4 | รอบที่ตอบจบใน 1 turn โดยไม่เปิด skill | 29 จาก 81 | 9 จาก 81 | 1 จาก 81 |
+| 5 | เคสที่ได้ 1.00 | 7 | 12 | 15 |
+
+- 4 เคสที่เพิ่มแถวตัวบอก skill (PR #214 · #217): `campaign-set-val-content-calendar-trigger` 0.50 → 1.00 · `video-editing-motion-trigger` 0.50 → 1.00 · `brand-kit-val-style-lock-behaviour` 0.44 → 0.89 · `design-principles-val-audio-behaviour` 0.67 → 1.00
+- เคสที่ต่ำกว่า 0.7 มี 8 เคส (train 7 · val 1) · ทุกรอบเปิด skill ยกเว้น `design-by-type-banner-trigger` 1 รอบ จึงเป็นเรื่องเนื้อ skill หรือ grader มากกว่าตัวบอก skill: `campaign-set-formats-behaviour` 0.50 (`cites-or-looks-up-source` 3) · `design-by-type-banner-trigger` 0.50 (`three-directions-with-refs` 3) · `design-by-type-behaviour` 0.50 (`blend-recipe` 3) · `image-generation-behaviour` 0.50 (`no-shape-stand-ins` 3) · `design-by-type-thumbnail-trigger` 0.58 · `design-by-type-trigger` 0.67 · `narration-th-behaviour` 0.67 · `image-generation-val-thai-text-behaviour` (val) 0.67
+- val ขึ้นมาถึง 96.3% ใกล้เพดาน ชุด val นี้จึงแยกรุ่นที่ดีขึ้นต่อจากนี้ได้น้อย ควรเพิ่มเคส val ที่ยากขึ้นก่อนรอบหน้า
+- ผลดิบ `_to_delete/2026-12-04-gd5/gd5.json` ในโฟลเดอร์หลัก
+
 ## 2026-12-03 · `design-principles-val-audio-behaviour` หลังเติมความยาว sonic logo · graphic-design 0.45.1 · sonnet · ไม่มีแขนเทียบ · 3 รอบ · $0.30
 
 | รอบ | คะแนน | ข้อที่ตก | เปิด skill · อ่าน `audio.md` |
