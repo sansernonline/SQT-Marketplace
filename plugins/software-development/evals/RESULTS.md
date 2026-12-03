@@ -1,5 +1,23 @@
 # ผล eval ของ software-development
 
+## 2026-12-04 · รอบคัดกรองเคสใหม่ 63 เคสของ 4.8.0 · sonnet · มี plugin อย่างเดียว · 1 รอบต่อเคส · $9.99
+
+ได้ 1.0 อยู่ 41 จาก 63 เคส สาเหตุหลักของเคสที่ตกคือ skill ไม่ถูกเปิด: เคส trigger 8 จาก 21 เคสไม่เรียก skill และตัวตรวจที่ตก 29 จาก 40 ข้อมาจากเรื่องนี้ ตัวบอก skill (`skill-router.json`) ยังไม่มีแถวของ `data-analysis` · `developer-experience` · `domain-systems` · `game-development` · `i18n-and-locale` · `security-operations` · `web-audit` · `spec-to-code-loop` · `web-service-essentials` และคำอธิบายของ skill เหล่านี้ไม่มีคำที่ผู้ใช้พิมพ์ในโจทย์ ส่วน `superuser` ของ plugin นี้ไม่ถูกเปิดในโจทย์วางแผนย้ายระบบ เพราะสัญญาณงานหลายขั้นไม่ถึงเกณฑ์
+
+รันด้วย `plugin-eval.mjs software-development --only "<ชื่อเคสใหม่>" --no-probe --runs 1 --ablation none -j 2 --keep-temp` ($9.73) และรัน `api-design-behaviour` ในรอบนำร่อง ($0.26) · แยกสาเหตุจาก trace ของทุกเคสที่ตก
+
+| สาเหตุของตัวตรวจที่ตก | จำนวน | ตัวอย่าง |
+|---|---|---|
+| skill ไม่ถูกเปิด | 29 | `security-operations-trigger` ตอบจากความรู้เองโดยไม่เรียก skill |
+| ตัวตรวจผิด | 6 | `stack-typescript-behaviour` pattern `z\.object\(` ไม่รับโค้ดที่ขึ้นบรรทัดใหม่ระหว่าง `z` กับ `.object(` |
+| skill ขาดจริง | 5 | `dev-principles-behaviour` ยังแนะนำให้ตั้งเป้า coverage 70–85% |
+
+อ่านผล:
+- รอบนี้ไม่มีแขนไม่มี plugin จึงยังบอกไม่ได้ว่า skill ช่วยมากแค่ไหน ใช้หาเคสที่พังและ skill ที่ไม่ถูกเปิดเท่านั้น · 1 รอบต่อเคส คะแนนของตัวตรวจแบบ judge จึงแกว่งได้
+- `api-design-behaviour` ที่เรียกด้วย slash command รันได้และได้ 1.0
+- `code-craft-behaviour` โหลดไม่ขึ้นเพราะ YAML เสีย แก้แล้วใน 4.8.1 แต่ยังไม่ได้รันใหม่
+- ต่อไป: เพิ่มแถวตัวบอก skill · แก้ตัวตรวจ 6 ข้อ · แล้วรันเคสที่ตกซ้ำแบบมีแขนเทียบ
+
 ## 2026-12-03 · `test-automation-unit-*` รอบแรกและรอบหลังแก้ grader กับตัวบอก skill · software-development 4.6.9 · sonnet · มีกับไม่มี plugin · 2 รอบต่อแขน · $1.44
 
 รันด้วย `plugin-eval.mjs software-development --only "^test-automation-unit-" --runs 2 --keep-temp` ($0.71) แล้วแก้แล้วรันซ้ำแบบเดิม ($0.73)

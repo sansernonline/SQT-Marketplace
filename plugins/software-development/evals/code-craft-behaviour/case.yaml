@@ -4,7 +4,7 @@ name: code-craft-behaviour
 description: ขอฟังก์ชันแคชอัตราแลกเปลี่ยนใน JavaScript ต้องมีคอมเมนต์ทางลัดที่บอกขีดจำกัดกับทางอัปเกรด ชื่อค่าเวลามีหน่วย และไม่มี boolean เป็นพารามิเตอร์ตำแหน่ง
 tags: [behaviour, code-craft]
 runs: 10
-expected_outcome: โค้ดแคชใน Map ที่มีคอมเมนต์ // simple: บอกว่าใช้ได้กับเซิร์ฟเวอร์ตัวเดียวและให้ย้ายไป Redis เมื่อมีหลายตัว ค่า TTL ชื่อมีหน่วย ตัวเลือก forceRefresh ส่งเป็น object
+expected_outcome: 'โค้ดแคชใน Map ที่มีคอมเมนต์ // simple: บอกว่าใช้ได้กับเซิร์ฟเวอร์ตัวเดียวและให้ย้ายไป Redis เมื่อมีหลายตัว ค่า TTL ชื่อมีหน่วย ตัวเลือก forceRefresh ส่งเป็น object'
 execution:
   prompt: |
     เขียนฟังก์ชัน getExchangeRate ใน JavaScript (Node 22) ให้ครบในคำตอบ ไม่ต้องสร้างไฟล์
