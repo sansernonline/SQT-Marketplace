@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { activeCopies, collisionMessage } from "./ab/installed-collision.mjs";
-import { addRouter } from "./ab/eval-router.mjs";
+import { addRouter, skillDirs } from "./ab/eval-router.mjs";
 import { holdLock } from "../../plugins/superuser/skills/ground-rules/parts/principle-prove-it-works/scripts/test-lock.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -86,12 +86,13 @@ export const gatedTools = (yamlTexts) => [...new Set(yamlTexts.flatMap((y) => {
 // แขน with เลยเห็นแค่ SKILL.md กฎที่อยู่ใน references ไม่ถูกใช้ (trace 2026-11-29: Read cloudflare-r2.md ถูกปฏิเสธ)
 // ให้อ่านได้เฉพาะ skills/ ของสำเนา ไม่ใช่ทั้ง plugin เพราะ evals/ อยู่ในสำเนาด้วย
 // ให้ทั้งโฟลเดอร์ = agent เปิดตัวตรวจและ expected_outcome ได้ (ผู้ตรวจพบ 2026-11-29)
-export const readGrant = (dir) => `Read(/${resolve(dir, "skills").replace(/\\/g, "/").replace(/^([A-Za-z]):/, (_, d) => "/" + d.toLowerCase())}/**)`;
-const gated = [...gatedTools(kept.map((c) => readFileSync(join(evalsDir, c, "case.yaml"), "utf8"))), readGrant(copy)];
+// ทุกโฟลเดอร์ skill ที่ plugin.json ประกาศ (skills/ และ principles/ ตั้งแต่ PR #215) ไม่ใช่แค่ skills/
+export const readGrants = (dir) => skillDirs(dir).map((d) => `Read(/${resolve(d).replace(/\\/g, "/").replace(/^([A-Za-z]):/, (_, x) => "/" + x.toLowerCase())}/**)`);
+const gated = [...gatedTools(kept.map((c) => readFileSync(join(evalsDir, c, "case.yaml"), "utf8"))), ...readGrants(copy)];
 if (!rest.includes("--allow-tools")) {
   rest.push("--allow-tools", ...gated);
   console.log(`ให้เครื่องมือ: ${gated.join(" ")}`);
-} else rest.splice(rest.indexOf("--allow-tools") + 1, 0, readGrant(copy));
+} else rest.splice(rest.indexOf("--allow-tools") + 1, 0, ...readGrants(copy));
 
 // เรียก claude ตรง ไม่ผ่าน shell · path ชั่วคราวที่มีช่องว่างและ regex ใน --only จึงไม่ถูกตัด
 const evalRun = (extra) => spawnSync("claude", ["plugin", "eval", copy, "--trust-plugin", "--no-publish", ...extra], { stdio: "inherit" }).status;

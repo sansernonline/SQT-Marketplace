@@ -63,7 +63,7 @@ Follow `superuser:work-principles` section "Adding a principle" (format and sour
 - Making it as loud as possible to "beat" other channels → the platform turns it down itself, leaving flat, distorted sound. (S7, S9, S10)
 - Using a television loudness target for a mobile podcast → the sound is too quiet and hard to hear where there is noise. (S10, S8)
 - Each department picks its own sound with no shared direction → the brand sound scatters and is not remembered. (S3, S1)
-- A sonic logo so long or complex that you must hear it to the end to know the brand → too slow for feeds and short ads. (S3)
+- A sonic logo so long or complex that you must hear it to the end to know the brand → too slow for feeds and short ads. Keep it to about 2–3 seconds (a long version up to about 5 seconds, short cues 1–2 seconds); there is no formal standard, these are the lengths sound-branding studios use. (S3, S15, S16)
 
 ## Use with
 skills: `video-editing` part `narration-th` · `video-script` · `video-editing` · `brand-kit` · playbook: `brand-setup` · `video` · `campaign`
@@ -83,6 +83,8 @@ skills: `video-editing` part `narration-th` · `video-script` · `video-editing`
 - S12 · Restrictions on claimed music, YouTube Help · https://support.google.com/youtube/answer/6364458 · Supports: monetise or block as the rights owner decides; ask permission before use
 - S13 · Copyright brochure (กรมทรัพย์สินทางปัญญา, Department of Intellectual Property), Naresuan University · https://www.dtt.nu.ac.th/documents/patent/subtype3/Copyright_brochure.pdf · Supports: musical works are protected automatically and need permission; พ.ร.บ.ลิขสิทธิ์ พ.ศ. 2537 (Copyright Act B.E. 2537)
 - S14 · Audio copyright claims, Adobe Stock · https://stock.adobe.com/uk/audio-copyright-claims · Supports: even stock music can get a Content ID claim; keep the licence code
+- S15 · What is sonic branding, part 2, Listen (sound-branding studio, 2023) · https://wearelisten.com/what-is-sonic-branding-pt-2 · Supports: "An audio logo is generally very short in length, running 2-3 seconds"; textural logos 1–2 seconds · viewed 2026-12-03
+- S16 · Sonic identity, Wubble brand-kit docs · https://wubble.ai/docs/studio-tools/brand-kit/sonic-identity · Supports: audio logo "typically 2-5 seconds"; full 3–5 s, short 1–2 s, minimal under 1 s · viewed 2026-12-03
 
 
 ## reference: icon.md

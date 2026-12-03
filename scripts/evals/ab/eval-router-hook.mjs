@@ -6,11 +6,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { routeSkills, routerNotice } from "./hooks/superuser-hook.mjs";
-import { ownSkills, readRouter } from "./eval-router-lib.mjs";
+import { ownSkills, readRouter, skillDirs } from "./eval-router-lib.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const plugin = process.argv[2];
-const hasSkill = (name) => existsSync(join(HERE, "..", "skills", name, "SKILL.md"));
+const dirs = skillDirs(join(HERE, ".."));
+const hasSkill = (name) => dirs.some((d) => existsSync(join(d, name, "SKILL.md")));
 
 let input = {};
 try { input = JSON.parse(readFileSync(0, "utf8") || "{}"); } catch { /* no prompt → no notice */ }
