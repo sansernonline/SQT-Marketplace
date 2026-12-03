@@ -90,7 +90,7 @@ Ends with a README you can read in 5 minutes and a v1 version tag.
 ## Parts
 
 Hard rules of the two absorbed jobs (full steps in each file):
-- **Style lock** ([`references/style-lock.md`](references/style-lock.md)): write the style lock sheet before the first generation, never after · one sheet per campaign; a "slightly different" style is a new sheet · a mid-campaign change needs a version bump and a reason in the log · keep the sheet in the campaign folder next to the asset matrix.
+- **Style lock** ([`references/style-lock.md`](references/style-lock.md)): write the style lock sheet before the first generation, never after · lock the tool settings in it: the same model and model version for the whole set (an update changes the look), the same aspect ratio and reference image · one sheet per campaign; a "slightly different" style is a new sheet · a mid-campaign change needs a version bump and a reason in the log · keep the sheet in the campaign folder next to the asset matrix.
 - **File organize** ([`references/file-organize.md`](references/file-organize.md)): names are lowercase with hyphens only · 1 naming pattern per team, and changing it means a new kit version · `scripts/apply_renames.py` checks first and copies only with `--apply`, never moves · review `04-archive/` every quarter, and nothing leaves it without a reason in the log.
 
 | When | Open |
