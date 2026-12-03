@@ -477,7 +477,7 @@
 
 ### 43. test-automation
 **ใช้กับ:** developer, devops-engineer, qa-tester
-**Description:** Use for e2e or load tests, or an agent that runs and checks the app
+**Description:** Use for unit, e2e or load tests, or an agent that runs the app
 
 ---
 
