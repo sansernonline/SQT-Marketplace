@@ -1,6 +1,6 @@
 # ผล eval ของ software-development
 
-## 2026-12-04 · รอบคัดกรองเคสใหม่ 63 เคสของ 4.8.0 · sonnet · มี plugin อย่างเดียว · 1 รอบต่อเคส · $9.99
+## 2026-12-04 · รอบคัดกรองเคสใหม่ 64 เคสของ 4.8.0 (รันได้ 63) · sonnet · มี plugin อย่างเดียว · 1 รอบต่อเคส · $9.99
 
 ได้ 1.0 อยู่ 41 จาก 63 เคส สาเหตุหลักของเคสที่ตกคือ skill ไม่ถูกเปิด: เคส trigger 8 จาก 21 เคสไม่เรียก skill และตัวตรวจที่ตก 29 จาก 40 ข้อมาจากเรื่องนี้ ตัวบอก skill (`skill-router.json`) ยังไม่มีแถวของ `data-analysis` · `developer-experience` · `domain-systems` · `game-development` · `i18n-and-locale` · `security-operations` · `web-audit` · `spec-to-code-loop` · `web-service-essentials` และคำอธิบายของ skill เหล่านี้ไม่มีคำที่ผู้ใช้พิมพ์ในโจทย์ ส่วน `superuser` ของ plugin นี้ไม่ถูกเปิดในโจทย์วางแผนย้ายระบบ เพราะสัญญาณงานหลายขั้นไม่ถึงเกณฑ์
 
