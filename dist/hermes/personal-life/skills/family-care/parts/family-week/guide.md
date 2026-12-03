@@ -19,4 +19,4 @@ The week table template is in `references/weekly-plan-template.md`. The gift reg
 - Medicine doses are copied from the doctor's sheet or the label, never changed or added.
 - The shareable table has no drug names, ID numbers or health details.
 - Meal plans are general information, not dietary advice. For diabetes, kidney disease or allergies, follow the doctor's or dietitian's list.
-- A whole family week with several steps → playbook `superuser/references/playbook-family-week.md`.
+- A whole family week with several steps → playbook `playbooks/playbook-family-week.md`.

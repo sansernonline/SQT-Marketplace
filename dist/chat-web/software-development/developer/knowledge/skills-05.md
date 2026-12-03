@@ -4,7 +4,7 @@ Use when building test-first from a spec and mockups
 
 # The loop from requirements to code — one requirement per round, test first
 
-> **In SuperUser:** this loop is the core of the playbooks [`feature`](../superuser/references/playbook-feature.md) and [`new-project`](../superuser/references/playbook-new-project.md). If superuser is open, follow the playbook and use this file as the detail of the loop.
+> **In SuperUser:** this loop is the core of the playbooks [`feature`](../../playbooks/playbook-feature.md) and [`new-project`](../../playbooks/playbook-new-project.md). If superuser is open, follow the playbook and use this file as the detail of the loop.
 
 > **One rule:** the loop needs a stop condition that gives a result the moment you run it. "Finish implementing the requirements" cannot be checked by a machine; "all 47 tests are green" can.
 

@@ -31,4 +31,4 @@ Other files in this folder: `fields-and-example.md` (required fields for each do
 - A red-flag clause stays in the draft with its `[ให้ทนายตรวจ]` mark, never removed quietly.
 - The company's accountant (นักบัญชี) has the final word on tax documents.
 
-Whole job with several steps → playbook [business-doc](../superuser/references/playbook-business-doc.md).
+Whole job with several steps → playbook [business-doc](../../playbooks/playbook-business-doc.md).

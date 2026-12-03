@@ -53,7 +53,7 @@ Part rules: every task end has a status table in the central file and the reply,
 - **Small**: 1 piece · code total < 200 lines → the lead does it alone, no playbook
 - **Medium**: 2–8 independent pieces · code total ≥ 200 lines → the best-fit playbook
 - **Large or unclear**: over 8 pieces · a wrong pick is costly → `brainstormer` → [`brief-template`](references/brief-template.md) → playbook
-- **XL**: several days, other people involved → [`team-project`](references/playbook-team-project.md)
+- **XL**: several days, other people involved → [`team-project`](../../playbooks/playbook-team-project.md)
 - Unsure → go one size up
 
 **Budget**: if the user gives none, use `สมดุล` (balanced) · **Expect**: 1 line in "การตัดสินใจ" before dispatch, `คาด: size · workers · review rounds · level`, then compare at the end · The 7 playbooks and the budget table are in `sizing`
@@ -168,11 +168,11 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 
 | playbook | use when |
 |---|---|
-| [`weekly-reset`](references/playbook-weekly-reset.md) | end of the week · overflowing inbox · feels busy but nothing moves |
-| [`documents`](references/playbook-documents.md) | start of the year · documents expire unnoticed · cannot find a document |
-| [`subscriptions`](references/playbook-subscriptions.md) | find and cut monthly charges · a free trial is ending |
-| [`digital-safety`](references/playbook-digital-safety.md) | set up or check passwords, 2FA, passkeys · move LINE to a new phone · suspect a hack or scam |
-| [`decide-and-goals`](references/playbook-decide-and-goals.md) | a big decision (job, condo, car, moving, lump-sum investing) · set quarterly or new-year goals · start or quit a habit |
+| [`weekly-reset`](../../playbooks/playbook-weekly-reset.md) | end of the week · overflowing inbox · feels busy but nothing moves |
+| [`documents`](../../playbooks/playbook-documents.md) | start of the year · documents expire unnoticed · cannot find a document |
+| [`subscriptions`](../../playbooks/playbook-subscriptions.md) | find and cut monthly charges · a free trial is ending |
+| [`digital-safety`](../../playbooks/playbook-digital-safety.md) | set up or check passwords, 2FA, passkeys · move LINE to a new phone · suspect a hack or scam |
+| [`decide-and-goals`](../../playbooks/playbook-decide-and-goals.md) | a big decision (job, condo, car, moving, lump-sum investing) · set quarterly or new-year goals · start or quit a habit |
 
 No playbook for these two, go straight to the skill: before or after a meeting → skill `meeting` + agent `meeting-prep` · travel → skill `travel-prep`.
 
@@ -180,45 +180,45 @@ No playbook for these two, go straight to the skill: before or after a meeting �
 
 | playbook | use when |
 |---|---|
-| [`bills`](references/playbook-bills.md) | electricity or water bill went up · track household costs monthly · set up auto-debit |
-| [`maintenance`](references/playbook-maintenance.md) | want a seasonal home-care schedule · hiring a contractor and must compare quotes |
-| [`vehicle`](references/playbook-vehicle.md) | road tax or compulsory insurance (พ.ร.บ.) near expiry · inspection due · choose an insurance class · check service interval |
-| [`family-week`](references/playbook-family-week.md) | plan next week's meals, groceries, school tasks, elder appointments and pet care |
-| [`care-setup`](references/playbook-care-setup.md) | start caring for elderly parents · a child starts or changes school · a new pet arrives |
+| [`bills`](../../playbooks/playbook-bills.md) | electricity or water bill went up · track household costs monthly · set up auto-debit |
+| [`maintenance`](../../playbooks/playbook-maintenance.md) | want a seasonal home-care schedule · hiring a contractor and must compare quotes |
+| [`vehicle`](../../playbooks/playbook-vehicle.md) | road tax or compulsory insurance (พ.ร.บ.) near expiry · inspection due · choose an insurance class · check service interval |
+| [`family-week`](../../playbooks/playbook-family-week.md) | plan next week's meals, groceries, school tasks, elder appointments and pet care |
+| [`care-setup`](../../playbooks/playbook-care-setup.md) | start caring for elderly parents · a child starts or changes school · a new pet arrives |
 
 **Health**
 
 | playbook | use when |
 |---|---|
-| [`checkup-cycle`](references/playbook-checkup-cycle.md) | plan the yearly checkup · compare hospital packages · record results across years |
-| [`doctor-visit`](references/playbook-doctor-visit.md) | before a doctor or hospital appointment · after the visit, note what was said |
-| [`medication-routine`](references/playbook-medication-routine.md) | self or family takes several prescribed medicines · forgets doses · runs out often |
-| [`habit-tracking`](references/playbook-habit-tracking.md) | want to start exercising · sleeps badly or is tired despite enough sleep · about to see a doctor about sleep |
+| [`checkup-cycle`](../../playbooks/playbook-checkup-cycle.md) | plan the yearly checkup · compare hospital packages · record results across years |
+| [`doctor-visit`](../../playbooks/playbook-doctor-visit.md) | before a doctor or hospital appointment · after the visit, note what was said |
+| [`medication-routine`](../../playbooks/playbook-medication-routine.md) | self or family takes several prescribed medicines · forgets doses · runs out often |
+| [`habit-tracking`](../../playbooks/playbook-habit-tracking.md) | want to start exercising · sleeps badly or is tired despite enough sleep · about to see a doctor about sleep |
 
 **Career**
 
 | playbook | use when |
 |---|---|
-| [`job-application`](references/playbook-job-application.md) | a job posting to apply for · "ช่วยสมัครงานนี้" · changing jobs with a clear target |
-| [`interview`](references/playbook-interview.md) | an interview is scheduled · want to practise · must answer hard HR questions (expected salary · why leave · weaknesses) |
-| [`offer-negotiation`](references/playbook-offer-negotiation.md) | got a job offer · two offers to choose from · asking for a raise · got a counter-offer |
-| [`promotion-case`](references/playbook-promotion-case.md) | mid-year or year-end review · want to ask for a promotion or raise · start logging achievements |
-| [`profile-refresh`](references/playbook-profile-refresh.md) | no target job yet but want to prepare · CV is years old · changing career field |
+| [`job-application`](../../playbooks/playbook-job-application.md) | a job posting to apply for · "ช่วยสมัครงานนี้" · changing jobs with a clear target |
+| [`interview`](../../playbooks/playbook-interview.md) | an interview is scheduled · want to practise · must answer hard HR questions (expected salary · why leave · weaknesses) |
+| [`offer-negotiation`](../../playbooks/playbook-offer-negotiation.md) | got a job offer · two offers to choose from · asking for a raise · got a counter-offer |
+| [`promotion-case`](../../playbooks/playbook-promotion-case.md) | mid-year or year-end review · want to ask for a promotion or raise · start logging achievements |
+| [`profile-refresh`](../../playbooks/playbook-profile-refresh.md) | no target job yet but want to prepare · CV is years old · changing career field |
 
 **Learning**
 
 | playbook | use when |
 |---|---|
-| [`learning`](references/playbook-learning.md) | 5 variants: **learning-path** (learn a new language, framework or concept well enough to use it for real) · **paper-to-practice** (understand a paper, RFC or long article until it is usable) · **tech-radar** (follow news on libraries and tools in use · "สัปดาห์นี้มีอะไรเปลี่ยน") · **cert-prep** (prepare for AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification) · **side-project** (a practice or portfolio project · too many ideas or none · for a thesis or research paper use skill `thesis-writing`) |
-| [`teach-a-course`](references/playbook-teach-a-course.md) | will teach a workshop, in-company training, online course or a teammate · "ต้องไปสอน" |
+| [`learning`](../../playbooks/playbook-learning.md) | 5 variants: **learning-path** (learn a new language, framework or concept well enough to use it for real) · **paper-to-practice** (understand a paper, RFC or long article until it is usable) · **tech-radar** (follow news on libraries and tools in use · "สัปดาห์นี้มีอะไรเปลี่ยน") · **cert-prep** (prepare for AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification) · **side-project** (a practice or portfolio project · too many ideas or none · for a thesis or research paper use skill `thesis-writing`) |
+| [`teach-a-course`](../../playbooks/playbook-teach-a-course.md) | will teach a workshop, in-company training, online course or a teammate · "ต้องไปสอน" |
 
 **Shared by all areas**
 
 | playbook | use when |
 |---|---|
-| [`review`](references/playbook-review.md) | check daily-life work before sending or real use, whether self-made or user-made |
-| [`unattended-run`](references/playbook-unattended-run.md) | long or multi-step work while the user is away · "ทำให้เสร็จ เดี๋ยวกลับมาดู" · "ไม่ต้องถาม" |
-| [`learn-from-session`](references/playbook-learn-from-session.md) | user says "รวมบทเรียน" · "reflect" · the team keeps making the same mistake |
+| [`review`](../../playbooks/playbook-review.md) | check daily-life work before sending or real use, whether self-made or user-made |
+| [`unattended-run`](../../playbooks/playbook-unattended-run.md) | long or multi-step work while the user is away · "ทำให้เสร็จ เดี๋ยวกลับมาดู" · "ไม่ต้องถาม" |
+| [`learn-from-session`](../../playbooks/playbook-learn-from-session.md) | user says "รวมบทเรียน" · "reflect" · the team keeps making the same mistake |
 
 ---
 
@@ -634,50 +634,6 @@ How to run each pattern, its cost and its traps are in `handoff/agent-patterns`.
 | **Reranker** | 30 emails → score urgency and impact → answer only the top 5 today · dozens of menus or shops → score budget · time · nutrition → pick 7 a week · several health-check packages → score by entitlement held · price · distance → pick 3 · dozens of job ads → score by matching experience · salary · location → pick 5 · dozens of release notes → score impact on the project → keep 5 |
 
 
-## reference: lead-playbook.md
-
-# The lead learns about itself — `~/.claude/superuser/LEAD-PLAYBOOK.md`
-
-This file is identical in every plugin. The original lives in plugin `superuser`. It is a core file (not turned off by config).
-
-`IMPROVEMENTS.md` and the learning round look at where the **team** went wrong. This file looks at where the **lead** decided wrong: sized wrong · gave work to the wrong worker · set the model tier too high or too low · split pieces too small or too large · set too few check rounds.
-
-## The 3-step loop
-
-1. **Predict before handing out work** (section 2 of `superuser`): 1 line in the "การตัดสินใจ" (decisions) table of `CONTEXT.md` (no context file → at the end of the answer):
-   `คาด: ขนาด กลาง · ลูกทีม 3 · รอบตรวจ 2 · ระดับ กลาง`
-2. **Compare when closing the job** (section 7): 1 line under **ผล**: `คาด ลูกทีม 3 · รอบ 2 → จริง ลูกทีม 5 · รอบ 3`
-3. **Record when a condition is met**: a difference of more than 2 times in any one field, or the same kind of difference for the 2nd time (for example a medium document job again used more check rounds than predicted) → add or fix 1 row in this file. If no condition is met, do not record.
-
-## When to use it
-
-- Before sizing any new job, open this file if it exists (≤ 40 rows, quick to read). If you find a row matching the job → use the value in the "ทำแบบนี้แทน" (do this instead) column, and note in the "คาด" line which row you used.
-- A row whose prediction was right 3 times in a row when used → set its "มั่นใจ" (confidence) column to `ใช้ได้` (works). A row that still missed 2 times when used → fix the row or delete it.
-
-## Template
-
-```markdown
-# LEAD-PLAYBOOK — บทเรียนการตัดสินใจของหัวหน้า
-
-ไม่เกิน 40 แถว · เก่าสุดที่ `ใช้ได้` แล้วเกิน 10 แถว → รวมเป็นกฎสั้นในหัวข้อ "กฎที่ตกผลึก"
-
-| วันที่ | งานแบบไหน | คาด | จริง | ทำแบบนี้แทน | มั่นใจ |
-|---|---|---|---|---|---|
-| 2026-10-22 | เอกสารกลาง 5–8 หน้า มี 3 แหล่งขึ้นไป | ลูกทีม 2 · รอบ 1 | ลูกทีม 2 · รอบ 3 | ให้ผู้ตรวจรอบแรกตรวจแหล่งก่อนตรวจภาษา · คาดรอบ 2 | ลอง |
-
-## กฎที่ตกผลึก
-- งานที่มีตัวเลขจากหลายแหล่ง → ตรวจแหล่งก่อน ตรวจภาษาทีหลัง
-```
-
-The "มั่นใจ" column uses 2 words: `ลอง` (trying) · `ใช้ได้` (works).
-
-## Do not
-
-- Do not record customer names, money figures, or secret values (the file lives outside the project).
-- Do not record worker lessons (they go to `TEAM.md` or `IMPROVEMENTS.md`).
-- Do not edit a skill or playbook from this file itself. When the user says "รวมบทเรียน" (merge the lessons) → the playbook `learn-from-session` reads this file too, then proposes moving the "กฎที่ตกผลึก" (crystallised rules) into section 2 of `superuser`.
-
-
 ## reference: learning-loop.md
 
 # Learning round and central queue — details
@@ -712,7 +668,7 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
    | User chooses | "ควรรวมไหม" (should merge?) field in the central queue | What follows |
    |---|---|---|
-   | `รับ + ทำเลย` (accept + do now) | `ควรรวม (<place>)` (should merge) | The lead opens the playbook [`learn-from-session`](playbook-learn-from-session.md) in that round for this item only, without waiting for the user to say "รวมบทเรียน" |
+   | `รับ + ทำเลย` (accept + do now) | `ควรรวม (<place>)` (should merge) | The lead opens the playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md) in that round for this item only, without waiting for the user to say "รวมบทเรียน" |
    | `รับ · เพิ่มใน <place>` (accept) | `ควรรวม (<place>)` | The change goes where the chosen choice says · the user can order it right away, or wait for the next "รวมบทเรียน" · at session start the hook reports how many accepted items are waiting to be merged |
    | `ไม่รับ` (decline) | `ไม่รวม (<the user's reason>)` (do not merge) | Do not propose this again unless there is new evidence · if it is an idea to remember permanently, write 1 file in `out-of-scope/` (template `OUT-OF-SCOPE.md`) · before proposing a new item, match it by idea against the files in that folder first; if found → give the earlier decision instead of proposing again |
    | Free text (the user's own wording) | `ควรรวม (<the user's text>)`, with any pipe character in the text written as `/` so the table row stays intact (the hook counts every value that starts with `ควรรวม`) | The user's text replaces the proposal: change, add or move what they say, nothing more · if the text says "ทำเลย" (do now), handle it like `รับ + ทำเลย` · if the text turns the item down, record `ไม่รวม (<the user's text>)` and handle it like `ไม่รับ` · if it is unclear which item it answers, apply it to the item number it names |
@@ -720,8 +676,8 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
    **Timing.** When sending the answer, record every item in the central queue as `ใหม่` first. Whenever the user answers (this round or the next), the lead edits the existing row per the table. If you can ask with a choice tool before sending the answer, you can record the real value straight away.
 
-   Anything new must get `รับ` before it is created: a new playbook → [`playbook-template`](playbook-template.md) · a new skill or agent → the plugin's skill-writing playbook (if any), otherwise copy the structure from an existing skill or agent in the same branch · a user rule → 1 line in `~/.claude/superuser-style.md`, which works from every project.
-5. **Edit the real files.** The user says "รวมบทเรียน" or "reflect" → playbook [`learn-from-session`](playbook-learn-from-session.md). If the user does not say so, the notes wait, and nobody edits a skill.
+   Anything new must get `รับ` before it is created: a new playbook → [`playbook-template`](../../../playbooks/playbook-template.md) · a new skill or agent → the plugin's skill-writing playbook (if any), otherwise copy the structure from an existing skill or agent in the same branch · a user rule → 1 line in `~/.claude/superuser-style.md`, which works from every project.
+5. **Edit the real files.** The user says "รวมบทเรียน" or "reflect" → playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md). If the user does not say so, the notes wait, and nobody edits a skill.
 
 ## The machine's central queue — `~/.claude/superuser/IMPROVEMENTS.md`
 
@@ -740,665 +696,11 @@ The column template and the values used in each field live in one place, the [qu
 - **Lessons live at the point of use.** The queue is only a holding place. A merged lesson must end up in a skill, a checker, or a playbook that gets opened during the work, not in a list someone must go and search.
 
 
-## reference: playbook-bills.md
-
-# playbook · bills — read bills and track monthly costs
-
-Use when: the electricity or water bill went up · the user wants to track household costs every month · setting up automatic payment
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/life-admin.md`](../../life-principles/references/life-admin.md)
-Main skills: `home-upkeep` part `household-money` (`references/household-bills.md`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the real bill the user sent. Copy the units, amount, Ft charge, and due date into the tracking table · ใคร: `home-manager` ตัวใหม่
-2. Compare with the 3 months before. If the bill rose by more than 20%, look for the cause per `home-upkeep` part `household-money` (new rate · number of days in the cycle · new appliance · leak) · ใคร: `home-manager` ตัวใหม่
-3. Check the current rate on the website of the local electricity or water authority · ใคร: `home-manager` ตัวใหม่
-4. Summarize the possible causes from most to least likely, and what the user can check at home · ใคร: `home-manager` ตัวใหม่
-5. Set a reminder for the due date of every bill (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set against the real bills and the official websites
-
-## Done when
-
-The bill table matches the real bills, and the explanation of why the bill rose is something that can be checked
-
-
-## reference: playbook-care-setup.md
-
-# playbook · care-setup — set up care for an older adult, a child, or a pet
-
-Use when: starting to care for an elderly parent · a child starts school or changes school · a new pet arrives
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/family-home.md`](../../life-principles/references/family-home.md) · [`references/health-care.md`](../../life-principles/references/health-care.md)
-Main skills: `family-care` (`references/elder-care.md` · `references/kids-school.md` · `references/pet-care.md` · `references/law-and-vaccines.md`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle files [`references/family-home.md`](../../life-principles/references/family-home.md) · [`references/health-care.md`](../../life-principles/references/health-care.md) first. List the related entitlements (elderly living allowance · medical coverage · child subsidy · tax deductions). Check them against official agency websites, with the documents needed and the filing steps · ใคร: `family-planner` ตัวใหม่
-2. Make a personal record: the older adult's doctor appointments and medicines · the school term calendar · the pet's vaccine history. For elder care, add a home fall-prevention checklist and a handover note for caregivers · ใคร: `family-planner` ตัวใหม่
-3. Make an `.ics` reminder file for every due date, for the user to import into their own calendar · ใคร: `family-planner` ตัวใหม่
-4. Check the whole set (entitlements · medicines · appointments · dates in the `.ics` file) against official websites and the real documents (judge the result by [`references/family-home.md`](../../life-principles/references/family-home.md) · [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: `reviewer` ตัวใหม่
-   If it fails, a fresh `family-planner` fixes it and a fresh `reviewer` checks again (at most 5 rounds)
-
-## Done when
-
-The personal record and the entitlement list are checked against official sources, with all reminders set
-
-
-## reference: playbook-checkup-cycle.md
-
-# playbook · checkup-cycle — the yearly health checkup
-
-Use when: planning the yearly health checkup · comparing hospital packages · recording results across several years
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/health-care.md`](../../life-principles/references/health-care.md)
-Main skills: `health-admin` (`references/annual-checkup.md` · `references/results-tracker.md`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/health-care.md`](../../life-principles/references/health-care.md) first. Note the age range and sex of the person being checked, and the entitlements they have (Social Security · Gold Card (universal coverage) · company benefits) · ใคร: หัวหน้าทีม
-2. Make the checkup list for the age range from `health-admin`, and check it against official agency websites to see which items are free under the entitlement · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks against the official websites
-3. Compare the package the user sent with the items that are already free, and say what extra the user could pay for · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks before it reaches the user
-4. Prepare the checkup-day checklist: fasting · documents · questions · ใคร: `health-organizer` ตัวใหม่
-5. After the checkup, copy the values from the result sheet into the multi-year tracking table **exactly, with no interpretation**. For a value the lab flags as abnormal, write it down as a question for the doctor (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: `health-organizer` ตัวใหม่ copies the values · `reviewer` ตัวใหม่ checks against the result sheet, and checks the checkup-day checklist from step 4, before it reaches the user
-
-## Done when
-
-The checkup plan follows the user's entitlements and is checked against official sources, and the results table is copied exactly from the result sheet (once there is a result sheet)
-
-
-## reference: playbook-decide-and-goals.md
-
-# playbook · decide-and-goals — big decisions and goals
-
-Use when: making a big decision (job · condo · car · moving house · a large investment) · setting quarterly or new-year goals · building or dropping a habit
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/planning.md`](../../life-principles/references/planning.md)
-Main skills: `goals-and-decisions` (`references/entry-template.md` · `references/goal-and-habit.md`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/planning.md`](../../life-principles/references/planning.md) first. For a decision, record it per `goals-and-decisions`: options, reasons, expected result, confidence, review date · ใคร: หัวหน้าทีม
-2. For goals, set at most 3 measurable goals and design the habit with the 2-minute rule, per `goals-and-decisions` · ใคร: `life-admin` ตัวใหม่
-3. Set a reminder for the review date · ใคร: `life-admin` ตัวใหม่
-4. Check that every goal can be measured by a number or by yes/no, and that the decision record was written before the result was known (judge the result by [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-A decision record or goal plan with a review date
-
-
-## reference: playbook-digital-safety.md
-
-# playbook · digital-safety — digital safety for the family
-
-Use when: setting up or checking passwords, 2FA, and passkeys · moving LINE to a new phone · suspecting a hack or a scam
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/life-admin.md`](../../life-principles/references/life-admin.md)
-Main skills: `digital-hygiene` (`references/scams-and-takeover.md` · `references/line-and-phone.md`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. If the user is being hacked or tricked into transferring money right now, do the first-hour steps in `digital-hygiene` before anything else · ใคร: หัวหน้าทีม (talk to the user at once)
-2. List each person's important accounts: email, bank, LINE, social media. Ask about their status (password manager · 2FA or passkey · photo backup) once, at the start of the work. If the user does not know, write `(รอยืนยัน)` (awaiting confirmation) · ใคร: หัวหน้าทีม
-3. Make a status table for password manager · 2FA or passkey · photo backup, from the answers the user gave at the start (if unknown, `(รอยืนยัน)`) · ใคร: `life-admin` ตัวใหม่
-4. Write click-by-click steps for the user to do themselves, starting with the riskiest account · ใคร: `life-admin` ตัวใหม่ (the user follows the steps themselves)
-5. Draft a scam warning message for the family (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set before it reaches the user
-
-## Done when
-
-The account status table and the click-by-click steps are ready, and the user is the one who clicks
-
-
-## reference: playbook-doctor-visit.md
-
-# playbook · doctor-visit — prepare for a doctor visit and summarize afterward
-
-Use when: before an appointment with a doctor or hospital · after the visit, when the user wants to write down what they heard · several medicines and no medicine table yet → run playbook `medication-routine` first; step 2 here then uses its table
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/health-care.md`](../../life-principles/references/health-care.md)
-Main skills: `health-admin` (`references/doctor-visit-prep.md` · `references/question-bank.md`) · older adult: `family-care` (`references/elder-care.md`, health-care rights at public hospitals)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/health-care.md`](../../life-principles/references/health-care.md) first. Put the symptoms in a timeline from the user's own words: when it started, what it is like, what makes it better or worse. Do not interpret. A follow-up visit with no new symptom: write "no new symptom" and list changes since the last visit instead · ใคร: หัวหน้าทีม
-2. List the medicines in use and the drug allergy history from the real labels · ใคร: `health-organizer` ตัวใหม่
-3. Write the 3 most important questions from `references/question-bank.md` (the doctor often has time for only 3); for an older adult on several medicines, ask the doctor to review whether every medicine is still needed and whether any raises the risk of falling (asked, never decided by us) · ใคร: `health-organizer` ตัวใหม่
-4. Combine everything into a 1-page card the user can carry, with who comes along to take notes, and the appointment slip, referral letter and health-care rights card to bring · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks before it reaches the user against `health-care.md` principles 1, 2 and 5 (few questions · timeline · current medicine list · note-taker · older-adult risks), with no diagnosis wording
-5. After the visit, write down what the doctor said, the medicines prescribed, and the next appointment, as the user tells it, then update the medicine table from playbook `medication-routine` (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: หัวหน้าทีม writes it down from the user · `health-organizer` ตัวใหม่ updates the medicine table · `reviewer` ตัวใหม่ checks the medicine table against what the doctor prescribed
-
-## Done when
-
-The 1-page card is ready to carry, and the after-visit note (if any) contains no diagnosis wording
-
-
-## reference: playbook-documents.md
-
-# playbook · documents — register of important documents
-
-Use when: start of the year · documents expire without anyone noticing · documents cannot be found
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/life-admin.md`](../../life-principles/references/life-admin.md) · [`references/family-legal.md`](../../life-principles/references/family-legal.md)
-Main skills: `family-legal` (`references/important-docs.md` · `references/registry-template.md`) · `personal-kb` · agent `doc-caretaker`
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle files [`references/life-admin.md`](../../life-principles/references/life-admin.md) · [`references/family-legal.md`](../../life-principles/references/family-legal.md) first. List the documents by the categories in `family-legal`: ID cards, passports, house, car, insurance, contracts, education · ใคร: `doc-caretaker` ตัวใหม่
-2. Each row says where the document is kept (original · scan), when it expires, and where to renew it. **Do not write full ID or account numbers** · ใคร: `doc-caretaker` ตัวใหม่
-3. Name the scan files so they can be found, per `family-legal` (format `YYYY-MM-DD_ผู้ถือ_รายการ.ext`, that is, date_holder_item) · ใคร: `doc-caretaker` ตัวใหม่
-4. Set reminders before expiry, at the lead time each document needs (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md) · [`references/family-legal.md`](../../life-principles/references/family-legal.md)) · ใคร: `doc-caretaker` ตัวใหม่ then `reviewer` ตัวใหม่ checks the expiry dates and storage places against the register
-
-## Done when
-
-The register covers every category, every row has a storage place and an expiry date, and all reminders are set
-
-
-## reference: playbook-family-week.md
-
-# playbook · family-week — plan the family's week
-
-Use when: planning next week's meals, shopping list, school tasks, appointments for older adults, and pet care
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/family-home.md`](../../life-principles/references/family-home.md)
-Main skills: `family-care` part `family-week` (`parts/family-week/references/weekly-plan-template.md` · `parts/family-week/references/meal-plan-grocery.md`) for the menu and schedule · `family-care` (`references/kids-school.md` · `references/elder-care.md` · `references/pet-care.md`) for school, older-adult and pet tasks · agent `family-planner`
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/family-home.md`](../../life-principles/references/family-home.md) first. Collect the week's information: family members, budget per head, appointments, school tasks, medicines, pet vaccines that are almost due · ใคร: หัวหน้าทีม
-2. Plan the menu and shopping list per `family-care` (`parts/family-week/references/meal-plan-grocery.md`) within the budget, and think about the food that children and older adults need · ใคร: `family-planner` ตัวใหม่
-3. Put the school tasks, appointments for older adults, medicines, and pet tasks into the same schedule per `family-care` · ใคร: `family-planner` ตัวใหม่
-4. Check that every task has a day, a time, and a person responsible, and that the total of the shopping list stays within the budget (judge the result by [`references/family-home.md`](../../life-principles/references/family-home.md)) · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-One weekly schedule that can be sent to the family group
-
-
-## reference: playbook-habit-tracking.md
-
-# playbook · habit-tracking — start exercising or log sleep
-
-Use when: the user wants to start exercising · sleeps badly or feels tired despite enough sleep · is going to see a doctor about sleep
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md)
-Main skills: `health-admin` (`references/exercise-plan.md`) · `goals-and-decisions` (`references/goal-and-habit.md`) for the habit design
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle files [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md) first. Check the screening questions in `health-admin` before starting to exercise. If the user answers "yes" to any of them, they should see a doctor first · ใคร: หัวหน้าทีม
-2. Set a review point after 2 weeks, based on the real log and not on feelings, and design the habit per `goals-and-decisions` · ใคร: หัวหน้าทีม
-3. For exercise, make a starter plan per `health-admin` (`references/exercise-plan.md`) that follows the World Health Organization physical activity guidelines, then increase slowly · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks before it reaches the user
-4. For sleep, use a 2-week sleep diary and the sleep hygiene checklist from `health-admin` (`references/sleep-log.md`) (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md) · [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: `health-organizer` ตัวใหม่ · `reviewer` ตัวใหม่ checks before it reaches the user
-
-## Done when
-
-The plan or diary is ready to use, and the review date is set
-
-
-## reference: playbook-interview.md
-
-# playbook · interview — prepare for an interview
-
-Use when: an interview is scheduled · the user wants to practice · the user must answer hard HR questions (expected salary · why leaving · weaknesses)
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/career.md`](../../life-principles/references/career.md)
-Main skills: `job-search` (`references/interview-prep.md` · `references/question-bank.md`) · agent `interview-coach`
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/career.md`](../../life-principles/references/career.md) first. Collect the details: company, position, which round, who interviews, which language, date and time · ใคร: หัวหน้าทีม
-2. Research the company from official sources (company website · annual report · news from news outlets) and summarize 3 things the user should know · ใคร: `interview-coach` ตัวใหม่
-3. Build a bank of 6–8 STAR stories from real experience, tied to the job's must-haves · ใคร: `interview-coach` ตัวใหม่
-4. Prepare answers to the standard questions Thai HR asks and to the salary question, taking the expected figure from `job-search` (`references/salary-negotiation.md`) · ใคร: `interview-coach` ตัวใหม่
-5. Prepare a practice set of 10 questions, with a 1–5 scoring rubric · 1 fix point per question · a sample answer per question · ใคร: `interview-coach` ตัวใหม่
-6. Prepare 3 questions to ask back, and draft a thank-you email for after the interview (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `interview-coach` ตัวใหม่ then `reviewer` ตัวใหม่ checks the whole interview prep set before it reaches the user
-
-## Done when
-
-There is a 1-page interview prep card, a 10-question practice set with a scoring rubric, and a thank-you email draft ready to send. After handing over the work, the team lead offers to run a live practice with the user, one question at a time (an offer, not a condition for finishing)
-
-
-## reference: playbook-job-application.md
-
-# playbook · job-application — apply for one position with a complete set
-
-Use when: there is a job ad to apply to · "ช่วยสมัครงานนี้" · changing jobs with a clear target
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/career.md`](../../life-principles/references/career.md)
-Main skills: `job-search` (`references/resume-th-en.md` · `references/linkedin.md`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/career.md`](../../life-principles/references/career.md) first. Collect the raw material: current CV · job ad · LinkedIn link · the language the company uses. For any item that is missing, write `(รอยืนยัน)` (awaiting confirmation) and carry on · ใคร: หัวหน้าทีม
-2. Read the job ad and split it into 3 groups: must-haves · nice-to-haves · keywords the Applicant Tracking System (ATS) will search for. Write them as a short table in the reply · ใคร: `career-coach` ตัวใหม่
-3. Match the experience to each must-have, one by one. For a must-have with no evidence, put it in the "ช่องว่าง" (gap) column and do not invent anything · ใคร: `career-coach` ตัวใหม่
-4. Write the CV for this job with `job-search`. Every bullet needs an action + a result + a number, and uses the language of the reader (Thai · English · both) · ใคร: `career-coach` ตัวใหม่
-5. Adjust the LinkedIn headline and About section to match the CV with `job-search` (`references/linkedin.md`). Positions and dates must not conflict · ใคร: `career-coach` ตัวใหม่
-6. Draft a short application message or cover letter that speaks to 2–3 must-haves with evidence · ใคร: `career-coach` ตัวใหม่
-7. Check that every keyword from step 2 appears in the CV, that dates and positions match in every document, and that the ATS can read the file (no tables, text boxes, or images in place of text) (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
-8. If the user wants, prepare for the first-round interview with the playbook `interview`. Submitting the application sits under "รออนุมัติ" (awaiting approval) · ใคร: หัวหน้าทีม (submit: the user)
-
-## Done when
-
-The CV · application message · LinkedIn match, pass the 3 criteria (section 4 of superuser), and are drafted ready for the user to submit themselves
-
-
-## reference: playbook-learn-from-session.md
-
-# playbook · learn-from-session — make the team better every round
-
-Use when: the user says "รวมบทเรียน" (merge the lessons) or "reflect", and only then. If the user corrects the team on the same issue for the second time, or `.claude/superuser/learn/` has more than 5 notes waiting, tell the user in the report that they should say "รวมบทเรียน", but do not start it yourself.
-Principle: making the same mistake several times means fixing the team's tools (skill · playbook · checks), not just telling an agent to be careful.
-This file is identical in every plugin. The original lives in plugin `superuser`.
-
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. **Gather**, in this order · ใคร: หัวหน้าทีม
-   - The central queue `~/.claude/superuser/IMPROVEMENTS.md` and `IMPROVEMENTS.md`: rows where "รวมแล้ว" (merged) = `ยัง` (not yet) and "ควรรวมไหม" (should merge?) ≠ `ไม่รวม` (do not merge), sorted by "ครั้ง" (times) high to low, then open the evidence under "ที่มา" (source). For a central-queue row (this column exists only in the central queue) that is merged and has reached its "ตรวจวันที่" (check date), look at the log and fill "ผลหลังรวม" (result after merge). It happened again 2 times → that row comes back as this round's job: make it a checker or roll the fix back.
-   - `.claude/superuser/learn/*.md` of the open projects: the "ควรปรับทีม" (team should change) table (older notes: "ควรปรับ skill"). Merge rows about the same issue into one row and count the times.
-2. **Classify**, ใคร: หัวหน้าทีม
-   - **Count the mistake types first.** Tag every row `ไม่ได้เปิด skill` (did not open the skill) · `เปิดแต่ไม่ทำตาม` (opened but did not follow) · `ไม่มีกฎ` (no rule) (definitions in the agent `learning-reviewer`), then count. Mostly `ไม่ได้เปิด` → this round's job is to fix how skills are signalled (`triggers.md` · `hooks/skill-router.json`), not to write more text in the skill.
-   - **A skill that has absorbed 3 merged lessons but mistakes did not drop.** Stop adding text. Propose one of: a checker, a paired example (before → after), or rolling the fix back.
-   - **A repeated mistake** (found 2 or more times · `correction: true` in the log for the same issue): make it a checker, do not write more warnings (`learn-loop/repeated-mistakes-to-checks` if present, otherwise a check script or an item in the pre-send checklist).
-   - **A method that worked, or a skill that says something wrong:** fix the paragraph in SKILL.md (`learn-loop/session-lessons-to-skills` if present).
-   - **A playbook assembled on the spot and reused 2 or more times:** propose it as a permanent playbook per [`playbook-template`](playbook-template.md).
-   - **Fixing an agent or playbook:** fix the matching paragraph · a playbook must still pass `validate-marketplace.mjs`.
-   - **A user rule:** 1 line in `~/.claude/superuser-style.md`, which works from every project.
-   - **Cut:** delete lines a checker already catches, or that duplicate another file.
-   - **A new skill or agent:** only for rows the user has `รับ` (accepted) and that cannot be fixed by changing the existing one · a new agent needs a reason about context, tools, or model, otherwise make it a skill.
-3. **Drop one-off events.** Once is not yet a lesson · ใคร: หัวหน้าทีม
-4. **Every lesson must end as a concrete fix:** a checker · a script · a corrected paragraph. If the existing thing can be fixed, do not create a new one. If a new item contradicts an old one, fix the old one, do not append · ใคร: หัวหน้าทีม
-5. **Propose to the user.** A table: type · where · old → new · evidence · times · expected · check date. Ask them to answer item by item `รับ` (accept) · `ไม่รับ` (decline) · `ไว้ทีหลัง` (later). Items not yet `รับ` go under "รออนุมัติ" and the files are not edited yet · ใคร: หัวหน้าทีม
-6. **Fix only items that are `รับ`** (answered, or `ควรรวม` (should merge) in the queue), one paragraph at a time, never rewriting the whole file. A new checker must be run against the original event to show that it **fails before the fix and passes after**, then keep that event as a test case (a self-test or the script's test). Shared things are fixed in plugin `superuser`, then run `node scripts/sync/sync-superuser.mjs` and `validate-marketplace.mjs` (single-plugin install: propose old → new for the user to fix in the SQT-Marketplace repo) · ใคร: หัวหน้าทีม fixes · `reviewer` ตัวใหม่ checks against the evidence
-7. **Close the list.** Move handled notes to `.claude/superuser/learn/done/`, then in `IMPROVEMENTS.md` and the central queue set the "ควรรวมไหม" field to `ควรรวม` or `ไม่รวม (<reason>)` and the "รวมแล้ว" field to `แล้ว <date> (<file>)` (done <date> (<file>)), only for rows where files were really fixed · ใคร: หัวหน้าทีม
-
-## Done when
-
-Every lesson can point to the file it went into · a repeated mistake has a checker proven to catch the real case · the "ควรรวมไหม" and "รวมแล้ว" fields in the central queue match what was actually done
-
-
-## reference: playbook-learning.md
-
-# playbook · learning — learn, prepare, read or follow tech news
-
-Use when: one of five variants. **learning-path** (learn a language, framework or concept well enough to use it for real) · **cert-prep** (AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification) · **paper-to-practice** (understand a paper · RFC · long article well enough to use it) · **side-project** (a practice or portfolio project · too many ideas or none) · **tech-radar** (news of the libraries and tools in use · "what changed this week")
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/learning.md`](../../life-principles/references/learning.md) for learning-path · cert-prep · paper-to-practice · [`references/tech-growth.md`](../../life-principles/references/tech-growth.md) for side-project · tech-radar
-Main skills: `learning-path` (`references/path-template.md` · `references/cert-prep.md` · `references/paper-to-practice.md`) · `learning-path` part `tech-growth` (`references/side-project-picker.md` · `references/idea-bank.md` · `references/tech-radar.md` · `references/radar-templates.md`) · `thesis-writing` (`references/literature-matrix.md`) when the paper is for a thesis
-
-## ขั้นตอน (Steps — copy into the todo as written; pick the bullet of the variant in use, skip the rest)
-
-1. Open the principle file of the variant first, then gather the input · ใคร: หัวหน้าทีม for learning-path and tech-radar · `tech-mentor` ตัวใหม่ for cert-prep, paper-to-practice and side-project
-   - learning-path: find from the information at hand what the user already knows · which real project it can tie to · how much time per week. Put `(รอยืนยัน)` (pending confirmation) on anything unknown. Do not guess values.
-   - cert-prep: pull the current official exam guide — topics, weights, format, time — then check that the exam code is still in use.
-   - paper-to-practice: read the abstract · main proposal · experiment results, then write the main idea in plain language in 3 sentences.
-   - side-project: collect ideas from the user or the idea bank, then score them under `learning-path` part `tech-growth` — learning value · can be finished in 2 weekends · really usable.
-   - tech-radar: read the tracked items from the user's radar file. If there is no file yet, build it from the dependencies of the user's project.
-2. Narrow it down to what the work needs · ใคร: หัวหน้าทีม for cert-prep and side-project · `tech-mentor` ตัวใหม่ for the rest
-   - learning-path: break it into small milestones under `learning-path`. Each step must produce something that runs and ties to the real project.
-   - cert-prep: build a gap map — topics the user already knows, does not know yet, and needs a lab for.
-   - paper-to-practice: if there is a hard term or sentence, use `learning-path`. When reading an RFC, watch the difference between MUST · SHOULD · MAY.
-   - side-project: pick the one the user named at the start. If none, pick the highest score and mark it `(รอยืนยัน)`. Cut the scope down to the part that can be finished.
-   - tech-radar: read the official release notes and changelog of each item, from the last round to today. Keep only what affects the user's work — breaking changes · vulnerabilities · features that directly help the work.
-3. Make the plan or the material · ใคร: `tech-mentor` ตัวใหม่
-   - learning-path: give every milestone an official learning source (the maker's documentation) and a checkpoint for whether to go on or stop.
-   - cert-prep: make a weekly plan up to the exam date, based on the time the user has.
-   - paper-to-practice: write the smallest sample code that shows the main idea, using the standard library first.
-   - side-project: write a "done" definition with 3–5 checkable points.
-   - tech-radar: write the radar report from the template — what changed · why it matters · what to do next · what can be skipped.
-4. Build and run the first piece · ใคร: `tech-mentor` ตัวใหม่
-   - learning-path: build the first milestone as a worked example — code that really runs, with its output.
-   - cert-prep: set up practice-exam rounds — take it → review wrong answers → go back and revise that topic, and record the score every round.
-   - paper-to-practice: run it for real, and try 1 case where the idea does not work, to see its limits.
-   - side-project: set up the minimum project skeleton that runs. Pass any larger code work on to `/software-development:superuser`.
-   - tech-radar: no build step. Go straight to step 6.
-5. Write the closing note (paper-to-practice only; other variants skip this step) · ใคร: `tech-mentor` ตัวใหม่
-   - paper-to-practice: write a short note using the `learning-path` paper-to-practice template — when to use it, when not to.
-6. Check the result against the principle file of the variant · ใคร: `reviewer` ตัวใหม่
-   - learning-path: every milestone has a verifiable outcome and the total time does not exceed what the user has.
-   - cert-prep: every topic in the exam guide is in the plan and study time is split by exam weight.
-   - paper-to-practice: rerun the sample code and its failing case, and check the note against the real run.
-   - side-project: run the real skeleton and check that every point of the "done" definition can be measured.
-   - tech-radar: every item has an official link and a version number.
-
-## Done when
-
-| variant | done when |
-|---|---|
-| learning-path | The plan is in steps that fit the time, and the first milestone really runs. |
-| cert-prep | The plan covers every topic in the official exam guide, and a practice-exam score table is ready to use. |
-| paper-to-practice | The sample code runs and passes with its output, and there is a 1-page note. |
-| side-project | There is 1 project with a clear "done" definition, and the minimum skeleton runs. |
-| tech-radar | A radar report where every item has an official link, and the radar file is updated with this round's date. |
-
-
-## reference: playbook-maintenance.md
-
-# playbook · maintenance — year-round home care plan and comparing contractor quotes
-
-Use when: the user wants a seasonal home maintenance schedule · is about to hire a contractor and must compare prices
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/life-admin.md`](../../life-principles/references/life-admin.md)
-Main skills: `home-upkeep` (`references/maintenance-calendar.md`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Survey the house from what the user tells you: how many air conditioners, the water pump, the roof, the age of the house · ใคร: หัวหน้าทีม
-2. Make a 12-month calendar by season (hot, rainy, cool) from `home-upkeep` · ใคร: `home-manager` ตัวใหม่
-3. Compare the contractor quotes: is the scope of work the same, the materials, the warranty, the deposit terms · ใคร: `home-manager` ตัวใหม่
-4. List the questions to ask the contractor before paying a deposit · ใคร: `home-manager` ตัวใหม่
-5. Check that every task in the calendar has a month and a person responsible, and that the numbers in the table match the quotes (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The 12-month calendar and the price comparison table (if any), copied exactly from the documents
-
-
-## reference: playbook-medication-routine.md
-
-# playbook · medication-routine — medicine schedule and refill reminders
-
-Use when: the user or someone at home takes several prescribed medicines · forgets doses · runs out of medicine often
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/health-care.md`](../../life-principles/references/health-care.md)
-Main skills: `health-admin` (`references/medication-schedule.md`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/health-care.md`](../../life-principles/references/health-care.md) first. Copy the drug name, dose, time, and before or after meals from the label exactly, one drug at a time. If anything is missing, write `[ถามเภสัชกร]` (ask the pharmacist) · ใคร: `health-organizer` ตัวใหม่
-2. Arrange them in a daily table by meal · ใคร: `health-organizer` ตัวใหม่
-3. Calculate the date each medicine will run out from the amount left, then set a reminder 7 days before · ใคร: `health-organizer` ตัวใหม่
-4. Make a drug allergy list and a medicine list to carry to the doctor, each with a "last updated" date and what each medicine is for; give a copy to every carer · ใคร: `health-organizer` ตัวใหม่
-5. Check that every row matches the label, the lists carry a last-updated date and reached every carer, that there is no dosing advice, and flag only duplicates with the same name and dose (do not judge drug interactions) (judge the result by [`references/health-care.md`](../../life-principles/references/health-care.md)) · ใคร: `reviewer` ตัวใหม่
-6. Confirm what was found yourself, then put the whole medicine list in as 1 question for the pharmacist to check whether any drugs interact, and include the duplicates in the report · ใคร: หัวหน้าทีม
-
-## Done when
-
-A table where every row matches the label, with all refill reminders set
-
-
-## reference: playbook-offer-negotiation.md
-
-# playbook · offer-negotiation — compare offers and negotiate salary
-
-Use when: the user got a job offer · has 2 offers to choose from · is asking for a raise · got a counter-offer
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/career.md`](../../life-principles/references/career.md)
-Main skills: `job-search` (`references/salary-negotiation.md`) · for tax (if plugin `trading-finance` is installed) use `trading-finance:income-tax-th`; if it is not, use general knowledge with `(รอยืนยัน)` (awaiting confirmation)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/career.md`](../../life-principles/references/career.md) first. Collect the figures from real documents: offer letter · payslip · benefits. If a figure is missing, write `(รอยืนยัน)` · ใคร: หัวหน้าทีม
-2. Convert every offer to total yearly income in one table: base × 12 · bonus · provident fund contribution · insurance · travel allowance · ใคร: `career-coach` ตัวใหม่
-3. Find market data for the position from named sources with a year. If you get fewer than 3 sources, add the `จากแหล่ง` label, lower the confidence, and append `(รอยืนยัน)` · ใคร: `career-coach` ตัวใหม่
-4. Set the target figure, the lowest acceptable figure, and the reasons the user can cite · ใคร: `career-coach` ตัวใหม่ drafts (any figure the user did not give gets `(รอยืนยัน)` · sending the real figure sits under "รออนุมัติ" (awaiting approval))
-5. Draft what to say or write, in Thai and English: thanks · the figure asked for · the reason · what is flexible · ใคร: `career-coach` ตัวใหม่
-6. Check by recalculating every cell with a formula, and make sure no sentence misstates the current salary (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-There is a yearly total income table that has been recalculated, and a negotiation message ready to send. Accepting or declining the offer sits under "รออนุมัติ"
-
-
-## reference: playbook-profile-refresh.md
-
-# playbook · profile-refresh — refresh the CV and LinkedIn as a set
-
-Use when: the user has no target job yet but wants to be ready · the CV is several years old · changing career track
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/career.md`](../../life-principles/references/career.md)
-Main skills: `job-search` (`references/resume-th-en.md` · `references/linkedin.md`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/career.md`](../../life-principles/references/career.md) first. Read the current CV and profile. List the positions, dates, and achievements, and note where the information conflicts · ใคร: `career-coach` ตัวใหม่
-2. Set 1–2 target tracks, then find the keywords recruiters use from at least 5 real job ads · ใคร: `career-coach` ตัวใหม่ (take the tracks from the answer given at the start; if there is none, pick the track that best fits the history and tag it `(รอยืนยัน)` (awaiting confirmation))
-3. Write a master CV that includes everything, then make a short version for each track · ใคร: `career-coach` ตัวใหม่
-4. Adjust LinkedIn (headline · About · Featured · skills) to match the master CV · ใคร: `career-coach` ตัวใหม่
-5. Check that dates and positions match everywhere, and that there is no personal data that should not be included (age · religion · ID number) unless the user asks for it (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The master CV, the per-track versions, and the LinkedIn draft match in every document
-
-
-## reference: playbook-promotion-case.md
-
-# playbook · promotion-case — self-review and asking for a promotion
-
-Use when: the mid-year or year-end performance review · the user wants to ask for a promotion or a raise · starting to log achievements
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/career.md`](../../life-principles/references/career.md)
-Main skills: `job-search` part `career-growth` (`references/performance-self-review.md`) · `job-search` for the criteria of the next position
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/career.md`](../../life-principles/references/career.md) first. Collect achievements from real material: praise emails · reports · system figures · this year's KPI targets · ใคร: หัวหน้าทีม
-2. Write each achievement as its effect on the business (money · time · risk · customers), with numbers · ใคร: `career-coach` ตัวใหม่
-3. Compare with the criteria of the next position. Separate the criteria already met, with evidence, from the ones still missing · ใคร: `career-coach` ตัวใหม่
-4. Draft the self-review on the company's form, and draft a 3-minute talk for the manager · ใคร: `career-coach` ตัวใหม่
-5. Check that every claim points to evidence, and that there are no figures the user did not provide (judge the result by [`references/career.md`](../../life-principles/references/career.md)) · ใคร: `reviewer` ตัวใหม่
-
-## Done when
-
-The self-review and the talk are ready to use, and every claim has evidence
-
-
-## reference: playbook-review.md
-
-# playbook · review — check everyday work before it goes out
-
-Use when: checking work before it is sent or really used · "can you look for anything I missed" · the user did it themselves and wants it checked.
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · the file for the kind of piece reviewed, such as [`references/life-admin.md`](../../life-principles/references/life-admin.md) or [`references/career.md`](../../life-principles/references/career.md)
-Result: a verdict with a list of confirmed problems. The verdict is judged against the principle file for that kind of piece. **Does not fix anything automatically**, and it is read-only work that does not create `CONTEXT.md`.
-Main skill: `weekly-review` · `meeting` · `family-legal` · `home-upkeep` part `household-money` · `health-admin` · `job-search` · `learning-path`
-
-## ขั้นตอน (Steps — copy into the todo as written)
-
-1. Open the principle file for the kind of piece first (see Main principles). Set the scope — the piece to check, and the source documents to compare it with (email · calendar · meeting notes · documents) · ใคร: หัวหน้าทีม
-<!-- superuser:begin review-steps -->
-2. Prepare the review package per [`review-lenses`](review-lenses.md) item 1: the intent of the work in 1 paragraph (who uses it, for what; if unsure, choose the interpretation with the least impact and do not stop to ask) · the diff as a file · the spec's conditions quoted exactly · the `head:` id · the author's reasoning kept separate in `author-notes.md`, with no opinion on pass or fail put in the prompt · ใคร: หัวหน้าทีม
-3. Choose lenses by the kind of work from [`review-lenses`](review-lenses.md) item 2 (every job has `spec` and `quality`), then follow the checklist of this playbook's main skill (none → a related skill) · ใคร: หัวหน้าทีม
-4. Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker "do not edit the work (you may write your own report in `_to_delete/`)" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)
-5. Confirm (ยืนยัน) item by item. Each finding goes to 1 confirmer per finding, who does not know who found it. The default is `FALSE_POSITIVE`; it becomes `ยืนยัน` (confirmed) only with evidence and confidence of at least 80, per item 3 of `review-lenses` · ใคร: `reviewer` ตัวใหม่ (read-only)
-6. Split into 3 groups: สูง · กลาง · ต่ำ (high · medium · low, as defined in `reviewer`). Items that cannot be confirmed get `ยังไม่ได้ตรวจ`. Record every item you dismiss in `ledger.md` with a reason from the list (`false_positive` · `intentional` · `deferred` · `rejected` · `มีมาก่อน` (pre-existing)), then read the file back and count so it matches the number dismissed. Round 2 and later: compare the previous round's items with the diff to see they were really fixed · ใคร: หัวหน้าทีม
-7. Check freshness before reporting. Compare `head:` in the package with the real current state. Mismatch, or a checker still running, failed, or had its result cut → report that the result is stale or incomplete and do not count it as clean · ใคร: หัวหน้าทีม
-8. Report: a 1-line verdict (`ส่งได้` (ready to deliver) · `ส่งได้หลังแก้` (deliver after fixes) · `ยังไม่ควรส่ง` (not yet ready to deliver)), then the list and a work summary per `superuser` section 7 · ใคร: หัวหน้าทีม
-
-## Done when
-
-Every item in the report points to a spot in the work and has passed confirmation
-<!-- superuser:end review-steps -->
-
-
-## reference: playbook-subscriptions.md
-
-# playbook · subscriptions — cut subscriptions the user does not use
-
-Use when: the user wants to find and cancel monthly charges · a free trial is about to end
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/life-admin.md`](../../life-principles/references/life-admin.md)
-Main skills: `home-upkeep` part `household-money` (`references/subscription-audit.md` · `references/cancel-steps.md`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the bank or card statement the user sent, and find the monthly repeat charges using the patterns in `home-upkeep` part `household-money` · ใคร: `life-admin` ตัวใหม่
-2. Make a table of the cost per use · ใคร: `life-admin` ตัวใหม่
-3. Decide on each item: cancel · downgrade · switch to a different month · keep, with the reason · ใคร: `life-admin` ตัวใหม่ proposes (the user decides under "รออนุมัติ" (awaiting approval))
-4. Write click-by-click cancellation steps for each service. The real act of cancelling sits under "รออนุมัติ" · ใคร: `life-admin` ตัวใหม่
-5. Set a reminder before each free trial ends (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks the amounts and steps against the statement
-
-## Done when
-
-A table of all items with the verdicts, and the cancellation steps ready to follow
-
-
-## reference: playbook-teach-a-course.md
-
-# playbook · teach-a-course — design and run a course you will teach
-
-Use when: the user will teach a workshop · in-company training · online course · tutoring a teammate · "ช่วยออกแบบหลักสูตร" · "ต้องไปสอน"
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/teaching.md`](../../life-principles/references/teaching.md)
-Main skills: `course-builder` (`references/git-one-day-example.md` · `references/materials-feedback-online-copyright.md`) · `slide-deck` in software-development (if installed) · agent `tech-mentor`
-
-## ขั้นตอน (Steps — copy into the todo as written)
-
-1. Open the principle file [`references/teaching.md`](../../life-principles/references/teaching.md) first. Ask the organizer's 6 questions in one go per `course-builder` section 1 and write `course/brief.md`; anything unknown gets `(รอยืนยัน)` · ใคร: หัวหน้าทีม
-2. Write the learning outcomes with visible verbs per `course-builder` section 2, each with the exercise and the assessment that will show it · ใคร: `tech-mentor` ตัวใหม่
-3. Build the timed schedule per `course-builder` section 3; every session points to an outcome number, and hands-on time is written next to teaching time · ใคร: `tech-mentor` ตัวใหม่
-4. Write the exercises from guided to alone and the rubric with sample work per `course-builder` sections 4–5 · ใคร: `tech-mentor` ตัวใหม่
-5. Make the handouts and feedback form per `course-builder` sections 6–9; slides per `slide-deck` if software-development is installed, otherwise the handout alone · ใคร: `tech-mentor` ตัวใหม่
-6. Check the whole `course/` folder against [`references/teaching.md`](../../life-principles/references/teaching.md): every session ↔ outcome ↔ exercise ↔ assessment links up, the schedule fits the hours in the brief, materials are readable and their sources and licences are written · ใคร: `reviewer` ตัวใหม่
-7. Report: the folder, what is still `(รอยืนยัน)`, and the feedback form and post-teaching log to fill in after the session (`course-builder` → `references/materials-feedback-online-copyright.md` section 7) · ใคร: หัวหน้าทีม
-
-## Done when
-
-`course/` holds the brief, outcomes, schedule, exercises, rubric, materials, the feedback form and the post-teaching log template; every session points to an outcome with an exercise and an assessment, and the check against `teaching.md` passed.
-
-
-## reference: playbook-team-project.md
-
-# playbook · team-project — XL multi-day work with people and agents on the team
-
-Use when: big work that cannot finish in one session · several milestones · real people (teammates) take pieces and work alongside agents · "โปรเจกต์นี้ทำกับทีม" (this project is done with a team) · "งานเป็นเดือน" (month-long work)
-Result: `docs/BRIEF.md` + `docs/BUILD-PLAN.md` split into milestones and pieces · a `handoff/<id>.md` note for every piece · work that can be picked up across days without asking
-Main patterns: Planning → Multi-Agent → Reflection per milestone (`handoff/agent-patterns`)
-
-**3 roles, never swap them.** The **owner** (the user: decides what awaits approval, does not do middle steps) · the **teammate** (a person: takes a `handoff` note and works like a worker, and writes the handover note back the same way) · the **worker** (an agent: per `team-roles`). People and agents use the same work order; only the `to:` field differs, holding a person's name.
-
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. Understand: read the brief · what already exists in the project · constraints (budget · people · time) · fill gaps by research + vote, a missing fact → `(รอยืนยัน)` · ใคร: หัวหน้าทีม
-2. Choose a path: `brainstormer` ตัวใหม่ proposes 2–3 paths (a very important path uses MoA) → the lead picks 1 → write the brief per `brief-template` into `docs/BRIEF.md` · ใคร: `brainstormer` ตัวใหม่ → the lead
-3. Split into milestones: each milestone must end in something checkable that can be shown to the owner · record in the "สถานะล่าสุด" (latest status) table in `docs/BUILD-PLAN.md` per `superuser/status-report` · ใคร: หัวหน้าทีม
-4. Lay out the shared things + the work split table: outline · data shape · templates · shared conventions (language · naming · commit), done by the lead alone · a table `ชิ้น | ไฟล์ที่แตะ | ขนาด | ต้องรอชิ้นไหน | ใคร (คน/agent) · ระดับ` (piece | files touched | size | must wait for which piece | who (person/agent) · tier) makes clear which piece goes to which teammate · ใคร: หัวหน้าทีม
-5. Write a note for every piece: every XL piece must be a file `handoff/<id>.md` per the skill `handoff` (because it surely crosses sessions), not just a chat message · ใคร: หัวหน้าทีม
-6. Do the work: agent pieces are sent together in one message, by rank and graph width (`team-roles` "แบ่งงาน" (splitting the work) · more than 8 at once → `handoff/parallel-split-and-merge`) · for a person's piece, send the note's path to the teammate with a due date for the returned note · pieces that must wait on others go in the next round · ใคร: ลูกทีมตัวใหม่ (a worker) per piece · ผู้ร่วมทีม (the teammate) per the note
-7. Prove (พิสูจน์), per milestone: merge the milestone's pieces, then `reviewer` ตัวใหม่ checks the whole milestone in one go against the brief's "เสร็จเมื่อ" (done when) · risky work (money · law · health · sent to outsiders) uses `handoff/adversarial-review-panel` · fail → fix → recheck, up to the round ceiling in `team-roles` · ใคร: `reviewer` ตัวใหม่
-8. End-of-day sync: collect incoming handover notes (people and agents equal) · update BUILD-PLAN + "ความคืบหน้า" (progress) and "รับงานต่อ" (pick up the work) in `CONTEXT.md` per playbook `pickup-and-pause` · record decisions in `decision-desk/decision-log` · ใคร: หัวหน้าทีม
-9. Report to the owner: at the end of a milestone or week, with `superuser/status-report` · items that cost money or cannot be reversed go under "รออนุมัติ" without blocking other pieces · ใคร: หัวหน้าทีม
-
-## Done when
-
-Every milestone in the "สถานะล่าสุด" table is `เสร็จ` with check evidence, and a fresh person or bot can read the single file `CONTEXT.md` and pick up the work without asking
-
----
-
-Rules specific to XL work
-- **Check per milestone, not at the end of the job.** For month-long work checked only once at the end, finding the break point is too late to fix.
-- **A person's and an agent's pieces must not touch the same file.** The split table must state `files_allowed` with no overlap at all · shared files are written by the lead alone (`team-files`).
-- **People deliver slower than agents.** Design so a person's piece does not block an agent's piece (people take pieces needing judgement · agents take mechanical pieces) · a person's piece that is `ติด` or overdue → the lead proposes, under "รออนุมัติ", taking it over or sending it to a worker.
-- **Every day must end at a point where work can be picked up.** No day leaves work sitting purely in chat.
-
-
-## reference: playbook-template.md
-
-# playbook · <name> — <what it does, in at most 8 words>
-
-Use when: <the situation, or 2–3 phrases the user says>
-Result: <what the user gets · file format>
-Main principles: [`<principle skill>`](../../<principle skill>/SKILL.md) · <the `references/*.md` files to open first>
-Main skills: <the skills the steps call, with the `references/` file for each>
-Main patterns (optional): <Planning · ReAct · Reflection · Multi-Agent · MoA (Mixture-of-Agents) · Reranker used> (`handoff/agent-patterns`)
-
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. Understand: <what to read · what to compare against> · ใคร: หัวหน้าทีม
-2. Plan: <split into checkable pieces> · ใคร: หัวหน้าทีม (unclear brief: `brainstormer` ตัวใหม่)
-3. Do: <one piece at a time> · ใคร: `<branch agent>` ตัวใหม่ per piece (<model tier>)
-4. Prove (พิสูจน์): <what to check against the real thing, and with what> · ใคร: `reviewer` ตัวใหม่ (or the branch's specialist reviewer) · fail → fix → recheck
-5. Report: <what must be in the answer> · ใคร: หัวหน้าทีม
-
-## Done when
-
-<1–2 lines of checkable conditions>
-
----
-
-How to use this template
-- **Assemble on the spot during the work.** Write to this structure straight into the todo, no file needed, and say in the final report that it was assembled on the spot.
-- **Make it a permanent playbook.** When the same pattern is used 2 or more times and the user agrees, create `references/playbook-<name>.md` and add 1 row to the playbook table in section 2 of `superuser`.
-- Each step must be checkable. A step you cannot give a "done when" must be split smaller, and the total is at most 9 steps.
-- **Tie requirements to criteria before doing.** For work with many requirements, the planning step writes a table `ข้อกำหนด | อยู่ส่วนไหนของงาน | ตรวจด้วยอะไร` (requirement | where in the work | how to check). A requirement with no place or no way to check is the one that will slip · the prove step uses this table, row by row.
-- **Detail only the next 2–3 steps.** Further steps get only a heading · a step that breaks twice → split into sub-steps, do not retry the same way (the ADaPT idea — As-needed Decomposition and Planning: split the task when it fails).
-- **A step that cannot be undone locally** (migration · overwriting a file · deleting) → back up or dry-run first within the same step · a step that affects outsiders still goes to "รออนุมัติ" (awaiting approval) as before.
-- **Building something new.** The first doing step is a thin path that works end to end, 1 line from start to finish, then fill in part by part.
-- **A step handed to someone new ends with a stage card** `handoff/<task-id>/<NN>-<step>.md` (`handoff` section 4b) · the next step's brief points to that card only, not to the chat.
-- **Every step says `ใคร:` (who:)** at the end of the line: the lead · a real agent name in backticks (or `general-purpose` · `Explore` · `Plan`) · a fresh agent every step, except holding something hard to transfer, "the same one (holding …)" · the user is not the one doing a middle step (ask together at the start, or "รออนุมัติ").
-- **The check step sits after the last doing step.** A fresh `reviewer` (or a specialist reviewer such as `design-critic` · `qa-tester`) · the lead confirms every finding itself · the user choosing a path does not count as a check · `validate-marketplace.mjs` checks all of this.
-
-
-## reference: playbook-unattended-run.md
-
-# playbook · unattended-run — long jobs the user will not watch
-
-Use when: "finish it, I will check back later" · "don't ask" · multi-step work the user will review all at once — for example registering all the household documents · triaging a month of past inbox.
-This is a wrapper, not a replacement for the job's playbook. It controls carrying on to the end, while each piece inside still picks a playbook by its kind of work.
-Main skill: the "การตัดสินใจ" (decisions) and "รับงานต่อ" (pick up the work) tables in `CONTEXT.md` · sections 6 and 7 of `superuser`
-`ลูกทีมต่อชิ้น` (workers per piece): the branch agent for the piece's role (`life-admin` · `doc-caretaker` · `meeting-prep` · `home-manager` · `family-planner` · `health-organizer` · `career-coach` · `interview-coach`), a fresh one · learning work uses a fresh `tech-mentor`
-`ผู้ตรวจต่อชิ้น` (checker per piece): a fresh `reviewer`
-`รออนุมัติที่เจอบ่อย` (common items awaiting approval): sending email · cancelling a service · deleting a lot of email · registering for an exam · buying a course · pushing to a public repo
-
-<!-- superuser:begin unattended-steps -->
-## ขั้นตอน — Steps (copy into the todo exactly)
-
-Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
-
-1. Write a checkable end condition: which file must exist · which table must be complete · which draft must be ready to send · running with `claude -p` → always add `--max-budget-usd <budget>` (budget unknown → ask in the single set of questions at the start). Hitting the ceiling = `ติด`, then report how far it got · ใคร: หัวหน้าทีม
-2. Split the work into pieces that each end with a check (pieces whose check can be a command → write them as cards and let `ground-rules/parts/principle-prove-it-works/scripts/card.mjs verify` decide, per `references/cards.md` of that part; the Stop gate then stops the session once per stop while a card is unproven), record them in the "ความคืบหน้า" (progress) table in `CONTEXT.md`, choose a sub-playbook for each piece, and hand them out to fresh subagents one piece at a time · ใคร: หัวหน้าทีม
-   - **Check external tools before handing out the first piece.** For any piece that needs an MCP (Model Context Protocol) tool, load that tool by name with ToolSearch and call it once to test now (before the user leaves). Cannot call it → mark that piece `ติด` at once, with the fix written step by step (which server to connect · how to log in), then carry on with other pieces. Do not call the API directly with curl or a token in a command instead, because that goes beyond the permission the user gave.
-3. Do one piece at a time. Pass the section 4 criteria, then go to the next piece. Breaks twice → split into sub-steps, do not retry the same way · after 3 rounds → record it as `ติด` and go to other pieces · ใคร: workers per the `ลูกทีมต่อชิ้น` line above, a fresh one per piece · check (ตรวจ): per the `ผู้ตรวจต่อชิ้น` line above
-   - **After getting stuck.** Record in "ค้างอยู่" (pending) what was tried · where the problem probably is · what is needed to go on. Keep the unfinished work separately as a draft, not over pieces that already passed.
-   - **A piece that must wait for a stuck piece.** Record it as `ติด` with reason `รอ <piece>` (waiting for <piece>), without trying.
-   - **All other pieces are done.** Have a fresh agent on a larger model try once more from that note (an answer in the inbox → start from the answer).
-   - **Still stuck.** Keep it in the report with what is needed from the user · the user answers later → a new session reads `CONTEXT.md` and continues from that piece.
-   - **Stuck because it must be the user** (a decision · a check by eye or ear · spending money or tokens · endorsing text an agent wrote on their behalf): add a row to the "รอผู้ใช้" (waiting on the user) table of `CONTEXT.md` and go on to other pieces, without stopping to wait.
-4. Every time you choose a path on your own, record it in the "การตัดสินใจ" (decisions) table at once, do not bundle it to write at the end · ใคร: หัวหน้าทีม
-5. If you meet an item that is "รออนุมัติ" (example in the `รออนุมัติที่เจอบ่อย` line above · full list in `autonomy`, section "รออนุมัติ — ทุกสาขา" of `superuser`), prepare it ready to press, never do it yourself; put questions the user must answer under "ค้างอยู่" · ใคร: หัวหน้าทีม (approval: the user)
-   - **Messages to outsiders are written as drafts in the outbox.** An email draft, a reply, a review, or a post goes into a file `.claude/superuser/outbound/<date>-<topic>.md` (recipient · channel · ready-to-send text · reason for sending), then move on to the next piece without stopping to wait for a person · drafting needs no approval, actually sending does · the user sends it, or orders it sent later on their behalf · list the outbox item in the "รอผู้ใช้" table of `CONTEXT.md`, 1 row per file.
-6. After finishing each piece, update "ความคืบหน้า" and "รับงานต่อ" (pick up the work), then look in `.claude/superuser/inbox/`, so a user coming back midway sees the latest status · starting a new session mid-job → run the "เสร็จเมื่อ" (done when) checker of the latest `เสร็จ` piece once before the next piece; fail → fix that piece first · ใคร: หัวหน้าทีม
-7. When the job is finished, check all the step 1 conditions once more, run the learning round, then report once: what is done · what is stuck · how many decisions made on your own · what awaits approval · what is pending · ใคร: หัวหน้าทีม (re-checking the conditions: `reviewer` ตัวใหม่)
-   - End the report with a table `ขั้น | ผล | หลักฐาน` (step | result | evidence), 1 row per condition in step 1 · evidence is a file path · link · check result · summarise as **"ผ่าน X / N"** (passed X of N) counted from the real checker, not from what workers say · an item that needs a human eye does not count as passed, put it in a separate row `ต้องให้คนดู` (needs a person to look) · for items that failed, give the cause in 1 line.
-
-## Done when
-
-All the step 1 conditions pass, or every remaining piece has a reason why it is stuck
-<!-- superuser:end unattended-steps -->
-
-
-## reference: playbook-vehicle.md
-
-# playbook · vehicle — renew tax and พ.ร.บ. (compulsory motor insurance), inspection, and service mileage
-
-Use when: the car tax or พ.ร.บ. is about to expire · an inspection is needed · choosing an insurance class · checking service mileage
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/life-admin.md`](../../life-principles/references/life-admin.md)
-Main skills: `home-upkeep` (`references/vehicle-care.md` · `references/vehicle-record.md`)
-
-## ขั้นตอน · Steps (copy into the todo as written)
-
-1. Open the principle file [`references/life-admin.md`](../../life-principles/references/life-admin.md) first. Read the data from the registration book or the policy: expiry dates of the tax, พ.ร.บ., insurance, and driving licence · ใคร: `home-manager` ตัวใหม่
-2. Check the current conditions on the Department of Land Transport website: is an inspection needed, can it be renewed online · ใคร: `home-manager` ตัวใหม่
-3. Make the sequence of steps per `home-upkeep`: private inspection centre (ตรอ.) inspection (if needed) → พ.ร.บ. → tax, with the documents needed · ใคร: `home-manager` ตัวใหม่
-4. Set reminders per `home-upkeep`: tax 90 days before expiry · พ.ร.บ., insurance, and driving licence 30 days before expiry. Also set service reminders by kilometres (judge the result by [`references/life-admin.md`](../../life-principles/references/life-admin.md)) · ใคร: `home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set against the real registration book and official websites
-
-## Done when
-
-The sequence of steps with documents is checked against official sources, and all reminders are set
-
-
-## reference: playbook-weekly-reset.md
-
-# playbook · weekly-reset — weekly review and clearing the inbox
-
-Use when: end of the week · the inbox is overflowing · feeling busy but not moving.
-Main principles: [`life-principles`](../../life-principles/SKILL.md) · [`references/planning.md`](../../life-principles/references/planning.md)
-Main skills: `weekly-review` (`references/inbox-triage.md` · `references/task-board.md`)
-
-## ขั้นตอน (Steps — copy into the todo as written)
-
-1. Open the principle file [`references/planning.md`](../../life-principles/references/planning.md) first. Pull the week's calendar and email from the installed connector into a file in `_to_delete/`. If there is no connector, use what the user sent. Then pass the path to a new `life-admin` to read on · ใคร: หัวหน้าทีม pulls it into the file
-2. Sort email into 6 piles under `weekly-review`: must verify first (Verify) · reply today · this week · forward · file into a folder (File) · archive (Archive). Email that asks for money or account information always goes in "must verify first" · ใคร: `life-admin` ตัวใหม่ · `reviewer` ตัวใหม่ checks that all email asking for money or account information is in the "must verify first" pile
-3. Review under `weekly-review` what got done, what slipped, what is waiting on whom, what is due · ใคร: `life-admin` ตัวใหม่
-4. Every 4 weeks, run `weekly-review` to find recurring meetings that achieve nothing · ใคร: `life-admin` ตัวใหม่
-5. Summarise the 3 key items for next week and draft replies to the email that needs a reply today (judge the result by [`references/planning.md`](../../life-principles/references/planning.md)) · ใคร: หัวหน้าทีม summarises and drafts · `reviewer` ตัวใหม่ checks the drafts before they reach the user, then the user decides which items to do this week
-
-## Done when
-
-The inbox is fully sorted · 3 key items for next week · reply drafts ready to send.
-
-
 ## reference: review-lenses.md
 
 # review-lenses — review package · lenses · item-by-item validator gate
 
-Used with [`playbook-review`](playbook-review.md) · `reviewer` · skill `handoff/adversarial-review-panel` of plugin superuser · everywhere a fresh reviewer is used.
+Used with [`playbook-review`](../../../playbooks/playbook-review.md) · `reviewer` · skill `handoff/adversarial-review-panel` of plugin superuser · everywhere a fresh reviewer is used.
 
 The one flow in brief: **review package → reviewer holds lenses (checklists) → validator confirms item by item → log dismissed items with reasons → freshness check before reporting.** Reviewers find problems easily. Validators leave only the real ones. The package and the freshness check make everyone look at the same version of the work.
 
@@ -1585,7 +887,7 @@ The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/`
 | `.claude/superuser/log/` · `inbox/` · `learn/` | The log the hook records · incoming messages · learning-round notes | Details in [`learning-loop`](learning-loop.md) |
 | `.claude/superuser/handoff/` | Work order + handover note, 1 piece per file (`<id>.md`) · a piece's long result in `<id>/` | Format per the skill `handoff` · the lead writes the order, a worker appends its own handover note |
 | `.claude/superuser/log/SUMMARY.md` | A log summary for people: cumulative per agent (tasks received · finished normally · failed · working time) · tasks sent to workers today · daily for 30 days | The hook writes it each time the lead finishes a round, never edit by hand · "finished normally" is not a check result; check results are in `docs/BUILD-PLAN.md` or `CONTEXT.md` |
-| `.claude/superuser/outbound/` | Draft messages to outsiders awaiting the user to send | The lead writes them · actually sending needs approval · details in [`playbook-unattended-run`](playbook-unattended-run.md) item 5 |
+| `.claude/superuser/outbound/` | Draft messages to outsiders awaiting the user to send | The lead writes them · actually sending needs approval · details in [`playbook-unattended-run`](../../../playbooks/playbook-unattended-run.md) item 5 |
 | `.claude/superuser/notes/` · `ledger/` · `out-of-scope/` · `learn/drop/` | The plan's notebook · ledger · rejected ideas · lessons dropped along the way | The lead writes them · before writing, `git check-ignore` must find it and the path must not be a symlink · details in `handoff` → `team-memory` section 8 |
 | `docs/BRIEF.md` | Summary of a big job after brainstorming, per [`brief-template`](brief-template.md) | Overwrite when the job changes direction |
 | `_to_delete/` | Temporary things · files that were "deleted" | Never really delete; move them here |
@@ -1613,7 +915,7 @@ When you find something new that also fits other jobs, record 1 row **at once**,
 - **ใครเจอ** (who found it): an agent name such as `<plugin>:reviewer` · `หัวหน้าทีม` (the lead) · `ผู้ใช้` (the user) · several are ordered with → · the one who writes it into the file is always the lead.
 - **The same issue found again:** add evidence to the existing row, do not add a row.
 - **After recording a new row:** also add 1 row to the central queue `~/.claude/superuser/IMPROVEMENTS.md` ([`learning-loop`](learning-loop.md)).
-- **Merging into a skill:** only when the user says "รวมบทเรียน" (merge the lessons) (playbook [`learn-from-session`](playbook-learn-from-session.md)) · during other work, never edit a skill in SQT-Marketplace yourself.
+- **Merging into a skill:** only when the user says "รวมบทเรียน" (merge the lessons) (playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md)) · during other work, never edit a skill in SQT-Marketplace yourself.
 
 ## Several AIs in one repo (หลาย AI ใน repo เดียว)
 
@@ -1665,7 +967,7 @@ Problem levels use one set in every file: **สูง · กลาง · ต่�
 - **The team lead confirms every item the reviewer finds**: read that spot or run it to see it, and do not let the reviewer confirm its own work · `reviewer` has no web search tool (to prevent data leaks) · for items marked `(ยังไม่ได้ตรวจ — ต้องค้นเว็บ)` (not yet checked, needs web search) the lead searches itself under the 3-source rule before closing the task, and does not leave them open
 - **Every step gets a fresh agent**, sent with the previous report · you may reuse the same one when it holds something hard to move (an unsaved file · a running server), and write "same agent (holding …)" · for a fix round after a review round, you may send a follow-up message to the same fixer (no need to re-read files) and write "same agent (fix round)" · the reviewer is always fresh · changing the model tier = always a fresh agent
 - **The user is not the one who does a middle step of a playbook**: what must be learned from the user is asked once at the start as a choice question, every option with evidence (skill `superuser` section 6) · no step asks and waits for an answer midway · no answer → use the recommended option and note it under **ตัดสินใจเอง** · an irreversible or paid decision goes to "รออนุมัติ" at the end and does not block other steps
-- **A teammate (a person) is not the user**: for an XL task with real teammates, the person takes a piece like a worker: receives a `handoff/<id>.md` sheet (the `to:` field is the person's name), follows its "เสร็จเมื่อ", then writes a handoff sheet back into the same file · all the same rules (files touched · report format · the 4 status values) · the task owner still does not do a middle step per the previous item · playbook details in [`team-project`](playbook-team-project.md)
+- **A teammate (a person) is not the user**: for an XL task with real teammates, the person takes a piece like a worker: receives a `handoff/<id>.md` sheet (the `to:` field is the person's name), follows its "เสร็จเมื่อ", then writes a handoff sheet back into the same file · all the same rules (files touched · report format · the 4 status values) · the task owner still does not do a middle step per the previous item · playbook details in [`team-project`](../../../playbooks/playbook-team-project.md)
 - `validate-marketplace.mjs` checks every item above
 
 ## Splitting the work (medium tasks and up): simple, and every piece goes one way

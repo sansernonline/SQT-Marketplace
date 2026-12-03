@@ -30,4 +30,4 @@ Other files in this folder: `fund-types-and-fees.md`, `products.md`, `rate-risk.
 - A low-cost index fund and an active fund are compared side by side, with the fee gap shown in baht over the years.
 - Rates and fees are confirmed with the bank or the fund house before the user signs anything.
 
-When the fund or bond choice sits inside a full money plan, follow the playbook [money-plan](../superuser/references/playbook-money-plan.md).
+When the fund or bond choice sits inside a full money plan, follow the playbook [money-plan](../../playbooks/playbook-money-plan.md).

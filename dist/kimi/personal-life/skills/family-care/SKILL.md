@@ -27,7 +27,7 @@ The school year planner is in `references/school-year-planner.md`. The vaccine a
 - The ID number, blood group and health details stay in a private file. Never post them in a group chat.
 - A shareable table shows "ยา ตามตาราง" and a time, not drug names.
 - Say once that this is general information, not medical, veterinary, tax or legal advice.
-- A whole care setup with several steps → playbook `superuser/references/playbook-care-setup.md` · a whole family week → `playbook-family-week.md`.
+- A whole care setup with several steps → playbook `playbooks/playbook-care-setup.md` · a whole family week → `playbook-family-week.md`.
 
 ## Parts
 | When | Open |

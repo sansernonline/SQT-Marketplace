@@ -31,7 +31,7 @@ Other files in this folder: `reporting-and-records.md` and `wht-rates.md`. Scrip
 - A tax invoice missing any required field means the buyer cannot claim the input VAT; check every field before issue.
 - Late filing: give the surcharge in outline and name the authority; do not promise a waiver.
 
-Whole job with several steps → playbook [year-end](../superuser/references/playbook-year-end.md) (year-end accounts and returns).
+Whole job with several steps → playbook [year-end](../../playbooks/playbook-year-end.md) (year-end accounts and returns).
 
 ## Parts
 | When | Open |

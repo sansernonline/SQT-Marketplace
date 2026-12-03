@@ -31,7 +31,7 @@ Templates: [references/watchlist-template.md](references/watchlist-template.md).
 - Never fill in a guessed date for news or results; "nothing scheduled" is a valid answer.
 - Batch many symbol checks into one run, and respect the data source's rate limits.
 
-Before any trade that follows from a news item, follow the playbook [pre-trade](../superuser/references/playbook-pre-trade.md).
+Before any trade that follows from a news item, follow the playbook [pre-trade](../../playbooks/playbook-pre-trade.md).
 
 
 ## reference: alert-set.md

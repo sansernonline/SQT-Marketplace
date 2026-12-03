@@ -30,7 +30,7 @@ Other files in this folder: `segment-knapsack.md` (choosing which segment to mes
 - Every broadcast counts against the message quota; check the quota before a large send.
 - Credentials stay in the LINE Developers console and environment variables, never in chat or code.
 
-Whole job with several steps → playbook [line-oa](../superuser/references/playbook-line-oa.md).
+Whole job with several steps → playbook [line-oa](../../playbooks/playbook-line-oa.md).
 
 
 ## reference: broadcast-template.md

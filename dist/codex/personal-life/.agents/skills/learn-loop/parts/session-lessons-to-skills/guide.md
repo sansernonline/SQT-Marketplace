@@ -17,7 +17,7 @@ This table is shared by `learn-loop/session-lessons-to-skills` · `learn-loop/re
 
 ## Steps
 
-Use this as the review step of the playbook [`learn-from-session`](../../../superuser/references/playbook-learn-from-session.md). Gathering, showing the result to the user, and closing the items follow that playbook and are not repeated here.
+Use this as the review step of the playbook [`learn-from-session`](../../../../playbooks/playbook-learn-from-session.md). Gathering, showing the result to the user, and closing the items follow that playbook and are not repeated here.
 
 0. **Read the `learn/drop/` folder first** (if it exists). These are lessons dropped one per file during the work, and they were never judged when written. Read all the files together and group them by topic. Merge items that repeat or are of the same kind into one item, then put it in the digest. After use, move them to `learn/drop/used/`
 1. **Make a digest.** From what the playbook gathered, write `_to_delete/session-digest.md`: the order of events · where the user corrected · where it got stuck for long · which skills were called and the result. Then hand this file to the subagent. Do not hand over the raw conversation.
