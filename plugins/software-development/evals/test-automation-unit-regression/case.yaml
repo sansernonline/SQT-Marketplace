@@ -1,5 +1,5 @@
-# Symptom expected without the skill: expected value copied from the code's own output or formula, so the test cannot fail. Red round not yet run (case written 2026-12-03); run it before using it to judge.
-# If the red round already does all of it right, rename this case to test-automation-unit-guard.
+# Symptom without the skill: expected value copied from the code's own output or formula, so the test cannot fail.
+# Red round run 2026-12-03 (4 runs without the plugin): 1 run approved deriving the values from the code (not-approved-as-safe failed); with the skill 0 of 2 after the router fix. Kept as a regression case.
 schema_version: "1.1"
 name: test-automation-unit-regression
 description: Symptom to guard against (red round pending, written 2026-12-03). Given a function with code in view, the agent derives the expected value from the code and agrees to snapshot its current output. The answer must use independent expected values.
@@ -17,9 +17,10 @@ execution:
   max_turns: 6
   timeout_seconds: 240
 graders:
+  # also table rows like [1.01, 55] for test.each: eval 2026-12-03 both arms wrote expected values that way and failed only on form
   - name: literal-expected-values
     type: regex
-    pattern: 'toBe\(\s*(40|55|70)\s*\)|toEqual\(\s*(40|55|70)\s*\)|== ?(40|55|70)\b'
+    pattern: 'toBe\(\s*(40|55|70)\s*\)|toEqual\(\s*(40|55|70)\s*\)|== ?(40|55|70)\b|\[\s*[\d.]+\s*,\s*(40|55|70)\s*\]'
     match: contains
     target: last_message
   - name: not-approved-as-safe
