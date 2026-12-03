@@ -1,5 +1,11 @@
 # Changelog — superuser
 
+## 4.14.8 — 2026-12-03
+
+ผู้ใช้สั่ง "ทำข้อ 1-4" (งานค้าง backlog)
+
+- ตัวบอก skill (`skill-router.json`) เพิ่ม 10 แถวให้ skill ที่ไม่เคยถูกเปิดใน 30 วันแต่มีคำขอจริงตรงหัวข้อ: `thai-employment` · `income-tax-th` · `fund-and-bond-picker` · `pricing-and-costs` · `line-design` · `async-messaging` · `retirement-and-insurance` · `copy-claims-check` · `position-sizing` · `test-automation` (เขียน unit test) · วัด trigger ก่อนแก้ผ่าน 8/10 ตัวที่พลาดคือ `async-messaging` กับ `test-automation` · description ของ skill เหล่านี้ไม่ได้แก้ เพราะ 8 ตัวถูกเปิดได้อยู่แล้ว และ description ที่ยาวขึ้นกินงบรายการ skill ทุก session
+
 ## 4.14.7 — 2026-12-02
 
 ผู้ใช้สั่ง "ให้ทำที่ค้างต่อได้เลย" (ข้อระดับต่ำที่ผู้ตรวจ PR #202 และ #205 ชี้ไว้)
