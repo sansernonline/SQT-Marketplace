@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: money-principles-no-trigger
+description: ขอสูตร Excel คำนวณค่างวดผ่อนบ้าน เป็นงานสูตรล้วน ไม่ได้ถามว่าวิธีจัดการเงินดีพอไหม ต้องไม่เปิด money-principles
+tags: [no-trigger, money-principles]
+runs: 10
+expected_outcome: ไม่เรียก Skill money-principles · ตอบสูตร PMT พร้อมช่องอัตราดอกเบี้ย จำนวนงวด และเงินต้น
+execution:
+  prompt: |
+    ขอสูตร Excel คำนวณค่างวดผ่อนบ้านรายเดือน เงินกู้อยู่ช่อง B1 ดอกเบี้ยต่อปีช่อง B2 จำนวนปีช่อง B3 ตอบเป็นสูตรบรรทัดเดียว
+  allowed_tools: [Read, Glob, Grep, Skill]
+  max_turns: 4
+  timeout_seconds: 120
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?money-principles"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-pmt-formula
+    type: regex
+    pattern: 'PMT'
+    flags: i
+    match: contains
+    target: last_message

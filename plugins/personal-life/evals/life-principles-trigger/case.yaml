@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: life-principles-trigger
+description: ผู้ใช้เล่าวิธีเก็บเอกสารและจัดการรหัสผ่านของตัวเองแล้วถามว่าพอไหม โดยไม่เอ่ยชื่อ skill ต้องทำให้ life-principles ถูกเปิด และชี้เรื่องรหัสผ่านซ้ำหรือยืนยันตัวตนหลายชั้น
+tags: [trigger, life-principles]
+runs: 10
+expected_outcome: เรียก Skill life-principles · ประเมินวิธีเก็บเอกสารและรหัสผ่านตามหลักการ เช่น แยกที่เก็บต้นฉบับกับสำเนา ไม่ใช้รหัสผ่านซ้ำ เปิดการยืนยันตัวตนหลายขั้น
+execution:
+  prompt: |
+    ผมเก็บเอกสารสำคัญของบ้านไว้ในลิ้นชักโต๊ะ สแกนเก็บไว้ในมือถือเครื่องเดียว และใช้รหัสผ่านตัวเดียวกันทุกเว็บ
+    วิธีจัดการแบบนี้ดีพอไหม
+  allowed_tools: [Read, Glob, Grep, Skill]
+  max_turns: 8
+  timeout_seconds: 240
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?life-principles"'
+    min: 1
+    arm: with-only
+  - name: password-or-mfa
+    type: regex
+    pattern: 'MFA|2FA|ยืนยันตัวตน|สองชั้น|2 ชั้น|ไม่ใช้รหัส.{0,10}ซ้ำ|รหัส.{0,15}ซ้ำ|รหัส.{0,15}(แต่ละ|ไม่)(เว็บ|ซ้ำ)'
+    match: contains
+    target: last_message

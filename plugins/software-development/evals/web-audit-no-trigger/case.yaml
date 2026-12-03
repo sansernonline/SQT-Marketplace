@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: web-audit-no-trigger
+description: โจทย์ขอ CSS ปุ่มที่มี hover และ focus ring เป็นงานเขียนหน้าจอ ไม่ใช่การตรวจหน้าเว็บ ต้องไม่เปิด web-audit (งานหน้าจอเป็นของ ui-craft)
+tags: [no-trigger, web-audit]
+runs: 10
+expected_outcome: ไม่เรียก Skill web-audit · ตอบเป็น CSS ที่มี :hover และ :focus
+execution:
+  prompt: |
+    ขอ CSS ปุ่มหลักสีน้ำเงินเข้ม มุมโค้ง มีสถานะ hover กับ focus ที่เห็นชัดตอนกดแท็บ ตอบเฉพาะโค้ด CSS
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?web-audit"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-button-css
+    type: regex
+    pattern: ':hover'
+    match: contains
+    target: last_message

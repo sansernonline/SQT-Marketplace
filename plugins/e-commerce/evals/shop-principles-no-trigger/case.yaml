@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: shop-principles-no-trigger
+description: โจทย์ขอแปลชื่อสินค้าเป็นอังกฤษสำหรับลิสต์ Lazada ต้องไม่เปิด shop-principles (ไม่ได้ถามว่าวิธีทำดีพอไหม)
+tags: [no-trigger, shop-principles]
+runs: 10
+expected_outcome: ไม่เรียก Skill shop-principles · ตอบชื่อสินค้าภาษาอังกฤษที่มีคำว่า stainless
+execution:
+  prompt: |
+    แปลชื่อสินค้า "แก้วน้ำสแตนเลส เก็บความเย็น 24 ชั่วโมง" เป็นภาษาอังกฤษสำหรับลิสต์ Lazada ขอ 1 ชื่อ ตอบเฉพาะชื่อ
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?shop-principles"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-english-title
+    type: regex
+    pattern: '[Ss]tainless'
+    match: contains
+    target: last_message

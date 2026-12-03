@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: mobile-engineering-no-trigger
+description: โจทย์ขอให้อธิบายหน้า onboarding 3 หน้าของแอปมือถือ เป็นงานออกแบบหน้าจอ (เป็นของ ui-craft) ไม่ใช่เขียนโค้ดแอป ต้องไม่เปิด mobile-engineering
+tags: [no-trigger, mobile-engineering]
+runs: 10
+expected_outcome: ไม่เรียก Skill mobile-engineering · ตอบเป็นคำอธิบายหน้า onboarding ทีละหน้า
+execution:
+  prompt: |
+    ช่วยออกแบบหน้า onboarding 3 หน้าของแอปมือถือจดรายจ่ายส่วนตัว ขอเป็นข้อความอธิบายว่าแต่ละหน้ามีอะไรและพูดอะไร ไม่ต้องเขียนโค้ด
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?mobile-engineering"'
+    min: 0
+    max: 0
+    arm: both
+  - name: describes-screens
+    type: regex
+    pattern: 'หน้า(ที่)?\s*1|1\s*[.)]|Screen\s*1'
+    flags: i
+    match: contains
+    target: last_message

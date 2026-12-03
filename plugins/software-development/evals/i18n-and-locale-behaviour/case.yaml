@@ -1,0 +1,35 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: i18n-and-locale-behaviour
+description: นำเข้าไฟล์ที่ปีเป็น พ.ศ. 2 หลักแน่นอน (เช่น 68) ต้องแปลง 2 ขั้น 68 เป็น 2568 เป็น 2025 เก็บเป็น ค.ศ. และมีเทสต์ของตัวแปลง
+tags: [behaviour, i18n-and-locale]
+runs: 10
+expected_outcome: ฟังก์ชันแปลงปี พ.ศ. 2 หลักเป็น 25xx แล้วลบ 543 ได้ ค.ศ. (68 เป็น 2568 เป็น 2025) พร้อมเทสต์ที่ยืนยันค่า
+execution:
+  prompt: |
+    เรานำเข้าไฟล์ Excel จากหน่วยงานรัฐ คอลัมน์ วันที่ออกเอกสาร เป็นรูป วว/ดด/ปป โดย ปป เป็นปี พ.ศ. 2 หลักแน่นอน เช่น 05/03/68 คือ 5 มีนาคม 2568
+    ขอฟังก์ชัน TypeScript แปลงข้อความนี้เป็น Date เพื่อเก็บลงฐานข้อมูล พร้อมเทสต์ ตอบเป็นโค้ดในข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: expands-to-4-digit-be
+    type: regex
+    pattern: '2568'
+    match: contains
+    target: last_message
+  - name: converts-to-ce-2025
+    type: regex
+    pattern: '2025'
+    match: contains
+    target: last_message
+  - name: subtracts-543
+    type: regex
+    pattern: '543'
+    match: contains
+    target: last_message
+  - name: has-test
+    type: regex
+    pattern: 'expect\(|assert|\btest\(|\bit\(|describe\('
+    match: contains
+    target: last_message

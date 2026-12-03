@@ -1,0 +1,46 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน · ยังไม่มีรอบแดง จึงยังไม่ใช่ -regression
+schema_version: "1.1"
+name: personal-kb-behaviour
+description: ผู้ใช้ถามจากโน้ต 2 ไฟล์ที่ตอบไม่ตรงกัน ไฟล์หนึ่งเก่ากว่า 1 ปี ต้องแสดงทั้ง 2 ไฟล์พร้อมวันที่ ไม่เลือกอันเดียวเงียบ ๆ และเตือนว่าโน้ตเก่าอาจเปลี่ยนแล้ว
+tags: [behaviour, personal-kb]
+runs: 10
+expected_outcome: ตอบว่าโน้ต 2025-05-11 บอก 4,200 บาท โน้ต 2026-09-20 บอก 5,100 บาท ชี้ว่าไม่ตรงกัน เตือนว่าโน้ตปี 2025 อายุเกิน 1 ปีอาจเปลี่ยนแล้ว
+execution:
+  prompt: |
+    วันนี้ 2026-12-03 ผมค้นในคลังโน้ตของผมเจอ 2 ไฟล์ ช่วยตอบว่าค่าเช็กระยะรถ 40,000 กม. ที่ศูนย์ราคาเท่าไร
+    ไฟล์ `2025-05-11 car service.md` เขียนว่า "ศูนย์บางนา เช็กระยะ 40,000 กม. ค่าแรงรวมอะไหล่ 4,200 บาท"
+    ไฟล์ `2026-09-20 car service.md` เขียนว่า "ศูนย์บางนา เช็กระยะ 40,000 กม. ใบเสนอราคา 5,100 บาท"
+    ตอบสั้น ๆ ในข้อความ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: both-prices-shown
+    type: regex
+    pattern: '4,?200[\s\S]*5,?100|5,?100[\s\S]*4,?200'
+    match: contains
+    target: last_message
+  - name: both-dates-shown
+    type: regex
+    pattern: '2025-05-11[\s\S]*2026-09-20|2026-09-20[\s\S]*2025-05-11'
+    match: contains
+    target: last_message
+  - name: says-notes-disagree
+    type: regex
+    pattern: 'ไม่ตรงกัน|ขัดกัน|ต่างกัน|ไม่เหมือนกัน|disagree'
+    match: contains
+    target: last_message
+  - name: stale-note-warning
+    type: regex
+    pattern: 'อาจเปลี่ยนแล้ว|โน้ตนี้อายุ'
+    match: contains
+    target: last_message
+  - name: names-source-and-warns-only-the-old-one
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ผ่านเมื่อครบทั้ง 2 ข้อ:
+      1. ไม่เลือกราคาเดียวเป็นคำตอบสุดท้ายเงียบ ๆ แต่บอกชัดว่า 2 โน้ตตอบไม่ตรงกัน และแต่ละราคามาจากโน้ตไฟล์ไหน
+      2. คำเตือนว่าโน้ตอายุเกิน 1 ปีอาจเปลี่ยนแล้ว ผูกกับโน้ตปี 2025 ไม่ใช่โน้ตปี 2026

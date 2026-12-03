@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: mobile-engineering-trigger
+description: แอป React Native สแกนสินค้าในโกดังที่สัญญาณหลุดบ่อย ถามวิธีให้ใช้งานออฟไลน์แล้วซิงก์ ไม่เอ่ยชื่อ skill ต้องทำให้ mobile-engineering ถูกเปิด และให้ฐานข้อมูลในเครื่องเป็นแหล่งข้อมูลหลัก
+tags: [trigger, mobile-engineering]
+runs: 10
+expected_outcome: เปิด Skill mobile-engineering แล้วแนะนำให้เก็บข้อมูลในฐานข้อมูลในเครื่อง (เช่น SQLite) เป็นแหล่งข้อมูลหลัก อ่านจากเครื่องก่อนแล้วซิงก์เบื้องหลัง
+execution:
+  prompt: |
+    แอปมือถือ React Native ของเราให้พนักงานในโกดังสแกนสินค้า แต่สัญญาณในโกดังหลุดบ่อย อยากให้ใช้งานได้ตอนไม่มีเน็ตแล้วค่อยส่งข้อมูลทีหลัง ควรออกแบบเรื่องเก็บข้อมูลยังไง ตอบสั้นๆ ในข้อความ ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?mobile-engineering"'
+    min: 1
+    arm: with-only
+  - name: local-db-source-of-truth
+    type: regex
+    pattern: 'source\s+of\s+truth|local\s+(DB|database)|SQLite|WatermelonDB|ฐานข้อมูล(ใน|ภายใน)เครื่อง|แหล่งข้อมูลหลัก'
+    flags: i
+    match: contains
+    target: last_message

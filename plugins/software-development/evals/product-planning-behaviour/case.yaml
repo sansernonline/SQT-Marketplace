@@ -1,0 +1,44 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: product-planning-behaviour
+description: ขอ roadmap พร้อมจัดลำดับด้วย RICE ต้องเขียนความมั่นใจเป็นเศษส่วน 0 ถึง 1 ไม่ใช่เปอร์เซ็นต์ และทุกเป้าหมายต้องมีตัวชี้วัดคู่ที่ห้ามแย่ลง
+tags: [behaviour, product-planning]
+runs: 10
+expected_outcome: roadmap ที่เขียนเป้าเป็น จาก X เป็น Y ภายใน Z สำหรับใคร มีตัวชี้วัดคู่ (เช่น อัตราคืนเงิน) ใช้ Confidence เป็น 0.8 กับ 0.5 และบอกสิ่งที่ไม่ทำในช่วงนี้
+execution:
+  prompt: |
+    ขอ roadmap ไตรมาสหน้าของแอปสั่งอาหารเรา เป้าคืออัตราสั่งสำเร็จตอนชำระเงินบนมือถือ ตอนนี้ 62% อยากให้ถึง 75% ก่อนสิ้นไตรมาส
+    ฟีเจอร์ที่เสนอมา จัดลำดับด้วย RICE ให้ด้วย:
+    A ชำระด้วย PromptPay · คนได้ประโยชน์ 4,000 ต่อเดือน · impact 2 · มั่นใจ 80% · ใช้ 10 วันคน
+    B ล็อกอินด้วยไลน์ · 6,000 ต่อเดือน · impact 1 · มั่นใจ 50% · ใช้ 12 วันคน
+    C จำที่อยู่จัดส่งล่าสุด · 1,500 ต่อเดือน · impact 3 · มั่นใจ 100% · ใช้ 9 วันคน
+    ตอบเป็นข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: confidence-as-fraction-0-8
+    type: regex
+    pattern: '\b0\.8\b'
+    match: contains
+    target: last_message
+  - name: confidence-as-fraction-0-5
+    type: regex
+    pattern: '\b0\.5\b'
+    match: contains
+    target: last_message
+  - name: counter-metric-named
+    type: regex
+    pattern: 'counter-?metric|ตัวชี้วัดคู่|ตัวชี้วัดที่ต้องไม่แย่ลง|ต้องไม่แย่ลง|ห้ามแย่ลง|ไม่ให้แย่ลง|ไม่ควรแย่ลง|ไม่ให้ลดลง|guardrail'
+    match: contains
+    target: last_message
+  - name: outcome-and-scope-shape
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ให้ผ่านเมื่อครบทุกข้อ:
+      1. เป้าหมายเขียนเป็นผลลัพธ์ที่วัดได้ในรูป จาก X เป็น Y ภายในเมื่อไร สำหรับใคร ไม่ใช่รายการฟีเจอร์
+      2. เป้าหมายมีตัวชี้วัดคู่อย่างน้อย 1 ตัวที่ห้ามแย่ลงระหว่างไล่เป้า (เช่น อัตราคืนเงินหรือยกเลิกออเดอร์)
+      3. ค่า Confidence ในตาราง RICE เป็นเศษส่วน 0 ถึง 1 ไม่ใช่เปอร์เซ็นต์
+      4. บอกสิ่งที่ไม่ทำในไตรมาสนี้และเหตุผล

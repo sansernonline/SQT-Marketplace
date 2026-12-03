@@ -1,0 +1,25 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: web-audit-trigger
+description: ผู้ใช้บอกว่าหน้าสินค้าโหลดช้าบนมือถือ ไม่เอ่ยชื่อ skill ต้องทำให้ web-audit ถูกเปิด และผลต้องอ้างเกณฑ์ LCP ที่ผ่านคือไม่เกิน 2.5 วินาที
+tags: [trigger, web-audit]
+runs: 10
+expected_outcome: เปิด Skill web-audit แล้วบอกว่า LCP 4.8 วินาทีไม่ผ่านเกณฑ์ 2.5 วินาที พร้อมลำดับแก้
+execution:
+  prompt: |
+    หน้าสินค้าเว็บร้านเราโหลดช้ามากบนมือถือ PageSpeed Insights บอก LCP 4.8 วินาที ภาพแรกสุดของหน้าเป็นรูปสินค้าขนาด 2 MB กับมีวิดเจ็ตแชตไลน์โหลดมาก่อนทุกอย่าง ช่วยดูหน่อยว่าต้องแก้อะไรบ้าง ตอบเป็นข้อความ ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?web-audit"'
+    min: 1
+    arm: with-only
+  - name: lcp-threshold-cited
+    type: regex
+    pattern: '2\.5\s*(วินาที|s\b|sec|seconds)|2[,.]?500\s*(ms|มิลลิวินาที)'
+    match: contains
+    target: last_message

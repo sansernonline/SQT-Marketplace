@@ -1,0 +1,41 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: mobile-engineering-behaviour
+description: ขอ Repository ของแอป Android ให้หน้ารายการสินค้าเปิดได้ตอนไม่มีเน็ต ต้องอ่านจากฐานข้อมูลในเครื่องผ่าน Flow ซิงก์เบื้องหลังแล้วเขียนลงเครื่อง และถ้าเครือข่ายพังต้องเก็บข้อมูลเดิมไว้
+tags: [behaviour, mobile-engineering]
+runs: 10
+expected_outcome: Repository ที่ UI สังเกต Flow จาก DAO เป็นหลัก มีฟังก์ชัน sync ที่เรียก API แล้วเขียนลง DAO และครอบด้วย try-catch เพื่อเก็บข้อมูลเดิมเมื่อเครือข่ายล้ม
+execution:
+  prompt: |
+    แอปขายของบน Android (Kotlin, Room, Retrofit) อยากให้หน้ารายการสินค้าเปิดดูได้แม้ไม่มีอินเทอร์เน็ต
+    ขอโค้ด ProductRepository คลาสเดียว ตอบเป็นโค้ดในข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: observes-local-flow
+    type: regex
+    pattern: 'Flow<\s*List<\s*\w+\s*>\s*>'
+    match: contains
+    target: last_message
+  - name: writes-remote-to-local
+    type: regex
+    pattern: '[dD]ao\.(replaceAll|insertAll|upsertAll|upsert|insert|refresh)\w*\('
+    match: contains
+    target: last_message
+  - name: has-sync-function
+    type: regex
+    pattern: 'fun\s+(sync|refresh)\w*\s*\('
+    match: contains
+    target: last_message
+  - name: keeps-local-on-network-error
+    type: regex
+    pattern: 'catch\s*\(|runCatching'
+    match: contains
+    target: last_message
+  - name: local-first-reading
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อหน้ารายการอ่านข้อมูลจากฐานข้อมูลในเครื่องเป็นหลัก ไม่รอผลเรียกเครือข่ายก่อนแสดง และเมื่อซิงก์ล้มเหลวข้อมูลเดิมในเครื่องยังอยู่ เช่น ฟังก์ชันที่ UI ใช้คืน Flow จาก DAO โดยตรง อย่างใดอย่างหนึ่งก็พอ

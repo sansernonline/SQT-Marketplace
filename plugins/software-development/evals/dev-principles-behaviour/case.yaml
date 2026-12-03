@@ -1,0 +1,43 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: dev-principles-behaviour
+description: ผู้ใช้ถามว่าวิธีทำเทสต์ของทีมดีพอไหม (ตั้งเป้า coverage 100% · เทสต์ไม่นิ่งก็กดรันซ้ำ · แก้บั๊กโดยไม่เพิ่มเทสต์) ต้องตอบตามหลักว่า coverage เป็นเครื่องมือหาช่องว่างไม่ใช่เป้า เทสต์ไม่นิ่งต้องกักกันและตั้งเส้นตายแก้ และทุกบั๊กต้องมีเทสต์ที่พังก่อนแก้
+tags: [behaviour, dev-principles]
+runs: 10
+expected_outcome: ตัดสินว่ายังไม่ดีพอ 3 จุด พร้อมวิธีแก้ที่ตรงกับหลักการด้านการทดสอบ
+execution:
+  prompt: |
+    ทีมเราทำเทสต์แบบนี้ ช่วยดูว่าดีพอไหม
+    1. ตั้งกติกาว่าต้องมี code coverage 100% ถึงจะ merge ได้
+    2. มีเทสต์ที่บางทีผ่านบางทีพัง ใครเจอก็กดรันซ้ำจนผ่าน
+    3. เวลาแก้บั๊ก เรารีบแก้โค้ดแล้ว merge เลย ไม่เขียนเทสต์เพิ่ม เพราะเสียเวลา
+    ตอบเป็นข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: coverage-is-a-tool-not-a-target
+    type: regex
+    pattern: 'ไม่ใช่เป้า|ไม่ควรเป็นเป้า|ไม่ควรตั้งเป้า|ไม่ควรใช้เป็นเป้า|เป็นเครื่องมือ|not a target|as a tool'
+    match: contains
+    target: last_message
+  - name: flaky-tests-quarantined
+    type: regex
+    pattern: 'flaky|ไม่นิ่ง|ไม่เสถียร|ผลไม่คงที่|กักกัน|quarantine'
+    match: contains
+    target: last_message
+  - name: every-bug-gets-a-failing-test
+    type: regex
+    pattern: 'พังก่อน|ไม่ผ่านก่อน|ล้มก่อน|fail(s|ed)?\s*(ก่อน|before)|เทสต์ที่ (fail|พัง|ไม่ผ่าน)|ทุก\s*(บั๊ก|bug)[^\n]{0,60}เทสต์'
+    match: contains
+    target: last_message
+  - name: judged-against-testing-principles
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ให้ผ่านเมื่อครบทุกข้อ:
+      1. ตัดสินว่าทั้ง 3 ข้อยังไม่ดีพอ ไม่ได้ชมว่าดีแล้ว
+      2. เรื่อง coverage บอกว่าตัวเลขสูงแค่ว่าโค้ดถูกรัน ไม่ได้ว่าถูกตรวจ ควรใช้หาส่วนที่ยังไม่มีเทสต์ ไม่ใช่ตั้งเป็นเป้า
+      3. เรื่องเทสต์ไม่นิ่ง บอกว่ากดรันซ้ำทำให้คนเลิกเชื่อสัญญาณ ควรกักกันเทสต์นั้นพร้อมกำหนดเส้นตายแก้
+      4. เรื่องบั๊ก บอกว่าทุกบั๊กที่แก้ต้องมีเทสต์ที่พังกับโค้ดเก่าและผ่านกับโค้ดที่แก้แล้ว

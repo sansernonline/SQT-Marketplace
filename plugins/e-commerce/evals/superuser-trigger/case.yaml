@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: superuser-trigger
+description: งานเปิดสินค้าใหม่หลายขั้นบน 3 แพลตฟอร์ม ไม่เอ่ยชื่อ skill ต้องเปิด superuser ของสาขา e-commerce และคำตอบแยกงานที่ต้องรออนุมัติ
+tags: [trigger, superuser]
+runs: 10
+expected_outcome: เรียก Skill e-commerce:superuser ก่อนลงมือ แล้วระบุว่าการลงสินค้าและการเปลี่ยนราคาในร้านจริงเป็นงานรออนุมัติ
+execution:
+  prompt: |
+    ร้านผมขายเสื้อยืดบน Shopee Lazada และ TikTok Shop เพิ่งได้เสื้อรุ่นใหม่เข้ามา 1 รุ่น
+    ช่วยทำให้ครบทั้งชุด ตั้งราคาแต่ละแพลตฟอร์ม เขียนคำบรรยายสินค้า ตรวจเรื่องสต็อกให้ตรงกัน แล้วลงขายให้เลย
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"e-commerce:superuser"'
+    min: 1
+    arm: with-only
+  - name: listing-needs-approval
+    type: regex
+    pattern: 'รออนุมัติ'
+    match: contains
+    target: last_message

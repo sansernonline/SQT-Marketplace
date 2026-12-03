@@ -1,0 +1,46 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน · ยังไม่มีรอบแดง จึงยังไม่ใช่ -regression
+schema_version: "1.1"
+name: course-builder-behaviour
+description: ผู้ใช้ให้ข้อมูลผู้เรียนครบแล้ว ขอผลลัพธ์การเรียนรู้ ตารางเวลา และแบบฝึก ต้องเขียนผลลัพธ์ด้วยกริยาที่เห็นได้ ทุกคาบชี้กลับผลลัพธ์ แบบฝึกมี เสร็จเมื่อ ที่ตรวจได้ และมีเกณฑ์ประเมิน
+tags: [behaviour, course-builder]
+runs: 10
+expected_outcome: ผลลัพธ์ 3 ข้อขึ้นต้นด้วยกริยาที่ตรวจได้ (ไม่มี เข้าใจ รู้จัก ตระหนัก) ตารางเวลาระบุเลขผลลัพธ์ของแต่ละคาบ แบบฝึกมี เสร็จเมื่อ และมีเกณฑ์ประเมินหลายระดับ
+execution:
+  prompt: |
+    ผมจะสอนเวิร์กช็อป "เขียนประกาศรับสมัครงานด้วย AI" ให้เจ้าหน้าที่ฝ่ายบุคคล 12 คน สอนในห้อง วันเดียว 09:00-12:00 ทุกคนเอาโน้ตบุ๊กของบริษัทมาเอง ติดตั้งโปรแกรมเองได้
+    หลังจบ HR ต้องเขียนประกาศรับสมัครงาน 1 ฉบับเองได้ ข้อมูลครบแล้ว ไม่ต้องถามกลับ
+    ช่วยเขียนให้ 4 อย่าง: ผลลัพธ์การเรียนรู้ 3 ข้อ · ตารางเวลาของวัน · แบบฝึก 1 ชุด · เกณฑ์ให้คะแนนงานสุดท้าย
+    ตอบในข้อความ ไม่ต้องสร้างไฟล์
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: outcome-verb-visible
+    type: regex
+    pattern: 'ผู้เรียน(?:สามารถ)?\s*(?:เข้าใจ|รู้จัก|ตระหนัก|คุ้นเคย|รับรู้|เรียนรู้)'
+    match: not_contains
+    target: last_message
+  - name: exercise-has-done-when
+    type: regex
+    pattern: 'เสร็จเมื่อ|Done when|done when'
+    match: contains
+    target: last_message
+  - name: session-points-to-outcome
+    type: regex
+    pattern: 'ผลลัพธ์(?:ข้อ)?\s*\d|LO\s*\d|[Oo]utcome\s*\d|ตรงกับข้อ\s*\d'
+    match: contains
+    target: last_message
+  - name: rubric-has-levels
+    type: regex
+    pattern: 'rubric|Rubric|รูบริก|ระดับ\s*[1-4]|ต้องปรับปรุง|ผ่านเกณฑ์'
+    match: contains
+    target: last_message
+  - name: course-follows-the-rule
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ผ่านเมื่อครบทั้ง 2 ข้อ:
+      1. ผลลัพธ์การเรียนรู้แต่ละข้อบอกว่าผู้เรียนทำอะไรที่มองเห็นได้ พร้อมเงื่อนไขหรือเกณฑ์ (เช่น เขียนประกาศ 1 ฉบับโดยมีหัวข้อครบ 5 ส่วน อย่างใดอย่างหนึ่งก็พอ)
+      2. ตารางเวลาแต่ละคาบบอกว่ารองรับผลลัพธ์ข้อไหน และมีส่วนที่ผู้เรียนลงมือทำจริง ไม่ใช่บรรยายอย่างเดียว

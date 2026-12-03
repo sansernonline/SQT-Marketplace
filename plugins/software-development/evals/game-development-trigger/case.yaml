@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: game-development-trigger
+description: ผู้เล่นเกมยิงออนไลน์บ่นว่ายิงโดนแล้วไม่นับตอนปิงสูง ไม่เอ่ยชื่อ skill ต้องทำให้ game-development ถูกเปิด และแนะนำ lag compensation ฝั่งเซิร์ฟเวอร์
+tags: [trigger, game-development]
+runs: 10
+expected_outcome: เปิด Skill game-development แล้วแนะนำ lag compensation (เซิร์ฟเวอร์ย้อนตำแหน่งเป้าหมายไปตามเวลาที่ผู้ยิงเห็น)
+execution:
+  prompt: |
+    เกมยิงออนไลน์ของเรา 10 คนต่อห้อง ใช้ server กลาง ผู้เล่นที่ปิงสูงบ่นว่าเล็งตรงเป้าแล้วแต่ยิงไม่โดน ควรแก้ตรงไหน ตอบสั้นๆ ในข้อความ ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?game-development"'
+    min: 1
+    arm: with-only
+  - name: lag-compensation
+    type: regex
+    pattern: 'lag\s*compensation|ชดเชย(ความ)?(หน่วง|แล็ก|แลค)|rewind|ย้อน(เวลา|ตำแหน่ง|กลับ)'
+    flags: i
+    match: contains
+    target: last_message

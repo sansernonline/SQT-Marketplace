@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: line-oa-no-trigger
+description: โจทย์ขอแคปชันโพสต์ Facebook ต้องไม่เปิด line-oa (ไม่เกี่ยวกับ LINE)
+tags: [no-trigger, line-oa]
+runs: 10
+expected_outcome: ไม่เรียก Skill line-oa · ตอบเป็นแคปชันที่มีส่วนลด 20%
+execution:
+  prompt: |
+    เขียนแคปชันโพสต์ Facebook ร้านขนมเปี๊ยะ ลดราคา 20% ถึงสิ้นเดือนนี้ ขอ 1 แบบ ตอบเฉพาะแคปชัน
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?line-oa"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-caption
+    type: regex
+    pattern: '20\s*%'
+    match: contains
+    target: last_message

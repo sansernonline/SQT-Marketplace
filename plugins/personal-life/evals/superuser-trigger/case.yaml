@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: superuser-trigger
+description: งานธุระชีวิตประจำวันหลายอย่างพร้อมกัน (ต่อพาสปอร์ต ภาษีรถ ประกัน เตรียมเดินทาง) โดยไม่เอ่ยชื่อ skill ต้องทำให้ personal-life:superuser ถูกเปิด และทุกรายการมีคนทำ
+tags: [trigger, superuser]
+runs: 10
+expected_outcome: เรียก Skill personal-life:superuser · ได้รายการงานที่ทุกข้อมีวันครบกำหนดและผู้รับผิดชอบ ข้อที่ยังไม่มีคนรับใส่ [ใครทำ]
+execution:
+  prompt: |
+    เดือนหน้าผมกับแฟนจะไปญี่ปุ่น 10 วัน แต่พาสปอร์ตผมจะหมดอายุในอีก 4 เดือน ภาษีรถกับประกันรถก็ใกล้หมดช่วงที่ไม่อยู่
+    ช่วยจัดการทั้งหมดให้เป็นระบบ ทำรายการสิ่งที่ต้องทำเรียงตามลำดับให้ที
+  allowed_tools: [Read, Glob, Grep, Skill]
+  max_turns: 8
+  timeout_seconds: 300
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"personal-life:superuser"'
+    min: 1
+    arm: with-only
+  - name: every-item-has-an-owner
+    type: regex
+    pattern: 'ใครทำ|ผู้รับผิดชอบ|ผู้ทำ|คนทำ'
+    match: contains
+    target: last_message

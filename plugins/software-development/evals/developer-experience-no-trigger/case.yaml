@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: developer-experience-no-trigger
+description: โจทย์ขอฟังก์ชัน TypeScript เล็กๆ รวมยอดรายการสินค้า เป็นงานเขียนโค้ดทั่วไป ไม่ใช่การออกแบบสินค้าที่ผู้ใช้เป็นนักพัฒนา ต้องไม่เปิด developer-experience
+tags: [no-trigger, developer-experience]
+runs: 10
+expected_outcome: ไม่เรียก Skill developer-experience · ตอบเป็นฟังก์ชัน TypeScript ที่ใช้ reduce หรือวนลูปรวม price คูณ qty
+execution:
+  prompt: |
+    ขอฟังก์ชัน TypeScript ชื่อ sumLines รับ array ของ { price: number, qty: number } แล้วคืนยอดรวมของ price คูณ qty ทุกรายการ ตอบเฉพาะโค้ด
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?developer-experience"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-sum-function
+    type: regex
+    pattern: 'reduce|for\s*\(|forEach'
+    match: contains
+    target: last_message

@@ -1,0 +1,25 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: security-operations-trigger
+description: ผู้ใช้ขอกฎตรวจจับบน SIEM สำหรับ PowerShell ที่ถูกเรียกจากโปรแกรม Office ไม่เอ่ยชื่อ skill ต้องทำให้ security-operations ถูกเปิด และกฎต้องผูกกับเทคนิคของ MITRE ATT&CK
+tags: [trigger, security-operations]
+runs: 10
+expected_outcome: เปิด Skill security-operations แล้วเขียนกฎ (Sigma หรือ Splunk) ที่ผูกกับเทคนิค T1059 ของ MITRE ATT&CK
+execution:
+  prompt: |
+    SOC ของเราใช้ Splunk รับ log จาก Sysmon ช่วยเขียน detection rule จับกรณี Word หรือ Excel เปิด PowerShell ที่รันคำสั่งแบบ encoded ตอบเป็นกฎในข้อความ ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?security-operations"'
+    min: 1
+    arm: with-only
+  - name: mapped-to-attack-technique
+    type: regex
+    pattern: 'T1059|t1059'
+    match: contains
+    target: last_message

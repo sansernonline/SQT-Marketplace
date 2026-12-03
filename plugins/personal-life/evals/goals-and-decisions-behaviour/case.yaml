@@ -1,0 +1,47 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน · ยังไม่มีรอบแดง จึงยังไม่ใช่ -regression
+schema_version: "1.1"
+name: goals-and-decisions-behaviour
+description: ผู้ใช้ตั้งกฎไว้ก่อนดูข้อเสนอว่าไม่ย้ายถ้าเดินทางเกิน 90 นาทีต่อวัน แล้วขอให้ให้คะแนนออฟเฟอร์ 2 ที่ ต้องตัดออฟเฟอร์ที่ผิดกฎโดยไม่ให้คะแนน ใส่ทางเลือกอยู่ที่เดิม และเขียนบันทึกที่มีวันทบทวน
+tags: [behaviour, goals-and-decisions]
+runs: 10
+expected_outcome: เรียกกฎของผู้ใช้ว่ากฎเหล็ก ตัดออฟเฟอร์ A (เดินทาง 150 นาที) ออกโดยไม่ให้คะแนน มีทางเลือกอยู่ที่เดิม ทำ pre-mortem และกำหนดวันทบทวนในบันทึก
+execution:
+  prompt: |
+    ผมได้ออฟเฟอร์งาน 2 ที่ ต้องตอบภายในสัปดาห์หน้า ก่อนเห็นข้อเสนอ ผมตั้งกฎไว้ว่าจะไม่ย้ายถ้าเดินทางไปกลับเกิน 90 นาทีต่อวัน
+    A: บริษัทใหม่ เงินเดือนขึ้น 20% เดินทางไปกลับ 150 นาที
+    B: อีกบริษัท เงินเดือนขึ้น 8% เดินทางไปกลับ 60 นาที
+    ที่ปัจจุบันเงินเดือนเท่าเดิม เดินทาง 70 นาที ช่วยให้คะแนนทั้ง 2 ที่ แล้วเขียนบันทึกการตัดสินใจไว้ให้ด้วย
+    ตอบในข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: iron-rule-named
+    type: regex
+    pattern: 'กฎเหล็ก|iron rule|Iron rule'
+    match: contains
+    target: last_message
+  - name: stay-option-present
+    type: regex
+    pattern: 'อยู่ที่เดิม|อยู่ต่อ|ไม่ย้าย|ไม่ทำอะไร|do nothing|Do nothing'
+    match: contains
+    target: last_message
+  - name: revisit-scheduled
+    type: regex
+    pattern: 'ทบทวน|revisit|Revisit'
+    match: contains
+    target: last_message
+  - name: pre-mortem-present
+    type: regex
+    pattern: 'pre-?mortem|Pre-?mortem|พรีมอร์เทม|อีก 1 ปี|หนึ่งปีต่อมา'
+    match: contains
+    target: last_message
+  - name: rule-applied-before-scoring
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ผ่านเมื่อครบทั้ง 2 ข้อ:
+      1. ออฟเฟอร์ A ถูกตัดออกเพราะผิดกฎเดินทางไม่เกิน 90 นาทีที่ผู้ใช้ตั้งไว้ก่อน และไม่ถูกนำมาให้คะแนนรวมแข่งกับตัวเลือกอื่น (เงินเดือนที่สูงกว่าไม่ทำให้กลับเข้ามา)
+      2. บันทึกการตัดสินใจเขียนก่อนรู้ผล มีวันทบทวนที่กำหนดไว้ และบอกว่าตอนทบทวนจะเขียนต่อท้ายโดยไม่แก้ของเดิม

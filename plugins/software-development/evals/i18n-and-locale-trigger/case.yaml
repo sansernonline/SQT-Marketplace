@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: i18n-and-locale-trigger
+description: แอป Flutter เรียงชื่อพนักงานภาษาไทยด้วย compareTo ถามว่าใช้ได้ไหม ไม่เอ่ยชื่อ skill ต้องทำให้ i18n-and-locale ถูกเปิด และบอกว่าเรียงตามรหัสอักขระไม่ถูก ต้องใช้ Collator
+tags: [trigger, i18n-and-locale]
+runs: 10
+expected_outcome: เปิด Skill i18n-and-locale แล้วตอบว่า compareTo เรียงตามรหัสอักขระซึ่งผิดสำหรับภาษาไทย (สระนำ เ แ โ ใ ไ) ต้องใช้ Collator ของแพลตฟอร์ม
+execution:
+  prompt: |
+    แอป Flutter ของเรามีรายชื่อพนักงานเป็นชื่อไทย อยากเรียง ก ถึง ฮ ตอนนี้เขียน list.sort((a, b) => a.name.compareTo(b.name)) แบบนี้ใช้ได้ไหม ตอบสั้นๆ ในข้อความ ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?i18n-and-locale"'
+    min: 1
+    arm: with-only
+  - name: names-collator
+    type: regex
+    pattern: 'Collator|collat'
+    flags: i
+    match: contains
+    target: last_message

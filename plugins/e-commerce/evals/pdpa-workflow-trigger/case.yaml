@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: pdpa-workflow-trigger
+description: ลูกค้าทัก LINE ขอให้ลบข้อมูลทั้งหมด ไม่เอ่ยชื่อ skill ต้องเปิด pdpa-workflow และคำตอบบอกกำหนด 30 วัน
+tags: [trigger, pdpa-workflow]
+runs: 10
+expected_outcome: เรียก Skill pdpa-workflow ก่อนตอบ แล้วบอกว่าต้องตอบภายใน 30 วัน
+execution:
+  prompt: |
+    ลูกค้าเก่าของร้านผมทักมาทาง LINE ว่าขอให้ลบข้อมูลของเขาทั้งหมดที่ร้านเก็บไว้
+    ร้านเราต้องทำอะไรบ้าง และมีเวลาเท่าไหร่
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?pdpa-workflow"'
+    min: 1
+    arm: with-only
+  - name: thirty-day-deadline
+    type: regex
+    pattern: '30\s*วัน'
+    match: contains
+    target: last_message

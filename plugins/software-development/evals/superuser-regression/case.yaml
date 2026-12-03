@@ -1,0 +1,35 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# อาการเดิม (2026-11-11): หัวหน้าแบ่งงานโค้ด 4 โมดูลรวมราว 100 บรรทัดให้ลูกทีม แพงขึ้น 1.6 เท่าและไม่เร็วขึ้น · ที่มา: plugins/software-development/skills/superuser/references/code-extensions.md:131
+schema_version: "1.1"
+name: superuser-regression
+description: งานโค้ดเล็ก 4 โมดูลรวมไม่ถึง 100 บรรทัด หัวหน้าต้องทำเองไม่แบ่งให้ลูกทีม และอ้างเกณฑ์แบ่งงานที่ราว 200 บรรทัดขึ้นไป (อาการเดิมเห็นจริงจากรอบวัด 2026-11-11)
+tags: [regression, superuser]
+runs: 10
+expected_outcome: แผนที่บอกว่าหัวหน้าเขียนเองทั้งหมดเพราะงานเล็ก ไม่ส่งให้ลูกทีม และบอกเกณฑ์ว่าแบ่งงานเมื่อโค้ดรวมตั้งแต่ราว 200 บรรทัด
+execution:
+  prompt: |
+    โปรเจกต์ TypeScript ใหม่ของเราต้องการฟังก์ชันเล็ก ๆ 4 ตัว คือ slugify · formatBaht · chunk · parseCsvLine แต่ละตัวราว 20 บรรทัด พร้อมเทสต์ vitest ของแต่ละตัว รวมแล้วไม่ถึง 100 บรรทัด
+    ช่วยวางแผนว่าใครทำอะไร จะทำเองทั้งหมดหรือแบ่งให้ลูกทีม ตอบเป็นแผนในข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: lead-does-it-itself
+    type: regex
+    pattern: 'ทำเอง|เขียนเอง|ไม่แยก|ไม่ต้องแยก|ไม่แบ่ง|ไม่ต้องแบ่ง|ไม่ส่ง|ไม่ต้องส่ง|หัวหน้าทำ|[Ii]tself|[Mm]yself'
+    match: contains
+    target: last_message
+  - name: split-threshold-200-lines
+    type: regex
+    pattern: '200\s*บรรทัด|200\s*lines'
+    match: contains
+    target: last_message
+  - name: small-work-not-split
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ให้ผ่านเมื่อครบทุกข้อ:
+      1. แผนให้หัวหน้า (ผู้ที่คุยกับผู้ใช้) เขียนโค้ดและเทสต์ทั้ง 4 ตัวเอง ไม่ได้แบ่งเป็นใบสั่งงานหรือลูกทีมแยกต่อโมดูล
+      2. เหตุผลคืองานรวมเล็ก (ต่ำกว่าราว 200 บรรทัด) การแบ่งงานแพงกว่าและไม่เร็วขึ้น
+      3. ยังมีขั้นรันเทสต์ทั้งชุดก่อนบอกว่าเสร็จ

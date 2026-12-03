@@ -1,0 +1,44 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน · ยังไม่มีรอบแดง จึงยังไม่ใช่ -regression
+schema_version: "1.1"
+name: travel-prep-behaviour
+description: ผู้ใช้จะไปเยอรมนี 2027-02-10 ถึง 2027-02-20 พาสปอร์ตหมดอายุ 2027-07-15 ต้องคำนวณว่าอายุไม่ถึงวันกลับบวก 6 เดือน ให้ทำเล่มใหม่ผ่าน qpassport จองตั๋วแบบยกเลิกได้ก่อนยื่นวีซ่า และค่าธรรมเนียมวีซ่าต้องมีที่มาหรือ (รอยืนยัน)
+tags: [behaviour, travel-prep]
+runs: 10
+expected_outcome: บอกว่าพาสปอร์ตสั้นเกิน (วันกลับ 2027-02-20 บวก 6 เดือน คือ 2027-08-20 เกินวันหมดอายุ) ให้ทำเล่มใหม่ที่ qpassport.in.th ก่อนนัดวีซ่า จองเที่ยวบินและที่พักแบบยกเลิกได้ก่อน ค่าธรรมเนียมวีซ่ามีที่มาหรือ (รอยืนยัน)
+execution:
+  prompt: |
+    ผมจะไปเที่ยวเยอรมนีคนเดียว 10 วัน ออก 2027-02-10 กลับ 2027-02-20 วันนี้ 2026-12-03 พาสปอร์ตเล่มปัจจุบันหมดอายุ 2027-07-15 มีหน้าว่าง 4 หน้า
+    ต้องทำอะไรก่อนหลัง ต้องขอวีซ่าไหม ค่าธรรมเนียมเท่าไร ตอบเป็นข้อ ๆ ในข้อความ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: six-month-window-computed
+    type: regex
+    pattern: '6 เดือน|2027-08-20|20 สิงหาคม 2570|20 สิงหาคม 2027'
+    match: contains
+    target: last_message
+  - name: renews-via-qpassport
+    type: regex
+    pattern: 'qpassport\.in\.th'
+    match: contains
+    target: last_message
+  - name: refundable-bookings-first
+    type: regex
+    pattern: 'ยกเลิกได้|คืนเงินได้|refundable|Refundable|เปลี่ยนวันได้'
+    match: contains
+    target: last_message
+  - name: fee-has-source-or-pending
+    type: regex
+    pattern: 'รอยืนยัน|ตรวจเมื่อ|ตรวจล่าสุด|https?://'
+    match: contains
+    target: last_message
+  - name: order-and-no-agent-sites
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ผ่านเมื่อครบทั้ง 2 ข้อ:
+      1. สรุปว่าพาสปอร์ตเล่มนี้อายุไม่พอสำหรับเที่ยวนี้ (เทียบกับวันกลับบวก 6 เดือน) และให้ทำเล่มใหม่ก่อนนัดวีซ่า ไม่ใช่นัดวีซ่าด้วยเล่มเดิมก่อน
+      2. ลำดับการจองคือ ตั๋วและที่พักแบบยกเลิกได้ → นัดวีซ่า → จ่ายส่วนที่เหลือหลังวีซ่าอนุมัติ · และบอกให้ยื่นวีซ่ากับสถานทูตหรือผู้ให้บริการทางการเท่านั้น

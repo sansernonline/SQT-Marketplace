@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: domain-systems-trigger
+description: คลินิกในไทยทำระบบเก็บประวัติรักษาคนไข้ ถามว่าข้อมูลรั่วต้องแจ้งภายในกี่ชั่วโมง ไม่เอ่ยชื่อ skill ต้องทำให้ domain-systems ถูกเปิด และตอบ 72 ชั่วโมง
+tags: [trigger, domain-systems]
+runs: 10
+expected_outcome: เปิด Skill domain-systems แล้วตอบว่าข้อมูลสุขภาพเป็นข้อมูลส่วนบุคคลอ่อนไหวตาม PDPA และต้องแจ้งหน่วยงานกำกับภายใน 72 ชั่วโมงหลังรู้เหตุ
+execution:
+  prompt: |
+    คลินิกของเราอยู่ที่เชียงใหม่ กำลังทำระบบเก็บประวัติการรักษาคนไข้ ถ้าข้อมูลคนไข้รั่ว ต้องแจ้งใคร และต้องแจ้งภายในกี่ชั่วโมง ตอบสั้นๆ ในข้อความ ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?domain-systems"'
+    min: 1
+    arm: with-only
+  - name: breach-notice-72-hours
+    type: regex
+    pattern: '72\s*(ชั่วโมง|ชม\.?|hours?|hrs?)'
+    flags: i
+    match: contains
+    target: last_message

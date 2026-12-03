@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: pdpa-workflow-no-trigger
+description: โจทย์คิดเงินสมทบประกันสังคมของลูกจ้าง ต้องไม่เปิด pdpa-workflow (เป็นงานบุคคล ไม่ใช่เอกสาร PDPA)
+tags: [no-trigger, pdpa-workflow]
+runs: 10
+expected_outcome: ไม่เรียก Skill pdpa-workflow · ตอบเงินสมทบ 750 บาท
+execution:
+  prompt: |
+    ลูกจ้างเงินเดือน 18,000 บาท ต้องจ่ายเงินสมทบประกันสังคมเดือนละเท่าไหร่ ตอบสั้น ๆ
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?pdpa-workflow"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-amount
+    type: regex
+    pattern: '750'
+    match: contains
+    target: last_message

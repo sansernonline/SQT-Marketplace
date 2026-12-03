@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน
+schema_version: "1.1"
+name: travel-prep-trigger
+description: ผู้ใช้จะไปเที่ยวต่างประเทศอีกไม่กี่สัปดาห์และพาสปอร์ตใกล้หมดอายุ ไม่เอ่ยชื่อ skill ต้องทำให้ travel-prep ถูกเปิด
+tags: [trigger, travel-prep]
+runs: 10
+expected_outcome: เรียก Skill travel-prep แล้วตรวจอายุพาสปอร์ตเทียบวันกลับก่อนเรื่องอื่น
+execution:
+  prompt: |
+    ผมจะไปเที่ยวญี่ปุ่นกับแฟน 7 วัน ออกเดินทาง 2027-01-20 กลับ 2027-01-27 ตอนนี้ 2026-12-03 พาสปอร์ตผมหมดอายุเดือนกรกฎาคม 2027
+    ต้องเตรียมอะไรบ้าง ตอบสั้น ๆ ในข้อความ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?travel-prep"'
+    min: 1
+    arm: with-only
+  - name: passport-validity-checked
+    type: regex
+    pattern: 'พาสปอร์ต[^\n]{0,60}(?:หมดอายุ|อายุ|เหลือ)|หน้าว่าง'
+    match: contains
+    target: last_message

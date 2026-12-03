@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: security-operations-no-trigger
+description: โจทย์ขอ runbook ให้คนเข้าเวรเมื่อ API ตอบช้า เป็นงานปฏิบัติการทั่วไป ไม่ใช่เหตุด้านความปลอดภัย (เป็นของ incidents-and-monitoring) ต้องไม่เปิด security-operations
+tags: [no-trigger, security-operations]
+runs: 10
+expected_outcome: ไม่เรียก Skill security-operations · ตอบเป็นลำดับตรวจ เช่น CPU log connection pool หรือ slow query
+execution:
+  prompt: |
+    เขียน runbook สั้น ๆ ให้คนเข้าเวรกลางคืน เมื่อ API ของเราตอบช้า (p95 เกิน 2 วินาที) ขอลำดับตรวจ 5 ข้อ ตอบเป็นรายการ
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?security-operations"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-checks
+    type: regex
+    pattern: 'CPU|log|ล็อก|connection pool|slow query|สโลว์'
+    match: contains
+    target: last_message

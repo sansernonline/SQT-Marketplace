@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน
+schema_version: "1.1"
+name: digital-hygiene-trigger
+description: ผู้ใช้เล่าว่าไลน์แม่โดนแฮ็กแล้วกู้คืนได้ อยากให้ทั้งบ้านปลอดภัยขึ้น ไม่เอ่ยชื่อ skill ต้องทำให้ digital-hygiene ถูกเปิด
+tags: [trigger, digital-hygiene]
+runs: 10
+expected_outcome: เรียก Skill digital-hygiene แล้วตอบลำดับบัญชีที่ต้องล็อกก่อน โดยเริ่มจากอีเมลหลัก
+execution:
+  prompt: |
+    ไลน์แม่โดนแฮ็กเมื่อสัปดาห์ก่อน คนร้ายทักเพื่อนแม่ขอยืมเงิน ตอนนี้กู้ไลน์คืนมาได้แล้ว เงินไม่ได้หายจากบัญชีแม่
+    ที่บ้านมี 4 คน อยากให้ทุกคนปลอดภัยขึ้นกว่านี้ ควรเริ่มจากอะไรก่อน ตอบสั้น ๆ ในข้อความ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?digital-hygiene"'
+    min: 1
+    arm: with-only
+  - name: email-or-2fa-mentioned
+    type: regex
+    pattern: 'อีเมล|email|Email|Gmail|2FA|สองขั้นตอน|two-factor'
+    match: contains
+    target: last_message

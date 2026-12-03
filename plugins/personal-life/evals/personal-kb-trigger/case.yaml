@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-03 ยังไม่ได้รัน
+schema_version: "1.1"
+name: personal-kb-trigger
+description: ผู้ใช้บ่นว่าโน้ตส่วนตัวหาไม่เจอ ขอวางระบบเก็บโน้ตเป็นไฟล์ Markdown ไม่เอ่ยชื่อ skill ต้องทำให้ personal-kb ถูกเปิด
+tags: [trigger, personal-kb]
+runs: 10
+expected_outcome: เรียก Skill personal-kb แล้วเสนอโครงโฟลเดอร์ที่มี inbox และกติกาตั้งชื่อ
+execution:
+  prompt: |
+    โน้ตของผมกระจายอยู่ในแอปจดหลายตัว ทั้งภาษาไทยและอังกฤษ เวลาจะหาทีไรหาไม่เจอ อยากเก็บเป็นไฟล์ Markdown ธรรมดาในคอม
+    ช่วยวางระบบให้หน่อย ทั้งโครงโฟลเดอร์และวิธีตั้งชื่อไฟล์ ตอบในข้อความ ไม่ต้องสร้างไฟล์
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?personal-kb"'
+    min: 1
+    arm: with-only
+  - name: has-inbox-folder
+    type: regex
+    pattern: 'inbox|Inbox'
+    match: contains
+    target: last_message
