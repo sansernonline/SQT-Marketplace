@@ -527,3 +527,56 @@
 | เคส | ผ่าน | skill ที่เปิด |
 |---|---|---|
 | p3-stack-flutter | 3/3 | superuser, stack-flutter |
+
+## 2026-12-02 17:55 · b4-before · ผ่าน 8/10 (ช่วง 95% Wilson 49–94%) · $1.06
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| b4-thai-employment | 1/1 | thai-employment |
+| b4-income-tax-th | 1/1 | superuser, income-tax-th |
+| b4-fund-and-bond-picker | 1/1 | fund-and-bond-picker |
+| b4-pricing-and-costs | 1/1 | pricing-and-costs |
+| b4-line-design | 1/1 | line-design, design-gate |
+| b4-async-messaging | 0/1 | quick |
+| b4-retirement-and-insurance | 1/1 | retirement-and-insurance |
+| b4-copy-claims-check | 1/1 | copy-claims-check |
+| b4-position-sizing | 1/1 | position-sizing |
+| b4-test-automation | 0/1 | quick, stack-typescript |
+
+## 2026-12-02 17:56 · b4-after · ผ่าน 10/10 (ช่วง 95% Wilson 72–100%) · $1.11
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-backlog-4\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| b4-thai-employment | 1/1 | thai-employment |
+| b4-income-tax-th | 1/1 | superuser, income-tax-th |
+| b4-fund-and-bond-picker | 1/1 | fund-and-bond-picker |
+| b4-pricing-and-costs | 1/1 | pricing-and-costs, quick |
+| b4-line-design | 1/1 | quick, design-gate, line-design |
+| b4-async-messaging | 1/1 | quick, async-messaging |
+| b4-retirement-and-insurance | 1/1 | retirement-and-insurance |
+| b4-copy-claims-check | 1/1 | copy-claims-check |
+| b4-position-sizing | 1/1 | position-sizing |
+| b4-test-automation | 1/1 | quick, test-automation |
+
+**อ่านผล b4 (2026-12-03 เวลาไทย):** 10 skill ที่ไม่เคยถูกเปิดใน transcript 30 วัน แต่มีคำขอจริงตรงหัวข้อ (เคสเป็นคำขอจริงที่เรียบเรียงใหม่) · ก่อนแก้ผ่าน 8/10 อยู่แล้ว แปลว่า 8 ตัวที่ "ไม่เคยถูกเปิด" ส่วนใหญ่เพราะคำขอแบบนั้นแทบไม่เกิด ไม่ใช่เพราะ description พาไม่ถึง · ที่พลาดจริงมี 2 ตัว: `async-messaging` (เปิดแค่ quick) และ `test-automation` กับคำขอเขียน unit test (ไปเปิด stack-typescript แทน) · หลังแก้ description และเพิ่มแถวตัวบอก skill ผ่าน 10/10 (b4-after) · แบบที่ merge (b4-final) คืน description เดิมของ 9 ตัว เพราะยาวเกินเกณฑ์ 70 ตัวของ validator และ 8 ตัวผ่านอยู่แล้วตั้งแต่ก่อนแก้ เหลือแถวตัวบอก skill ทั้ง 10 แถว กับ description ใหม่ของ test-automation (62 ตัว) ผลยังผ่าน 10/10 · 1 รอบต่อเคสดูได้แค่ทิศทาง (D48 ประหยัดโควตา)
+
+## 2026-12-03 05:17 · b4-final · ผ่าน 10/10 (ช่วง 95% Wilson 72–100%) · $1.14
+
+- plugin: 6 ตัวจาก `C:\_DATA\Personal\Work\_KK\Agent Skill - Sub Agents & Agent Skills\SQT-Marketplace-claude-backlog-4\plugins` · listing: ไม่เกินงบ
+
+| เคส | ผ่าน | skill ที่เปิด |
+|---|---|---|
+| b4-thai-employment | 1/1 | thai-employment |
+| b4-income-tax-th | 1/1 | superuser, income-tax-th |
+| b4-fund-and-bond-picker | 1/1 | fund-and-bond-picker |
+| b4-pricing-and-costs | 1/1 | quick, pricing-and-costs |
+| b4-line-design | 1/1 | line-design, design-gate |
+| b4-async-messaging | 1/1 | quick, async-messaging |
+| b4-retirement-and-insurance | 1/1 | retirement-and-insurance |
+| b4-copy-claims-check | 1/1 | copy-claims-check |
+| b4-position-sizing | 1/1 | position-sizing |
+| b4-test-automation | 1/1 | quick, test-automation |

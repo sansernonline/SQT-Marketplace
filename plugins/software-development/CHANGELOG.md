@@ -1,5 +1,11 @@
 # Changelog — software-development
 
+## 4.6.9 — 2026-12-03
+
+ผู้ใช้สั่ง "ทำข้อ 1-4" (งานค้าง backlog)
+
+- `test-automation` รับงานเขียน unit test ด้วย: description มีคำว่า unit และมีหัวข้อ Unit tests 4 ขั้นที่ชี้ไปวิธีรันของแต่ละภาษาใน `references/per-stack.md` · คำขอภาษาไทยอย่าง "เขียน unit test" ไปถึง skill นี้ผ่านแถวใหม่ในตัวบอก skill ของ superuser · เพิ่มเคส eval 3 ข้อ (`test-automation-unit-*`) ยังไม่ได้รัน
+
 ## 4.6.8 — 2026-12-02
 
 ผู้ใช้สั่ง "ให้ทำที่ค้างต่อได้เลย"

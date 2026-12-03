@@ -1,6 +1,6 @@
 # skill: test-automation
 
-Use for e2e or load tests, or an agent that runs and checks the app
+Use for unit, e2e or load tests, or an agent that runs the app
 
 # test-automation — tests the team trusts, load tests with permission, and an app the agent can run
 
@@ -12,6 +12,7 @@ Use for e2e or load tests, or an agent that runs and checks the app
 |---|---|
 | "Which commit broke the tests?", "the suite was green last week" | [`scripts/culprit.mjs`](scripts/culprit.mjs) `--good <commit> --test "<cmd>"` · finds the first bad commit in a temporary worktree and names its card · "two agents ran heavy tests and the machine froze" → wrap heavy runs in `superuser` `ground-rules/parts/principle-prove-it-works/scripts/test-lock.mjs` `-- <cmd>` (one at a time per machine) |
 | "Set up tests", "tests are flaky", "what should a good test look like?" | [`references/testing-standards.md`](references/testing-standards.md) |
+| "Write a unit test", "เขียน unit test", "test this function", "เทสต์ฟังก์ชันนี้" | Unit test steps below, then [`references/per-stack.md`](references/per-stack.md) · [`references/testing-standards.md`](references/testing-standards.md) · [`references/oracle-and-mutation.md`](references/oracle-and-mutation.md) |
 | "Write end-to-end tests", "the browser test keeps failing" | [`references/e2e-testing-patterns.md`](references/e2e-testing-patterns.md) |
 | "How many users can it hold?", "will it be slow at peak?" | [`references/load-testing.md`](references/load-testing.md) |
 | "Let the agent run the app and check", no script to start the app, or the verifier is out of date | [`references/app-verifier-setup.md`](references/app-verifier-setup.md) |
@@ -24,6 +25,13 @@ Other references in this folder: [`flaky-tests.md`](references/flaky-tests.md) �
 2. **Keep tests deterministic.** Use fixed data, a fixed clock, and no real outside service. A test that flips between red and green gets fixed or removed, never silently skipped.
 3. **Prove the test can fail.** Break the feature once on purpose and confirm the test goes red. A test that cannot fail gives no evidence.
 4. **Run the check the same way in CI and on your machine.** Pin the tool version. Do not use `latest`.
+
+## Unit tests
+
+1. Open `references/per-stack.md` for the runner and file layout of the project's language. Language style (naming, idioms) stays with the matching `stack-*` skill and `code-craft`.
+2. Write the expected value by hand from the spec before you run the function (`references/oracle-and-mutation.md`). Never copy it from the current output.
+3. Cover the normal case, each edge (empty, zero, boundary, bad input) and each error the spec names. Mock only what is outside the unit (network, clock, disk).
+4. Break the code once on purpose (or run a mutation tool) and confirm the test goes red. Follow `references/testing-standards.md` for naming and structure.
 
 ## Test mode for cards
 

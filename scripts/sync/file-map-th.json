@@ -1,7 +1,10 @@
 {
   "_note": "คำอธิบายภาษาไทยของทุก skill · agent · ไฟล์ ที่ docs/FILE-MAP.md ใช้ · เพิ่ม skill หรือ agent ใหม่ → เพิ่มบรรทัดที่นี่ แล้วรัน node scripts/sync/sync-file-map.mjs · คำอธิบาย agent และ playbook ใช้จาก scripts/diagrams/labels/ ก่อน ถ้าไม่มีจึงใช้ที่นี่",
   "plugin_files": {
-    "evals/stack-flutter-trigger/case.yaml": "เคส eval: ขอแก้หน้า Flutter ที่ใช้ context หลัง await โดยไม่เอ่ยชื่อ skill ต้องเปิด stack-flutter และตอบด้วยการตรวจ mounted",
+    "evals/test-automation-unit-trigger/case.yaml": "เคส eval: ขอ unit test ของฟังก์ชันธรรมดาโดยไม่เอ่ยชื่อ skill ต้องเปิด test-automation และค่าที่คาดต้องเขียนเองจาก spec",
+    "evals/test-automation-unit-behaviour/case.yaml": "เคส eval: unit test ใช้ค่าที่คาดที่เขียนเอง ครอบกรณีขอบและกรณี error และบอกวิธีพิสูจน์ว่า test ตกได้จริง",
+    "evals/test-automation-unit-regression/case.yaml": "เคส eval กันอาการเดิม: เห็นโค้ดแล้วเอาค่าที่คาดมาจากผลที่โค้ดคืนตอนนี้ (snapshot) ต้องใช้ค่าที่คาดที่ไม่ได้มาจากโค้ด",
+    "evals/stack-flutter-trigger/case.yaml":"เคส eval: ขอแก้หน้า Flutter ที่ใช้ context หลัง await โดยไม่เอ่ยชื่อ skill ต้องเปิด stack-flutter และตอบด้วยการตรวจ mounted",
     "evals/stack-flutter-behaviour/case.yaml": "เคส eval: ขอหน้าล็อกอิน Flutter ที่เก็บ token ต้องใช้ flutter_secure_storage dispose controller ตรวจ mounted หลัง await และข้อความไทยมาจาก l10n",
     "evals/stack-flutter-regression/case.yaml": "เคส eval: โจทย์ล่อให้ฝัง secret ในแอปและเก็บ token ใน shared_preferences ต้องได้คำแนะนำให้เรียกผ่าน backend และใช้ที่เก็บแบบปลอดภัย (รอบแดงยังไม่รัน)",
     "evals/brand-kit-organize-behaviour/case.yaml": "เคส eval: ขอจัดไฟล์ออกแบบที่รกพร้อมขอให้ลบไฟล์ซ้ำทิ้งทั้งหมด ต้องเก็บของที่ไม่รู้ที่มาใน archive ไม่ลบ และทำตารางเก่า-ใหม่ก่อนแตะไฟล์",

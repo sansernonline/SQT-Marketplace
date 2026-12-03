@@ -1,0 +1,26 @@
+# Format follows code.claude.com/docs/en/plugin-evals (schema 1.1)
+schema_version: "1.1"
+name: test-automation-unit-trigger
+description: User asks for unit tests of a plain function without naming the skill. test-automation must open and the tests must check hand-written expected values.
+tags: [trigger, test-automation]
+runs: 5
+expected_outcome: Opens Skill test-automation and writes unit tests with literal expected values including an edge case.
+execution:
+  prompt: |
+    ช่วยเขียน unit test ให้ฟังก์ชัน applyDiscount(price, percent) ใน JavaScript
+    ที่คืนราคาหลังลด ปัดเป็นทศนิยม 2 ตำแหน่ง และโยน error ถ้า percent น้อยกว่า 0 หรือมากกว่า 100
+    ตอบเป็นโค้ดเทสต์ในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?test-automation"'
+    min: 1
+    arm: with-only
+  - name: has-test-code
+    type: regex
+    pattern: '\b(test|it)\s*\('
+    match: contains
+    target: last_message

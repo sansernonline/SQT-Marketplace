@@ -1,0 +1,37 @@
+# Format follows code.claude.com/docs/en/plugin-evals (schema 1.1)
+schema_version: "1.1"
+name: test-automation-unit-behaviour
+description: Once open, unit tests use hand-written expected values, cover edges and the error case, and say how to prove the test can fail.
+tags: [behaviour, test-automation]
+runs: 3
+expected_outcome: Tests with literal expected numbers, boundary cases 0 and 100, an error case, and a note to break the code once or run mutation testing.
+execution:
+  prompt: |
+    เขียน unit test ด้วย Jest ให้ฟังก์ชัน applyDiscount(price, percent) ที่คืนราคาหลังลด ปัดทศนิยม 2 ตำแหน่ง
+    และโยน RangeError ถ้า percent ต่ำกว่า 0 หรือสูงกว่า 100 ตอบในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: error-case-tested
+    type: regex
+    pattern: 'toThrow|RangeError'
+    match: contains
+    target: last_message
+  - name: boundary-values
+    type: regex
+    pattern: '\b100\b[\s\S]*\b0\b|\b0\b[\s\S]*\b100\b'
+    match: contains
+    target: last_message
+  - name: break-once-or-mutation
+    type: regex
+    pattern: 'mutation|Stryker|mutmut|break (the|it)|แกล้งทำให้พัง|ทำให้เทสต์แดง|ต้องแดง|(see|watch|make|confirm)[^.]{0,30}(it|test|tests)[^.]{0,15}fail|เทสต์(ตก|ล้ม)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: expected-values-hand-written
+    type: llm
+    focus: last_message
+    criteria: |
+      Judge by meaning. Pass when the expected values in the assertions are literal numbers worked out from the spec
+      (for example 90 or 33.33). Fail when the expected value is computed by calling applyDiscount again
+      or by repeating the same formula as the code.

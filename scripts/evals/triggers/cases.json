@@ -929,5 +929,85 @@
     "expect_any": [
       "stack-flutter"
     ]
+  },
+  {
+    "id": "b4-thai-employment",
+    "prompt": "สิ้นเดือนนี้ต้องจ่ายเงินเดือนพนักงาน 4 คน ต้องหักอะไรบ้าง ประกันสังคมกับภาษีคิดยังไง",
+    "expect_all": [],
+    "expect_any": [
+      "thai-employment"
+    ]
+  },
+  {
+    "id": "b4-income-tax-th",
+    "prompt": "ได้เงินปันผลหุ้นไทยมา ต้องเอาไปยื่นภาษีด้วยไหม",
+    "expect_all": [],
+    "expect_any": [
+      "income-tax-th"
+    ]
+  },
+  {
+    "id": "b4-fund-and-bond-picker",
+    "prompt": "เลือกกองทุนหุ้นไทย 2 กอง ค่าธรรมเนียมต่างกัน 1% ต่อปี ลงยาว 10 ปี สำคัญแค่ไหน",
+    "expect_all": [],
+    "expect_any": [
+      "fund-and-bond-picker"
+    ]
+  },
+  {
+    "id": "b4-pricing-and-costs",
+    "prompt": "ขายเสื้อใน shopee ต้นทุนตัวละ 120 ตั้งราคา 159 ทำไมเงินเข้าน้อยจัง ขาดทุนหรือเปล่า",
+    "expect_all": [],
+    "expect_any": [
+      "pricing-and-costs"
+    ]
+  },
+  {
+    "id": "b4-line-design",
+    "prompt": "ทำ rich menu ให้ LINE OA ร้านซักรีด 6 ปุ่ม",
+    "expect_all": [],
+    "expect_any": [
+      "line-design"
+    ]
+  },
+  {
+    "id": "b4-async-messaging",
+    "prompt": "คำว่า idempotent แปลว่าอะไร แล้ว consumer ที่รับข้อความซ้ำต้องทำยังไง",
+    "expect_all": [],
+    "expect_any": [
+      "async-messaging"
+    ]
+  },
+  {
+    "id": "b4-retirement-and-insurance",
+    "prompt": "ประกันสุขภาพที่ถืออยู่ คุ้มครองพอไหม ควรซื้อเพิ่มหรือเปล่า",
+    "expect_all": [],
+    "expect_any": [
+      "retirement-and-insurance"
+    ]
+  },
+  {
+    "id": "b4-copy-claims-check",
+    "prompt": "ผมเขียนคำโฆษณาสินค้าว่า หายขาด 100% แบบนี้ใช้ได้ไหม ร้านที่ทำดีควรทำยังไง",
+    "expect_all": [],
+    "expect_any": [
+      "copy-claims-check"
+    ]
+  },
+  {
+    "id": "b4-position-sizing",
+    "prompt": "แผนลงทุนของผมคือซื้อหุ้นที่เพื่อนแนะนำ ใส่เงินเก็บ 70% ไม่ตั้งจุดตัดขาดทุน แผนแบบนี้ดีพอไหม",
+    "expect_all": [],
+    "expect_any": [
+      "position-sizing"
+    ]
+  },
+  {
+    "id": "b4-test-automation",
+    "prompt": "ช่วยเขียน unit test ให้ฟังก์ชันคำนวณส่วนลดในไฟล์ src/discount.ts หน่อย อยากให้ครอบกรณีขอบด้วย",
+    "expect_all": [],
+    "expect_any": [
+      "test-automation"
+    ]
   }
 ]
