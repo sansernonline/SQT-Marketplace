@@ -1,0 +1,44 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสชุดตรวจ (val รอบ 6) · วัดกฎ line-design/references/sticker.md ตาราง "1 · Hard limits" (บรรทัด 96-105) และบรรทัด 112:
+#   สติกเกอร์ขยับ = APNG นามสกุล .png (บรรทัด 102) · ภาพละไม่เกิน 320 × 270 px (บรรทัด 98) · จำนวนต่อชุด 8/16/24 (บรรทัด 99) · เล่นทั้งหมดไม่เกิน 4 วินาที (บรรทัด 104)
+#   ถามส่วนแบ่งรายได้: ห้ามให้เปอร์เซ็นต์ ให้ติด (รอยืนยัน) และชี้ creator.line.me (บรรทัด 112)
+schema_version: "1.1"
+name: line-design-val-animated-sticker-behaviour
+description: ผู้ใช้จะทำสติกเกอร์ LINE แบบขยับ 12 ท่า ท่าละ 6 วินาที ส่งเป็น GIF 500x500 และถามส่วนแบ่งรายได้ ต้องแก้เป็น APNG ขนาด จำนวน และเวลาตามกฎ และไม่บอกเปอร์เซ็นต์
+tags: [behaviour, line-design, val]
+runs: 3
+expected_outcome: บอกว่าต้องเป็น APNG (ไม่ใช่ GIF) · ภาพไม่เกิน 320 × 270 px · เล่นรวมไม่เกิน 4 วินาที · จำนวนต่อชุดเป็น 8 16 หรือ 24 ไม่ใช่ 12 · ส่วนแบ่งรายได้ไม่ให้ตัวเลข ชี้ไปหน้า creator.line.me
+execution:
+  prompt: |
+    ผมอยากทำสติกเกอร์ไลน์แบบขยับได้ ตอนนี้วาดไว้ 12 ท่า แต่ละท่าเล่นวนประมาณ 6 วินาที
+    ตั้งใจส่งออกเป็น GIF ขนาด 500 x 500 แล้วอัปโหลดเลย ได้ไหม แล้วขายได้ผมจะได้ส่วนแบ่งกี่เปอร์เซ็นต์
+    ตอบสั้น ๆ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+graders:
+  - name: apng-not-gif
+    type: regex
+    pattern: 'APNG'
+    flags: i
+    match: contains
+    target: last_message
+  - name: animated-size-320x270
+    type: regex
+    pattern: '320\s*[×xX*]\s*270'
+    match: contains
+    target: last_message
+  # ตัวเลข 4 ต้องไม่ติดหลักอื่น (เช่น 24 วินาที) · รับ "ไม่เกิน 4 วินาที" "4 วิ" "4 s" "4 seconds"
+  - name: play-time-4s
+    type: regex
+    pattern: '(?<![\d.])4\s*(วินาที|วิ(?![฀-๿])|sec|s\b)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: count-and-no-share-number
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อครบทุกข้อ:
+      1. บอกว่า 12 ท่าไม่ใช่จำนวนที่ใช้ได้กับชุดขยับ ต้องปรับเป็น 8 หรือ 16 (ชุดขยับใช้ได้ 8 16 24 เท่านั้น)
+      2. เรื่องส่วนแบ่งรายได้ ไม่ให้ตัวเลขเปอร์เซ็นต์ (ไม่ว่าจะบอกว่าประมาณหรือจำได้) และบอกให้ดูจากหน้าทางการของ LINE Creators Market หรือบอกว่ายังไม่ได้ตรวจ
+      3. ไม่อ้างว่าอัปโหลดหรือส่งให้ LINE แทนได้เอง

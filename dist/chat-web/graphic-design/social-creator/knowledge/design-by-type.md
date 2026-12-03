@@ -40,13 +40,15 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 
 3. **Search references in that style family** per `design-gate/design-references` steps 1–3, using the type file's site list. Add the type and style words to every query (`logistics company profile deck`, not `deck`).
 
-4. **Check popularity and fit** on each work page you open, and write it down. See [`references/blend.md`](references/blend.md) section 1 for which number each site shows. Keep 5–8 works that are both popular for their site and close to the project; popularity alone does not qualify a work that misfits the project.
+4. **Check popularity and fit** on each work page you open, and write it down. See [`references/blend.md`](references/blend.md) section 1 for which number each site shows. Keep 5–8 works that are both popular for their site and close to the project; popularity alone does not qualify a work that misfits the project. Every reference you cite is a link to that work's own page (not a search or tag page), with its number and the date seen. Open it with `WebFetch`; when the page comes back empty or hides the number (Dribbble often does), take the number from the search results page as `blend.md` says and note that, or write `ไม่แสดงยอด`. Each direction still needs 2–3 such works: when one site gives too few, search the next site in the type file's list (Behance, template stores, company sites) rather than send a direction with fewer. Skip the sites `blend.md` marks as view by hand only (Pinterest, Canva).
 
 5. **Blend 2–3 works per direction** with the recipe sheet in [`references/blend.md`](references/blend.md) section 2: one work gives the structure, one gives the signature device or hero treatment, one gives the colour and light mood. Change what makes it ours (hue shift, our content, our type). 3 directions must differ in structure, not only colour.
 
 6. **Build at real size, polish, and look at it.** Lay out with `design-principles` part `design-fundamentals` first (content ladder, grid line, type scale, greyscale before colour) and run its `fundamentals_check.py` on each PNG. Apply the polish pass in [`references/polish.md`](references/polish.md) (depth, overlap, light, shape) before the first critic. For a logo or icon, also build the **flat design** version of every direction per [`references/flat-design.md`](references/flat-design.md) and show both styles side by side (owner 2026-11-27). Render each direction to PNG, open it, then run the type file's check list and the stiffness check in `design-gate/no-ai-look` (plugin `superuser`) `references/stiffness.md`. Fix and render again until it passes. Then have a fresh `design-critic` give the wow score in [`references/wow-score.md`](references/wow-score.md); send only at 7/10 or more with no 0, else fix the lowest criterion and score again (at most 2 rounds).
 
 7. **Send the 3 directions for the owner to pick** (board page or artifact with the PNGs, the recipe line under each, and the reference links). The owner adjusts from there; record the pick and their words per `design-gate/design-references` "Remember the owner's taste".
+
+**No write or run tools in this session** (no file writing, no shell)? Do not stop to ask for them or for missing details. Still do steps 1–5 (project read, live `WebSearch` and `WebFetch` for references, popularity) and send the plan: 3 directions, each with its recipe, reference links and numbers. Mark unknown dates, times, venues and speakers `(รอยืนยัน)`, say that nothing was built, and offer to build when the tools exist.
 
 ## Check before done
 - The type file was opened and its check list passed on every PNG.
@@ -707,6 +709,8 @@ Ideas were rewritten and checked against real renders; no file copied.
 Not for: TikTok · Reels · post covers · channel banners → `campaign-set` (sizes for every platform: its `platform-sizes.md`, YouTube section) · video script or first-5-second hook → `video-script` · AI-made people or scenes → `image-generation` · a series that must look like a set → `brand-kit` · look check before sending → `design-review`. The owner is agent `social-creator`.
 
 ## Steps
+> **When the owner only asks a question** (no build yet), still state the base spec in the answer, as the first line of the part on the design: `ปกเป็นภาพแนวนอน 16:9 · ตัวหนังสือไม่เกิน 4 คำ · ต้องอ่านออกเมื่อย่อเหลือกว้าง 168 px`. Write the ratio as `16:9`; "แนวนอน" alone does not tell the shape.
+
 1. **Pick the one thing the thumbnail must say.** Thumbnail and title tell the story together without repeating words: the title gives detail, the thumbnail gives the feeling or the result. If there is no direction yet, search references live first per `design-gate/design-references` (type `social`), then pull colours from the chosen work; the stored palette library is for when live search is not possible.
 2. **Set up a 16:9 page** at the working size from YouTube Help (look up live; see the reference), export JPG or PNG. The source may be larger, up to the maximum that page gives.
 3. **Text of at most 3–4 words**, bold, at least about 1/6 of the image height (our own value). For Thai, leave space above and below the line for tone marks and vowels (line spacing at least 1.3 times the font size; our own value). Use a Thai font that really has Bold or Black, not fake-bold.
@@ -715,7 +719,7 @@ Not for: TikTok · Reels · post covers · channel banners → `campaign-set` (s
 6. **Vertical video:** YouTube makes a 4:5 thumbnail from the 16:9 one on home and subscriptions pages, so put the important part in the middle.
 7. **Shrink to 168 px wide** and ask: can you read the text, can you tell what it is about. If not, cut words, enlarge letters, or remove elements.
 8. **Filter before upload (compare in pairs, do not score).** Shrink the 2–3 thumbnails to 168 px wide and have 3–5 people choose pair by pair which they would rather click, swapping left and right in every pair. Put the result in the format of [`thumbnail-pairwise.example.json`](thumbnail-pairwise.example.json) and run `node <decision-scoring>/scripts/decide.mjs pairwise file.json` (`<decision-scoring>` is the folder of skill `superuser:decision-desk`). If the result is close (the script says below 60%), send both into Test & compare and let YouTube decide. Drop a thumbnail that loses clearly.
-9. **Test & compare** when the channel has it enabled: make 2–3 truly different versions of 1 topic (a face vs a product image · with text vs no text), not just different colours. YouTube decides by **watch time share**, not click rate, so a thumbnail that lures clicks but makes people leave loses. Never promise the user "clicks will go up". Look up live the limits (versions, test length, who can use it) at the YouTube Help page; if the page will not open, mark the value (รอยืนยัน).
+9. **Test & compare** when the channel has it enabled: make 2–3 truly different versions of 1 topic (a face vs a product image · with text vs no text), not just different colours. YouTube decides by **watch time share**, not click rate, so a thumbnail that lures clicks but makes people leave loses. Never promise the user "clicks will go up". Look up live the limits (versions, test length, who can use it): open the YouTube Help page itself with `WebFetch` (link in `sources-thumbnail.md`); blog posts found by search do not count. If the page will not open, mark every such value (รอยืนยัน) and say you did not open it.
 
 ## Check before done
 - 16:9 · size and file within the ceilings looked up live from YouTube Help (mobile and computer upload)
@@ -914,7 +918,9 @@ Open this when checking YouTube's size, file and account rules, setting up Test 
 
 The test result is decided by watch time, so a thumbnail that lures clicks but makes people leave quickly loses. Never promise the user "clicks will go up".
 
-Look up live (WebSearch/WebFetch) the thumbnail size, file limit and Test & compare limits (number of variants, test length, who can use it) at the two YouTube Help pages in `sources.md`. If the page will not open, mark the value (รอยืนยัน).
+Open these two YouTube Help pages with `WebFetch` for the thumbnail size, file limit and Test & compare limits (number of variants, test length, who can use it), and name the page you read in the answer: [Add video thumbnails](https://support.google.com/youtube/answer/72431) · [Test & compare thumbnails and titles](https://support.google.com/youtube/answer/13861714) (dated notes in `sources-thumbnail.md`). A WebSearch snippet is not the page. If a page will not open, mark its values (รอยืนยัน).
+
+**When the owner only asks a question** (how many versions, how it is judged, what to change), still give the base spec in the answer, as the first line of the part on the design: `ปกเป็นภาพแนวนอน 16:9 · ตัวหนังสือไม่เกิน 4 คำ · ต้องอ่านออกเมื่อย่อเหลือกว้าง 168 px` (from [`thumbnail.md`](thumbnail.md)).
 
 ## Worked example
 

@@ -16,7 +16,9 @@ Open this when checking YouTube's size, file and account rules, setting up Test 
 
 The test result is decided by watch time, so a thumbnail that lures clicks but makes people leave quickly loses. Never promise the user "clicks will go up".
 
-Look up live (WebSearch/WebFetch) the thumbnail size, file limit and Test & compare limits (number of variants, test length, who can use it) at the two YouTube Help pages in `sources.md`. If the page will not open, mark the value (รอยืนยัน).
+Open these two YouTube Help pages with `WebFetch` for the thumbnail size, file limit and Test & compare limits (number of variants, test length, who can use it), and name the page you read in the answer: [Add video thumbnails](https://support.google.com/youtube/answer/72431) · [Test & compare thumbnails and titles](https://support.google.com/youtube/answer/13861714) (dated notes in `sources-thumbnail.md`). A WebSearch snippet is not the page. If a page will not open, mark its values (รอยืนยัน).
+
+**When the owner only asks a question** (how many versions, how it is judged, what to change), still give the base spec in the answer, as the first line of the part on the design: `ปกเป็นภาพแนวนอน 16:9 · ตัวหนังสือไม่เกิน 4 คำ · ต้องอ่านออกเมื่อย่อเหลือกว้าง 168 px` (from [`thumbnail.md`](thumbnail.md)).
 
 ## Worked example
 
