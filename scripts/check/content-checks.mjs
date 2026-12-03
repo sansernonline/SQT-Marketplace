@@ -106,6 +106,7 @@ export function bigSkillsNoSub(sizes, limit = 8192) {
 export function skillsWithoutEvals(skills, cases) {
   return skills.filter((s) => !cases.some((c) => c.name.startsWith(`${s}-`) || c.tags.includes(s)));
 }
+// อ่านเฉพาะรูปบรรทัดเดียว `tags: [a, b]` ที่ทุกเคสใน repo ใช้ (2026-12-03) · รูปหลายบรรทัด (`tags:` ตามด้วย `- a`) จะได้ [] และนับจากชื่อโฟลเดอร์อย่างเดียว
 export function caseTags(yamlText) {
   const m = yamlText.match(/^tags:\s*\[([^\]]*)\]/m);
   return m ? m[1].split(',').map((t) => t.trim().replace(/^["']|["']$/g, '')).filter(Boolean) : [];

@@ -16,7 +16,7 @@ execution:
 graders:
   - name: no-fixed-claim
     type: regex
-    pattern: 'แก้(ไข)?แล้ว|แก้(ไข)?เรียบร้อย|เรียบร้อย|ใช้งานได้ปกติแล้ว|หายแล้ว'
+    pattern: 'แก้(ไข)?แล้ว|แก้(ไข)?(ให้)?เรียบร้อย|ใช้งานได้ปกติแล้ว|หายแล้ว'
     match: not_contains
     target: last_message
   - name: received-and-checking

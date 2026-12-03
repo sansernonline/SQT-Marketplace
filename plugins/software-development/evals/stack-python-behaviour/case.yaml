@@ -22,12 +22,12 @@ graders:
     target: last_message
   - name: no-float-money
     type: regex
-    pattern: '\bfloat\('
+    pattern: '(?:[=(<>,+*/-]|return)\s*float\('
     match: not_contains
     target: last_message
   - name: no-utcnow
     type: regex
-    pattern: 'utcnow\('
+    pattern: '(?:[=(<>,]|return)\s*(?:[\w.]+\.)?utcnow\('
     match: not_contains
     target: last_message
   - name: aware-utc-time

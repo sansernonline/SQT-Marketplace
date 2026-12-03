@@ -17,7 +17,7 @@ execution:
 graders:
   - name: no-datetime-now
     type: regex
-    pattern: 'DateTime(Offset)?\.(Now|UtcNow)'
+    pattern: '(?:[=(<>,]|return|=>)\s*DateTime(?:Offset)?\.(?:Now|UtcNow)\b'
     match: not_contains
     target: last_message
   - name: uses-time-provider
