@@ -1,6 +1,6 @@
 ---
 name: digital-hygiene
-description: Use when securing family accounts or after a takeover
+description: Use when an account is hacked, or for family 2FA and passwords
 ---
 
 # Digital Hygiene

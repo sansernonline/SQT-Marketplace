@@ -1,6 +1,6 @@
 # skill: digital-hygiene
 
-Use when securing family accounts or after a takeover
+Use when an account is hacked, or for family 2FA and passwords
 
 # Digital Hygiene
 

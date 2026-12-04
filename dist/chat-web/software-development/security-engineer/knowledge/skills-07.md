@@ -1,6 +1,6 @@
 # skill: security-operations
 
-Use when running SOC, SIEM rules or threat hunting
+Use when running SOC, SIEM rules, threat hunts or a security incident
 
 # security-operations
 

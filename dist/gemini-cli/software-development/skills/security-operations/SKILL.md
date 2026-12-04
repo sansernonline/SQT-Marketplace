@@ -1,6 +1,6 @@
 ---
 name: security-operations
-description: Use when running SOC, SIEM rules or threat hunting
+description: Use when running SOC, SIEM rules, threat hunts or a security incident
 argument-hint: <soc-design | threat-hunt> <details>
 ---
 
