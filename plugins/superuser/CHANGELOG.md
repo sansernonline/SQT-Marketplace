@@ -6,7 +6,8 @@
 
 - `hooks/skill-router.json` เพิ่ม 20 แถวให้ skill ที่ยังไม่มีแถวหรือแถวเดิมจับคำที่ผู้ใช้พิมพ์จริงไม่ได้: `buyer-help` · `line-oa` · `shop-principles` · `money-principles` · `digital-hygiene` · `goals-and-decisions` · `personal-kb` · `thesis-writing` · `data-analysis` · `developer-experience` · `domain-systems` · `game-development` · `i18n-and-locale` · `security-operations` · `spec-to-code-loop` · `web-audit` · `web-service-essentials` · `fix-at-source` · `learn-loop` · `work-principles`
 - แถวของเรื่องชีวิตประจำวันมีตัวกันบริบทงานโค้ด และแถวผู้ซื้อขอคืนเงินไม่จับประโยคที่มีคำว่าลูกค้า เพื่อไม่ให้ร้านค้าถูกส่งไป `buyer-help`
-- ตรวจแบบไม่เสียเงิน 2026-12-04: prompt ของเคสที่ skill ไม่ถูกเปิด 37 เคสได้ skill ที่ถูกครบ 37 · เคส `-no-trigger` 47 เคสไม่ดึง skill เกิน · ประโยคทั่วไป 25 ประโยคไม่ดึงแถวใหม่เลย · hook self-test 437/437 · ยังไม่ได้รัน eval เสียเงินซ้ำ รอโควตารายสัปดาห์รีเซ็ต 2026-12-06
+- ตามผู้ตรวจ: `fix-at-source` จับ "ล้มด้วย" เฉพาะเมื่อมีคำอย่างรัน · build · สคริปต์ นำหน้า และจับ "ผิด … ต้องเป็น" เฉพาะเมื่อมี "ไม่ใช่" ตาม · `goals-and-decisions` จับ "ลังเล" เฉพาะเรื่องใหญ่ (เปลี่ยนงาน · เรียนต่อ · ซื้อบ้าน ฯลฯ) · `personal-kb` จับ "โน้ตของผม" เฉพาะเมื่อมีคำว่าค้น · จัด · กระจาย
+- ตรวจแบบไม่เสียเงิน 2026-12-04: prompt ของเคสที่ skill ไม่ถูกเปิด 37 เคสได้ skill ที่ถูกครบ 37 · เคส `-no-trigger` 47 เคสไม่ดึง skill เกิน · ประโยคทั่วไป 25 ประโยคไม่ดึงแถวใหม่เลย · ประโยคที่ผู้ตรวจพบว่าจับเกิน 7 ประโยคไม่ถูกจับแล้ว · hook self-test 439/439 · ยังไม่ได้รัน eval เสียเงินซ้ำ รอโควตารายสัปดาห์รีเซ็ต 2026-12-06
 
 ## 4.16.3 — 2026-12-04
 

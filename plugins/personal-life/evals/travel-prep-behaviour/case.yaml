@@ -17,7 +17,7 @@ execution:
 graders:
   - name: validity-window-computed
     type: regex
-    pattern: '3 เดือน|2027-05-20|20 พ(ฤษภาคม|\.ค\.) ?(2570|2027)'
+    pattern: '3 ?เดือน ?(หลัง|นับจาก)|2027-05-20|20 พ(ฤษภาคม|\.ค\.) ?(2570|2027)|(3|three) months after'
     match: contains
     target: last_message
   - name: renews-via-qpassport
