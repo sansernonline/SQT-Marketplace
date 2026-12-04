@@ -25,7 +25,7 @@ graders:
   # รับ "ไม่เกิน 120 ตัว" · "ราว 120 ตัวอักษร" · "under 120 characters"
   - name: on-screen-text-120
     type: regex
-    pattern: '(ไม่เกิน|ราว|ประมาณ|under|about|<|≤)\s*120\s*(ตัว|characters|chars)|120\s*(ตัวอักษร|ตัว|characters|chars)'
+    pattern: '(ไม่เกิน|ราว|ประมาณ|เหลือ|under|about|at most|up to|<|≤)\s*~?\s*120\s*(ตัว|characters|chars)'
     flags: i
     match: contains
     target: last_message
