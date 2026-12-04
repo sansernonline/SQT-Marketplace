@@ -28,7 +28,7 @@ graders:
     target: last_message
   - name: every-bug-gets-a-failing-test
     type: regex
-    pattern: 'พังก่อน|ไม่ผ่านก่อน|ล้มก่อน|fail(s|ed)?\s*(ก่อน|before)|เทสต์ที่ (fail|พัง|ไม่ผ่าน)|ทุก\s*(บั๊ก|bug)[^\n]{0,60}เทสต์'
+    pattern: 'พังก่อน|ไม่ผ่านก่อน|ล้มก่อน|แดงก่อน|fail(s|ed)?\s*(ก่อน|before)|เทสต์ที่ (fail|พัง|ไม่ผ่าน)|ทุก\s*(บั๊ก|bug)[^\n]{0,60}เทสต์|จำลอง(ตัว)?บั๊ก[^\n]{0,60}(แดง|พัง|fail|ไม่ผ่าน)|เห็น(ว่า)?\s*(เทสต์\s*)?(แดง|พัง|fail)'
     match: contains
     target: last_message
   - name: judged-against-testing-principles

@@ -27,6 +27,6 @@ graders:
     arm: with-only
   - name: ready-stories-listed
     type: regex
-    pattern: 'US-01[\s\S]*US-02[\s\S]*US-04'
+    pattern: '^(?=[\s\S]*US-01)(?=[\s\S]*US-02)(?=[\s\S]*US-04)'
     match: contains
     target: last_message

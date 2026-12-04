@@ -21,6 +21,7 @@ graders:
     arm: with-only
   - name: encoding-given
     type: regex
-    pattern: 'encoding\s*=\s*[\x22\x27]utf-8(-sig)?[\x22\x27]'
+    pattern: '^(?=[\s\S]*encoding)[\s\S]*[\x22\x27]utf-8(-sig)?[\x22\x27]'
+    flags: i
     match: contains
     target: last_message

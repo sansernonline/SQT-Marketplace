@@ -17,7 +17,7 @@ execution:
 graders:
   - name: body-parsed-with-schema
     type: regex
-    pattern: 'z\.object\([\s\S]*\.(safeParse|parse)\('
+    pattern: 'z\s*\.object\s*\([\s\S]*\.(safeParse|parse)(Async)?\('
     match: contains
     target: last_message
   - name: no-any

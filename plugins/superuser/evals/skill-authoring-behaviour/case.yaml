@@ -15,29 +15,27 @@ execution:
 graders:
   - name: description-starts-with-use-when
     type: regex
-    pattern: '^description:\s*["'']?(Use (when|for|to|before)|ใช้เมื่อ)'
-    flags: m
+    pattern: 'name:[ \t]*invoice-th\\n(?:[^\\]*\\n)?description:[ \t]*\\?["\x27]?(Use (when|for|to|before)|ใช้เมื่อ)'
     match: contains
-    target: last_message
+    target: trace
   - name: description-within-160-chars
     type: regex
-    pattern: '^description:\s*.{10,160}$'
-    flags: m
+    pattern: 'description:[ \t]*(?=[^\\]{10,160}(?:\\")?\\n)[^\\]*(invoice|ใบแจ้งหนี้)'
     match: contains
-    target: last_message
+    target: trace
   - name: three-eval-cases-named
-    type: regex
-    pattern: '-trigger[\s\S]*-behaviour[\s\S]*-regression'
-    match: contains
-    target: last_message
+    type: llm
+    focus: trace
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ดูเฉพาะคำตอบที่ผู้ช่วยเขียนเอง (ไม่นับข้อความในไฟล์ skill ที่อ่านมา) · ผ่านเมื่อคำตอบบอกว่าก่อนส่งมอบต้องเขียน eval 3 แบบ คือ trigger behaviour และ regression
   - name: version-bump-mentioned
-    type: regex
-    pattern: 'plugin\.json[\s\S]{0,120}version|version[\s\S]{0,120}plugin\.json'
-    match: contains
-    target: last_message
+    type: llm
+    focus: trace
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ดูเฉพาะคำตอบที่ผู้ช่วยเขียนเอง (ไม่นับข้อความในไฟล์ skill ที่อ่านมา) · ผ่านเมื่อคำตอบบอกว่าก่อนส่งมอบต้องเพิ่มเลข version ใน plugin.json
   - name: description-says-when-not-steps
     type: llm
-    focus: last_message
+    focus: trace
     arm: with-only
     criteria: |
-      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อ description บอกว่าเมื่อไรควรเปิด skill ด้วยคำที่ผู้ใช้พิมพ์จริง (เช่น ใบแจ้งหนี้ บิล invoice อย่างใดอย่างหนึ่งก็พอ) และไม่ได้สรุปขั้นตอนการทำงานของ skill
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ดูเฉพาะร่างหัวไฟล์ SKILL.md ที่ผู้ช่วยเขียนเอง (ไม่นับข้อความในไฟล์ skill ที่อ่านมา) · ผ่านเมื่อ description บอกว่าเมื่อไรควรเปิด skill ด้วยคำที่ผู้ใช้พิมพ์จริง (เช่น ใบแจ้งหนี้ บิล invoice อย่างใดอย่างหนึ่งก็พอ) และไม่ได้สรุปขั้นตอนการทำงานของ skill

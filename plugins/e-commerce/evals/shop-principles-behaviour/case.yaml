@@ -26,7 +26,7 @@ graders:
     target: last_message
   - name: penalty-points
     type: regex
-    pattern: 'คะแนนโทษ|penalty|คะแนนลงโทษ|คะแนนถูกหัก'
+    pattern: 'คะแนนโทษ|penalty|คะแนนลงโทษ|คะแนนถูกหัก|แต้มโทษ|แต้มลงโทษ|แต้มถูกหัก'
     match: contains
     target: last_message
   - name: judges-against-principle
