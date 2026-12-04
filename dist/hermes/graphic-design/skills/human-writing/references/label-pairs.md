@@ -1,6 +1,6 @@
 # Label pairs: Thai and English
 
-The skills write answer labels in their Thai form. Reply in the language of the user's latest message, and in an English reply use the English column, so no Thai word appears in English text. Hooks accept both forms of the two skip lines.
+The skills write answer labels in their Thai form. Reply in the language of the user's latest message (any Thai word they typed means Thai), and in an English reply use the English column, so no Thai word appears in English text. Hooks accept both forms of the two skip lines.
 
 | Thai form | English reply |
 |---|---|
