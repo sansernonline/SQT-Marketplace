@@ -1,6 +1,6 @@
 # skill: developer-experience
 
-Use when the users are developers
+Use when building an SDK or dev docs, or auditing developer experience
 
 # developer-experience
 

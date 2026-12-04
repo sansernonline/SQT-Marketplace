@@ -1,6 +1,6 @@
 ---
 name: game-development
-description: Use when building a game
+description: Use when building a game in Unity, Godot or Unreal, or its multiplayer
 argument-hint: <game-design | multiplayer-architecture> <details>
 ---
 
