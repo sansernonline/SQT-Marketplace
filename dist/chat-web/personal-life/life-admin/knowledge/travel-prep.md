@@ -11,7 +11,7 @@ General information — entry rules are set by the destination and change often;
 ## Workflow
 
 1. **Trip card** — destination(s) incl. transit countries, dates, travellers (ages; children travelling with one parent?), purpose (tourism / business / study).
-2. **Passport check (T − 4 months or earlier)** — expiry date vs return date + 6 months; blank pages (2+). Short → renew now (below).
+2. **Passport check (T − 4 months or earlier)** — compare the expiry date with each destination's own rule, written as a date: Schengen counts 3 months after the day you leave the Schengen area and the book must be issued within 10 years; other countries often count 6 months from arrival (table in [travel-facts](references/travel-facts.md)). Blank pages 2+. Short → renew now (below). Long enough for this trip but under 6 months left → say it passes, and suggest renewing for the next trip as an option, not a must.
 3. **Entry rule lookup** — per destination, decide which row of the decision table applies; record the source URL and the date checked.
 4. **Book in the right order** — visa-required trip: refundable flights/hotel first, then visa appointment, then pay the rest after approval.
 5. **Insurance** — buy before departure; match the destination's minimum if any (Schengen €30,000 medical incl. repatriation).
@@ -42,7 +42,8 @@ Current visa-free list for Thai passports: [references/travel-facts.md](referenc
 
 ## Rules
 
-- Confirm **validity windows**, not just possession — "6 months beyond entry" or "beyond departure" is the classic failure
+- Confirm **validity windows**, not just possession — each country counts from its own day (Schengen 3 months after leaving · others often 6 months from arrival); using one rule for every country is the classic failure
+- Every fee figure (visa · passport · e-visa) carries its source and date checked on the same line, or `(รอยืนยัน)`; one disclaimer for the whole answer is not enough
 - Never pay for an e-visa or K-ETA through an agent site you found by search ads; type the official address
 - Everything with a confirmation number lives in the itinerary file, nowhere else
 - Before the plan goes to the user, a fresh `reviewer` checks the whole set (visa · expiry dates · confirmation numbers) against official sources
@@ -81,7 +82,7 @@ Entry rule (per traveller): ______  Source + date checked: ______
 ## Checklist
 
 **T − 4 months**
-- [ ] Passport valid ≥ 6 months after return, 2+ blank pages — every traveller
+- [ ] Passport valid long enough for each destination's rule (Schengen ≥ 3 months after leaving the area · others often ≥ 6 months from arrival), 2+ blank pages — every traveller
 - [ ] Entry rule checked on the official site; visa appointment booked if needed
 
 **T − 2 weeks**
@@ -115,6 +116,7 @@ Emergency block: insurer hotline · Thai embassy/consulate address and phone at 
 ## Contents
 
 - Visa-free destinations (Thai ordinary passport)
+- Passport validity rules
 - Pre-registration and arrival cards
 - Thai passport fees
 - Travel insurance minimums
@@ -136,6 +138,19 @@ Department of Consular Affairs list, July 2026 — 35 destinations. Recheck befo
 Last checked 2026-10-06 · Sources: https://www.nationthailand.com/news/40068149 · https://www.nationthailand.com/news/40068390 · https://english.beijing.gov.cn/latest/lawsandpolicies/202403/t20240301_3578010.html
 
 If the country is not on the list, a visa is needed (Schengen countries, UK, US, Canada, Australia, New Zealand, India e-visa, etc.). Use the embassy or official e-visa site.
+
+## Passport validity rules
+
+Each country counts from its own day. Write the needed date down, then compare it with the expiry date.
+
+| Destination | Passport must be valid until | Worked date |
+|---|---|---|
+| Schengen area (Germany, France, Italy, …) | At least 3 months after the day you leave the Schengen area, and issued within the previous 10 years (Regulation (EU) 2016/399 Art. 6(1)(a)) | Leave 2027-02-20 → valid to at least 2027-05-20 |
+| Other countries | Often 6 months from arrival, sometimes only the length of stay — check the embassy page and ask the airline, which checks at check-in | (รอยืนยัน per country) |
+
+A Thai passport is issued for 5 or 10 years at most, so a Thai book that is still valid always meets the 10-year issue rule (อนุมาน).
+
+Last checked 2026-12-04 · Sources: https://www.legislation.gov.uk/eur/2016/399/article/6/data.xht · https://uk.diplo.de/uk-en/02/visa-faq-2442852 · https://europa.eu/youreurope/citizens/travel/entry-exit/non-eu-nationals/index_en.htm
 
 ## Pre-registration and arrival cards
 

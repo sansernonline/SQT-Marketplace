@@ -13,7 +13,7 @@ General information — entry rules are set by the destination and change often;
 ## Workflow
 
 1. **Trip card** — destination(s) incl. transit countries, dates, travellers (ages; children travelling with one parent?), purpose (tourism / business / study).
-2. **Passport check (T − 4 months or earlier)** — expiry date vs return date + 6 months; blank pages (2+). Short → renew now (below).
+2. **Passport check (T − 4 months or earlier)** — compare the expiry date with each destination's own rule, written as a date: Schengen counts 3 months after the day you leave the Schengen area and the book must be issued within 10 years; other countries often count 6 months from arrival (table in [travel-facts](references/travel-facts.md)). Blank pages 2+. Short → renew now (below). Long enough for this trip but under 6 months left → say it passes, and suggest renewing for the next trip as an option, not a must.
 3. **Entry rule lookup** — per destination, decide which row of the decision table applies; record the source URL and the date checked.
 4. **Book in the right order** — visa-required trip: refundable flights/hotel first, then visa appointment, then pay the rest after approval.
 5. **Insurance** — buy before departure; match the destination's minimum if any (Schengen €30,000 medical incl. repatriation).
@@ -44,7 +44,8 @@ Current visa-free list for Thai passports: [references/travel-facts.md](referenc
 
 ## Rules
 
-- Confirm **validity windows**, not just possession — "6 months beyond entry" or "beyond departure" is the classic failure
+- Confirm **validity windows**, not just possession — each country counts from its own day (Schengen 3 months after leaving · others often 6 months from arrival); using one rule for every country is the classic failure
+- Every fee figure (visa · passport · e-visa) carries its source and date checked on the same line, or `(รอยืนยัน)`; one disclaimer for the whole answer is not enough
 - Never pay for an e-visa or K-ETA through an agent site you found by search ads; type the official address
 - Everything with a confirmation number lives in the itinerary file, nowhere else
 - Before the plan goes to the user, a fresh `reviewer` checks the whole set (visa · expiry dates · confirmation numbers) against official sources
