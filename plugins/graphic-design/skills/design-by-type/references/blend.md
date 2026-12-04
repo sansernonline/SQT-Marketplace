@@ -4,14 +4,18 @@
 
 Popularity tells you the work already pleased many people; fit tells you it suits this project. Keep a work only if it has both. Write the number and the date you saw it, because counts change.
 
-| Source | Number to record | Notes (seen 2026-11-19) |
-|---|---|---|
-| Dribbble | likes · views | On the shot page when it loads; when it hides them (not logged in), use the count on the search results page. Sort the search by Popular. |
-| Behance | appreciations · views | On the project page. Often blocks scripts after a few pages (403 or Cloudflare); open by hand or move on. |
-| Meta Ad Library | how long the ad has run | No likes. An ad still running after months is one that sells; record the start date. |
-| Template stores (Envato · Creative Market · Freepik) | sales · downloads · likes, when shown | Many pages show none; use them as the "common look" to step away from. |
-| Real brands and competitors | brand size (customers · reviews · countries) | No per-work numbers. A real brand in the same industry counts as proven by the market. |
-| Pinterest · Canva | saves when shown | Usually blocked or hidden; view by hand only, never crawl. |
+**Working through `WebFetch` (no browser), take the popularity proof from the sources that show a number to it, and the look from any source.** Measured 2026-12-04 with `WebFetch` in Claude Code 2.1.335: GraphicRiver and ThemeForest pages showed sales (category list and item page), Creative Market showed sales and stars, and Awwwards showed each site's award with its date. Dribbble shot and search pages came back empty, Behance, Freepik and Canva returned 403, Pinterest was empty, and Envato Elements showed no numbers. So each direction can still carry a number: one work from a store or an award list gives it, while a Dribbble or Behance work cited for its look carries `ไม่แสดงยอด` and the reason it fits.
+
+| Source | Number to record | Read by `WebFetch` (2026-12-04) | Notes |
+|---|---|---|---|
+| GraphicRiver · ThemeForest (Envato Market) | sales | yes, on the category list and the item page | Print templates (flyer · poster · banner) are on GraphicRiver; sort by best sellers. |
+| Creative Market | sales · stars | yes, on the product page | Find product pages with WebSearch, then open them. |
+| Awwwards | award (Site of the Day · Honorable Mention) and its date | yes | Web and digital work; no vote counts are shown. |
+| Dribbble | likes · views | no: shot and search pages empty | Open by hand when a browser is available; a like count sometimes appears in a WebSearch snippet, which you may record with the words "from the search result". |
+| Behance | appreciations · views | no: 403 | Open by hand or move on. |
+| Meta Ad Library | how long the ad has run | not tried | No likes. An ad still running after months is one that sells; record the start date. |
+| Real brands and competitors | brand size (customers · reviews · countries) | their own pages usually open | No per-work numbers. A real brand in the same industry counts as proven by the market. |
+| Envato Elements · Freepik · Pinterest · Canva | downloads · saves when shown | no: no numbers, 403 or empty | View by hand only, never crawl. |
 
 When no number is visible, write `ไม่แสดงยอด` and say why the work is still worth using (real brand, the owner liked it, same industry). Do not invent a number.
 

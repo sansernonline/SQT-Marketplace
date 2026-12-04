@@ -1,5 +1,27 @@
 # ผล eval ของ graphic-design
 
+## 2026-12-04 · เว็บอ้างอิงที่อ่านยอดได้ และฐาน val หลังแก้ตัวตรวจ · graphic-design 0.45.5 · superuser 4.16.5 · sonnet · ไม่มีแขนเทียบ · เคสละ 3 รอบ · $5.26
+
+**สรุป:** `design-by-type-trigger` ขึ้นจาก 0.50 เป็น 1.00 หลังให้ทุกแนวมีงานจากเว็บที่ `WebFetch` อ่านยอดได้ · ฐาน val ใหม่ 68.5% หลังแก้ตัวตรวจ 4 ตัว (ก่อนแก้ 68.1% · คิดจากคะแนนรายเคสก่อนปัด ค่าที่ปัดในตารางรวมได้ 68.3%) จึงใช้ 68.5% เป็นฐานของรอบถัดไป
+
+ผลวัดเว็บอ้างอิงด้วย `WebFetch` (Claude Code 2.1.335 · 2026-12-04): GraphicRiver และ ThemeForest เห็นยอดขาย · Creative Market เห็นยอดขายและดาว · Awwwards เห็นรางวัลพร้อมวันที่ · Dribbble หน้างานและหน้าค้นหาว่าง · Behance Freepik Canva ตอบ 403 · Pinterest ว่าง · Envato Elements ไม่แสดงยอด
+
+| # | เคส | รอบ 6 | ครั้งนี้ | หมายเหตุ |
+|---|---|---|---|---|
+| 1 | `design-by-type-trigger` (train) | 0.50 | 1.00 | ตัวตรวจ `popular-refs-planned` ผ่านครบ 3 รอบ |
+| 2 | `design-by-type-behaviour` (train) | 0.67 | 0.83 | วัด 2 ครั้ง: ครั้งแรก 0.50 เพราะขาดบรรทัด `ที่เปลี่ยนให้เป็นของเรา` · หลังแก้ขั้น 7 ได้ 0.83 |
+| 3 | `design-by-type-banner-trigger` (train) | 0.67 | 0.67 | ครั้งแรก 0.17 เพราะตัวบอก skill แนะนำแค่ superuser แล้ว model หมด turn · หลังเพิ่มแถว router เปิด design-by-type ครบ 3 รอบ · `three-directions-with-refs` ยังตก 2 รอบ |
+| 4 | `design-by-type-val-menu-board-behaviour` | 0.44 | 0.83 | แยก `price-duty` เป็น 4 ตัวตรวจ · `price-shown` ตก 2 รอบ |
+| 5 | `line-design-val-animated-sticker-behaviour` | 1.00 | 1.00 | – |
+| 6 | `design-review-val-contrast-blocking-behaviour` | 0.83 | 0.75 | ไม่ได้แก้ · `three-fixes-and-block` ตก 3 รอบ |
+| 7 | `video-editing-val-subtitle-burnin-behaviour` | 0.92 | 0.75 | ตัดข้อ 4 ของ `pushback-reasons` · ยังตก 2 รอบ |
+| 8 | `video-script-val-clip-textload-trigger` | 0.33 | 0.44 | regex ต้องมีคำจำกัดนำหน้า 120 · `hook-first-one-cta` ตก 3 รอบ |
+| 9 | `print-ready-files-val-food-label-behaviour` | 0.56 | 0.33 | ตัดข้อ 3 ของ `qr-and-signoff` แต่ยังตก 3 รอบ · `name-height-2mm` ตก 3 รอบ (เดิม 1) |
+
+- val ข้อ 6 ถึง 9 ขยับขึ้นลงทั้งที่ไม่ได้แก้ skill เคสละ 3 รอบจึงยังแกว่งราว 0.2 ต่อเคส ฐาน 68.5% นี้ใช้เทียบรุ่นถัดไปได้ แต่การเปลี่ยนไม่เกิน 0.2 ในเคสเดียวยังสรุปไม่ได้
+- ตัวบอก skill ยังแนะนำ `job-search` ทุกครั้งที่ประโยคมีคำว่า LinkedIn (แถวของ personal-life) model ไม่ได้เปิดก็จริง แต่เป็นงานที่ควรแก้แถวนั้นต่อ
+- ผลดิบ `_to_delete/2026-12-04-refs/{refs,refs2}.json` ในโฟลเดอร์หลัก
+
 ## 2026-12-04 · รอบ 6 แก้เคส train ที่ต่ำ และตั้งฐาน val ชุดใหม่ · graphic-design 0.45.4 · sonnet · ไม่มีแขนเทียบ · เคสละ 3 รอบ · $10.01
 
 **สรุป:** 7 เคส train ที่ต่ำกว่า 0.7 ในรอบ 5 ขึ้น 6 เคส ลง 1 เคส · val ชุดใหม่ 6 เคสได้ 68.1% จึงใช้เป็นฐานแยกรุ่นต่อจากนี้ได้ (val เดิมอยู่ที่ 96.3%) · แก้จาก train เท่านั้น ไม่แตะ skill จากผล val
