@@ -212,7 +212,7 @@ export function logBlock(teamDir, input, kind, text, now = new Date()) {
     const ts = localStamp(now), dir = join(teamDir, "log", ts.slice(0, 10));
     mkdirSync(dir, { recursive: true });
     const gate = String(text).match(/^\s*([A-Za-z][\w ./-]{0,30}?) gate\b/)?.[1] ?? (kind === "tool-error" ? input?.tool_name : null) ?? kind;
-    appendFileSync(join(dir, BLOCKS_FILE), JSON.stringify({ ts, session: String(input?.session_id ?? "").slice(0, 8), event: input?.hook_event_name ?? null, agent: input?.agent_type ?? (input?.agent_id ? "subagent" : "main"), tool: input?.tool_name ?? null, kind, gate, text: redact(text, 400) }) + "\n");
+    appendFileSync(join(dir, BLOCKS_FILE), JSON.stringify({ ts, session: String(input?.session_id ?? "").slice(0, 8), event: input?.hook_event_name ?? null, agent: input?.agent_type ?? (input?.agent_id ? "subagent" : "main"), tool: input?.tool_name ?? null, kind, gate, text: redact(String(text).split(homedir()).join("~"), 400) }) + "\n");
   } catch { /* จดไม่ได้ต้องไม่ทำให้ด่านเสีย */ }
 }
 // สรุปต่อ ชนิด · ด่าน: จำนวนครั้ง และข้อความล่าสุด · node superuser-hook.mjs --blocks [วัน] < /dev/null
@@ -735,7 +735,7 @@ const OWNER_ONLY = /บัตร|การ์ด|\bcard\b|(ใส่|กรอ�
 // The owner looks at Claude Code's own screen (a mod band, the prompt box): the agent cannot see it, even when the line quotes
 // on-screen text in backticks, which RUNNABLE reads as a command (blocked wrongly 2026-12-04) · a web page or a script's output is not this
 const LOOK = /ด้วยตา|ควรเห็น|\bby eye\b|\byou should see\b/i;
-const CC_SCREEN = /\bband\b|ช่องพิมพ์|above the prompt|prompt box|claude code/i;
+const CC_SCREEN = /\bband\b|ช่องพิมพ์|above the prompt|prompt box/i;
 const ownerItem = (l) => TRIED.test(l) || CC_UI.test(l) || (LOOK.test(l) && CC_SCREEN.test(l)) || (!RUNNABLE.test(l) && OWNER_ONLY.test(l));
 // เหตุผลข้ามที่ agent แก้ได้เอง (บทเรียน 2026-12-01 Hermes: ยกให้เจ้าของเปิดหน้าต่างใหม่ restart gateway ตอบอนุมัติ และคุยทดสอบเอง)
 const WEAK_SKIP = /หน้าต่างใหม่|เปิด\s*(หน้าต่าง|terminal|powershell)\s*ใหม่|terminal ใหม่|new (terminal |powershell |shell )?window|(?<!non-)interactive|ตอบอนุมัติ|กดอนุมัติ|ตอบ.{0,10}หน้าจอ|approv\w* (the |a )?prompt|ตัวแปร.{0,20}(ใหม่|หน้าต่าง)|env(ironment)? var/i;
@@ -2456,7 +2456,10 @@ function selfTest() {
     const head = "เสร็จ\n\n**ต้องให้คุณทำ**\n";
     return handbackGate(`${head}- ตรวจ #9 ด้วยตา: เปิด band งานเบื้องหลัง ควรเห็น \`[-]\` อยู่ท้ายเส้นประ และมีบรรทัดว่างเหนือ band หรือเหนือ \`plugin panel hidden\` แล้วตอบ \`1 ok\` หรือบอกว่าผิดตรงไหน`) === null
       && /Handback gate/.test(handbackGate(`${head}- ตรวจด้วยตาว่าหน้า https://test.example.com ควรเห็นปุ่มสีน้ำเงิน`) ?? "")
-      && /Handback gate/.test(handbackGate(`${head}- รัน \`node statusline.mjs\` แล้วดูว่า status line ถูก`) ?? "");
+      && /Handback gate/.test(handbackGate(`${head}- รัน \`node statusline.mjs\` แล้วดูว่า status line ถูก`) ?? "")
+      // ผู้ตรวจ PR #228: คำว่า claude code อย่างเดียวไม่ใช่จอของเจ้าของ
+      && /Handback gate/.test(handbackGate(`${head}- รัน \`claude --version\` ใน claude code ควรเห็น 2.x`) ?? "")
+      && /Handback gate/.test(handbackGate(`${head}- เปิดหน้าเว็บ แล้วดูว่าใน claude code docs ควรเห็นปุ่ม Copy`) ?? "");
   }]);
   gates.push(["blocks-errors.jsonl: ด่านบล็อก · เครื่องมือล้ม → จด 1 บรรทัดพร้อมชื่อด่าน · ปิดโมดูล log → ไม่จด · --blocks สรุปเรียงตามจำนวน", [], true, () => {
     const td = join(tmpdir(), `sqt-blocks-${process.pid}`), off = join(tmpdir(), `sqt-blocks-off-${process.pid}`), now = new Date(2026, 11, 4, 10);
