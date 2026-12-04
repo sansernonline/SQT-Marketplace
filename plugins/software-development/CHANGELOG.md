@@ -1,5 +1,14 @@
 # Changelog — software-development
 
+## 4.8.2 — 2026-12-04
+
+ผู้ใช้ถามว่าปรับครบทุก plugin แล้วหรือยัง · ปิดข้อค้างจากผลตรวจ skill วันที่ 2026-12-03 แถว 7 (คำอธิบายสั้นจนไม่มีคำที่คนพิมพ์)
+
+- คำอธิบาย `developer-experience` บอกงานจริงตามโหมดของ skill: ทำ SDK · เอกสารนักพัฒนา · ตรวจประสบการณ์ของนักพัฒนา (dx-audit) (เดิม "Use when the users are developers")
+- คำอธิบาย `game-development` เติม Unity · Godot · Unreal และ multiplayer (เดิม "Use when building a game")
+- คำอธิบาย `security-operations` เติมเหตุด้านความปลอดภัย (security incident) ให้ต่างจาก `incidents-and-monitoring` ที่รับระบบล่ม
+- ยังไม่ได้รัน trigger eval วัดผล รอรอบรันเสียเงินหลังโควตารายสัปดาห์รีเซ็ต 2026-12-06
+
 ## 4.8.1 — 2026-12-04
 
 ผู้ใช้สั่ง "รัน evals" กับเคสใหม่ของ 4.8.0

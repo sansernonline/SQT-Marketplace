@@ -1,6 +1,6 @@
 ---
 name: developer-experience
-description: Use when the users are developers
+description: Use when building an SDK or dev docs, or auditing developer experience
 argument-hint: <dx-audit | sdk-design> <details>
 ---
 

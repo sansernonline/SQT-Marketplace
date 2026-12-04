@@ -299,13 +299,13 @@
 
 ### 13. developer-experience
 **ใช้กับ:** devrel-engineer
-**Description:** Use when the users are developers
+**Description:** Use when building an SDK or dev docs, or auditing developer experience
 
 ---
 
 ### 14. game-development
 **ใช้กับ:** game-designer, game-developer
-**Description:** Use when building a game
+**Description:** Use when building a game in Unity, Godot or Unreal, or its multiplayer
 
 ---
 
@@ -317,7 +317,7 @@
 
 ### 16. security-operations
 **ใช้กับ:** security-analyst, security-engineer
-**Description:** Use when running SOC, SIEM rules or threat hunting
+**Description:** Use when running SOC, SIEM rules, threat hunts or a security incident
 
 ---
 
