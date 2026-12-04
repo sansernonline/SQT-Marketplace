@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.45.7 — 2026-12-04
+
+- playbook learn-from-session ขั้น 1 ให้ดูสรุปด่านที่บล็อกและ error จาก `node <plugin>/hooks/superuser-hook.mjs --blocks 14 < /dev/null` แล้วแก้ด่านที่บล็อกผิดซ้ำ (คัดลอกจาก superuser 4.16.8)
+
 ## 0.45.6 — 2026-12-04
 
 ผู้ใช้สั่ง "do 4,5,6" (ข้อ 6: เคส `design-by-type-banner-trigger` ยังตก `three-directions-with-refs` 2 ใน 3 รอบ)

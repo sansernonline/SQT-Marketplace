@@ -203,6 +203,31 @@ export function logFileName(agent) {
   return String(agent || "main").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, 60) || "main";
 }
 
+// blocks-errors.jsonl · 1 บรรทัดต่อครั้งที่ด่านของ hook บล็อก ปฏิเสธ หรือถามเจ้าของ · ที่ hook เองพัง · ที่เครื่องมือล้ม
+// ไว้ให้ playbook learn-from-session หาด่านที่บล็อกผิดแล้วแก้ (เจ้าของขอ 2026-12-04) · ปิดโมดูล log = ไม่จด · จดพังต้องไม่ทำให้ hook เสีย
+export const BLOCKS_FILE = "blocks-errors.jsonl";
+export function logBlock(teamDir, input, kind, text, now = new Date()) {
+  try {
+    if (!teamDir || !moduleOn(teamDir, "log")) return;
+    const ts = localStamp(now), dir = join(teamDir, "log", ts.slice(0, 10));
+    mkdirSync(dir, { recursive: true });
+    const gate = String(text).match(/^\s*([A-Za-z][\w ./-]{0,30}?) gate\b/)?.[1] ?? (kind === "tool-error" ? input?.tool_name : null) ?? kind;
+    appendFileSync(join(dir, BLOCKS_FILE), JSON.stringify({ ts, session: String(input?.session_id ?? "").slice(0, 8), event: input?.hook_event_name ?? null, agent: input?.agent_type ?? (input?.agent_id ? "subagent" : "main"), tool: input?.tool_name ?? null, kind, gate, text: redact(String(text).split(homedir()).join("~"), 400) }) + "\n");
+  } catch { /* จดไม่ได้ต้องไม่ทำให้ด่านเสีย */ }
+}
+// สรุปต่อ ชนิด · ด่าน: จำนวนครั้ง และข้อความล่าสุด · node superuser-hook.mjs --blocks [วัน] < /dev/null
+export function blockReport(teamDir, days = 14, now = new Date()) {
+  const logDir = teamDir && join(teamDir, "log");
+  if (!logDir || !existsSync(logDir)) return "no .claude/superuser/log folder (log module off or no project here)";
+  const from = localStamp(new Date(now.getTime() - days * 864e5)).slice(0, 10), groups = {};
+  for (const d of readdirSync(logDir).filter((n) => DAY.test(n) && n >= from).sort()) {
+    let lines = []; try { lines = readFileSync(join(logDir, d, BLOCKS_FILE), "utf8").split("\n").filter(Boolean); } catch { continue; }
+    for (const l of lines) { let e; try { e = JSON.parse(l); } catch { continue; } const g = (groups[`${e.kind} · ${e.gate}`] ??= { n: 0 }); g.n++; g.last = e; }
+  }
+  const rows = Object.entries(groups).sort((a, b) => b[1].n - a[1].n).map(([k, g]) => `${String(g.n).padStart(4)}  ${k}  · last ${g.last.ts.slice(0, 16)}: ${String(g.last.text).replace(/\s+/g, " ").slice(0, 200)}`);
+  return `blocks and errors in the last ${days} days (log/<date>/${BLOCKS_FILE}):\n${rows.join("\n") || "  none"}`;
+}
+
 // runs.jsonl · 1 บรรทัดต่อ 1 งานลูกทีม (run) + 1 บรรทัดต่อรายงานที่ลูกทีมส่งกลับ (result) + 1 บรรทัดต่อคำปฏิเสธหรือรับของผู้ใช้ (feedback) · ใช้โดย skill model-scorecard
 // ค่าที่ขึ้นต้นด้วยการอนุมานจากคำ (step · verdict · user_feedback) ไม่ใช่ผลวัด · ไฟล์เดิมไม่เปลี่ยนรูปแบบ
 export const RUNS_FILE = "runs.jsonl";
@@ -707,7 +732,11 @@ const TRIED = /ลองแล้ว|\btried\b/i;
 const CC_UI = /restart (the )?claude code|รีสตาร์ท claude code|เปิด claude code ใหม่|shift\s*\+\s*tab|(^|[\s`])\/(reload-plugins|plugin|permissions)(?=$|[\s`'")])/i;
 const RUNNABLE = /`(?!\/)[^`]+`|(^|[\s(])(รัน|run|restart|rebuild|รีสตาร์ท|รีบิลด์)(?=[\s`]|$)/i;
 const OWNER_ONLY = /บัตร|การ์ด|\bcard\b|(ใส่|กรอก|วาง|ขอ|สมัคร|หา)\s*(\S+\s+){0,2}?(api\s*)?(key\b|คีย์)|\b(enter|paste|provide|get) (your |an? |the )?(\S+ )?(api )?key\b|เซ็น|\bsign|ซื้อ|จ่าย|โอน|\bpay|\bbuy|ลองพิมพ์|ลองถาม|คนที่ไม่เคย|someone|a person/i;
-const ownerItem = (l) => TRIED.test(l) || CC_UI.test(l) || (!RUNNABLE.test(l) && OWNER_ONLY.test(l));
+// The owner looks at Claude Code's own screen (a mod band, the prompt box): the agent cannot see it, even when the line quotes
+// on-screen text in backticks, which RUNNABLE reads as a command (blocked wrongly 2026-12-04) · a web page or a script's output is not this
+const LOOK = /ด้วยตา|ควรเห็น|\bby eye\b|\byou should see\b/i;
+const CC_SCREEN = /\bband\b|ช่องพิมพ์|above the prompt|prompt box/i;
+const ownerItem = (l) => TRIED.test(l) || CC_UI.test(l) || (LOOK.test(l) && CC_SCREEN.test(l)) || (!RUNNABLE.test(l) && OWNER_ONLY.test(l));
 // เหตุผลข้ามที่ agent แก้ได้เอง (บทเรียน 2026-12-01 Hermes: ยกให้เจ้าของเปิดหน้าต่างใหม่ restart gateway ตอบอนุมัติ และคุยทดสอบเอง)
 const WEAK_SKIP = /หน้าต่างใหม่|เปิด\s*(หน้าต่าง|terminal|powershell)\s*ใหม่|terminal ใหม่|new (terminal |powershell |shell )?window|(?<!non-)interactive|ตอบอนุมัติ|กดอนุมัติ|ตอบ.{0,10}หน้าจอ|approv\w* (the |a )?prompt|ตัวแปร.{0,20}(ใหม่|หน้าต่าง)|env(ironment)? var/i;
 // คำสั่งที่ถูกปฏิเสธเพราะห่อด้วย cd && หรือ | tail ไม่ตรงกฎ permissions.allow (บทเรียน 2026-12-02: install-global-rules.ps1 ถูกส่งคืนเจ้าของทั้งที่มีกฎอนุญาต) · ! รันใน Git Bash ซึ่งตัด \ ใน path ทิ้ง
@@ -1405,7 +1434,10 @@ function preWriteGate(input) {
   if (input.hook_event_name !== "PreToolUse" || !(ask || PRE_TOOLS.includes(input.tool_name) || /^mcp__/.test(input.tool_name ?? ""))) return;
   const root = findProjectRoot(input.cwd ?? process.cwd());
   const teamDir = root && teamDirOf(root);
-  const answer = (decision, reason) => process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: decision, permissionDecisionReason: reason } }));
+  const answer = (decision, reason) => {
+    logBlock(teamDir, input, decision, reason);
+    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: decision, permissionDecisionReason: reason } }));
+  };
   if (ask) { const r = moduleOn(teamDir, "ask_gate") ? askGate(input, existsSync(askOkFile(input.session_id))) : ""; if (r) answer("deny", r); return; }
   if (input.tool_name === "Bash" && isTrustCmd(input.tool_input?.command ?? "")) { answer("deny", TRUST_DENY); return; }
   if (["Agent", "Task"].includes(input.tool_name)) { const r = agentGate(input, teamDir); if (r) answer("deny", r); return; }
@@ -1974,10 +2006,11 @@ function main() {
     let note = "";
     // วนจนเสร็จ (R4): ทำงานก่อนด่านอื่นและไม่ดู stop_hook_active · ยังไม่ถึงคำสัญญา = ไม่ให้จบ
     if (!input.agent_id && modOn(teamDir, "completion_loop")) {
-      try { const l = loopStopGate(input); if (l?.block) { out({ decision: "block", reason: l.block }); return; } note = l?.say ?? ""; } catch { /* วนพังต้องไม่ทำให้จบไม่ได้ */ }
+      try { const l = loopStopGate(input); if (l?.block) { logBlock(teamDir, input, "block", l.block); out({ decision: "block", reason: l.block }); return; } note = l?.say ?? ""; } catch (e) { logBlock(teamDir, input, "hook-error", `loopStopGate: ${e?.stack ?? e}`); /* วนพังต้องไม่ทำให้จบไม่ได้ */ }
     }
     if (!root) { if (note) out({ systemMessage: note }); return; }
-    let reason = ""; try { reason = stopGate(input, teamDir, root); } catch { /* ด่านพังต้องไม่ทำให้สรุปหาย */ }
+    let reason = ""; try { reason = stopGate(input, teamDir, root); } catch (e) { logBlock(teamDir, input, "hook-error", `stopGate: ${e?.stack ?? e}`); /* ด่านพังต้องไม่ทำให้สรุปหาย */ }
+    if (reason) logBlock(teamDir, input, "block", reason);
     if (reason) out({ decision: "block", reason, ...(note ? { systemMessage: note } : {}) }); else if (note) out({ systemMessage: note });
     try { stopSummary(input, teamDir); } catch { /* สรุปพังต้องไม่บล็อกการจบ */ }
     return;
@@ -2024,6 +2057,8 @@ function logAndNotice(input, raw, root, teamDir, event) {
   const logDir = join(teamDir, "log", entry.ts.slice(0, 10));
   mkdirSync(logDir, { recursive: true });
   appendFileSync(join(logDir, `${logFileName(entry.agent)}.jsonl`), JSON.stringify(entry) + "\n");
+  // เครื่องมือล้ม (ไม่นับที่ผู้ใช้กด Esc ขัด) → จดสาเหตุไว้ดูทีหลัง · บรรทัดข้างบนมีแค่ ok:false
+  if (event === "PostToolUseFailure" && !input.is_interrupt) logBlock(teamDir, input, "tool-error", `${entry.target ?? ""} → ${String(input.error ?? input.tool_response?.error ?? "")}`, now);
   try {
     const rules = entry.role ? readJson(join(HERE, "step-rules.json"), null) : null;
     for (const run of runEvents(input, entry, rules)) appendFileSync(join(logDir, RUNS_FILE), JSON.stringify(run) + "\n");
@@ -2416,6 +2451,29 @@ function selfTest() {
       && /can do itself/.test(handbackGate(`${head}- run hermes and approve the hook\n\nHandback skipped: the CLI is interactive`) ?? "")
       && handbackGate(`${head}- กด Shift+Tab ใน session AnyMemory\n- พิมพ์ \`/reload-plugins\` ใน session นั้น\n- ใส่ API key ของ OpenAI ใน .env`) === null
       && handbackGate(`${head}- กด Shift+Tab\n\nข้ามลองก่อน: ปุ่มในหน้าต่าง session อื่นต้องกดเอง`) === null;
+  }]);
+  gates.push(["handback: เจ้าของดูจอ Claude Code ด้วยตา (บล็อกผิดจริง 2026-12-04) → ผ่าน · ดูหน้าเว็บ หรือรันสคริปต์แล้วดู → ยังเตือน", [], true, () => {
+    const head = "เสร็จ\n\n**ต้องให้คุณทำ**\n";
+    return handbackGate(`${head}- ตรวจ #9 ด้วยตา: เปิด band งานเบื้องหลัง ควรเห็น \`[-]\` อยู่ท้ายเส้นประ และมีบรรทัดว่างเหนือ band หรือเหนือ \`plugin panel hidden\` แล้วตอบ \`1 ok\` หรือบอกว่าผิดตรงไหน`) === null
+      && /Handback gate/.test(handbackGate(`${head}- ตรวจด้วยตาว่าหน้า https://test.example.com ควรเห็นปุ่มสีน้ำเงิน`) ?? "")
+      && /Handback gate/.test(handbackGate(`${head}- รัน \`node statusline.mjs\` แล้วดูว่า status line ถูก`) ?? "")
+      // ผู้ตรวจ PR #228: คำว่า claude code อย่างเดียวไม่ใช่จอของเจ้าของ
+      && /Handback gate/.test(handbackGate(`${head}- รัน \`claude --version\` ใน claude code ควรเห็น 2.x`) ?? "")
+      && /Handback gate/.test(handbackGate(`${head}- เปิดหน้าเว็บ แล้วดูว่าใน claude code docs ควรเห็นปุ่ม Copy`) ?? "");
+  }]);
+  gates.push(["blocks-errors.jsonl: ด่านบล็อก · เครื่องมือล้ม → จด 1 บรรทัดพร้อมชื่อด่าน · ปิดโมดูล log → ไม่จด · --blocks สรุปเรียงตามจำนวน", [], true, () => {
+    const td = join(tmpdir(), `sqt-blocks-${process.pid}`), off = join(tmpdir(), `sqt-blocks-off-${process.pid}`), now = new Date(2026, 11, 4, 10);
+    rmSync(td, { recursive: true, force: true }); rmSync(off, { recursive: true, force: true });
+    mkdirSync(off, { recursive: true }); writeFileSync(join(off, "config.json"), JSON.stringify({ modules: { log: false } }));
+    const ev = { session_id: "abcdef123456", hook_event_name: "Stop" };
+    logBlock(td, ev, "block", "Handback gate (SuperUser): 1 item(s) under …", now);
+    logBlock(td, ev, "block", "Handback gate (SuperUser): 2 item(s) under …", now);
+    logBlock(td, { ...ev, hook_event_name: "PostToolUseFailure", tool_name: "Bash" }, "tool-error", "npm test → exit 1 โทร 0812345678", now);
+    logBlock(off, ev, "block", "Review gate (SuperUser): x", now);
+    const lines = readFileSync(join(td, "log", "2026-12-04", BLOCKS_FILE), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    const rep = blockReport(td, 14, now);
+    return lines.length === 3 && lines[0].gate === "Handback" && lines[0].session === "abcdef12" && lines[2].gate === "Bash" && !/0812345678/.test(lines[2].text)
+      && !existsSync(join(off, "log")) && /^\s+2\s+block · Handback/m.test(rep) && /tool-error · Bash/.test(rep);
   }]);
   gates.push(["ask_once: เครื่องมือที่ถามแล้วได้รัน = อนุญาตทั้ง session · เครื่องมืออื่นไม่นับ · Guard แยกตามข้อ · ค่าลับไม่จำ", [], true, () => {
     const sid = `selftest-askonce-${process.pid}-${Date.now()}`, pii = "PII gate (SuperUser): what is about to be written to a.md contains a phone number · rule: x";
@@ -3131,6 +3189,11 @@ ${rows}
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("/superuser-hook.mjs")) {
   if (process.argv.includes("--self-test")) selfTest();
+  if (process.argv.includes("--blocks")) {   // --blocks [วัน] · ด่านที่บล็อกและ error ของโปรเจกต์ที่ cwd (playbook learn-from-session ขั้น 1)
+    const root = findProjectRoot(process.cwd()), days = Number(process.argv[process.argv.indexOf("--blocks") + 1]) || 14;
+    console.log(blockReport(root && teamDirOf(root), days));
+    process.exit(0);
+  }
   if (process.argv.includes("--route-replay") || process.argv.includes("--cache-diff")) {
     // เครื่องมือของคนแก้ plugin (ข้อ 36) · --route-replay [โฟลเดอร์ .claude/superuser] · --cache-diff
     const router = readJson(join(HERE, "skill-router.json"), {});
@@ -3144,6 +3207,8 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("/superuser-hook.mjs")) {
     }
     process.exit(0);
   }
-  try { main(); } catch { /* log ล้มต้องไม่ทำให้งานหลักล้ม */ }
+  try { main(); } catch (e) {   // log ล้มต้องไม่ทำให้งานหลักล้ม · แต่จดไว้ จะได้รู้ว่า hook พัง (เดิมเงียบหาย)
+    try { const r = findProjectRoot(process.cwd()); logBlock(r && teamDirOf(r), {}, "hook-error", `main: ${e?.stack ?? e}`); } catch { /* จดไม่ได้ก็ออกเงียบ */ }
+  }
   process.exit(0);
 }
