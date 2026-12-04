@@ -2,8 +2,9 @@
 
 python scripts/diagrams/v2/team_folder.py <โฟลเดอร์ html>
 1 รูป 1 ข้อสรุป: ไฟล์ไหนมีทุกโปรเจกต์ · ไฟล์ไหนเกิดเมื่อใช้งานบางแบบ · ไฟล์ไหนมีแค่ใน repo นี้ · ไฟล์ไหนอยู่ระดับเครื่อง
-ต้นทางของข้อมูล: plugins/superuser/skills/superuser/references/team-files.md · skills/handoff/references/team-memory.md
-แก้รายการไฟล์ที่ GROUPS ด้านล่าง เมื่อ 2 ไฟล์นั้นเปลี่ยน
+ต้นทางของข้อมูล: plugins/superuser/skills/superuser/references/team-files.md · references/modules.md · skills/handoff/references/team-memory.md
+และโฟลเดอร์ .claude/superuser/ จริงของ repo นี้ (cards/ · digest.md · plans/ · research/ ฯลฯ ที่ 3 ไฟล์นั้นไม่ได้เขียนถึง)
+แก้รายการไฟล์ที่ GROUPS ด้านล่าง เมื่อไฟล์เหล่านั้นเปลี่ยน
 """
 import os
 import sys
@@ -21,7 +22,7 @@ except Exception:
 
 W = 864
 GIT, NOGIT = "commit ได้", "ไม่ commit"
-SW["commit"] = ("dot", C["skill"], "ป้ายเขียว = เก็บใน git ได้ · ป้ายเทา = อยู่ใน .gitignore")
+SW["commit"] = ("dot", C["skill"], "ป้ายเขียว = เก็บใน git ได้ · ป้ายเทา = ไม่ commit")
 
 # (ชื่อไฟล์ · ทำอะไร · ใครเขียน → สีแถบซ้าย · ป้าย git หรือ None)
 GROUPS = [
@@ -31,10 +32,10 @@ GROUPS = [
         ("IMPROVEMENTS.md", "ความรู้ใหม่ที่ใช้กับงานอื่นได้ รอรวมเข้า skill → ส่งต่อเข้าคิวกลางของเครื่องด้วย", "core", GIT),
         ("log/", "hook จดทุกการกระทำ → <วันที่>/<agent>.jsonl · runs · tokens · SUMMARY.md สรุปให้คนอ่าน", "hook", NOGIT),
         ("state.json", "สถานะล่าสุดของทีมที่ hook อัปเดตทุกเหตุการณ์ · statusline อ่านจากที่นี่", "hook", NOGIT),
-        ("inbox/ · inbox/done/", "คิวข้อความถึงทีม คนหรือบอทวางไฟล์ไว้ → หัวหน้าทีมอ่าน ตอบ แล้วย้ายเข้า done/", "user", NOGIT),
+        ("inbox/", "คิวข้อความถึงทีม คนหรือบอทวางไฟล์ไว้ → หัวหน้าทีมอ่าน ตอบ แล้วย้ายเข้า inbox/done/", "user", NOGIT),
         ("learn/", "บทเรียนตอนจบงานจาก learning-reviewer รอผู้ใช้ตัดสินว่าจะแก้ skill ไหม", "agent", NOGIT),
         ("handoff/", "ใบสั่งงาน + ใบส่งงาน 1 ชิ้นต่อ 1 ไฟล์ · หัวหน้าทีมสั่ง ลูกทีมเขียนส่งงานต่อท้าย", "core", NOGIT),
-        ("config.json", "สวิตช์เปิดปิดโมดูลและด่านตรวจ (log · inbox · handoff ฯลฯ) · ไม่มีไฟล์ = ใช้ค่าตั้งต้น", "core", GIT),
+        ("config.json", "สวิตช์เปิดปิดโมดูลและด่านตรวจ (log · inbox · handoff ฯลฯ) · ไม่มีไฟล์ = ใช้ค่าตั้งต้น", "core", None),
     ]),
     ("เกิดเมื่อใช้งานบางแบบ", "งานใหญ่ที่มีแผน · งานที่ต้องพิสูจน์ว่าใช้ได้ · งานที่ทำตอนไม่มีคนเฝ้า", 3, [
         ("notes/<แผน>.md", "สมุดของแผน → คำตอบที่ได้แล้ว · ผลแต่ละขั้น · ทางตันที่ไม่ต้องลองซ้ำ", "core", NOGIT),
@@ -101,11 +102,11 @@ def build():
     f.h = y - 28 + 4
     kicker = (emblem("superuser", 22).replace("<img ", '<img style="vertical-align:-6px;margin-right:6px" ') if emblem else "") \
         + f'<b style="color:{COLOR.get("superuser", "#1E3A8A")}">SuperUser</b> · โฟลเดอร์ทีม · .claude/superuser/'
-    cap = ("hook จดเฉพาะโปรเจกต์ที่มี .claude/superuser/ และไม่สร้างโฟลเดอร์นี้เอง · ทุกอย่างที่ป้ายเทาต้องอยู่ใน .gitignore เพราะ log เก็บชื่อไฟล์ คำสั่ง "
+    cap = ("hook จดเฉพาะโปรเจกต์ที่มี .claude/superuser/ และไม่สร้างโฟลเดอร์นี้เอง · ป้ายเทาไม่ commit เพราะ log เก็บชื่อไฟล์ คำสั่ง "
            "และข้อความที่ผู้ใช้พิมพ์ · รายละเอียดใน skill superuser → references/team-files.md และ handoff → references/team-memory.md")
     return html_page("โฟลเดอร์ทีม .claude/superuser/", "ไฟล์ไหนมีทุกโปรเจกต์ ไฟล์ไหนเกิดเมื่อใช้งานบางแบบ ไฟล์ไหนมีแค่ใน repo นี้ และไฟล์ไหนอยู่ระดับเครื่อง",
                      figure(f, cap), ["core", "agent", "hook", "user", "commit"], kicker,
-                     "SQT-Marketplace · scripts/diagrams/v2/team_folder.py", "ข้อมูลจาก team-files.md · team-memory.md")
+                     "SQT-Marketplace · scripts/diagrams/v2/team_folder.py", "ข้อมูลจาก team-files.md · modules.md · team-memory.md · โฟลเดอร์จริง")
 
 
 if __name__ == "__main__":
