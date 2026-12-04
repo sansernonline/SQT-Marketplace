@@ -9,7 +9,8 @@ Sizes, safe zones and the render script live in `design-by-type` and `campaign-s
 | Meta Ad Library (search the product in Thai, country TH) | what real competitors run now | no likes; an ad running for months is a working ad, so use the start date |
 | Real brands in the industry (the shop's own competitors, a famous roaster) | photo mood, product shots, offer wording | none |
 | Dribbble search sorted by Popular | layout ideas, hero devices | views · likes on the shot page |
-| Behance · Pinterest · template stores | more layouts | often blocked to scripts (403 or Cloudflare, 2026-11-19); open by hand or skip |
+| GraphicRiver (search `web banner` · `social media banner`, sort by best sellers) · Creative Market | more layouts, and the popularity number when Dribbble will not open | sales (GraphicRiver) · sales and stars (Creative Market), both read by `WebFetch` 2026-12-04 |
+| Behance · Pinterest | more layouts | Behance 403 and Pinterest empty to `WebFetch` (2026-12-04); open by hand or skip |
 
 ## Beauty rules
 

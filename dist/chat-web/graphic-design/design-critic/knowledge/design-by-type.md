@@ -40,15 +40,15 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 
 3. **Search references in that style family** per `design-gate/design-references` steps 1–3, using the type file's site list. Add the type and style words to every query (`logistics company profile deck`, not `deck`).
 
-4. **Check popularity and fit** on each work page you open, and write it down. See [`references/blend.md`](references/blend.md) section 1 for which number each site shows. Keep 5–8 works that are both popular for their site and close to the project; popularity alone does not qualify a work that misfits the project. Every reference you cite is a link to that work's own page (not a search or tag page), with its number and the date seen. Open it with `WebFetch`; when the page comes back empty or hides the number (Dribbble often does), take the number from the search results page as `blend.md` says and note that, or write `ไม่แสดงยอด`. Each direction still needs 2–3 such works: when one site gives too few, search the next site in the type file's list (Behance, template stores, company sites) rather than send a direction with fewer. Skip the sites `blend.md` marks as view by hand only (Pinterest, Canva).
+4. **Check popularity and fit** on each work page you open, and write it down. See [`references/blend.md`](references/blend.md) section 1 for which number each site shows. Keep 5–8 works that are both popular for their site and close to the project; popularity alone does not qualify a work that misfits the project. Every reference you cite is a link to that work's own page (not a search or tag page), with its number and the date seen. Open it with `WebFetch`. Dribbble and Behance pages come back empty or 403 to it (measured 2026-12-04), so give every direction at least one work from a source that shows a number to `WebFetch` (GraphicRiver · Creative Market · Awwwards, per `blend.md`), and cite a Dribbble or Behance work for its look with `ไม่แสดงยอด`, or with a number a WebSearch snippet showed, labelled as such. Each direction still needs 2–3 such works: when one site gives too few, search the next one rather than send a direction with fewer. Skip the sites `blend.md` marks as view by hand only (Pinterest, Canva).
 
 5. **Blend 2–3 works per direction** with the recipe sheet in [`references/blend.md`](references/blend.md) section 2: one work gives the structure, one gives the signature device or hero treatment, one gives the colour and light mood. Change what makes it ours (hue shift, our content, our type). 3 directions must differ in structure, not only colour.
 
 6. **Build at real size, polish, and look at it.** Lay out with `design-principles` part `design-fundamentals` first (content ladder, grid line, type scale, greyscale before colour) and run its `fundamentals_check.py` on each PNG. Apply the polish pass in [`references/polish.md`](references/polish.md) (depth, overlap, light, shape) before the first critic. For a logo or icon, also build the **flat design** version of every direction per [`references/flat-design.md`](references/flat-design.md) and show both styles side by side (owner 2026-11-27). Render each direction to PNG, open it, then run the type file's check list and the stiffness check in `design-gate/no-ai-look` (plugin `superuser`) `references/stiffness.md`. Fix and render again until it passes. Then have a fresh `design-critic` give the wow score in [`references/wow-score.md`](references/wow-score.md); send only at 7/10 or more with no 0, else fix the lowest criterion and score again (at most 2 rounds).
 
-7. **Send the 3 directions for the owner to pick** (board page or artifact with the PNGs, the recipe line under each, and the reference links). The owner adjusts from there; record the pick and their words per `design-gate/design-references` "Remember the owner's taste".
+7. **Send the 3 directions for the owner to pick** (board page or artifact with the PNGs, the reference links, and under each direction all 5 lines of the `blend.md` recipe sheet, `ที่เปลี่ยนให้เป็นของเรา` included: name the hue you shifted to, since a reference's own colours taken as they are is copying). The owner adjusts from there; record the pick and their words per `design-gate/design-references` "Remember the owner's taste".
 
-**No write or run tools in this session** (no file writing, no shell)? Do not stop to ask for them or for missing details. Still do steps 1–5 (project read, live `WebSearch` and `WebFetch` for references, popularity) and send the plan: 3 directions, each with its recipe, reference links and numbers. Mark unknown dates, times, venues and speakers `(รอยืนยัน)`, say that nothing was built, and offer to build when the tools exist.
+**No write or run tools in this session** (no file writing, no shell)? Do not stop to ask for them or for missing details. Still do steps 1–5 (project read, live `WebSearch` and `WebFetch` for references, popularity) and send the plan: 3 directions, each with all 5 recipe lines (step 7), reference links and numbers. Mark unknown dates, times, venues and speakers `(รอยืนยัน)`, say that nothing was built, and offer to build when the tools exist.
 
 ## Check before done
 - The type file was opened and its check list passed on every PNG.
@@ -158,7 +158,8 @@ Sizes, safe zones and the render script live in `design-by-type` and `campaign-s
 | Meta Ad Library (search the product in Thai, country TH) | what real competitors run now | no likes; an ad running for months is a working ad, so use the start date |
 | Real brands in the industry (the shop's own competitors, a famous roaster) | photo mood, product shots, offer wording | none |
 | Dribbble search sorted by Popular | layout ideas, hero devices | views · likes on the shot page |
-| Behance · Pinterest · template stores | more layouts | often blocked to scripts (403 or Cloudflare, 2026-11-19); open by hand or skip |
+| GraphicRiver (search `web banner` · `social media banner`, sort by best sellers) · Creative Market | more layouts, and the popularity number when Dribbble will not open | sales (GraphicRiver) · sales and stars (Creative Market), both read by `WebFetch` 2026-12-04 |
+| Behance · Pinterest | more layouts | Behance 403 and Pinterest empty to `WebFetch` (2026-12-04); open by hand or skip |
 
 ## Beauty rules
 
@@ -199,14 +200,18 @@ Sizes, safe zones and the render script live in `design-by-type` and `campaign-s
 
 Popularity tells you the work already pleased many people; fit tells you it suits this project. Keep a work only if it has both. Write the number and the date you saw it, because counts change.
 
-| Source | Number to record | Notes (seen 2026-11-19) |
-|---|---|---|
-| Dribbble | likes · views | On the shot page when it loads; when it hides them (not logged in), use the count on the search results page. Sort the search by Popular. |
-| Behance | appreciations · views | On the project page. Often blocks scripts after a few pages (403 or Cloudflare); open by hand or move on. |
-| Meta Ad Library | how long the ad has run | No likes. An ad still running after months is one that sells; record the start date. |
-| Template stores (Envato · Creative Market · Freepik) | sales · downloads · likes, when shown | Many pages show none; use them as the "common look" to step away from. |
-| Real brands and competitors | brand size (customers · reviews · countries) | No per-work numbers. A real brand in the same industry counts as proven by the market. |
-| Pinterest · Canva | saves when shown | Usually blocked or hidden; view by hand only, never crawl. |
+**Working through `WebFetch` (no browser), take the popularity proof from the sources that show a number to it, and the look from any source.** Measured 2026-12-04 with `WebFetch` in Claude Code 2.1.335: GraphicRiver and ThemeForest pages showed sales (category list and item page), Creative Market showed sales and stars, and Awwwards showed each site's award with its date. Dribbble shot and search pages came back empty, Behance, Freepik and Canva returned 403, Pinterest was empty, and Envato Elements showed no numbers. So each direction can still carry a number: one work from a store or an award list gives it, while a Dribbble or Behance work cited for its look carries `ไม่แสดงยอด` and the reason it fits.
+
+| Source | Number to record | Read by `WebFetch` (2026-12-04) | Notes |
+|---|---|---|---|
+| GraphicRiver · ThemeForest (Envato Market) | sales | yes, on the category list and the item page | Print templates (flyer · poster · banner) are on GraphicRiver; sort by best sellers. |
+| Creative Market | sales · stars | yes, on the product page | Find product pages with WebSearch, then open them. |
+| Awwwards | award (Site of the Day · Honorable Mention) and its date | yes | Web and digital work; no vote counts are shown. |
+| Dribbble | likes · views | no: shot and search pages empty | Open by hand when a browser is available; a like count sometimes appears in a WebSearch snippet, which you may record with the words "from the search result". |
+| Behance | appreciations · views | no: 403 | Open by hand or move on. |
+| Meta Ad Library | how long the ad has run | not tried | No likes. An ad still running after months is one that sells; record the start date. |
+| Real brands and competitors | brand size (customers · reviews · countries) | their own pages usually open | No per-work numbers. A real brand in the same industry counts as proven by the market. |
+| Envato Elements · Freepik · Pinterest · Canva | downloads · saves when shown | no: no numbers, 403 or empty | View by hand only, never crawl. |
 
 When no number is visible, write `ไม่แสดงยอด` and say why the work is still worth using (real brand, the owner liked it, same industry). Do not invent a number.
 
@@ -559,7 +564,7 @@ Print specs (bleed, CMYK, resolution) live in `print-ready-files`. This file add
 | Behance search `<topic> conference poster` / `event key visual` | full campaigns with posters | appreciations · views (e.g. "Connected Women in AI": 1,553 appreciations · 23,128 views; "50 Swiss Style Posters": 2,439 · 37,854, both 2026-11-19) |
 | Dribbble search `event poster` / `conference program` | single posters, programme layouts | likes · views |
 | Real Thai events in the same field (e.g. Techsauce) and Thai bank or agency seminar pages | local conventions: free entry, QR, afternoon time, venue line | attendance claimed on the event's own site |
-| Template stores | common layouts to step away from | sales if shown |
+| GraphicRiver (search `event poster` · `conference flyer`, sort by best sellers) · Creative Market | common layouts to step away from, and the popularity number when Dribbble and Behance will not open | sales (GraphicRiver) · sales and stars (Creative Market), both read by `WebFetch` 2026-12-04; Dribbble came back empty and Behance 403 the same day, see `blend.md` section 1 |
 
 ## Beauty rules
 

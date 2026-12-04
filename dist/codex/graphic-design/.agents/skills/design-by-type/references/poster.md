@@ -9,7 +9,7 @@ Print specs (bleed, CMYK, resolution) live in `print-ready-files`. This file add
 | Behance search `<topic> conference poster` / `event key visual` | full campaigns with posters | appreciations · views (e.g. "Connected Women in AI": 1,553 appreciations · 23,128 views; "50 Swiss Style Posters": 2,439 · 37,854, both 2026-11-19) |
 | Dribbble search `event poster` / `conference program` | single posters, programme layouts | likes · views |
 | Real Thai events in the same field (e.g. Techsauce) and Thai bank or agency seminar pages | local conventions: free entry, QR, afternoon time, venue line | attendance claimed on the event's own site |
-| Template stores | common layouts to step away from | sales if shown |
+| GraphicRiver (search `event poster` · `conference flyer`, sort by best sellers) · Creative Market | common layouts to step away from, and the popularity number when Dribbble and Behance will not open | sales (GraphicRiver) · sales and stars (Creative Market), both read by `WebFetch` 2026-12-04; Dribbble came back empty and Behance 403 the same day, see `blend.md` section 1 |
 
 ## Beauty rules
 
