@@ -3,7 +3,7 @@
 python scripts/diagrams/make.py            ทุกรูป + หน้า README
 python scripts/diagrams/make.py trading-finance   เฉพาะ plugin ที่ระบุ (ยังสร้างภาพรวมและ hook ใหม่ด้วย)
 
-ขั้น: extract.py → v2/map_auto.py (map) + v2/overview_hook.py (ภาพรวม · hook) + v2/flow_superuser.py (flow 6 รูปของทุก plugin)
+ขั้น: extract.py → v2/map_auto.py (map) + v2/overview_hook.py (ภาพรวม · hook) + v2/team_folder.py (โฟลเดอร์ทีม) + v2/flow_superuser.py (flow 6 รูปของทุก plugin)
 + v2/pb_superuser.py (playbook 7 ใบของ superuser วาดเอง) + v2/pb_auto.py (playbook ของ plugin อื่นสร้างอัตโนมัติ)
 + compare/build_compare.py (รูปตารางเทียบ → docs/<ชื่อ>.png) → render.py (PNG) → ย้ายเข้าโฟลเดอร์ของแต่ละ plugin → pages.py
 ผังโฟลเดอร์: docs/plugins/<plugin>/map.png · flow/<k>-<ชื่อ>.png · playbooks/<playbook>.png
@@ -28,6 +28,8 @@ def target(name):
         return os.path.join(ROOT, "docs", f"{name}.png")
     if name in ("marketplace-overview", "hook-lifecycle"):
         return os.path.join(DOCS, f"{name}.png")
+    if name == "team-folder":
+        return os.path.join(DOCS, "superuser", f"{name}.png")
     if "-flow-" in name:  # superuser-<plugin>-flow-<k>-<ชื่อ> · plugin core = superuser เอง
         head, _, rest = name.partition("-flow-")
         plugin = head[len("superuser-"):]
@@ -46,13 +48,14 @@ if __name__ == "__main__":
     run(os.path.join(HERE, "extract.py"))
     run(os.path.join(HERE, "v2", "map_auto.py"), html)
     run(os.path.join(HERE, "v2", "overview_hook.py"), html)
+    run(os.path.join(HERE, "v2", "team_folder.py"), html)
     run(os.path.join(HERE, "v2", "flow_superuser.py"), html)
     run(os.path.join(HERE, "v2", "pb_superuser.py"), html)
     run(os.path.join(HERE, "v2", "pb_auto.py"), html)
     run(os.path.join(HERE, "compare", "build_compare.py"), html)
     files = sorted(glob.glob(os.path.join(html, "*.html")))
     if only:
-        keep = lambda f: any(p in os.path.basename(f) for p in only | {"marketplace-overview", "hook-lifecycle"})
+        keep = lambda f: any(p in os.path.basename(f) for p in only | {"marketplace-overview", "hook-lifecycle", "team-folder"})
         files = [f for f in files if keep(f)]
     run(os.path.join(HERE, "render.py"), png, *files)
     # ล้างชุด flow/ และ playbooks/ ของ plugin ที่สร้างใหม่ ไม่ให้รูปของขั้นที่ถูกลบค้าง

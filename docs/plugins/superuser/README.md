@@ -32,6 +32,12 @@ agent 4 · skill 14 (ของ plugin 2 · ของกลางจาก superu
 
 ![SuperUser ขั้น 6 modules](flow/6-modules.png)
 
+## โฟลเดอร์ทีม `.claude/superuser/`
+
+ไฟล์ไหนมีทุกโปรเจกต์ · เกิดเมื่อใช้บางแบบ · มีแค่ใน repo นี้ · อยู่ระดับเครื่อง
+
+![โฟลเดอร์ทีม .claude/superuser/](team-folder.png)
+
 ## playbook ทั้งหมด
 
 | playbook | ทำอะไร | ขั้น |

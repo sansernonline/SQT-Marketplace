@@ -35,8 +35,12 @@ def plugin_page(plugin, data, labels):
     # dispatch.md เขียนมือ (ไม่ได้สร้างจากสคริปต์) · มีไฟล์เมื่อไรค่อยลิงก์
     dispatch = ("\n\nขั้นแจกงานแบบละเอียดเป็น algorithm พร้อมด่านของ hook: [แจกงานอย่างไร](dispatch.md)"
                 if os.path.exists(os.path.join(DOCS, plugin, "dispatch.md")) else "")
+    # team-folder.png สร้างโดย v2/team_folder.py · มีเฉพาะ superuser
+    team = ("\n\n## โฟลเดอร์ทีม `.claude/superuser/`\n\nไฟล์ไหนมีทุกโปรเจกต์ · เกิดเมื่อใช้บางแบบ · มีแค่ใน repo นี้ · อยู่ระดับเครื่อง\n\n"
+            "![โฟลเดอร์ทีม .claude/superuser/](team-folder.png)"
+            if os.path.exists(os.path.join(DOCS, plugin, "team-folder.png")) else "")
     images = (f"## แผนผัง plugin\n\nเรื่องเข้ามาทางไหน ไปถึง agent ไหน ใช้ skill อะไร\n\n![แผนผัง plugin](map.png)\n\n"
-              f"## SuperUser ทำงานอย่างไร\n\nหัวหน้าทีมรับงาน → จัดขนาด → แจกงาน → ตรวจซ้ำจนผ่าน → ส่งมอบ → เรียนรู้{dispatch}\n\n{flow}")
+              f"## SuperUser ทำงานอย่างไร\n\nหัวหน้าทีมรับงาน → จัดขนาด → แจกงาน → ตรวจซ้ำจนผ่าน → ส่งมอบ → เรียนรู้{dispatch}\n\n{flow}{team}")
     cross = " · ".join(f"[`{c}`](../{c}/README.md)" for c in data["cross"]) or "—"
     return (f"{NOTE}# {plugin}\n\n{labels.get('tagline', '')}\n\n"
             f"agent {len(data['agents'])} · skill {len(data['skills']) + len(data['core_skills'])}"
