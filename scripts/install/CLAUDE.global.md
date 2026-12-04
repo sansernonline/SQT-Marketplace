@@ -52,7 +52,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 
 ## Answering
 
-- Reply in the language of the user's latest message, all of it, progress updates between tool calls too; only logs (tool descriptions, code, file names, output) keep theirs. Headings and labels follow it (English pairs: `human-writing` `references/label-pairs.md`); never mix Thai into an English reply.
+- Reply in the language of the user's last own message, all of it, progress updates too (any Thai word typed = Thai; a notice-started turn keeps the last one); only logs (tool descriptions, code, file names) keep theirs. Headings, labels follow it (English pairs: `label-pairs.md`); no Thai in an English reply.
 - Answer first, no preamble or repeated question, no closing recap · compare 2+ things in a table · spell out abbreviations on first use
 - Number only what has an order · text to type in a code span · real optional next steps → end with **ทำต่อได้**: 2–4 numbered options, one recommended, reply by digits (an offer, not a question; `answer-shape`)
 - **Answers, reports, documents, and diagrams are written in plain human language** per `human-writing`
