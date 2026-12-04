@@ -15,9 +15,9 @@ Before using the structure or templates in this file, check whether the user, cu
 
 A message is counted **per recipient**: 1 broadcast to 4,000 friends = 4,000 messages, whatever its length (1 send can hold up to 5 message objects). "Target reach" (friends who have not blocked the OA) is the number that counts, not total friends.
 
-Package prices, free messages and extra-message rates: `line-oa-setup.md` section 5 (the one table to update when LINE changes prices).
+Package prices, free messages and extra-message rates: read them live from LINE's official pricing page (see `line-oa-setup.md` section 5). This file keeps no copy.
 
-Formulas: `messages = reach × sends` · `extra cost = max(0, messages − free) × rate`. Example with those prices: 8 sends to 4,000 reach = 32,000 messages, which costs **2,980 baht** on Basic and **1,780 baht** on Pro; free quota alone fits 0 sends on Free, 3 on Basic, 8 on Pro. Basic becomes dearer than Pro above about **20,000 messages/month** (extra Basic spend passes the 500-baht price gap).
+Formulas: `messages = reach × sends` · `extra cost = max(0, messages − free) × rate`. Take `free` and `rate` from the live page. ตัวอย่าง (made-up package: 15,000 free messages, extra message 0.10 baht): 8 sends to 4,000 reach = 32,000 messages, so 17,000 are extra and cost 1,700 baht. To compare two packages, find the message count where the extra spend equals the monthly fee gap.
 
 Quota left: OA Manager → Insight, or the API `GET /v2/bot/message/quota` and `GET /v2/bot/message/quota/consumption`.
 

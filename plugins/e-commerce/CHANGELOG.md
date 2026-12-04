@@ -1,5 +1,12 @@
 # CHANGELOG — e-commerce
 
+## 2.4.4 — 2026-12-04
+
+ผู้ใช้สั่ง 2026-12-04: ข้อมูลที่เปลี่ยนรายวันหรือรายเดือนไม่ควรเก็บใน skill ให้ดึงสดแทน (แบบเดียวกับ trading-finance 0.21.9)
+
+- `pricing-and-costs`: `fee-structures.md` ไม่เก็บอัตราค่าธรรมเนียม Shopee Lazada TikTok Shop แล้ว คงไว้แค่ว่ามีค่าธรรมเนียมชนิดไหนและคิดรวมกันอย่างไร พร้อมหน้า Seller Centre ที่ต้องเปิดดูอัตราวันนี้ · แปลไฟล์เป็นภาษาอังกฤษ · `shipping-compare.md` ตัดค่า COD และข่าวขึ้นราคาของขนส่ง · ตัวอย่างคำนวณติดป้าย `ตัวอย่าง`
+- `line-oa`: ไม่เก็บราคาแพ็กเกจ LINE OA ให้เปิดหน้าราคา LINE for Business · ตัวอย่างคำนวณติดป้าย `ตัวอย่าง`
+
 ## 2.4.3 — 2026-12-04
 
 - playbook learn-from-session ขั้น 1 ให้ดูสรุปด่านที่บล็อกและ error จาก `node <plugin>/hooks/superuser-hook.mjs --blocks 14 < /dev/null` แล้วแก้ด่านที่บล็อกผิดซ้ำ (คัดลอกจาก superuser 4.16.8)

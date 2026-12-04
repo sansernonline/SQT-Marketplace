@@ -35,7 +35,7 @@ The 2027 list on the page has no December meeting and a note that the next meeti
 | 2569 (2026), still ahead | 23 ธ.ค. 2569 |
 | 2570 (2027) | 3 มี.ค. · 28 เม.ย. · 23 มิ.ย. · 25 ส.ค. · 27 ต.ค. · 22 ธ.ค. |
 
-The last decision was 28 ต.ค. 2569: policy rate held at 1.00% a year (ธปท. press release, viewed 2026-11-29).
+The current policy rate is not stored here. Read it on the ธปท. MPC page (https://www.bot.or.th/th/our-roles/monetary-policy/mpc-meeting.html) or in the latest press release. If you cannot open it, say so and mark it (รอยืนยัน · ภายนอก: ธปท.). The last decision date on file is 28 ต.ค. 2569.
 
 ## 3 · Converting to Thai time
 

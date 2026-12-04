@@ -43,13 +43,9 @@ Minimal Node (Express) handler: [references/webhook-node.md](webhook-node.md).
 
 ## 5. Packages in Thailand
 
-| Package | Monthly fee (ex VAT 7%) | Free messages/month | Extra message |
-|---|---|---|---|
-| Free | 0 | 300 | not available |
-| Basic | 1,280 baht | 15,000 | 0.10 baht |
-| Pro | 1,780 baht | 35,000 | 0.06 baht |
+LINE sets the package names, monthly fee, free message count and extra-message rate, and changes them. This file keeps none of these numbers. Open LINE's official pricing page for Thailand (https://lineforbusiness.com/th/service/line-oa-features/broadcast-message) and read, for each package: the monthly fee (and whether VAT is added), the free messages per month, and the price of an extra message. If you cannot open the page, tell the user and mark the figures (รอยืนยัน · ภายนอก: LINE).
 
-This is the only copy of the package table; other skills link here. Counted messages = push, multicast, narrowcast, broadcast — **per recipient**. Reply messages (using a reply token) and 1:1 chat typed by staff are not counted. Quota math: `line-broadcast.md`.
+Other skills link here for package figures. Counted messages = push, multicast, narrowcast, broadcast — **per recipient**. Reply messages (using a reply token) and 1:1 chat typed by staff are not counted. Quota math: `line-broadcast.md`.
 
 ## 6. Let Claude send messages (optional MCP)
 

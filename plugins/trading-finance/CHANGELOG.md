@@ -1,5 +1,11 @@
 # Changelog — trading-finance
 
+## 0.32.4 — 2026-12-04
+
+ผู้ใช้สั่ง 2026-12-04: ข้อมูลที่เปลี่ยนรายวันหรือรายเดือนไม่ควรเก็บใน skill ให้ดึงสดแทน
+
+- `market-watch`: `fx-macro-calendar.md` ไม่เก็บดอกเบี้ยนโยบายแล้ว ให้เปิดหน้าผลประชุม กนง. ของ ธปท.
+
 ## 0.32.3 — 2026-12-04
 
 - playbook learn-from-session ขั้น 1 ให้ดูสรุปด่านที่บล็อกและ error จาก `node <plugin>/hooks/superuser-hook.mjs --blocks 14 < /dev/null` แล้วแก้ด่านที่บล็อกผิดซ้ำ (คัดลอกจาก superuser 4.16.8)

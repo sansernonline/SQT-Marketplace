@@ -1,8 +1,6 @@
 {
   "checked": "2026-10-14",
-  "source": "SKILL.md ตาราง Current value · https://www.erc.or.th/th/news-release/3458 (Ft งวด ก.ย.–ธ.ค. 2569) · งวด ม.ค.–เม.ย. 2570 กกพ. ยังไม่ประกาศ ณ 2026-12-02 (https://www.erc.or.th/th/automatic) ใช้ 16.23 ไปก่อน (รอยืนยัน · ภายนอก: กกพ.)",
-  "ftSatang": 16.23,
-  "ftPeriod": "ก.ย.–ธ.ค. 2569",
+  "source": "Ft is not stored here: read it live from https://www.erc.or.th/th/automatic or the Ft line on the user's bill",
   "vat": 0.07,
   "spikePct": 20,
   "spikeNote": "เกณฑ์สูงผิดปกติ: หน่วยเกินค่าเฉลี่ย 3 เดือนก่อนหน้ากี่เปอร์เซ็นต์ · ค่าตั้งต้น ยังไม่ได้วัด",

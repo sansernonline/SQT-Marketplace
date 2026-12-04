@@ -101,9 +101,9 @@ Before using the structure or templates in this file, check whether the user, cu
 
 A message is counted **per recipient**: 1 broadcast to 4,000 friends = 4,000 messages, whatever its length (1 send can hold up to 5 message objects). "Target reach" (friends who have not blocked the OA) is the number that counts, not total friends.
 
-Package prices, free messages and extra-message rates: `line-oa-setup.md` section 5 (the one table to update when LINE changes prices).
+Package prices, free messages and extra-message rates: read them live from LINE's official pricing page (see `line-oa-setup.md` section 5). This file keeps no copy.
 
-Formulas: `messages = reach × sends` · `extra cost = max(0, messages − free) × rate`. Example with those prices: 8 sends to 4,000 reach = 32,000 messages, which costs **2,980 baht** on Basic and **1,780 baht** on Pro; free quota alone fits 0 sends on Free, 3 on Basic, 8 on Pro. Basic becomes dearer than Pro above about **20,000 messages/month** (extra Basic spend passes the 500-baht price gap).
+Formulas: `messages = reach × sends` · `extra cost = max(0, messages − free) × rate`. Take `free` and `rate` from the live page. ตัวอย่าง (made-up package: 15,000 free messages, extra message 0.10 baht): 8 sends to 4,000 reach = 32,000 messages, so 17,000 are extra and cost 1,700 baht. To compare two packages, find the message count where the extra spend equals the monthly fee gap.
 
 Quota left: OA Manager → Insight, or the API `GET /v2/bot/message/quota` and `GET /v2/bot/message/quota/consumption`.
 
@@ -206,7 +206,7 @@ While a human handles the chat, mute the bot for that `userId` (flag with expiry
 
 ## 5. Worked example — monthly cost
 
-OA on Basic (15,000 free). 3,000 chats/month, all answered by reply → 0 quota. 400 order-status updates sent by push → 400 counted. Remaining for broadcasts: 14,600.
+ตัวอย่าง (made-up quota: a package with 15,000 free messages a month; read the real figure from LINE's pricing page, `line-oa-setup.md` §5). 3,000 chats/month, all answered by reply → 0 quota. 400 order-status updates sent by push → 400 counted. Remaining for broadcasts: 14,600.
 
 KB entry template and a handoff message set: [references/kb-template.md](kb-template.md).
 
@@ -278,13 +278,9 @@ Minimal Node (Express) handler: [references/webhook-node.md](webhook-node.md).
 
 ## 5. Packages in Thailand
 
-| Package | Monthly fee (ex VAT 7%) | Free messages/month | Extra message |
-|---|---|---|---|
-| Free | 0 | 300 | not available |
-| Basic | 1,280 baht | 15,000 | 0.10 baht |
-| Pro | 1,780 baht | 35,000 | 0.06 baht |
+LINE sets the package names, monthly fee, free message count and extra-message rate, and changes them. This file keeps none of these numbers. Open LINE's official pricing page for Thailand (https://lineforbusiness.com/th/service/line-oa-features/broadcast-message) and read, for each package: the monthly fee (and whether VAT is added), the free messages per month, and the price of an extra message. If you cannot open the page, tell the user and mark the figures (รอยืนยัน · ภายนอก: LINE).
 
-This is the only copy of the package table; other skills link here. Counted messages = push, multicast, narrowcast, broadcast — **per recipient**. Reply messages (using a reply token) and 1:1 chat typed by staff are not counted. Quota math: `line-broadcast.md`.
+Other skills link here for package figures. Counted messages = push, multicast, narrowcast, broadcast — **per recipient**. Reply messages (using a reply token) and 1:1 chat typed by staff are not counted. Quota math: `line-broadcast.md`.
 
 ## 6. Let Claude send messages (optional MCP)
 
@@ -356,7 +352,7 @@ Example: 15,000 messages left. Segment A 4,600 people, 3% click, ฿12 per click
 # Sources · line-oa-setup
 
 Last checked 2026-10-06 · source: https://developers.line.biz/en/docs/basics/channel-access-token/
-Last checked 2026-10-22 (official LINE for Business page confirms 1,280 / 1,780 baht excluding 7% VAT) · source: https://lineforbusiness.com/th/service/line-oa-features/broadcast-message
+Last checked 2026-10-22 (official LINE for Business page lists the package prices; read them live, they are not kept here) · source: https://lineforbusiness.com/th/service/line-oa-features/broadcast-message
 - Checked on npm 2026-10-28: `@line/line-bot-mcp-server` version 0.5.0 — github.com/line/line-bot-mcp-server
 
 
