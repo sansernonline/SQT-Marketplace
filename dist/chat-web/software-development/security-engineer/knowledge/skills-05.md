@@ -673,14 +673,9 @@ Set rules to delete automatically or move to IA: `npx wrangler r2 bucket lifecyc
 
 This skill can create things that cost money and expose files to the internet. All 4 items are required:
 
-1. **The user sets the money limit.** State the free tier and the prices before you create anything (pricing page · read 2026-11-05 · page updated 2026-10-30).
+1. **The user sets the money limit.** State the free tier and the prices before you create anything. Cloudflare sets and changes these numbers, so this file keeps no copy: open the official pricing page (https://developers.cloudflare.com/r2/pricing/) each time and read, for Standard and for Infrequent Access, the free amount per month and the price beyond it for storage (per GB-month), Class A requests (write, list), Class B requests (read) and Infrequent Access retrieval (per GB), plus the page's "last updated" date. Give those figures to the user with that date.
 
-| Item | Free per month (Standard) | Charged beyond that (Standard) | Infrequent Access |
-|---|---|---|---|
-| Storage | 10 GB-month | 0.015 USD/GB-month | 0.01 USD/GB-month · retrieval 0.01 USD/GB |
-| Class A (write, list) | 1 million requests | 4.50 USD/million requests | 9.00 USD/million requests |
-| Class B (read) | 10 million requests | 0.36 USD/million requests | 0.90 USD/million requests |
-| egress (data out) | Free when served directly from R2 (Workers API · S3 API · r2.dev) | Other services connected to the bucket may bill separately | |
+   What the page has said about egress (read 2026-11-05): data served directly from R2 (Workers API · S3 API · r2.dev) has no egress fee, and other services connected to the bucket may bill separately. Recheck it on the same page.
 
    Our own conclusion, not from the pricing page: list and put count as Class A, which costs more than get · a loop that lists often can burn money → use a prefix and cache the list result · if usage goes over the limit, ask the user; never raise the limit yourself.
 2. **Do not delete or change anything that exists without asking** — bucket · object · token · lifecycle rule · domain. Read the list first (`npx wrangler r2 bucket list` · `lifecycle list` · `cors list`), then change. If a bucket name clashes with an existing one, stop and ask.
@@ -706,14 +701,9 @@ This skill can create things that cost money and expose files to the internet. A
 
 # Costs, routes and R2 comparison · backblaze-b2
 
-Open when stating the free allowance and prices before creating anything, when choosing a route, or when comparing B2 with R2. Pricing page viewed 2026-11-05 · **the page shows no update date**, the footer is a 2024 copyright, not a date → check the pricing page again before creating anything that costs money.
+Open when stating the free allowance and prices before creating anything, when choosing a route, or when comparing B2 with R2.
 
-| Item | Free | Billed beyond |
-|---|---|---|
-| Storage | First 10 GB free forever | 6.95 USD per TB per month (byte-hour adjusted to a 30-day month) |
-| egress (data out) | Up to 3 times the average data stored per month | 0.01 USD per GB · through CDN partners and many compute services free without limit |
-| Class A B C | Free for pay-as-you-go (the page gives no rate) | Outside pay-as-you-go `(ยังไม่ได้ตรวจ)` (not yet checked) |
-| Class D | First 2,500 per day | 0.004 USD per 10,000 calls |
+Backblaze sets and changes its prices, so this file keeps no copy. Before creating anything that costs money, open the official pricing page (https://www.backblaze.com/cloud-storage/pricing) and read: the free storage amount and the price per TB per month beyond it · the free egress (data out) allowance and the price per GB beyond it, and which CDN or compute partners make egress free · the free allowance and price of Class A, B, C and D calls. The page showed no update date when viewed 2026-11-05 (the footer is a copyright year, not a date), so tell the user the date you read it.
 
 There is no minimum storage-period fee and no minimum file size · yearly contracts of 1-5 years are billed in full at contract start → do not offer a yearly contract unless the user asks · our conclusion: old versions with no delete rule count as stored data, so storage cost grows unseen and also pushes the free egress cap up at the same time · if it goes over the cap, ask the user, never raise the cap yourself.
 
@@ -727,12 +717,12 @@ There is no minimum storage-period fee and no minimum file size · yearly contra
 
 ## Compared with R2
 
-B2's figures are from the pricing page, which shows no date · R2's figures are in [`cloudflare-r2.md`](cloudflare-r2.md), not copied here.
+Prices for both come from each company's live pricing page (B2 above · R2 in [`cloudflare-r2.md`](cloudflare-r2.md) section "Money and things outside the machine"). Read both on the same day before comparing.
 
 | Topic | B2 | R2 |
 |---|---|---|
-| Storage price | 6.95 USD per TB per month · first 10 GB free | See `cloudflare-r2.md` |
-| egress | Free up to 3 times the average data stored per month, beyond that 0.01 USD per GB · free through CDN partners | See `cloudflare-r2.md` |
+| Storage price | Read live from the B2 pricing page | Read live from the R2 pricing page |
+| egress | Free up to an allowance tied to stored data, and free through CDN partners; read the allowance and the price beyond it live | See `cloudflare-r2.md` |
 | Minimum storage period | None · no minimum file size | See `cloudflare-r2.md` |
 | File versions | Yes · by default keeps every version | See `cloudflare-r2.md` |
 | Per-object ACL | Not supported · controlled at bucket level | See `cloudflare-r2.md` |

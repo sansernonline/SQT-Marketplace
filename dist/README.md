@@ -15,12 +15,12 @@
 
 | plugin | รุ่น | skill | บทบาท | คำสั่ง | ขนาด zip |
 |---|---|---:|---:|---:|---:|
-| `e-commerce` | 2.4.4 | 25 | 12 | 0 | 1.5 MB |
+| `e-commerce` | 2.4.5 | 25 | 12 | 0 | 1.5 MB |
 | `graphic-design` | 0.45.7 | 26 | 10 | 0 | 1.6 MB |
-| `personal-life` | 0.35.6 | 28 | 13 | 0 | 1.6 MB |
-| `software-development` | 4.8.3 | 57 | 41 | 1 | 8.2 MB |
-| `superuser` | 4.16.9 | 13 | 4 | 0 | 1.2 MB |
-| `trading-finance` | 0.32.4 | 25 | 9 | 0 | 1.5 MB |
+| `personal-life` | 0.35.7 | 28 | 13 | 0 | 1.6 MB |
+| `software-development` | 4.8.4 | 57 | 41 | 1 | 8.2 MB |
+| `superuser` | 4.16.10 | 13 | 4 | 0 | 1.2 MB |
+| `trading-finance` | 0.32.5 | 25 | 9 | 0 | 1.5 MB |
 
 ไฟล์ .zip ภายใน skill (เช่นคลังไอคอน) ไม่อยู่ใน `claude-web/` เพราะหน้าเว็บแตกไฟล์ไม่ได้ · ชุด codex · gemini-cli · kimi · hermes มีครบ
 

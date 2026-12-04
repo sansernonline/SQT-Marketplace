@@ -32,6 +32,7 @@ Scoring files: `templates/rice.json` for RICE and `templates/knapsack.json` for 
 - Confidence is a fraction from 0 to 1, never a percentage.
 - A retrospective changes only the retro document and the action items. It does not edit any skill, agent or playbook. Lessons go into the agent team's skills only on a separate order to collect lessons.
 - The sprint plan lists only stories with status Ready from the backlog index.
+- A roadmap or quarter plan has a section "สิ่งที่ไม่ทำในรอบนี้" naming each item left out and why in one line, because the trade-off is what the reader needs to agree to.
 
 ## Parts
 | When | Open |
