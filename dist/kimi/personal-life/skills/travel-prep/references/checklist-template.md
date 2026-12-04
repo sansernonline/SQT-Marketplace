@@ -11,7 +11,7 @@ Entry rule (per traveller): ______  Source + date checked: ______
 ## Checklist
 
 **T − 4 months**
-- [ ] Passport valid ≥ 6 months after return, 2+ blank pages — every traveller
+- [ ] Passport valid long enough for each destination's rule (Schengen ≥ 3 months after leaving the area · others often ≥ 6 months from arrival), 2+ blank pages — every traveller
 - [ ] Entry rule checked on the official site; visa appointment booked if needed
 
 **T − 2 weeks**
