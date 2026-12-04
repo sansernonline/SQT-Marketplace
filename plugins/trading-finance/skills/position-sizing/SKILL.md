@@ -17,7 +17,7 @@ size                = round DOWN to the board lot (100 shares on SET)
 position value      = size × entry
 ```
 
-If there is no stop, stop and ask for one — no sizing without a stop. Get the stop from the invalidation price in `technical-signals`.
+If there is no stop, stop and ask for one — no sizing without a stop. That includes the budget ceiling: do not turn the budget into a share count ("at most about 20,000 shares") until the stop is known, because any share number reads as how much to buy. Get the stop from the invalidation price in `technical-signals`.
 
 Forex, CFDs (gold, indices), crypto or a prop-firm account → lots, pip value, margin, swap and daily loss limits are in [references/forex-cfd-crypto.md](references/forex-cfd-crypto.md). The rest of this file is SET shares.
 
