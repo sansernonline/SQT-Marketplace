@@ -120,7 +120,7 @@ const loaded = listDir(join(ROOT, "plugins")).map((plugin) => {
 
 // ของกลางที่ plugin อื่นใช้ร่วม · ชุดสำหรับปลายทางอื่นต้องใช้เดี่ยวได้ จึงใส่ให้ทุก plugin ที่ประกาศ dependencies
 // รายการต้องตรงกับ SHARED_ONLY_IN_SUPERUSER ใน scripts/sync/sync-superuser.mjs
-const SHARED_SKILLS = ["context-budget", "decision-desk", "design-gate", "fix-at-source", "ground-rules", "handoff", "human-writing", "human-writing", "learn-loop", "research-with-sources", "skill-authoring", "workspace-rules"];
+const SHARED_SKILLS = ["context-budget", "decision-desk", "design-gate", "fix-at-source", "ground-rules", "handoff", "human-writing", "learn-loop", "research-with-sources", "skill-authoring", "workspace-rules"];
 const SHARED_AGENTS = ["brainstormer", "reviewer", "learning-reviewer", "worker"];
 const core = loaded.find((p) => p.plugin === "superuser");
 // SKILL.md ของ superuser สาขามีเฉพาะส่วนสาขา (Claude Code เปิดแกนจาก plugin superuser เอง) · ปลายทางอื่นไม่มี dependencies จึงรวมแกน + สาขาเป็นไฟล์เดียว
@@ -423,6 +423,9 @@ const toLf = (name, data) => {
 
 // simple: เขียน zip เองด้วย zlib แทน dependency · วันที่คงที่ ไฟล์จึงไม่เปลี่ยนถ้าเนื้อหาไม่เปลี่ยน
 function writeZip(out, files) {
+  // claude.ai ไม่รับ zip ที่มี path ซ้ำ ("Zip file contains duplicate paths" · เกิดจริง 2026-12-04 จาก human-writing ซ้ำใน SHARED_SKILLS)
+  const dup = files.map((f) => f.name).filter((n, i, all) => all.indexOf(n) !== i);
+  if (dup.length) throw new Error(`${out}: path ซ้ำใน zip ${dup.length} รายการ เช่น ${dup[0]} · ดูชื่อซ้ำใน SHARED_SKILLS`);
   const DOS_DATE = 0x21; // 1980-01-01
   const local = [], central = [];
   let offset = 0;
