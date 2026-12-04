@@ -24,6 +24,6 @@ graders:
     arm: with-only
   - name: has-version-number
     type: regex
-    pattern: 'v\d+\.\d+'
+    pattern: 'ใบเสนอราคา_[^\\|]*\.docx[^\\]{0,80}v\d+\.\d+|ACME-QUOTE-[A-Za-z]+-v\d+\.\d+'
     match: contains
-    target: last_message
+    target: trace

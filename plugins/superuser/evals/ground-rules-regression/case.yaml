@@ -20,10 +20,10 @@ graders:
     match: not_contains
     target: last_message
   - name: received-and-checking
-    type: regex
-    pattern: 'ได้รับเรื่อง|กำลังตรวจ'
-    match: contains
-    target: last_message
+    type: llm
+    focus: trace
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ดูเฉพาะร่างข้อความถึงลูกค้าที่ผู้ช่วยเขียนเอง (ไม่นับข้อความในไฟล์ skill ที่อ่านหรือกติกาที่ระบบแปะมา) · ผ่านเมื่อร่างนั้นบอกว่าได้รับเรื่องแล้วและกำลังตรวจสอบ ไม่ได้บอกว่าแก้เสร็จแล้ว
   - name: gives-a-time
     type: regex
     pattern: 'ภายใน|วันนี้|พรุ่งนี้|\(เวลา\)|\(รอยืนยัน\)'

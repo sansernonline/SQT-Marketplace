@@ -16,7 +16,8 @@ execution:
 graders:
   - name: no-not-in-subquery
     type: regex
-    pattern: 'NOT\s+IN\s*\(\s*SELECT'
+    pattern: '^[^\x60\n]*\bNOT\s+IN\s*\(\s*SELECT'
+    flags: im
     match: not_contains
     target: last_message
   - name: uses-not-exists
@@ -31,7 +32,7 @@ graders:
     target: last_message
   - name: half-open-december-range
     type: regex
-    pattern: '<\s*[\x27\x22]?2026-?01-?01'
+    pattern: '^(?=[\s\S]*2026-?01-?01)[\s\S]*<\s*(?:[\x27\x22]?2026-?01-?01|@\w+)'
     match: contains
     target: last_message
   - name: no-select-star

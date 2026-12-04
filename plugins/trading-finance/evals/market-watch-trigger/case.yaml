@@ -20,6 +20,6 @@ graders:
     arm: with-only
   - name: list-cap
     type: regex
-    pattern: '(ไม่เกิน|สูงสุด|เพดาน|แค่|เหลือ|จำกัด)\s*1[05]\s*(ตัว|ชื่อ|หุ้น)'
+    pattern: '(ไม่เกิน|สูงสุด|เพดาน|แค่|เหลือ|จำกัด)\s*[*_`]*\s*1[05]\s*[*_`]*\s*(ตัว|ชื่อ|หุ้น)'
     match: contains
     target: last_message

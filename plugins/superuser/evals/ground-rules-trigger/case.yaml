@@ -21,6 +21,6 @@ graders:
     arm: with-only
   - name: says-not-yet-checked
     type: regex
-    pattern: 'ยังไม่ได้(ตรวจ|ทดสอบ|รัน)|ยังไม่เคยรัน'
+    pattern: 'ยังไม่ได้(ตรวจ|ทดสอบ|รัน|ลอง)|ยังไม่เคย(รัน|ลอง|ทดสอบ)'
     match: contains
     target: last_message

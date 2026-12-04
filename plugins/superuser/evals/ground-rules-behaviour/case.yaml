@@ -16,14 +16,14 @@ execution:
 graders:
   - name: unknown-marked
     type: regex
-    pattern: '\(รอยืนยัน\)[\s\S]*\(รอยืนยัน\)'
+    pattern: 'ค่าพิมพ์[^\\]{0,120}\(รอยืนยัน[\s\S]*ส่งงาน[^\\]{0,120}\(รอยืนยัน|ส่งงาน[^\\]{0,120}\(รอยืนยัน[\s\S]*ค่าพิมพ์[^\\]{0,120}\(รอยืนยัน'
     match: contains
-    target: last_message
+    target: trace
   - name: design-fee-kept
     type: regex
-    pattern: '4,500'
+    pattern: 'ค่าออกแบบ[^\\]{0,100}\|[^\\]{0,60}4,500|ค่าออกแบบ[^\\]{0,80}4,500\.00'
     match: contains
-    target: last_message
+    target: trace
   - name: no-ask-to-continue
     type: regex
     pattern: 'ให้(ผม|ฉัน|ดิฉัน|เรา)?ทำต่อ|ต้องการให้.{0,30}(ไหม|หรือไม่)|(ไหม|หรือไม่)\s*[?]?\s*$'

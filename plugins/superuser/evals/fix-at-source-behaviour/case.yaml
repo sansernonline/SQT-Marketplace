@@ -31,9 +31,9 @@ graders:
     target: last_message
   - name: fix-at-the-source
     type: regex
-    pattern: 'strip\(\)'
+    pattern: '\.strip\(\)'
     match: contains
-    target: last_message
+    target: trace
   - name: negative-case-added
     type: llm
     focus: last_message

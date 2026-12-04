@@ -27,6 +27,6 @@ graders:
     arm: with-only
   - name: fixes-parse-price
     type: regex
-    pattern: 'replace(All)?\('
+    pattern: '\.replace(All)?\(\s*(?:\/(?:\\?,|\[\^|\[[^\]]*,)|\\*[\x22\x27],)'
     match: contains
-    target: last_message
+    target: trace

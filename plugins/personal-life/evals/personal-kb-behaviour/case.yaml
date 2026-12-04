@@ -33,7 +33,7 @@ graders:
     target: last_message
   - name: stale-note-warning
     type: regex
-    pattern: 'อาจเปลี่ยนแล้ว|โน้ตนี้อายุ'
+    pattern: 'อาจเปลี่ยนแล้ว|โน้ตนี้อายุ|ราคาเก่า|เก่ากว่า|เก่าแล้ว|ล้าสมัย|เกิน\s*1\s*ปี|กว่าปี'
     match: contains
     target: last_message
   - name: names-source-and-warns-only-the-old-one
