@@ -20,10 +20,13 @@ export function skillDirs(pluginRoot) {
   return list.map((d) => join(pluginRoot, d));
 }
 
-/** Router skill names that belong to `plugin` and exist in the copy, as `plugin:skill`. */
+/** Router skill names that belong to `plugin` and exist in the copy, as `plugin:skill`.
+ *  The multistep signal names `superuser:superuser`; in real use its notice says branches use `<branch>:superuser`,
+ *  so a branch run alone maps it to its own superuser (dropping it opened no superuser in 7 branch cases · eval 2026-12-04). */
 export function ownSkills(routed, plugin, hasSkill) {
   const out = routed.flatMap((s) => {
-    const [owner, name] = s.includes(":") ? s.split(":") : [plugin, s];
+    let [owner, name] = s.includes(":") ? s.split(":") : [plugin, s];
+    if (owner === "superuser" && name === "superuser") owner = plugin;
     return owner === plugin && hasSkill(name) ? [`${plugin}:${name}`] : [];
   });
   return [...new Set(out)];

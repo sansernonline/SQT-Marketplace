@@ -1,5 +1,13 @@
 # Changelog — superuser
 
+## 4.16.3 — 2026-12-04
+
+ผู้ใช้สั่ง "2,3" หลังรอบ eval คัดกรองเคสใหม่ 136 เคส ซึ่งพบว่า skill ไม่ถูกเปิด 63 จาก 105 grader ที่ตก
+
+- `hooks/skill-router.json` เพิ่ม 20 แถวให้ skill ที่ยังไม่มีแถวหรือแถวเดิมจับคำที่ผู้ใช้พิมพ์จริงไม่ได้: `buyer-help` · `line-oa` · `shop-principles` · `money-principles` · `digital-hygiene` · `goals-and-decisions` · `personal-kb` · `thesis-writing` · `data-analysis` · `developer-experience` · `domain-systems` · `game-development` · `i18n-and-locale` · `security-operations` · `spec-to-code-loop` · `web-audit` · `web-service-essentials` · `fix-at-source` · `learn-loop` · `work-principles`
+- แถวของเรื่องชีวิตประจำวันมีตัวกันบริบทงานโค้ด และแถวผู้ซื้อขอคืนเงินไม่จับประโยคที่มีคำว่าลูกค้า เพื่อไม่ให้ร้านค้าถูกส่งไป `buyer-help`
+- ตรวจแบบไม่เสียเงิน 2026-12-04: prompt ของเคสที่ skill ไม่ถูกเปิด 37 เคสได้ skill ที่ถูกครบ 37 · เคส `-no-trigger` 47 เคสไม่ดึง skill เกิน · ประโยคทั่วไป 25 ประโยคไม่ดึงแถวใหม่เลย · hook self-test 437/437 · ยังไม่ได้รัน eval เสียเงินซ้ำ รอโควตารายสัปดาห์รีเซ็ต 2026-12-06
+
 ## 4.16.2 — 2026-12-04
 
 ผู้ใช้สั่ง "ที่ใส่ตารางแบบนี้ใส่เลขลำดับด้วยก็ดีนะ จะได้บอกถูก แก้ใน skill ให้หน่อย"

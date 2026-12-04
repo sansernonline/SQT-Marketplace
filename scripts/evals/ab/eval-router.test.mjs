@@ -24,6 +24,12 @@ test("keeps only skills of the plugin under test that exist in the copy", () => 
   assert.deepEqual(ownSkills(routed, "software-development", has), ["software-development:stack-flutter", "software-development:security-audit"]);
 });
 
+test("superuser:superuser from the multistep signal becomes the branch's own superuser when the copy has one", () => {
+  const routed = ["superuser:superuser", "superuser:human-writing", "line-oa"];
+  assert.deepEqual(ownSkills(routed, "e-commerce", (n) => ["superuser", "line-oa"].includes(n)), ["e-commerce:superuser", "e-commerce:line-oa"]);
+  assert.deepEqual(ownSkills(routed, "e-commerce", (n) => n === "line-oa"), ["e-commerce:line-oa"]);
+});
+
 test("the copied hook names the plugin's own skill for a matching prompt and stays quiet otherwise", () => {
   const copy = fakeCopy(["stack-flutter"]);
   assert.equal(addRouter(copy, "software-development", SUPERUSER_HOOKS), true);
