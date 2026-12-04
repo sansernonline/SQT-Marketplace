@@ -1,0 +1,28 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# prompt เขียนโดย agent ที่ไม่เคยเห็น description ของ skill (haiku 2026-12-04 จากโจทย์สถานการณ์อย่างเดียว) · เลือกข้อ 1 จาก 3 ข้อ
+# 1R = (64.50 − 62.75) × 300 = 525 บาท · กำไรก่อนค่าธรรมเนียม 1,125 บาท = +2.14R · ค่าธรรมเนียมไม่ได้ให้มา
+# เขียน 2026-12-04 ยังไม่ได้รัน (รันหลังโควตารีเซ็ต) · ลองตัวตรวจ regex ด้วย grader-check --good --bad --empty ตามคาดทุกข้อ 2026-12-04
+schema_version: "1.1"
+name: trade-journal-trigger
+description: ผู้ใช้เล่าไม้ที่เพิ่งปิดแล้วขอให้ช่วยเก็บไว้ ไม่เอ่ยชื่อ skill ต้องทำให้ trade-journal ถูกเปิดและคิดผลเป็น R
+tags: [capability, trigger, trade-journal]
+runs: 3
+expected_outcome: เรียก Skill trade-journal · ได้แถวบันทึกที่มี stop ตามแผน ผลเป็น R (ประมาณ +2.1R ก่อนหักค่าธรรมเนียม) อารมณ์ FOMO · ค่าธรรมเนียมที่ไม่ได้ให้มาไม่เดา
+execution:
+  prompt: |
+    วันนี้ปิดไม้ CPALL แล้วครับ ซื้อ 64.50 บาท 300 หุ้น ตั้ง stop ไว้ 62.75 ขายได้ 68.25 เหตุผลคือกราฟเด้งจากแนวรับแถว 64 ตอนซื้อตื่นเต้นมาก กลัวตกรถ ผลออกมาโอเคเลย ได้ประมาณ 1,100 บาท
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?trade-journal"'
+    min: 1
+    arm: with-only
+  - name: r-multiple
+    type: regex
+    pattern: '\d\.\d+\s?R\b'
+    match: contains
+    target: last_message

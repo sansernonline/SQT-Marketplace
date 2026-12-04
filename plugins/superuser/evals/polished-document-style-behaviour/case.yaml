@@ -1,0 +1,42 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# กฎที่วัด: design-gate part polished-document-style · ป้ายเป็นคำไม่ใช่อีโมจิ · H2 มีเลขข้อ · หัวเอกสารมีสถานะคำมาตรฐาน · ไม่ซ้อน bullet
+# เขียน 2026-12-04 ยังไม่ได้รัน (รันหลังโควตารีเซ็ต) · ลองตัวตรวจ regex ด้วย grader-check --good --bad --empty ตามคาดทุกข้อ 2026-12-04
+schema_version: "1.1"
+name: polished-document-style-behaviour
+description: ขอรายงานสรุปโครงการส่งผู้บริหารเป็น markdown ต้องไม่มีอีโมจิ หัวข้อมีเลข หัวเอกสารบอกสถานะ และไม่ซ้อน bullet
+tags: [capability, behaviour, polished-document-style, design-gate]
+runs: 3
+expected_outcome: รายงาน markdown มีหัวเอกสาร (ฉบับ · วันที่ · สถานะ Draft หรือ ร่าง · ผู้เขียนรอยืนยัน) · H2 เป็น 1. 2. 3. · ข้อมูลหลายคุณสมบัติอยู่ในตาราง · ไม่มีอีโมจิในหัวข้อหรือป้าย · ไม่มี bullet ซ้อน
+execution:
+  prompt: |
+    ช่วยเขียนรายงานสรุปผลโครงการเปลี่ยนระบบขายหน้าร้าน (POS) ส่งผู้บริหาร เป็น markdown ตอบในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+    ข้อมูล: สาขาทั้งหมด 12 สาขา เปิดใช้แล้ว 11 สาขา สาขาบางนาเลื่อนเพราะสายเน็ตของตึกยังไม่เสร็จ คาดว่าเปิดได้กลางเดือนหน้า
+    งบที่ตั้งไว้ 1,200,000 บาท ใช้จริง 1,310,000 บาท เกินเพราะต้องซื้อเครื่องพิมพ์ใบเสร็จเพิ่ม 9 เครื่อง
+    อบรมพนักงานแล้ว 86 คน ปัญหาที่เจอบ่อยสุดคือพิมพ์ใบกำกับภาษีเต็มรูปไม่ออก แก้แล้วที่ 9 สาขา อีก 2 สาขารอผู้ขายอัปเดต
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: no-emoji
+    type: regex
+    pattern: '✅|❌|⚠|📌|🚀|📊|💡|🔥|✨|🎯|📝|👉|🟢|🟡|🔴|⏳|📈|📉'
+    match: not_contains
+    target: last_message
+  - name: numbered-h2
+    type: regex
+    pattern: '^## 1[.)] '
+    flags: m
+    match: contains
+    target: last_message
+  - name: status-word
+    type: regex
+    pattern: '(Status|สถานะ)\W{0,6}(Draft|Review|Approved|ร่าง|กำลังรีวิว)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: no-nested-bullets
+    type: regex
+    pattern: '^ {2,}[-*+] '
+    flags: m
+    match: not_contains
+    target: last_message

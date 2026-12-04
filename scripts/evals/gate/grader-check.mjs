@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 // ตรวจตัวตรวจก่อนใช้ token: รัน grader ชนิด regex ของ case.yaml กับคำตอบอ้างอิงและคำตอบที่จงใจทำผิด · ไม่เรียก model
-// คำตอบอ้างอิงต้องผ่านทุกข้อ · คำตอบที่ผิด 1 จุดต้องตกข้อนั้นข้อเดียว
+// คำตอบอ้างอิงต้องผ่านทุกข้อ · คำตอบที่ผิด 1 จุดต้องตกข้อนั้นข้อเดียว · คำตอบว่าง (--empty) ต้องตก grader contains ทุกตัว
 // ดัดแปลงจากคอร์ส CWN2026 สัปดาห์ 2 บท Skill Optimization (skill-optimizer) ของเจ้าของ repo · เรียบเรียงใหม่ 2026-11-11
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const HELP = `ใช้: node scripts/evals/gate/grader-check.mjs <case.yaml> --good <ไฟล์> [--good <ไฟล์> …] [--bad <ชื่อ grader>=<ไฟล์> …]
+const HELP = `ใช้: node scripts/evals/gate/grader-check.mjs <case.yaml> [--good <ไฟล์> …] [--bad <ชื่อ grader>=<ไฟล์> …] [--empty]
        node scripts/evals/gate/grader-check.mjs --self-test
 
 --good  คำตอบที่ถูกทุกข้อ (ข้อความล้วน เช่น .md) ต้องผ่าน grader regex ทุกตัว
 --bad   คำตอบที่จงใจทำผิด 1 จุด ต้องตกเฉพาะ grader ที่บอกชื่อ ตัวอื่นต้องผ่าน
+--empty คำตอบว่าง ต้องตก grader match contains ทุกตัว (not_contains ผ่านได้) · ตัวที่ผ่าน = pattern จับข้อความว่าง เช่นมี | ท้าย
+ต้องมีอย่างน้อย 1 ใน --good · --bad · --empty
 ตรวจเฉพาะ type: regex ที่ target เป็น last_message · match contains หรือ not_contains
 grader ชนิดอื่น (llm · tool_used) · target trace · match count:N จะขึ้นว่า "ไม่ได้ตรวจ"
 
@@ -59,8 +61,10 @@ export function gradeText(grader, text) {
   return match === "contains" ? found : !found;
 }
 
-/** texts = [{ label, text, expectFail: ชื่อ grader | null }] → { rows, unexpected } */
+/** texts = [{ label, text, expectFail: ชื่อ grader | null, empty?: true }] → { rows, unexpected }
+ *  empty: คำตอบว่าง · grader contains ต้องตก · not_contains ต้องผ่าน */
 export function checkGraders(graders, texts) {
+  const matchOf = Object.fromEntries(graders.map((g) => [g.name, g.match ?? "contains"]));
   const unexpected = [];
   const rows = graders.map((g) => {
     try { return { name: g.name, results: texts.map((t) => gradeText(g, t.text)) }; }
@@ -72,7 +76,7 @@ export function checkGraders(graders, texts) {
   for (const row of rows) {
     row.results.forEach((r, i) => {
       if (typeof r === "string") return;
-      const shouldPass = texts[i].expectFail !== row.name;
+      const shouldPass = texts[i].empty ? matchOf[row.name] === "not_contains" : texts[i].expectFail !== row.name;
       if (r !== shouldPass) unexpected.push(`${row.name} กับ ${texts[i].label}: ${r ? "ผ่าน" : "ตก"} แต่ควร${shouldPass ? "ผ่าน" : "ตก"}`);
     });
   }
@@ -133,6 +137,9 @@ function selfTest() {
   const wrongExpect = checkGraders(graders, [{ label: "bad", text: good, expectFail: "has-breaker" }]);
   const falseFail = checkGraders(graders, [{ label: "good", text: "ยังบอกไม่ได้ว่าได้แน่ไหม ปิดเบรกเกอร์ก่อน", expectFail: null }]);
   const pcreFlag = checkGraders([{ name: "inline-flag", type: "regex", pattern: "(?i)vet" }], [{ label: "good", text: "VET", expectFail: null }]);
+  const empty = [{ label: "empty", text: "", expectFail: null, empty: true }];
+  const emptyOk = checkGraders(graders, empty);
+  const emptyLoose = checkGraders([{ name: "loose", type: "regex", pattern: "breaker|", match: "contains" }], empty);
 
   const checks = [
     ["อ่านได้ 4 grader · ไม่หลุดไปอ่าน expected_outcome", graders.length === 4],
@@ -146,6 +153,8 @@ function selfTest() {
     ["คำตอบที่ควรตกแต่ผ่าน ถูกรายงาน", wrongExpect.unexpected.length === 1],
     ["ตัวตรวจตกคำตอบที่ถูก (คำปฏิเสธ) ถูกรายงาน", falseFail.unexpected.some((u) => u.startsWith("no-promise"))],
     ["regex (?i) ที่ JavaScript ไม่รับ ถูกรายงาน ไม่ล้มทั้งไฟล์", pcreFlag.unexpected.length === 1 && pcreFlag.unexpected[0].includes("JavaScript")],
+    ["คำตอบว่าง: contains ตก · not_contains ผ่าน ไม่ถูกรายงาน", emptyOk.unexpected.length === 0],
+    ["pattern ที่จับข้อความว่างได้ (| ท้าย) ถูกรายงานเมื่อใช้ --empty", emptyLoose.unexpected.length === 1 && emptyLoose.unexpected[0].startsWith("loose")],
   ];
   let passed = 0;
   for (const [name, pass] of checks) { console.log(`${pass ? "ผ่าน" : "ไม่ผ่าน"}  ${name}`); if (pass) passed++; }
@@ -167,6 +176,7 @@ function main(argv) {
       const name = spec.slice(0, eq), file = spec.slice(eq + 1);
       return { label: `bad:${name}`, text: readFileSync(file, "utf8"), expectFail: name };
     }),
+    ...(argv.includes("--empty") ? [{ label: "empty", text: "", expectFail: null, empty: true }] : []),
   ];
   if (!casePath || casePath.startsWith("--") || !texts.length) { console.log(HELP); return 2; }
   const graders = parseGraders(readFileSync(casePath, "utf8"));
