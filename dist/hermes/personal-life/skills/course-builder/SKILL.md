@@ -40,7 +40,7 @@ Open [references/learners-and-links.md](references/learners-and-links.md) for ho
 Open [references/outcomes-schedule-exercises-rubric.md](references/outcomes-schedule-exercises-rubric.md) when you reach each step.
 
 1. **Section 2 · Outcomes**: write each as learner + visible verb + what they do + condition + criterion. Never use "understand," "know," "be aware of," or "be familiar with" as the verb.
-2. **Section 3 · Schedule**: timed sessions, each with an outcome number, teaching minutes and hands-on minutes. Ask the organizer for the real times.
+2. **Section 3 · Schedule**: timed sessions, each with the outcome it serves written out as `ผลลัพธ์ข้อ N` (not a bare code such as O1, which readers skip), teaching minutes and hands-on minutes. Ask the organizer for the real times.
 3. **Section 4 · Exercises**: 4 stages (watch · follow along · do it with help · do it alone); each exercise has all 7 parts, including a checkable **เสร็จเมื่อ**. Try every exercise yourself first.
 4. **Section 5 · Assessment**: a rubric with 3–4 levels, judged one criterion at a time, handed out before the task.
 

@@ -28,7 +28,7 @@ The `simplify` part below is a skill about what the work contains. It is not Cla
 
 **Proceed on reversible work**
 - If the work can be undone, do it and let them look; do not ask "ให้ทำต่อไหม" after each step of ordered work.
-- Never guess numbers, names, dates or budgets: write `(รอยืนยัน)` and carry on.
+- Never guess numbers, names, dates or budgets: write `(รอยืนยัน)` and carry on. Terms the user did not give count too, such as a deposit percentage, number of revisions or how many days a quote stays valid: a common default from a template is still a guess.
 - Irreversible work (send to outsiders · delete real data · pay · deploy · merge to main) goes in "รออนุมัติ"; do not do it yourself, unless the project's `CONTEXT.md` "กติกา" (rules) section allows it (such as **git อัตโนมัติ** `auto` for merge after CI and review pass).
 - "Continue" means finishing the ordered work, not widening the scope.
 

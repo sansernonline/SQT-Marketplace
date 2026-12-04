@@ -135,14 +135,9 @@ Set rules to delete automatically or move to IA: `npx wrangler r2 bucket lifecyc
 
 This skill can create things that cost money and expose files to the internet. All 4 items are required:
 
-1. **The user sets the money limit.** State the free tier and the prices before you create anything (pricing page · read 2026-11-05 · page updated 2026-10-30).
+1. **The user sets the money limit.** State the free tier and the prices before you create anything. Cloudflare sets and changes these numbers, so this file keeps no copy: open the official pricing page (https://developers.cloudflare.com/r2/pricing/) each time and read, for Standard and for Infrequent Access, the free amount per month and the price beyond it for storage (per GB-month), Class A requests (write, list), Class B requests (read) and Infrequent Access retrieval (per GB), plus the page's "last updated" date. Give those figures to the user with that date.
 
-| Item | Free per month (Standard) | Charged beyond that (Standard) | Infrequent Access |
-|---|---|---|---|
-| Storage | 10 GB-month | 0.015 USD/GB-month | 0.01 USD/GB-month · retrieval 0.01 USD/GB |
-| Class A (write, list) | 1 million requests | 4.50 USD/million requests | 9.00 USD/million requests |
-| Class B (read) | 10 million requests | 0.36 USD/million requests | 0.90 USD/million requests |
-| egress (data out) | Free when served directly from R2 (Workers API · S3 API · r2.dev) | Other services connected to the bucket may bill separately | |
+   What the page has said about egress (read 2026-11-05): data served directly from R2 (Workers API · S3 API · r2.dev) has no egress fee, and other services connected to the bucket may bill separately. Recheck it on the same page.
 
    Our own conclusion, not from the pricing page: list and put count as Class A, which costs more than get · a loop that lists often can burn money → use a prefix and cache the list result · if usage goes over the limit, ask the user; never raise the limit yourself.
 2. **Do not delete or change anything that exists without asking** — bucket · object · token · lifecycle rule · domain. Read the list first (`npx wrangler r2 bucket list` · `lifecycle list` · `cors list`), then change. If a bucket name clashes with an existing one, stop and ask.

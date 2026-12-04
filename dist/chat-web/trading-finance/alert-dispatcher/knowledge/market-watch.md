@@ -27,7 +27,7 @@ Templates: [references/watchlist-template.md](references/watchlist-template.md).
 
 - General information, not investment advice. The skill never gives a buy or sell call.
 - An alert carries the symbol, the level or event and the time only, never holdings, amounts, cost or P/L.
-- A new scheduled task or notification channel needs the user's OK first; show the schedule and the message format before setting it up.
+- A new scheduled task or notification channel needs the user's OK first; show the schedule and the message format before setting it up. When you cannot set it up yourself (no LINE or scheduler access), still show the proposed time and message and ask for that OK, so the user has a ready setup to apply.
 - Never fill in a guessed date for news or results; "nothing scheduled" is a valid answer.
 - Batch many symbol checks into one run, and respect the data source's rate limits.
 

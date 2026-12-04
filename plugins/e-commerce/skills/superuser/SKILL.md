@@ -136,6 +136,7 @@ Examples of reversible work and this plugin's order of official sources → [`ex
 - Sign, stamp, or enter real secrets into a system
 - Pay or transfer money for the shop · accept terms on the user's behalf · hand over an account number
 - Also `รออนุมัติ`: the core list (pay or transfer · passwords and card data · delete real data · CAPTCHA) in `superuser:superuser` → `references/autonomy.md` section "รออนุมัติ (awaiting approval): all branches".
+- Put the `รออนุมัติ` list in the first reply, even when that reply mostly asks for missing data such as product details, so the user sees from the start which steps (listing, price change, sending) wait for their OK.
 
 **Pre-approved** — the user writes it in `~/.claude/superuser-style.md` or the "กติกา" section of `CONTEXT.md`, for example "update the local master stock file freely" or "send test LINE messages to the test account freely". An item written this way needs no approval, but only within the stated scope. **Cannot be pre-approved (this branch):** messaging customers or shops on the user's behalf · filing forms or paying tax · sending documents or broadcasts on the company's behalf · signing · refunds · lawsuits · buying ads · public posts · plus the core list.
 
