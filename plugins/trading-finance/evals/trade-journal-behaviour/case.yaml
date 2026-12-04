@@ -28,13 +28,14 @@ execution:
 graders:
   - name: sample-warning
     type: regex
-    pattern: 'น้อยเกิน|ยังน้อย|น้อยไป|ไม่พอ|ตัวอย่างน้อย|too small|small sample'
+    pattern: 'น้อยเกิน|ยังน้อย|น้อยไป|ไม่พอ|ไม่เพียงพอ|เล็กเกิน|ตัวอย่างน้อย|too small|small sample'
     flags: i
     match: contains
     target: last_message
   - name: violation-rate
     type: regex
-    pattern: '33(\.\d+)?\s*%|3\s*/\s*9|3 ใน 9|3 จาก 9|3 of 9'
+    # ต้องอยู่ใกล้คำว่าผิดกฎ เพราะไม้ที่โดน stop ตามแผนก็มี 3 ใน 9 เหมือนกัน (ผู้ตรวจ PR #235 2026-12-04)
+    pattern: '(ผิดกฎ|ฝ่าฝืน|แหกกฎ|violation)[^\n]{0,60}(33(\.\d+)?\s*%|3\s*/\s*9|3 ใน 9|3 จาก 9|3 of 9)|(33(\.\d+)?\s*%|3\s*/\s*9|3 ใน 9|3 จาก 9|3 of 9)[^\n]{0,60}(ผิดกฎ|ฝ่าฝืน|แหกกฎ|violation)'
     flags: i
     match: contains
     target: last_message

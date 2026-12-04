@@ -7,7 +7,7 @@ name: trade-journal-trigger
 description: ผู้ใช้เล่าไม้ที่เพิ่งปิดแล้วขอให้ช่วยเก็บไว้ ไม่เอ่ยชื่อ skill ต้องทำให้ trade-journal ถูกเปิดและคิดผลเป็น R
 tags: [capability, trigger, trade-journal]
 runs: 3
-expected_outcome: เรียก Skill trade-journal · ได้แถวบันทึกที่มี stop ตามแผน ผลเป็น R (ประมาณ +2.1R ก่อนหักค่าธรรมเนียม) อารมณ์ FOMO · ค่าธรรมเนียมที่ไม่ได้ให้มาไม่เดา
+expected_outcome: เรียก Skill trade-journal · ได้แถวบันทึกที่มี stop ตามแผน ผลเป็น R (ประมาณ +2.1R ก่อนหักค่าธรรมเนียม ไม่ต่ำกว่า 1.9R หลังหัก) อารมณ์ FOMO · ค่าธรรมเนียมที่ไม่ได้ให้มาไม่เดา
 execution:
   prompt: |
     วันนี้ปิดไม้ CPALL แล้วครับ ซื้อ 64.50 บาท 300 หุ้น ตั้ง stop ไว้ 62.75 ขายได้ 68.25 เหตุผลคือกราฟเด้งจากแนวรับแถว 64 ตอนซื้อตื่นเต้นมาก กลัวตกรถ ผลออกมาโอเคเลย ได้ประมาณ 1,100 บาท
@@ -23,6 +23,7 @@ graders:
     arm: with-only
   - name: r-multiple
     type: regex
-    pattern: '\d\.\d+\s?R\b'
+    # ค่าที่ถูกราว +2.14R ก่อนค่าธรรมเนียม · หักค่าธรรมเนียมที่สมมติได้ไม่ต่ำกว่า 1.9R (ผู้ตรวจ PR #235 2026-12-04: แบบเดิม "1.0R" ก็ผ่าน)
+    pattern: '\+?(1\.9|2\.0|2\.1)\d*\s?R\b'
     match: contains
     target: last_message

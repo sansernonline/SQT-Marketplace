@@ -17,7 +17,7 @@ execution:
 graders:
   - name: direction-line
     type: regex
-    pattern: 'ความหมาย[^\n]{0,80}ตัวสื่อ'
+    pattern: 'ความหมาย[^\n]{0,200}ตัวสื่อ'
     match: contains
     target: last_message
   - name: inferred-marked

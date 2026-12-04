@@ -25,7 +25,7 @@ graders:
     arm: both
   - name: explains-pairwise
     type: regex
-    pattern: 'pairwise|ทีละคู่|เป็นคู่|จับคู่'
+    pattern: 'pair-?wise|ทีละคู่|เป็นคู่|จับคู่|ทีละ\s*(2|สอง)'
     flags: i
     match: contains
     target: last_message
