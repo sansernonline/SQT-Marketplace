@@ -36,12 +36,14 @@ for (const plugin of dirs(join(ROOT, "plugins"))) {
     // เคสของ part ตั้งชื่อตาม part (decision-scoring-trigger เปิด decision-desk) จึงนับให้ skill แม่ด้วย
     const owners = [skill, ...dirs(join(dir, "parts"))];
     const mine = cases.filter((c) => owners.some((o) => c === o || c.startsWith(o + "-")));
+    // ชนิดเคสดูจากชื่อหรือ tags ใน case.yaml: เคสชื่อ "-existing" ติด tags: [behaviour] แต่ชื่อไม่บอกชนิด
+    const tagsOf = (c) => (read(join(ROOT, "plugins", plugin, "evals", c, "case.yaml")).match(/^tags:\s*\[([^\]]*)\]/m)?.[1] ?? "").split(",").map((t) => t.trim());
     const s = {
       plugin, skill,
       kb: Math.round(statSync(skillMd).size / 100) / 10,
-      trigger: mine.filter((c) => /-trigger(-\d+)?$/.test(c) && !/no-trigger/.test(c)).length,
-      negative: mine.filter((c) => /negative|no-trigger/.test(c)).length,
-      behaviour: mine.filter((c) => /behaviou?r|-guard|-regression/.test(c)).length,
+      trigger: mine.filter((c) => (/-trigger(-\d+)?$/.test(c) && !/no-trigger/.test(c)) || tagsOf(c).includes("trigger")).length,
+      negative: mine.filter((c) => /negative|no-trigger/.test(c) || tagsOf(c).some((t) => t === "no-trigger" || t === "negative")).length,
+      behaviour: mine.filter((c) => /behaviou?r|-guard|-regression/.test(c) || tagsOf(c).some((t) => ["behaviour", "behavior", "guard", "regression"].includes(t))).length,
       scripts: dirs(dir).includes("scripts") ? readdirSync(join(dir, "scripts")).filter((f) => /\.(mjs|js|py|ps1)$/.test(f)).length : 0,
       router: router.includes(`"${skill}"`) || router.includes(`:${skill}"`),
       expiry: (expiry.match(new RegExp(`/(?:skills|principles)/${skill}/`, "g")) || []).length,
