@@ -84,7 +84,10 @@ const CORRECTION = /(ไม่ใช่|ผิด|อย่า|บอกแล�
 
 // รายงานลูกทีม (<agent-message) แจ้งงานจบ (<task-notification) และ prompt ผู้ตัดสินของ eval มาในช่องข้อความผู้ใช้ แต่ไม่ใช่ผู้ใช้แก้งาน
 // ข้อความที่วางมา (<pasted_content>…</pasted_content>) ตัดทิ้งก่อน แล้วดูแค่คำที่ผู้ใช้พิมพ์เอง (log 2026-10-27 ถึง 11-08: เดิมนับ 118 · หลังกรอง 34)
-const NOT_USER = /^\s*(<(agent-message|task-notification)|คุณเป็นผู้ตัดสิน)/i;
+// A report a subagent hands back arrives as "Another Claude session sent a message:" then <agent-message (seen 2026-12-04:
+// without the prefix in the pattern, a reviewer's English report counted as the user's request and turned later answers English)
+const NOTICE_HEAD = String.raw`(?:Another Claude session sent a message:\s*)?<(?:agent-message|task-notification)`;
+const NOT_USER = new RegExp(String.raw`^\s*(${NOTICE_HEAD}|คุณเป็นผู้ตัดสิน)`, "i");
 // The person's own words: text outside <pasted_content …> blocks. The closing tag carries the id too
 // (</pasted_content id="…">), blocks can nest, and an unclosed block runs to the end. A regex that only knew the bare
 // closing tag dropped everything typed after a paste (reviewer, PR #205).
@@ -746,7 +749,7 @@ const REQ_STATUS = { เสร็จ: "เสร็จ", ทำอยู่: "�
 // Thai words have no \b: ติด must not match ติดตั้ง (install) · ติดต่อ · ติดตาม · English words stand alone
 const REQ_WORD_RE = () => /(?<![A-Za-z])(?:awaiting approval|done|doing|blocked|pending)(?![A-Za-z])|เสร็จ|ทำอยู่|ติด(?!ตั้ง|ต่อ|ตาม)|รออนุมัติ|ค้างอยู่/gi;
 // <bash-input> · <bash-stdout> คือคำสั่ง ! ที่ผู้ใช้รันเองและผลของมัน ไม่ใช่คำขอถึง agent (บทเรียน 2026-12-02: จดเป็น R18 R19)
-const REQ_SKIP = /^\s*(<(local-command|command-|task-notification|system-reminder|bash-input|bash-stdout|bash-stderr)|\[Request interrupted)/;
+const REQ_SKIP = new RegExp(String.raw`^\s*(${NOTICE_HEAD}|<(local-command|command-|system-reminder|bash-input|bash-stdout|bash-stderr)|\[Request interrupted)`);
 const oneLine = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n);
 // What the person typed: plain string content, or text blocks beside a pasted image (never a tool result)
 const typedText = (c) => typeof c === "string" ? c
@@ -898,8 +901,9 @@ export function promptLanguage(text) {
   const unquote = (s) => s.replace(/"[^"\n]*"|“[^”\n]*”/g, " ");
   const first = unquote(t.split("\n").find((l) => /[A-Za-zก-๙]/.test(l)) ?? "");
   const own = count(first, /[A-Za-zก-๙]/g) >= 4 ? first : unquote(t);
-  const thai = count(own, /[ก-๙]/g), latin = count(own, /[A-Za-z]/g);
-  if (thai >= 4 && thai * 3 >= latin) return "th";
+  // Any Thai word the person typed makes it Thai, even inside a mostly English sentence (owner 2026-12-04: "ถ้ามีคำไทยนิดนึง
+  // ในประโยคก็ให้ตอบเป็นไทยเลย"); quoted Thai, Thai in code and Thai in pasted text still do not count
+  if (count(unquote(t), /[ก-๙]/g) >= 2) return "th";
   return count(own, /[A-Za-z]{2,}/g) >= 3 ? "en" : "";
 }
 
@@ -910,15 +914,28 @@ export function languageNote(text) {
   return "";
 }
 
+// A turn a background notice starts (a task ended · a subagent reported) has no words of the user: it keeps the language of
+// the user's last own message (owner 2026-12-04: answers after such notices drifted into English under a Thai request)
+export function noticeLanguageNote(lastPrompt) {
+  const lang = promptLanguage(lastPrompt);
+  if (lang === "th") return "Language: this turn was started by a background notice, not by the user · the user's last own message was Thai, so every line they read stays Thai, headings and body alike · logs keep their language";
+  if (lang === "en") return "Language: this turn was started by a background notice, not by the user · the user's last own message was English, so every line they read stays English · logs keep their language";
+  return "";
+}
+
 // Stop (lead): the user's latest typed request was Thai but the final answer holds no Thai at all → block once.
 // Asked for another language (อังกฤษ · English) → no check. Short answers (under 40 characters) pass.
 export function languageGate(lastPrompt, finalText) {
   const lang = promptLanguage(lastPrompt);
   if (lang === "en") return englishGate(lastPrompt, finalText);
   if (lang !== "th" || /อังกฤษ|english|แปล|translat|ญี่ปุ่น|จีน|เกาหลี|ลาว|เวียดนาม/i.test(lastPrompt ?? "")) return "";
-  const answer = String(finalText ?? "").replace(/```[\s\S]*?```|`[^`]*`/g, " ");
-  if (answer.trim().length < 40 || /[ก-๙]/.test(answer) || /[぀-ヿ㐀-鿿가-힯຀-໿]/.test(answer)) return "";
-  return "Language (SuperUser): the user wrote in Thai, but the final answer has no Thai — rewrite the answer in Thai (headings and labels too; code and file names stay as they are) · turn it off in .claude/superuser/config.json {\"modules\": {\"language_check\": false}}";
+  const answer = String(finalText ?? "").replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+|[A-Za-z]:[\\/]\S*|(?:\.{0,2}\/)?[\w.-]+\/[\w./-]+|"[^"\n]*"|“[^”\n]*”/g, " ");
+  if (answer.trim().length < 40 || /[぀-ヿ㐀-鿿가-힯຀-໿]/.test(answer)) return "";
+  // Mostly English with Thai only in headings or labels counts as English (seen 2026-12-04). Measured on 151 answers on this
+  // machine: real Thai answers hold at most 0.52 Latin letters per Thai letter outside code and paths, English ones 1.14 or more
+  const thai = (answer.match(/[ก-๙]/g) ?? []).length, latin = (answer.match(/[A-Za-z]/g) ?? []).length;
+  if (latin <= thai) return "";
+  return "Language (SuperUser): the user wrote in Thai, but most of the final answer is English (Thai only in headings or labels does not count) — rewrite every sentence in Thai, headings and body alike; code and file names stay as they are · turn it off in .claude/superuser/config.json {\"modules\": {\"language_check\": false}}";
 }
 
 // The other direction (owner 2026-12-02: an English chat kept getting Thai headings such as ต้องให้คุณทำ and ทำต่อได้, because the
@@ -1899,6 +1916,9 @@ function eventExtras(input, event, teamDir, root) {
     if (modOn(teamDir, "digest")) parts.push(digestNotice(teamDir));
     if (modOn(teamDir, "version_notice")) parts.push(versionNotice({ hereDir: HERE, configDir }));
     parts.push(sessionStartListener(teamDir, configDir, cwd));
+  }
+  if (event === "UserPromptSubmit" && lead && NOT_USER.test(String(input.prompt ?? "")) && moduleOn(teamDir, "language_check") && input.transcript_path) {
+    try { parts.push(noticeLanguageNote(humanRequests(input.transcript_path).filter((r) => !r.queued).at(-1)?.text)); } catch { /* unreadable transcript → no note */ }
   }
   if (event === "UserPromptSubmit" && lead && !NOT_USER.test(String(input.prompt ?? ""))) {
     const text = String(input.prompt ?? "");
@@ -2966,6 +2986,33 @@ ${rows}
         && languageGate(undefined, en) === ""
         && languageGate("ช่วยแปลประโยคนี้เป็นญี่ปุ่น", "ありがとうございます。明日の会議は十時から始まります。よろしくお願いします。") === ""
         && languageGate('fix the label "ตรวจสอบ" in the signup form please', en) === "";
+    }],
+    ["language_check: any Thai word typed makes the request Thai · a Thai request answered in English under Thai headings blocks · a Thai answer naming English terms passes", [], true, () => {
+      const labelsOnly = "**ผล**\nRound 6 of graphic-design is finished and the plugin is updated on this machine.\n\n**ต้องให้คุณทำ**\n- Type the reload command to load the new version, then look at the band above the prompt.";
+      const thaiAnswer = "**ผล**\nรอบ 6 ของ graphic-design เสร็จแล้ว merge PR #221 และอัปเดต plugin ในเครื่องแล้ว\n\n**ต้องให้คุณทำ**\n- พิมพ์ `/reload-plugins` แล้วดูแถบเหนือช่องพิมพ์ ปุ่ม [-] ควรอยู่ท้ายเส้นประ";
+      return promptLanguage("please fix the login bug ด้วยนะ") === "th"
+        && promptLanguage("Next options อันไหนดี") === "th"
+        && promptLanguage("can you check src/app.ts ครับ") === "th"
+        && promptLanguage('fix the label "ตรวจสอบ" in the signup form please') === "en"
+        && /most of the final answer is English/.test(languageGate("ทำต่อเลยครับ 1,2", labelsOnly))
+        && languageGate("ทำต่อเลยครับ 1,2", thaiAnswer) === ""
+        && languageGate("please fix the login bug ด้วยนะ", "Fixed the login bug and added a test for the expired token case.") !== "";
+    }],
+    ["language_check: a subagent report or task notice (with or without the handback prefix) is not a request · its turn keeps the language of the user's last own message", [], true, () => {
+      const d = join(tmpdir(), `sqt-lang-notice-${process.pid}`); mkdirSync(d, { recursive: true });
+      const tr = join(d, "t.jsonl"), ob = (o) => JSON.stringify(o);
+      writeFileSync(tr, [
+        ob({ type: "user", uuid: "u1", message: { role: "user", content: "ทำต่อเลยครับ 1,2" } }),
+        ob({ type: "user", uuid: "u2", message: { role: "user", content: "Another Claude session sent a message:\n<agent-message from=\"a1\">\nNeeds fixes: the CHANGELOG count does not match RESULTS.\n</agent-message>" } }),
+        ob({ type: "user", uuid: "u3", message: { role: "user", content: "<task-notification>\n<task-id>b1</task-id>\n<status>completed</status>\n</task-notification>" } }),
+      ].join("\n") + "\n");
+      const reqs = humanRequests(tr).map((r) => r.text);
+      rmSync(d, { recursive: true, force: true });
+      return reqs.length === 1 && reqs[0] === "ทำต่อเลยครับ 1,2"
+        && NOT_USER.test("Another Claude session sent a message:\n<agent-message from=\"a1\">") && NOT_USER.test("<task-notification>")
+        && !NOT_USER.test("ช่วยดูรายงาน agent-message นี้หน่อย")
+        && /stays Thai/.test(noticeLanguageNote(reqs.at(-1))) && /stays English/.test(noticeLanguageNote("finish the pending work please"))
+        && noticeLanguageNote(undefined) === "";
     }],
     ["Stop reads the final answer from last_assistant_message before the transcript (which may lag): the ledger takes its คำขอ line · ข้ามรีวิว and ข้ามรับงานต่อ in it count", [], true, () => {
       const d = join(tmpdir(), `sqt-final-text-${process.pid}`); mkdirSync(d, { recursive: true });
