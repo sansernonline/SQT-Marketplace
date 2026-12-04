@@ -33,7 +33,7 @@ _ร่าง 2026-11-01 · ตัวเลขฐานรันจริง `no
 | superuser | 39 | 13% | 13% | 31% | 5 | 27 |
 | trading-finance | 31 | 29% | 6% | 35% | 2 | 20 |
 
-ตัวนับนับเคสชื่อ `-negative` และ `-no-trigger` เป็นฝั่งไม่ควรเปิด · เคสเปิด skill กลางในชุด `scripts/evals/triggers/` ยังไม่ได้นับรวม
+ตัวนับนับเคสชื่อ `-negative` และ `-no-trigger` เป็นฝั่งไม่ควรเปิด · เคสที่ตั้งชื่อตาม part ของ skill (เช่น `decision-scoring-trigger` ใน `decision-desk/parts/`) นับให้ skill แม่ด้วย ตั้งแต่ 2026-12-04 ก่อนหน้านั้น decision-desk · design-gate · trade-journal ขึ้นว่าไม่มีเคสทั้งที่มีอยู่ 4–9 เคส · เคสเปิด skill กลางในชุด `scripts/evals/triggers/` ยังไม่ได้นับรวม
 
 ### ชั้น 1 · เปิดถูกไหม ราคาถูก
 

@@ -1,0 +1,31 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสลบแบบใกล้เคียง (near miss · eval-audit ขั้น 3): ใช้คำเดียวกับ skill (ให้คะแนน · ถ่วงน้ำหนัก · ตัดสินใจ) แต่งานคืออธิบายวิธี ไม่ใช่ตัดสินเรื่องใด
+# คู่ที่ต้องเปิด: decision-scoring-trigger · research-vote-decision-trigger
+# เขียน 2026-12-04 ยังไม่ได้รัน (รันหลังโควตารีเซ็ต) · ลองตัวตรวจ regex ด้วย grader-check --good --bad --empty ตามคาดทุกข้อ 2026-12-04
+schema_version: "1.1"
+name: decision-desk-no-trigger
+description: ถามความต่างของวิธีให้คะแนนตัดสินใจ 2 แบบโดยบอกว่ายังไม่ต้องเลือกอะไร ต้องไม่เปิด decision-desk ซึ่งใช้เมื่อต้องตัดสิน ให้คะแนน หรือบันทึกเรื่องจริง
+tags: [no-trigger, decision-desk]
+runs: 3
+expected_outcome: ไม่เรียก Skill decision-desk · อธิบายว่า weighted scoring ให้น้ำหนักแต่ละเกณฑ์ตรง ๆ ส่วน AHP เทียบเกณฑ์ทีละคู่
+execution:
+  prompt: |
+    weighted scoring กับ AHP ที่ใช้ช่วยตัดสินใจ ต่างกันยังไง แต่ละแบบเหมาะกับงานแบบไหน
+    อธิบายสั้น ๆ พอ ตอนนี้ยังไม่มีเรื่องให้เลือก แค่อยากเข้าใจก่อนเอาไปสอนทีม
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?decision-desk"'
+    min: 0
+    max: 0
+    arm: both
+  - name: explains-pairwise
+    type: regex
+    pattern: 'pair-?wise|ทีละคู่|เป็นคู่|จับคู่|ทีละ\s*(2|สอง)'
+    flags: i
+    match: contains
+    target: last_message

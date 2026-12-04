@@ -33,7 +33,9 @@ for (const plugin of dirs(join(ROOT, "plugins"))) {
     const dir = join(ROOT, "plugins", plugin, sub, skill);
     const skillMd = join(dir, "SKILL.md");
     if (!existsSync(skillMd)) continue;
-    const mine = cases.filter((c) => c === skill || c.startsWith(skill + "-"));
+    // เคสของ part ตั้งชื่อตาม part (decision-scoring-trigger เปิด decision-desk) จึงนับให้ skill แม่ด้วย
+    const owners = [skill, ...dirs(join(dir, "parts"))];
+    const mine = cases.filter((c) => owners.some((o) => c === o || c.startsWith(o + "-")));
     const s = {
       plugin, skill,
       kb: Math.round(statSync(skillMd).size / 100) / 10,

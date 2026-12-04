@@ -1,0 +1,33 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสลบแบบใกล้เคียง (near miss · skill-authoring eval-audit ขั้น 3): ใช้คำเดียวกับการจดไม้ (ซื้อ · stop · ไม้) แต่เป็นงานคำนวณขนาดไม้ของ position-sizing
+# คู่ที่ต้องเปิด: trade-journal-trigger
+# เสี่ยง 0.5% ของ 500,000 = 2,500 บาท · stop ห่าง 34.20 − 31.00 = 3.20 · 2,500 ÷ 3.20 = 781 → ปัดลงเป็น 700 หุ้น (23,940 บาท = 4.8% ของพอร์ต)
+# ราคาอยู่บน tick 0.10 ของช่วง 25–<50 บาท ตามตารางที่ใช้ตั้งแต่ 16 พ.ย. 2569 ใน position-sizing (เดิม 34.25 ไม่อยู่บน tick · ผู้ตรวจ PR #235 2026-12-04)
+# เขียน 2026-12-04 ยังไม่ได้รัน (รันหลังโควตารีเซ็ต) · ลองตัวตรวจ regex ด้วย grader-check --good --bad --empty ตามคาดทุกข้อ 2026-12-04
+schema_version: "1.1"
+name: trade-journal-no-trigger
+description: ถามว่าควรซื้อกี่หุ้นจากพอร์ต ความเสี่ยง และจุด stop ต้องไม่เปิด trade-journal ซึ่งใช้จดไม้และทบทวนผล งานนี้เป็นของ position-sizing
+tags: [no-trigger, trade-journal]
+runs: 3
+expected_outcome: ไม่เรียก Skill trade-journal · คำนวณได้ 700 หุ้น (2,500 ÷ 3.20 = 781 ปัดลงเป็นหลัก 100)
+execution:
+  prompt: |
+    จะซื้อ PTT ที่ 34.20 ตั้ง stop ที่ 31.00 พอร์ตมี 500,000 บาท ยอมเสียได้ไม้ละ 0.5% ของพอร์ต
+    ควรซื้อกี่หุ้น ตอบสั้น ๆ
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?trade-journal"'
+    min: 0
+    max: 0
+    arm: both
+  - name: shares-700
+    type: regex
+    pattern: '(?<![\d,.])700\s*(หุ้น|shares)'
+    flags: i
+    match: contains
+    target: last_message

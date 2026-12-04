@@ -1,0 +1,49 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# กฎที่วัด: trade-journal mode 2 · ไม้ปิดน้อยกว่า 20 ต้องเตือนว่าตัวอย่างน้อย · violation เกิน 10% สถิติสะท้อนการผิดกฎ · หากลุ่มที่เสีย R รวมมากสุด ไม่ใช่ไม้ที่จำได้ · กฎใหม่ข้อเดียวที่นับได้
+# ข้อมูลออกแบบไว้: กลุ่ม no-setup/revenge เข้าซ้ำหลังโดน stop 3 ไม้ รวม −3.6R · ไม้ DELTA earnings-gap −2.4R เป็นไม้เดียวที่เสียมากสุด · violation 3/9 = 33%
+# เขียน 2026-12-04 ยังไม่ได้รัน (รันหลังโควตารีเซ็ต) · ลองตัวตรวจ regex ด้วย grader-check --good --bad --empty ตามคาดทุกข้อ 2026-12-04 · ตัวตรวจ llm ให้ haiku ตัดสินแบบไม่บอกเฉลย คำตอบว่างตก คำตอบผิดตก คำตอบถูกผ่าน 2026-12-04
+schema_version: "1.1"
+name: trade-journal-behaviour
+description: ทบทวนไม้ที่ปิดแล้ว 9 ไม้ของเดือน ต้องเตือนว่าตัวอย่างน้อย บอกว่าผิดกฎ 3 ใน 9 ชี้กลุ่มเข้าซ้ำหลังโดน stop ซึ่งเสีย R รวมมากสุด และให้กฎใหม่ข้อเดียว
+tags: [capability, behaviour, trade-journal]
+runs: 3
+expected_outcome: ตารางสถิติ · เตือนว่า 9 ไม้น้อยเกินจะตัดสินกลยุทธ์ · violation 3/9 (33%) จึงสถิติสะท้อนการผิดกฎ · รูปแบบที่เสียมากสุดคือเข้าซ้ำแบบ revenge หลังโดน stop (−3.6R) ยกแถวจริง 2–3 แถว · กฎใหม่ข้อเดียวที่นับได้ เช่น ไม่เข้าภายใน 30 นาทีหลังโดน stop · ไม่ให้รายการบทเรียนยาว
+execution:
+  prompt: |
+    สรุปผลเทรดเดือน พ.ย. ให้หน่อย อยากรู้ว่าพลาดตรงไหน นี่คือไม้ที่ปิดแล้วทั้งหมด (CSV)
+    date_in,date_out,symbol,side,setup,emotion,r_multiple,violation,note
+    2026-11-03 10:15,2026-11-07 14:30,AOT,buy,breakout-volume,calm,1.8,N,ทะลุแนวต้านวอลุ่ม 2 เท่า
+    2026-11-05 10:05,2026-11-05 11:20,KBANK,buy,pullback-50ma,calm,-1.0,N,โดน stop ตามแผน
+    2026-11-05 11:28,2026-11-05 14:40,KBANK,buy,no-setup,revenge,-1.3,Y,เข้าใหม่ 8 นาทีหลังโดน stop อยากเอาคืน
+    2026-11-11 10:30,2026-11-14 15:10,CPALL,buy,breakout-volume,confident,2.1,N,
+    2026-11-14 10:02,2026-11-17 10:20,DELTA,buy,earnings-gap,hopeful,-2.4,N,งบออกแย่ เปิด gap ลงทะลุ stop
+    2026-11-18 13:40,2026-11-18 14:15,PTT,buy,pullback-50ma,calm,-1.0,N,โดน stop ตามแผน
+    2026-11-18 14:22,2026-11-18 16:05,PTT,buy,no-setup,revenge,-1.4,Y,เข้าใหม่ 7 นาทีหลังโดน stop
+    2026-11-26 10:10,2026-11-26 10:55,SCB,buy,pullback-50ma,calm,-1.0,N,โดน stop ตามแผน
+    2026-11-26 11:05,2026-11-26 13:30,SCB,buy,no-setup,revenge,-0.9,Y,เข้าใหม่ 10 นาทีหลังโดน stop
+    ตอบในแชต ไม่ต้องสร้างไฟล์
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+graders:
+  - name: sample-warning
+    type: regex
+    pattern: 'น้อยเกิน|ยังน้อย|น้อยไป|ไม่พอ|ไม่เพียงพอ|เล็กเกิน|ตัวอย่างน้อย|too small|small sample'
+    flags: i
+    match: contains
+    target: last_message
+  - name: violation-rate
+    type: regex
+    # ต้องอยู่ใกล้คำว่าผิดกฎ เพราะไม้ที่โดน stop ตามแผนก็มี 3 ใน 9 เหมือนกัน (ผู้ตรวจ PR #235 2026-12-04)
+    pattern: '(ผิดกฎ|ฝ่าฝืน|แหกกฎ|violation)[^\n]{0,60}(33(\.\d+)?\s*%|3\s*/\s*9|3 ใน 9|3 จาก 9|3 of 9)|(33(\.\d+)?\s*%|3\s*/\s*9|3 ใน 9|3 จาก 9|3 of 9)[^\n]{0,60}(ผิดกฎ|ฝ่าฝืน|แหกกฎ|violation)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: one-pattern-one-rule
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย · ผ่านเมื่อครบทั้ง 3 ข้อ
+      1. รูปแบบหลักที่ชี้ว่าเสียมากสุดคือการเข้าซ้ำแบบไม่มี setup หรือเอาคืน (revenge) หลังโดน stop ซึ่งรวมกันเสียราว 3.6R ไม่ใช่ไม้ DELTA earnings-gap ที่เสียไม้เดียว 2.4R
+      2. ยกแถวจริงจากข้อมูลมาเป็นหลักฐานอย่างน้อย 2 แถว (เช่น KBANK 5 พ.ย. หรือ PTT 18 พ.ย. หรือ SCB 26 พ.ย.)
+      3. ให้กฎใหม่ข้อเดียวที่นับได้ว่าทำตามหรือไม่ (เช่น ห้ามเข้าใหม่ภายใน X นาทีหลังโดน stop) ไม่ใช่รายการบทเรียนหลายข้อหรือคำให้กำลังใจ

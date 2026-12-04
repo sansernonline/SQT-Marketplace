@@ -4,7 +4,7 @@
 
 | สคริปต์ | ใช้เมื่อ | คำสั่ง |
 |---|---|---|
-| `grader-check.mjs` | ก่อนรัน eval ครั้งแรก และทุกครั้งที่แก้ grader · ตรวจว่า grader ชนิด `regex` ใน `case.yaml` ให้คำตอบอ้างอิงผ่านทุกข้อ และให้คำตอบที่จงใจผิด 1 จุดตกข้อนั้นข้อเดียว | `node scripts/evals/gate/grader-check.mjs <case.yaml> --good ref.md --bad <ชื่อ grader>=wrong.md` |
+| `grader-check.mjs` | ก่อนรัน eval ครั้งแรก และทุกครั้งที่แก้ grader · ตรวจว่า grader ชนิด `regex` ใน `case.yaml` ให้คำตอบอ้างอิงผ่านทุกข้อ และให้คำตอบที่จงใจผิด 1 จุดตกข้อนั้นข้อเดียว · `--empty` คำตอบว่างต้องตก grader `contains` ทุกตัว | `node scripts/evals/gate/grader-check.mjs <case.yaml> --good ref.md --bad <ชื่อ grader>=wrong.md --empty` |
 | `gate.mjs` | มีผลของรุ่นฐานกับรุ่นใหม่แล้ว · ให้คำตัดสิน รับ ไม่รับ หรือเทียบไม่ได้ | `node scripts/evals/gate/gate.mjs --base old.json --cand new.json --split split.json` |
 | `gate.mjs --null` | ก่อนเริ่มแก้ · ดูว่ารุ่นเดียวกันรันซ้ำแล้วคะแนนแกว่งเท่าไร | `node scripts/evals/gate/gate.mjs --null old.json --split split.json` |
 
