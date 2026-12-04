@@ -40,21 +40,21 @@ Divisor is usually 5,000 or 6,000 depending on the courier and service — confi
 | Price 0.5 kg BKK / upcountry | | | | | |
 | Price 1 kg box | | | | | |
 | Price 3 kg box | | | | | |
-| COD fee | ≈2.14%–2.5% via partner systems (รอยืนยัน) | (รอยืนยัน) | ≈2.5% (รอยืนยัน) | (รอยืนยัน) | (รอยืนยัน) |
-| COD payout | (รอยืนยัน) days | | | Wallet@Post or bank transfer | |
-| Max weight | 50 kg reported (รอยืนยัน) | (รอยืนยัน) | (รอยืนยัน) | (รอยืนยัน) | (รอยืนยัน) |
+| COD fee | read in the courier's app or rate page (รอยืนยัน · ภายนอก: Flash) | (รอยืนยัน · ภายนอก: Kerry) | (รอยืนยัน · ภายนอก: J&T) | (รอยืนยัน · ภายนอก: ไปรษณีย์ไทย) | (รอยืนยัน · ภายนอก: SPX) |
+| COD payout | (รอยืนยัน · ภายนอก: Flash) days | | | Wallet@Post or bank transfer | |
+| Max weight | (รอยืนยัน · ภายนอก: Flash) | (รอยืนยัน · ภายนอก: Kerry) | (รอยืนยัน · ภายนอก: J&T) | (รอยืนยัน · ภายนอก: ไปรษณีย์ไทย) | (รอยืนยัน · ภายนอก: SPX) |
 | Free pick-up minimum | | | | | |
 | Remote-area surcharge | | | | | |
 | Claim limit without insurance | | | | | |
 | **Cost per average order** | | | | | |
 
-Context: Flash, Kerry (KEX) and J&T reportedly raised base prices by ฿3 per parcel from 1 April 2026 (fuel costs) (รอยืนยัน — one news source). COD maximum per parcel at Flash reported ฿50,000 (รอยืนยัน).
+Context: couriers revise base prices, fuel surcharges and the COD maximum per parcel from time to time. Read the current figures in each courier's own app or rate page; if you cannot open it, tell the user and mark the figure (รอยืนยัน · ภายนอก: courier).
 
 Sources and check date (2026-10-06): [references/sources.md](shipping-compare/sources.md) · every rate stays (รอยืนยัน) until read in the courier's own app
 
-## Worked example — LINE shop, 300 orders a month
+## Worked example (ตัวอย่าง) — LINE shop, 300 orders a month
 
-Mix: 60% 0.5 kg envelopes, 40% 1 kg boxes; 30% COD, average COD ฿450.
+ตัวอย่าง: every rate below is made up for the calculation, not a real courier rate. Mix: 60% 0.5 kg envelopes, 40% 1 kg boxes; 30% COD, average COD ฿450.
 Courier A: envelope ฿28, box ฿35, COD 2.5% → (0.6 × 28 + 0.4 × 35) + 0.3 × 450 × 2.5% = 16.8 + 14 + 3.38 = **฿34.18 per order**.
 Courier B: envelope ฿25, box ฿38, COD 3% → 15 + 15.2 + 4.05 = **฿34.25 per order** (illustrative quotes).
 Near tie — decide on pick-up reliability and COD payout speed, not the rate card.

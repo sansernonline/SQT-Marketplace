@@ -2,7 +2,7 @@
 
 Open this when you want to see the formula applied across Shopee, Lazada and TikTok Shop, or the VAT-registered case.
 
-Tote bag: `C` ฿120, seller pays `S` ฿15 shipping subsidy, target `m` 20%, not VAT-registered. Rates are illustrative for a mid-rate category; replace with the shop's own.
+Tote bag: `C` ฿120, seller pays `S` ฿15 shipping subsidy, target `m` 20%, not VAT-registered. `ตัวอย่าง`: the rates below are sample figures to show the method, not current fees. Before pricing a real SKU, read today's rates from the Seller Centre pages listed in `fee-structures.md`.
 
 | | Shopee (ทั่วไป) | Lazada (ทั่วไป) | TikTok Shop (ทั่วไป) |
 |---|---|---|---|

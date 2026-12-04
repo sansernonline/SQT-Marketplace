@@ -45,7 +45,7 @@ While a human handles the chat, mute the bot for that `userId` (flag with expiry
 
 ## 5. Worked example — monthly cost
 
-OA on Basic (15,000 free). 3,000 chats/month, all answered by reply → 0 quota. 400 order-status updates sent by push → 400 counted. Remaining for broadcasts: 14,600.
+ตัวอย่าง (made-up quota: a package with 15,000 free messages a month; read the real figure from LINE's pricing page, `line-oa-setup.md` §5). 3,000 chats/month, all answered by reply → 0 quota. 400 order-status updates sent by push → 400 counted. Remaining for broadcasts: 14,600.
 
 KB entry template and a handoff message set: [references/kb-template.md](kb-template.md).
 

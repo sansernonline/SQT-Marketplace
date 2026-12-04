@@ -3,7 +3,7 @@
 // Usage: node power-bill.mjs <file.json> [--json]   |   node power-bill.mjs --history <file.json> [--json]   |   node power-bill.mjs --self-test
 // History file: { "months": [ { "label": "ก.พ.", "units": 305 }, ... 4 months, oldest first ] } - latest month vs the average of the 3 before it
 // File: { "tiers": [ { "upTo": 150, "rate": 3.0 }, { "upTo": null, "rate": 5.0 } ], "service": 25, "months": [ { "label": "เม.ย.", "units": 330, "ft": 39.72 } ] }
-// tiers = baht/unit, upTo = cumulative units (last one null). ft = satang/unit (optional, default from rates.json). Bill = (energy + service + ft x units) x 1.07
+// tiers = baht/unit, upTo = cumulative units (last one null). ft = satang/unit, REQUIRED (per month, or once at file level; not stored, see erc.or.th/th/automatic or the bill's Ft line). Bill = (energy + service + ft x units) x 1.07
 import { readFileSync } from 'node:fs';
 
 const RATES = JSON.parse(readFileSync(new URL('./rates.json', import.meta.url), 'utf8'));
@@ -30,10 +30,10 @@ export function validate(input) {
     prev = t.upTo;
   });
   if (!Array.isArray(input.months) || input.months.length < 1 || input.months.length > 2) throw new Error('Field months must have 1 month (compute a bill) or 2 months (compare)');
-  const defaultFt = input.ft ?? RATES.ftSatang;
   const months = input.months.map((m, i) => {
     num(m?.units, `months[${i}].units`, 0);
-    const ft = m.ft ?? defaultFt;
+    const ft = m.ft ?? input.ft;
+    if (ft === null || ft === undefined) throw new Error(`Field months[${i}].ft (Ft in satang per unit) is missing · open https://www.erc.or.th/th/automatic for the current period, or read the Ft line on the bill`);
     if (!isNum(ft)) throw new Error(`Field months[${i}].ft must be a number in satang per unit (got ${JSON.stringify(ft)})`);
     return { label: m.label ?? `เดือนที่ ${i + 1}`, units: m.units, ft };
   });
@@ -127,7 +127,7 @@ export function report(r) {
       `- ค่า Ft เปลี่ยน (${a.ft} → ${b.ft} สต./หน่วย): ${sign(w.ft)}`,
     );
   }
-  out.push('', `ผลคิดจากอัตราที่ผู้ใช้ใส่ · ค่า Ft ตั้งต้น ${RATES.ftSatang} สต./หน่วย งวด ${RATES.ftPeriod} (ตรวจ ${RATES.checked}) · ยืนยันกับบิลจริงของ กฟน./กฟภ. ก่อนตัดสินใจ`);
+  out.push('', `ผลคิดจากอัตราที่ผู้ใช้ใส่ · ค่า Ft ใช้ตามที่ผู้ใช้ใส่ (ต้องตรงกับงวดในบิล) · ยืนยันกับบิลจริงของ กฟน./กฟภ. ก่อนตัดสินใจ`);
   return out.join('\n');
 }
 
@@ -159,13 +159,16 @@ function selfTest() {
   r = compute({ ...tariff, months: [{ units: 0, ft: 10 }, { units: 150, ft: 10 }] });
   t('0 units: bill 21.40', near(r.bills[0].total, 21.4));
   t('0 -> 150 does not divide by zero', near(r.why.diff, 444.05) && near(r.why.units, 444.05) && near(r.why.tier, 0) && near(r.why.ft, 0));
-  // Ft falls back to rates.json (16.23 satang): 100 units = 16.23
-  r = compute({ ...tariff, months: [{ units: 100 }] });
-  t('default ft comes from rates.json', near(r.bills[0].ftCharge, 16.23));
+  // file-level ft applies to every month: 100 units x 12 satang = 12
+  r = compute({ ...tariff, ft: 12, months: [{ units: 100 }] });
+  t('file-level ft is used', near(r.bills[0].ftCharge, 12));
+  r = compute({ ...tariff, ft: 12, months: [{ units: 100, ft: 10 }] });
+  t('month ft wins over file ft', near(r.bills[0].ftCharge, 10));
   t('report has the difference', report(compute({ ...tariff, months: [{ units: 150, ft: 10 }, { units: 250, ft: 10 }] })).includes('+438.70'));
   const throwsWith = (inp, word, fn = compute) => { try { fn(inp); return false; } catch (e) { return e.message.includes(word); } };
   const M = [{ units: 100, ft: 10 }];
   t('no tiers/service in input', throwsWith({ months: M }, 'tiers'));
+  t('no ft anywhere points to erc.or.th', throwsWith({ ...tariff, months: [{ units: 100 }] }, 'erc.or.th/th/automatic'));
   t('no service', throwsWith({ tiers: tariff.tiers, months: M }, 'service'));
   t('last tier must be null', throwsWith({ ...tariff, tiers: [{ upTo: 100, rate: 2 }], months: M }, 'null'));
   t('upTo out of order', throwsWith({ ...tariff, tiers: [{ upTo: 100, rate: 2 }, { upTo: 50, rate: 3 }, { upTo: null, rate: 4 }], months: M }, 'tiers[1].upTo'));
