@@ -32,4 +32,4 @@ description: Use when something is broken or feedback says it is wrong
 | Cause known; make the smallest fix and prove it | [parts/targeted-fix/guide.md](parts/targeted-fix/guide.md) |
 
 ## Check before done
-`Cause: [the one reason]. Fix: [what changed]. Verified: [the case that now passes].` The change must be small enough to read on one screen.
+`Cause: [the one reason]. Fix: [what changed]. Verified: [the case that now passes].` Make it the last line of the final message, with the labels `Cause:` `Fix:` `Verified:` kept as written in any reply language (a fixed marker, like `ตรวจจริง`). If the case could not be run, write `Verified: not run — <why>`. The change must be small enough to read on one screen.

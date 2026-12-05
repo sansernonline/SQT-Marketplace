@@ -174,7 +174,7 @@ For medium tasks and up, pick **1** playbook and read the whole file before star
 
 ## 3 · Triggers — meet this situation, call this skill
 
-The situation → skill table is in [`triggers`](references/triggers.md). Open it when unsure which skill to call, or when the work crosses into another plugin.
+The situation → skill table is in [`triggers`](references/triggers.md). Open it when unsure which skill to call, or when the work crosses into another plugin. Before you write the answer, call Skill to open the skill that fits the situation; do not answer from memory.
 
 ---
 
@@ -217,6 +217,8 @@ Examples of reversible work and this plugin's order of official sources → [`ex
 ---
 
 ## 7 · The closing answer
+
+Write the label `รออนุมัติ` itself beside every step that sends work to the client, posts, or overwrites an original; "waiting for your OK" in other words is not enough. Say that the work is done on a copy.
 
 Status table — use it in place of the list under **ที่ทำ** when several items have different statuses.
 

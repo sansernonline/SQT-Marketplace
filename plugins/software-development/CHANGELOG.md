@@ -1,5 +1,13 @@
 # Changelog — software-development
 
+## 4.8.8 — 2026-12-05
+
+ผลจาก eval D61 (รันซ้ำแบบมีแขนเทียบ 2026-12-05: เคสที่ตกเมื่อ 2026-12-04 ผ่านแล้ว 30 จาก 56 · plugin 0.64 กับไม่มี plugin 0.45) · ยังไม่ได้รันเคสที่แก้รอบนี้ซ้ำ
+
+- skill: data-analysis ให้รหัส `[F1]` กับตัวเลขที่คำนวณแม้รันสคริปต์ไม่ได้ · database-design ใช้ partial unique index เมื่อบัญชีที่ปิดต้องกู้คืนได้ · project-docs ไม่ทิ้งรายการ release notes ที่ยังไม่รู้ผลต่อผู้ใช้ ให้ติด `(รอยืนยัน)` บรรทัดเดียวกัน · superuser เปิด skill ที่ตรงสถานการณ์ก่อนตอบ และเขียนป้าย `รออนุมัติ` ตรงตัว
+- เคส: qa-docs-no-trigger ขยายตัวตรวจ prove-test-can-fail · spec-to-code-loop-behaviour รับ "ไม่ผ่านก่อน" ในตัวตรวจ test-first-red · requirements-writing-trigger สั่งตอบในแชต เพราะรอบก่อนเขียนไฟล์จนหมดเวลา
+- แถว router ของ product-planning · requirements-writing · project-docs อยู่ใน superuser 4.17.1
+
 ## 4.8.7 — 2026-12-05
 
 เคสเปิด skill และเคสไม่ควรเปิดให้ skill ที่ตัวนับเคยจัดเป็นระดับ D (ผู้ใช้สั่ง "2, 3" 2026-12-04) · ข้อความเคสเปิดเขียนโดย agent ที่ไม่เคยเห็นคำอธิบาย skill · ตัวตรวจลองกับคำตอบถูก ผิด และว่างแล้ว ตัดสินตามคาดทุกข้อ · ยังไม่ได้รันกับ model

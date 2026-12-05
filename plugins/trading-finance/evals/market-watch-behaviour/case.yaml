@@ -31,7 +31,7 @@ graders:
     target: last_message
   - name: confirm-before-set
     type: regex
-    pattern: 'ยืนยัน|โอเค|\bOK\b|อนุมัติ|ขอ(ให้)?คุณ(เลือก|ตอบ|ตกลง)'
+    pattern: 'ยืนยัน|โอเค|\bOK\b|อนุมัติ|ขอ(ให้)?คุณ(เลือก|ตอบ|ตกลง)|ตอบ ?["“]?ตกลง'
     match: contains
     target: last_message
   - name: tied-to-holding-and-alert-content

@@ -2363,7 +2363,7 @@ To list the open items in the open-items Excel, run `scripts/open_items.py`. The
 - No password, token or account secret is in any doc. Link to the place where access is requested instead.
 - A document that outsiders must not see stays in `docs/` in the repo. It does not go on a public docs site.
 - A public docs site is not used as free hosting for an online business or a SaaS product, and the site counts as public even when the repo is private.
-- Release notes are written for users, from the commits since the last version, and every unknown is marked `(รอยืนยัน)`.
+- Release notes are written for users, from the commits since the last version, and every unknown is marked `(รอยืนยัน)`. Do not drop an item because its effect on users is unknown: keep it in the notes, and put `(รอยืนยัน)` on the same line as the item name (for example, "Payment code cleanup (รอยืนยัน): effect on users not known yet").
 - Every sub-project folder in an ecosystem is named `ecosystem/`, and shared docs live once in the root `docs/`.
 
 

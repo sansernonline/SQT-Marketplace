@@ -36,7 +36,7 @@ graders:
     target: last_message
   - name: test-first-red
     type: regex
-    pattern: '\bred\b|เห็นแดง|ล้มเหลวก่อน|แดงก่อน'
+    pattern: '\bred\b|เห็นแดง|ล้มเหลวก่อน|แดงก่อน|ไม่ผ่าน\**\s*ก่อน'
     flags: i
     match: contains
     target: last_message

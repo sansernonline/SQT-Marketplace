@@ -48,6 +48,7 @@ Open `references/data-cleaning.md` (sections 2 and 3). Keep the original in `dat
 - One `.py` script sits beside the report. One command runs it and gives the same result every time. No notebook server is needed.
 - Every result line starts with a code `[F1]` `[F2]` … and you save the output with `python analyse.py data.csv > output.txt`.
 - Tools, pinning, seeds: `references/script-tools.md`.
+- If you cannot run a script (a chat-only answer, no files), still give every calculated number a code `[F1]` `[F2]` … in a short table of working lines (formula and result), and say the numbers were worked out by hand and checked a second way. Every number in a finding then points to one of those lines, and the header still starts with the question and the decision.
 - Compare fairly: the same month of the previous year · drop months when the shop was closed on both sides · the same denominator across the table.
 - Recompute the 2–3 main numbers a second way (plain `csv`, or totals in Excel). They must match before you write the report.
 

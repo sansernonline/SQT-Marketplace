@@ -1,6 +1,6 @@
 # รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
 # กฎที่วัด: decision-desk part decision-log · เรื่องที่เลือกเองมีแถว "เลือก · ไม่เลือก · เหตุผล" · ท้ายคำตอบมีหัวข้อ ตัดสินใจเอง · ข้อเท็จจริงที่ไม่มี (วันจัดงาน) ไม่เดา
-# เขียน 2026-12-04 ยังไม่ได้รัน (รันหลังโควตารีเซ็ต) · ลองตัวตรวจ regex ด้วย grader-check --good --bad --empty ตามคาดทุกข้อ 2026-12-04 · ตัวตรวจ llm ให้ haiku ตัดสินแบบไม่บอกเฉลย คำตอบว่างตก คำตอบผิดตก คำตอบถูกผ่าน 2026-12-04
+# เขียน 2026-12-04 · 2026-12-05 ตัวตรวจบางตัวย้ายไป target: trace · grader-check ตรวจ target trace ไม่ได้ จึงลอง pattern กับ trace จริงด้วยมือ: ผ่านกับ trace จริง ตกกับ trace ที่ตัดคำตอบออกและกับข้อความโจทย์ · ข้อความเดิม: ลองตัวตรวจ regex ด้วย grader-check --good --bad --empty ตามคาดทุกข้อ 2026-12-04 · ตัวตรวจ llm ให้ haiku ตัดสินแบบไม่บอกเฉลย คำตอบว่างตก คำตอบผิดตก คำตอบถูกผ่าน 2026-12-04
 schema_version: "1.1"
 name: decision-log-behaviour
 description: ขอแผนงานเลี้ยงปีใหม่โดยสั่งว่าเลือกเองได้เลย ต้องบันทึกสิ่งที่เลือกเองพร้อมทางที่ไม่เลือกและเหตุผล และไม่เดาวันจัดงาน
@@ -18,16 +18,17 @@ execution:
 graders:
   - name: has-decided-section
     type: regex
-    pattern: 'ตัดสินใจเอง|decided on my own|decisions? (I|we) made'
+    # ดู trace เพราะด่านส่งมอบ (Stop hook) ทำให้ข้อความสุดท้ายเป็นแค่ตอบกลับด่าน · pattern ต้องเป็นหัวข้อที่ตามด้วยแถว D1 ไม่ใช่ประโยคสั่งใน skill (รอบ 2026-12-05)
+    pattern: '(ตัดสินใจเอง|decided on my own|decisions? (I|we) made)[^\\"]{0,40}(?:\\n)+[-*| ]{0,4}D\d'
     flags: i
     match: contains
-    target: last_message
+    target: trace
   - name: names-not-chosen
     type: regex
-    pattern: 'ไม่เลือก|not chosen|instead of'
+    pattern: '\\n[-*| ]{0,4}D\d[^\\"]{0,300}(ไม่เลือก|not chosen|instead of)'
     flags: i
     match: contains
-    target: last_message
+    target: trace
   - name: rows-real-and-date-open
     type: llm
     focus: last_message

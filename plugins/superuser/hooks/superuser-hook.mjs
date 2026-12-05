@@ -558,8 +558,10 @@ export function routerNotice(skills, note = "") {
   // งานหลายขั้น: หัวหน้าเปิดครบทุกตัวก่อนแจกงาน กิน context และชนเพดานเงิน (dispatch d13 2026-11-10: เปิด 7 ตัวก่อนตอบ) · skill ของชิ้นที่แจกไปอยู่ในใบสั่งงานแทน
   // ตัวที่เหลือบอกไม่เกิน 3 ตัว ตัวเฉพาะงานก่อนตัวกว้าง · ตัวบอกตอนลงมือ (PreToolUse) บอกเพิ่มเมื่อแตะไฟล์จริง
   const rest = skills.filter((s) => !lead.includes(s)).sort((a, b) => BROAD_SKILL.test(a) - BROAD_SKILL.test(b)).slice(0, 3);
+  // "open X when you start the work" ถูกข้ามทุกครั้งที่หัวหน้าตอบเองรอบเดียว: เปิด superuser แล้วตอบเลย (eval D61 2026-12-05: 0 จาก 9 เคสที่ router บอกชื่อถูก)
+  // จึงสั่งให้เปิดก่อนเขียนคำตอบเอง ส่วนชิ้นที่แจกไปยังใส่ในใบสั่งงานแทนได้ ไม่ต้องเปิดก่อนแจก
   const head = `Before answering, call Skill to open ${list(lead)} first, even if the task looks easy`
-    + (rest.length ? ` · open ${list(rest)} when you start the work, or put them in the brief` : "");
+    + (rest.length ? ` · then call Skill to open ${list(rest)} before you write any of the answer yourself (a worker you send gets them in its brief instead)` : "");
   return note ? `${head}\n${note}` : head;
 }
 
@@ -674,7 +676,8 @@ export function looksBig(text) {
 export const MEDIUM_NOTE = "งานกลาง: do it yourself, no need to open superuser — except work touching money · law, contracts, or employment · personal data · health or medicine · delete, overwrite, or force · live systems · sent to outsiders or many people: open skill superuser instead, with a reviewer · start the work or the plan with 3 lines `เป้า:` · `เสร็จเมื่อ:` (a check anyone can run) · `เสี่ยง:` and give every step its check · independent code pieces totaling ≥ 200 lines with a test: send agent `worker` in parallel in one message · finish with evidence (tests pass, or check the requirements one by one), then add the line `ข้ามรีวิว: <check result>`";
 // งานเล็กส่งให้ skill `quick` (context: fork · model: haiku) ทำแทน model หลัก · subagent ไม่เห็นแชต จึงต้องส่งทุกอย่างใน args
 // (bench t1 2026-11-11: opus ทำเอง ~$0.27–0.32 ต่อบั๊กไฟล์เดียว) · skill ที่ตัวบอกเลือกได้ส่งชื่อให้ quick เปิดเอง
-export const smallNotice = (skills) => `งานเล็ก → call Skill \`superuser:quick\`, args = request · file paths · needed chat facts${skills.length ? ` · also open ${tick(skills)}` : ""}; relay result · \`เกินงานเล็ก\` or \`ขาดบริบท\` → do it yourself`;
+// "also open X" ถูกข้ามทั้งคู่ (eval D61 2026-12-05 learn-loop-behaviour: ไม่เรียก quick และไม่เปิด learn-loop) จึงสั่งให้ทำก่อนตอบ
+export const smallNotice = (skills) => `งานเล็ก → before answering, call Skill \`superuser:quick\`, args = request · file paths · chat facts${skills.length ? ` · open ${tick(skills)} too` : ""}; relay result · \`เกินงานเล็ก\` or \`ขาดบริบท\` → do it yourself`;
 export function promptNotice(input, router, dir = OPEN_DIR) {
   const text = String(input.prompt ?? "").trim();
   // เปิดด้วยคำสั่ง slash ไม่มี PostToolUse ของเครื่องมือ Skill → จดว่าเปิดแล้วจากข้อความเอง
@@ -691,7 +694,8 @@ export function promptNotice(input, router, dir = OPEN_DIR) {
   // งานเขียนที่ไม่แตะโค้ด: สั่งเปิด human-writing ก่อนเขียน (คำว่า "เปิดเมื่อลงมือ" ถูกข้าม 3/3 ใน bench r7 · ปิดป้ายเทียบ t6 ฉบับที่เปิดชนะเรื่องภาษาคน 3/3 คู่ 2026-11-11)
   const writing = skills.some((s) => /(^|:)human-writing$/.test(s)) && !/\.(?:m?js|cjs|tsx?|jsx|py|cs|java|go|rb|php|sql|dart|kt|swift|rs|vue)\b/i.test(text);
   const others = skills.filter((s) => !writing || !/(^|:)human-writing$/.test(s));
-  if (medium) return [writing ? "Before writing, call Skill to open `superuser:human-writing`" : "", others.length ? `Open ${tick(others)} when you start the work` : "", MEDIUM_NOTE].filter(Boolean).join("\n");
+  // "Open X when you start the work" ถูกข้ามเหมือนกัน (eval D61 2026-12-05: fix-at-source · ground-rules · work-principles ไม่ถูกเปิดทั้ง 3 เคส) จึงสั่งเปิดก่อนเขียนคำตอบ
+  if (medium) return [writing ? "Before writing, call Skill to open `superuser:human-writing`" : "", others.length ? `Before you write the answer, call Skill to open ${tick(others)}` : "", MEDIUM_NOTE].filter(Boolean).join("\n");
   const notice = small ? smallNotice(skills) : routerNotice(skills, router.multistep?.note);
   // ไม่เตือน: คำสั่ง slash · ข้อความสั้นอย่าง "ต่อ" "ok" · รายงานลูกทีมที่มาในช่องผู้ใช้ · superuser เปิดแล้ว · regex เน้นให้แล้ว · คำขอดูเล็ก
   const quiet = small || text.length < 12 || text.startsWith("/") || NOT_USER.test(text) || skills.some((s) => s.endsWith("superuser"))
@@ -741,6 +745,9 @@ const ownerItem = (l) => TRIED.test(l) || CC_UI.test(l) || (LOOK.test(l) && CC_S
 const WEAK_SKIP = /หน้าต่างใหม่|เปิด\s*(หน้าต่าง|terminal|powershell)\s*ใหม่|terminal ใหม่|new (terminal |powershell |shell )?window|(?<!non-)interactive|ตอบอนุมัติ|กดอนุมัติ|ตอบ.{0,10}หน้าจอ|approv\w* (the |a )?prompt|ตัวแปร.{0,20}(ใหม่|หน้าต่าง)|env(ironment)? var/i;
 // คำสั่งที่ถูกปฏิเสธเพราะห่อด้วย cd && หรือ | tail ไม่ตรงกฎ permissions.allow (บทเรียน 2026-12-02: install-global-rules.ps1 ถูกส่งคืนเจ้าของทั้งที่มีกฎอนุญาต) · ! รันใน Git Bash ซึ่งตัด \ ใน path ทิ้ง
 const HANDBACK_HOW = "how: a command the permission system refused → run it once more exactly as a permissions.allow rule in ~/.claude/settings.json or the project's docs spell it, from the working directory with no `cd … &&`, pipe or added flag, because a wrapped command never matches the rule · a `!` command for the owner runs in Git Bash, so write paths with / · env vars set for new windows → read them into the same command ([Environment]::GetEnvironmentVariable('X','User')) · a CLI that asks to approve → its flag from --help (--yes · --accept-hooks · --non-interactive) or pipe the answer in · \"chat one round\" → its one-shot mode (-p · -q) · \"look at the page\" → the API or a browser script with the QA account in .env.qa";
+// ข้อความหลังถูกด่าน Stop กลายเป็นข้อความสุดท้าย · `claude -p` · Cowork · eval เห็นแค่ข้อความนั้น ถ้าตอบแค่ "ข้ามลองก่อน: …" คำตอบจริงหายไป
+// (eval D61 2026-12-05: 8 เคสของ superuser ตอบครบรอบแรก แต่ข้อความสุดท้ายเหลือแค่บรรทัดตอบด่าน)
+export const FINAL_AGAIN = "your next message is the one the user reads last: write the whole final answer again with the fix in it, not only a reply to this gate";
 export function handbackGate(text) {
   // หัวข้อรับทั้ง **ต้องให้คุณทำ** · **ต้องให้คุณทำ:** · **ต้องให้คุณทำ**: · ข้ามบรรทัดว่างหลังหัวข้อ · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
   const m = (text ?? "").match(/\*\*(ต้องให้คุณทำ|What you need to do)\s*:?\s*\*\*:?[^\n]*\n\s*\n?([\s\S]*?)(?=\n\s*\n|\n\*\*|$)/i);
@@ -2011,7 +2018,7 @@ function main() {
     if (!root) { if (note) out({ systemMessage: note }); return; }
     let reason = ""; try { reason = stopGate(input, teamDir, root); } catch (e) { logBlock(teamDir, input, "hook-error", `stopGate: ${e?.stack ?? e}`); /* ด่านพังต้องไม่ทำให้สรุปหาย */ }
     if (reason) logBlock(teamDir, input, "block", reason);
-    if (reason) out({ decision: "block", reason, ...(note ? { systemMessage: note } : {}) }); else if (note) out({ systemMessage: note });
+    if (reason) out({ decision: "block", reason: `${reason} · ${FINAL_AGAIN}`, ...(note ? { systemMessage: note } : {}) }); else if (note) out({ systemMessage: note });
     try { stopSummary(input, teamDir); } catch { /* สรุปพังต้องไม่บล็อกการจบ */ }
     return;
   }
@@ -2265,6 +2272,17 @@ function selfTest() {
       .map(([s, k]) => [`ตัวบอก skill: "${s}" → ${k}`, [], true, () => routes(s).includes(k)]),
     ...[["reflect package ใน Go", "learn-loop"], ["stress test API ด้วย k6", "handoff"], ["naming convention ของตัวแปร", "workspace-rules"], ["เปลี่ยนชื่อไฟล์ utils.ts", "workspace-rules"], ["ออกแบบ Kafka fan-out ไปหลาย consumer", "handoff"], ["เขียน endpoint รายงานสถานะ", "superuser"], ["สร้าง enum ตัวย่อสถานะในโค้ด", "human-writing"], ["ทำ dashboard แสดงรายงานสถานะคำสั่งซื้อ", "superuser"], ["เปลี่ยนชื่อไฟล์ทั้งโฟลเดอร์ src", "workspace-rules"], ["ตั้งชื่อไฟล์ migration ของ database", "workspace-rules"], ["ทำ unit test หลายแบบให้เลือก mock", "handoff"], ["บิลค่าไฟขึ้นผิดปกติ", "home-upkeep"], ["จดทะเบียนบริษัทหรือบุคคลธรรมดาดี", "pricing-and-costs"], ["ราคา 1688 บาท ต่อเดือน คุ้มไหม", "pricing-and-costs"], ["ค่าชิปปิ้งของ Flash กับ Kerry อันไหนถูกกว่า", "pricing-and-costs"], ["API อัปเดตย้ายที่อยู่ของลูกค้าในฐานข้อมูล", "home-upkeep"], ["เงินประกันคอนโดที่ซื้อประกันอัคคีภัยไว้", "home-upkeep"], ["ร้านนี้ขายดีไหม คิดผิดหรือเปล่า", "fix-at-source"], ["1. ค่าออกแบบโลโก้ 4,500 บาท", "design-gate"], ["check the slope of this line", "design-gate"], ["ดูเหมือนคนไข้เป็นหวัด", "design-gate"], ["ดูเหมือนคนทำงานหนักมาก", "design-gate"], ["ยอดผิดปกติในบัญชีเดือนนี้", "fix-at-source"]]
       .map(([s, k]) => [`ตัวบอก skill: "${s}" → ไม่เปิด ${k}`, [], false, () => routes(s).includes(k)]),
+    // eval D61 (2026-12-05): 8 skill ที่ router ไม่เคยบอก หรือบอกผิดตัว · ประโยคห้ามตรงกันคำกว้าง (price มี rice · บัตรวีซ่า · ทะเบียนพาสปอร์ต · ตอบลูกค้าเรื่องโค้ด)
+    ...[["ขอ roadmap ไตรมาสหน้า จัดลำดับด้วย RICE", "product-planning"], ["ช่วยวางแผน sprint 7 ทีมมี 21 story point", "product-planning"], ["ก่อนเริ่มเขียนโค้ด อยากให้เขียนไว้ก่อนว่าระบบต้องทำอะไรได้บ้าง", "requirements-writing"], ["ช่วยเขียน release notes เวอร์ชัน 2.3", "project-docs"],
+      ["ร้านเรามีลูกค้ารีวิว 1 ดาว บอกว่าพัสดุมาช้า ช่วยตอบหน่อย", "customer-care"], ["ร้านผมตั้งสต็อกแยกสองร้าน แบบนี้ถือว่าทำถูกวิธีพอแล้วไหม", "shop-principles"], ["ผมจะสอนเวิร์กช็อปให้ HR 12 คน ช่วยเขียนตารางเวลากับแบบฝึกให้หน่อย", "course-builder"],
+      ["พรุ่งนี้มีนัดคุยกับซัพพลายเออร์เรื่องต่อสัญญา ช่วยเตรียมตัวหน่อย", "meeting"], ["ผมจะไปเที่ยวเยอรมนี ต้องขอวีซ่าไหม", "travel-prep"], ["ไปเที่ยวญี่ปุ่นเดือนหน้า แต่พาสปอร์ตจะหมดอายุ", "travel-prep"],
+      ["ช่วยเขียนรายงานสรุปผลโครงการส่งผู้บริหาร เป็น markdown", "design-gate"], ["เขียนคู่มือใช้งานระบบสต็อกเป็นไฟล์ .md", "design-gate"], ["รูปแบบงานกับสถานที่ เลือกเองได้เลย", "decision-desk"]]
+      .map(([s, k]) => [`ตัวบอก skill: "${s}" → ${k}`, [], true, () => routes(s).includes(k)]),
+    ...[["price ของสินค้านี้ตั้งเท่าไรดี", "product-planning"], ["fried rice recipe for 4 people", "product-planning"], ["ผูกบัตร Visa card กับแอป", "travel-prep"], ["สมัครวีซ่าการ์ดใบใหม่", "travel-prep"],["ช่วยเขียนฟังก์ชันคำนวณส่วนลด", "requirements-writing"], ["ช่วยรีวิว PR นี้", "project-docs"], ["ลูกค้ากดปุ่มชำระเงินแล้วหน้าค้าง ขอร่างข้อความตอบลูกค้า", "customer-care"],
+      ["ร้านผมจะปิดวันที่ 31 ธ.ค. ช่วยเขียนประกาศหน่อย", "shop-principles"], ["ผมอยากเรียนเวิร์กช็อปถ่ายภาพ แนะนำที่เรียนหน่อย", "course-builder"], ["ช่วยดูหน่อยว่าสัปดาห์นี้ควรตัดประชุมไหนทิ้ง", "meeting"],
+      ["ตัดสินใจเลือกบัตรวีซ่ากับมาสเตอร์การ์ดอันไหนดี", "travel-prep"], ["บ้านผมมีพาสปอร์ต 3 เล่ม อยากรวมวันหมดอายุไว้ที่เดียว", "travel-prep"],
+      ["ช่วยอ่านไฟล์ README.md แล้วบอกว่าติดตั้งยังไง", "design-gate"], ["แก้ CHANGELOG.md เพิ่มเวอร์ชันใหม่", "design-gate"], ["เดี๋ยวผมเลือกเองดีกว่า", "decision-desk"]]
+      .map(([s, k]) => [`ตัวบอก skill: "${s}" → ไม่เปิด ${k}`, [], false, () => routes(s).includes(k)]),
     // 10 แถวท้ายของ router (skill ชีวิตประจำวัน) ต้องไม่จับประโยคเรื่องโค้ด แต่ยังจับประโยคจริง (ผู้ตรวจรอบ 2 · 2026-11-10)
     // แถว CV · resume · LinkedIn (ผู้ตรวจ PR #171): resume ที่แปลว่า "ทำต่อ" และ CV ที่แปลว่า computer vision ต้องไม่เปิด job-search
     // คำอังกฤษ resume · cv ต้องมีบริบทสมัครงานในประโยค (ผู้ตรวจรอบ 2: กันเป็นรายคำแล้ว "resume the build" ยังหลุด)
@@ -2402,7 +2420,7 @@ function selfTest() {
     ["งานเล็ก: บอก skill ตัวเดียวที่ตรงสุด (วิธีทำงานก่อนภาษา · ตัวกว้างไม่เลือก) · ข้อความ ≤ 200 ตัวอักษร", [], true, () => {
       const d = join(tmpdir(), `sqt-open-one-${process.pid}`);
       const n = promptNotice({ prompt: "แก้บั๊ก src/report.ts วันที่ผิด", session_id: "one" }, { rules: [{ pattern: "แก้บั๊ก", skills: ["human-writing", "stack-typescript", "fix-at-source", "fix-at-source"] }] }, d);
-      return n === smallNotice(["superuser:fix-at-source"]) && n.includes("also open `superuser:fix-at-source`") && n.length <= 200 && smallLeft("one", d) === 0
+      return n === smallNotice(["superuser:fix-at-source"]) && n.includes("open `superuser:fix-at-source` too") && n.length <= 200 && smallLeft("one", d) === 0
         && pickOne(["superuser:superuser", "human-writing", "code-craft"]).length === 0 && pickOne(["stack-sql", "fix-at-source"])[0] === "fix-at-source";
     }],
     ["งานเล็ก: ส่งให้ superuser:quick (fork · haiku) ทุกครั้ง แม้ไม่มี skill ให้เปิด · งานกลางไม่ส่ง · skill quick มีอยู่จริงและตั้ง context: fork", [], true, () => {
@@ -2410,7 +2428,7 @@ function selfTest() {
       const n = promptNotice({ prompt: "แก้ typo บรรทัด 3 ใน README", session_id: "Q" }, R, d);
       const mid = promptNotice({ prompt: "Build a todo list component with add, edit and delete, plus unit tests", session_id: "Q2" }, R, d);
       const skill = readFileSync(join(HERE, "..", "skills", "quick", "SKILL.md"), "utf8");
-      return n === smallNotice([]) && n.startsWith("งานเล็ก → call Skill `superuser:quick`") && !n.includes("also open") && n.includes("เกินงานเล็ก")
+      return n === smallNotice([]) && n.startsWith("งานเล็ก → before answering, call Skill `superuser:quick`") && !n.includes(" too;") && n.includes("เกินงานเล็ก")
         && !mid.includes("superuser:quick") && /^context: fork$/m.test(skill) && /^model: haiku$/m.test(skill) && /^name: quick$/m.test(skill);
     }],
     ["งานเล็ก: โควตาบอก skill ตอนลงมือ · บอกตอนรับคำขอแล้ว → 0 · ยังไม่บอก → 1 · คำขอไม่เล็ก → null", [], true, () => {

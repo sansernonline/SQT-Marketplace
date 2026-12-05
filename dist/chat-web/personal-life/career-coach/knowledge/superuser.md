@@ -224,7 +224,7 @@ No playbook for these two, go straight to the skill: before or after a meeting �
 
 ## 3 · Triggers — when you meet this situation, call this skill
 
-The situation → skill table is in [`triggers`](references/triggers.md). Open it when unsure which skill to call, or when the work crosses into another plugin.
+The situation → skill table is in [`triggers`](references/triggers.md). Open it when unsure which skill to call, or when the work crosses into another plugin. Before you write the answer, call Skill to open the skill that fits the situation; do not answer from memory.
 
 ---
 
