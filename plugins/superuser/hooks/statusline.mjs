@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // status line (แถบล่างของ Claude Code) ของ superuser
-//   บรรทัด 1: model (effort) · โฟลเดอร์ · branch git · context % (token ที่ใช้/ขนาด) · โควตา 5 ชม. / สัปดาห์ % (~token ที่ใช้/~ทั้งหมด + วันและเวลารีเซ็ต)
-//   บรรทัด 2: งานเบื้องหลังที่ยังไม่ส่งผลกลับ (ชื่องาน · เวลาที่ผ่านไป) — มีเมื่อมีงานค้างเท่านั้น
+//   บรรทัด 1: model (effort) · โฟลเดอร์ · branch git · context % (token ที่ใช้/ขนาด)
+//   บรรทัด 2: โควตา 5 ชม. / สัปดาห์ % (~token ที่ใช้/~ทั้งหมด + วันและเวลารีเซ็ต) · แยกบรรทัดเพราะรวมกันแล้วยาวเกินจอ ท้ายบรรทัดถูกตัด (ผู้ใช้แจ้ง 2026-12-05)
+//   บรรทัด 3: งานเบื้องหลังที่ยังไม่ส่งผลกลับ (ชื่องาน · เวลาที่ผ่านไป) — มีเมื่อมีงานค้างเท่านั้น
 // และทำ 2 อย่างเบื้องหลัง:
 //   - จดโควตาลง ~/.claude/superuser/quota/<บัญชี>.json ให้ด่านโควตาของ hook และ plan.mjs (แทน quota.mjs record)
 //   - จด snapshot ลง <ทีม>/log/<วันที่>/statusline.jsonl ไม่เกินนาทีละ 1 บรรทัดต่อแชต ให้ทำ dashboard ได้ (ปิดได้ด้วยโมดูล log)
@@ -10,7 +11,7 @@
 // ไม่มีวันล้ม: error ทุกจุดถูกจับ แถบล่างยังแสดงเท่าที่ได้
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, renameSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { moduleOn, readJson } from "./lib/util.mjs";
 import { windowTokens } from "./lib/window-tokens.mjs";
@@ -85,10 +86,23 @@ function gitBranch(cwd) {
 
 // ข้อความ 1–2 บรรทัดของแถบล่าง
 // tokens = { five_hour, seven_day } จาก lib/window-tokens.mjs · มีค่าแล้วแสดง ~ใช้แล้ว/~ทั้งหมด (ทั้งหมด = ใช้แล้ว ÷ % สด)
-//   % ต่ำกว่า MIN_PCT_FOR_TOTAL แสดงแค่ ~ใช้แล้ว เพราะหารด้วย % เล็ก ๆ แล้วตัวเลขทั้งหมดแกว่งมาก
+//   % ต่ำกว่า MIN_PCT_FOR_TOTAL ไม่หารเอง เพราะ % มาเป็นจำนวนเต็ม หารด้วย % เล็ก ๆ แล้วตัวเลขทั้งหมดแกว่งมาก
+//   ใช้ยอดทั้งหมดที่จำไว้จากครั้งล่าสุดที่ % ถึงเกณฑ์แทน (savedTotals) · ยังไม่เคยจำ แสดงแค่ ~ใช้แล้ว
 export const MIN_PCT_FOR_TOTAL = 10;
-export function render(input, { now = Date.now(), workers = [], branch = null, tokens = null } = {}) {
-  const parts = [];
+const WINDOWS = [["5h", "five_hour"], ["week", "seven_day"]];
+
+// ยอดทั้งหมดของแต่ละหน้าต่างที่คำนวณได้น่าเชื่อในรอบนี้ (% ถึงเกณฑ์) · ไว้จำลงไฟล์ให้รอบที่ % ยังต่ำ
+export function reliableTotals(input, tokens) {
+  const out = {};
+  for (const [, key] of WINDOWS) {
+    const used = num(input.rate_limits?.[key]?.used_percentage), spent = tokens?.[key];
+    if (used != null && used >= MIN_PCT_FOR_TOTAL && spent != null) out[key] = Math.round(spent / (used / 100));
+  }
+  return out;
+}
+
+export function render(input, { now = Date.now(), workers = [], branch = null, tokens = null, savedTotals = {} } = {}) {
+  const parts = [], usage = [];
   const model = input.model?.display_name;
   if (model) parts.push(input.effort?.level ? `${model} (${input.effort.level})` : model);
   const dir = String(input.workspace?.current_dir ?? input.cwd ?? "").split(/[\\/]/).filter(Boolean).at(-1);
@@ -100,17 +114,18 @@ export function render(input, { now = Date.now(), workers = [], branch = null, t
     const { used, size } = contextTokens(input);
     parts.push(tint(ctx, `context ${Math.round(ctx)}%${used != null ? ` (${fmtK(used)}/${fmtK(size)})` : ""}`));
   }
-  for (const [label, key] of [["5h", "five_hour"], ["week", "seven_day"]]) {
+  const fresh = reliableTotals(input, tokens);
+  for (const [label, key] of WINDOWS) {
     const w = input.rate_limits?.[key];
     const used = num(w?.used_percentage);
     if (used == null) continue;
     const notes = [];
-    const spent = tokens?.[key];
-    if (spent != null) notes.push(used >= MIN_PCT_FOR_TOTAL ? `~${fmtK(spent)}/~${fmtK(spent / (used / 100))}` : `~${fmtK(spent)}`);
+    const spent = tokens?.[key], total = fresh[key] ?? num(savedTotals?.[key]);
+    if (spent != null) notes.push(total ? `~${fmtK(spent)}/~${fmtK(total)}` : `~${fmtK(spent)}`);
     if (w.resets_at && w.resets_at * 1000 > now) notes.push(`reset ${resetLabel(w.resets_at, now)}`);
-    parts.push(tint(used, `${label} ${Math.round(used)}%${notes.length ? ` (${notes.join(", ")})` : ""}`));
+    usage.push(tint(used, `${label} ${Math.round(used)}%${notes.length ? ` (${notes.join(", ")})` : ""}`));
   }
-  const lines = [parts.join(" · ")];
+  const lines = [parts.join(" · "), usage.join(" · ")];
   if (workers.length) {
     // $ นำหน้า = คำสั่ง shell · ไม่มี = ลูกทีม (subagent)
     const shown = workers.slice(0, 3).map((w) => `${w.role === "shell" ? "$ " : ""}${w.name} (${fmtMin(w.minutes * 60000)})`).join(" · ");
@@ -157,6 +172,17 @@ export function writeLog(teamDir, snap, now = Date.now()) {
   return true;
 }
 
+// ยอด token ทั้งหมดของหน้าต่าง 5 ชม. / สัปดาห์ ที่จำไว้ต่อบัญชี (reliableTotals)
+const TOTALS_FILE = join(homedir(), ".claude", "superuser", "window-totals.json");
+
+// เขียนไฟล์ชั่วคราวแล้ว rename: หลายแชตเขียนพร้อมกัน ผู้อ่านจะไม่เจอ JSON ครึ่งไฟล์
+function writeJsonAtomic(file, value) {
+  mkdirSync(dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, JSON.stringify(value));
+  renameSync(tmp, file);
+}
+
 // ตัวเรียกใน ~/.claude/superuser/statusline.mjs อ่าน stdin เองแล้วส่ง text มา · รันไฟล์นี้ตรง ๆ จะอ่าน stdin ที่นี่
 export async function main(text) {
   if (text == null) { text = ""; for await (const chunk of process.stdin) text += chunk; }
@@ -169,19 +195,20 @@ export async function main(text) {
   try { workers = runningWorkers(readRuns(teamDir, now), String(input.session_id ?? "").slice(0, 8), now); } catch { /* อ่าน log ไม่ได้ */ }
   try { branch = gitBranch(cwd); } catch { /* ไม่มี git */ }
   try { tokens = windowTokens(input, { now }); } catch { /* อ่าน transcript ไม่ได้ แสดงแค่ % */ }
+  let q = null;
+  try { q = fromStatusLine(input); } catch { /* ไม่มีข้อมูลโควตา */ }
+  const totalsKey = q?.account ?? "default";
+  const allTotals = readJson(TOTALS_FILE, {});
   try {
-    const q = fromStatusLine(input);
-    if (q) {
-      // เขียนไฟล์ชั่วคราวแล้ว rename: หลายแชตเขียนพร้อมกัน ผู้อ่านจะไม่เจอ JSON ครึ่งไฟล์
-      mkdirSync(QUOTA_DIR, { recursive: true });
-      const file = join(QUOTA_DIR, `${q.account.replace(/[^\w.-]/g, "_")}.json`), tmp = `${file}.${process.pid}.tmp`;
-      writeFileSync(tmp, JSON.stringify(q));
-      renameSync(tmp, file);
-    }
+    const fresh = reliableTotals(input, tokens);
+    if (Object.keys(fresh).length) writeJsonAtomic(TOTALS_FILE, { ...allTotals, [totalsKey]: { ...allTotals[totalsKey], ...fresh } });
+  } catch { /* จำยอดทั้งหมดไม่ได้ รอบหน้าค่อยจำ */ }
+  try {
+    if (q) writeJsonAtomic(join(QUOTA_DIR, `${q.account.replace(/[^\w.-]/g, "_")}.json`), q);
   } catch { /* จดโควตาไม่ได้ ไม่กระทบแถบล่าง */ }
   try { writeLog(teamDir, snapshot(input, { now, workers, branch }), now); } catch { /* จด log ไม่ได้ */ }
   let out = "";
-  try { out = render(input, { now, workers, branch, tokens }); } catch { /* แสดงว่างดีกว่าล้ม */ }
+  try { out = render(input, { now, workers, branch, tokens, savedTotals: allTotals[totalsKey] }); } catch { /* แสดงว่างดีกว่าล้ม */ }
   console.log(out);
 }
 
