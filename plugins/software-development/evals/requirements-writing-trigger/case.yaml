@@ -25,7 +25,8 @@ graders:
   - name: requirement-ids
     type: regex
     # กฎ: ทุกข้อกำหนดมี ID · รับรูปแบบ FR-01 · FR-1 · NFR-01 · REQ-001 · SRS-01 · US-01 · R-01 (ขีดหรือเว้นวรรคก็ได้)
-    pattern: '\b(?:FR|NFR|REQ|SRS|FSD|US|R)[-_ ]?0*\d{1,3}\b'
+    # รับรหัสที่มีหมวดคั่นกลาง FR-MST-010 ด้วย (eval 2026-12-05 5 รอบ: ทุกรอบใช้รูปนี้ แล้วตกทั้ง 5)
+    pattern: '\b(?:FR|NFR|REQ|SRS|FSD|US|R)(?:[-_ ]?[A-Z]{2,5})?[-_ ]?0*\d{1,3}\b'
     flags: ''
     match: contains
     target: last_message

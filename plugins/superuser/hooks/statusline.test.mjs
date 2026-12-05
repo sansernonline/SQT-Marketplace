@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-const { render, snapshot, runningWorkers, writeLog, teamDirFor, localDay, LOG_FILE } = await import("./statusline.mjs");
+const { render, reliableTotals, rememberTotals, snapshot, runningWorkers, writeLog, teamDirFor, localDay, LOG_FILE } = await import("./statusline.mjs");
 
 const now = Date.parse("2026-11-28T16:50:00Z");             // 23:50 เวลาไทย
 const sec = (iso) => Date.parse(iso) / 1000;
@@ -20,7 +20,7 @@ const run = (id, extra = {}) => ({ ts: "2026-11-28T23:38:00+07:00", session: "0a
 
 test("บรรทัด 1 ครบทุกช่อง เวลารีเซ็ตเป็นเวลาไทย มีชื่อวันเมื่อรีเซ็ตคนละวัน", () => {
   const out = plain(render(input, { now, branch: { name: "main", dirty: true } }));
-  assert.equal(out, "Opus 5.5 (high) · /Quanton :main* · context 34% (69k/200k) · 5h 7% (reset Sun. 03:50) · week 96% (reset Sun. 03:00)");
+  assert.equal(out, "Opus 5.5 (high) · /Quanton :main* · context 34% (69k/200k)\n5h 7% (reset Sun. 03:50) · week 96% (reset Sun. 03:00)", "โควตาอยู่บรรทัด 2 ไม่ให้บรรทัดเดียวยาวจนถูกตัด");
   const sameDay = { rate_limits: { five_hour: { used_percentage: 7, resets_at: sec("2026-11-28T16:55:00Z") } } };
   assert.equal(plain(render(sameDay, { now })), "5h 7% (reset 23:55)", "รีเซ็ตวันเดียวกันแสดงแค่เวลา");
 });
@@ -52,7 +52,7 @@ test("งานเบื้องหลัง: ตัดงานที่ส่
   const w = runningWorkers(runs, "0a0d4022", now);
   assert.deepEqual(w.map((x) => x.name), ["งาน a"]);
   assert.equal(w[0].minutes, 12);
-  assert.equal(plain(render(input, { now, workers: w }).split("\n")[1]), "background 1: งาน a (12m)");
+  assert.equal(plain(render(input, { now, workers: w }).split("\n")[2]), "background 1: งาน a (12m)");
 });
 
 test("งานที่ไม่มี tool_use_id นับแยกกัน ไม่รวมเป็นงานเดียว", () => {
@@ -65,12 +65,12 @@ test("คำสั่ง shell เบื้องหลังแสดงพร�
   const runs = [run("a"), sh("s1", "วัดฐาน v0"), sh("s2", "build"), { event: "result", tool_use_id: "s2" }];
   const w = runningWorkers(runs, "0a0d4022", now);
   assert.deepEqual(w.map((x) => [x.name, x.role]), [["งาน a", "worker"], ["วัดฐาน v0", "shell"]]);
-  assert.equal(plain(render(input, { now, workers: w }).split("\n")[1]), "background 2: งาน a (12m) · $ วัดฐาน v0 (20m)");
+  assert.equal(plain(render(input, { now, workers: w }).split("\n")[2]), "background 2: งาน a (12m) · $ วัดฐาน v0 (20m)");
 });
 
 test("เกิน 3 งานแสดง +N", () => {
   const w = ["a", "b", "c", "d", "e"].map((n) => ({ name: n, minutes: 70 }));
-  assert.equal(render(input, { now, workers: w }).split("\n")[1],"background 5: a (1h 10m) · b (1h 10m) · c (1h 10m) +2");
+  assert.equal(render(input, { now, workers: w }).split("\n")[2],"background 5: a (1h 10m) · b (1h 10m) · c (1h 10m) +2");
 });
 
 test("snapshot มีช่องคงที่ให้ dashboard", () => {
@@ -132,6 +132,29 @@ test("token: % ≥ 10 แสดง ~ใช้แล้ว/~ทั้งหมด
   const out = plain(render(input, { now, tokens: { five_hour: 1200000, seven_day: 95000000 } }));
   assert.match(out, /5h 7% \(~1\.2M, reset Sun\. 03:50\) · week 96% \(~95M\/~99M, reset Sun\. 03:00\)$/);
   assert.match(plain(render(input, { now, tokens: { five_hour: null, seven_day: null } })), /5h 7% \(reset Sun\. 03:50\)/);
+});
+
+test("token: % < 10 ใช้ยอดทั้งหมดที่จำไว้ · % ถึงเกณฑ์ใช้ค่าที่หารสดและส่งให้จำ", () => {
+  const out = plain(render(input, { now, tokens: { five_hour: 1400000, seven_day: 95000000 }, savedTotals: { five_hour: 17500000, seven_day: 1 } }));
+  assert.match(out, /5h 7% \(~1\.4M\/~17\.5M, reset Sun\. 03:50\) · week 96% \(~95M\/~99M, reset/, "week ถึงเกณฑ์ ใช้ค่าสดไม่ใช่ค่าที่จำ");
+  assert.deepEqual(reliableTotals(input, { five_hour: 1400000, seven_day: 96000000 }), { seven_day: 100000000 }, "5h 7% ยังไม่จำ");
+  assert.deepEqual(reliableTotals({}, { five_hour: 1 }), {});
+});
+
+test("จำยอดทั้งหมด: ไฟล์เป็น null หรือเสียถือว่ายังไม่จำ · แยกตามบัญชี · ค่าเดิมไม่เขียนซ้ำ", () => {
+  const d = mkdtempSync(join(tmpdir(), "sl-totals-")), f = join(d, "window-totals.json");
+  try {
+    for (const bad of ["null", "[1]", "{oops", "\"abc\""]) {
+      writeFileSync(f, bad);
+      assert.deepEqual(rememberTotals(f, "a", {}), {}, `ไฟล์ ${bad}`);
+    }
+    assert.deepEqual(rememberTotals(f, "a", { five_hour: 100 }), { five_hour: 100 });
+    rememberTotals(f, "b", { five_hour: 7 });
+    assert.deepEqual(JSON.parse(readFileSync(f, "utf8")), { a: { five_hour: 100 }, b: { five_hour: 7 } });
+    writeFileSync(f, JSON.stringify({ a: { five_hour: 100 } }) + " ");
+    rememberTotals(f, "a", { five_hour: 100 });
+    assert.ok(readFileSync(f, "utf8").endsWith(" "), "ค่าเท่าเดิม ไม่เขียนไฟล์");
+  } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
 test("token: นับ input + output + cache write ครั้งเดียวต่อข้อความ รวมไฟล์ลูกทีม · อ่านต่อจาก byte เดิม", () => {

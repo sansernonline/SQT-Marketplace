@@ -19,7 +19,7 @@ If you cannot fill the goal line, the meeting is not ready.
 1. **Read the invite:** organiser, attendees, agenda, attachments. No agenda → ask for one or propose one ("เพื่อให้ใช้เวลาได้คุ้ม ขอเสนอวาระ 3 ข้อ …", more lines in the reference).
 2. **Apply the gate** (below) and **pick the meeting type** (Decision · Status · Problem-solving · Negotiation · Relationship/1:1 · Client/ผู้ใหญ่). The type sets what "done" looks like; the table is in [`references/prep-card.md`](references/prep-card.md).
 3. **Pull context:** last meeting's summary and open actions (Leg 2), the recent mail thread, the numbers you might be asked.
-4. **Fill the card** (template in `references/prep-card.md`): meeting · date · type · goal (what is true when I leave) · 3 questions I must ask · context · my asks · likely objections and answers · walk-away line · next step I will propose and by when.
+4. **Fill the card** (template in `references/prep-card.md`): meeting · date · type · goal (what is true when I leave) · 3 questions I must ask · context · my asks · likely objections and answers · walk-away line (its own labelled line, `จุดถอนตัว:` in Thai: the number or condition past which you stop and go to your alternative, and what that alternative is) · next step I will propose and by when.
 5. **Bring the card**, tick it during the meeting; it becomes the skeleton of the summary.
 - The card fits on one page; a recurring meeting keeps one running card. Never put passwords, others' salaries, or unneeded personal data on it. No goal → propose an agenda or decline politely.
 

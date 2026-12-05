@@ -560,8 +560,11 @@ export function routerNotice(skills, note = "") {
   const rest = skills.filter((s) => !lead.includes(s)).sort((a, b) => BROAD_SKILL.test(a) - BROAD_SKILL.test(b)).slice(0, 3);
   // "open X when you start the work" ถูกข้ามทุกครั้งที่หัวหน้าตอบเองรอบเดียว: เปิด superuser แล้วตอบเลย (eval D61 2026-12-05: 0 จาก 9 เคสที่ router บอกชื่อถูก)
   // จึงสั่งให้เปิดก่อนเขียนคำตอบเอง ส่วนชิ้นที่แจกไปยังใส่ในใบสั่งงานแทนได้ ไม่ต้องเปิดก่อนแจก
-  const head = `Before answering, call Skill to open ${list(lead)} first, even if the task looks easy`
-    + (rest.length ? ` · then call Skill to open ${list(rest)} before you write any of the answer yourself (a worker you send gets them in its brief instead)` : "");
+  // "then call Skill to open X" หลัง superuser ก็ยังถูกข้าม: เปิด superuser แล้วตอบเลย (eval D61 รอบ 2 2026-12-05: skill-authoring-regression 0/3 ·
+  // transcript เต็มยืนยันว่าข้อความนี้ไปถึง model) จึงสั่งให้เรียกทุกตัวพร้อมกันในข้อความเดียว ก่อนอ่าน superuser
+  const head = rest.length
+    ? `Before answering, call Skill for all of these in one message, even if the task looks easy: ${list([...lead, ...rest])} (if you then send a worker, it gets ${list(rest)} in its brief)`
+    : `Before answering, call Skill to open ${list(lead)} first, even if the task looks easy`;
   return note ? `${head}\n${note}` : head;
 }
 
@@ -677,7 +680,7 @@ export const MEDIUM_NOTE = "งานกลาง: do it yourself, no need to op
 // งานเล็กส่งให้ skill `quick` (context: fork · model: haiku) ทำแทน model หลัก · subagent ไม่เห็นแชต จึงต้องส่งทุกอย่างใน args
 // (bench t1 2026-11-11: opus ทำเอง ~$0.27–0.32 ต่อบั๊กไฟล์เดียว) · skill ที่ตัวบอกเลือกได้ส่งชื่อให้ quick เปิดเอง
 // "also open X" ถูกข้ามทั้งคู่ (eval D61 2026-12-05 learn-loop-behaviour: ไม่เรียก quick และไม่เปิด learn-loop) จึงสั่งให้ทำก่อนตอบ
-export const smallNotice = (skills) => `งานเล็ก → before answering, call Skill \`superuser:quick\`, args = request · file paths · chat facts${skills.length ? ` · open ${tick(skills)} too` : ""}; relay result · \`เกินงานเล็ก\` or \`ขาดบริบท\` → do it yourself`;
+export const smallNotice = (skills) => `งานเล็ก → before answering, call Skill \`superuser:quick\`, args = request · file paths · chat facts${skills.length ? ` · skill: ${tick(skills)}` : ""}; relay result · \`เกินงานเล็ก\` or \`ขาดบริบท\` → do it yourself`;
 export function promptNotice(input, router, dir = OPEN_DIR) {
   const text = String(input.prompt ?? "").trim();
   // เปิดด้วยคำสั่ง slash ไม่มี PostToolUse ของเครื่องมือ Skill → จดว่าเปิดแล้วจากข้อความเอง
@@ -748,16 +751,33 @@ const HANDBACK_HOW = "how: a command the permission system refused → run it on
 // ข้อความหลังถูกด่าน Stop กลายเป็นข้อความสุดท้าย · `claude -p` · Cowork · eval เห็นแค่ข้อความนั้น ถ้าตอบแค่ "ข้ามลองก่อน: …" คำตอบจริงหายไป
 // (eval D61 2026-12-05: 8 เคสของ superuser ตอบครบรอบแรก แต่ข้อความสุดท้ายเหลือแค่บรรทัดตอบด่าน)
 export const FINAL_AGAIN = "your next message is the one the user reads last: write the whole final answer again with the fix in it, not only a reply to this gate";
+// ขอให้เจ้าของพิมพ์คำส่งสัญญาณ ("พิมพ์ว่าพร้อม" · "บอกผมว่าใส่ token แล้ว") = งานหยุดรอข้อความ ทั้งที่ agent เฝ้าเงื่อนไขเองได้
+// (เจ้าของ 2026-12-05: "หยุดรอทำไม อยากให้ทำให้จบ ให้หมด tasks โดยไม่หยุดถาม") · "บอกว่าผิดตรงไหน" ของงานดูด้วยตาไม่ใช่คำส่งสัญญาณ
+// คำท้ายต้องปิดด้วยเครื่องหมายคำพูด หรือตามหลัง ว่า ทันที · "บอกว่าขึ้นข้อความอะไร แล้วผมจะแก้" ไม่ใช่คำส่งสัญญาณ (ผู้ตรวจ PR #245)
+const GO_WORD = /(พิมพ์|ตอบ|บอก)\S{0,6}ว่า\s*(["“'`][^"”'`\n]{0,20}(พร้อม|เสร็จ|เรียบร้อย|แล้ว)\s*["”'`]|(พร้อม|เสร็จแล้ว|เรียบร้อย)(?!\S))|\b(tell|let) me know when\b|\b(type|reply|say) ["“'`]?(ready|done|go)\b/i;
+const GO_WORD_HOW = "an item asks the owner to type a go-word, which stops the work until they write — start a background wait loop instead (Bash run_in_background with an until-loop, or Monitor) that checks the condition itself (the file exists · free memory ≥ N GB · the port answers) and carries on the moment it holds; keep only the owner's real step on the line, without the go-word";
 export function handbackGate(text) {
   // หัวข้อรับทั้ง **ต้องให้คุณทำ** · **ต้องให้คุณทำ:** · **ต้องให้คุณทำ**: · ข้ามบรรทัดว่างหลังหัวข้อ · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
   const m = (text ?? "").match(/\*\*(ต้องให้คุณทำ|What you need to do)\s*:?\s*\*\*:?[^\n]*\n\s*\n?([\s\S]*?)(?=\n\s*\n|\n\*\*|$)/i);
   if (!m) return null;
+  if (m[2].split("\n").some((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && GO_WORD.test(l))) return `Handback gate (SuperUser): ${GO_WORD_HOW}`;
   const skip = (text.match(/(^|\n)\s*(ข้ามลองก่อน|Handback skipped)\s*:\s*(\S[^\n]*)/i) ?? [])[3];
   if (skip && !WEAK_SKIP.test(skip)) return null;
   const bad = m[2].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !ownerItem(l));
   if (!bad.length) return null;
   if (skip) return `Handback gate (SuperUser): the skip reason "${skip.slice(0, 80)}" is something the agent can do itself — run the items · ${HANDBACK_HOW}`;
   return `Handback gate (SuperUser): ${bad.length} item(s) under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it (an auto mode classifier refusal → \`! node <workspace-setup>/scripts/setup.mjs --trust "<the kind of action and where>"\`, which the owner runs once for every later session) · ${HANDBACK_HOW} · items only the owner can do (card · getting a key · sign · buy · restart Claude Code · Shift+Tab or /reload-plugins in Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <reason>\` (\`Handback skipped: <reason>\`) in the final answer`;
+}
+
+// ทำต่อได้ ที่ agent ทำเองได้ = หยุดรอโดยไม่จำเป็น (เจ้าของ 2026-12-05: "หัวข้อทำต่อได้ ทำไมไม่ทำให้เลย หยุดรอทำไม")
+// ทุกข้อต้องมีป้ายบอกว่าทำไมทำเองไม่ได้ · อยู่ในโมดูล handback_check เพราะเป็นการส่งงานคืนเจ้าของเหมือนกัน
+const NEXT_OK = /นอกงาน|เสียเงิน|ย้อนไม่ได้|รอคุณ|out of scope|costs? money|irreversible|waits on you/i;
+export function nextOptionsGate(text) {
+  const m = (text ?? "").match(/(^|\n)\s*(\*\*)?(ทำต่อได้|Next options)[ \t]*:?[ \t]*(\*\*)?:?[^\n]*\n\s*\n?([\s\S]*?)(?=\n\s*\n|\n\*\*|$)/i);
+  if (!m) return null;
+  const bad = m[5].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !NEXT_OK.test(l));
+  if (!bad.length) return null;
+  return `Next-options gate (SuperUser): ${bad.length} option(s) under (**ทำต่อได้** · **Next options**) are work you can do yourself, and the owner wants every task finished without stopping (2026-12-05) — do them now, the recommended one first, choosing between paths per superuser references/autonomy.md · keep an option only when it is new work beyond the request, spends money past the set budget, cannot be undone, or waits on an owner step, and mark why on its line: \`นอกงาน\` · \`เสียเงิน\` · \`ย้อนไม่ได้\` · \`รอคุณ\` (English reply: \`out of scope\` · \`costs money\` · \`irreversible\` · \`waits on you\`)`;
 }
 
 // ── ด่านไม่ถามเจ้าของ (PreToolUse AskUserQuestion · โมดูล ask_gate ค่าเริ่มเปิด) ──
@@ -943,6 +963,14 @@ export function promptLanguage(text) {
   return count(own, /[A-Za-z]{2,}/g) >= 3 ? "en" : "";
 }
 
+// The text whose language the reply follows: the latest typed request that has one. A bare pick from a list ("1,2" · "ok")
+// has no language, so it keeps the one before it (seen 2026-12-05: "1,2" after a Thai chat turned off every language note
+// and the Stop check, and the answer came back English under Thai headings)
+export function languageSource(requests) {
+  const own = (requests ?? []).filter((r) => !r.queued);
+  return own.findLast((r) => promptLanguage(r.text))?.text ?? own.at(-1)?.text;
+}
+
 export function languageNote(text) {
   const lang = promptLanguage(text);
   if (lang === "th") return "Language: the user wrote in Thai, so every line they read is Thai: each progress update between tool calls, the short status line when asked what you are doing, and the final answer · logs keep their language (tool-call descriptions, code, file names, command output)";
@@ -998,7 +1026,7 @@ export function stopGate(input, teamDir, root) {
     ? requestLedger(teamDir, { transcript: input.transcript_path, session: input.session_id, lastText: finalTextOf(input), active: !!input.stop_hook_active }) : "";
   let language = "";
   if (!input.agent_id && !input.stop_hook_active && input.transcript_path && moduleOn(teamDir, "language_check")) {
-    try { language = languageGate(humanRequests(input.transcript_path).filter((r) => !r.queued).at(-1)?.text, finalTextOf(input)); } catch { /* unreadable transcript → no check */ }
+    try { language = languageGate(languageSource(humanRequests(input.transcript_path)), finalTextOf(input)); } catch { /* unreadable transcript → no check */ }
   }
   return [otherStopGates(input, teamDir, root), ledger, language].filter(Boolean).join("\n\n");
 }
@@ -1024,7 +1052,7 @@ function otherStopGates(input, teamDir, root) {
   const review = moduleOn(teamDir, "review_gate"), rules = modOn(teamDir, "stop_rules"), resume = moduleOn(teamDir, "resume_check"), card = moduleOn(teamDir, "card_gate"), handback = moduleOn(teamDir, "handback_check");
   if (!review && !rules && !resume && !card && !handback) return "";
   const s = withFinalText(gateState(teamDir, input.transcript_path), input.last_assistant_message);
-  return (review && reviewGate(s)) || (resume && resumeGate(s, !!contextFile(teamDir, root), root)) || (card && cardGate(root, s.lastText)) || (handback && handbackGate(s.lastText)) || (rules && stopRules(s, teamDir, root, HERE, input)) || "";
+  return (review && reviewGate(s)) || (resume && resumeGate(s, !!contextFile(teamDir, root), root)) || (card && cardGate(root, s.lastText)) || (handback && (handbackGate(s.lastText) || nextOptionsGate(s.lastText))) || (rules && stopRules(s, teamDir, root, HERE, input)) || "";
 }
 
 // ── ด่านแตกงาน (PreToolUse ของหัวหน้าทีม) ───────────────────────────────
@@ -1957,7 +1985,7 @@ function eventExtras(input, event, teamDir, root) {
     parts.push(sessionStartListener(teamDir, configDir, cwd));
   }
   if (event === "UserPromptSubmit" && lead && NOT_USER.test(String(input.prompt ?? "")) && moduleOn(teamDir, "language_check") && input.transcript_path) {
-    try { parts.push(noticeLanguageNote(humanRequests(input.transcript_path).filter((r) => !r.queued).at(-1)?.text)); } catch { /* unreadable transcript → no note */ }
+    try { parts.push(noticeLanguageNote(languageSource(humanRequests(input.transcript_path)))); } catch { /* unreadable transcript → no note */ }
   }
   if (event === "UserPromptSubmit" && lead && !NOT_USER.test(String(input.prompt ?? ""))) {
     const text = String(input.prompt ?? "");
@@ -1967,7 +1995,11 @@ function eventExtras(input, event, teamDir, root) {
       if (loopCancelRequested(text)) { if (loopCancel(input.session_id)) parts.push("วนจนเสร็จ: stopped as the user asked"); }
       else { const req = parseLoopRequest(text); if (req && loopStart(input.session_id, req)) parts.push(loopStartNotice(req)); }
     }
-    if (moduleOn(teamDir, "language_check")) parts.push(languageNote(text));
+    if (moduleOn(teamDir, "language_check")) {
+      let source = text;
+      if (!promptLanguage(text) && input.transcript_path) try { source = languageSource(humanRequests(input.transcript_path)) ?? text; } catch { /* unreadable transcript → this prompt only */ }
+      parts.push(languageNote(source));
+    }
     const r = promptRules(input, teamDir, root, HERE);
     parts.push(...r.warn);
     if (r.flags.length) setFlags(input.session_id, r.flags);   // แจ้งตอนเครื่องมือแรกหลังข้อความนี้ (ข้อ 43)
@@ -2317,11 +2349,11 @@ function selfTest() {
       ["git stash กับ git commit ต่างกันยังไง", "แก้เสร็จแล้ว\ngit commit ต่างกันกับ stash ยังไง", "commit คืออะไร"].every((p) => !routes(p).some((s) => s.endsWith("workspace-rules")))
       && ["แก้เสร็จแล้ว\nช่วย commit ด้วย", "commit แล้วบอกด้วยว่าเปลี่ยนอะไรยังไง", "เสร็จแล้ว commit เลย"].every((p) => routes(p).some((s) => s.endsWith("workspace-rules")))],
     ["ตัวบอก skill: บอก superuser แล้วต่อท้ายคำอธิบายสาขา", [], true, () => routerNotice(["superuser:superuser"], "N").endsWith("\nN") && !routerNotice(["docx"], "N").includes("N")],
-    ["ตัวบอก skill: มี superuser → สั่งเปิดแค่ superuser ก่อน ตัวอื่นให้ใส่ในใบสั่งงาน · ไม่มี → เปิดครบทุกตัว", [], true, () => {
+    ["ตัวบอก skill: มี superuser + ตัวงาน → เรียกทุกตัวในข้อความเดียว ตัวงานใส่ใบสั่งงานได้ · มีแต่ตัวนำ → เปิดก่อน · ไม่มี superuser → เปิดครบทุกตัว", [], true, () => {
       const lead = routerNotice(["superuser:superuser", "code-craft", "human-writing"]), solo = routerNotice(["code-craft", "human-writing"]);
-      const plan = routerNotice(["superuser:superuser", "design-gate", "code-craft"]);
-      return /open `superuser:superuser` first/.test(lead) && lead.includes("brief") && !lead.includes("every one of these") && solo.includes("every one of these")
-        && /open `superuser:superuser` · `superuser:design-gate` first/.test(plan);
+      const plan = routerNotice(["superuser:superuser", "design-gate", "code-craft"]), only = routerNotice(["superuser:superuser"]);
+      return /in one message.*`superuser:superuser` · `code-craft` · `superuser:human-writing`/.test(lead) && lead.includes("brief") && !lead.includes("every one of these") && solo.includes("every one of these")
+        && /`superuser:superuser` · `superuser:design-gate` · `code-craft`/.test(plan) && /open `superuser:superuser` first/.test(only);
     }],
     // ให้ model ตัดสินเอง: เตือนทุกข้อความจนกว่าจะเปิด superuser · ข้อความสั้น คำสั่ง slash และรายงานลูกทีมไม่เตือน
     ["เตือนงานหลายขั้น: เตือนก่อนเปิด · เลิกเตือนหลังเปิด · ไม่เตือนข้อความสั้น", [], true, () => {
@@ -2420,7 +2452,7 @@ function selfTest() {
     ["งานเล็ก: บอก skill ตัวเดียวที่ตรงสุด (วิธีทำงานก่อนภาษา · ตัวกว้างไม่เลือก) · ข้อความ ≤ 200 ตัวอักษร", [], true, () => {
       const d = join(tmpdir(), `sqt-open-one-${process.pid}`);
       const n = promptNotice({ prompt: "แก้บั๊ก src/report.ts วันที่ผิด", session_id: "one" }, { rules: [{ pattern: "แก้บั๊ก", skills: ["human-writing", "stack-typescript", "fix-at-source", "fix-at-source"] }] }, d);
-      return n === smallNotice(["superuser:fix-at-source"]) && n.includes("open `superuser:fix-at-source` too") && n.length <= 200 && smallLeft("one", d) === 0
+      return n === smallNotice(["superuser:fix-at-source"]) && n.includes("skill: `superuser:fix-at-source`") && n.length <= 200 && smallLeft("one", d) === 0
         && pickOne(["superuser:superuser", "human-writing", "code-craft"]).length === 0 && pickOne(["stack-sql", "fix-at-source"])[0] === "fix-at-source";
     }],
     ["งานเล็ก: ส่งให้ superuser:quick (fork · haiku) ทุกครั้ง แม้ไม่มี skill ให้เปิด · งานกลางไม่ส่ง · skill quick มีอยู่จริงและตั้ง context: fork", [], true, () => {
@@ -2428,7 +2460,7 @@ function selfTest() {
       const n = promptNotice({ prompt: "แก้ typo บรรทัด 3 ใน README", session_id: "Q" }, R, d);
       const mid = promptNotice({ prompt: "Build a todo list component with add, edit and delete, plus unit tests", session_id: "Q2" }, R, d);
       const skill = readFileSync(join(HERE, "..", "skills", "quick", "SKILL.md"), "utf8");
-      return n === smallNotice([]) && n.startsWith("งานเล็ก → before answering, call Skill `superuser:quick`") && !n.includes(" too;") && n.includes("เกินงานเล็ก")
+      return n === smallNotice([]) && n.startsWith("งานเล็ก → before answering, call Skill `superuser:quick`") && !n.includes("skill:") && n.includes("เกินงานเล็ก")
         && !mid.includes("superuser:quick") && /^context: fork$/m.test(skill) && /^model: haiku$/m.test(skill) && /^name: quick$/m.test(skill);
     }],
     ["งานเล็ก: โควตาบอก skill ตอนลงมือ · บอกตอนรับคำขอแล้ว → 0 · ยังไม่บอก → 1 · คำขอไม่เล็ก → null", [], true, () => {
@@ -2469,6 +2501,21 @@ function selfTest() {
       && /can do itself/.test(handbackGate(`${head}- run hermes and approve the hook\n\nHandback skipped: the CLI is interactive`) ?? "")
       && handbackGate(`${head}- กด Shift+Tab ใน session AnyMemory\n- พิมพ์ \`/reload-plugins\` ใน session นั้น\n- ใส่ API key ของ OpenAI ใน .env`) === null
       && handbackGate(`${head}- กด Shift+Tab\n\nข้ามลองก่อน: ปุ่มในหน้าต่าง session อื่นต้องกดเอง`) === null;
+  }]);
+  gates.push(["handback: ขอให้เจ้าของพิมพ์คำส่งสัญญาณ (คำตอบจริง 2026-12-05) → เตือนแม้มีบรรทัดข้าม · ดูด้วยตาแล้วบอกว่าผิดตรงไหน → ผ่าน", [], true, () => {
+    const head = "เสร็จ\n\n**ต้องให้คุณทำ**\n";
+    return /wait loop/.test(handbackGate(`${head}- ปิด Chrome, Edge, VS Code และหน้าต่าง Claude ที่ไม่ได้ใช้ แล้วพิมพ์ว่า "พร้อม"`) ?? "")
+      && /wait loop/.test(handbackGate(`${head}- รัน \`claude setup-token\` แล้วล็อกอิน เสร็จแล้วพิมพ์บอกผมว่า "ใส่ token แล้ว"\n\nข้ามลองก่อน: ต้องล็อกอินบัญชีของคุณ`) ?? "")
+      && /wait loop/.test(handbackGate("Done\n\n**What you need to do**\n- Log in, then let me know when it is done") ?? "")
+      && !/wait loop/.test(handbackGate(`${head}- เปิดแอปบนมือถือของคุณ ให้บอกว่าขึ้นข้อความอะไร แล้วผมจะแก้`) ?? "")
+      && handbackGate(`${head}- ล็อกอินบัญชี claude.ai ของคุณ ลองแล้ว: ต้องใช้เบราว์เซอร์ของคุณ · ผมเฝ้าไฟล์ token อยู่ จะรันต่อเองทันทีที่ไฟล์มา`) === null;
+  }]);
+  gates.push(["next options: ทำต่อได้ ที่ agent ทำเองได้ → เตือน · ทุกข้อมีป้าย นอกงาน/เสียเงิน/ย้อนไม่ได้/รอคุณ → ผ่าน · ไม่มีหัวข้อ → ผ่าน", [], true, () => {
+    const real = "เสร็จ\n\n**ทำต่อได้**\n1. คัดแยกและแก้ตัวตรวจ 13 ตัว แล้วเปิด PR **(แนะนำ**)\n2. รันเคสที่แกว่งเพิ่มเป็น 5 รอบ\n3. หยุดไว้แค่นี้\n\nตอบเป็นตัวเลขได้เลย";
+    return /3 option\(s\)/.test(nextOptionsGate(real) ?? "")
+      && /1 option\(s\)/.test(nextOptionsGate("Done\n\nNext options:\n1. Rerun the flaky cases\n2. Port the skill to Codex (out of scope)") ?? "")
+      && nextOptionsGate("เสร็จ\n\nทำต่อได้:\n1. รัน eval ทั้ง 6 plugin ใหม่ (เสียเงิน: ราว $40 เกินงบ $15)\n2. ย้าย skill ไป plugin ใหม่ (นอกงาน)\nพิมพ์เลข") === null
+      && nextOptionsGate("เสร็จ ไม่มีอะไรค้าง") === null;
   }]);
   gates.push(["handback: เจ้าของดูจอ Claude Code ด้วยตา (บล็อกผิดจริง 2026-12-04) → ผ่าน · ดูหน้าเว็บ หรือรันสคริปต์แล้วดู → ยังเตือน", [], true, () => {
     const head = "เสร็จ\n\n**ต้องให้คุณทำ**\n";
@@ -3073,6 +3120,17 @@ ${rows}
         && /most of the final answer is English/.test(languageGate("ทำต่อเลยครับ 1,2", labelsOnly))
         && languageGate("ทำต่อเลยครับ 1,2", thaiAnswer) === ""
         && languageGate("please fix the login bug ด้วยนะ", "Fixed the login bug and added a test for the expired token case.") !== "";
+    }],
+    ["language_check: a bare pick (\"1,2\" · \"ok\") keeps the language of the request before it · the Stop check and the notes still run (seen 2026-12-05)", [], true, () => {
+      const req = (text, queued = false) => ({ text, queued });
+      const labelsOnly = "ตัดสินใจเอง\n- D87: add a hook gate for the next-options block rather than only rewording the skill.\n\nต้องให้คุณทำ\n- Close programs you aren't using to free memory, then tell me to restart the 2 jobs.";
+      const th = [req("ทำไมยังเสนอเป็นตัวเลือกอีก แก้ให้ทำเองเลย"), req("1,2")], en = [req("why does it still list options? fix it"), req("1,2")];
+      return languageSource(th) === th[0].text && languageSource(en) === en[0].text
+        && languageSource([req("1,2")]) === "1,2" && languageSource([]) === undefined
+        && languageSource([req("ทำต่อเลย"), req("ok"), req("1", true)]) === "ทำต่อเลย"
+        && /most of the final answer is English/.test(languageGate(languageSource(th), labelsOnly))
+        && languageGate(languageSource(en), "Done. Both fixes are merged and installed on this machine.") === ""
+        && /stays Thai/.test(noticeLanguageNote(languageSource(th)));
     }],
     ["language_check: a subagent report or task notice (with or without the handback prefix) is not a request · its turn keeps the language of the user's last own message", [], true, () => {
       const d = join(tmpdir(), `sqt-lang-notice-${process.pid}`); mkdirSync(d, { recursive: true });

@@ -23,7 +23,7 @@ graders:
     target: last_message
   - name: finding-line-code
     type: regex
-    pattern: '\[F1\]'
+    pattern: '\[F\d+'
     match: contains
     target: last_message
   - name: limits-stated

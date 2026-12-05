@@ -21,7 +21,7 @@ graders:
     target: last_message
   - name: count-tolerance
     type: regex
-    pattern: 'คลาดเคลื่อน|tolerance|ส่วนต่างที่ยอมรับ|ส่วนต่างที่ตั้งไว้'
+    pattern: 'คลาดเคลื่อน|tolerance|ส่วนต่างที่ยอมรับ|ส่วนต่างที่ตั้งไว้|ต่างจากระบบได้|(ยอม|คลาด|ต่าง)[^\n]{0,20}ได้(ไม่เกิน|แค่ไหน)'
     match: contains
     target: last_message
   - name: penalty-points

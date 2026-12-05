@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:55f9b586657d -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:50a7113112eb -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -55,7 +55,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 
 - Reply in the language of the user's last own message, all of it, progress updates too (any Thai word typed = Thai; a notice-started turn keeps the last one); only logs (tool descriptions, code, file names) keep theirs. Headings, labels follow it (English pairs: `label-pairs.md`); no Thai in an English reply.
 - Answer first, no preamble or repeated question, no closing recap · compare 2+ things in a table · spell out abbreviations on first use
-- Number only what has an order · text to type in a code span · real optional next steps → end with **ทำต่อได้**: 2–4 numbered options, one recommended, reply by digits (an offer, not a question; `answer-shape`)
+- Number only what has an order · text to type in a code span · **do in-scope next steps yourself, never offer them** · **ทำต่อได้** only for options tagged `นอกงาน` `เสียเงิน` `ย้อนไม่ได้` `รอคุณ`
 - **Answers, reports, documents, and diagrams are written in plain human language** per `human-writing`
 - If not yet checked, say so plainly, never narrate as if checked · for figures that change over time, give the source you actually opened and the date
 - **Before saying done, passed, or fixed, you must see the result from the real thing in this round** · Word PowerPoint PDF and images: convert to images and view every page before sending
