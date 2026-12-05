@@ -36,6 +36,22 @@ The owner rejected agent-drawn SVG icons (2026-10-26) and called past logos "AI-
 11. Make two versions of the mark: a **rich** one with light, shadow and dimensional shape for the hero use (app icon, sheet, signage), and a **flat** one-colour version for 16–32 px and print. The owner rejected a flat mark as stiff on 2026-11-19 ("ขอปรับให้มีลูกเล่นมากกว่านี้หน่อย แสงเงา รูปร่าง"). Depth follows `design-gate/design-references` `references/depth-and-light.md`: one light source, at most 3 layers. Since 2026-11-27 every direction also gets a full-colour **flat design** version, shown beside the rich one, and the owner picks the style ("อยากให้มีการใช้ style flat design ด้วย"). Its rules are in [`flat-design.md`](flat-design.md).
 12. Avoid the generic AI marks: letter in a rounded square, gradient blob, swoosh, circuit, infinity (`design-gate/no-ai-look` section 2, Logos).
 
+## Logo family (responsive levels)
+
+A logo is a small system, not one file. Build the levels below from the same parts, and simplify the drawing at each step down rather than only shrinking it: thin lines thicken, small details drop, inner counters open.
+
+| Level | What it is | Typical place |
+|---|---|---|
+| Full | mark + name + tagline | cover, signage, first slide |
+| Primary | mark + name, horizontal | web header, letterhead, email |
+| Stacked | mark above name | square posts, packaging, profile cards |
+| Mark | the symbol alone, simplified | app icon, avatar, stamp |
+| Favicon | the mark redrawn for 16–32 px | browser tab, notification |
+
+Build only the levels the profile's ที่ใช้งานหลัก needs, and say which were skipped. Each level gets its clear space (a small mark needs more room, since it lives on silhouette) and a minimum size. Show the family on one sheet in the presentation pack (`presentation.md` section 3).
+
+Sources (viewed 2026-12-05): a responsive system usually has Full · Primary · Compact · Icon levels (Relevant Audience, "What Is a Responsive Logo?") · each smaller version reduces detail to stay legible (Viget, "Responsive Logos, Part 1") · a symbol-only mark may need more clear space than the full lockup (Cursa, "Logo Families and Responsive Identity Rules").
+
 ## Stiff or AI-looking in the first drafts (2026-11-19) and the fix
 
 - A loop on the P's foot read as a key or a music note → used the real Thai ป glyph instead.
@@ -51,5 +67,6 @@ The owner rejected agent-drawn SVG icons (2026-10-26) and called past logos "AI-
 - [ ] Rich version (light, shadow, shape) and one-colour flat version both work
 - [ ] Flat design version per `flat-design.md` (3–4 solid tones, crisp planes, same silhouette) on the board beside the rich one
 - [ ] Thai and Latin lockups
+- [ ] Logo family levels the profile needs (Primary · Stacked · Mark · Favicon), each simplified for its size, with clear space and minimum size
 - [ ] Mark means something from the product's world
 - [ ] Sheet shows a real use, not an empty frame
