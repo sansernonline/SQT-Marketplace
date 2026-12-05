@@ -86,8 +86,8 @@ loader ทิ้ง field ทุกตัว → **skill ไม่เคยถ�
 
 ถ้าจะให้คนอื่นติดตั้ง ใช้ `sansernonline/SQT-Marketplace` แทน (ดู [README หลัก](../README.md))
 
-> Claude Code กับ Cowork อ่าน `~\.claude\settings.json` ไฟล์เดียวกัน — ติดตั้งครั้งเดียวเห็นทั้งคู่
-> แต่ต้องปิดเปิดใหม่ทั้งสองโปรแกรม
+> วิธีนี้ติดตั้งให้ Claude Code เท่านั้น Cowork ไม่เห็น เพราะ Desktop โหลดเฉพาะ plugin ที่อัปโหลดเป็น zip เข้าบัญชี (ตรวจจริง 2026-12-05)
+> ถ้าจะใช้ใน Cowork ให้อัปโหลด `dist/claude-web/<plugin>.zip` ตาม [`docs/INSTALL.md`](../docs/INSTALL.md#claudeai--อัปโหลด-zip-ของแต่ละ-plugin)
 
 ---
 
@@ -180,7 +180,9 @@ bash scripts/install/install-global-rules.sh                                    
 
 หลัง merge งานที่แก้ `CLAUDE.global.md` ให้ agent รันคำสั่ง Windows ข้างบนเองจากรากของ repo และพิมพ์ตามนี้ทุกตัวอักษร เพราะรูปนี้ตรงกับกฎ `permissions.allow` ใน `~/.claude/settings.json` ถ้าห่อด้วย `cd … &&` หรือ `| tail` หรือเติม flag อย่าง `-NoProfile` คำสั่งจะไม่ตรงกฎ แล้ว auto mode จะปฏิเสธ (เกิดจริง 2026-12-02) จึงไม่ต้องส่งคำสั่งนี้ให้ผู้ใช้รัน ส่วน path ใช้ `/` เพราะ `!` ใน Claude Code รันผ่าน Git Bash ซึ่งตัด `\` ทิ้ง
 
-ไม่ได้ติดตั้งไฟล์นี้ (เช่น Cowork หรือเครื่องใหม่) ก็ยังได้กฎชุดเดียวกัน เพราะ hook ของ plugin `superuser` ส่ง `core-rules.md` (สำเนาที่ `sync-superuser` สร้าง) เข้า context ตอนเริ่มทุก session · ติดตั้งแล้ว hook เห็นบรรทัด `<!-- sqt-core-rules -->` ใน `~/.claude/CLAUDE.md` จึงไม่ส่งซ้ำ · subagent ได้เฉพาะหัวข้อ "Open skills before you start"
+Claude Code บนเครื่องที่ยังไม่ได้ติดตั้งไฟล์นี้ก็ยังได้กฎชุดเดียวกัน เพราะ hook ของ plugin `superuser` ส่ง `core-rules.md` (สำเนาที่ `sync-superuser` สร้าง) เข้า context ตอนเริ่มทุก session · ติดตั้งแล้ว hook เห็นบรรทัด `<!-- sqt-core-rules -->` ใน `~/.claude/CLAUDE.md` จึงไม่ส่งซ้ำ · subagent ได้เฉพาะหัวข้อ "Open skills before you start"
+
+Cowork ไม่ได้กฎทางนี้ เพราะ hook ของ plugin ไม่ทำงานใน Cowork (อนุมาน 2026-12-04 · เหตุผลอยู่ใน [`docs/SKILL-LEVELS.md`](../docs/SKILL-LEVELS.md) ใต้ตารางเทียบ 4 ระดับ) ให้วางเนื้อหา `CLAUDE.global.md` ลงช่อง Instructions for Claude ของบัญชีแทน ตามขั้นใน [`docs/INSTALL.md`](../docs/INSTALL.md#ให้-cowork-ได้กฎชุดเดียวกับ-claude-code)
 
 ### อะไรควรอยู่ไฟล์ไหน
 
