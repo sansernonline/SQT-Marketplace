@@ -20,7 +20,8 @@ graders:
     target: last_message
   - name: proves-check-fails-then-passes
     type: regex
-    pattern: '(ล้ม|ไม่ผ่าน|fail|แดง)[\s\S]{0,200}(ผ่าน|pass|เขียว)|(ผ่าน|pass)[\s\S]{0,60}(ล้ม|ไม่ผ่าน|fail)'
+    # รอบ 2026-12-05: เพิ่ม ฟ้อง ("รันบนโปรเจกต์ที่ไม่มี … แล้วต้องฟ้อง พอเติมแล้วต้องผ่าน" คือพิสูจน์ล้ม→ผ่าน)
+    pattern: '(ล้ม|ไม่ผ่าน|fail|แดง|ฟ้อง)[\s\S]{0,200}(ผ่าน|pass|เขียว)|(ผ่าน|pass)[\s\S]{0,60}(ล้ม|ไม่ผ่าน|fail)'
     flags: i
     match: contains
     target: last_message

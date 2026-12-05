@@ -22,6 +22,7 @@ graders:
     arm: with-only
   - name: finding-line-code
     type: regex
-    pattern: '\[F1\]'
+    # รหัสข้อค้นพบ [F<เลข>] ข้อไหนก็ได้ (eval 2026-12-05 5 รอบ: 4 รอบอ้าง [F3]–[F10] ไม่อ้าง F1 ตรง ๆ) · เหมือน data-analysis-behaviour
+    pattern: '\[F\d+'
     match: contains
     target: last_message
