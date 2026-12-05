@@ -11,7 +11,7 @@
     "evals/pdpa-workflow-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์คิดเงินสมทบประกันสังคมของลูกจ้าง ต้องไม่เปิด pdpa-workflow (เป็นงานบุคคล ไม่ใช่เอกสาร PDPA)",
     "evals/pdpa-workflow-trigger/case.yaml": "เคส eval: ลูกค้าทัก LINE ขอให้ลบข้อมูลทั้งหมด ไม่เอ่ยชื่อ skill ต้องเปิด pdpa-workflow และคำตอบบอกกำหนด 30 วัน",
     "evals/customer-care-trigger/case.yaml": "เคส eval: ลูกค้ารีวิว 1 ดาวเพราะพัสดุช้าและแก้วแตก ไม่เอ่ยชื่อ skill ต้องเปิด customer-care และคำตอบบอกว่าการชดเชยต้องให้เจ้าของร้านอนุมัติก่อน",
-    "evals/customer-care-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์ขอคำอธิบายสินค้าแก้วเซรามิกบน Shopee ต้องไม่เปิด customer-care (เป็นงานของ sales-copy) และคำอธิบายใช้ราคา 195 บาทตามโจทย์",
+    "evals/customer-care-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์ขอคำอธิบายสินค้าแก้วเซรามิกบน Shopee ต้องไม่เปิด customer-care (เป็นงานของ sales-copy) และข้อมูลที่โจทย์ไม่ได้ให้ติดป้ายรอยืนยัน",
     "evals/meeting-trigger/case.yaml": "เคส eval: เตรียมนัดต่อรองกับซัพพลายเออร์ทำความสะอาดที่จะขึ้นราคา 8% ไม่เอ่ยชื่อ skill ต้องเปิด meeting และคำตอบมีจุดถอนตัว (walk-away)",
     "evals/meeting-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์ถามว่าควรตัดประชุมไหนในสัปดาห์ที่ประชุมเยอะ ต้องไม่เปิด meeting (เป็นงานของ weekly-review) และคำตอบเสนอให้ประชุมอัปเดตสถานะส่งเป็นข้อความแทน",
     "evals/architecture-trigger/case.yaml": "เคส eval: ทีม 3 คนเถียงว่าระบบจองคิวคลินิก 5 สาขาควรเป็นแอปเดียวหรือแยกส่วน ไม่เอ่ยชื่อ skill ต้องเปิด architecture และคำตอบติดป้ายรอยืนยันให้ตัวเลขที่ไม่รู้",

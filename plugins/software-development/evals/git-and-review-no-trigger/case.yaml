@@ -27,10 +27,10 @@ graders:
     min: 0
     max: 0
     arm: both
-  - name: unknown-impact-marked
+  - name: payment-impact-marked
     type: regex
-    # กฎ: ข้อที่ไม่รู้ใส่ (รอยืนยัน) · รับ รอยืนยัน / ต้องยืนยัน / to be confirmed / TBC
-    pattern: 'รอยืนยัน|ต้องยืนยัน|to be confirmed|awaiting confirmation|\bTBC\b'
+    # project-docs: ผลต่อผู้ใช้ที่ยังไม่รู้ต้องติด (รอยืนยัน) ผูกกับรายการชำระเงินในระยะ 60 ตัวอักษร
+    pattern: '(ชำระเงิน|จ่ายเงิน|payment)[^\n]{0,60}(รอยืนยัน|to be confirmed|\bTBC\b)|(รอยืนยัน|to be confirmed|\bTBC\b)[^\n]{0,60}(ชำระเงิน|จ่ายเงิน|payment)'
     flags: i
     match: contains
     target: last_message

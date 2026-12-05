@@ -21,10 +21,10 @@ graders:
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?architecture"'
     min: 1
     arm: with-only
-  - name: unknown-numbers-marked
+  - name: load-numbers-marked
     type: regex
-    # กฎ: ตัวเลขที่ไม่รู้ (โหลด ขนาดข้อมูล งบ) ใส่ (รอยืนยัน) ไม่เดา · รับคำว่า รอยืนยัน / ต้องยืนยัน / to be confirmed / TBC
-    pattern: 'รอยืนยัน|ต้องยืนยัน|to be confirmed|awaiting confirmation|\bTBC\b'
+    # architecture: ตัวเลขที่ไม่รู้ (ผู้ใช้พร้อมกัน · การจองต่อวัน · งบ) ต้องติด (รอยืนยัน) ผูกกับตัวเลขนั้นในระยะ 40 ตัวอักษร
+    pattern: '(ผู้ใช้|คิว|จอง|โหลด|ต่อวัน|พร้อมกัน|งบ|users?|requests?|load|budget)[^\n]{0,40}(รอยืนยัน|to be confirmed|\bTBC\b)'
     flags: i
     match: contains
     target: last_message

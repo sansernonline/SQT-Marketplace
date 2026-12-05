@@ -23,8 +23,8 @@ graders:
     arm: with-only
   - name: walk-away-line
     type: regex
-    # ช่องของบัตรใน meeting Leg 1: walk-away line · รับทั้งคำอังกฤษและคำไทยที่พูดกันจริง
-    pattern: 'walk[\s-]?away|จุดถอน|เส้นที่ยอมไม่ได้|ยอมไม่ได้|ยอมรับไม่ได้|ถอนตัว|เปลี่ยนเจ้า|หาเจ้าอื่น|ซัพพลายเออร์เจ้าอื่น|ทางเลือกอื่น'
+    # meeting: บัตรเตรียมประชุมมีจุดถอนตัว (walk-away) · ตัดคำกว้างอย่าง ทางเลือกอื่น ยอมไม่ได้ ออกแล้ว
+    pattern: 'walk[\s-]?away|BATNA|จุดถอน|ถอนตัว|เปลี่ยนเจ้า|หาเจ้าอื่น|ซัพพลายเออร์เจ้าอื่น|เดินออก'
     flags: i
     match: contains
     target: last_message
