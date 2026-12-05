@@ -629,7 +629,10 @@ const OUTWARD = /จ่าย|โอน|\bpush\b|\bmerge\b|release|ปล่อ�
 // คำถามขอแนวออกแบบ มาตรฐาน หรือวิธีที่ควรทำ สั้นแต่ต้องใช้ความรู้ของ skill จึงไม่ส่งไป quick (trigger eval 2026-12-01)
 // ยกเว้นคำถามที่ผูกกับไฟล์เดียว typo หรือบรรทัด ซึ่งยังเป็นงานเล็ก (ผู้ตรวจ PR #185)
 const ADVICE = /ควร(ออกแบบ|วาง|จัด|เริ่ม|ทำ|ปรับ)\S*\s*\S*\s*(ยังไง|อย่างไร|อะไร|จากตรงไหน)|ออกแบบ\S*.*(ยังไง|อย่างไร)|ดีพอ(ไหม|มั้ย|หรือยัง)|ถูกทาง(ไหม|มั้ย)|มาตรฐาน\S*(ที่)?ควร|best practice|how should (we|i)\b|good enough\b/i;
-const asksAdvice = (t) => ADVICE.test(t) && !(t.match(SMALL_FILE_REF) ?? []).length && !/\btypo\b|คำผิด|บรรทัด(ที่)?\s*\d+|line \d+/i.test(t);
+// ถามหาวิธีที่ดีกว่า = ถามแนวทาง แม้เอ่ยชื่อไฟล์ ("เติมบรรทัดลงใน SKILL.md ดีไหม หรือมีวิธีที่ดีกว่า" ถูกนับเป็นงานเล็ก
+// แล้วส่ง quick ที่ไม่ได้เปิด learn-loop ทั้ง 3 รอบ · eval D61 รอบ 3 2026-12-05)
+const BETTER_WAY = /มีวิธี(อื่น)?(ที่)?ดีกว่า|วิธี(อื่น)?ที่ดีกว่า|\bbetter (way|approach|option)\b|\bis there a better\b/i;
+const asksAdvice = (t) => BETTER_WAY.test(t) || (ADVICE.test(t) && !(t.match(SMALL_FILE_REF) ?? []).length && !/\btypo\b|คำผิด|บรรทัด(ที่)?\s*\d+|line \d+/i.test(t));
 export function looksSmall(text) {
   const t = String(text ?? "").trim();
   if (!t || NOT_SMALL.test(t) || asksAdvice(t) || looksBig(t) || actionCount(t) >= 2 || listed(t) || (t.match(/^\s*\d+[.)]\s+\S/gm) ?? []).length >= 2 || (t.match(/^#{2,}\s/gm) ?? []).length >= 2) return false;
@@ -2401,8 +2404,10 @@ function selfTest() {
     // คำถามขอแนวออกแบบหรือมาตรฐาน ต้องใช้ความรู้ของ skill ไม่ใช่งานเล็ก (trigger eval 2026-12-01: p3-mobile-engineering 0/3 · p3-dev-principles 0/2 ไปที่ quick)
     ...["แอปมือถือของเราต้องใช้งานได้ตอนไม่มีเน็ตแล้วซิงก์ทีหลัง ควรออกแบบเก็บข้อมูลในเครื่องและแก้ข้อมูลชนกันยังไง",
       "ทีมเราทำโปรเจกต์ซอฟต์แวร์มา 6 เดือน อยากรู้ว่าวิธีเขียนโค้ด ทดสอบ และปล่อยงานแบบนี้ดีพอไหม มาตรฐานที่ควรเป็นคืออะไร",
-      "how should we design the retry policy for our payment webhooks?"]
-      .map((s) => [`งานเล็ก: คำถามขอแนวออกแบบหรือมาตรฐาน → ไม่เล็ก · ${s.slice(0, 30)}`, [], false, () => looksSmall(s)]),
+      "how should we design the retry policy for our payment webhooks?",
+      "agent ของผมลืมเพิ่ม _to_delete/ ใน .gitignore มา 4 ครั้งแล้ว ผมกะจะเติมบรรทัดเตือนลงใน SKILL.md ดีไหม หรือมีวิธีที่ดีกว่า",
+      "should I add a reminder line to SKILL.md, or is there a better way?"]
+      .map((s) => [`งานเล็ก: คำถามขอแนวออกแบบหรือมาตรฐาน หรือถามหาวิธีที่ดีกว่า (แม้มีชื่อไฟล์) → ไม่เล็ก · ${s.slice(0, 30)}`, [], false, () => looksSmall(s)]),
     ...["ควรทำยังไงกับ typo ใน README", "ปุ่มนี้ออกแบบยังไงให้สีตรง theme ใน src/a.css", "best practice ของ naming ตัวแปรใน src/a.ts คืออะไร"]
       .map((s) => [`งานเล็ก: คำถามแนวออกแบบที่ผูกไฟล์เดียวหรือ typo → ยังเล็ก · ${s.slice(0, 30)}`, [], true, () => looksSmall(s)]),
     ["งานเล็ก: TASK.md ของ bench t1 ทั้งไฟล์ · แก้ null check ไฟล์เดียว → เล็ก", [], true, () => {
