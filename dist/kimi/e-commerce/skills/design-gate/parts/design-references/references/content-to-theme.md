@@ -15,6 +15,25 @@ Read the real content the piece will carry or present, in this order, and stop w
 5. **Facts vs readings:** a fact you cannot find (a name, number, date, price, licence) is never guessed: mark it `(รอยืนยัน · ผู้ใช้: <what to give>)`. A reading (mood, theme, what the name means) may be guessed: mark it `(เดา)`. Both go in the end-of-job question.
 6. Only a name and nothing else → fill the brief from the name and the request, mark the guessed fields `(เดา)` (guessed), carry on without stopping to ask, and put the guesses in the end-of-job question
 
+## 1b · Understand the work before the brief
+
+A design is only right for a project you understand. Before the brief, answer these 6 in plain words, each from a source you read in section 1 (name the file or page), or marked `(เดา)`:
+
+1. **What does it do?** The job in one sentence a stranger understands, no product jargon ("backs up a folder to OneDrive with one drop", not "a cloud-sync solution").
+2. **For whom, in what moment?** The person and the situation they are in when they need it.
+3. **Before and after:** what is hard for them without it, and what changes with it.
+4. **Why this one?** What it does that the alternatives do not (the competitors in the profile, or what people use today).
+5. **What it must never be mistaken for:** the nearest wrong reading (a trading tool must not read as a casino; a clinic must not read as a spa).
+6. **The one thing to own:** the single idea, object or feeling people should remember. This is what the mark or hero shows (graphic-design `meaning-first.md` section 0).
+
+Then write the **insight** in one line: `<คนดู> ต้องการ <X> แต่ <สิ่งที่ขวาง> · โปรเจกต์นี้ <ทางออก>`. The idea of every direction should answer this line; a direction that would fit any company in the field does not.
+
+Use the audience's own words where you can find them (reviews · comments · support questions · the owner's chats): they give the theme nouns and the tone, and they stop the piece from sounding like an agency.
+
+**Tell-it-back test.** Give only the 6 answers and the insight to a fresh agent and ask it for a one-sentence pitch of the project and 3 things the design should show. If the pitch does not match the project's own words (README opening, the owner's description), or the 3 things are generic (a rocket, a lightbulb, a globe), re-read section 1 before searching. Put the 6 answers, the insight and the pitch in the answer as one block, so the owner can correct a wrong reading before any picture is made; the owner's correction goes straight into the profile.
+
+Sources (viewed 2026-12-05): discovery decides everything that follows in a logo project (Ciera Design) · standard discovery covers the business, its goals, the product, the competitive landscape and the audience, with perception at the centre (Smashing Magazine, "From Kickoff To First Concept", 2026-07) · ask what makes the product unique and valuable, and whether there is a story behind the brand (Clutch, logo design questionnaire).
+
 ## 2 · The brief (7 fields)
 
 Write it at the head of the work, or in `DESIGN.md` when the project has one. Keep the field names in Thai.
@@ -45,7 +64,7 @@ The 7-field brief is per piece, but most of it belongs to the project: its type,
 
 ```
 ## โปรไฟล์ออกแบบ
-- โปรเจกต์: <why it exists · what the name means · what people should remember>
+- โปรเจกต์: <why it exists · what the name means · the insight line of section 1b · the one thing to own>
 - ประเภท: <industry and product type, e.g. trading platform for retail traders · coffee roaster selling online>
 - คนดู: <who · role or age range · where they see the work>
 - อารมณ์: <2–3 words from section 3> · อารมณ์ที่เลี่ยง: <1 mood to avoid, may be guessed>
@@ -67,7 +86,7 @@ The 7-field brief is per piece, but most of it belongs to the project: its type,
 ```
 
 Rules:
-- **Write it at the first design job** of a project from section 1's sources; guessed readings get `(เดา)`, and the owner's later words replace them. Unknown facts (a font licence, a competitor's name) are not guessed: write `(รอยืนยัน · ผู้ใช้: <what to give>)`.
+- **Write it at the first design job** of a project from section 1's sources and the 6 answers of section 1b; guessed readings get `(เดา)`, and the owner's later words replace them. Unknown facts (a font licence, a competitor's name) are not guessed: write `(รอยืนยัน · ผู้ใช้: <what to give>)`.
 - **Clear the guesses.** After the owner's first feedback on a piece, every field still marked `(เดา)` is confirmed or rewritten within that same job, and the confirmed ones lose the mark, so the profile does not run on guesses for good.
 - **Every piece copies** โปรเจกต์ · คนดู · อารมณ์ · ธีม · สี · ตัวอักษร · ระดับแบรนด์ into its brief and writes only เรื่อง and ความหมาย fresh. A piece that needs a different mood (a sale post in a calm brand) says so in its brief and leaves the profile as it is.
 - **Use each field in the job.** ที่ใช้งานหลัก picks the `--type` presets for `small_size_sheet.py` and the print checks · คู่แข่ง feeds the swap test in `ref-criteria.md` and never goes on the reference board · ระดับแบรนด์ drops reference candidates of another level before the vote · ข้อจำกัด is checked on the final PNG like an eye-gate item · ตัวอักษร is the only font set used unless the owner names another.

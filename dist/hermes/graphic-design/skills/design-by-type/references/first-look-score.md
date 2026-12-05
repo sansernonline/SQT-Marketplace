@@ -31,9 +31,20 @@ Score each piece 1–5 (1 = cannot tell). Send only at an average of 4 or more, 
 
 Why: on 2026-12-05 the Quanton sub-project logos went through 3 rounds. The abstract round (Bauhaus shapes, overlapping circles) scored 7/10 above, yet the owner asked for marks that "สื่อกว่านี้" (say more). The next round showed each job's own object (a plug into a data stack, candles in a flask, a shield with a check over a candle, a trade journal) and averaged 4.0 on this test; the owner called it perfect. A high score above with a low guess-the-job score means a pretty mark the owner will send back.
 
+## Hold it next to professional work (every type)
+
+A score on its own drifts high, because the critic compares the piece with nothing. Put it beside the bar instead:
+
+1. Take 2 pieces of the same type from this round's reference board that a professional studio made and that carry a popularity or award signal (Awwwards · D&AD · Behance featured · a top-liked Dribbble shot · a known brand). Use the screenshots already on the board; they stay in `_to_delete/` and never go into the work.
+2. Run `scripts/small_size_sheet.py --type <type> <ours.png> <pro1.png> <pro2.png>` so all three sit at the same sizes on the same backgrounds.
+3. The critic, without being told which one is ours until after, answers per first-look criterion: would ours sit in this set without standing out as weaker? Yes or no, and for each no, the pixel area and what the pro pieces do there.
+4. Two or more no answers → fix those criteria before sending. Note the pro pieces with links on the board, so the owner sees the bar too.
+
+Sources (viewed 2026-12-05): Awwwards scores against its jury bar (awwwards.com/about-evaluation) · D&AD judges against the best work of the year. Comparing a piece with the bar, not with itself, is the same reason this file keeps one critic and shows old and new side by side.
+
 ## Send rule
 
-- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, and the guess-the-job score is 4 or more (average, for a set). The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
+- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, the guess-the-job score is 4 or more (average, for a set), and the professional side-by-side has at most 1 no. The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
 - Below that: fix the lowest criterion first, render, score again. After 2 fix rounds still below 7, send with the score and say which criterion is short.
 - Score from the rendered PNG, never from code or the maker's description. The maker never scores their own work; a fresh `design-critic` does.
 

@@ -89,7 +89,7 @@ Read `~/.claude/superuser-style.md` (preferred styles + choice log) and the proj
 - **Target:** 8 on the owner's scale (7 with no 0 is the floor for sending, per graphic-design `first-look-score.md`). Stop after 2–3 fix rounds and send with the honest score and what is still short.
 
 ### 11 · Present, record, hand off
-- **Present:** one board or page with every direction, its meaning line, references with links, the critic score, and open items marked `(รอยืนยัน)`. The pick is made by vote and marked on the page with its `D<n>` under **ตัดสินใจเอง**, no question; the owner can switch by number.
+- **Present:** one board or page that opens with the brief in 3 lines, then every direction with its rationale (idea · why it answers the brief · trade-off · where it works best; graphic-design `design-by-type` `references/presentation.md`), references with links, the critic score, and open items marked `(รอยืนยัน)`. The pick is made by vote and marked on the page with its `D<n>` under **ตัดสินใจเอง**, no question; the owner can switch by number.
 - **Record:** write the owner's pick and exact words to the choice log in `~/.claude/superuser-style.md`. A win or a repeated miss also goes to memory.
 - **After use (when the owner can tell you):** did the piece do what `ความหมาย` asked (enquiries, clicks, customers' words)? Add 1 line to the choice log, so the next brief starts from what worked.
 - **Usage guide with the files:** a one-page guide covering clear space round the mark, minimum size, allowed colours and backgrounds, and don'ts (no stretching, rotating, recolouring, effects, or busy photo backgrounds). For audio, note the target loudness, where each sound plays, and the shortest allowed edit. Without it, people misuse the files.
