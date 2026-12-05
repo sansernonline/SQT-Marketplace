@@ -1,18 +1,22 @@
 // token ที่ใช้ในหน้าต่างโควตา 5 ชม. และสัปดาห์ ให้บรรทัดสถานะแสดง ~ใช้แล้ว/~ทั้งหมด (D74)
 // นับ input + output + cache write จาก transcript ทุกไฟล์ใน <config>/projects · ไม่นับ cache read เพราะรวมแล้วพองราว 40 เท่า
 //   และไม่ตรงกับขนาดถังที่วัดได้ (วัด 2026-12-04: สัปดาห์ ≈ 67M เมื่อไม่นับ · 2.6B เมื่อนับ)
-// อ่านต่อจาก byte เดิมของแต่ละไฟล์ แล้วเก็บผลรวมเป็นช่องละ 5 นาที ย้อนหลัง 8 วัน ใน ~/.claude/superuser/window-tokens.json
+// อ่านต่อจาก byte เดิมของแต่ละไฟล์ แล้วเก็บผลรวมเป็นช่องละ 5 นาที ย้อนหลัง 8 วัน ใน ~/.claude/superuser/window-tokens-<hash ของโฟลเดอร์ projects>.json
+//   แยกไฟล์ต่อโฟลเดอร์ projects เพราะแต่ละบัญชี (CLAUDE_CONFIG_DIR) มีโควตาของตัวเอง
 // ข้อจำกัด: eval ที่รันด้วย config ชั่วคราวไม่อยู่ใน projects จึงไม่ถูกนับ · น้ำหนักของแต่ละ model ไม่เท่ากัน → ตัวเลขเป็นค่าประมาณ แสดงด้วย ~
-import { openSync, readSync, closeSync, readdirSync, statSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
+//   ไฟล์ที่ถูกตัดสั้นลงจะอ่านใหม่จาก 0 แล้วนับซ้ำ · ไฟล์ที่ถูกแทนด้วยไฟล์ใหม่ที่ยาวกว่าเดิมจะตรวจไม่เจอ · transcript เขียนต่อท้ายอย่างเดียว จึงแทบไม่เกิด
+import { openSync, readSync, closeSync, readdirSync, statSync, writeFileSync, renameSync, mkdirSync, unlinkSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { homedir } from "node:os";
-import { join, dirname } from "node:path";
+import { join, dirname, resolve } from "node:path";
 import { readJson } from "./util.mjs";
 
 export const SLOT_MS = 5 * 60000;
 export const KEEP_MS = 8 * 86400000;
 export const MAX_READ_BYTES = 16 * 1024 * 1024;   // ต่อรอบ · ครั้งแรกมีไฟล์เยอะ ทยอยอ่านหลายรอบ บรรทัดสถานะจะได้ไม่ค้าง
 export const SCAN_EVERY_MS = 30000;
-export const STATE_FILE = join(homedir(), ".claude", "superuser", "window-tokens.json");
+export const stateFileFor = (projectsDir) =>
+  join(homedir(), ".claude", "superuser", `window-tokens-${createHash("sha1").update(resolve(projectsDir).toLowerCase()).digest("hex").slice(0, 8)}.json`);
 // ข้อความ assistant 1 ข้อความถูกเขียนหลายบรรทัดติดกัน ทุกบรรทัดมี usage เดียวกัน → นับครั้งเดียวต่อ message.id
 // จำแค่ 5 id ต่อไฟล์ เพราะ state เก็บทุกไฟล์ 8 วัน (วัด 2026-12-05: จำ 50 id ไฟล์ state 584 KB)
 const SEEN_KEEP = 5;
@@ -82,17 +86,27 @@ export function tokensSince(slots, fromMs) {
   return Object.entries(slots).reduce((sum, [k, n]) => (Number(k) >= first ? sum + n : sum), 0);
 }
 
+// เขียนไฟล์ชั่วคราวแล้ว rename: หลายแชตเขียนพร้อมกัน ตัวที่เขียนทีหลังชนะทั้งก้อน ไม่มีการนับซ้ำ
+// Windows rename ไม่ได้ระหว่างที่อีกแชตเปิดไฟล์อยู่ → ลบไฟล์ชั่วคราวทิ้ง รอบนี้ยังแสดงผลที่คำนวณแล้ว รอบหน้าบันทึกใหม่
+function saveState(file, state) {
+  const tmp = `${file}.${process.pid}.tmp`;
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(tmp, JSON.stringify(state));
+    renameSync(tmp, file);
+  } catch {
+    try { unlinkSync(tmp); } catch { /* ไม่มีไฟล์ชั่วคราว */ }
+  }
+}
+
 // { five_hour, seven_day } เป็นจำนวน token ในหน้าต่างปัจจุบัน · ยังอ่านไม่ครบหรือไม่มีเวลารีเซ็ต = null
-export function windowTokens(input, { now = Date.now(), stateFile = STATE_FILE } = {}) {
+export function windowTokens(input, { now = Date.now(), stateFile = null } = {}) {
   const projectsDir = input.transcript_path ? dirname(dirname(input.transcript_path)) : join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "projects");
-  let state = readJson(stateFile, {});
+  const file = stateFile ?? stateFileFor(projectsDir);
+  let state = readJson(file, {});
   if (!state.isComplete || now - (state.scannedAt ?? 0) >= SCAN_EVERY_MS) {
     state = scan(state, projectsDir, { now });
-    // เขียนไฟล์ชั่วคราวแล้ว rename: หลายแชตเขียนพร้อมกัน ตัวที่เขียนทีหลังชนะทั้งก้อน ไม่มีการนับซ้ำ
-    mkdirSync(dirname(stateFile), { recursive: true });
-    const tmp = `${stateFile}.${process.pid}.tmp`;
-    writeFileSync(tmp, JSON.stringify(state));
-    renameSync(tmp, stateFile);
+    saveState(file, state);
   }
   const out = {};
   for (const [key, spanMs] of Object.entries(WINDOWS)) {

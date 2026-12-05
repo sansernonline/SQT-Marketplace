@@ -1,7 +1,7 @@
 process.env.TZ = "Asia/Bangkok";   // เวลาท้องถิ่น UTC+7 ให้ตรงตัวอย่าง
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { render, snapshot, runningWorkers, writeLog, teamDirFor, localDay, LOG_FILE } = await import("./statusline.mjs");
@@ -109,7 +109,21 @@ test("โฟลเดอร์ทีม: มี .claude/superuser ใช้ข�
 });
 
 // ── token ในหน้าต่างโควตา (D74) ─────────────────────────────
-const { windowTokens, scan, SCAN_EVERY_MS } = await import("./lib/window-tokens.mjs");
+const { windowTokens, scan, stateFileFor, SCAN_EVERY_MS } = await import("./lib/window-tokens.mjs");
+
+test("token: แยกไฟล์สถานะต่อโฟลเดอร์ projects · บันทึกไม่ได้ยังแสดงผลและไม่ทิ้งไฟล์ชั่วคราว", () => {
+  assert.notEqual(stateFileFor("C:/a/.claude/projects"), stateFileFor("C:/b/.claude/projects"));
+  const root = mkdtempSync(join(tmpdir(), "sl-tok-")), projects = join(root, "projects"), lead = join(projects, "p1", "s.jsonl");
+  try {
+    mkdirSync(join(projects, "p1"), { recursive: true });
+    writeFileSync(lead, reply("a1", 5, { output_tokens: 3 }) + "\n");
+    const blocked = join(root, "state-is-a-folder");
+    mkdirSync(blocked);
+    const live = { transcript_path: lead, rate_limits: { five_hour: { used_percentage: 20, resets_at: (now + 3600000) / 1000 } } };
+    assert.deepEqual(windowTokens(live, { now, stateFile: blocked }), { five_hour: 3, seven_day: null });
+    assert.deepEqual(readdirSync(root).sort(), ["projects", "state-is-a-folder"]);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
 const reply = (id, minutesAgo, usage) => JSON.stringify({ type: "assistant", timestamp: new Date(now - minutesAgo * 60000).toISOString(), message: { id, usage } });
 
 test("token: % ≥ 10 แสดง ~ใช้แล้ว/~ทั้งหมด · % < 10 แสดงแค่ ~ใช้แล้ว · ยังอ่านไม่ครบไม่แสดง", () => {
