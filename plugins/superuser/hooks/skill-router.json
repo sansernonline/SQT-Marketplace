@@ -37,6 +37,7 @@
     { "pattern": "\\bmql[45]?\\b|metatrader|expert advisor", "skills": ["stack-mql"] },
     { "pattern": "บั๊ก|\\bbug|\\berror\\b|พัง|ใช้ไม่ได้|ไม่ทำงาน|ล่ม|\\bcrash|\\bfail(s|ed|ing)?\\b|exception|หาสาเหตุ", "skills": ["fix-at-source"] },
     { "pattern": "(ผิด|เพี้ยน|ไม่ตรง|ไม่ถูก)[^\\n]{0,30}(ช่วย|ขอ)?แก้|แก้[^\\n]{0,10}(คำ|ตัว|เลข|ยอด)ผิด|(ยอด|เลข)(รวม)?ผิด(?!ปกติ)|คำผิด|พิมพ์ผิด|สะกดผิด|\\btypos?\\b|\\bwrong (total|number|figure|amount)\\b", "skills": ["fix-at-source"] },
+    { "pattern": "ทั้งที่[^\\n]{0,80}ควร(ได้|เป็น)[^\\n]{0,40}(ช่วย)?แก้", "skills": ["fix-at-source"] },
     { "pattern": "ดูเหมือน(คน(ออกแบบ|ทำ(เอง|จริง))|\\s?ai|\\s?เอไอ)|ดูเป็น(งาน)?\\s?(ai|เอไอ)|เหมือน\\s?(ai|เอไอ)\\s?ทำ|\\bai[- ]look|\\bslop(_scan|\\b)|คนออกแบบจริง", "skills": ["design-gate"] },
     { "pattern": "mockup|(?<!ภาพ)หน้าจอ|\\bui\\b(?!\\s*tests?)|landing page|หน้าเว็บ|โปสเตอร์|poster|(?<!ค่าออกแบบ)โลโก้|\\blogo\\b|แบนเนอร์|banner|อินโฟกราฟิก|infographic|ปกคลิป|ไอคอน|ภาพสินค้า|rich ?menu|ริชเมนู|social post|ภาพประกอบ|(design|draw|make|create|ออกแบบ|ทำ|วาด|สร้าง)[^\\n]{0,20}(\\bicons?\\b|thumbnail|illustration)", "skills": ["design-gate"] },
     { "pattern": "(?<!ค่าออกแบบ)โลโก้|โปสเตอร์|ใบปลิว|แบนเนอร์|\\b(design|make|create|draw)\\b[^\\n]{0,20}\\b(logos?|posters?|flyers?|banners?)\\b|ปก(เอกสาร|รายงาน|เล่ม)|\\b(document|report) cover\\b|(ออกแบบ|ทำ(?!ไม|เป็น|สรุป)|\\bdesign|\\bmake(?! sure))[^\\n]{0,8}(สไลด์|\\bslides?\\b|\\bdeck\\b|พรีเซนต์)|(ออกแบบ|ทำ(?!ไม)|\\bdesign|\\bmake)[^\\n]{0,20}\\bcompany[- ]profile\\b|(งาน|ดู)[^\\n]{0,6}แข็ง(?!แรง)", "skills": ["design-by-type"] },
@@ -135,7 +136,17 @@
     { "pattern": "error ?handler|middleware|x-request-id|request[- ]?id|correlation[- ]?id|problem\\+json|rfc ?(7807|9457)|health ?check|(express|fastify|fastapi|flask|django|asp\\.net|spring|nest\\.?js)[^\\n]{0,40}(error|validat|login|upload|config|log)|audit (log|trail)", "skills": ["web-service-essentials"] },
     { "pattern": "\\b(typeerror|valueerror|keyerror|nullreferenceexception|nullpointerexception|traceback)\\b|nonetype|is not (a function|defined|subscriptable)|undefined is not|(รัน|เทสต์|\\btests?\\b|\\bbuild\\b|บิลด์|สคริปต์|\\bscript\\b|\\bdeploy\\b|\\bci\\b|โปรแกรม|แอป)[^\\n]{0,30}ล้ม(ด้วย|เพราะ|ตอน)|ทั้งที่[^\\n]{0,80}ควร(ได้|เป็น)|(ผิด|พลาด)[^\\n]{0,40}(ต้อง|ควร)เป็น[^\\n]{0,40}ไม่ใช่", "skills": ["fix-at-source"] },
     { "pattern": "(ลืม|พลาด|ผิด)[^\\n]{0,60}\\d+ ?(ครั้ง|รอบ)แล้ว|(agent|claude|เอเจนต์)[^\\n]{0,40}(ลืม|พลาดซ้ำ|ทำผิดซ้ำ)", "skills": ["learn-loop"] },
-    { "pattern": "หลักคิด|(แยก|แบ่ง)[^\\n]{0,20}(เป็น)?(กี่)?ชั้น[^\\n]{0,60}(เอกสาร|skill|playbook)|(เอกสาร|skill|playbook)[^\\n]{0,80}(แยก|แบ่ง)[^\\n]{0,15}(เป็น)?(กี่)?ชั้น|งานดี(คือ|หมายถึง)อะไร|what good (work )?looks like", "skills": ["work-principles"] }
+    { "pattern": "หลักคิด|(แยก|แบ่ง)[^\\n]{0,20}(เป็น)?(กี่)?ชั้น[^\\n]{0,60}(เอกสาร|skill|playbook)|(เอกสาร|skill|playbook)[^\\n]{0,80}(แยก|แบ่ง)[^\\n]{0,15}(เป็น)?(กี่)?ชั้น|งานดี(คือ|หมายถึง)อะไร|what good (work )?looks like", "skills": ["work-principles"] },
+    { "pattern": "roadmap|\\bRICE\\b|(วางแผน|แผน)\\s*sprint|sprint\\s*(planning|\\d+)|story\\s*points?|ลำดับความสำคัญ[^\\n]{0,30}ฟีเจอร์", "skills": ["product-planning"] },
+    { "pattern": "ต้องทำอะไรได้บ้าง[^\\n]{0,40}ก่อน(เริ่ม)?(เขียน)?โค้ด|(ระบบ|แอป)ต้องทำอะไร(ได้)?บ้าง|เขียน(ข้อกำหนด|requirements?|SRS)|ข้อกำหนดความต้องการ", "skills": ["requirements-writing"] },
+    { "pattern": "release\\s*notes?|บันทึกการเปลี่ยนแปลง[^\\n]{0,20}ผู้ใช้", "skills": ["project-docs"] },
+    { "pattern": "(รีวิว|คอมเมนต์)[^\\n]{0,30}[1-3] ?ดาว|[1-3] ?ดาว[^\\n]{0,30}(รีวิว|ตอบ)|(ร้าน|shopee|lazada|tiktok|ออเดอร์|พัสดุ)[\\s\\S]{0,150}ข้อความตอบ(ลูกค้า|รีวิว)|ตอบ(ลูกค้า|รีวิว)[^\\n]{0,20}(ขอโทษ|ชดเชย)", "skills": ["customer-care"] },
+    { "pattern": "(ร้าน|shopee|lazada|สต็อก|ขายของ)[\\s\\S]{0,200}(ถูกวิธี|ทำถูก)[^\\n]{0,6}(พอ|แล้ว)[^\\n]{0,6}(ไหม|มั้ย|หรือยัง)", "skills": ["shop-principles"] },
+    { "pattern": "ผลลัพธ์การเรียนรู้|learning outcomes?|(สอน|จัด)[^\\n]{0,20}(เวิร์กช็อป|อบรม|คอร์ส|หลักสูตร)[\\s\\S]{0,200}(ตารางเวลา|แบบฝึก|เกณฑ์ให้คะแนน)", "skills": ["course-builder"] },
+    { "pattern": "(เตรียม(ตัว)?|prep)[^\\n]{0,30}(ประชุม|นัดคุย|เจรจา)|(นัดคุย|นัดเจรจา)[^\\n]{0,60}(ต่อรอง|ต่อสัญญา)|ควรต่อรองยังไง", "skills": ["meeting"] },
+    { "pattern": "(?<!บัตร)วีซ่า|\\bvisa\\b|(เที่ยว|เดินทาง|ทริป|บินไป|ต่างประเทศ|\\btrip\\b|\\btravel)[\\s\\S]{0,150}(พาสปอร์ต|หนังสือเดินทาง|passport)|(พาสปอร์ต|หนังสือเดินทาง|passport)[\\s\\S]{0,150}(เที่ยว|เดินทาง|ทริป|บินไป|ต่างประเทศ|\\btrip\\b|\\btravel)", "skills": ["travel-prep"] },
+    { "pattern": "(รายงาน|ข้อเสนอ|คู่มือ|\\breport\\b|\\bproposal\\b|\\bmanual\\b)[^\\n]{0,80}(markdown|เป็นไฟล์\\s*\\.md\\b)", "skills": ["design-gate"] },
+    { "pattern": "(เลือก|ตัดสินใจ)เองได้เลย", "skills": ["decision-desk"] }
   ],
   "_scored": "ให้คะแนนถ่วงน้ำหนักต่อ skill (ข้อ 47) · anyOf รวมน้ำหนักที่ตรง · allOf ต้องตรงครบ · noneOf ตรง = ไม่นับ · minScore ค่าเริ่ม 1 · on: prompt (ข้อความผู้ใช้) · file (path ไฟล์) · command (คำสั่ง Bash) · ปรับการ route ได้โดยไม่ต้องเขียน regex ก้อนใหญ่ · hook/lib/router.mjs",
   "scored": [
