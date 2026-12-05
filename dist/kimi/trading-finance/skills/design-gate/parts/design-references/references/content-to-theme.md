@@ -11,7 +11,7 @@ Read the real content the piece will carry or present, in this order, and stop w
 1. The request itself and any file the owner gave (document · README · menu · price list · script · product page)
 2. The project's own words: `docs/README.md` · `CONTEXT.md` · `DESIGN.md` · the copy that will sit on the piece
 3. The product or service itself: real screenshots · product photos · the shop or app
-4. **What the project means**, not only this piece: why it exists, what its name means, what people should remember it for. Look in `DESIGN.md` (if it already has a `โปรเจกต์:` line, copy it), the README's opening, an about page or pitch. Write it once per project in `DESIGN.md`; later pieces reuse it.
+4. **What the project means**, not only this piece: why it exists, what its name means, what people should remember it for. Look in the project's design profile (section 2b), the README's opening, an about page or pitch. Write it once per project in the profile; later pieces reuse it.
 5. **Facts vs readings:** a fact you cannot find (a name, number, date, price, licence) is never guessed: mark it `(รอยืนยัน · ผู้ใช้: <what to give>)`. A reading (mood, theme, what the name means) may be guessed: mark it `(เดา)`. Both go in the end-of-job question.
 6. Only a name and nothing else → fill the brief from the name and the request, mark the guessed fields `(เดา)` (guessed), carry on without stopping to ask, and put the guesses in the end-of-job question
 
@@ -38,6 +38,35 @@ Rules for the fields:
 - **ธีม and สี must trace back to โปรเจกต์ or ความหมาย.** At least 1 ธีม noun or 1 colour reason should come from the project's idea or its name (Foldrop → folders · a drop landing · safe storage), not only from the business type.
 - **ธีม comes from the work's world, not from tech clichés.** A dental clinic: enamel white · mint · clean steel · a smile. Not glowing circles or gradients "meaning technology".
 - **สี is a tone and a reason, not a hex yet.** When the brand guide fixes the colours, the reason is `ล็อกตามแบรนด์` (brand-locked); the brief then says which brand colour leads and why. The hex comes from the reference you pick in gate item 3 (or from the brand). The brief says which tone to look for and why.
+
+## 2b · Project design profile (`## โปรไฟล์ออกแบบ` in `docs/DESIGN.md`)
+
+The 7-field brief is per piece, but most of it belongs to the project: its type, audience, mood, theme, colours and what the owner wants. Keep those once, at the top of `docs/DESIGN.md` (create the file if missing), so every piece starts from the same base and the reference search uses the same terms. Keep the field names in Thai.
+
+```
+## โปรไฟล์ออกแบบ
+- โปรเจกต์: <why it exists · what the name means · what people should remember>
+- ประเภท: <industry and product type, e.g. trading platform for retail traders · coffee roaster selling online>
+- คนดู: <who · role or age range · where they see the work>
+- อารมณ์: <2–3 words from section 3> · ไม่เอา: <1 mood to avoid>
+- ธีม: <3–5 nouns from the project's world>
+- สี: <main + accent tone with reasons · or ล็อกตามแบรนด์>
+- ต้องการ: <what the owner asked for this project, their words + date, e.g. "ให้ดูสื่อ" 2026-12-05>
+- ไม่เอา (เจ้าของ): <what the owner rejected for this project, their words + date>
+- คำค้นต้นแบบ: <the 3 search-term sets of section 5, Thai and English>
+- ครอบครัว: <only if the project has sub-brands, product lines or a series: how they relate to the parent>
+- ชิ้นที่อนุมัติ: <path or link of approved pieces + date, the look new pieces should match>
+
+### บันทึกการเลือก
+- YYYY-MM-DD · <ประเภทงาน> · ชอบ <…> · ไม่ชอบ <…> · คำของเจ้าของ "<ตรงตัว ไม่เกิน 15 คำ>"
+```
+
+Rules:
+- **Write it at the first design job** of a project from section 1's sources; guessed readings get `(เดา)`, and the owner's later words replace them.
+- **Every piece copies** โปรเจกต์ · คนดู · อารมณ์ · ธีม · สี into its brief and writes only เรื่อง and ความหมาย fresh. A piece that needs a different mood (a sale post in a calm brand) says so in its brief and leaves the profile as it is.
+- **ต้องการ and ไม่เอา (เจ้าของ) take only the owner's own words**, added the moment they say them, with the date. They rank right after the owner's direct instruction for the current job (section 5 item 4).
+- **คำค้นต้นแบบ is updated** when a search set found the references the owner picked, so the next job starts from terms that worked.
+- What would hold for any project goes to the owner's global style in `~/.claude/superuser-style.md`, not here (`design-references` guide, "Remember the owner's taste").
 
 ## 3 · Mood by content (every kind of work)
 
@@ -85,10 +114,10 @@ How to use it:
 
 ## 5 · From brief to search and colour
 
-1. **Search terms**: set (a) exact = **เรื่อง** · set (b) competitor or close = the business type + **คนดู** · set (c) mood = **อารมณ์** + 2 nouns from **ธีม** + 1 word from **โปรเจกต์** (plus the owner's preferred-style words if any). Thai and English.
+1. **Search terms**: start from the profile's **คำค้นต้นแบบ** when it has them, and add **ต้องการ** words to set (c) · set (a) exact = **เรื่อง** · set (b) competitor or close = **ประเภท** + **คนดู** · set (c) mood = **อารมณ์** + 2 nouns from **ธีม** + 1 word from **โปรเจกต์** (plus the owner's preferred-style words if any). Thai and English.
 2. **Picking references**: prefer work whose mood matches **อารมณ์**, whose imagery comes from a world like **ธีม**, and whose idea can carry the project's meaning in **โปรเจกต์**.
 3. **Colours**: the reference is picked first (by the owner from the board, or by the agent under **ตัดสินใจเอง** when the owner is away); only then fix the hex. "Steps" item 4 of `design-gate/design-references` extracts palettes from every candidate so the board can show them; the final hex comes from the picked one's palette, then check the hex still fits the tone and reason in **สี**. If not, shift hue toward the brief's tone and check contrast again.
-4. **Order when they conflict**: approved brand guide → the owner's direct instruction for this job → `design-gate/no-ai-look` ban → **the brief's tone** → the owner's preferred style. The brand fixes colours and fonts, but the brief still decides mood, imagery and which brand colour leads.
+4. **Order when they conflict**: approved brand guide → the owner's direct instruction for this job → the profile's **ต้องการ** and **ไม่เอา (เจ้าของ)** → `design-gate/no-ai-look` ban → **the brief's tone** → the owner's preferred style. The brand fixes colours and fonts, but the brief still decides mood, imagery and which brand colour leads.
 
 ## 6 · Example
 
