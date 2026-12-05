@@ -14,22 +14,34 @@ The eye gate in `design-gate/no-ai-look` (n/9) only says a piece does not look A
 
 A deliberately flat style (Swiss, flat brand) scores criterion 4 on how well the flatness is controlled, and says so. The 0/1/2 text for that case is in `flat-design.md`.
 
-## Guess-the-job test (logos, icons, a set of marks)
+## Guess-the-job test (every type)
 
-Cover the name and ask the critic what each mark is for, in one guess. Score each mark 1–5: 5 = names the job, 3 = names the field but not the job, 1 = cannot tell. Send a set only at an average of 4 or more, with no mark under 3.
+Cover the name and any text that gives the answer away, show the piece at the size people really see it (`scripts/small_size_sheet.py --type <type>`), and ask the critic one question per piece, in one guess:
+
+| Type | Ask | 5 = | 3 = |
+|---|---|---|---|
+| Logo · icon · sub-brand mark | What does this product or action do? | names the job | names the field only |
+| Poster · flyer · event visual | What is the event, and roughly when or where? | event and when | event type only |
+| Banner · social post · ad | What is offered, and what should I do? | offer and action | product type only |
+| YouTube thumbnail | What is the video about? | the topic | the channel's field only |
+| Document cover · slide | What is this document or slide for, and who reads it? | purpose and reader | subject only |
+| Menu · price tag | What kind of place, and what is the price level? | place and price level | place only |
+
+Score each piece 1–5 (1 = cannot tell). Send only at an average of 4 or more, with no piece under 3. A single piece needs 4 or more.
 
 Why: on 2026-12-05 the Quanton sub-project logos went through 3 rounds. The abstract round (Bauhaus shapes, overlapping circles) scored 7/10 above, yet the owner asked for marks that "สื่อกว่านี้" (say more). The next round showed each job's own object (a plug into a data stack, candles in a flask, a shield with a check over a candle, a trade journal) and averaged 4.0 on this test; the owner called it perfect. A high score above with a low guess-the-job score means a pretty mark the owner will send back.
 
 ## Send rule
 
-- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, and, for a set of marks, the guess-the-job average is 4 or more. The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
+- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, and the guess-the-job score is 4 or more (average, for a set). The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
 - Below that: fix the lowest criterion first, render, score again. After 2 fix rounds still below 7, send with the score and say which criterion is short.
 - Score from the rendered PNG, never from code or the maker's description. The maker never scores their own work; a fresh `design-critic` does.
 
 ## Critics disagree, so compare in one call
 
 On 2026-11-19 three fresh critics scored the same logo direction through two fix rounds: 6 → 7 → 5 on this score and 8 → 7 → 5 on the eye gate. Part of the drop was the critic, not the work: the last one called a top-left light with shadows falling bottom-right "light from several directions", which is one direction. It happened again on 2026-12-05 (7 → 5 for one fix that made only the overlap colour darker). So:
-- After a fix, send the old and new PNG to one fresh critic in the same call and ask which is better on each criterion; a single new score alone does not show progress.
+- **Keep one critic for the fix rounds of one piece.** Continue the critic that gave the first score (`SendMessage` to the same agent) instead of calling a new one each round, and send it the old and new PNG side by side: it scores both and says which is better on each criterion. A change in score then comes from the work, not from a different critic (design-references item 5 found the same: a new critic each round gave opposite advice). A single new score alone does not show progress.
+- **One fresh critic before sending.** When the kept critic passes the piece, one critic that has not seen it scores the final PNG once, because the kept critic grows used to the piece. If the two differ by 2 or more on a criterion, show both scores to the owner rather than pick one.
 - Ask the critic to name the pixel area behind every 0 or 1. A claim you can disprove on the image (like the light direction above) is dropped, and noted in `scripts/evals/beauty/RESULTS.md`.
 
 ## Checking the checker with the owner

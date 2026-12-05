@@ -20,9 +20,10 @@ Apply this to every direction before the first render goes to a critic, so the o
 - Text set over a photo needs contrast measured on the real pixels.
 
 ## Catch before the first critic (found 2026-12-05, Quanton sub-project logos)
-Each of these cost one critic round. Check them on the PNG before any critic sees it.
+Each of these cost one critic round. Check them on the PNG before any critic sees it. The first two apply to every type; the rest mostly to marks and icons.
+- **Small size, every type:** run `scripts/small_size_sheet.py --type <type>` and look at the sheet at 100 %. If the hero, the key number or the headline is gone at the smallest size, enlarge or simplify it before anything else.
 - **Clipped shadow or stroke:** the SVG `viewBox` needs room for the shadow blur and the stroke half-width; leave about 7 % on every side. A cut-off shadow reads as a broken edge.
-- **16 px and 32 px:** render the mark at both on white, navy and near-black. Fine parts (a thin cable, candles inside a book) turn into a blob; draw a simpler small version rather than shrink the large one.
+- **Marks at 16 px and 32 px:** the `logo` preset renders both on white, light grey and near-black (add the brand's dark with `--bg`). Fine parts (a thin cable, candles inside a book) turn into a blob; draw a simpler small version rather than shrink the large one.
 - **Stock glyphs:** three radio arcs (reads as RSS), two linked rings (glasses, infinity), two stacked squares (the copy icon), two plain overlapping circles (Mastercard), a shield with a rising line (reads as profit, not risk control). Replace them with the job's own object.
 - **Overlap colour:** where two tones cross, mix at most about 30 % of a dark neutral into the hue; 60 % went muddy brown on amber.
 - **Flat planes:** split a shape into two tones along a straight line; a darker copy offset by a few pixels renders as stair steps at small sizes.
