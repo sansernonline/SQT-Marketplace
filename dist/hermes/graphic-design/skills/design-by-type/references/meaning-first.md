@@ -4,6 +4,12 @@ Open before searching references or textures for a logo, icon or key visual. It 
 - "ที่จริงไม่จำเป็นต้องมีคำว่าเรือนก็ได้นะ คือมีความหมายใดความหมายหนึ่ง ก็เพียงพอแล้ว"
 - "เรารู้ว่างานของเราคือเขียนโปรแกรม เราอาจจะไปหาสิ่งแวดล้อมมา อาจจะไปหาเครื่องคอม เม้าส์ หรืออะไรมาตั้งต้นได้นะ"
 
+## 0 · Show the job, and do not copy the parent mark
+
+- **The mark shows what the product does.** Pick an object a viewer would name for the job (a plug into a data stack, candles in a flask, a journal). Feelings alone give pretty abstract shapes the owner sends back. On 2026-12-05 the abstract round of the Quanton sub-project logos drew "ให้ดูสื่อกว่านี้"; the round that showed each job's object drew "Perfect". Check it with the guess-the-job test in `first-look-score.md`.
+- **Sub-brands are free in shape and colour.** Tie a family through a shared colour system, stroke weight and type, not by redrawing the parent symbol in each child. The owner, 2026-12-05: "การ design ไม่จำเป็นต้อง O ก็ได้นะ เหมือน quanton เลือกอิสระเลย ให้สีก็เลือกใช้ได้อิสระเลย". Give each sub-brand its own hue and keep the parent's neutral (navy, black) for text.
+- **Breadth before polish.** For each mark, sketch 3 candidate objects as small flat thumbnails, keep the one a viewer names fastest, and only then apply `polish.md`. Polishing the first idea that came up is what made the first two Quanton rounds miss.
+
 ## 1 · Write the 2–3 feelings the customer must get
 
 Write short words, not a slogan: what the customer should feel when they see the mark. For CodeRuen these are `เร็ว · น่าเชื่อถือ`. If the brief does not say, read the business line (CodeRuen ships every 2 weeks → fast; builds back-office systems → trustworthy) and mark the words you inferred `(เดา)`, then confirm them in the end-of-job question. These words are the `อารมณ์` field of the 7-field `เนื้อหา:` brief (superuser `design-gate/parts/design-method/guide.md` steps 1–4); this file is that method applied to logos, icons and key visuals.

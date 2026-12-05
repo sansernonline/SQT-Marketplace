@@ -18784,7 +18784,7 @@ If you found a colour in step 5 item 2 but there is no `doc-theme` yet, declare 
 
 ## A figure needs a focal point, not flatness
 
-A readable but flat figure (white cards that all look alike, all lines the same thickness) draws the user's "ดีขึ้นแต่ไม่ว้าว" (better but not wow). Ways that pass the beauty gate:
+A readable but flat figure (white cards that all look alike, all lines the same thickness) draws the user's "better, but still not striking". Ways that pass the beauty gate:
 
 | Part | What to do |
 |---|---|
