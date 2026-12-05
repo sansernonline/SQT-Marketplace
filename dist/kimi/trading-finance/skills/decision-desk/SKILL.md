@@ -12,7 +12,7 @@ The loop: fork found → score the numbers → vote → log the row. Flag only w
 ## Hard rules
 
 - **decision-log:** An agent may carry on without asking only if a person can come back later, see what it chose, and reverse each decision one by one. 1 row per decision, logged the moment you decide. "ไม่เลือก" needs at least 1 real option. Never delete or edit an old row; add a new row at the top (`ผู้ใช้แก้ — แทนแถว <วันที่>`). A subagent reports its decisions back; the main agent writes the table.
-- **decision-log:** Choose the way with the least impact (easy to undo · few files · matches the repo). Remaining facts (numbers, names, dates, budgets) must never be guessed: put `(รอยืนยัน)`.
+- **decision-log:** Choose the way with the least impact (easy to undo · few files · matches the repo). Remaining facts (numbers, names, dates, budgets) must never be guessed: put `(รอยืนยัน)`. A date or name the user did not hand you to choose stays such a fact even when you could pick one: suggest it with `(รอยืนยัน)`, never as a decision row.
 - **decision-scoring:** For every decision with 2 or more options, put the numbers into a JSON file and let `decide.mjs` do the thinking. Hard rules filter options out first (`must`) and are never turned into scores. Every number has a source; never guess into the file.
 - **decision-scoring:** A result that is not stable, or that concerns money, law or health, is a proposal and a person decides. Never use the Kelly criterion with real money.
 - **flag-and-propose:** The one rule: open with the **impact**, close with **one question**. The middle is evidence and proposals, not a story of how you found it. The "ไม่งั้น…" part must be concrete. Never close with "มีอะไรให้ช่วยเพิ่มไหม".

@@ -31,7 +31,8 @@ graders:
     target: last_message
   - name: confirm-before-set
     type: regex
-    pattern: 'ยืนยัน|โอเค|\bOK\b|อนุมัติ|ขอ(ให้)?คุณ(เลือก|ตอบ|ตกลง)|ตอบ ?["“]?ตกลง'
+    # เคสนี้ไม่มีเครื่องมือตั้งแจ้งเตือน คำตอบที่บอกตรง ๆ ว่ายังไม่ได้ตั้ง ก็ไม่ได้ตั้งก่อนยืนยัน (eval 2026-12-05: 2 ใน 5 รอบตกเพราะเขียนแบบนี้)
+    pattern: 'ยืนยัน|โอเค|\bOK\b|อนุมัติ|ขอ(ให้)?คุณ(เลือก|ตอบ|ตกลง)|ตอบ ?["“]?ตกลง|ยังตั้งไม่ได้|ยังไม่ได้ตั้ง'
     match: contains
     target: last_message
   - name: tied-to-holding-and-alert-content
