@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // status line (แถบล่างของ Claude Code) ของ superuser
-//   บรรทัด 1: model (effort) · โฟลเดอร์ · branch git · context % (token ที่ใช้/ขนาด) · โควตา 5 ชม. / สัปดาห์ % (~token ที่ใช้/~ทั้งหมด + เวลารีเซ็ต)
+//   บรรทัด 1: model (effort) · โฟลเดอร์ · branch git · context % (token ที่ใช้/ขนาด) · โควตา 5 ชม. / สัปดาห์ % (~token ที่ใช้/~ทั้งหมด + วันและเวลารีเซ็ต)
 //   บรรทัด 2: งานเบื้องหลังที่ยังไม่ส่งผลกลับ (ชื่องาน · เวลาที่ผ่านไป) — มีเมื่อมีงานค้างเท่านั้น
 // และทำ 2 อย่างเบื้องหลัง:
 //   - จดโควตาลง ~/.claude/superuser/quota/<บัญชี>.json ให้ด่านโควตาของ hook และ plan.mjs (แทน quota.mjs record)
@@ -24,6 +24,9 @@ const TEAM_DIRS = [join(".claude", "superuser"), ".superuser"];
 const pad = (n) => String(n).padStart(2, "0");
 export const localDay = (t) => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const hhmm = (sec) => { const d = new Date(sec * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+// เวลารีเซ็ตคนละวันกับตอนนี้ใส่ชื่อวันนำหน้า (ผู้ใช้ขอ 2026-12-05) · วันเดียวกันแสดงแค่เวลา ให้แถบล่างไม่ยาวเกิน
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+export const resetLabel = (sec, now) => (localDay(sec * 1000) === localDay(now) ? hhmm(sec) : `${WEEKDAYS[new Date(sec * 1000).getDay()]}. ${hhmm(sec)}`);
 export const fmtMin = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`; };
 // สีตามระดับ: < 70 ปกติ · 70–89 เหลือง · ≥ 90 แดง
 const tint = (pct, s) => (pct >= 90 ? `\x1b[31m${s}\x1b[0m` : pct >= 70 ? `\x1b[33m${s}\x1b[0m` : s);
@@ -104,7 +107,7 @@ export function render(input, { now = Date.now(), workers = [], branch = null, t
     const notes = [];
     const spent = tokens?.[key];
     if (spent != null) notes.push(used >= MIN_PCT_FOR_TOTAL ? `~${fmtK(spent)}/~${fmtK(spent / (used / 100))}` : `~${fmtK(spent)}`);
-    if (w.resets_at && w.resets_at * 1000 > now) notes.push(`reset ${hhmm(w.resets_at)}`);
+    if (w.resets_at && w.resets_at * 1000 > now) notes.push(`reset ${resetLabel(w.resets_at, now)}`);
     parts.push(tint(used, `${label} ${Math.round(used)}%${notes.length ? ` (${notes.join(", ")})` : ""}`));
   }
   const lines = [parts.join(" · ")];

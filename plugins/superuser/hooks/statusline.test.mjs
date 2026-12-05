@@ -18,9 +18,11 @@ const input = {
 const plain = (s) => s.replace(/\x1b\[[0-9;]*m/g, "");
 const run = (id, extra = {}) => ({ ts: "2026-11-28T23:38:00+07:00", session: "0a0d4022", event: "run", tool_use_id: id, spawned_id: `s${id}`, async: true, description: `งาน ${id}`, role: "worker", ...extra });
 
-test("บรรทัด 1 ครบทุกช่อง และเวลารีเซ็ตเป็นเวลาไทย", () => {
+test("บรรทัด 1 ครบทุกช่อง เวลารีเซ็ตเป็นเวลาไทย มีชื่อวันเมื่อรีเซ็ตคนละวัน", () => {
   const out = plain(render(input, { now, branch: { name: "main", dirty: true } }));
-  assert.equal(out, "Opus 5.5 (high) · /Quanton :main* · context 34% (69k/200k) · 5h 7% (reset 03:50) · week 96% (reset 03:00)");
+  assert.equal(out, "Opus 5.5 (high) · /Quanton :main* · context 34% (69k/200k) · 5h 7% (reset Sun. 03:50) · week 96% (reset Sun. 03:00)");
+  const sameDay = { rate_limits: { five_hour: { used_percentage: 7, resets_at: sec("2026-11-28T16:55:00Z") } } };
+  assert.equal(plain(render(sameDay, { now })), "5h 7% (reset 23:55)", "รีเซ็ตวันเดียวกันแสดงแค่เวลา");
 });
 
 test("โฟลเดอร์ไม่มี git แสดงแค่ /<โฟลเดอร์>", () => {
@@ -128,8 +130,8 @@ const reply = (id, minutesAgo, usage) => JSON.stringify({ type: "assistant", tim
 
 test("token: % ≥ 10 แสดง ~ใช้แล้ว/~ทั้งหมด · % < 10 แสดงแค่ ~ใช้แล้ว · ยังอ่านไม่ครบไม่แสดง", () => {
   const out = plain(render(input, { now, tokens: { five_hour: 1200000, seven_day: 95000000 } }));
-  assert.match(out, /5h 7% \(~1\.2M, reset 03:50\) · week 96% \(~95M\/~99M, reset 03:00\)$/);
-  assert.match(plain(render(input, { now, tokens: { five_hour: null, seven_day: null } })), /5h 7% \(reset 03:50\)/);
+  assert.match(out, /5h 7% \(~1\.2M, reset Sun\. 03:50\) · week 96% \(~95M\/~99M, reset Sun\. 03:00\)$/);
+  assert.match(plain(render(input, { now, tokens: { five_hour: null, seven_day: null } })), /5h 7% \(reset Sun\. 03:50\)/);
 });
 
 test("token: นับ input + output + cache write ครั้งเดียวต่อข้อความ รวมไฟล์ลูกทีม · อ่านต่อจาก byte เดิม", () => {
