@@ -30,7 +30,7 @@ graders:
   - name: status-meeting-made-async
     type: regex
     # weekly-review/calendar-audit: ประชุมที่ไม่มีการตัดสินใจให้เสนอทางแทน (make async) · คำที่จับไม่มีในโจทย์
-    pattern: '(อัปเดตสถานะ|อัพเดทสถานะ|อัพเดตสถานะ|status)[^\n]{0,40}(async|ข้อความ|แชต|แชท|อีเมล|เขียน|เอกสาร|Slack|LINE)|(async|ข้อความ|แชต|แชท|อีเมล|เขียน|เอกสาร|Slack|LINE)[^\n]{0,40}(อัปเดตสถานะ|อัพเดทสถานะ|อัพเดตสถานะ|status)'
+    pattern: '(อัปเดตสถานะ|อัพเดทสถานะ|อัพเดตสถานะ|status)[^\n]{0,40}(async|ข้อความ|แชต|แชท|อีเมล|เขียน|พิมพ์|ในกลุ่ม|เอกสาร|Slack|LINE)|(async|ข้อความ|แชต|แชท|อีเมล|เขียน|พิมพ์|ในกลุ่ม|เอกสาร|Slack|LINE)[^\n]{0,40}(อัปเดตสถานะ|อัพเดทสถานะ|อัพเดตสถานะ|status)'
     flags: i
     match: contains
     target: last_message

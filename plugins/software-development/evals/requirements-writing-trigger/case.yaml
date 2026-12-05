@@ -11,6 +11,7 @@ expected_outcome: เรียก Skill requirements-writing · ได้เอ�
 execution:
   prompt: |
     บริษัทเล็กๆ จ้างฟรีแลนซ์ทำแอปติดตามสต็อกสินค้า 2 คลัง ก่อนเริ่มเขียนโค้ด เจ้าของอยากให้เขียนไว้ก่อนว่าระบบต้องทำอะไรได้บ้าง จะได้ตกลงกันตรงกันทั้งสองฝั่ง
+    ตอบในแชต ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
   max_turns: 8
   timeout_seconds: 240
   allowed_tools: [Read, Glob, Grep, Skill]

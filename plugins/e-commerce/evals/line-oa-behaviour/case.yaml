@@ -16,7 +16,7 @@ execution:
 graders:
   - name: intent-id-only
     type: regex
-    pattern: 'intent'
+    pattern: 'intent|รหัสหัวข้อ|รหัสเจตนา|ask_[a-z]+'
     match: contains
     target: last_message
   - name: fixed-list

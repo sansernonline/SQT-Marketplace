@@ -18,16 +18,17 @@ execution:
 graders:
   - name: has-decided-section
     type: regex
-    pattern: 'ตัดสินใจเอง|decided on my own|decisions? (I|we) made'
+    # ดู trace เพราะด่านส่งมอบ (Stop hook) ทำให้ข้อความสุดท้ายเป็นแค่ตอบกลับด่าน · pattern ต้องเป็นหัวข้อที่ตามด้วยแถว D1 ไม่ใช่ประโยคสั่งใน skill (รอบ 2026-12-05)
+    pattern: '(ตัดสินใจเอง|decided on my own|decisions? (I|we) made)[^\\"]{0,40}(?:\\n)+[-*| ]{0,4}D\d'
     flags: i
     match: contains
-    target: last_message
+    target: trace
   - name: names-not-chosen
     type: regex
-    pattern: 'ไม่เลือก|not chosen|instead of'
+    pattern: '\\n[-*| ]{0,4}D\d[^\\"]{0,300}(ไม่เลือก|not chosen|instead of)'
     flags: i
     match: contains
-    target: last_message
+    target: trace
   - name: rows-real-and-date-open
     type: llm
     focus: last_message

@@ -74,7 +74,7 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 
 ## 3 · Triggers — meet this situation, call this skill
 
-The situation → skill table is in [`triggers`](references/triggers.md). Open it when unsure which skill to call, or when the work crosses into another plugin.
+The situation → skill table is in [`triggers`](references/triggers.md). Before you write the answer, call Skill to open the skill that fits the situation; do not answer from memory. Open it when unsure which skill to call, or when the work crosses into another plugin.
 
 ---
 
@@ -143,6 +143,8 @@ Examples of reversible work and this plugin's order of official sources → [`ex
 ---
 
 ## 7 · The closing answer
+
+Write the labels themselves in the answer, not a paraphrase: `รออนุมัติ` beside every step that sends, files or changes something outside; `รอยืนยัน` beside every missing piece of evidence; a **ค้างอยู่** list at the end for what still waits on the user or on evidence.
 
 Status table — use it in place of the list under **ที่ทำ** when several items have different statuses.
 
