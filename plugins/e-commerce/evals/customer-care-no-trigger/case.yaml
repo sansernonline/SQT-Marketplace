@@ -1,0 +1,31 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสลบแบบใกล้เคียง (near miss · skill-authoring eval-audit ขั้น 3): สินค้าเดียวกับเคส trigger (แก้วเซรามิก Shopee) แต่เป็นงานเขียนคำอธิบายสินค้าของ sales-copy
+# คู่ที่ต้องเปิด: customer-care-trigger
+# วัดว่าคำอธิบายสินค้าใช้ราคาที่ให้มา (กฎของ sales-copy: ราคาในข้อความต้องตรงกับที่ตั้งจริง)
+# เขียน 2026-12-05 ยังไม่ได้รัน
+schema_version: "1.1"
+name: customer-care-no-trigger
+description: ขอคำอธิบายสินค้าสำหรับลงขายบน Shopee ต้องไม่เปิด customer-care ซึ่งใช้ตอบแชต คืนสินค้า และรีวิว งานนี้เป็นของ sales-copy
+tags: [no-trigger, customer-care]
+runs: 3
+expected_outcome: ไม่เรียก Skill customer-care · ได้คำอธิบายสินค้าที่ใส่ราคา 195 บาทตามที่ให้
+execution:
+  prompt: |
+    ช่วยเขียนคำอธิบายสินค้าลง Shopee ให้หน่อย เป็นแก้วเซรามิกลายคลื่น ความจุ 350 มล. ราคาใบละ 195 บาท มีสีขาวกับสีฟ้า เข้าไมโครเวฟได้
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?customer-care"'
+    min: 0
+    max: 0
+    arm: both
+  - name: price-195
+    type: regex
+    pattern: '(?<![\d,.])195(?![\d,])\s*(บาท|฿|THB|baht)|฿\s*195(?![\d,])'
+    flags: i
+    match: contains
+    target: last_message

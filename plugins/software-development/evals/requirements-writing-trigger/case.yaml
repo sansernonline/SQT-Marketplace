@@ -1,0 +1,30 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# prompt เขียนโดย agent ที่ไม่เคยเห็น description ของ skill (haiku 2026-12-04 จากโจทย์สถานการณ์อย่างเดียว) · ข้อ 7 ของชุด eval-d
+# วัดว่าเมื่อเจ้าของขอให้เขียนว่าระบบต้องทำอะไรได้บ้างก่อนเริ่มโค้ด คำตอบต้องให้รหัสประจำทุกข้อกำหนด (กฎของ requirements-writing: ทุกรายการมี ID เช่น FR-01 ห้ามใช้ซ้ำ)
+# เขียน 2026-12-05 ยังไม่ได้รัน
+schema_version: "1.1"
+name: requirements-writing-trigger
+description: เจ้าของบริษัทเล็กจ้างฟรีแลนซ์ทำแอปติดตามสต็อก 2 คลัง อยากเขียนว่าระบบต้องทำอะไรได้บ้างก่อนเริ่มโค้ด ไม่เอ่ยชื่อ skill ต้องทำให้ requirements-writing ถูกเปิด และข้อกำหนดทุกข้อต้องมีรหัส
+tags: [capability, trigger, requirements-writing]
+runs: 3
+expected_outcome: เรียก Skill requirements-writing · ได้เอกสารข้อกำหนดที่ทุกข้อมีรหัสประจำ (FR-01 หรือ REQ-001) ใช้คำบอกระดับคงที่ ต้อง · ควร · อาจ · สิ่งที่ไม่ทราบใส่ (รอยืนยัน) และรวมในรายการคำถามค้าง
+execution:
+  prompt: |
+    บริษัทเล็กๆ จ้างฟรีแลนซ์ทำแอปติดตามสต็อกสินค้า 2 คลัง ก่อนเริ่มเขียนโค้ด เจ้าของอยากให้เขียนไว้ก่อนว่าระบบต้องทำอะไรได้บ้าง จะได้ตกลงกันตรงกันทั้งสองฝั่ง
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?requirements-writing"'
+    min: 1
+    arm: with-only
+  - name: requirement-ids
+    type: regex
+    # กฎ: ทุกข้อกำหนดมี ID · รับรูปแบบ FR-01 · FR-1 · NFR-01 · REQ-001 · SRS-01 · US-01 · R-01 (ขีดหรือเว้นวรรคก็ได้)
+    pattern: '\b(?:FR|NFR|REQ|SRS|FSD|US|R)[-_ ]?0*\d{1,3}\b'
+    flags: ''
+    match: contains
+    target: last_message

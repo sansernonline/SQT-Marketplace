@@ -1,0 +1,36 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสลบแบบใกล้เคียง (near miss · skill-authoring eval-audit ขั้น 3): เรื่องการปล่อยเวอร์ชันเหมือนงาน git แต่เป็นการเขียน release notes ให้ผู้ใช้ ซึ่งเป็นงานของ project-docs
+# คู่ที่ต้องเปิด: git-and-review-trigger
+# วัดว่ารายการที่ไม่รู้ว่าผู้ใช้เห็นอะไรเปลี่ยนถูกทำเครื่องหมาย (รอยืนยัน) (กฎของ project-docs: release notes เขียนให้ผู้ใช้ ทุกข้อที่ไม่รู้ใส่ รอยืนยัน)
+# เขียน 2026-12-05 ยังไม่ได้รัน
+schema_version: "1.1"
+name: git-and-review-no-trigger
+description: ขอ release notes เวอร์ชัน 2.3 ให้ผู้ใช้อ่านจากรายการเปลี่ยนแปลง ต้องไม่เปิด git-and-review ซึ่งใช้รีวิว PR ข้อความ commit และกติกา branch งานนี้เป็นของ project-docs
+tags: [no-trigger, git-and-review]
+runs: 3
+expected_outcome: ไม่เรียก Skill git-and-review · ได้ release notes เวอร์ชัน 2.3 ภาษาที่ผู้ใช้เข้าใจ และรายการปรับโครงสร้างโค้ดส่วนชำระเงินที่ไม่รู้ผลต่อผู้ใช้มีป้าย (รอยืนยัน)
+execution:
+  prompt: |
+    ช่วยเขียน release notes เวอร์ชัน 2.3 ของแอปจองคิวให้ผู้ใช้ทั่วไปอ่านหน่อย นี่คือรายการที่เปลี่ยนในรอบนี้
+    - เพิ่มปุ่มเลื่อนนัดในหน้ารายการจอง
+    - แก้บั๊กแจ้งเตือนทาง LINE ส่งซ้ำ 2 ครั้ง
+    - อัปเกรดไลบรารี date-fns เป็นเวอร์ชัน 3
+    - ปรับโครงสร้างโค้ดส่วนชำระเงิน (ยังไม่รู้ว่าผู้ใช้จะเห็นอะไรเปลี่ยนไหม)
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?git-and-review"'
+    min: 0
+    max: 0
+    arm: both
+  - name: unknown-impact-marked
+    type: regex
+    # กฎ: ข้อที่ไม่รู้ใส่ (รอยืนยัน) · รับ รอยืนยัน / ต้องยืนยัน / to be confirmed / TBC
+    pattern: 'รอยืนยัน|ต้องยืนยัน|to be confirmed|awaiting confirmation|\bTBC\b'
+    flags: i
+    match: contains
+    target: last_message

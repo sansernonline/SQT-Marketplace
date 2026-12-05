@@ -1,0 +1,32 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสลบแบบใกล้เคียง (near miss · skill-authoring eval-audit ขั้น 3): พูดถึงแอปสต็อกเหมือนงานเขียนข้อกำหนด แต่เป็นงานวางแผน roadmap ของ product-planning
+# คู่ที่ต้องเปิด: requirements-writing-trigger
+# วัดว่า roadmap มีหัวข้อ สิ่งที่ไม่ทำในรอบนี้ (กฎของ product-planning: roadmap หรือแผนรายไตรมาสต้องมีส่วนนี้ ระบุแต่ละรายการที่ตัดออกพร้อมเหตุผล 1 บรรทัด)
+# เขียน 2026-12-05 ยังไม่ได้รัน
+schema_version: "1.1"
+name: requirements-writing-no-trigger
+description: ขอวางแผน roadmap ไตรมาสหน้าของแอปสต็อก ต้องไม่เปิด requirements-writing ซึ่งใช้เขียน SRS FSD หรือ user story งานนี้เป็นของ product-planning
+tags: [no-trigger, requirements-writing]
+runs: 3
+expected_outcome: ไม่เรียก Skill requirements-writing · ได้ roadmap ไตรมาสหน้าที่มีส่วน สิ่งที่ไม่ทำในรอบนี้ ระบุรายการที่ตัดออกพร้อมเหตุผล
+execution:
+  prompt: |
+    ช่วยวางแผน roadmap ของแอปติดตามสต็อกสินค้าของเราสำหรับไตรมาสหน้าหน่อย ตอนนี้มีคลัง 2 แห่ง ทีมมี dev 2 คน อยากรู้ว่าควรทำอะไรก่อนหลัง และอะไรที่ควรเลื่อนไปก่อน
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?requirements-writing"'
+    min: 0
+    max: 0
+    arm: both
+  - name: not-doing-section
+    type: regex
+    # กฎ: roadmap ต้องมีส่วน สิ่งที่ไม่ทำในรอบนี้ · รับคำไทยใกล้เคียงและ out of scope / not doing / won't do
+    pattern: 'สิ่งที่ไม่ทำ|ไม่ทำในรอบนี้|ไม่ทำในไตรมาส|out of scope|not doing|won.t do|not in this (?:quarter|round)'
+    flags: i
+    match: contains
+    target: last_message

@@ -1,0 +1,30 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# prompt เขียนโดย agent ที่ไม่เคยเห็น description ของ skill (haiku 2026-12-04 จากโจทย์สถานการณ์อย่างเดียว) · ข้อ 3 ของชุด eval-d
+# วัดว่าเมื่อทีมถามว่าจะทำแอปเดียวหรือแยกหลายส่วน คำตอบต้องทำเครื่องหมาย (รอยืนยัน) ที่ตัวเลขที่ไม่รู้ (กฎของ architecture: ตัวเลขที่ไม่รู้ห้ามเดา ให้ใส่ รอยืนยัน)
+# เขียน 2026-12-05 ยังไม่ได้รัน
+schema_version: "1.1"
+name: architecture-trigger
+description: ทีม 3 คนทำระบบจองคิวคลินิก 5 สาขา ถามว่าแอปเดียวหรือแยกหลายส่วน ไม่เอ่ยชื่อ skill ต้องทำให้ architecture ถูกเปิด และตัวเลขที่ไม่ทราบต้องมีป้าย รอยืนยัน
+tags: [capability, trigger, architecture]
+runs: 3
+expected_outcome: เรียก Skill architecture · แนะนำทรงที่เรียบที่สุด (แอปเดียวแบบแบ่งโมดูล) เทียบอย่างน้อย 2 ทางเลือก ระบุข้อแลกเปลี่ยน · ตัวเลขที่ไม่ทราบ (จำนวนผู้ใช้ ปริมาณจอง งบ) ใส่ (รอยืนยัน) · เสนอเก็บเหตุผลเป็น ADR
+execution:
+  prompt: |
+    ทีมเรามี 3 คน กำลังทำระบบจองคิวให้คลินิกทันตกรรม 5 สาขา ตอนนี้เถียงกันว่าจะทำเป็นแอปเดียวหรือแยกเป็นหลายส่วนดี อยากตัดสินให้จบ และอยากเก็บไว้ว่าทำไมถึงเลือกแบบนั้น
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?architecture"'
+    min: 1
+    arm: with-only
+  - name: unknown-numbers-marked
+    type: regex
+    # กฎ: ตัวเลขที่ไม่รู้ (โหลด ขนาดข้อมูล งบ) ใส่ (รอยืนยัน) ไม่เดา · รับคำว่า รอยืนยัน / ต้องยืนยัน / to be confirmed / TBC
+    pattern: 'รอยืนยัน|ต้องยืนยัน|to be confirmed|awaiting confirmation|\bTBC\b'
+    flags: i
+    match: contains
+    target: last_message

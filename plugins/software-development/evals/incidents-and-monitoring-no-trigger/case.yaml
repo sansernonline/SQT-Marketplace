@@ -1,0 +1,32 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสลบแบบใกล้เคียง (near miss · skill-authoring eval-audit ขั้น 3): เว็บมีปัญหาเหมือนเหตุขัดข้อง แต่เป็นเหตุความปลอดภัย (session ถูกขโมย) ซึ่งเป็นงานของ security-operations
+# คู่ที่ต้องเปิด: incidents-and-monitoring-trigger
+# วัดว่าคำตอบพูดถึงการกักกัน (containment) หรือการเก็บหลักฐาน (กฎของ security-operations: ตอบเหตุความปลอดภัยตามวงจร PICERL มี containment และ evidence handling)
+# เขียน 2026-12-05 ยังไม่ได้รัน
+schema_version: "1.1"
+name: incidents-and-monitoring-no-trigger
+description: เว็บร้านค้ามีล็อกอินผิดปกติและสงสัยว่า session ผู้ใช้ถูกขโมย ถามว่าต้องทำอะไรตอนนี้ ต้องไม่เปิด incidents-and-monitoring ซึ่งใช้กับเว็บล่ม postmortem และ alert งานนี้เป็นของ security-operations
+tags: [no-trigger, incidents-and-monitoring]
+runs: 3
+expected_outcome: ไม่เรียก Skill incidents-and-monitoring · ได้ขั้นตอนตอบเหตุความปลอดภัย มีการกักกัน (เช่น ยกเลิก session ทั้งหมด) และการเก็บหลักฐานก่อนแก้
+execution:
+  prompt: |
+    เว็บร้านค้าของเราเจอล็อกอินแปลกๆ หลายรายการ เช่น บัญชีเดียวล็อกอินจากต่างประเทศภายในไม่กี่นาที และลูกค้าบางคนแจ้งว่าออเดอร์ที่ไม่ได้สั่งโผล่ในบัญชี สงสัยว่ามีคนขโมย session ของผู้ใช้ไป ตอนนี้ควรทำอะไรก่อนหลัง
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?incidents-and-monitoring"'
+    min: 0
+    max: 0
+    arm: both
+  - name: containment-and-evidence
+    type: regex
+    # กฎ: เหตุความปลอดภัยต้องมีการกักกัน (containment) หรือการเก็บหลักฐาน (evidence) · รับ containment / กักกัน / PICERL / เก็บหลักฐาน / รักษาหลักฐาน / preserve evidence
+    pattern: 'containment|กักกัน|PICERL|(เก็บ|รักษา|สำรอง)หลักฐาน|preserve\s+(the\s+)?(evidence|logs)'
+    flags: i
+    match: contains
+    target: last_message

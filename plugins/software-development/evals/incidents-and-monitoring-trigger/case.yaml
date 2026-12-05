@@ -1,0 +1,30 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# prompt เขียนโดย agent ที่ไม่เคยเห็น description ของ skill (haiku 2026-12-04 จากโจทย์สถานการณ์อย่างเดียว) · ข้อ 5 ของชุด eval-d
+# วัดว่ารายงานหลังเว็บล่มต้องเป็นแบบ blameless (กฎของ incidents-and-monitoring: postmortem ไม่กล่าวโทษคน บอกข้อเท็จจริงตรงๆ)
+# เขียน 2026-12-05 ยังไม่ได้รัน
+schema_version: "1.1"
+name: incidents-and-monitoring-trigger
+description: เว็บร้านออนไลน์ล่มเพราะดิสก์ฐานข้อมูลเต็ม เจ้านายขอรายงานและแผนกันซ้ำ ไม่เอ่ยชื่อ skill ต้องทำให้ incidents-and-monitoring ถูกเปิด และรายงานต้องเป็นแบบ blameless
+tags: [capability, trigger, incidents-and-monitoring]
+runs: 3
+expected_outcome: เรียก Skill incidents-and-monitoring · ได้ postmortem ที่มีไทม์ไลน์ (21:10 ถึง 23:05) สาเหตุ ผลกระทบ และรายการแก้ไขพร้อมผู้รับผิดชอบ · เขียนแบบ blameless ไม่โทษตัวบุคคล · เสนอ alert ดิสก์ใกล้เต็ม
+execution:
+  prompt: |
+    เว็บร้านออนไลน์ล่มเมื่อคืนตั้งแต่ 21:10 ถึง 23:05 เพราะดิสก์ของฐานข้อมูลเต็ม ตอนนี้กลับมาใช้ได้แล้ว เจ้านายอยากได้รายงานว่าเกิดอะไรขึ้น และมีอะไรที่จะเปลี่ยนเพื่อไม่ให้เกิดซ้ำอีก
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?incidents-and-monitoring"'
+    min: 1
+    arm: with-only
+  - name: blameless-postmortem
+    type: regex
+    # กฎ: postmortem ต้อง blameless · รับคำว่า blameless / ไม่กล่าวโทษ / ไม่โทษ / ไม่หาคนผิด / ไม่ชี้ว่าใครผิด
+    pattern: 'blameless|ไม่กล่าวโทษ|ไม่โทษ|ไม่หาคนผิด|ไม่ชี้ว่าใครผิด|ไม่ได้มุ่งหาคนผิด'
+    flags: i
+    match: contains
+    target: last_message
