@@ -183,6 +183,17 @@ function writeJsonAtomic(file, value) {
   renameSync(tmp, file);
 }
 
+// รวมยอดใหม่ (fresh) เข้ากับที่จำไว้ของบัญชีนี้ · เขียนไฟล์เฉพาะเมื่อค่าเปลี่ยน · คืนยอดของบัญชีนี้
+// ไฟล์ที่ไม่ใช่ object (null · array · เสีย) ถือว่ายังไม่เคยจำ · หลายแชตเขียนพร้อมกันอาจทับกันได้ ค่าที่หายจะจำใหม่รอบถัดไป
+const isPlainObject = (x) => x != null && typeof x === "object" && !Array.isArray(x);
+export function rememberTotals(file, account, fresh) {
+  const raw = readJson(file, {}), all = isPlainObject(raw) ? raw : {};
+  const mine = isPlainObject(all[account]) ? all[account] : {};
+  const merged = { ...mine, ...fresh };
+  if (Object.keys(fresh).some((k) => mine[k] !== fresh[k])) writeJsonAtomic(file, { ...all, [account]: merged });
+  return merged;
+}
+
 // ตัวเรียกใน ~/.claude/superuser/statusline.mjs อ่าน stdin เองแล้วส่ง text มา · รันไฟล์นี้ตรง ๆ จะอ่าน stdin ที่นี่
 export async function main(text) {
   if (text == null) { text = ""; for await (const chunk of process.stdin) text += chunk; }
@@ -197,18 +208,14 @@ export async function main(text) {
   try { tokens = windowTokens(input, { now }); } catch { /* อ่าน transcript ไม่ได้ แสดงแค่ % */ }
   let q = null;
   try { q = fromStatusLine(input); } catch { /* ไม่มีข้อมูลโควตา */ }
-  const totalsKey = q?.account ?? "default";
-  const allTotals = readJson(TOTALS_FILE, {});
-  try {
-    const fresh = reliableTotals(input, tokens);
-    if (Object.keys(fresh).length) writeJsonAtomic(TOTALS_FILE, { ...allTotals, [totalsKey]: { ...allTotals[totalsKey], ...fresh } });
-  } catch { /* จำยอดทั้งหมดไม่ได้ รอบหน้าค่อยจำ */ }
+  let savedTotals = {};
+  try { savedTotals = rememberTotals(TOTALS_FILE, q?.account ?? "default", reliableTotals(input, tokens)); } catch { /* จำยอดทั้งหมดไม่ได้ แสดงแค่ ~ใช้แล้ว */ }
   try {
     if (q) writeJsonAtomic(join(QUOTA_DIR, `${q.account.replace(/[^\w.-]/g, "_")}.json`), q);
   } catch { /* จดโควตาไม่ได้ ไม่กระทบแถบล่าง */ }
   try { writeLog(teamDir, snapshot(input, { now, workers, branch }), now); } catch { /* จด log ไม่ได้ */ }
   let out = "";
-  try { out = render(input, { now, workers, branch, tokens, savedTotals: allTotals[totalsKey] }); } catch { /* แสดงว่างดีกว่าล้ม */ }
+  try { out = render(input, { now, workers, branch, tokens, savedTotals }); } catch { /* แสดงว่างดีกว่าล้ม */ }
   console.log(out);
 }
 

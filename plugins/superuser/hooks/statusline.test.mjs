@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-const { render, reliableTotals, snapshot, runningWorkers, writeLog, teamDirFor, localDay, LOG_FILE } = await import("./statusline.mjs");
+const { render, reliableTotals, rememberTotals, snapshot, runningWorkers, writeLog, teamDirFor, localDay, LOG_FILE } = await import("./statusline.mjs");
 
 const now = Date.parse("2026-11-28T16:50:00Z");             // 23:50 เวลาไทย
 const sec = (iso) => Date.parse(iso) / 1000;
@@ -139,6 +139,22 @@ test("token: % < 10 ใช้ยอดทั้งหมดที่จำไว
   assert.match(out, /5h 7% \(~1\.4M\/~17\.5M, reset Sun\. 03:50\) · week 96% \(~95M\/~99M, reset/, "week ถึงเกณฑ์ ใช้ค่าสดไม่ใช่ค่าที่จำ");
   assert.deepEqual(reliableTotals(input, { five_hour: 1400000, seven_day: 96000000 }), { seven_day: 100000000 }, "5h 7% ยังไม่จำ");
   assert.deepEqual(reliableTotals({}, { five_hour: 1 }), {});
+});
+
+test("จำยอดทั้งหมด: ไฟล์เป็น null หรือเสียถือว่ายังไม่จำ · แยกตามบัญชี · ค่าเดิมไม่เขียนซ้ำ", () => {
+  const d = mkdtempSync(join(tmpdir(), "sl-totals-")), f = join(d, "window-totals.json");
+  try {
+    for (const bad of ["null", "[1]", "{oops", "\"abc\""]) {
+      writeFileSync(f, bad);
+      assert.deepEqual(rememberTotals(f, "a", {}), {}, `ไฟล์ ${bad}`);
+    }
+    assert.deepEqual(rememberTotals(f, "a", { five_hour: 100 }), { five_hour: 100 });
+    rememberTotals(f, "b", { five_hour: 7 });
+    assert.deepEqual(JSON.parse(readFileSync(f, "utf8")), { a: { five_hour: 100 }, b: { five_hour: 7 } });
+    writeFileSync(f, JSON.stringify({ a: { five_hour: 100 } }) + " ");
+    rememberTotals(f, "a", { five_hour: 100 });
+    assert.ok(readFileSync(f, "utf8").endsWith(" "), "ค่าเท่าเดิม ไม่เขียนไฟล์");
+  } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
 test("token: นับ input + output + cache write ครั้งเดียวต่อข้อความ รวมไฟล์ลูกทีม · อ่านต่อจาก byte เดิม", () => {
