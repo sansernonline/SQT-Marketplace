@@ -363,3 +363,11 @@
 - สิ่งที่น่าสงสัยต่อ (ยังไม่ได้ตรวจ): ตัวรัน eval โหลด plugin จาก path ของ worktree ได้ครบไหม · model ใน eval เห็นรายการ skill หรือเปล่า · คำอธิบายทุกตัวที่สั้นเหลือแค่ "Use when …" พอให้ model เลือกเปิดไหม
 - ถัดไป: รันเคสเดิมกับ plugin ที่ติดตั้งจาก marketplace (`graphic-design@sqt-marketplace`) แทน path ของ worktree แล้วเทียบ ถ้ายังเปิด 0 ให้รันด้วย `--keep-temp` แล้วเปิด trace ดูว่า Skill tool มีในรายการเครื่องมือของ model ไหม
 - ค่าใช้จ่ายส่วนนี้ 1.21 USD
+
+### สาเหตุที่ skill ไม่ถูกเปิด: plugin ไม่ถูกโหลดเลย (2026-12-06)
+
+- **trace ของตัวรัน** (`--keep-temp` แล้วเปิด `out/trace.jsonl` บรรทัดแรก) มี `plugin_errors: graphic-design@inline · dependency-unsatisfied · Dependency "superuser" is not installed` และรายการ plugin มีแค่ plugin ในตัวของ Claude Code · `plugin.json` ของ graphic-design มี `dependencies: superuser ^4.0` แต่ตัวรัน eval โหลดแค่ plugin ตัวที่ทดสอบ แขน WITH จึงไม่มี skill ของ graphic-design เลย ผล 0/30 ข้างบนและผลต่างระหว่างแขนทุกรอบที่รันด้วยตัวรันนี้จึงใช้ไม่ได้
+- **พิสูจน์:** ทำสำเนา plugin ที่ลบ `dependencies` ออก แล้วรัน `claude plugin eval ./graphic-design` (ต้องใส่ path ถ้าใส่แค่ชื่อ ตัวรันจะไปใช้ตัวที่ติดตั้งไว้ในเครื่อง ซึ่งยังมีเงื่อนไขพึ่ง superuser) · `video-editing-trigger` โหลด plugin ขึ้นและเปิด skill 3/3 (เดิม 0/3)
+- **โจทย์แก้โลโก้หลังเจ้าของติ เมื่อโหลด plugin ได้แล้ว:** WITH 0.17 · W/OUT 0.17 · ทั้ง 2 แขนตอบใน 1 turn คือยังไม่เปิด design-by-type กับข้อความแบบ "ยังไม่ต้องวาดจริง บอกมาว่ารอบหน้าจะแก้อะไร" · ลองเพิ่ม "or a next round after feedback" ในคำอธิบาย (เฉพาะในสำเนา) แล้ว turn ขึ้นเป็น 3–5 แต่คะแนน 0/3 ยังไม่ได้ดู trace ว่าเปิด skill ไหน จึงยังไม่ได้แก้คำอธิบายใน PR นี้
+- **ข้อเสนอให้แก้ตัวตั้งค่า eval** (ยังไม่ได้ทำ): ให้รัน graphic-design พร้อม superuser หรือทำ manifest สำหรับ eval ที่ไม่มี `dependencies` · หลังแก้แล้ว ต้องรันผลฐานของทุกเคสใหม่ เพราะผลที่บันทึกไว้จากตัวรันนี้ทั้งหมดเป็นแขน WITH ที่ไม่มี plugin
+- ค่าใช้จ่ายของการหาสาเหตุนี้ 4.83 USD
