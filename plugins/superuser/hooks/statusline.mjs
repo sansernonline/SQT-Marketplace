@@ -96,7 +96,7 @@ export function reliableTotals(input, tokens) {
   const out = {};
   for (const [, key] of WINDOWS) {
     const used = num(input.rate_limits?.[key]?.used_percentage), spent = tokens?.[key];
-    if (used != null && used >= MIN_PCT_FOR_TOTAL && spent != null) out[key] = Math.round(spent / (used / 100));
+    if (used != null && used >= MIN_PCT_FOR_TOTAL && spent > 0) out[key] = Math.round(spent / (used / 100));
   }
   return out;
 }
@@ -193,7 +193,7 @@ const isPlainObject = (x) => x != null && typeof x === "object" && !Array.isArra
 export function rememberTotals(file, account, fresh, now = Date.now()) {
   const raw = readJson(file, {}), all = isPlainObject(raw) ? raw : {};
   const mine = isPlainObject(all[account]) ? all[account] : {};
-  const kept = Object.fromEntries(Object.entries(mine).filter(([, v]) => isPlainObject(v) && num(v.total) > 0 && now - num(v.at) < TOTALS_KEEP_MS));
+  const kept = Object.fromEntries(Object.entries(mine).filter(([, v]) => isPlainObject(v) && num(v.total) > 0 && num(v.at) <= now && now - num(v.at) < TOTALS_KEEP_MS));
   let changed = Object.keys(kept).length !== Object.keys(mine).length;
   for (const [key, total] of Object.entries(fresh)) {
     if (kept[key] && total <= kept[key].total) continue;

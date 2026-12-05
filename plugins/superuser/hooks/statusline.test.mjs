@@ -197,3 +197,12 @@ test("token: อ่านเกินงบต่อรอบ → ยังไ�
     assert.equal(Object.values(second.slots).reduce((a, b) => a + b, 0), 4, "บรรทัดที่ถูกตัดครึ่งข้ามไป บรรทัดถัดไปยังนับ");
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test("จำยอดทั้งหมด: เวลาในอนาคตถือว่าใช้ไม่ได้ · token 0 ไม่นับเป็นยอดทั้งหมด", () => {
+  const d = mkdtempSync(join(tmpdir(), "sl-totals2-")), f = join(d, "window-totals.json"), t0 = Date.parse("2026-12-05T10:00:00Z");
+  try {
+    writeFileSync(f, JSON.stringify({ a: { five_hour: { total: 999, at: 1e18 } } }));
+    assert.deepEqual(rememberTotals(f, "a", {}, t0), {});
+    assert.deepEqual(reliableTotals({ rate_limits: { five_hour: { used_percentage: 40 } } }, { five_hour: 0 }), {});
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
