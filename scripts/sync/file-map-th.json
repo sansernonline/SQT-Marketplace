@@ -356,6 +356,7 @@
     "hooks/lib/rules.mjs": "hook กฎตามเหตุการณ์ ด่านความลับ และตัวตรวจก่อน commit",
     "hooks/lib/selftest.mjs": "ชุดทดสอบตัวเองของ hook",
     "hooks/lib/util.mjs": "ฟังก์ชันกลางของ hook",
+    "hooks/lib/window-tokens.mjs": "นับ token ในรอบโควตา 5 ชั่วโมงและรายสัปดาห์ให้บรรทัดสถานะ",
     "evals/meeting-summary-existing/fixture.sh": "สคริปต์เตรียมเคส eval: คัดลอกโฟลเดอร์ resources ลงโฟลเดอร์ที่รัน (รันเมื่อส่ง --scaffold)",
     "evals/project-bootstrap-readme-behaviour/fixture.sh": "สคริปต์เตรียมเคส eval: คัดลอกโฟลเดอร์ resources ลงโฟลเดอร์ที่รัน (รันเมื่อส่ง --scaffold)",
     "evals/security-audit-behaviour/fixture.sh": "สคริปต์เตรียมเคส eval: คัดลอกโฟลเดอร์ resources ลงโฟลเดอร์ที่รัน (รันเมื่อส่ง --scaffold)",

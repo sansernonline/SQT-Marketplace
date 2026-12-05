@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // status line (แถบล่างของ Claude Code) ของ superuser
-//   บรรทัด 1: model (effort) · โฟลเดอร์ · branch git · context % (token ที่ใช้/ขนาด) · โควตา 5 ชม. / สัปดาห์ % + เวลารีเซ็ต
+//   บรรทัด 1: model (effort) · โฟลเดอร์ · branch git · context % (token ที่ใช้/ขนาด) · โควตา 5 ชม. / สัปดาห์ % (~token ที่ใช้/~ทั้งหมด + เวลารีเซ็ต)
 //   บรรทัด 2: งานเบื้องหลังที่ยังไม่ส่งผลกลับ (ชื่องาน · เวลาที่ผ่านไป) — มีเมื่อมีงานค้างเท่านั้น
 // และทำ 2 อย่างเบื้องหลัง:
 //   - จดโควตาลง ~/.claude/superuser/quota/<บัญชี>.json ให้ด่านโควตาของ hook และ plan.mjs (แทน quota.mjs record)
@@ -13,6 +13,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { moduleOn, readJson } from "./lib/util.mjs";
+import { windowTokens } from "./lib/window-tokens.mjs";
 import { fromStatusLine, QUOTA_DIR } from "../skills/handoff/parts/parallel-split-and-merge/scripts/quota.mjs";
 
 export const LOG_FILE = "statusline.jsonl";
@@ -80,7 +81,10 @@ function gitBranch(cwd) {
 }
 
 // ข้อความ 1–2 บรรทัดของแถบล่าง
-export function render(input, { now = Date.now(), workers = [], branch = null } = {}) {
+// tokens = { five_hour, seven_day } จาก lib/window-tokens.mjs · มีค่าแล้วแสดง ~ใช้แล้ว/~ทั้งหมด (ทั้งหมด = ใช้แล้ว ÷ % สด)
+//   % ต่ำกว่า MIN_PCT_FOR_TOTAL แสดงแค่ ~ใช้แล้ว เพราะหารด้วย % เล็ก ๆ แล้วตัวเลขทั้งหมดแกว่งมาก
+export const MIN_PCT_FOR_TOTAL = 10;
+export function render(input, { now = Date.now(), workers = [], branch = null, tokens = null } = {}) {
   const parts = [];
   const model = input.model?.display_name;
   if (model) parts.push(input.effort?.level ? `${model} (${input.effort.level})` : model);
@@ -93,11 +97,15 @@ export function render(input, { now = Date.now(), workers = [], branch = null } 
     const { used, size } = contextTokens(input);
     parts.push(tint(ctx, `context ${Math.round(ctx)}%${used != null ? ` (${fmtK(used)}/${fmtK(size)})` : ""}`));
   }
-  for (const [label, w] of [["5h", input.rate_limits?.five_hour], ["week", input.rate_limits?.seven_day]]) {
+  for (const [label, key] of [["5h", "five_hour"], ["week", "seven_day"]]) {
+    const w = input.rate_limits?.[key];
     const used = num(w?.used_percentage);
     if (used == null) continue;
-    const reset = w.resets_at && w.resets_at * 1000 > now ? ` (reset ${hhmm(w.resets_at)})` : "";
-    parts.push(tint(used, `${label} ${Math.round(used)}%${reset}`));
+    const notes = [];
+    const spent = tokens?.[key];
+    if (spent != null) notes.push(used >= MIN_PCT_FOR_TOTAL ? `~${fmtK(spent)}/~${fmtK(spent / (used / 100))}` : `~${fmtK(spent)}`);
+    if (w.resets_at && w.resets_at * 1000 > now) notes.push(`reset ${hhmm(w.resets_at)}`);
+    parts.push(tint(used, `${label} ${Math.round(used)}%${notes.length ? ` (${notes.join(", ")})` : ""}`));
   }
   const lines = [parts.join(" · ")];
   if (workers.length) {
@@ -154,9 +162,10 @@ export async function main(text) {
   const now = Date.now();
   const cwd = input.workspace?.current_dir ?? input.cwd ?? null;
   const teamDir = teamDirFor(input.workspace?.project_dir ?? cwd);
-  let workers = [], branch = null;
+  let workers = [], branch = null, tokens = null;
   try { workers = runningWorkers(readRuns(teamDir, now), String(input.session_id ?? "").slice(0, 8), now); } catch { /* อ่าน log ไม่ได้ */ }
   try { branch = gitBranch(cwd); } catch { /* ไม่มี git */ }
+  try { tokens = windowTokens(input, { now }); } catch { /* อ่าน transcript ไม่ได้ แสดงแค่ % */ }
   try {
     const q = fromStatusLine(input);
     if (q) {
@@ -169,7 +178,7 @@ export async function main(text) {
   } catch { /* จดโควตาไม่ได้ ไม่กระทบแถบล่าง */ }
   try { writeLog(teamDir, snapshot(input, { now, workers, branch }), now); } catch { /* จด log ไม่ได้ */ }
   let out = "";
-  try { out = render(input, { now, workers, branch }); } catch { /* แสดงว่างดีกว่าล้ม */ }
+  try { out = render(input, { now, workers, branch, tokens }); } catch { /* แสดงว่างดีกว่าล้ม */ }
   console.log(out);
 }
 
