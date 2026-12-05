@@ -59,6 +59,7 @@ Add these as needed:
 > **soft delete (delete by only setting a flag) has a cost**: every unique constraint must be rethought.
 > `ux_users_email` will block signing up with the same email again, even though the old account was deleted.
 > Fix it with a partial index: `CREATE UNIQUE INDEX ... WHERE deleted_at IS NULL`
+> When a closed or deleted account must be recoverable, use the `deleted_at` flag and write this partial unique index in the CREATE statements, not a plain unique index. If the email must stay reserved until the recovery window ends, say that choice in one line.
 
 ---
 
@@ -1084,6 +1085,8 @@ The **lead** is the one the user talks to, one per project. On large work the le
 ## 6 · Independence — do not stop the work
 
 Do reversible work right away. Do not do irreversible work or work that affects outsiders on your own. The "`รออนุมัติ`" list, commit rules and pre-approved actions → [`approvals`](references/approvals.md).
+
+In a plan or answer, write the exact word `รออนุมัติ` beside every step that is irreversible or reaches outsiders (deploy to production · change or delete in the real database · delete a column or data · commit). Do the reversible steps yourself and do not stop at step 0 to wait. When commit is not yet permitted, put a suggested commit message (`feat:` / `fix:` style) in the reply and do not commit.
 
 ---
 

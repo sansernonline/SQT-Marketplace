@@ -18,6 +18,7 @@ Use when making designs, documents or visuals that people see
 - Someone who did not make the piece must check it by eye (a fresh agent opens the real rendered image) on every job before sending. The maker's own check does not count.
 - Never use a framework default as the brand color (Tailwind indigo-500 `#6366f1` · shadcn/ui default dark gray). Never invent content: missing names, numbers or dates get `(รอยืนยัน · ผู้ใช้: <what to give>)`, and anything the agent will still check gets `(รอยืนยัน · agent: …)`.
 - **Polished-document-style:** for a document people keep to read, follow the gate above even when a brand exists. Labels are words, never emoji. Never nest bullets (use sub-headings or a table). Code blocks always name the language.
+- **Direction lines and guesses:** name the feeling in 2–3 words and mark it `(เดา)` when you inferred it. Under each of the 3 directions write one line `ความหมาย · ตัวสื่อ · สไตล์ · สี · ฟอนต์` (one meaning through one carrier), and say you will test each direction on a real item (cup · sign · bag · phone size) before the owner picks.
 - This skill handles the look; the wording belongs to `human-writing`. Open both for a kept document.
 
 ## Parts

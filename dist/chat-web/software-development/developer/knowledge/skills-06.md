@@ -695,6 +695,7 @@ Add these as needed:
 > **soft delete (delete by only setting a flag) has a cost**: every unique constraint must be rethought.
 > `ux_users_email` will block signing up with the same email again, even though the old account was deleted.
 > Fix it with a partial index: `CREATE UNIQUE INDEX ... WHERE deleted_at IS NULL`
+> When a closed or deleted account must be recoverable, use the `deleted_at` flag and write this partial unique index in the CREATE statements, not a plain unique index. If the email must stay reserved until the recovery window ends, say that choice in one line.
 
 ---
 

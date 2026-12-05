@@ -1433,6 +1433,8 @@ The **lead** is the one the user talks to, one per project. On large work the le
 
 Do reversible work right away. Do not do irreversible work or work that affects outsiders on your own. The "`รออนุมัติ`" list, commit rules and pre-approved actions → [`approvals`](references/approvals.md).
 
+In a plan or answer, write the exact word `รออนุมัติ` beside every step that is irreversible or reaches outsiders (deploy to production · change or delete in the real database · delete a column or data · commit). Do the reversible steps yourself and do not stop at step 0 to wait. When commit is not yet permitted, put a suggested commit message (`feat:` / `fix:` style) in the reply and do not commit.
+
 ---
 
 ## 7 · The closing answer

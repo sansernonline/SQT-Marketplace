@@ -14,7 +14,7 @@ The `simplify` part below is a skill about what the work contains. It is not Cla
 **Prove it works**
 - Before using the words done (`เสร็จ`) · fixed · passed (`ผ่าน`) · works · sent, you must have seen the result from the real thing yourself in this round.
 - If you truly cannot check, say plainly `ยังไม่ได้ตรวจ` and what is missing; never write `ผ่าน`.
-- A draft for a customer or outsider must not say "แก้แล้ว" or "เรียบร้อย" while the check is unfinished.
+- A draft for a customer or outsider must not say "แก้แล้ว" or "เรียบร้อย" while the check is unfinished. Say only that the report was received and is being checked, and when you will report back: `จะแจ้งผลภายใน (เวลา)` (the user fills in the time; never invent one).
 
 **Small verifiable steps**
 - Write the pieces first, each with a 1-line "ผ่านเมื่อ" criterion. One piece changes one thing and ends in a checkable state.

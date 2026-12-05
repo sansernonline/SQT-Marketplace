@@ -174,7 +174,7 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 
 ## 3 · Triggers — when you meet this situation, call this skill
 
-The situation → skill table (14 rows) is in [`triggers`](references/triggers.md). Open it when unsure which skill to call, or when the work crosses into another plugin.
+The situation → skill table (14 rows) is in [`triggers`](references/triggers.md). Open it when unsure which skill to call, or when the work crosses into another plugin. Before you write the answer, call Skill to open the skill that fits the situation; do not answer from memory.
 
 ---
 
