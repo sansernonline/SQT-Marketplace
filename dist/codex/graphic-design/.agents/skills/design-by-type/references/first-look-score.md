@@ -44,7 +44,7 @@ Sources (viewed 2026-12-05): Awwwards scores against its jury bar (awwwards.com/
 
 ## Send rule
 
-- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, the guess-the-job score is 4 or more (average, for a set), and the professional side-by-side has at most 1 no. The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
+- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, the guess-the-job score is 4 or more (for a set: average 4 or more and no piece under 3), and the professional side-by-side has at most 1 no. The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
 - Below that: fix the lowest criterion first, render, score again. After 2 fix rounds still below 7, send with the score and say which criterion is short.
 - Score from the rendered PNG, never from code or the maker's description. The maker never scores their own work; a fresh `design-critic` does.
 

@@ -42,7 +42,7 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 
 4. **Check popularity and fit** on each work page you open, and write it down. See [`references/blend.md`](references/blend.md) section 1 for which number each site shows. Keep 5–8 works that are both popular for their site and close to the project; popularity alone does not qualify a work that misfits the project. Every reference you cite is a link to that work's own page (not a search or tag page), with its number and the date seen. Open it with `WebFetch`. Dribbble and Behance pages come back empty or 403 to it (measured 2026-12-04), so give every direction at least one work from a source that shows a number to `WebFetch` (GraphicRiver · Creative Market · Awwwards, per `blend.md`), and cite a Dribbble or Behance work for its look with `ไม่แสดงยอด`, or with a number a WebSearch snippet showed, labelled as such. Each direction still needs 2–3 such works: when one site gives too few, search the next one rather than send a direction with fewer. Skip the sites `blend.md` marks as view by hand only (Pinterest, Canva).
 
-5. **Blend 2–3 works per direction** with the recipe sheet in [`references/blend.md`](references/blend.md) section 2: one work gives the structure, one gives the signature device or hero treatment, one gives the colour and light mood. Change what makes it ours (hue shift, our content, our type). 3 directions must differ in structure, not only colour.
+5. **Blend 2–3 works per direction** with the recipe sheet in [`references/blend.md`](references/blend.md) section 2: one work gives the structure, one gives the signature device or hero treatment, one gives the colour and light mood. Change what makes it ours (hue shift, our content, our type). The hue shift applies only to colours taken from references; a colour the owner chose or praised (`สีส้มโอเค`) stays at the same hex, with no shade tweak to stand apart from competitors; in the depth version light and shadow come from a white or black overlay, not new tints of it. 3 directions must differ in structure, not only colour.
 
 6. **Build at real size, polish, and look at it.** Lay out with `design-principles` part `design-fundamentals` first (content ladder, grid line, type scale, greyscale before colour) and run its `fundamentals_check.py` on each PNG. Apply the polish pass in [`references/polish.md`](references/polish.md) (depth, overlap, light, shape) and its "Catch before the first critic" list before the first critic, including the small-size sheet from `scripts/small_size_sheet.py --type <type>` for every type. For a logo or icon, also build the **flat design** version of every direction per [`references/flat-design.md`](references/flat-design.md) and show both styles side by side (owner 2026-11-27). Render each direction to PNG, open it, then run the type file's check list and the stiffness check in `design-gate/no-ai-look` (plugin `superuser`) `references/stiffness.md`. Fix and render again until it passes. Then have a fresh `design-critic` give the first-look score and the guess-the-job test in [`references/first-look-score.md`](references/first-look-score.md), from the PNG and the small-size sheet, plus the professional side-by-side in that file. Send only at 7/10 or more with no 0, a guess-the-job score of 4 or more and at most 1 no on the side-by-side; else fix the lowest criterion and score again with the same critic (at most 2 rounds), then one fresh critic scores the final once.
 
@@ -55,9 +55,9 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 - Every direction lists 2–3 references with link, popularity number and date, and what came from each.
 - The 2-line project read exists and the style fits the project, not only the owner's taste.
 - Stiffness check passed; the `ด่านก่อนลงมือ:` line is complete.
-- For a set of marks: the guess-the-job average is 4 or more, and the board PNGs were sent into the chat.
+- For a set of marks: the guess-the-job average is 4 or more **and no piece scores under 3**, and the board PNGs were sent into the chat. One weak piece hides inside a good average; redraw it before sending.
 - The 6 understanding answers and the tell-it-back line exist; every direction has its 4-line rationale and concept pack; the professional side-by-side has at most 1 no.
-- After any owner feedback: the version note (changed · kept · why) sits beside the files.
+- After any owner feedback: the version note (changed · kept · why) sits beside the files, ties each change to the owner's own words, and lists what the owner praised under `คงไว้` with its exact value (hex, font, shape), untouched.
 
 ## References
 - [`references/meaning-first.md`](references/meaning-first.md) — open before searching for a logo, icon or key visual: feelings → idea map from the work environment → one style per direction → what to search
@@ -229,7 +229,7 @@ Each direction takes from 2–3 works, each giving a different job. Fill this be
 โครง (structure / grid):          จาก <ref A> · <what exactly>
 ของเด่น (signature device / hero): จาก <ref B> · <what exactly>
 อารมณ์สีและแสง (colour & light):    จาก <ref C> · <what exactly>
-ที่เปลี่ยนให้เป็นของเรา:            <hue shift from refs and competitors · our content · our type · what we dropped>
+ที่เปลี่ยนให้เป็นของเรา:            <hue shift from refs and competitors (never on a colour the owner chose or praised) · our content · our type · what we dropped>
 ทำไมเข้ากับโปรเจกต์:                <1 line back to the 2-line project read>
 ```
 
@@ -336,7 +336,7 @@ Sources (viewed 2026-12-05): Awwwards scores against its jury bar (awwwards.com/
 
 ## Send rule
 
-- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, the guess-the-job score is 4 or more (average, for a set), and the professional side-by-side has at most 1 no. The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
+- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, the guess-the-job score is 4 or more (for a set: average 4 or more and no piece under 3), and the professional side-by-side has at most 1 no. The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
 - Below that: fix the lowest criterion first, render, score again. After 2 fix rounds still below 7, send with the score and say which criterion is short.
 - Score from the rendered PNG, never from code or the maker's description. The maker never scores their own work; a fresh `design-critic` does.
 
