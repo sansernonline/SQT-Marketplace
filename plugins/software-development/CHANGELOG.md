@@ -6,7 +6,7 @@
 
 - skill: data-analysis ให้รหัส `[F1]` กับตัวเลขที่คำนวณแม้รันสคริปต์ไม่ได้ · database-design ใช้ partial unique index เมื่อบัญชีที่ปิดต้องกู้คืนได้ · project-docs ไม่ทิ้งรายการ release notes ที่ยังไม่รู้ผลต่อผู้ใช้ ให้ติด `(รอยืนยัน)` บรรทัดเดียวกัน · superuser เปิด skill ที่ตรงสถานการณ์ก่อนตอบ และเขียนป้าย `รออนุมัติ` ตรงตัว
 - เคส: qa-docs-no-trigger ขยายตัวตรวจ prove-test-can-fail · spec-to-code-loop-behaviour รับ "ไม่ผ่านก่อน" ในตัวตรวจ test-first-red · requirements-writing-trigger สั่งตอบในแชต เพราะรอบก่อนเขียนไฟล์จนหมดเวลา
-- แถว router ของ product-planning · requirements-writing · project-docs อยู่ใน superuser 4.16.16
+- แถว router ของ product-planning · requirements-writing · project-docs อยู่ใน superuser 4.17.1
 
 ## 4.8.7 — 2026-12-05
 

@@ -32,7 +32,7 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
    | YouTube thumbnail | [`references/thumbnail.md`](references/thumbnail.md) | `campaign-set` |
    | Menu (printed, board, table tent, QR) · price tag · shelf label | [`references/menu-and-price-tag.md`](references/menu-and-price-tag.md) | `print-ready-files` · `line-design` |
 
-2. **Read the project before searching.** For a logo, icon or key visual, first fill the feeling list and idea map in [`references/meaning-first.md`](references/meaning-first.md): 2–3 feelings the customer must get, one meaning per mark, objects from the work environment, one locked style per direction (owner 2026-11-27). The piece shows what the thing does, a family follows the ครอบครัว field of the project's design profile, and you keep the best of 3 thumbnail ideas before polishing (meaning-first section 0, owner 2026-12-05). Write 2 lines: what the project is (industry · audience · what the piece must make people do) and which 1–2 style families fit. Take them from the project's design profile (`## โปรไฟล์ออกแบบ` in `docs/DESIGN.md`) when it exists, and write the profile when it does not (`design-gate/design-references` `content-to-theme.md` section 2b). Look the industry up first, it gives looks and cautions:
+2. **Read the project before searching.** For a logo, icon or key visual, first fill the feeling list and idea map in [`references/meaning-first.md`](references/meaning-first.md): 2–3 feelings the customer must get, one meaning per mark, objects from the work environment, one locked style per direction (owner 2026-11-27). The piece shows what the thing does, a family follows the ครอบครัว field of the project's design profile, and you keep the best of 3 thumbnail ideas before polishing (meaning-first section 0, owner 2026-12-05). Answer the 6 understanding questions and pass the tell-it-back test in `design-gate/design-references` `content-to-theme.md` section 1b before any search, since a wrong reading of the project sends every direction the wrong way. Write 2 lines: what the project is (industry · audience · what the piece must make people do) and which 1–2 style families fit. Take them from the project's design profile (`## โปรไฟล์ออกแบบ` in `docs/DESIGN.md`) when it exists, and write the profile when it does not (`design-gate/design-references` `content-to-theme.md` section 2b). Look the industry up first, it gives looks and cautions:
    ```bash
    python <software-development>/skills/design-system/scripts/design_search.py "<คำของโปรเจกต์>" --domain industry -n 1
    ```
@@ -44,9 +44,9 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 
 5. **Blend 2–3 works per direction** with the recipe sheet in [`references/blend.md`](references/blend.md) section 2: one work gives the structure, one gives the signature device or hero treatment, one gives the colour and light mood. Change what makes it ours (hue shift, our content, our type). 3 directions must differ in structure, not only colour.
 
-6. **Build at real size, polish, and look at it.** Lay out with `design-principles` part `design-fundamentals` first (content ladder, grid line, type scale, greyscale before colour) and run its `fundamentals_check.py` on each PNG. Apply the polish pass in [`references/polish.md`](references/polish.md) (depth, overlap, light, shape) and its "Catch before the first critic" list before the first critic, including the small-size sheet from `scripts/small_size_sheet.py --type <type>` for every type. For a logo or icon, also build the **flat design** version of every direction per [`references/flat-design.md`](references/flat-design.md) and show both styles side by side (owner 2026-11-27). Render each direction to PNG, open it, then run the type file's check list and the stiffness check in `design-gate/no-ai-look` (plugin `superuser`) `references/stiffness.md`. Fix and render again until it passes. Then have a fresh `design-critic` give the first-look score and the guess-the-job test in [`references/first-look-score.md`](references/first-look-score.md), from the PNG and the small-size sheet. Send only at 7/10 or more with no 0 and a guess-the-job score of 4 or more; else fix the lowest criterion and score again with the same critic (at most 2 rounds), then one fresh critic scores the final once.
+6. **Build at real size, polish, and look at it.** Lay out with `design-principles` part `design-fundamentals` first (content ladder, grid line, type scale, greyscale before colour) and run its `fundamentals_check.py` on each PNG. Apply the polish pass in [`references/polish.md`](references/polish.md) (depth, overlap, light, shape) and its "Catch before the first critic" list before the first critic, including the small-size sheet from `scripts/small_size_sheet.py --type <type>` for every type. For a logo or icon, also build the **flat design** version of every direction per [`references/flat-design.md`](references/flat-design.md) and show both styles side by side (owner 2026-11-27). Render each direction to PNG, open it, then run the type file's check list and the stiffness check in `design-gate/no-ai-look` (plugin `superuser`) `references/stiffness.md`. Fix and render again until it passes. Then have a fresh `design-critic` give the first-look score and the guess-the-job test in [`references/first-look-score.md`](references/first-look-score.md), from the PNG and the small-size sheet, plus the professional side-by-side in that file. Send only at 7/10 or more with no 0, a guess-the-job score of 4 or more and at most 1 no on the side-by-side; else fix the lowest criterion and score again with the same critic (at most 2 rounds), then one fresh critic scores the final once.
 
-7. **Send the 3 directions for the owner to pick** (board page or artifact with the PNGs, the reference links, and under each direction all 5 lines of the `blend.md` recipe sheet: the structure, signature and colour lines each name the work they come from, with its link, and `ที่เปลี่ยนให้เป็นของเรา` names the hue you shifted to, since a reference's own colours taken as they are is copying). A direction whose lines name fewer than 2 works is not ready: search for its references before sending, rather than leave it as an idea with no source. Put the 3 directions with these lines and links in the chat answer itself, and send the board PNGs into the chat with `SendUserFile` (display `render`) as well as saving them in the work folder, because the owner picks by eye in the chat (owner asked 2026-12-05); a board file or artifact comes on top of that, never instead, because the owner often reads only the chat. Every link opens one work, never a search, tag or category page. The owner adjusts from there; record the pick and their words per `design-gate/design-references` "Remember the owner's taste".
+7. **Present like a studio** per [`references/presentation.md`](references/presentation.md): open with the brief in 3 lines, give each direction its 4-line rationale (idea · why it answers the brief · trade-off · where it works best) and its concept pack, recommended direction first. **One direction is allowed** when the project's design profile already fixes the look (`ชิ้นที่อนุมัติ` or a `ต้องการ` line that names it) and all 3 reference voters picked references of the same structure; still sketch 3 ideas first (meaning-first section 0) and show the 2 runners-up as small thumbnails with one line each, and note the choice under **ตัดสินใจเอง**. Otherwise **send the 3 directions for the owner to pick** (board page or artifact with the PNGs, the reference links, and under each direction all 5 lines of the `blend.md` recipe sheet: the structure, signature and colour lines each name the work they come from, with its link, and `ที่เปลี่ยนให้เป็นของเรา` names the hue you shifted to, since a reference's own colours taken as they are is copying). A direction whose lines name fewer than 2 works is not ready: search for its references before sending, rather than leave it as an idea with no source. Put the 3 directions with these lines and links in the chat answer itself, and send the board PNGs into the chat with `SendUserFile` (display `render`) as well as saving them in the work folder, because the owner picks by eye in the chat (owner asked 2026-12-05); a board file or artifact comes on top of that, never instead, because the owner often reads only the chat. Every link opens one work, never a search, tag or category page. The owner adjusts from there; record the pick and their words per `design-gate/design-references` "Remember the owner's taste", and turn their words into the next round with `design-gate/design-references` `references/feedback-to-change.md` (freeze what works · 2–3 variants · version note).
 
 **No write or run tools in this session** (no file writing, no shell)? Do not stop to ask for them or for missing details. Still do steps 1–5 (project read, live `WebSearch` and `WebFetch` for references, popularity) and send the plan: 3 directions, each with all 5 recipe lines (step 7), reference links and numbers. Mark unknown dates, times, venues and speakers `(รอยืนยัน)`, say that nothing was built, and offer to build when the tools exist.
 
@@ -56,12 +56,15 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 - The 2-line project read exists and the style fits the project, not only the owner's taste.
 - Stiffness check passed; the `ด่านก่อนลงมือ:` line is complete.
 - For a set of marks: the guess-the-job average is 4 or more, and the board PNGs were sent into the chat.
+- The 6 understanding answers and the tell-it-back line exist; every direction has its 4-line rationale and concept pack; the professional side-by-side has at most 1 no.
+- After any owner feedback: the version note (changed · kept · why) sits beside the files.
 
 ## References
 - [`references/meaning-first.md`](references/meaning-first.md) — open before searching for a logo, icon or key visual: feelings → idea map from the work environment → one style per direction → what to search
 - [`references/flat-design.md`](references/flat-design.md) — open for every logo or icon, and any flat direction: the full-colour flat style built beside the depth one
 - [`references/polish.md`](references/polish.md) — open while building: the depth, overlap, light and shape pass that makes round 1 look finished
-- [`references/first-look-score.md`](references/first-look-score.md) — open before sending: the first-look score, the guess-the-job test and the send rule
+- [`references/first-look-score.md`](references/first-look-score.md) — open before sending: the first-look score, the guess-the-job test, the professional side-by-side and the send rule
+- [`references/presentation.md`](references/presentation.md) — open at step 7: brief in 3 lines, rationale per direction, concept pack per type, when one direction is enough
 - [`references/blend.md`](references/blend.md) — popularity numbers per site and the blend recipe sheet
 - [`references/logo.md`](references/logo.md) · [`references/poster.md`](references/poster.md) · [`references/banner.md`](references/banner.md) · [`references/document-cover.md`](references/document-cover.md) · [`references/slides.md`](references/slides.md) — rules, sites and checks per type
 - [`references/sources.md`](references/sources.md) — sources and check dates
@@ -320,9 +323,20 @@ Score each piece 1–5 (1 = cannot tell). Send only at an average of 4 or more, 
 
 Why: on 2026-12-05 the Quanton sub-project logos went through 3 rounds. The abstract round (Bauhaus shapes, overlapping circles) scored 7/10 above, yet the owner asked for marks that "สื่อกว่านี้" (say more). The next round showed each job's own object (a plug into a data stack, candles in a flask, a shield with a check over a candle, a trade journal) and averaged 4.0 on this test; the owner called it perfect. A high score above with a low guess-the-job score means a pretty mark the owner will send back.
 
+## Hold it next to professional work (every type)
+
+A score on its own drifts high, because the critic compares the piece with nothing. Put it beside the bar instead:
+
+1. Take 2 pieces of the same type from this round's reference board that a professional studio made and that carry a popularity or award signal (Awwwards · D&AD · Behance featured · a top-liked Dribbble shot · a known brand). Use the screenshots already on the board; they stay in `_to_delete/` and never go into the work.
+2. Run `scripts/small_size_sheet.py --type <type> <ours.png> <pro1.png> <pro2.png>` so all three sit at the same sizes on the same backgrounds.
+3. The critic, without being told which one is ours until after, answers per first-look criterion: would ours sit in this set without standing out as weaker? Yes or no, and for each no, the pixel area and what the pro pieces do there.
+4. Two or more no answers → fix those criteria before sending. Note the pro pieces with links on the board, so the owner sees the bar too.
+
+Sources (viewed 2026-12-05): Awwwards scores against its jury bar (awwwards.com/about-evaluation) · D&AD judges against the best work of the year. Comparing a piece with the bar, not with itself, is the same reason this file keeps one critic and shows old and new side by side.
+
 ## Send rule
 
-- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, and the guess-the-job score is 4 or more (average, for a set). The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
+- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, the guess-the-job score is 4 or more (average, for a set), and the professional side-by-side has at most 1 no. The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
 - Below that: fix the lowest criterion first, render, score again. After 2 fix rounds still below 7, send with the score and say which criterion is short.
 - Score from the rendered PNG, never from code or the maker's description. The maker never scores their own work; a fresh `design-critic` does.
 
@@ -415,6 +429,22 @@ The owner rejected agent-drawn SVG icons (2026-10-26) and called past logos "AI-
 11. Make two versions of the mark: a **rich** one with light, shadow and dimensional shape for the hero use (app icon, sheet, signage), and a **flat** one-colour version for 16–32 px and print. The owner rejected a flat mark as stiff on 2026-11-19 ("ขอปรับให้มีลูกเล่นมากกว่านี้หน่อย แสงเงา รูปร่าง"). Depth follows `design-gate/design-references` `references/depth-and-light.md`: one light source, at most 3 layers. Since 2026-11-27 every direction also gets a full-colour **flat design** version, shown beside the rich one, and the owner picks the style ("อยากให้มีการใช้ style flat design ด้วย"). Its rules are in [`flat-design.md`](flat-design.md).
 12. Avoid the generic AI marks: letter in a rounded square, gradient blob, swoosh, circuit, infinity (`design-gate/no-ai-look` section 2, Logos).
 
+## Logo family (responsive levels)
+
+A logo is a small system, not one file. Build the levels below from the same parts, and simplify the drawing at each step down rather than only shrinking it: thin lines thicken, small details drop, inner counters open.
+
+| Level | What it is | Typical place |
+|---|---|---|
+| Full | mark + name + tagline | cover, signage, first slide |
+| Primary | mark + name, horizontal | web header, letterhead, email |
+| Stacked | mark above name | square posts, packaging, profile cards |
+| Mark | the symbol alone, simplified | app icon, avatar, stamp |
+| Favicon | the mark redrawn for 16–32 px | browser tab, notification |
+
+Build only the levels the profile's ที่ใช้งานหลัก needs, and say which were skipped. Each level gets its clear space (a small mark needs more room, since it lives on silhouette) and a minimum size. Show the family on one sheet in the presentation pack (`presentation.md` section 3).
+
+Sources (viewed 2026-12-05): a responsive system usually has Full · Primary · Compact · Icon levels (Relevant Audience, "What Is a Responsive Logo?") · each smaller version reduces detail to stay legible (Viget, "Responsive Logos, Part 1") · a symbol-only mark may need more clear space than the full lockup (Cursa, "Logo Families and Responsive Identity Rules").
+
 ## Stiff or AI-looking in the first drafts (2026-11-19) and the fix
 
 - A loop on the P's foot read as a key or a music note → used the real Thai ป glyph instead.
@@ -430,6 +460,7 @@ The owner rejected agent-drawn SVG icons (2026-10-26) and called past logos "AI-
 - [ ] Rich version (light, shadow, shape) and one-colour flat version both work
 - [ ] Flat design version per `flat-design.md` (3–4 solid tones, crisp planes, same silhouette) on the board beside the rich one
 - [ ] Thai and Latin lockups
+- [ ] Logo family levels the profile needs (Primary · Stacked · Mark · Favicon), each simplified for its size, with clear space and minimum size
 - [ ] Mark means something from the product's world
 - [ ] Sheet shows a real use, not an empty frame
 
@@ -446,7 +477,7 @@ Open before searching references or textures for a logo, icon or key visual. It 
 
 - **The piece shows what the thing does.** For a mark, pick an object a viewer would name for the job; for a poster, banner, thumbnail or cover, the hero shows the event, offer or topic itself rather than a mood picture (a plug into a data stack, candles in a flask, a journal). Feelings alone give pretty abstract shapes the owner sends back. On 2026-12-05 the abstract round of the Quanton sub-project logos drew "ให้ดูสื่อกว่านี้"; the round that showed each job's object drew "Perfect". Check it with the guess-the-job test in `first-look-score.md`.
 - **Families follow the project's own rule.** How a sub-brand, product line or series relates to the parent differs per project, so read the ครอบครัว field of the project's design profile (`## โปรไฟล์ออกแบบ` in `docs/DESIGN.md`, `design-gate/design-references` `content-to-theme.md` section 2b) first. With no rule there, tie the family through a shared system (colour logic, stroke weight, type, corner radius) rather than redrawing the parent symbol in each child, since a copied symbol gives children that differ only in colour. Example of a project rule: the Quanton owner let every sub-brand pick its own shape and hue (2026-12-05).
-- **Breadth before polish.** For each mark, sketch 3 candidate objects as small flat thumbnails, keep the one a viewer names fastest, and only then apply `polish.md`. Polishing the first idea that came up is what made the first two Quanton rounds miss.
+- **Breadth before polish.** For each mark, write a word list of 20 or more words around the one thing to own (`content-to-theme.md` section 1b), then sketch 12 or more small flat thumbnails spread over at least 3 different objects or structures, at postage-stamp size, without judging them. Keep the 3 a viewer names fastest, and only then apply `polish.md`. Polishing the first idea that came up is what made the first two Quanton rounds miss. Designers commonly turn out 20–30 rough thumbnails and work from a word web or mind map before the computer (Creative Bloq, "9 exercises to do before you start designing a logo" · Milanote logo brainstorm guide · Logo Geek on idea generation; viewed 2026-12-05); this matches `design-gate/design-references` `ref-to-design.md` step (b).
 
 ## 1 · Write the 2–3 feelings the customer must get
 
@@ -668,6 +699,54 @@ Print specs (bleed, CMYK, resolution) live in `print-ready-files`. This file add
 - [ ] Headline asymmetric, readable across a room
 - [ ] Thai phrases unbroken; contrast measured on photos
 - [ ] Print specs per `print-ready-files` before it goes to a print shop
+
+
+## reference: presentation.md
+
+# Present like a studio · design-by-type
+
+Open at step 7, before the board goes to the owner. A board of pretty pictures leaves the owner to judge colours and shapes; a professional presentation shows why each direction answers the brief, so the owner judges the idea. The recipe lines of `blend.md` say where a direction came from; this file adds why it works and what it looks like in use.
+
+Sources (viewed 2026-12-05): add a design-rationale slide at the start (Clay, "How to present a logo") · each concept carries the mark, size reductions, a one-colour version, an icon treatment, a type pairing, one application in context and a summary (Studio Function, Logo Design Guide 4 of 5) · present only the best few, one at a time, and explain the rationale behind each (DesignRush).
+
+## 1 · Open with the brief, in 3 lines
+
+Before any picture: what the project is and who it is for (from the profile's โปรเจกต์ and คนดู) · the one problem this piece solves · what the owner asked for in their own words (ต้องการ). The owner should nod before seeing a single direction; if a line is guessed, it carries `(เดา)`.
+
+## 2 · Rationale per direction (4 lines, plain words, no design jargon)
+
+```
+แนว <n> · <name>
+- ไอเดีย: <one sentence: what the piece shows and why that object or structure>
+- ตอบโจทย์เพราะ: <links the idea to the brief's ความหมาย and the profile, 1 line>
+- ข้อแลก: <what this direction gives up, e.g. less playful, harder at 16 px>
+- ใช้ดีที่สุดกับ: <where it shines among the profile's ที่ใช้งานหลัก>
+```
+
+Keep the `blend.md` recipe lines under it (structure · signature · colour · what made it ours). A direction whose ตอบโจทย์เพราะ line only repeats the mood words is not ready: the idea has not been found yet.
+
+## 3 · The concept pack per type
+
+| Type | Every direction shows |
+|---|---|
+| Logo · icon · sub-brand | the mark large · the size sheet (`small_size_sheet.py --type logo`) · one-colour and reversed · the family levels of `logo.md` "Logo family" · Thai and Latin type pairing · 2 applications in the profile's real places |
+| Poster · flyer | full piece at real size · in place (wall, phone feed) · the size sheet · the headline read at viewing distance |
+| Banner · social post · ad | every size of the campaign set · in the feed next to 2 real competitor posts · the size sheet |
+| YouTube thumbnail | at 168 px in a real results page next to 4 other videos · the title it pairs with |
+| Document cover · slides | the cover in a file list and printed · 2 inside pages so the system shows |
+| Menu · price tag | on the counter or table at real distance · one price line at the smallest size |
+
+Applications use real photos or real screens (`design-gate/design-method` step 10), never an empty rounded frame.
+
+## 4 · Order and pick
+
+- Lead with the recommended direction, fully shown with its pack; the others follow at the same level of finish. The recommendation and its `D<n>` go under **ตัดสินใจเอง**.
+- Show only directions that passed the eye gate and the first-look score; a weaker one is cut, not shown as filler.
+- When one direction is allowed (step 7 of `SKILL.md`), show it with its pack and put the 2 runners-up from the sketch round as small thumbnails, one line each on why they lost.
+
+## 5 · Close
+
+End with the version note of `design-gate/design-references` `references/feedback-to-change.md` step 5 for any round after the first, and the files delivered. No closing question; the owner switches by `D<n>`.
 
 
 ## reference: slides.md

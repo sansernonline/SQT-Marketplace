@@ -6,7 +6,7 @@
 
 - skill superuser เปิด skill ที่ตรงสถานการณ์ก่อนตอบ และเขียนป้าย `รออนุมัติ` · `รอยืนยัน` · **ค้างอยู่** ตรงตัว
 - เคส line-oa-behaviour และ shop-principles-behaviour ขยายตัวตรวจให้รับคำตอบที่ถูกแต่ใช้คำอื่น
-- แถว router ของ customer-care และ shop-principles อยู่ใน superuser 4.16.16
+- แถว router ของ customer-care และ shop-principles อยู่ใน superuser 4.17.1
 
 ## 2.4.7 — 2026-12-05
 

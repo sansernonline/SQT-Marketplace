@@ -6,7 +6,7 @@
 
 - skill superuser เปิด skill ที่ตรงสถานการณ์ก่อนตอบ
 - เคส meeting-no-trigger ขยายตัวตรวจ status-meeting-made-async
-- แถว router ของ course-builder · meeting · travel-prep อยู่ใน superuser 4.16.16
+- แถว router ของ course-builder · meeting · travel-prep อยู่ใน superuser 4.17.1
 
 ## 0.35.9 — 2026-12-05
 
