@@ -87,7 +87,7 @@ function gitBranch(cwd) {
 // ข้อความ 1–2 บรรทัดของแถบล่าง
 // tokens = { five_hour, seven_day } จาก lib/window-tokens.mjs · มีค่าแล้วแสดง ~ใช้แล้ว/~ทั้งหมด (ทั้งหมด = ใช้แล้ว ÷ % สด)
 //   % ต่ำกว่า MIN_PCT_FOR_TOTAL ไม่หารเอง เพราะ % มาเป็นจำนวนเต็ม หารด้วย % เล็ก ๆ แล้วตัวเลขทั้งหมดแกว่งมาก
-//   ใช้ยอดทั้งหมดที่จำไว้จากครั้งล่าสุดที่ % ถึงเกณฑ์แทน (savedTotals) · ยังไม่เคยจำ แสดงแค่ ~ใช้แล้ว
+//   ยอดทั้งหมดที่แสดง = ค่าที่สูงกว่าระหว่างผลหารสดกับยอดสูงสุดที่จำไว้ (savedTotals · ดู rememberTotals) · ยังไม่เคยจำ แสดงแค่ ~ใช้แล้ว
 export const MIN_PCT_FOR_TOTAL = 10;
 const WINDOWS = [["5h", "five_hour"], ["week", "seven_day"]];
 
@@ -120,7 +120,7 @@ export function render(input, { now = Date.now(), workers = [], branch = null, t
     const used = num(w?.used_percentage);
     if (used == null) continue;
     const notes = [];
-    const spent = tokens?.[key], total = fresh[key] ?? num(savedTotals?.[key]);
+    const spent = tokens?.[key], total = Math.max(fresh[key] ?? 0, num(savedTotals?.[key]) ?? 0) || null;
     if (spent != null) notes.push(total ? `~${fmtK(spent)}/~${fmtK(total)}` : `~${fmtK(spent)}`);
     if (w.resets_at && w.resets_at * 1000 > now) notes.push(`reset ${resetLabel(w.resets_at, now)}`);
     usage.push(tint(used, `${label} ${Math.round(used)}%${notes.length ? ` (${notes.join(", ")})` : ""}`));
@@ -183,15 +183,25 @@ function writeJsonAtomic(file, value) {
   renameSync(tmp, file);
 }
 
-// รวมยอดใหม่ (fresh) เข้ากับที่จำไว้ของบัญชีนี้ · เขียนไฟล์เฉพาะเมื่อค่าเปลี่ยน · คืนยอดของบัญชีนี้
-// ไฟล์ที่ไม่ใช่ object (null · array · เสีย) ถือว่ายังไม่เคยจำ · หลายแชตเขียนพร้อมกันอาจทับกันได้ ค่าที่หายจะจำใหม่รอบถัดไป
+// จำยอดทั้งหมดที่ "สูงสุด" ของบัญชีนี้ไว้ TOTALS_KEEP_MS · คืน { five_hour, seven_day } เป็นตัวเลข
+// ใช้ค่าสูงสุด ไม่ใช่ค่าล่าสุด: token ที่นับได้มาจากแชตบนเครื่องนี้เท่านั้น งานที่ใช้โควตาเดียวกันแต่นับไม่ได้ (eval ที่รันใน
+// โฟลเดอร์ชั่วคราว · เครื่องอื่น · claude.ai) ทำให้ % ขึ้นแต่ token ไม่ขึ้น ผลหารจึงต่ำกว่าจริงได้อย่างเดียว (เจอ 2026-12-05:
+// eval ดัน 5 ชม. จาก 10% เป็น 40% ยอดทั้งหมดตกจาก ~14.6M เหลือ ~4.1M) · หมดอายุ 7 วัน ให้ตามทันเมื่อแผนเปลี่ยน
+// ไฟล์ที่ไม่ใช่ object (null · array · เสีย) หรือรูปแบบเก่า (ตัวเลขล้วน) ถือว่ายังไม่เคยจำ · หลายแชตเขียนพร้อมกันอาจทับกันได้ ค่าที่หายจะจำใหม่รอบถัดไป
+export const TOTALS_KEEP_MS = 7 * 86400000;
 const isPlainObject = (x) => x != null && typeof x === "object" && !Array.isArray(x);
-export function rememberTotals(file, account, fresh) {
+export function rememberTotals(file, account, fresh, now = Date.now()) {
   const raw = readJson(file, {}), all = isPlainObject(raw) ? raw : {};
   const mine = isPlainObject(all[account]) ? all[account] : {};
-  const merged = { ...mine, ...fresh };
-  if (Object.keys(fresh).some((k) => mine[k] !== fresh[k])) writeJsonAtomic(file, { ...all, [account]: merged });
-  return merged;
+  const kept = Object.fromEntries(Object.entries(mine).filter(([, v]) => isPlainObject(v) && num(v.total) > 0 && now - num(v.at) < TOTALS_KEEP_MS));
+  let changed = Object.keys(kept).length !== Object.keys(mine).length;
+  for (const [key, total] of Object.entries(fresh)) {
+    if (kept[key] && total <= kept[key].total) continue;
+    kept[key] = { total, at: now };
+    changed = true;
+  }
+  if (changed) writeJsonAtomic(file, { ...all, [account]: kept });
+  return Object.fromEntries(Object.entries(kept).map(([key, v]) => [key, v.total]));
 }
 
 // ตัวเรียกใน ~/.claude/superuser/statusline.mjs อ่าน stdin เองแล้วส่ง text มา · รันไฟล์นี้ตรง ๆ จะอ่าน stdin ที่นี่

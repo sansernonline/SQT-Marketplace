@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-const { render, reliableTotals, rememberTotals, snapshot, runningWorkers, writeLog, teamDirFor, localDay, LOG_FILE } = await import("./statusline.mjs");
+const { render, reliableTotals, rememberTotals, TOTALS_KEEP_MS, snapshot, runningWorkers, writeLog, teamDirFor, localDay, LOG_FILE } = await import("./statusline.mjs");
 
 const now = Date.parse("2026-11-28T16:50:00Z");             // 23:50 เวลาไทย
 const sec = (iso) => Date.parse(iso) / 1000;
@@ -148,13 +148,25 @@ test("จำยอดทั้งหมด: ไฟล์เป็น null หร
       writeFileSync(f, bad);
       assert.deepEqual(rememberTotals(f, "a", {}), {}, `ไฟล์ ${bad}`);
     }
-    assert.deepEqual(rememberTotals(f, "a", { five_hour: 100 }), { five_hour: 100 });
-    rememberTotals(f, "b", { five_hour: 7 });
-    assert.deepEqual(JSON.parse(readFileSync(f, "utf8")), { a: { five_hour: 100 }, b: { five_hour: 7 } });
-    writeFileSync(f, JSON.stringify({ a: { five_hour: 100 } }) + " ");
-    rememberTotals(f, "a", { five_hour: 100 });
-    assert.ok(readFileSync(f, "utf8").endsWith(" "), "ค่าเท่าเดิม ไม่เขียนไฟล์");
+    const t0 = Date.parse("2026-12-05T10:00:00Z");
+    assert.deepEqual(rememberTotals(f, "a", { five_hour: 100 }, t0), { five_hour: 100 });
+    rememberTotals(f, "b", { five_hour: 7 }, t0);
+    assert.deepEqual(JSON.parse(readFileSync(f, "utf8")), { a: { five_hour: { total: 100, at: t0 } }, b: { five_hour: { total: 7, at: t0 } } });
+    assert.deepEqual(rememberTotals(f, "a", { five_hour: 40 }, t0 + 1000), { five_hour: 100 }, "ค่าต่ำกว่า (นับ token ไม่ครบ) ไม่ทับค่าสูงสุด");
+    assert.deepEqual(rememberTotals(f, "a", { five_hour: 120 }, t0 + 2000), { five_hour: 120 }, "ค่าสูงกว่า ทับ");
+    assert.deepEqual(rememberTotals(f, "a", { five_hour: 50 }, t0 + 2000 + TOTALS_KEEP_MS), { five_hour: 50 }, "เกิน 7 วัน เริ่มจำใหม่");
+    writeFileSync(f, JSON.stringify({ a: { five_hour: 100 } }));
+    assert.deepEqual(rememberTotals(f, "a", {}, t0), {}, "รูปแบบเก่า (ตัวเลขล้วน) ถือว่ายังไม่จำ");
+    writeFileSync(f, JSON.stringify({ a: { five_hour: { total: 100, at: t0 } } }) + " ");
+    rememberTotals(f, "a", { five_hour: 90 }, t0 + 1000);
+    assert.ok(readFileSync(f, "utf8").endsWith(" "), "ไม่มีค่าใหม่ที่สูงกว่า ไม่เขียนไฟล์");
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("token: ผลหารสดต่ำกว่ายอดสูงสุดที่จำไว้ แสดงยอดที่จำไว้", () => {
+  const busy = { ...input, rate_limits: { five_hour: { used_percentage: 40 } } };
+  assert.match(plain(render(busy, { now, tokens: { five_hour: 1600000 }, savedTotals: { five_hour: 14600000 } })), /5h 40% \(~1\.6M\/~14\.6M\)/);
+  assert.match(plain(render(busy, { now, tokens: { five_hour: 8000000 }, savedTotals: { five_hour: 14600000 } })), /5h 40% \(~8M\/~20M\)/, "ผลหารสดสูงกว่า ใช้ผลหารสด");
 });
 
 test("token: นับ input + output + cache write ครั้งเดียวต่อข้อความ รวมไฟล์ลูกทีม · อ่านต่อจาก byte เดิม", () => {
