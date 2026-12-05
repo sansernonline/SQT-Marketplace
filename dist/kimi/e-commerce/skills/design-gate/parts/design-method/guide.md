@@ -86,7 +86,7 @@ Read `~/.claude/superuser-style.md` (preferred styles + choice log) and the proj
 ### 10 · Show it in real use, then a fresh critic
 - **Real use:** put the piece where it will live, using real photos or real playback (a sign on a wall, a mug, a phone screen, a printed page, the voice over the actual video, a jingle on a phone speaker). A piece that only looks good on a blank canvas is not done. A piece in a set is also shown next to the passed pieces, and must read as the same family.
 - **Fresh critic:** a fresh critic who did not make it checks the real render or recording. Calibrate the critic against the owner's past scores, because critics run 1–2 points high. Send old and new in one call and ask which is better on each criterion.
-- **Target:** 8 on the owner's scale (7 with no 0 is the floor for sending, per graphic-design `wow-score.md`). Stop after 2–3 fix rounds and send with the honest score and what is still short.
+- **Target:** 8 on the owner's scale (7 with no 0 is the floor for sending, per graphic-design `first-look-score.md`). Stop after 2–3 fix rounds and send with the honest score and what is still short.
 
 ### 11 · Present, record, hand off
 - **Present:** one board or page with every direction, its meaning line, references with links, the critic score, and open items marked `(รอยืนยัน)`. The pick is made by vote and marked on the page with its `D<n>` under **ตัดสินใจเอง**, no question; the owner can switch by number.

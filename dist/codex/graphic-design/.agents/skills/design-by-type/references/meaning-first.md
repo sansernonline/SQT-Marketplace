@@ -4,6 +4,12 @@ Open before searching references or textures for a logo, icon or key visual. It 
 - "ที่จริงไม่จำเป็นต้องมีคำว่าเรือนก็ได้นะ คือมีความหมายใดความหมายหนึ่ง ก็เพียงพอแล้ว"
 - "เรารู้ว่างานของเราคือเขียนโปรแกรม เราอาจจะไปหาสิ่งแวดล้อมมา อาจจะไปหาเครื่องคอม เม้าส์ หรืออะไรมาตั้งต้นได้นะ"
 
+## 0 · Show the job, and do not copy the parent mark
+
+- **The piece shows what the thing does.** For a mark, pick an object a viewer would name for the job; for a poster, banner, thumbnail or cover, the hero shows the event, offer or topic itself rather than a mood picture (a plug into a data stack, candles in a flask, a journal). Feelings alone give pretty abstract shapes the owner sends back. On 2026-12-05 the abstract round of the Quanton sub-project logos drew "ให้ดูสื่อกว่านี้"; the round that showed each job's object drew "Perfect". Check it with the guess-the-job test in `first-look-score.md`.
+- **Families follow the project's own rule.** How a sub-brand, product line or series relates to the parent differs per project, so read the ครอบครัว field of the project's design profile (`## โปรไฟล์ออกแบบ` in `docs/DESIGN.md`, `design-gate/design-references` `content-to-theme.md` section 2b) first. With no rule there, tie the family through a shared system (colour logic, stroke weight, type, corner radius) rather than redrawing the parent symbol in each child, since a copied symbol gives children that differ only in colour. Example of a project rule: the Quanton owner let every sub-brand pick its own shape and hue (2026-12-05).
+- **Breadth before polish.** For each mark, sketch 3 candidate objects as small flat thumbnails, keep the one a viewer names fastest, and only then apply `polish.md`. Polishing the first idea that came up is what made the first two Quanton rounds miss.
+
 ## 1 · Write the 2–3 feelings the customer must get
 
 Write short words, not a slogan: what the customer should feel when they see the mark. For CodeRuen these are `เร็ว · น่าเชื่อถือ`. If the brief does not say, read the business line (CodeRuen ships every 2 weeks → fast; builds back-office systems → trustworthy) and mark the words you inferred `(เดา)`, then confirm them in the end-of-job question. These words are the `อารมณ์` field of the 7-field `เนื้อหา:` brief (superuser `design-gate/parts/design-method/guide.md` steps 1–4); this file is that method applied to logos, icons and key visuals.

@@ -24,7 +24,7 @@ Flat design is not the one-colour version. The one-colour version (logo rule 11)
 
 ## Scoring
 
-Score with `wow-score.md`. Criterion 4 measures how well the flatness is controlled: 2 = planes and offsets agree with one implied light and every edge is crisp, 1 = flat but planes are random, 0 = it looks unfinished. A flat version can beat the depth one. In the CodeRuen round the critic placed the Thai-roof flat version at 7–8, above its depth version.
+Score with `first-look-score.md`. Criterion 4 measures how well the flatness is controlled: 2 = planes and offsets agree with one implied light and every edge is crisp, 1 = flat but planes are random, 0 = it looks unfinished. A flat version can beat the depth one. In the CodeRuen round the critic placed the Thai-roof flat version at 7–8, above its depth version.
 
 ## Do not
 

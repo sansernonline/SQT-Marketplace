@@ -8,7 +8,7 @@ description: Use when a task produces a screen or mockup for web, phone or Windo
 > **Pre-start gate `ด่านก่อนลงมือ` (every time):** read the owner's theme → search live for reference designs → 3 genuinely different directions → check `design-gate/no-ai-look` before sending. Follow the section "ด่านก่อนลงมือ" of `design-gate/design-references` (plugin `superuser`) even when a brand exists (the brand fixes color and font; the search finds the structure of this piece). Close the work with the line `ด่านก่อนลงมือ:`
 
 > **One rule:** a good-looking screen comes from **consistency**, not pretty colors: one spacing scale, one font-size scale, one most-important thing per page.
-> Consistency alone gives "not wrong", not "wow": a mockup someone will approve needs a visual direction (section 0.1) and must pass the beauty gate `ด่านสวย` (section 9).
+> Consistency alone gives "not wrong", not "striking": a mockup someone will approve needs a visual direction (section 0.1) and must pass the beauty gate `ด่านสวย` (section 9).
 
 ## Use when
 - Building any user interface (UI). Open the platform part below too: it holds the real colors, fonts, components and starter templates.
