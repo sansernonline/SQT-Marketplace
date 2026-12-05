@@ -28,7 +28,7 @@ Each direction takes from 2–3 works, each giving a different job. Fill this be
 โครง (structure / grid):          จาก <ref A> · <what exactly>
 ของเด่น (signature device / hero): จาก <ref B> · <what exactly>
 อารมณ์สีและแสง (colour & light):    จาก <ref C> · <what exactly>
-ที่เปลี่ยนให้เป็นของเรา:            <hue shift from refs and competitors · our content · our type · what we dropped>
+ที่เปลี่ยนให้เป็นของเรา:            <hue shift from refs and competitors (never on a colour the owner chose or praised) · our content · our type · what we dropped>
 ทำไมเข้ากับโปรเจกต์:                <1 line back to the 2-line project read>
 ```
 
