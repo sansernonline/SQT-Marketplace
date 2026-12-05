@@ -31,6 +31,7 @@ scripts/
 | **install** | `install/install-marketplace.ps1` | ติดตั้ง marketplace นี้จากโฟลเดอร์ในเครื่อง | ครั้งแรก และเมื่อเพิ่ม plugin ใหม่ |
 | install | `install/install-global-rules.ps1` / `.sh` | ติดตั้ง `CLAUDE.global.md` เป็น `~/.claude/CLAUDE.md` (สำรองไฟล์เดิมก่อน) แล้วเรียก `install-statusline.mjs` ต่อ | ครั้งแรกบนเครื่องใหม่ และหลังแก้กฎ |
 | install | `install/install-statusline.mjs` | ติดตั้งแถบล่างของ superuser: คัดลอกตัวเรียกไป `~/.claude/superuser/` และตั้ง `statusLine` ใน `settings.json` (สำรองก่อน · ไม่ทับ status line ของคนอื่น เว้นแต่ `--force`) | ครั้งแรกบนเครื่องใหม่ (install-global-rules เรียกให้เอง) |
+| install | `install/install-keybindings.mjs` | ปิดปุ่ม Esc ในช่องแชตไม่ให้หยุดงาน (ใช้ Ctrl+C แทน) โดยใส่ `"escape": null` ในบล็อก `Chat` ของ `keybindings.json` (สำรองก่อน · ไม่ทับปุ่มที่ตั้งเอง) · **ไม่ได้ผูกกับ install-global-rules** เพราะเปลี่ยนการใช้ปุ่มของเจ้าของเครื่อง ต้องรันเองเมื่ออยากได้ · ย้อนกลับ: ลบบรรทัด `"escape": null` ออก | เมื่อเจ้าของอยากปิด Esc |
 | install | `install/CLAUDE.global.md` | ต้นฉบับกฎประจำตัวระดับเครื่อง — ไม่ใช่สคริปต์ แต่เป็นไฟล์ที่ `install-global-rules` ติดตั้ง | แก้ที่นี่ที่เดียว |
 
 ---
