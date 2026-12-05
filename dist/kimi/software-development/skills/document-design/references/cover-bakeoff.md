@@ -25,13 +25,13 @@ Cost: about 3–5 times the work of a single style. Use it when you set a projec
 
 | Reviewer | Angle |
 |---|---|
-| 1 | Art director: is it a real wow, does it look AI-made? |
+| 1 | Art director: is it truly striking, does it look AI-made? |
 | 2 | Brand strategist + Thai client who reads the BRD: can they remember the app, do they know what it does, does a set of 6–15 documents go together? |
 | 3 | Production engineer + skill author: can an agent repeat it on a new project, how many numbers are project-specific, do the background images for Word hide all the text, is the version embedded in the image? |
 
 The options voted on must always include the **current cover** (if there is one).
 
-Score each of 7 criteria from 1 to 5: wow compared with the old cover · no repeats between projects · tells the truth about the app · document-set system · polish (Thai · contrast · smallest text · print cover · Word matches the sample image) · learned from real covers (borrow structure, do not copy) · buildable in Word and repeatable.
+Score each of 7 criteria from 1 to 5: first-look strength compared with the old cover · no repeats between projects · tells the truth about the app · document-set system · polish (Thai · contrast · smallest text · print cover · Word matches the sample image) · learned from real covers (borrow structure, do not copy) · buildable in Word and repeatable.
 Then vote: `overall` 1 style · `per_project` the best style for each project · `steal` at most 2 pieces from losing styles.
 
 ## 4 · Count the votes

@@ -1,6 +1,6 @@
 # Logos — details
 
-Contents: five architectures → context tests → making a logo "wow" → bar shapes · the short rules and the four simplicity tests are in `SKILL.md`
+Contents: five architectures → context tests → making a logo striking → bar shapes · the short rules and the four simplicity tests are in `SKILL.md`
 
 ## Five architectures
 
@@ -25,9 +25,9 @@ the lettermark as symbol for favicons and embroidery
 | Storefront sign | Read at 15–60 meters · specify the **Pantone color, not hex** |
 | Social profile picture | Cropped to a circle · must read at **60–80px** in the notification feed |
 
-## Making a logo "wow" — methods that have worked
+## Making a logo striking — methods that have worked
 
-A logo rejected as "not beautiful, not wow" is usually a commonly used symbol, such as the `>_` of a terminal program or a flat single-color wordmark. What works:
+A logo rejected as "not beautiful, not striking" is usually a commonly used symbol, such as the `>_` of a terminal program or a flat single-color wordmark. What works:
 
 1. **Make at least 1 direction come from what users see every day in the work**, for example the underscore cursor of a terminal for a telnet/SSH app, because the work's owner often ties the brand to that picture (the real owner picked the cursor direction after 2 rounds)
 2. **Make 3 directions at the same time**, each with a different idea, such as connection lines · letters as stacked layers · plain geometric shapes, then choose from real images placed side by side (`handoff/parallel-attempts-pick-best`)

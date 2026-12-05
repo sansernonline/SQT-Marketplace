@@ -38,7 +38,7 @@ In the style of NIST SP · IETF RFC · Apple Platform Security: the document dat
 ## Art-from-real-data style (a few standout covers, but hard to repeat)
 
 Draw the app's behavior from real data, e.g. 11 real machines on an arc with a tick for each key rotation every 120 seconds · real protocol bytes · 21 hand points passing a real gesture threshold.
-Use it when the user wants a single cover with a big "wow" and accepts project-specific code (~200 lines). Watch out for: rotated text labels too tight · numbers a BRD client cannot read · a data row floating in the middle of the page.
+Use it when the user wants a single cover with a striking first look and accepts project-specific code (~200 lines). Watch out for: rotated text labels too tight · numbers a BRD client cannot read · a data row floating in the middle of the page.
 
 ## Tried and cut
 

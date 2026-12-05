@@ -32,7 +32,7 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
    | YouTube thumbnail | [`references/thumbnail.md`](references/thumbnail.md) | `campaign-set` |
    | Menu (printed, board, table tent, QR) · price tag · shelf label | [`references/menu-and-price-tag.md`](references/menu-and-price-tag.md) | `print-ready-files` · `line-design` |
 
-2. **Read the project before searching.** For a logo, icon or key visual, first fill the feeling list and idea map in [`references/meaning-first.md`](references/meaning-first.md): 2–3 feelings the customer must get, one meaning per mark, objects from the work environment, one locked style per direction (owner 2026-11-27). Write 2 lines: what the project is (industry · audience · what the piece must make people do) and which 1–2 style families fit. Look the industry up first, it gives looks and cautions:
+2. **Read the project before searching.** For a logo, icon or key visual, first fill the feeling list and idea map in [`references/meaning-first.md`](references/meaning-first.md): 2–3 feelings the customer must get, one meaning per mark, objects from the work environment, one locked style per direction (owner 2026-11-27). The piece shows what the thing does, a family follows the ครอบครัว field of the project's design profile, and you keep the best of 3 thumbnail ideas before polishing (meaning-first section 0, owner 2026-12-05). Write 2 lines: what the project is (industry · audience · what the piece must make people do) and which 1–2 style families fit. Take them from the project's design profile (`## โปรไฟล์ออกแบบ` in `docs/DESIGN.md`) when it exists, and write the profile when it does not (`design-gate/design-references` `content-to-theme.md` section 2b). Look the industry up first, it gives looks and cautions:
    ```bash
    python <software-development>/skills/design-system/scripts/design_search.py "<คำของโปรเจกต์>" --domain industry -n 1
    ```
@@ -44,9 +44,9 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 
 5. **Blend 2–3 works per direction** with the recipe sheet in [`references/blend.md`](references/blend.md) section 2: one work gives the structure, one gives the signature device or hero treatment, one gives the colour and light mood. Change what makes it ours (hue shift, our content, our type). 3 directions must differ in structure, not only colour.
 
-6. **Build at real size, polish, and look at it.** Lay out with `design-principles` part `design-fundamentals` first (content ladder, grid line, type scale, greyscale before colour) and run its `fundamentals_check.py` on each PNG. Apply the polish pass in [`references/polish.md`](references/polish.md) (depth, overlap, light, shape) before the first critic. For a logo or icon, also build the **flat design** version of every direction per [`references/flat-design.md`](references/flat-design.md) and show both styles side by side (owner 2026-11-27). Render each direction to PNG, open it, then run the type file's check list and the stiffness check in `design-gate/no-ai-look` (plugin `superuser`) `references/stiffness.md`. Fix and render again until it passes. Then have a fresh `design-critic` give the wow score in [`references/wow-score.md`](references/wow-score.md); send only at 7/10 or more with no 0, else fix the lowest criterion and score again (at most 2 rounds).
+6. **Build at real size, polish, and look at it.** Lay out with `design-principles` part `design-fundamentals` first (content ladder, grid line, type scale, greyscale before colour) and run its `fundamentals_check.py` on each PNG. Apply the polish pass in [`references/polish.md`](references/polish.md) (depth, overlap, light, shape) and its "Catch before the first critic" list before the first critic, including the small-size sheet from `scripts/small_size_sheet.py --type <type>` for every type. For a logo or icon, also build the **flat design** version of every direction per [`references/flat-design.md`](references/flat-design.md) and show both styles side by side (owner 2026-11-27). Render each direction to PNG, open it, then run the type file's check list and the stiffness check in `design-gate/no-ai-look` (plugin `superuser`) `references/stiffness.md`. Fix and render again until it passes. Then have a fresh `design-critic` give the first-look score and the guess-the-job test in [`references/first-look-score.md`](references/first-look-score.md), from the PNG and the small-size sheet. Send only at 7/10 or more with no 0 and a guess-the-job score of 4 or more; else fix the lowest criterion and score again with the same critic (at most 2 rounds), then one fresh critic scores the final once.
 
-7. **Send the 3 directions for the owner to pick** (board page or artifact with the PNGs, the reference links, and under each direction all 5 lines of the `blend.md` recipe sheet: the structure, signature and colour lines each name the work they come from, with its link, and `ที่เปลี่ยนให้เป็นของเรา` names the hue you shifted to, since a reference's own colours taken as they are is copying). A direction whose lines name fewer than 2 works is not ready: search for its references before sending, rather than leave it as an idea with no source. Put the 3 directions with these lines and links in the chat answer itself; a board file or artifact comes on top of that, never instead, because the owner often reads only the chat. Every link opens one work, never a search, tag or category page. The owner adjusts from there; record the pick and their words per `design-gate/design-references` "Remember the owner's taste".
+7. **Send the 3 directions for the owner to pick** (board page or artifact with the PNGs, the reference links, and under each direction all 5 lines of the `blend.md` recipe sheet: the structure, signature and colour lines each name the work they come from, with its link, and `ที่เปลี่ยนให้เป็นของเรา` names the hue you shifted to, since a reference's own colours taken as they are is copying). A direction whose lines name fewer than 2 works is not ready: search for its references before sending, rather than leave it as an idea with no source. Put the 3 directions with these lines and links in the chat answer itself, and send the board PNGs into the chat with `SendUserFile` (display `render`) as well as saving them in the work folder, because the owner picks by eye in the chat (owner asked 2026-12-05); a board file or artifact comes on top of that, never instead, because the owner often reads only the chat. Every link opens one work, never a search, tag or category page. The owner adjusts from there; record the pick and their words per `design-gate/design-references` "Remember the owner's taste".
 
 **No write or run tools in this session** (no file writing, no shell)? Do not stop to ask for them or for missing details. Still do steps 1–5 (project read, live `WebSearch` and `WebFetch` for references, popularity) and send the plan: 3 directions, each with all 5 recipe lines (step 7), reference links and numbers. Mark unknown dates, times, venues and speakers `(รอยืนยัน)`, say that nothing was built, and offer to build when the tools exist.
 
@@ -55,12 +55,13 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 - Every direction lists 2–3 references with link, popularity number and date, and what came from each.
 - The 2-line project read exists and the style fits the project, not only the owner's taste.
 - Stiffness check passed; the `ด่านก่อนลงมือ:` line is complete.
+- For a set of marks: the guess-the-job average is 4 or more, and the board PNGs were sent into the chat.
 
 ## References
 - [`references/meaning-first.md`](references/meaning-first.md) — open before searching for a logo, icon or key visual: feelings → idea map from the work environment → one style per direction → what to search
 - [`references/flat-design.md`](references/flat-design.md) — open for every logo or icon, and any flat direction: the full-colour flat style built beside the depth one
 - [`references/polish.md`](references/polish.md) — open while building: the depth, overlap, light and shape pass that makes round 1 look finished
-- [`references/wow-score.md`](references/wow-score.md) — open before sending: the 5-criterion wow score and the send rule
+- [`references/first-look-score.md`](references/first-look-score.md) — open before sending: the first-look score, the guess-the-job test and the send rule
 - [`references/blend.md`](references/blend.md) — popularity numbers per site and the blend recipe sheet
 - [`references/logo.md`](references/logo.md) · [`references/poster.md`](references/poster.md) · [`references/banner.md`](references/banner.md) · [`references/document-cover.md`](references/document-cover.md) · [`references/slides.md`](references/slides.md) — rules, sites and checks per type
 - [`references/sources.md`](references/sources.md) — sources and check dates
@@ -78,6 +79,7 @@ Hard rules of the two absorbed jobs (full steps in each file; the type file abov
 | Making a banner, event cover or web hero at real size | [references/banner-build.md](references/banner-build.md) |
 | Banner sizes, 22 art directions, example queries (MIT copy) | [references/uipro-banner-sizes-and-styles.md](references/uipro-banner-sizes-and-styles.md) · [references/sources-banner.md](references/sources-banner.md) |
 | Rendering a banner HTML to PNG and comparing with a reference | `scripts/render_banner.py` |
+| Seeing any piece at the sizes people really see it (16–64 px marks, 168 px thumbnail, feed width) | `scripts/small_size_sheet.py --type <type> <files> --out <png>` |
 | Making a YouTube thumbnail | [references/thumbnail.md](references/thumbnail.md) |
 | YouTube size, file and account rules, Test & compare | [references/youtube-requirements.md](references/youtube-requirements.md) · [references/sources-thumbnail.md](references/sources-thumbnail.md) |
 | Pairwise input for choosing between thumbnails | [references/thumbnail-pairwise.example.json](references/thumbnail-pairwise.example.json) |
@@ -283,6 +285,59 @@ Building the real .docx (tokens, `anchor_picture()`, tables, the cover vote) liv
 - [ ] Each direction says how it is built in real Word (background PNG anchored, text as Word text)
 
 
+## reference: first-look-score.md
+
+# First-look score · design-by-type
+
+The eye gate in `design-gate/no-ai-look` (n/9) only says a piece does not look AI-made. On 2026-11-19 the owner accepted four of five types at 7–8/9 but asked for work that strikes at first look and needs no redesign. This score measures the step above passing: would the piece make someone stop and want it. Give it before sending, next to the eye gate. (The owner asked on 2026-12-05 that skills use this name, not the word they had used before.)
+
+## Five criteria, 0–2 each (total 10)
+
+| # | Criterion | 0 | 1 | 2 | Source |
+|---|---|---|---|---|---|
+| 1 | **Stops the eye** at thumbnail size (about 300 px wide, 1 second) | nothing stands out, or everything shouts | one element stands out but is ordinary | one striking element you remember after looking away | Awwwards "Design" 40 % |
+| 2 | **An idea from this job** | could be any company's | the idea fits but competitors use it too | a twist only this business has (the payslip that is the mark, the route that ends at the key number) | D&AD: original idea, relevant to its context |
+| 3 | **A flourish with meaning** (1–2 playful moves: an overlap, a cut-out, a shape that bends, a hidden second reading) | none, everything sits in its box | present but decorative | it carries the idea and makes you smile | Awwwards "Creativity" 20 %; owner wants `ลูกเล่น` |
+| 4 | **Depth and light** | flat, no light direction | some shadow or gradient, mixed or timid | 3 layers, one light source, materials you can almost touch, inside `design-gate/design-references` `references/depth-and-light.md` limits | owner's theme `มีมิติ` · `แสงเงา` |
+| 5 | **Craft** at 100–200 % zoom | broken Thai marks, soft images, clipped or colliding text | clean but some loose edges, spacing or kerning | every edge, kern, Thai mark and image crisp | D&AD: "brilliantly executed" |
+
+A deliberately flat style (Swiss, flat brand) scores criterion 4 on how well the flatness is controlled, and says so. The 0/1/2 text for that case is in `flat-design.md`.
+
+## Guess-the-job test (every type)
+
+Cover the name and any text that gives the answer away, show the piece at the size people really see it (`scripts/small_size_sheet.py --type <type>`), and ask the critic one question per piece, in one guess:
+
+| Type | Ask | 5 = | 3 = |
+|---|---|---|---|
+| Logo · icon · sub-brand mark | What does this product or action do? | names the job | names the field only |
+| Poster · flyer · event visual | What is the event, and roughly when or where? | event and when | event type only |
+| Banner · social post · ad | What is offered, and what should I do? | offer and action | product type only |
+| YouTube thumbnail | What is the video about? | the topic | the channel's field only |
+| Document cover · slide | What is this document or slide for, and who reads it? | purpose and reader | subject only |
+| Menu · price tag | What kind of place, and what is the price level? | place and price level | place only |
+
+Score each piece 1–5 (1 = cannot tell). Send only at an average of 4 or more, with no piece under 3. A single piece needs 4 or more.
+
+Why: on 2026-12-05 the Quanton sub-project logos went through 3 rounds. The abstract round (Bauhaus shapes, overlapping circles) scored 7/10 above, yet the owner asked for marks that "สื่อกว่านี้" (say more). The next round showed each job's own object (a plug into a data stack, candles in a flask, a shield with a check over a candle, a trade journal) and averaged 4.0 on this test; the owner called it perfect. A high score above with a low guess-the-job score means a pretty mark the owner will send back.
+
+## Send rule
+
+- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, and the guess-the-job score is 4 or more (average, for a set). The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
+- Below that: fix the lowest criterion first, render, score again. After 2 fix rounds still below 7, send with the score and say which criterion is short.
+- Score from the rendered PNG, never from code or the maker's description. The maker never scores their own work; a fresh `design-critic` does.
+
+## Critics disagree, so compare in one call
+
+On 2026-11-19 three fresh critics scored the same logo direction through two fix rounds: 6 → 7 → 5 on this score and 8 → 7 → 5 on the eye gate. Part of the drop was the critic, not the work: the last one called a top-left light with shadows falling bottom-right "light from several directions", which is one direction. It happened again on 2026-12-05 (7 → 5 for one fix that made only the overlap colour darker). So:
+- **Keep one critic for the fix rounds of one piece.** Continue the critic that gave the first score (`SendMessage` to the same agent) instead of calling a new one each round, and send it the old and new PNG side by side: it scores both and says which is better on each criterion. A change in score then comes from the work, not from a different critic (design-references item 5 found the same: a new critic each round gave opposite advice). A single new score alone does not show progress.
+- **One fresh critic before sending.** When the kept critic passes the piece, one critic that has not seen it scores the final PNG once, because the kept critic grows used to the piece. If the two differ by 2 or more on a criterion, show both scores to the owner rather than pick one.
+- Ask the critic to name the pixel area behind every 0 or 1. A claim you can disprove on the image (like the light direction above) is dropped, and noted in `scripts/evals/beauty/RESULTS.md`.
+
+## Checking the checker with the owner
+
+The owner may score the same 5 criteria. Record both in `scripts/evals/beauty/RESULTS.md`. If the critic and the owner differ by 2 on the same criterion in 2 or more pieces, rewrite that criterion's 0/1/2 text above with the owner's words and note the date.
+
+
 ## reference: flat-design.md
 
 # Flat design · design-by-type
@@ -311,7 +366,7 @@ Flat design is not the one-colour version. The one-colour version (logo rule 11)
 
 ## Scoring
 
-Score with `wow-score.md`. Criterion 4 measures how well the flatness is controlled: 2 = planes and offsets agree with one implied light and every edge is crisp, 1 = flat but planes are random, 0 = it looks unfinished. A flat version can beat the depth one. In the CodeRuen round the critic placed the Thai-roof flat version at 7–8, above its depth version.
+Score with `first-look-score.md`. Criterion 4 measures how well the flatness is controlled: 2 = planes and offsets agree with one implied light and every edge is crisp, 1 = flat but planes are random, 0 = it looks unfinished. A flat version can beat the depth one. In the CodeRuen round the critic placed the Thai-roof flat version at 7–8, above its depth version.
 
 ## Do not
 
@@ -386,6 +441,12 @@ The owner rejected agent-drawn SVG icons (2026-10-26) and called past logos "AI-
 Open before searching references or textures for a logo, icon or key visual. It tells you **what** to look for, so the search and the texture pick fit the job instead of the brand name. The owner set this method on 2026-11-27 after the CodeRuen rounds. Their words:
 - "ที่จริงไม่จำเป็นต้องมีคำว่าเรือนก็ได้นะ คือมีความหมายใดความหมายหนึ่ง ก็เพียงพอแล้ว"
 - "เรารู้ว่างานของเราคือเขียนโปรแกรม เราอาจจะไปหาสิ่งแวดล้อมมา อาจจะไปหาเครื่องคอม เม้าส์ หรืออะไรมาตั้งต้นได้นะ"
+
+## 0 · Show the job, and do not copy the parent mark
+
+- **The piece shows what the thing does.** For a mark, pick an object a viewer would name for the job; for a poster, banner, thumbnail or cover, the hero shows the event, offer or topic itself rather than a mood picture (a plug into a data stack, candles in a flask, a journal). Feelings alone give pretty abstract shapes the owner sends back. On 2026-12-05 the abstract round of the Quanton sub-project logos drew "ให้ดูสื่อกว่านี้"; the round that showed each job's object drew "Perfect". Check it with the guess-the-job test in `first-look-score.md`.
+- **Families follow the project's own rule.** How a sub-brand, product line or series relates to the parent differs per project, so read the ครอบครัว field of the project's design profile (`## โปรไฟล์ออกแบบ` in `docs/DESIGN.md`, `design-gate/design-references` `content-to-theme.md` section 2b) first. With no rule there, tie the family through a shared system (colour logic, stroke weight, type, corner radius) rather than redrawing the parent symbol in each child, since a copied symbol gives children that differ only in colour. Example of a project rule: the Quanton owner let every sub-brand pick its own shape and hue (2026-12-05).
+- **Breadth before polish.** For each mark, sketch 3 candidate objects as small flat thumbnails, keep the one a viewer names fastest, and only then apply `polish.md`. Polishing the first idea that came up is what made the first two Quanton rounds miss.
 
 ## 1 · Write the 2–3 feelings the customer must get
 
@@ -531,7 +592,7 @@ Check: print one line at real size, stand at the distance, read it. Bold weights
 
 # Polish pass · design-by-type
 
-Apply this to every direction before the first render goes to a critic, so the owner sees "wow" in round 1. On 2026-11-19 this pass raised four approved directions from wow 5–8 to 7–8 in one round (old vs new compared by one critic: slides better on 5 of 5 criteria, banner and document cover on 4, poster on 3; `scripts/evals/beauty/RESULTS.md`). The owner's words: "อยากให้ดูแล้วว้าว เหมือนทำจาก canva ai".
+Apply this to every direction before the first render goes to a critic, so the owner is struck by it in round 1. On 2026-11-19 this pass raised four approved directions from a first-look score of 5–8 to 7–8 in one round (old vs new compared by one critic: slides better on 5 of 5 criteria, banner and document cover on 4, poster on 3; `scripts/evals/beauty/RESULTS.md`). The owner asked for work that strikes at first look, as finished as a Canva AI result (2026-11-19).
 
 ## Add what fits the idea, not everything
 - **Depth:** 3 layers (back photo or texture · mid shapes · front content); soft long shadows from one light (top-left); a contact shadow where things touch.
@@ -549,6 +610,17 @@ Apply this to every direction before the first render goes to a critic, so the o
 - Several identical glass cards in a row read as an AI template; make one lead card larger or put them in their real order.
 - Faint first segments (a pale start of a ribbon on pale paper) disappear.
 - Text set over a photo needs contrast measured on the real pixels.
+
+## Catch before the first critic (found 2026-12-05, Quanton sub-project logos)
+Each of these cost one critic round. Check them on the PNG before any critic sees it. The first two apply to every type; the rest mostly to marks and icons.
+- **Small size, every type:** run `scripts/small_size_sheet.py --type <type>` and look at the sheet at 100 %. If the hero, the key number or the headline is gone at the smallest size, enlarge or simplify it before anything else.
+- **Clipped shadow or stroke:** the SVG `viewBox` needs room for the shadow blur and the stroke half-width; leave about 7 % on every side. A cut-off shadow reads as a broken edge.
+- **Marks at 16 px and 32 px:** the `logo` preset renders both on white, light grey and near-black (add the brand's dark with `--bg`). Fine parts (a thin cable, candles inside a book) turn into a blob; draw a simpler small version rather than shrink the large one.
+- **Stock glyphs:** three radio arcs (reads as RSS), two linked rings (glasses, infinity), two stacked squares (the copy icon), two plain overlapping circles (Mastercard), a shield with a rising line (reads as profit, not risk control). Replace them with the job's own object.
+- **Overlap colour:** where two tones cross, mix at most about 30 % of a dark neutral into the hue; 60 % went muddy brown on amber.
+- **Flat planes:** split a shape into two tones along a straight line; a darker copy offset by a few pixels renders as stair steps at small sizes.
+- **Loose parts:** a small element (a candle, a dot) must touch or sit inside the shape it belongs to; one floating beside a letter reads as stuck on later.
+- **Light accents on white:** a light green or amber on white can fall under 2:1; keep the light tone for fills, not for the only edge of the mark.
 
 
 ## reference: poster.md
@@ -866,41 +938,6 @@ Use these search queries on Pinterest for art direction references:
 - `creative banner layout [industry]` (e.g., "creative banner layout tech startup")
 - `[style] graphic design 2026` (e.g., "gradient graphic design 2026")
 - `banner ad design [product type]` (e.g., "banner ad design saas")
-
-
-## reference: wow-score.md
-
-# Wow score · design-by-type
-
-The eye gate in `design-gate/no-ai-look` (n/9) only says a piece does not look AI-made. On 2026-11-19 the owner accepted four of five types at 7–8/9 but asked for work that is "ว้าว ตั้งแต่แรก ไม่ต้อง design ใหม่". This score measures the step above passing: would the piece make someone stop and want it. Give it before sending, next to the eye gate.
-
-## Five criteria, 0–2 each (total 10)
-
-| # | Criterion | 0 | 1 | 2 | Source |
-|---|---|---|---|---|---|
-| 1 | **Stops the eye** at thumbnail size (about 300 px wide, 1 second) | nothing stands out, or everything shouts | one element stands out but is ordinary | one striking element you remember after looking away | Awwwards "Design" 40 % |
-| 2 | **An idea from this job** | could be any company's | the idea fits but competitors use it too | a twist only this business has (the payslip that is the mark, the route that ends at the key number) | D&AD: original idea, relevant to its context |
-| 3 | **A flourish with meaning** (1–2 playful moves: an overlap, a cut-out, a shape that bends, a hidden second reading) | none, everything sits in its box | present but decorative | it carries the idea and makes you smile | Awwwards "Creativity" 20 %; owner wants `ลูกเล่น` |
-| 4 | **Depth and light** | flat, no light direction | some shadow or gradient, mixed or timid | 3 layers, one light source, materials you can almost touch, inside `design-gate/design-references` `references/depth-and-light.md` limits | owner's theme `มีมิติ` · `แสงเงา` |
-| 5 | **Craft** at 100–200 % zoom | broken Thai marks, soft images, clipped or colliding text | clean but some loose edges, spacing or kerning | every edge, kern, Thai mark and image crisp | D&AD: "brilliantly executed" |
-
-A deliberately flat style (Swiss, flat brand) scores criterion 4 on how well the flatness is controlled, and says so. The 0/1/2 text for that case is in `flat-design.md`.
-
-## Send rule
-
-- Send to the owner only when wow is **7 or more with no 0**, and the eye gate is 8/9 or more. The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
-- Below that: fix the lowest criterion first, render, score again. After 2 fix rounds still below 7, send with the score and say which criterion is short.
-- Score from the rendered PNG, never from code or the maker's description. The maker never scores their own work; a fresh `design-critic` does.
-
-## Critics disagree, so compare in one call
-
-On 2026-11-19 three fresh critics scored the same logo direction through two fix rounds: wow 6 → 7 → 5 and eye gate 8 → 7 → 5. Part of the drop was the critic, not the work: the last one called a top-left light with shadows falling bottom-right "light from several directions", which is one direction. So:
-- After a fix, send the old and new PNG to one fresh critic in the same call and ask which is better on each criterion; a single new score alone does not show progress.
-- Ask the critic to name the pixel area behind every 0 or 1. A claim you can disprove on the image (like the light direction above) is dropped, and noted in `scripts/evals/beauty/RESULTS.md`.
-
-## Checking the checker with the owner
-
-The owner may score the same 5 criteria. Record both in `scripts/evals/beauty/RESULTS.md`. If the critic and the owner differ by 2 on the same criterion in 2 or more pieces, rewrite that criterion's 0/1/2 text above with the owner's words and note the date.
 
 
 ## reference: youtube-requirements.md

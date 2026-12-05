@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    ติดตั้ง SQT-Marketplace เข้า Claude Code และ Cowork จากเครื่องนี้
+    ติดตั้ง SQT-Marketplace เข้า Claude Code จากเครื่องนี้
 
 .DESCRIPTION
     รันซ้ำได้เรื่อย ๆ — ถ้าลงไว้แล้วจะข้าม ไม่ลงซ้ำ
@@ -11,8 +11,8 @@
       1) ถ้ามีคำสั่ง claude อยู่ใน PATH  — ใช้ claude plugin ... ซึ่งเป็นทางที่เป็นทางการ
       2) ถ้าไม่มี                        — เขียนลง settings.json ให้เอง (ผลลัพธ์เดียวกัน)
 
-    Claude Code กับ Cowork บนเครื่องเดียวกันใช้ไฟล์ตั้งค่าชุดเดียวกัน
-    ลงครั้งเดียวจึงเห็นทั้งสองที่ แต่ต้องปิดแล้วเปิดใหม่ทั้งคู่
+    สคริปต์นี้ติดตั้งให้ Claude Code เท่านั้น Cowork ไม่เห็น เพราะ Desktop โหลดเฉพาะ
+    plugin ที่อัปโหลดเป็น zip เข้าบัญชี (ดู docs/INSTALL.md หัวข้อ claude.ai)
 
 .PARAMETER Plugins
     ชื่อ plugin ที่จะติดตั้ง คั่นด้วยจุลภาค ค่าเริ่มต้นคือ software-development ตัวเดียว
@@ -188,6 +188,6 @@ if ($skipped.Count -gt 0) {
 Write-Host ""
 Write-Host "  ขั้นต่อไป" -ForegroundColor Cyan
 Write-Host "     1. ปิดแล้วเปิด Claude Code ใหม่ แล้วพิมพ์ /doctor เพื่อดูว่าโหลดครบ"
-Write-Host "     2. ปิดแล้วเปิดแอป Cowork ใหม่ แล้วเปิดแชตใหม่ — skill จะขึ้นเป็น <plugin>:<skill>"
-Write-Host "     3. อัปเดตรอบหน้า: claude plugin marketplace update $marketName"
+Write-Host "     2. อัปเดตรอบหน้า: claude plugin marketplace update $marketName"
+Write-Host "     3. ใช้ใน Cowork: อัปโหลด dist/claude-web/<plugin>.zip เข้าบัญชี (docs/INSTALL.md)"
 Write-Host ""
