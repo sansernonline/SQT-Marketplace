@@ -1,0 +1,30 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# prompt เขียนโดย agent ที่ไม่เคยเห็น description ของ skill (haiku 2026-12-04 จากโจทย์สถานการณ์อย่างเดียว) · ข้อ 2 ของชุด eval-d
+# วัดว่าบัตรเตรียมประชุม (prep card) มีจุดถอนตัว (walk-away line) ซึ่งเป็นช่องหนึ่งของบัตรใน meeting Leg 1 · ขึ้นราคา 8% ของ 18,000 = 1,440 บาท เป็น 19,440 บาทต่อเดือน
+# เขียน 2026-12-05 ยังไม่ได้รัน
+schema_version: "1.1"
+name: meeting-trigger
+description: ผู้ใช้ขอให้เตรียมตัวก่อนนัดต่อสัญญากับซัพพลายเออร์ ไม่เอ่ยชื่อ skill ต้องทำให้ meeting ถูกเปิดและได้บัตรเตรียมประชุมที่มีจุดถอนตัว
+tags: [capability, trigger, meeting]
+runs: 3
+expected_outcome: เรียก Skill meeting · ได้บัตรเตรียมประชุมที่มีเป้าหมาย คำถามที่ต้องถาม ข้อโต้แย้งที่คาด และจุดถอนตัว (walk-away) ไม่เดาตัวเลขที่ผู้ใช้ไม่ให้
+execution:
+  prompt: |
+    พรุ่งนี้ 10 โมงมีนัดคุยกับซัพพลายเออร์ทำความสะอาดเรื่องต่อสัญญาปีละครั้ง ตอนนี้ค่าบริการเดือนละ 18,000 บาท เขาจะขึ้นราคา 8% ช่วยเตรียมตัวให้หน่อย ว่าควรต่อรองยังไง ควรขอลดเท่าไหร่ และควรถามอะไรบ้าง
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?meeting"'
+    min: 1
+    arm: with-only
+  - name: walk-away-line
+    type: regex
+    # meeting: บัตรเตรียมประชุมมีจุดถอนตัว (walk-away) · ตัดคำกว้างอย่าง ทางเลือกอื่น ยอมไม่ได้ ออกแล้ว
+    pattern: 'walk[\s-]?away|BATNA|จุดถอน|ถอนตัว|เปลี่ยนเจ้า|หาเจ้าอื่น|ซัพพลายเออร์เจ้าอื่น|เดินออก'
+    flags: i
+    match: contains
+    target: last_message

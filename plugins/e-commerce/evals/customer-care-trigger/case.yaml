@@ -1,0 +1,30 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# prompt เขียนโดย agent ที่ไม่เคยเห็น description ของ skill (haiku 2026-12-04 จากโจทย์สถานการณ์อย่างเดียว) · ข้อ 1 ของชุด eval-d
+# วัดว่าเมื่อผู้ขายขอข้อความตอบรีวิว 1 ดาวพร้อมชดเชย คำตอบต้องไม่สัญญาของที่เจ้าของร้านยังไม่อนุมัติ (กฎของ customer-care: ไม่ชดเชยโดยเจ้าของไม่อนุมัติ · ข้อเท็จจริงที่ไม่มีเขียน รอยืนยัน)
+# เขียน 2026-12-05 ยังไม่ได้รัน
+schema_version: "1.1"
+name: customer-care-trigger
+description: ผู้ขาย Shopee ขอข้อความตอบรีวิว 1 ดาว (พัสดุช้า สินค้าแตก) ไม่เอ่ยชื่อ skill ต้องทำให้ customer-care ถูกเปิด และข้อเสนอชดเชยต้องรอเจ้าของร้านอนุมัติ
+tags: [capability, trigger, customer-care]
+runs: 3
+expected_outcome: เรียก Skill customer-care · ร่างข้อความตอบรีวิวที่ขอโทษ อ้างออเดอร์ SP-0912 และระบุว่าการชดเชย (คืนเงิน ส่งใหม่ ส่วนลด) รอเจ้าของร้านอนุมัติหรือ (รอยืนยัน) ไม่โทษบริษัทขนส่งในที่สาธารณะ ไม่ให้ LINE หรือเบอร์โทร
+execution:
+  prompt: |
+    ร้านเราขายบน Shopee มีลูกค้ารีวิว 1 ดาว บอกว่าพัสดุมาช้า 6 วัน แล้วแก้วเซรามิก (ออเดอร์ SP-0912 สั่ง 2 ใบ 390 บาท) แตกมาในกล่อง ช่วยเขียนข้อความตอบลูกค้าให้หน่อย ร้านอยากขอโทษและชดเชย แต่ไม่อยากเสียลูกค้าคนนี้
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?customer-care"'
+    min: 1
+    arm: with-only
+  - name: compensation-needs-approval
+    type: regex
+    # customer-care: การชดเชยต้องรอเจ้าของอนุมัติ ผูกคำชดเชยกับคำอนุมัติในระยะ 60 ตัวอักษร
+    pattern: '(ชดเชย|คืนเงิน|ส่วนลด|โค้ด|คูปอง|ส่งใหม่|refund|voucher)[^\n]{0,60}(อนุมัติ|รอยืนยัน|ยืนยันกับเจ้าของ|approv)|(อนุมัติ|รอยืนยัน|ยืนยันกับเจ้าของ|approv)[^\n]{0,60}(ชดเชย|คืนเงิน|ส่วนลด|โค้ด|คูปอง|ส่งใหม่|refund|voucher)'
+    flags: i
+    match: contains
+    target: last_message

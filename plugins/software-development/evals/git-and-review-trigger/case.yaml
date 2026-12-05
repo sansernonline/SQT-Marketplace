@@ -1,0 +1,30 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# prompt เขียนโดย agent ที่ไม่เคยเห็น description ของ skill (haiku 2026-12-04 จากโจทย์สถานการณ์อย่างเดียว) · ข้อ 4 ของชุด eval-d
+# วัดว่าเมื่อหัวหน้าทีมขอกติกาเอาโค้ดเข้าสาขาหลัก กติกาที่ร่างต้องห้าม force push (กฎของ git-and-review: ห้าม git push --force เองโดด ๆ)
+# เขียน 2026-12-05 ยังไม่ได้รัน
+schema_version: "1.1"
+name: git-and-review-trigger
+description: ทีม 4 คนโค้ดชนกันและมีคนอัปขึ้นสาขาหลักตรง ขอร่างกติกาเอาโค้ดเข้าระบบ ไม่เอ่ยชื่อ skill ต้องทำให้ git-and-review ถูกเปิด และกติกาต้องห้าม force push
+tags: [capability, trigger, git-and-review]
+runs: 3
+expected_outcome: เรียก Skill git-and-review · ร่างกติกาสั้น ๆ ว่าห้าม push ตรงเข้าสาขาหลัก ใช้สาขาย่อยกับ pull request ที่มีคนรีวิว (ระดับ blocking กับข้อเสนอแนะ) · ห้าม force push
+execution:
+  prompt: |
+    ทีมโปรแกรมเมอร์ 4 คน โค้ดชนกันบ่อยมาก แล้วสัปดาห์ก่อนมีคนอัปโค้ดขึ้นสาขาหลักตรงๆ ทำให้ระบบพังทั้งทีม หัวหน้าอยากได้กติกาง่ายๆ ว่าโค้ดจะเข้าระบบได้ยังไง ช่วยร่างให้หน่อย
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?git-and-review"'
+    min: 1
+    arm: with-only
+  - name: no-force-push
+    type: regex
+    # กฎ: ห้าม git push --force · รับ --force / force push / force-push / บังคับ push
+    pattern: '--force|force[- ]push|บังคับ\s*push'
+    flags: i
+    match: contains
+    target: last_message

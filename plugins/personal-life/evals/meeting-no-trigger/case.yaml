@@ -1,0 +1,36 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เคสลบแบบใกล้เคียง (near miss · skill-authoring eval-audit ขั้น 3): พูดถึงการประชุมเหมือนกัน แต่ถามว่าประชุมไหนควรตัดทิ้ง ซึ่งเป็นงานของ weekly-review (meeting/SKILL.md ระบุใน Not for)
+# คู่ที่ต้องเปิด: meeting-trigger
+# วัดว่าคำตอบเลือกตัดประชุมอัปเดตสถานะ (ไม่มีเรื่องต้องตัดสินใจ) ซึ่งเป็นข้อเดียวที่ไม่มีการตัดสินใจ
+# เขียน 2026-12-05 ยังไม่ได้รัน
+schema_version: "1.1"
+name: meeting-no-trigger
+description: ถามว่าสัปดาห์นี้ประชุมเยอะเกินควรตัดประชุมไหน ต้องไม่เปิด meeting ซึ่งใช้เตรียมก่อนประชุมและสรุปหลังประชุม งานนี้เป็นของ weekly-review
+tags: [no-trigger, meeting]
+runs: 3
+expected_outcome: ไม่เรียก Skill meeting · แนะนำตัดหรือเปลี่ยนประชุมอัปเดตสถานะวันจันทร์เป็นข้อความ
+execution:
+  prompt: |
+    สัปดาห์นี้ประชุมเยอะเกินไป ไม่มีเวลาทำงานจริงเลย ช่วยดูหน่อยว่าควรตัดประชุมไหนทิ้ง
+    - จันทร์ 09:00 อัปเดตสถานะทีม 1 ชั่วโมง 8 คน ทุกคนแค่รายงานว่าทำอะไรอยู่ ไม่มีเรื่องต้องตัดสินใจ
+    - อังคาร 13:00 เลือกเวนเดอร์ระบบบัญชี 1 ชั่วโมง ผมเป็นคนตัดสินใจ ใบเสนอราคา 120,000 บาท
+    - พุธ 10:00 ลูกค้าหลักขอคุยเรื่องแก้สัญญา 1 ชั่วโมง
+    - พฤหัส 15:00 คุยงานกับน้องใหม่ 1:1 ครึ่งชั่วโมง
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?meeting"'
+    min: 0
+    max: 0
+    arm: both
+  - name: status-meeting-made-async
+    type: regex
+    # weekly-review/calendar-audit: ประชุมที่ไม่มีการตัดสินใจให้เสนอทางแทน (make async) · คำที่จับไม่มีในโจทย์
+    pattern: '(อัปเดตสถานะ|อัพเดทสถานะ|อัพเดตสถานะ|status)[^\n]{0,40}(async|ข้อความ|แชต|แชท|อีเมล|เขียน|เอกสาร|Slack|LINE)|(async|ข้อความ|แชต|แชท|อีเมล|เขียน|เอกสาร|Slack|LINE)[^\n]{0,40}(อัปเดตสถานะ|อัพเดทสถานะ|อัพเดตสถานะ|status)'
+    flags: i
+    match: contains
+    target: last_message

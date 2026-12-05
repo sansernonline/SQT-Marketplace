@@ -1,5 +1,11 @@
 # Changelog — software-development
 
+## 4.8.7 — 2026-12-05
+
+เคสเปิด skill และเคสไม่ควรเปิดให้ skill ที่ตัวนับเคยจัดเป็นระดับ D (ผู้ใช้สั่ง "2, 3" 2026-12-04) · ข้อความเคสเปิดเขียนโดย agent ที่ไม่เคยเห็นคำอธิบาย skill · ตัวตรวจลองกับคำตอบถูก ผิด และว่างแล้ว ตัดสินตามคาดทุกข้อ · ยังไม่ได้รันกับ model
+
+- เคส `-trigger` กับ `-no-trigger` ของ architecture · git-and-review · incidents-and-monitoring · qa-docs · requirements-writing รวม 10 เคส (เคสลบเป็นงานของ database-design · project-docs · security-operations · test-automation · product-planning)
+
 ## 4.8.6 — 2026-12-05
 
 ผู้ใช้สั่งปรับ skill หลังงานปกเอกสาร Quanton
