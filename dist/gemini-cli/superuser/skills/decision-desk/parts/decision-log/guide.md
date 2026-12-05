@@ -52,4 +52,6 @@ Choose the way with the least impact: easy to reverse · edits few files · matc
 ## In the closing answer
 
 The end of the answer has a section **ตัดสินใจเอง**, showing **every row of this round**, 1 line per row (what was chosen · what was not · why), then pointing to the full table.
+Write each line as `D1 เลือก <chosen> · ไม่เลือก <a real option> · เพราะ <reason>` (an English reply: `D1 chose <X> · not chosen <Y> · because <Z>`). Keep the words `เลือก` and `ไม่เลือก`; "แทน" alone leaves the reader unsure which option was dropped. If a choice has no real option to put after `ไม่เลือก`, it is not a decision: leave it out of this section.
+A date the user did not give (a weekday, a month, "late December" too) is never a row and never a plain fact in the plan: write it as a suggestion with `(รอยืนยัน)` at every place it appears, including the schedule and the to-do list.
 If there are more than 15 rows, you may summarize by group (for example "chose 6 data sources"), but you must give the total count and a link to the table, and rows that affect the result strongly must still be shown in full.

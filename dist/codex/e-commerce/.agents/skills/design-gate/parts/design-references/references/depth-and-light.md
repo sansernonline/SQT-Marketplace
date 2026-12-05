@@ -70,7 +70,7 @@ Counting: a gradient field that is the back layer's strong thing is not a flouri
 - At most 3 depth levels; text and body copy are flat (no text shadow, no glow, no gradient text).
 - One light direction for every shadow on every page of the set.
 - Glow on 1 item per page; glass only over photos, never as the page background.
-- Shadows soft and tinted; if a shadow is the first thing you notice, halve it.
+- Shadows soft and tinted; if a shadow is the first thing you notice, halve it. A colour the owner praised is the exception: it keeps its exact hex, and its depth comes from a white or black overlay (`feedback-to-change.md` step 2).
 - Text on glass or photo keeps contrast 4.5:1 or more (sample the darkest and lightest pixel behind the text on a screenshot and compute the ratio).
 - Keep the colour count: depth comes from light and dark of the same hue, not new colours. The one exception is the multi-hue gradient in section 3b, built from the brand hue and its neighbours.
 

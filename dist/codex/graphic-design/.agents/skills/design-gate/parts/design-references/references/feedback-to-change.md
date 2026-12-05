@@ -7,7 +7,7 @@ Sources (viewed 2026-12-05): the designer's job is to draw clear feedback out of
 ## Steps
 
 1. **Quote the words exactly**, with the date, in the version note (step 5) and in the project's design profile (`ต้องการ` or `ไม่เอา`, `content-to-theme.md` section 2b).
-2. **Freeze what works.** List what the owner praised or did not mention on this piece and on approved pieces (`ชิ้นที่อนุมัติ`). These stay as they are in the next round; changing them is the most common way a fix round goes backwards.
+2. **Freeze what works.** List what the owner praised or did not mention on this piece and on approved pieces (`ชิ้นที่อนุมัติ`). These stay as they are in the next round; changing them is the most common way a fix round goes backwards. "As they are" means the same value: a praised colour keeps its exact hex (no shade tweak, no "refine", no shift to stand apart from competitors), a praised font keeps its family and weight. In the depth version the base fill stays that hex; light and shadow come from a white or black overlay on top, never from new tints of the praised colour. This wins over the tinted-shadow and hue-shift guidance in `depth-and-light.md`, `ref-to-design.md` and design-by-type `slides.md`, which is for colours we pick. Write the frozen values in the version note. On 2026-12-05 the skill eval saw 2 of 3 runs answer "สีส้มโอเค" with "keep orange, adjust the shade"; that undoes the one thing the owner liked.
 3. **Read the words through the table below.** Pick the 1–2 likely meanings. Evidence first: the choice log (`บันทึกการเลือก`) and earlier versions show what the owner liked before, so a meaning that matches a past pick wins.
 4. **Show options, not a question.** Make 2–3 variants, each changing only the levers of one meaning, at the same size and next to the old version. The owner picks by eye (the Ask gate refuses questions; this is the same move in pictures).
 5. **Write a version note** under each round: `v<n> → v<n+1> · คำของเจ้าของ "<…>" · แปลว่า <meaning> · เปลี่ยน <levers> · คงไว้ <frozen list>`. Keep it in the work folder beside the files, so the next round (or another agent) does not undo a fix.
@@ -18,7 +18,7 @@ Sources (viewed 2026-12-05): the designer's job is to draw clear feedback out of
 | Owner's words | Likely meanings (pick 1–2) | Levers to change |
 |---|---|---|
 | จืด · แบน · ธรรมดา | no depth · no focal point · safe colour | `depth-and-light.md` · one hero element larger · raise contrast between main and accent · add 1 flourish with meaning |
-| ไม่สื่อ · ดูไม่ออกว่าทำอะไร | abstract shape · the idea needs explaining | show the job's own object (graphic-design `meaning-first.md` section 0) · run the guess-the-job test |
+| ไม่สื่อ · ดูไม่ออกว่าทำอะไร | abstract shape · the idea needs explaining | show the job's own object (graphic-design `meaning-first.md` section 0) in **every** variant: the service, not only the product (a repair shop shows a wrench or a tyre lever, not only a bicycle) · run the guess-the-job test |
 | ไม่ใช่เรา · ไม่ใช่แบรนด์ | mood or theme off the profile · copied a reference's colours | re-read the profile's อารมณ์ and ธีม · shift hue to the brief's tone · borrow structure, not look |
 | ดูถูก · ไม่พรีเมียม | too many colours · tight spacing · cheap effects | fewer colours · more white space · one weight of line · drop glow and heavy gradients · finer type |
 | แน่น · รก | too many elements · no hierarchy | cut to 1 message · group by distance · one size step per level |
