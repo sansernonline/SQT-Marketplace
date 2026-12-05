@@ -61,8 +61,16 @@ const evalsDir = join(copy, "evals");
 if (!existsSync(evalsDir)) { console.error(`plugins/${plugin} ไม่มีโฟลเดอร์ evals/`); process.exit(2); }
 const cases = readdirSync(evalsDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
 for (const c of cases) if (only && !new RegExp(only).test(c)) rmSync(join(evalsDir, c), { recursive: true, force: true });
-const kept = cases.filter((c) => !only || new RegExp(only).test(c));
-if (!kept.length) { console.error(`--only "${only}" ไม่ตรงเคสไหนเลย`); process.exit(2); }
+const matched = cases.filter((c) => !only || new RegExp(only).test(c));
+if (!matched.length) { console.error(`--only "${only}" ไม่ตรงเคสไหนเลย`); process.exit(2); }
+// Windows: eval ไม่ยอมเริ่มรอบที่ให้ shell เพราะ sandbox ของ Windows ยังปิดอยู่ (feature gate off) · เคสได้ 0 พร้อม error ทุกรอบ (trade-journal-behaviour 2026-12-05)
+// ข้ามเคสที่ขอ Bash หรือ PowerShell แล้วบอกชื่อ ดีกว่าได้ 0 ที่ไม่ได้วัดอะไร · รันเคสเหล่านี้บน Linux macOS หรือ WSL · เอาออกเมื่อ sandbox ของ Windows ใช้ได้
+const SHELL = /^\s*allowed_tools:\s*\[[^\]]*\b(Bash|PowerShell)\b/m;
+const shellCases = process.platform === "win32" ? matched.filter((c) => SHELL.test(readFileSync(join(evalsDir, c, "case.yaml"), "utf8"))) : [];
+for (const c of shellCases) rmSync(join(evalsDir, c), { recursive: true, force: true });
+if (shellCases.length) console.warn(`ข้าม ${shellCases.length} เคสที่ให้ shell เพราะ Windows ยังไม่มี sandbox ให้ eval: ${shellCases.join(" ")} · รันบน Linux macOS หรือ WSL`);
+const kept = matched.filter((c) => !shellCases.includes(c));
+if (!kept.length) { console.error("ไม่เหลือเคสที่รันบน Windows ได้"); process.exit(2); }
 console.log(`สำเนา: ${copy} · เคส ${kept.length}: ${kept.join(" ")}`);
 if (!(await holdLock("claude-eval"))) process.exit(2); // one paid or heavy claude run at a time per machine; a second run waits here
 
