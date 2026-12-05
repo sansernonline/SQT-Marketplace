@@ -6,7 +6,7 @@
 
 - router สั่งให้เปิด skill ก่อนเขียนคำตอบ แทนถ้อยคำเดิม "open X when you start the work" ที่ model ข้ามทุกครั้งเมื่อตอบเองรอบเดียว · ใช้ทั้งทางหัวหน้า ทางงานกลาง และงานเล็ก (`superuser:quick`)
 - ด่าน Stop ทุกตัวบอกให้เขียนคำตอบฉบับเต็มซ้ำในข้อความถัดไป เพราะข้อความหลังถูกด่านคือข้อความที่ผู้ใช้เห็นเป็นอันสุดท้าย (8 เคสเหลือแค่บรรทัดตอบด่าน)
-- แถว router ใหม่ 11 แถว: product-planning · requirements-writing · project-docs (release notes) · customer-care · shop-principles · course-builder · meeting (เตรียมเจรจา) · travel-prep · fix-at-source ("ทั้งที่ … ควรได้ … แก้" มาก่อน design-gate) · design-gate (รายงานเป็น markdown) · decision-desk ("เลือกเองได้เลย") · self-test 441 → 466 ข้อ
+- แถว router ใหม่ 11 แถว: product-planning · requirements-writing · project-docs (release notes) · customer-care · shop-principles · course-builder · meeting (เตรียมเจรจา) · travel-prep · fix-at-source ("ทั้งที่ … ควรได้ … แก้" มาก่อน design-gate) · design-gate (รายงานเป็น markdown) · decision-desk ("เลือกเองได้เลย") · self-test 441 → 469 ข้อ
 - skill: fix-at-source คงป้าย `Cause:` `Fix:` `Verified:` เป็นอังกฤษทุกภาษา · ground-rules ร่างถึงลูกค้าบอกเวลาที่จะแจ้งผล · design-gate บรรทัดแนวทางและป้าย `(เดา)`
 - เคส decision-log-behaviour และ flag-and-propose-behaviour ให้ตัวตรวจบางตัวดู trace แทนข้อความสุดท้าย
 
