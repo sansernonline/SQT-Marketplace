@@ -33,18 +33,15 @@
       - แนบ Mockup.html มา หรือบอก path ใหม่
    ```
 6. **Lists.** Number only what has an order (steps, a ranking); use bullets for items of the same level. Put one lead-in line before a list that says what it is (`ที่ยังค้างมี 3 อย่าง:`). In a list of different subjects, bold the first few words of each item and put the detail after them (`- **รหัส API:** ยังไม่มี ต้องขอจากคุณ`), so a reader scanning the left edge gets the gist; bold nothing else in that list. Keep each block to one idea and at most 7 lines, with a blank line between blocks, because long Thai lines wrap with no clear break.
-7. **When there are real optional next steps, end with a "ทำต่อได้" block** (English: "Next options") after **ต้องให้คุณทำ**. It offers, it does not ask: no question mark, and the work never waits for a reply.
-   - 2–4 numbered options that fit this moment (never generic ones such as "ถามเพิ่มเติม", never one the user already passed on). Each starts with a verb and names the result, with a cost or risk in brackets only when it changes the choice.
-   - Mark the one you recommend and say why in a few words.
+7. **Do every next step that serves the user's goal before you answer, instead of offering it** (owner 2026-12-05: "หัวข้อทำต่อได้ ทำไมไม่ทำให้เลย หยุดรอทำไม อยากให้ทำให้จบ ให้หมด tasks โดยไม่หยุดถาม"). The step you would recommend, a fix for what you just found, a rerun, a check, the next item of the plan: do it in this turn, choosing between paths per `superuser` `references/autonomy.md`. A "ทำต่อได้" block (English: "Next options") after **ต้องให้คุณทำ** keeps only steps you must not take alone, each marked on its line with why: `นอกงาน` (new work beyond the request) · `เสียเงิน` (spends money past the set budget) · `ย้อนไม่ได้` (cannot be undone) · `รอคุณ` (waits on an owner step above). English markers: `out of scope` · `costs money` · `irreversible` · `waits on you`. The Stop hook blocks options without a marker.
+   - 2–4 numbered options, each starting with a verb and naming the result; it offers, never asks.
    - Close with one line that says how to reply: a digit, or several in the order to do them.
-   - Detail you left out (a full table, the raw log) can be one of the options instead of being pasted in.
-   - No real options (the job is done, nothing to extend) → leave the block out.
+   - Usual case: everything in scope is done, so the block is left out.
    ```
    ทำต่อได้:
-   1. แก้เทสต์ที่ล้ม 2 ตัว (แนะนำ: ข้ออื่นรอข้อนี้)
-   2. รัน eval stack-flutter (ใช้โควตาราว 3%)
-   3. ดูตารางผลเต็ม 12 แถว
-   พิมพ์เลข หรือหลายเลขตามลำดับที่อยากให้ทำ เช่น `1,3`
+   1. รัน eval ทั้ง 6 plugin ใหม่หมด (เสียเงิน: ราว $40 เกินงบ $15 ที่ตั้งไว้)
+   2. ย้าย skill นี้ไป plugin ใหม่ (นอกงาน: คุณขอแค่แก้บั๊ก)
+   พิมพ์เลข หรือหลายเลขตามลำดับที่อยากให้ทำ เช่น `1,2`
    ```
 8. **A reply that is only digits** (`2` · `1,3` · `3 1`) picks from the "ทำต่อได้" list in your answer just before it, in that order. Do them without asking again. With no such list in that answer, the digits are an ordinary message.
 9. **Text the user must type or paste** goes in a code span or a code block, apart from the sentence (พิมพ์ `/reload-plugins`): copying a hard-wrapped terminal line by mouse breaks it (Claude Code interactive mode docs, 2026-12-02).
@@ -56,4 +53,4 @@ Sources for 6–9, all opened 2026-12-02: NN/g [How users read on the web](https
 - [ ] Every table has content in every cell and ends with a 1-line conclusion.
 - [ ] A blocked answer lists only what is blocking and what is needed.
 - [ ] Numbers only where order matters, a lead-in line before each list, text to type in a code span.
-- [ ] "ทำต่อได้" appears only with real options: 2–4, numbered, one recommended, no question, and a line on how to reply.
+- [ ] Every in-scope next step is done; "ทำต่อได้" holds only options marked `นอกงาน` · `เสียเงิน` · `ย้อนไม่ได้` · `รอคุณ`, numbered, no question, with a line on how to reply.
