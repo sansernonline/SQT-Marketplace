@@ -963,6 +963,14 @@ export function promptLanguage(text) {
   return count(own, /[A-Za-z]{2,}/g) >= 3 ? "en" : "";
 }
 
+// The text whose language the reply follows: the latest typed request that has one. A bare pick from a list ("1,2" · "ok")
+// has no language, so it keeps the one before it (seen 2026-12-05: "1,2" after a Thai chat turned off every language note
+// and the Stop check, and the answer came back English under Thai headings)
+export function languageSource(requests) {
+  const own = (requests ?? []).filter((r) => !r.queued);
+  return own.findLast((r) => promptLanguage(r.text))?.text ?? own.at(-1)?.text;
+}
+
 export function languageNote(text) {
   const lang = promptLanguage(text);
   if (lang === "th") return "Language: the user wrote in Thai, so every line they read is Thai: each progress update between tool calls, the short status line when asked what you are doing, and the final answer · logs keep their language (tool-call descriptions, code, file names, command output)";
@@ -1018,7 +1026,7 @@ export function stopGate(input, teamDir, root) {
     ? requestLedger(teamDir, { transcript: input.transcript_path, session: input.session_id, lastText: finalTextOf(input), active: !!input.stop_hook_active }) : "";
   let language = "";
   if (!input.agent_id && !input.stop_hook_active && input.transcript_path && moduleOn(teamDir, "language_check")) {
-    try { language = languageGate(humanRequests(input.transcript_path).filter((r) => !r.queued).at(-1)?.text, finalTextOf(input)); } catch { /* unreadable transcript → no check */ }
+    try { language = languageGate(languageSource(humanRequests(input.transcript_path)), finalTextOf(input)); } catch { /* unreadable transcript → no check */ }
   }
   return [otherStopGates(input, teamDir, root), ledger, language].filter(Boolean).join("\n\n");
 }
@@ -1977,7 +1985,7 @@ function eventExtras(input, event, teamDir, root) {
     parts.push(sessionStartListener(teamDir, configDir, cwd));
   }
   if (event === "UserPromptSubmit" && lead && NOT_USER.test(String(input.prompt ?? "")) && moduleOn(teamDir, "language_check") && input.transcript_path) {
-    try { parts.push(noticeLanguageNote(humanRequests(input.transcript_path).filter((r) => !r.queued).at(-1)?.text)); } catch { /* unreadable transcript → no note */ }
+    try { parts.push(noticeLanguageNote(languageSource(humanRequests(input.transcript_path)))); } catch { /* unreadable transcript → no note */ }
   }
   if (event === "UserPromptSubmit" && lead && !NOT_USER.test(String(input.prompt ?? ""))) {
     const text = String(input.prompt ?? "");
@@ -1987,7 +1995,11 @@ function eventExtras(input, event, teamDir, root) {
       if (loopCancelRequested(text)) { if (loopCancel(input.session_id)) parts.push("วนจนเสร็จ: stopped as the user asked"); }
       else { const req = parseLoopRequest(text); if (req && loopStart(input.session_id, req)) parts.push(loopStartNotice(req)); }
     }
-    if (moduleOn(teamDir, "language_check")) parts.push(languageNote(text));
+    if (moduleOn(teamDir, "language_check")) {
+      let source = text;
+      if (!promptLanguage(text) && input.transcript_path) try { source = languageSource(humanRequests(input.transcript_path)) ?? text; } catch { /* unreadable transcript → this prompt only */ }
+      parts.push(languageNote(source));
+    }
     const r = promptRules(input, teamDir, root, HERE);
     parts.push(...r.warn);
     if (r.flags.length) setFlags(input.session_id, r.flags);   // แจ้งตอนเครื่องมือแรกหลังข้อความนี้ (ข้อ 43)
@@ -3108,6 +3120,17 @@ ${rows}
         && /most of the final answer is English/.test(languageGate("ทำต่อเลยครับ 1,2", labelsOnly))
         && languageGate("ทำต่อเลยครับ 1,2", thaiAnswer) === ""
         && languageGate("please fix the login bug ด้วยนะ", "Fixed the login bug and added a test for the expired token case.") !== "";
+    }],
+    ["language_check: a bare pick (\"1,2\" · \"ok\") keeps the language of the request before it · the Stop check and the notes still run (seen 2026-12-05)", [], true, () => {
+      const req = (text, queued = false) => ({ text, queued });
+      const labelsOnly = "ตัดสินใจเอง\n- D87: add a hook gate for the next-options block rather than only rewording the skill.\n\nต้องให้คุณทำ\n- Close programs you aren't using to free memory, then tell me to restart the 2 jobs.";
+      const th = [req("ทำไมยังเสนอเป็นตัวเลือกอีก แก้ให้ทำเองเลย"), req("1,2")], en = [req("why does it still list options? fix it"), req("1,2")];
+      return languageSource(th) === th[0].text && languageSource(en) === en[0].text
+        && languageSource([req("1,2")]) === "1,2" && languageSource([]) === undefined
+        && languageSource([req("ทำต่อเลย"), req("ok"), req("1", true)]) === "ทำต่อเลย"
+        && /most of the final answer is English/.test(languageGate(languageSource(th), labelsOnly))
+        && languageGate(languageSource(en), "Done. Both fixes are merged and installed on this machine.") === ""
+        && /stays Thai/.test(noticeLanguageNote(languageSource(th)));
     }],
     ["language_check: a subagent report or task notice (with or without the handback prefix) is not a request · its turn keeps the language of the user's last own message", [], true, () => {
       const d = join(tmpdir(), `sqt-lang-notice-${process.pid}`); mkdirSync(d, { recursive: true });
