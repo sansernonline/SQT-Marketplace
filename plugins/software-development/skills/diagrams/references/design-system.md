@@ -53,6 +53,17 @@ Exceptions that do not change with the brand:
 | `t-warn` | Things with conditions — licences, legal limits |
 
 Every frame has a **light fill with a border in the same tone**, not a solid fill, because a solid colour pulls the eye away from the content.
+
+**Colour strength: put it in the small parts and keep big areas white.** Owners reject both ends. Quanton 2026-12-06 figure E3 was "สีมันจืดไปหน่อย" (too pale), and the same day its flow figures with tinted lanes were "ดูฉูดฉาดไป เอากลับเป็นของเดิม" (too loud, rolled back). The redraw the owner was shown used the right column:
+
+| Part | Pale (rejected) | Loud (rejected) | Works |
+|---|---|---|---|
+| Icon tile | about 5% tint, border barely visible | solid fill on every tile | 15–20% tint · 1.5px border in the tone · glyph in the tone's dark shade |
+| Lines and arrowheads | `#9AA3B2` 1.6px (contrast 2.5:1) | coloured lines | `#5E6A7E` 2px (5.5:1) |
+| Secondary text | `#7D8698` (3.7:1) | — | `#4A5466` (7.6:1) |
+| Big areas (lanes · layers · cards) | — | 10% tint plus a coloured header bar | white or at most 4% grey · cards get a soft shadow · the one focal box gets a 1.5–2px border in its colour |
+
+Contrast ratios are against white, worked out with the WCAG 2.x formula on 2026-12-06. The tint percentages are the values of that one redraw, not a measured standard: start there and render.
 If you want an 8th colour, you are using colour for looks, not for meaning.
 
 ## Hand-drawn line icons (from item 6)

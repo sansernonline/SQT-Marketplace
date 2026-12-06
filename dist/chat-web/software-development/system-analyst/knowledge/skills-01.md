@@ -1188,6 +1188,7 @@ Icons: [`references/icons.md`](references/icons.md). Colour by domain: [`referen
 - Mermaid is not in a delivered document, slide or print file. It is only for drafts discussed in chat, or for a README or PR.
 - Every Mermaid block has its theme line, and `fontFamily` sits outside `themeVariables`. Otherwise Mermaid silently falls back to its default font.
 - Thai text in a figure has a line height of at least 1.5, and no text box has a fixed height. Upper vowels and tone marks get cut otherwise.
+- Wire labels sit beside their line, clear of other lines, bends, arrowheads and box borders (`scripts/check-figure-geometry.py` checks this), and the colour is neither pale nor loud ([`references/design-system.md`](references/design-system.md), "Colour strength").
 - Someone who has never seen the system can answer the question the figure was drawn for.
 
 
@@ -1342,6 +1343,17 @@ Exceptions that do not change with the brand:
 | `t-warn` | Things with conditions — licences, legal limits |
 
 Every frame has a **light fill with a border in the same tone**, not a solid fill, because a solid colour pulls the eye away from the content.
+
+**Colour strength: put it in the small parts and keep big areas white.** Owners reject both ends. Quanton 2026-12-06 figure E3 was "สีมันจืดไปหน่อย" (too pale), and the same day its flow figures with tinted lanes were "ดูฉูดฉาดไป เอากลับเป็นของเดิม" (too loud, rolled back). The redraw the owner was shown used the right column:
+
+| Part | Pale (rejected) | Loud (rejected) | Works |
+|---|---|---|---|
+| Icon tile | about 5% tint, border barely visible | solid fill on every tile | 15–20% tint · 1.5px border in the tone · glyph in the tone's dark shade |
+| Lines and arrowheads | `#9AA3B2` 1.6px (contrast 2.5:1) | coloured lines | `#5E6A7E` 2px (5.5:1) |
+| Secondary text | `#7D8698` (3.7:1) | — | `#4A5466` (7.6:1) |
+| Big areas (lanes · layers · cards) | — | 10% tint plus a coloured header bar | white or at most 4% grey · cards get a soft shadow · the one focal box gets a 1.5–2px border in its colour |
+
+Contrast ratios are against white, worked out with the WCAG 2.x formula on 2026-12-06. The tint percentages are the values of that one redraw, not a measured standard: start there and render.
 If you want an 8th colour, you are using colour for looks, not for meaning.
 
 ## Hand-drawn line icons (from item 6)
@@ -1392,7 +1404,7 @@ Not for: a quick diagram in a README · Pull Request · code note → `software-
 
    Never use a colour from an example or reference image. In HTML templates change `--accent` in `:root` (SVG/Python: `ACCENT` in `theme.py`); background that follows the project → append `#accent=<main colour>&bg=<background colour>` to the file name. The 7 icon colour groups (`t-neutral` · `t-edge` · `t-app` · `t-view` · `t-data` · `t-alert` · `t-warn`) and provider/structural exceptions: [`design-system.md`](design-system.md), "Colour system". An 8th colour means colour is used for looks. The main colour must show across the whole figure, with 1 `.focus` card (brand border + glow), a 6px glowing main path and thin grey secondary lines. Full rules: [`focal-point-and-layout.md`](focal-point-and-layout.md).
 6. **Icons.** If an official icon exists (AWS · Azure · Google Cloud · Kubernetes · most open-source tools), use it from `assets/icons/` (205 selected) or `python assets/find-icon.py <name>`; groups, commands, licences in [references/icons.md](icons.md). If not, or it is our own system, draw a line icon (`viewBox 0 0 24 24` · `stroke-width 1.6` · no fill · round caps · readable at 24px, max 3 strokes of detail) and footnote that it is not an official logo (the template has this line). Never mix official and hand-drawn icons in one figure. Never use a logo so that it looks like the provider endorses it.
-7. **Wires.** Same column → down arrow `.down`. Across columns → the `WIRES` list at the end of the file (`{from, fs, to, ts, tp, label}`); the script draws after layout; never write fixed coordinates. Vertical or horizontal only, rounded bends via `elbow()` (use `mx` when lines share a channel). A label must be narrower than the column gap (longer → raise `gap` of `.stage`). At most 5 cross-column lines per figure, to the smallest correct box. A label says what flows (`HTTPS 443`), not `เชื่อมต่อ`; no label if nothing to say; a not-yet-real connection uses `planned:true` with a footnote. Code example: [`wires.md`](wires.md) (open when writing `WIRES`).
+7. **Wires.** Same column → down arrow `.down`. Across columns → the `WIRES` list at the end of the file (`{from, fs, to, ts, tp, label}`); the script draws after layout; never write fixed coordinates. Vertical or horizontal only, rounded bends via `elbow()` (use `mx` when lines share a channel). A label sits beside its line in the gap (`side`), never on a bend, a second line or a box border; the gap is wider than the label plus 40px (longer → raise `gap` of `.stage`). At most 5 cross-column lines per figure, to the smallest correct box. A label says what flows (`HTTPS 443`), not `เชื่อมต่อ`; no label if nothing to say; a not-yet-real connection uses `planned:true` with a footnote. Code example: [`wires.md`](wires.md) (open when writing `WIRES`).
 8. **Layout of process and team charts.** Read top to bottom, 1 level per tier (left to right only with a time axis). Middle element (`.focus`) in the centre, whole figure centred. Same-level things in one frame and one row, with a group name on the border; frame is a single line, no fill; equal card height. One line into a frame if all boxes receive the same thing. Line channels outside frames. Bends are curves (~12px radius), cards 14px corners, frames 20px. Every box has a name and a 1-line description. Details: [`focal-point-and-layout.md`](focal-point-and-layout.md).
 9. **Thai.** `line-height` ≥ 1.5 and never a fixed height on a text box (upper vowels and tone marks get cut). Description text ≥ 12px. Thai has no word spaces, so put `<br>` yourself in long text, and never break inside words like ทีละ · สต็อก · ร้านค้า · เช็ก (`white-space:nowrap`). Font order `"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma` is set in the templates; if the machine has no Thai font vowels land wrong, so always render and look.
 10. **Render and look. Never skip.**
@@ -1410,7 +1422,8 @@ Not for: a quick diagram in a README · Pull Request · code note → `software-
 12. Run `design-gate/no-ai-look` item 3 (for HTML, run its script; also eye gate 3.2; 0 findings from the script is not yet a pass). Hand-off by medium: slide → `slide-deck` · Word / PDF → `document-design` · SRS → `requirements-writing` · app screens → `ui-craft`.
 
 ## Check before done
-- [ ] Every cross-column wire has an arrowhead; no line crosses a box or text; labels readable and not overlapping.
+- [ ] Every cross-column wire has an arrowhead; no line crosses a box or text; labels sit beside their line, clear of other lines, bends and box borders.
+- [ ] Colour is neither pale nor loud ([design-system.md](design-system.md), "Colour strength").
 - [ ] Thai text complete (no missing vowels or tone marks, no word cut mid-word).
 - [ ] Exactly one `.focus` box; header has all 6 parts; logo shows; figure has a date and owner.
 - [ ] Shrunk to 25% width, you can still tell what is where.
@@ -1903,7 +1916,7 @@ This skeleton answers "what does 1 message (request · job · document) pass thr
 - **At most 2 emphasised `.guard` layers**, and explain what they mean in the footnote.
 - **Connect a line to the layer that really does the work**, not the edge of the big box. The lines are drawn above the boxes, so the arrowhead reaches the inner layer.
 - **Lines that share the same gap must not cross.** Shift the bend with `mx` (a line whose end sits higher gets a smaller `mx`), and render to check every time.
-- A label on a line is 1–3 short words saying what flows through (`HTTPS` · `webhook` · `ถาม LLM`) · if the start of the line carries a sequence number, use `lp:"start"` when the final segment is too short
+- A label on a line is 1–3 short words saying what flows through (`HTTPS` · `webhook` · `ถาม LLM`) · if the start of the line carries a sequence number, use `lp:"start"` when the final segment is too short · the label never touches a group border or a second line ([wires.md](wires.md))
 
 
 ## reference: markdown-visuals.md
@@ -2128,7 +2141,8 @@ Symptoms that come up again and again when making figures with the skeletons in 
 | Image is blurry on a slide | Rendered at a 1x multiplier |
 | Image has a lot of white margin | You captured the whole page instead of only `.sheet` |
 | A line comes loose after editing text | You wrote fixed line coordinates instead of using `WIRES` |
-| A label on a line covers a box, or hides the line so it cannot be seen | The label is wider than the gap between columns. Increase `gap` or shorten the label text |
+| A label on a line covers a box, a second line or a bend, or hides the line so it cannot be seen | The label sits centred on the line in a gap narrower than the label. Line the tiles up so the line is straight, put the label beside it with `side`, and widen `gap` or break the label with `<br>` ([wires.md](wires.md)) |
+| The figure looks pale, or the owner says it looks loud | Colour went into the wrong parts. Strength belongs in tiles, lines and small text; big areas stay white ([design-system.md](design-system.md), "Colour strength") |
 | A Thai box name wraps to a second line | The column is too narrow. Widen that column. Do not shrink the font |
 | Icons used as image files, and the lines go wrong everywhere | The script calculates before the images finish loading. Call `draw()` in `window.onload`, not when the script is read (`figure-cloud.html` already does this) |
 | Elbow lines in `figure-flow.html` cross each other | Several lines use the same gap. Set `mx` so a line whose end is higher gets a smaller value, then render again |
@@ -2425,7 +2439,9 @@ If you write fixed coordinates, one text edit knocks the lines off across the wh
 **Rules:**
 
 - **Lines run only vertically or horizontally, and turn with rounded corners.** The `elbow()` function in the skeleton does this itself (horizontal → vertical → horizontal). Use `mx` to shift the bend when several lines share one gap. Do not write a `path` as a straight line from point to point, because when the boxes at the two ends have different heights, the line goes slanted.
-- **A label must be narrower than the gap between columns.** Otherwise it covers a box or hides the line. If a label gets longer, raise the `gap` of `.stage` to match.
+- **Make the line straight first.** A line between two tiles at different heights needs an elbow, and an elbow leaves little straight room for a label. Move the side box down with a top margin until the two tile centres are level, then draw one straight line.
+- **A label sits beside its line, or on one straight stretch of its own line.** Never on a bend, an arrowhead, a second line or a box border (owner 2026-12-06: "ข้อความมันดูทับกันตรงเส้นเชื่อม"; the older checker passed exactly these). Put it in the gap between columns, on the longest straight stretch. `side:"above"` (horizontal stretch) or `side:"left"` / `side:"right"` (vertical stretch) moves it 6px off the line, so the line stays whole (`figure-flow.html` already puts every label above its line, so it has no `side`); a label centred on its own stretch is fine only when the stretch is longer than the label plus 16px.
+- **The gap must be wider than the label plus 2 × 20px.** If not, raise the `gap` of `.stage`, break the label into 2 lines with `<br>`, or move it with `lp`. `scripts/check-figure-geometry.py` fails a label that touches 2 stretches, covers a bend or an arrowhead, or comes within 2px of a box border.
 - Move a label along the line with `lp` (0 = source · 1 = target · omit = middle of the line).
 - For a line not yet really connected, use `planned:true` to get a dashed line, and **explain the meaning in the footnote.**
 - **No more than 5** cross-column lines per figure, because beyond that the figure turns into a spider web.

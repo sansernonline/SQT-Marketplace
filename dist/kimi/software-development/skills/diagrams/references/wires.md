@@ -17,7 +17,9 @@ If you write fixed coordinates, one text edit knocks the lines off across the wh
 **Rules:**
 
 - **Lines run only vertically or horizontally, and turn with rounded corners.** The `elbow()` function in the skeleton does this itself (horizontal → vertical → horizontal). Use `mx` to shift the bend when several lines share one gap. Do not write a `path` as a straight line from point to point, because when the boxes at the two ends have different heights, the line goes slanted.
-- **A label must be narrower than the gap between columns.** Otherwise it covers a box or hides the line. If a label gets longer, raise the `gap` of `.stage` to match.
+- **Make the line straight first.** A line between two tiles at different heights needs an elbow, and an elbow leaves little straight room for a label. Move the side box down with a top margin until the two tile centres are level, then draw one straight line.
+- **A label sits beside its line, or on one straight stretch of its own line.** Never on a bend, an arrowhead, a second line or a box border (owner 2026-12-06: "ข้อความมันดูทับกันตรงเส้นเชื่อม"; the older checker passed exactly these). Put it in the gap between columns, on the longest straight stretch. `side:"above"` (horizontal stretch) or `side:"left"` / `side:"right"` (vertical stretch) moves it 6px off the line, so the line stays whole (`figure-flow.html` already puts every label above its line, so it has no `side`); a label centred on its own stretch is fine only when the stretch is longer than the label plus 16px.
+- **The gap must be wider than the label plus 2 × 20px.** If not, raise the `gap` of `.stage`, break the label into 2 lines with `<br>`, or move it with `lp`. `scripts/check-figure-geometry.py` fails a label that touches 2 stretches, covers a bend or an arrowhead, or comes within 2px of a box border.
 - Move a label along the line with `lp` (0 = source · 1 = target · omit = middle of the line).
 - For a line not yet really connected, use `planned:true` to get a dashed line, and **explain the meaning in the footnote.**
 - **No more than 5** cross-column lines per figure, because beyond that the figure turns into a spider web.

@@ -264,12 +264,12 @@ const WIRES = [
   {from:"u-staff", fs:"r", to:"c-admin", ts:"l"},
   {from:"c-web",   fs:"r", to:"l-api",   ts:"l", step:2, label:"HTTPS", lp:"start", mx:0.55},
   {from:"c-line",  fs:"r", to:"l-api",   ts:"l", step:2, label:"webhook", lp:"start", mx:0.55},
-  {from:"c-admin", fs:"r", to:"l-inbox", ts:"l", label:"REST + token", lp:"start", mx:0.55},
+  {from:"c-admin", fs:"r", to:"l-inbox", ts:"l", label:"REST", lp:"start", mx:0.55},
   {from:"l-rag",   fs:"r", to:"d-kb",    ts:"l", step:3, label:"ค้น",  mx:0.62},
-  {from:"l-rule",  fs:"r", to:"d-json",  ts:"l", step:4, label:"อ่าน", mx:0.62},
+  {from:"l-rule",  fs:"r", to:"d-json",  ts:"l", step:4, label:"อ่าน", lp:"start", mx:0.62},
   {from:"l-bot",   fs:"r", to:"x-llm",   ts:"l", step:5, label:"ถาม LLM", mx:0.24},
   {from:"l-img",   fs:"r", to:"x-ocr",   ts:"l", label:"อ่านภาพ", mx:0.44},
-  {from:"l-inbox", fs:"r", to:"d-db",    ts:"l", step:6, label:"บันทึก", mx:0.62}
+  {from:"l-inbox", fs:"r", to:"d-db",    ts:"l", step:6, label:"บันทึก", lp:"start", mx:0.62}
 ];
 
 /* สีหลักจาก #accent=xxxxxx (ลองธีมโดยไม่แก้ไฟล์) แล้วเลือกสีตัวหนังสือบนพื้น accent ให้อ่านออก */
