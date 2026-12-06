@@ -13,6 +13,7 @@
 | Gemini CLI | สร้างแล้ว · ยังไม่ได้ทดสอบกับ Gemini CLI จริงในรอบนี้ | `dist/gemini-cli/<plugin>/gemini-extension.json` | โครงสร้าง manifest ตรวจ 2026-11-10 |
 | Kimi Code CLI | สร้างแล้ว · ยังไม่ได้ทดสอบกับ Kimi จริงในรอบนี้ | `dist/kimi/<plugin>/kimi.plugin.json` | โครงสร้าง manifest ตรวจ 2026-11-10 |
 | Hermes Agent | สร้างแล้ว · ลองโหลดในโปรเจกต์กับ Hermes v0.23.1 ได้ 84/85 (`superuser` ถูกตัวสแกนกัก) · แบบ `external_dirs` ยังไม่ได้ลอง | `dist/hermes/<plugin>/skills` · `HERMES.md` | 2026-11-15 |
+| Hermes Agent ผ่าน AnyMemory (ส่งขึ้น AMEM แล้วทุกเครื่อง sync ลงไป) | ใช้งานได้ · ใส่ `external_dirs` ได้ 1 plugin ต่อ profile ของ Hermes เพราะ Hermes ไม่โหลดชื่อ skill ที่ซ้ำกันระหว่างโฟลเดอร์ (skill กลางอยู่ในทุก plugin) | `scripts/publish/publish-amem.mjs` (ขั้นที่ 6 ของ `build-dist.cmd` · ตั้ง `AMEM_URL` และ `AMEM_PUBLISH_KEY`) ส่ง `dist/hermes/<plugin>/skills` เป็น agent `hermes-<plugin>` · เครื่อง client รัน `amem-skill sync --agent hermes-<plugin>` | 2026-12-06 ส่งครบ 6 plugin รุ่นตรงทุกตัว และ Hermes v0.23.1 บน Docker โหลดครบ 99 ตัวของ software-development ได้รุ่นใหม่หลังขยับรุ่น (รายงานอยู่ในโปรเจกต์ AnyMemory `qa/2026-12-06-skill-publish-sync-tests.md`) |
 | ChatGPT Custom GPT · Gemini Gem | สร้างแล้ว · ต้องทำมือทีละบทบาท | `dist/chat-web/<plugin>/<บทบาท>/` | ยังไม่ได้ตรวจซ้ำ |
 | ติดตั้งสำเนา skill ในโปรเจกต์ผู้ใช้ (Codex · Gemini · Kimi) พร้อมอัปเดตที่ไม่ทับของที่แก้เอง | ใช้ได้ · มี self-test | `scripts/sync/update-skills.mjs` + `scripts/sync/prior-names.json` | 2026-11-10 self-test ผ่าน |
 

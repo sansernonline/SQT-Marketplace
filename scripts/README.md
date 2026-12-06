@@ -8,13 +8,14 @@ scripts/
 ├─ check/              ตรวจว่าของในรีโปถูกต้อง
 ├─ sync/               ทำให้ไฟล์ที่ต้องเหมือนกันตรงกัน
 ├─ build/              สร้าง dist/ สำหรับเครื่องมืออื่น
+├─ publish/            ส่ง dist/hermes ขึ้น AnyMemory
 ├─ diagrams/           สร้างรูปใน docs/plugins/ จากไฟล์จริง
 └─ install/            ติดตั้งลงเครื่อง
 ```
 
 | กลุ่ม | ไฟล์ | ทำอะไร | รันเมื่อไหร่ |
 |---|---|---|---|
-| — | `build-dist.cmd` | รัน validate → `claude plugin validate --strict` (ตัวตรวจทางการ ข้ามถ้าเครื่องไม่มี Claude Code) → sync-docs → sync-file-map → build-targets ต่อกัน หยุดทันทีถ้าขั้นไหนล้ม (ดับเบิลคลิกได้) | **ก่อน commit** แทนการรันทีละคำสั่ง |
+| — | `build-dist.cmd` | รัน validate → `claude plugin validate --strict` (ตัวตรวจทางการ ข้ามถ้าเครื่องไม่มี Claude Code) → sync-docs → sync-file-map → build-targets → publish-amem (ข้ามถ้าไม่ได้ตั้งค่า AMEM) ต่อกัน หยุดทันทีถ้าขั้นไหนล้ม (ดับเบิลคลิกได้) | **ก่อน commit** แทนการรันทีละคำสั่ง |
 | **check** | `check/validate-marketplace.mjs` | ตรวจ frontmatter / ชื่อ / ความยาว ของทุก skill · agent · plugin | **ก่อน commit ทุกครั้ง** |
 | check | `check/validate-manifests.mjs` | ตรวจ manifest ของทุกเครื่องมือในคำสั่งเดียว: `marketplace.json` · `plugin.json` · `hooks.json` (ไฟล์ที่ hook เรียกต้องมี) · `dist/gemini-cli` · `dist/kimi` · `dist/codex/*.toml` · zip ของ claude.ai · รุ่นใน dist ต้องตรง `plugin.json` · `--source-only` ข้าม dist · `--fail-code=2` สำหรับ hook ที่ต้องล้มแบบปิดประตู · `--self-test` | **pre-commit hook เรียกคำสั่งนี้** · และใน CI |
 | check | `check/content-checks.mjs` + `check/internal-terms.json` | ตัวตรวจเนื้อหา 3 ข้อ: ไฟล์ `CREATION-LOG.md` · `pressure-test*.md` · `test-*.md` ที่รากโฟลเดอร์ skill (agent อ่านเป็นคำสั่งจริง) · คำภายใน (`Phase N` · `Criterion N` · `UAT`) ในโค้ด เทสต์ README ราก และข้อความ commit · อักขระล่องหนใน markdown นอกบล็อกโค้ด (bidi · U+2028 · BOM กลางไฟล์ = error · zero-width · NBSP = warning) · `--commit-msg <ไฟล์>` ตรวจข้อความ commit | `validate-marketplace` เรียกให้ · hook commit เรียก `--commit-msg` ได้ |
@@ -27,6 +28,7 @@ scripts/
 | sync | `sync/sync-includes.mjs` | ไฟล์แม่แบบ (README · prompt · เอกสาร) ดึงหัวข้อจาก skill ด้วย marker ต้นบรรทัด `<!-- include: <path>#<หัวข้อ> -->` … `<!-- /include -->` · สคริปต์เขียนเนื้อหัวข้อทับระหว่าง marker · `--check` ล้มเมื่อไม่ตรงหรือหาหัวข้อไม่เจอ · ให้ skill เป็นต้นฉบับเดียว | **หลังแก้หัวข้อ skill ที่มีไฟล์อื่นดึงไป** |
 | sync | `sync/update-skills.mjs` + `sync/prior-names.json` | อัปเดตสำเนา skill ที่ผู้ใช้คัดลอกไปในโปรเจกต์ (`--from dist/codex/<plugin>/.agents/skills --to <ปลายทาง>`) ด้วย manifest แฮชรายไฟล์ · เขียนทับเฉพาะไฟล์ที่ผู้ใช้ไม่ได้แก้ · แปลงชื่อเก่า (`prior-names.json`) · ลบของเลิกใช้ · `--dry-run` · `--self-test` | เมื่อผู้ใช้ขออัปเดตสำเนา · เพิ่มแถวใน `prior-names.json` เมื่อเปลี่ยนชื่อ skill |
 | **build** | `build/build-targets.mjs` | สร้าง `dist/` สำหรับ claude.ai (zip), Codex CLI, Gemini CLI และหน้าเว็บ ChatGPT / Gemini จาก `plugins/` | **หลังแก้อะไรก็ได้ใน `plugins/`** แล้ว commit `dist/` ไปด้วย |
+| **publish** | `publish/publish-amem.mjs` | ส่ง `dist/hermes/<plugin>/skills` ขึ้น AnyMemory เป็น agent `hermes-<plugin>` 1 ตัวต่อ plugin · `SKILL.md` ที่ไม่มี `version` ได้รุ่นของ plugin ในสำเนาที่ส่ง (ไม่แก้ `dist/`) · ตรวจเพดานของ server ก่อนส่ง (ไฟล์ละ 16 MiB · 3,000 ไฟล์ · คำขอ 64 MiB) แล้วเทียบรุ่นที่ AMEM เก็บกับที่ส่ง · ใช้ `AMEM_URL` และ `AMEM_PUBLISH_KEY` (key แบบ publish จากหน้าเว็บ AMEM) · `--plugin=<ชื่อ>` · `--dry-run` · `--self-test` | `build-dist.cmd` รันให้หลัง merge · เครื่อง client ดึงด้วย `amem-skill sync --agent hermes-<plugin>` |
 | **diagrams** | `diagrams/make.py` | สร้างรูปราว 125 รูปและหน้า README ใน `docs/plugins/` จากไฟล์จริง (ดู [หัวข้อ 6](#6--diagrams)) | **หลังเพิ่มหรือแก้ agent · skill · playbook** |
 | **install** | `install/install-marketplace.ps1` | ติดตั้ง marketplace นี้จากโฟลเดอร์ในเครื่อง | ครั้งแรก และเมื่อเพิ่ม plugin ใหม่ |
 | install | `install/install-global-rules.ps1` / `.sh` | ติดตั้ง `CLAUDE.global.md` เป็น `~/.claude/CLAUDE.md` (สำรองไฟล์เดิมก่อน) แล้วเรียก `install-statusline.mjs` ต่อ | ครั้งแรกบนเครื่องใหม่ และหลังแก้กฎ |
