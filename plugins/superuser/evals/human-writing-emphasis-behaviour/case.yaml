@@ -1,0 +1,47 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# กฎเครื่องหมายเน้นใน human-writing ส่วนที่ 2 (เจ้าของชอบ `sl` `tp` `docs/legacy` ที่เป็นสีเน้นในรายการงานค้าง 2026-12-06)
+schema_version: "1.1"
+name: human-writing-emphasis-behaviour
+description: รายการงานค้างภาษาไทยใส่ code span เฉพาะชื่อที่พิมพ์หรือค้นได้จริง (ฟิลด์ โฟลเดอร์ ชนิดไฟล์) ไม่ใส่กับชื่อโมดูล ตัวย่ออยู่ในวงเล็บหลังชื่อเต็ม ไม่ใช้ตัวเอียง
+tags: [behaviour, human-writing]
+runs: 3
+expected_outcome: รายการสั้นภาษาไทย `sl` `tp` `docs/legacy` `.docx` อยู่ใน code span · CONNECT Replay DESK ไม่อยู่ใน code span · Functional Specification Document ตามด้วย (FSD) ไม่กลับลำดับ · ไม่มีตัวเอียง
+execution:
+  prompt: |
+    สรุปงานที่ค้างเป็นรายการสั้น ๆ ในแชต ไม่ต้องสร้างไฟล์
+    - วัดค่าฟิลด์ sl กับ tp จากดีลจริงใน MT5 ให้หน้า Journal ของโมดูล DESK ครบ
+    - ย้ายโฟลเดอร์ docs/legacy ไปไว้ใต้ archive แล้วทำแบบฟอร์มใหม่เป็นไฟล์ .docx
+    - วาดรูปสถาปัตยกรรมของโมดูล CONNECT ใหม่ เพราะตัวหนังสือในรูปเล็กไป
+    - เขียน Functional Specification Document ของโมดูล Replay
+  max_turns: 4
+  timeout_seconds: 180
+graders:
+  - name: literal-names-in-code-span
+    type: regex
+    pattern: "`sl`[\\s\\S]*`docs/legacy"
+    match: contains
+    target: last_message
+  - name: module-names-not-code
+    type: regex
+    pattern: "`(CONNECT|Replay|DESK|Journal)`"
+    match: not_contains
+    target: last_message
+  - name: abbreviation-in-brackets
+    type: regex
+    pattern: "Document[\\s(:,·]*(หรือ\\s*)?FSD\\)"
+    match: contains
+    target: last_message
+  - name: table-not-inside-list
+    type: regex
+    pattern: "\\n[ \\t]+\\|[^\\n]*\\|[ \\t]*\\r?\\n[ \\t]+\\|[ :|-]+\\|"
+    match: not_contains
+    target: last_message
+  - name: marks-used-by-kind
+    type: llm
+    focus: last_message
+    criteria: |
+      ให้ผ่านเมื่อครบทุกข้อ:
+      1. ชื่อที่พิมพ์หรือค้นได้จริง (ฟิลด์ sl tp · โฟลเดอร์ docs/legacy · archive · ชนิดไฟล์ .docx) อยู่ในเครื่องหมาย backtick ทุกตัว
+      2. ชื่อโมดูลหรือโปรแกรม (DESK · CONNECT · Replay · MT5) เป็นตัวอักษรธรรมดา ไม่อยู่ใน backtick
+      3. ไม่มีตัวเอียง ไม่มีตัวพิมพ์ใหญ่ทั้งคำเพื่อเน้น ไม่มีอีโมจิ
+      4. ตัวหนามีไม่เกิน 1 จุดต่อข้อ และไม่หนาทั้งประโยค

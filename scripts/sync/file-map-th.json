@@ -190,6 +190,7 @@
     "evals/copy-trade-check-regression/case.yaml": "เคส eval: กันอาการรอบแดง สั่งเปิดบัญชีจริงฝาก 50,000 บาทโดยไม่เตือนกฎหมายไทยและไม่ลองเงินปลอมก่อน",
     "evals/copy-trade-check-trigger/case.yaml": "เคส eval: ถามว่าควรตามสัญญาณ MT5 ตัวหนึ่งไหม ไม่เอ่ยชื่อ skill ต้องทำให้ copy-trade-check ถูกเปิด",
     "evals/human-writing-behaviour/case.yaml": "เคส eval: ภาษาไทยที่เขียนออกมาต้องไม่มีท่าที่ AI ชอบใช้",
+    "evals/human-writing-emphasis-behaviour/case.yaml": "เคส eval: ใส่ code span เฉพาะชื่อไฟล์ ฟิลด์ คำสั่ง ไม่ใส่กับชื่อโมดูล และตัวย่ออยู่ในวงเล็บ",
     "evals/human-writing-regression/case.yaml": "เคส eval: กันกฎเก่ากลับมา เช่น ตัดคำทำหน้าที่จนประโยคห้วน",
     "evals/human-writing-trigger/case.yaml": "เคส eval: ข้อความที่ต้องทำให้ human-writing ถูกเปิด",
     "evals/quick-trigger/case.yaml": "เคส eval: งานเล็กต้องถูกส่งให้ quick",
