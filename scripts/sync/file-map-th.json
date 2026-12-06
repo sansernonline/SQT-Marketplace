@@ -592,6 +592,8 @@
   "superuser_files": {
     "scripts/budget.mjs": "พิมพ์โควตาเป็น % ความเร็วการใช้ วันที่คาดว่าจะหมด ตอนเริ่มและจบงาน · status --json ให้เครื่องมืออื่นอ่าน",
     "scripts/budget.test.mjs": "ทดสอบ budget.mjs ด้วยข้อมูลโควตาสมมติ",
+    "scripts/resources.mjs": "บอก RAM disk CPU ที่ว่างในบรรทัดเดียว · wait รอจนเครื่องว่างพอแล้วค่อยรันงานเดิมใหม่ แทนการขอให้เจ้าของปิดโปรแกรม",
+    "scripts/resources.test.mjs": "ทดสอบ resources.mjs ด้วยค่าสมมติ และอ่านค่าจริงของเครื่อง 1 รอบ",
     "references/code-extensions.md": "ส่วนที่ใช้เฉพาะงานโค้ดของ skill กลางใน plugin superuser",
     "SKILL.md": "หัวหน้าทีม: รับงาน วัดขนาด เลือก playbook แจกงาน ตรวจ รายงาน",
     "references/agents.md": "รายชื่อ agent ของ plugin และงานที่แต่ละตัวรับ",
