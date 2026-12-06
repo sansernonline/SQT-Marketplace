@@ -25,6 +25,16 @@ Not for: the look of kept documents (headings, tables, text boxes, theme) → `d
 - **Figures that change over time** (prices · tax rates · law · filing deadlines): give the source and the date checked. Cite only sources you actually opened, with a link or DOI. Mark hypothetical numbers or mock data with the label `ตัวอย่าง` from the first place they appear.
 - **Dates** in Thai text use พ.ศ. or ค.ศ., one style across the whole set. File names, codes, and machine-read data use `YYYY-MM-DD` in Common Era.
 - **Task status** uses these 5 words in every document: `เสร็จ · ทำอยู่ · ติด · รออนุมัติ · ค้างอยู่`. Check results use `ผ่าน · ไม่ผ่าน`.
+- **Emphasis marks: each mark has one job**, so the reader can tell what kind of thing a word is from how it looks. A code span shows as a coloured highlight in the terminal and in chat, so it is the strongest mark; spend it only on literal names (owner 2026-12-06: liked `sl` `tp` `docs/legacy` standing out in a status list). Use the same mark for the same kind of thing through the whole answer.
+
+| Mark | Use for | Example | Not for |
+|---|---|---|---|
+| code span | A literal string someone could type, search for or find on disk: file and folder paths · file types · field, variable, function and setting names · commands and anything the user must type · exact values · error text | วัดค่า `sl` กับ `tp` · ย้าย `docs/legacy` · ไฟล์ `.docx` · พิมพ์ `/reload-plugins` | Product, module or project names in a sentence (CONNECT · Replay) · whole sentences · stressing ordinary words |
+| **bold** | The label that names a block (**ต้องให้คุณทำ**) · lead words of list items on different subjects · the one word or number per paragraph the reader must not miss (**ยังไม่ได้ตรวจ**) | **ผมทำต่อได้เอง** · ยังเหลือ **2 ข้อ** ที่ต้องตัดสิน | Every line · whole sentences · more than one stress per paragraph |
+| (brackets) | The abbreviation after its full form · a 1–4 word explanation of a term · an evidence tag | เอกสารสเปก (FSD) · (อนุมาน) | A second sentence: a long aside becomes its own sentence |
+| "quotes" | Words someone said or wrote, kept exact: the owner's feedback, a message from a third party, a title | เจ้าของบอก "สีส้มโอเค" | Text to type (code span) · stress |
+
+Never use italics (Thai has no italic face and terminals often drop it; stress with word order or `เลย` `ต่างหาก`), ALL CAPS, underline, colour codes or emoji. One mark per word: no bold code spans, no quotes inside brackets.
 
 ### 3 · Words
 - Use words people actually say. No bureaucratic words or literal-translation jargon. Keep terms the field uses in English (token · prompt · API · OCR). Explain a coined or confusing term the first time. Abbreviations → `human-writing/spell-out-abbreviations`.
