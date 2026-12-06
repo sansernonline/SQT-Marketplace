@@ -3,11 +3,11 @@
 import { mkdirSync, writeFileSync, existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { readJson, moduleOn, semverGt, setFlags, takeFlags } from "./util.mjs";
+import { readJson, moduleOn, semverGt, setFlags, takeFlags, sessionOnce, sessionSeen } from "./util.mjs";
 import { preRules, promptRules, postRules, stopRules } from "./rules.mjs";
 import { scoreRule, scoredRoutes, fixHomonyms, homonymWarn, toolRoute, suggestSkill, replayRoutes, qualify } from "./router.mjs";
 import { parseLoopRequest, loopCancelRequested, loopStep, loopStart, loopStopGate, loopActive } from "./loop.mjs";
-import { scopeOk, versionNotice, digestNotice, lintHint, runListener, bashChecks, commandDir, ESCAPE_CLAUSE } from "./notices.mjs";
+import { scopeOk, versionNotice, staleSessionNotice, rememberLoaded, digestNotice, lintHint, runListener, bashChecks, commandDir, ESCAPE_CLAUSE } from "./notices.mjs";
 
 // principles/ โหลดเป็น skill เหมือน skills/ (plugin.json "skills")
 const skillExists = (root, s) => readdirSync(root).some((p) => ["skills", "principles"].some((d) => existsSync(join(root, p, d, s, "SKILL.md"))));
@@ -158,6 +158,28 @@ export function extraGates(env) {
       return /99\.0\.0/.test(first) && again === "" && /99\.0\.0/.test(day) && /99\.1\.0/.test(changed) && versionNotice({ hereDir: HERE, configDir: conf, now: t + 3 }) === "" && semverGt("3.10.0", "3.9.9") && !semverGt("3.9.9", "3.10.0");
     }],
     ["แจ้งรุ่นใหม่: ไม่มี marketplace → เงียบ ไม่ error", [], true, () => versionNotice({ hereDir: HERE, configDir: join(base, "nowhere") }) === ""],
+    ["แจ้งรุ่นใหม่ทุก plugin: plugin อื่นมีรุ่นใหม่ · plugin ใหม่ยังไม่ติดตั้ง · plugin ใหม่อย่างเดียวไม่แจ้งซ้ำรายวัน", [], true, () => {
+      const c = join(base, "conf-all"), mine = readJson(join(HERE, "..", ".claude-plugin", "plugin.json"), {}).version, t = Date.now();
+      const pub = (name, v) => { const d = join(c, "plugins", "marketplaces", "mk", "plugins", name, ".claude-plugin"); mkdirSync(d, { recursive: true }); writeFileSync(join(d, "plugin.json"), JSON.stringify({ version: v })); };
+      const inst = (gd) => writeFileSync(join(c, "plugins", "installed_plugins.json"), JSON.stringify({ plugins: { "superuser@mk": [{ version: mine }], "graphic-design@mk": [{ version: gd }], "other@elsewhere": [{ version: "1.0.0" }] } }));
+      pub("superuser", mine); pub("graphic-design", "0.2.0"); pub("brand-new", "1.0.0"); inst("0.1.0");
+      const first = versionNotice({ hereDir: HERE, configDir: c, now: t }), again = versionNotice({ hereDir: HERE, configDir: c, now: t + 1000 }), day = versionNotice({ hereDir: HERE, configDir: c, now: t + 90000000 });
+      inst("0.2.0"); const onlyNew = versionNotice({ hereDir: HERE, configDir: c, now: t + 90001000 }), onlyNewDay = versionNotice({ hereDir: HERE, configDir: c, now: t + 200000000 });
+      return /graphic-design 0\.2\.0 \(installed 0\.1\.0\)/.test(first) && /brand-new 1\.0\.0 \(new, not installed\)/.test(first) && !/superuser \d/.test(first)
+        && /claude plugin install <name>@mk/.test(first) && again === "" && /graphic-design/.test(day)
+        && !/graphic-design/.test(onlyNew) && /brand-new/.test(onlyNew) && onlyNewDay === "";
+    }],
+    ["session เก่า: plugin อื่นถูกอัปเดตหลังเปิด session → แจ้งครั้งเดียว · ไม่มีบันทึกตอนเปิด → ดูแค่ superuser", [], true, () => {
+      const c = join(base, "conf-stale"), d = join(base, "sess-stale"), mine = readJson(join(HERE, "..", ".claude-plugin", "plugin.json"), {}).version;
+      const once = (s, k) => sessionOnce(s, k, d), seen = (s, k) => sessionSeen(s, k, d), args = (sid) => ({ hereDir: HERE, configDir: c, sid, once, seen });
+      const pub = (name, v) => { const p = join(c, "plugins", "marketplaces", "mk", "plugins", name, ".claude-plugin"); mkdirSync(p, { recursive: true }); writeFileSync(join(p, "plugin.json"), JSON.stringify({ version: v })); };
+      const inst = (su, gd) => writeFileSync(join(c, "plugins", "installed_plugins.json"), JSON.stringify({ plugins: { "superuser@mk": [{ version: su }], ...(gd ? { "graphic-design@mk": [{ version: gd }] } : {}) } }));
+      pub("superuser", mine); pub("graphic-design", "0.2.0"); pub("late", "1.0.0"); inst(mine, "0.1.0");
+      rememberLoaded(args("a")); const quiet = staleSessionNotice(args("a"));
+      inst(mine, "0.2.0"); const upd = staleSessionNotice(args("a")), again = staleSessionNotice(args("a")), noSnap = staleSessionNotice(args("b"));
+      inst("999.0.0", "0.2.0"); const su = staleSessionNotice(args("b"));
+      return quiet === "" && /graphic-design 0\.2\.0/.test(upd) && /reload-plugins/.test(upd) && again === "" && noSnap === "" && /superuser 999\.0\.0 \(this session runs /.test(su) && !/graphic-design/.test(su);
+    }],
     ["digest: มี digest.md → ส่งและตัดที่เพดาน · ไม่มีไฟล์ → ว่าง", [], true, () => {
       const none = digestNotice(team) === ""; writeFileSync(join(team, "digest.md"), "สรุป\n".repeat(2000));
       const t = digestNotice(team); return none && t.includes("digest.md") && t.length < 3200;
