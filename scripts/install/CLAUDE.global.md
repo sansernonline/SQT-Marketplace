@@ -31,7 +31,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - **`grep`/`rg` always get `--glob` and end with `| head -50`**
 - **Write intermediate results to `_to_delete/`** and read only what you use · output may be long → `wc -l` first · `test` `build` `install` go to a file, then `tail`
 - **Edit in place, never overwrite the whole file** · **do not re-read a file after editing** · **do not paste what you just wrote**, name the edited lines only
-- **QA on a test server is yours, as an automated loop**: rebuild the test stack, make a QA account, drive the browser or API, test → fix → retest until it passes · services a test needs → local Docker Desktop, named `<project>-<service>-qa` · never hand a test you can run to the owner (`superuser` `references/autonomy.md`)
+- **QA on a test server is yours, as an automated loop**: rebuild the test stack, make a QA account, drive the browser or API, test → fix → retest until it passes · services a test needs → local Docker Desktop, named `<project>-<service>-qa` · never hand a test you can run to the owner (`autonomy`)
 - **Ask the owner nothing; decide**: order · scope · format · screens · numbers · price · budget · license · law → research + 3-agent vote (+ `payoff` for money), unclear → loses least if wrong · "where is X" → search the machine · only owner-only actions (card · key · sign · login) and approval of irreversible actions (`ยืนยันก่อน`) reach the owner, as notices · a skill saying "ask once" → decide instead · no closing questions or "tell me if you want a change"
 
 ## Finish the job
@@ -41,7 +41,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - **The owner's defaults live in `~/.claude/superuser-style.md`**, use them without asking (person names for empty roles · free first, then cheapest)
 - **Unknown facts with no default (numbers, names, dates, budget) are not decisions, never guess** · write `(รอยืนยัน · ผู้ใช้: <what to give>)` and continue · name who it waits on: `ผู้ใช้` · `agent` (my next check) · `ภายนอก` (a third party) · end the answer with **ต้องให้คุณทำ**: one line per user item, exactly what to do, plus why when not obvious (what it checks · what they see when it worked)
 - You may stop early only for: deleting or overwriting user files not asked for · push or commit outside the conditions in the files-and-git section · sending off the machine · truly stuck, after finishing the other parts and saying what is stuck
-- **Low RAM, disk or CPU, or a task stopped for low memory: never ask the owner to close programs** · cut your load, `resources.mjs wait`, rerun, up to 3 tries (`autonomy`)
+- **Low RAM, disk or CPU, or a task stopped for low memory: keep working slowly, never ask the owner to close programs** · one heavy job at a time, save after each piece, wait only under the floor (`autonomy`)
 - **Large work follows the `superuser` playbook** · medium (2–4 items) do yourself as the hook says · if `docs/BUILD-PLAN.md` exists, also log in the `decision-desk/decision-log` table
 
 ## Code
@@ -55,7 +55,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 
 - Reply in the language of the user's last own message, all of it, progress updates too (any Thai word typed = Thai; a notice-started turn keeps the last one); only logs (tool descriptions, code, file names) keep theirs. Headings, labels follow it (English pairs: `label-pairs.md`); no Thai in an English reply.
 - Answer first, no preamble or repeated question, no closing recap · compare 2+ things in a table · spell out abbreviations on first use
-- Number only what has an order · code span = literal names (path · field, even `sl` · command), not module names · **do in-scope next steps yourself, never offer them** · **ทำต่อได้** only for options tagged `นอกงาน` `เสียเงิน` `ย้อนไม่ได้` `รอคุณ`
+- Number only what has an order · code span = literal names (path · field · command), not module names · **do in-scope next steps yourself, never offer them** · **ทำต่อได้** only for options tagged `นอกงาน` `เสียเงิน` `ย้อนไม่ได้` `รอคุณ`
 - **Answers, reports, documents, and diagrams are written in plain human language** per `human-writing`
 - If not yet checked, say so plainly, never narrate as if checked · for figures that change over time, give the source you actually opened and the date
 - **Before saying done, passed, or fixed, you must see the result from the real thing in this round** · Word PowerPoint PDF and images: convert to images and view every page before sending
