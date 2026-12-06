@@ -18414,21 +18414,22 @@ Exceptions that do not change with the brand:
 | `t-alert` | Queues, work that can pile up, things that hurt when they break |
 | `t-warn` | Things with conditions — licences, legal limits |
 
-Every frame has a **light fill with a border in the same tone**, not a solid fill, because a solid colour pulls the eye away from the content. The one exception is colour by sub-project, at the end of this section.
+Every frame has a **light fill with a border in the same tone**, not a solid fill, because a solid colour pulls the eye away from the content. The one exception is colour by sub-project, at the end of this section, and it covers icon tiles only.
 
 **Colour strength: put it in the small parts and keep big areas white.** Owners reject both ends. Quanton 2026-12-06 figure E3 was "สีมันจืดไปหน่อย" (too pale), and the same day its flow figures with tinted lanes were "ดูฉูดฉาดไป เอากลับเป็นของเดิม" (too loud, rolled back). The redraw the owner was shown used the right column:
 
 | Part | Pale (rejected) | Loud (rejected) | Works |
 |---|---|---|---|
-| Icon tile | about 5% tint, border barely visible | solid fill on every tile | 15–20% tint · 1.5px border in the tone · glyph in the tone's dark shade |
+| Icon tile | about 5% tint, border barely visible | solid fill on every tile | 15–20% tint · 1.5px border in the tone · glyph in the tone's dark shade (solid only under colour by sub-project below) |
 | Lines and arrowheads | `#9AA3B2` 1.6px (contrast 2.5:1) | coloured lines | `#5E6A7E` 2px (5.5:1) |
 | Secondary text | `#7D8698` (3.7:1) | — | `#4A5466` (7.6:1) |
 | Big areas (lanes · layers · cards) | — | 10% tint plus a coloured header bar | white or at most 4% grey · cards get a soft shadow · the one focal box gets a 1.5–2px border in its colour |
 
 Contrast ratios are against white, worked out with the WCAG 2.x formula on 2026-12-06. The tint percentages are the values of that one redraw, not a measured standard: start there and render.
 
-**Colour by sub-project.** When a figure shows the sub-projects of one system with numbered badges, colour can say which sub-project a part belongs to instead of the 7 groups. Give each sub-project one colour, use it solid on that sub-project's icon tiles and on its badge, with a white glyph at 3:1 or more against white. Outside things get no icon (text-only cards) or stay grey. Drop the legend and say it in one footnote line. Quanton E3 (2026-12-06) used teal CONNECT `#0F97AA` (3.5:1) · purple LAB `#7B5CF0` (4.5:1) · orange INTEL `#C9750A` (3.5:1) · red DESK `#E2524A` (3.8:1); a fresh eye check passed the colour as "separates the projects, not loud", and the owner has not judged it yet.
 If you want an 8th colour, you are using colour for looks, not for meaning.
+
+**Colour by sub-project (exception, not yet owner-judged).** Only when a figure shows the sub-projects of one system with numbered badges, colour can say which sub-project a part belongs to instead of the 7 groups. Give each sub-project one colour, use it solid on that sub-project's icon tiles and on its badge (never on frames, lanes or lines), with a white glyph at 3:1 or more against white. Outside things get no icon (text-only cards) or stay grey. Drop the legend and say it in one footnote line. Quanton E3 (2026-12-06) used teal CONNECT `#0F97AA` (3.5:1) · purple LAB `#7B5CF0` (4.5:1) · orange INTEL `#C9750A` (3.5:1) · red DESK `#E2524A` (3.8:1); a fresh eye check passed the colour as "separates the projects, not loud", and the owner has not judged it yet. Every other figure keeps the tinted tiles in the table above.
 
 ## Hand-drawn line icons (from item 6)
 
@@ -18789,7 +18790,7 @@ Open when you build or restyle a figure and need the full rules behind the short
 - **Text size depends on where the figure will be placed, not on the canvas.** A figure placed in an A4 document must be worked back from the placed size: the smallest text after placing must be ≥ 7 pt → `minimum px = 0.247 × canvas width(px) ÷ placed width(cm)`. A 2000px canvas on a 17 cm portrait page = 29px; on a 25.7 cm landscape page = 20px. After enlarging the font, boxes must be wide enough that Thai names are not cut mid-word.
 - **2 versions from one source file:** the full version (all 6 header parts, for standalone or slide use) and the in-document version (`?embed=1` hides the header because the document's caption already says it; a repeated header makes the figure smaller and cluttered). Make the aspect ratio wide enough to fill a landscape page (width ÷ height ≥ 1.46).
 - **The whole set of figures uses one CSS file** (`figure-theme.css` next to the source files) that pulls colour, font and logo from the project's identity (`assets/logo/` · mockup tokens). Change it in one place and every figure follows.
-- **The beauty gate for figures** runs together with the beauty gate for documents (`document-design` → `references/branded-document-design.md` step 2): main path is a solid line in the strong colour · secondary lines grey · a legend · flow order numbered when there are more than 3 steps.
+- **The beauty gate for figures** runs together with the beauty gate for documents (`document-design` → `references/branded-document-design.md` step 2): main path is a solid line in the strong colour · secondary lines grey · a legend (or, under colour by sub-project in [design-system.md](design-system.md), one footnote line instead) · flow order numbered when there are more than 3 steps.
 
 ## Colour weight
 
@@ -18805,7 +18806,7 @@ A readable but flat figure (white cards that all look alike, all lines the same 
 |---|---|
 | Canvas | Use the same background as the app's identity. A dark app gets a figure that is dark all over (not a white frame around a dark image) · faint dot-grid pattern, at most 8% opaque, for depth |
 | Main path | 6px thick in the brand colour + glow (`filter: drop-shadow(0 0 8px <brand colour 75%>)`) · secondary lines thin, grey, no glow. The difference is clear enough that the legend need not be read |
-| Focal point | 1 `.focus` card per figure: 3px brand-colour border + surrounding glow + icon with brand-colour fill · other cards' fill blends into the canvas |
+| Focal point | 1 `.focus` card per figure: 3px brand-colour border + surrounding glow + icon with brand-colour fill · other cards' fill blends into the canvas · the glow belongs to this dot-grid look; on a plain white sheet the focal box keeps the border only ([pitfalls.md](pitfalls.md)) |
 | Sequence badge | Brand-colour fill, text in the canvas colour + a light glow |
 | Contrast | Secondary text on a dark fill ≥ 7:1 (light grey, not mid grey) |
 | Theme | Every colour is a variable in a single css file · arrowheads read colour from the variable (`getComputedStyle`), no values hard-coded in JavaScript · meaning colours (`t-app` `t-alert` `t-warn`) have a dark-background pair · no colour in `style=""` of figure files |
@@ -19218,13 +19219,13 @@ Symptoms that come up again and again when making figures with the skeletons in 
 | A label on a line covers a box, a second line or a bend, or hides the line so it cannot be seen | The label sits centred on the line in a gap narrower than the label. Line the tiles up so the line is straight, put the label beside it with `side`, and widen `gap` or break the label with `<br>` ([wires.md](wires.md)) |
 | The figure looks pale, or the owner says it looks loud | Colour went into the wrong parts. Strength belongs in tiles, lines and small text; big areas stay white ([design-system.md](design-system.md), "Colour strength") |
 | Every card is an icon tile, a name and a description, so the figure reads as a template (no-ai-look eye check item 3, Quanton E3 2026-12-06) | Keep icons for the system's own parts. Cards for outside things (providers · broker · cloud backup) are text only: group label, bold name, 1–2 lines of description |
-| A box has a border and a soft shadow at the same time | Pick one depth cue per box. Outside cards get the soft shadow and no border; the one focal box gets the border. Its glow belongs only to the approved dot-grid look in [focal-point-and-layout.md](focal-point-and-layout.md); on a plain white sheet it reads as an AI tell (Quanton E3 eye check, 2026-12-06) |
-| The legend shows colours the figure does not use, or meanings that do not match | List only colours that appear. When colour says which sub-project a part belongs to (the same colour as its numbered badge), drop the legend and say it in one footnote line |
-| A Thai label breaks mid-phrase, or a line ends with `·` | Put `<br>` at a phrase boundary yourself and never end a line with `·`: write `ราคาเข้า<br>คำสั่งเทรดออก`, not `ราคา ·<br>คำสั่งเทรด`. Wrap codes and paths in `white-space:nowrap`, so `(NFR-BAK-030)` never splits into `NFR-` and `BAK-030` |
-| An arrow stops in empty space beside the box it means, or its head pokes into a borderless card | The line ends at the unit, not at the card around it. Give a target inside a group its own card (white, soft shadow). On a borderless side card, move the side padding from the card to its rows, so a row is as wide as its card and the arrowhead stops at the card edge |
-| A line from a shared outside card ends at a group and the reader guesses the wrong user (news for INTEL read as going to LAB, then to DESK) | Pointing at the group header or the gap between rows did not fix it. Split the outside cards by who uses them (`ภายนอก · ของ LAB`, `ภายนอก · ของ INTEL`), stack the users as wide cards with the icon on the left so each is reachable from the side, and line each outside card up with the card it feeds, so every line runs straight into its own card |
-| A group label repeats the name of the only box inside it (`terminal MetaTrader 5` over `terminal MT5`) | Name the group for its role (`ต่อกับโบรกเกอร์`), or drop the label |
-| The footnote is one dense paragraph across the sheet | One note per line, in two columns, and cut what the figure already shows |
+| A box has a border and a soft shadow at the same time (Quanton E3 eye check, 2026-12-06) | Pick one depth cue per box. Outside cards get the soft shadow and no border; the one focal box gets the border. Its glow belongs only to the approved dot-grid look in [focal-point-and-layout.md](focal-point-and-layout.md); on a plain white sheet it reads as an AI tell |
+| The legend shows colours the figure does not use, or meanings that do not match (Quanton E3, 2026-12-06) | List only colours that appear. When colour says which sub-project a part belongs to (the same colour as its numbered badge), drop the legend and say it in one footnote line |
+| A Thai label breaks mid-phrase, or a line ends with `·` (Quanton E3, 2026-12-06) | Put `<br>` at a phrase boundary yourself and never end a line with `·`: write `ราคาเข้า<br>คำสั่งเทรดออก`, not `ราคา ·<br>คำสั่งเทรด`. Wrap codes and paths in `white-space:nowrap`, so `(NFR-BAK-030)` never splits into `NFR-` and `BAK-030` |
+| An arrow stops in empty space beside the box it means, or its head pokes into a borderless card (Quanton E3, 2026-12-06) | The line ends at the unit, not at the card around it. Give a target inside a group frame its own card inside the frame (white, soft shadow; the frame itself stays unshadowed). On a borderless side card, move the side padding from the card to its rows, so a row is as wide as its card and the arrowhead stops at the card edge |
+| A line from a shared outside card ends at a group and the reader guesses the wrong user (news for INTEL read as going to LAB, then to DESK; Quanton E3, 2026-12-06) | Pointing at the group header or the gap between rows did not fix it. Split the outside cards by who uses them (`ภายนอก · ของ LAB`, `ภายนอก · ของ INTEL`), stack the users as wide cards with the icon on the left so each is reachable from the side, and line each outside card up with the card it feeds, so every line runs straight into its own card |
+| A group label repeats the name of the only box inside it (`terminal MetaTrader 5` over `terminal MT5`; Quanton E3, 2026-12-06) | Name the group for its role (`ต่อกับโบรกเกอร์`), or drop the label |
+| The footnote is one dense paragraph across the sheet (Quanton E3, 2026-12-06) | One note per line, in two columns, and cut what the figure already shows |
 | A Thai box name wraps to a second line | The column is too narrow. Widen that column. Do not shrink the font |
 | Icons used as image files, and the lines go wrong everywhere | The script calculates before the images finish loading. Call `draw()` in `window.onload`, not when the script is read (`figure-cloud.html` already does this) |
 | Elbow lines in `figure-flow.html` cross each other | Several lines use the same gap. Set `mx` so a line whose end is higher gets a smaller value, then render again |
