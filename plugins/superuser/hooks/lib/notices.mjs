@@ -125,14 +125,17 @@ export function staleSessionNotice({ hereDir, configDir, sid, once = sessionOnce
 // เจ้าของ 2026-12-06 "อยากให้ agent ทำงานแม้แรมเหลือน้อยได้ไหม ให้ค่อยๆ ทำไป นานก็ไม่เป็นไร ให้มีการบันทึกผลไว้เป็นช่วงๆ"
 // D107 ไม่เช็กตอนรับคำขอเพราะ RAM ลดกลางงาน จึงเช็กตอนคำสั่งงานหนักจะเริ่มแทน · อ่าน os.freemem อย่างเดียว ไม่เสียเวลา
 // เกณฑ์เดียวกับ DEFAULTS ใน skills/superuser/scripts/resources.mjs (ramGb 4 · ramFloorGb 1) · แจ้งไม่เกิน 1 ครั้งต่อ 10 นาทีต่อ session
-export const HEAVY_COMMAND = /\b(?:plugin eval|plugin-eval\.mjs|docker (?:build|compose|run)|playwright|build-dist|pytest|cargo build|(?:npm|pnpm|yarn) (?:run )?(?:build|test))\b/i;
+// macOS: os.freemem ไม่นับแคชที่คืนได้ RAM จึงอ่านได้ต่ำกว่าจริง ตัวเตือนอาจขึ้นบ่อยเกิน (ยังไม่ได้ลองบน macOS) · ปิดได้ด้วยโมดูล low_memory
+// ดูเฉพาะต้นคำสั่งของแต่ละช่วง (แยกที่ && || ; |) จึงไม่จับคำสั่งที่แค่เอ่ยชื่อ เช่น echo npm test · git log --grep=pytest (ผู้ตรวจ 2026-12-06)
+export const HEAVY_START = /^(?:(?:npx|bunx|uv run|pnpm dlx)\s+)?(?:claude plugin eval|node\s+\S*plugin-eval\.mjs|docker(?:-compose| compose| build| run)|playwright|pytest|python3? -m pytest|vitest|jest|cargo (?:build|test)|(?:npm|pnpm|yarn|bun) (?:run )?(?:build|test)|dotnet (?:build|test|publish)|mvn|gradle|\.\/gradlew|(?:cmd\s+\/+c\s+)?"?\S*build-dist(?:\.cmd|\.sh)?"?)(?:\s|$)/i;
+export const isHeavyCommand = (cmd) => String(cmd ?? "").split(/&&|\|\||;|\|/).some((part) => HEAVY_START.test(part.trim().replace(/^(?:\w+=\S*\s+)+/, "")));
 export function lowMemoryHint(input, { hereDir, freeGb = freemem() / 1024 ** 3, once = sessionOnce, now = Date.now() } = {}) {
-  if (input.tool_name !== "Bash" || !HEAVY_COMMAND.test(String(input.tool_input?.command ?? ""))) return "";
+  if (input.tool_name !== "Bash" || !isHeavyCommand(input.tool_input?.command)) return "";
   if (!(freeGb < 4) || !input.session_id || !once(input.session_id, `lowmem:${Math.floor(now / 600000)}`)) return "";
   const script = join(hereDir, "..", "skills", "superuser", "scripts", "resources.mjs").replace(/\\/g, "/"), gb = freeGb.toFixed(1);
-  const after = `if it is stopped for memory, run \`node "${script}" wait\` in the background, then resume from the saved point · never ask the owner to close programs`;
-  if (freeGb < 1) return `RAM ${gb} GB free, under the 1 GB floor: run \`node "${script}" wait\` in the background first and start this command when it says work can go on, in slow mode (one heavy job at a time, progress saved after each piece) · ${after}`;
-  return `RAM ${gb} GB free (under 4 GB): keep working in slow mode, taking longer is fine — run this heavy job alone (no parallel workers, eval -j 1, smaller batches) and save progress after each piece (the รับงานต่อ line, or per-item results a rerun skips) · ${after}`;
+  const rule = "never ask the owner to close programs (superuser `autonomy`, Low RAM)";
+  if (freeGb < 1) return `RAM ${gb} GB free, under the 1 GB floor: run \`node "${script}" wait\` in the background before this command, then go on in slow mode · ${rule}`;
+  return `RAM ${gb} GB free (under 4 GB): keep working in slow mode, taking longer is fine — run this heavy job alone (no parallel workers, eval -j 1, smaller batches) and save progress after each piece (the รับงานต่อ line, or per-item results a rerun skips) · stopped for memory → \`node "${script}" wait\` in the background, then resume from the saved point · ${rule}`;
 }
 
 // ── digest ตอนเริ่ม session (P8 เขียนสคริปต์ที่สร้างไฟล์นี้) ─────────────────────────────────
