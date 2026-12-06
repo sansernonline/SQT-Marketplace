@@ -1028,11 +1028,15 @@ export function requestNotice(dir) {
 export function stopGate(input, teamDir, root) {
   const ledger = !input.agent_id && input.transcript_path && existsSync(input.transcript_path) && moduleOn(teamDir, "request_ledger")
     ? requestLedger(teamDir, { transcript: input.transcript_path, session: input.session_id, lastText: finalTextOf(input), active: !!input.stop_hook_active }) : "";
-  let language = "";
-  if (!input.agent_id && !input.stop_hook_active && input.transcript_path && moduleOn(teamDir, "language_check")) {
-    try { language = languageGate(languageSource(humanRequests(input.transcript_path)), finalTextOf(input)); } catch { /* unreadable transcript → no check */ }
-  }
-  return [otherStopGates(input, teamDir, root), ledger, language].filter(Boolean).join("\n\n");
+  return [otherStopGates(input, teamDir, root), ledger, languageStop(input, teamDir)].filter(Boolean).join("\n\n");
+}
+
+// The language check needs only the transcript, so it also runs in a project with no .claude/superuser/ folder, where the
+// other Stop gates have nothing to read (seen 2026-12-06: Any Memory had none, Stop returned before the check, and a Thai
+// request got a 4,566-character English answer although every prompt note had said Thai)
+export function languageStop(input, teamDir) {
+  if (input.agent_id || input.stop_hook_active || !input.transcript_path || !moduleOn(teamDir, "language_check")) return "";
+  try { return languageGate(languageSource(humanRequests(input.transcript_path)), finalTextOf(input)); } catch { return ""; /* unreadable transcript → no check */ }
 }
 
 // The turn's final answer: Claude Code hands it to Stop as `last_assistant_message`, because the transcript is written
@@ -2051,7 +2055,11 @@ function main() {
     if (!input.agent_id && modOn(teamDir, "completion_loop")) {
       try { const l = loopStopGate(input); if (l?.block) { logBlock(teamDir, input, "block", l.block); out({ decision: "block", reason: l.block }); return; } note = l?.say ?? ""; } catch (e) { logBlock(teamDir, input, "hook-error", `loopStopGate: ${e?.stack ?? e}`); /* วนพังต้องไม่ทำให้จบไม่ได้ */ }
     }
-    if (!root) { if (note) out({ systemMessage: note }); return; }
+    if (!root) {
+      const lang = languageStop(input, null);
+      if (lang) out({ decision: "block", reason: `${lang} · ${FINAL_AGAIN}`, ...(note ? { systemMessage: note } : {}) }); else if (note) out({ systemMessage: note });
+      return;
+    }
     let reason = ""; try { reason = stopGate(input, teamDir, root); } catch (e) { logBlock(teamDir, input, "hook-error", `stopGate: ${e?.stack ?? e}`); /* ด่านพังต้องไม่ทำให้สรุปหาย */ }
     if (reason) logBlock(teamDir, input, "block", reason);
     if (reason) out({ decision: "block", reason: `${reason} · ${FINAL_AGAIN}`, ...(note ? { systemMessage: note } : {}) }); else if (note) out({ systemMessage: note });
@@ -3110,6 +3118,20 @@ ${rows}
         && languageGate("finish the pending work please", "Done.") === ""
         && /every line they read is English/.test(languageNote("finish the pending work please"))
         && /What you need to do/.test(languageNote("finish the pending work please"));
+    }],
+    // Any Memory 2026-12-06: no .claude/superuser/ folder → Stop returned before the language check
+    ["language_check: Stop in a project with no .claude/superuser/ folder still blocks a Thai request answered in English · a Thai answer passes", [], true, () => {
+      const d = join(tmpdir(), `sqt-lang-noroot-${process.pid}`), cfg = join(d, "config");
+      mkdirSync(cfg, { recursive: true });
+      const t = join(d, "t.jsonl");
+      writeFileSync(t, JSON.stringify({ type: "user", uuid: "u1", message: { role: "user", content: "ทำต่อได้ 1 งานที่เหลือมี 1,2, 5 ไม่ทำละลบทิ้ง" } }) + "\n");
+      const run = (msg) => execFileSync(process.execPath, [fileURLToPath(import.meta.url)], { encoding: "utf8", env: { ...process.env, CLAUDE_CONFIG_DIR: cfg },
+        input: JSON.stringify({ hook_event_name: "Stop", cwd: d, transcript_path: t, session_id: `nr${process.pid}`, last_assistant_message: msg }) });
+      try {
+        const en = run("Rows 37 and 38 are done and tested for real on Docker. AnyMemory now receives the skill sets from the marketplace.");
+        return findProjectRoot(d) === null && /"decision":"block"/.test(en) && /Language \(SuperUser\)/.test(en)
+          && run("แถว 37 กับ 38 เสร็จแล้ว ทดสอบบน Docker จริงแล้ว AnyMemory รับชุด skill จาก marketplace ได้แล้ว") === "";
+      } finally { rmSync(d, { recursive: true, force: true }); }
     }],
     ["language_check: Stop blocks once a Thai request answered with no Thai at all · a Thai answer, a short one, code-only English, an English request or a request for English passes", [], true, () => {
       const en = "All three pull requests are merged and the plugins are updated on this machine.";
