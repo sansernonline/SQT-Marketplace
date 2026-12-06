@@ -23,7 +23,7 @@ try { pickup = await import("../skills/handoff/scripts/pickup.mjs"); } catch { /
 let cardLib = null;
 try { cardLib = await import("../skills/ground-rules/parts/principle-prove-it-works/scripts/card.mjs"); } catch { /* ไม่มีไฟล์ → ไม่แสดงสถานะการ์ด */ }
 const draftCard = (root) => pickup.draftCard(root), countClosed = (text) => pickup.countClosed?.(text) ?? 0;
-import { ESCAPE_CLAUSE, scopeOk, versionNotice, staleSessionNotice, digestNotice, lintHint, bashChecks, sessionStartListener } from "./lib/notices.mjs";
+import { ESCAPE_CLAUSE, scopeOk, versionNotice, staleSessionNotice, rememberLoaded, digestNotice, lintHint, bashChecks, sessionStartListener } from "./lib/notices.mjs";
 export { moduleOn };
 
 // โฟลเดอร์สถานะใน tmpdir แยกต่อผู้ใช้ · เครื่อง Linux ที่ใช้ร่วมกัน /tmp เป็นของทุกคน ชื่อตายตัวจะให้คนอื่นสร้างหรือแก้ไฟล์ล่วงหน้าได้
@@ -1999,7 +1999,11 @@ function eventExtras(input, event, teamDir, root) {
   const parts = [], configDir = configDirOf(), lead = !input.agent_id, cwd = input.cwd ?? process.cwd();
   if (event === "SessionStart" && lead) {
     if (modOn(teamDir, "digest")) parts.push(digestNotice(teamDir));
-    if (modOn(teamDir, "version_notice")) parts.push(versionNotice({ hereDir: HERE, configDir }));
+    if (modOn(teamDir, "version_notice")) {
+      parts.push(versionNotice({ hereDir: HERE, configDir }));
+      // clear และ compact ไม่ได้โหลด plugin ใหม่ จดตอนนั้นจะกลบรุ่นเก่าที่ session รันอยู่
+      if (!["clear", "compact"].includes(input.source)) rememberLoaded({ hereDir: HERE, configDir, sid: input.session_id });
+    }
     parts.push(sessionStartListener(teamDir, configDir, cwd));
   }
   if (event === "UserPromptSubmit" && lead && NOT_USER.test(String(input.prompt ?? "")) && moduleOn(teamDir, "language_check") && input.transcript_path) {

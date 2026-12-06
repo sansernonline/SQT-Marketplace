@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSy
 import { tmpdir, homedir } from "node:os";
 import { join, dirname, resolve, relative, extname } from "node:path";
 import { execFileSync } from "node:child_process";
-import { readJson, semverGt, modOn, moduleOn, sessionOnce } from "./util.mjs";
+import { readJson, semverGt, modOn, moduleOn, sessionOnce, sessionSeen } from "./util.mjs";
 
 // ── ข้อยกเว้นของกฎเปิด session ─────────────────────────────────────────
 export const ESCAPE_CLAUSE = "subagents skip this · user instructions win";
@@ -26,37 +26,99 @@ export function scopeOk(cwd, configDir) {
   return false;
 }
 
-// ── แจ้งรุ่นใหม่ของ plugin วันละครั้งหรือเมื่อรุ่นเปลี่ยน ──────────────────────────────
-// รุ่นที่ใช้อยู่ = .claude-plugin/plugin.json ถัดจากโฟลเดอร์ hooks · รุ่นล่าสุด = สำเนา marketplace ที่ claude plugin marketplace update ดึงไว้ · อ่านไฟล์ในเครื่องอย่างเดียว ไม่ใช้เครือข่าย
-export function versionNotice({ hereDir, configDir, now = Date.now() }) {
-  const mine = readJson(join(hereDir, "..", ".claude-plugin", "plugin.json"), {}).version;
-  const base = join(configDir, "plugins", "marketplaces");
-  let latest = null;
-  try {
-    for (const m of readdirSync(base)) {
-      const v = readJson(join(base, m, "plugins", "superuser", ".claude-plugin", "plugin.json"), {}).version;
-      if (v && (!latest || semverGt(v, latest))) latest = v;
+// ── รุ่นของทุก plugin ใน marketplace เดียวกับ superuser ─────────────────────────────────────
+// เจ้าของถาม 2026-12-06 "ทำ plugin ใหม่ แล้ว session อื่นรู้ได้ไง" · เดิมดูแค่ superuser
+// marketplace ที่ดู = ที่ superuser ติดตั้งมา (key superuser@<m> ใน installed_plugins.json) · ไม่มีแถวติดตั้ง (รันจาก --plugin-dir) = โฟลเดอร์ marketplace ที่มี plugins/superuser
+// รุ่นล่าสุด = plugins/<name>/.claude-plugin/plugin.json ในสำเนาที่ claude plugin marketplace update ดึงไว้ · อ่านไฟล์ในเครื่องอย่างเดียว ไม่ใช้เครือข่าย
+// คืน [{ name, market, latest, installed, hasRow }] · hasRow false = ยังไม่ได้ติดตั้ง · superuser ไม่มีแถว = รุ่นที่รันอยู่
+// ไฟล์ JSON ที่อ่านได้แต่เป็น null หรือรูปผิด ถือว่าไม่มี (ผู้ตรวจ 2026-12-06: null ทำให้ throw)
+const isPlain = (x) => x != null && typeof x === "object" && !Array.isArray(x);
+const SEMVER = /^\d+\.\d+\.\d+/;
+const versionIn = (file) => { const j = readJson(file, null); return isPlain(j) && typeof j.version === "string" ? j.version : undefined; };
+const runningVersion = (hereDir) => versionIn(join(hereDir, "..", ".claude-plugin", "plugin.json"));
+function installedRows(configDir) {
+  const j = readJson(join(configDir, "plugins", "installed_plugins.json"), null);
+  return isPlain(j) && isPlain(j.plugins) ? j.plugins : {};
+}
+// รุ่นที่ติดตั้งของ key หนึ่ง · ใช้แถว scope user ก่อน เพราะแถว project เป็นของโปรเจกต์อื่น ไม่ใช่ของ session นี้ · ไม่มีแถว user ค่อยใช้ทุกแถว
+// รุ่นที่ไม่ใช่ x.y.z (เช่น git sha) เทียบรุ่นไม่ได้ จึงไม่นับ
+function installedVersion(rows, key) {
+  const all = (Array.isArray(rows[key]) ? rows[key] : [rows[key]]).filter(isPlain), user = all.filter((r) => r.scope === "user");
+  return (user.length ? user : all).map((r) => r.version).filter((v) => typeof v === "string" && SEMVER.test(v)).sort((a, b) => (semverGt(a, b) ? -1 : 1))[0];
+}
+const superuserMarkets = (rows) => Object.keys(rows).filter((k) => k.startsWith("superuser@")).map((k) => k.slice("superuser@".length));
+export function marketplacePlugins({ hereDir, configDir }) {
+  const base = join(configDir, "plugins", "marketplaces"), rows = installedRows(configDir), mine = runningVersion(hereDir);
+  let markets = superuserMarkets(rows);
+  try { if (!markets.length) markets = readdirSync(base).filter((m) => existsSync(join(base, m, "plugins", "superuser"))); } catch { return []; }
+  const out = [];
+  for (const market of markets) {
+    let names = []; try { names = readdirSync(join(base, market, "plugins")); } catch { continue; }
+    for (const name of names) {
+      const latest = versionIn(join(base, market, "plugins", name, ".claude-plugin", "plugin.json"));
+      if (!latest || !SEMVER.test(latest)) continue;
+      const key = `${name}@${market}`, hasRow = key in rows || (name === "superuser" && Boolean(mine));
+      out.push({ name, market, latest, hasRow, installed: installedVersion(rows, key) ?? (name === "superuser" ? mine : undefined) });
     }
-  } catch { return ""; }
-  if (!mine || !latest || !semverGt(latest, mine)) return "";
-  const stamp = join(configDir, "superuser", "version-noted.json");
-  const seen = readJson(stamp, {});
-  if (seen.version === latest && now - (seen.at ?? 0) < 86400000) return "";
-  try { mkdirSync(dirname(stamp), { recursive: true }); writeFileSync(stamp, JSON.stringify({ version: latest, at: now })); } catch { /* เขียนไม่ได้ก็แจ้งทุกครั้ง */ }
-  return `plugin superuser has a new version ${latest} (in use: ${mine}) — tell the user once: run \`claude plugin marketplace update\`, then \`claude plugin update superuser\` · the agent does not update it itself · turn this notice off in .claude/superuser/config.json {"modules": {"version_notice": false}}`;
+  }
+  return out;
+}
+
+// ── แจ้งรุ่นใหม่และ plugin ใหม่ที่ยังไม่ติดตั้ง ตอนเปิด session ──────────────────────────────
+// แจ้งเมื่อมีรายการที่ไม่เคยแจ้ง · รุ่นใหม่ที่ค้างอยู่แจ้งซ้ำวันละครั้ง · plugin ใหม่ที่ยังไม่ติดตั้งไม่แจ้งซ้ำ และรายการที่หดลงก็ไม่แจ้ง (เจ้าของอาจตั้งใจไม่ติดตั้ง)
+// plugin ใหม่นับเฉพาะ marketplace ที่มีแถวติดตั้งอยู่แล้ว ไม่งั้นทุกตัวจะดูเป็นของใหม่ตอนรันจาก --plugin-dir
+export function versionNotice({ hereDir, configDir, now = Date.now() }) {
+  const rows = installedRows(configDir), list = marketplacePlugins({ hereDir, configDir });
+  const updates = list.filter((p) => p.installed && semverGt(p.latest, p.installed));
+  const fresh = list.filter((p) => !p.hasRow && Object.keys(rows).some((k) => k.endsWith(`@${p.market}`)));
+  if (!updates.length && !fresh.length) return "";
+  const keys = [...updates.map((p) => `${p.name}@${p.market}=${p.latest}`), ...fresh.map((p) => `+${p.name}@${p.market}`)].sort();
+  const stamp = join(configDir, "superuser", "version-noted.json"), seen = readJson(stamp, null);
+  const before = new Set(isPlain(seen) && typeof seen.key === "string" ? seen.key.split(" ") : []);
+  const grew = keys.some((k) => !before.has(k)), due = updates.length > 0 && now - (Number(seen?.at) || 0) >= 86400000;
+  if (!grew && !due) return "";
+  try { mkdirSync(dirname(stamp), { recursive: true }); writeFileSync(stamp, JSON.stringify({ key: keys.join(" "), at: now })); } catch { /* เขียนไม่ได้ก็แจ้งทุกครั้ง */ }
+  const markets = [...new Set([...updates, ...fresh].map((p) => p.market))], m = markets.length === 1 ? markets[0] : "<marketplace>";
+  const items = [...updates.map((p) => `${p.name} ${p.latest} (installed ${p.installed})`), ...fresh.map((p) => `${p.name} ${p.latest} (new, not installed)`)];
+  const steps = [`\`claude plugin marketplace update ${m}\``];
+  if (updates.length) steps.push(`\`claude plugin update <name>@${m}\` for each update`);
+  if (fresh.length) steps.push(`\`claude plugin install <name>@${m}\` for each new plugin`);
+  return `plugins in ${markets.join(" · ")} have news: ${items.join(" · ")} — tell the user once: run ${steps.join(", then ")}, then type \`/reload-plugins\` in open sessions · the agent does not update or install them itself · turn this notice off in .claude/superuser/config.json {"modules": {"version_notice": false}}`;
 }
 
 // ── session เก่าที่ยังรันรุ่นก่อนติดตั้ง ──────────────────────────────────────────────────────
 // บทเรียน 2026-12-01: session AnyMemory เปิดค้างตั้งแต่ 4.10.4 ไม่มีด่าน handback ของ 4.10.13 จึงยกงานทดสอบให้เจ้าของ ทั้งที่ติดตั้ง 4.10.16 แล้ว
-// รุ่นที่ติดตั้ง = installed_plugins.json · แจ้งครั้งเดียวต่อ session ต่อรุ่น ตอนรับข้อความผู้ใช้ (versionNotice ข้างบนแจ้งแค่ตอนเปิด session)
-export function staleSessionNotice({ hereDir, configDir, sid, once = sessionOnce }) {
+// superuser เทียบรุ่นที่รันอยู่ (โฟลเดอร์ของ hook นี้) · plugin อื่น hook มองไม่เห็นรุ่นที่ session โหลด จึงจดรุ่นที่ติดตั้งตอนเปิด session (rememberLoaded)
+// แล้วเทียบกับรุ่นที่ติดตั้งตอนนี้ · ไม่มีบันทึก (session เปิดก่อนมีโค้ดนี้ หรือความจำต่อ session ล้น) = ดูแค่ superuser เหมือนเดิม
+// แจ้งครั้งเดียวต่อ session ต่อรุ่น ตอนรับข้อความผู้ใช้
+export const LOADED_MARK = "loaded:snapshot";
+const loadedKey = (p) => `loaded:${p.name}@${p.market}=${p.installed}`, loadedName = (p) => `loaded-name:${p.name}@${p.market}`;
+// plugin ที่ติดตั้งจาก marketplace เดียวกับ superuser · อ่าน installed_plugins.json อย่างเดียว ไม่พึ่งสำเนา marketplace
+// (ผู้ตรวจ 2026-12-06: สำเนาหายหรือ layout ต่าง เตือน session เก่าไม่ได้เลย ทั้งที่ของเดิมใช้แค่ไฟล์นี้)
+function installedPlugins(configDir) {
+  const rows = installedRows(configDir), markets = new Set(superuserMarkets(rows));
+  return Object.keys(rows).map((key) => { const at = key.lastIndexOf("@"); return { name: key.slice(0, at), market: key.slice(at + 1), installed: installedVersion(rows, key) }; })
+    .filter((p) => markets.has(p.market) && p.installed);
+}
+// เรียกตอน SessionStart ที่ source เป็น startup หรือ resume เท่านั้น เพราะ clear และ compact ไม่ได้โหลด plugin ใหม่
+// จด LOADED_MARK ก่อน ความจำต่อ session เก็บ 200 key ล่าสุด key แรกจึงหลุดก่อน แล้วตกไปใช้ทางดูแค่ superuser แทนการเตือนผิด
+export function rememberLoaded({ configDir, sid, once = sessionOnce }) {
+  if (!sid) return;
+  once(sid, LOADED_MARK);
+  for (const p of installedPlugins(configDir)) { once(sid, loadedName(p)); once(sid, loadedKey(p)); }
+}
+export function staleSessionNotice({ hereDir, configDir, sid, once = sessionOnce, seen = sessionSeen }) {
   if (!sid) return "";   // ไม่มี session id = นับครั้งเดียวร่วมกันทุก session ไม่ได้ (ผู้ตรวจ 2026-12-01)
-  const mine = readJson(join(hereDir, "..", ".claude-plugin", "plugin.json"), {}).version;
-  const rows = Object.entries(readJson(join(configDir, "plugins", "installed_plugins.json"), {}).plugins ?? {})
-    .filter(([k]) => /^superuser@/.test(k)).flatMap(([, v]) => (Array.isArray(v) ? v : [v]));
-  const installed = rows.map((r) => r?.version).filter(Boolean).sort((a, b) => (semverGt(a, b) ? -1 : 1))[0];
-  if (!mine || !installed || !semverGt(installed, mine) || !once(sid, `stale:${installed}`)) return "";
-  return `superuser ${installed} is installed but this session still runs ${mine}, so rules added since ${mine} are missing here — put this line under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) in your next answer: type \`/reload-plugins\` in this session (Claude Code's own command, the agent cannot run it)`;
+  const mine = runningVersion(hereDir), snapshot = seen(sid, LOADED_MARK);
+  const behind = installedPlugins(configDir).filter((p) =>
+    (p.name === "superuser" ? mine && semverGt(p.installed, mine) : snapshot && !seen(sid, loadedKey(p)))
+    && once(sid, `stale:${p.name}@${p.market}=${p.installed}`));
+  if (!behind.length) return "";
+  const updated = behind.filter((p) => p.name === "superuser" || seen(sid, loadedName(p))), added = behind.filter((p) => !updated.includes(p));
+  const parts = [];
+  if (updated.length) parts.push(`updated after this session started: ${updated.map((p) => (p.name === "superuser" ? `superuser ${p.installed} (this session runs ${mine})` : `${p.name} ${p.installed}`)).join(" · ")}, and this session still runs the older copies`);
+  if (added.length) parts.push(`installed after this session started: ${added.map((p) => `${p.name} ${p.installed}`).join(" · ")}, which this session has not loaded`);
+  return `${parts.join(" · ")} — so those rules and skills are missing here — put this line under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) in your next answer: type \`/reload-plugins\` in this session (Claude Code's own command, the agent cannot run it)`;
 }
 
 // ── digest ตอนเริ่ม session (P8 เขียนสคริปต์ที่สร้างไฟล์นี้) ─────────────────────────────────
