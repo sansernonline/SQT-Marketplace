@@ -3125,11 +3125,12 @@ ${rows}
       mkdirSync(cfg, { recursive: true });
       const t = join(d, "t.jsonl");
       writeFileSync(t, JSON.stringify({ type: "user", uuid: "u1", message: { role: "user", content: "ทำต่อได้ 1 งานที่เหลือมี 1,2, 5 ไม่ทำละลบทิ้ง" } }) + "\n");
-      const run = (msg) => execFileSync(process.execPath, [fileURLToPath(import.meta.url)], { encoding: "utf8", env: { ...process.env, CLAUDE_CONFIG_DIR: cfg },
-        input: JSON.stringify({ hook_event_name: "Stop", cwd: d, transcript_path: t, session_id: `nr${process.pid}`, last_assistant_message: msg }) });
+      const run = (msg, extra = {}) => execFileSync(process.execPath, [fileURLToPath(import.meta.url)], { encoding: "utf8", env: { ...process.env, CLAUDE_CONFIG_DIR: cfg },
+        input: JSON.stringify({ hook_event_name: "Stop", cwd: d, transcript_path: t, session_id: `nr${process.pid}`, last_assistant_message: msg, ...extra }) });
       try {
-        const en = run("Rows 37 and 38 are done and tested for real on Docker. AnyMemory now receives the skill sets from the marketplace.");
+        const msg = "Rows 37 and 38 are done and tested for real on Docker. AnyMemory now receives the skill sets from the marketplace.", en = run(msg);
         return findProjectRoot(d) === null && /"decision":"block"/.test(en) && /Language \(SuperUser\)/.test(en)
+          && run(msg, { stop_hook_active: true }) === "" && run(msg, { agent_id: "a1" }) === ""   // blocks once per stop · never a subagent
           && run("แถว 37 กับ 38 เสร็จแล้ว ทดสอบบน Docker จริงแล้ว AnyMemory รับชุด skill จาก marketplace ได้แล้ว") === "";
       } finally { rmSync(d, { recursive: true, force: true }); }
     }],
