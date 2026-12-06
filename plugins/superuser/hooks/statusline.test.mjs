@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-const { render, reliableTotals, rememberTotals, TOTALS_KEEP_MS, snapshot, runningWorkers, writeLog, teamDirFor, localDay, LOG_FILE } = await import("./statusline.mjs");
+const { render, liveTotals, pickTotal, rememberTotals, TOTALS_KEEP_MS, snapshot, runningWorkers, writeLog, teamDirFor, localDay, LOG_FILE } = await import("./statusline.mjs");
 
 const now = Date.parse("2026-11-28T16:50:00Z");             // 23:50 เวลาไทย
 const sec = (iso) => Date.parse(iso) / 1000;
@@ -134,39 +134,48 @@ test("token: % ≥ 10 แสดง ~ใช้แล้ว/~ทั้งหมด
   assert.match(plain(render(input, { now, tokens: { five_hour: null, seven_day: null } })), /5h 7% \(reset Sun\. 03:50\)/);
 });
 
-test("token: % < 10 ใช้ยอดทั้งหมดที่จำไว้ · % ถึงเกณฑ์ใช้ค่าที่หารสดและส่งให้จำ", () => {
-  const out = plain(render(input, { now, tokens: { five_hour: 1400000, seven_day: 95000000 }, savedTotals: { five_hour: 17500000, seven_day: 1 } }));
-  assert.match(out, /5h 7% \(~1\.4M\/~17\.5M, reset Sun\. 03:50\) · week 96% \(~95M\/~99M, reset/, "week ถึงเกณฑ์ ใช้ค่าสดไม่ใช่ค่าที่จำ");
-  assert.deepEqual(reliableTotals(input, { five_hour: 1400000, seven_day: 96000000 }), { seven_day: 100000000 }, "5h 7% ยังไม่จำ");
-  assert.deepEqual(reliableTotals({}, { five_hour: 1 }), {});
+test("token: % < 30 ใช้ยอดทั้งหมดที่จำไว้ · % ถึงเกณฑ์ใช้ผลหารสด", () => {
+  const saved = { five_hour: { total: 17500000, pct: 40, reset: sec("2026-11-28T15:50:00Z") }, seven_day: { total: 1, pct: 50, reset: sec("2026-11-21T20:00:00Z") } };
+  const out = plain(render(input, { now, tokens: { five_hour: 1400000, seven_day: 95000000 }, savedTotals: saved }));
+  assert.match(out, /5h 7% \(~1\.4M\/~17\.5M, reset Sun\. 03:50\) · week 96% \(~95M\/~99M, reset/, "week 96% ใช้ค่าสด ไม่ใช่ค่าที่จำ");
+  assert.deepEqual(liveTotals(input, { five_hour: 1400000, seven_day: 96000000 }), { seven_day: { total: 100000000, pct: 96, reset: sec("2026-11-28T20:00:00Z") } }, "5h 7% ยังไม่หาร");
+  assert.deepEqual(liveTotals({}, { five_hour: 1 }), {});
 });
 
-test("จำยอดทั้งหมด: ไฟล์เป็น null หรือเสียถือว่ายังไม่จำ · แยกตามบัญชี · ค่าเดิมไม่เขียนซ้ำ", () => {
+test("เลือกยอดทั้งหมด: % ≥ 30 ใช้ผลหารสดแม้ค่าที่จำสูงกว่า · % ลดลงในหน้าต่างเดิมใช้ค่าที่จำ", () => {
+  const R = sec("2026-12-05T20:00:00Z");
+  assert.equal(pickTotal({ total: 4000000, pct: 40, reset: R }, { total: 14600000, pct: 50, reset: R - 5 * 86400 }), 4000000, "ค่าสูงสุดเก่าไม่ทับค่าสด");
+  assert.equal(pickTotal({ total: 9000000, pct: 20, reset: R }, { total: 14600000, pct: 50, reset: R - 5 * 86400 }), 14600000, "% ยังน้อย ใช้ค่าที่จำ");
+  assert.equal(pickTotal({ total: 610000000, pct: 12, reset: R - 123 }, { total: 67800000, pct: 98, reset: R }), 67800000, "98% → 12% ในหน้าต่างเดิม (เจอจริง 2026-12-05)");
+  assert.equal(pickTotal({ total: 91000000, pct: 11, reset: R }, null), 91000000, "ยังไม่เคยจำ ใช้ค่าสดที่ ≥ 10%");
+  assert.equal(pickTotal(null, null), null);
+  const busy = { ...input, rate_limits: { five_hour: { used_percentage: 40 } } };
+  assert.match(plain(render(busy, { now, tokens: { five_hour: 1600000 }, savedTotals: { five_hour: { total: 14600000, pct: 50 } } })), /5h 40% \(~1\.6M\/~4M\)/);
+});
+
+test("จำยอดทั้งหมด: จำค่าที่ % สูงสุดของหน้าต่างล่าสุดที่ถึง 30% · ไฟล์เสียหรือรูปแบบเก่าถือว่ายังไม่จำ · แยกบัญชี", () => {
   const d = mkdtempSync(join(tmpdir(), "sl-totals-")), f = join(d, "window-totals.json");
   try {
     for (const bad of ["null", "[1]", "{oops", "\"abc\""]) {
       writeFileSync(f, bad);
       assert.deepEqual(rememberTotals(f, "a", {}), {}, `ไฟล์ ${bad}`);
     }
-    const t0 = Date.parse("2026-12-05T10:00:00Z");
-    assert.deepEqual(rememberTotals(f, "a", { five_hour: 100 }, t0), { five_hour: 100 });
-    rememberTotals(f, "b", { five_hour: 7 }, t0);
-    assert.deepEqual(JSON.parse(readFileSync(f, "utf8")), { a: { five_hour: { total: 100, at: t0 } }, b: { five_hour: { total: 7, at: t0 } } });
-    assert.deepEqual(rememberTotals(f, "a", { five_hour: 40 }, t0 + 1000), { five_hour: 100 }, "ค่าต่ำกว่า (นับ token ไม่ครบ) ไม่ทับค่าสูงสุด");
-    assert.deepEqual(rememberTotals(f, "a", { five_hour: 120 }, t0 + 2000), { five_hour: 120 }, "ค่าสูงกว่า ทับ");
-    assert.deepEqual(rememberTotals(f, "a", { five_hour: 50 }, t0 + 2000 + TOTALS_KEEP_MS), { five_hour: 50 }, "เกิน 7 วัน เริ่มจำใหม่");
-    writeFileSync(f, JSON.stringify({ a: { five_hour: 100 } }));
-    assert.deepEqual(rememberTotals(f, "a", {}, t0), {}, "รูปแบบเก่า (ตัวเลขล้วน) ถือว่ายังไม่จำ");
-    writeFileSync(f, JSON.stringify({ a: { five_hour: { total: 100, at: t0 } } }) + " ");
-    rememberTotals(f, "a", { five_hour: 90 }, t0 + 1000);
-    assert.ok(readFileSync(f, "utf8").endsWith(" "), "ไม่มีค่าใหม่ที่สูงกว่า ไม่เขียนไฟล์");
+    const t0 = Date.parse("2026-12-05T10:00:00Z"), R = sec("2026-12-05T12:00:00Z");
+    const v = (total, pct, reset = R) => ({ five_hour: { total, pct, reset } });
+    assert.deepEqual(rememberTotals(f, "a", v(100, 40), t0), { five_hour: { total: 100, pct: 40, reset: R, at: t0 } });
+    rememberTotals(f, "b", v(7, 50), t0);
+    assert.deepEqual(Object.keys(JSON.parse(readFileSync(f, "utf8"))), ["a", "b"]);
+    assert.equal(rememberTotals(f, "a", v(999, 20), t0 + 1000).five_hour.total, 100, "% ต่ำกว่า 30 ไม่จำ");
+    assert.equal(rememberTotals(f, "a", v(900, 35, R + 120), t0 + 1000).five_hour.total, 100, "หน้าต่างเดิม % ต่ำกว่า (รีเซ็ตกลางทาง) ไม่ทับ");
+    assert.equal(rememberTotals(f, "a", v(80, 60), t0 + 2000).five_hour.total, 80, "หน้าต่างเดิม % สูงกว่า ทับแม้ค่าน้อยกว่า");
+    assert.equal(rememberTotals(f, "a", v(70, 31, R + 5 * 3600), t0 + 3000).five_hour.total, 70, "หน้าต่างใหม่ที่ถึง 30% ทับหน้าต่างเก่า");
+    assert.deepEqual(rememberTotals(f, "a", {}, t0 + 3000 + TOTALS_KEEP_MS), {}, "เกิน 14 วัน ลืม");
+    writeFileSync(f, JSON.stringify({ a: { five_hour: { total: 100, at: t0 } } }));
+    assert.deepEqual(rememberTotals(f, "a", {}, t0), {}, "รูปแบบเก่า (ไม่มี pct) ถือว่ายังไม่จำ");
+    writeFileSync(f, JSON.stringify({ a: { five_hour: { total: 100, pct: 40, reset: R, at: t0 } } }) + " ");
+    rememberTotals(f, "a", v(100, 40), t0 + 1000);
+    assert.ok(readFileSync(f, "utf8").endsWith(" "), "ค่าเดิม ไม่เขียนไฟล์ซ้ำ");
   } finally { rmSync(d, { recursive: true, force: true }); }
-});
-
-test("token: ผลหารสดต่ำกว่ายอดสูงสุดที่จำไว้ แสดงยอดที่จำไว้", () => {
-  const busy = { ...input, rate_limits: { five_hour: { used_percentage: 40 } } };
-  assert.match(plain(render(busy, { now, tokens: { five_hour: 1600000 }, savedTotals: { five_hour: 14600000 } })), /5h 40% \(~1\.6M\/~14\.6M\)/);
-  assert.match(plain(render(busy, { now, tokens: { five_hour: 8000000 }, savedTotals: { five_hour: 14600000 } })), /5h 40% \(~8M\/~20M\)/, "ผลหารสดสูงกว่า ใช้ผลหารสด");
 });
 
 test("token: นับ input + output + cache write ครั้งเดียวต่อข้อความ รวมไฟล์ลูกทีม · อ่านต่อจาก byte เดิม", () => {
@@ -201,8 +210,8 @@ test("token: อ่านเกินงบต่อรอบ → ยังไ�
 test("จำยอดทั้งหมด: เวลาในอนาคตถือว่าใช้ไม่ได้ · token 0 ไม่นับเป็นยอดทั้งหมด", () => {
   const d = mkdtempSync(join(tmpdir(), "sl-totals2-")), f = join(d, "window-totals.json"), t0 = Date.parse("2026-12-05T10:00:00Z");
   try {
-    writeFileSync(f, JSON.stringify({ a: { five_hour: { total: 999, at: 1e18 } } }));
+    writeFileSync(f, JSON.stringify({ a: { five_hour: { total: 999, pct: 50, at: 1e18 } } }));
     assert.deepEqual(rememberTotals(f, "a", {}, t0), {});
-    assert.deepEqual(reliableTotals({ rate_limits: { five_hour: { used_percentage: 40 } } }, { five_hour: 0 }), {});
+    assert.deepEqual(liveTotals({ rate_limits: { five_hour: { used_percentage: 40 } } }, { five_hour: 0 }), {});
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
