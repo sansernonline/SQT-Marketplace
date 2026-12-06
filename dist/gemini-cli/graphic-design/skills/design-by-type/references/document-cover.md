@@ -23,6 +23,7 @@ Building the real .docx (tokens, `anchor_picture()`, tables, the cover vote) liv
 7. Cover and inner page share one element (a ribbon piece, a dark band), but the cover art is never repeated small inside.
 8. A light cover lets colour flow into the lower half (a soft tint or the ribbon's tail at the bottom edge), or it reads as the empty white cover the owner disliked (taste log 2026-11-18).
 9. Priority labels in requirement tables use words (ต้องมี / ควรมี), not colours alone.
+10. Cover art shows the product in real use, not the whole logo. Take the real objects a user sees while using it and keep the logo small in its usual place. DockXI, a dock that pins folders, went from rounded squares traced from its logo (rounds 1–2) to the real Windows 11 folder icon pulled from `imageres.dll` (round 3, 2026-12-06), with the folder yellow as the only colour on the cover, so the cover says what the app does at a glance. The owner asked for this: "ไม่ต้องเอา logo มาทั้งหมดก็ได้ … เอารูปจากใช้จริงมาใส่ก็ได้ เช่นปรับเป็นรูป folder แทน" (2026-12-06). A software product with no physical object uses what its screen really shows (a folder, a file, a slot), never a drawn fake screen (rule 2).
 
 ## Stiff or AI-looking in the first drafts (2026-11-19) and the fix
 
@@ -33,7 +34,7 @@ Building the real .docx (tokens, `anchor_picture()`, tables, the cover vote) liv
 
 ## Check before sending
 - Run the check list in `document-design`, then:
-- [ ] The cover art comes from the system's own data
+- [ ] The cover art comes from the system's own data or from objects of real use, not the logo blown up or repeated
 - [ ] System name is the largest line and fits on one line
 - [ ] Lower half of a light cover carries colour
 - [ ] Each direction says how it is built in real Word (background PNG anchored, text as Word text)

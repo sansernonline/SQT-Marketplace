@@ -99,7 +99,7 @@
 ## 5 · The revision history must be in the file
 
 **A file name says only which version this is, not what changed.**
-Every exported document must have this table on the first page.
+Every exported document must have this table on its first page, or on page 2 right after the cover when it has one, so the cover stays clean (DockXI SRS, 2026-12-06).
 
 ```markdown
 | เวอร์ชัน | วันที่ | ผู้แก้ | แก้อะไร | เหตุผล |
@@ -122,4 +122,6 @@ Every exported document must have this table on the first page.
 | Exported files | Live in the documents folder (`docs/`) or the client's storage, **not the project root** |
 | Received files | Keep their original name; never rename. They refer to that name |
 | Files mid-conversion | `_to_delete/` (see `superuser:workspace-rules`) |
+| Figures and images a document uses | `docs/figures/<document>-<what>.png`, lowercase English with hyphens (`srs-cover.png` · `srs-flow-login.png`), so a name says which document it belongs to and what it shows. The HTML or script that rebuilds a figure lives in `docs/figures/src/`, with how to run it at the top of each file. `doc-name-check.mjs` checks exported documents only and prints `skip` for images, so check figure names against this row yourself |
+| Folder index | `docs/README.md` holds a table of each file and what it is, with what to read first (DockXI `docs/README.md`, 2026-12-06) |
 | Sending by chat or email | Always send a file with the version and status in the name. Never send `เอกสาร.docx` |
