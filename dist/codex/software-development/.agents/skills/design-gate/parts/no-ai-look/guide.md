@@ -11,7 +11,7 @@
 
 Not for: spacing, color system, fonts and components → the job's own skill (`ui-craft` · `slide-deck` · `graphic-design` · `brand-kit` · `image-generation`). Words in the work → `human-writing`.
 
-**A look the project already approved wins** (brand kit · diagram house style · delivered theme). If it matches a ban below, keep it and note it as intentional.
+**A look the project already approved wins** (brand kit · diagram house style · delivered theme). If it matches a ban below, keep it and note it as intentional. In diagram figures the house frame look (nested frames, icon tile beside the heading, 1px border plus a soft 2-layer shadow of alpha ≤ .12) is the approved look and not a signal; the signal is a tile above a heading, a wide shadow (blur > 24 px at alpha > .15) or a border plus glow (research 2026-12-06; thresholds inferred).
 
 ## 1 · Before starting — decide 5 things and write them where the project keeps its look
 (`docs/README.md` field `doc-theme` · app tokens · brand kit; create no new file if a place exists.)
@@ -69,7 +69,7 @@ Render to an image at real size and answer each item yes or no, by the criterion
 5. **One set:** every slide or post uses one system, but the layout does not repeat on every page. A single piece answers `ไม่ใช้` and counts as passed.
 6. **AI images:** check hands, teeth, text, shadows, light, real-world scale; zoom to 200% before use.
 7. **Blank space:** room for the important things to breathe, not packed edge to edge?
-8. **Words:** read headings aloud; a person telling a friend, or a slogan on a sign (slogan = fail)? Does a heading break mid-phrase (such as "ทำงานเป็น / ทีม")? Check web at width 375, slides/posts/covers at real size; if it breaks = fail, fix with `<wbr>` or `text-wrap: balance`. A heading the user worded themselves is used as given, noted as kept on purpose. **Large Thai type:** zoom on upper vowels and tone marks (ที่ · ทั้ง · ปี่) and lower vowels (ุ · ู); a collision with the neighbouring line = fail; raise line spacing per [`thai-line-breaking`](../../../human-writing/references/thai-line-breaking.md) (Thai headings no lower than 1.4).
+8. **Words:** read headings aloud; a person telling a friend, or a slogan on a sign (slogan = fail)? Does a heading break mid-phrase (such as "ทำงานเป็น / ทีม")? Check web at width 375, slides/posts/covers at real size; if it breaks = fail, fix with `<wbr>` or `text-wrap: balance`. A heading the user worded themselves is used as given, noted as kept on purpose. **Large Thai type:** zoom on upper vowels and tone marks (ที่ · ทั้ง · ปี่) and lower vowels (ุ · ู); a collision with the neighbouring line = fail; raise line spacing per [`thai-line-breaking`](../../../human-writing/references/thai-line-breaking.md) (Thai headings no lower than 1.4, body and descriptions no lower than 1.5).
 9. **Cut 1 piece before sending:** find something removable without loss (shadow · border · decorative icon · label above a heading · motion · gradient · summary paragraph) and really remove it; send only if nothing is found. Do not cut shadows, rounded corners, the hero image, or icons that the look's depth language or the owner's style requires (flat-to-the-bone is the opposite mistake).
 
 **Web pages, marketing landing pages and a product home page answer 5 more** (opening section = first screen before scrolling):

@@ -39,8 +39,8 @@ The "Rule" column is the name in `scripts/slop_scan.py` (empty = checked by the 
 | Signal | Why it looks AI | Use instead | Rule | Source |
 |---|---|---|---|---|
 | A thick colored bar on the side of a rounded card | Makes an ordinary card look like a warning | Remove it if it does not show status · a solid-color label | `side-tab` | IM · GD (item 7) |
-| Cards inside cards | Too deep; little room left to work | Spacing, type, divider lines | `nested-cards` | IM (1 source) |
-| A 1px line + wide shadow on one box | Defines the edge twice | Choose one | `hairline-shadow` | IM (1 source) |
+| Cards inside cards | Too deep; little room left to work | Spacing, type, divider lines | `nested-cards` | IM (1 source) · not for diagram frames, see `guide.md` line 14 (approved look) |
+| A 1px line + wide shadow on one box | Defines the edge twice | Choose one | `hairline-shadow` | IM (1 source) · not for diagram frames, see `guide.md` line 14 (approved look) |
 | Corner radius too big for the box | Every card is the same blob | Reduce by box size | `huge-radius` | IM (1 source) |
 | A grid of identical icon-heading-text cards | Every item has the same weight | Group · make the important item bigger | | IM · GD |
 | Giant number + small label + 3-box stats | A sales-page template | Use numbers when they help explain, with context | | IM (1 source) |
@@ -57,7 +57,7 @@ The "Rule" column is the name in `scripts/slop_scan.py` (empty = checked by the 
 | Switching to Space Grotesk on every job instead | The new default | A reason from the project | | UN · SK |
 | Giant italic serif | A shortcut to "editorial" | A typeface by the product's personality | `italic-serif-display` | IM (1 source) |
 | A small badge above the heading ("Introducing" · "New") | Adds a line that says nothing and looks clickable | Put that word in the heading, or cut it | `eyebrow-badge` | IM (1 source) |
-| An icon in a rounded tile above a card heading | The AI feature-card pattern | An icon beside the heading, or remove the tile | `icon-tile` | IM (1 source) |
+| An icon in a rounded tile above a card heading | The AI feature-card pattern | An icon beside the heading, or remove the tile | `icon-tile` | IM (1 source) · not for diagram frames, see `guide.md` line 14 (approved look) |
 | Numbers 01/02/03 with no sequence | Clutter that says nothing | Use when there are real steps | `numbered-labels` | IM (1 source) |
 | A long display-size heading eating the first screen | No room left to explain | Shorter or smaller | | IM (1 source) |
 | Heading and body at close sizes | Cannot be scanned | Clear difference in size, weight, spacing | | IM (1 source) |

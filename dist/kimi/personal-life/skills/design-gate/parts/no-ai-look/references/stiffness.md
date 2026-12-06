@@ -4,7 +4,7 @@ The owner's words on 2026-11-18: "ยังดูแข็งๆ เหมือ
 
 ## Six questions (answer on the real-size PNG)
 
-1. **Does anything cross an edge?** Everything sitting side by side in its own box, with no label, photo, number or card crossing a photo edge or panel seam = stiff. Fix: at least 2 overlaps per page (a card across a diagonal photo cut, a big number casting a shadow onto the photo, a badge across the seam between shadow and photo).
+1. **Does anything cross an edge?** (Not for wire labels in diagrams: a label must stay clear of every border, see `diagrams/references/wires.md`; use overlaps only on posters and covers.) Everything sitting side by side in its own box, with no label, photo, number or card crossing a photo edge or panel seam = stiff. Fix: at least 2 overlaps per page (a card across a diagonal photo cut, a big number casting a shadow onto the photo, a badge across the seam between shadow and photo).
 2. **Is the spacing all the same?** Equal gaps between every block in a column, equal rows in a list, equal columns = stiff. Fix: group by meaning, so related lines sit close and the hero gets a big gap before it (the test used 34 · 46 · 130 px instead of one value).
 3. **Are unequal things drawn equal?** 4 identical cards, 3 equal columns with dividers, a 7×9 grid of identical cells. Fix: one lead item larger or darker, or place items in their real order (along a route, a timeline).
 4. **Does the decoration mean anything?** A ribbon, confetti, rings or dots that carry no information read as generated. Fix: make them data or story (a ribbon that is the afternoon timeline, confetti that is released booking slots, a route that ends at the key number).

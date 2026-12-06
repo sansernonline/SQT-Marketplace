@@ -64,8 +64,8 @@ JS = r"""() => {
   for (const t of labels) {
     const r = R(t), n = name(t);
     for (const bx of boxes) {
-      const q = R(bx), inside = r.x0 >= q.x0 + 2 && r.x1 <= q.x1 - 2 && r.y0 >= q.y0 + 2 && r.y1 <= q.y1 - 2;   // 2px clear of every border
-      if (!inside && hit({x0:r.x0-2, y0:r.y0-2, x1:r.x1+2, y1:r.y1+2}, q, 0)) out.push(`label ${n} sits on the border of ${boxName(bx)}: move it into the gap beside its line`);
+      const q = R(bx), inside = r.x0 >= q.x0 + 8 && r.x1 <= q.x1 - 8 && r.y0 >= q.y0 + 8 && r.y1 <= q.y1 - 8;   // 8px clear of every border
+      if (!inside && hit({x0:r.x0-8, y0:r.y0-8, x1:r.x1+8, y1:r.y1+8}, q, 0)) out.push(`label ${n} sits on the border of ${boxName(bx)}: move it into the gap beside its line`);
     }
     const near = {x0:r.x0-3, y0:r.y0-3, x1:r.x1+3, y1:r.y1+3};
     const touching = longSegs.filter(s => hit(near, {x0:s.x0-1, y0:s.y0-1, x1:s.x1+1, y1:s.y1+1}, 0));
