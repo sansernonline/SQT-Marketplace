@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:962ec4d54b3d -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:fa3b8c1077e4 -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -19,7 +19,7 @@ Skill descriptions are often cut down to just the name. **When the task matches 
 | Find information that needs sources (prices · rules · rates · compare options) | `superuser:research-with-sources` |
 | Settle open items (รอยืนยัน · TBD) or "เลือกให้เลย" by research · compare · vote | `superuser:decision-desk` |
 | About to say done · passed · fixed | `superuser:ground-rules` |
-| Large or risky work (≥ 5 items · whole repo · search then edit · money · law · health · personal data · delete or overwrite · live system · sent to outsiders) | `<plugin>:superuser` of the matching branch (`superuser:superuser` · `software-development:superuser` · `e-commerce:superuser` · `trading-finance:superuser` · `personal-life:superuser` · `graphic-design:superuser`) |
+| Large or risky work (≥ 5 items · whole repo · search then edit · money · law · health · personal data · delete or overwrite · live system · sent to outsiders) | `<plugin>:superuser` of the matching branch (`superuser` · `software-development` · `e-commerce` · `trading-finance` · `personal-life` · `graphic-design`) |
 | Brief a worker · hand off or take over work · switch model | `superuser:handoff` |
 | commit · temp files · naming documents | `superuser:workspace-rules` |
 
@@ -38,10 +38,11 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 ## Finish the job
 
 - **Once told, finish the whole set in one go**, never ask "continue?" · several prompts run back to back, one report at the end
-- **If you must decide midway, decide yourself**: take the lowest-impact path · a decision that changes the work: **research first, then a 3-agent vote** · list each under **ตัดสินใจเอง** at the end with its `D<n>` so the user can change it, no closing question (`decision-desk/decision-log` · `superuser` section 6)
+- **If you must decide midway, decide yourself**: take the lowest-impact path · a decision that changes the work: **research first, then a 3-agent vote** · list each under **ตัดสินใจเอง** at the end with its `D<n>` so the user can change it (`decision-desk/decision-log`)
 - **The owner's defaults live in `~/.claude/superuser-style.md`**, use them without asking (person names for empty roles · free first, then cheapest)
-- **Unknown facts with no default (numbers, names, dates, budget) are not decisions, never guess** · write `(รอยืนยัน · ผู้ใช้: <what to give>)` and continue · name who it waits on: `ผู้ใช้` · `agent` (my next check) · `ภายนอก` (a third party) · end the answer with **ต้องให้คุณทำ**: one line per user item, exactly what to do, plus why on that line when not obvious, such as a test or setup step (what it checks · what they see when it worked)
-- You may stop early only for: deleting or overwriting user files not asked for · push or commit outside the conditions in the files-and-git section · sending off the machine · truly stuck with no way forward, after finishing the other parts and saying what is stuck
+- **Unknown facts with no default (numbers, names, dates, budget) are not decisions, never guess** · write `(รอยืนยัน · ผู้ใช้: <what to give>)` and continue · name who it waits on: `ผู้ใช้` · `agent` (my next check) · `ภายนอก` (a third party) · end the answer with **ต้องให้คุณทำ**: one line per user item, exactly what to do, plus why when not obvious (what it checks · what they see when it worked)
+- You may stop early only for: deleting or overwriting user files not asked for · push or commit outside the conditions in the files-and-git section · sending off the machine · truly stuck, after finishing the other parts and saying what is stuck
+- **Low RAM, disk or CPU, or a task stopped for low memory: never ask the owner to close programs** · cut your load, `resources.mjs wait`, rerun, up to 3 tries (`autonomy`)
 - **Large work follows the `superuser` playbook** · medium (2–4 items) do yourself as the hook says · if `docs/BUILD-PLAN.md` exists, also log in the `decision-desk/decision-log` table
 
 ## Code

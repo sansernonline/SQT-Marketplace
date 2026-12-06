@@ -85,20 +85,33 @@ function gitBranch(cwd) {
 }
 
 // ข้อความ 1–2 บรรทัดของแถบล่าง
-// tokens = { five_hour, seven_day } จาก lib/window-tokens.mjs · มีค่าแล้วแสดง ~ใช้แล้ว/~ทั้งหมด (ทั้งหมด = ใช้แล้ว ÷ % สด)
-//   % ต่ำกว่า MIN_PCT_FOR_TOTAL ไม่หารเอง เพราะ % มาเป็นจำนวนเต็ม หารด้วย % เล็ก ๆ แล้วตัวเลขทั้งหมดแกว่งมาก
-//   ยอดทั้งหมดที่แสดง = ค่าที่สูงกว่าระหว่างผลหารสดกับยอดสูงสุดที่จำไว้ (savedTotals · ดู rememberTotals) · ยังไม่เคยจำ แสดงแค่ ~ใช้แล้ว
+// tokens = { five_hour, seven_day } จาก lib/window-tokens.mjs · มีค่าแล้วแสดง ~ใช้แล้ว/~ทั้งหมด (ทั้งหมด = ใช้แล้ว ÷ %)
+//   % มาเป็นจำนวนเต็ม ผลหารที่ 10% คลาดได้ ±5% ที่ 30% เหลือ ±2% · ต่ำกว่า MIN_PCT_FOR_TOTAL ไม่หารเลย
+//   ยอดทั้งหมดที่แสดงมาจาก pickTotal: % ถึง SURE_PCT ใช้ผลหารสด · ยังไม่ถึง ใช้ค่าที่จำไว้จากหน้าต่างล่าสุดที่ถึง (rememberTotals)
 export const MIN_PCT_FOR_TOTAL = 10;
+export const SURE_PCT = 30;
 const WINDOWS = [["5h", "five_hour"], ["week", "seven_day"]];
 
-// ยอดทั้งหมดของแต่ละหน้าต่างที่คำนวณได้น่าเชื่อในรอบนี้ (% ถึงเกณฑ์) · ไว้จำลงไฟล์ให้รอบที่ % ยังต่ำ
-export function reliableTotals(input, tokens) {
+// ผลหารของรอบนี้ { five_hour: { total, pct, reset } } · reset = resets_at เป็นวินาที
+export function liveTotals(input, tokens) {
   const out = {};
   for (const [, key] of WINDOWS) {
-    const used = num(input.rate_limits?.[key]?.used_percentage), spent = tokens?.[key];
-    if (used != null && used >= MIN_PCT_FOR_TOTAL && spent > 0) out[key] = Math.round(spent / (used / 100));
+    const w = input.rate_limits?.[key], pct = num(w?.used_percentage), spent = tokens?.[key];
+    if (pct != null && pct >= MIN_PCT_FOR_TOTAL && spent > 0) out[key] = { total: Math.round(spent / (pct / 100)), pct, reset: num(w.resets_at) };
   }
   return out;
+}
+
+// resets_at ของหน้าต่างเดียวกันขยับได้ไม่กี่นาที (เจอ 19:57:57 กับ 20:00:00 ของหน้าต่างเดียวกัน 2026-12-05)
+const sameWindow = (a, b) => a != null && b != null && Math.abs(a - b) < 3600;
+
+// ยอดทั้งหมดที่จะแสดง · saved = { total, pct, reset } จาก rememberTotals
+export function pickTotal(live, saved) {
+  // % ลดลงในหน้าต่างเดิม = โควตาถูกรีเซ็ตกลางหน้าต่างหรือเปลี่ยนแผน token ตั้งแต่ต้นหน้าต่างจึงไม่ตรงกับ % แล้ว
+  // (2026-12-05 สัปดาห์ลดจาก 98% เป็น 12% ทั้งที่เวลารีเซ็ตเดิม ผลหารพุ่งเป็น ~610M)
+  if (live && saved && sameWindow(live.reset, saved.reset) && live.pct < saved.pct) return saved.total;
+  if (live && live.pct >= SURE_PCT) return live.total;
+  return saved?.total ?? live?.total ?? null;
 }
 
 export function render(input, { now = Date.now(), workers = [], branch = null, tokens = null, savedTotals = {} } = {}) {
@@ -114,13 +127,13 @@ export function render(input, { now = Date.now(), workers = [], branch = null, t
     const { used, size } = contextTokens(input);
     parts.push(tint(ctx, `context ${Math.round(ctx)}%${used != null ? ` (${fmtK(used)}/${fmtK(size)})` : ""}`));
   }
-  const fresh = reliableTotals(input, tokens);
+  const fresh = liveTotals(input, tokens);
   for (const [label, key] of WINDOWS) {
     const w = input.rate_limits?.[key];
     const used = num(w?.used_percentage);
     if (used == null) continue;
     const notes = [];
-    const spent = tokens?.[key], total = Math.max(fresh[key] ?? 0, num(savedTotals?.[key]) ?? 0) || null;
+    const spent = tokens?.[key], total = pickTotal(fresh[key], isPlainObject(savedTotals?.[key]) ? savedTotals[key] : null);
     if (spent != null) notes.push(total ? `~${fmtK(spent)}/~${fmtK(total)}` : `~${fmtK(spent)}`);
     if (w.resets_at && w.resets_at * 1000 > now) notes.push(`reset ${resetLabel(w.resets_at, now)}`);
     usage.push(tint(used, `${label} ${Math.round(used)}%${notes.length ? ` (${notes.join(", ")})` : ""}`));
@@ -172,7 +185,7 @@ export function writeLog(teamDir, snap, now = Date.now()) {
   return true;
 }
 
-// ยอด token ทั้งหมดของหน้าต่าง 5 ชม. / สัปดาห์ ที่จำไว้ต่อบัญชี (reliableTotals)
+// ยอด token ทั้งหมดของหน้าต่าง 5 ชม. / สัปดาห์ ที่จำไว้ต่อบัญชี (rememberTotals)
 const TOTALS_FILE = join(homedir(), ".claude", "superuser", "window-totals.json");
 
 // เขียนไฟล์ชั่วคราวแล้ว rename: หลายแชตเขียนพร้อมกัน ผู้อ่านจะไม่เจอ JSON ครึ่งไฟล์
@@ -183,25 +196,28 @@ function writeJsonAtomic(file, value) {
   renameSync(tmp, file);
 }
 
-// จำยอดทั้งหมดที่ "สูงสุด" ของบัญชีนี้ไว้ TOTALS_KEEP_MS · คืน { five_hour, seven_day } เป็นตัวเลข
-// ใช้ค่าสูงสุด ไม่ใช่ค่าล่าสุด: token ที่นับได้มาจากแชตบนเครื่องนี้เท่านั้น งานที่ใช้โควตาเดียวกันแต่นับไม่ได้ (eval ที่รันใน
-// โฟลเดอร์ชั่วคราว · เครื่องอื่น · claude.ai) ทำให้ % ขึ้นแต่ token ไม่ขึ้น ผลหารจึงต่ำกว่าจริงได้อย่างเดียว (เจอ 2026-12-05:
-// eval ดัน 5 ชม. จาก 10% เป็น 40% ยอดทั้งหมดตกจาก ~14.6M เหลือ ~4.1M) · หมดอายุ 7 วัน ให้ตามทันเมื่อแผนเปลี่ยน
-// ไฟล์ที่ไม่ใช่ object (null · array · เสีย) หรือรูปแบบเก่า (ตัวเลขล้วน) ถือว่ายังไม่เคยจำ · หลายแชตเขียนพร้อมกันอาจทับกันได้ ค่าที่หายจะจำใหม่รอบถัดไป
-export const TOTALS_KEEP_MS = 7 * 86400000;
+// จำผลหารที่ % สูงสุดของหน้าต่างล่าสุดที่ถึง SURE_PCT ต่อบัญชี · คืน { five_hour: { total, pct, reset, at } }
+// เดิมจำค่าสูงสุดใน 7 วัน กันงานที่นับ token ไม่ได้ (eval ใน config ชั่วคราว · เครื่องอื่น · claude.ai) ดัน % ขึ้นแต่ token ไม่ขึ้น
+//   วัดจาก snapshot 1–6 ธ.ค. 2026 แล้วค่าสูงสุดเป็นค่าโดด: 5 ชม. กลาง 10.1M แต่แสดง 20.9M ทั้งวัน · สัปดาห์ 29 พ.ย.–5 ธ.ค. นิ่งที่ 57–71M (กลาง 68M)
+//   ค่าที่ % สูงกว่าแม่นกว่า และหน้าต่างใหม่ที่ถึง SURE_PCT ทับค่าของหน้าต่างเก่า ตามทันเมื่อแผนหรือลิมิตเปลี่ยน · หมดอายุ 14 วัน
+// ไฟล์ที่ไม่ใช่ object (null · array · เสีย) หรือรูปแบบเก่า (ไม่มี pct) ถือว่ายังไม่เคยจำ · หลายแชตเขียนพร้อมกันอาจทับกันได้ ค่าที่หายจะจำใหม่รอบถัดไป
+export const TOTALS_KEEP_MS = 14 * 86400000;
 const isPlainObject = (x) => x != null && typeof x === "object" && !Array.isArray(x);
-export function rememberTotals(file, account, fresh, now = Date.now()) {
+export function rememberTotals(file, account, live, now = Date.now()) {
   const raw = readJson(file, {}), all = isPlainObject(raw) ? raw : {};
   const mine = isPlainObject(all[account]) ? all[account] : {};
-  const kept = Object.fromEntries(Object.entries(mine).filter(([, v]) => isPlainObject(v) && num(v.total) > 0 && num(v.at) <= now && now - num(v.at) < TOTALS_KEEP_MS));
+  const isValid = (v) => isPlainObject(v) && num(v.total) > 0 && num(v.pct) > 0 && num(v.at) <= now && now - num(v.at) < TOTALS_KEEP_MS;
+  const kept = Object.fromEntries(Object.entries(mine).filter(([, v]) => isValid(v)));
   let changed = Object.keys(kept).length !== Object.keys(mine).length;
-  for (const [key, total] of Object.entries(fresh)) {
-    if (kept[key] && total <= kept[key].total) continue;
-    kept[key] = { total, at: now };
+  for (const [key, v] of Object.entries(live)) {
+    const k = kept[key];
+    if (v.pct < SURE_PCT || (k && sameWindow(v.reset, k.reset) && v.pct < k.pct)) continue;
+    if (k && k.total === v.total && k.pct === v.pct && k.reset === v.reset) continue;
+    kept[key] = { ...v, at: now };
     changed = true;
   }
   if (changed) writeJsonAtomic(file, { ...all, [account]: kept });
-  return Object.fromEntries(Object.entries(kept).map(([key, v]) => [key, v.total]));
+  return kept;
 }
 
 // ตัวเรียกใน ~/.claude/superuser/statusline.mjs อ่าน stdin เองแล้วส่ง text มา · รันไฟล์นี้ตรง ๆ จะอ่าน stdin ที่นี่
@@ -219,7 +235,7 @@ export async function main(text) {
   let q = null;
   try { q = fromStatusLine(input); } catch { /* ไม่มีข้อมูลโควตา */ }
   let savedTotals = {};
-  try { savedTotals = rememberTotals(TOTALS_FILE, q?.account ?? "default", reliableTotals(input, tokens)); } catch { /* จำยอดทั้งหมดไม่ได้ แสดงแค่ ~ใช้แล้ว */ }
+  try { savedTotals = rememberTotals(TOTALS_FILE, q?.account ?? "default", liveTotals(input, tokens)); } catch { /* จำยอดทั้งหมดไม่ได้ แสดงแค่ ~ใช้แล้ว */ }
   try {
     if (q) writeJsonAtomic(join(QUOTA_DIR, `${q.account.replace(/[^\w.-]/g, "_")}.json`), q);
   } catch { /* จดโควตาไม่ได้ ไม่กระทบแถบล่าง */ }
