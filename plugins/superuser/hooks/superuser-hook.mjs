@@ -3143,7 +3143,8 @@ ${rows}
           && run(msg, { stop_hook_active: true }) === "" && run(msg, { agent_id: "a1" }) === ""   // blocks once per stop · never a subagent
           && run("แถว 37 กับ 38 เสร็จแล้ว ทดสอบบน Docker จริงแล้ว AnyMemory รับชุด skill จาก marketplace ได้แล้ว") === ""
           // Any Memory 2026-12-06: a `! powershell` line handed to the owner passed because no gate ran there
-          && /Handback gate/.test(run("ย่อดิสก์ของ Docker ได้คืนราว 70 GB\n\n**ต้องให้คุณทำ**\n- พิมพ์ `! powershell -ExecutionPolicy Bypass -File compact-docker-disk.ps1` แล้วกด Yes ที่หน้าต่างขอสิทธิ์ของ Windows"));
+          && /Handback gate/.test(run("ย่อดิสก์ของ Docker ได้คืนราว 70 GB\n\n**ต้องให้คุณทำ**\n- พิมพ์ `! powershell -ExecutionPolicy Bypass -File compact-docker-disk.ps1` แล้วกด Yes ที่หน้าต่างขอสิทธิ์ของ Windows"))
+          && /Next-options gate/.test(run("ย่อดิสก์ของ Docker เสร็จแล้ว ได้คืน 66.8 GB\n\n**ทำต่อได้**\n1. เปิด Docker Desktop แล้วตรวจว่า container ขึ้นครบ"));
       } finally { rmSync(d, { recursive: true, force: true }); }
     }],
     ["language_check: Stop blocks once a Thai request answered with no Thai at all · a Thai answer, a short one, code-only English, an English request or a request for English passes", [], true, () => {
