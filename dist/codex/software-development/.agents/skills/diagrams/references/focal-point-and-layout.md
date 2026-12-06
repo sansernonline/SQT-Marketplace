@@ -22,9 +22,9 @@ A readable but flat figure (white cards that all look alike, all lines the same 
 | Part | What to do |
 |---|---|
 | Canvas | Use the same background as the app's identity. A dark app gets a figure that is dark all over (not a white frame around a dark image) · faint dot-grid pattern, at most 8% opaque, for depth, only in a figure set whose owner approved the dot-grid look (below); otherwise a plain cool tint ([pitfalls.md](pitfalls.md)) |
-| Main path | 6px thick in the brand colour + glow (`filter: drop-shadow(0 0 8px <brand colour 75%>)`) · secondary lines thin, grey, no glow. The difference is clear enough that the legend need not be read |
-| Focal point | 1 `.focus` card per figure: 3px brand-colour border + surrounding glow + icon with brand-colour fill · other cards' fill blends into the canvas |
-| Sequence badge | Brand-colour fill, text in the canvas colour + a light glow |
+| Main path | 6px thick in the brand colour + glow in an approved dot-grid set (`filter: drop-shadow(0 0 8px <brand colour 75%>)`) · secondary lines thin, grey, no glow. The difference is clear enough that the legend need not be read |
+| Focal point | 1 `.focus` card per figure: 3px brand-colour border, plus surrounding glow and an icon with brand-colour fill in an approved dot-grid set · other cards' fill blends into the canvas |
+| Sequence badge | Brand-colour fill, text in the canvas colour + a light glow in an approved dot-grid set |
 | Contrast | Secondary text on a dark fill ≥ 7:1 (light grey, not mid grey) |
 | Theme | Every colour is a variable in a single css file · arrowheads read colour from the variable (`getComputedStyle`), no values hard-coded in JavaScript · meaning colours (`t-app` `t-alert` `t-warn`) have a dark-background pair · no colour in `style=""` of figure files |
 

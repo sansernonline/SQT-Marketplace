@@ -71,10 +71,10 @@
 |---|---|---|---|
 | Folders | lowercase, hyphens | `docs/figures/src/` · `docs/meetings/` | Google and Microsoft put file and folder names in lowercase. Linux treats `Docs` and `docs` as two folders while Windows and macOS treat them as one, so mixed case breaks links when the files move |
 | Working files: markdown · images · scripts | lowercase, hyphens | `guide-onboarding.md` · `srs-cover.png` | Same reason · the NARA file-naming post also starts from lowercase |
-| Files a tool looks for by name | the exact name the tool expects, usually all capitals | `README.md` · `CHANGELOG.md` · `CONTRIBUTING.md` · `SECURITY.md` · `LICENSE` · `AGENTS.md` · `CLAUDE.md` · `.github/ISSUE_TEMPLATE/` | GitHub finds these by their exact names, and capitals sort them first so people find them (Keep a Changelog) |
+| Files a tool looks for by name | the exact name the tool expects, usually all capitals | `README.md` · `CHANGELOG.md` · `CONTRIBUTING.md` · `SECURITY.md` · `LICENSE` · `AGENTS.md` · `CLAUDE.md` · `.github/ISSUE_TEMPLATE/` · a skill's `SKILL.md` · team files (`CONTEXT.md` · `BUILD-PLAN.md`) · a docs site's `index.md` (lowercase); the full list `doc-name-check.mjs` accepts is `MD_KNOWN` at its top | GitHub finds these by their exact names, and capitals sort them first so people find them (Keep a Changelog) |
 | Exported deliverables | codes in capitals (project · type · status), topic in lowercase, the `v` lowercase | `ACME-REPORT-sales-v0.3-DRAFT.docx` | House rule, not a standard: capitals mark the codes and set a sent file apart from working files. ISO 19650 examples also write their codes in capitals, but the summaries opened state no case rule |
 
-- Never keep two names that differ only by case (`Report.md` and `report.md`): Windows and macOS see one file, while git on Linux sees two. To change only the case, rename through a temporary name (`git mv report.md tmp.md` then `git mv tmp.md REPORT.md`); `doc-name-check.mjs --apply` already does this.
+- Never keep two names that differ only by case (`Report.md` and `report.md`): Windows and macOS see one file, while git on Linux sees two. To change only the case, rename through a temporary name (`git mv report.md tmp.md` then `git mv tmp.md REPORT.md`); `doc-name-check.mjs --plan <file> --apply` already does this.
 - The project's root folder name belongs to the owner and is left as it is; the code folder inside it follows `workspace-setup` (lowercase, hyphens).
 
 **Check with the script:** `node <this skill's folder>/scripts/doc-name-check.mjs docs/*` → it lists wrong names with a proposed name. To rename many files, add `--plan _to_delete/renames.json` to get a plan without touching files, check or edit the plan, then run `--plan _to_delete/renames.json --apply`. The script does not rename `APPROVED` files, does not overwrite existing files, and does not put received files (`ref/`) in the plan.
@@ -140,7 +140,7 @@ Every exported document must have this table on its first page, or on page 2 rig
 
 ---
 
-## Sources (opened 2026-12-06)
+## Sources (opened by the research agents on 2026-12-06)
 
 - [Google developer documentation style guide: Filenames](https://developers.google.com/style/filenames) — lowercase file and directory names, hyphens
 - [Microsoft Learn .NET style guide](https://learn.microsoft.com/en-us/contribute/content/dotnet/dotnet-style-guide) — "only lowercase letters, numbers, and hyphens"
