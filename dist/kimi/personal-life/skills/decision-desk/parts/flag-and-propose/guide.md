@@ -27,7 +27,7 @@
 
 | Block | Length | Rule |
 |---|---|---|
-| 1 · What you found + the result if not fixed | 1–2 lines | **Always first.** No lead-in, no repeating the question |
+| 1 · What you found + the result if not fixed | 1–2 lines | **Always first.** No lead-in, no repeating the question. The concrete loss (who gets what, what cannot be recalled) sits in these same lines, never later |
 | 2 · Evidence | Table, at most 5 rows | Only the numbers that disagree. Do not tell how you checked |
 | 3 · Proposal | Table, at most 5 rows | Do what → **get what**, not do what → how |
 | 4 · Closing question | 1 question | One question, multiple choice, every option backed by evidence (section 6) |
@@ -116,6 +116,8 @@ It also signals that you thought it through and did not forget.
 | Offer an "all of them" option | Most users pick it. Typing their own answer costs them time |
 | If there is a recommended order, put it in the question | They can answer "ตามนั้น" in one word |
 | **Ask as multiple choice, every option backed by evidence** per `superuser` §6: 2–4 options · the recommended one on top, ending with `(แนะนำ)` (recommended) and 1 line of reason | They can just pick, and do not choose from options you made up |
+
+When the problem is "which file or number set to follow", the closing question is that choice, written as the last line of the answer: "ใช้ชุดไหน: 1 <ไฟล์ A> (แนะนำ เพราะ …) หรือ 2 <ไฟล์ B>". Do not bury it as one bullet among other to-dos, and do not swap it for a list of tasks like "check with the other team" or "fill in the names".
 
 **Never close by asking "มีอะไรให้ช่วยเพิ่มไหม" (anything else I can help with)**. It does not ask for a decision.
 

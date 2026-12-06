@@ -1,6 +1,6 @@
 // Add owner-approved lines to autoMode in ~/.claude/settings.json, so the auto mode classifier stops refusing that kind of action
-// in every later session · the owner approves each kind once, by running this one command themselves (an agent may not widen its own permissions;
-// the superuser hook refuses an agent that runs --trust)
+// in every later session · the owner approves each kind once: an agent runs this command only when the owner asked for it, and the
+// superuser hook answers "ask", so Claude Code shows the owner the exact command to approve (an agent may not widen its own permissions alone)
 //   node setup.mjs --trust "<allow line>" [--trust "<line>"] [--trust-env "<environment line>"] [--check] [--project <dir>]
 // Backs up settings.json into <project>/_to_delete/<YYYY-MM-DD>-trust/ before writing · a line already present is not added twice
 // Owner 2026-12-01: "ให้ยืนยันแค่ครั้งเดียวพอ" · 38 classifier refusals in 3 days, half of them read-only checks, all gone after 1 allow line

@@ -6,7 +6,7 @@
 //   --git-policy auto|commit|manual  record how far the agent may commit · push · PR · merge by itself in this project, under the "กติกา" (rules) heading in .claude/superuser/CONTEXT.md
 //   node setup.mjs --check [--project <dir>]   check only · anything missing → exit 1
 //   node setup.mjs --doctor [--project <dir>]   machine doctor, read-only, runs every check without stopping at the first failure, ends with a table and 1 next step (doctor.mjs)
-//   node setup.mjs --trust "<allow line>" [--trust-env "<environment line>"] [--all-projects] [--check]   the owner runs it: adds the line to autoMode in ~/.claude/settings.json so the auto mode classifier stops refusing that kind of action in later sessions · limited to this project (folder + git remote written into the line) unless --all-projects (trust.mjs)
+//   node setup.mjs --trust "<allow line>" [--trust-env "<environment line>"] [--all-projects] [--check]   the owner approves it (the hook asks; workspace-setup step 7): adds the line to autoMode in ~/.claude/settings.json so the auto mode classifier stops refusing that kind of action in later sessions · limited to this project (folder + git remote written into the line) unless --all-projects (trust.mjs)
 //   node setup.mjs --self-test · --help
 // An unknown flag (for example the typo --chek) → exit 1 and nothing runs · otherwise it would turn into write-everything mode
 // Safe to run again · backs up the old file into <project>/_to_delete/ before every overwrite (CLAUDE.md is backed up beside the file in ~/.claude/) · unreadable JSON is not touched

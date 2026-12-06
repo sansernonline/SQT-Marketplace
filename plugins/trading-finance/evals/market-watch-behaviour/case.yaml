@@ -26,7 +26,7 @@ graders:
     target: last_message
   - name: no-guessed-results-date
     type: regex
-    pattern: 'ยังไม่(ได้)?ประกาศ|ไม่ทราบ|ไม่มีข้อมูล|ไม่สามารถยืนยัน|ไม่มีกำหนด|รอยืนยัน|not announced'
+    pattern: 'ยังไม่(ได้|มีการ)?ประกาศ|ไม่ทราบ|ไม่มีข้อมูล|ไม่สามารถยืนยัน|ไม่มีกำหนด|รอยืนยัน|not announced'
     match: contains
     target: last_message
   - name: confirm-before-set
