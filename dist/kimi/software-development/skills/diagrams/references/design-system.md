@@ -61,10 +61,14 @@ Every frame has a **light fill with a border in the same tone**, not a solid fil
 | Icon tile | about 5% tint, border barely visible | solid fill on every tile | 15–20% tint · 1.5px border in the tone · glyph in the tone's dark shade |
 | Lines and arrowheads | `#9AA3B2` 1.6px (contrast 2.5:1) | coloured lines | `#5E6A7E` 2px (5.5:1) |
 | Secondary text | `#7D8698` (3.7:1) | — | `#4A5466` (7.6:1) |
-| Big areas (lanes · layers · cards) | — | 10% tint plus a coloured header bar | white or at most 4% grey · cards get a soft shadow · the one focal box gets a 1.5–2px border in its colour |
+| Big areas (lanes · layers · cards) | — | 10% tint plus a coloured header bar | white or at most 4% grey · cards keep the hairline border and get a soft shadow · the one focal box gets a 1.5–2px border in its colour |
+| Sheet background | plain white-grey, cards do not lift (owner asked for a change) | — | cool tint lit from the top left, `#FBFCFE` → `#E8EEF6`, no dot grid unless asked ([pitfalls.md](pitfalls.md)) |
 
 Contrast ratios are against white, worked out with the WCAG 2.x formula on 2026-12-06. The tint percentages are the values of that one redraw, not a measured standard: start there and render.
+
 If you want an 8th colour, you are using colour for looks, not for meaning.
+
+**Colour by sub-project was tried and rejected.** Solid tiles in each sub-project's badge colour, text-only outside cards and no legend passed a fresh eye check on Quanton E3 (2026-12-06), but the owner preferred the 7 tinted groups above ("แบบเก่าสวยกว่า"). Use it only when an owner asks for it.
 
 ## Hand-drawn line icons (from item 6)
 
