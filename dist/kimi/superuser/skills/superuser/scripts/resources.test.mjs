@@ -46,6 +46,8 @@ test("parseArgs: modes, limits and a clear error for bad input", () => {
   assert.deepEqual([w.mode, w.maxMin, w.ramGb, w.cpu], ["wait", 10, 6, DEFAULTS.cpu]);
   assert.throws(() => parseArgs(["--ram-gb", "lots"]), /--ram-gb needs a number/);
   assert.throws(() => parseArgs(["--fast"]), /unknown option "--fast"/);
+  assert.throws(() => parseArgs(["--path"]), /--path needs a value/);
+  assert.throws(() => parseArgs(["wait", "--ram-gb", ""]), /--ram-gb needs a value/);
 });
 
 test("real machine: readings are numbers and the check prints one line", async () => {

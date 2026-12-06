@@ -20,6 +20,7 @@ async function cpuBusy(sampleMs) {
   return all > 0 ? Math.round((1 - (b.idle - a.idle) / all) * 100) : 0;
 }
 
+// os.freemem() is available memory on Windows and Linux; on macOS it leaves out reclaimable cache, so RAM reads low there (not tested on macOS)
 export async function readResources({ path = process.cwd(), sampleMs = 1000 } = {}) {
   let diskFreeGb = null;
   try { const s = statfsSync(path); diskFreeGb = (s.bavail * s.bsize) / GB; } catch { /* unknown disk: judged as enough, shown as ? */ }
@@ -50,8 +51,10 @@ export async function waitUntilEnough({ limits = DEFAULTS, maxMs = DEFAULTS.maxM
 export function parseArgs(argv) {
   const opts = { mode: argv[0] === "wait" ? "wait" : "check", ...DEFAULTS, path: process.cwd() };
   const num = (v, name) => { const n = Number(v); if (!(n >= 0)) throw new Error(`${name} needs a number ≥ 0, got "${v}"`); return n; };
+  const known = ["--ram-gb", "--disk-gb", "--cpu", "--max-min", "--path"];
   for (let i = opts.mode === "wait" ? 1 : 0; i < argv.length; i += 2) {
     const [k, v] = [argv[i], argv[i + 1]];
+    if (known.includes(k) && (v == null || v === "")) throw new Error(`${k} needs a value`);
     if (k === "--ram-gb") opts.ramGb = num(v, k);
     else if (k === "--disk-gb") opts.diskGb = num(v, k);
     else if (k === "--cpu") opts.cpu = num(v, k);
