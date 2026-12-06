@@ -27,8 +27,10 @@
     --flow:var(--accent-deep);        /* เส้นทางหลักของข้อมูล */
 
     --ink:#333B4A; --body:#414957; --muted:#7D8492; --faint:#A9AEB9;
-    --line:#E4E7EE; --line-soft:#F0F2F7; --line-strong:#C6CCD8;
-    --surface:#F8F9FC; --paper:#FFFFFF; --card:#FFFFFF;
+    --line:#CBD2DC; --line-soft:#F0F2F7; --line-strong:#C6CCD8;
+    --surface:#F7F8FB; --surface-2:#EEF1F6; --paper:#FFFFFF; --card:#FFFFFF;
+    --shadow-1:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);
+    --shadow-2:0 1px 2px rgba(16,24,40,.08),0 8px 24px -4px rgba(16,24,40,.12);
     --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -51,18 +53,18 @@
 
   /* ── โครงหน้า: ผู้ใช้ → ช่องทาง → ระบบ → ภายนอก ── */
   .stage{position:relative;display:grid;grid-template-columns:270px 340px 1fr 370px;
-         gap:100px;align-items:center;margin-top:44px}
-  .col{display:flex;flex-direction:column;gap:30px}
+         gap:104px;align-items:center;margin-top:48px}
+  .col{display:flex;flex-direction:column;gap:32px}
 
-  /* กลุ่มเส้นประ — ป้ายชื่อนั่งบนขอบ */
-  .group{position:relative;border:1.5px dashed var(--line-strong);border-radius:20px;
-         padding:30px 18px 18px;display:flex;flex-direction:column;gap:16px}
-  .glabel{position:absolute;top:-11px;left:18px;background:var(--paper);padding:0 8px;
+  /* กลุ่มเส้นทึบ 1px พื้นเข้มขึ้น 1 ขั้น ไม่มีเงา — ป้ายชื่อนั่งบนขอบ */
+  .group{position:relative;border:1px solid var(--line-strong);border-radius:20px;background:var(--surface-2);
+         padding:32px 16px 16px;display:flex;flex-direction:column;gap:16px}
+  .glabel{position:absolute;top:-11px;left:16px;background:var(--paper);padding:0 8px;
           font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.02em}
 
   /* การ์ดในกลุ่ม: ไอคอนซ้าย ชื่อขวา */
-  .card{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);
-        border-radius:16px;background:var(--card);padding:16px}
+  .card{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);
+        border-radius:16px;background:var(--card);padding:16px;box-shadow:var(--shadow-1)}
   .card .name{font-size:16px;font-weight:700;color:var(--ink);line-height:1.45}
   .card .desc{font-size:13.5px;color:var(--muted);line-height:1.5}
   .tile{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;border:1px solid}
@@ -80,6 +82,7 @@
   /* ── สีพื้นจากดีไซน์ของโปรเจกต์ (#bg=xxxxxx) — เทาทุกระดับผสมจากสีพื้น จึงอมโทนเดียวกัน ── */
   html.dark, html.tinted{ --paper:var(--bg); }
   html.dark{
+    --surface-2:color-mix(in srgb, var(--bg), #fff 4%);
     --card:color-mix(in srgb, var(--bg), #fff 4.5%); --surface:color-mix(in srgb, var(--bg), #fff 2%);
     --line:color-mix(in srgb, var(--bg), #fff 12%);  --line-soft:color-mix(in srgb, var(--bg), #fff 7%);
     --line-strong:color-mix(in srgb, var(--bg), #fff 20%);
@@ -90,6 +93,7 @@
     --accent-line:color-mix(in srgb, var(--accent) 50%, var(--card));
   }
   html.tinted{
+    --surface-2:color-mix(in srgb, var(--bg), #000 4%);
     --card:color-mix(in srgb, var(--bg), #fff 60%); --surface:color-mix(in srgb, var(--bg), #000 2%);
     --line:color-mix(in srgb, var(--bg), #0E1116 11%); --line-soft:color-mix(in srgb, var(--bg), #0E1116 6%);
     --line-strong:color-mix(in srgb, var(--bg), #0E1116 20%);
@@ -102,13 +106,13 @@
 
   /* ── กล่องเครื่องที่รัน (เทา) ครอบกล่อง .focus (สีหลัก) ── */
   .host{position:relative;border:1.5px solid var(--line-strong);border-radius:24px;
-        background:var(--surface);padding:40px 22px 22px}
+        background:var(--surface);padding:40px 24px 24px;box-shadow:var(--shadow-2)}
   .tab{position:absolute;top:-15px;left:22px;display:inline-flex;align-items:center;gap:8px;
        font-size:14px;font-weight:700;border-radius:10px;padding:4px 14px;white-space:nowrap}
   .host > .tab{background:var(--paper);border:1.5px solid var(--line-strong);color:var(--body)}
   .tab svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
   .focus{position:relative;border:2px solid var(--accent);border-radius:20px;background:var(--card);
-         padding:38px 20px 20px;display:flex;flex-direction:column;gap:12px}
+         padding:40px 24px 24px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow-2)}
   .focus > .tab{background:var(--accent);color:var(--on-accent);border:0}
 
   /* ชั้นในระบบ: ชื่อ | หน้าที่ */
