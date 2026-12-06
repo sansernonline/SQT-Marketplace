@@ -31,4 +31,5 @@ Icons: [`references/icons.md`](references/icons.md). Colour by domain: [`referen
 - Mermaid is not in a delivered document, slide or print file. It is only for drafts discussed in chat, or for a README or PR.
 - Every Mermaid block has its theme line, and `fontFamily` sits outside `themeVariables`. Otherwise Mermaid silently falls back to its default font.
 - Thai text in a figure has a line height of at least 1.5, and no text box has a fixed height. Upper vowels and tone marks get cut otherwise.
+- Wire labels sit beside their line, clear of other lines, bends, arrowheads and box borders (`scripts/check-figure-geometry.py` checks this), and the colour is neither pale nor loud ([`references/design-system.md`](references/design-system.md), "Colour strength").
 - Someone who has never seen the system can answer the question the figure was drawn for.

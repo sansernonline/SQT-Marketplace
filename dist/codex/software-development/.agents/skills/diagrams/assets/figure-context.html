@@ -192,7 +192,7 @@ const WIRES = [
   {from:"a-mle",    fs:"r", to:"sys", ts:"l", tp:0.62},
   {from:"a-admin",  fs:"r", to:"sys", ts:"l", tp:0.82},
   {from:"e-camera", fs:"l", to:"sys", ts:"r", tp:0.28, label:"ภาพ DICOM · C-STORE"},
-  {from:"sys",      fs:"r", fp:0.78, to:"e-his", ts:"l", label:"ผล AI · SR และ SEG", planned:true}
+  {from:"sys",      fs:"r", fp:0.78, to:"e-his", ts:"l", label:"ผล AI · SR และ SEG", mx:0.85, lp:0.4, planned:true}
 ];
 function anchor(el, side, box, p){
   const r = el.getBoundingClientRect();
@@ -245,6 +245,9 @@ function draw(){
       d.style.top  = ly + "px";
       d.innerHTML = `<span class="pill">${w.label}</span>`;
       stage.appendChild(d);
+      if (w.side){ const r = d.firstChild.getBoundingClientRect(), g = 6;   /* side: above · below · left · right = beside the line, 6px clear (references/wires.md) */
+        const [ox, oy] = {above:[0, -(r.height/2 + g)], below:[0, r.height/2 + g], left:[-(r.width/2 + g), 0], right:[r.width/2 + g, 0]}[w.side];
+        d.style.left = (parseFloat(d.style.left) + ox) + "px"; d.style.top = (parseFloat(d.style.top) + oy) + "px"; }
     }
   }
 }
