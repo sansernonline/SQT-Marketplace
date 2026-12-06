@@ -19,6 +19,7 @@ description: Use when a task ends and lessons or the owner's style should stick
 **Repeated mistakes to checks**
 - A mistake that repeats must become impossible: prefer structure, then a machine check, and text only when those are truly impossible.
 - Do not add a "never..." line to SKILL.md when a machine (grep · formula · CI) could check it.
+- When the user asks whether to add a warning line, the answer says all four: (1) a machine check (script · hook · CI) comes first and the warning line is only a last resort or an extra; (2) the check is proven on the real mistake: it must fail on a project that lacks the line, then pass on one that has it; (3) its error message says how to fix it; (4) the user sees the proposal before any file changes.
 - Prove the check really catches: it must fail on the real mistake and pass on the current version. A check that never failed is broken.
 - A check's error message must say how to fix it. Never create a rule that was not proven with a real mistake, and never check so broadly that it catches correct things.
 
