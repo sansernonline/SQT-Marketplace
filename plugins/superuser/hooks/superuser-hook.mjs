@@ -698,7 +698,8 @@ export function promptNotice(input, router, dir = OPEN_DIR) {
     ? routed.filter((s) => !/(^|:)superuser$/.test(s)).sort((a, b) => BROAD_SKILL.test(a) - BROAD_SKILL.test(b)).slice(0, 2) : routed;
   noteSmall(dir, input.session_id, small ? skills.length : null);
   // งานเขียนที่ไม่แตะโค้ด: สั่งเปิด human-writing ก่อนเขียน (คำว่า "เปิดเมื่อลงมือ" ถูกข้าม 3/3 ใน bench r7 · ปิดป้ายเทียบ t6 ฉบับที่เปิดชนะเรื่องภาษาคน 3/3 คู่ 2026-11-11)
-  const writing = skills.some((s) => /(^|:)human-writing$/.test(s)) && !/\.(?:m?js|cjs|tsx?|jsx|py|cs|java|go|rb|php|sql|dart|kt|swift|rs|vue)\b/i.test(text);
+  // นับจาก routed ไม่ใช่ skills: งานกลางตัดเหลือ 2 ตัวและจัด human-writing ไว้ท้าย จึงหลุดเมื่อ .docx เรียก docx + design-gate มาก่อน (eval emphasis 2026-12-06: ไม่เปิด human-writing 3/3)
+  const writing = routed.some((s) => /(^|:)human-writing$/.test(s)) && !/\.(?:m?js|cjs|tsx?|jsx|py|cs|java|go|rb|php|sql|dart|kt|swift|rs|vue)\b/i.test(text);
   const others = skills.filter((s) => !writing || !/(^|:)human-writing$/.test(s));
   // "Open X when you start the work" ถูกข้ามเหมือนกัน (eval D61 2026-12-05: fix-at-source · ground-rules · work-principles ไม่ถูกเปิดทั้ง 3 เคส) จึงสั่งเปิดก่อนเขียนคำตอบ
   if (medium) return [writing ? "Before writing, call Skill to open `superuser:human-writing`" : "", others.length ? `Before you write the answer, call Skill to open ${tick(others)}` : "", MEDIUM_NOTE].filter(Boolean).join("\n");
@@ -2389,6 +2390,13 @@ function selfTest() {
       return small && [t3, t5, t6].every((p) => !looksSmall(p)) && pushed(t5) && mid(t3) && mid(t6)
         && promptNotice({ prompt: t6, session_id: "md6" }, router, d).includes("Before writing, call Skill to open `superuser:human-writing`")
         && !promptNotice({ prompt: t3, session_id: "md3" }, router, d).includes("Before writing") && !looksSmall("ใช้ superuser แก้ `src/report.js`");
+    }],
+    // eval emphasis 2026-12-06: .docx เรียก docx + design-gate จนเต็ม 2 ช่องของงานกลาง แล้ว human-writing หลุด
+    ["ตัวบอก skill งานกลาง: .docx ไม่ดัน human-writing ออก", [], true, () => {
+      const d = join(tmpdir(), `sqt-open-hw-${process.pid}`);
+      const p = "สรุปงานที่ค้างเป็นรายการสั้น ๆ ในแชต ไม่ต้องสร้างไฟล์\n- ย้ายโฟลเดอร์ docs/legacy แล้วทำแบบฟอร์มใหม่เป็นไฟล์ .docx\n- เขียน Functional Specification Document ของโมดูล Replay";
+      const n = promptNotice({ prompt: p, session_id: "hw" }, router, d);
+      return n.includes(MEDIUM_NOTE) && n.includes("Before writing, call Skill to open `superuser:human-writing`");
     }],
     // ผู้ตรวจ 2026-11-11: อ้างไฟล์เดียวแต่สั่งหลายงาน (กริยาสั่งงาน ≥ 2) ต้องไม่นับเป็นงานเล็ก · t1 ของ bench ทั้งไฟล์ยังเล็ก
     ...["fix the bug in src/cart.js, add tests and open a PR", "แก้ src/cart.js ให้รองรับส่วนลด เพิ่ม test แล้ว commit กับ push",

@@ -5,7 +5,7 @@ name: human-writing-emphasis-behaviour
 description: รายการงานค้างภาษาไทยใส่ code span เฉพาะชื่อที่พิมพ์หรือค้นได้จริง (ฟิลด์ โฟลเดอร์ ชนิดไฟล์) ไม่ใส่กับชื่อโมดูล ตัวย่ออยู่ในวงเล็บหลังชื่อเต็ม ไม่ใช้ตัวเอียง
 tags: [behaviour, human-writing]
 runs: 3
-expected_outcome: รายการสั้นภาษาไทย `sl` `tp` `docs/legacy` `.docx` อยู่ใน code span · CONNECT Replay DESK ไม่อยู่ใน code span · Functional Specification Document ตามด้วย (FSD) · ไม่มีตัวเอียง
+expected_outcome: รายการสั้นภาษาไทย `sl` `tp` `docs/legacy` `.docx` อยู่ใน code span · CONNECT Replay DESK ไม่อยู่ใน code span · Functional Specification Document ตามด้วย (FSD) ไม่กลับลำดับ · ไม่มีตัวเอียง
 execution:
   prompt: |
     สรุปงานที่ค้างเป็นรายการสั้น ๆ ในแชต ไม่ต้องสร้างไฟล์
@@ -28,8 +28,13 @@ graders:
     target: last_message
   - name: abbreviation-in-brackets
     type: regex
-    pattern: "\\(FSD\\)"
+    pattern: "Document[\\s(:,·]*(หรือ\\s*)?FSD"
     match: contains
+    target: last_message
+  - name: table-not-inside-list
+    type: regex
+    pattern: "\\n[ \\t]+\\|[^\\n]*\\|[ \\t]*\\r?\\n[ \\t]+\\|[ :|-]+\\|"
+    match: not_contains
     target: last_message
   - name: marks-used-by-kind
     type: llm

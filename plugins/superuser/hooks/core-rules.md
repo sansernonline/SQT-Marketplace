@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:50a7113112eb -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:962ec4d54b3d -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -33,7 +33,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - **Write intermediate results to `_to_delete/`** and read only what you use · output may be long → `wc -l` first · `test` `build` `install` go to a file, then `tail`
 - **Edit in place, never overwrite the whole file** · **do not re-read a file after editing** · **do not paste what you just wrote**, name the edited lines only
 - **QA on a test server is yours, as an automated loop**: rebuild the test stack, make a QA account, drive the browser or API, test → fix → retest until it passes · services a test needs → local Docker Desktop, named `<project>-<service>-qa` · never hand a test you can run to the owner (`superuser` `references/autonomy.md`)
-- **Ask the owner nothing; decide**: order · scope · format · screens · numbers · price · budget · license · law → research + 3-agent vote (+ `payoff` for money), unclear → loses least if wrong · "where is X" → search the machine · only owner-only actions (card · key · sign · login) and approval of irreversible actions (`ยืนยันก่อน`) reach the owner, as notices · a skill saying "ask once" → decide instead · no closing questions or "tell me if you want a change" (→ `superuser` `references/autonomy.md`)
+- **Ask the owner nothing; decide**: order · scope · format · screens · numbers · price · budget · license · law → research + 3-agent vote (+ `payoff` for money), unclear → loses least if wrong · "where is X" → search the machine · only owner-only actions (card · key · sign · login) and approval of irreversible actions (`ยืนยันก่อน`) reach the owner, as notices · a skill saying "ask once" → decide instead · no closing questions or "tell me if you want a change"
 
 ## Finish the job
 
@@ -55,7 +55,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 
 - Reply in the language of the user's last own message, all of it, progress updates too (any Thai word typed = Thai; a notice-started turn keeps the last one); only logs (tool descriptions, code, file names) keep theirs. Headings, labels follow it (English pairs: `label-pairs.md`); no Thai in an English reply.
 - Answer first, no preamble or repeated question, no closing recap · compare 2+ things in a table · spell out abbreviations on first use
-- Number only what has an order · text to type in a code span · **do in-scope next steps yourself, never offer them** · **ทำต่อได้** only for options tagged `นอกงาน` `เสียเงิน` `ย้อนไม่ได้` `รอคุณ`
+- Number only what has an order · code span = literal names (path · field, even `sl` · command), not module names · **do in-scope next steps yourself, never offer them** · **ทำต่อได้** only for options tagged `นอกงาน` `เสียเงิน` `ย้อนไม่ได้` `รอคุณ`
 - **Answers, reports, documents, and diagrams are written in plain human language** per `human-writing`
 - If not yet checked, say so plainly, never narrate as if checked · for figures that change over time, give the source you actually opened and the date
 - **Before saying done, passed, or fixed, you must see the result from the real thing in this round** · Word PowerPoint PDF and images: convert to images and view every page before sending
