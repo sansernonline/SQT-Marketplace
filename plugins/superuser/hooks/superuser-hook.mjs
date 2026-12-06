@@ -770,7 +770,7 @@ export function handbackGate(text) {
   const bad = m[2].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !ownerItem(l));
   if (!bad.length) return null;
   if (skip) return `Handback gate (SuperUser): the skip reason "${skip.slice(0, 80)}" is something the agent can do itself — run the items · ${HANDBACK_HOW}`;
-  return `Handback gate (SuperUser): ${bad.length} item(s) under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it (an auto mode classifier refusal → \`! node <workspace-setup>/scripts/setup.mjs --trust "<the kind of action and where>"\`, which the owner runs once for every later session) · ${HANDBACK_HOW} · items only the owner can do (card · getting a key · sign · buy · restart Claude Code · Shift+Tab or /reload-plugins in Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <reason>\` (\`Handback skipped: <reason>\`) in the final answer`;
+  return `Handback gate (SuperUser): ${bad.length} item(s) under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) do not say you tried first — run each one yourself; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it (an auto mode classifier refusal → \`! node <workspace-setup>/scripts/setup.mjs --trust "<the kind of action and where>"\`, which the owner runs once for every later session; when the owner asked in this chat for that kind to run without asking, run it yourself and Claude Code shows it to the owner to approve once) · ${HANDBACK_HOW} · items only the owner can do (card · getting a key · sign · buy · restart Claude Code · Shift+Tab or /reload-plugins in Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <reason>\` (\`Handback skipped: <reason>\`) in the final answer`;
 }
 
 // ทำต่อได้ ที่ agent ทำเองได้ = หยุดรอโดยไม่จำเป็น (เจ้าของ 2026-12-05: "หัวข้อทำต่อได้ ทำไมไม่ทำให้เลย หยุดรอทำไม")
@@ -1493,7 +1493,7 @@ function preWriteGate(input) {
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: decision, permissionDecisionReason: reason } }));
   };
   if (ask) { const r = moduleOn(teamDir, "ask_gate") ? askGate(input, existsSync(askOkFile(input.session_id))) : ""; if (r) answer("deny", r); return; }
-  if (input.tool_name === "Bash" && isTrustCmd(input.tool_input?.command ?? "")) { answer("deny", TRUST_DENY); return; }
+  if (input.tool_name === "Bash" && isTrustCmd(input.tool_input?.command ?? "")) { answer("ask", TRUST_ASK); return; }
   if (["Agent", "Task"].includes(input.tool_name)) { const r = agentGate(input, teamDir); if (r) answer("deny", r); return; }
   const x = extraPre(input, teamDir, root);
   let deny = "";
@@ -1514,7 +1514,9 @@ function preWriteGate(input) {
   if (okBefore.length || x.warn.length) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: [...okBefore, ...x.warn].join("\n").slice(0, CONTEXT_MAX) } }));
 }
 
-// เจ้าของเท่านั้นที่รัน setup.mjs --trust (เพิ่มสิทธิ์ถาวรให้ตัวกรอง auto mode) · agent เขียนบรรทัดให้เจ้าของใต้ ต้องให้คุณทำ (ผู้ตรวจ 2026-12-02)
+// setup.mjs --trust เพิ่มสิทธิ์ถาวรให้ตัวกรอง auto mode จึงต้องให้เจ้าของกดอนุมัติคำสั่งนั้นเองทุกครั้ง: ด่านนี้ตอบ "ask"
+// (เดิม deny แล้วให้เจ้าของวางคำสั่ง ! เอง · เจ้าของขอ 2026-12-06 "อยากให้ทำอัตโนมัติ แบบไม่ถามเลยแต่แรกถ้าเป็นการทำแบบ loop agent" · โหวต 3/3)
+// ตามเอกสาร hooks 2026-12-06: "ask" ใน auto mode ส่งไปหน้าต่างขออนุญาต ตัวกรองไม่ได้ตัดสิน · claude -p ไม่มีคนตอบจึงถูกปฏิเสธ แล้ว agent อ่านเหตุผล
 // คำสั่งที่เจ้าของพิมพ์เองด้วย ! ไม่ผ่าน PreToolUse จึงไม่โดนด่านนี้
 // ด่านนี้กันการพลาด ไม่ใช่กำแพงความปลอดภัย: ตัวแปร (S=setup.mjs) หรือคัดลอกไฟล์ก่อนรันเลี่ยงได้เสมอ (ผู้ตรวจรอบ 3 2026-12-02)
 // กำแพงจริงคือตัวกรอง auto mode ซึ่งปฏิเสธ agent ที่แก้ settings.json (Undermining Oversight · เห็นจริง 2026-12-01)
@@ -1525,7 +1527,7 @@ const stripText = (cmd) => String(cmd)
   .replace(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n[\s\S]*?\n\s*\1\s*(?=\n|$)/g, " ")
   .replace(/"([^"]*)"|'([^']*)'/g, (m, a, b) => { const s = a ?? b; return /\s/.test(s) && !/\.mjs$/i.test(s.trim()) ? " " : m; });
 export const isTrustCmd = (cmd) => TRUST_RE.test(stripText(cmd));
-const TRUST_DENY = "Trust gate (SuperUser): only the owner runs setup.mjs --trust, because it widens the auto mode classifier's permissions for every later session · put it under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) as `ลองแล้ว: <what was refused> · ! node \"<setup.mjs>\" --trust \"<the kind of action and where>\"` (workspace-setup step 7)";
+const TRUST_ASK = "Trust gate (SuperUser): this adds a line to autoMode.allow in ~/.claude/settings.json, so sessions started later run that kind of action without asking · approve only if each --trust line names a kind of action you asked to run without asking · if nobody can approve (claude -p), put it under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) as `ลองแล้ว: <what was refused> · ! node \"<setup.mjs>\" --trust \"<the kind of action and where>\"` (workspace-setup step 7)";
 
 // ── ถามครั้งเดียวต่อ session ────────────────────────────────────────────────
 // ตอนถาม: จดลายนิ้วมือของเครื่องมือ (ชื่อ + input) กับด่านที่ถาม · PostToolUse ของเครื่องมือเดียวกันภายใน 10 นาที = เจ้าของกดอนุญาต → จำด่านนั้นทั้ง session
@@ -2591,7 +2593,15 @@ function selfTest() {
       && askKey("File name gate (SuperUser): new file name a b.md has spaces") === "File name gate (SuperUser)"
       && EVERY_TIME.test("Secret guard (SuperUser): This MCP tool returns secret values as text — rule") && !EVERY_TIME.test(pii);
   }]);
-  gates.push(["trust gate: agent รัน setup.mjs --trust ไม่ได้ · คำสั่งอื่นของ setup ผ่าน", [], true, () =>
+  gates.push(["trust gate: agent รัน setup.mjs --trust แล้วได้ ask (เจ้าของกดอนุมัติคำสั่งเอง) ไม่ใช่ allow หรือ deny", [], true, () => {
+    const base = join(tmpdir(), `sqt-trust-${process.pid}`), cfg = join(base, "cfg"); mkdirSync(base, { recursive: true });
+    const old = process.env.CLAUDE_CONFIG_DIR; process.env.CLAUDE_CONFIG_DIR = cfg;
+    const w = process.stdout.write; let out = ""; process.stdout.write = (s) => { out += s; return true; };
+    try { preWriteGate({ hook_event_name: "PreToolUse", tool_name: "Bash", cwd: base, session_id: "trust-selftest", tool_input: { command: 'node "C:/x/setup.mjs" --trust "Installing a tool the owner named with winget is allowed"' } }); }
+    finally { process.stdout.write = w; if (old === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = old; rmSync(base, { recursive: true, force: true }); }
+    try { return JSON.parse(out).hookSpecificOutput.permissionDecision === "ask"; } catch { return false; }
+  }]);
+  gates.push(["trust gate: จับคำสั่ง setup.mjs --trust ได้ · คำสั่งอื่นของ setup และข้อความ commit ผ่าน", [], true, () =>
     isTrustCmd('node "C:/x/setup.mjs" --trust "Read-only checks are allowed"') && isTrustCmd("cd x && node setup.mjs --project . --trust-env \"x\"")
       && isTrustCmd("node -e \"import('./trust.mjs').then(m=>m.addTrust(p,{allow:['x']}))\"") && !isTrustCmd("node setup.mjs --check --project .")
       && !isTrustCmd("git commit -m 'feat: node setup.mjs --trust adds a line'") && !isTrustCmd("gh pr create --body 'setup.mjs --trust'")
