@@ -62,7 +62,7 @@ Every frame has a **light fill with a border in the same tone**, not a solid fil
 | Lines and arrowheads | `#9AA3B2` 1.6px (contrast 2.5:1) | coloured lines | `#5E6A7E` 2px (5.5:1) |
 | Secondary text | `#7D8698` (3.7:1) | — | `#4A5466` (7.6:1) |
 | Big areas (lanes · layers · cards) | — | 10% tint plus a coloured header bar | white or at most 4% grey · cards keep the hairline border and get a soft shadow · the one focal box gets a 1.5–2px border in its colour |
-| Sheet background | plain white-grey, cards do not lift (owner asked for a change) | — | cool tint lit from the top left, `#FBFCFE` → `#E8EEF6`, no dot grid unless asked ([pitfalls.md](pitfalls.md)) |
+| Sheet background | white-grey with cards that do not lift (owner asked for a change) | — | plain white `#fff`: the cards lift by their hairline border and soft shadow, not by a tinted sheet (owner 2026-12-06 picked white over a cool tint) · no dot grid unless asked ([pitfalls.md](pitfalls.md)) |
 
 Contrast ratios are against white, worked out with the WCAG 2.x formula on 2026-12-06. The tint percentages are the values of that one redraw, not a measured standard: start there and render.
 
