@@ -751,7 +751,7 @@ const ownerItem = (l) => TRIED.test(l) || CC_UI.test(l) || (LOOK.test(l) && CC_S
 // เหตุผลข้ามที่ agent แก้ได้เอง (บทเรียน 2026-12-01 Hermes: ยกให้เจ้าของเปิดหน้าต่างใหม่ restart gateway ตอบอนุมัติ และคุยทดสอบเอง)
 const WEAK_SKIP = /หน้าต่างใหม่|เปิด\s*(หน้าต่าง|terminal|powershell)\s*ใหม่|terminal ใหม่|new (terminal |powershell |shell )?window|(?<!non-)interactive|ตอบอนุมัติ|กดอนุมัติ|ตอบ.{0,10}หน้าจอ|approv\w* (the |a )?prompt|ตัวแปร.{0,20}(ใหม่|หน้าต่าง)|env(ironment)? var/i;
 // คำสั่งที่ถูกปฏิเสธเพราะห่อด้วย cd && หรือ | tail ไม่ตรงกฎ permissions.allow (บทเรียน 2026-12-02: install-global-rules.ps1 ถูกส่งคืนเจ้าของทั้งที่มีกฎอนุญาต) · ! รันใน Git Bash ซึ่งตัด \ ใน path ทิ้ง
-const HANDBACK_HOW = "how: a command the permission system refused → run it once more exactly as a permissions.allow rule in ~/.claude/settings.json or the project's docs spell it, from the working directory with no `cd … &&`, pipe or added flag, because a wrapped command never matches the rule · a `!` command for the owner runs in Git Bash, so write paths with / · env vars set for new windows → read them into the same command ([Environment]::GetEnvironmentVariable('X','User')) · a CLI that asks to approve → its flag from --help (--yes · --accept-hooks · --non-interactive) or pipe the answer in · \"chat one round\" → its one-shot mode (-p · -q) · \"look at the page\" → the API or a browser script with the QA account in .env.qa";
+const HANDBACK_HOW = "how: a command the permission system refused → run it once more exactly as a permissions.allow rule in ~/.claude/settings.json or the project's docs spell it, from the working directory with no `cd … &&`, pipe or added flag, because a wrapped command never matches the rule · a `!` command for the owner runs in Git Bash, so write paths with / · env vars set for new windows → read them into the same command ([Environment]::GetEnvironmentVariable('X','User')) · a command that needs admin rights (UAC) → run it yourself through Start-Process -Verb RunAs with its output in a log you read, and tell the owner a Windows Yes/No window will appear: clicking Yes is their only part · a CLI that asks to approve → its flag from --help (--yes · --accept-hooks · --non-interactive) or pipe the answer in · \"chat one round\" → its one-shot mode (-p · -q) · \"look at the page\" → the API or a browser script with the QA account in .env.qa";
 // ข้อความหลังถูกด่าน Stop กลายเป็นข้อความสุดท้าย · `claude -p` · Cowork · eval เห็นแค่ข้อความนั้น ถ้าตอบแค่ "ข้ามลองก่อน: …" คำตอบจริงหายไป
 // (eval D61 2026-12-05: 8 เคสของ superuser ตอบครบรอบแรก แต่ข้อความสุดท้ายเหลือแค่บรรทัดตอบด่าน)
 export const FINAL_AGAIN = "your next message is the one the user reads last: write the whole final answer again with the fix in it, not only a reply to this gate";
@@ -1037,6 +1037,16 @@ export function stopGate(input, teamDir, root) {
 export function languageStop(input, teamDir) {
   if (input.agent_id || input.stop_hook_active || !input.transcript_path || !moduleOn(teamDir, "language_check")) return "";
   try { return languageGate(languageSource(humanRequests(input.transcript_path)), finalTextOf(input)); } catch { return ""; /* unreadable transcript → no check */ }
+}
+
+// Stop in a project with no .claude/superuser/ folder: the gates that read only the final answer still run (seen 2026-12-06:
+// the Any Memory session handed the owner a `! powershell …` line to run and click Yes, because Stop returned before the
+// handback gate) · the review, resume and ledger gates need the team folder's state, so they stay off there
+export function noRootStopGates(input) {
+  if (input.agent_id || input.stop_hook_active) return "";
+  let handback = "";
+  if (moduleOn(null, "handback_check")) try { const text = finalTextOf(input); handback = handbackGate(text) || nextOptionsGate(text) || ""; } catch { /* no answer to read → no check */ }
+  return [handback, languageStop(input, null)].filter(Boolean).join("\n\n");
 }
 
 // The turn's final answer: Claude Code hands it to Stop as `last_assistant_message`, because the transcript is written
@@ -2056,8 +2066,8 @@ function main() {
       try { const l = loopStopGate(input); if (l?.block) { logBlock(teamDir, input, "block", l.block); out({ decision: "block", reason: l.block }); return; } note = l?.say ?? ""; } catch (e) { logBlock(teamDir, input, "hook-error", `loopStopGate: ${e?.stack ?? e}`); /* วนพังต้องไม่ทำให้จบไม่ได้ */ }
     }
     if (!root) {
-      const lang = languageStop(input, null);
-      if (lang) out({ decision: "block", reason: `${lang} · ${FINAL_AGAIN}`, ...(note ? { systemMessage: note } : {}) }); else if (note) out({ systemMessage: note });
+      const gates = noRootStopGates(input);
+      if (gates) out({ decision: "block", reason: `${gates} · ${FINAL_AGAIN}`, ...(note ? { systemMessage: note } : {}) }); else if (note) out({ systemMessage: note });
       return;
     }
     let reason = ""; try { reason = stopGate(input, teamDir, root); } catch (e) { logBlock(teamDir, input, "hook-error", `stopGate: ${e?.stack ?? e}`); /* ด่านพังต้องไม่ทำให้สรุปหาย */ }
@@ -3120,7 +3130,7 @@ ${rows}
         && /What you need to do/.test(languageNote("finish the pending work please"));
     }],
     // Any Memory 2026-12-06: no .claude/superuser/ folder → Stop returned before the language check
-    ["language_check: Stop in a project with no .claude/superuser/ folder still blocks a Thai request answered in English · a Thai answer passes", [], true, () => {
+    ["Stop in a project with no .claude/superuser/ folder still runs the answer-only gates: a Thai request answered in English and a `! powershell` line handed to the owner block · a Thai answer passes", [], true, () => {
       const d = join(tmpdir(), `sqt-lang-noroot-${process.pid}`), cfg = join(d, "config");
       mkdirSync(cfg, { recursive: true });
       const t = join(d, "t.jsonl");
@@ -3131,7 +3141,10 @@ ${rows}
         const msg = "Rows 37 and 38 are done and tested for real on Docker. AnyMemory now receives the skill sets from the marketplace.", en = run(msg);
         return findProjectRoot(d) === null && /"decision":"block"/.test(en) && /Language \(SuperUser\)/.test(en)
           && run(msg, { stop_hook_active: true }) === "" && run(msg, { agent_id: "a1" }) === ""   // blocks once per stop · never a subagent
-          && run("แถว 37 กับ 38 เสร็จแล้ว ทดสอบบน Docker จริงแล้ว AnyMemory รับชุด skill จาก marketplace ได้แล้ว") === "";
+          && run("แถว 37 กับ 38 เสร็จแล้ว ทดสอบบน Docker จริงแล้ว AnyMemory รับชุด skill จาก marketplace ได้แล้ว") === ""
+          // Any Memory 2026-12-06: a `! powershell` line handed to the owner passed because no gate ran there
+          && /Handback gate/.test(run("ย่อดิสก์ของ Docker ได้คืนราว 70 GB\n\n**ต้องให้คุณทำ**\n- พิมพ์ `! powershell -ExecutionPolicy Bypass -File compact-docker-disk.ps1` แล้วกด Yes ที่หน้าต่างขอสิทธิ์ของ Windows"))
+          && /Next-options gate/.test(run("ย่อดิสก์ของ Docker เสร็จแล้ว ได้คืน 66.8 GB\n\n**ทำต่อได้**\n1. เปิด Docker Desktop แล้วตรวจว่า container ขึ้นครบ"));
       } finally { rmSync(d, { recursive: true, force: true }); }
     }],
     ["language_check: Stop blocks once a Thai request answered with no Thai at all · a Thai answer, a short one, code-only English, an English request or a request for English passes", [], true, () => {
