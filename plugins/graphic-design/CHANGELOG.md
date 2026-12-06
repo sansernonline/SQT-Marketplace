@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.47.3 — 2026-12-06
+
+- evals/RESULTS.md: ลงผลหาสาเหตุที่ skill ไม่ถูกเปิดใน eval (plugin ไม่ถูกโหลดเพราะ `dependencies` ต้องการ superuser · 0 จาก 30 รอบ) และหมายเหตุว่า `scripts/evals/plugin-eval.mjs` ตัด `dependencies` ให้อยู่แล้ว ผลที่ต้องรันใหม่คือเฉพาะรอบที่เรียก `claude plugin eval` ตรง ๆ
+
 ## 0.47.2 — 2026-12-05
 
 ผลจาก eval design-by-type 2026-12-05 (โจทย์ชุดไอคอน 4 ชิ้น และโจทย์รอบแก้หลังเจ้าของบอก "ไม่สื่อ ดูธรรมดา แต่สีส้มโอเค" · รันซ้ำ 3 รอบต่อโจทย์ · ผู้ตรวจปิดชื่อ) · รายละเอียดใน `scripts/evals/beauty/RESULTS.md`
