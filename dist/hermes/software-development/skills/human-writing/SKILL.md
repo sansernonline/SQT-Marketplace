@@ -35,7 +35,7 @@ Not for: the look of kept documents (headings, tables, text boxes, theme) → `d
 | (brackets) | Abbreviation after its full form, never the reverse · 1–4 word gloss · evidence tag | เอกสารสเปก (FSD) | A second sentence |
 | "quotes" | Exact words someone said or wrote | เจ้าของบอก "สีส้มโอเค" | Text to type · stress |
 
-No italics (Thai has no italic face; stress with `เลย` `ต่างหาก`), ALL CAPS for stress, underline or colour; emoji per the bullet above. One mark per word. Code spans around status words and tags in these skills quote the word; in an answer write them plain or in brackets.
+No italics (Thai has no italic face; stress with `เลย` `ต่างหาก`), ALL CAPS for stress, underline or colour; emoji per the no-emoji bullet in this section. One mark per word, no quotes inside brackets, and the same mark for the same kind of thing through the whole answer. Code spans around status words and tags in these skills quote the word; in an answer write them plain or in brackets.
 
 ### 3 · Words
 - Use words people actually say. No bureaucratic words or literal-translation jargon. Keep terms the field uses in English (token · prompt · API · OCR). Explain a coined or confusing term the first time. Abbreviations → `human-writing/spell-out-abbreviations`.

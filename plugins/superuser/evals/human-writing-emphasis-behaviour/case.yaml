@@ -28,7 +28,7 @@ graders:
     target: last_message
   - name: abbreviation-in-brackets
     type: regex
-    pattern: "Document[\\s(:,·]*(หรือ\\s*)?FSD"
+    pattern: "Document[\\s(:,·]*(หรือ\\s*)?FSD\\)"
     match: contains
     target: last_message
   - name: table-not-inside-list
