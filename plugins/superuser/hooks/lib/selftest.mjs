@@ -7,7 +7,7 @@ import { readJson, moduleOn, semverGt, setFlags, takeFlags, sessionOnce, session
 import { preRules, promptRules, postRules, stopRules } from "./rules.mjs";
 import { scoreRule, scoredRoutes, fixHomonyms, homonymWarn, toolRoute, suggestSkill, replayRoutes, qualify } from "./router.mjs";
 import { parseLoopRequest, loopCancelRequested, loopStep, loopStart, loopStopGate, loopActive } from "./loop.mjs";
-import { scopeOk, versionNotice, staleSessionNotice, rememberLoaded, digestNotice, lintHint, runListener, bashChecks, commandDir, ESCAPE_CLAUSE } from "./notices.mjs";
+import { scopeOk, versionNotice, staleSessionNotice, rememberLoaded, lowMemoryHint, isHeavyCommand, digestNotice, lintHint, runListener, bashChecks, commandDir, ESCAPE_CLAUSE } from "./notices.mjs";
 
 // principles/ โหลดเป็น skill เหมือน skills/ (plugin.json "skills")
 const skillExists = (root, s) => readdirSync(root).some((p) => ["skills", "principles"].some((d) => existsSync(join(root, p, d, s, "SKILL.md"))));
@@ -158,6 +158,16 @@ export function extraGates(env) {
       return /99\.0\.0/.test(first) && again === "" && /99\.0\.0/.test(day) && /99\.1\.0/.test(changed) && versionNotice({ hereDir: HERE, configDir: conf, now: t + 3 }) === "" && semverGt("3.10.0", "3.9.9") && !semverGt("3.9.9", "3.10.0");
     }],
     ["แจ้งรุ่นใหม่: ไม่มี marketplace → เงียบ ไม่ error", [], true, () => versionNotice({ hereDir: HERE, configDir: join(base, "nowhere") }) === ""],
+    ["RAM น้อยตอนงานหนัก: ต่ำกว่า 4 GB → โหมดช้า · ต่ำกว่า 1 GB → รอก่อน · 10 นาทีแจ้งครั้งเดียว · คำสั่งเบาหรือ RAM พอ → เงียบ", [], true, () => {
+      const d = join(base, "sess-lowmem"), once = (s, k) => sessionOnce(s, k, d), t = 1_800_000_000_000;
+      const run = (command, freeGb, sid = "lm", now = t) => lowMemoryHint({ tool_name: "Bash", tool_input: { command }, session_id: sid }, { hereDir: HERE, freeGb, once, now });
+      const slow = run("node scripts/evals/plugin-eval.mjs superuser -j 3", 2.4), again = run("docker build .", 2.4, "lm", t + 60000), later = run("docker build .", 2.4, "lm", t + 700000);
+      const floor = run("npx playwright test", 0.6, "lm2"), light = run("git status", 0.5, "lm3"), plenty = run("docker compose up", 8, "lm4");
+      return /^RAM 2\.4 GB free \(under 4 GB\): keep working in slow mode/.test(slow) && /save progress after each piece/.test(slow) && /resources\.mjs" wait/.test(slow) && /never ask the owner to close programs/.test(slow)
+        && again === "" && /slow mode/.test(later) && /under the 1 GB floor: run `node ".*resources\.mjs" wait` in the background before this command/.test(floor) && light === "" && plenty === ""
+        && ["echo npm test", "git log --grep=pytest", "cat playwright.config.ts", "grep -r docker build"].every((c) => !isHeavyCommand(c))
+        && ["cd app && npm run build", "CI=1 pnpm test", "dotnet build", "./gradlew assemble", "uv run pytest -q", "echo | cmd //c \"scripts\\\\build-dist.cmd\"", "vitest run"].every(isHeavyCommand);
+    }],
     ["แจ้งรุ่นใหม่ทุก plugin: plugin อื่นมีรุ่นใหม่ · plugin ใหม่ยังไม่ติดตั้ง · plugin ใหม่อย่างเดียวไม่แจ้งซ้ำ · รายการหดไม่แจ้ง · ไฟล์ null และรุ่น sha ไม่พัง", [], true, () => {
       const c = join(base, "conf-all"), mine = readJson(join(HERE, "..", ".claude-plugin", "plugin.json"), {}).version, t = Date.now();
       const pub = (name, v) => { const d = join(c, "plugins", "marketplaces", "mk", "plugins", name, ".claude-plugin"); mkdirSync(d, { recursive: true }); writeFileSync(join(d, "plugin.json"), JSON.stringify({ version: v })); };
