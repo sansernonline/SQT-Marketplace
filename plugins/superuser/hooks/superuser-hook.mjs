@@ -23,7 +23,7 @@ try { pickup = await import("../skills/handoff/scripts/pickup.mjs"); } catch { /
 let cardLib = null;
 try { cardLib = await import("../skills/ground-rules/parts/principle-prove-it-works/scripts/card.mjs"); } catch { /* ไม่มีไฟล์ → ไม่แสดงสถานะการ์ด */ }
 const draftCard = (root) => pickup.draftCard(root), countClosed = (text) => pickup.countClosed?.(text) ?? 0;
-import { ESCAPE_CLAUSE, scopeOk, versionNotice, staleSessionNotice, rememberLoaded, digestNotice, lintHint, bashChecks, sessionStartListener } from "./lib/notices.mjs";
+import { ESCAPE_CLAUSE, scopeOk, versionNotice, staleSessionNotice, rememberLoaded, lowMemoryHint, digestNotice, lintHint, bashChecks, sessionStartListener } from "./lib/notices.mjs";
 export { moduleOn };
 
 // โฟลเดอร์สถานะใน tmpdir แยกต่อผู้ใช้ · เครื่อง Linux ที่ใช้ร่วมกัน /tmp เป็นของทุกคน ชื่อตายตัวจะให้คนอื่นสร้างหรือแก้ไฟล์ล่วงหน้าได้
@@ -1465,6 +1465,7 @@ function extraPre(input, teamDir, root) {
   const out = { deny: "", ask: [], warn: [] }, tool = input.tool_name, configDir = configDirOf();
   try { const r = preRules(input, teamDir, root, HERE); out.deny ||= r.deny; out.ask.push(...r.ask); out.warn.push(...r.warn); } catch { /* กฎพังต้องไม่ทำให้งานหยุด */ }
   if (tool === "Bash") { try { const b = bashChecks(input, teamDir, configDir); out.deny ||= b.deny; out.warn.push(...b.warn); } catch { /* ตัวฟังพัง = ข้าม */ } }
+  if (tool === "Bash" && modOn(teamDir, "low_memory")) { try { const h = lowMemoryHint(input, { hereDir: HERE }); if (h) out.warn.push(h); } catch { /* อ่าน RAM ไม่ได้ = ไม่เตือน */ } }
   try {
     const router = readJson(join(HERE, "skill-router.json"), {});
     if (tool === "Skill") {

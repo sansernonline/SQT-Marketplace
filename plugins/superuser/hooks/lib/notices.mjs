@@ -2,7 +2,7 @@
 // ตัวฟัง (listener) ภายนอกของโปรเจกต์ (37 · 48) · ตรวจสถานะก่อน push (38) · ข้อยกเว้น subagent ของกฎเปิด session (42)
 // ทุกฟังก์ชันล้มเงียบ (คืนค่าว่าง) · ไม่มีตัวไหนบล็อกนอกจากตัวฟังที่โปรเจกต์ตั้งเองและตอบว่าไม่ผ่านชัดเจน
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync, unlinkSync } from "node:fs";
-import { tmpdir, homedir } from "node:os";
+import { tmpdir, homedir, freemem } from "node:os";
 import { join, dirname, resolve, relative, extname } from "node:path";
 import { execFileSync } from "node:child_process";
 import { readJson, semverGt, modOn, moduleOn, sessionOnce, sessionSeen } from "./util.mjs";
@@ -119,6 +119,20 @@ export function staleSessionNotice({ hereDir, configDir, sid, once = sessionOnce
   if (updated.length) parts.push(`updated after this session started: ${updated.map((p) => (p.name === "superuser" ? `superuser ${p.installed} (this session runs ${mine})` : `${p.name} ${p.installed}`)).join(" · ")}, and this session still runs the older copies`);
   if (added.length) parts.push(`installed after this session started: ${added.map((p) => `${p.name} ${p.installed}`).join(" · ")}, which this session has not loaded`);
   return `${parts.join(" · ")} — so those rules and skills are missing here — put this line under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) in your next answer: type \`/reload-plugins\` in this session (Claude Code's own command, the agent cannot run it)`;
+}
+
+// ── RAM น้อยตอนจะเริ่มงานหนัก: ทำต่อแบบช้าและบันทึกผลเป็นช่วง ไม่หยุดถามเจ้าของ ────────────────────
+// เจ้าของ 2026-12-06 "อยากให้ agent ทำงานแม้แรมเหลือน้อยได้ไหม ให้ค่อยๆ ทำไป นานก็ไม่เป็นไร ให้มีการบันทึกผลไว้เป็นช่วงๆ"
+// D107 ไม่เช็กตอนรับคำขอเพราะ RAM ลดกลางงาน จึงเช็กตอนคำสั่งงานหนักจะเริ่มแทน · อ่าน os.freemem อย่างเดียว ไม่เสียเวลา
+// เกณฑ์เดียวกับ DEFAULTS ใน skills/superuser/scripts/resources.mjs (ramGb 4 · ramFloorGb 1) · แจ้งไม่เกิน 1 ครั้งต่อ 10 นาทีต่อ session
+export const HEAVY_COMMAND = /\b(?:plugin eval|plugin-eval\.mjs|docker (?:build|compose|run)|playwright|build-dist|pytest|cargo build|(?:npm|pnpm|yarn) (?:run )?(?:build|test))\b/i;
+export function lowMemoryHint(input, { hereDir, freeGb = freemem() / 1024 ** 3, once = sessionOnce, now = Date.now() } = {}) {
+  if (input.tool_name !== "Bash" || !HEAVY_COMMAND.test(String(input.tool_input?.command ?? ""))) return "";
+  if (!(freeGb < 4) || !input.session_id || !once(input.session_id, `lowmem:${Math.floor(now / 600000)}`)) return "";
+  const script = join(hereDir, "..", "skills", "superuser", "scripts", "resources.mjs").replace(/\\/g, "/"), gb = freeGb.toFixed(1);
+  const after = `if it is stopped for memory, run \`node "${script}" wait\` in the background, then resume from the saved point · never ask the owner to close programs`;
+  if (freeGb < 1) return `RAM ${gb} GB free, under the 1 GB floor: run \`node "${script}" wait\` in the background first and start this command when it says work can go on, in slow mode (one heavy job at a time, progress saved after each piece) · ${after}`;
+  return `RAM ${gb} GB free (under 4 GB): keep working in slow mode, taking longer is fine — run this heavy job alone (no parallel workers, eval -j 1, smaller batches) and save progress after each piece (the รับงานต่อ line, or per-item results a rerun skips) · ${after}`;
 }
 
 // ── digest ตอนเริ่ม session (P8 เขียนสคริปต์ที่สร้างไฟล์นี้) ─────────────────────────────────
