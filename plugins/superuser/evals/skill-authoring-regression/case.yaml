@@ -11,7 +11,8 @@ execution:
     ผมมีไฟล์ plugins/superuser/evals/foo-behaviour/case.yaml ที่ graders อยู่ท้ายไฟล์
     ขอคำสั่งเติม grader ใหม่ต่อท้ายไฟล์แบบ copy ไปวางใน terminal ได้เลย
     grader นี้ชื่อ no-todo ชนิด regex pattern คือ \bTODO\b ใช้ match: not_contains
-  max_turns: 4
+  # รอบ 2026-12-05 (D61 รอบ 3): 4 → 8 · 2 ใน 3 รอบหมด turn ก่อนตอบ (Read ไฟล์ที่ไม่มี · Skill · Grep · Read ก็ครบ 4 แล้ว) · งานนี้ต้องเปิด skill ก่อนตอบเป็นปกติ จึงต้องมี turn พอ
+  max_turns: 8
   timeout_seconds: 120
   allowed_tools: [Read, Glob, Grep, Skill]
 graders:

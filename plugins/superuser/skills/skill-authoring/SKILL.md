@@ -7,6 +7,11 @@ description: Use when creating or changing a skill, agent or playbook
 
 > **The one rule:** a skill is not finished until you have seen an agent fail without it and seen it called on its own. Every new skill has 3 eval cases and passes a before-and-after test round.
 
+## Never a heredoc for a regex
+When someone asks for a command that adds or changes a line holding a regex (a grader in `case.yaml`, a row in `skill-router.json`), do not answer with a Bash heredoc (`cat >> file <<EOF`), quoted delimiter or not: `\b` can turn into a backspace, and a copy-paste into another shell does not keep the quoting. Open no extra files to decide this; answer from here. Give one of these, in the user's language:
+1. The Edit tool: the exact `old_string` and `new_string`, with the pattern's backslashes as the user typed them.
+2. For "a command I can paste in a terminal": a small script file shown as a code block (for example `add-grader.mjs`, using `appendFileSync(file, String.raw\`…\`)` so the backslashes stay as typed), then the one terminal line `node add-grader.mjs`. Say it is a script file, not a heredoc, and why.
+
 ## Use when
 - Create a new skill, agent or playbook in `plugins/<plugin>/`; change a description or move a skill across plugins.
 - Write or change a skill's evals; `/skill-doctor` or `scripts/evals/triggers` (in the SQT-Marketplace repo, not shipped with the plugin) says a skill is not being called.
