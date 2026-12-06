@@ -2,10 +2,10 @@
 chcp 65001 >nul
 cd /d "%~dp0.."
 echo ============================================================
-echo   SQT-Marketplace  build-dist  ทุก plugin  (validate - plugin validate - sync-docs - sync-file-map - build-targets)
+echo   SQT-Marketplace  build-dist  ทุก plugin  (validate - plugin validate - sync-docs - sync-file-map - build-targets - publish-amem)
 echo ============================================================
 echo.
-echo [1/5] validate-marketplace ...
+echo [1/6] validate-marketplace ...
 call node scripts\check\validate-marketplace.mjs
 if errorlevel 1 (
   echo.
@@ -15,7 +15,7 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo [2/5] claude plugin validate --strict (ตัวตรวจทางการ ข้ามถ้าเครื่องไม่มี Claude Code) ...
+echo [2/6] claude plugin validate --strict (ตัวตรวจทางการ ข้ามถ้าเครื่องไม่มี Claude Code) ...
 set PLUGIN_FAIL=
 where claude >nul 2>nul
 if errorlevel 1 (
@@ -32,7 +32,7 @@ if defined PLUGIN_FAIL (
   exit /b 1
 )
 echo.
-echo [3/5] sync-docs ...
+echo [3/6] sync-docs ...
 call node scripts\sync\sync-docs.mjs
 if errorlevel 1 (
   echo.
@@ -42,7 +42,7 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo [4/5] sync-file-map ...
+echo [4/6] sync-file-map ...
 call node scripts\sync\sync-file-map.mjs
 if errorlevel 1 (
   echo.
@@ -52,11 +52,21 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo [5/5] build-targets ...
+echo [5/6] build-targets ...
 call node scripts\build\build-targets.mjs
 if errorlevel 1 (
   echo.
   echo *** build ล้มเหลว ดู error ด้านบน ***
+  echo.
+  pause
+  exit /b 1
+)
+echo.
+echo [6/6] publish-amem (ส่งชุด Hermes ขึ้น AnyMemory · ข้ามถ้าไม่ได้ตั้ง AMEM_URL และ AMEM_PUBLISH_KEY) ...
+call node scripts\publish\publish-amem.mjs --if-configured
+if errorlevel 1 (
+  echo.
+  echo *** ส่งขึ้น AnyMemory ไม่ผ่าน dist\ สร้างเสร็จแล้ว แต่ AMEM ยังเป็นชุดเดิม ดู error ด้านบน ***
   echo.
   pause
   exit /b 1
