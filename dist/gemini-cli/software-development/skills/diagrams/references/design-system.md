@@ -52,7 +52,7 @@ Exceptions that do not change with the brand:
 | `t-alert` | Queues, work that can pile up, things that hurt when they break |
 | `t-warn` | Things with conditions — licences, legal limits |
 
-Every frame has a **light fill with a border in the same tone**, not a solid fill, because a solid colour pulls the eye away from the content.
+Every frame has a **light fill with a border in the same tone**, not a solid fill, because a solid colour pulls the eye away from the content. The one exception is colour by sub-project, at the end of this section.
 
 **Colour strength: put it in the small parts and keep big areas white.** Owners reject both ends. Quanton 2026-12-06 figure E3 was "สีมันจืดไปหน่อย" (too pale), and the same day its flow figures with tinted lanes were "ดูฉูดฉาดไป เอากลับเป็นของเดิม" (too loud, rolled back). The redraw the owner was shown used the right column:
 
@@ -64,6 +64,8 @@ Every frame has a **light fill with a border in the same tone**, not a solid fil
 | Big areas (lanes · layers · cards) | — | 10% tint plus a coloured header bar | white or at most 4% grey · cards get a soft shadow · the one focal box gets a 1.5–2px border in its colour |
 
 Contrast ratios are against white, worked out with the WCAG 2.x formula on 2026-12-06. The tint percentages are the values of that one redraw, not a measured standard: start there and render.
+
+**Colour by sub-project.** When a figure shows the sub-projects of one system with numbered badges, colour can say which sub-project a part belongs to instead of the 7 groups. Give each sub-project one colour, use it solid on that sub-project's icon tiles and on its badge, with a white glyph at 3:1 or more against white. Outside things get no icon (text-only cards) or stay grey. Drop the legend and say it in one footnote line. Quanton E3 (2026-12-06) used teal CONNECT `#0F97AA` (3.5:1) · purple LAB `#7B5CF0` (4.5:1) · orange INTEL `#C9750A` (3.5:1) · red DESK `#E2524A` (3.8:1); a fresh eye check passed the colour as "separates the projects, not loud", and the owner has not judged it yet.
 If you want an 8th colour, you are using colour for looks, not for meaning.
 
 ## Hand-drawn line icons (from item 6)
