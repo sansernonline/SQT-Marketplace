@@ -193,7 +193,7 @@ Every frame has a **light fill with a border in the same tone**, not a solid fil
 | Lines and arrowheads | `#9AA3B2` 1.6px (contrast 2.5:1) | coloured lines | `#5E6A7E` 2px (5.5:1) |
 | Secondary text | `#7D8698` (3.7:1) | — | `#4A5466` (7.6:1) |
 | Big areas (lanes · layers · cards) | — | 10% tint plus a coloured header bar | white or at most 4% grey · cards keep the hairline border and get a soft shadow · the one focal box gets a 1.5–2px border in its colour |
-| Sheet background | plain white-grey, cards do not lift (owner asked for a change) | — | cool tint lit from the top left, `#FBFCFE` → `#E8EEF6`, no dot grid unless asked ([pitfalls.md](pitfalls.md)) |
+| Sheet background | white-grey with cards that do not lift (owner asked for a change) | — | plain white `#fff`: the cards lift by their hairline border and soft shadow, not by a tinted sheet (owner 2026-12-06 picked white over a cool tint) · no dot grid unless asked ([pitfalls.md](pitfalls.md)) |
 
 Contrast ratios are against white, worked out with the WCAG 2.x formula on 2026-12-06. The tint percentages are the values of that one redraw, not a measured standard: start there and render.
 
@@ -574,7 +574,7 @@ A readable but flat figure (white cards that all look alike, all lines the same 
 
 | Part | What to do |
 |---|---|
-| Canvas | Use the same background as the app's identity. A dark app gets a figure that is dark all over (not a white frame around a dark image) · faint dot-grid pattern, at most 8% opaque, for depth, only in a figure set whose owner approved the dot-grid look (below); otherwise a plain cool tint ([pitfalls.md](pitfalls.md)) |
+| Canvas | Use the same background as the app's identity. A dark app gets a figure that is dark all over (not a white frame around a dark image) · faint dot-grid pattern, at most 8% opaque, for depth, only in a figure set whose owner approved the dot-grid look (below); otherwise plain white ([pitfalls.md](pitfalls.md)) |
 | Main path | 6px thick in the brand colour + glow in an approved dot-grid set (`filter: drop-shadow(0 0 8px <brand colour 75%>)`) · secondary lines thin, grey, no glow. The difference is clear enough that the legend need not be read |
 | Focal point | 1 `.focus` card per figure: 3px brand-colour border, plus surrounding glow and an icon with brand-colour fill in an approved dot-grid set · other cards' fill blends into the canvas |
 | Sequence badge | Brand-colour fill, text in the canvas colour + a light glow in an approved dot-grid set |
@@ -995,7 +995,7 @@ Symptoms that come up again and again when making figures with the skeletons in 
 | An arrow stops in empty space beside the box it means, or its head pokes into a borderless card (Quanton E3, 2026-12-06) | The line ends at the unit's box, which is wider than what you see. When the unit has no card of its own, end the line at the edge of its icon tile. On a borderless side card, move the side padding from the card to its rows, so a row is as wide as its card and the arrowhead stops at the card edge |
 | A line from a shared outside card ends at a group and the reader cannot tell which member uses it (Quanton E3, 2026-12-06) | Say who uses it in the outside card's description (`Scribe ของ LAB · Pulse ของ INTEL`) and in one footnote line. Splitting the outside cards by user and restacking the members satisfied the critic, but the owner preferred the original layout, so restructure only when the owner asks |
 | A footnote line breaks in the middle of a phrase (Quanton E3, 2026-12-06) | One topic per line: put `<br>` between topics and never inside one, keep codes in `nowrap`, and use the secondary-text grey `#4A5466`, not a faint grey, on a tinted background |
-| The background is plain white-grey and the white cards do not lift off it (Quanton E3, 2026-12-06: "ปรับสี background ใหม่หน่อย") | Use a cool tint lit from the top left: `radial-gradient(120% 90% at 0% 0%, #FBFCFE 0%, #F1F5FA 48%, #E8EEF6 100%)`. Add no dot grid unless asked; the critic counted an unrequested dot grid as an AI tell |
+| The background is plain white-grey and the white cards do not lift off it (Quanton E3, 2026-12-06: "ปรับสี background ใหม่หน่อย") | Make the sheet plain white `#fff` and let the cards' hairline border and soft shadow lift them. A cool tint lit from the top left (`#FBFCFE` → `#E8EEF6`) was tried next, and the owner then asked for white: "อยากได้พื้นหลังขาวดีกว่า". Add no dot grid unless asked; the critic counted an unrequested dot grid as an AI tell |
 | A Thai box name wraps to a second line | The column is too narrow. Widen that column. Do not shrink the font |
 | Icons used as image files, and the lines go wrong everywhere | The script calculates before the images finish loading. Call `draw()` in `window.onload`, not when the script is read (`figure-cloud.html` already does this) |
 | Elbow lines in `figure-flow.html` cross each other | Several lines use the same gap. Set `mx` so a line whose end is higher gets a smaller value, then render again |
