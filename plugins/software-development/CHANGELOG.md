@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.8.15 — 2026-12-07
+
+- superuser references `team-files.md` (sync จาก superuser 4.17.19): แถว `HISTORY.md` บอกคำสั่ง `pickup.mjs decisions` ที่ย้ายการตัดสินใจเกิน 20 แถว
+
 ## 4.8.14 — 2026-12-07
 
 - ตัวอย่างชื่อไฟล์ใน `document-design` `slide-deck` และ `superuser` (code-extensions) ใช้กฎตั้งชื่อใหม่ของ superuser 4.17.18: ตัวเล็กทั้งหมด และร่างแรกเป็น `v0.1-draft`

@@ -912,17 +912,25 @@ export function requestLedger(dir, opts) {
 function ledgerTurn(dir, opts, reqs) {
   {
     const rows = ledgerRead(dir);
-    const known = new Set(rows.map((r) => r.key));
+    const known = new Set(rows.flatMap((r) => [r.key, ...(r.also ?? [])]));
     const fresh = reqs.filter((r) => !known.has(r.key));
     // This turn starts at the last typed (not queued) request; unseen older ones are history → recorded as answered
     const turnStart = Math.max(-1, ...reqs.filter((r) => !r.queued).map((r) => r.idx));
     let n = Math.max(0, ...rows.map((r) => Number(String(r.id).slice(1)) || 0));
     const now = new Date(opts.now ?? Date.now()).toISOString();
+    // A queued request newer than this session's last recorded row was missed by a skipped Stop (lock busy · hook not run)
+    // and may never have been answered → it joins this turn's gate instead of being filed as history
+    const lastSeen = Math.max(0, ...rows.filter((r) => r.session === (opts.session ?? null)).map((r) => Date.parse(r.at) || 0));
     const mine = [];
     for (const r of fresh) {
-      const row = { id: `R${++n}`, at: r.at ?? now, session: opts.session ?? null, text: oneLine(r.text, 300), status: "ตอบแล้ว", key: r.key, ...(r.queued ? { queued: true } : {}) };
+      const text = oneLine(r.text, 300), at = r.at ?? now;
+      // The same text sent again within 10 minutes is one request: the client resubmits a prompt after a failed call
+      // (seen 2026-12-06: R171 and R172, same parent message, 21 s apart) · its key joins the first row so it stays known
+      const twin = rows.findLast((x) => x.session === (opts.session ?? null) && x.text === text && Math.abs(Date.parse(at) - Date.parse(x.at)) <= 600_000);
+      if (twin) { twin.also = [...(twin.also ?? []), r.key]; continue; }
+      const row = { id: `R${++n}`, at, session: opts.session ?? null, text, status: "ตอบแล้ว", key: r.key, ...(r.queued ? { queued: true } : {}) };
       rows.push(row);
-      if (r.idx >= turnStart) mine.push(row);
+      if (r.idx >= turnStart || (r.queued && lastSeen && Date.parse(at) > lastSeen)) mine.push(row);
     }
     // Only this session's `ทำอยู่` rows gate later turns · ติด · รออนุมัติ · ค้างอยู่ are parked (shown at SessionStart and in requests.md) so a request waiting days does not demand a line in every answer, and another session's work never gates this one
     const older = rows.filter((r) => !mine.includes(r) && r.status === "ทำอยู่" && r.session === (opts.session ?? null));
@@ -938,7 +946,7 @@ function ledgerTurn(dir, opts, reqs) {
     }
     for (const r of rows) if (given[r.id]) r.status = given[r.id];
     if (missing.length) for (const r of mine) if (!given[r.id]) r.status = "ทำอยู่";   // retry after a block: stay open, never block twice
-    if (fresh.length || Object.keys(given).length) ledgerWrite(dir, rows);
+    if (fresh.length || Object.keys(given).length) ledgerWrite(dir, rows);   // a twin-only stop still saves its key
   }
   return "";
 }
@@ -1026,9 +1034,55 @@ export function requestNotice(dir) {
 // คืนเหตุผลที่ไม่ให้จบ (หรือ "") · ด่านรีวิวก่อน แล้วกฎ stop ใน guard-rules.json (R7) · บล็อกได้ครั้งเดียวต่อการหยุด (stop_hook_active)
 // The ledger runs beside the other gates, never before them: one block carries both reasons, so the ledger cannot use up the once-per-stop block the review gate needs
 export function stopGate(input, teamDir, root) {
-  const ledger = !input.agent_id && input.transcript_path && existsSync(input.transcript_path) && moduleOn(teamDir, "request_ledger")
+  return [otherStopGates(input, teamDir, root), ledgerStop(input, teamDir), languageStop(input, teamDir)].filter(Boolean).join("\n\n");
+}
+
+export function ledgerStop(input, teamDir) {
+  return !input.agent_id && teamDir && input.transcript_path && existsSync(input.transcript_path) && moduleOn(teamDir, "request_ledger")
     ? requestLedger(teamDir, { transcript: input.transcript_path, session: input.session_id, lastText: finalTextOf(input), active: !!input.stop_hook_active }) : "";
-  return [otherStopGates(input, teamDir, root), ledger, languageStop(input, teamDir)].filter(Boolean).join("\n\n");
+}
+
+// A Stop from a folder with no team folder still records requests (seen 2026-12-07: the lead had cd'd into a git worktree,
+// which has no .claude/ because it is not in git, so the Stop skipped the ledger and a typed request went unrecorded)
+// · a linked worktree's `.git` file names the main checkout (gitdir: <main>/.git/worktrees/<name>) · any other folder
+// (the parent folder, a temp folder) → the team folder this session used last
+export function worktreeMainRoot(start) {
+  let dir = resolve(start);
+  for (let i = 0; i < 25; i++) {
+    const g = join(dir, ".git");
+    if (existsSync(g)) {
+      try {
+        if (!statSync(g).isFile()) return null;
+        const m = /^gitdir:\s*(.+?)\s*$/m.exec(readFileSync(g, "utf8"));
+        const gitdir = m ? resolve(dir, m[1]) : "";
+        const at = gitdir.replace(/\\/g, "/").lastIndexOf("/.git/worktrees/");
+        return at > 0 ? gitdir.slice(0, at) : null;
+      } catch { return null; }
+    }
+    const parent = dirname(dir);
+    if (parent === dir) return null;
+    dir = parent;
+  }
+  return null;
+}
+
+const sessionTeamFile = () => join(configDirOf(), "superuser", "session-team.json");
+
+export function rememberTeam(session, teamDir, file = sessionTeamFile()) {
+  if (!session || !teamDir) return;
+  const all = readJson(file, {});
+  if (all[session] === teamDir) return;
+  all[session] = teamDir;
+  mkdirSync(dirname(file), { recursive: true });
+  writeAtomic(file, JSON.stringify(Object.fromEntries(Object.entries(all).slice(-50))));
+}
+
+export function fallbackTeamDir(input, file = sessionTeamFile()) {
+  const main = worktreeMainRoot(input.cwd ?? process.cwd());
+  const viaWorktree = main && teamDirOf(main);
+  if (viaWorktree) return viaWorktree;
+  const saved = input.session_id && readJson(file, {})[input.session_id];
+  return saved && existsSync(saved) ? saved : null;
 }
 
 // The language check needs only the transcript, so it also runs in a project with no .claude/superuser/ folder, where the
@@ -1630,6 +1684,14 @@ export function resumeAgeNotice(teamDir, root = dirname(teamDir), now = new Date
   if (claims.length) out.push(`Claims over ${CLAIM_STALE_HOURS} h old in "รับงานต่อ": ${claims.join(" · ")} — may be taken over only if their branch or log shows no work since (handoff section 5)`);
   const closed = countClosed(text);
   if (closed >= 3) out.push(`"รับงานต่อ" in ${where} has ${closed} closed item(s) — run \`node ${join(HERE, "..", "skills", "handoff", "scripts", "pickup.mjs")} archive\` to move them to CONTEXT-archive.md`);
+  // CONTEXT.md bloat: more than 20 decision rows or over 60 KB -> one line, never blocks
+  const decisionRows = (text.replace(/\r\n/g, "\n").match(/(?:^|\n)## การตัดสินใจ(?!เก่า)[^\n]*((?:\n(?!## )[^\n]*)*)/)?.[1] ?? "").split("\n").filter((l) => l.startsWith("| 20")).length;
+  const kb = Math.round(Buffer.byteLength(text) / 1024);
+  if (decisionRows > 20 || kb > 60) {
+    const cut = new Date(now.getTime() - 7 * 86400000).toLocaleDateString("sv-SE");
+    const pickup = `node ${join(HERE, "..", "skills", "handoff", "scripts", "pickup.mjs")}`;
+    out.push(`${where} is getting large (${decisionRows} decision rows · ${kb} KB) — run \`${pickup} decisions\` to move decisions beyond the newest 20 to HISTORY.md, and \`${pickup} old --before ${cut}\` to move old "รับงานต่อ" items to CONTEXT-archive.md (add --dry-run to preview)`);
+  }
   return out.join("\n");
 }
 
@@ -2073,10 +2135,12 @@ function main() {
       try { const l = loopStopGate(input); if (l?.block) { logBlock(teamDir, input, "block", l.block); out({ decision: "block", reason: l.block }); return; } note = l?.say ?? ""; } catch (e) { logBlock(teamDir, input, "hook-error", `loopStopGate: ${e?.stack ?? e}`); /* วนพังต้องไม่ทำให้จบไม่ได้ */ }
     }
     if (!root) {
-      const gates = noRootStopGates(input);
+      let ledger = ""; try { ledger = ledgerStop(input, fallbackTeamDir(input)); } catch { /* ledger trouble must never block */ }
+      const gates = [noRootStopGates(input), ledger].filter(Boolean).join("\n\n");
       if (gates) out({ decision: "block", reason: `${gates} · ${FINAL_AGAIN}`, ...(note ? { systemMessage: note } : {}) }); else if (note) out({ systemMessage: note });
       return;
     }
+    try { if (!input.agent_id) rememberTeam(input.session_id, teamDir); } catch { /* a missed pointer only matters after a later cd */ }
     let reason = ""; try { reason = stopGate(input, teamDir, root); } catch (e) { logBlock(teamDir, input, "hook-error", `stopGate: ${e?.stack ?? e}`); /* ด่านพังต้องไม่ทำให้สรุปหาย */ }
     if (reason) logBlock(teamDir, input, "block", reason);
     if (reason) out({ decision: "block", reason: `${reason} · ${FINAL_AGAIN}`, ...(note ? { systemMessage: note } : {}) }); else if (note) out({ systemMessage: note });
@@ -3010,6 +3074,15 @@ ${rows}
       unlinkSync(join(gTeam, "CONTEXT.md"));
       return /1 item\(s\)/.test(t) && t.includes("เก่า:") && quiet === "" && resumeAgeNotice(gTeam, proj, now) === "";
     }],
+    ["resume_check: CONTEXT.md บวม (ตัดสินใจ > 20 แถว หรือ > 60 KB) เตือน 1 บรรทัดพร้อมคำสั่ง · ไม่เกินไม่เตือน", [], true, () => {
+      const now = new Date("2026-11-17T12:00"), row = (i) => `| 2026-11-${String(i % 28 + 1).padStart(2, "0")} | a | b | c |`;
+      const mk = (n, extra = "") => `## การตัดสินใจ\n| วันที่ | เลือก | ไม่เลือก | เพราะ |\n|---|---|---|---|\n${Array.from({ length: n }, (_, i) => row(i)).join("\n")}\n${extra}\n## การตัดสินใจเก่า\n${row(1)}\n`;
+      writeFileSync(join(gTeam, "CONTEXT.md"), mk(21)); const many = resumeAgeNotice(gTeam, proj, now);
+      writeFileSync(join(gTeam, "CONTEXT.md"), mk(20)); const exact = resumeAgeNotice(gTeam, proj, now);
+      writeFileSync(join(gTeam, "CONTEXT.md"), mk(3, "x".repeat(61 * 1024))); const big = resumeAgeNotice(gTeam, proj, now);
+      unlinkSync(join(gTeam, "CONTEXT.md"));
+      return exact === "" && many.split("\n").length === 1 && many.includes("(21 decision rows") && many.includes("pickup.mjs decisions") && many.includes("old --before 2026-11-10") && big.includes("old --before 2026-11-10");
+    }],
     ["resume_check: ข้อ รอโควตา ที่เลยเวลารีเซ็ตถูกเตือน · ยังไม่ถึงเวลาไม่เตือน", [], true, () => {
       const ctx = "## รับงานต่อ\n- ชุด 3 build รอโควตา: รายสัปดาห์ รีเซ็ต 2026-11-22 03:00 · ตรวจจริง 2026-11-20\n- อื่น 2026-11-20\n";
       const before = staleResume(ctx, new Date("2026-11-21T12:00")).due, after = staleResume(ctx, new Date("2026-11-22T03:05")).due;
@@ -3088,6 +3161,36 @@ ${rows}
       const md = readFileSync(join(d, "requests.md"), "utf8");
       rmSync(d, { recursive: true, force: true });
       return /R1 "ทำข้อ 1" · R2 "เพิ่มข้อ 2/.test(b) && retry === "" && /R2/.test(bad) && ok === "" && rows.length === 2 && rows.every((r) => r.status === "เสร็จ") && md.includes("| id | เวลา | ข้อความ | สถานะ |");
+    }],
+    ["request_ledger: a Stop from a git worktree records into the main checkout's ledger · another folder uses the session's last team folder · a resubmitted prompt within 10 minutes is one request", [], true, () => {
+      const d = join(tmpdir(), `sqt-req-test-wt-${process.pid}`), main = join(d, "main"), wt = join(d, "main-wt"), team = join(main, ".claude", "superuser");
+      mkdirSync(team, { recursive: true }); mkdirSync(join(main, ".git", "worktrees", "wt"), { recursive: true }); mkdirSync(join(wt, "src"), { recursive: true }); mkdirSync(join(d, "elsewhere"), { recursive: true });
+      writeFileSync(join(wt, ".git"), `gitdir: ${join(main, ".git", "worktrees", "wt")}\n`);
+      const tr = join(d, "t.jsonl"), ob = (o) => JSON.stringify(o), pointers = join(d, "session-team.json");
+      const typed = (u, text, at) => ob({ type: "user", uuid: u, timestamp: at, message: { role: "user", content: text } });
+      writeFileSync(tr, [typed("u1", "ทำข้อ 1", "2026-12-06T16:30:54.000Z"), typed("u2", "ทำข้อ 1", "2026-12-06T16:31:15.000Z"), typed("u3", "ทำข้อ 1", "2026-12-06T17:00:00.000Z")].join("\n") + "\n");
+      const viaWt = fallbackTeamDir({ cwd: join(wt, "src"), session_id: "s" }, pointers);
+      ledgerStop({ cwd: join(wt, "src"), session_id: "s", transcript_path: tr, last_assistant_message: "ตอบ" }, viaWt);
+      const rows = readFileSync(join(team, "requests.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+      const none = fallbackTeamDir({ cwd: join(d, "elsewhere"), session_id: "s" }, pointers);
+      rememberTeam("s", team, pointers);
+      const viaSession = fallbackTeamDir({ cwd: join(d, "elsewhere"), session_id: "s" }, pointers), other = fallbackTeamDir({ cwd: join(d, "elsewhere"), session_id: "x" }, pointers);
+      rmSync(d, { recursive: true, force: true });
+      return viaWt === team && none === null && viaSession === team && other === null
+        && rows.length === 2 && rows[0].also?.[0] === "u2" && rows[1].id === "R2" && rows[1].key === "u3";
+    }],
+    ["request_ledger: a queued request a skipped Stop never recorded still gates the next turn · older unseen history in a new ledger does not", [], true, () => {
+      const d = join(tmpdir(), `sqt-req-test-miss-${process.pid}`); mkdirSync(d, { recursive: true });
+      const tr = join(d, "t.jsonl"), ob = (o) => JSON.stringify(o);
+      const typed = (u, text, at) => ob({ type: "user", uuid: u, timestamp: at, message: { role: "user", content: text } });
+      const queued = (u, text, at) => ob({ timestamp: at, attachment: { type: "queued_command", prompt: text, source_uuid: u, origin: { kind: "human" } } });
+      writeFileSync(tr, [typed("u1", "งานแรก", "2026-12-07T03:00:00.000Z"), queued("q2", "แทรกกลางงาน", "2026-12-07T04:04:56.000Z"), typed("u3", "งานใหม่", "2026-12-07T04:37:48.000Z")].join("\n") + "\n");
+      const fresh = requestLedger(d, { transcript: tr, session: "s", lastText: "ตอบ" });   // new ledger: q2 is history
+      rmSync(join(d, "requests.jsonl"));
+      writeFileSync(join(d, "requests.jsonl"), JSON.stringify({ id: "R1", at: "2026-12-07T03:00:00.000Z", session: "s", text: "งานแรก", status: "เสร็จ", key: "u1" }) + "\n");
+      const gated = requestLedger(d, { transcript: tr, session: "s", lastText: "ตอบ" });
+      rmSync(d, { recursive: true, force: true });
+      return fresh === "" && /missing: R2 "แทรกกลางงาน" · R3 "งานใหม่"/.test(gated);
     }],
     ["request_ledger: single typed request is recorded as ตอบแล้ว without a gate · SessionStart shows open requests (max 3 lines)", [], true, () => {
       const d = join(tmpdir(), `sqt-req-test2-${process.pid}`); mkdirSync(d, { recursive: true });

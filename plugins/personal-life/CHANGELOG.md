@@ -1,5 +1,9 @@
 # Changelog — personal-life
 
+## 0.35.12 — 2026-12-07
+
+- superuser references `team-files.md` (sync จาก superuser 4.17.19): แถว `HISTORY.md` บอกคำสั่ง `pickup.mjs decisions` ที่ย้ายการตัดสินใจเกิน 20 แถว
+
 ## 0.35.11 — 2026-12-05
 
 ผลจาก eval D61 รอบ 2 (2026-12-05: เคสที่ตกรันซ้ำ 3 รอบ และเคสที่แกว่งรันซ้ำ 5 รอบ) · ตัวตรวจที่แก้ ตรวจกับคำตอบจริงใน trace ที่เก็บไว้แล้ว (regrade) · ยังไม่ได้รัน eval ซ้ำหลังแก้
