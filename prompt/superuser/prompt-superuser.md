@@ -24,7 +24,7 @@
 | 4 | งานยาวที่ผู้ใช้ไม่อยู่ดู | ทุก plugin | `unattended-run` | ตามงาน · `.claude/superuser/CONTEXT.md` อัปเดตทุกชิ้น |
 | 5 | รวมบทเรียนเข้า skill | ทุก plugin | `learn-from-session` | ตารางเสนอแก้ skill (เดิม → ใหม่) |
 | 6 | ทำ superuser ให้ plugin สาขาใหม่ | `superuser` | — (ตาม `ADAPT.md`) | โฟลเดอร์ plugin ใหม่ใน repo |
-| 7 | สอน agent ให้ทำงานแบบผม | `superuser` | — (ใช้ skill `learn-loop/owner-style-capture` ตรง) | `~/.claude/superuser-style.md` |
+| 7 | สอน agent ให้ทำงานแบบผม | `superuser` | — (ใช้ skill `learn-loop/owner-style-capture` ตรง) | หน้า `preference` ใน AMEM + สำเนา `~/.claude/superuser-style.md` |
 | 8 | แปลเอกสารทั้งชุด ไทย ↔ อังกฤษ | `superuser` | `document` | ไฟล์แปลวางคู่ต้นทาง · `docs/glossary.md` |
 | 9 | ตรวจภาษาไทยแบบเข้ม | `superuser` | — (ใช้ `human-writing` → `references/strict-review.md` ตรง) | ไฟล์ที่แก้แล้ว (ต้นฉบับเก็บใน `_to_delete/`) · ตารางจุดที่แก้ |
 | 10 | เขียนหรือแก้ skill พร้อม eval 3 กรณี | `software-development` | `skill-authoring` | `plugins/<plugin>/skills/<ชื่อ>/` · eval 3 ไฟล์ · ผลรอบแดงและเขียว |
@@ -168,7 +168,7 @@ playbook `learn-from-session` ของ plugin ที่กรอก
 ## 7. สอน agent ให้ทำงานแบบผม
 
 skill `learn-loop/owner-style-capture` ของ plugin `superuser` · ไม่ต้องเปิด playbook
-**ผลลัพธ์:** ตารางเสนอ (ความชอบ · หลักฐาน · พบกี่ครั้ง) ในคำตอบ → ผู้ใช้เห็นด้วยแล้วจึงเขียน `~/.claude/superuser-style.md` (ไม่เกิน 60 บรรทัด) · `superuser` ของทุก plugin อ่านไฟล์นี้ก่อนเริ่มงาน · **ยังไม่เขียนไฟล์** จนผู้ใช้เห็นด้วย
+**ผลลัพธ์:** ตารางเสนอ (ความชอบ · หลักฐาน · พบกี่ครั้ง) ในคำตอบ → ผู้ใช้เห็นด้วยแล้วจึงบันทึกเป็นหน้า `preference` ใน AMEM และเขียนสำเนา `~/.claude/superuser-style.md` (ไม่เกิน 60 บรรทัด) · `superuser` ของทุก plugin อ่านไฟล์นี้ก่อนเริ่มงาน · **ยังไม่เขียนไฟล์** จนผู้ใช้เห็นด้วย
 
 ### ข้อมูล (ผู้ใช้กรอก)
 
