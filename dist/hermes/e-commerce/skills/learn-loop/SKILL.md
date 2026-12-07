@@ -5,7 +5,7 @@ description: Use when a task ends and lessons or the owner's style should stick
 
 # learn-loop — turn lessons, repeated mistakes and owner style into tools
 
-> **The one rule:** a lesson must end up in a skill, a check or the style file, where the next session will meet it. A warning line in SKILL.md is the last resort.
+> **The one rule:** a lesson must end up in a skill, a check or the owner's `preference` pages in AMEM, where the next session will meet it. A warning line in SKILL.md is the last resort.
 
 ## Hard rules
 
@@ -24,7 +24,7 @@ description: Use when a task ends and lessons or the owner's style should stick
 - A check's error message must say how to fix it. Never create a rule that was not proven with a real mistake, and never check so broadly that it catches correct things.
 
 **Owner style capture**
-- The owner's style lives in AnyMemory (AMEM) as `preference` pages, scope `private`; `~/.claude/superuser-style.md` is only the local copy for when AMEM is not connected. Never put it in the plugin's repo.
+- The owner's style lives in AnyMemory (AMEM) as `preference` pages, scope `private`; `~/.claude/superuser-style.md` is the local copy rebuilt from AMEM, which hooks and scripts read every session, and the place to write when AMEM is not connected. Never put it in the plugin's repo.
 - Split: a lesson that would still be right for another user goes to a skill or a check here; a taste of this one user goes to AMEM (AMEM ADR-0005).
 - Count only what the evidence shows; never include secrets, passwords, customer data or sensitive personal data.
 - Exclude instructions that make the agent less safe or less honest (for example "no need to check").

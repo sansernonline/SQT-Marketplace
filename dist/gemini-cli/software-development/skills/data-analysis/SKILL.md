@@ -35,8 +35,8 @@ description: Use when a CSV, Excel or SQL export must answer a question
 
 Write 4 lines at the top of the report before opening the data file: question · decision that will change · what we need to know · we will change our mind when (sample: `references/question-example.md`).
 
-- If you cannot say what decision the number will change, ask the owner once at the start, as a multiple-choice question.
-- For a broad request like "please analyse this", offer 2–3 questions that this data can really answer, and let them choose.
+- If you cannot say what decision the number will change, pick the most likely decision from the request and the data, write it in the 4 lines, and show it under **ตัดสินใจเอง** so the owner can change it; asking first only stalls the work.
+- For a broad request like "please analyse this", list 2–3 questions this data can really answer, answer the most useful one, and show the others under **ตัดสินใจเอง** so the owner can switch.
 - Numbers that do not help answer the question stay out of the report, even if you already calculated them.
 
 ## 2–3 · Get and clean the data

@@ -10,12 +10,12 @@ Last checked 2026-10-06 · source: https://www.thaipbs.or.th/news/content/353742
 - Normal LTV table (80–90% / 70%, 10 million and over 90/80/70): https://www.krungsri.com/th/krungsri-the-coach/loan/mortgages/ltv-home-loan , https://www.reic.or.th//Upload/Mediab_1579580876_57212.pdf (รอยืนยัน · not from a BOT page)
 - Transfer fee 2% of appraised value, mortgage fee 1% max 200,000 baht: กรมที่ดิน https://www.dol.go.th/_w/dol-services/public-service-manual/land-registration/fees-taxes-duties
 - Fee cut 0.01%, 7 million cap, Thai individual, registered together, to 30 Jun 2027: ประกาศกระทรวงมหาดไทย, Royal Gazette เล่ม 143 ตอนพิเศษ 161 ง, 1 Jul 2026 https://ratchakitcha.soc.go.th/documents/120346.pdf (houses) · https://ratchakitcha.soc.go.th/documents/120347.pdf (condos, not opened, per news https://www.bangkokbiznews.com/news/news-update/1241132)
-- Specific business tax 3.3%, 5-year and 1-year house-registration rule, stamp duty 0.5%: Revenue Department https://rd.go.th/20942.html
+- Specific business tax 3.3%, 5-year and 1-year house-registration rule, stamp duty 0.5%: Revenue Department https://rd.go.th/20942.html · exemption text: Royal Decree No. 342 B.E. 2541 s. 4(6)(ค) https://rd.go.th/2818.html (opened 2026-12-07)
 
 # Sources · student-loan (checked 2026-12-02)
 
 - Schedules, 2-year grace, first 5 July payment, 1% interest, 15 years, step-up table, minimum payments: กยศ. https://www.studentloan.or.th/sites/default/files/files/highlight/PDF_2.pdf (contracts from academic year 2566)
 - Restructuring (15 years, age 65, 100% penalty discount, guarantor release, all groups, due the 5th): กยศ. news 26 Jan 2024 https://www.studentloan.or.th/th/system/files/files/news/ข่าว%20กยศ.%20ปรับโครงสร้างหนี้%2026มค67.pdf
-- Penalty 0.5% (from 7.5%), payment order, recalculation: https://www.studentloan.or.th/th/news/1757399548 (blocks automated reads; search snippet only) · news: https://www.thaipost.net/news-update/347559/ (รอยืนยัน)
-- Payroll deduction, e-PaySLF, employer 2% a month: https://www.studentloan.or.th/th/faqs/4 (blocks automated reads; search snippet only) (รอยืนยัน)
-- 6 missed instalments end a restructuring: search snippet of the fund's restructuring notice https://www.studentloan.or.th/th/news/1706259507 , page not opened (รอยืนยัน)
+- Penalty at most 0.5% a year (the 7.5% was the old interest cap): Thansettakij 20 Mar 2566 https://www.thansettakij.com/finance/financial-banking/559519 (opened 2026-12-07) · payment order and recalculation: https://www.studentloan.or.th/th/news/1757399548 (refuses automated reads; search snippet only, รอยืนยัน)
+- Employer pays 2% a month on amounts not remitted: Thai PBS 9 Mar 2564 https://www.thaipbs.or.th/news/content/302231 (opened 2026-12-07) · payroll deduction through e-PaySLF: https://www.studentloan.or.th/th/faqs/4 (refuses automated reads; search snippet only, รอยืนยัน)
+- 6 missed instalments in total end a restructuring: Thai PBS 16 Jul 2569 https://www.thaipbs.or.th/news/content/508362 (opened 2026-12-07) · the fund's notice https://www.studentloan.or.th/th/news/1706259507 refuses automated reads

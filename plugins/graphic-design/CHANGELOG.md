@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.47.7 — 2026-12-07
+
+- design-by-type menu-and-price-tag: ราคาเลขอารบิกและชื่อสินค้าภาษาไทยตามประกาศ กกร. ฉบับที่ 68/2568 ยืนยันจาก PostToday และหน้าพาณิชย์จังหวัดเพชรบุรี · บอกว่าร้านออนไลน์ใช้ฉบับที่ 70/2563 (ตรวจ 2026-12-07)
+
 ## 0.47.6 — 2026-12-07
 
 - superuser playbook `playbook-learn-from-session.md` และ references `learning-loop.md` (sync จาก superuser 4.17.23): กฎผู้ใช้บันทึกเป็นหน้า `preference` ใน AMEM ผ่าน `learn-loop/owner-style-capture` · `~/.claude/superuser-style.md` เป็นสำเนาในเครื่อง

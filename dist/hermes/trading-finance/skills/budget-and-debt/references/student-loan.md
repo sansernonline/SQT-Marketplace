@@ -20,7 +20,7 @@ General information, not legal advice. The fund's own record is the truth: the u
 | Schedules (contracts from academic year 2566) | Monthly · quarterly · yearly equal · yearly step-up; no choice = yearly step-up. Monthly and quarterly due the 5th; yearly due 5 July |
 | Step-up principal per year | 1.5 · 2.5 · 3 · 3.5 · 4 · 4.5 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12 · 13 % of principal (years 1–15) |
 | Minimum monthly (15 years, 1%) | 100,000 → 600 · 200,000 → 1,200 · 300,000 → 1,800 · 500,000 → 3,000 baht |
-| Late penalty (เบี้ยปรับ) | 0.5% a year (was 7.5% before the 2023 Act) (รอยืนยัน · agent: studentloan.or.th pages block automated reads; figure from the fund's news page snippet and news reports) |
+| Late penalty (เบี้ยปรับ) | At most 0.5% a year since the 2023 amendment (Thansettakij 20 Mar 2566, opened 2026-12-07). Before it the interest cap was 7.5% a year and the penalty up to 1.5% a month (old penalty from a search snippet only, รอยืนยัน) |
 | Payment order | Principal due → interest → penalty; the fund recalculated old accounts this way |
 | Early payment | Allowed, no extra interest (รอยืนยัน · agent: same blocked FAQ page) |
 | Guarantor | Not required for new loans under the 2023 Act (รอยืนยัน · agent: Act text on ratchakitcha); on old contracts the guarantor is released once the borrower signs a restructuring contract |
@@ -40,7 +40,7 @@ Older contracts (before academic year 2566) can have a different schedule; read 
 | Situation | What to do |
 |---|---|
 | Behind, sued, judged or under enforcement | Restructuring contract (สัญญาปรับโครงสร้างหนี้): equal monthly payments due the 5th, up to 15 years, borrower at most 65 at the last payment, penalty discount 100% when completed, guarantor released on signing. Open to every group from pre-lawsuit to enforced. Sign on studentloan.or.th (เป๋าตัง or ThaiD identity) or at a fund office |
-| Restructured, then missing payments | More than 6 missed instalments in total ends the restructuring and its benefits (รอยืนยัน · agent: from search snippet of the fund's restructuring news) |
+| Restructured, then missing payments | 6 missed instalments in total, in a row or not, end the restructuring at once and the waived penalty comes back; with fewer than 6 instalments left, 1 miss is enough (Thai PBS 16 Jul 2569, opened 2026-12-07) |
 | One-off relief offers (principal cut, penalty waiver for paying in full) | These are time-limited campaigns; check the fund's news page for one in force today, never quote an old one |
 | Guarantor being chased | The fastest release is the borrower signing a restructuring contract; the guarantor can also pay and later claim from the borrower (ยังไม่ได้ตรวจ · ask a lawyer) |
 
