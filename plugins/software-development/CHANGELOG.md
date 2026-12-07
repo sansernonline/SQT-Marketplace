@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.8.18 — 2026-12-07
+
+- data-analysis: ถ้ายังบอกไม่ได้ว่าตัวเลขจะเปลี่ยนการตัดสินใจไหน ให้เลือกการตัดสินใจที่น่าจะใช่ที่สุดแล้วแสดงใน ตัดสินใจเอง แทนการถามเจ้าของก่อน · คำขอกว้างให้ตอบคำถามที่มีประโยชน์ที่สุดก่อน และแสดงข้ออื่นให้สลับได้ (ไล่คำ ask once)
+
 ## 4.8.17 — 2026-12-07
 
 - superuser playbook `playbook-learn-from-session.md` และ references `learning-loop.md` (sync จาก superuser 4.17.23): กฎผู้ใช้บันทึกเป็นหน้า `preference` ใน AMEM ผ่าน `learn-loop/owner-style-capture` · `~/.claude/superuser-style.md` เป็นสำเนาในเครื่อง

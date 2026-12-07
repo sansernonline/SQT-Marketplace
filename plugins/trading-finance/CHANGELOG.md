@@ -1,5 +1,9 @@
 # Changelog — trading-finance
 
+## 0.32.13 — 2026-12-07
+
+- budget-and-debt: ภาษีธุรกิจเฉพาะได้ยกเว้นตาม พ.ร.ฎ. ฉบับที่ 342 พ.ศ. 2541 มาตรา 4(6)(ค) (เปิด rd.go.th) · กยศ. เบี้ยปรับไม่เกิน 0.5% ต่อปี ส่วน 7.5% คือเพดานดอกเบี้ยเดิม ไม่ใช่เบี้ยปรับ · ผิดนัดสะสมครบ 6 งวด (ไม่ใช่เกิน 6) สัญญาปรับโครงสร้างหนี้สิ้นสุด · นายจ้างไม่นำส่งเสียเงินเพิ่ม 2% ต่อเดือน (ตรวจ 2026-12-07)
+
 ## 0.32.12 — 2026-12-07
 
 - superuser playbook `playbook-learn-from-session.md` และ references `learning-loop.md` (sync จาก superuser 4.17.23): กฎผู้ใช้บันทึกเป็นหน้า `preference` ใน AMEM ผ่าน `learn-loop/owner-style-capture` · `~/.claude/superuser-style.md` เป็นสำเนาในเครื่อง

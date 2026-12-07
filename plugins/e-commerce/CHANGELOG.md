@@ -1,5 +1,9 @@
 # CHANGELOG — e-commerce
 
+## 2.4.12 — 2026-12-07
+
+- shop-principles selling: หน้าที่แสดงราคาของร้านออนไลน์อ้างประกาศ กกร. ฉบับที่ 70/2563 (ประกาศฉบับที่ 68/2568 ลงวันที่ 1 ก.ค. 2568 ใช้กับหน้าร้าน) พร้อมแหล่งที่เปิดจริง · ยังรอยืนยันว่าฉบับ 70 ยังใช้อยู่ (ตรวจ 2026-12-07)
+
 ## 2.4.11 — 2026-12-07
 
 - superuser playbook `playbook-learn-from-session.md` และ references `learning-loop.md` (sync จาก superuser 4.17.23): กฎผู้ใช้บันทึกเป็นหน้า `preference` ใน AMEM ผ่าน `learn-loop/owner-style-capture` · `~/.claude/superuser-style.md` เป็นสำเนาในเครื่อง

@@ -1,5 +1,9 @@
 # Changelog — superuser
 
+## 4.17.24 — 2026-12-07
+
+- learn-loop: "The one rule" ชี้ไปหน้า `preference` ใน AMEM แทน "the style file" · บอกว่า `~/.claude/superuser-style.md` เป็นสำเนาที่ hook และสคริปต์อ่านทุก session และเป็นที่เขียนเมื่อไม่ได้ต่อ AMEM · handoff `team-memory.md` คอลัมน์ auto memory บอกว่าเป็นของเครื่องเดียวจึงไม่ใช้กับความชอบเจ้าของ และการสั่งรันซ้ำไม่ถามก่อน สร้างใหม่แล้วจดใน ตัดสินใจเอง (ข้อติเล็กจากผู้ตรวจ PR #271 · ไล่คำ ask once)
+
 ## 4.17.23 — 2026-12-07
 
 - learn-loop owner-style-capture: ความชอบของเจ้าของเก็บเป็นหน้า `preference` ใน AnyMemory (AMEM) ด้วย `memory_save` · `~/.claude/superuser-style.md` เป็นสำเนาในเครื่อง · บทเรียนที่ใช้ได้กับทุกคนยังไป skill หรือตัวตรวจ (AMEM ADR-0005) · ขั้น 7 รัน `amem-skill style` สร้างสำเนาจาก AMEM · session-lessons-to-skills, learning-reviewer, playbook-learn-from-session, superuser `learning-loop.md`, design-references (`search-steps.md` · `content-to-theme.md`), handoff `team-memory.md`, `ADAPT.md` และคู่ตัวอย่างใน owner-style-capture ชี้ไปหน้า `preference` ใน AMEM ด้วย (ผู้ตรวจรอบ 1–3)
