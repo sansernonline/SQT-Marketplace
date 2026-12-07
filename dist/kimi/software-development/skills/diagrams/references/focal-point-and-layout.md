@@ -11,7 +11,7 @@ Open when you build or restyle a figure and need the full rules behind the short
 
 ## Colour weight
 
-Limit the number of colours, not the weight of colour. The main colour must be visible across the whole figure, not only in the header bar. Labels that must be found fast (step number · owner · status) use a solid fill · card headers are a full-width solid colour band (a thick colour stripe beside a rounded card is an AI signal in `design-gate/no-ai-look`) · summary boxes use a dark fill · pastel colours only as a fill that has text or a dark border with it · check with the "colour power" axis in the beauty gate of `ui-craft` (`ui-craft/references/states-and-checks.md`, plugin `software-development`).
+Limit the number of colours, not the weight of colour. The main colour must be visible across the whole figure, not only in the header bar. Labels that must be found fast (step number · owner · status) use a solid fill · card headers are plain text with the icon tile beside them; only the `.focus` frame gets a coloured tab (a full-width band is rejected as loud, [design-system.md](design-system.md) "Colour strength"; a thick colour stripe beside a rounded card is an AI signal in `design-gate/no-ai-look`) · summary boxes use a dark fill · pastel colours only as a fill that has text or a dark border with it · check with the "colour power" axis in the beauty gate of `ui-craft` (`ui-craft/references/states-and-checks.md`, plugin `software-development`).
 
 If you found a colour in step 5 item 2 but there is no `doc-theme` yet, declare a `doc-theme` with that value so the project's figures, documents and slides share it.
 
@@ -39,13 +39,14 @@ Rule set by the user after seeing a real figure (2026-10-28): a figure with wand
 - **Read top to bottom**, 1 level per tier: entry → middle → receiver → result · use left to right only when there is a time axis (Gantt)
 - **The middle element sits in the centre of the figure** (team lead · main system · `.focus` box), and the whole figure is centred, not pushed left leaving the other side empty
 - **Things at the same level go in the same frame, in the same row**, with a group name on the border line, such as "ทางเข้า" (entry) or "agent 8 ตัว" (8 agents)
-  - The frame is a single line, no fill, no shadow
+  - The frame has a solid 1px border `#CBD2DC`, a fill one tone off its parent (sheet `#FFF` → host `#F7F8FB` → group `#EEF1F6`) and, for host and focus frames only, the level-2 shadow; inner groups have no shadow. At least 24px between frames. Values are inferred from design-system practice (research 2026-12-06), not an official diagram standard; render and look
   - Cards in the same frame have equal height
   - If there are too many for one row, split into several rows in the same frame and centre the last row
 - **If every box in a group receives the same thing, draw one line into the frame**, do not branch a line to every box · if each box is a different choice, draw a separate line per box and move the group name to the bottom border so the line does not cross the name
 - **Line channels are outside the frame.** Lines leaving or entering a group bend in the gap between frames and do not cross a group name or a card
-- **Keep it soft.** Straight runs of a line are still vertical or horizontal, but every bend is a curve of radius about 12 px (runs shorter than 24 px reduce the radius accordingly) · cards have 14 px corners · group frames have 20 px corners · labels are capsules · no sharp corners on boxes or lines
-- **Thai words must not break mid-word.** The browser's word breaker splits some words wrongly (for example `เช็|กมิจฉา|ชีพ`). Keep a list of these words (ทีละ · สต็อก · ร้านค้า · เช็ก) and never break a line inside a word in the list (wrap with `white-space:nowrap`) · for a long text not in the list, put `<br>` yourself · open the figure and look at every card
+- **Keep it soft.** Straight runs of a line are still vertical or horizontal, but every bend is a curve of radius about 12 px (runs shorter than 24 px reduce the radius accordingly) · cards have 16 px corners · group frames have 20 px corners · labels are capsules · group names sit on the frame border in a white pill with 8px side padding · wire labels sit in the gap, clear of every border, bend and arrowhead by at least 8px ([wires.md](wires.md)) · no sharp corners on boxes or lines
+- **Thai words must not break mid-word.** The browser's word breaker splits some words wrongly (for example `เช็|กมิจฉา|ชีพ`). Keep a list of these words (ทีละ · สต็อก · ร้านค้า · เช็ก) and never break a line inside a word in the list (wrap with `white-space:nowrap`) · wrap every phrase between ` · ` in `white-space:nowrap`, so the only break points are ` · ` and spaces · column width = longest nowrap phrase + 32 padding + 66 tile + 16 gap · for a long text not in the list, put `<br>` yourself · open the figure and look at every card
+- **Line height.** Thai headings ≥ 1.4, body and descriptions ≥ 1.5, never a fixed height on a text box (same numbers as `design-gate/no-ai-look`)
 - **Every box has a name and a 1-line description**, not only an icon · steps connected in a sequence (1 → 2 → 3) need no frame, because they are not the same level
 
 ## Thai fonts

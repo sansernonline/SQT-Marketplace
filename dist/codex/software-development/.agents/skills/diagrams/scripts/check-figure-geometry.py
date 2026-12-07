@@ -64,8 +64,8 @@ JS = r"""() => {
   for (const t of labels) {
     const r = R(t), n = name(t);
     for (const bx of boxes) {
-      const q = R(bx), inside = r.x0 >= q.x0 + 2 && r.x1 <= q.x1 - 2 && r.y0 >= q.y0 + 2 && r.y1 <= q.y1 - 2;   // 2px clear of every border
-      if (!inside && hit({x0:r.x0-2, y0:r.y0-2, x1:r.x1+2, y1:r.y1+2}, q, 0)) out.push(`label ${n} sits on the border of ${boxName(bx)}: move it into the gap beside its line`);
+      const q = R(bx), inside = r.x0 >= q.x0 + 8 && r.x1 <= q.x1 - 8 && r.y0 >= q.y0 + 8 && r.y1 <= q.y1 - 8;   // 8px clear of every border
+      if (!inside && hit({x0:r.x0-8, y0:r.y0-8, x1:r.x1+8, y1:r.y1+8}, q, 0)) out.push(`label ${n} sits on the border of ${boxName(bx)}: move it into the gap beside its line`);
     }
     const near = {x0:r.x0-3, y0:r.y0-3, x1:r.x1+3, y1:r.y1+3};
     const touching = longSegs.filter(s => hit(near, {x0:s.x0-1, y0:s.y0-1, x1:s.x1+1, y1:s.y1+1}, 0));
@@ -121,6 +121,8 @@ def self_test():
         ("label-beside", LABEL_PAGE % (H, 70, 92), 0),
         ("label-on-own-line", LABEL_PAGE % (H, 70, 110), 0),
         ("label-on-box-border", LABEL_PAGE % (H, 170, 60), 1),
+        ("label-6px-from-border", LABEL_PAGE % (H, 134, 92), 1),
+        ("label-10px-from-border", LABEL_PAGE % (H, 130, 92), 0),
         ("label-on-two-lines", LABEL_PAGE % (H + V, 70, 110), 1),
         ("label-on-arrowhead", LABEL_PAGE % (H.replace("L 200 120", "L 180 120"), 140, 110), 1)]
     with tempfile.TemporaryDirectory() as tmp:
