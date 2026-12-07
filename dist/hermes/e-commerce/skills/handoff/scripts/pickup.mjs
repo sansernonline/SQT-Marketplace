@@ -135,8 +135,9 @@ export function oldPickup(contextPath, before, date = today(), dryRun = false) {
   const sec = parseSection(lines);
   // the notice line this command writes also starts with a date · it mentions CONTEXT-archive.md and is never moved
   // an item still open (ทำอยู่ · ติด · กำลังทำ · ค้างอยู่ · รอ…) stays however old it is: moving it would drop work from
-  // the pickup card (reviewer 2026-12-07) · รอบ · รอง · รอด · รอย are other words
-  const isOpen = (x) => /ทำอยู่|ติด(?!ตั้ง|ต่อ|ตาม)|กำลังทำ|ค้างอยู่|รอ(?![บงดย])/.test(lines.slice(x.from, x.to).join(" ")) && !isClosed(lines[x.from]);
+  // the pickup card (reviewer 2026-12-07) · `(รอยืนยัน · ผู้ใช้: …)` is the usual open tag · รอบ · รอง · รอด · รอย and a รอ inside
+  // a word (กรอก · ปรอท) are other words; a few extra keeps (รอก) only leave an item in place, which loses nothing
+  const isOpen = (x) => /ทำอยู่|ติด(?!ตั้ง|ต่อ|ตาม)|กำลังทำ|ค้างอยู่|ยังไม่เสร็จ|รอยืนยัน|(?<![ก-ฮ])รอ(?![บงดย])/.test(lines.slice(x.from, x.to).join(" ")) && !isClosed(lines[x.from]);
   const dated = sec ? sec.items.filter((x) => /^- 20\d\d-\d\d-\d\d/.test(lines[x.from]) && lines[x.from].slice(2, 12) < before && !lines[x.from].includes("CONTEXT-archive.md")) : [];
   const hit = dated.filter((x) => !isOpen(x)), keptOpen = dated.length - hit.length;
   if (!hit.length || dryRun) return { moved: hit.length, keptOpen };

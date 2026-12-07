@@ -390,6 +390,7 @@ function draw(){
   }
 }
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { hideLineEdgeSeps(document); draw(); });
-window.addEventListener("resize", draw);
+/* a new width moves line breaks: show every separator again, then hide the ones now at a line edge */
+window.addEventListener("resize", () => { document.querySelectorAll(".sep-off").forEach(s => s.classList.remove("sep-off")); hideLineEdgeSeps(document); draw(); });
 </script>
 </body></html>

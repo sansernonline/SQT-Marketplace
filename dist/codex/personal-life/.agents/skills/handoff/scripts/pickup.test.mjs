@@ -196,12 +196,13 @@ test("old: an item still open stays however old it is · the archive title stays
   const d = tmp();
   try {
     const ctx = join(d, "CONTEXT.md"), arc = join(d, "CONTEXT-archive.md");
-    writeFileSync(ctx, ["# บริบท", "", "## รับงานต่อ", "- 2026-11-01 **ปิดแล้ว (เสร็จ):** a", "- 2026-11-02 **ค้าง:** รอโควตารีเซ็ต 2026-12-10", "- 2026-11-03 **งาน C:** ทำอยู่ ครึ่งทาง", "- 2026-11-04 **รอบ 2 ของงาน D:** ส่งแล้ว", "", "## การตัดสินใจ", ""].join("\n"));
+    writeFileSync(ctx, ["# บริบท", "", "## รับงานต่อ", "- 2026-11-01 **ปิดแล้ว (เสร็จ):** a", "- 2026-11-02 **ค้าง:** รอโควตารีเซ็ต 2026-12-10", "- 2026-11-03 **งาน C:** ทำอยู่ ครึ่งทาง", "- 2026-11-04 **รอบ 2 ของงาน D:** ส่งแล้ว", "- 2026-11-05 **งาน E:** ราคา (รอยืนยัน · ผู้ใช้: ใบเสนอราคา)", "- 2026-11-06 **งาน F:** ยังไม่เสร็จ", "- 2026-11-07 **กรอกฟอร์ม G:** ส่งแล้ว", "", "## การตัดสินใจ", ""].join("\n"));
     writeFileSync(arc, "# คลัง\n\n## 2026-11-20\n- ของเดิม\n");
     const r = spawnSync("node", [SCRIPT, "old", "--before", "2026-12-01", "--context", ctx], { encoding: "utf8" });
-    assert.match(r.stdout, /moved 2 items older than 2026-12-01 · 2 older items kept because they are still open/);
+    assert.match(r.stdout, /moved 3 items older than 2026-12-01 · 4 older items kept because they are still open/);
     const after = readFileSync(ctx, "utf8"), a = readFileSync(arc, "utf8");
-    assert.ok(after.includes("รอโควตารีเซ็ต") && after.includes("ทำอยู่ ครึ่งทาง") && !after.includes("ปิดแล้ว (เสร็จ)") && !after.includes("รอบ 2 ของงาน D"));
+    assert.ok(after.includes("รอโควตารีเซ็ต") && after.includes("ทำอยู่ ครึ่งทาง") && !after.includes("ปิดแล้ว (เสร็จ)") && !after.includes("รอบ 2 ของงาน D")
+      && after.includes("รอยืนยัน · ผู้ใช้: ใบเสนอราคา") && after.includes("งาน F:** ยังไม่เสร็จ") && !after.includes("กรอกฟอร์ม G"));
     assert.match(a, /^# คลัง\n\n## รับงานต่อเก่า \(ย้ายจาก CONTEXT\.md /);
   } finally { rmSync(d, { recursive: true, force: true }); }
 });

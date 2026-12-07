@@ -1574,7 +1574,7 @@ Install before use: `pip install python-docx python-pptx` · LibreOffice (`soffi
 10. Before sending, go through item 3 of `design-gate/no-ai-look` (HTML work: run its script; the eye gate 3.2 must also pass, web pages answer items 10–14).
 
 **Hard rules (covers):**
-- A project cover shows its project by logo shape or a real screen at a glance, not by colour alone.
+- A project cover shows its project at a glance by the objects a user really sees while using it, a real screen, or its logo shapes, in that order (`cover-design.md`), not by colour alone.
 - Never draw a fake UI on a cover. Use a real mockup screenshot. No logo or mockup yet: stop and make the logo first.
 - Ask before creating or editing files outside the project (e.g. `cover-registry.md`).
 - Install fonts only after asking, and only with `COVER_INSTALL_FONTS=1`.
