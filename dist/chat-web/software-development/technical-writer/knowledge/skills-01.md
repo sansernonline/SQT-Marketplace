@@ -1473,7 +1473,7 @@ The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/`
 | Where | What it keeps | Rules |
 |---|---|---|
 | `.claude/superuser/CONTEXT.md` | The central file: what this job is · **ความคืบหน้า** (progress) · กติกา (rules) · where things are · การตัดสินใจ (decisions) · **รับงานต่อ** (pick up the work) | At most 150 lines · overwrite by section, do not append · progress only for jobs still open, at most 15 rows, with status words from section 7 of `SKILL.md` · decisions: the latest 20 rows · whoever opens only this file must know the overview and be able to start the first item |
-| `.claude/superuser/HISTORY.md` | Finished jobs (moved from progress as 1 line) · decisions beyond 20 rows | Add a line at the very top, do not delete the old |
+| `.claude/superuser/HISTORY.md` | Finished jobs (moved from progress as 1 line) · decisions beyond 20 rows | Add a line at the very top, do not delete the old · move decisions beyond 20 rows with `node skills/handoff/scripts/pickup.mjs decisions` (add `--dry-run` to preview) |
 | `.claude/superuser/IMPROVEMENTS.md` | New knowledge that fits other jobs | See the next section |
 | `.claude/superuser/log/` · `inbox/` · `learn/` | The log the hook records · incoming messages · learning-round notes | Details in [`learning-loop`](learning-loop.md) |
 | `.claude/superuser/handoff/` | Work order + handover note, 1 piece per file (`<id>.md`) · a piece's long result in `<id>/` | Format per the skill `handoff` · the lead writes the order, a worker appends its own handover note |
