@@ -1576,7 +1576,7 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
    **Timing.** When sending the answer, record every item in the central queue as `ใหม่` first. Whenever the user answers (this round or the next), the lead edits the existing row per the table. If you can ask with a choice tool before sending the answer, you can record the real value straight away.
 
-   Anything new must get `รับ` before it is created: a new playbook → [`playbook-template`](../../../playbooks/playbook-template.md) · a new skill or agent → the plugin's skill-writing playbook (if any), otherwise copy the structure from an existing skill or agent in the same branch · a user rule → 1 line in `~/.claude/superuser-style.md`, which works from every project.
+   Anything new must get `รับ` before it is created: a new playbook → [`playbook-template`](../../../playbooks/playbook-template.md) · a new skill or agent → the plugin's skill-writing playbook (if any), otherwise copy the structure from an existing skill or agent in the same branch · a user rule → 1 `preference` page in AMEM via `learn-loop/owner-style-capture`, which works from every project and machine · `~/.claude/superuser-style.md` is the local copy rebuilt from it.
 5. **Edit the real files.** The user says "รวมบทเรียน" or "reflect" → playbook [`learn-from-session`](../../../playbooks/playbook-learn-from-session.md). If the user does not say so, the notes wait, and nobody edits a skill.
 
 ## The machine's central queue — `~/.claude/superuser/IMPROVEMENTS.md`

@@ -2,7 +2,7 @@
 
 ## 4.17.23 — 2026-12-07
 
-- learn-loop owner-style-capture: ความชอบของเจ้าของเก็บเป็นหน้า `preference` ใน AnyMemory (AMEM) ด้วย `memory_save` · `~/.claude/superuser-style.md` เป็นสำเนาในเครื่อง · บทเรียนที่ใช้ได้กับทุกคนยังไป skill หรือตัวตรวจ (AMEM ADR-0005) · ขั้น 7 รัน `amem-skill style` สร้างสำเนาจาก AMEM · session-lessons-to-skills, learning-reviewer, playbook-learn-from-session และคู่ตัวอย่างใน owner-style-capture ชี้ไปหน้า `preference` ใน AMEM ด้วย (ผู้ตรวจรอบ 1)
+- learn-loop owner-style-capture: ความชอบของเจ้าของเก็บเป็นหน้า `preference` ใน AnyMemory (AMEM) ด้วย `memory_save` · `~/.claude/superuser-style.md` เป็นสำเนาในเครื่อง · บทเรียนที่ใช้ได้กับทุกคนยังไป skill หรือตัวตรวจ (AMEM ADR-0005) · ขั้น 7 รัน `amem-skill style` สร้างสำเนาจาก AMEM · session-lessons-to-skills, learning-reviewer, playbook-learn-from-session, superuser `learning-loop.md` และคู่ตัวอย่างใน owner-style-capture ชี้ไปหน้า `preference` ใน AMEM ด้วย (ผู้ตรวจรอบ 1–2)
 
 ## 4.17.22 — 2026-12-07
 
