@@ -1189,6 +1189,7 @@ Icons: [`references/icons.md`](references/icons.md). Colour by domain: [`referen
 - Every Mermaid block has its theme line, and `fontFamily` sits outside `themeVariables`. Otherwise Mermaid silently falls back to its default font.
 - Thai body and description text in a figure has a line height of at least 1.5 (headings at least 1.4), and no text box has a fixed height. Upper vowels and tone marks get cut otherwise.
 - Wire labels sit beside their line, clear of other lines, bends, arrowheads and box borders (`scripts/check-figure-geometry.py` checks this), and the colour is neither pale nor loud ([`references/design-system.md`](references/design-system.md), "Colour strength").
+- The figure reads at a glance ([`references/design-system.md`](references/design-system.md), "Readable first"): every box heading stands out by a soft fill rather than a frame, connectors turn with a slightly rounded corner, and units in one box line up.
 - Frames are visible in a half-size render: border, fill step and shadow all present; spacing is on the 8px scale; no label closer than 8px to any border; no text wrapped inside a phrase.
 - Someone who has never seen the system can answer the question the figure was drawn for.
 
@@ -1291,7 +1292,21 @@ Don't force everything into one format. Each format is best at something differe
 
 # Figure design system — details
 
-Contents: figure header → size system → colour system → hand-drawn line icons. The short rules are in `SKILL.md`.
+Contents: readable first → figure header → size system (example values) → frames and depth → colour system → hand-drawn line icons. The short rules are in `SKILL.md`.
+
+## Readable first
+
+These principles say what the reader must get, not exact values. Every number further down is a value of one figure the owner liked (Quanton E3, band version, 2026-12-07: "ผมชอบแบบนี้นะดูอ่านง่ายดี … ไม่ใช่เอา fixed นะ ขอให้เขียนกลางๆว่าควรมีหัวชัดเจน อ่านง่าย เส้นควรโค้งนิดหน่อยดูไม่แข็ง"). Start from those values, then adjust by eye for each figure while keeping these 7 principles.
+
+1. **Headings are seen first.** The figure title states the conclusion, with one sentence under it saying what to look at. Each box heading stands out from its content by a soft fill of the box's own colour across the full width of the row, with no line drawn around it, and by text that is bolder and darker than the body. A frame around a heading is one more line for the eye to cross; a fill marks the heading without one. A pill behind the label alone scored lower than the full-width fill (fresh critic 2026-12-07: band 7/10, pill 6/10).
+2. **One place to start.** One focal box is the strongest thing on the sheet, and every other box steps down in weight, so the eye knows where to begin. Two equally loud boxes leave the reader without a starting point.
+3. **Lines that do not look stiff.** Connectors run vertically and horizontally and turn with a slightly rounded corner: round enough not to look rigid, small enough that the bend still reads as a corner. Lines stay quieter than text, and their labels sit beside the line, clear of other lines. No diagonals, free curves or sharp corners.
+4. **Things in a box line up.** Units in one box share one icon size, their centres sit on one line per row, and their names sit on one baseline. Many units become a grid of equal columns, not a row of different widths.
+5. **Colour goes in the small parts.** Big areas stay white or near-white; colour goes on icons, numbers and headings. Every colour means something, and the legend under the figure says what (colour system below).
+6. **Clean line breaks.** Text in a box is short and breaks between words or phrases. No line starts or ends with a separator such as "·": let the line break do the separating. For HTML figures, `hideLineEdgeSeps` in `assets/figure-flow.html` does this when each separator is written as `<span class="sep">·</span>`; any other way to the same result is fine.
+7. **Long text goes under the figure.** Notes, abbreviations and icon sources sit together below the figure, separated by a rule. Inside the figure keep only short names and labels.
+
+Check at half size: a newcomer can read every heading, find the starting box and follow each line without hunting.
 
 ## Figure header (from item 3)
 
@@ -1306,7 +1321,9 @@ The sub-title says "what the real thing is", not an expansion of the title:
 ถูก: เครื่องเดียวในห้อง Server ของโรงพยาบาล รันทุกบริการด้วย Docker Compose
 ```
 
-## Size system (from item 4)
+## Size system: example values (from item 4)
+
+The values of the E3 figure above. They are a starting point, not a rule: adjust by eye for each figure and keep the "Readable first" principles.
 
 | Item | Value |
 |---|---|
@@ -1314,11 +1331,11 @@ The sub-title says "what the real thing is", not an expansion of the title:
 | Icon | Frame 66px · corner 18px · icon 29px · stroke 1.6px |
 | Box | Corner 20px · 1px `#CBD2DC` border · nested corner 16px · fill steps `#FFF` → `#F7F8FB` → `#EEF1F6` (one step per nesting level, max 3 levels) · card shadow `0 1px 2px rgba(16,24,40,.06), 0 4px 12px rgba(16,24,40,.06)` · focus/host shadow `0 1px 2px rgba(16,24,40,.08), 0 8px 24px -4px rgba(16,24,40,.12)` (see "Frames and depth") |
 | `.focus` box | 2px border in a dark shade of `--accent` · corner 22px |
-| Connector | Vertical or horizontal only · right-angle bends with a rounded corner of radius 10–12px (SVG/Python engine uses 12–14; owner 2026-12-07: "เส้นเชื่อมตรงมุมให้โค้งนิดนึง จะได้ดูไม่แข็ง") · no diagonal lines, no free curves, no sharp corners |
+| Connector | Vertical or horizontal only · right-angle bends with a slightly rounded corner (E3: about 11px in HTML; the SVG/Python engine draws 12–14) · no diagonal lines, no free curves, no sharp corners |
 | Spacing | 8-grid: 16 inside cards and between cards · 24 min between frames · 32 between sections · 48 sheet edge · 64 hero gap · column gap = widest label + 48 (min 130) |
 
-> **The icon frame must be big.** 66px is the point where a figure starts to look deliberate, not like a generated diagram.
-> Below 56px the icon becomes a small dot inside a big box and the figure looks hollow.
+> **The icon frame must be big enough to be the unit's main mark.** In E3 that was 66px, where the figure started to look deliberate, not like a generated diagram.
+> Much smaller (below about 56px there) and the icon becomes a small dot inside a big box, and the figure looks hollow.
 
 ## Frames and depth
 
@@ -1326,11 +1343,9 @@ Numbers here are inferred from design-system practice and the E3 figure (researc
 
 - **Three cues at once.** Separate every frame by border, fill step and shadow; never rely on one. Nest at most 3 levels (sheet, frame, card), one tone step each, so a card on a tinted group reads as raised. A 3:1 border (about `#949DAD`) would be too heavy for a hairline card (WCAG 1.4.11 asks 3:1 for graphic parts, w3.org, opened 2026-12-06), so fill step and shadow carry part of the separation.
 - **Shadow.** Two layers, one light from the top left, tinted with the figure's navy `rgba(16,24,40,a)`, not pure black (Comeau, Designing Beautiful Shadows, opened 2026-12-06: black desaturates the background; keep one offset ratio, raise offset and blur as height rises). Fluent 2 elevation (opened 2026-12-06) pairs a sharp key shadow with a soft ambient one, which is what the two layers are. Level 1 (cards) and level 2 (host and focus frames) use the values in the Size table. Inner groups and tiles have no shadow, because stacked shadows on nested boxes turn grey. Layer alpha stays 0.06–0.12.
-- **One focal frame, three weights.** Focus frame: 2px border in the accent, level-2 shadow, the only coloured header tab. Cards: 1px grey border, level-1 shadow. Groups: fill and 1px border, no shadow.
+- **One focal frame, three weights.** Focus frame: 2px border in the accent, level-2 shadow, the only strongly coloured header (other box headings keep the soft fill of principle 1). Cards: 1px grey border, level-1 shadow. Groups: fill and 1px border, no shadow.
 - **Group frames are solid, not dashed.** A dashed hairline frame is the flat look the owner rejected. Keep dashed for `planned` lines, and for cloud and deployment boundaries where the notation itself means "managed by the provider" or "logical" (region · zone · VPC · namespace · outside, per `layout-cloud.md` and `engine-svg-python.md`). The group name sits on the border in a white pill with 8px side padding.
-- **Box headings are a tinted band, not a frame.** When a box has a heading row (name and note), fill the row with a soft tint of its section's colour and draw no line around it: `#DCF1F4` with text `#0B6472` for a teal section, `#E5EBF2` for a host or device, `#ECEEF2` with `#4A5466` for neutral boxes, every pair at 4.5:1 or more. The band spans the box's full width under its top corners; a pill behind the label only scored lower (fresh critic 2026-12-07: band 7/10, pill 6/10). Owner 2026-12-07: "หัวมีไฮไลท์ แต่ไม่เป็นกรอบนะ แค่เป็นพื้นหลังให้รู้ว่าเป็นหัวข้อความ".
-- **Icons in one box line up.** Units in a box share one width and one tile size, tile centres sit on one line per row, and names sit on one baseline. Use equal columns (2 × 2 for 4 units) instead of a row of units with different widths. Owner 2026-12-07 on the 4 icons of QTN-CONNECT: "ควรเรียงให้ตรงกัน".
-- **A "·" never starts or ends a line.** Write each separator as `<span class="sep">·</span>` and call `hideLineEdgeSeps` from `assets/figure-flow.html` after layout: a separator that lands at a line edge is hidden and the line break separates. Binding the dot to the next word only moved it to the start of the line, which the 2026-12-07 critic flagged as a stumble.
+- **Heading band in E3** (principle 1): a pale tint of the section colour with text in its dark shade, every pair at 4.5:1 or more (teal `#DCF1F4` with `#0B6472` · host `#E5EBF2` · neutral `#ECEEF2` with `#4A5466`). Owner 2026-12-07: "หัวมีไฮไลท์ แต่ไม่เป็นกรอบนะ แค่เป็นพื้นหลังให้รู้ว่าเป็นหัวข้อความ".
 
 ## Colour system (from item 5)
 
@@ -1771,7 +1786,7 @@ Rule set by the user after seeing a real figure (2026-10-28): a figure with wand
   - If there are too many for one row, split into several rows in the same frame and centre the last row
 - **If every box in a group receives the same thing, draw one line into the frame**, do not branch a line to every box · if each box is a different choice, draw a separate line per box and move the group name to the bottom border so the line does not cross the name
 - **Line channels are outside the frame.** Lines leaving or entering a group bend in the gap between frames and do not cross a group name or a card
-- **Keep it soft.** Straight runs of a line are still vertical or horizontal, but every bend is a curve of radius about 12 px (runs shorter than 24 px reduce the radius accordingly) · cards have 16 px corners · group frames have 20 px corners · labels are capsules · group names sit on the frame border in a white pill with 8px side padding · wire labels sit in the gap, clear of every border, bend and arrowhead by at least 8px ([wires.md](wires.md)) · no sharp corners on boxes or lines
+- **Keep it soft.** Straight runs of a line are still vertical or horizontal, but every bend is slightly rounded, soft enough not to look stiff yet still read as a corner (E3 example: radius about 12 px, smaller on short runs) · cards and group frames have rounded corners (E3: 16 px and 20 px), per "Readable first" in [design-system.md](design-system.md) · labels are capsules · group names sit on the frame border in a white pill with 8px side padding · wire labels sit in the gap, clear of every border, bend and arrowhead by at least 8px ([wires.md](wires.md)) · no sharp corners on boxes or lines
 - **Thai words must not break mid-word.** The browser's word breaker splits some words wrongly (for example `เช็|กมิจฉา|ชีพ`). Keep a list of these words (ทีละ · สต็อก · ร้านค้า · เช็ก) and never break a line inside a word in the list (wrap with `white-space:nowrap`) · wrap every phrase between ` · ` in `white-space:nowrap`, so the only break points are ` · ` and spaces · column width = longest nowrap phrase + 32 padding + 66 tile + 16 gap · for a long text not in the list, put `<br>` yourself · open the figure and look at every card
 - **Line height.** Thai headings ≥ 1.4, body and descriptions ≥ 1.5, never a fixed height on a text box (same numbers as `design-gate/no-ai-look`)
 - **Every box has a name and a 1-line description**, not only an icon · steps connected in a sequence (1 → 2 → 3) need no frame, because they are not the same level

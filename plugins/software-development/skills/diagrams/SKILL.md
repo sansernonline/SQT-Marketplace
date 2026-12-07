@@ -32,5 +32,6 @@ Icons: [`references/icons.md`](references/icons.md). Colour by domain: [`referen
 - Every Mermaid block has its theme line, and `fontFamily` sits outside `themeVariables`. Otherwise Mermaid silently falls back to its default font.
 - Thai body and description text in a figure has a line height of at least 1.5 (headings at least 1.4), and no text box has a fixed height. Upper vowels and tone marks get cut otherwise.
 - Wire labels sit beside their line, clear of other lines, bends, arrowheads and box borders (`scripts/check-figure-geometry.py` checks this), and the colour is neither pale nor loud ([`references/design-system.md`](references/design-system.md), "Colour strength").
+- The figure reads at a glance ([`references/design-system.md`](references/design-system.md), "Readable first"): every box heading stands out by a soft fill rather than a frame, connectors turn with a slightly rounded corner, and units in one box line up.
 - Frames are visible in a half-size render: border, fill step and shadow all present; spacing is on the 8px scale; no label closer than 8px to any border; no text wrapped inside a phrase.
 - Someone who has never seen the system can answer the question the figure was drawn for.
