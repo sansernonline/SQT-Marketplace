@@ -23,6 +23,7 @@ try { pickup = await import("../skills/handoff/scripts/pickup.mjs"); } catch { /
 let cardLib = null;
 try { cardLib = await import("../skills/ground-rules/parts/principle-prove-it-works/scripts/card.mjs"); } catch { /* ไม่มีไฟล์ → ไม่แสดงสถานะการ์ด */ }
 const draftCard = (root) => pickup.draftCard(root), countClosed = (text) => pickup.countClosed?.(text) ?? 0;
+const oldMovable = (file, before) => { try { return pickup.oldPickup?.(file, before, undefined, true)?.moved ?? 0; } catch { return 0; } };
 import { ESCAPE_CLAUSE, scopeOk, versionNotice, staleSessionNotice, rememberLoaded, lowMemoryHint, digestNotice, lintHint, bashChecks, sessionStartListener } from "./lib/notices.mjs";
 export { moduleOn };
 
@@ -826,7 +827,7 @@ export function humanRequests(transcriptPath) {
     const text = o.type === "user" ? typedText(o.message?.content) : "";
     // isCompactSummary · isVisibleInTranscriptOnly: the summary Claude Code writes after compaction is a user record nobody typed
     if (o.type === "user" && !o.isMeta && !o.isCompactSummary && !o.isVisibleInTranscriptOnly && text.trim() && !REQ_SKIP.test(text) && o.uuid) {
-      out.push({ key: o.uuid, text, queued: false, idx, at: o.timestamp });
+      out.push({ key: o.uuid, text, queued: false, idx, at: o.timestamp, parent: o.parentUuid ?? null });
     } else if (o.attachment?.type === "queued_command" && o.attachment.origin?.kind === "human" && typeof o.attachment.prompt === "string" && o.attachment.prompt.trim()) {
       const key = o.attachment.source_uuid ?? o.uuid;
       if (key) out.push({ key, text: o.attachment.prompt, queued: true, idx, at: o.timestamp });
@@ -924,11 +925,12 @@ function ledgerTurn(dir, opts, reqs) {
     const mine = [];
     for (const r of fresh) {
       const text = oneLine(r.text, 300), at = r.at ?? now;
-      // The same text sent again within 10 minutes is one request: the client resubmits a prompt after a failed call
-      // (seen 2026-12-06: R171 and R172, same parent message, 21 s apart) · its key joins the first row so it stays known
-      const twin = rows.findLast((x) => x.session === (opts.session ?? null) && x.text === text && Math.abs(Date.parse(at) - Date.parse(x.at)) <= 600_000);
+      // A prompt resubmitted on the same parent message is one request: the client resends it after a failed call
+      // (seen 2026-12-06: R171 and R172, same parent, 21 s apart) · the same words typed later ("ทำต่อ" twice) hang off a
+      // different message and stay separate requests (reviewer 2026-12-07) · its key joins the first row so it stays known
+      const twin = r.parent ? rows.findLast((x) => x.parent === r.parent && x.text === text && Math.abs(Date.parse(at) - Date.parse(x.at)) <= 600_000) : null;
       if (twin) { twin.also = [...(twin.also ?? []), r.key]; continue; }
-      const row = { id: `R${++n}`, at, session: opts.session ?? null, text, status: "ตอบแล้ว", key: r.key, ...(r.queued ? { queued: true } : {}) };
+      const row = { id: `R${++n}`, at, session: opts.session ?? null, text, status: "ตอบแล้ว", key: r.key, ...(r.queued ? { queued: true } : {}), ...(r.parent ? { parent: r.parent } : {}) };
       rows.push(row);
       if (r.idx >= turnStart || (r.queued && lastSeen && Date.parse(at) > lastSeen)) mine.push(row);
     }
@@ -1687,11 +1689,13 @@ export function resumeAgeNotice(teamDir, root = dirname(teamDir), now = new Date
   // CONTEXT.md bloat: more than 20 decision rows or over 60 KB -> one line, never blocks
   const decisionRows = (text.replace(/\r\n/g, "\n").match(/(?:^|\n)## การตัดสินใจ(?!เก่า)[^\n]*((?:\n(?!## )[^\n]*)*)/)?.[1] ?? "").split("\n").filter((l) => l.startsWith("| 20")).length;
   const kb = Math.round(Buffer.byteLength(text) / 1024);
-  if (decisionRows > 20 || kb > 60) {
-    const cut = new Date(now.getTime() - 7 * 86400000).toLocaleDateString("sv-SE");
-    const pickup = `node ${join(HERE, "..", "skills", "handoff", "scripts", "pickup.mjs")}`;
-    out.push(`${where} is getting large (${decisionRows} decision rows · ${kb} KB) — run \`${pickup} decisions\` to move decisions beyond the newest 20 to HISTORY.md, and \`${pickup} old --before ${cut}\` to move old "รับงานต่อ" items to CONTEXT-archive.md (add --dry-run to preview)`);
-  }
+  // only a step that would move something is named, so a file big for other reasons does not nag every session (reviewer 2026-12-07)
+  const cut = new Date(now.getTime() - 7 * 86400000).toLocaleDateString("sv-SE");
+  const steps = [];
+  const cmd = `node ${join(HERE, "..", "skills", "handoff", "scripts", "pickup.mjs")}`;
+  if (decisionRows > 20) steps.push(`\`${cmd} decisions\` to move decisions beyond the newest 20 to HISTORY.md`);
+  if ((decisionRows > 20 || kb > 60) && oldMovable(file, cut)) steps.push(`\`${cmd} old --before ${cut}\` to move closed "รับงานต่อ" items older than a week to CONTEXT-archive.md`);
+  if (steps.length) out.push(`${where} is getting large (${decisionRows} decision rows · ${kb} KB) — run ${steps.join(", and ")} (add --dry-run to preview)`);
   return out.join("\n");
 }
 
@@ -3074,14 +3078,16 @@ ${rows}
       unlinkSync(join(gTeam, "CONTEXT.md"));
       return /1 item\(s\)/.test(t) && t.includes("เก่า:") && quiet === "" && resumeAgeNotice(gTeam, proj, now) === "";
     }],
-    ["resume_check: CONTEXT.md บวม (ตัดสินใจ > 20 แถว หรือ > 60 KB) เตือน 1 บรรทัดพร้อมคำสั่ง · ไม่เกินไม่เตือน", [], true, () => {
+    ["resume_check: CONTEXT.md บวม (ตัดสินใจ > 20 แถว หรือ > 60 KB) เตือน 1 บรรทัดพร้อมคำสั่งที่ย้ายได้จริง · ไม่เกิน หรือไม่มีอะไรให้ย้าย ไม่เตือน", [], true, () => {
       const now = new Date("2026-11-17T12:00"), row = (i) => `| 2026-11-${String(i % 28 + 1).padStart(2, "0")} | a | b | c |`;
       const mk = (n, extra = "") => `## การตัดสินใจ\n| วันที่ | เลือก | ไม่เลือก | เพราะ |\n|---|---|---|---|\n${Array.from({ length: n }, (_, i) => row(i)).join("\n")}\n${extra}\n## การตัดสินใจเก่า\n${row(1)}\n`;
       writeFileSync(join(gTeam, "CONTEXT.md"), mk(21)); const many = resumeAgeNotice(gTeam, proj, now);
       writeFileSync(join(gTeam, "CONTEXT.md"), mk(20)); const exact = resumeAgeNotice(gTeam, proj, now);
-      writeFileSync(join(gTeam, "CONTEXT.md"), mk(3, "x".repeat(61 * 1024))); const big = resumeAgeNotice(gTeam, proj, now);
+      writeFileSync(join(gTeam, "CONTEXT.md"), mk(3, "x".repeat(61 * 1024))); const stuck = resumeAgeNotice(gTeam, proj, now);
+      writeFileSync(join(gTeam, "CONTEXT.md"), `## รับงานต่อ\n- 2026-11-01 **งานเก่า (เสร็จ):** a\n\n${mk(3, "x".repeat(61 * 1024))}`); const big = resumeAgeNotice(gTeam, proj, now);
       unlinkSync(join(gTeam, "CONTEXT.md"));
-      return exact === "" && many.split("\n").length === 1 && many.includes("(21 decision rows") && many.includes("pickup.mjs decisions") && many.includes("old --before 2026-11-10") && big.includes("old --before 2026-11-10");
+      return exact === "" && many.split("\n").length === 1 && many.includes("(21 decision rows") && many.includes("pickup.mjs decisions") && !many.includes("old --before")
+        && stuck === "" && big.includes("old --before 2026-11-10") && !big.includes("pickup.mjs decisions");
     }],
     ["resume_check: ข้อ รอโควตา ที่เลยเวลารีเซ็ตถูกเตือน · ยังไม่ถึงเวลาไม่เตือน", [], true, () => {
       const ctx = "## รับงานต่อ\n- ชุด 3 build รอโควตา: รายสัปดาห์ รีเซ็ต 2026-11-22 03:00 · ตรวจจริง 2026-11-20\n- อื่น 2026-11-20\n";
@@ -3162,13 +3168,13 @@ ${rows}
       rmSync(d, { recursive: true, force: true });
       return /R1 "ทำข้อ 1" · R2 "เพิ่มข้อ 2/.test(b) && retry === "" && /R2/.test(bad) && ok === "" && rows.length === 2 && rows.every((r) => r.status === "เสร็จ") && md.includes("| id | เวลา | ข้อความ | สถานะ |");
     }],
-    ["request_ledger: a Stop from a git worktree records into the main checkout's ledger · another folder uses the session's last team folder · a resubmitted prompt within 10 minutes is one request", [], true, () => {
+    ["request_ledger: a Stop from a git worktree records into the main checkout's ledger · another folder uses the session's last team folder · a prompt resubmitted on the same parent is one request · the same words on another parent are a new one", [], true, () => {
       const d = join(tmpdir(), `sqt-req-test-wt-${process.pid}`), main = join(d, "main"), wt = join(d, "main-wt"), team = join(main, ".claude", "superuser");
       mkdirSync(team, { recursive: true }); mkdirSync(join(main, ".git", "worktrees", "wt"), { recursive: true }); mkdirSync(join(wt, "src"), { recursive: true }); mkdirSync(join(d, "elsewhere"), { recursive: true });
       writeFileSync(join(wt, ".git"), `gitdir: ${join(main, ".git", "worktrees", "wt")}\n`);
       const tr = join(d, "t.jsonl"), ob = (o) => JSON.stringify(o), pointers = join(d, "session-team.json");
-      const typed = (u, text, at) => ob({ type: "user", uuid: u, timestamp: at, message: { role: "user", content: text } });
-      writeFileSync(tr, [typed("u1", "ทำข้อ 1", "2026-12-06T16:30:54.000Z"), typed("u2", "ทำข้อ 1", "2026-12-06T16:31:15.000Z"), typed("u3", "ทำข้อ 1", "2026-12-06T17:00:00.000Z")].join("\n") + "\n");
+      const typed = (u, text, at, parent) => ob({ type: "user", uuid: u, parentUuid: parent, timestamp: at, message: { role: "user", content: text } });
+      writeFileSync(tr, [typed("u1", "ทำข้อ 1", "2026-12-06T16:30:54.000Z", "p0"), typed("u2", "ทำข้อ 1", "2026-12-06T16:31:15.000Z", "p0"), typed("u3", "ทำข้อ 1", "2026-12-06T16:35:00.000Z", "a7")].join("\n") + "\n");
       const viaWt = fallbackTeamDir({ cwd: join(wt, "src"), session_id: "s" }, pointers);
       ledgerStop({ cwd: join(wt, "src"), session_id: "s", transcript_path: tr, last_assistant_message: "ตอบ" }, viaWt);
       const rows = readFileSync(join(team, "requests.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
