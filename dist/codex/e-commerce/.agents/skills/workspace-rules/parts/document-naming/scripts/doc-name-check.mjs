@@ -9,7 +9,7 @@ import { existsSync, readFileSync, writeFileSync, renameSync, statSync } from "n
 import { basename, dirname, extname, join } from "node:path";
 
 // <project>-<type>[-<topic>]-v<M>.<m>[-draft|-review][-YYYY-MM-DD] · all lowercase · m = 0 and M >= 1 means approved (no status word) · anything else needs -draft or -review
-const EXPORT = /^([a-z0-9]+)-([a-z0-9]+)((?:-[a-z0-9]+)*)-v(\d+)\.(\d+)(?:-(draft|review))?(-\d{4}-\d{2}-\d{2})?$/;
+const EXPORT = /^([a-z0-9]+)-([a-z0-9]+)((?:-[a-z0-9]+)*)-v(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(draft|review))?(-\d{4}-\d{2}-\d{2})?$/; // no leading zeros: v01.0 and v1.00 do not pass
 const LEGACY_APPROVED = /-v(\d+)\.(\d+)-approved(-\d{4}-\d{2}-\d{2})?$/i; // old sent files such as v1.2-APPROVED
 const EXPORT_EXT = [".docx", ".pdf", ".pptx", ".xlsx"]; // export files per section 1 · md is checked another way
 // Names that a tool or the repo expects (a skill's SKILL.md · superuser team files · BUILD-PLAN.md · index.md of a docs site)
@@ -42,6 +42,7 @@ export function checkName(file) {
     const approved = Number(m[4]) >= 1 && Number(m[5]) === 0;
     const problems = [];
     if (date && !validDate(date)) problems.push(`the date ${date} does not exist`);
+    if (extname(file) !== ext) problems.push(`the extension is lowercase too (${ext})`);
     if (approved && m[6]) problems.push(`v${m[4]}.0 means approved, so it carries no status word · name the draft v${m[4]}.1-${m[6]} or v${Number(m[4]) - 1}.x`);
     if (!approved && !m[6]) problems.push(`v${m[4]}.${m[5]} is not approved yet, so it needs -draft or -review`);
     if (!problems.length) return { ok: true, status: approved ? "approved" : m[6] };

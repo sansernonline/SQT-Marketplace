@@ -2893,7 +2893,7 @@ ${rows}
       finally { process.stdout.write = w; if (keep == null) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = keep; }
       return /"ask"/.test(out) && /PII gate/.test(out);
     }],
-    ["ด่านชื่อไฟล์: ชื่อถูก 8 แบบผ่าน · ชื่อผิด 8 แบบถูกทัก · ไฟล์ที่มีอยู่และ _to_delete ไม่ตรวจ", [], true, () => {
+    ["ด่านชื่อไฟล์: ชื่อถูก 9 แบบผ่าน · ชื่อผิด 8 แบบถูกทัก · ไฟล์ที่มีอยู่และ _to_delete ไม่ตรวจ", [], true, () => {
       const W = (f) => fileNameGate("Write", { file_path: join(tmpdir(), "sqt-name-test", f) });
       const good = ["report-2026-10-28.md", "README.md", "acme-quote-v1.0.docx", "blip-test-cases-v1.3-draft.docx", "user_card.tsx", "newsletter.md", "renew-plan.md", "SKILL.md", "data.json"];
       const bad = ["my report.md", "รายงาน.md", "plan-final.md", "plan_new.docx", "logo 🎨.png", "NEW-spec.md", "final.md", "สรุป-2026.md"];
