@@ -16,6 +16,13 @@ The `simplify` part below is a skill about what the work contains. It is not Cla
 - If you truly cannot check, say plainly `ยังไม่ได้ตรวจ` and what is missing; never write `ผ่าน`.
 - A draft for a customer or outsider must not say "แก้แล้ว" or "เรียบร้อย" while the check is unfinished. Say only that the report was received and is being checked, and when you will report back: `จะแจ้งผลภายใน (เวลา)` (the user fills in the time; never invent one).
 
+**Every ask, every place**
+The owner gives several asks in one message, and doing one of them then reporting done makes them ask again (owner 2026-12-07: "สั่งชัดมานะ"). Example from the blip project: "ปรับชื่อ และ flow ตาม skill ใหม่" got the rename only, and "แท่งกราฟเป็นสี่เหลี่ยมมุมโค้ง" got the app's bars but not the same bars on the document cover.
+- Before starting, split the message into asks, one line each (what to change, on what). Words joined by "และ", a comma or new lines are usually separate asks; a line that only gives background belongs to the ask it explains.
+- Take each ask at its full meaning. When it reads both narrow and full ("ปรับ flow ตาม skill ใหม่": edit one label, or redraw the figure the new skill's way), do the full one and say your reading in one line before you start, because a narrow reading looks like skipping the ask.
+- Change every place the thing appears. Search code, images, documents and templates for it, change all of them, or name each place you left and why.
+- Before saying done, read the owner's message again and match each ask to its evidence (file · commit · page or image you opened). An ask with no evidence is `ทำอยู่`, never `เสร็จ`, and the closing `คำขอ:` line gives each ask its own status. The SuperUser hook splits a message the same way and names the parts `R5.1` `R5.2`.
+
 **Small verifiable steps**
 - Write the pieces first, each with a 1-line "ผ่านเมื่อ" criterion. One piece changes one thing and ends in a checkable state.
 - Check each piece before the next. If a piece fails, fix it now; do not skip ahead.
@@ -57,5 +64,6 @@ The `simplify` part below is a skill about what the work contains. It is not Cla
 
 ## Check before done
 - Raw result from the real thing seen this round, or `ยังไม่ได้ตรวจ` written.
+- Every ask in the owner's message matched to its evidence, in every place the thing appears; none left out of the `คำขอ:` line.
 - Every piece checked, none skipped.
 - Nothing irreversible done without approval; nothing guessed as fact.

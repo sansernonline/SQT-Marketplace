@@ -816,6 +816,46 @@ const oneLine = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n);
 const typedText = (c) => typeof c === "string" ? c
   : Array.isArray(c) && !c.some((b) => b?.type === "tool_result") ? c.filter((b) => b?.type === "text" && b.text).map((b) => b.text).join("\n") : "";
 
+// ── several asks in one message (owner 2026-12-07, blip project: "ลองปรับชื่อ และflow ในเอกสารใหม่ ตาม skill ใหม่" got the
+// rename only and was reported เสร็จ; "สั่งชัดมานะ") · the person's own words split at list lines, at a comma or semicolon with
+// a space beside it, and at และ / and with a space beside it · code spans, quotes, links and paths stay whole · "a,b" with no
+// space and "ราคาและค่าส่ง" stay one ask · fewer than 2 parts, more than 6, or over 400 typed characters (prose) → [] (one ask)
+const ASK_FILLER = /^(?:ครับ|ค่ะ|คะ|นะ(?:ครับ|คะ)?|จ้า|ด้วย(?:นะ)?|หน่อย|please|thanks?|thank you|ok)$/i;
+export function splitAsks(text) {
+  const own = outsidePaste(text).trim();
+  if (!own || own.length > 400) return [];
+  const kept = [];
+  // Brackets stay whole too: pasted status lines carry "(~4.1M/~20.6M, reset 12:40)"
+  const masked = own.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”|\([^()\n]*\)|\[[^\]\n]*\]|https?:\/\/\S+|[A-Za-z]:[\\/]\S*/g, (m) => `\u0000${kept.push(m) - 1}\u0000`);
+  // และ / and always split ("ปรับชื่อ และ flow" is two asks) · then commas: a piece whose comma bits mix lone English words
+  // with longer ones is a list of things inside one ask ("แก้ principle, playbook, skill ก่อนได้ไหม"), and all lone words is a
+  // list of commands ("commit , merge")
+  const word = (b) => /^[A-Za-z][\w.+#-]*$/.test(b);
+  const byComma = (l) => {
+    const bits = l.split(/\s*[,;，]\s+|\s+[,;，]\s*/).map((b) => b.trim()).filter(Boolean);
+    return bits.some(word) && !bits.every(word) ? [l] : bits;
+  };
+  const parts = masked.split(/\n+/)
+    .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)]|ข้อ\s*\d+\s*[.:)]?)\s+/, ""))
+    .flatMap((l) => l.split(/\s+และ\s*|\s*และ\s+|\s+and\s+/i))
+    .flatMap(byComma)
+    .map((p) => p.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)]).trim())
+    .filter((p) => (p.match(/[A-Za-zก-๙]/g) ?? []).length >= 2 && !ASK_FILLER.test(p));
+  return parts.length >= 2 && parts.length <= 6 ? parts : [];
+}
+const ledgerTop = (rows) => Math.max(0, ...rows.map((r) => parseInt(String(r.id).slice(1), 10) || 0));
+
+// UserPromptSubmit (lead): name the asks of a message with several, with the ids the Stop gate will want · rows null (no team
+// folder known) → numbered without ids
+export function asksNotice(text, rows) {
+  const asks = splitAsks(text);
+  if (!asks.length) return "";
+  const n = rows ? ledgerTop(rows) + 1 : 0;
+  const label = (k) => (n ? `R${n}.${k}` : `${k}.`);
+  const list = asks.map((a, k) => `${label(k + 1)} "${oneLine(a, 60)}"`).join(" · ");
+  return `Asks (SuperUser): this message holds ${asks.length} asks · ${list} · do every one: take each at its full meaning (the reading that does more, said in one line before you start), change every place the thing appears (code · images · documents), and before the final answer read the message again and match each ask to its evidence (ground-rules "Every ask, every place")${n ? ` · the \`คำขอ:\` line names every ask: \`คำขอ: R${n}.1 เสร็จ · R${n}.2 ทำอยู่\` (ids are set when the turn ends; if another message is recorded first they shift, and the Stop message names the real ones), and a part that only gives background takes the status of the ask it explains` : ""}`;
+}
+
 // Human requests of the transcript in order: { key, text, queued, idx }
 export function humanRequests(transcriptPath) {
   const out = [];
@@ -873,10 +913,21 @@ export function parseRequestLine(text) {
   for (const seg of m[1].split(/[·;|]/)) {
     const words = [...seg.matchAll(REQ_WORD_RE())].map((w) => ({ s: REQ_STATUS[w[0].toLowerCase()], at: w.index }));
     if (!words.length) continue;
-    for (const x of seg.matchAll(/(?<![A-Za-z])R(\d+)(?:\s*[-–]\s*R?(\d+))?/gi)) {
-      const a = Number(x[1]), b = Math.min(Number(x[2] ?? x[1]), a + 50);
+    // An ask of a split message is R5.1 · a range of asks is R5.1-R5.3 or R5.1-3 · a range that crosses messages
+    // (R5.1-R7 · R5.1-R6.2) names only its two ends, since the asks between them are not known here
+    for (const x of seg.matchAll(/(?<![A-Za-z])R(\d+)(?:\.(\d+))?(?:\s*[-–]\s*(R)?(\d+)(?:\.(\d+))?)?/gi)) {
       const s = (words.find((w) => w.at > x.index) ?? words.at(-1)).s;
+      const [, main, sub, endR, endMain, endSub] = x;
+      if (sub) {
+        const sameRow = endMain && (endSub ? endMain === main : !endR);
+        const last = endSub ?? endMain;
+        if (sameRow) for (let k = Number(sub); k <= Math.min(Number(last), Number(sub) + 20); k++) given[`R${main}.${k}`] = s;
+        else { given[`R${main}.${sub}`] = s; if (endMain) given[`R${endMain}${endSub ? `.${endSub}` : ""}`] = s; }
+        continue;
+      }
+      const a = Number(main), b = Math.min(Number(endMain ?? main), a + 50);
       for (let i = a; i <= b; i++) given[`R${i}`] = s;
+      if (endSub) given[`R${endMain}.${endSub}`] = s;
     }
   }
   return given;
@@ -913,11 +964,12 @@ export function requestLedger(dir, opts) {
 function ledgerTurn(dir, opts, reqs) {
   {
     const rows = ledgerRead(dir);
-    const known = new Set(rows.flatMap((r) => [r.key, ...(r.also ?? [])]));
+    // The asks of one message share its key as `<key>#<k>`
+    const known = new Set(rows.flatMap((r) => [String(r.key).replace(/#\d+$/, ""), ...(r.also ?? [])]));
     const fresh = reqs.filter((r) => !known.has(r.key));
     // This turn starts at the last typed (not queued) request; unseen older ones are history → recorded as answered
     const turnStart = Math.max(-1, ...reqs.filter((r) => !r.queued).map((r) => r.idx));
-    let n = Math.max(0, ...rows.map((r) => Number(String(r.id).slice(1)) || 0));
+    let n = ledgerTop(rows);
     const now = new Date(opts.now ?? Date.now()).toISOString();
     // A queued request newer than this session's last recorded row was missed by a skipped Stop (lock busy · hook not run)
     // and may never have been answered → it joins this turn's gate instead of being filed as history
@@ -928,23 +980,31 @@ function ledgerTurn(dir, opts, reqs) {
       // A prompt resubmitted on the same parent message is one request: the client resends it after a failed call
       // (seen 2026-12-06: R171 and R172, same parent, 21 s apart) · the same words typed later ("ทำต่อ" twice) hang off a
       // different message and stay separate requests (reviewer 2026-12-07) · its key joins the first row so it stays known
-      const twin = r.parent ? rows.findLast((x) => x.parent === r.parent && x.text === text && Math.abs(Date.parse(at) - Date.parse(x.at)) <= 600_000) : null;
+      // A message with several asks becomes one row per ask (R5.1 · R5.2) so none can hide behind one status
+      const asks = splitAsks(r.text);
+      const twinText = asks.length ? oneLine(asks[0], 300) : text;
+      const twin = r.parent ? rows.findLast((x) => x.parent === r.parent && x.text === twinText && Math.abs(Date.parse(at) - Date.parse(x.at)) <= 600_000) : null;
       if (twin) { twin.also = [...(twin.also ?? []), r.key]; continue; }
-      const row = { id: `R${++n}`, at, session: opts.session ?? null, text, status: "ตอบแล้ว", key: r.key, ...(r.queued ? { queued: true } : {}), ...(r.parent ? { parent: r.parent } : {}) };
-      rows.push(row);
-      if (r.idx >= turnStart || (r.queued && lastSeen && Date.parse(at) > lastSeen)) mine.push(row);
+      const base = { at, session: opts.session ?? null, status: "ตอบแล้ว", ...(r.queued ? { queued: true } : {}), ...(r.parent ? { parent: r.parent } : {}) };
+      const id = ++n;
+      const made = asks.length
+        ? asks.map((a, k) => ({ id: `R${id}.${k + 1}`, ...base, text: oneLine(a, 300), key: `${r.key}#${k + 1}`, ask: true }))
+        : [{ id: `R${id}`, ...base, text, key: r.key }];
+      rows.push(...made);
+      if (r.idx >= turnStart || (r.queued && lastSeen && Date.parse(at) > lastSeen)) mine.push(...made);
     }
     // Only this session's `ทำอยู่` rows gate later turns · ติด · รออนุมัติ · ค้างอยู่ are parked (shown at SessionStart and in requests.md) so a request waiting days does not demand a line in every answer, and another session's work never gates this one
     const older = rows.filter((r) => !mine.includes(r) && r.status === "ทำอยู่" && r.session === (opts.session ?? null));
     const need = [...older, ...mine];
-    const gate = mine.some((r) => r.queued) || older.length > 0;
+    const gate = mine.some((r) => r.queued || r.ask) || older.length > 0;
     const given = parseRequestLine(opts.lastText);
     const missing = gate ? need.filter((r) => !given[r.id]) : [];
     if (missing.length && !opts.active) {
       for (const r of mine) r.status = "ทำอยู่";   // keep this turn's requests visible as open until the line passes
       ledgerWrite(dir, rows);
       const list = missing.map((r) => `${r.id} "${oneLine(r.text, 60)}"`).join(" · ");
-      return `Request ledger (SuperUser): the final answer must hold one line starting \`คำขอ:\` (English answer: \`Requests:\`) that names each request with a status word (เสร็จ · ทำอยู่ · ติด · รออนุมัติ · ค้างอยู่ / done · doing · blocked · awaiting approval · pending), e.g. \`คำขอ: ${missing[0].id} เสร็จ\` · missing: ${list} · turn it off in .claude/superuser/config.json {"modules": {"request_ledger": false}}`;
+      const asksNote = missing.some((r) => r.ask) ? ` · one message held several asks, so each ask has its own id: give every one a status, and เสร็จ only to an ask whose evidence you can point to (file · commit · page or image you opened); an ask not done yet is ทำอยู่, and a part that only gives background takes the status of the ask it explains (ground-rules "Every ask, every place")` : "";
+      return `Request ledger (SuperUser): the final answer must hold one line starting \`คำขอ:\` (English answer: \`Requests:\`) that names each request with a status word (เสร็จ · ทำอยู่ · ติด · รออนุมัติ · ค้างอยู่ / done · doing · blocked · awaiting approval · pending), e.g. \`คำขอ: ${missing[0].id} เสร็จ\` · missing: ${list}${asksNote} · turn it off in .claude/superuser/config.json {"modules": {"request_ledger": false}}`;
     }
     for (const r of rows) if (given[r.id]) r.status = given[r.id];
     if (missing.length) for (const r of mine) if (!given[r.id]) r.status = "ทำอยู่";   // retry after a block: stay open, never block twice
@@ -2091,6 +2151,7 @@ function eventExtras(input, event, teamDir, root) {
       if (!promptLanguage(text) && input.transcript_path) try { source = languageSource(humanRequests(input.transcript_path)) ?? text; } catch { /* unreadable transcript → this prompt only */ }
       parts.push(languageNote(source));
     }
+    if (moduleOn(teamDir, "request_ledger")) try { parts.push(asksNotice(text, teamDir ? ledgerRead(teamDir) : null)); } catch { /* unreadable ledger → no note */ }
     const r = promptRules(input, teamDir, root, HERE);
     parts.push(...r.warn);
     if (r.flags.length) setFlags(input.session_id, r.flags);   // แจ้งตอนเครื่องมือแรกหลังข้อความนี้ (ข้อ 43)
@@ -3167,6 +3228,42 @@ ${rows}
       const md = readFileSync(join(d, "requests.md"), "utf8");
       rmSync(d, { recursive: true, force: true });
       return /R1 "ทำข้อ 1" · R2 "เพิ่มข้อ 2/.test(b) && retry === "" && /R2/.test(bad) && ok === "" && rows.length === 2 && rows.every((r) => r.status === "เสร็จ") && md.includes("| id | เวลา | ข้อความ | สถานะ |");
+    }],
+    ["request_ledger: one message with several asks becomes R1.1 R1.2 · R1 alone or a missing ask blocks · each ask named passes · the next message is R2", [], true, () => {
+      const d = join(tmpdir(), `sqt-req-test-asks-${process.pid}`); mkdirSync(d, { recursive: true });
+      const tr = join(d, "t.jsonl"), ob = (o) => JSON.stringify(o);
+      const typed = (u, text) => ob({ type: "user", uuid: u, message: { role: "user", content: text } });
+      writeFileSync(tr, typed("u1", "ลองปรับชื่อ และflow ในเอกสารใหม่ ตาม skill ใหม่") + "\n");
+      const whole = requestLedger(d, { transcript: tr, session: "s", lastText: "คำขอ: R1 เสร็จ" });
+      const half = requestLedger(d, { transcript: tr, session: "s", lastText: "คำขอ: R1.1 เสร็จ" });
+      const ok = requestLedger(d, { transcript: tr, session: "s", lastText: "คำขอ: R1.1 เสร็จ · R1.2 ทำอยู่" });
+      writeFileSync(tr, [typed("u1", "ลองปรับชื่อ และflow ในเอกสารใหม่ ตาม skill ใหม่"), typed("u2", "ทำต่อ")].join("\n") + "\n");
+      const next = requestLedger(d, { transcript: tr, session: "s", lastText: "คำขอ: R1.2 เสร็จ · R2 เสร็จ" });
+      const rows = readFileSync(join(d, "requests.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+      rmSync(d, { recursive: true, force: true });
+      return /missing: R1\.1 "ลองปรับชื่อ" · R1\.2 "flow ในเอกสารใหม่ ตาม skill ใหม่".*several asks/.test(whole) && /missing: R1\.2 /.test(half) && !/R1\.1 "/.test(half)
+        && ok === "" && next === "" && rows.map((r) => `${r.id}:${r.status}`).join(" ") === "R1.1:เสร็จ R1.2:เสร็จ R2:เสร็จ" && rows[0].key === "u1#1" && rows[1].ask === true;
+    }],
+    ["splitAsks: list lines, comma or และ with a space split asks · a,b without space, ราคาและค่าส่ง, code spans, paths, pasted text, long prose and single asks stay whole · asksNotice names the ids the Stop gate wants · parseRequestLine reads R5.1-R5.3 and R5.1-2", [], true, () => {
+      const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      const given = parseRequestLine("คำขอ: R5.1-R5.3 เสร็จ · R6 ทำอยู่ · R7.1-2 done · R1-R2 ติด");
+      return eq(splitAsks("แก้ชื่อไฟล์, แก้ปกเอกสาร, แก้ flow image"), ["แก้ชื่อไฟล์", "แก้ปกเอกสาร", "แก้ flow image"])
+        && eq(splitAsks("commit , merge"), ["commit", "merge"])
+        && eq(splitAsks("1. แก้ชื่อ\n2. แก้ปก\nครับ"), ["แก้ชื่อ", "แก้ปก"])
+        && eq(splitAsks("rename `a, b.docx` and fix the cover"), ["rename `a, b.docx`", "fix the cover"])
+        && eq(splitAsks("มีงานค้าง หรืองาน improve plugin,skill,principle,playbook ไหนอีกไหม ลองตรวจดู"), [])
+        && eq(splitAsks("หาข้อมูลราคาและค่าธรรมเนียม"), []) && eq(splitAsks("ปรับแท่งกราฟ เป็นสี่เหลี่ยมมุมโค้งได้ไหม"), [])
+        && eq(splitAsks("open the android emulator"), []) && eq(splitAsks("1,2"), []) && eq(splitAsks("ok"), [])
+        && eq(splitAsks("ดูไฟล์ C:/a, b/c.txt ให้หน่อย"), []) && eq(splitAsks(`<pasted_content id="p">a, b, c</pasted_content> ดูให้หน่อย`), [])
+        && eq(splitAsks("แก้ " + "ก".repeat(400) + ", แก้ปก"), [])
+        && eq(splitAsks("ก่อน reset ทำการแก้ principle, playbook, skill ก่อนได้ไหม"), []) && eq(splitAsks("5h 25% (~4.1M/~20.6M, reset 12:40) · week 4% ทำไมน้อย"), [])
+        && eq(splitAsks("ปรับชื่อ และ flow"), ["ปรับชื่อ", "flow"]) && eq(splitAsks("แก้ปก และ README"), ["แก้ปก", "README"])
+        && eq(splitAsks("ปรับ principle, playbook และ skill"), ["ปรับ principle, playbook", "skill"])
+        && eq(parseRequestLine("คำขอ: R5.1-R7 เสร็จ · R8.1-R9.2 ทำอยู่ · R10.1-10.2 ติด"), { "R5.1": "เสร็จ", R7: "เสร็จ", "R8.1": "ทำอยู่", "R9.2": "ทำอยู่", "R10.1": "ติด", "R10.2": "ติด" })
+        && /R9\.1 "แก้ชื่อไฟล์" · R9\.2 "แก้ปกเอกสาร".*คำขอ: R9\.1 เสร็จ/.test(asksNotice("แก้ชื่อไฟล์, แก้ปกเอกสาร", [{ id: "R7" }, { id: "R8.2" }]))
+        && /1\. "แก้ชื่อไฟล์"/.test(asksNotice("แก้ชื่อไฟล์, แก้ปกเอกสาร", null)) && !/R\d/.test(asksNotice("แก้ชื่อไฟล์, แก้ปกเอกสาร", null))
+        && asksNotice("ทำต่อ", []) === ""
+        && eq(given, { "R5.1": "เสร็จ", "R5.2": "เสร็จ", "R5.3": "เสร็จ", R6: "ทำอยู่", "R7.1": "เสร็จ", "R7.2": "เสร็จ", R1: "ติด", R2: "ติด" });
     }],
     ["request_ledger: a Stop from a git worktree records into the main checkout's ledger · another folder uses the session's last team folder · a prompt resubmitted on the same parent is one request · the same words on another parent are a new one", [], true, () => {
       const d = join(tmpdir(), `sqt-req-test-wt-${process.pid}`), main = join(d, "main"), wt = join(d, "main-wt"), team = join(main, ".claude", "superuser");

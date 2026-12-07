@@ -32,6 +32,7 @@
 
 ## Check before done
 - Every "done" word in the report has a raw result from this round behind it
+- A message with several asks has one evidence line per ask, in every place the thing appears (`ground-rules` "Every ask, every place"); an ask without one is not done
 - Anything not seen is labelled `ยังไม่ได้ตรวจ`, with what is missing
 - No hedge word survives in the final report
 
