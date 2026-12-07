@@ -829,10 +829,17 @@ export function splitAsks(text) {
   const masked = own.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”|\([^()\n]*\)|\[[^\]\n]*\]|https?:\/\/\S+|[A-Za-z]:[\\/]\S*/g, (m) => `\u0000${kept.push(m) - 1}\u0000`);
   // และ / and always split ("ปรับชื่อ และ flow" is two asks) · then commas: a piece whose comma bits mix lone English words
   // with longer ones is a list of things inside one ask ("แก้ principle, playbook, skill ก่อนได้ไหม"), and all lone words is a
-  // list of commands ("commit , merge")
+  // list of commands ("commit , merge") · in a Thai line a comma between two English words is a list of names, not a new ask
+  // ("เช่น mockup, qa เขียนให้ชัด"), unless what follows up to the next comma is a whole English clause ("แก้ README, update docs");
+  // English lines keep splitting there ("fix the login, update the docs")
   const word = (b) => /^[A-Za-z][\w.+#-]*$/.test(b);
+  const listComma = (m, w, sp, at, all) => {
+    const next = all.slice(at + m.length).split(/[,;，]/)[0].replace(/(?:\s*(?:ให้|ด้วย|หน่อย|นะ|ครับ|ค่ะ|คะ|จ้า))+\s*$/, "").trim();
+    return /[ก-๙]/.test(next) || !/\s/.test(next) ? `${w}${sp}\u0001` : m;
+  };
   const byComma = (l) => {
-    const bits = l.split(/\s*[,;，]\s+|\s+[,;，]\s*/).map((b) => b.trim()).filter(Boolean);
+    const held = /[ก-๙]/.test(l) ? l.replace(/([A-Za-z][\w.+#-]*)(\s*),(?=\s*[A-Za-z])/g, listComma) : l;
+    const bits = held.split(/\s*[,;，]\s+|\s+[,;，]\s*/).map((b) => b.replace(/\u0001/g, ",").trim()).filter(Boolean);
     return bits.some(word) && !bits.every(word) ? [l] : bits;
   };
   const parts = masked.split(/\n+/)
@@ -3259,6 +3266,11 @@ ${rows}
         && eq(splitAsks("ก่อน reset ทำการแก้ principle, playbook, skill ก่อนได้ไหม"), []) && eq(splitAsks("5h 25% (~4.1M/~20.6M, reset 12:40) · week 4% ทำไมน้อย"), [])
         && eq(splitAsks("ปรับชื่อ และ flow"), ["ปรับชื่อ", "flow"]) && eq(splitAsks("แก้ปก และ README"), ["แก้ปก", "README"])
         && eq(splitAsks("ปรับ principle, playbook และ skill"), ["ปรับ principle, playbook", "skill"])
+        && eq(splitAsks("ตกลงโครงสร้าง folder ต้องมี s ไหม เช่นน mockup, qa etc เขียนให้ชัดได้ไหม โครงสร้าง projject"), [])
+        && eq(splitAsks("แก้ login, logout ให้ใช้ได้"), []) && eq(splitAsks("แก้ README, เพิ่ม test"), ["แก้ README", "เพิ่ม test"])
+        && eq(splitAsks("fix the login, update the docs"), ["fix the login", "update the docs"])
+        && eq(splitAsks("แก้ README, update docs"), ["แก้ README", "update docs"]) && eq(splitAsks("แก้ README, fix bug ด้วย"), ["แก้ README", "fix bug ด้วย"])
+        && eq(splitAsks("ก่อน reset ทำการแก้ principle, playbook, skill ก่อนได้ไหม"), []) && eq(splitAsks("แก้ login , logout ให้หน่อย"), [])
         && eq(parseRequestLine("คำขอ: R5.1-R7 เสร็จ · R8.1-R9.2 ทำอยู่ · R10.1-10.2 ติด"), { "R5.1": "เสร็จ", R7: "เสร็จ", "R8.1": "ทำอยู่", "R9.2": "ทำอยู่", "R10.1": "ติด", "R10.2": "ติด" })
         && /R9\.1 "แก้ชื่อไฟล์" · R9\.2 "แก้ปกเอกสาร".*คำขอ: R9\.1 เสร็จ/.test(asksNotice("แก้ชื่อไฟล์, แก้ปกเอกสาร", [{ id: "R7" }, { id: "R8.2" }]))
         && /1\. "แก้ชื่อไฟล์"/.test(asksNotice("แก้ชื่อไฟล์, แก้ปกเอกสาร", null)) && !/R\d/.test(asksNotice("แก้ชื่อไฟล์, แก้ปกเอกสาร", null))
