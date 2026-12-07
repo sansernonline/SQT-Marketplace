@@ -1563,7 +1563,7 @@ export function confirmPendingAsk(input, now = Date.now()) {
 }
 
 // ── ด่านชื่อไฟล์ใหม่ (PreToolUse Write · โมดูล name_gate ค่าเริ่มปิด · ถาม ไม่ปฏิเสธ) ──
-// กฎประจำตัว: ชื่อไฟล์ใหม่ไม่มีเว้นวรรค ไทย อีโมจิ หรือคำว่า final · new · ไม่ตรวจตัวพิมพ์ใหญ่ เพราะ README.md SKILL.md และชื่อเอกสารส่งลูกค้าตาม document-naming (ACME-QUOTE-v1.2-APPROVED.docx) ใช้ตัวใหญ่ได้
+// กฎประจำตัว: ชื่อไฟล์ใหม่ไม่มีเว้นวรรค ไทย อีโมจิ หรือคำว่า final · new · ไม่ตรวจตัวพิมพ์ใหญ่ เพราะ README.md SKILL.md ใช้ตัวใหญ่ได้ · ชื่อเอกสารส่งลูกค้าตาม document-naming เป็นตัวเล็กทั้งหมด (acme-quote-v1.0.docx) และ doc-name-check.mjs ตรวจเอง
 // ไม่ตรวจไฟล์ที่มีอยู่แล้ว (เขียนทับ ไม่ได้ตั้งชื่อใหม่) และไฟล์ใน _to_delete/ test fixture node_modules .git
 const NAME_SKIP = /(^|[\\/])(_to_delete|tests?|fixtures?|__tests__|node_modules|\.git)[\\/]/i;
 export function fileNameGate(name, inp = {}) {
@@ -2895,7 +2895,7 @@ ${rows}
     }],
     ["ด่านชื่อไฟล์: ชื่อถูก 8 แบบผ่าน · ชื่อผิด 8 แบบถูกทัก · ไฟล์ที่มีอยู่และ _to_delete ไม่ตรวจ", [], true, () => {
       const W = (f) => fileNameGate("Write", { file_path: join(tmpdir(), "sqt-name-test", f) });
-      const good = ["report-2026-10-28.md", "README.md", "ACME-QUOTE-v1.2-APPROVED.docx", "user_card.tsx", "newsletter.md", "renew-plan.md", "SKILL.md", "data.json"];
+      const good = ["report-2026-10-28.md", "README.md", "acme-quote-v1.0.docx", "blip-test-cases-v1.3-draft.docx", "user_card.tsx", "newsletter.md", "renew-plan.md", "SKILL.md", "data.json"];
       const bad = ["my report.md", "รายงาน.md", "plan-final.md", "plan_new.docx", "logo 🎨.png", "NEW-spec.md", "final.md", "สรุป-2026.md"];
       return good.every((f) => !W(f)) && bad.every((f) => W(f)) && !fileNameGate("Write", { file_path: join(tmpdir(), "_to_delete", "a final.md") }) && !fileNameGate("Edit", { file_path: "x final.md" }) && !fileNameGate("Write", { file_path: HERE + "/superuser-hook.mjs" });
     }],

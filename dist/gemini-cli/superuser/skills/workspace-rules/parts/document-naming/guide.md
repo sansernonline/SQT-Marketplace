@@ -46,14 +46,17 @@
 ## 2 · File name format
 
 ```
-<project code>-<type>-<topic>-v<M.m>-<status>.docx
+<project>-<type>[-<topic>]-v<M>.<m>[-draft|-review][-YYYY-MM-DD].<ext>
 ```
+
+Everything is lowercase, only `[a-z0-9-.]`. The status word appears only on a version that is not approved yet (section 4).
 
 | Document type | Format | Example |
 |---|---|---|
-| Exported file | `<project>-<type>-v<M.m>-<status>.docx` | `ACME-QUOTE-v1.2-APPROVED.docx` |
-| Several topics | Add the topic after the type | `ACME-REPORT-sales-v0.3-DRAFT.docx` |
-| Version actually sent to the client | Add the date at the very end, in International Organization for Standardization (ISO) 8601 format | `ACME-QUOTE-v1.2-APPROVED-2026-09-25.docx` |
+| Approved file | `<project>-<type>-v<M>.0.<ext>`, no status word | `acme-quote-v1.0.docx` |
+| Draft or in review | Add `-draft` or `-review` after the version | `blip-test-cases-v1.3-draft.docx` |
+| Several topics | Add the topic after the type | `acme-report-sales-v0.3-draft.docx` |
+| Version actually sent to the client | Add the date at the very end, in International Organization for Standardization (ISO) 8601 format | `acme-quote-v2.0-2026-09-25.docx` |
 | Markdown document | `<type>-<topic>.md`, lowercase, hyphens | `docs/guide-onboarding.md` |
 | Meeting notes (exception: date first) | `YYYY-MM-DD-<topic>.md` | `docs/meetings/2026-09-25-kickoff.md` |
 
@@ -72,39 +75,45 @@
 | Folders | lowercase, hyphens | `docs/figures/src/` · `docs/meetings/` | Google and Microsoft put file and folder names in lowercase. Linux treats `Docs` and `docs` as two folders while Windows and macOS treat them as one, so mixed case breaks links when the files move |
 | Working files: markdown · images · scripts | lowercase, hyphens | `guide-onboarding.md` · `srs-cover.png` | Same reason · the NARA file-naming post also starts from lowercase |
 | Files a tool looks for by name | the exact name the tool expects, usually all capitals | `README.md` · `CHANGELOG.md` · `CONTRIBUTING.md` · `SECURITY.md` · `LICENSE` · `AGENTS.md` · `CLAUDE.md` · `.github/ISSUE_TEMPLATE/` · a skill's `SKILL.md` · team files (`CONTEXT.md` · `BUILD-PLAN.md`) · a docs site's `index.md` (lowercase); the full list `doc-name-check.mjs` accepts is `MD_KNOWN` at its top | GitHub finds these by their exact names, and capitals sort them first so people find them (Keep a Changelog) |
-| Exported deliverables | codes in capitals (project · type · status), topic in lowercase, the `v` lowercase | `ACME-REPORT-sales-v0.3-DRAFT.docx` | House rule, not a standard: capitals mark the codes and set a sent file apart from working files. ISO 19650 examples also write their codes in capitals, but the summaries opened state no case rule |
+| Exported deliverables | lowercase, hyphens, same as working files | `acme-report-sales-v0.3-draft.docx` | The St Andrews digital standards and the Purdue College of Liberal Arts (CLA) file-naming guide both say all lowercase separated by hyphens (opened 2026-12-07). The owner asked on 2026-12-07 "why is the case still not the same everywhere", so the earlier capitals house rule is dropped. ISO 19650 examples write codes in capitals, but the summaries opened state no case rule |
 
-- Never keep two names that differ only by case (`Report.md` and `report.md`): Windows and macOS see one file, while git on Linux sees two. To change only the case, rename through a temporary name (`git mv report.md tmp.md` then `git mv tmp.md REPORT.md`); `doc-name-check.mjs --plan <file> --apply` already does this.
+- Never keep two names that differ only by case (`Report.md` and `report.md`): Windows and macOS see one file, while git on Linux sees two. To change only the case, rename through a temporary name (`git mv Report.md tmp.md` then `git mv tmp.md report.md`); `doc-name-check.mjs --plan <file> --apply` already does this.
 - The project's root folder name belongs to the owner and is left as it is; the code folder inside it follows `workspace-setup` (lowercase, hyphens).
 
-**Check with the script:** `node <this skill's folder>/scripts/doc-name-check.mjs docs/*` → it lists wrong names with a proposed name. To rename many files, add `--plan _to_delete/renames.json` to get a plan without touching files, check or edit the plan, then run `--plan _to_delete/renames.json --apply`. The script does not rename `APPROVED` files, does not overwrite existing files, and does not put received files (`ref/`) in the plan.
+**Check with the script:** `node <this skill's folder>/scripts/doc-name-check.mjs docs/*` → it lists wrong names with a proposed name. To rename many files, add `--plan _to_delete/renames.json` to get a plan without touching files, check or edit the plan, then run `--plan _to_delete/renames.json --apply`. The script does not rename approved files (an old name with the word `APPROVED`, or a new one with a whole-number version such as `v1.0`), does not overwrite existing files, and does not put received files (`ref/`) in the plan.
 
 ---
 
 ## 3 · Versions
 
-| Which number goes up | When |
-|---|---|
-| **major** (1.x → 2.0) | Scope changes · document structure changes · needs a new sign-off |
-| **minor** (1.1 → 1.2) | Content added or edited, still the same topic |
-| No number change | Typo fixes, layout, but you **must still log it in the revision history** |
+The numbering follows the SharePoint major/minor model (Microsoft Support, "How versioning works in lists and libraries", opened 2026-12-07).
 
-- The first version shown to anyone is `v0.1`, and the first version someone signs is `v1.0`.
+| Version | Means | Example |
+|---|---|---|
+| `v0.1` `v0.2` … | Drafts before the first approval | `blip-test-cases-v0.2-draft.docx` |
+| `v1.0` | First approved version | `acme-quote-v1.0.docx` |
+| `v1.1` `v1.2` … | Drafts of an edit made after approval | `acme-quote-v1.1-draft.docx` |
+| `v2.0` | Approved again after the edit | `acme-quote-v2.0.docx` |
+
+- A version whose minor number is 0 and major is 1 or more (`v1.0` · `v2.0`) is approved. Any other version is not approved yet.
+- Raise the major number only when the version is approved. Raise the minor number for every draft after that.
 - **Version numbers only move forward.** Never go back to an old number.
+- Typo fixes, layout and content edits are still logged in the revision history.
 - A file that a system keeps history for has no version number in its name. To refer to a version, use a tag, commit, or version history.
 
 ---
 
-## 4 · Status is a different thing from version
+## 4 · Status is shown by the version
 
-| Status | Means | Who may edit |
+| Version | Status word in the name | Who may edit |
 |---|---|---|
-| `DRAFT` | Still being written | The author |
-| `REVIEW` | Sent for review, awaiting comments | The author, following the comments received |
-| `APPROVED` | Signed off | **No edits.** Raise a new version as DRAFT |
+| `v0.x` or `v<M>.<m>` with `m` 1 or more | `-draft` while being written | The author |
+| Same | `-review` when sent for comments | The author, following the comments received |
+| `v<M>.0` with `M` 1 or more | **None.** The whole-number version already means approved | **No edits.** Raise a new draft `v<M>.1` |
 
-> **Once `APPROVED`, never edit the original file**, even for a typo.
+> **Once approved, never edit the original file**, even for a typo. Issue the draft `x.1` instead.
 > If you can, the version the client holds and the one we hold will differ, even though the file names match letter for letter.
+> A name like `v1.0-draft` is wrong: nobody can tell whether it is approved. Names from before this rule, such as `acme-quote-v1.2-APPROVED.docx`, were already sent: keep them as they are, or issue `v2.0` as a new approved file. The script never renames them.
 
 ---
 
@@ -136,7 +145,7 @@ Every exported document must have this table on its first page, or on page 2 rig
 | Files mid-conversion | `_to_delete/` (see `superuser:workspace-rules`) |
 | Figures and images a document uses | `docs/figures/<document>-<what>.png`, lowercase English with hyphens (`srs-cover.png` · `srs-flow-login.png`), so a name says which document it belongs to and what it shows. The HTML or script that rebuilds a figure lives in `docs/figures/src/`, with how to run it at the top of each file. `doc-name-check.mjs` checks exported documents only and prints `skip` for images, so check figure names against this row yourself |
 | Folder index | `docs/README.md` holds a table of each file and what it is, with what to read first (DockXI `docs/README.md`, 2026-12-06) |
-| Sending by chat or email | Always send a file with the version and status in the name. Never send `เอกสาร.docx` |
+| Sending by chat or email | Always send a file with the version in the name, and `-draft` or `-review` when it is not approved. Never send `เอกสาร.docx` |
 
 ---
 
@@ -149,4 +158,5 @@ Every exported document must have this table on its first page, or on page 2 rig
 - [git-config `core.ignoreCase`](https://git-scm.com/docs/git-config) — set to true on file systems that ignore case
 - [NARA Records Express: best practices for file naming](https://records-express.blogs.archives.gov/2017/08/22/best-practices-for-file-naming) — no spaces, starts from lowercase
 - [Stanford Libraries](https://guides.library.stanford.edu/c.php?g=1186700) · [Harvard Medical School](https://datamanagement.hms.harvard.edu/collect/file-naming-conventions) · [UK Data Service](https://ukdataservice.ac.uk/learning-hub/data-producer-support/managing-data-during-the-project/file-and-workflow-management/structuringfoldersanddirectories/) · [Smithsonian Libraries](https://library.si.edu/research/best-practices-filenaming-organizing-and-working-data) · [NC State Archives](https://archives.ncdcr.gov/government/digital-records/digital-preservation-and-access/file-naming) — no spaces, be consistent, no case rule
+- [St Andrews digital standards, filenames](https://st-andrews.ac.uk/digital-standards/file-standards/filenames) and [Purdue CLA naming conventions](https://www.cla.purdue.edu/resources/digital-media/knowledge-base/best-practices/naming-conventions.html), both opened 2026-12-07 — all lowercase, separated by hyphens. [Microsoft Support, How versioning works in lists and libraries](https://support.microsoft.com/en-US/SharePoint/lists/documents-and-library/how-versioning-works-in-lists-and-libraries), opened 2026-12-07 — drafts 1.1 1.2 1.3, published as 2.0
 - [Symetri: ISO 19650 file naming update](https://www.symetri.co.uk/insights/blog/iso-19650-file-naming-update) — codes written in capitals in its examples; the National Annex itself was not opened
