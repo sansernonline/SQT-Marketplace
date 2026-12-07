@@ -2,21 +2,24 @@
 // Check document file names against ../SKILL.md sections 2–4 and propose the right name · exit 1 on a wrong name
 //   node doc-name-check.mjs <file...>                          check
 //   node doc-name-check.mjs <file...> --plan renames.json      write a rename plan [{from,to}] (to = the new name, same folder) without touching files (edit the plan before acting)
-//   node doc-name-check.mjs --plan renames.json --apply        rename per the plan · never touches approved files (old `-APPROVED` names and integer versions such as v1.0) · never overwrites an existing file
+//   node doc-name-check.mjs --plan renames.json --apply        rename per the plan · never touches approved files (old `-APPROVED` names and any v1 or later version such as v1.0 or v1.3) · never overwrites an existing file
 //   node doc-name-check.mjs --self-test
 // Cannot check: a person's name in the file name · the language of the content · received files keep their original name (do not put files in ref/ into the plan)
 import { existsSync, readFileSync, writeFileSync, renameSync, statSync } from "node:fs";
 import { basename, dirname, extname, join } from "node:path";
 
-// <project>-<type>[-<topic>]-v<M>.<m>[-draft|-review][-YYYY-MM-DD] · all lowercase · m = 0 and M >= 1 means approved (no status word) · anything else needs -draft or -review
+// <project>-<type>[-<topic>]-v<M>.<m>[-draft|-review][-YYYY-MM-DD] · all lowercase · M >= 1 means approved (no status word, owner 2026-12-07) · v0.x needs -draft or -review
 const EXPORT = /^([a-z0-9]+)-([a-z0-9]+)((?:-[a-z0-9]+)*)-v(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(draft|review))?(-\d{4}-\d{2}-\d{2})?$/; // no leading zeros: v01.0 and v1.00 do not pass
-const LEGACY_APPROVED = /-v(\d+)\.(\d+)-approved(-\d{4}-\d{2}-\d{2})?$/i; // old sent files such as v1.2-APPROVED
+const V0_APPROVED = /-v0\.(\d+)-approved(-\d{4}-\d{2}-\d{2})?$/i; // v0.x is a draft number, it cannot be approved
 const EXPORT_EXT = [".docx", ".pdf", ".pptx", ".xlsx"]; // export files per section 1 · md is checked another way
 // Names that a tool or the repo expects (a skill's SKILL.md · superuser team files · BUILD-PLAN.md · index.md of a docs site)
 const MD_KNOWN = ["README", "CHANGELOG", "LICENSE", "CONTRIBUTING", "SECURITY", "CODE_OF_CONDUCT", "THIRD-PARTY-NOTICES", "AGENTS", "CLAUDE", "GEMINI", "KIMI",
   "SKILL", "BUILD-PLAN", "CONTEXT", "TEAM", "TASK", "HISTORY", "IMPROVEMENTS", "index"];
 const STATUSES = ["draft", "review", "approved"];
 const DROP = /^(final\d*|new|copy|latest|edit(ed)?)$/i; // words that SKILL.md section 7 says do not tell the version
+
+// m = an EXPORT match with M >= 1 and a status word
+const approvedWithWord = (m) => `v${m[4]}.${m[5]} means approved (every version from v1.0 on), so it carries no status word · drop the word if it was approved, or give it a draft number v0.<n>-${m[6]} if it never was`;
 
 const validDate = (s) => { const d = new Date(`${s}T00:00:00Z`); return !isNaN(d) && d.toISOString().startsWith(s); };
 
@@ -35,25 +38,26 @@ export function checkName(file) {
   if (!EXPORT_EXT.includes(ext)) return { ok: true, skipped: true };
   const m = stem.match(EXPORT);
   const date = m?.[7]?.slice(1);
-  const legacy = stem.match(LEGACY_APPROVED);
-  if (legacy && (Number(legacy[2]) > 0 || Number(legacy[1]) === 0))
-    return { ok: false, problems: ["an old name: approved file with a decimal version and the word approved · it was already sent, so keep it as it is or issue v2.0 as a new approved file"], suggest: null };
+  if (V0_APPROVED.test(stem))
+    return { ok: false, problems: ["v0.x is a draft number, so it cannot carry the word approved · approved versions start at v1.0 · a person sets the number"], suggest: null };
   if (m) {
-    const approved = Number(m[4]) >= 1 && Number(m[5]) === 0;
+    const approved = Number(m[4]) >= 1;
     const problems = [];
     if (date && !validDate(date)) problems.push(`the date ${date} does not exist`);
     if (extname(file) !== ext) problems.push(`the extension is lowercase too (${ext})`);
-    if (approved && m[6]) problems.push(`v${m[4]}.0 means approved, so it carries no status word · name the draft v${m[4]}.1-${m[6]} or v${Number(m[4]) - 1}.x`);
+    if (approved && m[6]) problems.push(approvedWithWord(m));
     if (!approved && !m[6]) problems.push(`v${m[4]}.${m[5]} is not approved yet, so it needs -draft or -review`);
     if (!problems.length) return { ok: true, status: approved ? "approved" : m[6] };
     return { ok: false, problems, suggest: suggest(stem, ext) };
   }
-  const problems = ["must be <project>-<type>[-<topic>]-v<M.m>[-draft|-review][-YYYY-MM-DD] in lowercase, for example acme-quote-v1.0.docx (approved) or acme-quote-v1.1-draft.docx"];
+  const problems = ["must be <project>-<type>[-<topic>]-v<M.m>[-draft|-review][-YYYY-MM-DD] in lowercase, for example acme-quote-v1.0.docx (approved) or acme-quote-v0.2-draft.docx"];
+  const lower = stem.toLowerCase().match(EXPORT); // right shape but wrong case, such as BLIP-TEST-cases-v1.3-DRAFT
+  if (lower && Number(lower[4]) >= 1 && lower[6]) problems.push(approvedWithWord(lower));
   return { ok: false, problems, suggest: suggest(stem, ext) };
 }
 
-// Guess the right name from the existing pieces · everything lowercase · no version → v0.1-draft · a decimal version with no status → -draft · approved + integer version → drop the word
-// Never guess approval: v1.0 with a draft/review word, or v1.0 with no word at all → null, a person decides · old v1.2-approved → null · Thai text or too few pieces → null
+// Guess the right name from the existing pieces · everything lowercase · no version → v0.1-draft · v0.x with no status → -draft · v1 or later with the word approved → drop the word
+// Never guess approval: v1 or later with a draft/review word, or with no word in a name that is wrong in other ways → null, a person decides · v0.x-approved → null · Thai text or too few pieces → null
 export function suggest(stem, ext) {
   let date = "", version = null, status = "";
   let rest = stem
@@ -71,10 +75,10 @@ export function suggest(stem, ext) {
   if (!version) tail = ["v0.1", status === "review" ? "review" : "draft"];
   else {
     const [M, m] = version, v = `v${M}.${m}`;
-    if (M >= 1 && m === 0) {
-      if (status === "approved" || (!status && EXPORT.test(stem.toLowerCase()))) tail = [v]; // v1.0 = approved already: drop the word, or only fix the case
-      else return null; // draft/review with v1.0, or no word in a name that is wrong in other ways: a person sets the number
-    } else if (status === "approved") return null; // old approved decimal name
+    if (M >= 1) {
+      if (status === "approved" || (!status && EXPORT.test(stem.toLowerCase()))) tail = [v]; // v1 or later = approved already: drop the word, or only fix the case
+      else return null; // draft/review with v1 or later, or no word in a name that is wrong in other ways: a person sets the number
+    } else if (status === "approved") return null; // v0.x cannot be approved
     else tail = [v, status || "draft"];
   }
   return [...parts, ...tail, ...(date ? [date] : [])].join("-") + ext;
@@ -82,12 +86,12 @@ export function suggest(stem, ext) {
 
 const sameFile = (a, b) => { const x = statSync(a, { bigint: true }), y = statSync(b, { bigint: true }); return x.ino === y.ino && x.dev === y.dev; };
 
-// approved = the old word approved, or an integer version (v1.0 · v2.0) with no draft/review word
-const isApproved = (name) => /(^|[-_ ])APPROVED([-_ .]|$)/i.test(name) || /(^|[-_ ])v[1-9]\d*\.0(?!\d)(?![-_ ]?(draft|review))/i.test(name);
+// approved = the old word approved, or any v1 or later version (v1.0 · v1.3 · v2.0) with no draft/review word
+const isApproved = (name) => /(^|[-_ ])APPROVED([-_ .]|$)/i.test(name) || /(^|[-_ ])v[1-9]\d*\.\d+(?!\d)(?![-_ ]?(draft|review))/i.test(name);
 
 export function applyPlan(plan) {
   return plan.map(({ from, to }) => {
-    if (isApproved(basename(from))) return `skip ${from}: an approved file must not be edited · make a new draft version (x.1) instead`;
+    if (isApproved(basename(from))) return `skip ${from}: an approved file must not be edited · revise the working file and export the next number once the change is approved`;
     if (!existsSync(from)) return `skip ${from}: file not found`;
     const target = join(dirname(from), basename(to));
     if (from === target) return null;
@@ -121,7 +125,7 @@ function main(argv) {
     const r = checkName(f);
     if (r.ok) { console.log(`${r.skipped ? "skip" : "pass"}  ${f}`); continue; }
     bad++;
-    console.log(`FAIL  ${f}\n      ${r.problems.join(" · ")}\n      suggest: ${r.suggest ?? "(name it yourself: put the project code and type in English)"}`);
+    console.log(`FAIL  ${f}\n      ${r.problems.join(" · ")}\n      suggest: ${r.suggest ?? (/means approved|cannot carry the word approved/.test(r.problems.join(" ")) ? "(a person decides whether it was approved, then names it)" : "(name it yourself: put the project code and type in English)")}`);
     if (r.suggest && r.suggest !== basename(f)) plan.push({ from: f, to: r.suggest }); // to = the new name only, the file stays in its folder
   }
   if (planFile) {

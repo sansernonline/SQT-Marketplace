@@ -49,12 +49,12 @@
 <project>-<type>[-<topic>]-v<M>.<m>[-draft|-review][-YYYY-MM-DD].<ext>
 ```
 
-Everything is lowercase, only `[a-z0-9-.]`. The status word appears only on a version that is not approved yet (section 4).
+Everything is lowercase, only `[a-z0-9-.]`. The status word appears only on `v0.x`, the drafts before the first approval (section 4). From `v1.0` on, a name never carries `-draft` or `-review` (owner 2026-12-07: "ถ้า v1 ขึ้นไปไม่ให้มี draft").
 
 | Document type | Format | Example |
 |---|---|---|
-| Approved file | `<project>-<type>-v<M>.0.<ext>`, no status word | `acme-quote-v1.0.docx` |
-| Draft or in review | Add `-draft` or `-review` after the version | `blip-test-cases-v1.3-draft.docx` |
+| Approved file | `<project>-<type>-v<M>.<m>.<ext>` with `M` 1 or more, no status word | `acme-quote-v1.0.docx` · `acme-quote-v1.1.docx` |
+| Draft or in review (before the first approval) | `v0.x` plus `-draft` or `-review` | `blip-test-cases-v0.3-draft.docx` |
 | Several topics | Add the topic after the type | `acme-report-sales-v0.3-draft.docx` |
 | Version actually sent to the client | Add the date at the very end, in International Organization for Standardization (ISO) 8601 format | `acme-quote-v2.0-2026-09-25.docx` |
 | Markdown document | `<type>-<topic>.md`, lowercase, hyphens | `docs/guide-onboarding.md` |
@@ -80,23 +80,23 @@ Everything is lowercase, only `[a-z0-9-.]`. The status word appears only on a ve
 - Never keep two names that differ only by case (`Report.md` and `report.md`): Windows and macOS see one file, while git on Linux sees two. To change only the case, rename through a temporary name (`git mv Report.md tmp.md` then `git mv tmp.md report.md`); `doc-name-check.mjs --plan <file> --apply` already does this.
 - The project's root folder name belongs to the owner and is left as it is; the code folder inside it follows `workspace-setup` (lowercase, hyphens).
 
-**Check with the script:** `node <this skill's folder>/scripts/doc-name-check.mjs docs/*` → it lists wrong names with a proposed name. To rename many files, add `--plan _to_delete/renames.json` to get a plan without touching files, check or edit the plan, then run `--plan _to_delete/renames.json --apply`. The script does not rename approved files (an old name with the word `APPROVED`, or a new one with a whole-number version such as `v1.0`), does not overwrite existing files, and does not put received files (`ref/`) in the plan.
+**Check with the script:** `node <this skill's folder>/scripts/doc-name-check.mjs docs/*` → it lists wrong names with a proposed name. To rename many files, add `--plan _to_delete/renames.json` to get a plan without touching files, check or edit the plan, then run `--plan _to_delete/renames.json --apply`. The script does not rename approved files (an old name with the word `APPROVED`, or a new one with any version from `v1.0` on, such as `v1.0` or `v1.3`), does not overwrite existing files, and does not put received files (`ref/`) in the plan.
 
 ---
 
 ## 3 · Versions
 
-The numbering follows the SharePoint major/minor model (Microsoft Support, "How versioning works in lists and libraries", opened 2026-12-07).
+Drafts before the first approval take `0.x`, as in the SharePoint major/minor model (Microsoft Support, "How versioning works in lists and libraries", opened 2026-12-07). From `1.0` on, every number is an approved issue, so the owner can tell approval from the number alone (owner 2026-12-07).
 
 | Version | Means | Example |
 |---|---|---|
 | `v0.1` `v0.2` … | Drafts before the first approval | `blip-test-cases-v0.2-draft.docx` |
 | `v1.0` | First approved version | `acme-quote-v1.0.docx` |
-| `v1.1` `v1.2` … | Drafts of an edit made after approval | `acme-quote-v1.1-draft.docx` |
-| `v2.0` | Approved again after the edit | `acme-quote-v2.0.docx` |
+| `v1.1` `v1.2` … | Approved small revisions (wording · typo · a detail that does not change what was agreed) | `acme-quote-v1.1.docx` |
+| `v2.0` | Approved large revision (scope · price · dates · terms, anything the reader must agree to again) | `acme-quote-v2.0.docx` |
 
-- A version whose minor number is 0 and major is 1 or more (`v1.0` · `v2.0`) is approved. Any other version is not approved yet.
-- Raise the major number only when the version is approved. Raise the minor number for every draft after that.
+- Every version from `v1.0` on is approved. Only `v0.x` is not approved yet.
+- A revision gets its new number only when it is approved. While it is being written or reviewed, it lives in the working file (the source the document is rendered from, or a shared document with its own history), which has no version in its name (last bullet below). Reviewers comment on that working file; export a numbered file once the revision is approved.
 - **Version numbers only move forward.** Never go back to an old number.
 - Typo fixes, layout and content edits are still logged in the revision history.
 - A file that a system keeps history for has no version number in its name. To refer to a version, use a tag, commit, or version history.
@@ -107,13 +107,13 @@ The numbering follows the SharePoint major/minor model (Microsoft Support, "How 
 
 | Version | Status word in the name | Who may edit |
 |---|---|---|
-| `v0.x` or `v<M>.<m>` with `m` 1 or more | `-draft` while being written | The author |
-| Same | `-review` when sent for comments | The author, following the comments received |
-| `v<M>.0` with `M` 1 or more | **None.** The whole-number version already means approved | **No edits.** Raise a new draft `v<M>.1` |
+| `v0.x` | `-draft` while being written | The author |
+| `v0.x` | `-review` when sent for comments | The author, following the comments received |
+| `v<M>.<m>` with `M` 1 or more | **None.** A version from `v1.0` on already means approved | **No edits.** Revise the working file, then export `v<M>.<m+1>` (small) or `v<M+1>.0` (large) once the change is approved |
 
-> **Once approved, never edit the original file**, even for a typo. Issue the draft `x.1` instead.
+> **Once approved, never edit the exported file**, even for a typo. Fix the working file and issue the next number when the fix is approved.
 > If you can, the version the client holds and the one we hold will differ, even though the file names match letter for letter.
-> A name like `v1.0-draft` is wrong: nobody can tell whether it is approved. Names from before this rule, such as `acme-quote-v1.2-APPROVED.docx`, were already sent: keep them as they are, or issue `v2.0` as a new approved file. The script never renames them.
+> Names like `v1.0-draft` or `v1.3-draft` are wrong: a number from `v1.0` on says approved while the word says draft. Names from before this rule, such as `BLIP-TEST-cases-v1.3-DRAFT.docx` or `acme-quote-v1.2-APPROVED.docx`, were already sent: keep them as they are and use the right form from the next issue. The script flags them but never puts them in a rename plan.
 
 ---
 
