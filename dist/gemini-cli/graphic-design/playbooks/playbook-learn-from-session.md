@@ -19,7 +19,7 @@ Labels kept in Thai because the validator matches them: `ใคร:` = who · `�
    - **A method that worked, or a skill that says something wrong:** fix the paragraph in SKILL.md (`learn-loop/session-lessons-to-skills` if present).
    - **A playbook assembled on the spot and reused 2 or more times:** propose it as a permanent playbook per [`playbook-template`](playbook-template.md).
    - **Fixing an agent or playbook:** fix the matching paragraph · a playbook must still pass `validate-marketplace.mjs`.
-   - **A user rule:** 1 line in `~/.claude/superuser-style.md`, which works from every project.
+   - **A user rule:** 1 `preference` page in AMEM via `learn-loop/owner-style-capture`, which works from every project and machine · `~/.claude/superuser-style.md` is the local copy rebuilt from it.
    - **Cut:** delete lines a checker already catches, or that duplicate another file.
    - **A new skill or agent:** only for rows the user has `รับ` (accepted) and that cannot be fixed by changing the existing one · a new agent needs a reason about context, tools, or model, otherwise make it a skill.
 3. **Drop one-off events.** Once is not yet a lesson · ใคร: หัวหน้าทีม

@@ -54,7 +54,7 @@ Every finding gets a ชนิดพลาด, and the kind decides where the fi
 | playbook ใหม่ | a hand-built playbook used 2+ times |
 | skill ใหม่ | know-how needed 2+ times that no skill covers or can hold |
 | agent ใหม่ | a role needs its own fresh context, tools or model — otherwise a skill is cheaper |
-| กฎผู้ใช้ | how this user likes to work in every project → 1 line in `~/.claude/superuser-style.md` |
+| กฎผู้ใช้ | how this user likes to work in every project → 1 `preference` page in AMEM via `learn-loop/owner-style-capture` (`~/.claude/superuser-style.md` is the local copy rebuilt from it) |
 | ตัด | a line in a file you touch is already enforced by a check, or repeats a line in another file — propose deleting it. Ask "would removing it cause a mistake?" — no → cut |
 
 ## Output — `.claude/superuser/learn/<YYYY-MM-DD>-<task-slug>.md`

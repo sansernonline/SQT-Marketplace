@@ -13,7 +13,7 @@ This table is shared by `learn-loop/session-lessons-to-skills` · `learn-loop/re
 |---|---|---|
 | A big task ended · the user asked to gather lessons · a skill led the agent wrong | `learn-loop/session-lessons-to-skills` (this one) | A proposal to fix a skill or agent |
 | The user corrected the same thing a 2nd time · a review warned about the same thing again | [`learn-loop/repeated-mistakes-to-checks`](../repeated-mistakes-to-checks/guide.md) | A checker (type · lint · test · hook) |
-| The user's taste or preference, not a mistake | [`learn-loop/owner-style-capture`](../owner-style-capture/guide.md) | `~/.claude/superuser-style.md` |
+| The user's taste or preference, not a mistake | [`learn-loop/owner-style-capture`](../owner-style-capture/guide.md) | A `preference` page in AMEM (`~/.claude/superuser-style.md` is the local copy) |
 
 ## Steps
 
