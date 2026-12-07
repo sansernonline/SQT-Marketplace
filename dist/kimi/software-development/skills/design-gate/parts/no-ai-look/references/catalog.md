@@ -57,7 +57,7 @@ The "Rule" column is the name in `scripts/slop_scan.py` (empty = checked by the 
 | Switching to Space Grotesk on every job instead | The new default | A reason from the project | | UN · SK |
 | Giant italic serif | A shortcut to "editorial" | A typeface by the product's personality | `italic-serif-display` | IM (1 source) |
 | A small badge above the heading ("Introducing" · "New") | Adds a line that says nothing and looks clickable | Put that word in the heading, or cut it | `eyebrow-badge` | IM (1 source) |
-| An icon in a rounded tile above a card heading | The AI feature-card pattern | An icon beside the heading, or remove the tile | `icon-tile` | IM (1 source) · not for diagram frames, see `guide.md` line 14 (approved look) |
+| An icon in a rounded tile above a card heading | The AI feature-card pattern | An icon beside the heading, or remove the tile | `icon-tile` | IM (1 source) · in diagram frames a tile beside the heading is the approved look (`guide.md` line 14); a tile above the heading still counts |
 | Numbers 01/02/03 with no sequence | Clutter that says nothing | Use when there are real steps | `numbered-labels` | IM (1 source) |
 | A long display-size heading eating the first screen | No room left to explain | Shorter or smaller | | IM (1 source) |
 | Heading and body at close sizes | Cannot be scanned | Clear difference in size, weight, spacing | | IM (1 source) |

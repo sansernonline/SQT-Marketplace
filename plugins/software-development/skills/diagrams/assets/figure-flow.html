@@ -53,7 +53,7 @@
 
   /* ── โครงหน้า: ผู้ใช้ → ช่องทาง → ระบบ → ภายนอก ── */
   .stage{position:relative;display:grid;grid-template-columns:270px 340px 1fr 370px;
-         gap:104px;align-items:center;margin-top:48px}
+         gap:136px;align-items:center;margin-top:48px}
   .col{display:flex;flex-direction:column;gap:32px}
 
   /* กลุ่มเส้นทึบ 1px พื้นเข้มขึ้น 1 ขั้น ไม่มีเงา — ป้ายชื่อนั่งบนขอบ */
@@ -107,7 +107,7 @@
   /* ── กล่องเครื่องที่รัน (เทา) ครอบกล่อง .focus (สีหลัก) ── */
   .host{position:relative;border:1.5px solid var(--line-strong);border-radius:24px;
         background:var(--surface);padding:40px 24px 24px;box-shadow:var(--shadow-2)}
-  .tab{position:absolute;top:-15px;left:22px;display:inline-flex;align-items:center;gap:8px;
+  .tab{position:absolute;top:-15px;left:24px;display:inline-flex;align-items:center;gap:8px;
        font-size:14px;font-weight:700;border-radius:10px;padding:4px 14px;white-space:nowrap}
   .host > .tab{background:var(--paper);border:1.5px solid var(--line-strong);color:var(--body)}
   .tab svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -116,10 +116,11 @@
   .focus > .tab{background:var(--accent);color:var(--on-accent);border:0}
 
   /* ชั้นในระบบ: ชื่อ | หน้าที่ */
-  .layer{display:grid;grid-template-columns:210px 1fr;gap:20px;align-items:center;
+  .layer{display:grid;grid-template-columns:168px 1fr;gap:16px;align-items:center;
          border:1px solid var(--line);border-radius:12px;padding:12px 18px;background:var(--card)}
   .layer .lname{font-size:16px;font-weight:700;color:var(--ink)}
   .layer .ldesc{font-size:13.5px;color:var(--muted);line-height:1.5}
+  .nw{white-space:nowrap}
   .layer.guard{background:var(--accent-tint);border-color:var(--accent-line)}   /* ชั้นที่ต้องเน้น ใช้ไม่เกิน 2 ชั้น */
 
   /* ── เส้นและลำดับ ───────────────────────── */
@@ -256,6 +257,17 @@
 </div>
 
 <script>
+/* ข้อความไทยไม่มีช่องว่างระหว่างคำ เบราว์เซอร์จึงตัดกลางคำได้ (แอ|ดมิน): ห่อทุกคำที่คั่นด้วยช่องว่างไว้ใน nowrap
+   ให้ตัดบรรทัดได้เฉพาะที่ช่องว่าง และให้ "·" ติดกับวลีถัดไป บรรทัดจึงไม่จบด้วย "·" (ข้ามกล่องที่มีแท็กข้างใน) */
+document.querySelectorAll(".card .desc, .layer .ldesc").forEach(el => {
+  if (el.children.length) return;
+  const words = el.textContent.trim().replaceAll(" · ", " ·\u00a0").split(" ");
+  el.replaceChildren(...words.flatMap((w, i) => {
+    const s = document.createElement("span"); s.className = "nw"; s.textContent = w;
+    return i ? [" ", s] : [s];
+  }));
+});
+
 /* ⑥ สายเชื่อม — แก้เฉพาะรายการนี้
    from/to  = id ต้นทาง/ปลายทาง · fs/ts = ด้านที่ออก-เข้า (l r t b) · fp/tp = ตำแหน่งบนขอบ 0..1
    step     = เลขลำดับ (วงกลมสีหลักที่ต้นเส้น) · label = อะไรไหลผ่าน

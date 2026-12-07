@@ -121,6 +121,8 @@ def self_test():
         ("label-beside", LABEL_PAGE % (H, 70, 92), 0),
         ("label-on-own-line", LABEL_PAGE % (H, 70, 110), 0),
         ("label-on-box-border", LABEL_PAGE % (H, 170, 60), 1),
+        ("label-6px-from-border", LABEL_PAGE % (H, 134, 92), 1),
+        ("label-10px-from-border", LABEL_PAGE % (H, 130, 92), 0),
         ("label-on-two-lines", LABEL_PAGE % (H + V, 70, 110), 1),
         ("label-on-arrowhead", LABEL_PAGE % (H.replace("L 200 120", "L 180 120"), 140, 110), 1)]
     with tempfile.TemporaryDirectory() as tmp:

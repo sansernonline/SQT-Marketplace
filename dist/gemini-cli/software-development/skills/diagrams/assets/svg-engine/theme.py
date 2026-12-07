@@ -20,7 +20,7 @@ INK    = "#333B4A"        # ตัวอักษรหัวเรื่อง
 BODY   = "#414957"        # ตัวอักษรทั่วไป
 MUTED  = "#7D8492"        # คำอธิบาย
 FAINT  = "#A9AEB9"        # หมายเหตุ
-LINE   = "#E4E7EE"        # เส้นเชื่อม เส้นขอบ
+LINE   = "#CBD2DC"        # เส้นเชื่อม เส้นขอบ (ขอบขั้นต่ำตาม design-system.md "Frames and depth")
 PAPER  = "#FFFFFF"
 
 FONT   = "'Noto Sans Thai','IBM Plex Sans Thai',Tahoma,'Segoe UI',sans-serif"
