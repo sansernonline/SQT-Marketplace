@@ -1,5 +1,9 @@
 # Changelog — superuser
 
+## 4.17.23 — 2026-12-07
+
+- learn-loop owner-style-capture: ความชอบของเจ้าของเก็บเป็นหน้า `preference` ใน AnyMemory (AMEM) ด้วย `memory_save` · `~/.claude/superuser-style.md` เป็นสำเนาในเครื่อง · บทเรียนที่ใช้ได้กับทุกคนยังไป skill หรือตัวตรวจ (AMEM ADR-0005) · ขั้น 7 รัน `amem-skill style` สร้างสำเนาจาก AMEM · session-lessons-to-skills, learning-reviewer, playbook-learn-from-session, superuser `learning-loop.md`, design-references (`search-steps.md` · `content-to-theme.md`), handoff `team-memory.md`, `ADAPT.md` และคู่ตัวอย่างใน owner-style-capture ชี้ไปหน้า `preference` ใน AMEM ด้วย (ผู้ตรวจรอบ 1–3)
+
 ## 4.17.22 — 2026-12-07
 
 - request_ledger: ตัวแยกคำสั่งไม่แยกตรงจุลภาคที่อยู่ระหว่างคำอังกฤษ 2 คำในประโยคไทยแล้ว เพราะเป็นรายชื่อของ ไม่ใช่คำสั่งใหม่ (ข้อความ "เช่น mockup, qa เขียนให้ชัด" เคยถูกแยกเป็น 2 คำสั่งผิดที่) · ยกเว้นหลังจุลภาคเป็นประโยคอังกฤษเต็ม เช่น "แก้ README, update docs" ยังแยกเป็น 2 คำสั่ง (ผู้ตรวจรอบ 1) · ข้อความภาษาอังกฤษยังแยกที่จุลภาคเหมือนเดิม · ลองกับข้อความจริง 240 ข้อความ ข้อความที่ถูกแยกลดจาก 23 เหลือ 19 ทั้ง 4 ข้อความที่หายไปเป็นรายชื่อคำอังกฤษ

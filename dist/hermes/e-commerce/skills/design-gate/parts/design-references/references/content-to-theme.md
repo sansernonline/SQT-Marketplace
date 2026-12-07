@@ -94,7 +94,7 @@ Rules:
 - **The newer line wins.** When a ต้องการ line and a ไม่เอา line (or two lines in one field) conflict, follow the one with the later date and strike the older one through (`~~"…" 2026-11-20~~`) instead of deleting it, so a change of mind stays visible and the old words are not picked up again.
 - **คำค้นต้นแบบ is updated** when a search set found the references the owner picked, so the next job starts from terms that worked.
 - **Keep it short so it is read in full.** The profile above the choice log keeps one line per field (16 lines at most): when a field grows, merge or shorten its line rather than add another. When the project's บันทึกการเลือก passes 20 lines, merge traits repeated 2 or more times into one ต้องการ or ไม่เอา line in the owner's words, then delete the merged log lines (same rule as the global log, `design-references` guide "Remember the owner's taste" item 6).
-- What would hold for any project goes to the owner's global style in `~/.claude/superuser-style.md`, not here (`design-references` guide, "Remember the owner's taste").
+- What would hold for any project goes to the owner's global style (a `preference` page in AMEM, copied to `~/.claude/superuser-style.md`), not here (`design-references` guide, "Remember the owner's taste").
 
 ## 3 · Mood by content (every kind of work)
 

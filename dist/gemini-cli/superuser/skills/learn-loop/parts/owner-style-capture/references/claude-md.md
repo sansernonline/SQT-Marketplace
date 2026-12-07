@@ -13,7 +13,7 @@ Use when you write, audit or trim a `CLAUDE.md`, or decide whether a lesson belo
 | A multi-step procedure | A skill | Loads only when called |
 | A rule that allows no exception | A hook or a permission rule | `CLAUDE.md` is context, not enforced configuration; extra emphasis does not fix a line Claude keeps missing |
 | A correction Claude learns by itself | Auto memory (`MEMORY.md` plus topic files) | Claude writes it; machine-local; not shared across machines |
-| The owner's working style for the `superuser` plugin | `~/.claude/superuser-style.md` through [`guide.md`](../guide.md) | Kept apart from `CLAUDE.md` so the plugin can be shared |
+| The owner's working style for the `superuser` plugin | AMEM `preference` pages, copied to `~/.claude/superuser-style.md`, through [`guide.md`](../guide.md) | Kept apart from `CLAUDE.md` so the plugin can be shared |
 
 Add a line to `CLAUDE.md` when Claude makes the same mistake a second time, a review catches something Claude should have known, you type the same correction as last session, or a new teammate would need the same context.
 

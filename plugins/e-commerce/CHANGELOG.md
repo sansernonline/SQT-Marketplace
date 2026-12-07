@@ -1,5 +1,9 @@
 # CHANGELOG — e-commerce
 
+## 2.4.11 — 2026-12-07
+
+- superuser playbook `playbook-learn-from-session.md` และ references `learning-loop.md` (sync จาก superuser 4.17.23): กฎผู้ใช้บันทึกเป็นหน้า `preference` ใน AMEM ผ่าน `learn-loop/owner-style-capture` · `~/.claude/superuser-style.md` เป็นสำเนาในเครื่อง
+
 ## 2.4.10 — 2026-12-07
 
 - superuser references `team-files.md` (sync จาก superuser 4.17.19): แถว `HISTORY.md` บอกคำสั่ง `pickup.mjs decisions` ที่ย้ายการตัดสินใจเกิน 20 แถว
