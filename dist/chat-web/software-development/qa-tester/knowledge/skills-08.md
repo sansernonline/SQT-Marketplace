@@ -35,7 +35,7 @@ These steps apply to design work. Only reading or extracting an Office file (`of
 - Colours come from the brand that exists (logo file, `doc-theme`), written back as the document's theme, never a new palette without a source.
 - Word treats Thai as a complex script, so the Thai font and the Latin font are set as a pair on every run, with the same spacing and heading levels on every page.
 - Content is fixed in the source Markdown and the file is rebuilt. Never hand-edit the exported .docx or PDF, because the next rebuild silently drops the edit.
-- A cover shows the project through its logo shapes or a real screenshot of a real mockup, not through colour alone. Never draw a fake app screen, even when asked; until a real mockup exists, use the logo shapes.
+- A cover shows the project through the objects a user really sees while using it (owner 2026-12-07), a real screenshot of a real mockup, or its logo shapes, in that order, not through colour alone. Never draw a fake app screen, even when asked; until a real mockup exists, use the logo shapes.
 - Installing fonts and writing outside the project folder (such as the shared `cover-registry.md`) wait for the user's go-ahead on your plan, even when the request already says to do it, because both change things beyond this document. Say in the plan that you are waiting. Fonts install only through the cover engine with `COVER_INSTALL_FONTS=1`.
 
 
@@ -441,19 +441,19 @@ Round 2 (the user said much more should change, and to learn from other people's
 
 > **Gate before starting (every time):** read the owner's theme → search live for references → 3 truly different styles → check `design-gate/no-ai-look` before sending. Follow the "ด่านก่อนลงมือ" (gate before starting) section of `design-gate/design-references` (plugin `superuser`) even when a brand exists (the brand controls color and fonts; the search is for the structure of this piece). Close the work with a `ด่านก่อนลงมือ:` line.
 
-> **The one rule:** the cover must say which project it belongs to at a glance, without reading the name. Do it with the logo's shapes or the app's real screen, not with color alone.
+> **The one rule:** the cover must say which project it belongs to at a glance, without reading the name. Do it with the objects a user really sees while using the product, the app's real screen, or the logo's shapes, in that order; never with color alone.
 
 This file covers the **cover page** only. The whole document body (color set, Thai fonts, tables, headers and footers) lives in [`../SKILL.md`](branded-document-design.md). The cover uses the same `anchor_picture()` from `brandkit.py`.
 
-## When to use (software document sets: logo shape or real mockup cover)
+## When to use (software document sets: real-use object, real screen or logo shape cover)
 
 - A project's document set (BRD, the business requirements document · SRS, the software requirements specification · FSD, the functional specification · ARCH, architecture · PLAN, the project plan · TESTPLAN, the test plan) will go to a client or executives, and the current cover looks like another project's.
 - The user says "ปกไม่สะดุดตา" · "อยากได้ปกที่ไม่ซ้ำ" · "ปกทุกโปรเจกต์หน้าตาเหมือนกัน" (the cover does not strike · I want a cover that is not repeated · every project's cover looks the same).
-- Do not use when: the project has no logo or mockup yet → make the logo first (`graphic-design:design-by-type`), then come back. A single report from markdown that needs no identity → `markdown-report-docx.md`.
+- Do not use when: the project has no real-use object, no mockup and no logo yet → make the logo first (`graphic-design:design-by-type`), then come back. A single report from markdown that needs no identity → `markdown-report-docx.md`.
 
 ## Default path
 
-The default path is logo shapes. The fallbacks are the real screen, or a pictogram of what the app really does. Every style uses the same page system (step 3). **Always look at other people's real covers first (step 1.0).** The bake-off history is at the end of [`cover-bakeoff.md`](cover-bakeoff.md).
+The default path is **real-use objects**: the things a user sees or handles while using the product, as the real asset (system icon, real data, a crop of the real screen), with the logo small in its usual place. DockXI, a dock that pins folders, moved from rounded squares traced from its logo to the real Windows 11 folder icon, and the cover now says what the app does at a glance; the owner asked twice: "ไม่ต้องเอา logo มาทั้งหมดก็ได้ … เอารูปจากใช้จริงมาใส่ก็ได้ เช่นปรับเป็นรูป folder แทน" (2026-12-06, again 2026-12-07). The fallbacks are the real screen, then the logo's shapes when the product has no object a reader would recognise. Never draw an imitation of a real object or screen. Every style uses the same page system (step 3). **Always look at other people's real covers first (step 1.0).** The bake-off history is at the end of [`cover-bakeoff.md`](cover-bakeoff.md).
 
 ---
 
@@ -461,11 +461,11 @@ The default path is logo shapes. The fallbacks are the real screen, or a pictogr
 
 0. **Look at other people's real covers first.** **Search for references first:** take the project's keywords and search live following `design-gate/design-references` (plugin `superuser`), type `document`, then pull the colors from the chosen work. The stored color library is for when live search is not possible. Collect at least 6 real document or book covers close to this work (same field as the app · tech publishers · Thai examples), then choose which series system to borrow, following [`cover-real-examples.md`](cover-real-examples.md). For every idea on the cover, you must be able to say which cover it came from.
 
-1. **Open the logo's SVG file (vector image) as text** and note the basic shapes with unit coordinates (e.g. 2 L shapes on a 64 grid · T bar + cursor · 2 dots + arrow). Do not count the glow and gradient background of the icon file.
+1. **List the objects a user really sees while using the product** (DockXI pins folders → the Windows 11 folder icon · a booking system → its time slots · a chat tool → its message bubbles). Take each from the real source: the system's icon file, the app's own assets, a real screenshot, real data. Check the asset's licence before a public release (Microsoft's Fluent Emoji, which has a 3D folder, is MIT: github.com/microsoft/fluentui-emoji, checked 2026-12-07). When an object exists it is the cover's subject and the logo stays small in the top corner; go to step 2. When none exists, **open the logo's SVG file (vector image) as text** and note the basic shapes with unit coordinates (e.g. 2 L shapes on a 64 grid · T bar + cursor · 2 dots + arrow). Do not count the glow and gradient background of the icon file.
 2. **Find the app's main verb** from the first paragraph of the README (if none → the introduction of the BRD or SRS): connect · type · swipe.
-3. **Ask what the shapes do when that verb happens**: L shapes join · cursor moves · dots run into an arrow. Write it as 1 sentence. This is the "motion" of the whole set.
+3. **Ask what the objects or shapes do when that verb happens**: L shapes join · cursor moves · dots run into an arrow. Write it as 1 sentence. This is the "motion" of the whole set.
 4. **Pick 1 structure style** that shows that motion best, from [`cover-structural-ideas.md`](cover-structural-ideas.md) (tiling · giant crop · sequence · real screen · etc.).
-5. **Truth test:** every line and every shape on the cover must point back to a shape in the logo file or to real app data. Anything that cannot is decoration → cut it.
+5. **Truth test:** every line and every shape on the cover must point back to a real-use object, a shape in the logo file, or real app data. Anything that cannot is decoration → cut it.
 6. **The logo alone does not say what the app does** (e.g. just an initial) → use the real-screen style: take a screenshot of a clickable mockup, choose the screen that says the most about the app's work, not the index page. Never draw a fake UI.
 
 ## 2 · Stop 2 projects from looking alike
@@ -498,7 +498,7 @@ Each document type is 1 frame of the motion in step 1.3, not just a changed labe
 | SRS | 5 cells | Main screen · logo must be readable | Frames 1–4 |
 | ARCH | 11 cells | Screen split into many areas · pulled back to show everything | Frame 6 shoots off the page |
 
-- **The SRS (the main document) must show the logo clearly.** Secondary documents may crop to abstraction, but must still read when placed beside the others.
+- **The SRS (the main document) must show the project clearly:** the real-use object whole, and the logo readable in its usual place. Secondary documents may crop to abstraction, but must still read when placed beside the others.
 - All randomness uses a random seed computed from the project code → a rerun gives the same page, and a later document contains the state of the earlier one.
 - Document type must read at thumbnail size: clearly different frames + the document code (top right, or in a round badge). A color per document type may use only shades within the brand color family (off-brand colors such as pink or teal on a purple brand get rejected by reviewers). Do not rely on color alone, because colors run out before the 6th document.
 - **Large set of 6–15 documents:** order the documents in the sequence they are really made (PLAN → BRD → SRS → FSD → ARCH → TESTPLAN …), then divide the motion into equal stages. A sequence of 6 frames stretches to the number of documents; do not fix it at 6.
@@ -599,7 +599,11 @@ The 3 Thai government tech-report covers we could find all use glowing stock ima
 
 Read this when doing `cover-design.md` step 1.4. Every style uses the same page system (step 3). Projects on the same machine must not use the same style (step 2).
 
-## Logo-shape style (the default path, won the 2-of-3 vote)
+## Real-use object style (the default path since 2026-12-07)
+
+The cover's subject is an object the user really sees while using the product, taken from the real asset, arranged with one of the structures below in place of the logo shape. DockXI round 3: the Windows 11 folder icon in a magnifying dock row, the middle folder largest and lifted, the folder yellow the only colour on the cover (`DockXI - Floating Dock/docs/srs-cover-direction.md`). The logo is the wordmark in the top corner, not the art. the owner asked twice: "ไม่ต้องเอา logo มาทั้งหมดก็ได้ … เอารูปจากใช้จริงมาใส่ก็ได้ เช่นปรับเป็นรูป folder แทน" (2026-12-06, again 2026-12-07).
+
+## Logo-shape style (the fallback when the product has no object a reader would recognise; it won the 2-of-3 vote against screenshots before the owner's 2026-12-06 request)
 
 The cover image has only shapes from the real logo's SVG file, enlarged, repeated, cut, or arranged. No illustration, no screenshot, no glow.
 

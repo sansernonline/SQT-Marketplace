@@ -121,6 +121,7 @@
   .layer .lname{font-size:16px;font-weight:700;color:var(--ink)}
   .layer .ldesc{font-size:13.5px;color:var(--muted);line-height:1.5}
   .nw{white-space:nowrap}
+  .sep-off{display:none}   /* a "·" that lands at a line edge is hidden: the line break separates */
   .layer.guard{background:var(--accent-tint);border-color:var(--accent-line)}   /* ชั้นที่ต้องเน้น ใช้ไม่เกิน 2 ชั้น */
 
   /* ── เส้นและลำดับ ───────────────────────── */
@@ -258,15 +259,43 @@
 
 <script>
 /* ข้อความไทยไม่มีช่องว่างระหว่างคำ เบราว์เซอร์จึงตัดกลางคำได้ (แอ|ดมิน): ห่อทุกคำที่คั่นด้วยช่องว่างไว้ใน nowrap
-   ให้ตัดบรรทัดได้เฉพาะที่ช่องว่าง และให้ "·" ติดกับวลีถัดไป บรรทัดจึงไม่จบด้วย "·" (ข้ามกล่องที่มีแท็กข้างใน) */
+   ให้ตัดบรรทัดได้เฉพาะที่ช่องว่าง · "·" ที่คั่นวลีเป็น span .sep ของตัวเอง แล้ว hideLineEdgeSeps ซ่อนตัวที่ตกต้นหรือท้ายบรรทัด
+   ให้การขึ้นบรรทัดทำหน้าที่คั่นแทน (เจ้าของ 2026-12-07: บรรทัดที่ขึ้นต้นหรือลงท้ายด้วย "·" อ่านสะดุด) · ข้ามกล่องที่มีแท็กข้างใน */
 document.querySelectorAll(".card .desc, .layer .ldesc").forEach(el => {
   if (el.children.length) return;
-  const words = el.textContent.trim().replaceAll(" · ", " ·\u00a0").split(" ");
+  const words = el.textContent.trim().split(" ");
   el.replaceChildren(...words.flatMap((w, i) => {
-    const s = document.createElement("span"); s.className = "nw"; s.textContent = w;
+    const s = document.createElement("span"); s.className = w === "·" ? "sep" : "nw"; s.textContent = w;
     return i ? [" ", s] : [s];
   }));
 });
+
+/* ซ่อน "·" ที่ตกต้นหรือท้ายบรรทัด · ใช้กับ markup คำ <span class="sep">·</span> คำ · เรียกหลังจัดหน้า (หลังโหลดฟอนต์)
+   การซ่อนอาจทำให้บรรทัดไหลใหม่ จึงวนจนนิ่ง (มาจากรูป E3 ของ Quanton 2026-12-07) */
+function hideLineEdgeSeps(root){
+  const near = (sep, back) => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    w.currentNode = sep.firstChild;
+    for (let n = back ? w.previousNode() : w.nextNode(); n; n = back ? w.previousNode() : w.nextNode()){
+      if (n.parentElement.closest(".sep-off")) continue;
+      for (let k = 0; k < n.data.length; k++){
+        const i = back ? n.data.length - 1 - k : k;
+        if (/\s/.test(n.data[i])) continue;
+        const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1);
+        const b = r.getBoundingClientRect(); if (b.width) return b;
+      }
+    }
+    return null;
+  };
+  for (let pass = 0; pass < 5; pass++){
+    let changed = false;
+    for (const s of root.querySelectorAll(".sep:not(.sep-off)")){
+      const y = s.getBoundingClientRect().top, a = near(s, true), b = near(s, false);
+      if (!a || !b || Math.abs(a.top - y) > 4 || Math.abs(b.top - y) > 4){ s.classList.add("sep-off"); changed = true; }
+    }
+    if (!changed) break;
+  }
+}
 
 /* ⑥ สายเชื่อม — แก้เฉพาะรายการนี้
    from/to  = id ต้นทาง/ปลายทาง · fs/ts = ด้านที่ออก-เข้า (l r t b) · fp/tp = ตำแหน่งบนขอบ 0..1
@@ -360,7 +389,7 @@ function draw(){
     }
   }
 }
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { hideLineEdgeSeps(document); draw(); });
 window.addEventListener("resize", draw);
 </script>
 </body></html>

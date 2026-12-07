@@ -2,7 +2,11 @@
 
 Read this when doing `cover-design.md` step 1.4. Every style uses the same page system (step 3). Projects on the same machine must not use the same style (step 2).
 
-## Logo-shape style (the default path, won the 2-of-3 vote)
+## Real-use object style (the default path since 2026-12-07)
+
+The cover's subject is an object the user really sees while using the product, taken from the real asset, arranged with one of the structures below in place of the logo shape. DockXI round 3: the Windows 11 folder icon in a magnifying dock row, the middle folder largest and lifted, the folder yellow the only colour on the cover (`DockXI - Floating Dock/docs/srs-cover-direction.md`). The logo is the wordmark in the top corner, not the art. the owner asked twice: "ไม่ต้องเอา logo มาทั้งหมดก็ได้ … เอารูปจากใช้จริงมาใส่ก็ได้ เช่นปรับเป็นรูป folder แทน" (2026-12-06, again 2026-12-07).
+
+## Logo-shape style (the fallback when the product has no object a reader would recognise; it won the 2-of-3 vote against screenshots before the owner's 2026-12-06 request)
 
 The cover image has only shapes from the real logo's SVG file, enlarged, repeated, cut, or arranged. No illustration, no screenshot, no glow.
 

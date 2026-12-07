@@ -181,13 +181,28 @@ test("old: moves dated pickup items (with their sub-lines) before the date · to
     assert.match(after, /## รับงานต่อ\n- \d{4}-\d{2}-\d{2} · รายการก่อน 2026-12-01 \(1 รายการ\) ย้ายไป `CONTEXT-archive.md`/);
     // every moved line is in the archive and the line total is moved + 1 notice
     assert.equal(before.split("\n").length + 1, after.split("\n").length + 2);
-    // a rerun with a later date does not move its own notice
+    // a rerun with a later date does not move its own notice, and replaces it instead of adding a second one
     assert.match(spawnSync("node", [SCRIPT, "old", "--before", "2027-01-01", "--context", ctx], { encoding: "utf8" }).stdout, /moved 1 items/);
-    assert.ok(readFileSync(ctx, "utf8").includes("รายการก่อน 2026-12-01 (1 รายการ)"));
+    const rerun = readFileSync(ctx, "utf8");
+    assert.ok(rerun.includes("รายการก่อน 2027-01-01 (1 รายการ)") && !rerun.includes("รายการก่อน 2026-12-01"));
     // CRLF
     writeFileSync(ctx, decFixture("\r\n")); writeFileSync(arc, "## x\r\n- y\r\n");
     oldPickup(ctx, "2026-12-01", "2026-12-07");
     for (const f of [ctx, arc]) { const s = readFileSync(f, "utf8"); assert.ok(s.includes("\r\n") && !/[^\r]\n/.test(s), f); }
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("old: an item still open stays however old it is · the archive title stays on top · the count is printed", () => {
+  const d = tmp();
+  try {
+    const ctx = join(d, "CONTEXT.md"), arc = join(d, "CONTEXT-archive.md");
+    writeFileSync(ctx, ["# บริบท", "", "## รับงานต่อ", "- 2026-11-01 **ปิดแล้ว (เสร็จ):** a", "- 2026-11-02 **ค้าง:** รอโควตารีเซ็ต 2026-12-10", "- 2026-11-03 **งาน C:** ทำอยู่ ครึ่งทาง", "- 2026-11-04 **รอบ 2 ของงาน D:** ส่งแล้ว", "", "## การตัดสินใจ", ""].join("\n"));
+    writeFileSync(arc, "# คลัง\n\n## 2026-11-20\n- ของเดิม\n");
+    const r = spawnSync("node", [SCRIPT, "old", "--before", "2026-12-01", "--context", ctx], { encoding: "utf8" });
+    assert.match(r.stdout, /moved 2 items older than 2026-12-01 · 2 older items kept because they are still open/);
+    const after = readFileSync(ctx, "utf8"), a = readFileSync(arc, "utf8");
+    assert.ok(after.includes("รอโควตารีเซ็ต") && after.includes("ทำอยู่ ครึ่งทาง") && !after.includes("ปิดแล้ว (เสร็จ)") && !after.includes("รอบ 2 ของงาน D"));
+    assert.match(a, /^# คลัง\n\n## รับงานต่อเก่า \(ย้ายจาก CONTEXT\.md /);
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 

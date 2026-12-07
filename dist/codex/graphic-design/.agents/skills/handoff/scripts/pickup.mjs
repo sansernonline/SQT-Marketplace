@@ -119,7 +119,7 @@ export function decisions(contextPath, keep = 20, date = today(), dryRun = false
   }
   writeFileSync(hisPath, his.lines.join(his.eol));
   const drop = new Set(movedRows.map((r) => r.i));
-  const out = lines.filter((_, i) => !drop.has(i));
+  const out = lines.filter((l, i) => !drop.has(i) && !DECISION_NOTE.test(l));
   const h = out.findIndex((l) => l.startsWith("## การตัดสินใจ") && !l.startsWith("## การตัดสินใจเก่า"));
   const note = `การตัดสินใจเกิน ${keep} แถวย้ายไป \`HISTORY.md\` หัวข้อ "การตัดสินใจเก่า" (ย้าย ${moved.length} แถว ${date})`;
   out.splice(h + 1, 0, note, ...(out[h + 1] === "" ? [] : [""]));
@@ -127,23 +127,32 @@ export function decisions(contextPath, keep = 20, date = today(), dryRun = false
   return { moved: moved.length, kept: rows.length - moved.length };
 }
 
+const OLD_NOTE = /^- 20\d\d-\d\d-\d\d · รายการก่อน .* ย้ายไป `CONTEXT-archive\.md` หัวข้อ "รับงานต่อเก่า"/;
+const DECISION_NOTE = /^การตัดสินใจเกิน \d+ แถวย้ายไป `HISTORY\.md`/;
+
 export function oldPickup(contextPath, before, date = today(), dryRun = false) {
   const { lines, eol } = readKeepEol(contextPath);
   const sec = parseSection(lines);
   // the notice line this command writes also starts with a date · it mentions CONTEXT-archive.md and is never moved
-  const hit = sec ? sec.items.filter((x) => /^- 20\d\d-\d\d-\d\d/.test(lines[x.from]) && lines[x.from].slice(2, 12) < before && !lines[x.from].includes("CONTEXT-archive.md")) : [];
-  if (!hit.length || dryRun) return { moved: hit.length };
+  // an item still open (ทำอยู่ · ติด · กำลังทำ · ค้างอยู่ · รอ…) stays however old it is: moving it would drop work from
+  // the pickup card (reviewer 2026-12-07) · รอบ · รอง · รอด · รอย are other words
+  const isOpen = (x) => /ทำอยู่|ติด(?!ตั้ง|ต่อ|ตาม)|กำลังทำ|ค้างอยู่|รอ(?![บงดย])/.test(lines.slice(x.from, x.to).join(" ")) && !isClosed(lines[x.from]);
+  const dated = sec ? sec.items.filter((x) => /^- 20\d\d-\d\d-\d\d/.test(lines[x.from]) && lines[x.from].slice(2, 12) < before && !lines[x.from].includes("CONTEXT-archive.md")) : [];
+  const hit = dated.filter((x) => !isOpen(x)), keptOpen = dated.length - hit.length;
+  if (!hit.length || dryRun) return { moved: hit.length, keptOpen };
   const moved = hit.flatMap((x) => lines.slice(x.from, x.to));
   const arch = join(dirname(contextPath), "CONTEXT-archive.md");
   const a = existsSync(arch) ? readKeepEol(arch) : { lines: [], eol };
-  a.lines.unshift(`## รับงานต่อเก่า (ย้ายจาก CONTEXT.md ${date} · ก่อน ${before})`, ...moved, "");
+  const at = a.lines[0]?.startsWith("# ") ? (a.lines[1] === "" ? 2 : 1) : 0;   // newest section first, under the file's title
+  a.lines.splice(at, 0, `## รับงานต่อเก่า (ย้ายจาก CONTEXT.md ${date} · ก่อน ${before})`, ...moved, "");
   writeFileSync(arch, a.lines.join(a.eol));   // archive first · a failure leaves CONTEXT.md untouched
   const drop = new Set(hit.flatMap((x) => Array.from({ length: x.to - x.from }, (_, k) => x.from + k)));
-  const out = lines.filter((_, i) => !drop.has(i));
+  // one notice line, not one per run: an earlier one is replaced (reviewer 2026-12-07)
+  const out = lines.filter((l, i) => !drop.has(i) && !OLD_NOTE.test(l));
   const h = out.findIndex((l) => /^## รับงานต่อ/.test(l));
   out.splice(h + 1, 0, `- ${date} · รายการก่อน ${before} (${hit.length} รายการ) ย้ายไป \`CONTEXT-archive.md\` หัวข้อ "รับงานต่อเก่า" แล้ว ตรวจกับของจริงก่อนหยิบมาทำ`);
   writeFileSync(contextPath, out.join(eol));
-  return { moved: hit.length };
+  return { moved: hit.length, keptOpen };
 }
 
 // ── CLI ─────────────────────────────────────────────────────────────────
@@ -166,8 +175,8 @@ function main(argv) {
     if (cmd === "old") {
       const before = opt("--before");
       if (!/^\d{4}-\d{2}-\d{2}$/.test(before ?? "")) { console.error("--before YYYY-MM-DD is required"); return 1; }
-      const { moved } = oldPickup(ctx, before, today(), dry);
-      console.log(`${dry ? "dry-run: would move" : "moved"} ${moved} items older than ${before}`);
+      const { moved, keptOpen } = oldPickup(ctx, before, today(), dry);
+      console.log(`${dry ? "dry-run: would move" : "moved"} ${moved} items older than ${before}${keptOpen ? ` · ${keptOpen} older items kept because they are still open` : ""}`);
       return 0;
     }
     const { moved, left } = archive(ctx);
