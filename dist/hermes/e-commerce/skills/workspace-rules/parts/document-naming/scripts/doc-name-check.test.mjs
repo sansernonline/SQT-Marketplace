@@ -7,19 +7,33 @@ import { join } from "node:path";
 import { checkName, applyPlan } from "./doc-name-check.mjs";
 
 const GOOD = [
-  "ACME-QUOTE-v1.2-APPROVED.docx", "ACME-REPORT-sales-v0.3-DRAFT.docx", "ACME-QUOTE-v1.2-APPROVED-2026-09-25.docx",
-  "IPORT-SRS-v2.10-REVIEW.pdf", "X1-DECK-q3-plan-v1.0-DRAFT.pptx", "docs/guide-onboarding.md",
+  "acme-quote-v1.0.docx", "acme-quote-v2.0-2026-09-25.docx", "blip-test-cases-v1.3-draft.docx", "acme-report-sales-v0.3-draft.docx",
+  "iport-srs-v2.10-review.pdf", "x1-deck-q3-plan-v0.1-draft.pptx", "acme-quote-v1.1-review-2026-09-25.docx", "docs/guide-onboarding.md",
   "docs/meetings/2026-09-25-kickoff.md", "README.md", "skills/x/SKILL.md", "docs/BUILD-PLAN.md", "site/index.md", ".claude/superuser/CONTEXT.md",
 ];
-// [wrong name, the name that should be proposed (null = name it yourself because the pieces are too few or Thai)]
+// [wrong name, the name that should be proposed (null = a person names it: too few pieces, Thai, v1.0 with a status word, or an old approved decimal version)]
 const BAD = [
   ["final.docx", null],
   ["ใบเสนอราคา แก้แล้ว.docx", null],
-  ["acme-quote-v1.2-approved.docx", "ACME-QUOTE-v1.2-APPROVED.docx"],
-  ["ACME_REPORT_sales_v1_final.docx", "ACME-REPORT-sales-v1.0-DRAFT.docx"],
-  ["ACME-QUOTE-1.2-DRAFT-25-09-2026.docx", "ACME-QUOTE-v1.2-DRAFT-2026-09-25.docx"],
-  ["ACME-QUOTE-v1.2-DRAFT-2026-02-30.docx", "ACME-QUOTE-v1.2-DRAFT-2026-02-30.docx"],
-  ["ACME QUOTE.pdf", "ACME-QUOTE-v0.1-DRAFT.pdf"],
+  ["ACME-QUOTE-v1.0.docx", "acme-quote-v1.0.docx"],
+  ["ACME-REPORT-sales-v0.3-draft.docx", "acme-report-sales-v0.3-draft.docx"],
+  ["acme-quote-v1.1-DRAFT.docx", "acme-quote-v1.1-draft.docx"],
+  ["acme-quote-v1.0-draft.docx", null],
+  ["acme-quote-v2.0-review.docx", null],
+  ["acme-quote-v1.2.docx", "acme-quote-v1.2-draft.docx"],
+  ["acme-quote-v0.3.docx", "acme-quote-v0.3-draft.docx"],
+  ["acme-quote-v1.0-approved.docx", "acme-quote-v1.0.docx"],
+  ["acme-quote-v1.0.DOCX", "acme-quote-v1.0.docx"],
+  ["acme-quote-v1.1-draft.DOCX", "acme-quote-v1.1-draft.docx"],
+  ["acme-quote-v01.0.docx", null],
+  ["acme-quote-v1.00.docx", null],
+  ["ACME-QUOTE-v2.0-APPROVED-2026-09-25.docx", "acme-quote-v2.0-2026-09-25.docx"],
+  ["ACME-QUOTE-v1.2-APPROVED.docx", null],
+  ["acme-quote-v1.2-approved-2026-09-25.docx", null],
+  ["ACME_REPORT_sales_v1_final.docx", null],
+  ["ACME-QUOTE-1.2-DRAFT-25-09-2026.docx", "acme-quote-v1.2-draft-2026-09-25.docx"],
+  ["acme-quote-v1.2-draft-2026-02-30.docx", "acme-quote-v1.2-draft-2026-02-30.docx"],
+  ["ACME QUOTE.pdf", "acme-quote-v0.1-draft.pdf"],
   ["docs/Spec-v2.md", null],
 ];
 
@@ -36,28 +50,38 @@ const CASES = {
   },
   "an md with a version in the name gets a proposal without the version": () => assert.equal(checkName("docs/Spec-guide-v2.md").suggest, "spec-guide.md"),
   "a file that is not a document is skipped": () => assert.ok(checkName("logo.png").skipped),
-  "apply renames, but does not touch APPROVED and does not overwrite an existing file"() {
+  "an old approved decimal name says it is an old sent file and proposes nothing"() {
+    const r = checkName("ACME-QUOTE-v1.2-APPROVED.docx");
+    assert.ok(!r.ok && r.suggest === null && /old/.test(r.problems[0]));
+  },
+  "a decimal version with no status and an integer version with a status are told apart"() {
+    assert.match(checkName("acme-quote-v1.2.docx").problems[0], /-draft or -review/);
+    assert.match(checkName("acme-quote-v1.0-draft.docx").problems[0], /approved/);
+  },
+  "apply renames, but does not touch approved files (old word or integer version) and does not overwrite an existing file"() {
     const dir = mkdtempSync(join(tmpdir(), "doc-name-"));
     try {
-      for (const n of ["acme quote.docx", "ACME-QUOTE-v1.0-APPROVED copy.docx", "acme-report.docx", "ACME-REPORT-v0.1-DRAFT.docx"]) writeFileSync(join(dir, n), "");
+      for (const n of ["acme quote.docx", "ACME-QUOTE-v1.2-APPROVED copy.docx", "acme-quote v2.0 copy.docx", "acme-report.docx", "acme-report-v0.1-draft.docx"]) writeFileSync(join(dir, n), "");
       const skipped = applyPlan([
-        { from: join(dir, "acme quote.docx"), to: "ACME-QUOTE-v0.1-DRAFT.docx" },
-        { from: join(dir, "ACME-QUOTE-v1.0-APPROVED copy.docx"), to: "ACME-QUOTE-v1.0-APPROVED.docx" },
-        { from: join(dir, "acme-report.docx"), to: "ACME-REPORT-v0.1-DRAFT.docx" },
+        { from: join(dir, "acme quote.docx"), to: "acme-quote-v0.1-draft.docx" },
+        { from: join(dir, "ACME-QUOTE-v1.2-APPROVED copy.docx"), to: "acme-quote-v1.2-approved.docx" },
+        { from: join(dir, "acme-quote v2.0 copy.docx"), to: "acme-quote-v2.0.docx" },
+        { from: join(dir, "acme-report.docx"), to: "acme-report-v0.1-draft.docx" },
       ]);
-      assert.ok(existsSync(join(dir, "ACME-QUOTE-v0.1-DRAFT.docx")), "the first file must be renamed");
-      assert.ok(existsSync(join(dir, "ACME-QUOTE-v1.0-APPROVED copy.docx")), "APPROVED must not be touched");
+      assert.ok(existsSync(join(dir, "acme-quote-v0.1-draft.docx")), "the first file must be renamed");
+      assert.ok(existsSync(join(dir, "ACME-QUOTE-v1.2-APPROVED copy.docx")), "an old approved file must not be touched");
+      assert.ok(existsSync(join(dir, "acme-quote v2.0 copy.docx")), "an integer-version file must not be touched");
       assert.ok(existsSync(join(dir, "acme-report.docx")), "the target name already exists, must not overwrite");
-      assert.equal(skipped.length, 2);
+      assert.equal(skipped.length, 3);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   },
   "a name that differs only by case can be renamed (Windows ignores case)"() {
     const dir = mkdtempSync(join(tmpdir(), "doc-name-case-"));
     try {
-      writeFileSync(join(dir, "acme-QUOTE-v0.1-DRAFT.docx"), "x");
-      const skipped = applyPlan([{ from: join(dir, "acme-QUOTE-v0.1-DRAFT.docx"), to: "ACME-QUOTE-v0.1-DRAFT.docx" }]);
+      writeFileSync(join(dir, "ACME-quote-v0.1-draft.docx"), "x");
+      const skipped = applyPlan([{ from: join(dir, "ACME-quote-v0.1-draft.docx"), to: "acme-quote-v0.1-draft.docx" }]);
       assert.deepEqual(skipped, []);
-      assert.deepEqual(readdirSync(dir), ["ACME-QUOTE-v0.1-DRAFT.docx"]);
+      assert.deepEqual(readdirSync(dir), ["acme-quote-v0.1-draft.docx"]);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   },
 };

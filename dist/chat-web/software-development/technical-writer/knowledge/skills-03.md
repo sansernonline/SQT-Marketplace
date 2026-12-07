@@ -855,7 +855,7 @@ The model is the Independent Study (IS) presentation deck "Few-shot Key Informat
    ```
 3. **Convert:**
    ```bash
-   python scripts/pptx_to_html.py docs/<PRJ>-DECK-v1.0-DRAFT.pptx -o docs/<PRJ>-DECK-v1.0-DRAFT.html --title "<deck title>" --accent <project main colour, none → 2A78D6>
+   python scripts/pptx_to_html.py docs/<prj>-deck-v0.1-draft.pptx -o docs/<prj>-deck-v0.1-draft.html --title "<deck title>" --accent <project main colour, none → 2A78D6>
    ```
    `--accent` = colour of the progress bar and buttons (omitted = the theme's accent1) · images are embedded for you · a line `⚠ not fully converted` must be fixed in the .pptx (step 4)
 4. **Check:** `python scripts/check_html_deck.py docs/<file>.html --out _to_delete/deck-check --pptx docs/<file>.pptx` → fix until **0 problems**, then **open every `sheet-*.png` and look at each sheet**
@@ -951,7 +951,7 @@ Not for: "make a slide deck" with no mention of html, or the customer needs a .p
 3. Choose the direction before building. It comes from `presentation-design.md` step 1, stage 0 (order: source work → project's own design → attached reference → live search per `design-gate/design-references` type `slide` → house defaults, only when there is no information at all). Extract colors from the source with `slide-deck/scripts/source_palette.py <source file>`; if the source has none, use the order in `diagrams` → `references/diagram-figures.md` step 5; if live search is not possible, use `--theme bright` without `--brand` (gives `2A78D6,1F5FAF`), write `(รอยืนยัน)` in the report and carry on. Never copy colors from the example table in the theme reference. Use `--theme bright` for every new deck unless the source work has a dark background (then `dark`, the default when omitted). Use one main color plus at most 2 secondary colors from the source; green `ok`, blue `blue`, orange `warn` only for pass · info · warning. Theme, tokens, fonts and contrast numbers: [`theme.md`](theme.md).
 4. Build the file:
    ```bash
-   python scripts/build_deck.py docs/deck/slides.html -o docs/<PRJ>-DECK-v1.0-DRAFT.html \
+   python scripts/build_deck.py docs/deck/slides.html -o docs/<prj>-deck-v0.1-draft.html \
           --title "<ชื่อเด็ค>" --theme bright --brand <สีหลัก>,<สีสว่าง>,<สีรอง>
    ```
    `--css` / `--js` for things specific to this deck · `--data` passes JSON for extra JS · images referenced by a local path are embedded automatically · give a secondary color only when the source really has one · a page needing a full-bleed secondary color gets `data-tone="2"` on its `<section>`. For data that changes often (test results, numbers), the project's script reads the real result file and writes it into `slides.html` or `--data`; never type numbers by hand.
