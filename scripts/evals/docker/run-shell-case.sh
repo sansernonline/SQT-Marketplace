@@ -21,6 +21,8 @@ command -v cygpath >/dev/null && ENV_FILE="$(cygpath -m "$ENV_FILE")"
 plugin="$1"; shift
 docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -t "$IMAGE" "$HERE"
 mkdir -p "$OUT_DIR"
+# on Linux the container user (node, uid 1000) may differ from the host user who owns the output folder
+if [ "$(uname -s)" = Linux ]; then chmod a+rwx "$OUT_DIR"; fi
 OUT="$(win_path "$OUT_DIR")"
 # --keep-temp: put temp folders (with each run's trace.jsonl) in the output folder, since --rm drops the container's /tmp
 keep_env=()

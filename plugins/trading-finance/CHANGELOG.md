@@ -3,7 +3,7 @@
 ## 0.32.15 — 2026-12-09
 
 - skill `trade-journal` โหมดทบทวน: `trade-stats.mjs` อ่านข้อมูลจาก stdin ได้ด้วย `-` ไม้ที่วางในแชตจึงส่งเข้าสคริปต์ได้โดยไม่ต้องสร้างไฟล์ · เดิมโจทย์ที่ห้ามสร้างไฟล์ทำให้คิดเลขเอง · ผลแสดงจำนวนครั้งที่ผิดกฎเป็น `33.3% (3/9)` · กฎใหม่มีเงื่อนไขเดียว ปัญหาที่สองให้เขียนว่าดูต่อรอบหน้า · คำตอบต้องเตือนตัวอย่างน้อยและบอกอัตราผิดกฎเป็นคำพูด · แก้ playbook `trade-review` และ agent `trade-journal-coach` ให้ตรงกัน
-- eval `trade-journal-behaviour` ตัวตรวจ `sample-warning` นับ "มีแค่ 9 ไม้" และ "น้อยกว่า 20" · รันใน Docker 2026-12-09: มี plugin จาก 0 เป็นเฉลี่ย 0.89 ใน 3 รอบ ส่วนไม่มี plugin 0.22
+- eval `trade-journal-behaviour` ตัวตรวจ `sample-warning` นับ "ตัวอย่างมีแค่ 9 ไม้ … ยังสรุปไม่ได้" และ "น้อยกว่า 20 ไม้" (จำนวนต้องมาคู่คำเตือน "เพียง 9 ไม้ แต่สถิติน่าเชื่อถือ" ยังตก) · รันใน Docker 2026-12-09 ด้วย `bash scripts/evals/docker/run-shell-case.sh trading-finance --only "^trade-journal-behaviour$" --runs 3` (Claude Code 2.1.337 · ผลเก็บในเครื่องที่ `_to_delete/docker-eval/trading-finance.json` ไม่อยู่ใน git): มี plugin จาก 0 เป็นเฉลี่ย 0.89 ใน 3 รอบ ส่วนไม่มี plugin 0.22
 - สคริปต์รัน eval ใน Docker ย้ายเข้า `scripts/evals/docker/` (ไม่อยู่ใน plugin)
 
 ## 0.32.14 — 2026-12-08

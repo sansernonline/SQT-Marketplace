@@ -217,7 +217,8 @@ else {
     const r = analyze(trades, capital);
     console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(r));
   } catch (e) {
-    console.error(`error: ${e instanceof SyntaxError ? `file ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
+    const src = file === '-' ? 'stdin' : `file ${file}`;
+    console.error(`error: ${e instanceof SyntaxError ? `${src} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
     process.exit(1);
   }
 }
