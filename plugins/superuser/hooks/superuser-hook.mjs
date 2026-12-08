@@ -3308,10 +3308,11 @@ ${rows}
       rmSync(d, { recursive: true, force: true });
       return fresh === "" && /missing: R2 "แทรกกลางงาน" · R3 "งานใหม่"/.test(gated);
     }],
-    ["teamDirOf: a folder whose .claude/ holds projects/ is a Claude Code home, skipped even when the eval sandbox moved home · a project folder is still found", [], true, () => {
+    ["teamDirOf: a folder whose .claude/ holds projects/ is a Claude Code home, skipped even when the eval sandbox moved home · walking up from a folder inside it never stops there · a project folder is still found", [], true, () => {
       const d = join(tmpdir(), `sqt-home-test-${process.pid}`), realHome = join(d, "user"), proj = join(d, "proj");
-      for (const p of [join(realHome, ".claude", "superuser"), join(realHome, ".claude", "projects"), join(proj, ".claude", "superuser")]) mkdirSync(p, { recursive: true });
-      try { return teamDirOf(realHome, join(d, "sandbox-home")) === null && teamDirOf(proj, join(d, "sandbox-home")) === join(proj, ".claude", "superuser"); }
+      for (const p of [join(realHome, ".claude", "superuser"), join(realHome, ".claude", "projects"), join(proj, ".claude", "superuser"), join(realHome, "work")]) mkdirSync(p, { recursive: true });
+      try { return teamDirOf(realHome, join(d, "sandbox-home")) === null && teamDirOf(proj, join(d, "sandbox-home")) === join(proj, ".claude", "superuser")
+        && findProjectRoot(join(realHome, "work")) !== realHome && findProjectRoot(join(proj)) === proj; }
       finally { rmSync(d, { recursive: true, force: true }); }
     }],
     ["request_ledger: single typed request is recorded as ตอบแล้ว without a gate · SessionStart shows open requests (max 3 lines)", [], true, () => {
