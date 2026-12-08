@@ -45,7 +45,7 @@ Write it at the head of the work, or in `DESIGN.md` when the project has one. Ke
 - ความหมาย: <the 1 message the viewer must get + what they should feel or do after seeing it>
 - คนดู: <who · age range or role · where they see it (phone · print · meeting room)>
 - อารมณ์: <2–3 words from the mood column in section 3> · อารมณ์ที่เลี่ยง: <1 mood to avoid>
-- ธีม: <the work's own world: materials · objects · places · signs of the trade, 3–5 nouns>
+- ธีม: <the work's own world: materials · objects · places · signs of the trade, 3–5 nouns> · ระดับ <1 · 2 · 3, the clean level per `design-gate/clean-by-job`>
 - สี: <main tone + accent tone, each with a 1-line reason that points to ความหมาย or อารมณ์ · ที่มา: แบรนด์ (ล็อกตามแบรนด์) · เนื้อหา · ต้นแบบ>
 ```
 
@@ -68,7 +68,7 @@ The 7-field brief is per piece, but most of it belongs to the project: its type,
 - ประเภท: <industry and product type, e.g. trading platform for retail traders · coffee roaster selling online>
 - คนดู: <who · role or age range · where they see the work>
 - อารมณ์: <2–3 words from section 3> · อารมณ์ที่เลี่ยง: <1 mood to avoid, may be guessed>
-- ธีม: <3–5 nouns from the project's world>
+- ธีม: <3–5 nouns from the project's world> · ระดับ <1 · 2 · 3 per `design-gate/clean-by-job`>
 - สี: <main + accent tone with reasons · or ล็อกตามแบรนด์>
 - ตัวอักษร: <Thai font + Latin font, each with its licence (OFL · commercial OK · bought) · or ล็อกตามแบรนด์>
 - ระดับแบรนด์: <หรู · กลาง · เข้าถึงง่าย, with 1 line of evidence (price, shop, competitors)>

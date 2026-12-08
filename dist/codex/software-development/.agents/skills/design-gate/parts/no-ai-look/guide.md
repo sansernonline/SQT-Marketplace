@@ -18,7 +18,7 @@ Not for: spacing, color system, fonts and components → the job's own skill (`u
 
 1. **What the work is for**, choose 1: persuade · use · read · experience. Layout comes from this. Sketch 2–3 really different layouts in ASCII, pick one with a 1-line reason; the first idea is usually the default.
 2. **1 main color** tied to this business; derive neutrals from it. Never a framework default as the brand color (Tailwind indigo-500 `#6366f1` · shadcn/ui default dark gray button).
-3. **2 fonts**: 1 heading font with personality + 1 easy body font, 1-line reason each. Thai work needs full Thai coverage.
+3. **2 fonts**: 1 heading font with personality + 1 easy body font, 1-line reason each. Thai work needs full Thai coverage. A clean level 1 piece (`design-gate/clean-by-job`) may use one family in 2–3 weights instead, because its personality comes from the content and the accent.
 4. **A real source of inspiration**: the product's own world or a named style (Swiss · risograph · 1960s travel posters), never floating adjectives ("พรีเมียม" "ทันสมัย"). Search references first with `design-gate/design-references` (plugin `superuser`), then extract colors from the chosen work. Use the stored color library only when live search is impossible.
 5. **Real content**: names, numbers, dates, real screenshots. If missing, put `(รอยืนยัน)`; never invent.
 

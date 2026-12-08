@@ -1090,9 +1090,22 @@ Values are a starting point; if they conflict with `app-character.md` or the pro
 
 Fonts in the table: Trirong · Taviraj · Itim are Thai faces with heads by Cadson Demak (OFL per google/fonts · checked 2026-10-23) · Kanit and the Thai-with-Latin pairing rules are in `ui-craft` part `web-app-design` section 6
 
+## Clean level → which looks fit
+
+Pick the level first per `design-gate` part `clean-by-job` (superuser), then choose looks that fit it. The look's "1 point of boldness" is the only decoration a level 1 screen may carry.
+
+| Clean level | Screens | Looks that fit | Change to the token table |
+|---|---|---|---|
+| 1 · full clean | App screens · tools · dashboards · forms · settings | 1 quiet utility · 12 soft SaaS · 9 bento | Soft SaaS drops to its lower 2 shadow layers everywhere, and its gradient moves to the primary button or goes · one type family, 2–3 weights · section breaks by a faint background shade, not lines or framed boxes |
+| 2 · clean + 1 highlight | Landing and sales pages · pricing · company profile | Any look; its point of boldness is the one highlight | The rest of the page follows the 8 principles of `clean-by-job` |
+| 3 · expressive | Campaign or event pages that live a few weeks | Any look, including 6 neobrutalism and 7 glass/tech | Still 1 focal point per screen |
+
+Level 1 never means pale: the brand colour stays clearly visible at the primary button and the key data (look 1's warning above).
+
 ## Matching looks so the 3 directions are genuinely different
 
 - (a) close to the reference app → the look nearest the 5 things noted in step 2
 - (b) platform-native but lifted → quiet utility on the platform's components, then lifted with 1 point of boldness · (a) is already quiet utility → (b) uses bento
 - (c) bolder → a look that differs from (a) in at least 3 columns of the token table (color · type · depth)
 - 2 directions must not use the same look · a look whose character does not match may be used only in direction (c), and the risk is written under that direction on the comparison page
+- At clean level 1, direction (c) is bolder in structure (layout, what the hero screen shows, density), not in decoration, and it still uses a look from the level 1 row

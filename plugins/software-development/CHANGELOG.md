@@ -1,5 +1,11 @@
 # Changelog — software-development
 
+## 4.8.21 — 2026-12-08
+
+- ui-craft `web-looks.md`: ตารางระดับ clean → แนวหน้าเว็บที่เข้ากัน (ระดับ 1 ใช้ quiet utility · soft SaaS ลดเงา · bento) และแนว (c) ในงานระดับ 1 กล้าที่โครง ไม่ใช่ที่ของตกแต่ง
+- slide-deck `deck-theme.md` ข้อ 3.1: สไลด์ให้ข้อมูลหน้าเนื้อหาเป็นระดับ 1 สีเต็มหน้าเฉพาะปกและหน้าปิด หน้าเปิดหัวข้อเป็นพื้นจาง · พื้นหลังยังตามต้นทาง (เด็คสาธิตแอปมืดใช้พื้นมืดได้) · สไลด์โน้มน้าวเป็นระดับ 2
+- project-docs `project-doc-set.md`: ตารางโฟลเดอร์ระดับบนสุดตารางเดียว (เก็บอะไร · สร้างเมื่อ · ชื่อที่ห้ามใช้ เช่น `mockups/` `asset/`) ตามที่เจ้าของอนุมัติ R186 · document-design ตัวอย่างโลโก้ใน `brandkit-usage.md` และ docstring ของ `scripts/brandkit.py` ใช้ `assets/`
+
 ## 4.8.20 — 2026-12-08
 
 - ไฟล์ในโฟลเดอร์ `prompt/` เปลี่ยนชื่อเป็นแบบ `<ชื่อ>-prompt.md` · `stack-mql` และ `document-design/references/cover-bakeoff.md` ชี้ชื่อใหม่ (`trading-system-prompt.md` · `new-project-prompt.md`)

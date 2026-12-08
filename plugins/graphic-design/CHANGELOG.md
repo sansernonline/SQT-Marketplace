@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.48.1 — 2026-12-08
+
+- design-principles: ตารางระดับ clean ต่อสื่อ (โปสเตอร์ · โฆษณา · ปกคลิป = เด่นได้ มีจุดโฟกัสเดียว · ปกเอกสารและปกสไลด์ = clean + จุดเด่น 1 จุด · สไลด์ให้ข้อมูลและแผนผังในเอกสาร = clean เต็ม) ชี้ไป superuser `design-gate` part `clean-by-job`
+
 ## 0.48.0 — 2026-12-08
 
 - video-script `references/characters.md` ใหม่: แผ่นตัวละคร 1 แผ่นต่อตัว (หน้าตา · รายการห้ามเปลี่ยน · เสียงพากย์ · ข้อมูลตัวอย่าง · สิทธิ์) ทำก่อน storyboard · `clip-script.md` เพิ่มเป็นขั้นที่ 5

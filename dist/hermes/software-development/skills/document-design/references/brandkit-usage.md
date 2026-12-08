@@ -12,7 +12,7 @@ doc = BrandDoc()                                # A4 · Tahoma · สีปร�
 doc.cover("เอกสารข้อกำหนดซอฟต์แวร์ (Software Specification)",
           subtitle="ระบบตัวอย่าง (Sample System) — Project Control & Monitor",
           meta="เวอร์ชันเอกสาร 3.5  •  ปรับปรุง 19 กรกฎาคม 2026",
-          logo="asset/Sample_Logo_Badge.png")
+          logo="assets/Sample_Logo_Badge.png")
 doc.toc()
 
 doc.h1("1. ภาพรวมระบบ")
