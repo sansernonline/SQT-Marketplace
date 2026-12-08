@@ -922,7 +922,7 @@ if (existsSync(factsFile)) checkRetired(JSON.parse(readFileSync(factsFile, 'utf8
 const anySkill = (n) => plugins.some((p) => ['skills', 'principles'].some((s) => existsSync(join(pluginsDir, p, s, n, 'SKILL.md'))));
 const anyPart = (s, n) => plugins.some((p) => ['skills', 'principles'].some((d) => existsSync(join(pluginsDir, p, d, s, 'parts', n))));
 for (const [rel, text] of docFiles)
-  if (/^prompt\/.+\/prompt-[^/]+\.md$/.test(rel))
+  if (/^prompt\/.+\/[^/]+-prompt\.md$/.test(rel))
     for (const { at, msg } of badBareSkillRefs(text, anySkill, anyPart)) err(`${rel}:${at}`, msg);
 
 // skill กลางที่ต้องเหมือนกันทุก plugin (human-writing · agent-patterns) · ทุก agent ต้องชี้ไปที่ human-writing
@@ -1033,7 +1033,7 @@ for (const d of ['plugins', 'scripts', 'tools'].filter((x) => existsSync(join(RO
   for (const f of walkFiles(join(ROOT, d), termCfg.codeExts)) if (internalTermScope(relOf(f), termCfg))
     for (const { at, msg } of internalTerms(readFileSync(f, 'utf8'), termCfg)) err(`${relOf(f)}:${at}`, msg);
 if (existsSync(readme)) for (const { at, msg } of internalTerms(readFileSync(readme, 'utf8'), termCfg)) err(`README.md:${at}`, msg);
-for (const [rel, text] of docFiles) if (rel.startsWith('prompt/') && /^prompt-.+\.md$/.test(basename(rel))) for (const m of promptTestLine(text)) err(rel, m);
+for (const [rel, text] of docFiles) if (rel.startsWith('prompt/') && /-prompt\.md$/.test(basename(rel))) for (const m of promptTestLine(text)) err(rel, m);
 
 // ---------------------------------------------------------------- report
 console.log();

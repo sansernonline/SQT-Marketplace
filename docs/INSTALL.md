@@ -421,5 +421,5 @@ skills:
 
 ส่วนที่มีเฉพาะ Claude:
 
-- `/loop` ใน `docs/AGENT-LOOP.md` (ฉบับ 11 ของ `prompt-new-project.md`) · เครื่องมืออื่นไม่มีคำสั่งนี้ → วาง prompt ทีละรอบในหน้าต่างใหม่แทน
+- `/loop` ใน `docs/AGENT-LOOP.md` (ฉบับ 11 ของ `new-project-prompt.md`) · เครื่องมืออื่นไม่มีคำสั่งนี้ → วาง prompt ทีละรอบในหน้าต่างใหม่แทน
 - `anthropic-skills:docx` / `anthropic-skills:pdf` ในฉบับ 14 · เครื่องมืออื่นไม่มี 2 ตัวนี้ → ใช้ `document-design` อย่างเดียว และเครื่องต้องรัน Python ได้
