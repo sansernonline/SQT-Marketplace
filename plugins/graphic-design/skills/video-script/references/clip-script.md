@@ -25,6 +25,18 @@ Viewers decide in the first 3 seconds, and most watch with the sound off: write 
 9. **Music:** use the platform's licensed library or tracks you own a licence for; commercial accounts often have a narrower library than personal ones (รอยืนยัน per platform).
 10. Run the `design-gate/no-ai-look` check (section 3): its script on HTML/CSS, the eye check (3.2) on images and other files.
 
+## Look like real use
+
+Viewers trust a clip when it looks like their own phone or their own screen. A made-up card or a label shown twice reads as an advert, and they stop believing it (owner 2026-12-08: a call shown as a white card with "แม่" twice looked fake).
+
+- **Show the real screen people see.** A phone call is a phone with an incoming-call screen (status bar, contact picture, name, answer and decline buttons), not a card with a name on it. An app step is a screen or state the app really has; take it from the app, or from the project mockup in that state.
+- **Do not invent UI on top.** If the app shows a toast after a button press, show that toast, not a bigger banner you drew. If the real state is missing, add it to the mockup first and then capture it.
+- **One name or label once per frame.** The picture shows the caller's name once, the way a phone does. Caption and voice-over carry the story; the picture does not repeat them.
+- **Real actions in a real order, at a believable speed.** The phone vibrates and then is answered · the ID is typed digit by digit · the cursor moves to the button before it presses · the screen changes after the press, not before.
+- **Believable sample data.** Names, IDs and times that match the product's format, the same in every shot, and never real customer data.
+
+Example values from the Lite Viewer teaser (a starting point, adjust by eye): phone vibrates in bursts of about half a second · thumb tap shown as a soft fading circle · after "answer" the screen switches to a call timer and a single "hang up" button.
+
 ## Caption and on-screen text rules
 
 | Rule | Value |
@@ -43,6 +55,7 @@ Viewers decide in the first 3 seconds, and most watch with the sound off: write 
 
 - Hook in one sentence, product or problem visible in frame 1
 - One message and one CTA; offer and CTA shown as text
+- Every screen is one the viewer would really see (real phone UI, real app states); no made-up cards; each name or label appears once per frame
 - Captions pass the table above and were read on a phone with sound off
 - The line `ด่านก่อนลงมือ:` closes the work
 
