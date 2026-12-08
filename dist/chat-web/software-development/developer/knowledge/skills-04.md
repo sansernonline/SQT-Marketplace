@@ -379,7 +379,7 @@ Use when writing MQL4 or MQL5 code for MetaTrader
 - Porting between MT4 and MT5
 - Preparing an EA for the MQL5 Market or for self-sale
 
-Not for: strategy, risk and backtest criteria → the project's trading spec (repo prompt set: `prompt/software-development/prompt-trading-system.md`; someone with only the plugin does not have it, so ask the owner for the spec) · backtest formulas → agent `quant-analyst` · only a `.ex5` and no source → `reverse-engineering` (`references/mql5-ex5.md`; extract behaviour in the Strategy Tester and rewrite, do not decompile)
+Not for: strategy, risk and backtest criteria → the project's trading spec (repo prompt set: `prompt/software-development/trading-system-prompt.md`; someone with only the plugin does not have it, so ask the owner for the spec) · backtest formulas → agent `quant-analyst` · only a `.ex5` and no source → `reverse-engineering` (`references/mql5-ex5.md`; extract behaviour in the Strategy Tester and rewrite, do not decompile)
 
 ## Steps
 
