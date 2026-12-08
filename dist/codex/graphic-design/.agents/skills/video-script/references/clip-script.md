@@ -18,12 +18,13 @@ Viewers decide in the first 3 seconds, and most watch with the sound off: write 
 2. **Pick length and platform:** 9:16, 1080 × 1920; 7–15 s for an offer, 15–30 s for a demo, up to 60 s for a story (safe zones from `campaign-set`).
 3. **Write the hook** (0–3 s) with a pattern: show the result · call out the viewer · problem first · surprising number · before → after · question (examples → [`references/hooks-and-example.md`](hooks-and-example.md)). The product or problem is visible in the first frame; no logo intro, no slow fade-in, no black frame at the start; movement or text in frame 1. If the hook cannot be said in one sentence, the video has none yet.
 4. **Beat sheet,** one idea per 2–5 s: hook → problem or desire → proof/demo → offer → call to action (CTA). One video = one CTA. Show the offer and the CTA as text.
-5. **Shot list** with [`references/shot-list-template.md`](shot-list-template.md): visual, camera, motion, on-screen text, voice-over, duration.
-6. **Thumbnail storyboard,** one frame per shot in a grid. If the story does not read as stills, motion will not save it. Generate or shoot only after the storyboard is approved.
-7. **Per-shot generation brief** (style block from `brand-kit`) or shooting notes for a phone shoot; fields → `references/hooks-and-example.md`.
-8. **Captions,** burned-in or SubRip Text (SRT), by the table below; review on a phone with sound off. Platform auto-captions mis-transcribe Thai names, prices and brand words: correct them by hand.
-9. **Music:** use the platform's licensed library or tracks you own a licence for; commercial accounts often have a narrower library than personal ones (รอยืนยัน per platform).
-10. Run the `design-gate/no-ai-look` check (section 3): its script on HTML/CSS, the eye check (3.2) on images and other files.
+5. **Characters,** if anyone appears, speaks or is named on a screen: one sheet each with [`characters.md`](characters.md) (look, "never" list, voice, sample data), before the storyboard.
+6. **Shot list** with [`references/shot-list-template.md`](shot-list-template.md): visual, camera, motion, on-screen text, voice-over, SFX and music cues, duration.
+7. **Thumbnail storyboard,** one frame per shot in a grid, with the voice line and sound cue under each frame. If the story does not read as stills, motion will not save it. Generate or shoot only after the storyboard is approved.
+8. **Per-shot generation brief** (style block from `brand-kit`) or shooting notes for a phone shoot; fields → `references/hooks-and-example.md`.
+9. **Captions,** burned-in or SubRip Text (SRT), by the table below; review on a phone with sound off. Platform auto-captions mis-transcribe Thai names, prices and brand words: correct them by hand.
+10. **Music:** use the platform's licensed library or tracks you own a licence for; commercial accounts often have a narrower library than personal ones (รอยืนยัน per platform).
+11. Run the `design-gate/no-ai-look` check (section 3): its script on HTML/CSS, the eye check (3.2) on images and other files.
 
 ## Look like real use
 
@@ -36,6 +37,8 @@ Scope: shots that show a product, app or device being used. Offer text, the CTA 
 - **Each name or label once per frame,** the way the real screen shows it. Caption and voice-over carry the story; the picture does not repeat them.
 - **Real actions, real order, believable speed.** Things happen in the order a person would do them, and the screen changes after the action, not before.
 - **Believable sample data.** Names, IDs and times in the product's real format, the same in every shot, never real customer data.
+
+**App or software demo clip.** Start from the result the viewer wants, not a tour of the menus ([Descript](https://www.descript.com/blog/article/software-demo-videos)) · one shot = one action (type, press, see the result) · move the camera in on the control being used so it is readable on a phone · capture screens at the clip's own aspect ratio or crop on purpose, never stretch ([Process Street](https://www.process.st/product-demo-video/)) · build the picture from the real app or its mockup and render it with `video-editing` `scripts/html_to_video.py` (a page with `window.seek(t)`), so every frame is exact and the clip can be rebuilt after a change.
 
 Example from the Lite Viewer teaser, 2026-12-08 (owner said a call shown as a white card with "แม่" twice looked fake): the fix was a phone with a real incoming-call screen (status bar, contact picture, name once, answer and decline), vibrating in bursts of about half a second, a soft fading circle for the thumb tap, then a call timer · after the app's accept button, the app's own toast instead of a drawn green banner. Treat these as starting values to adjust by eye.
 

@@ -12,6 +12,7 @@ Use when editing video or audio with ffmpeg, ซับไทย, motion, TTS voi
 - Adjusting loudness to a platform's value (podcast · YouTube · training clip)
 - Converting 16:9 to 9:16 · pulling a cover image · exporting MP4 that opens anywhere
 - Joining HTML slides from `slide-deck` with narration into one video (section "สไลด์กับเสียงบรรยายเป็นวิดีโอ")
+- Rendering an animated HTML page (app demo, motion text) to MP4 frame by frame (section "Animated HTML page as video")
 
 Not for: hook · script · shot list → `video-script` · Thai subtitles → [`references/subtitles.md`](references/subtitles.md) · Thai narration from a script, no recording → `video-editing` part `narration-th` · colour correction, multi-track cutting by eye, effects, motion inside a slide, or batch clips from code → a person in DaVinci Resolve or CapCut, or HyperFrames or Remotion (`video-script` `references/production-tools.md` item 1; the agent writes the checklist). The agent for this job is `video-editor`.
 
@@ -25,6 +26,7 @@ Not for: hook · script · shot list → `video-script` · Thai subtitles → [`
    - `Linear`: the whole file moves by the same amount.
    - `Dynamic`: ffmpeg squeezes loud and quiet parts. It happens when LRA (loudness range) is over `--lra` or 0, or when the 4 `measured_*` values are not all supplied. For Linear, raise `--lra`, or accept Dynamic and listen to the loudest part. Tell the user which one it was.
    - Dynamic mode works at 192 kHz, so the output `-ar` must be set (the script sets 48000). ffmpeg's defaults (I -24 · LRA 7 · TP -2) are no platform's values, so you must supply the target.
+   - **Music and SFX under the voice (mix before loudness):** speech must stay clearly on top. Keep the music bed about 15–20 dB under the voice, and duck it a few dB more while someone speaks (fast attack, slower release, so it does not pump). W3C WCAG 2.2 SC 1.4.7 asks background sound to be at least 20 dB below speech for listeners with hearing loss (AAA level) [W3C]; 15–20 dB is the practitioner range [Viva Media 2026]; the duck amount is our approach (example from the Lite Viewer teaser: music 18 dB under, duck 5 dB, attack 50 ms, release 250 ms). Check by ear on a phone speaker: every word clear without raising the volume. Sources: https://www.w3.org/WAI/WCAG22/Understanding/low-or-no-background-audio · https://vivamedia.ca/blog/create-a-short-video (viewed 2026-12-08)
    - **Target:** look it up live for the destination (Apple Podcasts · Spotify · YouTube · TikTok · ACX · EBU R 128); if the page will not open, mark the value (รอยืนยัน). If the destination publishes none, use -16 LUFS · -1.5 dBTP and tell the user it is your chosen value. For one file published in several places, use the main channel's loudness and the lowest true-peak ceiling. Details in `references/loudness-and-slides.md`.
 6. **Change aspect ratio** (landscape to 1080×1920): crop the center, or keep the full picture on a blurred background. Filter strings in `references/ffmpeg-recipes.md`. Keep text and subtitles inside the platform's safe zone (`campaign-set`).
 7. **Cover image.** `ffmpeg -ss 00:00:03 -i in.mp4 -frames:v 1 -q:v 2 thumb.jpg`
@@ -39,8 +41,15 @@ Every slide's time comes from `data-at` in the deck, in one place. Then prove fr
 4. **Check the timetable, then build.** `python scripts/slides_to_video.py deck.html frames narration.wav --check`. It stops with a reason when `data-at` does not increase · the number of images differs from slides · the last slide starts after the audio ends. When it passes, drop `--check` and add `-o episode.mp4` (H.264 with AAC at 30 fps, exactly as long as the audio).
 5. **Check the file.** Lengths from `ffprobe` · open the start of slides at 3 points · listen to confirm it is the real narration · add subtitles next per [`references/subtitles.md`](references/subtitles.md).
 
+## Animated HTML page as video
+For clips built from screens: an app demo from the real app or its mockup, motion text, a product tour. The page holds the whole timeline in one place and draws any moment on request, so the render is exact and can be rerun after every fix.
+1. **Write the page.** Size it to the clip (1080 × 1920 for 9:16) and define `window.seek(t)` that sets everything on screen for time `t` in seconds. No CSS animations or timers of its own; easing is computed inside `seek`.
+2. **Render.** `python scripts/html_to_video.py page.html -o clip.mp4 --seconds 10 --storyboard 1.2,3.4,5.9` (options `--size 1920x1080` · `--fps 30`). It refuses to overwrite an existing output, like the other scripts.
+3. **Read the storyboard sheet** (`clip-storyboard.jpg`) before the motion: text, positions and states must be right as stills.
+4. **Add the sound.** `ffmpeg -i clip.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart -shortest final.mp4`, then measure as in step 9.
+
 ## Check before done
-- New machine or edited script: `python scripts/<name>.py --self-test` of `silences` · `loudnorm2` · `slides_to_video` · `outguard` passes (without ffmpeg it skips real-file parts and says so).
+- New machine or edited script: `python scripts/<name>.py --self-test` of `silences` · `loudnorm2` · `slides_to_video` · `html_to_video` · `outguard` passes (without ffmpeg it skips real-file parts and says so).
 - The original is still there · the output has a new name · the commands used are written down so they can be rerun.
 - The `ffprobe` length matches the intent (picture and audio differ by at most 0.1 second).
 - A reply that gives commands also gives the command that measures the output file itself (`ffprobe` or `loudnorm2.py --measure` on the output), not only the input.

@@ -1,5 +1,13 @@
 # Changelog — graphic-design
 
+## 0.48.0 — 2026-12-08
+
+- video-script `references/characters.md` ใหม่: แผ่นตัวละคร 1 แผ่นต่อตัว (หน้าตา · รายการห้ามเปลี่ยน · เสียงพากย์ · ข้อมูลตัวอย่าง · สิทธิ์) ทำก่อน storyboard · `clip-script.md` เพิ่มเป็นขั้นที่ 5
+- video-script `shot-list-template.md`: แยกช่องเสียงพากย์ · SFX และจังหวะเพลง · ตัวละคร · storyboard มีบทพูดและจังหวะเสียงใต้แต่ละภาพ
+- video-script `clip-script.md`: รูปแบบคลิปสาธิตแอป (เริ่มจากผลลัพธ์ · 1 ช็อต 1 การกระทำ · ซูมเข้าจุดที่กด · ไม่ยืดภาพ · สร้างจากหน้าจอจริงหรือ mockup)
+- video-editing ขั้น 5: ระดับเพลงและ SFX ใต้เสียงพูด 15–20 dB และ ducking (W3C SC 1.4.7 ขอ 20 dB) · `audio.md` ข้อ 3 ชี้มาที่นี่ ลิงก์ที่เคยชี้ไปหาตัวเลขที่ไม่มีใช้ได้แล้ว
+- video-editing `scripts/html_to_video.py` ใหม่: หน้า HTML ที่มี `window.seek(t)` → MP4 ทีละเฟรม + แผ่น storyboard · ไม่ทับไฟล์เดิม · มี `--self-test` · ส่วนใหม่ "Animated HTML page as video" · `production-tools.md` และ playbook video ชี้มา
+
 ## 0.47.8 — 2026-12-08
 
 - video-script: กฎหลักข้อใหม่ ภาพต้องเหมือนการใช้งานจริง · `clip-script.md` ส่วนใหม่ "Look like real use" (หน้าจอที่คนเห็นจริง · ไม่วาด UI ทับเอง · ชื่อหรือป้ายโผล่ครั้งเดียวต่อเฟรม · ลำดับและความเร็วจริง · ข้อมูลตัวอย่างที่น่าเชื่อ) พร้อมบรรทัดตรวจก่อนส่ง ตามที่เจ้าของติคลิป Lite Viewer ว่าการ์ดโทรเข้ามีคำว่า "แม่" 2 ที่ ดูไม่สมจริง

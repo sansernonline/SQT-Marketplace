@@ -40,6 +40,7 @@ Not for: Thai subtitles as `.srt` or editing the finished file → `video-editin
 |---|---|
 | [`references/clip-script.md`](references/clip-script.md) | Writing a picture-led short clip from hook to shot list (steps, caption table, checks) |
 | [`references/on-camera.md`](references/on-camera.md) | Writing or fixing a script for a person speaking on camera |
+| [`references/characters.md`](references/characters.md) | The clip has a person, mascot or named role (on screen, on a phone screen or voice only): one sheet per character before the storyboard |
 | [`references/hooks-and-example.md`](references/hooks-and-example.md) | Picking a hook pattern (picture-led and spoken) or per-shot briefs; a finished 12 s example |
 | [`references/shot-list-template.md`](references/shot-list-template.md) | Writing the shot list |
 | [`references/production-tools.md`](references/production-tools.md) | Choosing an editor or code tool (CapCut, DaVinci Resolve, HyperFrames, Remotion), licences, export sizes |

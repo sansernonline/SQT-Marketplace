@@ -1,6 +1,6 @@
 # Tools for turning a script into a clip
 
-Open this file after you have the shot list from step 5 of `SKILL.md`, when you must choose what to edit with, how to add Thai subtitles, and how far music and fonts can be used · every item was checked against the official pages on 2026-10-23 · prices and terms change often, so for client work or ads, open the official pages again before sending · the label (our approach) marks a default the team chose itself, not a fact from a source
+Open this file after you have the shot list from step 6 of `clip-script.md`, when you must choose what to edit with, how to add Thai subtitles, and how far music and fonts can be used · every item was checked against the official pages on 2026-10-23 · prices and terms change often, so for client work or ads, open the official pages again before sending · the label (our approach) marks a default the team chose itself, not a fact from a source
 
 ## 1 · Choose a tool
 
@@ -17,6 +17,7 @@ Remotion Company License prices: Creators $25 per seat per month · Automators $
 
 - Making a single clip yourself for TikTok: CapCut finishes fastest
 - Client clips or ads that go to several platforms: cut in the DaVinci Resolve free version, then use licensed music and fonts (sections 4 and 5)
+- A short app demo or motion-text clip built from screens, with no new install: an HTML page with `window.seek(t)` rendered by `video-editing` `scripts/html_to_video.py` (Playwright + ffmpeg)
 - Dozens of clips with the same look where price or text changes with data: use HyperFrames or Remotion · if the company has more than 3 employees and picks Remotion, put the Company License fee in the budget too
 
 ## 2 · CapCut: how far music, templates, and fonts can be used commercially
