@@ -1,6 +1,6 @@
 # Light on RAM and CPU — simple code that does not waste the machine
 
-> The owner's machines often run low on memory and CPU (owner 2026-12-06, D113), and the same code later runs on a small server. Simple code and light code usually agree: the shortest version is often the one that does the least work. When they disagree, keep the simple version until a measurement shows a real cost.
+> The owner's machines often run low on memory and CPU (owner 2026-12-06: keep working slowly on a low-memory machine), and the same code later runs on a small server. Simple code and light code usually agree: the shortest version is often the one that does the least work. When they disagree, keep the simple version until a measurement shows a real cost.
 
 This page sets defaults, not tuning. Do not micro-optimise code nobody measured. Do avoid the patterns below from the first draft, because each one costs memory or CPU for no gain and is no harder to write the light way.
 
@@ -13,7 +13,7 @@ This page sets defaults, not tuning. Do not micro-optimise code nobody measured.
 | Keep only the running result (a total, a count per key, the top N) | The result is usually far smaller than the input | Keeping every row "in case" |
 | Give every cache and in-memory list a ceiling (maximum entries or bytes, plus an expiry time) | An unbounded cache is a memory leak that grows slowly until the process dies | A plain dictionary or `Map` that only ever grows |
 | Close what you open in the same block (`with` · `using` · `try/finally`) and remove listeners and timers when the screen or job ends | Open files, sockets and handlers keep their memory and keep CPU waking up | Relying on the garbage collector or program exit |
-| Shrink images and media before holding them (decode at display size, load images only when they scroll into view) | A decoded photo takes width × height × 4 bytes, many times its file size | Loading full-size originals to show thumbnails |
+| Shrink images and media before holding them (decode at display size, load images only when they scroll into view) | A decoded photo typically takes width × height × 4 bytes (8-bit RGBA), many times its file size | Loading full-size originals to show thumbnails |
 | Import a heavy library only where it is used, and choose the smaller library when two do the job | Every import costs startup time and resident memory in every process | Importing a large framework for one helper |
 
 ## 2 · CPU: do each piece of work once, and do nothing while idle
@@ -22,9 +22,9 @@ This page sets defaults, not tuning. Do not micro-optimise code nobody measured.
 |---|---|---|
 | Lift work that does not change out of the loop (compile a regex once, open one connection, read config once) | The loop body runs n times, so anything inside it is multiplied by n | Rebuilding the same object on every pass |
 | Look items up in a set or dictionary when you check membership many times | A list scan inside a loop turns linear work into n × m | `if x in some_list` inside a loop over another list |
-| Wait for an event, a callback or a timer with backoff, and let the process sleep | An idle program should sit near 0% CPU | `while True` polling with no sleep, or a very short sleep |
+| Wait for an event, a callback or a timer with backoff, and let the process sleep | An idle program should usually sit near 0% CPU | `while True` polling with no sleep, or a very short sleep |
 | In the browser, animate with `requestAnimationFrame` or CSS, pause animations and timers when the tab is hidden, and debounce scroll, resize and typing handlers | The page then stops drawing when nobody can see it | `setInterval` redrawing every few milliseconds forever |
-| Bound parallel work (a worker pool sized to the CPU cores, a queue) | More threads than cores only add switching and memory per thread | One thread, process or promise per item for a list of thousands |
+| Bound parallel work (a worker pool and a queue; for CPU-bound work, about one worker per core) | For CPU-bound work, more threads than cores only add switching and memory per thread; I/O-bound pools can be larger but still need a limit | One thread, process or promise per item for a list of thousands |
 | On a developer machine, run one heavy job at a time (build · test · eval) and stop servers and watchers when done; point file watchers away from `node_modules`, `.git` and build output | Parallel heavy jobs on a low-memory machine swap and slow everything down | Starting every job at once and leaving dev servers running |
 
 ## 3 · Prove it when it matters
@@ -36,7 +36,7 @@ Measure before and after on the same input whenever you change code for speed or
 - Browser: the Performance and Memory panels in developer tools.
 - Windows, any process: `Get-Process <name> | Select-Object WorkingSet64, CPU` in PowerShell.
 
-A rule of thumb for a check that needs no tool: run the job on an input 10 times larger. If memory grows about 10 times too, the code holds the whole input; streaming code stays flat.
+A rule of thumb for a check that needs no tool: run the job on an input 10 times larger. If memory grows about 10 times too, the code holds the whole input; streaming code stays flat, or grows only as much as the result itself grows (for example, more distinct customers).
 
 ## 4 · Where this stops
 

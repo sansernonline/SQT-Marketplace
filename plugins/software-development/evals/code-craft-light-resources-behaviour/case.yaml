@@ -20,11 +20,6 @@ graders:
     pattern: 'csv\.(reader|DictReader)|chunksize\s*='
     match: contains
     target: last_message
-  - name: no-whole-file-load
-    type: regex
-    pattern: '\.read\(\)|\.readlines\(\)|read_csv\([^)\n]*\)(?![^\n]*chunksize)'
-    match: not_contains
-    target: last_message
   - name: memory-bounded-by-result
     type: llm
     focus: last_message
@@ -34,3 +29,4 @@ graders:
       1. หน่วยความจำที่ใช้ขึ้นกับจำนวนลูกค้า ไม่ขึ้นกับขนาดไฟล์ (เก็บแค่ยอดรวมต่อลูกค้า ไม่เก็บทุกแถว)
       2. ยอดเงินใช้ Decimal หรือหน่วยสตางค์เป็นจำนวนเต็ม ไม่ใช้ float บวกสะสม
       3. เปิดไฟล์ด้วย with ให้ปิดเองเมื่อจบ
+      4. โค้ดไม่โหลดทั้งไฟล์ (ไม่มี read() ที่ไม่ระบุขนาด · readlines() · read_csv ที่ไม่มี chunksize) ส่วนคำอธิบายที่เอ่ยถึงคำสั่งเหล่านี้ว่าไม่ควรใช้ ไม่นับเป็นข้อเสีย
