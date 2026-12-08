@@ -67,14 +67,16 @@ Fewer than 20 closed trades: report the numbers but say the sample is too small 
 ### Workflow
 
 0. If the journal is the user's own Excel or Google Sheets file with formulas (not the plain CSV from mode 1), run the 9 checks in [references/spreadsheet-check.md](references/spreadsheet-check.md) first; a broken range or a typed-in commission rate makes every stat below wrong.
-1. Load closed trades since the last review (filter rows by `date_out` into a temp file first, because the script has no date option, then pass that file to the script; do not read the whole journal into context); separate `live` and `paper`.
-2. Run `scripts/trade-stats.mjs` (win rate, average win and loss in R, payoff, expectancy, profit factor, max drawdown, streaks, violation rate) and show its output once so the user can check it; do not compute by hand. Self-test: `node scripts/trade-stats.mjs --self-test`.
+1. Load closed trades since the last review; separate `live` and `paper`.
+   - **Journal file:** filter rows by `date_out` into a temp file first, because the script has no date option, then pass that file to the script; do not read the whole journal into context.
+   - **Trades pasted in chat, or a user who wants no files written:** pipe them to the script on stdin with `-` (`node scripts/trade-stats.mjs - <<'CSV'` … `CSV`) instead of computing by hand.
+2. Run `scripts/trade-stats.mjs` (win rate, average win and loss in R, payoff, expectancy, profit factor, max drawdown, streaks, violation count and rate) and show its output once so the user can check it; do not compute by hand, because hand sums over many rows drift and the user cannot check them. Self-test: `node scripts/trade-stats.mjs --self-test`.
 3. **Group losing trades** by setup, by emotion tag, by day of week / time of day, and by violation; find the cluster with the largest total -R, not the most memorable trade.
 4. **Name one pattern** that cost the most this period, quoting 2-3 actual journal lines as evidence.
-5. **Write one rule** as a countable gate: "No entry within 15 minutes after a stop-out" or "No `breakout-volume` entry when volume < 1.5x average".
+5. **Write one rule** as a countable gate with a single condition: "No entry within 15 minutes after a stop-out" or "No `breakout-volume` entry when volume < 1.5x average". One condition and one rule per period, because with two changes at once the next review cannot tell which one helped; a second problem worth fixing goes in one line as "watch next review", not as another rule.
 6. Verdict on last period's rule: followed how often, did it help: keep / adjust / drop.
 
-Output (mode 2): one page: stats table (live, paper separately) · sample-size warning if N < 20 · the one pattern with quoted evidence · the one new rule · last rule's verdict. No pep talks, no list of ten lessons.
+Output (mode 2): one page: stats table (live, paper separately) · sample-size warning in plain words if N < 20 ("9 trades is too few to judge the strategy") · the violation count and rate ("broke a rule in 3 of 9 trades, 33%"), and when it is above 10% say the stats describe the rule-breaking · the one pattern with quoted evidence · the one new rule · last rule's verdict. No pep talks, no list of ten lessons.
 
 Related: strategy practice in `trade-journal` part `trade-practice`; sizing fixes in `position-sizing`.
 

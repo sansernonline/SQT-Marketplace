@@ -2,7 +2,7 @@
 
 สคริปต์ให้คนรันเอง และกฎประจำตัวระดับเครื่อง — ไม่ใช่ส่วนหนึ่งของ plugin · Claude ไม่ได้โหลดไฟล์ในโฟลเดอร์นี้
 
-**โฟลเดอร์ประจำใน `_to_delete/`** ที่สคริปต์เขียนเองโดยไม่ต้องสร้างโฟลเดอร์งาน (ข้อยกเว้นตามกฎ temp-file-discipline ข้อ 4): `_to_delete/bench/` ผลวัดความเร็วของ `evals/speed/` · `_to_delete/diagrams/` ไฟล์กลางทางของ `diagrams/make.py` · `_to_delete/labels/` ป้ายของ `evals/judge/sample.mjs`
+**โฟลเดอร์ประจำใน `_to_delete/`** ที่สคริปต์เขียนเองโดยไม่ต้องสร้างโฟลเดอร์งาน (ข้อยกเว้นตามกฎ temp-file-discipline ข้อ 4): `_to_delete/bench/` ผลวัดความเร็วของ `evals/speed/` · `_to_delete/diagrams/` ไฟล์กลางทางของ `diagrams/make.py` · `_to_delete/labels/` ป้ายของ `evals/judge/sample.mjs` · `_to_delete/docker-eval/` ผล eval จาก `evals/docker/run-shell-case.sh`
 
 ```
 scripts/

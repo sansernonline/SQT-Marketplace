@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // trade-stats.mjs - win rate, expectancy in R, max drawdown and streaks from a trade journal (Node stdlib only)
-// Usage: node trade-stats.mjs <file.json|file.csv> [--capital 100000] [--json]   |   node trade-stats.mjs --self-test
+// Usage: node trade-stats.mjs <file.json|file.csv|-> [--capital 100000] [--json]   |   node trade-stats.mjs --self-test
 // JSON: [ {...} ] or { "capital": 100000, "trades": [ {...} ] } · CSV: the trade-journal.csv header
+// "-" reads stdin (CSV, or JSON when it starts with [ or {), for trades pasted in chat when no file may be written
 // Per trade: r_multiple (required; blank = still open, skipped) · optional account (live/paper), pnl_baht, violation
 // Rows must be in exit order: drawdown and streaks follow file order.
 import { readFileSync } from 'node:fs';
@@ -107,6 +108,7 @@ export function statsFor(trades, capital) {
     maxDrawdownPct: ddBaht ? (ddBaht.dd / ddBaht.peak) * 100 : null,
     maxWinStreak: longestRun(trades.map((t) => t.r > 0)),
     maxLossStreak: longestRun(trades.map((t) => t.r <= 0)),
+    violations: trades.filter((t) => t.violation).length,
     violationRate: trades.filter((t) => t.violation).length / n,
     smallSample: n < MIN_SAMPLE,
   };
@@ -141,7 +143,7 @@ export function report(r) {
       `| Max drawdown | ${f(s.maxDrawdownR)}R${s.maxDrawdownPct === null ? '' : ` (${f(s.maxDrawdownPct, 1)}% ของทุน)`} |`,
       `| ชนะติดกันยาวสุด | ${s.maxWinStreak} |`,
       `| แพ้ติดกันยาวสุด | ${s.maxLossStreak} |`,
-      `| ฝ่าฝืนกฎ | ${pct(s.violationRate)}${s.violationRate > MAX_VIOLATION_RATE ? ` · เกิน ${MAX_VIOLATION_RATE * 100}%: ตัวเลขนี้สะท้อนการผิดกฎ ไม่ใช่กลยุทธ์` : ''} |`,
+      `| ฝ่าฝืนกฎ | ${pct(s.violationRate)} (${s.violations}/${s.n})${s.violationRate > MAX_VIOLATION_RATE ? ` · เกิน ${MAX_VIOLATION_RATE * 100}%: ตัวเลขนี้สะท้อนการผิดกฎ ไม่ใช่กลยุทธ์` : ''} |`,
       '',
     );
     if (s.smallSample) out.push(`ตัวอย่างน้อย: ใช้ดูการทำตามกฎได้ ยังตัดสินว่ากลยุทธ์ดีหรือไม่ไม่ได้`, '');
@@ -184,7 +186,8 @@ function selfTest() {
   t('live/paper split', Object.keys(mix.groups).join() === 'live,paper' && mix.open === 1 && near(mix.groups.live.violationRate, 1));
   // edge/ts-viol.csv: "no" "false" "0" "ไม่" and blank are not violations (was 75%)
   const viol = analyze(parseCsv(['account,r_multiple,pnl_baht,violation', 'live,2,2000,no', 'live,-1,-1000,False', 'live,1,1000,', 'live,-1,-1000,0', 'live,1,1,ไม่', 'live,1,1,moved-stop'].join('\n'))).groups.live;
-  t('violation no/false/0/ไม่/blank not counted', near(viol.violationRate, 1 / 6));
+  t('violation no/false/0/ไม่/blank not counted', near(viol.violationRate, 1 / 6) && viol.violations === 1);
+  t('report shows violation count', report({ open: 0, groups: { live: viol } }).includes('16.7% (1/6)'));
   // CSV with a quoted comma
   const csv = parseCsv('id,account,reason,r_multiple\n1,live,"broke high, volume 2x",1.55\n2,paper,x,-1\n');
   t('CSV quotes', csv.length === 2 && csv[0].reason === 'broke high, volume 2x' && csv[0].r_multiple === '1.55');
@@ -204,16 +207,18 @@ if (args.includes('--self-test')) selfTest();
 else {
   const capIdx = args.indexOf('--capital');
   const file = args.find((a, i) => !a.startsWith('--') && (capIdx < 0 || i !== capIdx + 1));
-  if (!file) { console.error('usage: node trade-stats.mjs <file.json|file.csv> [--capital 100000] [--json] | --self-test'); process.exit(2); }
+  if (!file) { console.error('usage: node trade-stats.mjs <file.json|file.csv|-> [--capital 100000] [--json] | --self-test   (- reads pasted CSV or JSON from stdin)'); process.exit(2); }
   try {
-    const text = readFileSync(file, 'utf8');
-    const data = file.toLowerCase().endsWith('.csv') ? parseCsv(text) : JSON.parse(text);
+    const text = readFileSync(file === '-' ? 0 : file, 'utf8');
+    const isCsv = file === '-' ? !/^\s*[[{]/.test(text) : file.toLowerCase().endsWith('.csv');
+    const data = isCsv ? parseCsv(text) : JSON.parse(text);
     const trades = Array.isArray(data) ? data : data?.trades;
     const capital = capIdx >= 0 ? Number(args[capIdx + 1]) : data?.capital;
     const r = analyze(trades, capital);
     console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : report(r));
   } catch (e) {
-    console.error(`error: ${e instanceof SyntaxError ? `file ${file} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
+    const src = file === '-' ? 'stdin' : `file ${file}`;
+    console.error(`error: ${e instanceof SyntaxError ? `${src} is not valid JSON (${e.message})` : e.code === 'ENOENT' ? `file not found: ${file}` : e.message}`);
     process.exit(1);
   }
 }
