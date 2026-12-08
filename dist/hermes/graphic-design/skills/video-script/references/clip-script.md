@@ -25,6 +25,20 @@ Viewers decide in the first 3 seconds, and most watch with the sound off: write 
 9. **Music:** use the platform's licensed library or tracks you own a licence for; commercial accounts often have a narrower library than personal ones (รอยืนยัน per platform).
 10. Run the `design-gate/no-ai-look` check (section 3): its script on HTML/CSS, the eye check (3.2) on images and other files.
 
+## Look like real use
+
+The picture must be what the viewer would really see while using the product or device. Viewers believe what looks like their own screen; anything that real use would never show (a stand-in card, a label repeated for emphasis, a step out of order) reads as an advert and they stop trusting the clip.
+
+Scope: shots that show a product, app or device being used. Offer text, the CTA and the end card are on-screen marketing text and follow the caption table below instead.
+
+- **Show only what real use shows.** Each step is a screen or state that really exists; take it from the product itself, or from the project mockup put into that state.
+- **Add nothing on top.** No banner, badge or card the product does not have. If a needed state is missing, add it to the mockup first, then capture it.
+- **Each name or label once per frame,** the way the real screen shows it. Caption and voice-over carry the story; the picture does not repeat them.
+- **Real actions, real order, believable speed.** Things happen in the order a person would do them, and the screen changes after the action, not before.
+- **Believable sample data.** Names, IDs and times in the product's real format, the same in every shot, never real customer data.
+
+Example from the Lite Viewer teaser, 2026-12-08 (owner said a call shown as a white card with "แม่" twice looked fake): the fix was a phone with a real incoming-call screen (status bar, contact picture, name once, answer and decline), vibrating in bursts of about half a second, a soft fading circle for the thumb tap, then a call timer · after the app's accept button, the app's own toast instead of a drawn green banner. Treat these as starting values to adjust by eye.
+
 ## Caption and on-screen text rules
 
 | Rule | Value |
@@ -43,6 +57,7 @@ Viewers decide in the first 3 seconds, and most watch with the sound off: write 
 
 - Hook in one sentence, product or problem visible in frame 1
 - One message and one CTA; offer and CTA shown as text
+- Shots of the product in use show only what real use shows, add nothing on top, and show each name or label once per frame (offer, CTA and end card excluded)
 - Captions pass the table above and were read on a phone with sound off
 - The line `ด่านก่อนลงมือ:` closes the work
 
