@@ -22,7 +22,7 @@ Templates: [references/watchlist-template.md](references/watchlist-template.md).
 
 1. Tie each name or event to a reason the user wrote down: a thesis pillar or a holding.
 2. Write down, before the event, what the user will do in each case (better than the thesis needs, as needed, worse).
-3. Mark any date the company has not announced as "expected (not announced)". In a Thai reply, write the exact words `ยังไม่ประกาศ` next to that date (for example "วันที่งบ: ยังไม่ประกาศ"), then say where to look it up live (the company's investor-relations page or the exchange's company calendar). Do not offer an estimated date from memory.
+3. Mark any date the company has not announced as "expected (not announced)". In a Thai reply, write the exact words `ยังไม่ประกาศ` next to that date (for example "วันที่งบ: ยังไม่ประกาศ"), then say where to look it up live (the company's investor-relations page or the exchange's company calendar). Do not offer an estimated date from memory, and that includes "it is usually around mid-February" and "last year it came out on the 14th", because a reader plans around any date you print. The legal filing deadline may be mentioned only as the latest allowed date, in words that say it is not the announcement date ("ต้องส่งไม่เกิน 45 วันหลังปิดไตรมาส ซึ่งเป็นเส้นตายตามกฎ ไม่ใช่วันประกาศ").
 4. In the final reply, say how the news ties to the holding (what part of the company's income it touches) and what to check next, even when live data is missing. Mark each unchecked figure `ยังไม่ได้ตรวจ`.
 
 ## Check before done
