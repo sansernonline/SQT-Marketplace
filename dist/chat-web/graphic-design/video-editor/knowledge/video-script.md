@@ -38,12 +38,57 @@ Not for: Thai subtitles as `.srt` or editing the finished file → `video-editin
 |---|---|
 | [`references/clip-script.md`](references/clip-script.md) | Writing a picture-led short clip from hook to shot list (steps, caption table, checks) |
 | [`references/on-camera.md`](references/on-camera.md) | Writing or fixing a script for a person speaking on camera |
+| [`references/characters.md`](references/characters.md) | The clip has a person, mascot or named role (on screen, on a phone screen or voice only): one sheet per character before the storyboard |
 | [`references/hooks-and-example.md`](references/hooks-and-example.md) | Picking a hook pattern (picture-led and spoken) or per-shot briefs; a finished 12 s example |
 | [`references/shot-list-template.md`](references/shot-list-template.md) | Writing the shot list |
 | [`references/production-tools.md`](references/production-tools.md) | Choosing an editor or code tool (CapCut, DaVinci Resolve, HyperFrames, Remotion), licences, export sizes |
 | [`references/on-camera-worked-example.md`](references/on-camera-worked-example.md) | A full 45-second coffee shop review script as a model |
 | [`references/sources-clip.md`](references/sources-clip.md) | Caption rule sources and check dates |
 | [`references/sources-on-camera.md`](references/sources-on-camera.md) | Where each video-script rule comes from |
+
+
+## reference: characters.md
+
+# Characters in a clip — one sheet per character, written before the storyboard
+
+> **One rule:** every character who appears or speaks has a sheet, and every shot is checked against it. A face, a name or a voice that drifts between shots makes viewers think they are watching someone else.
+
+## Use when
+- The clip has a person, a mascot, or a named role (the helper, the customer, mum on the phone), even if they appear only as a name on a screen or a voice
+- AI images or video will draw the same character in more than one shot
+
+Not for: the brand's visual style lock (colour, light, lens) → `brand-kit` `references/style-lock.md` · voice settings in detail → `video-editing` part `narration-th`
+
+## The sheet (one per character)
+
+| Field | What to write | Why |
+|---|---|---|
+| Name and role | Who they are in this story, in one line ("ช่างสมชาย, the helper who narrates") | The script and the captions must use the same name |
+| Where they appear | Picture · name on a screen · voice only | A voice-only character still needs a consistent voice |
+| Look | One approved reference image; for AI, also front, three-quarter and side views plus one expression [1][2] | AI tools keep identity best from one fixed reference reused for every shot |
+| Must never change | A short "never" list: hair, glasses, clothes colour, logo on the shirt, age [3] | Drift usually starts in small details |
+| Voice | Engine · voice name · speed (for example `edge` · `th-TH-NiwatNeural` · `+5%`), or the real person who records it | Mixed voices for one character sound like two people |
+| Sample data | The name, ID or phone contact the character uses on screens, in the product's real format | The same ID must appear in every shot (see `clip-script.md` "Look like real use") |
+| Rights | Own drawing, licensed stock, or written consent of the real person | A real person's face or voice needs consent, a famous person is never used |
+
+## Steps
+1. List every character from the script, including voice-only roles and names shown on screens.
+2. Fill one sheet per character before the thumbnail storyboard; get the reference image approved first.
+3. In the storyboard, mark which character is in each shot.
+4. After generating or rendering, check every shot against the sheet: face, the "never" list, name spelling, voice. Redo a shot that fails; do not fix drift in the edit.
+
+## Check before done
+- Every character in the script has a sheet, voice-only roles included
+- One approved reference image per pictured character, reused for every shot
+- Name, ID and voice are the same in every shot and in the captions
+- Rights noted for every face and voice
+
+## Sources (viewed 2026-12-08)
+1. [Renderforest — How to maintain character consistency in AI videos](https://www.renderforest.com/blog/maintain-character-consistency-ai-videos)
+2. [invideo — Character reference sheets for AI video](https://invideo.io/faq/how-do-you-create-a-character-reference-sheet-for-ai/)
+3. [SSW Rules — Consistent AI-generated characters](https://www.ssw.com.au/rules/consistent-ai-generated-characters)
+
+The three are tool-vendor and practitioner pages, not a standard; the method (one approved reference, reused, checked per shot) is what they agree on.
 
 
 ## reference: clip-script.md
@@ -68,12 +113,13 @@ Viewers decide in the first 3 seconds, and most watch with the sound off: write 
 2. **Pick length and platform:** 9:16, 1080 × 1920; 7–15 s for an offer, 15–30 s for a demo, up to 60 s for a story (safe zones from `campaign-set`).
 3. **Write the hook** (0–3 s) with a pattern: show the result · call out the viewer · problem first · surprising number · before → after · question (examples → [`references/hooks-and-example.md`](hooks-and-example.md)). The product or problem is visible in the first frame; no logo intro, no slow fade-in, no black frame at the start; movement or text in frame 1. If the hook cannot be said in one sentence, the video has none yet.
 4. **Beat sheet,** one idea per 2–5 s: hook → problem or desire → proof/demo → offer → call to action (CTA). One video = one CTA. Show the offer and the CTA as text.
-5. **Shot list** with [`references/shot-list-template.md`](shot-list-template.md): visual, camera, motion, on-screen text, voice-over, duration.
-6. **Thumbnail storyboard,** one frame per shot in a grid. If the story does not read as stills, motion will not save it. Generate or shoot only after the storyboard is approved.
-7. **Per-shot generation brief** (style block from `brand-kit`) or shooting notes for a phone shoot; fields → `references/hooks-and-example.md`.
-8. **Captions,** burned-in or SubRip Text (SRT), by the table below; review on a phone with sound off. Platform auto-captions mis-transcribe Thai names, prices and brand words: correct them by hand.
-9. **Music:** use the platform's licensed library or tracks you own a licence for; commercial accounts often have a narrower library than personal ones (รอยืนยัน per platform).
-10. Run the `design-gate/no-ai-look` check (section 3): its script on HTML/CSS, the eye check (3.2) on images and other files.
+5. **Characters,** if anyone appears, speaks or is named on a screen: one sheet each with [`characters.md`](characters.md) (look, "never" list, voice, sample data), before the storyboard.
+6. **Shot list** with [`references/shot-list-template.md`](shot-list-template.md): visual, camera, motion, on-screen text, voice-over, SFX and music cues, duration.
+7. **Thumbnail storyboard,** one frame per shot in a grid, with the voice line and sound cue under each frame. If the story does not read as stills, motion will not save it. Generate or shoot only after the storyboard is approved.
+8. **Per-shot generation brief** (style block from `brand-kit`) or shooting notes for a phone shoot; fields → `references/hooks-and-example.md`.
+9. **Captions,** burned-in or SubRip Text (SRT), by the table below; review on a phone with sound off. Platform auto-captions mis-transcribe Thai names, prices and brand words: correct them by hand.
+10. **Music:** use the platform's licensed library or tracks you own a licence for; commercial accounts often have a narrower library than personal ones (รอยืนยัน per platform).
+11. Run the `design-gate/no-ai-look` check (section 3): its script on HTML/CSS, the eye check (3.2) on images and other files.
 
 ## Look like real use
 
@@ -86,6 +132,8 @@ Scope: shots that show a product, app or device being used. Offer text, the CTA 
 - **Each name or label once per frame,** the way the real screen shows it. Caption and voice-over carry the story; the picture does not repeat them.
 - **Real actions, real order, believable speed.** Things happen in the order a person would do them, and the screen changes after the action, not before.
 - **Believable sample data.** Names, IDs and times in the product's real format, the same in every shot, never real customer data.
+
+**App or software demo clip.** Start from the result the viewer wants, not a tour of the menus ([Descript](https://www.descript.com/blog/article/software-demo-videos)) · one shot = one action (type, press, see the result) · move the camera in on the control being used so it is readable on a phone · capture screens at the clip's own aspect ratio or crop on purpose, never stretch ([Process Street](https://www.process.st/product-demo-video/)) · build the picture from the real app or its mockup and render it with `video-editing` `scripts/html_to_video.py` (a page with `window.seek(t)`), so every frame is exact and the clip can be rebuilt after a change.
 
 Example from the Lite Viewer teaser, 2026-12-08 (owner said a call shown as a white card with "แม่" twice looked fake): the fix was a phone with a real incoming-call screen (status bar, contact picture, name once, answer and decline), vibrating in bursts of about half a second, a soft fading circle for the thumb tap, then a call timer · after the app's accept button, the app's own toast instead of a drawn green banner. Treat these as starting values to adjust by eye.
 
@@ -289,7 +337,7 @@ The spoken-hook table and its rules live in [`video-script` → `references/hook
 
 # Tools for turning a script into a clip
 
-Open this file after you have the shot list from step 5 of `SKILL.md`, when you must choose what to edit with, how to add Thai subtitles, and how far music and fonts can be used · every item was checked against the official pages on 2026-10-23 · prices and terms change often, so for client work or ads, open the official pages again before sending · the label (our approach) marks a default the team chose itself, not a fact from a source
+Open this file after you have the shot list from step 6 of `clip-script.md`, when you must choose what to edit with, how to add Thai subtitles, and how far music and fonts can be used · every item was checked against the official pages on 2026-10-23 · prices and terms change often, so for client work or ads, open the official pages again before sending · the label (our approach) marks a default the team chose itself, not a fact from a source
 
 ## 1 · Choose a tool
 
@@ -306,6 +354,7 @@ Remotion Company License prices: Creators $25 per seat per month · Automators $
 
 - Making a single clip yourself for TikTok: CapCut finishes fastest
 - Client clips or ads that go to several platforms: cut in the DaVinci Resolve free version, then use licensed music and fonts (sections 4 and 5)
+- A short app demo or motion-text clip built from screens, with no new install: an HTML page with `window.seek(t)` rendered by `video-editing` `scripts/html_to_video.py` (Playwright + ffmpeg)
 - Dozens of clips with the same look where price or text changes with data: use HyperFrames or Remotion · if the company has more than 3 employees and picks Remotion, put the Company License fee in the budget too
 
 ## 2 · CapCut: how far music, templates, and fonts can be used commercially
@@ -388,12 +437,14 @@ Style lock: <sheet + version> · Music: <track + licence source>
 
 ## Shot list
 
-| # | Start–end (s) | Duration | Visual (what we see) | Camera / motion | On-screen text (TH) | Counted chars | Min s (÷17 captions · ÷12 marketing text) | Voice-over / sound | Source (AI / shoot / stock) | Status |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 0–3 | 3 | | | | | | | | |
-| 2 | | | | | | | | | | |
-| 3 | | | | | | | | | | |
-| 4 | | | | | | | | | | |
+| # | Start–end (s) | Duration | Visual (what we see) | Camera / motion | On-screen text (TH) | Counted chars | Min s (÷17 captions · ÷12 marketing text) | Voice-over (line · start s) | SFX and music cues (what · at s) | Character (sheet) | Source (AI / shoot / stock / screen) | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0–3 | 3 | | | | | | | | | | |
+| 2 | | | | | | | | | | | | |
+| 3 | | | | | | | | | | | | |
+| 4 | | | | | | | | | | | | |
+
+Sound columns: time each SFX to the action it belongs to (a click on the press, a whoosh on the cut), and put music changes on a cut. Sound design is part of the edit, so it is planned here, not added at the end.
 
 Counted chars = Thai base characters (tone marks and above/below vowels not counted) plus spaces, digits and symbols. Captions that follow the voice-over: seconds = chars ÷ 17. On-screen marketing text: chars ÷ 12, min 1.5 s, offers ≥ 2.5 s.
 

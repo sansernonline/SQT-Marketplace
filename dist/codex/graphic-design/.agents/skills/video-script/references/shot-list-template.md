@@ -14,12 +14,14 @@ Style lock: <sheet + version> · Music: <track + licence source>
 
 ## Shot list
 
-| # | Start–end (s) | Duration | Visual (what we see) | Camera / motion | On-screen text (TH) | Counted chars | Min s (÷17 captions · ÷12 marketing text) | Voice-over / sound | Source (AI / shoot / stock) | Status |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 0–3 | 3 | | | | | | | | |
-| 2 | | | | | | | | | | |
-| 3 | | | | | | | | | | |
-| 4 | | | | | | | | | | |
+| # | Start–end (s) | Duration | Visual (what we see) | Camera / motion | On-screen text (TH) | Counted chars | Min s (÷17 captions · ÷12 marketing text) | Voice-over (line · start s) | SFX and music cues (what · at s) | Character (sheet) | Source (AI / shoot / stock / screen) | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0–3 | 3 | | | | | | | | | | |
+| 2 | | | | | | | | | | | | |
+| 3 | | | | | | | | | | | | |
+| 4 | | | | | | | | | | | | |
+
+Sound columns: time each SFX to the action it belongs to (a click on the press, a whoosh on the cut), and put music changes on a cut. Sound design is part of the edit, so it is planned here, not added at the end.
 
 Counted chars = Thai base characters (tone marks and above/below vowels not counted) plus spaces, digits and symbols. Captions that follow the voice-over: seconds = chars ÷ 17. On-screen marketing text: chars ÷ 12, min 1.5 s, offers ≥ 2.5 s.
 
