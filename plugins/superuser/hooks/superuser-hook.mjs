@@ -112,8 +112,9 @@ export function isCorrection(prompt) {
 export const TEAM_DIRS = [join(".claude", "superuser"), ".superuser"];
 
 // ~/.claude/superuser/ คือคิวกลางของเครื่อง ไม่ใช่โปรเจกต์ จึงข้ามโฟลเดอร์ home
+// ตอน eval ตัวทดสอบเปลี่ยน home เป็นโฟลเดอร์จำลอง จึงข้ามโฟลเดอร์ที่มี .claude/projects/ ด้วย เพราะมีแค่ใน home ที่ Claude Code ใช้อยู่ (2026-12-09: คำขอจาก eval ไปลงคิวกลางจริง แล้วถูกฉีดกลับเข้ารอบถัดไป)
 export function teamDirOf(root, home = homedir()) {
-  if (resolve(root) === resolve(home)) return null;
+  if (resolve(root) === resolve(home) || existsSync(join(root, ".claude", "projects"))) return null;
   const found = TEAM_DIRS.find((rel) => existsSync(join(root, rel)));
   return found ? join(root, found) : null;
 }
@@ -3306,6 +3307,13 @@ ${rows}
       const gated = requestLedger(d, { transcript: tr, session: "s", lastText: "ตอบ" });
       rmSync(d, { recursive: true, force: true });
       return fresh === "" && /missing: R2 "แทรกกลางงาน" · R3 "งานใหม่"/.test(gated);
+    }],
+    ["teamDirOf: a folder whose .claude/ holds projects/ is a Claude Code home, skipped even when the eval sandbox moved home · walking up from a folder inside it never stops there · a project folder is still found", [], true, () => {
+      const d = join(tmpdir(), `sqt-home-test-${process.pid}`), realHome = join(d, "user"), proj = join(d, "proj");
+      for (const p of [join(realHome, ".claude", "superuser"), join(realHome, ".claude", "projects"), join(proj, ".claude", "superuser"), join(realHome, "work")]) mkdirSync(p, { recursive: true });
+      try { return teamDirOf(realHome, join(d, "sandbox-home")) === null && teamDirOf(proj, join(d, "sandbox-home")) === join(proj, ".claude", "superuser")
+        && findProjectRoot(join(realHome, "work")) !== realHome && findProjectRoot(join(proj)) === proj; }
+      finally { rmSync(d, { recursive: true, force: true }); }
     }],
     ["request_ledger: single typed request is recorded as ตอบแล้ว without a gate · SessionStart shows open requests (max 3 lines)", [], true, () => {
       const d = join(tmpdir(), `sqt-req-test2-${process.pid}`); mkdirSync(d, { recursive: true });
