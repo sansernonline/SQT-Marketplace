@@ -15,6 +15,7 @@ description: Use when writing, changing or reviewing code, simple and readable
 | Naming a variable, function or file, "hard to read", "where does this go?" | [`references/readable-code.md`](references/readable-code.md) |
 | Changing code you have not read yet | [`references/code-orientation.md`](references/code-orientation.md) |
 | A small edit to shared code, "what else does this touch?" | [`references/blast-radius.md`](references/blast-radius.md) |
+| Reading big files or tables, loops, caches, timers, background work, "uses too much RAM or CPU", "the machine is slow" | [`references/light-on-ram-and-cpu.md`](references/light-on-ram-and-cpu.md) |
 | A slow page or API from N+1 queries, "should we cache this?", cache keys, TTL, stampede | [`references/slow-code-and-caching.md`](references/slow-code-and-caching.md) |
 | "Clean up duplicates or dead code" | [`references/code-gardener.md`](references/code-gardener.md) |
 | "Tech debt", a deliberate shortcut, "what do we fix between features?" | [`references/tech-debt-register.md`](references/tech-debt-register.md) |
@@ -31,11 +32,13 @@ description: Use when writing, changing or reviewing code, simple and readable
 5. **Name by meaning.** A number carries its unit (`timeoutMs`, `priceSatang`). A boolean starts with `is`, `has`, `should` or `can`, never a negative like `isNotReady`. Avoid `data`, `info`, `manager`, `helper`, `util` and `temp`.
 6. **Shape each function.** One level of detail per function. At most 3 parameters; beyond that, pass an object with named fields. No boolean parameter (`render(true)`). Return early instead of nesting `else`. Split a function that indents past 3 levels.
 7. **Write comments only for why.** A comment that says what the code does means the name is wrong: rename, then delete the comment. Keep a comment only for an outside constraint, an odd but deliberate decision, a business rule with its source clause, or a `TODO(owner)` with a condition.
+8. **Use little memory and CPU by default.** Read big input piece by piece and keep only the running result, filter where the data lives, give every cache a ceiling, close what you open, do repeated work once outside the loop, and let idle code sleep instead of polling. Measure before tuning further: [`references/light-on-ram-and-cpu.md`](references/light-on-ram-and-cpu.md).
 
 ## Check before done
 
 - Every rung of the ladder was considered, and nothing was added that the user did not ask for.
 - Non-trivial logic (a branch, loop, parser, money or security path) has one runnable check.
+- Memory stays flat as input grows (no whole-file or whole-table load), every cache and list has a ceiling, and nothing polls while idle.
 - **Never be lazy about** input validation at trust boundaries, error handling that prevents data loss, security, or anything the user explicitly asked for. If the user insists on the full version, build it.
 - Before a shared change, find every caller and run one real check on the riskiest one. Never answer "it probably affects nothing."
 - Code-gardener writes its findings to `docs/GARDEN.md` and does not delete code itself.

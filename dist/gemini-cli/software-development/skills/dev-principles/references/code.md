@@ -1,7 +1,7 @@
 # Principle · writing code
 > Code must be easy to read, change and trust, so that someone who comes later understands it without asking the author.
 
-Principles already owned by a skill are not repeated here: data shape first `code-craft` · replace before delete `code-craft` · safe to re-run `code-craft` · secure by default `security-gate` · write only what is needed `code-craft` · easy to read `code-craft`. This file adds only what those skills do not cover.
+Principles already owned by a skill are not repeated here: data shape first `code-craft` · replace before delete `code-craft` · safe to re-run `code-craft` · secure by default `security-gate` · write only what is needed `code-craft` · easy to read `code-craft` · light on RAM and CPU `code-craft`. This file adds only what those skills do not cover.
 
 ## What good work looks like
 1. **One change, one goal, and keep restructuring separate from adding behavior** — Small batches are reviewed faster and more carefully, have fewer bugs and are easier to roll back · Check by eye: the change can be summarized in one sentence, and the diff does not mix moves or renames with logic fixes (S1, S2, S3)
