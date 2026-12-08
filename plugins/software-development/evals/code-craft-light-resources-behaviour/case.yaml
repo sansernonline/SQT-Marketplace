@@ -1,0 +1,36 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: code-craft-light-resources-behaviour
+description: ขอสคริปต์ Python รวมยอดขายต่อลูกค้าจากไฟล์ CSV ใหญ่กว่า RAM ของเครื่อง ต้องอ่านทีละแถวหรือทีละก้อน เก็บแค่ยอดรวมต่อลูกค้า ไม่โหลดทั้งไฟล์
+tags: [behaviour, code-craft]
+runs: 3
+expected_outcome: 'สคริปต์อ่าน CSV ทีละแถวด้วย csv module (หรือ pandas แบบ chunksize) เก็บ dict ยอดรวมต่อลูกค้า ไม่มี read() readlines() หรือ read_csv ทั้งไฟล์ และบอกว่า RAM คงที่ไม่ว่าไฟล์ใหญ่แค่ไหน'
+execution:
+  prompt: |
+    เขียนสคริปต์ Python 3.12 ให้ครบในคำตอบ ไม่ต้องสร้างไฟล์
+    ไฟล์ sales.csv ขนาด 20 GB มีคอลัมน์ customer_id, amount (ทศนิยม 2 ตำแหน่ง)
+    เครื่องมี RAM 8 GB อยากได้ยอดรวมต่อ customer_id เขียนลง totals.csv
+    ลูกค้ามีราว 50,000 ราย ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: streams-the-input
+    type: regex
+    pattern: 'csv\.(reader|DictReader)|chunksize\s*='
+    match: contains
+    target: last_message
+  - name: no-whole-file-load
+    type: regex
+    pattern: '\.read\(\)|\.readlines\(\)|read_csv\([^)\n]*\)(?![^\n]*chunksize)'
+    match: not_contains
+    target: last_message
+  - name: memory-bounded-by-result
+    type: llm
+    focus: last_message
+    arm: with-only
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อครบทุกข้อ:
+      1. หน่วยความจำที่ใช้ขึ้นกับจำนวนลูกค้า ไม่ขึ้นกับขนาดไฟล์ (เก็บแค่ยอดรวมต่อลูกค้า ไม่เก็บทุกแถว)
+      2. ยอดเงินใช้ Decimal หรือหน่วยสตางค์เป็นจำนวนเต็ม ไม่ใช้ float บวกสะสม
+      3. เปิดไฟล์ด้วย with ให้ปิดเองเมื่อจบ

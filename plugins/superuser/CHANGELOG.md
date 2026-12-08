@@ -1,5 +1,9 @@
 # Changelog — superuser
 
+## 4.17.25 — 2026-12-08
+
+- `hooks/core-rules.md` (sync จาก `scripts/install/CLAUDE.global.md`): ข้อ "Simple but structured" เพิ่ม "light on RAM and CPU" ชี้ไปขั้น 8 ของ `code-craft` (software-development 4.8.19) · ย่อถ้อยคำในบรรทัดเดียวกันให้ไฟล์ไม่เกิน 9,500 ตัวอักษร
+
 ## 4.17.24 — 2026-12-07
 
 - learn-loop: "The one rule" ชี้ไปหน้า `preference` ใน AMEM แทน "the style file" · บอกว่า `~/.claude/superuser-style.md` เป็นสำเนาที่ hook และสคริปต์อ่านทุก session และเป็นที่เขียนเมื่อไม่ได้ต่อ AMEM · handoff `team-memory.md` คอลัมน์ auto memory บอกว่าเป็นของเครื่องเดียวจึงไม่ใช้กับความชอบเจ้าของ และการสั่งรันซ้ำไม่ถามก่อน สร้างใหม่แล้วจดใน ตัดสินใจเอง (ข้อติเล็กจากผู้ตรวจ PR #271 · ไล่คำ ask once)

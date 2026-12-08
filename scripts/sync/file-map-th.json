@@ -51,6 +51,7 @@
     "evals/travel-prep-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์เขียนโค้ดแปลงเวลาข้ามเขตเวลา เกี่ยวกับการเดินทางแต่ไม่ใช่การเตรียมทริป ต้องไม่เปิด travel-prep",
     "evals/travel-prep-trigger/case.yaml": "เคส eval: ผู้ใช้จะไปเที่ยวต่างประเทศอีกไม่กี่สัปดาห์และพาสปอร์ตใกล้หมดอายุ ไม่เอ่ยชื่อ skill ต้องทำให้ travel-prep ถูกเปิด",
     "evals/api-design-behaviour/case.yaml": "เคส eval: ผู้ใช้เรียก /software-development:api-design ออกแบบ endpoint ดึงรายการคำสั่งซื้อ ต้องแบ่งหน้าแบบ cursor · id เป็นสตริง · เงินเป็นสตริงคู่กับสกุลเงิน · 429 มี Retry-After",
+    "evals/code-craft-light-resources-behaviour/case.yaml": "เคส eval: ขอสคริปต์ Python รวมยอดขายต่อลูกค้าจาก CSV ใหญ่กว่า RAM ต้องอ่านทีละแถว เก็บแค่ยอดรวมต่อลูกค้า ไม่โหลดทั้งไฟล์",
     "evals/code-craft-behaviour/case.yaml": "เคส eval: ขอฟังก์ชันแคชอัตราแลกเปลี่ยนใน JavaScript ต้องมีคอมเมนต์ทางลัดที่บอกขีดจำกัดกับทางอัปเกรด ชื่อค่าเวลามีหน่วย และไม่มี boolean เป็นพารามิเตอร์ตำแหน่ง",
     "evals/code-craft-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์ขอคำสั่ง git บรรทัดเดียว ไม่ใช่การเขียนหรือรีวิวโค้ด ต้องไม่เปิด code-craft (กันคำอธิบาย skill ที่กว้างจนเปิดทุกงานที่มีคำสั่งหรือสคริปต์)",
     "evals/code-craft-trigger/case.yaml": "เคส eval: ผู้ใช้ขอให้ตั้งชื่อตัวแปรเวลาและ flag ในโค้ด JavaScript ที่อ่านยาก ไม่เอ่ยชื่อ skill ต้องทำให้ code-craft ถูกเปิด และชื่อที่ได้มีหน่วย",

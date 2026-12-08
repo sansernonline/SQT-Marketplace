@@ -1,5 +1,12 @@
 # Changelog — software-development
 
+## 4.8.19 — 2026-12-08
+
+- code-craft: เพิ่มขั้น 8 "ใช้ RAM และ CPU น้อยเป็นค่าตั้งต้น" กับหน้าใหม่ `references/light-on-ram-and-cpu.md` (อ่านข้อมูลใหญ่ทีละส่วน · กรองที่ฐานข้อมูล · แคชต้องมีเพดาน · ปิดสิ่งที่เปิด · งานซ้ำยกออกนอกลูป · ไม่วนเช็กตอนว่าง · วัดก่อนจูน) · ข้อตรวจก่อนส่งเพิ่ม 1 ข้อ · `slow-code-and-caching.md` ชี้มาหน้านี้
+- agent 8 ตัว (developer · data-engineer · devops-engineer · qa-tester · quant-analyst · security-engineer · solution-architect · clinical-data-analyst): เกณฑ์โค้ดจาก 2 ข้อเป็น 3 ข้อ เพิ่ม "light on RAM and CPU" · developer เพิ่มหลัก "Light on the machine"
+- dev-principles `code.md`: รายการหลักที่ skill ดูแลอยู่แล้ว เพิ่ม light on RAM and CPU
+- eval ใหม่ `code-craft-light-resources-behaviour`: สคริปต์รวมยอดจาก CSV 20 GB บนเครื่อง RAM 8 GB ต้องอ่านทีละแถว
+
 ## 4.8.18 — 2026-12-07
 
 - data-analysis: ถ้ายังบอกไม่ได้ว่าตัวเลขจะเปลี่ยนการตัดสินใจไหน ให้เลือกการตัดสินใจที่น่าจะใช่ที่สุดแล้วแสดงใน ตัดสินใจเอง แทนการถามเจ้าของก่อน · คำขอกว้างให้ตอบคำถามที่มีประโยชน์ที่สุดก่อน และแสดงข้ออื่นให้สลับได้ (ไล่คำ ask once)
