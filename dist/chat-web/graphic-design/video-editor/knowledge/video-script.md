@@ -26,7 +26,7 @@ Not for: Thai subtitles as `.srt` or editing the finished file → `video-editin
 - 9:16 at 1080 × 1920 · 7–15 s for an offer, 15–30 s for a demo, up to 60 s for a story · one CTA (call to action), shown as text.
 - Captions: at most 35 Thai characters per line and 2 lines · at most 17 characters per second · 5/6 s to 7 s on screen · no full stops · inside the safe zone.
 - Do not generate or shoot before the thumbnail storyboard is approved.
-- Make every screen look like real use: show the screen people really see (a real phone call screen, the app's real states), never a made-up card, and show each name or label only once per frame. Details in `clip-script.md` section "Look like real use".
+- Shots that show a product or device being used must look like real use: show only what the viewer would see while really using it, add nothing that is not there, and show each name or label once per frame. Offer text, CTA and the end card are separate on-screen text and follow the caption rules. Details in `clip-script.md` section "Look like real use".
 
 **On-camera speaking script** (`references/on-camera.md`)
 - Write for the ear: the first spoken sentence is a hook, never "สวัสดีครับ วันนี้จะมา…".
@@ -77,15 +77,17 @@ Viewers decide in the first 3 seconds, and most watch with the sound off: write 
 
 ## Look like real use
 
-Viewers trust a clip when it looks like their own phone or their own screen. A made-up card or a label shown twice reads as an advert, and they stop believing it (owner 2026-12-08: a call shown as a white card with "แม่" twice looked fake).
+The picture must be what the viewer would really see while using the product or device. Viewers believe what looks like their own screen; anything that real use would never show (a stand-in card, a label repeated for emphasis, a step out of order) reads as an advert and they stop trusting the clip.
 
-- **Show the real screen people see.** A phone call is a phone with an incoming-call screen (status bar, contact picture, name, answer and decline buttons), not a card with a name on it. An app step is a screen or state the app really has; take it from the app, or from the project mockup in that state.
-- **Do not invent UI on top.** If the app shows a toast after a button press, show that toast, not a bigger banner you drew. If the real state is missing, add it to the mockup first and then capture it.
-- **One name or label once per frame.** The picture shows the caller's name once, the way a phone does. Caption and voice-over carry the story; the picture does not repeat them.
-- **Real actions in a real order, at a believable speed.** The phone vibrates and then is answered · the ID is typed digit by digit · the cursor moves to the button before it presses · the screen changes after the press, not before.
-- **Believable sample data.** Names, IDs and times that match the product's format, the same in every shot, and never real customer data.
+Scope: shots that show a product, app or device being used. Offer text, the CTA and the end card are on-screen marketing text and follow the caption table below instead.
 
-Example values from the Lite Viewer teaser (a starting point, adjust by eye): phone vibrates in bursts of about half a second · thumb tap shown as a soft fading circle · after "answer" the screen switches to a call timer and a single "hang up" button.
+- **Show only what real use shows.** Each step is a screen or state that really exists; take it from the product itself, or from the project mockup put into that state.
+- **Add nothing on top.** No banner, badge or card the product does not have. If a needed state is missing, add it to the mockup first, then capture it.
+- **Each name or label once per frame,** the way the real screen shows it. Caption and voice-over carry the story; the picture does not repeat them.
+- **Real actions, real order, believable speed.** Things happen in the order a person would do them, and the screen changes after the action, not before.
+- **Believable sample data.** Names, IDs and times in the product's real format, the same in every shot, never real customer data.
+
+Example from the Lite Viewer teaser, 2026-12-08 (owner said a call shown as a white card with "แม่" twice looked fake): the fix was a phone with a real incoming-call screen (status bar, contact picture, name once, answer and decline), vibrating in bursts of about half a second, a soft fading circle for the thumb tap, then a call timer · after the app's accept button, the app's own toast instead of a drawn green banner. Treat these as starting values to adjust by eye.
 
 ## Caption and on-screen text rules
 
@@ -105,7 +107,7 @@ Example values from the Lite Viewer teaser (a starting point, adjust by eye): ph
 
 - Hook in one sentence, product or problem visible in frame 1
 - One message and one CTA; offer and CTA shown as text
-- Every screen is one the viewer would really see (real phone UI, real app states); no made-up cards; each name or label appears once per frame
+- Shots of the product in use show only what real use shows, add nothing on top, and show each name or label once per frame (offer, CTA and end card excluded)
 - Captions pass the table above and were read on a phone with sound off
 - The line `ด่านก่อนลงมือ:` closes the work
 
