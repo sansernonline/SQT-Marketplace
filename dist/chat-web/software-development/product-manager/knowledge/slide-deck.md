@@ -226,7 +226,7 @@ If the work matches several rows, go by the audience (fitness but asking executi
 When the user says "สดใส" (bright) "น่าดู" (good to look at) "ไม่จืด" (not flat), or says nothing at all, do the following by default (`design-gate/no-ai-look` forbids ordering by free-floating adjectives, so this is turned into rules that can be checked):
 
 1. **Light background by default.** Use a dark background only when the source work or app is dark (the script says `พื้นต้นทาง … (เข้ม)`)
-2. **Full-slide main colour** on the cover, section openers and closing page · `build_deck.py --theme bright` does all 3 types (`.hero` `.divider` `.close`) · `StageDeck(block=True)` does the cover and chapter dividers (no separate closing page) · content pages use a light background, with cards tinted faintly with the main colour
+2. **Full-slide main colour** on the cover, section openers and closing page (a level 1 deck: cover and closing only, per item 3.1) · `build_deck.py --theme bright` does all 3 types (`.hero` `.divider` `.close`) · `StageDeck(block=True)` does the cover and chapter dividers (no separate closing page) · content pages use a light background, with cards tinted faintly with the main colour
    - **Logos on solid-colour pages use a pure white or pure black version** to match that page's text colour, because a logo the same colour as the background, or close to it, disappears · if you only have a coloured logo, place it on a white rounded box, or move the logo to the first content page
 3. **Secondary colour from the source** (if any) separates sections, for example section 2's opener is fully the secondary colour, or it emphasises numbers whose meaning differs from the main colour · the whole deck has at most 3 colours plus status colours
 4. **Real images in at least 1 of every 3 slides.** Images from the source work, screenshots, product photos, or images made per `image-generation` · no more than 3 text-only slides in a row
@@ -246,7 +246,7 @@ Pick the level per `design-gate` part `clean-by-job` (superuser) and write it in
 | Informs: lectures · research · medical · reports · training · system demos (rows Medical, Finance, Software, Research, Memorials of item 2) | 1 on content slides · 2 on the cover and closing | Content slides follow the 8 principles of `clean-by-job`: light background, one accent, white cards with a thin border and a soft shadow, no decorative layers · full-slide main colour only on the cover and closing (`.hero` `.close`) · section openers are plain slides with the section title and a faint tint, not `.divider` (in `StageDeck`, an ordinary content slide instead of `section()`) · the theme's gradient in one place only |
 | Persuades: product launches · sport · events · food and travel · pitches | 2 | Item 3 in full; each content slide still has one highlight, and the rest follows the 8 principles |
 
-A level 1 deck still has depth: keep the soft card shadow and faint tints (`clean-by-job` "Clean is not flat").
+The background still follows item 3 point 1: a demo of a dark app keeps its dark background, and level 1 then changes only the decoration, the single accent and the cards. A level 1 deck still has depth: keep the soft card shadow and faint tints (`clean-by-job` "Clean is not flat").
 
 ## 4 · Put it into the tools
 

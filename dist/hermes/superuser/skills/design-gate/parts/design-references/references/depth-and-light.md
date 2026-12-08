@@ -14,7 +14,7 @@ Goal: the page reads as 3 layers with one light source, and has 1–2 moving ele
 
 In the owner's deck the overlaps carry most of the depth, more than the shadows (eye read 2026-11-17, not measured): an icon tile sitting half over a photo edge, a photo bleeding off the page edge, a label sticking out past a card. Plan at least 2 overlaps per page.
 
-**The back layer needs one strong thing.** A test without photos (2026-11-17, fictional company, 3 slides + 1 banner) came out clean but flatter than the owner's deck: faded line icons in card headers read as filler. Give the back layer one of: a real photo (light agrees with the page) · a large dark or brand-colour block cut on a diagonal (the test cover did this and had the most depth) · a product screen or document mock-up. A faint icon is not enough.
+**The back layer needs one strong thing** (a clean level 1 piece per `design-gate/clean-by-job` takes only a real photo or a real screenshot here, never the diagonal block or other decoration). A test without photos (2026-11-17, fictional company, 3 slides + 1 banner) came out clean but flatter than the owner's deck: faded line icons in card headers read as filler. Give the back layer one of: a real photo (light agrees with the page) · a large dark or brand-colour block cut on a diagonal (the test cover did this and had the most depth) · a product screen or document mock-up. A faint icon is not enough.
 
 **Break the identical-card grid.** 4 cards that are the same shape with an icon tile each still look like a template (same test). Make one card the lead (larger, darker, or with the photo), or give each card a real number or image instead of a decorative icon.
 

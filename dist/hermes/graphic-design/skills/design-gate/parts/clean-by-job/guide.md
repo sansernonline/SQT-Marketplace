@@ -14,8 +14,8 @@ Not for: the words on the piece → `human-writing` · spacing scales and tokens
 
 | Level | Jobs | Why |
 |---|---|---|
-| 1 · full clean | App screens · tools · dashboards · forms · documents and reports · diagrams inside documents · slides that inform (lectures, research, medical, status, training) | People use or read it for a long time; decoration tires the eye and slows the reading |
-| 2 · clean + 1 highlight | Sales and landing pages · company profiles · slide and document covers · section openers of a persuasive deck | People must remember it, yet still read it; one standout piece carries the memory |
+| 1 · full clean | App screens · tools · dashboards · forms · LINE rich menus · documents and reports · diagrams inside documents · slides that inform (lectures, research, medical, status, training) | People use or read it for a long time; decoration tires the eye and slows the reading |
+| 2 · clean + 1 highlight | Sales and landing pages · company profiles · brand kit pages · slide and document covers · section openers of a persuasive deck | People must remember it, yet still read it; one standout piece carries the memory |
 | 3 · expressive, 1 focal point | Posters · social ads · event banners · video thumbnails and covers · campaign key visuals | It must stop a scrolling eye; decoration is allowed, but everything still leads to one focal point |
 
 A piece that fits two rows takes the lower number for its content pages and may use the higher one only for its cover. A look the project already approved wins over this table (`no-ai-look` "A look the project already approved wins"); note the mismatch instead of redesigning.

@@ -2644,7 +2644,7 @@ Use it when: opening a new project and deciding which docs it needs · docs are 
 
 **Root folders: fixed names, created when real content exists, not in advance.** Use the names exactly as in this table, singular or plural as written. A near-miss name splits one kind of file across two folders and breaks links in docs and skills (found 2026-12-07 in 2 projects: `mockups/` and `asset/`; owner approved this table 2026-12-08).
 
-| Folder | Holds | Create when | Never name it |
+| Folder | Holds | Create when | Never name it at the root |
 |---|---|---|---|
 | `ref/` | Things received: TOR · meeting notes · screenshots of the old system · client files (read-only; never mix them into `docs/`) | You get files from the client or the old system | `refs/` · `reference/` · `references/` |
 | `docs/` | Every doc we write · `figures/` when a delivered doc has a self-drawn figure (otherwise the figure is stuck inside the `.docx`) · `decisions/` when a decision needs explaining later · `research/` when the user wants an app like an existing one | The first doc | `doc/` · `document/` · `documents/` |
