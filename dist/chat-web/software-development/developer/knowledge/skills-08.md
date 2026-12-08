@@ -2642,7 +2642,16 @@ Use it when: opening a new project and deciding which docs it needs · docs are 
 
 **Root exceptions:** `.sandbox/` may sit at the root when you use `infra-and-deploy` · `AGENTS.md` / `GEMINI.md` under the conditions above. Declare every exception in the README of the code folder.
 
-**Create folders when real content exists, not in advance:** `ref/` when you get files from the client or the old system (never mix them into `docs/`) · `docs/figures/` when a delivered doc has a self-drawn figure (otherwise the figure is stuck inside the `.docx` and cannot be edited) · `docs/decisions/` when a decision needs explaining later · `docs/research/` when the user wants an app like an existing one · `qa/` when test cases exist (test cases always live here; `docs/test-plan.md` holds only the plan) · `assets/` when there is a logo or icon.
+**Root folders: fixed names, created when real content exists, not in advance.** Use the names exactly as in this table, singular or plural as written. A near-miss name splits one kind of file across two folders and breaks links in docs and skills (found 2026-12-07 in 2 projects: `mockups/` and `asset/`; owner approved this table 2026-12-08).
+
+| Folder | Holds | Create when | Never name it |
+|---|---|---|---|
+| `ref/` | Things received: TOR · meeting notes · screenshots of the old system · client files (read-only; never mix them into `docs/`) | You get files from the client or the old system | `refs/` · `reference/` · `references/` |
+| `docs/` | Every doc we write · `figures/` when a delivered doc has a self-drawn figure (otherwise the figure is stuck inside the `.docx`) · `decisions/` when a decision needs explaining later · `research/` when the user wants an app like an existing one | The first doc | `doc/` · `document/` · `documents/` |
+| `mockup/` | `.html` that opens and really clicks | The first mockup | `mockups/` · `mock/` · `prototype/` |
+| `qa/` | Test cases (always here; `docs/test-plan.md` holds only the plan) · test results · `bugs/` | Test cases exist | `test/` · `tests/` · `QA/` at the root (code tests live beside the code in the code folder) |
+| `assets/` | Logos · icons in all sizes · favicon · wordmark (`.svg` source + exports) | There is a logo or icon | `asset/` · `images/` · `img/` |
+| `_to_delete/` | Every kind of temporary item (`workspace-rules/temp-file-discipline`) | The first temporary item | `tmp/` · `temp/` · `to_delete/` |
 
 **Ecosystem project** (2 or more sub-projects, each with its own doc set): the folder is always named `ecosystem/` (never `projects/` `modules/` `apps/`). `ecosystem/<code>-<SUB>/` holds `docs/` `mockup/` `qa/` and its own repo. Docs that cover all sub-projects live in one place, the root `docs/`. Full layout and rules: [`ecosystem.md`](ecosystem.md). An add-on or sub-program of one app (browser extension · plugin · CLI · hook client · SDK) with no doc set of its own is not a sub-project: it lives in the code repo under `<project-name>/extension/<name>/` (`project-bootstrap` item 1).
 

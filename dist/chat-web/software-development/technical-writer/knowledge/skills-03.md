@@ -810,6 +810,17 @@ Do not count as vividness, and still forbidden per `design-gate/no-ai-look`: pur
 
 Work in the "stable" and "calm" rows of item 2 uses only items 1 2 4 5 6 · use item 3 when the source really has a secondary colour, and full-slide main colour is left only on the cover and closing page.
 
+### 3.1 · Clean level
+
+Pick the level per `design-gate` part `clean-by-job` (superuser) and write it in the brief.
+
+| Deck | Level | What changes from item 3 |
+|---|---|---|
+| Informs: lectures · research · medical · reports · training · system demos (rows Medical, Finance, Software, Research, Memorials of item 2) | 1 on content slides · 2 on the cover and closing | Content slides follow the 8 principles of `clean-by-job`: light background, one accent, white cards with a thin border and a soft shadow, no decorative layers · full-slide main colour only on the cover and closing (`.hero` `.close`) · section openers are plain slides with the section title and a faint tint, not `.divider` (in `StageDeck`, an ordinary content slide instead of `section()`) · the theme's gradient in one place only |
+| Persuades: product launches · sport · events · food and travel · pitches | 2 | Item 3 in full; each content slide still has one highlight, and the rest follows the 8 principles |
+
+A level 1 deck still has depth: keep the soft card shadow and faint tints (`clean-by-job` "Clean is not flat").
+
 ## 4 · Put it into the tools
 
 | Tool | What to put in |
@@ -824,7 +835,8 @@ Work in the "stable" and "calm" rows of item 2 uses only items 1 2 4 5 6 · use 
 - [ ] Place the deck thumbnails next to the source work: the main colours match and it is clearly the same work
 - [ ] Every colour in the deck comes from the source work or the order in item 1 · the report says which file
 - [ ] The mood matches a row in item 2 and the reason is written at the head of the work
-- [ ] Item 3 is complete: background follows the source · full-slide main colour on section-change pages · real images ≥ 1 in 3 · no more than 3 text-only slides in a row
+- [ ] Item 3 is complete: background follows the source · full-slide main colour on section-change pages (a level 1 deck: cover and closing only, per item 3.1) · real images ≥ 1 in 3 · no more than 3 text-only slides in a row
+- [ ] The clean level from item 3.1 is in the brief, and level 1 content slides pass the 8 principles of `clean-by-job`
 - [ ] `check_deck.py` or `check_html_deck.py` reports 0 problems, then open `sheet-*.png` and look at every slide
 
 
