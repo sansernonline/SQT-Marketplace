@@ -28,6 +28,7 @@ Not for: Thai subtitles as `.srt` or editing the finished file → `video-editin
 - 9:16 at 1080 × 1920 · 7–15 s for an offer, 15–30 s for a demo, up to 60 s for a story · one CTA (call to action), shown as text.
 - Captions: at most 35 Thai characters per line and 2 lines · at most 17 characters per second · 5/6 s to 7 s on screen · no full stops · inside the safe zone.
 - Do not generate or shoot before the thumbnail storyboard is approved.
+- Shots that show a product or device being used must look like real use: show only what the viewer would see while really using it, add nothing that is not there, and show each name or label once per frame. Offer text, CTA and the end card are separate on-screen text and follow the caption rules. Details in `clip-script.md` section "Look like real use".
 
 **On-camera speaking script** (`references/on-camera.md`)
 - Write for the ear: the first spoken sentence is a hook, never "สวัสดีครับ วันนี้จะมา…".
