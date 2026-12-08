@@ -20,7 +20,7 @@
 | `personal-life` | 0.35.13 | 28 | 13 | 0 | 1.6 MB |
 | `software-development` | 4.8.21 | 57 | 41 | 1 | 8.2 MB |
 | `superuser` | 4.17.27 | 13 | 4 | 0 | 1.3 MB |
-| `trading-finance` | 0.32.14 | 25 | 9 | 0 | 1.5 MB |
+| `trading-finance` | 0.32.15 | 25 | 9 | 0 | 1.5 MB |
 
 ไฟล์ .zip ภายใน skill (เช่นคลังไอคอน) ไม่อยู่ใน `claude-web/` เพราะหน้าเว็บแตกไฟล์ไม่ได้ · ชุด codex · gemini-cli · kimi · hermes มีครบ
 
