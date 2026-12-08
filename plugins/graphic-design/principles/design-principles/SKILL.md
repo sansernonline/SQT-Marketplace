@@ -30,6 +30,18 @@ The 3 layers (principle · skill · playbook), which layer a sentence belongs to
 | A set of AI images | general method steps 5, 7, 8 | `image-generation` · `brand-kit`| `image-series` |
 | A brand kit · tidying brand files | general method + logo principle | `brand-kit` (`references/file-organize.md` for files) | `brand-setup` · `asset-cleanup` |
 
+## Clean level per medium
+
+Pick the level per superuser `design-gate` part `clean-by-job` and write it in the brief. The medium's own principle file still wins where it is stricter.
+
+| Medium | Level | What it allows |
+|---|---|---|
+| Poster · flyer · key visual · banner · social post · ad · YouTube thumbnail · video cover | 3 · expressive | Decoration, bold colour and depth are welcome, but everything leads to 1 focal point (`A1 No focal point` in the flaw list is the failure) |
+| Word/PDF cover · slide-deck cover · company profile · brand kit pages | 2 · clean + 1 highlight | One standout piece (a colour band, a real product image, a big number); the rest follows the 8 clean principles |
+| Slides that inform · document diagrams · LINE rich menu | 1 · full clean | The 8 clean principles in full; depth stays as soft shadows and tints, decoration goes |
+
+Logos, icons, product images on marketplaces and audio follow their own principle files; the clean level does not apply to them.
+
 Every static visual also sits on the craft basics in the part [`design-fundamentals`](parts/design-fundamentals/guide.md): content ladder, grid, type scale, colour roles, and the named flaw list the critic uses.
 
 Every medium also follows the general method (`design-method`): the 7-field `เนื้อหา:` brief first, live references, 3 directions that differ, one language per piece, real-use test, a fresh critic. Before any piece ships, the critic checks it with `design-review` against the medium's principle file.
