@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.8.20 — 2026-12-08
+
+- ไฟล์ในโฟลเดอร์ `prompt/` เปลี่ยนชื่อเป็นแบบ `<ชื่อ>-prompt.md` · `stack-mql` และ `document-design/references/cover-bakeoff.md` ชี้ชื่อใหม่ (`trading-system-prompt.md` · `new-project-prompt.md`)
+
 ## 4.8.19 — 2026-12-08
 
 - code-craft: เพิ่มขั้น 8 "ใช้ RAM และ CPU น้อยเป็นค่าตั้งต้น" กับหน้าใหม่ `references/light-on-ram-and-cpu.md` (อ่านข้อมูลใหญ่ทีละส่วน · กรองที่ฐานข้อมูล · แคชต้องมีเพดาน · ปิดสิ่งที่เปิด · งานซ้ำยกออกนอกลูป · ไม่วนเช็กตอนว่าง · วัดก่อนจูน) · ข้อตรวจก่อนส่งเพิ่ม 1 ข้อ · `slow-code-and-caching.md` ชี้มาหน้านี้
