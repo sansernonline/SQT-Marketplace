@@ -30,6 +30,7 @@ Eager loading everything "just in case" is also a bug: it loads data nobody show
 - Calling an outside service one item at a time when it has a batch endpoint.
 - Work that does not need to block the user (email, report, resize): move it to a background job.
 - No timeout on an outside call: one slow dependency then holds every thread.
+- Memory or CPU high rather than slow queries (whole-file loads, unbounded lists, polling loops): see `light-on-ram-and-cpu.md`.
 
 ## 4 · When to cache, and when not to
 
