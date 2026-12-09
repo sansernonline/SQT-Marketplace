@@ -1,0 +1,31 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-wordpress-trigger
+description: ผู้ใช้ถามเรื่องความปลอดภัยของฟอร์มตั้งค่าในปลั๊กอิน WordPress ไม่เอ่ยชื่อ skill ต้องทำให้ stack-wordpress ถูกเปิด และคำตอบพูดถึงการตรวจสิทธิ์กับ nonce
+tags: [trigger, stack-wordpress]
+runs: 10
+expected_outcome: เปิด Skill stack-wordpress แล้วบอกว่าต้องตรวจ current_user_can และ nonce ก่อนบันทึก และ sanitize ค่าจาก $_POST
+execution:
+  prompt: |
+    ปลั๊กอิน WordPress ของเรามีหน้าตั้งค่าที่บันทึกด้วย update_option( 'my_title', $_POST['title'] ) ตรง ๆ ใน admin-post handler ไม่มีอะไรตรวจเลย
+    ต้องเพิ่มอะไรบ้างก่อนส่งขึ้น wordpress.org ตอบสั้น ๆ ในแชต ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?stack-wordpress"'
+    min: 1
+    arm: with-only
+  - name: names-capability-check
+    type: regex
+    pattern: 'current_user_can'
+    match: contains
+    target: last_message
+  - name: names-nonce-check
+    type: regex
+    pattern: 'check_admin_referer|wp_verify_nonce|wp_nonce_field'
+    match: contains
+    target: last_message
