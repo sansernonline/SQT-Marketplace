@@ -234,3 +234,11 @@ test("keepLiveWindows: ไม่เขียนทับค่า 5h ที่�
   const fresh = { ...q, five_hour: { used: 2, reset: "2026-11-28T21:00:00.000Z" } };
   assert.equal(keepLiveWindows(fresh, live, now).five_hour.used, 2, "ค่าสดของแชตนี้ชนะ");
 });
+
+test("keepLiveWindows: reset ว่างหรือพังไม่เก็บ · ใช้ค่าสัปดาห์ของแชตอื่นเมื่อไม่มีค่าสด", () => {
+  const q = { account: "a", five_hour: null, week: null };
+  assert.equal(keepLiveWindows(q, { five_hour: { used: 10 } }, now).five_hour, null);
+  assert.equal(keepLiveWindows(q, { five_hour: { used: 10, reset: "พัง" } }, now).five_hour, null);
+  const kept = keepLiveWindows(q, { week: { used: 40, reset: "2026-11-30T00:00:00.000Z" } }, now);
+  assert.match(plain(render({ rate_limits: {} }, { now, quota: kept })), /^week 40% \(reset Mon\. 07:00\)$/);
+});
