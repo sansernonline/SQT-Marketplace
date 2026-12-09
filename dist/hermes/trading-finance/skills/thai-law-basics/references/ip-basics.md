@@ -22,13 +22,13 @@ Thai ม.10 is the reverse of the United States default, where a freelancer usua
 - What to do: keep a short human-contribution log (sketches, edits, what was redrawn by hand, dates). It is the evidence that a part is human-made. An AI-made logo can still be registered as a trademark, but without copyright the owner has fewer tools against copying outside the registered classes (inference from the US and Thai sources, research notes 2026-12-09).
 
 ## Trademark check before using a logo or name
-1. Search the DIP register: [search.ipthailand.go.th](https://search.ipthailand.go.th) (address as named in `design-gate` `design-method/guide.md`; not opened here, รอยืนยัน).
+1. Search the DIP register: [search.ipthailand.go.th](https://search.ipthailand.go.th) (opened 2026-12-09: DIP search across patents, designs, copyright, trademarks and GIs, with a search by class of goods).
 2. Image similarity: **AI Image Search** [tm-imagesearch.ipthailand.go.th](https://tm-imagesearch.ipthailand.go.th) — upload the mark, get a similarity score.
 3. Registrability: **Trademark Checker** [tm-checker.ipthailand.go.th](https://tm-checker.ipthailand.go.th) — live database, suggested classes of goods and services, a rough chance of registration, then e-Filing.
-   Both tools: free, 24 hours, public trial from 1 February 2026 ([ThaiPR](https://www.thaipr.net/?p=3694610), press release relay, viewed 2026-12-09 · DIP's own announcement not opened, รอยืนยัน).
+   Both tools: free, 24 hours, public trial from 1 February 2026 ([ThaiPR](https://www.thaipr.net/?p=3694610), press release relay, viewed 2026-12-09 · DIP's own announcement not found; ลองเปิด https://tm-imagesearch.ipthailand.go.th และ https://tm-checker.ipthailand.go.th 2026-12-09 ไม่ได้, รอยืนยัน).
 4. Abroad: WIPO Global Brand Database.
 5. Write down what was searched, in which classes, and the date. A clean search is a lead, not clearance.
 
-## Not confirmed here
-- DIP hotline 1368 (Nation Thailand, 2026-08-13, via the research notes) — (รอยืนยัน · ภายนอก: ipthailand.go.th).
-- Trademark registration term and fees — not stored; open ipthailand.go.th when needed.
+## DIP contact and fees
+- DIP hotline **1368** ([DIP trademark citizen guide](https://ipthailand.go.th/images/26669/2567/CitizenGuide/TM/3.TM_CitizenGuide.pdf): "สายด่วน 1368", DIP public service centre) · viewed 2026-12-09 · สถานะ: ใช้แล้ว.
+- Trademark fee, as in the [DIP trademark manual](https://www.ipthailand.go.th/images/26669/KMreport/20230420/ManualTM65-2.pdf): 1,000 baht per item of goods or services for 1–5 items; more than 5 items in a class, a flat 9,000 baht per class · viewed 2026-12-09 · the manual points to the fee ministerial regulation in force on the filing date, so open ipthailand.go.th before quoting a total. Registration term: not stated in the pages opened, รอยืนยัน · ภายนอก: ipthailand.go.th.

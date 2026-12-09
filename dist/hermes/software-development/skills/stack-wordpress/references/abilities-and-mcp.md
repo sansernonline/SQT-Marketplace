@@ -99,11 +99,11 @@ Rules from the function reference (checked 2026-12-09):
 
 - `wp_get_ability( 'my-plugin/count-open-tickets' )` returns the ability and `->execute( $input )` runs it. Do this on `init` or later. `wp_has_ability()` checks it exists; `wp_get_abilities()` lists all.
 - With `meta.show_in_rest` set to `true`, the ability is listed and run through the core REST namespace `wp-abilities/v1` (`GET /abilities`, `GET /abilities/{name}`, and `GET|POST|DELETE /abilities/{name}/run`). Every one of these routes needs an authenticated user ([Abilities API in WordPress 6.9](https://make.wordpress.org/core/2025/11/10/abilities-api-in-wordpress-6-9/) · checked 2026-12-09).
-- Which HTTP method the `run` route accepts for a given ability, and the ability annotations that decide it, are `ยังไม่ได้ตรวจ`; open the dev note before relying on them.
+- The `run` route's HTTP method follows `meta.annotations` (fields `instructions`, `readonly`, `destructive`, `idempotent`). Core code: `POST` by default, `GET` when `readonly` is true, `DELETE` when `destructive` and `idempotent` are both true; any other method gets a 405 error before input checks and the permission callback ([`WP_REST_Abilities_V1_Run_Controller::validate_request_method`](https://developer.wordpress.org/reference/classes/wp_rest_abilities_v1_run_controller/) · since 6.9.0 · checked 2026-12-09). The handbook page [REST API endpoints](https://developer.wordpress.org/apis/abilities-api/rest-api-endpoints/) (first published 2025-12-03, checked 2026-12-09) says `destructive: true` alone means `DELETE`; the code wins, so set both flags for a delete-style ability.
 
 ## 4 · MCP Adapter
 
-- An ability is visible to the default MCP server only when its registration has `meta.mcp.public` set to `true`. You can set this in your own registration, or for abilities registered by someone else through the `wp_register_ability_args` filter:
+- An ability is private by default. It is visible to the default MCP server when `meta.mcp.public` is `true`, or, when `meta.mcp.public` is not set, when `meta.public` is `true` ([mcp-adapter architecture overview](https://github.com/WordPress/mcp-adapter/blob/trunk/docs/architecture/overview.md) · version 0.7.2 on trunk · checked 2026-12-09). You can set this in your own registration, or for abilities registered by someone else through the `wp_register_ability_args` filter:
 
 ```php
 <?php
@@ -117,7 +117,7 @@ add_filter( 'wp_register_ability_args', function ( array $args, string $name ): 
 }, 10, 2 );
 ```
 
-- For your own MCP server with a chosen list of abilities, initialise `WP\MCP\Core\McpAdapter::instance()` and call `create_server()` inside the `mcp_adapter_init` hook, passing a server id, REST namespace and route, name, description, version, transport class (the blog uses `HttpTransport`), error and observability handlers, and the list of ability names to expose as tools. The exact argument order is in the blog post; read it before writing the call, because the adapter is young and the signature can change (`ยังไม่ได้ตรวจ` for the current release).
+- For your own MCP server with a chosen list of abilities, call `create_server()` on the adapter that the `mcp_adapter_init` hook passes in (the plugin sets up the `WP\MCP\Core\McpAdapter` singleton itself), passing, in this order: server id, REST namespace, REST route, name, description, version, an array of transport classes (`\WP\MCP\Transport\HttpTransport::class`), an error handler class (`\WP\MCP\Infrastructure\ErrorHandling\ErrorLogMcpErrorHandler::class`), an observability handler (`null` = default), and the array of ability names to expose as tools. The hook passes the adapter as its argument; `create_server()` returns the adapter, or a `WP_Error` for wrong timing, a duplicate server id or a bad handler class ([mcp-adapter getting started](https://github.com/WordPress/mcp-adapter/blob/trunk/docs/getting-started/README.md) · version 0.7.2 on trunk · checked 2026-12-09). The adapter is pre-1.0, so re-read the page when upgrading.
 
 ## 5 · Least-privilege rules for abilities
 
@@ -131,7 +131,7 @@ From the WordPress Developer Blog (2026-02-04, checked 2026-12-09):
 
 Added by this skill (our rule, not from the blog):
 
-- Expose to MCP only the abilities an agent needs. Everything else keeps `meta.mcp.public` unset.
+- Expose to MCP only the abilities an agent needs. Everything else keeps `meta.mcp.public` and `meta.public` unset.
 - Treat `input` from an agent like input from the internet: the schema narrows it, you still sanitize it and prepare SQL (`SKILL.md` section 3).
 - Text an agent reads from your site (a ticket body, a post) can carry instructions meant for the agent. Return data, not text that will be pasted into an instruction. Threat classes for this are in `security-audit/references/classes-ai-mcp.md`.
 - A write ability needs a human-in-the-loop decision by the owner of the site; ask before shipping one.

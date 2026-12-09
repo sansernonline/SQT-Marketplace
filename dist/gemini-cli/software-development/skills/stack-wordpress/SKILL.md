@@ -7,7 +7,7 @@ description: Use when writing or fixing a WordPress plugin, ปลั๊กอ�
 
 Use whenever the work touches PHP that runs inside WordPress: a plugin's admin page, form handler, Asynchronous JavaScript and XML (AJAX) call, Representational State Transfer (REST) route, database query, translation, or a release to wordpress.org. A theme follows the same security rules. For plain PHP outside WordPress, this skill does not apply.
 
-Why it matters: in 2025 plugins held 91% of new WordPress vulnerabilities, Broken Access Control was the most exploited class, and 46% had no fix when disclosed ([Patchstack, State of WordPress Security in 2026](https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/) · updated 2026-02-25 · single source). Every rule below targets that list.
+Why it matters: in 2025 plugins held 91% of new WordPress vulnerabilities, Broken Access Control was the most exploited class, and 46% had no fix when disclosed ([Patchstack, State of WordPress Security in 2026](https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/) · updated 2026-02-25 · checked 2026-12-09 · single source). Every rule below targets that list.
 
 ---
 

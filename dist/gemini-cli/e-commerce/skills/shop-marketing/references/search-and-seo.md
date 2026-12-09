@@ -10,7 +10,7 @@ Keyword method, sheet and the "main keyword" test: [`keyword-and-photos.md`](../
 
 1. **Pick the main keyword** by the method in `keyword-and-photos.md` (in search suggestions and in most top-seller titles). Never use a competitor's brand name: it breaks listing rules.
 2. **Change one thing per test**: title order, or the first 2 photos, or price, not all at once. Write the date and the old value, so the change can be undone.
-3. **Wait the owner's number of days**, then read the shop's own Seller Centre analytics for that listing: impressions or views, clicks, orders. The names of the report pages differ per platform and change (รอยืนยัน, open Seller Centre and note the page used).
+3. **Wait the owner's number of days**, then read the shop's own Seller Centre analytics for that listing: impressions or views, clicks, orders. The names of the report pages differ per platform and change (รอยืนยัน, open Seller Centre and note the page used; public help pages gave no list: ลองเปิด https://seller-th.tiktok.com/university and https://sellercenter.lazada.co.th 2026-12-09 ไม่ได้).
 4. **Judge on orders per view**, not on views alone: more visits from a keyword that does not buy are a cost when ads run on the same listing (see [`paid-ads.md`](paid-ads.md)).
 5. **Keep a log**: date · listing · change · result · decision. A result with very few orders is noise; the owner decides how many orders count as enough (do not use a made-up threshold).
 6. Claims in titles and descriptions follow [`claims-and-disclosure.md`](claims-and-disclosure.md): no "ดีที่สุด", no disease or body claims.
@@ -30,7 +30,7 @@ For a shop with its own site (WordPress, Shopify or custom), start from Google's
 
 - Ask the owner for Search Console access before any technical advice; never guess a site's current ranking, and never promise a position or a date.
 - Keep product titles on the website the same as on the marketplaces, so a returning buyer recognises the product (`keyword-and-photos.md` photo rule).
-- Do not buy links or copy a competitor's text: both are against Google's spam policies (รอยืนยัน, page not opened for this file) and copying is also a copyright risk.
+- Do not buy links or copy a competitor's text: both are against Google's spam policies: buying or selling links for ranking is link spam unless marked `rel="sponsored"` or `rel="nofollow"`, and republishing others' content without added value is scraping ([Google, Spam policies](https://developers.google.com/search/docs/essentials/spam-policies), updated 2026-11-23, viewed 2026-12-09; ใช้แล้ว) and copying is also a copyright risk.
 
 ## 3 · What to report
 

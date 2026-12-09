@@ -24,7 +24,7 @@ Write it on the same line as the fact, or as the last column of a table:
 
 | Fact | Status | Expires | Source type |
 |---|---|---|---|
-| Exemption for foreign income remitted in the same or next year | ร่าง | — | Thailawonline · PwC (รอยืนยัน · ภายนอก: กรมสรรพากร) |
+| Exemption for foreign income remitted in the same or next year | ร่าง | — | Thailawonline · PwC (รอยืนยัน · ภายนอก: กรมสรรพากร; not on the [RD public hearing page](https://rd.go.th/68878.html) viewed 2026-12-09) |
 | Platform fee (GP) reduction for shops with e-commerce registration | ใช้แล้ว | 2027-05-31 | news: PPTV, Nation (รอยืนยัน · ภายนอก: กรมพัฒนาธุรกิจการค้า) |
 | Transfer and mortgage fee cut to 0.01% for homes up to 7 million baht | ใช้แล้ว (Interior Ministry announcement, Royal Gazette เล่ม 143 ตอนพิเศษ 161 ง, 1 Jul 2026) | 2027-06-30 | [Royal Gazette 120346](https://ratchakitcha.soc.go.th/documents/120346.pdf) (houses; condos 120347 not opened) · same source as `trading-finance:budget-and-debt` `home-buying.md` |
 

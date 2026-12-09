@@ -7,7 +7,7 @@ Use when: a client sends an NDA to sign · we need one before showing a prototyp
 | Rule | Law | Status |
 |---|---|---|
 | Information that has commercial value because it is secret, and whose owner takes reasonable steps to keep it secret, is protected as a trade secret | Trade Secrets Act B.E. 2545 (พ.ร.บ.ความลับทางการค้า) | ใช้แล้ว · [Department of Intellectual Property](https://www.ipthailand.go.th/) · definition section number `(รอยืนยัน)` · ตรวจ 2026-12-09 |
-| An NDA is an ordinary contract; an unfair term (too broad, forever, a huge penalty) can be reduced by a court | Unfair Contract Terms Act B.E. 2540 · Civil and Commercial Code on penalties `(รอยืนยัน · section numbers)` | ใช้แล้ว · [Office of the Council of State](https://www.krisdika.go.th/) · ตรวจ 2026-12-09 |
+| An NDA is an ordinary contract; an unfair term (too broad, forever, a huge penalty) can be reduced by a court | Unfair Contract Terms Act B.E. 2540 · Civil and Commercial Code on penalties `(รอยืนยัน · section numbers · ลองเปิด https://www.krisdika.go.th/ และ https://www.ocs.go.th/ 2026-12-09 ไม่ได้)` | ใช้แล้ว · [Office of the Council of State](https://www.krisdika.go.th/) · ตรวจ 2026-12-09 |
 
 The NDA is one of the "reasonable steps" the Trade Secrets Act looks for, so sign one before sharing anything we would not post publicly.
 

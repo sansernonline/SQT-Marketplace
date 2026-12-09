@@ -28,7 +28,7 @@ Break-even uplift = u / u2             the promotion needs this many times the n
 | Coupon or shop voucher (คูปอง) | The voucher amount per used order goes into `u2`; a percentage voucher comes off the price. Who pays (shop or platform) is shown in the voucher setup | Used-rate unknown before launch: price the worst case (every order uses it) |
 | Free gift (ของแถม) | Gift cost plus packaging plus the extra weight in `S` per order | The gift's own stock; tax treatment of a free gift goes to the accountant (นักบัญชี) (รอยืนยัน) |
 | Bundle (ซื้อคู่ถูกกว่า, add-on deal) | Sum of unit costs, shipping for the whole parcel once, fees on the bundle price | Compare the bundle `u2` with selling the same items singly; a bundle that sells only the slow item is a clearance, say so |
-| Flash sale | Deepest discount on the fewest units; `u2` at the flash price | Platforms ask for stock committed and a price condition: read the current rules in Seller Centre (รอยืนยัน, not opened); do not commit stock that you cannot ship |
+| Flash sale | Deepest discount on the fewest units; `u2` at the flash price | Platforms ask for stock committed and a price condition: read the current rules in Seller Centre (รอยืนยัน, not opened; ลองเปิด https://seller.shopee.co.th/edu/ 2026-12-09: loaded but showed no flash-sale rules; https://sellercenter.lazada.co.th 2026-12-09 ไม่ได้); do not commit stock that you cannot ship |
 | Tiered discount (ซื้อมากลดมาก) | `u2` at each tier | The top tier must still pass check 1 |
 
 ## 3 · Choose the mildest option that reaches the goal
@@ -38,7 +38,7 @@ Same order as `script-and-promotions.md`: keep the price · shorter promotion ·
 ## 4 · Honest wording
 
 - Show the real normal price and a real end date. A "ราคาเดิม" the shop never charged, or "เหลือ 3 ชิ้นสุดท้าย" when stock is not low, is misleading advertising risk: see [`claims-and-disclosure.md`](claims-and-disclosure.md) (สคบ. section).
-- Lucky-draw (ชิงโชค) and prize promotions may need legal permission (รอยืนยัน, no official source opened): do not design one without the owner confirming with a lawyer or the authority.
+- Lucky-draw (ชิงโชค) and prize promotions in a business need a licence under the Gambling Act B.E. 2478 and Ministerial Regulation No. 17 (B.E. 2503). The fee depends on the time from the first entry to the draw: THB 300 for 1 day, 600 up to 7 days, 1,500 up to 1 month, 6,000 up to 6 months, 9,000 up to 1 year; each draw and each separate entry pool needs its own licence ([กรมการปกครอง fee guide](https://multi.dopa.go.th/service/official_letter/download/103), undated, viewed 2026-12-09). Status ใช้แล้ว. The guide does not say where to apply: the owner confirms that with the district office (ที่ว่าการอำเภอ) or a lawyer before announcing one.
 - Write the promotion in the shop's own channels with consent rules from [`email-marketing.md`](email-marketing.md) or `pdpa-workflow`, and never push marketplace buyers off-platform.
 
 ## 5 · After it ends

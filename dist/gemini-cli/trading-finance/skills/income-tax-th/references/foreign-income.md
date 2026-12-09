@@ -50,7 +50,7 @@ L = Thai tax payable on the whole return before the credit
 K = total assessable income, before expenses and allowances
 ```
 
-Whether Thailand has a DTA with a given country: check the RD treaty list (รอยืนยัน · agent: open the DTA page on rd.go.th; the URL was not checked 2026-12-09). Treaty withholding rates (for example on US dividends) are not stored here; read them from the broker's tax form and the treaty text.
+Whether Thailand has a DTA with a given country: check the RD treaty list (รอยืนยัน · agent: open the DTA list on rd.go.th; https://www.rd.go.th/2664.html opened 2026-12-09 is the US treaty text, not the list). Treaty withholding rates (for example on US dividends) are not stored here; read them from the broker's tax form and the treaty text.
 
 ## 4 · Offshore broker profit
 
@@ -58,7 +58,7 @@ Whether Thailand has a DTA with a given country: check the RD treaty list (ร�
 |---|---|
 | Foreign stocks or ETFs at an offshore broker | Dividends and realised gains earned from 2567 on are foreign income, taxed in the year brought in (section 1). Unrealised gains are not income (RD Q&A, viewed 2026-11-29). The Thai dividend tax credit is for dividends from Thai companies, so it does not apply here (รอยืนยัน · agent: check section 47 bis wording on rd.go.th) |
 | Forex, CFD, gold CFD | Same timing rule; income class and loss netting are open questions, see [forex-cfd-tax.md](forex-cfd-tax.md) |
-| Crypto at a foreign exchange | Same timing rule. The 2025–2029 exemption under Ministerial Regulation No. 399 covers only trades through operators licensed by the Securities and Exchange Commission (SEC) (Forvis Mazars, 29 Oct 2025; รอยืนยัน · agent: open the regulation on rd.go.th) |
+| Crypto at a foreign exchange | Same timing rule. The 2025–2029 exemption under Ministerial Regulation No. 399 covers only trades through operators licensed by the Securities and Exchange Commission (SEC) (Forvis Mazars, 29 Oct 2025). Scope and period 1 Jan 2025 – 31 Dec 2029 match the [RD press release 74/2568 on thaigov.go.th](https://www.thaigov.go.th/uploads/document/275/2025/06/pdf/Doc_20250617164330000000.pdf) (Cabinet approval in principle, 17 Jun 2025, viewed 2026-12-09); the regulation number 399 is not in that release (รอยืนยัน · agent: open the regulation on rd.go.th) |
 | Prop-firm payout | Not checked; no source found 2026-12-09 (รอยืนยัน · ผู้ใช้: ask 1161) |
 
 Withdrawing only the capital you sent is not income. Keep the ledger in section 7 so a withdrawal can be split into capital, old money and new income.
@@ -68,7 +68,7 @@ Withdrawing only the capital you sent is not income. Keep the ledger in section 
 The RD has drafted an exemption for foreign income brought in **in the year it is earned or the next year** (income earned in 2568 and brought in during 2568 or 2569 would be exempt; brought in during 2570 or later would be taxed).
 
 - Status on 2026-12-09: **draft, not law**. Still needs Cabinet approval, Council of State review and publication in the Royal Gazette; no effective date ([Thailawonline tracker](https://www.thailawonline.com/thailand-remittance-tax-exemption-status/), page updated 6 Dec 2026, its status last checked 19 Oct 2026). First reported by [HLB Thai](https://www.hlbthai.com/thai-revenue-department-drafts-foreign-income-remittance-tax-relief/) (May 2025).
-- No rd.go.th page on the draft was found (รอยืนยัน · agent: search rd.go.th and ratchakitcha.soc.go.th before stating the status).
+- No rd.go.th page on the draft was found: the [RD public hearing page](https://rd.go.th/68878.html) (updated 2026-12-03) and the [RD draft-regulation notice](https://rd.go.th/68872.html) viewed 2026-12-09 list other drafts only (รอยืนยัน · agent: search ratchakitcha.soc.go.th before stating the status).
 - Plan with the rule in force (section 1). Do not delay or time a transfer on the draft alone; say it is a draft every time it comes up.
 - Some secondary pages still use the pre-2024 wording ("taxed only if brought in the same year"), for example PwC Tax Summaries reviewed 24 Aug 2026. That wording is out of date; the RD orders win.
 

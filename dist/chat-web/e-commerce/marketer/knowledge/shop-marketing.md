@@ -161,8 +161,8 @@ Practical wording rules for sellers (derived from the rows above):
 
 ## 3 · อย. (Thai Food and Drug Administration, FDA)
 
-- Food and dietary supplements: the ประกาศ อย. on food advertising B.E. 2564 bans superlatives, disease and body-change claims, weight-loss and beauty claims, medical-personnel endorsements and unassessed research citations, and benefit advertising needs prior permission. Status ใช้แล้ว; full wording read by plugin `graphic-design` `copy-claims-check` on 2026-11-10 from the Royal Gazette file; not reopened here. Whether it was amended since is (รอยืนยัน).
-- Drugs, cosmetics, medical devices: no announcement was read for this suite. Status (รอยืนยัน). The risk list in `prohibited-claims.md` for cosmetics is a warning list only; open fda.moph.go.th for the category before posting.
+- Food and dietary supplements: the ประกาศ อย. on food advertising B.E. 2564 bans superlatives, disease and body-change claims, weight-loss and beauty claims, medical-personnel endorsements and unassessed research citations, and benefit advertising needs prior permission. Status ใช้แล้ว; full wording read by plugin `graphic-design` `copy-claims-check` on 2026-11-10 from the Royal Gazette file; not reopened here. Whether it was amended since is (รอยืนยัน): news (Thansettakij, 2026-07) reports it was replaced by ประกาศ อย. หลักเกณฑ์การโฆษณาอาหาร พ.ศ. 2569 (Royal Gazette vol. 143 special section 182 ง, 2026-07-27), adding limits for kratom, cannabis and hemp foods and prior approval for gluten-free and probiotic claims. News only, so not used to close this. The FDA's own copy of the [2564 text](https://exfood.fda.moph.go.th/law/data/announ_fda/64_Advertising.PDF) shows no cancellation when viewed 2026-12-09. ลองเปิด https://ratchakitcha.soc.go.th 2026-12-09 ไม่ได้. Until the 2569 Gazette text is read, follow whichever of the two is stricter.
+- Drugs, cosmetics, medical devices: no announcement was read for this suite. Status (รอยืนยัน). ลองเปิด https://www.fda.moph.go.th 2026-12-09 ไม่ได้. One FDA page was read: a public guide to asking อย. for its opinion on cosmetics ad text before use (form ฆส.1, up to 60 days, fee) ([FDA guide](https://cms-media.fda.moph.go.th/461117737616416768/2023/03/5BE7vSiP09ihs53mk4vmOYez.pdf), undated, viewed 2026-12-09); it does not list banned claims. The risk list in `prohibited-claims.md` for cosmetics is a warning list only; open fda.moph.go.th for the category before posting.
 - Word lists and safe rewrites: `prohibited-claims.md`. Do not paraphrase a banned claim: the announcement counts text and images that imply the same meaning.
 
 ## 4 · ETDA (Electronic Transactions Development Agency)
@@ -177,23 +177,23 @@ Meaning for a seller: marketplace listings of regulated goods need the product s
 ## 5 · AI labels and sponsored content
 
 - **Platform AI labels** (TikTok, YouTube, Meta, LINE): when to label, where to switch it on, and what to skip: plugin `graphic-design` `campaign-set` `references/ai-disclosure.md` (if installed). A label never fixes a misleading image; the สคบ. AI warning in section 2 still applies.
-- **European Union (EU) AI Act Article 50**: transparency duties apply from 2026-08-02 (read through research notes; page not opened by this file). Matters only for work shown to people in the EU. Status ใช้แล้ว; scope for advertising images (รอยืนยัน).
-- **Meta in Thailand**: advertiser verification of who benefits from and pays for ads, for advertisers meeting Meta's risk criteria; status ใช้แล้ว, start date (รอยืนยัน); source Meta for Developers post 2025-10-27, viewed 2026-12-09.
-- **Paid, gifted or affiliate posts**: say it is an ad or a sponsored review in the post itself, using the platform's own tool where one exists (for example a paid-partnership label). No official Thai rule on the exact wording was opened for this file: status (รอยืนยัน). The safe practice is the platform's tool plus a plain line such as "โฆษณา" or "ได้รับสินค้าจากร้าน", and the creator may not claim what the seller itself could not claim. For creator briefs use `affiliate-creators`.
+- **European Union (EU) AI Act Article 50**: applies from 2026-08-02 ([European Commission guidelines page](https://digital-strategy.ec.europa.eu/policies/guidelines-transparency-ai-generated-content), viewed 2026-12-09). Under Article 50(4) a deployer that makes or edits a deep fake (realistic image, audio or video of real-looking people, objects or places) must say it was artificially generated or manipulated; for an evidently artistic, creative, satirical or fictional work, a disclosure that does not spoil the work is enough ([AI Act Service Desk, Article 50](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50), viewed 2026-12-09). Neither page names advertising, so a realistic AI product or model image in an ad shown in the EU is treated as a deep fake and labelled. Matters only for work shown to people in the EU. Status ใช้แล้ว.
+- **Meta in Thailand**: advertiser verification of who benefits from and pays for ads, for advertisers meeting Meta's risk criteria; status ใช้แล้ว, start date (รอยืนยัน); source Meta for Developers post 2025-10-27, viewed 2026-12-09. Lead for the date: a law-firm note (Tilleke & Gibbins) reports an Electronic Transactions Commission notification (No. 2), Royal Gazette 2026-05-05, in force 2026-11-01, making social-media platforms verify every advertiser's identity before an ad runs; not an official page. ลองเปิดหน้าแรก https://www.etda.or.th 2026-12-09 ไม่ได้ และยังไม่ได้ค้นประกาศเรื่องนี้ในหน้า pr-news.
+- **Paid, gifted or affiliate posts**: say it is an ad or a sponsored review in the post itself, using the platform's own tool where one exists (for example a paid-partnership label). No official Thai rule on the exact wording was opened for this file: status (รอยืนยัน). Leads from news only: a voluntary สคบ. memorandum on responsible influencer advertising signed 2026-09-10 (Thairath), and a draft Consumer Protection Act amendment that would make reviewers disclose paid or benefit ties (Thansettakij, 2026-09-23, ร่าง). The สคบ. site loaded on 2026-12-09 (nid=16458) but no official page on either was found. For trading and investment ads the SEC rule in section 6 already requires paid ads to be disclosed. The safe practice is the platform's tool plus a plain line such as "โฆษณา" or "ได้รับสินค้าจากร้าน", and the creator may not claim what the seller itself could not claim. For creator briefs use `affiliate-creators`.
 - A customer review that states an effect the seller could not legally claim is also a claim; do not repost it.
 
 ## 6 · ก.ล.ต. (Securities and Exchange Commission, SEC) and finfluencers
 
 | Item | Status | Source |
 |---|---|---|
-| SEC revised the advertising rules for capital-market business operators in early 2026; full text not opened | ใช้แล้ว · text (รอยืนยัน) | SEC "Responsible Voices", 2026-06-09, viewed 2026-12-09 |
+| SEC revised the advertising rules for securities and derivatives business operators in January 2026, in force. Operators must choose capable ad producers (influencers included) under a written agreement, review or approve content before release, and have a non-compliant ad fixed or withdrawn; on social media the warning goes in the image or video caption; a paid ad must say clearly that it is paid unless it is plainly an ad. The article does not give the ประกาศ number | ใช้แล้ว | [SEC article "ยกระดับมาตรฐานโฆษณาการลงทุน", 2026-03-26](https://www.sec.or.th/TH/Template3/Articles/2569/260369.pdf) (stored copy 2026-10-21), viewed 2026-12-09 · "Responsible Voices", 2026-06-09 |
 | Rules for introducing broker agents (IBA), who act as online information providers for operators | ร่าง · being prepared | Same page |
 | "Responsible Voices for Finfluencer": a voluntary learning project with the Bank of Thailand and the Office of Insurance Commission, 93 channels certified since 2025; it prescribes no format and restricts no content | ใช้แล้ว (voluntary) | Same page |
 | Information or advice on securities, derivatives or digital assets that may break the law goes through formal enforcement | ใช้แล้ว | Same page |
 
 Practical rules for trading content (derived from the rows):
 
-- Never promise returns, "sure win" or a fixed profit; show risk plainly; a past result is not a promise. (SEC wording for these was not read: (รอยืนยัน).)
+- Never promise returns, "sure win" or a fixed profit; show risk plainly; a past result is not a promise. The SEC article above does not word this as a ban; it says caption warnings are there to offset content that stresses returns without enough on risk. The no-promise line is this suite's practice, and section 2 (misleading advertising) still applies.
 - Forex is not under SEC rules and no licence exists to run a forex business for the public (Thairath, 2026-06-21, via research notes); selling signals or managing money for others needs a legal check first (รอยืนยัน, take to a lawyer).
 - Check any broker or adviser with SEC Check First; report scams to the Investment Scam Hotline 1207 press 22 (SEC page above).
 - Lessons for beginners stay education: no personal "buy now" calls to followers without the legal check above.
@@ -283,7 +283,7 @@ Use when a seller or SQT wants to send promotional email (Electronic Direct Mail
 | Rule | What it asks | Status and source |
 |---|---|---|
 | Personal Data Protection Act (PDPA) | Marketing email needs a recorded consent: separate tick, not pre-ticked, one per purpose, version and timestamp stored; withdrawal as easy as giving it | ใช้แล้ว · [`pdpa-workflow`](../../pdpa-workflow/SKILL.md) section 2 and 3B (ม.19) |
-| Computer Crime Act section 11 (as amended 2017) | Commercial electronic messages need the recipient's consent unless an exemption applies; each message explains how to opt out; stop on request; messages after a second written request are an offence; maximum fine THB 200,000 per email | ใช้แล้ว · Tilleke & Gibbins article dated 2018-01-08, viewed 2026-12-09 · old secondary source, (รอยืนยัน) the current text on the Royal Gazette or ratchakitcha site |
+| Computer Crime Act section 11 (as amended 2017) | Commercial electronic messages need the recipient's consent unless an exemption applies; each message explains how to opt out; stop on request; messages after a second written request are an offence; maximum fine THB 200,000 per email | ใช้แล้ว · Tilleke & Gibbins article dated 2018-01-08, viewed 2026-12-09 · old secondary source, (รอยืนยัน) the current text on the Royal Gazette or ratchakitcha site; ลองเปิด https://ratchakitcha.soc.go.th 2026-12-09 ไม่ได้ |
 | Marketplace buyers | Their contact data belongs to the platform; do not email them off-platform | ใช้แล้ว (platform rules) · `sales-copy` `win-back-customers.md` |
 
 - No consent record → do not send; ask the owner. A bought or scraped list is not a consent record.
@@ -317,7 +317,7 @@ For logo and banner design itself use `graphic-design` (if installed).
 1. One goal per email, one clear button, the shop's real name and address, and the unsubscribe link visible.
 2. Claims and promotion wording pass [`claims-and-disclosure.md`](claims-and-disclosure.md); the offer passes the check in [`promotions.md`](promotions.md).
 3. The owner approves the final text and the list before sending; send a test to 2 or more real inboxes (light and dark).
-4. Report per send: sent · delivered · opened · clicked · orders · unsubscribes · complaints, in [`marketing-report.md`](marketing-report.md). Open rates are unreliable where mail apps preload images (รอยืนยัน); judge on clicks and orders.
+4. Report per send: sent · delivered · opened · clicked · orders · unsubscribes · complaints, in [`marketing-report.md`](marketing-report.md). Open rates are unreliable where mail apps preload images: Apple Mail's Protect Mail Activity downloads remote content in the background by default, whether or not the person engages with the email ([Apple, Mail Privacy Protection](https://www.apple.com/legal/privacy/data/en/mail-privacy-protection/), viewed 2026-12-09; ใช้แล้ว). Judge on clicks and orders.
 
 General information, not legal advice. Last checked 2026-12-09 · Sources: [`sources-b.md`](sources-b.md) (email-marketing)
 
@@ -364,7 +364,7 @@ Check LINE's own member-card and points feature for what it offers and costs (re
 
 - Marketplace buyers' contact data belongs to the platform. Never take buyers off-platform to pay or chat, never put a LINE ID or phone number in a Shopee, Lazada or TikTok Shop chat, listing or live (`customer-care` rules).
 - Allowed routes: use the platform's own follower, shop-voucher and chat tools; promote the LINE OA on channels the shop owns (Facebook page, website, shop sign, social posts) with a clear benefit and a privacy notice; a person who finds the OA and adds it on their own is a LINE friend like any other.
-- A QR code on a parcel insert is allowed only if the platform's seller policy permits it (รอยืนยัน: read each platform's policy page and note the date). If any doubt, leave it out.
+- A QR code on a parcel insert is allowed only if the platform's seller policy permits it (รอยืนยัน: read each platform's policy page and note the date; ลองเปิด https://seller-th.tiktok.com/university and https://sellercenter.lazada.co.th 2026-12-09 ไม่ได้, https://seller.shopee.co.th/edu/ loaded but showed no rule on this). If any doubt, leave it out.
 - Marketing messages go only to people with a recorded marketing consent; no record → ask the owner first (`pdpa-workflow` section 2, `win-back-customers` "Who may be contacted").
 
 ## 7. Measure
@@ -405,7 +405,7 @@ Set per live, from the shop's own past lives: orders · sales after discount · 
 
 ## 4. Rules that keep live views from being limited
 
-The platform restricts live reach when the shop health score falls. For TikTok Shop Thailand one vendor guide reports that at 100 points new or edited listings are blocked and live views are limited for 14 days, and that points are lost for counterfeits, slow chat replies, and high seller-caused cancellation, late shipping and returns (BigSeller, 14 Oct 2026, read through research notes 2026-12-09; (รอยืนยัน) in Seller Centre: Account Health page). Shopee Live and Lazada Live rules: (ยังไม่ได้ตรวจ), open each platform's Seller Centre policy page.
+The platform restricts live reach when the shop health score falls. For TikTok Shop Thailand one vendor guide reports that at 100 points new or edited listings are blocked and live views are limited for 14 days, and that points are lost for counterfeits, slow chat replies, and high seller-caused cancellation, late shipping and returns (BigSeller, 14 Oct 2026, read through research notes 2026-12-09; (รอยืนยัน) in Seller Centre: Account Health page; ลองเปิด https://seller-th.tiktok.com/university 2026-12-09 ไม่ได้). Shopee Live and Lazada Live rules: (ยังไม่ได้ตรวจ), open each platform's Seller Centre policy page.
 
 Working rules for the host and backstage:
 
@@ -574,9 +574,9 @@ Ask the owner for the exports; never fill a gap with a guess. Platform dashboard
 | Ad spend | Baht spent on ads in the week, per campaign | Seller Centre or Ads Manager; match the invoice at month end ([`paid-ads-roas.md`](../../pricing-and-costs/references/paid-ads-roas.md) section 6) |
 | Confirmed sales | Sales from paid, confirmed orders | The platform's confirmed figure, not placed |
 | ROAS (Return on Ad Spend) | Confirmed sales ÷ ad spend | Compare with that SKU's break-even in `paid-ads-roas.md`, never with a blog benchmark |
-| New customers | Buyers whose first order with the shop falls in the week | Own channels: LINE OA, website, Facebook. Marketplaces show buyers only partly (รอยืนยัน what each shows) |
+| New customers | Buyers whose first order with the shop falls in the week | Own channels: LINE OA, website, Facebook. Marketplaces show buyers only partly (รอยืนยัน what each shows; ลองเปิด https://seller-th.tiktok.com/university and https://sellercenter.lazada.co.th 2026-12-09 ไม่ได้) |
 | CAC (customer acquisition cost) | Marketing spend ÷ new customers in the same period | Include ad spend, creator commission and sample cost; state what was left out |
-| Repeat rate | Customers with 2 or more orders ÷ customers in the period | Own channels; for marketplaces use the platform's own repeat-buyer figure if shown (รอยืนยัน) |
+| Repeat rate | Customers with 2 or more orders ÷ customers in the period | Own channels; for marketplaces use the platform's own repeat-buyer figure if shown (รอยืนยัน; same pages, 2026-12-09 ไม่ได้) |
 | AOV (average order value) | Sales ÷ orders | Orders export |
 | LTV (customer lifetime value) | Gross profit per customer over their life with the shop | Section 3 |
 
@@ -650,11 +650,11 @@ Rule status words used below: ใช้แล้ว = in force · ร่าง =
 |---|---|---|---|
 | Shopee | Product Search Ads, Shop Ads, Live and Video Ads, GMV Max | Seller Centre → Marketing Centre → Shopee Ads; Shopee Ads Thailand help (FAQ 493/1797 for GMV Max) | ใช้แล้ว |
 | TikTok Shop | Product GMV Max | TikTok Business Help Center "About Product GMV Max"; Seller University Thailand Ads FAQ | ใช้แล้ว |
-| Lazada | Sponsored Solutions | Lazada Seller Center → Sponsored Solutions help (no public page loaded on 2026-11-29) | (รอยืนยัน) |
+| Lazada | Sponsored Solutions | Lazada Seller Center → Sponsored Solutions help (no public page loaded on 2026-11-29) | (รอยืนยัน) ลองเปิด https://sellercenter.lazada.co.th 2026-12-09 ไม่ได้ |
 | Meta | Ads to a page, a website or a LINE link | Meta Ads Manager; Meta ad standards (transparency.meta.com/th-th/policies/ad-standards) | ใช้แล้ว |
 
 - Fees, minimum budgets, bid ranges and any ad credit offers are set by the platform and change. Read them in Seller Centre on the day; do not copy a number from a blog or from memory.
-- Meta in Thailand: advertisers whose ads reach Thailand and who meet Meta's risk criteria must verify who benefits from and pays for the ads, and failing the deadline stops delivery in Thailand (Meta for Developers post, 2025-10-27, viewed 2026-12-09; start date not given, so (รอยืนยัน) whether this shop is asked). Status: ใช้แล้ว for notified advertisers.
+- Meta in Thailand: advertisers whose ads reach Thailand and who meet Meta's risk criteria must verify who benefits from and pays for the ads, and failing the deadline stops delivery in Thailand (Meta for Developers post, 2025-10-27, viewed 2026-12-09; start date not given, so (รอยืนยัน) whether this shop is asked; a law-firm note reports a Thai notification in force 2026-11-01 that makes platforms verify every advertiser, see [`claims-and-disclosure.md`](claims-and-disclosure.md) section 5; ลองเปิดหน้าแรก https://www.etda.or.th 2026-12-09 ไม่ได้ และยังไม่ได้ค้นประกาศเรื่องนี้ในหน้า pr-news). Status: ใช้แล้ว for notified advertisers.
 - Ad wording is subject to the same claims rules as organic posts: run [`claims-and-disclosure.md`](claims-and-disclosure.md) before any ad text or image goes live.
 
 ## 3 · Run the test
@@ -679,7 +679,7 @@ Rule status words used below: ใช้แล้ว = in force · ร่าง =
 1. The ceiling is the owner's; ask before any top-up or increase.
 2. Do not delete the owner's ads, audiences or creatives without asking.
 3. After pausing or deleting, list the shop's campaigns again and confirm the state, then report the real spend.
-4. Stop is not destroy: a paused campaign keeps its data and may still hold unspent prepaid balance, so say where the balance sits (รอยืนยัน the refund rule in Seller Centre).
+4. Stop is not destroy: a paused campaign keeps its data and may still hold unspent prepaid balance, so say where the balance sits (รอยืนยัน the refund rule in Seller Centre; public help pages: ลองเปิด https://sellercenter.lazada.co.th and https://seller-th.tiktok.com/university 2026-12-09 ไม่ได้).
 
 Keep ad invoices or top-up receipts monthly for the books (`shop-books`, as in `paid-ads-roas.md` section 6). General information, not accounting, tax or legal advice.
 
@@ -718,7 +718,7 @@ Break-even uplift = u / u2             the promotion needs this many times the n
 | Coupon or shop voucher (คูปอง) | The voucher amount per used order goes into `u2`; a percentage voucher comes off the price. Who pays (shop or platform) is shown in the voucher setup | Used-rate unknown before launch: price the worst case (every order uses it) |
 | Free gift (ของแถม) | Gift cost plus packaging plus the extra weight in `S` per order | The gift's own stock; tax treatment of a free gift goes to the accountant (นักบัญชี) (รอยืนยัน) |
 | Bundle (ซื้อคู่ถูกกว่า, add-on deal) | Sum of unit costs, shipping for the whole parcel once, fees on the bundle price | Compare the bundle `u2` with selling the same items singly; a bundle that sells only the slow item is a clearance, say so |
-| Flash sale | Deepest discount on the fewest units; `u2` at the flash price | Platforms ask for stock committed and a price condition: read the current rules in Seller Centre (รอยืนยัน, not opened); do not commit stock that you cannot ship |
+| Flash sale | Deepest discount on the fewest units; `u2` at the flash price | Platforms ask for stock committed and a price condition: read the current rules in Seller Centre (รอยืนยัน, not opened; ลองเปิด https://seller.shopee.co.th/edu/ 2026-12-09: loaded but showed no flash-sale rules; https://sellercenter.lazada.co.th 2026-12-09 ไม่ได้); do not commit stock that you cannot ship |
 | Tiered discount (ซื้อมากลดมาก) | `u2` at each tier | The top tier must still pass check 1 |
 
 ## 3 · Choose the mildest option that reaches the goal
@@ -728,7 +728,7 @@ Same order as `script-and-promotions.md`: keep the price · shorter promotion ·
 ## 4 · Honest wording
 
 - Show the real normal price and a real end date. A "ราคาเดิม" the shop never charged, or "เหลือ 3 ชิ้นสุดท้าย" when stock is not low, is misleading advertising risk: see [`claims-and-disclosure.md`](claims-and-disclosure.md) (สคบ. section).
-- Lucky-draw (ชิงโชค) and prize promotions may need legal permission (รอยืนยัน, no official source opened): do not design one without the owner confirming with a lawyer or the authority.
+- Lucky-draw (ชิงโชค) and prize promotions in a business need a licence under the Gambling Act B.E. 2478 and Ministerial Regulation No. 17 (B.E. 2503). The fee depends on the time from the first entry to the draw: THB 300 for 1 day, 600 up to 7 days, 1,500 up to 1 month, 6,000 up to 6 months, 9,000 up to 1 year; each draw and each separate entry pool needs its own licence ([กรมการปกครอง fee guide](https://multi.dopa.go.th/service/official_letter/download/103), undated, viewed 2026-12-09). Status ใช้แล้ว. The guide does not say where to apply: the owner confirms that with the district office (ที่ว่าการอำเภอ) or a lawyer before announcing one.
 - Write the promotion in the shop's own channels with consent rules from [`email-marketing.md`](email-marketing.md) or `pdpa-workflow`, and never push marketplace buyers off-platform.
 
 ## 5 · After it ends
@@ -754,7 +754,7 @@ Keyword method, sheet and the "main keyword" test: [`keyword-and-photos.md`](../
 
 1. **Pick the main keyword** by the method in `keyword-and-photos.md` (in search suggestions and in most top-seller titles). Never use a competitor's brand name: it breaks listing rules.
 2. **Change one thing per test**: title order, or the first 2 photos, or price, not all at once. Write the date and the old value, so the change can be undone.
-3. **Wait the owner's number of days**, then read the shop's own Seller Centre analytics for that listing: impressions or views, clicks, orders. The names of the report pages differ per platform and change (รอยืนยัน, open Seller Centre and note the page used).
+3. **Wait the owner's number of days**, then read the shop's own Seller Centre analytics for that listing: impressions or views, clicks, orders. The names of the report pages differ per platform and change (รอยืนยัน, open Seller Centre and note the page used; public help pages gave no list: ลองเปิด https://seller-th.tiktok.com/university and https://sellercenter.lazada.co.th 2026-12-09 ไม่ได้).
 4. **Judge on orders per view**, not on views alone: more visits from a keyword that does not buy are a cost when ads run on the same listing (see [`paid-ads.md`](paid-ads.md)).
 5. **Keep a log**: date · listing · change · result · decision. A result with very few orders is noise; the owner decides how many orders count as enough (do not use a made-up threshold).
 6. Claims in titles and descriptions follow [`claims-and-disclosure.md`](claims-and-disclosure.md): no "ดีที่สุด", no disease or body claims.
@@ -774,7 +774,7 @@ For a shop with its own site (WordPress, Shopify or custom), start from Google's
 
 - Ask the owner for Search Console access before any technical advice; never guess a site's current ranking, and never promise a position or a date.
 - Keep product titles on the website the same as on the marketplaces, so a returning buyer recognises the product (`keyword-and-photos.md` photo rule).
-- Do not buy links or copy a competitor's text: both are against Google's spam policies (รอยืนยัน, page not opened for this file) and copying is also a copyright risk.
+- Do not buy links or copy a competitor's text: both are against Google's spam policies: buying or selling links for ranking is link spam unless marked `rel="sponsored"` or `rel="nofollow"`, and republishing others' content without added value is scraping ([Google, Spam policies](https://developers.google.com/search/docs/essentials/spam-policies), updated 2026-11-23, viewed 2026-12-09; ใช้แล้ว) and copying is also a copyright risk.
 
 ## 3 · What to report
 
@@ -797,10 +797,16 @@ Check date for the whole file: 2026-12-09. Status words: ใช้แล้ว =
 | [สคบ. news page nid=16458, 2025-06-18](https://www.ocpb.go.th/news_view.php?nid=16458) | มาตรา 22 and AI-made ad images | ใช้แล้ว · guidelines ร่าง |
 | [SEC "Responsible Voices", 2026-06-09](https://www.sec.or.th/EN/Template3/Articles/2026/090626.pdf) (stored copy 2026-10-23) | Advertising rules revised early 2026, IBA rules being prepared, 93 channels, Check First, hotline 1207 press 22 | ใช้แล้ว / ร่าง as marked |
 | [Google, Email sender guidelines FAQ](https://support.google.com/a/answer/14229414) | Bulk sender threshold, SPF DKIM DMARC, one-click unsubscribe, spam rate 0.1% and 0.3% | ใช้แล้ว |
-| [Tilleke & Gibbins, electronic marketing under the Computer Crime Act, 2018-01-08](https://www.tilleke.com/insights/electronic-marketing-under-thailands-new-computer-crime-act/4/) | Section 11 opt-out, THB 200,000 fine per email | ใช้แล้ว · old secondary source, current text (รอยืนยัน) |
+| [Tilleke & Gibbins, electronic marketing under the Computer Crime Act, 2018-01-08](https://www.tilleke.com/insights/electronic-marketing-under-thailands-new-computer-crime-act/4/) | Section 11 opt-out, THB 200,000 fine per email | ใช้แล้ว · old secondary source, current text (รอยืนยัน); ลองเปิด https://ratchakitcha.soc.go.th 2026-12-09 ไม่ได้ |
 | [Litmus, optimize imagery for dark mode, updated 2026-03-20](https://www.litmus.com/blog/optimize-imagery-for-dark-mode) (stored copy 2026-12-08) | Dark mode inversion types, outlined logos, prefers-color-scheme swap | ใช้แล้ว as practice |
 | [Meta for Developers, advertiser verification in Thailand, 2025-10-27](https://developers.facebook.com/blog/post/2025/10/27/advertiser-verification-transparency-thailand/) (stored copy 2026-10-27) | Verification of beneficiary and payer; no start date given | ใช้แล้ว for notified advertisers |
 | [Google Search Central, e-commerce overview, updated 2025-12-10](https://developers.google.com/search/docs/specialty/ecommerce) | Structured data, product data sharing, URL design, reviews | ใช้แล้ว |
+| [SEC article "ยกระดับมาตรฐานโฆษณาการลงทุน", 2026-03-26](https://www.sec.or.th/TH/Template3/Articles/2569/260369.pdf) (stored copy 2026-10-21) | SEC advertising rules revised January 2026: ad producers, review before release, caption warnings, paid-ad disclosure; no ประกาศ number given | ใช้แล้ว |
+| [European Commission, Article 50 guidelines page](https://digital-strategy.ec.europa.eu/policies/guidelines-transparency-ai-generated-content) and [AI Act Service Desk, Article 50](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50) | Applies from 2026-08-02; deep-fake disclosure and the creative-work exception | ใช้แล้ว · EU scope only |
+| [กรมการปกครอง, lucky-draw licence fee guide](https://multi.dopa.go.th/service/official_letter/download/103) (undated) | ชิงโชค licence under the Gambling Act B.E. 2478 and Ministerial Regulation No. 17; fees by duration; one licence per draw or pool | ใช้แล้ว |
+| [FDA guide to asking for an opinion on cosmetics ad text](https://cms-media.fda.moph.go.th/461117737616416768/2023/03/5BE7vSiP09ihs53mk4vmOYez.pdf) (undated) | Optional opinion request, form ฆส.1, 60 days | ใช้แล้ว |
+| [Google, Spam policies, updated 2026-11-23](https://developers.google.com/search/docs/essentials/spam-policies) | Link spam and scraping | ใช้แล้ว |
+| [Apple, Mail Privacy Protection](https://www.apple.com/legal/privacy/data/en/mail-privacy-protection/) | Remote content downloaded in the background, so opens are inflated | ใช้แล้ว |
 
 ## Via notes or other files of this suite (not reopened)
 
@@ -808,17 +814,19 @@ Check date for the whole file: 2026-12-09. Status words: ใช้แล้ว =
 |---|---|---|
 | [Thansettakij, 2026-11-01](https://www.thansettakij.com/economy/672683) | Draft new Direct Selling and Direct Marketing Act | ร่าง |
 | [The Standard, 2026-01-16](https://thestandard.co/etda-digital-platform-regulation-2026-consumer-protection/) and [Thairath, 2026-01-15](https://www.thairath.co.th/money/economics/thai_economics/2907890) | ETDA Online Marketplace announcement in force 2025-12-31; social-commerce extension planned | ใช้แล้ว / ข้อเสนอ |
-| [European Commission, Code of Practice on AI-generated content](https://digital-strategy.ec.europa.eu/en/news/commission-publishes-code-practice-marking-and-labelling-ai-generated-content) | EU AI Act Article 50 applies from 2026-08-02 | ใช้แล้ว · EU scope only |
+| [European Commission, Code of Practice on AI-generated content](https://digital-strategy.ec.europa.eu/en/news/commission-publishes-code-practice-marking-and-labelling-ai-generated-content) | EU AI Act Article 50 applies from 2026-08-02 (now also opened, see above) | ใช้แล้ว · EU scope only |
 | [Thairath, 2026-06-21](https://en.thairath.co.th/money/personal_finance/wealth_management/2940889) | Forex has no licence for public business | ใช้แล้ว · single source |
-| ประกาศ อย. food advertising B.E. 2564 (https://exfood.fda.moph.go.th/law/data/announ_fda/64_Advertising.PDF), read by `graphic-design` `copy-claims-check` on 2026-11-10 | Food advertising limits | ใช้แล้ว · amendments (รอยืนยัน) |
+| ประกาศ อย. food advertising B.E. 2564 (https://exfood.fda.moph.go.th/law/data/announ_fda/64_Advertising.PDF), read by `graphic-design` `copy-claims-check` on 2026-11-10 | Food advertising limits | ใช้แล้ว · amendments (รอยืนยัน): news reports a 2569 replacement (Royal Gazette 2026-07-27); ลองเปิด https://ratchakitcha.soc.go.th 2026-12-09 ไม่ได้ |
 | Shopee Ads Thailand, TikTok Business Help Center, TikTok Seller University: see `pricing-and-costs/references/paid-ads-roas.md` Sources (viewed 2026-11-29) | Ad types and metrics | ใช้แล้ว |
 | `pdpa-workflow/SKILL.md` sections 2 and 3B (ม.19, ม.24) | Marketing consent | ใช้แล้ว |
 
 ## Not found or not opened (รอยืนยัน)
 
 - Lazada Sponsored Solutions official page (did not load on 2026-11-29)
-- Shopee, Lazada and TikTok Shop voucher, bundle and flash-sale seller rules: Seller Centre pages not opened
-- Thai rule on sponsored-review wording; drug, cosmetic and device advertising announcements; ชิงโชค permission rules; full text of the SEC 2026 advertising rules
+- Shopee, Lazada and TikTok Shop voucher, bundle and flash-sale seller rules: Seller Centre pages not opened (ลองเปิด https://sellercenter.lazada.co.th and https://seller-th.tiktok.com/university 2026-12-09 ไม่ได้; https://seller.shopee.co.th/edu/ loaded with no rules shown)
+- Thai rule on sponsored-review wording (leads: สคบ. memorandum 2026-09-10 and a draft Consumer Protection Act amendment, news only); drug and device advertising announcements (ลองเปิด https://www.fda.moph.go.th 2026-12-09 ไม่ได้); the SEC 2026 ประกาศ number and full text
+- Thai advertiser identity-verification notification, reported in force 2026-11-01 (law-firm note only; ลองเปิดหน้าแรก https://www.etda.or.th 2026-12-09 ไม่ได้ และยังไม่ได้ค้นประกาศเรื่องนี้ในหน้า pr-news)
+- Leads only, not used to close anything: [Thansettakij on food advertising 2569](https://www.thansettakij.com/health-wellness/health/665172), [Thansettakij on the review-disclosure draft](https://www.thansettakij.com/economy/669577), [Thairath on the สคบ. memorandum](https://thairath.co.th/news/politic/2958797), [Tilleke & Gibbins on advertiser verification](https://www.tilleke.com/insights/thailand-mandates-advertiser-identity-verification-for-social-media-platforms/32/)
 - Any benchmark for LTV to CAC, test budget or stop threshold: none found, so none is given
 
 

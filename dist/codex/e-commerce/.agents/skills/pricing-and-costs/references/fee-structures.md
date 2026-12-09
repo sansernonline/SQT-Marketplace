@@ -12,7 +12,7 @@ Where to open (the platform's own pages):
 
 If you cannot open the page (login needed, blocked, or the page changed), tell the user so plainly and mark the rate `(รอยืนยัน · ภายนอก: <platform>)`. Do not fill the gap from a blog or from memory.
 
-Regulator note: the Trade Competition Commission of Thailand (สำนักงานคณะกรรมการการแข่งขันทางการค้า, กขค.) was reported in 2026 to have ordered large platforms to freeze rises in commission and fees for a set period while it reviews fee calculation. A freeze stops rises but sets no cap. News reports give 6 platforms frozen from 27 Aug 2026 to 27 Feb 2027 ([Nation Thailand](https://www.nationthailand.com/business/economy/40072839), news, checked 2026-12-09 via research notes · แหล่งเดียว). The regulator's own page was not opened (รอยืนยัน · ภายนอก: กขค.). Status: in force per news. Check https://www.otcc.or.th before telling a seller that rates cannot change.
+Regulator note: the Trade Competition Commission of Thailand (สำนักงานคณะกรรมการการแข่งขันทางการค้า, กขค.) was reported in 2026 to have ordered large platforms to freeze rises in commission and fees for a set period while it reviews fee calculation. A freeze stops rises but sets no cap. News reports give 6 platforms frozen from 27 Aug 2026 to 27 Feb 2027 ([Nation Thailand](https://www.nationthailand.com/business/economy/40072839), news, checked 2026-12-09 via research notes · แหล่งเดียว). The regulator's own page was not opened (รอยืนยัน · ภายนอก: กขค. · ลองเปิด https://www.otcc.or.th 2026-12-09 ไม่ได้). Status: in force per news. Check https://www.otcc.or.th before telling a seller that rates cannot change.
 
 ## 2026 changes and the GP-cut programme (1 Dec 2026 – 31 May 2027)
 
@@ -26,7 +26,7 @@ General information from news reports, not the platforms' own fee pages. Use it 
 | Shopee Mall | maximum commission line 15.52% → 17.12% | 1 Jun 2026 |
 | Lazada | marketplace and programme fees up about 1–2 points | 1 May 2026 |
 | TikTok Shop ทั่วไป | maximum commission line raised to 9.63%, plus a growth-support fee up to 8.03% for every shop type | 6 May 2026 |
-| Shopee small shops | shops with sales up to ฿10,000 in 30 days get an extra 0.50–1.50% fee discount | (รอยืนยัน · start date) |
+| Shopee small shops | shops with sales up to ฿10,000 in the 30 days before each monthly cut-off may get a 0.50–1.50% fee discount | 4 Aug 2026 (in force; Shopee fee policy, revised 3 Jul 2026, [help.shopee.co.th article 77254](https://help.shopee.co.th/portal/4/article/77254), official, checked 2026-12-09) |
 
 These are single fee lines. The programme table below is the total GP range, so the two tables cannot be compared line by line.
 
@@ -48,9 +48,9 @@ Who qualifies (same source):
 Steps for the shop:
 
 1. Check this year's sales per platform in Seller Centre (Finance). Over the line on one platform does not block the others.
-2. If there is no e-commerce registration yet, register first (official page: https://www.dbd.go.th, opened page not confirmed this round · รอยืนยัน the exact service page and fee).
+2. If there is no e-commerce registration yet, register first (official page: https://www.dbd.go.th · รอยืนยัน the exact service page and fee · ลองเปิด https://www.dbd.go.th 2026-12-09 ไม่ได้: the site renders no text; DBD's e-commerce guide https://www.dbd.go.th/data-storage/attachment/54da48c8471e7fa220c10894f.pdf is from 2018 and gives no fee).
 3. Accept the platform's invitation in Seller Centre, then read the new rate on the fee page after DBD confirms.
-4. Re-run `price-calc.mjs` with the new rate and `rates_checked` set to that day. Write a second run for 1 Jun 2027, when the programme ends and rates go back up (the end-date rate: รอยืนยัน · ภายนอก: each platform).
+4. Re-run `price-calc.mjs` with the new rate and `rates_checked` set to that day. Write a second run for 1 Jun 2027, when the programme ends and rates go back up (the end-date rate: รอยืนยัน · ภายนอก: each platform · ลองเปิด https://seller.shopee.co.th/edu/article/28717 2026-12-09 ไม่ได้: page body did not render; Lazada and TikTok Shop pages not found).
 5. The ฿1.8 million line is also the direct-marketing licence line for a person; see `thai-business-docs` [`consumer-and-platform-law.md`](../../thai-business-docs/references/consumer-and-platform-law.md). The VAT line is a separate rule: `thai-tax`.
 
 ## Shopee
@@ -86,7 +86,7 @@ Structure to keep: commission and transaction fee are both percentages, so add t
 
 ## LINE / Facebook
 
-No platform commission. Costs are the payment channel (a card gateway charges a percentage: ask the provider, (รอยืนยัน · ภายนอก: payment provider); a PromptPay transfer to a personal account is usually free) and the seller's own shipping and COD fees (`shipping-compare.md`).
+No platform commission. Costs are the payment channel (a card gateway charges a percentage: ask the provider, (รอยืนยัน · ภายนอก: payment provider · no single official page; read the provider's own price page, checked 2026-12-09); a PromptPay transfer to a personal account is usually free) and the seller's own shipping and COD fees (`shipping-compare.md`).
 
 ## Rate-check log (fill per shop)
 

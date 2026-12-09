@@ -21,7 +21,7 @@ vendor/bin/phpcs -ps . --standard=WordPress
 
 - From WPCS 3.0.0 on, Composer is the only supported way to install. It needs PHP 7.2 or higher for the tool itself (README checked 2026-12-09).
 - Rulesets: `WordPress` (all), `WordPress-Core`, `WordPress-Extra` (adds best practice) and `WordPress-Docs`.
-- Put the rules in a `phpcs.xml` in the repo, so every machine and the pipeline run the same thing. Set the text domain and the minimum supported WordPress version there (property names: `ยังไม่ได้ตรวจ`; read the WPCS wiki "Customizable sniff properties" before writing them).
+- Put the rules in a `phpcs.xml` in the repo, so every machine and the pipeline run the same thing. Set the text domain and the minimum supported WordPress version there with the property `text_domain` (an array) on `WordPress.WP.I18n`, and `<config name="minimum_wp_version" value="6.9"/>`, which overrides the per-sniff property of the same name; before WPCS 3.0.0 it was `minimum_supported_wp_version` ([Customizable sniff properties](https://github.com/WordPress/WordPress-Coding-Standards/wiki/Customizable-sniff-properties) · checked 2026-12-09).
 - Run in the pipeline, per `cicd-and-release`: a failing `WordPress.Security.*` sniff fails the build.
 
 ## 2 · Plugin Check
@@ -32,7 +32,7 @@ vendor/bin/phpcs -ps . --standard=WordPress
 
 ## 3 · Translation files and Thai
 
-- Make the template: `wp i18n make-pot . languages/my-plugin.pot --slug=my-plugin` (WP-CLI i18n command; options `ยังไม่ได้ตรวจ` against the current WP-CLI page).
+- Make the template: `wp i18n make-pot . languages/my-plugin.pot --slug=my-plugin` ([wp i18n make-pot](https://developer.wordpress.org/cli/commands/i18n/make-pot/) · checked 2026-12-09: `<source> [<destination>]`; `--slug` defaults to the folder name, `--domain` to the plugin's Text Domain header; `--exclude` takes globs, and `node_modules`, `vendor`, `.git` and `*.min.js` are always skipped).
 - For a plugin hosted on wordpress.org, translations come from translate.wordpress.org, and since WordPress 4.6 the plugin does not need `load_plugin_textdomain()` when `Requires at least` is 4.6 or higher ([how to internationalize](https://developer.wordpress.org/plugins/internationalization/how-to-internationalize-your-plugin/) · page updated 2026-11-12 · checked 2026-12-09). For a plugin shipped outside the directory with its own `languages/` folder, call `load_plugin_textdomain()` on `init` and set `Domain Path` in the header.
 - The text domain equals the plugin slug, lowercase with dashes.
 - The handbook page has no Thai-specific rule (checked 2026-12-09). Thai needs no plural forms (one form for all counts), but `_n()` is still the right call so other languages work. The exact plural count for the `th` locale is `ยังไม่ได้ตรวจ`.

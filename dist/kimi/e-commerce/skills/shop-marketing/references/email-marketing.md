@@ -9,7 +9,7 @@ Use when a seller or SQT wants to send promotional email (Electronic Direct Mail
 | Rule | What it asks | Status and source |
 |---|---|---|
 | Personal Data Protection Act (PDPA) | Marketing email needs a recorded consent: separate tick, not pre-ticked, one per purpose, version and timestamp stored; withdrawal as easy as giving it | ใช้แล้ว · [`pdpa-workflow`](../../pdpa-workflow/SKILL.md) section 2 and 3B (ม.19) |
-| Computer Crime Act section 11 (as amended 2017) | Commercial electronic messages need the recipient's consent unless an exemption applies; each message explains how to opt out; stop on request; messages after a second written request are an offence; maximum fine THB 200,000 per email | ใช้แล้ว · Tilleke & Gibbins article dated 2018-01-08, viewed 2026-12-09 · old secondary source, (รอยืนยัน) the current text on the Royal Gazette or ratchakitcha site |
+| Computer Crime Act section 11 (as amended 2017) | Commercial electronic messages need the recipient's consent unless an exemption applies; each message explains how to opt out; stop on request; messages after a second written request are an offence; maximum fine THB 200,000 per email | ใช้แล้ว · Tilleke & Gibbins article dated 2018-01-08, viewed 2026-12-09 · old secondary source, (รอยืนยัน) the current text on the Royal Gazette or ratchakitcha site; ลองเปิด https://ratchakitcha.soc.go.th 2026-12-09 ไม่ได้ |
 | Marketplace buyers | Their contact data belongs to the platform; do not email them off-platform | ใช้แล้ว (platform rules) · `sales-copy` `win-back-customers.md` |
 
 - No consent record → do not send; ask the owner. A bought or scraped list is not a consent record.
@@ -43,6 +43,6 @@ For logo and banner design itself use `graphic-design` (if installed).
 1. One goal per email, one clear button, the shop's real name and address, and the unsubscribe link visible.
 2. Claims and promotion wording pass [`claims-and-disclosure.md`](claims-and-disclosure.md); the offer passes the check in [`promotions.md`](promotions.md).
 3. The owner approves the final text and the list before sending; send a test to 2 or more real inboxes (light and dark).
-4. Report per send: sent · delivered · opened · clicked · orders · unsubscribes · complaints, in [`marketing-report.md`](marketing-report.md). Open rates are unreliable where mail apps preload images (รอยืนยัน); judge on clicks and orders.
+4. Report per send: sent · delivered · opened · clicked · orders · unsubscribes · complaints, in [`marketing-report.md`](marketing-report.md). Open rates are unreliable where mail apps preload images: Apple Mail's Protect Mail Activity downloads remote content in the background by default, whether or not the person engages with the email ([Apple, Mail Privacy Protection](https://www.apple.com/legal/privacy/data/en/mail-privacy-protection/), viewed 2026-12-09; ใช้แล้ว). Judge on clicks and orders.
 
 General information, not legal advice. Last checked 2026-12-09 · Sources: [`sources-b.md`](sources-b.md) (email-marketing)

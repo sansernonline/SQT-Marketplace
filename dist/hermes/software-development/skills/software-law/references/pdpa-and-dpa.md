@@ -14,7 +14,7 @@ How to design the system itself (inventory, legal basis, consent, data subject r
 
 ## 2 · Duties of a processor, and the agreement
 
-PDPA section 40 says the processor acts only on the controller's instructions (unless they conflict with the law), keeps appropriate security and tells the controller about a breach, and keeps records of processing. A processor that goes beyond the instructions is treated as a controller for that processing. The controller must prepare an agreement with the processor to control what the processor does. — PDPA ม.40 · text checked at [pdpathailand.com ม.40](https://pdpathailand.com/pdpa/content_eng/article40_eng.php) (unofficial English) · official text via [PDPC](https://www.pdpc.or.th/) `(รอยืนยัน · open the Royal Gazette text)` · ตรวจ 2026-12-09 · ใช้แล้ว
+PDPA section 40 says the processor acts only on the controller's instructions (unless they conflict with the law), keeps appropriate security and tells the controller about a breach, and keeps records of processing. A processor that goes beyond the instructions is treated as a controller for that processing. The controller must prepare an agreement with the processor to control what the processor does. — PDPA ม.40 · text checked at [pdpathailand.com ม.40](https://pdpathailand.com/pdpa/content_eng/article40_eng.php) (unofficial English) · official text via [PDPC](https://www.pdpc.or.th/) `(รอยืนยัน · open the Royal Gazette text · ลองเปิด https://www.pdpc.or.th/ และ https://ratchakitcha.soc.go.th/DATA/PDF/2562/A/069/T_0052.PDF 2026-12-09 ไม่ได้)` · ตรวจ 2026-12-09 · ใช้แล้ว
 
 ## 3 · Clauses a DPA should hold (when we are the processor)
 

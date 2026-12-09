@@ -2,6 +2,7 @@
 
 ## 4.18.0 — 2026-12-09
 
+- thai-law-basics ยืนยันกับหน้าทางการ (ตรวจ 2026-12-09): สายด่วน 1441 · 1207 กด 22 · 1213 · 1202 · 1368 · ค่าจดเครื่องหมายการค้า
 - skill กลางใหม่ `thai-law-basics` (ข้อมูลทั่วไป ไม่ใช่คำแนะนำกฎหมาย): มาตรฐานช่องสถานะกฎ ใช้แล้ว/ร่าง/ข้อเสนอ พร้อมวันที่ตรวจ · รับมือการโกงชั่วโมงแรก · ลิขสิทธิ์ พ.ร.บ.ลิขสิทธิ์ ม.9–10 งานจ้างและงานที่ AI ช่วยทำ · ตรวจเครื่องหมายการค้า · หลัก PDPA · แผนที่ว่าคำถามภาษีไหนอยู่ skill ไหน · eval 3 เคส · ลงทะเบียนใน `SHARED_ONLY_IN_SUPERUSER` และ `SHARED_SKILLS`
 - build: zip ของ claude.ai ไม่ส่งงานเล็กไปหา `quick` ที่ไม่มีในชุดแล้ว (hook ข้ามการคัดงานเล็กเมื่อไม่มี `skills/quick` และ build ตัดประโยคนี้ออกจาก `core-rules.md`) · ตัวเลือกใหม่ `--claude-web=paired` ทำ zip ของสาขาที่ไม่มี skill, agent และ hook กลาง สำหรับติดตั้งคู่กับ `superuser.zip` เพราะ claude.ai ไม่ติดตั้ง dependencies ระหว่าง plugin (code.claude.com/docs/en/plugins/dependencies · claude.com/docs/plugins/build ตรวจ 2026-12-09) · ค่าเริ่มต้นยังใช้เดี่ยวได้เหมือนเดิม · วิธีเลือกอยู่ใน `docs/DISTRIBUTION.md`
 - `triggers.md` เพิ่ม 7 แถวของ skill และ part ใหม่ในสาขา · แถวงานเล็กและ `work-principles` ระบุว่า `quick` ใช้ได้เฉพาะ Claude Code · `skill-router.json` เพิ่ม 9 แถว (ทดสอบประโยคจริงและประโยคที่ไม่เกี่ยวผ่าน 12/12)

@@ -2,6 +2,7 @@
 
 ## 4.9.0 — 2026-12-09
 
+- ยืนยันกับหน้าทางการ (ตรวจ 2026-12-09): Digital Omnibus on AI คือ Reg (EU) 2026/1744 (Art. 111(4) และ 113) · CRA Art. 2, 3, 14, 18–21 บน EUR-Lex · X-WP-Nonce · Abilities annotations · MCP Adapter 0.7.2 (แก้วิธีสร้าง server และเงื่อนไข public) · Patchstack · winget · runFullTrust · ป้ายกฎหมายไทย (PDPA ม.40 · ป.พ.พ. ม.373) คงไว้เพราะเว็บราชการเปิดไม่ได้
 - eval `software-law-behaviour` ตัวตรวจ `not-legal-advice` รับคำว่า "ไม่ใช่คำปรึกษากฎหมาย" และ "ให้ทนาย" ด้วย (คำตอบที่ถูกตกเพราะใช้คำต่าง) · `software-law-trigger` เพิ่มตัวตรวจ regex `cites-section-10` · ทดสอบแทน eval 12 เคส (`claude plugin eval` ใช้ไม่ได้ในสภาพแวดล้อมนี้) ผ่านทุกข้อหลังแก้
 - skill ใหม่ `stack-wordpress`: สิทธิ์และ nonce ทุก action · sanitize ขาเข้า escape ขาออก · `$wpdb->prepare` · REST `permission_callback` · Abilities API ของ WordPress 6.9 และ MCP Adapter · i18n · Plugin Check/WPCS · ส่งขึ้น wordpress.org · ตัวอย่าง PHP ผ่าน `php -l` · eval 3 เคส
 - skill ใหม่ `software-law` (ข้อมูลทั่วไป ไม่ใช่คำแนะนำกฎหมาย): สัญญาจ้างพัฒนา · SLA · ข้อจำกัดความรับผิด · NDA · ลิขสิทธิ์โค้ดงานจ้าง · DPA เมื่อเราเป็นผู้ประมวลผล · โอเพนซอร์สใน product ที่ขาย · EU Cyber Resilience Act · EU AI Act · eval 3 เคส

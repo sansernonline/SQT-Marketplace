@@ -128,7 +128,7 @@ Example: IS 24% a year, OOS 14% a year → WFE = 14 ÷ 24 = **58.3%**.
 
 | WFE | Read it as |
 |---|---|
-| 50% or more | The edge partly carries over (practitioner rule from Pardo; starting value, รอยืนยัน) |
+| 50% or more | The edge partly carries over (pass mark in [TradeStation Walk-Forward Optimizer help](https://help.tradestation.com/09_01/tswfo/topics/walkforward_test_results.htm), viewed 2026-12-09; usually credited to Pardo, book text not opened, so treat it as this set's starting value) |
 | Below 50% | Most of the IS result was fitting; re-think before more tuning |
 | OOS negative | Overfit or the market changed; do not trade it |
 
@@ -171,8 +171,8 @@ Check example: 20 sets of pure noise, 480 periods, S = 8, seed 7 → 70 splits, 
 | PBO | Read it as |
 |---|---|
 | 0.5 or more | Picking the best backtest is no better than a coin flip; do not trust the chosen set |
-| 0.2 to 0.5 | Weak; prefer a simpler rule with fewer parameters |
-| Below 0.2 | Selection probably found something (starting value, not in the paper; รอยืนยัน) |
+| Above 0.05 to below 0.5 | Weak; the paper's customary approach rejects it; prefer a simpler rule with fewer parameters |
+| 0.05 or below | Passes the cut the paper names: "a customary approach would be to reject models for which PBO is estimated to be greater than 0.05" (Bailey et al., section 3.1, a convention, not a fixed rule; [author's copy](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf) viewed 2026-12-09) |
 
 MT5's optimizer can export all passes (XML from the Optimization Results tab); per-period returns of each pass need the EA to write them to a file, which is work for `software-development:stack-mql`.
 
@@ -245,7 +245,7 @@ Code-level checks (order sending, stops level, freeze level, filling mode, error
 | 3 | Trial count | Total trials N written down (section 1) |
 | 4 | Out-of-sample | An untouched OOS or walk-forward result with 30 or more trades and WFE 50% or more (section 2) |
 | 5 | Monte Carlo | Expectancy still above 0 at the realistic extra cost; 95th percentile drawdown is one the user can sit through (section 3) |
-| 6 | PBO or DSR | PBO below 0.2 (0.2 to 0.5 counts as weak, per the table in section 4) or DSR 0.95 or more; if neither can be computed, say "overfitting not measured" (sections 4–5) |
+| 6 | PBO or DSR | PBO 0.05 or below (above 0.05 to below 0.5 counts as weak, per the table in section 4) or DSR 0.95 or more; if neither can be computed, say "overfitting not measured" (sections 4–5) |
 | 7 | Risk of ruin | Chance of hitting the user's stop-trading drawdown at the chosen risk % written down (section 6) |
 | 8 | Demo forward test | Same broker, same account type, at least 30 trades or 3 months (starting value), results logged as `paper` in the journal |
 | 9 | Live start | Smallest lot first; a written rule for when to switch the EA off (for example: drawdown beyond the Monte Carlo 95th percentile) |
@@ -315,11 +315,11 @@ print(ruin_closed(0.55, 10), ruin_sim([r - 0.1 for r in trades], 2, 30, 200))  #
 
 ## 9 · Sources
 
-- Bailey, Borwein, López de Prado, Zhu, "The Probability of Backtest Overfitting", Journal of Computational Finance (2015), [SSRN 2326253](https://papers.ssrn.com/abstract=2326253) · abstract viewed 2026-12-09 (the CSCV steps above follow the paper's method; full text not re-read this round, รอยืนยัน for the exact rank convention)
+- Bailey, Borwein, López de Prado, Zhu, "The Probability of Backtest Overfitting", Journal of Computational Finance (2015), [SSRN 2326253](https://papers.ssrn.com/abstract=2326253) · abstract viewed 2026-12-09; full text ([author's copy](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf)) viewed 2026-12-09: rank convention ω̄ = rank ÷ (N+1), λ = ln(ω̄ ÷ (1 − ω̄)), PBO = share of splits with λ ≤ 0 (section 2.2), and the 0.05 rejection cut (section 3.1)
 - Bailey and López de Prado, "The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting and Non-Normality", Journal of Portfolio Management 40(5) 94–107 (2014), [SSRN 2460551](https://papers.ssrn.com/abstract=2460551) · abstract viewed 2026-12-09 (PSR and SR₀ formulas as published in the paper; full text not re-read this round)
 - [MetaTrader 5 help, Strategy Optimization](https://www.metatrader5.com/en/terminal/help/algotrading/strategy_optimization) (forward period, tick modes, Random Delay) · viewed 2026-12-09
 - [MetaTrader 5 help, Real and generated ticks](https://www.metatrader5.com/en/terminal/help/algotrading/tick_generation) · found 2026-12-09, not opened
-- Robert Pardo, *The Evaluation and Optimization of Trading Strategies* (Wiley, 2nd ed. 2008), source of walk-forward efficiency and the 50% rule of thumb (from memory, รอยืนยัน)
+- Robert Pardo, *The Evaluation and Optimization of Trading Strategies* (Wiley, 2nd ed. 2008), usually named as the source of walk-forward efficiency and the 50% rule of thumb (book not opened 2026-12-09, รอยืนยัน); the 50% pass mark itself is confirmed in [TradeStation Walk-Forward Optimizer help](https://help.tradestation.com/09_01/tswfo/topics/walkforward_test_results.htm), viewed 2026-12-09, which does not name Pardo
 - Risk-of-ruin closed form for even-money bets: classical gambler's-ruin result (from memory, รอยืนยัน); the simulation above does not depend on it
 
 
