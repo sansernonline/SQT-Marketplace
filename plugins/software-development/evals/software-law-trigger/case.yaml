@@ -19,6 +19,12 @@ graders:
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?software-law"'
     min: 1
     arm: with-only
+  - name: cites-section-10
+    type: regex
+    pattern: '(มาตรา|ม\.)\s?10(?!\d)|section 10\b'
+    flags: i
+    match: contains
+    target: last_message
   - name: commissioned-work-default
     type: llm
     focus: last_message

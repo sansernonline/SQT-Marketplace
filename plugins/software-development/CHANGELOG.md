@@ -2,6 +2,7 @@
 
 ## 4.9.0 — 2026-12-09
 
+- eval `software-law-behaviour` ตัวตรวจ `not-legal-advice` รับคำว่า "ไม่ใช่คำปรึกษากฎหมาย" และ "ให้ทนาย" ด้วย (คำตอบที่ถูกตกเพราะใช้คำต่าง) · `software-law-trigger` เพิ่มตัวตรวจ regex `cites-section-10` · ทดสอบแทน eval 12 เคส (`claude plugin eval` ใช้ไม่ได้ในสภาพแวดล้อมนี้) ผ่านทุกข้อหลังแก้
 - skill ใหม่ `stack-wordpress`: สิทธิ์และ nonce ทุก action · sanitize ขาเข้า escape ขาออก · `$wpdb->prepare` · REST `permission_callback` · Abilities API ของ WordPress 6.9 และ MCP Adapter · i18n · Plugin Check/WPCS · ส่งขึ้น wordpress.org · ตัวอย่าง PHP ผ่าน `php -l` · eval 3 เคส
 - skill ใหม่ `software-law` (ข้อมูลทั่วไป ไม่ใช่คำแนะนำกฎหมาย): สัญญาจ้างพัฒนา · SLA · ข้อจำกัดความรับผิด · NDA · ลิขสิทธิ์โค้ดงานจ้าง · DPA เมื่อเราเป็นผู้ประมวลผล · โอเพนซอร์สใน product ที่ขาย · EU Cyber Resilience Act · EU AI Act · eval 3 เคส
 - cicd-and-release ไฟล์ใหม่ `windows-packaging.md` (MSIX · code signing · SmartScreen · อัปเดตอัตโนมัติ · แอป tray · winget · บันทึกว่าหน้า Microsoft Learn 2 หน้าให้รายชื่อประเทศของ Azure Artifact Signing ไม่ตรงกัน) · security-gate ไฟล์ใหม่ `owasp-agentic.md` (ASI01–ASI10 และ LLM Top 10 2025) · product-planning ไฟล์ใหม่ `client-pipeline.md` (ใบเสนอโครงการและ pipeline ลูกค้า)
