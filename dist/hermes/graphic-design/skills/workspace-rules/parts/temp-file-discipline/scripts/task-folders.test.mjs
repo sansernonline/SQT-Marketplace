@@ -39,6 +39,15 @@ const CASES = {
     assert.equal(lineStatus(line, "2026-12-05-graders"), "open");
   },
   "no word before the citation: the first word after it counts": () => assert.equal(lineStatus("- 2026-12-09 · `_to_delete/2026-12-09-a/` ค้างอยู่ · R1 เสร็จ", "2026-12-09-a"), "open"),
+  "a negated done word is open": () => {
+    assert.equal(lineStatus("- 2026-12-10 · ยังไม่เสร็จ _to_delete/2026-12-01-x", "2026-12-01-x"), "open");
+    assert.equal(lineStatus("- 2026-12-10 · not done yet _to_delete/2026-12-01-x", "2026-12-01-x"), "open");
+  },
+  "a status word inside a folder name does not count": () => {
+    assert.equal(lineStatus("- 2026-12-07 · ดู _to_delete/2026-12-07-pending-check/", "2026-12-07-pending-check"), "cited");
+    assert.equal(lineStatus("- 2026-12-07 · ทำอยู่ _to_delete/2026-12-01-cleanup-done", "2026-12-01-cleanup-done"), "open");
+  },
+  "a shorter name is found at its own citation": () => assert.equal(lineStatus("- 2026-12-01 · เสร็จ _to_delete/2026-12-01-foo-bar · ทำอยู่ _to_delete/2026-12-01-foo", "2026-12-01-foo"), "open"),
   "ต่อไป: means work remains": () => assert.equal(lineStatus("- 2026-12-09 · ต่อไป: ผู้ใช้รัน _to_delete/2026-12-09-a/run.ps1", "2026-12-09-a"), "open"),
   "a longer name is a different folder": () => assert.equal(statusOf("2026-12-09-a", live("- 2026-12-09 · ทำอยู่ _to_delete/2026-12-09-a-b")), "none"),
   "cited with no status word": () => assert.equal(statusOf("2026-12-09-a", live("ผลอยู่ที่ _to_delete/2026-12-09-a/out.txt")), "cited"),

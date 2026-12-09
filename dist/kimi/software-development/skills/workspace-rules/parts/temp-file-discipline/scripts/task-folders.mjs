@@ -18,7 +18,8 @@ import { join, resolve } from "node:path";
 
 const TASK = /^(\d{4}-\d{2}-\d{2})-[a-z0-9-]+$/;
 // ติด only as a whole word: Thai has no spaces, and ติดตั้ง ติดต่อ ติดตาม are not status words
-const OPEN = "ทำอยู่|ค้างอยู่|ค้าง:|รออนุมัติ|รอผู้ใช้|รอยืนยัน|ต่อไป:|ติด(?=[\\s:·*)]|$)|\\b(?:doing|in progress|blocked|pending|awaiting|next:)";
+// A negated done word ("ยังไม่เสร็จ" · "not done") is open; listing it first lets it win over the bare done word
+const OPEN = "ยังไม่เสร็จ|ไม่เสร็จ|\\bnot (?:yet )?done\\b|ทำอยู่|ค้างอยู่|ค้าง:|รออนุมัติ|รอผู้ใช้|รอยืนยัน|ต่อไป:|ติด(?=[\\s:·*)]|$)|\\b(?:doing|in progress|blocked|pending|awaiting|next:)";
 const DONE = "เสร็จ|\\bdone\\b";
 const WORD = new RegExp(`(${OPEN})|(${DONE})`, "gi");
 const STAMP = /^\s*(?:[-*]\s*)?\**(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)/;
@@ -29,9 +30,11 @@ const cites = (line, name) => line.includes(`_to_delete/${name}`) && new RegExp(
 const stampOf = (line) => (line.match(STAMP)?.[1] ?? "").replace("T", " ");
 
 // The status word nearest the citation: the last one before it, else the first one after it
+// Folder names are blanked first, so "2026-12-07-pending-check" or "cleanup-done" is not read as a status word
 export function lineStatus(line, name) {
-  const at = line.indexOf(`_to_delete/${name}`);
-  const words = [...line.matchAll(WORD)].map((m) => ({ at: m.index, open: Boolean(m[1]) }));
+  const at = new RegExp(`_to_delete/${name}(?![a-z0-9-])`).exec(line)?.index ?? -1;
+  const masked = line.replace(/_to_delete\/[A-Za-z0-9._-]+/g, (m) => " ".repeat(m.length));
+  const words = [...masked.matchAll(WORD)].map((m) => ({ at: m.index, open: Boolean(m[1]) }));
   const hit = words.filter((w) => w.at < at).at(-1) ?? words.find((w) => w.at > at);
   return hit ? (hit.open ? "open" : "done") : "cited";
 }
