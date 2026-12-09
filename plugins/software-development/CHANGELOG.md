@@ -3,6 +3,7 @@
 ## 4.8.23 — 2026-12-09
 
 - ตัวอย่างชื่อไฟล์ใน document-design · slide-deck (2 หน้า) · `superuser/references/code-extensions.md` เลิกใส่ `-draft` ตามกฎชื่อเอกสารใหม่ของ superuser 4.17.31
+- eval `document-design-markdown-report-docx-behaviour` ข้อ 4 ให้ผ่านเมื่อชื่อมีเลขรุ่นแต่ไม่มีคำบอกสถานะ (เดิมยังขอ `v1.0-DRAFT`) · ชื่อไฟล์ทดสอบใน `project-docs/scripts/open_items.py` ตามรูปใหม่
 
 ## 4.8.21 — 2026-12-08
 
