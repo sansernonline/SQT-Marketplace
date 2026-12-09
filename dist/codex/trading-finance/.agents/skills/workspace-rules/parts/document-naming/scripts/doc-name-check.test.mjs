@@ -48,7 +48,7 @@ const CASES = {
     for (const [n, want] of [
       ["CAPIT-BRD-v0.2-DRAFT.docx", "Capit-brd-v0.2.docx"], ["capit-srs-v0.1.docx", "Capit-srs-v0.1.docx"], ["mockup/CAPIT-mockup.html", "Capit-mockup.html"],
       ["capit-arch-er.png", "Capit-arch-er.png"], ["CAPIT-design-directions.html", "Capit-design-directions.html"], ["docs/capit-guide-setup.md", "Capit-guide-setup.md"],
-      ["ACME-quote-v1.0.docx", "acme-quote-v1.0.docx"],
+      ["ACME-quote-v1.0.docx", "acme-quote-v1.0.docx"], ["Capit-Mockup.html", "Capit-mockup.html"], ["CAPIT-Logo-1200.PNG", "Capit-logo-1200.png"],
     ]) {
       const r = checkName(n, "Capit");
       assert.ok(!r.ok, `should fail with project Capit: ${n}`);

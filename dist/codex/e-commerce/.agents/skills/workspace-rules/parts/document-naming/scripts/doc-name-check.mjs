@@ -58,8 +58,11 @@ export function checkName(file, project = null) {
     return { ok: !problems.length, problems, suggest: problems.length && fixed.includes("-") ? `${fixed}.md` : null };
   }
   if (!EXPORT_EXT.includes(ext)) {
-    if (!wrongCase(stem, project)) return { ok: true, skipped: true };
-    return { ok: false, problems: [caseProblem(project)], suggest: `${project}${stem.slice(project.length)}${extname(file)}` };
+    // a file that starts with the project name (mockup · figure · logo): the name in its own case, the rest lowercase
+    const first = stem.split("-")[0], rest = stem.slice(first.length);
+    if (!project || first.toLowerCase() !== project.toLowerCase() || !rest.startsWith("-")) return { ok: true, skipped: true };
+    const problems = [...(first !== project ? [caseProblem(project)] : []), ...(rest !== rest.toLowerCase() ? ["after the project name the rest of the name is lowercase"] : [])];
+    return problems.length ? { ok: false, problems, suggest: `${project}${rest.toLowerCase()}${ext}` } : { ok: true };
   }
   const m = stem.match(EXPORT);
   const date = m?.[6]?.slice(1);
