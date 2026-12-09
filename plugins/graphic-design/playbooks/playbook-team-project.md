@@ -24,6 +24,8 @@ Labels kept in Thai because the validator matches them: `ใคร:` = who · `�
 
 Every milestone in the "สถานะล่าสุด" table is `เสร็จ` with check evidence, and a fresh person or bot can read the single file `CONTEXT.md` and pick up the work without asking
 
+Every visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report. No medium is exempt.
+
 ---
 
 Rules specific to XL work

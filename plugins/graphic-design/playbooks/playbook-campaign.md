@@ -17,3 +17,5 @@ Main skills: `campaign-set` · `image-generation` · `brand-kit` · `copy-claims
 ## Done when
 
 Every row of the asset table has a really exported file, with the right size, that passes `design-review` · posting or running ads goes under "รออนุมัติ" (awaiting approval)
+
+Every visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report. No medium is exempt.
