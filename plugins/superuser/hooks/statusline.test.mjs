@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-const { render, liveTotals, pickTotal, rememberTotals, TOTALS_KEEP_MS, snapshot, runningWorkers, writeLog, teamDirFor, localDay, LOG_FILE } = await import("./statusline.mjs");
+const { render, keepLiveWindows, liveTotals, pickTotal, rememberTotals, TOTALS_KEEP_MS, snapshot, runningWorkers, writeLog, teamDirFor, localDay, LOG_FILE } = await import("./statusline.mjs");
 
 const now = Date.parse("2026-11-28T16:50:00Z");             // 23:50 เวลาไทย
 const sec = (iso) => Date.parse(iso) / 1000;
@@ -128,16 +128,16 @@ test("token: แยกไฟล์สถานะต่อโฟลเดอร�
 });
 const reply = (id, minutesAgo, usage) => JSON.stringify({ type: "assistant", timestamp: new Date(now - minutesAgo * 60000).toISOString(), message: { id, usage } });
 
-test("token: % ≥ 10 แสดง ~ใช้แล้ว/~ทั้งหมด · % < 10 แสดงแค่ ~ใช้แล้ว · ยังอ่านไม่ครบไม่แสดง", () => {
+test("token: % ≥ 10 แสดง ใช้แล้ว/ทั้งหมด · % < 10 แสดงแค่ ใช้แล้ว · ยังอ่านไม่ครบไม่แสดง", () => {
   const out = plain(render(input, { now, tokens: { five_hour: 1200000, seven_day: 95000000 } }));
-  assert.match(out, /5h 7% \(~1\.2M, reset Sun\. 03:50\) · week 96% \(~95M\/~99M, reset Sun\. 03:00\)$/);
+  assert.match(out, /5h 7% \(1\.2M, reset Sun\. 03:50\) · week 96% \(95M\/99M, reset Sun\. 03:00\)$/);
   assert.match(plain(render(input, { now, tokens: { five_hour: null, seven_day: null } })), /5h 7% \(reset Sun\. 03:50\)/);
 });
 
 test("token: % < 30 ใช้ยอดทั้งหมดที่จำไว้ · % ถึงเกณฑ์ใช้ผลหารสด", () => {
   const saved = { five_hour: { total: 17500000, pct: 40, reset: sec("2026-11-28T15:50:00Z") }, seven_day: { total: 1, pct: 50, reset: sec("2026-11-21T20:00:00Z") } };
   const out = plain(render(input, { now, tokens: { five_hour: 1400000, seven_day: 95000000 }, savedTotals: saved }));
-  assert.match(out, /5h 7% \(~1\.4M\/~17\.5M, reset Sun\. 03:50\) · week 96% \(~95M\/~99M, reset/, "week 96% ใช้ค่าสด ไม่ใช่ค่าที่จำ");
+  assert.match(out, /5h 7% \(1\.4M\/17\.5M, reset Sun\. 03:50\) · week 96% \(95M\/99M, reset/, "week 96% ใช้ค่าสด ไม่ใช่ค่าที่จำ");
   assert.deepEqual(liveTotals(input, { five_hour: 1400000, seven_day: 96000000 }), { seven_day: { total: 100000000, pct: 96, reset: sec("2026-11-28T20:00:00Z") } }, "5h 7% ยังไม่หาร");
   assert.deepEqual(liveTotals({}, { five_hour: 1 }), {});
 });
@@ -150,7 +150,7 @@ test("เลือกยอดทั้งหมด: % ≥ 30 ใช้ผลห
   assert.equal(pickTotal({ total: 91000000, pct: 11, reset: R }, null), 91000000, "ยังไม่เคยจำ ใช้ค่าสดที่ ≥ 10%");
   assert.equal(pickTotal(null, null), null);
   const busy = { ...input, rate_limits: { five_hour: { used_percentage: 40 } } };
-  assert.match(plain(render(busy, { now, tokens: { five_hour: 1600000 }, savedTotals: { five_hour: { total: 14600000, pct: 50 } } })), /5h 40% \(~1\.6M\/~4M\)/);
+  assert.match(plain(render(busy, { now, tokens: { five_hour: 1600000 }, savedTotals: { five_hour: { total: 14600000, pct: 50 } } })), /5h 40% \(1\.6M\/4M\)/);
 });
 
 test("จำยอดทั้งหมด: จำค่าที่ % สูงสุดของหน้าต่างล่าสุดที่ถึง 30% · ไฟล์เสียหรือรูปแบบเก่าถือว่ายังไม่จำ · แยกบัญชี", () => {
@@ -214,4 +214,23 @@ test("จำยอดทั้งหมด: เวลาในอนาคตถ
     assert.deepEqual(rememberTotals(f, "a", {}, t0), {});
     assert.deepEqual(liveTotals({ rate_limits: { five_hour: { used_percentage: 40 } } }, { five_hour: 0 }), {});
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("5h หายเมื่อแชตนั่งรอข้ามเวลารีเซ็ต: ใช้ค่าที่แชตอื่นจด · ไม่มีใครจดแสดง new window (เจอ 2026-12-09)", () => {
+  const idle = { ...input, rate_limits: { seven_day: input.rate_limits.seven_day } };
+  const other = { five_hour: { used: 18, reset: "2026-11-28T20:50:00.000Z" }, week: { used: 96, reset: "2026-11-28T20:00:00.000Z" } };
+  assert.match(plain(render(idle, { now, quota: other })), /\n5h 18% \(reset Sun\. 03:50\) · week 96%/);
+  const saved = { five_hour: { total: 15000000, pct: 40 } };
+  assert.match(plain(render(idle, { now, savedTotals: saved })), /\n5h — \(new window\) · week 96%/);
+  assert.match(plain(render(idle, { now })), /\nweek 96%/, "ไม่เคยเห็นหน้าต่าง 5 ชม. (แผนที่ไม่มีลิมิตนี้) ไม่แสดง 5h");
+});
+
+test("keepLiveWindows: ไม่เขียนทับค่า 5h ที่ยังไม่หมดเวลาด้วย null · ค่าที่หมดเวลาแล้วไม่เก็บ", () => {
+  const q = { account: "a", five_hour: null, week: { used: 70, reset: "2026-12-01T00:00:00.000Z" } };
+  const live = { five_hour: { used: 10, reset: "2026-11-28T20:50:00.000Z" } };
+  assert.deepEqual(keepLiveWindows(q, live, now).five_hour, live.five_hour);
+  assert.equal(keepLiveWindows(q, { five_hour: { used: 13, reset: "2026-11-28T16:00:00.000Z" } }, now).five_hour, null);
+  assert.equal(keepLiveWindows(q, null, now), q);
+  const fresh = { ...q, five_hour: { used: 2, reset: "2026-11-28T21:00:00.000Z" } };
+  assert.equal(keepLiveWindows(fresh, live, now).five_hour.used, 2, "ค่าสดของแชตนี้ชนะ");
 });
