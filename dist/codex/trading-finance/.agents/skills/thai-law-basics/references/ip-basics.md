@@ -25,7 +25,7 @@ Thai ม.10 is the reverse of the United States default, where a freelancer usua
 1. Search the DIP register: [search.ipthailand.go.th](https://search.ipthailand.go.th) (opened 2026-12-09: DIP search across patents, designs, copyright, trademarks and GIs, with a search by class of goods).
 2. Image similarity: **AI Image Search** [tm-imagesearch.ipthailand.go.th](https://tm-imagesearch.ipthailand.go.th) — upload the mark, get a similarity score.
 3. Registrability: **Trademark Checker** [tm-checker.ipthailand.go.th](https://tm-checker.ipthailand.go.th) — live database, suggested classes of goods and services, a rough chance of registration, then e-Filing.
-   Both tools: free, 24 hours, public trial from 1 February 2026 ([ThaiPR](https://www.thaipr.net/?p=3694610), press release relay, viewed 2026-12-09 · DIP's own announcement not found; ลองเปิด https://tm-imagesearch.ipthailand.go.th และ https://tm-checker.ipthailand.go.th 2026-12-09 ไม่ได้, รอยืนยัน).
+   Both tools: free, 24 hours, public trial from 1 February 2026 ([ThaiPR](https://www.thaipr.net/?p=3694610), press release relay, viewed 2026-12-09 · DIP's own announcement not found; ลองเปิดทั้งจาก cloud และ built-in browser https://tm-imagesearch.ipthailand.go.th 2026-12-09 ไม่ได้; https://tm-checker.ipthailand.go.th ลองจาก cloud เท่านั้น, รอยืนยัน).
 4. Abroad: WIPO Global Brand Database.
 5. Write down what was searched, in which classes, and the date. A clean search is a lead, not clearance.
 

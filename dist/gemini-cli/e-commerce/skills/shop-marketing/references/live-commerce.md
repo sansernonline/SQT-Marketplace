@@ -22,7 +22,7 @@ Set per live, from the shop's own past lives: orders · sales after discount · 
 
 ## 4. Rules that keep live views from being limited
 
-The platform restricts live reach when the shop health score falls. For TikTok Shop Thailand one vendor guide reports that at 100 points new or edited listings are blocked and live views are limited for 14 days, and that points are lost for counterfeits, slow chat replies, and high seller-caused cancellation, late shipping and returns (BigSeller, 14 Oct 2026, read through research notes 2026-12-09; (รอยืนยัน) in Seller Centre: Account Health page; ลองเปิด https://seller-th.tiktok.com/university 2026-12-09 ไม่ได้). Shopee Live and Lazada Live rules: (ยังไม่ได้ตรวจ), open each platform's Seller Centre policy page.
+The platform restricts live reach when the shop health score falls. For TikTok Shop Thailand one vendor guide reports that at 100 points new or edited listings are blocked and live views are limited for 14 days, and that points are lost for counterfeits, slow chat replies, and high seller-caused cancellation, late shipping and returns (BigSeller, 14 Oct 2026, read through research notes 2026-12-09; (รอยืนยัน) in Seller Centre: Account Health page; ลองเปิดทั้งจาก cloud และ built-in browser 2026-12-09: seller-th.tiktok.com/university เปิดได้แต่ยังไม่พบหน้ากฎเรื่องนี้). Shopee Live and Lazada Live rules: (ยังไม่ได้ตรวจ), open each platform's Seller Centre policy page.
 
 Working rules for the host and backstage:
 

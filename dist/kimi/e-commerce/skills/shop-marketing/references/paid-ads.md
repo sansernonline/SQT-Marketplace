@@ -18,11 +18,11 @@ Rule status words used below: ใช้แล้ว = in force · ร่าง =
 |---|---|---|---|
 | Shopee | Product Search Ads, Shop Ads, Live and Video Ads, GMV Max | Seller Centre → Marketing Centre → Shopee Ads; Shopee Ads Thailand help (FAQ 493/1797 for GMV Max) | ใช้แล้ว |
 | TikTok Shop | Product GMV Max | TikTok Business Help Center "About Product GMV Max"; Seller University Thailand Ads FAQ | ใช้แล้ว |
-| Lazada | Sponsored Solutions | Lazada Seller Center → Sponsored Solutions help (no public page loaded on 2026-11-29) | (รอยืนยัน) ลองเปิด https://sellercenter.lazada.co.th 2026-12-09 ไม่ได้ |
+| Lazada | Sponsored Solutions | Lazada Seller Center → Sponsored Solutions help (no public page loaded on 2026-11-29) | (รอยืนยัน) ลองเปิดทั้งจาก cloud และ built-in browser https://sellercenter.lazada.co.th 2026-12-09 ไม่ได้: ต้องล็อกอิน |
 | Meta | Ads to a page, a website or a LINE link | Meta Ads Manager; Meta ad standards (transparency.meta.com/th-th/policies/ad-standards) | ใช้แล้ว |
 
 - Fees, minimum budgets, bid ranges and any ad credit offers are set by the platform and change. Read them in Seller Centre on the day; do not copy a number from a blog or from memory.
-- Meta in Thailand: advertisers whose ads reach Thailand and who meet Meta's risk criteria must verify who benefits from and pays for the ads, and failing the deadline stops delivery in Thailand (Meta for Developers post, 2025-10-27, viewed 2026-12-09; start date not given, so (รอยืนยัน) whether this shop is asked; a law-firm note reports a Thai notification in force 2026-11-01 that makes platforms verify every advertiser, see [`claims-and-disclosure.md`](claims-and-disclosure.md) section 5; ลองเปิดหน้าแรก https://www.etda.or.th 2026-12-09 ไม่ได้ และยังไม่ได้ค้นประกาศเรื่องนี้ในหน้า pr-news). Status: ใช้แล้ว for notified advertisers.
+- Meta in Thailand: advertisers whose ads reach Thailand and who meet Meta's risk criteria must verify who benefits from and pays for the ads, and failing the deadline stops delivery in Thailand (Meta for Developers post, 2025-10-27, viewed 2026-12-09; start date not given, so (รอยืนยัน) whether this shop is asked; a law-firm note reports a Thai notification in force 2026-11-01 that makes platforms verify every advertiser, see [`claims-and-disclosure.md`](claims-and-disclosure.md) section 5; ลองเปิดทั้งจาก cloud และ built-in browser 2026-12-09: etda.or.th เปิดได้แต่ไม่พบประกาศนี้ในหน้าแพลตฟอร์มดิจิทัลและข่าว pr-news หน้าแรก · ratchakitcha.soc.go.th ติด bot check). Status: ใช้แล้ว for notified advertisers.
 - Ad wording is subject to the same claims rules as organic posts: run [`claims-and-disclosure.md`](claims-and-disclosure.md) before any ad text or image goes live.
 
 ## 3 · Run the test
@@ -47,7 +47,7 @@ Rule status words used below: ใช้แล้ว = in force · ร่าง =
 1. The ceiling is the owner's; ask before any top-up or increase.
 2. Do not delete the owner's ads, audiences or creatives without asking.
 3. After pausing or deleting, list the shop's campaigns again and confirm the state, then report the real spend.
-4. Stop is not destroy: a paused campaign keeps its data and may still hold unspent prepaid balance, so say where the balance sits (รอยืนยัน the refund rule in Seller Centre; public help pages: ลองเปิด https://sellercenter.lazada.co.th and https://seller-th.tiktok.com/university 2026-12-09 ไม่ได้).
+4. Stop is not destroy: a paused campaign keeps its data and may still hold unspent prepaid balance, so say where the balance sits (รอยืนยัน the refund rule in Seller Centre; public help pages: ลองเปิดทั้งจาก cloud และ built-in browser 2026-12-09: sellercenter.lazada.co.th ต้องล็อกอิน · seller-th.tiktok.com/university เปิดได้แต่ยังไม่พบหน้ากฎเรื่องนี้).
 
 Keep ad invoices or top-up receipts monthly for the books (`shop-books`, as in `paid-ads-roas.md` section 6). General information, not accounting, tax or legal advice.
 

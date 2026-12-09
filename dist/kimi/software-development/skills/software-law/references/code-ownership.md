@@ -12,7 +12,7 @@ General Thai copyright (what is protected, how long, fair use) is in `superuser:
 | Work made **by an employee** in the course of employment belongs to **the employee**, unless agreed otherwise **in writing**; the employer may still communicate it to the public for the purpose of the employment | ม.9 | ใช้แล้ว · same link · ตรวจ 2026-12-09 |
 | Work made **on commission** (จ้างทำของ) belongs to **the commissioner** (the client), unless the author and the client agreed otherwise | ม.10 | ใช้แล้ว · same link · ตรวจ 2026-12-09 |
 
-WIPO Lex hosts an English translation; for a contract, quote the Thai text from the Office of the Council of State (สำนักงานคณะกรรมการกฤษฎีกา) `(รอยืนยัน · open the Thai text at krisdika.go.th · ลองเปิด https://www.krisdika.go.th/ และ https://www.ocs.go.th/ 2026-12-09 ไม่ได้)`.
+WIPO Lex hosts an English translation; for a contract, quote the Thai text from the Office of the Council of State (สำนักงานคณะกรรมการกฤษฎีกา) `(รอยืนยัน · open the Thai text at krisdika.go.th · ลองเปิดทั้งจาก cloud และ built-in browser https://www.krisdika.go.th/ 2026-12-09 ไม่ได้: ใบรับรองไม่ผ่าน; https://www.ocs.go.th/ ลองจาก cloud เท่านั้น)`.
 
 Note the two defaults run opposite ways: our employees own what they write unless their employment contract says otherwise in writing, while a client who commissions us owns what we write unless our contract says otherwise.
 

@@ -93,6 +93,7 @@ The lead alone talks to the user and writes the shared team files · Workers do 
 **Dispatch**
 - The lead does small tasks alone · medium and up are split at planning time (the hook's split gate blocks the 2nd code file once the total reaches ≥ 200 lines and nothing was sent to a worker) · send independent pieces together in one message · 1 unit of the task = 1 worker, at most 8 per wave · do not split code and the tests of a single unit · a graph of width 1 → one worker does the whole chain
 - **Send workers in the background and wait for the completion message** · while waiting, continue your own work · never `sleep` then `ls`, and never open the report file in a loop
+- **One report per task, at the end**: a worker or reviewer report that arrives mid-task gets no message to the user; act on it (fix · next wave · review) and stay silent until every piece is done and checked. Speak mid-task only for something the user must do now (an approval · a login · a blocker), in 1–2 lines (owner 2026-12-09: "อยากให้ skill ทำจบในรอบเดียวแล้วสรุปรายงานผลมาเลย")
 - Fresh workers for every task · always a fresh reviewer · add `ขนาด: Nk` (size: N thousand tokens) so it ends within quota
 - **Size the wave to the free quota**: the sum of `ขนาด` × the safety factor (`safety` in `~/.claude/superuser/accounts.json`, 1.2 by default) for the pieces sent together stays under the quota left after workers still running · `budget.mjs start` checks the whole task (`ความเพียงพอ`) and the quota gate checks each piece with the same numbers · when the quota gate rejects a piece, do not resend it unchanged in the same wave: do it yourself, cut it, or send it after a running worker finishes (bench 2026-11-28: 18 rejections in the superuser arm, several resent unchanged and rejected again)
 
@@ -118,7 +119,7 @@ Decide everything by research + vote, money and law included, ask nothing; only 
 
 ## 7 · The closing answer: short, and usable at once by the receiver
 
-**One word** · **3 lines** · **closing report** (at most half a page) · headings **ผล** (result) · **ที่ทำ** (done) · **ต่อไป** (next) · **ต่อไป** always holds what is not yet checked and 1 thing the user must do · medium tasks and up add 1 line under **ผล** comparing expected with actual · every claim carries a label `ตรวจจริง` (verified) · `จากแหล่ง` (from source) · `อนุมาน` (inferred) · `ยังไม่ได้ตรวจ` (not yet checked) · full form in [`final-answer`](references/final-answer.md)
+**One word** · **3 lines** · **closing report** (at most 12 lines, a table counts as 1 line; however long the task ran, one report) · headings **ผล** (result) · **ที่ทำ** (done) · **ต่อไป** (next) · **ต่อไป** always holds what is not yet checked and 1 thing the user must do · medium tasks and up add 1 line under **ผล** comparing expected with actual · every claim carries a label `ตรวจจริง` (verified) · `จากแหล่ง` (from source) · `อนุมาน` (inferred) · `ยังไม่ได้ตรวจ` (not yet checked) · full form in [`final-answer`](references/final-answer.md)
 
 ---
 
@@ -616,7 +617,7 @@ The core `SKILL.md` section 7 holds only the short form · Open this file before
 |---|---|---|
 | **One word** | yes or no · how much · which one | the answer + 1 line of evidence |
 | **3 lines** | what was done · how it went · what next | result · done · next, 1 line each |
-| **Closing report** | a task over 1 step | the form below, at most half a page |
+| **Closing report** | a task over 1 step, including work that ran many waves or hours | the form below, at most 12 lines (a table counts as 1 line), sent once when everything is done (owner 2026-12-09: "อยากให้คำตอบกระชับขึ้น") |
 
 - **Write per `human-writing`**: the result for the user first · plain language · numbers as digits · no repeated summary · do not restate the question
 - **Every claim carries a label** `ตรวจจริง` (verified) · `จากแหล่ง` (from source) · `อนุมาน` (inferred) · `ยังไม่ได้ตรวจ` (not yet checked) · For money, law, health or delivered work, use the full record per [`evidence`](evidence.md) · Do not invent links or numbers · Never hand the user a check you can do yourself · `reviewer` pass = passed the checkable criteria · For language, taste and looks, the final verdict is the user's
@@ -625,7 +626,7 @@ The core `SKILL.md` section 7 holds only the short form · Open this file before
 - **Compare expected with actual in 1 line under ผล** (medium tasks and up): `คาด ลูกทีม 3 · รอบ 2 → จริง ลูกทีม 5 · รอบ 3 · token <จาก SUMMARY>` (expected 3 workers · 2 rounds → actual 5 workers · 3 rounds · tokens from SUMMARY) · A gap over 2 times, or the same gap a 2nd time → log it in `LEAD-PLAYBOOK.md`
 - **Improvement proposals ≤ 3** and **team adjustments, every one with evidence** (learning module, each with the choices that fit it, including a typed answer) · Leave out if nothing real · Do not act on them until the user orders it
 - **Headings** (Thai form below; an English reply uses the English pairs in `human-writing` [`references/label-pairs.md`](../../human-writing/references/label-pairs.md)): bold, only those with content, normally 3: **ผล** (done or not, what was gained, evidence · `ข้ามรีวิว:` if review was skipped) · **ที่ทำ** (for several pieces with different statuses use a status table: task · status · who · evidence · status uses 5 words `เสร็จ` `ทำอยู่` `ติด` `รออนุมัติ` `ค้างอยู่`) · **ต่อไป** · add when real content exists: **ตัดสินใจเอง** · **รออนุมัติ** · **ค้างอยู่**
-- **One point per bullet** · no nesting · cut: how it was done behind the scenes · problems fixed that do not affect the user · numbers not used for a decision
+- **One point per bullet** · no nesting · results go in 1 table (`#` · item · result) instead of a paragraph per worker · cut: per-worker narration · the list of files when more than 3 · lists of sources the user did not ask for · how it was done behind the scenes · problems fixed that do not affect the user · numbers not used for a decision
 - **Request line**: when the turn had a message typed mid-turn, a message with several asks, or an older request of this session is still `ทำอยู่` (see `.claude/superuser/requests.md`), add one line `คำขอ: R12 เสร็จ · R13 ทำอยู่` (English answer: `Requests: R12 done · R13 doing`) with a status word per id: `เสร็จ · ทำอยู่ · ติด · รออนุมัติ · ค้างอยู่`
 - **Several asks in one message** get one id per ask (`R14.1` `R14.2`; the hook names them when the message arrives): give each its own status, and `เสร็จ` only to an ask whose evidence you can point to (`ground-rules` "Every ask, every place")
 - The request ledger gate (`request_ledger` in `modules.md`) blocks once when this line is missing or lacks an id

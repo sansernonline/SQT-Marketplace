@@ -114,11 +114,11 @@ The pattern: not reporting costs more than the leak, and the vendor can be fined
 
 ## The clock
 
-Rule (status: in force): notify the PDPC office (สคส.) without delay and **within 72 hours of becoming aware**, unless the breach is unlikely to risk people's rights; tell the affected people without delay when the risk is high (PDPA ม.37(4), see [SKILL.md](../SKILL.md) section 1). The detailed rules are in the PDPC Notification on Criteria and Procedures for Personal Data Breach Notification B.E. 2565 (2022). A 2025 PDPC clarification says (status: in force guidance; [DLA Piper, 3 Feb 2025](https://privacymatters.dlapiper.com/2025/02/thailand-pdpcs-clarification-on-personal-data-breach-notification/), law firm, opened 2026-12-09 · แหล่งเดียว · รอยืนยัน on https://www.pdpc.or.th · ลองเปิด https://www.pdpc.or.th 2026-12-09 ไม่ได้; Royal Gazette copy https://www.ratchakitcha.soc.go.th/DATA/PDF/2565/E/140/T_0028.PDF also failed to open):
+Rule (status: in force): notify the PDPC office (สคส.) without delay and **within 72 hours of becoming aware**, unless the breach is unlikely to risk people's rights; tell the affected people without delay when the risk is high (PDPA ม.37(4), see [SKILL.md](../SKILL.md) section 1). The detailed rules are in the PDPC Notification on Criteria and Procedures for Personal Data Breach Notification B.E. 2565 (2022), Royal Gazette vol. 139 special section 292 ง, 15 Dec 2565 (status: in force; [PDPC copy](https://www.pdpc.or.th/wp-content/uploads/2023/12/announce-15122565.pdf), ตรวจ 2026-12-09; ม.37(4) wording checked in the [PDPA text on pdpc.or.th](https://www.pdpc.or.th/wp-content/uploads/2023/12/1_Personal-Data-Protection-2562.pdf), ตรวจ 2026-12-09). A 2025 PDPC clarification says (status: in force guidance; [DLA Piper, 3 Feb 2025](https://privacymatters.dlapiper.com/2025/02/thailand-pdpcs-clarification-on-personal-data-breach-notification/), law firm, opened 2026-12-09 · แหล่งเดียว for the first, second and fourth points below):
 
 - The 72 hours start when the shop reasonably believes a breach has happened or is likely, after a first check; judged case by case.
 - The shop may notify in stages: first what it knows, details later.
-- A late notice is still accepted up to 15 days after becoming aware, with a real reason for the delay. Late is better than never.
+- A late notice is still accepted up to 15 days after becoming aware, with a real reason for the delay; the shop asks สคส. to excuse the delay and explains why (official: ข้อ 7 of the 2565 notification, ตรวจ 2026-12-09). Late is better than never.
 - Keep every risk assessment and record, even when the shop decides not to notify.
 
 | Hour | Who | Do |
@@ -127,7 +127,7 @@ Rule (status: in force): notify the PDPC office (สคส.) without delay and *
 | 0–4 | owner + admin | contain: change passwords, remove shared links, log out every LINE OA and Seller Center admin, revoke API or app access, call the vendor if the leak is on their side |
 | 4–24 | owner | scope: which data (name, phone, address, slip, ID card photo), how many customers, any sensitive data, what harm is likely (scam calls, fraud) |
 | 24–48 | owner (+ lawyer if sensitive or large) | decide: risk to people → notify สคส.; high risk → also tell the customers, with what they should do (ignore calls claiming to be the shop, never pay a "refund fee") |
-| ≤ 72 | owner files | file with สคส. online (channel: รอยืนยัน on pdpc.or.th · ลองเปิด https://www.pdpc.or.th/17259/ 2026-12-09 ไม่ได้); if facts are missing, file in stages |
+| ≤ 72 | owner files | fill the PDPC breach form (Word or PDF, version 25 Feb 2569) from [pdpc.or.th/17259](https://www.pdpc.or.th/17259/) and email it to saraban@pdpc.or.th (ตรวจ 2026-12-09, status: in force; basis: ประกาศ สคส. เรื่อง ช่องทางอิเล็กทรอนิกส์ในการแจ้งเหตุการละเมิดข้อมูลส่วนบุคคล พ.ศ. 2568 (ฉบับปรับปรุง), https://www.pdpc.or.th/9953/); if facts are missing, file in stages |
 | after | owner | fix the cause; update the record of processing (ROPA) and the vendor terms; add to the log why each decision was made |
 
 The agent drafts the notice and the customer message; both go to **รออนุมัติ**. The owner sends them, because the owner answers for what they say.
@@ -164,7 +164,7 @@ Small vendors and freelancers often have no DPA. Then send a short written data 
 
 - [DLA Piper: PDPC clarification on breach notification, 3 Feb 2025](https://privacymatters.dlapiper.com/2025/02/thailand-pdpcs-clarification-on-personal-data-breach-notification/) · opened 2026-12-09 (law firm · แหล่งเดียว)
 - [DLA Piper: Thailand PDPA crackdown 2025, Sep 2025](https://privacymatters.dlapiper.com/2025/09/thailand-pdpa-crackdown-2025-are-you-next-major-fines-and-lessons-from-thailands-latest-enforcement/) · from research notes, checked 2026-12-09 (law firm · แหล่งเดียว)
-- Official text and filing channel: https://www.pdpc.or.th · (รอยืนยัน · ลองเปิด https://www.pdpc.or.th 2026-12-09 ไม่ได้)
+- Official text: [PDPC breach notification B.E. 2565](https://www.pdpc.or.th/wp-content/uploads/2023/12/announce-15122565.pdf) · [PDPA B.E. 2562](https://www.pdpc.or.th/wp-content/uploads/2023/12/1_Personal-Data-Protection-2562.pdf) · filing form and email: https://www.pdpc.or.th/17259/ · ตรวจ 2026-12-09 · in force
 
 
 ## reference: data-subject-requests.md
@@ -263,7 +263,7 @@ The 2-letter flow (acknowledge, then answer) and the system checklist follow Ant
 
 Breach runbook and vendor DPA (`breach-runbook.md`):
 
-Last checked 2026-12-09 · PDPC breach notification B.E. 2565 and the 2025 clarification (stages, late up to 15 days, keep records; status: in force): https://privacymatters.dlapiper.com/2025/02/thailand-pdpcs-clarification-on-personal-data-breach-notification/ (law firm · แหล่งเดียว) · 2024–2025 fines incl. ฿3M on a vendor: https://privacymatters.dlapiper.com/2025/09/thailand-pdpa-crackdown-2025-are-you-next-major-fines-and-lessons-from-thailands-latest-enforcement/ (law firm · แหล่งเดียว) · official text: https://www.pdpc.or.th (รอยืนยัน · ลองเปิด https://www.pdpc.or.th 2026-12-09 ไม่ได้; also tried https://www.pdpc.or.th/wp-content/uploads/2023/12/announce-15122565.pdf and https://www.ratchakitcha.soc.go.th/DATA/PDF/2565/E/140/T_0028.PDF)
+Last checked 2026-12-09 · PDPC breach notification B.E. 2565 and the 2025 clarification (stages, late up to 15 days, keep records; status: in force): https://privacymatters.dlapiper.com/2025/02/thailand-pdpcs-clarification-on-personal-data-breach-notification/ (law firm · แหล่งเดียว) · 2024–2025 fines incl. ฿3M on a vendor: https://privacymatters.dlapiper.com/2025/09/thailand-pdpa-crackdown-2025-are-you-next-major-fines-and-lessons-from-thailands-latest-enforcement/ (law firm · แหล่งเดียว) · official text, ตรวจ 2026-12-09 (in force): PDPC breach notification B.E. 2565, Royal Gazette vol. 139 special section 292 ง, 15 Dec 2565, ข้อ 7 = late notice up to 15 days https://www.pdpc.or.th/wp-content/uploads/2023/12/announce-15122565.pdf · filing form + saraban@pdpc.or.th https://www.pdpc.or.th/17259/ · electronic channel notification 2568 https://www.pdpc.or.th/9953/
 
 
 ## reference: vendor-check.md

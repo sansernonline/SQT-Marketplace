@@ -13,7 +13,7 @@ Ask the owner for the exports; never fill a gap with a guess. Platform dashboard
 | Ad spend | Baht spent on ads in the week, per campaign | Seller Centre or Ads Manager; match the invoice at month end ([`paid-ads-roas.md`](../../pricing-and-costs/references/paid-ads-roas.md) section 6) |
 | Confirmed sales | Sales from paid, confirmed orders | The platform's confirmed figure, not placed |
 | ROAS (Return on Ad Spend) | Confirmed sales ÷ ad spend | Compare with that SKU's break-even in `paid-ads-roas.md`, never with a blog benchmark |
-| New customers | Buyers whose first order with the shop falls in the week | Own channels: LINE OA, website, Facebook. Marketplaces show buyers only partly (รอยืนยัน what each shows; ลองเปิด https://seller-th.tiktok.com/university and https://sellercenter.lazada.co.th 2026-12-09 ไม่ได้) |
+| New customers | Buyers whose first order with the shop falls in the week | Own channels: LINE OA, website, Facebook. Marketplaces show buyers only partly (รอยืนยัน what each shows; ลองเปิดทั้งจาก cloud และ built-in browser 2026-12-09: sellercenter.lazada.co.th ต้องล็อกอิน · seller-th.tiktok.com/university เปิดได้แต่ยังไม่พบหน้ากฎเรื่องนี้) |
 | CAC (customer acquisition cost) | Marketing spend ÷ new customers in the same period | Include ad spend, creator commission and sample cost; state what was left out |
 | Repeat rate | Customers with 2 or more orders ÷ customers in the period | Own channels; for marketplaces use the platform's own repeat-buyer figure if shown (รอยืนยัน; same pages, 2026-12-09 ไม่ได้) |
 | AOV (average order value) | Sales ÷ orders | Orders export |

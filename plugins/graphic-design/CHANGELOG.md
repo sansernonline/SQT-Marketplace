@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.49.1 — 2026-12-09
+
+- superuser: งานหลายขั้นรายงานครั้งเดียวตอนจบ รายงานของลูกทีมระหว่างทางไม่ต้องส่งข้อความหาผู้ใช้ · รายงานปิดงานไม่เกิน 12 บรรทัด ตารางนับเป็น 1 บรรทัด (sync จาก superuser 4.18.1)
+
 ## 0.49.0 — 2026-12-09
 
 - brand-kit ไฟล์ใหม่ `references/rights-and-trademark.md`: สิทธิ์งานจ้างออกแบบ งานที่ AI ช่วยทำ และตรวจเครื่องหมายการค้าก่อนใช้โลโก้ ลิงก์ไป `superuser:thai-law-basics` · copy-claims-check ลิงก์ไปไฟล์กฎคำโฆษณาชุดเดียวที่ `e-commerce:shop-marketing` part `claims-and-disclosure`

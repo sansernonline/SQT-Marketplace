@@ -39,7 +39,7 @@ No law sets these numbers; they are a business choice for the owner (`รออ�
 
 | Rule | Law | Status |
 |---|---|---|
-| An agreement made in advance that excludes a debtor's liability for its own fraud or gross negligence is void | Civil and Commercial Code ม.373 | ใช้แล้ว · text checked at [Thai Law Online ม.373](https://www.thailawonline.com/th/thai-civil-code/section-373/) (unofficial) · official text: [Office of the Council of State](https://www.krisdika.go.th/) `(รอยืนยัน · open the Thai text · ลองเปิด https://www.krisdika.go.th/ และ https://www.ocs.go.th/ 2026-12-09 ไม่ได้)` · ตรวจ 2026-12-09 |
+| An agreement made in advance that excludes a debtor's liability for its own fraud or gross negligence is void | Civil and Commercial Code ม.373 | ใช้แล้ว · text checked at [Thai Law Online ม.373](https://www.thailawonline.com/th/thai-civil-code/section-373/) (unofficial) · official text: [Office of the Council of State](https://www.krisdika.go.th/) `(รอยืนยัน · open the Thai text · ลองเปิดทั้งจาก cloud และ built-in browser https://www.krisdika.go.th/ 2026-12-09 ไม่ได้: ใบรับรองไม่ผ่าน; https://www.ocs.go.th/ ลองจาก cloud เท่านั้น)` · ตรวจ 2026-12-09 |
 | Unfair contract terms, including limitation clauses, can be cut down by a court to what is fair | Unfair Contract Terms Act B.E. 2540 (พ.ร.บ.ว่าด้วยข้อสัญญาที่ไม่เป็นธรรม) | ใช้แล้ว · [Office of the Council of State](https://www.krisdika.go.th/) · section numbers `(รอยืนยัน)` · ตรวจ 2026-12-09 |
 
 So the clause should:

@@ -38,7 +38,7 @@ Check LINE's own member-card and points feature for what it offers and costs (re
 
 - Marketplace buyers' contact data belongs to the platform. Never take buyers off-platform to pay or chat, never put a LINE ID or phone number in a Shopee, Lazada or TikTok Shop chat, listing or live (`customer-care` rules).
 - Allowed routes: use the platform's own follower, shop-voucher and chat tools; promote the LINE OA on channels the shop owns (Facebook page, website, shop sign, social posts) with a clear benefit and a privacy notice; a person who finds the OA and adds it on their own is a LINE friend like any other.
-- A QR code on a parcel insert is allowed only if the platform's seller policy permits it (รอยืนยัน: read each platform's policy page and note the date; ลองเปิด https://seller-th.tiktok.com/university and https://sellercenter.lazada.co.th 2026-12-09 ไม่ได้, https://seller.shopee.co.th/edu/ loaded but showed no rule on this). If any doubt, leave it out.
+- A QR code on a parcel insert is allowed only if the platform's seller policy permits it (รอยืนยัน: read each platform's policy page and note the date; ลองเปิดทั้งจาก cloud และ built-in browser 2026-12-09: sellercenter.lazada.co.th ต้องล็อกอิน · seller-th.tiktok.com/university เปิดได้แต่ยังไม่พบหน้ากฎเรื่องนี้, https://seller.shopee.co.th/edu/ loaded but showed no rule on this). If any doubt, leave it out.
 - Marketing messages go only to people with a recorded marketing consent; no record → ask the owner first (`pdpa-workflow` section 2, `win-back-customers` "Who may be contacted").
 
 ## 7. Measure

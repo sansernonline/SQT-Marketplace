@@ -889,6 +889,7 @@ The lead alone talks to the user and writes the shared team files · Workers do 
 **Dispatch**
 - The lead does small tasks alone · medium and up are split at planning time (the hook's split gate blocks the 2nd code file once the total reaches ≥ 200 lines and nothing was sent to a worker) · send independent pieces together in one message · 1 unit of the task = 1 worker, at most 8 per wave · do not split code and the tests of a single unit · a graph of width 1 → one worker does the whole chain
 - **Send workers in the background and wait for the completion message** · while waiting, continue your own work · never `sleep` then `ls`, and never open the report file in a loop
+- **One report per task, at the end**: a worker or reviewer report that arrives mid-task gets no message to the user; act on it (fix · next wave · review) and stay silent until every piece is done and checked. Speak mid-task only for something the user must do now (an approval · a login · a blocker), in 1–2 lines (owner 2026-12-09: "อยากให้ skill ทำจบในรอบเดียวแล้วสรุปรายงานผลมาเลย")
 - Fresh workers for every task · always a fresh reviewer · add `ขนาด: Nk` (size: N thousand tokens) so it ends within quota
 - **Size the wave to the free quota**: the sum of `ขนาด` × the safety factor (`safety` in `~/.claude/superuser/accounts.json`, 1.2 by default) for the pieces sent together stays under the quota left after workers still running · `budget.mjs start` checks the whole task (`ความเพียงพอ`) and the quota gate checks each piece with the same numbers · when the quota gate rejects a piece, do not resend it unchanged in the same wave: do it yourself, cut it, or send it after a running worker finishes (bench 2026-11-28: 18 rejections in the superuser arm, several resent unchanged and rejected again)
 
@@ -914,7 +915,7 @@ Decide everything by research + vote, money and law included, ask nothing; only 
 
 ## 7 · The closing answer: short, and usable at once by the receiver
 
-**One word** · **3 lines** · **closing report** (at most half a page) · headings **ผล** (result) · **ที่ทำ** (done) · **ต่อไป** (next) · **ต่อไป** always holds what is not yet checked and 1 thing the user must do · medium tasks and up add 1 line under **ผล** comparing expected with actual · every claim carries a label `ตรวจจริง` (verified) · `จากแหล่ง` (from source) · `อนุมาน` (inferred) · `ยังไม่ได้ตรวจ` (not yet checked) · full form in [`final-answer`](references/final-answer.md)
+**One word** · **3 lines** · **closing report** (at most 12 lines, a table counts as 1 line; however long the task ran, one report) · headings **ผล** (result) · **ที่ทำ** (done) · **ต่อไป** (next) · **ต่อไป** always holds what is not yet checked and 1 thing the user must do · medium tasks and up add 1 line under **ผล** comparing expected with actual · every claim carries a label `ตรวจจริง` (verified) · `จากแหล่ง` (from source) · `อนุมาน` (inferred) · `ยังไม่ได้ตรวจ` (not yet checked) · full form in [`final-answer`](references/final-answer.md)
 
 ---
 

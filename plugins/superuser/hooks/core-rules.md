@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:59133c3b69c2 -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:981c3b626a1a -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -37,7 +37,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 
 ## Finish the job
 
-- **Once told, finish the whole set in one go**, never ask "continue?" · several prompts run back to back, one report at the end
+- **Once told, finish the whole set in one go**, never ask "continue?" · back-to-back prompts and worker reports: one report at end
 - **If you must decide midway, decide yourself**: take the lowest-impact path · a decision that changes the work: **research first, then a 3-agent vote** · list each under **ตัดสินใจเอง** at the end with its `D<n>` so the user can change it (`decision-desk/decision-log`)
 - **The owner's defaults live in `~/.claude/superuser-style.md`**, use them without asking (person names for empty roles · free first, then cheapest)
 - **Unknown facts with no default (numbers, names, dates, budget) are not decisions, never guess** · write `(รอยืนยัน · ผู้ใช้: <what to give>)` and continue · name who it waits on: `ผู้ใช้` · `agent` (my next check) · `ภายนอก` (a third party) · end the answer with **ต้องให้คุณทำ**: one line per user item, exactly what to do, plus why when not obvious (what it checks · what they see when it worked)

@@ -9,7 +9,7 @@ Use when a seller or SQT wants to send promotional email (Electronic Direct Mail
 | Rule | What it asks | Status and source |
 |---|---|---|
 | Personal Data Protection Act (PDPA) | Marketing email needs a recorded consent: separate tick, not pre-ticked, one per purpose, version and timestamp stored; withdrawal as easy as giving it | ใช้แล้ว · [`pdpa-workflow`](../../pdpa-workflow/SKILL.md) section 2 and 3B (ม.19) |
-| Computer Crime Act section 11 (as amended 2017) | Commercial electronic messages need the recipient's consent unless an exemption applies; each message explains how to opt out; stop on request; messages after a second written request are an offence; maximum fine THB 200,000 per email | ใช้แล้ว · Tilleke & Gibbins article dated 2018-01-08, viewed 2026-12-09 · old secondary source, (รอยืนยัน) the current text on the Royal Gazette or ratchakitcha site; ลองเปิด https://ratchakitcha.soc.go.th 2026-12-09 ไม่ได้ |
+| Computer Crime Act section 11 (as amended 2017) | Commercial electronic messages need the recipient's consent unless an exemption applies; each message explains how to opt out; stop on request; messages after a second written request are an offence; maximum fine THB 200,000 per email | ใช้แล้ว · Tilleke & Gibbins article dated 2018-01-08, viewed 2026-12-09 · old secondary source, (รอยืนยัน) the current text on the Royal Gazette or ratchakitcha site; ลองเปิดทั้งจาก cloud และ built-in browser https://ratchakitcha.soc.go.th 2026-12-09 ไม่ได้: ติด bot check |
 | Marketplace buyers | Their contact data belongs to the platform; do not email them off-platform | ใช้แล้ว (platform rules) · `sales-copy` `win-back-customers.md` |
 
 - No consent record → do not send; ask the owner. A bought or scraped list is not a consent record.

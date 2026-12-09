@@ -1,5 +1,10 @@
 # Changelog — software-development
 
+## 4.9.1 — 2026-12-09
+
+- software-law: ปิดป้าย PDPA ม.40 ด้วยตัวบทบน pdpc.or.th (ตรวจ 2026-12-09) · ป.พ.พ. ม.373 ยังรอยืนยันเพราะใบรับรองของ krisdika.go.th ไม่ผ่าน
+- superuser: งานหลายขั้นรายงานครั้งเดียวตอนจบ รายงานของลูกทีมระหว่างทางไม่ต้องส่งข้อความหาผู้ใช้ · รายงานปิดงานไม่เกิน 12 บรรทัด ตารางนับเป็น 1 บรรทัด (sync จาก superuser 4.18.1)
+
 ## 4.9.0 — 2026-12-09
 
 - ยืนยันกับหน้าทางการ (ตรวจ 2026-12-09): Digital Omnibus on AI คือ Reg (EU) 2026/1744 (Art. 111(4) และ 113) · CRA Art. 2, 3, 14, 18–21 บน EUR-Lex · X-WP-Nonce · Abilities annotations · MCP Adapter 0.7.2 (แก้วิธีสร้าง server และเงื่อนไข public) · Patchstack · winget · runFullTrust · ป้ายกฎหมายไทย (PDPA ม.40 · ป.พ.พ. ม.373) คงไว้เพราะเว็บราชการเปิดไม่ได้
