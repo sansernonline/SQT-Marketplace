@@ -685,12 +685,15 @@ export const MEDIUM_NOTE = "งานกลาง: do it yourself, no need to op
 // งานเล็กส่งให้ skill `quick` (context: fork · model: haiku) ทำแทน model หลัก · subagent ไม่เห็นแชต จึงต้องส่งทุกอย่างใน args
 // (bench t1 2026-11-11: opus ทำเอง ~$0.27–0.32 ต่อบั๊กไฟล์เดียว) · skill ที่ตัวบอกเลือกได้ส่งชื่อให้ quick เปิดเอง
 // "also open X" ถูกข้ามทั้งคู่ (eval D61 2026-12-05 learn-loop-behaviour: ไม่เรียก quick และไม่เปิด learn-loop) จึงสั่งให้ทำก่อนตอบ
+// ชุด dist (zip ของ claude.ai) ไม่ส่ง skill `quick` ออกไป (context: fork ใช้ได้แค่ Claude Code) → ไม่มีไฟล์ = ไม่คัดงานเล็ก ให้ไปทางงานกลาง (ทำเอง)
+// เดิมชุด dist ยังสั่งเรียก `superuser:quick` ที่ไม่มีอยู่ (ช่องว่างข้อ 10 · 2026-12-09)
+const HAS_QUICK = existsSync(join(HERE, "..", "skills", "quick", "SKILL.md"));
 export const smallNotice = (skills) => `งานเล็ก → before answering, call Skill \`superuser:quick\`, args = request · file paths · chat facts${skills.length ? ` · skill: ${tick(skills)}` : ""}; relay result · \`เกินงานเล็ก\` or \`ขาดบริบท\` → do it yourself`;
 export function promptNotice(input, router, dir = OPEN_DIR) {
   const text = String(input.prompt ?? "").trim();
   // เปิดด้วยคำสั่ง slash ไม่มี PostToolUse ของเครื่องมือ Skill → จดว่าเปิดแล้วจากข้อความเอง
   if (/^\/([\w-]+:)?superuser\b/.test(text)) markSuperuserOpen({ tool_name: "Skill", tool_input: { skill: "superuser" }, session_id: input.session_id }, dir);
-  const small = looksSmall(text);
+  const small = HAS_QUICK && looksSmall(text);
   const medium = !small && text.length >= 12 && !text.startsWith("/") && !NOT_USER.test(text) && !looksBig(text)
     && !existsSync(sessionFile(dir, input.session_id));   // superuser เปิดค้างแล้วทั้ง session → ให้มันคุมต่อ
   let inst = null;

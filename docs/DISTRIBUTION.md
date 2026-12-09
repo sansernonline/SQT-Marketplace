@@ -19,6 +19,19 @@
 
 "ตรวจล่าสุด" บอกว่ามีคนหรือสคริปต์ตรวจอะไรจริงเมื่อไหร่ · ไม่ได้แปลว่าทดสอบกับเครื่องมือปลายทางจริง · เซลล์ที่เขียนว่ายังไม่ได้ตรวจ ให้ตรวจก่อนบอกผู้ใช้ว่าใช้ได้
 
+## zip ของ claude.ai: ใช้เดี่ยว หรือติดตั้ง superuser คู่กัน
+
+claude.ai (แชทและ Cowork) ไม่ติดตั้ง plugin ที่ประกาศใน `dependencies` ให้ เอกสารทางการบอกว่า dependencies ระหว่าง plugin เป็นของ Claude Code อย่างเดียว ([Plugin structure and testing](https://claude.com/docs/plugins/build) หัวข้อ Add Claude Code-only components · [Plugin dependencies](https://code.claude.com/docs/en/plugins/dependencies) หัวข้อ Dependencies when your plugin loads from claude.ai · เปิดอ่าน 2026-12-09) สคริปต์ build จึงทำ zip ได้ 2 แบบ
+
+| แบบ | คำสั่ง | ในชุดสาขามีอะไร | เหมาะกับ |
+|---|---|---|---|
+| ใช้เดี่ยว (ค่าเริ่มต้น · ที่ commit ใน `dist/`) | `node scripts/build/build-targets.mjs` | skill · agent · hook กลางจาก superuser ครบ และ `SKILL.md` ของ superuser รวมแกนกับสาขาไว้ไฟล์เดียว | คนที่อัปโหลด plugin เดียว · ถ้าอัปโหลดหลายสาขา skill กลางจะซ้ำทุกสาขา |
+| ติดตั้งคู่กัน | `node scripts/build/build-targets.mjs --claude-web=paired --out=<โฟลเดอร์นอก repo>` | เฉพาะของสาขา · ชื่อ `superuser:…` คงเดิม · ไม่มี hook · ตัด `dependencies` ออกจาก `plugin.json` | คนที่ใช้ตั้งแต่ 2 สาขาขึ้นไป: skill กลางมีชุดเดียว hook ทำงานครั้งเดียว |
+
+แบบติดตั้งคู่กัน ต้องอัปโหลด `superuser.zip` จากชุดเดียวกันด้วยทุกครั้ง ไม่งั้น skill กลาง หัวหน้าทีม และ hook หายหมด ชื่อ `superuser:…` ในสาขาจะเรียกไม่เจอ · ตัด `dependencies` ออกเพราะเอกสารยืนยันเฉพาะรายการที่ระบุ marketplace ว่าสำเนาที่ sync ไป Claude Code นับว่าครบ รายการของเราไม่ระบุ จึงเสี่ยงให้สาขาถูกปิดทั้ง plugin ใน Cowork (อนุมาน) · ห้าม commit ชุดนี้ลง `dist/` เพราะ `--check` เทียบกับแบบใช้เดี่ยว
+
+ทั้ง 2 แบบไม่มี skill `quick` (ใช้ `context: fork` ได้แค่ Claude Code) build จึงตัดประโยคงานเล็กออกจาก `hooks/core-rules.md` และ hook ไม่คัดงานเล็กเมื่อไม่เจอ `skills/quick/SKILL.md` ข้างตัว งานเล็กไปทางงานกลาง (ทำเอง) แทนการสั่งเรียก skill ที่ไม่มี
+
 ## แก้อะไร ต้องรันอะไรซ้ำ
 
 | แก้ | รันซ้ำ | เพราะ |

@@ -6,6 +6,9 @@
  *   node scripts/build/build-targets.mjs --out=<โฟลเดอร์>  สร้างลงที่อื่น (ใช้ทดสอบ)
  *   node scripts/build/build-targets.mjs --check         สร้างลงโฟลเดอร์ชั่วคราวแล้วเทียบกับ dist/ · ต่าง = ลืมสร้างใหม่หลังแก้ต้นฉบับ → exit 1 (รันก่อน commit)
  *   node scripts/build/build-targets.mjs --self-test     พิสูจน์ว่าตัวเทียบจับ dist เก่าได้
+ *   node scripts/build/build-targets.mjs --claude-web=paired --out=<โฟลเดอร์>
+ *                                                        zip ของ claude.ai แบบ "ติดตั้ง superuser คู่กัน": สาขาไม่มี skill · agent · hook กลาง (ดู docs/DISTRIBUTION.md)
+ *                                                        ค่าเริ่มต้น (standalone) ใส่ของกลางลงทุก zip ให้ติดตั้ง plugin เดียวก็ใช้ได้ · dist/ ที่ commit ต้องเป็นค่าเริ่มต้น
  *
  * แหล่งความจริงคือ plugins/ (รูปแบบ Claude) เท่านั้น · dist/ เป็นผลลัพธ์ ห้ามแก้มือ
  * สคริปต์ลบโฟลเดอร์ผลลัพธ์ทิ้งแล้วสร้างใหม่ทุกครั้ง
@@ -30,6 +33,9 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CHECK = process.argv.includes("--check");
 const OUT_ARG = process.argv.find((a) => a.startsWith("--out="))?.slice(6);
+// claude.ai (Chat · Cowork) ไม่ติดตั้ง dependencies ระหว่าง plugin ให้ (claude.com/docs/plugins/build: "dependencies between plugins" เป็นของ Claude Code อย่างเดียว · ตรวจ 2026-12-09)
+// paired: ผู้ใช้อัปโหลด superuser.zip เองคู่กับสาขา → สาขาไม่ต้องมีสำเนาของกลาง skill กลางจึงไม่ซ้ำหลายชุด
+const PAIRED = process.argv.includes("--claude-web=paired");
 const DIST = CHECK ? mkdtempSync(join(tmpdir(), "dist-check-")) : OUT_ARG ? resolve(OUT_ARG) : join(ROOT, "dist");
 
 // เทียบ 2 โฟลเดอร์ dist · ไฟล์ข้อความ (ไม่มีไบต์ 0) ไม่นับ CRLF/LF · คืนรายการ path ที่ต่าง ขาด หรือเกิน
@@ -120,7 +126,7 @@ const loaded = listDir(join(ROOT, "plugins")).map((plugin) => {
 
 // ของกลางที่ plugin อื่นใช้ร่วม · ชุดสำหรับปลายทางอื่นต้องใช้เดี่ยวได้ จึงใส่ให้ทุก plugin ที่ประกาศ dependencies
 // รายการต้องตรงกับ SHARED_ONLY_IN_SUPERUSER ใน scripts/sync/sync-superuser.mjs
-const SHARED_SKILLS = ["context-budget", "decision-desk", "design-gate", "fix-at-source", "ground-rules", "handoff", "human-writing", "learn-loop", "research-with-sources", "skill-authoring", "workspace-rules"];
+const SHARED_SKILLS = ["context-budget", "decision-desk", "design-gate", "fix-at-source", "ground-rules", "handoff", "human-writing", "learn-loop", "research-with-sources", "skill-authoring", "thai-law-basics", "workspace-rules"];
 const SHARED_AGENTS = ["brainstormer", "reviewer", "learning-reviewer", "worker"];
 const core = loaded.find((p) => p.plugin === "superuser");
 // SKILL.md ของ superuser สาขามีเฉพาะส่วนสาขา (Claude Code เปิดแกนจาก plugin superuser เอง) · ปลายทางอื่นไม่มี dependencies จึงรวมแกน + สาขาเป็นไฟล์เดียว
@@ -468,8 +474,13 @@ function writeZip(out, files) {
 }
 
 
+// ประโยคงานเล็กใน core-rules.md (ชื่อนำหน้าอาจถูกเปลี่ยนเป็นชื่อสาขาแล้วโดย local()) (ต้นฉบับ scripts/install/CLAUDE.global.md) · ถ้าข้อความต้นฉบับเปลี่ยนจน regex ไม่จับ ให้แก้ที่นี่ด้วย
+const QUICK_RULE = / · \*\*small task [^\n]*?`[\w-]+:quick`[^\n]*\*\*(?=\n)/;
+
 // โฟลเดอร์หลักในไฟล์ zip ต้องเป็น <plugin>/ ไม่ใช่ plugins/<plugin>/
 function buildClaudeWeb(p) {
+  // paired: ทำเหมือน Claude Code · ของกลางและแกน superuser มาจาก superuser.zip ที่ติดตั้งคู่กัน ชื่อ superuser:… ในสาขาจึงคงเดิม
+  if (PAIRED) p = { ...p, shared: [], merged: null };
   // zip ใช้เดี่ยวได้: ใส่ของกลางจาก superuser และตัด dependencies ออกจาก plugin.json (claude.ai ไม่ได้ติดตั้ง superuser ให้)
   // agent ที่โหลด skill กลางด้วยชื่อเต็ม (superuser:ground-rules) → ใน zip ของกลางเป็นของ plugin นี้เอง จึงเปลี่ยนชื่อนำหน้า
   // ตัวบอก skill และกฎประจำตัวใน hooks/ ก็อ้าง superuser:ground-rules เช่นกัน
@@ -481,6 +492,9 @@ function buildClaudeWeb(p) {
     const head = text.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/)?.[0] ?? "";
     return { ...f, data: Buffer.from(`${head}\n${p.merged.body}`) };
   };
+  // zip ไม่มี skill quick (forked) → ตัดประโยคงานเล็กที่สั่งเรียก superuser:quick ออกจากกฎประจำตัว · hook เองไม่คัดงานเล็กเมื่อไม่มี skills/quick
+  const noQuick = (f) => /\/hooks\/core-rules\.md$/.test(f.name)
+    ? { ...f, data: Buffer.from((f.data ?? readFileSync(f.path)).toString("utf8").replace(QUICK_RULE, "")) } : f;
   // หลักคิดวางใน skills/ ของ zip (ไม่พึ่ง "skills" ใน plugin.json ซึ่งยังไม่ได้ตรวจว่า claude.ai อ่าน) · ลิงก์ใน .md คำนวณใหม่ด้วย relinkDist
   const pre = `${p.plugin}/`;
   const placed = (f) => {
@@ -491,9 +505,9 @@ function buildClaudeWeb(p) {
     return next === text && name === f.name ? f : { ...f, name, data: Buffer.from(next) };
   };
   const own = filesUnder(p.dir, pre).map((f) => f.name === `${p.plugin}/.claude-plugin/plugin.json`
-    ? { ...f, data: Buffer.from(JSON.stringify({ ...p.meta, dependencies: p.shared.length ? undefined : p.meta.dependencies, skills: undefined }, null, 2) + "\n") }
-    : f.name === `${p.plugin}/skills/superuser/SKILL.md` && p.merged ? mergedSkill(f) : local(f)).map(placed);
-  const files = [...own, ...p.shared.map((f) => placed(local({ ...f, name: `${p.plugin}/${f.name}` })))]
+    ? { ...f, data: Buffer.from(JSON.stringify({ ...p.meta, dependencies: p.shared.length || PAIRED ? undefined : p.meta.dependencies, skills: undefined }, null, 2) + "\n") }
+    : f.name === `${p.plugin}/skills/superuser/SKILL.md` && p.merged ? mergedSkill(f) : local(f)).map(noQuick).map(placed);
+  const files = [...own, ...p.shared.map((f) => placed(noQuick(local({ ...f, name: `${p.plugin}/${f.name}` }))))]
     .filter((f) => !WEB_SKIP.some((re) => re.test(f.name)) && !JUNK.test(f.name) && !p.forked.has(f.name.split("/skills/")[1]?.split("/")[0]))
     .sort((a, b) => (a.name < b.name ? -1 : 1));
   const out = join(DIST, "claude-web", `${p.plugin}.zip`);
