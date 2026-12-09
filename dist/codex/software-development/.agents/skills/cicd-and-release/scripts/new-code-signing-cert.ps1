@@ -29,20 +29,22 @@ $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject $subject `
     -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears($Years) `
     -CertStoreLocation Cert:\CurrentUser\My
 
-$password = if ($env:SIGN_PFX_PASSWORD) {
-    ConvertTo-SecureString $env:SIGN_PFX_PASSWORD -AsPlainText -Force
-} else {
-    Read-Host 'Password for the .pfx file' -AsSecureString
-}
 $slug = ($Publisher -replace '[^A-Za-z0-9]+', '-').Trim('-').ToLower()
 $base = Join-Path $OutDir "$slug-codesign"
+$inStore = "Cert:\CurrentUser\My\$($cert.Thumbprint)"
 try {
+    $password = if ($env:SIGN_PFX_PASSWORD) {
+        ConvertTo-SecureString $env:SIGN_PFX_PASSWORD -AsPlainText -Force
+    } else {
+        Read-Host 'Password for the .pfx file' -AsSecureString
+    }
     Export-PfxCertificate -Cert $cert -FilePath "$base.pfx" -Password $password | Out-Null
     Export-Certificate -Cert $cert -FilePath "$base.cer" | Out-Null
 } finally {
     # The .pfx is now the only copy of the key. Leaving it in the store lets any program
-    # running as this user sign files without the password.
-    Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)" -DeleteKey -ErrorAction SilentlyContinue
+    # running as this user sign files without the password. Runs on Ctrl+C too.
+    Remove-Item $inStore -DeleteKey -ErrorAction Continue
+    if (Test-Path $inStore) { Write-Warning "Key still in the store. Delete it in certmgr.msc: $($cert.Thumbprint)" }
 }
 
 # Subject is what an MSIX manifest Publisher must equal, character for character.
