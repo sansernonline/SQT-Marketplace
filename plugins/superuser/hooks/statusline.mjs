@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // status line (แถบล่างของ Claude Code) ของ superuser
 //   บรรทัด 1: model (effort) · โฟลเดอร์ · branch git · context % (token ที่ใช้/ขนาด)
-//   บรรทัด 2: โควตา 5 ชม. / สัปดาห์ % (~token ที่ใช้/~ทั้งหมด + วันและเวลารีเซ็ต) · แยกบรรทัดเพราะรวมกันแล้วยาวเกินจอ ท้ายบรรทัดถูกตัด (ผู้ใช้แจ้ง 2026-12-05)
+//   บรรทัด 2: โควตา 5 ชม. / สัปดาห์ % (token ที่ใช้/ทั้งหมด + วันและเวลารีเซ็ต) · แยกบรรทัดเพราะรวมกันแล้วยาวเกินจอ ท้ายบรรทัดถูกตัด (ผู้ใช้แจ้ง 2026-12-05)
 //   บรรทัด 3: งานเบื้องหลังที่ยังไม่ส่งผลกลับ (ชื่องาน · เวลาที่ผ่านไป) — มีเมื่อมีงานค้างเท่านั้น
 // และทำ 2 อย่างเบื้องหลัง:
 //   - จดโควตาลง ~/.claude/superuser/quota/<บัญชี>.json ให้ด่านโควตาของ hook และ plan.mjs (แทน quota.mjs record)
@@ -85,7 +85,7 @@ function gitBranch(cwd) {
 }
 
 // ข้อความ 1–2 บรรทัดของแถบล่าง
-// tokens = { five_hour, seven_day } จาก lib/window-tokens.mjs · มีค่าแล้วแสดง ~ใช้แล้ว/~ทั้งหมด (ทั้งหมด = ใช้แล้ว ÷ %)
+// tokens = { five_hour, seven_day } จาก lib/window-tokens.mjs · มีค่าแล้วแสดง ใช้แล้ว/ทั้งหมด (ทั้งหมด = ใช้แล้ว ÷ %)
 //   % มาเป็นจำนวนเต็ม ผลหารที่ 10% คลาดได้ ±5% ที่ 30% เหลือ ±2% · ต่ำกว่า MIN_PCT_FOR_TOTAL ไม่หารเลย
 //   ยอดทั้งหมดที่แสดงมาจาก pickTotal: % ถึง SURE_PCT ใช้ผลหารสด · ยังไม่ถึง ใช้ค่าที่จำไว้จากหน้าต่างล่าสุดที่ถึง (rememberTotals)
 export const MIN_PCT_FOR_TOTAL = 10;
@@ -114,7 +114,27 @@ export function pickTotal(live, saved) {
   return saved?.total ?? live?.total ?? null;
 }
 
-export function render(input, { now = Date.now(), workers = [], branch = null, tokens = null, savedTotals = {} } = {}) {
+// แชตที่นั่งรอข้ามเวลารีเซ็ต Claude Code จะเลิกส่ง five_hour จนกว่าจะมีข้อความใหม่ ช่อง 5h จึงหาย
+//   (เจอ 2026-12-09: หน้าต่างรีเซ็ต 09:20Z แชตนั้นได้ five_hour เป็น null ถึง 10:52Z ทั้งที่แชตอื่นใช้หน้าต่างใหม่ไปแล้ว 10%)
+// ไม่มีค่าสด → ใช้ค่าในไฟล์โควตาของบัญชีที่แชตอื่นจดไว้ ถ้ายังไม่ถึงเวลารีเซ็ต · quota = record จาก quota.mjs (key five_hour · week)
+const QUOTA_KEY = { five_hour: "five_hour", seven_day: "week" };
+export function keepLiveWindows(q, prev, now = Date.now()) {
+  if (!q || !isPlainObject(prev)) return q;
+  const out = { ...q };
+  for (const k of Object.values(QUOTA_KEY)) {
+    const p = prev[k];
+    if (!out[k] && isPlainObject(p) && num(p.used) != null && Date.parse(p.reset ?? "") > now) out[k] = p;
+  }
+  return out;
+}
+function windowOf(input, key, quota) {
+  const w = input.rate_limits?.[key];
+  if (num(w?.used_percentage) != null) return w;
+  const q = quota?.[QUOTA_KEY[key]];
+  return isPlainObject(q) && num(q.used) != null ? { used_percentage: q.used, resets_at: q.reset ? Date.parse(q.reset) / 1000 : null } : null;
+}
+
+export function render(input, { now = Date.now(), workers = [], branch = null, tokens = null, savedTotals = {}, quota = null } = {}) {
   const parts = [], usage = [];
   const model = input.model?.display_name;
   if (model) parts.push(input.effort?.level ? `${model} (${input.effort.level})` : model);
@@ -129,12 +149,16 @@ export function render(input, { now = Date.now(), workers = [], branch = null, t
   }
   const fresh = liveTotals(input, tokens);
   for (const [label, key] of WINDOWS) {
-    const w = input.rate_limits?.[key];
+    const w = windowOf(input, key, quota);
     const used = num(w?.used_percentage);
-    if (used == null) continue;
+    if (used == null) {
+      // บัญชีที่เคยมีหน้าต่าง 5 ชม. (จำยอดไว้) แต่ไม่มีใครใช้หน้าต่างใหม่ = หน้าต่างใหม่เริ่มเมื่อส่งข้อความถัดไป · บอกไว้แทนการหายเงียบ
+      if (key === "five_hour" && input.rate_limits?.seven_day && isPlainObject(savedTotals?.five_hour)) usage.push(`${label} — (new window)`);
+      continue;
+    }
     const notes = [];
     const spent = tokens?.[key], total = pickTotal(fresh[key], isPlainObject(savedTotals?.[key]) ? savedTotals[key] : null);
-    if (spent != null) notes.push(total ? `~${fmtK(spent)}/~${fmtK(total)}` : `~${fmtK(spent)}`);
+    if (spent != null) notes.push(total ? `${fmtK(spent)}/${fmtK(total)}` : fmtK(spent));
     if (w.resets_at && w.resets_at * 1000 > now) notes.push(`reset ${resetLabel(w.resets_at, now)}`);
     usage.push(tint(used, `${label} ${Math.round(used)}%${notes.length ? ` (${notes.join(", ")})` : ""}`));
   }
@@ -235,13 +259,15 @@ export async function main(text) {
   let q = null;
   try { q = fromStatusLine(input); } catch { /* ไม่มีข้อมูลโควตา */ }
   let savedTotals = {};
-  try { savedTotals = rememberTotals(TOTALS_FILE, q?.account ?? "default", liveTotals(input, tokens)); } catch { /* จำยอดทั้งหมดไม่ได้ แสดงแค่ ~ใช้แล้ว */ }
+  try { savedTotals = rememberTotals(TOTALS_FILE, q?.account ?? "default", liveTotals(input, tokens)); } catch { /* จำยอดทั้งหมดไม่ได้ แสดงแค่ใช้แล้ว */ }
   try {
-    if (q) writeJsonAtomic(join(QUOTA_DIR, `${q.account.replace(/[^\w.-]/g, "_")}.json`), q);
+    // แชตที่ไม่ได้ค่า 5h ไม่เขียนทับค่าที่แชตอื่นเพิ่งจด (ด่านโควตาของ hook อ่านไฟล์นี้)
+    const file = q ? join(QUOTA_DIR, `${q.account.replace(/[^\w.-]/g, "_")}.json`) : null;
+    if (q) { q = keepLiveWindows(q, readJson(file, null), now); writeJsonAtomic(file, q); }
   } catch { /* จดโควตาไม่ได้ ไม่กระทบแถบล่าง */ }
   try { writeLog(teamDir, snapshot(input, { now, workers, branch }), now); } catch { /* จด log ไม่ได้ */ }
   let out = "";
-  try { out = render(input, { now, workers, branch, tokens, savedTotals }); } catch { /* แสดงว่างดีกว่าล้ม */ }
+  try { out = render(input, { now, workers, branch, tokens, savedTotals, quota: q }); } catch { /* แสดงว่างดีกว่าล้ม */ }
   console.log(out);
 }
 
