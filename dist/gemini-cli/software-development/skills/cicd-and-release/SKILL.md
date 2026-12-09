@@ -1,6 +1,6 @@
 ---
 name: cicd-and-release
-description: Use when setting up or fixing CI/CD, Jenkins, releases or rollback
+description: Use for CI/CD, Jenkins, releases, rollback or Windows code signing
 ---
 
 # Continuous Integration / Continuous Delivery (CI/CD) and releasing
@@ -19,6 +19,7 @@ description: Use when setting up or fixing CI/CD, Jenkins, releases or rollback
 | Pipeline files for GitHub Actions, Azure DevOps or GitLab CI | [`references/per-platform.md`](references/per-platform.md) |
 | A Jenkinsfile, Jenkins credentials, Helm deploy from Jenkins | [`references/jenkins-pipeline.md`](references/jenkins-pipeline.md) and [`references/jenkinsfile-voice-clinic.md`](references/jenkinsfile-voice-clinic.md) |
 | Release day plan, who approves, what to check after deploy | [`references/deployment-plan-template.md`](references/deployment-plan-template.md) |
+| Signing a Windows `.exe`, `.msi`, `.msix` or script: self-signed certificate, publisher name, timestamp, moving to a CA | [`references/windows-code-signing.md`](references/windows-code-signing.md) with `scripts/new-code-signing-cert.ps1` and `scripts/sign-windows.ps1` |
 
 ## When to use this skill
 
@@ -26,6 +27,7 @@ description: Use when setting up or fixing CI/CD, Jenkins, releases or rollback
 - Deciding about branches, versions, environments, or how to release
 - Deploys often break, or you cannot roll back
 - Someone asks "which version and which commit is production running right now?"
+- A Windows app must show the company as its publisher, or users see "Unknown publisher"
 
 ## When to use another skill, or use it alongside
 
@@ -96,3 +98,4 @@ Full detail is in `web-service-essentials`.
 - **Production needs a person who clicks approve.** A canary or staged rollout uses numbers agreed before the deploy.
 - **Rehearse the rollback.** On Google Play a version cannot be rolled back, so halt the rollout and release a fix with a higher versionCode.
 - **Back up the Android upload key** outside CI in at least one place, and keep it out of git.
+- **Sign Windows files once in the build stage, with a timestamp,** and keep the `.pfx` and its password out of git and logs.
