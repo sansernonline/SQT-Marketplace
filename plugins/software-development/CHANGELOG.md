@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.8.24 — 2026-12-10
+
+- project-docs: ที่อ้างขั้นลบของ `workspace-rules/temp-file-discipline` แก้จากข้อ 9 เป็นข้อ 10 เพราะคู่มือนั้นเพิ่มข้อ 9 ใหม่ (สคริปต์ `task-folders.mjs` บอกสถานะโฟลเดอร์งาน)
+
 ## 4.8.23 — 2026-12-09
 
 - ตัวอย่างชื่อไฟล์ใน document-design · slide-deck (2 หน้า) · `superuser/references/code-extensions.md` เลิกใส่ `-draft` ตามกฎชื่อเอกสารใหม่ของ superuser 4.17.31
