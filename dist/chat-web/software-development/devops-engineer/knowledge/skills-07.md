@@ -1029,7 +1029,7 @@ So with a self-signed certificate the company name is inside every file, but the
 - Sign in the same stage that builds the artifact, then promote the signed file (`SKILL.md` section 2). Do not re-sign per environment.
 - Order: sign the inner `.exe` and your own `.dll` files first, then build the installer, then sign the installer (`.msi` · `setup.exe` · `.msix`).
 - **Always add a timestamp** (`-TimestampServer` · `/tr`). Without it the signature stops being valid when the certificate expires.
-- Run `scripts/sign-windows.ps1 -Path <files> -PfxPath <pfx>`. It takes the password from `SIGN_PFX_PASSWORD` or a prompt, signs, stops if a file gets no timestamp, removes the certificate and key it added to the store, and prints the signer of each file. Check that `Signer` holds the publisher name and `Timestamped` is `True`.
+- Run `scripts/sign-windows.ps1 -Path <files> -PfxPath <pfx>`. It takes the password from `SIGN_PFX_PASSWORD` or a prompt, signs, stops if a file gets no timestamp, removes the certificate and key it added to the store, and prints the signer of each file (packages are checked by `signtool` itself and not listed). Check that `Signer` holds the publisher name and `Timestamped` is `True`.
 - MSIX: the `Publisher` in `Package.appxmanifest` must equal the certificate `Subject` exactly, field order included. Copy it from the output of the certificate script.
 
 GitHub Actions example (Windows runner):

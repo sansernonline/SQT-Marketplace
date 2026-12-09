@@ -41,7 +41,7 @@ try {
             $result = Set-AuthenticodeSignature -LiteralPath $file -Certificate $cert `
                 -HashAlgorithm SHA256 -TimestampServer $TimestampServer
             if (-not $result.SignerCertificate) { throw "Signing failed on ${file}: $($result.StatusMessage)" }
-            if (-not $result.TimeStamperCertificate) {
+            if (-not (Get-AuthenticodeSignature -LiteralPath $file).TimeStamperCertificate) {
                 throw "No timestamp on $file. Check that $TimestampServer is reachable, then sign again."
             }
         }
