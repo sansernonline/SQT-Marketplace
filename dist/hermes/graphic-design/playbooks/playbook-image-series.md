@@ -16,3 +16,5 @@ Main skills: `image-generation` · `brand-kit` · `marketplace-product-images` �
 ## Done when
 
 Every image passes the lock sheet and `design-review`, the medium's checker scripts pass, and the briefs are kept so the set can be regenerated
+
+Every visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report. No medium is exempt.
