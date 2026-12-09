@@ -31,7 +31,8 @@ $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject $subject `
 
 $slug = ($Publisher -replace '[^A-Za-z0-9]+', '-').Trim('-').ToLower()
 $base = Join-Path $OutDir "$slug-codesign"
-# Windows can keep a public copy of a new certificate in a second store, so cleanup looks in every user store.
+# Windows also puts a public copy in Intermediate Certification Authorities (CurrentUser\CA, seen 2026-12-09),
+# so cleanup looks in every user store.
 function Get-Copies { @(Get-ChildItem Cert:\CurrentUser -Recurse | Where-Object { $_.Thumbprint -eq $cert.Thumbprint }) }
 try {
     $password = if ($env:SIGN_PFX_PASSWORD) {

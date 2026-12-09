@@ -1018,7 +1018,7 @@ So with a self-signed certificate the company name is inside every file, but the
 
 ## 2 · Make the certificate once
 
-- Run `scripts/new-code-signing-cert.ps1 -Publisher '<name>' -OutDir <folder outside the repo>`. It quotes a name with a comma (`Co., Ltd.`), because an unquoted comma splits the name into two fields. It then removes the key from the Windows certificate store, so the `.pfx` is the only copy.
+- Run `scripts/new-code-signing-cert.ps1 -Publisher '<name>' -OutDir <folder outside the repo>`. It quotes a name with a comma (`Co., Ltd.`), because an unquoted comma splits the name into two fields. It then removes the certificate and key from the Windows certificate store, including the public copy Windows also puts in Intermediate Certification Authorities, so the `.pfx` is the only copy.
 - Use one certificate for every app of the same publisher, so each machine installs trust once.
 - The `.pfx` holds the private key: store it in the CI secret store as base64, with the password as a separate secret · add `*.pfx` to `.gitignore` · back it up outside CI in at least 1 place.
 - The `.cer` is public. It is the only file you hand to other machines.
@@ -1065,6 +1065,10 @@ A pipeline that runs from an outsider's fork must not reach this step (`SKILL.md
 - The name in a CA certificate comes from the company registration, so check that the registered English name matches the publisher name before ordering.
 - Switching certificates changes only the signing secret. The scripts stay, except that `sign-windows.ps1` then needs `signtool` with the token or cloud key instead of a `.pfx`.
 - **MSIX:** a new `Publisher` makes a new package identity, so the old install does not update in place (ยังไม่ได้ตรวจ: the package family name is built from Name and Publisher). Plan the switch before the first public MSIX release.
+
+## Tested
+
+Both scripts ran 2026-12-09 on Windows 11 Pro with Windows PowerShell 5.1 (ตรวจจริง): the signer of a `.ps1` and an `.exe` reads `CN="Square Tech Solutions Co., Ltd.", ...` with the comma intact, both carry a DigiCert timestamp, the signed `.exe` still runs, and no certificate or key file is left in any user store. Signing `.msi` and `.msix` was not tested (ยังไม่ได้ตรวจ).
 
 ## Check before done
 
