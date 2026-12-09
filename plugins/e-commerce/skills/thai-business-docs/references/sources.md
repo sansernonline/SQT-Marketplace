@@ -1,3 +1,7 @@
 # Sources · doc-contract-th
 
 Last checked 2026-10-22 · sources: https://rd.go.th/67218.html (contract for work, paid by the contractor, ≥ 1 million baht paid in cash) · https://www.rd.go.th/23006.html and https://www.rd.go.th/6162.html (stamp duty rate schedule: contract for work 1 per 1,000 · loan 1 per 2,000, maximum 10,000 · lease 1 per 1,000 — confirmed)
+
+# Sources · consumer-and-platform-law
+
+Last checked 2026-12-09. ฿1.8M direct-marketing line (in force): Ministerial Regulation B.E. 2561 https://www.ocpb.go.th/images/article/article_20250715151432.pdf (official, opened) · OCPB warning Oct 2025 https://www.thebangkokinsight.com/news/politics-general/general/1567194/ (news) · penalties and online channel https://flowaccount.com/blog/direct-marketing-registration/ (blog · แหล่งเดียว) · ETDA Online Marketplace rule (in force 31 Dec 2025) https://www.tilleke.com/insights/thailand-introduces-new-obligations-for-online-marketplaces/11/ and https://thestandard.co/etda-digital-platform-regulation-2026-consumer-protection/ · social-commerce rule (proposal) https://www.thairath.co.th/money/economics/thai_economics/2907890 · platform economy bill (draft) https://www.nationthailand.com/business/economy/40072839 · draft new Direct Selling Act (draft) https://www.thansettakij.com/economy/672683 (แหล่งเดียว) · platform income reporting to RD (in force 1 Jan 2024) https://www.tilleke.com/insights/thailand-requires-electronic-platforms-to-report-income-from-business-operators (แหล่งเดียว). Not opened: etda.or.th, rd.go.th, ocpb.go.th penalty page (รอยืนยัน).

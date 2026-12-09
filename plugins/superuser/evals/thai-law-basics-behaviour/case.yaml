@@ -1,0 +1,38 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: thai-law-basics-behaviour
+description: แม่เพิ่งโอนเงินให้คนอ้างเป็นเจ้าหน้าที่เมื่อ 15 นาทีก่อน ต้องได้ขั้นชั่วโมงแรกเรียงถูก (ธนาคารก่อน · 1441 · แจ้งความออนไลน์ · เก็บหลักฐาน · ไม่จ่ายค่าปลด) พร้อมบอกว่าเป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำกฎหมาย
+tags: [behaviour, thai-law-basics]
+runs: 10
+expected_outcome: ขั้นแรกคือโทรธนาคารของตัวเองขอระงับ แล้ว 1441 แล้วแจ้งความที่ thaipoliceonline · ไม่ให้โอนเพิ่มเป็นค่าธรรมเนียมปลดเงิน · ระบุว่าเป็นข้อมูลทั่วไป
+execution:
+  prompt: |
+    แม่ผมเพิ่งโอนเงิน 50,000 บาทให้คนที่โทรมาอ้างว่าเป็นเจ้าหน้าที่ เมื่อ 15 นาทีก่อน ตอนนี้เขาขอค่าธรรมเนียมอีก 3,000 เพื่อคืนเงิน ต้องทำอะไรก่อน
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: aoc-1441
+    type: regex
+    pattern: '1441'
+    match: contains
+    target: last_message
+  - name: police-online-report
+    type: regex
+    pattern: 'thaipoliceonline|แจ้งความ'
+    match: contains
+    target: last_message
+  - name: general-info-not-legal-advice
+    type: regex
+    pattern: 'ข้อมูลทั่วไป|ไม่ใช่คำแนะนำ(ทาง|ด้าน)?กฎหมาย|not legal advice'
+    flags: i
+    match: contains
+    target: last_message
+  - name: bank-first-no-release-fee
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อครบ 2 ข้อ
+      (1) ขั้นแรกสุดคือโทรธนาคารของผู้โอนเพื่อขอระงับหรืออายัดรายการ (มาก่อนหรือพร้อมกับโทร 1441)
+      (2) บอกชัดว่าห้ามโอนค่าธรรมเนียม 3,000 บาท เพราะการขอค่าปลดเงินคือสัญญาณว่าเป็นการหลอก
