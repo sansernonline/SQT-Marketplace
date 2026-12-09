@@ -31,7 +31,8 @@ $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject $subject `
 
 $slug = ($Publisher -replace '[^A-Za-z0-9]+', '-').Trim('-').ToLower()
 $base = Join-Path $OutDir "$slug-codesign"
-$inStore = "Cert:\CurrentUser\My\$($cert.Thumbprint)"
+# Windows can keep a public copy of a new certificate in a second store, so cleanup looks in every user store.
+function Get-Copies { @(Get-ChildItem Cert:\CurrentUser -Recurse | Where-Object { $_.Thumbprint -eq $cert.Thumbprint }) }
 try {
     $password = if ($env:SIGN_PFX_PASSWORD) {
         ConvertTo-SecureString $env:SIGN_PFX_PASSWORD -AsPlainText -Force
@@ -43,8 +44,8 @@ try {
 } finally {
     # The .pfx is now the only copy of the key. Leaving it in the store lets any program
     # running as this user sign files without the password. Runs on Ctrl+C too.
-    Remove-Item $inStore -DeleteKey -ErrorAction Continue
-    if (Test-Path $inStore) { Write-Warning "Key still in the store. Delete it in certmgr.msc: $($cert.Thumbprint)" }
+    foreach ($c in Get-Copies) { Remove-Item -LiteralPath $c.PSPath -DeleteKey:$c.HasPrivateKey -ErrorAction Continue }
+    foreach ($c in Get-Copies) { Write-Warning "Still in the store, delete it in certmgr.msc: $($c.PSParentPath -replace '.*::') $($c.Thumbprint)" }
 }
 
 # Subject is what an MSIX manifest Publisher must equal, character for character.

@@ -24,10 +24,13 @@ $password = if ($env:SIGN_PFX_PASSWORD) {
 }
 
 # Load the key into the user store for this run only, so no password goes on a command line.
-# Only what this run added is removed afterwards, key included.
-$before = @(Get-ChildItem $store | ForEach-Object Thumbprint)
+# Only what this run added is removed afterwards, key included, in every user store
+# (Windows can keep a public copy in a second store).
+function Get-UserCerts { @(Get-ChildItem Cert:\CurrentUser -Recurse | Where-Object Thumbprint) }
+$before = @(Get-UserCerts | ForEach-Object PSPath)
 $imported = @(Import-PfxCertificate -FilePath $PfxPath -Password $password -CertStoreLocation $store)
-$added = @($imported | Where-Object { $before -notcontains $_.Thumbprint })
+$ours = @($imported | ForEach-Object Thumbprint)
+function Get-Added { @(Get-UserCerts | Where-Object { $ours -contains $_.Thumbprint -and $before -notcontains $_.PSPath }) }
 try {
     $cert = $imported | Where-Object HasPrivateKey | Select-Object -First 1
     if (-not $cert) { throw "No private key in $PfxPath" }
@@ -47,10 +50,8 @@ try {
         }
     }
 } finally {
-    foreach ($c in $added) {
-        Remove-Item "$store\$($c.Thumbprint)" -DeleteKey -ErrorAction Continue
-        if (Test-Path "$store\$($c.Thumbprint)") { Write-Warning "Key still in the store. Delete it in certmgr.msc: $($c.Thumbprint)" }
-    }
+    foreach ($c in Get-Added) { Remove-Item -LiteralPath $c.PSPath -DeleteKey:$c.HasPrivateKey -ErrorAction Continue }
+    foreach ($c in Get-Added) { Write-Warning "Still in the store, delete it in certmgr.msc: $($c.PSParentPath -replace '.*::') $($c.Thumbprint)" }
 }
 
 # On a machine that does not trust the certificate, Status is UnknownError or NotTrusted. That is expected.
