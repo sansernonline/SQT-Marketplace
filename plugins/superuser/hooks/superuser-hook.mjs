@@ -3032,7 +3032,7 @@ ${rows}
     }],
     ["ด่านชื่อไฟล์: ชื่อถูก 9 แบบผ่าน · ชื่อผิด 8 แบบถูกทัก · ไฟล์ที่มีอยู่และ _to_delete ไม่ตรวจ", [], true, () => {
       const W = (f) => fileNameGate("Write", { file_path: join(tmpdir(), "sqt-name-test", f) });
-      const good = ["report-2026-10-28.md", "README.md", "acme-quote-v1.0.docx", "blip-test-cases-v0.3-draft.docx", "user_card.tsx", "newsletter.md", "renew-plan.md", "SKILL.md", "data.json"];
+      const good = ["report-2026-10-28.md", "README.md", "acme-quote-v1.0.docx", "blip-test-cases-v0.3.docx", "user_card.tsx", "newsletter.md", "renew-plan.md", "SKILL.md", "data.json"];
       const bad = ["my report.md", "รายงาน.md", "plan-final.md", "plan_new.docx", "logo 🎨.png", "NEW-spec.md", "final.md", "สรุป-2026.md"];
       return good.every((f) => !W(f)) && bad.every((f) => W(f)) && !fileNameGate("Write", { file_path: join(tmpdir(), "_to_delete", "a final.md") }) && !fileNameGate("Edit", { file_path: "x final.md" }) && !fileNameGate("Write", { file_path: HERE + "/superuser-hook.mjs" });
     }],

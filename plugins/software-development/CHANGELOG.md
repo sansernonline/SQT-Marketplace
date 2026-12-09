@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.8.23 — 2026-12-09
+
+- ตัวอย่างชื่อไฟล์ใน document-design · slide-deck (2 หน้า) · `superuser/references/code-extensions.md` เลิกใส่ `-draft` ตามกฎชื่อเอกสารใหม่ของ superuser 4.17.31
+
 ## 4.8.21 — 2026-12-08
 
 - ui-craft `web-looks.md`: ตารางระดับ clean → แนวหน้าเว็บที่เข้ากัน (ระดับ 1 ใช้ quiet utility · soft SaaS ลดเงา · bento) และแนว (c) ในงานระดับ 1 กล้าที่โครง ไม่ใช่ที่ของตกแต่ง

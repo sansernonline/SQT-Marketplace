@@ -1300,7 +1300,7 @@ Code items with the same status can be merged into an ID range (`FR-001 ถึ�
 - docx project document set: Project Plan · Business Requirements Document (BRD) · Software Requirements Specification (SRS) · Architecture · Functional Specification Document (FSD) · Test Plan (`project-docs` → `references/project-doc-set.md` item 2.1) · User Acceptance Testing (UAT) sign-off sheet — the docx format is signed by people, so the version must be locked
 - Architecture Decision Record (ADR) · API spec · data dictionary · runbook · README → markdown — ADRs in `docs/decisions/` and runbooks in `docs/` at the root (`project-docs` → `references/project-doc-set.md` item 1) · README in the code folder · they change with the code and must be diffable
 - ADR file name: `ADR-NNNN-<slug>.md`, numbered in sequence, in `docs/decisions/`, for example `docs/decisions/ADR-0007-choose-whisper.md`
-- Earlier examples: `trs-srs-v1.0.docx` · `trs-fsd-recording-v0.3-draft.docx` · `docs/runbook-recording.md`
+- Earlier examples: `trs-srs-v1.0.docx` · `trs-fsd-recording-v0.3.docx` · `docs/runbook-recording.md`
 
 ## spell-out-abbreviations (code-side abbreviations)
 

@@ -44,7 +44,7 @@ Page style: logo cover centred on the page · table of contents · tables with a
    - The script uses `brandkit.py` from `document-design/scripts/` next to it, and needs `python-docx`.
    - `--pdf` uses Word on Windows (it also updates the table of contents). Without Word, it uses LibreOffice. This PDF is for the checks in section 5. Deliver it only for a user manual or when the client asks. Otherwise move it to `_to_delete/` (`workspace-rules/document-naming` item 1).
 3. Convert the PDF to images and **open every page** as in section 5. If you find a problem, fix it in the .md and rerun.
-4. Name the deliverable file per `workspace-rules/document-naming` (plugin `superuser`), for example `clinic-rpt-project-v0.1-draft.docx`
+4. Name the deliverable file per `workspace-rules/document-naming` (plugin `superuser`), for example `clinic-rpt-project-v0.1.docx`
 
 To see an example with every element: `python scripts/md_to_docx.py assets/example-report.md --pdf`
 
