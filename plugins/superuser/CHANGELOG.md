@@ -1,5 +1,9 @@
 # Changelog — superuser
 
+## 4.17.30 — 2026-12-09
+
+- ตัวจับคำ (`skill-router.json`): ข้อความเรื่องเซ็นแอป Windows (code signing · signing certificate · self-signed · signtool · Unknown publisher · เซ็นไฟล์ exe) เปิด skill `cicd-and-release`
+
 ## 4.17.29 — 2026-12-09
 
 - status line: ช่อง 5h ไม่หายแล้วเมื่อแชตนั่งรอข้ามเวลารีเซ็ต · Claude Code เลิกส่งค่า 5h ให้แชตนั้นจนกว่าจะมีข้อความใหม่ (เจอ 2026-12-09 หายตั้งแต่ 16:20 ถึง 17:52) ตอนนี้ใช้ค่าที่แชตอื่นของบัญชีเดียวกันจดไว้ ถ้าไม่มีแสดง `5h — (new window)`
