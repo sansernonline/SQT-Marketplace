@@ -482,6 +482,7 @@ Fill the blanks in the template below. Pick the set that matches the kind of wor
 | ... | ทำอยู่ | ... | 2026-10-07 |
 
 ## กติกา
+- **ชื่อโปรเจกต์:** <ชื่อที่ตกลงกัน ตัวพิมพ์ตรงตามจริง เช่น Capit> (ชื่อไฟล์ทุกไฟล์ขึ้นต้นด้วยชื่อนี้ตามตัวพิมพ์นี้ · workspace-rules/document-naming ข้อ 2)
 - ข้อห้ามและข้อต้องทำของงานนี้
 - อนุญาตล่วงหน้า: (ถ้ามี)
 

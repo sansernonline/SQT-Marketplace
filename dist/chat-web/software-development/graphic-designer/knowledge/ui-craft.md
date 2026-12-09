@@ -28,10 +28,10 @@ The project's own look beats the platform part's starter theme. Full text, with 
 
 **Found** → run `python -I scripts/design_tokens.py <folder found> --out docs/DESIGN.md`, then:
 1. Copy the whole structure of the nearest sibling page (same group): `<head>` fonts, top bar, side menu, margins.
-2. `<link>` the existing css file; do not copy tokens into a new file. A new file holds only what is unique to the page and uses the existing `var(--…)`. Mockup: a new page = a new `<section>` in the existing `mockup/<code>-mockup.html`, not a new file. Link the css while working; at delivery embed it in `<style>` per the single-file rule of the platform part.
+2. `<link>` the existing css file; do not copy tokens into a new file. A new file holds only what is unique to the page and uses the existing `var(--…)`. Mockup: a new page = a new `<section>` in the existing `mockup/<Project>-mockup.html`, not a new file. Link the css while working; at delivery embed it in `<style>` per the single-file rule of the platform part.
 3. Use existing classes for existing components. If a value in this skill conflicts with the project's, use the project's and note it under `ตัดสินใจเอง`.
 
-**Not found** → use the platform part's template, then write 1 line in the project README: `หน้าตา: mockup/<code>-mockup.html`. New project → open `references/existing-look.md` (section 0) for the app character and Figma.
+**Not found** → use the platform part's template, then write 1 line in the project README: `หน้าตา: mockup/<Project>-mockup.html` (`<Project>` = the project name exactly as the line `ชื่อโปรเจกต์` under "กติกา" in `.claude/superuser/CONTEXT.md` (`workspace-rules/document-naming` section 2), such as `Capit-mockup.html`, never an upper-cased code). New project → open `references/existing-look.md` (section 0) for the app character and Figma.
 
 ### 0.1 · Visual direction, before the first screen of a new project or new design
 Open `references/direction-steps.md` (section 0.1): 1 hero screen · reference app · 3 different directions · comparison page · choose 1 · identity.
@@ -333,7 +333,7 @@ Full text: [`references/visual-direction.md`](visual-direction.md). In short:
 1. **1 hero screen**: 1 sentence on the standout moment, and the page shows it (not a settings page or form).
 2. **Reference app**: take screenshots of 2–3 official pages into `_to_delete/ref-shots/`, note 5 things that make it look good. Always search live, even with a reference app.
 3. **3 directions in parallel** (one new subagent each; cannot call sub-agents → make them yourself one at a time, never a single direction), genuinely different, each with 1 point of boldness. Start from [`design-system`](../../design-system/SKILL.md) with `--palette`.
-4. **Comparison page** `docs/design/<code>-design-directions.html`.
+4. **Comparison page** `docs/design/<Project>-design-directions.html`.
 5. **Choose 1**: a new beauty-gate reviewer scores per section 9 and the highest wins, recorded under `## ตัดสินใจเอง`.
 6. **Identity**: logo in the title bar, brand color written to `docs/README.md` field `doc-theme`.
 
@@ -353,12 +353,12 @@ Look in: `mockup/**/*.html` · `*.css` · `styles.css` · `theme.*` · `tokens.*
 
 **Found** → run `python -I scripts/design_tokens.py <folder found> --out docs/DESIGN.md` (draft of the values the code uses, with the places off the scale; it does not overwrite an existing file), then:
 1. Copy the whole structure of the nearest sibling page (same group): `<head>` fonts, top bar, side menu, margins.
-2. `<link>` the existing css file; do not copy tokens into a new file. A new file holds only what is unique to the page and uses the existing `var(--…)`. Mockup: a new page = a new `<section>` in the existing `mockup/<code>-mockup.html`, not a new file. Link the css while working; at delivery embed it in `<style>` per the single-file rule of the platform part.
+2. `<link>` the existing css file; do not copy tokens into a new file. A new file holds only what is unique to the page and uses the existing `var(--…)`. Mockup: a new page = a new `<section>` in the existing `mockup/<Project>-mockup.html`, not a new file. Link the css while working; at delivery embed it in `<style>` per the single-file rule of the platform part.
 3. Use existing classes for existing components (button · card · table · pill).
 4. Screenshot the old and new page at the same width side by side: background, top bar, heading font and buttons must be indistinguishable.
 5. If a value in this skill conflicts with the project's, use the project's and note it under `ตัดสินใจเอง`. Do not restyle old pages unless told to.
 
-**Not found** → use the platform part's template, then write 1 line in the project README: `หน้าตา: mockup/<code>-mockup.html`.
+**Not found** → use the platform part's template, then write 1 line in the project README: `หน้าตา: mockup/<Project>-mockup.html`.
 
 New project → pick 1 of 6 app characters before the first page: [`references/app-character.md`](app-character.md). Customer sends a Figma file → read it through the Figma MCP server, convert variables to tokens, then make the HTML mockup per this section; when to skip Figma → [`references/figma-to-code.md`](figma-to-code.md).
 
@@ -438,7 +438,7 @@ Write the values into `:root` of the css file the mockup `<link>`s, in that one 
 
 ## 5 · component → mockup HTML
 
-- **Mockup first, always** (section 0): a new page = a new `<section>` in the existing `mockup/<code>-mockup.html` file, not a React project
+- **Mockup first, always** (section 0): a new page = a new `<section>` in the existing `mockup/<Project>-mockup.html` file, not a React project
 - The code from `get_design_context` is raw material; keep the structure (order · groups · text), drop the Tailwind classes, and use the classes the mockup already has (button · card · table · pill)
 - A repeated component becomes a class once; do not copy the code per instance
 - Real images from Figma are pulled with `download_assets` (remote only) · icons use the platform's set
@@ -980,7 +980,7 @@ If you find 2 or more on one page, fix them before sending. The full list for ev
 
 # User experience (UX) spec outputs — user flow and interaction spec
 
-Text parts of a UX spec that sit beside the clickable HTML mockup (`mockup/<CODE>-mockup.html`) — moved from agent `ux-designer` (2026-10-14). Wireframe pictures inside a .md spec: ASCII and inline SVG templates are in skill `diagrams` (`references/ascii-patterns.md`, `references/svg-snippets.md`).
+Text parts of a UX spec that sit beside the clickable HTML mockup (`mockup/<Project>-mockup.html`) — moved from agent `ux-designer` (2026-10-14). Wireframe pictures inside a .md spec: ASCII and inline SVG templates are in skill `diagrams` (`references/ascii-patterns.md`, `references/svg-snippets.md`).
 
 ## User Flow
 ```markdown
@@ -1036,7 +1036,7 @@ Open this before drawing the first screen of a new project or a new design. The 
    Every direction states its starting look ([`web-looks.md`](web-looks.md) · no 2 directions may use the same look) and the **1 point of boldness** it commits to (for example a full-width real image in the hero screen · a heading font with character), and the rest stays quiet.
    **The owner has a preferred style** (`~/.claude/superuser-style.md`, section "สไตล์ออกแบบที่ชอบ") → direction (a) starts from that style instead of the industry look: corners, shadows, softness of color, icons, and the type of hero image per the prototypes the owner chose (the nearest look in `web-looks.md`, for example soft SaaS). The industry sets only the content and the prohibitions. Reason: the trial page on 2026-11-06 came out as an industry-standard quiet utility, and the user answered on 2026-11-09 that the layout was better but lacked rounded corners, shadows, soft colors, graphics and icons.
    **Cannot call sub-agents** (no subagent tool · subagent fails · budget not enough) → minimum path, never skip to a single direction: make the 3 directions yourself, only for the opening section or the hero screen, at 1440 and 375 width in one file. Take screenshots and critique one direction at a time with the eye gate `ด่านตา` of `design-gate/no-ai-look` item 3.2 and the beauty gate section 9. Record that direction's score before opening the next one. Choose the highest score and note under `## ตัดสินใจเอง` that there was no separate reviewer.
-4. **Comparison page** `docs/design/<code>-design-directions.html`: the 3 directions side by side + the reference app image. Under each direction, the main tokens and 1 line of pros/cons.
+4. **Comparison page** `docs/design/<Project>-design-directions.html`: the 3 directions side by side + the reference app image. Under each direction, the main tokens and 1 line of pros/cons.
 5. **Choose 1 direction.** Do not ask. A new beauty-gate reviewer (order: `graphic-design:design-critic` if installed → `graphic-designer` → `general-purpose` told to critique only) scores per section 9, then choose the highest score and record it under `## ตัดสินใจเอง`.
 6. **Complete identity.** The logo (`graphic-design:design-by-type` · works at 16px) sits in the title bar/app icon. Write the chosen direction's brand color back into `docs/README.md`, field `doc-theme`, so documents use the same color.
 

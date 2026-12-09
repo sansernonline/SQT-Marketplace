@@ -1,6 +1,6 @@
 """open_items.py — collect the open points of a whole set of .docx documents (DRAFT) into one Excel register
 
-    python open_items.py docs/ docs/<CODE>-OPEN-ITEMS.xlsx --project <CODE>
+    python open_items.py docs/ docs/<Project>-open-items-v0.1.xlsx --project <Project>
     python open_items.py --self-test
 
 Looks in every .docx of the folder (the Thai words in quotes are what it matches):
@@ -71,7 +71,7 @@ def classify(owner, body):
 
 
 def scan(path):
-    code = re.sub(r"^.*?-([A-Z]+)-v.*$", r"\1", path.stem)
+    code = re.sub(r"^[^-]+-([A-Za-z]+)-.*$", r"\1", path.stem).upper()  # <Project>-<type>-v… · the project name keeps its case, the type is lowercase
     items, heading = [], ""
     for el in Document(path).element.body.iterchildren():
         if el.tag == qn("w:p"):
@@ -251,6 +251,7 @@ def self_test():
     want = sorted([("Q-01", "เจ้าของตัดสิน"), ("Q-03", "เจ้าของตัดสิน"), ("เวลาติดตั้ง", "วัดจริง")])
     assert got == want, got
     assert items[0]["where"] == "1. ขอบเขต", items[0]["where"]
+    assert items[0]["doc"] == "SRS", items[0]["doc"]                          # the type from a lowercase name (Capit-srs-v0.1.docx)
     assert write(items, tmp / "o.xlsx", "X") == 3
     print("self-test ok")
 

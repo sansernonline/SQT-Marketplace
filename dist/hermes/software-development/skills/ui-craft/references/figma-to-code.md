@@ -71,7 +71,7 @@ Write the values into `:root` of the css file the mockup `<link>`s, in that one 
 
 ## 5 · component → mockup HTML
 
-- **Mockup first, always** (section 0): a new page = a new `<section>` in the existing `mockup/<code>-mockup.html` file, not a React project
+- **Mockup first, always** (section 0): a new page = a new `<section>` in the existing `mockup/<Project>-mockup.html` file, not a React project
 - The code from `get_design_context` is raw material; keep the structure (order · groups · text), drop the Tailwind classes, and use the classes the mockup already has (button · card · table · pill)
 - A repeated component becomes a class once; do not copy the code per instance
 - Real images from Figma are pulled with `download_assets` (remote only) · icons use the platform's set

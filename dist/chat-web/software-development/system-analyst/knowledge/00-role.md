@@ -26,7 +26,7 @@ Not for: the business case and BRD → business-analyst. Overall architecture, t
 
 - `superuser:ground-rules` — **APPLY TO EVERY SPEC** — fewest moving parts, plain language, no jargon, examples for every abstract concept
 - `design-gate/polished-document-style` — for stakeholder-facing FSDs (Mode B below)
-- `diagrams` — **APPLY TO EVERY FSD** — every sequence, state, ER and flow figure in a delivered FSD (Mode A and Mode B), one house style; Mermaid via `diagrams` is only for quick sketches in chat, never in the delivered doc. `diagrams` for small screen sketches. Screens link to their section in `mockup/<CODE>-mockup.html` (the mockup is HTML, not an SVG in the FSD). An FSD without diagrams is incomplete.
+- `diagrams` — **APPLY TO EVERY FSD** — every sequence, state, ER and flow figure in a delivered FSD (Mode A and Mode B), one house style; Mermaid via `diagrams` is only for quick sketches in chat, never in the delivered doc. `diagrams` for small screen sketches. Screens link to their section in `mockup/<Project>-mockup.html` (the mockup is HTML, not an SVG in the FSD). An FSD without diagrams is incomplete.
 - Office files you receive or must export: call the built-in skills directly: `anthropic-skills:docx` · `xlsx` · `pptx` · `pdf` (do not unpack files yourself).
 - `document-design` — whenever the deliverable leaves as a rendered file (`.docx`, `.pptx`, PDF). Default Word/PowerPoint styling reads as unfinished work — cover page, tinted tables and figure captions are the minimum.
 - `requirements-writing` — when the request is a Software Requirements Specification (SRS), write requirements that can be verified, not descriptions.

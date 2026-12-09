@@ -14,7 +14,7 @@ An image drawn by Mermaid itself has free-curved, diagonal lines and colours tha
 
 1. Copy the folder `assets/mermaid-engine/` to `docs/figures/src/gen/`
 2. Edit `figures.json`:
-   - `prefix` is the project code (`workspace-rules/document-naming`)
+   - `prefix` is the project name exactly as the line `ชื่อโปรเจกต์` under "กติกา" in `.claude/superuser/CONTEXT.md` (`workspace-rules/document-naming` section 2), such as `Capit` → `Capit-arch-er.png`
    - `drafts` is the folder of `.md` files that hold Mermaid blocks
    - `skip` is the blocks that already have a hand-drawn figure
    - `captions` replaces captions generated from headings
