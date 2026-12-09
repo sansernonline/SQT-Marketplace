@@ -1,10 +1,10 @@
 // --self-test: right names, wrong names, and renaming in a temporary folder (including names that differ only by case)
 // runs as `node doc-name-check.test.mjs` and as `node doc-name-check.mjs --self-test`
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkName, applyPlan } from "./doc-name-check.mjs";
+import { checkName, applyPlan, readProjectName } from "./doc-name-check.mjs";
 
 const GOOD = [
   "acme-quote-v1.0.docx", "acme-quote-v2.0-2026-09-25.docx", "blip-test-cases-v0.3.docx", "acme-report-sales-v0.3.docx", "acme-quote-v0.3.docx",
@@ -42,6 +42,39 @@ const BAD = [
 ];
 
 const CASES = {
+  "the project name keeps the case the owner agreed, in every kind of file (owner 2026-12-10: Capit, not CAPIT)"() {
+    for (const n of ["docs/Capit-brd-v0.2.docx", "qa/Capit-test-cases-v0.1.xlsx", "mockup/Capit-mockup.html", "Capit-arch-er.png", "docs/Capit-guide-setup.md", "acme-quote-v1.0.docx", "logo.png"])
+      assert.ok(checkName(n, "Capit").ok, `should pass with project Capit: ${n} → ${checkName(n, "Capit").problems}`);
+    for (const [n, want] of [
+      ["CAPIT-BRD-v0.2-DRAFT.docx", "Capit-brd-v0.2.docx"], ["capit-srs-v0.1.docx", "Capit-srs-v0.1.docx"], ["mockup/CAPIT-mockup.html", "Capit-mockup.html"],
+      ["capit-arch-er.png", "Capit-arch-er.png"], ["CAPIT-design-directions.html", "Capit-design-directions.html"], ["docs/capit-guide-setup.md", "Capit-guide-setup.md"],
+      ["ACME-quote-v1.0.docx", "acme-quote-v1.0.docx"],
+    ]) {
+      const r = checkName(n, "Capit");
+      assert.ok(!r.ok, `should fail with project Capit: ${n}`);
+      assert.equal(r.suggest, want, `proposed name for ${n}`);
+    }
+    assert.match(checkName("CAPIT-mockup.html", "Capit").problems[0], /"Capit"/);
+  },
+  "without a project name, capitals in the first piece fail and say where to set the name"() {
+    const r = checkName("Capit-brd-v0.2.docx");
+    assert.ok(!r.ok);
+    assert.match(r.problems[0], /ชื่อโปรเจกต์/);
+    assert.equal(r.suggest, "capit-brd-v0.2.docx");
+    assert.ok(checkName("CAPIT-mockup.html").skipped, "a non-document file is not judged without a project name");
+  },
+  "the project name comes from the nearest .claude/superuser/CONTEXT.md above the file"() {
+    const dir = mkdtempSync(join(tmpdir(), "doc-name-project-"));
+    try {
+      mkdirSync(join(dir, ".claude", "superuser"), { recursive: true });
+      mkdirSync(join(dir, "docs", "figures"), { recursive: true });
+      mkdirSync(join(dir, "other", ".claude", "superuser"), { recursive: true });
+      writeFileSync(join(dir, ".claude", "superuser", "CONTEXT.md"), "# x\r\n\r\n## กติกา\r\n\r\n- **git อัตโนมัติ:** manual\r\n- **ชื่อโปรเจกต์:** `Capit`\r\n");
+      writeFileSync(join(dir, "other", ".claude", "superuser", "CONTEXT.md"), "## กติกา\n\n- **git อัตโนมัติ:** manual\n");
+      assert.equal(readProjectName(join(dir, "docs", "figures")), "Capit");
+      assert.equal(readProjectName(join(dir, "other")), null, "the nearest CONTEXT.md decides, even without the line");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  },
   "every right name passes"() {
     for (const n of GOOD) assert.ok(checkName(n).ok, `should pass: ${n} → ${checkName(n).problems}`);
   },

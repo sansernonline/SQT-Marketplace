@@ -30,14 +30,14 @@
 1. Copy assets/mockup-template.html + assets/speakgo.css next to theme.css (fallback look: assets/mockup-template-preview.webp · not the goal)
    Choose the navigation style (bottom tabs · drawer · single page) from the references found and the number of main tasks in the app. Do not follow the template.
 2. Edit the content into real pages (do not touch the app code yet)
-3. python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 390 --height 844   # iPhone
-   python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 360 --height 800   # Android
-   python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 430 --height 932   # Pro Max
+3. python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 390 --height 844   # iPhone
+   python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 360 --height 800   # Android
+   python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 430 --height 932   # Pro Max
 4. Open the images and really look at every size. Fix until satisfied, then let others review
 5. Convert to real code only after approval. Use the same tokens; do not redesign
 ```
 
-**The mockup is delivered as a single file** (`mockup/<code>-mockup.html`, every screen a section). Before sending, embed the content of `speakgo.css` followed by `theme.css` in `<style>` instead of `<link>`.
+**The mockup is delivered as a single file** (`mockup/<Project>-mockup.html`, every screen a section). Before sending, embed the content of `speakgo.css` followed by `theme.css` in `<style>` instead of `<link>`.
 
 For Flutter / Android native, skip straight to **section 4.1**. Making an HTML mockup too is optional, but the images used for checking must come from the real app.
 

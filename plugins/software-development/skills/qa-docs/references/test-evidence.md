@@ -18,7 +18,7 @@ Every case you run → 1 GIF file that says which case it is, what was done, wha
 | Per-step images + `run.json` (temporary) | `_to_delete/test-frames/<run-id>/` |
 | GIF · full image of the failed step · `results.csv` | `qa/evidence/<run-id>/` |
 | Report | `qa/reports/<run-id>-test-report.md` |
-| Excel test cases | `qa/<project-code>-test-cases.xlsx` |
+| Excel test cases | `qa/<Project>-test-cases.xlsx` |
 
 `<run-id>` = `YYYY-MM-DD-r<n>`, such as `2026-10-18-r1` · links in Excel and the report are relative paths, so you can move the whole `qa/` folder and they still open
 

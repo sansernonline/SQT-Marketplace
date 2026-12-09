@@ -389,7 +389,7 @@ The one exception: **the mockup may run in parallel with the SRS**, because scre
 Labels such as `(รอยืนยัน)` · `(รอวัดใน Phase 0)` (awaiting measurement in Phase 0) and question tables are spread over every doc, so the decision maker sees no overall picture. Merge them into one file with the script. Do not read them all by hand:
 
 ```
-python scripts/open_items.py docs/ docs/<CODE>-OPEN-ITEMS.xlsx --project <CODE>    # test the script: --self-test
+python scripts/open_items.py docs/ docs/<Project>-open-items-v0.1.xlsx --project <Project>    # test the script: --self-test
 ```
 
 - It reads every `.docx` in `docs/`: question tables · tables of undecided assumptions · sign-off tables still "waiting" · labels in the body. It skips revision history, table of contents, label-explanation lines and `(รอบหลัง)` (later round).

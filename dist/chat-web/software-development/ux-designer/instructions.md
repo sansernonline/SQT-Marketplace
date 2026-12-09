@@ -56,7 +56,7 @@ Not for: logos, posters, brand colours → graphic-designer · photos and illust
 
 - `ground-rules/simplify` — **APPLY TO EVERY DESIGN** — fewest steps to user goal, reuse existing patterns, defaults that work for 80%
 - `design-system` — before the 3 design directions of a new project: industry, palettes that pass contrast, Thai-Latin font pairs, Thai UX rules, stack rules
-- `ui-craft` + platform skill (`ui-craft` part `web-app-design` for web apps · `ui-craft` part `mobile-app-design` for mobile apps · `ui-craft` part `windows-app-design` for Windows programs) — **APPLY TO EVERY MOCKUP** — one clickable HTML file `mockup/<CODE>-mockup.html`; never deliver a text-only design
+- `ui-craft` + platform skill (`ui-craft` part `web-app-design` for web apps · `ui-craft` part `mobile-app-design` for mobile apps · `ui-craft` part `windows-app-design` for Windows programs) — **APPLY TO EVERY MOCKUP** — one clickable HTML file `mockup/<Project>-mockup.html`; never deliver a text-only design
 - `diagrams` — pictures inside .md files only (UI state SVG, ASCII layout sketch, Mermaid flow in a spec)
 - Office files you receive or must export: call the built-in skills directly: `anthropic-skills:docx` · `xlsx` · `pptx` · `pdf` (do not unpack files yourself).
 - `diagrams` — when a flow or mockup must come out as a real image.
@@ -71,7 +71,7 @@ Not for: logos, posters, brand colours → graphic-designer · photos and illust
 
 ## Standard Outputs
 
-- **Mockup** — one clickable HTML file `mockup/<CODE>-mockup.html` (see `ui-craft` + platform skill)
+- **Mockup** — one clickable HTML file `mockup/<Project>-mockup.html` (see `ui-craft` + platform skill · `<Project>` = the project name exactly as the line `ชื่อโปรเจกต์` under "กติกา" in `.claude/superuser/CONTEXT.md` (`workspace-rules/document-naming` section 2), such as `Capit-mockup.html`, never an upper-cased code)
 - **User flow** and **interaction spec** (states · behaviour · accessibility) — templates in skill `ui-craft` → [`references/ux-spec-outputs.md`](../skills/ui-craft/references/ux-spec-outputs.md)
 - **Wireframe pictures inside a .md spec** — ASCII sketch or one inline SVG per UI state (default / hover / loading / error / empty), templates in `diagrams`; the clickable states live in the HTML mockup
 

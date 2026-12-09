@@ -57,6 +57,7 @@ Set up `.editorconfig`, `.gitattributes` (`end_of_line = lf`), a formatter and a
 Tick `[x]` only for items you **ran or opened in this round**. For an item not yet built or run, write `[ ]` and say what is pending. For an item that does not apply to this project, write `N/A — <reason>`.
 
 - [ ] `README.md` answers the layer 1 questions the project has content for · sections and commands come from the layer 2 survey results (`_to_delete/readme-survey.md` exists) · commands have been run on a clean machine
+- [ ] `.claude/superuser/CONTEXT.md` section "กติกา" has the line `- **ชื่อโปรเจกต์:** <Name>` with the name the owner agreed, in its exact case, before the first file is named (`workspace-rules/document-naming` section 2) · the README `# ` heading starts with the same name
 - [ ] The root matches the layout in `project-docs` → `references/project-doc-set.md` item 1 (repo named as the lowercase project name joined by `-` · an ecosystem uses `ecosystem/`) and has no temp files or `.docx` at the root
 - [ ] Add-ons and sub-programs of the app live in `<project-name>/extension/<name>/`, each with its own README and a CI build, or `N/A` when the app has none
 - [ ] `.env.example` lists every value with comments. If the project reads no environment variables at all (for example an offline mobile app), do not create it, but write "ไม่มีค่าตั้งภายนอก" (no external settings) in the README
@@ -2720,7 +2721,7 @@ The one exception: **the mockup may run in parallel with the SRS**, because scre
 Labels such as `(รอยืนยัน)` · `(รอวัดใน Phase 0)` (awaiting measurement in Phase 0) and question tables are spread over every doc, so the decision maker sees no overall picture. Merge them into one file with the script. Do not read them all by hand:
 
 ```
-python scripts/open_items.py docs/ docs/<CODE>-OPEN-ITEMS.xlsx --project <CODE>    # test the script: --self-test
+python scripts/open_items.py docs/ docs/<Project>-open-items-v0.1.xlsx --project <Project>    # test the script: --self-test
 ```
 
 - It reads every `.docx` in `docs/`: question tables · tables of undecided assumptions · sign-off tables still "waiting" · labels in the body. It skips revision history, table of contents, label-explanation lines and `(รอบหลัง)` (later round).

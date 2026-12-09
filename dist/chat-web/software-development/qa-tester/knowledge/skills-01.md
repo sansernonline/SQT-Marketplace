@@ -454,7 +454,7 @@ Not for: 1 defect already found → `bug-report-template.md` · running cases an
 
 ## Steps
 1. **Look for an existing format first.** Check the customer's or QA team's format: Excel/CSV in `docs/` or `ref/` · the tool in use (TestRail · Zephyr · Xray · Azure Test Plans) and its mandatory fields · the project's earlier test case set (columns, ID system, priority levels). If found, use it and say which file it came from; if not, use the template below and say none was found. In every format, IDs continue from the existing set and expected results still come from the requirements.
-2. **Place the file.** Test cases go in `qa/<project-code>-test-cases.md` (never in `docs/`; `.xlsx` on large projects → [`workbook-xlsx.md`](workbook-xlsx.md)). `docs/test-plan.md` holds only the plan and links here (template: [`test-plan-template.md`](test-plan-template.md)). Bugs found go in `qa/bugs/`. User stories and AC live in `docs/USER-STORIES.md`; the **Related** line cites those IDs exactly (`US-012, AC2`).
+2. **Place the file.** Test cases go in `qa/<Project>-test-cases.md` (`<Project>` = the project name exactly as the line `ชื่อโปรเจกต์` under "กติกา" in `.claude/superuser/CONTEXT.md` (`workspace-rules/document-naming` section 2), such as `Capit-mockup.html`, never an upper-cased code) (never in `docs/`; `.xlsx` on large projects → [`workbook-xlsx.md`](workbook-xlsx.md)). `docs/test-plan.md` holds only the plan and links here (template: [`test-plan-template.md`](test-plan-template.md)). Bugs found go in `qa/bugs/`. User stories and AC live in `docs/USER-STORIES.md`; the **Related** line cites those IDs exactly (`US-012, AC2`).
 3. **Write each case from [`assets/test-case.md`](../assets/test-case.md)**, one copy per case, ID `TC-<MODULE>-<NUMBER>` (`TC-LOGIN-001`). Do not write the outline from memory. One file holds many cases (the checker finds each `## TC-` block). Do not add, remove or reorder headings and `**fields:**`; a section marked `<!-- optional -->` may be deleted whole. An unknown value → `(รอยืนยัน)`, never a guess or the template placeholder.
 4. **Cover every category for each feature** and note which do not apply and why: Functional/Happy path · Boundary (every numeric BR at 3 values) · Negative · Equivalence classes · State transitions · Integration · Concurrency · Security · Performance · Accessibility (UI). What to test in each: [`categories.md`](categories.md).
 5. **Set the oracle** (the **Oracle** field says who the expected result comes from):
@@ -531,7 +531,7 @@ Every case you run → 1 GIF file that says which case it is, what was done, wha
 | Per-step images + `run.json` (temporary) | `_to_delete/test-frames/<run-id>/` |
 | GIF · full image of the failed step · `results.csv` | `qa/evidence/<run-id>/` |
 | Report | `qa/reports/<run-id>-test-report.md` |
-| Excel test cases | `qa/<project-code>-test-cases.xlsx` |
+| Excel test cases | `qa/<Project>-test-cases.xlsx` |
 
 `<run-id>` = `YYYY-MM-DD-r<n>`, such as `2026-10-18-r1` · links in Excel and the report are relative paths, so you can move the whole `qa/` folder and they still open
 

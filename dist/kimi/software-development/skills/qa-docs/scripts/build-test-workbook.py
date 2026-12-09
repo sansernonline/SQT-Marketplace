@@ -1,4 +1,4 @@
-"""Build qa/<CODE>-test-cases.xlsx: an Overview tab plus one tab per module, in mockup screen order.
+"""Build qa/<Project>-test-cases.xlsx: an Overview tab plus one tab per module, in mockup screen order.
 
 Input is one flat table (.csv or the first sheet of an .xlsx) with a header row. Needed columns:
 id, module, fr, title, type, result. Any other columns are kept in order.

@@ -29,10 +29,10 @@ The project's own look beats the platform part's starter theme. Full text, with 
 
 **Found** → run `python -I scripts/design_tokens.py <folder found> --out docs/DESIGN.md`, then:
 1. Copy the whole structure of the nearest sibling page (same group): `<head>` fonts, top bar, side menu, margins.
-2. `<link>` the existing css file; do not copy tokens into a new file. A new file holds only what is unique to the page and uses the existing `var(--…)`. Mockup: a new page = a new `<section>` in the existing `mockup/<code>-mockup.html`, not a new file. Link the css while working; at delivery embed it in `<style>` per the single-file rule of the platform part.
+2. `<link>` the existing css file; do not copy tokens into a new file. A new file holds only what is unique to the page and uses the existing `var(--…)`. Mockup: a new page = a new `<section>` in the existing `mockup/<Project>-mockup.html`, not a new file. Link the css while working; at delivery embed it in `<style>` per the single-file rule of the platform part.
 3. Use existing classes for existing components. If a value in this skill conflicts with the project's, use the project's and note it under `ตัดสินใจเอง`.
 
-**Not found** → use the platform part's template, then write 1 line in the project README: `หน้าตา: mockup/<code>-mockup.html`. New project → open `references/existing-look.md` (section 0) for the app character and Figma.
+**Not found** → use the platform part's template, then write 1 line in the project README: `หน้าตา: mockup/<Project>-mockup.html` (`<Project>` = the project name exactly as the line `ชื่อโปรเจกต์` under "กติกา" in `.claude/superuser/CONTEXT.md` (`workspace-rules/document-naming` section 2), such as `Capit-mockup.html`, never an upper-cased code). New project → open `references/existing-look.md` (section 0) for the app character and Figma.
 
 ### 0.1 · Visual direction, before the first screen of a new project or new design
 Open `references/direction-steps.md` (section 0.1): 1 hero screen · reference app · 3 different directions · comparison page · choose 1 · identity.

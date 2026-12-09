@@ -33,14 +33,14 @@
 1. Pick the structure from the table in item 0 of references/patterns.md, then copy the template that fits the app + assets/fluent.css and put them side by side
    (mockup-template.html = settings/dashboard · tool-app-template.html = a data-dense tool app · see how both look at assets/templates-preview.webp)
 2. Do the 3 main pages first (the pages the user opens most often) and make them genuinely good. Do not do the rest yet
-3. python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --hide "<the mockup's control bar>"  → get dark + light images
+3. python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --hide "<the mockup's control bar>"  → get dark + light images
 4. Open the images and look at both modes. Check per item 6, including the "eye check" table at the end of patterns.md
 5. Send the images to a subagent that did not make this piece for critique (see item 6.1), fix accordingly, and take new screenshots · the number of rounds follows the beauty gate cap in `ui-craft/references/states-and-checks.md`
 6. Once the 3 main pages have passed and been approved, pull out the components and use them on the remaining pages
 7. Convert to real code only after the whole set is approved — use the same tokens and do not redesign
 ```
 
-**Deliver the mockup as a single file** (`mockup/<code>-mockup.html`, every screen as a section) → embed the contents of `fluent.css` in `<style>` instead of `<link>` before sending · while working, keeping them side by side is fine.
+**Deliver the mockup as a single file** (`mockup/<Project>-mockup.html`, every screen as a section) → embed the contents of `fluent.css` in `<style>` instead of `<link>` before sending · while working, keeping them side by side is fine.
 
 ---
 
@@ -126,9 +126,9 @@ Icons use **Segoe Fluent Icons** (shipped with Windows 11) at 16px in the nav, 2
 ## 6 · Check the work — do not skip
 
 ```bash
-python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/                 # 1440px = Large
-python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 900     # Medium
-python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 600     # Small
+python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/                 # 1440px = Large
+python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 900     # Medium
+python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 600     # Small
 ```
 
 Then open the images and check as follows:

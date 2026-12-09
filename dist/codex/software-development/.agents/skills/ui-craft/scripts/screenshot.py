@@ -4,10 +4,10 @@ Do not skip this step: a broken layout can never be seen by reading the code.
 
     pip install playwright && playwright install chromium
 
-    python screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/
-    python screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 900     # test a narrow window
-    python screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --full          # capture the whole scrollable page
-    python screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --hide ".mock-strip,.state-switch"   # hide the mockup's control bar
+    python screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/
+    python screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 900     # test a narrow window
+    python screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --full          # capture the whole scrollable page
+    python screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --hide ".mock-strip,.state-switch"   # hide the mockup's control bar
 
 You get <name>-dark.png and <name>-light.png — open both
 """

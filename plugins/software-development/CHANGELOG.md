@@ -1,5 +1,11 @@
 # Changelog — software-development
 
+## 4.8.25 — 2026-12-10
+
+- ชื่อไฟล์ที่เคยเขียน `<CODE>` `<code>` `<project-code>` เปลี่ยนเป็น `<Project>` คือชื่อโปรเจกต์ตามตัวพิมพ์ในบรรทัด `ชื่อโปรเจกต์` ของ CONTEXT.md: mockup (ui-craft ทั้ง 3 แพลตฟอร์ม · ux-designer · system-analyst · diagrams) · หน้าเทียบแนว · test case (qa-docs) · รูปใน FSD · `prefix` ของ Mermaid engine (ผู้ใช้ขอ 2026-12-10 เพราะ agent เคยตั้ง `CAPIT-mockup.html` ทั้งที่ชื่อโปรเจกต์คือ Capit)
+- project-docs `open_items.py`: อ่านประเภทเอกสารจากชื่อไฟล์ตัวเล็กได้ (`Capit-brd-v0.2.docx` → BRD) เดิมอ่านได้แค่ตัวใหญ่ · ตัวอย่างคำสั่งใช้ `docs/<Project>-open-items-v0.1.xlsx`
+- project-bootstrap: เช็กลิสต์ข้อใหม่ ต้องมีบรรทัด `ชื่อโปรเจกต์` ก่อนตั้งชื่อไฟล์แรก
+
 ## 4.8.24 — 2026-12-10
 
 - project-docs: ที่อ้างขั้นลบของ `workspace-rules/temp-file-discipline` แก้จากข้อ 9 เป็นข้อ 10 เพราะคู่มือนั้นเพิ่มข้อ 9 ใหม่ (สคริปต์ `task-folders.mjs` บอกสถานะโฟลเดอร์งาน)

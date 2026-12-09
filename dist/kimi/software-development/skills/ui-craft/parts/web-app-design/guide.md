@@ -39,15 +39,15 @@
 1. Copy assets/mockup-template.html + assets/appstrack.css next to theme.css (fallback look: assets/mockup-template-preview.webp · not the goal)
    Choose the page structure (sidebar · top bar · 2-side split · single page with no menu) from the prototypes you found and the number of menu items in the app, not from the template's structure
 2. Edit the content into the real page to build (do not touch app code yet)
-3. python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 1440
-   python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 900
-   python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 420
+3. python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 1440
+   python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 900
+   python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 420
 4. Open the images and look at every width, fix until satisfied, and only then let others review
 5. Convert to components only after approval: copy the existing classes, write no new CSS
 6. Wire scripts/check-design-tokens.mjs into CI from day one
 ```
 
-**The mockup is delivered as one file** (`mockup/<code>-mockup.html`, every screen a section) → before sending, embed the contents of `appstrack.css` followed by `theme.css` in `<style>` instead of `<link>` · check tokens with the mockup file as its own token file: `node scripts/check-design-tokens.mjs mockup/<code>-mockup.html mockup --ext html`
+**The mockup is delivered as one file** (`mockup/<Project>-mockup.html`, every screen a section) → before sending, embed the contents of `appstrack.css` followed by `theme.css` in `<style>` instead of `<link>` · check tokens with the mockup file as its own token file: `node scripts/check-design-tokens.mjs mockup/<Project>-mockup.html mockup --ext html`
 
 ---
 
@@ -131,9 +131,9 @@ Always use `stroke="currentColor"`, so the icon changes color with the state by 
 node scripts/check-design-tokens.mjs src/styles.css src/app
 
 # 2. Does the look still hold at every width?
-python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 1440
-python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 900
-python <ui-craft>/scripts/screenshot.py mockup/<code>-mockup.html _to_delete/screenshots/ --width 420
+python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 1440
+python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 900
+python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 420
 ```
 
 Then open the images and check:

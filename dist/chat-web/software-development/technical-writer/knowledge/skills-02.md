@@ -1710,7 +1710,7 @@ An image drawn by Mermaid itself has free-curved, diagonal lines and colours tha
 
 1. Copy the folder `assets/mermaid-engine/` to `docs/figures/src/gen/`
 2. Edit `figures.json`:
-   - `prefix` is the project code (`workspace-rules/document-naming`)
+   - `prefix` is the project name exactly as the line `ชื่อโปรเจกต์` under "กติกา" in `.claude/superuser/CONTEXT.md` (`workspace-rules/document-naming` section 2), such as `Capit` → `Capit-arch-er.png`
    - `drafts` is the folder of `.md` files that hold Mermaid blocks
    - `skip` is the blocks that already have a hand-drawn figure
    - `captions` replaces captions generated from headings
@@ -2214,7 +2214,7 @@ This skeleton answers "what does 1 message (request · job · document) pass thr
 
 | Task | Use instead |
 |---|---|
-| "Make a mockup" — clickable HTML screens in `mockup/<CODE>-mockup.html` | `ui-craft` + platform skill (`ui-craft` parts `web-app-design` · `windows-app-design` · `mobile-app-design`) (plugin `software-development`) |
+| "Make a mockup" — clickable HTML screens in `mockup/<Project>-mockup.html` | `ui-craft` + platform skill (`ui-craft` parts `web-app-design` · `windows-app-design` · `mobile-app-design`) (plugin `software-development`) |
 | Chart colours and chart design in an app or dashboard | `ui-craft` part `web-app-design` (plugin `software-development`) → `tokens.md` "สีข้อมูล (กราฟ)" |
 | Designed figure for a proposal, slide or print | `diagrams` |
 
@@ -2364,7 +2364,7 @@ For every visual:
 
 ## Quick-start recipe
 
-When a markdown doc needs a design picture (clickable app screens go to the platform design skill, `mockup/<CODE>-mockup.html`):
+When a markdown doc needs a design picture (clickable app screens go to the platform design skill, `mockup/<Project>-mockup.html`):
 
 1. **Identify what kinds of visuals are needed** (UI state? flow? architecture?)
 2. **Pick the format(s)** using the decision tree above
