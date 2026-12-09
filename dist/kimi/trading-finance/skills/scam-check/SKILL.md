@@ -7,6 +7,8 @@ description: Use before sending money to an investment app or caller
 
 A calm second look before an irreversible transfer — and a first-hour plan if the money is already gone. General information, not legal advice; for a case in progress the police (1441, thaipoliceonline.go.th) and a ทนาย are the people to ask. Full checklist and evidence list: [references/red-flags-and-evidence.md](references/red-flags-and-evidence.md).
 
+Shared Thai basics (hotlines · frozen shop account · fake slips): `superuser:thai-law-basics` part `scam-response`.
+
 **First question: has money already left the account?** If yes, jump to "Already transferred — the first hour". If no, run the checklist.
 
 ## Before transfer — 6 checks

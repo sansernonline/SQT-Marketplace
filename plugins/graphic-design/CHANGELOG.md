@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.49.0 — 2026-12-09
+
+- brand-kit ไฟล์ใหม่ `references/rights-and-trademark.md`: สิทธิ์งานจ้างออกแบบ งานที่ AI ช่วยทำ และตรวจเครื่องหมายการค้าก่อนใช้โลโก้ ลิงก์ไป `superuser:thai-law-basics` · copy-claims-check ลิงก์ไปไฟล์กฎคำโฆษณาชุดเดียวที่ `e-commerce:shop-marketing` part `claims-and-disclosure`
+
 ## 0.48.4 — 2026-12-09
 
 - `playbook-team-project.md` is a shared copy from superuser, so the no-ai-look line added in 0.48.3 made `validate-marketplace` fail. The file is restored from superuser; the rule still applies through `design-principles` and the 4 branch playbooks.

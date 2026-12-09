@@ -1,5 +1,11 @@
 # Changelog — software-development
 
+## 4.9.0 — 2026-12-09
+
+- skill ใหม่ `stack-wordpress`: สิทธิ์และ nonce ทุก action · sanitize ขาเข้า escape ขาออก · `$wpdb->prepare` · REST `permission_callback` · Abilities API ของ WordPress 6.9 และ MCP Adapter · i18n · Plugin Check/WPCS · ส่งขึ้น wordpress.org · ตัวอย่าง PHP ผ่าน `php -l` · eval 3 เคส
+- skill ใหม่ `software-law` (ข้อมูลทั่วไป ไม่ใช่คำแนะนำกฎหมาย): สัญญาจ้างพัฒนา · SLA · ข้อจำกัดความรับผิด · NDA · ลิขสิทธิ์โค้ดงานจ้าง · DPA เมื่อเราเป็นผู้ประมวลผล · โอเพนซอร์สใน product ที่ขาย · EU Cyber Resilience Act · EU AI Act · eval 3 เคส
+- cicd-and-release ไฟล์ใหม่ `windows-packaging.md` (MSIX · code signing · SmartScreen · อัปเดตอัตโนมัติ · แอป tray · winget · บันทึกว่าหน้า Microsoft Learn 2 หน้าให้รายชื่อประเทศของ Azure Artifact Signing ไม่ตรงกัน) · security-gate ไฟล์ใหม่ `owasp-agentic.md` (ASI01–ASI10 และ LLM Top 10 2025) · product-planning ไฟล์ใหม่ `client-pipeline.md` (ใบเสนอโครงการและ pipeline ลูกค้า)
+
 ## 4.8.21 — 2026-12-08
 
 - ui-craft `web-looks.md`: ตารางระดับ clean → แนวหน้าเว็บที่เข้ากัน (ระดับ 1 ใช้ quiet utility · soft SaaS ลดเงา · bento) และแนว (c) ในงานระดับ 1 กล้าที่โครง ไม่ใช่ที่ของตกแต่ง

@@ -73,6 +73,8 @@ Before sharing data, follow [`references/vendor-check.md`](references/vendor-che
 
 ## Related
 
+- PDPA principles every plugin shares: `superuser:thai-law-basics` part `pdpa-basics`.
+
 `line-oa` (chat logs) · `thai-employment` (health certificates) · `thai-business-docs` (data clauses) · if installed: `pdpa-compliance`, `web-service-essentials` (software-development).
 
 ## Run as a command
@@ -90,3 +92,4 @@ Run `pdpa-workflow` with the `compliance-helper` agent for: **$ARGUMENTS**
 | Handling a data-subject request (workflow C) | [data-subject-requests.md](references/data-subject-requests.md) |
 | Sharing data with a vendor or reading its agreement (workflow E) | [vendor-check.md](references/vendor-check.md) |
 | Showing the breach clock on a real case | [worked-example.md](references/worked-example.md) |
+| A shop's customer data leaked, or signing a DPA with a courier, chat tool or booking vendor | [breach-runbook.md](references/breach-runbook.md) |

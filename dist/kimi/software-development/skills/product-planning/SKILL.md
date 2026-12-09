@@ -15,6 +15,7 @@ argument-hint: '<time horizon, e.g. "Q1-Q4 2026", or sprint number or goal>'
 | "Build a roadmap", "quarterly plan", "RICE scores", "success metrics for next half-year" | [`references/product-roadmap.md`](references/product-roadmap.md) (templates: [`references/product-doc-templates.md`](references/product-doc-templates.md)) |
 | "Plan sprint 12", "backlog refinement", "what fits in this sprint" | [`references/sprint-plan.md`](references/sprint-plan.md) |
 | "How long and how much?", "write a quote", "fixed price or by the hour?" | [`references/estimate-and-quote.md`](references/estimate-and-quote.md) |
+| "Write a project proposal", "client pipeline", "which deals do we chase this week?" | [`references/client-pipeline.md`](references/client-pipeline.md) |
 | "Run the retro", "what went well, what did not, action items" | [`references/retrospective.md`](references/retrospective.md) |
 
 Scoring files: `templates/rice.json` for RICE and `templates/knapsack.json` for fitting work into a capacity. Sources are in [`references/sources.md`](references/sources.md).

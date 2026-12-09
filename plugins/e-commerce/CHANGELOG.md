@@ -1,5 +1,11 @@
 # CHANGELOG — e-commerce
 
+## 2.5.0 — 2026-12-09
+
+- skill ใหม่ `shop-marketing` 12 part: marketing-plan · market-research · content-social · live-commerce · affiliate-creators · line-crm · paid-ads · promotions · search-and-seo · email-marketing · claims-and-disclosure (ไฟล์กฎคำโฆษณาชุดเดียวของทั้งชุด สคบ. อย. ETDA ป้าย AI และ finfluencer ก.ล.ต.) · marketing-report · ลิงก์ skill เดิม (sales-copy · line-oa · pricing-and-costs) ไม่เขียนซ้ำ · agent ใหม่ `marketer` · playbook ใหม่ `marketing-campaign` · eval 3 เคส · ตัวเลขกติกาแพลตฟอร์มที่ยังไม่ได้เปิดหน้าทางการติด (รอยืนยัน)
+- pricing-and-costs: ค่าธรรมเนียมแพลตฟอร์มปี 2026 และโครงการลดค่า GP 1 ธ.ค. 2026–31 พ.ค. 2027 (เกณฑ์ 1.8/3.5 ล้านบาทต่อแพลตฟอร์ม ต้องจดทะเบียนพาณิชย์อิเล็กทรอนิกส์) · shop-operations: `account-health.md` ขยาย AHR และ Store Rating ของ TikTok Shop ไทย · ไฟล์ใหม่ `brand-protection.md` (ร้านโดนลอกหรือแจ้งของปลอม)
+- thai-business-docs ไฟล์ใหม่ `consumer-and-platform-law.md` (ใบอนุญาตตลาดแบบตรง 1.8 ล้านบาท · กฎ Online Marketplace ของ ETDA · ร่างกฎหมายใหม่ · แพลตฟอร์มรายงานรายได้ร้านต่อสรรพากร) · pdpa-workflow ไฟล์ใหม่ `breach-runbook.md` (ข้อมูลรั่ว 72 ชม. และ DPA กับผู้รับจ้าง) · ลิงก์ไปหลักกลางที่ `superuser:thai-law-basics` · ข้อมูลทั่วไป ไม่ใช่คำแนะนำกฎหมาย
+
 ## 2.4.12 — 2026-12-07
 
 - shop-principles selling: หน้าที่แสดงราคาของร้านออนไลน์อ้างประกาศ กกร. ฉบับที่ 70/2563 (ประกาศฉบับที่ 68/2568 ลงวันที่ 1 ก.ค. 2568 ใช้กับหน้าร้าน) พร้อมแหล่งที่เปิดจริง · ยังรอยืนยันว่าฉบับ 70 ยังใช้อยู่ (ตรวจ 2026-12-07)

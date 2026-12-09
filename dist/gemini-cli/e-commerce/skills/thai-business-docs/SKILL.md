@@ -14,6 +14,7 @@ description: Use when issuing a Thai quotation, invoice, letter, memo or contrac
 | Issuing a Thai quotation, invoice or receipt | [references/doc-quotation.md](references/doc-quotation.md) |
 | Drafting a formal Thai letter or memo | [references/doc-thai-official.md](references/doc-thai-official.md) |
 | Drafting or checking a Thai contract | [references/doc-contract-th.md](references/doc-contract-th.md) |
+| Licence to sell online (฿1.8M direct-marketing line) · ETDA marketplace rules · draft consumer law · platforms reporting shop income to RD | [references/consumer-and-platform-law.md](references/consumer-and-platform-law.md) |
 
 Other files in this folder: `fields-and-example.md` (required fields for each document), `clause-checklists.md`, `chasing-overdue.md`, `script.md`, `templates.md` and `doc-thai-official/templates.md`. Scripts: `scripts/thai-doc-total.mjs`.
 

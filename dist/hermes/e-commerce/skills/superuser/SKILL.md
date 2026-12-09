@@ -171,6 +171,7 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 | [`pricing-check`](../../playbooks/playbook-pricing-check.md) | Selling but no profit left · fees changed · planning a price promotion |
 | [`stock-sync`](../../playbooks/playbook-stock-sync.md) | Same stock sold on several platforms and oversold · counts do not match |
 | [`customer-issue`](../../playbooks/playbook-customer-issue.md) | A customer asks or complains · parcel late, wrong or damaged · refund request · 1–3 star review |
+| [`marketing-campaign`](../../playbooks/playbook-marketing-campaign.md) | Plan a shop's marketing month or a double-day campaign · content, live, creators, ads and LINE follow-ups together · weekly results report |
 | [`live-session`](../../playbooks/playbook-live-session.md) | Going live on TikTok Shop · Shopee Live · Lazada Live · Facebook Live |
 
 **Buying side**

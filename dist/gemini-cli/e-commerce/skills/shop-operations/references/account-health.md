@@ -1,5 +1,7 @@
 # Account health, penalties, suspension and IP notices
 
+> General information, not legal advice. A counterfeit or IP case that reaches a lawyer's letter or the police goes to a Thai lawyer (ทนาย).
+
 Use when: a Shopee, Lazada or TikTok Shop seller got penalty points, a listing was removed, the shop was limited or suspended, or a brand owner filed an intellectual property (IP) notice against the shop.
 
 A suspended shop earns nothing, so treat this as the first job of the day. Most points come from the back office (late shipping, cancelling for no stock), so the fix usually sits in `multi-shop-stock.md`, not in the appeal letter.
@@ -10,11 +12,38 @@ A suspended shop earns nothing, so treat this as the first job of the day. Most 
 |---|---|---|
 | Shopee | Penalty points for conduct (นโยบายระบบคะแนนความประพฤติ). Points add up during a quarter and reset when a new quarter starts. Shopee's own policy page gives worked examples of a shop getting 3 points in a given week. The more points, the more privileges the shop loses step by step. | Policy page exists (Shopee Seller Education, article 7052, opened 2026-11-29; only the title and the summary line rendered). Quarterly reset also in a second source. Point thresholds and the list of penalties per tier: (รอยืนยัน · agent: read article 7052 in a browser and copy the tier table) |
 | Lazada | Points add up and link to Account Health and service metrics; small offences get warnings, big ones get suspension. | One third-party source only (รอยืนยัน · agent: read the penalty policy in Lazada Seller Center help, it needs login) |
-| TikTok Shop | Shop has a performance or violation score and an appeal route in Seller Center. | No rule text opened; TikTok Shop Academy Thailand home opened only (รอยืนยัน · agent: read the TikTok Shop Academy Thailand articles on violation points and appeals) |
+| TikTok Shop | Account Health Rating (AHR) replaced violation points in 2026: a score from 0 to 1,000 that goes **down** with each violation, plus a buyer-facing Store Rating. Details in the next section. | Thailand rules from one vendor blog (แหล่งเดียว); TikTok's own Thai page not opened (รอยืนยัน · agent: read the AHR article in Seller Center → Academy → Policy Center) |
 
 Common causes on all three (third-party summary, so treat as a checklist, not a rule): shipping late or cancelling because stock ran out · cancellation or return rate above the platform line · banned items, wrong category, someone else's photos or brand · slow chat and many 1-star reviews (lower visibility, not always points) · fake orders or fake reviews (brushing), which can lead to suspension.
 
 Typical ladder (same source): warning and lower visibility → no campaign or promotion access → shop suspended or closed. Check the real tier in Seller Center before you tell the owner what will happen.
+
+## TikTok Shop Thailand: AHR and Store Rating
+
+Status: in force (policy, not law). Source for Thailand: [BigSeller blog, 14 Oct 2026](https://www.bigseller.com/blog/articleDetails/tiktok-shop-thailand-shop-health-store-rating-aftersales-policy-guide-2026.5011.htm), a software vendor summarising TikTok's Policy Center, checked 2026-12-09 from research notes (แหล่งเดียว). The United States version uses the same 0–1,000 scale and 200 start but different penalties per tier ([PPC Land, 29 Jun 2026](https://ppc.land/tiktok-shop-blocks-new-listings-and-campaigns-when-seller-ahr-hits-150/), opened 2026-12-09), so never apply US tiers to a Thai shop. Read the Thai table in Seller Center before quoting it to the owner.
+
+**AHR (seen only by the seller).** New shops start at 200. Points come off for counterfeit goods (−50, up to closure), poor buyer communication (up to −50), replying to chats slower than 12 hours, and high seller-caused cancellation, late-shipment or return rates.
+
+| AHR reaches | What the shop loses (Thailand, per the vendor blog) | For how long |
+|---|---|---|
+| 150 | no new campaigns, affiliate or free-shipping programmes | 7 days |
+| 100 | no new or edited listings, and fewer live viewers | 14 days |
+| 50 | shop deactivated | 28 days |
+| 0 | shop closed for good | permanent |
+
+**Store Rating (0–5, buyers see it).** Combines the negative-review rate, seller-caused returns, cancellations, fast dispatch, after-sales handling time (AHT) and the 12-hour chat reply. AHT counts from July 2026; keep it under 15 hours. A return request the shop does not answer in time is approved by the system and counts against the shop.
+
+**"Change of mind" returns** (from 1 Oct 2026): only listings the shop tagged for it; these returns do not hurt the shop's metrics. Tag the items where a return costs little (cheap to resend, no hygiene issue) rather than leaving every listing exposed to "not as described" claims.
+
+Daily routine for a TikTok live shop (put it in `shop-daily-briefing.md` output):
+
+1. Read AHR and Store Rating in Seller Center; write both with the date. A drop of any size gets a cause before the next live.
+2. Answer every chat and every return request inside the clock: chats under 12 hours, after-sales under 15 hours. Name who covers chats during and after a live.
+3. Ship before the ship-by time; never cancel for no stock (`multi-shop-stock.md`).
+4. When AHR falls below the shop's starting score, pause new campaigns and fix the causes first; at 150 or below, tell the owner campaigns stay closed for 7 days, and at 100 or below that for 14 days the shop cannot add or edit listings and live reach drops (table above).
+5. A counterfeit or IP report costs the most points in one hit: follow [`brand-protection.md`](brand-protection.md) the same day.
+
+Shopee and Lazada: no 2026 point table was confirmed this round; the table at the top stays (รอยืนยัน).
 
 ## Steps when points or a notice arrive
 
@@ -58,6 +87,8 @@ A notice-and-takedown system lets a rights owner ask the platform to remove a li
 - [Shopee Seller Education: นโยบายคะแนนความประพฤติ (article 7052)](https://seller.shopee.co.th/edu/article/7052) · viewed 2026-11-29 (search result summary and seller policy menu only; body did not render)
 - [Shopee Seller Education search, keyword คะแนนโทษ](https://seller.shopee.co.th/edu/search?keyword=%E0%B8%84%E0%B8%B0%E0%B9%81%E0%B8%99%E0%B8%99%E0%B9%82%E0%B8%97%E0%B8%A9) · viewed 2026-11-29
 - [TikTok Shop Academy Thailand](https://seller-th.tiktok.com/university/home) · viewed 2026-11-29 (home page only)
+- [BigSeller: TikTok Shop Thailand shop health, store rating and after-sales guide 2026](https://www.bigseller.com/blog/articleDetails/tiktok-shop-thailand-shop-health-store-rating-aftersales-policy-guide-2026.5011.htm) · checked 2026-12-09 via research notes (vendor blog · แหล่งเดียว for the Thai tiers)
+- [PPC Land: TikTok Shop AHR at 150 (United States)](https://ppc.land/tiktok-shop-blocks-new-listings-and-campaigns-when-seller-ahr-hits-150/) · viewed 2026-12-09 (US market; used only for scale and start score)
 - [Flash Fulfillment: seller penalty points on Shopee and Lazada](https://www.flashfulfillment.co.th/en/knowledge-center/seller-penalty-points-rules-shopee-lazada-20260711) · viewed 2026-11-29 (third party)
 - [Tilleke & Gibbins: Beyond takedowns, online IP infringement in Thailand](https://www.tilleke.com/insights/beyond-takedowns-tackling-online-ip-infringement-in-thailand) · viewed 2026-11-29
 - [Tilleke & Gibbins: platforms, brand owners and government against online counterfeiting](https://www.tilleke.com/insights/e-commerce-platforms-team-up-with-brand-owners-and-government-to-fight-online-counterfeiting-in-thailand) · viewed 2026-11-29

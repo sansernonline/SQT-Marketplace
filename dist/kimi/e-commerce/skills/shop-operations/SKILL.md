@@ -16,7 +16,8 @@ description: Use when stock oversells, a day starts or the shop is penalized
 | When to reorder, and how much to order | [references/reorder-point.md](references/reorder-point.md) |
 | Stock that has stopped selling | [references/stuck-stock.md](references/stuck-stock.md) |
 | "What must I do today?" at the start of the shop day | [references/shop-daily-briefing.md](references/shop-daily-briefing.md) |
-| Penalty points · listing removed · shop limited or suspended · appeal · brand owner's IP notice | [references/account-health.md](references/account-health.md) |
+| Penalty points · TikTok Shop AHR or Store Rating dropped · listing removed · shop limited or suspended · appeal · brand owner's IP notice | [references/account-health.md](references/account-health.md) |
+| Another shop copies our photos, listing or brand · our goods reported as fake | [references/brand-protection.md](references/brand-protection.md) |
 
 Worked numbers for the parts: [references/worked-example.md](references/worked-example.md).
 

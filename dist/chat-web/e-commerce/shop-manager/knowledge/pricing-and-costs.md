@@ -14,6 +14,7 @@ Use when pricing after fees, comparing couriers or import unit cost
 | Comparing couriers on last month's parcels | [references/shipping-compare.md](references/shipping-compare.md) |
 | Goods from China, cost per unit after freight, duty and VAT | [references/import-landed-cost.md](references/import-landed-cost.md) |
 | Ads on Shopee, TikTok Shop or Lazada, break-even ROAS, when to stop an ad | [references/paid-ads-roas.md](references/paid-ads-roas.md) |
+| Platform fees went up · joining the GP-cut programme (1 Dec 2026 – 31 May 2027) · e-commerce registration | [references/fee-structures.md](references/fee-structures.md) |
 
 Fee rates by platform: [references/fee-structures.md](references/fee-structures.md). Script notes: [references/script-and-promotions.md](references/script-and-promotions.md).
 
@@ -50,7 +51,46 @@ Where to open (the platform's own pages):
 
 If you cannot open the page (login needed, blocked, or the page changed), tell the user so plainly and mark the rate `(รอยืนยัน · ภายนอก: <platform>)`. Do not fill the gap from a blog or from memory.
 
-Regulator note: the Trade Competition Commission of Thailand (สำนักงานคณะกรรมการการแข่งขันทางการค้า, กขค.) was reported in 2026 to have ordered large platforms to freeze rises in commission and fees for a set period while it reviews fee calculation. A freeze stops rises but sets no cap. The order's exact start and end dates were not confirmed on the regulator's site (รอยืนยัน · ภายนอก: กขค.). Check https://www.otcc.or.th before telling a seller that rates cannot change.
+Regulator note: the Trade Competition Commission of Thailand (สำนักงานคณะกรรมการการแข่งขันทางการค้า, กขค.) was reported in 2026 to have ordered large platforms to freeze rises in commission and fees for a set period while it reviews fee calculation. A freeze stops rises but sets no cap. News reports give 6 platforms frozen from 27 Aug 2026 to 27 Feb 2027 ([Nation Thailand](https://www.nationthailand.com/business/economy/40072839), news, checked 2026-12-09 via research notes · แหล่งเดียว). The regulator's own page was not opened (รอยืนยัน · ภายนอก: กขค.). Status: in force per news. Check https://www.otcc.or.th before telling a seller that rates cannot change.
+
+## 2026 changes and the GP-cut programme (1 Dec 2026 – 31 May 2027)
+
+General information from news reports, not the platforms' own fee pages. Use it to know what to look for in Seller Centre, never as the shop's rate. GP (Gross Profit fee) is the Thai market's name for the total of the percentage fees the platform keeps.
+
+**Rises earlier in 2026** (status: in force; source [The Standard Wealth, 9 Jun 2026](https://thestandard.co/e-commerce-selling-costs/), news, from research notes, page not reopened 2026-12-09 · แหล่งเดียว):
+
+| Platform | Change reported | From |
+|---|---|---|
+| Shopee ทั่วไป | maximum commission line 13.38% → 14.98% | 1 Jun 2026 |
+| Shopee Mall | maximum commission line 15.52% → 17.12% | 1 Jun 2026 |
+| Lazada | marketplace and programme fees up about 1–2 points | 1 May 2026 |
+| TikTok Shop ทั่วไป | maximum commission line raised to 9.63%, plus a growth-support fee up to 8.03% for every shop type | 6 May 2026 |
+| Shopee small shops | shops with sales up to ฿10,000 in 30 days get an extra 0.50–1.50% fee discount | (รอยืนยัน · start date) |
+
+These are single fee lines. The programme table below is the total GP range, so the two tables cannot be compared line by line.
+
+**GP-cut programme** (status: in force from 1 Dec 2026, a voluntary deal between the Ministry of Commerce and 3 platforms, not a law; source [PPTV, 2 Nov 2026](https://www.pptvhd36.com/news/Wealth/286360), news, opened 2026-12-09; ranges also in [Nation Thailand](https://www.nationthailand.com/business/economy/40072839)). Rates go back to the 1 Jan 2026 level for 6 months:
+
+| Platform | Total GP before | Total GP in the programme | Largest cut reported |
+|---|---|---|---|
+| Shopee | 8.03–19.26% | 8.03–13.91% | 33.30% |
+| TikTok Shop | 13.38–21.94% | 11.24–17.66% | 35.00% |
+| Lazada | 9.00–17.50% | 7.50–11.60% | 42.90% |
+
+Who qualifies (same source):
+
+- Sales on **that one platform** in a year: up to ฿1.8 million for a person (บุคคลธรรมดา), up to ฿3.5 million for a company (นิติบุคคล). Count each platform separately. VAT registration does not matter.
+- Thai seller with an e-commerce commercial registration (ทะเบียนพาณิชย์อิเล็กทรอนิกส์). A person registers at the local administrative office or district office (อปท. / สำนักงานเขต); a company at the Department of Business Development (DBD, กรมพัฒนาธุรกิจการค้า) or the provincial commerce office.
+- Electronics are excluded. Foreign sellers are excluded.
+- The platform sends an invitation from November 2026, then checks the registration with DBD in about 10 working days. Late applicants are considered after that, so the 6 months are not guaranteed in full. Hotline: Department of Internal Trade (กรมการค้าภายใน) 1569.
+
+Steps for the shop:
+
+1. Check this year's sales per platform in Seller Centre (Finance). Over the line on one platform does not block the others.
+2. If there is no e-commerce registration yet, register first (official page: https://www.dbd.go.th, opened page not confirmed this round · รอยืนยัน the exact service page and fee).
+3. Accept the platform's invitation in Seller Centre, then read the new rate on the fee page after DBD confirms.
+4. Re-run `price-calc.mjs` with the new rate and `rates_checked` set to that day. Write a second run for 1 Jun 2027, when the programme ends and rates go back up (the end-date rate: รอยืนยัน · ภายนอก: each platform).
+5. The ฿1.8 million line is also the direct-marketing licence line for a person; see `thai-business-docs` [`consumer-and-platform-law.md`](../../thai-business-docs/references/consumer-and-platform-law.md). The VAT line is a separate rule: `thai-tax`.
 
 ## Shopee
 
@@ -89,9 +129,9 @@ No platform commission. Costs are the payment channel (a card gateway charges a 
 
 ## Rate-check log (fill per shop)
 
-| Date | Platform | Category | Commission | Transaction | Other | Fixed | Checked by |
-|---|---|---|---|---|---|---|---|
-| | | | | | | | |
+| Date | Platform | Category | Commission | Transaction | Other | Fixed | GP-cut programme (Y/N) | Checked by |
+|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | |
 
 
 ## reference: import-landed-cost.md
@@ -260,10 +300,12 @@ Input file format, warnings and script path: [`script-and-promotions.md`](script
 ## Rules
 - Mall shops pay higher commission in most categories; never reuse a ทั่วไป price for a Mall shop.
 - A free-shipping or cashback programme adds a percentage fee; put it in `r`. Affiliate commission (TikTok Shop, Shopee, Lazada) is another percentage; add it to `r` for SKUs sold through creators.
+- GP-cut programme 1 Dec 2026 – 31 May 2027 (status: in force, a Ministry of Commerce deal with Shopee, TikTok Shop and Lazada; [PPTV](https://www.pptvhd36.com/news/Wealth/286360), checked 2026-12-09): before pricing, ask whether the shop is in it. If it qualifies but is not enrolled, say so first, because the cut can be worth more than any price change. Eligibility and steps: [`fee-structures.md`](fee-structures.md) section "2026 changes and the GP-cut programme". Price twice: with the programme rate now, and with the rate after 31 May 2027 (รอยืนยัน until the platform publishes it).
 - A promotion is a new price: re-run the formula (a 20% discount on a 20% margin is a loss). Before pricing it, state which SKUs, how deep, and the end date; if any is missing, ask the owner and never fill it in. Show profit per unit before and after, and offer non-price-cut options first. Details, and LINE/Facebook channel pricing, in the reference.
 
 ## Check before done
 - Every rate is from the seller's Seller Centre or marked `(รอยืนยัน)`
+- Until 31 May 2027: the result says whether the shop is in the GP-cut programme, and shows the price after the programme ends
 - The price was re-checked at the rounded price, and the campaign floor is above cost
 - Rates and the date checked are in the price sheet: `SKU · platform · category · commission % · transaction % · other % · fixed ฿ · shipping ฿ · cost ฿ · VAT (Y/N) · price ฿ · profit ฿ · margin % · campaign floor ฿ · rates checked on (date)`
 - The result says it is supporting information, not accounting or tax advice
@@ -500,6 +542,10 @@ No damage data yet → use the claim count from the courier's app, or leave that
 
 
 ## reference: sources.md
+
+# Sources · fee-structures and marketplace-fees-pricing
+
+Last checked 2026-12-09. GP-cut programme 1 Dec 2026 – 31 May 2027, rate ranges, eligibility (฿1.8M person · ฿3.5M company per platform), DBD check about 10 working days, hotline 1569 (status: in force): [PPTV, 2 Nov 2026](https://www.pptvhd36.com/news/Wealth/286360) (opened) · same ranges and the 6-platform fee freeze 27 Aug 2026 – 27 Feb 2027: [Nation Thailand](https://www.nationthailand.com/business/economy/40072839) (from research notes; freeze dates แหล่งเดียว) · 2026 single-line rises: [The Standard Wealth, 9 Jun 2026](https://thestandard.co/e-commerce-selling-costs/) (from research notes · แหล่งเดียว). Official pages tried 2026-12-09 and not usable: TikTok Shop fee article in `fee-structures.md` (page is an Ads FAQ, no rates) · Thai Post and Kaohoon government-PR copies (site error) · otcc.or.th and dbd.go.th not opened. All news figures stay below Seller Centre: the shop's own fee page wins.
 
 # Sources · import-landed-cost
 
