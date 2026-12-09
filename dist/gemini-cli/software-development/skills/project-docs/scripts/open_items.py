@@ -245,8 +245,8 @@ def self_test():
     for c, v in enumerate(("เวอร์ชัน", "แก้อะไร", "ผู้แก้")):
         h.cell(0, c).text = v
     h.cell(1, 1).text = "ปิดป้าย (รอยืนยัน) 5 ข้อ"                         # revision history
-    d.save(tmp / "X-SRS-v0.1-DRAFT.docx")
-    items = link(scan(tmp / "X-SRS-v0.1-DRAFT.docx"))
+    d.save(tmp / "x-srs-v0.1.docx")
+    items = link(scan(tmp / "x-srs-v0.1.docx"))
     got = sorted((it["ref"] or it["issue"].split()[0], it["kind"]) for it in items)
     want = sorted([("Q-01", "เจ้าของตัดสิน"), ("Q-03", "เจ้าของตัดสิน"), ("เวลาติดตั้ง", "วัดจริง")])
     assert got == want, got

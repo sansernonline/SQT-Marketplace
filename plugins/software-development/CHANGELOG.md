@@ -1,5 +1,10 @@
 # Changelog — software-development
 
+## 4.8.23 — 2026-12-09
+
+- ตัวอย่างชื่อไฟล์ใน document-design · slide-deck (2 หน้า) · `superuser/references/code-extensions.md` เลิกใส่ `-draft` ตามกฎชื่อเอกสารใหม่ของ superuser 4.17.31
+- eval `document-design-markdown-report-docx-behaviour` ข้อ 4 ให้ผ่านเมื่อชื่อมีเลขรุ่นแต่ไม่มีคำบอกสถานะ (เดิมยังขอ `v1.0-DRAFT`) · ชื่อไฟล์ทดสอบใน `project-docs/scripts/open_items.py` ตามรูปใหม่
+
 ## 4.8.22 — 2026-12-09
 
 - cicd-and-release: หน้าใหม่ `references/windows-code-signing.md` เรื่องเซ็นแอป Windows ด้วยใบรับรอง self-signed ก่อน แล้วค่อยย้ายไปใบรับรองจาก CA (ผู้ใช้เห็นอะไรในแต่ละแบบ · ทำใบรับรองครั้งเดียว · เซ็นในขั้น build พร้อม timestamp · ติดตั้ง trust ในเครื่องบริษัท · ทำไม Azure Artifact Signing ยังใช้กับบริษัทไทยไม่ได้)

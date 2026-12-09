@@ -23,7 +23,7 @@ The model is the Independent Study (IS) presentation deck "Few-shot Key Informat
    ```
 3. **Convert:**
    ```bash
-   python scripts/pptx_to_html.py docs/<prj>-deck-v0.1-draft.pptx -o docs/<prj>-deck-v0.1-draft.html --title "<deck title>" --accent <project main colour, none → 2A78D6>
+   python scripts/pptx_to_html.py docs/<prj>-deck-v0.1.pptx -o docs/<prj>-deck-v0.1.html --title "<deck title>" --accent <project main colour, none → 2A78D6>
    ```
    `--accent` = colour of the progress bar and buttons (omitted = the theme's accent1) · images are embedded for you · a line `⚠ not fully converted` must be fixed in the .pptx (step 4)
 4. **Check:** `python scripts/check_html_deck.py docs/<file>.html --out _to_delete/deck-check --pptx docs/<file>.pptx` → fix until **0 problems**, then **open every `sheet-*.png` and look at each sheet**

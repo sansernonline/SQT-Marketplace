@@ -20,7 +20,7 @@ const run = (id, extra = {}) => ({ ts: "2026-11-28T23:38:00+07:00", session: "0a
 
 test("บรรทัด 1 ครบทุกช่อง เวลารีเซ็ตเป็นเวลาไทย มีชื่อวันเมื่อรีเซ็ตคนละวัน", () => {
   const out = plain(render(input, { now, branch: { name: "main", dirty: true } }));
-  assert.equal(out, "Opus 5.5 (high) · /Quanton :main* · context 34% (69k/200k)\n5h 7% (reset Sun. 03:50) · week 96% (reset Sun. 03:00)", "โควตาอยู่บรรทัด 2 ไม่ให้บรรทัดเดียวยาวจนถูกตัด");
+  assert.equal(out, "Opus 5.5 (high) · /Quanton :main* · context 34% (69k/200k)\n5h 7% (reset 03:50) · week 96% (reset Sun. 03:00)", "โควตาอยู่บรรทัด 2 · 5h บอกแค่เวลาแม้ข้ามวัน ส่วน week บอกวัน");
   const sameDay = { rate_limits: { five_hour: { used_percentage: 7, resets_at: sec("2026-11-28T16:55:00Z") } } };
   assert.equal(plain(render(sameDay, { now })), "5h 7% (reset 23:55)", "รีเซ็ตวันเดียวกันแสดงแค่เวลา");
 });
@@ -130,14 +130,14 @@ const reply = (id, minutesAgo, usage) => JSON.stringify({ type: "assistant", tim
 
 test("token: % ≥ 10 แสดง ใช้แล้ว/ทั้งหมด · % < 10 แสดงแค่ ใช้แล้ว · ยังอ่านไม่ครบไม่แสดง", () => {
   const out = plain(render(input, { now, tokens: { five_hour: 1200000, seven_day: 95000000 } }));
-  assert.match(out, /5h 7% \(1\.2M, reset Sun\. 03:50\) · week 96% \(95M\/99M, reset Sun\. 03:00\)$/);
-  assert.match(plain(render(input, { now, tokens: { five_hour: null, seven_day: null } })), /5h 7% \(reset Sun\. 03:50\)/);
+  assert.match(out, /5h 7% \(1\.2M, reset 03:50\) · week 96% \(95M\/99M, reset Sun\. 03:00\)$/);
+  assert.match(plain(render(input, { now, tokens: { five_hour: null, seven_day: null } })), /5h 7% \(reset 03:50\)/);
 });
 
 test("token: % < 30 ใช้ยอดทั้งหมดที่จำไว้ · % ถึงเกณฑ์ใช้ผลหารสด", () => {
   const saved = { five_hour: { total: 17500000, pct: 40, reset: sec("2026-11-28T15:50:00Z") }, seven_day: { total: 1, pct: 50, reset: sec("2026-11-21T20:00:00Z") } };
   const out = plain(render(input, { now, tokens: { five_hour: 1400000, seven_day: 95000000 }, savedTotals: saved }));
-  assert.match(out, /5h 7% \(1\.4M\/17\.5M, reset Sun\. 03:50\) · week 96% \(95M\/99M, reset/, "week 96% ใช้ค่าสด ไม่ใช่ค่าที่จำ");
+  assert.match(out, /5h 7% \(1\.4M\/17\.5M, reset 03:50\) · week 96% \(95M\/99M, reset/, "week 96% ใช้ค่าสด ไม่ใช่ค่าที่จำ");
   assert.deepEqual(liveTotals(input, { five_hour: 1400000, seven_day: 96000000 }), { seven_day: { total: 100000000, pct: 96, reset: sec("2026-11-28T20:00:00Z") } }, "5h 7% ยังไม่หาร");
   assert.deepEqual(liveTotals({}, { five_hour: 1 }), {});
 });
@@ -219,7 +219,7 @@ test("จำยอดทั้งหมด: เวลาในอนาคตถ
 test("5h หายเมื่อแชตนั่งรอข้ามเวลารีเซ็ต: ใช้ค่าที่แชตอื่นจด · ไม่มีใครจดแสดง new window (เจอ 2026-12-09)", () => {
   const idle = { ...input, rate_limits: { seven_day: input.rate_limits.seven_day } };
   const other = { five_hour: { used: 18, reset: "2026-11-28T20:50:00.000Z" }, week: { used: 96, reset: "2026-11-28T20:00:00.000Z" } };
-  assert.match(plain(render(idle, { now, quota: other })), /\n5h 18% \(reset Sun\. 03:50\) · week 96%/);
+  assert.match(plain(render(idle, { now, quota: other })), /\n5h 18% \(reset 03:50\) · week 96%/);
   const saved = { five_hour: { total: 15000000, pct: 40 } };
   assert.match(plain(render(idle, { now, savedTotals: saved })), /\n5h — \(new window\) · week 96%/);
   assert.match(plain(render(idle, { now })), /\nweek 96%/, "ไม่เคยเห็นหน้าต่าง 5 ชม. (แผนที่ไม่มีลิมิตนี้) ไม่แสดง 5h");

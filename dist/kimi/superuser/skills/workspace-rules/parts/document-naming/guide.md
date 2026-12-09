@@ -46,16 +46,16 @@
 ## 2 · File name format
 
 ```
-<project>-<type>[-<topic>]-v<M>.<m>[-draft|-review][-YYYY-MM-DD].<ext>
+<project>-<type>[-<topic>]-v<M>.<m>[-YYYY-MM-DD].<ext>
 ```
 
-Everything is lowercase, only `[a-z0-9-.]`. The status word appears only on `v0.x`, the drafts before the first approval (section 4). From `v1.0` on, a name never carries `-draft` or `-review` (owner 2026-12-07: "ถ้า v1 ขึ้นไปไม่ให้มี draft").
+Everything is lowercase, only `[a-z0-9-.]`. **No status word** (`-draft` · `-review` · `-approved`) in any name: the number already says it, `v0.x` is a draft and `v1.0` on is finished (section 3). No approval step is needed to reach `v1.0` (owner 2026-12-09: "เปลี่ยนจาก draft เป็นชื่อเฉยๆ ไม่ต้องมี approve").
 
 | Document type | Format | Example |
 |---|---|---|
-| Approved file | `<project>-<type>-v<M>.<m>.<ext>` with `M` 1 or more, no status word | `acme-quote-v1.0.docx` · `acme-quote-v1.1.docx` |
-| Draft or in review (before the first approval) | `v0.x` plus `-draft` or `-review` | `blip-test-cases-v0.3-draft.docx` |
-| Several topics | Add the topic after the type | `acme-report-sales-v0.3-draft.docx` |
+| Finished file | `<project>-<type>-v<M>.<m>.<ext>` with `M` 1 or more | `acme-quote-v1.0.docx` · `acme-quote-v1.1.docx` |
+| Draft, still being written or commented on | `v0.x` | `blip-test-cases-v0.3.docx` |
+| Several topics | Add the topic after the type | `acme-report-sales-v0.3.docx` |
 | Version actually sent to the client | Add the date at the very end, in International Organization for Standardization (ISO) 8601 format | `acme-quote-v2.0-2026-09-25.docx` |
 | Markdown document | `<type>-<topic>.md`, lowercase, hyphens | `docs/guide-onboarding.md` |
 | Meeting notes (exception: date first) | `YYYY-MM-DD-<topic>.md` | `docs/meetings/2026-09-25-kickoff.md` |
@@ -66,7 +66,7 @@ Everything is lowercase, only `[a-z0-9-.]`. The status word appears only on `v0.
 - **The date is always ISO `YYYY-MM-DD`** and goes at the very end, so sorting by name also sorts by time. The one exception: meeting notes put the date first, because the `docs/meetings/` folder holds only meeting notes, so it sorts by date at once.
 - File names are in English even when the content is Thai. This avoids trouble when attaching to email and zipping across systems.
 - Never put a person's name in a file name. `-somchai-edit` is a sign that people are not working from one source.
-- Never name a file `final` · `final2` · `final_ล่าสุด` · `แก้แล้ว`: nobody can tell which is newer, or what was edited from which version. Use the version, status and revision history instead.
+- Never name a file `final` · `final2` · `final_ล่าสุด` · `แก้แล้ว`: nobody can tell which is newer, or what was edited from which version. Use the version and the revision history instead.
 
 **Upper or lower case** (researched 2026-12-06, sources at the end of this file). Every source agrees on the rule above case: no spaces, no special characters, one scheme for the whole set. For case itself:
 
@@ -75,45 +75,45 @@ Everything is lowercase, only `[a-z0-9-.]`. The status word appears only on `v0.
 | Folders | lowercase, hyphens | `docs/figures/src/` · `docs/meetings/` | Google and Microsoft put file and folder names in lowercase. Linux treats `Docs` and `docs` as two folders while Windows and macOS treat them as one, so mixed case breaks links when the files move |
 | Working files: markdown · images · scripts | lowercase, hyphens | `guide-onboarding.md` · `srs-cover.png` | Same reason · the NARA file-naming post also starts from lowercase |
 | Files a tool looks for by name | the exact name the tool expects, usually all capitals | `README.md` · `CHANGELOG.md` · `CONTRIBUTING.md` · `SECURITY.md` · `LICENSE` · `AGENTS.md` · `CLAUDE.md` · `.github/ISSUE_TEMPLATE/` · a skill's `SKILL.md` · team files (`CONTEXT.md` · `BUILD-PLAN.md`) · a docs site's `index.md` (lowercase); the full list `doc-name-check.mjs` accepts is `MD_KNOWN` at its top | GitHub finds these by their exact names, and capitals sort them first so people find them (Keep a Changelog) |
-| Exported deliverables | lowercase, hyphens, same as working files | `acme-report-sales-v0.3-draft.docx` | The St Andrews digital standards and the Purdue College of Liberal Arts (CLA) file-naming guide both say all lowercase separated by hyphens (opened 2026-12-07). The owner asked on 2026-12-07 "why is the case still not the same everywhere", so the earlier capitals house rule is dropped. ISO 19650 examples write codes in capitals, but the summaries opened state no case rule |
+| Exported deliverables | lowercase, hyphens, same as working files | `acme-report-sales-v0.3.docx` | The St Andrews digital standards and the Purdue College of Liberal Arts (CLA) file-naming guide both say all lowercase separated by hyphens (opened 2026-12-07). The owner asked on 2026-12-07 "why is the case still not the same everywhere", so the earlier capitals house rule is dropped. ISO 19650 examples write codes in capitals, but the summaries opened state no case rule |
 
 - Never keep two names that differ only by case (`Report.md` and `report.md`): Windows and macOS see one file, while git on Linux sees two. To change only the case, rename through a temporary name (`git mv Report.md tmp.md` then `git mv tmp.md report.md`); `doc-name-check.mjs --plan <file> --apply` already does this.
 - The project's root folder name belongs to the owner and is left as it is; the code folder inside it follows `workspace-setup` (lowercase, hyphens).
 
-**Check with the script:** `node <this skill's folder>/scripts/doc-name-check.mjs docs/*` → it lists wrong names with a proposed name. To rename many files, add `--plan _to_delete/renames.json` to get a plan without touching files, check or edit the plan, then run `--plan _to_delete/renames.json --apply`. The script does not rename approved files (an old name with the word `APPROVED`, or a new one with any version from `v1.0` on, such as `v1.0` or `v1.3`), does not overwrite existing files, and does not put received files (`ref/`) in the plan.
+**Check with the script:** `node <this skill's folder>/scripts/doc-name-check.mjs docs/*` → it lists wrong names with a proposed name. To rename many files, add `--plan _to_delete/renames.json` to get a plan without touching files, check or edit the plan, then run `--plan _to_delete/renames.json --apply`. The script drops an old status word from a `v0.x` draft, but does not rename finished files (an old name with the word `APPROVED`, or any version from `v1.0` on, such as `v1.0` or `v1.3-draft`, because they have been sent), does not overwrite existing files, and does not put received files (`ref/`) in the plan.
 
 ---
 
 ## 3 · Versions
 
-Drafts before the first approval take `0.x`, as in the SharePoint major/minor model (Microsoft Support, "How versioning works in lists and libraries", opened 2026-12-07). From `1.0` on, every number is an approved issue, so the owner can tell approval from the number alone (owner 2026-12-07).
+Drafts take `0.x`, as in the SharePoint major/minor model (Microsoft Support, "How versioning works in lists and libraries", opened 2026-12-07). From `1.0` on, every number is a finished issue, so anyone can tell a draft from a finished file by the number alone. The author, or the owner, decides when a document is finished; there is no separate approval step (owner 2026-12-09).
 
 | Version | Means | Example |
 |---|---|---|
-| `v0.1` `v0.2` … | Drafts before the first approval | `blip-test-cases-v0.2-draft.docx` |
-| `v1.0` | First approved version | `acme-quote-v1.0.docx` |
-| `v1.1` `v1.2` … | Approved small revisions (wording · typo · a detail that does not change what was agreed) | `acme-quote-v1.1.docx` |
-| `v2.0` | Approved large revision (scope · price · dates · terms, anything the reader must agree to again) | `acme-quote-v2.0.docx` |
+| `v0.1` `v0.2` … | Drafts, still being written or commented on | `blip-test-cases-v0.2.docx` |
+| `v1.0` | First finished version | `acme-quote-v1.0.docx` |
+| `v1.1` `v1.2` … | Small revisions (wording · typo · a detail that does not change what was agreed) | `acme-quote-v1.1.docx` |
+| `v2.0` | Large revision (scope · price · dates · terms, anything the reader must check again) | `acme-quote-v2.0.docx` |
 
-- Every version from `v1.0` on is approved. Only `v0.x` is not approved yet.
-- A revision gets its new number only when it is approved. While it is being written or reviewed, it lives in the working file (the source the document is rendered from, or a shared document with its own history), which has no version in its name (last bullet below). Reviewers comment on that working file; export a numbered file once the revision is approved.
+- Every version from `v1.0` on is finished. Only `v0.x` is still a draft.
+- A revision gets its new number when it is finished. While it is being written or commented on, it lives in the working file (the source the document is rendered from, or a shared document with its own history), which has no version in its name (last bullet below). Readers comment on that working file; export a numbered file once the revision is done.
+- A client who signs or accepts a document does so in the document (signature block · revision history row "ฉบับเซ็นรับ"), never in the file name.
 - **Version numbers only move forward.** Never go back to an old number.
 - Typo fixes, layout and content edits are still logged in the revision history.
 - A file that a system keeps history for has no version number in its name. To refer to a version, use a tag, commit, or version history.
 
 ---
 
-## 4 · Status is shown by the version
+## 4 · Status is shown by the version, never by a word
 
-| Version | Status word in the name | Who may edit |
+| Version | Status | Who may edit the exported file |
 |---|---|---|
-| `v0.x` | `-draft` while being written | The author |
-| `v0.x` | `-review` when sent for comments | The author, following the comments received |
-| `v<M>.<m>` with `M` 1 or more | **None.** A version from `v1.0` on already means approved | **No edits.** Revise the working file, then export `v<M>.<m+1>` (small) or `v<M+1>.0` (large) once the change is approved |
+| `v0.x` | Draft, being written or sent for comments | The author, who exports the next `v0.x` after changes |
+| `v<M>.<m>` with `M` 1 or more | Finished | **No one.** Revise the working file, then export `v<M>.<m+1>` (small) or `v<M+1>.0` (large) |
 
-> **Once approved, never edit the exported file**, even for a typo. Fix the working file and issue the next number when the fix is approved.
-> If you can, the version the client holds and the one we hold will differ, even though the file names match letter for letter.
-> Names like `v1.0-draft` or `v1.3-draft` are wrong: a number from `v1.0` on says approved while the word says draft. Names from before this rule, such as `BLIP-TEST-cases-v1.3-DRAFT.docx` or `acme-quote-v1.2-APPROVED.docx`, were already sent: keep them as they are and use the right form from the next issue. The script flags them but never puts them in a rename plan.
+> **Once a numbered file is sent, never edit it**, even for a typo. Fix the working file and export the next number.
+> If you do, the version the client holds and the one we hold will differ, even though the file names match letter for letter.
+> Names from before 2026-12-09 carry a status word, such as `acme-quote-v0.3-draft.docx`, `BLIP-TEST-cases-v1.3-DRAFT.docx` or `acme-quote-v1.2-APPROVED.docx`. A `v0.x` draft may drop the word; a file from `v1.0` on was already sent, so keep it as it is and use the plain form from the next issue. The script flags both, and its rename plan skips the second kind.
 
 ---
 
@@ -145,7 +145,7 @@ Every exported document must have this table on its first page, or on page 2 rig
 | Files mid-conversion | `_to_delete/` (see `superuser:workspace-rules`) |
 | Figures and images a document uses | `docs/figures/<document>-<what>.png`, lowercase English with hyphens (`srs-cover.png` · `srs-flow-login.png`), so a name says which document it belongs to and what it shows. The HTML or script that rebuilds a figure lives in `docs/figures/src/`, with how to run it at the top of each file. `doc-name-check.mjs` checks exported documents only and prints `skip` for images, so check figure names against this row yourself |
 | Folder index | `docs/README.md` holds a table of each file and what it is, with what to read first (DockXI `docs/README.md`, 2026-12-06) |
-| Sending by chat or email | Always send a file with the version in the name, and `-draft` or `-review` when it is not approved. Never send `เอกสาร.docx` |
+| Sending by chat or email | Always send a file with the version in the name; a `v0.x` number tells the reader it is still a draft. Never send `เอกสาร.docx` |
 
 ---
 

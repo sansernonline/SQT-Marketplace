@@ -159,7 +159,8 @@ export function render(input, { now = Date.now(), workers = [], branch = null, t
     const notes = [];
     const spent = tokens?.[key], total = pickTotal(fresh[key], isPlainObject(savedTotals?.[key]) ? savedTotals[key] : null);
     if (spent != null) notes.push(total ? `${fmtK(spent)}/${fmtK(total)}` : fmtK(spent));
-    if (w.resets_at && w.resets_at * 1000 > now) notes.push(`reset ${resetLabel(w.resets_at, now)}`);
+    // 5h รีเซ็ตภายใน 5 ชม. เสมอ จึงบอกแค่เวลา แม้ข้ามเที่ยงคืน (ผู้ใช้ขอ 2026-12-09) · week ยังบอกวัน
+    if (w.resets_at && w.resets_at * 1000 > now) notes.push(`reset ${key === "five_hour" ? hhmm(w.resets_at) : resetLabel(w.resets_at, now)}`);
     usage.push(tint(used, `${label} ${Math.round(used)}%${notes.length ? ` (${notes.join(", ")})` : ""}`));
   }
   const lines = [parts.join(" · "), usage.join(" · ")];
