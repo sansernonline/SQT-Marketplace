@@ -455,6 +455,7 @@
     "evals/cicd-and-release-jenkins-pipeline-trigger/case.yaml": "เคส eval: ขอ Jenkinsfile ที่ build image แล้ว deploy ด้วย Helm ต้องทำให้ jenkins-pipeline ถูกเปิด",
     "evals/cicd-and-release-jenkins-pipeline-behaviour/case.yaml": "เคส eval: Jenkinsfile ต้องไม่ใส่ค่าลับใน Groovy string · tag ด้วย commit SHA · production มีคนอนุมัติ",
     "evals/cicd-and-release-jenkins-pipeline-regression/case.yaml": "เคส eval: กันอาการรอบแดง อนุมัติ production ไม่จำกัดผู้อนุมัติและ image ไม่ใช่ตัวเดียวกับ staging",
+    "evals/cicd-and-release-windows-signing-behaviour/case.yaml": "เคส eval: เซ็นแอป Windows ด้วย self-signed ต้องครอบชื่อบริษัทที่มีจุลภาคด้วยเครื่องหมายคำพูด · ใส่ timestamp · รหัสและ .pfx อยู่นอก git",
     "evals/async-messaging-kafka-streaming-trigger/case.yaml": "เคส eval: ขอออกแบบ event ระหว่าง service ผ่าน Kafka ต้องทำให้ kafka-streaming ถูกเปิด",
     "evals/async-messaging-kafka-streaming-behaviour/case.yaml": "เคส eval: ออกแบบ topic ของคลินิก ต้องมี acks=all · outbox · commit หลังทำเสร็จ · event ไม่มีข้อมูลส่วนบุคคล",
     "evals/async-messaging-kafka-streaming-regression/case.yaml": "เคส eval: กันอาการรอบแดง ข้อความเสียทำ consumer ล้ม และ retry ค้างจนเกิน max.poll.interval.ms",

@@ -1,5 +1,11 @@
 # Changelog — software-development
 
+## 4.8.22 — 2026-12-09
+
+- cicd-and-release: หน้าใหม่ `references/windows-code-signing.md` เรื่องเซ็นแอป Windows ด้วยใบรับรอง self-signed ก่อน แล้วค่อยย้ายไปใบรับรองจาก CA (ผู้ใช้เห็นอะไรในแต่ละแบบ · ทำใบรับรองครั้งเดียว · เซ็นในขั้น build พร้อม timestamp · ติดตั้ง trust ในเครื่องบริษัท · ทำไม Azure Artifact Signing ยังใช้กับบริษัทไทยไม่ได้)
+- cicd-and-release: สคริปต์ `scripts/new-code-signing-cert.ps1` สร้างใบรับรองให้ชื่อที่มีจุลภาคอย่าง `Co., Ltd.` ถูกต้อง แล้วเอากุญแจออกจาก store ให้เหลือแค่ `.pfx` · `scripts/sign-windows.ps1` เซ็น exe dll msi ps1 (msix ผ่าน signtool) ใส่ timestamp แล้วพิมพ์ชื่อผู้เซ็นให้ตรวจ
+- cicd-and-release: description เพิ่ม "Windows code signing" · ข้อตรวจก่อนเสร็จเพิ่ม 1 ข้อ · eval ใหม่ `cicd-and-release-windows-signing-behaviour` (ยังไม่ได้รัน)
+
 ## 4.8.21 — 2026-12-08
 
 - ui-craft `web-looks.md`: ตารางระดับ clean → แนวหน้าเว็บที่เข้ากัน (ระดับ 1 ใช้ quiet utility · soft SaaS ลดเงา · bento) และแนว (c) ในงานระดับ 1 กล้าที่โครง ไม่ใช่ที่ของตกแต่ง

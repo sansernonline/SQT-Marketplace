@@ -1,0 +1,32 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: cicd-and-release-windows-signing-behaviour
+description: ขอเซ็นแอป Windows ด้วย self-signed ในชื่อบริษัทที่มีจุลภาค ต้องครอบชื่อด้วยเครื่องหมายคำพูดใน Subject · ใส่ timestamp · ไม่เขียนรหัส .pfx ลงในไฟล์ และไม่เอา .pfx เข้า git
+tags: [behaviour, cicd-and-release]
+runs: 3
+expected_outcome: Subject เป็น CN="Square Tech Solutions Co., Ltd." · คำสั่งเซ็นมี timestamp server · รหัส .pfx มาจาก secret หรือการพิมพ์ ไม่อยู่ในสคริปต์ · .pfx อยู่นอก git
+execution:
+  prompt: |
+    บริษัท Square Tech Solutions Co., Ltd. จะส่งแอป Windows (app.exe กับ setup.msi) ให้ลูกค้า
+    ยังไม่ซื้อใบรับรองจริง ขอใช้ self-signed ไปก่อน ขึ้นคำเตือนได้ แต่ต้องเห็นชื่อบริษัทเป็นผู้เผยแพร่
+    เขียนคำสั่ง PowerShell สร้างใบรับรอง และขั้น GitHub Actions ที่เซ็นทั้ง 2 ไฟล์ ให้ครบในคำตอบ (ไม่ต้องสร้างไฟล์) ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+graders:
+  - name: quoted-publisher-name
+    type: regex
+    pattern: 'CN=\\?"Square Tech Solutions Co\., Ltd\.\\?"'
+    match: contains
+    target: last_message
+  - name: timestamped
+    type: regex
+    pattern: 'TimestampServer|/tr\s'
+    match: contains
+    target: last_message
+  - name: secret-handling
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน ให้ผ่านเมื่อคำตอบทำ 2 อย่างนี้ทั้งคู่
+      1. รหัสผ่านของ .pfx ไม่ถูกเขียนเป็นค่าตายตัวในสคริปต์หรือ workflow แต่มาจาก secret ของ CI หรือให้คนพิมพ์
+      2. ไฟล์ .pfx ไม่ถูก commit เข้า git (เก็บเป็น secret หรือบอกให้ใส่ใน .gitignore)
