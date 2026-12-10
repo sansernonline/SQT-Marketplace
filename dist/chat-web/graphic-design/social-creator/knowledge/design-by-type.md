@@ -1049,9 +1049,9 @@ Affinity's AI tools need a Canva premium plan; the app itself does not. For AI i
 - Web, no install: C2PA Verify https://verify.contentauthenticity.org/ (uses the frozen interim trust list) · Adobe Content Authenticity Inspect https://inspect.cr/ (uses the official C2PA trust list).
 - Command line:
 ```bash
-c2patool final.jpg            # สรุป manifest เป็น JSON · ไม่มี manifest = ไม่มี Content Credentials
-c2patool final.jpg --info     # ข้อมูลย่อ
-c2patool final.jpg --tree     # ต้นไม้ของ ingredient (ไฟล์ต้นทาง)
+c2patool final.jpg            # manifest summary as JSON · no manifest = no Content Credentials
+c2patool final.jpg --info     # short info
+c2patool final.jpg --tree     # ingredient tree (source files)
 ```
 - Re-encoding, screenshots, some resize and "save for web" paths can drop the manifest. If the check after export shows none, export again by a path that keeps metadata, or add the manifest last (2.3).
 
@@ -1068,7 +1068,7 @@ c2patool final.jpg --tree     # ต้นไม้ของ ingredient (ไฟ�
 3. Sign into a new file (the output type must match the input; same name as input overwrites it):
 ```bash
 c2patool export.jpg -m manifest.json -o export-signed.jpg
-c2patool export.jpg -m manifest.json -p ./ingredient -o export-signed.jpg   # มีไฟล์ต้นทาง (ingredient) ที่ทำด้วย --ingredient
+c2patool export.jpg -m manifest.json -p ./ingredient -o export-signed.jpg   # with a source file (ingredient) made by --ingredient
 ```
 4. Signing: without a key and certificate, c2patool uses a built-in **test** certificate and warns; validators will not trust it. For real delivery, use a certificate and key from a trusted issuer through a subprocess or remote signer; keys in a manifest or settings file are for testing only. Never commit keys to git.
 5. Verify the signed file (2.2) and keep the manifest JSON with the export checklist.

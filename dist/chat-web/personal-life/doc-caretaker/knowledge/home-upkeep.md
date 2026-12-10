@@ -141,15 +141,15 @@ Electrical, gas and structural findings go to a licensed technician, not a guess
 
 ## 3 · Transfer-day costs at the land office
 
-From the Department of Lands fee page (dol.go.th, page updated 2025-11-03; opened 2026-12-10). Who pays which item is set by the sale contract, not by law; agree it in writing first.
+From the Department of Lands fee page (dol.go.th, page updated 2025-11-03; opened 2026-12-10). Who pays which item is set by the sale contract, not by law; agree it in writing first. This is the one copy of the land-office table; loan-side costs (loan stamp duty, appraisal, MRTA) and a worked example are in `trading-finance` `budget-and-debt` `references/home-buying.md`, if installed.
 
 | Item | Normal rate | Usually paid by |
 |---|---|---|
 | Transfer fee (ค่าธรรมเนียมการโอน) | 2% of the official appraised value (ราคาประเมินทุนทรัพย์) | per contract, often split |
 | Mortgage registration (ค่าจดจำนอง), with a loan | 1% of the loan, capped at 200,000 baht | buyer |
-| Specific business tax (ภาษีธุรกิจเฉพาะ) | 3.3% incl. local tax, on the appraised value or sale price, whichever is higher; not due if the seller held it over 5 years, or lived in it with a name in the house registration for 1 year, among other exemptions | seller |
+| Specific business tax (ภาษีธุรกิจเฉพาะ) | 3.3% incl. local tax, on the appraised value or sale price, whichever is higher; not due if the seller held it over 5 years, or lived in it with a name in the house registration for 1 year, among other exemptions (Royal Decree No. 342 B.E. 2541 s.4(6)(ค), rd.go.th/2818.html, opened 2026-12-07) | seller |
 | Stamp duty (อากรแสตมป์) | 0.5% (1 baht per 200 baht), only when specific business tax is not due | seller |
-| Withholding income tax (ภาษีเงินได้หัก ณ ที่จ่าย) | Computed from the appraised value, an expense deduction and years held; the land office calculates it | seller |
+| Withholding income tax (ภาษีเงินได้หัก ณ ที่จ่าย) | Computed from the appraised value, an expense deduction and years held; the land office calculates it; estimate with https://eqlands.dol.go.th/rcal/note | seller |
 
 **Reduction in force (checked 2026-12-10):** the transfer fee and the mortgage fee are each cut to 0.01% from 1 July 2569 to 30 June 2570, for a Thai individual buying a house, townhouse, shophouse, land with such a building, or a condo unit, when the sale price and appraised value are not over 7 million baht and the mortgage, registered in the same transaction, is not over 7 million baht. Taxes and stamp duty stay at the normal rates (Ministry of Interior notice dated 30 June 2569, per DOL pages). After 30 June 2570 check again.
 
@@ -404,7 +404,7 @@ If vehicles are mentioned, add their tax, พระราชบัญญัต�
 
 Use when the user owns a house or condo, or is about to buy one, and asks about the yearly tax bill, insurance, common fees or the steps at the land office.
 
-General information, not legal, tax or insurance advice. On 2026-11-29 no official page with the tax rates, exemption amounts, payment month or transfer fees could be read: the กรมส่งเสริมการปกครองท้องถิ่น (Department of Local Administration, DLA) site opened only its landing page. Every number below is therefore `(รอยืนยัน)`, and none is given as a figure. Look each one up live on the official page, or ask the local office, before telling the user.
+General information, not legal, tax or insurance advice. On 2026-11-29 no official page with the tax rates, exemption amounts or payment month could be read: the กรมส่งเสริมการปกครองท้องถิ่น (Department of Local Administration, DLA) site opened only its landing page. Every tax number below is therefore `(รอยืนยัน)`, and none is given as a figure. Transfer fees were read later from the Department of Lands fee page (opened 2026-12-10) and are in [`buy-home.md`](buy-home.md) section 3. Look each one up live on the official page, or ask the local office, before telling the user.
 
 ## 1 · Land and building tax (ภาษีที่ดินและสิ่งปลูกสร้าง)
 
@@ -450,7 +450,7 @@ Pre-approval, inspection before transfer and the fee rates checked on dol.go.th:
 | 1. Booking contract and deposit | Buyer and seller | Read who pays which fee before signing |
 | 2. Loan approval, if any | Bank | The bank brings its own mortgage papers on the day |
 | 3. Common-fee clearance letter (condo or village) | Seller, juristic office | (รอยืนยัน) |
-| 4. Transfer at the land office where the property is | Buyer, seller, bank | Fees and taxes are paid that day: transfer fee, mortgage fee, stamp duty or specific business tax, withholding tax (รอยืนยัน · agent: open the Department of Lands fee page for the current rates and any reduction) |
+| 4. Transfer at the land office where the property is | Buyer, seller, bank | Fees and taxes are paid that day: transfer fee, mortgage fee, stamp duty or specific business tax, withholding tax rates, the current reduction and who usually pays: [`buy-home.md`](buy-home.md) section 3 (Department of Lands fee page, opened 2026-12-10) |
 | 5. Title deed with the new owner's name | Buyer | Keep the original in the document folder (`family-legal/references/important-docs.md`) |
 | 6. Move house registration, utilities, the notify list | Buyer | `references/moving-house.md`, `references/notify-list.md` |
 | 7. Tell the local office the new owner and use | Buyer | So the next land and building tax letter is right (รอยืนยัน) |

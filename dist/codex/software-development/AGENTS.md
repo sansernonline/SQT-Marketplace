@@ -2,7 +2,7 @@
 
 > สร้างอัตโนมัติจาก plugins/software-development/ โดย scripts/build/build-targets.mjs (v4.11.0) · ห้ามแก้ไฟล์นี้โดยตรง
 
-Simulates a complete software development company — 38 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 95 skills and 29 slash commands for the whole SDLC.
+Simulates a complete software development company — 37 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 49 skills and 1 slash command for the whole SDLC.
 
 ชุดนี้มี skill 62 ตัว · บทบาท 41 บทบาท · คำสั่งสำเร็จรูป 1 คำสั่ง
 

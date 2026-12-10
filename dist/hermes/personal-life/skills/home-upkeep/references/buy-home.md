@@ -28,15 +28,15 @@ Electrical, gas and structural findings go to a licensed technician, not a guess
 
 ## 3 · Transfer-day costs at the land office
 
-From the Department of Lands fee page (dol.go.th, page updated 2025-11-03; opened 2026-12-10). Who pays which item is set by the sale contract, not by law; agree it in writing first.
+From the Department of Lands fee page (dol.go.th, page updated 2025-11-03; opened 2026-12-10). Who pays which item is set by the sale contract, not by law; agree it in writing first. This is the one copy of the land-office table; loan-side costs (loan stamp duty, appraisal, MRTA) and a worked example are in `trading-finance` `budget-and-debt` `references/home-buying.md`, if installed.
 
 | Item | Normal rate | Usually paid by |
 |---|---|---|
 | Transfer fee (ค่าธรรมเนียมการโอน) | 2% of the official appraised value (ราคาประเมินทุนทรัพย์) | per contract, often split |
 | Mortgage registration (ค่าจดจำนอง), with a loan | 1% of the loan, capped at 200,000 baht | buyer |
-| Specific business tax (ภาษีธุรกิจเฉพาะ) | 3.3% incl. local tax, on the appraised value or sale price, whichever is higher; not due if the seller held it over 5 years, or lived in it with a name in the house registration for 1 year, among other exemptions | seller |
+| Specific business tax (ภาษีธุรกิจเฉพาะ) | 3.3% incl. local tax, on the appraised value or sale price, whichever is higher; not due if the seller held it over 5 years, or lived in it with a name in the house registration for 1 year, among other exemptions (Royal Decree No. 342 B.E. 2541 s.4(6)(ค), rd.go.th/2818.html, opened 2026-12-07) | seller |
 | Stamp duty (อากรแสตมป์) | 0.5% (1 baht per 200 baht), only when specific business tax is not due | seller |
-| Withholding income tax (ภาษีเงินได้หัก ณ ที่จ่าย) | Computed from the appraised value, an expense deduction and years held; the land office calculates it | seller |
+| Withholding income tax (ภาษีเงินได้หัก ณ ที่จ่าย) | Computed from the appraised value, an expense deduction and years held; the land office calculates it; estimate with https://eqlands.dol.go.th/rcal/note | seller |
 
 **Reduction in force (checked 2026-12-10):** the transfer fee and the mortgage fee are each cut to 0.01% from 1 July 2569 to 30 June 2570, for a Thai individual buying a house, townhouse, shophouse, land with such a building, or a condo unit, when the sale price and appraised value are not over 7 million baht and the mortgage, registered in the same transaction, is not over 7 million baht. Taxes and stamp duty stay at the normal rates (Ministry of Interior notice dated 30 June 2569, per DOL pages). After 30 June 2570 check again.
 

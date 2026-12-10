@@ -9,7 +9,7 @@ General information, not legal advice. Anything about property between spouses, 
 | Fact | Detail | Source |
 |---|---|---|
 | Law in force | Civil and Commercial Code amendment (สมรสเท่าเทียม): in force when 120 days had passed from publication, from 23 Jan 2568. Marriage is between two persons (บุคคลสองคน); "สามีภริยา" becomes "คู่สมรส" | prd.go.th, opened 2026-12-10 |
-| Age | 18 and over; under that needs parents' consent (รอยืนยัน · ภายนอก: district office for the court-permission route) | prd.go.th, opened 2026-12-10 |
+| Age | 18 and over. Aged 18–19 (still a minor until 20) needs parents' or the legal representative's consent; under 18 needs court permission. The consent and court routes follow the info.go.th procedure page, which still shows the old minimum of 17 (รอยืนยัน · ภายนอก: text of ป.พ.พ. s.1448 and s.1454 after Amendment Act No. 24 B.E. 2567, Royal Gazette vol. 141 part 58 ก; the gazette PDF's text could not be extracted) | prd.go.th (18 and over) and info.go.th procedure page, opened 2026-12-10 |
 | Where | Any district office (สำนักงานเขต · ที่ว่าการอำเภอ). Papers and witnesses: (รอยืนยัน · ภายนอก: DOPA service guide) | — |
 | Spouse's surname | Same rules for every couple. Whether either spouse may take the other's surname, and the form: (รอยืนยัน · ภายนอก: DOPA page or district office under the Personal Names Act) | not confirmed on an official page 2026-12-10 |
 | After the surname changes | New ID card first, then banks, insurers, passport, SSO, land and vehicle papers in the order of `references/life-event-update-list.md` "Marriage" and "Name change" | — |
@@ -59,6 +59,7 @@ Rules: originals stay in a safe place, copies in the folder; a scanned set sits 
 ## Sources
 
 - [ไทยพร้อมรองรับ "กฎหมายสมรสเท่าเทียม" มีผลใช้บังคับ 23 ม.ค. 68](https://edulampang.prd.go.th/th/content/category/detail/id/57/iid/356452) · opened 2026-12-10
+- [การจดทะเบียนสมรส (info.go.th, คู่มือประชาชน)](https://info.go.th/procedure/94e56d2a-2a3b-43e3-845b-f762ea210ecd/view) · opened 2026-12-10 (consent under 20, court permission below the minimum; page predates the 18 minimum)
 - [ประกาศแล้ว กฎหมายสมรสเท่าเทียม (thaigov.go.th)](https://www.thaigov.go.th/news/contents/details/88411) · seen in search 2026-12-10
 - [บัญชีอัตราอากรแสตมป์ (rd.go.th)](https://www.rd.go.th/6162.html) · opened 2026-12-10
 - [ศูนย์รับเรื่องราวร้องทุกข์ของรัฐบาล 1111](https://www.1111.go.th) · opened 2026-12-10

@@ -408,12 +408,7 @@ Relaxed row: BOT notice ที่ 30/2569, which sets 100% for under 10 million 
 
 | Item | Normal rate | Who pays |
 |---|---|---|
-| Transfer fee (ค่าธรรมเนียมการโอน) | 2% of the appraised value | Split as the sale contract says; often 50/50 |
-| Mortgage registration (ค่าจดจำนอง) | 1% of the mortgage amount, max 200,000 baht | Buyer |
-| **Fee cut to 0.01%** (transfer and mortgage) | Until 30 Jun 2027 (B.E. 2570), when the price and the appraised value are each at most 7 million baht, the mortgage is at most 7 million, the buyer is a Thai individual, and transfer and mortgage are registered together | — |
-| Specific business tax (ภาษีธุรกิจเฉพาะ) | 3.3% of the higher of price or appraised value, when the seller sells within 5 years of acquiring; exempt when the home is the seller's residence ("อันเป็นแหล่งสำคัญ") and the seller's name has been in its house registration for at least 1 year from the date acquired (stamp duty applies instead). Source: Royal Decree No. 342 B.E. 2541, s. 4(6)(ค), given 24 Dec 2541, Royal Gazette vol. 115 part 102 (rd.go.th/2818.html, opened 2026-12-07) | Seller, unless the contract says otherwise |
-| Stamp duty on the transfer | 0.5% (1 baht per 200 baht), only when specific business tax does not apply | Seller, unless the contract says otherwise |
-| Seller's withholding income tax | Varies by seller and years held; estimate with the Land Office calculator https://eqlands.dol.go.th/rcal/note | Seller, unless the contract says otherwise |
+| Land-office fees and taxes: transfer fee, mortgage registration, the 0.01% fee cut, specific business tax, stamp duty on the transfer, seller's withholding tax | Full table with rates, conditions, payer and sources: `personal-life` `home-upkeep` `references/buy-home.md` section 3, if installed. Headline for the worked example: transfer fee 2% of the appraised value, mortgage fee 1% of the loan (max 200,000 baht), both cut to 0.01% until 30 Jun 2027 (B.E. 2570) when price, appraised value and mortgage are each at most 7 million baht | Per the sale contract |
 | Stamp duty on the loan contract · appraisal · fire insurance | As in `home-refinance.md` step 4 (0.05% max 10,000 baht · GSB appraisal 2,000–3,700 baht) | Buyer |
 | Mortgage reducing term assurance (MRTA) | Optional; quote from the bank and an outside insurer, compare with the cover the user already has (`retirement-and-insurance` skill) (ยังไม่ได้ตรวจ amounts) | Buyer |
 

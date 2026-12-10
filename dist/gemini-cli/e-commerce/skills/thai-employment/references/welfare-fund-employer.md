@@ -6,14 +6,15 @@ Use when: an employer asks whether it must pay into the Employee Welfare Fund, h
 
 ## What it is
 
-A fund under the Labour Protection Act B.E. 2541, section 126, run by กสร. Employees save part of their wage (เงินสะสม), the employer adds the same amount (เงินสมทบ), and the employee gets both back with returns as a lump sum when the job ends (paid within 25 days, per the government page below). It is separate from social security (`social-security-th.md`) and from the Workmen's Compensation Fund (กองทุนเงินทดแทน, employer-only); news about a "1 Jan 2027" change may be about that fund instead.
+A fund under the Labour Protection Act B.E. 2541, section 126, run by กสร. Employees save part of their wage (เงินสะสม), the employer adds the same amount (เงินสมทบ), and the employee gets both back with returns as a lump sum when the job ends (paid within 25 days, per the government page below). It is separate from social security (`social-security-th.md`) and from the Workmen's Compensation Fund (กองทุนเงินทดแทน, employer-only).
 
 ## Does the shop have to join? (decide from the owner's facts, never assume)
 
 | The business | Duty |
 |---|---|
-| Has **10 or more** employees and **no** provident fund (กองทุนสำรองเลี้ยงชีพ) | Must deduct, match and send the money (government page, 6 Aug 2569) |
+| Has **10 or more** employees and **no** provident fund (กองทุนสำรองเลี้ยงชีพ) | Must deduct, match and send the money (government page, 6 Aug 2026 (2569)) |
 | Has 10 or more employees and **a registered provident fund** | Target group excludes it; check the fund covers every employee group (รอยืนยัน · ภายนอก: กสร. rule on partial coverage) |
+| Has 10 or more employees and **its own scheme** that pays employees when they leave or die | Exempt under LPA s.130 paragraph 2, if the scheme meets the ministerial regulation (รอยืนยัน · ภายนอก: กฎกระทรวง setting the criteria for such a scheme) |
 | Has fewer than 10 employees | Not in the target group today; recount each month, because crossing 10 starts the duty (รอยืนยัน · ภายนอก: how กสร. counts head-count — per branch or per employer) |
 
 Head-count, provident fund and payroll dates come from the company's own records. Unknown → write the duty as "if the company has 10+ employees and no provident fund ...".
@@ -22,13 +23,13 @@ Head-count, provident fund and payroll dates come from the company's own records
 
 | Item | Value | Status |
 |---|---|---|
-| First collection month | **January 2027 (1 ม.ค. 2570)**, moved from 1 Oct 2569 | Cabinet took up the draft decree 14 Oct 2569; a decree B.E. 2569 is indexed as published 22 Oct 2569 (Royal Gazette vol. 143, part 65 ก). The 1 Jan 2570 date comes from news reports of that decree (รอยืนยัน · ภายนอก: read section 4 of the decree in the Royal Gazette) |
-| Rate, first period | **0.25% of wages** from the employee + **0.25%** from the employer | Official for the earlier schedule (government page, 6 Aug 2569). The new ministerial regulation on rates (B.E. 2569) keeps 0.25% per news reports (รอยืนยัน · ภายนอก: the rate regulation in the Royal Gazette) |
-| Rate, later period | **0.5%** each side | Step-up date: news says 1 Jan 2575; the earlier official schedule said 1 Oct 2574 (รอยืนยัน · ภายนอก: rate regulation B.E. 2569) |
+| First collection month | **January 2027 (1 ม.ค. 2570)**, moved from 1 Oct 2026 (2569) | Cabinet took up the draft decree 14 Oct 2026 (2569); a decree B.E. 2569 is indexed as published 22 Oct 2026 (2569) (Royal Gazette vol. 143, part 65 ก). The 1 Jan 2027 (1 Jan 2570) date comes from news reports of that decree (รอยืนยัน · ภายนอก: read section 4 of the decree in the Royal Gazette) |
+| Rate, first period | **0.25% of wages** from the employee + **0.25%** from the employer | Official for the earlier schedule (government page, 6 Aug 2026 (2569)). The new ministerial regulation on rates (B.E. 2569) keeps 0.25% per news reports (รอยืนยัน · ภายนอก: the rate regulation in the Royal Gazette) |
+| Rate, later period | **0.5%** each side | Step-up date: news says 1 Jan 2032 (2575); the earlier official schedule said 1 Oct 2031 (2574) (รอยืนยัน · ภายนอก: rate regulation B.E. 2569) |
 | Wage cap | none stated on the official page | (รอยืนยัน · ภายนอก: กสร. — is there a ceiling like social security's?) |
 | What counts as "wage" | the wage as defined in the Labour Protection Act | Which extras count (overtime, commission, allowances): (รอยืนยัน · ภายนอก: กสร. guidance) |
-| Send by | 15th of the following month is reported | (รอยืนยัน · ภายนอก: LPA section 127 and the กสร. remittance notice) |
-| Late payment | a surcharge per month on the unpaid amount is reported | rate and counting rule (รอยืนยัน · ภายนอก: LPA section 127 text) |
+| Send by | 15th of the following month is reported | (รอยืนยัน · ภายนอก: LPA section 131, whose deadline paragraph did not extract from the Council of State PDF, and the กสร. remittance notice) |
+| Late payment | 5% per month on the unpaid amount, counted from the due date; a part-month of 15 days or more counts as a month, less is dropped | LPA section 131 (Council of State text, opened 2026-12-10) |
 | Registration and filing | กสร. e-Service | form codes and register-by date (รอยืนยัน · ภายนอก: กสร. e-Service page) |
 
 Never fill a (รอยืนยัน) cell from a blog or an HR software vendor. Those are leads for where to look, not the source.
@@ -52,8 +53,9 @@ Example (labelled, not a promise of the real rate): wage 15,000 × 0.25% = 37.50
 
 ## Sources
 
-- [Royal Thai Government: Employee Welfare Fund, target group and rates](https://www.thaigov.go.th/th/news/167291) · page dated 6 Aug 2569 · checked 2026-12-10 (official; 10+ employees without provident fund, 0.25% each side, lump sum within 25 days; start date there is the old 1 Oct 2569)
-- [Royal Thai Government: cabinet summary 14 Oct 2569, item on the welfare fund drafts](https://www.thaigov.go.th/th/news/170173) · checked 2026-12-10 (official; lists the draft decree on the start date and the rate regulation; resolution text in attachments not read)
-- [Office of the Council of State: law index](https://www.ocs.go.th/searchlaw/law-index/) · search snippet 2026-12-10 (decree B.E. 2569 dated 22 Oct 2569; rate regulation B.E. 2569 dated 13 Nov 2569; page itself would not open, certificate error)
+- [Royal Thai Government: Employee Welfare Fund, target group and rates](https://www.thaigov.go.th/th/news/167291) · page dated 6 Aug 2026 (2569) · checked 2026-12-10 (official; 10+ employees without provident fund, 0.25% each side, lump sum within 25 days; start date there is the old 1 Oct 2026 (2569))
+- [Royal Thai Government: cabinet summary 14 Oct 2026 (2569), item on the welfare fund drafts](https://www.thaigov.go.th/th/news/170173) · checked 2026-12-10 (official; lists the draft decree on the start date and the rate regulation; resolution text in attachments not read)
+- [Office of the Council of State: law index](https://www.ocs.go.th/searchlaw/law-index/) · search snippet 2026-12-10 (decree B.E. 2569 dated 22 Oct 2026; rate regulation B.E. 2569 dated 13 Nov 2026; page itself would not open, certificate error)
+- [Labour Protection Act B.E. 2541, consolidated text (Council of State, hosted by mol.go.th)](https://www.mol.go.th/wp-content/uploads/sites/2/1998/01/labour_protection_2541_new62.pdf) · opened 2026-12-10 (official; s.130 exemptions, s.131 deduction, 5% cap and late surcharge)
 - [Ministry of Labour: Employee Welfare Fund](https://www.mol.go.th/employee/employee_fund) · checked 2026-12-10 (official; claims and payouts only, no contribution rules)
-- [Thai PBS: cabinet moves collection to 1 Jan 2570](https://www.thaipbs.or.th/news/content/571006) · news, used only to point at the decree
+- [Thai PBS: cabinet moves collection to 1 Jan 2027 (2570)](https://www.thaipbs.or.th/news/content/571006) · news, used only to point at the decree
