@@ -5,6 +5,9 @@
   "author": {
     "name": "Square Tech Solutions Co., Ltd."
   },
+  "homepage": "https://github.com/sansernonline/SQT-Marketplace",
+  "repository": "https://github.com/sansernonline/SQT-Marketplace",
+  "license": "LicenseRef-SQT-Proprietary",
   "keywords": [
     "personal-productivity",
     "life-admin",
