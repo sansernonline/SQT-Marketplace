@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Figure — User journey map</title>
+<!-- from diagram-figures/assets/figure-journey.html -->
+<!--
+  โครงที่ 5 · User journey map — ของ skill `diagrams`
+  ใช้ตอบคำถาม "ผู้ใช้คนหนึ่งผ่านขั้นไหนบ้าง รู้สึกอย่างไร ติดตรงไหน และเราปรับอะไรได้"
+
+  แก้ 4 ที่:  1.หัวรูป  2.คอลัมน์ขั้น (.ph) ทุกแถวให้จำนวนเท่ากัน  3.คอลัมน์ .focus = ขั้นที่ความรู้สึกต่ำสุด (มีขั้นเดียว)  4.จุดอารมณ์ (style top:%)
+  ไม่มีเส้นเชื่อมข้ามกล่อง จึงไม่มี WIRES · #stage ต้องมีไว้ให้ check-figure-geometry.py
+  เรนเดอร์:  python render-figure.py figure-journey.html journey.png 2
+-->
+<style>
+  :root{
+    --ink:#333B4A; --body:#414957; --muted:#7D8492; --faint:#7D8492;
+    --line:#CBD2DC; --line-soft:#F0F2F7; --surface:#F8F9FC; --paper:#FFFFFF;
+    --accent:#2A78D6; --accent-deep:#2A4C86; --accent-soft:#E6F0FB;
+    --pos:#3E8A54; --neg:#C0504D; --neu:#7D8492;
+    --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--body);-webkit-font-smoothing:antialiased;line-height:1.5}
+  .sheet{width:2000px;padding:48px 56px 40px}
+
+  .head > div:first-child:has(> .logo){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .head .logo{grid-row:span 2;width:48px;height:48px;border-radius:12px;display:block}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .head h1{font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.4}
+  .head .sub{font-size:15px;color:var(--muted);margin-top:5px}
+  .meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.75;white-space:nowrap}
+  .meta .tag{color:var(--accent);font-weight:700}
+
+  /* ── ตาราง: คอลัมน์ซ้ายเป็นชื่อแถว แล้วตามด้วยขั้น ── */
+  .stage{position:relative;margin-top:36px;display:grid;grid-template-columns:200px repeat(5,1fr);column-gap:16px;row-gap:16px}
+  .rl{background:#E5EBF2;color:var(--ink);font-size:16px;font-weight:700;border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;justify-content:center}
+  .rl small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
+  .rl.hi{background:var(--accent-soft)}
+  .cell{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:18px 20px;font-size:15px;color:var(--body);line-height:1.65;
+        box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06)}
+  .cell b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px;line-height:1.5}
+  .cell.step{display:flex;gap:14px;align-items:center;background:var(--surface);box-shadow:none}
+  .cell.step .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center;font-size:18px}
+  .cell.step .t{font-size:17px;font-weight:700;color:var(--ink);line-height:1.5}
+  .cell.step .t small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+  .cell.pain{background:var(--paper);border-color:#E3B5B4}
+  .cell.pain b{color:#9B3835}
+  .cell.opp{background:var(--paper);border-color:#A9D0B5}
+  .cell.opp b{color:#2F6B42}
+  /* แถวความรู้สึก: จุดอยู่สูง = รู้สึกดี ต่ำ = รู้สึกแย่ · ไม่ลากเส้นเฉียงเชื่อมจุด */
+  .cell.emo{position:relative;height:190px;padding:0;
+            background:linear-gradient(var(--line-soft),var(--line-soft)) 0 50%/100% 1px no-repeat,var(--paper)}
+  .emo .dot{position:absolute;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px currentColor;background:currentColor}
+  .emo .w{position:absolute;left:0;right:0;text-align:center;font-size:14px;font-weight:700;line-height:1.5}
+  .pos{color:var(--pos)} .neg{color:var(--neg)} .neu{color:var(--neu)}
+  .scale{position:absolute;right:10px;font-size:12px;color:var(--faint);line-height:1.5}
+
+  /* คอลัมน์ที่เป็นจุดโฟกัส: ขอบ 2px สีหลักรอบทั้งคอลัมน์ */
+  .focus{border-left:2px solid var(--accent);border-right:2px solid var(--accent)}
+  .focus.top{border-top:2px solid var(--accent)} .focus.bot{border-bottom:2px solid var(--accent)}
+  .cell.step.focus{background:var(--accent-soft)}
+
+  .legend{display:flex;gap:40px;margin-top:28px;font-size:13px;color:var(--muted);line-height:1.8}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+  .foot{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--faint);line-height:1.8}
+</style></head>
+<body>
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <img class="logo" src="../../../assets/logo/logo-mark.svg" alt="" onerror="this.remove()">
+      <h1>ลูกค้าร้านออนไลน์ติดขัดมากที่สุดตอนชำระเงิน</h1>
+      <div class="sub">เส้นทางของลูกค้าที่สั่งของครั้งแรก ตั้งแต่ค้นหาสินค้าจนถึงรีวิว</div>
+    </div>
+    <div class="meta">
+      <div><span class="tag">รูปที่ 1 · User journey map</span></div>
+      <div>เวอร์ชัน 1.0 · 10 ธันวาคม 2569</div>
+      <div>ร้านค้าออนไลน์ (ตัวอย่าง)</div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <!-- แถว 1: ขั้น -->
+    <div class="rl hi">ขั้น<small>Phase</small></div>
+    <div class="cell step"><span class="n">1</span><span class="t">ค้นหาสินค้า<small>หาของที่อยากได้</small></span></div>
+    <div class="cell step"><span class="n">2</span><span class="t">เลือกและใส่ตะกร้า<small>เทียบราคา ดูรีวิว</small></span></div>
+    <div class="cell step focus top"><span class="n">3</span><span class="t">ชำระเงิน<small>กรอกที่อยู่ จ่ายเงิน</small></span></div>
+    <div class="cell step"><span class="n">4</span><span class="t">รอรับพัสดุ<small>ติดตามสถานะ</small></span></div>
+    <div class="cell step"><span class="n">5</span><span class="t">รีวิวหรือคืนสินค้า<small>หลังได้รับของ</small></span></div>
+
+    <!-- แถว 2: การกระทำ -->
+    <div class="rl">การกระทำ<small>สิ่งที่ลูกค้าทำ</small></div>
+    <div class="cell">พิมพ์คำค้น<br>กรองตามหมวดและราคา<br>เปิดดูหน้าสินค้า 3–4 ชิ้น</div>
+    <div class="cell">อ่านรีวิวและเทียบราคา<br>เลือกขนาดและสี<br>กดใส่ตะกร้า</div>
+    <div class="cell focus">กรอกที่อยู่จัดส่ง<br>ใช้โค้ดส่วนลด<br>เลือกวิธีจ่ายเงิน</div>
+    <div class="cell">เปิดดูเลขพัสดุ<br>ถามร้านทางแชต<br>รอรับที่บ้าน</div>
+    <div class="cell">แกะกล่องตรวจของ<br>ให้ดาวและเขียนรีวิว<br>ขอคืนเงินถ้าของไม่ตรง</div>
+
+    <!-- แถว 3: ความรู้สึก -->
+    <div class="rl">ความรู้สึก<small>สูง = ดี · ต่ำ = แย่</small></div>
+    <div class="cell emo"><span class="scale" style="top:8px">ดี</span><span class="scale" style="bottom:8px">แย่</span>
+      <span class="dot pos" style="top:30px"></span><div class="w pos" style="top:66px">ตื่นเต้น</div></div>
+    <div class="cell emo"><span class="scale" style="top:8px">ดี</span><span class="scale" style="bottom:8px">แย่</span>
+      <span class="dot neu" style="top:78px"></span><div class="w neu" style="top:114px">ลังเล</div></div>
+    <div class="cell emo focus"><span class="scale" style="top:8px">ดี</span><span class="scale" style="bottom:8px">แย่</span>
+      <span class="dot neg" style="top:124px"></span><div class="w neg" style="top:160px">หงุดหงิด</div></div>
+    <div class="cell emo"><span class="scale" style="top:8px">ดี</span><span class="scale" style="bottom:8px">แย่</span>
+      <span class="dot neu" style="top:68px"></span><div class="w neu" style="top:104px">กังวล</div></div>
+    <div class="cell emo"><span class="scale" style="top:8px">ดี</span><span class="scale" style="bottom:8px">แย่</span>
+      <span class="dot pos" style="top:40px"></span><div class="w pos" style="top:76px">พอใจ</div></div>
+
+    <!-- แถว 4: จุดติดขัด -->
+    <div class="rl">จุดติดขัด<small>Pain point</small></div>
+    <div class="cell pain"><b>ผลค้นหาไม่ตรง</b>คำค้นภาษาไทยหาของไม่เจอ<br>ต้องลองพิมพ์หลายคำ</div>
+    <div class="cell pain"><b>ไม่รู้ว่าสต็อกพอไหม</b>ใส่ตะกร้าแล้วของหมด<br>ตอนกดจ่ายเงิน</div>
+    <div class="cell pain focus"><b>กรอกที่อยู่ซ้ำทุกครั้ง</b>โค้ดส่วนลดใช้ไม่ได้ ไม่บอกเหตุผล<br>จ่ายเงินล้มเหลวต้องเริ่มใหม่</div>
+    <div class="cell pain"><b>สถานะพัสดุไม่อัปเดต</b>ต้องทักแชตถามร้านเอง</div>
+    <div class="cell pain"><b>ขอคืนของยาก</b>ไม่รู้ว่าต้องกรอกฟอร์มไหน</div>
+
+    <!-- แถว 5: โอกาส -->
+    <div class="rl">โอกาส<small>Opportunity</small></div>
+    <div class="cell opp"><b>ค้นหาที่เข้าใจคำไทย</b>แนะนำคำค้นและสินค้าใกล้เคียง</div>
+    <div class="cell opp"><b>แจ้งสต็อกคงเหลือ</b>จองของไว้ในตะกร้า 15 นาที</div>
+    <div class="cell opp focus bot"><b>จ่ายเงินจบในหน้าเดียว</b>จำที่อยู่เดิม<br>แจ้งเหตุผลเมื่อโค้ดใช้ไม่ได้ · บันทึกตะกร้าไว้</div>
+    <div class="cell opp"><b>แจ้งสถานะทาง LINE</b>ส่งข้อความทุกครั้งที่พัสดุขยับ</div>
+    <div class="cell opp"><b>ปุ่มคืนสินค้าในหน้าคำสั่งซื้อ</b>กดครั้งเดียวได้เลขคืนสินค้า</div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--pos)"></i>ความรู้สึกดี</span>
+    <span><i style="background:var(--neu)"></i>กลาง ๆ</span>
+    <span><i style="background:var(--neg)"></i>ความรู้สึกแย่</span>
+    <span><i style="background:var(--accent)"></i>กรอบสีหลัก = ขั้นที่ควรแก้ก่อน</span>
+  </div>
+  <div class="foot">
+    ผู้ใช้ในภาพ: ลูกค้าใหม่ของร้านค้าออนไลน์ (ตัวอย่าง) ซื้อผ่านมือถือเป็นครั้งแรก · เนื้อหาเป็นตัวอย่างสมมติ ไม่ใช่ผลวิจัยจริง<br>
+    Notation: NN/g journey map = ผู้ใช้ · ขั้น · การกระทำ · ความรู้สึก · โอกาส · ช่อง "จุดติดขัด" เพิ่มเพื่อชี้ว่าความรู้สึกต่ำมาจากอะไร
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Figure — Site map</title>
+<!-- from diagram-figures/assets/figure-sitemap.html -->
+<!--
+  โครงที่ 7 · Site map / screen map — ของ skill `diagrams`
+  ใช้ตอบคำถาม "ระบบมีหน้าจออะไรบ้าง อยู่ใต้หน้าไหน และดูต้นแบบแต่ละหน้าได้ที่ไหน"
+
+  แก้ 4 ที่:  1.หัวรูป  2.โหนดราก (.root .focus มีอันเดียว)  3.คอลัมน์ระดับ 2 (.col2) พร้อมรายการลูก (ul li)  4.ลิงก์ของแต่ละโหนด: href = ไฟล์ mockup#รหัสส่วน (ปรับ M ด้านล่างให้ตรงโปรเจกต์)
+  เส้นต้นไม้วาดด้วย CSS (ตั้งหรือนอนเท่านั้น มุมโค้ง) ไม่มีเส้นข้ามกล่อง จึงไม่มี WIRES · #stage ไว้ให้ check-figure-geometry.py
+  เรนเดอร์:  python render-figure.py figure-sitemap.html sitemap.png 2
+-->
+<style>
+  :root{
+    --ink:#333B4A; --body:#414957; --muted:#7D8492; --faint:#7D8492;
+    --line:#CBD2DC; --line-soft:#F0F2F7; --line-strong:#9AA3B2; --surface:#F8F9FC; --paper:#FFFFFF;
+    --accent:#2A78D6; --accent-deep:#2A4C86; --accent-soft:#E6F0FB;
+    --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--body);-webkit-font-smoothing:antialiased;line-height:1.5}
+  .sheet{width:2000px;padding:48px 56px 40px}
+
+  .head > div:first-child:has(> .logo){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .head .logo{grid-row:span 2;width:48px;height:48px;border-radius:12px;display:block}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .head h1{font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.4}
+  .head .sub{font-size:15px;color:var(--muted);margin-top:5px}
+  .meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.75;white-space:nowrap}
+  .meta .tag{color:var(--accent);font-weight:700}
+
+  .stage{position:relative;margin-top:40px;display:flex;flex-direction:column;align-items:center}
+  /* โหนด = ลิงก์ไปส่วนของ mockup */
+  .node{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:var(--ink);
+         border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:14px 16px;font-size:16px;font-weight:700;line-height:1.5;
+         box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06)}
+  .node .nm{white-space:nowrap}
+  .node .lk{font-size:12px;font-weight:400;color:var(--accent-deep);background:var(--accent-soft);border-radius:999px;padding:2px 10px;line-height:1.5;white-space:nowrap}
+  .node.root{width:360px;border:2px solid var(--accent);border-radius:16px;font-size:20px;padding:18px 20px;
+              box-shadow:0 1px 2px rgba(16,24,40,.08),0 8px 24px -4px rgba(16,24,40,.12)}
+  .node.mid{width:100%;background:var(--accent-soft);border-color:#B9D2F0}
+  .node.leaf{width:100%;background:var(--surface);box-shadow:none;font-weight:400;font-size:15px;padding:12px 16px}
+  .node.leaf .nm{color:var(--body)}
+
+  /* ต้นไม้: ราก → แถวระดับ 2 (เส้นรวมแนวนอน) → รายการลูกต่อลง */
+  .rootdrop{width:0;height:32px;border-left:1.6px solid var(--line-strong)}
+  .l2{display:grid;grid-template-columns:repeat(5,1fr);column-gap:24px;width:100%}
+  .col2{position:relative;padding-top:32px}
+  .col2::before{content:"";position:absolute;top:0;left:-12px;right:-12px;height:32px;border-top:1.6px solid var(--line-strong)}
+  .col2::after{content:"";position:absolute;top:0;left:50%;height:32px;border-left:1.6px solid var(--line-strong)}
+  .col2:first-child::before{left:50%;border-left:1.6px solid var(--line-strong);border-top-left-radius:12px;height:32px}
+  .col2:last-child::before{right:50%;border-right:1.6px solid var(--line-strong);border-top-right-radius:12px;height:32px}
+  .col2:first-child::after,.col2:last-child::after{display:none}
+  .col2 ul{list-style:none;padding-left:36px;margin-top:12px}
+  .col2 li{position:relative;margin-top:12px}
+  .col2 li:first-child{margin-top:0}
+  .col2 li::before{content:"";position:absolute;left:-16px;top:-12px;width:16px;height:calc(50% + 12px);border-left:1.6px solid var(--line-strong);border-bottom:1.6px solid var(--line-strong);border-bottom-left-radius:10px}
+  .col2 li:not(:last-child)::after{content:"";position:absolute;left:-16px;top:50%;bottom:-12px;border-left:1.6px solid var(--line-strong)}
+
+  .foot{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--faint);line-height:1.8}
+</style></head>
+<body>
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <img class="logo" src="../../../assets/logo/logo-mark.svg" alt="" onerror="this.remove()">
+      <h1>ร้านค้าออนไลน์มี 20 หน้าจอ ทุกหน้าเปิดจากหน้าแรกได้ภายใน 2 ขั้น</h1>
+      <div class="sub">หน้าจอทั้งหมดของแอปร้านค้า จัดเป็นต้นไม้ พร้อมลิงก์ไปส่วนของ mockup</div>
+    </div>
+    <div class="meta">
+      <div><span class="tag">รูปที่ 3 · Site map</span></div>
+      <div>เวอร์ชัน 1.0 · 10 ธันวาคม 2569</div>
+      <div>ร้านค้าออนไลน์ (ตัวอย่าง)</div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <a class="node root" href="../../../mockup/index.html#home"><span class="nm">S1 หน้าแรก</span><span class="lk">#home</span></a>
+    <div class="rootdrop"></div>
+    <div class="l2">
+      <div class="col2"><a class="node mid" href="../../../mockup/index.html#catalog"><span class="nm">S2 หมวดสินค้า</span><span class="lk">#catalog</span></a><ul><li><a class="node leaf" href="../../../mockup/index.html#search"><span class="nm">S2.1 ผลการค้นหา</span><span class="lk">#search</span></a></li><li><a class="node leaf" href="../../../mockup/index.html#product"><span class="nm">S2.2 หน้าสินค้า</span><span class="lk">#product</span></a></li><li><a class="node leaf" href="../../../mockup/index.html#reviews"><span class="nm">S2.3 รีวิวสินค้า</span><span class="lk">#reviews</span></a></li></ul></div>
+      <div class="col2"><a class="node mid" href="../../../mockup/index.html#cart"><span class="nm">S3 ตะกร้า</span><span class="lk">#cart</span></a><ul><li><a class="node leaf" href="../../../mockup/index.html#address"><span class="nm">S3.1 เลือกที่อยู่</span><span class="lk">#address</span></a></li><li><a class="node leaf" href="../../../mockup/index.html#pay"><span class="nm">S3.2 เลือกวิธีจ่ายเงิน</span><span class="lk">#pay</span></a></li><li><a class="node leaf" href="../../../mockup/index.html#done"><span class="nm">S3.3 สั่งซื้อสำเร็จ</span><span class="lk">#done</span></a></li></ul></div>
+      <div class="col2"><a class="node mid" href="../../../mockup/index.html#account"><span class="nm">S4 บัญชีของฉัน</span><span class="lk">#account</span></a><ul><li><a class="node leaf" href="../../../mockup/index.html#orders"><span class="nm">S4.1 คำสั่งซื้อ</span><span class="lk">#orders</span></a></li><li><a class="node leaf" href="../../../mockup/index.html#tracking"><span class="nm">S4.2 ติดตามพัสดุ</span><span class="lk">#tracking</span></a></li><li><a class="node leaf" href="../../../mockup/index.html#returns"><span class="nm">S4.3 คืนสินค้า</span><span class="lk">#returns</span></a></li><li><a class="node leaf" href="../../../mockup/index.html#addresses"><span class="nm">S4.4 ที่อยู่จัดส่ง</span><span class="lk">#addresses</span></a></li></ul></div>
+      <div class="col2"><a class="node mid" href="../../../mockup/index.html#help"><span class="nm">S5 ช่วยเหลือ</span><span class="lk">#help</span></a><ul><li><a class="node leaf" href="../../../mockup/index.html#chat"><span class="nm">S5.1 แชตกับร้าน</span><span class="lk">#chat</span></a></li><li><a class="node leaf" href="../../../mockup/index.html#faq"><span class="nm">S5.2 คำถามที่พบบ่อย</span><span class="lk">#faq</span></a></li></ul></div>
+      <div class="col2"><a class="node mid" href="../../../mockup/index.html#login"><span class="nm">S6 เข้าสู่ระบบ</span><span class="lk">#login</span></a><ul><li><a class="node leaf" href="../../../mockup/index.html#signup"><span class="nm">S6.1 สมัครสมาชิก</span><span class="lk">#signup</span></a></li><li><a class="node leaf" href="../../../mockup/index.html#reset"><span class="nm">S6.2 ลืมรหัสผ่าน</span><span class="lk">#reset</span></a></li></ul></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    ป้ายสีฟ้า (#ชื่อ) คือส่วนของ mockup ที่หน้านั้นอยู่ · กดโหนดเพื่อเปิด ../../../mockup/index.html ตามชื่อส่วน · รหัส S2.1 = หน้าย่อยลำดับที่ 1 ของ S2<br>
+    ระดับลึกสุดคือ 2 ขั้นใต้หน้าแรก · เนื้อหาเป็นตัวอย่างสมมติ
+  </div>
+</div>
+</body></html>

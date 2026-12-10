@@ -230,7 +230,7 @@ hook เขียน log เฉพาะโปรเจกต์ที่มี 
 
 `dist/claude-web/<plugin>.zip` คือ plugin ที่บีบอัดไว้ 1 ไฟล์ต่อ 1 plugin · **อัปโหลดเข้า claude.ai** แล้วใช้ skill ได้ใน Cowork และแชทบนเว็บหรือเดสก์ท็อปด้วย ไม่ใช่แค่ใน Claude Code
 
-**`software-development.zip`:** 45 skills · 37 agents · 1 commands · `plugin.json` v4.8.25 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
+**`software-development.zip`:** 45 skills · 37 agents · 1 commands · `plugin.json` v4.8.26 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
 
 ---
 

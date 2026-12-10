@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Figure — Class / Domain model</title>
+<!-- from diagram-figures/assets/figure-context.html -->
+<!--
+  โครง Class / Domain model — ของ skill `diagrams`
+  ใช้ตอบคำถาม "ระบบเก็บข้อมูลอะไรบ้าง และข้อมูลแต่ละชนิดเกี่ยวกันอย่างไร"
+  รายละเอียด: references/layout-class.md
+
+  แก้ 5 ที่:  1.หัวรูป  2.กล่อง class (ชื่อ · attribute · method)  3.ตำแหน่งในตาราง .stage  4.ข้อความใน legend  5.WIRES ท้ายไฟล์
+  kind ของสาย: assoc (เส้นเปล่า) · comp (ข้ามฟ้าทึบที่ฝั่ง from = ฝั่ง "ทั้งก้อน") · inh (สามเหลี่ยมโปร่งที่ฝั่ง to = class แม่)
+  m1 / m2 = multiplicity ที่ปลาย from / to
+  เรนเดอร์:  python render-figure.py figure-class.html figure.png 2
+-->
+<style>
+  :root{
+    --ink:#333B4A; --body:#414957; --muted:#7D8492; --faint:#A9AEB9;
+    --line:#CBD2DC; --line-strong:#5E6A7E; --surface:#F8F9FC; --paper:#FFFFFF;
+    --accent:#2A78D6; --accent-deep:#2A4C86; --accent-soft:#EDF1FB; --accent-line:#2A78D6;
+    --r-box:16px;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);
+    --shadow-focus:0 1px 2px rgba(16,24,40,.08),0 8px 24px -4px rgba(16,24,40,.12);
+    --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
+    --mono:"IBM Plex Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--body);
+       -webkit-font-smoothing:antialiased;line-height:1.5}
+  .sheet{width:1980px;padding:44px 52px 36px}
+
+  .head > div:first-child:has(> .logo){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .head .logo{grid-row:span 2;width:48px;height:48px;border-radius:12px;display:block}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;
+        padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .head h1{font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+  .head .sub{font-size:14.5px;color:var(--muted);margin-top:5px}
+  .meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.7;white-space:nowrap}
+  .meta .tag{color:var(--accent);font-weight:700}
+
+  /* 4 คอลัมน์เท่ากัน · ช่องว่างข้างเป็นที่วางป้ายสาย · ช่องว่างบน-ล่างเป็นที่วางเส้นตั้ง */
+  .stage{position:relative;display:grid;grid-template-columns:repeat(4,340px);column-gap:172px;
+         row-gap:110px;justify-content:center;margin-top:44px;padding:30px 0 20px}
+  .stage > *{position:relative;z-index:1}
+
+  /* ── class: ชื่อ · attribute · method ───── */
+  .card{border:1px solid var(--line);border-radius:var(--r-box);background:var(--paper);
+        box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+  .card.focus{border:2px solid var(--accent-line);border-radius:22px;box-shadow:var(--shadow-focus)}
+  .card .top{padding:14px 20px 12px;background:#F1F3F8;border-bottom:1px solid var(--line);text-align:center}
+  .card.focus .top{background:var(--accent-soft);border-bottom-color:#BFD1EE}
+  .card .st{font-size:12px;color:var(--muted);font-family:var(--mono);line-height:1.5}
+  .card .name{font-size:19px;font-weight:700;color:var(--ink);font-family:var(--mono);line-height:1.5}
+  .card.abs .name{font-style:italic}
+  .card.focus .name{color:var(--accent-deep)}
+  .card .desc{font-size:13.5px;color:var(--muted);line-height:1.6}
+  .card .attrs,.card .ops{padding:10px 20px;font-family:var(--mono);font-size:14px;color:var(--body);line-height:1.9}
+  .card .attrs{border-bottom:1px solid var(--line)}
+  .card .ops{flex:1}
+  .mem{white-space:nowrap}
+  .mem b{font-weight:600;color:var(--accent-deep);display:inline-block;width:1.2em}
+
+  /* ตำแหน่งในตาราง */
+  #k-customer{grid-column:1;grid-row:1} #k-order{grid-column:2;grid-row:1}
+  #k-line{grid-column:3;grid-row:1}     #k-product{grid-column:4;grid-row:1}
+  #k-address{grid-column:1;grid-row:2}  #k-payment{grid-column:2;grid-row:2}
+  #k-physical{grid-column:3;grid-row:2} #k-digital{grid-column:4;grid-row:2}
+
+  /* ── สายเชื่อม ─────────────────────────── */
+  .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+  .wires path.wire{fill:none;stroke:var(--line-strong);stroke-width:2;stroke-linejoin:round}
+  .wire-label{position:absolute;transform:translate(-50%,-50%);z-index:3}
+  .pill{display:inline-block;font-size:13px;color:var(--body);background:var(--paper);
+        border:1px solid var(--line);border-radius:999px;padding:5px 16px;white-space:nowrap}
+  /* multiplicity ที่ปลายสาย — ตัวอักษรเปล่า ไม่ใช่ป้ายสาย */
+  .mult{position:absolute;z-index:3;font-family:var(--mono);font-size:14px;font-weight:600;color:var(--accent-deep);
+        line-height:1.4;white-space:nowrap}
+
+  /* ── คำอธิบายสัญลักษณ์ + เชิงอรรถ ───────── */
+  .legend{display:flex;align-items:center;gap:30px;margin-top:40px;padding-top:18px;
+          border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  .legend .k{font-weight:700;color:var(--body)}
+  .legend .item{display:flex;align-items:center;gap:10px}
+  .legend svg{width:64px;height:20px;overflow:visible}
+  .legend svg path{fill:none;stroke:#5E6A7E;stroke-width:2}
+  .legend .sw.focus{display:inline-block;width:42px;height:24px;background:var(--paper);border:2px solid var(--accent-line);border-radius:8px}
+  .legend code{font-family:var(--mono);font-size:13px;color:var(--body)}
+  .foot{margin-top:16px;font-size:13px;color:var(--faint);line-height:1.8}
+</style></head>
+<body>
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <img class="logo" src="../../../assets/logo/logo-mark.svg" alt="" onerror="this.remove()">
+      <h1>Class diagram — ร้านค้าออนไลน์ (ตัวอย่าง)</h1>
+      <div class="sub">คำถามที่รูปนี้ตอบ: ร้านเก็บข้อมูลอะไรบ้าง และข้อมูลแต่ละชนิดเกี่ยวกันอย่างไร</div>
+    </div>
+    <div class="meta">
+      <div><span class="tag">รูปที่ 5 · แบบจำลองโดเมน</span></div>
+      <div>เวอร์ชัน 1.0 · 10 ธันวาคม 2569</div>
+      <div>Square Tech Solutions</div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <svg class="wires" id="wires"><defs>
+      <marker id="dia" markerUnits="userSpaceOnUse" viewBox="0 0 18 12" refX="0" refY="6" markerWidth="18" markerHeight="12"
+              orient="auto"><path d="M0 6 L9 0.8 L18 6 L9 11.2 z" fill="#5E6A7E" stroke="#5E6A7E" stroke-width="1"/></marker>
+      <marker id="tri" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="17" refY="7" markerWidth="18" markerHeight="14"
+              orient="auto"><path d="M1 1 L17 7 L1 13 z" fill="#FFFFFF" stroke="#5E6A7E" stroke-width="1.6" stroke-linejoin="round"/></marker>
+    </defs></svg>
+
+    <!-- แถวบน -->
+    <div class="card" id="k-customer">
+      <div class="top"><div class="name">Customer</div><div class="desc">ลูกค้า</div></div>
+      <div class="attrs"><div class="mem"><b>+</b>id: int</div><div class="mem"><b>+</b>name: String</div><div class="mem"><b>+</b>email: String</div></div>
+      <div class="ops"><div class="mem"><b>+</b>register(): void</div><div class="mem"><b>+</b>addAddress(a): void</div></div>
+    </div>
+    <div class="card focus" id="k-order">
+      <div class="top"><div class="name">Order</div><div class="desc">ออเดอร์</div></div>
+      <div class="attrs"><div class="mem"><b>+</b>id: int</div><div class="mem"><b>+</b>placedAt: Date</div><div class="mem"><b>+</b>status: OrderStatus</div><div class="mem"><b>-</b>total: Money</div></div>
+      <div class="ops"><div class="mem"><b>+</b>addLine(p, qty): void</div><div class="mem"><b>+</b>pay(m: Method): Payment</div><div class="mem"><b>+</b>cancel(): void</div></div>
+    </div>
+    <div class="card" id="k-line">
+      <div class="top"><div class="name">OrderLine</div><div class="desc">รายการในออเดอร์</div></div>
+      <div class="attrs"><div class="mem"><b>+</b>qty: int</div><div class="mem"><b>+</b>unitPrice: Money</div></div>
+      <div class="ops"><div class="mem"><b>+</b>subtotal(): Money</div></div>
+    </div>
+    <div class="card abs" id="k-product">
+      <div class="top"><div class="st">&laquo;abstract&raquo;</div><div class="name">Product</div><div class="desc">สินค้า</div></div>
+      <div class="attrs"><div class="mem"><b>+</b>sku: String</div><div class="mem"><b>+</b>name: String</div><div class="mem"><b>+</b>price: Money</div></div>
+      <div class="ops"><div class="mem"><b>+</b>isAvailable(): boolean</div></div>
+    </div>
+
+    <!-- แถวล่าง -->
+    <div class="card" id="k-address">
+      <div class="top"><div class="name">Address</div><div class="desc">ที่อยู่จัดส่ง</div></div>
+      <div class="attrs"><div class="mem"><b>+</b>line1: String</div><div class="mem"><b>+</b>province: String</div><div class="mem"><b>+</b>postcode: String</div></div>
+      <div class="ops"><div class="mem"><b>+</b>format(): String</div></div>
+    </div>
+    <div class="card" id="k-payment">
+      <div class="top"><div class="name">Payment</div><div class="desc">การชำระเงิน</div></div>
+      <div class="attrs"><div class="mem"><b>+</b>amount: Money</div><div class="mem"><b>+</b>method: String</div><div class="mem"><b>+</b>paidAt: Date</div></div>
+      <div class="ops"><div class="mem"><b>+</b>capture(): void</div><div class="mem"><b>+</b>refund(): void</div></div>
+    </div>
+    <div class="card" id="k-physical">
+      <div class="top"><div class="name">PhysicalProduct</div><div class="desc">สินค้าจับต้องได้</div></div>
+      <div class="attrs"><div class="mem"><b>+</b>weightKg: float</div><div class="mem"><b>+</b>stock: int</div></div>
+      <div class="ops"><div class="mem"><b>+</b>ship(): void</div></div>
+    </div>
+    <div class="card" id="k-digital">
+      <div class="top"><div class="name">DigitalProduct</div><div class="desc">สินค้าดิจิทัล</div></div>
+      <div class="attrs"><div class="mem"><b>+</b>downloadUrl: String</div><div class="mem"><b>+</b>licenseKey: String</div></div>
+      <div class="ops"><div class="mem"><b>+</b>sendLink(): void</div></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="k">สัญลักษณ์</span>
+    <span class="item"><svg viewBox="0 0 64 20"><path d="M0 10 H64"/></svg> association (รู้จักกัน)</span>
+    <span class="item"><svg viewBox="0 0 64 20"><path d="M0 10 H64"/><path d="M0 10 L9 4.800 L18 10 L9 15.200 z" style="fill:#5E6A7E"/></svg> composition (เป็นส่วนของ ลบทั้งก้อนแล้วส่วนหายตาม)</span>
+    <span class="item"><svg viewBox="0 0 64 20"><path d="M0 10 H46"/><path d="M46 3 L62 10 L46 17 z" style="fill:#fff"/></svg> inheritance (เป็นชนิดหนึ่งของ)</span>
+    <span class="item"><span class="sw focus"></span> class ที่เป็นแกนของแบบจำลอง</span>
+    <span class="item"><code>+</code> เปิดให้ใช้ · <code>-</code> ใช้เฉพาะในคลาส</span>
+  </div>
+  <div class="foot">
+    เลขที่ปลายเส้น = multiplicity: <code>1</code> พอดีหนึ่ง · <code>0..1</code> ไม่มีหรือหนึ่ง · <code>0..*</code> ไม่มีหรือมากกว่า · <code>1..*</code> อย่างน้อยหนึ่ง · ชื่อ class เอียง = abstract (สร้างตัวจริงตรง ๆ ไม่ได้)<br>
+    class diagram ตามหลัก UML (Unified Modeling Language) · Money = จำนวนเงินพร้อมสกุล · ตัดรายละเอียดของ attribute ที่ไม่ช่วยตอบคำถามออก
+  </div>
+</div>
+
+<script>
+/* สายเชื่อม — แก้เฉพาะรายการนี้
+   fs/ts = ด้านที่เส้นออก-เข้า (l r t b) · fp/tp = ตำแหน่งบนขอบ 0..1 · mx/my = ตำแหน่งหักมุม · lp = ตำแหน่งป้ายตามเส้น
+   kind: assoc · comp (ข้ามฟ้าที่ from) · inh (สามเหลี่ยมที่ to = class แม่) · m1/m2 = multiplicity ที่ from/to
+   label = ชื่อความสัมพันธ์ · side = above · below · left · right */
+const WIRES = [
+  {from:"k-customer", fs:"r", to:"k-order", ts:"l", kind:"assoc", m1:"1", m2:"0..*", label:"สั่งซื้อ", side:"below"},
+  {from:"k-order", fs:"r", to:"k-line", ts:"l", kind:"comp", m1:"1", m2:"1..*", label:"ประกอบด้วย", side:"below"},
+  {from:"k-line", fs:"r", to:"k-product", ts:"l", kind:"assoc", m1:"0..*", m2:"1", label:"อ้างถึง", side:"below"},
+  {from:"k-customer", fs:"b", to:"k-address", ts:"t", kind:"comp", m1:"1", m2:"0..*", label:"มีที่อยู่", side:"right"},
+  {from:"k-order", fs:"b", to:"k-payment", ts:"t", kind:"assoc", m1:"1", m2:"0..*", label:"ชำระด้วย", side:"right"},
+  {from:"k-physical", fs:"t", to:"k-product", ts:"b", kind:"inh"},
+  {from:"k-digital", fs:"t", to:"k-product", ts:"b", kind:"inh"}
+];
+function anchor(el, side, box, p){
+  const r = el.getBoundingClientRect();
+  p = (p === undefined) ? 0.5 : p;
+  const x = {l:r.left, r:r.right, t:r.left+r.width*p, b:r.left+r.width*p}[side] - box.left;
+  const y = {l:r.top+r.height*p, r:r.top+r.height*p, t:r.top, b:r.bottom}[side] - box.top;
+  return [x, y];
+}
+/* เส้นหักมุมฉากมุมโค้ง · นอน → ตั้ง → นอน (ออกซ้าย-ขวา) หรือ ตั้ง → นอน → ตั้ง (ออกบน-ล่าง) · ห้ามเส้นเฉียง */
+function route(x1,y1,x2,y2,m,vert){
+  const [a1,b1,a2,b2] = vert ? [y1,x1,y2,x2] : [x1,y1,x2,y2];   /* a = แกนที่วิ่งยาว · b = แกนข้าง */
+  const am = a1 + (a2-a1)*m, db = b2-b1;
+  const P = (a,b) => vert ? [b,a] : [a,b];
+  const pts = Math.abs(db) < 1 ? [P(a1,b1),P(a2,b2)] : [P(a1,b1),P(am,b1),P(am,b2),P(a2,b2)];
+  if (pts.length === 2) return {pts, d:`M${pts[0]} L${pts[1]}`};
+  const r = Math.min(10, Math.abs(db)/2, Math.abs(am-a1), Math.abs(a2-am));
+  const sa = Math.sign(a2-a1) || 1, sb = Math.sign(db);
+  const q = (a,b) => P(a,b).join(" ");
+  return {pts, d:`M${q(a1,b1)} L${q(am-sa*r,b1)} Q${q(am,b1)} ${q(am,b1+sb*r)}
+                 L${q(am,b2-sb*r)} Q${q(am,b2)} ${q(am+sa*r,b2)} L${q(a2,b2)}`};
+}
+/* จุดบนเส้นที่ระยะ t (0 = ต้นทาง · 1 = ปลายทาง) วัดตามความยาวจริง */
+function along(pts,t){
+  const len = (a,b) => Math.abs(b[0]-a[0]) + Math.abs(b[1]-a[1]);
+  let total = 0; for (let i = 0; i < pts.length-1; i++) total += len(pts[i],pts[i+1]);
+  let rest = t*total;
+  for (let i = 0; i < pts.length-1; i++){
+    const L = len(pts[i],pts[i+1]);
+    if (rest <= L || i === pts.length-2){ const k = L ? Math.min(1, rest/L) : 0;
+      return [pts[i][0] + (pts[i+1][0]-pts[i][0])*k, pts[i][1] + (pts[i+1][1]-pts[i][1])*k]; }
+    rest -= L;
+  }
+}
+/* multiplicity: วางข้างเส้น ห่างขอบกล่อง 10px · เส้นนอนวางเหนือเส้น · เส้นตั้งวางทางขวาของเส้น */
+function mult(stage, text, x, y, side){
+  const e = document.createElement("div");
+  e.className = "mult"; e.textContent = text;
+  const horiz = side === "l" || side === "r", out = {l:-1, r:1, t:-1, b:1}[side];
+  e.style.left = x + (horiz ? out*10 : 8) + "px";
+  e.style.top = y + (horiz ? -6 : out*8) + "px";
+  e.style.transform = horiz ? `translate(${out < 0 ? "-100%" : "0"},-100%)` : `translate(0,${out < 0 ? "-100%" : "0"})`;
+  stage.appendChild(e);
+}
+function draw(){
+  const stage = document.getElementById("stage"), svg = document.getElementById("wires");
+  const box = stage.getBoundingClientRect();
+  document.querySelectorAll(".wire-label,.mult").forEach(n=>n.remove());
+  svg.querySelectorAll("path.wire").forEach(n=>n.remove());   /* .wire เท่านั้น ไม่งั้นหัวลูกศรใน defs หาย */
+  for (const w of WIRES){
+    const a = document.getElementById(w.from), b = document.getElementById(w.to);
+    if (!a || !b){ console.warn("wire: ไม่พบ id", w.from, w.to); continue; }
+    const [x1,y1] = anchor(a, w.fs, box, w.fp), [x2,y2] = anchor(b, w.ts, box, w.tp);
+    const rt = route(x1, y1, x2, y2, w.mx === undefined ? 0.5 : w.mx, "tb".includes(w.fs));
+    const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("class", "wire");
+    p.setAttribute("d", rt.d);
+    if (w.kind === "comp") p.setAttribute("marker-start","url(#dia)");
+    if (w.kind === "inh") p.setAttribute("marker-end","url(#tri)");
+    svg.appendChild(p);
+    if (w.m1) mult(stage, w.m1, x1, y1, w.fs);
+    if (w.m2) mult(stage, w.m2, x2, y2, w.ts);
+    if (w.label){
+      const d = document.createElement("div");
+      d.className = "wire-label";
+      const [lx, ly] = along(rt.pts, w.lp === undefined ? 0.5 : w.lp);
+      d.style.left = lx + "px";
+      d.style.top  = ly + "px";
+      d.innerHTML = `<span class="pill">${w.label}</span>`;
+      stage.appendChild(d);
+      if (w.side){ const r = d.firstChild.getBoundingClientRect(), g = 6;   /* 6px clear beside the line (references/wires.md) */
+        const [ox, oy] = {above:[0, -(r.height/2 + g)], below:[0, r.height/2 + g], left:[-(r.width/2 + g), 0], right:[r.width/2 + g, 0]}[w.side];
+        d.style.left = (parseFloat(d.style.left) + ox) + "px"; d.style.top = (parseFloat(d.style.top) + oy) + "px"; }
+    }
+  }
+}
+document.fonts.ready.then(draw); draw(); window.addEventListener("resize", draw);
+</script>
+</body></html>

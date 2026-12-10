@@ -47,7 +47,7 @@
     { "pattern": "ช่องโหว่ทั้ง|ไล่หาช่องโหว่|ตรวจช่องโหว่|security audit|pen ?test|penetration test|audit[^\\n]{0,20}(ความปลอดภัย|security)", "skills": ["security-audit"] },
     { "pattern": "เว็บ[^\\n]{0,20}(animation|แอนิเม|เคลื่อนไหว|dynamic|มีชีวิต|เลื่อนแล้ว)|\\bgsap\\b|scroll-?driven|เว็บ(แบบ)?บท|one-?page site|\\bdynamic (web)?site\\b", "skills": ["ui-craft", "video-editing", "design-gate"] },
     { "pattern": "ภาษาไทย(ให้)?(ลื่น|เป็นธรรมชาติ|อ่านง่าย)|ขัดภาษา|ตรวจเข้ม|เกลาภาษา|แปล(เป็น)?ไทย|อ่านแล้ว(แข็ง|เหมือนแปล|ห้วน)", "skills": ["human-writing"] },
-    { "pattern": "diagram|ไดอะแกรม|แผนภาพ|flowchart|โฟลว์|\\ber\\b|sequence|architecture figure", "skills": ["diagrams", "design-gate"] },
+    { "pattern": "diagram|ไดอะแกรม|แผนภาพ|แผนผัง|ผังงาน|flowchart|โฟลว์|\\ber\\b|sequence|architecture figure|swimlane|bpmn|\\bdfd\\b|data flow|mind ?map|story ?map|site ?map|journey map|wardley", "skills": ["diagrams", "design-gate"] },
     { "pattern": "(สรุป|บันทึก|รายงาน)[^\\n]{0,15}ประชุม|meeting (notes|minutes|summary)", "skills": ["meeting"] },
     { "pattern": "(^|\\n)\\s*(ช่วย\\s*)?(?![^\\n]*(คืออะไร|ต่างกัน))(\\bcommit\\b|คอมมิต)|(^|\\n)(?![^\\n]*(ต่างกัน|ยังไง|อย่างไร|คืออะไร|difference|what is|\\?))[^\\n]*(\\bcommit\\b|คอมมิต)", "skills": ["workspace-rules"] },
     { "pattern": "ส่งงานต่อ|รับงานต่อ|ส่งต่องาน|ใบสั่งงาน|\\bhand-?off\\b|สลับโมเดล", "skills": ["handoff"] },

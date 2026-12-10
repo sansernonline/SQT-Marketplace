@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Figure — Roadmap</title>
+<!--
+  โครงที่ 5 · Roadmap — ของ skill `diagrams`
+  แม่แบบต้นทาง: diagram-figures/assets/figure-template.html (โครงหัวรูป ค่าสี และสคริปต์เส้น)
+  ใช้ตอบคำถาม "แต่ละสายงานจะทำอะไรในช่วงเวลาไหน และหมุดหมายสำคัญอยู่ตรงไหน"
+
+  แก้ 5 ที่:  1.หัวรูป  2.หัวคอลัมน์ช่วงเวลา  3.หมุดหมาย  4.แถวสายงานกับแถบงาน (grid-column = ช่วงเวลา)  5.คำอธิบายสี
+  เรนเดอร์:  python render-figure.py figure-roadmap.html figure.png 2
+-->
+<style>
+  :root{
+    --ink:#333B4A; --body:#414957; --muted:#7D8492; --faint:#7D8492;
+    --line:#CBD2DC; --line-soft:#E4E8EF; --line-strong:#5E6A7E;
+    --surface:#F8F9FC; --surface-2:#EEF1F6; --paper:#FFFFFF;
+    --accent:#2A78D6; --accent-deep:#2A4C86;
+    --warn:#C2831A; --warn-soft:#FDF6E7; --warn-line:#E8D6A6;
+    --shadow-1:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);
+    --shadow-2:0 1px 2px rgba(16,24,40,.08),0 8px 24px -4px rgba(16,24,40,.12);
+    --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--body);
+       -webkit-font-smoothing:antialiased;line-height:1.5}
+  .sheet{width:2000px;padding:48px 56px 40px}
+
+  /* ── หัวรูป ─────────────────────────────── */
+  .head > div:first-child:has(> .logo){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .head .logo{grid-row:span 2;width:48px;height:48px;border-radius:12px;display:block}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;
+        padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .head h1{font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.4}
+  .head .sub{font-size:15px;color:var(--muted);margin-top:5px}
+  .meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.75;white-space:nowrap}
+  .meta .tag{color:var(--accent);font-weight:700}
+
+  /* สีไอคอน/ป้าย — ต้องแปลว่าอะไรได้ทุกสี ไม่ใช่ใส่ให้สวย */
+  .t-neutral{background:#F1F3F6;border-color:#D5DAE2}
+  .t-edge   {background:#E9F4EC;border-color:#B9DAC3}
+  .t-app    {background:#EFEEFB;border-color:#C9C6EC}
+  .t-view   {background:#E9F1FB;border-color:#BCD3EE}
+  .t-data   {background:#EAF0F7;border-color:#BFD0E2}
+  .t-alert  {background:#FBEBEB;border-color:#EBC3C2}
+  .t-warn   {background:#FCF1E2;border-color:#EBCDA0}
+
+  /* ── เส้นเชื่อม ─────────────────────────── */
+  .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .wires path.wire{fill:none;stroke:var(--line-strong);stroke-width:1.8;stroke-linejoin:round}
+  .wires path.wire.planned{stroke-dasharray:7 6}
+  .wire-label{position:absolute;transform:translate(-50%,-50%);z-index:2}
+  .pill{display:inline-block;font-size:13px;color:var(--muted);background:var(--paper);
+        border:1px solid var(--line);border-radius:999px;padding:5px 16px;white-space:nowrap}
+
+  .legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px 28px;margin-top:32px;padding-top:18px;
+          border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  .legend .k{font-weight:700;color:var(--body)}
+  .legend .item{display:flex;align-items:center;gap:10px;white-space:nowrap}
+  .legend .sw{width:34px;height:22px;border-radius:7px;border:1.5px solid}
+  .legend .sw.focus{background:var(--paper);border:2px solid var(--accent)}
+  .foot{margin-top:14px;font-size:13px;color:var(--muted);line-height:1.8}
+
+
+  .board{position:relative;display:grid;grid-template-columns:220px repeat(4,1fr);margin-top:36px}
+  .guide{grid-row:1 / -1;border-left:1px solid var(--line-soft);pointer-events:none}
+  .colhead{grid-row:1;margin:0 8px 8px;padding:12px 18px;border-radius:14px;background:var(--surface-2);text-align:center}
+  .colhead .name{font-size:18px;font-weight:700;color:var(--ink);white-space:nowrap}
+  .colhead .desc{font-size:13.5px;color:var(--muted);white-space:nowrap}
+  .rail{grid-row:2;grid-column:2 / -1;align-self:center;height:2px;background:var(--line)}
+  .ms-label{grid-row:2;grid-column:1;align-self:center;padding:0 20px;font-size:12px;font-weight:700;
+            letter-spacing:.10em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+  .ms{grid-row:2;display:flex;align-items:center;gap:10px;padding:14px 4px;white-space:nowrap}
+  .ms .dia{flex:none;width:20px;height:20px;background:var(--accent-deep);transform:rotate(45deg);border-radius:3px;
+           border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--accent-deep)}
+  .ms .name{font-size:15px;font-weight:700;color:var(--ink);background:var(--paper);padding:2px 8px}
+  .ms.end{justify-self:end;flex-direction:row-reverse}
+  .lane{grid-column:1 / -1;margin:6px 0;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+  .lane-name{grid-column:1;align-self:center;padding:0 20px;z-index:1}
+  .lane-name .name{font-size:17px;font-weight:700;color:var(--ink);white-space:nowrap}
+  .lane-name .desc{font-size:13.5px;color:var(--muted);white-space:nowrap}
+  .bar{align-self:center;margin:18px 8px;padding:12px 18px;border:1.5px solid;border-radius:16px;
+       box-shadow:var(--shadow-1);z-index:1}
+  .bar .name{font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap}
+  .bar .desc{font-size:13.5px;color:var(--body);white-space:nowrap}
+  .bar.focus{background:var(--paper);border:2px solid var(--accent);border-radius:20px;box-shadow:var(--shadow-2)}
+  .bar.focus .name{color:var(--accent-deep)}
+
+</style></head>
+<body>
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <img class="logo" src="../../../assets/logo/logo-mark.svg" alt="" onerror="this.remove()">
+      <h1>แผนปี 2570 ร้านค้าออนไลน์ (ตัวอย่าง): ระบบสต็อกกลางต้องเสร็จก่อนเปิดโปรแกรมสะสมแต้ม</h1>
+      <div class="sub">แผนงานหนึ่งปีแบ่งเป็นสี่ไตรมาส · แถวบนสุดคือหมุดหมาย แล้วไล่ลงไปตามสายงาน</div>
+    </div>
+    <div class="meta">
+      <div><span class="tag">รูปที่ 1 · สไลด์ · Roadmap</span></div>
+      <div>เวอร์ชัน 1.0 · 10 ธันวาคม 2569</div>
+      <div>ทีมร้านค้าออนไลน์ (ตัวอย่าง)</div>
+    </div>
+  </div>
+
+  <div class="stage board" id="stage">
+    <div class="guide" style="grid-column:2"></div><div class="guide" style="grid-column:3"></div><div class="guide" style="grid-column:4"></div><div class="guide" style="grid-column:5"></div>
+    <div class="colhead" style="grid-column:2"><div class="name">ไตรมาส 1</div><div class="desc">ม.ค. – มี.ค. 2570</div></div><div class="colhead" style="grid-column:3"><div class="name">ไตรมาส 2</div><div class="desc">เม.ย. – มิ.ย. 2570</div></div><div class="colhead" style="grid-column:4"><div class="name">ไตรมาส 3</div><div class="desc">ก.ค. – ก.ย. 2570</div></div><div class="colhead" style="grid-column:5"><div class="name">ไตรมาส 4</div><div class="desc">ต.ค. – ธ.ค. 2570</div></div>
+    <div class="ms-label" >หมุดหมาย</div><div class="rail"></div><div class="ms end" style="grid-column:3"><span class="dia"></span><span class="name">เปิดเว็บไซต์ใหม่</span></div><div class="ms" style="grid-column:4;padding-left:40%"><span class="dia"></span><span class="name">ตรวจสต็อกกลางครั้งแรก</span></div><div class="ms end" style="grid-column:5"><span class="dia"></span><span class="name">ขายช่วงสิ้นปี</span></div>
+    <div class="lane" style="grid-row:3"></div><div class="lane-name" style="grid-row:3"><div class="name">สินค้าและคลัง</div><div class="desc">ของที่ขาย และของที่อยู่ในคลัง</div></div><div class="bar t-view" style="grid-row:3;grid-column:2 / span 1"><div class="name">จัดหมวดสินค้าใหม่</div><div class="desc">ลดหมวดให้ลูกค้าหาง่าย</div></div><div class="bar focus" style="grid-row:3;grid-column:3 / span 2"><div class="name">ระบบสต็อกกลาง</div><div class="desc">ตัดสต็อกอัตโนมัติทุกช่องทางขาย</div></div><div class="bar t-neutral" style="grid-row:3;grid-column:5 / span 1"><div class="name">นับสต็อกปลายปี</div><div class="desc">ตรวจกับระบบก่อนขายสิ้นปี</div></div>
+    <div class="lane" style="grid-row:4"></div><div class="lane-name" style="grid-row:4"><div class="name">หน้าร้านและการตลาด</div><div class="desc">สิ่งที่ลูกค้าเห็น</div></div><div class="bar t-view" style="grid-row:4;grid-column:2 / span 2"><div class="name">เว็บไซต์ร้านเวอร์ชันใหม่</div><div class="desc">หน้าแรก หน้าสินค้า และตะกร้าใหม่</div></div><div class="bar t-neutral" style="grid-row:4;grid-column:5 / span 1"><div class="name">โปรแกรมสะสมแต้ม</div><div class="desc">เริ่มหลังสต็อกกลางเสร็จ</div></div>
+    <div class="lane" style="grid-row:5"></div><div class="lane-name" style="grid-row:5"><div class="name">ชำระเงินและบัญชี</div><div class="desc">เงินเข้า และเอกสารภาษี</div></div><div class="bar t-view" style="grid-row:5;grid-column:2 / span 1"><div class="name">รับชำระผ่านพร้อมเพย์</div><div class="desc">QR ตรงกับยอดสั่งซื้อ</div></div><div class="bar t-warn" style="grid-row:5;grid-column:3 / span 2"><div class="name">ใบกำกับภาษีอัตโนมัติ</div><div class="desc">รอตัดสินใจเรื่องจดภาษีมูลค่าเพิ่ม</div></div><div class="bar t-neutral" style="grid-row:5;grid-column:5 / span 1"><div class="name">ปิดบัญชีรายเดือน</div><div class="desc">ดึงยอดขายเข้าบัญชีเอง</div></div>
+    <div class="lane" style="grid-row:6"></div><div class="lane-name" style="grid-row:6"><div class="name">ขนส่งและหลังการขาย</div><div class="desc">ส่งของ และรับคืน</div></div><div class="bar t-neutral" style="grid-row:6;grid-column:3 / span 1"><div class="name">เทียบราคาขนส่ง</div><div class="desc">เลือกเจ้าที่ถูกที่สุดต่อออเดอร์</div></div><div class="bar t-neutral" style="grid-row:6;grid-column:4 / span 2"><div class="name">ระบบรับคืนสินค้า</div><div class="desc">ลูกค้าแจ้งคืนเองผ่านเว็บ</div></div>
+  </div>
+
+  <div class="legend">
+    <span class="k">สีของแถบงาน</span>
+    <span class="item"><span class="sw t-view"></span>กำลังทำ</span>
+    <span class="item"><span class="sw t-neutral"></span>วางแผนไว้</span>
+    <span class="item"><span class="sw t-warn"></span>มีเงื่อนไขที่ต้องตัดสินใจก่อน</span>
+    <span class="item"><span class="sw focus"></span>งานหลักของปี (มีเพียงหนึ่งแถบ)</span>
+    <span class="item">◆ หมุดหมาย = วันที่ต้องทันจริง</span>
+  </div>
+  <div class="foot">
+    ความกว้างของแถบคือช่วงไตรมาสที่ทำงานนั้น ไม่ใช่จำนวนคนหรือจำนวนชั่วโมง · ข้อมูลทั้งหมดเป็นตัวอย่างสมมติ<br>
+    ภาษีมูลค่าเพิ่ม = VAT · พร้อมเพย์ = PromptPay · แผนนี้เป็นแผนระดับหัวข้อ ไม่ใช่ตารางงานรายวัน
+  </div>
+</div>
+
+<script>
+/* รูปนี้ไม่มีเส้นเชื่อม — ช่วงเวลาอ่านจากคอลัมน์ ไม่ต้องใช้ WIRES */
+</script>
+</body></html>
