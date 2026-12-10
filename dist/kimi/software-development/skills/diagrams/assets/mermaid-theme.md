@@ -45,7 +45,7 @@
 
 ```
 classDef focus fill:#EDF1FB,stroke:#2A78D6,stroke-width:1.5px,color:#2A4C86
-classDef ext   fill:#F6F7FB,stroke:#C6CCD8,color:#7D8492
+classDef ext   fill:#F6F7FB,stroke:#C6CCD8,color:#4A5466
 classDef store fill:#FFFFFF,stroke:#C6CCD8,color:#414957
 ```
 
@@ -113,7 +113,7 @@ classDef store fill:#FFFFFF,stroke:<LINE>,color:<TEXT>
 %%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
 flowchart TB
   classDef focus fill:#EDF1FB,stroke:#2A78D6,stroke-width:1.5px,color:#2A4C86
-  classDef ext fill:#F6F7FB,stroke:#C6CCD8,color:#7D8492
+  classDef ext fill:#F6F7FB,stroke:#C6CCD8,color:#4A5466
   classDef store fill:#FFFFFF,stroke:#C6CCD8,color:#414957
 
   user([พนักงานคลัง]):::ext
@@ -242,7 +242,7 @@ erDiagram
 %%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
 flowchart TB
   classDef focus fill:#EDF1FB,stroke:#2A78D6,stroke-width:1.5px,color:#2A4C86
-  classDef ext   fill:#F6F7FB,stroke:#C6CCD8,color:#7D8492
+  classDef ext   fill:#F6F7FB,stroke:#C6CCD8,color:#4A5466
   classDef store fill:#FFFFFF,stroke:#C6CCD8,color:#414957
 
   cdn["Cloudflare<br><small>TLS · WAF</small>"]:::ext

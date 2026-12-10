@@ -1,5 +1,10 @@
 # Changelog — software-development
 
+## 4.11.1 — 2026-12-10
+
+- diagrams: ตัวหนังสือรองในแม่แบบ HTML 16 ไฟล์เข้มขึ้นตามตาราง "Works" ใน `design-system.md` · `--muted` จาก `#7D8492` (contrast 3.8:1) เป็น `#4A5466` (7.6:1) · `--faint` ที่ใช้กับเชิงอรรถและโน้ตเล็กจาก `#A9AEB9` (2.2:1) เป็น `#5E6A7E` (5.5:1)
+- สีเดียวกันนี้แก้ใน `svg-engine/theme.py` (`MUTED` · `FAINT`) · สีตัวหนังสือ `classDef ext` ใน `mermaid-theme.md` · สีกลาง ๆ (`--neu`) ของ journey
+
 ## 4.11.0 — 2026-12-10
 
 - skill ใหม่ `stack-rust` และ `stack-go` (คำสั่ง build/test/lint · รูปแบบโค้ด · ความปลอดภัย · เช็กก่อนเสร็จ) พร้อม eval 6 เคส
