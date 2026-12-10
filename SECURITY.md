@@ -2,9 +2,7 @@
 
 ## แจ้งช่องโหว่
 
-แจ้งผ่านหน้า Security ของ repo `sansernonline/SQT-Marketplace` บน GitHub (Report a vulnerability) อย่าเปิด issue สาธารณะสำหรับช่องโหว่ · ใส่ plugin ที่เกี่ยว ขั้นที่ทำซ้ำได้ และผลที่เห็น
-
-(รอยืนยัน · ผู้ใช้: เปิด private vulnerability reporting ใน Settings > Code security ของ repo ถ้ายังไม่เปิด · ถ้าไม่เปิด ให้เจ้าของระบุช่องทางอื่นแทนบรรทัดนี้)
+แจ้งผ่าน [Report a vulnerability](https://github.com/sansernonline/SQT-Marketplace/security/advisories/new) ในหน้า Security ของ repo `sansernonline/SQT-Marketplace` บน GitHub · อย่าเปิด issue สาธารณะสำหรับช่องโหว่ · ใส่ plugin ที่เกี่ยว ขั้นที่ทำซ้ำได้ และผลที่เห็น
 
 ## สิ่งที่ plugin ทำกับเครื่อง
 
