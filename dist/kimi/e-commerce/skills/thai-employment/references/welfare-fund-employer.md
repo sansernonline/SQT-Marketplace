@@ -23,7 +23,7 @@ Head-count, provident fund and payroll dates come from the company's own records
 
 | Item | Value | Status |
 |---|---|---|
-| First collection month | **January 2027 (1 ม.ค. 2570)**, moved from 1 Oct 2026 (2569) | Cabinet took up the draft decree 14 Oct 2026 (2569); a decree B.E. 2569 is indexed as published 22 Oct 2026 (2569) (Royal Gazette vol. 143, part 65 ก). The 1 Jan 2027 (1 Jan 2570) date comes from news reports of that decree (รอยืนยัน · ภายนอก: read section 4 of the decree in the Royal Gazette) |
+| First collection month | **1 Jan 2027 (2570)**, moved from 1 Oct 2026 (2569) | Cabinet took up the draft decree 14 Oct 2026 (2569); a decree B.E. 2569 is indexed as published 22 Oct 2026 (2569) (Royal Gazette vol. 143, part 65 ก). The 1 Jan 2027 (2570) date comes from news reports of that decree (รอยืนยัน · ภายนอก: read section 4 of the decree in the Royal Gazette) |
 | Rate, first period | **0.25% of wages** from the employee + **0.25%** from the employer | Official for the earlier schedule (government page, 6 Aug 2026 (2569)). The new ministerial regulation on rates (B.E. 2569) keeps 0.25% per news reports (รอยืนยัน · ภายนอก: the rate regulation in the Royal Gazette) |
 | Rate, later period | **0.5%** each side | Step-up date: news says 1 Jan 2032 (2575); the earlier official schedule said 1 Oct 2031 (2574) (รอยืนยัน · ภายนอก: rate regulation B.E. 2569) |
 | Wage cap | none stated on the official page | (รอยืนยัน · ภายนอก: กสร. — is there a ceiling like social security's?) |
