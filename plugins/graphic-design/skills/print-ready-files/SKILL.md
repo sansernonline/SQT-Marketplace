@@ -55,3 +55,5 @@ Passing still means you must ask the shop and ask for a proof. With no poppler t
 - [`references/print-specs.json`](references/print-specs.json) — thresholds the script reads
 - [`references/sources.md`](references/sources.md) — open when re-checking sources (last checked 2026-10-26)
 - [`references/label-packaging.md`](references/label-packaging.md) — open for stickers, boxes and pouches: dieline, bleed, and the text Thai law requires on food and cosmetic labels
+- [references/multipage-imposition.md](references/multipage-imposition.md) — open for a booklet, catalogue or any job over 2 pages: page count multiples, binding, imposition, creep
+- [references/packaging-dieline-ppwr.md](references/packaging-dieline-ppwr.md) — open for a box or pouch: dieline workflow and EU packaging rules (only if sold into the EU)
