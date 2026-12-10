@@ -416,6 +416,7 @@
     "evals/test-automation-app-verifier-setup-trigger/case.yaml": "เคส eval: โปรเจกต์เว็บ Express ไม่มีวิธีให้ agent เปิดแอปดูผลเอง ผู้ใช้ต้องเปิดแล้วเล่าให้ฟังทุกครั้ง ไม่เอ่ยชื่อ skill ต้องทำให้ app-verifier-setup ถูกเปิด",
     "evals/document-design-branded-document-design-behaviour/case.yaml": "เคส eval: ขอทำรายงาน Word ที่ดูออกแบบ ต้องหาสีจากโปรเจกต์ก่อน ฟอนต์ไทยกับอังกฤษคู่กัน แปลงเป็น PDF แล้วเปิดดูทุกหน้า และแก้ที่ต้นฉบับ markdown",
     "evals/document-design-branded-document-design-trigger/case.yaml": "เคส eval: ต้องส่งใบเสนอราคาและรายงานเป็น Word ให้ลูกค้าให้ดูมืออาชีพ มีสีแบรนด์ ฟอนต์ไทยไม่เพี้ยน ไม่เอ่ยชื่อ skill ต้องทำให้ branded-document-design ถูกเปิด",
+    "evals/diagrams-diagram-catalog-behaviour/case.yaml": "เคส eval: ขอ DFD ระดับ 0 สำหรับ SRS และ threat model ต้องใช้แม่แบบ figure-dfd.html มีเส้นขอบเขตความเชื่อถือ ไม่ใช้ Mermaid ในเอกสารส่งงาน",
     "evals/diagrams-diagram-figures-behaviour/case.yaml": "เคส eval: ขอผังขั้นตอนและผังเงินสำหรับแผนธุรกิจ ต้องถามที่อยู่ ผู้อ่าน คำถามเดียวของรูปก่อน คัดลอกโครงสำเร็จรูปมาแก้ ใช้สีหลักของโปรเจกต์ และป้ายเป็นภาษาไทยสำหรับคนไม่ใช่ช่าง",
     "evals/diagrams-diagram-figures-trigger/case.yaml": "เคส eval: แผนธุรกิจที่ส่งลูกค้ามีผังขั้นตอนของร้านกับผังเงินเข้าออก อยากให้รูปดูออกแบบ ไม่เอ่ยชื่อ skill ต้องทำให้ diagram-figures ถูกเปิด",
     "evals/slide-deck-html-slide-deck-behaviour/case.yaml": "เคส eval: ขอสไลด์ HTML ไฟล์เดียวสำหรับ demo ต้องเขียนหัวสไลด์เป็นข้อสรุป สร้างด้วยสคริปต์ รันตัวตรวจจนไม่มีปัญหา และเปิดภาพทุกแผ่นก่อนส่ง",

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Figure — Wardley map</title>
+<!--
+  โครงที่ 7 · Wardley map — ของ skill `diagrams`
+  แม่แบบต้นทาง: diagram-figures/assets/figure-template.html (โครงหัวรูป ค่าสี และสคริปต์เส้น)
+  ใช้ตอบคำถาม "ส่วนไหนของห่วงโซ่คุณค่าอยู่ตรงไหนของวิวัฒนาการ ควรสร้างเอง หรือควรซื้อ/เช่า"
+
+  แก้ 5 ที่:  1.หัวรูป  2.โหนดใน .plot (left = ตำแหน่งวิวัฒนาการ %, top = ความใกล้ผู้ใช้)  3.โหนด .focus  4.คำอธิบายสี  5.WIRES ท้ายไฟล์ (ใช้ fs:b / ts:t)
+  เรนเดอร์:  python render-figure.py figure-wardley.html figure.png 2
+-->
+<style>
+  :root{
+    --ink:#333B4A; --body:#414957; --muted:#7D8492; --faint:#7D8492;
+    --line:#CBD2DC; --line-soft:#E4E8EF; --line-strong:#5E6A7E;
+    --surface:#F8F9FC; --surface-2:#EEF1F6; --paper:#FFFFFF;
+    --accent:#2A78D6; --accent-deep:#2A4C86;
+    --warn:#C2831A; --warn-soft:#FDF6E7; --warn-line:#E8D6A6;
+    --shadow-1:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);
+    --shadow-2:0 1px 2px rgba(16,24,40,.08),0 8px 24px -4px rgba(16,24,40,.12);
+    --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--body);
+       -webkit-font-smoothing:antialiased;line-height:1.5}
+  .sheet{width:2000px;padding:48px 56px 40px}
+
+  /* ── หัวรูป ─────────────────────────────── */
+  .head > div:first-child:has(> .logo){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .head .logo{grid-row:span 2;width:48px;height:48px;border-radius:12px;display:block}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;
+        padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .head h1{font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.4}
+  .head .sub{font-size:15px;color:var(--muted);margin-top:5px}
+  .meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.75;white-space:nowrap}
+  .meta .tag{color:var(--accent);font-weight:700}
+
+  /* สีไอคอน/ป้าย — ต้องแปลว่าอะไรได้ทุกสี ไม่ใช่ใส่ให้สวย */
+  .t-neutral{background:#F1F3F6;border-color:#D5DAE2}
+  .t-edge   {background:#E9F4EC;border-color:#B9DAC3}
+  .t-app    {background:#EFEEFB;border-color:#C9C6EC}
+  .t-view   {background:#E9F1FB;border-color:#BCD3EE}
+  .t-data   {background:#EAF0F7;border-color:#BFD0E2}
+  .t-alert  {background:#FBEBEB;border-color:#EBC3C2}
+  .t-warn   {background:#FCF1E2;border-color:#EBCDA0}
+
+  /* ── เส้นเชื่อม ─────────────────────────── */
+  .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .wires path.wire{fill:none;stroke:var(--line-strong);stroke-width:1.8;stroke-linejoin:round}
+  .wires path.wire.planned{stroke-dasharray:7 6}
+  .wire-label{position:absolute;transform:translate(-50%,-50%);z-index:2}
+  .pill{display:inline-block;font-size:13px;color:var(--muted);background:var(--paper);
+        border:1px solid var(--line);border-radius:999px;padding:5px 16px;white-space:nowrap}
+
+  .legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px 28px;margin-top:32px;padding-top:18px;
+          border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  .legend .k{font-weight:700;color:var(--body)}
+  .legend .item{display:flex;align-items:center;gap:10px;white-space:nowrap}
+  .legend .sw{width:34px;height:22px;border-radius:7px;border:1.5px solid}
+  .legend .sw.focus{background:var(--paper);border:2px solid var(--accent)}
+  .foot{margin-top:14px;font-size:13px;color:var(--muted);line-height:1.8}
+
+
+  .wmap{position:relative;display:grid;grid-template-columns:150px 1fr;margin-top:36px}
+  .yaxis{grid-row:1;grid-column:1;position:relative;padding-right:16px;display:flex;flex-direction:column;
+         justify-content:space-between;align-items:flex-end;text-align:right}
+  .yaxis .lab{font-size:13.5px;font-weight:700;color:var(--body);line-height:1.5;white-space:nowrap}
+  .yaxis .lab small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+  .yaxis .bar{position:absolute;right:0;top:0;bottom:0;width:2px;background:var(--line-strong)}
+  .yaxis .bar::before{content:"";position:absolute;top:-2px;left:-4px;border:5px solid transparent;border-bottom:8px solid var(--line-strong);border-top:0}
+  .plot{grid-row:1;grid-column:2;position:relative;height:640px;border-left:2px solid var(--line-strong)}
+  .band{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line);width:25%}
+  .band:first-child{border-left:0}
+  .xaxis{grid-row:2;grid-column:2;position:relative;border-top:2px solid var(--line-strong);display:grid;grid-template-columns:repeat(4,1fr)}
+  .xaxis .st{padding:12px 8px 0;text-align:center}
+  .xaxis .name{font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap}
+  .xaxis .desc{font-size:13.5px;color:var(--muted);white-space:nowrap}
+  .xtitle{grid-row:3;grid-column:2;text-align:right;font-size:13.5px;font-weight:700;color:var(--body);margin-top:10px}
+  .node{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 20px;
+        border:1.5px solid;border-radius:999px;box-shadow:var(--shadow-1);white-space:nowrap}
+  .node .dot{flex:none;width:12px;height:12px;border-radius:50%;background:currentColor}
+  .node .name{font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap}
+  .node.t-neutral{color:#5C6675} .node.t-view{color:#2A6FC0} .node.t-app{color:#5B57C4} .node.t-data{color:#3C5E85}
+  .node.focus{background:var(--paper);border:2px solid var(--accent);color:var(--accent);box-shadow:var(--shadow-2);padding:12px 24px}
+  .node.focus .name{color:var(--accent-deep)}
+
+</style></head>
+<body>
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <img class="logo" src="../../../assets/logo/logo-mark.svg" alt="" onerror="this.remove()">
+      <h1>ร้านค้าออนไลน์ (ตัวอย่าง): สร้างเองเฉพาะระบบแนะนำสินค้า ที่เหลือซื้อหรือเช่าได้</h1>
+      <div class="sub">แผนที่ห่วงโซ่คุณค่า · ยิ่งอยู่บนยิ่งใกล้ลูกค้า ยิ่งอยู่ขวายิ่งเป็นของสำเร็จรูปที่ใครก็หาซื้อได้</div>
+    </div>
+    <div class="meta">
+      <div><span class="tag">รูปที่ 3 · สไลด์ · Wardley map</span></div>
+      <div>เวอร์ชัน 1.0 · 10 ธันวาคม 2569</div>
+      <div>ทีมร้านค้าออนไลน์ (ตัวอย่าง)</div>
+    </div>
+  </div>
+
+  <div class="stage wmap" id="stage">
+    <svg class="wires" id="wires"></svg>
+    <div class="yaxis">
+      <div class="lab">ใกล้ลูกค้า<small>ลูกค้าเห็นและสัมผัสเอง</small></div>
+      <div class="lab">ไกลจากลูกค้า<small>อยู่เบื้องหลัง ลูกค้าไม่เห็น</small></div>
+      <span class="bar"></span>
+    </div>
+    <div class="plot">
+      <div class="band" style="left:0"></div><div class="band" style="left:25%"></div><div class="band" style="left:50%"></div><div class="band" style="left:75%"></div>
+      <div class="node t-neutral" id="u" style="left:70%;top:24px"><span class="dot"></span><span class="name">ลูกค้า</span></div>
+      <div class="node t-view" id="n1" style="left:66%;top:150px"><span class="dot"></span><span class="name">อยากสั่งของได้ง่าย</span></div>
+      <div class="node t-view" id="n2" style="left:84%;top:150px"><span class="dot"></span><span class="name">อยากได้ของครบและเร็ว</span></div>
+      <div class="node t-app" id="c1" style="left:58%;top:276px"><span class="dot"></span><span class="name">หน้าร้านออนไลน์</span></div>
+      <div class="node t-app" id="c2" style="left:74%;top:276px"><span class="dot"></span><span class="name">ตะกร้าและชำระเงิน</span></div>
+      <div class="node t-app" id="c3" style="left:91%;top:276px"><span class="dot"></span><span class="name">จัดส่งพัสดุ</span></div>
+      <div class="node focus" id="d1" style="left:33%;top:402px"><span class="dot"></span><span class="name">ระบบแนะนำสินค้า</span></div>
+      <div class="node t-data" id="d2" style="left:58%;top:402px"><span class="dot"></span><span class="name">แพลตฟอร์มร้านค้า</span></div>
+      <div class="node t-data" id="d3" style="left:74%;top:402px"><span class="dot"></span><span class="name">ช่องทางชำระเงิน</span></div>
+      <div class="node t-data" id="d4" style="left:91%;top:402px"><span class="dot"></span><span class="name">บริษัทขนส่ง</span></div>
+      <div class="node t-app" id="e1" style="left:33%;top:528px"><span class="dot"></span><span class="name">ข้อมูลพฤติกรรมลูกค้า</span></div>
+      <div class="node t-data" id="e2" style="left:88%;top:528px"><span class="dot"></span><span class="name">เซิร์ฟเวอร์คลาวด์</span></div>
+    </div>
+    <div class="xaxis">
+      <div class="st"><div class="name">I · จุดกำเนิด (Genesis)</div><div class="desc">ใหม่ ยังไม่มีใครเข้าใจดี</div></div>
+      <div class="st"><div class="name">II · สร้างเอง (Custom)</div><div class="desc">ทำเฉพาะงาน เรียนรู้ระหว่างใช้</div></div>
+      <div class="st"><div class="name">III · ผลิตภัณฑ์ (Product)</div><div class="desc">ซื้อสำเร็จรูป แข่งกันที่ฟีเจอร์</div></div>
+      <div class="st"><div class="name">IV · สินค้าพื้นฐาน (Commodity)</div><div class="desc">มาตรฐานเดียว ใช้แบบจ่ายตามใช้</div></div>
+    </div>
+    <div class="xtitle">วิวัฒนาการ (ซ้ายไปขวา) →</div>
+  </div>
+
+  <div class="legend">
+    <span class="k">สีของจุด</span>
+    <span class="item"><span class="sw t-neutral"></span>ผู้ใช้</span>
+    <span class="item"><span class="sw t-view"></span>ความต้องการของลูกค้า</span>
+    <span class="item"><span class="sw t-app"></span>ความสามารถที่ร้านต้องมี</span>
+    <span class="item"><span class="sw t-data"></span>ส่วนที่ซื้อหรือเช่า</span>
+    <span class="item"><span class="sw focus"></span>ส่วนที่เลือกสร้างเอง (มีเพียงหนึ่งจุด)</span>
+  </div>
+  <div class="foot">
+    เส้นเชื่อมแปลว่า "ส่วนบนต้องพึ่งส่วนล่าง" ไม่ใช่ลำดับเวลา · ตำแหน่งซ้ายขวาคือช่วงวิวัฒนาการของส่วนนั้น · ข้อมูลทั้งหมดเป็นตัวอย่างสมมติ<br>
+    ตำแหน่งบนแผนที่เป็นการประเมินด้วยตา ไม่ใช่ตัวเลขวัดจริง
+  </div>
+</div>
+
+<script>
+const WIRES = [
+  {from:"u", fs:"b", to:"n1", ts:"t"},
+  {from:"u", fs:"b", to:"n2", ts:"t"},
+  {from:"n1", fs:"b", to:"c1", ts:"t"},
+  {from:"n1", fs:"b", to:"c2", ts:"t"},
+  {from:"n2", fs:"b", to:"c3", ts:"t"},
+  {from:"c1", fs:"b", to:"d1", ts:"t"},
+  {from:"c1", fs:"b", to:"d2", ts:"t"},
+  {from:"c2", fs:"b", to:"d3", ts:"t"},
+  {from:"c3", fs:"b", to:"d4", ts:"t"},
+  {from:"d1", fs:"b", to:"e1", ts:"t"},
+  {from:"d2", fs:"b", to:"e2", ts:"t"}
+];
+/* สายเชื่อม — แก้เฉพาะรายการนี้
+   fs/ts = ด้านที่เส้นออก-เข้า (l r t b) · fp/tp = ตำแหน่งบนขอบ 0..1 · mx = ตำแหน่งจุดหักบนช่วงกลาง 0..1
+   planned:true = เส้นประ สำหรับของที่ยังไม่ได้เชื่อมจริง */
+function anchor(el, side, box, p){
+  const r = el.getBoundingClientRect();
+  p = (p === undefined) ? 0.5 : p;
+  const x = {l:r.left, r:r.right, t:r.left+r.width*p, b:r.left+r.width*p}[side] - box.left;
+  const y = {l:r.top+r.height*p, r:r.top+r.height*p, t:r.top, b:r.bottom}[side] - box.top;
+  return [x, y];
+}
+/* เส้นหักมุมฉากมุมโค้ง: นอน → ตั้ง → นอน (ออกด้านข้าง) หรือ ตั้ง → นอน → ตั้ง (ออกด้านบน-ล่าง) · ห้ามเส้นเฉียง */
+function elbow(x1,y1,x2,y2,mx,vert){
+  if (vert){
+    const ym = y1 + (y2-y1)*mx, dx = x2-x1;
+    if (Math.abs(dx) < 1) return {d:`M${x1} ${y1} L${x2} ${y2}`};
+    const r = Math.min(10, Math.abs(dx)/2, Math.abs(ym-y1), Math.abs(y2-ym));
+    const sy = Math.sign(y2-y1) || 1, sx = Math.sign(dx);
+    return {d:`M${x1} ${y1} L${x1} ${ym-sy*r} Q${x1} ${ym} ${x1+sx*r} ${ym}
+               L${x2-sx*r} ${ym} Q${x2} ${ym} ${x2} ${ym+sy*r} L${x2} ${y2}`};
+  }
+  const xm = x1 + (x2-x1)*mx, dy = y2-y1;
+  if (Math.abs(dy) < 1) return {d:`M${x1} ${y1} L${x2} ${y2}`};
+  const r = Math.min(10, Math.abs(dy)/2, Math.abs(xm-x1), Math.abs(x2-xm));
+  const sx = Math.sign(x2-x1) || 1, sy = Math.sign(dy);
+  return {d:`M${x1} ${y1} L${xm-sx*r} ${y1} Q${xm} ${y1} ${xm} ${y1+sy*r}
+             L${xm} ${y2-sy*r} Q${xm} ${y2} ${xm+sx*r} ${y2} L${x2} ${y2}`};
+}
+function draw(){
+  const stage = document.getElementById("stage"), svg = document.getElementById("wires");
+  const box = stage.getBoundingClientRect();
+  svg.querySelectorAll("path.wire").forEach(n=>n.remove());   /* .wire เท่านั้น */
+  for (const w of WIRES){
+    const a = document.getElementById(w.from), b = document.getElementById(w.to);
+    if (!a || !b){ console.warn("wire: ไม่พบ id", w.from, w.to); continue; }
+    const [x1,y1] = anchor(a, w.fs, box, w.fp), [x2,y2] = anchor(b, w.ts, box, w.tp);
+    const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("class", "wire" + (w.planned ? " planned" : ""));
+    p.setAttribute("d", elbow(x1, y1, x2, y2, w.mx === undefined ? 0.5 : w.mx, w.fs === "b" || w.fs === "t").d);
+    svg.appendChild(p);
+  }
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(draw); window.addEventListener("resize", draw);
+
+</script>
+</body></html>

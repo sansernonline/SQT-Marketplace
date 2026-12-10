@@ -18,6 +18,17 @@
 - skill ใหม่ `stack-wordpress`: สิทธิ์และ nonce ทุก action · sanitize ขาเข้า escape ขาออก · `$wpdb->prepare` · REST `permission_callback` · Abilities API ของ WordPress 6.9 และ MCP Adapter · i18n · Plugin Check/WPCS · ส่งขึ้น wordpress.org · ตัวอย่าง PHP ผ่าน `php -l` · eval 3 เคส
 - skill ใหม่ `software-law` (ข้อมูลทั่วไป ไม่ใช่คำแนะนำกฎหมาย): สัญญาจ้างพัฒนา · SLA · ข้อจำกัดความรับผิด · NDA · ลิขสิทธิ์โค้ดงานจ้าง · DPA เมื่อเราเป็นผู้ประมวลผล · โอเพนซอร์สใน product ที่ขาย · EU Cyber Resilience Act · EU AI Act · eval 3 เคส
 - cicd-and-release ไฟล์ใหม่ `windows-packaging.md` (MSIX · code signing · SmartScreen · อัปเดตอัตโนมัติ · แอป tray · winget · บันทึกว่าหน้า Microsoft Learn 2 หน้าให้รายชื่อประเทศของ Azure Artifact Signing ไม่ตรงกัน) · security-gate ไฟล์ใหม่ `owasp-agentic.md` (ASI01–ASI10 และ LLM Top 10 2025) · product-planning ไฟล์ใหม่ `client-pipeline.md` (ใบเสนอโครงการและ pipeline ลูกค้า)
+## 4.8.27 — 2026-12-10
+
+- ui-craft: หลักสถานะ "ถูกเลือก" ของปุ่ม แท็บ และ segmented control 4 ข้อ (เปลี่ยนทั้งก้อน ห้ามแถบหนาด้านเดียว · ทั้งแอปแบบเดียว · เลือกไม่กี่ตัวใช้พื้นทึบ หลายตัวใช้พื้นอ่อนกับขอบ · contrast 3:1 และ 4.5:1 ตรวจทั้ง 2 ธีม) ใน `references/states-and-checks.md` จากที่เจ้าของเลือกแบบ A ใน mockup Capit
+
+## 4.8.26 — 2026-12-10
+
+- diagrams: ตารางรวม `references/diagram-catalog.md` รู้จัก diagram ทุกชนิดในงาน software (UML · สถาปัตยกรรม · ข้อมูล · กระบวนการ · product/UX · โปรเจกต์ · อื่น ๆ) บอกว่าแต่ละชนิดตอบคำถามอะไร ใส่เอกสารไหน และเริ่มจากแม่แบบไหน · ชนิดที่ใช้น้อยชี้แม่แบบที่ใกล้สุดและมาตรฐานทางการ
+- diagrams: แม่แบบภาพตาม house style ชนิดใหม่ DFD · network · swimlane · use case · C4 container/component · class · user journey · user story map · site map · roadmap · mind map · Wardley map แต่ละชนิดมี `assets/figure-<ชนิด>.html` และ `references/layout-<ชนิด>.md`
+- diagrams: `references/mermaid-catalog.md` แม่แบบ Mermaid พร้อมบรรทัดธีม 13 ชนิดสำหรับ README/PR (class · journey · gitGraph · mindmap · timeline · block · C4 · quadrant · requirement · packet · architecture · kanban · xychart) ทดสอบเรนเดอร์กับ Mermaid 12.4.1 · sankey ไม่ใส่เพราะป้ายไทยเรนเดอร์ไม่ได้
+- eval ใหม่ `diagrams-diagram-catalog-behaviour`: ขอ DFD สำหรับ SRS ต้องใช้แม่แบบ DFD ไม่ใช้ Mermaid
+
 
 ## 4.8.25 — 2026-12-10
 

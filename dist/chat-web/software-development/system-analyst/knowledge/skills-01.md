@@ -1170,8 +1170,9 @@ Use when a doc, slide, README or PR needs a diagram or figure
 
 | Job (what the user says) | Open |
 |---|---|
-| "Figure for the SRS, BRD, slide or print", "designed diagram", "architecture picture with AWS or Kubernetes icons" | [`references/diagram-figures.md`](references/diagram-figures.md) (engines: [`references/engine-svg-python.md`](references/engine-svg-python.md), [`references/engine-mermaid.md`](references/engine-mermaid.md); layouts: [`references/layout-flow.md`](references/layout-flow.md), [`references/layout-cloud.md`](references/layout-cloud.md), [`references/layout-context.md`](references/layout-context.md), [`references/layout-deployment.md`](references/layout-deployment.md)) |
-| "Quick diagram for the README", "sequence or ER in the PR", "a flow in a code note" | [`references/software-diagrams.md`](references/software-diagrams.md) |
+| A named diagram type ("DFD", "swimlane", "use case", "class", "C4 container", "story map", "site map", "journey map", "roadmap", "mind map", "Wardley", "network"), or unsure which picture answers the question | [`references/diagram-catalog.md`](references/diagram-catalog.md): every type in software work, the question it answers, and the template to copy |
+| "Figure for the SRS, BRD, slide or print", "designed diagram", "architecture picture with AWS or Kubernetes icons" | [`references/diagram-figures.md`](references/diagram-figures.md) (engines: [`references/engine-svg-python.md`](references/engine-svg-python.md), [`references/engine-mermaid.md`](references/engine-mermaid.md); one `references/layout-<type>.md` per template, listed in the template table of `diagram-figures.md`) |
+| "Quick diagram for the README", "sequence or ER in the PR", "a flow in a code note" | [`references/software-diagrams.md`](references/software-diagrams.md) · other Mermaid types (class · journey · gitGraph · mindmap · timeline · C4 …): [`references/mermaid-catalog.md`](references/mermaid-catalog.md) |
 | "Image or SVG in a Markdown doc", "ASCII art for a comment" | [`references/markdown-visuals.md`](references/markdown-visuals.md) (ASCII patterns: [`references/ascii-patterns.md`](references/ascii-patterns.md); SVG snippets: [`references/svg-snippets.md`](references/svg-snippets.md)) |
 
 Icons: [`references/icons.md`](references/icons.md). Colour by domain: [`references/colour-by-domain.md`](references/colour-by-domain.md). Mistakes to avoid: [`references/pitfalls.md`](references/pitfalls.md). Mixing formats in one doc: [`references/combining-formats.md`](references/combining-formats.md).
@@ -1400,6 +1401,119 @@ The shape must be readable at 24px, because detail beyond 3 strokes turns into a
   If the machine has none of them, the figure silently falls back to a font that places vowels in the wrong position, so **always render and look**.
 
 
+## reference: diagram-catalog.md
+
+# Diagram catalog — every diagram type in software work, the question it answers, and the template to start from
+
+Open this when someone names a diagram type, or when you are unsure which picture answers the question. Each row says which template to copy. "Figure" = designed HTML template for delivered documents, slides and print ([`diagram-figures.md`](diagram-figures.md)). "Mermaid" = quick block for README, PR or chat ([`mermaid-catalog.md`](mermaid-catalog.md), [`software-diagrams.md`](software-diagrams.md)); never put Mermaid in a delivered document. "Engine" = Mermaid source rendered in house style by `assets/mermaid-engine/` ([`engine-mermaid.md`](engine-mermaid.md)).
+
+Owner 2026-12-10: "ควรรู้จัก diagram ทั้งหมด หาแม่แบบไว้". Types used rarely in the owner's projects have no template of their own; their row names the closest template and the standard to follow.
+
+**Contents:** [UML structure](#uml-structure) · [UML behaviour](#uml-behaviour) · [Architecture](#architecture) · [Data](#data) · [Process](#process) · [Product and UX](#product-and-ux) · [Project](#project) · [Other](#other) · [Standards](#standards)
+
+## UML structure
+
+| Type | Answers | Typical document | Start from |
+|---|---|---|---|
+| Class / domain model | Which things exist, what they hold, how they relate? | FSD · design note | Figure [`figure-class.html`](../assets/figure-class.html) ([layout](layout-class.md)) · Mermaid `classDiagram` |
+| Object | What do real instances look like at one moment? | FSD example section | `figure-class.html`: underline `name : Class`, show values instead of types |
+| Component | Which parts make up one container, and their interfaces? | Architecture doc | `figure-container.html` zoomed to C4 level 3 ([layout](layout-container.md)) |
+| Composite structure | What parts sit inside one class at run time? | Rare | `figure-container.html`: parts as boxes inside one focus box |
+| Package | How is the code grouped, and which group depends on which? | Developer guide | Mermaid `block-beta` or `flowchart` with subgraphs |
+| Deployment | Where does the real thing run, and what is inside? | Architecture · ops handbook | Figure [`figure-template.html`](../assets/figure-template.html) ([layout](layout-deployment.md)) |
+| Profile | Which stereotypes extend UML for this domain? | Rare | `figure-class.html` with `«stereotype»` labels |
+
+## UML behaviour
+
+| Type | Answers | Typical document | Start from |
+|---|---|---|---|
+| Use case | Who uses the system for what, and where is the boundary? | SRS · BRD | Figure [`figure-usecase.html`](../assets/figure-usecase.html) ([layout](layout-usecase.md)) |
+| Activity | What steps happen, with decisions and parallel work? | FSD · SRS | Figure [`figure-swimlane.html`](../assets/figure-swimlane.html) (lanes = partitions) or [`figure-flow.html`](../assets/figure-flow.html) |
+| State machine | Which states can one item be in, and what moves it? | FSD | Engine `stateDiagram-v2` |
+| Sequence | Who calls whom, in what order, for one scenario? | FSD · API doc | Engine `sequenceDiagram` |
+| Communication | Same as sequence, drawn as numbered links between objects | Rare | `figure-flow.html` (numbered ①–⑥ steps) |
+| Timing | How do states change against a time axis? | Embedded or real-time work | `figure-roadmap.html` lanes as lifelines; or PlantUML timing outside house style |
+| Interaction overview | Which sequences run in which order? | Rare | `figure-swimlane.html`, each step names its sequence figure |
+
+## Architecture
+
+| Type | Answers | Typical document | Start from |
+|---|---|---|---|
+| C4 level 1 system context | Who outside does the system talk to? | BRD · SRS · ARCH | Figure [`figure-context.html`](../assets/figure-context.html) ([layout](layout-context.md)) |
+| C4 level 2 container | Which apps and data stores make up the system? | ARCH | Figure [`figure-container.html`](../assets/figure-container.html) ([layout](layout-container.md)) · Mermaid `C4Container` |
+| C4 level 3 component | What is inside one container? | ARCH (only for complex containers) | `figure-container.html` zoomed in (see its layout) |
+| C4 level 4 code | Classes inside one component | Generated from code when needed | `figure-class.html` |
+| Cloud architecture | Which cloud services are used? | ARCH · quote | Figure [`figure-cloud.html`](../assets/figure-cloud.html) ([layout](layout-cloud.md)) · Mermaid `architecture-beta` |
+| Network topology | Which zones, firewalls and links connect the machines? | ARCH · security review · ops | Figure [`figure-network.html`](../assets/figure-network.html) ([layout](layout-network.md)) |
+| Message or event flow | What does one order or message pass through? | FSD · ARCH | Figure [`figure-flow.html`](../assets/figure-flow.html) ([layout](layout-flow.md)) |
+| ArchiMate (enterprise layers) | How do business, application and technology layers link? | Enterprise architecture only | `figure-container.html` with three layer bands; notation per ArchiMate ([Standards](#standards)) |
+
+## Data
+
+| Type | Answers | Typical document | Start from |
+|---|---|---|---|
+| ER / database schema | Which tables exist and how do keys link them? | ARCH · data dictionary | Engine `erDiagram` (physical schema: add column types) |
+| Data flow diagram (DFD) | Where does data come from, where is it stored, which process changes it? | SRS · threat model (`security-audit`) · PDPA records | Figure [`figure-dfd.html`](../assets/figure-dfd.html) ([layout](layout-dfd.md)) |
+| Data lineage | Which sources and jobs produce this report field? | Data platform docs | `figure-dfd.html` read left to right, or `figure-flow.html` |
+| Threat model | Where does data cross a trust boundary, and what can go wrong there? | Security review | `figure-dfd.html` with trust boundaries; threats listed by `security-audit` |
+
+## Process
+
+| Type | Answers | Typical document | Start from |
+|---|---|---|---|
+| Flowchart | What are the steps and decisions of one task? | Any | Figure [`figure-flow.html`](../assets/figure-flow.html) · Mermaid `flowchart` |
+| Swimlane / BPMN | Who does which step across departments? | BRD as-is and to-be · SOP | Figure [`figure-swimlane.html`](../assets/figure-swimlane.html) ([layout](layout-swimlane.md)) |
+| As-is / to-be | What changes between today's process and the new one? | BRD | Two `figure-swimlane.html` figures with the same lanes, changed steps marked |
+| Value stream map | Where does time go between request and delivery? | Process improvement | `figure-swimlane.html` with a time row under the steps |
+| Decision tree | Which answer follows from which conditions? | Rules · support guides | Mermaid `flowchart` or `figure-mindmap.html` read left to right |
+
+## Product and UX
+
+| Type | Answers | Typical document | Start from |
+|---|---|---|---|
+| User journey map | What does the user do, feel and get stuck on at each stage? | Product brief · UX spec | Figure [`figure-journey.html`](../assets/figure-journey.html) ([layout](layout-journey.md)) · Mermaid `journey` |
+| User story map | Which stories belong to which activity, and which release? | Product backlog · plan | Figure [`figure-storymap.html`](../assets/figure-storymap.html) ([layout](layout-storymap.md)) |
+| Site map / screen map | Which screens exist and how are they grouped? | UX spec · FSD | Figure [`figure-sitemap.html`](../assets/figure-sitemap.html) ([layout](layout-sitemap.md)) |
+| Wireframe · mockup · screen flow | What does each screen look like and where does it lead? | UX spec | Skill `ui-craft` (`mockup/<Project>-mockup.html`) |
+
+## Project
+
+| Type | Answers | Typical document | Start from |
+|---|---|---|---|
+| Gantt | Which task runs when, and what depends on what? | Project plan | Engine `gantt` |
+| Timeline / roadmap | What ships in which period, per stream? | Plan · proposal | Figure [`figure-roadmap.html`](../assets/figure-roadmap.html) ([layout](layout-roadmap.md)) · Mermaid `timeline` |
+| Dependency graph | Which piece must finish before which? | Plan · build order | Mermaid `flowchart LR` |
+| Kanban board | What is in progress right now? | Status page | Mermaid `kanban` |
+| RACI | Who is responsible, accountable, consulted, informed? | Plan | A table in the document, not a diagram |
+| Burndown · velocity | Is the work on pace? | Status report | Skill `dataviz` or Mermaid `xychart-beta` |
+
+## Other
+
+| Type | Answers | Typical document | Start from |
+|---|---|---|---|
+| Mind map | What topics hang off one subject? | Workshop notes · scope talk | Figure [`figure-mindmap.html`](../assets/figure-mindmap.html) ([layout](layout-mindmap.md)) · Mermaid `mindmap` |
+| Fishbone (cause and effect) | Which causes lead to one problem? | Postmortem (`incidents-and-monitoring`) | `figure-mindmap.html` with cause groups as branches |
+| Wardley map | Which parts are commodity and which are our edge? | Strategy · build-or-buy | Figure [`figure-wardley.html`](../assets/figure-wardley.html) ([layout](layout-wardley.md)) |
+| Git branching | How do branches split and merge? | Developer guide | Mermaid `gitGraph` |
+| Sankey | How does a quantity split along paths? | Report | Skill `dataviz` (Mermaid `sankey-beta` 12.4.1 rejects Thai labels, tested 2026-12-10) |
+| Quadrant | Where do items sit on two axes (effort and value)? | Prioritising | Mermaid `quadrantChart` |
+| Block | Which blocks make up a system, at a glance? | README | Mermaid `block-beta` |
+| Packet | Which bits and bytes make up a message? | Protocol spec | Mermaid `packet-beta` |
+| Requirement | Which requirement is met or verified by what? | Traceability | Mermaid `requirementDiagram`; a delivered document uses a table |
+
+## Standards
+
+Follow the official notation when a reader may know it. Links checked 2026-12-10:
+- C4 model: <https://c4model.com/diagrams> (opened)
+- ArchiMate 3.2: <https://pubs.opengroup.org/architecture/archimate32-doc/> (opened)
+- Wardley mapping: <https://learnwardleymapping.com/> (opened)
+- Mermaid diagram types: <https://mermaid.js.org/intro/> (opened)
+- PlantUML timing and ArchiMate syntax: <https://plantuml.com/timing-diagram> · <https://plantuml.com/archimate-diagram> (opened; PlantUML output is not house style)
+- UML 2.5.1 and BPMN 2.0.2 (OMG): <https://www.omg.org/spec/UML/2.5.1> · <https://www.omg.org/spec/BPMN/2.0.2> (the site refused automated fetches on 2026-12-10, so not opened)
+
+Each `layout-*.md` names the notation source its template follows.
+
+
 ## reference: diagram-figures.md
 
 <!-- merged from skill `diagram-figures` on 2026-11-27 · description was: Use when a document or slide needs a designed diagram -->
@@ -1426,6 +1540,20 @@ Not for: a quick diagram in a README · Pull Request · code note → `software-
    | Where is the real thing, and what is inside? (departments · places · machines; deployment) | [`figure-template.html`](../assets/figure-template.html) | [layout-deployment.md](layout-deployment.md) |
    | Which cloud services are used? (real AWS · Azure · Google Cloud logos) | [`figure-cloud.html`](../assets/figure-cloud.html) | [layout-cloud.md](layout-cloud.md) |
    | What does 1 item (message · order · money) pass through, in what order? (numbered ①–⑥, user → channel → internal → external) | [`figure-flow.html`](../assets/figure-flow.html) · [example](../assets/figure-flow-example.png) | [layout-flow.md](layout-flow.md) |
+| Which apps and data stores make up the system? (C4 level 2; zoom to level 3 component) | [`figure-container.html`](../assets/figure-container.html) | [layout-container.md](layout-container.md) |
+| Where does data come from, where is it stored, and where does it cross a trust boundary? (DFD · threat model) | [`figure-dfd.html`](../assets/figure-dfd.html) | [layout-dfd.md](layout-dfd.md) |
+| Which zones, firewalls and links connect the machines? (network topology) | [`figure-network.html`](../assets/figure-network.html) | [layout-network.md](layout-network.md) |
+| Who does which step across departments? (swimlane · BPMN-lite · activity · as-is/to-be) | [`figure-swimlane.html`](../assets/figure-swimlane.html) | [layout-swimlane.md](layout-swimlane.md) |
+| Who uses the system for what, and where is the boundary? (use case) | [`figure-usecase.html`](../assets/figure-usecase.html) | [layout-usecase.md](layout-usecase.md) |
+| Which things exist, what they hold, how they relate? (class · domain model) | [`figure-class.html`](../assets/figure-class.html) | [layout-class.md](layout-class.md) |
+| What does the user do, feel and get stuck on at each stage? (user journey map) | [`figure-journey.html`](../assets/figure-journey.html) | [layout-journey.md](layout-journey.md) |
+| Which stories belong to which activity and release? (user story map) | [`figure-storymap.html`](../assets/figure-storymap.html) | [layout-storymap.md](layout-storymap.md) |
+| Which screens exist and how are they grouped? (site map · screen map) | [`figure-sitemap.html`](../assets/figure-sitemap.html) | [layout-sitemap.md](layout-sitemap.md) |
+| What ships in which period, per stream? (timeline · roadmap) | [`figure-roadmap.html`](../assets/figure-roadmap.html) | [layout-roadmap.md](layout-roadmap.md) |
+| What topics hang off one subject? (mind map · fishbone) | [`figure-mindmap.html`](../assets/figure-mindmap.html) | [layout-mindmap.md](layout-mindmap.md) |
+| Which parts are commodity and which are our edge? (Wardley map) | [`figure-wardley.html`](../assets/figure-wardley.html) | [layout-wardley.md](layout-wardley.md) |
+
+   Any other type (sequence · state · ER · Gantt · UML types without a template): [`diagram-catalog.md`](diagram-catalog.md) says what to start from.
 
 3. **Header needs all 6 parts:** project logo (`<img class="logo">` → the project's `assets/logo/`; if there is none, say so in the report) · title · 1-line sub-title (what the real thing is, not an expansion of the title) · figure number · version and date · owner. Wrong/right sub-title example: [`design-system.md`](design-system.md), "Figure header".
 4. **Sizes.** Sizes, spacing and corners are already in `:root` of `assets/figure-template.html`; do not set new values in your figure; change tokens in the shared template or theme file so the whole set follows. Icon frame ≥ 66px (below 56px looks hollow). Connectors vertical or horizontal only, bent with rounded corners; no diagonals. Full table: [`design-system.md`](design-system.md), "Size system" (open when adjusting or writing a template). Text size follows the placed size: for a figure placed in an A4 document, smallest text after placing must be ≥ 7 pt → `minimum px = 0.247 × canvas width(px) ÷ placed width(cm)` (2000px canvas: 29px on a 17 cm page, 20px on 25.7 cm). Make boxes wide enough that Thai names are not cut mid-word. In-document version uses `?embed=1` (hides header); aspect ratio width ÷ height ≥ 1.46 for a landscape page; one `figure-theme.css` for the whole set.
@@ -1843,6 +1971,32 @@ Pull out only the icons you use and put them next to the figure file. Do not unp
 > or use it as part of your own brand. If a tool has no official icon, draw a line icon yourself following [SKILL.md](diagram-figures.md) section 6.
 
 
+## reference: layout-class.md
+
+# Skeleton `figure-class.html` — classes, attributes, methods and how they relate
+
+Answers "what does the system keep, and how do the kinds of data relate?" (domain / class model). File: [`assets/figure-class.html`](../assets/figure-class.html). Example content: "ร้านค้าออนไลน์ (ตัวอย่าง)".
+
+Notation source: https://www.uml-diagrams.org/class-reference.html (opened 2026-12-10)
+
+```
+ Customer --1..0..*-- Order(.focus) <>--1..1..*-- OrderLine --0..*..1-- «abstract» Product
+    <>                    |                                              ^
+ Address               Payment                        PhysicalProduct, DigitalProduct
+ legend · footnote
+```
+
+- **Each class is 3 compartments**: name (mono font, Thai meaning under it), attributes (`+ name: Type`), methods (`+ name(): Type`). `+` public · `-` private. An abstract class shows `«abstract»` and an italic name.
+- **Three line kinds, set by `kind` in `WIRES`**: `assoc` plain line · `comp` filled diamond at the `from` end (the whole; the part dies with it) · `inh` hollow triangle at the `to` end (the parent class).
+- **Multiplicity at each end** with `m1` (at `from`) and `m2` (at `to`): `1` · `0..1` · `0..*` · `1..*`. It sits 10px off the box and above or beside the line, never on it. The relationship name is the pill label (`side`).
+- **Grid layout**: 4 equal columns, wide gaps for labels and multiplicities, tall row gap for vertical lines. Equal column widths keep vertical lines straight (`fp`/`tp` 0.5). Same-row neighbours stretch to equal height so horizontal lines are straight.
+- **Two child classes under one parent** use the same `to` and `tp`; their last stretch merges into one line with one triangle.
+- **One `.focus` class**: the aggregate root the question is about. Show 6 to 10 classes and only the attributes that answer the question; list the rest in the document text.
+- Zoom: for a larger model draw one figure per aggregate and say in the footnote which figure holds the rest.
+
+Edit points: header · class cards · grid positions (`#k-...`) · legend · `WIRES`. Wire rules: [wires.md](wires.md).
+
+
 ## reference: layout-cloud.md
 
 # Skeleton `figure-cloud.html` — cloud diagram with provider logos
@@ -1865,6 +2019,41 @@ Kubernetes icons, like the reference diagrams the providers publish. Find the ic
   Always put these meanings in the legend.
 - Show icons bare, with no frame, because a logo already has its own colour and shape.
 - Use the official service name (`Amazon RDS`). The description under the name may be in Thai.
+
+
+## reference: layout-container.md
+
+# Skeleton `figure-container.html` — what runs inside the system (C4 level 2)
+
+Answers "which programs and data stores make up this system, and how do they talk?" File: [`assets/figure-container.html`](../assets/figure-container.html). Example content: "ร้านค้าออนไลน์ (ตัวอย่าง)".
+
+Notation source: https://c4model.com/diagrams/container (opened 2026-12-10)
+
+```
+ person ........ person                  (top row)
+   |               |
+ [ system boundary: web app   web app ]      [ external system ]
+ [ API container (.focus)  ------------>  ]  [ external system ]
+ [         database                       ]
+ legend · footnote
+```
+
+- **One box = one container**: a separately running program or data store, not a Docker container. Each card has a kicker `[container: type · technology]`, a name and a 1 to 2 line job.
+- **People on top, outside systems on the right**; the system boundary frame holds only containers. Show 4 to 8 containers; more means split the figure.
+- **Exactly one `.focus` container**: the one the question is about. Data stores use the green `.data` tile, outside systems the grey `.ext` card.
+- **Every line has a label** with what flows and the protocol (`JSON · HTTPS`, `SQL · TCP`); the arrow points to the one being called.
+- **Grid does the layout**: all cards sit in one `.stage` grid, tracks A·B·C inside the frame, D for wire labels, E for outside systems. To stay straight, a wire into a wider card needs `tp` = source centre ÷ card width (here 200 ÷ 970).
+- **Leave out** clusters, load balancers and replicas; those belong in the deployment figure ([layout-deployment.md](layout-deployment.md)).
+
+## Zoom to level 3 (component)
+
+Use the same file for the inside of one container:
+1. Title it "Component — <container name>" and set the header tag to "C4 ระดับ 3".
+2. The boundary frame now stands for that one container (name it in `.btag`); the cards inside become components (kicker `[component: Spring service]`); keep the one `.focus`.
+3. Neighbouring containers from level 2 become the outside cards and the people, drawn as `.ext` and `.actor`.
+4. Keep the same 5 edit points and the same `WIRES` list; the footnote links back to the level-2 figure.
+
+Edit points: header · people · cards in the frame · outside cards · `WIRES`. Wire rules: [wires.md](wires.md).
 
 
 ## reference: layout-context.md
@@ -1920,6 +2109,37 @@ A 4th level means the figure answers 2 questions, so split it into 2 figures.
 **A figure may have only one `.focus` box.** With 2 boxes, you have not yet decided what the figure is about.
 
 
+## reference: layout-dfd.md
+
+# Skeleton `figure-dfd.html` — data flow diagram with trust boundaries
+
+This skeleton answers "what data moves between whom, and which flows cross a trust boundary?" (DFD level 0 to 1, feeds a threat model). The skeleton file is at [`assets/figure-dfd.html`](../assets/figure-dfd.html).
+
+Notation source: https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-getting-started (opened 2026-12-10)
+
+```
+┌─ figure header ───────────────────────────────────────────────┐
+│ external ──F1──▶ ┌ B1 system boundary (red dashed) ──────┐ ──F3──▶ external │
+│                  │  (P1) ──F2──▶ (P2)                    │          │
+│                  │   │F4          │F5                    │          │
+│                  │  ┌ B2 data zone ───────────────────┐  │          │
+│                  │  │  ═ D1 store ═     ═ D2 store ═  │  │          │
+├─ legend ─────────┴──┴─────────────────────────────────┴──┴──────────┤
+│ footnote — notation, level 0 meaning, STRIDE hint, abbreviations     │
+└──────────────────────────────────────────────────────────────┘
+```
+
+- **Shapes follow the Microsoft Threat Modeling Tool:** a square is an external entity, a circle is a process, two parallel lines are a data store, a red dotted line is a trust boundary. Do not mix in Gane-Sarson rounded boxes in the same figure.
+- **Level 0** is the whole boundary frame as one process. **Level 1** opens it into processes `P1..Pn` and stores `D1..Dn`. Keep to 2 to 5 processes; more means split the figure.
+- **Number every flow `F1..Fn`** and every boundary `B1..Bn`, so the threat model can cite them. The label says what moves and over what protocol (`HTTPS`, `TLS`), never "send".
+- **A trust boundary is a closed red dashed frame** with a white pill name on its border. It is the only place red is used, so red always means "trust changes here". Nest a second boundary when a store has a different trust level (database zone).
+- **Flows run straight.** Put the two ends of a flow on one row or one column so the line has no bend. A flow that crosses a boundary leaves from the process, not from the frame.
+- **The footnote lists which flows cross a boundary** (these are the rows to walk with STRIDE: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege).
+- **Exactly one `.focus` process:** the one that handles the most sensitive data.
+- A store never talks to a store, and an external never talks to a store: every flow has a process at one end.
+- Process names are short verbs (two or three words); detail goes in the one-line description inside the circle or in the footnote.
+
+
 ## reference: layout-flow.md
 
 # Skeleton `figure-flow.html` — what the data flows through, in what order
@@ -1953,6 +2173,249 @@ This skeleton answers "what does 1 message (request · job · document) pass thr
 - **Connect a line to the layer that really does the work**, not the edge of the big box. The lines are drawn above the boxes, so the arrowhead reaches the inner layer.
 - **Lines that share the same gap must not cross.** Shift the bend with `mx` (a line whose end sits higher gets a smaller `mx`), and render to check every time.
 - A label on a line is 1–3 short words saying what flows through (`HTTPS` · `webhook` · `ถาม LLM`) · if the start of the line carries a sequence number, use `lp:"start"` when the final segment is too short · the label never touches a group border or a second line ([wires.md](wires.md))
+
+
+## reference: layout-journey.md
+
+# Skeleton `figure-journey.html` — one user, step by step: actions, feelings, pain points, opportunities
+
+Answers "which steps does one kind of user go through, how do they feel, where do they get stuck, and what can we improve?" File: [`assets/figure-journey.html`](../assets/figure-journey.html)
+
+Notation source: https://www.nngroup.com/articles/journey-mapping-101/ (opened 2026-12-10)
+
+```
+┌─ figure header ─ title = the conclusion (where it hurts most) ────────┐
+│ Phase     │ ① step │ ② step │ ③ step (.focus) │ ④ step │ ⑤ step │
+│ Actions   │  ...   │  ...   │      ...        │  ...   │  ...   │
+│ Feelings  │ dot    │ dot    │ dot (lowest)    │ dot    │ dot    │
+│ Pain pts  │ red    │ red    │ red             │ red    │ red    │
+│ Opps      │ green  │ green  │ green           │ green  │ green  │
+├─ legend · footnote: who the user is, that the content is an example ──┤
+```
+
+- **One user, one scenario.** The footnote names the persona and the goal (NN/g: actor, scenario and expectations). Two personas = two figures.
+- **5 to 7 phases, same count in every row.** Rows are a CSS grid; each phase is one cell per row, so columns stay aligned whatever the Thai text length.
+- **Feelings are dots at three heights, not a line.** A line between dots is a diagonal and breaks the no-diagonal rule. Put one short word under or above each dot (`.pos` · `.neg` · `.neu`).
+- **Exactly one `.focus` column**: the phase with the lowest feeling. Its border (2px, main colour) runs through all rows; set `top` on its first cell and `bot` on its last.
+- **Pain points are red-tinted, opportunities green-tinted** (the `t-alert` and `t-edge` tones). Each opportunity answers the pain point above it.
+- **No cross-box wires**, so no `WIRES` list; keep `id="stage"` for `check-figure-geometry.py`.
+- Row labels use a soft fill (`.rl`), no frame; change `--accent` in `:root` only.
+- Row label cell is a column flex (name above the English term); never put them inline.
+
+
+## reference: layout-mindmap.md
+
+# Skeleton `figure-mindmap.html` — one topic and what it branches into
+
+This skeleton answers "what are the main parts of this topic, and what is under each?" Skeleton file: [`assets/figure-mindmap.html`](../assets/figure-mindmap.html).
+
+Notation source: https://en.wikipedia.org/wiki/Mind_map (opened 2026-12-10) — one central topic, main branches from it, sub-topics from each branch, short keyword labels.
+
+```
+┌─ figure header ──────────────────────────────────────────────┐
+│ [leaf]─[sub]─┐                              ┌─[sub]─[leaf]  │
+│ [leaf]─[sub]─┼─[branch]─┐    ┌─[branch]─┼─[sub]─[leaf]  │
+│ [sub]────────┘          ├[ROOT .focus ]┤                │
+│ [leaf]─[sub]─┬─[branch]─┘    └─[branch]─┴─[sub]          │
+├─ legend: level swatches · footnote ──────────────────────────┤
+```
+
+- **The root sits in the middle (`.root.focus`), branches go left and right**, 3 levels below it at most: branch → sub-topic → leaf. A 4th level means a second figure.
+- **One grid, 7 columns** (leaf · sub · branch · root · branch · sub · leaf) and one row per sub-topic. A branch spans the rows of its sub-topics and centres on them, so most wires are straight.
+- **Short keywords, not sentences.** Branch and sub-topic names are 1 to 3 words, `nowrap`. A leaf is at most 2 lines with an explicit `<br>`, in `.desc`.
+- **Connectors are the `WIRES` list**: side to side, with the shared elbow (horizontal, vertical, horizontal; rounded corner). No arrowheads, because a tree line says "belongs to", not "flows to". Lines from one parent share a trunk in the gap; never draw a line across a box.
+- **Colour marks the branch**: one tint per main branch (`t-*` classes), each used once, sub-topics white, leaves grey. Six branches is the limit before colour turns decorative.
+- **Wire count.** `wires.md` caps cross-column lines at 5 for flow-type figures. A mind map is a tree, so it needs one wire per box; keep it readable by limiting to 6 branches and 3 sub-topics each.
+- Keep the root text to the topic name plus one line; the title states the conclusion.
+
+
+## reference: layout-network.md
+
+# Skeleton `figure-network.html` — network topology with zones, firewall and VLANs
+
+This skeleton answers "what sits in which zone, and which firewall does each path cross?" The skeleton file is at [`assets/figure-network.html`](../assets/figure-network.html).
+
+Notation source: https://csrc.nist.gov/glossary/term/demilitarized_zone (opened 2026-12-10)
+
+```
+┌─ figure header ─────────────────────────────────────────────┐
+│ ┌ internet ┐          ┌ DMZ · VLAN 50 ──────────┐          │
+│ │ users    │──HTTPS──▶[firewall]──443──▶ servers │          │
+│ │ partners │          │  ├── VLANs ──▶ ┌ internal LAN ┐     │
+│ └──────────┘          │  └── SSH ────▶ ┌ management ──┐     │
+├─ legend (one swatch per zone type + firewall) ──────────────┤
+│ footnote — arrow direction rule · example IPs · abbreviations │
+└─────────────────────────────────────────────────────────────┘
+```
+
+- **Left to right is trust, low to high.** Internet on the left, firewall in the middle, zones on the right. The reader follows each path across the firewall and never around it.
+- **One colour per trust level:** internet grey dashed, DMZ amber, internal accent blue, management neutral solid. The dashed internet frame means "outside our control"; the DMZ is the NIST sense, a segment between internal and external networks.
+- **The firewall is the one `.focus` box**, drawn as the single checkpoint with its legs named (internet, DMZ, LAN).
+- **Wires go to the zone frame, not to a box inside it.** A label says port and protocol (`TCP 443`, `SSH 22`), or the VLAN ids carried, never "connect". At most 5 wires; arrows show who may start a connection.
+- **A VLAN tile has the same parts every time:** VLAN id (monospace), name, one-line purpose, subnet. Tiles in one zone share one row and one icon size. Use example addresses and say so in the footnote.
+- Put the middle zone level with the firewall so its wire is straight; the others use `mx` with different values so the vertical runs do not share a channel (about 24px apart).
+- Keep labels on the last horizontal stretch (`lp` near 0.8, `side:"above"`), clear of bends.
+- Do not draw cables, ports or every switch. Name the core switch in the zone title. Per-device detail belongs in a deployment figure.
+
+
+## reference: layout-roadmap.md
+
+# Skeleton `figure-roadmap.html` — what each stream does, in which period
+
+This skeleton answers "which stream works on what, in which period, and which dates are fixed?" Skeleton file: [`assets/figure-roadmap.html`](../assets/figure-roadmap.html). It is a themed roadmap, not a task-level Gantt chart.
+
+Notation source: https://www.productplan.com/learn/what-is-a-product-roadmap/ (opened 2026-12-10) — theme-based rows, a milestone line, one time horizon, one legend.
+
+```
+┌─ figure header ───────────────────────────────────────────┐
+│           │ period 1 │ period 2 │ period 3 │ period 4 │  ← column heads (soft fill)
+│ MILESTONE ├──────────┴───────◆───┴──◆───────┴──────◆───┤  ← one rail, diamonds with labels
+│ stream A  │ [ bar ]  [ bar ===== .focus ===== ] [ bar ] │
+│ stream B  │ [ bar ============ ] [ bar ============= ] │
+├─ legend: bar colour = status · ◆ meaning · footnote ─────┤
+```
+
+- **Periods are columns, streams are rows.** A bar's `grid-column: start / span n` is its time span; its width never means effort. Use 3 to 6 columns and 3 to 5 streams.
+- **One bar row per stream.** Bars of one stream must not overlap; if two things run at once, make two streams.
+- **Exactly one `.focus` bar**: the item the rest of the plan waits for. Other bars take a status tint (`t-view` in progress · `t-neutral` planned · `t-warn` has an open condition).
+- **Milestones are dates that must be met**, on one rail above the streams. A milestone near the right edge of a column uses `.end` so its label opens leftwards.
+- **Bar text is a name plus one line** saying what is delivered; both `nowrap`. Make the column wide enough rather than wrapping inside a phrase.
+- **No wires.** Dependencies are said in the bar text ("starts after X"); a figure with arrows between bars is a different question. The page keeps `id="stage"` so the geometry checker runs.
+- Column heads, stream labels and the legend use the shared tokens (soft fill heads, hairline lane frames, level-1 shadow on bars).
+
+
+## reference: layout-sitemap.md
+
+# Skeleton `figure-sitemap.html` — screens as a tree, each linked to its part of the mockup
+
+Answers "which screens exist, where do they sit in the hierarchy, and where is each one in the mockup?" File: [`assets/figure-sitemap.html`](../assets/figure-sitemap.html)
+
+Notation source: https://www.nngroup.com/articles/information-architecture-sitemaps/ (opened 2026-12-10)
+
+```
+┌─ figure header ─ title = how many screens, how deep ─────────────────┐
+│                     [ S1 home (.root .focus) ]                       │
+│        ┌──────────┬────────┴─────┬──────────┐                       │
+│   [S2 mid]    [S3 mid]       [S4 mid]   [S5 mid] ...                │
+│    ├ S2.1      ├ S3.1         ├ S4.1                                 │
+│    └ S2.2      └ S3.2         └ S4.2                                 │
+├─ footnote: what the #anchor chips mean, ID scheme, example note ─────┤
+```
+
+- **One root, then one column per section** (`.col2`, grid `repeat(N,1fr)`: set N to the section count). Depth of 3 levels at most; deeper means a second figure.
+- **Every node is an `<a class="node">`** whose `href` is the mockup file plus `#anchor` (the `M` path in the generator, here `../../../mockup/index.html#cart`). The blue chip `.lk` shows the anchor so print readers can still find it.
+- **IDs**: `S2` for a section, `S2.1` for its child. Use the same IDs in the mockup so people can search for them.
+- **Tree lines are CSS only**: vertical and horizontal, rounded corners, 1.6px `--line-strong`. The bus line above the sections is drawn per column (`::before` / `::after`); no diagonals.
+- **Exactly one `.focus`-weight node**: the root (2px accent border). Sections are tinted `.mid`, children are plain `.leaf`.
+- No `WIRES` list; keep `id="stage"` for `check-figure-geometry.py`.
+
+
+## reference: layout-storymap.md
+
+# Skeleton `figure-storymap.html` — user activities left to right, release slices top to bottom
+
+Answers "what does the user do, in order, and which tasks ship in which release?" File: [`assets/figure-storymap.html`](../assets/figure-storymap.html)
+
+Notation source: https://www.jpattonassociates.com/story-mapping/ (opened 2026-12-10)
+
+```
+┌─ figure header ─ title = what the first release delivers ─────────────┐
+│ Backbone │ ① activity (span 2) │ ② activity (span 2) │ ...            │
+│ Tasks    │ task │ task │ task │ task │ task │ task │ ...              │
+│ Release 1│ story│ story│ story│ ...            (.band.focus)        │
+│ Release 2│ story│ ...                                                │
+│ Release 3│ story│ ...                                                │
+├─ footnote: how to read, abbreviations (MVP), example-content note ─────┤
+```
+
+- **Horizontal = time order of what the user does; vertical = priority.** Higher rows ship earlier (Patton's story mapping: activity flow across, priority down).
+- **Backbone** = the top row of activities (solid main colour); **tasks** sit under each activity, two columns per activity here (`grid-column:span 2` on `.act`). Change the column count in `.band` `repeat(8,1fr)` together with the task count.
+- **Each release is one `.band` row** with a label cell and one `.col` per task column. A column may hold 0 to 2 `.story` cards; keep 3 releases or fewer.
+- **One `.band.focus`**: the first release, a thin slice across every activity (Patton's "walking skeleton"). Do not leave an activity empty in that row.
+- **All rows are `.band`** with the same 2px border and 12px padding (transparent when not focus), so columns line up with the focus frame.
+- Class `.hi` marks the backbone label cell; never reuse the class name `.act` for anything but the activity cards, it carries `span 2`.
+- No cross-box wires, so no `WIRES` list; keep `id="stage"` for `check-figure-geometry.py`.
+
+
+## reference: layout-swimlane.md
+
+# Skeleton `figure-swimlane.html` — who does what, across departments
+
+This skeleton answers "how does 1 piece of work (an order, a request) move between departments, and who does each step?" Use it for as-is and to-be flows in a BRD, and instead of a UML activity diagram with partitions. File: [`assets/figure-swimlane.html`](../assets/figure-swimlane.html).
+
+Notation source: https://en.wikipedia.org/wiki/Business_Process_Model_and_Notation (opened 2026-12-10; the OMG BPMN 2.0.2 pages returned HTTP 403 on that date, so the symbols below come from this secondary page; the "+" mark inside a parallel gateway is not confirmed there, which is why the template draws a UML fork/join bar).
+
+```
+┌ pool (one rounded frame) ─────────────────────────────────────┐
+│ lane head │ ○start → [task] ─→ ◇decision ─ yes ─→ ▌fork ─→ [task] ┐   │
+│ lane head │                         └ no ─→ [task] → ◉end   [task] ▐join → │
+│ lane head │ …one row per department, time runs left → right        │
+└───────────────────────────────────────────────────────────────┘
+legend row (symbols) · footnote (abbreviations, example data)
+```
+
+- **One row per department or role**, 3 to 5 rows. The lane head is a soft-filled band with the name and a 1-line role; no coloured bar.
+- **Columns are time.** Place every node with `grid-column` in the shared `--cols` track list; same column = same moment. A node never sits in a lane that does not do the work.
+- **Symbols:** thin circle = start; thick circle = end (red ring = ended by an exception); diamond = decision, one exit taken; vertical bar = fork or join for parallel work; rounded box = task with a name and a 1-line description.
+- **Exactly one `.focus`**: the decision diamond or the one step the figure is about. Others step down in weight.
+- **Wires:** main path solid in the main colour; exception path solid grey. Every wire leaves a right side and enters a left side (`elbow()` bends once, rounded), except a branch that leaves the top or bottom of a diamond and runs straight. A hand-off to another lane is one elbow.
+- **Label only branches** (`ครบ` / `ไม่ครบ`), 1 to 2 words, beside the line. Tasks need no label on their arrows.
+- **Limits:** at most 6 tasks per lane, at most 1 decision per 6 tasks, nested forks only in a second figure. More means split the figure by phase.
+- A join must wait for every branch of its fork; a decision branch never goes into a join.
+- The cross-column wire cap of `wires.md` (5) cannot hold here: a swimlane has one wire per step. Keep each wire straight or a single elbow instead.
+
+
+## reference: layout-usecase.md
+
+# Skeleton `figure-usecase.html` — who uses the system, and for what
+
+This skeleton answers "which actors use which functions of the system, and what lies outside it?" (UML use case diagram). File: [`assets/figure-usecase.html`](../assets/figure-usecase.html).
+
+Notation source: https://www.uml-diagrams.org/use-case-include.html and https://www.uml-diagrams.org/use-case-extend.html (opened 2026-12-10; the OMG UML 2.5.1 pages returned HTTP 403 on that date, so these secondary pages are the source for the include and extend arrows).
+
+```
+┌ figure header ───────────────────────────────────────────────┐
+│ primary   │ ┌ system boundary ──────────────────────┐ │ supporting │
+│ actors    │ │ (use case) ‑ ‑ include ‑ ‑> (use case)  │ │ external   │
+│ (left)    │ │ (use case) <‑ ‑ extend ‑ ‑ (use case)   │ │ systems    │
+├ legend · footnote ───────────────────────────────────────────┤
+```
+
+- **Actors sit outside the boundary.** People who start a use case go left; systems that the system calls go right. Never mix the two sides.
+- **A use case is an oval inside the boundary**, named with a verb phrase ("สั่งซื้อสินค้า") plus a 1-line description. The boundary label sits on its border in the main colour.
+- **Association** (actor to use case) is a plain solid line with no arrowhead. Do not add arrowheads to it.
+- **include:** dashed line, open arrowhead, label «include», from the base use case to the one it always uses. **extend:** dashed line, open arrowhead, label «extend», from the optional use case to the base it adds to.
+- **Place related ovals in one row** (include) or one column (extend) so these lines are straight and the label sits beside them. Place grid cells with `grid-row` and `grid-column`.
+- **Exactly one `.focus` oval**: the use case the reader should start from.
+- **Limits:** 5 to 9 use cases, at most 4 actors per side. More use cases means a second figure per actor group.
+- **Dashed means include or extend here**, not "planned" as in the other skeletons; say so in the legend.
+
+
+## reference: layout-wardley.md
+
+# Skeleton `figure-wardley.html` — where each part of the value chain stands
+
+This skeleton answers "which parts of what the user needs are new, built by us, bought as a product, or a commodity, and which to build or buy?" Skeleton file: [`assets/figure-wardley.html`](../assets/figure-wardley.html).
+
+Notation source: https://learnwardleymapping.com/landscape/ (opened 2026-12-10) — vertical axis is visibility to the user (user on top); horizontal axis is evolution through four stages: Genesis, Custom, Product (+rental), Commodity (+utility).
+
+```
+ near user │                 ( user )
+           │            (need)     (need)
+           │        (capability) (capability) (capability)
+ far       │ (.focus)  (component) (component) (component)
+           │ (component)                      (component)
+           └──────────┬──────────┬──────────┬──────────→
+              I Genesis  II Custom  III Product  IV Commodity   evolution →
+```
+
+- **Vertical = closeness to the user, horizontal = evolution.** Each node's `left` is its evolution position in percent of the plot; its `top` is the pixel row (one row per dependency level). Place by the stage description, then render and look.
+- **Value chain from the top**: user, then needs, then capabilities, then components. A line means "the upper part depends on the lower part" and has no arrowhead. Draw it from the bottom of the parent to the top of the child (`fs:"b"`, `ts:"t"`): vertical, horizontal, vertical, with rounded corners.
+- **Keep a link on one level step.** A line that skips a row passes through other nodes; add the missing level instead.
+- **Straight when possible.** Give a parent and its main child the same `left`, so the line is one vertical stroke; keep nodes off the dashed stage dividers so no line rides on one.
+- **Exactly one `.focus` node**: the part we choose to build ourselves. Other node tints show the kind (user · need · capability · bought or rented), explained in the legend.
+- **Stage names have two parts**: the Thai word and the standard English name in brackets, with one short descriptor under each, so a reader needs no Wardley background.
+- Positions are judgement, not measurement; the footnote says so.
 
 
 ## reference: markdown-visuals.md
@@ -2160,6 +2623,292 @@ When a markdown doc needs a design picture (clickable app screens go to the plat
 ## Avoid the AI look
 
 Before sending, go through item 3 of `design-gate/no-ai-look` — for HTML work, run its script · every piece must also pass eye check 3.2 (a web page adds items 10–14), because a script result of 0 items is not yet a pass · the bans in this file are specific to this work, and the full list for all media is there
+
+
+## reference: mermaid-catalog.md
+
+# Mermaid catalog — 13 more diagram types for a README or PR
+
+Quick Mermaid templates in the house theme for diagrams that `software-diagrams.md` does not cover. Every block here was rendered and looked at with Mermaid 12.4.1 (latest on jsDelivr, 2026-12-10).
+Sample content is one shop, "ร้านค้าออนไลน์ (ตัวอย่าง)". Replace the labels, keep the first line.
+
+Not included: `sankey-beta`. In Mermaid 12.4.1 its parser rejects Thai node names, so a Thai-labelled sankey does not render.
+
+- **Contents:** [1 classDiagram](#1--classdiagram) · [2 journey](#2--journey) · [3 gitGraph](#3--gitgraph) · [4 mindmap](#4--mindmap) · [5 timeline](#5--timeline) · [6 block-beta](#6--block-beta) · [7 C4](#7--c4context-and-c4container) · [8 quadrantChart](#8--quadrantchart) · [9 requirementDiagram](#9--requirementdiagram) · [10 packet-beta](#10--packet-beta) · [11 architecture-beta](#11--architecture-beta) · [12 kanban](#12--kanban) · [13 xychart-beta](#13--xychart-beta) · [After you draw](#after-you-draw)
+
+> **Where these go:** README, PR and chat drafts only. A delivered document, slide or print file uses `diagram-figures.md`. Types marked **beta** change syntax between Mermaid versions and may fail on GitHub or GitLab, which pin an older Mermaid. Render with the version your host uses before you trust one.
+
+**Every block starts with the theme line.** Copy it from [`assets/mermaid-theme.md`](../assets/mermaid-theme.md) (shown here once; the blocks below carry it in full):
+
+```
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+```
+
+Two limits apply to all 13. The theme line fully styles only flowchart, sequence and the shared base colours; each type below reads only part of it, so colours may differ a little from the flowchart look. Keep Thai text inside `"..."` and avoid `()` `[]` `{}` in labels.
+
+Official pages (each opened 2026-12-10): [classDiagram](https://mermaid.js.org/syntax/classDiagram.html) · [journey](https://mermaid.js.org/syntax/userJourney.html) · [gitGraph](https://mermaid.js.org/syntax/gitgraph.html) · [mindmap](https://mermaid.js.org/syntax/mindmap.html) · [timeline](https://mermaid.js.org/syntax/timeline.html) · [block](https://mermaid.js.org/syntax/block.html) · [C4](https://mermaid.js.org/syntax/c4.html) · [quadrantChart](https://mermaid.js.org/syntax/quadrantChart.html) · [requirementDiagram](https://mermaid.js.org/syntax/requirementDiagram.html) · [packet](https://mermaid.js.org/syntax/packet.html) · [architecture](https://mermaid.js.org/syntax/architecture.html) · [kanban](https://mermaid.js.org/syntax/kanban.html) · [xyChart](https://mermaid.js.org/syntax/xyChart.html)
+
+| # | Type | Answers | Use when | Limit |
+|---|---|---|---|---|
+| 1 | `classDiagram` | What classes exist and how do they relate? | Explaining a code model in a PR | More than about 7 classes becomes unreadable |
+| 2 | `journey` | How does a user feel at each step? | Pain points in a flow | Scores 1 to 5 only; not a process map; actor dots keep Mermaid's bright green |
+| 3 | `gitGraph` | How do branches and merges run? | Branch strategy in a README | Hand-written history, not read from the repo |
+| 4 | `mindmap` | What topics belong under one idea? | Early brainstorm | No flow or order; keep to 3 levels |
+| 5 | `timeline` | What happened in which period? | Roadmap or history | Text only; no real date scale (use gantt) |
+| 6 | `block-beta` | How are parts laid out in a grid? | Layered architecture sketch | **Beta**; you place blocks by hand; arrows between blocks rendered with a wrong-looking head in 12.4.1, so the sample has none |
+| 7 | `C4Context` / `C4Container` | Who uses the system, and what is inside? | C4 levels 1 and 2 as Mermaid's own C4 | Experimental; layout is crude, labels may need `UpdateRelStyle` offsets as in the sample; flowchart in `assets/mermaid-theme.md` is better looking |
+| 8 | `quadrantChart` | Which items are high or low on two axes? | Prioritising by two scores | Points are 0 to 1; long labels overlap |
+| 9 | `requirementDiagram` | Which requirement is met by which element? | Trace requirement to design or test | Verbose syntax; fixed field names in English |
+| 10 | `packet-beta` | What bits and bytes make up a message? | Protocol or file header | **Beta**; bit ranges only |
+| 11 | `architecture-beta` | Which services connect to which? | Quick cloud sketch with built-in icons | **Beta**; only 5 built-in icons; manual port sides |
+| 12 | `kanban` | What work is in which column? | Board snapshot in a README | Snapshot only; not live |
+| 13 | `xychart-beta` | How does a number change over categories? | A small bar or line chart | **Beta**; one chart, few series; the sample sets the bar colour itself because the house theme makes bars pale; real data charts go to `dataviz` |
+
+## 1 · classDiagram
+
+Question: *"What classes exist and how do they relate?"* Limit: keep to about 7 classes.
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+classDiagram
+  class Order["คำสั่งซื้อ"] {
+    +String orderId
+    +Decimal total
+    +pay()
+  }
+  class Customer["ลูกค้า"] {
+    +String name
+    +String email
+  }
+  class OrderItem["รายการสินค้า"] {
+    +int qty
+    +Decimal price
+  }
+  class Product["สินค้า"] {
+    +String sku
+    +int stock
+  }
+  Customer "1" --> "*" Order : สั่ง
+  Order "1" *-- "*" OrderItem : ประกอบด้วย
+  OrderItem "*" --> "1" Product : อ้างถึง
+```
+
+## 2 · journey
+
+Question: *"How does the user feel at each step?"* Limit: scores run 1 (bad) to 5 (good).
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+journey
+  title ลูกค้าซื้อของจากร้านค้าออนไลน์ (ตัวอย่าง)
+  section ค้นหา
+    เปิดหน้าร้าน: 4: ลูกค้า
+    ค้นหาสินค้า: 3: ลูกค้า
+  section ชำระเงิน
+    ใส่ตะกร้า: 4: ลูกค้า
+    กรอกที่อยู่: 2: ลูกค้า
+    จ่ายเงิน: 3: ลูกค้า, ระบบ
+  section รับของ
+    ติดตามพัสดุ: 5: ลูกค้า
+```
+
+## 3 · gitGraph
+
+Question: *"How do branches and merges run?"* Limit: you write the history by hand.
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+%%{init: {'gitGraph':{'rotateCommitLabel':false}}}%%
+gitGraph
+  commit id: "เริ่มโปรเจกต์"
+  branch feature-cart
+  checkout feature-cart
+  commit id: "เพิ่มตะกร้า"
+  commit id: "คิดค่าส่ง"
+  checkout main
+  merge feature-cart tag: "v1.1"
+  commit id: "แก้บั๊กราคา"
+```
+
+## 4 · mindmap
+
+Question: *"What topics sit under one idea?"* Limit: no order and no flow; keep to 3 levels.
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+mindmap
+  root((ร้านค้าออนไลน์))
+    สินค้า
+      แคตตาล็อก
+      สต็อก
+    คำสั่งซื้อ
+      ตะกร้า
+      ชำระเงิน
+    หลังการขาย
+      คืนสินค้า
+      รีวิว
+```
+
+## 5 · timeline
+
+Question: *"What happened in which period?"* Limit: text only, no true date scale.
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+timeline
+  title แผนงานร้านค้าออนไลน์ (ตัวอย่าง)
+  ไตรมาส 1 : เปิดหน้าร้าน : ระบบตะกร้า
+  ไตรมาส 2 : ชำระผ่านพร้อมเพย์ : ติดตามพัสดุ
+  ไตรมาส 3 : แอปมือถือ
+```
+
+## 6 · block-beta
+
+Question: *"How are parts laid out in a grid?"* Limit: beta; you place every block yourself.
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+block-beta
+  columns 3
+  web["หน้าเว็บ"]:3
+  api["บริการสั่งซื้อ"] pay["บริการชำระเงิน"] stock["บริการสต็อก"]
+  db["ฐานข้อมูล"]:3
+```
+
+## 7 · C4Context and C4Container
+
+Question: *"Who uses the system, and what is inside?"* Limit: experimental in Mermaid and the layout is crude. For a good-looking C4, use the flowchart version in `assets/mermaid-theme.md`.
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+C4Context
+  title ระบบร้านค้าออนไลน์ (ตัวอย่าง)
+  Person(cust, "ลูกค้า", "สั่งซื้อสินค้า")
+  System(shop, "ร้านค้าออนไลน์", "รับคำสั่งซื้อและสต็อก")
+  System_Ext(pay, "ผู้ให้บริการชำระเงิน", "รับเงิน")
+  Rel(cust, shop, "สั่งซื้อ")
+  UpdateRelStyle(cust, shop, $offsetY="-15")
+  Rel(shop, pay, "ขอชำระเงิน")
+  UpdateRelStyle(shop, pay, $offsetY="-22", $offsetX="-20")
+```
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+C4Container
+  title ภายในร้านค้าออนไลน์ (ตัวอย่าง)
+  Person(cust, "ลูกค้า")
+  System_Boundary(shop, "ร้านค้าออนไลน์") {
+    Container(web, "หน้าเว็บ", "React", "แสดงสินค้า")
+    Container(api, "บริการสั่งซื้อ", "Node.js", "รับคำสั่งซื้อ")
+    ContainerDb(db, "ฐานข้อมูล", "PostgreSQL", "เก็บคำสั่งซื้อ")
+  }
+  Rel(cust, web, "เปิดดู")
+  Rel(web, api, "เรียก API")
+  Rel(api, db, "อ่านและเขียน")
+  UpdateRelStyle(cust, web, $offsetX="40", $offsetY="-25")
+  UpdateRelStyle(web, api, $offsetY="-22", $offsetX="-15")
+  UpdateRelStyle(api, db, $offsetX="50")
+```
+
+## 8 · quadrantChart
+
+Question: *"Which items are high or low on two axes?"* Limit: points run 0 to 1; long labels overlap.
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+quadrantChart
+  title จัดลำดับงานร้านค้าออนไลน์ (ตัวอย่าง)
+  x-axis แรงน้อย --> แรงมาก
+  y-axis คุณค่าต่ำ --> คุณค่าสูง
+  quadrant-1 ทำก่อน
+  quadrant-2 วางแผน
+  quadrant-3 ข้าม
+  quadrant-4 ทำเมื่อว่าง
+  ชำระพร้อมเพย์: [0.3, 0.9]
+  แอปมือถือ: [0.9, 0.8]
+  ธีมสี: [0.2, 0.2]
+```
+
+## 9 · requirementDiagram
+
+Question: *"Which requirement is met by which element?"* Limit: field names stay in English.
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+requirementDiagram
+  requirement pay_req {
+    id: R1
+    text: "ลูกค้าชำระเงินได้ภายใน 3 ขั้น"
+    risk: medium
+    verifymethod: test
+  }
+  element pay_svc {
+    type: "บริการชำระเงิน"
+  }
+  pay_svc - satisfies -> pay_req
+```
+
+## 10 · packet-beta
+
+Question: *"What bits and bytes make up a message?"* Limit: beta; bit ranges only.
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+packet-beta
+  0-7: "ประเภท"
+  8-23: "รหัสคำสั่งซื้อ"
+  24-31: "จำนวนรายการ"
+  32-63: "ยอดรวม"
+```
+
+## 11 · architecture-beta
+
+Question: *"Which services connect to which?"* Limit: beta; the built-in icons are `cloud` `database` `disk` `internet` `server`; you pick the side of each port.
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+architecture-beta
+  group shop(cloud)[ร้านค้าออนไลน์]
+  service web(internet)[หน้าเว็บ] in shop
+  service api(server)[บริการสั่งซื้อ] in shop
+  service db(database)[ฐานข้อมูล] in shop
+  web:R --> L:api
+  api:R --> L:db
+```
+
+## 12 · kanban
+
+Question: *"What work is in which column?"* Limit: a snapshot, not a live board.
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+kanban
+  todo[รอทำ]
+    t1[เพิ่มช่องทางชำระเงิน]
+  doing[กำลังทำ]
+    t2[หน้าติดตามพัสดุ]
+  done[เสร็จ]
+    t3[ตะกร้าสินค้า]
+```
+
+## 13 · xychart-beta
+
+Question: *"How does a number change over categories?"* Limit: beta; one chart, few series. A real data chart goes to the `dataviz` skill.
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Tahoma, Arial, sans-serif','themeVariables':{'fontSize':'13px','primaryColor':'#FFFFFF','primaryTextColor':'#333B4A','primaryBorderColor':'#C6CCD8','lineColor':'#8A93A3','secondaryColor':'#EDF1FB','tertiaryColor':'#F6F7FB','clusterBkg':'#F8F9FC','clusterBorder':'#CBD2DC','edgeLabelBackground':'#FFFFFF','actorBkg':'#FFFFFF','actorBorder':'#C6CCD8','actorTextColor':'#333B4A','signalColor':'#8A93A3','signalTextColor':'#414957','noteBkgColor':'#FFF8E1','noteBorderColor':'#E8D48B','labelBoxBkgColor':'#EDF1FB','labelBoxBorderColor':'#C6CCD8','altBackground':'#F8F9FC'},'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50},'sequence':{'mirrorActors':false,'actorMargin':60}}}%%
+%%{init: {'themeVariables':{'xyChart':{'plotColorPalette':'#2A78D6,#1B4F8F'}}}}%%
+xychart-beta
+  title "ยอดขายรายเดือน (ตัวอย่าง)"
+  x-axis ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย."]
+  y-axis "ยอดขาย (พันบาท)" 0 --> 100
+  bar [40, 55, 70, 90]
+  line [40, 55, 70, 90]
+```
+
+## After you draw
+
+Run `node scripts/check-mermaid-theme.mjs <file>` for the theme line, then render with the Mermaid version your host uses and open the image. See `software-diagrams.md` section 6.
 
 
 ## reference: pitfalls.md

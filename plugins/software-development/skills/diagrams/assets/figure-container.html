@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Figure — Container (C4 ระดับ 2)</title>
+<!-- from diagram-figures/assets/figure-context.html -->
+<!--
+  โครง Container (C4 ระดับ 2) — ของ skill `diagrams`
+  ใช้ตอบคำถาม "ข้างในระบบมีโปรแกรมและที่เก็บข้อมูลอะไรบ้าง คุยกันด้วยอะไร"
+  ซูมเป็นระดับ 3 (component) ได้ด้วยโครงเดียวกัน: ดู references/layout-container.md
+
+  แก้ 5 ที่:  1.หัวรูป  2.ผู้ใช้งานแถวบน  3.กล่อง container ในเส้นกรอบระบบ  4.ระบบภายนอกคอลัมน์ขวา  5.WIRES ท้ายไฟล์
+  เรนเดอร์:  python render-figure.py figure-container.html figure.png 2
+-->
+<style>
+  :root{
+    --ink:#333B4A; --body:#414957; --muted:#7D8492; --faint:#A9AEB9;
+    --line:#CBD2DC; --line-strong:#5E6A7E; --surface:#F8F9FC; --paper:#FFFFFF;
+    --accent:#2A78D6; --accent-deep:#2A4C86; --accent-soft:#EDF1FB; --accent-line:#2A78D6;
+    --r-box:16px;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);
+    --shadow-focus:0 1px 2px rgba(16,24,40,.08),0 8px 24px -4px rgba(16,24,40,.12);
+    --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--body);
+       -webkit-font-smoothing:antialiased;line-height:1.5}
+  .sheet{width:1980px;padding:44px 52px 36px}
+
+  .head > div:first-child:has(> .logo){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .head .logo{grid-row:span 2;width:48px;height:48px;border-radius:12px;display:block}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;
+        padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .head h1{font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+  .head .sub{font-size:14.5px;color:var(--muted);margin-top:5px}
+  .meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.7;white-space:nowrap}
+  .meta .tag{color:var(--accent);font-weight:700}
+
+  /* เวทีเป็นตารางเดียว: คอลัมน์ A·B·C = ในเส้นกรอบระบบ, D = ช่องว่างสาย, E = ระบบภายนอก */
+  .stage{position:relative;display:grid;grid-template-columns:400px 170px 400px 300px 420px;
+         grid-template-rows:auto auto auto auto;row-gap:76px;justify-content:center;
+         margin-top:36px;padding:8px 0}
+  .stage > *{position:relative;z-index:1}
+  .stage .boundary{z-index:0}
+
+  /* ── ผู้ใช้งาน ───────────────────────── */
+  .actor{display:flex;align-items:center;gap:16px;padding:16px 22px;
+         border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+  .actor .ic{flex:none;width:44px;height:44px;border-radius:999px;background:var(--paper);
+             border:1px solid var(--line);display:grid;place-items:center}
+  .actor .name{font-size:17px;font-weight:700;color:var(--ink)}
+  .actor .desc{font-size:13px;color:var(--muted);margin-top:2px}
+
+  /* ── เส้นกรอบระบบ (system boundary) ───── */
+  .boundary{border:1px solid var(--line);border-radius:20px;background:var(--surface);
+            margin:0 -32px -32px;grid-column:1/4;grid-row:2/5}
+  .boundary .btag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--paper);border:1px solid var(--line);
+                  border-radius:999px;padding:3px 18px;font-size:13px;font-weight:700;color:var(--accent-deep);white-space:nowrap}
+
+  /* ── container ──────────────────────── */
+  .card{border:1px solid var(--line);border-radius:var(--r-box);background:var(--paper);
+        box-shadow:var(--shadow);padding:20px 24px;display:flex;gap:18px;align-items:flex-start}
+  .card.focus{border:2px solid var(--accent-line);background:var(--accent-soft);box-shadow:var(--shadow-focus);border-radius:22px}
+  .card.ext{background:var(--surface);box-shadow:none}
+  .ic{flex:none;display:grid;place-items:center}
+  .card .ic{width:56px;height:56px;border-radius:16px;border:1.5px solid #B9CDEB;background:#E4ECF9;margin-top:4px}
+  .card.ext .ic{background:#ECEEF2;border-color:#CBD2DC}
+  .card.data .ic{background:#E3F1EC;border-color:#A9D3C4}
+  .ic svg{width:27px;height:27px;fill:none;stroke:var(--accent-deep);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .card.ext .ic svg{stroke:#4A5466} .card.data .ic svg{stroke:#1F6B55}
+  .actor .ic svg{width:21px;height:21px;stroke:#5C6675}
+  .kicker{font-size:12px;letter-spacing:.04em;color:var(--muted);font-family:"IBM Plex Mono",Consolas,monospace}
+  .card .name{font-size:19px;font-weight:700;color:var(--ink);margin-top:2px}
+  .card .desc{font-size:13.5px;color:var(--body);margin-top:6px;line-height:1.6}
+  .card.focus .name{color:var(--accent-deep)}
+
+  /* ตำแหน่งในตาราง */
+  #a-customer{grid-column:1;grid-row:1} #a-staff{grid-column:3;grid-row:1}
+  #c-shop{grid-column:1;grid-row:2;margin-top:50px} #c-admin{grid-column:3;grid-row:2;margin-top:50px}
+  #c-api{grid-column:1/4;grid-row:3} #c-db{grid-column:1/4;grid-row:4;justify-self:center;width:400px;margin-bottom:0}
+  #e-pay{grid-column:5;grid-row:3} #e-ship{grid-column:5;grid-row:4}
+  .stage .boundary{padding-bottom:32px}
+
+  /* ── สายเชื่อม ─────────────────────────── */
+  .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+  .wires path.wire{fill:none;stroke:var(--line-strong);stroke-width:2;stroke-linejoin:round}
+  .wire-label{position:absolute;transform:translate(-50%,-50%);z-index:3}
+  .pill{display:inline-block;font-size:13px;color:var(--body);background:var(--paper);
+        border:1px solid var(--line);border-radius:999px;padding:5px 16px;white-space:nowrap}
+
+  /* ── คำอธิบายสัญลักษณ์ + เชิงอรรถ ───────── */
+  .legend{display:flex;align-items:center;gap:26px;margin-top:40px;padding-top:18px;
+          border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  .legend .k{font-weight:700;color:var(--body)}
+  .legend .item{display:flex;align-items:center;gap:10px}
+  .legend .sw{width:42px;height:24px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+  .legend .sw.box{border-radius:8px;background:var(--paper)}
+  .legend .sw.focus{background:var(--accent-soft);border:2px solid var(--accent-line);border-radius:8px}
+  .legend .sw.data{background:#E3F1EC;border:1.5px solid #A9D3C4;border-radius:8px}
+  .legend .sw.frame{background:var(--surface);border-radius:8px}
+  .foot{margin-top:16px;font-size:13px;color:var(--faint);line-height:1.8}
+</style></head>
+<body>
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <img class="logo" src="../../../assets/logo/logo-mark.svg" alt="" onerror="this.remove()">
+      <h1>Container — ร้านค้าออนไลน์ (ตัวอย่าง)</h1>
+      <div class="sub">คำถามที่รูปนี้ตอบ: ข้างในระบบร้านค้ามีโปรแกรมและที่เก็บข้อมูลอะไรบ้าง และคุยกันด้วยอะไร</div>
+    </div>
+    <div class="meta">
+      <div><span class="tag">รูปที่ 3 · C4 ระดับ 2</span></div>
+      <div>เวอร์ชัน 1.0 · 10 ธันวาคม 2569</div>
+      <div>Square Tech Solutions</div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <svg class="wires" id="wires"><defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8"
+              orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5E6A7E"/></marker>
+    </defs></svg>
+
+    <!-- บน: คน -->
+    <div class="actor" id="a-customer">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg></div>
+      <div><div class="name">ลูกค้า</div><div class="desc">เลือกสินค้า สั่งซื้อ และจ่ายเงิน</div></div>
+    </div>
+    <div class="actor" id="a-staff">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/><path d="M9.5 14.500l2.5 2.5 2.5-2.5"/></svg></div>
+      <div><div class="name">เจ้าของร้าน</div><div class="desc">จัดการสินค้า ออเดอร์ และการส่งของ</div></div>
+    </div>
+
+    <!-- กลาง: เส้นกรอบระบบ + container -->
+    <div class="boundary" id="boundary"><span class="btag">ระบบร้านค้าออนไลน์ (ตัวอย่าง)</span></div>
+
+    <div class="card" id="c-shop">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18M6.5 6.800h.1M9 6.800h.1"/></svg></div>
+      <div><div class="kicker">[container: เว็บแอป · React]</div>
+           <div class="name">หน้าร้านออนไลน์</div>
+           <div class="desc">แสดงสินค้า ตะกร้า และหน้าจ่ายเงิน<br>ทำงานในเบราว์เซอร์ของลูกค้า</div></div>
+    </div>
+    <div class="card" id="c-admin">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 15v-3M11 15V9M15 15v-2M18 15v-4"/></svg></div>
+      <div><div class="kicker">[container: เว็บแอป · React]</div>
+           <div class="name">หลังร้าน</div>
+           <div class="desc">จัดการสินค้า ออเดอร์ และสต็อก<br>ใช้ภายในร้านเท่านั้น</div></div>
+    </div>
+    <div class="card focus" id="c-api">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6.5" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.5"/><path d="M7 7.300h.1M7 16.800h.1M11 7.300h5M11 16.800h5"/></svg></div>
+      <div><div class="kicker">[container: API · Node.js]</div>
+           <div class="name">เซิร์ฟเวอร์ร้านค้า (API)</div>
+           <div class="desc">ตรวจสิทธิ์ผู้ใช้ รับออเดอร์ คิดราคา และสั่งจ่ายเงิน<br>จุดเดียวที่เข้าถึงฐานข้อมูล</div></div>
+    </div>
+    <div class="card data" id="c-db">
+      <div class="ic"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.6 3.1 2.8 7 2.800s7-1.2 7-2.800V6"/><path d="M5 12c0 1.6 3.1 2.8 7 2.800s7-1.2 7-2.8"/></svg></div>
+      <div><div class="kicker">[container: ฐานข้อมูล · PostgreSQL]</div>
+           <div class="name">ฐานข้อมูลร้านค้า</div>
+           <div class="desc">เก็บลูกค้า สินค้า และออเดอร์</div></div>
+    </div>
+
+    <!-- ขวา: ระบบภายนอก -->
+    <div class="card ext" id="e-pay">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div>
+      <div><div class="kicker">[external system]</div>
+           <div class="name">ระบบรับชำระเงิน</div>
+           <div class="desc">ตัดบัตรและพร้อมเพย์<br>ระบบของผู้ให้บริการ</div></div>
+    </div>
+    <div class="card ext" id="e-ship">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></div>
+      <div><div class="kicker">[external system]</div>
+           <div class="name">ระบบขนส่ง</div>
+           <div class="desc">รับพัสดุและส่งเลขติดตาม<br>ระบบของผู้ให้บริการ</div></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="k">สัญลักษณ์</span>
+    <span class="item"><span class="sw"></span> ผู้ใช้งาน</span>
+    <span class="item"><span class="sw frame"></span> เส้นกรอบระบบที่รูปนี้อธิบาย</span>
+    <span class="item"><span class="sw box"></span> container ธรรมดา</span>
+    <span class="item"><span class="sw focus"></span> container ที่เป็นหัวใจ</span>
+    <span class="item"><span class="sw data"></span> ที่เก็บข้อมูล</span>
+    <span class="item"><span class="sw box" style="background:var(--surface)"></span> ระบบภายนอก</span>
+  </div>
+  <div class="foot">
+    container = โปรแกรมหรือที่เก็บข้อมูลที่รันแยกกัน (ไม่ใช่ Docker) · ป้ายบนเส้น = สิ่งที่ส่งและโปรโตคอล · ลูกศรชี้ทางที่เรียก<br>
+    API = Application Programming Interface · HTTPS = HTTP over TLS · SQL = Structured Query Language<br>
+    ข้างในเซิร์ฟเวอร์ร้านค้าแบ่งเป็นอะไร ดูรูปที่ 4 — C4 ระดับ 3 · ไอคอนวาดเอง ไม่ใช่โลโก้ทางการ
+  </div>
+</div>
+
+<script>
+/* สายเชื่อม — แก้เฉพาะรายการนี้
+   fs/ts = ด้านที่เส้นออก-เข้า (l r t b) · fp/tp = ตำแหน่งบนขอบ 0..1 · mx/my = ตำแหน่งหักมุม · lp = ตำแหน่งป้ายตามเส้น
+   side = above · below · left · right (ป้ายข้างเส้น) · planned:true = เส้นประ */
+const WIRES = [
+  {from:"a-customer", fs:"b", to:"c-shop",  ts:"t", label:"เบราว์เซอร์ · HTTPS", lp:0.78, side:"right"},
+  {from:"a-staff",    fs:"b", to:"c-admin", ts:"t", label:"เบราว์เซอร์ · HTTPS", lp:0.78, side:"right"},
+  {from:"c-shop",  fs:"b", to:"c-api", ts:"t", tp:0.2062, label:"JSON · HTTPS", side:"right"},
+  {from:"c-admin", fs:"b", to:"c-api", ts:"t", tp:0.7938, label:"JSON · HTTPS", side:"right"},
+  {from:"c-api", fs:"b", to:"c-db", ts:"t", label:"SQL · TCP", side:"right"},
+  {from:"c-api", fs:"r", to:"e-pay",  ts:"l", label:"คำขอจ่ายเงิน · HTTPS", mx:0.5, side:"above"},
+  {from:"c-api", fs:"r", fp:0.86, to:"e-ship", ts:"l", label:"สั่งส่งของ · HTTPS", mx:0.3, lp:0.8, side:"above"}
+];
+function anchor(el, side, box, p){
+  const r = el.getBoundingClientRect();
+  p = (p === undefined) ? 0.5 : p;
+  const x = {l:r.left, r:r.right, t:r.left+r.width*p, b:r.left+r.width*p}[side] - box.left;
+  const y = {l:r.top+r.height*p, r:r.top+r.height*p, t:r.top, b:r.bottom}[side] - box.top;
+  return [x, y];
+}
+/* เส้นหักมุมฉากมุมโค้ง · นอน → ตั้ง → นอน (ออกซ้าย-ขวา) หรือ ตั้ง → นอน → ตั้ง (ออกบน-ล่าง) · ห้ามเส้นเฉียง */
+function route(x1,y1,x2,y2,m,vert){
+  const [a1,b1,a2,b2] = vert ? [y1,x1,y2,x2] : [x1,y1,x2,y2];   /* a = แกนที่วิ่งยาว · b = แกนข้าง */
+  const am = a1 + (a2-a1)*m, db = b2-b1;
+  const P = (a,b) => vert ? [b,a] : [a,b];
+  const pts = Math.abs(db) < 1 ? [P(a1,b1),P(a2,b2)] : [P(a1,b1),P(am,b1),P(am,b2),P(a2,b2)];
+  if (pts.length === 2) return {pts, d:`M${pts[0]} L${pts[1]}`};
+  const r = Math.min(10, Math.abs(db)/2, Math.abs(am-a1), Math.abs(a2-am));
+  const sa = Math.sign(a2-a1) || 1, sb = Math.sign(db);
+  const q = (a,b) => P(a,b).join(" ");
+  return {pts, d:`M${q(a1,b1)} L${q(am-sa*r,b1)} Q${q(am,b1)} ${q(am,b1+sb*r)}
+                 L${q(am,b2-sb*r)} Q${q(am,b2)} ${q(am+sa*r,b2)} L${q(a2,b2)}`};
+}
+/* จุดบนเส้นที่ระยะ t (0 = ต้นทาง · 1 = ปลายทาง) วัดตามความยาวจริง */
+function along(pts,t){
+  const len = (a,b) => Math.abs(b[0]-a[0]) + Math.abs(b[1]-a[1]);
+  let total = 0; for (let i = 0; i < pts.length-1; i++) total += len(pts[i],pts[i+1]);
+  let rest = t*total;
+  for (let i = 0; i < pts.length-1; i++){
+    const L = len(pts[i],pts[i+1]);
+    if (rest <= L || i === pts.length-2){ const k = L ? Math.min(1, rest/L) : 0;
+      return [pts[i][0] + (pts[i+1][0]-pts[i][0])*k, pts[i][1] + (pts[i+1][1]-pts[i][1])*k]; }
+    rest -= L;
+  }
+}
+function draw(){
+  const stage = document.getElementById("stage"), svg = document.getElementById("wires");
+  const box = stage.getBoundingClientRect();
+  document.querySelectorAll(".wire-label").forEach(n=>n.remove());
+  svg.querySelectorAll("path.wire").forEach(n=>n.remove());   /* .wire เท่านั้น ไม่งั้นหัวลูกศรใน defs หาย */
+  for (const w of WIRES){
+    const a = document.getElementById(w.from), b = document.getElementById(w.to);
+    if (!a || !b){ console.warn("wire: ไม่พบ id", w.from, w.to); continue; }
+    const [x1,y1] = anchor(a, w.fs, box, w.fp), [x2,y2] = anchor(b, w.ts, box, w.tp);
+    const rt = route(x1, y1, x2, y2, w.mx === undefined ? 0.5 : w.mx, "tb".includes(w.fs));
+    const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("class", "wire" + (w.planned ? " planned" : ""));
+    p.setAttribute("d", rt.d);
+    p.setAttribute("marker-end","url(#ah)");
+    if (w.planned) p.setAttribute("stroke-dasharray","7 6");
+    svg.appendChild(p);
+    if (w.label){
+      const d = document.createElement("div");
+      d.className = "wire-label";
+      const [lx, ly] = along(rt.pts, w.lp === undefined ? 0.5 : w.lp);
+      d.style.left = lx + "px";
+      d.style.top  = ly + "px";
+      d.innerHTML = `<span class="pill">${w.label}</span>`;
+      stage.appendChild(d);
+      if (w.side){ const r = d.firstChild.getBoundingClientRect(), g = 6;   /* 6px clear beside the line (references/wires.md) */
+        const [ox, oy] = {above:[0, -(r.height/2 + g)], below:[0, r.height/2 + g], left:[-(r.width/2 + g), 0], right:[r.width/2 + g, 0]}[w.side];
+        d.style.left = (parseFloat(d.style.left) + ox) + "px"; d.style.top = (parseFloat(d.style.top) + oy) + "px"; }
+    }
+  }
+}
+document.fonts.ready.then(draw); draw(); window.addEventListener("resize", draw);
+</script>
+</body></html>
