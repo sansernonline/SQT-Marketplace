@@ -32,6 +32,10 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
    | Slide deck · company profile | [`references/slides.md`](references/slides.md) | `software-development:slide-deck` · `brand-kit` (style lock) |
    | YouTube thumbnail | [`references/thumbnail.md`](references/thumbnail.md) | `campaign-set` |
    | Menu (printed, board, table tent, QR) · price tag · shelf label | [`references/menu-and-price-tag.md`](references/menu-and-price-tag.md) | `print-ready-files` · `line-design` |
+| Infographic · chart post (colour-blind and dyslexia checks) | `campaign-set` `references/infographic-accessibility.md` | `campaign-set` · `software-development:data-analysis` |
+| Mascot · brand character | [`references/mascot.md`](references/mascot.md) | `brand-kit` (style lock, rights) |
+| Certificate · invitation card · AR invite | [`references/certificate-invitation.md`](references/certificate-invitation.md) | `print-ready-files` · `campaign-set` |
+| Booklet · catalogue (multi-page) · box dieline | `print-ready-files` `references/multipage-imposition.md` · `references/packaging-dieline-ppwr.md` | `print-ready-files` |
 
 2. **Read the project before searching.** For a logo, icon or key visual, first fill the feeling list and idea map in [`references/meaning-first.md`](references/meaning-first.md): 2–3 feelings the customer must get, one meaning per mark, objects from the work environment, one locked style per direction (owner 2026-11-27). The piece shows what the thing does, a family follows the ครอบครัว field of the project's design profile, and you keep the best of 3 thumbnail ideas before polishing (meaning-first section 0, owner 2026-12-05). Answer the 6 understanding questions and pass the tell-it-back test in `design-gate/design-references` `content-to-theme.md` section 1b before any search, since a wrong reading of the project sends every direction the wrong way. Write 2 lines: what the project is (industry · audience · what the piece must make people do) and which 1–2 style families fit. Take them from the project's design profile (`## โปรไฟล์ออกแบบ` in `docs/DESIGN.md`) when it exists, and write the profile when it does not (`design-gate/design-references` `content-to-theme.md` section 2b). Look the industry up first, it gives looks and cautions:
    ```bash
@@ -68,6 +72,8 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 - [`references/presentation.md`](references/presentation.md) — open at step 7: brief in 3 lines, rationale per direction, concept pack per type, when one direction is enough
 - [`references/blend.md`](references/blend.md) — popularity numbers per site and the blend recipe sheet
 - [`references/logo.md`](references/logo.md) · [`references/poster.md`](references/poster.md) · [`references/banner.md`](references/banner.md) · [`references/document-cover.md`](references/document-cover.md) · [`references/slides.md`](references/slides.md) — rules, sites and checks per type
+- [`references/mascot.md`](references/mascot.md) — open for a character from scratch: brief, silhouette test, model sheet, expressions
+- [`references/certificate-invitation.md`](references/certificate-invitation.md) — open for a certificate, invitation card or AR invite
 - [`references/sources.md`](references/sources.md) — sources and check dates
 
 ## Parts
