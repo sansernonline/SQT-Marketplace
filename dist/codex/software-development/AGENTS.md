@@ -1,10 +1,10 @@
 # SQT software-development — OpenAI Codex CLI
 
-> สร้างอัตโนมัติจาก plugins/software-development/ โดย scripts/build/build-targets.mjs (v4.8.27) · ห้ามแก้ไฟล์นี้โดยตรง
+> สร้างอัตโนมัติจาก plugins/software-development/ โดย scripts/build/build-targets.mjs (v4.11.0) · ห้ามแก้ไฟล์นี้โดยตรง
 
-Simulates a complete software development company — 38 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 95 skills and 29 slash commands for the whole SDLC.
+Simulates a complete software development company — 37 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 49 skills and 1 slash command for the whole SDLC.
 
-ชุดนี้มี skill 57 ตัว · บทบาท 41 บทบาท · คำสั่งสำเร็จรูป 1 คำสั่ง
+ชุดนี้มี skill 62 ตัว · บทบาท 41 บทบาท · คำสั่งสำเร็จรูป 1 คำสั่ง
 
 - **skill** → โหลดเองเมื่องานตรงกับคำอธิบาย ไม่ต้องสั่ง
 - **บทบาท (agent)** → เรียกใช้เป็น subagent ด้วยชื่อ · คำสั่งสำเร็จรูปเรียกด้วย `$ชื่อคำสั่ง`

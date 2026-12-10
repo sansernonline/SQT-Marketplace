@@ -88,4 +88,4 @@ Unsure whether a note goes into `CONTEXT.md` · `CLAUDE.md` · `.claude/rules/` 
 - Nothing under `handoff/` `notes/` `ledger/` is committed or holds secrets.
 
 ## References
-[sheet-examples](references/sheet-examples.md) · [resume](references/resume.md) · [stage-card](references/stage-card.md) · [outside-team](references/outside-team.md) · [team-memory](references/team-memory.md) (setup · vendor switch · inbox · log · memory) · [crew-rules](references/crew-rules.md) · [handoff.schema.json](references/handoff.schema.json) (machine-read header) · [sources](references/sources.md)
+[sheet-examples](references/sheet-examples.md) · [log-otel-genai](references/log-otel-genai.md) (log fields ↔ OpenTelemetry `gen_ai.*`) · [resume](references/resume.md) · [stage-card](references/stage-card.md) · [outside-team](references/outside-team.md) · [team-memory](references/team-memory.md) (setup · vendor switch · inbox · log · memory) · [crew-rules](references/crew-rules.md) · [handoff.schema.json](references/handoff.schema.json) (machine-read header) · [sources](references/sources.md)

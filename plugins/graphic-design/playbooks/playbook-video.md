@@ -16,3 +16,5 @@ Main skills: `video-script` · `video-editing` · `brand-kit` · `video-editing`
 ## Done when
 
 The shot list and brief are complete for every shot, and the Thai subtitles pass the reading-speed check · with step 5 → the exported file passes `srt_check.py` and the loudness values hit the platform's target
+
+Every visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report. No medium is exempt.

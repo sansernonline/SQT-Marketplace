@@ -93,6 +93,7 @@ The lead alone talks to the user and writes the shared team files · Workers do 
 **Dispatch**
 - The lead does small tasks alone · medium and up are split at planning time (the hook's split gate blocks the 2nd code file once the total reaches ≥ 200 lines and nothing was sent to a worker) · send independent pieces together in one message · 1 unit of the task = 1 worker, at most 8 per wave · do not split code and the tests of a single unit · a graph of width 1 → one worker does the whole chain
 - **Send workers in the background and wait for the completion message** · while waiting, continue your own work · never `sleep` then `ls`, and never open the report file in a loop
+- **One report per task, at the end**: a worker or reviewer report that arrives mid-task gets no message to the user; act on it (fix · next wave · review) and stay silent until every piece is done and checked. Speak mid-task only for something the user must do now (an approval · a login · a blocker), in 1–2 lines (owner 2026-12-09: "อยากให้ skill ทำจบในรอบเดียวแล้วสรุปรายงานผลมาเลย")
 - Fresh workers for every task · always a fresh reviewer · add `ขนาด: Nk` (size: N thousand tokens) so it ends within quota
 - **Size the wave to the free quota**: the sum of `ขนาด` × the safety factor (`safety` in `~/.claude/superuser/accounts.json`, 1.2 by default) for the pieces sent together stays under the quota left after workers still running · `budget.mjs start` checks the whole task (`ความเพียงพอ`) and the quota gate checks each piece with the same numbers · when the quota gate rejects a piece, do not resend it unchanged in the same wave: do it yourself, cut it, or send it after a running worker finishes (bench 2026-11-28: 18 rejections in the superuser arm, several resent unchanged and rejected again)
 
@@ -118,7 +119,7 @@ Decide everything by research + vote, money and law included, ask nothing; only 
 
 ## 7 · The closing answer: short, and usable at once by the receiver
 
-**One word** · **3 lines** · **closing report** (at most half a page) · headings **ผล** (result) · **ที่ทำ** (done) · **ต่อไป** (next) · **ต่อไป** always holds what is not yet checked and 1 thing the user must do · medium tasks and up add 1 line under **ผล** comparing expected with actual · every claim carries a label `ตรวจจริง` (verified) · `จากแหล่ง` (from source) · `อนุมาน` (inferred) · `ยังไม่ได้ตรวจ` (not yet checked) · full form in [`final-answer`](references/final-answer.md)
+**One word** · **3 lines** · **closing report** (at most 12 lines, a table counts as 1 line; however long the task ran, one report) · headings **ผล** (result) · **ที่ทำ** (done) · **ต่อไป** (next) · **ต่อไป** always holds what is not yet checked and 1 thing the user must do · medium tasks and up add 1 line under **ผล** comparing expected with actual · every claim carries a label `ตรวจจริง` (verified) · `จากแหล่ง` (from source) · `อนุมาน` (inferred) · `ยังไม่ได้ตรวจ` (not yet checked) · full form in [`final-answer`](references/final-answer.md)
 
 ---
 
@@ -170,7 +171,10 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 | [`pricing-check`](../../playbooks/playbook-pricing-check.md) | Selling but no profit left · fees changed · planning a price promotion |
 | [`stock-sync`](../../playbooks/playbook-stock-sync.md) | Same stock sold on several platforms and oversold · counts do not match |
 | [`customer-issue`](../../playbooks/playbook-customer-issue.md) | A customer asks or complains · parcel late, wrong or damaged · refund request · 1–3 star review |
+| [`marketing-campaign`](../../playbooks/playbook-marketing-campaign.md) | Plan a shop's marketing month or a double-day campaign · content, live, creators, ads and LINE follow-ups together · weekly results report |
 | [`live-session`](../../playbooks/playbook-live-session.md) | Going live on TikTok Shop · Shopee Live · Lazada Live · Facebook Live |
+| [`shop-score-recovery`](../../playbooks/playbook-shop-score-recovery.md) | Penalty points rising · TikTok Shop AHR or Store Rating dropped · campaigns locked · the same violation came back |
+| [`account-hold`](../../playbooks/playbook-account-hold.md) | Shop suspended or closed · payouts held or under review · wallet cannot be withdrawn · payout bank account frozen |
 
 **Buying side**
 
@@ -186,9 +190,11 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 |---|---|
 | [`business-launch`](../../playbooks/playbook-business-launch.md) | Starting a new business or online shop · choose the form, register, set up tax, books and PDPA, then list the first product |
 | [`monthly-close`](../../playbooks/playbook-monthly-close.md) | Run monthly payroll · file withholding tax, VAT and social security |
+| [`hire-and-payroll`](../../playbooks/playbook-hire-and-payroll.md) | Hiring a first or next employee · setting up payroll for a new hire · head-count about to reach 10 (Employee Welfare Fund) |
 | [`year-end`](../../playbooks/playbook-year-end.md) | After the accounting year ends · issue withholding tax certificates and ภ.ง.ด.1ก (annual withholding tax summary, PND 1 Kor) for staff |
 | [`business-doc`](../../playbooks/playbook-business-doc.md) | Quotation, invoice, receipt, ใบกำกับภาษี (tax invoice) · หนังสือราชการ (official letter) · contract · leave form |
 | [`pdpa-setup`](../../playbooks/playbook-pdpa-setup.md) | Starting PDPA · building a consent form · a data-subject request arrives · data breach |
+| [`data-breach`](../../playbooks/playbook-data-breach.md) | customer data leaked · an order sheet link was posted · a former admin still has access · scam calls quoting customers' orders |
 | [`line-oa`](../../playbooks/playbook-line-oa.md) | Create a LINE OA · enable Messaging API · build a chatbot · rich menu · broadcast |
 
 **Shared by all sides**

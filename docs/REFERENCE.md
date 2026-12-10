@@ -197,7 +197,7 @@
 
 ---
 
-## Skills (45)
+## Skills (49)
 
 ### 1. web-service-essentials
 **ใช้กับ:** developer, devops-engineer, fintech-compliance-officer, hipaa-officer, insurance-compliance-officer, legal-compliance-officer, security-engineer, solution-architect, system-analyst
@@ -493,6 +493,26 @@
 
 ---
 
+### 46. software-law
+**Description:** Use for dev contracts, NDA, SLA, who owns the code, CRA or EU AI Act
+
+---
+
+### 47. stack-wordpress
+**Description:** Use when writing or fixing a WordPress plugin, ปลั๊กอิน WordPress
+
+---
+
+### 48. stack-go
+**Description:** Use when writing or fixing Go code, modules or goroutines
+
+---
+
+### 49. stack-rust
+**Description:** Use when writing or fixing Rust code, Cargo or tokio
+
+---
+
 ## Commands (1)
 
 ### 1. /feature-kickoff `<feature description>`
@@ -666,7 +686,7 @@ SQT-Marketplace/
 │       ├── .claude-plugin/
 │       │   └── plugin.json
 │       ├── agents/         (37 files)
-│       ├── skills/         (45 skill + 1 คำสั่ง)
+│       ├── skills/         (49 skill + 1 คำสั่ง)
 │       └── (hook อยู่ใน plugins/superuser/hooks/)
 ├── docs/
 │   ├── INSTALL.md

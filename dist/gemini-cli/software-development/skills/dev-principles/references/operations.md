@@ -11,6 +11,7 @@
 7. **Declare incidents early, with one incident commander and one communication channel.** Late declaration and many channels make people duplicate work and leave stakeholders unaware of the status. · Check by eye: each incident has one status document, updated regularly, that says clearly who is in charge (S13, S14, S15)
 8. **Blameless postmortems that end with fixes that have owners and due dates.** If people are punished, they hide information and the same incident returns. Ask where the system made the mistake easy. · Check by eye: the document names no one as at fault, has a timeline, and every fix has an owner and a date and is tracked until closed (S16, S17, S15)
 9. **(Thailand only) A personal-data breach must be assessed and reported on time.** Section 37(4) of the พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล (Personal Data Protection Act, PDPA) requires notifying the สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (Office of the Personal Data Protection Committee, สคส./PDPC) without delay and within 72 hours of becoming aware, unless the breach poses no risk to rights and freedoms. Data subjects must also be told if the risk is high. · Check by eye: the incident plan has a risk-assessment step and a channel for notifying สคส. (S18, S19, S20) · General principle, not legal advice
+10. **Measure delivery with the 5 DORA metrics, as a team, never per person.** Throughput: change lead time (commit to production), deployment frequency, failed deployment recovery time. Instability: change fail rate (deployments needing immediate intervention) and deployment rework rate (unplanned deployments caused by a production incident). Speed alone hides a team that ships fast and breaks often, so read both groups together and watch the trend, not one number. Metrics used as individual targets get gamed. · Check by eye: a dashboard shows all 5 for the last quarter, each with its definition, and no person is ranked (S21)
 
 ## Common mistakes
 - Release big batches rarely → when it breaks you cannot find the cause and must stop for a long time (S1, S2)
@@ -18,6 +19,7 @@
 - Hard-code passwords in code or let them land in logs → passwords leak and cannot be rotated (S8, S9)
 - Alert on everything measurable → people skip alerts, even for real incidents (S10, S11, S12)
 - Postmortem hunts for someone to blame, or is written and nobody follows the fixes → data is incomplete and the same incident repeats (S16, S17, S15)
+- Track only deployment frequency, or rank people by the metrics → speed rises while failures and rework hide, and numbers get gamed (S21)
 - Feature switches pile up until nobody knows which are on → a hidden feature is turned on by accident (S7)
 
 ## Use with
@@ -44,3 +46,4 @@ skills: `cicd-and-release` · `infra-and-deploy` · `incidents-and-monitoring` �
 - S18 ·PDPA Section 37(4) summary, ก.ล.ต. (Securities and Exchange Commission, Thailand) · https://www.sec.or.th/TH/Documents/Seminars/seminar-151264-04.pdf · Principle 9
 - S19 · Thailand's PDPC clarifies data breach notification, IAPP · https://www.iapp.org/news/a/thailand-s-pdpc-clarifies-data-breach-notification-requirements · Principle 9(72 hours)
 - S20 · Thailand PDPC Notification on Data Breaches, Tilleke & Gibbins · https://www.tilleke.com/insights/thailand-pdpc-notification-on-data-breaches/2/ · Principle 9
+- S21 · DORA software delivery metrics guide (5 metrics, throughput and instability groups) · https://dora.dev/guides/dora-metrics/ · Principle 10 · checked 2026-12-10 (year rework rate was added: not stated on the page, (รอยืนยัน · ภายนอก: DORA report year))

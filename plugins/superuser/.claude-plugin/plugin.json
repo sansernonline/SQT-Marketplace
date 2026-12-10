@@ -1,10 +1,13 @@
 {
   "name": "superuser",
-  "version": "4.17.34",
+  "version": "4.20.0",
   "description": "SuperUser — a team lead agent. Sizes the task and picks a budget, writes a 5-point brief for every piece, dispatches low-effort subagents in parallel, scores them, and re-checks with a fresh reviewer until done. Optional modules (shared context, logs, improvements, learning loop, inbox, hook gates) switch on and off per project. Use it alone or as the core other plugins extend.",
   "author": {
     "name": "Square Tech Solutions Co., Ltd."
   },
+  "homepage": "https://github.com/sansernonline/SQT-Marketplace",
+  "repository": "https://github.com/sansernonline/SQT-Marketplace",
+  "license": "LicenseRef-SQT-Proprietary",
   "keywords": [
     "superuser",
     "team-lead",

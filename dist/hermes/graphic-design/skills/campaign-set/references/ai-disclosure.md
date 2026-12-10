@@ -47,7 +47,7 @@ YouTube requires disclosure of realistic AI-generated or meaningfully AI-altered
 
 - **Ads:** Meta applies an "AI info" label to ads made or significantly edited with its own generative AI creative tools. If the tool adds an AI-generated photorealistic human, the label sits next to "Sponsored". The June 2026 update says Meta will also detect third-party AI tools by industry-standard signals and show "AI info" under **About this ad** in the three-dot menu. That page describes no advertiser-side switch. (รอยืนยัน · agent: Meta Business Help Center, to see whether Ads Manager has a manual AI disclosure field.)
 - **Organic posts:** Meta adds "AI info" when it detects industry-standard AI indicators (for example C2PA or IPTC metadata) or when people disclose an AI-generated upload. Content only edited by AI tools gets the label in the post menu; fully generated content gets it more visibly. (รอยืนยัน · agent: the in-app "disclose AI" step for Facebook and Instagram posts.)
-- Keep C2PA metadata when exporting. Do not strip it, and expect a label from tools that write it.
+- Keep C2PA metadata when exporting. Do not strip it, and expect a label from tools that write it. How to check it survived export, or add your own: `design-by-type` [`tools-and-c2pa.md`](../../design-by-type/references/tools-and-c2pa.md).
 
 ## 5 · LINE
 

@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-go-no-trigger
+description: โจทย์ขอฟังก์ชัน Rust ต้องไม่เปิด stack-go (ภาษาอื่นที่ใกล้เคียงกัน)
+tags: [no-trigger, stack-go]
+runs: 10
+expected_outcome: ไม่เรียก Skill stack-go · ตอบเป็นฟังก์ชัน Rust
+execution:
+  prompt: |
+    เขียนฟังก์ชัน Rust รับ &[i32] แล้วคืนผลรวม ตอบเฉพาะโค้ดฟังก์ชัน ไม่ต้องอธิบาย
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?stack-go"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-rust-fn
+    type: regex
+    pattern: 'fn\s+\w+\s*\('
+    match: contains
+    target: last_message

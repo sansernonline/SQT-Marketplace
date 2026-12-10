@@ -720,6 +720,8 @@
    "stack-dotnet",
    "stack-flutter",
    "stack-python",
+   "stack-rust",
+   "stack-go",
    "stack-sql",
    "stack-typescript",
    "errors-and-logs",

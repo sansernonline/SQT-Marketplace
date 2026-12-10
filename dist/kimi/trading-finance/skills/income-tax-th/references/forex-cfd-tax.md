@@ -16,7 +16,7 @@ General information, not tax advice. The income class of this profit is not conf
 | When deposits and withdrawals are mixed over the years, the taxpayer assesses from the facts which part of the money brought in is income and which is capital. | Keep a running ledger of deposits, withdrawals and closed profit so you can show the split. RD gives no fixed ordering rule. | เงินต้น |
 | Gain is computed **per transaction**: sale price minus cost on the day acquired; any generally accepted accounting method may be used for cost. | Each closed trade is one transaction. Whether swap and commission are part of cost is not written (รอยืนยัน). | เงินได้พึงประเมิน |
 | An unrealised gain is not income. | Open positions at 31 December are not taxed. | กำไรที่ยังไม่รับรู้ |
-| Convert at the exchange rate **on the day the income is brought into Thailand**. | Not the rate on the day of the trade. Which published rate (BOT buying rate or the bank's) is not named (รอยืนยัน). | อัตราแลกเปลี่ยน |
+| Convert at the exchange rate **on the day the income is brought into Thailand**. | Not the rate on the day of the trade. Use a commercial bank's rate on the day the money comes in, or the Bank of Thailand (BOT) reference rate published at the end of the business day before (Revenue Department manual, Nov 2025 · details and link in [foreign-income](foreign-income.md)). | อัตราแลกเปลี่ยน |
 | Tax paid abroad can be credited against Thai tax in the year the income is brought in, under the double-tax treaty with that country. | Offshore brokers in places with no treaty, or that withhold nothing, give no credit. | การขจัดภาษีซ้อน |
 
 ## What is not settled

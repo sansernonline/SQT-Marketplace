@@ -14,6 +14,7 @@ argument-hint: '<file path or PR description>'
 |---|---|
 | Cards running in parallel need their own folder, port and test database · "merge the lanes one at a time" | [`scripts/lane.mjs`](scripts/lane.mjs) `add <card>` (worktree beside the project folder as `<project>-lane-<card>` + `PORT` + `TEST_DB_NAME` in `.env.lane`, which is added to `.git/info/exclude` so it is never committed) · [`scripts/merge-queue.mjs`](scripts/merge-queue.mjs) `<card>... --check "<cmd>"` (merge one, re-check, roll back if it breaks, never pushes) · which cards may run together: `superuser` `card.mjs next --parallel` |
 | "Review this PR", "check my code before I submit", "is this diff safe?" | [`references/code-review-checklist.md`](references/code-review-checklist.md) |
+| "Reviewer left comments", "how do I answer this review?", "the bot says this is a bug" | [`references/receiving-code-review.md`](references/receiving-code-review.md) |
 | "Write the PR description", "what do I put in the pull request?" | [`references/pr-description-template.md`](references/pr-description-template.md) |
 | Commit messages, commitlint, semantic-release, "what format for the commit?" | [`references/commit-message-format.md`](references/commit-message-format.md) |
 | 2 or more agents edit one repo, parallel attempts, "merge this branch", "clean up worktrees" | [`references/worktree-and-branch.md`](references/worktree-and-branch.md) |

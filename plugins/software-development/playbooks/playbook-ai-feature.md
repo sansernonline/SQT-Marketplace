@@ -2,7 +2,7 @@
 
 Use when: "add a chatbot" · "summarise these with AI" · "RAG over our documents" · "improve the prompt" · "the AI answers are wrong" · an agent or MCP server inside the product (a quick try to learn if it can work at all → `prototype` first)
 Main principles: [`dev-principles`](../principles/dev-principles/SKILL.md) · [`references/data-ai.md`](../principles/dev-principles/references/data-ai.md) · [`references/security.md`](../principles/dev-principles/references/security.md)
-Main skills: [`ai-engineering`](../skills/ai-engineering/SKILL.md) (`references/llm-evaluation-patterns.md` · `prompt-engineering-patterns.md` · `rag-architecture.md` · `agent-systems.md`) · `data-analysis` · `security-gate` · `pdpa-compliance` (personal data · voice recording · health data) · `test-automation` · `errors-and-logs`
+Main skills: [`ai-engineering`](../skills/ai-engineering/SKILL.md) (`references/llm-evaluation-patterns.md` · `prompt-engineering-patterns.md` · `rag-architecture.md` · `agent-systems.md`) · `data-analysis` · `security-gate` ([`owasp-agentic`](../skills/security-gate/references/owasp-agentic.md) when the feature calls tools or acts as an agent) · `pdpa-compliance` (personal data · voice recording · health data) · `test-automation` · `errors-and-logs`
 
 ## ขั้นตอน · Steps (copy into the todo as written)
 

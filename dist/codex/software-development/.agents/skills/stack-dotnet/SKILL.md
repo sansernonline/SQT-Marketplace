@@ -154,3 +154,5 @@ For the full xUnit setup and a `WebApplicationFactory` example, see [`test-autom
 ## References
 
 - [`references/patterns.md`](references/patterns.md) — open when writing a `Result<T>` or a validated value type (Thai national ID example, not compiled)
+- [`references/desktop-wpf-winui.md`](references/desktop-wpf-winui.md) — open for a WPF or WinUI 3 app: MVVM, dispatcher and threading, hand-off to packaging
+- [`references/framework-to-modern-dotnet.md`](references/framework-to-modern-dotnet.md) — open when a repo is on .NET Framework 4.x and the owner asks about support status or moving to modern .NET

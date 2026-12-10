@@ -1,7 +1,7 @@
 {
  "plugin": "software-development",
- "version": "4.8.0",
- "description": "Simulates a complete software development company — 38 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 95 skills and 29 slash commands for the whole SDLC.",
+ "version": "4.11.0",
+ "description": "Simulates a complete software development company — 37 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 49 skills and 1 slash command for the whole SDLC.",
  "cross": [],
  "skills": [
   "ai-engineering",
@@ -37,13 +37,17 @@
   "security-gate",
   "security-operations",
   "slide-deck",
+  "software-law",
   "spec-to-code-loop",
   "stack-dotnet",
   "stack-flutter",
+  "stack-go",
   "stack-mql",
   "stack-python",
+  "stack-rust",
   "stack-sql",
   "stack-typescript",
+  "stack-wordpress",
   "test-automation",
   "ui-craft",
   "web-audit",
@@ -61,7 +65,8 @@
   "ground-rules",
   "fix-at-source",
   "research-with-sources",
-  "skill-authoring"
+  "skill-authoring",
+  "thai-law-basics"
  ],
  "commands": [
   "api-design"
@@ -976,6 +981,198 @@
    "shared": false
   },
   {
+   "name": "client-job",
+   "title": "a client job from quote to contract to handover",
+   "when": "\"ลูกค้าขอทำระบบ\" · a lead asks for a system and we must propose, price, sign and deliver · a won deal must become a project · handover and final payment.",
+   "done": "Each deal sits in one stage with a next action and date; for a won deal the signed contract, accepted delivery, handover documents and final invoice (sent by the owner) all match the agreed scope.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Open the deal file and put it in a stage with `client-pipeline` section 1; write the problem, who decides, rough budget and date in one lead note · ใคร: `product-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "product-manager"
+      ],
+      "raw": "`product-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Discovery: if the client will show internal data, draft an NDA first from `software-law` `nda.md`; then write the discovery note (problem, goal, users, current system, constraints, decision date) and get the client to confirm it in writing · ใคร: `business-analyst` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "business-analyst"
+      ],
+      "raw": "`business-analyst` ตัวใหม่"
+     },
+     "skills": [
+      "software-law"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Price per `estimate-and-quote`: breakdown, three-point estimate, buffer, fixed price or time and materials; then the proposal outline of `client-pipeline` section 2, quote attached · ใคร: `project-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "project-manager"
+      ],
+      "raw": "`project-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Draft the contract from `dev-contract-sla.md`: scope and out-of-scope, acceptance test, payment terms, change-request rule, code ownership (`code-ownership.md`), open-source terms of what you ship (`open-source-in-products.md`), and a data processing agreement when you touch personal data (`pdpa-and-dpa.md`) · ใคร: `legal-compliance-officer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "legal-compliance-officer"
+      ],
+      "raw": "`legal-compliance-officer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Negotiation: record each change in the revised quote and contract; every term the client asks to drop gets a one-line risk note for the owner · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Won: after the owner confirms signing, open the project folder and first sprint (`sprint-plan.md`), hold the kick-off, and start `new-project` or `feature` for the work · ใคร: `project-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "project-manager"
+      ],
+      "raw": "`project-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [
+      "new-project",
+      "feature"
+     ],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "During delivery: log every change request, price it by `estimate-and-quote`, get written approval before building it · ใคร: `project-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "project-manager"
+      ],
+      "raw": "`project-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "Handover: acceptance test with the client's sign-off, documents and credentials handed over (`project-docs`), repository and licences per the contract, support or SLA start date, final invoice prepared · ใคร: `technical-writer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "technical-writer"
+      ],
+      "raw": "`technical-writer` ตัวใหม่"
+     },
+     "skills": [
+      "project-docs"
+     ],
+     "commands": [],
+     "playbooks": [
+      "project-docs"
+     ],
+     "approval": false
+    },
+    {
+     "n": 9,
+     "text": "Close: one line why won or lost into the monthly review (`client-pipeline` section 4); delete lost leads' personal data after the set period · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 10,
+     "text": "ตรวจ: a fresh reader checks the contract against the quote (scope, price, dates, ownership agree) and the handover list against the contract · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
    "name": "dependency-upgrade",
    "title": "update packages in safe batches, prove it, ship in stages, keep a way back",
    "when": "\"update the dependencies\" · packages are months behind · a framework or runtime reaches end of life · a major version is needed (if the trigger is a known vulnerability → `vulnerability-response`; the scan and the risk table live in [`security-gate/references/dependency-updates.md`](../skills/security-gate/references/dependency-updates.md) and are not repeated here; step 2 only groups the updates into batches)",
@@ -1789,6 +1986,7 @@
      "text": "**Gather**, in this order · ใคร: หัวหน้าทีม",
      "sub": [
       "The central queue `~/.claude/superuser/IMPROVEMENTS.md` and `IMPROVEMENTS.md`: rows where \"รวมแล้ว\" (merged) = `ยัง` (not yet) and \"ควรรวมไหม\" (should merge?) ≠ `ไม่รวม` (do not merge), sorted by \"ครั้ง\" (times) high to low, then open the evidence under \"ที่มา\" (source). For a central-queue row (this column exists only in the central queue) that is merged and has reached its \"ตรวจวันที่\" (check date), look at the log and fill \"ผลหลังรวม\" (result after merge). It happened again 2 times → that row comes back as this round's job: make it a checker or roll the fix back.",
+      "Hook blocks and errors: run `node <plugin>/hooks/superuser-hook.mjs --blocks 14 < /dev/null` in each open project. A gate that stopped work it should have let through, 2 times or more → fix the gate's rule and add the logged text as a self-test case that fails before the fix and passes after. A tool error that repeats with one cause → a checker or a corrected step.",
       "`.claude/superuser/learn/*.md` of the open projects: the \"ควรปรับทีม\" (team should change) table (older notes: \"ควรปรับ skill\"). Merge rows about the same issue into one row and count the times."
      ],
      "phase": "",
@@ -1813,7 +2011,7 @@
       "**A method that worked, or a skill that says something wrong:** fix the paragraph in SKILL.md (`learn-loop/session-lessons-to-skills` if present).",
       "**A playbook assembled on the spot and reused 2 or more times:** propose it as a permanent playbook per [`playbook-template`](playbook-template.md).",
       "**Fixing an agent or playbook:** fix the matching paragraph · a playbook must still pass `validate-marketplace.mjs`.",
-      "**A user rule:** 1 line in `~/.claude/superuser-style.md`, which works from every project.",
+      "**A user rule:** 1 `preference` page in AMEM via `learn-loop/owner-style-capture`, which works from every project and machine · `~/.claude/superuser-style.md` is the local copy rebuilt from it.",
       "**Cut:** delete lines a checker already catches, or that duplicate another file.",
       "**A new skill or agent:** only for rows the user has `รับ` (accepted) and that cannot be fixed by changing the existing one · a new agent needs a reason about context, tools, or model, otherwise make it a skill."
      ],
@@ -3961,6 +4159,279 @@
       "incident"
      ],
      "approval": true
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "windows-release",
+   "title": "ship a Windows desktop app version",
+   "when": "\"ปล่อยแอป Windows\" · a new installer or MSIX goes to users · first signed release · users report a SmartScreen warning · auto-update must be set up.",
+   "done": "A signed (or knowingly unsigned, with the warning explained) package, checksum and update feed are ready, install and upgrade passed on a clean VM, and the user publishes it.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Pick the path with `windows-packaging` section 2 (MSIX, installer, portable) and write the choice and reason in one line; a tray app also reads section 7 · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Set the version once in the project file and let the build stamp it into the binary, the installer and the update feed · ใคร: `developer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "developer"
+      ],
+      "raw": "`developer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Plan signing with section 4 (who can use which certificate) and SmartScreen expectations with section 5; tell the user plainly what a new or unsigned file will show · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Build in the pipeline per section 9: build → test → sign → package → checksum, with secrets kept in the CI secret store · ใคร: `devops-engineer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "devops-engineer"
+      ],
+      "raw": "`devops-engineer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Set up updates per section 6 (and winget per section 8 if wanted); test the upgrade path from the last released version, not only a fresh install · ใคร: `devops-engineer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "devops-engineer"
+      ],
+      "raw": "`devops-engineer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Test on a clean Windows VM: install, first run, upgrade from the previous version, uninstall leaves no orphan files or registry keys, the signature shows the right publisher · ใคร: `qa-tester` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "qa-tester"
+      ],
+      "raw": "`qa-tester` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "ตรวจ with section 10 \"Check before sending\", plus `security-gate` on the code and bundled libraries · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [
+      "security-gate"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "wordpress-release",
+   "title": "ship a WordPress plugin version",
+   "when": "\"ปล่อยปลั๊กอิน WordPress\" · a new version goes to wordpress.org or to client sites · a plugin is submitted for the first time · a security fix must go out.",
+   "done": "A release zip and upload commands are ready, every entry point passed the five checks with evidence, the clean-install test passed on the lowest and current versions, and the user runs the upload.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Read the plugin per `stack-wordpress` section 1 and list every entry point (AJAX, REST, form handler, shortcode, admin page, cron) · ใคร: `Explore` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`Explore` ตัวใหม่"
+     },
+     "skills": [
+      "stack-wordpress"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Run the five checks of `stack-wordpress` section 3 on every entry point (capability · nonce · sanitize in · escape out · prepared SQL) and the static checks in `release-and-checks`; any entry point without all five blocks the release · ใคร: `security-engineer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "security-engineer"
+      ],
+      "raw": "`security-engineer` ตัวใหม่"
+     },
+     "skills": [
+      "stack-wordpress"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Run `security-gate`; open findings rated critical or high stop the release. Bundled libraries and their licences go through `software-law` [`open-source-in-products`](../skills/software-law/references/open-source-in-products.md) (GPL-compatible for wordpress.org) · ใคร: `security-engineer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "security-engineer"
+      ],
+      "raw": "`security-engineer` ตัวใหม่"
+     },
+     "skills": [
+      "security-gate",
+      "software-law"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Bump the version in the main file header, `readme.txt` \"Stable tag\" and the changelog section together; update \"Tested up to\" and translations per `stack-wordpress` section 6 · ใคร: `developer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "developer"
+      ],
+      "raw": "`developer` ตัวใหม่"
+     },
+     "skills": [
+      "stack-wordpress"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Test on a clean WordPress in Docker (`<project>-wordpress-qa`) with the lowest supported PHP and WordPress versions and the current ones: install, activate, use each entry point, deactivate, uninstall leaves no orphan data · ใคร: `qa-tester` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "qa-tester"
+      ],
+      "raw": "`qa-tester` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Build the release zip from a clean checkout (no dev files, no `node_modules`), then prepare the SVN or deploy action commands per `stack-wordpress` section 7 · ใคร: หัวหน้าทีม (upload: ผู้ใช้ ใน \"รออนุมัติ\")",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": true,
+      "agents": [],
+      "raw": "หัวหน้าทีม (upload: ผู้ใช้ ใน \"รออนุมัติ\")"
+     },
+     "skills": [
+      "stack-wordpress"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": true
+    },
+    {
+     "n": 7,
+     "text": "ตรวจ — five checks on every entry point have evidence, `security-gate` clean, versions match in all three places, the clean-install test passed, the zip holds only shipped files · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [
+      "security-gate"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
     }
    ],
    "shared": false

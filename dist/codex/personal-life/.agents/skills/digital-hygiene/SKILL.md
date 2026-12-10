@@ -9,6 +9,8 @@ Protect the few accounts that can unlock all the others, and keep one copy of th
 
 This is general guidance, not a security audit. If money has already left an account, call the bank and 1441 first and read this afterwards.
 
+First-hour steps after a scam: `superuser:thai-law-basics` part `scam-response`.
+
 ## Workflow (first setup: about 2 hours per adult; yearly check: 30 minutes)
 
 1. **List the accounts** for each family member in `digital-hygiene.md`: email, bank apps, LINE, Apple ID or Google account, social media, and government apps (ทางรัฐ, เป๋าตัง). Record **which phone number and which email** each account recovers to

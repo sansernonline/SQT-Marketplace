@@ -9,7 +9,7 @@ Main skills: `shop-books` · `thai-employment` · `thai-tax` · agent `tax-helpe
 1. Open both principle files first. Then collect the real data for the month — from the shop's books per `shop-books` (bank and PromptPay QR statements) and the payroll inputs: employee list, salary, overtime, attendance bonus, absence and leave deductions, provident fund. If the data is incomplete, put `(รอยืนยัน)` (to be confirmed) · ใคร: หัวหน้าทีม
 2. Check this year's rates and caps on official websites — the social security wage base and tax rates · ใคร: `tax-helper` ตัวใหม่
 3. Calculate gross → net per person with spreadsheet formulas following `thai-employment` (tax withheld by the annualised estimate) · ใคร: `tax-helper` ตัวใหม่
-4. Make the list of forms due this month with their due dates, following `thai-tax` and `thai-employment` · ใคร: `tax-helper` ตัวใหม่
+4. Make the list of forms due this month with their due dates, following `thai-tax` and `thai-employment` (from January 2027, if the company has 10+ employees and no provident fund, add the Employee Welfare Fund per [`welfare-fund-employer.md`](../skills/thai-employment/references/welfare-fund-employer.md)) · ใคร: `tax-helper` ตัวใหม่
 5. Prepare the filing files and click-by-click steps on the e-Filing system — the actual filing and payment must wait for approval · ใคร: `tax-helper` ตัวใหม่ prepares, then the user files and pays personally
 6. Check (ตรวจ) — the totals in the forms and filing files must match the payroll table, and recalculate 1 person by hand. Judge the close against both principle files · ใคร: `reviewer` ตัวใหม่
 

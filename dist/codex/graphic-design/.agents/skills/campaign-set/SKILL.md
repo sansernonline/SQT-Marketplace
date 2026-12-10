@@ -88,6 +88,7 @@ Delivers the asset matrix as a checklist. An asset counts as done only after it 
 - [`references/worked-example.md`](references/worked-example.md) — open to see a 6-row matrix and a file name
 - [`references/ai-disclosure.md`](references/ai-disclosure.md) — open before posting anything made or changed with AI: when to label, and where on TikTok, YouTube, Meta, LINE
 - [`references/content-calendar.md`](references/content-calendar.md) — open when planning a month of posts: pillars, rhythm, Thai dates, calendar table feeding the asset matrix
+- [references/infographic-accessibility.md](references/infographic-accessibility.md) — open when building an infographic or chart post: colour-blind and dyslexia-friendly checks
 
 ## Parts
 

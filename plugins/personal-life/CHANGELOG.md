@@ -1,8 +1,27 @@
 # Changelog — personal-life
 
+## 0.37.0 — 2026-12-10
+
+- reference ใหม่ 3 ไฟล์: `family-legal/gov-services-map` (ThaID · ทางรัฐ · เป๋าตัง) · `family-legal/civil-paperwork` (สมรสเท่าเทียม หนังสือมอบอำนาจและอากร ร้องเรียน 1111 แฟ้มฉุกเฉิน) · `family-care/benefits-navigator` (ประกันสังคม ม.33/39/40 เบี้ยความพิการ)
+- reference ใหม่ 3 ไฟล์ใน `home-upkeep`: `buy-car` · `buy-home` (ค่าโอน 2% จำนอง 1% มาตรการ 0.01% ถึง 30 มิ.ย. 2570) · `dust-heat-quake` · หลักคิดการเดินทางใน `life-principles`
+- playbook ใหม่ 4 ตัว: `travel-prep` · `moving-house` · `buy-home-or-car` · `thesis`
+- `plugin.json` เพิ่ม `license` · `homepage` · `repository` และมี `README.md` กับ `LICENSE` ประจำ plugin
+- ตรวจแหล่งทางการ 2026-12-10 · ข้อที่เปิดไม่ได้ยังติดป้ายรอยืนยัน
+
+## 0.36.0 — 2026-12-10
+
+- playbook ใหม่ `death-in-family`: สัปดาห์แรกหลังคนในบ้านเสียชีวิต (แจ้งตาย เอกสาร ตารางมรดก เคลม ปิดบัญชี)
+- หลักคิดใหม่ `life-principles/references/digital-safety.md`: บัญชีหลัก สัญญาณมิจฉาชีพ ชั่วโมงแรกเมื่อเงินหาย ความลับไม่ส่งในแชต ผู้ติดต่อรับมรดกดิจิทัล
+
+## 0.35.15 — 2026-12-09
+
+- superuser: งานหลายขั้นรายงานครั้งเดียวตอนจบ รายงานของลูกทีมระหว่างทางไม่ต้องส่งข้อความหาผู้ใช้ · รายงานปิดงานไม่เกิน 12 บรรทัด ตารางนับเป็น 1 บรรทัด (sync จาก superuser 4.18.1)
+
 ## 0.35.14 — 2026-12-10
 
 - แม่แบบ CONTEXT.md (สำเนาจาก superuser 4.17.33): หมวด "กติกา" มีบรรทัด `ชื่อโปรเจกต์` ใช้ตั้งชื่อไฟล์ตามตัวพิมพ์ที่ตกลง
+
+- digital-hygiene ลิงก์ขั้นตอนชั่วโมงแรกหลังโดนหลอกไปที่ `superuser:thai-law-basics` part `scam-response`
 
 ## 0.35.13 — 2026-12-07
 

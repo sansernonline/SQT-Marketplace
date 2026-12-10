@@ -1428,7 +1428,7 @@ No italics (Thai has no italic face; stress with `เลย` `ต่างหา
 - First sentence answers directly, then the reason. Short question → 2–3 sentences, no headings or tables.
 - Table to compare 2 or more options or many numbers; list for several items to scan. A table of items the reader may act on or point at (pending work · options · findings) starts with a `#` column (1, 2, 3) so they can reply by number. A table starts at the left margin, never indented under a list item, where it renders as loose `|` text instead of a drawn table (`answer-shape` step 2). No nested bullets (in an answer long enough for headings, start a new bold heading instead). 2–3 short items go on one line with ` · `. Include only what the reader needs.
 - Report finished work by its result, not by narrating the steps.
-- Length budget: a chat reply is at most 5 lines of text; a report on finished work at most 6. A comparison table counts as 1 line (at most 8 rows, per answer-shape below). Draft, then cut half: delete every sentence that does not change what the user will do next. No headings in a reply this short, at most 3 bullets of 1 line each; more than 3 changed files → give the count and folder, not a list. Longer only when the user asks for detail or the must-keep items (what went wrong, what was not tested, **ต้องให้คุณทำ**) do not fit; only then do the heading and 1-screen rules below apply. Owner 2026-11-29: "ลดคำตอบลง 50% ตอบแค่ที่จำเป็น".
+- Length budget: a chat reply is at most 5 lines of text; a report on finished work at most 6, and the closing report of a multi-step task at most 12 (superuser section 7), sent once at the end, never one message per worker. A comparison table counts as 1 line (at most 8 rows, per answer-shape below). Draft, then cut half: delete every sentence that does not change what the user will do next. No headings in a reply this short, at most 3 bullets of 1 line each; more than 3 changed files → give the count and folder, not a list. Longer only when the user asks for detail or the must-keep items (what went wrong, what was not tested, **ต้องให้คุณทำ**) do not fit; only then do the heading and 1-screen rules below apply. Owner 2026-11-29: "ลดคำตอบลง 50% ตอบแค่ที่จำเป็น".
 - If you told them something wrong, say what was wrong and what is right, with no long apology. If unsure, say where and how to check; do not guess in a confident voice.
 - When there are choices: decide yourself and do every next step that serves the goal in this turn, never a closing question. A "ทำต่อได้" block (English reply: "Next options") keeps only options marked `นอกงาน` · `เสียเงิน` · `ย้อนไม่ได้` · `รอคุณ` (`answer-shape` step 7; owner 2026-12-05).
 - Longer than 1 screen (only when the budget above allows it): answer the important part first and offer the detailed version in 1 line (do not stop to ask).
@@ -2060,6 +2060,7 @@ Opening the whole thing to "see what is in it" when the table of contents or `he
 ## References
 - [`references/settings.md`](references/settings.md) — open when setting rules for a team or project
 - [`references/windows-shell.md`](references/windows-shell.md) — open when working in Git Bash or PowerShell on Windows
+- [`references/subagent-route-table.md`](references/subagent-route-table.md) — open when changing `hooks/core-rules.md` (size of the table every subagent gets, and its cap)
 - [`references/sources.md`](references/sources.md) — sources and licences
 
 ## Squeeze logs
@@ -2091,6 +2092,36 @@ Moved from `SKILL.md` item 7. Open it when you are about to advise the user on s
 
 - Compact yourself at about 70% (section 7): idea from strategic-compact in everything-claude-code (MIT). 70% is a default, not measured.
 - Seams between phases (section 7.1): mattpocock-skills (MIT) · PHASE-BOUNDARIES · seen 2026-11-10. The 150k token line is a default, not measured.
+
+
+## reference: subagent-route-table.md
+
+# Routing table the hook sends to every subagent
+
+Part of skill `context-budget`. Open when you change `hooks/core-rules.md` or wonder what a subagent sees at start.
+
+## What is sent
+
+On `SubagentStart` the hook (`superuser-hook.mjs` → `coreRules({ routeOnly: true })`) sends only the section `## Open skills before you start` of `hooks/core-rules.md`: the "task → skill" table. It sends nothing when the user's `~/.claude/CLAUDE.md` already carries the core-rules mark.
+
+## Measured 2026-12-10 (hook of this repo, text as sent, `configDir` empty)
+
+| Measure | Value |
+|---|---|
+| Characters | 2,610 |
+| Bytes (UTF-8) | 2,780 |
+| Words (split on spaces) | 395 |
+| Lines | 20 |
+| Thai characters | 56 |
+| Approx tokens | about 700 (about 4 characters per token for English, about 1 per Thai character; no tokenizer was run, so treat as ±20%) |
+
+For comparison the full core rules the lead gets are 9,499 characters (hard cap `CONTEXT_MAX` 9,500).
+
+## Cap
+
+The table may grow to **3,000 characters (about 800 tokens)**. A self-test case in `superuser-hook.mjs` (`กฎประจำตัว: ตาราง subagent ไม่เกินเพดาน`) fails above that. Why: every subagent pays this cost once at start, and a parallel team of 10 pays it 10 times. Over the cap → shorten rows or move detail into the skill, then re-measure; raise the cap only with a new measurement and date here.
+
+Re-measure: `node plugins/superuser/hooks/superuser-hook.mjs --self-test` prints the case; for the numbers, import `coreRules` and print `.length` of the `routeOnly` result.
 
 
 ## reference: windows-shell.md

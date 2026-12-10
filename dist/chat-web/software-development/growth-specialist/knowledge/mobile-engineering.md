@@ -14,6 +14,7 @@ Mobile app engineering: architecture · performance · App Store / Play Store li
 |---|---|
 | designing mobile app architecture — choosing between MVVM, MVI, Clean Architecture, navigation patterns, dependency injection, offline-first patterns, state management. Native and cross-platform | [`references/mobile-architecture-patterns.md`](references/mobile-architecture-patterns.md) |
 | optimizing mobile app performance — frame rate, launch time, memory, battery, network efficiency. Patterns for iOS and Android | [`references/mobile-performance.md`](references/mobile-performance.md) |
+| making screens usable with TalkBack, VoiceOver or Flutter `Semantics` (labels · grouping · custom actions · test steps) | [`../ui-craft/references/accessibility-native.md`](../ui-craft/references/accessibility-native.md) |
 | optimizing App Store / Play Store listings — keyword research, screenshots, descriptions, A/B testing, localization, rating strategy. Both stores covered | [`references/app-store-optimization.md`](references/app-store-optimization.md) |
 
 ## Role guides

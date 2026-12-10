@@ -42,10 +42,12 @@ Input file format, warnings and script path: [`script-and-promotions.md`](script
 ## Rules
 - Mall shops pay higher commission in most categories; never reuse a ทั่วไป price for a Mall shop.
 - A free-shipping or cashback programme adds a percentage fee; put it in `r`. Affiliate commission (TikTok Shop, Shopee, Lazada) is another percentage; add it to `r` for SKUs sold through creators.
+- GP-cut programme 1 Dec 2026 – 31 May 2027 (status: in force, a Ministry of Commerce deal with Shopee, TikTok Shop and Lazada; [PPTV](https://www.pptvhd36.com/news/Wealth/286360), checked 2026-12-09): before pricing, ask whether the shop is in it. If it qualifies but is not enrolled, say so first, because the cut can be worth more than any price change. Eligibility and steps: [`fee-structures.md`](fee-structures.md) section "2026 changes and the GP-cut programme". Price twice: with the programme rate now, and with the rate after 31 May 2027 (Shopee: back to the shop's normal rate, since the programme cuts up to 33.3% off the normal rate until 31 May 2027, [article 28717](https://seller.shopee.co.th/edu/article/28717), ตรวจ 2026-12-09; Lazada and TikTok Shop: รอยืนยัน until the platform publishes it).
 - A promotion is a new price: re-run the formula (a 20% discount on a 20% margin is a loss). Before pricing it, state which SKUs, how deep, and the end date; if any is missing, ask the owner and never fill it in. Show profit per unit before and after, and offer non-price-cut options first. Details, and LINE/Facebook channel pricing, in the reference.
 
 ## Check before done
 - Every rate is from the seller's Seller Centre or marked `(รอยืนยัน)`
+- Until 31 May 2027: the result says whether the shop is in the GP-cut programme, and shows the price after the programme ends
 - The price was re-checked at the rounded price, and the campaign floor is above cost
 - Rates and the date checked are in the price sheet: `SKU · platform · category · commission % · transaction % · other % · fixed ฿ · shipping ฿ · cost ฿ · VAT (Y/N) · price ฿ · profit ฿ · margin % · campaign floor ฿ · rates checked on (date)`
 - The result says it is supporting information, not accounting or tax advice

@@ -16,6 +16,8 @@ argument-hint: '<estate|legal-visit|documents> [details]'
 | "I got a letter from a court or a lawyer, or a dispute with a landlord, debtor or neighbour" | [`references/legal-help-prep.md`](references/legal-help-prep.md) |
 | "Keep a list of IDs, insurance, warranties and when each one expires" | [`references/important-docs.md`](references/important-docs.md) |
 | "I got married, divorced, changed my name, had a baby or changed job: what do I update?" | [`references/life-event-update-list.md`](references/life-event-update-list.md) |
+| "Can I do this in ทางรัฐ, ThaID or เป๋าตัง, or do I go to the office?" | [`references/gov-services-map.md`](references/gov-services-map.md) |
+| "Same-sex marriage or my spouse's surname, a power of attorney, a complaint to 1111, or an emergency folder" | [`references/civil-paperwork.md`](references/civil-paperwork.md) |
 
 The estate checklist is in `references/estate-checklist.md`. The registry template is in `references/registry-template.md`.
 

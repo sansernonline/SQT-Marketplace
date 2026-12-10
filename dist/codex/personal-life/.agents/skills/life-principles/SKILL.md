@@ -11,10 +11,12 @@ description: Use when asking if your way of handling papers, health, career, lea
 
 | Kind of work | Principle file | Main skills (full list in each file) | Main playbooks |
 |---|---|---|---|
-| Life admin (documents · bills · home · vehicle · moving · travel · flood · accounts) | [`references/life-admin.md`](references/life-admin.md) | `family-legal` · `home-upkeep` part `household-money` · `home-upkeep` · `travel-prep` · `digital-hygiene` | `documents` · `bills` · `subscriptions` · `maintenance` · `vehicle` · `digital-safety` |
+| Life admin (documents · bills · home · vehicle · moving · buying a home or car · flood, dust, heat, quake · accounts) | [`references/life-admin.md`](references/life-admin.md) | `family-legal` · `home-upkeep` part `household-money` · `home-upkeep` · `digital-hygiene` | `documents` · `bills` · `subscriptions` · `maintenance` · `vehicle` · `moving-house` · `buy-home-or-car` · `digital-safety` |
+| Travel (entry rules · bookings · copies · medicine and money abroad) | [`references/travel.md`](references/travel.md) | `travel-prep` · `health-admin` · `family-legal` | `travel-prep` |
+| Digital safety (key accounts · scams · secrets · legacy access) | [`references/digital-safety.md`](references/digital-safety.md) | `digital-hygiene` | `digital-safety` · `death-in-family` |
 | Health organising (no diagnosis, no dosing) | [`references/health-care.md`](references/health-care.md) | `health-admin` · `family-care` | `doctor-visit` · `medication-routine` · `checkup-cycle` · `care-setup` |
 | Career | [`references/career.md`](references/career.md) | `job-search` | `job-application` · `interview` · `offer-negotiation` · `promotion-case` · `profile-refresh` |
-| Learning | [`references/learning.md`](references/learning.md) | `learning-path` · `thesis-writing` · `personal-kb` | `learning` |
+| Learning | [`references/learning.md`](references/learning.md) | `learning-path` · `thesis-writing` · `personal-kb` | `learning` · `thesis` |
 | Teaching (workshop · training · online course · tutoring) | [`references/teaching.md`](references/teaching.md) | `course-builder` | `teach-a-course` |
 | Planning (week · goals · habits · tasks · meetings · inbox · decisions) | [`references/planning.md`](references/planning.md) | `weekly-review` · `goals-and-decisions` · `meeting` | `weekly-reset` · `decide-and-goals` · `habit-tracking` |
 | Family home (school · meals · gifts · family calendar) | [`references/family-home.md`](references/family-home.md) | `family-care` | `family-week` |

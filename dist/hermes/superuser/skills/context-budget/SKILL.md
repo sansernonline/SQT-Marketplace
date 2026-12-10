@@ -95,6 +95,7 @@ Opening the whole thing to "see what is in it" when the table of contents or `he
 ## References
 - [`references/settings.md`](references/settings.md) — open when setting rules for a team or project
 - [`references/windows-shell.md`](references/windows-shell.md) — open when working in Git Bash or PowerShell on Windows
+- [`references/subagent-route-table.md`](references/subagent-route-table.md) — open when changing `hooks/core-rules.md` (size of the table every subagent gets, and its cap)
 - [`references/sources.md`](references/sources.md) — sources and licences
 
 ## Squeeze logs

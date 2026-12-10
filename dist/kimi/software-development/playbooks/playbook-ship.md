@@ -2,7 +2,7 @@
 
 Use when: "Open a PR" · "Keep the PR green" · "Fix per the review comments" · "Ready to merge yet" (covers pstack's `opening a PR` · `babysit` · `shipping` · `autopilot-stack`)
 Main principles: [`dev-principles`](../skills/dev-principles/SKILL.md) · [`references/operations.md`](../skills/dev-principles/references/operations.md) · [`references/security.md`](../skills/dev-principles/references/security.md)
-Main skills: `git-and-review` · `cicd-and-release` · [`security-gate`](../skills/security-gate/SKILL.md) · `handoff/adversarial-review-panel`
+Main skills: `git-and-review` · `cicd-and-release` · [`security-gate`](../skills/security-gate/SKILL.md) · `handoff/adversarial-review-panel` · [`software-law`](../skills/software-law/SKILL.md) (licences of what ships) · release playbooks [`wordpress-release`](playbook-wordpress-release.md) · [`windows-release`](playbook-windows-release.md)
 
 > The agent **does not commit · push · merge by itself** unless permitted under rule 9 of `superuser` (commit). For a step that needs that permission when it has not been granted, prepare the command under "รออนุมัติ" (awaiting approval) and carry on with the other parts
 

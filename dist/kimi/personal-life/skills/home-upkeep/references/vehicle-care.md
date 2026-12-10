@@ -121,4 +121,4 @@ Honda City (8 full years old on tax expiry, so ตรอ. needed; step-up formul
 
 ## Related
 
-`home-maintenance.md` (one calendar for house and cars) · `home-upkeep` part `household-money` · `family-legal` (registration book, policies, licences) · `trading-finance` `budget-and-debt` (if installed)
+`buy-car.md` (used-car checks, transfer at DLT, tickets, demerit points) · `home-maintenance.md` (one calendar for house and cars) · `home-upkeep` part `household-money` · `family-legal` (registration book, policies, licences) · `trading-finance` `budget-and-debt` (if installed)

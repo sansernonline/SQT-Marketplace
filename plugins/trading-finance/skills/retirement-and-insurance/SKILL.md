@@ -12,6 +12,7 @@ description: Use when planning retirement savings or checking insurance cover
 | Job (what the user says) | Open |
 |---|---|
 | How much to save to retire in Thailand | [references/retirement-plan.md](references/retirement-plan.md) |
+| The Employee Welfare Fund (กองทุนสงเคราะห์ลูกจ้าง) deduction on a payslip, or its payout | [references/employee-welfare-fund.md](references/employee-welfare-fund.md) |
 | Checking whether insurance cover is enough | [references/insurance-review.md](references/insurance-review.md) |
 
 Other files in this folder: `beneficiaries-and-rules.md` (who receives the money and the rules that apply), `worked-example.md`. Scripts: `scripts/retire.mjs` (run with a JSON input file; see `scripts/example.json`).

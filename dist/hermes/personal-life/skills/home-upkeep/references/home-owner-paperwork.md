@@ -2,7 +2,7 @@
 
 Use when the user owns a house or condo, or is about to buy one, and asks about the yearly tax bill, insurance, common fees or the steps at the land office.
 
-General information, not legal, tax or insurance advice. On 2026-11-29 no official page with the tax rates, exemption amounts, payment month or transfer fees could be read: the กรมส่งเสริมการปกครองท้องถิ่น (Department of Local Administration, DLA) site opened only its landing page. Every number below is therefore `(รอยืนยัน)`, and none is given as a figure. Look each one up live on the official page, or ask the local office, before telling the user.
+General information, not legal, tax or insurance advice. On 2026-11-29 no official page with the tax rates, exemption amounts or payment month could be read: the กรมส่งเสริมการปกครองท้องถิ่น (Department of Local Administration, DLA) site opened only its landing page. Every tax number below is therefore `(รอยืนยัน)`, and none is given as a figure. Transfer fees were read later from the Department of Lands fee page (opened 2026-12-10) and are in [`buy-home.md`](buy-home.md) section 3. Look each one up live on the official page, or ask the local office, before telling the user.
 
 ## 1 · Land and building tax (ภาษีที่ดินและสิ่งปลูกสร้าง)
 
@@ -41,12 +41,14 @@ Never quote a premium. Every figure comes from the user's quote.
 
 ## 4 · Buying: the transfer day at the land office (สำนักงานที่ดิน)
 
+Pre-approval, inspection before transfer and the fee rates checked on dol.go.th: [`buy-home.md`](buy-home.md).
+
 | Step | Who | Note |
 |---|---|---|
 | 1. Booking contract and deposit | Buyer and seller | Read who pays which fee before signing |
 | 2. Loan approval, if any | Bank | The bank brings its own mortgage papers on the day |
 | 3. Common-fee clearance letter (condo or village) | Seller, juristic office | (รอยืนยัน) |
-| 4. Transfer at the land office where the property is | Buyer, seller, bank | Fees and taxes are paid that day: transfer fee, mortgage fee, stamp duty or specific business tax, withholding tax (รอยืนยัน · agent: open the Department of Lands fee page for the current rates and any reduction) |
+| 4. Transfer at the land office where the property is | Buyer, seller, bank | Fees and taxes are paid that day: transfer fee, mortgage fee, stamp duty or specific business tax, withholding tax rates, the current reduction and who usually pays: [`buy-home.md`](buy-home.md) section 3 (Department of Lands fee page, opened 2026-12-10) |
 | 5. Title deed with the new owner's name | Buyer | Keep the original in the document folder (`family-legal/references/important-docs.md`) |
 | 6. Move house registration, utilities, the notify list | Buyer | `references/moving-house.md`, `references/notify-list.md` |
 | 7. Tell the local office the new owner and use | Buyer | So the next land and building tax letter is right (รอยืนยัน) |

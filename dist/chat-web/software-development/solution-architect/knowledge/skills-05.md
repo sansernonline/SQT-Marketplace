@@ -415,10 +415,13 @@ Use for CI/CD, Jenkins, releases, rollback or Windows code signing
 | Pipeline stages and times (1) · versions and tags (3) · branches (4) · database migration (7) · slow or flaky pipeline and common symptoms (10) | [`references/pipeline-design.md`](references/pipeline-design.md) |
 | Release method, canary widening numbers (8) · rollback criteria and rehearsal (9) | [`references/release-and-rollback.md`](references/release-and-rollback.md) |
 | Android or Flutter app releases | [`references/android-flutter.md`](references/android-flutter.md) |
+| Packing, signing and shipping a Windows desktop app: MSIX, code signing, SmartScreen, auto-update, tray app, winget | [`references/windows-packaging.md`](references/windows-packaging.md) |
 | Pipeline files for GitHub Actions, Azure DevOps or GitLab CI | [`references/per-platform.md`](references/per-platform.md) |
 | A Jenkinsfile, Jenkins credentials, Helm deploy from Jenkins | [`references/jenkins-pipeline.md`](references/jenkins-pipeline.md) and [`references/jenkinsfile-voice-clinic.md`](references/jenkinsfile-voice-clinic.md) |
 | Release day plan, who approves, what to check after deploy | [`references/deployment-plan-template.md`](references/deployment-plan-template.md) |
 | Signing a Windows `.exe`, `.msi`, `.msix` or script: self-signed certificate, publisher name, timestamp, moving to a CA | [`references/windows-code-signing.md`](references/windows-code-signing.md) with `scripts/new-code-signing-cert.ps1` and `scripts/sign-windows.ps1` |
+| A release that must be provable: cosign / Sigstore signing, SLSA provenance, SBOM in CI, verify step | [`references/signed-releases-and-sbom.md`](references/signed-releases-and-sbom.md) |
+| Feature flags: OpenFeature, flag kinds and lifetime, removing old flags | [`references/feature-flags-and-openfeature.md`](references/feature-flags-and-openfeature.md) |
 
 ## When to use this skill
 
@@ -604,6 +607,68 @@ _[รูปขั้นตอน deploy: Tag release → CI สุดท้า�
 - Send announcement to #releases
 - Close release ticket
 ```
+
+
+## reference: feature-flags-and-openfeature.md
+
+# Feature flags: OpenFeature and flag debt
+
+Use when: adding a feature flag, choosing a flag tool, or cleaning up flags nobody dares remove. Release method and canary numbers: `release-and-rollback.md`. Trunk-based branches that hide work behind a flag: `pipeline-design.md`.
+
+Source, checked 2026-12-10: [OpenFeature intro](https://openfeature.dev/docs/reference/intro) (CNCF incubating project per the page footer). Code shapes for a specific language SDK were not opened; read that SDK's page before copying.
+
+## 1 · Four kinds of flag, four lifetimes
+
+| Kind | Purpose | Lifetime | Owner |
+|---|---|---|---|
+| Release | Merge unfinished code, turn on when ready | Days to a few weeks; remove right after 100% rollout | The developer |
+| Experiment | A/B test | Until the result is decided | Product |
+| Ops (kill switch) | Turn a heavy or risky part off in an incident | Long; keep on purpose, list it in the runbook | On-call team |
+| Permission | Plan or customer tier | Long; this is really an entitlement, store it as data | Product |
+
+Name the kind in the flag key (`release_`, `exp_`, `ops_`, `perm_`) so a reader knows if it may be deleted.
+
+## 2 · What OpenFeature gives you
+
+OpenFeature is a vendor-neutral specification and SDK API for flags. Your code calls one API; a **provider** translates to the flag system you use, so changing tool means changing the provider, not every call site.
+
+| Concept | Meaning |
+|---|---|
+| Evaluation API | The call your code makes: get a boolean, string, number or object flag with a default |
+| Provider | Adapter to the flag system (a hosted service, a self-hosted server, a file, in-memory for tests) |
+| Evaluation context | Data a decision may depend on: user id, tenant, region |
+| Hooks | Extension points around an evaluation: validation, logging, telemetry |
+| Events | Provider ready, error, configuration changed |
+
+- Worth it when you use more than one flag tool, expect to switch, or want one logging hook for every flag. For a handful of release flags in one app, a plain config value is enough; do not add a layer for its own sake.
+- Always pass a **safe default**: the value used when the provider is down. Pick the behaviour that is safe if the flag system fails, and write it in the code review.
+- Tests: use an in-memory provider and test both values of every flag that is still alive.
+- Never put secrets or personal data in the evaluation context sent to a hosted provider (`pdpa-compliance`).
+
+## 3 · Flag debt: stop it at creation
+
+Every flag created gets, in the same pull request:
+
+1. An owner (a person, not a team name)
+2. A kind (section 1) and an **expiry date** for release and experiment flags
+3. A ticket "remove flag X" opened at creation, due on the expiry date
+4. The two code paths covered by tests
+
+Why: each flag doubles the paths to test, and a flag left in place after rollout is dead code that still breaks.
+
+## 4 · Removing a flag, in order
+
+1. Confirm 100% on for the agreed period (release flags: usually one full release cycle) and no incident open.
+2. Delete the losing code path and the flag check in one pull request. Keep the winning path as normal code.
+3. Delete the flag in the flag system only after that code is in production, so no old version still reads it.
+4. Remove the flag's tests for the old path.
+
+## 5 · Monthly check
+
+- List flags older than their expiry, or with no owner. The list comes from the flag tool or `grep` for the flag prefix.
+- A flag with 100% on or 0% for 30+ days and kind release: remove it.
+- Count live flags in the release notes or sprint review; a number that only grows is the signal.
+- A flag changed in production is a production change: who changed it and when goes in the audit trail, and the approver follows the same rule as a deploy (`SKILL.md` gates).
 
 
 ## reference: jenkins-pipeline.md
@@ -1375,6 +1440,103 @@ During a 5% canary, when the 1-hour window is not yet full, you may use the shor
 - No manual deploy by following steps in a Word file: on the day the author is out sick, nobody can deploy.
 
 
+## reference: signed-releases-and-sbom.md
+
+# Signed releases, SLSA provenance and SBOM in CI
+
+Use when: a release must be provable (customer, tender, EU Cyber Resilience Act (CRA) duty, "was this built by your CI?") · you add signing, provenance or a software bill of materials (SBOM) to a pipeline. Windows `.exe` or `.msix` signing is a different thing: `windows-code-signing.md`.
+
+Sources, checked 2026-12-10: [SLSA levels](https://slsa.dev/spec/v1.1/levels) · [SLSA build requirements](https://slsa.dev/spec/v1.2/build-requirements) · [cosign sign blob](https://docs.sigstore.dev/cosign/signing/signing_with_blobs/) · [cosign verify](https://docs.sigstore.dev/cosign/verifying/verify/) · [GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) · [concepts](https://docs.github.com/en/actions/concepts/security/artifact-attestations). Commands below were read from these pages, not run here.
+
+## 1 · What each piece proves
+
+| Piece | Proves | Does not prove |
+|---|---|---|
+| Signature (cosign) | This file was signed by this identity | The code is safe |
+| Provenance (SLSA) | Which repo, commit and workflow built it | The repo itself was clean |
+| SBOM | Which components are inside | Those components have no flaw (scan it) |
+
+All three attach to the one artifact from "build once": sign and attest the artifact you promote, by digest, never a rebuild.
+
+## 2 · SLSA Build track: pick a level
+
+The spec current on the site is v1.2; the level text below is stable across v1.1 and v1.2.
+
+| Level | Requirement | In practice |
+|---|---|---|
+| Build L1 | Provenance exists | CI writes a provenance file |
+| Build L2 | Signed provenance from a hosted build platform | Hosted CI plus a signing step the build cannot forge by accident |
+| Build L3 | Hardened platform: signing secrets unreachable by build steps, fresh isolated build each time | Hosted CI with a reusable workflow that does the build and the attestation |
+
+- GitHub says artifact attestations alone give **Build L2**; L3 needs the build in a shared reusable workflow that isolates the build from the calling workflow. A self-hosted runner that is reused between jobs does not meet "fresh environment" without extra work `(รอยืนยัน · ภายนอก: GitHub's exact wording on self-hosted runners)`.
+- Claim the level you can show. Say "Build L2" in the release notes only after a verify command passes (section 4).
+- Jenkins, Azure DevOps and GitLab: the SLSA page above does not list them. Check the platform's own provenance feature `(รอยืนยัน · ภายนอก: provenance support per platform)`, or sign with cosign and call it signed, not "SLSA L2".
+
+## 3 · Sign with cosign (Sigstore)
+
+Keyless signing uses the CI job's identity token, so no private key sits in the pipeline.
+
+```
+# file (zip, installer, binary): the bundle holds signature, certificate, log proof
+cosign sign-blob app-1.4.0.zip --bundle app-1.4.0.zip.sigstore.json
+
+# a key you hold in a KMS or file, non-interactive
+cosign sign-blob --yes --key cosign.key --bundle app-1.4.0.zip.sigstore.json app-1.4.0.zip
+```
+
+- Ship the `.sigstore.json` next to the file. Without it nobody can verify.
+- Container image: `cosign sign IMAGE@sha256:<digest>` (sign the digest, not a tag; the form is from cosign's container-signing page, which was not opened) `(รอยืนยัน · ภายนอก: cosign sign page, current flags)`.
+- In CI the job needs permission to get an identity token (GitHub: `id-token: write`).
+- Keyless signatures go to a public transparency log. For a private or air-gapped project use `--key` with a KMS key and say so.
+
+## 4 · Verify: the step people skip
+
+```
+cosign verify-blob app-1.4.0.zip --bundle app-1.4.0.zip.sigstore.json \
+  --certificate-identity=<who signed> --certificate-oidc-issuer=<issuer URL>
+
+cosign verify <image URI> --certificate-identity=<who signed> --certificate-oidc-issuer=<issuer URL>
+```
+
+The identity and the issuer must be filled in and exact. For a GitHub workflow the issuer is the GitHub Actions token issuer and the identity is the workflow path; the page shows only the GitHub OAuth issuer `https://github.com/login/oauth`, so take both values from your own signing run `(รอยืนยัน · ภายนอก: Actions OIDC issuer string)`.
+
+## 5 · GitHub Actions shape
+
+```yaml
+permissions:
+  contents: read
+  id-token: write        # identity token for signing
+  attestations: write    # store the attestation
+  # packages: write      # add when pushing a container image
+steps:
+  - uses: actions/attest@v4          # pin to a commit SHA in real use
+    with:
+      subject-path: dist/app-1.4.0.zip       # a binary or file
+      # image: subject-name (no tag) + subject-digest sha256:... + push-to-registry: true
+```
+
+Verify: `gh attestation verify dist/app-1.4.0.zip -R <org>/<repo>` (image: `oci://ghcr.io/<org>/<image>:<tag>`).
+
+- Pin third-party actions to a commit SHA, and grant the permissions only to the job that attests.
+- Do not attest on a pull request from a fork (no secrets rule, `SKILL.md` section 6).
+
+## 6 · SBOM in CI
+
+1. Generate at build time from the built artifact or lockfile, one file per release: `syft` or `trivy` (SPDX or CycloneDX), or the per-language CycloneDX tools in `security-gate/references/owasp-stack-checks.md`. Licence fields: `security-gate/references/license-check.md`.
+2. Attest it with the same action: `actions/attest@v4` with `sbom-path`; verify SPDX with `--predicate-type https://spdx.dev/Document/v2.3`. Or sign it as a file with cosign.
+3. Scan the SBOM for known flaws in the pipeline and fail on the severity the team agreed beforehand.
+4. Keep it with the release (release assets or the artifact store, same 30-day-or-longer retention as the artifact).
+
+## 7 · Checklist before saying "signed release"
+
+- [ ] Signed and attested artifact is the same digest that went to production
+- [ ] Verify command ran in a clean shell and passed, output saved with the release
+- [ ] No private key or token in git, logs or build steps that run untrusted code
+- [ ] SBOM generated per release, scanned, stored
+- [ ] The level claimed (L1 / L2 / L3) matches section 2 and what the verify step shows
+- [ ] EU CRA duties (if you sell into the EU): `software-law/references/eu-cra.md`
+
+
 ## reference: sources.md
 
 # Sources · jenkins-pipeline
@@ -1395,6 +1557,22 @@ During a 5% canary, when the 1-hour window is not yet full, you may use the shor
 - Microsoft Q&A: [Trusted Signing for other countries](https://learn.microsoft.com/en-us/answers/questions/2243504/trusted-signing-for-other-countries) · [When will Azure Artifact Signing support Australia](https://learn.microsoft.com/en-us/answers/questions/5834570/when-will-azure-artifact-signing-support-australia)
 - CA/Browser Forum: [Code Signing requirements](https://cabforum.org/working-groups/code-signing/requirements/) (latest listed 3.11.0, 2026-06-16) · hardware key rule from ballot CSC-17, in force 2023-06-01, read in vendor summaries: [DigiCert](https://digicert.com/blog/improved-requirements-for-code-signing-key-protection) · [Thales](https://cpl.thalesgroup.com/blog/encryption/ca-b-forum-code-signing-requirements-private-keys). The clause wording in the baseline PDF itself was not opened.
 - SmartScreen rows in section 1 are อนุมาน: no Microsoft page states the exact behaviour for a self-signed file with the certificate installed.
+### Windows packaging · checked 2026-12-09
+
+- Microsoft Learn: [Code signing options](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) (page updated 2026-11-10) · [Artifact Signing quickstart](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart) (2026-05-21) · [Artifact Signing FAQ](https://learn.microsoft.com/en-us/azure/artifact-signing/faq) (2026-11-20) · [SmartScreen reputation](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) (2026-05-06) · [MSIX overview](https://learn.microsoft.com/en-us/windows/msix/overview) (2026-10-12) · [Signing overview](https://learn.microsoft.com/en-us/windows/msix/package/signing-package-overview) (2026-04-15) · [Packaged or unpackaged](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/packaging/) (2026-08-29)
+- Updates: [App Installer file](https://learn.microsoft.com/en-us/windows/msix/app-installer/app-installer-file-overview) (2026-04-20) · [Update settings](https://learn.microsoft.com/en-us/windows/msix/app-installer/update-settings) (body 2021-12-30, metadata 2025-06-10) · [Velopack docs](https://docs.velopack.io/) · [Velopack signing](https://docs.velopack.io/packaging/signing)
+- Tray and startup: [NotifyIcon](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.notifyicon) · [Notification area guidance](https://learn.microsoft.com/en-us/windows/win32/uxguide/winenv-notification) (written for Windows 7, 2021-08-26) · [desktop:StartupTask](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-desktop-startuptask) (2026-06-17)
+- winget: [Submit packages](https://learn.microsoft.com/en-us/windows/package-manager/package/) (2024-11-22) · [Manifest](https://learn.microsoft.com/en-us/windows/package-manager/package/manifest) (2026-09-14) · [Repository policies](https://learn.microsoft.com/en-us/windows/package-manager/package/windows-package-manager-policies) (2026-08-30) · [Submit to the repository](https://learn.microsoft.com/en-us/windows/package-manager/package/repository) (2026-03-24; no signature required, antivirus scans, `winget validate`)
+- Signing errors and Store account: [MSIX signing known issues](https://learn.microsoft.com/en-us/windows/msix/package/signing-known-issues) (2026-04-15; publisher must match certificate subject) · [Open a developer account](https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/open-a-developer-account) (2026-10-29; no registration fee in the new flow)
+- Capabilities: [App capability declarations](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations) (2026-12-03; full-trust packaged desktop apps declare `runFullTrust`)
+- Two Microsoft pages list different Artifact Signing countries (code-signing-options: USA, Canada, EU, UK; quickstart: also Australia, New Zealand, Japan, South Korea, Singapore, Switzerland, Norway, Israel); Thailand is on neither. Velopack's signing page still says EV gives instant SmartScreen reputation, which Microsoft's pages say ended in 2024. Prices are not stored; open the code-signing-options page.
+
+# Sources · signed releases and feature flags
+
+### Checked 2026-12-10
+
+- Signed releases: see the source list at the top of `signed-releases-and-sbom.md` (SLSA v1.1 levels and v1.2 build requirements, Sigstore cosign sign and verify pages, GitHub artifact attestation pages). Not opened: the cosign container-signing page, the GitHub Actions OIDC issuer page.
+- Feature flags: [OpenFeature intro](https://openfeature.dev/docs/reference/intro). The JavaScript SDK page returned empty; no SDK code is copied.
 
 
 ## reference: windows-code-signing.md
@@ -1478,6 +1656,143 @@ Both scripts ran 2026-12-09 on Windows 11 Pro with Windows PowerShell 5.1 (ต�
 - The release notes or install guide tell users which warning to expect.
 
 Sources: `sources.md`, section "windows-code-signing".
+
+
+## reference: windows-packaging.md
+
+# Packaging, signing and shipping a Windows desktop app
+
+Open when a Windows app (WinUI 3, Windows Presentation Foundation (WPF), WinForms, Win32, a tray utility) must reach other people's PCs: how to package it, sign it, avoid the SmartScreen warning, update it and list it on winget. Every fact that changes over time has its page and check date; open the page again before you rely on it. Nothing here was run on a Windows machine on 2026-12-09, so say "not tried" in the report for any command you did not run.
+
+**Contents**
+
+- [1 · The one rule](#1--the-one-rule)
+- [2 · Pick a path](#2--pick-a-path)
+- [3 · MSIX and App Installer](#3--msix-and-app-installer)
+- [4 · Code signing: who can use what](#4--code-signing-who-can-use-what)
+- [5 · SmartScreen reputation](#5--smartscreen-reputation)
+- [6 · Automatic updates](#6--automatic-updates)
+- [7 · Tray apps (battery monitor, backup agent, floating dock)](#7--tray-apps-battery-monitor-backup-agent-floating-dock)
+- [8 · winget](#8--winget)
+- [9 · Pipeline](#9--pipeline)
+- [10 · Check before sending](#10--check-before-sending)
+
+## 1 · The one rule
+
+Sign every file that leaves your machine, with the same publisher identity every release, and timestamp the signature. SmartScreen builds reputation on the signing identity and on file hashes, so changing identity each release throws the reputation away ([SmartScreen reputation](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) · page updated 2026-05-06 · checked 2026-12-09).
+
+## 2 · Pick a path
+
+| Situation | Path |
+|---|---|
+| New WinUI 3 app, or an app that needs package identity (notifications, background tasks, share targets, file-type associations) | MSIX package. WinUI 3 apps are packaged by default |
+| Existing Win32 or WPF app with its own installer you must keep | Unpackaged, or "packaging with external location", which registers a small identity package next to the existing app |
+| Small utility, no Store, auto-update wanted, no Windows-only features | Velopack installer (section 6), signed |
+| Company-wide in an office with Microsoft Intune or Configuration Manager | MSIX for new apps (Microsoft's guidance) |
+| App has a kernel driver, a service running as SYSTEM, or machine-wide Component Object Model (COM) registration | MSIX with external location, or keep the installer; plain MSIX does not support these |
+
+Source: [packaged or unpackaged decision guide](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/packaging/) · page updated 2026-08-29 · checked 2026-12-09. The page does not discuss per-user versus per-machine install; for an installer that writes to Program Files, say which one you chose and why.
+
+## 3 · MSIX and App Installer
+
+- MSIX is the modern Windows package format: clean install and uninstall with no leftovers, and differential updates that download only changed 64 KB blocks ([MSIX overview](https://learn.microsoft.com/en-us/windows/msix/overview) · page updated 2026-10-12 · checked 2026-12-09). The page's "99.96% install success" figure is Microsoft's own claim, so do not repeat it as fact in our documents.
+- Every MSIX package must be signed before it installs, and the certificate must chain to a root trusted on that device ([signing overview](https://learn.microsoft.com/en-us/windows/msix/package/signing-package-overview) · page updated 2026-04-15 · checked 2026-12-09). Use timestamping so the package stays valid after the certificate expires.
+- To convert an existing installer without source code, use the MSIX Packaging Tool. To build from source, package from Visual Studio or the command line (the overview page links the Windows App SDK `winapp` command line tool; its commands are `ยังไม่ได้ตรวจ`).
+- The publisher name in the package manifest must exactly match the subject name of the signing certificate, or signing fails with error 0x8007000B ([MSIX signing known issues](https://learn.microsoft.com/en-us/windows/msix/package/signing-known-issues) · page updated 2026-04-15 · checked 2026-12-09). Compare the two first when signing or installing fails.
+- For testing, a self-signed certificate is free and works only on machines that trust it. It blocks installation for public users (code-signing-options page, section 4). Never ship it.
+- App Installer (`.appinstaller`, an XML file, Windows 10 version 1709 and later) tells Windows where the app is and how to update it. Give users the `.appinstaller` file, not the package, and it can be fetched over https, http or smb. The `ms-appinstaller:` link scheme has been off by default since December 2023, so link straight to the `.appinstaller` file ([App Installer overview](https://learn.microsoft.com/en-us/windows/msix/app-installer/app-installer-file-overview) · page updated 2026-04-20 · checked 2026-12-09).
+
+## 4 · Code signing: who can use what
+
+The question "can a Thai company use Azure Artifact Signing?" and the question "does an EV certificate skip SmartScreen?" are the two a model most often answers from old memory. Both answers changed. Read the [code signing options page](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) (updated 2026-11-10; checked 2026-12-09) for the price columns, and use the table below for the rest. Prices are not copied here, because the vendors change them.
+
+| Option | Who can use it | SmartScreen | Notes (as of 2026-12-09) |
+|---|---|---|---|
+| Microsoft Store, MSIX | Worldwide | No warnings | Store re-signs the package after certification, free; you manage no certificate. Account: no registration fee for individual or company accounts when opened through the new flow at storedeveloper.microsoft.com; the legacy Partner Center flow may differ ([Open a developer account](https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/open-a-developer-account) · page updated 2026-10-29 · checked 2026-12-09). Store rules: `ยังไม่ได้ตรวจ` |
+| Microsoft Store, MSI or EXE | Worldwide | No prompts during Store install | You sign the installer yourself with a certificate that chains to the Microsoft Trusted Root Program; Microsoft does not re-sign it |
+| Azure Artifact Signing (renamed from Trusted Signing) | Organisations in a short list of countries; **Thailand is not on it** (see below) | Reputation builds over time; no instant trust | Needs a paid Azure subscription; free, trial and sponsored subscriptions are not supported |
+| Organisation Validation (OV) certificate | Worldwide | Reputation builds over time | Since June 2023 the private key must live on a hardware security module (HSM) or hardware token. This is the route when Artifact Signing is closed to you |
+| Extended Validation (EV) certificate | Worldwide | **Same as OV since 2024; no instant bypass** | Page: paying the EV premium only to avoid SmartScreen "is no longer justified" |
+| SignPath Foundation | Qualifying open-source projects | OV level | Free; project must be open source |
+| Self-signed | Anyone | Blocks public installs | Development or a managed enterprise only |
+| Unsigned | Anyone | Strong SmartScreen block | Reputation restarts every version |
+
+**Thailand and Artifact Signing.** Two Microsoft pages list different countries, so name both when you answer:
+
+- Code signing options page, updated 2026-11-10: organisations in the USA, Canada, the European Union and the United Kingdom; individuals in the USA and Canada only.
+- Artifact Signing [quickstart](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart), updated 2026-05-21: Public Trust certificates for organisations in the United States, Canada, the European Union, the United Kingdom, Australia, New Zealand, Japan, South Korea, Singapore, Switzerland, Norway and Israel; individuals in the United States or Canada. Its note says the geographic limits do not apply to Private Trust certificates.
+- Thailand is on neither list, so a Thai company (Square Tech Solutions Co., Ltd. included) cannot onboard for Public Trust on 2026-12-09. The [FAQ](https://learn.microsoft.com/en-us/azure/artifact-signing/faq) (updated 2026-11-20) sends readers to the quickstart prerequisites for the country list. Microsoft has widened the list before, so re-open the quickstart before telling the owner "no".
+- Private Trust certificates are not geo-limited, but whether they suit software given to the public is `รอยืนยัน`; do not recommend them for that without reading Microsoft's description.
+
+A third-party page can say the opposite. Velopack's signing page (read 2026-12-09) says to "prefer an EV (or Azure Artifact Signing) certificate for instant reputation" and that EV certificates get instant SmartScreen reputation. Microsoft's pages above say that behaviour was removed in 2024. Follow Microsoft for what Windows does; use Velopack's page only for its command-line flags.
+
+Order to propose for a Thai company, owner decides:
+
+1. Store MSIX when a Store listing fits the product (no certificate to buy, no SmartScreen warning).
+2. Otherwise an OV certificate on an HSM or hardware token, kept in a signing service or a build agent that is not a developer laptop.
+3. Open-source project: apply to SignPath Foundation.
+
+## 5 · SmartScreen reputation
+
+From the SmartScreen page (updated 2026-05-06 · checked 2026-12-09):
+
+- Two signals: publisher reputation (is the file signed, by whom) and file-hash reputation (has this exact file been downloaded by people without bad signs).
+- A new signed file can still warn until its hash or certificate collects enough positive history. The prompt stops on its own after "several weeks and hundreds of clean installs from a wide audience"; there is no fixed number.
+- Unsigned files start at zero for every new version. Signed files with the same identity carry reputation to the next release.
+- Consumers have no form to submit a file for review. Only enterprise administrators can, through the Microsoft Security Intelligence portal.
+
+What to tell the owner: expect a warning on the first releases, whatever certificate was bought (OV and EV behave the same). To shorten it, sign every build with one identity; shipping from one download URL is our suggestion (`อนุมาน`), not a Microsoft rule. The first release should be tried on a machine that has never seen the file, and the result written in the report.
+
+## 6 · Automatic updates
+
+| Route | Update mechanism | Notes |
+|---|---|---|
+| MSIX through the Store | The Store delivers updates (`ยังไม่ได้ตรวจ` on a current Microsoft page) | Nothing to build |
+| MSIX with App Installer | You publish a new package and edit the `.appinstaller`; the new version is pushed to users | Settings in the update-settings page: `OnLaunch` needs Windows 10 version 1709, `HoursBetweenUpdateChecks` and `AutomaticBackgroundTask` need 1803, `UpdateBlocksActivation`, `ShowPrompt` and `ForceUpdateFromAnyVersion` need 1903 ([update settings](https://learn.microsoft.com/en-us/windows/msix/app-installer/update-settings) · checked 2026-12-09). Copy the XML from that page; it is not reproduced here |
+| Velopack | The app checks a feed of static files (cloud storage or GitHub Releases) with the Velopack software development kit (SDK) and `vpk` builds the installer and update packages | Supports C#, Rust, JavaScript, C++ and Python; Java, Swift and Go are planned (docs home read 2026-12-08). Has a migration guide from Squirrel.Windows and Clowd.Squirrel ([Velopack docs](https://docs.velopack.io/)) |
+| Squirrel.Windows | Older updater | Use only to keep an app that already has it; Velopack documents a migration path from it |
+
+Velopack signing flags (page read 2026-12-09): `--azureTrustedSignFile <json>` signs with Artifact Signing without `signtool.exe` (not usable for a Thai company today); `--signParams "<signtool args>"` passes arguments to `signtool` without the `sign` word; `--signTemplate "<command>"` runs another tool such as AzureSignTool with `{{file}}`. Whether Velopack installs per user without administrator rights is `ยังไม่ได้ตรวจ`; its docs home page does not say.
+
+An update channel is a place where a bad build reaches every user. Rollback: ship a fix with a higher version number rather than trying to go back (`อนุมาน` from the Android rule in `release-and-rollback`; the App Installer downgrade behaviour is `ยังไม่ได้ตรวจ`). For a staged rollout, see `release-and-rollback`.
+
+## 7 · Tray apps (battery monitor, backup agent, floating dock)
+
+- The notification-area icon in WinForms is `NotifyIcon`: set `Icon`, `Text` (tooltip) and the shortcut menu, and set `Visible = true` or nothing shows ([NotifyIcon](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.notifyicon) · checked 2026-12-09). Whether to hide the icon (`Visible = false`) and dispose it on exit so no ghost icon stays is `ยังไม่ได้ตรวจ` on that page; do it and test it. WPF and WinUI 3 have no built-in equivalent that this skill has verified (`ยังไม่ได้ตรวจ`); use a maintained library and note which.
+- Microsoft's Windows user-experience guide (written for Windows 7, last updated 2021-08-26, checked 2026-12-09) says: show an icon only when it carries useful, changing status or a notification; minimising to the notification area is "no longer recommended", and is acceptable only for a single-instance, long-running app whose icon shows status and where the user opts in; do it from the Minimize button, not Close; right-click menu order is Open (bold default), then toggles, then Options, then Exit; remove menu items that do not apply instead of greying them. It also says most icons are hidden by default and a program cannot promote its own icon.
+- So for a tray utility: a setting "minimise to tray" that is off by default, one instance only, an Exit item in the menu, and the real close button actually quits.
+- Start at sign-in: in MSIX, declare a startup task in the manifest (`desktop:StartupTask` with `TaskId`, `Enabled`, `DisplayName`). A packaged desktop app can set `Enabled` to true to enable startup behaviour on first launch ([startup task schema](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-desktop-startuptask) · page updated 2026-06-17 · checked 2026-12-09). Users can still turn it off in Windows, so the app must run fine when it did not start at sign-in. Starting without the user's choice on install needs a restricted capability; ask the owner before using it. For an unpackaged app, the equivalent is a per-user registry Run key or a shortcut in the Startup folder (`ยังไม่ได้ตรวจ` against Microsoft's pages).
+- A packaged desktop app that runs at medium integrity level (full trust) must declare the restricted capability `runFullTrust`; packaged COM servers need it too. Build the package to find out: `MakeAppx.exe` validates the manifest and reports the line and column if `runFullTrust` is missing but needed ([app capability declarations](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations) · page updated 2026-12-03 · checked 2026-12-09).
+
+## 8 · winget
+
+- winget (the Windows Package Manager) installs from a community repository, `microsoft/winget-pkgs` on GitHub. You submit a YAML manifest ([Submit packages](https://learn.microsoft.com/en-us/windows/package-manager/package/) · page updated 2024-11-22 · checked 2026-12-09).
+- Singleton manifest fields (manifest page updated 2026-09-14): `PackageIdentifier` (`Publisher.Package`), `PackageVersion`, `PackageLocale`, `Publisher`, `PackageName`, `License`, `ShortDescription`, and per installer `Architecture`, `InstallerType`, `InstallerUrl`, `InstallerSha256`, plus `ManifestType` and `ManifestVersion`. Installer types the page lists: exe, msi, msix, inno, wix, nullsoft, appx, font. `wingetcreate new` builds the manifest.
+- The hash must match the file at `InstallerUrl`, so a manifest is written after the release file is final, from that file.
+- Policy ([repository policies](https://learn.microsoft.com/en-us/windows/package-manager/package/windows-package-manager-policies) · page updated 2026-08-30 · checked 2026-12-09): `InstallerUrl` must be the publisher's own release location, not a download site (1.1.4); the product must not weaken security, must not download and run code outside its stated function (1.2.1), and must not contain malware (1.2.2); it must be testable (1.3).
+- Signature: neither the repository policies page nor the [Submit packages](https://learn.microsoft.com/en-us/windows/package-manager/package/repository) page (updated 2026-03-24) requires a code signature; every submission is run through several antivirus programs, including a Microsoft Defender scan during dynamic testing (checked 2026-12-09). Signing still matters for SmartScreen (section above).
+- `winget validate <path-to-the-manifests>` checks a manifest before submitting (same Submit packages page · checked 2026-12-09). The installer `Scope` field is not on the manifest page read (`ยังไม่ได้ตรวจ` · open the full installer schema linked from it).
+
+## 9 · Pipeline
+
+Follow the one rule of this skill: build once, sign that artifact, promote the signed artifact.
+
+1. Build the release configuration on a clean agent. Version number comes from a tag, the same everywhere (package version, file version, App Installer, winget).
+2. Sign: every `.exe` and `.dll` you own, then the installer or MSIX, with a timestamp. With Artifact Signing, `signtool` works only with the Artifact Signing Client Tools; a plain Windows SDK `signtool` call does not (signing overview page).
+3. Keep the signing key in an HSM, hardware token or signing service, and give the pipeline step the permission to sign, never the key file. Never commit a certificate or password; see section 6 of `SKILL.md`.
+4. Verify on the output, not on the input: `signtool verify /pa /v <file>` on the signed file (`ยังไม่ได้ตรวจ` on a Windows agent), and install on a clean virtual machine.
+5. Publish the signed file to the one download URL, then update the `.appinstaller`, the Velopack feed or the winget manifest.
+6. Keep every released artifact for 30 days or more, per section 2 of `SKILL.md`.
+
+## 10 · Check before sending
+
+- [ ] Every shipped file and the installer are signed, with one identity, timestamped
+- [ ] The signing choice names the source page and its date; a Thai company is not told to use Artifact Signing without re-reading the country list
+- [ ] No advice says EV removes the SmartScreen warning
+- [ ] The first release was installed on a clean machine, and what SmartScreen showed is in the report (or "not tried")
+- [ ] Update path tested from the old version to the new one
+- [ ] A tray app has an Exit item, a single instance, and "minimise to tray" is a setting
+- [ ] The report says what ran on Windows and what did not
 
 
 ---

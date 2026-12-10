@@ -17,6 +17,8 @@ Use when starting a Thai business, or for VAT, e-tax, filing or DBD
 
 Other files in this folder: `reporting-and-records.md` and `wht-rates.md`. Scripts: `scripts/tax-compare.mjs`, `scripts/thai-id.mjs`.
 
+Which skill answers which tax question (shop, company, trading, personal): `superuser:thai-law-basics` part `tax-map`.
+
 ## Steps every part shares
 
 1. Confirm the rate, threshold or deadline on the official page, and write the date checked.

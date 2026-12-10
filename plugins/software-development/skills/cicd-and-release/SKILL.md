@@ -16,10 +16,13 @@ description: Use for CI/CD, Jenkins, releases, rollback or Windows code signing
 | Pipeline stages and times (1) · versions and tags (3) · branches (4) · database migration (7) · slow or flaky pipeline and common symptoms (10) | [`references/pipeline-design.md`](references/pipeline-design.md) |
 | Release method, canary widening numbers (8) · rollback criteria and rehearsal (9) | [`references/release-and-rollback.md`](references/release-and-rollback.md) |
 | Android or Flutter app releases | [`references/android-flutter.md`](references/android-flutter.md) |
+| Packing, signing and shipping a Windows desktop app: MSIX, code signing, SmartScreen, auto-update, tray app, winget | [`references/windows-packaging.md`](references/windows-packaging.md) |
 | Pipeline files for GitHub Actions, Azure DevOps or GitLab CI | [`references/per-platform.md`](references/per-platform.md) |
 | A Jenkinsfile, Jenkins credentials, Helm deploy from Jenkins | [`references/jenkins-pipeline.md`](references/jenkins-pipeline.md) and [`references/jenkinsfile-voice-clinic.md`](references/jenkinsfile-voice-clinic.md) |
 | Release day plan, who approves, what to check after deploy | [`references/deployment-plan-template.md`](references/deployment-plan-template.md) |
 | Signing a Windows `.exe`, `.msi`, `.msix` or script: self-signed certificate, publisher name, timestamp, moving to a CA | [`references/windows-code-signing.md`](references/windows-code-signing.md) with `scripts/new-code-signing-cert.ps1` and `scripts/sign-windows.ps1` |
+| A release that must be provable: cosign / Sigstore signing, SLSA provenance, SBOM in CI, verify step | [`references/signed-releases-and-sbom.md`](references/signed-releases-and-sbom.md) |
+| Feature flags: OpenFeature, flag kinds and lifetime, removing old flags | [`references/feature-flags-and-openfeature.md`](references/feature-flags-and-openfeature.md) |
 
 ## When to use this skill
 

@@ -4,7 +4,7 @@
 
 จัดการงานธุระ เอกสาร ประชุม เป้าหมาย บ้าน สุขภาพ อาชีพ และการเรียนรู้
 
-agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก superuser 12) · คำสั่ง 0 · playbook 25 · ส่งงานต่อให้ —
+agent 9 · skill 28 (ของ plugin 15 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 30 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/personal-life/`](../../../plugins/personal-life/)
 
@@ -35,8 +35,10 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 | playbook | ทำอะไร | ขั้น |
 |---|---|---|
 | [`bills`](#pb-bills) | ไล่ดูบิลค่าน้ำค่าไฟ | 5 |
+| [`buy-home-or-car`](#pb-buy-home-or-car) | from budget limit to the transfer in your name | 6 |
 | [`care-setup`](#pb-care-setup) | ตั้งระบบดูแลผู้สูงอายุ | 4 |
 | [`checkup-cycle`](#pb-checkup-cycle) | วางแผนตรวจสุขภาพปีนี้ | 5 |
+| [`death-in-family`](#pb-death-in-family) | the first weeks after a family member dies | 6 |
 | [`decide-and-goals`](#pb-decide-and-goals) | ตัดสินใจและตั้งเป้า | 4 |
 | [`digital-safety`](#pb-digital-safety) | ความปลอดภัยออนไลน์ | 5 |
 | [`doctor-visit`](#pb-doctor-visit) | เตรียมตัวไปหาหมอ | 5 |
@@ -49,6 +51,7 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 | [`learning`](#pb-learning) | เรียนรู้ เตรียมสอบ อ่าน paper และตามข่าวเทคโนโลยี | 6 |
 | [`maintenance`](#pb-maintenance) | วางแผนซ่อมบำรุงบ้าน | 5 |
 | [`medication-routine`](#pb-medication-routine) | จัดตารางกินยา | 6 |
+| [`moving-house`](#pb-moving-house) | move house and change the address everywhere | 6 |
 | [`offer-negotiation`](#pb-offer-negotiation) | ต่อรองข้อเสนองาน | 6 |
 | [`profile-refresh`](#pb-profile-refresh) | ปรับ CV และโปรไฟล์ | 5 |
 | [`promotion-case`](#pb-promotion-case) | เตรียมขอขึ้นตำแหน่ง | 5 |
@@ -56,6 +59,8 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 | [`subscriptions`](#pb-subscriptions) | ตรวจค่าสมาชิกรายเดือน | 5 |
 | [`teach-a-course`](#pb-teach-a-course) | ออกแบบและสอนคอร์ส | 7 |
 | `team-project` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 9 |
+| [`thesis`](#pb-thesis) | a thesis or research paper from topic to defence | 6 |
+| [`travel-prep`](#pb-travel-prep) | a trip abroad from passport check to day-before pass | 6 |
 | [`unattended-run`](#pb-unattended-run) | ให้ทำงานยาวเอง | 7 |
 | [`vehicle`](#pb-vehicle) | ต่อภาษีและประกันรถ | 4 |
 | [`weekly-reset`](#pb-weekly-reset) | รีเซ็ตประจำสัปดาห์ | 5 |
@@ -65,6 +70,12 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 ### ไล่ดูบิลค่าน้ำค่าไฟ · `bills`
 
 ![ไล่ดูบิลค่าน้ำค่าไฟ](playbooks/bills.png)
+
+<a id="pb-buy-home-or-car"></a>
+
+### from budget limit to the transfer in your name · `buy-home-or-car`
+
+![from budget limit to the transfer in your name](playbooks/buy-home-or-car.png)
 
 <a id="pb-care-setup"></a>
 
@@ -77,6 +88,12 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 ### วางแผนตรวจสุขภาพปีนี้ · `checkup-cycle`
 
 ![วางแผนตรวจสุขภาพปีนี้](playbooks/checkup-cycle.png)
+
+<a id="pb-death-in-family"></a>
+
+### the first weeks after a family member dies · `death-in-family`
+
+![the first weeks after a family member dies](playbooks/death-in-family.png)
 
 <a id="pb-decide-and-goals"></a>
 
@@ -144,6 +161,12 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 
 ![จัดตารางกินยา](playbooks/medication-routine.png)
 
+<a id="pb-moving-house"></a>
+
+### move house and change the address everywhere · `moving-house`
+
+![move house and change the address everywhere](playbooks/moving-house.png)
+
 <a id="pb-offer-negotiation"></a>
 
 ### ต่อรองข้อเสนองาน · `offer-negotiation`
@@ -179,6 +202,18 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 ### ออกแบบและสอนคอร์ส · `teach-a-course`
 
 ![ออกแบบและสอนคอร์ส](playbooks/teach-a-course.png)
+
+<a id="pb-thesis"></a>
+
+### a thesis or research paper from topic to defence · `thesis`
+
+![a thesis or research paper from topic to defence](playbooks/thesis.png)
+
+<a id="pb-travel-prep"></a>
+
+### a trip abroad from passport check to day-before pass · `travel-prep`
+
+![a trip abroad from passport check to day-before pass](playbooks/travel-prep.png)
 
 <a id="pb-unattended-run"></a>
 

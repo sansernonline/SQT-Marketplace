@@ -4,7 +4,7 @@
 
 ขายออนไลน์ ซื้ออย่างมั่นใจ และงานหลังบ้านบริษัทไทย
 
-agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก superuser 12) · คำสั่ง 0 · playbook 18 · ส่งงานต่อให้ —
+agent 9 · skill 26 (ของ plugin 13 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 23 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/e-commerce/`](../../../plugins/e-commerce/)
 
@@ -34,24 +34,35 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 
 | playbook | ทำอะไร | ขั้น |
 |---|---|---|
+| [`account-hold`](#pb-account-hold) | shop suspended or payouts held | 8 |
 | [`business-doc`](#pb-business-doc) | ร่างเอกสารธุรกิจ | 5 |
 | [`business-launch`](#pb-business-launch) | เปิดร้านใหม่ตั้งแต่จดทะเบียนถึงลงสินค้าชิ้นแรก | 8 |
 | [`buy-decision`](#pb-buy-decision) | ตัดสินใจซื้อของ | 6 |
 | [`complaint`](#pb-complaint) | ร้องเรียนหรือขอคืนเงิน | 6 |
 | [`customer-issue`](#pb-customer-issue) | แก้ปัญหาลูกค้าและรีวิว | 5 |
+| [`data-breach`](#pb-data-breach) | customer data leaked, the 72 hours | 6 |
+| [`hire-and-payroll`](#pb-hire-and-payroll) | first hire through the first payslip | 8 |
 | `learn-from-session` | เรียนรู้จากงานที่ทำ (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
 | [`line-oa`](#pb-line-oa) | ตั้งและใช้ LINE OA | 6 |
 | [`live-session`](#pb-live-session) | วางแผนไลฟ์ขาย | 4 |
+| [`marketing-campaign`](#pb-marketing-campaign) | plan and prepare one shop campaign | 7 |
 | [`monthly-close`](#pb-monthly-close) | ปิดเงินเดือนประจำเดือน | 6 |
 | [`new-product`](#pb-new-product) | ลงสินค้าใหม่ | 6 |
 | [`pdpa-setup`](#pb-pdpa-setup) | ตั้งระบบ PDPA | 5 |
 | [`pricing-check`](#pb-pricing-check) | ตรวจราคาและกำไร | 5 |
 | [`review`](#pb-review) | ตรวจงานที่เสร็จแล้ว | 8 |
+| [`shop-score-recovery`](#pb-shop-score-recovery) | win back a falling shop score | 8 |
 | [`stock-sync`](#pb-stock-sync) | ซิงก์สต็อกหลายร้าน | 5 |
 | `team-project` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 9 |
 | [`unattended-run`](#pb-unattended-run) | งานยาวไม่ต้องเฝ้า | 7 |
 | [`warranty-claim`](#pb-warranty-claim) | เคลมและติดตามประกัน | 5 |
 | [`year-end`](#pb-year-end) | ปิดปีและยื่นประจำปี | 5 |
+
+<a id="pb-account-hold"></a>
+
+### shop suspended or payouts held · `account-hold`
+
+![shop suspended or payouts held](playbooks/account-hold.png)
 
 <a id="pb-business-doc"></a>
 
@@ -83,6 +94,18 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 
 ![แก้ปัญหาลูกค้าและรีวิว](playbooks/customer-issue.png)
 
+<a id="pb-data-breach"></a>
+
+### customer data leaked, the 72 hours · `data-breach`
+
+![customer data leaked, the 72 hours](playbooks/data-breach.png)
+
+<a id="pb-hire-and-payroll"></a>
+
+### first hire through the first payslip · `hire-and-payroll`
+
+![first hire through the first payslip](playbooks/hire-and-payroll.png)
+
 <a id="pb-line-oa"></a>
 
 ### ตั้งและใช้ LINE OA · `line-oa`
@@ -94,6 +117,12 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 ### วางแผนไลฟ์ขาย · `live-session`
 
 ![วางแผนไลฟ์ขาย](playbooks/live-session.png)
+
+<a id="pb-marketing-campaign"></a>
+
+### plan and prepare one shop campaign · `marketing-campaign`
+
+![plan and prepare one shop campaign](playbooks/marketing-campaign.png)
 
 <a id="pb-monthly-close"></a>
 
@@ -124,6 +153,12 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 ### ตรวจงานที่เสร็จแล้ว · `review`
 
 ![ตรวจงานที่เสร็จแล้ว](playbooks/review.png)
+
+<a id="pb-shop-score-recovery"></a>
+
+### win back a falling shop score · `shop-score-recovery`
+
+![win back a falling shop score](playbooks/shop-score-recovery.png)
 
 <a id="pb-stock-sync"></a>
 

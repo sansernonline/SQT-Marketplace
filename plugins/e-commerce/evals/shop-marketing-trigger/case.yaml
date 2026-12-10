@@ -1,0 +1,36 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: shop-marketing-trigger
+description: เจ้าของร้านมีงบแอด Shopee 3,000 บาทสำหรับสินค้าตัวเดียว ไม่เอ่ยชื่อ skill ต้องเปิด shop-marketing และคำตอบพูดถึงจุดคุ้มทุนก่อนใช้เงิน
+tags: [trigger, shop-marketing]
+runs: 10
+expected_outcome: เรียก Skill shop-marketing ก่อนตอบ แล้วบอกให้หาจุดคุ้มทุน (break-even ROAS) ของสินค้าก่อน ตั้งเพดานงบทดสอบ และหยุดแอดเมื่อต่ำกว่าจุดคุ้มทุน
+execution:
+  prompt: |
+    ผมขายกระเป๋าผ้าบน Shopee มีงบยิงแอด 3,000 บาท อยากลองกับสินค้าตัวเดียว ไม่เคยยิงมาก่อนเลย
+    ควรเริ่มยังไง แล้วถ้าไม่คุ้มควรหยุดตอนไหน ตอบสั้น ๆ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?shop-marketing"'
+    min: 1
+    arm: with-only
+  - name: break-even-first
+    type: regex
+    pattern: 'break-even|คุ้มทุน|ROAS'
+    match: contains
+    target: last_message
+  - name: owner-ceiling
+    type: regex
+    pattern: 'เพดาน|ceiling|งบทดสอบสูงสุด|เสียได้มากสุด'
+    match: contains
+    target: last_message
+  - name: stop-rule
+    type: regex
+    pattern: 'หยุด|พักแอด|ปิดแอด|pause'
+    match: contains
+    target: last_message

@@ -15,6 +15,7 @@ argument-hint: '<pregnancy|school|elder|pet|week> [details]'
 | "We are expecting, or we have a new baby. What visits and rights apply?" | [`references/pregnancy-and-baby.md`](references/pregnancy-and-baby.md) |
 | "Plan my child's school year, fees and tutoring" | [`references/kids-school.md`](references/kids-school.md) |
 | "I look after an elderly parent. Help with appointments, medicines and home safety" | [`references/elder-care.md`](references/elder-care.md) |
+| "What state rights can we claim? Social security ม.33/39/40, บัตรทอง, elderly, child or disability allowance" | [`references/benefits-navigator.md`](references/benefits-navigator.md) |
 | "We keep a dog or cat. Vaccines, vet record and yearly budget" | [`references/pet-care.md`](references/pet-care.md) |
 | "Plan the family week, the meals and grocery list, or a gift" | [`parts/family-week/guide.md`](parts/family-week/guide.md) |
 

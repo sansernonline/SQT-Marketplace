@@ -31,6 +31,10 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
    | Slide deck · company profile | [`references/slides.md`](references/slides.md) | `software-development:slide-deck` · `brand-kit` (style lock) |
    | YouTube thumbnail | [`references/thumbnail.md`](references/thumbnail.md) | `campaign-set` |
    | Menu (printed, board, table tent, QR) · price tag · shelf label | [`references/menu-and-price-tag.md`](references/menu-and-price-tag.md) | `print-ready-files` · `line-design` |
+| Infographic · chart post (colour-blind and dyslexia checks) | `campaign-set` `references/infographic-accessibility.md` | `campaign-set` · `software-development:data-analysis` |
+| Mascot · brand character | [`references/mascot.md`](references/mascot.md) | `brand-kit` (style lock, rights) |
+| Certificate · invitation card · AR invite | [`references/certificate-invitation.md`](references/certificate-invitation.md) | `print-ready-files` · `campaign-set` |
+| Booklet · catalogue (multi-page) · box dieline | `print-ready-files` `references/multipage-imposition.md` · `references/packaging-dieline-ppwr.md` | `print-ready-files` |
 
 2. **Read the project before searching.** For a logo, icon or key visual, first fill the feeling list and idea map in [`references/meaning-first.md`](references/meaning-first.md): 2–3 feelings the customer must get, one meaning per mark, objects from the work environment, one locked style per direction (owner 2026-11-27). The piece shows what the thing does, a family follows the ครอบครัว field of the project's design profile, and you keep the best of 3 thumbnail ideas before polishing (meaning-first section 0, owner 2026-12-05). Answer the 6 understanding questions and pass the tell-it-back test in `design-gate/design-references` `content-to-theme.md` section 1b before any search, since a wrong reading of the project sends every direction the wrong way. Write 2 lines: what the project is (industry · audience · what the piece must make people do) and which 1–2 style families fit. Take them from the project's design profile (`## โปรไฟล์ออกแบบ` in `docs/DESIGN.md`) when it exists, and write the profile when it does not (`design-gate/design-references` `content-to-theme.md` section 2b). Look the industry up first, it gives looks and cautions:
    ```bash
@@ -66,7 +70,10 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 - [`references/first-look-score.md`](references/first-look-score.md) — open before sending: the first-look score, the guess-the-job test, the professional side-by-side and the send rule
 - [`references/presentation.md`](references/presentation.md) — open at step 7: brief in 3 lines, rationale per direction, concept pack per type, when one direction is enough
 - [`references/blend.md`](references/blend.md) — popularity numbers per site and the blend recipe sheet
+- [`references/tools-and-c2pa.md`](references/tools-and-c2pa.md) — open when picking a tool (free first) or when a file must keep, add or prove Content Credentials (C2PA)
 - [`references/logo.md`](references/logo.md) · [`references/poster.md`](references/poster.md) · [`references/banner.md`](references/banner.md) · [`references/document-cover.md`](references/document-cover.md) · [`references/slides.md`](references/slides.md) — rules, sites and checks per type
+- [`references/mascot.md`](references/mascot.md) — open for a character from scratch: brief, silhouette test, model sheet, expressions
+- [`references/certificate-invitation.md`](references/certificate-invitation.md) — open for a certificate, invitation card or AR invite
 - [`references/sources.md`](references/sources.md) — sources and check dates
 
 ## Parts
@@ -74,7 +81,7 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 - **Logo and poster kit** ([`parts/logo-and-poster/guide.md`](parts/logo-and-poster/guide.md)): write the direction into a file before the first pixel · logo preview sheet · print sizes · Thai text in graphics.
 
 Hard rules of the two absorbed jobs (full steps in each file; the type file above still gives the beauty rules):
-- **Banner build** ([`references/banner-build.md`](references/banner-build.md)): deliver 3 banner directions as real-size PNGs laid side by side, each with a real reference opened this round · sizes come from the platform's official page, not the copied file · run `scripts/render_banner.py` on every direction (size matches, Thai font loaded) · no other brand's logo without permission · print work is 300 dpi, 3–5 mm bleed, CMYK.
+- **Banner build** ([`references/banner-build.md`](references/banner-build.md)): deliver 3 banner directions as real-size PNGs laid side by side, each with a real reference opened this round · sizes come from the platform's official page, not the copied file · run `scripts/render_banner.py` on every direction (size matches, Thai font loaded) · no other brand's logo without permission · print work is 300 dpi, 3–5 mm bleed, CMYK for a print shop or sRGB for print-on-demand (`print-ready-files` step 3).
 - **YouTube thumbnail** ([`references/thumbnail.md`](references/thumbnail.md)): it must be understood at 168 px wide · 16:9, text of 4 words or fewer, contrast 4.5:1 or more · bottom-right corner empty · size and file ceilings looked up live from YouTube Help · it must match the video and not trick people into clicking.
 
 | When | Open |
@@ -133,7 +140,7 @@ Do not use when:
 - **Sizes come from official sources.** The sizes in the reference file are from the source as of the copy date. Before real delivery, compare with `campaign-set` and the platform's official page. If they conflict, use the official page.
 - The reference file says Meta reduces delivery of ads with more than 20 % text. Check this `(รอยืนยัน)` against Meta's official page before using it as a reason with a client. Less text is still easier to read anyway.
 - Do not use logos or images of other brands without permission. A partner logo must be a real file from its owner.
-- Print work: 300 dpi · 3–5 mm bleed · CMYK → hand over to `print-ready-files`
+- Print work: 300 dpi · 3–5 mm bleed · CMYK for a print shop, sRGB for print-on-demand → hand over to `print-ready-files` (step 3)
 
 ## Check before sending
 
@@ -243,6 +250,51 @@ Rules:
 ## 3 · Sending to the owner
 
 Put the 3 PNGs side by side with, under each: the recipe line (which refs, what from each), the reference links with their numbers, and 1 line on why it fits the project. Ask the owner to pick or to say what to change; record the answer per `design-gate/design-references` "Remember the owner's taste".
+
+
+## reference: certificate-invitation.md
+
+# Certificate · invitation card · AR invite
+
+Open for a certificate or award, a printed or digital invitation (wedding, event, launch), or an invite that opens an AR (augmented reality) view. Print sizes, bleed and PDF follow `print-ready-files`; the type sequence and blend follow `SKILL.md`. Poster-style key visuals are `poster.md`.
+
+## 1 · Certificate
+
+1. **Content, in reading order:** issuer (logo) → title ("ใบประกาศนียบัตร" or "Certificate of ...") → "this is to certify that" line → recipient name (the largest text after the title) → what for (course, hours, result) → date and place → signature lines with printed name and role → certificate number or verification code.
+2. **Facts the owner must supply** (never invent): recipient names, hours, dates, signer names and roles, any accreditation wording. Unknown → `(รอยืนยัน · ผู้ใช้: ...)`.
+3. **Layout:** A4 landscape is the usual size (297 x 210 mm; a US shop may use Letter, ask). Centre axis, generous margins, a border or frame that does not touch text. Recipient name sits where a long Thai name still fits on one line at its size; test the longest name in the list.
+4. **Bulk names:** keep the name as one text layer and merge from a spreadsheet; export one PDF per person, file names `certificate-<id>-<name>.pdf`. Test 3 edge cases: the longest name, a name with tone marks stacked (e.g. "ณัฏฐ์"), and a single-word name.
+5. **Trust cues:** signature images with owner's permission, a serial number, and a QR code linking to a verify page the issuer controls. Do not copy another body's seal or accreditation mark without its permission.
+6. **Print:** 300 ppi, text as outlines or embedded fonts, matt or textured paper, leave the signature area free of pattern so ink shows.
+
+## 2 · Invitation card
+
+1. **Facts first:** who invites · what · date and day · time · place with map link or QR · dress code · RSVP method and deadline · contact. Any not supplied → `(รอยืนยัน · ผู้ใช้: ...)`; never place a guessed date or venue in a card.
+2. **Hierarchy:** the occasion and the host names first, then date and time, then place. RSVP last but findable.
+3. **Thai conventions:** wedding wording, titles and the order of names follow the family's wish; ask for the exact text and keep it unchanged. Buddhist-era years if the family uses them (พ.ศ.), state which calendar is shown.
+4. **Sizes:** printed card often A6 (105 x 148 mm) or 5 x 7 in; a digital card 1080 x 1920 px for stories or 1080 x 1350 px for a feed. Check the platform page for current sizes (`campaign-set` `references/platform-sizes.md`).
+5. **QR:** at least 2 cm square on print, quiet zone around it, tested by scanning a printed proof. Link to a short page that works on a phone.
+6. **Print finish:** foil or emboss as its own layer per the printer (`print-ready-files`); ask for a proof, since cost per change is high.
+
+## 3 · AR invitation card
+
+An AR invite is a printed or digital card that, scanned, opens a 3D or animated view in the phone camera.
+
+1. **Decide whether AR earns its place.** It suits younger audiences and launches; for formal or elder-heavy guests, keep a plain card with all facts, and treat AR as a bonus.
+2. **Facts live on the card, never only inside the AR view.** Date, place and RSVP print on the card; AR adds a greeting, a model or an animation.
+3. **Pick a route that needs no app download:** a web-based AR page opened by QR (WebXR or an AR-link service), or an Instagram or Snapchat effect. App-based routes lose guests. `(รอยืนยัน · ภายนอก: open the chosen platform's current AR docs and effect-publishing limits before promising a route; not checked this round)`.
+4. **Image-target cards** (the camera recognises the card art) need a detailed, high-contrast, non-repeating picture; flat colour fields and symmetric patterns fail tracking. Keep one marked tracking area, test under dim light and at a slant.
+5. **Fallback:** a visible short URL and a QR that opens a plain page for phones without AR support.
+6. **Size and speed:** 3D model small enough to load on mobile data in a few seconds (set a budget with the developer; a number is `(รอยืนยัน)`), a one-line instruction on the card ("สแกนแล้วยกกล้องขึ้น").
+7. **Privacy:** camera access prompts must come from the page; do not collect guest data beyond RSVP, and if names or phones are stored in Thailand, follow `e-commerce:pdpa-workflow` or `software-development:pdpa-compliance`.
+8. **Check:** test on one iPhone and one Android phone, on mobile data, in a dim room; print a proof at real size and scan that, not the screen.
+
+## 4 · Check before done
+
+- Every fact either given by the owner or marked `(รอยืนยัน)`.
+- Longest name, longest venue line and Thai tone marks tested at the final size.
+- QR scanned from a printed proof; AR tested on 2 phones; fallback link works.
+- Stiffness check from `design-gate/no-ai-look`; `ด่านก่อนลงมือ:` line complete.
 
 
 ## reference: document-cover.md
@@ -464,6 +516,53 @@ Sources (viewed 2026-12-05): a responsive system usually has Full · Primary · 
 - [ ] Logo family levels the profile needs (Primary · Stacked · Mark · Favicon), each simplified for its size, with clear space and minimum size
 - [ ] Mark means something from the product's world
 - [ ] Sheet shows a real use, not an empty frame
+
+
+## reference: mascot.md
+
+# Mascot from scratch
+
+Open when a brand needs a character: a mascot for a shop, product, app, event or school. A logo that merely includes a drawn animal is `logo.md`. Keeping a finished character consistent across AI images is `brand-kit` `references/style-lock-sheet.md`; this file covers making the character before that lock. Rights: who owns the drawing and whether an AI-made character can be protected is in `brand-kit` `references/rights-and-trademark.md`; read it before you promise exclusivity.
+
+## 1 · Brief (answer in writing before sketching)
+
+| Question | Why |
+|---|---|
+| Who sees it and where (packaging, LINE stickers, app, costume, signs)? | Decides detail level and whether it must work as a 3D costume |
+| 2 to 3 personality words (cheerful · wise · cheeky) | One personality per character; a list of 8 draws a blur |
+| What does it do for the brand (guide, proof of quality, comic relief)? | Gives it a job and a pose set |
+| What object, animal or idea comes from the business world? | Seed from the work, not from a random cute animal (see `meaning-first.md`) |
+| Never-do list (culture, religion, a real person, another brand's mascot) | Avoids a likeness or offence problem |
+| Name and one-line backstory | Helps copy and consistency; keep it short |
+
+## 2 · Concept and silhouette test
+
+1. Sketch 10 thumbnails in solid black shapes only, 3 cm wide. Keep the 3 whose silhouettes differ most.
+2. **Silhouette test:** fill the shape solid black. A stranger should name the kind of creature or object in 3 seconds, and 2 different mascots must not look alike. Fail → change the outline (ears, tail, hat, proportion), not the colours.
+3. Use few, simple base shapes (circle, rounded square, triangle). Round and soft reads friendly; angular reads fast or tough.
+4. Head about 1/2 to 1/3 of body height for a friendly look; large eyes set low in the face read younger (อนุมาน, a common character-design habit).
+5. Limit the palette to 3 to 5 colours taken from the brand kit, one dominant. Colour comes after the silhouette passes.
+6. Run the first-look score in `first-look-score.md` on the 3 survivors, then follow the blend and owner pick of `SKILL.md`.
+
+## 3 · Build the model sheet
+
+The model sheet is the file every later drawing is checked against. Build one page with:
+
+1. **Turnaround:** front, three-quarter, side and back, at the same height with guide lines at the eyes, shoulders, waist and feet so the proportions stay fixed.
+2. **Expression set:** at least 6 (happy, sad, surprised, angry or cheeky, thinking, sleepy), same head shape each time; only eyes, brows and mouth change.
+3. **Pose set:** 4 to 6 poses that match the brand job (wave, point, hold the product, celebrate, run, sit).
+4. **Colour chart:** hex per part, plus the outline weight and the shadow rule.
+5. **Size rules:** smallest size it must hold (a 64 px sticker thumbnail, a favicon crop of the head); a simplified head-only version for small use.
+6. **Do and do not:** 3 wrong examples (stretched, wrong colour, wrong outline).
+7. **Clear space and lockup** with the wordmark if it appears beside the logo.
+
+## 4 · Check before sending
+
+- Silhouette test passed by someone who did not draw it.
+- Model sheet has all 7 parts; the head-only version still reads at 64 px (`scripts/small_size_sheet.py --type logo`).
+- No resemblance to a known mascot: reverse image search the final front view, record the result and date.
+- For AI help: keep the prompts, the tool and its terms of use, and the human edits; ownership limits are in the rights file above. Label rule for published AI images in `campaign-set` `references/ai-disclosure.md`.
+- Hand the sheet to `brand-kit` (style lock) so later AI images repeat the same character.
 
 
 ## reference: meaning-first.md
@@ -694,9 +793,36 @@ Print specs (bleed, CMYK, resolution) live in `print-ready-files`. This file add
 - Silhouettes with no shoulders → redrawn to fit the panel height.
 - Captions over bright buildings → photo moved and dimmed.
 
+## Gradient poster with a device hero, without the AI look (tested 2026-12-09)
+
+Test: a Thai 4-step "how to register" webinar poster, 1080x1350 for phones. The images are in `scripts/evals/beauty/baseline/2026-12-09/`: `poster-before-ai-look.png` is the draft the owner rejected, and `poster-after-approved.png` is the one he approved.
+
+The owner kept a multi-hue gradient (blue → purple → pink) and a full layout. A solid single-colour version looked the most hand-made, but he found it too plain and empty. So keep the gradient, and remove the AI tells around it.
+
+What made the draft read as AI, with the fix for each:
+
+| AI tell | Fix |
+|---|---|
+| Blurred aurora blob, orbit rings, decorative circles behind the hero | One solid gradient panel. It bleeds off the top and right edges, and its bottom lines up with the last row of content. |
+| A generic ring or orb used as the hero | One hero that tells the event's story, here a phone |
+| Glossy floating 3D icon tiles around the hero | Remove them. The hero stands alone. |
+| A hero screen of skeleton bars or a fake placeholder QR | Show the real thing the viewer will use, here the registration form: event name, date and time, the real field labels and the button. |
+| Everything sits neatly inside its frame | The hero crosses an edge. The phone breaks out of the panel onto the white side, with at least 50 px clear of the headline and the list. |
+| A white card shell around the steps, pale number circles | An open list on the page, with big gradient numerals, a bold title, a grey subtitle and thin rules between rows. Every row has the same weight. |
+| An eyebrow pill with a gradient dot, a dark box with a gradient dash | A plain text label with a short rule. Put "ฟรี" as big white type on the panel, not in a separate box. |
+| Large radii and soft shadows everywhere | Use radius 12–16 on inner parts. Put a shadow only on the hero. |
+
+More rules from the same test:
+
+- **Hero proportions:** a phone looks wrong when it is too tall. Use about 300x620 and a tilt of about 4°.
+- **Thai fonts:** dated looped system fonts (Loma) read as old. Use IBM Plex Sans Thai, Anuphan or Prompt, fetched with `npm pack @fontsource/<font>`, converted from woff to ttf with fontTools and merged Thai + Latin. Never add letter-spacing to Thai.
+- **Big Thai headlines:** check the upper vowels and tone marks against the label above. They collided twice in this test.
+- **Delivery:** chat widgets may not show on a phone, so send PNG files rendered at real size.
+
 ## Check before sending
 - [ ] Three zones; one QR bottom right
-- [ ] One hero element, and it means something
+- [ ] One hero element, and it means something; its screen or content is real, not placeholder bars
+- [ ] No glow blobs, orbit rings or floating glossy tiles; one object crosses an edge
 - [ ] Headline asymmetric, readable across a room
 - [ ] Thai phrases unbroken; contrast measured on photos
 - [ ] Print specs per `print-ready-files` before it goes to a print shop
@@ -890,6 +1016,74 @@ Not for: TikTok · Reels · post covers · channel banners → `campaign-set` (s
 - [`youtube-requirements.md`](youtube-requirements.md) — open for YouTube's size, file and account rules, Test & compare details, or the worked example
 - [`thumbnail-pairwise.example.json`](thumbnail-pairwise.example.json) — input format for step 8
 - [`sources-thumbnail.md`](sources-thumbnail.md) — open when re-checking sources
+
+
+## reference: tools-and-c2pa.md
+
+# Tool choice (free first) and Content Credentials (C2PA)
+
+Use when picking a tool for a design job, or when a finished image or video must carry, keep or prove its Content Credentials (C2PA, Coalition for Content Provenance and Authenticity). Tool prices and plans change: open the tool's page again before telling the owner a price. Checked 2026-12-10.
+
+## 1. Pick the tool: free first, paid only for a named gap
+Rule: start in the free column. Move to paid only when the job needs a feature the free tool lacks (write which one), or the client's files arrive in that format.
+
+| Job | Free first | When paid is worth it |
+|---|---|---|
+| Vector: logo, icon, illustration | Affinity (free for individuals; vector, pixel and layout in one app) · Inkscape (open source, page not opened this round) | Client sends `.ai` files with live effects → Illustrator |
+| Raster: photo edit, retouch, mockup | Affinity · GIMP (free software, GNU GPL) · Krita (painting; GNU GPL) | Generative fill inside the editor or client `.psd` with smart objects → Photoshop |
+| Layout: brochure, menu, multi-page PDF | Affinity | Print shop asks for InDesign packages → InDesign |
+| Social posts, quick templates | Canva free plan (plan limits change; check the plan page) | Brand kit, resize, team seats → Canva paid |
+| UI, slides, collaborative boards | Figma free plan (check current limits) | More editors or projects than the free plan allows |
+| Video edit, colour, subtitles | DaVinci Resolve free (8-bit, up to Ultra HD 3840 x 2160 at 60 fps) · ffmpeg (see `video-editing`) | 10-bit, above 4K, or its AI noise reduction → DaVinci Resolve Studio |
+| Batch convert, resize, metadata | ImageMagick · ExifTool · Pillow scripts | Rarely needed |
+| Add or read Content Credentials | `c2patool` (open source, section 2) | A signing certificate from a trusted issuer for production (section 2.3) |
+
+Affinity's AI tools need a Canva premium plan; the app itself does not. For AI image tools, use `image-generation`; for platform AI labels, `campaign-set` `references/ai-disclosure.md`.
+
+## 2. Content Credentials: add and verify
+### 2.1 Why and when
+- Platforms (TikTok, YouTube, Meta) read C2PA to add AI labels, and if the work is shown in the EU it is one practical way to keep AI marking intact (`brand-kit` `references/rights-and-trademark.md` section 2b).
+- Some AI tools already write a manifest (check with 2.2). Your job is first **not to lose it**, then to add your own where the owner wants proof of origin.
+
+### 2.2 Verify (do this after every export)
+- Web, no install: C2PA Verify https://verify.contentauthenticity.org/ (uses the frozen interim trust list) · Adobe Content Authenticity Inspect https://inspect.cr/ (uses the official C2PA trust list).
+- Command line:
+```bash
+c2patool final.jpg            # manifest summary as JSON · no manifest = no Content Credentials
+c2patool final.jpg --info     # short info
+c2patool final.jpg --tree     # ingredient tree (source files)
+```
+- Re-encoding, screenshots, some resize and "save for web" paths can drop the manifest. If the check after export shows none, export again by a path that keeps metadata, or add the manifest last (2.3).
+
+### 2.3 Add a manifest with c2patool
+1. Install: macOS `brew install c2patool`; Windows or Linux, the archive from https://github.com/contentauth/c2patool/releases on your `PATH`. Check with `c2patool -V`.
+2. Write a manifest definition `manifest.json` with a `c2pa.actions.v2` assertion. Set `digitalSourceType` from the IPTC list to match the truth:
+   | The image is... | IPTC code |
+   |---|---|
+   | Fully generated by AI | `trainedAlgorithmicMedia` (Created using Generative AI) |
+   | A real image edited with generative AI | `compositeWithTrainedAlgorithmicMedia` (Edited using Generative AI) |
+   | A composite that includes AI elements | `compositeSynthetic` |
+   | Made by a person with digital tools, no AI | `digitalArt` |
+   Full URI form: `http://cv.iptc.org/newscodes/digitalsourcetype/<code>`.
+3. Sign into a new file (the output type must match the input; same name as input overwrites it):
+```bash
+c2patool export.jpg -m manifest.json -o export-signed.jpg
+c2patool export.jpg -m manifest.json -p ./ingredient -o export-signed.jpg   # with a source file (ingredient) made by --ingredient
+```
+4. Signing: without a key and certificate, c2patool uses a built-in **test** certificate and warns; validators will not trust it. For real delivery, use a certificate and key from a trusted issuer through a subprocess or remote signer; keys in a manifest or settings file are for testing only. Never commit keys to git.
+5. Verify the signed file (2.2) and keep the manifest JSON with the export checklist.
+
+### 2.4 Rules
+- Never mark human work as AI, or AI work as human: pick the IPTC code that is true.
+- Do not strip an AI tool's manifest to avoid a platform label.
+- A test-certificate signature is not proof for a client; say so in the handover if no real certificate is used.
+
+## Sources (checked 2026-12-10)
+- c2patool README, `docs/usage.md`, `docs/manifest.md`, `docs/signing.md`: https://github.com/contentauth/c2patool (read through the GitHub API; the repo was pushed 2026-12-09)
+- IPTC Digital Source Type vocabulary: https://cv.iptc.org/newscodes/digitalsourcetype/ (JSON form)
+- Affinity: https://www.affinity.studio/ · Krita: https://krita.org/en/ · GIMP: https://www.gimp.org/about/ · DaVinci Resolve: https://www.blackmagicdesign.com/products/davinciresolve (Studio USD 295 on that page)
+- Inkscape, Canva and Figma plan pages not opened this round (รอยืนยัน · ภายนอก: current free-plan limits)
+- Whether Adobe apps (Photoshop, Firefly) attach Content Credentials on export: helpx.adobe.com returned 403 (รอยืนยัน · ภายนอก: Adobe Help "Content Credentials")
 
 
 ## reference: uipro-banner-sizes-and-styles.md

@@ -4,7 +4,7 @@
 
 ทีมซอฟต์แวร์ครบชุด ตั้งแต่โจทย์จนส่งมอบ
 
-agent 37 · skill 56 (ของ plugin 44 · ของกลางจาก superuser 12) · คำสั่ง 1 · playbook 21 · ส่งงานต่อให้ —
+agent 37 · skill 61 (ของ plugin 48 · ของกลางจาก superuser 13) · คำสั่ง 1 · playbook 24 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/software-development/`](../../../plugins/software-development/)
 
@@ -36,6 +36,7 @@ agent 37 · skill 56 (ของ plugin 44 · ของกลางจาก supe
 |---|---|---|
 | [`ai-feature`](#pb-ai-feature) | ฟีเจอร์ AI วัดด้วยชุดทดสอบ | 8 |
 | [`bug-fix`](#pb-bug-fix) | แก้บั๊ก | 10 |
+| [`client-job`](#pb-client-job) | a client job from quote to contract to handover | 10 |
 | [`dependency-upgrade`](#pb-dependency-upgrade) | อัปเดต dependency ทีละชุด ทดสอบ ปล่อยทีละขั้น และถอยกลับได้ | 10 |
 | [`feature`](#pb-feature) | เพิ่มฟีเจอร์ | 10 |
 | [`housekeeping`](#pb-housekeeping) | เก็บกวาดเครื่อง | 5 |
@@ -55,6 +56,8 @@ agent 37 · skill 56 (ของ plugin 44 · ของกลางจาก supe
 | [`unattended-run`](#pb-unattended-run) | ปล่อยให้ทำเองยาว ๆ | 7 |
 | [`visual-parity`](#pb-visual-parity) | ทำหน้าจอให้ตรงต้นแบบ | 9 |
 | [`vulnerability-response`](#pb-vulnerability-response) | รับมือช่องโหว่ที่รู้แล้ว: ประเมิน แก้ ปล่อย แล้วแจ้ง | 10 |
+| [`windows-release`](#pb-windows-release) | ship a Windows desktop app version | 7 |
+| [`wordpress-release`](#pb-wordpress-release) | ship a WordPress plugin version | 7 |
 
 <a id="pb-ai-feature"></a>
 
@@ -67,6 +70,12 @@ agent 37 · skill 56 (ของ plugin 44 · ของกลางจาก supe
 ### แก้บั๊ก · `bug-fix`
 
 ![แก้บั๊ก](playbooks/bug-fix.png)
+
+<a id="pb-client-job"></a>
+
+### a client job from quote to contract to handover · `client-job`
+
+![a client job from quote to contract to handover](playbooks/client-job.png)
 
 <a id="pb-dependency-upgrade"></a>
 
@@ -169,3 +178,15 @@ agent 37 · skill 56 (ของ plugin 44 · ของกลางจาก supe
 ### รับมือช่องโหว่ที่รู้แล้ว: ประเมิน แก้ ปล่อย แล้วแจ้ง · `vulnerability-response`
 
 ![รับมือช่องโหว่ที่รู้แล้ว: ประเมิน แก้ ปล่อย แล้วแจ้ง](playbooks/vulnerability-response.png)
+
+<a id="pb-windows-release"></a>
+
+### ship a Windows desktop app version · `windows-release`
+
+![ship a Windows desktop app version](playbooks/windows-release.png)
+
+<a id="pb-wordpress-release"></a>
+
+### ship a WordPress plugin version · `wordpress-release`
+
+![ship a WordPress plugin version](playbooks/wordpress-release.png)

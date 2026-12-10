@@ -15,6 +15,7 @@ description: Use when pricing after fees, comparing couriers or import unit cost
 | Comparing couriers on last month's parcels | [references/shipping-compare.md](references/shipping-compare.md) |
 | Goods from China, cost per unit after freight, duty and VAT | [references/import-landed-cost.md](references/import-landed-cost.md) |
 | Ads on Shopee, TikTok Shop or Lazada, break-even ROAS, when to stop an ad | [references/paid-ads-roas.md](references/paid-ads-roas.md) |
+| Platform fees went up · joining the GP-cut programme (1 Dec 2026 – 31 May 2027) · e-commerce registration | [references/fee-structures.md](references/fee-structures.md) |
 
 Fee rates by platform: [references/fee-structures.md](references/fee-structures.md). Script notes: [references/script-and-promotions.md](references/script-and-promotions.md).
 

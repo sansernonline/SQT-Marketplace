@@ -18,6 +18,7 @@ argument-hint: '<rag-design | llm-eval> <details>, or the system to build'
 | "Deep research product", "planner, workers and citation check" | [`references/deep-research-system.md`](references/deep-research-system.md) |
 | "RAG", "vector database", "chunking", "search quality for our documents" | [`references/rag-architecture.md`](references/rag-architecture.md) |
 | "Realtime voice agent", "phone bot", "Thai speech-to-text or text-to-speech" | [`references/voice-agent.md`](references/voice-agent.md) (speech options: [`references/thai-speech-options.md`](references/thai-speech-options.md)) |
+| "Trace LLM calls", "cost per request", "token budget", "bill too high", "unbounded consumption" | [`references/genai-observability-and-budget.md`](references/genai-observability-and-budget.md) |
 | "Give the agent access to our system through MCP", "build an MCP server" | [`references/mcp-server.md`](references/mcp-server.md) (tool rules: [`references/tool-design.md`](references/tool-design.md); remote and login: [`references/remote-and-auth.md`](references/remote-and-auth.md)) |
 
 Shared: a worked example is in [`references/worked-example.md`](references/worked-example.md). Design modes are in [`references/design-modes.md`](references/design-modes.md). Role files used by the `ai-engineer` agent are the `references/agent-*.md` files. Dated sources are in [`references/sources.md`](references/sources.md).

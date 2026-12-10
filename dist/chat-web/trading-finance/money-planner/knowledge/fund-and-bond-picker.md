@@ -12,6 +12,8 @@ Use when picking Thai funds, RMF, ThaiESG, bonds or deposits
 |---|---|
 | Picking Thai funds, RMF or ThaiESG, or reading a factsheet | [references/mutual-fund-picker.md](references/mutual-fund-picker.md) |
 | Choosing deposits, savings bonds or money funds | [references/bonds-and-deposits.md](references/bonds-and-deposits.md) |
+| A REIT or infrastructure fund (IFF) and its payout | [references/reit-and-iff.md](references/reit-and-iff.md) |
+| A G-Token round beside savings bonds | [references/g-token.md](references/g-token.md) |
 
 Other files in this folder: `fund-types-and-fees.md`, `products.md`, `rate-risk.md`, and the worked examples in `worked-examples.md`.
 
@@ -29,7 +31,7 @@ Other files in this folder: `fund-types-and-fees.md`, `products.md`, `rate-risk.
 - A low-cost index fund and an active fund are compared side by side, with the fee gap shown in baht over the years.
 - Rates and fees are confirmed with the bank or the fund house before the user signs anything.
 
-When the fund or bond choice sits inside a full money plan, follow the playbook [money-plan](../../playbooks/playbook-money-plan.md).
+Shortlisting for one lump sum or year-end RMF/ThaiESG → playbook [fund-bond-pick](../../playbooks/playbook-fund-bond-pick.md). When the fund or bond choice sits inside a full money plan, follow the playbook [money-plan](../../playbooks/playbook-money-plan.md).
 
 
 ## reference: bonds-and-deposits.md
@@ -111,6 +113,28 @@ Open when picking the fund type for the user's goal, or explaining what each fee
 Feeder funds have a second layer: the master fund's own expense ratio — add it.
 
 Ranges are rules of thumb, not regulated caps (รอยืนยัน per fund).
+
+
+## reference: g-token.md
+
+# G-Token — the government's digital token beside savings bonds
+
+General information, not investment advice.
+
+G-Token is a digital token issued by the Ministry of Finance through the Public Debt Management Office (สบน.). The SEC treats it as a digital token under the Digital Asset Decree; news reports say holders get principal back with interest, like a government bond, and can sell before maturity through licensed digital asset businesses. Each round sets its own terms.
+
+## What is not confirmed yet
+Rule effective date (one news source says 21 Jul 2025), round size, minimum purchase, rate, tenor, sale dates, sale channels, Deposit Protection Agency status (likely not covered, because it is not a deposit), tax on its interest, and whether a new round is open now · all `(รอยืนยัน · ภายนอก: the round's notice on pdmo.go.th and the SEC page on sec.or.th)`. Do not quote any of these from news; look up the open round live.
+
+## Steps
+1. Find the current round on pdmo.go.th (ประกาศ or ข่าวประชาสัมพันธ์) and the selling platform's page. No official round notice → say no round is confirmed open and stop.
+2. Copy from the notice: rate, tenor, minimum, cap per person, sale window, channels, and how and where it can be sold early. Write the notice date beside each.
+3. Compare with the savings bond of the same tenor in `bonds-and-deposits.md` step 4 and `products.md`: rate after tax, lock or resale route, who stands behind it, cost of the platform account.
+4. Name the extra risks a savings bond does not carry: the platform account (login, 2FA, platform failure) and the resale price, which can be below par before maturity.
+5. Any "G-Token" sold through a LINE group, a personal account or a platform that is not on the SEC licensed list → `scam-check`.
+
+## Sources
+Checked 2026-12-10 · SEC hearing on G-Token rules (opened in search, page refuses automated reads): https://www.sec.or.th/Documents/PHS/Main/1078/hearing172568.pdf · news only: https://www.nationthailand.com/business/banking-finance/40052888 , https://www.thairath.co.th/money/economics/thai_economics/2858112 (first round cap 5,000 million baht, tenor up to 3 years, 2025)
 
 
 ## reference: mutual-fund-picker.md
@@ -199,6 +223,47 @@ price change ≈ − duration (years) × change in market rate (percentage point
 - Show the user both rows: rates −1 point and +1 point, in baht for their amount.
 
 **Maturity ladder** — when the user holds several bonds, savings bonds or fixed deposits, list them by the quarter they mature: quarter · what matures · amount in baht · share of the safe money. Look for two things: a quarter where a large share matures at once (that money must be reinvested at whatever rate exists then), and a quarter where the user needs cash but nothing matures. Spreading maturities over several quarters or years (a ladder) evens both out. Also keep the issuer check in section 3 item 4: one issuer above about 10% shows up here as one large row.
+
+
+## reference: reit-and-iff.md
+
+# REIT and infrastructure funds (IFF) — read the payout before the yield
+
+General information, not investment advice. A REIT (Real Estate Investment Trust, ทรัสต์เพื่อการลงทุนในอสังหาริมทรัพย์) or an infrastructure fund (IFF, กองทุนรวมโครงสร้างพื้นฐาน) trades on SET like a stock. Its price moves with interest rates and with its assets, so it is not a deposit and the Deposit Protection Agency does not cover it.
+
+## Use when
+- "REIT ปันผล 8% ดีไหม" · comparing a REIT or IFF with a deposit or bond · a ThaiESG fund that holds REITs
+
+Not for: picking a mutual fund → `mutual-fund-picker.md` · tax on the payout in the yearly return → `income-tax-th`
+
+## Rules that hold now (REIT)
+
+| Rule | Value | Source |
+|---|---|---|
+| Payout to unitholders | at least 90% of adjusted net profit | SET REIT page |
+| Borrowing | at most 35% of total asset value; at most 60% if the REIT has an investment-grade rating | SET REIT page |
+| Size at listing | paid-up capital at least 500 million baht | SET REIT page |
+| Assets | freehold, or leasehold that is then leased out | SET REIT page |
+
+IFF payout minimum, the tax on REIT and IFF payouts for Thai individuals, and whether ThaiESG funds may hold REITs and IFFs `(รอยืนยัน · ภายนอก: SEC rules for infrastructure funds and the Thai ESG fund notice on sec.or.th, the Revenue Department on rd.go.th)`. One news source (Kaohoon International) says ThaiESG funds may hold ESG-rated REITs and IFFs from about October 2025; do not repeat it as fact until the SEC page is opened.
+
+## Steps
+1. Get the latest annual report or Form 56-REIT and the last 4 payout notices from SET (set.or.th → the symbol → news) and the manager's site. Do not quote a yield from a news article; sources disagree on the same trust.
+2. Yield on price = payouts of the last 12 months ÷ today's price. Also show price ÷ NAV per unit; a price far below NAV usually means the market doubts the assets or the payout.
+3. Split each payout into profit and capital return (ลดทุน or คืนทุน). A capital return is your own money coming back, not income.
+4. Leasehold check: for each main asset, the years left on the lease. When the lease ends, the asset leaves the trust and the unit value falls toward zero for that asset. Show the years left beside the yield.
+5. Debt check: borrowing ÷ total assets against the cap above, the share of debt due within 2 years, and fixed versus floating rate.
+6. Tenant and sponsor check: the share of income from the largest tenant, lease expiries in the next 3 years, occupancy trend, and whether the sponsor guarantees rent (a guarantee that ends soon is a payout cliff).
+7. Show the table: yield on price · price ÷ NAV · capital-return share · years of lease left · debt ÷ assets · largest tenant share. No ranking; the user decides.
+
+## Check before done
+- Every figure has the document name and date; a yield with no 12-month window is not shown
+- Capital returns are separated from profit payouts
+- Leasehold years and debt level stand beside the yield, not in a footnote
+- Unconfirmed tax or ThaiESG rules stay marked (รอยืนยัน)
+
+## Sources
+Checked 2026-12-10 · SET REIT listing rules: https://www.set.or.th/en/listing/equities/reits · SEC REIT rules index: https://www.sec.or.th/EN/Pages/LawandRegulations/REIT.aspx (found in search, not opened) · ThaiESG and REIT/IFF (news only): https://www.kaohooninternational.com/markets/567012 · conflicting yields (news only): https://www.nationthailand.com/business/trading-investment/40051931
 
 
 ## reference: sources.md

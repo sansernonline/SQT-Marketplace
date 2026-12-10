@@ -1,8 +1,39 @@
 # Changelog — graphic-design
 
+## 0.51.0 — 2026-12-10
+
+- `brand-kit`: reference เงื่อนไขงานลูกค้า (รอบแก้ · ค่ายกเลิกงาน · โอนหรือให้ใช้สิทธิ์ · ชุดส่งมอบ) และหัวข้อ EU AI Act มาตรา 50 แบบมีเงื่อนไข · `print-ready-files`: งาน print-on-demand ใช้ sRGB · งานพิมพ์หลายหน้า และ dieline บรรจุภัณฑ์ตาม EU PPWR
+- `design-by-type`: ตารางเลือกเครื่องมือฟรีก่อน · วิธีใส่และตรวจ C2PA · mascot · ใบประกาศ การ์ดเชิญ · `campaign-set`: เช็ก infographic สำหรับตาบอดสีและ dyslexia
+- playbook ใหม่ 4 ตัว: `print-job` · `line-asset` · `icon-set` · `product-images` · playbook `design` เพิ่มขั้นตกลงเงื่อนไขและส่งมอบงานลูกค้า
+- `copy-claims-check` ใช้เช็กลิสต์ 8 ข้อชุดเดียวกับ e-commerce และรู้จักประกาศโฆษณาอาหาร 2569
+- `plugin.json` เพิ่ม `license` · `homepage` · `repository` และมี `README.md` กับ `LICENSE` ประจำ plugin
+
+## 0.50.0 — 2026-12-10
+
+- หลักคิดใหม่ `design-principles/references/print-and-rights.md`: ถามโรงพิมพ์ก่อนออกแบบ ระยะตัดตก โหมดสีตามวิธีพิมพ์ ความเป็นเจ้าของงานในใบเสนอราคา สัญญาอนุญาตของฟอนต์ ภาพ และส่วนที่ทำด้วย AI
+- playbook design ชี้ `rights-and-trademark` เมื่อทำงานให้ลูกค้า
+
+## 0.49.1 — 2026-12-09
+
+- superuser: งานหลายขั้นรายงานครั้งเดียวตอนจบ รายงานของลูกทีมระหว่างทางไม่ต้องส่งข้อความหาผู้ใช้ · รายงานปิดงานไม่เกิน 12 บรรทัด ตารางนับเป็น 1 บรรทัด (sync จาก superuser 4.18.1)
+
+## 0.49.0 — 2026-12-09
+
+- brand-kit ไฟล์ใหม่ `references/rights-and-trademark.md`: สิทธิ์งานจ้างออกแบบ งานที่ AI ช่วยทำ และตรวจเครื่องหมายการค้าก่อนใช้โลโก้ ลิงก์ไป `superuser:thai-law-basics` · copy-claims-check ลิงก์ไปไฟล์กฎคำโฆษณาชุดเดียวที่ `e-commerce:shop-marketing` part `claims-and-disclosure`
+
+## 0.48.4 — 2026-12-09
+
+- `playbook-team-project.md` is a shared copy from superuser, so the no-ai-look line added in 0.48.3 made `validate-marketplace` fail. The file is restored from superuser; the rule still applies through `design-principles` and the 4 branch playbooks.
+
+## 0.48.3 — 2026-12-09
+
+- Every design in this plugin must pass superuser `design-gate/no-ai-look`, at the owner's request ("graphic design ทุก design ต้อง no ai looks"). `design-principles` gets a top-level rule that applies to every medium with no exceptions, and points to the AI tells in `poster.md`. The "Done when" sections of the campaign · image-series · brand-setup · video · team-project playbooks gain a line requiring the eye gate by a fresh `design-critic` and a `no-ai-look:` line. The skills and agents that make images already had this rule; the review playbook is a synced block, so it was left unchanged.
+
 ## 0.48.2 — 2026-12-10
 
 - แม่แบบ CONTEXT.md (สำเนาจาก superuser 4.17.33): หมวด "กติกา" มีบรรทัด `ชื่อโปรเจกต์` ใช้ตั้งชื่อไฟล์ตามตัวพิมพ์ที่ตกลง
+
+- design-by-type `poster.md`: new section "Gradient poster with a device hero, without the AI look". It keeps the owner's multi-hue gradient but removes the AI tells: glow blobs, orbit rings and floating glossy tiles become 1 gradient panel that bleeds off the edges; the hero shows real content; the hero crosses the panel edge; the list sits open with no card. It also covers Thai fonts, phone proportions and sending PNG. The before/after images are in `scripts/evals/beauty/baseline/2026-12-09/`. The checklist before sending gains 2 lines.
 
 ## 0.48.1 — 2026-12-08
 

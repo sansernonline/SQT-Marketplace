@@ -13,6 +13,7 @@ Use for a budget, emergency fund, debts, credit report or refinance
 | Salary runs out early, or making a monthly budget | [references/personal-budget.md](references/personal-budget.md) |
 | Sizing an emergency fund or where to keep it | [references/emergency-fund.md](references/emergency-fund.md) |
 | Several debts, snowball or avalanche order | [references/debt-payoff.md](references/debt-payoff.md) |
+| Minimums cannot be paid, an NPL, or a Thai relief programme (คุณสู้ เราช่วย, ปิดหนี้ไว ไปต่อได้, คลินิกแก้หนี้) | [references/debt-relief-th.md](references/debt-relief-th.md) |
 | A loan was refused, or checking an NCB credit report | [references/credit-bureau.md](references/credit-bureau.md) |
 | A Thai home loan rate ends, or weighing a refinance | [references/home-refinance.md](references/home-refinance.md) |
 | Buying a house or condo: down payment, loan size, LTV, transfer fees | [references/home-buying.md](references/home-buying.md) |
@@ -256,6 +257,8 @@ Worked example (snowball vs avalanche, 3 debts, with numbers): [references/worke
 
 Last checked 2026-10-06 · Sources: https://www.thairath.co.th/money/personal_finance/finance_banking/2748868
 
+Current relief programmes with eligibility and sources (คุณสู้ เราช่วย, ปิดหนี้ไว ไปต่อได้, หนี้เรื้อรัง): [`debt-relief-th.md`](debt-relief-th.md).
+
 A กยศ. student loan (1% a year, own restructuring scheme and payroll deduction): [`student-loan.md`](student-loan.md).
 
 ## Rules
@@ -264,6 +267,40 @@ A กยศ. student loan (1% a year, own restructuring scheme and payroll deduc
 - Paying only the minimum on a 16% card still takes years; always show the time to payoff.
 - Emergency fund goes to a mini buffer (1 month) during payoff, then grows to full size (`emergency-fund.md`).
 - A "debt clearing" agent asking for an upfront fee is a red flag — run `scam-check`.
+
+
+## reference: debt-relief-th.md
+
+# Thai debt relief programmes — which one fits, in what order
+
+General information, not legal or financial advice. Programmes open and close; check each page on the day before telling the user they qualify.
+
+## Use when
+- minimums cannot be paid · a debt is already NPL · "เข้าโครงการคุณสู้เราช่วยได้ไหม" · a card has been paid for years and the balance barely moves
+
+Payoff order for debts that are still being paid: [`debt-payoff.md`](debt-payoff.md).
+
+## Order to work through
+1. **Still paying, under 90 days overdue:** ask the lender for restructuring first. BOT rules require lenders to offer restructuring both before and after a debt turns NPL, and to give at least 60 days to consider a plan before an NPL is sold or transferred. No restructuring fee and no prepayment fee (except refinancing a home loan in its first 3 years); no interest on interest since 1 Jul 2024.
+2. **Revolving debt where interest paid has exceeded principal (หนี้เรื้อรัง):** after 3 years the lender must warn the borrower; after 5 years, for a borrower not in NPL with income under 20,000 baht a month (bank) or 10,000 baht a month (non-bank), the lender must offer a term loan of up to 5 years at no more than 15% a year, and the credit line is suspended.
+3. **Small NPL, total up to 100,000 baht across all lenders, over 90 days overdue at 30 Sep 2025:** "ปิดหนี้ไว ไปต่อได้". Either pay part of the debt to close it, or pay in instalments up to 3 years at 0% with old interest and fees waived. Excluded: car-title loans, nano-finance loans guaranteed by บสย., debts with a court judgment, and mule-account owners. Register through the SAM+ app or LINE @samsocialamc (specialised state bank debts through ARI-AMC). Registration opened 5 Jan 2026; closing date and the exact effect on the credit bureau record `(รอยืนยัน · ภายนอก: bot.or.th/th/cleardebt.html)`. A second phase through 4 state banks with principal cuts is reported for Jan 2027 `(รอยืนยัน · ภายนอก: official ARI-AMC or BOT notice; news only)`.
+4. **Unsecured NPL (card, cash card, personal loan) over 120 days, total up to 2 million baht:** คลินิกแก้หนี้ by SAM, 3–5% a year for up to 10 years; borrower must have income, be at most 70 and not bankrupt. Current NPL cut-off date `(รอยืนยัน · ภายนอก: debtclinicbysam.com, hotline 1443)`.
+5. **คุณสู้ เราช่วย (from 12 Dec 2024):** only for debtors already in it. Phase 1 ran to 30 Jun 2025 and phase 2 from 1 Jul to 30 Sep 2025; no new sign-up window was found for 2026. For those in "จ่ายตรง คงทรัพย์", leaving early brings back 50% of the parked interest, and no new consumer debt is allowed for 12 months. A reopened window `(รอยืนยัน · ภายนอก: bot.or.th/khunsoo)`.
+6. **Already sued:** attend court mediation; legal aid from the court or the Lawyers Council.
+
+## Channels
+- BOT help and complaints: https://services.bot.or.th/cpm · hotline 1213
+- หมอหนี้เพื่อประชาชน (free debt advice): https://app.bot.or.th/doctordebt/
+- Informal lenders charging above the legal cap: police or 1359 (see `debt-payoff.md`)
+- Anyone asking for an upfront fee to "get you into" a programme → `scam-check`; the programmes above charge no entry fee.
+
+## Check before done
+- Each programme shown has its eligibility, its cut-off date and the page opened today, or is marked (รอยืนยัน)
+- Restructuring with the own lender is tried before any programme that needs NPL status; never suggest letting a debt go NPL to qualify
+- The user's own numbers (balance, days overdue, income) are matched against each rule in a table
+
+## Sources
+Checked 2026-12-10 · restructuring, persistent debt, debt clinic criteria: https://www.bot.or.th/th/debtsolution/debtsolution-measure.html · ปิดหนี้ไว ไปต่อได้: https://www.bot.or.th/th/cleardebt.html · คุณสู้ เราช่วย: https://www.bot.or.th/th/faqs/faqs-12.html , https://www.bot.or.th/th/news-and-media/news/news-20250701.html , https://www.bot.or.th/th/news-and-media/news/news-20260605.html · channels: https://www.bot.or.th/th/debtsolution/contact.html · phase 2 via state banks (news only): https://www.nationthailand.com/business/economy/40074186
 
 
 ## reference: emergency-fund.md
@@ -371,12 +408,7 @@ Relaxed row: BOT notice ที่ 30/2569, which sets 100% for under 10 million 
 
 | Item | Normal rate | Who pays |
 |---|---|---|
-| Transfer fee (ค่าธรรมเนียมการโอน) | 2% of the appraised value | Split as the sale contract says; often 50/50 |
-| Mortgage registration (ค่าจดจำนอง) | 1% of the mortgage amount, max 200,000 baht | Buyer |
-| **Fee cut to 0.01%** (transfer and mortgage) | Until 30 Jun 2027 (B.E. 2570), when the price and the appraised value are each at most 7 million baht, the mortgage is at most 7 million, the buyer is a Thai individual, and transfer and mortgage are registered together | — |
-| Specific business tax (ภาษีธุรกิจเฉพาะ) | 3.3% of the higher of price or appraised value, when the seller sells within 5 years of acquiring; exempt when the home is the seller's residence ("อันเป็นแหล่งสำคัญ") and the seller's name has been in its house registration for at least 1 year from the date acquired (stamp duty applies instead). Source: Royal Decree No. 342 B.E. 2541, s. 4(6)(ค), given 24 Dec 2541, Royal Gazette vol. 115 part 102 (rd.go.th/2818.html, opened 2026-12-07) | Seller, unless the contract says otherwise |
-| Stamp duty on the transfer | 0.5% (1 baht per 200 baht), only when specific business tax does not apply | Seller, unless the contract says otherwise |
-| Seller's withholding income tax | Varies by seller and years held; estimate with the Land Office calculator https://eqlands.dol.go.th/rcal/note | Seller, unless the contract says otherwise |
+| Land-office fees and taxes: transfer fee, mortgage registration, the 0.01% fee cut, specific business tax, stamp duty on the transfer, seller's withholding tax | Full table with rates, conditions, payer and sources: `personal-life` `home-upkeep` `references/buy-home.md` section 3, if installed. Headline for the worked example: transfer fee 2% of the appraised value, mortgage fee 1% of the loan (max 200,000 baht), both cut to 0.01% from 1 Jul 2026 to 30 Jun 2027 (B.E. 2569 to 2570), only when the buyer is a Thai individual buying a house, townhouse, shophouse, land with such a building, or a condo unit, price and appraised value are each at most 7 million baht, and the mortgage is registered in the same transaction and is at most 7 million baht | Per the sale contract |
 | Stamp duty on the loan contract · appraisal · fire insurance | As in `home-refinance.md` step 4 (0.05% max 10,000 baht · GSB appraisal 2,000–3,700 baht) | Buyer |
 | Mortgage reducing term assurance (MRTA) | Optional; quote from the bank and an outside insurer, compare with the cover the user already has (`retirement-and-insurance` skill) (ยังไม่ได้ตรวจ amounts) | Buyer |
 

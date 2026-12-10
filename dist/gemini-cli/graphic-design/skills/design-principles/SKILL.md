@@ -7,6 +7,8 @@ description: Use for a logo, banner or video, or to set type size, spacing, colo
 
 > **One rule:** read the principle of the medium before you make anything, and judge the finished piece against it. A principle says what good looks like and why. It has no step order and no "who does it": steps live in the playbook, how-to lives in the skills.
 
+> **Every design, every medium, no exceptions:** it passes superuser `design-gate/no-ai-look` before it is sent. That means the eye gate by a fresh `design-critic`, and a `no-ai-look:` line in the answer. A medium's principle file can add rules, but it never waives this one. For common AI tells in graphics (glow blobs, orbit rings, floating glossy tiles, placeholder screens, nothing crossing an edge) and their fixes, see [`poster.md`](../design-by-type/references/poster.md) section "Gradient poster with a device hero, without the AI look".
+
 The same 3 layers apply to every plugin; the shared table and the principles for every job are in `superuser:work-principles`.
 
 The 3 layers (principle · skill · playbook), which layer a sentence belongs to, and the rule that a playbook never repeats how-to: `superuser:work-principles` section "3 layers, one job each". The general design principle is superuser `design-gate/parts/design-method/guide.md` (12 steps); per medium, see the table below.
@@ -19,6 +21,7 @@ The 3 layers (principle · skill · playbook), which layer a sentence belongs to
 | Poster · flyer · key visual | [`design-by-type/references/poster.md`](../design-by-type/references/poster.md) | `design-by-type` · `print-ready-files` | `design` |
 | Banner · social post · ad | [`design-by-type/references/banner.md`](../design-by-type/references/banner.md) | `design-by-type` · `campaign-set` · `copy-claims-check` | `design` · `campaign` |
 | Word/PDF cover · slide deck | [`document-cover.md`](../design-by-type/references/document-cover.md) · [`slides.md`](../design-by-type/references/slides.md) | `design-by-type` · `brand-kit` | `design` |
+| Print files · ownership and licences of design work | [`references/print-and-rights.md`](references/print-and-rights.md) | `print-ready-files` · `brand-kit` | `design` · `brand-setup` |
 | Icons · favicon · app icon | [`references/icon.md`](references/icon.md) | `icon-design` | `design` |
 | Short video · Reels · TikTok · ads | [`references/video.md`](references/video.md) | `video-script` · `video-editing` · `video-editing` part `narration-th`| `video` |
 | Long video (tutorial · review · interview · narrated presentation) | [`references/long-video.md`](references/long-video.md) | `video-script` · `video-editing` · `video-editing` part `narration-th` | `video` |
