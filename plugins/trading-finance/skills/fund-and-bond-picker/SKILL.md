@@ -13,6 +13,8 @@ description: Use when picking Thai funds, RMF, ThaiESG, bonds or deposits
 |---|---|
 | Picking Thai funds, RMF or ThaiESG, or reading a factsheet | [references/mutual-fund-picker.md](references/mutual-fund-picker.md) |
 | Choosing deposits, savings bonds or money funds | [references/bonds-and-deposits.md](references/bonds-and-deposits.md) |
+| A REIT or infrastructure fund (IFF) and its payout | [references/reit-and-iff.md](references/reit-and-iff.md) |
+| A G-Token round beside savings bonds | [references/g-token.md](references/g-token.md) |
 
 Other files in this folder: `fund-types-and-fees.md`, `products.md`, `rate-risk.md`, and the worked examples in `worked-examples.md`.
 
@@ -30,4 +32,4 @@ Other files in this folder: `fund-types-and-fees.md`, `products.md`, `rate-risk.
 - A low-cost index fund and an active fund are compared side by side, with the fee gap shown in baht over the years.
 - Rates and fees are confirmed with the bank or the fund house before the user signs anything.
 
-When the fund or bond choice sits inside a full money plan, follow the playbook [money-plan](../../playbooks/playbook-money-plan.md).
+Shortlisting for one lump sum or year-end RMF/ThaiESG → playbook [fund-bond-pick](../../playbooks/playbook-fund-bond-pick.md). When the fund or bond choice sits inside a full money plan, follow the playbook [money-plan](../../playbooks/playbook-money-plan.md).
