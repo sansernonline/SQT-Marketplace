@@ -285,8 +285,10 @@ def self_test():
         table = next(s.table for s in back.slides[4].shapes if s.has_table)
         assert [c.text for c in table.rows[2].cells] == ["M-02", "ค้าง"]
         assert any(s.shape_type == 13 for s in back.slides[5].shapes), "no picture on the picture slide"   # 13 = picture
-        runs = [r for sl in back.slides for s in sl.shapes if s.has_text_frame
-                for p in s.text_frame.paragraphs for r in p.runs]
+        frames = [s.text_frame for sl in back.slides for s in sl.shapes if s.has_text_frame]
+        frames += [c.text_frame for row in table.rows for c in row.cells]       # table cells go through _fmt too
+        runs = [r for f in frames for p in f.paragraphs for r in p.runs]
+        assert any(r.text == "ค้าง" for r in runs), "table cells were not checked"
         for r in runs:                                      # Thai needs FONT in the cs slot, in schema order
             rpr = r._r.rPr
             kids = [c.tag for c in rpr if c.tag in (qn("a:latin"), qn("a:ea"), qn("a:cs"))]
