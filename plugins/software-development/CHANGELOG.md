@@ -1,5 +1,13 @@
 # Changelog — software-development
 
+## 4.8.26 — 2026-12-10
+
+- diagrams: ตารางรวม `references/diagram-catalog.md` รู้จัก diagram ทุกชนิดในงาน software (UML · สถาปัตยกรรม · ข้อมูล · กระบวนการ · product/UX · โปรเจกต์ · อื่น ๆ) บอกว่าแต่ละชนิดตอบคำถามอะไร ใส่เอกสารไหน และเริ่มจากแม่แบบไหน · ชนิดที่ใช้น้อยชี้แม่แบบที่ใกล้สุดและมาตรฐานทางการ
+- diagrams: แม่แบบภาพตาม house style ชนิดใหม่ DFD · network · swimlane · use case · C4 container/component · class · user journey · user story map · site map · roadmap · mind map · Wardley map แต่ละชนิดมี `assets/figure-<ชนิด>.html` และ `references/layout-<ชนิด>.md`
+- diagrams: `references/mermaid-catalog.md` แม่แบบ Mermaid พร้อมบรรทัดธีม 13 ชนิดสำหรับ README/PR (class · journey · gitGraph · mindmap · timeline · block · C4 · quadrant · requirement · packet · architecture · kanban · xychart) ทดสอบเรนเดอร์กับ Mermaid 12.4.1 · sankey ไม่ใส่เพราะป้ายไทยเรนเดอร์ไม่ได้
+- eval ใหม่ `diagrams-diagram-catalog-behaviour`: ขอ DFD สำหรับ SRS ต้องใช้แม่แบบ DFD ไม่ใช้ Mermaid
+
+
 ## 4.8.25 — 2026-12-10
 
 - ชื่อไฟล์ที่เคยเขียน `<CODE>` `<code>` `<project-code>` เปลี่ยนเป็น `<Project>` คือชื่อโปรเจกต์ตามตัวพิมพ์ในบรรทัด `ชื่อโปรเจกต์` ของ CONTEXT.md: mockup (ui-craft ทั้ง 3 แพลตฟอร์ม · ux-designer · system-analyst · diagrams) · หน้าเทียบแนว · test case (qa-docs) · รูปใน FSD · `prefix` ของ Mermaid engine (ผู้ใช้ขอ 2026-12-10 เพราะ agent เคยตั้ง `CAPIT-mockup.html` ทั้งที่ชื่อโปรเจกต์คือ Capit)

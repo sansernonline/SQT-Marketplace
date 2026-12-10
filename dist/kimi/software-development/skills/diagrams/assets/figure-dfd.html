@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Figure — DFD ระดับ 1</title>
+<!-- from diagram-figures/assets/figure-context.html -->
+<!--
+  โครงที่ 5 · ผังการไหลของข้อมูล DFD พร้อมเขตเชื่อถือ — ของ skill `diagrams`
+  ใช้ตอบคำถาม "ข้อมูลไหลผ่านใครบ้าง และเส้นไหนข้ามเขตเชื่อถือ" ต่อกับ threat model ได้
+
+  แก้ 5 ที่:  1.หัวรูป  2.ผู้ใช้ภายนอกซ้าย-ขวา  3.กระบวนการ P  4.ที่เก็บข้อมูล D  5.WIRES ท้ายไฟล์
+  เรนเดอร์:  python render-figure.py figure-dfd.html figure.png 2
+-->
+<style>
+  :root{
+    --ink:#333B4A; --body:#414957; --muted:#7D8492; --faint:#7D8492;
+    --line:#CBD2DC; --line-strong:#5E6A7E; --surface:#F8F9FC; --paper:#FFFFFF;
+    --accent:#2A78D6; --accent-deep:#2A4C86; --accent-soft:#EDF1FB; --accent-line:#2A78D6;
+    --bound:#C0392B; --bound-soft:#FDF3F2;
+    --zone:#C77A11; --zone-soft:#FEF8F0;
+    --r-box:16px;
+    --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--body);
+       -webkit-font-smoothing:antialiased;line-height:1.5}
+  .sheet{width:1980px;padding:44px 52px 36px}
+  .head > div:first-child:has(> .logo){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .head .logo{grid-row:span 2;width:48px;height:48px;border-radius:12px;display:block}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;
+        padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .head h1{font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+  .head .sub{font-size:14.5px;color:var(--muted);margin-top:5px}
+  .meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.7;white-space:nowrap}
+  .meta .tag{color:var(--accent);font-weight:700}
+  .stage{position:relative;display:grid;align-items:start;margin-top:40px;padding:8px 0}
+  .wires{z-index:1;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .wires path.wire{fill:none;stroke:var(--line-strong);stroke-width:2;stroke-linejoin:round}
+  .wires path.wire.planned{stroke-dasharray:7 6}
+  .wire-label{position:absolute;transform:translate(-50%,-50%);z-index:2}
+  .pill{display:inline-block;font-size:13px;color:var(--body);background:var(--paper);
+        border:1px solid var(--line);border-radius:999px;padding:5px 14px;white-space:nowrap}
+  .legend{display:flex;align-items:center;gap:26px;margin-top:36px;padding-top:18px;
+          border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  .legend .k{font-weight:700;color:var(--body)}
+  .legend .item{display:flex;align-items:center;gap:10px}
+  .foot{margin-top:16px;font-size:13px;color:var(--muted);line-height:1.8}
+
+  .stage{grid-template-columns:300px 1fr 300px;gap:250px}
+  .ext{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:22px 24px;
+       box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06)}
+  .kicker{font-size:12px;letter-spacing:.06em;color:var(--faint);font-family:"IBM Plex Mono",Consolas,monospace}
+  .ext .name{font-size:19px;font-weight:700;color:var(--ink);margin-top:3px}
+  .ext .desc{font-size:13.5px;color:var(--muted);margin-top:7px;line-height:1.6}
+  .boundary{position:relative;border:2px dashed var(--bound);border-radius:22px;background:var(--bound-soft);padding:56px 40px 40px}
+  .boundary .tag{position:absolute;top:-15px;left:28px;background:var(--paper);color:var(--bound);
+        border:1px solid var(--bound);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+  .prow{padding:0 30px}
+  .prow,.srow{display:grid;grid-template-columns:1fr 1fr;justify-items:center}
+  .proc{width:176px;height:176px;border-radius:50%;border:1px solid var(--line);background:var(--paper);
+        display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 16px;
+        box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06)}
+  .proc.focus{border:2px solid var(--accent-line);background:var(--accent-soft);
+        box-shadow:0 1px 2px rgba(16,24,40,.08),0 8px 24px -4px rgba(16,24,40,.12)}
+  .proc .name{font-size:18px;font-weight:700;color:var(--ink);margin-top:2px}
+  .proc.focus .name{color:var(--accent-deep)}
+  .proc .desc{font-size:13px;color:var(--muted);line-height:1.5;margin-top:3px}
+  .b2{margin-top:72px;background:var(--paper);padding:48px 28px 28px}
+  .store{width:280px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background:var(--surface);padding:14px 22px}
+  .store .name{font-size:18px;font-weight:700;color:var(--ink);margin-top:2px}
+  .store .desc{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5}
+  .legend .sw{display:inline-block}
+  .sw.e{width:34px;height:22px;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+  .sw.p{width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%}
+  .sw.s{width:34px;height:20px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+  .sw.b{width:42px;height:22px;border:2px dashed var(--bound);border-radius:8px}
+  .sw.f{width:42px;height:0;border-top:2px solid var(--line-strong)}
+</style></head>
+<body>
+<div class="sheet">
+  <div class="head">
+    <div>
+      <img class="logo" src="../../../assets/logo/logo-mark.svg" alt="" onerror="this.remove()">
+      <h1>ร้านค้าออนไลน์ (ตัวอย่าง) — ผังการไหลของข้อมูล ระดับ 1</h1>
+      <div class="sub">คำถามที่รูปนี้ตอบ: ข้อมูลเส้นไหนข้ามเส้นแดง (เขตเชื่อถือ) ซึ่งต้องไล่ตรวจภัยคุกคามก่อน</div>
+    </div>
+    <div class="meta">
+      <div><span class="tag">รูปที่ 5 · DFD ระดับ 1</span></div>
+      <div>เวอร์ชัน 1.0 · 10 ธันวาคม 2569</div>
+      <div>ร้านค้าออนไลน์ (ตัวอย่าง)</div>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <svg class="wires" id="wires"><defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+              orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5E6A7E"/></marker>
+    </defs></svg>
+
+    <div class="ext" id="e-cust" style="margin-top:74px">
+      <div class="kicker">ผู้ใช้ภายนอก</div>
+      <div class="name">ลูกค้า</div>
+      <div class="desc">สั่งซื้อและจ่ายเงินผ่านเบราว์เซอร์<br>ไม่อยู่ในความควบคุมของร้าน</div>
+    </div>
+
+    <div class="boundary b1" id="b1">
+      <span class="tag">B1 · เซิร์ฟเวอร์ร้านค้า (ขอบเขตระบบ)</span>
+      <div class="prow">
+        <div class="proc" id="p1"><div class="kicker">P1</div><div class="name">รับออเดอร์</div><div class="desc">ตรวจตะกร้า<br>และสต็อก</div></div>
+        <div class="proc focus" id="p2"><div class="kicker">P2</div><div class="name">ชำระเงิน</div><div class="desc">สร้างรายการจ่าย<br>รับผลชำระ</div></div>
+      </div>
+      <div class="boundary b2" id="b2">
+        <span class="tag">B2 · โซนฐานข้อมูล</span>
+        <div class="srow">
+          <div class="store" id="d1"><div class="kicker">D1</div><div class="name">ออเดอร์</div><div class="desc">ที่อยู่จัดส่ง · รายการสินค้า</div></div>
+          <div class="store" id="d2"><div class="kicker">D2</div><div class="name">บันทึกการชำระเงิน</div><div class="desc">สถานะ · เลขอ้างอิง ไม่เก็บเลขบัตร</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ext" id="e-pay" style="margin-top:74px">
+      <div class="kicker">ระบบภายนอก</div>
+      <div class="name">ตัวกลางชำระเงิน</div>
+      <div class="desc">รับข้อมูลบัตรเอง<br>ตอบกลับเฉพาะผลสำเร็จหรือไม่</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="k">สัญลักษณ์</span>
+    <span class="item"><span class="sw e"></span> ผู้ใช้หรือระบบภายนอก</span>
+    <span class="item"><span class="sw p"></span> กระบวนการ</span>
+    <span class="item"><span class="sw s"></span> ที่เก็บข้อมูล</span>
+    <span class="item"><span class="sw f"></span> ข้อมูลที่ไหล (F1–F5)</span>
+    <span class="item"><span class="sw b"></span> เขตเชื่อถือ (trust boundary)</span>
+  </div>
+  <div class="foot">
+    รูปแบบสัญลักษณ์ตาม Microsoft Threat Modeling Tool: สี่เหลี่ยม = ภายนอก · วงกลม = กระบวนการ · เส้นขนานสองเส้น = ที่เก็บข้อมูล · เส้นประแดง = เขตเชื่อถือ<br>
+    ระดับ 0 คือกรอบ B1 ทั้งกรอบเป็นกระบวนการเดียว · ข้อมูลที่ข้ามเส้นแดง F1 F3 F4 F5 ให้ไล่ตาม STRIDE (ปลอมตัว · แก้ไข · ปฏิเสธ · รั่ว · ปฏิเสธบริการ · ยกระดับสิทธิ์) · F2 อยู่ในเขตเดียวกัน<br>
+    DFD = Data Flow Diagram · TLS = Transport Layer Security
+  </div>
+</div>
+
+<script>
+const WIRES = [
+  {from:"e-cust", fs:"r", to:"p1", ts:"l", label:"F1 คำสั่งซื้อ · HTTPS", side:"above", lp:0.3},
+  {from:"p1", fs:"r", to:"p2", ts:"l", label:"F2 ยอดที่ต้องจ่าย", side:"above"},
+  {from:"p2", fs:"r", to:"e-pay", ts:"l", label:"F3 คำขอจ่าย · TLS", side:"above", lp:0.7},
+  {from:"p1", fs:"b", to:"d1", ts:"t", label:"F4 บันทึกออเดอร์", side:"right", lp:0.25},
+  {from:"p2", fs:"b", to:"d2", ts:"t", label:"F5 ผลชำระ", side:"right", lp:0.25}
+];
+function anchor(el, side, box, p){
+  const r = el.getBoundingClientRect();
+  p = (p === undefined) ? 0.5 : p;
+  const x = {l:r.left, r:r.right, t:r.left+r.width*p, b:r.left+r.width*p}[side] - box.left;
+  const y = {l:r.top+r.height*p, r:r.top+r.height*p, t:r.top, b:r.bottom}[side] - box.top;
+  return [x, y];
+}
+/* เส้นหักมุมฉากมุมโค้ง: นอน → ตั้ง → นอน · ห้ามเส้นเฉียง */
+function elbow(x1,y1,x2,y2,mx){
+  const xm = x1 + (x2-x1)*mx, dy = y2-y1;
+  if (Math.abs(dy) < 2) return {d:`M${x1} ${y1} L${x2} ${y1}`, xm};   /* ใกล้แนวนอน = เส้นตรงนอน */
+  if (Math.abs(x2-x1) < 2) return {d:`M${x1} ${y1} L${x1} ${y2}`, xm};   /* ใกล้แนวตั้ง = เส้นตรงตั้ง */
+  const r = Math.min(10, Math.abs(dy)/2, Math.abs(xm-x1), Math.abs(x2-xm));
+  const sx = Math.sign(x2-x1) || 1, sy = Math.sign(dy);
+  return {xm, d:`M${x1} ${y1} L${xm-sx*r} ${y1} Q${xm} ${y1} ${xm} ${y1+sy*r}
+                 L${xm} ${y2-sy*r} Q${xm} ${y2} ${xm+sx*r} ${y2} L${x2} ${y2}`};
+}
+/* จุดบนเส้นหักที่ระยะ t (0 = ต้นทาง · 1 = ปลายทาง) วัดตามความยาวจริง */
+function along(x1,y1,x2,y2,xm,t){
+  const pts = [[x1,y1],[xm,y1],[xm,y2],[x2,y2]];
+  const len = (a,b) => Math.abs(b[0]-a[0]) + Math.abs(b[1]-a[1]);
+  let rest = t * (len(pts[0],pts[1]) + len(pts[1],pts[2]) + len(pts[2],pts[3]));
+  for (let i = 0; i < 3; i++){
+    const L = len(pts[i],pts[i+1]);
+    if (rest <= L || i === 2){ const k = L ? Math.min(1, rest/L) : 0;
+      return [pts[i][0] + (pts[i+1][0]-pts[i][0])*k, pts[i][1] + (pts[i+1][1]-pts[i][1])*k]; }
+    rest -= L;
+  }
+}
+function draw(){
+  const stage = document.getElementById("stage"), svg = document.getElementById("wires");
+  const box = stage.getBoundingClientRect();
+  document.querySelectorAll(".wire-label").forEach(n=>n.remove());
+  svg.querySelectorAll("path.wire").forEach(n=>n.remove());   /* .wire เท่านั้น ไม่งั้นหัวลูกศรใน defs หาย */
+  for (const w of WIRES){
+    const a = document.getElementById(w.from), b = document.getElementById(w.to);
+    if (!a || !b){ console.warn("wire: ไม่พบ id", w.from, w.to); continue; }
+    const [x1,y1] = anchor(a, w.fs, box, w.fp), [x2,y2] = anchor(b, w.ts, box, w.tp);
+    const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("class", "wire" + (w.planned ? " planned" : ""));
+    p.setAttribute("d", elbow(x1, y1, x2, y2, w.mx === undefined ? 0.5 : w.mx).d);
+    p.setAttribute("marker-end","url(#ah)");
+    svg.appendChild(p);
+    if (w.label){
+      const t = (w.lp === undefined) ? 0.5 : w.lp;          /* เลื่อนป้ายไปตามเส้นได้ */
+      const d = document.createElement("div");
+      d.className = "wire-label";
+      const [lx, ly] = along(x1, y1, x2, y2, x1 + (x2-x1)*(w.mx === undefined ? 0.5 : w.mx), t);
+      d.style.left = lx + "px";
+      d.style.top  = ly + "px";
+      d.innerHTML = `<span class="pill">${w.label}</span>`;
+      stage.appendChild(d);
+      if (w.side){ const r = d.firstChild.getBoundingClientRect(), g = 6;   /* side: above · below · left · right = beside the line, 6px clear (references/wires.md) */
+        const [ox, oy] = {above:[0, -(r.height/2 + g)], below:[0, r.height/2 + g], left:[-(r.width/2 + g), 0], right:[r.width/2 + g, 0]}[w.side];
+        d.style.left = (parseFloat(d.style.left) + ox) + "px"; d.style.top = (parseFloat(d.style.top) + oy) + "px"; }
+    }
+  }
+}
+draw(); window.addEventListener("resize", draw);
+</script>
+</body></html>

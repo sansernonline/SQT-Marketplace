@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Figure — User story map</title>
+<!-- from diagram-figures/assets/figure-storymap.html -->
+<!--
+  โครงที่ 6 · User story map — ของ skill `diagrams`
+  ใช้ตอบคำถาม "ผู้ใช้ทำอะไรบ้างตามลำดับ และแต่ละรอบ release ส่งงานย่อยอะไร"
+
+  แก้ 4 ที่:  1.หัวรูป  2.แถวกิจกรรม (.act แต่ละอัน span 2 = ครอบงานย่อย 2 คอลัมน์)  3.แถวงานย่อย (.task)  4.แถว release (.band) · .band.focus = รอบแรกที่ส่งของได้ครบทางเดียว (มีรอบเดียว)
+  ทุกแถวใช้ .band เหมือนกัน (ขอบ 2px + padding 12px) เพื่อให้คอลัมน์ตรงกัน · ไม่มีเส้นเชื่อมข้ามกล่อง จึงไม่มี WIRES · #stage ไว้ให้ check-figure-geometry.py
+  เรนเดอร์:  python render-figure.py figure-storymap.html storymap.png 2
+-->
+<style>
+  :root{
+    --ink:#333B4A; --body:#414957; --muted:#7D8492; --faint:#7D8492;
+    --line:#CBD2DC; --line-soft:#F0F2F7; --surface:#F8F9FC; --paper:#FFFFFF;
+    --accent:#2A78D6; --accent-deep:#2A4C86; --accent-soft:#E6F0FB;
+    --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--body);-webkit-font-smoothing:antialiased;line-height:1.5}
+  .sheet{width:2000px;padding:48px 56px 40px}
+
+  .head > div:first-child:has(> .logo){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .head .logo{grid-row:span 2;width:48px;height:48px;border-radius:12px;display:block}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .head h1{font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.4}
+  .head .sub{font-size:15px;color:var(--muted);margin-top:5px}
+  .meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.75;white-space:nowrap}
+  .meta .tag{color:var(--accent);font-weight:700}
+
+  .stage{position:relative;margin-top:36px;display:flex;flex-direction:column;gap:16px}
+  .band{display:grid;grid-template-columns:200px repeat(8,1fr);column-gap:12px;align-items:stretch;
+         padding:12px;border:2px solid transparent;border-radius:20px}
+  .band.focus{border-width:3px;border-color:var(--accent);box-shadow:0 1px 2px rgba(16,24,40,.08),0 8px 24px -4px rgba(16,24,40,.12)}
+  .rl{background:#E5EBF2;color:var(--ink);font-size:16px;font-weight:700;border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;justify-content:center}
+  .rl small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
+  .rl.hi{background:var(--accent-soft)}
+  .rl.hi,.band.focus .rl{color:var(--accent-deep)}
+
+  /* backbone: กิจกรรมใหญ่ครอบงานย่อย */
+  .act{grid-column:span 2;background:var(--accent-soft);color:var(--ink);border:1px solid #BCD3EE;border-radius:14px;padding:16px 20px;font-size:19px;font-weight:700;line-height:1.5;display:flex;gap:12px;align-items:center}
+  .act .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:17px}
+  .task{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:16px;font-weight:700;color:var(--ink);line-height:1.5;text-align:center;
+         display:flex;align-items:center;justify-content:center}
+  .col{display:flex;flex-direction:column;gap:10px;min-height:64px}
+  .story{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 14px;font-size:15px;line-height:1.6;color:var(--body);text-align:center;
+          box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06)}
+  .band.focus .story{border-color:#9DBFEA}
+  .band.rel{background:var(--surface)}
+
+  .foot{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--faint);line-height:1.8}
+</style></head>
+<body>
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <img class="logo" src="../../../assets/logo/logo-mark.svg" alt="" onerror="this.remove()">
+      <h1>รอบแรกส่งของให้ลูกค้าสั่งและจ่ายเงินได้ครบทางเดียว</h1>
+      <div class="sub">งานของร้านค้าออนไลน์เรียงตามลำดับที่ลูกค้าทำ แล้วแบ่งเป็น 3 รอบ release</div>
+    </div>
+    <div class="meta">
+      <div><span class="tag">รูปที่ 2 · User story map</span></div>
+      <div>เวอร์ชัน 1.0 · 10 ธันวาคม 2569</div>
+      <div>ร้านค้าออนไลน์ (ตัวอย่าง)</div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="band"><div class="rl hi">กิจกรรม<small>Backbone · ซ้ายไปขวา = ลำดับเวลา</small></div>
+      <div class="act"><span class="n">1</span>ค้นหาและเลือก</div><div class="act"><span class="n">2</span>สั่งซื้อ</div><div class="act"><span class="n">3</span>รอรับของ</div><div class="act"><span class="n">4</span>ดูแลหลังขาย</div></div>
+    <div class="band"><div class="rl">งานย่อย<small>สิ่งที่ลูกค้าทำในแต่ละกิจกรรม</small></div>
+      <div class="task">ค้นหาสินค้า</div><div class="task">ดูรายละเอียด</div><div class="task">ใส่ตะกร้า</div><div class="task">ชำระเงิน</div><div class="task">ติดตามพัสดุ</div><div class="task">รับของ</div><div class="task">รีวิว</div><div class="task">คืนสินค้า</div></div>
+    <div class="band focus"><div class="rl hi">รอบที่ 1<small>ขายได้จริงก่อน (MVP)</small></div><div class="col"><div class="story">ค้นหาด้วยคำค้น</div></div><div class="col"><div class="story">ดูรูปและราคา</div></div><div class="col"><div class="story">ใส่ตะกร้า</div></div><div class="col"><div class="story">จ่ายด้วย PromptPay</div></div><div class="col"><div class="story">ดูเลขพัสดุ</div></div><div class="col"><div class="story">รับของที่บ้าน</div></div><div class="col"></div><div class="col"><div class="story">ขอคืนเงินทางแชต</div></div></div>
+    <div class="band"><div class="rl">รอบที่ 2<small>ขายได้สะดวกขึ้น</small></div><div class="col"><div class="story">กรองตามหมวดและราคา</div></div><div class="col"><div class="story">อ่านรีวิวลูกค้า</div></div><div class="col"><div class="story">ใช้โค้ดส่วนลด</div></div><div class="col"><div class="story">จ่ายด้วยบัตรเครดิต</div><div class="story">จำที่อยู่จัดส่ง</div></div><div class="col"><div class="story">แจ้งสถานะทาง LINE</div></div><div class="col"><div class="story">กดยืนยันรับของ</div></div><div class="col"><div class="story">ให้ดาวและเขียนรีวิว</div></div><div class="col"><div class="story">ขอคืนเงินในแอป</div></div></div>
+    <div class="band"><div class="rl">รอบที่ 3<small>ลูกค้ากลับมาซื้อซ้ำ</small></div><div class="col"><div class="story">แนะนำสินค้าใกล้เคียง</div></div><div class="col"><div class="story">เทียบสินค้าสองชิ้น</div></div><div class="col"><div class="story">รายการโปรด</div></div><div class="col"><div class="story">ผ่อนชำระ</div></div><div class="col"></div><div class="col"><div class="story">สะสมแต้ม</div></div><div class="col"><div class="story">รีวิวพร้อมรูป</div></div><div class="col"><div class="story">คูปองซื้อซ้ำ</div></div></div>
+  </div>
+
+  <div class="foot">
+    อ่านจากบนลงล่าง: ยิ่งอยู่ในแถวบน ยิ่งต้องทำก่อน · กรอบสีหลักคือรอบ release แรก ที่ตัดผ่านทุกกิจกรรมเท่าที่จำเป็นให้ลูกค้าซื้อของได้จริง<br>
+    MVP = ชุดงานเล็กที่สุดที่ขายได้จริง · PromptPay = บริการโอนเงินผ่านเลขบัญชีหรือพร้อมเพย์ · เนื้อหาเป็นตัวอย่างสมมติ
+  </div>
+</div>
+</body></html>

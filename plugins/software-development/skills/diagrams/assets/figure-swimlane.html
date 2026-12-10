@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Figure — Swimlane</title>
+<!--
+  โครงที่ 5 · Swimlane — ของ skill `diagrams`
+  ใช้ตอบคำถาม "งาน 1 เรื่องข้ามฝ่ายอย่างไร ใครทำอะไรต่อจากใคร" (as-is / to-be ใน BRD · แทน UML activity ที่มี partition)
+  รายละเอียด: references/layout-swimlane.md
+
+  สีทั้งรูปมาจาก --accent ตัวเดียว · ลองสีอื่นโดยไม่แก้ไฟล์:  figure-swimlane.html#accent=0F8B8D
+  สีพื้น: #accent=E10613&bg=09090A  ·  #bg=F7F3EC
+
+  แก้ 5 ที่:  1.--accent  2.หัวรูป  3.เลน + งานในเลน (กำหนดคอลัมน์ด้วย grid-column)
+             4.ทางแยก .focus 1 จุด  5.WIRES ท้ายไฟล์
+  เรนเดอร์:  python render-figure.py figure-swimlane.html figure.png 2
+-->
+<style>
+  :root{
+    /* ① สีหลักของโปรเจกต์ — แก้ที่นี่ที่เดียว เฉดอื่นคำนวณให้เอง */
+    --accent:#2A78D6;
+
+    --accent-deep:color-mix(in srgb, var(--accent) 72%, #000);
+    --accent-tint:color-mix(in srgb, var(--accent) 8%, #fff);
+    --accent-line:color-mix(in srgb, var(--accent) 30%, #fff);
+    --on-accent:#fff;                 /* สคริปต์เปลี่ยนเป็นสีเข้มเองถ้า accent สว่างเกิน */
+    --flow:var(--accent-deep);        /* เส้นทางหลักของข้อมูล */
+
+    --ink:#333B4A; --body:#414957; --muted:#7D8492; --faint:#A9AEB9;
+    --line:#CBD2DC; --line-soft:#F0F2F7; --line-strong:#C6CCD8;
+    --surface:#F7F8FB; --surface-2:#EEF1F6; --paper:#FFFFFF; --card:#FFFFFF;
+    --shadow-1:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);
+    --shadow-2:0 1px 2px rgba(16,24,40,.08),0 8px 24px -4px rgba(16,24,40,.12);
+    --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--body);
+       -webkit-font-smoothing:antialiased;line-height:1.5}
+  .sheet{width:2000px;padding:48px 56px 40px}
+  /* ── หัวรูป ─────────────────────────────── */
+  /* โลโก้โปรเจกต์หน้าชื่อรูป — ไม่มีไฟล์ = รูปหายเอง หัวรูปกลับเป็นแบบไม่มีโลโก้ */
+  .head > div:first-child:has(> .logo){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .head .logo{grid-row:span 2;width:48px;height:48px;border-radius:12px;display:block}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;
+        padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .head h1{font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+  .head h1 .brand{color:var(--accent-deep)}
+  .head .sub{font-size:15px;color:var(--muted);margin-top:5px}
+  .meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.75;white-space:nowrap}
+  .meta .tag{color:var(--accent-deep);font-weight:700}
+  .legend{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:6px;color:var(--muted)}
+  /* ── สีพื้นจากดีไซน์ของโปรเจกต์ (#bg=xxxxxx) — เทาทุกระดับผสมจากสีพื้น จึงอมโทนเดียวกัน ── */
+  html.dark, html.tinted{ --paper:var(--bg); }
+  html.dark{
+    --surface-2:color-mix(in srgb, var(--bg), #fff 4%);
+    --card:color-mix(in srgb, var(--bg), #fff 4.5%); --surface:color-mix(in srgb, var(--bg), #fff 2%);
+    --line:color-mix(in srgb, var(--bg), #fff 12%);  --line-soft:color-mix(in srgb, var(--bg), #fff 7%);
+    --line-strong:color-mix(in srgb, var(--bg), #fff 20%);
+    --faint:color-mix(in srgb, var(--bg), #fff 40%); --muted:color-mix(in srgb, var(--bg), #fff 63%);
+    --body:color-mix(in srgb, var(--bg), #fff 82%);  --ink:color-mix(in srgb, var(--bg), #fff 96%);
+    --accent-deep:color-mix(in srgb, var(--accent) 62%, #fff);
+    --accent-tint:color-mix(in srgb, var(--accent) 16%, var(--card));
+    --accent-line:color-mix(in srgb, var(--accent) 50%, var(--card));
+  }
+  html.tinted{
+    --surface-2:color-mix(in srgb, var(--bg), #000 4%);
+    --card:color-mix(in srgb, var(--bg), #fff 60%); --surface:color-mix(in srgb, var(--bg), #000 2%);
+    --line:color-mix(in srgb, var(--bg), #0E1116 11%); --line-soft:color-mix(in srgb, var(--bg), #0E1116 6%);
+    --line-strong:color-mix(in srgb, var(--bg), #0E1116 20%);
+  }
+  html.dark .tile{background:color-mix(in srgb, var(--bg), #fff 8%);border-color:color-mix(in srgb, var(--bg), #fff 15%)}
+  html.dark .t-neutral svg{stroke:#B4BAC4} html.dark .t-edge svg{stroke:#7CC495}
+  html.dark .t-app svg{stroke:#A9A6F0}     html.dark .t-view svg{stroke:#7FB2EC}
+  html.dark .t-data svg{stroke:#95B4D8}    html.dark .t-alert svg{stroke:#EC8B88}
+  html.dark .t-warn svg{stroke:#E5B25C}
+
+  /* ── ผังว่ายน้ำ: เลน = ฝ่าย (แถว) · เวลาไหลซ้าย → ขวา ผ่านคอลัมน์ ── */
+  .stage{position:relative;margin-top:40px}
+  .pool{--cols:150px 64px 176px 176px 176px 48px 176px 48px 176px 176px 64px;
+        border:1px solid var(--line-strong);border-radius:20px;background:var(--surface);overflow:hidden}
+  .lane{display:grid;grid-template-columns:var(--cols);column-gap:44px;align-items:center;height:184px;
+        border-top:1px solid var(--line-strong)}
+  .lane:first-child{border-top:0}
+  .lane > *{grid-row:1}
+  .lhead{height:100%;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 16px;
+         background:#ECEEF2;border-right:1px solid var(--line-strong)}
+  .lhead .lname{font-size:16px;font-weight:700;color:#4A5466}
+  .lhead .ldesc{font-size:13px;color:#4A5466;line-height:1.5}
+  .lane .mk{position:relative;justify-self:center}
+  .task{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);
+        padding:12px 14px;box-shadow:var(--shadow-1)}
+  .task .name{font-size:16px;font-weight:700;color:var(--ink);line-height:1.45}
+  .task .desc{font-size:13.5px;color:var(--muted);line-height:1.5;margin-top:2px}
+  .ev{width:36px;height:36px;border-radius:50%;border:2px solid}
+  .ev.start{border-color:#3E8A54;background:#E9F4EC}
+  .ev.end{border:5px solid var(--ink);background:var(--card)}
+  .ev.cancel{border:5px solid #C0504D;background:var(--card)}
+  .cap{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
+       font-size:13px;color:#4A5466;white-space:nowrap}
+  .bar{width:14px;height:84px;border-radius:5px;background:var(--ink)}
+  .gw{position:relative;width:156px;height:116px;justify-self:center}
+  .gw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .gw polygon{fill:var(--card);stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .gw .name{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;
+            font-size:16px;font-weight:700;color:var(--ink);line-height:1.45}
+  .nw{white-space:nowrap}
+  .sep-off{display:none}
+
+  /* ── เส้น: ทึบสีหลัก = ทางปกติ · เทา = ข้อยกเว้น ── */
+  .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+  .wires path.wire{fill:none;stroke:var(--flow);stroke-width:1.8;stroke-linejoin:round}
+  .wires path.wire.alt{stroke:#5E6A7E}
+  .wires .head-fill{fill:var(--flow)} .wires .head-fill-alt{fill:#5E6A7E}
+  .wire-label{position:absolute;z-index:2;font-size:13px;font-weight:700;color:var(--accent-deep);
+              white-space:nowrap;background:var(--paper);padding:0 4px;line-height:1.5}
+  .wire-label.alt{color:#4A5466}
+  .legend-row{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center;margin-top:28px;font-size:13px;color:#4A5466}
+  .legend-row span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .k{display:inline-block;flex:none}
+  .k.start{width:16px;height:16px;border-radius:50%;border:2px solid #3E8A54;background:#E9F4EC}
+  .k.end{width:16px;height:16px;border-radius:50%;border:4px solid var(--ink)}
+  .k.gw{position:static;width:16px;height:16px;border:2px solid var(--accent);transform:rotate(45deg) scale(.8);border-radius:2px;background:var(--card)}
+  .k.bar{width:6px;height:18px;border-radius:2px}
+  .k.ln{width:28px;height:0;border-top:2px solid var(--flow)} .k.ln.alt{border-top-color:#5E6A7E}
+  .foot{margin-top:20px}
+</style></head>
+<body>
+<div class="sheet">
+  <div class="head">
+    <div>
+      <img class="logo" src="../../../assets/logo/logo-mark.svg" alt="" onerror="this.remove()">
+      <h1><span class="brand">ร้านค้าออนไลน์ (ตัวอย่าง)</span> — คำสั่งซื้อ 1 รายการผ่าน 4 ฝ่ายก่อนถึงมือลูกค้า</h1>
+      <div class="sub">ลูกค้าจ่ายเงิน ร้านตรวจสต็อก แล้วออกใบเสร็จกับแพ็กของพร้อมกัน ก่อนขนส่งนำส่ง</div>
+    </div>
+    <div class="meta">
+      <div><span class="tag">รูปที่ 6 · Process · Swimlane</span></div>
+      <div>เวอร์ชัน 1.0 · 10 ธันวาคม 2569</div>
+      <div>Square Tech Solutions</div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <svg class="wires" id="wires"><defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-fill" d="M0 0 L10 5 L0 10 z"/></marker>
+      <marker id="ah-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-fill-alt" d="M0 0 L10 5 L0 10 z"/></marker>
+    </defs></svg>
+    <div class="pool">
+<div class="lane"><div class="lhead"><div class="lname">ลูกค้า</div><div class="ldesc">ผู้ซื้อ</div></div>
+<div class="mk ev start" id="e-start" style="grid-column:2"><span class="cap">เริ่ม</span></div>
+<div class="task" id="t-order" style="grid-column:3"><div class="name">สั่งซื้อ<br>และชำระเงิน</div><div class="desc">ผ่านเว็บหรือ LINE</div></div>
+<div class="task" id="t-cancel" style="grid-column:5"><div class="name">แจ้งยกเลิก<br>และคืนเงิน</div><div class="desc">ภายใน 1 วันทำการ</div></div>
+<div class="mk ev cancel" id="e-cancel" style="grid-column:6"><span class="cap">ยกเลิก</span></div>
+<div class="task" id="t-recv" style="grid-column:10"><div class="name">รับสินค้า<br>และตรวจสอบ</div><div class="desc">กดยืนยันในแอป</div></div>
+<div class="mk ev end" id="e-end" style="grid-column:11"><span class="cap">จบ</span></div>
+</div>
+<div class="lane"><div class="lhead"><div class="lname">ร้านค้า</div><div class="ldesc">แอดมินร้าน</div></div>
+<div class="task" id="t-check" style="grid-column:4"><div class="name">ตรวจยอดเงิน<br>และสต็อก</div><div class="desc">เทียบสลิปกับยอด</div></div>
+<div class="gw focus" id="g-stock" style="grid-column:5"><svg viewBox="0 0 156 116"><polygon points="78,2 154,58 78,114 2,58"/></svg><div class="name">สต็อก<br>ครบไหม?</div></div>
+<div class="mk bar" id="f-fork" style="grid-column:6"></div>
+<div class="task" id="t-receipt" style="grid-column:7"><div class="name">ส่งใบเสร็จ<br>และแจ้งยืนยัน</div><div class="desc">อีเมลและ LINE</div></div>
+</div>
+<div class="lane"><div class="lhead"><div class="lname">คลังสินค้า</div><div class="ldesc">ทีมแพ็กของ</div></div>
+<div class="task" id="t-pack" style="grid-column:7"><div class="name">แพ็กสินค้า</div><div class="desc">ตรวจ · ติดฉลาก · ปิดกล่อง</div></div>
+<div class="mk bar" id="f-join" style="grid-column:8"></div>
+</div>
+<div class="lane"><div class="lhead"><div class="lname">ขนส่ง</div><div class="ldesc">บริษัทขนส่ง</div></div>
+<div class="task" id="t-ship" style="grid-column:9"><div class="name">ส่งพัสดุ<br>ให้ลูกค้า</div><div class="desc">ออกเลขพัสดุ · นำส่ง</div></div>
+</div>
+    </div>
+  </div>
+
+  <div class="legend-row">
+    <span><i class="k start"></i>จุดเริ่ม</span>
+    <span><i class="k end"></i>จุดจบ</span>
+    <span><i class="k gw"></i>ทางแยก เลือกทางเดียว</span>
+    <span><i class="k bar" style="background:var(--ink)"></i>แท่ง = งานขนาน แตกออกและรวมกลับ</span>
+    <span><i class="k ln"></i>ทางปกติ</span>
+    <span><i class="k ln alt"></i>ทางข้อยกเว้น</span>
+  </div>
+  <div class="foot">
+    แต่ละแถว = 1 ฝ่ายที่รับผิดชอบงานในแถวนั้น · อ่านจากซ้ายไปขวาตามเวลา · เส้นข้ามแถว = ส่งต่องานให้อีกฝ่าย<br>
+    LINE — แอปแชตที่ร้านใช้รับออเดอร์ · ข้อมูลในรูปเป็นตัวอย่างสมมติ ไม่ใช่ร้านจริง
+  </div>
+</div>
+
+<script>
+/* ข้อความไทยไม่มีช่องว่างระหว่างคำ เบราว์เซอร์จึงตัดกลางคำได้ (แอ|ดมิน): ห่อทุกคำที่คั่นด้วยช่องว่างไว้ใน nowrap
+   ให้ตัดบรรทัดได้เฉพาะที่ช่องว่าง · "·" ที่คั่นวลีเป็น span .sep ของตัวเอง แล้ว hideLineEdgeSeps ซ่อนตัวที่ตกต้นหรือท้ายบรรทัด
+   ให้การขึ้นบรรทัดทำหน้าที่คั่นแทน (เจ้าของ 2026-12-07: บรรทัดที่ขึ้นต้นหรือลงท้ายด้วย "·" อ่านสะดุด) · ข้ามกล่องที่มีแท็กข้างใน */
+document.querySelectorAll(".task .desc").forEach(el => {
+  if (el.children.length) return;
+  const words = el.textContent.trim().split(" ");
+  el.replaceChildren(...words.flatMap((w, i) => {
+    const s = document.createElement("span"); s.className = w === "·" ? "sep" : "nw"; s.textContent = w;
+    return i ? [" ", s] : [s];
+  }));
+});
+
+/* ซ่อน "·" ที่ตกต้นหรือท้ายบรรทัด · ใช้กับ markup คำ <span class="sep">·</span> คำ · เรียกหลังจัดหน้า (หลังโหลดฟอนต์)
+   การซ่อนอาจทำให้บรรทัดไหลใหม่ จึงวนจนนิ่ง (มาจากรูป E3 ของ Quanton 2026-12-07) */
+function hideLineEdgeSeps(root){
+  const near = (sep, back) => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    w.currentNode = sep.firstChild;
+    for (let n = back ? w.previousNode() : w.nextNode(); n; n = back ? w.previousNode() : w.nextNode()){
+      if (n.parentElement.closest(".sep-off")) continue;
+      for (let k = 0; k < n.data.length; k++){
+        const i = back ? n.data.length - 1 - k : k;
+        if (/\s/.test(n.data[i])) continue;
+        const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1);
+        const b = r.getBoundingClientRect(); if (b.width) return b;
+      }
+    }
+    return null;
+  };
+  for (let pass = 0; pass < 5; pass++){
+    let changed = false;
+    for (const s of root.querySelectorAll(".sep:not(.sep-off)")){
+      const y = s.getBoundingClientRect().top, a = near(s, true), b = near(s, false);
+      if (!a || !b || Math.abs(a.top - y) > 4 || Math.abs(b.top - y) > 4){ s.classList.add("sep-off"); changed = true; }
+    }
+    if (!changed) break;
+  }
+}
+
+/* สายเชื่อม — แก้เฉพาะรายการนี้
+   from/to = id · fs/ts = ด้านที่ออก-เข้า (l r t b) · mx = ตำแหน่งช่วงหักขึ้น-ลง 0..1
+   label = ป้ายสั้น · lp = ตำแหน่งป้ายตามเส้นตั้ง 0..1 จากต้นเส้น · alt:true = เส้นข้อยกเว้น (เทา) */
+const WIRES = [
+  {from:"e-start",  fs:"r", to:"t-order",   ts:"l"},
+  {from:"t-order",  fs:"r", to:"t-check",   ts:"l"},
+  {from:"t-check",  fs:"r", to:"g-stock",   ts:"l"},
+  {from:"g-stock",  fs:"r", to:"f-fork",    ts:"l", label:"ครบ"},
+  {from:"g-stock",  fs:"t", to:"t-cancel",  ts:"b", label:"ไม่ครบ", lp:0.25, alt:true},
+  {from:"t-cancel", fs:"r", to:"e-cancel",  ts:"l", alt:true},
+  {from:"f-fork",   fs:"r", to:"t-receipt", ts:"l"},
+  {from:"f-fork",   fs:"r", to:"t-pack",    ts:"l"},
+  {from:"t-receipt",fs:"r", to:"f-join",    ts:"l"},
+  {from:"t-pack",   fs:"r", to:"f-join",    ts:"l"},
+  {from:"f-join",   fs:"r", to:"t-ship",    ts:"l"},
+  {from:"t-ship",   fs:"r", to:"t-recv",    ts:"l"},
+  {from:"t-recv",   fs:"r", to:"e-end",     ts:"l"}
+];
+
+/* สีหลักจาก #accent=xxxxxx (ลองธีมโดยไม่แก้ไฟล์) แล้วเลือกสีตัวหนังสือบนพื้น accent ให้อ่านออก */
+(function theme(){
+  const root = document.documentElement, h = location.hash;
+  const bgm = h.match(/bg=([0-9a-fA-F]{6})/);
+  const bg = bgm ? bgm[1] : (/(^|[#&])dark\b/.test(h) ? "09090A" : null);
+  const lum = x => { const [r,g,b] = [0,2,4].map(i => parseInt(x.substr(i,2),16)/255)
+                       .map(c => c <= .03928 ? c/12.92 : Math.pow((c+.055)/1.055, 2.4));
+                     return .2126*r + .7152*g + .0722*b; };
+  if (bg){
+    root.style.setProperty("--bg", "#" + bg);
+    root.classList.add(lum(bg) < .18 ? "dark" : "tinted");
+  }
+  const m = location.hash.match(/accent=([0-9a-fA-F]{6})/);
+  if (m) document.documentElement.style.setProperty("--accent", "#" + m[1]);
+  const hex = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim().replace("#","");
+  const [r,g,b] = [0,2,4].map(i => parseInt(hex.substr(i,2),16)/255)
+                         .map(c => c <= .03928 ? c/12.92 : Math.pow((c+.055)/1.055, 2.4));
+  const L = .2126*r + .7152*g + .0722*b;
+  if (L > .45) document.documentElement.style.setProperty("--on-accent", "#1F2430");
+})();
+
+function anchor(el, side, box, p){
+  const r = el.getBoundingClientRect();
+  p = (p === undefined) ? 0.5 : p;
+  const x = {l:r.left, r:r.right, t:r.left+r.width*p, b:r.left+r.width*p}[side] - box.left;
+  const y = {l:r.top+r.height*p, r:r.top+r.height*p, t:r.top, b:r.bottom}[side] - box.top;
+  return [x, y];
+}
+
+function elbow(x1,y1,x2,y2,mx){
+  const dy = y2-y1;
+  if (Math.abs(dy) < 1) return {d:`M${x1} ${y1} L${x2} ${y2}`};
+  const xm = x1 + (x2-x1)*mx;
+  const r = Math.min(10, Math.abs(dy)/2, Math.abs(xm-x1), Math.abs(x2-xm));
+  const sx = Math.sign(x2-x1) || 1, sy = Math.sign(dy);
+  return {d:`M${x1} ${y1} L${xm-sx*r} ${y1} Q${xm} ${y1} ${xm} ${y1+sy*r} L${xm} ${y2-sy*r} Q${xm} ${y2} ${xm+sx*r} ${y2} L${x2} ${y2}`};
+}
+function draw(){
+  const stage = document.getElementById("stage"), svg = document.getElementById("wires");
+  const box = stage.getBoundingClientRect();
+  stage.querySelectorAll(".wire-label").forEach(n=>n.remove());
+  svg.querySelectorAll("path.wire").forEach(n=>n.remove());
+  for (const w of WIRES){
+    const a = document.getElementById(w.from), b = document.getElementById(w.to);
+    if (!a || !b){ console.warn("wire: id not found", w.from, w.to); continue; }
+    const [x1,y1] = anchor(a, w.fs, box, w.fp), [x2,y2] = anchor(b, w.ts, box, w.tp);
+    const vertical = w.fs === "t" || w.fs === "b";
+    const e = vertical ? {d:`M${x1} ${y1} L${x2} ${y2}`} : elbow(x1, y1, x2, y2, w.mx === undefined ? 0.5 : w.mx);
+    const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("class", "wire" + (w.alt ? " alt" : ""));
+    p.setAttribute("d", e.d);
+    p.setAttribute("marker-end", w.alt ? "url(#ah-alt)" : "url(#ah)");
+    svg.appendChild(p);
+    if (w.label){
+      const d = document.createElement("div");
+      d.className = "wire-label" + (w.alt ? " alt" : "");
+      d.textContent = w.label; stage.appendChild(d);
+      if (vertical){                        /* beside the vertical line, on the near side of the source */
+        d.style.left = (x1 + 8) + "px"; d.style.top = (y1 + (y2-y1)*(w.lp || .5)) + "px"; d.style.transform = "translateY(-50%)";
+      } else {                              /* above the straight horizontal line, centred */
+        d.style.left = ((x1 + x2) / 2) + "px"; d.style.top = (y1 - 4) + "px"; d.style.transform = "translate(-50%,-100%)";
+      }
+    }
+  }
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { hideLineEdgeSeps(document); draw(); });
+window.addEventListener("resize", () => { document.querySelectorAll(".sep-off").forEach(s => s.classList.remove("sep-off")); hideLineEdgeSeps(document); draw(); });
+</script>
+</body></html>

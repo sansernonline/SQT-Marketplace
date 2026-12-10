@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Figure — Mind map</title>
+<!--
+  โครงที่ 6 · Mind map — ของ skill `diagrams`
+  แม่แบบต้นทาง: diagram-figures/assets/figure-template.html (โครงหัวรูป ค่าสี และสคริปต์เส้น)
+  ใช้ตอบคำถาม "เรื่องนี้มีหัวข้อใหญ่อะไรบ้าง และแต่ละหัวข้อแตกเป็นอะไร"
+
+  แก้ 5 ที่:  1.หัวรูป  2.กล่อง .root ตรงกลาง  3.กิ่งซ้าย-ขวา (grid-row = ลำดับแถว)  4.คำอธิบายระดับ  5.WIRES ท้ายไฟล์
+  เรนเดอร์:  python render-figure.py figure-mindmap.html figure.png 2
+-->
+<style>
+  :root{
+    --ink:#333B4A; --body:#414957; --muted:#7D8492; --faint:#7D8492;
+    --line:#CBD2DC; --line-soft:#E4E8EF; --line-strong:#5E6A7E;
+    --surface:#F8F9FC; --surface-2:#EEF1F6; --paper:#FFFFFF;
+    --accent:#2A78D6; --accent-deep:#2A4C86;
+    --warn:#C2831A; --warn-soft:#FDF6E7; --warn-line:#E8D6A6;
+    --shadow-1:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);
+    --shadow-2:0 1px 2px rgba(16,24,40,.08),0 8px 24px -4px rgba(16,24,40,.12);
+    --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--body);
+       -webkit-font-smoothing:antialiased;line-height:1.5}
+  .sheet{width:2000px;padding:48px 56px 40px}
+
+  /* ── หัวรูป ─────────────────────────────── */
+  .head > div:first-child:has(> .logo){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .head .logo{grid-row:span 2;width:48px;height:48px;border-radius:12px;display:block}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;
+        padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .head h1{font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.4}
+  .head .sub{font-size:15px;color:var(--muted);margin-top:5px}
+  .meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.75;white-space:nowrap}
+  .meta .tag{color:var(--accent);font-weight:700}
+
+  /* สีไอคอน/ป้าย — ต้องแปลว่าอะไรได้ทุกสี ไม่ใช่ใส่ให้สวย */
+  .t-neutral{background:#F1F3F6;border-color:#D5DAE2}
+  .t-edge   {background:#E9F4EC;border-color:#B9DAC3}
+  .t-app    {background:#EFEEFB;border-color:#C9C6EC}
+  .t-view   {background:#E9F1FB;border-color:#BCD3EE}
+  .t-data   {background:#EAF0F7;border-color:#BFD0E2}
+  .t-alert  {background:#FBEBEB;border-color:#EBC3C2}
+  .t-warn   {background:#FCF1E2;border-color:#EBCDA0}
+
+  /* ── เส้นเชื่อม ─────────────────────────── */
+  .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .wires path.wire{fill:none;stroke:var(--line-strong);stroke-width:1.8;stroke-linejoin:round}
+  .wires path.wire.planned{stroke-dasharray:7 6}
+  .wire-label{position:absolute;transform:translate(-50%,-50%);z-index:2}
+  .pill{display:inline-block;font-size:13px;color:var(--muted);background:var(--paper);
+        border:1px solid var(--line);border-radius:999px;padding:5px 16px;white-space:nowrap}
+
+  .legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px 28px;margin-top:32px;padding-top:18px;
+          border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  .legend .k{font-weight:700;color:var(--body)}
+  .legend .item{display:flex;align-items:center;gap:10px;white-space:nowrap}
+  .legend .sw{width:34px;height:22px;border-radius:7px;border:1.5px solid}
+  .legend .sw.focus{background:var(--paper);border:2px solid var(--accent)}
+  .foot{margin-top:14px;font-size:13px;color:var(--muted);line-height:1.8}
+
+
+  .map{position:relative;display:grid;grid-template-columns:190px 200px 190px 300px 190px 200px 190px;
+       grid-template-rows:repeat(8,68px);gap:14px 64px;margin-top:40px;justify-content:center;align-items:center}
+  .root{grid-column:4;grid-row:1 / 9;align-self:center;text-align:center;padding:30px 26px;background:var(--paper);
+        border:2px solid var(--accent);border-radius:22px;box-shadow:var(--shadow-2)}
+  .root .name{font-size:26px;font-weight:700;color:var(--accent-deep);line-height:1.4}
+  .root .desc{font-size:14px;color:var(--muted);margin-top:6px}
+  .l1{padding:14px 12px;border:1.5px solid;border-radius:16px;text-align:center}
+  .l1 .name{font-size:19px;font-weight:700;color:var(--ink);white-space:nowrap}
+  .l2{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--paper);text-align:center;
+      box-shadow:var(--shadow-1)}
+  .l2 .name{font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap}
+  .l3{padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);text-align:center}
+  .l3 .desc{font-size:13.5px;color:var(--body);line-height:1.5;white-space:nowrap}
+
+</style></head>
+<body>
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <img class="logo" src="../../../assets/logo/logo-mark.svg" alt="" onerror="this.remove()">
+      <h1>ร้านค้าออนไลน์ (ตัวอย่าง) ต้องดูแลหกเรื่อง ตั้งแต่ของที่ขายไปจนถึงหลังการขาย</h1>
+      <div class="sub">หัวข้อกลางแตกเป็นหกกิ่ง · ฝั่งซ้ายคือเรื่องก่อนขาย ฝั่งขวาคือเรื่องตอนขายและหลังขาย</div>
+    </div>
+    <div class="meta">
+      <div><span class="tag">รูปที่ 2 · สไลด์ · Mind map</span></div>
+      <div>เวอร์ชัน 1.0 · 10 ธันวาคม 2569</div>
+      <div>ทีมร้านค้าออนไลน์ (ตัวอย่าง)</div>
+    </div>
+  </div>
+
+  <div class="stage map" id="stage">
+    <svg class="wires" id="wires"></svg>
+    <div class="root focus" id="root"><div class="name">ร้านค้าออนไลน์<br>(ตัวอย่าง)</div><div class="desc">เรื่องที่ต้องดูแลทั้งหมด</div></div>
+    <div class="l1 t-edge" id="b-a" style="grid-column:3;grid-row:1 / span 3"><div class="name">สินค้า</div></div>
+    <div class="l2" id="b-a0" style="grid-column:2;grid-row:1"><div class="name">จัดหมวดสินค้า</div></div>
+    <div class="l3" id="b-a0x" style="grid-column:1;grid-row:1"><div class="desc">ชื่อหมวดสั้น<br>หาง่าย</div></div>
+    <div class="l2" id="b-a1" style="grid-column:2;grid-row:2"><div class="name">ราคาและโปรโมชัน</div></div>
+    <div class="l3" id="b-a1x" style="grid-column:1;grid-row:2"><div class="desc">ลดตามช่วงเวลา</div></div>
+    <div class="l2" id="b-a2" style="grid-column:2;grid-row:3"><div class="name">รูปและคำอธิบาย</div></div>
+    <div class="l1 t-data" id="b-b" style="grid-column:3;grid-row:4 / span 2"><div class="name">คลังสินค้า</div></div>
+    <div class="l2" id="b-b0" style="grid-column:2;grid-row:4"><div class="name">สต็อกกลาง</div></div>
+    <div class="l3" id="b-b0x" style="grid-column:1;grid-row:4"><div class="desc">ตัดสต็อกอัตโนมัติ</div></div>
+    <div class="l2" id="b-b1" style="grid-column:2;grid-row:5"><div class="name">จุดสั่งของเพิ่ม</div></div>
+    <div class="l1 t-app" id="b-c" style="grid-column:3;grid-row:6 / span 3"><div class="name">การตลาด</div></div>
+    <div class="l2" id="b-c0" style="grid-column:2;grid-row:6"><div class="name">โซเชียลมีเดีย</div></div>
+    <div class="l3" id="b-c0x" style="grid-column:1;grid-row:6"><div class="desc">โพสต์สัปดาห์<br>ละสามครั้ง</div></div>
+    <div class="l2" id="b-c1" style="grid-column:2;grid-row:7"><div class="name">อีเมลและ LINE</div></div>
+    <div class="l3" id="b-c1x" style="grid-column:1;grid-row:7"><div class="desc">ข้อความต้อนรับ</div></div>
+    <div class="l2" id="b-c2" style="grid-column:2;grid-row:8"><div class="name">โปรแกรมสะสมแต้ม</div></div>
+    <div class="l1 t-view" id="b-d" style="grid-column:5;grid-row:1 / span 2"><div class="name">การชำระเงิน</div></div>
+    <div class="l2" id="b-d0" style="grid-column:6;grid-row:1"><div class="name">พร้อมเพย์ QR</div></div>
+    <div class="l3" id="b-d0x" style="grid-column:7;grid-row:1"><div class="desc">ตรวจยอดอัตโนมัติ</div></div>
+    <div class="l2" id="b-d1" style="grid-column:6;grid-row:2"><div class="name">บัตรเครดิต</div></div>
+    <div class="l1 t-alert" id="b-e" style="grid-column:5;grid-row:3 / span 3"><div class="name">การจัดส่ง</div></div>
+    <div class="l2" id="b-e0" style="grid-column:6;grid-row:3"><div class="name">เทียบราคาขนส่ง</div></div>
+    <div class="l3" id="b-e0x" style="grid-column:7;grid-row:3"><div class="desc">เลือกเจ้าที่<br>ถูกที่สุด</div></div>
+    <div class="l2" id="b-e1" style="grid-column:6;grid-row:4"><div class="name">แพ็กของ</div></div>
+    <div class="l3" id="b-e1x" style="grid-column:7;grid-row:4"><div class="desc">กล่องมาตรฐาน<br>สามขนาด</div></div>
+    <div class="l2" id="b-e2" style="grid-column:6;grid-row:5"><div class="name">ติดตามพัสดุ</div></div>
+    <div class="l1 t-warn" id="b-f" style="grid-column:5;grid-row:6 / span 3"><div class="name">หลังการขาย</div></div>
+    <div class="l2" id="b-f0" style="grid-column:6;grid-row:6"><div class="name">รับคืนสินค้า</div></div>
+    <div class="l3" id="b-f0x" style="grid-column:7;grid-row:6"><div class="desc">ภายในเจ็ดวัน</div></div>
+    <div class="l2" id="b-f1" style="grid-column:6;grid-row:7"><div class="name">ตอบแชตลูกค้า</div></div>
+    <div class="l3" id="b-f1x" style="grid-column:7;grid-row:7"><div class="desc">ตอบภายใน<br>หนึ่งชั่วโมง</div></div>
+    <div class="l2" id="b-f2" style="grid-column:6;grid-row:8"><div class="name">รีวิวและคะแนน</div></div>
+  </div>
+
+  <div class="legend">
+    <span class="k">ระดับของกิ่ง</span>
+    <span class="item"><span class="sw focus"></span>หัวข้อกลาง</span>
+    <span class="item"><span class="sw t-edge"></span>กิ่งหลัก (หนึ่งสีต่อหนึ่งกิ่ง)</span>
+    <span class="item"><span class="sw" style="background:#fff;border:1px solid var(--line)"></span>หัวข้อย่อย</span>
+    <span class="item"><span class="sw" style="background:var(--surface-2);border:1px solid var(--line)"></span>ตัวอย่างงานจริง (เฉพาะบางหัวข้อ)</span>
+  </div>
+  <div class="foot">
+    เส้นไม่มีหัวลูกศร เพราะแสดงแค่ว่าหัวข้อไหนแตกจากหัวข้อไหน ไม่ใช่ลำดับการทำ · ข้อมูลทั้งหมดเป็นตัวอย่างสมมติ<br>
+    พร้อมเพย์ = PromptPay · LINE = แอปแชตที่ร้านใช้คุยกับลูกค้า
+  </div>
+</div>
+
+<script>
+const WIRES = [
+  {from:"root", fs:"l", to:"b-a", ts:"r"},
+  {from:"b-a", fs:"l", to:"b-a0", ts:"r"},
+  {from:"b-a0", fs:"l", to:"b-a0x", ts:"r"},
+  {from:"b-a", fs:"l", to:"b-a1", ts:"r"},
+  {from:"b-a1", fs:"l", to:"b-a1x", ts:"r"},
+  {from:"b-a", fs:"l", to:"b-a2", ts:"r"},
+  {from:"root", fs:"l", to:"b-b", ts:"r"},
+  {from:"b-b", fs:"l", to:"b-b0", ts:"r"},
+  {from:"b-b0", fs:"l", to:"b-b0x", ts:"r"},
+  {from:"b-b", fs:"l", to:"b-b1", ts:"r"},
+  {from:"root", fs:"l", to:"b-c", ts:"r"},
+  {from:"b-c", fs:"l", to:"b-c0", ts:"r"},
+  {from:"b-c0", fs:"l", to:"b-c0x", ts:"r"},
+  {from:"b-c", fs:"l", to:"b-c1", ts:"r"},
+  {from:"b-c1", fs:"l", to:"b-c1x", ts:"r"},
+  {from:"b-c", fs:"l", to:"b-c2", ts:"r"},
+  {from:"root", fs:"r", to:"b-d", ts:"l"},
+  {from:"b-d", fs:"r", to:"b-d0", ts:"l"},
+  {from:"b-d0", fs:"r", to:"b-d0x", ts:"l"},
+  {from:"b-d", fs:"r", to:"b-d1", ts:"l"},
+  {from:"root", fs:"r", to:"b-e", ts:"l"},
+  {from:"b-e", fs:"r", to:"b-e0", ts:"l"},
+  {from:"b-e0", fs:"r", to:"b-e0x", ts:"l"},
+  {from:"b-e", fs:"r", to:"b-e1", ts:"l"},
+  {from:"b-e1", fs:"r", to:"b-e1x", ts:"l"},
+  {from:"b-e", fs:"r", to:"b-e2", ts:"l"},
+  {from:"root", fs:"r", to:"b-f", ts:"l"},
+  {from:"b-f", fs:"r", to:"b-f0", ts:"l"},
+  {from:"b-f0", fs:"r", to:"b-f0x", ts:"l"},
+  {from:"b-f", fs:"r", to:"b-f1", ts:"l"},
+  {from:"b-f1", fs:"r", to:"b-f1x", ts:"l"},
+  {from:"b-f", fs:"r", to:"b-f2", ts:"l"}
+];
+/* สายเชื่อม — แก้เฉพาะรายการนี้
+   fs/ts = ด้านที่เส้นออก-เข้า (l r t b) · fp/tp = ตำแหน่งบนขอบ 0..1 · mx = ตำแหน่งจุดหักบนช่วงกลาง 0..1
+   planned:true = เส้นประ สำหรับของที่ยังไม่ได้เชื่อมจริง */
+function anchor(el, side, box, p){
+  const r = el.getBoundingClientRect();
+  p = (p === undefined) ? 0.5 : p;
+  const x = {l:r.left, r:r.right, t:r.left+r.width*p, b:r.left+r.width*p}[side] - box.left;
+  const y = {l:r.top+r.height*p, r:r.top+r.height*p, t:r.top, b:r.bottom}[side] - box.top;
+  return [x, y];
+}
+/* เส้นหักมุมฉากมุมโค้ง: นอน → ตั้ง → นอน (ออกด้านข้าง) หรือ ตั้ง → นอน → ตั้ง (ออกด้านบน-ล่าง) · ห้ามเส้นเฉียง */
+function elbow(x1,y1,x2,y2,mx,vert){
+  if (vert){
+    const ym = y1 + (y2-y1)*mx, dx = x2-x1;
+    if (Math.abs(dx) < 1) return {d:`M${x1} ${y1} L${x2} ${y2}`};
+    const r = Math.min(10, Math.abs(dx)/2, Math.abs(ym-y1), Math.abs(y2-ym));
+    const sy = Math.sign(y2-y1) || 1, sx = Math.sign(dx);
+    return {d:`M${x1} ${y1} L${x1} ${ym-sy*r} Q${x1} ${ym} ${x1+sx*r} ${ym}
+               L${x2-sx*r} ${ym} Q${x2} ${ym} ${x2} ${ym+sy*r} L${x2} ${y2}`};
+  }
+  const xm = x1 + (x2-x1)*mx, dy = y2-y1;
+  if (Math.abs(dy) < 1) return {d:`M${x1} ${y1} L${x2} ${y2}`};
+  const r = Math.min(10, Math.abs(dy)/2, Math.abs(xm-x1), Math.abs(x2-xm));
+  const sx = Math.sign(x2-x1) || 1, sy = Math.sign(dy);
+  return {d:`M${x1} ${y1} L${xm-sx*r} ${y1} Q${xm} ${y1} ${xm} ${y1+sy*r}
+             L${xm} ${y2-sy*r} Q${xm} ${y2} ${xm+sx*r} ${y2} L${x2} ${y2}`};
+}
+function draw(){
+  const stage = document.getElementById("stage"), svg = document.getElementById("wires");
+  const box = stage.getBoundingClientRect();
+  svg.querySelectorAll("path.wire").forEach(n=>n.remove());   /* .wire เท่านั้น */
+  for (const w of WIRES){
+    const a = document.getElementById(w.from), b = document.getElementById(w.to);
+    if (!a || !b){ console.warn("wire: ไม่พบ id", w.from, w.to); continue; }
+    const [x1,y1] = anchor(a, w.fs, box, w.fp), [x2,y2] = anchor(b, w.ts, box, w.tp);
+    const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("class", "wire" + (w.planned ? " planned" : ""));
+    p.setAttribute("d", elbow(x1, y1, x2, y2, w.mx === undefined ? 0.5 : w.mx, w.fs === "b" || w.fs === "t").d);
+    svg.appendChild(p);
+  }
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(draw); window.addEventListener("resize", draw);
+
+</script>
+</body></html>
