@@ -71,6 +71,7 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 - [`references/first-look-score.md`](references/first-look-score.md) — open before sending: the first-look score, the guess-the-job test, the professional side-by-side and the send rule
 - [`references/presentation.md`](references/presentation.md) — open at step 7: brief in 3 lines, rationale per direction, concept pack per type, when one direction is enough
 - [`references/blend.md`](references/blend.md) — popularity numbers per site and the blend recipe sheet
+- [`references/tools-and-c2pa.md`](references/tools-and-c2pa.md) — open when picking a tool (free first) or when a file must keep, add or prove Content Credentials (C2PA)
 - [`references/logo.md`](references/logo.md) · [`references/poster.md`](references/poster.md) · [`references/banner.md`](references/banner.md) · [`references/document-cover.md`](references/document-cover.md) · [`references/slides.md`](references/slides.md) — rules, sites and checks per type
 - [`references/mascot.md`](references/mascot.md) — open for a character from scratch: brief, silhouette test, model sheet, expressions
 - [`references/certificate-invitation.md`](references/certificate-invitation.md) — open for a certificate, invitation card or AR invite
@@ -81,7 +82,7 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 - **Logo and poster kit** ([`parts/logo-and-poster/guide.md`](parts/logo-and-poster/guide.md)): write the direction into a file before the first pixel · logo preview sheet · print sizes · Thai text in graphics.
 
 Hard rules of the two absorbed jobs (full steps in each file; the type file above still gives the beauty rules):
-- **Banner build** ([`references/banner-build.md`](references/banner-build.md)): deliver 3 banner directions as real-size PNGs laid side by side, each with a real reference opened this round · sizes come from the platform's official page, not the copied file · run `scripts/render_banner.py` on every direction (size matches, Thai font loaded) · no other brand's logo without permission · print work is 300 dpi, 3–5 mm bleed, CMYK.
+- **Banner build** ([`references/banner-build.md`](references/banner-build.md)): deliver 3 banner directions as real-size PNGs laid side by side, each with a real reference opened this round · sizes come from the platform's official page, not the copied file · run `scripts/render_banner.py` on every direction (size matches, Thai font loaded) · no other brand's logo without permission · print work is 300 dpi, 3–5 mm bleed, CMYK for a print shop or sRGB for print-on-demand (`print-ready-files` step 3).
 - **YouTube thumbnail** ([`references/thumbnail.md`](references/thumbnail.md)): it must be understood at 168 px wide · 16:9, text of 4 words or fewer, contrast 4.5:1 or more · bottom-right corner empty · size and file ceilings looked up live from YouTube Help · it must match the video and not trick people into clicking.
 
 | When | Open |
