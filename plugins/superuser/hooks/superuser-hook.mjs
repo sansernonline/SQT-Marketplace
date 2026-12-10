@@ -500,6 +500,7 @@ export function claimEvent(root, raw, now = Date.now()) {
 export const CORE_MARK = "<!-- sqt-core-rules -->";
 export const CONTEXT_MAX = 9500;
 const ROUTE_HEAD = "## Open skills before you start";
+export const ROUTE_MAX = 3000;   // ตาราง "งาน → skill" ที่ subagent ได้ตอนเริ่ม · วัด 2026-12-10 ได้ 2,610 ตัวอักษร (~700 token) · ดู skills/context-budget/references/subagent-route-table.md
 
 export function coreRules({ configDir = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude"), dir = HERE, routeOnly = false } = {}) {
   try { if (readFileSync(join(configDir, "CLAUDE.md"), "utf8").includes(CORE_MARK)) return ""; } catch { /* ยังไม่ได้ติดตั้ง */ }
@@ -2655,6 +2656,7 @@ function selfTest() {
     ["กฎประจำตัว: ส่งได้ไม่เกินเพดาน", [], true, () => { const c = coreRules({ configDir: "/nonexistent" }); return c.includes(CORE_MARK) && c.length <= CONTEXT_MAX; }],
     ["กฎประจำตัว: ไม่ส่งหัวสำเนา · เริ่มที่ CORE_MARK", [], true, () => coreRules({ configDir: "/nonexistent" }).startsWith(CORE_MARK)],
     ["กฎประจำตัว: subagent ได้แค่ตาราง skill", [], true, () => { const c = coreRules({ configDir: "/nonexistent", routeOnly: true }); return c.startsWith(ROUTE_HEAD) && !c.includes("## ทำให้จบ"); }],
+    ["กฎประจำตัว: ตาราง subagent ไม่เกินเพดาน", [], true, () => { const c = coreRules({ configDir: "/nonexistent", routeOnly: true }); return c.length > 0 && c.length <= ROUTE_MAX; }],
   );
   const tmp = join(tmpdir(), `sqt-claim-test-${process.pid}`);
   const ev = { session_id: "s1", hook_event_name: "SessionStart", source: "startup" };
