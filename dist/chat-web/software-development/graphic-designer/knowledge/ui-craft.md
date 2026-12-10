@@ -63,7 +63,7 @@ Before sending, go through item 3 of `design-gate/no-ai-look`. For HTML work, ru
 |---|---|
 | Sections 0 · 0.1 (existing look · Figma · visual direction) | [`references/existing-look.md`](references/existing-look.md) · [`references/direction-steps.md`](references/direction-steps.md) · [`references/visual-direction.md`](references/visual-direction.md) |
 | Sections 1–8 | [`references/screen-rules.md`](references/screen-rules.md) · [`references/scales.md`](references/scales.md) · [`references/depth-and-flourish.md`](references/depth-and-flourish.md) |
-| Sections 9–10, states, checklists, AI signs | [`references/review-process.md`](references/review-process.md) · [`references/states-and-checks.md`](references/states-and-checks.md) |
+| Sections 9–10, states, selected state of buttons and tabs, checklists, AI signs | [`references/review-process.md`](references/review-process.md) · [`references/states-and-checks.md`](references/states-and-checks.md) |
 | Choosing a direction · when a section points to it | [`references/app-character.md`](references/app-character.md) · [`references/font-voice.md`](references/font-voice.md) · [`references/web-looks.md`](references/web-looks.md) · [`references/figma-to-code.md`](references/figma-to-code.md) · [`references/live-and-variants.md`](references/live-and-variants.md) · [`references/mockup-start-page.md`](references/mockup-start-page.md) · [`references/ux-spec-outputs.md`](references/ux-spec-outputs.md) · [`references/sources.md`](references/sources.md) |
 
 
@@ -831,8 +831,9 @@ The main rules are in `SKILL.md`. This file holds the examples and the full chec
 5. [Beauty gate — set 3](#beauty-gate--set-3-section-01--section-9)
 6. [Anti-patterns](#anti-patterns-section-10)
 7. [Buttons repeated on every row](#buttons-repeated-on-every-row--which-kind-section-3)
-8. [How to measure contrast](#how-to-measure-contrast-section-5)
-9. [Signs that give away AI drawing, and the fix](#signs-that-give-away-ai-drawing--fix-to-section-10)
+8. [Selected state of buttons, tabs and segmented controls](#selected-state-of-buttons-tabs-and-segmented-controls-section-6)
+9. [How to measure contrast](#how-to-measure-contrast-section-5)
+10. [Signs that give away AI drawing, and the fix](#signs-that-give-away-ai-drawing--fix-to-section-10)
 
 ---
 
@@ -955,6 +956,17 @@ Below 4 on any axis = level 3 or lower · for the hero-screen axis, no hero page
 | Swipe a row · long-press · ⋯ menu (mobile) | There is no hover |
 
 Never use a solid brand-color button on every row — 8 rows means 8 primary buttons
+
+## Selected state of buttons, tabs and segmented controls (section 6)
+
+Owner 2026-12-10 picked option A for the Capit mockup: the selected button fills solid with the accent colour. The principles behind that pick:
+
+| # | Principle | Why |
+|---|---|---|
+| 1 | The selected item changes as a whole: a solid accent fill, or a soft fill with an even 1px border all round. Never a thick bar on one side only | A one-side bar reads as a focus ring or a drag handle, and it is easy to miss on a small button |
+| 2 | One way of showing "selected" across the whole app | Two styles make the user wonder whether they mean two different things |
+| 3 | Few selected at once (one tool, one tab) → solid fill. Many selected at once → soft fill with a border | Many solid items turn the bar into a wall of colour, and none stands out (example: a Recorder bar with 7 solid blue items) |
+| 4 | Selected fill or border at least 3:1 against its surroundings, its text at least 4.5:1, checked in both light and dark themes | Example values from Capit: 7.3:1 in dark, 4.6:1 in light; a fill that passes in one theme often fails in the other |
 
 ## How to measure contrast (section 5)
 
