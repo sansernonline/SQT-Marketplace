@@ -45,7 +45,7 @@ If `doc-theme` has not declared a work-specific accent, every skill uses this se
 | brand-2 | `#6A5CD6` | Secondary accent (purple) |
 | tint | `#EDF1FB` | Table header background · highlight box background |
 | ink / body | `#333B4A` / `#414957` | Headings / body text |
-| muted / faint | `#7D8492` / `#A9AEB9` | Captions / notes |
+| muted / faint | `#4A5466` / `#5E6A7E` | Captions / notes (both ≥ 4.5:1 on white and tint) |
 | line | `#E4E7EE` | Borders · connector lines |
 | exception | `#C77A11` | A path/zone that is not the main route (always different from brand) |
 | Font | Tahoma (documents/slides) · Noto Sans Thai → Tahoma (images) | Both Thai and English |

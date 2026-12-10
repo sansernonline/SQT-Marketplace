@@ -53,8 +53,8 @@ TOKENS = {
     # text
     "text": "333B4A",         # sub-headings / emphasized text
     "text_body": "414957",    # body text
-    "text_muted": "676D7A",   # figure captions, meta, footer (≥ 4.5:1 on white and brand_tint)
-    "text_faint": "A9AEB9",
+    "text_muted": "4A5466",   # figure captions, meta, footer (≥ 4.5:1 on white and brand_tint)
+    "text_faint": "5E6A7E",   # slide footer (≥ 4.5:1 on white)
     # lines
     "line": "E4E7EE",
     # status (used for pill / callout / summary table)
@@ -846,10 +846,11 @@ def contrast(a, b):
 
 def check_contrast():
     """Stop immediately if the palette fails the thresholds in SKILL.md item 0:
-    text/text_muted ≥ 4.5 · brand_deep ≥ 7 · brand (H1 and large KPI) ≥ 3"""
+    text/text_muted ≥ 4.5 · text_faint (slide footer) ≥ 4.5 on white · brand_deep ≥ 7 · brand (H1 and large KPI) ≥ 3"""
     t = TOKENS
     rules = [
         ("text_body", "FFFFFF", 4.5), ("text_muted", "FFFFFF", 4.5), ("text_muted", t["brand_tint"], 4.5),
+        ("text_faint", "FFFFFF", 4.5),
         ("brand_deep", "FFFFFF", 7.0), ("brand_deep", t["brand_tint"], 7.0),
         ("brand", "FFFFFF", 3.0), ("brand", t["brand_tint"], 3.0),
     ]
