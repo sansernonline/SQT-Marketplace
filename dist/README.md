@@ -18,7 +18,7 @@
 | `e-commerce` | 2.7.0 | 27 | 13 | 0 | 1.6 MB |
 | `graphic-design` | 0.51.0 | 27 | 10 | 0 | 1.7 MB |
 | `personal-life` | 0.37.0 | 29 | 13 | 0 | 1.6 MB |
-| `software-development` | 4.11.0 | 62 | 41 | 1 | 8.4 MB |
+| `software-development` | 4.11.1 | 62 | 41 | 1 | 8.4 MB |
 | `superuser` | 4.20.0 | 14 | 4 | 0 | 1.3 MB |
 | `trading-finance` | 0.35.0 | 26 | 9 | 0 | 1.5 MB |
 

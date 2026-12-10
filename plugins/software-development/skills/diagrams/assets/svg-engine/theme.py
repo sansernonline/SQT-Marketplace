@@ -18,8 +18,8 @@
 ACCENT = "#2A78D6"        # ← สีหลัก เปลี่ยนตรงนี้
 INK    = "#333B4A"        # ตัวอักษรหัวเรื่อง
 BODY   = "#414957"        # ตัวอักษรทั่วไป
-MUTED  = "#7D8492"        # คำอธิบาย
-FAINT  = "#A9AEB9"        # หมายเหตุ
+MUTED  = "#4A5466"        # คำอธิบาย
+FAINT  = "#5E6A7E"        # หมายเหตุ
 LINE   = "#CBD2DC"        # เส้นเชื่อม เส้นขอบ (ขอบขั้นต่ำตาม design-system.md "Frames and depth")
 PAPER  = "#FFFFFF"
 
