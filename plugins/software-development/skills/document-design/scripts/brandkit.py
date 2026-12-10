@@ -53,8 +53,8 @@ TOKENS = {
     # text
     "text": "333B4A",         # sub-headings / emphasized text
     "text_body": "414957",    # body text
-    "text_muted": "676D7A",   # figure captions, meta, footer (≥ 4.5:1 on white and brand_tint)
-    "text_faint": "A9AEB9",
+    "text_muted": "4A5466",   # figure captions, meta, footer (≥ 4.5:1 on white and brand_tint)
+    "text_faint": "5E6A7E",   # slide footer (≥ 4.5:1 on white)
     # lines
     "line": "E4E7EE",
     # status (used for pill / callout / summary table)

@@ -1,5 +1,10 @@
 # Changelog — software-development
 
+## 4.11.2 — 2026-12-11
+
+- document-design `brandkit.py`: `text_muted` จาก `676D7A` เป็น `4A5466` และ `text_faint` (ท้ายสไลด์ใน `brandkit_pptx.py`) จาก `A9AEB9` (2.2:1) เป็น `5E6A7E` (5.5:1) ให้ตรงสีชุดหลักของบ้าน
+- slide-deck `slide-mockup.html`: `--mute` / `--faint` เป็น `#4A5466` / `#5E6A7E`
+
 ## 4.11.1 — 2026-12-10
 
 - diagrams: ตัวหนังสือรองในแม่แบบ HTML 16 ไฟล์เข้มขึ้นตามตาราง "Works" ใน `design-system.md` · `--muted` จาก `#7D8492` (contrast 3.8:1) เป็น `#4A5466` (7.6:1) · `--faint` ที่ใช้กับเชิงอรรถและโน้ตเล็กจาก `#A9AEB9` (2.2:1 · 8 ไฟล์ใช้ `#7D8492` อยู่แล้ว) เป็น `#5E6A7E` (5.5:1)

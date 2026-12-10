@@ -1,5 +1,9 @@
 # Changelog — superuser
 
+## 4.20.1 — 2026-12-11
+
+- design-gate `theme-colors.md`: สีชุดหลักของบ้าน muted / faint จาก `#7D8492` / `#A9AEB9` (3.8:1 / 2.2:1) เป็น `#4A5466` / `#5E6A7E` (7.6:1 / 5.5:1) ให้ตรงกับแม่แบบ diagram และผ่านเกณฑ์ 4.5:1 ทั้งบนพื้นขาวและพื้น tint
+
 ## 4.20.0 — 2026-12-10
 
 - reference ใหม่: ขนาดตาราง skill ที่ hook ส่งให้ subagent (วัด 2,610 ตัวอักษร · เพดาน 3,000 · มี self-test) ใน `context-budget` · กติกาเก็บ ปิดบัง และลบสิ่งที่ superuser เขียนใน `learn-loop` · ตารางเทียบ field ของ log กับ OpenTelemetry `gen_ai.*` ใน `handoff`
