@@ -51,6 +51,10 @@ export function distDiff(want, have) {
   return out.sort();
 }
 
+// ประโยคงานเล็กใน core-rules.md (ชื่อนำหน้าอาจถูกเปลี่ยนเป็นชื่อสาขาแล้วโดย local()) (ต้นฉบับ scripts/install/CLAUDE.global.md) · ถ้าข้อความต้นฉบับเปลี่ยนจน regex ไม่จับ ให้แก้ที่นี่ด้วย
+// รับทั้ง LF และ CRLF: เครื่อง Windows ที่ checkout เป็น CRLF ต้องตัดได้เหมือนกัน (CI Windows ล้ม 2026-12-10)
+const QUICK_RULE = / · \*\*small task [^\r\n]*?`[\w-]+:quick`[^\r\n]*\*\*(?=\r?\n)/;
+
 if (process.argv.includes("--self-test")) {
   const t = mkdtempSync(join(tmpdir(), "dist-selftest-"));
   const put = (p, s) => { mkdirSync(dirname(join(t, p)), { recursive: true }); writeFileSync(join(t, p), s); };
@@ -61,10 +65,13 @@ if (process.argv.includes("--self-test")) {
   const d = distDiff(join(t, "want"), join(t, "have"));
   const stale = d.length === 2 && d.includes("ต่าง: a.md") && d.includes("เกินใน dist: old.md");
   rmSync(t, { recursive: true, force: true });
+  const rule = (eol) => `open those · **small task (x): call \`superuser:quick\`, relay**${eol}next${eol}`;
+  const quick = ["\n", "\r\n"].every((eol) => rule(eol).replace(QUICK_RULE, "") === `open those${eol}next${eol}`);
   console.log(`  ${same ? "ผ่าน" : "ล้ม"} เนื้อหาเท่ากันต่างแค่ CRLF ไม่นับว่าต่าง · ไบนารีเทียบทุกไบต์`);
   console.log(`  ${stale ? "ผ่าน" : "ล้ม"} แก้ต้นฉบับหลังสร้าง dist โดนจับ · ไฟล์ค้างใน dist โดนจับ`);
-  console.log(`\nself-test ${Number(same) + Number(stale)}/2 ผ่าน`);
-  process.exit(same && stale ? 0 : 1);
+  console.log(`  ${quick ? "ผ่าน" : "ล้ม"} ตัดประโยคงานเล็กได้ทั้งไฟล์ LF และ CRLF`);
+  console.log(`\nself-test ${Number(same) + Number(stale) + Number(quick)}/3 ผ่าน`);
+  process.exit(same && stale && quick ? 0 : 1);
 }
 
 // ขีดจำกัดของหน้าเว็บ (ตรวจเมื่อ 2026-10-01)
@@ -473,9 +480,6 @@ function writeZip(out, files) {
   writeFileSync(out, Buffer.concat([...local, dir, end]));
 }
 
-
-// ประโยคงานเล็กใน core-rules.md (ชื่อนำหน้าอาจถูกเปลี่ยนเป็นชื่อสาขาแล้วโดย local()) (ต้นฉบับ scripts/install/CLAUDE.global.md) · ถ้าข้อความต้นฉบับเปลี่ยนจน regex ไม่จับ ให้แก้ที่นี่ด้วย
-const QUICK_RULE = / · \*\*small task [^\n]*?`[\w-]+:quick`[^\n]*\*\*(?=\n)/;
 
 // โฟลเดอร์หลักในไฟล์ zip ต้องเป็น <plugin>/ ไม่ใช่ plugins/<plugin>/
 function buildClaudeWeb(p) {
