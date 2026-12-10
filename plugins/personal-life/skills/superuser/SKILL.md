@@ -45,8 +45,9 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 | [`subscriptions`](../../playbooks/playbook-subscriptions.md) | find and cut monthly charges · a free trial is ending |
 | [`digital-safety`](../../playbooks/playbook-digital-safety.md) | set up or check passwords, 2FA, passkeys · move LINE to a new phone · suspect a hack or scam |
 | [`decide-and-goals`](../../playbooks/playbook-decide-and-goals.md) | a big decision (job, condo, car, moving, lump-sum investing) · set quarterly or new-year goals · start or quit a habit |
+| [`travel-prep`](../../playbooks/playbook-travel-prep.md) | a trip abroad is near · passport may be too short |
 
-No playbook for these two, go straight to the skill: before or after a meeting → skill `meeting` + agent `meeting-prep` · travel → skill `travel-prep`.
+No playbook for meetings, go straight to the skill: before or after a meeting → skill `meeting` + agent `meeting-prep`.
 
 **Home and family**
 
@@ -55,6 +56,8 @@ No playbook for these two, go straight to the skill: before or after a meeting �
 | [`bills`](../../playbooks/playbook-bills.md) | electricity or water bill went up · track household costs monthly · set up auto-debit |
 | [`maintenance`](../../playbooks/playbook-maintenance.md) | want a seasonal home-care schedule · hiring a contractor and must compare quotes |
 | [`vehicle`](../../playbooks/playbook-vehicle.md) | road tax or compulsory insurance (พ.ร.บ.) near expiry · inspection due · choose an insurance class · check service interval |
+| [`moving-house`](../../playbooks/playbook-moving-house.md) | moving house · house registration · rental deposit · new address |
+| [`buy-home-or-car`](../../playbooks/playbook-buy-home-or-car.md) | buying a home or car · before the deposit or transfer |
 | [`family-week`](../../playbooks/playbook-family-week.md) | plan next week's meals, groceries, school tasks, elder appointments and pet care |
 | [`care-setup`](../../playbooks/playbook-care-setup.md) | start caring for elderly parents · a child starts or changes school · a new pet arrives |
 
@@ -81,7 +84,8 @@ No playbook for these two, go straight to the skill: before or after a meeting �
 
 | playbook | use when |
 |---|---|
-| [`learning`](../../playbooks/playbook-learning.md) | 5 variants: **learning-path** (learn a new language, framework or concept well enough to use it for real) · **paper-to-practice** (understand a paper, RFC or long article until it is usable) · **tech-radar** (follow news on libraries and tools in use · "สัปดาห์นี้มีอะไรเปลี่ยน") · **cert-prep** (prepare for AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification) · **side-project** (a practice or portfolio project · too many ideas or none · for a thesis or research paper use skill `thesis-writing`) |
+| [`learning`](../../playbooks/playbook-learning.md) | 5 variants: **learning-path** (learn a new language, framework or concept well enough to use it for real) · **paper-to-practice** (understand a paper, RFC or long article until it is usable) · **tech-radar** (follow news on libraries and tools in use · "สัปดาห์นี้มีอะไรเปลี่ยน") · **cert-prep** (prepare for AWS · Azure · Google Cloud · Kubernetes · Scrum or another certification) · **side-project** (a practice or portfolio project · too many ideas or none · thesis → playbook `thesis`) |
+| [`thesis`](../../playbooks/playbook-thesis.md) | thesis or journal paper · chapter due · defence |
 | [`teach-a-course`](../../playbooks/playbook-teach-a-course.md) | will teach a workshop, in-company training, online course or a teammate · "ต้องไปสอน" |
 
 **Shared by all areas**
