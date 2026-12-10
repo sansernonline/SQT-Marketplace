@@ -2468,6 +2468,9 @@ function selfTest() {
     ...[["วาด DFD ของระบบสั่งซื้อให้หน่อย", "diagrams"], ["ทำ swimlane as-is ของฝ่ายบัญชี", "diagrams"], ["ขอ user story map ของ release แรก", "diagrams"], ["ทำ Wardley map ว่าควร build หรือ buy", "diagrams"], ["ขอ mind map หัวข้อประชุม", "diagrams"]]
       .map(([s, k]) => [`ตัวบอก skill: "${s}" → ${k}`, [], true, () => routes(s).includes(k)]),
     ...[["ข้อมูลลูกค้าเก็บกี่วันตามกฎหมาย", "diagrams"]].map(([s, k]) => [`ตัวบอก skill: "${s}" → ไม่เปิด ${k}`, [], false, () => routes(s).includes(k)]),
+    // แถว go ต้องไม่จับโดเมน .go.th ของเว็บราชการไทย แต่ยังจับไฟล์ .go (ผู้ตรวจรอบ 3 · 2026-12-10)
+    ...[["ช่วยดูหน้า https://www.rd.go.th/2818.html", "stack-go"], ["dol.go.th ค่าโอน", "stack-go"]].map(([s, k]) => [`ตัวบอก skill: "${s}" → ไม่เปิด ${k}`, [], false, () => routes(s).includes(k)]),
+    ...[["fix main.go handler", "stack-go"], ["tokio runtime panic", "stack-rust"]].map(([s, k]) => [`ตัวบอก skill: "${s}" → ${k}`, [], true, () => routes(s).includes(k)]),
     ["ตัวบอก skill: เทียบ → answer-shape", [], true, () => routes("เปรียบเทียบ PostgreSQL กับ SQL Server").includes("human-writing")],
     ["ตัวบอก skill: โค้ด python → simplify + lazy-coding + stack-python (ตรงกับตาราง skill ใน CLAUDE.global.md)", [], true, () => { const r = routes("เขียนสคริปต์ Python อ่าน csv"); return ["superuser:ground-rules", "code-craft", "stack-python"].every((s) => r.includes(s)); }],
     ["ตัวบอก skill: แถวใหม่ของ skill ที่เคยไม่มี router", [], true, () => routes("ขอ stress test แผนนี้หน่อย").includes("handoff") && routes("ช่วยตั้งชื่อไฟล์รายงานให้ถูก").includes("workspace-rules") && routes("รวมบทเรียนงานนี้").includes("learn-loop") && !routes("สวัสดี").includes("superuser")],
