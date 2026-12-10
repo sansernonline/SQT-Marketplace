@@ -35,9 +35,36 @@ Print specs (bleed, CMYK, resolution) live in `print-ready-files`. This file add
 - Silhouettes with no shoulders → redrawn to fit the panel height.
 - Captions over bright buildings → photo moved and dimmed.
 
+## Gradient poster with a device hero, without the AI look (tested 2026-12-09)
+
+Test: a Thai 4-step "how to register" webinar poster, 1080x1350 for phones. The images are in `scripts/evals/beauty/baseline/2026-12-09/`: `poster-before-ai-look.png` is the draft the owner rejected, and `poster-after-approved.png` is the one he approved.
+
+The owner kept a multi-hue gradient (blue → purple → pink) and a full layout. A solid single-colour version looked the most hand-made, but he found it too plain and empty. So keep the gradient, and remove the AI tells around it.
+
+What made the draft read as AI, with the fix for each:
+
+| AI tell | Fix |
+|---|---|
+| Blurred aurora blob, orbit rings, decorative circles behind the hero | One solid gradient panel. It bleeds off the top and right edges, and its bottom lines up with the last row of content. |
+| A generic ring or orb used as the hero | One hero that tells the event's story, here a phone |
+| Glossy floating 3D icon tiles around the hero | Remove them. The hero stands alone. |
+| A hero screen of skeleton bars or a fake placeholder QR | Show the real thing the viewer will use, here the registration form: event name, date and time, the real field labels and the button. |
+| Everything sits neatly inside its frame | The hero crosses an edge. The phone breaks out of the panel onto the white side, with at least 50 px clear of the headline and the list. |
+| A white card shell around the steps, pale number circles | An open list on the page, with big gradient numerals, a bold title, a grey subtitle and thin rules between rows. Every row has the same weight. |
+| An eyebrow pill with a gradient dot, a dark box with a gradient dash | A plain text label with a short rule. Put "ฟรี" as big white type on the panel, not in a separate box. |
+| Large radii and soft shadows everywhere | Use radius 12–16 on inner parts. Put a shadow only on the hero. |
+
+More rules from the same test:
+
+- **Hero proportions:** a phone looks wrong when it is too tall. Use about 300x620 and a tilt of about 4°.
+- **Thai fonts:** dated looped system fonts (Loma) read as old. Use IBM Plex Sans Thai, Anuphan or Prompt, fetched with `npm pack @fontsource/<font>`, converted from woff to ttf with fontTools and merged Thai + Latin. Never add letter-spacing to Thai.
+- **Big Thai headlines:** check the upper vowels and tone marks against the label above. They collided twice in this test.
+- **Delivery:** chat widgets may not show on a phone, so send PNG files rendered at real size.
+
 ## Check before sending
 - [ ] Three zones; one QR bottom right
-- [ ] One hero element, and it means something
+- [ ] One hero element, and it means something; its screen or content is real, not placeholder bars
+- [ ] No glow blobs, orbit rings or floating glossy tiles; one object crosses an edge
 - [ ] Headline asymmetric, readable across a room
 - [ ] Thai phrases unbroken; contrast measured on photos
 - [ ] Print specs per `print-ready-files` before it goes to a print shop

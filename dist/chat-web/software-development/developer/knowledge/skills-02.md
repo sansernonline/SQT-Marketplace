@@ -93,6 +93,7 @@ The lead alone talks to the user and writes the shared team files · Workers do 
 **Dispatch**
 - The lead does small tasks alone · medium and up are split at planning time (the hook's split gate blocks the 2nd code file once the total reaches ≥ 200 lines and nothing was sent to a worker) · send independent pieces together in one message · 1 unit of the task = 1 worker, at most 8 per wave · do not split code and the tests of a single unit · a graph of width 1 → one worker does the whole chain
 - **Send workers in the background and wait for the completion message** · while waiting, continue your own work · never `sleep` then `ls`, and never open the report file in a loop
+- **One report per task, at the end**: a worker or reviewer report that arrives mid-task gets no message to the user; act on it (fix · next wave · review) and stay silent until every piece is done and checked. Speak mid-task only for something the user must do now (an approval · a login · a blocker), in 1–2 lines (owner 2026-12-09: "อยากให้ skill ทำจบในรอบเดียวแล้วสรุปรายงานผลมาเลย")
 - Fresh workers for every task · always a fresh reviewer · add `ขนาด: Nk` (size: N thousand tokens) so it ends within quota
 - **Size the wave to the free quota**: the sum of `ขนาด` × the safety factor (`safety` in `~/.claude/superuser/accounts.json`, 1.2 by default) for the pieces sent together stays under the quota left after workers still running · `budget.mjs start` checks the whole task (`ความเพียงพอ`) and the quota gate checks each piece with the same numbers · when the quota gate rejects a piece, do not resend it unchanged in the same wave: do it yourself, cut it, or send it after a running worker finishes (bench 2026-11-28: 18 rejections in the superuser arm, several resent unchanged and rejected again)
 
@@ -118,7 +119,7 @@ Decide everything by research + vote, money and law included, ask nothing; only 
 
 ## 7 · The closing answer: short, and usable at once by the receiver
 
-**One word** · **3 lines** · **closing report** (at most half a page) · headings **ผล** (result) · **ที่ทำ** (done) · **ต่อไป** (next) · **ต่อไป** always holds what is not yet checked and 1 thing the user must do · medium tasks and up add 1 line under **ผล** comparing expected with actual · every claim carries a label `ตรวจจริง` (verified) · `จากแหล่ง` (from source) · `อนุมาน` (inferred) · `ยังไม่ได้ตรวจ` (not yet checked) · full form in [`final-answer`](references/final-answer.md)
+**One word** · **3 lines** · **closing report** (at most 12 lines, a table counts as 1 line; however long the task ran, one report) · headings **ผล** (result) · **ที่ทำ** (done) · **ต่อไป** (next) · **ต่อไป** always holds what is not yet checked and 1 thing the user must do · medium tasks and up add 1 line under **ผล** comparing expected with actual · every claim carries a label `ตรวจจริง` (verified) · `จากแหล่ง` (from source) · `อนุมาน` (inferred) · `ยังไม่ได้ตรวจ` (not yet checked) · full form in [`final-answer`](references/final-answer.md)
 
 ---
 
@@ -1177,6 +1178,7 @@ For a whole-codebase audit or a handover, use `security-audit`. For an in-depth 
 | A mobile app or an app with no server | [`references/mobile.md`](references/mobile.md) and [`references/android.md`](references/android.md) |
 | A web app or API that must pass OWASP Top 10 | [`references/owasp-top10.md`](references/owasp-top10.md) |
 | Adding a dependency, "can we use this library commercially?", licence list or SBOM for a customer | [`references/license-check.md`](references/license-check.md) |
+| An LLM app, chatbot, agent, agent memory or MCP server to ship, "OWASP for AI", ASI01–ASI10 | [`references/owasp-agentic.md`](references/owasp-agentic.md) |
 
 ## Steps
 
@@ -1388,6 +1390,53 @@ Open this file when the work is a mobile app or an on-device tool · the 10 rule
 | M3 | **Set data backup explicitly** (`allowBackup` · `dataExtractionRules`) | Leave the default and personal data ends up in a cloud backup → choose what may be backed up |
 | M4 | **Send files out through the system share sheet / `FileProvider`** | Write a file where every app can read it and pass the path → share through a temporary URI that grants access only to the receiving app |
 | M5 | **The app signing key is not in the app or the repo** | `key.properties` · `*.jks` in git → gitignore them + keep them in the CI secret store and back them up (`cicd-and-release`) |
+
+
+## reference: owasp-agentic.md
+
+# OWASP Agentic Top 10 (ASI01–ASI10) and LLM Top 10 2025 — checks in agent code
+
+Use when: the code calls an LLM, runs an agent that calls tools, keeps memory across sessions, talks to other agents, or is or uses an MCP server · a customer or contract names OWASP for an AI product · before shipping an agent or chatbot.
+
+This is the gate list: each item says what to look for in code and what counts as passed. For hunting and proving a finding across the codebase, use `security-audit` [`classes-ai-mcp.md`](../../security-audit/references/classes-ai-mcp.md). For design (how to build the agent), use `ai-engineering`. Rule from that file applies here too: a system prompt that says "do not do X" is not a control; only code, permissions and separation count.
+
+Sources and status: OWASP Top 10 for Agentic Applications 2026, released 9 December 2025 ([OWASP GenAI, Agentic Top 10](https://genai.owasp.org/top-10-for-agentic-applications-2026/) · page modified 2026-11-16 · ตรวจ 2026-12-09 · ใช้แล้ว as a published standard, not a law) · OWASP Top 10 for LLM Applications 2025 ([OWASP GenAI, LLM Top 10](https://genai.owasp.org/llm-top-10/) · ตรวจ 2026-12-09 · ใช้แล้ว). Names below are the official item names; the checks are ours.
+
+## 1 · Agentic Top 10 (ASI) — what to check in code
+
+| ID · name | Look for in code | Passed when | Also see |
+|---|---|---|---|
+| ASI01 Agent Goal Hijack | Untrusted text (web pages, email, files, tool results, user uploads) concatenated into the instruction part of the prompt; the agent can change its own goal or plan from that text | Untrusted content is passed as marked data, separate from instructions; actions with effect are checked by code against the original task, not by the model | LLM01 |
+| ASI02 Tool Misuse and Exploitation | Tools with broad verbs (`run_shell`, `http_request`, `sql`) and free-form arguments; no argument validation; no per-tool rate or cost limit | Each tool does one narrow job, validates arguments against a schema and an allow-list, and has a limit; destructive tools need human approval | LLM06 |
+| ASI03 Identity and Privilege Abuse | The agent runs with a service account or the owner's token for every user; tokens with more scope than the task; credentials in the prompt or memory | Tools act with the requesting user's identity or a scoped short-lived token; authorization is checked server-side on every call | LLM06 · `principle-secure-by-default.md` |
+| ASI04 Agentic Supply Chain Vulnerabilities | MCP servers, plugins, skills, prompts or models loaded by URL or name without pinning; tool descriptions trusted as instructions | Versions pinned and reviewed; new servers or tools need approval; tool descriptions treated as untrusted | LLM03 · [`license-check.md`](license-check.md) · `security-scan.md` |
+| ASI05 Unexpected Code Execution (RCE) | `eval`/`exec`, a shell, or a code interpreter fed by model output; generated code run on the host | Generated code runs only in a sandbox with no secrets, no network by default, CPU and time limits | LLM05 |
+| ASI06 Memory & Context Poisoning | Long-term memory, RAG stores or "lessons" written from untrusted content and later loaded as instructions; no record of where a memory came from | Every memory write records source, time and run; untrusted-source memories are quarantined or need approval before they can steer behaviour; memory is read as data | LLM04 · LLM08 |
+| ASI07 Insecure Inter-Agent Communication | Agents pass free text to each other with no sender identity; a sub-agent's result is executed as an instruction by the lead; plain HTTP between agents | Messages are authenticated and typed (schema); results from other agents are data; the lead re-checks actions with effect | — |
+| ASI08 Cascading Failures | One agent's error or bad output fans out to many tools or agents; retries with no ceiling; no circuit breaker | Per-run limits on steps, tool calls, spend and fan-out; a failure stops the chain and is reported, not retried forever | LLM10 · `errors-and-logs` |
+| ASI09 Human-Agent Trust Exploitation | The agent's message to a human can ask for approval of something other than what will run; approvals by "the owner said yes" text in content | The approval screen shows the exact action and arguments from code, not the model's summary; approval comes only from the real user channel | LLM09 |
+| ASI10 Rogue Agents | An agent can create agents, change its own config, prompts or permissions, or keep running after the task; no kill switch; no logs of what it did | Agents cannot widen their own rights; every action is logged with run ID; a stop switch works and is tested | LLM06 |
+
+## 2 · LLM Top 10 2025 — what to check in code
+
+| ID · name | Look for in code | Passed when |
+|---|---|---|
+| LLM01 Prompt Injection | Same as ASI01, including indirect injection through retrieved documents | As ASI01 |
+| LLM02 Sensitive Information Disclosure | Secrets, other users' data or personal data in prompts, logs or responses; one shared context across tenants | Context built per user and tenant; logs masked (`errors-and-logs`); personal data minimised (`pdpa-compliance`) |
+| LLM03 Supply Chain | Unpinned models, datasets, adapters, SDKs | Pinned and scanned like any dependency |
+| LLM04 Data and Model Poisoning | Fine-tune or RAG data from unreviewed sources | Source recorded and reviewed before training or indexing |
+| LLM05 Improper Output Handling | Model output used as HTML, SQL, a shell command, a file path or a URL without encoding or validation | Output treated as untrusted input: encoded, parameterised, validated |
+| LLM06 Excessive Agency | More tools, more permission or more autonomy than the task needs | Least tools, least privilege, human approval for effects |
+| LLM07 System Prompt Leakage | Secrets, keys or access rules kept in the system prompt | Nothing in the system prompt that would hurt if published; rules enforced in code |
+| LLM08 Vector and Embedding Weaknesses | One vector index for all tenants; no access filter at query time | Index or filter per tenant and permission, applied in the query |
+| LLM09 Misinformation | Answers shown as fact with no source in a domain where errors cost money or health | Sources shown; low-confidence answers say so; human review where it matters |
+| LLM10 Unbounded Consumption | No limit on tokens, calls, or cost per user or per run | Per-user and per-run budgets, rate limits and timeouts, with an alert |
+
+## 3 · How to use it at the gate
+1. Mark which rows apply: no memory → ASI06 is "not applicable" with a reason; no inter-agent traffic → ASI07 likewise.
+2. For each applicable row, point to the file and line that passes it, or record a finding in the gate report table from `SKILL.md` step 6.
+3. A row with no evidence is `ยังไม่ยืนยัน`, never `ผ่าน`.
+4. When a contract names OWASP for an AI product, attach this table filled in as `qa/security/<year-month-day>-owasp-agentic.md`.
 
 
 ## reference: owasp-cheatsheets.md
@@ -1697,6 +1746,8 @@ Run the `security-engineer` agent on: **the user's request**
 
 - Semgrep ruleset choice by language found: idea from trailofbits/skills `semgrep` (CC-BY-SA), rewritten in our own words.
 - gitleaks `detect`/`protect` deprecated since v8.19.0: github.com/gitleaks/gitleaks/releases/tag/v8.19.0 · checked 22 Oct 2026 (B.E. 2569).
+- OWASP Top 10 for Agentic Applications 2026 (ASI01–ASI10), used in `owasp-agentic.md`: genai.owasp.org/top-10-for-agentic-applications-2026/ (page modified 2026-11-16) · release post genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/ · checked 9 Dec 2026 (B.E. 2569) · status: published standard.
+- OWASP Top 10 for LLM Applications 2025 (LLM01–LLM10), used in `owasp-agentic.md`: genai.owasp.org/llm-top-10/ · checked 9 Dec 2026 (B.E. 2569) · status: published standard.
 
 
 ---

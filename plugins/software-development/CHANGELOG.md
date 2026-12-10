@@ -1,5 +1,18 @@
 # Changelog — software-development
 
+## 4.9.1 — 2026-12-09
+
+- software-law: ปิดป้าย PDPA ม.40 ด้วยตัวบทบน pdpc.or.th (ตรวจ 2026-12-09) · ป.พ.พ. ม.373 ยังรอยืนยันเพราะใบรับรองของ krisdika.go.th ไม่ผ่าน
+- superuser: งานหลายขั้นรายงานครั้งเดียวตอนจบ รายงานของลูกทีมระหว่างทางไม่ต้องส่งข้อความหาผู้ใช้ · รายงานปิดงานไม่เกิน 12 บรรทัด ตารางนับเป็น 1 บรรทัด (sync จาก superuser 4.18.1)
+
+## 4.9.0 — 2026-12-09
+
+- ยืนยันกับหน้าทางการ (ตรวจ 2026-12-09): Digital Omnibus on AI คือ Reg (EU) 2026/1744 (Art. 111(4) และ 113) · CRA Art. 2, 3, 14, 18–21 บน EUR-Lex · X-WP-Nonce · Abilities annotations · MCP Adapter 0.7.2 (แก้วิธีสร้าง server และเงื่อนไข public) · Patchstack · winget · runFullTrust · ป้ายกฎหมายไทย (PDPA ม.40 · ป.พ.พ. ม.373) คงไว้เพราะเว็บราชการเปิดไม่ได้
+- eval `software-law-behaviour` ตัวตรวจ `not-legal-advice` รับคำว่า "ไม่ใช่คำปรึกษากฎหมาย" และ "ให้ทนาย" ด้วย (คำตอบที่ถูกตกเพราะใช้คำต่าง) · `software-law-trigger` เพิ่มตัวตรวจ regex `cites-section-10` · ทดสอบแทน eval 12 เคส (`claude plugin eval` ใช้ไม่ได้ในสภาพแวดล้อมนี้) ผ่านทุกข้อหลังแก้
+- skill ใหม่ `stack-wordpress`: สิทธิ์และ nonce ทุก action · sanitize ขาเข้า escape ขาออก · `$wpdb->prepare` · REST `permission_callback` · Abilities API ของ WordPress 6.9 และ MCP Adapter · i18n · Plugin Check/WPCS · ส่งขึ้น wordpress.org · ตัวอย่าง PHP ผ่าน `php -l` · eval 3 เคส
+- skill ใหม่ `software-law` (ข้อมูลทั่วไป ไม่ใช่คำแนะนำกฎหมาย): สัญญาจ้างพัฒนา · SLA · ข้อจำกัดความรับผิด · NDA · ลิขสิทธิ์โค้ดงานจ้าง · DPA เมื่อเราเป็นผู้ประมวลผล · โอเพนซอร์สใน product ที่ขาย · EU Cyber Resilience Act · EU AI Act · eval 3 เคส
+- cicd-and-release ไฟล์ใหม่ `windows-packaging.md` (MSIX · code signing · SmartScreen · อัปเดตอัตโนมัติ · แอป tray · winget · บันทึกว่าหน้า Microsoft Learn 2 หน้าให้รายชื่อประเทศของ Azure Artifact Signing ไม่ตรงกัน) · security-gate ไฟล์ใหม่ `owasp-agentic.md` (ASI01–ASI10 และ LLM Top 10 2025) · product-planning ไฟล์ใหม่ `client-pipeline.md` (ใบเสนอโครงการและ pipeline ลูกค้า)
+
 ## 4.8.25 — 2026-12-10
 
 - ชื่อไฟล์ที่เคยเขียน `<CODE>` `<code>` `<project-code>` เปลี่ยนเป็น `<Project>` คือชื่อโปรเจกต์ตามตัวพิมพ์ในบรรทัด `ชื่อโปรเจกต์` ของ CONTEXT.md: mockup (ui-craft ทั้ง 3 แพลตฟอร์ม · ux-designer · system-analyst · diagrams) · หน้าเทียบแนว · test case (qa-docs) · รูปใน FSD · `prefix` ของ Mermaid engine (ผู้ใช้ขอ 2026-12-10 เพราะ agent เคยตั้ง `CAPIT-mockup.html` ทั้งที่ชื่อโปรเจกต์คือ Capit)
@@ -21,7 +34,6 @@
 - cicd-and-release: สคริปต์ `scripts/new-code-signing-cert.ps1` สร้างใบรับรองให้ชื่อที่มีจุลภาคอย่าง `Co., Ltd.` ถูกต้อง แล้วเอากุญแจออกจาก store ให้เหลือแค่ `.pfx` · `scripts/sign-windows.ps1` เซ็น exe dll msi ps1 (msix ผ่าน signtool) ใส่ timestamp แล้วพิมพ์ชื่อผู้เซ็นให้ตรวจ
 - ทดสอบจริง 2026-12-09 บน Windows 11 กับ Windows PowerShell 5.1 ผ่าน 9/9: ชื่อผู้เซ็นมีจุลภาคครบ · มี timestamp · exe ที่เซ็นแล้วยังรันได้ · ไม่มีใบรับรองหรือกุญแจค้างใน store ไหนเลย (รอบแรกเจอสำเนาค้างใน `CurrentUser\CA` จึงให้สคริปต์ลบทุก store) · ยังไม่ได้ทดสอบ msi และ msix
 - cicd-and-release: description เพิ่ม "Windows code signing" · ข้อตรวจก่อนเสร็จเพิ่ม 1 ข้อ · eval ใหม่ `cicd-and-release-windows-signing-behaviour` (ยังไม่ได้รัน)
-
 ## 4.8.21 — 2026-12-08
 
 - ui-craft `web-looks.md`: ตารางระดับ clean → แนวหน้าเว็บที่เข้ากัน (ระดับ 1 ใช้ quiet utility · soft SaaS ลดเงา · bento) และแนว (c) ในงานระดับ 1 กล้าที่โครง ไม่ใช่ที่ของตกแต่ง

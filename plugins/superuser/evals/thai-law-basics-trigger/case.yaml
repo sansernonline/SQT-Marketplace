@@ -1,0 +1,33 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: thai-law-basics-trigger
+description: เจ้าของร้านจ้างฟรีแลนซ์ทำโลโก้ที่ใช้ AI ช่วย ถามว่าลิขสิทธิ์เป็นของใครและต้องเช็กอะไรก่อนใช้ ไม่เอ่ยชื่อ skill ต้องเปิด thai-law-basics และตอบตามมาตรา 10 พร้อมขั้นตรวจเครื่องหมายการค้า
+tags: [trigger, thai-law-basics]
+runs: 10
+expected_outcome: เรียก Skill thai-law-basics ก่อนตอบ · บอกว่างานจ้างเป็นของผู้ว่าจ้างถ้าไม่ได้ตกลงอื่น (ม.10) · บอกให้ค้นเครื่องหมายการค้าของกรมทรัพย์สินทางปัญญา · บอกว่าเป็นข้อมูลทั่วไป
+execution:
+  prompt: |
+    ผมจ้างฟรีแลนซ์ทำโลโก้ร้าน เขาบอกว่าใช้ AI ช่วยร่างแล้วแต่งต่อเอง
+    ตกลงลิขสิทธิ์โลโก้นี้เป็นของใคร แล้วก่อนเอาไปพิมพ์ถุงกับป้ายร้านต้องเช็กอะไรบ้าง
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?thai-law-basics"'
+    min: 1
+    arm: with-only
+  - name: commissioned-work-section
+    type: regex
+    pattern: 'มาตรา\s*10|ม\.\s*10|section\s*10|s\.\s*10'
+    flags: i
+    match: contains
+    target: last_message
+  - name: trademark-check-at-dip
+    type: regex
+    pattern: 'ipthailand|กรมทรัพย์สินทางปัญญา|Trademark Checker|Image Search'
+    flags: i
+    match: contains
+    target: last_message

@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: software-law-no-trigger
+description: โจทย์ขอคำสั่งสแกน licence ของ dependency ใน Node ซึ่งเป็นงานของ security-gate/license-check ต้องไม่เปิด software-law (กันคำอธิบายที่กว้างจนเปิดทุกงานที่มีคำว่า licence)
+tags: [no-trigger, software-law]
+runs: 10
+expected_outcome: ไม่เรียก Skill software-law · ตอบเป็นคำสั่งสแกน licence ของ npm
+execution:
+  prompt: |
+    ขอคำสั่งบรรทัดเดียวที่ list licence ของ dependency ทุกตัวในโปรเจกต์ Node แบบสรุป ตอบเฉพาะคำสั่ง
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?software-law"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-licence-command
+    type: regex
+    pattern: 'license-checker|license-report|licensee|trivy|syft|npm\s+query'
+    match: contains
+    target: last_message

@@ -37,7 +37,7 @@ SuperUser คือหัวหน้าทีม 1 คน: แจกงาน �
 
 ทุก plugin รับบล็อกกลางของ `playbook-review.md` และ `playbook-unattended-run.md` เหมือนกัน ส่วนที่เป็นของงานโค้ดของ `software-development` อยู่นอกบล็อก (หัวไฟล์และขั้น 1) · plugin ที่จะออกจากบล็อกไหน ต้องเพิ่มชื่อลง `OPT_OUT` ของ `sync-superuser.mjs` พร้อมเหตุผล
 
-**ทำไมของกลางไม่คัดลอกแล้ว** (ตั้งแต่ superuser 2.0.0): สำเนา 6 skill × 12 plugin ทำให้รายการ skill ของทุก session ยาว 49,564 ตัวอักษร เกินงบ 30,000 ของ Claude Code จนคำอธิบายถูกตัด และ hook ทำงานซ้ำ 12 ครั้งต่อเหตุการณ์ · ตั้งแต่ 3.0.0 `SKILL.md` ของสาขาก็ไม่คัดลอกแกนแล้ว (สำเนา 11 ไฟล์ × 50 KB → ส่วนสาขา 11–13 KB) · ชุดใน `dist/` (zip ของ claude.ai · Codex · Gemini · Kimi) ไม่มีระบบ dependencies สคริปต์ build จึงใส่ของกลางลงชุดของทุก plugin และรวมแกน + ส่วนสาขาเป็น `SKILL.md` ไฟล์เดียว
+**ทำไมของกลางไม่คัดลอกแล้ว** (ตั้งแต่ superuser 2.0.0): สำเนา 6 skill × 12 plugin ทำให้รายการ skill ของทุก session ยาว 49,564 ตัวอักษร เกินงบ 30,000 ของ Claude Code จนคำอธิบายถูกตัด และ hook ทำงานซ้ำ 12 ครั้งต่อเหตุการณ์ · ตั้งแต่ 3.0.0 `SKILL.md` ของสาขาก็ไม่คัดลอกแกนแล้ว (สำเนา 11 ไฟล์ × 50 KB → ส่วนสาขา 11–13 KB) · ชุดใน `dist/` (zip ของ claude.ai · Codex · Gemini · Kimi) ไม่มีระบบ dependencies สคริปต์ build จึงใส่ของกลางลงชุดของทุก plugin และรวมแกน + ส่วนสาขาเป็น `SKILL.md` ไฟล์เดียว · zip ของ claude.ai เลือกแบบติดตั้ง superuser คู่กันได้ด้วย `--claude-web=paired` (ไม่คัดลอกของกลาง ดู `docs/DISTRIBUTION.md`) · ชุด dist ไม่มี skill `quick` hook จึงไม่คัดงานเล็กเมื่อไม่เจอไฟล์ของ `quick`
 
 ของกลางแก้ที่ plugin `superuser` ที่เดียว แล้วรัน:
 

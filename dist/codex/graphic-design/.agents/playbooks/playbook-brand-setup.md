@@ -15,3 +15,5 @@ Main skills: `brand-kit` · `icon-design` · `design-review` · agent `brand-kee
 ## Done when
 
 A kit folder that can be read through in 5 minutes, and 5 templates that pass `design-review`
+
+Every visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report. No medium is exempt.

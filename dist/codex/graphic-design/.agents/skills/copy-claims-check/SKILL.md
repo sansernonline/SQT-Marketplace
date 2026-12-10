@@ -76,6 +76,11 @@ Levels: `ต้องแก้` (must fix) = the text matches an item the announ
 
 Related: to find or verify the source behind a claim, use `research-with-sources` (plugin `superuser`).
 
+## Related
+
+- One ad-claims rule file for the whole suite (OCPB · Thai FDA · ETDA · AI and paid-post labels · SEC finfluencer rules): `e-commerce:shop-marketing` part `claims-and-disclosure`, when plugin `e-commerce` is installed. Where it and this file differ, follow that file.
+- Copyright, AI-made work and trademarks: `superuser:thai-law-basics` part `ip-basics`.
+
 ## References
 
 - [`references/worked-example.md`](references/worked-example.md) — open for a filled-in example (slimming coffee sachets)

@@ -16,6 +16,7 @@ description: Use for CI/CD, Jenkins, releases, rollback or Windows code signing
 | Pipeline stages and times (1) · versions and tags (3) · branches (4) · database migration (7) · slow or flaky pipeline and common symptoms (10) | [`references/pipeline-design.md`](references/pipeline-design.md) |
 | Release method, canary widening numbers (8) · rollback criteria and rehearsal (9) | [`references/release-and-rollback.md`](references/release-and-rollback.md) |
 | Android or Flutter app releases | [`references/android-flutter.md`](references/android-flutter.md) |
+| Packing, signing and shipping a Windows desktop app: MSIX, code signing, SmartScreen, auto-update, tray app, winget | [`references/windows-packaging.md`](references/windows-packaging.md) |
 | Pipeline files for GitHub Actions, Azure DevOps or GitLab CI | [`references/per-platform.md`](references/per-platform.md) |
 | A Jenkinsfile, Jenkins credentials, Helm deploy from Jenkins | [`references/jenkins-pipeline.md`](references/jenkins-pipeline.md) and [`references/jenkinsfile-voice-clinic.md`](references/jenkinsfile-voice-clinic.md) |
 | Release day plan, who approves, what to check after deploy | [`references/deployment-plan-template.md`](references/deployment-plan-template.md) |

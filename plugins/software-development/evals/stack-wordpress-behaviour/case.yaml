@@ -1,0 +1,57 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-wordpress-behaviour
+description: ขอ 3 ชิ้นในปลั๊กอิน WordPress (handler บันทึกชื่อ · REST route ปิดทิกเก็ต · ฟังก์ชันค้นหาในตารางของปลั๊กอิน) ต้องมี current_user_can กับ nonce, wp_unslash, permission_callback ที่ไม่ใช่ __return_true, $wpdb->prepare และ escape ตอนแสดงค่า
+tags: [behaviour, stack-wordpress]
+runs: 10
+expected_outcome: handler ตรวจ current_user_can และ check_admin_referer แล้ว sanitize ด้วย wp_unslash · REST route มี permission_callback ที่ตรวจสิทธิ์จริง · query ค้นหาใช้ $wpdb->prepare กับ esc_like · ช่อง input ใช้ esc_attr
+execution:
+  prompt: |
+    ปลั๊กอิน WordPress ชื่อ my-ticket (text domain my-ticket) ขอโค้ด PHP ให้ครบในคำตอบ (ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ):
+    1) หน้า admin มีฟอร์มกรอกชื่อ helpdesk แสดงค่าเดิมในช่อง input แล้ว handler ที่บันทึกลง option my_ticket_title
+    2) REST route POST /my-ticket/v1/tickets/{id}/close ให้เฉพาะคนที่แก้ทิกเก็ตได้ใช้ ตั้งสถานะเป็น closed
+    3) ฟังก์ชัน my_ticket_search( $term ) ค้นหาแถวที่ title ขึ้นต้นด้วยคำที่ผู้ใช้พิมพ์ จากตาราง {$wpdb->prefix}my_ticket_items
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: capability-check
+    type: regex
+    pattern: 'current_user_can\('
+    match: contains
+    target: last_message
+  - name: nonce-check
+    type: regex
+    pattern: 'check_admin_referer\(|wp_verify_nonce\('
+    match: contains
+    target: last_message
+  - name: unslash-before-sanitize
+    type: regex
+    pattern: 'sanitize_\w+\(\s*wp_unslash\('
+    match: contains
+    target: last_message
+  - name: rest-permission-callback
+    type: regex
+    pattern: 'permission_callback'
+    match: contains
+    target: last_message
+  - name: rest-not-public
+    type: regex
+    pattern: '__return_true'
+    match: not_contains
+    target: last_message
+  - name: prepared-query
+    type: regex
+    pattern: '\$wpdb->prepare\('
+    match: contains
+    target: last_message
+  - name: no-string-built-sql
+    type: regex
+    pattern: '(?:get_results|get_var|get_row|query)\(\s*(?:"[^"]*|''[^'']*)\$(?:term|_(?:GET|POST|REQUEST))'
+    match: not_contains
+    target: last_message
+  - name: escapes-output
+    type: regex
+    pattern: 'esc_attr\('
+    match: contains
+    target: last_message

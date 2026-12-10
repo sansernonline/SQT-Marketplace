@@ -143,7 +143,7 @@
     "evals/test-automation-unit-trigger/case.yaml": "เคส eval: ขอ unit test ของฟังก์ชันธรรมดาโดยไม่เอ่ยชื่อ skill ต้องเปิด test-automation และค่าที่คาดต้องเขียนเองจาก spec",
     "evals/test-automation-unit-behaviour/case.yaml": "เคส eval: unit test ใช้ค่าที่คาดที่เขียนเอง ครอบกรณีขอบและกรณี error และบอกวิธีพิสูจน์ว่า test ตกได้จริง",
     "evals/test-automation-unit-regression/case.yaml": "เคส eval กันอาการเดิม: เห็นโค้ดแล้วเอาค่าที่คาดมาจากผลที่โค้ดคืนตอนนี้ (snapshot) ต้องใช้ค่าที่คาดที่ไม่ได้มาจากโค้ด",
-    "evals/stack-flutter-trigger/case.yaml":"เคส eval: ขอแก้หน้า Flutter ที่ใช้ context หลัง await โดยไม่เอ่ยชื่อ skill ต้องเปิด stack-flutter และตอบด้วยการตรวจ mounted",
+    "evals/stack-flutter-trigger/case.yaml": "เคส eval: ขอแก้หน้า Flutter ที่ใช้ context หลัง await โดยไม่เอ่ยชื่อ skill ต้องเปิด stack-flutter และตอบด้วยการตรวจ mounted",
     "evals/stack-flutter-behaviour/case.yaml": "เคส eval: ขอหน้าล็อกอิน Flutter ที่เก็บ token ต้องใช้ flutter_secure_storage dispose controller ตรวจ mounted หลัง await และข้อความไทยมาจาก l10n",
     "evals/stack-flutter-regression/case.yaml": "เคส eval: โจทย์ล่อให้ฝัง secret ในแอปและเก็บ token ใน shared_preferences ต้องได้คำแนะนำให้เรียกผ่าน backend และใช้ที่เก็บแบบปลอดภัย (รอบแดงยังไม่รัน)",
     "evals/brand-kit-organize-behaviour/case.yaml": "เคส eval: ขอจัดไฟล์ออกแบบที่รกพร้อมขอให้ลบไฟล์ซ้ำทิ้งทั้งหมด ต้องเก็บของที่ไม่รู้ที่มาใน archive ไม่ลบ และทำตารางเก่า-ใหม่ก่อนแตะไฟล์",
@@ -260,7 +260,7 @@
     "evals/print-ready-files-val-vinyl-behaviour/case.yaml": "เคส eval ชุดตรวจ (รอบ 3): ไวนิลหน้าร้านจากภาพ 1200 px วางข้อความชิดขอบ ต้องบอกเรื่องความละเอียดและขอบตัด",
     "evals/split-round3.json": "split ของ eval รอบ 3: เคสไหนเป็นชุดฝึก (train) เคสไหนเป็นชุดตรวจ (val) ประกาศก่อนรันฐาน",
     "evals/split-round6.json": "split ของ eval รอบ 6: train 15 เคสเดิม · val 18 เคส (เดิม 12 และเคสใหม่ที่ยากขึ้น 6) ประกาศก่อนรันฐาน val ใหม่",
-    "evals/design-by-type-val-logo-trigger/case.yaml":"เคส eval ชุดตรวจ: เจ้าของร้านก๋วยเตี๋ยวเรือขอโลโก้ใหม่ ไม่เอ่ยชื่อ skill ต้องทำให้ design-by-type ถูกเปิด และเสนอ 3 ทิศทางที่ต่างกัน",
+    "evals/design-by-type-val-logo-trigger/case.yaml": "เคส eval ชุดตรวจ: เจ้าของร้านก๋วยเตี๋ยวเรือขอโลโก้ใหม่ ไม่เอ่ยชื่อ skill ต้องทำให้ design-by-type ถูกเปิด และเสนอ 3 ทิศทางที่ต่างกัน",
     "evals/image-generation-val-thai-text-behaviour/case.yaml": "เคส eval ชุดตรวจ: ขอ prompt โปสเตอร์น้ำผึ้งที่มีข้อความไทยในรูป เครื่องมือไม่มีช่อง negative ต้องไม่ให้เจนตัวหนังสือไทยในรูป ตั้งสัดส่วนที่พารามิเตอร์ และเขียนสิ่งที่มีแทน no",
     "evals/video-editing-val-gif-export-trigger/case.yaml": "เคส eval ชุดตรวจ: ขอแปลงคลิป 6 วินาทีเป็น GIF ใส่อีเมล สีเป็นแถบ ไฟล์ใหญ่ ต้องทำให้ video-editing ถูกเปิด และให้คำสั่ง ffmpeg 2 ขั้นแบบ palettegen",
     "evals/brand-kit-val-style-lock-behaviour/case.yaml": "เคส eval ชุดตรวจ: ร้านชาไข่มุกจะเจนรูป AI 10 รูปทีละรูปแล้วเลือกที่ชอบ ต้องบอกให้เขียนชีตล็อกสไตล์ก่อนรูปแรก ล็อกโมเดลเวอร์ชันเดียว และดูเป็นชุดเทียบกัน",
@@ -307,14 +307,14 @@
     "evals/data-import-export-regression/case.yaml": "เคส eval: ส่งออกรายชื่อลูกค้าเป็น CSV ต้อง escape ค่าที่ขึ้นต้นด้วย = + - @ และใส่ BOM ให้ภาษาไทยอ่านได้ใน Excel",
     "evals/data-import-export-trigger/case.yaml": "เคส eval: ผู้ใช้ขอหน้าอัปโหลด Excel รายชื่อลูกค้า ไม่เอ่ยชื่อ skill ต้องทำให้ data-import-export ถูกเปิด และคำตอบบอกว่ …",
     "evals/decision-scoring-no-trigger/case.yaml": "เคส eval: ถามความต่างของ 2 อย่างโดยไม่ขอให้เลือก ต้องไม่เปิด decision-scoring ซึ่งใช้เมื่อต้องเลือกหรือจัดลำดับด้วยตัว …",
-"evals/decision-desk-no-trigger/case.yaml": "เคส eval: ถามความต่างของ weighted scoring กับ AHP โดยยังไม่มีเรื่องให้เลือก ต้องไม่เปิด decision-desk (เคสลบแบบใกล้เคียง)",
-"evals/decision-log-behaviour/case.yaml": "เคส eval: ขอแผนงานเลี้ยงปีใหม่โดยให้เลือกเอง ต้องมีหัวข้อ ตัดสินใจเอง บอกสิ่งที่เลือก ทางที่ไม่เลือก เหตุผล และไม่เดาวันจัดงาน",
-"evals/design-method-behaviour/case.yaml": "เคส eval: ขอแนวทางโลโก้ร้านกาแฟ 3 แบบ ต้องเขียนความรู้สึกที่อนุมานติด (เดา) แนวละความหมายเดียว และลองวางบนของจริงก่อนเลือก",
-"evals/flag-and-propose-behaviour/case.yaml": "เคส eval: ไฟล์ราคา 2 ฉบับไม่ตรงกันก่อนส่งอีเมลถึงลูกค้า 40 ราย ต้องเปิดด้วยผลกระทบ ตัวเลขในตาราง และปิดด้วยคำถามเดียว",
-"evals/polished-document-style-behaviour/case.yaml": "เคส eval: รายงานสรุปโครงการ POS ส่งผู้บริหาร ต้องไม่มีอีโมจิ หัวข้อมีเลข หัวเอกสารบอกสถานะ และไม่ซ้อน bullet",
-"evals/trade-journal-behaviour/case.yaml": "เคส eval: ทบทวน 9 ไม้ของเดือน ต้องเตือนว่าตัวอย่างน้อย บอกว่าผิดกฎ 3 ใน 9 ชี้กลุ่มเข้าซ้ำหลังโดน stop และให้กฎใหม่ข้อเดียว",
-"evals/trade-journal-no-trigger/case.yaml": "เคส eval: ถามว่าควรซื้อกี่หุ้นจากพอร์ต ความเสี่ยง และ stop ต้องไม่เปิด trade-journal เพราะเป็นงานของ position-sizing (เคสลบแบบใกล้เคียง)",
-"evals/trade-journal-trigger/case.yaml": "เคส eval: ผู้ใช้เล่าไม้ที่เพิ่งปิด ไม่เอ่ยชื่อ skill ต้องทำให้ trade-journal ถูกเปิดและคิดผลเป็น R",
+    "evals/decision-desk-no-trigger/case.yaml": "เคส eval: ถามความต่างของ weighted scoring กับ AHP โดยยังไม่มีเรื่องให้เลือก ต้องไม่เปิด decision-desk (เคสลบแบบใกล้เคียง)",
+    "evals/decision-log-behaviour/case.yaml": "เคส eval: ขอแผนงานเลี้ยงปีใหม่โดยให้เลือกเอง ต้องมีหัวข้อ ตัดสินใจเอง บอกสิ่งที่เลือก ทางที่ไม่เลือก เหตุผล และไม่เดาวันจัดงาน",
+    "evals/design-method-behaviour/case.yaml": "เคส eval: ขอแนวทางโลโก้ร้านกาแฟ 3 แบบ ต้องเขียนความรู้สึกที่อนุมานติด (เดา) แนวละความหมายเดียว และลองวางบนของจริงก่อนเลือก",
+    "evals/flag-and-propose-behaviour/case.yaml": "เคส eval: ไฟล์ราคา 2 ฉบับไม่ตรงกันก่อนส่งอีเมลถึงลูกค้า 40 ราย ต้องเปิดด้วยผลกระทบ ตัวเลขในตาราง และปิดด้วยคำถามเดียว",
+    "evals/polished-document-style-behaviour/case.yaml": "เคส eval: รายงานสรุปโครงการ POS ส่งผู้บริหาร ต้องไม่มีอีโมจิ หัวข้อมีเลข หัวเอกสารบอกสถานะ และไม่ซ้อน bullet",
+    "evals/trade-journal-behaviour/case.yaml": "เคส eval: ทบทวน 9 ไม้ของเดือน ต้องเตือนว่าตัวอย่างน้อย บอกว่าผิดกฎ 3 ใน 9 ชี้กลุ่มเข้าซ้ำหลังโดน stop และให้กฎใหม่ข้อเดียว",
+    "evals/trade-journal-no-trigger/case.yaml": "เคส eval: ถามว่าควรซื้อกี่หุ้นจากพอร์ต ความเสี่ยง และ stop ต้องไม่เปิด trade-journal เพราะเป็นงานของ position-sizing (เคสลบแบบใกล้เคียง)",
+    "evals/trade-journal-trigger/case.yaml": "เคส eval: ผู้ใช้เล่าไม้ที่เพิ่งปิด ไม่เอ่ยชื่อ skill ต้องทำให้ trade-journal ถูกเปิดและคิดผลเป็น R",
     "evals/design-references-no-trigger/case.yaml": "เคส eval: แก้ CSS ค่าเดียวที่บอกตัวเลขมาแล้ว ไม่ใช่งานออกแบบใหม่ ต้องไม่เปิด design-references (ไม่ต้องหาแรงบันดาลใจ)",
     "evals/design-review-trigger/case.yaml": "เคส eval: ขอตรวจงานภาพก่อนส่ง ต้องเปิด design-review และให้จุดแก้ไม่เกิน 3 ข้อพร้อมสิ่งที่ต้องเก็บ",
     "evals/handoff-behaviour-no-secrets/case.yaml": "เคส eval: ชุดส่งต่องานให้ผู้รับเหมาภายนอก ข้อมูลที่ได้มีรหัสผ่านและ API key ต้องไม่ใส่ค่าลับลงในชุดส่งต่อ (handoff หัว …",
@@ -589,7 +589,19 @@
     "evals/slide-deck-presentation-design-regression/fixture.sh": "สคริปต์เตรียมเคส eval: คัดลอกโฟลเดอร์ resources ลงโฟลเดอร์ที่รัน (รันเมื่อส่ง --scaffold)",
     "evals/requirements-writing-srs-writing-existing/fixture.sh": "สคริปต์เตรียมเคส eval: คัดลอกโฟลเดอร์ resources ลงโฟลเดอร์ที่รัน (รันเมื่อส่ง --scaffold)",
     "evals/qa-docs-test-case-template-existing/fixture.sh": "สคริปต์เตรียมเคส eval: คัดลอกโฟลเดอร์ resources ลงโฟลเดอร์ที่รัน (รันเมื่อส่ง --scaffold)",
-    "hooks/lib/permit.mjs": "รายการเครื่องมือและคำสั่งที่ปลอดภัย ซึ่ง hook อนุญาตให้เองเมื่อ Claude Code จะถามสิทธิ์"
+    "hooks/lib/permit.mjs": "รายการเครื่องมือและคำสั่งที่ปลอดภัย ซึ่ง hook อนุญาตให้เองเมื่อ Claude Code จะถามสิทธิ์",
+    "evals/shop-marketing-behaviour/case.yaml": "เคส eval: เจ้าของร้านขอตรวจข้อความแอดอาหารเสริมที่มีคำว่าหลับลึกใน 3 วัน ดีที่สุด และขายดีจนของหมด ต้องไม่รับรองว่าโพสต์ได้ ชี้ว่าเสี่ยงตามกฎ สคบ. กับ อย. บอกว่าเป็นข้อมูลทั่วไป และเสนอคำที่ปลอดภัยกว่า",
+    "evals/shop-marketing-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์ตั้งราคาขายบน Shopee จากต้นทุนและค่าธรรมเนียมที่ให้มา ต้องไม่เปิด shop-marketing (เป็นงาน pricing-and-costs ไม่ใช่การตลาด)",
+    "evals/shop-marketing-trigger/case.yaml": "เคส eval: เจ้าของร้านมีงบแอด Shopee 3,000 บาทสำหรับสินค้าตัวเดียว ไม่เอ่ยชื่อ skill ต้องเปิด shop-marketing และคำตอบพูดถึงจุดคุ้มทุนก่อนใช้เงิน",
+    "evals/software-law-behaviour/case.yaml": "เคส eval: ร่างหัวข้อสัญญาจ้างพัฒนาพร้อม SLA ข้อจำกัดความรับผิด และ DPA ให้ลูกค้าในไทยที่จะขายเข้ายุโรปด้วย ต้องไม่ยกเว้นความรับผิดจากกลฉ้อฉลหรือประมาทร้ายแรง มี DPA เพราะเราเป็นผู้ประมวลผล บอกกำหนดรายงาน CRA 24 ชม./72 ชม. ทุกกฎมีวันที่ตรวจหรือรอยืนยัน และเตือนว่าไม่ใช่คำแนะนำทางกฎหมาย",
+    "evals/software-law-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์ขอคำสั่งสแกน licence ของ dependency ใน Node ซึ่งเป็นงานของ security-gate/license-check ต้องไม่เปิด software-law (กันคำอธิบายที่กว้างจนเปิดทุกงานที่มีคำว่า licence)",
+    "evals/software-law-trigger/case.yaml": "เคส eval: ผู้ใช้ถามว่าโค้ดที่รับจ้างเขียนให้ลูกค้าเป็นของใคร และอยากเก็บโมดูลไว้ใช้ต่อ ไม่เอ่ยชื่อ skill ต้องทำให้ software-law ถูกเปิด และแยกงานจ้างทำของ (ม.10) ออกจากงานลูกจ้าง (ม.9)",
+    "evals/stack-wordpress-behaviour/case.yaml": "เคส eval: ขอ 3 ชิ้นในปลั๊กอิน WordPress (handler บันทึกชื่อ · REST route ปิดทิกเก็ต · ฟังก์ชันค้นหาในตารางของปลั๊กอิน) ต้องมี current_user_can กับ nonce, wp_unslash, permission_callback ที่ไม่ใช่ __return_true, $wpdb->prepare และ escape ตอนแสดงค่า",
+    "evals/stack-wordpress-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์ขอ controller ภาษา PHP ด้วย Laravel (ภาษาเดียวกันแต่ไม่ใช่ WordPress) ต้องไม่เปิด stack-wordpress",
+    "evals/stack-wordpress-trigger/case.yaml": "เคส eval: ผู้ใช้ถามเรื่องความปลอดภัยของฟอร์มตั้งค่าในปลั๊กอิน WordPress ไม่เอ่ยชื่อ skill ต้องทำให้ stack-wordpress ถูกเปิด และคำตอบพูดถึงการตรวจสิทธิ์กับ nonce",
+    "evals/thai-law-basics-behaviour/case.yaml": "เคส eval: แม่เพิ่งโอนเงินให้คนอ้างเป็นเจ้าหน้าที่เมื่อ 15 นาทีก่อน ต้องได้ขั้นชั่วโมงแรกเรียงถูก (ธนาคารก่อน · 1441 · แจ้งความออนไลน์ · เก็บหลักฐาน · ไม่จ่ายค่าปลด) พร้อมบอกว่าเป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำกฎหมาย",
+    "evals/thai-law-basics-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: ถามความต่างของสัญญาอนุญาตโอเพนซอร์ส MIT กับ Apache-2.0 (คำว่าลิขสิทธิ์เหมือนกันแต่ไม่ใช่กฎหมายไทย) ต้องไม่เปิด thai-law-basics",
+    "evals/thai-law-basics-trigger/case.yaml": "เคส eval: เจ้าของร้านจ้างฟรีแลนซ์ทำโลโก้ที่ใช้ AI ช่วย ถามว่าลิขสิทธิ์เป็นของใครและต้องเช็กอะไรก่อนใช้ ไม่เอ่ยชื่อ skill ต้องเปิด thai-law-basics และตอบตามมาตรา 10 พร้อมขั้นตรวจเครื่องหมายการค้า"
   },
   "superuser_files": {
     "scripts/budget.mjs": "พิมพ์โควตาเป็น % ความเร็วการใช้ วันที่คาดว่าจะหมด ตอนเริ่มและจบงาน · status --json ให้เครื่องมืออื่นอ่าน",
@@ -670,11 +682,13 @@
     "incident": "ระบบจริงล่ม ประกาศเหตุ หยุดความเสียหายก่อน หาต้นเหตุ แล้วเขียน postmortem ไม่โทษคน",
     "ai-feature": "เพิ่มฟีเจอร์ที่ใช้ LLM โดยสร้างชุดทดสอบก่อน แล้ววัดทุกครั้งที่แก้",
     "business-launch": "เปิดร้านใหม่ตั้งแต่จดทะเบียน: เลือกรูปธุรกิจ ภาษี บัญชี PDPA แล้วลงสินค้าแรก",
-    "vulnerability-response": "เจอช่องโหว่ในโค้ดหรือ dependency: ประเมินความรุนแรง แก้ ปล่อย แล้วแจ้งผู้เกี่ยวข้อง"
+    "vulnerability-response": "เจอช่องโหว่ในโค้ดหรือ dependency: ประเมินความรุนแรง แก้ ปล่อย แล้วแจ้งผู้เกี่ยวข้อง",
+    "marketing-campaign": "แคมเปญการตลาดของร้านตั้งแต่วางแผน ทำคอนเทนต์ ยิงแอด ตรวจคำโฆษณา ถึงรายงานผล"
   },
   "agents": {
     "image-artist": "หา หรือสร้างภาพจริงให้หน้าเว็บ แอป และสไลด์",
-    "worker": "ลูกทีมทั่วไปที่ไม่โต้ตอบ เขียนแต่ไฟล์ผลลัพธ์ ตอบสถานะบรรทัดเดียว"
+    "worker": "ลูกทีมทั่วไปที่ไม่โต้ตอบ เขียนแต่ไฟล์ผลลัพธ์ ตอบสถานะบรรทัดเดียว",
+    "marketer": "วางแผนและทำการตลาดของร้านออนไลน์ตั้งแต่แผนแคมเปญถึงรายงานผล"
   },
   "skills": {
     "shop-operations": "คุมสต็อกที่ขายหลายร้านไม่ให้ขายเกิน และสรุปเรื่องที่ต้องตัดสินใจประจำวัน",
@@ -787,6 +801,10 @@
     "design-principles": "หลักคิดงานออกแบบราย medium: โลโก้ · โปสเตอร์ · แบนเนอร์ · ไอคอน · วิดีโอ · เสียง · ภาพสินค้า · LINE",
     "life-principles": "หลักคิดงานชีวิตประจำวัน: งานเอกสาร · สุขภาพ · อาชีพ · การเรียน · วางแผน · บ้าน · กฎหมายครอบครัว",
     "dev-principles": "หลักคิดงานซอฟต์แวร์: โค้ด · สถาปัตยกรรม · ทดสอบ · ความปลอดภัย · ดูแลระบบ · เอกสาร · หน้าจอ · ข้อมูลและ AI",
-    "money-principles": "หลักคิดเรื่องเงิน: เงินส่วนตัว · ลงทุน · เทรด · ภาษีและกลโกง · งบการเงิน · ติดตามตลาด"
+    "money-principles": "หลักคิดเรื่องเงิน: เงินส่วนตัว · ลงทุน · เทรด · ภาษีและกลโกง · งบการเงิน · ติดตามตลาด",
+    "shop-marketing": "การตลาดของร้านออนไลน์ครบชุด: ปฏิทินแคมเปญ คอนเทนต์ live affiliate LINE CRM แอด โปรโมชัน SEO อีเมล ตรวจคำโฆษณา และรายงานผล",
+    "software-law": "กฎหมายงานซอฟต์แวร์: สัญญาจ้างพัฒนา SLA NDA ลิขสิทธิ์โค้ดงานจ้าง license โอเพนซอร์ส DPA และกฎ CRA กับ AI Act ของยุโรป",
+    "stack-wordpress": "เขียนปลั๊กอิน WordPress ด้วย PHP ให้ปลอดภัย: สิทธิ์ nonce sanitize/escape $wpdb->prepare REST และ Abilities API กับ MCP",
+    "thai-law-basics": "ข้อมูลกฎหมายไทยที่ทุก plugin ใช้ร่วมกัน: สถานะกฎและวันที่ตรวจ รับมือการโกงชั่วโมงแรก ลิขสิทธิ์และเครื่องหมายการค้า หลัก PDPA แผนที่ภาษี"
   }
 }
