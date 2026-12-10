@@ -1,5 +1,13 @@
 # CHANGELOG — e-commerce
 
+## 2.7.0 — 2026-12-10
+
+- reference ใหม่ `thai-employment/welfare-fund-employer`: หน้าที่นายจ้างต่อกองทุนสงเคราะห์ลูกจ้าง (ลูกจ้าง 10 คนขึ้นไปและไม่มีกองทุนสำรองเลี้ยงชีพ · ฝ่ายละ 0.25% · เริ่มเก็บ 1 ม.ค. 2570 ยังรอยืนยันกับราชกิจจาฯ)
+- playbook ใหม่ 3 ตัว: `shop-score-recovery` กู้คะแนนร้าน · `account-hold` ร้านถูกระงับหรือเงินถูกพัก · `hire-and-payroll` จ้างคนแรกถึงสลิปเงินเดือนแรก · `monthly-close` เพิ่มเงื่อนไขกองทุนสงเคราะห์ลูกจ้าง
+- `shop-marketing/claims-and-disclosure` มีรายการตรวจ 8 ข้อชุดเดียวกับ `copy-claims-check` ของ graphic-design
+- `plugin.json` เพิ่ม `license` · `homepage` · `repository` และมี `README.md` กับ `LICENSE` ประจำ plugin
+- ตรวจแหล่งทางการ 2026-12-10 · ข้อที่เปิดไม่ได้ยังติดป้ายรอยืนยัน
+
 ## 2.6.0 — 2026-12-10
 
 - playbook ใหม่ `data-breach`: ข้อมูลลูกค้ารั่ว ไล่ตาม `breach-runbook` 72 ชั่วโมง

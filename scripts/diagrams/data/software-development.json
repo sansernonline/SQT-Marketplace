@@ -1,6 +1,6 @@
 {
  "plugin": "software-development",
- "version": "4.9.1",
+ "version": "4.11.0",
  "description": "Simulates a complete software development company — 38 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 95 skills and 29 slash commands for the whole SDLC.",
  "cross": [],
  "skills": [
@@ -41,8 +41,10 @@
   "spec-to-code-loop",
   "stack-dotnet",
   "stack-flutter",
+  "stack-go",
   "stack-mql",
   "stack-python",
+  "stack-rust",
   "stack-sql",
   "stack-typescript",
   "stack-wordpress",
@@ -971,6 +973,198 @@
      "skills": [
       "superuser"
      ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "client-job",
+   "title": "a client job from quote to contract to handover",
+   "when": "\"ลูกค้าขอทำระบบ\" · a lead asks for a system and we must propose, price, sign and deliver · a won deal must become a project · handover and final payment.",
+   "done": "Each deal sits in one stage with a next action and date; for a won deal the signed contract, accepted delivery, handover documents and final invoice (sent by the owner) all match the agreed scope.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Open the deal file and put it in a stage with `client-pipeline` section 1; write the problem, who decides, rough budget and date in one lead note · ใคร: `product-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "product-manager"
+      ],
+      "raw": "`product-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Discovery: if the client will show internal data, draft an NDA first from `software-law` `nda.md`; then write the discovery note (problem, goal, users, current system, constraints, decision date) and get the client to confirm it in writing · ใคร: `business-analyst` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "business-analyst"
+      ],
+      "raw": "`business-analyst` ตัวใหม่"
+     },
+     "skills": [
+      "software-law"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Price per `estimate-and-quote`: breakdown, three-point estimate, buffer, fixed price or time and materials; then the proposal outline of `client-pipeline` section 2, quote attached · ใคร: `project-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "project-manager"
+      ],
+      "raw": "`project-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Draft the contract from `dev-contract-sla.md`: scope and out-of-scope, acceptance test, payment terms, change-request rule, code ownership (`code-ownership.md`), open-source terms of what you ship (`open-source-in-products.md`), and a data processing agreement when you touch personal data (`pdpa-and-dpa.md`) · ใคร: `legal-compliance-officer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "legal-compliance-officer"
+      ],
+      "raw": "`legal-compliance-officer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Negotiation: record each change in the revised quote and contract; every term the client asks to drop gets a one-line risk note for the owner · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Won: after the owner confirms signing, open the project folder and first sprint (`sprint-plan.md`), hold the kick-off, and start `new-project` or `feature` for the work · ใคร: `project-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "project-manager"
+      ],
+      "raw": "`project-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [
+      "new-project",
+      "feature"
+     ],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "During delivery: log every change request, price it by `estimate-and-quote`, get written approval before building it · ใคร: `project-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "project-manager"
+      ],
+      "raw": "`project-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "Handover: acceptance test with the client's sign-off, documents and credentials handed over (`project-docs`), repository and licences per the contract, support or SLA start date, final invoice prepared · ใคร: `technical-writer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "technical-writer"
+      ],
+      "raw": "`technical-writer` ตัวใหม่"
+     },
+     "skills": [
+      "project-docs"
+     ],
+     "commands": [],
+     "playbooks": [
+      "project-docs"
+     ],
+     "approval": false
+    },
+    {
+     "n": 9,
+     "text": "Close: one line why won or lost into the monthly review (`client-pipeline` section 4); delete lost leads' personal data after the set period · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 10,
+     "text": "ตรวจ: a fresh reader checks the contract against the quote (scope, price, dates, ownership agree) and the handover list against the contract · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
      "commands": [],
      "playbooks": [],
      "approval": false

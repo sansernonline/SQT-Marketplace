@@ -1,5 +1,13 @@
 # Changelog — personal-life
 
+## 0.37.0 — 2026-12-10
+
+- reference ใหม่ 3 ไฟล์: `family-legal/gov-services-map` (ThaID · ทางรัฐ · เป๋าตัง) · `family-legal/civil-paperwork` (สมรสเท่าเทียม หนังสือมอบอำนาจและอากร ร้องเรียน 1111 แฟ้มฉุกเฉิน) · `family-care/benefits-navigator` (ประกันสังคม ม.33/39/40 เบี้ยความพิการ)
+- reference ใหม่ 3 ไฟล์ใน `home-upkeep`: `buy-car` · `buy-home` (ค่าโอน 2% จำนอง 1% มาตรการ 0.01% ถึง 30 มิ.ย. 2570) · `dust-heat-quake` · หลักคิดการเดินทางใน `life-principles`
+- playbook ใหม่ 4 ตัว: `travel-prep` · `moving-house` · `buy-home-or-car` · `thesis`
+- `plugin.json` เพิ่ม `license` · `homepage` · `repository` และมี `README.md` กับ `LICENSE` ประจำ plugin
+- ตรวจแหล่งทางการ 2026-12-10 · ข้อที่เปิดไม่ได้ยังติดป้ายรอยืนยัน
+
 ## 0.36.0 — 2026-12-10
 
 - playbook ใหม่ `death-in-family`: สัปดาห์แรกหลังคนในบ้านเสียชีวิต (แจ้งตาย เอกสาร ตารางมรดก เคลม ปิดบัญชี)

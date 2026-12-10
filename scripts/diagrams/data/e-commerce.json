@@ -1,6 +1,6 @@
 {
  "plugin": "e-commerce",
- "version": "2.5.1",
+ "version": "2.7.0",
  "description": "Thai online selling, buying and small-business back office — sell on Shopee, Lazada, TikTok Shop, LINE and Facebook (listings, pricing, stock, chat, live, returns), buy with confidence (total cost, warranty, OCPB 1166 complaints, refunds), and run the company (quotations, contracts, VAT and withholding tax, payroll, social security, year-end filing, labour law, PDPA, LINE OA, PromptPay). General information only, not tax or legal advice.",
  "cross": [],
  "skills": [
@@ -136,6 +136,153 @@
   }
  ],
  "playbooks": [
+  {
+   "name": "account-hold",
+   "title": "shop suspended or payouts held",
+   "when": "the shop is suspended, deactivated or closed · Seller Center says payouts are held or under review · the wallet balance cannot be withdrawn · \"ร้านโดนแบน\" · \"เงินถูกพัก\" · the bank account receiving payouts was frozen.",
+   "done": "The case log has the quoted notice, the cause and the fix, the cash plan shows the short week, and the appeal pack waits for the owner before the platform's deadline.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Write down the notice word for word with its date: which platform, suspended or payout hold or both, the reason given, the deadline, the amount held; the owner screenshots it if the agent has no login · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Stop the damage the same day: pause ads and campaigns on that platform, move stock to the other channels per `multi-shop-stock`, keep shipping every order already paid unless the platform says otherwise · ใคร: `shop-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "shop-manager"
+      ],
+      "raw": "`shop-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Find the cause from the notice and the shop's history: score tier (`account-health`), IP or counterfeit report (`brand-protection`), identity or bank verification, unusual order pattern; a bank account frozen by the bank or police is a separate case → the owner calls the bank, and police or court papers go to a lawyer · ใคร: `shop-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "shop-manager"
+      ],
+      "raw": "`shop-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Build the cash plan: money held, payouts expected from other channels, bills and payroll due in the next 4–8 weeks, per `shop-books`; flag the week cash runs short · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [
+      "shop-books"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Build the pack the platform asks for (ID or company papers, supplier invoices, courier proof, the fix already made) and draft a short appeal: what happened, proof, what changed; it goes to \"รออนุมัติ\" (awaiting approval), and the owner submits through the platform's own form, never through a link sent by chat or email · ใคร: `shop-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "shop-manager"
+      ],
+      "raw": "`shop-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Draft a buyer message for open orders and returns, so no buyer waits without an answer while the shop is down · ใคร: `customer-chat` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "customer-chat"
+      ],
+      "raw": "`customer-chat` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "ตรวจ — the notice is quoted with its date, every platform rule used names its page and date or stays (รอยืนยัน), no fake documents and no new shop opened to get around the hold, the cash plan adds up, appeal and buyer message are under รออนุมัติ · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "Report: cause, what was paused, cash gap and date, what the owner must submit and by when, the date to read the case status again · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
   {
    "name": "business-doc",
    "title": "Thai business documents",
@@ -855,6 +1002,155 @@
    "shared": false
   },
   {
+   "name": "hire-and-payroll",
+   "title": "first hire through the first payslip",
+   "when": "the shop hires its first or next employee (packer, admin, live host) · \"จ้างคนเพิ่ม\" · setting up payroll for a new hire · the head-count is about to reach 10.",
+   "done": "The offer waits for the owner's approval, every registration has a due date, and the first payroll table recalculates by hand to the same net pay.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Write the role, hours, pay and start date from the owner's facts, plus the head-count after this hire and whether the company has a provident fund; unknown → `(รอยืนยัน)` · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Check this year's minimum wage for the shop's province, the social security wage base and the welfare fund status on official pages, with the date read · ใคร: `tax-helper` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "tax-helper"
+      ],
+      "raw": "`tax-helper` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Draft the job ad and the interview questions per `hiring-th` and `interview-reference-check-pdpa` (no questions on age, religion, pregnancy or marital status unless the law allows) · ใคร: `thai-doc-writer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "thai-doc-writer"
+      ],
+      "raw": "`thai-doc-writer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Draft the offer letter and first-week plan per `offer-letter-first-week`; it goes to \"รออนุมัติ\" (awaiting approval) before the candidate sees it · ใคร: `thai-doc-writer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "thai-doc-writer"
+      ],
+      "raw": "`thai-doc-writer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "List the registrations with due dates: social security for the new employee, the employer's own registration if this is the first hire, withholding tax, and the Employee Welfare Fund if the company has 10+ employees and no provident fund from January 2027 · ใคร: `tax-helper` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "tax-helper"
+      ],
+      "raw": "`tax-helper` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Build the first payroll table with `scripts/payroll.mjs`: gross, social security, welfare fund saving if it applies, withholding tax, net; the employer's match shown as a cost · ใคร: `tax-helper` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "tax-helper"
+      ],
+      "raw": "`tax-helper` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "ตรวจ — pay is at or above the minimum wage, every rate carries its source and date or stays (รอยืนยัน), the welfare fund line appears only when the condition holds, one employee recalculated by hand, no ID card or bank numbers in the files · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "Report: documents ready for the owner, registrations and their due dates, first payday totals, and what moves to `monthly-close` · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [
+      "monthly-close"
+     ],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
    "name": "learn-from-session",
    "title": "make the team better every round",
    "when": "the user says \"รวมบทเรียน\" (merge the lessons) or \"reflect\", and only then. If the user corrects the team on the same issue for the second time, or `.claude/superuser/learn/` has more than 5 notes waiting, tell the user in the report that they should say \"รวมบทเรียน\", but do not start it yourself.",
@@ -1389,7 +1685,7 @@
     },
     {
      "n": 4,
-     "text": "Make the list of forms due this month with their due dates, following `thai-tax` and `thai-employment` · ใคร: `tax-helper` ตัวใหม่",
+     "text": "Make the list of forms due this month with their due dates, following `thai-tax` and `thai-employment` (from January 2027, if the company has 10+ employees and no provident fund, add the Employee Welfare Fund per [`welfare-fund-employer.md`](../skills/thai-employment/references/welfare-fund-employer.md)) · ใคร: `tax-helper` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1898,6 +2194,157 @@
      "skills": [
       "superuser"
      ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "shop-score-recovery",
+   "title": "win back a falling shop score",
+   "when": "Shopee penalty points keep rising · TikTok Shop AHR or Store Rating dropped · Lazada Account Health warns · \"campaigns are locked\" · the same violation came back this quarter.",
+   "done": "Each violation in the log has a cause, a fix and a date, appeals with proof wait under รออนุมัติ, and the 4-week score check is on the shop calendar.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Read today's score page in each Seller Center and write the date, score or points, each violation, its deadline and what is locked (campaigns, listings, live reach); the owner exports or screenshots if the agent has no login · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Sort each violation into operations, listing, IP notice or chat and after-sales, per `account-health` \"Steps when points or a notice arrive\", and name one cause per violation from the shop's own orders and chats · ใคร: `shop-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "shop-manager"
+      ],
+      "raw": "`shop-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Fix operations first: stock buffer and oversell flag per `multi-shop-stock`, ship-by list in the daily briefing, no cancelling for no stock · ใคร: `shop-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "shop-manager"
+      ],
+      "raw": "`shop-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Fix listings: run each flagged listing through `sales-copy` restricted-products check, then fix or delete; IP notices follow `brand-protection` the same day · ใคร: `shop-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "shop-manager"
+      ],
+      "raw": "`shop-manager` ตัวใหม่"
+     },
+     "skills": [
+      "sales-copy"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Fix chat and after-sales: name who answers during and after lives, clear open return requests before the platform clock runs out, reply to low reviews per `customer-care` · ใคร: `customer-chat` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "customer-chat"
+      ],
+      "raw": "`customer-chat` ตัวใหม่"
+     },
+     "skills": [
+      "customer-care"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Draft an appeal only where the shop holds proof (courier scan, buyer chat, supplier invoice), inside the platform's dispute limits in `account-health`; every appeal goes to \"รออนุมัติ\" (awaiting approval) · ใคร: `shop-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "shop-manager"
+      ],
+      "raw": "`shop-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "ตรวจ — every number has the date it was read, every violation has a cause and a fix (not only an appeal), no appeal was sent by the agent, tiers quoted match the Thai Seller Center page and not a foreign one, (รอยืนยัน) values still marked · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "Report: score before, fixes made, appeals waiting for the owner, and a weekly re-read of the score for 4 weeks; the same cause twice in a quarter goes back to step 2 · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
      "commands": [],
      "playbooks": [],
      "approval": false

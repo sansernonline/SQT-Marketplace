@@ -94,6 +94,7 @@ Opening the whole thing to "see what is in it" when the table of contents or `he
 ## References
 - [`references/settings.md`](references/settings.md) — open when setting rules for a team or project
 - [`references/windows-shell.md`](references/windows-shell.md) — open when working in Git Bash or PowerShell on Windows
+- [`references/subagent-route-table.md`](references/subagent-route-table.md) — open when changing `hooks/core-rules.md` (size of the table every subagent gets, and its cap)
 - [`references/sources.md`](references/sources.md) — sources and licences
 
 ## Squeeze logs
@@ -125,6 +126,36 @@ Moved from `SKILL.md` item 7. Open it when you are about to advise the user on s
 
 - Compact yourself at about 70% (section 7): idea from strategic-compact in everything-claude-code (MIT). 70% is a default, not measured.
 - Seams between phases (section 7.1): mattpocock-skills (MIT) · PHASE-BOUNDARIES · seen 2026-11-10. The 150k token line is a default, not measured.
+
+
+## reference: subagent-route-table.md
+
+# Routing table the hook sends to every subagent
+
+Part of skill `context-budget`. Open when you change `hooks/core-rules.md` or wonder what a subagent sees at start.
+
+## What is sent
+
+On `SubagentStart` the hook (`superuser-hook.mjs` → `coreRules({ routeOnly: true })`) sends only the section `## Open skills before you start` of `hooks/core-rules.md`: the "task → skill" table. It sends nothing when the user's `~/.claude/CLAUDE.md` already carries the core-rules mark.
+
+## Measured 2026-12-10 (hook of this repo, text as sent, `configDir` empty)
+
+| Measure | Value |
+|---|---|
+| Characters | 2,610 |
+| Bytes (UTF-8) | 2,780 |
+| Words (split on spaces) | 395 |
+| Lines | 20 |
+| Thai characters | 56 |
+| Approx tokens | about 700 (about 4 characters per token for English, about 1 per Thai character; no tokenizer was run, so treat as ±20%) |
+
+For comparison the full core rules the lead gets are 9,499 characters (hard cap `CONTEXT_MAX` 9,500).
+
+## Cap
+
+The table may grow to **3,000 characters (about 800 tokens)**. A self-test case in `superuser-hook.mjs` (`กฎประจำตัว: ตาราง subagent ไม่เกินเพดาน`) fails above that. Why: every subagent pays this cost once at start, and a parallel team of 10 pays it 10 times. Over the cap → shorten rows or move detail into the skill, then re-measure; raise the cap only with a new measurement and date here.
+
+Re-measure: `node plugins/superuser/hooks/superuser-hook.mjs --self-test` prints the case; for the numbers, import `coreRules` and print `.length` of the `routeOnly` result.
 
 
 ## reference: windows-shell.md
@@ -304,6 +335,116 @@ For the full xUnit setup and a `WebApplicationFactory` example, see [`test-autom
 ## References
 
 - [`references/patterns.md`](references/patterns.md) — open when writing a `Result<T>` or a validated value type (Thai national ID example, not compiled)
+- [`references/desktop-wpf-winui.md`](references/desktop-wpf-winui.md) — open for a WPF or WinUI 3 app: MVVM, dispatcher and threading, hand-off to packaging
+- [`references/framework-to-modern-dotnet.md`](references/framework-to-modern-dotnet.md) — open when a repo is on .NET Framework 4.x and the owner asks about support status or moving to modern .NET
+
+
+## reference: desktop-wpf-winui.md
+
+# WPF and WinUI 3 app code · stack-dotnet
+
+Open when writing or fixing code in a Windows Presentation Foundation (WPF) or WinUI 3 app. Screen look and layout: `ui-craft/parts/windows-app-design/`. Packaging, signing, updates: [`cicd-and-release/references/windows-packaging.md`](../../cicd-and-release/references/windows-packaging.md). Not built or run on Windows when written (2026-12-10): say "not built" in your report for anything you did not run. WinForms is out of scope here.
+
+## Pick one: read the project file first
+
+| Look for | Means | Rule |
+|---|---|---|
+| `<UseWPF>true</UseWPF>` · `net8.0-windows` or newer | WPF on modern .NET | Keep it. Do not move to WinUI 3 on your own: that is a rewrite of every view |
+| `<TargetFramework>net48</TargetFramework>` · `App.config` | WPF on .NET Framework | Maintained as is; a move is its own task: [`framework-to-modern-dotnet.md`](framework-to-modern-dotnet.md) |
+| `<UseWinUI>true</UseWinUI>` · `Microsoft.WindowsAppSDK` package | WinUI 3 (Windows App SDK) | Packaged (MSIX) or unpackaged; the choice changes APIs such as notifications and file access |
+| New app, no constraint | Ask which one the owner needs; default WPF for line-of-business, WinUI 3 for a modern-look app | Write the choice and the reason in the plan (`architecture` ADR if it is a team call) |
+
+## MVVM (Model-View-ViewModel)
+
+- View (XAML) binds to a ViewModel; the ViewModel knows nothing about controls, windows or dialogs. Code-behind holds only view work (focus, animation).
+- Use `CommunityToolkit.Mvvm` unless the repo has another: `[ObservableProperty]` for properties, `[RelayCommand]` for commands (async methods become `AsyncRelayCommand` and disable the button while running).
+- Open a dialog or navigate through an interface (`IDialogService`, `INavigationService`) registered in DI, so a ViewModel can be unit tested without a window.
+- Compiled bindings `{x:Bind}` (WinUI 3) are checked at build time and are one-time by default: add `Mode=OneWay` or `TwoWay` when the value changes. WPF `{Binding}` fails silently: watch the Output window for `BindingExpression path error`.
+- Lists shown in the UI use `ObservableCollection<T>`; replacing the whole list needs a property-changed notification.
+
+## Threading and the dispatcher
+
+| Rule | Why |
+|---|---|
+| Controls and bound collections are touched only on the UI thread | Other threads throw `InvalidOperationException` (WPF) or a `COMException` (WinUI 3) |
+| `await` on the UI thread comes back to the UI thread; keep the default context there | `ConfigureAwait(false)` inside a ViewModel moves the next line off the UI thread |
+| Work that takes more than about 50 ms goes through `await Task.Run(...)` with a `CancellationToken` | A frozen window is the most reported desktop bug |
+| From a background thread: WPF `Application.Current.Dispatcher.InvokeAsync(...)` · WinUI 3 `DispatcherQueue.TryEnqueue(...)` (take the queue from the window or page, not from `Window.Current`, which does not exist in WinUI 3) | The two frameworks use different types |
+| Never `.Result` or `.Wait()` on the UI thread | Deadlock; same trap as section 4 of `SKILL.md` |
+| `async void` only for event handlers | A command should be `async Task` through `[RelayCommand]` |
+
+Progress and results from a background job: `IProgress<T>` created on the UI thread posts back by itself.
+
+## Lifecycle and leaks
+
+- Use the generic host (`Host.CreateApplicationBuilder`) for DI, options and logging; register windows and ViewModels there. Dispose subscriptions when a view closes.
+- A long-lived object holding an event handler to a short-lived view keeps the view in memory: unsubscribe, or use `WeakReferenceMessenger` from the toolkit.
+- Settings and files go in `%LocalAppData%\<AppName>`, never beside the exe (a packaged app's install folder is read-only).
+
+## Tests
+
+- ViewModels and services: plain xUnit, no UI. Fake the dispatcher behind an interface if the ViewModel needs it.
+- Screens: UI Automation (`AutomationId` on controls) with FlaUI or WinAppDriver; the same ids serve accessibility, see `ui-craft`.
+
+## Before sending
+
+- [ ] No `.Result`, `.Wait()`, or UI access from `Task.Run` (grep `Task.Run` blocks for control names)
+- [ ] The window stays responsive during the longest action, cancel works
+- [ ] ViewModel has a test that needs no window
+- [ ] Not built on Windows here? The report says so
+
+
+## reference: framework-to-modern-dotnet.md
+
+# Moving off .NET Framework 4.8 · stack-dotnet
+
+Open when a repo targets `net48` (or any `v4.x`) and the owner asks to modernise it, or asks "is it still supported". Do not start a move uninvited: it is its own task (see `SKILL.md` section 1). For the general pattern see [`architecture/references/advanced-patterns.md`](../../architecture/references/advanced-patterns.md) Pattern 8; for code with no spec see `legacy-spec-recovery`.
+
+## Support status (checked 2026-12-10)
+
+- .NET Framework 4.8 and 4.8.1 have no end date of their own. Each is a Windows component and follows the lifecycle of the Windows version it runs on. Source: https://learn.microsoft.com/en-us/lifecycle/faq/dotnet-framework and https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-framework (both opened 2026-12-10; the product page lists no end date for 4.8 or 4.8.1).
+- So the real deadline is the Windows Server or client version under the app: look it up at https://aka.ms/lifecycle/search. For a given server, write `(รอยืนยัน · ภายนอก: end-of-support date of <Windows version>)` until you have opened it.
+- .NET Framework gets security and reliability fixes only: no new language or runtime features, and new libraries drop it. That is the reason to move, not a support deadline.
+- Older 4.x: 4.6.2 ends 2027-01-13 (product page above); 4.5.2 to 4.6.1 ended 2022-04-26. A repo on those must reach 4.8 first, an in-place update.
+- Re-open both pages before quoting these lines to anyone.
+
+## Is it worth moving? Decide with the owner's facts
+
+| Condition | Lean |
+|---|---|
+| App is stable, rarely changed, runs on a supported Windows | Stay on 4.8; move only the parts you change |
+| You need a library that dropped .NET Framework, containers, Linux hosting, or faster builds | Move |
+| Depends on Web Forms, WCF server, `System.Web` heavily, or Windows-only COM | Move in slices; some parts need a rewrite (see traps) |
+| The Windows version under it nears end of support | Move, or upgrade the OS and stay |
+
+## Steps
+
+1. **Inventory.** List projects, target versions, NuGet packages, and what each uses (`System.Web`, WCF, `app.config`, COM, GAC). Get an incompatibility report from the tooling below (analysis only). Nothing changed yet.
+2. **Make it testable.** Add tests around the paths you will move (characterisation tests: record what it does now). No tests, no move.
+3. **Lift shared code.** Convert class libraries to SDK-style `.csproj` and multi-target `net48;net10.0` (or `netstandard2.0` where a library must serve both). Libraries move first because both worlds can use them.
+4. **Move the edge, slice by slice (strangler fig).**
+   - ASP.NET MVC 5 / Web API: put an ASP.NET Core app in front, using YARP or the incremental migration support (`System.Web` adapters); the new app serves migrated routes and forwards the rest to the old one. Move one feature at a time, with its tests.
+   - WPF / WinForms: upgrade the project in place or side by side; UI code mostly carries over, see [`desktop-wpf-winui.md`](desktop-wpf-winui.md).
+   - Services (WCF): replace by an HTTP API or gRPC; CoreWCF only when clients cannot change.
+5. **Cut over.** Route 100 percent of a slice, watch error rate for an agreed period, then delete the old slice. Keep a way back (flag or proxy rule) until then.
+6. **Retire the old app** when no route points to it; remove `net48` targets.
+
+## Tooling (checked 2026-12-10)
+
+- .NET Upgrade Assistant is **officially deprecated**; Microsoft points to the GitHub Copilot modernization chat agent in Visual Studio 2026 or Visual Studio 2022 17.14.16 or later. Source: https://learn.microsoft.com/en-us/dotnet/core/porting/upgrade-assistant-overview (updated 2026-11-30, opened 2026-12-10). It lists in-place, side-by-side and side-by-side incremental modes for ASP.NET, WPF, WinForms and class libraries.
+- Treat any tool output as a draft: build, run the tests, and read the diff. A tool run is not a migration.
+- Not run on a real solution when this was written: say "not tried" for steps you did not execute.
+
+## Traps
+
+| Trap | Do this |
+|---|---|
+| `System.Web`, `HttpContext.Current`, `Global.asax`, `web.config` modules | No equivalent in ASP.NET Core: rebuild as middleware and `IOptions`; use the `System.Web` adapters only as a bridge |
+| `Newtonsoft.Json` behaviour differences, `DateTime` defaults | Keep Newtonsoft during the move if outputs must not change; test serialised output |
+| Entity Framework 6 | EF Core differs (lazy loading, some mappings); move per feature, compare generated SQL |
+| Packages with no modern version | Find a maintained alternative or wrap it behind an interface; do not leave a hidden `net48` dependency |
+| Big-bang rewrite | Avoid; it ships nothing for months. Slices ship each time |
+| Session or auth cookies shared by old and new apps | Share the data protection keys and cookie name, or users are logged out at every switch |
 
 
 ## reference: patterns.md
@@ -383,6 +524,7 @@ Not for: least code → `code-craft` · names and layout → `code-craft` · typ
 ## References
 - [`references/examples.md`](references/examples.md) — open for zod/union code, the branded ID type and the shutdown handler
 - [`references/angular.md`](references/angular.md) — open for an Angular or React/Vite task (full do/do-not table, v22 facts)
+- [`references/browser-extension-mv3.md`](references/browser-extension-mv3.md) — open for a Chrome extension (service worker lifetime, permissions, store review)
 - [`references/traps.md`](references/traps.md) — open when touching dates, money, equality, shared state, imports or sorting
 - [`references/sources.md`](references/sources.md) — dated sources (Node LTS status to re-check)
 - Also: `security-gate` · `errors-and-logs` · `i18n-and-locale` (Thai dates, Buddhist Era)
@@ -420,6 +562,66 @@ export class OrderList {
 }
 // <ul>@for (o of unpaid(); track o.id) { <li>{{ o.id }}</li> } @empty { <li>ไม่มีรายการค้างจ่าย</li> }</ul>
 ```
+
+
+## reference: browser-extension-mv3.md
+
+# Browser extensions — Manifest V3 (Chrome and Chromium browsers)
+
+Use when: building, fixing or submitting a browser extension in TypeScript. Other browsers differ (Firefox and Safari have their own manifest and store rules); this file covers Chrome. Normal TypeScript rules stay in `SKILL.md`.
+
+Facts below checked 2026-12-10 against developer.chrome.com. They change, so reopen the page before a submission.
+
+## 1 · Shape
+
+| Part | Role | Trap |
+|---|---|---|
+| `manifest.json` (`"manifest_version": 3`) | Declares everything | Type it once and validate it in the build, not by eye |
+| Service worker (`background.service_worker`) | Event handler, no DOM, no `window` | Dies when idle; no `localStorage` |
+| Content script | Runs in the page, isolated world | Sees the page DOM, not the page's JS variables |
+| Popup / options page | Normal HTML + TS | Closes when focus leaves; save state at once |
+| Offscreen document | The DOM or audio the worker cannot have | One reason per document; create on demand |
+
+Use a bundler (Vite · esbuild · WXT or similar) with `@types/chrome` and one `tsconfig`; the output must contain every script, because remote scripts are not allowed (section 4).
+
+## 2 · Service worker lifetime
+
+Chrome usually stops the worker after 30 seconds without events or extension API calls. One event or API call that runs over 5 minutes, or a `fetch()` whose response takes over 30 seconds, is cut off. A WebSocket (Chrome 116+) or message traffic on a long-lived port (Chrome 114+) keeps it alive; do not build on tricks.
+
+- Register every listener at the top level, synchronously (`chrome.runtime.onInstalled`, `onMessage`, `alarms.onAlarm`, `action.onClicked`); a listener added inside a callback or after `await` can miss the event that woke the worker.
+- Keep no state in globals. Use `chrome.storage.session` (cleared on browser close) or `chrome.storage.local` (kept); both store JSON. For big data use IndexedDB.
+- Use `chrome.alarms` for timers, not `setTimeout` or `setInterval` beyond a few seconds.
+- A message handler that answers later must `return true` (or return a promise) and the sender must handle "no receiver" errors.
+- Test by stopping the worker in `chrome://extensions` (service worker link → DevTools → stop) and repeating the action.
+
+## 3 · Permissions
+
+- `permissions`, `host_permissions`: asked at install; adding one later can disable the extension until the user accepts.
+- `optional_permissions`, `optional_host_permissions`: asked at runtime with `chrome.permissions.request`, called from a user action (click). The page checked does not state the user-gesture rule; test it. `(รอยืนยัน · ภายนอก: กฎ user gesture ของ permissions.request)`
+- Ask for the least: a named host beats `<all_urls>`; prefer `activeTab` when the user clicks the extension to act on the current tab (verify its scope on the Chrome page before relying on it).
+- Do not request what the code does not use; reviewers check that each permission is needed.
+- Content Security Policy: no inline script, no `eval`, no `new Function`. Keep the default.
+
+## 4 · Store review
+
+- All logic must be in the submitted package. Forbidden: script tags loading outside code, `eval` of fetched strings, an interpreter for remote commands. Allowed: fetching data, images, a remote config or feature toggle whose logic is already in the package, syncing account data.
+- Obfuscation is not allowed; minifying is fine. Keep source maps out of the package, in your repo.
+- Review is usually a few days, sometimes weeks; over three weeks pending → contact developer support. Slower for: new developer or extension, dangerous or broad host permissions, big code changes, hard-to-read code.
+- Prepare before submitting: a one-sentence single purpose · a plain reason for each permission · a privacy policy if you handle user data · screenshots. Policy details (single purpose, Limited Use of user data) sit on the developer program policies pages. `(รอยืนยัน · ภายนอก: เปิดหน้า Developer Program Policies แล้วตรวจข้อ single purpose และ user data)`
+- Publishing and the developer account are owner-only actions: prepare the package and listing text, mark "รออนุมัติ".
+
+## 5 · Check before done
+
+- `tsc --noEmit` 0 errors; build output loads unpacked in Chrome with 0 errors on `chrome://extensions`.
+- The main flow still works after stopping the service worker once.
+- `manifest.json` lists no permission the code does not use; no remote code, no `eval`.
+- Packed zip contains no source maps, `.env`, or test fixtures.
+
+## Sources (checked 2026-12-10)
+- https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle
+- https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions
+- https://developer.chrome.com/docs/webstore/program-policies/mv3-requirements
+- https://developer.chrome.com/docs/webstore/review-process
 
 
 ## reference: examples.md

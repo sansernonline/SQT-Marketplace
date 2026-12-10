@@ -15,6 +15,9 @@ Use for home upkeep, bills, subscriptions, floods, moves or vehicles
 | "We are moving house or changing the address" | [`references/moving-house.md`](references/moving-house.md) |
 | "Car or motorbike: tax, inspection, insurance, service or buying one" | [`references/vehicle-care.md`](references/vehicle-care.md) |
 | "Land and building tax, home insurance, common fees, or buying a home" | [`references/home-owner-paperwork.md`](references/home-owner-paperwork.md) |
+| "Buying a used car, moving it into my name, a traffic ticket, or my licence points" | [`references/buy-car.md`](references/buy-car.md) |
+| "Loan pre-approval, inspecting the house before transfer, or what the land office will charge" | [`references/buy-home.md`](references/buy-home.md) |
+| "PM2.5 is red, a heat wave, or getting the home ready for an earthquake" | [`references/dust-heat-quake.md`](references/dust-heat-quake.md) |
 
 The maintenance calendar is in `references/maintenance-calendar.md`. The notify list for a move is in `references/notify-list.md`.
 
@@ -26,12 +29,210 @@ The maintenance calendar is in `references/maintenance-calendar.md`. The notify 
 - Never invent a price or a loan rate. Every figure comes from the user's quote. A value that cannot be checked is marked `(รอยืนยัน)`.
 - A late registry fine is not quoted as certain. Tell the user to ask the registry office, and to notify within 15 days.
 - Say once that this is general information, not engineering, legal or insurance advice.
-- A whole maintenance or vehicle job with several steps → playbooks `playbooks/playbook-maintenance.md` or `playbook-vehicle.md`.
+- A whole maintenance or vehicle job with several steps → playbooks `playbooks/playbook-maintenance.md` or `playbook-vehicle.md`; a move → `playbook-moving-house.md`; buying a home or car → `playbook-buy-home-or-car.md`.
 
 ## Parts
 | When | Open |
 |---|---|
 | Tracking power and water bills or cutting subscriptions | [parts/household-money/guide.md](parts/household-money/guide.md) |
+
+
+## reference: buy-car.md
+
+# Buying a car: used-car checks, the transfer at DLT, traffic tickets and demerit points
+
+Use when the user is buying (or selling) a used car or motorbike, wants to move the registration into their name, got a traffic ticket (ใบสั่ง), or asks how many points are left on the licence. Comparing models by 5-year cost and insurance classes stays in [`vehicle-care.md`](vehicle-care.md).
+
+General information, not legal advice. กรมการขนส่งทางบก (Department of Land Transport, DLT; dlt.go.th, call 1584) and the police are the authorities. Several DLT office pages redirected or refused to load on 2026-12-10, so fees below come from search snippets of DLT office pages and stay `(รอยืนยัน)`.
+
+## 1 · Before paying: used-car checks
+
+Do these before any deposit; each one costs little and a miss is hard to undo.
+
+| Check | How | Red flag |
+|---|---|---|
+| The seller owns it | Name on the registration book (เล่มทะเบียน) matches the seller's ID card; meet at the address on the book if you can | Seller is "a friend of the owner", no book, only a copy |
+| Still on hire purchase (ติดไฟแนนซ์) | The book shows a finance company as owner (ผู้ถือกรรมสิทธิ์). The loan must be closed, or the buyer refinances, before the transfer | Seller wants cash and "will close it later" |
+| Chassis and engine numbers | Read both on the car and compare with the book, letter by letter | Ground, re-stamped or painted-over numbers → walk away |
+| Tax, พ.ร.บ. and inspection | Tax disc (ป้ายวงกลม) date, พ.ร.บ. valid; tax overdue over 3 years means the registration is cancelled (see `vehicle-care.md`) | Overdue tax the seller will not pay |
+| Unpaid traffic tickets | Ask the seller to check on ptm.police.go.th (section 3); unpaid fines can block the next tax disc | Seller refuses |
+| Flood or crash history | Look for mud or rust under the carpet and seat rails, mismatched paint, welds on the frame; ask the insurer for the claim history; pay a trusted garage for an inspection | "Never crashed" with fresh paint on one side |
+| Mileage | Service book stamps, the last service invoice, wear on the pedals and seats vs the odometer | Service book missing for a car under 5 years old |
+
+Price and loan rate: never invent one; every figure comes from the user's quote. Write the price, deposit, handover date and who pays the transfer costs into a short sale contract both sign.
+
+## 2 · The transfer at the DLT office (โอนกรรมสิทธิ์)
+
+| Point | What is known | Status |
+|---|---|---|
+| Deadline | Seller and buyer notify the registrar within 15 days of the transfer; late notice is fined, up to 2,000 baht per one DLT office page | (รอยืนยัน · ภายนอก: open the DLT page or call 1584) |
+| Documents | Registration book; ID card copy and house registration copy of seller and buyer (company: its registration certificate); proof of sale (contract or receipt); power of attorney if someone goes in their place | DLT office pages agree (search snippets) |
+| Car inspection | The vehicle is checked at the office (identity check of numbers), except some cases such as closing a hire-purchase transfer | (รอยืนยัน · ภายนอก: ask the office) |
+| Fees | Application 5 baht + transfer fee 100 baht per one office page, 105 per two others; plus stamp duty on the sale, set from the DLT appraisal of the car's value | (รอยืนยัน · ภายนอก: current fee at the office that holds the file) |
+
+Steps: book a queue (DLT Smart Queue app) → submit the papers → numbers checked → pay → the book comes back with the new owner's name. Then update the insurer, the พ.ร.บ. and the vehicle record ([`vehicle-record.md`](vehicle-record.md)).
+
+The seller's side: until the transfer is recorded, tickets and accidents still trace to the old owner. Do not hand over the car with signed blank transfer forms.
+
+## 3 · Traffic tickets (ใบสั่ง)
+
+- **Check:** register on ptm.police.go.th (Police Ticket Management) with the ID card or plate number and list tickets by date.
+- **Is it real?** Pay only to the police account; a ticket that asks you to pay into a personal account is a scam (police station pages). Never pay through a link in an SMS or LINE message; type the address yourself (`digital-hygiene`).
+- **Pay:** channels listed on the ticket or the PTM site (Krungthai NEXT, bank counters, post office per police station pages) `(รอยืนยัน · ภายนอก: current channels on ptm.police.go.th)`.
+- **Not paid:** police station pages say a warning letter follows, the tax disc can be withheld (a 30-day temporary tax document is issued instead), and the case goes to court if still unpaid `(รอยืนยัน · ภายนอก: PTM page)`.
+
+## 4 · Demerit points (ตัดแต้ม)
+
+From the Royal Thai Police announcement (saranitet.police.go.th, 2 Dec 2022, in force 9 Jan 2023; checked 2026-12-10):
+
+| Rule | Value |
+|---|---|
+| Points per licence holder | 12, however many licence types |
+| Deducted per offence (20 accident-linked offences) | 1 to 4 points |
+| Other offences | points cut only if the fine is not paid in time |
+| Points reach 0 | licence suspended, no driving of any type, 90 days |
+| Points come back | automatically 1 year after each offence; after a suspension, 8 points come back |
+| DLT training | at 0 points, training returns all 12; under 6 points, training is allowed twice a year |
+
+Driving while suspended is a separate offence with a heavier penalty. Check the points left on the PTM site before a long trip if tickets are pending.
+
+## Check before done
+
+- No fee, fine or deadline is given as certain unless it was opened on an official page that day; otherwise `(รอยืนยัน)`.
+- No full ID, plate-owner or account numbers in files; last 4 digits only.
+- Buying a car is hard to undo: log the decision in `goals-and-decisions`.
+
+## Sources (checked 2026-12-10)
+
+- Demerit points: https://saranitet.police.go.th/uncategorized_02122022_45100/ (opened)
+- Transfer deadline, documents, fees: DLT office pages https://www.dlt.go.th/site/skp5/m-news/1041/view.php?_did=294 · https://www.dlt.go.th/site/sarakham/m-news/10449/view.php?_did=29515 · https://www.dlt.go.th/site/sisaket/m-webboard/2774/view.php?_did=6399 (search snippets; pages redirected or refused)
+- Tickets: police station pages on ptm.police.go.th use, e.g. https://khlongluek.sakaeo.police.go.th/online-order/ (search snippet)
+
+
+## reference: buy-home.md
+
+# Buying a home: loan pre-approval, inspection before transfer, transfer-day costs
+
+Use when the user is about to buy a house or condo: before signing the booking contract, before the transfer day, or when asking what the land office will charge. The land office steps in order sit in [`home-owner-paperwork.md`](home-owner-paperwork.md) section 4; yearly tax and insurance after the move are there too. Refinancing belongs to `trading-finance` `budget-and-debt`, if installed.
+
+General information, not legal, tax or financial advice. กรมที่ดิน (Department of Lands, dol.go.th) is the authority. Never invent a price, loan rate or appraisal; every figure comes from the user's own quote or the land office.
+
+## 1 · Loan pre-approval (before the deposit)
+
+1. Ask 2–3 banks for a pre-approval (อนุมัติเบื้องต้น) in writing before paying a booking deposit. A deposit is often lost if the loan later fails; read the booking contract for that clause.
+2. Bring what the bank asks for: ID card, house registration, income proof (pay slips or statements, tax form for the self-employed), existing debts. The bank sets the limit from income and debts; ask it for the amount and the monthly instalment.
+3. Compare offers on the same loan amount: rate in years 1–3 and after, the whole-loan average the bank states, fees, required insurance, and the early-repayment penalty period. The rate after the promotion matters more than the first-year rate.
+4. Set the iron rule before viewing homes: the instalment the household can carry while still saving (`trading-finance` `budget-and-debt`, if installed). A home above it is dropped, not scored.
+5. Buying is a one-way door: log the decision in `goals-and-decisions`.
+
+## 2 · Inspect before the transfer (ตรวจบ้านก่อนโอน)
+
+A defect is cheapest to fix before the transfer, when the seller still wants the money.
+
+| When | What |
+|---|---|
+| Book a date | Ask the developer or seller for an inspection day before the transfer date, with water and power on |
+| Who | The buyer with a checklist, or a paid home inspector (บริษัทตรวจบ้าน) for structure, roof, wiring and plumbing |
+| What to check | Cracks (hairline vs structural), roof and ceiling stains, water pressure and leaks under sinks, drains, the earth leakage breaker (RCD) trips on test, sockets have earth, doors and windows close, tiles hollow when tapped, slope of balcony and bathroom floors |
+| Record | Photo per defect with room and position, in one defect list both sides sign |
+| Re-check | Inspect again after repairs; transfer only when the list is closed or the open items are written into the contract |
+
+Electrical, gas and structural findings go to a licensed technician, not a guess. After moving in, the developer's defect warranty period comes from the sale contract (รอยืนยัน · ผู้ใช้: the warranty clause).
+
+## 3 · Transfer-day costs at the land office
+
+From the Department of Lands fee page (dol.go.th, page updated 2025-11-03; opened 2026-12-10). Who pays which item is set by the sale contract, not by law; agree it in writing first.
+
+| Item | Normal rate | Usually paid by |
+|---|---|---|
+| Transfer fee (ค่าธรรมเนียมการโอน) | 2% of the official appraised value (ราคาประเมินทุนทรัพย์) | per contract, often split |
+| Mortgage registration (ค่าจดจำนอง), with a loan | 1% of the loan, capped at 200,000 baht | buyer |
+| Specific business tax (ภาษีธุรกิจเฉพาะ) | 3.3% incl. local tax, on the appraised value or sale price, whichever is higher; not due if the seller held it over 5 years, or lived in it with a name in the house registration for 1 year, among other exemptions | seller |
+| Stamp duty (อากรแสตมป์) | 0.5% (1 baht per 200 baht), only when specific business tax is not due | seller |
+| Withholding income tax (ภาษีเงินได้หัก ณ ที่จ่าย) | Computed from the appraised value, an expense deduction and years held; the land office calculates it | seller |
+
+**Reduction in force (checked 2026-12-10):** the transfer fee and the mortgage fee are each cut to 0.01% from 1 July 2569 to 30 June 2570, for a Thai individual buying a house, townhouse, shophouse, land with such a building, or a condo unit, when the sale price and appraised value are not over 7 million baht and the mortgage, registered in the same transaction, is not over 7 million baht. Taxes and stamp duty stay at the normal rates (Ministry of Interior notice dated 30 June 2569, per DOL pages). After 30 June 2570 check again.
+
+Also on the day: the bank's own fees, fire insurance the lender requires, the condo sinking fund and the common-fee clearance letter (`home-owner-paperwork.md` section 3). Ask the land office for an estimate first: DOL has an online cost estimate service `(รอยืนยัน · ภายนอก: the current link on dol.go.th)`.
+
+## Check before done
+
+- Every rate above carries its source and date; a rate past 30 June 2570, or not on an opened page, is `(รอยืนยัน)`.
+- No full ID, title-deed or account numbers in files; last 4 digits only.
+- Say once that this is general information.
+
+## Sources (checked 2026-12-10)
+
+- Fees and taxes: https://www.dol.go.th/dol-services/public-service-manual/land-registration/fees-taxes-duties/ (opened)
+- 0.01% reduction 1 Jul 2569 – 30 Jun 2570: https://www.dol.go.th/phichit/press-release/news-1782882171/ · https://www.dol.go.th/trat/cate-1769393600/news-1782895880/ (opened)
+
+
+## reference: dust-heat-quake.md
+
+# PM2.5 dust, extreme heat and earthquakes: home preparedness
+
+Use when the user asks what to do on a bad dust day, during a heat wave, or how to get the home and family ready for an earthquake. Floods are in [`flood-prep.md`](flood-prep.md). Health questions (symptoms, medicine) go to `health-admin`; this file never diagnoses.
+
+> **People first.** Someone collapses, is confused or not breathing → **1669**. Trapped after a quake → **1784** (ปภ.) and 1669.
+
+General information. The authorities: กรมควบคุมมลพิษ (Pollution Control Department, PCD; air4thai.pcd.go.th and the Air4Thai app), กรมอนามัย (Department of Health, anamai.moph.go.th), กรมอุตุนิยมวิทยา (Thai Meteorological Department, TMD; tmd.go.th, earthquake.tmd.go.th).
+
+## 1 · PM2.5 dust
+
+| Point | What to do |
+|---|---|
+| Read the level | Check Air4Thai (the PCD app) for the nearest station; it shows a 5-colour index. Thai 24-hour PM2.5 standard 37.5 µg/m³ since 1 June 2566 (PCD news, search snippet; pcd.go.th would not open on 2026-12-10 · รอยืนยัน · ภายนอก: the colour bands in µg/m³ on Air4Thai) |
+| Orange or red | Cut time outdoors, move exercise indoors (`health-admin` exercise plan), keep windows shut |
+| At-risk people first | Children, older people, pregnant women, people with heart or lung disease; they follow the lower thresholds their doctor gives |
+| Masks | A fitted N95-type mask outdoors on bad days; a cloth or loose surgical mask filters little dust |
+| Indoors | One "clean room" with doors shut and an air purifier sized for the room (the maker's CADR and room size); change filters on the maker's schedule, sooner in the dust season; also clean the air-con filters (`home-maintenance.md`) |
+| Car | Recirculate the air; change the cabin filter early in the dust season (`vehicle-care.md`) |
+
+## 2 · Extreme heat
+
+From the Department of Health (anamai.moph.go.th news, 31 Mar 2566; opened 2026-12-10):
+
+- **At risk:** heavy outdoor work or exercise, poor sleep, little water, heavy drinking; older adults and young children; heart disease or high blood pressure; some medicines such as diuretics (ask the doctor or pharmacist, never stop a medicine yourself).
+- **Daily:** sip water often without waiting for thirst; no alcohol; older and obese people avoid outdoor exercise and hard work in the heat; outside, use shade, a wide hat, sunglasses and SPF 15+ sunscreen.
+- **Heat stroke signs:** no sweating · confused or dizzy · red, dry skin · very hot body. **Call 1669**, move the person to shade or a cool room, lay them down with feet and hips raised, remove extra clothes, cool with a wet cloth or ice packs at the neck, armpits and groin; unconscious → on their side; to hospital in a cool vehicle.
+- **Heat index levels:** TMD and the Department of Health publish a daily heat index with 4 levels (เฝ้าระวัง · เตือนภัย · อันตราย · อันตรายมาก); the °C ranges differ between their documents (รอยืนยัน · ภายนอก: the current table on tmd.go.th). Use the level in the day's forecast, not a remembered number.
+- **Home:** check that elderly relatives living alone have a fan or air-con that works and someone calling them on hot days; never leave a child or pet in a parked car.
+
+## 3 · Earthquakes
+
+From the TMD advice page (tmd.go.th, no date shown; opened 2026-12-10):
+
+**Before**
+- Torch, spare batteries and a first-aid kit, and everyone knows where they are; learn basic first aid; a fire extinguisher.
+- Everyone knows where the water valve, gas valve and main breaker are.
+- No heavy things on high shelves; fix tall furniture and heavy appliances to the wall.
+- Agree a family meeting point; add it to the household emergency card (`flood-prep.md` uses the same bag and card).
+- High-rise condo: learn the stairs route and the assembly point from the juristic office.
+
+**During**
+- Stay calm. Indoors stay in, outdoors stay out. Indoors, take cover in the strongest spot or under a sturdy table, away from windows, glass, doors and balconies.
+- Outdoors, go to an open area away from buildings, power poles and anything that can fall.
+- In a car, stop and stay inside until the shaking stops.
+- Never use the lift. No candles, matches or sparks: gas may be leaking.
+- On the coast, move to high ground at once; a tsunami can follow.
+
+**After**
+- Check yourself and others for injuries; first aid first. Leave a damaged building; aftershocks can bring it down. Wear closed shoes.
+- Check gas, water and wiring; smell gas → close the gas valve, switch off the main breaker, open doors and windows, no flames.
+- Keep away from fallen power lines. Listen to official radio or TMD and ปภ. channels; use the phone only when needed; do not pass on rumours.
+- Cracks in walls, beams or columns → a licensed engineer checks before anyone sleeps there. Photograph damage for the insurer; natural-peril cover in a fire policy is limited (`flood-prep.md` insurance row).
+
+## Check before done
+
+- Emergency numbers on the card: 1669 · 1784 · 199 (fire). Every threshold number carries a source and date or `(รอยืนยัน)`.
+- No diagnosis or medicine advice; symptoms go to a doctor or 1669.
+
+## Sources (checked 2026-12-10)
+
+- Heat: https://multimedia.anamai.moph.go.th/news/310366/ (opened)
+- Earthquake: https://www.tmd.go.th/info/การปฏิบัติและการป้องกันแผ่นดินไหว (opened)
+- PM2.5 standard: https://www.pcd.go.th/pcd_news/29901/ · https://www.pcd.go.th/pcd_news/30028/ (search snippets; certificate error on opening)
+- Heat index ranges conflict: https://cmmet.tmd.go.th/forecast/Heat%20index.pdf · https://hia.anamai.moph.go.th (search snippets)
 
 
 ## reference: flood-prep.md
@@ -241,6 +442,8 @@ Never quote a premium. Every figure comes from the user's quote.
 - At transfer, the land office may need a letter from the juristic office saying no fee is owed (รอยืนยัน · agent: Condominium Act and land office practice).
 
 ## 4 · Buying: the transfer day at the land office (สำนักงานที่ดิน)
+
+Pre-approval, inspection before transfer and the fee rates checked on dol.go.th: [`buy-home.md`](buy-home.md).
 
 | Step | Who | Note |
 |---|---|---|
@@ -609,7 +812,7 @@ Honda City (8 full years old on tax expiry, so ตรอ. needed; step-up formul
 
 ## Related
 
-`home-maintenance.md` (one calendar for house and cars) · `home-upkeep` part `household-money` · `family-legal` (registration book, policies, licences) · `trading-finance` `budget-and-debt` (if installed)
+`buy-car.md` (used-car checks, transfer at DLT, tickets, demerit points) · `home-maintenance.md` (one calendar for house and cars) · `home-upkeep` part `household-money` · `family-legal` (registration book, policies, licences) · `trading-finance` `budget-and-debt` (if installed)
 
 
 ## reference: vehicle-record.md

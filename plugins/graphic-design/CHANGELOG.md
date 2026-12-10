@@ -1,5 +1,13 @@
 # Changelog — graphic-design
 
+## 0.51.0 — 2026-12-10
+
+- `brand-kit`: reference เงื่อนไขงานลูกค้า (รอบแก้ · ค่ายกเลิกงาน · โอนหรือให้ใช้สิทธิ์ · ชุดส่งมอบ) และหัวข้อ EU AI Act มาตรา 50 แบบมีเงื่อนไข · `print-ready-files`: งาน print-on-demand ใช้ sRGB · งานพิมพ์หลายหน้า และ dieline บรรจุภัณฑ์ตาม EU PPWR
+- `design-by-type`: ตารางเลือกเครื่องมือฟรีก่อน · วิธีใส่และตรวจ C2PA · mascot · ใบประกาศ การ์ดเชิญ · `campaign-set`: เช็ก infographic สำหรับตาบอดสีและ dyslexia
+- playbook ใหม่ 4 ตัว: `print-job` · `line-asset` · `icon-set` · `product-images` · playbook `design` เพิ่มขั้นตกลงเงื่อนไขและส่งมอบงานลูกค้า
+- `copy-claims-check` ใช้เช็กลิสต์ 8 ข้อชุดเดียวกับ e-commerce และรู้จักประกาศโฆษณาอาหาร 2569
+- `plugin.json` เพิ่ม `license` · `homepage` · `repository` และมี `README.md` กับ `LICENSE` ประจำ plugin
+
 ## 0.50.0 — 2026-12-10
 
 - หลักคิดใหม่ `design-principles/references/print-and-rights.md`: ถามโรงพิมพ์ก่อนออกแบบ ระยะตัดตก โหมดสีตามวิธีพิมพ์ ความเป็นเจ้าของงานในใบเสนอราคา สัญญาอนุญาตของฟอนต์ ภาพ และส่วนที่ทำด้วย AI

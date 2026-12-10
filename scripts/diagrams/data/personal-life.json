@@ -1,6 +1,6 @@
 {
  "plugin": "personal-life",
- "version": "0.35.15",
+ "version": "0.37.0",
  "description": "Daily-life admin, five categories — life admin (weekly reviews, inbox triage, documents, travel, decisions, subscriptions, digital safety, goals), home and family (bills, maintenance, vehicle, meals, school, elder care, pets, floods, wills), health (exercise, sleep, checkups, medication, doctor visits, pregnancy — never diagnoses), career (CVs, interviews, salary, LinkedIn), and learning (learning paths, papers, tech radar, certs, side projects, thesis). General information only.",
  "cross": [],
  "skills": [
@@ -225,6 +225,121 @@
        "home-manager"
       ],
       "raw": "`home-manager` ตัวใหม่ · `reviewer` ตัวใหม่ checks the whole set against the real bills and the official websites"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "buy-home-or-car",
+   "title": "from budget limit to the transfer in your name",
+   "when": "about to buy a house, condo, new or used car or motorbike · \"จะซื้อคอนโดหลังแรก\" · \"ดูรถมือสองไว้คันหนึ่ง\" · before paying a booking deposit · before the transfer day.",
+   "done": "The user has the costs to the transfer day with sources, a closed check list (defects or used-car checks), the papers for the transfer, and the post-transfer updates each with a status.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Buy card: home or vehicle, new or used, budget, the monthly instalment limit set before looking, cash for the deposit and transfer costs, target date; ask all at the start · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Money first: written loan pre-approval from 2–3 lenders (`buy-home` section 1), or the 5-year cost score for cars (`vehicle-care` \"Before buying a car\"); options over the instalment limit are dropped · ใคร: `home-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "home-manager"
+      ],
+      "raw": "`home-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Check the thing itself: home inspection with a signed defect list (`buy-home` section 2), or the used-car checks (`buy-car` section 1); a red flag stops the deal until resolved · ใคร: `home-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "home-manager"
+      ],
+      "raw": "`home-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Transfer costs and papers: the land office table (`buy-home` section 3) or the DLT transfer (`buy-car` section 2), who pays each item written into the sale contract, rates with source and date or `(รอยืนยัน)` · ใคร: `doc-caretaker` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "doc-caretaker"
+      ],
+      "raw": "`doc-caretaker` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "After the transfer: title deed or registration book filed, insurance and พ.ร.บ. in the new name, house registration or vehicle record updated, decision logged in `goals-and-decisions` · ใคร: `doc-caretaker` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "doc-caretaker"
+      ],
+      "raw": "`doc-caretaker` ตัวใหม่"
+     },
+     "skills": [
+      "goals-and-decisions"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "ตรวจ — every figure traces to a quote or an official page with a date, the deadlines (15-day DLT notice, contract dates) are in the diary, no full ID, deed or account numbers in files · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
      },
      "skills": [],
      "commands": [],
@@ -1819,6 +1934,125 @@
    "shared": false
   },
   {
+   "name": "moving-house",
+   "title": "move house and change the address everywhere",
+   "when": "moving house or condo · \"จะย้ายบ้านเดือนหน้า\" · moving the house registration (ทะเบียนบ้าน) · getting a rental deposit back · telling banks and offices the new address.",
+   "done": "The household has one move list with the registration deadline, utilities and every place to notify, each with a status, and the photos that back the deposit claim.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Move card: old and new address type (rent, own, condo), move date, who moves, children changing school, pets, vehicles; ask all at the start · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "House registration: pick one of the three ways in `moving-house` section 1, list the papers, and diary the 15-day notice from the move date · ใคร: `doc-caretaker` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "doc-caretaker"
+      ],
+      "raw": "`doc-caretaker` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [
+      "moving-house"
+     ],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Movers and handover: at least 2 written quotes with no blanks to fill later and no large cash deposit; photos of the old place at handover for the deposit (`moving-house` section 4) · ใคร: `home-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "home-manager"
+      ],
+      "raw": "`home-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [
+      "moving-house"
+     ],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Utilities: close the old meters and open the new ones per `moving-house` section 2, with final readings photographed · ใคร: `home-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "home-manager"
+      ],
+      "raw": "`home-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [
+      "moving-house"
+     ],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Notify list: every bank, insurer, employer, school, vehicle record and subscription from `notify-list`, each marked `เสร็จ · ทำอยู่ · ติด · ค้างอยู่` · ใคร: `life-admin` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "life-admin"
+      ],
+      "raw": "`life-admin` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "ตรวจ — the house registration deadline is in the diary, the deposit evidence exists, every notify-list row has a status, and no full ID or account numbers are in the files · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
    "name": "offer-negotiation",
    "title": "compare offers and negotiate salary",
    "when": "the user got a job offer · has 2 offers to choose from · is asking for a raise · got a counter-offer",
@@ -2656,6 +2890,239 @@
     }
    ],
    "shared": true
+  },
+  {
+   "name": "thesis",
+   "title": "a thesis or research paper from topic to defence",
+   "when": "writing a master's or doctoral thesis, an independent study or a journal paper · \"ช่วยวางโครงวิทยานิพนธ์\" · a chapter is due to the adviser · preparing for the defence.",
+   "done": "Each chapter due has a draft the user rewrote, every citation is verified or marked `(ยังไม่ได้ตรวจ)`, and the adviser's next deadline is in the diary.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Thesis card: degree, faculty manual and citation style, adviser's deadlines, topic draft, the AI-use rule of the university; ask all at the start · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Topic test and outline per `thesis-writing` (topic test, then `thesis-structure`) · ใคร: `tech-mentor` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "tech-mentor"
+      ],
+      "raw": "`tech-mentor` ตัวใหม่"
+     },
+     "skills": [
+      "thesis-writing"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Literature matrix: each source with where it came from, verified or `(ยังไม่ได้ตรวจ)` · ใคร: `tech-mentor` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "tech-mentor"
+      ],
+      "raw": "`tech-mentor` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Chapter drafts one at a time from the user's real procedure and results; Thai register per `thai-academic-language` · ใคร: `tech-mentor` ตัวใหม่ per chapter",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "tech-mentor"
+      ],
+      "raw": "`tech-mentor` ตัวใหม่ per chapter"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Defence and review prep per `defense-and-review`: likely committee questions and the answers from the user's own work · ใคร: `tech-mentor` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "tech-mentor"
+      ],
+      "raw": "`tech-mentor` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "ตรวจ — every citation opens and says what the text claims, no number or result appears that the user did not produce, the format matches the faculty manual, the reader test passes · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "travel-prep",
+   "title": "a trip abroad from passport check to day-before pass",
+   "when": "a trip abroad is booked or planned · \"จะไปญี่ปุ่นเดือนหน้า ต้องเตรียมอะไร\" · a passport may be too short for the trip · travelling with children, elders or a foreign spouse.",
+   "done": "Each traveller has an entry decision with a source and date, the itinerary file holds every booking, and the day-before pass list (passport · money and cards · phone, charger, adapter · medicine) is ready.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Trip card: destinations including transit countries, dates, each traveller's age and passport expiry, purpose; ask all of these at the start in one message · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Entry rule per traveller and destination from the official embassy or e-visa site, with the source URL and date on the same line; passport validity counted by each country's own rule (`travel-prep` workflow step 2) · ใคร: `life-admin` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "life-admin"
+      ],
+      "raw": "`life-admin` ตัวใหม่"
+     },
+     "skills": [
+      "travel-prep"
+     ],
+     "commands": [],
+     "playbooks": [
+      "travel-prep"
+     ],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Booking order and insurance: refundable bookings before a visa appointment, insurance that meets any destination minimum, no fee figure without its source or `(รอยืนยัน)` · ใคร: `life-admin` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "life-admin"
+      ],
+      "raw": "`life-admin` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Health and money: prescription medicine for the trip plus 3 days with an English list, card overseas use and freeze hotline noted, some local cash · ใคร: `health-organizer` ตัวใหม่ (medicine list) · `life-admin` ตัวใหม่ (money)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "health-organizer",
+       "life-admin"
+      ],
+      "raw": "`health-organizer` ตัวใหม่ (medicine list) · `life-admin` ตัวใหม่ (money)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Itinerary file `YYYY-MM-DD-<destination>-itinerary.md` from the checklist template: every booking with confirmation number, local-script address and contact; passport and visa scans in the documents folder, available offline · ใคร: `life-admin` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "life-admin"
+      ],
+      "raw": "`life-admin` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "ตรวจ — a fresh pass over entry rules, expiry dates and confirmation numbers against the official sites and the bookings themselves; every fee or rule carries a source and date or `(รอยืนยัน)`; no full passport or card numbers in the file · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
   },
   {
    "name": "unattended-run",

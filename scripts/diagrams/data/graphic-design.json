@@ -1,6 +1,6 @@
 {
  "plugin": "graphic-design",
- "version": "0.49.1",
+ "version": "0.51.0",
  "description": "Creative design beyond product UI — brand kits, AI image generation and briefs with style consistency, social media formats, marketplace product images, YouTube thumbnails, print-ready files, campaign sets, LINE rich menus, app and UI icons, video editing with Thai subtitles and narration, speaking scripts, motion basics, and a design-review checklist.",
  "cross": [],
  "skills": [
@@ -453,11 +453,11 @@
    "name": "design",
    "title": "one design piece or a small set",
    "when": "a logo · poster · banner · cover · icon · key visual · one-off social piece, new or redesigned",
-   "done": "The brief has 7 fields · every direction passed the principle file, `no-ai-look` and the real-use test · the owner's pick is in the choice log · final files in every variant the medium needs, with licences and a usage guide",
+   "done": "The brief has 7 fields · every direction passed the principle file, `no-ai-look` and the real-use test · the owner's pick is in the choice log · final files in every variant the medium needs, with licences and a usage guide · client job: the quote terms were agreed before work and the handover pack matches them",
    "steps": [
     {
      "n": 1,
-     "text": "Write the 7-field `เนื้อหา:` brief per `design-method` steps 1–4 (โปรเจกต์ first; reuse it from `DESIGN.md` if the project has one) and open the medium's principle file · ใคร: หัวหน้าทีม (unclear brief: `brainstormer` ตัวใหม่)",
+     "text": "Write the 7-field `เนื้อหา:` brief per `design-method` steps 1–4 (โปรเจกต์ first; reuse it from `DESIGN.md` if the project has one) and open the medium's principle file. For a client job, the quote has the 6 lines of `client-job-terms` section 1 (scope · revision rounds · approval · payment and kill fee · usage rights · handover) before work starts · ใคร: หัวหน้าทีม (unclear brief: `brainstormer` ตัวใหม่)",
      "sub": [],
      "phase": "",
      "who": {
@@ -598,7 +598,176 @@
     },
     {
      "n": 9,
-     "text": "Present the board, record the owner's pick and words, and deliver the files and usage guide per `design-method` step 11 · ใคร: หัวหน้าทีม",
+     "text": "Present the board, record the owner's pick and words, and deliver the files and usage guide per `design-method` step 11; for a client job, deliver the handover pack in `client-job-terms` section 3 · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "icon-set",
+   "title": "one icon family for an app or brand",
+   "when": "an app or website needs a set of screen icons · a brand needs its own icon family · an app icon and favicon in every size",
+   "done": "`icon_check.py` passes · every icon is distinct at 16 px by shape · every destination size exists · each picked set has its licence in NOTICE\n\nEvery visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Understand: split the job per `icon-design` section 1 (screen icons from one set, or brand icons drawn new, or an app icon and favicon), list every icon needed with where it appears, and open `icon.md` · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [
+      "icon-design"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Plan: screen icons → pick one free set and record its licence per `icon-sets.md`; brand icons → category research with links per `category-research.md`, then 3 directions · ใคร: `art-director` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Pick the set or direction: the owner from the board, or the lead under **ตัดสินใจเอง** when the owner is away · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Draw or adapt the icons on one grid and one stroke width, clarity first, per `icon-design` sections 2–3 · ใคร: `art-director` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่"
+     },
+     "skills": [
+      "icon-design"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Export the destination files per `specs.md` (iOS 1024 uncut corners · Android adaptive · web ICO, SVG and PNG sizes) and write NOTICE with name, version and licence of any picked set · ใคร: ตัวเดิม (ถือชุดไอคอน)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "ตัวเดิม (ถือชุดไอคอน)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Check (ตรวจ) by running `icon_check.py` on every SVG, then by eye on the comparison page at 16 to 128 px on white, dark and the brand colour and the blurred image, per the `icon-design` section 4 list · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "design-critic"
+      ],
+      "raw": "`design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
+     },
+     "skills": [
+      "icon-design"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "Fix the findings the lead has confirmed · ใคร: `art-director` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "Check (ตรวจ) again every earlier finding with `icon_check.py`, and compare the set with the brand kit colours and logo · ใคร: `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "brand-keeper"
+      ],
+      "raw": "`brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 9,
+     "text": "Report: files per destination, the comparison page, NOTICE, and the rights line (no other brand's logo · AI parts listed) · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -876,6 +1045,487 @@
     }
    ],
    "shared": true
+  },
+  {
+   "name": "line-asset",
+   "title": "LINE rich menu or stickers that pass review",
+   "when": "a LINE OA needs a rich menu · a sticker or emoji set for LINE Creators Market · \"ทำริชเมนู\" · \"ทำสติกเกอร์ไลน์\"",
+   "done": "The checker script reports all pass · every rich menu label reads at phone size · every sticker matches the lock sheet · the owner has a submission checklist\n\nEvery visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Understand: rich menu or sticker set (or both), the account's real tasks or the character's use, and the limits read from `line-design` `richmenu-limits.json` or `sticker-limits.json`; open `line.md` before any picture · ใคร: หัวหน้าทีม (unclear brief: `brainstormer` ตัวใหม่)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม (unclear brief: `brainstormer` ตัวใหม่)"
+     },
+     "skills": [
+      "line-design"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Plan: rich menu → a table `ปุ่ม | งานของลูกค้า | action | ขนาดพื้นที่`, most-used task in the biggest area; stickers → a list of everyday Thai phrases per sticker with the count the market allows · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Lock the style per `brand-kit` style lock sheet (colours from the real logo, line weight, character turnaround for stickers), then run the `line-design` pre-work gate (live references · 3 directions · one picked) · ใคร: `art-director` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่"
+     },
+     "skills": [
+      "brand-kit",
+      "line-design"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Make the images per `line-design` hard rules: rich menu at the allowed size with readable Thai labels at phone size; stickers on transparent background with the required margin, plus main and tab images · ใคร: `art-director` ตัวใหม่ per batch",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่ per batch"
+     },
+     "skills": [
+      "line-design"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Check (ตรวจ) by running `richmenu_check.py` or `sticker_check.py` (all must pass), then by eye on a real phone-size preview against `line.md` and the style lock sheet · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "design-critic"
+      ],
+      "raw": "`design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Fix the findings the lead has confirmed · ใคร: `art-director` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "Check (ตรวจ) again every earlier finding and the checker scripts, and compare the set with the brand kit · ใคร: `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "brand-keeper"
+      ],
+      "raw": "`brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "Report: files, the button-area table or sticker list, checker output, and what the owner does next (upload in LINE OA Manager or Creators Market; publishing is `รออนุมัติ`) · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "print-job",
+   "title": "files a print shop accepts first time",
+   "when": "a flyer · name card · poster · vinyl banner · sticker · box or pouch · booklet goes to a print shop or a print-on-demand service",
+   "done": "Every piece passes `print_check.py` and `pdffonts` at the shop's values · the rights list covers every third-party part · a proof request is ready before the real quantity · client job: the quote terms were agreed before work\n\nEvery visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Understand: write the shop-answers card from `print-ready-files` step 1 (real size · bleed · file type · colour profile · finishing or grommets), and decide the process: offset or digital press (CMYK) or print-on-demand (sRGB, the service's own spec). A shop that did not answer goes on the card as `(รอยืนยัน · ภายนอก: <shop>)`. For a client job, the quote carries the 6 lines of `client-job-terms` section 1 · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [
+      "print-ready-files"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Plan: one row per piece in a table `ชิ้น | ขนาดจริง+ตัดตก | กระบวนการ | หน้า | ตรวจด้วยอะไร`; a booklet adds page count and binding per `multipage-imposition.md`; a box or pouch adds the shop's dieline and the label text per `label-packaging.md`; selling into the EU adds `packaging-dieline-ppwr.md` · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Lay out each piece at real size plus bleed with the safe margin, colour mode by process, small text in 100K black, Thai vowels checked before outlines, per `print-ready-files` steps 2–6 and `design-by-type` · ใคร: `art-director` ตัวใหม่ per piece",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่ per piece"
+     },
+     "skills": [
+      "print-ready-files",
+      "design-by-type"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Build the rights list: every font, photo, icon and AI part with its licence and whether print use is covered, per `rights-and-trademark` section 1; a logo going on mass print gets the trademark check in section 3 first. Selling copy on the piece goes through `copy-claims-check` · ใคร: `art-director` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่"
+     },
+     "skills": [
+      "copy-claims-check"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Export the PDF as the shop asks (default PDF/X-1a with trim and bleed marks), or the POD PNG at the product page's size, per `print-ready-files` step 7 · ใคร: ตัวเดิม (ถือไฟล์งานพิมพ์)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "ตัวเดิม (ถือไฟล์งานพิมพ์)"
+     },
+     "skills": [
+      "print-ready-files"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Check (ตรวจ) every PDF with `print_check.py pdf` · `ppi` · `ink` and `pdffonts`, then by eye against `print-and-rights.md` items 1–4 and the shop-answers card, row by row of the step 2 table · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "design-critic"
+      ],
+      "raw": "`design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "Fix the findings the lead has confirmed · ใคร: `art-director` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "Check (ตรวจ) again every earlier finding and every changed file with the same commands until none is left · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "design-critic"
+      ],
+      "raw": "`design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 9,
+     "text": "Report: files, the shop-answers card with open `(รอยืนยัน)` items, the rights list, the line \"screen colour and print colour differ\", and a proof request drafted for the owner to send before the full run (sending to the shop is `รออนุมัติ`) · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "product-images",
+   "title": "listing photos for Shopee, Lazada, TikTok Shop",
+   "when": "a product goes on a marketplace and needs a cover and detail images · \"ทำรูปสินค้า\" · several products need one look",
+   "done": "Every image passes the banned-items table and the platform limits checked live · the product in every image is the real product · one original set without text is kept\n\nEvery visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Understand: which products and platforms, what photos exist, and the size, count and file-size limits read live from each platform's official page (`marketplace-product-images` size table; anything not opened is `(รอยืนยัน · ภายนอก: <platform page>)`); open `product-images.md` · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [
+      "marketplace-product-images"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Plan: one row per product in a table `สินค้า | ภาพปก | ภาพรอง | สีหรือรุ่น | ตรวจด้วยอะไร`; no usable photo → write the shoot brief per `shoot-brief.md` · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Lock one look for the whole shop (background, light, angle) per `brand-kit` style lock sheet, then run the medium's pre-work gate (live references · 3 directions · one picked) · ใคร: `art-director` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่"
+     },
+     "skills": [
+      "brand-kit"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Make the cover and detail images per `marketplace-product-images` steps 1–3: product fills the cover, no frame, each colour image matches what ships; AI may change only the background, never the product · ใคร: `art-director` ตัวใหม่ per product",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่ per product"
+     },
+     "skills": [
+      "marketplace-product-images"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Check (ตรวจ) every image, not only the cover, against the banned-items table, the platform limits from step 1, and `product-images.md`; text on images goes through the `copy-claims-check` 8 items · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "design-critic"
+      ],
+      "raw": "`design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
+     },
+     "skills": [
+      "copy-claims-check"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Fix the findings the lead has confirmed · ใคร: `art-director` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "Check (ตรวจ) again every earlier finding, and compare the whole shop's set with the lock sheet and the brand kit · ใคร: `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "brand-keeper"
+      ],
+      "raw": "`brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "Report: files per platform with names, the original set, the banned-items table, open `(รอยืนยัน)` limits; uploading to the shop is `รออนุมัติ` · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
   },
   {
    "name": "review",

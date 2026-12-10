@@ -44,7 +44,7 @@ Keep text and logos out of the areas the platform UI covers. The areas differ pe
 
 ## Number posts (infographic in a post)
 
-1 image = 1 conclusion: the title states the finding ("ยอดขายเดือนนี้เพิ่ม 20%"), the line under it gives the period, the source goes small at the bottom. Sort bars by value, label the bars directly when there are about 12 or fewer, mark only what the reader must see. Full chart rules (Thai font, colours): `software-development` `data-analysis` (if installed).
+1 image = 1 conclusion: the title states the finding ("ยอดขายเดือนนี้เพิ่ม 20%"), the line under it gives the period, the source goes small at the bottom. Sort bars by value, label the bars directly when there are about 12 or fewer, mark only what the reader must see. Full chart rules (Thai font, colours): `software-development` `data-analysis` (if installed). Colour-blind and dyslexia-friendly checks for these posts: [`infographic-accessibility.md`](infographic-accessibility.md).
 
 ## Not an AI look
 

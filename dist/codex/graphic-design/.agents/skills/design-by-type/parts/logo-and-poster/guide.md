@@ -168,7 +168,7 @@ or like it could have come out of any machine?
 - [ ] Thai lines break where the meaning ends, not in the middle of a word
 - [ ] Contrast passes 4.5:1
 - [ ] Nothing spills over an edge, nothing overlaps
-- [ ] Print work: full 3 mm bleed · 300 dots per inch at actual size · converted to CMYK
+- [ ] Print work: full 3 mm bleed · 300 dots per inch at actual size · converted to CMYK for a print shop (print-on-demand stays sRGB, `print-ready-files` step 3)
 - [ ] Compare with the direction file: does anything contradict it?
 - [ ] Read the list of things to avoid, and check whether you slipped any in
 

@@ -14,6 +14,8 @@ Use for inheritance, a will, a dispute or ID and document expiry
 | "I got a letter from a court or a lawyer, or a dispute with a landlord, debtor or neighbour" | [`references/legal-help-prep.md`](references/legal-help-prep.md) |
 | "Keep a list of IDs, insurance, warranties and when each one expires" | [`references/important-docs.md`](references/important-docs.md) |
 | "I got married, divorced, changed my name, had a baby or changed job: what do I update?" | [`references/life-event-update-list.md`](references/life-event-update-list.md) |
+| "Can I do this in ทางรัฐ, ThaID or เป๋าตัง, or do I go to the office?" | [`references/gov-services-map.md`](references/gov-services-map.md) |
+| "Same-sex marriage or my spouse's surname, a power of attorney, a complaint to 1111, or an emergency folder" | [`references/civil-paperwork.md`](references/civil-paperwork.md) |
 
 The estate checklist is in `references/estate-checklist.md`. The registry template is in `references/registry-template.md`.
 
@@ -25,6 +27,74 @@ The estate checklist is in `references/estate-checklist.md`. The registry templa
 - Never store a full ID number, passport number, account number, password or one-time password (OTP). Last 4 digits at most.
 - Estate lists are kept private. Share a copy without numbers with the other heirs.
 - A whole document or estate job with several steps → playbook `playbooks/playbook-documents.md`.
+
+
+## reference: civil-paperwork.md
+
+# Civil paperwork — marriage equality and surnames, power of attorney, complaints, emergency folder
+
+Use when the user asks about registering a same-sex marriage or taking a spouse's surname, sending someone to an office in their place, complaining about a state agency or official, or setting up a folder the family can grab in a crisis. The after-marriage update list is in `references/life-event-update-list.md`; this file adds what that list does not cover.
+
+General information, not legal advice. Anything about property between spouses, children, or a foreign spouse goes to a lawyer or the legal aid line 1167 (`references/legal-help-prep.md` §6).
+
+## 1 · Marriage equality and surname
+
+| Fact | Detail | Source |
+|---|---|---|
+| Law in force | Civil and Commercial Code amendment (สมรสเท่าเทียม): in force when 120 days had passed from publication, from 23 Jan 2568. Marriage is between two persons (บุคคลสองคน); "สามีภริยา" becomes "คู่สมรส" | prd.go.th, opened 2026-12-10 |
+| Age | 18 and over; under that needs parents' consent (รอยืนยัน · ภายนอก: district office for the court-permission route) | prd.go.th, opened 2026-12-10 |
+| Where | Any district office (สำนักงานเขต · ที่ว่าการอำเภอ). Papers and witnesses: (รอยืนยัน · ภายนอก: DOPA service guide) | — |
+| Spouse's surname | Same rules for every couple. Whether either spouse may take the other's surname, and the form: (รอยืนยัน · ภายนอก: DOPA page or district office under the Personal Names Act) | not confirmed on an official page 2026-12-10 |
+| After the surname changes | New ID card first, then banks, insurers, passport, SSO, land and vehicle papers in the order of `references/life-event-update-list.md` "Marriage" and "Name change" | — |
+
+Never tell the user how property, inheritance or tax will be split for them. Point to `references/estate-and-will.md` (a marriage changes who inherits) and a lawyer.
+
+## 2 · Power of attorney (หนังสือมอบอำนาจ)
+
+Use when a parent, spouse or friend goes to an office in the user's place.
+
+1. **Ask the office first** whether it has its own form (land office, DLT, banks often do) and whether the grantor must come in person for that errand. Some errands cannot be delegated (รอยืนยัน · ภายนอก: the office).
+2. **Write one task per letter**: who grants, who receives (names, last 4 of ID only in any copy you keep), the exact errand, the place, the date. A blank or "all matters" letter is risky: refuse to draft one and say why.
+3. **Attach** a copy of each person's ID card, signed "สำเนาถูกต้อง" with the purpose written across it (for example "ใช้มอบอำนาจยื่นเรื่อง ... เท่านั้น").
+4. **Stamp duty** (อากรแสตมป์, Revenue Code schedule item 7, rd.go.th opened 2026-12-10): one or more persons for one act **10 บาท** · one or more persons acting together more than once **30 บาท** · several persons each acting separately more than once **30 บาท per person**.
+5. **Signing for someone who cannot sign** (bedridden, cannot write): ask the office how it accepts a thumbprint and witnesses before the visit (รอยืนยัน · ภายนอก: the office).
+6. Keep a scan of the signed letter in the registry (`references/registry-template.md`).
+
+## 3 · Complaints about a state agency or official
+
+| Channel | For | How | Checked |
+|---|---|---|---|
+| ศูนย์รับเรื่องราวร้องทุกข์ของรัฐบาล 1111 (Office of the Prime Minister) | Any state agency or official; tip-offs; suggestions | In person, letter, phone, fax, or the web form at 1111.go.th (forms: ร้องเรียนร้องทุกข์ · แจ้งเบาะแส · ข้อเสนอแนะ). Hotline 1111 per prd.go.th | 1111.go.th opened 2026-12-10 |
+| ศูนย์ดำรงธรรม (Ministry of Interior) | Local officials, nuisance, cases no other agency takes | 1567 | `references/legal-help-prep.md` §6 |
+| "แจ้งรัฐ" | A channel by this name did not appear on 1111.go.th | (รอยืนยัน · ภายนอก: what "แจ้งรัฐ" is and who runs it) | not found 2026-12-10 |
+
+How to file well:
+1. One complaint per issue: who, what, where, when, what you already tried, what you want done.
+2. Attach photos and paper copies; remove ID numbers except the last 4.
+3. Write down the reference number and the date. Follow up with that number, not a new complaint.
+4. A court summons or police paper is not a complaint case → `references/legal-help-prep.md` the same week.
+
+## 4 · Emergency folder (แฟ้มฉุกเฉิน)
+
+Builds on the one-page "Emergency page" step in `references/important-docs.md`. The folder is what a family member grabs in a fire, flood, hospital stay or death.
+
+| In the folder | Form |
+|---|---|
+| The emergency page: who to call, where originals are, insurer and policy last 4 | Paper, 1 page |
+| Copies of ID card, ทะเบียนบ้าน page, marriage or birth papers for each person | Paper copies, never originals |
+| Health card per person: scheme, hospital, allergies, medicines | `health-admin/references/emergency-card.md` |
+| Signed power of attorney for the likely errand, if a parent may be unable to go | §2 above |
+| Where the will is kept and who the executor is | `references/estate-and-will.md` |
+| Small cash for transport | Cash |
+
+Rules: originals stay in a safe place, copies in the folder; a scanned set sits in the family's shared cloud folder with 2FA (`digital-hygiene`); never put passwords, PINs, OTPs or full account numbers in the folder. Check the folder each January with the registry sweep, and in flood season with `home-upkeep/references/flood-prep.md`.
+
+## Sources
+
+- [ไทยพร้อมรองรับ "กฎหมายสมรสเท่าเทียม" มีผลใช้บังคับ 23 ม.ค. 68](https://edulampang.prd.go.th/th/content/category/detail/id/57/iid/356452) · opened 2026-12-10
+- [ประกาศแล้ว กฎหมายสมรสเท่าเทียม (thaigov.go.th)](https://www.thaigov.go.th/news/contents/details/88411) · seen in search 2026-12-10
+- [บัญชีอัตราอากรแสตมป์ (rd.go.th)](https://www.rd.go.th/6162.html) · opened 2026-12-10
+- [ศูนย์รับเรื่องราวร้องทุกข์ของรัฐบาล 1111](https://www.1111.go.th) · opened 2026-12-10
 
 
 ## reference: estate-and-will.md
@@ -152,6 +222,59 @@ Fill one row per item. Keep the file private (ID numbers and account numbers are
 | Inheritance tax (only if one heir gets over 100 million บาท) | 150 days from receiving | ภ.ม.60 |
 | Claims against the estate | 1 year from knowing of the death, 10 years cap (รอยืนยัน) | มาตรา 1754 |
 | Insurance, social security, provident fund | ask each | Each has its own limit |
+
+
+## reference: gov-services-map.md
+
+# Thai government services map — which app or office for which errand
+
+Use when the user asks "can I do this online?", "which app do I need?", or "where do I go for X?". This map points to the right channel; the steps for each errand live in the file named in the last column.
+
+General information, not legal advice. Apps change their menus often: before telling the user "do it in the app", open the agency page in the Sources column. If it does not confirm the service, write `(รอยืนยัน · ภายนอก: <agency> page)` and give the office as the safe route.
+
+## The three apps
+
+| App | What it is | Use it for | Do not use it for |
+|---|---|---|---|
+| **ThaID** (ไทยดี, กรมการปกครอง · DOPA) | Digital ID. Proves who you are to other services | Log in to other agencies' systems; DOPA's own registration services on the BORA web portal | Payments. It is a key, not a wallet |
+| **ทางรัฐ** (Thang Rat) | One front door that gathers many agencies' services | Look up rights and status in one place; register for some state relief rounds (see `home-upkeep/references/flood-prep.md`) | Anything the agency's own page says must be done in person |
+| **เป๋าตัง** (Pao Tang, Krungthai Bank) | Wallet plus state programme front end | Confirm or check state welfare card (บัตรสวัสดิการแห่งรัฐ) rights; e-KYC for state programmes; receive programme money | Proving identity to agencies that ask for ThaID |
+
+Facts checked 2026-12-10:
+- ThaID: DOPA lists 52 services that accept ThaID login, among them the Revenue Department e-Filing, Social Security Office, Department of Land Transport (vehicle plate booking, Smart Queue), Department of Lands (LandsMaps), Department for the Empowerment of Persons with Disabilities, Student Loan Fund, OCPB (consumer complaints) and the Administrative Court e-Litigation — page "ข้อมูลล่าสุดเมื่อ 6 ตุลาคม 2568" (bora.dopa.go.th/thaid_authen_services/).
+- ThaID registers one phone at a time; a new phone cancels the old one (DOPA Digital ID guide, bora.dopa.go.th, opened via search 2026-12-10). Self-registration by photo of card and face, or at a registration office.
+- ทางรัฐ sign-up: with the ID card, with ThaID, or at a service point when the card scan fails (news reports only, agency page not opened · รอยืนยัน · ภายนอก: dga.or.th page for ทางรัฐ).
+- เป๋าตัง: the state welfare card round 2569 lets existing holders confirm rights through เป๋าตัง, ทางรัฐ, the programme website, Krungthai ATMs or state banks (prd.go.th notices, 2569). Deadlines differ between notices · check welfare.mof.go.th before quoting a date (รอยืนยัน).
+
+## Errand → channel
+
+| Errand | First channel | If the app fails or the case is unusual | Steps in |
+|---|---|---|---|
+| Move house registration (ย้ายทะเบียนบ้าน) | District office | ThaID self-move on BORA portal: not confirmed (รอยืนยัน · ภายนอก: bora.dopa.go.th) | `home-upkeep/references/moving-house.md` |
+| New or lost ID card, birth, death, marriage, name change | District office (สำนักงานเขต · ที่ว่าการอำเภอ) | — | `references/life-event-update-list.md` · `references/civil-paperwork.md` |
+| Income tax return | Revenue Department e-Filing (ThaID login accepted) | Revenue office | `trading-finance:income-tax-th` if installed |
+| Social security status, contributions, claims | SSO e-service (ThaID login accepted) · hotline 1506 | SSO area office | `family-care/references/benefits-navigator.md` |
+| บัตรทอง unit, health scheme | สปสช. app or 1330 | Unit or สปสช. office | `health-admin/references/health-scheme-rights.md` |
+| Elderly, disability, child grants | Local office (อปท. · เขต in Bangkok) | — | `family-care/references/benefits-navigator.md` |
+| State welfare card (บัตรสวัสดิการแห่งรัฐ) | เป๋าตัง or ทางรัฐ | State bank branch | this file, "The three apps" |
+| Vehicle tax, plate booking, licence queue | DLT apps and web (ThaID login accepted for some) | DLT office | `home-upkeep/references/vehicle-care.md` |
+| Land parcel lookup | LandsMaps (ThaID login accepted) | Land office | `home-upkeep/references/home-owner-paperwork.md` |
+| Complaint about an agency or official | 1111 · 1567 | — | `references/civil-paperwork.md` §3 |
+| Consumer dispute | OCPB 1166 / complaint.ocpb.go.th | — | `references/legal-help-prep.md` §6 |
+
+## How to answer
+
+1. Name the errand and the person it is for (self, a parent, a child).
+2. Give the first channel from the table, then the fallback.
+3. If someone else goes in person, add a power of attorney (`references/civil-paperwork.md` §2).
+4. Warn once: government agencies do not send links by SMS or LINE asking for a login or OTP. A message like that is a scam → `trading-finance:scam-check` if installed, or `digital-hygiene`.
+
+## Sources
+
+- [ระบบบริการที่ยืนยันด้วย ThaID](https://www.bora.dopa.go.th/thaid_authen_services/) · opened 2026-12-10 (page dated 6 Oct 2568)
+- [ระบบ Digital ID ของกรมการปกครองในแอป ThaID](https://www.bora.dopa.go.th/app-thaid/) · seen in search 2026-12-10
+- [ประชาสัมพันธ์ยืนยันสิทธิบัตรสวัสดิการแห่งรัฐ ปี 2569](https://thainews.prd.go.th/thainews/news/view/2075560/?bid=1) · seen in search 2026-12-10
+- [Krungthai: ผูกบัญชีกับเป๋าตัง](https://krungthai.com/th/content/personal/paotang/how-to-bind-account) · seen in search 2026-12-10
 
 
 ## reference: important-docs.md

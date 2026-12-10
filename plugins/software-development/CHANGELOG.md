@@ -1,5 +1,12 @@
 # Changelog — software-development
 
+## 4.11.0 — 2026-12-10
+
+- skill ใหม่ `stack-rust` และ `stack-go` (คำสั่ง build/test/lint · รูปแบบโค้ด · ความปลอดภัย · เช็กก่อนเสร็จ) พร้อม eval 6 เคส
+- reference ใหม่: `stack-dotnet` (WPF/WinUI 3 · ย้ายจาก .NET Framework) · `cicd-and-release` (release ที่เซ็น · SBOM · feature flag) · `ai-engineering` (สังเกตการณ์ GenAI และงบ token) · `git-and-review` (รับรีวิวโค้ด) · `ui-craft` (เข้าถึงได้บนแอป native) · `stack-typescript` (ส่วนขยาย MV3)
+- playbook ใหม่ `client-job` (ใบเสนอราคาถึงส่งมอบ) · `dev-principles/operations` เพิ่ม DORA 5 ตัวชี้วัด
+- `plugin.json` เพิ่ม `license` · `homepage` · `repository` และมี `README.md` กับ `LICENSE` ประจำ plugin
+
 ## 4.10.0 — 2026-12-10
 
 - playbook ใหม่ `wordpress-release` (ปล่อยปลั๊กอิน WordPress) และ `windows-release` (ปล่อยแอป Windows) ใส่ใน `playbooks/index.md` แล้ว

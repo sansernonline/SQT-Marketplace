@@ -41,6 +41,8 @@ Never quote a premium. Every figure comes from the user's quote.
 
 ## 4 · Buying: the transfer day at the land office (สำนักงานที่ดิน)
 
+Pre-approval, inspection before transfer and the fee rates checked on dol.go.th: [`buy-home.md`](buy-home.md).
+
 | Step | Who | Note |
 |---|---|---|
 | 1. Booking contract and deposit | Buyer and seller | Read who pays which fee before signing |

@@ -94,6 +94,7 @@ Opening the whole thing to "see what is in it" when the table of contents or `he
 ## References
 - [`references/settings.md`](references/settings.md) — open when setting rules for a team or project
 - [`references/windows-shell.md`](references/windows-shell.md) — open when working in Git Bash or PowerShell on Windows
+- [`references/subagent-route-table.md`](references/subagent-route-table.md) — open when changing `hooks/core-rules.md` (size of the table every subagent gets, and its cap)
 - [`references/sources.md`](references/sources.md) — sources and licences
 
 ## Squeeze logs
@@ -125,6 +126,36 @@ Moved from `SKILL.md` item 7. Open it when you are about to advise the user on s
 
 - Compact yourself at about 70% (section 7): idea from strategic-compact in everything-claude-code (MIT). 70% is a default, not measured.
 - Seams between phases (section 7.1): mattpocock-skills (MIT) · PHASE-BOUNDARIES · seen 2026-11-10. The 150k token line is a default, not measured.
+
+
+## reference: subagent-route-table.md
+
+# Routing table the hook sends to every subagent
+
+Part of skill `context-budget`. Open when you change `hooks/core-rules.md` or wonder what a subagent sees at start.
+
+## What is sent
+
+On `SubagentStart` the hook (`superuser-hook.mjs` → `coreRules({ routeOnly: true })`) sends only the section `## Open skills before you start` of `hooks/core-rules.md`: the "task → skill" table. It sends nothing when the user's `~/.claude/CLAUDE.md` already carries the core-rules mark.
+
+## Measured 2026-12-10 (hook of this repo, text as sent, `configDir` empty)
+
+| Measure | Value |
+|---|---|
+| Characters | 2,610 |
+| Bytes (UTF-8) | 2,780 |
+| Words (split on spaces) | 395 |
+| Lines | 20 |
+| Thai characters | 56 |
+| Approx tokens | about 700 (about 4 characters per token for English, about 1 per Thai character; no tokenizer was run, so treat as ±20%) |
+
+For comparison the full core rules the lead gets are 9,499 characters (hard cap `CONTEXT_MAX` 9,500).
+
+## Cap
+
+The table may grow to **3,000 characters (about 800 tokens)**. A self-test case in `superuser-hook.mjs` (`กฎประจำตัว: ตาราง subagent ไม่เกินเพดาน`) fails above that. Why: every subagent pays this cost once at start, and a parallel team of 10 pays it 10 times. Over the cap → shorten rows or move detail into the skill, then re-measure; raise the cap only with a new measurement and date here.
+
+Re-measure: `node plugins/superuser/hooks/superuser-hook.mjs --self-test` prints the case; for the numbers, import `coreRules` and print `.length` of the `routeOnly` result.
 
 
 ## reference: windows-shell.md
@@ -238,7 +269,7 @@ Unsure whether a note goes into `CONTEXT.md` · `CLAUDE.md` · `.claude/rules/` 
 - Nothing under `handoff/` `notes/` `ledger/` is committed or holds secrets.
 
 ## References
-[sheet-examples](references/sheet-examples.md) · [resume](references/resume.md) · [stage-card](references/stage-card.md) · [outside-team](references/outside-team.md) · [team-memory](references/team-memory.md) (setup · vendor switch · inbox · log · memory) · [crew-rules](references/crew-rules.md) · [handoff.schema.json](references/handoff.schema.json) (machine-read header) · [sources](references/sources.md)
+[sheet-examples](references/sheet-examples.md) · [log-otel-genai](references/log-otel-genai.md) (log fields ↔ OpenTelemetry `gen_ai.*`) · [resume](references/resume.md) · [stage-card](references/stage-card.md) · [outside-team](references/outside-team.md) · [team-memory](references/team-memory.md) (setup · vendor switch · inbox · log · memory) · [crew-rules](references/crew-rules.md) · [handoff.schema.json](references/handoff.schema.json) (machine-read header) · [sources](references/sources.md)
 
 
 ## reference: crew-rules.md
@@ -265,6 +296,48 @@ Unsure whether a note goes into `CONTEXT.md` · `CLAUDE.md` · `.claude/rules/` 
 - Pieces cover the whole task with no gap and no overlap.
 - Every worker returned; failed pieces are marked not checked.
 - Serious items were opened by the main session.
+
+
+## reference: log-otel-genai.md
+
+# Log fields mapped to OpenTelemetry GenAI (`gen_ai.*`)
+
+Part of skill `handoff`. Open when someone wants to ship the superuser log to an OpenTelemetry (OTel) backend or compare it with another agent tool. The log format in [`team-memory`](team-memory.md) section 5 does not change; this is a read-only map.
+
+Source: OpenTelemetry GenAI semantic conventions, `docs/gen-ai/gen-ai-spans.md` · `gen-ai-agent-spans.md` · `execute-tool.md` in https://github.com/open-telemetry/semantic-conventions-genai (the old opentelemetry.io page now redirects there). Checked 2026-12-10. Status of every `gen_ai.*` attribute and operation name there: **Development**, so names can still change. Only `error.type` is Stable. Review-by 2027-03-10.
+
+## Field map
+
+| Log field (`log/<date>/<agent>.jsonl`) | OTel attribute | Fit |
+|---|---|---|
+| `event: run` (lead hands work to a subagent) | span `invoke_agent` · `gen_ai.operation.name` = `invoke_agent` | Close. Span name `invoke_agent {gen_ai.agent.name}` |
+| `event: PostToolUse` · `tool` | span `execute_tool {gen_ai.tool.name}` · `gen_ai.operation.name` = `execute_tool` | Close |
+| `tool` | `gen_ai.tool.name` | Same value (`Bash` · `Edit` ...) |
+| `tool_use_id` | `gen_ai.tool.call.id` | Same meaning (id from the model side) |
+| `role` (agent type called) · `agent` (type of the actor) | `gen_ai.agent.name` | Name only |
+| `id` · `spawned_id` (8-char short id) | `gen_ai.agent.id` | Ours is a short Claude Code id, not a stable agent resource id |
+| `session` (8 chars) | `gen_ai.conversation.id` | Truncated; a full id would be needed for joins |
+| `model` · `lead_model` | `gen_ai.request.model` | Model in use; `role_model` is what the lead asked for |
+| `resolved_model` | `gen_ai.response.model` | Same |
+| `tokens.input` · `tokens.output` | `gen_ai.usage.input_tokens` · `gen_ai.usage.output_tokens` | Same. OTel input counts may include cached tokens per provider; ours leave cache out (SUMMARY says so) |
+| `tokens.cacheRead` | `gen_ai.usage.cache_read.input_tokens` | Same |
+| `tokens.cacheCreate` · `cacheCreate1h` | none found in the spec | Keep as a custom `sqt.*` attribute |
+| `ok: false` | `error.type` (Stable) | We store pass/fail only, no error class |
+| `target` (file · command · URL, redacted) | `gen_ai.tool.call.arguments` (Opt-In) | Redacted and cut to 2,000 chars; send only if the user opts in |
+| `prompt` (user message, redacted) | `gen_ai.input.messages` (Opt-In) | Same; never send by default |
+| `ts` | span start time | We log one point, not start and end; `duration_ms` on `run` gives length |
+| `duration_ms` | span end minus start | Only on `run` rows |
+| `provider` | `gen_ai.provider.name` | Not logged; constant `anthropic` for Claude Code |
+
+## No OTel equivalent (keep as `sqt.*` custom attributes)
+
+`correction` · `event: review` (`task` `round` `by` `result` `high` `mid` `low`) · `event: expect` · `event: feedback` · `step` · `brief_sections` · `estimate_tokens` · `account` · `inferred`.
+
+## Rules for any exporter
+
+1. Content fields (`gen_ai.input.messages` · `gen_ai.tool.call.arguments` · results) are Opt-In in the spec and stay off unless the user turns them on; the log is already redacted but still holds file names, commands and typed messages (see [`retention-and-redaction`](../../learn-loop/references/retention-and-redaction.md)).
+2. An exporter reads the jsonl; it never changes what the hook writes.
+3. Not built or run: this map is on paper only (2026-12-10).
 
 
 ## reference: outside-team.md

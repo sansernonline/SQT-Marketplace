@@ -12,13 +12,14 @@ Use when a flyer or name card goes to a print shop
 - Sending a flyer, poster, name card, sticker, vinyl banner, or sign to a shop
 - The shop sends the file back (colors off · white edge after cutting · Thai text off or strange letters · pixelated image)
 - Working in Canva or another RGB program and then sending to a print shop
+- A T-shirt, mug, poster or other print-on-demand (POD) product goes to Printful, Printify or a similar service (step 3, POD branch)
 
 Not for: screen posts or ads → `campaign-set` (sRGB, not CMYK) · online-store product pictures → `marketplace-product-images` · beauty and contrast review → `design-review` (do first) · brand colors, fonts, logo → `brand-kit` · Word/PDF documents read on screen → `software-development:document-design`. The reviewer for this file is agent `design-critic`.
 
 ## Steps
 1. **Ask the shop 5 things:** real size · bleed · accepted file types (AI · PDF · PSD · JPG) · the CMYK color profile · for a vinyl banner, where the edge fold or grommet holes go. None of the 8 Thai shops checked states a profile on its website, only "CMYK", so you must ask.
 2. **Set the page to the real size plus bleed.** Default bleed **3 mm** on every side. Extend backgrounds and fills to the bleed edge; keep text and logo at least **3 mm** inside the cut line. Thai name card 90 × 55 mm (file with bleed 96 × 61 mm; an 85 × 55 size exists, ask the shop). Vinyl banner: edge fold 3 cm per side · text at least 5 cm from the edge · grommets every 50 cm (รอยืนยัน, one shop's figures).
-3. **Set CMYK from the start.** Vivid screen colors (neon green · bright blue) cannot be printed. If working in Canva or RGB, tell the user the colors will look duller and have the shop make a proof first. Give the shop the Pantone code for key brand colors. If the shop names no CMYK profile, do not choose one yourself: send CMYK, tell the shop which profile you used, and ask for a proof (profile table in the reference).
+3. **Set the colour mode by the process.** Print-on-demand (Printful, Printify and similar): design and export in **sRGB** (Printful names sRGB IEC61966-2.1), usually PNG, at the size and DPI the product page states; the service converts to CMYK itself, so do not send CMYK, Adobe RGB or ProPhoto files, and use the service's mockup or CMYK preview to judge colour. Steps 4 and 7 do not apply to POD; follow the product's own file guidelines. Offset or digital press at a print shop: **set CMYK from the start.** Vivid screen colors (neon green · bright blue) cannot be printed. If working in Canva or RGB, tell the user the colors will look duller and have the shop make a proof first. Give the shop the Pantone code for key brand colors. If the shop names no CMYK profile, do not choose one yourself: send CMYK, tell the shop which profile you used, and ask for a proof (profile table in the reference).
 4. **Small text and thin lines use pure 100K black only.** No rich black or registration black (a small plate shift blurs the text). Rich black is for large areas only. Total ink of all colors at most 300%.
 5. **Resolution at real size.** Flyer, name card, poster, sticker: **300 ppi** (some shops accept 266; 72 is a screen value). Vinyl banner: **70–150 ppi** by viewing distance (close 150 and up · farther than 5 m 72 is enough · several meters wide can go below 100 · text and logo as vector). Never enlarge a small image and call it 300. Real resolution = pixel count ÷ print size in inches; read pixel size with Pillow, not the dpi value in the file.
 6. **Thai fonts.** Check vowels and tone marks on screen first. If they float or sink, turn on the World-Ready composer (Illustrator/Photoshop: Preferences › Type › Show Indic Options, then Middle Eastern & South Asian or World-Ready). Then **Create Outlines** or embed the fonts in the PDF. Outlines freeze what you see, so a wrong tone mark at conversion is wrong permanently; keep 1 editable set. Check the font license allows embedding and printing: OFL fonts yes; SIPA national fonts (รอยืนยัน); purchased or aggregator fonts read the license, and if unsure convert to outlines (table in the reference).
@@ -43,7 +44,7 @@ Passing still means you must ask the shop and ask for a proof. With no poppler t
 ## Check before done
 - Got the shop's answers to all 5 things, or noted which it did not answer
 - Page size = real size + bleed · all text inside the safe margin
-- CMYK · small text in 100K black · no color with total ink over 300%
+- Print shop: CMYK · small text in 100K black · no color with total ink over 300% · POD: sRGB at the product page's size and DPI, no CMYK file
 - Every image passes the resolution at real size
 - Thai vowels and tone marks looked right before outlines · `pdffonts` passes · the font license allows embedding and printing
 - Told the user screen color and print color differ, and asked for a proof before a large run
@@ -53,6 +54,8 @@ Passing still means you must ask the shop and ask for a proof. With no poppler t
 - [`references/print-specs.json`](references/print-specs.json) — thresholds the script reads
 - [`references/sources.md`](references/sources.md) — open when re-checking sources (last checked 2026-10-26)
 - [`references/label-packaging.md`](references/label-packaging.md) — open for stickers, boxes and pouches: dieline, bleed, and the text Thai law requires on food and cosmetic labels
+- [references/multipage-imposition.md](references/multipage-imposition.md) — open for a booklet, catalogue or any job over 2 pages: page count multiples, binding, imposition, creep
+- [references/packaging-dieline-ppwr.md](references/packaging-dieline-ppwr.md) — open for a box or pouch: dieline workflow and EU packaging rules (only if sold into the EU)
 
 
 ## reference: label-packaging.md
@@ -160,6 +163,101 @@ Other clauses:
 - Internal: `print-specs.md`, `print-specs.json` · read 2026-11-29
 
 
+## reference: multipage-imposition.md
+
+# Multi-page print: booklet, imposition, page count
+
+Open for a booklet, catalogue, menu book, magazine, annual report or any job over 2 pages. Single-sheet bleed, ppi and PDF type are in `print-specs.md`; this file adds page count, binding, imposition and creep. Numbers below are common shop practice (อนุมาน) unless marked; every Thai printer sets its own, so ask the questions in section 5 first.
+
+## 1 · Page count must fit the sheet
+
+A sheet printed both sides and folded gives pages in blocks. Design the count to match, or the shop adds blank pages.
+
+| Binding | Page count rule | Note |
+|---|---|---|
+| Saddle stitch (เย็บมุงหลังคา, staples through the fold) | Multiple of 4, cover included | A common limit is about 60 to 80 pages by paper weight; ask the shop |
+| Perfect bound (ไสกาว) | Usually a multiple of 4; shops often fold in 8 or 16 page signatures, so ask which | Needs a spine width and a minimum page count (often about 40+; ask) |
+| Sewn or hardcover | Multiple of 8 or 16 by the press | Ask for the signature size |
+| Wire-o or spiral | Any even number | Keep text clear of the punched edge |
+
+Count from page 1 on the front cover right side. Odd page numbers are right-hand pages, even are left-hand. Inside covers count as pages 2 and the second-last. Plan blank pages on purpose (notes, ads) rather than let them fall where they may.
+
+## 2 · Spreads or single pages
+
+1. **Ask first:** does the shop want reading-order single pages (the usual for offset and digital), or printer spreads? Never impose yourself unless asked; the shop's software does it and a self-imposed file breaks that flow.
+2. Build every page at trim size with bleed on all outer edges (3 mm default, see `print-specs.json`), one page per PDF page, in reading order.
+3. Cover as its own file when the stock differs, with the spine width given by the shop for the final page count and paper. Changing the page count changes the spine.
+4. Facing pages share a gutter: keep text 10 to 15 mm from the binding edge for perfect bound, since the page curves into the spine (อนุมาน; ask the shop). Pictures across a spread must line up at the fold; do not put faces or key text on the fold.
+
+## 3 · Imposition and creep (when you must hand over printer spreads)
+
+- Imposition is the order that places pages on the press sheet so they fall in sequence after folding. For a saddle-stitch booklet of N pages, the outer sheet carries pages N and 1 on one side and 2 and N-1 on the other, and each inner sheet continues inward the same way.
+- **Creep:** in a thick saddle-stitch booklet the inner sheets push outward when folded, so inner pages lose margin at the outer edge. The shop compensates by shifting pages; you keep outer margins larger than the minimum (at least 5 mm of safe margin on thick booklets, ask for the shop's figure).
+- Check imposition with the shop's proof or a folded white dummy (a printed mock-up of the real page count and paper), since a numbering error shows only after folding.
+
+## 4 · Files for multi-page jobs
+
+1. One PDF, pages in reading order, with fonts embedded and images at 300 ppi at final size (`print-specs.md`).
+2. Page numbers and running heads on a master layer so they stay consistent; check the first page numbered 1 sits on a right-hand page.
+3. Check every spread for a heading cut by the fold, a table split across the gutter, and a widow (one word on its own line).
+4. Run the preflight in `print-ready-files` on the whole file, not on page 1.
+5. Name the file with the page count: `<project>-booklet-24pp-a5-2026-12-10.pdf`.
+
+## 5 · Printer questions (ask before designing)
+
+1. Binding, page count limit and the multiple you need (4, 8 or 16)?
+2. Trim size, paper weight for cover and inner pages, and the spine width formula or your calculator?
+3. Single pages in reading order or printer spreads; PDF/X type?
+4. Gutter margin, creep allowance, bleed?
+5. Do you supply a dummy or a digital proof, and what does it cost?
+
+(รอยืนยัน · agent: take one Thai printer's booklet specification page and replace the "ask" values above with its numbers.)
+
+
+## reference: packaging-dieline-ppwr.md
+
+# Packaging dielines and EU packaging law (conditional)
+
+Open for a box, carton, sleeve or pouch design. Basic dieline, bleed and Thai label law are in [`label-packaging.md`](label-packaging.md); this file adds the artwork steps for a box and the EU packaging regulation that applies only when the pack is sold in the EU. Not legal advice.
+
+## 1 · Dieline workflow for a box
+
+1. Get the dieline from the box maker, for the exact box style (straight tuck end, reverse tuck, sleeve, mailer, pouch) and board thickness. Do not draw one from memory; a 1 mm error shows at the fold.
+2. Layers: dieline in a named spot colour (cut, fold, glue, bleed lines on separate layers), artwork below, finish layers (foil, emboss, spot varnish, white ink) each separate. Hide or keep the dieline per the printer.
+3. Panel order and orientation: front, back, sides, top and bottom flaps. Rotate text on each panel so it reads upright when the box stands as the customer sees it (`label-packaging.md`, section 1). Keep text and barcodes clear of folds and glue flaps by the printer's safe margin.
+4. Bleed past cut lines, and let colour wrap across a fold only if the maker says tolerance allows; colour change at a fold shows the shift.
+5. Barcode on a flat panel, high contrast, quiet zone kept, size per the standard (GS1 guidance; `(รอยืนยัน · ภายนอก: open the GS1 Thailand size page)`).
+6. Mock up: print the dieline at 100% on plain paper, cut and fold it, check the fit and the reading direction. Ask for a printed proof or white sample before the run.
+
+## 2 · EU Packaging and Packaging Waste Regulation (PPWR): applies only if you sell into the EU
+
+Ask the owner first: does the product go to the EU, now or planned? **No** → skip this section and write "EU packaging rules not applied: no EU sales" in the handoff. **Unknown** → write `(รอยืนยัน · ผู้ใช้: sells into the EU? yes / no)` and continue with section 1.
+
+Facts opened 2026-12-10, source: European Commission, packaging waste page https://environment.ec.europa.eu/topics/waste-and-recycling/packaging-waste_en :
+- Regulation (EU) 2025/40, in force since 11 February 2025, generally applies from **12 August 2026**.
+- Aim: all packaging on the EU market recyclable in an economically viable way by 2030.
+
+Not confirmed this round (the full EUR-Lex text did not load): `(รอยืนยัน · ภายนอก: open https://eur-lex.europa.eu/eli/reg/2025/40/oj and read the Articles on labelling and harmonised sorting marks, material and substance restrictions, minimised packaging and empty space, reuse and recycled content, and the dates each starts)`. Until then:
+
+| Design decision | Safe default if the pack goes to the EU | Label |
+|---|---|---|
+| Material and recyclability | Prefer a single material or an easily separable one; avoid foil laminates and mixed plastic-paper layers the recycler cannot split; ask the box maker for the recyclability statement | อนุมาน from the stated aim |
+| Packaging size and empty space | Size the box to the product; avoid oversize boxes, false bottoms and thick inserts that only add volume | อนุมาน; the numeric limit is `(รอยืนยัน)` |
+| Labels and sorting marks | Leave an empty panel space for a material or sorting mark the regulation may require; do not invent one | รอยืนยัน |
+| Print claims ("recyclable", "eco", "plastic free") | Send every claim to `copy-claims-check`; keep proof of the material | จากกติกาในชุดนี้ |
+| Producer duties (registration, representative in each country) | Belong to the seller, not the designer; flag them to the owner | `(รอยืนยัน · ภายนอก)` |
+
+Also conditional on the product, not the pack: EU food-contact and toy or cosmetic rules; outside this file.
+
+## 3 · Handoff checklist
+
+- Dieline file name, box style and board recorded; mock folded and checked.
+- Every panel reads upright; barcode scanned from a proof.
+- Finish layers named; spot colours listed.
+- EU line written: applied, skipped (no EU sales) or `(รอยืนยัน)`.
+- Thai label text checked in `label-packaging.md`.
+
+
 ## reference: print-specs.md
 
 # Print specs: sizes, resolution, PDF types, color profiles, font licenses, example
@@ -233,3 +331,4 @@ Last checked 2026-10-26.
 - Color profiles: [ICC registry FOGRA39](https://registry.color.org/cmyk-registry/fogra39) · [ICC registry FOGRA51](https://registry.color.org/cmyk-registry/fogra51) · [ECI downloads](https://www.eci.org/doku.php?id=en:downloads)
 - PDF/X: [CreativePro](https://creativepro.com/choosing-the-right-pdf-preset/) · the PDF Association conformance table (read through search results, the web page returned 403) · iso.org and helpx.adobe.com returned 403 when checked
 - Fonts: [OFL FAQ](https://openfontlicense.org/ofl-faq/) · [DIP-SIPA license](https://fedoraproject.org/wiki/Licensing/DIP_SIPA_Font_License) · floating tone marks: [Wongnai](https://www.wongnai.com/articles/how-to-fix-thai-intonation-marks) · [Grappik](https://grappik.com/how-to-fix-thai-intonation-marks) (no Adobe page was found, so it is still a method from users)
+- Print-on-demand colour (checked 2026-12-10): [Printful: prepare the perfect print file](https://www.printful.com/blog/everything-you-need-to-know-to-prepare-the-perfect-printfile) ("Use standard RGB IEC61966-2.1 (sRGB)" · PNG or JPEG · 150–300 DPI by product · max upload 200 MB; Printful's help-center articles returned 403) · [Printify: common print design mistakes](https://printify.com/guide/common-print-design-mistakes-and-limitations/) (uploads are RGB; print providers convert to CMYK and each provider's conversion may vary; Printify's help center returned 403, so per-product DPI and formats are read in its Product Creator)

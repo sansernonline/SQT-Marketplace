@@ -4,7 +4,7 @@
 
 วางแผนเงิน ดูพอร์ต และเทรดอย่างมีวินัย ไม่ชี้นำ
 
-agent 5 · skill 25 (ของ plugin 12 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 11 · ส่งงานต่อให้ —
+agent 5 · skill 25 (ของ plugin 12 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 13 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/trading-finance/`](../../../plugins/trading-finance/)
 
@@ -35,7 +35,9 @@ agent 5 · skill 25 (ของ plugin 12 · ของกลางจาก super
 | playbook | ทำอะไร | ขั้น |
 |---|---|---|
 | [`ea-check`](#pb-ea-check) | before an EA or trading bot touches real money | 6 |
+| [`fund-bond-pick`](#pb-fund-bond-pick) | shortlist funds, bonds or deposits for one sum | 6 |
 | `learn-from-session` | เรียนรู้จากงานที่ผ่านมา (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
+| [`market-watch`](#pb-market-watch) | set up a watchlist with news and price alerts | 6 |
 | [`money-plan`](#pb-money-plan) | วางแผนการเงินส่วนตัว | 5 |
 | [`portfolio-check`](#pb-portfolio-check) | เช็กพอร์ตลงทุน | 5 |
 | [`pre-trade`](#pb-pre-trade) | เตรียมก่อนเทรด | 6 |
@@ -51,6 +53,18 @@ agent 5 · skill 25 (ของ plugin 12 · ของกลางจาก super
 ### before an EA or trading bot touches real money · `ea-check`
 
 ![before an EA or trading bot touches real money](playbooks/ea-check.png)
+
+<a id="pb-fund-bond-pick"></a>
+
+### shortlist funds, bonds or deposits for one sum · `fund-bond-pick`
+
+![shortlist funds, bonds or deposits for one sum](playbooks/fund-bond-pick.png)
+
+<a id="pb-market-watch"></a>
+
+### set up a watchlist with news and price alerts · `market-watch`
+
+![set up a watchlist with news and price alerts](playbooks/market-watch.png)
 
 <a id="pb-money-plan"></a>
 

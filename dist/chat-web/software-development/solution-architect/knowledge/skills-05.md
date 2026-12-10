@@ -420,6 +420,8 @@ Use for CI/CD, Jenkins, releases, rollback or Windows code signing
 | A Jenkinsfile, Jenkins credentials, Helm deploy from Jenkins | [`references/jenkins-pipeline.md`](references/jenkins-pipeline.md) and [`references/jenkinsfile-voice-clinic.md`](references/jenkinsfile-voice-clinic.md) |
 | Release day plan, who approves, what to check after deploy | [`references/deployment-plan-template.md`](references/deployment-plan-template.md) |
 | Signing a Windows `.exe`, `.msi`, `.msix` or script: self-signed certificate, publisher name, timestamp, moving to a CA | [`references/windows-code-signing.md`](references/windows-code-signing.md) with `scripts/new-code-signing-cert.ps1` and `scripts/sign-windows.ps1` |
+| A release that must be provable: cosign / Sigstore signing, SLSA provenance, SBOM in CI, verify step | [`references/signed-releases-and-sbom.md`](references/signed-releases-and-sbom.md) |
+| Feature flags: OpenFeature, flag kinds and lifetime, removing old flags | [`references/feature-flags-and-openfeature.md`](references/feature-flags-and-openfeature.md) |
 
 ## When to use this skill
 
@@ -605,6 +607,68 @@ _[รูปขั้นตอน deploy: Tag release → CI สุดท้า�
 - Send announcement to #releases
 - Close release ticket
 ```
+
+
+## reference: feature-flags-and-openfeature.md
+
+# Feature flags: OpenFeature and flag debt
+
+Use when: adding a feature flag, choosing a flag tool, or cleaning up flags nobody dares remove. Release method and canary numbers: `release-and-rollback.md`. Trunk-based branches that hide work behind a flag: `pipeline-design.md`.
+
+Source, checked 2026-12-10: [OpenFeature intro](https://openfeature.dev/docs/reference/intro) (CNCF incubating project per the page footer). Code shapes for a specific language SDK were not opened; read that SDK's page before copying.
+
+## 1 · Four kinds of flag, four lifetimes
+
+| Kind | Purpose | Lifetime | Owner |
+|---|---|---|---|
+| Release | Merge unfinished code, turn on when ready | Days to a few weeks; remove right after 100% rollout | The developer |
+| Experiment | A/B test | Until the result is decided | Product |
+| Ops (kill switch) | Turn a heavy or risky part off in an incident | Long; keep on purpose, list it in the runbook | On-call team |
+| Permission | Plan or customer tier | Long; this is really an entitlement, store it as data | Product |
+
+Name the kind in the flag key (`release_`, `exp_`, `ops_`, `perm_`) so a reader knows if it may be deleted.
+
+## 2 · What OpenFeature gives you
+
+OpenFeature is a vendor-neutral specification and SDK API for flags. Your code calls one API; a **provider** translates to the flag system you use, so changing tool means changing the provider, not every call site.
+
+| Concept | Meaning |
+|---|---|
+| Evaluation API | The call your code makes: get a boolean, string, number or object flag with a default |
+| Provider | Adapter to the flag system (a hosted service, a self-hosted server, a file, in-memory for tests) |
+| Evaluation context | Data a decision may depend on: user id, tenant, region |
+| Hooks | Extension points around an evaluation: validation, logging, telemetry |
+| Events | Provider ready, error, configuration changed |
+
+- Worth it when you use more than one flag tool, expect to switch, or want one logging hook for every flag. For a handful of release flags in one app, a plain config value is enough; do not add a layer for its own sake.
+- Always pass a **safe default**: the value used when the provider is down. Pick the behaviour that is safe if the flag system fails, and write it in the code review.
+- Tests: use an in-memory provider and test both values of every flag that is still alive.
+- Never put secrets or personal data in the evaluation context sent to a hosted provider (`pdpa-compliance`).
+
+## 3 · Flag debt: stop it at creation
+
+Every flag created gets, in the same pull request:
+
+1. An owner (a person, not a team name)
+2. A kind (section 1) and an **expiry date** for release and experiment flags
+3. A ticket "remove flag X" opened at creation, due on the expiry date
+4. The two code paths covered by tests
+
+Why: each flag doubles the paths to test, and a flag left in place after rollout is dead code that still breaks.
+
+## 4 · Removing a flag, in order
+
+1. Confirm 100% on for the agreed period (release flags: usually one full release cycle) and no incident open.
+2. Delete the losing code path and the flag check in one pull request. Keep the winning path as normal code.
+3. Delete the flag in the flag system only after that code is in production, so no old version still reads it.
+4. Remove the flag's tests for the old path.
+
+## 5 · Monthly check
+
+- List flags older than their expiry, or with no owner. The list comes from the flag tool or `grep` for the flag prefix.
+- A flag with 100% on or 0% for 30+ days and kind release: remove it.
+- Count live flags in the release notes or sprint review; a number that only grows is the signal.
+- A flag changed in production is a production change: who changed it and when goes in the audit trail, and the approver follows the same rule as a deploy (`SKILL.md` gates).
 
 
 ## reference: jenkins-pipeline.md
@@ -1376,6 +1440,103 @@ During a 5% canary, when the 1-hour window is not yet full, you may use the shor
 - No manual deploy by following steps in a Word file: on the day the author is out sick, nobody can deploy.
 
 
+## reference: signed-releases-and-sbom.md
+
+# Signed releases, SLSA provenance and SBOM in CI
+
+Use when: a release must be provable (customer, tender, EU Cyber Resilience Act (CRA) duty, "was this built by your CI?") · you add signing, provenance or a software bill of materials (SBOM) to a pipeline. Windows `.exe` or `.msix` signing is a different thing: `windows-code-signing.md`.
+
+Sources, checked 2026-12-10: [SLSA levels](https://slsa.dev/spec/v1.1/levels) · [SLSA build requirements](https://slsa.dev/spec/v1.2/build-requirements) · [cosign sign blob](https://docs.sigstore.dev/cosign/signing/signing_with_blobs/) · [cosign verify](https://docs.sigstore.dev/cosign/verifying/verify/) · [GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) · [concepts](https://docs.github.com/en/actions/concepts/security/artifact-attestations). Commands below were read from these pages, not run here.
+
+## 1 · What each piece proves
+
+| Piece | Proves | Does not prove |
+|---|---|---|
+| Signature (cosign) | This file was signed by this identity | The code is safe |
+| Provenance (SLSA) | Which repo, commit and workflow built it | The repo itself was clean |
+| SBOM | Which components are inside | Those components have no flaw (scan it) |
+
+All three attach to the one artifact from "build once": sign and attest the artifact you promote, by digest, never a rebuild.
+
+## 2 · SLSA Build track: pick a level
+
+The spec current on the site is v1.2; the level text below is stable across v1.1 and v1.2.
+
+| Level | Requirement | In practice |
+|---|---|---|
+| Build L1 | Provenance exists | CI writes a provenance file |
+| Build L2 | Signed provenance from a hosted build platform | Hosted CI plus a signing step the build cannot forge by accident |
+| Build L3 | Hardened platform: signing secrets unreachable by build steps, fresh isolated build each time | Hosted CI with a reusable workflow that does the build and the attestation |
+
+- GitHub says artifact attestations alone give **Build L2**; L3 needs the build in a shared reusable workflow that isolates the build from the calling workflow. A self-hosted runner that is reused between jobs does not meet "fresh environment" without extra work `(รอยืนยัน · ภายนอก: GitHub's exact wording on self-hosted runners)`.
+- Claim the level you can show. Say "Build L2" in the release notes only after a verify command passes (section 4).
+- Jenkins, Azure DevOps and GitLab: the SLSA page above does not list them. Check the platform's own provenance feature `(รอยืนยัน · ภายนอก: provenance support per platform)`, or sign with cosign and call it signed, not "SLSA L2".
+
+## 3 · Sign with cosign (Sigstore)
+
+Keyless signing uses the CI job's identity token, so no private key sits in the pipeline.
+
+```
+# file (zip, installer, binary): the bundle holds signature, certificate, log proof
+cosign sign-blob app-1.4.0.zip --bundle app-1.4.0.zip.sigstore.json
+
+# a key you hold in a KMS or file, non-interactive
+cosign sign-blob --yes --key cosign.key --bundle app-1.4.0.zip.sigstore.json app-1.4.0.zip
+```
+
+- Ship the `.sigstore.json` next to the file. Without it nobody can verify.
+- Container image: `cosign sign IMAGE@sha256:<digest>` (sign the digest, not a tag; the form is from cosign's container-signing page, which was not opened) `(รอยืนยัน · ภายนอก: cosign sign page, current flags)`.
+- In CI the job needs permission to get an identity token (GitHub: `id-token: write`).
+- Keyless signatures go to a public transparency log. For a private or air-gapped project use `--key` with a KMS key and say so.
+
+## 4 · Verify: the step people skip
+
+```
+cosign verify-blob app-1.4.0.zip --bundle app-1.4.0.zip.sigstore.json \
+  --certificate-identity=<who signed> --certificate-oidc-issuer=<issuer URL>
+
+cosign verify <image URI> --certificate-identity=<who signed> --certificate-oidc-issuer=<issuer URL>
+```
+
+The identity and the issuer must be filled in and exact. For a GitHub workflow the issuer is the GitHub Actions token issuer and the identity is the workflow path; the page shows only the GitHub OAuth issuer `https://github.com/login/oauth`, so take both values from your own signing run `(รอยืนยัน · ภายนอก: Actions OIDC issuer string)`.
+
+## 5 · GitHub Actions shape
+
+```yaml
+permissions:
+  contents: read
+  id-token: write        # identity token for signing
+  attestations: write    # store the attestation
+  # packages: write      # add when pushing a container image
+steps:
+  - uses: actions/attest@v4          # pin to a commit SHA in real use
+    with:
+      subject-path: dist/app-1.4.0.zip       # a binary or file
+      # image: subject-name (no tag) + subject-digest sha256:... + push-to-registry: true
+```
+
+Verify: `gh attestation verify dist/app-1.4.0.zip -R <org>/<repo>` (image: `oci://ghcr.io/<org>/<image>:<tag>`).
+
+- Pin third-party actions to a commit SHA, and grant the permissions only to the job that attests.
+- Do not attest on a pull request from a fork (no secrets rule, `SKILL.md` section 6).
+
+## 6 · SBOM in CI
+
+1. Generate at build time from the built artifact or lockfile, one file per release: `syft` or `trivy` (SPDX or CycloneDX), or the per-language CycloneDX tools in `security-gate/references/owasp-stack-checks.md`. Licence fields: `security-gate/references/license-check.md`.
+2. Attest it with the same action: `actions/attest@v4` with `sbom-path`; verify SPDX with `--predicate-type https://spdx.dev/Document/v2.3`. Or sign it as a file with cosign.
+3. Scan the SBOM for known flaws in the pipeline and fail on the severity the team agreed beforehand.
+4. Keep it with the release (release assets or the artifact store, same 30-day-or-longer retention as the artifact).
+
+## 7 · Checklist before saying "signed release"
+
+- [ ] Signed and attested artifact is the same digest that went to production
+- [ ] Verify command ran in a clean shell and passed, output saved with the release
+- [ ] No private key or token in git, logs or build steps that run untrusted code
+- [ ] SBOM generated per release, scanned, stored
+- [ ] The level claimed (L1 / L2 / L3) matches section 2 and what the verify step shows
+- [ ] EU CRA duties (if you sell into the EU): `software-law/references/eu-cra.md`
+
+
 ## reference: sources.md
 
 # Sources · jenkins-pipeline
@@ -1405,6 +1566,13 @@ During a 5% canary, when the 1-hour window is not yet full, you may use the shor
 - Signing errors and Store account: [MSIX signing known issues](https://learn.microsoft.com/en-us/windows/msix/package/signing-known-issues) (2026-04-15; publisher must match certificate subject) · [Open a developer account](https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/open-a-developer-account) (2026-10-29; no registration fee in the new flow)
 - Capabilities: [App capability declarations](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations) (2026-12-03; full-trust packaged desktop apps declare `runFullTrust`)
 - Two Microsoft pages list different Artifact Signing countries (code-signing-options: USA, Canada, EU, UK; quickstart: also Australia, New Zealand, Japan, South Korea, Singapore, Switzerland, Norway, Israel); Thailand is on neither. Velopack's signing page still says EV gives instant SmartScreen reputation, which Microsoft's pages say ended in 2024. Prices are not stored; open the code-signing-options page.
+
+# Sources · signed releases and feature flags
+
+### Checked 2026-12-10
+
+- Signed releases: see the source list at the top of `signed-releases-and-sbom.md` (SLSA v1.1 levels and v1.2 build requirements, Sigstore cosign sign and verify pages, GitHub artifact attestation pages). Not opened: the cosign container-signing page, the GitHub Actions OIDC issuer page.
+- Feature flags: [OpenFeature intro](https://openfeature.dev/docs/reference/intro). The JavaScript SDK page returned empty; no SDK code is copied.
 
 
 ## reference: windows-code-signing.md

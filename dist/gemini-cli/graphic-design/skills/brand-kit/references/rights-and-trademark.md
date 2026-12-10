@@ -10,11 +10,22 @@
 | Fonts, stock photos, icons, AI platform output inside the design | The licence of each item, not the client | A list of each item with its licence and whether the client's use is covered |
 
 Sections from WIPO Lex, checked 2026-12-09 (links in `ip-basics.md`). A US client may expect the US default, which is the reverse of ม.10; say which law the contract follows.
+Revision rounds, kill fee, assignment or licence, and the handover pack: [`client-job-terms.md`](client-job-terms.md).
 
 ## 2. AI-assisted work
 - Only the human-made parts are protected in Thailand and the US; prompts alone are not enough (sources and status in `ip-basics.md`).
 - Keep a **human-contribution log** in the brand folder (`brand-kit/v1/rights/`): sketches, what was redrawn by hand, edits, tool and model version, date. It is the evidence of the human part.
 - Tell the client in the handoff which parts were AI-made and may carry no copyright. A licence to use an AI tool commercially does not by itself mean anyone owns the output.
+
+## 2b. EU AI Act Article 50 — only if the work is shown or sold in the EU
+Skip this section when neither the owner nor the client publishes into the EU. If they do:
+- **Who must do what.** The AI tool's provider must mark its output in a machine-readable way (Art. 50(2)); that is the tool vendor's duty, so do not strip that metadata on export. Whoever publishes a **deep fake** (an AI image, audio or video that resembles real people, objects, places or events and could pass as real) must disclose that it is AI-generated or manipulated (Art. 50(4)).
+- **Creative work.** For evidently artistic, creative, satirical or fictional work, the duty shrinks to disclosing that AI content exists, in a way that does not spoil the work (a credit line, caption or the platform's AI label).
+- **When.** At the latest at first exposure, clearly; the transparency duties apply from 2 August 2026.
+- **How, in practice.** Keep or add Content Credentials (C2PA) per `design-by-type` [`tools-and-c2pa.md`](../../design-by-type/references/tools-and-c2pa.md), set the platform's AI label per `campaign-set` `references/ai-disclosure.md`, and note the label in the handover pack (`client-job-terms.md` section 3).
+- The Commission's Code of Practice on marking and labelling AI content is voluntary; a transition to 2 December 2026 for marking by tools already on the market before 2 August 2026 is reported by law firms only (รอยืนยัน · ภายนอก: the Digital Omnibus text in the Official Journal).
+
+Sources (checked 2026-12-10): [European Commission, Code of Practice on marking and labelling AI-generated content](https://digital-strategy.ec.europa.eu/en/news/commission-publishes-code-practice-marking-and-labelling-ai-generated-content) (published 2026-06-10; "from 2 August 2026"; voluntary) · Article 50 wording read on the unofficial mirror https://artificialintelligenceact.eu/article/50/ because EUR-Lex returned an empty page (รอยืนยัน · ภายนอก: compare with Regulation (EU) 2024/1689 on EUR-Lex) · Art. 3(60) deep fake definition not opened (รอยืนยัน · ภายนอก: same).
 
 ## 3. Check the mark before the owner commits
 Do this before the logo goes on anything printed or before the name is announced:

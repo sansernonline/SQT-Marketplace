@@ -14,6 +14,7 @@ description: Use for a watchlist, news that moves my stocks or price alerts
 | Following new stocks, or rebuilding a watchlist | [references/watchlist-setup.md](references/watchlist-setup.md) |
 | Which news or events matter for my stocks, or the week ahead | [references/news-impact.md](references/news-impact.md) |
 | Price or news alerts on watched symbols, with cooldowns | [references/alert-set.md](references/alert-set.md) |
+| Short selling, HFT or API trading, or SET measures such as tick size and OTR fees | [references/set-trading-rules.md](references/set-trading-rules.md) |
 | FOMC, NFP, US CPI or กนง. dates for FX, gold and index trades | [references/fx-macro-calendar.md](references/fx-macro-calendar.md) |
 
 Templates: [references/watchlist-template.md](references/watchlist-template.md). Worked example: [references/worked-example.md](references/worked-example.md). The alert work is run by the `alert-dispatcher` agent.
@@ -33,4 +34,4 @@ Templates: [references/watchlist-template.md](references/watchlist-template.md).
 - Never fill in a guessed date for news or results; "nothing scheduled" is a valid answer.
 - Batch many symbol checks into one run, and respect the data source's rate limits.
 
-Before any trade that follows from a news item, follow the playbook [pre-trade](../../playbooks/playbook-pre-trade.md).
+Setting up a whole watchlist with alerts → playbook [market-watch](../../playbooks/playbook-market-watch.md). Before any trade that follows from a news item, follow the playbook [pre-trade](../../playbooks/playbook-pre-trade.md).

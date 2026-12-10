@@ -19,6 +19,7 @@ description: Use when a task produces a screen or mockup for web, phone or Windo
 | Web app, dashboard, admin, SaaS, landing or scroll-motion site | [`parts/web-app-design/guide.md`](parts/web-app-design/guide.md) |
 | Phone app (PWA · React Native · Flutter) | [`parts/mobile-app-design/guide.md`](parts/mobile-app-design/guide.md) |
 | Native-looking Windows 11 app (WinUI 3 · MAUI · Avalonia) | [`parts/windows-app-design/guide.md`](parts/windows-app-design/guide.md) |
+| Screen reader support in a native or Flutter app (Narrator · TalkBack · VoiceOver · `Semantics`) | [`references/accessibility-native.md`](references/accessibility-native.md) |
 
 Real colors, fonts, components (also chart colors) live in the platform parts above; this page sets only spacing, size, order and states. Not for: printed documents → `document-design` · slides → `slide-deck`. User flow before drawing → agent `ux-designer` (template: [`references/ux-spec-outputs.md`](references/ux-spec-outputs.md)).
 

@@ -99,7 +99,8 @@ Hard rules of the two absorbed jobs (full steps in each file):
 | Company profile or capability deck page system | [references/corporate-profile-deck.md](references/corporate-profile-deck.md) |
 | Design files are messy or versions are lost | [references/file-organize.md](references/file-organize.md) · [references/naming-and-tree.md](references/naming-and-tree.md) |
 | Copying and renaming files in 1 batch | `scripts/apply_renames.py` |
-| Who owns the design or AI-made parts · check a logo or name for trademarks before use | [references/rights-and-trademark.md](references/rights-and-trademark.md) |
+| Who owns the design or AI-made parts · EU AI label if selling into the EU · check a logo or name for trademarks before use | [references/rights-and-trademark.md](references/rights-and-trademark.md) |
+| A client job: quote terms (revision rounds · kill fee · usage rights or licence) and the handover pack | [references/client-job-terms.md](references/client-job-terms.md) |
 
 ## References
 

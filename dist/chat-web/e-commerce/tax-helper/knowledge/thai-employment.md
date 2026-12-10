@@ -13,6 +13,7 @@ Use for Thai hiring, payroll, leave, SSO, labour law or holidays
 | An employer hires staff, writes a job ad or offer | [references/hiring-th.md](references/hiring-th.md) |
 | Running monthly payroll, salary withholding, ภ.ง.ด.1 | [references/payroll-th.md](references/payroll-th.md) |
 | Social security questions (contributions, benefits, filings) | [references/social-security-th.md](references/social-security-th.md) |
+| Employee Welfare Fund (กองทุนสงเคราะห์ลูกจ้าง): must we join, how much to deduct, what starts January 2027 | [references/welfare-fund-employer.md](references/welfare-fund-employer.md) |
 | Labour Protection Act questions (wages, overtime, severance, leave) | [references/labour-law-basics.md](references/labour-law-basics.md) |
 | An employee or HR needs a leave form or ledger entry | [references/doc-leave.md](references/doc-leave.md) |
 | Planning around Thai public holidays | [references/thai-holidays.md](references/thai-holidays.md) |
@@ -33,7 +34,7 @@ Other files in this folder include `leave-and-severance.md`, `leave-forms.md`, `
 - A check summary lists names and issues only, never ID card numbers or bank account numbers.
 - Holiday dates come from the official announcement, never from a formula.
 
-Whole job with several steps → playbook [monthly-close](../../playbooks/playbook-monthly-close.md) (payroll, tax and social security at month end).
+Whole job with several steps → playbook [monthly-close](../../playbooks/playbook-monthly-close.md) (payroll, tax and social security at month end) · [hire-and-payroll](../../playbooks/playbook-hire-and-payroll.md) (first hire through the first payslip).
 
 
 ## reference: 50-tawi.md
@@ -1104,3 +1105,66 @@ Headline for 2569 (2026): 2 Jan special day · Songkran 13–15 Apr · วิส
 ## Related
 
 `labour-law-basics.md` (holiday pay, ม.29) · `payroll-th.md` (pay day on a holiday) · `thai-tax` (deadline moves to next working day) · `line-oa` (timing).
+
+
+## reference: welfare-fund-employer.md
+
+# Employee Welfare Fund (กองทุนสงเคราะห์ลูกจ้าง) — the employer's duties
+
+General information, not legal advice. The Department of Labour Protection and Welfare (กรมสวัสดิการและคุ้มครองแรงงาน, กสร.) and the Ministry of Labour hotline 1506 have the final say. Facts checked 2026-12-10; sources at the bottom.
+
+Use when: an employer asks whether it must pay into the Employee Welfare Fund, how much to deduct from wages, or what changes in January 2027. The employee's side (what the money becomes, tax) belongs to the `trading-finance` plugin, if installed.
+
+## What it is
+
+A fund under the Labour Protection Act B.E. 2541, section 126, run by กสร. Employees save part of their wage (เงินสะสม), the employer adds the same amount (เงินสมทบ), and the employee gets both back with returns as a lump sum when the job ends (paid within 25 days, per the government page below). It is separate from social security (`social-security-th.md`) and from the Workmen's Compensation Fund (กองทุนเงินทดแทน, employer-only); news about a "1 Jan 2027" change may be about that fund instead.
+
+## Does the shop have to join? (decide from the owner's facts, never assume)
+
+| The business | Duty |
+|---|---|
+| Has **10 or more** employees and **no** provident fund (กองทุนสำรองเลี้ยงชีพ) | Must deduct, match and send the money (government page, 6 Aug 2569) |
+| Has 10 or more employees and **a registered provident fund** | Target group excludes it; check the fund covers every employee group (รอยืนยัน · ภายนอก: กสร. rule on partial coverage) |
+| Has fewer than 10 employees | Not in the target group today; recount each month, because crossing 10 starts the duty (รอยืนยัน · ภายนอก: how กสร. counts head-count — per branch or per employer) |
+
+Head-count, provident fund and payroll dates come from the company's own records. Unknown → write the duty as "if the company has 10+ employees and no provident fund ...".
+
+## Start date and rates
+
+| Item | Value | Status |
+|---|---|---|
+| First collection month | **January 2027 (1 ม.ค. 2570)**, moved from 1 Oct 2569 | Cabinet took up the draft decree 14 Oct 2569; a decree B.E. 2569 is indexed as published 22 Oct 2569 (Royal Gazette vol. 143, part 65 ก). The 1 Jan 2570 date comes from news reports of that decree (รอยืนยัน · ภายนอก: read section 4 of the decree in the Royal Gazette) |
+| Rate, first period | **0.25% of wages** from the employee + **0.25%** from the employer | Official for the earlier schedule (government page, 6 Aug 2569). The new ministerial regulation on rates (B.E. 2569) keeps 0.25% per news reports (รอยืนยัน · ภายนอก: the rate regulation in the Royal Gazette) |
+| Rate, later period | **0.5%** each side | Step-up date: news says 1 Jan 2575; the earlier official schedule said 1 Oct 2574 (รอยืนยัน · ภายนอก: rate regulation B.E. 2569) |
+| Wage cap | none stated on the official page | (รอยืนยัน · ภายนอก: กสร. — is there a ceiling like social security's?) |
+| What counts as "wage" | the wage as defined in the Labour Protection Act | Which extras count (overtime, commission, allowances): (รอยืนยัน · ภายนอก: กสร. guidance) |
+| Send by | 15th of the following month is reported | (รอยืนยัน · ภายนอก: LPA section 127 and the กสร. remittance notice) |
+| Late payment | a surcharge per month on the unpaid amount is reported | rate and counting rule (รอยืนยัน · ภายนอก: LPA section 127 text) |
+| Registration and filing | กสร. e-Service | form codes and register-by date (รอยืนยัน · ภายนอก: กสร. e-Service page) |
+
+Never fill a (รอยืนยัน) cell from a blog or an HR software vendor. Those are leads for where to look, not the source.
+
+## Monthly payroll steps (once the duty applies)
+
+1. Confirm the duty from the table above with the owner's head-count and provident fund status, and write the date checked.
+2. Per employee: `employee saving = wage × rate` and `employer match = the same amount`. Use the rate from the table only after its status is no longer (รอยืนยัน); until then, show the formula and the rate as "0.25% (รอยืนยัน)".
+3. Show the saving as its own deduction line on the payslip, next to social security and withholding tax; the match is an employer cost, not a deduction.
+4. Send both amounts through กสร. e-Service by the due date, and keep the receipt with the month's payroll file.
+5. When an employee leaves, tell them the fund pays them directly; the employer files whatever กสร. requires for the exit (รอยืนยัน · ภายนอก: exit form).
+
+Example (labelled, not a promise of the real rate): wage 15,000 × 0.25% = 37.50 baht saved by the employee and 37.50 matched by the employer each month.
+
+## Check before done
+
+- The duty is stated as a condition on head-count and provident fund, not assumed.
+- Every rate and date carries its status; (รอยืนยัน) values stay marked.
+- The welfare fund is not mixed with social security or the Workmen's Compensation Fund.
+- No ID card or bank account numbers in the payroll summary.
+
+## Sources
+
+- [Royal Thai Government: Employee Welfare Fund, target group and rates](https://www.thaigov.go.th/th/news/167291) · page dated 6 Aug 2569 · checked 2026-12-10 (official; 10+ employees without provident fund, 0.25% each side, lump sum within 25 days; start date there is the old 1 Oct 2569)
+- [Royal Thai Government: cabinet summary 14 Oct 2569, item on the welfare fund drafts](https://www.thaigov.go.th/th/news/170173) · checked 2026-12-10 (official; lists the draft decree on the start date and the rate regulation; resolution text in attachments not read)
+- [Office of the Council of State: law index](https://www.ocs.go.th/searchlaw/law-index/) · search snippet 2026-12-10 (decree B.E. 2569 dated 22 Oct 2569; rate regulation B.E. 2569 dated 13 Nov 2569; page itself would not open, certificate error)
+- [Ministry of Labour: Employee Welfare Fund](https://www.mol.go.th/employee/employee_fund) · checked 2026-12-10 (official; claims and payouts only, no contribution rules)
+- [Thai PBS: cabinet moves collection to 1 Jan 2570](https://www.thaipbs.or.th/news/content/571006) · news, used only to point at the decree

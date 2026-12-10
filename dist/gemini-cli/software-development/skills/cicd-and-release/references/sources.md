@@ -25,3 +25,10 @@
 - Signing errors and Store account: [MSIX signing known issues](https://learn.microsoft.com/en-us/windows/msix/package/signing-known-issues) (2026-04-15; publisher must match certificate subject) · [Open a developer account](https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/open-a-developer-account) (2026-10-29; no registration fee in the new flow)
 - Capabilities: [App capability declarations](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations) (2026-12-03; full-trust packaged desktop apps declare `runFullTrust`)
 - Two Microsoft pages list different Artifact Signing countries (code-signing-options: USA, Canada, EU, UK; quickstart: also Australia, New Zealand, Japan, South Korea, Singapore, Switzerland, Norway, Israel); Thailand is on neither. Velopack's signing page still says EV gives instant SmartScreen reputation, which Microsoft's pages say ended in 2024. Prices are not stored; open the code-signing-options page.
+
+# Sources · signed releases and feature flags
+
+### Checked 2026-12-10
+
+- Signed releases: see the source list at the top of `signed-releases-and-sbom.md` (SLSA v1.1 levels and v1.2 build requirements, Sigstore cosign sign and verify pages, GitHub artifact attestation pages). Not opened: the cosign container-signing page, the GitHub Actions OIDC issuer page.
+- Feature flags: [OpenFeature intro](https://openfeature.dev/docs/reference/intro). The JavaScript SDK page returned empty; no SDK code is copied.

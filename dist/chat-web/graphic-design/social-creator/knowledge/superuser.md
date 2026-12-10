@@ -163,7 +163,11 @@ For medium tasks and up, pick **1** playbook and read the whole file before star
 | [`design`](../../playbooks/playbook-design.md) | One logo · poster · banner · cover · icon · key visual, new or redesigned |
 | [`brand-setup`](../../playbooks/playbook-brand-setup.md) | Starting a new brand · rebrand · every post looks like a different company |
 | [`campaign`](../../playbooks/playbook-campaign.md) | Product launch · price promotion · event · seasonal promotion that needs several sizes |
-| [`image-series`](../../playbooks/playbook-image-series.md) | Images for many products · a week of posts · storyboard · a recurring character · existing images need edits · LINE stickers · rich menu |
+| [`image-series`](../../playbooks/playbook-image-series.md) | AI images that must look like one set · a week of posts · storyboard · a recurring character · existing images need edits |
+| [`product-images`](../../playbooks/playbook-product-images.md) | Listing photos for Shopee · Lazada · TikTok Shop, one product or a whole shop |
+| [`line-asset`](../../playbooks/playbook-line-asset.md) | LINE OA rich menu · LINE sticker or emoji set |
+| [`icon-set`](../../playbooks/playbook-icon-set.md) | A family of screen or brand icons · app icon and favicon in every size |
+| [`print-job`](../../playbooks/playbook-print-job.md) | Flyer · name card · banner · sticker · box · booklet going to a print shop or print-on-demand |
 | [`video`](../../playbooks/playbook-video.md) | Reels · TikTok · Shorts · video ads · animated text · animated logo |
 | [`asset-cleanup`](../../playbooks/playbook-asset-cleanup.md) | Messy files, lost logo · names like final_v2_REAL.png |
 | [`review`](../../playbooks/playbook-review.md) | Check a design before sending or going live — your own work or the user's |

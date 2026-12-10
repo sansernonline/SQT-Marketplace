@@ -41,3 +41,6 @@ description: Use when a task ends and lessons or the owner's style should stick
 ## Check before done
 - The user saw the proposed change before any skill or style file was edited.
 - The fix was tested before and after, or the check was shown to fail then pass.
+
+## References
+- [`references/retention-and-redaction.md`](references/retention-and-redaction.md) — open before writing any file under `.claude/superuser/`, or to purge old log, inbox, handoff and learn files

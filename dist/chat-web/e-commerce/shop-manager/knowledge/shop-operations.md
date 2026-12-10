@@ -34,7 +34,7 @@ Worked numbers for the parts: [references/worked-example.md](references/worked-e
 - The daily briefing lists decisions and stops there: it sends no replies, cancels no order and places no reorder.
 - A source that could not be exported today is named as missing in the report, never filled from yesterday.
 
-Whole job with several steps → playbook [stock-sync](../../playbooks/playbook-stock-sync.md).
+Whole job with several steps → playbook [stock-sync](../../playbooks/playbook-stock-sync.md) · [shop-score-recovery](../../playbooks/playbook-shop-score-recovery.md) (score or points falling) · [account-hold](../../playbooks/playbook-account-hold.md) (shop suspended or payouts held).
 
 
 ## reference: account-health.md

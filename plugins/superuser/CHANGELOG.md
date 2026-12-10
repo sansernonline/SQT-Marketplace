@@ -1,5 +1,12 @@
 # Changelog — superuser
 
+## 4.20.0 — 2026-12-10
+
+- reference ใหม่: ขนาดตาราง skill ที่ hook ส่งให้ subagent (วัด 2,610 ตัวอักษร · เพดาน 3,000 · มี self-test) ใน `context-budget` · กติกาเก็บ ปิดบัง และลบสิ่งที่ superuser เขียนใน `learn-loop` · ตารางเทียบ field ของ log กับ OpenTelemetry `gen_ai.*` ใน `handoff`
+- hook router เพิ่มแถว `stack-rust` และ `stack-go`
+- เพิ่ม `SECURITY.md` ที่ราก (hook ทำอะไร อ่านและเขียนอะไร ไม่เรียกเครือข่าย)
+- `plugin.json` เพิ่ม `license` · `homepage` · `repository` และมี `README.md` กับ `LICENSE` ประจำ plugin
+
 ## 4.19.0 — 2026-12-10
 
 - หลักคิดใหม่ `work-principles/references/research-and-decisions.md`: อ้างเฉพาะแหล่งที่เปิดจริง ป้ายความมั่นใจ ห้ามเดาข้อมูลเจ้าของ ตัดสินใจเองแล้วจด `D<n>` กฎหมายเป็นข้อมูลทั่วไป

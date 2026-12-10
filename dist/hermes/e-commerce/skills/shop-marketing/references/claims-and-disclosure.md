@@ -8,7 +8,13 @@ Use when any ad, post, live script, listing, email, creator brief or trading les
 
 Rule status: ใช้แล้ว = in force · ร่าง = draft law or announcement · ข้อเสนอ = proposed or under study. Check date for every row below: 2026-12-09 unless another date is written.
 
-Other files point here: `sales-copy` [`prohibited-claims.md`](../../sales-copy/references/prohibited-claims.md) keeps the food, supplement and cosmetics word lists (not removed); this file adds the rest. Plugin `graphic-design` `copy-claims-check` and plugin `trading-finance` link here for the shared rules (if installed).
+Other files point here: `sales-copy` [`prohibited-claims.md`](../../sales-copy/references/prohibited-claims.md) keeps the food, supplement and cosmetics word lists (not removed); this file adds the rest. Plugin `graphic-design` `copy-claims-check` holds the same 8-item list (section 0 here) with a step-by-step check, and plugin `trading-finance` links here for the shared rules (if installed).
+
+## 0 · Shared checklist (same 8 items as `copy-claims-check`)
+
+Plugin `graphic-design` `copy-claims-check` section 2 holds the same 8 items, in the same order and with the same numbers, plus the step-by-step check and result table (if installed). Change one, change both.
+
+Items (rule sections in brackets): 1 superlatives or guarantees (2 · 3) · 2 health, beauty or body-change benefit claims (3) · 3 comparing with or putting down competitors (3, food; others (รอยืนยัน)) · 4 reviews, endorsers and paid posts (3 · 5) · 5 copyright of images, music, fonts (none read, (รอยืนยัน)) · 6 promotion conditions, numbers, sales volume and stock (2) · 7 AI-made images, voice, video (2 · 5) · 8 returns on trading or investing (6).
 
 ## 1 · Which section
 

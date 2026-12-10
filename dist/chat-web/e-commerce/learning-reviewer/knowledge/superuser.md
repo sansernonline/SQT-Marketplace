@@ -173,6 +173,8 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 | [`customer-issue`](../../playbooks/playbook-customer-issue.md) | A customer asks or complains · parcel late, wrong or damaged · refund request · 1–3 star review |
 | [`marketing-campaign`](../../playbooks/playbook-marketing-campaign.md) | Plan a shop's marketing month or a double-day campaign · content, live, creators, ads and LINE follow-ups together · weekly results report |
 | [`live-session`](../../playbooks/playbook-live-session.md) | Going live on TikTok Shop · Shopee Live · Lazada Live · Facebook Live |
+| [`shop-score-recovery`](../../playbooks/playbook-shop-score-recovery.md) | Penalty points rising · TikTok Shop AHR or Store Rating dropped · campaigns locked · the same violation came back |
+| [`account-hold`](../../playbooks/playbook-account-hold.md) | Shop suspended or closed · payouts held or under review · wallet cannot be withdrawn · payout bank account frozen |
 
 **Buying side**
 
@@ -188,6 +190,7 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 |---|---|
 | [`business-launch`](../../playbooks/playbook-business-launch.md) | Starting a new business or online shop · choose the form, register, set up tax, books and PDPA, then list the first product |
 | [`monthly-close`](../../playbooks/playbook-monthly-close.md) | Run monthly payroll · file withholding tax, VAT and social security |
+| [`hire-and-payroll`](../../playbooks/playbook-hire-and-payroll.md) | Hiring a first or next employee · setting up payroll for a new hire · head-count about to reach 10 (Employee Welfare Fund) |
 | [`year-end`](../../playbooks/playbook-year-end.md) | After the accounting year ends · issue withholding tax certificates and ภ.ง.ด.1ก (annual withholding tax summary, PND 1 Kor) for staff |
 | [`business-doc`](../../playbooks/playbook-business-doc.md) | Quotation, invoice, receipt, ใบกำกับภาษี (tax invoice) · หนังสือราชการ (official letter) · contract · leave form |
 | [`pdpa-setup`](../../playbooks/playbook-pdpa-setup.md) | Starting PDPA · building a consent form · a data-subject request arrives · data breach |

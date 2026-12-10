@@ -35,6 +35,7 @@ Not for: least code → `code-craft` · names and layout → `code-craft` · typ
 ## References
 - [`references/examples.md`](references/examples.md) — open for zod/union code, the branded ID type and the shutdown handler
 - [`references/angular.md`](references/angular.md) — open for an Angular or React/Vite task (full do/do-not table, v22 facts)
+- [`references/browser-extension-mv3.md`](references/browser-extension-mv3.md) — open for a Chrome extension (service worker lifetime, permissions, store review)
 - [`references/traps.md`](references/traps.md) — open when touching dates, money, equality, shared state, imports or sorting
 - [`references/sources.md`](references/sources.md) — dated sources (Node LTS status to re-check)
 - Also: `security-gate` · `errors-and-logs` · `i18n-and-locale` (Thai dates, Buddhist Era)

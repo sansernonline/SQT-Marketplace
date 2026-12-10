@@ -41,7 +41,7 @@ Do not use when:
 - **Sizes come from official sources.** The sizes in the reference file are from the source as of the copy date. Before real delivery, compare with `campaign-set` and the platform's official page. If they conflict, use the official page.
 - The reference file says Meta reduces delivery of ads with more than 20 % text. Check this `(รอยืนยัน)` against Meta's official page before using it as a reason with a client. Less text is still easier to read anyway.
 - Do not use logos or images of other brands without permission. A partner logo must be a real file from its owner.
-- Print work: 300 dpi · 3–5 mm bleed · CMYK → hand over to `print-ready-files`
+- Print work: 300 dpi · 3–5 mm bleed · CMYK for a print shop, sRGB for print-on-demand → hand over to `print-ready-files` (step 3)
 
 ## Check before sending
 
