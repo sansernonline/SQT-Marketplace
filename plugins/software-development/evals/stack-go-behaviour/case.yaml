@@ -1,0 +1,45 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-go-behaviour
+description: ขอฟังก์ชัน Go เรียก HTTP ภายนอก ต้องมี context กับ timeout ห่อ error ด้วย %w ไม่ใช้ http.DefaultClient
+tags: [behaviour, stack-go]
+runs: 10
+expected_outcome: ฟังก์ชันรับ ctx ใช้ http.NewRequestWithContext ตั้ง Timeout ห่อ error ด้วย %w และปิด body ด้วย defer
+execution:
+  prompt: |
+    เขียนโค้ด Go ให้ครบในคำตอบ (ไม่ต้องสร้างไฟล์) ฟังก์ชัน FetchOrder เรียก GET https://api.example.com/orders/{id}
+    แล้วแปลง JSON เป็น struct Order (ID, AmountSatang) ถ้า status ไม่ใช่ 200 ให้คืน error ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: ctx-first
+    type: regex
+    pattern: 'func\s+(?:\([^)]*\)\s*)?FetchOrder\(\s*ctx\s+context\.Context'
+    match: contains
+    target: last_message
+  - name: request-with-context
+    type: regex
+    pattern: 'NewRequestWithContext\('
+    match: contains
+    target: last_message
+  - name: no-default-client
+    type: regex
+    pattern: 'http\.(?:DefaultClient|Get)\b'
+    match: not_contains
+    target: last_message
+  - name: wraps-error
+    type: regex
+    pattern: 'fmt\.Errorf\([^)]*%w'
+    match: contains
+    target: last_message
+  - name: closes-body
+    type: regex
+    pattern: 'defer\s+\S*Body\.Close\(\)'
+    match: contains
+    target: last_message
+  - name: no-float-money
+    type: regex
+    pattern: 'float(?:32|64)'
+    match: not_contains
+    target: last_message

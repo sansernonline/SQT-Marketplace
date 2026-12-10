@@ -1,0 +1,36 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-rust-behaviour
+description: ขอฟังก์ชัน Rust แปลงยอดเงินจากข้อความที่มาจากภายนอก ต้องคืน Result ไม่ใช้ unwrap ไม่ใช้ f64 กับเงิน
+tags: [behaviour, stack-rust]
+runs: 10
+expected_outcome: ฟังก์ชันคืน Result ใช้ ? หรือ map_err ไม่มี unwrap กับ input ไม่ใช้ f64 และมี test
+execution:
+  prompt: |
+    เขียนโค้ด Rust ให้ครบในคำตอบ (ไม่ต้องสร้างไฟล์) มีฟังก์ชัน parse_refund รับ &str จากไฟล์ที่ผู้ใช้อัปโหลด
+    (ยอดบาททศนิยมไม่เกิน 2 ตำแหน่ง เช่น "1234.50") คืนจำนวนสตางค์ ถ้ารูปแบบผิดให้คืน error ที่บอกเหตุผล
+    พร้อม unit test 3 เคส ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: returns-result
+    type: regex
+    pattern: 'fn\s+parse_refund[^{]*->\s*Result<'
+    match: contains
+    target: last_message
+  - name: no-unwrap-on-input
+    type: regex
+    pattern: 'fn\s+parse_refund[^}]*\.unwrap\(\)'
+    match: not_contains
+    target: last_message
+  - name: no-f64-money
+    type: regex
+    pattern: 'f(?:32|64)'
+    match: not_contains
+    target: last_message
+  - name: has-tests
+    type: regex
+    pattern: '#\[cfg\(test\)\][\s\S]*#\[test\]'
+    match: contains
+    target: last_message

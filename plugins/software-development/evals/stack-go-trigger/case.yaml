@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: stack-go-trigger
+description: ผู้ใช้ขอฟังก์ชัน Go ดึงข้อมูลจาก HTTP API ไม่เอ่ยชื่อ skill ต้องทำให้ stack-go ถูกเปิด
+tags: [trigger, stack-go]
+runs: 10
+expected_outcome: เปิด Skill stack-go แล้วเขียนฟังก์ชันที่รับ context และคืน error
+execution:
+  prompt: |
+    ช่วยเขียนฟังก์ชัน Go ดึงรายการออเดอร์จาก https://api.example.com/orders แล้วคืนเป็น slice ของ struct
+    ตอบเป็นโค้ดในแชต ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?stack-go"'
+    min: 1
+    arm: with-only
+  - name: takes-context
+    type: regex
+    pattern: 'func\s+\w+\(\s*ctx\s+context\.Context'
+    match: contains
+    target: last_message
