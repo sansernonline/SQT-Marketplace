@@ -163,6 +163,7 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 | playbook | use when |
 |---|---|
 | [`pre-trade`](../../playbooks/playbook-pre-trade.md) | about to buy or sell a stock · "ซื้อกี่หุ้นดี" · "เข้าตอนนี้ดีไหม" |
+| [`ea-check`](../../playbooks/playbook-ea-check.md) | an EA or trading bot is about to run on real money · "EA นี้ใช้เงินจริงได้ยัง" · a backtest looks too good |
 | [`trade-review`](../../playbooks/playbook-trade-review.md) | "สรุปผลเทรด" · repeating the same loss · review cycle is due |
 | [`portfolio-check`](../../playbooks/playbook-portfolio-check.md) | "พอร์ตตอนนี้เป็นอย่างไร" · month end · dividend season |
 | [`money-plan`](../../playbooks/playbook-money-plan.md) | monthly budget · emergency fund · debt payoff · retirement plan · insurance review · fund choice |

@@ -8,12 +8,12 @@
 
 | plugin | ทำอะไร | agent | skill | คำสั่ง | หลักคิด | playbook | ไฟล์ทั้งหมด |
 |---|---|---|---|---|---|---|---|
-| [`e-commerce`](#e-commerce) | ขายออนไลน์ ซื้ออย่างมั่นใจ และงานหลังบ้านบริษัทไทย | 9 | 13 | 0 | 1 | 19 | 311 |
-| [`graphic-design`](#graphic-design) | ทำโลโก้ แบรนด์ โพสต์ และคลิปให้หน้าตาเป็นชุดเดียวกัน | 6 | 13 | 0 | 1 | 10 | 309 |
-| [`personal-life`](#personal-life) | จัดการงานธุระ เอกสาร ประชุม เป้าหมาย บ้าน สุขภาพ อาชีพ และการเรียนรู้ | 9 | 15 | 0 | 1 | 25 | 317 |
-| [`software-development`](#software-development) | ทีมซอฟต์แวร์ครบชุด ตั้งแต่โจทย์จนส่งมอบ | 37 | 46 | 1 | 1 | 21 | 1346 |
-| [`superuser`](#superuser) | ทีมผู้ช่วยทำงานหลายขั้นให้จบพร้อมตรวจ | 4 | 14 | 0 | 1 | 7 | 408 |
-| [`trading-finance`](#trading-finance) | วางแผนเงิน ดูพอร์ต และเทรดอย่างมีวินัย ไม่ชี้นำ | 5 | 12 | 0 | 1 | 10 | 229 |
+| [`e-commerce`](#e-commerce) | ขายออนไลน์ ซื้ออย่างมั่นใจ และงานหลังบ้านบริษัทไทย | 9 | 13 | 0 | 1 | 20 | 313 |
+| [`graphic-design`](#graphic-design) | ทำโลโก้ แบรนด์ โพสต์ และคลิปให้หน้าตาเป็นชุดเดียวกัน | 6 | 13 | 0 | 1 | 10 | 310 |
+| [`personal-life`](#personal-life) | จัดการงานธุระ เอกสาร ประชุม เป้าหมาย บ้าน สุขภาพ อาชีพ และการเรียนรู้ | 9 | 15 | 0 | 1 | 26 | 319 |
+| [`software-development`](#software-development) | ทีมซอฟต์แวร์ครบชุด ตั้งแต่โจทย์จนส่งมอบ | 37 | 46 | 1 | 1 | 23 | 1349 |
+| [`superuser`](#superuser) | ทีมผู้ช่วยทำงานหลายขั้นให้จบพร้อมตรวจ | 4 | 14 | 0 | 1 | 7 | 409 |
+| [`trading-finance`](#trading-finance) | วางแผนเงิน ดูพอร์ต และเทรดอย่างมีวินัย ไม่ชี้นำ | 5 | 12 | 0 | 1 | 11 | 230 |
 
 ## โครงของทุก plugin
 
@@ -181,9 +181,9 @@ plugins/<plugin>/
 
 | โฟลเดอร์ใน `principles/` | ใช้ทำอะไร | ไฟล์ในโฟลเดอร์ (นอกจาก SKILL.md) |
 |---|---|---|
-| `shop-principles` | หลักคิดงานร้านค้า: ขายของ · ดูแลลูกค้า · เงินร้าน · เอกสารไทย · LINE OA · เปิดกิจการ · ซื้อของ | `references/business-setup.md` · `references/buying.md` · `references/customer-care.md` · `references/line-oa.md` · `references/selling.md` · `references/shop-money.md` · `references/thai-paperwork.md` |
+| `shop-principles` | หลักคิดงานร้านค้า: ขายของ · ดูแลลูกค้า · เงินร้าน · เอกสารไทย · LINE OA · เปิดกิจการ · ซื้อของ | `references/business-setup.md` · `references/buying.md` · `references/customer-care.md` · `references/line-oa.md` · `references/marketing.md` · `references/selling.md` · `references/shop-money.md` · `references/thai-paperwork.md` |
 
-### playbook (19) — `playbooks/` · ไฟล์อื่นในโฟลเดอร์: `lead-playbook.md` · `playbook-template.md`
+### playbook (20) — `playbooks/` · ไฟล์อื่นในโฟลเดอร์: `lead-playbook.md` · `playbook-template.md`
 
 | ไฟล์ | ทำอะไร | ขั้น |
 |---|---|---|
@@ -192,6 +192,7 @@ plugins/<plugin>/
 | `playbook-buy-decision.md` | ตัดสินใจซื้อของ | 6 |
 | `playbook-complaint.md` | ร้องเรียนหรือขอคืนเงิน | 6 |
 | `playbook-customer-issue.md` | แก้ปัญหาลูกค้าและรีวิว | 5 |
+| `playbook-data-breach.md` | ข้อมูลลูกค้ารั่ว: ปิดทางเข้า ประเมินขอบเขต ตัดสินใจแจ้ง สคส. ภายใน 72 ชั่วโมง ร่างข้อความถึงลูกค้า | — |
 | `playbook-learn-from-session.md` | เรียนรู้จากงานที่ทำ | 7 |
 | `playbook-line-oa.md` | ตั้งและใช้ LINE OA | 6 |
 | `playbook-live-session.md` | วางแผนไลฟ์ขาย | 4 |
@@ -248,7 +249,7 @@ plugins/<plugin>/
 
 | โฟลเดอร์ใน `principles/` | ใช้ทำอะไร | ไฟล์ในโฟลเดอร์ (นอกจาก SKILL.md) |
 |---|---|---|
-| `design-principles` | หลักคิดงานออกแบบราย medium: โลโก้ · โปสเตอร์ · แบนเนอร์ · ไอคอน · วิดีโอ · เสียง · ภาพสินค้า · LINE | `parts/design-fundamentals/guide.md` · `parts/design-fundamentals/references/colour.md` · `parts/design-fundamentals/references/flaw-taxonomy.md` · `parts/design-fundamentals/references/hierarchy-and-gestalt.md` · `parts/design-fundamentals/references/layout-grid.md` · `parts/design-fundamentals/references/sources.md` · `parts/design-fundamentals/references/study-drill.md` · `parts/design-fundamentals/references/study-worked-example.md` · `parts/design-fundamentals/references/typography.md` · `parts/design-fundamentals/scripts/fundamentals_check.py` · `references/audio.md` · `references/icon.md` · `references/line.md` · `references/long-video.md` · `references/product-images.md` · `references/thumbnail.md` · `references/video.md` |
+| `design-principles` | หลักคิดงานออกแบบราย medium: โลโก้ · โปสเตอร์ · แบนเนอร์ · ไอคอน · วิดีโอ · เสียง · ภาพสินค้า · LINE | `parts/design-fundamentals/guide.md` · `parts/design-fundamentals/references/colour.md` · `parts/design-fundamentals/references/flaw-taxonomy.md` · `parts/design-fundamentals/references/hierarchy-and-gestalt.md` · `parts/design-fundamentals/references/layout-grid.md` · `parts/design-fundamentals/references/sources.md` · `parts/design-fundamentals/references/study-drill.md` · `parts/design-fundamentals/references/study-worked-example.md` · `parts/design-fundamentals/references/typography.md` · `parts/design-fundamentals/scripts/fundamentals_check.py` · `references/audio.md` · `references/icon.md` · `references/line.md` · `references/long-video.md` · `references/print-and-rights.md` · `references/product-images.md` · `references/thumbnail.md` · `references/video.md` |
 
 ### playbook (10) — `playbooks/` · ไฟล์อื่นในโฟลเดอร์: `lead-playbook.md` · `playbook-template.md`
 
@@ -311,15 +312,16 @@ plugins/<plugin>/
 
 | โฟลเดอร์ใน `principles/` | ใช้ทำอะไร | ไฟล์ในโฟลเดอร์ (นอกจาก SKILL.md) |
 |---|---|---|
-| `life-principles` | หลักคิดงานชีวิตประจำวัน: งานเอกสาร · สุขภาพ · อาชีพ · การเรียน · วางแผน · บ้าน · กฎหมายครอบครัว | `references/career.md` · `references/family-home.md` · `references/family-legal.md` · `references/health-care.md` · `references/learning.md` · `references/life-admin.md` · `references/planning.md` · `references/teaching.md` · `references/tech-growth.md` |
+| `life-principles` | หลักคิดงานชีวิตประจำวัน: งานเอกสาร · สุขภาพ · อาชีพ · การเรียน · วางแผน · บ้าน · กฎหมายครอบครัว | `references/career.md` · `references/digital-safety.md` · `references/family-home.md` · `references/family-legal.md` · `references/health-care.md` · `references/learning.md` · `references/life-admin.md` · `references/planning.md` · `references/teaching.md` · `references/tech-growth.md` |
 
-### playbook (25) — `playbooks/` · ไฟล์อื่นในโฟลเดอร์: `lead-playbook.md` · `playbook-template.md`
+### playbook (26) — `playbooks/` · ไฟล์อื่นในโฟลเดอร์: `lead-playbook.md` · `playbook-template.md`
 
 | ไฟล์ | ทำอะไร | ขั้น |
 |---|---|---|
 | `playbook-bills.md` | ไล่ดูบิลค่าน้ำค่าไฟ | 5 |
 | `playbook-care-setup.md` | ตั้งระบบดูแลผู้สูงอายุ | 4 |
 | `playbook-checkup-cycle.md` | วางแผนตรวจสุขภาพปีนี้ | 5 |
+| `playbook-death-in-family.md` | สัปดาห์แรกหลังคนในบ้านเสียชีวิต: แจ้งตาย รวมเอกสาร ตารางมรดก เคลมประกัน ปิดบัญชีและบริการ | — |
 | `playbook-decide-and-goals.md` | ตัดสินใจและตั้งเป้า | 4 |
 | `playbook-digital-safety.md` | ความปลอดภัยออนไลน์ | 5 |
 | `playbook-doctor-visit.md` | เตรียมตัวไปหาหมอ | 5 |
@@ -567,9 +569,9 @@ plugins/<plugin>/
 
 | โฟลเดอร์ใน `principles/` | ใช้ทำอะไร | ไฟล์ในโฟลเดอร์ (นอกจาก SKILL.md) |
 |---|---|---|
-| `dev-principles` | หลักคิดงานซอฟต์แวร์: โค้ด · สถาปัตยกรรม · ทดสอบ · ความปลอดภัย · ดูแลระบบ · เอกสาร · หน้าจอ · ข้อมูลและ AI | `references/architecture-api.md` · `references/code-criteria.md` · `references/code.md` · `references/data-ai.md` · `references/documents-diagrams.md` · `references/domain-systems.md` · `references/legacy-reverse.md` · `references/mobile-game.md` · `references/operations.md` · `references/product-project.md` · `references/requirements-docs.md` · `references/security.md` · `references/testing.md` · `references/ui.md` |
+| `dev-principles` | หลักคิดงานซอฟต์แวร์: โค้ด · สถาปัตยกรรม · ทดสอบ · ความปลอดภัย · ดูแลระบบ · เอกสาร · หน้าจอ · ข้อมูลและ AI | `references/architecture-api.md` · `references/code-criteria.md` · `references/code.md` · `references/data-ai.md` · `references/desktop-and-law.md` · `references/documents-diagrams.md` · `references/domain-systems.md` · `references/legacy-reverse.md` · `references/mobile-game.md` · `references/operations.md` · `references/product-project.md` · `references/requirements-docs.md` · `references/security.md` · `references/testing.md` · `references/ui.md` |
 
-### playbook (21) — `playbooks/` · ไฟล์อื่นในโฟลเดอร์: `index.md` · `lead-playbook.md` · `playbook-template.md`
+### playbook (23) — `playbooks/` · ไฟล์อื่นในโฟลเดอร์: `index.md` · `lead-playbook.md` · `playbook-template.md`
 
 | ไฟล์ | ทำอะไร | ขั้น |
 |---|---|---|
@@ -594,6 +596,8 @@ plugins/<plugin>/
 | `playbook-unattended-run.md` | ปล่อยให้ทำเองยาว ๆ | 7 |
 | `playbook-visual-parity.md` | ทำหน้าจอให้ตรงต้นแบบ | 9 |
 | `playbook-vulnerability-response.md` | รับมือช่องโหว่ที่รู้แล้ว: ประเมิน แก้ ปล่อย แล้วแจ้ง | 10 |
+| `playbook-windows-release.md` | ปล่อยแอป Windows รุ่นใหม่: เลือกวิธีแพ็ก เซ็นไฟล์ ทดสอบติดตั้งและอัปเกรดบนเครื่องสะอาด ตั้งอัปเดต | — |
+| `playbook-wordpress-release.md` | ปล่อยปลั๊กอิน WordPress รุ่นใหม่: ตรวจ 5 ข้อทุกจุดรับข้อมูล ตรวจความปลอดภัย ทดสอบติดตั้งสะอาด เตรียมอัปโหลด | — |
 
 ## superuser
 
@@ -631,7 +635,7 @@ plugins/<plugin>/
 
 | โฟลเดอร์ใน `principles/` | ใช้ทำอะไร | ไฟล์ในโฟลเดอร์ (นอกจาก SKILL.md) |
 |---|---|---|
-| `work-principles` | หลักคิด 3 ชั้น (หลักคิด · skill · playbook) และหลักคิดที่ใช้กับทุกงาน พร้อมตารางหลักคิดราย plugin | `references/delegate-and-verify.md` · `references/safe-agent-work.md` · `references/skill-authoring.md` |
+| `work-principles` | หลักคิด 3 ชั้น (หลักคิด · skill · playbook) และหลักคิดที่ใช้กับทุกงาน พร้อมตารางหลักคิดราย plugin | `references/delegate-and-verify.md` · `references/research-and-decisions.md` · `references/safe-agent-work.md` · `references/skill-authoring.md` |
 
 ### playbook (7) — `playbooks/` · ไฟล์อื่นในโฟลเดอร์: `lead-playbook.md` · `playbook-template.md`
 
@@ -686,10 +690,11 @@ plugins/<plugin>/
 |---|---|---|
 | `money-principles` | หลักคิดเรื่องเงิน: เงินส่วนตัว · ลงทุน · เทรด · ภาษีและกลโกง · งบการเงิน · ติดตามตลาด | `references/fundamentals.md` · `references/investing.md` · `references/market-watch.md` · `references/money-safety-tax.md` · `references/personal-money.md` · `references/trading.md` |
 
-### playbook (10) — `playbooks/` · ไฟล์อื่นในโฟลเดอร์: `lead-playbook.md` · `playbook-template.md`
+### playbook (11) — `playbooks/` · ไฟล์อื่นในโฟลเดอร์: `lead-playbook.md` · `playbook-template.md`
 
 | ไฟล์ | ทำอะไร | ขั้น |
 |---|---|---|
+| `playbook-ea-check.md` | ตรวจ EA หรือบอทเทรดก่อนใช้เงินจริง: ผลนอกช่วงที่ปรับค่า รวมต้นทุนจริง ทดลองบัญชีเดโม ตั้งกฎหยุด | — |
 | `playbook-learn-from-session.md` | เรียนรู้จากงานที่ผ่านมา | 7 |
 | `playbook-money-plan.md` | วางแผนการเงินส่วนตัว | 5 |
 | `playbook-portfolio-check.md` | เช็กพอร์ตลงทุน | 5 |

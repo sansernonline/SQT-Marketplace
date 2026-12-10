@@ -2,7 +2,7 @@
 
 Use when: a logo · poster · banner · cover · icon · key visual · one-off social piece, new or redesigned
 Main principles: superuser `design-gate/parts/design-method/guide.md` (12 steps) · the medium's principle file in [`design-principles`](../principles/design-principles/SKILL.md)
-Main skills: `design-by-type` · `design-principles` part `design-fundamentals` (layout basics · flaw list) · `design-gate` (superuser) · `icon-design` (logo · icon) · `print-ready-files` (print) · the medium's skill from the `design-principles` table · agents `art-director` · `design-critic`
+Main skills: `design-by-type` · `design-principles` part `design-fundamentals` (layout basics · flaw list) · `design-gate` (superuser) · `icon-design` (logo · icon) · `print-ready-files` (print) · the medium's skill from the `design-principles` table · agents `art-director` · `design-critic` · `brand-kit` [`rights-and-trademark`](../skills/brand-kit/references/rights-and-trademark.md) when the work is for a client (who owns it, licences of fonts, stock and AI parts)
 
 ## ขั้นตอน (Steps) (copy into the todo exactly)
 

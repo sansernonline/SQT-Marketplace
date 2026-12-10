@@ -21,6 +21,8 @@ For medium-size work and up, choose **1** playbook, or compose one per `playbook
 | [`prototype`](playbook-prototype.md) | A choice that can be answered by trying it for real, without asking a person |
 | [`review`](playbook-review.md) | Check code, a design or a document before sending |
 | [`ship`](playbook-ship.md) | Open a Pull Request (PR) · keep it going until Continuous Integration (CI) is green · fix per review · prepare to merge |
+| [`wordpress-release`](playbook-wordpress-release.md) | Ship a WordPress plugin version to wordpress.org or client sites · first submission · security fix release |
+| [`windows-release`](playbook-windows-release.md) | Ship a Windows desktop app version · first signed release · SmartScreen warning · set up auto-update |
 | [`project-docs`](playbook-project-docs.md) | Project documents following the SQT-Marketplace prompt set — Business Requirements Document (BRD) · Software Requirements Specification (SRS) · mockup · Functional Specification Document (FSD) · manual |
 | [`unattended-run`](playbook-unattended-run.md) | Long or multi-phase work with nobody watching — "finish it, I'll come back to look" · "do it overnight" |
 | [`skill-authoring`](playbook-skill-authoring.md) | Write or edit a skill · agent · prompt and test that it really helps |

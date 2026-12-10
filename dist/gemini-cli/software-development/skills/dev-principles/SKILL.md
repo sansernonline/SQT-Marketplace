@@ -13,6 +13,7 @@ description: Use when asking if code, tests or the way a team ships is good enou
 |---|---|---|---|
 | Code | [`references/code.md`](references/code.md) · the 3 criteria every diff passes: [`references/code-criteria.md`](references/code-criteria.md) | `code-craft` · `stack-*` · `errors-and-logs` · `project-bootstrap` | `feature` · `bug-fix` · `refactor` · `housekeeping` |
 | Architecture · API · database | [`references/architecture-api.md`](references/architecture-api.md) | `architecture` · `api-design` · `database-design` | `new-project` · `feature` |
+| Desktop apps · client contracts and licences | [`references/desktop-and-law.md`](references/desktop-and-law.md) | `cicd-and-release` · `stack-dotnet` · `software-law` | `windows-release` · `new-project` · `ship` |
 | Testing · quality evidence | [`references/testing.md`](references/testing.md) | `test-automation` · `qa-docs` | `feature` · `bug-fix` · `review` |
 | Security | [`references/security.md`](references/security.md) | `security-gate` · `security-audit` · `security-operations` | `review` · `ship` |
 | Operations · release · incidents | [`references/operations.md`](references/operations.md) | `cicd-and-release` · `incidents-and-monitoring` | `ship` · `incident` · `investigation` |

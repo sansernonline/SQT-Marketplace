@@ -20,6 +20,7 @@ The 3 layers (principle · skill · playbook), which layer a sentence belongs to
 | Poster · flyer · key visual | [`design-by-type/references/poster.md`](../../skills/design-by-type/references/poster.md) | `design-by-type` · `print-ready-files` | `design` |
 | Banner · social post · ad | [`design-by-type/references/banner.md`](../../skills/design-by-type/references/banner.md) | `design-by-type` · `campaign-set` · `copy-claims-check` | `design` · `campaign` |
 | Word/PDF cover · slide deck | [`document-cover.md`](../../skills/design-by-type/references/document-cover.md) · [`slides.md`](../../skills/design-by-type/references/slides.md) | `design-by-type` · `brand-kit` | `design` |
+| Print files · ownership and licences of design work | [`references/print-and-rights.md`](references/print-and-rights.md) | `print-ready-files` · `brand-kit` | `design` · `brand-setup` |
 | Icons · favicon · app icon | [`references/icon.md`](references/icon.md) | `icon-design` | `design` |
 | Short video · Reels · TikTok · ads | [`references/video.md`](references/video.md) | `video-script` · `video-editing` · `video-editing` part `narration-th`| `video` |
 | Long video (tutorial · review · interview · narrated presentation) | [`references/long-video.md`](references/long-video.md) | `video-script` · `video-editing` · `video-editing` part `narration-th` | `video` |
@@ -231,6 +232,34 @@ skills: `video-script` · `video-editing` · `video-editing` part `narration-th`
 - S9 · Understanding SC 1.4.7 Low or No Background Audio, W3C · https://www.w3.org/WAI/WCAG22/Understanding/low-or-no-background-audio · Supports: background sound must be quieter than clear speech
 - S10 · Add subtitles and captions, YouTube Help · https://support.google.com/youtube/answer/2734796 · Supports: wider audience, people with hearing loss, people who speak other languages
 - S11 · Understanding SC 1.2.2 Captions (Prerecorded), W3C · https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html · Supports: captions include the speaker and important sounds
+
+
+## reference: print-and-rights.md
+
+# Principle · print files that survive the press, and rights settled before work starts
+> Ask the printer before you design. Settle who owns the work in the quote. List every font, photo and AI part with its licence.
+
+## What good work looks like
+1. **Ask the printer first.** Size, bleed, file type, colour profile and finishing come from the shop that prints, because shops differ and few publish a profile. Check by eye: the brief has the shop's five answers before the page is set up (P1 step 1).
+2. **Design to the real size plus bleed, with a safe margin.** Backgrounds run to the bleed edge; text and logos stay inside the cut line. Check by eye: the file is the trim size plus bleed on every side, and nothing important sits within the margin (P1 step 2).
+3. **Match the colour space to the process.** Offset and digital press work want CMYK with ink limits; a print-on-demand service may ask for something else, so follow the service's own file spec. Check by eye: the file's colour space matches what the printer or service states, and the user was told when screen colours will print duller (P1 step 3).
+4. **Proof before the run.** A PDF checked with tools and a physical or digital proof from the shop catch what the screen hides. Check by eye: a proof was requested before the real quantity (P1 steps 7–8).
+5. **Settle ownership in the quote.** In Thailand a commissioned work belongs to the client unless agreed otherwise, and a staff designer owns work unless a written contract says so; a foreign client may expect the reverse. Check by eye: the quote says who owns the result, what source files are handed over, and whether the designer may show it (R1 section 1).
+6. **List third-party parts with their licences.** Fonts, stock, icons and AI output carry their own licences, not the client's. Check by eye: the handoff lists each item, its licence and whether the client's use is covered (R1 section 1).
+7. **Keep a human-contribution log for AI-assisted work, and check marks before the owner commits.** Only human-made parts are protected; a mark search comes before printing a logo on stock. Check by eye: the brand folder has the log, and the trademark check is done before mass printing (R1 sections 2–3).
+
+## Common mistakes
+- Designing in RGB for a press job and discovering dull colours at the proof.
+- Starting work with "we'll sort out rights later".
+- Handing over a design with a font the client has no licence to use.
+
+## Use together with
+skills: `print-ready-files` · `brand-kit` ([`rights-and-trademark`](../../../skills/brand-kit/references/rights-and-trademark.md)) · `design-by-type` · `copy-claims-check` · playbooks `design` · `brand-setup`
+
+## Sources (checked 2026-12-10)
+These principles restate the plugin's own skills; the outside sources sit in the files named.
+- P1 · `print-ready-files` SKILL.md steps 1–8 (Thai print shops surveyed, PDF/X)
+- R1 · `brand-kit/references/rights-and-trademark.md` sections 1–3 (Copyright Act ม.9 and ม.10 via WIPO Lex, checked 2026-12-09)
 
 
 ## reference: product-images.md

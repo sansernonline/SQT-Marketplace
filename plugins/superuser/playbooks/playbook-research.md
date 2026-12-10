@@ -2,7 +2,7 @@
 
 Use when: you must find an answer that needs evidence · compare options · "ช่วยหาข้อมูล" (help me find information) · numbers or rules that may have changed
 Result: an answer with sources, the date checked, and labels per [`evidence`](../skills/superuser/references/evidence.md) (`ตรวจจริง` · `จากแหล่ง` · `อนุมาน` · `ยังไม่ได้ตรวจ`) · user data you do not know gets `(รอยืนยัน)`
-Main principles: [`work-principles`](../principles/work-principles/SKILL.md) · `research-with-sources`
+Main principles: [`work-principles`](../principles/work-principles/SKILL.md) ([`research-and-decisions`](../principles/work-principles/references/research-and-decisions.md)) · `research-with-sources` · `thai-law-basics` when the question is about Thai law, scams, ownership of work or trademarks
 Main patterns: Reranker · ReAct (`handoff/agent-patterns`)
 Deep mode: 4 or more sub-questions · the user asks for "deep research" or "วิจัยละเอียด" (research in detail) · a report needing a citation in every paragraph → use [`deep-research`](../skills/superuser/references/deep-research.md) instead of the 7 steps below (file queue · workers search in parallel · every claim checked)
 

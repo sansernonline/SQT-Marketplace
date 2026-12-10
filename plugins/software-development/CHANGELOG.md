@@ -1,5 +1,11 @@
 # Changelog — software-development
 
+## 4.10.0 — 2026-12-10
+
+- playbook ใหม่ `wordpress-release` (ปล่อยปลั๊กอิน WordPress) และ `windows-release` (ปล่อยแอป Windows) ใส่ใน `playbooks/index.md` แล้ว
+- playbook ai-feature ชี้ `owasp-agentic` · new-project และ ship ชี้ `software-law` และ `stack-wordpress`
+- หลักคิดใหม่ `dev-principles/references/desktop-and-law.md`: แอป desktop (แพ็ก เซ็น ทดสอบอัปเกรด) และสัญญากับลูกค้า สัญญาอนุญาตของไลบรารี
+
 ## 4.9.1 — 2026-12-09
 
 - software-law: ปิดป้าย PDPA ม.40 ด้วยตัวบทบน pdpc.or.th (ตรวจ 2026-12-09) · ป.พ.พ. ม.373 ยังรอยืนยันเพราะใบรับรองของ krisdika.go.th ไม่ผ่าน

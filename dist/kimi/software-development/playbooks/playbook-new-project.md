@@ -2,7 +2,7 @@
 
 Use when: "Make app X for me" · "Try setting up a project" · there is no code yet or only an empty folder (if you need the full document set, BRD · SRS, first, use playbook `project-docs` first, then come back here)
 Main principles: [`dev-principles`](../skills/dev-principles/SKILL.md) (3 files in step 1)
-Main skills: `project-bootstrap` · [`project-docs`](../skills/project-docs/SKILL.md) · `requirements-writing` · `spec-to-code-loop` · `architecture` · `code-craft` · [`security-gate`](../skills/security-gate/SKILL.md) · [`test-automation`](../skills/test-automation/SKILL.md) · `infra-and-deploy` · `diagrams`
+Main skills: `project-bootstrap` · [`project-docs`](../skills/project-docs/SKILL.md) · `requirements-writing` · `spec-to-code-loop` · `architecture` · `code-craft` · [`security-gate`](../skills/security-gate/SKILL.md) · [`test-automation`](../skills/test-automation/SKILL.md) · `infra-and-deploy` · `diagrams` · [`software-law`](../skills/software-law/SKILL.md) (client contract · code ownership · open-source licences) · [`stack-wordpress`](../skills/stack-wordpress/SKILL.md) for a WordPress plugin
 Pick the skill for the part you touch: `api-design` · `web-service-essentials` · `database-design` · `async-messaging` · `errors-and-logs` · `i18n-and-locale` · `architecture` · `requirements-writing` · `domain-systems` · `ai-engineering` · `data-analysis` · `data-import-export` · `mobile-engineering` · `game-development` · `developer-experience` · screens: `ui-craft` parts `web-app-design` · `mobile-app-design` · `windows-app-design` · `design-system`
 
 ## ขั้นตอน · Steps (copy into the todo as written)

@@ -191,6 +191,7 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 | [`year-end`](../../playbooks/playbook-year-end.md) | After the accounting year ends · issue withholding tax certificates and ภ.ง.ด.1ก (annual withholding tax summary, PND 1 Kor) for staff |
 | [`business-doc`](../../playbooks/playbook-business-doc.md) | Quotation, invoice, receipt, ใบกำกับภาษี (tax invoice) · หนังสือราชการ (official letter) · contract · leave form |
 | [`pdpa-setup`](../../playbooks/playbook-pdpa-setup.md) | Starting PDPA · building a consent form · a data-subject request arrives · data breach |
+| [`data-breach`](../../playbooks/playbook-data-breach.md) | customer data leaked · an order sheet link was posted · a former admin still has access · scam calls quoting customers' orders |
 | [`line-oa`](../../playbooks/playbook-line-oa.md) | Create a LINE OA · enable Messaging API · build a chatbot · rich menu · broadcast |
 
 **Shared by all sides**

@@ -1,6 +1,6 @@
 {
  "plugin": "personal-life",
- "version": "0.35.2",
+ "version": "0.35.15",
  "description": "Daily-life admin, five categories — life admin (weekly reviews, inbox triage, documents, travel, decisions, subscriptions, digital safety, goals), home and family (bills, maintenance, vehicle, meals, school, elder care, pets, floods, wills), health (exercise, sleep, checkups, medication, doctor visits, pregnancy — never diagnoses), career (CVs, interviews, salary, LinkedIn), and learning (learning paths, papers, tech radar, certs, side projects, thesis). General information only.",
  "cross": [],
  "skills": [
@@ -32,7 +32,8 @@
   "ground-rules",
   "fix-at-source",
   "research-with-sources",
-  "skill-authoring"
+  "skill-authoring",
+  "thai-law-basics"
  ],
  "commands": [],
  "agents": [
@@ -402,6 +403,119 @@
        "health-organizer"
       ],
       "raw": "`health-organizer` ตัวใหม่ copies the values · `reviewer` ตัวใหม่ checks against the result sheet, and checks the checkup-day checklist from step 4, before it reaches the user"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "death-in-family",
+   "title": "the first weeks after a family member dies",
+   "when": "someone in the family has died · \"ต้องทำอะไรบ้างเมื่อคนในบ้านเสียชีวิต\" · gathering papers for the estate · closing accounts and claiming insurance.",
+   "done": "The family has one list of papers, assets, claims and accounts with a status and deadline each, and knows which steps need the court, a lawyer or the bank.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "First 24 hours: the death notification at the registrar where the death happened (estate-checklist \"Deadlines to diary\"), then ask how many copies of มรณบัตร they have; suggest 10 · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Gather papers with the estate-checklist \"Papers to gather\" list; mark each `เสร็จ · ทำอยู่ · ติด · ค้างอยู่`; no ID or account numbers in files beyond the last 4 digits · ใคร: `doc-caretaker` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "doc-caretaker"
+      ],
+      "raw": "`doc-caretaker` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Fill the estate table: each asset, where held, marital property or not, named beneficiary or not; find out whether a will exists and whether an executor (ผู้จัดการมรดก) is needed, per `estate-and-will` · ใคร: `doc-caretaker` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "doc-caretaker"
+      ],
+      "raw": "`doc-caretaker` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Claims and money: insurance, social security, provident fund, employer; list debts and guarantees, which pass with the estate up to its value; write each deadline into the diary · ใคร: `home-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "home-manager"
+      ],
+      "raw": "`home-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Accounts and services: bills, phone, subscriptions to transfer or close; digital accounts per `digital-legacy` (legacy contacts, memorialisation), never by logging in with the dead person's password · ใคร: `home-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "home-manager"
+      ],
+      "raw": "`home-manager` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "ตรวจ — every deadline in the diary has a source or `(รอยืนยัน)`, the estate table has no full ID or account numbers, items needing a court or lawyer are marked so, and the family has one list of what is left · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
      },
      "skills": [],
      "commands": [],
@@ -1220,6 +1334,7 @@
      "text": "**Gather**, in this order · ใคร: หัวหน้าทีม",
      "sub": [
       "The central queue `~/.claude/superuser/IMPROVEMENTS.md` and `IMPROVEMENTS.md`: rows where \"รวมแล้ว\" (merged) = `ยัง` (not yet) and \"ควรรวมไหม\" (should merge?) ≠ `ไม่รวม` (do not merge), sorted by \"ครั้ง\" (times) high to low, then open the evidence under \"ที่มา\" (source). For a central-queue row (this column exists only in the central queue) that is merged and has reached its \"ตรวจวันที่\" (check date), look at the log and fill \"ผลหลังรวม\" (result after merge). It happened again 2 times → that row comes back as this round's job: make it a checker or roll the fix back.",
+      "Hook blocks and errors: run `node <plugin>/hooks/superuser-hook.mjs --blocks 14 < /dev/null` in each open project. A gate that stopped work it should have let through, 2 times or more → fix the gate's rule and add the logged text as a self-test case that fails before the fix and passes after. A tool error that repeats with one cause → a checker or a corrected step.",
       "`.claude/superuser/learn/*.md` of the open projects: the \"ควรปรับทีม\" (team should change) table (older notes: \"ควรปรับ skill\"). Merge rows about the same issue into one row and count the times."
      ],
      "phase": "",
@@ -1244,7 +1359,7 @@
       "**A method that worked, or a skill that says something wrong:** fix the paragraph in SKILL.md (`learn-loop/session-lessons-to-skills` if present).",
       "**A playbook assembled on the spot and reused 2 or more times:** propose it as a permanent playbook per [`playbook-template`](playbook-template.md).",
       "**Fixing an agent or playbook:** fix the matching paragraph · a playbook must still pass `validate-marketplace.mjs`.",
-      "**A user rule:** 1 line in `~/.claude/superuser-style.md`, which works from every project.",
+      "**A user rule:** 1 `preference` page in AMEM via `learn-loop/owner-style-capture`, which works from every project and machine · `~/.claude/superuser-style.md` is the local copy rebuilt from it.",
       "**Cut:** delete lines a checker already catches, or that duplicate another file.",
       "**A new skill or agent:** only for rows the user has `รับ` (accepted) and that cannot be fixed by changing the existing one · a new agent needs a reason about context, tools, or model, otherwise make it a skill."
      ],

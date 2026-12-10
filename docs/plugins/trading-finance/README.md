@@ -4,7 +4,7 @@
 
 วางแผนเงิน ดูพอร์ต และเทรดอย่างมีวินัย ไม่ชี้นำ
 
-agent 5 · skill 24 (ของ plugin 12 · ของกลางจาก superuser 12) · คำสั่ง 0 · playbook 10 · ส่งงานต่อให้ —
+agent 5 · skill 25 (ของ plugin 12 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 11 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/trading-finance/`](../../../plugins/trading-finance/)
 
@@ -34,6 +34,7 @@ agent 5 · skill 24 (ของ plugin 12 · ของกลางจาก super
 
 | playbook | ทำอะไร | ขั้น |
 |---|---|---|
+| [`ea-check`](#pb-ea-check) | before an EA or trading bot touches real money | 6 |
 | `learn-from-session` | เรียนรู้จากงานที่ผ่านมา (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
 | [`money-plan`](#pb-money-plan) | วางแผนการเงินส่วนตัว | 5 |
 | [`portfolio-check`](#pb-portfolio-check) | เช็กพอร์ตลงทุน | 5 |
@@ -44,6 +45,12 @@ agent 5 · skill 24 (ของ plugin 12 · ของกลางจาก super
 | `team-project` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 9 |
 | [`trade-review`](#pb-trade-review) | ทบทวนการเทรด | 5 |
 | [`unattended-run`](#pb-unattended-run) | ให้ทำงานยาวเอง | 7 |
+
+<a id="pb-ea-check"></a>
+
+### before an EA or trading bot touches real money · `ea-check`
+
+![before an EA or trading bot touches real money](playbooks/ea-check.png)
 
 <a id="pb-money-plan"></a>
 

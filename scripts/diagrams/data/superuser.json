@@ -1,6 +1,6 @@
 {
  "plugin": "superuser",
- "version": "4.16.0",
+ "version": "4.18.1",
  "description": "SuperUser — a team lead agent. Sizes the task and picks a budget, writes a 5-point brief for every piece, dispatches low-effort subagents in parallel, scores them, and re-checks with a fresh reviewer until done. Optional modules (shared context, logs, improvements, learning loop, inbox, hook gates) switch on and off per project. Use it alone or as the core other plugins extend.",
  "cross": [],
  "skills": [
@@ -19,7 +19,8 @@
   "ground-rules",
   "fix-at-source",
   "research-with-sources",
-  "skill-authoring"
+  "skill-authoring",
+  "thai-law-basics"
  ],
  "commands": [],
  "agents": [
@@ -219,6 +220,7 @@
      "text": "**Gather**, in this order · ใคร: หัวหน้าทีม",
      "sub": [
       "The central queue `~/.claude/superuser/IMPROVEMENTS.md` and `IMPROVEMENTS.md`: rows where \"รวมแล้ว\" (merged) = `ยัง` (not yet) and \"ควรรวมไหม\" (should merge?) ≠ `ไม่รวม` (do not merge), sorted by \"ครั้ง\" (times) high to low, then open the evidence under \"ที่มา\" (source). For a central-queue row (this column exists only in the central queue) that is merged and has reached its \"ตรวจวันที่\" (check date), look at the log and fill \"ผลหลังรวม\" (result after merge). It happened again 2 times → that row comes back as this round's job: make it a checker or roll the fix back.",
+      "Hook blocks and errors: run `node <plugin>/hooks/superuser-hook.mjs --blocks 14 < /dev/null` in each open project. A gate that stopped work it should have let through, 2 times or more → fix the gate's rule and add the logged text as a self-test case that fails before the fix and passes after. A tool error that repeats with one cause → a checker or a corrected step.",
       "`.claude/superuser/learn/*.md` of the open projects: the \"ควรปรับทีม\" (team should change) table (older notes: \"ควรปรับ skill\"). Merge rows about the same issue into one row and count the times."
      ],
      "phase": "",
@@ -243,7 +245,7 @@
       "**A method that worked, or a skill that says something wrong:** fix the paragraph in SKILL.md (`learn-loop/session-lessons-to-skills` if present).",
       "**A playbook assembled on the spot and reused 2 or more times:** propose it as a permanent playbook per [`playbook-template`](playbook-template.md).",
       "**Fixing an agent or playbook:** fix the matching paragraph · a playbook must still pass `validate-marketplace.mjs`.",
-      "**A user rule:** 1 line in `~/.claude/superuser-style.md`, which works from every project.",
+      "**A user rule:** 1 `preference` page in AMEM via `learn-loop/owner-style-capture`, which works from every project and machine · `~/.claude/superuser-style.md` is the local copy rebuilt from it.",
       "**Cut:** delete lines a checker already catches, or that duplicate another file.",
       "**A new skill or agent:** only for rows the user has `รับ` (accepted) and that cannot be fixed by changing the existing one · a new agent needs a reason about context, tools, or model, otherwise make it a skill."
      ],

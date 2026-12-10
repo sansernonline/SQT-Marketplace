@@ -1,6 +1,6 @@
 {
  "plugin": "e-commerce",
- "version": "2.4.2",
+ "version": "2.5.1",
  "description": "Thai online selling, buying and small-business back office — sell on Shopee, Lazada, TikTok Shop, LINE and Facebook (listings, pricing, stock, chat, live, returns), buy with confidence (total cost, warranty, OCPB 1166 complaints, refunds), and run the company (quotations, contracts, VAT and withholding tax, payroll, social security, year-end filing, labour law, PDPA, LINE OA, PromptPay). General information only, not tax or legal advice.",
  "cross": [],
  "skills": [
@@ -11,6 +11,7 @@
   "pricing-and-costs",
   "sales-copy",
   "shop-books",
+  "shop-marketing",
   "shop-operations",
   "shop-principles",
   "thai-business-docs",
@@ -29,7 +30,8 @@
   "ground-rules",
   "fix-at-source",
   "research-with-sources",
-  "skill-authoring"
+  "skill-authoring",
+  "thai-law-basics"
  ],
  "commands": [],
  "agents": [
@@ -80,6 +82,19 @@
    "description": "Use when planning a live sale on TikTok Shop, Shopee, Lazada or Facebook Live. Run sheet, hook, flash deals, CTA lines.",
    "skills": [
     "sales-copy",
+    "shop-operations"
+   ]
+  },
+  {
+   "name": "marketer",
+   "model": "sonnet",
+   "core": false,
+   "description": "Use when a small Thai shop needs a campaign plan, content calendar, creator brief or LINE follow-up plan.",
+   "skills": [
+    "shop-marketing",
+    "sales-copy",
+    "pdpa-workflow",
+    "pricing-and-costs",
     "shop-operations"
    ]
   },
@@ -727,6 +742,119 @@
    "shared": false
   },
   {
+   "name": "data-breach",
+   "title": "customer data leaked, the 72 hours",
+   "when": "customer names, phones, addresses, slips or ID card photos leaked · an order sheet link was posted · a former admin still has access · a vendor says it was hacked · customers report scam calls quoting their orders.",
+   "done": "Access is closed, the breach log has the time, scope and a reasoned notify decision, the PDPC form and customer message are drafted for the owner to send inside 72 hours, and the cause has a fix.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Write the time the shop became aware in the breach log, then contain per the runbook rows 0–4: change passwords, remove shared links, log out every LINE OA and Seller Center admin, revoke app and API access, call the vendor · ใคร: หัวหน้าทีม (password and admin changes: ผู้ใช้)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": true,
+      "agents": [],
+      "raw": "หัวหน้าทีม (password and admin changes: ผู้ใช้)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": true
+    },
+    {
+     "n": 2,
+     "text": "Scope per rows 4–24: which data, how many customers, any sensitive data (ID card, health, religion), likely harm · ใคร: `compliance-helper` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "compliance-helper"
+      ],
+      "raw": "`compliance-helper` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Decide per rows 24–48 whether to notify สคส. and whether to tell customers, and write the reason in the log even when the answer is no; sensitive or large leaks → advise a lawyer · ใคร: `compliance-helper` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "compliance-helper"
+      ],
+      "raw": "`compliance-helper` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Draft the PDPC form and the customer message (what happened, what the shop did, what to do: ignore calls claiming to be the shop, never pay a \"refund fee\") per `customer-care` tone; both go to \"รออนุมัติ\" (awaiting approval) · ใคร: `compliance-helper` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "compliance-helper"
+      ],
+      "raw": "`compliance-helper` ตัวใหม่"
+     },
+     "skills": [
+      "customer-care"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "After sending: fix the cause, update ROPA and vendor terms per the runbook's vendor section, add the leak to the shop's monthly review · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "ตรวจ — awareness time logged, containment done before scoping, the notify decision has a written reason, drafts match the runbook's clock (72 hours, late notice up to 15 days with a reason), no customer data pasted into chat or files beyond what the form needs · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
    "name": "learn-from-session",
    "title": "make the team better every round",
    "when": "the user says \"รวมบทเรียน\" (merge the lessons) or \"reflect\", and only then. If the user corrects the team on the same issue for the second time, or `.claude/superuser/learn/` has more than 5 notes waiting, tell the user in the report that they should say \"รวมบทเรียน\", but do not start it yourself.",
@@ -737,6 +865,7 @@
      "text": "**Gather**, in this order · ใคร: หัวหน้าทีม",
      "sub": [
       "The central queue `~/.claude/superuser/IMPROVEMENTS.md` and `IMPROVEMENTS.md`: rows where \"รวมแล้ว\" (merged) = `ยัง` (not yet) and \"ควรรวมไหม\" (should merge?) ≠ `ไม่รวม` (do not merge), sorted by \"ครั้ง\" (times) high to low, then open the evidence under \"ที่มา\" (source). For a central-queue row (this column exists only in the central queue) that is merged and has reached its \"ตรวจวันที่\" (check date), look at the log and fill \"ผลหลังรวม\" (result after merge). It happened again 2 times → that row comes back as this round's job: make it a checker or roll the fix back.",
+      "Hook blocks and errors: run `node <plugin>/hooks/superuser-hook.mjs --blocks 14 < /dev/null` in each open project. A gate that stopped work it should have let through, 2 times or more → fix the gate's rule and add the logged text as a self-test case that fails before the fix and passes after. A tool error that repeats with one cause → a checker or a corrected step.",
       "`.claude/superuser/learn/*.md` of the open projects: the \"ควรปรับทีม\" (team should change) table (older notes: \"ควรปรับ skill\"). Merge rows about the same issue into one row and count the times."
      ],
      "phase": "",
@@ -761,7 +890,7 @@
       "**A method that worked, or a skill that says something wrong:** fix the paragraph in SKILL.md (`learn-loop/session-lessons-to-skills` if present).",
       "**A playbook assembled on the spot and reused 2 or more times:** propose it as a permanent playbook per [`playbook-template`](playbook-template.md).",
       "**Fixing an agent or playbook:** fix the matching paragraph · a playbook must still pass `validate-marketplace.mjs`.",
-      "**A user rule:** 1 line in `~/.claude/superuser-style.md`, which works from every project.",
+      "**A user rule:** 1 `preference` page in AMEM via `learn-loop/owner-style-capture`, which works from every project and machine · `~/.claude/superuser-style.md` is the local copy rebuilt from it.",
       "**Cut:** delete lines a checker already catches, or that duplicate another file.",
       "**A new skill or agent:** only for rows the user has `รับ` (accepted) and that cannot be fixed by changing the existing one · a new agent needs a reason about context, tools, or model, otherwise make it a skill."
      ],
@@ -1055,6 +1184,143 @@
      "commands": [],
      "playbooks": [],
      "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "marketing-campaign",
+   "title": "plan and prepare one shop campaign",
+   "when": "planning a monthly campaign · 11.11 or 12.12 push · payday sale · launching a product with live, creators and LINE",
+   "done": "The plan and all drafts are ready, no banned claim or fake deadline remains, every changing number has a link and date or `(รอยืนยัน)`, and the budget stays under the owner's ceiling.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Open `selling.md` first. Then collect the facts and list what is missing as `(รอยืนยัน)`: products with cost and stock, last 3 months of sales per channel, budget ceiling, platform campaign pages read on the day · ใคร: `marketer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "marketer"
+      ],
+      "raw": "`marketer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Research (ค้นคว้า) competitors, prices, review themes and buyer types, and pick the push products only if unit profit after platform fee is positive (`pricing-and-costs`) · ใคร: `marketer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "marketer"
+      ],
+      "raw": "`marketer` ตัวใหม่"
+     },
+     "skills": [
+      "pricing-and-costs"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Write the campaign plan — calendar by week, budget lines under the owner's ceiling, 3 targets with base numbers, how each row is measured (`shop-marketing`, `references/marketing-plan.md`) · ใคร: `marketer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "marketer"
+      ],
+      "raw": "`marketer` ตัวใหม่"
+     },
+     "skills": [
+      "shop-marketing"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Write the drafts the plan needs: post calendar and carousel text, creator briefs with commission under the calculated maximum, LINE follow-up messages for segments with consent. Visual briefs go to `graphic-design` if installed · ใคร: `marketer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "marketer"
+      ],
+      "raw": "`marketer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Make the live run sheet for each planned live following `sales-copy` · ใคร: `live-seller` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "live-seller"
+      ],
+      "raw": "`live-seller` ตัวใหม่"
+     },
+     "skills": [
+      "sales-copy"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Check (ตรวจ) every claim, price, deadline and disclosure line against `selling.md` and `references/claims-and-disclosure.md`, every platform rule against its link and date, every LINE recipient against a consent record, and the budget against the ceiling · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "Report the plan, the drafts waiting for approval and the items still `(รอยืนยัน)` · ใคร: หัวหน้าทีม — nothing is sent, posted or spent until the owner approves (ผู้ใช้อนุมัติ)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": true,
+      "agents": [],
+      "raw": "หัวหน้าทีม — nothing is sent, posted or spent until the owner approves (ผู้ใช้อนุมัติ)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": true
     }
    ],
    "shared": false

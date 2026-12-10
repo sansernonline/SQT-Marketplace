@@ -1,6 +1,6 @@
 {
  "plugin": "graphic-design",
- "version": "0.45.1",
+ "version": "0.49.1",
  "description": "Creative design beyond product UI — brand kits, AI image generation and briefs with style consistency, social media formats, marketplace product images, YouTube thumbnails, print-ready files, campaign sets, LINE rich menus, app and UI icons, video editing with Thai subtitles and narration, speaking scripts, motion basics, and a design-review checklist.",
  "cross": [],
  "skills": [
@@ -30,7 +30,8 @@
   "ground-rules",
   "fix-at-source",
   "research-with-sources",
-  "skill-authoring"
+  "skill-authoring",
+  "thai-law-basics"
  ],
  "commands": [],
  "agents": [
@@ -208,7 +209,7 @@
    "name": "brand-setup",
    "title": "set up or rebuild a brand kit",
    "when": "starting a new brand · rebranding · every post looks like a different company",
-   "done": "A kit folder that can be read through in 5 minutes, and 5 templates that pass `design-review`",
+   "done": "A kit folder that can be read through in 5 minutes, and 5 templates that pass `design-review`\n\nEvery visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report. No medium is exempt.",
    "steps": [
     {
      "n": 1,
@@ -310,7 +311,7 @@
    "name": "campaign",
    "title": "a multi-platform campaign piece set",
    "when": "a product launch · a discount promotion · an event · a seasonal promotion, that needs many sizes",
-   "done": "Every row of the asset table has a really exported file, with the right size, that passes `design-review` · posting or running ads goes under \"รออนุมัติ\" (awaiting approval)",
+   "done": "Every row of the asset table has a really exported file, with the right size, that passes `design-review` · posting or running ads goes under \"รออนุมัติ\" (awaiting approval)\n\nEvery visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report. No medium is exempt.",
    "steps": [
     {
      "n": 1,
@@ -618,7 +619,7 @@
    "name": "image-series",
    "title": "AI images that look like one set",
    "when": "several product images · a week of posts · a storyboard · a character that appears repeatedly · fixing an existing image · LINE stickers or a rich menu",
-   "done": "Every image passes the lock sheet and `design-review`, the medium's checker scripts pass, and the briefs are kept so the set can be regenerated",
+   "done": "Every image passes the lock sheet and `design-review`, the medium's checker scripts pass, and the briefs are kept so the set can be regenerated\n\nEvery visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report. No medium is exempt.",
    "steps": [
     {
      "n": 1,
@@ -755,6 +756,7 @@
      "text": "**Gather**, in this order · ใคร: หัวหน้าทีม",
      "sub": [
       "The central queue `~/.claude/superuser/IMPROVEMENTS.md` and `IMPROVEMENTS.md`: rows where \"รวมแล้ว\" (merged) = `ยัง` (not yet) and \"ควรรวมไหม\" (should merge?) ≠ `ไม่รวม` (do not merge), sorted by \"ครั้ง\" (times) high to low, then open the evidence under \"ที่มา\" (source). For a central-queue row (this column exists only in the central queue) that is merged and has reached its \"ตรวจวันที่\" (check date), look at the log and fill \"ผลหลังรวม\" (result after merge). It happened again 2 times → that row comes back as this round's job: make it a checker or roll the fix back.",
+      "Hook blocks and errors: run `node <plugin>/hooks/superuser-hook.mjs --blocks 14 < /dev/null` in each open project. A gate that stopped work it should have let through, 2 times or more → fix the gate's rule and add the logged text as a self-test case that fails before the fix and passes after. A tool error that repeats with one cause → a checker or a corrected step.",
       "`.claude/superuser/learn/*.md` of the open projects: the \"ควรปรับทีม\" (team should change) table (older notes: \"ควรปรับ skill\"). Merge rows about the same issue into one row and count the times."
      ],
      "phase": "",
@@ -779,7 +781,7 @@
       "**A method that worked, or a skill that says something wrong:** fix the paragraph in SKILL.md (`learn-loop/session-lessons-to-skills` if present).",
       "**A playbook assembled on the spot and reused 2 or more times:** propose it as a permanent playbook per [`playbook-template`](playbook-template.md).",
       "**Fixing an agent or playbook:** fix the matching paragraph · a playbook must still pass `validate-marketplace.mjs`.",
-      "**A user rule:** 1 line in `~/.claude/superuser-style.md`, which works from every project.",
+      "**A user rule:** 1 `preference` page in AMEM via `learn-loop/owner-style-capture`, which works from every project and machine · `~/.claude/superuser-style.md` is the local copy rebuilt from it.",
       "**Cut:** delete lines a checker already catches, or that duplicate another file.",
       "**A new skill or agent:** only for rows the user has `รับ` (accepted) and that cannot be fixed by changing the existing one · a new agent needs a reason about context, tools, or model, otherwise make it a skill."
      ],
@@ -1308,7 +1310,7 @@
    "name": "video",
    "title": "short video and motion work",
    "when": "Reels · TikTok · Shorts · video ads · animated text · animated logos · editing and adding subtitles from existing footage",
-   "done": "The shot list and brief are complete for every shot, and the Thai subtitles pass the reading-speed check · with step 5 → the exported file passes `srt_check.py` and the loudness values hit the platform's target",
+   "done": "The shot list and brief are complete for every shot, and the Thai subtitles pass the reading-speed check · with step 5 → the exported file passes `srt_check.py` and the loudness values hit the platform's target\n\nEvery visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report. No medium is exempt.",
    "steps": [
     {
      "n": 1,
@@ -1331,7 +1333,7 @@
     },
     {
      "n": 2,
-     "text": "Make a shot list per `video-script`: picture · on-screen text · sound · timing · ใคร: `art-director` ตัวใหม่",
+     "text": "Make a sheet per character (`video-script` `references/characters.md`), then a shot list per `video-script`: picture · on-screen text · voice-over · SFX and music cues · timing · screens look like real use · ใคร: `art-director` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {

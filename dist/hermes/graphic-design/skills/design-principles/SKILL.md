@@ -21,6 +21,7 @@ The 3 layers (principle · skill · playbook), which layer a sentence belongs to
 | Poster · flyer · key visual | [`design-by-type/references/poster.md`](../design-by-type/references/poster.md) | `design-by-type` · `print-ready-files` | `design` |
 | Banner · social post · ad | [`design-by-type/references/banner.md`](../design-by-type/references/banner.md) | `design-by-type` · `campaign-set` · `copy-claims-check` | `design` · `campaign` |
 | Word/PDF cover · slide deck | [`document-cover.md`](../design-by-type/references/document-cover.md) · [`slides.md`](../design-by-type/references/slides.md) | `design-by-type` · `brand-kit` | `design` |
+| Print files · ownership and licences of design work | [`references/print-and-rights.md`](references/print-and-rights.md) | `print-ready-files` · `brand-kit` | `design` · `brand-setup` |
 | Icons · favicon · app icon | [`references/icon.md`](references/icon.md) | `icon-design` | `design` |
 | Short video · Reels · TikTok · ads | [`references/video.md`](references/video.md) | `video-script` · `video-editing` · `video-editing` part `narration-th`| `video` |
 | Long video (tutorial · review · interview · narrated presentation) | [`references/long-video.md`](references/long-video.md) | `video-script` · `video-editing` · `video-editing` part `narration-th` | `video` |

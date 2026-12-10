@@ -4,7 +4,7 @@
 
 จัดการงานธุระ เอกสาร ประชุม เป้าหมาย บ้าน สุขภาพ อาชีพ และการเรียนรู้
 
-agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก superuser 12) · คำสั่ง 0 · playbook 25 · ส่งงานต่อให้ —
+agent 9 · skill 28 (ของ plugin 15 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 26 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/personal-life/`](../../../plugins/personal-life/)
 
@@ -37,6 +37,7 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 | [`bills`](#pb-bills) | ไล่ดูบิลค่าน้ำค่าไฟ | 5 |
 | [`care-setup`](#pb-care-setup) | ตั้งระบบดูแลผู้สูงอายุ | 4 |
 | [`checkup-cycle`](#pb-checkup-cycle) | วางแผนตรวจสุขภาพปีนี้ | 5 |
+| [`death-in-family`](#pb-death-in-family) | the first weeks after a family member dies | 6 |
 | [`decide-and-goals`](#pb-decide-and-goals) | ตัดสินใจและตั้งเป้า | 4 |
 | [`digital-safety`](#pb-digital-safety) | ความปลอดภัยออนไลน์ | 5 |
 | [`doctor-visit`](#pb-doctor-visit) | เตรียมตัวไปหาหมอ | 5 |
@@ -77,6 +78,12 @@ agent 9 · skill 27 (ของ plugin 15 · ของกลางจาก super
 ### วางแผนตรวจสุขภาพปีนี้ · `checkup-cycle`
 
 ![วางแผนตรวจสุขภาพปีนี้](playbooks/checkup-cycle.png)
+
+<a id="pb-death-in-family"></a>
+
+### the first weeks after a family member dies · `death-in-family`
+
+![the first weeks after a family member dies](playbooks/death-in-family.png)
 
 <a id="pb-decide-and-goals"></a>
 

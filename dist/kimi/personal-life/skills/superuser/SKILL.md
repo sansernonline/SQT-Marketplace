@@ -172,6 +172,7 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 |---|---|
 | [`weekly-reset`](../../playbooks/playbook-weekly-reset.md) | end of the week · overflowing inbox · feels busy but nothing moves |
 | [`documents`](../../playbooks/playbook-documents.md) | start of the year · documents expire unnoticed · cannot find a document |
+| [`death-in-family`](../../playbooks/playbook-death-in-family.md) | a family member has died · gathering estate papers · claiming insurance and closing accounts |
 | [`subscriptions`](../../playbooks/playbook-subscriptions.md) | find and cut monthly charges · a free trial is ending |
 | [`digital-safety`](../../playbooks/playbook-digital-safety.md) | set up or check passwords, 2FA, passkeys · move LINE to a new phone · suspect a hack or scam |
 | [`decide-and-goals`](../../playbooks/playbook-decide-and-goals.md) | a big decision (job, condo, car, moving, lump-sum investing) · set quarterly or new-year goals · start or quit a habit |

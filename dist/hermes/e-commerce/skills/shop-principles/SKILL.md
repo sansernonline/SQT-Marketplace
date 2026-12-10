@@ -12,6 +12,7 @@ description: Use when asking if a shop runs its pricing, chat, stock or books th
 | Kind of work | Principle file | Main skills (full list in each file) | Main playbooks |
 |---|---|---|---|
 | Selling (listings · live · LINE · chat · win-back) | [`references/selling.md`](references/selling.md) | `sales-copy` · `line-oa` · `customer-care` | `new-product` · `live-session` · `line-oa` |
+| Marketing (monthly plan · claims · promotions · LINE and email lists · creators · weekly numbers) | [`references/marketing.md`](references/marketing.md) | `shop-marketing` · `sales-copy` · `pricing-and-costs` | `marketing-campaign` |
 | Customer care (returns · refunds · reviews · complaints · warranty) | [`references/customer-care.md`](references/customer-care.md) | `customer-care` · `buyer-help` | `customer-issue` · `complaint` · `warranty-claim` |
 | Shop money (pricing · landed cost · cash · stock · shipping · books) | [`references/shop-money.md`](references/shop-money.md) | `pricing-and-costs` · `shop-books` · `shop-operations` | `pricing-check` · `stock-sync` · `monthly-close` |
 | Thai paperwork (tax · VAT · payroll · labour · contracts · PDPA · DBD) | [`references/thai-paperwork.md`](references/thai-paperwork.md) | `thai-tax` · `thai-employment` · `thai-business-docs` · `pdpa-workflow` | `business-doc` · `pdpa-setup` · `year-end` · `monthly-close` |

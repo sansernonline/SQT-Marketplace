@@ -4,7 +4,7 @@
 
 ขายออนไลน์ ซื้ออย่างมั่นใจ และงานหลังบ้านบริษัทไทย
 
-agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก superuser 12) · คำสั่ง 0 · playbook 18 · ส่งงานต่อให้ —
+agent 9 · skill 26 (ของ plugin 13 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 20 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/e-commerce/`](../../../plugins/e-commerce/)
 
@@ -39,9 +39,11 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 | [`buy-decision`](#pb-buy-decision) | ตัดสินใจซื้อของ | 6 |
 | [`complaint`](#pb-complaint) | ร้องเรียนหรือขอคืนเงิน | 6 |
 | [`customer-issue`](#pb-customer-issue) | แก้ปัญหาลูกค้าและรีวิว | 5 |
+| [`data-breach`](#pb-data-breach) | customer data leaked, the 72 hours | 6 |
 | `learn-from-session` | เรียนรู้จากงานที่ทำ (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
 | [`line-oa`](#pb-line-oa) | ตั้งและใช้ LINE OA | 6 |
 | [`live-session`](#pb-live-session) | วางแผนไลฟ์ขาย | 4 |
+| [`marketing-campaign`](#pb-marketing-campaign) | plan and prepare one shop campaign | 7 |
 | [`monthly-close`](#pb-monthly-close) | ปิดเงินเดือนประจำเดือน | 6 |
 | [`new-product`](#pb-new-product) | ลงสินค้าใหม่ | 6 |
 | [`pdpa-setup`](#pb-pdpa-setup) | ตั้งระบบ PDPA | 5 |
@@ -83,6 +85,12 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 
 ![แก้ปัญหาลูกค้าและรีวิว](playbooks/customer-issue.png)
 
+<a id="pb-data-breach"></a>
+
+### customer data leaked, the 72 hours · `data-breach`
+
+![customer data leaked, the 72 hours](playbooks/data-breach.png)
+
 <a id="pb-line-oa"></a>
 
 ### ตั้งและใช้ LINE OA · `line-oa`
@@ -94,6 +102,12 @@ agent 8 · skill 24 (ของ plugin 12 · ของกลางจาก super
 ### วางแผนไลฟ์ขาย · `live-session`
 
 ![วางแผนไลฟ์ขาย](playbooks/live-session.png)
+
+<a id="pb-marketing-campaign"></a>
+
+### plan and prepare one shop campaign · `marketing-campaign`
+
+![plan and prepare one shop campaign](playbooks/marketing-campaign.png)
 
 <a id="pb-monthly-close"></a>
 
