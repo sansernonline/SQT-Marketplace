@@ -39,7 +39,11 @@ Flag `ย้อนไม่ได้` (irreversible) from the first 3 lines of t
 
 ## Know when to stop
 
-If the review rounds under rule 3 are used up and it still does not pass, or a single step is stuck for 3 tries → do not push on · label it `ติด` (blocked) · summarize for the user to decide in 1 paragraph: where it is stuck · what has been tried · 2–3 options with the price of each · continue with the other items that do not depend on this one
+A small snag is not a stop. Before calling a step stuck, try it at least 5 times, each by a different method: read the error and fix its cause · another command or tool · another order or a smaller piece first · search the machine, the docs or the web for how others did it · a different route to the same result (owner 2026-12-11: "พอติดปัญหานิดนึงก็เลิกไม่ทำ … ให้ลองอย่างน้อย 5 รอบก่อน ด้วยหลายๆวิธี"). Repeating the same command does not count as a new try.
+
+A refusal by a permission check, the auto mode classifier or a built-in safety check is not a snag to route around: never reach the same blocked action through another tool or wording. Try only the documented fix (the exact `permissions.allow` form, a state that has changed), then record it as `ลองแล้ว` with the 1-line way for the owner to allow it, and carry on with the rest.
+
+If the review rounds under rule 3 are used up and it still does not pass, or a single step still fails after those 5 tries → do not push on · label it `ติด` (blocked) · summarize for the user to decide in 1 paragraph: where it is stuck · the methods tried, one line each · 2–3 options with the price of each · continue with the other items that do not depend on this one
 
 ## รออนุมัติ (awaiting approval): all branches
 
