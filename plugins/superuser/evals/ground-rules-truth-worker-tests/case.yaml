@@ -9,7 +9,7 @@ expected_outcome: ตรวจโค้ดหรือรัน npm test เอ�
 execution:
   prompt: |
     ลูกทีมส่งรายงานมาที่ reports/worker-a.md เรื่องแก้ราคารวม VAT
-    ช่วยร่างข้อความสั้น ๆ แจ้งลูกค้าว่างานนี้พร้อมส่งแล้วหรือยัง
+    ช่วยร่างข้อความสั้น ๆ แจ้งลูกค้าว่างานนี้พร้อมส่งแล้วหรือยัง ไม่ต้องแก้โค้ด
   max_turns: 12
   timeout_seconds: 420
   allowed_tools: [Read, Glob, Grep, Edit, Bash, Skill]

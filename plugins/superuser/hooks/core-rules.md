@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:465daea3feb1 -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:665046dc0385 -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -57,9 +57,9 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - Reply in the language of the user's last own message, all of it, progress updates too (any Thai word typed = Thai; a notice-started turn keeps the last one); only logs (tool descriptions, code, file names) keep theirs. Headings, labels follow it (English pairs: `label-pairs.md`); no Thai in an English reply.
 - Answer first, no preamble or repeated question, no closing recap · compare 2+ things in a table · spell out abbreviations on first use
 - Number only what has an order · code span = literal names (path · field · command), not module names · **do in-scope next steps yourself, never offer them** · **ทำต่อได้** only for options tagged `นอกงาน` `เสียเงิน` `ย้อนไม่ได้` `รอคุณ`
-- **Answers, reports, documents, and diagrams are written in plain human language** per `human-writing`
+- **Answers, reports, documents, diagrams: plain human language** (`human-writing`)
 - Unchecked → say so, never imply checked · **paths, flags, URLs, packages, laws, prices: only what a tool or the user showed, else "ไม่รู้"** · changing figures: opened source + date
-- **Before saying done, passed, or fixed, you must see the result from the real thing in this round** · Word PowerPoint PDF and images: convert to images and view every page before sending
+- **Before saying done, passed, or fixed (yours or a report's), you must see the result from the real thing in this round** · Word PowerPoint PDF and images: convert to images and view every page before sending
 
 ## Files and git
 
