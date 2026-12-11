@@ -24,6 +24,7 @@ from __future__ import annotations
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.oxml.ns import qn
 from pptx.util import Emu, Inches, Pt
 
 from brandkit import TOKENS, FONT
@@ -36,14 +37,27 @@ def rgb(token):
     return RGBColor.from_string(TOKENS.get(token, token))
 
 
+def _script_fonts(run):
+    """run.font.name writes only <a:latin>. Thai is a complex script, so PowerPoint reads <a:cs>;
+    when it is missing PowerPoint falls back to the theme's Thai font instead of FONT (seen 2026-12-11).
+    Write FONT into <a:ea> and <a:cs> too, in schema order latin · ea · cs."""
+    rpr = run._r.get_or_add_rPr()
+    latin = rpr.find(qn("a:latin"))
+    for tag in ("a:cs", "a:ea"):                    # addnext puts each right after latin
+        old = rpr.find(qn(tag))
+        if old is not None:
+            rpr.remove(old)
+        latin.addnext(rpr.makeelement(qn(tag), {"typeface": FONT}))
+
+
 def _fmt(tf, size, color, bold=False, align=PP_ALIGN.LEFT, space_after=6):
-    """Set the font for every paragraph in a text frame — latin must be set through run.font.name
-    and PowerPoint must be left to use the same font for Thai text (Tahoma has both sets)"""
+    """Set the font for every paragraph in a text frame, Thai included (see _script_fonts)"""
     for p in tf.paragraphs:
         p.alignment = align
         p.space_after = Pt(space_after)
         for r in p.runs:
             r.font.name = FONT
+            _script_fonts(r)
             r.font.size = Pt(size)
             r.font.bold = bold
             r.font.color.rgb = rgb(color)
@@ -271,6 +285,15 @@ def self_test():
         table = next(s.table for s in back.slides[4].shapes if s.has_table)
         assert [c.text for c in table.rows[2].cells] == ["M-02", "ค้าง"]
         assert any(s.shape_type == 13 for s in back.slides[5].shapes), "no picture on the picture slide"   # 13 = picture
+        frames = [s.text_frame for sl in back.slides for s in sl.shapes if s.has_text_frame]
+        frames += [c.text_frame for row in table.rows for c in row.cells]       # table cells go through _fmt too
+        runs = [r for f in frames for p in f.paragraphs for r in p.runs]
+        assert any(r.text == "ค้าง" for r in runs), "table cells were not checked"
+        for r in runs:                                      # Thai needs FONT in the cs slot, in schema order
+            rpr = r._r.rPr
+            kids = [c.tag for c in rpr if c.tag in (qn("a:latin"), qn("a:ea"), qn("a:cs"))]
+            assert kids == [qn("a:latin"), qn("a:ea"), qn("a:cs")], (r.text, kids)
+            assert rpr.find(qn("a:cs")).get("typeface") == FONT, r.text
     print("self-test ok")
 
 
