@@ -3,7 +3,7 @@
 // อยู่ใน plugin superuser ที่เดียว · plugin อื่นได้ hook นี้ทาง dependencies · plugin รุ่นเก่าที่ยังมีสำเนา → ตัวแรกที่รับเหตุการณ์ทำงาน ตัวอื่นออกเลย (ไม่จดซ้ำ)
 // กฎประจำตัวและตัวบอก skill ทำงานทุก session · log · inbox · ด่านต่าง ๆ ทำงานเฉพาะโปรเจกต์ที่มี .claude/superuser/ (หรือ .superuser/ แบบเก่า)
 // โมดูล log · inbox · review_gate · split_gate ปิดได้ใน .claude/superuser/config.json (moduleOn) · ไม่สร้างโฟลเดอร์ทีมเอง · ไม่มีวันทำให้งานหลักล้ม (จับทุก error แล้วออกด้วย 0)
-import { readFileSync, readSync, writeSync, appendFileSync, existsSync, mkdirSync, readdirSync, writeFileSync, renameSync, openSync, closeSync, statSync, unlinkSync, utimesSync, rmSync } from "node:fs";
+import { readFileSync, readSync, writeSync, appendFileSync, existsSync, mkdirSync, readdirSync, writeFileSync, renameSync, openSync, closeSync, statSync, unlinkSync, utimesSync, rmSync, mkdtempSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { join, dirname, resolve, relative, basename } from "node:path";
@@ -11,6 +11,9 @@ import { homedir, tmpdir, userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
 import { applyQuota, accountName } from "../skills/handoff/parts/parallel-split-and-merge/scripts/quota.mjs";
 import { readJson, moduleOn, modOn, sessionOnce, sessionSeen, setFlags, takeFlags } from "./lib/util.mjs";
+import { foldClaimLine, foldVerify, claimGate } from "./lib/claims.mjs";
+import { packageGate, installNames, ownRegistry } from "./lib/packages.mjs";
+import { trimContext } from "./lib/context-trim.mjs";
 import { isBashGuard, preRules, promptRules, postRules, stopRules, foldTestState, moduleOf, kindsOf } from "./lib/rules.mjs";
 import { scoredRoutes, fixHomonyms, homonymWarn, installedSkills, suggestSkill, toolRoute, markSkillOpened, replayRoutes, cacheDiff, qualify } from "./lib/router.mjs";
 import { parseLoopRequest, loopCancelRequested, loopStart, loopCancel, loopStartNotice, loopStopGate } from "./lib/loop.mjs";
@@ -1195,10 +1198,10 @@ export function withFinalText(s, text) {
 
 function otherStopGates(input, teamDir, root) {
   if (input.stop_hook_active || !input.transcript_path || !existsSync(input.transcript_path)) return "";
-  const review = moduleOn(teamDir, "review_gate"), rules = modOn(teamDir, "stop_rules"), resume = moduleOn(teamDir, "resume_check"), card = moduleOn(teamDir, "card_gate"), handback = moduleOn(teamDir, "handback_check");
-  if (!review && !rules && !resume && !card && !handback) return "";
+  const review = moduleOn(teamDir, "review_gate"), rules = modOn(teamDir, "stop_rules"), resume = moduleOn(teamDir, "resume_check"), card = moduleOn(teamDir, "card_gate"), handback = moduleOn(teamDir, "handback_check"), claims = moduleOn(teamDir, "claim_check");
+  if (!review && !rules && !resume && !card && !handback && !claims) return "";
   const s = withFinalText(gateState(teamDir, input.transcript_path), input.last_assistant_message);
-  return (review && reviewGate(s)) || (resume && resumeGate(s, !!contextFile(teamDir, root), root)) || (card && cardGate(root, s.lastText)) || (handback && (handbackGate(s.lastText) || nextOptionsGate(s.lastText))) || (rules && stopRules(s, teamDir, root, HERE, input)) || "";
+  return (review && reviewGate(s)) || (resume && resumeGate(s, !!contextFile(teamDir, root), root)) || (card && cardGate(root, s.lastText)) || (handback && (handbackGate(s.lastText) || nextOptionsGate(s.lastText))) || (claims && !input.agent_id && claimGate(s, s.lastText)) || (rules && stopRules(s, teamDir, root, HERE, input)) || "";
 }
 
 // ── ด่านแตกงาน (PreToolUse ของหัวหน้าทีม) ───────────────────────────────
@@ -1253,7 +1256,7 @@ export function splitGate(s, target, currentId = null, current = { name: "Write"
 // session ยาวหลาย MB → ไม่ parse ทั้งไฟล์ทุกครั้ง · จำ byte ที่อ่านถึงและตัวนับของด่านไว้ ต่อ transcript_path แล้วอ่านเฉพาะส่วนที่เพิ่ม
 // ไฟล์เล็กลง = ถูกเขียนใหม่ → นับใหม่ · ไม่อ่านบรรทัดท้ายที่ยังเขียนไม่จบ
 const GATE_KEEP = 20;
-const freshGate = () => ({ offset: 0, line: 0, usedSuperuser: false, workers: 0, pieces: [], edited: [], lastEdit: -1, lastCheck: -1, lastText: "", pending: [], agentCalls: [], lastTest: -1, lastCodeEdit: -1, sinceResume: [] });
+const freshGate = () => ({ offset: 0, line: 0, usedSuperuser: false, workers: 0, pieces: [], edited: [], lastEdit: -1, lastCheck: -1, lastText: "", pending: [], agentCalls: [], lastTest: -1, lastCodeEdit: -1, sinceResume: [], urls: [], lastHuman: -1, lastVerify: -1 });
 
 // ลูกทีมเบื้องหลัง: ผลของคำสั่ง Agent ขึ้นว่า "Async agent launched" (มี agentId) = เริ่ม
 // ข้อความ <task-notification> ที่มี <tool-use-id> หรือ <task-id> ตรงกัน = จบ (บางฉบับมีแค่ task-id)
@@ -1291,6 +1294,7 @@ export function foldTranscript(s, lines) {
   for (const line of lines) {
     const i = s.line++;
     s.pending ??= []; s.agentCalls ??= []; s.sinceResume ??= [];   // สถานะที่บันทึกไว้ก่อนมีช่องนี้
+    foldClaimLine(s, line, i);   // claim_check: the person's last request · links seen in results (lib/claims.mjs)
     if (!line.includes('"assistant"') && !line.includes(LAUNCHED) && !line.includes("task-notification")) continue;
     let m; try { m = JSON.parse(line); } catch { continue; }
     if (m.message?.role !== "assistant") { if (!m.isSidechain) foldBackground(s, m); continue; }
@@ -1307,7 +1311,7 @@ export function foldTranscript(s, lines) {
       if (b.type !== "tool_use") continue;
       const inp = b.input ?? {};
       if (b.name === "Skill" && /(^|:)superuser$/.test(inp.skill ?? "")) s.usedSuperuser = true;
-      foldTestState(s, b.name, inp, i);   // ข้อ stop-no-test: รัน test ครั้งสุดท้ายกับแก้โค้ดครั้งสุดท้าย (lib/rules.mjs)
+      foldTestState(s, b.name, inp, i); foldVerify(s, b.name, inp, i);   // ข้อ stop-no-test: รัน test ครั้งสุดท้ายกับแก้โค้ดครั้งสุดท้าย (lib/rules.mjs)
       const p = String(inp.file_path ?? inp.notebook_path ?? "");
       if (EDIT_TOOLS.has(b.name) && p && !SKIP_PATH.test(p)) { if (!s.edited.includes(p)) s.edited.push(p); s.lastEdit = i; if (!s.sinceResume.includes(p)) s.sinceResume.push(p); }
       if (EDIT_TOOLS.has(b.name) && /(^|[\\/])CONTEXT\.md$/.test(p)) s.sinceResume = [];   // แตะ CONTEXT.md = อัปเดตรับงานต่อแล้ว
@@ -1593,6 +1597,7 @@ function extraPre(input, teamDir, root) {
   const out = { deny: "", ask: [], warn: [] }, tool = input.tool_name, configDir = configDirOf();
   try { const r = preRules(input, teamDir, root, HERE); out.deny ||= r.deny; out.ask.push(...r.ask); out.warn.push(...r.warn); } catch { /* กฎพังต้องไม่ทำให้งานหยุด */ }
   if (tool === "Bash") { try { const b = bashChecks(input, teamDir, configDir); out.deny ||= b.deny; out.warn.push(...b.warn); } catch { /* ตัวฟังพัง = ข้าม */ } }
+  if (tool === "Bash" && !out.deny && modOn(teamDir, "package_check")) { try { const cmd = input.tool_input?.command; if (installNames(cmd).length) out.deny = packageGate(cmd, undefined, ownRegistry(input.cwd ?? process.cwd())); } catch { /* no network = no check */ } }
   if (tool === "Bash" && modOn(teamDir, "low_memory")) { try { const h = lowMemoryHint(input, { hereDir: HERE }); if (h) out.warn.push(h); } catch { /* อ่าน RAM ไม่ได้ = ไม่เตือน */ } }
   try {
     const router = readJson(join(HERE, "skill-router.json"), {});
@@ -2139,6 +2144,7 @@ function stopSummary(input, teamDir) {
 function eventExtras(input, event, teamDir, root) {
   const parts = [], configDir = configDirOf(), lead = !input.agent_id, cwd = input.cwd ?? process.cwd();
   if (event === "SessionStart" && lead) {
+    if (modOn(teamDir, "context_trim")) { try { const f = contextFile(teamDir, root); if (f) parts.push(trimContext(dirname(f))); } catch { /* unreadable file = no trim */ } }
     if (modOn(teamDir, "digest")) parts.push(digestNotice(teamDir));
     if (modOn(teamDir, "version_notice")) {
       parts.push(versionNotice({ hereDir: HERE, configDir }));
@@ -3369,6 +3375,56 @@ ${rows}
         && promptLanguage('<pasted_content id="b2">\nสรุปการประชุมวันนี้ให้หน่อย\n</pasted_content id="b2">') === "th"
         && promptLanguage("API key ของ LINE ต้องเอามาจากไหน") === "th" && promptLanguage("superuser มีการเก็บคำค้นเป็น vector หรือยังนะ https://github.com/x/y") === "th"
         && /progress update/.test(languageNote("ทำงานค้างไว้ให้จบ")) && /label-pairs/.test(languageNote("what is still pending here?")) && languageNote("ok") === "";
+    }],
+    ["claim_check: a pass claim with no test since the last request blocks · a test after it, a condition (รอ CI ผ่าน) or the skip line passes · a link not seen in any result blocks, a seen one or its parent passes", [], true, () => {
+      const L = (o) => JSON.stringify(o);
+      const ask = L({ type: "user", message: { role: "user", content: "แก้บั๊กแล้วรันเทสต์" }, uuid: "u1" });
+      const res = L({ type: "user", message: { role: "user", content: [{ type: "tool_result", content: "see https://github.com/a/b/pull/7 ok" }] } });
+      const run = L({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", name: "Bash", input: { command: "npm test" } }] } });
+      const st = (lines) => foldTranscript(freshGate(), lines);
+      const noTest = st([ask, res]), tested = st([ask, run]), before = st([run, ask]);
+      return /Claim check/.test(claimGate(noTest, "แก้แล้ว เทสต์ผ่านทั้งหมด")) && /Claim check/.test(claimGate(before, "all tests passed"))
+        && claimGate(tested, "เทสต์ผ่าน 12/12") === "" && claimGate(noTest, "รอ CI ผ่านแล้วจะ merge") === ""
+        && claimGate(noTest, "เทสต์ผ่าน\nข้ามตรวจข้ออ้าง: ผู้ใช้รันเอง") === "" && claimGate(noTest, "เทสต์ไม่ผ่าน 2 ข้อ") === ""
+        && claimGate(noTest, "PR: https://github.com/a/b/pull/7.") === "" && claimGate(noTest, "repo https://github.com/a/b") === ""
+        && /never appeared/.test(claimGate(noTest, "ดู https://docs.made-up.dev/x")) && claimGate(noTest, "http://localhost:3000") === ""
+        && ["ยังไม่ได้รัน ไม่รู้ว่าเทสต์ผ่านไหม", "ไม่แน่ใจว่าเทสต์ผ่าน", "make sure tests pass before merge", "I fixed it so the tests pass", "do the tests pass?"].every((t) => claimGate(noTest, t) === "")
+        && claimGate(noTest, "ดู https://github.com/a/b/pull/7แล้วนะ") === "" && /Claim check/.test(claimGate(noTest, "Also all tests pass."))
+        && ["make sure all the tests pass", "make sure that tests pass", "ให้แน่ใจว่าเทสต์ผ่าน", "ตรวจสอบว่าเทสต์ผ่าน"].every((t) => claimGate(noTest, t) === "")
+        && claimGate(st([ask, L({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", name: "WebFetch", input: { url: "https://code.claude.com/docs/en/hooks" } }] } })]), "ตาม https://code.claude.com/docs/en/hooks") === "";
+    }],
+    ["package_check: install commands give their registry names (versions, scopes, extras cut; files, URLs, git, flags and own registries skipped) · only a 404 blocks", [], true, () => {
+      const n = (c) => installNames(c).map((p) => `${p.eco}:${p.name}`).join(" ");
+      const gate = (c, code) => packageGate(c, (pk) => pk.map(() => code));
+      return n("npm i -D left-pad@1.3.0 @types/node ./local.tgz user/repo") === "npm:left-pad npm:@types/node"
+        && n("pip install 'requests[socks]>=2' numpy==1.26 -q && uv add httpx") === "pypi:requests pypi:numpy pypi:httpx"
+        && n("pip install -r requirements.txt") === "" && n("npm install --registry https://npm.corp x") === "" && n("npm i huggingface-cli # pkg-checked") === ""
+        && n("npm install") === "" && n("git add . && npm run build") === ""
+        && n("pip install --python-version 3.11 --target vendor requests") === "pypi:requests" && n("pnpm add react --filter web") === "npm:react" && n("uv add --group dev pytest") === "pypi:pytest"
+        && n('git commit -m "docs: npm install your-package-name."') === "" && n("cat > README.md <<'EOF'\nnpm install my-cool-app\nEOF\nnpm i left-pad") === "npm:left-pad"
+        && n("sudo -H pip install foo") === "pypi:foo" && n('bash -c "npm i foo"') === "npm:foo" && n("(cd x; npm i foo)") === "npm:foo"
+        && ownRegistry("/", { NPM_CONFIG_REGISTRY: "https://npm.corp" }, "/").npm === true
+        && packageGate("npm i @repo/ui", () => [404], { npm: false, pypi: false, workspace: true }) === "" && packageGate("pip install acme-internal", () => [404], { npm: false, pypi: true, workspace: false }) === ""
+        && /not on the public registry/.test(gate("npm i reqeusts-x", 404)) && gate("npm i left-pad", 200) === "" && gate("npm i left-pad", 0) === "";
+    }],
+    ["context_trim: over 20 decisions → the oldest move to HISTORY.md newest first · done progress rows over 14 days move to the archive · open rows, รับงานต่อ and other sections stay · over 150 lines warns", [], true, () => {
+      const d = mkdtempSync(join(tmpdir(), "su-trim-"));
+      try {
+        const dec = Array.from({ length: 23 }, (_, k) => `| 2026-11-${String(k + 1).padStart(2, "0")} | D${k + 1} | - | - |`).reverse();
+        const ctx = ["# P", "", "## ความคืบหน้า", "| งาน | สถานะ | หลักฐาน | อัปเดต |", "|---|---|---|---|",
+          "| a | เสร็จ | x | 2026-11-01 |", "| b | ทำอยู่ | x | 2026-11-01 |", "| c | เสร็จ | x | 2026-12-10 |", "",
+          "## การตัดสินใจ", "| วันที่ | เลือก | ไม่เลือก | เพราะ |", "|---|---|---|---|", ...dec, "", "## รับงานต่อ", "- เก่า 2026-10-01 เสร็จ", ""];
+        writeFileSync(join(d, "CONTEXT.md"), ctx.join("\r\n"));
+        writeFileSync(join(d, "HISTORY.md"), "# H\n\n## การตัดสินใจเก่า\n\n| วันที่ | เลือก | ไม่เลือก | เพราะ |\n|---|---|---|---|\n| 2026-10-01 | D0 | - | - |\n");
+        const msg = trimContext(d, { now: new Date("2026-12-11T00:00:00Z") });
+        const after = readFileSync(join(d, "CONTEXT.md"), "utf8"), hist = readFileSync(join(d, "HISTORY.md"), "utf8"), arch = readFileSync(join(d, "CONTEXT-archive.md"), "utf8");
+        const hrows = hist.split("\n").filter((l) => /^\| 2026/.test(l)).map((l) => l.split("|")[2].trim());
+        const again = trimContext(d, { now: new Date("2026-12-11T00:00:00Z") });
+        const big = trimContext(d, { now: new Date("2026-12-11T00:00:00Z"), maxLines: 10 });
+        return /3 decision row/.test(msg) && /1 finished progress/.test(msg) && hrows.join() === "D3,D2,D1,D0"
+          && !/\| D[123] \|/.test(after) && /\| D4 \|/.test(after) && /\| b \|/.test(after) && /\| c \|/.test(after) && !/\| a \|/.test(after)
+          && /\| a \|/.test(arch) && /- เก่า 2026-10-01/.test(after) && after.includes("\r\n") && !hist.includes("\r\n") && again === "" && /still has/.test(big);
+      } finally { rmSync(d, { recursive: true, force: true }); }
     }],
     ["language_check: an English request answered with Thai headings blocks once · Thai in code spans or quotes, an English answer, a short one or a request for Thai passes", [], true, () => {
       const th = "**ต้องให้คุณทำ**\n- ติดตั้ง plugin ใหม่ในเครื่อง";
