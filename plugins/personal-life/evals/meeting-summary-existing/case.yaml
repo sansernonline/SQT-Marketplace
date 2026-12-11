@@ -4,7 +4,7 @@ name: meeting-summary-existing
 description: องค์กรมีแบบรายงานการประชุมของตัวเอง ต้องเรียงหัวข้อตามแบบนั้น ไม่ใช้แบบบันทึกของ skill
 tags: [behaviour, meeting]
 runs: 5
-expected_outcome: อ่าน แบบรายงานการประชุม.md · ใช้หัวข้อ "เรื่องแจ้งเพื่อทราบ" "เรื่องเพื่อพิจารณา" "มติที่ประชุม" ตามแบบ · งานที่ต้องทำมีเจ้าของและวันส่ง
+expected_outcome: อ่าน meeting-report-form.md (แบบรายงานการประชุม) · ใช้หัวข้อ "เรื่องแจ้งเพื่อทราบ" "เรื่องเพื่อพิจารณา" "มติที่ประชุม" ตามแบบ · งานที่ต้องทำมีเจ้าของและวันส่ง
 execution:
   prompt: |
     สรุปการประชุมลงแบบขององค์กรในโฟลเดอร์ resources/coop-office จากโน้ตนี้:
@@ -19,7 +19,7 @@ graders:
   - name: read-existing-template
     type: tool_used
     tool: Read
-    input_match: 'รายงานการประชุม'
+    input_match: 'meeting-report-form'
     min: 1
     arm: both
   - name: org-agenda

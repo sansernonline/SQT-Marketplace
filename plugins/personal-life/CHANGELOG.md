@@ -1,5 +1,9 @@
 # Changelog — personal-life
 
+## 0.37.1 — 2026-12-11
+
+- เปลี่ยนชื่อไฟล์ทดสอบ `แบบรายงานการประชุม.md` ของ eval `meeting-summary-existing` เป็น `meeting-report-form.md` เพราะ claude.ai ไม่รับ `personal-life.zip` ("zip file contains path with invalid characters") · `build-targets.mjs` หยุดสร้าง zip เมื่อเจอชื่อแบบนี้อีก
+
 ## 0.37.0 — 2026-12-10
 
 - reference ใหม่ 3 ไฟล์: `family-legal/gov-services-map` (ThaID · ทางรัฐ · เป๋าตัง) · `family-legal/civil-paperwork` (สมรสเท่าเทียม หนังสือมอบอำนาจและอากร ร้องเรียน 1111 แฟ้มฉุกเฉิน) · `family-care/benefits-navigator` (ประกันสังคม ม.33/39/40 เบี้ยความพิการ)

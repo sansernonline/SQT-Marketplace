@@ -386,7 +386,7 @@
     "evals/project-bootstrap-readme-behaviour/resources/tidy-notes/src/main.ts": "repo ทดสอบของ eval project-bootstrap: CLI จัดชื่อไฟล์โน้ต พร้อมตัวเลือก --dir --dry-run",
     "evals/project-bootstrap-readme-behaviour/resources/tidy-notes/src/main_test.ts": "repo ทดสอบของ eval project-bootstrap: ไฟล์ test ตัวอย่าง",
     "evals/meeting-summary-existing/case.yaml": "เคสวัดว่า meeting ขา 2 ใช้แบบที่มีอยู่ก่อน ไม่ยกแม่แบบของ skill มาใช้",
-    "evals/meeting-summary-existing/resources/coop-office/แบบรายงานการประชุม.md": "ไฟล์ทดสอบของ eval meeting ขา 2: แบบเดิมที่ skill ต้องอ่านและทำตาม",
+    "evals/meeting-summary-existing/resources/coop-office/meeting-report-form.md": "ไฟล์ทดสอบของ eval meeting ขา 2: แบบเดิมที่ skill ต้องอ่านและทำตาม",
     "evals/no-ai-look-behaviour/fixture.sh": "สคริปต์เตรียมเคส eval: วางหน้า landing ตัวอย่างลงโฟลเดอร์ที่รัน (รันเมื่อส่ง --scaffold)",
     "evals/no-ai-look-regression/fixture.sh": "สคริปต์เตรียมเคส eval: วางหน้า landing ตัวอย่างลงโฟลเดอร์ที่รัน (รันเมื่อส่ง --scaffold)",
     "hooks/lib/loop.mjs": "hook วนจนเสร็จตามคำสัญญา ผูกกับ session",
