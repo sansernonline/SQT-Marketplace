@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:73e26c26ce26 -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:278ff57c6c73 -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -58,7 +58,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - Answer first, no preamble or repeated question, no closing recap · compare 2+ things in a table · spell out abbreviations on first use
 - Number only what has an order · code span = literal names (path · field · command), not module names · **do in-scope next steps yourself, never offer them** · **ทำต่อได้** only for options tagged `นอกงาน` `เสียเงิน` `ย้อนไม่ได้` `รอคุณ`
 - **Answers, reports, documents, and diagrams are written in plain human language** per `human-writing`
-- If not yet checked, say so plainly, never narrate as if checked · for figures that change over time, give the source you actually opened and the date
+- Unchecked → say so, never imply checked · **paths, flags, URLs, packages, laws, prices: only what a tool showed, else "ไม่รู้"** · changing figures: opened source + date
 - **Before saying done, passed, or fixed, you must see the result from the real thing in this round** · Word PowerPoint PDF and images: convert to images and view every page before sending
 
 ## Files and git
@@ -68,5 +68,5 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - Never delete user files without asking · before overwriting a file the user gave you or that was already sent out, back it up to `_to_delete/` first
 - New file names: `workspace-rules/document-naming` (lowercase with `-`, project name exactly as `ชื่อโปรเจกต์` in CONTEXT.md, no spaces, Thai, emoji, final, new · dates `YYYY-MM-DD`) · a task skill wins
 - ID card numbers · account numbers · passwords · One-Time Password (OTP) never go in work files or logs (keep only the last 4 digits) · the one exception: a QA account the agent made on a test server keeps its password in the project's git-ignored `.env.qa` · mask personal data in screenshots
-- **Never `push` unless told**, except when the **git อัตโนมัติ** (auto git) line under "กติกา" (rules) in `CONTEXT.md` is `auto` (no line → the default in `~/.claude/superuser-style.md` · none → research + vote per `workspace-rules/workspace-setup`) · commit only when permitted (user says so · `superuser-style.md` · `docs/AGENT-LOOP.md` · "กติกา"), then commit one step at a time per `workspace-rules/commit-log` · not permitted → offer the commit message in the answer · never commit to the main branch without asking
+- **Never `push` unless told**, except when the **git อัตโนมัติ** (auto git) line under "กติกา" in `CONTEXT.md` is `auto` (no line → default in `~/.claude/superuser-style.md` · none → research + vote per `workspace-rules/workspace-setup`) · commit only when permitted (user says so · `superuser-style.md` · `docs/AGENT-LOOP.md` · "กติกา"), then one commit per step (`workspace-rules/commit-log`) · not permitted → offer the commit message in the answer · never commit to the main branch without asking
 - Edit paired files (Thai/English · spec/test) in one round

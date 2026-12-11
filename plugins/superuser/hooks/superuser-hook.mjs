@@ -1177,7 +1177,12 @@ export function noRootStopGates(input) {
   if (input.agent_id || input.stop_hook_active) return "";
   let handback = "";
   if (moduleOn(null, "handback_check")) try { const text = finalTextOf(input); handback = handbackGate(text) || nextOptionsGate(text) || ""; } catch { /* no answer to read → no check */ }
-  return [handback, languageStop(input, null)].filter(Boolean).join("\n\n");
+  // claim_check needs no team folder: its state goes to the user's superuser folder, as the split gate's does (read 2026-12-11:
+  // the check sat only in the team-folder gates, so in a project without .claude/superuser/ a made-up link passed)
+  let claim = "";
+  if (moduleOn(null, "claim_check") && input.transcript_path && existsSync(input.transcript_path))
+    try { const s = withFinalText(gateState(join(configDirOf(), "superuser"), input.transcript_path), input.last_assistant_message); claim = claimGate(s, s.lastText); } catch { /* unreadable transcript → no check */ }
+  return [handback, claim, languageStop(input, null)].filter(Boolean).join("\n\n");
 }
 
 // The turn's final answer: Claude Code hands it to Stop as `last_assistant_message`, because the transcript is written
@@ -3392,6 +3397,17 @@ ${rows}
         && claimGate(noTest, "ดู https://github.com/a/b/pull/7แล้วนะ") === "" && /Claim check/.test(claimGate(noTest, "Also all tests pass."))
         && ["make sure all the tests pass", "make sure that tests pass", "ให้แน่ใจว่าเทสต์ผ่าน", "ตรวจสอบว่าเทสต์ผ่าน"].every((t) => claimGate(noTest, t) === "")
         && claimGate(st([ask, L({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", name: "WebFetch", input: { url: "https://code.claude.com/docs/en/hooks" } }] } })]), "ตาม https://code.claude.com/docs/en/hooks") === "";
+    }],
+    ["claim_check also runs in a project with no .claude/superuser/: a made-up link blocks, its state goes to the config folder", [], true, () => {
+      const d = mkdtempSync(join(tmpdir(), "su-claim-")), old = process.env.CLAUDE_CONFIG_DIR;
+      try {
+        process.env.CLAUDE_CONFIG_DIR = d;
+        const tx = join(d, "t.jsonl");
+        writeFileSync(tx, JSON.stringify({ type: "user", message: { role: "user", content: "ขอลิงก์เอกสาร hooks" }, uuid: "u1" }) + "\n");
+        const made = noRootStopGates({ transcript_path: tx, last_assistant_message: "ดูที่ https://docs.made-up.dev/hooks" });
+        const fine = noRootStopGates({ transcript_path: tx, last_assistant_message: "ยังไม่ได้เปิดดู จึงยังไม่ให้ลิงก์" });
+        return /Claim check/.test(made) && !/Claim check/.test(fine) && existsSync(join(d, "superuser", "log", "gate-state.json"));
+      } finally { if (old === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = old; rmSync(d, { recursive: true, force: true }); }
     }],
     ["package_check: install commands give their registry names (versions, scopes, extras cut; files, URLs, git, flags and own registries skipped) · only a 404 blocks", [], true, () => {
       const n = (c) => installNames(c).map((p) => `${p.eco}:${p.name}`).join(" ");
