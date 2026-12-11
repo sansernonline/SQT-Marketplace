@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.11.3 — 2026-12-11
+
+- document-design `brandkit_pptx.py`: ตัวหนังสือไทยในสไลด์ขึ้นเป็นฟอนต์ของธีม (`FONT`) แทนฟอนต์สำรองของ PowerPoint · เดิมเขียนแค่ `<a:latin>` ตอนนี้ใส่ `<a:ea>` และ `<a:cs>` ด้วย · self-test ตรวจทุก run
+
 ## 4.11.2 — 2026-12-11
 
 - document-design `brandkit.py`: `text_muted` จาก `676D7A` เป็น `4A5466` และ `text_faint` (ท้ายสไลด์ใน `brandkit_pptx.py`) จาก `A9AEB9` (2.2:1) เป็น `5E6A7E` (5.5:1) ให้ตรงสีชุดหลักของบ้าน

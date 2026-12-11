@@ -1,6 +1,6 @@
 # SQT software-development — Kimi Code CLI
 
-> สร้างอัตโนมัติจาก plugins/software-development/ โดย scripts/build/build-targets.mjs (v4.11.2) · ห้ามแก้ไฟล์นี้โดยตรง
+> สร้างอัตโนมัติจาก plugins/software-development/ โดย scripts/build/build-targets.mjs (v4.11.3) · ห้ามแก้ไฟล์นี้โดยตรง
 
 Simulates a complete software development company — 37 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 49 skills and 1 slash command for the whole SDLC.
 
