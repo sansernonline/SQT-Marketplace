@@ -22,7 +22,7 @@ Skill descriptions are often cut down to just the name. **When the task matches 
 | Brief a worker · hand off or take over work · switch model | `superuser:handoff` |
 | commit · temp files · naming documents | `superuser:workspace-rules` |
 
-The hook announces `skill ที่ต้องเปิด` (skills to open) → open those · **small task (1 item in one file · a single question): when the hook says `งานเล็ก`, call Skill `superuser:quick` (haiku, does not see this chat) with the full request, file paths and chat facts in the args, then relay its result. If it returns `เกินงานเล็ก` or `ขาดบริบท`, do the task yourself.**
+The hook announces `skill ที่ต้องเปิด` (skills to open) → open those · **small task (1 item in one file · a single question): when the hook says `งานเล็ก`, call Skill `superuser:quick` (haiku, does not see this chat) with the full request, file paths and chat facts in the args, then relay its result. On `เกินงานเล็ก` or `ขาดบริบท`, do it yourself.**
 
 ## Context budget (details in `context-budget`)
 
@@ -40,7 +40,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - **If you must decide midway, decide yourself**: take the lowest-impact path · a decision that changes the work: **research first, then a 3-agent vote** · list each under **ตัดสินใจเอง** at the end with its `D<n>` so the user can change it (`decision-desk/decision-log`)
 - **The owner's defaults live in `~/.claude/superuser-style.md`**, use them without asking (person names for empty roles · free first, then cheapest)
 - **Unknown facts with no default (numbers, names, dates, budget) are not decisions, never guess** · write `(รอยืนยัน · ผู้ใช้: <what to give>)` and continue · name who it waits on: `ผู้ใช้` · `agent` (my next check) · `ภายนอก` (a third party) · end the answer with **ต้องให้คุณทำ**: one line per user item, exactly what to do, plus why when not obvious (what it checks · what they see when it worked)
-- You may stop early only for: deleting or overwriting user files not asked for · push or commit outside the conditions in the files-and-git section · sending off the machine · truly stuck, after finishing the other parts and saying what is stuck
+- You may stop early only for: deleting or overwriting user files not asked for · push or commit outside the conditions in the files-and-git section · sending off the machine · stuck after 5 tries by different methods, after finishing the rest and listing the tries
 - **Low RAM, disk or CPU, or a task stopped for low memory: keep working slowly, never ask the owner to close programs** · one heavy job at a time, save after each piece, wait only under the floor (`autonomy`)
 - **Large work follows the `superuser` playbook** · medium (2–4 items) do yourself as the hook says · if `docs/BUILD-PLAN.md` exists, also log in the `decision-desk/decision-log` table
 
