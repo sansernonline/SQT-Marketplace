@@ -26,6 +26,7 @@ function tableOf(lines, title) {
 // Put rows (newest first) right under the header of "## <title>" in file, or add that section at the end
 function addRows(file, title, header, sep, rows, nl) {
   const text = existsSync(file) ? readFileSync(file, "utf8") : "";
+  if (text) nl = text.includes("\r\n") ? "\r\n" : "\n";               // keep the target file's own line ends
   const lines = text ? text.split(/\r?\n/) : [];
   const t = tableOf(lines, title);
   if (t) {
@@ -46,8 +47,9 @@ export function trimContext(teamDir, { now = new Date(), keep = KEEP_DECISIONS, 
 
   const dec = tableOf(lines, "การตัดสินใจ");
   if (dec && dec.rows.length > keep) {
-    const byAge = dec.rows.map((k, n) => ({ k, n, d: lastDate(cells(lines[k])[0]) || lastDate(lines[k]) }))
-      .sort((a, b) => a.d.localeCompare(b.d) || a.n - b.n);
+    const dated = dec.rows.map((k, n) => ({ k, n, d: lastDate(cells(lines[k])[0]) || lastDate(lines[k]) }));
+    const desc = dated[0].d > dated[dated.length - 1].d;              // newest-first table → a lower line on the same day is newer
+    const byAge = dated.sort((a, b) => a.d.localeCompare(b.d) || (desc ? b.n - a.n : a.n - b.n));
     const old = byAge.slice(0, dec.rows.length - keep).reverse();    // newest of the old first
     addRows(join(teamDir, "HISTORY.md"), "การตัดสินใจเก่า", dec.header, dec.sep, old.map((r) => lines[r.k]), nl);
     old.forEach((r) => drop.add(r.k));

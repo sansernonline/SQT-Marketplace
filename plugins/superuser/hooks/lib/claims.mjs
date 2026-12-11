@@ -7,13 +7,15 @@ import { TEST_CMD } from "./rules.mjs";
 export const SKIP_CLAIM = /(^|\n)\s*(ข้ามตรวจข้ออ้าง|Claim check skipped)\s*:\s*\S/i;
 const VERIFY = new RegExp(`${TEST_CMD.source}|\\bgh\\s+(?:pr\\s+checks|run\\s+(?:view|watch|list))\\b|--(?:check|self-test)\\b|\\bvalidate\\b`, "i");
 // "รอ CI ผ่าน" · "after tests pass" describe a condition, not a result
-const NOT_RESULT = "(?<!(?:รอ|หลัง|ถ้า|เมื่อ|จน|ให้|ต้อง|until|after|once|if|when|must|should)\\s*)";
-const PASS_CLAIM = new RegExp(`${NOT_RESULT}(?:เทสต์|เทสท์|เทส|\\btests?|self-test|\\bCI)\\s*(?:ทั้งหมด|ทุกตัว|ทุกข้อ|\\d+\\s*(?:ข้อ|ตัว|/\\s*\\d+))?\\s*ผ่าน`
+// "ไม่รู้ว่าเทสต์ผ่านไหม" · "make sure tests pass" · "so the tests pass" admit or ask, they do not claim (reviewer 2026-12-11)
+const NOT_RESULT = "(?<!(?:รอ|หลัง|ถ้า|เมื่อ|จน|ให้|ต้อง|ไม่รู้ว่า|ไม่แน่ใจว่า|ดูว่า|เช็กว่า|ตรวจว่า|ยังไม่|until|after|once|if|when|must|should|make sure|ensure|so|so that|whether|check that|verify that|to see if)\\s*(?:the\\s+|all\\s+)?)";
+const NOT_ASK = "(?!\\s*(?:ไหม|มั้ย|หรือไม่|หรือเปล่า|รึเปล่า|หรือยัง|\\?))";
+const PASS_CLAIM = new RegExp(`(?:${NOT_RESULT}(?:เทสต์|เทสท์|เทส|\\btests?|self-test|\\bCI)\\s*(?:ทั้งหมด|ทุกตัว|ทุกข้อ|\\d+\\s*(?:ข้อ|ตัว|/\\s*\\d+))?\\s*ผ่าน`
   + `|${NOT_RESULT}\\b(?:all\\s+)?(?:\\d+\\s+)?(?:unit\\s+)?tests?\\s+(?:all\\s+)?(?:pass(?:ed|es)?|are\\s+passing|green)\\b`
-  + `|${NOT_RESULT}\\bCI\\s+(?:is\\s+)?(?:green|passe[sd]|passing)\\b|\\bself-test\\s+ok\\b`, "i");
-const URL_RE = /https?:\/\/[^\s"'`\\<>)\]|]+/g;
+  + `|${NOT_RESULT}\\bCI\\s+(?:is\\s+)?(?:green|passe[sd]|passing)\\b|\\bself-test\\s+ok\\b)${NOT_ASK}`, "i");
+const URL_RE = /https?:\/\/[^\s"'`\\<>)\]|\u0E00-\u0E7F]+/g;   // Thai right after a link is not part of it
 const LOCAL = /^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|[^/]*\bexample\.(?:com|org|net))(?:[:/]|$)/i;
-const URL_KEEP = 200;
+const URL_KEEP = 300;
 
 export function normUrl(u) {
   let s = String(u).replace(/[.,;:!?*_]+$/, "").split("#")[0].replace(/\/+$/, "");
@@ -39,8 +41,13 @@ export function foldClaimLine(s, line, i) {
 }
 
 // One tool call of the lead: a test or check command moves lastVerify
+// A link the lead opened itself (WebFetch, curl, gh) counts as seen: the result rarely repeats the address
 export function foldVerify(s, name, inp, i) {
-  if (name === "Bash" && VERIFY.test(String(inp.command ?? ""))) s.lastVerify = i;
+  const cmd = String(inp.command ?? "");
+  if ((name === "Bash" || name === "PowerShell") && VERIFY.test(cmd)) s.lastVerify = i;
+  const opened = name === "WebFetch" ? String(inp.url ?? "") : /\b(?:curl|wget|gh|Invoke-WebRequest|iwr)\b/.test(cmd) ? cmd : "";
+  for (const u of opened.match(URL_RE) ?? []) { s.urls ??= []; const n = normUrl(u); if (!s.urls.includes(n)) s.urls.push(n); }
+  if ((s.urls?.length ?? 0) > URL_KEEP) s.urls = s.urls.slice(-URL_KEEP);
   return s;
 }
 

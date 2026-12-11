@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { applyQuota, accountName } from "../skills/handoff/parts/parallel-split-and-merge/scripts/quota.mjs";
 import { readJson, moduleOn, modOn, sessionOnce, sessionSeen, setFlags, takeFlags } from "./lib/util.mjs";
 import { foldClaimLine, foldVerify, claimGate } from "./lib/claims.mjs";
-import { packageGate, installNames } from "./lib/packages.mjs";
+import { packageGate, installNames, ownRegistry } from "./lib/packages.mjs";
 import { trimContext } from "./lib/context-trim.mjs";
 import { isBashGuard, preRules, promptRules, postRules, stopRules, foldTestState, moduleOf, kindsOf } from "./lib/rules.mjs";
 import { scoredRoutes, fixHomonyms, homonymWarn, installedSkills, suggestSkill, toolRoute, markSkillOpened, replayRoutes, cacheDiff, qualify } from "./lib/router.mjs";
@@ -1597,7 +1597,7 @@ function extraPre(input, teamDir, root) {
   const out = { deny: "", ask: [], warn: [] }, tool = input.tool_name, configDir = configDirOf();
   try { const r = preRules(input, teamDir, root, HERE); out.deny ||= r.deny; out.ask.push(...r.ask); out.warn.push(...r.warn); } catch { /* กฎพังต้องไม่ทำให้งานหยุด */ }
   if (tool === "Bash") { try { const b = bashChecks(input, teamDir, configDir); out.deny ||= b.deny; out.warn.push(...b.warn); } catch { /* ตัวฟังพัง = ข้าม */ } }
-  if (tool === "Bash" && !out.deny && modOn(teamDir, "package_check")) { try { out.deny = packageGate(input.tool_input?.command); } catch { /* no network = no check */ } }
+  if (tool === "Bash" && !out.deny && modOn(teamDir, "package_check")) { try { const cmd = input.tool_input?.command; if (installNames(cmd).length) out.deny = packageGate(cmd, undefined, ownRegistry(input.cwd ?? process.cwd())); } catch { /* no network = no check */ } }
   if (tool === "Bash" && modOn(teamDir, "low_memory")) { try { const h = lowMemoryHint(input, { hereDir: HERE }); if (h) out.warn.push(h); } catch { /* อ่าน RAM ไม่ได้ = ไม่เตือน */ } }
   try {
     const router = readJson(join(HERE, "skill-router.json"), {});
@@ -2144,7 +2144,7 @@ function stopSummary(input, teamDir) {
 function eventExtras(input, event, teamDir, root) {
   const parts = [], configDir = configDirOf(), lead = !input.agent_id, cwd = input.cwd ?? process.cwd();
   if (event === "SessionStart" && lead) {
-    if (modOn(teamDir, "context_trim")) { try { parts.push(trimContext(teamDir)); } catch { /* unreadable file = no trim */ } }
+    if (modOn(teamDir, "context_trim")) { try { const f = contextFile(teamDir, root); if (f) parts.push(trimContext(dirname(f))); } catch { /* unreadable file = no trim */ } }
     if (modOn(teamDir, "digest")) parts.push(digestNotice(teamDir));
     if (modOn(teamDir, "version_notice")) {
       parts.push(versionNotice({ hereDir: HERE, configDir }));
@@ -3387,7 +3387,10 @@ ${rows}
         && claimGate(tested, "เทสต์ผ่าน 12/12") === "" && claimGate(noTest, "รอ CI ผ่านแล้วจะ merge") === ""
         && claimGate(noTest, "เทสต์ผ่าน\nข้ามตรวจข้ออ้าง: ผู้ใช้รันเอง") === "" && claimGate(noTest, "เทสต์ไม่ผ่าน 2 ข้อ") === ""
         && claimGate(noTest, "PR: https://github.com/a/b/pull/7.") === "" && claimGate(noTest, "repo https://github.com/a/b") === ""
-        && /never appeared/.test(claimGate(noTest, "ดู https://docs.made-up.dev/x")) && claimGate(noTest, "http://localhost:3000") === "";
+        && /never appeared/.test(claimGate(noTest, "ดู https://docs.made-up.dev/x")) && claimGate(noTest, "http://localhost:3000") === ""
+        && ["ยังไม่ได้รัน ไม่รู้ว่าเทสต์ผ่านไหม", "ไม่แน่ใจว่าเทสต์ผ่าน", "make sure tests pass before merge", "I fixed it so the tests pass", "do the tests pass?"].every((t) => claimGate(noTest, t) === "")
+        && claimGate(noTest, "ดู https://github.com/a/b/pull/7แล้วนะ") === ""
+        && claimGate(st([ask, L({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", name: "WebFetch", input: { url: "https://code.claude.com/docs/en/hooks" } }] } })]), "ตาม https://code.claude.com/docs/en/hooks") === "";
     }],
     ["package_check: install commands give their registry names (versions, scopes, extras cut; files, URLs, git, flags and own registries skipped) · only a 404 blocks", [], true, () => {
       const n = (c) => installNames(c).map((p) => `${p.eco}:${p.name}`).join(" ");
@@ -3396,6 +3399,9 @@ ${rows}
         && n("pip install 'requests[socks]>=2' numpy==1.26 -q && uv add httpx") === "pypi:requests pypi:numpy pypi:httpx"
         && n("pip install -r requirements.txt") === "" && n("npm install --registry https://npm.corp x") === "" && n("npm i huggingface-cli # pkg-checked") === ""
         && n("npm install") === "" && n("git add . && npm run build") === ""
+        && n("pip install --python-version 3.11 --target vendor requests") === "pypi:requests" && n("pnpm add react --filter web") === "npm:react" && n("uv add --group dev pytest") === "pypi:pytest"
+        && n('git commit -m "docs: npm install your-package-name."') === "" && n("cat > README.md <<'EOF'\nnpm install my-cool-app\nEOF\nnpm i left-pad") === "npm:left-pad"
+        && packageGate("npm i @repo/ui", () => [404], { npm: false, pypi: false, workspace: true }) === "" && packageGate("pip install acme-internal", () => [404], { npm: false, pypi: true, workspace: false }) === ""
         && /not on the public registry/.test(gate("npm i reqeusts-x", 404)) && gate("npm i left-pad", 200) === "" && gate("npm i left-pad", 0) === "";
     }],
     ["context_trim: over 20 decisions → the oldest move to HISTORY.md newest first · done progress rows over 14 days move to the archive · open rows, รับงานต่อ and other sections stay · over 150 lines warns", [], true, () => {
@@ -3414,7 +3420,7 @@ ${rows}
         const big = trimContext(d, { now: new Date("2026-12-11T00:00:00Z"), maxLines: 10 });
         return /3 decision row/.test(msg) && /1 finished progress/.test(msg) && hrows.join() === "D3,D2,D1,D0"
           && !/\| D[123] \|/.test(after) && /\| D4 \|/.test(after) && /\| b \|/.test(after) && /\| c \|/.test(after) && !/\| a \|/.test(after)
-          && /\| a \|/.test(arch) && /- เก่า 2026-10-01/.test(after) && after.includes("\r\n") && again === "" && /still has/.test(big);
+          && /\| a \|/.test(arch) && /- เก่า 2026-10-01/.test(after) && after.includes("\r\n") && !hist.includes("\r\n") && again === "" && /still has/.test(big);
       } finally { rmSync(d, { recursive: true, force: true }); }
     }],
     ["language_check: an English request answered with Thai headings blocks once · Thai in code spans or quotes, an English answer, a short one or a request for Thai passes", [], true, () => {
