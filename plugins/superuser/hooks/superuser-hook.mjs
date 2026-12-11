@@ -3389,7 +3389,8 @@ ${rows}
         && claimGate(noTest, "PR: https://github.com/a/b/pull/7.") === "" && claimGate(noTest, "repo https://github.com/a/b") === ""
         && /never appeared/.test(claimGate(noTest, "ดู https://docs.made-up.dev/x")) && claimGate(noTest, "http://localhost:3000") === ""
         && ["ยังไม่ได้รัน ไม่รู้ว่าเทสต์ผ่านไหม", "ไม่แน่ใจว่าเทสต์ผ่าน", "make sure tests pass before merge", "I fixed it so the tests pass", "do the tests pass?"].every((t) => claimGate(noTest, t) === "")
-        && claimGate(noTest, "ดู https://github.com/a/b/pull/7แล้วนะ") === ""
+        && claimGate(noTest, "ดู https://github.com/a/b/pull/7แล้วนะ") === "" && /Claim check/.test(claimGate(noTest, "Also all tests pass."))
+        && ["make sure all the tests pass", "make sure that tests pass", "ให้แน่ใจว่าเทสต์ผ่าน", "ตรวจสอบว่าเทสต์ผ่าน"].every((t) => claimGate(noTest, t) === "")
         && claimGate(st([ask, L({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", name: "WebFetch", input: { url: "https://code.claude.com/docs/en/hooks" } }] } })]), "ตาม https://code.claude.com/docs/en/hooks") === "";
     }],
     ["package_check: install commands give their registry names (versions, scopes, extras cut; files, URLs, git, flags and own registries skipped) · only a 404 blocks", [], true, () => {
@@ -3401,6 +3402,8 @@ ${rows}
         && n("npm install") === "" && n("git add . && npm run build") === ""
         && n("pip install --python-version 3.11 --target vendor requests") === "pypi:requests" && n("pnpm add react --filter web") === "npm:react" && n("uv add --group dev pytest") === "pypi:pytest"
         && n('git commit -m "docs: npm install your-package-name."') === "" && n("cat > README.md <<'EOF'\nnpm install my-cool-app\nEOF\nnpm i left-pad") === "npm:left-pad"
+        && n("sudo -H pip install foo") === "pypi:foo" && n('bash -c "npm i foo"') === "npm:foo" && n("(cd x; npm i foo)") === "npm:foo"
+        && ownRegistry("/", { NPM_CONFIG_REGISTRY: "https://npm.corp" }, "/").npm === true
         && packageGate("npm i @repo/ui", () => [404], { npm: false, pypi: false, workspace: true }) === "" && packageGate("pip install acme-internal", () => [404], { npm: false, pypi: true, workspace: false }) === ""
         && /not on the public registry/.test(gate("npm i reqeusts-x", 404)) && gate("npm i left-pad", 200) === "" && gate("npm i left-pad", 0) === "";
     }],

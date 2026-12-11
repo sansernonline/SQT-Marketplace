@@ -9,7 +9,8 @@ import { homedir } from "node:os";
 
 // The install command must start a shell command (line start or after ; & | ( ), so "npm install x" inside a commit
 // message, an echo or a quoted string does not count · heredoc bodies are dropped first (a README written by cat <<EOF)
-const START = String.raw`(?:^|[;&|(\n])\s*(?:sudo\s+)?(?:[A-Za-z_]\w*=\S*\s+)*`;
+// "then/do/time npm i x" is left out on purpose: the same words open plain sentences, and a wrong block costs more than a miss
+const START = String.raw`(?:^|[;&|(\n])\s*(?:sudo(?:\s+-\S+)*\s+)?(?:(?:ba|z)?sh\s+-c\s+['"])?(?:[A-Za-z_]\w*=\S*\s+)*`;
 const NPM = new RegExp(`${START}(?:npm\\s+(?:install|i|add)|pnpm\\s+(?:add|install|i)|yarn\\s+add|bun\\s+(?:add|install|i))\\b([^;&|\\n]*)`, "g");
 const PYPI = new RegExp(`${START}(?:(?:pip3?|python[\\d.]*\\s+-m\\s+pip|uv\\s+pip)\\s+install|(?:uv|poetry)\\s+add)\\b([^;&|\\n]*)`, "g");
 const OWN_SOURCE = /\s(?:-r|-e|-c|-i|-f|--requirement|--editable|--constraint|--index-url|--extra-index-url|--find-links|--registry|--index|--default-index|--source)\b/;
@@ -34,7 +35,7 @@ export function installNames(cmd) {
       if (OWN_SOURCE.test(` ${m[1]}`)) continue;
       const toks = m[1].trim().split(/\s+/);
       for (let k = 0; k < toks.length; k++) {
-        const tok = toks[k].replace(/^['"]|['"]$/g, "").replace(/[.,]+$/, "");
+        const tok = toks[k].replace(/^['"(]+|['").,\]]+$/g, "");
         if (VALUE_FLAGS.has(tok)) { k++; continue; }
         if (!tok || tok.startsWith("-") || /[:\\$*{}]|^\.|\.(?:whl|tgz|zip|gz)$/i.test(tok)) continue;
         if (eco === "npm") {
@@ -54,7 +55,7 @@ export function installNames(cmd) {
 const read = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
 // Does this folder (or a parent) send installs to its own registry, or is it a workspace? → those names are not checked
 export function ownRegistry(cwd, env = process.env, home = homedir()) {
-  const r = { npm: /registry\s*=/.test(read(join(home, ".npmrc"))), pypi: false, workspace: false };
+  const r = { npm: !!(env.NPM_CONFIG_REGISTRY || env.npm_config_registry) || /registry\s*=/.test(read(join(home, ".npmrc"))), pypi: false, workspace: false };
   r.pypi = ["PIP_INDEX_URL", "PIP_EXTRA_INDEX_URL", "UV_INDEX_URL", "UV_DEFAULT_INDEX", "UV_INDEX"].some((k) => env[k])
     || [join(home, ".config", "pip", "pip.conf"), join(home, ".pip", "pip.conf"), join(env.APPDATA ?? join(home, "AppData", "Roaming"), "pip", "pip.ini")]
       .some((f) => /index-url/.test(read(f)));

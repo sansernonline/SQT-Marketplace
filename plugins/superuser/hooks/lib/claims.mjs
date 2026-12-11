@@ -8,7 +8,8 @@ export const SKIP_CLAIM = /(^|\n)\s*(ข้ามตรวจข้ออ้า�
 const VERIFY = new RegExp(`${TEST_CMD.source}|\\bgh\\s+(?:pr\\s+checks|run\\s+(?:view|watch|list))\\b|--(?:check|self-test)\\b|\\bvalidate\\b`, "i");
 // "รอ CI ผ่าน" · "after tests pass" describe a condition, not a result
 // "ไม่รู้ว่าเทสต์ผ่านไหม" · "make sure tests pass" · "so the tests pass" admit or ask, they do not claim (reviewer 2026-12-11)
-const NOT_RESULT = "(?<!(?:รอ|หลัง|ถ้า|เมื่อ|จน|ให้|ต้อง|ไม่รู้ว่า|ไม่แน่ใจว่า|ดูว่า|เช็กว่า|ตรวจว่า|ยังไม่|until|after|once|if|when|must|should|make sure|ensure|so|so that|whether|check that|verify that|to see if)\\s*(?:the\\s+|all\\s+)?)";
+// English words need a word edge ("also" is not "so") and may have up to 2 of that/the/all before the noun
+const NOT_RESULT = "(?<!(?:รอ|หลัง|ถ้า|เมื่อ|จน|ให้|ต้อง|ไม่รู้ว่า|แน่ใจว่า|ดูว่า|เช็กว่า|ตรวจว่า|ตรวจสอบว่า|ยังไม่)\\s*|\\b(?:until|after|once|if|when|must|should|make sure|ensure|so|whether|check|verify|to see if)\\s+(?:(?:that|the|all)\\s+){0,2})";
 const NOT_ASK = "(?!\\s*(?:ไหม|มั้ย|หรือไม่|หรือเปล่า|รึเปล่า|หรือยัง|\\?))";
 const PASS_CLAIM = new RegExp(`(?:${NOT_RESULT}(?:เทสต์|เทสท์|เทส|\\btests?|self-test|\\bCI)\\s*(?:ทั้งหมด|ทุกตัว|ทุกข้อ|\\d+\\s*(?:ข้อ|ตัว|/\\s*\\d+))?\\s*ผ่าน`
   + `|${NOT_RESULT}\\b(?:all\\s+)?(?:\\d+\\s+)?(?:unit\\s+)?tests?\\s+(?:all\\s+)?(?:pass(?:ed|es)?|are\\s+passing|green)\\b`
