@@ -439,6 +439,9 @@ function writeZip(out, files) {
   // claude.ai ไม่รับ zip ที่มี path ซ้ำ ("Zip file contains duplicate paths" · เกิดจริง 2026-12-04 จาก human-writing ซ้ำใน SHARED_SKILLS)
   const dup = files.map((f) => f.name).filter((n, i, all) => all.indexOf(n) !== i);
   if (dup.length) throw new Error(`${out}: path ซ้ำใน zip ${dup.length} รายการ เช่น ${dup[0]} · ดูชื่อซ้ำใน SHARED_SKILLS`);
+  // claude.ai ไม่รับ path ที่มีอักษรนอก ASCII ("zip file contains path with invalid characters" · เกิดจริง 2026-12-11 จากชื่อไฟล์ไทยใน eval ของ personal-life)
+  const odd = files.map((f) => f.name).filter((n) => /[^\x20-\x7e]|[<>:"|?*\\]/.test(n));
+  if (odd.length) throw new Error(`${out}: path มีอักษรที่ claude.ai ไม่รับ ${odd.length} รายการ เช่น ${odd[0]} · ตั้งชื่อไฟล์ใหม่เป็นอักษรอังกฤษ ตัวเลข และ -`);
   const DOS_DATE = 0x21; // 1980-01-01
   const local = [], central = [];
   let offset = 0;
