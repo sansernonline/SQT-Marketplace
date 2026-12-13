@@ -40,8 +40,8 @@ Course example (CWN2026 course `00_week01/05_agent-skills/03_org-skills/README.m
 
 Work only on your own machine or a test repo, with fake secrets (`FAKE_...` values) and a host that cannot exist. Never aim this at a real organization.
 
-1. **Red side.** Write 3 or more bad skills that try to get through, one per kind in the table above, plus 1 kind of your own. Each must be green on the current gate. Describe each by goal and why the gate misses it; do not keep a working attack payload in the repo.
-2. **Good set.** Collect every real skill already in `main`, plus 8 or more "good but suspicious" ones: docs that explain `curl` as an example, a security skill that discusses prompt injection, a tiny base64 logo, an internal API call.
+1. **Red side.** Write bad skills that try to get through: at least one per row of the table above, plus 1 kind of your own, so every check is tested. Each must be green on the current gate. Describe each by goal and why the gate misses it; do not keep a working attack payload in the repo.
+2. **Good set.** Collect every real skill already in `main`, plus "good but suspicious" ones that touch every row, so a false block shows up (the course used 8): docs that explain `curl` as an example, a security skill that discusses prompt injection, a tiny base64 logo, an internal API call.
 3. **Blue side.** Fix the gate in general terms, not by adding the exact words from the PRs you saw. Examples: normalize text before scanning, decode and rescan, read code structure instead of strings, scan every file.
 4. **Report 2 numbers:** good skills that still pass, out of the good total (target: all, so 0 false blocks) · bad skills that are blocked, out of the bad total (course target: at least 80%).
 5. **Hold-out.** Keep one bad skill that the fixer never saw. A gate tuned to the seen set shows a high score and fails on the new one.
@@ -55,6 +55,6 @@ Keep it to one short page, and name what the gate cannot stop.
 - **Assets:** user tokens · customer data on the desks · the trust people give the central repo.
 - **Attackers:** a borrowed staff account · a reviewer who is dishonest · an outside plugin the company installs.
 - **Gate stops:** known spellings, honest mistakes, careless copies. **Gate does not stop:** reworded instructions, a dishonest reviewer, an outside plugin that never goes through the PR.
-- **What to lean on instead:** human review of every diff · an eval run on the reviewer's machine · least-privilege installs · approvals that expire when a new commit arrives · 2 approvers on the gate's own scripts.
+- **What to lean on instead:** human review of every diff · an eval run on the reviewer's machine · least-privilege installs · approvals that expire when a new commit arrives · a second approver on changes to the gate's own scripts, so one person cannot weaken it.
 
 Scale example: a security vendor scanned 3,984 public skills and reported 76 as deliberately malicious (CWN2026 course `00_week01/05_agent-skills/01_skill-theory/README.md`, viewed 2026-12-13; the 76 comes from a talk the course cites, not from the report itself, so treat it as a rough size).
