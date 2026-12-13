@@ -507,6 +507,7 @@ export const ROUTE_MAX = 3000;   // ตาราง "งาน → skill" ที
 
 // ติดตั้งแล้วแต่เป็นรุ่นเก่า (auto mode ปฏิเสธ install-global-rules.ps1 ซ้ำหลายรอบ · 2026-12-14 พบว่า ~/.claude/CLAUDE.md ยังไม่มีกฎจาก PR #297 #300 #303)
 // → ส่งเฉพาะบรรทัดที่รุ่นนี้มีแต่ไฟล์ที่ติดตั้งไม่มี แทนการไม่ส่งอะไรเลย เพื่อให้กฎใหม่ถึง session ตั้งแต่อัปเดต plugin
+// ข้อจำกัด: บรรทัดที่รุ่นใหม่ลบทิ้งยังอยู่ในไฟล์ที่ติดตั้ง และ agent ยังเห็น · รุ่นที่ลบกฎต้องรัน install-global-rules.ps1
 export const STALE_HEAD = "Newer core rules: ~/.claude/CLAUDE.md holds an older install of these rules. The lines below are new or changed since; where they differ from CLAUDE.md, follow these lines (update the file with scripts/install/install-global-rules.ps1 in the SQT-Marketplace repo):";
 export function newerCoreLines(installed, current) {
   const have = new Set(installed.replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()));
@@ -522,7 +523,10 @@ export function coreRules({ configDir = process.env.CLAUDE_CONFIG_DIR ?? join(ho
   if (installed.includes(CORE_MARK)) {
     if (routeOnly) return "";
     const newer = newerCoreLines(installed, text);
-    return newer.length ? `${STALE_HEAD}\n${newer.join("\n")}`.slice(0, CONTEXT_MAX) : "";
+    if (!newer.length) return "";
+    let out = STALE_HEAD;
+    for (const l of newer) { if (out.length + 1 + l.length > CONTEXT_MAX) break; out += `\n${l}`; }   // ตัดที่ขอบบรรทัด ไม่ตัดกลางกฎ
+    return out;
   }
   if (routeOnly) {
     const at = text.indexOf(ROUTE_HEAD);
@@ -812,10 +816,12 @@ const RESOURCES = join(HERE, "..", "skills", "superuser", "scripts", "resources.
 
 // Claude Code หยุด shell เบื้องหลังตอนหน่วยความจำต่ำ แล้วบอก agent ว่าเริ่มใหม่ได้เมื่อถูกสั่งเท่านั้น · กฎของเจ้าของ (กฎกลาง · autonomy) คือคำสั่งนั้น
 // แต่ agent ไม่ได้เห็นกฎตอนข้อความแจ้งมาถึง จึงเตือนในจังหวะนั้นเลย (เจ้าของ 2026-12-13 และ 2026-12-14: 2 session จบด้วย "พิมพ์ รันต่อ / ทำต่อ เมื่อพร้อม")
-const REAPED = /<task-notification>[\s\S]*?(running low on memory|critically low on memory)/i;
+// นับเฉพาะข้อความแจ้งก้อนเดียวกันที่มีทั้ง status killed และคำว่า low on memory · งานที่จบปกติแต่ log มีคำนี้ไม่นับ
+const NOTICE_BLOCK = /<task-notification>((?:(?!<\/task-notification>)[\s\S])*)/gi;
 export function reapNotice(prompt) {
-  if (!REAPED.test(String(prompt ?? ""))) return "";
-  return `Resume rule (the owner's standing ask, from core rules and autonomy): Claude Code stopped this task for low memory, and its note says to start it again only when asked; the owner's rule is that ask. Run node "${RESOURCES}" wait in the background now. When it exits 0, rerun only the unfinished pieces with half the parallelism you used (at least 1), and save each finished piece. Never end the turn asking the owner to type ทำต่อ, รันต่อ or continue.`;
+  const reaped = [...String(prompt ?? "").matchAll(NOTICE_BLOCK)].some((m) => /<status>killed<\/status>/i.test(m[1]) && /low on memory/i.test(m[1]));
+  if (!reaped) return "";
+  return `Resume rule (the owner's standing ask, from core rules and autonomy): Claude Code stopped this task for low memory, and its note says to start it again only when asked; the owner's rule is that ask. Run node "${RESOURCES}" wait in the background now. When it exits 0, rerun only the unfinished pieces with half the parallelism you used (at least 1), and save each finished piece; if it exits 1 (time limit), run the wait again. Never end the turn asking the owner to type ทำต่อ, รันต่อ or continue.`;
 }
 const GO_WORD_HOW = `an item asks the owner to type a go-word, which stops the work until they write — start a background wait loop instead (Bash run_in_background with an until-loop, or Monitor) that checks the condition itself (the file exists · free memory ≥ N GB · the port answers) and carries on the moment it holds; a task Claude Code stopped for low memory counts too: the owner's rule is the request to resume, so run node "${RESOURCES}" wait in the background, then rerun the unfinished pieces yourself in a smaller batch; keep only the owner's real step on the line, without the go-word`;
 export function handbackGate(text) {
@@ -2736,7 +2742,9 @@ function selfTest() {
       const killed = "<task-notification>\n<task-id>b1</task-id>\n<status>killed</status>\n<summary>Background command \"Run eval\" was stopped because the system is running low on memory</summary>\n</task-notification>";
       const done = "<task-notification>\n<task-id>b2</task-id>\n<status>completed</status>\n<summary>Background command \"Run eval\" completed (exit code 0)</summary>\n</task-notification>";
       const r = reapNotice(killed);
-      return /half the parallelism/.test(r) && r.includes("resources.mjs\" wait") && reapNotice(done) === "" && reapNotice("เครื่อง running low on memory ทำไงดี") === "";
+      const doneLog = done.replace("completed (exit code 0)", "completed (exit code 0) · log: worker 3 was running low on memory, retried");
+      return /half the parallelism/.test(r) && r.includes("resources.mjs\" wait") && reapNotice(done) === "" && reapNotice(doneLog) === "" && reapNotice("เครื่อง running low on memory ทำไงดี") === ""
+        && reapNotice(`${done}\n${killed}`) !== "";
     }],
   );
   const tmp = join(tmpdir(), `sqt-claim-test-${process.pid}`);
