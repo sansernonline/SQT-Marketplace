@@ -1998,7 +1998,7 @@ Use when 2 or more model processes or GPUs sit behind one entry point · renting
 
 ## Principles
 
-1. **`least_conn` when servers differ in speed or request time varies.** It sends a request to the server with the fewest active connections (weights counted; ties go round-robin). Round robin ignores load, so a slow GPU piles up work. The course measured least_conn at least as good as round robin in every run.
+1. **`least_conn` when servers differ in speed or request time varies.** It sends a request to the server with the fewest active connections (weights counted; ties go round-robin). Round robin ignores load, so a slow GPU piles up work.
 2. **Passive failover, with a short fail window.** `max_fails=N` failed attempts within `fail_timeout` mark a server unavailable for `fail_timeout`. Defaults are 1 and 10s. Why it matters: one failed request removes a healthy server for 10s, so p95 latency swings. Set both on purpose and report the values used. `max_fails=0` turns the accounting off, so a dead server is never skipped.
 3. **Retry only what is safe to repeat.** `proxy_next_upstream` default is `error timeout`. Adding `non_idempotent` lets POST, LOCK and PATCH go to the next server after they were sent upstream. Use it only when a repeat gives the same result (for example, scoring an image). For a request with side effects, leave it out, or you get duplicates.
 4. **A retry cannot save a response already started.** Once bytes went to the client, the request cannot move. For streaming, turn buffering off (`proxy_buffering off`) and count a broken stream as an error in your tests.
@@ -2024,6 +2024,7 @@ log_format lb '$request_id|$msec|$upstream_addr|$upstream_response_time|$request
 
 From the course. Tune and report your own.
 
+- least_conn was as good as or better than round robin in every lab run.
 - `max_fails=1 fail_timeout=10s` (the nginx default) made p95 swing; the lab flagged it.
 - 4 model processes per GPU, 2 GPUs; micro-batch up to 32 items, wait up to 5 ms.
 - Failover test: users at half of measured capacity, 90 s run, stop one GPU group at second 30, pass when errors in [40, 90) are 0.

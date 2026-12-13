@@ -711,7 +711,7 @@ Order per the k6 docs: **smoke always first** → average-load → other types b
 | soak | After long use, does memory leak or do connections hang? | Average · several hours | Systems that stay up for long periods |
 | breakpoint | Where is the ceiling? | Ramp up until it breaks | Run only a few times, always needs approval per section 2 · the sample script has no such type, write the stages yourself |
 
-The script [`assets/load-test.js`](../assets/load-test.js) picks the type with `TEST_TYPE`. Every type uses the `ramping-arrival-rate` executor (it fixes the number of iterations per unit of time, so when the system slows down it still gets hit at the same rate, and you see the real symptoms) · the core is thresholds:
+The script [`assets/load-test.js`](../assets/load-test.js) picks the type with `TEST_TYPE`. Every type uses the `ramping-arrival-rate` executor, except the closed-loop capacity run in §5b (it fixes the number of iterations per unit of time, so when the system slows down it still gets hit at the same rate, and you see the real symptoms) · the core is thresholds:
 
 ```javascript
 thresholds: {

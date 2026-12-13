@@ -2,7 +2,7 @@
 
 ## 4.12.0 — 2026-12-13
 
-ของใหม่จากคอร์ส CWN2026 (R261 · เขียนใหม่ ไม่คัดข้อความหรือโค้ด · ตัวเลขจากคอร์สอยู่ใต้หัวข้อ Example values)
+ของใหม่จากคอร์ส CWN2026 (เขียนใหม่ ไม่คัดข้อความหรือโค้ด · ตัวเลขจากคอร์สอยู่ใต้หัวข้อ Example values)
 - infra-and-deploy: reference ใหม่ `rented-gpu.md` (เช่า GPU รายชั่วโมง ด่านกันเสียเงิน 4 ข้อ · ใส่ป้ายตอนสร้าง · poll มี timeout · ดึงผลพร้อม sha256 ก่อนลบ) และ `nginx-lb-failover.md` (`least_conn` · failover แบบ passive · ลองซ้ำเฉพาะคำขอที่ส่งซ้ำได้ · `$request_id` กับ `$upstream_addr` ในล็อก)
 - async-messaging `background-jobs.md` §10–11: Outbox ตารางเดียวหลาย worker ด้วย `FOR UPDATE SKIP LOCKED` + คิวด่วนที่ไม่ทำให้งานปกติอดตาย (รัน SQL กับ PostgreSQL 16 แล้วได้ลำดับ 4:1 ตามกติกา) · เพดานงานค้าง ปฏิเสธทั้งชุดด้วย 429 และล็อกก่อนนับ
 - test-automation: วัดความจุแบบ closed-loop และซ้อม failover (`load-testing.md` §5b · ตัวอย่าง k6 รันกับ k6 v2.4.0 แล้ว) · property-based test เทียบ oracle อิสระ (`oracle-and-mutation.md` §3b · ตัวอย่าง fast-check 4.11.0 รันผ่าน 1,000 เคส)
