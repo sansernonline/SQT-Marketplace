@@ -7,7 +7,7 @@ Why: other skills, hooks, docs and users' habits point at the old name. A silent
 ## 1 · Find who depends on the name, before you edit
 
 - Search the whole repo for the old name, not only `skills/`: `grep -rn "<old-name>" plugins scripts docs hooks`.
-- Check these places: `uses` / `next` / `follows` links in other skills · `plugins/superuser/hooks/skill-router.json` · `plugins/superuser/skills/superuser/references/triggers.md` · `scripts/sync/file-map-th.json` · the shared lists in `sync-superuser.mjs` and `build-targets.mjs` · evals under `plugins/<plugin>/evals/` · README and CHANGELOG.
+- Check these places: `uses` / `next` / `follows` links in other skills · `plugins/superuser/hooks/skill-router.json` · `plugins/superuser/skills/superuser/references/triggers.md` · `scripts/sync/file-map-th.json` · the shared lists in `sync-superuser.mjs` and `scripts/build/build-targets.mjs` · evals under `plugins/<plugin>/evals/` · README and CHANGELOG.
 - Write down what you expect to break, and commit that note before you start. Compare it with what really broke afterwards.
 - List the owners of every plugin that is touched. They review, and they get told.
 
@@ -33,6 +33,6 @@ A change that makes the old name stop working counts as breaking. Raise the vers
 
 ## 4 · Where to edit after a rename
 
-Run the validator: `node scripts/check/validate-marketplace.mjs`. It reports a skill name written in skill text that no longer exists. It does not check `skill-router.json` rows, so grep that file for the old name yourself. Run `node scripts/sync/sync-superuser.mjs --check` for shared copies. Then update `file-map-th.json` and regenerate with `node scripts/sync/sync-file-map.mjs`.
+Run the validator: `node scripts/check/validate-marketplace.mjs`. It reports a `plugin:skill` reference under `plugins/` or `prompt/` that no longer exists, and a bare skill name only inside `prompt/` files; a bare name inside a `SKILL.md` is not caught, so the grep in step 1 still matters. It also runs the `sync-superuser` check, which fails when a `skill-router.json` row names a skill that is gone. Then update `file-map-th.json` and regenerate with `node scripts/sync/sync-file-map.mjs`.
 
 Not yet checked by the validator, so check by hand: links that point to a retired skill, and a retired skill past its end date (idea from the course: warn on both, block on a delete that still has links; `CWN2026 course 00_week01/06_homework/04_skill-discovery-at-scale/README.md`, viewed 2026-12-14).
