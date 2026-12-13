@@ -47,6 +47,7 @@ Not for: unfiltered lessons from work → `learn-loop/session-lessons-to-skills`
 - [`references/scripts-for-agents.md`](references/scripts-for-agents.md) — open when writing a script an agent runs (short output, errors that say the fix, paging, exit code)
 - [`references/agents-and-playbooks.md`](references/agents-and-playbooks.md) — open when writing an agent, playbook, command file or `INTENT.md`
 - [`references/hooks-and-commands.md`](references/hooks-and-commands.md) — open when a rule must hold every time (write a hook), or when writing a plugin hook or a `/name` command
+- [`references/skill-intake-gate.md`](references/skill-intake-gate.md) — open when a repo takes skill PRs from others: what the automatic gate checks, its limits, and a red/blue test of it
 - [`references/skill-structure.md`](references/skill-structure.md) — open for templates and the declare-before-writing table
 - [`references/wiring-and-validator.md`](references/wiring-and-validator.md) — open when adding a skill (files to touch) or when the validator complains
 - [`references/eval-cases.md`](references/eval-cases.md) · [`references/eval-loop-rules.md`](references/eval-loop-rules.md) · [`references/eval-audit.md`](references/eval-audit.md) · [`references/optimize-loop.md`](references/optimize-loop.md) — open when writing, running or auditing evals (3 cases per skill; the suite must not die; `-guard`; default 3 runs per case reporting `WITH` `W/OUT` `Δ`; gate by pre-set numbers)
