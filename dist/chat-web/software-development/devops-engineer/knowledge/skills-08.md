@@ -465,6 +465,7 @@ Use for background jobs, queues, Kafka, RabbitMQ or notifications
 | Job (what the user says) | Open |
 |---|---|
 | "Do this after the request", scheduled jobs, retries, dead letters, a long job the user waits on | [`references/background-jobs.md`](references/background-jobs.md) |
+| Several workers on one outbox table (`SKIP LOCKED`), an urgent lane that must not starve normal jobs, a backlog ceiling with 429 | [`references/background-jobs.md`](references/background-jobs.md) §10–11 |
 | Choosing a workflow engine for agent jobs that wait for approval (Temporal, Step Functions) | [`references/durable-workflow.md`](references/durable-workflow.md) |
 | Services pass events through Kafka, topics, consumers, offsets | [`references/kafka-streaming.md`](references/kafka-streaming.md) |
 | Work goes through RabbitMQ queues, acks, confirms, dead-letter queues | [`references/rabbitmq-messaging.md`](references/rabbitmq-messaging.md) and [`references/mcp-rabbitmq.md`](references/mcp-rabbitmq.md) |
@@ -512,6 +513,8 @@ Use for background jobs, queues, Kafka, RabbitMQ or notifications
 - [7 · What to measure](#7--what-to-measure)
 - [8 · Payload](#8--payload)
 - [9 · Durable workflow for agent jobs that run long or wait for human approval](#9--durable-workflow-for-agent-jobs-that-run-long-or-wait-for-human-approval)
+- [10 · One outbox table, many workers, an urgent lane](#10--one-outbox-table-many-workers-an-urgent-lane)
+- [11 · Backlog ceiling](#11--backlog-ceiling)
 - [References](#references)
 
 > **The one rule:** every background job must be **safe to run again without repeating its effect**,
@@ -673,6 +676,52 @@ because a single 40-minute job that fails at minute 39 must start over from the 
 An agent job that runs tens of minutes, calls an LLM and tools many times, or pauses for approval across days cannot use a plain queue, because a failure at step 8 of 10 means starting over and paying the token cost again · use an engine that records the result of every step and resumes from the same point
 
 - [`durable-workflow.md`](durable-workflow.md) — open before choosing an engine (Temporal · Step Functions · checkpointer) or writing replayable code
+
+---
+
+## 10 · One outbox table, many workers, an urgent lane
+
+Rule: pick and mark a job in one transaction, so two workers never get the same row. Reason: `SKIP LOCKED` only protects rows locked inside an open transaction.
+
+```sql
+BEGIN;
+-- 1. serialize the "whose turn" decision (one row, locked briefly)
+SELECT urgent_streak FROM outbox_state WHERE id = 1 FOR UPDATE;
+-- 2. app sets :want_urgent = (urgent_streak < :max_urgent_streak)
+WITH next AS (
+  SELECT id FROM outbox
+  WHERE status = 'queued' AND run_after <= now()
+  ORDER BY (urgent = :want_urgent) DESC, created_at   -- wanted lane first, else the other
+  LIMIT 1
+  FOR UPDATE SKIP LOCKED)
+UPDATE outbox o SET status = 'running', locked_by = :worker, locked_at = now(), attempts = attempts + 1
+FROM next WHERE o.id = next.id RETURNING o.*;
+-- 3. same transaction: urgent picked → urgent_streak + 1 · normal picked → urgent_streak = 0
+UPDATE outbox_state SET urgent_streak = CASE WHEN :picked_urgent THEN urgent_streak + 1 ELSE 0 END WHERE id = 1;
+COMMIT;
+```
+
+- **Keep the streak in the database,** never in worker memory. Reason: with many workers, each local counter sees only its own picks, so the limit is wrong.
+- Rule: after `max_urgent_streak` urgent picks in a row, the next pick prefers a normal job. If no normal job waits, urgent jobs may continue. Reason: urgent work is first, but normal work must not starve.
+- The row lock in step 1 makes the pick order strict, at the cost of one short lock per pick. If that is too slow, drop strictness: allow the limit to be off by the number of workers.
+- Do the slow work (HTTP call) after `COMMIT`. Reason: a long transaction holds the lock and blocks every other worker.
+- Use the unlocker in section 4 for rows left `running` by a dead worker.
+
+**Example values** (not standards): urgent : normal = 4 : 1, so `max_urgent_streak = 4` · source: CWN2026 course 05_Final_Homework/README.md, viewed 2026-12-13.
+
+---
+
+## 11 · Backlog ceiling
+
+Rule: count unfinished jobs and reject a whole new batch that would pass the ceiling. Reason: a partly accepted batch leaves the caller guessing which items to resend.
+
+- **Count** = jobs in `queued` + `running`. Reason: a job already running still uses worker capacity.
+- **Accept** a batch of size `n` when `P + n <= ceiling`, where `P` is the current count. Otherwise reject all `n` with `429` and `Retry-After`. Take a lock before counting (lock the `outbox_state` row `FOR UPDATE`, or `pg_advisory_xact_lock`), then count and insert in the same transaction. Reason: at the default READ COMMITTED level, two batches that count at the same moment do not see each other's uncommitted rows, so both pass.
+- **Retry-After** = (excess ÷ drain rate), where excess = `P + n - ceiling` and drain rate = jobs the system finishes per unit of time. Round up, and set a floor so callers do not poll at once. Reason: the excess is what must leave the queue before this batch fits.
+- **Decide in the spec whether urgent jobs count.** Counting them lets urgent work push normal batches out. Not counting them means urgent work is never rejected by the ceiling, but the real backlog can exceed it. Write the choice down, and say whether urgent batches face the ceiling too.
+- Response shape: see `web-service-essentials` error format and `api-design` §429 notes.
+
+**Example values** (not standards): ceiling 200 · drain rate 8 jobs per minute · `Retry-After` = max(60, ceil(excess ÷ 8) × 60) seconds · urgent jobs not counted and never rejected by the ceiling · source: CWN2026 course 05_Final_Homework/README.md, viewed 2026-12-13.
 
 ## References
 

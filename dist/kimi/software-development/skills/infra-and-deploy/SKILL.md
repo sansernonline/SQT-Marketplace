@@ -18,6 +18,8 @@ description: Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
 | Files or a static site on Backblaze B2 | [`references/backblaze-b2.md`](references/backblaze-b2.md) · [`references/deploy.md`](references/deploy.md) · [`references/costs.md`](references/costs.md) · [`references/versions-lifecycle.md`](references/versions-lifecycle.md) |
 | Files or a static site on Cloudflare R2 | [`references/cloudflare-r2.md`](references/cloudflare-r2.md) |
 | Presigned uploads and S3-style storage | [`references/s3-and-presign.md`](references/s3-and-presign.md) |
+| Renting a GPU machine by the hour (Vast.ai style) | [`references/rented-gpu.md`](references/rented-gpu.md) |
+| NGINX spreading load across model servers, with failover | [`references/nginx-lb-failover.md`](references/nginx-lb-failover.md) |
 
 ## Steps every part shares
 

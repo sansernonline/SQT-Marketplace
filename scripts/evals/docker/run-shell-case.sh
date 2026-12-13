@@ -27,6 +27,7 @@ OUT="$(win_path "$OUT_DIR")"
 # --keep-temp: put temp folders (with each run's trace.jsonl) in the output folder, since --rm drops the container's /tmp.
 # One folder per call: the test lock in TMPDIR records only a pid, and every container's process is pid 1,
 # so a lock left by a killed container in a shared folder looks alive to the next one (lost 1 h, 2026-12-13).
+# The lock no longer stops 2 calls at once, and both write /out/<plugin>.json: run one call at a time.
 keep_env=()
 case " $* " in *" --keep-temp "*) run_tmp="tmp/run-$(date +%Y%m%d-%H%M%S)-$$"; mkdir -p "$OUT_DIR/$run_tmp"; keep_env=(-e "TMPDIR=/out/$run_tmp") ;; esac
 MSYS_NO_PATHCONV=1 docker run --rm \
