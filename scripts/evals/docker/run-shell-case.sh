@@ -4,7 +4,7 @@
 # The container gets bubblewrap (needs SYS_ADMIN and no seccomp to make namespaces) and a long-lived token from
 # `claude setup-token`, kept outside the repo in ~/.claude/superuser/eval-docker.env as CLAUDE_CODE_OAUTH_TOKEN=<token>.
 # Usage: bash scripts/evals/docker/run-shell-case.sh <plugin> --only "^<case>$" --runs 3 --max-cost-usd 3 [more plugin-eval args]
-# Results: _to_delete/docker-eval/<plugin>.json · add --keep-temp to keep each run's trace in _to_delete/docker-eval/tmp/
+# Results: _to_delete/docker-eval/<plugin>.json · add --keep-temp to keep each run's trace in _to_delete/docker-eval/tmp/run-<time>/
 set -euo pipefail
 here_dir="$(cd "$(dirname "$0")" && pwd)"
 # docker.exe on Windows needs C:/... paths; pwd -W gives them in Git Bash and fails elsewhere
@@ -24,9 +24,11 @@ mkdir -p "$OUT_DIR"
 # on Linux the container user (node, uid 1000) may differ from the host user who owns the output folder
 if [ "$(uname -s)" = Linux ]; then chmod a+rwx "$OUT_DIR"; fi
 OUT="$(win_path "$OUT_DIR")"
-# --keep-temp: put temp folders (with each run's trace.jsonl) in the output folder, since --rm drops the container's /tmp
+# --keep-temp: put temp folders (with each run's trace.jsonl) in the output folder, since --rm drops the container's /tmp.
+# One folder per call: the test lock in TMPDIR records only a pid, and every container's process is pid 1,
+# so a lock left by a killed container in a shared folder looks alive to the next one (lost 1 h, 2026-12-13).
 keep_env=()
-case " $* " in *" --keep-temp "*) mkdir -p "$OUT_DIR/tmp"; keep_env=(-e TMPDIR=/out/tmp) ;; esac
+case " $* " in *" --keep-temp "*) run_tmp="tmp/run-$(date +%Y%m%d-%H%M%S)-$$"; mkdir -p "$OUT_DIR/$run_tmp"; keep_env=(-e "TMPDIR=/out/$run_tmp") ;; esac
 MSYS_NO_PATHCONV=1 docker run --rm \
   --security-opt seccomp=unconfined --security-opt apparmor=unconfined --cap-add SYS_ADMIN \
   --env-file "$ENV_FILE" ${keep_env[@]+"${keep_env[@]}"} \
