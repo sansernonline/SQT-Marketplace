@@ -516,6 +516,13 @@ Use the `qa-tester` agent to design test cases for: **the user's request**
 
 Every case you run → 1 GIF file that says which case it is, what was done, what was seen, and whether it passed · 1 `.md` report per run · results go into Excel with links to the evidence
 
+## Contents
+
+- [When not to use](#when-not-to-use) · [Where the files go](#where-the-files-go)
+- [1 · Take screenshots while running](#1--take-screenshots-while-running) · [2 · Write the captions](#2--write-the-captions) · [3 · Build the GIF + report](#3--build-the-gif--report)
+- [4 · Record the results in Excel](#4--record-the-results-in-excel) · [5 · Make the numbers believable](#5--make-the-numbers-believable)
+- [6 · Evidence that is hard to fake](#6--evidence-that-is-hard-to-fake-only-when-the-checker-cannot-re-run-the-work) · [Check before sending](#check-before-sending) · [References](#references)
+
 ## When not to use
 
 | Task | Use this instead |
@@ -593,6 +600,21 @@ Use this when test results decide whether an app got better or worse (against th
 
 - The runner should keep evidence for every item, passed and failed, and use separate exit codes: 0 = all passed · 1 = some items failed · 2 = the runner crashed
 - Raw data recorded from the network contains cookies and tokens. Never commit it and never take it off the machine.
+
+## 6 · Evidence that is hard to fake (only when the checker cannot re-run the work)
+
+Use this when the checker must believe a result without running it, for example work done on a rented machine. Do not use it for ordinary test cases: the checker can re-run those.
+
+A log is text, so anyone can edit it. This system does not make faking impossible. It makes faking every check at once harder than doing the real work. Four parts:
+
+- **Secret-at-start value (nonce).** Give the worker a random value only when the job starts. It must appear in every result file and log. Why: a result made earlier cannot contain a value that did not exist yet.
+- **Hash chain.** The recorder writes a heartbeat line at a fixed interval. Each line holds `prev_hash`, the hash of the line before it. Why: editing or deleting one line breaks every line after it.
+- **Push to a central store.** The recorder pushes to a remote repository at a fixed interval. The worker may not force-push or rewrite history. Why: the server's timestamp cannot be changed by the worker, so it fixes when each line existed.
+- **Raw data and 1:1 ids.** Keep the raw records, so the checker can recompute every figure. The same id (request id, instance id) must pair 1:1 across logs, for example the client log and the server log. Why: a made-up figure has no raw data to recompute from, and an invented id has no partner.
+
+Add a hidden check set the worker has not seen where quality is measured. Compare across workers too: identical numbers on two jobs are a signal.
+
+Example values (not rules): heartbeat every 60 s · push every 10 min · nonce of 12 characters. Source: CWN2026 course `05_Final_Homework/README.md` (evidence system section), viewed 2026-12-13.
 
 ## Check before sending
 
@@ -730,6 +752,14 @@ Every BR in the traceability table at the end of the test-case file has at least
 |:--:|------|:----------:|:------:|------------|
 | R-001 | Test env instability | Medium | High | Backup env ready |
 | R-002 | Late requirement changes | Medium | Medium | Buffer +20% |
+
+**Rank risk before writing the cases, and let a judge who did not explore do it.** Use the project's own priority scale (P1–P4 in the bug and test-case templates). Risk = chance of breaking × damage if it breaks.
+- Why: an explorer tends to rate what they found as most important. A fresh agent that reads only the evidence has no stake in it.
+- The judge gets the findings files without the explorer's opinions. Every row needs a written reason.
+- The judge may change a rank you guessed earlier. Rank from the evidence, not from the name of the area.
+- Example meaning on a 3-level scale (from a shop site): P1 = cannot sell, wrong money, wrong rights or data · P2 = key feature wrong but still usable · P3 = display or rare cases. Source: CWN2026 course `00_week01/03_petshop-testplan-from-exploration/01_theory/README.md` (T10), viewed 2026-12-13.
+
+**One writer per sub-section.** Split section 3 cases by feature group and give each group to one writer. Why: two writers on one behavior produce duplicate cases, which breaks "one behavior = one owning TC" (see Plan Quality). Run the writers in parallel, then merge and send the result to the reviewer.
 
 ## 8. Plan Quality
 

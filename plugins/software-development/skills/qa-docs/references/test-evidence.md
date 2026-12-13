@@ -3,6 +3,13 @@
 
 Every case you run → 1 GIF file that says which case it is, what was done, what was seen, and whether it passed · 1 `.md` report per run · results go into Excel with links to the evidence
 
+## Contents
+
+- [When not to use](#when-not-to-use) · [Where the files go](#where-the-files-go)
+- [1 · Take screenshots while running](#1--take-screenshots-while-running) · [2 · Write the captions](#2--write-the-captions) · [3 · Build the GIF + report](#3--build-the-gif--report)
+- [4 · Record the results in Excel](#4--record-the-results-in-excel) · [5 · Make the numbers believable](#5--make-the-numbers-believable)
+- [6 · Evidence that is hard to fake](#6--evidence-that-is-hard-to-fake-only-when-the-checker-cannot-re-run-the-work) · [Check before sending](#check-before-sending) · [References](#references)
+
 ## When not to use
 
 | Task | Use this instead |
@@ -80,6 +87,21 @@ Use this when test results decide whether an app got better or worse (against th
 
 - The runner should keep evidence for every item, passed and failed, and use separate exit codes: 0 = all passed · 1 = some items failed · 2 = the runner crashed
 - Raw data recorded from the network contains cookies and tokens. Never commit it and never take it off the machine.
+
+## 6 · Evidence that is hard to fake (only when the checker cannot re-run the work)
+
+Use this when the checker must believe a result without running it, for example work done on a rented machine. Do not use it for ordinary test cases: the checker can re-run those.
+
+A log is text, so anyone can edit it. This system does not make faking impossible. It makes faking every check at once harder than doing the real work. Four parts:
+
+- **Secret-at-start value (nonce).** Give the worker a random value only when the job starts. It must appear in every result file and log. Why: a result made earlier cannot contain a value that did not exist yet.
+- **Hash chain.** The recorder writes a heartbeat line at a fixed interval. Each line holds `prev_hash`, the hash of the line before it. Why: editing or deleting one line breaks every line after it.
+- **Push to a central store.** The recorder pushes to a remote repository at a fixed interval. The worker may not force-push or rewrite history. Why: the server's timestamp cannot be changed by the worker, so it fixes when each line existed.
+- **Raw data and 1:1 ids.** Keep the raw records, so the checker can recompute every figure. The same id (request id, instance id) must pair 1:1 across logs, for example the client log and the server log. Why: a made-up figure has no raw data to recompute from, and an invented id has no partner.
+
+Add a hidden check set the worker has not seen where quality is measured. Compare across workers too: identical numbers on two jobs are a signal.
+
+Example values (not rules): heartbeat every 60 s · push every 10 min · nonce of 12 characters. Source: CWN2026 course `05_Final_Homework/README.md` (evidence system section), viewed 2026-12-13.
 
 ## Check before sending
 
