@@ -22,7 +22,7 @@ Principles already owned by a skill are not repeated here: data shape first `cod
 // rate in tenths of a percent (integer): 799 = 79.9, 800 = 80.0
 const rateTenths = (ok, total) =>
   total === 0 ? null : Math.floor((ok * 1000 + total / 2) / total);   // half up
-const show = (t) => (t === null ? "NA" : (t / 10).toFixed(1));
+const show = (t) => (t === null ? "NA" : (t / 10).toFixed(1));   // t is already rounded: toFixed only formats
 const isRed = (t, thresholdPct) => t !== null && t < thresholdPct * 10; // 80 -> 800
 ```
 
