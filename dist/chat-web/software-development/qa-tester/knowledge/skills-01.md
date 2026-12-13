@@ -685,6 +685,8 @@ Every Out of Scope row needs a reason and a question number (for example "ยั
 
 ## 3. Test Approach
 
+**Explore before you write cases.** Ask first: does the team already know this system (feature list, test data, rules)? If yes, plan charters from that. If no, run one short scouting pass of the system, then split charters among several explorers. Why: without prior knowledge the plan is guesses, and a short scout turns many of them into real clues. See [exploring-the-app](../../product-planning/parts/reference-app-research/references/exploring-the-app.md). Source: CWN2026 course `00_week01/03_petshop-testplan-from-exploration/01_theory/README.md` (T5), viewed 2026-12-14.
+
 | Test Type | Coverage | Tool | Owner |
 |-----------|:--------:|------|:------|
 | Functional | Manual + automated | Playwright | @alice |

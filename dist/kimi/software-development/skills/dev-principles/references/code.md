@@ -12,6 +12,22 @@ Principles already owned by a skill are not repeated here: data shape first `cod
 6. **Add a dependency only when it beats writing it yourself, and always vet it first** — Every library is a risk taken on as a whole set, including what it pulls in · Check by eye: every new dependency has a reason in that change, is maintained, has a clear license, has no long-open vulnerabilities, and only the needed part is used (S6, S17, S18)
 7. **Write for testability by separating the uncertain from the logic** — Clocks, networks and randomness give different results each run; once they are separated into swappable seams, tests become stable · Check by eye: business logic takes time and dependencies from outside and does not call the system clock or external services directly (S19, S20, S21)
 
+### Percent and decimal thresholds
+- **Compare as integers.** Convert a threshold such as 0.80 to 80 and compare whole numbers. Reason: binary floats cannot hold most decimals, so a value on the edge can land on the wrong side.
+- **Name the rounding rule.** Write "round half up to 1 decimal place" in the spec. Reason: round-half-even or `toFixed` give different results on the same input.
+- **Zero divisor shows `NA`.** Never show 0 or `NaN`. Reason: 0 looks like a real result and hides that nothing was counted.
+- **Test both sides of the edge.** A value 0.1 below the threshold must fail the rule. A value equal to the threshold must pass. Reason: this is where `<` and `<=` mistakes show.
+
+```js
+// rate in tenths of a percent (integer): 799 = 79.9, 800 = 80.0
+const rateTenths = (ok, total) =>
+  total === 0 ? null : Math.floor((ok * 1000 + total / 2) / total);   // half up
+const show = (t) => (t === null ? "NA" : (t / 10).toFixed(1));
+const isRed = (t, thresholdPct) => t !== null && t < thresholdPct * 10; // 80 -> 800
+```
+
+Example (CWN2026 course `05_Final_Homework/README.md` rules G9 and G10, viewed 2026-12-14): rate = OK ÷ (OK + WARN + ALERT) × 100, rounded half up to 1 decimal; red when below the threshold, not red when equal.
+
 ## Common mistakes
 - Mix a refactor with a feature in one change → reviewed carelessly, hard to roll back (S1)
 - Catch and stay silent, or log and carry on → the system breaks unnoticed and the cause cannot be found (S10, S11)

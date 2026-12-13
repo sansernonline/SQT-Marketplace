@@ -13,6 +13,7 @@
 - [Production Monitoring](#production-monitoring)
 - [Agent Evaluation](#agent-evaluation)
 - [Common Eval Tools (2026)](#common-eval-tools-2026)
+- [Judging a Model Against a Gate](#judging-a-model-against-a-gate)
 - [Common Pitfalls](#common-pitfalls)
 - [Eval Quality Targets](#eval-quality-targets)
 - [Reference](#reference)
@@ -395,6 +396,20 @@ def score_agent_case(case, run):
 | **Phoenix (Arize)** | Open source, observability |
 | **DeepEval** | Pytest-style |
 | **Promptfoo** | YAML configs, CI integration |
+
+## Judging a Model Against a Gate
+
+Use this when a requirement sets a pass line for a trained model.
+
+- Freeze the threshold on the validation set before you score the test set. Why: a threshold tuned on test data inflates the pass result.
+- Read the minimum test-set size from the requirement. Count the test examples per class before you score.
+- If the test set is smaller than that minimum, report "cannot decide yet", not "pass". Why: a small sample can clear the line by luck.
+- Show the metric and the sample counts side by side (for example 20/21), so the reader sees how thin the sample is.
+
+### Example values
+
+- Course gate: precision of at least 0.80 on the "no helmet" class, at least 100 test images per class. The test set had 25 and 57. Precision was 0.952 (20/21), yet the gate verdict was "cannot decide yet". One run, one dataset.
+- Source: `CWN2026 course 03_week03/03_Agent_Team_End_to_End/01_sitesafe_inspect/README.md, viewed 2026-12-14`.
 
 ## Common Pitfalls
 
