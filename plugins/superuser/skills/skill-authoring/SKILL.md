@@ -52,6 +52,8 @@ Not for: unfiltered lessons from work → `learn-loop/session-lessons-to-skills`
 - [`references/wiring-and-validator.md`](references/wiring-and-validator.md) — open when adding a skill (files to touch) or when the validator complains
 - [`references/eval-cases.md`](references/eval-cases.md) · [`references/eval-loop-rules.md`](references/eval-loop-rules.md) · [`references/eval-audit.md`](references/eval-audit.md) · [`references/optimize-loop.md`](references/optimize-loop.md) — open when writing, running or auditing evals (3 cases per skill; the suite must not die; `-guard`; default 3 runs per case reporting `WITH` `W/OUT` `Δ`; gate by pre-set numbers)
 - [`references/before-after-testing.md`](references/before-after-testing.md) — open for the red → green → close loopholes round (empty folder, other plugins hidden, judges blind to which version has the skill)
+- [`references/discovery-at-scale.md`](references/discovery-at-scale.md) — open when the library grows and you must measure whether the right skill is still found (unseen queries · hit@k · MRR · method comparison)
+- [`references/change-and-retire.md`](references/change-and-retire.md) — open before renaming, moving or retiring a skill (who depends on it · signpost and end date · what counts as breaking and the version bump)
 - [`references/skill-doctor.md`](references/skill-doctor.md) — open when `/skill-doctor` flags a skill as never called
 - [`references/skill-evaluation-evidence.md`](references/skill-evaluation-evidence.md) — open for evidence and limits behind these rules
 - [`references/sources.md`](references/sources.md) — sources and check dates
