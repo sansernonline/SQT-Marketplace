@@ -505,11 +505,25 @@ export const CONTEXT_MAX = 9500;
 const ROUTE_HEAD = "## Open skills before you start";
 export const ROUTE_MAX = 3000;   // ตาราง "งาน → skill" ที่ subagent ได้ตอนเริ่ม · วัด 2026-12-10 ได้ 2,610 ตัวอักษร (~700 token) · ดู skills/context-budget/references/subagent-route-table.md
 
+// ติดตั้งแล้วแต่เป็นรุ่นเก่า (auto mode ปฏิเสธ install-global-rules.ps1 ซ้ำหลายรอบ · 2026-12-14 พบว่า ~/.claude/CLAUDE.md ยังไม่มีกฎจาก PR #297 #300 #303)
+// → ส่งเฉพาะบรรทัดที่รุ่นนี้มีแต่ไฟล์ที่ติดตั้งไม่มี แทนการไม่ส่งอะไรเลย เพื่อให้กฎใหม่ถึง session ตั้งแต่อัปเดต plugin
+export const STALE_HEAD = "Newer core rules: ~/.claude/CLAUDE.md holds an older install of these rules. The lines below are new or changed since; where they differ from CLAUDE.md, follow these lines (update the file with scripts/install/install-global-rules.ps1 in the SQT-Marketplace repo):";
+export function newerCoreLines(installed, current) {
+  const have = new Set(installed.replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()));
+  return current.split("\n").filter((l) => l.trim() && !have.has(l.trim()));
+}
+
 export function coreRules({ configDir = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude"), dir = HERE, routeOnly = false } = {}) {
-  try { if (readFileSync(join(configDir, "CLAUDE.md"), "utf8").includes(CORE_MARK)) return ""; } catch { /* ยังไม่ได้ติดตั้ง */ }
+  let installed = "";
+  try { installed = readFileSync(join(configDir, "CLAUDE.md"), "utf8"); } catch { /* ยังไม่ได้ติดตั้ง */ }
   let text = "";
   try { text = readFileSync(join(dir, "core-rules.md"), "utf8").replace(/\r\n/g, "\n"); } catch { return ""; }
   text = text.replace(/^<!-- สำเนาที่ [^\n]*-->\n/, "");   // หัวบอกว่าเป็นสำเนา มีไว้สำหรับคนแก้ repo ไม่ส่งเข้า session
+  if (installed.includes(CORE_MARK)) {
+    if (routeOnly) return "";
+    const newer = newerCoreLines(installed, text);
+    return newer.length ? `${STALE_HEAD}\n${newer.join("\n")}`.slice(0, CONTEXT_MAX) : "";
+  }
   if (routeOnly) {
     const at = text.indexOf(ROUTE_HEAD);
     if (at < 0) return "";
@@ -795,6 +809,14 @@ const GO_APPROVAL = new RegExp(`${GQ}\\s*(yes|ยืนยัน|อนุมั
 const GO_RESUME = /รันต่อ|ทำต่อ|ไปต่อ|\bcontinue\b|\bresume\b|\brerun\b/i;
 export const isGoWord = (l) => GO_WORD.test(l) && !(GO_ELSEWHERE.test(l) && !GO_SELF.test(l)) && !(GO_APPROVAL.test(l) && !GO_RESUME.test(l));
 const RESOURCES = join(HERE, "..", "skills", "superuser", "scripts", "resources.mjs").replace(/\\/g, "/");
+
+// Claude Code หยุด shell เบื้องหลังตอนหน่วยความจำต่ำ แล้วบอก agent ว่าเริ่มใหม่ได้เมื่อถูกสั่งเท่านั้น · กฎของเจ้าของ (กฎกลาง · autonomy) คือคำสั่งนั้น
+// แต่ agent ไม่ได้เห็นกฎตอนข้อความแจ้งมาถึง จึงเตือนในจังหวะนั้นเลย (เจ้าของ 2026-12-13 และ 2026-12-14: 2 session จบด้วย "พิมพ์ รันต่อ / ทำต่อ เมื่อพร้อม")
+const REAPED = /<task-notification>[\s\S]*?(running low on memory|critically low on memory)/i;
+export function reapNotice(prompt) {
+  if (!REAPED.test(String(prompt ?? ""))) return "";
+  return `Resume rule (the owner's standing ask, from core rules and autonomy): Claude Code stopped this task for low memory, and its note says to start it again only when asked; the owner's rule is that ask. Run node "${RESOURCES}" wait in the background now. When it exits 0, rerun only the unfinished pieces with half the parallelism you used (at least 1), and save each finished piece. Never end the turn asking the owner to type ทำต่อ, รันต่อ or continue.`;
+}
 const GO_WORD_HOW = `an item asks the owner to type a go-word, which stops the work until they write — start a background wait loop instead (Bash run_in_background with an until-loop, or Monitor) that checks the condition itself (the file exists · free memory ≥ N GB · the port answers) and carries on the moment it holds; a task Claude Code stopped for low memory counts too: the owner's rule is the request to resume, so run node "${RESOURCES}" wait in the background, then rerun the unfinished pieces yourself in a smaller batch; keep only the owner's real step on the line, without the go-word`;
 export function handbackGate(text) {
   // หัวข้อรับทั้ง **ต้องให้คุณทำ** · **ต้องให้คุณทำ:** · **ต้องให้คุณทำ**: · ข้ามบรรทัดว่างหลังหัวข้อ · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
@@ -2188,6 +2210,7 @@ function eventExtras(input, event, teamDir, root) {
   if (event === "UserPromptSubmit" && lead && NOT_USER.test(String(input.prompt ?? "")) && moduleOn(teamDir, "language_check") && input.transcript_path) {
     try { parts.push(noticeLanguageNote(languageSource(humanRequests(input.transcript_path)))); } catch { /* unreadable transcript → no note */ }
   }
+  if (event === "UserPromptSubmit" && lead && modOn(teamDir, "low_memory")) parts.push(reapNotice(input.prompt));
   if (event === "UserPromptSubmit" && lead && !NOT_USER.test(String(input.prompt ?? ""))) {
     const text = String(input.prompt ?? "");
     noteAskOk(input.session_id, wantsAsk(text));
@@ -2698,6 +2721,23 @@ function selfTest() {
     ["กฎประจำตัว: ไม่ส่งหัวสำเนา · เริ่มที่ CORE_MARK", [], true, () => coreRules({ configDir: "/nonexistent" }).startsWith(CORE_MARK)],
     ["กฎประจำตัว: subagent ได้แค่ตาราง skill", [], true, () => { const c = coreRules({ configDir: "/nonexistent", routeOnly: true }); return c.startsWith(ROUTE_HEAD) && !c.includes("## ทำให้จบ"); }],
     ["กฎประจำตัว: ตาราง subagent ไม่เกินเพดาน", [], true, () => { const c = coreRules({ configDir: "/nonexistent", routeOnly: true }); return c.length > 0 && c.length <= ROUTE_MAX; }],
+    ["กฎประจำตัว: ติดตั้งรุ่นเดียวกัน → ไม่ส่ง · ติดตั้งรุ่นเก่า → ส่งเฉพาะบรรทัดใหม่ · subagent ไม่ได้", [], true, () => {
+      const cur = coreRules({ configDir: "/nonexistent" }), d = join(tmpdir(), `sqt-core-stale-${process.pid}`);
+      mkdirSync(d, { recursive: true });
+      const lines = cur.split("\n"), i = lines.findIndex((l) => l.startsWith("- **Low RAM"));
+      writeFileSync(join(d, "CLAUDE.md"), cur.replace(/\n/g, "\r\n"));
+      const same = coreRules({ configDir: d });
+      writeFileSync(join(d, "CLAUDE.md"), lines.map((l, k) => (k === i ? "- **Low RAM: old wording**" : l)).join("\n"));
+      const stale = coreRules({ configDir: d }), sub = coreRules({ configDir: d, routeOnly: true });
+      rmSync(d, { recursive: true, force: true });
+      return i > 0 && same === "" && stale === `${STALE_HEAD}\n${lines[i]}` && sub === "";
+    }],
+    ["เตือนรันต่อ: งานถูกหยุดเพราะหน่วยความจำ → เตือน · งานจบปกติหรือผู้ใช้พิมพ์ถึงหน่วยความจำ → ไม่เตือน", [], true, () => {
+      const killed = "<task-notification>\n<task-id>b1</task-id>\n<status>killed</status>\n<summary>Background command \"Run eval\" was stopped because the system is running low on memory</summary>\n</task-notification>";
+      const done = "<task-notification>\n<task-id>b2</task-id>\n<status>completed</status>\n<summary>Background command \"Run eval\" completed (exit code 0)</summary>\n</task-notification>";
+      const r = reapNotice(killed);
+      return /half the parallelism/.test(r) && r.includes("resources.mjs\" wait") && reapNotice(done) === "" && reapNotice("เครื่อง running low on memory ทำไงดี") === "";
+    }],
   );
   const tmp = join(tmpdir(), `sqt-claim-test-${process.pid}`);
   const ev = { session_id: "s1", hook_event_name: "SessionStart", source: "startup" };
