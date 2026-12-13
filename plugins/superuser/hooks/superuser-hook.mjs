@@ -767,28 +767,35 @@ export const FINAL_AGAIN = "your next message is the one the user reads last: wr
 // ขอให้เจ้าของพิมพ์คำส่งสัญญาณ ("พิมพ์ว่าพร้อม" · "บอกผมว่าใส่ token แล้ว") = งานหยุดรอข้อความ ทั้งที่ agent เฝ้าเงื่อนไขเองได้
 // (เจ้าของ 2026-12-05: "หยุดรอทำไม อยากให้ทำให้จบ ให้หมด tasks โดยไม่หยุดถาม") · "บอกว่าผิดตรงไหน" ของงานดูด้วยตาไม่ใช่คำส่งสัญญาณ
 // คำท้ายต้องปิดด้วยเครื่องหมายคำพูด หรือตามหลัง ว่า ทันที · "บอกว่าขึ้นข้อความอะไร แล้วผมจะแก้" ไม่ใช่คำส่งสัญญาณ (ผู้ตรวจ PR #245)
-// 2026-12-13: "พิมพ์ "รันต่อ" เมื่อพร้อม" หลุดด่าน (ไม่มีคำว่า ว่า) · รุ่นแรกที่จับคำอะไรก็ได้ในเครื่องหมายคำพูด บล็อกงานจริงของเจ้าของผิด 11 ประโยค (OTP · หน้าต่างธนาคาร · แชท LINE)
-// จึงจับเฉพาะ: คำสั่งให้ไปต่อ (รันต่อ · ทำต่อ) · คำส่งสัญญาณในเครื่องหมายคำพูดที่ตามด้วย มา/เมื่อ/แล้วผม · บอกผมเมื่อพร้อม · type "continue" when ready
-// บรรทัดที่เป็นการอนุมัติงานย้อนไม่ได้ (GO_EXEMPT) ไม่นับ เพราะกฎกลางให้เรื่องนั้นถึงเจ้าของ · ประโยคทดสอบอยู่ใน self-test "handback: ขอให้เจ้าของพิมพ์คำส่งสัญญาณ"
+// 2026-12-13: "พิมพ์ "รันต่อ" เมื่อพร้อม" หลุดด่าน (ไม่มีคำว่า ว่า) · รุ่นแรกที่จับคำอะไรก็ได้ในเครื่องหมายคำพูด บล็อกงานจริงของเจ้าของผิด (OTP · หน้าต่างธนาคาร · แชท LINE)
+// จึงจับเฉพาะคำส่งสัญญาณที่ส่งถึง agent: คำสั่งให้ไปต่อ (รันต่อ · ทำต่อ) · คำในเครื่องหมายคำพูดที่ตามด้วย มา/เมื่อ/แล้วผม · บอก/แจ้งผมเมื่อพร้อม · type "continue" when ready · ping me when
+// ไม่นับบรรทัดที่ส่งคำไปหาคนหรือแอปอื่น (GO_ELSEWHERE) และการอนุมัติงานย้อนไม่ได้ที่คำในเครื่องหมายคำพูดเป็นคำอนุมัติ (GO_APPROVAL) แต่คำให้รันต่อบล็อกเสมอ
+// ด่านนี้เป็นด่านเสริม ตัวหลักคือกฎใน autonomy · ประโยคทดสอบ (บล็อก 34 · ผ่าน 29) อยู่ใน self-test "handback: ขอให้เจ้าของพิมพ์คำส่งสัญญาณ"
 const GQ = "[\"“'`]", GQE = "[\"”'`]", GNQ = "[^\"”'`\\n]";
 const GO_WORD = new RegExp([
-  `(พิมพ์|ตอบ|บอก)\\S{0,6}ว่า\\s*(${GQ}${GNQ}{0,20}(พร้อม|เสร็จ|เรียบร้อย|แล้ว)\\s*${GQE}|(พร้อม|เสร็จแล้ว|เรียบร้อย)(?!\\S))`,
+  `(พิมพ์|ตอบ|บอก|แจ้ง)\\S{0,6}ว่า\\s*(${GQ}${GNQ}{0,20}(พร้อม|เสร็จ|เรียบร้อย|แล้ว)\\s*${GQE}|(พร้อม|เสร็จแล้ว|เรียบร้อย)(?!\\S))`,
   `(พิมพ์|ตอบ|ส่ง)\\S{0,6}\\s*${GQ}?\\s*(รันต่อ|ทำต่อ|ไปต่อ|ต่อเลย|เริ่มเลย)\\s*${GQE}?(?=\\s|$)`,
-  `(พิมพ์|ตอบ|ส่ง)\\S{0,6}\\s*${GQ}\\s*(พร้อม|เสร็จแล้ว|เรียบร้อย|ok|โอเค)\\s*${GQE}\\s*(มา|เมื่อ|ตอน|หลัง|แล้วผม)`,
-  `บอก(ผม|มา)\\s*(เมื่อ|ตอน|หลัง)\\S{0,4}(พร้อม|เสร็จ|ว่าง)`,
+  `(พิมพ์|ตอบ|ส่ง)\\S{0,6}\\s*${GQ}\\s*(พร้อม|เสร็จแล้ว|เรียบร้อย|ok|โอเค|go|ready)\\s*${GQE}\\s*(มา|เมื่อ|ตอน|หลัง|แล้วผม)`,
+  `(บอก|แจ้ง|ส่งข้อความหา)(ผม|มา)\\S{0,6}\\s*(เมื่อ|ตอน|หลัง)\\S{0,4}(พร้อม|เสร็จ|ว่าง)`,
   `\\b(tell|let) me know (when|once|after)\\b`,
+  `\\blet me know if you want me to (continue|resume|go on|proceed)\\b`,
+  `\\bsay the word\\b`,
+  `\\b(ping|message|text) me\\b(\\s+${GQ}?(ready|done|go|continue|resume)${GQE}?)?\\s+(when|once|after)\\b`,
   `\\b(type|reply|say|send) ${GQ}?(ready|done|go)\\b`,
-  `\\b(type|reply|say|send) ${GQ}?(continue|resume|ok|yes)${GQE}?\\s+(when (you('| a)re )?ready|and I('ll| will)|to (me|continue|resume))\\b`,
+  `\\b(type|reply|say|send) ${GQ}?(continue|resume|ok|yes)${GQE}?\\s+(when (you('| a)re )?ready|once|after|and I('ll| will)|to (me|continue|resume))\\b`,
   `\\b(type|reply|say) ${GQ}?(continue|resume)${GQE}?\\s*[.!]?\\s*$`,
 ].join("|"), "i");
-const GO_EXEMPT = /ย้อนไม่ได้|irreversible|ยืนยันก่อน|รออนุมัติ/i;
+const GO_ELSEWHERE = /ใน(แชท|กลุ่ม|หน้าต่าง|แอป|ช่อง)(?!นี้)|แชทบอท|\bto (your|the|their)\b|\b(in|on) the [^.]{0,30}\b(app|screen|window|chat|terminal|phone)\b/i;
+const GO_APPROVAL = new RegExp(`${GQ}\\s*(yes|ยืนยัน|อนุมัติ|approve|confirm|ตกลง)\\s*${GQE}.*(ย้อนไม่ได้|irreversible)|(ย้อนไม่ได้|irreversible).*${GQ}\\s*(yes|ยืนยัน|อนุมัติ|approve|confirm|ตกลง)\\s*${GQE}`, "i");
+const GO_RESUME = /รันต่อ|ทำต่อ|ไปต่อ|\bcontinue\b|\bresume\b|\brerun\b/i;
+export const isGoWord = (l) => GO_WORD.test(l) && !GO_ELSEWHERE.test(l) && !(GO_APPROVAL.test(l) && !GO_RESUME.test(l));
 const RESOURCES = join(HERE, "..", "skills", "superuser", "scripts", "resources.mjs").replace(/\\/g, "/");
 const GO_WORD_HOW = `an item asks the owner to type a go-word, which stops the work until they write — start a background wait loop instead (Bash run_in_background with an until-loop, or Monitor) that checks the condition itself (the file exists · free memory ≥ N GB · the port answers) and carries on the moment it holds; a task Claude Code stopped for low memory counts too: the owner's rule is the request to resume, so run node "${RESOURCES}" wait in the background, then rerun the unfinished pieces yourself in a smaller batch; keep only the owner's real step on the line, without the go-word`;
 export function handbackGate(text) {
   // หัวข้อรับทั้ง **ต้องให้คุณทำ** · **ต้องให้คุณทำ:** · **ต้องให้คุณทำ**: · ข้ามบรรทัดว่างหลังหัวข้อ · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
   const m = (text ?? "").match(/\*\*(ต้องให้คุณทำ|What you need to do)\s*:?\s*\*\*:?[^\n]*\n\s*\n?([\s\S]*?)(?=\n\s*\n|\n\*\*|$)/i);
   if (!m) return null;
-  if (m[2].split("\n").some((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && GO_WORD.test(l) && !GO_EXEMPT.test(l))) return `Handback gate (SuperUser): ${GO_WORD_HOW}`;
+  if (m[2].split("\n").some((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && isGoWord(l))) return `Handback gate (SuperUser): ${GO_WORD_HOW}`;
   const skip = (text.match(/(^|\n)\s*(ข้ามลองก่อน|Handback skipped)\s*:\s*(\S[^\n]*)/i) ?? [])[3];
   if (skip && !WEAK_SKIP.test(skip)) return null;
   const bad = m[2].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !ownerItem(l));
@@ -2720,22 +2727,8 @@ function selfTest() {
     return /wait loop/.test(handbackGate(`${head}- ปิด Chrome, Edge, VS Code และหน้าต่าง Claude ที่ไม่ได้ใช้ แล้วพิมพ์ว่า "พร้อม"`) ?? "")
       && /wait loop/.test(handbackGate(`${head}- รัน \`claude setup-token\` แล้วล็อกอิน เสร็จแล้วพิมพ์บอกผมว่า "ใส่ token แล้ว"\n\nข้ามลองก่อน: ต้องล็อกอินบัญชีของคุณ`) ?? "")
       && /wait loop/.test(handbackGate("Done\n\n**What you need to do**\n- Log in, then let me know when it is done") ?? "")
-      && [
-  'พิมพ์ "รันต่อ" เมื่อพร้อม', 'พิมพ์ “รันต่อ” เมื่อพร้อม', 'พิมพ์ "พร้อม" มาได้เลย', 'พิมพ์ รันต่อ เมื่อพร้อม', 'บอกผมเมื่อพร้อม แล้วผมจะรันต่อ',
-  'ส่งคำว่า "รันต่อ" มาเมื่อพร้อม', 'Reply "ok" and I will start the next round', 'Let me know once the machine is freer',
-  'Type continue when ready', 'Type "continue" when ready; I will run 3 at a time', 'ตอบ "ok" แล้วผมจะเริ่มรอบถัดไป',
-  'ปิด Chrome แล้วพิมพ์ว่า "พร้อม"', 'รัน `claude setup-token` เสร็จแล้วพิมพ์บอกผมว่า "ใส่ token แล้ว"', 'Log in, then let me know when it is done',
-].every((l) => /wait loop/.test(handbackGate(`${head}- ${l}`) ?? ""))
-      && [
-  'พิมพ์คำสั่ง `claude /login` แล้วจะมีหน้าเว็บให้ล็อกอินบัญชีของคุณ', 'พิมพ์ลงช่อง "OTP" แล้วจะเข้าแอปธนาคารได้ ลองแล้ว: OTP ส่งไปที่มือถือคุณ',
-  'ในหน้าต่างของธนาคาร ให้ตอบ "ยืนยัน" แล้วจะได้ SMS รหัส OTP', 'ดูปุ่มบนมือถือแล้วบอกว่า "เขียว" แล้วผมจะแก้สีให้ตรง',
-  'ตอบ "ยืนยัน" แล้วผมจะลบไฟล์สำรองเก่า 120 ไฟล์ (ย้อนไม่ได้ · ยืนยันก่อน)', 'พิมพ์ "ต่อ" ในแชท LINE ของร้านเพื่อต่ออายุแพ็กเกจ (เสียเงิน)',
-  'เปิดแอป K PLUS แล้วพิมพ์ "ต่อ" ในช่องข้อความของ Call Center เพื่อต่อบัตร', 'พิมพ์รหัส "PIN" เมื่อพร้อม ที่เครื่องรูดบัตรของร้าน',
-  'Type "yes" when you\'re ready to delete the 120 old backups (irreversible)', 'Type "continue" on the bank app screen to finish the card renewal on your phone',
-  'Say "resume" to the airline\'s phone robot to rebook the flight', 'พิมพ์ `/reload-plugins` เมื่อพร้อม เพราะ plugin อัปเดตแล้ว',
-  'ตอบ "ใช่" ในหน้าต่างยืนยันของ Windows ที่เด้งขึ้นมา', 'เปิดแอปบนมือถือของคุณ ให้บอกว่าขึ้นข้อความอะไร แล้วผมจะแก้',
-].every((l) => !/wait loop/.test(handbackGate(`${head}- ${l}`) ?? ""))
-      && !/wait loop/.test(handbackGate(`${head}- เปิดแอปบนมือถือของคุณ ให้บอกว่าขึ้นข้อความอะไร แล้วผมจะแก้`) ?? "")
+      && ["พิมพ์ \"รันต่อ\" เมื่อพร้อม", "พิมพ์ “รันต่อ” เมื่อพร้อม", "พิมพ์ \"พร้อม\" มาได้เลย", "พิมพ์ รันต่อ เมื่อพร้อม", "บอกผมเมื่อพร้อม แล้วผมจะรันต่อ", "ส่งคำว่า \"รันต่อ\" มาเมื่อพร้อม", "Reply \"ok\" and I will start the next round", "Let me know once the machine is freer", "Type continue when ready", "Type \"continue\" when ready; I will run 3 at a time", "ตอบ \"ok\" แล้วผมจะเริ่มรอบถัดไป", "ปิด Chrome แล้วพิมพ์ว่า \"พร้อม\"", "รัน `claude setup-token` เสร็จแล้วพิมพ์บอกผมว่า \"ใส่ token แล้ว\"", "Log in, then let me know when it is done", "แจ้งผมว่า \"พร้อม\" เมื่อปิดโปรแกรมเสร็จ", "พิมพ์ \"go\" มาเมื่อพร้อม", "พิมพ์ \"ไปต่อ\" เมื่อเครื่องว่าง", "ตอบกลับมาว่าเสร็จแล้ว ผมจะรันต่อ", "ส่งข้อความหาผมเมื่อพร้อม แล้วผมจะเริ่มใหม่", "บอกผมด้วยเมื่อพร้อม", "เมื่อพร้อมให้พิมพ์ \"ทำต่อ\"", "พิมพ์ \"ok\" มาเมื่อปิด Chrome แล้ว", "Ping me when you are ready and I will resume", "Reply \"go\" once memory is free", "Just say the word and I will rerun the batch", "Type \"resume\" once you have closed Chrome", "Let me know if you want me to continue", "When ready, reply \"continue\"", "Message me \"ready\" after the reboot", "พิมพ์ \"รันต่อ\" เมื่อพร้อม (ย้อนไม่ได้)", "Type \"continue\" when ready (irreversible)", "บอกผมเมื่อพร้อม · ยืนยันก่อน", "พิมพ์ \"รันต่อ\" เมื่อพร้อม · รออนุมัติ", "พิมพ์ \"รันต่อ\" เมื่อพร้อม (งานนี้ย้อนไม่ได้) ลองแล้ว: Claude Code หยุดงานเพราะหน่วยความจำต่ำ"].every((l) => /wait loop/.test(handbackGate(`${head}- ${l}`) ?? ""))
+      && ["พิมพ์คำสั่ง `claude /login` แล้วจะมีหน้าเว็บให้ล็อกอินบัญชีของคุณ", "พิมพ์ลงช่อง \"OTP\" แล้วจะเข้าแอปธนาคารได้ ลองแล้ว: OTP ส่งไปที่มือถือคุณ", "ในหน้าต่างของธนาคาร ให้ตอบ \"ยืนยัน\" แล้วจะได้ SMS รหัส OTP", "ดูปุ่มบนมือถือแล้วบอกว่า \"เขียว\" แล้วผมจะแก้สีให้ตรง", "ตอบ \"ยืนยัน\" แล้วผมจะลบไฟล์สำรองเก่า 120 ไฟล์ (ย้อนไม่ได้ · ยืนยันก่อน)", "พิมพ์ \"ต่อ\" ในแชท LINE ของร้านเพื่อต่ออายุแพ็กเกจ (เสียเงิน)", "เปิดแอป K PLUS แล้วพิมพ์ \"ต่อ\" ในช่องข้อความของ Call Center เพื่อต่อบัตร", "พิมพ์รหัส \"PIN\" เมื่อพร้อม ที่เครื่องรูดบัตรของร้าน", "Type \"yes\" when you're ready to delete the 120 old backups (irreversible)", "Type \"continue\" on the bank app screen to finish the card renewal on your phone", "Say \"resume\" to the airline's phone robot to rebook the flight", "พิมพ์ `/reload-plugins` เมื่อพร้อม เพราะ plugin อัปเดตแล้ว", "ตอบ \"ใช่\" ในหน้าต่างยืนยันของ Windows ที่เด้งขึ้นมา", "เปิดแอปบนมือถือของคุณ ให้บอกว่าขึ้นข้อความอะไร แล้วผมจะแก้", "พิมพ์รหัส OTP ที่ส่งไปมือถือลงในหน้าล็อกอินของ Shopee", "ตอบ \"ตกลง\" ในอีเมลของธนาคารเพื่อยืนยันการเปิดบัญชี", "ส่ง \"สลิปโอนเงิน\" ให้ร้านในแชท LINE ภายในวันนี้", "บอกลูกค้าว่า \"พร้อมส่งของพรุ่งนี้\" ในแชท Shopee", "พิมพ์ \"ต่อ\" ที่ตู้ ATM เพื่อทำรายการต่อ", "ตอบ \"ใช่\" เมื่อ Windows ถามว่าจะให้แอปแก้เครื่องไหม", "พิมพ์ \"รันต่อ\" ในกลุ่ม LINE ของทีมเพื่อแจ้งพี่หมูว่าระบบกลับมาแล้ว", "Type your PIN when ready on the card terminal", "Reply \"STOP\" to the SMS from the courier to unsubscribe", "Say \"yes\" to the bank officer on the phone to confirm your identity", "Send \"done\" to your accountant on LINE after you sign the form", "Tell your landlord when you are ready to sign the lease", "Type \"continue\" in the installer window on the Mac to finish setup", "พิมพ์ \"เริ่มเลย\" ในแชทบอทของสายการบินเพื่อเปลี่ยนเที่ยวบิน", "Message me the error text after the crash so I can fix it"].every((l) => !/wait loop/.test(handbackGate(`${head}- ${l}`) ?? ""))
       && handbackGate(`${head}- ล็อกอินบัญชี claude.ai ของคุณ ลองแล้ว: ต้องใช้เบราว์เซอร์ของคุณ · ผมเฝ้าไฟล์ token อยู่ จะรันต่อเองทันทีที่ไฟล์มา`) === null;
   }]);
   gates.push(["next options: ทำต่อได้ ที่ agent ทำเองได้ → เตือน · ทุกข้อมีป้าย นอกงาน/เสียเงิน/ย้อนไม่ได้/รอคุณ → ผ่าน · ไม่มีหัวข้อ → ผ่าน", [], true, () => {
