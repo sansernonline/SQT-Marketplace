@@ -737,6 +737,41 @@ Details and worked examples are in [`reading-results`](reading-results.md) · in
 
 For a multi-stage system (for example listen to audio → chat → speak): load each stage alone first, then the whole path · the bottleneck differs per stage (an example from a teaching job, not a threshold: chat holds 4 · listening holds 32 · speaking holds 2) · whole-system speed equals the weakest stage · a queue does not make it faster, it keeps it from breaking (the extra people get slower answers instead of errors) · set the consumer's prefetch equal to the number of jobs the backend can really do at once (`async-messaging` → `references/rabbitmq-messaging.md` section 4) · if the backend dies mid-run, add a watchdog per section 8 of `async-messaging`
 
+### 5b · Closed-loop capacity run and failover drill
+
+Closed-loop means N simulated users, and each sends the next request as soon as the last answer arrives. Use it to find the capacity of a service with an internal queue (model server · job worker). Reason: an open model (`ramping-arrival-rate`) keeps adding requests when the service slows, so the queue grows without bound and you see only a flood. Closed-loop slows the senders down with the service, so you read "how many users it holds before the threshold breaks". Use the open model for "can we take X requests per second", closed-loop for "how many concurrent users".
+
+- Think time is 0. The step list for N goes up gradually (1, 2, 4, 8 …).
+- Each step has a warm-up that is not counted, then a measured window. Count a request if it started inside the window, even if it finished after.
+- Run steps in order. Stop when the pass threshold fails on 2 steps in a row. Reason: one bad step can be noise.
+- **Capacity** = the largest N whose step passed. No step passed = 0.
+- Percentile is nearest-rank: sort ascending, take `xs[ceil(q × len) − 1]`. Reason: tools differ in how they compute percentiles, so when the number must match a checker that uses nearest-rank, compute it from the raw per-request output yourself.
+
+```javascript
+// one step per k6 run; a shell loop sets N · ran 2026-12-13 with k6 v2.4.0 (options and tag filter accepted)
+import http from 'k6/http';
+import exec from 'k6/execution';
+export const options = {
+  scenarios: {
+    users: { executor: 'constant-vus', vus: Number(__ENV.N), duration: '70s' }, // 10 s warm-up + 60 s measured
+  },
+  thresholds: { 'http_req_duration{phase:measure}': ['p(95)<500'], 'http_req_failed{phase:measure}': ['rate<0.01'] },
+};
+export default function () {
+  const elapsed = (Date.now() - exec.scenario.startTime) / 1000;
+  http.get(__ENV.TARGET, { tags: { phase: elapsed < 10 ? 'warmup' : 'measure' } }); // no sleep(): think time 0
+}
+```
+
+Failover drill (needs approval per section 2): run at half of the measured capacity for 90 seconds with no warm-up. At second 30, stop one node and leave it down. Count errors by request start time in 3 windows: before the cut, just after the cut, and the settled period. Pass when the settled period has 0 errors. Reason: errors right after the cut are expected while the balancer notices, so only later errors show a real fault. Keep the proof: the load balancer log line for the dead upstream, and the dead node's resource graph dropping.
+
+```bash
+( sleep 30 && docker stop node2 ) &   # cut one node at second 30 · node name is an example
+k6 run -e N=$HALF -e TARGET=$URL closed-loop.js   # your script, set to 90 s with no warm-up
+```
+
+Example values (ตัวอย่าง from a course, not criteria): warm-up 10 s · measured 60 s · stop after 2 failed steps in a row · request timeout 60 s · failover at second 30 of 90 · settled window = seconds 40 to 90. Source: `CWN2026 course 05_Final_Homework/README.md` (Serving measurement section), viewed 2026-12-13.
+
 ## 6 · Run together with monitoring
 
 The k6 result says it is slow, but not why · during the run, open the dashboards per `incidents-and-monitoring` → `references/observability-basics.md` section 2 (latency · traffic · errors · saturation) for the server, database and queue · note the start and end time of the run so you can match the graphs · common bottlenecks: database connection pool · queries without an index · connections not returned (example in `incidents-and-monitoring` → `references/postmortem-template.md` section 5)
@@ -813,6 +848,11 @@ The k6 docs still mention the command `k6 x mcp`, which pulls the latest version
 
 Source: lessons from a 6-chapter web-clone course (Week 03 of Teaching_CWN2026), measured on 5 app versions · the numbers are results of that job, used as examples, not as criteria · content specific to the cloned website (flight data, container ports) is not carried over.
 
+## Contents
+
+- [1 · Existing system as the answer key](#1--use-the-existing-system-as-the-answer-key-differential-testing) · [2 · Page structure with `ariaSnapshot`](#2--compare-page-structure-with-the-accessibility-tree-ariasnapshot)
+- [3 · Mutation testing](#3--mutation-testing--examine-the-test-suite-with-deliberate-bugs) · [3b · Property-based test with an independent oracle](#3b--property-based-test-against-an-independent-oracle-no-existing-system-needed) · [4 · Reusable runner](#4--reusable-runner)
+
 ## 1 · Use the existing system as the answer key (differential testing)
 
 Run the same scenario on the existing system and on our app, then compare the results field by field, instead of writing expected values by hand.
@@ -875,6 +915,30 @@ Observations:
 - Different kinds of suites catch different groups of bugs (acceptance catches several data bugs that differential cannot newly catch, while differential tells the wrong row and field) · use them together.
 - 80% and 40% are lower bounds; they do not mean that a bug with no newly failing test certainly slipped through.
 - The real round has not yet re-run mutation against the version where differential is green, and had only 10 bugs.
+
+## 3b · Property-based test against an independent oracle (no existing system needed)
+
+When rules stack (peak × membership × coupon × rounding), hand-picked examples cannot cover them. Let a library generate thousands of inputs and compare each result with an oracle.
+
+- Write the oracle from the written rules, before you read the code under test, in a separate file. Reason: if you copy the same logic, the same bug sits in both and every case passes.
+- Make the oracle plain and slow (explicit steps, no shared helper from the code under test). Do not import the function you are testing into the oracle.
+- Never copy expected values from the screen of the app. A wrong screen would then pass forever.
+- On failure the library shrinks the input to a small case. Keep that case as a fixed regression test.
+
+```javascript
+// ran 2026-12-13 with fast-check 4.11.0: 1,000 cases passed against a sample oracle
+import fc from 'fast-check';
+import { price } from '../src/pricing.js';        // code under test
+import { oraclePrice } from './oracle/price.js';  // written from the rules, shares nothing with pricing.js
+
+fc.assert(
+  fc.property(fc.integer({ min: 1, max: 24 }), fc.boolean(), fc.integer({ min: 0, max: 50 }),
+    (hours, isMember, couponPct) => price({ hours, isMember, couponPct }) === oraclePrice(hours, isMember, couponPct)),
+  { numRuns: 1000 },
+);
+```
+
+Example value: at least 1,000 generated cases per rule. Source: `CWN2026 course 00_week01/06_homework/01_coworking-testplan/README.md` step 3, viewed 2026-12-13.
 
 ## 4 · Reusable runner
 

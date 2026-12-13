@@ -417,6 +417,8 @@ Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
 | Files or a static site on Backblaze B2 | [`references/backblaze-b2.md`](references/backblaze-b2.md) · [`references/deploy.md`](references/deploy.md) · [`references/costs.md`](references/costs.md) · [`references/versions-lifecycle.md`](references/versions-lifecycle.md) |
 | Files or a static site on Cloudflare R2 | [`references/cloudflare-r2.md`](references/cloudflare-r2.md) |
 | Presigned uploads and S3-style storage | [`references/s3-and-presign.md`](references/s3-and-presign.md) |
+| Renting a GPU machine by the hour (Vast.ai style) | [`references/rented-gpu.md`](references/rented-gpu.md) |
+| NGINX spreading load across model servers, with failover | [`references/nginx-lb-failover.md`](references/nginx-lb-failover.md) |
 
 ## Steps every part shares
 
@@ -1988,6 +1990,53 @@ kubectl rollout undo deployment/api --to-revision=3    # กลับรุ่�
 - For a release installed with Helm, roll back with `helm rollback`, not `kubectl rollout undo`, because Helm will not know the state changed
 
 
+## reference: nginx-lb-failover.md
+
+# NGINX load balancing and failover across model servers
+
+Use when 2 or more model processes or GPUs sit behind one entry point · renting the machine → [`rented-gpu.md`](rented-gpu.md) · docs checked 2026-12-13 at nginx.org/en/docs (`ngx_http_upstream_module`, `ngx_http_proxy_module`, `ngx_http_log_module`, `ngx_http_core_module`)
+
+## Principles
+
+1. **`least_conn` when servers differ in speed or request time varies.** It sends a request to the server with the fewest active connections (weights counted; ties go round-robin). Round robin ignores load, so a slow GPU piles up work. The course measured least_conn at least as good as round robin in every run.
+2. **Passive failover, with a short fail window.** `max_fails=N` failed attempts within `fail_timeout` mark a server unavailable for `fail_timeout`. Defaults are 1 and 10s. Why it matters: one failed request removes a healthy server for 10s, so p95 latency swings. Set both on purpose and report the values used. `max_fails=0` turns the accounting off, so a dead server is never skipped.
+3. **Retry only what is safe to repeat.** `proxy_next_upstream` default is `error timeout`. Adding `non_idempotent` lets POST, LOCK and PATCH go to the next server after they were sent upstream. Use it only when a repeat gives the same result (for example, scoring an image). For a request with side effects, leave it out, or you get duplicates.
+4. **A retry cannot save a response already started.** Once bytes went to the client, the request cannot move. For streaming, turn buffering off (`proxy_buffering off`) and count a broken stream as an error in your tests.
+5. **Bind model servers to `127.0.0.1`.** Only NGINX listens on the public port, and it checks an API key before proxying.
+6. **Make every request traceable.** Log `$request_id` and `$upstream_addr` in `log_format`, and send both back as headers (`add_header ... always`). With several attempts, `$upstream_addr` holds all addresses, comma-separated. One unbroken log file lets you prove which server answered and when a server dropped.
+7. **Group by GPU.** Pin each process to its GPU (`CUDA_VISIBLE_DEVICES`) and give each GPU its own port range, so a GPU failure means one group fails together.
+8. **Prove failover, do not assume it.** Under steady load, stop one group, then count errors in fixed time windows (before, during the detect window, after). Pass only when the after-window has zero errors, and keep the log lines showing the connect failure.
+
+## Minimal shape
+
+```nginx
+upstream models {
+    least_conn;
+    server 127.0.0.1:<port-a> max_fails=<n> fail_timeout=<t>;
+    server 127.0.0.1:<port-b> max_fails=<n> fail_timeout=<t>;
+}
+log_format lb '$request_id|$msec|$upstream_addr|$upstream_response_time|$request_time|$status';
+# in location: proxy_pass http://models; proxy_next_upstream error timeout;
+# add non_idempotent only for repeat-safe requests
+```
+
+## Example values
+
+From the course. Tune and report your own.
+
+- `max_fails=1 fail_timeout=10s` (the nginx default) made p95 swing; the lab flagged it.
+- 4 model processes per GPU, 2 GPUs; micro-batch up to 32 items, wait up to 5 ms.
+- Failover test: users at half of measured capacity, 90 s run, stop one GPU group at second 30, pass when errors in [40, 90) are 0.
+- Retry plus health check took error from 34.2% to 0 in the lab (repeat-safe requests only).
+- Sources: `CWN2026 course 03_week03/02_VastAi_Application/lab6_microbatch_lb/README.md, viewed 2026-12-13` · `CWN2026 course 05_Final_Homework/README.md, viewed 2026-12-13`.
+
+## Check before done
+
+1. Run `nginx -t` and a real request through the proxy; see `$upstream_addr` in the log.
+2. The failover test was run and the window counts are saved.
+3. Settings used (`max_fails`, `fail_timeout`, retry list) are written in the report.
+
+
 ## reference: playwright-mcp.md
 
 # Playwright MCP in the lab · docker-sandbox
@@ -2092,6 +2141,60 @@ Also: check the API key with `[ -n "$RENDER_API_KEY" ] && echo OK || echo MISSIN
 ## References
 - [`details.md`](details.md) — open for the route table, related skills, full render.yaml value table, later deploys, failure symptoms, rollback details, and a worked example.
 - [`sources.md`](render-deploy/sources.md) — Render docs links and what was not yet opened.
+
+
+## reference: rented-gpu.md
+
+# Rent a GPU machine by the hour, safely
+
+Use for a pay-per-hour GPU marketplace such as Vast.ai · for a managed cluster node pool see [`gpu-node-pool.md`](gpu-node-pool.md) · money rules shared with [`kubernetes-helm.md`](kubernetes-helm.md) section "Money and things outside the machine" · GPU = Graphics Processing Unit
+
+## Money gate (all 4 before any rental)
+
+1. **The user sets the money ceiling** (total and per hour). You cannot raise it. At the ceiling, stop and ask. No ceiling → rent nothing `(รอยืนยัน · ผู้ใช้: ceiling in money and hours)`.
+2. **Never destroy or stop a machine the user did not ask you to touch.** List first, act only on machines your own label marks.
+3. **After a destroy, run the list command again** and confirm the machine is gone. Then sum the real cost from the billing page and report it.
+4. **Stop is not destroy.** A stopped machine keeps its disk and still bills for storage. Say so each time. Docs: stop halts compute billing, disk charges continue (checked 2026-12-13, docs.vast.ai/cli/commands).
+
+## Safe rental steps
+
+1. **Read the price from the official console, today.** Open the provider's search page. Never copy a price from this file or from memory.
+2. **Label at creation.** Put a unique label on the machine in the same create command. Why: a machine with no label cannot be told apart from the user's own, so it can never be cleaned up safely. Build the label from owner, task and a random suffix.
+3. **Poll with a timeout.** Check the status on a fixed interval and give up after a set time. Why: statuses such as `exited`, `unknown` and `offline` never reach `running`, and the loop would run forever while the disk bills. On give-up, destroy and try another offer.
+4. **Set a deadline at the start.** Write the latest end time next to the label. Any machine past it is destroyed (your own label only), not extended.
+5. **Fetch results before destroy, with a hash.** Compute `sha256` on the remote machine, copy the files back, compute it again locally, and compare. Destroy only when every hash matches. Why: destroy is irreversible.
+6. **Keep secrets off the machine image and out of logs.** Use a key limited to this job. Report environment checks as OK or MISSING, never print values.
+7. **Open only one port to the internet** (the load balancer, see [`nginx-lb-failover.md`](nginx-lb-failover.md)). Keep model ports on `127.0.0.1`.
+8. **The address changes on every rental.** Read it from config (`.env`), never hard-code it. The rented machine cannot call back to your machine, so your side must start every call.
+
+## Commands (checked against docs.vast.ai 2026-12-13)
+
+| Job | Command | Status |
+|---|---|---|
+| Check login and balance | `vastai show user` | checked |
+| Create | `vastai create instance <offer-id> --image <img> --disk <GB> --ssh --direct` | checked |
+| Poll one machine | `vastai show instance <id>` (field `status`: `loading` then `running`) | checked |
+| Stop | `vastai stop instance <id>` | checked |
+| Destroy | `vastai destroy instance <id>` | checked · the `-y` flag (skip prompt) `(ยังไม่ได้ตรวจ)` |
+| Label at create (`--label`) · list (`show instances`) · `--raw` JSON | | `(ยังไม่ได้ตรวจ)` on docs.vast.ai · run `vastai <command> --help` first |
+
+Official pages: https://docs.vast.ai (CLI) · https://console.vast.ai (search, billing).
+
+## Example values
+
+From the course. The numbers are examples, not defaults.
+
+- Label shape `hw-<id><a|b>-<nonce6>`, with a 6-character random nonce; the machine was destroyed at the end of the serving phase; billing page saved after destroy.
+- One node with 2 GPUs of the same model, 24 GB or more each; training capped at 60 minutes.
+- Source: `CWN2026 course 05_Final_Homework/README.md, viewed 2026-12-13`.
+- Source for the poll warning and status list: `CWN2026 course 00_resource/skills/vastai/SKILL.md, viewed 2026-12-13`.
+
+## Check before done
+
+1. A ceiling from the user is on record.
+2. Every machine you made carries your label and a deadline.
+3. Hashes matched before each destroy.
+4. The list command shows no machine of yours left, and the real cost is in the report.
 
 
 ## reference: s3-and-presign.md

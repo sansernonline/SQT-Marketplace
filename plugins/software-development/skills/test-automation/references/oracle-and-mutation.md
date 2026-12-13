@@ -2,6 +2,11 @@
 
 Source: lessons from a 6-chapter web-clone course (Week 03 of Teaching_CWN2026), measured on 5 app versions · the numbers are results of that job, used as examples, not as criteria · content specific to the cloned website (flight data, container ports) is not carried over.
 
+## Contents
+
+- [1 · Existing system as the answer key](#1--use-the-existing-system-as-the-answer-key-differential-testing) · [2 · Page structure with `ariaSnapshot`](#2--compare-page-structure-with-the-accessibility-tree-ariasnapshot)
+- [3 · Mutation testing](#3--mutation-testing--examine-the-test-suite-with-deliberate-bugs) · [3b · Property-based test with an independent oracle](#3b--property-based-test-against-an-independent-oracle-no-existing-system-needed) · [4 · Reusable runner](#4--reusable-runner)
+
 ## 1 · Use the existing system as the answer key (differential testing)
 
 Run the same scenario on the existing system and on our app, then compare the results field by field, instead of writing expected values by hand.
@@ -64,6 +69,30 @@ Observations:
 - Different kinds of suites catch different groups of bugs (acceptance catches several data bugs that differential cannot newly catch, while differential tells the wrong row and field) · use them together.
 - 80% and 40% are lower bounds; they do not mean that a bug with no newly failing test certainly slipped through.
 - The real round has not yet re-run mutation against the version where differential is green, and had only 10 bugs.
+
+## 3b · Property-based test against an independent oracle (no existing system needed)
+
+When rules stack (peak × membership × coupon × rounding), hand-picked examples cannot cover them. Let a library generate thousands of inputs and compare each result with an oracle.
+
+- Write the oracle from the written rules, before you read the code under test, in a separate file. Reason: if you copy the same logic, the same bug sits in both and every case passes.
+- Make the oracle plain and slow (explicit steps, no shared helper from the code under test). Do not import the function you are testing into the oracle.
+- Never copy expected values from the screen of the app. A wrong screen would then pass forever.
+- On failure the library shrinks the input to a small case. Keep that case as a fixed regression test.
+
+```javascript
+// ran 2026-12-13 with fast-check 4.11.0: 1,000 cases passed against a sample oracle
+import fc from 'fast-check';
+import { price } from '../src/pricing.js';        // code under test
+import { oraclePrice } from './oracle/price.js';  // written from the rules, shares nothing with pricing.js
+
+fc.assert(
+  fc.property(fc.integer({ min: 1, max: 24 }), fc.boolean(), fc.integer({ min: 0, max: 50 }),
+    (hours, isMember, couponPct) => price({ hours, isMember, couponPct }) === oraclePrice(hours, isMember, couponPct)),
+  { numRuns: 1000 },
+);
+```
+
+Example value: at least 1,000 generated cases per rule. Source: `CWN2026 course 00_week01/06_homework/01_coworking-testplan/README.md` step 3, viewed 2026-12-13.
 
 ## 4 · Reusable runner
 

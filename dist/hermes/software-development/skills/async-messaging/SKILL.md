@@ -12,6 +12,7 @@ description: Use for background jobs, queues, Kafka, RabbitMQ or notifications
 | Job (what the user says) | Open |
 |---|---|
 | "Do this after the request", scheduled jobs, retries, dead letters, a long job the user waits on | [`references/background-jobs.md`](references/background-jobs.md) |
+| Several workers on one outbox table (`SKIP LOCKED`), an urgent lane that must not starve normal jobs, a backlog ceiling with 429 | [`references/background-jobs.md`](references/background-jobs.md) §10–11 |
 | Choosing a workflow engine for agent jobs that wait for approval (Temporal, Step Functions) | [`references/durable-workflow.md`](references/durable-workflow.md) |
 | Services pass events through Kafka, topics, consumers, offsets | [`references/kafka-streaming.md`](references/kafka-streaming.md) |
 | Work goes through RabbitMQ queues, acks, confirms, dead-letter queues | [`references/rabbitmq-messaging.md`](references/rabbitmq-messaging.md) and [`references/mcp-rabbitmq.md`](references/mcp-rabbitmq.md) |

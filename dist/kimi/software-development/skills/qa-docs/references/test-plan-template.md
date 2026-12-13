@@ -118,6 +118,14 @@ Every BR in the traceability table at the end of the test-case file has at least
 | R-001 | Test env instability | Medium | High | Backup env ready |
 | R-002 | Late requirement changes | Medium | Medium | Buffer +20% |
 
+**Rank P1/P2/P3 before writing the cases, and let a judge who did not explore do it.** Risk = chance of breaking × damage if it breaks.
+- Why: an explorer tends to rate what they found as most important. A fresh agent that reads only the evidence has no stake in it.
+- The judge gets the findings files without the explorer's opinions. Every row needs a written reason.
+- The judge may change a rank you guessed earlier. Rank from the evidence, not from the name of the area.
+- Example meaning (from a shop site): P1 = cannot sell, wrong money, wrong rights or data · P2 = key feature wrong but still usable · P3 = display or rare cases. Source: CWN2026 course `00_week01/03_petshop-testplan-from-exploration/01_theory/README.md` (T10), viewed 2026-12-13.
+
+**One writer per sub-section.** Split section 3 cases by feature group and give each group to one writer. Why: two writers on one behavior produce duplicate cases, which breaks "one behavior = one owning TC" (see Plan Quality). Run the writers in parallel, then merge and send the result to the reviewer.
+
 ## 8. Plan Quality
 
 > Would this plan catch a broken system? At least 6 rows, covering money, bookings/transactions and state.
