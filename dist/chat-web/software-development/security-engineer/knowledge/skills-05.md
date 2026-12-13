@@ -2031,6 +2031,18 @@ From the course. Tune and report your own.
 - Retry plus health check took error from 34.2% to 0 in the lab (repeat-safe requests only).
 - Sources: `CWN2026 course 03_week03/02_VastAi_Application/lab6_microbatch_lb/README.md, viewed 2026-12-13` · `CWN2026 course 05_Final_Homework/README.md, viewed 2026-12-13`.
 
+## Adding capacity: order of steps
+
+1. **Micro-batch first.** It adds capacity with no new hardware. Cost: a single user waits a few ms longer.
+2. **Add processes per GPU** until GPU utilization is high. Why: one process leaves the GPU idle between requests.
+3. **Add a GPU last**, only when the current ones are full. Why: it costs the most for the same gain.
+4. Measure capacity as the most concurrent users that still pass your latency and error limits, one step at a time.
+
+Example values (one run on one machine, near the latency limit results swing by tens of ms; treat the ratios as rough):
+
+- Capacity 29 → 52 users with micro-batching (GPU 22% → 31% busy), → 90 with 4 processes per GPU (82% busy), → 180 with a second GPU. Limits: p95 up to 500 ms, errors under 1%.
+- Source: `CWN2026 course 03_week03/02_VastAi_Application/lab6_microbatch_lb/README.md, viewed 2026-12-14`.
+
 ## Check before done
 
 1. Run `nginx -t` and a real request through the proxy; see `$upstream_addr` in the log.

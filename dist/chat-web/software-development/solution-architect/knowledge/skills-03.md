@@ -2403,6 +2403,14 @@ Follow **RFC 9457 (`application/problem+json`)**, which is a real standard, so y
 | 429 | Called too often — must have `Retry-After` |
 | 500 | Our side broke — **never send internal details out**, send `requestId` instead |
 
+### Endpoint that takes a batch
+
+- **Check every item before saving any.** If one item is wrong, reject the whole batch with 422 (this file's validation status; the course rule only says reject the whole batch) and save nothing. Reason: a half-saved batch leaves the caller unsure what is stored.
+- **Save in one transaction.** Reason: a failure midway then rolls back instead of leaving part of the batch.
+- **Say which item failed and why.** Use the `errors` array with the index in `field`, for example `items[2].text` with `code: "max_length"`. Report all bad items in one response. Reason: the caller fixes the batch in one pass.
+- **Check size limits first.** An empty batch or one over the maximum count is rejected before the items. Reason: it is cheaper and the answer is the same for every item.
+- For a file import with the same rule, see `data-import-export` (the "All or nothing" mode). Example: CWN2026 course `05_Final_Homework/README.md` rules G1 and G2 and the `submit-error` note, viewed 2026-12-14.
+
 > **A 500 must say only "an error occurred, please report this requestId".** The real details stay in the log.
 > Sending a stack trace out is like handing the system's blueprint to someone looking for a way in.
 
