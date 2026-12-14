@@ -851,13 +851,15 @@ export function handbackGate(text) {
 const NEXT_OK = /นอกงาน|เสียเงิน|ย้อนไม่ได้|รอคุณ|out of scope|costs? money|irreversible|waits on you/i;
 // หัวข้อที่ชื่อต่างไปก็นับ: "ผมทำต่อได้เอง" (2026-12-06) · "ข้อที่ agent ทำต่อได้เอง" (2026-12-14) หลุดด่านรุ่นแรกที่จับแค่บรรทัดขึ้นต้นว่า ทำต่อได้
 // หัวข้อ = บรรทัดสั้นที่ไม่ใช่ข้อในรายการ (ตัด > # * : ออกแล้วไม่เกิน 60 ตัว) · ประโยคยาวที่บังเอิญมีคำนี้ไม่นับ
-const NEXT_HEAD = /ทำต่อได้|ทำต่อเองได้|(agent|ผม|ฉัน)\s*ทำเองได้|next options|\b(I|the agent) can (do|continue|pick up)\b/i;
+// หัวข้อที่บอกว่าทำแล้ว ("ผมทำเองได้แล้ว" · "ทำเสร็จแล้ว" · done) เป็นรายงานงานเสร็จ ไม่ใช่งานค้าง (ผู้ตรวจ PR #311)
+const NEXT_HEAD = /ทำต่อได้|ทำต่อเองได้|next options|\b(I|the agent) can (continue|pick up)\b|\b(I|the agent) can do (next|myself|on my own)\b/i;
+const DONE_HEAD = /เสร็จ|แล้ว|\b(done|finished|completed)\b/i;
 const LIST_ITEM = /^[ \t>]*([-*]|\d+[.)])\s+\S/;
 export function nextOptionsGate(text) {
   const lines = String(text ?? "").split("\n");
   for (let i = 0; i < lines.length; i++) {
     const head = lines[i].replace(/^[ \t>#]+|[*:\s]+$/g, "").replace(/^\*+/, "").trim();
-    if (!head || head.length > 60 || LIST_ITEM.test(lines[i]) || !NEXT_HEAD.test(head)) continue;
+    if (!head || head.length > 60 || LIST_ITEM.test(lines[i]) || !NEXT_HEAD.test(head) || DONE_HEAD.test(head)) continue;
     let j = i + 1;
     if (j < lines.length && !lines[j].trim()) j++;   // บรรทัดว่างหลังหัวข้อได้ 1 บรรทัด · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
     const items = [];
@@ -2820,6 +2822,7 @@ function selfTest() {
       && /1 item\(s\)/.test(nextOptionsGate("Done\n\n## Work I can do next\n- Rerun the flaky cases") ?? "")
       && nextOptionsGate("เสร็จ\n\nตอนนี้เครื่องว่างแล้ว ระบบกลับมาทำงานได้ตามปกติ และงานที่ค้างไว้ก็ทำต่อได้ตามแผนเดิมทุกข้อแล้ว\n- แก้ไฟล์ a.md\n- แก้ไฟล์ b.md") === null
       && nextOptionsGate("เสร็จ\n\n**ต้องให้คุณทำ**\n- ทำต่อได้เลยหลังล็อกอิน บัญชีของคุณ") === null
+      && ["สิ่งที่ agent ทำเองได้ ทำเสร็จแล้ว:", "ผมทำเองได้แล้ว", "What I can do", "งานที่ทำต่อได้แล้ว", "Work I can continue — done"].every((h) => nextOptionsGate(`เสร็จ\n\n${h}\n- แก้ a.md\n- แก้ b.md`) === null)
       && /1 item\(s\)/.test(nextOptionsGate("Done\n\nNext options:\n1. Rerun the flaky cases\n2. Port the skill to Codex (out of scope)") ?? "")
       && nextOptionsGate("เสร็จ\n\nทำต่อได้:\n1. รัน eval ทั้ง 6 plugin ใหม่ (เสียเงิน: ราว $40 เกินงบ $15)\n2. ย้าย skill ไป plugin ใหม่ (นอกงาน)\nพิมพ์เลข") === null
       && nextOptionsGate("เสร็จ ไม่มีอะไรค้าง") === null;
