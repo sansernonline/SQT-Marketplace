@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-const { render, keepLiveWindows, liveTotals, pickTotal, rememberTotals, TOTALS_KEEP_MS, snapshot, runningWorkers, writeLog, teamDirFor, localDay, LOG_FILE } = await import("./statusline.mjs");
+const { render, keepLiveWindows, liveTotals, pickTotal, rememberTotals, TOTALS_KEEP_MS, snapshot, runningWorkers, writeLog, teamDirFor, runDirsFor, localDay, LOG_FILE } = await import("./statusline.mjs");
 
 const now = Date.parse("2026-11-28T16:50:00Z");             // 23:50 เวลาไทย
 const sec = (iso) => Date.parse(iso) / 1000;
@@ -241,4 +241,58 @@ test("keepLiveWindows: reset ว่างหรือพังไม่เก็
   assert.equal(keepLiveWindows(q, { five_hour: { used: 10, reset: "พัง" } }, now).five_hour, null);
   const kept = keepLiveWindows(q, { week: { used: 40, reset: "2026-11-30T00:00:00.000Z" } }, now);
   assert.match(plain(render({ rate_limits: {} }, { now, quota: kept })), /^week 40% \(reset Mon\. 07:00\)$/);
+});
+
+// ข้อความแจ้งจบที่มาระหว่างรอบไม่มี event result ใน runs.jsonl · แถบล่างต้องเช็กกับ transcript (พบ 2026-12-14: กด x ใน /tasks แล้วยังขึ้น background)
+const { noticeIds, finishedIds, cacheFileFor } = await import("./lib/task-notices.mjs");
+const notice = (task, tool, status, summary) => JSON.stringify({ type: "queue-operation", operation: "enqueue",
+  content: `<task-notification>\n<task-id>${task}</task-id>\n${tool ? `<tool-use-id>${tool}</tool-use-id>\n` : ""}<status>${status}</status>\n<summary>${summary}</summary>\n</task-notification>` });
+
+test("noticeIds: เก็บ task-id และ tool-use-id เฉพาะในข้อความแจ้งจบ", () => {
+  const line = notice("b9j2zkwu5", "toolu_01Wry", "killed", 'Task "Serve mockup" was stopped by the user');
+  assert.deepEqual(noticeIds(line), ["b9j2zkwu5", "toolu_01Wry"]);
+  assert.deepEqual(noticeIds('{"text":"<tool-use-id>toolu_x</tool-use-id> นอกข้อความแจ้ง"}'), []);
+});
+
+test("งานที่ถูกหยุดหรือจบระหว่างรอบหายจากแถบล่าง · agent id เต็มตรงกับ spawned_id 8 ตัว", () => {
+  const runs = [run("a"), run("b", { spawned_id: "a1b2c3d4" }), run("c")];
+  const w = runningWorkers(runs, "0a0d4022", now, new Set(["a", "a1b2c3d4e5f60718"]));
+  assert.deepEqual(w.map((x) => x.name), ["งาน c"]);
+});
+
+test("finishedIds อ่านต่อจากที่เดิม · ไฟล์สั้นลงเริ่มนับใหม่ · ไม่มีไฟล์ได้ Set ว่าง", () => {
+  const dir = mkdtempSync(join(tmpdir(), "su-notice-"));
+  try {
+    const tr = join(dir, "t.jsonl"), cache = join(dir, "cache.json");
+    assert.equal(finishedIds(join(dir, "none.jsonl"), cache).size, 0);
+    writeFileSync(tr, notice("b1", "toolu_1", "completed", "done") + "\n" + '{"type":"assistant"}\n');
+    assert.deepEqual([...finishedIds(tr, cache)], ["b1", "toolu_1"]);
+    writeFileSync(tr, readFileSync(tr, "utf8") + notice("b2", "toolu_2", "killed", "was stopped by the user") + "\n" + '{"partial":');
+    assert.deepEqual([...finishedIds(tr, cache)].sort(), ["b1", "b2", "toolu_1", "toolu_2"]);
+    const saved = JSON.parse(readFileSync(cache, "utf8"));
+    assert.equal(saved.offset, readFileSync(tr).length - '{"partial":'.length);   // บรรทัดที่ยังเขียนไม่จบ ยังไม่อ่าน
+    writeFileSync(tr, notice("b3", null, "failed", "x") + "\n");
+    assert.deepEqual([...finishedIds(tr, cache)], ["b3"]);
+    assert.match(cacheFileFor(tr, dir), /task-notices-[0-9a-f]{8}\.json$/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("runDirsFor: หาโฟลเดอร์ทีมจากโฟลเดอร์ลูกขึ้นไป เหมือน hook · โฟลเดอร์แม่ที่ไม่มีทีมใช้ของกลาง · ไม่ซ้ำ", () => {
+  const home = mkdtempSync(join(tmpdir(), "sl-runs-")), parent = join(home, "work"), proj = join(parent, "proj");
+  try {
+    mkdirSync(join(proj, ".claude", "superuser"), { recursive: true });
+    mkdirSync(join(proj, "src", "x"), { recursive: true });
+    const team = join(proj, ".claude", "superuser"), central = join(home, ".claude", "superuser");
+    assert.deepEqual(runDirsFor([parent, join(proj, "src", "x")], home), [central, team]);
+    assert.deepEqual(runDirsFor([proj, proj, null], home), [team]);
+    mkdirSync(join(parent, ".claude", "projects"), { recursive: true });   // home จำลองของ eval ไม่นับเป็นทีม
+    mkdirSync(join(parent, ".claude", "superuser"), { recursive: true });
+    assert.deepEqual(runDirsFor([parent], home), [central]);
+  } finally { rmSync(home, { recursive: true, force: true }); }
+});
+
+test("คำสั่ง shell ที่ agent สั่ง TaskStop เอง (event result มี task_id) หายจากแถบล่าง", () => {
+  const sh = { ts: "2026-11-28T23:30:00+07:00", session: "0a0d4022", event: "shell", tool_use_id: "toolu_9", task_id: "bt44", description: "build", async: true };
+  assert.equal(runningWorkers([sh], "0a0d4022", now).length, 1);
+  assert.equal(runningWorkers([sh, { event: "result", task_id: "bt44", stopped: true }], "0a0d4022", now).length, 0);
 });

@@ -14,6 +14,7 @@ import { readJson, moduleOn, modOn, sessionOnce, sessionSeen, setFlags, takeFlag
 import { foldClaimLine, foldVerify, claimGate } from "./lib/claims.mjs";
 import { packageGate, installNames, ownRegistry } from "./lib/packages.mjs";
 import { trimContext } from "./lib/context-trim.mjs";
+import { finishedIds } from "./lib/task-notices.mjs";
 import { isBashGuard, preRules, promptRules, postRules, stopRules, foldTestState, moduleOf, kindsOf } from "./lib/rules.mjs";
 import { scoredRoutes, fixHomonyms, homonymWarn, installedSkills, suggestSkill, toolRoute, markSkillOpened, replayRoutes, cacheDiff, qualify } from "./lib/router.mjs";
 import { parseLoopRequest, loopCancelRequested, loopStart, loopCancel, loopStartNotice, loopStopGate } from "./lib/loop.mjs";
@@ -381,7 +382,13 @@ export function runEvents(input, entry, rules) {
     // คำสั่ง shell ที่รันเบื้องหลัง (สั่ง run_in_background หรือ Claude Code ย้ายไปเบื้องหลังเองเมื่อเกินเวลา) → แถบล่างแสดงว่ายังรันอยู่
     // ใช้ event "shell" แยกจาก "run" เพื่อไม่ปนสถิติลูกทีม · จบเมื่อ <task-notification> ที่ tool-use-id ตรงกัน (event result)
     if (input.tool_name === "Bash" && (ti.run_in_background === true || input.tool_response?.backgroundTaskId)) {
-      out.push({ ...base, event: "shell", tool_use_id: input.tool_use_id ?? null, description: redact(ti.description || String(ti.command ?? ""), 80), async: true });
+      out.push({ ...base, event: "shell", tool_use_id: input.tool_use_id ?? null, task_id: input.tool_response?.backgroundTaskId ?? null,
+        description: redact(ti.description || String(ti.command ?? ""), 80), async: true });
+    }
+    // agent สั่งหยุดงานเบื้องหลังเอง (TaskStop · KillShell รุ่นก่อน): Claude Code ไม่ส่งข้อความแจ้งจบ จึงจด result เอง
+    // (ตรวจ 2026-12-14 · ผู้ใช้กด x ใน /tasks ยังได้ข้อความแจ้ง "was stopped by the user" ตามปกติ)
+    if (/^(TaskStop|KillShell|KillBash)$/.test(input.tool_name ?? "") && (ti.task_id || ti.shell_id)) {
+      out.push({ ...base, event: "result", task_id: String(ti.task_id || ti.shell_id), stopped: true });
     }
     const expect = newExpect(input.tool_name, ti, String(entry.ts ?? "").slice(0, 10));
     if (expect) out.push({ ...base, event: "expect", ...expect });
@@ -1604,8 +1611,10 @@ export function accountLeft({ home = homedir(), env = process.env, now = new Dat
 // เดิมด่านเทียบกับยอดเต็มทุกครั้ง ส่ง 2 ตัวติดกันจึงผ่านทั้งคู่ (ชุด 3 2026-11-20: 300k 2 ตัว ตอนเหลือ 260k) · หักเต็มขนาดแม้ลูกทีมใช้ไปบ้างแล้ว = ประเมินแบบระวังไว้ก่อน
 export const RUNNING_WINDOW_H = 6;
 // account = นับเฉพาะลูกทีมของบัญชีนี้ (บัญชีอื่นที่ใช้โฟลเดอร์ทีมเดียวกันกินโควตาของตัวเอง) · บรรทัดเก่าที่ไม่มี account นับรวม
-export function runningTokens(runs, now = new Date(), account = null) {
+// finished = id ที่ transcript มีข้อความแจ้งจบ ล้ม หรือถูกหยุดแล้ว (lib/task-notices.mjs) · ข้อความแจ้งที่มาระหว่างรอบไม่มี event result
+export function runningTokens(runs, now = new Date(), account = null, finished = new Set()) {
   const back = new Set(runs.filter((r) => r.event === "result").flatMap((r) => [r.tool_use_id, r.spawned_id]).filter(Boolean));
+  for (const id of finished) back.add(id).add(String(id).slice(0, 8));
   return runs.filter((r) => r.event === "run" && r.async && r.estimate_tokens > 0 && (now - Date.parse(r.ts)) / 3600000 <= RUNNING_WINDOW_H
     && (!account || !r.account || r.account === account)
     && !back.has(r.tool_use_id) && !back.has(r.spawned_id)).reduce((s, r) => s + r.estimate_tokens, 0);
@@ -1645,7 +1654,7 @@ function agentGate(input, teamDir) {
   const dir = teamDir ?? join(configDirOf(), "superuser");
   let runningK = 0;
   const left = accountLeft();
-  try { runningK = runningTokens(recentRuns(dir), new Date(), left?.name) / 1000; } catch { /* runs.jsonl พัง = ไม่หัก */ }
+  try { runningK = runningTokens(recentRuns(dir), new Date(), left?.name, finishedIds(input.transcript_path)) / 1000; } catch { /* runs.jsonl พัง = ไม่หัก */ }
   return dispatchGate(input.tool_input ?? {}) || quotaGate(input.tool_input ?? {}, left, runningK);
 }
 
@@ -2988,7 +2997,14 @@ ${rows}
       const moved = runEvents({ tool_name: "Bash", tool_use_id: "toolu_2", tool_input: { command: "npm run build" }, tool_response: { backgroundTaskId: "b1" } }, e, null);
       const plain = runEvents({ tool_name: "Bash", tool_use_id: "toolu_3", tool_input: { command: "ls" }, tool_response: {} }, e, null);
       return bg.length === 1 && bg[0].event === "shell" && bg[0].tool_use_id === "toolu_1" && bg[0].description === "วัดฐาน v0"
-        && moved[0]?.event === "shell" && moved[0].description === "npm run build" && plain.length === 0;
+        && moved[0]?.event === "shell" && moved[0].description === "npm run build" && moved[0].task_id === "b1" && plain.length === 0;
+    }],
+    ["runs: agent สั่ง TaskStop เอง (Claude Code ไม่ส่งข้อความแจ้งจบ) จด result ด้วย task_id · ไม่มี id ไม่จด", [], true, () => {
+      const e = { ts: "t", session: "s", event: "PostToolUse" };
+      const stop = runEvents({ tool_name: "TaskStop", tool_input: { task_id: "b1" }, tool_response: {} }, e, null);
+      const old = runEvents({ tool_name: "KillShell", tool_input: { shell_id: "b2" }, tool_response: {} }, e, null);
+      const none = runEvents({ tool_name: "TaskStop", tool_input: {}, tool_response: {} }, e, null);
+      return stop.length === 1 && stop[0].event === "result" && stop[0].task_id === "b1" && old[0]?.task_id === "b2" && none.length === 0;
     }],
     ["runs: จับคู่ คาด: กับลูกทีมและรอบตรวจที่สั่งจริงหลังจากนั้น · run ก่อน expect แรกไม่นับ", [], true, () => {
       const r = (ts, event, step) => ({ ts: `2026-11-08T${ts}`, event, step, workers: 2, review_rounds: 1 });
@@ -3030,6 +3046,8 @@ ${rows}
       ];
       const running = runningTokens(runs, now, ".claude") / 1000;
       if (runningTokens(runs, now) / 1000 !== 380) return false;
+      // ข้อความแจ้งจบหรือถูกหยุดที่มาระหว่างรอบ (ไม่มี event result) ก็ไม่หัก
+      if (runningTokens(runs, now, null, new Set(["t1", "t5"])) / 1000 !== 0) return false;
       const left = { name: ".claude", left_k: 620, reset_in_hours: 4, week_reset_in_hours: 40, limited_by: "week", safety: 1.2 };
       const alone = quotaGate({ prompt: "ขนาด: 300k" }, left), busy = quotaGate({ prompt: "ขนาด: 300k" }, left, running);
       return running === 300 && alone === "" && busy.includes("still running") && busy.includes("weekly window") && busy.includes("40 h")
