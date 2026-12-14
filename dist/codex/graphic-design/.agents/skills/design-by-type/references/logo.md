@@ -35,6 +35,7 @@ The owner rejected agent-drawn SVG icons (2026-10-26) and called past logos "AI-
 10. Large wordmarks can be tracked tighter than text, but check descenders and dots (y, j) for collisions.
 11. Make two versions of the mark: a **rich** one with light, shadow and dimensional shape for the hero use (app icon, sheet, signage), and a **flat** one-colour version for 16–32 px and print. The owner rejected a flat mark as stiff on 2026-11-19 ("ขอปรับให้มีลูกเล่นมากกว่านี้หน่อย แสงเงา รูปร่าง"). Depth follows `design-gate/design-references` `references/depth-and-light.md`: one light source, at most 3 layers. Since 2026-11-27 every direction also gets a full-colour **flat design** version, shown beside the rich one, and the owner picks the style ("อยากให้มีการใช้ style flat design ด้วย"). Its rules are in [`flat-design.md`](flat-design.md).
 12. Avoid the generic AI marks: letter in a rounded square, gradient blob, swoosh, circuit, infinity (`design-gate/no-ai-look` section 2, Logos).
+13. A one-letter or short mark that looks plain may live inside a **geometric frame** (cube, octagon, circle, offset lines), but only when the frame is an object from the product's world and the letter is built into it with the same stroke unit; a shape that only holds the letter is rule 12 again. The owner liked this route on 2026-12-14. Frame kinds, construction and the small-size test: [`geometric-frame.md`](geometric-frame.md).
 
 ## Logo family (responsive levels)
 
@@ -69,4 +70,5 @@ Sources (viewed 2026-12-05): a responsive system usually has Full · Primary · 
 - [ ] Thai and Latin lockups
 - [ ] Logo family levels the profile needs (Primary · Stacked · Mark · Favicon), each simplified for its size, with clear space and minimum size
 - [ ] Mark means something from the product's world
+- [ ] A framed mark passes the remove-the-frame and remove-the-letter test and the 64 · 32 · 16 px test in `geometric-frame.md` section 6
 - [ ] Sheet shows a real use, not an empty frame

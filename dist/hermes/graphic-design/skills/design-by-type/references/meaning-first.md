@@ -46,6 +46,7 @@ When the owner asks for N directions in different styles, lock the style of each
 | Depth (rich) | gradient, soft shadow, grain (`polish.md`) | hero use, app icon | glossy icon sets, the OnNing wallet the owner gave 10 |
 | Flat design | full-colour flat, crisp planes (`flat-design.md`) | brand systems, print | flat brand identities |
 | Emblem or badge | a closed shape with name and mark inside | trades, local, trust | seals, patches |
+| Geometric frame | a letter built into a cube, octagon, circle or offset lines from the product's world, one stroke unit (`geometric-frame.md`) | a one-letter mark that looks plain; boxes, blocks, layers | isometric cube logos, monogram construction grids |
 
 ## 5 · Then search references and textures for each object + style pair
 
