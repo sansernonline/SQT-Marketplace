@@ -769,7 +769,7 @@ export function reviewGate(s) {
 }
 
 // ต้องให้คุณทำ ใส่เฉพาะที่ agent ทำเองไม่ได้ (autonomy.md) · ทุกข้อต้องบอกว่าลองแล้ว หรือเป็นของที่เจ้าของต้องทำเอง
-// (บทเรียน 2026-12-01: ส่ง install-global-rules.ps1 และ rebuild docker คืนผู้ใช้โดยไม่ลองก่อน) · ข้ามได้ด้วย `ข้ามลองก่อน: <เหตุผล>`
+// (บทเรียน 2026-12-01: ส่ง install-global-rules.ps1 และ rebuild docker คืนผู้ใช้โดยไม่ลองก่อน) · ข้ามได้ด้วย `ทำเองไม่ได้: <เหตุผล>` (คำเดิม `ข้ามลองก่อน:` ยังใช้ได้ · เจ้าของถาม 2026-12-14 ว่าคำเดิมแปลว่าอะไร โหวต 3 เสียงเลือกคำใหม่)
 // ไม่มีคำว่า password หรือ login: ทดสอบเปลี่ยนรหัสบนเครื่องทดสอบเป็นงานของ agent (ผู้ใช้สั่ง 2026-12-01) · ล็อกอินบัญชีของเจ้าของจริงให้เขียน ลองแล้ว:
 // restart นับเฉพาะ Claude Code (restart container เป็นงานของ agent · ผู้ตรวจ PR #185)
 // key นับเฉพาะเมื่อเจ้าของต้องหา key มาให้ ไม่ใช่ทุกบรรทัดที่มีคำว่า key (บทเรียน 2026-12-01: "restart gateway ให้อ่าน key ใหม่" หลุดด่าน)
@@ -788,7 +788,7 @@ const ownerItem = (l) => TRIED.test(l) || CC_UI.test(l) || (LOOK.test(l) && CC_S
 const WEAK_SKIP = /หน้าต่างใหม่|เปิด\s*(หน้าต่าง|terminal|powershell)\s*ใหม่|terminal ใหม่|new (terminal |powershell |shell )?window|(?<!non-)interactive|ตอบอนุมัติ|กดอนุมัติ|ตอบ.{0,10}หน้าจอ|approv\w* (the |a )?prompt|ตัวแปร.{0,20}(ใหม่|หน้าต่าง)|env(ironment)? var/i;
 // คำสั่งที่ถูกปฏิเสธเพราะห่อด้วย cd && หรือ | tail ไม่ตรงกฎ permissions.allow (บทเรียน 2026-12-02: install-global-rules.ps1 ถูกส่งคืนเจ้าของทั้งที่มีกฎอนุญาต) · ! รันใน Git Bash ซึ่งตัด \ ใน path ทิ้ง
 const HANDBACK_HOW = "how: a command the permission system refused → run it once more exactly as a permissions.allow rule in ~/.claude/settings.json or the project's docs spell it, from the working directory with no `cd … &&`, pipe or added flag, because a wrapped command never matches the rule · a `!` command for the owner runs in Git Bash, so write paths with / · env vars set for new windows → read them into the same command ([Environment]::GetEnvironmentVariable('X','User')) · a command that needs admin rights (UAC) → run it yourself through Start-Process -Verb RunAs with its output in a log you read, and tell the owner a Windows Yes/No window will appear: clicking Yes is their only part · a CLI that asks to approve → its flag from --help (--yes · --accept-hooks · --non-interactive) or pipe the answer in · \"chat one round\" → its one-shot mode (-p · -q) · \"look at the page\" → the API or a browser script with the QA account in .env.qa";
-// ข้อความหลังถูกด่าน Stop กลายเป็นข้อความสุดท้าย · `claude -p` · Cowork · eval เห็นแค่ข้อความนั้น ถ้าตอบแค่ "ข้ามลองก่อน: …" คำตอบจริงหายไป
+// ข้อความหลังถูกด่าน Stop กลายเป็นข้อความสุดท้าย · `claude -p` · Cowork · eval เห็นแค่ข้อความนั้น ถ้าตอบแค่ "ทำเองไม่ได้: …" คำตอบจริงหายไป
 // (eval D61 2026-12-05: 8 เคสของ superuser ตอบครบรอบแรก แต่ข้อความสุดท้ายเหลือแค่บรรทัดตอบด่าน)
 export const FINAL_AGAIN = "your next message is the one the user reads last: write the whole final answer again with the fix in it, not only a reply to this gate";
 // ขอให้เจ้าของพิมพ์คำส่งสัญญาณ ("พิมพ์ว่าพร้อม" · "บอกผมว่าใส่ token แล้ว") = งานหยุดรอข้อความ ทั้งที่ agent เฝ้าเงื่อนไขเองได้
@@ -838,24 +838,36 @@ export function handbackGate(text) {
   const m = (text ?? "").match(/\*\*(ต้องให้คุณทำ|What you need to do)\s*:?\s*\*\*:?[^\n]*\n\s*\n?([\s\S]*?)(?=\n\s*\n|\n\*\*|$)/i);
   if (!m) return null;
   if (m[2].split("\n").some((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && isGoWord(l))) return `Handback gate (SuperUser): ${GO_WORD_HOW}`;
-  const skip = (text.match(/(^|\n)\s*(ข้ามลองก่อน|Handback skipped)\s*:\s*(\S[^\n]*)/i) ?? [])[3];
+  const skip = (text.match(/(^|\n)\s*(ทำเองไม่ได้|ข้ามลองก่อน|Handback skipped)\s*:\s*(\S[^\n]*)/i) ?? [])[3];
   if (skip && !WEAK_SKIP.test(skip)) return null;
   const bad = m[2].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !ownerItem(l));
   if (!bad.length) return null;
   if (skip) return `Handback gate (SuperUser): the skip reason "${skip.slice(0, 80)}" is something the agent can do itself — run the items · ${HANDBACK_HOW}`;
-  return `Handback gate (SuperUser): ${bad.length} item(s) under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) do not say you tried first — run each one yourself, up to 5 tries by different methods (fix the error's cause · another command or tool · a smaller step first · search how others did it), never routing around a permission or safety refusal; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it (an auto mode classifier refusal → \`! node <workspace-setup>/scripts/setup.mjs --trust "<the kind of action and where>"\`, which the owner runs once for every later session; when the owner asked in this chat for that kind to run without asking, run it yourself and Claude Code shows it to the owner to approve once) · ${HANDBACK_HOW} · items only the owner can do (card · getting a key · sign · buy · restart Claude Code · Shift+Tab or /reload-plugins in Claude Code · a test with a real person) pass as they are · to skip, put the line \`ข้ามลองก่อน: <reason>\` (\`Handback skipped: <reason>\`) in the final answer`;
+  return `Handback gate (SuperUser): ${bad.length} item(s) under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one) do not say you tried first — run each one yourself, up to 5 tries by different methods (fix the error's cause · another command or tool · a smaller step first · search how others did it), never routing around a permission or safety refusal; if it worked, drop it from the list; if the permission system refused it, write \`ลองแล้ว: <what was refused>\` on that line (in an English reply: \`tried: …\`) with the 1-line way to allow it (an auto mode classifier refusal → \`! node <workspace-setup>/scripts/setup.mjs --trust "<the kind of action and where>"\`, which the owner runs once for every later session; when the owner asked in this chat for that kind to run without asking, run it yourself and Claude Code shows it to the owner to approve once) · ${HANDBACK_HOW} · items only the owner can do (card · getting a key · sign · buy · restart Claude Code · Shift+Tab or /reload-plugins in Claude Code · a test with a real person) pass as they are · to skip, put the line \`ทำเองไม่ได้: <reason>\` (\`Handback skipped: <reason>\`) in the final answer`;
 }
 
 // ทำต่อได้ ที่ agent ทำเองได้ = หยุดรอโดยไม่จำเป็น (เจ้าของ 2026-12-05: "หัวข้อทำต่อได้ ทำไมไม่ทำให้เลย หยุดรอทำไม")
 // ทุกข้อต้องมีป้ายบอกว่าทำไมทำเองไม่ได้ · อยู่ในโมดูล handback_check เพราะเป็นการส่งงานคืนเจ้าของเหมือนกัน
 const NEXT_OK = /นอกงาน|เสียเงิน|ย้อนไม่ได้|รอคุณ|out of scope|costs? money|irreversible|waits on you/i;
+// หัวข้อที่ชื่อต่างไปก็นับ: "ผมทำต่อได้เอง" (2026-12-06) · "ข้อที่ agent ทำต่อได้เอง" (2026-12-14) หลุดด่านรุ่นแรกที่จับแค่บรรทัดขึ้นต้นว่า ทำต่อได้
+// หัวข้อ = บรรทัดสั้นที่ไม่ใช่ข้อในรายการ (ตัด > # * : ออกแล้วไม่เกิน 60 ตัว) · ประโยคยาวที่บังเอิญมีคำนี้ไม่นับ
+const NEXT_HEAD = /ทำต่อได้|ทำต่อเองได้|(agent|ผม|ฉัน)\s*ทำเองได้|next options|\b(I|the agent) can (do|continue|pick up)\b/i;
+const LIST_ITEM = /^[ \t>]*([-*]|\d+[.)])\s+\S/;
 export function nextOptionsGate(text) {
-  const m = (text ?? "").match(/(^|\n)\s*(\*\*)?(ทำต่อได้|Next options)[ \t]*:?[ \t]*(\*\*)?:?[^\n]*\n\s*\n?([\s\S]*?)(?=\n\s*\n|\n\*\*|$)/i);
-  if (!m) return null;
-  const bad = m[5].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !NEXT_OK.test(l));
-  if (!bad.length) return null;
-  return `Next-options gate (SuperUser): ${bad.length} option(s) under (**ทำต่อได้** · **Next options**) are work you can do yourself, and the owner wants every task finished without stopping (2026-12-05) — do them now, the recommended one first, choosing between paths per superuser references/autonomy.md · keep an option only when it is new work beyond the request, spends money past the set budget, cannot be undone, or waits on an owner step, and mark why on its line: \`นอกงาน\` · \`เสียเงิน\` · \`ย้อนไม่ได้\` · \`รอคุณ\` (English reply: \`out of scope\` · \`costs money\` · \`irreversible\` · \`waits on you\`)`;
+  const lines = String(text ?? "").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const head = lines[i].replace(/^[ \t>#]+|[*:\s]+$/g, "").replace(/^\*+/, "").trim();
+    if (!head || head.length > 60 || LIST_ITEM.test(lines[i]) || !NEXT_HEAD.test(head)) continue;
+    let j = i + 1;
+    if (j < lines.length && !lines[j].trim()) j++;   // บรรทัดว่างหลังหัวข้อได้ 1 บรรทัด · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
+    const items = [];
+    for (; j < lines.length && lines[j].trim() && !/^\s*\*\*/.test(lines[j]); j++) if (LIST_ITEM.test(lines[j])) items.push(lines[j]);
+    const bad = items.filter((l) => !NEXT_OK.test(l));
+    if (bad.length) return nextOptionsHow(bad.length, head);
+  }
+  return null;
 }
+const nextOptionsHow = (n, head) => `Next-options gate (SuperUser): ${n} item(s) under "${head.slice(0, 60)}" are work you can do yourself, whatever the heading calls them (**ทำต่อได้** · **Next options** · ผมทำต่อได้เอง · work I can do next), and the owner wants every task finished without stopping (2026-12-05, again 2026-12-14) — do them now, the recommended one first, choosing between paths per superuser references/autonomy.md · keep an option only when it is new work beyond the request, spends money past the set budget, cannot be undone, or waits on an owner step, and mark why on its line: \`นอกงาน\` · \`เสียเงิน\` · \`ย้อนไม่ได้\` · \`รอคุณ\` (English reply: \`out of scope\` · \`costs money\` · \`irreversible\` · \`waits on you\`)`;
 
 // ── ด่านไม่ถามเจ้าของ (PreToolUse AskUserQuestion · โมดูล ask_gate ค่าเริ่มเปิด) ──
 // เจ้าของสั่ง 2026-12-01: "auto mode แบบจริงๆ ไม่ต้องมานั่งถามอะไรเลย ให้ตัดสินใจด้วยการ research + vote"
@@ -2784,7 +2796,10 @@ function selfTest() {
       && /can do itself/.test(handbackGate(`${hermes}\n\nข้ามลองก่อน: ต้องเปิดหน้าต่างใหม่ให้ตัวแปรเข้า`) ?? "")
       && /can do itself/.test(handbackGate(`${head}- run hermes and approve the hook\n\nHandback skipped: the CLI is interactive`) ?? "")
       && handbackGate(`${head}- กด Shift+Tab ใน session AnyMemory\n- พิมพ์ \`/reload-plugins\` ใน session นั้น\n- ใส่ API key ของ OpenAI ใน .env`) === null
-      && handbackGate(`${head}- กด Shift+Tab\n\nข้ามลองก่อน: ปุ่มในหน้าต่าง session อื่นต้องกดเอง`) === null;
+      && handbackGate(`${head}- กด Shift+Tab\n\nข้ามลองก่อน: ปุ่มในหน้าต่าง session อื่นต้องกดเอง`) === null
+      && handbackGate(`${head}- rebuild docker\n\nทำเองไม่ได้: เครื่องนี้ไม่มี docker`) === null
+      && /can do itself/.test(handbackGate(`${hermes}\n\nทำเองไม่ได้: ต้องเปิดหน้าต่างใหม่ให้ตัวแปรเข้า`) ?? "")
+      && /ทำเองไม่ได้: <reason>/.test(handbackGate(`${head}- rebuild docker`) ?? "");
   }]);
   gates.push(["handback: ขอให้เจ้าของพิมพ์คำส่งสัญญาณ (คำตอบจริง 2026-12-05) → เตือนแม้มีบรรทัดข้าม · ดูด้วยตาแล้วบอกว่าผิดตรงไหน → ผ่าน", [], true, () => {
     const head = "เสร็จ\n\n**ต้องให้คุณทำ**\n";
@@ -2797,8 +2812,15 @@ function selfTest() {
   }]);
   gates.push(["next options: ทำต่อได้ ที่ agent ทำเองได้ → เตือน · ทุกข้อมีป้าย นอกงาน/เสียเงิน/ย้อนไม่ได้/รอคุณ → ผ่าน · ไม่มีหัวข้อ → ผ่าน", [], true, () => {
     const real = "เสร็จ\n\n**ทำต่อได้**\n1. คัดแยกและแก้ตัวตรวจ 13 ตัว แล้วเปิด PR **(แนะนำ**)\n2. รันเคสที่แกว่งเพิ่มเป็น 5 รอบ\n3. หยุดไว้แค่นี้\n\nตอบเป็นตัวเลขได้เลย";
-    return /3 option\(s\)/.test(nextOptionsGate(real) ?? "")
-      && /1 option\(s\)/.test(nextOptionsGate("Done\n\nNext options:\n1. Rerun the flaky cases\n2. Port the skill to Codex (out of scope)") ?? "")
+    // หัวข้อชื่ออื่นจากคำตอบจริง: "ข้อที่ agent ทำต่อได้เอง" (2026-12-14) · "> ผมทำต่อได้เอง" (2026-12-06) · ประโยคยาวที่มีคำนี้ไม่นับเป็นหัวข้อ
+    const own = "ข้อที่ agent ทำต่อได้เอง\n1. A61: ชุด B ต้องรันซ้ำเพื่อหาสาเหตุ\n2. ชุด C: ปรับวิธีดึงความชอบ แล้ววัดใหม่บน 100 ข้อ\n3. A54: แก้เอกสารแล้ว แต่ยังไม่ได้ลองยิงจริง\n4. A59: รอบ sync ของ wiki ล้ม ข้อนี้ความสำคัญต่ำ\n\nข้อที่ต้องรอคุณ ตอนจะขึ้นใช้งานจริง (ตอนนี้ยังไม่ต้องทำ)\n5. A48: ขอใบรับรองบนโดเมนจริง\n6. A51: ให้ผู้ใช้ใหม่ลองเชื่อม claude.ai";
+    return /3 item\(s\)/.test(nextOptionsGate(real) ?? "")
+      && /4 item\(s\) under "ข้อที่ agent ทำต่อได้เอง"/.test(nextOptionsGate(own) ?? "")
+      && /2 item\(s\)/.test(nextOptionsGate("เสร็จ\n\n> **ผมทำต่อได้เอง**\n> - วัดค่า sl กับ tp จากดีลจริงใน MT5\n> - ตรวจรอบ 2 ของการจัดเอกสาร") ?? "")
+      && /1 item\(s\)/.test(nextOptionsGate("Done\n\n## Work I can do next\n- Rerun the flaky cases") ?? "")
+      && nextOptionsGate("เสร็จ\n\nตอนนี้เครื่องว่างแล้ว ระบบกลับมาทำงานได้ตามปกติ และงานที่ค้างไว้ก็ทำต่อได้ตามแผนเดิมทุกข้อแล้ว\n- แก้ไฟล์ a.md\n- แก้ไฟล์ b.md") === null
+      && nextOptionsGate("เสร็จ\n\n**ต้องให้คุณทำ**\n- ทำต่อได้เลยหลังล็อกอิน บัญชีของคุณ") === null
+      && /1 item\(s\)/.test(nextOptionsGate("Done\n\nNext options:\n1. Rerun the flaky cases\n2. Port the skill to Codex (out of scope)") ?? "")
       && nextOptionsGate("เสร็จ\n\nทำต่อได้:\n1. รัน eval ทั้ง 6 plugin ใหม่ (เสียเงิน: ราว $40 เกินงบ $15)\n2. ย้าย skill ไป plugin ใหม่ (นอกงาน)\nพิมพ์เลข") === null
       && nextOptionsGate("เสร็จ ไม่มีอะไรค้าง") === null;
   }]);
