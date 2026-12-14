@@ -7,6 +7,7 @@
 //   - จดโควตาลง ~/.claude/superuser/quota/<บัญชี>.json ให้ด่านโควตาของ hook และ plan.mjs (แทน quota.mjs record)
 //   - จด snapshot ลง <ทีม>/log/<วันที่>/statusline.jsonl ไม่เกินนาทีละ 1 บรรทัดต่อแชต ให้ทำ dashboard ได้ (ปิดได้ด้วยโมดูล log)
 // ช่องข้อมูลตาม code.claude.com/docs/en/statusline (ตรวจ 2026-11-28) · Claude Code ไม่ส่งข้อมูลงานเบื้องหลังมา จึงอ่าน runs.jsonl ที่ hook จด
+//   แล้วเช็กกับ transcript ว่างานจบ ล้ม หรือถูกหยุด (กด x ใน /tasks) ไปแล้วหรือยัง (lib/task-notices.mjs)
 // ตั้งใน settings.json: "statusLine": { "type": "command", "command": "node <ตัวเรียก>", "refreshInterval": 60 } · ดู docs/plugins/superuser/statusline.md
 // ไม่มีวันล้ม: error ทุกจุดถูกจับ แถบล่างยังแสดงเท่าที่ได้
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, renameSync } from "node:fs";
@@ -15,6 +16,7 @@ import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { moduleOn, readJson } from "./lib/util.mjs";
 import { windowTokens } from "./lib/window-tokens.mjs";
+import { finishedIds } from "./lib/task-notices.mjs";
 import { fromStatusLine, QUOTA_DIR } from "../skills/handoff/parts/parallel-split-and-merge/scripts/quota.mjs";
 
 export const LOG_FILE = "statusline.jsonl";
@@ -49,15 +51,38 @@ export function teamDirFor(project, home = homedir()) {
   return join(home, ".claude", "superuser");
 }
 
+// โฟลเดอร์ที่ hook อาจจด runs.jsonl ไว้: hook หาโฟลเดอร์ทีมจาก cwd ขึ้นไปทีละชั้น ส่วนแถบล่างได้ project_dir มา
+//   เปิดแชตที่โฟลเดอร์แม่แล้วทำงานในโปรเจกต์ลูก = จดคนละที่ แถบล่างไม่เห็นงานเลย (พบ 2026-12-14) → อ่านทุกที่ที่เป็นไปได้
+//   ข้าม home และโฟลเดอร์ที่มี .claude/projects เหมือน teamDirOf ของ hook · หาไม่เจอ = โฟลเดอร์กลาง
+export function runDirsFor(paths, home = homedir()) {
+  const out = new Set();
+  for (const start of paths.filter(Boolean)) {
+    let dir = resolve(start), found = null;
+    for (let i = 0; i < 25 && !found; i++) {
+      if (dir !== resolve(home) && !existsSync(join(dir, ".claude", "projects"))) {
+        const rel = TEAM_DIRS.find((r) => existsSync(join(dir, r)));
+        if (rel) found = join(dir, rel);
+      }
+      const parent = dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+    out.add(found ?? join(home, ".claude", "superuser"));
+  }
+  return [...out];
+}
+
 // งานเบื้องหลังของแชตนี้ที่ยังไม่ส่งผลกลับ · runs = บรรทัดจาก runs.jsonl
 // event run (ลูกทีม async) · shell (คำสั่ง shell เบื้องหลัง · role "shell") · result (จบแล้ว)
-export function runningWorkers(runs, session, now) {
-  const done = new Set(runs.filter((r) => r.event === "result").flatMap((r) => [r.tool_use_id, r.spawned_id]).filter(Boolean));
+// finished = id ที่บันทึกแชตมีข้อความแจ้งจบ ล้ม หรือถูกหยุดแล้ว (lib/task-notices.mjs) · spawned_id เก็บแค่ 8 ตัวแรกของ agent id
+export function runningWorkers(runs, session, now, finished = new Set()) {
+  const done = new Set(runs.filter((r) => r.event === "result").flatMap((r) => [r.tool_use_id, r.spawned_id, r.task_id]).filter(Boolean));
+  for (const id of finished) done.add(id).add(String(id).slice(0, 8));
   const seen = new Set();
   return runs.map((r) => (r.event === "shell" ? { ...r, role: "shell" } : r))
     .filter((r) => (r.event === "run" || r.event === "shell") && r.async && (!session || r.session === session)
     && now - Date.parse(r.ts) <= RUNNING_WINDOW_H * 3600000
-    && !done.has(r.tool_use_id) && !done.has(r.spawned_id)
+    && !done.has(r.tool_use_id) && !done.has(r.spawned_id) && !done.has(r.task_id)
     && (!r.tool_use_id || (!seen.has(r.tool_use_id) && seen.add(r.tool_use_id))))
     .map((r) => ({ name: r.description || r.role || "task", role: r.role ?? null, model: r.resolved_model ?? r.model ?? null, minutes: Math.round((now - Date.parse(r.ts)) / 60000) }));
 }
@@ -254,7 +279,13 @@ export async function main(text) {
   const cwd = input.workspace?.current_dir ?? input.cwd ?? null;
   const teamDir = teamDirFor(input.workspace?.project_dir ?? cwd);
   let workers = [], branch = null, tokens = null;
-  try { workers = runningWorkers(readRuns(teamDir, now), String(input.session_id ?? "").slice(0, 8), now); } catch { /* อ่าน log ไม่ได้ */ }
+  try {
+    const runs = runDirsFor([input.workspace?.project_dir, cwd]).flatMap((d) => readRuns(d, now));
+    const session = String(input.session_id ?? "").slice(0, 8);
+    workers = runningWorkers(runs, session, now);
+    // มีงานค้างตาม runs.jsonl → เช็กกับบันทึกแชตจริงว่าจบหรือถูกหยุดไปแล้วหรือยัง (อ่านเฉพาะตอนมีงานค้าง)
+    if (workers.length) workers = runningWorkers(runs, session, now, finishedIds(input.transcript_path));
+  } catch { /* อ่าน log ไม่ได้ */ }
   try { branch = gitBranch(cwd); } catch { /* ไม่มี git */ }
   try { tokens = windowTokens(input, { now }); } catch { /* อ่าน transcript ไม่ได้ แสดงแค่ % */ }
   let q = null;
