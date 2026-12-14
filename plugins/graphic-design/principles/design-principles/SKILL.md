@@ -13,11 +13,18 @@ The same 3 layers apply to every plugin; the shared table and the principles for
 
 The 3 layers (principle · skill · playbook), which layer a sentence belongs to, and the rule that a playbook never repeats how-to: `superuser:work-principles` section "3 layers, one job each". The general design principle is superuser `design-gate/parts/design-method/guide.md` (12 steps); per medium, see the table below.
 
+## Principles sorted by category
+
+[`references/principles-map.md`](references/principles-map.md) sorts every principle into 3 layers (elements · organising principles · medium rules), shows how much each matters per medium, and points to its detail; open it when the question is "what are the principles of design" or covers several media. The order of work from the first thought to finished files is [`design-by-type/references/thinking-to-finished.md`](../../skills/design-by-type/references/thinking-to-finished.md).
+
 ## Medium → principle → skills → playbook
 
 | Medium | Principle file | Main skills | Playbook |
 |---|---|---|---|
-| Logo · wordmark · brand mark | [`design-by-type/references/logo.md`](../../skills/design-by-type/references/logo.md) (Beauty rules) + [`meaning-first.md`](../../skills/design-by-type/references/meaning-first.md) | `design-by-type` · `brand-kit` · `icon-design` | `design` · `brand-setup` |
+| Logo · wordmark · brand mark | [`design-by-type/references/logo.md`](../../skills/design-by-type/references/logo.md) (Beauty rules) + [`meaning-first.md`](../../skills/design-by-type/references/meaning-first.md) + [`geometric-frame.md`](../../skills/design-by-type/references/geometric-frame.md) (a mark in a geometric frame) | `design-by-type` · `brand-kit` · `icon-design` | `design` · `brand-setup` |
+| Web page · app screen | `software-development:ui-craft` (the web points in `principles-map.md` section 5.4) | `software-development:ui-craft` | — |
+| Packaging · label | `print-ready-files` [`label-packaging.md`](../../skills/print-ready-files/references/label-packaging.md) + `principles-map.md` section 5.7 | `print-ready-files` | `print-job` |
+| Signage | `principles-map.md` section 5.8 (no medium file yet) | `print-ready-files` | `print-job` |
 | Poster · flyer · key visual | [`design-by-type/references/poster.md`](../../skills/design-by-type/references/poster.md) | `design-by-type` · `print-ready-files` | `design` |
 | Banner · social post · ad | [`design-by-type/references/banner.md`](../../skills/design-by-type/references/banner.md) | `design-by-type` · `campaign-set` · `copy-claims-check` | `design` · `campaign` |
 | Word/PDF cover · slide deck | [`document-cover.md`](../../skills/design-by-type/references/document-cover.md) · [`slides.md`](../../skills/design-by-type/references/slides.md) | `design-by-type` · `brand-kit` | `design` |
@@ -45,7 +52,7 @@ Pick the level per superuser `design-gate` part `clean-by-job` and write it in t
 
 Logos, icons, product images on marketplaces and audio follow their own principle files; the clean level does not apply to them.
 
-Every static visual also sits on the craft basics in the part [`design-fundamentals`](parts/design-fundamentals/guide.md): content ladder, grid, type scale, colour roles, and the named flaw list the critic uses.
+Every static visual also sits on the craft basics in the part [`design-fundamentals`](parts/design-fundamentals/guide.md): content ladder, grid, type scale, colour roles, form and rhythm (shape, proportion, repetition, figure-ground), and the named flaw list the critic uses.
 
 Every medium also follows the general method (`design-method`): the 7-field `เนื้อหา:` brief first, live references, 3 directions that differ, one language per piece, real-use test, a fresh critic. Before any piece ships, the critic checks it with `design-review` against the medium's principle file.
 

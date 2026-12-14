@@ -11,7 +11,7 @@ description: Use when a logo, poster, banner, thumbnail (ปก) or deck needs a
 
 This skill adds 3 things on top of `design-gate/design-references`: the type's own rules, a popularity check on references, and the blend recipe. The search, board and owner pick stay in `design-gate/design-references`; do not repeat them here.
 
-> The general method for any medium is `superuser` `design-gate/parts/design-method/guide.md` (12 steps); this skill adds the type rules, popularity check and blend.
+> The general method for any medium is `superuser` `design-gate/parts/design-method/guide.md` (12 steps); this skill adds the type rules, popularity check and blend. The whole road in 8 stages, from the first thought through critique and revision to finished files and after launch, with the gate of each stage: [`references/thinking-to-finished.md`](references/thinking-to-finished.md).
 
 ## Use when
 - A logo · poster · banner or social ad · YouTube thumbnail · Word/PDF cover · slide deck · menu or price tag is about to be designed, from scratch or as a redesign.
@@ -67,6 +67,8 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 ## References
 - [`references/meaning-first.md`](references/meaning-first.md) — open before searching for a logo, icon or key visual: feelings → idea map from the work environment → one style per direction → what to search
 - [`references/flat-design.md`](references/flat-design.md) — open for every logo or icon, and any flat direction: the full-colour flat style built beside the depth one
+- [`references/geometric-frame.md`](references/geometric-frame.md) — open when a one-letter or short mark looks plain, or a direction puts the mark in a cube, octagon, circle, badge or offset lines: frame from meaning, construction, small-size test
+- [`references/thinking-to-finished.md`](references/thinking-to-finished.md) — open at the start of a job, when asked how designers work, and before finishing: 8 stages with input, output and gate; think wide, directions in words, critique protocol, revision scope, export per medium, delivery, after launch
 - [`references/polish.md`](references/polish.md) — open while building: the depth, overlap, light and shape pass that makes round 1 look finished
 - [`references/first-look-score.md`](references/first-look-score.md) — open before sending: the first-look score, the guess-the-job test, the professional side-by-side and the send rule
 - [`references/presentation.md`](references/presentation.md) — open at step 7: brief in 3 lines, rationale per direction, concept pack per type, when one direction is enough

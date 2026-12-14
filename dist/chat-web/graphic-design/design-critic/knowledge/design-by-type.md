@@ -10,7 +10,7 @@ Use when a logo, poster, banner, thumbnail (ปก) or deck needs a design
 
 This skill adds 3 things on top of `design-gate/design-references`: the type's own rules, a popularity check on references, and the blend recipe. The search, board and owner pick stay in `design-gate/design-references`; do not repeat them here.
 
-> The general method for any medium is `superuser` `design-gate/parts/design-method/guide.md` (12 steps); this skill adds the type rules, popularity check and blend.
+> The general method for any medium is `superuser` `design-gate/parts/design-method/guide.md` (12 steps); this skill adds the type rules, popularity check and blend. The whole road in 8 stages, from the first thought through critique and revision to finished files and after launch, with the gate of each stage: [`references/thinking-to-finished.md`](references/thinking-to-finished.md).
 
 ## Use when
 - A logo · poster · banner or social ad · YouTube thumbnail · Word/PDF cover · slide deck · menu or price tag is about to be designed, from scratch or as a redesign.
@@ -66,6 +66,8 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 ## References
 - [`references/meaning-first.md`](references/meaning-first.md) — open before searching for a logo, icon or key visual: feelings → idea map from the work environment → one style per direction → what to search
 - [`references/flat-design.md`](references/flat-design.md) — open for every logo or icon, and any flat direction: the full-colour flat style built beside the depth one
+- [`references/geometric-frame.md`](references/geometric-frame.md) — open when a one-letter or short mark looks plain, or a direction puts the mark in a cube, octagon, circle, badge or offset lines: frame from meaning, construction, small-size test
+- [`references/thinking-to-finished.md`](references/thinking-to-finished.md) — open at the start of a job, when asked how designers work, and before finishing: 8 stages with input, output and gate; think wide, directions in words, critique protocol, revision scope, export per medium, delivery, after launch
 - [`references/polish.md`](references/polish.md) — open while building: the depth, overlap, light and shape pass that makes round 1 look finished
 - [`references/first-look-score.md`](references/first-look-score.md) — open before sending: the first-look score, the guess-the-job test, the professional side-by-side and the send rule
 - [`references/presentation.md`](references/presentation.md) — open at step 7: brief in 3 lines, rationale per direction, concept pack per type, when one direction is enough
@@ -442,6 +444,87 @@ Score with `first-look-score.md`. Criterion 4 measures how well the flatness is 
 - Do not use a different silhouette from the depth version. Then the board shows 6 marks, not 3 directions in 2 styles.
 
 
+## reference: geometric-frame.md
+
+# Geometric frame · geometry as the container and the construction of a mark
+
+Open this when a logo is one letter or a short word and looks plain, or when a direction puts the mark inside a shape (cube, hexagon, circle, badge, octagon). The owner liked this route on 2026-12-14 ("เป็นการใช้เรขาคณิตมาทำกรอบ ในการออกแบบ logo จะได้ดูไม่จืด"), from a reference in `Desktop/issue/2026-12-14_10-27-46.png`. Research notes with every source: `_to_delete/2026-12-14-design-research/a-geometry.md` in the SQT-Marketplace repo (viewed 2026-12-14).
+
+This does not undo `logo.md` rule 12. A letter dropped into a rounded square, circle or badge is still the generic mark. A frame earns its place only when the frame itself says something about this product, and when frame and letter are built as one object.
+
+## 1. Why the owner's example works
+
+Read the principles first; the numbers under them describe that one piece and are a starting point to adjust by eye, not a rule.
+
+1. **The frame is a volume, not an outline.** A hexagon read as a cube seen from a corner gives three faces, so the mark gets a light side and dark sides with no gradient.
+2. **The letter lives on one face of the frame.** Frame and letter are one object, not a letter placed in a shape.
+3. **One face carries rhythm.** Parallel bands at equal gaps read as stacked layers or pages, and add richness with no new colour.
+4. **One unit runs through everything.** Band width, gap, letter stem and corner radius share one measure, so the mark looks built, not assembled.
+5. **Two colours, high contrast, heavy strokes,** so it can survive small sizes and one ink.
+
+Example values from that reference (about 108 px wide, read by eye): 2 colours (a saturated yellow field and black) · 3 faces · 2–3 bands on one face · band, gap and letter stem close to equal · softly rounded outer corners.
+
+## 2. Pick the frame from the meaning
+
+Choose the frame from the idea map in `meaning-first.md`: the frame must be an object or structure from the product's world. If nothing in that world has the shape, use no frame.
+
+| Frame | Fits when the product is or does | Cliché or risk | Checked example (viewed 2026-12-14) |
+|---|---|---|---|
+| Isometric cube (hexagon with 3 faces) | a box, block, module, package, stack, building part | the hexagon is the crypto and AI default; with no letter or story it reads as "blockchain" | Medium M from folded overlapping planes, explored in 36 3D renders ([It's Nice That](https://www.itsnicethat.com/news/medium-launch-new-identity)) |
+| Emblem · badge · seal · crest | heritage, craft, an institution with a story only it has | heraldic or dated; generic when it only says "badge"; needs a simplified small version | The Hartford stag, redrawn as a simpler silhouette, 12 antler points reused as 12 circles ([Pentagram](https://pentagram.com/work/the-hartford)) |
+| Circle | unity, community, coins, motion | a letter in a circle is generic; circle diagrams of famous marks are mostly drawn after the fact | Mastercard: two interlocking circles, overlap reused as a pattern system ([Pentagram](https://www.pentagram.com/work/mastercard/story)) |
+| Octagon or polygon with a cut centre | a solid container around one inner idea (vault, coin, window) | an abstract polygon with no reason reads as a stop sign | Chase octagon around a square, from a Chinese coin, with finer and more open versions for large and small use ([Logo Histories](https://www.logohistories.com/p/chase-manhattan-bank-logo-1960s-chermayeff)) |
+| Offset parallel lines | layers, signal, speed, networks | thin monoline work is fading; the gaps close first at small size | the owner's example (section 1) |
+| Negative-space frame | the gap itself forms the letter or sign | if the gap is not read within a short look, the mark looks broken | Chase (above) |
+| Broken frame | the break means something (an opening, a path in, progress) | looks unfinished or accidental | no shipped brand confirmed yet `(ยังไม่ได้ตรวจ)` |
+
+Shield: most competitors in protection and security use one, so it needs an inner idea of its own; no checked example yet `(ยังไม่ได้ตรวจ)`.
+
+Before keeping a frame, put it beside 6 competitors' marks at the same size (`design-method` step 9). "Concept over cliché" is how Chermayeff & Geismar & Haviv put it ([Logo Design Love](https://www.logodesignlove.com/chermayeff-geismar-haviv-60-years)).
+
+## 3. Build it
+
+- **The grid is a working tool, not a proof.** Use a grid to fix proportion, joins and clear space, and keep it when it produces a family (Pentagram's MIT Media Lab grid made the monogram and 23 group glyphs). Then correct by eye, keep the mechanical and the corrected file side by side, and note the offset ([Inkbot](https://inkbotdesign.com/designing-logos-grid-system/)). Drop any grid or circle diagram that states no real ratio, optical exception or clear-space rule.
+- **Golden ratio only when measured.** Build with circles because they set curvature and joins. Never claim a golden ratio unless a measured ratio between named parts shows it; its aesthetic standing is contested (Fast Company, "The golden ratio: design's biggest myth", page refused automated reading, `จากแหล่ง` via search summary only).
+- **Isometric cube:** baseline horizontal, edges at 30 degrees left and right, verticals stay vertical, the same scale on all three axes. The letter either sits upright on a vertical face or is sheared to the face's angle; pick one and keep it.
+- **One unit:** set stroke and gap as the same unit, and let the letter be at least as heavy as the frame, so the frame never outweighs the letter.
+- **Optical corrections:** round and pointed parts (circle tops, hexagon corners) must run slightly past the flat edges, or they look smaller; a circle beside a square needs to be sized by eye, not by its box. Diagonals look heavier than verticals and horizontals look heavier than they are, so an isometric frame usually needs its diagonals thinned a little against a vertical letter stem ([Scannerlicker, stroke optics](https://scannerlicker.net/writings/2014/10/25/the-art-of-eyeballing-iv-the-stroke-optics/)). Where a letter stem meets a frame band, the joint fills darker: thin it by eye and check at real size.
+
+## 4. Make it rich with one idea
+
+Richness comes from structure, not effects, and one frame carries **one** of these ideas. The depth limits of `logo.md` rule 11 still apply.
+
+| Way | How | Small-size note |
+|---|---|---|
+| Offset parallel lines | repeat the frame edge 2–3 times at equal gaps, or fill one face with bands | the first thing to merge; the small version uses fewer, thicker bands |
+| Letter interlocked with the frame | the letter shares a stroke or a face with the frame, or the frame bends round it | relieve the shared joint |
+| Break the frame edge | stop the frame short of closing, or let one letter limb cross the edge | the break must stay open at 16 px and must not point at a random part of the letter |
+| 3D faces | a cube in 3 flat tones, the letter on one face | the one-colour version separates the faces by gaps, not tones |
+| Inline cut | a thin gap runs inside a thick stroke | open it wider or drop it in the small version |
+| One detail from the product's world | one repeated element carries the story, as the Hartford antlers do | keep it to one element |
+
+## 5. What goes wrong
+
+| Failure | Cause | Fix |
+|---|---|---|
+| Gaps close at 16 px | strokes or gaps too thin for the size | a small version with fewer, thicker lines |
+| Frame outweighs the letter | frame stroke heavier or darker than the letter | one unit; test the letter alone at 32 px |
+| Generic badge | shape + initial, nothing of the brand | add one product-specific element, or drop the frame |
+| Decoration with no meaning | construction circles or spirals shown over a finished mark | remove diagrams that state no ratio or rule |
+| Too many strokes | frame + inline + offset + texture together | one idea per frame |
+| Hexagon read as crypto | a hexagon for a product with no box, cell or block in it | another frame, or a literal tie to the product |
+| Equal size, unequal look | circle and polygon sized by bounding box | correct by eye (section 3) |
+
+## 6. Test before showing
+
+1. Export 64, 32 and 16 px tall and enlarge without smoothing. A line that turns grey or a gap that fills is a fail. As a working number, keep the thinnest stroke and the narrowest gap of the small version at about a tenth of the mark's height or more: one author measured Netflix and FedEx above that and IBM's stripes, below it, blurring at 16 px ([brainy.ink](https://brainy.ink/paper/logo-stroke-thickness), not an industry standard).
+2. One colour, black on white and white on black: faces still separate.
+3. Remove the frame: does the letter still read? Remove the letter: does the frame still say something? A "no" on the second means the frame is decoration.
+4. Squint at 16 px: the silhouette must differ from a plain hexagon, circle or shield.
+5. Real use with guides hidden: web header, app tile, favicon, one-colour stamp (`logo.md` checklist).
+6. Count the frame ideas: more than one means cut.
+
+
 ## reference: logo.md
 
 # Logo · wordmark · brand mark
@@ -481,6 +564,7 @@ The owner rejected agent-drawn SVG icons (2026-10-26) and called past logos "AI-
 10. Large wordmarks can be tracked tighter than text, but check descenders and dots (y, j) for collisions.
 11. Make two versions of the mark: a **rich** one with light, shadow and dimensional shape for the hero use (app icon, sheet, signage), and a **flat** one-colour version for 16–32 px and print. The owner rejected a flat mark as stiff on 2026-11-19 ("ขอปรับให้มีลูกเล่นมากกว่านี้หน่อย แสงเงา รูปร่าง"). Depth follows `design-gate/design-references` `references/depth-and-light.md`: one light source, at most 3 layers. Since 2026-11-27 every direction also gets a full-colour **flat design** version, shown beside the rich one, and the owner picks the style ("อยากให้มีการใช้ style flat design ด้วย"). Its rules are in [`flat-design.md`](flat-design.md).
 12. Avoid the generic AI marks: letter in a rounded square, gradient blob, swoosh, circuit, infinity (`design-gate/no-ai-look` section 2, Logos).
+13. A one-letter or short mark that looks plain may live inside a **geometric frame** (cube, octagon, circle, offset lines), but only when the frame is an object from the product's world and the letter is built into it with the same stroke unit; a shape that only holds the letter is rule 12 again. The owner liked this route on 2026-12-14. Frame kinds, construction and the small-size test: [`geometric-frame.md`](geometric-frame.md).
 
 ## Logo family (responsive levels)
 
@@ -515,6 +599,7 @@ Sources (viewed 2026-12-05): a responsive system usually has Full · Primary · 
 - [ ] Thai and Latin lockups
 - [ ] Logo family levels the profile needs (Primary · Stacked · Mark · Favicon), each simplified for its size, with clear space and minimum size
 - [ ] Mark means something from the product's world
+- [ ] A framed mark passes the remove-the-frame and remove-the-letter test and the 64 · 32 · 16 px test in `geometric-frame.md` section 6
 - [ ] Sheet shows a real use, not an empty frame
 
 
@@ -615,6 +700,7 @@ When the owner asks for N directions in different styles, lock the style of each
 | Depth (rich) | gradient, soft shadow, grain (`polish.md`) | hero use, app icon | glossy icon sets, the OnNing wallet the owner gave 10 |
 | Flat design | full-colour flat, crisp planes (`flat-design.md`) | brand systems, print | flat brand identities |
 | Emblem or badge | a closed shape with name and mark inside | trades, local, trust | seals, patches |
+| Geometric frame | a letter built into a cube, octagon, circle or offset lines from the product's world, one stroke unit (`geometric-frame.md`) | a one-letter mark that looks plain; boxes, blocks, layers | isometric cube logos, monogram construction grids |
 
 ## 5 · Then search references and textures for each object + style pair
 
@@ -973,6 +1059,109 @@ Ideas were rewritten and checked against real renders; no file copied.
 - News on notice 68 clauses (Arabic numerals, Thai item names, extra charges beside the price, fine up to 10,000 baht): [Posttoday 2568-08-19](https://www.posttoday.com/smart-sme/728941) · [Nation Thailand 2025-08-19](https://www.nationthailand.com/business/economy/40054202)
 - Full text of notice 68 not found on ratchakitcha.soc.go.th or dit.go.th on 2026-12-02
 - Sign letter height vs distance: [USSC on-premise sign standards 2018](https://usscfoundation.org/wp-content/uploads/2018/03/USSC-Guideline-Standards-for-On-Premise-Signs-2018.pdf) · [FHWA legibility study](https://www.fhwa.dot.gov/publications/research/safety/15027/004.cfm) (30 ft per inch as the road-sign index)
+
+
+## reference: thinking-to-finished.md
+
+# From thinking to finished goods · the stage map
+
+One page for the whole road of a graphic piece (logo, banner, poster, cover, deck, web visual): what each stage takes in, how to think there, what it hands on, and the gate that says it is done. The owner asked for this on 2026-12-14 ("บอกขั้นตอนการคิดงาน จนไปขั้นออกแบบ ปรับแก้ไข จนได้ finished good").
+
+The detail of most stages already lives in superuser `design-gate/parts/design-method/guide.md` (12 steps) and in this skill's steps; this file names the order and adds what those did not have: thinking wide before choosing, directions in words, a critique protocol, a scope trigger for revisions, digital export, the delivery folder and the after-launch check. Research behind it: `_to_delete/2026-12-14-design-research/c-process.md` in the SQT-Marketplace repo (Double Diamond, NN/g, IDEO, David Airey's process, studio pages; viewed 2026-12-14).
+
+What the models share: understand before drawing · turn findings into one clear question · generate wide, then narrow · rough before polished · test in real use · looping back is normal · finishing and rollout are part of the job, and the part most often neglected (NN/g, Design Thinking 101).
+
+## 1. The 8 stages
+
+| # | Stage | Takes in | Hands on | Gate: done when | Detail |
+|---|---|---|---|---|---|
+| 1 | Understand | the request, brand files, who sees it and where | the 7-field brief, feelings with their meaning written out, one reframing question, a list of directions that would be wrong | the tell-it-back test passes and no vague word ("modern", "premium") is left undefined | `design-method` steps 1–5 · `meaning-first.md` · `content-to-theme.md` 1b |
+| 2 | Think wide | the brief | many rough ideas from at least 2 techniques, then a short list | the short list was picked by a stated method, and each idea ties to one brief word | section 2 |
+| 3 | Concept | the short list, live references | 3 directions, each in words plus one rough sketch, spread from safe to bold | each direction answers the brief in one sentence and none is on the "would be wrong" list; a client job has the client's agreement in words | section 3 · `design-method` steps 6–7 · `blend.md` |
+| 4 | Develop | the agreed directions | plain master → polish → real-use mock-ups | the type file's checklist and the edges-of-use test pass; it works in real use, not only on a blank canvas | `design-method` step 8 and 10 · `polish.md` · steps 6 of this skill |
+| 5 | Critique and revise | the render, the goals, the reviewers | a change list tied to goals, a version note | no open comment that a goal supports; the send rule in `first-look-score.md` is met, or the round limit is reached and the score is reported honestly | section 4 · `feedback-to-change.md` |
+| 6 | Finish | the approved design | files per medium that pass preflight | the printer or platform spec was asked for and met; a print piece has a proof | section 5 · `print-ready-files` |
+| 7 | Deliver | the finished files | one tidy folder, usage guide, licences, source files | the receiver can find and use every file without asking | section 6 · `brand-kit` `file-organize.md` · `client-job-terms.md` section 3 |
+| 8 | After launch | the live piece | an issues list with dates, a line in the choice log | the piece was seen live at real size, and what it achieved is recorded when the owner can tell | section 7 |
+
+Loop back when a gate fails: a weak concept goes back to stage 2, not to more polish in stage 4.
+
+## 2. Think wide before choosing
+
+- **Reframe first.** Write one question the piece must answer: "How might we make <audience> feel <feeling> and do <action> through <piece>?" (IDEO, Design Council Define). Every idea is judged against it.
+- **Use at least 2 idea sources**, because one source gives one kind of answer:
+  - the idea map in `meaning-first.md` (objects, the result, the action, the name, local culture);
+  - a word list of nouns from the work and of the feelings, then mind-mapped (IxDF lists mind maps, brainwriting, SCAMPER, analogies);
+  - forced pairs: each object × each style from `meaning-first.md` section 4;
+  - an analogy: "if the brand were a vehicle, a typeface, a piece of furniture, what would it be?" (`design-method` brainstorm topic 6).
+- **Quantity before quality, rough before polished.** Greyscale silhouettes or quick SVG thumbnails, no colour, no effects: rough form keeps attention on shape and idea. How many is a judgement; as example values, a university logo course asks for 20 sketches per word combination (BYU-Idaho ART 235), and a practitioner guide refines at most 3 (Vistaprint, "Logo sketching").
+- **Narrow by a stated method,** not by the first idea you like: pick 1–2 from each of the four categories (the rational choice · the one most likely to delight · the darling · the long shot), or give each voter 3–4 dots (IxDF, Ideate stage). In agent work the 3-agent vote does this.
+
+## 3. Directions in words before polish
+
+- Write each direction as a short concept statement (idea · why it answers the brief), its `ความหมาย · ตัวสื่อ · สไตล์ · สี · ฟอนต์` line, and one rough sketch. David Airey explains 3–4 directions in words, often with a sketch or two, before showing 1–2 refined ones (davidairey.com/process).
+- **Spread the risk across the 3:** one safe, one adventurous, one bolder than feels comfortable (Michael Johnson, relayed on David Airey's archive). This sits on top of the rule that directions differ in structure, not colour.
+- Check each against the "would be wrong" list from stage 1. The first concept should not feel like a guess or a surprise reveal (Smashing Magazine, "From Kickoff To First Concept", 2026-07).
+- **Client job:** get the client's agreement on the directions in words before polishing; it saves redraw rounds. **Owner or agent job:** the lead checks the statements, then builds per this skill's step 6 and presents the board per step 7, as the owner picks by eye.
+
+## 4. Critique and revision
+
+- **Set the frame before anyone comments:** what the piece must do, for whom, and which parts are open for comment (NN/g, "Design Critiques"). Without agreed goals, feedback turns into taste.
+- **Tie each comment to a goal.** Turn "I don't like it" into a goal question ("does this help a shopper find the price in one glance?"), and keep taste apart from objective issues (A List Apart, "Design Criticism and the Creative Process").
+- **Read vague words for the reason behind them.** "Make the logo bigger" may mean worry about recognition; ask why, show 2–3 visual references so both sides picture the same thing (IxDF, "How to get meaningful design feedback"), then use the words-to-fixes table in `design-method` step 12 and `feedback-to-change.md`.
+- **One round = one consolidated list of changes from one person,** with the count set in the quote (`brand-kit` `client-job-terms.md` section 1). A change that is really new work goes back to a new quote; as an example value, the AIGA sample agreement treats a change worth 15% or more of the production time as new scope (quoted in A List Apart, "Designing Contracts for the XXI Century"; the AIGA page itself refused automated reading).
+- **Stop when** every remaining comment is met or answered against a goal and the send rule in `first-look-score.md` holds. The house limit of 2–3 fix rounds (`design-method` step 10) is a house rule, not an industry norm: at the limit, send with the honest score and what is still short.
+- Keep a version note per round, freeze what the owner praised (`feedback-to-change.md`).
+
+## 5. Finish: what "finished" means per medium
+
+| Medium | Finished means | Detail |
+|---|---|---|
+| Print (poster, flyer, cover, label, packaging) | the shop's spec asked first; bleed and safe zone per its template (3 mm is common); CMYK unless the shop says otherwise; small text and thin lines in 100% black only; images 300 ppi at final size; fonts embedded or outlined; PDF/X-1a by default, PDF/X-4 when the shop accepts it and transparency must stay live; the printing condition (output intent) named; a proof seen | `print-ready-files` · `design-principles` `print-and-rights.md` |
+| Logo and identity | SVG with a `viewBox` and outlined text (an SVG shown through `<img>` may not load its fonts, MDN); PNG at the sizes the family needs; colour, one-colour and reversed; favicon and app-icon set from the platform's current page | `logo.md` family · `icon-design` |
+| Web visuals and banners | sRGB (W3C: untagged web images are read as sRGB); format by content: SVG for vector, WebP or AVIF with a JPEG or PNG fallback for photos, PNG for fine lossless detail, video instead of GIF for motion (web.dev); 2x assets for dense screens; real text stays live text, not baked into the image | `banner-build.md` · `software-development:ui-craft` |
+| Slides and documents | editable source plus PDF; fonts embedded; checked on a projector or printed page and on a phone | `slides.md` · `document-cover.md` |
+| Video and motion | master plus platform cuts, subtitles, loudness per `video-editing` | `video-editing` |
+
+Example values for a favicon set, one expert's 2021 recommendation (Evil Martians, "How to favicon in 2021"): `favicon.ico` 32×32, `icon.svg`, `apple-touch-icon.png` 180×180, manifest icons 192 and 512, and a 512 maskable icon whose content stays inside a central safe circle. Confirm sizes on the platform's own page before shipping.
+
+## 6. Deliver
+
+- **One folder with a deliberate tree,** final names that do not say `final` or `new`, earlier versions moved to an archive folder, links to prototypes and notes on anything unfinished (Atomic Object, "How to Bundle and Deliver Design Assets"). The house naming and version pattern is `brand-kit` `file-organize.md`; where sources differ on version numbers in names, the house pattern wins.
+- **Usage guide and licences:** clear space, minimum size, colours, backgrounds, don'ts, and the licence of every font, photo and sound (`design-method` step 11).
+- **Walk the receiver through the folder** (a short call or a 1-page map of the tree) so they can find each file without asking.
+- **Client job:** the handover pack and payment order in `client-job-terms.md` section 3.
+
+## 7. After launch
+
+- See the piece live: the real sign, the real feed, the printed copy, at the real size and distance.
+- Keep a short issues list with dates and who fixes each item; for a brand rollout, also a list of where every asset lives and who owns it (Branded Agency, "Rebrand Rollout Plan", a vendor plan whose day counts are example values only).
+- When the owner can tell what the piece achieved (enquiries, clicks, customers' words), compare with the number before launch if there was one, and add one line to the choice log (`design-method` step 11), so the next brief starts from what worked.
+
+## Sources (viewed 2026-12-14)
+
+- Design Council, Framework for Innovation (Double Diamond): https://www.designcouncil.org.uk/our-resources/framework-for-innovation/
+- Nielsen Norman Group, Design Thinking 101: https://www.nngroup.com/articles/design-thinking/
+- Nielsen Norman Group, Design Critiques: https://www.nngroup.com/articles/design-critiques/
+- IDEO U, What is design thinking: https://www.ideou.com/blogs/inspiration/what-is-design-thinking
+- Interaction Design Foundation, Ideate stage: https://ixdf.org/literature/article/stage-3-in-the-design-thinking-process-ideate
+- Interaction Design Foundation, How to get meaningful design feedback from your clients: https://ixdf.org/literature/article/how-to-get-meaningful-design-feedback-from-your-clients
+- David Airey, Process: https://www.davidairey.com/process
+- David Airey archive, The ideal design process? (Michael Johnson): https://archive.davidairey.com/branding/the-ideal-design-process/
+- Smashing Magazine, From Kickoff To First Concept (2026-07): https://smashingmagazine.com/2026/07/how-turn-brand-strategy-into-visual-direction/
+- A List Apart, Design Criticism and the Creative Process: https://alistapart.com/article/design-criticism-creative-process/
+- A List Apart, Designing Contracts for the XXI Century: https://alistapart.com/article/designing-contracts-for-the-xxi-century/
+- Vistaprint, Logo sketching: https://www.vistaprint.com/hub/logo-sketching
+- BYU-Idaho ART 235, lesson 4 (course assignment): https://courses.byui.edu/ART235/art235-L04.html
+- Carleton University Print Shop, Best Practices for Print Files: https://carleton.ca/theprintshop/best-practices-for-print-files/
+- Vistaprint, Prepress checklist: https://www.vistaprint.com/hub/prepress-checklist/
+- Wikipedia, PDF/X: https://en.wikipedia.org/wiki/PDF/X
+- MDN, SVG: https://developer.mozilla.org/en-US/docs/Web/SVG
+- web.dev, Choose the right image format: https://web.dev/articles/choose-the-right-image-format
+- W3C, A Standard Default Color Space for the Internet (sRGB): https://www.w3.org/Graphics/Color/sRGB.html
+- Evil Martians, How to favicon in 2021: https://evilmartians.com/chronicles/how-to-favicon-in-2021-six-files-that-fit-most-needs
+- Atomic Object, How to Bundle and Deliver Design Assets Properly: https://spin.atomicobject.com/deliver-design-assets/
+- Branded Agency, Rebrand Rollout Plan (vendor blog): https://www.brandedagency.com/blog/rebrand-rollout-plan
 
 
 ## reference: thumbnail.md

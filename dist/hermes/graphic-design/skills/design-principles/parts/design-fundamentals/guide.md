@@ -12,7 +12,7 @@ The process (brief → references → directions → critic → hand-off) lives 
 
 Not for: picking a direction or references → `design-by-type` · screens and web pages → `software-development:ui-craft` · motion → `video-editing` `references/motion-twelve-principles.md`.
 
-## The 5 lessons
+## The 6 lessons
 
 | # | Lesson | Teaches | File |
 |---|---|---|---|
@@ -21,13 +21,14 @@ Not for: picking a direction or references → `design-by-type` · screens and w
 | 3 | Typography | body size, leading, line length, type scale, pairing, Thai | [`references/typography.md`](references/typography.md) |
 | 4 | Colour | value before hue, 60-30-10 roles, contrast, harmony | [`references/colour.md`](references/colour.md) |
 | 5 | Seeing flaws | 5 dimensions, 20 named flaws, how each is checked | [`references/flaw-taxonomy.md`](references/flaw-taxonomy.md) |
+| 6 | Form and rhythm | shape, proportion, rhythm, emphasis, unity, movement, scale contrast, figure-ground, texture, images, icons | [`references/form-and-rhythm.md`](references/form-and-rhythm.md) |
 
 ## Steps — making
 
 1. Write the content ladder before any layout: rank every piece of text and image 1st, 2nd, 3rd (lesson 1). Only one item is 1st. Cut what does not earn a rank.
 2. Set the grid for the real size: margins, columns, gutter, spacing unit (lesson 2). Write it as one line, e.g. `1080×1350 · margin 72 · 6 col · gutter 24 · unit 8`.
 3. Set type from a scale: body or base size, ratio, at most 3 sizes in use, at most 2 families (lesson 3). Write `base 32 · ratio 1.333 · 32/43/57 · Prompt + Sarabun`.
-4. Build in greyscale first. The focal point and reading order must work with no hue at all (lesson 4). Then assign colour roles 60 / 30 / 10, with the accent only on the 1st item or the one action.
+4. Build in greyscale first. The focal point and reading order must work with no hue at all (lesson 4). Then assign colour roles 60 / 30 / 10, with the accent only on the 1st item or the one action. In the same greyscale pass, keep one shape family, one repeated element and one clear size jump to the focal point (lesson 6).
 5. Render to PNG at real size and run the measure script:
    ```bash
    python <skill>/parts/design-fundamentals/scripts/fundamentals_check.py design.png --out check/ --sizes 32,43,57 --pair "#FFFFFF:#1D4ED8"
