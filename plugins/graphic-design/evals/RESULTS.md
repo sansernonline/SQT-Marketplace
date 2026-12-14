@@ -1,5 +1,18 @@
 # ผล eval ของ graphic-design
 
+## 2026-12-14 · `design-by-type-geometric-frame-behaviour` และ `design-by-type-process-behaviour` (เคสใหม่ของ PR #307) · graphic-design 0.52.0 · มีแขนเทียบ (มี plugin กับไม่มี) · เคสละ 3 รอบต่อแขน · $2.30
+
+**สรุป:** ทั้ง 2 เคสได้ 1.00 เมื่อมี plugin และ 0.00 เมื่อไม่มี (Δ +1.00) · ทุกรอบที่มี plugin เปิด skill 1 ครั้ง · ผู้ตัดสิน 3 ตัวลงคะแนนตรงกันทุกรอบ
+
+| # | เคส | มี plugin | ไม่มี | Δ | รอบ | ค่าใช้จ่าย |
+|---|---|---|---|---|---|---|
+| 1 | `design-by-type-geometric-frame-behaviour` | 1.00 | 0.00 | +1.00 | 6 | $1.15 |
+| 2 | `design-by-type-process-behaviour` | 1.00 | 0.00 | +1.00 | 6 | $1.15 |
+
+- คำสั่ง `node scripts/evals/plugin-eval.mjs graphic-design --only "^design-by-type-(geometric-frame|process)-behaviour$" --allow-installed --max-cost-usd 6` · 676 วินาที
+- ผลดิบ `_to_delete/2026-12-14-eval-design-cases/run.log` ในโฟลเดอร์หลัก
+- ข้อจำกัด: แขนที่ไม่มี plugin ได้ 0 ทุกรอบ จึงบอกได้แค่ว่าข้อตรวจวัดสิ่งที่ skill สอนจริง ยังไม่ได้วัดว่าคุณภาพงานจริงดีขึ้นเท่าไร · ลองใช้กฎกรอบเรขาคณิตกับโลโก้จริง 1 แบรนด์แล้ว ได้คะแนนแรกเห็น 7–8/10 แต่คะแนนทายงานยังไม่ถึงเกณฑ์ส่งในแนวที่เป็นตัวอักษรล้วน
+
 ## 2026-12-04 · `design-by-type-banner-trigger` หลังให้เปิดหน้างานพร้อมกันใน turn เดียว · graphic-design 0.45.9 · sonnet · ไม่มีแขนเทียบ · 3 รอบ · $1.75
 
 **สรุป:** ได้ 0.83 จาก 0.67 · ตัวตรวจ `three-directions-with-refs` ผ่าน 2 จาก 2 รอบที่ได้ตรวจ ส่วนอีกรอบถูกข้ามเพราะชนเพดานเงิน $1.50 (`skipped: cost ceiling`) จึงนับเป็น 0 ในคะแนน · ยังสรุปไม่ได้เต็มที่ เพราะได้ตรวจจริงแค่ 2 รอบ · วัดซ้ำในรอบรันแบบมีแขนเทียบหลังรีเซ็ตโควตา
