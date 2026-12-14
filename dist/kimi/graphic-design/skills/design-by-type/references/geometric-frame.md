@@ -1,6 +1,6 @@
 # Geometric frame · geometry as the container and the construction of a mark
 
-Open this when a logo is one letter or a short word and looks plain, or when a direction puts the mark inside a shape (cube, hexagon, circle, badge, octagon). The owner liked this route on 2026-12-14 ("เป็นการใช้เรขาคณิตมาทำกรอบ ในการออกแบบ logo จะได้ดูไม่จืด"), from a reference in `Desktop/issue/2026-12-14_10-27-46.png`. Research notes with every source: `_to_delete/2026-12-14-design-research/a-geometry.md` in the SQT-Marketplace repo (viewed 2026-12-14).
+Open this when a logo is one letter or a short word and looks plain, or when a direction puts the mark inside a shape (cube, hexagon, circle, badge, octagon). The owner liked this route on 2026-12-14, showing a reference mark ("แบบนี้ก็สวยนะ เป็นการใช้ เรขาคณิตมาทำกรอบ ในการออกแบบ logo จะได้ดูไม่จืด"). Sources were viewed 2026-12-14; a claim seen only in a search summary or on a page that refused automated reading says so.
 
 This does not undo `logo.md` rule 12. A letter dropped into a rounded square, circle or badge is still the generic mark. A frame earns its place only when the frame itself says something about this product, and when frame and letter are built as one object.
 
@@ -22,25 +22,25 @@ Choose the frame from the idea map in `meaning-first.md`: the frame must be an o
 
 | Frame | Fits when the product is or does | Cliché or risk | Checked example (viewed 2026-12-14) |
 |---|---|---|---|
-| Isometric cube (hexagon with 3 faces) | a box, block, module, package, stack, building part | the hexagon is the crypto and AI default; with no letter or story it reads as "blockchain" | Medium M from folded overlapping planes, explored in 36 3D renders ([It's Nice That](https://www.itsnicethat.com/news/medium-launch-new-identity)) |
+| Isometric cube (hexagon with 3 faces) | a box, block, module, package, stack, building part | the hexagon spread through crypto and then AI brands, so with no letter or story it reads as "blockchain" (Fast Company, page refused automated reading, search summary only `(ยังไม่ได้ตรวจ)`) | Medium M from folded overlapping planes, explored in 36 3D renders ([It's Nice That](https://www.itsnicethat.com/news/medium-launch-new-identity)) |
 | Emblem · badge · seal · crest | heritage, craft, an institution with a story only it has | heraldic or dated; generic when it only says "badge"; needs a simplified small version | The Hartford stag, redrawn as a simpler silhouette, 12 antler points reused as 12 circles ([Pentagram](https://pentagram.com/work/the-hartford)) |
 | Circle | unity, community, coins, motion | a letter in a circle is generic; circle diagrams of famous marks are mostly drawn after the fact | Mastercard: two interlocking circles, overlap reused as a pattern system ([Pentagram](https://www.pentagram.com/work/mastercard/story)) |
 | Octagon or polygon with a cut centre | a solid container around one inner idea (vault, coin, window) | an abstract polygon with no reason reads as a stop sign | Chase octagon around a square, from a Chinese coin, with finer and more open versions for large and small use ([Logo Histories](https://www.logohistories.com/p/chase-manhattan-bank-logo-1960s-chermayeff)) |
-| Offset parallel lines | layers, signal, speed, networks | thin monoline work is fading; the gaps close first at small size | the owner's example (section 1) |
+| Offset parallel lines | layers, signal, speed, networks | the gaps close first at small size; LogoLounge's 2017 report is summarised as moving from thin monoline to heavier marks (search summary only `(ยังไม่ได้ตรวจ)`) | the owner's example (section 1) |
 | Negative-space frame | the gap itself forms the letter or sign | if the gap is not read within a short look, the mark looks broken | Chase (above) |
 | Broken frame | the break means something (an opening, a path in, progress) | looks unfinished or accidental | no shipped brand confirmed yet `(ยังไม่ได้ตรวจ)` |
 
 Shield: most competitors in protection and security use one, so it needs an inner idea of its own; no checked example yet `(ยังไม่ได้ตรวจ)`.
 
-Before keeping a frame, put it beside 6 competitors' marks at the same size (`design-method` step 9). "Concept over cliché" is how Chermayeff & Geismar & Haviv put it ([Logo Design Love](https://www.logodesignlove.com/chermayeff-geismar-haviv-60-years)).
+Before keeping a frame, put it beside the references and competitors' marks from `design-method` step 6 at the same size (step 9). "Concept over cliché" is how Chermayeff & Geismar & Haviv put it ([Logo Design Love](https://www.logodesignlove.com/chermayeff-geismar-haviv-60-years)).
 
 ## 3. Build it
 
 - **The grid is a working tool, not a proof.** Use a grid to fix proportion, joins and clear space, and keep it when it produces a family (Pentagram's MIT Media Lab grid made the monogram and 23 group glyphs). Then correct by eye, keep the mechanical and the corrected file side by side, and note the offset ([Inkbot](https://inkbotdesign.com/designing-logos-grid-system/)). Drop any grid or circle diagram that states no real ratio, optical exception or clear-space rule.
 - **Golden ratio only when measured.** Build with circles because they set curvature and joins. Never claim a golden ratio unless a measured ratio between named parts shows it; its aesthetic standing is contested (Fast Company, "The golden ratio: design's biggest myth", page refused automated reading, `จากแหล่ง` via search summary only).
-- **Isometric cube:** baseline horizontal, edges at 30 degrees left and right, verticals stay vertical, the same scale on all three axes. The letter either sits upright on a vertical face or is sheared to the face's angle; pick one and keep it.
+- **Isometric cube:** baseline horizontal, edges at 30 degrees left and right, verticals stay vertical, the same scale on all three axes (the standard isometric method; Creative Bloq and IBM pages seen only as search summaries `(ยังไม่ได้ตรวจ)`). The letter either sits upright on a vertical face or is sheared to the face's angle; pick one and keep it.
 - **One unit:** set stroke and gap as the same unit, and let the letter be at least as heavy as the frame, so the frame never outweighs the letter.
-- **Optical corrections:** round and pointed parts (circle tops, hexagon corners) must run slightly past the flat edges, or they look smaller; a circle beside a square needs to be sized by eye, not by its box. Diagonals look heavier than verticals and horizontals look heavier than they are, so an isometric frame usually needs its diagonals thinned a little against a vertical letter stem ([Scannerlicker, stroke optics](https://scannerlicker.net/writings/2014/10/25/the-art-of-eyeballing-iv-the-stroke-optics/)). Where a letter stem meets a frame band, the joint fills darker: thin it by eye and check at real size.
+- **Optical corrections:** round and pointed parts (circle tops, hexagon corners) must run slightly past the flat edges, or they look smaller; a circle beside a square needs to be sized by eye, not by its box. Of two strokes with the same width, the vertical looks heavier, so horizontals are drawn slightly thinner (about 1% as a starting point); diagonals look heavier than straight strokes, and curves look thinner ([Scannerlicker, stroke optics](https://scannerlicker.net/writings/2014/10/25/the-art-of-eyeballing-iv-the-stroke-optics/), written for monoline work). An isometric frame is mostly diagonals, so expect to thin them a little against a vertical letter stem `(อนุมาน)`, and judge it at real size. Where a letter stem meets a frame band, the joint fills darker: thin it by eye and check at real size.
 
 ## 4. Make it rich with one idea
 
@@ -64,7 +64,7 @@ Richness comes from structure, not effects, and one frame carries **one** of the
 | Generic badge | shape + initial, nothing of the brand | add one product-specific element, or drop the frame |
 | Decoration with no meaning | construction circles or spirals shown over a finished mark | remove diagrams that state no ratio or rule |
 | Too many strokes | frame + inline + offset + texture together | one idea per frame |
-| Hexagon read as crypto | a hexagon for a product with no box, cell or block in it | another frame, or a literal tie to the product |
+| Hexagon read as crypto | a hexagon for a product with no box, cell or block in it (section 2) | another frame, or a literal tie to the product |
 | Equal size, unequal look | circle and polygon sized by bounding box | correct by eye (section 3) |
 
 ## 6. Test before showing
