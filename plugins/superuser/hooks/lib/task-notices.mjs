@@ -6,13 +6,14 @@
 //   (พบ 2026-12-14: งาน 6 ชิ้นที่จบไปแล้วยังนับว่ารันอยู่ 190 นาที · ผู้ใช้กด x ใน /tasks แล้วยังเห็น background)
 // อ่านต่อจาก byte เดิม แล้วจำ id ล่าสุดไว้ที่ ~/.claude/superuser/task-notices-<hash ของ transcript>.json
 // ข้อจำกัด: ข้อความที่โมเดลยกข้อความแจ้งมาพิมพ์ซ้ำทั้งก้อนก็นับว่าจบ · เกิดได้น้อยมาก และผลเสียแค่แถบล่างซ่อนงานเร็วไป
-import { openSync, readSync, closeSync, statSync, existsSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
+import { openSync, readSync, closeSync, statSync, existsSync, writeFileSync, renameSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { readJson } from "./util.mjs";
 
 export const KEEP_IDS = 400;
+export const CACHE_KEEP_MS = 7 * 86400000;   // ไฟล์จำของแชตที่ไม่ได้แตะเกิน 7 วัน ลบตอนเริ่มจำแชตใหม่ ไฟล์จะได้ไม่สะสม
 export const MAX_READ_BYTES = 16 * 1024 * 1024;   // ต่อครั้ง · transcript ยาวมากทยอยอ่านหลายรอบ แถบล่างจะได้ไม่ค้าง
 const BLOCK = /<task-notification>([\s\S]*?)<\/task-notification>/g;
 const ID = /<(?:tool-use-id|task-id)>\s*([^<\s\\]+)\s*<\/(?:tool-use-id|task-id)>/g;
@@ -42,6 +43,13 @@ function readNew(file, from) {
   return { text: buf.subarray(0, take).toString("utf8"), offset: start + take, reset: start !== from };
 }
 
+function pruneOld(dir, now = Date.now()) {
+  for (const name of readdirSync(dir)) {
+    if (!/^task-notices-[0-9a-f]{8}\.json$/.test(name)) continue;
+    try { if (now - statSync(join(dir, name)).mtimeMs > CACHE_KEEP_MS) unlinkSync(join(dir, name)); } catch { /* แชตอื่นลบไปก่อน */ }
+  }
+}
+
 // Set ของ id ที่จบแล้วในแชตนี้ · ไม่มี transcript หรืออ่านไม่ได้ = Set ว่าง (แสดงตาม runs.jsonl เหมือนเดิม)
 export function finishedIds(transcript, cacheFile = transcript ? cacheFileFor(transcript) : null) {
   if (!transcript || !existsSync(transcript)) return new Set();
@@ -56,6 +64,7 @@ export function finishedIds(transcript, cacheFile = transcript ? cacheFileFor(tr
     offset = got.offset;
     try {
       mkdirSync(dirname(cacheFile), { recursive: true });
+      if (saved == null) pruneOld(dirname(cacheFile));
       const tmp = `${cacheFile}.${process.pid}.tmp`;
       writeFileSync(tmp, JSON.stringify({ offset, ids }));
       renameSync(tmp, cacheFile);

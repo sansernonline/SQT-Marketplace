@@ -388,7 +388,9 @@ export function runEvents(input, entry, rules) {
     // agent สั่งหยุดงานเบื้องหลังเอง (TaskStop · KillShell รุ่นก่อน): Claude Code ไม่ส่งข้อความแจ้งจบ จึงจด result เอง
     // (ตรวจ 2026-12-14 · ผู้ใช้กด x ใน /tasks ยังได้ข้อความแจ้ง "was stopped by the user" ตามปกติ)
     if (/^(TaskStop|KillShell|KillBash)$/.test(input.tool_name ?? "") && (ti.task_id || ti.shell_id)) {
-      out.push({ ...base, event: "result", task_id: String(ti.task_id || ti.shell_id), stopped: true });
+      const id = String(ti.task_id || ti.shell_id);
+      // ลูกทีม async ถูกจดด้วย spawned_id 8 ตัวแรก ส่วน task_id ที่สั่งหยุดเป็น agent id เต็ม → จดทั้งคู่ให้จับคู่ได้
+      out.push({ ...base, event: "result", task_id: id, spawned_id: shortId(id), stopped: true });
     }
     const expect = newExpect(input.tool_name, ti, String(entry.ts ?? "").slice(0, 10));
     if (expect) out.push({ ...base, event: "expect", ...expect });
@@ -3004,7 +3006,10 @@ ${rows}
       const stop = runEvents({ tool_name: "TaskStop", tool_input: { task_id: "b1" }, tool_response: {} }, e, null);
       const old = runEvents({ tool_name: "KillShell", tool_input: { shell_id: "b2" }, tool_response: {} }, e, null);
       const none = runEvents({ tool_name: "TaskStop", tool_input: {}, tool_response: {} }, e, null);
-      return stop.length === 1 && stop[0].event === "result" && stop[0].task_id === "b1" && old[0]?.task_id === "b2" && none.length === 0;
+      const agentStop = runEvents({ tool_name: "TaskStop", tool_input: { task_id: "a1b2c3d4e5f60718" }, tool_response: {} }, e, null);
+      const runs = [{ event: "run", ts: new Date(Date.now() - 600000).toISOString(), async: true, tool_use_id: "t9", spawned_id: "a1b2c3d4", estimate_tokens: 1000 }];
+      return stop.length === 1 && stop[0].event === "result" && stop[0].task_id === "b1" && old[0]?.task_id === "b2" && none.length === 0
+        && runningTokens(runs) === 1000 && runningTokens([...runs, ...agentStop]) === 0;
     }],
     ["runs: จับคู่ คาด: กับลูกทีมและรอบตรวจที่สั่งจริงหลังจากนั้น · run ก่อน expect แรกไม่นับ", [], true, () => {
       const r = (ts, event, step) => ({ ts: `2026-11-08T${ts}`, event, step, workers: 2, review_rounds: 1 });

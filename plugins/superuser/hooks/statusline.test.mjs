@@ -296,3 +296,19 @@ test("คำสั่ง shell ที่ agent สั่ง TaskStop เอง (
   assert.equal(runningWorkers([sh], "0a0d4022", now).length, 1);
   assert.equal(runningWorkers([sh, { event: "result", task_id: "bt44", stopped: true }], "0a0d4022", now).length, 0);
 });
+
+test("finishedIds ลบไฟล์จำของแชตอื่นที่เก่าเกิน 7 วันตอนเริ่มจำแชตใหม่ · ไฟล์อื่นในโฟลเดอร์ไม่แตะ", async () => {
+  const { utimesSync } = await import("node:fs");
+  const dir = mkdtempSync(join(tmpdir(), "su-prune-"));
+  try {
+    const old = join(dir, "task-notices-aaaaaaaa.json"), fresh = join(dir, "task-notices-bbbbbbbb.json"), other = join(dir, "window-totals.json");
+    for (const f of [old, fresh, other]) writeFileSync(f, "{}");
+    const tenDays = (Date.now() - 10 * 86400000) / 1000;
+    utimesSync(old, tenDays, tenDays);
+    utimesSync(other, tenDays, tenDays);
+    const tr = join(dir, "t.jsonl");
+    writeFileSync(tr, notice("b1", "toolu_1", "completed", "done") + "\n");
+    finishedIds(tr, join(dir, "task-notices-cccccccc.json"));
+    assert.deepEqual(readdirSync(dir).sort(), ["t.jsonl", "task-notices-bbbbbbbb.json", "task-notices-cccccccc.json", "window-totals.json"]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
