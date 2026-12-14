@@ -855,6 +855,17 @@ const NEXT_OK = /นอกงาน|เสียเงิน|ย้อนไม�
 const NEXT_HEAD = /ทำต่อได้|ทำต่อเองได้|next options|\b(I|the agent) can (continue|pick up)\b|\b(I|the agent) can do (next|myself|on my own)\b/i;
 const DONE_HEAD = /เสร็จ|แล้ว|\b(done|finished|completed)\b/i;
 const LIST_ITEM = /^[ \t>]*([-*]|\d+[.)])\s+\S/;
+// ป้าย รอคุณ · ย้อนไม่ได้ ไม่ใช่ทางเลี่ยงการตัดสินใจ (เจ้าของ 2026-12-14: "ทำไมให้ research ไม่ได้เหรอ โดยไม่ต้องถาม ที่จริงควร research + vote ให้เลยนะ")
+// ตัวอย่างจริง: "รอคุณ อนุมัติ CR-13 ถึง CR-19 แล้วผมจะเขียนลง SRS" · "ย้อนไม่ได้ เปลี่ยนชื่อชั้นในของโค้ด ต้องเขียนโค้ดย้ายข้อมูล"
+// ข้อที่ขอให้เจ้าของอนุมัติหรือเลือก หรือเป็นงานโค้ดและเอกสารที่ย้อนได้ ไม่นับว่าผ่าน เว้นแต่บรรทัดนั้นมีขั้นที่ย้อนไม่ได้จริง (ส่ง · ลบ · จ่าย · deploy · merge)
+// งานที่ย้อนได้ผ่านได้เมื่อรอขั้นที่เจ้าของต้องทำเองจริง (บัตร · คีย์ · ลายเซ็น · ล็อกอิน)
+const OWNER_TAG = /ย้อนไม่ได้|รอคุณ|irreversible|waits on you/i;
+const ASKS_DECISION = /อนุมัติ|เลือก|ตัดสินใจ|ตกลง|เห็นด้วย|\b(approve|approval|decide|choose|pick|sign[- ]off)\b/i;
+const REVERSIBLE_WORK = /เขียน|แก้|เปลี่ยนชื่อ|ปรับ|สร้าง|ย้ายโค้ด|\b(write|edit|rename|refactor|implement|update|build)\b/i;
+const OWNER_ONLY_STEP = /บัตร|รหัสผ่าน|OTP|PIN|เซ็น|ลายเซ็น|ลงชื่อ|ล็อกอิน|คีย์|UAC|2FA|สแกน|ยืนยันตัวตน|\b(card|password|log ?in|signature|sign (the|a)|key|token|scan)\b/i;
+const IRREVERSIBLE_STEP = /ส่ง|ลบ|จ่าย|โอนเงิน|ชำระ|ซื้อ|เขียนทับ|deploy|release|ปล่อย|เผยแพร่|merge|production|ใช้งานจริง|ข้อมูลจริง|\b(send|email|delete|drop|pay|purchase|overwrite|publish|go live)\b/i;
+const hidesDecision = (l) => OWNER_TAG.test(l) && !IRREVERSIBLE_STEP.test(l)
+  && (ASKS_DECISION.test(l) || (REVERSIBLE_WORK.test(l) && !OWNER_ONLY_STEP.test(l)));
 export function nextOptionsGate(text) {
   const lines = String(text ?? "").split("\n");
   for (let i = 0; i < lines.length; i++) {
@@ -866,9 +877,12 @@ export function nextOptionsGate(text) {
     for (; j < lines.length && lines[j].trim() && !/^\s*\*\*/.test(lines[j]); j++) if (LIST_ITEM.test(lines[j])) items.push(lines[j]);
     const bad = items.filter((l) => !NEXT_OK.test(l));
     if (bad.length) return nextOptionsHow(bad.length, head);
+    const hidden = items.filter(hidesDecision);
+    if (hidden.length) return nextOptionsDecideHow(hidden.length, head);
   }
   return null;
 }
+const nextOptionsDecideHow = (n, head) => `Next-options gate (SuperUser): ${n} item(s) under "${head.slice(0, 60)}" carry \`รอคุณ\` or \`ย้อนไม่ได้\` on a choice or on reversible work, and the owner wants those settled by research and a 3-agent vote, never offered (2026-12-14: "ทำไมให้ research ไม่ได้เหรอ โดยไม่ต้องถาม ที่จริงควร research + vote ให้เลยนะ") — make the call per superuser references/autonomy.md and log it under **ตัดสินใจเอง**, do the reversible part now (code and documents on a branch can be undone; a data move keeps the old copy until release), then list only the step that is truly the owner's, named on its line: an owner-only action (card · key · signature · login) or the irreversible release itself (send to outsiders · delete real data · pay · deploy · merge)`;
 const nextOptionsHow = (n, head) => `Next-options gate (SuperUser): ${n} item(s) under "${head.slice(0, 60)}" are work you can do yourself, whatever the heading calls them (**ทำต่อได้** · **Next options** · ผมทำต่อได้เอง · work I can do next), and the owner wants every task finished without stopping (2026-12-05, again 2026-12-14) — do them now, the recommended one first, choosing between paths per superuser references/autonomy.md · keep an option only when it is new work beyond the request, spends money past the set budget, cannot be undone, or waits on an owner step, and mark why on its line: \`นอกงาน\` · \`เสียเงิน\` · \`ย้อนไม่ได้\` · \`รอคุณ\` (English reply: \`out of scope\` · \`costs money\` · \`irreversible\` · \`waits on you\`)`;
 
 // ── ด่านไม่ถามเจ้าของ (PreToolUse AskUserQuestion · โมดูล ask_gate ค่าเริ่มเปิด) ──
@@ -2825,7 +2839,12 @@ function selfTest() {
       && ["สิ่งที่ agent ทำเองได้ ทำเสร็จแล้ว:", "ผมทำเองได้แล้ว", "What I can do", "งานที่ทำต่อได้แล้ว", "Work I can continue — done"].every((h) => nextOptionsGate(`เสร็จ\n\n${h}\n- แก้ a.md\n- แก้ b.md`) === null)
       && /1 item\(s\)/.test(nextOptionsGate("Done\n\nNext options:\n1. Rerun the flaky cases\n2. Port the skill to Codex (out of scope)") ?? "")
       && nextOptionsGate("เสร็จ\n\nทำต่อได้:\n1. รัน eval ทั้ง 6 plugin ใหม่ (เสียเงิน: ราว $40 เกินงบ $15)\n2. ย้าย skill ไป plugin ใหม่ (นอกงาน)\nพิมพ์เลข") === null
-      && nextOptionsGate("เสร็จ ไม่มีอะไรค้าง") === null;
+      && nextOptionsGate("เสร็จ ไม่มีอะไรค้าง") === null
+      // ป้ายที่ใช้เลี่ยงการตัดสินใจ (คำตอบจริง 2026-12-14) → บล็อก · ขั้นของเจ้าของจริงหรือขั้นที่ย้อนไม่ได้จริง → ผ่าน
+      && /2 item\(s\) under "ทำต่อได้" carry/.test(nextOptionsGate("ทำต่อได้\n1. รอคุณ อนุมัติ CR-13 ถึง CR-19 แล้วผมจะเขียนลง SRS, FSD และกรณีทดสอบให้ตรงกับหน้าจอใหม่\n2. ย้อนไม่ได้ เปลี่ยนชื่อชั้นในของโค้ดเป็น lite-code ทั้งหมด ต้องเขียนโค้ดย้ายข้อมูลที่ผู้ใช้เก็บไว้ไปที่ใหม่ด้วย") ?? "")
+      && /1 item\(s\) under "Next options" carry/.test(nextOptionsGate("Done\n\nNext options:\n1. Approve CR-13 to CR-19, then I will update the SRS (waits on you)\n2. Merge PR #12 into main (irreversible)") ?? "")
+      && /1 item\(s\) under "ทำต่อได้" carry/.test(nextOptionsGate("เสร็จ\n\nทำต่อได้\n1. รอคุณ เลือกสีระหว่างฟ้ากับเขียว") ?? "")
+      && nextOptionsGate("เสร็จ\n\nทำต่อได้\n1. รอคุณ ล็อกอิน Canva แล้วผมจะแก้ภาพต่อ\n2. ย้อนไม่ได้ ลบไฟล์สำรองเก่า 120 ไฟล์\n3. รอคุณ อนุมัติให้ deploy ขึ้น production\n4. รอคุณ ตอบ UAC เพื่อติดตั้ง Docker แล้วผมจะสร้างฐานข้อมูลทดสอบ\n5. รอคุณ เซ็นสัญญาจ้าง แล้วผมจะส่งให้ลูกค้า\n6. Log in to Canva so I can export the board (waits on you)") === null;
   }]);
   gates.push(["handback: เจ้าของดูจอ Claude Code ด้วยตา (บล็อกผิดจริง 2026-12-04) → ผ่าน · ดูหน้าเว็บ หรือรันสคริปต์แล้วดู → ยังเตือน", [], true, () => {
     const head = "เสร็จ\n\n**ต้องให้คุณทำ**\n";
