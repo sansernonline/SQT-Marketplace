@@ -312,3 +312,13 @@ test("finishedIds ลบไฟล์จำของแชตอื่นที�
     assert.deepEqual(readdirSync(dir).sort(), ["t.jsonl", "task-notices-bbbbbbbb.json", "task-notices-cccccccc.json", "window-totals.json"]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("finishedIds ไม่สร้างโฟลเดอร์จำเอง · ไม่มีโฟลเดอร์ก็ยังคืน id ได้", () => {
+  const dir = mkdtempSync(join(tmpdir(), "su-nodir-"));
+  try {
+    const tr = join(dir, "t.jsonl"), cache = join(dir, "none", "task-notices-dddddddd.json");
+    writeFileSync(tr, notice("b7", "toolu_7", "killed", "was stopped by the user") + "\n");
+    assert.deepEqual([...finishedIds(tr, cache)], ["b7", "toolu_7"]);
+    assert.ok(!existsSync(join(dir, "none")));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

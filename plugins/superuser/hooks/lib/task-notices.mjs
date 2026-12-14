@@ -6,7 +6,7 @@
 //   (พบ 2026-12-14: งาน 6 ชิ้นที่จบไปแล้วยังนับว่ารันอยู่ 190 นาที · ผู้ใช้กด x ใน /tasks แล้วยังเห็น background)
 // อ่านต่อจาก byte เดิม แล้วจำ id ล่าสุดไว้ที่ ~/.claude/superuser/task-notices-<hash ของ transcript>.json
 // ข้อจำกัด: ข้อความที่โมเดลยกข้อความแจ้งมาพิมพ์ซ้ำทั้งก้อนก็นับว่าจบ · เกิดได้น้อยมาก และผลเสียแค่แถบล่างซ่อนงานเร็วไป
-import { openSync, readSync, closeSync, statSync, existsSync, writeFileSync, renameSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
+import { openSync, readSync, closeSync, statSync, existsSync, writeFileSync, renameSync, readdirSync, unlinkSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
@@ -59,11 +59,12 @@ export function finishedIds(transcript, cacheFile = transcript ? cacheFileFor(tr
   const got = readNew(transcript, offset);
   if (got.reset) ids = [];
   const fresh = got.text.includes("<task-notification>") ? noticeIds(got.text) : [];
-  if (got.offset !== offset || got.reset || fresh.length) {
-    ids = [...new Set([...ids, ...fresh])].slice(-KEEP_IDS);
+  // จำเฉพาะเมื่อมีโฟลเดอร์อยู่แล้ว ไม่สร้างเอง: self-test สร้าง ~/.claude/superuser บนเครื่อง CI ที่ temp อยู่ใต้ home
+  //   ด้วยชื่อย่อ (RUNNER~1) แล้วเทสต์ที่หาโฟลเดอร์ทีมจาก temp ขึ้นไปเจอโฟลเดอร์นี้ (CI Windows ล้ม 2026-12-14) · ไม่มีโฟลเดอร์ = อ่านใหม่ทุกครั้ง
+  ids = [...new Set([...ids, ...fresh])].slice(-KEEP_IDS);
+  if ((got.offset !== offset || got.reset || fresh.length) && existsSync(dirname(cacheFile))) {
     offset = got.offset;
     try {
-      mkdirSync(dirname(cacheFile), { recursive: true });
       if (saved == null) pruneOld(dirname(cacheFile));
       const tmp = `${cacheFile}.${process.pid}.tmp`;
       writeFileSync(tmp, JSON.stringify({ offset, ids }));
