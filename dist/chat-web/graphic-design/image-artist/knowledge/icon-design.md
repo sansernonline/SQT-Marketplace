@@ -14,7 +14,7 @@ Use when an app or brand needs icons or a favicon
 - The user says the icons look generic or AI-made
 - The user already has an SVG and wants it checked → skip to section 4
 
-Not for: a whole brand set → `brand-kit` · illustrations or photos → `image-generation` · whether a whole screen looks AI-made → `design-gate/no-ai-look`. Icons inside an app screen also use `ui-craft`; a brand system sets color and logo rules (`brand-kit`).
+Not for: a whole brand set → `brand-kit` · illustrations or photos → `image-generation` · paper-cut or geometric illustrations drawn as SVG → `paper-cut-geometric` (it takes icons from Lucide) · whether a whole screen looks AI-made → `design-gate/no-ai-look`. Icons inside an app screen also use `ui-craft`; a brand system sets color and logo rules (`brand-kit`).
 
 ## 1 · Split the job first
 

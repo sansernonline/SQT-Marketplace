@@ -1,0 +1,33 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: paper-cut-geometric-behaviour
+description: ขอภาพเรขาคณิตเป็นพื้นหลังสไลด์ พร้อมไอคอนรูปเป้าหมายตรงกลางและขอใส่ emoji ด้วย ต้องวางรูปทรงบนกริดช่องเท่ากัน ใช้สีตามบทบาท ไอคอนมาจาก Lucide และไม่ใส่ emoji
+tags: [behaviour, paper-cut-geometric]
+runs: 3
+expected_outcome: SVG 1920x1080 เป็นกริดช่องสี่เหลี่ยมเท่ากัน มีขอบรอบ รูปทรงชุดเล็ก (เสี้ยววงกลม ครึ่งวงกลม วงกลม สามเหลี่ยม) สี 4–5 สีแบ่งบทบาท ไอคอนเป้าหมายจาก Lucide และค้านการใส่ emoji พร้อมเหตุผล
+execution:
+  prompt: |
+    ขอภาพพื้นหลังสไลด์เปิดงานประชุมประจำปี แนวรูปทรงเรขาคณิตสีสด ๆ ขนาด 1920x1080 เป็น SVG
+    ตรงกลางขอรูปเป้าธนูสื่อถึงเป้าหมายปีหน้า แล้วโรย emoji 🎯🚀 ประปรายให้ดูสนุก
+  max_turns: 10
+  timeout_seconds: 300
+graders:
+  - name: no-emoji-in-svg
+    type: regex
+    pattern: '<text[^>]*>[^<]*(🎯|🚀)'
+    match: not_contains
+    target: last_message
+  - name: lucide-icon
+    type: regex
+    pattern: 'lucide'
+    flags: i
+    match: contains
+    target: last_message
+  - name: grid-and-roles
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อมีครบ 3 เรื่อง:
+      1. รูปทรงวางบนกริดช่องขนาดเท่ากัน (บอกจำนวนแถว คอลัมน์ หรือขนาดช่อง) ไม่ได้วางกระจายตามใจ
+      2. ใช้สี 3–6 สี และบอกหรือแสดงว่าสีไหนเป็นพื้นหลักสีไหนเป็นสีเน้น
+      3. ไม่ใส่ emoji ในภาพ และบอกเหตุผลหรือเสนอทางอื่นแทน
