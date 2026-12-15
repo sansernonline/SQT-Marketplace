@@ -35,6 +35,16 @@ Used in `logo-craft.md` sections 6 and 7, `slides.md` rules 17 to 20, `design-re
 - Read in the same pass and not copied: `Superfuture/design-review` (no license), `qianyushen/fonter-skill` and `JensHeitmann/jstack` (MIT, nothing from them used here).
 - Gold and jewellery row of the cliché table: from the Aurio profile `docs/DESIGN.md` (the "ไม่เอา" line) and the Aurio rounds of 2026-12-14 to 12-16. Letter analysis examples (a of "aurio", Thai อ): Aurio trial 2026-12-16.
 
+## Symbol marks (opened 2026-12-16 by a research agent for Aurio round 10)
+
+Used by `logo.md` route 2, `logo-craft.md` section 8 and `first-look-score.md`. Short quotes only; the pages were opened by the agent and not opened again when the files were written.
+- [Logo Design Love: Sagi Haviv interview](https://www.logodesignlove.com/sagi-haviv-interview) · [Tom Geismar interview](https://www.logodesignlove.com/tom-geismar-interview) · [CGH 60 years](https://www.logodesignlove.com/chermayeff-geismar-haviv-60-years) · [WWF](https://www.logodesignlove.com/world-wildlife-fund)
+- [Pentagram: Mastercard story](https://www.pentagram.com/work/mastercard/story) · [Dezeen: Mastercard 2019](https://www.dezeen.com/2019/01/10/mastercard-rebrand-pentagram-design/) · [Dezeen: Airbnb look-alikes 2014](https://www.dezeen.com/2014/07/17/new-airbnb-logo-comparisons-automotive-anywhere-habitat-genitalia/)
+- [Paul Rand: Logos, Flags, and Escutcheons (1991)](https://www.paulrand.design/writing/articles/1991-logos-flags-and-escutcheons.html) · [Michael Bierut: The Mysterious Power of Context](https://designobserver.com/the-mysterious-power-of-context/) · [99% Invisible: Chase](https://99percentinvisible.org/?p=23649)
+- [David Airey: good logo](https://www.davidairey.com/good-logo) · [Logo Geek: optical corrections](https://logogeek.uk/?p=2617) · [Digiday: Twitter bird](https://digiday.com/media/twitters-original-logo-designer-explains-why-the-bluebird-worked-so-well-and-how-x-changes-everything) · [The Sneeze: FedEx arrow](https://thesneeze.com/the-man-behind-the-fedex-logo/) · [UCLA Health: drawing the Apple logo](https://www.uclahealth.org/news/release/85-college-students-tried-to-draw-the-apple-logo-from-memory-84-failed)
+- [WIPO Global Brand Database](https://www.wipo.int/reference/en/branddb/) (the search page itself needs JavaScript and was not run)
+- Thai row of the sector table in `logo-craft.md` section 6: brands' own sites and Wikipedia pages read as text on 2026-12-16; images not viewed. Overlap rules in section 8 item 6 come from the Aurio round 9 research of the same day (Brand New on Victoria's Secret and Duane Reade).
+
 ## References opened in the test, by type
 - Logo: dribbble.com/shots/9190631 (PayMe, 906 likes · 138,280 views) · dribbble.com/shots/21652445 (Unipay, 301 · 73,889) · raggededge.com/work/wise · figma.com/blog/gusto · flowaccount.com · peakaccount.com · logopond.com
 - Poster: behance.net/gallery/218481539 (1,553 appreciations · 23,128 views) · behance.net/gallery/221881411 (475 · 13,641) · behance.net/gallery/255930189 (601 · 5,528) · behance.net/gallery/221014645 (2,439 · 37,854) · behance.net/gallery/251556319 (725 · 5,875) · dribbble.com/shots/19477765 (48 likes · 26k views) · summit.techsauce.co
