@@ -62,6 +62,7 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 - Stiffness check passed; the `ด่านก่อนลงมือ:` line is complete.
 - For a set of marks: the guess-the-job average is 4 or more **and no piece scores under 3**, and the board PNGs were sent into the chat. One weak piece hides inside a good average; redraw it before sending.
 - The 6 understanding answers and the tell-it-back line exist; every direction has its 4-line rationale and concept pack; the professional side-by-side has at most 1 no.
+- After the owner turns down a piece the critics passed: the miss is logged, and the next round opens with a taste board of real top pieces for the owner to point at (`first-look-score.md` "When the owner turns down what the critics passed").
 - After any owner feedback: the version note (changed · kept · why) sits beside the files, ties each change to the owner's own words, and lists what the owner praised under `คงไว้` with its exact value (hex, font, shape), untouched.
 
 ## References
@@ -384,7 +385,7 @@ Why: on 2026-12-05 the Quanton sub-project logos went through 3 rounds. The abst
 
 A score on its own drifts high, because the critic compares the piece with nothing. Put it beside the bar instead:
 
-1. Take 2 pieces of the same type from this round's reference board that a professional studio made and that carry a popularity or award signal (Awwwards · D&AD · Behance featured · a top-liked Dribbble shot · a known brand). Use the screenshots already on the board; they stay in `_to_delete/` and never go into the work.
+1. Take 2 pieces of the same type from this round's reference board that a professional studio made and that carry a popularity or award signal (Awwwards · D&AD · Behance featured · a top-liked Dribbble shot · a known brand). Use the screenshots already on the board; they stay in `_to_delete/` and never go into the work. Take them from the top of the type, not the client's industry average: industry pieces show fit, not beauty, and beating a dated competitor says little (Aurio 2026-12-15: 2 blind critics ranked our icon drafts 1st to 3rd above 4 real Thai gold-shop app icons, and the owner called every draft ugly).
 2. Run `scripts/small_size_sheet.py --type <type> <ours.png> <pro1.png> <pro2.png>` so all three sit at the same sizes on the same backgrounds.
 3. The critic, without being told which one is ours until after, answers per first-look criterion: would ours sit in this set without standing out as weaker? Yes or no, and for each no, the pixel area and what the pro pieces do there.
 4. Two or more no answers → fix those criteria before sending. Note the pro pieces with links on the board, so the owner sees the bar too.
@@ -407,6 +408,14 @@ On 2026-11-19 three fresh critics scored the same logo direction through two fix
 ## Checking the checker with the owner
 
 The owner may score the same 5 criteria. Record both in `scripts/evals/beauty/RESULTS.md`. If the critic and the owner differ by 2 on the same criterion in 2 or more pieces, rewrite that criterion's 0/1/2 text above with the owner's words and note the date.
+
+## When the owner turns down what the critics passed
+
+Every check in this file is an AI opinion, and the critics agree with each other more than with the owner. On 2026-12-15 two Aurio icon rounds scored 7–8 out of 10, 3 voters then picked one of them 3–0, and the owner turned both rounds down ("ไม่สวยซักอันเลย"). A pass here means the piece is tidy and fits the brief, not that this owner finds it beautiful. So when the owner turns down a piece the critics passed:
+
+- Log it as a critic miss in `scripts/evals/beauty/RESULTS.md` (critics' scores, the owner's words, the date) and in the profile's `บันทึกการเลือก`.
+- Start the next round from the owner's eye, not from another round of drafts: send a taste board of 6–9 real pieces of the type from top brands in different styles, numbered, beside at most 3 quick drafts built on the pattern those pieces share, and build on from the numbers the owner points at. Record the picks in the profile's `ต้องการ` so later rounds start from them. For app icons, Apple's public search API gives each brand's icon (`https://itunes.apple.com/search?term=<brand>&entity=software&country=<cc>`, field `artworkUrl512`, used 2026-12-15); the images stay in `_to_delete/` and never go into the work.
+- Until the owner has picked from such a board, every report on that project says the critics passed rounds the owner turned down, so a score is no promise.
 
 
 ## reference: flat-design.md
@@ -597,6 +606,8 @@ The owner rejected agent-drawn SVG icons (2026-10-26) and called past logos "AI-
 3. Keep the build script next to the mark so the mark can be rebuilt and edited exactly.
 4. Show it on a presentation sheet with a real use (a notification, a payslip, a leave-balance card), not in an empty rounded frame.
 
+Code draws tidy, not beautiful: the agent cannot see the mark while it draws, so polish that a designer adds by eye (optical balance, a curve eased by hand) is missing. Keep each code-drawn mark to what code does well, one real typeface glyph or wordmark and at most one added part, and when the session has an image tool (`image-generation` route 1), sketch candidates with it first and rebuild the pick from font glyphs. Say in the report which way the mark was drawn.
+
 ## Where to look
 
 | Source | What it gives | Popularity shown |
@@ -622,6 +633,7 @@ The owner rejected agent-drawn SVG icons (2026-10-26) and called past logos "AI-
 11. Make two versions of the mark: a **rich** one with light, shadow and dimensional shape for the hero use (app icon, sheet, signage), and a **flat** one-colour version for 16–32 px and print. The owner rejected a flat mark as stiff on 2026-11-19 ("ขอปรับให้มีลูกเล่นมากกว่านี้หน่อย แสงเงา รูปร่าง"). Depth follows `design-gate/design-references` `references/depth-and-light.md`: one light source, at most 3 layers. Since 2026-11-27 every direction also gets a full-colour **flat design** version, shown beside the rich one, and the owner picks the style ("อยากให้มีการใช้ style flat design ด้วย"). Its rules are in [`flat-design.md`](flat-design.md).
 12. Avoid the generic AI marks: letter in a rounded square, gradient blob, swoosh, circuit, infinity (`design-gate/no-ai-look` section 2, Logos).
 13. A one-letter or short mark that looks plain may live inside a **geometric frame** (cube, octagon, circle, offset lines), but only when the frame is an object from the product's world and the letter is built into it with the same stroke unit; a shape that only holds the letter is rule 12 again. The owner liked this route on 2026-12-14. Frame kinds, construction and the small-size test: [`geometric-frame.md`](geometric-frame.md).
+14. An app icon is one flat field with one mark on it. The tile is already a frame, so a box, rim or ring drawn inside it is a frame in a frame and reads as a template (a rule 13 frame stays allowed, because there the frame is the product's object and part of the mark, not a border). Premium brands keep it to a brand colour or white plus the wordmark or monogram (on the App Store 2026-12-15, for example: Tiffany & Co. wordmark on its blue, Chanel CC on black, Louis Vuitton LV on white, Chow Tai Fook characters on red). Depth from rule 11 lives inside the mark, such as a lit bead or a cut letter, never in frames around it. The Aurio drafts of 2026-12-15 each had an inner box or ring, and the owner turned all of them down.
 
 ## Logo family (responsive levels)
 

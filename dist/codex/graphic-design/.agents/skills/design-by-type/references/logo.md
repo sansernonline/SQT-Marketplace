@@ -11,6 +11,8 @@ The owner rejected agent-drawn SVG icons (2026-10-26) and called past logos "AI-
 3. Keep the build script next to the mark so the mark can be rebuilt and edited exactly.
 4. Show it on a presentation sheet with a real use (a notification, a payslip, a leave-balance card), not in an empty rounded frame.
 
+Code draws tidy, not beautiful: the agent cannot see the mark while it draws, so polish that a designer adds by eye (optical balance, a curve eased by hand) is missing. Keep each code-drawn mark to what code does well, one real typeface glyph or wordmark and at most one added part, and when the session has an image tool (`image-generation` route 1), sketch candidates with it first and rebuild the pick from font glyphs. Say in the report which way the mark was drawn.
+
 ## Where to look
 
 | Source | What it gives | Popularity shown |
@@ -36,6 +38,7 @@ The owner rejected agent-drawn SVG icons (2026-10-26) and called past logos "AI-
 11. Make two versions of the mark: a **rich** one with light, shadow and dimensional shape for the hero use (app icon, sheet, signage), and a **flat** one-colour version for 16–32 px and print. The owner rejected a flat mark as stiff on 2026-11-19 ("ขอปรับให้มีลูกเล่นมากกว่านี้หน่อย แสงเงา รูปร่าง"). Depth follows `design-gate/design-references` `references/depth-and-light.md`: one light source, at most 3 layers. Since 2026-11-27 every direction also gets a full-colour **flat design** version, shown beside the rich one, and the owner picks the style ("อยากให้มีการใช้ style flat design ด้วย"). Its rules are in [`flat-design.md`](flat-design.md).
 12. Avoid the generic AI marks: letter in a rounded square, gradient blob, swoosh, circuit, infinity (`design-gate/no-ai-look` section 2, Logos).
 13. A one-letter or short mark that looks plain may live inside a **geometric frame** (cube, octagon, circle, offset lines), but only when the frame is an object from the product's world and the letter is built into it with the same stroke unit; a shape that only holds the letter is rule 12 again. The owner liked this route on 2026-12-14. Frame kinds, construction and the small-size test: [`geometric-frame.md`](geometric-frame.md).
+14. An app icon is one flat field with one mark on it. The tile is already a frame, so a box, rim or ring drawn inside it is a frame in a frame and reads as a template (a rule 13 frame stays allowed, because there the frame is the product's object and part of the mark, not a border). Premium brands keep it to a brand colour or white plus the wordmark or monogram (on the App Store 2026-12-15, for example: Tiffany & Co. wordmark on its blue, Chanel CC on black, Louis Vuitton LV on white, Chow Tai Fook characters on red). Depth from rule 11 lives inside the mark, such as a lit bead or a cut letter, never in frames around it. The Aurio drafts of 2026-12-15 each had an inner box or ring, and the owner turned all of them down.
 
 ## Logo family (responsive levels)
 
