@@ -29,7 +29,7 @@ Cover the name and any text that gives the answer away, show the piece at the si
 
 Score each piece 1–5 (1 = cannot tell). Send only at an average of 4 or more, with no piece under 3. A single piece needs 4 or more.
 
-Why: on 2026-12-05 the Quanton sub-project logos went through 3 rounds. The abstract round (Bauhaus shapes, overlapping circles) scored 7/10 above, yet the owner asked for marks that "สื่อกว่านี้" (say more). The next round showed each job's own object (a plug into a data stack, candles in a flask, a shield with a check over a candle, a trade journal) and averaged 4.0 on this test; the owner called it perfect. A high score above with a low guess-the-job score means a pretty mark the owner will send back.
+Why: on 2026-12-05 the Quanton sub-project logos went through 3 rounds. The abstract round (Bauhaus shapes, overlapping circles) scored 7/10 above, yet the owner asked for marks that "สื่อกว่านี้" (say more). The next round showed each job's own object (a plug into a data stack, candles in a flask, a shield with a check over a candle, a trade journal) and averaged 4.0 on this test; the owner called it perfect. A high score above with a low guess-the-job score means a pretty mark the owner will send back. The opposite also happens: on 2026-12-15 a stack of gold bars scored 4/5 here for the Aurio icon and the owner turned it down as ugly, because a drawn object looks like clip-art. Reach the score through a reduced form (`meaning-first.md` section 0), never through an illustrated object.
 
 ## Hold it next to professional work (every type)
 
@@ -44,7 +44,7 @@ Sources (viewed 2026-12-05): Awwwards scores against its jury bar (awwwards.com/
 
 ## Send rule
 
-- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, the guess-the-job score is 4 or more (for a set: average 4 or more and no piece under 3), and the professional side-by-side has at most 1 no. The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
+- Send to the owner only when the first-look score is **7 or more with no 0**, the eye gate is 8/9 or more, the guess-the-job score is 4 or more (for a set: average 4 or more and no piece under 3), and the professional side-by-side has at most 1 no. The guess-the-job score is reported and does not hold the piece back when the profile's `ต้องการ` asks for abstract marks, or the owner has already picked the piece (same wording in `meaning-first.md` section 0), since the owner's eye beats the critics' guess (Aurio 2026-12-15). The 7 line follows Awwwards' Honorable Mention bar of 6.5 out of 10 (awwwards.com/about-evaluation, viewed 2026-11-19).
 - Below that: fix the lowest criterion first, render, score again. After 2 fix rounds still below 7, send with the score and say which criterion is short.
 - Score from the rendered PNG, never from code or the maker's description. The maker never scores their own work; a fresh `design-critic` does.
 
