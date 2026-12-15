@@ -1,5 +1,9 @@
 # Changelog — superuser
 
+## 4.23.7 — 2026-12-15
+
+- ด่านส่งงานคืน: คำแนะนำเรื่องคำสั่งที่ให้เจ้าของรันเองเดิมบอกว่า `!` รันใน Git Bash แต่เครื่อง Windows อาจเป็น PowerShell 5.1 ซึ่งไม่รับ `&&` (เจ้าของรันแล้วได้ "The token '&&' is not a valid statement separator" 2026-12-15) · ตอนนี้ให้บอกว่าพิมพ์ที่ไหน 1 บรรทัด 1 คำสั่ง ไม่ต่อด้วย `&&` หรือ `||`
+
 ## 4.23.6 — 2026-12-15
 
 - router: แถวใหม่ส่งคำว่า ภาพกระดาษตัด · paper cut · layered · ภาพหรือลายเรขาคณิต · geometric illustration · Bauhaus ไปที่ skill `paper-cut-geometric` ของ plugin `graphic-design` · `superuser/references/triggers.md` เพิ่มแถวเดียวกันให้หัวหน้าทีมอ่าน
