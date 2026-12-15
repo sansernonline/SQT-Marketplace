@@ -10,7 +10,8 @@ Steps 1–4 fill **one** brief, the 7-field `เนื้อหา:` brief in `d
 - what the piece is and what it must make people do;
 - who sees or hears it;
 - where it will be used, and in what size, length and format;
-- what is fixed (brand, deadline, budget, licences).
+- what is fixed (brand, deadline, budget, licences);
+- **the client's business and its competitors, researched before the first idea:** what the business sells and to whom, and 3–5 real competitors in the same industry, each with the link opened and the date, placed on the category map (brainstorm topic 5). Note what their marks share and which objects of the trade none of them use. Most of the 9 process pages checked on 2026-12-15 start here (Design Council Discover · IDEO · d.school Empathize · NN/g · Wheeler and Airey · Chermayeff & Geismar & Haviv). The summary and a one-line strategy open the first board, before any direction is drawn: in an owner or agent job as a notice the work does not wait on; in a client job the work also goes on, with `(รอยืนยัน · ผู้ใช้: ลูกค้าตกลงกลยุทธ์)` in the report until the client agrees in words (the first of 2 agreement rounds, Wheeler's process via David Airey; the second is on the directions in step 11).
 
 **Facts vs readings:** a missing fact (name, number, date, price, licence) gets `(รอยืนยัน · ผู้ใช้: <what to give>)`, never a guess. A reading (feeling, theme, what the name means) may be inferred and marked `(เดา)`. Both go in the end-of-job question.
 
@@ -40,6 +41,7 @@ Read `~/.claude/superuser-style.md` (preferred styles + choice log) and the proj
 
 ### 6 · Live references, same industry and same medium
 - Search now, not from memory. Use the type's sites, with feeling + carrier + style + industry in the query.
+- **At least half of the picked works are real businesses in the client's own industry** (`ref-criteria.md` rule 4): a gold-shop system gets real gold shops and gold brands, not jewellery showcases. The lead counts them before building and sends the search back when they are fewer than half (owner 2026-12-15: "นี่ได้ research ร้านทองมั่งหรือยัง ผมสั่งให้ reserch ก่อนนะ").
 - For each work, note the link, the date, a popularity number if the site shows one, and **what it communicates**. Borrow the craft (proportion, construction, material, timing), never the work itself.
 - When the owner asks mid-job for a new element, search 4–8 versions of that element first, then 3 fresh agents vote and the board shows the pick.
 - Details: `design-references` guide.
@@ -87,6 +89,7 @@ Read `~/.claude/superuser-style.md` (preferred styles + choice log) and the proj
 - **Real use:** put the piece where it will live, using real photos or real playback (a sign on a wall, a mug, a phone screen, a printed page, the voice over the actual video, a jingle on a phone speaker). A piece that only looks good on a blank canvas is not done. A piece in a set is also shown next to the passed pieces, and must read as the same family.
 - **Fresh critic:** a fresh critic who did not make it checks the real render or recording. Calibrate the critic against the owner's past scores, because critics run 1–2 points high. Send old and new in one call and ask which is better on each criterion.
 - **Target:** 8 on the owner's scale (7 with no 0 is the floor for sending, per graphic-design `first-look-score.md`). Stop after 2–3 fix rounds and send with the honest score and what is still short.
+- **Real people, when they can be reached:** show it to a few people from the audience in its real use and ask what it is for and what they remember, not which they like (NN/g, "Usability Testing 101", uses 5 people as its example value). Agents cannot reach them, so the report says `ยังไม่ได้ทดสอบกับคนจริง` until the owner shows it to real users. A test informs the choice and never votes on taste (Sagi Haviv, Logo Design Love interview, 2010).
 
 ### 11 · Present, record, hand off
 - **Present:** one board or page that opens with the brief in 3 lines, then every direction with its rationale (idea · why it answers the brief · trade-off · where it works best; graphic-design `design-by-type` `references/presentation.md`), references with links, the critic score, and open items marked `(รอยืนยัน)`. The pick is made by vote and marked on the page with its `D<n>` under **ตัดสินใจเอง**, no question; the owner can switch by number.
@@ -153,7 +156,12 @@ What design teams talk through before a product, brand or piece takes shape (res
 - [ ] Owner's pick and words recorded, with each word turned into a fix; final files, licences and a usage guide delivered
 - [ ] Every open item names who it waits on (`ผู้ใช้` · `agent` · `ภายนอก`), and the answer ends with **ต้องให้คุณทำ** when the user has items
 
-## Sources (viewed 2026-11-27)
+## Sources (viewed 2026-11-27 · process check 2026-12-15)
+- Design Council, The Double Diamond: https://www.designcouncil.org.uk/our-resources/the-double-diamond/
+- Stanford d.school, Design Thinking Bootleg: https://dschool.stanford.edu/resources/design-thinking-bootleg
+- Nielsen Norman Group, Usability Testing 101: https://www.nngroup.com/articles/usability-testing-101/
+- Logo Design Love, Brand identity process (Wheeler's stages): https://www.logodesignlove.com/brand-identity-process
+- Logo Design Love, Sagi Haviv interview: https://www.logodesignlove.com/sagi-haviv-interview
 - Design Council, Framework for Innovation (Double Diamond): https://www.designcouncil.org.uk/our-resources/framework-for-innovation/
 - Nielsen Norman Group, Contextual Inquiry (K. Flaherty, 2020): https://www.nngroup.com/articles/contextual-inquiry/
 - Smashing Magazine, From Kickoff To First Concept (A. Sycheva, 2026-07-10): https://smashingmagazine.com/2026/07/how-turn-brand-strategy-into-visual-direction/

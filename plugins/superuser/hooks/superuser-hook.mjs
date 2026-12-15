@@ -768,8 +768,10 @@ export function reviewGate(s) {
   return `Review gate (SuperUser): ${s.edited.length} work file(s) edited, but no new reviewer ran after the last edit — send a new \`reviewer\` per rule 3 (the work · the user's request · done-when), then fix the สูง and กลาง findings before finishing · if it is a small task the lead can truly check alone, put the line \`ข้ามรีวิว: <reason>\` (in an English reply: \`Review skipped: <reason>\`) in the final answer`;
 }
 
+const RETIRED_SKIP_LABEL = "Handback gate (SuperUser): the label `ข้ามลองก่อน:` was renamed to `ทำเองไม่ได้:` on 2026-12-14, and the owner still saw the old one on 2026-12-15 (\"ข้ามลองก่อน คุณแก้ skill ยังนะ\") — write the same line again starting with `ทำเองไม่ได้:` (English reply: `Handback skipped:`), keeping the reason";
+
 // ต้องให้คุณทำ ใส่เฉพาะที่ agent ทำเองไม่ได้ (autonomy.md) · ทุกข้อต้องบอกว่าลองแล้ว หรือเป็นของที่เจ้าของต้องทำเอง
-// (บทเรียน 2026-12-01: ส่ง install-global-rules.ps1 และ rebuild docker คืนผู้ใช้โดยไม่ลองก่อน) · ข้ามได้ด้วย `ทำเองไม่ได้: <เหตุผล>` (คำเดิม `ข้ามลองก่อน:` ยังใช้ได้ · เจ้าของถาม 2026-12-14 ว่าคำเดิมแปลว่าอะไร โหวต 3 เสียงเลือกคำใหม่)
+// (บทเรียน 2026-12-01: ส่ง install-global-rules.ps1 และ rebuild docker คืนผู้ใช้โดยไม่ลองก่อน) · ข้ามได้ด้วย `ทำเองไม่ได้: <เหตุผล>` (เจ้าของถาม 2026-12-14 ว่าคำเดิม `ข้ามลองก่อน:` แปลว่าอะไร โหวต 3 เสียงเลือกคำใหม่ · 2026-12-15 เจ้าของยังเห็นคำเดิมจาก session ที่ยังไม่ reload จึงบล็อกคำเดิมให้เขียนใหม่ ไม่รับเป็นคำสำรองอีก)
 // ไม่มีคำว่า password หรือ login: ทดสอบเปลี่ยนรหัสบนเครื่องทดสอบเป็นงานของ agent (ผู้ใช้สั่ง 2026-12-01) · ล็อกอินบัญชีของเจ้าของจริงให้เขียน ลองแล้ว:
 // restart นับเฉพาะ Claude Code (restart container เป็นงานของ agent · ผู้ตรวจ PR #185)
 // key นับเฉพาะเมื่อเจ้าของต้องหา key มาให้ ไม่ใช่ทุกบรรทัดที่มีคำว่า key (บทเรียน 2026-12-01: "restart gateway ให้อ่าน key ใหม่" หลุดด่าน)
@@ -834,11 +836,12 @@ export function reapNotice(prompt) {
 }
 const GO_WORD_HOW = `an item asks the owner to type a go-word, which stops the work until they write — start a background wait loop instead (Bash run_in_background with an until-loop, or Monitor) that checks the condition itself (the file exists · free memory ≥ N GB · the port answers) and carries on the moment it holds; a task Claude Code stopped for low memory counts too: the owner's rule is the request to resume, so run node "${RESOURCES}" wait in the background, then rerun the unfinished pieces yourself in a smaller batch; keep only the owner's real step on the line, without the go-word`;
 export function handbackGate(text) {
+  if (/(^|\n)\s*([-*>]\s*|\d+[.)]\s*)?(\*\*)?ข้ามลองก่อน(\*\*)?\s*:/.test(text ?? "")) return RETIRED_SKIP_LABEL;
   // หัวข้อรับทั้ง **ต้องให้คุณทำ** · **ต้องให้คุณทำ:** · **ต้องให้คุณทำ**: · ข้ามบรรทัดว่างหลังหัวข้อ · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
   const m = (text ?? "").match(/\*\*(ต้องให้คุณทำ|What you need to do)\s*:?\s*\*\*:?[^\n]*\n\s*\n?([\s\S]*?)(?=\n\s*\n|\n\*\*|$)/i);
   if (!m) return null;
   if (m[2].split("\n").some((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && isGoWord(l))) return `Handback gate (SuperUser): ${GO_WORD_HOW}`;
-  const skip = (text.match(/(^|\n)\s*(ทำเองไม่ได้|ข้ามลองก่อน|Handback skipped)\s*:\s*(\S[^\n]*)/i) ?? [])[3];
+  const skip = (text.match(/(^|\n)\s*(ทำเองไม่ได้|Handback skipped)\s*:\s*(\S[^\n]*)/i) ?? [])[3];
   if (skip && !WEAK_SKIP.test(skip)) return null;
   const bad = m[2].split("\n").filter((l) => /^\s*([-*]|\d+[.)])\s+\S/.test(l) && !ownerItem(l));
   if (!bad.length) return null;
@@ -1267,13 +1270,43 @@ export function languageStop(input, teamDir) {
   try { return languageGate(languageSource(humanRequests(input.transcript_path)), finalTextOf(input)); } catch { return ""; /* unreadable transcript → no check */ }
 }
 
+// งานที่ชวนเจ้าของเปิด ดู ตรวจ หรือเลือกไฟล์ ต้องให้ path เต็มจริง ไม่ใช่ path ย่อจากโฟลเดอร์โปรเจกต์ (เจ้าของ 2026-12-15:
+// "พวกงานที่บอกว่าให้เลือกดูได้เลย ตรวจงานให้หน่อย ดูผลให้หน่อย ฯลฯ ให้ระบุ absolute path จริงมาด้วย") · กฎอยู่ใน human-writing ข้อ 4
+// ตั้งแต่ PR #309 แต่ไม่มีด่าน คำตอบใน session เดียวกันยังให้ `_to_delete/...` · ป้ายหลักฐาน ตรวจจริง ไม่นับเป็นคำชวนตรวจ
+// ดูแล ดูเหมือน ไม่ใช่คำชวนดู · path ต้องลงท้ายนามสกุลไฟล์หรือ / ของโฟลเดอร์ branch `feat/x` · `@scope/pkg` · `and/or` · โดเมนไม่มี https จึงไม่นับ
+// (ผู้ตรวจ PR รอบ 1 ลองแล้วบล็อกผิดทั้งหมดนี้) · path มีช่องว่างนับเมื่อคำแรกมี / เช่น `docs/My Report.pdf` ส่วน `cat docs/a.md` เป็นคำสั่ง
+// ตรวจ เลือก ลอง check pick ใช้ทั้งชวนเจ้าของและรายงานงานตัวเอง ("ตรวจ `README.md` แล้ว") จึงนับเฉพาะบรรทัดที่ไม่ได้รายงานว่าทำแล้ว (ผู้ตรวจ PR รอบ 2)
+const VIEW_ASK = /ดู(?!แล|เหมือน)|เปิด|รีวิว|อยู่ที่|อยู่ใน|\b(open|view|look|review|see|saved|lives)\b/i;
+const CHECK_ASK = /ตรวจ|เลือก|ลอง|\b(check|pick|try)\b/i, DONE_REPORT = /แล้ว|ผ่าน|\b(done|passed|checked|tried)\b/i;
+const asksToView = (l) => VIEW_ASK.test(l) || (CHECK_ASK.test(l) && !DONE_REPORT.test(l));
+const EVIDENCE_TAG = /ตรวจจริง|ยังไม่ได้ตรวจ/g;
+const PATH_PART = "[\\w.@\\- \\u0E00-\\u0E7F]+";
+const RELATIVE_PATH = new RegExp(`^(\\.{1,2}[\\\\/])?${PATH_PART}([\\\\/]${PATH_PART})*[\\\\/]?$`);
+const DOMAIN_START = /^[\w-]+(\.[\w-]+)*\.(com|net|org|io|dev|app|co|th|ai|me)(\.\w{2})?([\\/]|$)/i;
+const isRelativePath = (c) => !/^([A-Za-z]:[\\/]|[\\/~@])/.test(c) && !DOMAIN_START.test(c) && !/^[A-Z]\w*\.js$/.test(c) && RELATIVE_PATH.test(c)
+  && (!/ /.test(c) || /[\\/]/.test(c.split(" ")[0])) && (/\.[A-Za-z]\w{0,4}$/.test(c) || /[\\/]$/.test(c));
+export function pathGate(text) {
+  const found = [];
+  let inFence = false, inHandback = false;
+  for (const line of (text ?? "").split("\n")) {
+    if (/^\s*```/.test(line)) { inFence = !inFence; continue; }
+    if (/(ต้องให้คุณทำ|What you need to do)/i.test(line) && /\*\*|^#|:\s*$/.test(line)) inHandback = true;
+    else if (!line.trim()) inHandback = false;
+    if (inFence || !(inHandback || asksToView(line.replace(EVIDENCE_TAG, "")))) continue;
+    for (const [, c] of line.matchAll(/`([^`\n]+)`/g)) { const path = c.trim().replace(/(:\d+(:\d+)?|#L\d+(-L?\d+)?)$/, ""); if (isRelativePath(path)) found.push(c.trim()); }
+  }
+  if (!found.length) return null;
+  const list = [...new Set(found)].slice(0, 4).map((c) => `\`${c}\``).join(" · ");
+  return `Path gate (SuperUser): ${found.length} file path(s) the owner is asked to open, view, check or pick are short paths (${list}) — write each one as its full absolute path in a code span, such as \`C:/Projects/Shop/docs/logo/sheets/board.png\`, so it opens from any folder (owner 2026-12-15: "ให้ระบุ absolute path จริงมาด้วย" · human-writing step 4)`;
+}
+
 // Stop in a project with no .claude/superuser/ folder: the gates that read only the final answer still run (seen 2026-12-06:
 // the Any Memory session handed the owner a `! powershell …` line to run and click Yes, because Stop returned before the
 // handback gate) · the review, resume and ledger gates need the team folder's state, so they stay off there
 export function noRootStopGates(input) {
   if (input.agent_id || input.stop_hook_active) return "";
   let handback = "";
-  if (moduleOn(null, "handback_check")) try { const text = finalTextOf(input); handback = handbackGate(text) || nextOptionsGate(text) || ""; } catch { /* no answer to read → no check */ }
+  if (moduleOn(null, "handback_check")) try { const text = finalTextOf(input); handback = handbackGate(text) || nextOptionsGate(text) || pathGate(text) || ""; } catch { /* no answer to read → no check */ }
   // claim_check needs no team folder: its state goes to the user's superuser folder, as the split gate's does (read 2026-12-11:
   // the check sat only in the team-folder gates, so in a project without .claude/superuser/ a made-up link passed)
   let claim = "";
@@ -1303,7 +1336,7 @@ function otherStopGates(input, teamDir, root) {
   const review = moduleOn(teamDir, "review_gate"), rules = modOn(teamDir, "stop_rules"), resume = moduleOn(teamDir, "resume_check"), card = moduleOn(teamDir, "card_gate"), handback = moduleOn(teamDir, "handback_check"), claims = moduleOn(teamDir, "claim_check");
   if (!review && !rules && !resume && !card && !handback && !claims) return "";
   const s = withFinalText(gateState(teamDir, input.transcript_path), input.last_assistant_message);
-  return (review && reviewGate(s)) || (resume && resumeGate(s, !!contextFile(teamDir, root), root)) || (card && cardGate(root, s.lastText)) || (handback && (handbackGate(s.lastText) || nextOptionsGate(s.lastText))) || (claims && !input.agent_id && claimGate(s, s.lastText)) || (rules && stopRules(s, teamDir, root, HERE, input)) || "";
+  return (review && reviewGate(s)) || (resume && resumeGate(s, !!contextFile(teamDir, root), root)) || (card && cardGate(root, s.lastText)) || (handback && (handbackGate(s.lastText) || nextOptionsGate(s.lastText) || pathGate(s.lastText))) || (claims && !input.agent_id && claimGate(s, s.lastText)) || (rules && stopRules(s, teamDir, root, HERE, input)) || "";
 }
 
 // ── ด่านแตกงาน (PreToolUse ของหัวหน้าทีม) ───────────────────────────────
@@ -2802,7 +2835,11 @@ function selfTest() {
       && /Handback gate/.test(handbackGate(`${head}- เปิด https://test.example.com ลองเปลี่ยน password แล้วเปลี่ยนกลับ`) ?? "")
       && handbackGate(`${head}- ลองแล้ว: classifier ปฏิเสธ docker compose · วางคำสั่ง ! cp a b ครั้งเดียว\n- ซื้อ VPS แล้วบอกผม\n- ให้คนที่ไม่เคยใช้ลองต่อเอง`) === null
       && handbackGate(`Done\n\n**What you need to do**\n- Restart Claude Code, then try one English question`) === null
-      && handbackGate(`${head}- rebuild docker\n\nข้ามลองก่อน: เครื่องนี้ไม่มี docker`) === null
+      && handbackGate(`${head}- rebuild docker\n\nทำเองไม่ได้: เครื่องนี้ไม่มี docker`) === null
+      && /renamed to `ทำเองไม่ได้:`/.test(handbackGate(`${head}- rebuild docker\n\nข้ามลองก่อน: เครื่องนี้ไม่มี docker`) ?? "")
+      && /renamed to `ทำเองไม่ได้:`/.test(handbackGate("ข้ามลองก่อน: GEMINI_API_KEY ต้องขอจาก Google AI Studio เองด้วยบัญชีของคุณ") ?? "")
+      && ["- ข้ามลองก่อน: x", "1. ข้ามลองก่อน: x", "> ข้ามลองก่อน: x", "**ข้ามลองก่อน:** x"].every((l) => /renamed to/.test(handbackGate(l) ?? ""))
+      && handbackGate("ป้าย `ข้ามลองก่อน` เปลี่ยนเป็น `ทำเองไม่ได้:` แล้ว") === null
       && handbackGate("เสร็จ ไม่มีอะไรต้องทำ") === null
       // รูปหัวข้อที่มีโคลอน · บรรทัดว่างหลังหัวข้อ · รายการเลข · restart container ไม่ใช่ของเจ้าของ (ผู้ตรวจ PR #185)
       && /Handback gate/.test(handbackGate("เสร็จ\n\n**ต้องให้คุณทำ:**\n- rebuild docker") ?? "")
@@ -2814,10 +2851,10 @@ function selfTest() {
     const head = "เสร็จ\n\n**ต้องให้คุณทำ**\n";
     const hermes = `${head}- ปิดหน้าต่าง Hermes ที่เปิดค้างอยู่ทั้งหมด แล้วเปิด PowerShell หน้าต่างใหม่\n- รัน \`hermes gateway restart\` เพื่อให้ gateway ที่รันเบื้องหลังอ่าน key ใหม่\n- \`cd\` ไปที่โฟลเดอร์โปรเจกต์ไหนก็ได้ แล้วพิมพ์ \`hermes\` พอ Hermes ถามเรื่องคำสั่ง \`amem-hook\` ให้ตอบอนุมัติ\n- คุยกับ Hermes 1 รอบแล้วพิมพ์ \`/exit\``;
     return /4 item\(s\)/.test(handbackGate(hermes) ?? "")
-      && /can do itself/.test(handbackGate(`${hermes}\n\nข้ามลองก่อน: ต้องเปิดหน้าต่างใหม่ให้ตัวแปรเข้า`) ?? "")
+      && /can do itself/.test(handbackGate(`${hermes}\n\nทำเองไม่ได้: ต้องเปิดหน้าต่างใหม่ให้ตัวแปรเข้า`) ?? "")
       && /can do itself/.test(handbackGate(`${head}- run hermes and approve the hook\n\nHandback skipped: the CLI is interactive`) ?? "")
       && handbackGate(`${head}- กด Shift+Tab ใน session AnyMemory\n- พิมพ์ \`/reload-plugins\` ใน session นั้น\n- ใส่ API key ของ OpenAI ใน .env`) === null
-      && handbackGate(`${head}- กด Shift+Tab\n\nข้ามลองก่อน: ปุ่มในหน้าต่าง session อื่นต้องกดเอง`) === null
+      && handbackGate(`${head}- กด Shift+Tab\n\nทำเองไม่ได้: ปุ่มในหน้าต่าง session อื่นต้องกดเอง`) === null
       && handbackGate(`${head}- rebuild docker\n\nทำเองไม่ได้: เครื่องนี้ไม่มี docker`) === null
       && /can do itself/.test(handbackGate(`${hermes}\n\nทำเองไม่ได้: ต้องเปิดหน้าต่างใหม่ให้ตัวแปรเข้า`) ?? "")
       && /ทำเองไม่ได้: <reason>/.test(handbackGate(`${head}- rebuild docker`) ?? "");
@@ -2825,11 +2862,37 @@ function selfTest() {
   gates.push(["handback: ขอให้เจ้าของพิมพ์คำส่งสัญญาณ (คำตอบจริง 2026-12-05) → เตือนแม้มีบรรทัดข้าม · ดูด้วยตาแล้วบอกว่าผิดตรงไหน → ผ่าน", [], true, () => {
     const head = "เสร็จ\n\n**ต้องให้คุณทำ**\n";
     return /wait loop/.test(handbackGate(`${head}- ปิด Chrome, Edge, VS Code และหน้าต่าง Claude ที่ไม่ได้ใช้ แล้วพิมพ์ว่า "พร้อม"`) ?? "")
-      && /wait loop/.test(handbackGate(`${head}- รัน \`claude setup-token\` แล้วล็อกอิน เสร็จแล้วพิมพ์บอกผมว่า "ใส่ token แล้ว"\n\nข้ามลองก่อน: ต้องล็อกอินบัญชีของคุณ`) ?? "")
+      && /wait loop/.test(handbackGate(`${head}- รัน \`claude setup-token\` แล้วล็อกอิน เสร็จแล้วพิมพ์บอกผมว่า "ใส่ token แล้ว"\n\nทำเองไม่ได้: ต้องล็อกอินบัญชีของคุณ`) ?? "")
       && /wait loop/.test(handbackGate("Done\n\n**What you need to do**\n- Log in, then let me know when it is done") ?? "")
       && ["พิมพ์ \"รันต่อ\" เมื่อพร้อม", "พิมพ์ “รันต่อ” เมื่อพร้อม", "พิมพ์ \"พร้อม\" มาได้เลย", "พิมพ์ รันต่อ เมื่อพร้อม", "บอกผมเมื่อพร้อม แล้วผมจะรันต่อ", "ส่งคำว่า \"รันต่อ\" มาเมื่อพร้อม", "Reply \"ok\" and I will start the next round", "Let me know once the machine is freer", "Type continue when ready", "Type \"continue\" when ready; I will run 3 at a time", "ตอบ \"ok\" แล้วผมจะเริ่มรอบถัดไป", "ปิด Chrome แล้วพิมพ์ว่า \"พร้อม\"", "รัน `claude setup-token` เสร็จแล้วพิมพ์บอกผมว่า \"ใส่ token แล้ว\"", "Log in, then let me know when it is done", "แจ้งผมว่า \"พร้อม\" เมื่อปิดโปรแกรมเสร็จ", "พิมพ์ \"go\" มาเมื่อพร้อม", "พิมพ์ \"ไปต่อ\" เมื่อเครื่องว่าง", "ตอบกลับมาว่าเสร็จแล้ว ผมจะรันต่อ", "ส่งข้อความหาผมเมื่อพร้อม แล้วผมจะเริ่มใหม่", "บอกผมด้วยเมื่อพร้อม", "เมื่อพร้อมให้พิมพ์ \"ทำต่อ\"", "พิมพ์ \"ok\" มาเมื่อปิด Chrome แล้ว", "Ping me when you are ready and I will resume", "Reply \"go\" once memory is free", "Just say the word and I will rerun the batch", "Type \"resume\" once you have closed Chrome", "Let me know if you want me to continue", "When ready, reply \"continue\"", "Message me \"ready\" after the reboot", "พิมพ์ \"รันต่อ\" เมื่อพร้อม (ย้อนไม่ได้)", "Type \"continue\" when ready (irreversible)", "บอกผมเมื่อพร้อม · ยืนยันก่อน", "พิมพ์ \"รันต่อ\" เมื่อพร้อม · รออนุมัติ", "พิมพ์ \"รันต่อ\" เมื่อพร้อม (งานนี้ย้อนไม่ได้) ลองแล้ว: Claude Code หยุดงานเพราะหน่วยความจำต่ำ", "เมื่อเครื่องว่างแล้วพิมพ์ \"รันต่อ\" มาได้เลย", "พิมพ์ว่า \"ปิดแล้ว\" เมื่อปิดโปรแกรมเสร็จ", "ตอบ \"เริ่มเลย\" แล้วผมจะรันชุดถัดไป", "ถ้าพร้อมแล้วบอกผมได้เลย", "แจ้งมาเมื่อเครื่องพร้อม แล้วผมจะทำต่อ", "พิมพ์ \"ต่อ\" มาเมื่อพร้อม", "Reply \"done\" when the reboot finishes", "Let me know when memory frees up", "Type \"go\" and I will continue the batch", "Just reply \"continue\" to pick up where I stopped", "Once Chrome is closed, say \"ready\"", "Ping me once the download finishes", "Send \"ok\" when you have closed the apps", "พิมพ์ \"รันต่อ\" ในแชทนี้เมื่อพร้อม", "ปิด Chrome แล้วพิมพ์ \"ต่อ\" มา", "Type \"continue\" in the chat when ready", "Reply \"continue\" to your Claude window when ready", "Type \"proceed\" when ready", "Once you are ready, let me know", "Type \"next\" and I will run the rest", "พิมพ์ \"รันต่อ\" ในหน้าต่าง Claude Code เมื่อพร้อม", "พร้อมเมื่อไหร่ก็พิมพ์มาบอกได้เลย", "Say go when ready", "ถ้าพร้อมแล้วพิมพ์ \"ต่อ\" ได้เลย", "Type \"proceed\" when you are ready", "Type \"continue\" in this chat when ready", "Reply \"continue\" here when ready"].every((l) => /wait loop/.test(handbackGate(`${head}- ${l}`) ?? ""))
       && ["พิมพ์คำสั่ง `claude /login` แล้วจะมีหน้าเว็บให้ล็อกอินบัญชีของคุณ", "พิมพ์ลงช่อง \"OTP\" แล้วจะเข้าแอปธนาคารได้ ลองแล้ว: OTP ส่งไปที่มือถือคุณ", "ในหน้าต่างของธนาคาร ให้ตอบ \"ยืนยัน\" แล้วจะได้ SMS รหัส OTP", "ดูปุ่มบนมือถือแล้วบอกว่า \"เขียว\" แล้วผมจะแก้สีให้ตรง", "ตอบ \"ยืนยัน\" แล้วผมจะลบไฟล์สำรองเก่า 120 ไฟล์ (ย้อนไม่ได้ · ยืนยันก่อน)", "พิมพ์ \"ต่อ\" ในแชท LINE ของร้านเพื่อต่ออายุแพ็กเกจ (เสียเงิน)", "เปิดแอป K PLUS แล้วพิมพ์ \"ต่อ\" ในช่องข้อความของ Call Center เพื่อต่อบัตร", "พิมพ์รหัส \"PIN\" เมื่อพร้อม ที่เครื่องรูดบัตรของร้าน", "Type \"yes\" when you're ready to delete the 120 old backups (irreversible)", "Type \"continue\" on the bank app screen to finish the card renewal on your phone", "Say \"resume\" to the airline's phone robot to rebook the flight", "พิมพ์ `/reload-plugins` เมื่อพร้อม เพราะ plugin อัปเดตแล้ว", "ตอบ \"ใช่\" ในหน้าต่างยืนยันของ Windows ที่เด้งขึ้นมา", "เปิดแอปบนมือถือของคุณ ให้บอกว่าขึ้นข้อความอะไร แล้วผมจะแก้", "พิมพ์รหัส OTP ที่ส่งไปมือถือลงในหน้าล็อกอินของ Shopee", "ตอบ \"ตกลง\" ในอีเมลของธนาคารเพื่อยืนยันการเปิดบัญชี", "ส่ง \"สลิปโอนเงิน\" ให้ร้านในแชท LINE ภายในวันนี้", "บอกลูกค้าว่า \"พร้อมส่งของพรุ่งนี้\" ในแชท Shopee", "พิมพ์ \"ต่อ\" ที่ตู้ ATM เพื่อทำรายการต่อ", "ตอบ \"ใช่\" เมื่อ Windows ถามว่าจะให้แอปแก้เครื่องไหม", "พิมพ์ \"รันต่อ\" ในกลุ่ม LINE ของทีมเพื่อแจ้งพี่หมูว่าระบบกลับมาแล้ว", "Type your PIN when ready on the card terminal", "Reply \"STOP\" to the SMS from the courier to unsubscribe", "Say \"yes\" to the bank officer on the phone to confirm your identity", "Send \"done\" to your accountant on LINE after you sign the form", "Tell your landlord when you are ready to sign the lease", "Type \"continue\" in the installer window on the Mac to finish setup", "พิมพ์ \"เริ่มเลย\" ในแชทบอทของสายการบินเพื่อเปลี่ยนเที่ยวบิน", "Message me the error text after the crash so I can fix it", "ตอบ \"ใช่\" ในกล่อง UAC ของ Windows เพื่อติดตั้ง Docker Desktop", "สแกน QR ด้วยแอป LINE บนมือถือเพื่อเชื่อมบัญชี LINE OA", "กรอกเลข OTP ที่ส่งไปมือถือ ลงช่องในหน้าเว็บกรมสรรพากร", "พิมพ์ \"ยอมรับ\" ในช่องข้อตกลงของ GitHub แล้วกด Accept", "โทรหาธนาคารแล้วบอกว่า \"ต้องการปลดล็อกบัตร\"", "ส่งลิงก์นี้ให้คุณสมชายทางอีเมล เพื่อให้เขาเซ็นสัญญา", "บอกพนักงานบัญชีว่า \"เอกสารพร้อมแล้ว\" ทางโทรศัพท์", "แจ้งลูกค้าว่า \"ของพร้อมส่งแล้ว\" ทางแชท Shopee", "ตอบ \"ok\" ในหน้าต่าง Git Credential Manager ที่เด้งขึ้นมา เพื่อให้ผมดึงโค้ดได้", "พิมพ์ PIN ที่เครื่อง EDC เมื่อพนักงานยื่นให้", "Reply \"YES\" to the SMS from AIS to confirm the plan change", "Type your password into the macOS keychain prompt when it appears", "Tell the courier \"leave it at the door\" when they call", "Say \"confirm\" to the bank's voice assistant to unlock the card", "Approve the login request on your phone when it pops up", "Let me know which colour you prefer, blue or green", "Send me the screenshot of the error after you open the app", "เปิด Chrome แล้วล็อกอิน Google ด้วยบัญชีของคุณ ลองแล้ว: ต้องใช้รหัสผ่านของคุณ", "พิมพ์ \"ต่อ\" ใน LINE ของร้านเพื่อต่อสมาชิก", "ตอบ \"เสร็จแล้ว\" ให้ครูในกลุ่ม LINE ห้องเรียน", "แจ้งลูกค้าว่า \"ของพร้อมส่งแล้ว\" ทางแชท Shopee", "บอกลูกค้าว่า \"ส่งของแล้ว\" ทางโทรศัพท์", "แจ้งร้านว่า \"โอนเงินแล้ว\" ทาง LINE", "บอกแม่ว่า \"จองตั๋วแล้ว\"", "แจ้งHRว่า \"ส่งเอกสารแล้ว\" ทางอีเมล", "Say \"yes\" when the bank officer asks for consent"].every((l) => !/wait loop/.test(handbackGate(`${head}- ${l}`) ?? ""))
       && handbackGate(`${head}- ล็อกอินบัญชี claude.ai ของคุณ ลองแล้ว: ต้องใช้เบราว์เซอร์ของคุณ · ผมเฝ้าไฟล์ token อยู่ จะรันต่อเองทันทีที่ไฟล์มา`) === null;
+  }]);
+  gates.push(["path gate: ชวนเปิด ดู ตรวจ เลือกไฟล์ ด้วย path ย่อ → เตือน · path เต็ม · ไม่มีคำชวน · รุ่น · ในบล็อกโค้ด → ผ่าน", [], true, () => {
+    // ข้อความจริงจากคำตอบ 2026-12-15 ที่เจ้าของทักว่าให้ path เต็ม
+    const real = "คำขอ: R286.1 เสร็จ (ค้นจาก 9 แหล่ง ผลอยู่ใน `_to_delete/2026-12-15-design-process/central-pattern.md`)";
+    return /1 file path\(s\)/.test(pathGate(real) ?? "")
+      && /2 file path\(s\)/.test(pathGate("เสร็จ\n\nเปิดดูบอร์ด `docs/design/logo/sheets/board-final.png` ได้เลย\n- ตรวจ `final/` ทั้ง 17 ไฟล์") ?? "")
+      && /1 file path\(s\)/.test(pathGate("Done. Open `reports/q3.pdf` to check the totals.") ?? "")
+      && /1 file path\(s\)/.test(pathGate("เลือกแบบที่ชอบจาก `board.png`") ?? "")
+      && pathGate("เปิดดูบอร์ด `C:/_DATA/Work/Aurio/docs/design/logo/sheets/board-final.png` ได้เลย") === null
+      && pathGate("ดู `~/.claude/CLAUDE.md` และ `/home/u/report.md`") === null
+      && pathGate("แก้ `plugins/superuser/hooks/superuser-hook.mjs` แล้ว") === null
+      && pathGate("แก้ `a/b.md` แล้ว (ตรวจจริง)") === null
+      && pathGate("ลองรุ่น `4.23.5` แล้ว · ดู `v1.2.10` · ลองป้าย `ทำเองไม่ได้:` · ดู `superuser:quick`") === null
+      && pathGate("ลองรันแบบนี้\n```bash\ncat docs/a.md\n```\nเสร็จ") === null
+      && pathGate("พิมพ์ `/reload-plugins` แล้วลองใหม่") === null
+      && pathGate("ลองรัน `python docs/design/logo/r9/export_final_a.py out`") === null
+      && /1 file path\(s\)/.test(pathGate("**ต้องให้คุณทำ**\n- เปิด `Downloads/My File.png` แล้วเลือกแบบ") ?? "")
+      && /1 file path\(s\)/.test(pathGate("ดูไฟล์ทั้งหมดใน `docs\\design\\logo\\final\\`") ?? "")
+      && /1 file path\(s\)/.test(pathGate("**ต้องให้คุณทำ**\n- วางไฟล์ที่ `docs\\design\\board.png`") ?? "")
+      && /2 file path\(s\)/.test(pathGate("ดู `docs/a.md:12` และ `docs/design/board.png#L3`") ?? "")
+      && ["ดูเหมือนว่า branch `claude/design-process-and-industry-refs` พร้อมแล้ว", "เปิด PR จาก `feat/new-login` แล้ว", "ติดตั้ง `@scope/pkg` แล้วลอง",
+        "ลองใช้ `and/or` ดู", "ตรวจ `example.com/docs` แล้ว", "ดู `github.com/org/repo` ได้", "ดูแลระบบด้วย `docs/a.md`", "ลองเรียก `superuser/quick` ดู",
+        "ลองรัน `cat docs/a.md` ดู", "แก้ `plugins/superuser/hooks/superuser-hook.mjs` และ `README.md` แล้ว ตรวจ self-test ผ่าน 505/505",
+        "ตรวจ `README.md` แล้ว ไม่ต้องแก้", "ตรวจ `plugins/superuser/skills/` แล้ว", "| `hooks/a.mjs` | ตรวจแล้วผ่าน |", "ดู `Next.js` กับ `Node.js` แล้ว"].every((l) => pathGate(l) === null)
+      && /1 file path\(s\)/.test(pathGate("ตรวจงานใน `report/q3.xlsx` ให้หน่อย") ?? "")
+      && /1 file path\(s\)/.test(pathGate("เลือกแบบจาก `sheets/board.png`") ?? "");
   }]);
   gates.push(["next options: ทำต่อได้ ที่ agent ทำเองได้ → เตือน · ทุกข้อมีป้าย นอกงาน/เสียเงิน/ย้อนไม่ได้/รอคุณ → ผ่าน · ไม่มีหัวข้อ → ผ่าน", [], true, () => {
     const real = "เสร็จ\n\n**ทำต่อได้**\n1. คัดแยกและแก้ตัวตรวจ 13 ตัว แล้วเปิด PR **(แนะนำ**)\n2. รันเคสที่แกว่งเพิ่มเป็น 5 รอบ\n3. หยุดไว้แค่นี้\n\nตอบเป็นตัวเลขได้เลย";
@@ -2926,7 +2989,7 @@ function selfTest() {
       && /Handback gate/.test(handbackGate(`${head}- เปิดหน้า /login ดูว่า redirect ถูก`) ?? "")
       && /Handback gate/.test(handbackGate(`${head}- แก้ /config/app.json แล้วลองใหม่`) ?? "")
       && handbackGate(`${head}- ใส่ OpenAI key ใน .env`) === null
-      && handbackGate(`${head}- rebuild docker\n\nข้ามลองก่อน: เครื่องนี้ไม่มี docker และ CLI เป็นแบบ non-interactive อยู่แล้ว`) === null;
+      && handbackGate(`${head}- rebuild docker\n\nทำเองไม่ได้: เครื่องนี้ไม่มี docker และ CLI เป็นแบบ non-interactive อยู่แล้ว`) === null;
   }]);
   gates.push(["config: ปิด log ได้ · ไม่มี key = เปิด · ไม่มีไฟล์ = เปิด", [], true, () => moduleOn(cfgDir, "log") === false && moduleOn(cfgDir, "review_gate") === true && moduleOn(cfgDir, "inbox") === true && moduleOn(join(cfgDir, "none"), "log") === true]);
   // เหตุการณ์จริง 2026-10-26: rename ล้มบน Windows แล้วทิ้ง state.json.<pid>.tmp ค้าง 8 ไฟล์ · จำลองด้วยปลายทางที่เป็นโฟลเดอร์ (rename ล้มทุกระบบ)
