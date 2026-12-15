@@ -63,6 +63,7 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 - Stiffness check passed; the `ด่านก่อนลงมือ:` line is complete.
 - For a set of marks: the guess-the-job average is 4 or more **and no piece scores under 3**, and the board PNGs were sent into the chat. One weak piece hides inside a good average; redraw it before sending.
 - The 6 understanding answers and the tell-it-back line exist; every direction has its 4-line rationale and concept pack; the professional side-by-side has at most 1 no.
+- After the owner turns down a piece the critics passed: the miss is logged, and the next round opens with a taste board of real top pieces for the owner to point at (`first-look-score.md` "When the owner turns down what the critics passed").
 - After any owner feedback: the version note (changed · kept · why) sits beside the files, ties each change to the owner's own words, and lists what the owner praised under `คงไว้` with its exact value (hex, font, shape), untouched.
 
 ## References
