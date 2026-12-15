@@ -20,6 +20,7 @@ Not for (who takes what):
 |---|---|
 | A page needs images and no style is chosen yet · photo, 3D, watercolour or full-scene SVG | `image-generation` (it sends paper-cut and geometric back here) |
 | A logo, including a letter inside a geometric frame | `design-by-type` (`references/geometric-frame.md`) |
+| Where the layers go in a poster, banner, cover, slide or logo, and how many | `design-by-type` (`references/layered-depth.md`); draw the sheets here |
 | App icons, screen icons, favicon | `icon-design` |
 | A whole brand set | `brand-kit` |
 
