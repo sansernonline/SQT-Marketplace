@@ -276,7 +276,7 @@ Every row's source was opened and read on 2026-10-26 · numbers change with plat
 
 | Destination | File and size | Bans | Source |
 |---|---|---|---|
-| iOS · iPadOS · macOS | 1024×1024 square, do not cut the corners yourself, the system applies the mask · solid fill to the edge · variants default · dark · clear · tinted | Do not add your own shadow, bevel, or glow · avoid text, thin strokes, sharp corners | HIG App icons (last updated 2026-06-08) |
+| iOS · iPadOS · macOS | 1024×1024 square, do not cut the corners yourself, the system applies the mask · built from a background layer and 1 or more foreground layers in Icon Composer: hand over the layers with clearly defined edges, vary foreground opacity for depth (checked 2026-12-15; design-by-type `references/layered-depth.md`) · solid fill to the edge · variants default · dark · clear · tinted | Do not add your own shadow, bevel, or glow · avoid text, thin strokes, sharp corners | HIG App icons (last updated 2026-06-08) |
 | watchOS · visionOS | 1088 · 1024 · the system applies a circular mask | watchOS: avoid a pure black background | Same as above |
 | Android adaptive | each layer 108×108dp · main content inside the central 66×66dp (minimum 48) · must have a monochrome layer for themed icons | Do not put a mask or shadow in the file, the OEM does the cutting | Android Developers |
 | Windows | at least 16 · 24 · 32 · 48 · 256 · `targetsize-N` files, unplated, for both dark and light themes, otherwise the system adds a backplate | — | Microsoft Learn (updated 2026-08-05) |

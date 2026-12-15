@@ -1,0 +1,51 @@
+# Layered depth · design-by-type
+
+A layered direction builds the piece from flat sheets stacked back to front, so the eye reads distance from the order of the sheets, their colour and the shadow between them. The owner asked for it across design work on 2026-12-15: "อยากให้ปรับ skill gaphic-design ให้มีการออกแบบหลาย layer สวยดีนะ". It goes further than the 3-layer depth in [`polish.md`](polish.md): here the layers are the idea itself, not a finish added at the end.
+
+## When it fits
+
+| Type | How many layers | Where the layers go |
+|---|---|---|
+| Poster · key visual · event cover | 4–7 | A whole scene: far sheets behind, the hero on a near or middle sheet, the title on its own top sheet |
+| Banner · social post · thumbnail · slide title | 3–5 | Background scene in sheets, the product or face on a front sheet that breaks the frame |
+| Word/PDF cover | 3–4 | Sheets along one edge or the bottom third, leaving a calm area for the title |
+| Logo · app icon | 2–3 plates | The mark cut from stacked plates; every plate must still read at 16–32 px. App icon files for Apple and Android carry no baked shadow (see the app icon section) |
+| Menu · price tag | 2–3 | Only the header band; the price list stays flat so it reads fast |
+| LINE rich menu · sticker (`line-design`) | 2–3 inside each tile or sticker | Each tile stays one tap target with its label on top; a sticker keeps its outline readable on both chat backgrounds |
+| Campaign set in many sizes (`campaign-set`) | Same plan in every size | Keep the same far, middle and near sheets; drop far sheets first in the smallest size |
+| Video cover · motion (`video-editing`) | 3–5 | Sheets can move at different speeds (parallax); the near sheet moves most |
+| Print: flyer · name card · booklet (`print-ready-files`) | As the type above | Flatten shadows and transparency before the CMYK export and check the proof, because a soft shadow can print muddy |
+| Marketplace product photo (`marketplace-product-images`) | Skip on the main image | Follow the platform's image rules first; layers fit only extra images or banners the rules allow |
+
+The layer counts are starting values from the paper-cut skill's test run and the platforms below, not limits: use fewer when the piece is small or the message is short. Skip the layered direction when the project's design profile asks for flat or minimal work, or when the piece is mostly data (a table, a chart), because stacked sheets fight the numbers for attention.
+
+## How to build it
+
+1. **Plan the planes before drawing.** Name what sits on the far, middle and near sheets, and which sheet holds the focal item. The focal item usually sits on the middle or front sheet with calmer sheets around it, because detail draws the eye and a busy back sheet steals it.
+2. **One colour ramp, far to near.** Far sheets are paler, lower in contrast and less detailed; near sheets are deeper and sharper. This is how distance looks in real air (atmospheric perspective), so the eye reads depth without thinking. Take every sheet colour from one ramp; a colour that jumps out of the ramp reads as a hole, not a layer. Brand colours the owner chose keep their exact value: make the other sheets from white or black mixed into them, not new tints.
+3. **Shadow says how far apart two sheets are.** A bigger, softer shadow means a bigger gap. Keep one light direction for every shadow on the piece. On a dark background a shadow barely shows, so separate sheets there with a lighter tone on the nearer sheet instead.
+4. **Edges stay clean.** Smooth curves or crisp cuts, no feathered or blurred edges, because a soft edge looks like a mistake when the sheet is meant to be paper or a plate.
+5. **Text gets its own top layer.** Put titles on a calm sheet or a solid panel, and check contrast against the busiest sheet under the text, not the average.
+6. **Leave space between the stacks.** A layered piece crowds fast. Keep one open area for the eye to rest, usually behind or above the title.
+
+Draw the sheets with the `paper-cut-geometric` skill (`scripts/svg_art.py papercut`) for a scene or background, then lay the title and logo over it in HTML or SVG. Its `references/paper-cut.md` holds the curve, ramp and shadow technique; this file decides where layers belong in each type.
+
+## App icons are already built from layers
+
+- **Apple (iOS · iPadOS · macOS · watchOS):** the icon is a background layer plus one or more foreground layers in Icon Composer, and the system draws the highlights, shadows and translucency between them. Hand over the layers separately, with clean edges and no shadows or bevels baked in; vary opacity on foreground layers for depth.
+- **Android adaptive icons:** a foreground and a background layer, each 108×108 dp, main content inside the central 66×66 dp, no mask or shadow in the files.
+- For web, favicon and any platform that takes one flat file, export a flattened version with the shadows drawn in, and check it at 16, 32 and 64 px with `scripts/small_size_sheet.py`.
+
+## Check before sending
+
+- Squint at the PNG: can you count the sheets and tell which is nearest? If two neighbouring sheets merge, widen the tone step or the shadow between them.
+- At the real viewing size (feed width, 168 px thumbnail, 16–32 px icon) the focal item still reads; if not, drop sheets until it does.
+- No colour leaves the ramp, and every shadow falls the same way.
+- The layered direction differs from the other 2 directions in structure, not only in having shadows.
+
+## Sources (opened 2026-12-15)
+
+- Apple HIG · App icons — https://developer.apple.com/design/human-interface-guidelines/app-icons (background and foreground layers; the system adds highlights and shadows, so no drop shadows between layers or bevels; clearly defined edges; vary foreground opacity for depth)
+- Android Developers · Adaptive icons — https://developer.android.com/develop/ui/views/launch/icon_design_adaptive (2 layers, 108 and 66 dp, no mask or shadow in the file; also in `icon-design` `references/specs.md`)
+- Material Design 1 · Elevation and shadows — https://m1.material.io/material-design/elevation-shadows.html (softer, larger shadows show a higher elevation; without a shadow the elevation is unclear)
+- Ctrl+Paint · Are you remembering FMB — https://www.ctrlpaint.com/blog/are-you-remembering-fmb (foreground, middle ground, background; distant objects are lower contrast and less saturated)
