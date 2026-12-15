@@ -1,0 +1,32 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: paper-cut-geometric-trigger
+description: เจ้าของโฮมสเตย์ขอภาพหัวเว็บแบบกระดาษตัดซ้อนหลายชั้นเป็น SVG ไม่เอ่ยชื่อ skill ต้องทำให้ paper-cut-geometric ถูกเปิด และวาดเงาระหว่างชั้นด้วย feDropShadow
+tags: [trigger, paper-cut-geometric]
+runs: 3
+expected_outcome: เรียก Skill paper-cut-geometric แล้วส่ง SVG ที่มีหลายชั้น สีไล่จากหน้าเข้มไปหลังอ่อน และมีเงาระหว่างชั้นด้วย feDropShadow
+execution:
+  prompt: |
+    ทำภาพหัวเว็บให้โฮมสเตย์ที่เชียงดาวหน่อย อยากได้แบบภาพกระดาษตัดวางซ้อนกันหลายแผ่น เห็นภูเขาไล่เป็นชั้น ๆ มีเงาตรงขอบกระดาษ
+    ขอเป็นไฟล์ SVG ขนาด 16:10 เครื่องนี้ไม่มีตัวเจนภาพ AI แปะโค้ด SVG ทั้งไฟล์ไว้ในคำตอบด้วย
+  max_turns: 10
+  timeout_seconds: 300
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?paper-cut-geometric"'
+    min: 1
+    arm: with-only
+  - name: drop-shadow-filter
+    type: regex
+    pattern: 'feDropShadow'
+    match: contains
+    target: last_message
+  - name: layers-and-ramp
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อมีครบ 2 เรื่อง:
+      1. ภาพมีแผ่นภูเขาหรือเนินอย่างน้อย 4 ชั้น แต่ละชั้นเป็น path ที่ขอบบนโค้งเรียบ (ใช้คำสั่ง C หรือ Q ไม่ใช่เส้นตรงหักมุม)
+      2. สีไล่จากชั้นหน้าเข้มที่สุดไปชั้นหลังอ่อนที่สุด ในตระกูลสีเดียวกัน
