@@ -860,12 +860,17 @@ const LIST_ITEM = /^[ \t>]*([-*]|\d+[.)])\s+\S/;
 // ข้อที่ขอให้เจ้าของอนุมัติหรือเลือก หรือเป็นงานโค้ดและเอกสารที่ย้อนได้ ไม่นับว่าผ่าน เว้นแต่บรรทัดนั้นมีขั้นที่ย้อนไม่ได้จริง (ส่ง · ลบ · จ่าย · deploy · merge)
 // งานที่ย้อนได้ผ่านได้เมื่อรอขั้นที่เจ้าของต้องทำเองจริง (บัตร · คีย์ · ลายเซ็น · ล็อกอิน)
 const OWNER_TAG = /ย้อนไม่ได้|รอคุณ|irreversible|waits on you/i;
-const ASKS_DECISION = /อนุมัติ|เลือก|ตัดสินใจ|ตกลง|เห็นด้วย|\b(approve|approval|decide|choose|pick|sign[- ]off)\b/i;
-const REVERSIBLE_WORK = /เขียน|แก้|เปลี่ยนชื่อ|ปรับ|สร้าง|ย้ายโค้ด|\b(write|edit|rename|refactor|implement|update|build)\b/i;
-const OWNER_ONLY_STEP = /บัตร|รหัสผ่าน|OTP|PIN|เซ็น|ลายเซ็น|ลงชื่อ|ล็อกอิน|คีย์|UAC|2FA|สแกน|ยืนยันตัวตน|\b(card|password|log ?in|signature|sign (the|a)|key|token|scan)\b/i;
-const IRREVERSIBLE_STEP = /ส่ง|ลบ|จ่าย|โอนเงิน|ชำระ|ซื้อ|เขียนทับ|deploy|release|ปล่อย|เผยแพร่|merge|production|ใช้งานจริง|ข้อมูลจริง|\b(send|email|delete|drop|pay|purchase|overwrite|publish|go live)\b/i;
-const hidesDecision = (l) => OWNER_TAG.test(l) && !IRREVERSIBLE_STEP.test(l)
-  && (ASKS_DECISION.test(l) || (REVERSIBLE_WORK.test(l) && !OWNER_ONLY_STEP.test(l)));
+const ASKS_DECISION = /อนุมัติ|เลือก|ตัดสินใจ|ตกลง|เห็นด้วย|ยืนยัน(?!ก่อน|ตัวตน)|ไหม|หรือไม่|อยากให้|แบบไหน|อันไหน|ชื่อไหน|ตัวไหน|\b(approve|approval|decide|choose|pick|sign[- ]off|which|whether)\b/i;
+// อนุมัติขั้นที่ย้อนไม่ได้เองตรง ๆ (อนุมัติให้ deploy) ผ่าน · อนุมัติแผนหรือร่าง แล้วค่อย deploy หรือส่ง ไม่ผ่าน เพราะแผนและร่างเป็นของ agent (ผู้ตรวจ PR #312)
+const APPROVES_RELEASE = /(อนุมัติ|ยืนยัน|ตกลง)(ให้)?(การ)?\s*(deploy|merge|release|publish|ส่ง(?!ออก)|ลบ|จ่าย|โอน|ปล่อย|เผยแพร่|ขึ้น\s*(production|ระบบจริง|ใช้งานจริง))|\b(approve|confirm)\s+(the\s+)?(deploy|merge|release|send|payment|deletion|publish)/i;
+const REVERSIBLE_WORK = /เขียน|แก้|เปลี่ยนชื่อ|ปรับ|สร้าง|เพิ่ม|ย้ายโค้ด|\b(write|edit|rename|refactor|implement|update|build|add|create|fix)\b/i;
+const OWNER_ONLY_STEP = /บัตร|รหัสผ่าน|เซ็น|ลายเซ็น|ลงชื่อ|ล็อกอิน|คีย์|UAC|2FA|สแกน|ยืนยันตัวตน|\b(OTP|PIN|card|password|log ?in|signature|sign (the|a)|key|token|scan)\b/i;
+const IRREVERSIBLE_STEP = /ส่ง(?!ออก)|ลบ|จ่าย|โอนเงิน|ชำระ|ซื้อ|เขียนทับ|deploy|release|ปล่อย|เผยแพร่|merge|production|ใช้งานจริง|(ข้อมูล|ร้าน|ระบบ|ลูกค้า|บัญชี|เว็บ)จริง|\b(send|email|delete|drop|pay|purchase|overwrite|publish|go live)\b/i;
+const hidesDecision = (l) => {
+  if (!OWNER_TAG.test(l) || OWNER_ONLY_STEP.test(l)) return false;
+  if (ASKS_DECISION.test(l)) return !APPROVES_RELEASE.test(l);
+  return REVERSIBLE_WORK.test(l) && !IRREVERSIBLE_STEP.test(l);
+};
 export function nextOptionsGate(text) {
   const lines = String(text ?? "").split("\n");
   for (let i = 0; i < lines.length; i++) {
@@ -2844,6 +2849,9 @@ function selfTest() {
       && /2 item\(s\) under "ทำต่อได้" carry/.test(nextOptionsGate("ทำต่อได้\n1. รอคุณ อนุมัติ CR-13 ถึง CR-19 แล้วผมจะเขียนลง SRS, FSD และกรณีทดสอบให้ตรงกับหน้าจอใหม่\n2. ย้อนไม่ได้ เปลี่ยนชื่อชั้นในของโค้ดเป็น lite-code ทั้งหมด ต้องเขียนโค้ดย้ายข้อมูลที่ผู้ใช้เก็บไว้ไปที่ใหม่ด้วย") ?? "")
       && /1 item\(s\) under "Next options" carry/.test(nextOptionsGate("Done\n\nNext options:\n1. Approve CR-13 to CR-19, then I will update the SRS (waits on you)\n2. Merge PR #12 into main (irreversible)") ?? "")
       && /1 item\(s\) under "ทำต่อได้" carry/.test(nextOptionsGate("เสร็จ\n\nทำต่อได้\n1. รอคุณ เลือกสีระหว่างฟ้ากับเขียว") ?? "")
+      // ช่องที่ผู้ตรวจ PR #312 ลองแล้วหลุด → ต้องบล็อก
+      && ["รอคุณ อนุมัติร่างอีเมล แล้วผมจะส่ง", "รอคุณ เลือกว่าจะลบสาขาไหน ผมลบให้", "รอคุณ อนุมัติแผน แล้ว deploy", "รอคุณ อนุมัติ ผมจะส่งออกไฟล์ CSV", "รอคุณ ยืนยันว่าจะใช้แบบ A หรือ B", "รอคุณ บอกว่าอยากให้ใช้ชื่อไหน", "รอคุณ ดูภาพรวมหน้า 3 ว่าโอเคไหม", "ย้อนไม่ได้ เพิ่มหน้าตั้งค่าใหม่ในแอป", "ย้อนไม่ได้ เปลี่ยนชื่อตาราง mapping ในโค้ด"].every((l) => / carry /.test(nextOptionsGate(`ทำต่อได้\n1. ${l}`) ?? ""))
+      && ["รอคุณ ล็อกอิน Canva แล้วอนุมัติสิทธิ์ให้ผมแก้ภาพ", "รอคุณ เซ็นสัญญา แล้วเลือกวันเริ่มงาน", "ย้อนไม่ได้ ปรับราคาสินค้าทั้งหมดในร้านจริง", "ย้อนไม่ได้ merge PR #12 เข้า main (ยืนยันก่อน)", "รอคุณ ยืนยันการโอนเงิน 5,000 บาท", "Provide the API key, then I will write the client (waits on you)"].every((l) => nextOptionsGate(`ทำต่อได้\n1. ${l}`) === null)
       && nextOptionsGate("เสร็จ\n\nทำต่อได้\n1. รอคุณ ล็อกอิน Canva แล้วผมจะแก้ภาพต่อ\n2. ย้อนไม่ได้ ลบไฟล์สำรองเก่า 120 ไฟล์\n3. รอคุณ อนุมัติให้ deploy ขึ้น production\n4. รอคุณ ตอบ UAC เพื่อติดตั้ง Docker แล้วผมจะสร้างฐานข้อมูลทดสอบ\n5. รอคุณ เซ็นสัญญาจ้าง แล้วผมจะส่งให้ลูกค้า\n6. Log in to Canva so I can export the board (waits on you)") === null;
   }]);
   gates.push(["handback: เจ้าของดูจอ Claude Code ด้วยตา (บล็อกผิดจริง 2026-12-04) → ผ่าน · ดูหน้าเว็บ หรือรันสคริปต์แล้วดู → ยังเตือน", [], true, () => {
