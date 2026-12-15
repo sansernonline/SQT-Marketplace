@@ -70,6 +70,8 @@ It checks a square viewBox · no text or bitmap images in the file · equal stro
 - [ ] Logo rows look equal: each logo cropped to its drawn box with a small margin (for example 2%), then sized by shape, a wide mark to about 70% of the tile width and a tall one to about 68% of the tile height (example values from taste-skill icons)
 - [ ] One icon style per hierarchy level: no filled and outline icons mixed at the same level (uipro pro-rules)
 - [ ] Every SVG icon that ships on a screen has a `<title>` element for screen readers (uipro icon-design; `scripts/icon_check.py` warns when it is missing)
+- [ ] SVG that an agent wrote passes the closed-list check before anyone opens it: only the elements listed in `design-by-type` `references/logo-craft.md` section 7 item 4, so no `script`, `iframe`, `a`, `on...` attributes, `javascript:`, outside `href` or outside `url()`; keep `<title>` (lcspaiva87/claude-svg-animation-skill · format.md, read 2026-12-16)
+- [ ] Shapes that touch the viewBox edge are inset by half the stroke width, because a stroke is centred on its path (pranavred/claude-code-logodesign-skill · accessibility-and-pitfalls.md)
 - [ ] Looked at the real image at 16 px on 3 backgrounds · in the blurred image no icon is clearly heavier than its neighbours
 - [ ] Clarity before balance, balance before sameness across the set (Lucide)
 - [ ] Destination files complete per `specs.md` (iOS 1024 uncut corners · Android 108dp with content inside 66 · web ICO 32 + SVG + 180 + 192 + 512)

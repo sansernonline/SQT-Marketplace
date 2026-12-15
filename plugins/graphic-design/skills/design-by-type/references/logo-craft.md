@@ -45,6 +45,48 @@ Luxury jewellery marks (Cartier, Tiffany & Co., Bulgari, Van Cleef & Arpels, Cho
 
 Draw the 16–24 px version on its own: fewer parts, the heaviest cut, wider spacing. Koto "redrawn the seal for clarity" for small screens. Dropping a detail at 16 px is allowed when keeping it shrinks the letters to mush. The Aurio "au." icon drops the gold stop at 16 px and keeps it from 32 px up.
 
+## 6. Find the idea before drawing
+
+Borrowed 2026-12-16 from two MIT logo skills: `pranavred/claude-code-logodesign-skill` (`skills/logo-design/references/logo-techniques.md`), `atypica-ai/logo-design-skill` (`skills/logo-design/SKILL.md`). Numbers are example values, not fixed rules. Do the steps in this order, before any shape exists.
+
+1. **Mine the product's world.** List 10 to 15 physical objects, tools, textures and actions from where the product lives (example values). Why: a mark drawn from a shape you made up is generic, and "if you can't list 10, you don't know the domain well enough yet" (pranavred · logo-techniques.md). Fewer than 10 means research first. For Thai products list Thai objects: a payslip, a stamp, the loop of ป. A noun word list is in `thinking-to-finished.md`.
+2. **Climb the ladder for each object.** Write the literal form, then an abstract one (one line or one cut), then an unexpected one that carries a second meaning. Why: level 1 is where cliché comes from. This is how to follow test 4 (Literalness) in section 1.
+
+   | Level | Coffee roaster, from the source | Result |
+   |---|---|---|
+   | Literal | A coffee bean | Recognisable, overused |
+   | Abstract | The bean's centre crease as one curved line | Distinctive |
+   | Unexpected | The crease becomes a sound wave | Carries a second meaning |
+
+   "The best logos live at level 2-3. Level 1 is where cliches come from." (pranavred · logo-techniques.md)
+3. **Check each idea against the sector's cliché list.** If it matches, push it up the ladder or drop it. Why: sector clichés are what every competitor already drew. The first 7 rows are from the source and are Western; the gold row is ours.
+
+   | Sector | Overused, avoid |
+   |---|---|
+   | Tech and software | Hexagons, circuit boards, nodes and edges, a globe with lines |
+   | Finance | Rising bar chart, shield, dollar sign, generic building |
+   | Health | Hearts, crosses, leaves, a figure with raised arms |
+   | Education | Open book, graduation cap, light bulb, apple |
+   | Food | Fork and knife, chef hat, plate, steam swirl |
+   | Creative | Pencil, colour wheel, paintbrush, eye |
+   | Environment | Leaves, globe, trees, recycling arrows |
+   | Gold and jewellery | Gold bars and lumps drawn literally, frames or rings around the mark (Aurio profile `docs/DESIGN.md`, the "ไม่เอา" line, owner 2026-12-14 and 12-15) · coins, crowns, diamonds, sparkles, metallic gradients (ours, from the Aurio rounds of 2026-12-14 to 12-16; not yet checked against Thai competitors) |
+
+   "If a concept matches this list, push it to level 2-3 abstraction or replace it entirely." (pranavred · logo-techniques.md). Thai-market rows are not searched yet; add them after a real search of Thai competitors.
+4. **Analyse the letters of the name before sketching.** Label each letter: symmetric, ascender, descender, round, angular, open counter. Then look at every adjacent pair for a ligature or a shape hidden in the white between them. Why: the best ownable detail is usually already in the name. "Systematically check: between each pair of adjacent letters, what shape does the counter-space form?" (atypica-ai · SKILL.md, letter combination analysis). Pick the 2 or 3 best finds and carry each into one of the 3 directions. Our rule is to decide, so do not stop to wait for a reply unless the owner asked to pick.
+   - The source table is Latin only. For Thai, label looped heads (อ, ย, ด), tall consonants (ป, ฝ, ฟ), and vowel and tone marks above and below. Do not use the source's letter-to-metaphor table (A is a mountain, O is an eye): it makes clip-art.
+   - Real examples from the Aurio trial, 2026-12-16: the white space inside the a of "aurio" (a closed counter that can hold one small detail), and the round head of the Thai อ. What the blind votes said (results in the Aurio repo, `docs/design/logo/README.md` section 2): gold filling the a's teardrop counter read as "a stain" to 2 of 3 voters, and a ball head cut from a display Thai font broke the letter (24 of 60). A round dot in the same counter looked like an eye to the maker (not voted). The plain mark with the wordmark's own dot won both votes. So a detail found this way must keep a shape people already know (a dot, a line), not take the counter's odd outline.
+5. **Make a set of 5 or more differ in kind.** Cover at least 3 of these 5 categories: wordmark, symbolic icon, abstract geometric, letterform plus metaphor, negative-space dual read. Why: 5 metaphors drawn in one style is one idea five times. "If all your concepts are symbolic icons, the set lacks structural variety" (pranavred · logo-techniques.md). This sharpens the "3 directions, each a different idea" rule in `logo.md`: different in kind, not only in subject.
+
+## 7. Files that survive
+
+Borrowed 2026-12-16 from `pranavred/claude-code-logodesign-skill` (`skills/logo-design/SKILL.md`, `references/logo-techniques.md`, `references/accessibility-and-pitfalls.md`), `neonwatty/logo-designer-skill` (`skills/logo-designer/SKILL.md`) and `lcspaiva87/claude-svg-animation-skill` (`videoia-styles/references/format.md`). All MIT.
+
+1. **Dark version of a coloured logo.** Lighten the structural colours (edges, rings, connector lines), keep the fills, soften pure white to off-white, and save it as its own file (`-dark.svg`). Why: "Dark navy edges (#1E3A5F) that look great on white disappear on dark backgrounds." (pranavred · SKILL.md). A CSS invert only works for a one-colour mark; on a coloured logo it flips the hues. Hex values in the source are examples. Then look at the file at 16 and 32 px on dark (our step, not from the source).
+2. **Cut the favicon from the icon, not from the lockup.** Name the groups `icon`, `wordmark`, `tagline`, make a square file from the `icon` group, and never shrink the horizontal lockup into a square cell. Why: a wordmark at 32 px is mush, and ids let you extract each level. "Never squeeze the full horizontal wordmark into the square favicon cells." (neonwatty · SKILL.md). This is the Favicon row of the logo family in `logo.md`.
+3. **Inset anything that touches the edge.** A stroke is centred on its path, so shapes that reach the viewBox edge lose half the stroke. Inset by half the stroke width. "Strokes are centered on the path." (pranavred · accessibility-and-pitfalls.md). Also never put `fill="none"` on a group: children without their own fill vanish.
+4. **Allow only a closed list of SVG parts.** For any SVG an agent writes and other people will open or embed, run a check before looking at it. Keep only these elements: `svg` `g` `defs` `symbol` `use` `path` `rect` `circle` `ellipse` `line` `polyline` `polygon` `linearGradient` `radialGradient` `stop` `pattern` `clipPath` `mask` `marker`, `filter` with its `fe...` primitives except `feImage`, and `title`. Any other element fails, among them `script` `style` `foreignObject` `image` `img` `iframe` `object` `embed` `audio` `video` `a` and the animation elements. Also reject event attributes (`on...`), `javascript:`, an `href` that is not `#id`, a `url()` that is not `url(#id)`, comments, `<!DOCTYPE>`, `<![CDATA[` and `<?...?>`. Why: an SVG is code, and these are the doors for script and outside loads; a closed list also stops the ones nobody thought of. "Any other element (including HTML tags like `<p>` or `<div>`, `title`, `desc`, `feImage`) rejects the scene." (lcspaiva87 · format.md, read 2026-12-16). Our own rules differ in two places: a `<title>` stays although the source rejects it (screen readers, `icon-design`), and live `<text>` stays out of a final logo although the source allows it (section 2).
+
 ## Sources
 
-Studio and brand quotes were taken on 2026-12-15 by 3 research agents from the pages linked above, which they opened; they were not opened again when this file was written. Repository quotes: `kaankiziltug/logo-design-skill` and `fatihaydost/brand-identity-skill` at the commits in `THIRD-PARTY-NOTICES.md`, read 2026-12-15.
+Studio and brand quotes were taken on 2026-12-15 by 3 research agents from the pages linked above, which they opened; they were not opened again when this file was written. Repository quotes: `kaankiziltug/logo-design-skill` and `fatihaydost/brand-identity-skill` at the commits in `THIRD-PARTY-NOTICES.md`, read 2026-12-15. Added 2026-12-16: `pranavred/claude-code-logodesign-skill`, `atypica-ai/logo-design-skill`, `neonwatty/logo-designer-skill` and `lcspaiva87/claude-svg-animation-skill` at the commits in `THIRD-PARTY-NOTICES.md` (sections 6 and 7); details in `sources.md`.
