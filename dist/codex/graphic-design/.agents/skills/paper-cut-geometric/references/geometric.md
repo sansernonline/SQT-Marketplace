@@ -4,15 +4,15 @@ Use when drawing or editing a geometric picture. The general rules on proportion
 
 ## Grid per format
 
-| Format | `viewBox` | Grid | Cell | Margin |
-|---|---|---|---|---|
-| Hero 16:10 | `0 0 1440 960` | 8 × 5 | 160 | 80 |
-| Slide 16:9 | `0 0 1920 1080` | 10 × 5 | 176 | 80 (sides 80, top and bottom 100) |
-| Post 1:1 | `0 0 1080 1080` | 6 × 6 | 160 | 60 |
-| Story 9:16 | `0 0 1080 1920` | 5 × 9 | 192 | 60 (top and bottom 96) |
-| Strip divider | `0 0 1920 320` | 12 × 2 | 160 | 0 |
+| Format | `viewBox` | Grid | Cell | Margin sides (`--margin`) | Margin top and bottom (`--margin-y`) |
+|---|---|---|---|---|---|
+| Hero 3:2 | `0 0 1440 960` | 8 × 5 | 160 | 80 | 80 |
+| Slide 16:9 | `0 0 1920 1080` | 10 × 5 | 176 | 80 | 100 |
+| Post 1:1 | `0 0 1080 1080` | 6 × 6 | 160 | 60 | 60 |
+| Story 9:16 | `0 0 1080 1920` | 5 × 9 | 192 | 60 | 96 |
+| Strip divider | `0 0 1920 320` | 12 × 2 | 160 | 0 | 0 |
 
-Rows above are computed so cell × count + 2 × margin equals the size; only the hero row was rendered in the test run (2026-12-15). Use whole-pixel cells: fractional cells leave hairline seams when the picture is scaled.
+Every row was generated with `scripts/svg_art.py geometric` on 2026-12-15 and came out at exactly the `viewBox` size. The margin is about half a cell; it moves a little from half so the picture hits the exact size. Use whole-pixel cells: fractional cells leave hairline seams when the picture is scaled.
 
 ## Shape set
 

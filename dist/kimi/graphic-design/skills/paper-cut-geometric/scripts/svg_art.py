@@ -174,7 +174,8 @@ def cmd_geometric(a):
     rnd = random.Random(a.seed)
     s = a.cell
     margin = s // 2 if a.margin is None else a.margin  # half a cell of margin keeps the grid off the edge
-    W, H = a.cols * s + 2 * margin, a.rows * s + 2 * margin
+    my = margin if a.margin_y is None else a.margin_y  # top and bottom may differ to hit an exact size (16:9)
+    W, H = a.cols * s + 2 * margin, a.rows * s + 2 * my
     paper = cols[3] if len(cols) > 3 else cols[-1]
     body = [f'<rect width="{W}" height="{H}" fill="{paper}"/>']
     kinds = ["quarter"] * 4 + ["half"] * 3 + ["circle"] * 2 + ["triangle"] * 1  # curves 9 of 10: softer rhythm
@@ -190,14 +191,14 @@ def cmd_geometric(a):
             grid[(r, c)] = bg
             fg = rnd.choice([x for x in cols if x != bg])
             kind = rnd.choice(kinds)
-            x, y = margin + c * s, margin + r * s
+            x, y = margin + c * s, my + r * s
             # 0.5 px overlap hides the hairline seam anti-aliasing leaves between touching cells
             body.append(f'<rect x="{x - 0.5}" y="{y - 0.5}" width="{s + 1}" height="{s + 1}" fill="{bg}"/>')
             shapes.append(cell_shape(kind, x, y, s, rnd.choice([0, 90, 180, 270]), fg))
             used[kind] = used.get(kind, 0) + 1
     write_svg(a.out, W, H, [], body + shapes)  # all cells first, then shapes, so no cell overlaps a shape
     mix = " ".join(f"{k} {v}" for k, v in sorted(used.items()))
-    print(f"wrote {a.out} · {W}x{H} · grid {a.cols}x{a.rows} · cell {s} · margin {margin}")
+    print(f"wrote {a.out} · {W}x{H} · grid {a.cols}x{a.rows} · cell {s} · margin {margin} sides, {my} top and bottom")
     print(f"colours {' '.join(cols)} · shapes {mix} · seed {a.seed}")
     print(f"next: python svg_art.py render {a.out} --out <file.png>, then open the PNG and look")
     print("OK")
@@ -276,6 +277,7 @@ def main():
     g.add_argument("--rows", type=int, default=5)
     g.add_argument("--cell", type=int, default=160, help="cell size in px (default 160)")
     g.add_argument("--margin", type=int, help="outer margin in px (default half a cell)")
+    g.add_argument("--margin-y", type=int, help="top and bottom margin in px (default same as --margin)")
     g.add_argument("--palette", default="bauhaus", help="bauhaus · earth · mono-blue")
     g.add_argument("--colors", help="comma list of #RRGGBB, 3-6 colours, overrides the palette")
     g.add_argument("--seed", type=int, default=1)
