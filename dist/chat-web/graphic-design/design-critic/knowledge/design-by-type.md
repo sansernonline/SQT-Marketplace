@@ -77,6 +77,7 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 - [`references/blend.md`](references/blend.md) — popularity numbers per site and the blend recipe sheet
 - [`references/tools-and-c2pa.md`](references/tools-and-c2pa.md) — open when picking a tool (free first) or when a file must keep, add or prove Content Credentials (C2PA)
 - [`references/logo.md`](references/logo.md) · [`references/poster.md`](references/poster.md) · [`references/banner.md`](references/banner.md) · [`references/document-cover.md`](references/document-cover.md) · [`references/slides.md`](references/slides.md) — rules, sites and checks per type
+- [`references/logo-craft.md`](references/logo-craft.md) — open before showing a logo, wordmark or app icon: the craft pass (letter test · junctions · peer test · reflex test), red flags, optical size, measured spacing, flat gold
 - [`references/mascot.md`](references/mascot.md) — open for a character from scratch: brief, silhouette test, model sheet, expressions
 - [`references/certificate-invitation.md`](references/certificate-invitation.md) — open for a certificate, invitation card or AR invite
 - [`references/sources.md`](references/sources.md) — sources and check dates
@@ -94,6 +95,7 @@ Hard rules of the two absorbed jobs (full steps in each file; the type file abov
 | Making a banner, event cover or web hero at real size | [references/banner-build.md](references/banner-build.md) |
 | Banner sizes, 22 art directions, example queries (MIT copy) | [references/uipro-banner-sizes-and-styles.md](references/uipro-banner-sizes-and-styles.md) · [references/sources-banner.md](references/sources-banner.md) |
 | Rendering a banner HTML to PNG and comparing with a reference | `scripts/render_banner.py` |
+| Spacing a wordmark by white area between letters (Latin only) | `scripts/optical_spacing.py <font> <word> [--tight 0.9]` |
 | Seeing any piece at the sizes people really see it (16–64 px marks, 168 px thumbnail, feed width) | `scripts/small_size_sheet.py --type <type> <files> --out <png>` |
 | Making a YouTube thumbnail | [references/thumbnail.md](references/thumbnail.md) |
 | YouTube size, file and account rules, Test & compare | [references/youtube-requirements.md](references/youtube-requirements.md) · [references/sources-thumbnail.md](references/sources-thumbnail.md) |
@@ -595,6 +597,60 @@ Draw the sheets with the `paper-cut-geometric` skill (`scripts/svg_art.py paperc
 - Ctrl+Paint · Are you remembering FMB — https://www.ctrlpaint.com/blog/are-you-remembering-fmb (foreground, middle ground, background; distant objects are lower contrast and less saturated)
 
 
+## reference: logo-craft.md
+
+# Logo craft pass: what makes a studio mark look finished
+
+Open this before showing any logo, wordmark or app icon, and again before the final critic. It exists because the Aurio marks of 2026-12-15 passed every principle and critic, and the owner still said "logo aurio ยังไม่สวยเลย". The research that followed (3 searchers, 2026-12-15) found the gap was craft, not ideas: type set straight from a font at the wrong optical size, equal-number spacing, a glossy 3D bead, and a letter broken to make room for an object.
+
+**Check where an instruction comes from.** The design repositories borrowed on 2026-12-15 (anthropics/skills, ui-ux-pro-max-skill, taste-skill, impeccable) are strong on web pages and have no logo method: taste-skill, for one, uses the client's SVG or a supplied mark and never draws one (our reading notes, 2026-12-15). For logo craft, borrow from repositories built for logos, such as `kaankiziltug/logo-design-skill` (9,369 stars and MIT by `gh api repos/kaankiziltug/logo-design-skill`, 2026-12-15).
+
+## 1. Four checks every mark passes
+
+Quoted from `kaankiziltug/logo-design-skill` `skills/logo-design/SKILL.md` (MIT), the part it calls "where AI-drawn marks usually fall short":
+
+1. **Letter test.** "Does every modified letter still read as the intended letter at first glance?" A letter whose bowl became an object (Aurio round 6: the a's bowl as a gold bead) fails it.
+2. **Junctions.** "Inspect every place strokes meet: no accidental notches, slivers, lumps or ink traps." Zoom to 800 % on every join the code made.
+3. **Peer test.** "Put your mark next to 3–4 exemplary library marks at the same size (…) it should look equally resolved." Use real marks from the client's category and from luxury or studio work, at the same size, on one sheet.
+4. **Literalness.** "If a concept is simply the product drawn (a cup for coffee), push it further or drop it."
+
+Add the reflex test from `fatihaydost/brand-identity-skill` `skills/brand-identity/SKILL.md` (MIT): for each font, colour and mark ask "would I propose this for another brand in this sector?" It also warns: "Plain type with a first-letter favicon reads as stock."
+
+## 2. Red flags: fix before anyone sees it
+
+From the same `logo-design-skill` file, shortened where marked with (…) or cut at the end:
+
+- "Generic initials in an unmodified stock font; default-weight geometric sans with nothing ownable."
+- "Gradients or shadows used to rescue a weak form."
+- "Details smaller than ~1/48 of the mark, hairlines, tight gaps that close at small sizes."
+- "Near-miss angles, lumpy curves from too many anchors, inconsistent stroke weights."
+- "Live `<text>`, embedded rasters, filters or masks in a "final" file."
+
+## 3. Type craft a code-built mark can still do
+
+A studio redraws or adjusts the letters for one logo instead of typing them. Ohno Type: "type is a raw material just like paint or clay that can be endlessly tweaked, remixed, and improved" ([Ohno, type to logotype](https://ohnotype.co/blog/type-to-logotype)). Pentagram's Liberty mark was "carefully redrawn and refined from the original sign" ([Pentagram](https://www.pentagram.com/work/liberty/story)). An agent working from font outlines can still do four things:
+
+1. **Pick the optical size for the real use.** A variable font with an `opsz` axis has a display cut whose hairlines vanish at header and lockup sizes. Cut an instance near the size the mark is seen at (`fontTools.varLib.instancer`), and a heavier, lower-`opsz` one for 16–48 px.
+2. **Space pairs by white area, not by equal numbers.** Run `scripts/optical_spacing.py <font> <word>`; it measures the white between each pair inside the x-height band and returns the extra space per pair that evens it. Wordmarks sit a little tighter than text (`--tight 0.9` is a starting value), and Ohno: "it can often work to tighten the spacing". Then blur the image and look for a pair that still stands out.
+3. **Size any accent from the letters.** A dot or bead that replaces a tittle is sized from the stem it sits on (about 1.5 times the stem width as an example value), so it reads as part of the word. At 2.4 times the stem the Aurio bead read as a separate ball.
+4. **One signature, used again.** Koto took "the 40-degree angle of the N and incorporated it throughout the wordmark"; Pentagram kept Liberty's full stop "which appeared on the original sign" ([Koto for Norton Museum](https://www.itsnicethat.com/articles/koto-norton-museum-of-art-graphic-design-project-030626)). Give the icon the same signature as the wordmark, not a second idea.
+
+## 4. Gold, luxury and shine
+
+Luxury jewellery marks (Cartier, Tiffany & Co., Bulgari, Van Cleef & Arpels, Chopard, Graff) are mostly crafted serif wordmarks without a symbol, flat, in one colour (research table of 14 brands, 2026-12-15). Tiffany's logo was "redrawn by hand to resemble a hot-metal typeface" and is "foil-stamped rather than printed" on packaging ([Pentagram, Tiffany & Co.](https://www.pentagram.com/work/tiffany-co)). The shine comes from the foil on the box, not from the file.
+
+- Keep the logo file flat: one gold as a solid colour. Show shine only on a mock-up of a real object (foil on a box, an engraved plate, a sign), never as a gradient, highlight or 3D sphere inside the mark. A glossy ball in a flat wordmark reads as clip-art.
+- A rebrand in this category keeps what people know ([Lippincott, Chow Tai Fook](https://www.lippincott.com/work/chow-tai-fook/) kept "the distinctive divider line and proportion"). Refine the owner's chosen piece before replacing it.
+
+## 5. Small sizes get their own drawing
+
+Draw the 16–24 px version on its own: fewer parts, the heaviest cut, wider spacing. Koto "redrawn the seal for clarity" for small screens. Dropping a detail at 16 px is allowed when keeping it shrinks the letters to mush. The Aurio "au." icon drops the gold stop at 16 px and keeps it from 32 px up.
+
+## Sources
+
+Studio and brand quotes were taken on 2026-12-15 by 3 research agents from the pages linked above, which they opened; they were not opened again when this file was written. Repository quotes: `kaankiziltug/logo-design-skill` and `fatihaydost/brand-identity-skill` at the commits in `THIRD-PARTY-NOTICES.md`, read 2026-12-15.
+
+
 ## reference: logo.md
 
 # Logo · wordmark · brand mark
@@ -636,7 +692,7 @@ Judge every mark first against the 8 researched principles in design-principles 
 8. Shift the brand hue until the eye can tell it from every reference (`design-gate/design-references` step 6).
 9. The Thai lockup uses a Thai face whose personality matches the mark (a looped-head mark pairs with a looped Thai face).
 10. Large wordmarks can be tracked tighter than text, but check descenders and dots (y, j) for collisions.
-11. Make two versions of the mark: a **rich** one with light, shadow and dimensional shape for the hero use (app icon, sheet, signage), and a **flat** one-colour version for 16–32 px and print. The owner rejected a flat mark as stiff on 2026-11-19 ("ขอปรับให้มีลูกเล่นมากกว่านี้หน่อย แสงเงา รูปร่าง"). Depth follows `design-gate/design-references` `references/depth-and-light.md`: one light source, at most 3 layers. Since 2026-11-27 every direction also gets a full-colour **flat design** version, shown beside the rich one, and the owner picks the style ("อยากให้มีการใช้ style flat design ด้วย"). Its rules are in [`flat-design.md`](flat-design.md). The rich version is added on top of a flat one-colour mark that already works (principle 4 in design-principles `references/logo.md`), and on an app icon it bakes in no shadow, bevel, glow or metallic sheen, since the platform adds its own light and shadow (principle 7; `icon-design` step 5). The rich version lives on hero sheets, signs and print.
+11. Make two versions of the mark: a **rich** one with light, shadow and dimensional shape for the hero use (app icon, sheet, signage), and a **flat** one-colour version for 16–32 px and print. For gold, luxury or premium brands the richness comes from material on a mock-up (foil on a box, an engraved plate), and the mark and wordmark files stay flat: a glossy bead or metallic gradient inside the file read as clip-art on Aurio (owner 2026-12-15 "logo aurio ยังไม่สวยเลย"; [`logo-craft.md`](logo-craft.md) section 4). The owner rejected a flat mark as stiff on 2026-11-19 ("ขอปรับให้มีลูกเล่นมากกว่านี้หน่อย แสงเงา รูปร่าง"). Depth follows `design-gate/design-references` `references/depth-and-light.md`: one light source, at most 3 layers. Since 2026-11-27 every direction also gets a full-colour **flat design** version, shown beside the rich one, and the owner picks the style ("อยากให้มีการใช้ style flat design ด้วย"). Its rules are in [`flat-design.md`](flat-design.md). The rich version is added on top of a flat one-colour mark that already works (principle 4 in design-principles `references/logo.md`), and on an app icon it bakes in no shadow, bevel, glow or metallic sheen, since the platform adds its own light and shadow (principle 7; `icon-design` step 5). The rich version lives on hero sheets, signs and print.
 12. Avoid the generic AI marks: letter in a rounded square, gradient blob, swoosh, circuit, infinity (`design-gate/no-ai-look` section 2, Logos).
 13. A one-letter or short mark that looks plain may live inside a **geometric frame** (cube, octagon, circle, offset lines), but only when the frame is an object from the product's world and the letter is built into it with the same stroke unit; a shape that only holds the letter is rule 12 again. The owner liked this route on 2026-12-14. Frame kinds, construction and the small-size test: [`geometric-frame.md`](geometric-frame.md).
 14. An app icon is one flat field with one mark on it. The tile is already a frame, so a box, rim or ring drawn inside it is a frame in a frame and reads as a template (a rule 13 frame stays allowed, because there the frame is the product's object and part of the mark, not a border). Premium brands keep it to a brand colour or white plus the monogram (store icons fetched 2026-12-15 through the API in `first-look-score.md`, for example Chanel CC on black, Louis Vuitton LV on white). The mark is a monogram or letter mark, not a word: `icon-design` step 5 keeps text out of app icons, so the wordmark stays on the lockups and the icon carries the monogram. Depth from rule 11 lives inside the mark, as flat tone planes, a cut letter or the stacked plates of `layered-depth.md` that form the mark itself, with no baked sheen or shadow (principle 7), never in a frame or rim around it. Treat the frame as the cause of the Aurio rejections of 2026-12-15 as a hypothesis: every draft had an inner box or ring and the owner turned all of them down, but the blind critics still ranked a ringed draft first, and only the owner's pick from a taste board can confirm it.
@@ -678,6 +734,7 @@ Sources (viewed 2026-12-05): a responsive system usually has Full · Primary · 
 - [ ] Mark means something from the product's world
 - [ ] A framed mark passes the remove-the-frame and remove-the-letter test and the 64 · 32 · 16 px test in `geometric-frame.md` section 6
 - [ ] Sheet shows a real use, not an empty frame
+- [ ] The craft pass in [`logo-craft.md`](logo-craft.md) done: letter test, junctions, peer test, reflex test, no red flag, optical size picked, pairs spaced with `scripts/optical_spacing.py`
 
 
 ## reference: mascot.md
@@ -1161,6 +1218,14 @@ Short quotes with a source tag, each followed by our own step. Numbers from the 
 - anthropics/skills · `skills/frontend-design/SKILL.md`, `skills/canvas-design/SKILL.md` · commit `c82f95bc9d46711013adb11f692bcd915f559ce0` · Apache License 2.0 (`LICENSE.txt` in each skill folder) · read 2026-12-15 · modified: short quotes, rewritten as steps in `SKILL.md` steps 5–6, `polish.md`, `meaning-first.md`, `poster.md`, `banner.md`, `thumbnail.md`.
 - Leonxlnx/taste-skill · `skills/taste-skill/SKILL.md`, `references/photos.md`, `references/sections.md` · commit `952435f63acece7d2fcb4b4d3c1786c1c43603e0` · MIT (copyright 2026 Leonxlnx) · read 2026-12-15 · modified: short quotes, rewritten for posters, banners, slides and `polish.md`; the web layout rules were left out.
 - pbakaus/impeccable · `skill/reference/{bolder,quieter,visualize,critique,shape,new-work-world}.md` · commit `a5e851836e762f73cd00282c20e4311ac059303f` · Apache License 2.0 (`LICENSE`) · read 2026-12-15 · modified: short quotes, rewritten as steps in `SKILL.md`, `polish.md`, `meaning-first.md`, `presentation.md`, `slides.md`.
+
+## Logo craft borrowed 2026-12-15 (after the owner said "logo aurio ยังไม่สวยเลย")
+Used in `logo-craft.md`. Short quotes with a source tag; not yet checked by an eval (read only).
+- kaankiziltug/logo-design-skill · `skills/logo-design/SKILL.md` (Phase 5 craft pass, red flags) · commit `9e92d677c1c4b971c13f492d62d81a3de7d27442` · MIT (copyright 2026 kaankiziltug) · 9,369 stars by `gh api repos/kaankiziltug/logo-design-skill` on 2026-12-15 (17:00 UTC) · read 2026-12-15 · modified: short quotes, merged with our own steps
+- fatihaydost/brand-identity-skill · `skills/brand-identity/SKILL.md` (reflex test, first-letter favicon) · commit `4639362602153ddeed49b593dd7f286bfa9627c2` · MIT (copyright 2026 Fatih Aydost) · 582 stars by `gh api` on 2026-12-15 · read 2026-12-15 · modified: two short quotes
+- Our reading notes on the four repositories of 0.56.0 (taste-skill uses the client's SVG or a supplied mark and has no logo method) were written 2026-12-15 during that change and are not shipped.
+- Studio and brand pages opened 2026-12-15 by the research agents (quotes not re-opened by the writer): [Ohno, type to logotype](https://ohnotype.co/blog/type-to-logotype) · [Pentagram, Liberty](https://www.pentagram.com/work/liberty/story) · [Pentagram, Tiffany & Co.](https://www.pentagram.com/work/tiffany-co) · [Koto for Norton Museum, It's Nice That](https://www.itsnicethat.com/articles/koto-norton-museum-of-art-graphic-design-project-030626) · [Lippincott, Chow Tai Fook](https://www.lippincott.com/work/chow-tai-fook/)
+- Measured on Aurio 2026-12-15: `scripts/optical_spacing.py` on Bodoni Moda opsz 28 wght 500 gave au -1.68 · ur -1.05 · rı -1.99 · ıo -0.62 px at 100 px, tight 0.92
 
 ## References opened in the test, by type
 - Logo: dribbble.com/shots/9190631 (PayMe, 906 likes · 138,280 views) · dribbble.com/shots/21652445 (Unipay, 301 · 73,889) · raggededge.com/work/wise · figma.com/blog/gusto · flowaccount.com · peakaccount.com · logopond.com

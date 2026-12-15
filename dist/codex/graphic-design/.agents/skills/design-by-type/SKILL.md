@@ -78,6 +78,7 @@ Not for: screens and web pages → `software-development:ui-craft` · icons → 
 - [`references/blend.md`](references/blend.md) — popularity numbers per site and the blend recipe sheet
 - [`references/tools-and-c2pa.md`](references/tools-and-c2pa.md) — open when picking a tool (free first) or when a file must keep, add or prove Content Credentials (C2PA)
 - [`references/logo.md`](references/logo.md) · [`references/poster.md`](references/poster.md) · [`references/banner.md`](references/banner.md) · [`references/document-cover.md`](references/document-cover.md) · [`references/slides.md`](references/slides.md) — rules, sites and checks per type
+- [`references/logo-craft.md`](references/logo-craft.md) — open before showing a logo, wordmark or app icon: the craft pass (letter test · junctions · peer test · reflex test), red flags, optical size, measured spacing, flat gold
 - [`references/mascot.md`](references/mascot.md) — open for a character from scratch: brief, silhouette test, model sheet, expressions
 - [`references/certificate-invitation.md`](references/certificate-invitation.md) — open for a certificate, invitation card or AR invite
 - [`references/sources.md`](references/sources.md) — sources and check dates
@@ -95,6 +96,7 @@ Hard rules of the two absorbed jobs (full steps in each file; the type file abov
 | Making a banner, event cover or web hero at real size | [references/banner-build.md](references/banner-build.md) |
 | Banner sizes, 22 art directions, example queries (MIT copy) | [references/uipro-banner-sizes-and-styles.md](references/uipro-banner-sizes-and-styles.md) · [references/sources-banner.md](references/sources-banner.md) |
 | Rendering a banner HTML to PNG and comparing with a reference | `scripts/render_banner.py` |
+| Spacing a wordmark by white area between letters (Latin only) | `scripts/optical_spacing.py <font> <word> [--tight 0.9]` |
 | Seeing any piece at the sizes people really see it (16–64 px marks, 168 px thumbnail, feed width) | `scripts/small_size_sheet.py --type <type> <files> --out <png>` |
 | Making a YouTube thumbnail | [references/thumbnail.md](references/thumbnail.md) |
 | YouTube size, file and account rules, Test & compare | [references/youtube-requirements.md](references/youtube-requirements.md) · [references/sources-thumbnail.md](references/sources-thumbnail.md) |
