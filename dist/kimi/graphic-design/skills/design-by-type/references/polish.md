@@ -19,6 +19,16 @@ Apply this to every direction before the first render goes to a critic, so the o
 - Faint first segments (a pale start of a ribbon on pale paper) disappear.
 - Text set over a photo needs contrast measured on the real pixels.
 
+## Optical pass for marks (principle 6 in design-principles `references/logo.md`)
+A mark drawn or joined in code comes out mathematically right and optically wrong, which is the tidy-but-not-beautiful look the Aurio owner turned down on 2026-12-15. Font glyphs already carry their designer's corrections; every place where code scales, cuts, joins or adds a shape has lost them. Do this pass on those places, at large size, before the first critic:
+- **Overshoot:** a round part that touches a guide line next to a flat part goes slightly past it (for example 1–3 % of the height; Wikipedia "Overshoot", Glyphs "Sketching"), or it looks smaller.
+- **Mass, not box:** centre the mark by the centroid of its dark pixels, not its bounding box, then nudge it up a touch and compare with a mirrored copy; a circle beside a square needs to be a little larger to look the same size (Logo Geek, Vectorseek).
+- **Strokes:** horizontal strokes look heavier than vertical ones of the same width, so a stroke added next to a glyph matches the glyph's own weight in that direction rather than one number for all (Typographica).
+- **Curves:** put points at the curve's extremes with flat or upright handles, keep points few, and make joins flow without a visible bump; a circle set against a letter either joins it or keeps a clear gap, never a near-touch (Glyphs).
+- **Reverse:** white on a dark field looks bolder; render the reverse on its own and thin it slightly if it looks heavier (Logo Geek; one source, so judge by eye).
+- **Small version:** draw the 16–32 px version separately with heavier thin strokes and opened counters (for example the heavier optical size of the same font) rather than shrinking the large mark.
+Write in the build script which corrections were made and by how much, so the next round keeps them.
+
 ## Catch before the first critic (found 2026-12-05, Quanton sub-project logos)
 Each of these cost one critic round. Check them on the PNG before any critic sees it. The first two apply to every type; the rest mostly to marks and icons.
 - **Small size, every type:** run `scripts/small_size_sheet.py --type <type>` and look at the sheet at 100 %. If the hero, the key number or the headline is gone at the smallest size, enlarge or simplify it before anything else.

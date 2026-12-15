@@ -48,7 +48,7 @@ Viewing distance and glance time, format and safe zones, accessibility threshold
 
 | Medium | Where its rules live |
 |---|---|
-| Logo | `dbt/logo.md` |
+| Logo | [`logo.md`](logo.md) (principles) · `dbt/logo.md` (route) |
 | Banner and ad | `dbt/banner.md` |
 | Poster | `dbt/poster.md` |
 | Web page and app screen | `software-development:ui-craft` |
