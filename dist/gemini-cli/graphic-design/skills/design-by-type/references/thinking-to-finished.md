@@ -6,7 +6,7 @@ The detail of most stages already lives in superuser `design-gate/parts/design-m
 
 What the models share: research the client's business, audience and competitors before drawing · turn findings into one clear question · generate wide, then narrow · rough before polished · test in real use · looping back is normal · finishing and rollout are part of the job, and the part most often neglected (NN/g, Design Thinking 101).
 
-Contents: [1. The 8 stages](#1-the-8-stages) · [2. Think wide](#2-think-wide-before-choosing) · [3. Directions in words](#3-directions-in-words-before-polish) · [4. Critique and revision](#4-critique-and-revision) · [5. Finish](#5-finish-what-finished-means-per-medium) · [6. Deliver](#6-deliver) · [7. After launch](#7-after-launch) · [Sources](#sources-viewed-2026-12-14--process-check-2026-12-15)
+- **Contents:** [1. The 8 stages](#1-the-8-stages) · [2. Think wide](#2-think-wide-before-choosing) · [3. Directions in words](#3-directions-in-words-before-polish) · [4. Critique and revision](#4-critique-and-revision) · [5. Finish](#5-finish-what-finished-means-per-medium) · [6. Deliver](#6-deliver) · [7. After launch](#7-after-launch) · [Sources](#sources-viewed-2026-12-14--process-check-2026-12-15)
 
 ## 1. The 8 stages
 
