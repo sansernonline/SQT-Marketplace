@@ -43,3 +43,7 @@ Record the result as one line in the asset matrix row: `เช็คคนตา
 ## 4 · Palette starting point
 
 A palette that holds up under all three simulations is one hue in lightness steps plus one contrasting accent; for 3 to 5 categories use a published colour-blind-safe set (Okabe-Ito, Paul Tol) and still add labels. `(รอยืนยัน · ภายนอก: open the Okabe-Ito and Tol pages and copy the hex values; not fetched this round, do not type them from memory)`.
+
+## Diagram or screenshot: choose by the point of the card
+
+"A diagram, when the point is how things connect ... A UI fragment, when the point is what the user sees or does ... Never a diagram of a screen. One diagram a section" (taste-skill diagrams).

@@ -546,7 +546,10 @@ These principles restate the plugin's own skills; the outside sources sit in the
 - A small product floating in the middle with wide white margins → looks smaller than other shops on the listing page and gets skipped.
 - Using low-resolution images or enlarging a small image → it breaks when zoomed, and buyers doubt both the product and the shop.
 - The same image repeated from several angles, or several images packed into one slot (collage) → buyers get no extra information, and some platforms do not accept it.
-- Editing colour, adding filters or effects until it does not look like the real item → the item does not match the picture, and gets returned and low reviews.
+- Photographs of the client's product, people or place are never filtered, printed, dithered or graded (taste-skill effects); drawings and backgrounds may keep texture. Editing colour, adding filters or effects until it does not look like the real item → the item does not match the picture, and gets returned and low reviews.
+- Stock cut-outs of people or buildings pasted in, or a cut-out with a sticker-like drop shadow → it sits on the page like a sticker (taste-skill photos). Cut out only the client's own subject, on the page ground or one backdrop; a thin contact shadow is fine when the scene has a ground.
+- A mid-size product floating in a grey rounded panel on a grey ground → the product is shown whole at large scale, filling the frame, and its use, parts and place carry the rest (taste-skill sections; their number, long side 80 to 100% of the frame, is an example value). Hero and lifestyle images follow this too, not only the marketplace cover.
+- Every promise in a headline should be shown in a picture (a lamp shows the light it throws) (taste-skill sections).
 - Nothing to compare the size against → buyers guess the size wrongly and ask the same chat questions again and again.
 
 ## Use with
@@ -566,6 +569,7 @@ Image size numbers and per-platform rules are in skill `marketplace-product-imag
 - Human Model images, Baymard Institute — https://baymard.com/blog/human-model — Principle 5
 - UX Guidelines for Ecommerce Product Pages, Nielsen Norman Group — https://www.nngroup.com/articles/ecommerce-product-pages/ — Principles 3, 4, 5, 6
 - Product Photos on Listing Pages: 6 Tips, Nielsen Norman Group — https://www.nngroup.com/articles/product-photos-listing-pages/ — Principles 3, 5, 7
+- Leonxlnx/taste-skill, `skills/taste-skill/references/photos.md`, `references/sections.md`, `references/effects-usage.md` — commit `952435f63acece7d2fcb4b4d3c1786c1c43603e0`, MIT, read 2026-12-15 — added to Common mistakes (short quotes, adapted)
 
 
 ## reference: thumbnail.md

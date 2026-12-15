@@ -68,3 +68,7 @@ No official LINE page on AI-content labels for Official Account posts or LINE Ad
 - [Meta: Expanding GenAI Transparency for Meta's Ads Products](https://about.fb.com/news/2025/02/gen-ai-transparency-metas-ads-products/) (updated 2026-06-01) · viewed 2026-11-29
 - [Meta: Our approach to labeling AI-generated content](https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/) · viewed 2026-11-29
 - TikTok Ads policy and LINE: no official page text opened (รอยืนยัน above)
+
+## Keep the prompt with the asset
+
+Save the prompt actually sent, the tool and its version beside each AI-made file: "Generation context is part of the asset" (impeccable visualize). It supports the disclosure record and lets a later round continue from the same intent.

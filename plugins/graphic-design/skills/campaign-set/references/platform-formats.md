@@ -58,3 +58,7 @@ Before handing over, run the check in `design-gate/no-ai-look` (section 3): its 
 
 - [`platform-sizes.md`](platform-sizes.md) — links to each platform's own size and safe-zone pages
 - [`platform-sizes-worked-example.md`](platform-sizes-worked-example.md) — a café campaign across 4 placements with export names
+
+## Picture sets inside one post or page
+
+Few ratios and equal sizes make a set look planned (taste-skill photos): for example 4:5, 4:3 and 1:1 for a place, plus 3:2 for other kinds; one ratio per row, equal sizes in a row, one dominant picture per screen or a row of three or four. Ratios and sizes here are example values; the platform's own page still decides the real ones.

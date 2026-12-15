@@ -5,6 +5,8 @@
 
 **Last line of every answer that makes or reviews a visual piece, including a quick "is it OK to send?" check:** the `no-ai-look:` line from 3.3, with real counts (eye check `ด่านตา n/9`, web pages add `(หน้าเว็บ n/14)`). Items you could not check count as not passed. A script result of 0 never makes the line pass. Script not run (no shell) → write `สคริปต์ ไม่ได้รัน` in its slot. If the `ด่านก่อนลงมือ:` line of `design-gate/design-references` is also due, put it right above this one.
 
+**The brief wins.** Where the brief pins down a visual direction, follow it exactly: "the brief's own words always win, including when it asks for one of these looks" (anthropics/skills `frontend-design` · commit `c82f95b` · read 2026-12-15). Honor pinned aesthetics, eras, materials, fonts and palettes even when they match a signal below: "Redirecting a clear brief toward your taste is failure" (pbakaus/impeccable `skill/SKILL.src.md` · commit `a5e8518` · read 2026-12-15). Keep the item, note it as intentional under `## ตัดสินใจเอง`, and do not count it in the item-3 total of 3.2. If the concept itself is wrong, say so and recommend a redesign; do not swap it in quietly under "fix". Polish is refinement, never concealed redesign (impeccable `skill/reference/polish.md`).
+
 ## Use when
 - Making or reviewing any visual: web page, slide, poster, post, image, logo, document cover, diagram.
 - Asked "is this OK to send?" for such work.

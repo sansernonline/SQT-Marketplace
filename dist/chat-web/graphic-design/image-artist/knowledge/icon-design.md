@@ -33,6 +33,9 @@ Search prototypes first: live search with the project's words per `design-gate/d
 3. For an icon not in the set: take the closest and edit it by that set's grid, stroke, corners and gaps (numbers in [`specs.md`](references/specs.md)). First ask whether the icon is needed; a text label alone may be clearer.
 4. Put an always-visible text label beside the icon, except home · print · search (NN/g).
 5. Record set name, version and license in README or NOTICE.
+6. **Real marks, not look-alikes.** Where a page names a real tool or brand, use its real mark: "Never draw a look-alike, never put a letter in a circle or a generic page glyph where a real icon exists" (taste-skill icons). A fictional client's own mark is designed, never borrowed from a real brand. A mark with no usable licence is named in type, not redrawn (see `brand-kit` `references/rights-and-trademark.md`).
+7. **Third-party marks keep their own full colours** so people recognise them; "a grey stand-in of a known logo is a fault" (taste-skill icons). A one-tone version is for a crowd of logos (a row of customer logos, footer social links) or a brand with no colour version, not for a single tool named on its own.
+8. **No grey placeholder boxes.** File cards, integration grids and "reads from" lists use real icons at about 20 to 40 px (example values), and "a logo keeps its own proportions and colours" (taste-skill icons).
 
 ## 3 · Brand icons: research the category, ask for examples, then sketch
 
@@ -62,6 +65,10 @@ It checks a square viewBox · no text or bitmap images in the file · equal stro
 
 - [ ] Screen icons from one set, license recorded · brand icons have category research with links and the user's examples noted
 - [ ] No AI-looking direction (purple gradient · sparkle · rotating hexagon · robot · `category-research.md` section 4) · every icon distinguishable at 16 px by shape
+- [ ] Marks of third-party brands: full colour on a light tile when the ground is dark, so every colour reads; a black mark (GitHub, Apple, X) turned white on a dark ground; a light mark that vanishes on a light tile is not used (taste-skill icons)
+- [ ] Logo rows look equal: each logo cropped to its drawn box with a small margin (for example 2%), then sized by shape, a wide mark to about 70% of the tile width and a tall one to about 68% of the tile height (example values from taste-skill icons)
+- [ ] One icon style per hierarchy level: no filled and outline icons mixed at the same level (uipro pro-rules)
+- [ ] Every SVG icon that ships on a screen has a `<title>` element for screen readers (uipro icon-design; `scripts/icon_check.py` warns when it is missing)
 - [ ] Looked at the real image at 16 px on 3 backgrounds · in the blurred image no icon is clearly heavier than its neighbours
 - [ ] Clarity before balance, balance before sameness across the set (Lucide)
 - [ ] Destination files complete per `specs.md` (iOS 1024 uncut corners · Android 108dp with content inside 66 · web ICO 32 + SVG + 180 + 192 + 512)
@@ -248,6 +255,11 @@ Read from the README and license files in the official repos on 2026-10-26 · li
 
 **Task 2026-10-26:** icons for 6 plugins, with 3 directions for the user to choose from · **What was done:** 3 agents each wrote SVG stroke by stroke for one direction (geometric · Thai everyday objects · initials) with no examples from the user · all passed `slop_scan` and `icon_check` · **Result:** the user rejected all 3 directions, "not nice at all" · **Lesson:** missing examples the user likes, and the tool used could draw only basic shapes · automatic checkers catch only technical faults
 
+## Borrowed 2026-12-15 (adapted, short quotes only)
+
+- Leonxlnx/taste-skill · `skills/taste-skill/references/icons.md` · commit `952435f63acece7d2fcb4b4d3c1786c1c43603e0` · MIT · read 2026-12-15 · adapted: real marks for named brands, full colour vs one tone, crop and size by shape, dark and light grounds (SKILL.md section 2 steps 6-8, section 4)
+- nextlevelbuilder/ui-ux-pro-max-skill · `.claude/skills/design/references/icon-design.md` (title element) and `.claude/skills/ui-ux-pro-max/references/pro-rules.md` (one icon style per hierarchy level) · commit `2fb3173ce9dced5df78755fd71c1bbee421c6701` · MIT · read 2026-12-15 · adapted: SKILL.md section 4, `specs.md`, `scripts/icon_check.py` warning
+
 
 ## reference: specs.md
 
@@ -271,6 +283,8 @@ Every row's source was opened and read on 2026-10-26 · numbers change with plat
 | Text label | Put an always-visible text label beside the icon, even a standard icon · the only icons everyone worldwide understands the same way are home · print · search | NN/g (2014-07-27) |
 | metaphor | Name it by the picture, not by the function ("Shield, not security") · the modifier sits at the bottom right · check cultural meaning | Fluent 2 |
 | Apple | 9 weights and 3 scales matched to the neighboring text · a custom symbol starts from the template of a nearby symbol · do not use SF Symbols in app icons or logos | HIG SF Symbols |
+
+- Always include a `<title>` element in an SVG icon used on a screen; decorative copies next to a text label may be hidden from screen readers (uipro icon-design). Keep one style (filled or outline) per hierarchy level.
 
 ## App icons, logos, favicons
 

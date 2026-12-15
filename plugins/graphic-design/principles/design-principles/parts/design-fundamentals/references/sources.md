@@ -49,3 +49,10 @@ All viewed 2026-11-29. A rule stays only when at least 3 sources agree; house ru
 - Designlab / UX Planet, The value of copywork in learning UI design: https://uxplanet.org/the-value-of-copywork-in-learning-ui-design-b0b40695c1be
 - Dan Mall, Stealing your way to original designs: https://danmall.com/learn/process-craft/stealing-your-way-to-original-designs/
 - CreativePro, How to be a better designer: study the past: https://creativepro.com/?p=14412232
+
+## Instruction borrowed from repos (read 2026-12-15)
+Short quotes with a source tag; numbers are examples, not fixed rules.
+- anthropics/skills · `skills/frontend-design/SKILL.md` ("Design principles") · commit `c82f95bc9d46711013adb11f692bcd915f559ce0` · Apache-2.0 · read 2026-12-15 · adapted: one quote, used in `hierarchy-and-gestalt.md` 1.4a
+- Leonxlnx/taste-skill · `skills/taste-skill/references/system.md`, `references/backgrounds.md` · commit `952435f63acece7d2fcb4b4d3c1786c1c43603e0` · MIT · read 2026-12-15 · adapted: short quotes, 90-95 % neutral and under 3 % accent shown as screen and quiet-work examples in `colour.md`
+- pbakaus/impeccable · `skill/reference/{typeset,layout,craft-floor,colorize}.md` · commit `a5e851836e762f73cd00282c20e4311ac059303f` · Apache-2.0 · read 2026-12-15 · adapted: short quotes in `typography.md`, `layout-grid.md`, `colour.md`; light-on-dark tracking limited to Latin
+- nextlevelbuilder/ui-ux-pro-max-skill · `.claude/skills/ui-ux-pro-max/references/quick-reference.md` · commit `2fb3173ce9dced5df78755fd71c1bbee421c6701` · MIT · read 2026-12-15 · adapted: one dark-mode quote in `colour.md`

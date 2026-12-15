@@ -19,6 +19,8 @@ Every row's source was opened and read on 2026-10-26 · numbers change with plat
 | metaphor | Name it by the picture, not by the function ("Shield, not security") · the modifier sits at the bottom right · check cultural meaning | Fluent 2 |
 | Apple | 9 weights and 3 scales matched to the neighboring text · a custom symbol starts from the template of a nearby symbol · do not use SF Symbols in app icons or logos | HIG SF Symbols |
 
+- Always include a `<title>` element in an SVG icon used on a screen; decorative copies next to a text label may be hidden from screen readers (uipro icon-design). Keep one style (filled or outline) per hierarchy level.
+
 ## App icons, logos, favicons
 
 | Destination | File and size | Bans | Source |

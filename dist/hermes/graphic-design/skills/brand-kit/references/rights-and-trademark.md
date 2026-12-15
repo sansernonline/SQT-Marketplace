@@ -35,4 +35,10 @@ Do this before the logo goes on anything printed or before the name is announced
 4. Write in the kit README: what was searched, classes, date, result. A clean search is a lead, not clearance; filing and legal advice go to DIP or a lawyer.
 5. A close match: change the mark now. It is cheaper than a rebrand after printing.
 
+## 4. Showing other brands' marks (logo rows, integrations, partner lists)
+- Use the owner's real mark file; never draw a look-alike. A fictional client's own mark is designed, never borrowed from a real brand (taste-skill icons).
+- A mark with no usable licence is named in type, not redrawn: "Xbox and Nintendo are in no permitted set: name the console in type, never a drawn mark" (taste-skill icons).
+- "Every mark is still its owner's trademark: nominative use only. Name tools the product really works with, never imply endorsement" (taste-skill icons). Test: does the product really work with it? If not, remove the mark.
+- Credits line, ready to use: "Product names and logos are trademarks of their owners."
+
 The same check applies when `design-by-type` makes a new logo.

@@ -22,10 +22,13 @@ Story, slide order and layouts live in `software-development:slide-deck`; the ow
 7. Cover: text left, photo right, with one element crossing the seam. Source: uipro `slide-layout-logic.csv` hook = split-hero.
 8. Thai line height 1.4 or more; break lines where the idea ends, never mid-word (the test broke "ตรวจ/สภาพ" before fixing).
 9. A small italic English word above the Thai heading is fine (the owner's liked deck does it); capsule badges and wide-tracked capitals on the cover are not (`design-gate/no-ai-look` `eyebrow-badge`).
-10. Credit real photos on the slide and crop out any text or ads inside the photo.
+10. Credit real photos in one footer line on the slide, not as a caption under the picture (`polish.md` Keep), and crop out any text or ads inside the photo.
 11. Measure contrast on coloured panels; a mid green with white text measured 3.4:1 and had to go darker to reach about 5:1 (pixel measurement 2026-11-19).
 12. Content slides carry a footer: section name left, page number right. Source: `slide-deck`.
 13. Shift the deck colour away from every reference and every competitor (in Thai logistics: Flash yellow, Kerry orange, Grab and GHTK green, DHL red).
+14. **A different picture on each slide.** "Never the same frame twice on a page (a smaller file, a crop or a mirror of a frame is the same frame) and never three near-identical ones." (taste-skill photos) and "A different picture each section ... Never one view twice: a smaller file, a recolour or a mirror of a view is the same view." (taste-skill sections, Product rule 2). Show the whole product in a few slides at most (for example 3) and let the rest show its use, parts, people or place.
+15. **One object never carries the deck.** "One object never carries the page. The product or hero object whole leads the hero and two more sections at most; another kind of visual ... carries the rest" (taste-skill SKILL.md section 2). Vary the kind of visual across slides (object, use, parts, world, diagram, type), so the deck does not repeat one picture type.
+16. **No dull slide in a set.** "A flat section is typically one that quietly opts out of the system's own strongest moves." (impeccable bolder). When one slide looks flat beside its siblings, find the strongest move the other slides use (the diagonal cut, the crossing element, the key-number treatment) and bring it into the weak slide in the same visual language, instead of inventing a new look.
 
 ## Stiff or AI-looking in the first drafts (2026-11-19) and the fix
 
@@ -42,4 +45,4 @@ Story, slide order and layouts live in `software-development:slide-deck`; the ow
 - [ ] ≥ 2 overlaps per slide, one light direction
 - [ ] Back layer has one strong thing
 - [ ] Contrast measured on every coloured panel
-- [ ] Footer and photo credit present
+- [ ] Footer and photo credit present; no repeated picture; no slide that skips the deck's strongest move

@@ -57,3 +57,7 @@ The cover is the only page without the frame: logo top left, the company name ve
 ## Clash with `design-gate/no-ai-look`
 
 This look uses several signals that `design-gate/no-ai-look` section 2 says are never the default: grids of identical cards, icon tiles above headings, every page title + bullets, swoosh ribbons, and words like "ยกระดับ" and "ในยุคดิจิทัล". The owner chose the look, so the layout signals may stay: note the owner's pick under **ตัดสินใจเอง** and add a `slop-ok` comment in HTML/CSS output. The words do not get a pass: still run the copy through `human-writing`.
+
+## Logo wall: colour or one tone
+- Rule of thumb from taste-skill icons: full colour when one mark names one tool; one tone for a crowd. "One-colour … is better in a row of customer logos, in footer social links, and where a brand has no colour version."
+- Make the tiles look equal: crop each logo to its drawn box (for example a 2% margin), then size by shape, a wide mark to about 70% of the tile width and a tall one to about 68% of the tile height (example values from taste-skill icons).

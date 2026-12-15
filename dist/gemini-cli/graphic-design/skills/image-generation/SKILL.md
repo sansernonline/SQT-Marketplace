@@ -49,15 +49,18 @@ The line between the two skills: **this file decides how to get the images** (ge
 | Order | Route | Use when |
 |---|---|---|
 | 1 | **Generate with the image tool the session has** (a Model Context Protocol (MCP) server or an image plugin) | The session has this tool · every style is possible |
-| 2 | **Draw SVG as full-scene illustrations, the whole set** | Route 1 is unavailable · for style `photo` → draw detailed illustrations instead and note it in `## ตัดสินใจเอง` |
+| 2 | **Draw SVG, the whole set** | Route 1 is unavailable and the subject is flat, paper-cut or geometric · a subject that needs perspective, real shadow or material texture is not drawn in SVG: go to route 3 or say an image tool is needed, and note it in `## ตัดสินใจเอง` |
 | 3 | **Free photos from Openverse** — `scripts/fetch_free_image.py`, no key needed | The SVGs fail the beauty gate · or the user says it must be a real photo |
 
 **Route 1 — generate:** prompt = the subject + the style line (`references/styles.md`) + the style block · generate 3 variants per image → open them with `Read` → score by these criteria: matches the brief · text is legible · matches `image-style.md` · can be cropped · a physical impossibility is an iron rule that eliminates the image, not a score (command `score` of `decision-desk/decision-scoring` · details in `image-generation`) → pick rank 1 · if only 1 thing is wrong, fix 1 line · if the same thing fails 3 rounds in a row → write a new brief
 
+**Choose the medium by what the picture is** (impeccable visualize): SVG suits flat work, paper cut and geometry, and text or diagrams. "A figure, a product object, machinery, any illustration with perspective, shading, or drawing skill in it, and any texture by name (woven cloth, paper grain, fabric, leather, brushed metal)" ships as a raster image (the faint paper-fibre layer of `paper-cut-geometric` is the one exception). Do not fake perspective, real shadow or material with SVG filters.
+
 **Route 2 — draw SVG:** it must be crafted, and the viewer must see at once what it depicts, not basic shapes stacked up (a triangle for a roof, a circle for the sun = the reason websites look like children's cartoons). Full steps and techniques → [`references/svg-illustration.md`](references/svg-illustration.md). If the user asks for a layered paper-cut (ภาพกระดาษตัด) or geometric (ภาพเรขาคณิต) look, use skill `paper-cut-geometric` instead: there flat sheets seen straight on and clean shapes are the style, not a flaw. This file still decides the route and the image list.
 - Look at real reference images before drawing · draw one image at a time
 - At least 3 layers: background · middle · front · add depth with gradients and soft shadows
-- Include details that tell what the thing is (fabric pattern, leaf veins, steam, wood grain) · draw with curved `path`s, not just `rect` and `circle`
+- Include details that tell what the thing is (a printed pattern drawn as flat shapes, leaf veins, steam lines); a real material surface such as wood grain or woven cloth goes raster per the medium rule above · draw with curved `path`s, not just `rect` and `circle`
+- Flat, paper-cut or geometric looks only; for a photo style, a figure or a textured object use route 3 instead of faking it
 - Colours only from `image-style.md` · the same line weight, corner radius and light direction in every image
 - 1 file per image `public/images/<name>.svg` · `viewBox` follows the aspect ratio in `image-list.md` · do not embed in HTML
 - Render to PNG and look at it for real with playwright (`_to_delete/`) → **guess test**: a subagent (haiku · answers in at most 3 lines) that does not know the file name must say what the image shows → a second reviewer scores the beauty gate (`ui-craft` (plugin `software-development`) item 9 · answers in at most 10 lines) · if it fails, fix once → if it still fails → go to route 3 for the whole set
@@ -71,11 +74,17 @@ python <skill>/scripts/fetch_free_image.py --query "thai massage room" \
 - You get `hero-1` to `hero-3` → open every image → pick 1 and rename it `hero.webp` → move the rest to `_to_delete/` and delete their rows in `CREDITS.md`
 - If the style does not match (colour or light does not fit the set) → search new terms, which is better than using an image that breaks the set
 - **Use only images that allow both commercial use and modification.** The script already filters (Openverse `license_type=commercial,modification`), so you will not get CC BY-NC (no commercial use) or CC BY-ND (no modification, and cropping counts). Images you find yourself outside the script must be checked for this by you, because a storefront and a sales page are commercial use.
+- **Stock stand-in check** (taste-skill photos): keep a stock photo only when it shows the subject sharp, in plain colour, with no readable name, sign or logo of another business, no face shown as the client's staff, guests or customers, no landmark passed off as the client's place, and one light and grade with the rest of the set. Write its alt text new.
+- **Never a near fit, never mood in place of the subject.** No library frame and no mood stock (a forest for "the ride"): show the real kind of thing the piece is about (taste-skill photos).
+- **List every stand-in in the report** with the photograph to shoot in its place; nothing on the page says so, and it is never shown with another maker's name or logo (taste-skill photos).
+- **Never the same frame twice** in one piece: a smaller file, a crop or a mirror is the same frame, and avoid three near-identical ones (taste-skill photos).
 - CC BY images need credit → add an "เครดิตรูปภาพ" (image credits) link in the footer pointing to the page that shows `CREDITS.md`
 
 **Use the same route for the whole set** — do not mix photos and drawings on one page unless the user orders it
 Text, prices and Thai wording → put them in HTML, not in the image
 For any image not yet done → put an `<img>` using the name in `image-list.md` with `alt` · report the status as `รอรูป` (awaiting image), not `เสร็จ`
+
+**Keep the prompt that made the image** (impeccable visualize): "Generation context is part of the asset", so the intent lives with the file. Save the prompt actually sent beside the image (a sidecar file or the file's metadata), so a later edit or a matching image starts from it, not from a guess.
 
 ## Parts
 
@@ -89,12 +98,14 @@ Hard rules of the two absorbed jobs (full steps in each file):
 | Tool differences (negative field, Thai text, aspect ratio) | [references/model-differences.md](references/model-differences.md) |
 | A model brief-to-prompt example | [references/prompt-worked-example.md](references/prompt-worked-example.md) |
 | Posting AI-made images or video: when and how to label it per platform | `campaign-set` [references/ai-disclosure.md](../campaign-set/references/ai-disclosure.md) |
+| Where a rule here came from (repo, commit, license) | [references/sources.md](references/sources.md) |
 | An image needs edits such as a background swap | [references/edit-brief.md](references/edit-brief.md) · [references/edit-brief-template.md](references/edit-brief-template.md) |
+| Putting a logo on a mock-up (cards, signs, shirts, cars) | [references/brand-mockup.md](references/brand-mockup.md) |
 | A model edit run over 3 rounds | [references/edit-worked-example.md](references/edit-worked-example.md) |
 
 ## Check before sending
 
-- Open every image actually used: hands, fingers, faces, garbled lettering in the picture, floating objects → if found, regenerate
+- Open every image actually used and point at the subject: a render that depicts the world and nothing of the subject fails, however good its atmosphere (impeccable visualize) · hands, fingers, faces, garbled lettering in the picture, floating objects → if found, regenerate
 - Every image matches `image-style.md` (colour, light, angle) when laid side by side
 - `.webp` files at most 1920 px wide · at most 300 KB per image · every image has `alt`
 - Open the real work (web page, slide, post, document) and check that the images fit the layout
@@ -102,6 +113,9 @@ Hard rules of the two absorbed jobs (full steps in each file):
 ## Prohibitions
 
 - Identifiable real people · another brand's logos, characters or products
+- Filters, grain, dither or a grade laid over a photograph of the client's product, people or place (taste-skill effects); drawings and backgrounds may still carry texture
+- A cut-out with a sticker-like drop shadow; a thin contact shadow is fine when the scene has a ground (taste-skill photos)
+- Stock cut-outs of people or buildings; cut out only the client's own subject (taste-skill photos)
 - Images from general websites with unknown license · free images with no credit recorded · NC or ND images in commercial work
 
 ## Avoid the AI-made look

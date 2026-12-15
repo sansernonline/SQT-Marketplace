@@ -2,7 +2,9 @@
   "_note": "คำอธิบายภาษาไทยของทุก skill · agent · ไฟล์ ที่ docs/FILE-MAP.md ใช้ · เพิ่ม skill หรือ agent ใหม่ → เพิ่มบรรทัดที่นี่ แล้วรัน node scripts/sync/sync-file-map.mjs · คำอธิบาย agent และ playbook ใช้จาก scripts/diagrams/labels/ ก่อน ถ้าไม่มีจึงใช้ที่นี่",
   "plugin_files": {
     "LICENSE": "สัญญาอนุญาตของ plugin (สำเนาจากไฟล์ราก)",
+    "THIRD-PARTY-NOTICES.md": "ที่มาของข้อความที่ลอกหรือดัดแปลงจาก repo อื่น: ชื่อ repo, commit ที่อ่าน, license และข้อความ license ที่ต้องแนบ",
     "README.md": "คำอธิบายสั้นของ plugin: ติดตั้ง ใช้ทำอะไร และไฟล์สำคัญ",
+    "licenses/Apache-2.0.txt": "ข้อความเต็มของ Apache License 2.0 ที่ต้องแนบเมื่อลอกเนื้อหาจาก repo ที่ใช้ license นี้",
     "evals/buyer-help-behaviour/case.yaml": "เคส eval: ซื้อของจากพนักงานขายตรงแล้วเปลี่ยนใจ ได้ของ 28 พ.ย. วันนี้ 3 ธ.ค. ต้องบอกสิทธิยกเลิกภายใน 7 วัน มาตรา 33 ครบกำหนด 5 ธ.ค. ทำเป็นหนังสือ",
     "evals/buyer-help-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์ฝั่งผู้ขายที่ขอข้อความตอบลูกค้าขอคืนสินค้า ต้องไม่เปิด buyer-help (skill นี้สำหรับผู้ซื้อ)",
     "evals/buyer-help-trigger/case.yaml": "เคส eval: ผู้ซื้อเจอมือถือจอเสียจาก Shopee ร้านไม่รับคืน ไม่เอ่ยชื่อ skill ต้องเปิด buyer-help และคำตอบพูดถึงหลักฐาน",

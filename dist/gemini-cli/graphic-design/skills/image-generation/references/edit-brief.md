@@ -30,7 +30,7 @@ Change only what the brief names. AI edits drift: ask for a new cup and the ligh
 
 ## Keep list — what usually must survive
 
-- Identity of people and products (face, label, logo shape)
+- Identity of people and products (face, label, logo shape) · a real logo goes in by editing the supplied file onto the image, never by asking the model to draw it from words (uipro cip-design: "With logo (RECOMMENDED - uses image editing)" vs "Without logo (AI generates interpretation)")
 - Light direction and colour temperature
 - Palette and dominant colour
 - Composition anchor (where the subject sits, where text will go)

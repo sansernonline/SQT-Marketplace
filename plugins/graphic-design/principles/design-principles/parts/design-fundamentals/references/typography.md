@@ -13,6 +13,8 @@ Most of what makes a piece look "designed" or "made by a template" is type. Get 
 
 When size goes down, line spacing and line length go down with it (Butterick).
 
+Light text on a dark ground looks bolder and tighter, so "compensate light text on dark surfaces on all three perceptual axes: slightly more line height, a touch more tracking, and one step more weight when the face needs it" (impeccable typeset). Tracking applies to Latin only. For Thai, add line height and weight but never letter-spacing (see 3.4).
+
 ## 3.2 Type scale — sizes from one ratio
 
 Pick a base size and one ratio, and take every size from it (Bringhurst's modular scale; musical ratios).
@@ -42,7 +44,8 @@ Example, base 32 px, ratio 1.333 → 32 · 43 · 57 · 76 · 101.
 - Curly quotes and real dashes in Latin; one space after a full stop.
 - No letter-spacing on Thai body text: it breaks vowel and tone-mark stacking. Track only short Latin caps, slightly open.
 - All caps only for short Latin labels, never for Thai or a long line.
-- Headline line breaks by meaning: no single word alone on a line; break Thai at word boundaries (`superuser` `human-writing/scripts/thai_linebreak.py`), never inside a word.
+- Headline line breaks by meaning: no single word alone on a line by default; break Thai at word boundaries (`superuser` `human-writing/scripts/thai_linebreak.py`), never inside a word. One exception: "an uneven break can carry meaning: a headline that lands on one word for weight, a poster line, a pull quote. Make it deliberate with a hard break or a wrap set on that element, and keep it rare" (impeccable typeset). It must look chosen, not accidental.
+- Paragraph rhythm: "use paragraph spacing or first-line indentation as the primary paragraph rhythm; combining both usually double-marks the boundary" (impeccable typeset). Pick one per document.
 - Numbers in prices and tables: tabular figures where columns must line up.
 - Kerning on display sizes: check pairs like AV, To, Ty and the gap between Thai and Latin words.
 

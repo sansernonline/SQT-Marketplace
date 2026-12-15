@@ -10,6 +10,12 @@ All viewed 2026-11-19 unless noted. Popularity numbers are what the page showed 
 
 Ideas were rewritten and checked against real renders; no file copied.
 
+## Instructions borrowed 2026-12-15 (repo · path · commit · license · read · changes)
+Short quotes with a source tag, each followed by our own step. Numbers from the sources are examples, not fixed rules. Not yet checked by an eval (read only).
+- anthropics/skills · `skills/frontend-design/SKILL.md`, `skills/canvas-design/SKILL.md` · commit `c82f95bc9d46711013adb11f692bcd915f559ce0` · Apache License 2.0 (`LICENSE.txt` in each skill folder) · read 2026-12-15 · modified: short quotes, rewritten as steps in `SKILL.md` steps 5–6, `polish.md`, `meaning-first.md`, `poster.md`, `banner.md`, `thumbnail.md`.
+- Leonxlnx/taste-skill · `skills/taste-skill/SKILL.md`, `references/photos.md`, `references/sections.md` · commit `952435f63acece7d2fcb4b4d3c1786c1c43603e0` · MIT (copyright 2026 Leonxlnx) · read 2026-12-15 · modified: short quotes, rewritten for posters, banners, slides and `polish.md`; the web layout rules were left out.
+- pbakaus/impeccable · `skill/reference/{bolder,quieter,visualize,critique,shape,new-work-world}.md` · commit `a5e851836e762f73cd00282c20e4311ac059303f` · Apache License 2.0 (`LICENSE`) · read 2026-12-15 · modified: short quotes, rewritten as steps in `SKILL.md`, `polish.md`, `meaning-first.md`, `presentation.md`, `slides.md`.
+
 ## References opened in the test, by type
 - Logo: dribbble.com/shots/9190631 (PayMe, 906 likes · 138,280 views) · dribbble.com/shots/21652445 (Unipay, 301 · 73,889) · raggededge.com/work/wise · figma.com/blog/gusto · flowaccount.com · peakaccount.com · logopond.com
 - Poster: behance.net/gallery/218481539 (1,553 appreciations · 23,128 views) · behance.net/gallery/221881411 (475 · 13,641) · behance.net/gallery/255930189 (601 · 5,528) · behance.net/gallery/221014645 (2,439 · 37,854) · behance.net/gallery/251556319 (725 · 5,875) · dribbble.com/shots/19477765 (48 likes · 26k views) · summit.techsauce.co

@@ -113,3 +113,7 @@ Every prompt carries the items in `design-gate/no-ai-look` section 4 (named styl
 Run `image-generation` with the `art-director` agent for: **the user's request**
 
 Saves the brief to the project briefs folder. Generation and the consistency check both use this same brief.
+
+## Variants: change only what an image can settle
+
+Once one direction is chosen, vary only structure: "what leads the screen, topology, sequence, density, hierarchy, focal composition" (impeccable visualize). Keep palette, type and material fixed so the variants can be compared.

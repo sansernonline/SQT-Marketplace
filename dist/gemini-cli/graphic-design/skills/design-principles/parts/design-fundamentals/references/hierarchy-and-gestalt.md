@@ -42,6 +42,10 @@ Rule (Robin Williams, contrast): if two items are not the same, make them **very
 | Symmetry and order (Prägnanz) | reads the simplest form | calm, stable layouts | a layout that is almost symmetric, which reads as an error |
 | Common region | groups what shares a box or tint | cards, panels | boxes inside boxes inside boxes |
 
+## 1.4a Structure carries information
+
+Every rule line, border, number, eyebrow, divider and label needs an answer to "what does it say?". "Structural devices like outlines, borders, numbering, eyebrows, dividers, labels, etc., encode useful information about the content rather than decorate it" (anthropics frontend-design). If a device says nothing, remove it.
+
 ## 1.5 Squint and blur test
 
 Blur the real render (the script writes `blur.png`) or view it at 10 %. What survives is the real hierarchy (NN/g, design-school practice). Pass when:

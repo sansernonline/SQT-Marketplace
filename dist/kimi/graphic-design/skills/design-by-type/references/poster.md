@@ -23,9 +23,13 @@ Print specs (bleed, CMYK, resolution) live in `print-ready-files`. This file add
 8. In a schedule, times are large and topics small; people scan by time.
 9. One base colour plus one accent; depth from light and dark of the same hue (`depth-and-light.md` section 4).
 10. At most 2 font families with full Thai; keep each Thai phrase together (`white-space: nowrap` per phrase), because Chromium split "สต็อก" mid-word in the test.
-11. Text on a photo: dim the photo and measure contrast on real pixels.
+11. Text on a photo: place it on a calm part, in a solid box or off the photo first; dim the photo or add a scrim only as the last resort, and measure contrast on real pixels.
 12. The sub-headline tells the owner what they get that afternoon, not a slogan ("สามคน สามเรื่อง ในบ่ายเดียว" was flagged as a slogan).
 13. Never draw fake people; use real speaker photos, or neutral placeholders marked `(รอยืนยัน)`. Never generate a working QR to a made-up link.
+14. **Art-led posters only** (gallery, music, exhibition, a key visual that is mostly image): hide the subject as "a **subtle, niche reference embedded within the art itself** - not always literal, always sophisticated. Someone familiar with the subject should feel it intuitively, while others simply experience a masterful abstract composition." (anthropics/skills canvas-design). Pick one detail only insiders know (a rhythm, a tool, a pattern from the field) and build the composition from it, instead of a literal clip-art object. Information posters (seminar, sale, schedule) keep rule 4 and show the event itself; this rule is never used for a logo or mark (`meaning-first.md` section 0).
+15. **Type is part of the picture.** "When type is used as a headline or visual element, use the type treatment itself as an active part of the design, not a neutral delivery vehicle for the content." (anthropics/skills frontend-design) and "if the art is abstract, bring the font onto the canvas, not typeset digitally." (anthropics/skills canvas-design). Let the headline be the hero shape: set its scale, crop, rotation or overlap with the art on purpose, and do not park it in a caption box.
+16. **Type weight follows the subject.** "A punk venue poster might have larger, more aggressive type than a minimalist ceramics studio identity. Most of the time, font should be thin." (anthropics/skills canvas-design; one source, so judge by eye). Choose weight and size from the event's character; thin is the default only for quiet art-led pieces, and rule 5 (large, readable across a room) still wins for information posters.
+17. **Show the promise.** "Every promise in a headline is shown in a picture." (taste-skill sections, Product rule 3), such as a lamp shown with the light it throws on the table. If the headline claims a thing, the hero or a supporting image proves it; a claim nobody can see feels empty.
 
 ## Stiff or AI-looking in the first drafts (2026-11-19) and the fix
 
@@ -65,6 +69,7 @@ More rules from the same test:
 - [ ] Three zones; one QR bottom right
 - [ ] One hero element, and it means something; its screen or content is real, not placeholder bars
 - [ ] No glow blobs, orbit rings or floating glossy tiles; one object crosses an edge
-- [ ] Headline asymmetric, readable across a room
+- [ ] Headline asymmetric, readable across a room, and treated as part of the design
+- [ ] Every claim in the headline is visible in a picture; an art-led poster carries one insider reference
 - [ ] Thai phrases unbroken; contrast measured on photos
 - [ ] Print specs per `print-ready-files` before it goes to a print shop

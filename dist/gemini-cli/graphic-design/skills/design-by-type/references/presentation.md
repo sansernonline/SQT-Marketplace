@@ -33,6 +33,10 @@ Keep the `blend.md` recipe lines under it (structure · signature · colour · w
 
 Applications use real photos or real screens (`design-gate/design-method` step 10), never an empty rounded frame.
 
+## 3b · Vary the structure, not the style, when one direction is committed
+
+After the owner picks or approves a direction, further variants differ only on the axes a picture can settle: "When one direction is committed, vary the structural uncertainty an image can resolve: what leads the screen, topology, sequence, density, hierarchy, focal composition, or interaction framing." (impeccable visualize). Keep palette, fonts and materials fixed, and change what leads, how dense it is and where the focal point sits (2–3 variants, for example), so the owner compares like with like. This sits next to the 2–3 variants step of `feedback-to-change.md`; it does not replace the 3 different directions of step 7 before a pick.
+
 ## 4 · Order and pick
 
 - Lead with the recommended direction, fully shown with its pack; the others follow at the same level of finish. The recommendation and its `D<n>` go under **ตัดสินใจเอง**.
