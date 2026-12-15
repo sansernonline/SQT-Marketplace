@@ -6,6 +6,7 @@
 Checks (no network):
   - viewBox is square · no <text> <image> <foreignObject> or fonts (icons must be pure shapes)
   - stroke-width is the same across the set · every file uses the same viewBox size
+  - a <title> element exists (warning only)
   - coordinates sit on the grid: on a 24 grid, values should land on .0 or .5 (not enforced, but warns if more than 20% miss)
 Comparison page (needs Python Playwright · if missing it is skipped and says so):
   - every icon at 16 · 24 · 32 · 48 · 128 px on white, dark and the brand color
@@ -39,6 +40,8 @@ def lint(path):
         info["viewbox"] = float(vb[2])
     else:
         problems.append(f"viewBox must be square (got {root.get('viewBox')!r})")
+    if not any(local(e.tag) == "title" for e in root.iter()):
+        problems.append("no <title> element, screen readers will skip it (warning)")
     for el in root.iter():
         name = local(el.tag)
         if name in FORBIDDEN:
@@ -112,13 +115,14 @@ def self_test():
     ok = []
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
-        good = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M12 4v16"/></svg>'
+        good = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><title>plus</title><path d="M4 12h16M12 4v16"/></svg>'
         (d / "a.svg").write_text(good, encoding="utf-8")
         (d / "b.svg").write_text(good.replace('stroke-width="2"', 'stroke-width="1.5"'), encoding="utf-8")
         (d / "c.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 20"><text x="1" y="12">A</text></svg>', encoding="utf-8")
         (d / "d.svg").write_text(good.replace("M4 12h16M12 4v16", "M4.3 12.2h15.7M12.1 4.3v15.6"), encoding="utf-8")
         ok.append(("good set has no problems", check_set([d / "a.svg"]) == []))
         ok.append(("uneven stroke-width is caught", any("different stroke-width" in m for m in check_set([d / "a.svg", d / "b.svg"]))))
+        ok.append(("missing <title> is warned", any("no <title>" in m for m in check_set([d / "c.svg"]))))
         msgs = check_set([d / "c.svg"])
         ok.append(("non-square viewBox and <text> are caught", any("must be square" in m for m in msgs) and any("<text>" in m for m in msgs)))
         ok.append(("off-grid coordinates are warned", any("not on .0 or .5" in m for m in check_set([d / "d.svg"]))))

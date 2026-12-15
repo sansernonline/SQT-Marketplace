@@ -48,15 +48,18 @@ The line between the two skills: **this file decides how to get the images** (ge
 | Order | Route | Use when |
 |---|---|---|
 | 1 | **Generate with the image tool the session has** (a Model Context Protocol (MCP) server or an image plugin) | The session has this tool · every style is possible |
-| 2 | **Draw SVG as full-scene illustrations, the whole set** | Route 1 is unavailable · for style `photo` → draw detailed illustrations instead and note it in `## ตัดสินใจเอง` |
+| 2 | **Draw SVG, the whole set** | Route 1 is unavailable and the subject is flat, paper-cut or geometric · a subject that needs perspective, real shadow or material texture is not drawn in SVG: go to route 3 or say an image tool is needed, and note it in `## ตัดสินใจเอง` |
 | 3 | **Free photos from Openverse** — `scripts/fetch_free_image.py`, no key needed | The SVGs fail the beauty gate · or the user says it must be a real photo |
 
 **Route 1 — generate:** prompt = the subject + the style line (`references/styles.md`) + the style block · generate 3 variants per image → open them with `Read` → score by these criteria: matches the brief · text is legible · matches `image-style.md` · can be cropped · a physical impossibility is an iron rule that eliminates the image, not a score (command `score` of `decision-desk/decision-scoring` · details in `image-generation`) → pick rank 1 · if only 1 thing is wrong, fix 1 line · if the same thing fails 3 rounds in a row → write a new brief
 
+**Choose the medium by what the picture is** (impeccable visualize): SVG suits flat work, paper cut and geometry, and text or diagrams. "A figure, a product object, machinery, any illustration with perspective, shading, or drawing skill in it, and any texture by name (woven cloth, paper grain, fabric, leather, brushed metal)" ships as a raster image. Do not fake perspective, real shadow or material with SVG filters.
+
 **Route 2 — draw SVG:** it must be crafted, and the viewer must see at once what it depicts, not basic shapes stacked up (a triangle for a roof, a circle for the sun = the reason websites look like children's cartoons). Full steps and techniques → [`references/svg-illustration.md`](references/svg-illustration.md). If the user asks for a layered paper-cut (ภาพกระดาษตัด) or geometric (ภาพเรขาคณิต) look, use skill `paper-cut-geometric` instead: there flat sheets seen straight on and clean shapes are the style, not a flaw. This file still decides the route and the image list.
 - Look at real reference images before drawing · draw one image at a time
 - At least 3 layers: background · middle · front · add depth with gradients and soft shadows
-- Include details that tell what the thing is (fabric pattern, leaf veins, steam, wood grain) · draw with curved `path`s, not just `rect` and `circle`
+- Include details that tell what the thing is (a printed pattern drawn as flat shapes, leaf veins, steam lines); a real material surface such as wood grain or woven cloth goes raster per the medium rule above · draw with curved `path`s, not just `rect` and `circle`
+- Flat, paper-cut or geometric looks only; for a photo style, a figure or a textured object use route 3 instead of faking it
 - Colours only from `image-style.md` · the same line weight, corner radius and light direction in every image
 - 1 file per image `public/images/<name>.svg` · `viewBox` follows the aspect ratio in `image-list.md` · do not embed in HTML
 - Render to PNG and look at it for real with playwright (`_to_delete/`) → **guess test**: a subagent (haiku · answers in at most 3 lines) that does not know the file name must say what the image shows → a second reviewer scores the beauty gate (`ui-craft` (plugin `software-development`) item 9 · answers in at most 10 lines) · if it fails, fix once → if it still fails → go to route 3 for the whole set
@@ -70,11 +73,17 @@ python <skill>/scripts/fetch_free_image.py --query "thai massage room" \
 - You get `hero-1` to `hero-3` → open every image → pick 1 and rename it `hero.webp` → move the rest to `_to_delete/` and delete their rows in `CREDITS.md`
 - If the style does not match (colour or light does not fit the set) → search new terms, which is better than using an image that breaks the set
 - **Use only images that allow both commercial use and modification.** The script already filters (Openverse `license_type=commercial,modification`), so you will not get CC BY-NC (no commercial use) or CC BY-ND (no modification, and cropping counts). Images you find yourself outside the script must be checked for this by you, because a storefront and a sales page are commercial use.
+- **Stock stand-in check** (taste-skill photos): keep a stock photo only when it shows the subject sharp, in plain colour, with no readable name, sign or logo of another business, no face shown as the client's staff, guests or customers, no landmark passed off as the client's place, and one light and grade with the rest of the set. Write its alt text new.
+- **Never a near fit, never mood in place of the subject.** No library frame and no mood stock (a forest for "the ride"): show the real kind of thing the piece is about (taste-skill photos).
+- **List every stand-in in the report** with the photograph to shoot in its place; nothing on the page says so, and it is never shown with another maker's name or logo (taste-skill photos).
+- **Never the same frame twice** in one piece: a smaller file, a crop or a mirror is the same frame, and avoid three near-identical ones (taste-skill photos).
 - CC BY images need credit → add an "เครดิตรูปภาพ" (image credits) link in the footer pointing to the page that shows `CREDITS.md`
 
 **Use the same route for the whole set** — do not mix photos and drawings on one page unless the user orders it
 Text, prices and Thai wording → put them in HTML, not in the image
 For any image not yet done → put an `<img>` using the name in `image-list.md` with `alt` · report the status as `รอรูป` (awaiting image), not `เสร็จ`
+
+**Keep the prompt that made the image** (impeccable visualize): "Generation context is part of the asset", so the intent lives with the file. Save the prompt actually sent beside the image (a sidecar file or the file's metadata), so a later edit or a matching image starts from it, not from a guess.
 
 ## Parts
 
@@ -88,12 +97,14 @@ Hard rules of the two absorbed jobs (full steps in each file):
 | Tool differences (negative field, Thai text, aspect ratio) | [references/model-differences.md](references/model-differences.md) |
 | A model brief-to-prompt example | [references/prompt-worked-example.md](references/prompt-worked-example.md) |
 | Posting AI-made images or video: when and how to label it per platform | `campaign-set` [references/ai-disclosure.md](../campaign-set/references/ai-disclosure.md) |
+| Where a rule here came from (repo, commit, license) | [references/sources.md](references/sources.md) |
 | An image needs edits such as a background swap | [references/edit-brief.md](references/edit-brief.md) · [references/edit-brief-template.md](references/edit-brief-template.md) |
+| Putting a logo on a mock-up (cards, signs, shirts, cars) | [references/brand-mockup.md](references/brand-mockup.md) |
 | A model edit run over 3 rounds | [references/edit-worked-example.md](references/edit-worked-example.md) |
 
 ## Check before sending
 
-- Open every image actually used: hands, fingers, faces, garbled lettering in the picture, floating objects → if found, regenerate
+- Open every image actually used and point at the subject: a render that depicts the world and nothing of the subject fails, however good its atmosphere (impeccable visualize) · hands, fingers, faces, garbled lettering in the picture, floating objects → if found, regenerate
 - Every image matches `image-style.md` (colour, light, angle) when laid side by side
 - `.webp` files at most 1920 px wide · at most 300 KB per image · every image has `alt`
 - Open the real work (web page, slide, post, document) and check that the images fit the layout
@@ -101,11 +112,41 @@ Hard rules of the two absorbed jobs (full steps in each file):
 ## Prohibitions
 
 - Identifiable real people · another brand's logos, characters or products
+- Filters, grain, dither or a grade laid over a photograph of the client's product, people or place (taste-skill effects); drawings and backgrounds may still carry texture
+- A cut-out with a sticker-like drop shadow; a thin contact shadow is fine when the scene has a ground (taste-skill photos)
+- Stock cut-outs of people or buildings; cut out only the client's own subject (taste-skill photos)
 - Images from general websites with unknown license · free images with no credit recorded · NC or ND images in commercial work
 
 ## Avoid the AI-made look
 
 Before sending, go through item 3 of `design-gate/no-ai-look` — for HTML work, run its script · every work must also pass eye gate 3.2 (web pages also answer items 10–14), because a script result of 0 issues is not yet a pass · the prohibitions in this file are the part specific to this work, and the full list for every medium is there · every prompt must contain everything required by item 4 of `design-gate/no-ai-look` (a named style · hex · light · what you do not want)
+
+
+## reference: brand-mockup.md
+
+# Brand mock-ups: a logo shown on real things
+
+Use for business cards, signs, shirts, packaging, a car or a shopfront that show the client's brand.
+
+## 1 · Logo first
+
+Supply the real logo file and place it by image editing (see `edit-brief.md`). Do not let the model draw the logo from a description: it bends the shape. "With logo (RECOMMENDED - uses image editing)"; "Without logo (AI generates interpretation)" is for a rough idea only (uipro cip-design).
+
+## 2 · Scene recipe: one row per mock-up
+
+Fill these columns for each scene: scene description · lighting · environment · props · camera angle · background · style notes · best for (uipro `mockup-contexts.csv`). Example row, quoted:
+
+> "Marble Desk,Stationery,marble luxury desk surface premium,Business cards on white marble desk surface,Soft natural daylight,Minimalist desk setup,Pen plant small decor,45 degree overhead,White grey marble veins,Clean shadows soft edges,Business cards letterhead,photorealistic soft shadows luxury" (uipro cip)
+
+Turn the row into a prompt with the lines of `prompt-anatomy.md`: subject, setting, light, camera, negatives.
+
+## 3 · Material by brand mood
+
+Match the finish to the brand's mood so the mock-up fits it (uipro cip-style-guide): a premium look, "Heavy cotton paper, leather, metal" with "Gold foil, emboss, deboss, soft-touch"; an eco or craft look, "Kraft paper, recycled materials". Do not copy the colours in that source; its contrast was not checked.
+
+## 4 · Check
+
+Open the render and point at the logo: its shape, colours and spacing match the file. One light, one grade across all mock-ups of the set (`brand-kit` `references/style-lock.md`).
 
 
 ## reference: edit-brief-template.md
@@ -191,7 +232,7 @@ Change only what the brief names. AI edits drift: ask for a new cup and the ligh
 
 ## Keep list — what usually must survive
 
-- Identity of people and products (face, label, logo shape)
+- Identity of people and products (face, label, logo shape) · a real logo goes in by editing the supplied file onto the image, never by asking the model to draw it from words (uipro cip-design: "With logo (RECOMMENDED - uses image editing)" vs "Without logo (AI generates interpretation)")
 - Light direction and colour temperature
 - Palette and dominant colour
 - Composition anchor (where the subject sits, where text will go)
@@ -372,6 +413,22 @@ Other materials: swap line 2 for "polymer clay with faint fingerprints, soft mat
 
 The cream backdrop and orange come from this brief. Cream with a warm orange accent is also a palette models reach for when nobody chose one (`design-gate/no-ai-look` catalog section 1), so use it only when the brand or the brief asks for it.
 
+## Short prompt, pinned only what the model cannot know
+
+"A comp prompt is short, 150 to 300 words" (example value, not a rule) "and carries only what the image model cannot know" (impeccable visualize): names, numbers, the real object. The model draws what the prompt names and stops deciding what it pins down, so a prompt that specifies everything gets back a template. The brief tables above are for thinking; send only the lines that change the result.
+
+## Reference image attached
+
+Say in one sentence what the reference gives; do not describe its style again: "Describing the style as well overrides the picture" (impeccable visualize).
+
+## Text over a photograph
+
+Ask for the calm part in the image brief: empty space on one side, a plain wall, sky or a dark floor. Put words there, or in a solid box, or off the photograph. A scrim or gradient is the last step, not the first (taste-skill photos).
+
+## Long negative lists
+
+Check the render for the subject itself: "the deletion usually rides in on an exclusion list" (impeccable visualize). If the subject went missing, shorten the negatives and describe what should be there.
+
 
 ## reference: prompt-brief.md
 
@@ -491,6 +548,10 @@ Run `image-generation` with the `art-director` agent for: **the user's request**
 
 Saves the brief to the project briefs folder. Generation and the consistency check both use this same brief.
 
+## Variants: change only what an image can settle
+
+Once one direction is chosen, vary only structure: "what leads the screen, topology, sequence, density, hierarchy, focal composition" (impeccable visualize). Keep palette, type and material fixed so the variants can be compared.
+
 
 ## reference: prompt-worked-example.md
 
@@ -507,6 +568,17 @@ Saves the brief to the project briefs folder. Generation and the consistency che
 **Negative / settings:** text, logo, watermark, hands, straw, extra glasses, oversaturated colour · aspect ratio 4:5.
 
 **Review:** variation 2 had the best layers but the glass was centred → only the composition line changed ("glass placed far left, edge of frame") → round 2 accepted.
+
+
+## reference: sources.md
+
+# Sources · image-generation
+
+## Borrowed 2026-12-15 (adapted, short quotes only)
+
+- Leonxlnx/taste-skill · `skills/taste-skill/references/photos.md`, `references/effects-usage.md`, `SKILL.md` section 6 · commit `952435f63acece7d2fcb4b4d3c1786c1c43603e0` · MIT · read 2026-12-15 · adapted: stock stand-in checks, near-fit rule, repeated frames, no filters on photos, cut-outs, text over a photo
+- pbakaus/impeccable · `skill/reference/visualize.md` · commit `a5e851836e762f73cd00282c20e4311ac059303f` · Apache-2.0 · read 2026-12-15 · adapted: medium choice (SVG vs raster), short prompts, reference image, point at the subject, keep the prompt with the file, variant axes. No file copied; the Apache licence applies to any longer reuse
+- nextlevelbuilder/ui-ux-pro-max-skill · `.claude/skills/design/data/cip/mockup-contexts.csv`, `references/cip-design.md`, `references/cip-style-guide.md` · commit `2fb3173ce9dced5df78755fd71c1bbee421c6701` · MIT · read 2026-12-15 · adapted: `references/brand-mockup.md`, `edit-brief.md` keep list
 
 
 ## reference: styles.md
@@ -557,6 +629,8 @@ Composition: eye-level, subject in left third, empty space on the right for the 
 
 # Draw SVG with care — you can tell what the picture is at once
 
+> **Scope** (impeccable visualize): SVG is for flat, paper-cut and geometric work. A picture that needs perspective, real shadow or material texture is made as a raster image (`image-generation` route 1 or 3), not faked with SVG filters. The one texture SVG keeps is the faint paper-fibre layer of `paper-cut-geometric`, because there the whole picture is paper. Read the techniques below as the limit of what SVG does well.
+
 Goal → illustrations at a level usable on a real website, not sketches · someone seeing it for the first time must say what it is within 2 seconds.
 
 ## Steps — draw one image at a time, do not draw the whole set in one file in a rush
@@ -574,10 +648,10 @@ Goal → illustrations at a level usable on a real website, not sketches · some
 |---|---|---|
 | Shapes | `path` with Bézier curves following the real shape | `rect` `circle` `polygon` alone standing in for the thing |
 | Dimension | `linearGradient` with 3–4 colour stops per piece · `radialGradient` for cast light | One flat colour across the whole piece |
-| Shadow | `filter` + `feGaussianBlur`, soft shadow at 15–30 % opacity | Hard-edged black shadow |
-| Texture | `pattern` of thin lines or `feTurbulence` at low strength (wood, fabric, paper) | Flat fill on every piece |
+| Shadow | A flat offset shape or a soft `feGaussianBlur` shadow at 15–30 % opacity for flat work only | Hard-edged black shadow; faking a real cast shadow of a 3D object |
+| Texture | `pattern` of thin lines for a flat graphic texture | `feTurbulence` standing in for wood, fabric or leather: that is a raster texture (the faint paper-fibre layer of `paper-cut-geometric` is the exception) |
 | Depth | Back pieces smaller, paler, overlapping | Every piece the same size in a row |
-| Viewpoint | A slight angle, seeing the top of the table, bowl, folded cloth | Looking straight on at every piece like paper cutouts |
+| Viewpoint | A flat or slightly raised view built from simple planes (the table top as one shape, a bowl as an ellipse) | A scene that needs real perspective or foreshortening: make it raster (route 1 or 3) |
 | Outline | No outline, or a line 1 step darker than that piece's fill | Thick black line around every piece |
 
 ## Example of the difference — a spa image

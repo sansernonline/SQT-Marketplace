@@ -83,3 +83,7 @@ Shoot wide and square-safe: leave margin so a crop to 1:1 and to 3:4 does not cu
 - [Shopee Seller Education Hub: product images, article 14587](https://seller.shopee.co.th/edu/article/14587) · opened 2026-11-29, page did not load as text (รอยืนยัน above)
 - [TikTok Shop Seller University Thailand: product image rules](https://seller-th.tiktok.com/university/essay?knowledge_id=7066060516738833&lang=en) · opened 2026-11-29, page did not load as text (รอยืนยัน above)
 - Internal: `SKILL.md`, `references/sources.md`, `design-principles/references/product-images.md` · read 2026-11-29
+
+## Shop or place: a phone shot list (no budget needed)
+
+"The shot list: shopfront straight on, the room from the door, the counter or bench, three products on one surface, hands at work, one detail"; "1x lens, window light, no flash, no filter, landscape and portrait" (taste-skill photos). One light and one look for the whole set; no filter on the photographs.

@@ -58,3 +58,11 @@ Before handing over, run the check in `design-gate/no-ai-look` (section 3): its 
 - [`style-lock-sheet.md`](style-lock-sheet.md) — the sheet to fill in (step 2)
 - [`style-lock-worked-example.md`](style-lock-worked-example.md) — open for a model style block with negatives and a grid check
 - [`corporate-profile-deck.md`](corporate-profile-deck.md) — open for a company profile or capability deck: the owner's picked page system (red · white · charcoal, header + body pattern + bottom strip), measured colours and fonts
+
+## Mixed stock and real photo sets
+
+When a set mixes stock and the client's own photos, hold one visual world: "one light, one grade, one register across the set. … Never studio black with daylight, HDR beside a snapshot, two photographers' grades. Black and white is one deliberate frame" (taste-skill photos).
+
+## Reference image plus style words
+
+When a reference image is attached, write one sentence on what it gives (for example its palette or its light) and do not describe the style again: "Describing the style as well overrides the picture" (impeccable visualize). Pick the one that should win.

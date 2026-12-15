@@ -113,3 +113,19 @@ Other materials: swap line 2 for "polymer clay with faint fingerprints, soft mat
 **Negative / settings:** glossy plastic, smooth CGI surface, glow, text, letters, teal-orange colour grade, floating particles, extra objects · aspect ratio 4:5.
 
 The cream backdrop and orange come from this brief. Cream with a warm orange accent is also a palette models reach for when nobody chose one (`design-gate/no-ai-look` catalog section 1), so use it only when the brand or the brief asks for it.
+
+## Short prompt, pinned only what the model cannot know
+
+"A comp prompt is short, 150 to 300 words" (example value, not a rule) "and carries only what the image model cannot know" (impeccable visualize): names, numbers, the real object. The model draws what the prompt names and stops deciding what it pins down, so a prompt that specifies everything gets back a template. The brief tables above are for thinking; send only the lines that change the result.
+
+## Reference image attached
+
+Say in one sentence what the reference gives; do not describe its style again: "Describing the style as well overrides the picture" (impeccable visualize).
+
+## Text over a photograph
+
+Ask for the calm part in the image brief: empty space on one side, a plain wall, sky or a dark floor. Put words there, or in a solid box, or off the photograph. A scrim or gradient is the last step, not the first (taste-skill photos).
+
+## Long negative lists
+
+Check the render for the subject itself: "the deletion usually rides in on an exclusion list" (impeccable visualize). If the subject went missing, shorten the negatives and describe what should be there.

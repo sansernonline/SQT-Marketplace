@@ -1,5 +1,7 @@
 # Draw SVG with care — you can tell what the picture is at once
 
+> **Scope** (impeccable visualize): SVG is for flat, paper-cut and geometric work. A picture that needs perspective, real shadow or material texture is made as a raster image (`image-generation` route 1 or 3), not faked with SVG filters. The one texture SVG keeps is the faint paper-fibre layer of `paper-cut-geometric`, because there the whole picture is paper. Read the techniques below as the limit of what SVG does well.
+
 Goal → illustrations at a level usable on a real website, not sketches · someone seeing it for the first time must say what it is within 2 seconds.
 
 ## Steps — draw one image at a time, do not draw the whole set in one file in a rush
@@ -17,10 +19,10 @@ Goal → illustrations at a level usable on a real website, not sketches · some
 |---|---|---|
 | Shapes | `path` with Bézier curves following the real shape | `rect` `circle` `polygon` alone standing in for the thing |
 | Dimension | `linearGradient` with 3–4 colour stops per piece · `radialGradient` for cast light | One flat colour across the whole piece |
-| Shadow | `filter` + `feGaussianBlur`, soft shadow at 15–30 % opacity | Hard-edged black shadow |
-| Texture | `pattern` of thin lines or `feTurbulence` at low strength (wood, fabric, paper) | Flat fill on every piece |
+| Shadow | A flat offset shape or a soft `feGaussianBlur` shadow at 15–30 % opacity for flat work only | Hard-edged black shadow; faking a real cast shadow of a 3D object |
+| Texture | `pattern` of thin lines for a flat graphic texture | `feTurbulence` standing in for wood, fabric or leather: that is a raster texture (the faint paper-fibre layer of `paper-cut-geometric` is the exception) |
 | Depth | Back pieces smaller, paler, overlapping | Every piece the same size in a row |
-| Viewpoint | A slight angle, seeing the top of the table, bowl, folded cloth | Looking straight on at every piece like paper cutouts |
+| Viewpoint | A flat or slightly raised view built from simple planes (the table top as one shape, a bowl as an ellipse) | A scene that needs real perspective or foreshortening: make it raster (route 1 or 3) |
 | Outline | No outline, or a line 1 step darker than that piece's fill | Thick black line around every piece |
 
 ## Example of the difference — a spa image

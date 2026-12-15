@@ -299,6 +299,10 @@ The cover is the only page without the frame: logo top left, the company name ve
 
 This look uses several signals that `design-gate/no-ai-look` section 2 says are never the default: grids of identical cards, icon tiles above headings, every page title + bullets, swoosh ribbons, and words like "ยกระดับ" and "ในยุคดิจิทัล". The owner chose the look, so the layout signals may stay: note the owner's pick under **ตัดสินใจเอง** and add a `slop-ok` comment in HTML/CSS output. The words do not get a pass: still run the copy through `human-writing`.
 
+## Logo wall: colour or one tone
+- Rule of thumb from taste-skill icons: full colour when one mark names one tool; one tone for a crowd. "One-colour … is better in a row of customer logos, in footer social links, and where a brand has no colour version."
+- Make the tiles look equal: crop each logo to its drawn box (for example a 2% margin), then size by shape, a wide mark to about 70% of the tile width and a tall one to about 68% of the tile height (example values from taste-skill icons).
+
 
 ## reference: file-organize.md
 
@@ -573,6 +577,12 @@ Do this before the logo goes on anything printed or before the name is announced
 4. Write in the kit README: what was searched, classes, date, result. A clean search is a lead, not clearance; filing and legal advice go to DIP or a lawyer.
 5. A close match: change the mark now. It is cheaper than a rebrand after printing.
 
+## 4. Showing other brands' marks (logo rows, integrations, partner lists)
+- Use the owner's real mark file; never draw a look-alike. A fictional client's own mark is designed, never borrowed from a real brand (taste-skill icons).
+- A mark with no usable licence is named in type, not redrawn: "Xbox and Nintendo are in no permitted set: name the console in type, never a drawn mark" (taste-skill icons).
+- "Every mark is still its owner's trademark: nominative use only. Name tools the product really works with, never imply endorsement" (taste-skill icons). Test: does the product really work with it? If not, remove the mark.
+- Credits line, ready to use: "Product names and logos are trademarks of their owners."
+
 The same check applies when `design-by-type` makes a new logo.
 
 
@@ -581,6 +591,11 @@ The same check applies when `design-by-type` makes a new logo.
 # Sources · brand-kit
 
 Last checked 2026-10-06 · Sources: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+
+## Borrowed 2026-12-15 (adapted, short quotes only)
+
+- Leonxlnx/taste-skill · `skills/taste-skill/references/icons.md` and `references/photos.md` · commit `952435f63acece7d2fcb4b4d3c1786c1c43603e0` · MIT · read 2026-12-15 · adapted: `rights-and-trademark.md` section 4, `corporate-profile-deck.md` logo wall, `style-lock.md` mixed photo sets
+- pbakaus/impeccable · `skill/reference/visualize.md` · commit `a5e851836e762f73cd00282c20e4311ac059303f` · Apache-2.0 · read 2026-12-15 · adapted: `style-lock.md` reference image rule (one short quote, no file copied)
 
 
 ## reference: style-lock-sheet.md
@@ -729,6 +744,14 @@ Before handing over, run the check in `design-gate/no-ai-look` (section 3): its 
 - [`style-lock-sheet.md`](style-lock-sheet.md) — the sheet to fill in (step 2)
 - [`style-lock-worked-example.md`](style-lock-worked-example.md) — open for a model style block with negatives and a grid check
 - [`corporate-profile-deck.md`](corporate-profile-deck.md) — open for a company profile or capability deck: the owner's picked page system (red · white · charcoal, header + body pattern + bottom strip), measured colours and fonts
+
+## Mixed stock and real photo sets
+
+When a set mixes stock and the client's own photos, hold one visual world: "one light, one grade, one register across the set. … Never studio black with daylight, HDR beside a snapshot, two photographers' grades. Black and white is one deliberate frame" (taste-skill photos).
+
+## Reference image plus style words
+
+When a reference image is attached, write one sentence on what it gives (for example its palette or its light) and do not describe the style again: "Describing the style as well overrides the picture" (impeccable visualize). Pick the one that should win.
 
 
 ## reference: thai-fonts.md

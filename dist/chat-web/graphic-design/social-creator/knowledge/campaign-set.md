@@ -87,6 +87,7 @@ Delivers the asset matrix as a checklist. An asset counts as done only after it 
 - [`references/ai-disclosure.md`](references/ai-disclosure.md) — open before posting anything made or changed with AI: when to label, and where on TikTok, YouTube, Meta, LINE
 - [`references/content-calendar.md`](references/content-calendar.md) — open when planning a month of posts: pillars, rhythm, Thai dates, calendar table feeding the asset matrix
 - [references/infographic-accessibility.md](references/infographic-accessibility.md) — open when building an infographic or chart post: colour-blind and dyslexia-friendly checks
+- [`references/sources.md`](references/sources.md) — where the rules came from: repo, commit, license, date read
 
 ## Parts
 
@@ -169,6 +170,10 @@ No official LINE page on AI-content labels for Official Account posts or LINE Ad
 - [Meta: Expanding GenAI Transparency for Meta's Ads Products](https://about.fb.com/news/2025/02/gen-ai-transparency-metas-ads-products/) (updated 2026-06-01) · viewed 2026-11-29
 - [Meta: Our approach to labeling AI-generated content](https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/) · viewed 2026-11-29
 - TikTok Ads policy and LINE: no official page text opened (รอยืนยัน above)
+
+## Keep the prompt with the asset
+
+Save the prompt actually sent, the tool and its version beside each AI-made file: "Generation context is part of the asset" (impeccable visualize). It supports the disclosure record and lets a later round continue from the same intent.
 
 
 ## reference: asset-matrix-template.md
@@ -341,6 +346,10 @@ Record the result as one line in the asset matrix row: `เช็คคนตา
 
 A palette that holds up under all three simulations is one hue in lightness steps plus one contrasting accent; for 3 to 5 categories use a published colour-blind-safe set (Okabe-Ito, Paul Tol) and still add labels. `(รอยืนยัน · ภายนอก: open the Okabe-Ito and Tol pages and copy the hex values; not fetched this round, do not type them from memory)`.
 
+## Diagram or screenshot: choose by the point of the card
+
+"A diagram, when the point is how things connect ... A UI fragment, when the point is what the user sees or does ... Never a diagram of a screen. One diagram a section" (taste-skill diagrams).
+
 
 ## reference: platform-formats.md
 
@@ -404,6 +413,10 @@ Before handing over, run the check in `design-gate/no-ai-look` (section 3): its 
 
 - [`platform-sizes.md`](platform-sizes.md) — links to each platform's own size and safe-zone pages
 - [`platform-sizes-worked-example.md`](platform-sizes-worked-example.md) — a café campaign across 4 placements with export names
+
+## Picture sets inside one post or page
+
+Few ratios and equal sizes make a set look planned (taste-skill photos): for example 4:5, 4:3 and 1:1 for a place, plus 3:2 for other kinds; one ratio per row, equal sizes in a row, one dominant picture per screen or a row of three or four. Ratios and sizes here are example values; the platform's own page still decides the real ones.
 
 
 ## reference: platform-sizes-worked-example.md
@@ -488,6 +501,16 @@ Look up live (WebSearch/WebFetch) before using it; if the page will not open, ma
 - Photos: JPG quality 80–90; graphics with flat colour and text: PNG
 - Video: H.264 MP4, 30 frames per second (fps) (or 25), AAC audio, captions burned in for sound-off viewing
 - Name with platform and format codes (`brand-kit`)
+
+
+## reference: sources.md
+
+# Sources · campaign-set
+
+## Borrowed 2026-12-15 (adapted, short quotes only)
+
+- Leonxlnx/taste-skill · `skills/taste-skill/references/diagrams.md`, `references/photos.md` · commit `952435f63acece7d2fcb4b4d3c1786c1c43603e0` · MIT · read 2026-12-15 · adapted: diagram vs screenshot (`infographic-accessibility.md`), picture-set ratios (`platform-formats.md`)
+- pbakaus/impeccable · `skill/reference/visualize.md` · commit `a5e851836e762f73cd00282c20e4311ac059303f` · Apache-2.0 · read 2026-12-15 · adapted: keep the prompt with the asset (`ai-disclosure.md`)
 
 
 ## reference: worked-example.md

@@ -31,12 +31,12 @@ Not for: a second look at text, code or a plan → a new `reviewer` agent · fix
 |---|---|---|---|
 | 1 | First read | In 2 seconds a stranger names the product or offer intended | They name the background, a model's face, or "a promotion" |
 | 2 | Hierarchy | Exactly 1 primary element, clearly largest or highest contrast; 3 levels or fewer | 2 elements the same size and weight; price and headline fight |
-| 3 | Contrast | Body text ≥ 4.5:1, large text ≥ 3:1 (Web Content Accessibility Guidelines (WCAG) AA); text over photo passes a squint test · icons, chart lines and button outlines ≥ 3:1 against their background · no meaning carried by colour alone (price up/down also has an arrow or a word) | Text on busy photo areas without overlay; amber on white; a pale-grey icon on white |
-| 4 | Spacing | 1 spacing scale (e.g. multiples of 8 px); outer margin ≥ inner gaps; text clear of safe zones (look up the platform's safe-zone guide live; links in campaign-set/references/platform-sizes.md) | Random gaps; text touching edges; text inside the story's bottom UI zone |
+| 3 | Contrast | Body text ≥ 4.5:1, large text ≥ 3:1 (Web Content Accessibility Guidelines (WCAG) AA); text over a photo passes a squint test and sits on a calm part (empty, plain), in a solid box or off the photo; a scrim or gradient is the last resort (taste-skill photos) · icons, chart lines and button outlines ≥ 3:1 against their background · no meaning carried by colour alone (price up/down also has an arrow or a word) | Text on a busy photo area with no calm spot, solid box or (last resort) scrim; amber on white; a pale-grey icon on white |
+| 4 | Spacing | 1 spacing scale (e.g. steps of 4 or 8 px; a 4-unit base gives the middle steps an 8-only scale misses, per `design-fundamentals` `layout-grid.md`); outer margin ≥ inner gaps; text clear of safe zones (look up the platform's safe-zone guide live; links in campaign-set/references/platform-sizes.md) | Random gaps; text touching edges; text inside the story's bottom UI zone |
 | 5 | Alignment | Every element sits on a shared edge or centre line | Items "almost" aligned (off by a few px); centred and left-aligned mixed |
-| 6 | Type | ≤ 2 families; ≤ 3 sizes; Thai line-height ≥ 1.5 for body; no single word alone on a headline line | Third font; faux bold; clipped tone marks or vowels; one-word last line |
+| 6 | Type | ≤ 2 families; ≤ 3 sizes; Thai line-height ≥ 1.5 for body; no single word alone on a headline line unless the break is deliberate (a word landing alone for weight, per `design-fundamentals` `typography.md`) | Third font; faux bold; clipped tone marks or vowels; an accidental one-word last line |
 | 7 | Consistency | Colours, fonts and logo from the brand kit; matches sibling assets' style lock | Off-kit colour; stretched or recoloured logo; different lighting style |
-| 8 | Craft | No artefacts, no stretching, no default effects, correct spelling in both languages | AI artefacts (fingers, warped text, melted objects); jagged cut-outs; typos in price or date |
+| 8 | Craft | No artefacts, no stretching, no default effects, correct spelling in both languages | AI artefacts (fingers, warped text, melted objects); jagged cut-outs; typos in price or date; a filter or grain over a real photo of the client's product, people or place (taste-skill effects); symbols that echo militarism, supremacy or hate movements used as ornament (for example rising-sun rays, battle flags, wartime insignia), which fail the whole set (impeccable craft-floor) |
 
 Point 6, 4 quick checks (house rules): levels differ by size **and** weight, not colour alone · line length 45–75 Latin characters, about 35–55 Thai characters · no letter-spacing on Thai body text (it breaks vowel and tone-mark stacking; tracking only on short Latin caps) · one alignment per text block (a centred headline over left-aligned body needs a visible reason).
 
@@ -124,6 +124,7 @@ Blocking fails (1, 3, 8): <list or none>
 # Sources · design-review
 
 - Point 3: WCAG 2.2 criterion 1.4.3 — last checked 2026-10-06 · source: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html · the 3:1 for graphics is criterion 1.4.11 (anthropics/knowledge-work-plugins `design/skills/accessibility-review`, Apache-2.0 · ideas only, rewritten · checked 2026-11-10; (the W3C page for 1.4.11 was not opened this round))
+- Borrowed 2026-12-15 (adapted, short quotes only): Leonxlnx/taste-skill · `skills/taste-skill/references/photos.md`, `references/effects-usage.md` · commit `952435f63acece7d2fcb4b4d3c1786c1c43603e0` · MIT · read 2026-12-15 · point 3 and point 8 wording · pbakaus/impeccable · `skill/reference/craft-floor.md` · commit `a5e851836e762f73cd00282c20e4311ac059303f` · Apache-2.0 · read 2026-12-15 · point 8 loaded-symbols fail sign
 
 
 ## reference: worked-critique.md
