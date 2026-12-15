@@ -8,7 +8,7 @@ allowed-tools: Read, Grep, Glob, Bash(python -I *), Bash(node *check-tools.mjs*)
 
 The work order is **triage → extract → understand → use the result**. Every conclusion ties to evidence in the evidence ledger. Never claim to have recovered the original source. Report only what the evidence shows, and write down what is still unknown.
 
-Everything runs on local tools: the Python scripts in `scripts/` (standard library only, no `pip install`), the tool checker `scripts/check-tools.mjs` (plain Node), and tools the user installs from the official developers. No MCP (Model Context Protocol) server, no npm packages at run time.
+Everything runs on local tools: the Python scripts in `scripts/` (standard library only, no `pip install`), the tool checker `scripts/check-tools.mjs` (plain Node), and tools the user installs from the official developers. No MCP (Model Context Protocol) server, no npm packages at run time. The one exception is REA, used only when a container already runs it at a pinned version (section 5.2).
 
 ## Do not use when
 
@@ -101,6 +101,15 @@ dotnet tool install ilspycmd --tool-path <scratch>/tools --version <x>   # ask t
 ```
 
 The newest version needs the newest .NET SDK. If installation fails with the message *"DotnetToolSettings.xml was not found"*, name an older version that matches the SDK on the machine (`dotnet --list-sdks`). For example, 9.1.0.7988 works with SDK 9. Install into the work folder, not machine-wide.
+
+## 5.2 · REA, only when a container already runs it
+
+REA (Reverse Engineer Anything · MIT · https://github.com/morluto/rea · npm `rea-agents`) is an MCP server with 65 tool folders under `src/` (Ghidra · Frida · jadx · a CDP browser · firmware · and more; counted 2026-12-15). This kit does not copy it and does not need it for the work in section 4, because a copy would have to follow every REA release. Use it only when all of these hold:
+- Its server (`rea`) is already connected in this session from a container or sandbox someone built on purpose, never installed on the user's own machine by you.
+- The launch line names one exact version, as REA's own `mcp.json` does (`npx -y rea-agents@7.0.0 mcp`, seen 2026-12-15), never `@latest` or no version. That line is for reading the version, not a command for you to run. Read the version from the launch line in the container's MCP config or build file; if you cannot see it, or it differs from the version the container was built with, ask the user before use.
+- Section 2 still holds for every REA tool: one that runs the target, attaches to a process, drives a browser or changes a device needs the user's yes each time, and every finding goes in the ledger with its label.
+
+Why not on the host: REA pins its own direct dependencies, but the deeper ones are not locked (no `npm-shrinkwrap.json` in the repo, checked 2026-12-15), so a fresh `npx` can pull code nobody reviewed. That is why the REA plugin left this marketplace in software-development 2.8.0. With no REA connected, use the scripts in section 4 and the tools in section 5, and name the route you used in the report.
 
 ## 6 · Record every piece of evidence
 
