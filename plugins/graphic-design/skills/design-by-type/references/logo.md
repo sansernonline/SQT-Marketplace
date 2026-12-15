@@ -25,6 +25,8 @@ Code-drawn marks come out tidy rather than beautiful: the Aurio icon drafts of 2
 
 ## Beauty rules
 
+Judge every mark first against the 8 researched principles in design-principles [`references/logo.md`](../../../principles/design-principles/references/logo.md) (one idea · simple and distinctive · no need to show the trade · one colour first · smallest size · refined by eye · quiet · real use and defensible options). The rules below are how this route meets them; where a rule disagrees with a principle, the principle wins and the rule gets fixed.
+
 1. Recognisable at 16 px and in one colour. Source: uipro `logo-style-guide.md` scalability checklist.
 2. Start as a combination mark (mark + word); the mark alone comes later. Source: uipro `logo-style-guide.md`.
 3. 1–2 colours; depth only from shades of the same hue. Source: uipro `data/logo/styles.csv` rows Minimalist and Negative Space.
@@ -66,6 +68,8 @@ Sources (viewed 2026-12-05): a responsive system usually has Full · Primary · 
 - A half-empty panel, a cream ring (a colour the owner dislikes) → cropped, removed.
 
 ## Check before sending
+- [ ] Each of the 8 principles in design-principles `references/logo.md` marked pass or fail with what was seen, and none fails
+- [ ] Optical pass in `polish.md` done on every code-drawn or code-joined part
 - [ ] Mark built from a licensed font or simple geometry, with its build script
 - [ ] 16 px and 32 px tests on light, brand colour and dark
 - [ ] Rich version (light, shadow, shape) and one-colour flat version both work

@@ -20,7 +20,7 @@
 - Using one single-colour favicon file for every theme and cramming in the full logo detail → it sinks on a dark-mode tab and turns muddy at 16 px. (S12, S13)
 
 ## Use with
-skills: `icon-design` · `brand-kit` · playbook: `design` · general method: superuser `design-gate/parts/design-method/guide.md`
+skills: `icon-design` · `brand-kit` · principle: [`logo.md`](logo.md) for the beauty of the mark on an app icon · playbook: `design` · general method: superuser `design-gate/parts/design-method/guide.md`
 
 ## Sources (checked 2026-11-27)
 - S1 · Icons, Apple Human Interface Guidelines · https://developer.apple.com/design/human-interface-guidelines/icons · Supports principles 1, 2, 3, 5, 7

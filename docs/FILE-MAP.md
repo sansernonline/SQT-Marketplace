@@ -9,7 +9,7 @@
 | plugin | ทำอะไร | agent | skill | คำสั่ง | หลักคิด | playbook | ไฟล์ทั้งหมด |
 |---|---|---|---|---|---|---|---|
 | [`e-commerce`](#e-commerce) | ขายออนไลน์ ซื้ออย่างมั่นใจ และงานหลังบ้านบริษัทไทย | 9 | 13 | 0 | 1 | 23 | 319 |
-| [`graphic-design`](#graphic-design) | ทำโลโก้ แบรนด์ โพสต์ และคลิปให้หน้าตาเป็นชุดเดียวกัน | 6 | 14 | 0 | 1 | 14 | 339 |
+| [`graphic-design`](#graphic-design) | ทำโลโก้ แบรนด์ โพสต์ และคลิปให้หน้าตาเป็นชุดเดียวกัน | 6 | 14 | 0 | 1 | 14 | 340 |
 | [`personal-life`](#personal-life) | จัดการงานธุระ เอกสาร ประชุม เป้าหมาย บ้าน สุขภาพ อาชีพ และการเรียนรู้ | 9 | 15 | 0 | 1 | 30 | 332 |
 | [`software-development`](#software-development) | ทีมซอฟต์แวร์ครบชุด ตั้งแต่โจทย์จนส่งมอบ | 37 | 48 | 1 | 1 | 24 | 1398 |
 | [`superuser`](#superuser) | ทีมผู้ช่วยทำงานหลายขั้นให้จบพร้อมตรวจ | 4 | 14 | 0 | 1 | 7 | 446 |
@@ -253,7 +253,7 @@ plugins/<plugin>/
 
 | โฟลเดอร์ใน `principles/` | ใช้ทำอะไร | ไฟล์ในโฟลเดอร์ (นอกจาก SKILL.md) |
 |---|---|---|
-| `design-principles` | หลักคิดงานออกแบบราย medium: โลโก้ · โปสเตอร์ · แบนเนอร์ · ไอคอน · วิดีโอ · เสียง · ภาพสินค้า · LINE | `parts/design-fundamentals/guide.md` · `parts/design-fundamentals/references/colour.md` · `parts/design-fundamentals/references/flaw-taxonomy.md` · `parts/design-fundamentals/references/form-and-rhythm.md` · `parts/design-fundamentals/references/hierarchy-and-gestalt.md` · `parts/design-fundamentals/references/layout-grid.md` · `parts/design-fundamentals/references/sources.md` · `parts/design-fundamentals/references/study-drill.md` · `parts/design-fundamentals/references/study-worked-example.md` · `parts/design-fundamentals/references/typography.md` · `parts/design-fundamentals/scripts/fundamentals_check.py` · `references/audio.md` · `references/icon.md` · `references/line.md` · `references/long-video.md` · `references/principles-map.md` · `references/print-and-rights.md` · `references/product-images.md` · `references/thumbnail.md` · `references/video.md` |
+| `design-principles` | หลักคิดงานออกแบบราย medium: โลโก้ · โปสเตอร์ · แบนเนอร์ · ไอคอน · วิดีโอ · เสียง · ภาพสินค้า · LINE | `parts/design-fundamentals/guide.md` · `parts/design-fundamentals/references/colour.md` · `parts/design-fundamentals/references/flaw-taxonomy.md` · `parts/design-fundamentals/references/form-and-rhythm.md` · `parts/design-fundamentals/references/hierarchy-and-gestalt.md` · `parts/design-fundamentals/references/layout-grid.md` · `parts/design-fundamentals/references/sources.md` · `parts/design-fundamentals/references/study-drill.md` · `parts/design-fundamentals/references/study-worked-example.md` · `parts/design-fundamentals/references/typography.md` · `parts/design-fundamentals/scripts/fundamentals_check.py` · `references/audio.md` · `references/icon.md` · `references/line.md` · `references/logo.md` · `references/long-video.md` · `references/principles-map.md` · `references/print-and-rights.md` · `references/product-images.md` · `references/thumbnail.md` · `references/video.md` |
 
 ### playbook (14) — `playbooks/` · ไฟล์อื่นในโฟลเดอร์: `lead-playbook.md` · `playbook-template.md`
 
