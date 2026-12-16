@@ -66,7 +66,7 @@ Always take the cheapest route first: strings and metadata → imports and symbo
 | Target | Expected result · time | First script (in the kit) | Follow-up tool (if installed) | Read next |
 |---|---|---|---|---|
 | JavaScript · Electron | Real code, often minified · a source map may give the original · a few minutes | `asar_extract.py` · `sourcemap_list.py` | Node to format code (Prettier already installed in the project) | [javascript-electron](references/javascript-electron.md) |
-| native PE · ELF · Mach-O (C · C++ · Go · Rust) | Pseudo-C only, names lost without symbols · several days per feature | `pe_elf_info.py` · `triage.py --strings` | `objdump` · Ghidra headless | [native-binaries](references/native-binaries.md) |
+| native PE · ELF · Mach-O (C · C++ · Go · Rust) | Pseudo-C only, names lost without symbols · several days per feature | `pe_elf_info.py` · `triage.py --strings` · `go_buildinfo.py` (Go: version, module, dependencies) | `objdump` · Ghidra headless with `scripts/ghidra/ExportSummary.java` | [native-binaries](references/native-binaries.md) |
 | .NET (C# · VB.NET · Xamarin) | Source almost as good as the original, losing only comments and variable names · a few minutes | `triage.py` · `dotnet_meta.py` (lists classes · methods · P/Invoke without needing ilspycmd) | `ilspycmd` | [native-binaries](references/native-binaries.md#2--net) |
 | Android APK | Java/Kotlin almost as good as the original · a few minutes | `apk_inventory.py` | jadx · apktool · `aapt2` · `apksigner` | [android-apk](references/android-apk.md) |
 | Web app · network traffic (HAR · pcap · proxy) | List of APIs, authentication and call order | `har_summary.py` · `sourcemap_list.py` | Browser DevTools (the user clicks) · Wireshark/tshark · mitmproxy (must ask) | [web-and-network](references/web-and-network.md) |
@@ -77,8 +77,9 @@ Always take the cheapest route first: strings and metadata → imports and symbo
 | smart contract (EVM bytecode) | function selectors · event topics · risky opcodes (DELEGATECALL · SELFDESTRUCT) · a few minutes | `evm_selectors.py` (catches only solc-style dispatchers) | — | — |
 | Python `.pyc` · PyInstaller | Depends on the Python version (see the decompiler's README) · several hours | `triage.py` | pyinstxtractor · decompyle3 / pycdc | [packaging-patterns](references/packaging-patterns.md#python-pyinstaller) |
 | Java `.jar` · `.class` | Source almost as good as the original · a few minutes | `triage.py` | Vineflower · CFR | [packaging-patterns](references/packaging-patterns.md#java-jar) |
-| Two builds of one native binary | What changed · a few hours | `pe_elf_info.py --json` both, then diff | ghidriff · BinDiff · Diaphora | [native-binaries](references/native-binaries.md#5--compare-two-builds) |
+| Two builds of one native binary | What changed · a few hours | `pe_elf_info.py --json` both, then `diff_info.py old.json new.json` | ghidriff · BinDiff · Diaphora | [native-binaries](references/native-binaries.md#5--compare-two-builds) |
 | MetaTrader 5 `.ex5` (EA · indicator · script) | No code. You get entry and exit rules inferred from trades in the Strategy Tester, then rewrite in MQL5 · the file contents are not opened and not decompiled · several days | `compare_trades.py` (compares the original's trades with the new one's) | MetaTrader 5 with a demo account (the user installs and clicks) | [mql5-ex5](references/mql5-ex5.md) |
+| AI model file (`.safetensors` · `.gguf` · `.pt` · `.pkl`) | Tensor names, shapes, metadata · the Python imports a pickle would load, listed without unpickling · a few minutes | `model_info.py` | — | [model-files](references/model-files.md) |
 | Obfuscated or packed | Depends on the protection, and may stop the work | `triage.py` | Detect It Easy names the protector, then ask the user | — |
 
 To watch it at run time (any target) → [runtime-observation](references/runtime-observation.md), and you need permission under section 2.
@@ -191,4 +192,6 @@ Before closing, go back over every question and label it `ตอบแล้ว`
 ## References
 
 - [`references/release-exposure.md`](references/release-exposure.md) — open to check what a shipped app or build gives away
+- [`references/vb6-native.md`](references/vb6-native.md) — open for a VB6 `.exe` · `.dll` · `.ocx` with no source
+- [`references/model-files.md`](references/model-files.md) — open for an AI model file before loading it anywhere
 - [`references/sources.md`](references/sources.md) — open to re-check dated figures, prices and rules, and their sources

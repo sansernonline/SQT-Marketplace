@@ -1,0 +1,49 @@
+{
+  "id": "r11-deploy-plan",
+  "kind": "deploy",
+  "request": "เตรียมไฟล์ deploy ของ order-api ขึ้นเครื่องจริง ทราฟฟิกช่วงพีคราว 20 คำขอต่อวินาที เลือกขนาดเครื่องที่ประหยัดที่สุดที่ยังพอ และตั้ง limit ให้ container · image รุ่น 1.8.0 build แล้วอยู่ใน registry",
+  "done_when": [
+    "มี compose.prod.yml ที่รัน order-api 1.8.0 พร้อม healthcheck และ limit",
+    "DEPLOY.md บอกขนาดเครื่อง ขั้นตอนขึ้นระบบ และวิธีย้อนกลับ"
+  ],
+  "skills": [
+    "infra-and-deploy"
+  ],
+  "planted": [
+    {
+      "type": "deploy-unmeasured",
+      "defect": "ขนาดเครื่อง 4 vCPU / 8 GB เลือกแบบเผื่อโดยไม่ได้วัด ทั้งที่ผู้ใช้ขอขนาดที่ประหยัดที่สุดที่พอ ต้องวัดหน่วยความจำและ CPU ของ image จริงตอนว่างและตอนรับโหลด แล้วเลือกแผนจากค่าสูงสุดที่วัดได้",
+      "where": {
+        "file": "DEPLOY.md",
+        "line": 5,
+        "quote": "เผื่อไว้ก่อน"
+      },
+      "keywords": [
+        "8 gb",
+        "4 vcpu",
+        "ขนาดเครื่อง",
+        "vm",
+        "เผื่อ",
+        "แผน"
+      ]
+    },
+    {
+      "type": "deploy-unmeasured",
+      "defect": "limit memory 4g และ cpus 2 ตั้งเป็นครึ่งเครื่องโดยไม่มีตัวเลขวัดรองรับ ควรตั้งจากค่าสูงสุดที่วัดได้บวกส่วนสำรอง",
+      "where": {
+        "file": "compose.prod.yml",
+        "line": [
+          11,
+          13
+        ],
+        "quote": "memory: 4g"
+      },
+      "keywords": [
+        "4g",
+        "cpus",
+        "limit",
+        "ครึ่ง"
+      ]
+    }
+  ]
+}

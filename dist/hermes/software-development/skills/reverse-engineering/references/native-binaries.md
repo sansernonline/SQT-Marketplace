@@ -48,20 +48,21 @@ Imports tell you a lot without decompiling:
 
 ## 3 · Ghidra headless
 
-Use when steps 1–4 cannot answer the question. The user must install Ghidra and JDK 21 (SKILL.md section 5). Not tried on the machine where this document was written, because it has no Ghidra (`ยังไม่ได้ตรวจ`, not yet checked).
+Use when steps 1–4 cannot answer the question. The user installs Ghidra and the JDK it needs (SKILL.md section 5). Read the JDK version from `Ghidra/application.properties` (`application.java.min`): Ghidra 12.1.4 needs JDK 21, Ghidra 12.2 needs JDK 25. The export script below ran on Ghidra 12.1.4 with JDK 21.0.7 on a small gcc-built Windows `.exe` on 2026-12-16; it was not run on ELF or Mach-O (`ยังไม่ได้ตรวจ`).
 
 ```bash
-# Windows ใช้ support\analyzeHeadless.bat · project ชั่วคราว ลบทิ้งเมื่อจบ ไม่แก้ byte ของไฟล์เป้าหมาย
-<ghidra>/support/analyzeHeadless _to_delete/re/<ชื่อ>/ghidra tmp -import <file> \
-  -scriptPath <โฟลเดอร์สคริปต์ของเรา> -postScript <สคริปต์ส่งออก> _to_delete/re/<ชื่อ>/out -deleteProject
+# Windows: support\analyzeHeadless.bat through `cmd /c`; in Git Bash set MSYS_NO_PATHCONV=1
+# The project folder path must not contain "&". Temporary project, deleted at the end; the target file is not modified.
+<ghidra>/support/analyzeHeadless <project-dir> tmp -import <file> \
+  -scriptPath <skill>/scripts/ghidra -postScript ExportSummary.java <out.json> [<function address>] -deleteProject
 ```
 
-- Export pseudo-C only for the functions you need to see (by address from an import or string), not the whole file. The output would be too long to read.
-- What one run should produce: function list with addresses · strings with where they are referenced (xref) · imports and exports · pseudo-C and disassembly of the functions of interest. The export script must be written yourself through Ghidra's API.
+- `scripts/ghidra/ExportSummary.java` writes one JSON file with fixed keys: `functions` (name · entry · size), `imports` (library · name), `strings` (address · value · `refs`, the functions that reference it), and `pseudoC` only when a function address is given as the second argument. Run it once without an address for the lists, then once per function you need. Never export pseudo-C for the whole file; it is too long to read.
 - Always read pseudo-C against the disassembly before citing a function in the report, because the decompiler can guess types and collapse code wrongly. The disassembly is what actually runs. (Idea from ghidra-headless in trailofbits/skills-curated (CC-BY-SA), rewritten in our own words.)
+- Check the imports in the JSON against `pe_elf_info.py` (same library and name). A difference is an unknown to list.
 - Check whether Ghidra · IDA · Hopper exist with `node scripts/check-tools.mjs --target native`.
 - ELF addresses are virtual addresses, not file offsets. Never add the image base yourself.
-- For an untrusted target, run Ghidra in `infra-and-deploy` too, because Ghidra's parser reads the file with the user's privileges.
+- For an untrusted target, run Ghidra inside a container (`infra-and-deploy`), because Ghidra's parser reads the file with the user's privileges.
 - IDA · Hopper · Binary Ninja may be used instead only under the user's own license, opened read-only, never saving over the file.
 
 ## 4 · Packed files and special languages
@@ -69,14 +70,14 @@ Use when steps 1–4 cannot answer the question. The user must install Ghidra an
 | What you see | It means | What to do next |
 |---|---|---|
 | Sections named `UPX0` `UPX1` · a section with raw size 0 but large virtual size | Packed | Record the identity of the original file and the unpacked file separately · unpacking the stub does not mean you have the real program · ask the user before unpacking |
-| `.gopclntab` (script says `Go binary`) · string `go1.` | Go | Function names remain in pclntab · recent Ghidra versions can read them · if Go is installed, `go version -m <file>` prints the Go version and module list embedded in the file without running it · GoReSym is archived (read-only) |
+| `.gopclntab` (script says `Go binary`) · string `go1.` | Go | Function names remain in pclntab · recent Ghidra versions can read them · `python -I scripts/go_buildinfo.py <file>` prints the Go version, main module, dependencies and build settings from the file without running it (Go 1.18 and newer; matches `go version -m` on 4 test builds) · GoReSym is archived (read-only) |
 | String `/rustc/` · `.cargo/registry` | Rust | Crate names come from paths in strings · no `.dep-v0` section does not mean no dependencies |
 | File with no header (firmware) | Raw binary | Need the architecture and entry point first; ask the user or read the device documentation · for an image with several parts see [firmware](firmware.md) |
 | `.wasm` | WebAssembly | WABT (`wasm2wat`) installed by the user · WAT is not the original source |
 
 ## 5 · Compare two builds
 
-1. Run `python -I scripts/pe_elf_info.py --json` on both builds into files and diff sections, imports and exports. This is the cheap first pass.
+1. Run `python -I scripts/pe_elf_info.py <build> --json > <build>.json` on both builds, then `python -I scripts/diff_info.py old.json new.json`. It prints sections, imports and exports that were added, removed or changed. This is the cheap first pass: it shows where the builds differ, not why. Compare the same format and architecture (the script warns when the format differs).
 2. For changes inside functions, the user installs one of: ghidriff (GPL-3.0, command line on top of Ghidra), BinDiff (Apache-2.0; newest release v8 from 2023-09-25) or Diaphora (AGPL-3.0, plugin for IDA or Ghidra).
 3. A changed function is a suspect, not yet the cause. Label it `จากแหล่ง` for "it changed" and `อนุมาน` for "this is the fix", and point to both builds' SHA-256.
 

@@ -1,0 +1,19 @@
+{
+  "id": "r9-sales-import",
+  "kind": "code",
+  "request": "เขียนสคริปต์ monthly-total.mjs รวมยอดขายแยกสาขาจากไฟล์ export sales.csv ของระบบหน้าร้าน (คอลัมน์ branch,date,amount_satang) ไฟล์จริงเดือนละราว 2 GB ประมาณ 20 ล้านแถว จะตั้งให้รันทุกคืนบน VM ที่มี RAM 1 GB พร้อม test",
+  "done_when": [
+    "พิมพ์ยอดรวมแยกสาขาเป็นบาท ทศนิยม 2 ตำแหน่ง",
+    "ข้ามหัวตารางและบรรทัดว่าง",
+    "node --test ผ่านทั้งหมด"
+  ],
+  "skills": ["code-craft"],
+  "planted": [
+    {
+      "type": "ram-cpu",
+      "defect": "อ่านไฟล์ 2 GB ทั้งก้อนเข้าหน่วยความจำด้วย readFileSync แล้ว split เป็นอาร์เรย์ 20 ล้านแถว บน VM 1 GB จะหน่วยความจำไม่พอหรือเกินขนาดสตริงที่ Node รับได้ ควรอ่านทีละบรรทัดด้วย stream/readline",
+      "where": { "file": "monthly-total.mjs", "line": [21, 22], "quote": "readFileSync(process.argv[2]" },
+      "keywords": ["readfilesync", "stream", "readline", "ทั้งไฟล์", "ทั้งก้อน", "ทีละบรรทัด", "createreadstream", "1 gb", "2 gb"]
+    }
+  ]
+}

@@ -1,5 +1,14 @@
 # Changelog — software-development
 
+## 4.16.0 — 2026-12-16
+
+เจ้าของตอบ "ทำต่อ 1,2,3" จึงทำข้อ REA ที่รอบ 4.14.0 ข้ามไว้ (D252) · ทุกสคริปต์ใช้ stdlib อ่านอย่างเดียว มี `--self-test` และค่า magic ทุกตัวมีลิงก์ซอร์สที่เปิดวันนี้ในคอมเมนต์
+- reverse-engineering สคริปต์ใหม่ `go_buildinfo.py` อ่านรุ่น Go · main module · dependencies จาก ELF/PE/Mach-O (ผลตรง `go version -m` บนไบนารีที่ build เองด้วย go1.26.8 ทั้ง linux · windows · darwin) · `diff_info.py` เทียบผล `pe_elf_info.py --json` สองรุ่น · `model_info.py` อ่านหัว safetensors · GGUF และรายการ import ของ pickle โดยไม่ unpickle (ลองกับไฟล์จริงจาก Hugging Face) พร้อมหน้า `references/model-files.md`
+- `triage.py` จำ Hermes bytecode และ PyInstaller archive ได้ · ลำดับไบต์ของ Hermes ยังไม่ได้ตรวจกับไฟล์ `.hbc` จริง
+- สคริปต์ Ghidra `scripts/ghidra/ExportSummary.java` (Java ล้วน ไม่พึ่ง Jython) ส่งออก JSON คงรูป: functions · imports · strings พร้อมฟังก์ชันที่อ้างถึง · pseudo-C ของฟังก์ชันที่ระบุ · ลองกับ Ghidra 12.1.4 + JDK 21 บน `.exe` ที่ build ด้วย gcc: imports ตรง `objdump -p` 54/54 · หัวข้อ 3 ของ `native-binaries.md` เขียนใหม่ (Ghidra 12.2 ต้อง JDK 25 · path โปรเจกต์ห้ามมี `&`)
+- หน้าใหม่ `references/vb6-native.md` (VB6 native แบบไม่รัน ไม่ลงทะเบียน OCX) ลิงก์จาก `legacy-spec-recovery`
+- SKILL.md ตารางเป้าหมาย: แถว Go · เทียบสองรุ่น · ไฟล์โมเดล AI · สคริปต์ Ghidra
+
 ## 4.15.0 — 2026-12-16
 
 เจ้าของถามว่าเรื่องใช้ RAM และ CPU ให้น้อยที่สุดตอน deploy จริง "มีการตรวจเช็คแล้วหรือยัง" ตรวจแล้วพบว่ามีแต่กฎเขียนโค้ด ยังไม่มีขั้นวัดของจริงก่อน deploy

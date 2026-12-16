@@ -2061,7 +2061,7 @@ Always take the cheapest route first: strings and metadata → imports and symbo
 | Target | Expected result · time | First script (in the kit) | Follow-up tool (if installed) | Read next |
 |---|---|---|---|---|
 | JavaScript · Electron | Real code, often minified · a source map may give the original · a few minutes | `asar_extract.py` · `sourcemap_list.py` | Node to format code (Prettier already installed in the project) | [javascript-electron](references/javascript-electron.md) |
-| native PE · ELF · Mach-O (C · C++ · Go · Rust) | Pseudo-C only, names lost without symbols · several days per feature | `pe_elf_info.py` · `triage.py --strings` | `objdump` · Ghidra headless | [native-binaries](references/native-binaries.md) |
+| native PE · ELF · Mach-O (C · C++ · Go · Rust) | Pseudo-C only, names lost without symbols · several days per feature | `pe_elf_info.py` · `triage.py --strings` · `go_buildinfo.py` (Go: version, module, dependencies) | `objdump` · Ghidra headless with `scripts/ghidra/ExportSummary.java` | [native-binaries](references/native-binaries.md) |
 | .NET (C# · VB.NET · Xamarin) | Source almost as good as the original, losing only comments and variable names · a few minutes | `triage.py` · `dotnet_meta.py` (lists classes · methods · P/Invoke without needing ilspycmd) | `ilspycmd` | [native-binaries](references/native-binaries.md#2--net) |
 | Android APK | Java/Kotlin almost as good as the original · a few minutes | `apk_inventory.py` | jadx · apktool · `aapt2` · `apksigner` | [android-apk](references/android-apk.md) |
 | Web app · network traffic (HAR · pcap · proxy) | List of APIs, authentication and call order | `har_summary.py` · `sourcemap_list.py` | Browser DevTools (the user clicks) · Wireshark/tshark · mitmproxy (must ask) | [web-and-network](references/web-and-network.md) |
@@ -2072,8 +2072,9 @@ Always take the cheapest route first: strings and metadata → imports and symbo
 | smart contract (EVM bytecode) | function selectors · event topics · risky opcodes (DELEGATECALL · SELFDESTRUCT) · a few minutes | `evm_selectors.py` (catches only solc-style dispatchers) | — | — |
 | Python `.pyc` · PyInstaller | Depends on the Python version (see the decompiler's README) · several hours | `triage.py` | pyinstxtractor · decompyle3 / pycdc | [packaging-patterns](references/packaging-patterns.md#python-pyinstaller) |
 | Java `.jar` · `.class` | Source almost as good as the original · a few minutes | `triage.py` | Vineflower · CFR | [packaging-patterns](references/packaging-patterns.md#java-jar) |
-| Two builds of one native binary | What changed · a few hours | `pe_elf_info.py --json` both, then diff | ghidriff · BinDiff · Diaphora | [native-binaries](references/native-binaries.md#5--compare-two-builds) |
+| Two builds of one native binary | What changed · a few hours | `pe_elf_info.py --json` both, then `diff_info.py old.json new.json` | ghidriff · BinDiff · Diaphora | [native-binaries](references/native-binaries.md#5--compare-two-builds) |
 | MetaTrader 5 `.ex5` (EA · indicator · script) | No code. You get entry and exit rules inferred from trades in the Strategy Tester, then rewrite in MQL5 · the file contents are not opened and not decompiled · several days | `compare_trades.py` (compares the original's trades with the new one's) | MetaTrader 5 with a demo account (the user installs and clicks) | [mql5-ex5](references/mql5-ex5.md) |
+| AI model file (`.safetensors` · `.gguf` · `.pt` · `.pkl`) | Tensor names, shapes, metadata · the Python imports a pickle would load, listed without unpickling · a few minutes | `model_info.py` | — | [model-files](references/model-files.md) |
 | Obfuscated or packed | Depends on the protection, and may stop the work | `triage.py` | Detect It Easy names the protector, then ask the user | — |
 
 To watch it at run time (any target) → [runtime-observation](references/runtime-observation.md), and you need permission under section 2.
@@ -2186,6 +2187,8 @@ Before closing, go back over every question and label it `ตอบแล้ว`
 ## References
 
 - [`references/release-exposure.md`](references/release-exposure.md) — open to check what a shipped app or build gives away
+- [`references/vb6-native.md`](references/vb6-native.md) — open for a VB6 `.exe` · `.dll` · `.ocx` with no source
+- [`references/model-files.md`](references/model-files.md) — open for an AI model file before loading it anywhere
 - [`references/sources.md`](references/sources.md) — open to re-check dated figures, prices and rules, and their sources
 
 
@@ -2215,7 +2218,7 @@ It reports: SHA-256 · `.dex` files · native libs by ABI · .NET assemblies · 
 | Java · Kotlin | `classes*.dex` | jadx: `jadx -d _to_delete/re/<name>/jadx <apk>` |
 | Xamarin · .NET for Android | `assemblies/*.dll` | `ilspycmd` (see [native-binaries](native-binaries.md#2--net)) |
 | Flutter | `lib/<abi>/libapp.so` (compiled Dart) | blutter (MIT, the user installs it) recovers method names and pseudo-code for the Dart versions it supports · otherwise only strings and symbols with `pe_elf_info.py` |
-| React Native | `assets/index.android.bundle` | JavaScript or Hermes bytecode · for JS use [javascript-electron](javascript-electron.md) · for Hermes, hermes-dec (AGPL-3.0) as an outside tool only |
+| React Native | `assets/index.android.bundle` | JavaScript or Hermes bytecode · for JS use [javascript-electron](javascript-electron.md) · for Hermes, `python -I scripts/triage.py assets/index.android.bundle` says `Hermes bytecode` and the bytecode version when the file starts with the Hermes magic; then hermes-dec (AGPL-3.0) as an outside tool only, matched to that version |
 | Unity (il2cpp) | `lib/<abi>/libil2cpp.so` with `assets/bin/Data/Managed/Metadata/global-metadata.dat` | Cpp2IL (MIT) recovers the class and method layout · Il2CppDumper has not been updated since 2024-08 · game assets are copyrighted: only the user's own game |
 | Cordova · Capacitor | `assets/www/` or `assets/public/` | plain web files |
 | other native libs | `lib/<abi>/*.so` | `pe_elf_info.py`, then Ghidra |
@@ -2448,6 +2451,39 @@ python -I scripts/sourcemap_list.py _to_delete/re/<ชื่อ>/app --extract _
 - A value computed at run time stays unknown until you see it at run time (ask first, following [runtime-observation](runtime-observation.md)).
 
 
+## reference: model-files.md
+
+# AI model files (safetensors · GGUF · pickle)
+
+Read the header first. It tells you the tensor names, shapes and types without loading any weights, and it never runs code.
+
+## 1 · Read the header
+
+`python -I scripts/model_info.py <file>` (add `--limit 0` for every line, `--json` for a record to compare later).
+
+| File starts with | Kind | What the script reports |
+|---|---|---|
+| 8-byte length, then `{` | safetensors | tensor count, parameter count, dtypes, `__metadata__`, name · dtype · shape per tensor |
+| `GGUF` | GGUF (llama.cpp family) | version, metadata keys (arrays show type, length, first 3 values), tensor types and shapes, where tensor data starts |
+| `\x80` and protocol 2-5 | pickle (`.pkl`, old `.bin`) | modules and names the pickle would import, count of `REDUCE`/`BUILD` opcodes |
+| `PK` with a `data.pkl` entry | PyTorch checkpoint (`.pt`, `.bin`) | the same pickle report per `data.pkl`, entry count of the zip |
+
+## 2 · Reading the result
+
+- **Pickle can run code when loaded.** The script only lists opcodes, never unpickles. A checkpoint that imports only tensor helpers (for example `collections.OrderedDict`, `torch._utils._rebuild_tensor_v2`, `torch.FloatStorage`) matches the real `.bin` tried here. An import such as `os.system`, `subprocess.Popen`, `builtins.eval` or `socket` is a reason to stop and tell the user (label `จากแหล่ง`).
+- Names from `STACK_GLOBAL` (protocol 4 and newer) are inferred from the two strings pushed just before it (label `อนุมาน`). A name shown as `(unresolved)` means the heuristic found no pair: read the opcodes by hand.
+- Never `pickle.load`, `torch.load` or `numpy.load(allow_pickle=True)` on an untrusted file. Prefer safetensors when the user has both.
+- Tensor names and shapes show the architecture (layer count, hidden size, vocabulary size). They do not show training data or licence: check the model card or the `general.license` key and label the rest `ยังไม่ได้ตรวจ`.
+- GGUF: the script reads version 3 little-endian only and stops with a clear error for other versions. Tensor type names come from the spec page, which says `ggml.h` is authoritative: an unknown code prints as `type#N`.
+- Unknown values stay unknowns: a metadata key that the spec does not list is community-defined, so record it, do not explain it.
+
+## 3 · Sources (opened 2026-12-16)
+
+- safetensors: <https://github.com/huggingface/safetensors> (README, Format)
+- GGUF: <https://github.com/ggml-org/ggml/blob/master/docs/gguf.md>
+- Python pickle opcodes: <https://docs.python.org/3/library/pickletools.html>
+
+
 ## reference: mql5-ex5.md
 
 # MetaTrader 5 `.ex5`: recover behavior as a black box, then rewrite it in MQL5
@@ -2667,20 +2703,21 @@ Imports tell you a lot without decompiling:
 
 ## 3 · Ghidra headless
 
-Use when steps 1–4 cannot answer the question. The user must install Ghidra and JDK 21 (SKILL.md section 5). Not tried on the machine where this document was written, because it has no Ghidra (`ยังไม่ได้ตรวจ`, not yet checked).
+Use when steps 1–4 cannot answer the question. The user installs Ghidra and the JDK it needs (SKILL.md section 5). Read the JDK version from `Ghidra/application.properties` (`application.java.min`): Ghidra 12.1.4 needs JDK 21, Ghidra 12.2 needs JDK 25. The export script below ran on Ghidra 12.1.4 with JDK 21.0.7 on a small gcc-built Windows `.exe` on 2026-12-16; it was not run on ELF or Mach-O (`ยังไม่ได้ตรวจ`).
 
 ```bash
-# Windows ใช้ support\analyzeHeadless.bat · project ชั่วคราว ลบทิ้งเมื่อจบ ไม่แก้ byte ของไฟล์เป้าหมาย
-<ghidra>/support/analyzeHeadless _to_delete/re/<ชื่อ>/ghidra tmp -import <file> \
-  -scriptPath <โฟลเดอร์สคริปต์ของเรา> -postScript <สคริปต์ส่งออก> _to_delete/re/<ชื่อ>/out -deleteProject
+# Windows: support\analyzeHeadless.bat through `cmd /c`; in Git Bash set MSYS_NO_PATHCONV=1
+# The project folder path must not contain "&". Temporary project, deleted at the end; the target file is not modified.
+<ghidra>/support/analyzeHeadless <project-dir> tmp -import <file> \
+  -scriptPath <skill>/scripts/ghidra -postScript ExportSummary.java <out.json> [<function address>] -deleteProject
 ```
 
-- Export pseudo-C only for the functions you need to see (by address from an import or string), not the whole file. The output would be too long to read.
-- What one run should produce: function list with addresses · strings with where they are referenced (xref) · imports and exports · pseudo-C and disassembly of the functions of interest. The export script must be written yourself through Ghidra's API.
+- `scripts/ghidra/ExportSummary.java` writes one JSON file with fixed keys: `functions` (name · entry · size), `imports` (library · name), `strings` (address · value · `refs`, the functions that reference it), and `pseudoC` only when a function address is given as the second argument. Run it once without an address for the lists, then once per function you need. Never export pseudo-C for the whole file; it is too long to read.
 - Always read pseudo-C against the disassembly before citing a function in the report, because the decompiler can guess types and collapse code wrongly. The disassembly is what actually runs. (Idea from ghidra-headless in trailofbits/skills-curated (CC-BY-SA), rewritten in our own words.)
+- Check the imports in the JSON against `pe_elf_info.py` (same library and name). A difference is an unknown to list.
 - Check whether Ghidra · IDA · Hopper exist with `node scripts/check-tools.mjs --target native`.
 - ELF addresses are virtual addresses, not file offsets. Never add the image base yourself.
-- For an untrusted target, run Ghidra in `infra-and-deploy` too, because Ghidra's parser reads the file with the user's privileges.
+- For an untrusted target, run Ghidra inside a container (`infra-and-deploy`), because Ghidra's parser reads the file with the user's privileges.
 - IDA · Hopper · Binary Ninja may be used instead only under the user's own license, opened read-only, never saving over the file.
 
 ## 4 · Packed files and special languages
@@ -2688,14 +2725,14 @@ Use when steps 1–4 cannot answer the question. The user must install Ghidra an
 | What you see | It means | What to do next |
 |---|---|---|
 | Sections named `UPX0` `UPX1` · a section with raw size 0 but large virtual size | Packed | Record the identity of the original file and the unpacked file separately · unpacking the stub does not mean you have the real program · ask the user before unpacking |
-| `.gopclntab` (script says `Go binary`) · string `go1.` | Go | Function names remain in pclntab · recent Ghidra versions can read them · if Go is installed, `go version -m <file>` prints the Go version and module list embedded in the file without running it · GoReSym is archived (read-only) |
+| `.gopclntab` (script says `Go binary`) · string `go1.` | Go | Function names remain in pclntab · recent Ghidra versions can read them · `python -I scripts/go_buildinfo.py <file>` prints the Go version, main module, dependencies and build settings from the file without running it (Go 1.18 and newer; matches `go version -m` on 4 test builds) · GoReSym is archived (read-only) |
 | String `/rustc/` · `.cargo/registry` | Rust | Crate names come from paths in strings · no `.dep-v0` section does not mean no dependencies |
 | File with no header (firmware) | Raw binary | Need the architecture and entry point first; ask the user or read the device documentation · for an image with several parts see [firmware](firmware.md) |
 | `.wasm` | WebAssembly | WABT (`wasm2wat`) installed by the user · WAT is not the original source |
 
 ## 5 · Compare two builds
 
-1. Run `python -I scripts/pe_elf_info.py --json` on both builds into files and diff sections, imports and exports. This is the cheap first pass.
+1. Run `python -I scripts/pe_elf_info.py <build> --json > <build>.json` on both builds, then `python -I scripts/diff_info.py old.json new.json`. It prints sections, imports and exports that were added, removed or changed. This is the cheap first pass: it shows where the builds differ, not why. Compare the same format and architecture (the script warns when the format differs).
 2. For changes inside functions, the user installs one of: ghidriff (GPL-3.0, command line on top of Ghidra), BinDiff (Apache-2.0; newest release v8 from 2023-09-25) or Diaphora (AGPL-3.0, plugin for IDA or Ghidra).
 3. A changed function is a suspect, not yet the cause. Label it `จากแหล่ง` for "it changed" and `อนุมาน` for "this is the fix", and point to both builds' SHA-256.
 
@@ -2770,6 +2807,7 @@ For a file triage cannot name, such as an old program's own data file:
 ## Python (PyInstaller)
 
 - A PE or ELF whose strings mention Python and PyInstaller. pyinstxtractor (GPL-3.0) extracts the archive into `.pyc` files; pycdc or decompyle3 turns them into source for the Python versions their READMEs list.
+- `python -I scripts/triage.py <file>` notes a PyInstaller archive when it finds the cookie (magic `MEI\x0c\x0b\x0a\x0b\x0e`) in the last 64 KiB, and prints `python_version`, the Python library name and `pkg_length` from it. The cookie is only the entry point to the archive: extraction still needs pyinstxtractor.
 - These tools read the file and do not run the target. Record the Python version the archive names, because it decides how much comes back.
 
 ## Java JAR
@@ -2889,6 +2927,8 @@ Every tool in this table needs asking every time, and the user installs it from 
 - `go version -m <file>` prints a binary's embedded module information (`go help version`, Go 1.26, checked 2026-12-16).
 - Frida 17 moved the Java, ObjC and Swift bridges out of the runtime: frida.re/news/2025/05/17/frida-17-0-0-released/ (read from a search summary on 2026-12-16, full list not checked).
 - Law: DMCA section 1201 exemptions of the 2024 round, in force until 2027-10-28 (copyright.gov/1201/2024) · EU Directive 2009/24/EC article 6 on decompilation (legislation.gov.uk/eudr/2009/24/article/6) · both from a web search on 2026-12-16; Thai law not checked.
+- Magic values and formats used by the scripts, read from source on 2026-12-16: Go build info marker `\xff Go buildinf:` (github.com/golang/go `src/debug/buildinfo/buildinfo.go`) · Hermes bytecode magic `0x1F1903C103BC1FC6` (github.com/facebook/hermes `include/hermes/BCGen/HBC/BytecodeFileFormat.h`; byte order not yet checked on a real `.hbc`) · PyInstaller cookie `MEI\x0c\x0b\x0a\x0b\x0e` (github.com/pyinstaller/pyinstaller `PyInstaller/archive/readers.py`) · GGUF (github.com/ggml-org/ggml `docs/gguf.md`) · safetensors (github.com/huggingface/safetensors) · `pickletools` (docs.python.org/3/library/pickletools.html).
+- Ghidra 12.1.4 needs JDK 21 and 12.2 needs JDK 25 (`application.java.min` in each release's `Ghidra/application.properties`, downloaded from github.com/NationalSecurityAgency/ghidra/releases on 2026-12-16).
 
 
 ## reference: tools.md
@@ -2916,6 +2956,58 @@ Open from SKILL.md section 5 when you must tell the user which tool to install.
 | ghidriff · BinDiff · Diaphora | compare two builds of one binary | github.com/clearbluejar/ghidriff (GPL-3.0) · github.com/google/bindiff (Apache-2.0) · github.com/joxeankoret/diaphora (AGPL-3.0) | Ghidra or IDA |
 | Cpp2IL · blutter · hermes-dec | Unity il2cpp · Flutter `libapp.so` · React Native Hermes bytecode | github.com/SamboyCoding/Cpp2IL · github.com/worawit/blutter · github.com/P1sec/hermes-dec (AGPL-3.0: run as an outside tool, never copy its code into ours) | — |
 | Vineflower · CFR | Java `.jar` → source | github.com/Vineflower/vineflower · github.com/leibnitz27/cfr | Java |
+
+
+## reference: vb6-native.md
+
+# Visual Basic 6 programs (static reading only)
+
+Use for a VB6 `.exe`, `.dll` or `.ocx` with no source. Read it from the file; do not run it (SKILL.md rules on running targets apply). Every technical fact below has a source in the Sources section, and a line marked `(ยังไม่ได้ตรวจ)` has none yet.
+
+## 1 · Is it VB6?
+
+| Sign | What it means | Source |
+|---|---|---|
+| Imports `MSVBVM60.DLL` (VB5 uses `MSVBVM50`) | The program needs the VB runtime | S1 · S2 |
+| Imports `ThunRTMain` from that DLL | Startup hands the runtime a pointer to a VB header | S3 |
+| A header starting with the 4 bytes `VB5!` (the comment in one open-source reimplementation says the same string is used by VB6) | The header the runtime reads: runtime build, language DLL, Sub Main pointer, project data, form count | S3 |
+
+Run `scripts/pe_elf_info.py` first. If the import list shows `MSVBVM60.DLL`, treat the rest of this page as the plan. Then find the `VB5!` bytes with `scripts/triage.py` or a hex search. Field offsets come from S3, which is an unofficial source (`ยังไม่ได้ตรวจ` against a real compiled file).
+
+## 2 · P-code or native
+
+VB5 and VB6 can compile either way, and both still need the runtime (S2). Older VB versions produced P-code that is interpreted at run time (S2). Which of the two a given file uses, how to tell from the bytes, and what a native decompiler shows for each: `(ยังไม่ได้ตรวจ)`, no source opened.
+
+## 3 · Interface versus method body
+
+Keep two kinds of evidence apart, because they answer different questions.
+
+| Kind | Where it lives | Answers |
+|---|---|---|
+| Interface | The type library (TYPELIB resource) of the file | Names, parameters and return types of public classes and methods |
+| Body | Code in the file, reached through the project data | What a method really does |
+
+A name in the type library proves a method exists. It does not prove the method does what the name says. Write each as its own row in the evidence ledger.
+
+## 4 · Reading rules
+
+- A helper name such as `__vbaStrCopy` is a guess until a signature or a runtime export confirms it. Mark it `อนุมาน` and write the evidence it rests on. An unconfirmed name goes in the Unknowns table.
+- Do not load or register an `.ocx` or `.dll` just to see its declarations. Loading a library through `LoadTypeLib` loads the DLL or executable file, and with a bare file name it also registers the library (S4). Read the TYPELIB resource from the bytes instead.
+- A VARIANT is a `vt` field, three reserved WORDs, then a union of value members of different sizes: 2-byte `iVal`, 4-byte `lVal`, 8-byte `dblVal` (S5). When the code writes only one narrow member, do not assume the other bytes were cleared or set. Check the stores in the disassembly before you write the behaviour.
+- A VARIANT Boolean holds `0xFFFF` for true and `0` for false, and no other value is valid (S5). A compare against `1` in the code is therefore worth a second look.
+- Third-party OCX controls have their own vendors. The support page says Microsoft cannot support them (S1), so the spec records them as external dependencies.
+
+## 5 · Hand-off
+
+For rebuilding, give the developer a behaviour spec with the type-library names as the public contract and the observed method bodies as the rules, using `legacy-spec-recovery`. Never ship copied decompiler output.
+
+## Sources (opened 2026-12-16)
+
+- S1 Microsoft, Support Statement for Visual Basic 6.0: https://learn.microsoft.com/en-us/previous-versions/visualstudio/visual-basic-6/visual-basic-6-support-policy (lists `msvbvm60.dll` as a runtime file; says the runtime is 32-bit only; third-party OCX not supported)
+- S2 Wikipedia, Visual Basic (classic), section Performance: https://en.wikipedia.org/wiki/Visual_Basic_(classic) ("VB 5 and 6 can compile code to either native or P-Code but the runtime is still required"; runtime is `MSVBVM50.DLL` or `MSVBVM60.DLL`)
+- S3 cocus/openmsvbvm, `openmsvbvm/vba_structures.h` and `openmsvbvm/dllmain.cpp` (open-source reimplementation, not Microsoft): https://github.com/cocus/openmsvbvm (`struct VBHeader`, `szVbMagic` "VB5! String", `ThunRTMain(struct VBHeader*)`)
+- S4 Microsoft, LoadTypeLib: https://learn.microsoft.com/en-us/windows/win32/api/oleauto/nf-oleauto-loadtypelib
+- S5 Microsoft, VARIANT structure: https://learn.microsoft.com/en-us/windows/win32/api/oaidl/ns-oaidl-variant
 
 
 ## reference: web-and-network.md
