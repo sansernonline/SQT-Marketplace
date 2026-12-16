@@ -1,5 +1,16 @@
 # Changelog — software-development
 
+## 4.14.0 — 2026-12-16
+
+เจ้าของขอ "ดูเรื่อง rea ต่อว่าของเราขาดอะไรอีกบ้าง ช่วย deep research" · ค้น REA ที่ commit `da2e178` และเครื่องมือ RE อื่น 54 แถว แล้วรับแนวคิดมาเขียนใหม่ ไม่คัดลอก
+- reverse-engineering สคริปต์ใหม่ `blob_profile.py` (stdlib · `--self-test`): ไบต์แรก · entropy เป็นช่วง · strings พร้อม offset สำหรับไฟล์ที่ไม่รู้รูปแบบ
+- SKILL.md: ขั้นตอนเมื่อไม่รู้รูปแบบไฟล์ · ใช้ Detect It Easy · capa · FLOSS ก่อน Ghidra · แถวใหม่ JAR · รูปแบบไม่รู้จัก · เทียบสองรุ่น · กฎ "ไม่พบ" ต้องบอกขอบเขตที่ค้น · นับไบต์ที่ตารางไม่อ้างถึง · กฎหมายต่างประเทศ (EU 2009/24 มาตรา 6 · DMCA 1201)
+- แก้หัวข้อ 5.2: แพ็กเกจ npm ของ REA ล็อก dependency แล้ว (มี `npm-shrinkwrap.json` ในแพ็กเกจ ตรวจ 2026-12-16) เหตุผลที่ไม่ลงบนเครื่องเหลือเรื่องเครื่องมือที่มันรันกับเป้า · `latest` คือ 7.1.0
+- `tools.json` เพิ่ม 6 แถว: capa · FLOSS · diec · YARA-X (`yr`) · ghidriff · 7-Zip (ชื่อคำสั่งตรวจจาก README และ release 2026-12-16)
+- reference: release-exposure ใหม่ (เช็กลิสต์ 10 ข้อมีรหัส) · native-binaries เทียบสองรุ่น hardening และ iOS FairPlay · android-apk Unity il2cpp · Flutter · Hermes · R8 mapping · JNI · runtime-observation Frida 17 และการปิดเซสชัน · packaging PyInstaller และ JAR · firmware image ไม่มี header และ binwalk 3 · ledger ขอบเขตที่ค้นและการเทียบด้วยชุดข้อมูลแช่แข็ง
+- NOTICE อ้าง commit ใหม่ของ REA · `sources.md` เพิ่มรุ่นเครื่องมือและแหล่งที่ตรวจ
+- playbook-template ขั้น 1 ชี้ไป PRE-PROMPT (คัดลอกจาก superuser)
+
 ## 4.13.2 — 2026-12-15
 
 เจ้าของถาม "เรื่อง rea ของเราแก้ยังนะ ให้ใช้ได้ได้มี lib เหมือนต้นฉบับ เราจำเป็นนไหมนะ" · ผู้ลงคะแนน 3 คนเลือกตรงกันว่าไม่สร้าง lib เอง

@@ -125,6 +125,49 @@
       "targets": ["firmware"],
       "commands": { "default": ["unblob"] },
       "install": "https://unblob.org/"
+    },
+    {
+      "id": "capa",
+      "name": "capa (Mandiant)",
+      "targets": ["native"],
+      "commands": { "win32": ["capa.exe"], "default": ["capa"] },
+      "install": "https://github.com/mandiant/capa/releases"
+    },
+    {
+      "id": "floss",
+      "name": "FLOSS (Mandiant)",
+      "targets": ["native"],
+      "commands": { "win32": ["floss.exe"], "default": ["floss"] },
+      "install": "https://github.com/mandiant/flare-floss/releases"
+    },
+    {
+      "id": "diec",
+      "name": "Detect It Easy (command line)",
+      "targets": ["native", "android"],
+      "commands": { "win32": ["diec.exe"], "default": ["diec"] },
+      "install": "https://github.com/horsicq/Detect-It-Easy/releases"
+    },
+    {
+      "id": "yara-x",
+      "name": "YARA-X",
+      "targets": ["native", "firmware"],
+      "commands": { "win32": ["yr.exe"], "default": ["yr"] },
+      "install": "https://github.com/VirusTotal/yara-x/releases"
+    },
+    {
+      "id": "ghidriff",
+      "name": "ghidriff",
+      "targets": ["native"],
+      "commands": { "default": ["ghidriff"] },
+      "install": "https://github.com/clearbluejar/ghidriff"
+    },
+    {
+      "id": "7zip",
+      "name": "7-Zip",
+      "targets": ["native", "firmware"],
+      "commands": { "win32": ["7z.exe"], "default": ["7z", "7zz"] },
+      "paths": { "win32": ["%PROGRAMFILES%\\7-Zip\\7z.exe", "C:\\Program Files\\7-Zip\\7z.exe"] },
+      "install": "https://www.7-zip.org/"
     }
   ]
 }

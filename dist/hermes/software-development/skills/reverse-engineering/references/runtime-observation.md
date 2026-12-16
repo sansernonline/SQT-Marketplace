@@ -47,9 +47,15 @@ Every tool in this table needs asking every time, and the user installs it from 
 |---|---|---|
 | x64dbg · WinDbg | Debug Windows programs | x64dbg.com · Microsoft Store / learn.microsoft.com |
 | GDB · LLDB | Debug Linux · macOS | The system package manager |
-| Frida | Inject scripts into a process | `pip install frida-tools` from PyPI (the user runs it) |
+| Frida | Inject scripts into a process | `pip install frida-tools` from PyPI (the user runs it) · since Frida 17 the Java, ObjC and Swift bridges are no longer built into the runtime (frida.re release news, 2025-05-17), so a script written from memory for older versions may fail: record the frida and frida-tools versions in the ledger and read that version's release notes before writing a script |
 | adb | Control an Android device | Android SDK Platform-Tools |
 | Process Monitor | See files and registry the program touches | Sysinternals (learn.microsoft.com) |
 
 - Never attach to a process the user is currently using (for example a browser logged in to a bank), even if the user permits. Start a new one in a sandbox instead.
 - Label results seen at runtime `ตรวจจริง` (verified) with the command, time and where it ran. For secrets seen in memory or logs, report only the name.
+
+## 6 · Close the session
+
+- Detaching Frida or closing a debugger can leave the target running. After the session, list processes (`tasklist` on Windows · `ps` elsewhere) and stop only what you started, by its process id.
+- A cancelled or timed-out command is not proof that its cleanup ran. Check the process list and the work folder yourself.
+- Write in the ledger what you started, its process id, and when it stopped. Anything still running is a finding for the user, not something to hide.

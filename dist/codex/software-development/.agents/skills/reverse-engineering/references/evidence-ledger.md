@@ -28,6 +28,8 @@ One file per target: `_to_delete/re/<ชื่อเป้าหมาย>/ledge
 
 When the scope changes (new file · asking to run the target · real device), ask the user and add a new row. Do not edit the old row.
 
+**The law differs by country** (sources in [sources](sources.md)): in the EU, decompiling for interoperability is allowed only within Directive 2009/24/EC article 6 (needed for interoperability, by someone entitled to use the copy, limited to the parts needed, not used for anything else); in the US, getting around a protection is allowed only under the current DMCA section 1201 exemptions (the 2024 round runs until 2027-10-28); Thai law is not covered here, so open `superuser:thai-law-basics`; for contracts and licences open `software-law`. Write which rule the authorization rests on in the record.
+
 ## 2 · Evidence ledger
 
 The evidence table has 1 row per thing seen · keep long output in a side file and point to it.
@@ -50,6 +52,8 @@ The evidence table has 1 row per thing seen · keep long output in a side file a
 - Pseudocode and recovered code are evidence, not the original source.
 - A script that limits line count (`--limit`) means the view is incomplete. Note how many items were seen out of the total.
 - A missing tool or an unreadable file (`decode failed` · `unreadable`) = `ยังไม่ได้ตรวจ` (not yet checked), not "none".
+- **Accounted bytes**: after unpacking a container (ZIP · ASAR · APK · installer · firmware image), add up the members and headers and compare the total with the file size. Report the bytes no table points to (an overlay · data after the end record) as a finding with their offsets.
+- A row that says something is absent also says where you looked (`ไม่พบใน core.dll ทุก section · pattern oauth`), so the next reader knows the search did not cover the rest.
 
 ## 3 · Unknowns
 
@@ -90,3 +94,4 @@ Look at both sides completely before saying "same", "added" or "missing". Otherw
 - Write the observed behavior as a spec, item by item, each pointing to evidence numbers.
 - Tests for the new code use real samples from the target (files · requests · values) that the user allowed.
 - Passing the tests = passing only the items written down, not identical to the original system. Items not written go into unknowns.
+- Before claiming the rebuild behaves like the original, freeze a set of real inputs first (record each file's SHA-256), run the old and the new on the same set with the user's permission, and compare the outputs byte for byte. Every difference becomes a finding or an unknown, never noise.

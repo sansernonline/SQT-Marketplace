@@ -46,7 +46,7 @@ Full rules for every part below: open `references/resume.md`.
 
 **Before handing over** (end of session · switching model · context past half · quota out): update `รับงานต่อ`, tag and date every item, close finished items.
 
-**Quota runs out:** stop at a clean point, write `รอโควตา: <window> รีเซ็ต <YYYY-MM-DD HH:MM>`, set one one-shot wake-up, tell the user.
+**Quota runs out:** cut the next piece smaller and do what fits first; then stop at a clean point, write `รอโควตา: <window> รีเซ็ต <YYYY-MM-DD HH:MM>`, set one one-shot wake-up (inside `/loop`: ScheduleWakeup re-armed until the budget returns, so the loop never ends on a pause), tell the user when it resumes.
 
 **Claim before starting (1 item, 1 taker):** add `รับโดย: <tool>/<branch> · <YYYY-MM-DD HH:MM>`; claimed by someone else → take another.
 

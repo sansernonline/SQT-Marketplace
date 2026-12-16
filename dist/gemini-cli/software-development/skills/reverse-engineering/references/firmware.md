@@ -18,6 +18,10 @@ For firmware image files · archives embedded in a device · filesystems already
 | Entropy | `binwalk -E <image>` | A stretch with high entropy almost throughout is usually compressed or encrypted |
 | Partitions | From signatures and the device's documentation | The boundaries of each part |
 
+**An image with no header** (raw flash dump): before Ghidra you need the CPU, the byte order and the load address. Ask the user for the chip and its datasheet first. For an ARM Cortex-M image, the first word is usually the initial stack pointer (an address in RAM) and the second the reset vector (an odd address inside flash); check both against the datasheet's memory map and label the result `อนุมาน` until code disassembles cleanly from there.
+
+Binwalk 3 is a rewrite and its options differ from version 2 (newest release v3.1.0, seen 2026-12-16): read `binwalk --help` of the installed version before using the commands on this page.
+
 A signature only says something is there. It does not confirm the structure of the whole image, and it can be a false hit. Label it `อนุมาน` (inferred) until it actually extracts.
 
 ## 3 · Extract

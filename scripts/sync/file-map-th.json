@@ -669,6 +669,7 @@
     "templates/CONTEXT.md": "แบบไฟล์ CONTEXT.md กลางของโปรเจกต์",
     "templates/HISTORY.md": "แบบไฟล์ประวัติงาน",
     "templates/IMPROVEMENTS.md": "แบบไฟล์จดข้อเสนอแก้ skill ของโปรเจกต์",
+    "templates/PRE-PROMPT.md": "แบบ pre-prompt ขยายคำสั่งเจ้าของเป็นแผนละเอียดก่อนลงมือ (งานกลางขึ้นไป)",
     "templates/improvements-queue.md": "แบบคิวข้อเสนอแก้ skill รวมทั้งเครื่อง",
     "references/autonomy.md": "ถามครั้งเดียว ตัดสินใจเอง โหวต รู้ความเสี่ยง รู้จังหวะหยุด และรายการรออนุมัติทุกสาขา",
     "references/modules.md": "โมดูลที่เปิดปิดได้: ไฟล์กลาง log token รอบเรียนรู้ inbox config และด่านของ hook",

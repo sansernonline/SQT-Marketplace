@@ -10,7 +10,7 @@ Main patterns (optional): <Planning · ReAct · Reflection · Multi-Agent · MoA
 
 Labels kept in Thai because the validator matches them: `ใคร:` = who · `หัวหน้าทีม` = the lead · `ตัวใหม่` = fresh (a new instance) · `ตัวเดิม (ถือ …)` = the same agent, holding something.
 
-1. Understand: <what to read · what to compare against> · ใคร: หัวหน้าทีม
+1. Understand: <what to read · what to compare against> · medium and up: fill `skills/superuser/templates/PRE-PROMPT.md` from the order first and work from it · ใคร: หัวหน้าทีม
 2. Plan: <split into checkable pieces> · ใคร: หัวหน้าทีม (unclear brief: `brainstormer` ตัวใหม่)
 3. Do: <one piece at a time> · ใคร: `<branch agent>` ตัวใหม่ per piece (<model tier>)
 4. Prove (พิสูจน์): <what to check against the real thing, and with what> · ใคร: `reviewer` ตัวใหม่ (or the branch's specialist reviewer) · fail → fix → recheck

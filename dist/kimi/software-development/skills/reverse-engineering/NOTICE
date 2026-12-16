@@ -6,6 +6,9 @@ declared target, per-target playbooks, asking before anything runs the target) a
 adapted from the skill ".agents/skills/reverse-engineer-anything" of
 REA (Reverse Engineer Anything), https://github.com/morluto/rea,
 commit cf0a38ad9774ee9acff3164052688f7a58a1c72c (2026-10-14), package version 6.5.0.
+Further ideas (unknown-format steps, search-scope rule, accounted bytes, hardening
+list, release-exposure checklist, closing a runtime session) were rewritten from
+commit da2e1783c5d6d1ee06fffe287677a889c2cffe17 (2026-12-16).
 
 No REA code is included. The text was rewritten in Thai for local tools only
 (no MCP server, no runtime download) by Square Tech Solutions Co., Ltd.

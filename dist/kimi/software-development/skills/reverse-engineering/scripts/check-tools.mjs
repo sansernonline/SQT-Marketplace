@@ -46,7 +46,7 @@ if (args.includes("--self-test")) {
     assert.ok(tool.nodePackage || tool.commands?.default || tool.commands?.[process.platform]);
     assert.ok(tool.targets.every((target) => catalog.targets[target]));
   }
-  assert.equal(selectTools("android").length, 3);
+  assert.equal(selectTools("android").length, 4); // jadx · apktool · adb · diec
   assert.ok(selectTools().length >= 12);
   console.log("Tool catalog self-test passed");
 } else {
