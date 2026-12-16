@@ -14,6 +14,8 @@ The eye gate in `design-gate/no-ai-look` (n/9) only says a piece does not look A
 
 A deliberately flat style (Swiss, flat brand) scores criterion 4 on how well the flatness is controlled, and says so. The 0/1/2 text for that case is in `flat-design.md`.
 
+**Tell the critic where real work lands.** Most real pieces score in the middle of any scale; the top is for studio-level work ("a 4 means genuinely excellent, and most real interfaces land between 20 and 32 out of 40", pbakaus/impeccable `critique.md`). Give every critic of one piece the same anchor: on Aurio round 10 (2026-12-16) the critic told this scored the same icons up to 3 points lower per criterion than the critic who was not (two different critics, so part of the gap is the critic; scores in the Aurio repo, `docs/design/logo/README.md`, round 10 section).
+
 ## Guess-the-job test (every type)
 
 Cover the name and any text that gives the answer away, show the piece at the size people really see it (`scripts/small_size_sheet.py --type <type>`), and ask the critic one question per piece, in one guess:
@@ -32,6 +34,8 @@ Score each piece 1–5 (1 = cannot tell). Send only at an average of 4 or more, 
 Why: on 2026-12-05 the Quanton sub-project logos went through 3 rounds. The abstract round (Bauhaus shapes, overlapping circles) scored 7/10 above, yet the owner asked for marks that "สื่อกว่านี้" (say more). The next round showed each job's own object (a plug into a data stack, candles in a flask, a shield with a check over a candle, a trade journal) and averaged 4.0 on this test; the owner called it perfect. A high score above with a low guess-the-job score means a pretty mark the owner will send back. The opposite also happens: on 2026-12-15 a stack of gold bars scored 4/5 here for the Aurio icon and the owner turned it down as ugly, because a drawn object looks like clip-art. Reach the score through a reduced form (`meaning-first.md` section 0), never through an illustrated object.
 
 **A symbol with no letters (`logo.md` route 2).** Report the guess score; under the send rule it does not hold the symbol back, since "A logo is rarely a description of a business" (Paul Rand, 1991) and its meaning comes with use. Ask the critic a second question instead: told the meaning in one line, does the shape click at once (yes or no)? A no means the shape carries no hook for the idea; redraw it. On Aurio round 10 (2026-12-16) all 3 symbols scored 1–3 here, as the owner's profile asked for abstract marks.
+
+**Describe-it checks (every mark).** Ask the critic to describe the mark in five words ("describe the mark in five words. If you need ten, it has two ideas.", allexp1/logo-craft-AI-skill `critique.md`), to say what stayed after a two-second look, and which candidate will look dated in five years ("which of these will look like 2026 in 2031?", same repo `trends-2026.md`). Ten words means the idea lives in the explanation, not the shape.
 
 ## Hold it next to professional work (every type)
 
@@ -56,6 +60,8 @@ Sources (viewed 2026-12-05): Awwwards scores against its jury bar (awwwards.com/
 On 2026-11-19 three fresh critics scored the same logo direction through two fix rounds: 6 → 7 → 5 on this score and 8 → 7 → 5 on the eye gate. Part of the drop was the critic, not the work: the last one called a top-left light with shadows falling bottom-right "light from several directions", which is one direction. It happened again on 2026-12-05 (7 → 5 for one fix that made only the overlap colour darker). So:
 - **Keep one critic for the fix rounds of one piece.** Continue the critic that gave the first score (`SendMessage` to the same agent) instead of calling a new one each round, and send it the old and new PNG side by side: it scores both and says which is better on each criterion. A change in score then comes from the work, not from a different critic (design-references item 5 found the same: a new critic each round gave opposite advice). A single new score alone does not show progress.
 - **One fresh critic before sending.** When the kept critic passes the piece, one critic that has not seen it scores the final PNG once, because the kept critic grows used to the piece. If the two differ by 2 or more on a criterion, show both scores to the owner rather than pick one.
+- **A fresh critic sees the PNG only:** no earlier scores, no maker's notes, no other critic's report ("separate sub-agents that never see each other's output", pbakaus/impeccable `critique.md`). Give each defect an ID (D1, D2 …); the kept critic marks every ID fixed, partly fixed, still open or unchecked in the next round and never rewrites the first scores.
+- For every criterion below the top, the critic names the one fix that would earn the next point ("For every heuristic below 4, name the findings whose fixes earn its next point", same file).
 - Ask the critic to name the pixel area behind every 0 or 1. A claim you can disprove on the image (like the light direction above) is dropped, and noted in `scripts/evals/beauty/RESULTS.md`.
 
 ## Checking the checker with the owner
