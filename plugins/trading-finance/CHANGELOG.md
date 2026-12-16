@@ -1,5 +1,9 @@
 # Changelog — trading-finance
 
+## 0.35.1 — 2026-12-16
+
+- playbook-template ขั้น 1: งานกลางขึ้นไปเติม PRE-PROMPT จากคำสั่งก่อน (คัดลอกจาก superuser 4.24.0)
+
 ## 0.35.0 — 2026-12-10
 
 - playbook ใหม่ `fund-bond-pick` เลือกกองทุนและพันธบัตรสำหรับเงินก้อน · `market-watch` ตั้ง watchlist พร้อมแจ้งเตือน

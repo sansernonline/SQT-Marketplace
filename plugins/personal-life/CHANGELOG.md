@@ -1,5 +1,9 @@
 # Changelog — personal-life
 
+## 0.37.2 — 2026-12-16
+
+- playbook-template ขั้น 1: งานกลางขึ้นไปเติม PRE-PROMPT จากคำสั่งก่อน (คัดลอกจาก superuser 4.24.0)
+
 ## 0.37.1 — 2026-12-11
 
 - เปลี่ยนชื่อไฟล์ทดสอบ `แบบรายงานการประชุม.md` ของ eval `meeting-summary-existing` เป็น `meeting-report-form.md` เพราะ claude.ai ไม่รับ `personal-life.zip` ("zip file contains path with invalid characters") · `build-targets.mjs` หยุดสร้าง zip เมื่อเจอชื่อแบบนี้อีก

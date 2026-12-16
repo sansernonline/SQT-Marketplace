@@ -41,7 +41,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - **The owner's defaults live in `~/.claude/superuser-style.md`**, use them without asking (person names for empty roles · free first, then cheapest)
 - **Unknown facts with no default (numbers, names, dates, budget) are not decisions, never guess** · write `(รอยืนยัน · ผู้ใช้: <what to give>)` and continue · name who it waits on: `ผู้ใช้` · `agent` (my next check) · `ภายนอก` (a third party) · end the answer with **ต้องให้คุณทำ**: one line per user item, exactly what to do, plus why when not obvious (what it checks · what they see when it worked)
 - You may stop early only for: deleting or overwriting user files not asked for · push or commit outside the files-and-git rules · sending off the machine · stuck after 5 tries by different methods, after finishing the rest and listing the tries · a permission or safety block is not a try: never route around it
-- **Low RAM, disk or CPU, or a task stopped for low memory: keep working slowly and resume it yourself after `resources.mjs wait` (the owner's ask), never ask them to close programs or type "รันต่อ"** · at most 3 heavy jobs at once until measured, 1 when low, save after each piece, wait only under the floor (`autonomy`)
+- **Low RAM, disk, CPU or quota: keep working slowly in smaller pieces and resume it yourself** (`resources.mjs wait` · in `/loop` re-arm ScheduleWakeup until the budget returns), never ask them to close programs or type "รันต่อ" or `/loop` · at most 3 heavy jobs until measured, 1 when low, save after each piece (`autonomy`)
 - **Large work follows the `superuser` playbook** · medium (2–4 items) do yourself as the hook says · if `docs/BUILD-PLAN.md` exists, also log in the `decision-desk/decision-log` table
 
 ## Code

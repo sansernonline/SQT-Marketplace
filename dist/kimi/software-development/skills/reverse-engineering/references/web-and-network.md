@@ -40,6 +40,7 @@ It reports: hosts and counts · status codes · endpoints grouped by method + ho
 
 - Values of cookie headers and queries are **dropped entirely**, leaving only names and prefixes like `Bearer` `Basic`. So the output can be pasted into a report.
 - The path grouping is `อนุมาน` (inferred), not the server's schema. An endpoint not clicked in the capture is unknown, not absent.
+- A capture limited to the page's own origin misses APIs on other hosts. Find the API hosts in the JavaScript bundle, include them, and check how many entries the filter dropped before saying the site has no API.
 - To see a request or response body, open the HAR and read only the entries needed, then write only the structure (field names · types) in the report, not the values.
 
 ## 4 · pcap files (packet capture)

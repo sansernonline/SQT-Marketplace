@@ -15,3 +15,9 @@ Open from SKILL.md section 5 when you must tell the user which tool to install.
 | Binwalk · Unblob | find and extract sections in firmware | github.com/ReFirmLabs/binwalk · unblob.org | Linux or WSL |
 | Playwright Core | drive a browser through agreed steps (must ask) | playwright.dev, installed in the project | Chrome or Edge |
 | 7-Zip | extract installers and archives | 7-zip.org | — |
+| capa · FLOSS | what a native file can do · hidden strings, before Ghidra | github.com/mandiant/capa/releases · github.com/mandiant/flare-floss/releases | — |
+| Detect It Easy (`diec`) | name the packer, protector or compiler | github.com/horsicq/Detect-It-Easy/releases | — |
+| YARA-X (`yr`) | match YARA rules the user supplies or writes | github.com/VirusTotal/yara-x/releases | — |
+| ghidriff · BinDiff · Diaphora | compare two builds of one binary | github.com/clearbluejar/ghidriff (GPL-3.0) · github.com/google/bindiff (Apache-2.0) · github.com/joxeankoret/diaphora (AGPL-3.0) | Ghidra or IDA |
+| Cpp2IL · blutter · hermes-dec | Unity il2cpp · Flutter `libapp.so` · React Native Hermes bytecode | github.com/SamboyCoding/Cpp2IL · github.com/worawit/blutter · github.com/P1sec/hermes-dec (AGPL-3.0: run as an outside tool, never copy its code into ours) | — |
+| Vineflower · CFR | Java `.jar` → source | github.com/Vineflower/vineflower · github.com/leibnitz27/cfr | Java |

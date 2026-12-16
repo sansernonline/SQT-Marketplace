@@ -69,7 +69,31 @@ Use when steps 1–4 cannot answer the question. The user must install Ghidra an
 | What you see | It means | What to do next |
 |---|---|---|
 | Sections named `UPX0` `UPX1` · a section with raw size 0 but large virtual size | Packed | Record the identity of the original file and the unpacked file separately · unpacking the stub does not mean you have the real program · ask the user before unpacking |
-| `.gopclntab` (script says `Go binary`) · string `go1.` | Go | Function names remain in pclntab · recent Ghidra versions can read them |
+| `.gopclntab` (script says `Go binary`) · string `go1.` | Go | Function names remain in pclntab · recent Ghidra versions can read them · if Go is installed, `go version -m <file>` prints the Go version and module list embedded in the file without running it · GoReSym is archived (read-only) |
 | String `/rustc/` · `.cargo/registry` | Rust | Crate names come from paths in strings · no `.dep-v0` section does not mean no dependencies |
 | File with no header (firmware) | Raw binary | Need the architecture and entry point first; ask the user or read the device documentation · for an image with several parts see [firmware](firmware.md) |
 | `.wasm` | WebAssembly | WABT (`wasm2wat`) installed by the user · WAT is not the original source |
+
+## 5 · Compare two builds
+
+1. Run `python -I scripts/pe_elf_info.py --json` on both builds into files and diff sections, imports and exports. This is the cheap first pass.
+2. For changes inside functions, the user installs one of: ghidriff (GPL-3.0, command line on top of Ghidra), BinDiff (Apache-2.0; newest release v8 from 2023-09-25) or Diaphora (AGPL-3.0, plugin for IDA or Ghidra).
+3. A changed function is a suspect, not yet the cause. Label it `จากแหล่ง` for "it changed" and `อนุมาน` for "this is the fix", and point to both builds' SHA-256.
+
+## 6 · Hardening check
+
+Report each item as มี · ไม่มี · `ยังไม่ได้ตรวจ`. `pe_elf_info.py` does not print these yet, so read the bit values from the official spec, not from memory:
+
+| Item | PE (Windows) | ELF (Linux) |
+|---|---|---|
+| Non-executable stack and data (NX · DEP) | `NX_COMPAT` in DllCharacteristics | `PT_GNU_STACK` without the execute flag |
+| Address randomisation (ASLR · PIE) | `DYNAMIC_BASE` (and `HIGH_ENTROPY_VA` on 64-bit) | file type `ET_DYN` for an executable |
+| Control-flow protection | `GUARD_CF` (CFG) | — |
+| Read-only relocations (RELRO) | — | `PT_GNU_RELRO`, and `BIND_NOW` in `DT_FLAGS` for full RELRO |
+| Stack canary | — | an import of `__stack_chk_fail` |
+
+Spec pages: Microsoft PE format (learn.microsoft.com/windows/win32/debug/pe-format) · the ELF gABI and your platform's ABI supplement.
+
+## 7 · iOS apps from the App Store
+
+An `.ipa` downloaded from the App Store is encrypted (FairPlay). Decrypting it counts as bypassing DRM under SKILL.md section 2, so never do it. Work only from a build the app's owner supplies unencrypted, and say so in the authorization record.

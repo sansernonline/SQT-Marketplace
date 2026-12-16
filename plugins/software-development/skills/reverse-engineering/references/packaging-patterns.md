@@ -36,6 +36,25 @@ Once you know how an app is packed, you can go straight to the layer you can rea
 - MSI: **try `7z x file.msi` or `lessmsi x file.msi <out>\` first.** These only read the file and never call Windows Installer. `msiexec /a file.msi /qb TARGETDIR=<out>` (administrative install) is **ask first**, because it runs Windows Installer on the user's machine (say what you will run and on which file). For a file of unknown origin, run it only in `infra-and-deploy`.
 - An MSI transform, or a stub that downloads the real payload later, may have no payload at all. Learn this at the start so you do not waste effort.
 
+## Unknown data formats
+
+For a file triage cannot name, such as an old program's own data file:
+
+1. `python -I scripts/blob_profile.py <file>` prints the first bytes, entropy runs and strings with their offsets (`--json` to compare samples).
+2. Look the first bytes up in the published spec of each candidate format, not from memory.
+3. Profile 2-3 samples and compare them before naming any field: a field is `จากแหล่ง` only when it holds on every sample, otherwise `อนุมาน`.
+4. Never present a guessed layout as parsed. Write the field map as a table of offset · length · meaning · label, and keep open fields as unknowns. ImHex or Kaitai Struct can hold the schema once it is stable.
+
+## Python (PyInstaller)
+
+- A PE or ELF whose strings mention Python and PyInstaller. pyinstxtractor (GPL-3.0) extracts the archive into `.pyc` files; pycdc or decompyle3 turns them into source for the Python versions their READMEs list.
+- These tools read the file and do not run the target. Record the Python version the archive names, because it decides how much comes back.
+
+## Java JAR
+
+- A ZIP with `META-INF/MANIFEST.MF` (its `Main-Class` is the entry point). Decompile with Vineflower or CFR into `_to_delete/re/<ชื่อ>/`.
+- To check a deployed JAR against the repo, run `compare_members.py` on the decompiled tree and the source, as for .NET.
+
 ## Organisation report files and ETL (Extract-Transform-Load) files
 
 These are often the only place where the calculation formulas live. You do not need a decompiler at all.
