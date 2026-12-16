@@ -9,7 +9,7 @@ A layered direction builds the piece from flat sheets stacked back to front, so 
 | Poster · key visual · event cover | 4–7 | A whole scene: far sheets behind, the hero on a near or middle sheet, the title on its own top sheet |
 | Banner · social post · thumbnail · slide title | 3–5 | Background scene in sheets, the product or face on a front sheet that breaks the frame |
 | Word/PDF cover | 3–4 | Sheets along one edge or the bottom third, leaving a calm area for the title |
-| Logo · app icon | 2–3 plates | The mark cut from stacked plates; every plate must still read at 16–32 px. App icon files for Apple and Android carry no baked shadow (see the app icon section) |
+| Logo · app icon | 2–3 plates or folded bands | The mark cut from stacked plates, or one shape folded into bands (section below); every plate must still read at 16–32 px. App icon files for Apple and Android carry no baked shadow (see the app icon section) |
 | Menu · price tag | 2–3 | Only the header band; the price list stays flat so it reads fast |
 | LINE rich menu · sticker (`line-design`) | 2–3 inside each tile or sticker | Each tile stays one tap target with its label on top; a sticker keeps its outline readable on both chat backgrounds |
 | Campaign set in many sizes (`campaign-set`) | Same plan in every size | Keep the same far, middle and near sheets; drop far sheets first in the smallest size |
@@ -30,6 +30,16 @@ The layer counts are starting values from the paper-cut skill's test run and the
 
 Draw the sheets with the `paper-cut-geometric` skill (`scripts/svg_art.py papercut`) for a scene or background, then lay the title and logo over it in HTML or SVG. Its `references/paper-cut.md` holds the curve, ramp and shadow technique; this file decides where layers belong in each type.
 
+## Folded layers inside one shape
+
+One outline (a shield, a tile, a letter) is cut into 2–3 bands that look like one sheet folding over itself, so the mark gains depth without leaving its outline. The owner liked this on 2026-12-16 from a blue shield icon in the Microsoft style (`Desktop/issue/2026-12-14_13-38-24.png`). Microsoft's 2025 icons work the same way: "smooth folds and curves" replaced sharp edges, and fewer parts read better small (Word's icon went from four bars to "just three, improving legibility at small sizes").
+
+1. **The outline reads alone.** Fill the outline flat in one colour first and check it at 16 px; the folds come after and never change the outer edge.
+2. **Cut 2–3 bands with smooth S-curves** running from the light corner to the far corner. More than 3 bands turns to mush at icon size.
+3. **One hue, light to deep.** The band nearest the light (top-left by default) is the lightest, the far band the deepest. Each band also gets its own gentle gradient along the light direction, a small step in lightness, so it reads as a curved surface rather than a flat sheet. A brand colour the owner chose stays exact on one band; the others mix white or black into it.
+4. **Shadow only on the fold.** Where a front band lies over the band behind, darken the band behind along that curve with a soft shadow clipped inside the outline (in SVG: a blurred copy of the front band's edge, low opacity, inside a `clipPath` of the band behind). No drop shadow outside the outline, no bevel, no glossy white spot: those are what make a gradient icon look plastic.
+5. **Check small.** At 16 and 32 px the outline still reads; if neighbouring bands merge, widen the lightness step or drop to 2 bands. Platform files follow the app icon rules below (layers handed over separately, no baked shadow); flat files such as a favicon keep the folds drawn in.
+
 ## App icons are already built from layers
 
 - **Apple (iOS · iPadOS · macOS · watchOS):** the icon is a background layer plus one or more foreground layers in Icon Composer, and the system draws the highlights, shadows and translucency between them. Hand over the layers separately, with clean edges and no shadows or bevels baked in; vary opacity on foreground layers for depth.
@@ -48,4 +58,6 @@ Draw the sheets with the `paper-cut-geometric` skill (`scripts/svg_art.py paperc
 - Apple HIG · App icons — https://developer.apple.com/design/human-interface-guidelines/app-icons (background and foreground layers; the system adds highlights and shadows, so no drop shadows between layers or bevels; clearly defined edges; vary foreground opacity for depth)
 - Android Developers · Adaptive icons — https://developer.android.com/develop/ui/views/launch/icon_design_adaptive (2 layers, 108 and 66 dp, no mask or shadow in the file; also in `icon-design` `references/specs.md`)
 - Material Design 1 · Elevation and shadows — https://m1.material.io/material-design/elevation-shadows.html (softer, larger shadows show a higher elevation; without a shadow the elevation is unclear)
+- Microsoft Design · Fluid forms, vibrant colors (Jon Friedman, 2025-10-01, opened 2026-12-16) — https://microsoft.design/articles/fluid-forms-vibrant-colors/ ("smooth folds and curves"; Word's bars cut from four to "just three, improving legibility at small sizes"; richer gradients)
+- Microsoft Design · Redesigning the Office app icons (Jon Friedman, 2018-11-29, opened 2026-12-16) — https://microsoft.design/articles/redesigning-the-office-app-icons-to-embrace-a-new-world-of-work/ ("Separating these into two panels also adds depth")
 - Ctrl+Paint · Are you remembering FMB — https://www.ctrlpaint.com/blog/are-you-remembering-fmb (foreground, middle ground, background; distant objects are lower contrast and less saturated)

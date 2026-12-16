@@ -2303,6 +2303,7 @@ Measure before and after on the same input whenever you change code for speed or
 - Node: `process.memoryUsage().rss` before and after, `node --cpu-prof` for a CPU profile.
 - Browser: the Performance and Memory panels in developer tools.
 - Windows, any process: `Get-Process <name> | Select-Object WorkingSet64, CPU` in PowerShell.
+- A container about to be deployed: `node <infra-and-deploy>/scripts/footprint.mjs <container>` idle and under the smoke load, then size the limits from its peak (`infra-and-deploy` step 4).
 
 A rule of thumb for a check that needs no tool: run the job on an input 10 times larger. If memory grows about 10 times too, the code holds the whole input; streaming code stays flat, or grows only as much as the result itself grows (for example, more distinct customers).
 
