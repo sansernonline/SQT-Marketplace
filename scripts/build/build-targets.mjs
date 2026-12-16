@@ -22,7 +22,7 @@
  *   dist/gemini-cli/<plugin>/            Gemini CLI extension → gemini-extension.json · skills · agents · commands/*.toml
  *   dist/kimi/<plugin>/                  Kimi Code CLI plugin → kimi.plugin.json · skills (คำสั่ง = skill เรียกเอง) · agents · KIMI.md
  *   dist/hermes/<plugin>/                Hermes Agent → skills (คำสั่ง และบทบาทเป็น skill role-<ชื่อ>) · HERMES.md
- *   dist/chat-web/<plugin>/<บทบาท>/     ChatGPT Custom GPT / Gemini Gem → instructions.md + knowledge/
+ *   dist/chat-web/<plugin>/<บทบาท>/     ChatGPT Custom GPT / Gemini บนเว็บ → instructions.md + knowledge/ (รวมไม่เกิน 10 ไฟล์)
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync, cpSync, statSync, mkdtempSync } from "node:fs";
 import { join, dirname, resolve, posix } from "node:path";
@@ -76,7 +76,9 @@ if (process.argv.includes("--self-test")) {
 
 // ขีดจำกัดของหน้าเว็บ (ตรวจเมื่อ 2026-10-01)
 const GPT_INSTRUCTIONS_MAX = 8000; // ตัวอักษร
-const KNOWLEDGE_FILES_MAX = 10;    // Gem รับ 10 ไฟล์ · Custom GPT รับ 20 → ใช้ค่าที่น้อยกว่า
+// instructions.md + 9 = 10 ไฟล์ต่อโฟลเดอร์ เพราะ Gemini บนเว็บนับทุกไฟล์ในโฟลเดอร์ที่อัปโหลดรวมกับเพดาน 10 ไฟล์ต่อข้อความ
+// (support.google.com/gemini/answer/14903178 อ่าน 2026-12-16) · Custom GPT รับ 20
+const KNOWLEDGE_FILES_MAX = 9;
 
 // ไฟล์ที่ไม่ใส่ในชุดสำหรับหน้าเว็บ (ใหญ่เกินและหน้าเว็บรันสคริปต์แตกไฟล์ไม่ได้)
 const WEB_SKIP = [/\.zip$/i];
@@ -349,7 +351,7 @@ function buildHermes(p) {
     "ไม่มี subagent แบบไฟล์ · เรียกบทบาทด้วย `/role-ชื่อบทบาท` · คำสั่งสำเร็จรูปเรียกด้วย `/ชื่อคำสั่ง`"));
 }
 
-// ── ChatGPT Custom GPT / Gemini Gem ───────────────────────────────────
+// ── ChatGPT Custom GPT / Gemini บนเว็บ ────────────────────────────────
 
 function skillAsText(s) {
   let text = `# skill: ${s.name}\n\n${s.fields.description}\n\n${s.body}`;
@@ -398,17 +400,28 @@ function buildChatWeb(p) {
 }
 
 function chatWebReadme(tooLong) {
-  write(join(DIST, "chat-web", "README.md"), `# ChatGPT Custom GPT / Gemini Gem
+  write(join(DIST, "chat-web", "README.md"), `# ChatGPT Custom GPT · Gemini บนเว็บ
 
 > สร้างอัตโนมัติโดย scripts/build/build-targets.mjs · ห้ามแก้ไฟล์ในโฟลเดอร์นี้โดยตรง
 
-1 โฟลเดอร์ = 1 GPT หรือ Gem (\`<plugin>/<บทบาท>/\`)
+1 โฟลเดอร์ \`<plugin>/<บทบาท>/\` = 1 บทบาท มี \`instructions.md\` กับ \`knowledge/\` รวมไม่เกิน ${KNOWLEDGE_FILES_MAX + 1} ไฟล์
+
+## Gemini บนเว็บ (gemini.google.com)
+
+Google กำลังเลิก Gem และเปลี่ยนเป็น skill (บัญชีส่วนตัวเริ่มพฤศจิกายน 2026 · Gem เดิมจะถูกย้ายเป็น skill ให้เอง) จึงใช้ได้ 2 แบบ (ยังไม่ได้ลองกับบัญชีจริง)
+
+- **อัปทั้งโฟลเดอร์ ใช้ในแชตเดียว:** ในช่องแชต กด Add files → More Uploads → Import Code → Upload folder แล้วเลือกโฟลเดอร์บทบาท เช่น \`software-development/developer/\` จากนั้นพิมพ์ว่า "ทำตาม instructions.md ตลอดแชตนี้" · ทุกโฟลเดอร์มีไม่เกิน 10 ไฟล์ เพราะ Gemini นับไฟล์ในโฟลเดอร์รวมกับเพดาน 10 ไฟล์ต่อข้อความ
+- **ใช้ซ้ำทุกแชต (skill):** สร้าง skill ใหม่ ใช้เนื้อหา \`instructions.md\` เป็นคำสั่งของ skill แล้วเพิ่มทุกไฟล์ใน \`knowledge/\` (ในหน้าต่างเลือกไฟล์กด Ctrl+A) · ไฟล์รวมไม่เกิน 100 MB ต่อ skill · เพิ่มไฟล์จาก Google Drive ก็ได้ และไฟล์จาก Drive อัปเดตให้ skill เอง
+
+แหล่ง (อ่าน 2026-12-16): [อัปโหลดไฟล์และโฟลเดอร์](https://support.google.com/gemini/answer/14903178) · [skill แทน Gem](https://blog.google/products-and-platforms/products/gemini/automate-tasks-with-skills/) · [เพิ่มไฟล์จาก Drive เข้า skill](https://workspaceupdates.googleblog.com/2026/11/share-skills-add-files-from-Drive-Notebook-Photos-to-skills-Gemini-app.html)
+
+## ChatGPT Custom GPT
 
 1. คัดลอก \`instructions.md\` ไปวางในช่อง Instructions
 2. อัปโหลดทุกไฟล์ใน \`knowledge/\` เป็นไฟล์ความรู้ (Knowledge)
 
 ขีดจำกัดที่ใช้ตอนสร้าง: Instructions ไม่เกิน ${GPT_INSTRUCTIONS_MAX} ตัวอักษร (Custom GPT) ·
-ไฟล์ความรู้ไม่เกิน ${KNOWLEDGE_FILES_MAX} ไฟล์ (Gem)
+ไฟล์ความรู้ไม่เกิน ${KNOWLEDGE_FILES_MAX} ไฟล์
 
 บทบาทที่ยาวเกินช่อง Instructions → ย้ายเนื้อหาไปไว้ใน \`knowledge/00-role.md\`:
 ${tooLong.map((n) => `\`${n}\``).join(", ") || "ไม่มี"}
@@ -538,7 +551,7 @@ function distReadme(rows) {
 | Gemini CLI | \`gemini-cli/<plugin>/\` | \`gemini extensions install <โฟลเดอร์>\` |
 | Kimi Code CLI | \`kimi/<plugin>/\` | \`/plugins install <โฟลเดอร์>\` ในหน้าจอ Kimi |
 | Hermes Agent | \`hermes/<plugin>/\` | ใส่ \`<โฟลเดอร์>/skills\` ใน \`skills.external_dirs\` ของ \`~/.hermes/config.yaml\` แล้ว \`/reload-skills\` · คัด \`HERMES.md\` ไปรากโปรเจกต์ถ้าต้องการบริบท |
-| ChatGPT Custom GPT / Gemini Gem | \`chat-web/<plugin>/<บทบาท>/\` | ดู \`chat-web/README.md\` |
+| ChatGPT Custom GPT · Gemini บนเว็บ (skill หรืออัปทั้งโฟลเดอร์) | \`chat-web/<plugin>/<บทบาท>/\` | ดู \`chat-web/README.md\` |
 
 | plugin | รุ่น | skill | บทบาท | คำสั่ง | ขนาด zip |
 |---|---|---:|---:|---:|---:|
