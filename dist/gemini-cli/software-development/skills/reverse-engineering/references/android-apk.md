@@ -22,7 +22,7 @@ It reports: SHA-256 · `.dex` files · native libs by ABI · .NET assemblies · 
 | Java · Kotlin | `classes*.dex` | jadx: `jadx -d _to_delete/re/<name>/jadx <apk>` |
 | Xamarin · .NET for Android | `assemblies/*.dll` | `ilspycmd` (see [native-binaries](native-binaries.md#2--net)) |
 | Flutter | `lib/<abi>/libapp.so` (compiled Dart) | blutter (MIT, the user installs it) recovers method names and pseudo-code for the Dart versions it supports · otherwise only strings and symbols with `pe_elf_info.py` |
-| React Native | `assets/index.android.bundle` | JavaScript or Hermes bytecode · for JS use [javascript-electron](javascript-electron.md) · for Hermes, hermes-dec (AGPL-3.0) as an outside tool only |
+| React Native | `assets/index.android.bundle` | JavaScript or Hermes bytecode · for JS use [javascript-electron](javascript-electron.md) · for Hermes, `python -I scripts/triage.py assets/index.android.bundle` says `Hermes bytecode` and the bytecode version when the file starts with the Hermes magic; then hermes-dec (AGPL-3.0) as an outside tool only, matched to that version |
 | Unity (il2cpp) | `lib/<abi>/libil2cpp.so` with `assets/bin/Data/Managed/Metadata/global-metadata.dat` | Cpp2IL (MIT) recovers the class and method layout · Il2CppDumper has not been updated since 2024-08 · game assets are copyrighted: only the user's own game |
 | Cordova · Capacitor | `assets/www/` or `assets/public/` | plain web files |
 | other native libs | `lib/<abi>/*.so` | `pe_elf_info.py`, then Ghidra |

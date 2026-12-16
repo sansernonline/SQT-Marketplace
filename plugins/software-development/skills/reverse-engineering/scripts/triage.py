@@ -25,6 +25,20 @@ PKZIP = b"PK\x03\x04"
 
 OLE_MAGIC = b"\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1"
 
+# Hermes bytecode (React Native): the file starts with the uint64 MAGIC 0x1F1903C103BC1FC6, then a uint32 version.
+# Source: https://github.com/facebook/hermes/blob/main/include/hermes/BCGen/HBC/BytecodeFileFormat.h
+# (opened 2026-12-16: MAGIC and struct BytecodeFileHeader). Little-endian byte order is the usual host order,
+# not stated in that header, and was not checked on a real .hbc file (ยังไม่ได้ตรวจ).
+HERMES_MAGIC = struct.pack("<Q", 0x1F1903C103BC1FC6)
+
+# PyInstaller archive cookie, near the end of the file: 8-byte magic, then big-endian uint32 pkg_length,
+# toc_offset, toc_length, python_version and a 64-byte Python library name (88 bytes in all).
+# Source: https://github.com/pyinstaller/pyinstaller/blob/develop/PyInstaller/archive/readers.py
+# (opened 2026-12-16: _COOKIE_MAGIC_PATTERN, _COOKIE_FORMAT '!8sIIII64s'). Only the values were read.
+PYI_MAGIC = b"MEI\x0c\x0b\x0a\x0b\x0e"
+PYI_COOKIE = struct.Struct("!8sIIII64s")
+PYI_SEARCH_TAIL = 64 * 1024  # the cookie sits at the end; an appended signature can push it back a little
+
 # (marker found in first 4 KB, label) — checked in order
 XML_KINDS = (
     (b"DTS:Executable", "SSIS package (.dtsx XML) — open as XML, search SqlCommand and ConnectionManager"),
@@ -96,6 +110,17 @@ def utf16le_strings(data, min_len=6):
     return [m.group()[::2].decode("ascii", "replace") for m in rx.finditer(data)]
 
 
+def pyinstaller_cookie(data):
+    """Return the PyInstaller cookie fields found in the tail of data, or None."""
+    tail = data[-PYI_SEARCH_TAIL:]
+    at = tail.rfind(PYI_MAGIC)
+    if at < 0 or at + PYI_COOKIE.size > len(tail):
+        return None
+    _, pkg_len, toc_off, toc_len, pyver, lib = PYI_COOKIE.unpack_from(tail, at)
+    return {"pkg_length": pkg_len, "toc_offset": toc_off, "toc_length": toc_len, "python_version": pyver,
+            "python_lib": lib.rstrip(b"\0").decode("latin-1")}
+
+
 def identify(data):
     info = {"format": "unknown", "detail": ""}
     if data[:2] == MZ:
@@ -142,6 +167,10 @@ def identify(data):
             info["detail"] = f"{n} architectures"
         elif data[:4] == PKZIP:
             info["format"], info["detail"] = zip_kind(data)
+        elif data[:8] == HERMES_MAGIC:
+            info["format"] = "Hermes bytecode (React Native)"
+            info["detail"] = (f"bytecode version {struct.unpack_from('<I', data, 8)[0]}" if len(data) >= 12 else "") + \
+                "; the bytecode is not JavaScript text — find a Hermes disassembler that matches this version"
         elif data[:8] == OLE_MAGIC:
             info["format"] = "OLE compound file"
             info["detail"] = ("Crystal Reports .rpt, legacy Office .doc/.xls or .msi — "
@@ -194,6 +223,12 @@ def identify(data):
         elif b"NullsoftInstall" in data[:2 * 1024 * 1024]:
             info["format"] = "PE (NSIS installer)"
             info["detail"] = (info.get("detail") or "") + "; extract with: 7z x <file>"
+    if info["format"].startswith(("PE", "ELF", "Mach-O")):
+        cookie = pyinstaller_cookie(data)
+        if cookie:
+            info["detail"] = (info.get("detail") or "") + (
+                f"; PyInstaller archive (python_version={cookie['python_version']}, lib={cookie['python_lib']}, "
+                f"pkg_length={cookie['pkg_length']}) — see references/packaging-patterns.md")
     if info["format"] == "unknown" and data[:6] == b"7z\xBC\xAF\x27\x1C":
         info["format"] = "7-Zip archive"
         info["detail"] = "extract with: 7z x <file>"
@@ -229,6 +264,14 @@ def self_test():
     with zipfile.ZipFile(buf, "w") as z:
         z.writestr("AndroidManifest.xml", "<manifest/>")
     assert zip_kind(buf.getvalue())[0] == "APK (Android app)"
+
+    hbc = HERMES_MAGIC + struct.pack("<I", 96) + bytes(40)
+    got = identify(hbc)
+    assert got["format"] == "Hermes bytecode (React Native)" and "version 96" in got["detail"], got
+    cookie = PYI_COOKIE.pack(PYI_MAGIC, 5000, 4000, 900, 311, b"python311.dll")
+    got = identify(bytes(elf) + bytes(100) + cookie)
+    assert "python_version=311" in got["detail"] and "python311.dll" in got["detail"], got
+    assert pyinstaller_cookie(bytes(elf)) is None and pyinstaller_cookie(PYI_MAGIC) is None
 
     assert redact("Server=x;Password=hunter2;") == "Server=x;Password=***;"
     assert "hunter2" not in redact('<add key="SMTPPass" value="hunter2"/>')

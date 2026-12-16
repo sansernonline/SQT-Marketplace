@@ -48,6 +48,7 @@ const OUT = join(ROOT, "_to_delete", "review-recall", LABEL);
 const TYPES = {
   "wrong-total": "ยอดรวมผิด", "no-source": "ตัวเลขไม่มีแหล่ง", placeholder: "ช่องเติมค้าง", "old-term": "คำเดิมค้างหลังเปลี่ยนชื่อ",
   "weak-test": "test ไม่คุมโค้ดที่แก้", "thai-connectives": "ซึ่ง/โดย เกินงบ", "broken-link": "ลิงก์เสีย", "era-mix": "พ.ศ. ปน ค.ศ.",
+  "ram-cpu": "ใช้ RAM/CPU เกินจำเป็น", "deploy-unmeasured": "ขนาด deploy ไม่มีตัวเลขวัด",
 };
 // reviewer อ่าน คำนวณ และรัน test ได้ · เขียนได้แค่รายงานของตัวเองและสำเนาทิ้งใต้ _to_delete/ (กติกาใน reviewer.md)
 // ปิดเว็บ: ข้อผิดทุกข้อตรวจได้จากไฟล์ในเคส · ค่าใช้จ่ายจึงคงที่กว่า
