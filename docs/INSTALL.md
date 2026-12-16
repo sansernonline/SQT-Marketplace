@@ -4,7 +4,7 @@
 |---|---|
 | Claude Code | หัวข้อ "วิธีที่ 1–3" ด้านล่าง |
 | claude.ai (Cowork / แชทเว็บ) | [claude.ai — อัปโหลด zip ของแต่ละ plugin](#claudeai--อัปโหลด-zip-ของแต่ละ-plugin) |
-| Codex CLI · Gemini CLI · ChatGPT · Gemini Gem | [ใช้ชุดนี้กับ LLM ตัวอื่น](#ใช้ชุดนี้กับ-llm-ตัวอื่น) |
+| Codex CLI · Gemini CLI · ChatGPT · Gemini บนเว็บ | [ใช้ชุดนี้กับ LLM ตัวอื่น](#ใช้ชุดนี้กับ-llm-ตัวอื่น) |
 
 สำหรับ Claude Code มี 3 วิธี เลือกตามสถานการณ์
 
@@ -328,7 +328,7 @@ node scripts/build/build-targets.mjs          # สร้าง dist/ ทั้�
 | Kimi Code CLI | `dist/kimi/<plugin>/` | skill · subagent · คำสั่งสำเร็จรูป (แปลงเป็น skill เรียกด้วย `/skill:ชื่อ`) | ส่วน `tools:` `model:` ของ agent |
 | Hermes Agent | `dist/hermes/<plugin>/` | skill · คำสั่งสำเร็จรูปและบทบาท (แปลงเป็น skill เรียกด้วย `/ชื่อ` และ `/role-ชื่อ`) | subagent แบบไฟล์ (Hermes ไม่มี) · ส่วน `tools:` `model:` ของ agent |
 | ChatGPT Custom GPT | `dist/chat-web/` | 1 บทบาทต่อ 1 GPT พร้อม skill ที่บทบาทนั้นใช้ | script ใน skill · slash command |
-| Gemini Gem | `dist/chat-web/` | เหมือน Custom GPT | เหมือน Custom GPT |
+| Gemini บนเว็บ (skill แทน Gem) | `dist/chat-web/` | เหมือน Custom GPT · อัปทั้งโฟลเดอร์บทบาทเข้าแชตได้ | เหมือน Custom GPT |
 
 > ข้อมูลรูปแบบไฟล์และขีดจำกัดตรวจจากเอกสารทางการเมื่อ 2026-10-01 · ยังไม่ได้ลองติดตั้งจริงกับทุกเครื่องมือ
 
@@ -397,15 +397,23 @@ skills:
 
 > รูปแบบตรวจจากเอกสารทางการ hermes-agent.nousresearch.com เมื่อ 2026-11-15 · ลองกับ Hermes v0.23.1 ในเครื่อง: ชุด e-commerce โหลดได้ 84 จาก 85 skill (ตัวที่ไม่ขึ้นคือ `superuser` ตอนวางในโปรเจกต์ ตามข้อบน) · ลองแบบ `external_dirs` กับ Hermes v0.23.1 จริงเมื่อ 2026-11-18: ชุด software-development โหลดได้ครบ 192 skill รวม `superuser` และ `role-*` 42 ตัว (`hermes skills list` · `hermes doctor` ไม่มี error) · ยังไม่ได้ลองเรียก skill ในหน้าแชต
 
-### ChatGPT Custom GPT และ Gemini Gem
+### ChatGPT Custom GPT และ Gemini บนเว็บ
 
-1 โฟลเดอร์ `dist/chat-web/<plugin>/<role>/` = 1 GPT หรือ 1 Gem
+1 โฟลเดอร์ `dist/chat-web/<plugin>/<role>/` = 1 บทบาท มี `instructions.md` กับ `knowledge/` รวมไม่เกิน 10 ไฟล์
 
-1. สร้าง GPT หรือ Gem ใหม่ ตั้งชื่อตามบทบาท
+**Gemini บนเว็บ** (Google กำลังเลิก Gem และเปลี่ยนเป็น skill ตั้งแต่พฤศจิกายน 2026 สำหรับบัญชีส่วนตัว · ยังไม่ได้ลองกับบัญชีจริง)
+
+- อัปทั้งโฟลเดอร์ใช้ในแชตเดียว: Add files → More Uploads → Import Code → Upload folder แล้วเลือกโฟลเดอร์บทบาท เช่น `dist/chat-web/software-development/developer/` จากนั้นพิมพ์ว่า "ทำตาม instructions.md ตลอดแชตนี้"
+- ใช้ซ้ำทุกแชต: สร้าง skill ใหม่ ใช้เนื้อหา `instructions.md` เป็นคำสั่ง แล้วเพิ่มทุกไฟล์ใน `knowledge/` (ไฟล์รวมไม่เกิน 100 MB ต่อ skill · ไฟล์จาก Google Drive อัปเดตให้ skill เอง)
+
+**ChatGPT Custom GPT**
+
+1. สร้าง GPT ใหม่ ตั้งชื่อตามบทบาท
 2. วาง `instructions.md` ในช่อง Instructions
 3. อัปโหลดทุกไฟล์ใน `knowledge/`
 
-ขีดจำกัดที่สคริปต์ใช้: Instructions ไม่เกิน 8,000 ตัวอักษร (Custom GPT) และไฟล์ความรู้ไม่เกิน 10 ไฟล์ (Gem รับ 10 · GPT รับ 20)
+ขีดจำกัดที่สคริปต์ใช้: Instructions ไม่เกิน 8,000 ตัวอักษร (Custom GPT) และไฟล์ความรู้ไม่เกิน 9 ไฟล์ แม้ GPT จะรับได้ 20 ไฟล์ก็ตาม
+ที่ตั้ง 9 ก็เพื่อให้ทั้งโฟลเดอร์มีไม่เกิน 10 ไฟล์ เพราะ Gemini นับไฟล์ในโฟลเดอร์ที่อัปโหลดรวมกับเพดาน 10 ไฟล์ต่อข้อความ ([Google](https://support.google.com/gemini/answer/14903178) อ่าน 2026-12-16)
 บทบาทที่ยาวเกินจะถูกย้ายไป `knowledge/00-role.md` และช่อง Instructions จะเหลือแค่คำสั่งให้ไปอ่านไฟล์นั้น
 
 ---

@@ -123,7 +123,7 @@ SuperUser ทำงานอย่างไร → [docs/plugins/superuser/](doc
 
 | ไฟล์ | เนื้อหา |
 |------|---------|
-| [docs/INSTALL.md](docs/INSTALL.md) | ติดตั้งบน Claude Code · อัปโหลดเข้า claude.ai · ใช้กับ Codex CLI / Gemini CLI / Kimi Code CLI / ChatGPT / Gemini Gem |
+| [docs/INSTALL.md](docs/INSTALL.md) | ติดตั้งบน Claude Code · อัปโหลดเข้า claude.ai · ใช้กับ Codex CLI / Gemini CLI / Kimi Code CLI / ChatGPT / Gemini บนเว็บ |
 | [docs/USAGE.md](docs/USAGE.md) | วิธีใช้ · SuperUser · workflow จริง · cheatsheet คำสั่งที่ใช้บ่อย |
 | [docs/CLI.md](docs/CLI.md) | ใช้ Claude Code CLI ประจำวัน · อัปเดต plugin · `/reload-plugins` กับเปิดใหม่ · งานเบื้องหลัง · ปุ่มลัด |
 | [docs/PLUGINS.md](docs/PLUGINS.md) | สรุป plugin ทั้งหมด · ย้ายจากรุ่นเก่า · roadmap |

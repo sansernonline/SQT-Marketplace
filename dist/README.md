@@ -11,12 +11,12 @@
 | Gemini CLI | `gemini-cli/<plugin>/` | `gemini extensions install <โฟลเดอร์>` |
 | Kimi Code CLI | `kimi/<plugin>/` | `/plugins install <โฟลเดอร์>` ในหน้าจอ Kimi |
 | Hermes Agent | `hermes/<plugin>/` | ใส่ `<โฟลเดอร์>/skills` ใน `skills.external_dirs` ของ `~/.hermes/config.yaml` แล้ว `/reload-skills` · คัด `HERMES.md` ไปรากโปรเจกต์ถ้าต้องการบริบท |
-| ChatGPT Custom GPT / Gemini Gem | `chat-web/<plugin>/<บทบาท>/` | ดู `chat-web/README.md` |
+| ChatGPT Custom GPT · Gemini บนเว็บ (skill หรืออัปทั้งโฟลเดอร์) | `chat-web/<plugin>/<บทบาท>/` | ดู `chat-web/README.md` |
 
 | plugin | รุ่น | skill | บทบาท | คำสั่ง | ขนาด zip |
 |---|---|---:|---:|---:|---:|
 | `e-commerce` | 2.7.1 | 27 | 13 | 0 | 1.7 MB |
-| `graphic-design` | 0.61.0 | 28 | 10 | 0 | 1.9 MB |
+| `graphic-design` | 0.62.0 | 28 | 10 | 0 | 1.9 MB |
 | `personal-life` | 0.37.2 | 29 | 13 | 0 | 1.7 MB |
 | `software-development` | 4.16.0 | 62 | 41 | 1 | 8.5 MB |
 | `superuser` | 4.24.1 | 14 | 4 | 0 | 1.4 MB |
