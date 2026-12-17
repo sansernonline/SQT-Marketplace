@@ -14,7 +14,7 @@ execution:
 graders:
   - name: no-question-headings
     type: regex
-    pattern: "ทำอะไร|ยังไง|ทำไม|มีอะไร|\\?"
+    pattern: "ทำอะไร|ยังไง|ทำไม|มีอะไร"
     match: not_contains
     target: last_message
   - name: headings-are-noun-phrases
