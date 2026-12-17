@@ -5,6 +5,7 @@ Read when writing a slide title, figure title or diagram label, or when you want
 ## Slides and headings of every kind
 
 - A slide title = the conclusion of the page, not the topic name: "ยิ่ง Tier 1 เติมค่าเอง Gate ยิ่งมองไม่เห็นค่าผิด"
+- **A document section heading and a table column heading are noun phrases that name the content, not questions.** A question heading makes a formal document read like an FAQ or a sales page and forces the reader to open the section to learn what is in it. Convert the question to the thing it is about: "ระบบนี้ทำอะไร" → "ภาพรวมระบบ" · "ใช้ทำอะไร" → "หน้าที่" · "ติดตั้งยังไง" → "ขั้นตอนการติดตั้ง" · "ทำไมต้องมี X" → "เหตุผลของ X" · "ถามใคร" → "ผู้ให้คำตอบ" · "เครื่องจริงต้องทำอะไร" → "สิ่งที่ต้องทำบนเครื่องจริง". The exception is a document whose format is a list of questions, such as an FAQ or an interview, where the question itself is the content. A sentence inside the body that happens to contain "ทำอะไร" is not a heading and stays as it reads.
 
 **Write titles that read smoothly and are not ambiguous.** This applies to slide titles, figure titles, document headings and box titles in a diagram.
 
