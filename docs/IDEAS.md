@@ -432,3 +432,22 @@ enforce the ladder), `lazy ultra` (challenge whether the code should exist at
 all). Turn off with `stop lazy`.
 
 **Sources:** [ponytail SKILL.md](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md) · [ponytail repo](https://github.com/DietrichGebert/ponytail)
+
+## REA: สิ่งที่ skill reverse-engineering ยังขาด (สำรวจ 2026-12-17)
+
+เทียบกับ REA (github.com/morluto/rea) ที่ head `a5171213` · npm `rea-agents` รุ่น 7.2.0 (ดูเมื่อ 2026-12-17) · รายงานฉบับเต็ม 28 แถวอยู่ในโฟลเดอร์งาน `_to_delete/2026-12-17-rea-gaps/report.md` ซึ่งไม่ได้เข้า git · ข้างล่างเหลือเฉพาะข้อที่คุ้มทำ เรียงตามความคุ้ม
+
+| ลำดับ | อะไร | สถานะ | ทำไม |
+|---|---|---|---|
+| 1 | รายงาน hardening ของ PE และ ELF (`pe_elf_info.py --hardening`) | ทำแล้วในรอบนี้ | เดิมผู้ใช้ต้องอ่านค่าทีละบิตจากตารางเอง |
+| 2 | อ่าน fuse ของ Electron (`electron_fuses.py`) | ทำแล้วในรอบนี้ | รู้ได้ว่าใช้ `--inspect` ได้ไหม โดยไม่ต้องรันแอป |
+| 3 | ดูรายการไฟล์ใน PyInstaller และอ่านหัว `.pyc` (`pyinstaller_toc.py`) | ทำแล้วในรอบนี้ | เดิมต้องส่งผู้ใช้ไปใช้ `pyinstxtractor` ซึ่งเป็น GPL |
+| 4 | ดูรายการและแตกไฟล์ .NET แบบ single-file | ยังไม่ทำ | ไม่ต้องติดตั้ง `ilspycmd` แค่เพื่อแตกไฟล์ |
+| 5 | ELF: DT_NEEDED · rpath · รุ่นของ symbol | ยังไม่ทำ | เพิ่มต่อจาก `pe_elf_info.py` นิดเดียว |
+| 6 | ตัวตรวจสมุดหลักฐาน (ข้อสรุปที่ไม่มี E-id · คำว่า "ไม่พบ" ที่ไม่บอกว่าค้นตรงไหน) | ยังไม่ทำ | จับข้อสรุปที่ไม่มีหลักฐานได้ก่อนส่งรายงาน |
+| 7 | ดูรายการใบรับรอง Authenticode ของ PE (แค่ดู ไม่ verify) | ยังไม่ทำ | บอกได้ว่าไฟล์มาจากไหน · ต้องเขียนโค้ดอ่าน ASN.1 พอสมควร |
+| 8 | อ่าน `global-metadata.dat` ของ Unity | ยังไม่ทำ | เจอบ่อยในเกม · รูปแบบไฟล์เปลี่ยนบ่อย ตัวอ่านต้องไม่ยอมอ่านรุ่นที่ไม่รู้จัก |
+| 9 | หา JS ที่อยู่ในไฟล์รันของ Bun · Deno · Node SEA | ยังไม่ทำ | ยังไม่ได้อ่านโครงสร้างไฟล์จากแหล่งที่เชื่อถือได้ |
+| 10 | สคริปต์เดียวที่ดูรายการใน `.deb` · wheel · VSIX · OCI | ยังไม่ทำ | ทั้งหมดเป็น zip ar หรือ tar ซึ่ง stdlib อ่านได้อยู่แล้ว |
+
+ไม่เอามาโดยตั้งใจ: debugger ที่รันจริง · เครื่องมือ UI ของ Windows · ห้องฝึก (ทั้งหมดต้องรันเป้าหมาย) · REA 7.1.0 อ่านไฟล์ MetaTrader EX4/EX5 ได้ แต่ขัดกับกฎของเราใน `mql5-ex5.md` ที่ห้ามเปิด `.ex5` · ยังไม่ได้เปิดดูว่า REA อ่านอะไรจากไฟล์นี้ จึงต้องตัดสินแยกต่างหาก

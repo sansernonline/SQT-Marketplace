@@ -25,7 +25,7 @@ Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
 1. **Search the repo before asking.** Read the existing config, scripts and variable names first, then decide the rest (list under ตัดสินใจเอง).
 2. **Pass the money gate before anything paid.** State the plan and monthly price from the current pricing page, with the date you checked it. If the user has not set a limit, create nothing paid.
 3. **Show the plan before the change.** For Terraform, a person reads the `plan` in a pull request first. For a deletion, list the listing first, then ask.
-4. **Size the deploy from a measurement, not a guess** (owner 2026-12-16: use as little RAM and CPU as possible in production). Build the production image (multi-stage, slim base, production dependencies only, per [`references/dockerfile.md`](references/dockerfile.md)), run it with production settings (no dev server, file watcher or debug logging; worker or thread count set for the target's cores), then run `node scripts/footprint.mjs <container> --seconds 60` twice: idle, and while the smoke load from `test-automation` (`assets/k6-smoke.yml`) runs. Idle CPU should sit near 0%; a busy idle is a bug (`code-craft` `references/light-on-ram-and-cpu.md`). Set the memory and CPU limits from the measured peak (`--memory` and `--cpus` in Docker, `resources.requests` and `limits` in Kubernetes per [`references/manifest-checklist.md`](references/manifest-checklist.md)) and pick the smallest plan above them. Write the numbers and the date in the deploy notes, and after the first week compare them with the platform's own metrics: size down when the real peak sits far below the limit.
+4. **Size the deploy from a measurement, not a guess** (owner 2026-12-16: use as little RAM and CPU as possible in production). Build the production image (multi-stage, slim base, production dependencies only, per [`references/dockerfile.md`](references/dockerfile.md)), run it with production settings (no dev server, file watcher or debug logging; worker or thread count set for the target's cores), then run `node scripts/footprint.mjs <container> --seconds 60` twice: idle, and while the smoke load from `test-automation` (`assets/k6-smoke.yml`) runs. Idle CPU should sit near 0%; a busy idle is a bug (`code-craft` `references/light-on-ram-and-cpu.md`). Set the memory and CPU limits from the measured peak (`--memory` and `--cpus` in Docker, `resources.requests` and `limits` in Kubernetes per [`references/manifest-checklist.md`](references/manifest-checklist.md)) and pick the smallest plan above them. For a platform that builds from source with no image of yours (Render native runtime, a serverless function, a process on a VM), run the same build and start command locally inside a matching base image and measure it there with `footprint.mjs`, then read the platform's own memory and CPU graph after the smoke load; a run nobody measured is written down as not measured. Write the numbers and the date in the deploy notes, and after the first week compare them with the platform's own metrics: size down when the real peak sits far below the limit.
 
 ## Check before done
 
@@ -2015,7 +2015,7 @@ Everything runs on local tools: the Python scripts in `scripts/` (standard libra
 
 ## 1 · Before opening the target (every time)
 
-1. **Authorization record** — ask the user, then write on the first line of `_to_delete/re/<ชื่อเป้าหมาย>/ledger.md` and in the report header why you have the right: the user's own file · a client's file under a contract that allows the work · a licence that permits analysis · a CTF (Capture The Flag) challenge · a malware sample analysed in isolation · if none of these applies, stop. The form is in [evidence-ledger](references/evidence-ledger.md).
+1. **Authorization record** — ask the user, then write on the first line of `_to_delete/re/<ชื่อเป้าหมาย>/ledger.md` and in the report header why you have the right: the user's own file · a client's file under a contract that allows the work · a licence that permits analysis · a CTF (Capture The Flag) challenge · a malware sample analysed in isolation · if none of these applies, stop. The form is in [evidence-ledger](references/evidence-ledger.md). When a ledger for a file with the same SHA-256 already holds this record, reuse it and do not ask again, because the right to work on the file has not changed (owner 2026-12-17: fewer repeat questions). A user message that already states the reason ("my own app", "client contract X") counts as the answer.
 2. **Scope stays with the target and the agreed steps** — write down the file name, the goal, the questions and the steps you will take. Do not extend to other files, processes, devices or websites, and do not add actions the user did not ask for. If the user says only "my app", ask which one. Never pick up a file you found nearby instead.
 3. **Work on a copy** — copy the target into the work folder first and never edit the original. Put extracted results in `_to_delete/re/<ชื่อเป้าหมาย>/`, not in the user's source. Record the SHA-256 and the origin of the target (`certutil -hashfile <ไฟล์> SHA256` on Windows · `sha256sum` elsewhere).
 4. **Agree the goal of the work** — explain a feature · recover a file format or algorithm · recover lost source · compare the deployed build with the repo · rebuild in our own language. Each goes to a different depth. If unclear, pick the shallowest depth that answers the request and list it under ตัดสินใจเอง.
@@ -2025,7 +2025,7 @@ Everything runs on local tools: the Python scripts in `scripts/` (standard libra
 | Action | Allowed? |
 |---|---|
 | Read the target file with the scripts in `scripts/` · strings · a decompiler that only reads the file | Allowed after step 1 |
-| **Run the target** · attach to a process (debugger · Frida) · drive a browser or app to click on its own · **change a device** (install, delete, push files, start or stop apps through adb · flash firmware) · **capture new traffic** (proxy · live tshark) · read live data from an app or device the user is using | **Ask the user every time.** Say what you will run, on what, and for how long. Permission to look at a file is not permission to run it |
+| **Run the target** · attach to a process (debugger · Frida) · drive a browser or app to click on its own · **change a device** (install, delete, push files, start or stop apps through adb · flash firmware) · **capture new traffic** (proxy · live tshark) · read live data from an app or device the user is using | **Ask before running.** Say what you will run, on what, and for how long. Permission to look at a file is not permission to run it. Inside a throwaway container with the network off, one yes covers the whole written run plan ([runtime-observation](references/runtime-observation.md) section 1); anything outside the plan, on the user's machine, on a device, or with network on is asked each time |
 | A target of unknown origin or one you do not trust | Run it only in a `infra-and-deploy` container, never on the user's machine |
 | Install a missing tool | Ask first. The user installs it from the official developer's site (table in section 5) |
 | Bypass DRM (Digital Rights Management) · unlock a licence or activation · bypass anti-cheat · build game cheats · skip authentication · copy copyrighted code or assets · create or improve malware | **Never, in any case** |
@@ -2060,7 +2060,7 @@ Always take the cheapest route first: strings and metadata → imports and symbo
 
 | Target | Expected result · time | First script (in the kit) | Follow-up tool (if installed) | Read next |
 |---|---|---|---|---|
-| JavaScript · Electron | Real code, often minified · a source map may give the original · a few minutes | `asar_extract.py` · `sourcemap_list.py` | Node to format code (Prettier already installed in the project) | [javascript-electron](references/javascript-electron.md) |
+| JavaScript · Electron | Real code, often minified · a source map may give the original · a few minutes | `asar_extract.py` · `electron_fuses.py` · `sourcemap_list.py` | Node to format code (Prettier already installed in the project) | [javascript-electron](references/javascript-electron.md) |
 | native PE · ELF · Mach-O (C · C++ · Go · Rust) | Pseudo-C only, names lost without symbols · several days per feature | `pe_elf_info.py` · `triage.py --strings` · `go_buildinfo.py` (Go: version, module, dependencies) | `objdump` · Ghidra headless with `scripts/ghidra/ExportSummary.java` | [native-binaries](references/native-binaries.md) |
 | .NET (C# · VB.NET · Xamarin) | Source almost as good as the original, losing only comments and variable names · a few minutes | `triage.py` · `dotnet_meta.py` (lists classes · methods · P/Invoke without needing ilspycmd) | `ilspycmd` | [native-binaries](references/native-binaries.md#2--net) |
 | Android APK | Java/Kotlin almost as good as the original · a few minutes | `apk_inventory.py` | jadx · apktool · `aapt2` · `apksigner` | [android-apk](references/android-apk.md) |
@@ -2070,7 +2070,7 @@ Always take the cheapest route first: strings and metadata → imports and symbo
 | WebAssembly `.wasm` | imports · exports · language and compiler tools · counts only, function bodies are not extracted · a few minutes | `wasm_info.py` | — | — |
 | SQLite database inside an app | tables · CREATE SQL · row counts · sample rows with secrets masked · a few minutes | `sqlite_inspect.py` (read-only, cannot see data left in `-wal`) | — | — |
 | smart contract (EVM bytecode) | function selectors · event topics · risky opcodes (DELEGATECALL · SELFDESTRUCT) · a few minutes | `evm_selectors.py` (catches only solc-style dispatchers) | — | — |
-| Python `.pyc` · PyInstaller | Depends on the Python version (see the decompiler's README) · several hours | `triage.py` | pyinstxtractor · decompyle3 / pycdc | [packaging-patterns](references/packaging-patterns.md#python-pyinstaller) |
+| Python `.pyc` · PyInstaller | Depends on the Python version (see the decompiler's README) · several hours | `triage.py` · `pyinstaller_toc.py` | pyinstxtractor · decompyle3 / pycdc | [packaging-patterns](references/packaging-patterns.md#python-pyinstaller) |
 | Java `.jar` · `.class` | Source almost as good as the original · a few minutes | `triage.py` | Vineflower · CFR | [packaging-patterns](references/packaging-patterns.md#java-jar) |
 | Two builds of one native binary | What changed · a few hours | `pe_elf_info.py --json` both, then `diff_info.py old.json new.json` | ghidriff · BinDiff · Diaphora | [native-binaries](references/native-binaries.md#5--compare-two-builds) |
 | MetaTrader 5 `.ex5` (EA · indicator · script) | No code. You get entry and exit rules inferred from trades in the Strategy Tester, then rewrite in MQL5 · the file contents are not opened and not decompiled · several days | `compare_trades.py` (compares the original's trades with the new one's) | MetaTrader 5 with a demo account (the user installs and clicks) | [mql5-ex5](references/mql5-ex5.md) |
@@ -2110,9 +2110,9 @@ The newest version needs the newest .NET SDK. If installation fails with the mes
 REA (Reverse Engineer Anything · MIT · https://github.com/morluto/rea · npm `rea-agents`) is an MCP server with 65 tool folders under `src/` (Ghidra · Frida · jadx · a CDP browser · firmware · and more; counted 2026-12-15). This kit does not copy it and does not need it for the work in section 4, because a copy would have to follow every REA release. Use it only when all of these hold:
 - Its server (`rea`) is already connected in this session from a container or sandbox someone built on purpose, never installed on the user's own machine by you.
 - The launch line names one exact version, as REA's own `mcp.json` does (`npx -y rea-agents@7.0.0 mcp`, seen 2026-12-15), never `@latest` or no version. That line is for reading the version, not a command for you to run. Read the version from the launch line in the container's MCP config or build file; if you cannot see it, or it differs from the version the container was built with, ask the user before use.
-- Section 2 still holds for every REA tool: one that runs the target, attaches to a process, drives a browser or changes a device needs the user's yes each time, and every finding goes in the ledger with its label.
+- Section 2 still holds for every REA tool: one that runs the target, attaches to a process, drives a browser or changes a device needs the user's yes as section 2 says (one yes per written run plan inside a network-off throwaway container, each time anywhere else), and every finding goes in the ledger with its label.
 
-Why not on the host: REA drives outside tools (Ghidra · Frida · a browser) against the target. Its npm package locks its dependencies (`npm-shrinkwrap.json` in `rea-agents@7.0.0`; `latest` 7.1.0; seen 2026-12-16). That is why the REA plugin left this marketplace in software-development 2.8.0. With no REA connected, use the scripts in section 4 and the tools in section 5, and name the route you used in the report.
+Why not on the host: REA drives outside tools (Ghidra · Frida · a browser) against the target. Its npm package locks its dependencies (`npm-shrinkwrap.json` in `rea-agents@7.0.0`; `latest` 7.2.0 seen 2026-12-17). That is why the REA plugin left this marketplace in software-development 2.8.0. With no REA connected, use the scripts in section 4 and the tools in section 5, and name the route you used in the report.
 
 ## 6 · Record every piece of evidence
 
@@ -2738,7 +2738,7 @@ Use when steps 1–4 cannot answer the question. The user installs Ghidra and th
 
 ## 6 · Hardening check
 
-Report each item as มี · ไม่มี · `ยังไม่ได้ตรวจ`. `pe_elf_info.py` does not print these yet, so read the bit values from the official spec, not from memory:
+Report each item as มี · ไม่มี · `ยังไม่ได้ตรวจ`. For PE and ELF, `python -I scripts/pe_elf_info.py <file> --hardening` prints each item as enabled · disabled · unknown (with the reason), reading the file only; map enabled → มี, disabled → ไม่มี, unknown → `ยังไม่ได้ตรวจ`. A PE with `Authenticode: not embedded` may still be catalog-signed. Mach-O is not supported yet, so read its bits from the official spec, not from memory:
 
 | Item | PE (Windows) | ELF (Linux) |
 |---|---|---|
@@ -2806,7 +2806,7 @@ For a file triage cannot name, such as an old program's own data file:
 
 ## Python (PyInstaller)
 
-- A PE or ELF whose strings mention Python and PyInstaller. pyinstxtractor (GPL-3.0) extracts the archive into `.pyc` files; pycdc or decompyle3 turns them into source for the Python versions their READMEs list.
+- A PE or ELF whose strings mention Python and PyInstaller. First `python -I scripts/pyinstaller_toc.py <file>` lists the archive (name · type · compressed or not · sizes) and `--extract <name> --out _to_delete/re/<ชื่อ>/py` writes one entry and prints its `.pyc` header (Python version from the magic number); it never unmarshals or runs code. PyInstaller 2.0-era cookies are not tested yet. To pull everything, pyinstxtractor (GPL-3.0) extracts the archive into `.pyc` files; pycdc or decompyle3 turns them into source for the Python versions their READMEs list.
 - `python -I scripts/triage.py <file>` notes a PyInstaller archive when it finds the cookie (magic `MEI\x0c\x0b\x0a\x0b\x0e`) in the last 64 KiB, and prints `python_version`, the Python library name and `pkg_length` from it. The cookie is only the entry point to the archive: extraction still needs pyinstxtractor.
 - These tools read the file and do not run the target. Record the Python version the archive names, because it decides how much comes back.
 
@@ -2837,7 +2837,7 @@ Open from SKILL.md section 7 when the question is "what did we ship by mistake?"
 | id | Platform | Check | How |
 |---|---|---|---|
 | RX-JS-1 | Electron · web | Source maps shipped (`*.map` or `sourceMappingURL`) | `sourcemap_list.py` · `asar_extract.py list` |
-| RX-JS-2 | Electron | DevTools or `--inspect` left reachable · fuses that allow it | [runtime-observation](runtime-observation.md) section 4 · Electron fuses docs |
+| RX-JS-2 | Electron | DevTools or `--inspect` left reachable · fuses that allow it | `python -I scripts/electron_fuses.py <app exe>` · [runtime-observation](runtime-observation.md) section 4 |
 | RX-JS-3 | Electron · web | Keys, tokens or internal URLs in the bundle | `triage.py <file> --pattern '<regex>'` for words such as api key, secret, token, staging |
 | RX-NET-1 | .NET | `.pdb` files or `*.config` with connection strings beside the binaries | `triage.py` reports them |
 | RX-NET-2 | .NET | Debug build (`DebuggableAttribute`) | `dotnet_meta.py` |
@@ -2854,7 +2854,7 @@ Write the result as a table of id · result · evidence id, then list the `ไ�
 
 # Observing the target at runtime
 
-Ideas adapted from REA's `runtime-observation.md` (MIT · © 2026 morluto). The original lets the agent call tools that run the target without asking each time. This file changes that to **ask the user every time**.
+Ideas adapted from REA's `runtime-observation.md` (MIT · © 2026 morluto). The original lets the agent call tools that run the target without asking each time. This file changes that to **the user approves a written run plan first**: one yes per plan inside a throwaway container, every time anywhere else.
 
 Use runtime only when static evidence truly cannot answer the question, and record the reason in the evidence ledger.
 
@@ -2864,6 +2864,8 @@ Ask the user in one message that says everything, then wait for the answer:
 
 - What will run (full command) · on which file or app · where (which container, or which emulator) · for how long · what will be collected
 - Whether the target may reach the network (default: off)
+
+**Run plan, one yes (owner 2026-12-17: stop re-asking for each step of an agreed run).** When every step runs inside a throwaway `infra-and-deploy` container with `--network none` and only the `_to_delete/re/` work folder mounted, write the whole plan in that one message: the numbered commands, the target's SHA-256, the container image and the time box. One yes covers every step in the list, and the plan is copied into the ledger. Ask again only for a command not on the list, a longer time box, network on, a run on the user's machine or a real device, or sending anything off the machine. The browser row in section 3 and device changes stay ask-every-time, because they act on things outside the container.
 
 If the user answers no, record it in the authorization record's field "การรันที่ถูกปฏิเสธ" (runs refused) and never ask again with the same command. Continue as far as static work allows, and record the missing part as an unknown.
 
@@ -2889,13 +2891,13 @@ Report clearly who clicked. For passive viewing, never write that the agent clic
 
 ## 4 · Electron
 
-- You may attach DevTools to the main process with `--inspect` only when the fuse `EnableNodeCliInspectArguments` is on. If it is off, the app ignores `--inspect`; do not look for a way around it.
+- You may attach DevTools to the main process with `--inspect` only when the fuse `EnableNodeCliInspectArguments` is on. Read it from the file first with `python -I scripts/electron_fuses.py <app exe>`, which never launches the app (it reads the first fuse wire only, so check each slice of a universal macOS build separately). If it is off, the app ignores `--inspect`; do not look for a way around it.
 - For a renderer window that can open DevTools (Ctrl+Shift+I), the user opens it.
 - Never edit the app's asar file or fuses to open a way in. That counts as modifying the target.
 
 ## 5 · Tools that run and attach to processes
 
-Every tool in this table needs asking every time, and the user installs it from the official source.
+Every tool in this table needs the user's yes as in section 1 (one yes per run plan inside a throwaway container with the network off, every time anywhere else), and the user installs it from the official source.
 
 | Tool | Used for | Install from |
 |---|---|---|
@@ -2922,7 +2924,7 @@ Every tool in this table needs asking every time, and the user installs it from 
 - Some of the approach is adapted from REA (Reverse Engineer Anything). See [NOTICE](../NOTICE).
 - Real trial (2026-10 · an ASP.NET MVC system of about 55,000 lines): `ilspycmd` produced a C# project of 51,700 lines in 9 seconds. Compared with the real source, the cancel-order method matched on every statement, and all 1,431 method names matched.
 - Drift check tried in both directions: a matching build gave 1,431 methods with no difference, and it caught a method renamed in a copy.
-- REA re-read on 2026-12-16 at commit `da2e1783c5d6d1ee06fffe287677a889c2cffe17` (MIT, `Copyright (c) 2026 morluto`): ideas taken and rewritten here are the unknown-format steps, "not found" scope, accounted bytes, the hardening list, the release-exposure checklist, closing a runtime session and the frozen-input comparison. Nothing was copied. npm: `rea-agents@7.0.0` tarball holds `package/npm-shrinkwrap.json` and `bundleDependencies`; `latest` is 7.1.0 (both seen 2026-12-16).
+- REA re-read on 2026-12-16 at commit `da2e1783c5d6d1ee06fffe287677a889c2cffe17` (MIT, `Copyright (c) 2026 morluto`): ideas taken and rewritten here are the unknown-format steps, "not found" scope, accounted bytes, the hardening list, the release-exposure checklist, closing a runtime session and the frozen-input comparison. Nothing was copied. npm: `rea-agents@7.0.0` tarball holds `package/npm-shrinkwrap.json` and `bundleDependencies`; `latest` was 7.1.0 on 2026-12-16 and 7.2.0 on 2026-12-17 (registry.npmjs.org). Re-read on 2026-12-17 at head `a5171213fde540ac0a29b7f926f7cdaca73dcc38`: the gap list from that read (28 rows) is in `docs/IDEAS.md` under REA; hardening, Electron fuses and the PyInstaller table of contents were turned into scripts here.
 - Tool versions and licences seen through the GitHub API on 2026-12-16: capa v10.0.0 (Apache-2.0) · FLOSS v3.2.0 (Apache-2.0) · YARA-X v1.25.0, CLI binary `yr` (BSD-3-Clause) · Detect It Easy, CLI `diec` (MIT) · ghidriff v1.1.0 (GPL-3.0) · BinDiff v8 of 2023-09-25 (Apache-2.0) · Diaphora 3.5.0 (AGPL-3.0) · Cpp2IL (MIT) · blutter (MIT) · hermes-dec (AGPL-3.0) · binwalk v3.1.0 (MIT) · GoReSym archived · Il2CppDumper last pushed 2024-08-18 (MIT).
 - `go version -m <file>` prints a binary's embedded module information (`go help version`, Go 1.26, checked 2026-12-16).
 - Frida 17 moved the Java, ObjC and Swift bridges out of the runtime: frida.re/news/2025/05/17/frida-17-0-0-released/ (read from a search summary on 2026-12-16, full list not checked).

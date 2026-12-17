@@ -1,6 +1,6 @@
 # Observing the target at runtime
 
-Ideas adapted from REA's `runtime-observation.md` (MIT · © 2026 morluto). The original lets the agent call tools that run the target without asking each time. This file changes that to **ask the user every time**.
+Ideas adapted from REA's `runtime-observation.md` (MIT · © 2026 morluto). The original lets the agent call tools that run the target without asking each time. This file changes that to **the user approves a written run plan first**: one yes per plan inside a throwaway container, every time anywhere else.
 
 Use runtime only when static evidence truly cannot answer the question, and record the reason in the evidence ledger.
 
@@ -10,6 +10,8 @@ Ask the user in one message that says everything, then wait for the answer:
 
 - What will run (full command) · on which file or app · where (which container, or which emulator) · for how long · what will be collected
 - Whether the target may reach the network (default: off)
+
+**Run plan, one yes (owner 2026-12-17: stop re-asking for each step of an agreed run).** When every step runs inside a throwaway `infra-and-deploy` container with `--network none` and only the `_to_delete/re/` work folder mounted, write the whole plan in that one message: the numbered commands, the target's SHA-256, the container image and the time box. One yes covers every step in the list, and the plan is copied into the ledger. Ask again only for a command not on the list, a longer time box, network on, a run on the user's machine or a real device, or sending anything off the machine. The browser row in section 3 and device changes stay ask-every-time, because they act on things outside the container.
 
 If the user answers no, record it in the authorization record's field "การรันที่ถูกปฏิเสธ" (runs refused) and never ask again with the same command. Continue as far as static work allows, and record the missing part as an unknown.
 
@@ -35,13 +37,13 @@ Report clearly who clicked. For passive viewing, never write that the agent clic
 
 ## 4 · Electron
 
-- You may attach DevTools to the main process with `--inspect` only when the fuse `EnableNodeCliInspectArguments` is on. If it is off, the app ignores `--inspect`; do not look for a way around it.
+- You may attach DevTools to the main process with `--inspect` only when the fuse `EnableNodeCliInspectArguments` is on. Read it from the file first with `python -I scripts/electron_fuses.py <app exe>`, which never launches the app (it reads the first fuse wire only, so check each slice of a universal macOS build separately). If it is off, the app ignores `--inspect`; do not look for a way around it.
 - For a renderer window that can open DevTools (Ctrl+Shift+I), the user opens it.
 - Never edit the app's asar file or fuses to open a way in. That counts as modifying the target.
 
 ## 5 · Tools that run and attach to processes
 
-Every tool in this table needs asking every time, and the user installs it from the official source.
+Every tool in this table needs the user's yes as in section 1 (one yes per run plan inside a throwaway container with the network off, every time anywhere else), and the user installs it from the official source.
 
 | Tool | Used for | Install from |
 |---|---|---|

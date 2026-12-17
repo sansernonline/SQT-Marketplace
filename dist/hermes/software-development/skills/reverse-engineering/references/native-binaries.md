@@ -83,7 +83,7 @@ Use when steps 1–4 cannot answer the question. The user installs Ghidra and th
 
 ## 6 · Hardening check
 
-Report each item as มี · ไม่มี · `ยังไม่ได้ตรวจ`. `pe_elf_info.py` does not print these yet, so read the bit values from the official spec, not from memory:
+Report each item as มี · ไม่มี · `ยังไม่ได้ตรวจ`. For PE and ELF, `python -I scripts/pe_elf_info.py <file> --hardening` prints each item as enabled · disabled · unknown (with the reason), reading the file only; map enabled → มี, disabled → ไม่มี, unknown → `ยังไม่ได้ตรวจ`. A PE with `Authenticode: not embedded` may still be catalog-signed. Mach-O is not supported yet, so read its bits from the official spec, not from memory:
 
 | Item | PE (Windows) | ELF (Linux) |
 |---|---|---|

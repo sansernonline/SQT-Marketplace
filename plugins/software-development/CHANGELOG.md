@@ -1,5 +1,14 @@
 # Changelog — software-development
 
+## 4.17.0 — 2026-12-17
+
+เจ้าของขอให้ดูละเอียดว่าเรายังขาดอะไรเมื่อเทียบกับ REA ให้ถามซ้ำน้อยลง และให้ตอน deploy จริงใช้ RAM CPU น้อยที่สุด
+- reverse-engineering มีสคริปต์ใหม่ 3 ตัว ใช้แค่ stdlib และอ่านไฟล์อย่างเดียวไม่รัน: `pe_elf_info.py --hardening` ดูการป้องกันของไฟล์ PE และ ELF (ลองกับ notepad.exe และ busybox จาก alpine) · `electron_fuses.py` อ่าน fuse ของ Electron (ลองกับ Obsidian.exe) · `pyinstaller_toc.py` ดูรายการไฟล์ใน PyInstaller และอ่านหัว `.pyc` โดยไม่ unmarshal (ลองกับไฟล์ที่ build จริงด้วย `pyinstaller -F` · ถ้าแตกไฟล์แล้วได้ใหญ่เกินขนาดที่ระบุไว้จะไม่แตกให้) · ช่องว่าง REA ที่เหลือจดไว้ใน `docs/IDEAS.md`
+- ถามน้อยลง: ไฟล์ที่ SHA-256 ตรงกับที่เคยบันทึกสิทธิ์ไว้ใช้บันทึกเดิมได้เลย · รันเป้าหมายใน container ทิ้งได้ที่ปิดเน็ต ถามครั้งเดียวต่อแผนรันที่เขียนไว้ทั้งชุด (แก้ใน SKILL.md · runtime-observation.md · agent reverse-engineer ให้ตรงกัน) · การรันบนเครื่องจริง แตะอุปกรณ์ เปิดเน็ต และส่งข้อมูลออกนอกเครื่อง ยังต้องถามทุกครั้ง · เส้นห้ามเรื่อง DRM license malware คงเดิม
+- infra-and-deploy: platform ที่ build จากซอร์สโดยตรง (Render native · serverless · VM) ให้ build เหมือนกันใน container บนเครื่องแล้ววัด จากนั้นดูกราฟของ platform · agent devops-engineer ได้กฎให้วัด footprint ก่อน deploy ทุกครั้ง
+- REA รุ่นล่าสุดคือ 7.2.0 (ดูเมื่อ 2026-12-17)
+- เคส eval ใหม่ `reverse-engineering-run-plan-regression` (ยังไม่ได้รัน)
+
 ## 4.16.0 — 2026-12-16
 
 เจ้าของตอบ "ทำต่อ 1,2,3" จึงทำข้อ REA ที่รอบ 4.14.0 ข้ามไว้ (D252) · ทุกสคริปต์ใช้ stdlib อ่านอย่างเดียว มี `--self-test` และค่า magic ทุกตัวมีลิงก์ซอร์สที่เปิดวันนี้ในคอมเมนต์
