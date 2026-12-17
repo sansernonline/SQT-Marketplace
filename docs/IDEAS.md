@@ -432,3 +432,22 @@ enforce the ladder), `lazy ultra` (challenge whether the code should exist at
 all). Turn off with `stop lazy`.
 
 **Sources:** [ponytail SKILL.md](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md) · [ponytail repo](https://github.com/DietrichGebert/ponytail)
+
+## REA: things the reverse-engineering skill is still missing (surveyed 2026-12-17)
+
+Compared with REA (github.com/morluto/rea) at head `a5171213` · npm `rea-agents` 7.2.0 (seen 2026-12-17). All 28 rows of the full survey were filed in the work folder `_to_delete/2026-12-17-rea-gaps/report.md`, which is not in git. The ones worth doing are below, ordered by value.
+
+| Order | What | Status | Why |
+|---|---|---|---|
+| 1 | Hardening report for PE and ELF (`pe_elf_info.py --hardening`) | done in this round | until now the user had to read each bit from a table by hand |
+| 2 | Read Electron fuses (`electron_fuses.py`) | done in this round | decides whether the `--inspect` route is open, without running the app |
+| 3 | List the PyInstaller table of contents + read `.pyc` headers (`pyinstaller_toc.py`) | done in this round | until now we pointed users at the GPL-licensed `pyinstxtractor` |
+| 4 | List and extract .NET single-file bundles | not done | removes the need to install `ilspycmd` just to unpack |
+| 5 | ELF: DT_NEEDED · rpath · symbol versions | not done | a small addition to `pe_elf_info.py` |
+| 6 | Ledger checker (a claim with no E-id · "not found" with no stated scope) | not done | catches unsupported claims before the report goes out |
+| 7 | List PE certificates (Authenticode), without verifying | not done | shows where the file came from · parsing ASN.1 takes a fair amount of code |
+| 8 | Read Unity `global-metadata.dat` | not done | common in games · the format changes often, so the reader must refuse versions it does not know |
+| 9 | Find the JS inside Bun · Deno · Node SEA executables | not done | the file layout has not been read from a source yet |
+| 10 | One script that lists `.deb` · wheel · VSIX · OCI | not done | all are zip, ar or tar, which the standard library already reads |
+
+Deliberately not taken: live debuggers, the Windows UI tools, the practice environments (all run the target) · REA 7.1.0 reads MetaTrader EX4/EX5, which conflicts with our rule `mql5-ex5.md` (never open an `.ex5`). What REA reads in those files has not been opened yet, so this stays a separate decision.

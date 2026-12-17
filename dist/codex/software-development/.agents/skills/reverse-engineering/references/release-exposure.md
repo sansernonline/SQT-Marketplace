@@ -5,7 +5,7 @@ Open from SKILL.md section 7 when the question is "what did we ship by mistake?"
 | id | Platform | Check | How |
 |---|---|---|---|
 | RX-JS-1 | Electron · web | Source maps shipped (`*.map` or `sourceMappingURL`) | `sourcemap_list.py` · `asar_extract.py list` |
-| RX-JS-2 | Electron | DevTools or `--inspect` left reachable · fuses that allow it | [runtime-observation](runtime-observation.md) section 4 · Electron fuses docs |
+| RX-JS-2 | Electron | DevTools or `--inspect` left reachable · fuses that allow it | `python -I scripts/electron_fuses.py <app exe>` · [runtime-observation](runtime-observation.md) section 4 |
 | RX-JS-3 | Electron · web | Keys, tokens or internal URLs in the bundle | `triage.py <file> --pattern '<regex>'` for words such as api key, secret, token, staging |
 | RX-NET-1 | .NET | `.pdb` files or `*.config` with connection strings beside the binaries | `triage.py` reports them |
 | RX-NET-2 | .NET | Debug build (`DebuggableAttribute`) | `dotnet_meta.py` |

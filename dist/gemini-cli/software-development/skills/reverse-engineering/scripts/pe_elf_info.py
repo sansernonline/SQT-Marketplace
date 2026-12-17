@@ -6,6 +6,7 @@ Usage:
   python -I pe_elf_info.py <file>                 # summary, first 50 imports/exports
   python -I pe_elf_info.py <file> --limit 0       # everything
   python -I pe_elf_info.py <file> --json
+  python -I pe_elf_info.py <file> --hardening     # ASLR/NX/CFG/RELRO/canary... : enabled | disabled | unknown
   python -I pe_elf_info.py --self-test
 """
 
@@ -213,6 +214,107 @@ def show(info, limit):
             print(f"{k}: {v}")
 
 
+# ---------- hardening (PE and ELF; Mach-O not yet) ----------
+def pe_hardening(r):
+    pe = r.u("<I", 0x3C)[0]
+    if r.d[pe:pe + 4] != b"PE\0\0":
+        raise ValueError("MZ header but no PE signature")
+    opt = pe + 24
+    magic = r.u("<H", opt)[0]
+    if magic not in (0x10B, 0x20B):
+        raise ValueError(f"unknown optional header magic 0x{magic:x}")
+    flags = r.u("<H", opt + 70)[0]                                       # DllCharacteristics
+    ddir = opt + (112 if magic == 0x20B else 96)
+    ndirs = r.u("<I", ddir - 4)[0]
+    sign_size = r.u("<II", ddir + 32)[1] if ndirs > 4 else 0             # security directory
+    on = lambda bit: "enabled" if flags & bit else "disabled"            # noqa: E731
+    return {"DYNAMIC_BASE": on(0x40), "HIGH_ENTROPY_VA": on(0x20), "NX_COMPAT": on(0x100),
+            "GUARD_CF": on(0x4000), "NO_SEH": on(0x400),
+            "Authenticode": "embedded" if sign_size else "not embedded (Windows system files are often catalog-signed: check with signtool verify /a)"}
+
+
+def elf_hardening(r):
+    info = elf_info(r)
+    cls, e = r.d[4], "<" if r.d[5] == 1 else ">"
+    etype = r.u(e + "H", 16)[0]
+    if cls == 2:
+        phoff = r.u(e + "Q", 32)[0]
+        phentsize, phnum = r.u(e + "HH", 54)
+    else:
+        phoff = r.u(e + "I", 28)[0]
+        phentsize, phnum = r.u(e + "HH", 42)
+    segs = []                                                            # (type, flags, offset, vaddr, filesz)
+    for i in range(min(phnum, 4096)):
+        at = phoff + i * phentsize
+        if cls == 2:
+            t, f, o, v, _, fs, _, _ = r.u(e + "IIQQQQQQ", at)
+        else:
+            t, o, v, _, fs, _, f, _ = r.u(e + "IIIIIIII", at)
+        segs.append((t, f, o, v, fs))
+    seg = lambda t: next((x for x in segs if x[0] == t), None)           # noqa: E731
+    out = {}
+
+    if etype == 2:
+        out["PIE"] = "disabled"
+    elif etype == 3:
+        out["PIE"] = "enabled" if seg(3) else "unknown (ET_DYN without PT_INTERP: shared library or static-pie)"
+    else:
+        out["PIE"] = "unknown"
+
+    stack = seg(0x6474E551)
+    out["NX"] = "unknown (no PT_GNU_STACK)" if not stack else ("disabled" if stack[1] & 1 else "enabled")
+
+    tags = []                                                            # dynamic entries: (tag, value)
+    dyn = seg(2)
+    if dyn:
+        size = 16 if cls == 2 else 8
+        for i in range(min(dyn[4] // size, MAX_ITEMS)):
+            tag, val = r.u(e + ("qQ" if cls == 2 else "iI"), dyn[2] + i * size)
+            if tag == 0:
+                break
+            tags.append((tag, val))
+    val_of = lambda t: next((v for k, v in tags if k == t), None)        # noqa: E731
+    if not seg(0x6474E552):
+        out["RELRO"] = "disabled"
+    elif not dyn:
+        out["RELRO"] = "unknown (no PT_DYNAMIC)"
+    else:
+        now = (val_of(24) is not None or (val_of(30) or 0) & 8 or (val_of(0x6FFFFFFB) or 0) & 1)
+        out["RELRO"] = "enabled (full)" if now else "enabled (partial)"
+
+    has_dynsym = any(s["name"] == ".dynsym" for s in info["sections"])
+    for key, hit in (("stack canary", lambda n: n == "__stack_chk_fail"),
+                     ("FORTIFY", lambda n: n.startswith("__") and n.endswith("_chk"))):
+        if not has_dynsym:
+            out[key] = "unknown (no dynamic symbol table)"
+        else:
+            out[key] = "enabled" if any(hit(n) for n in info["imports"]) else "disabled"
+
+    path = None
+    for tag, name in ((15, "RPATH"), (29, "RUNPATH")):
+        v = val_of(tag)
+        if v is not None:
+            strtab = val_of(5)
+            load = next((x for x in segs if x[0] == 1 and x[3] <= (strtab or 0) < x[3] + x[4]), None)
+            path = f"{name}={r.cstr(strtab - load[3] + load[2] + v)}" if load else name
+            break
+    out["RPATH/RUNPATH set"] = "unknown (no PT_DYNAMIC)" if not dyn else (f"enabled ({path})" if path else "disabled")
+
+    out["symtab stripped"] = "disabled" if any(s["name"] == ".symtab" for s in info["sections"]) else "enabled"
+    return out
+
+
+def hardening(data):
+    r = Reader(data)
+    if data[:2] == b"MZ":
+        return pe_hardening(r)
+    if data[:4] == b"\x7fELF":
+        return elf_hardening(r)
+    if data[:4] in (b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe"):
+        return None
+    raise ValueError("not PE, ELF or Mach-O — run triage.py first")
+
+
 # ---------- self-test fixtures ----------
 def tiny_pe():
     b = bytearray(0x400)
@@ -287,12 +389,28 @@ def main():
     ap.add_argument("file", nargs="?")
     ap.add_argument("--limit", type=int, default=50, help="items per list, 0 = all")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--hardening", action="store_true", help="print only the hardening report")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
     if not a.file or not Path(a.file).is_file():
         ap.error("give an existing file")
+    if a.hardening:
+        try:
+            h = hardening(Path(a.file).read_bytes())
+        except (ValueError, struct.error, IndexError) as e:
+            print(f"error: {e}", file=sys.stderr)
+            sys.exit(2)
+        if a.json:
+            print(json.dumps({"hardening": h if h is not None else "not supported yet"}, indent=1))
+        elif h is None:
+            print("hardening: not supported yet (Mach-O)")
+        else:
+            print("hardening:")
+            for k, v in h.items():
+                print(f"  {k}: {v}")
+        return
     try:
         info = inspect(a.file)
     except (ValueError, struct.error, IndexError) as e:

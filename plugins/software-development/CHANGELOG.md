@@ -1,5 +1,14 @@
 # Changelog — software-development
 
+## 4.17.0 — 2026-12-17
+
+The owner asked for a detailed look at what is still missing compared with REA, for less repeated asking, and for production deploys to use as little RAM and CPU as possible
+- reverse-engineering: 3 new tools, each running only on the standard library and reading the file without running it. `pe_elf_info.py --hardening` reports PE and ELF hardening (tested on notepad.exe and on busybox from alpine). `electron_fuses.py` reads Electron fuses (tested on Obsidian.exe). `pyinstaller_toc.py` lists the PyInstaller archive and reads `.pyc` headers without unmarshalling (tested on a real build from `pyinstaller -F`). The remaining REA gap list is in `docs/IDEAS.md`
+- Fewer questions: an authorization record for a file with the same SHA-256 is reused without asking again. Running the target inside a disposable container with the network off takes one yes for the whole written run plan. The ask-every-time rule still applies to running on the real machine, a device, network on, and sending data off the machine. The never-do line (DRM, license, malware) is unchanged
+- infra-and-deploy: a platform that builds from source (Render native, serverless, VM) is measured by running the same build in a local container and then reading the platform's graph. The devops-engineer agent gets the rule to measure the footprint before every deploy
+- REA latest is 7.2.0 (seen 2026-12-17)
+- new eval case `reverse-engineering-run-plan-regression` (not run yet)
+
 ## 4.16.0 — 2026-12-16
 
 เจ้าของตอบ "ทำต่อ 1,2,3" จึงทำข้อ REA ที่รอบ 4.14.0 ข้ามไว้ (D252) · ทุกสคริปต์ใช้ stdlib อ่านอย่างเดียว มี `--self-test` และค่า magic ทุกตัวมีลิงก์ซอร์สที่เปิดวันนี้ในคอมเมนต์

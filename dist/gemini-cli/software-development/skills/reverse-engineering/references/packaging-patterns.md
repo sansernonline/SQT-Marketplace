@@ -47,7 +47,7 @@ For a file triage cannot name, such as an old program's own data file:
 
 ## Python (PyInstaller)
 
-- A PE or ELF whose strings mention Python and PyInstaller. pyinstxtractor (GPL-3.0) extracts the archive into `.pyc` files; pycdc or decompyle3 turns them into source for the Python versions their READMEs list.
+- A PE or ELF whose strings mention Python and PyInstaller. First `python -I scripts/pyinstaller_toc.py <file>` lists the archive (name · type · compressed or not · sizes) and `--extract <name> --out _to_delete/re/<ชื่อ>/py` writes one entry and prints its `.pyc` header (Python version from the magic number); it never unmarshals or runs code. PyInstaller 2.0-era cookies are not tested yet. To pull everything, pyinstxtractor (GPL-3.0) extracts the archive into `.pyc` files; pycdc or decompyle3 turns them into source for the Python versions their READMEs list.
 - `python -I scripts/triage.py <file>` notes a PyInstaller archive when it finds the cookie (magic `MEI\x0c\x0b\x0a\x0b\x0e`) in the last 64 KiB, and prints `python_version`, the Python library name and `pkg_length` from it. The cookie is only the entry point to the archive: extraction still needs pyinstxtractor.
 - These tools read the file and do not run the target. Record the Python version the archive names, because it decides how much comes back.
 
