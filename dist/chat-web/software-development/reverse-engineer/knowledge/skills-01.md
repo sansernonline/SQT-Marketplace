@@ -2308,7 +2308,7 @@ One file per target: `_to_delete/re/<ชื่อเป้าหมาย>/ledge
 | การรันที่ถูกปฏิเสธ | <คำสั่ง · input> — ห้ามขอซ้ำด้วย input เดิม |
 ```
 
-When the scope changes (new file · running the target · real device), add a new row and get only the yes SKILL.md sections 1-2 require for it: a new file under the same recorded right needs no new question, a run inside a throwaway container needs one yes per run plan, a real device needs a yes each time. Do not edit the old row.
+When the scope changes (new file · running the target · real device), add a new row and get only the yes SKILL.md sections 1-2 require for it: a new file needs no new question only when the recorded right or a standing line in `CONTEXT.md` already covers that kind of target (SKILL.md section 1 step 1), a run inside a throwaway container needs one yes per run plan, a real device needs a yes each time. Do not edit the old row.
 
 **The law differs by country** (sources in [sources](sources.md)): in the EU, decompiling for interoperability is allowed only within Directive 2009/24/EC article 6 (needed for interoperability, by someone entitled to use the copy, limited to the parts needed, not used for anything else); in the US, getting around a protection is allowed only under the current DMCA section 1201 exemptions (the 2024 round runs until 2027-10-28); Thai law is not covered here, so open `superuser:thai-law-basics`; for contracts and licences open `software-law`. Write which rule the authorization rests on in the record.
 
