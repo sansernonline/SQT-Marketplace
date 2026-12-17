@@ -79,10 +79,6 @@ function readArgs(argv) {
 // `docker exec` needs a running container with the file tool; distroless images have neither `cat` nor `sh`, so each step may fail
 const exec = (container, args) => run("docker", ["exec", container, ...args]);
 
-async function resetCgroupPeak(container) {
-  try { await exec(container, ["sh", "-c", `echo 1 > ${CGROUP}/memory.peak`]); return true; } catch { return false; }
-}
-
 async function readCgroup(container) {
   try {
     const [peak, events] = await Promise.all([exec(container, ["cat", `${CGROUP}/memory.peak`]), exec(container, ["cat", `${CGROUP}/memory.events`])]);
@@ -91,7 +87,6 @@ async function readCgroup(container) {
 }
 
 async function measure({ container, seconds, every }) {
-  const peakWasReset = await resetCgroupPeak(container);
   const samples = [];
   const endAt = Date.now() + seconds * 1000;
   while (Date.now() < endAt || samples.length === 0) {
@@ -100,7 +95,7 @@ async function measure({ container, seconds, every }) {
     await sleep(every * 1000);
   }
   const cgroup = await readCgroup(container);
-  return { ...summarize(samples, cgroup), peakWasReset };
+  return summarize(samples, cgroup);
 }
 
 function printReport(container, summary, failures, opts) {
@@ -108,13 +103,14 @@ function printReport(container, summary, failures, opts) {
   console.log(`memory  peak ${summary.peakMemMiB.toFixed(1)} MiB · average ${summary.avgMemMiB.toFixed(1)} MiB`);
   if (summary.truePeakMiB === undefined) console.log("true peak  not read: needs cgroup v2 and `cat` inside the container (distroless has none); the peak above is from samples every " + opts.every + " s and can miss a short spike");
   else {
-    console.log(`true peak ${summary.truePeakMiB.toFixed(1)} MiB (cgroup memory.peak, ${summary.peakWasReset ? "since this run started" : "since the container started: the cgroup is read-only here, so it could not be reset"}) · oom_kill ${summary.oomKills}`);
+    console.log(`true peak ${summary.truePeakMiB.toFixed(1)} MiB (cgroup memory.peak since the container started; a reset only holds for the file handle that wrote it, so start a fresh container to measure one run: docs.kernel.org/admin-guide/cgroup-v2.html, read 2026-12-17) · oom_kill ${summary.oomKills}`);
     console.log("note    memory.peak counts file cache, which the kernel frees before an OOM; it is an upper bound, not the size to buy. If it sits far above the sampled peak, rerun with --every 1 to catch short spikes of the app's own memory");
   }
   console.log(`cpu     peak ${summary.peakCpuPct.toFixed(1)}% · average ${summary.avgCpuPct.toFixed(1)}% (100% = one core)`);
   console.log(`limit   start with --memory=${summary.suggestedLimitMiB}m (${LIMIT_HEADROOM} x the sampled peak, rounded up to 16 MiB); pick the smallest plan above it`);
-  if (opts.maxMemMib === undefined && opts.maxCpuPct === undefined) console.log("budget  none given: add --max-mem-mib and --max-cpu-pct to make this a pass/fail check");
-  else console.log(failures.length ? `budget  FAIL: ${failures.join(" · ")}` : "budget  pass");
+  if (failures.length) console.log(`budget  FAIL: ${failures.join(" · ")}`);
+  else if (opts.maxMemMib === undefined && opts.maxCpuPct === undefined) console.log("budget  none given: add --max-mem-mib and --max-cpu-pct to make this a pass/fail check");
+  else console.log("budget  pass");
   console.log("next: measure idle and under the smoke load, then compare with the platform's metrics after the first week");
 }
 

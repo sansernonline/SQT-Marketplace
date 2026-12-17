@@ -515,7 +515,7 @@ Input: the `trade-journal.csv` header as is, or JSON `[ {...} ]` / `{ "capital":
 
 Used by `trade-journal` (review mode) and `portfolio` when the user's own Excel or Google Sheets file is the source. A wrong formula in the user's sheet turns every number after it wrong, and the review then teaches the wrong lesson.
 
-Open the file with the `xlsx` skill (Anthropic's built-in) when it is installed; otherwise open it yourself with `openpyxl` (Python), converting `.xls` or `.ods` first with LibreOffice headless (`soffice --headless --convert-to xlsx <file>`). Only if both fail, put "export the sheet as CSV" under ต้องให้คุณทำ as a notice, work from what you have, and say formulas could not be checked (owner 2026-12-17). Read formulas, not only the shown values.
+Open the file with the `xlsx` skill (Anthropic's built-in) when it is installed; otherwise open it yourself with `openpyxl` (Python), converting `.xls` or `.ods` first with LibreOffice headless (`soffice --headless --convert-to xlsx --outdir _to_delete/<YYYY-MM-DD>-sheet <file>`, so the converted copy never lands beside, or overwrites, a same-name file of the user's). Only if both fail, put "export the sheet as CSV" under ต้องให้คุณทำ as a notice, work from what you have, and say formulas could not be checked (owner 2026-12-17). Read formulas, not only the shown values.
 
 ## The 9 checks
 

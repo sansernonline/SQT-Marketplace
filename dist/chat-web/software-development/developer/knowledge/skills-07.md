@@ -1332,7 +1332,7 @@ To watch it at run time (any target) → [runtime-observation](references/runtim
 
 ## 5 · Tools that are not on the machine
 
-Always ask the user first. The user installs them. The agent does not download tools from other places and does not use `npx` to pull packages at run time. While you wait, do what the kit's scripts can do, and record the missing part as `ยังไม่ได้ตรวจ` (not yet checked).
+Install them as the "Install a missing tool" row in section 2 says: inside a throwaway container from the official source, on the user's machine only when the owner named the tool or a `--trust` line covers it, otherwise as a notice under ต้องให้คุณทำ with the exact official command. The agent does not download tools from other places and does not use `npx` to pull packages at run time. While you wait, do what the kit's scripts can do, and record the missing part as `ยังไม่ได้ตรวจ` (not yet checked).
 
 ```bash
 node scripts/check-tools.mjs --target <native|android|web|network|firmware>   # check one group only
@@ -1350,7 +1350,7 @@ Table of tools, what each is used for, the official install source and prerequis
 ## 5.1 · `ilspycmd` (the .NET route)
 
 ```bash
-dotnet tool install ilspycmd --tool-path <scratch>/tools --version <x>   # ask the user first
+dotnet tool install ilspycmd --tool-path <scratch>/tools --version <x>   # per the install row in section 2
 <scratch>/tools/ilspycmd -p -o <scratch>/out <file.dll>
 ```
 

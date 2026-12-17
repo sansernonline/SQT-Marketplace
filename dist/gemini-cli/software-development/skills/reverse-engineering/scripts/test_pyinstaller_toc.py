@@ -83,7 +83,12 @@ def main():
         f.write(build([("big", "x", b"\0" * 1_000_000, True, 10)]))
     rc, _, se = run(bomb, "--extract", "big", "--out", out)
     check(rc == 2 and "past its stated size" in se and not os.path.exists(os.path.join(out, "big")), "inflate cap: " + se)
-    print("all 8 checks passed")
+    huge = os.path.join(d, "huge.exe")
+    with open(huge, "wb") as f:
+        f.write(build([("h", "x", b"\0" * 1000, True, (1 << 32) - 1)]))
+    rc, _, se = run(huge, "--extract", "h", "--out", out)
+    check(rc == 2 and "above the 256 MiB ceiling" in se and "Traceback" not in se, "size ceiling: " + se)
+    print("all 9 checks passed")
 
 
 main()

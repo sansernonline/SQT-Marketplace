@@ -25,6 +25,15 @@ COOKIE = struct.Struct("!8sIIII64s")
 ENTRY = struct.Struct("!IIIIBc")
 TAIL = 64 * 1024  # the cookie is at the end; an appended signature can push it back a little
 MAX_ROWS = 200
+# Largest entry we inflate or copy, whatever size the file claims: a crafted header can declare any size.
+# Raise it with --max-mib for a real large entry.
+max_entry_bytes = 256 << 20
+
+
+def check_entry_size(stated):
+    if stated > max_entry_bytes:
+        raise BadInput("entry says it is %d bytes, above the %d MiB ceiling; rerun with --max-mib N if it is real"
+                       % (stated, max_entry_bytes >> 20))
 
 # Type codes from readers.py (PKG_ITEM_*)
 TYPES = {"b": "binary", "d": "dependency", "z": "pyz", "Z": "zip", "M": "package", "m": "module",
@@ -121,6 +130,7 @@ def run(path, extract=None, out=None):
             raise BadInput("no entry named %r" % extract)
         name, code, comp, off, dlen, ulen = match[0]
         target = safe_target(out, name)
+        check_entry_size(ulen)
         if start + off + dlen > size:
             raise BadInput("entry data points outside the file")
         f.seek(start + off)
@@ -147,8 +157,11 @@ def main(argv):
     pos = []
     i = 0
     while i < len(args):
-        if args[i] in ("--extract", "--out") and i + 1 < len(args):
-            if args[i] == "--extract":
+        if args[i] in ("--extract", "--out", "--max-mib") and i + 1 < len(args):
+            if args[i] == "--max-mib":
+                global max_entry_bytes
+                max_entry_bytes = int(args[i + 1]) << 20
+            elif args[i] == "--extract":
                 extract = args[i + 1]
             else:
                 out = args[i + 1]
@@ -157,7 +170,7 @@ def main(argv):
             pos.append(args[i])
             i += 1
     if len(pos) != 1 or (extract is None) != (out is None):
-        print("usage: pyinstaller_toc.py FILE [--extract NAME --out DIR]", file=sys.stderr)
+        print("usage: pyinstaller_toc.py FILE [--extract NAME --out DIR [--max-mib N]]", file=sys.stderr)
         return 2
     try:
         run(pos[0], extract, out)

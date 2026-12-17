@@ -109,6 +109,20 @@ class BundleTest(unittest.TestCase):
         self.assertIn("past its stated size", se)
         self.assertFalse(os.path.exists(os.path.join(self.out, "bomb.bin")))
 
+    def test_claimed_size_above_ceiling_is_refused(self):
+        for claimed in (1 << 40, (1 << 63) - 1):
+            path = self.write(build([("huge.bin", 2, bytes(1000), True, claimed)]))
+            rc, _, se = run(path, "--extract", "huge.bin", "--out", self.out)
+            self.assertEqual(rc, 2, se)
+            self.assertIn("above the 256 MiB ceiling", se)
+            self.assertNotIn("Traceback", se)
+            self.assertFalse(os.path.exists(os.path.join(self.out, "huge.bin")))
+
+    def test_max_mib_raises_the_ceiling(self):
+        path = self.write(build([("a.bin", 2, b"x" * 5000, True)]))
+        rc, so, se = run(path, "--extract", "a.bin", "--out", self.out, "--max-mib", "1")
+        self.assertEqual(rc, 0, se)
+
     def test_unknown_entry_name(self):
         rc, _, se = run(self.write(build([("a.dll", 1, b"x", False)])), "--extract", "nope", "--out", self.out)
         self.assertEqual((rc, "no entry named" in se), (2, True))

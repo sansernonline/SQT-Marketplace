@@ -1832,7 +1832,7 @@ Each runtime sizes its heap or worker count from the host unless told otherwise.
 |---|---|---|---|
 | Node | V8 heap flag not set from the container limit here `(ยังไม่ได้ตรวจ)` whether Node reads the cgroup by default | `NODE_OPTIONS=--max-old-space-size=<MiB>` (doc example: 1536 on a 2048 MiB machine) or `--max-old-space-size-percentage=<1-100>`, which wins over the MiB flag (the "added in" version was not visible, so `(ยังไม่ได้ตรวจ)` your Node version supports it). Near the limit V8 spends more time on garbage collection | [Node CLI](https://nodejs.org/api/cli.html) |
 | Python gunicorn | One worker unless set | Start at `(2 x cores) + 1` workers and adjust under load; 4-12 workers usually handle heavy traffic. Threads use less memory than extra worker processes; workers isolate faults better. `max_requests`, `--preload` and uvicorn: `(ยังไม่ได้ตรวจ)` | [gunicorn design](https://gunicorn.org/design/) |
-| .NET | Workstation GC; heap hard limit is 75% of the container limit when `GCHeapHardLimit` is unset | `DOTNET_GCHeapHardLimit` (hex in env, decimal in `runtimeconfig.json`) or `GCHeapHardLimitPercent`; `GCConserveMemory` 0-9 (start at 5-7) for a smaller heap with more GCs; `DOTNET_gcConcurrent=0` turns off background GC; DATAS is on by default from .NET 9 and only affects Server GC | [GC config](https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector) (page dated 2026-02-09) |
+| .NET | Workstation GC for a standalone app, but the host decides for hosted apps such as ASP.NET Core, so check `System.GC.Server` in the published `runtimeconfig.json` ([workstation vs server GC](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/workstation-server-gc), read 2026-12-17); one logical CPU always gets Workstation; heap hard limit is 75% of the container limit when `GCHeapHardLimit` is unset | `DOTNET_GCHeapHardLimit` (hex in env, decimal in `runtimeconfig.json`) or `GCHeapHardLimitPercent`; `GCConserveMemory` 0-9 (start at 5-7) for a smaller heap with more GCs; `DOTNET_gcConcurrent=0` turns off background GC; DATAS is on by default from .NET 9 and only affects Server GC | [GC config](https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector) (page dated 2026-02-09) |
 | .NET images | Alpine, distroless and Ubuntu chiseled have no ICU or tzdata | They work only with `InvariantGlobalization=true`. Chiseled has `-aot` and `-extra` tags. Native AOT gives a smaller footprint but has no dynamic loading or `Reflection.Emit`, and trimming is required | [container images](https://learn.microsoft.com/en-us/dotnet/core/docker/container-images) · [Native AOT](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/) |
 | JVM (JDK 21) | Container support on; `MaxRAMPercentage` is 25%, which wastes memory in a small container | `-XX:MaxRAMPercentage=<n>`; `-XX:+UseSerialGC` for small simple apps (default is G1); `-XX:ActiveProcessorCount=<n>` to size GC and ForkJoinPool threads; `-XX:MaxMetaspaceSize` is unlimited by default, so cap it; check with `-Xlog:os+container=trace`. When Serial is chosen automatically: `(ยังไม่ได้ตรวจ)` | [java command](https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html) |
 | Go | Go 1.25 sets `GOMAXPROCS` from the cgroup CPU limit (never the request); memory has no cap | `GOMEMLIMIT` (soft limit; leave 5-10% headroom below the container limit). With no CPU limit Go sees every node core, so set `GOMAXPROCS` yourself. A limit set too near the live heap makes the GC thrash | [Go 1.25](https://go.dev/doc/go1.25) · [GC guide](https://go.dev/doc/gc-guide) |
@@ -2115,7 +2115,7 @@ To watch it at run time (any target) → [runtime-observation](references/runtim
 
 ## 5 · Tools that are not on the machine
 
-Always ask the user first. The user installs them. The agent does not download tools from other places and does not use `npx` to pull packages at run time. While you wait, do what the kit's scripts can do, and record the missing part as `ยังไม่ได้ตรวจ` (not yet checked).
+Install them as the "Install a missing tool" row in section 2 says: inside a throwaway container from the official source, on the user's machine only when the owner named the tool or a `--trust` line covers it, otherwise as a notice under ต้องให้คุณทำ with the exact official command. The agent does not download tools from other places and does not use `npx` to pull packages at run time. While you wait, do what the kit's scripts can do, and record the missing part as `ยังไม่ได้ตรวจ` (not yet checked).
 
 ```bash
 node scripts/check-tools.mjs --target <native|android|web|network|firmware>   # check one group only
@@ -2133,7 +2133,7 @@ Table of tools, what each is used for, the official install source and prerequis
 ## 5.1 · `ilspycmd` (the .NET route)
 
 ```bash
-dotnet tool install ilspycmd --tool-path <scratch>/tools --version <x>   # ask the user first
+dotnet tool install ilspycmd --tool-path <scratch>/tools --version <x>   # per the install row in section 2
 <scratch>/tools/ilspycmd -p -o <scratch>/out <file.dll>
 ```
 

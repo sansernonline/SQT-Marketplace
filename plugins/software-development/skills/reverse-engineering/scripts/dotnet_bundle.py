@@ -34,6 +34,15 @@ SUPPORTED_MAJOR = (2, 6)
 TYPES = ("unknown", "assembly", "native", "deps.json", "runtimeconfig.json", "symbols")
 MAX_ROWS = 200
 CHUNK = 1 << 20
+# Largest entry we inflate or copy, whatever size the file claims: a crafted header can declare any size.
+# Raise it with --max-mib for a real large entry.
+max_entry_bytes = 256 << 20
+
+
+def check_entry_size(stated):
+    if stated > max_entry_bytes:
+        raise BadInput("entry says it is %d bytes, above the %d MiB ceiling; rerun with --max-mib N if it is real"
+                       % (stated, max_entry_bytes >> 20))
 
 
 class BadInput(Exception):
@@ -114,6 +123,7 @@ def safe_target(out, name):
 def extract(f, size, entry, out):
     name, _etype, offset, esize, csize = entry
     target = safe_target(out, name)
+    check_entry_size(esize)
     stored = csize or esize  # compressed size 0 = stored as is
     if offset + stored > size:
         raise BadInput("entry data points outside the file")
@@ -164,8 +174,11 @@ def main(argv):
     pos = []
     i = 0
     while i < len(args):
-        if args[i] in ("--extract", "--out") and i + 1 < len(args):
-            if args[i] == "--extract":
+        if args[i] in ("--extract", "--out", "--max-mib") and i + 1 < len(args):
+            if args[i] == "--max-mib":
+                global max_entry_bytes
+                max_entry_bytes = int(args[i + 1]) << 20
+            elif args[i] == "--extract":
                 name = args[i + 1]
             else:
                 out = args[i + 1]
@@ -174,7 +187,7 @@ def main(argv):
             pos.append(args[i])
             i += 1
     if len(pos) != 1 or (name is None) != (out is None):
-        print("usage: dotnet_bundle.py FILE [--extract NAME --out DIR]", file=sys.stderr)
+        print("usage: dotnet_bundle.py FILE [--extract NAME --out DIR [--max-mib N]]", file=sys.stderr)
         return 2
     try:
         run(pos[0], name, out)
