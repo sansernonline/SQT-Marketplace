@@ -73,7 +73,7 @@ Use when steps 1–4 cannot answer the question. The user installs Ghidra and th
 | `.gopclntab` (script says `Go binary`) · string `go1.` | Go | Function names remain in pclntab · recent Ghidra versions can read them · `python -I scripts/go_buildinfo.py <file>` prints the Go version, main module, dependencies and build settings from the file without running it (Go 1.18 and newer; matches `go version -m` on 4 test builds) · GoReSym is archived (read-only) |
 | Any dynamic ELF | Libraries it loads | `python -I scripts/pe_elf_info.py <file> --deps` prints DT_NEEDED, SONAME, RPATH/RUNPATH, the interpreter and the GNU symbol versions it needs (matched `readelf -d -l -V` on 4 Debian binaries on 2026-12-17); it reads the file and never runs `ldd`, which can execute the target |
 | String `/rustc/` · `.cargo/registry` | Rust | Crate names come from paths in strings · no `.dep-v0` section does not mean no dependencies |
-| File with no header (firmware) | Raw binary | Need the architecture and entry point first; ask the user or read the device documentation · for an image with several parts see [firmware](firmware.md) |
+| File with no header (firmware) | Raw binary | Need the architecture and entry point first; infer them per [firmware](firmware.md) section 2 or the device documentation and label the guess `อนุมาน` · for an image with several parts see [firmware](firmware.md) |
 | `.wasm` | WebAssembly | WABT (`wasm2wat`) installed by the user · WAT is not the original source |
 
 ## 5 · Compare two builds

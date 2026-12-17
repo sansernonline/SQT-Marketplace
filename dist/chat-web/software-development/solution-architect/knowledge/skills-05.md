@@ -2076,7 +2076,7 @@ One file per target: `_to_delete/re/<ชื่อเป้าหมาย>/ledge
 | การรันที่ถูกปฏิเสธ | <คำสั่ง · input> — ห้ามขอซ้ำด้วย input เดิม |
 ```
 
-When the scope changes (new file · asking to run the target · real device), ask the user and add a new row. Do not edit the old row.
+When the scope changes (new file · running the target · real device), add a new row and get only the yes SKILL.md sections 1-2 require for it: a new file under the same recorded right needs no new question, a run inside a throwaway container needs one yes per run plan, a real device needs a yes each time. Do not edit the old row.
 
 **The law differs by country** (sources in [sources](sources.md)): in the EU, decompiling for interoperability is allowed only within Directive 2009/24/EC article 6 (needed for interoperability, by someone entitled to use the copy, limited to the parts needed, not used for anything else); in the US, getting around a protection is allowed only under the current DMCA section 1201 exemptions (the 2024 round runs until 2027-10-28); Thai law is not covered here, so open `superuser:thai-law-basics`; for contracts and licences open `software-law`. Write which rule the authorization rests on in the record.
 
@@ -2158,7 +2158,7 @@ For firmware image files · archives embedded in a device · filesystems already
 - Work on a copy in the work folder. Record the file's SHA-256 and origin (downloaded from the maker · pulled from the user's device) in the evidence ledger.
 - Writing or flashing to a device needs separate permission every time, because the device may become unusable.
 - Never run extracted executables on the user's machine. If you need to watch it run, do it in `infra-and-deploy` per [runtime-observation](runtime-observation.md).
-- Check tools with `node scripts/check-tools.mjs --target firmware`. Binwalk and Unblob are usually installed in Linux or WSL. The checker on Windows cannot see inside WSL, so a `missing` result does not mean absent; ask the user.
+- Check tools with `node scripts/check-tools.mjs --target firmware`. Binwalk and Unblob are usually installed in Linux or WSL. The checker on Windows cannot see inside WSL, so a `missing` result does not mean absent: check WSL yourself with `wsl -e sh -c "command -v binwalk unblob"` (read-only), and only if both are missing there too, list the install under ต้องให้คุณทำ.
 
 ## 2 · Triage before extracting
 
@@ -2169,7 +2169,7 @@ For firmware image files · archives embedded in a device · filesystems already
 | Entropy | `binwalk -E <image>` | A stretch with high entropy almost throughout is usually compressed or encrypted |
 | Partitions | From signatures and the device's documentation | The boundaries of each part |
 
-**An image with no header** (raw flash dump): before Ghidra you need the CPU, the byte order and the load address. Ask the user for the chip and its datasheet first. For an ARM Cortex-M image, the first word is usually the initial stack pointer (an address in RAM) and the second the reset vector (an odd address inside flash); check both against the datasheet's memory map and label the result `อนุมาน` until code disassembles cleanly from there.
+**An image with no header** (raw flash dump): before Ghidra you need the CPU, the byte order and the load address. Work these out from the image first, then name the chip as `(รอยืนยัน · ผู้ใช้: ชื่อชิปหรือ datasheet)` and keep going rather than waiting (owner 2026-12-17). For an ARM Cortex-M image, the first word is usually the initial stack pointer (an address in RAM) and the second the reset vector (an odd address inside flash); check both against the datasheet's memory map and label the result `อนุมาน` until code disassembles cleanly from there.
 
 Binwalk 3 is a rewrite and its options differ from version 2 (newest release v3.1.0, seen 2026-12-16): read `binwalk --help` of the installed version before using the commands on this page.
 
@@ -2189,7 +2189,7 @@ binwalk -e -C _to_delete/re/<ชื่อ>/binwalk <image>  # ทางเลื
 
 1. Write the full file list with SHA-256 to a file, then read only parts of it.
 2. Read the config (`/etc` · `.conf` · `.ini` files · files called by system startup) to learn which services are on and which ports are listening.
-3. Pass binaries of interest to [native-binaries](native-binaries.md). An image with no header needs its architecture and entry point first; ask the user or read the device documentation.
+3. Pass binaries of interest to [native-binaries](native-binaries.md). An image with no header needs its architecture and entry point first: infer them as in section 2 or from the device documentation, and mark the guess `อนุมาน` until the user confirms the chip.
 4. For parts that are encrypted or cannot be extracted, record them as `ยังไม่ได้ตรวจ` (not yet checked) and say what is needed to read them.
 
 ## 5 · Report
@@ -2325,7 +2325,7 @@ These items are in section IX, which is a reason MetaQuotes can suspend service 
 
 ## 2 · Permission gate before starting
 
-Ask the user 2 questions, then write the answers in the first line of `_to_delete/re/<ชื่อ EA>/ledger.md`, using the form in [evidence-ledger](evidence-ledger.md) section 1:
+Get the answers to these 2 questions and write them in the first line of `_to_delete/re/<ชื่อ EA>/ledger.md`, using the form in [evidence-ledger](evidence-ledger.md) section 1. Take them from the user's message, `CONTEXT.md` or `~/.claude/superuser-style.md` when they are already there, and ask only for what is missing, because the origin decides what is legal and cannot be guessed:
 
 1. Where did this file come from (self-written · commissioned · bought on MQL5 Market · bought outside Market · free from a group or website)
 2. What will the rewrite be used for (own use on one account · use inside a company · distribute · sell)
@@ -2530,7 +2530,7 @@ Use when steps 1–4 cannot answer the question. The user installs Ghidra and th
 | `.gopclntab` (script says `Go binary`) · string `go1.` | Go | Function names remain in pclntab · recent Ghidra versions can read them · `python -I scripts/go_buildinfo.py <file>` prints the Go version, main module, dependencies and build settings from the file without running it (Go 1.18 and newer; matches `go version -m` on 4 test builds) · GoReSym is archived (read-only) |
 | Any dynamic ELF | Libraries it loads | `python -I scripts/pe_elf_info.py <file> --deps` prints DT_NEEDED, SONAME, RPATH/RUNPATH, the interpreter and the GNU symbol versions it needs (matched `readelf -d -l -V` on 4 Debian binaries on 2026-12-17); it reads the file and never runs `ldd`, which can execute the target |
 | String `/rustc/` · `.cargo/registry` | Rust | Crate names come from paths in strings · no `.dep-v0` section does not mean no dependencies |
-| File with no header (firmware) | Raw binary | Need the architecture and entry point first; ask the user or read the device documentation · for an image with several parts see [firmware](firmware.md) |
+| File with no header (firmware) | Raw binary | Need the architecture and entry point first; infer them per [firmware](firmware.md) section 2 or the device documentation and label the guess `อนุมาน` · for an image with several parts see [firmware](firmware.md) |
 | `.wasm` | WebAssembly | WABT (`wasm2wat`) installed by the user · WAT is not the original source |
 
 ## 5 · Compare two builds
@@ -2668,7 +2668,7 @@ Ask the user in one message that says everything, then wait for the answer:
 - What will run (full command) · on which file or app · where (which container, or which emulator) · for how long · what will be collected
 - Whether the target may reach the network (default: off)
 
-**Run plan, one yes (owner 2026-12-17: stop re-asking for each step of an agreed run).** When every step runs inside a throwaway `infra-and-deploy` container with `--network none` and only the `_to_delete/re/` work folder mounted, write the whole plan in that one message: the numbered commands, the target's SHA-256, the container image and the time box. One yes covers every step in the list, and the plan is copied into the ledger. Ask again only for a command not on the list, a longer time box, network on, a run on the user's machine or a real device, or sending anything off the machine. The browser row in section 3 and device changes stay ask-every-time, because they act on things outside the container.
+**Run plan, one yes (owner 2026-12-17: stop re-asking for each step of an agreed run).** When every step runs inside a throwaway `infra-and-deploy` container with `--network none` and only the `_to_delete/re/` work folder mounted, write the whole plan in that one message: the numbered commands, the target's SHA-256, the container image and the time box. One yes covers every step in the list, and the plan is copied into the ledger. When the user already agreed in advance ("I agree to everything, don't ask again"), still show the plan before the first command runs, then take their next go (for example "the file is in place") as the yes and run every step without asking again; do not add a separate yes question (owner 2026-12-17: fewer questions). Ask again only for a command not on the list, a longer time box, network on, a run on the user's machine or a real device, or sending anything off the machine. The browser row in section 3 and device changes stay ask-every-time, because they act on things outside the container.
 
 If the user answers no, record it in the authorization record's field "การรันที่ถูกปฏิเสธ" (runs refused) and never ask again with the same command. Continue as far as static work allows, and record the missing part as an unknown.
 
