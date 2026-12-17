@@ -160,7 +160,11 @@ def main(argv):
         if args[i] in ("--extract", "--out", "--max-mib") and i + 1 < len(args):
             if args[i] == "--max-mib":
                 global max_entry_bytes
-                max_entry_bytes = int(args[i + 1]) << 20
+                mib = args[i + 1]
+                if not mib.isdigit() or not 0 < int(mib) <= 1 << 20:
+                    print("--max-mib takes a whole number of MiB from 1 to 1048576, got %r" % mib, file=sys.stderr)
+                    return 2
+                max_entry_bytes = int(mib) << 20
             elif args[i] == "--extract":
                 extract = args[i + 1]
             else:
