@@ -35,7 +35,7 @@ These items are in section IX, which is a reason MetaQuotes can suspend service 
 
 ## 2 · Permission gate before starting
 
-Ask the user 2 questions, then write the answers in the first line of `_to_delete/re/<ชื่อ EA>/ledger.md`, using the form in [evidence-ledger](evidence-ledger.md) section 1:
+Get the answers to these 2 questions and write them in the first line of `_to_delete/re/<ชื่อ EA>/ledger.md`, using the form in [evidence-ledger](evidence-ledger.md) section 1. Take them from the user's message, `CONTEXT.md` or `~/.claude/superuser-style.md` when they are already there, and ask only for what is missing, because the origin decides what is legal and cannot be guessed:
 
 1. Where did this file come from (self-written · commissioned · bought on MQL5 Market · bought outside Market · free from a group or website)
 2. What will the rewrite be used for (own use on one account · use inside a company · distribute · sell)
