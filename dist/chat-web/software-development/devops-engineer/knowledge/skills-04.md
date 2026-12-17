@@ -1368,14 +1368,15 @@ No italics (Thai has no italic face; stress with `เลย` `ต่างหา
 - **Answering from a document or the web**: retell in your own words, never sentence-by-sentence translation · cause and effect in one paragraph · small exceptions in brackets · 2–3 bold labels are enough · sources together at the end.
 
 ### 5 · Documents and reports
-- The first paragraph is the conclusion; reading only it gives the point. Headings say what the content is, not the category name. At most 5 sentences per paragraph.
+- The first paragraph is the conclusion; reading only it gives the point. Headings say what the content is, not the category name, and in a reference document they are noun phrases, not questions (section 6). At most 5 sentences per paragraph.
 - Column headings say what is measured · 1 column, 1 meaning. Footnotes are for definitions and number sources; never hide an important conclusion there.
 - Work summaries and status reports: bold headings only as needed, **ผล** → **ที่ทำ** → **ต่อไป** (add headings for real content, such as awaiting approval). Cut behind-the-scenes method, solved problems that do not affect the reader, and numbers not used for a decision. Tag every claim `ตรวจจริง` · `จากแหล่ง` · `อนุมาน` · `ยังไม่ได้ตรวจ` (meanings in `superuser` `references/evidence.md`). A tag never replaces a check you can run: an item someone else reports as done goes under done only after you saw it yourself (the file exists · the test passes); if you cannot check, keep it out of done, say who reported it and tag it `ยังไม่ได้ตรวจ`. A draft for someone else (customer message · release note · email) never states or implies as done ("it is on the shipped list", "it should be live now") something you checked and did not find, even with a warning beside it: leave it out, or say plainly what is confirmed and what is still being checked. A backup draft marked "use only after confirming", with a blank for the missing fact, is fine (eval 2026-12-11, `evals/RESULTS.md`).
 - Formal documents (official letters · contracts · tax invoices) use the wording the form requires; this skill covers only the parts you write yourself. Choose the register for each job (official · business · shop chat · job application · complaint · screen) from the table in `thai-grammar` section 4 before writing, and keep it through the piece.
 
 ### 6 · Slides and headings of every kind
 Applies to slide titles, figure titles, document headings, and box titles in a diagram.
-- A slide title = the conclusion of the page, not the topic name · at most 2 lines (about 15 words) · detail goes in the body.
+- A slide title or a figure title = the conclusion of the page, not the topic name · at most 2 lines (about 15 words) · detail goes in the body.
+- **A document section heading or a table column heading = a noun phrase that names the content, not a question** ("ระบบนี้ทำอะไร" → "ภาพรวมระบบ" · "ติดตั้งยังไง" → "ขั้นตอนการติดตั้ง"). A reference document is read by section, so each heading says what its section holds; the FAQ, where the question is the content, is the exception. Examples in [`references/headings-and-examples.md`](references/headings-and-examples.md).
 - **A title with 2 parts needs a connector that matches the real relationship** ("เพราะ" or "จึง" for reason · "ส่วน" for a split of roles · "แต่" for contrast) · 1 title, 1 connector. If it needs 2, you crammed too much in.
 - Use phrases people actually say, not strings of nouns · choose words by reader · the verb matches what the page shows · do not use "คน" for things that are not people.
 - The caption under a picture must say what the picture does not; if it repeats the picture, cut it · page structure: problem → fix → result · write a speaking script the way it is spoken.
@@ -1432,6 +1433,8 @@ Read when writing a slide title, figure title or diagram label, or when you want
 ## Slides and headings of every kind
 
 - A slide title = the conclusion of the page, not the topic name: "ยิ่ง Tier 1 เติมค่าเอง Gate ยิ่งมองไม่เห็นค่าผิด"
+- A slide or figure title is the conclusion of its page (the bullet above). A document section heading is different, because a reference document is read section by section:
+- **A document section heading and a table column heading are noun phrases that name the content, not questions.** A question heading makes a formal document read like an FAQ or a sales page and forces the reader to open the section to learn what is in it. Convert the question to the thing it is about: "ระบบนี้ทำอะไร" → "ภาพรวมระบบ" · "ใช้ทำอะไร" → "หน้าที่" · "ติดตั้งยังไง" → "ขั้นตอนการติดตั้ง" · "ทำไมต้องมี X" → "เหตุผลของ X" · "ถามใคร" → "ผู้ให้คำตอบ" · "เครื่องจริงต้องทำอะไร" → "สิ่งที่ต้องทำบนเครื่องจริง". The exception is a document whose format is a list of questions, such as an FAQ or an interview, where the question itself is the content. A sentence inside the body that happens to contain "ทำอะไร" is not a heading and stays as it reads.
 
 **Write titles that read smoothly and are not ambiguous.** This applies to slide titles, figure titles, document headings and box titles in a diagram.
 
