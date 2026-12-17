@@ -24,7 +24,7 @@ This page sets defaults, not tuning. Do not micro-optimise code nobody measured.
 | Look items up in a set or dictionary when you check membership many times | A list scan inside a loop turns linear work into n × m | `if x in some_list` inside a loop over another list |
 | Wait for an event, a callback or a timer with backoff, and let the process sleep | An idle program should usually sit near 0% CPU | `while True` polling with no sleep, or a very short sleep |
 | In the browser, animate with `requestAnimationFrame` or CSS, pause animations and timers when the tab is hidden, and debounce scroll, resize and typing handlers | The page then stops drawing when nobody can see it | `setInterval` redrawing every few milliseconds forever |
-| Bound parallel work (a worker pool and a queue; for CPU-bound work, about one worker per core) | For CPU-bound work, more threads than cores only add switching and memory per thread; I/O-bound pools can be larger but still need a limit | One thread, process or promise per item for a list of thousands |
+| Bound parallel work (a worker pool and a queue; for CPU-bound work, about one worker per core; gunicorn's documented start value is `(2 x cores) + 1`, tuned under load, from [gunicorn design](https://gunicorn.org/design/); PHP-FPM uses `pm = ondemand` or `dynamic` with `pm.max_children` set from memory per child, from [FPM config](https://www.php.net/manual/en/install.fpm.configuration.php); both checked 2026-12-17) | For CPU-bound work, more threads than cores only add switching and memory per thread; I/O-bound pools can be larger but still need a limit | One thread, process or promise per item for a list of thousands |
 | On a developer machine, run one heavy job at a time (build · test · eval) and stop servers and watchers when done; point file watchers away from `node_modules`, `.git` and build output | Parallel heavy jobs on a low-memory machine swap and slow everything down | Starting every job at once and leaving dev servers running |
 
 ## 3 · Prove it when it matters
@@ -34,6 +34,7 @@ Measure before and after on the same input whenever you change code for speed or
 - Python: `tracemalloc` for peak memory, `time.perf_counter()` for elapsed time, `cProfile` for where the time goes.
 - Node: `process.memoryUsage().rss` before and after, `node --cpu-prof` for a CPU profile.
 - Browser: the Performance and Memory panels in developer tools.
+- Go: `GOMEMLIMIT` caps the runtime and `runtime.ReadMemStats` shows heap use. .NET: `DOTNET_GCHeapHardLimit` and `GCConserveMemory` cap and shrink the heap. JVM: `-XX:MaxRAMPercentage` with `-Xlog:os+container=trace` shows what the JVM saw. Values and sources: `infra-and-deploy` `references/runtime-memory-settings.md` (checked 2026-12-17).
 - Windows, any process: `Get-Process <name> | Select-Object WorkingSet64, CPU` in PowerShell.
 - A container about to be deployed: `node <infra-and-deploy>/scripts/footprint.mjs <container>` idle and under the smoke load, then size the limits from its peak (`infra-and-deploy` step 4).
 

@@ -21,7 +21,7 @@ Run `code-craft` first, then gather: spec/FSD and acceptance criteria · existin
 
 ## Quality Targets
 
-Coverage ≥ 80% of new lines and branches · PR < 400 changed lines (split larger) · zero linter warnings on new code · cyclomatic complexity < 10 · functions 5-20 lines (longer needs a reason) · self-review before asking for review · tests run and pass locally before push.
+Coverage ≥ 80% of new lines and branches · PR < 400 changed lines (split larger) · zero linter warnings on new code · cyclomatic complexity < 10 · functions 5-20 lines (longer needs a reason) · self-review before asking for review · tests run and pass locally before push. These numbers are example defaults: if the repo has a lint limit, use the repo's number. Set the complexity limit in the repo's lint config (see `code-craft` "Check before done") and quote the max complexity from the lint output, not by eye.
 
 ## Code Rules
 
@@ -30,6 +30,7 @@ Full rules and examples live in `code-craft`: the simplest-that-works rules (std
 - **Names reveal intent** (`getUserById` not `fetchData`) · booleans start with `is` / `has` / `can` / `should` · short names only in short scopes
 - **One function, one job** · max 3 parameters (more → an object) · guard clauses and early return at the top · max 2-3 levels of nesting
 - **Comments say WHY, never WHAT** — one line, two at most · business rules and workarounds get a comment with source or ticket · no section dividers or ASCII art, no TODO without owner/date/ticket · needing a paragraph means the code is wrong
+- **Output people read** (CLI text, error messages): follow [`code-craft/references/cli-and-error-output.md`](../skills/code-craft/references/cli-and-error-output.md) · an error says what went wrong and how to fix it
 - **Reject:** over-engineering · premature optimization (measure first) · null checks on values that cannot be null · classes that only wrap another class · comments that compensate for unclear code · `util`/`helper` dumps · magic numbers or strings · boolean flag parameters (`doThing(true)` → enum or two functions) · dead or commented-out code
 
 ## Workflow

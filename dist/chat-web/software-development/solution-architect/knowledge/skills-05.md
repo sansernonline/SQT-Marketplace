@@ -1817,7 +1817,7 @@ Everything runs on local tools: the Python scripts in `scripts/` (standard libra
 
 ## 1 · Before opening the target (every time)
 
-1. **Authorization record** — ask the user, then write on the first line of `_to_delete/re/<ชื่อเป้าหมาย>/ledger.md` and in the report header why you have the right: the user's own file · a client's file under a contract that allows the work · a licence that permits analysis · a CTF (Capture The Flag) challenge · a malware sample analysed in isolation · if none of these applies, stop. The form is in [evidence-ledger](references/evidence-ledger.md). When a ledger for a file with the same SHA-256 already holds this record, reuse it and do not ask again, because the right to work on the file has not changed (owner 2026-12-17: fewer repeat questions). A user message that already states the reason ("my own app", "client contract X") counts as the answer.
+1. **Authorization record** — ask the user, then write on the first line of `_to_delete/re/<ชื่อเป้าหมาย>/ledger.md` and in the report header why you have the right: the user's own file · a client's file under a contract that allows the work · a licence that permits analysis · a CTF (Capture The Flag) challenge · a malware sample analysed in isolation · if none of these applies, stop. The form is in [evidence-ledger](references/evidence-ledger.md). When a ledger for a file with the same SHA-256 already holds this record, reuse it and do not ask again, because the right to work on the file has not changed (owner 2026-12-17: fewer repeat questions). A user message that already states the reason ("my own app", "client contract X") counts as the answer. A standing line in the project's `CONTEXT.md` or in `~/.claude/superuser-style.md` that names a kind of target and its reason (for example "my own apps under `C:\Projects\`") is the record for every new target of that kind: copy the line into the ledger and do not ask, because the owner already gave the reason once (owner 2026-12-17). A target outside that line's kind or folder still needs its own record.
 2. **Scope stays with the target and the agreed steps** — write down the file name, the goal, the questions and the steps you will take. Do not extend to other files, processes, devices or websites, and do not add actions the user did not ask for. If the user says only "my app", ask which one. Never pick up a file you found nearby instead.
 3. **Work on a copy** — copy the target into the work folder first and never edit the original. Put extracted results in `_to_delete/re/<ชื่อเป้าหมาย>/`, not in the user's source. Record the SHA-256 and the origin of the target (`certutil -hashfile <ไฟล์> SHA256` on Windows · `sha256sum` elsewhere).
 4. **Agree the goal of the work** — explain a feature · recover a file format or algorithm · recover lost source · compare the deployed build with the repo · rebuild in our own language. Each goes to a different depth. If unclear, pick the shallowest depth that answers the request and list it under ตัดสินใจเอง.
@@ -1829,7 +1829,7 @@ Everything runs on local tools: the Python scripts in `scripts/` (standard libra
 | Read the target file with the scripts in `scripts/` · strings · a decompiler that only reads the file | Allowed after step 1 |
 | **Run the target** · attach to a process (debugger · Frida) · drive a browser or app to click on its own · **change a device** (install, delete, push files, start or stop apps through adb · flash firmware) · **capture new traffic** (proxy · live tshark) · read live data from an app or device the user is using | **Ask before running.** Say what you will run, on what, and for how long. Permission to look at a file is not permission to run it. Inside a throwaway container with the network off, one yes covers the whole written run plan ([runtime-observation](references/runtime-observation.md) section 1); anything outside the plan, on the user's machine, on a device, or with network on is asked each time |
 | A target of unknown origin or one you do not trust | Run it only in a `infra-and-deploy` container, never on the user's machine |
-| Install a missing tool | Ask first. The user installs it from the official developer's site (table in section 5) |
+| Install a missing tool | Inside a throwaway container, install it from the official developer's source (table in section 5) without asking. On the user's machine, install it only when the owner named that tool this round or a `--trust` line covers it (`workspace-rules` part `workspace-setup` step 7); otherwise put the exact official install command under ต้องให้คุณทำ as a notice and go on with the steps that do not need it, because a question would only stall the run (owner 2026-12-17) |
 | Bypass DRM (Digital Rights Management) · unlock a licence or activation · bypass anti-cheat · build game cheats · skip authentication · copy copyrighted code or assets · create or improve malware | **Never, in any case** |
 | Paid tools (IDA · Hopper · JEB · Binary Ninja) | Only under the user's own genuine licence |
 | Send the target, extracted results or the user's data off the machine | Ask every time. A blanket advance permission is not enough |
@@ -1863,8 +1863,8 @@ Always take the cheapest route first: strings and metadata → imports and symbo
 | Target | Expected result · time | First script (in the kit) | Follow-up tool (if installed) | Read next |
 |---|---|---|---|---|
 | JavaScript · Electron | Real code, often minified · a source map may give the original · a few minutes | `asar_extract.py` · `electron_fuses.py` · `sourcemap_list.py` | Node to format code (Prettier already installed in the project) | [javascript-electron](references/javascript-electron.md) |
-| native PE · ELF · Mach-O (C · C++ · Go · Rust) | Pseudo-C only, names lost without symbols · several days per feature | `pe_elf_info.py` · `triage.py --strings` · `go_buildinfo.py` (Go: version, module, dependencies) | `objdump` · Ghidra headless with `scripts/ghidra/ExportSummary.java` | [native-binaries](references/native-binaries.md) |
-| .NET (C# · VB.NET · Xamarin) | Source almost as good as the original, losing only comments and variable names · a few minutes | `triage.py` · `dotnet_meta.py` (lists classes · methods · P/Invoke without needing ilspycmd) | `ilspycmd` | [native-binaries](references/native-binaries.md#2--net) |
+| native PE · ELF · Mach-O (C · C++ · Go · Rust) | Pseudo-C only, names lost without symbols · several days per feature | `pe_elf_info.py` (`--hardening` · `--deps`) · `triage.py --strings` · `go_buildinfo.py` (Go: version, module, dependencies) | `objdump` · Ghidra headless with `scripts/ghidra/ExportSummary.java` | [native-binaries](references/native-binaries.md) |
+| .NET (C# · VB.NET · Xamarin) | Source almost as good as the original, losing only comments and variable names · a few minutes | `triage.py` · `dotnet_bundle.py` (single-file) · `dotnet_meta.py` (lists classes · methods · P/Invoke without needing ilspycmd) | `ilspycmd` | [native-binaries](references/native-binaries.md#2--net) |
 | Android APK | Java/Kotlin almost as good as the original · a few minutes | `apk_inventory.py` | jadx · apktool · `aapt2` · `apksigner` | [android-apk](references/android-apk.md) |
 | Web app · network traffic (HAR · pcap · proxy) | List of APIs, authentication and call order | `har_summary.py` · `sourcemap_list.py` | Browser DevTools (the user clicks) · Wireshark/tshark · mitmproxy (must ask) | [web-and-network](references/web-and-network.md) |
 | firmware · device filesystem | List of sections in the image · config files · binaries to extract further · several hours | `triage.py` | Binwalk · Unblob (usually on Linux or WSL) | [firmware](references/firmware.md) |
@@ -1883,7 +1883,7 @@ To watch it at run time (any target) → [runtime-observation](references/runtim
 
 ## 5 · Tools that are not on the machine
 
-Always ask the user first. The user installs them. The agent does not download tools from other places and does not use `npx` to pull packages at run time. While you wait, do what the kit's scripts can do, and record the missing part as `ยังไม่ได้ตรวจ` (not yet checked).
+Install them as the "Install a missing tool" row in section 2 says: inside a throwaway container from the official source, on the user's machine only when the owner named the tool or a `--trust` line covers it, otherwise as a notice under ต้องให้คุณทำ with the exact official command. The agent does not download tools from other places and does not use `npx` to pull packages at run time. While you wait, do what the kit's scripts can do, and record the missing part as `ยังไม่ได้ตรวจ` (not yet checked).
 
 ```bash
 node scripts/check-tools.mjs --target <native|android|web|network|firmware>   # check one group only
@@ -1901,7 +1901,7 @@ Table of tools, what each is used for, the official install source and prerequis
 ## 5.1 · `ilspycmd` (the .NET route)
 
 ```bash
-dotnet tool install ilspycmd --tool-path <scratch>/tools --version <x>   # ask the user first
+dotnet tool install ilspycmd --tool-path <scratch>/tools --version <x>   # per the install row in section 2
 <scratch>/tools/ilspycmd -p -o <scratch>/out <file.dll>
 ```
 
@@ -2499,7 +2499,7 @@ Imports tell you a lot without decompiling:
 - ASP.NET MVC with precompiled views: `.cshtml` comes back as a class under `<Assembly>.Views.<Controller>`.
 - Xamarin or .NET for Android: the C# code is in the APK's `assemblies/*.dll` (sometimes LZ4-compressed, starting with `XALZ`). Extract that, not `classes.dex`.
 - **NativeAOT** compiles to machine code, so .NET decompilers do not work. `pe_elf_info.py` will say `dotnet: False` even though strings contain .NET namespace names. Analyze it as native (sections 1 and 3). Recovered types are not the original C#.
-- A single-file bundle (one exe holding dlls) must be extracted first with `ilspycmd -d -o <out> App.exe`. If triage finds an obfuscator, stop and tell the user first. An obfuscated assembly gives only the outline; say so plainly.
+- A single-file bundle (one exe holding dlls) must be extracted first. `python -I scripts/dotnet_bundle.py App.exe` lists the entries (bundle header 2.0 or 6.0, name, type, size, compressed or raw) and `--extract <name> --out _to_delete/re/<ชื่อ>/bundle` writes one entry, refusing names that leave the folder entries that inflate past their stated size, and entries that claim more than 256 MiB unless `--max-mib N` raises the ceiling; `ilspycmd -d -o <out> App.exe` does the same when ilspycmd is installed. If triage finds an obfuscator, stop and tell the user first. An obfuscated assembly gives only the outline; say so plainly.
 - Common `ilspycmd` options: one type → `-t Namespace.TypeName` · IL instead of C# → `-il` · class list → `-l c` · dependencies in another folder → `-r <folder>` (checked against the ICSharpCode.ILSpyCmd README 2026-10-23).
 - ReadyToRun still has IL, so it decompiles normally. A trimmed build drops unused members, so missing code does not mean it never existed. (These 2 points come from general .NET documentation and have not been checked against ILSpy.)
 
@@ -2528,6 +2528,7 @@ Use when steps 1–4 cannot answer the question. The user installs Ghidra and th
 |---|---|---|
 | Sections named `UPX0` `UPX1` · a section with raw size 0 but large virtual size | Packed | Record the identity of the original file and the unpacked file separately · unpacking the stub does not mean you have the real program · ask the user before unpacking |
 | `.gopclntab` (script says `Go binary`) · string `go1.` | Go | Function names remain in pclntab · recent Ghidra versions can read them · `python -I scripts/go_buildinfo.py <file>` prints the Go version, main module, dependencies and build settings from the file without running it (Go 1.18 and newer; matches `go version -m` on 4 test builds) · GoReSym is archived (read-only) |
+| Any dynamic ELF | Libraries it loads | `python -I scripts/pe_elf_info.py <file> --deps` prints DT_NEEDED, SONAME, RPATH/RUNPATH, the interpreter and the GNU symbol versions it needs (matched `readelf -d -l -V` on 4 Debian binaries on 2026-12-17); it reads the file and never runs `ldd`, which can execute the target |
 | String `/rustc/` · `.cargo/registry` | Rust | Crate names come from paths in strings · no `.dep-v0` section does not mean no dependencies |
 | File with no header (firmware) | Raw binary | Need the architecture and entry point first; ask the user or read the device documentation · for an image with several parts see [firmware](firmware.md) |
 | `.wasm` | WebAssembly | WABT (`wasm2wat`) installed by the user · WAT is not the original source |
@@ -2608,7 +2609,7 @@ For a file triage cannot name, such as an old program's own data file:
 
 ## Python (PyInstaller)
 
-- A PE or ELF whose strings mention Python and PyInstaller. First `python -I scripts/pyinstaller_toc.py <file>` lists the archive (name · type · compressed or not · sizes) and `--extract <name> --out _to_delete/re/<ชื่อ>/py` writes one entry and prints its `.pyc` header (Python version from the magic number); it never unmarshals or runs code. PyInstaller 2.0-era cookies are not tested yet. To pull everything, pyinstxtractor (GPL-3.0) extracts the archive into `.pyc` files; pycdc or decompyle3 turns them into source for the Python versions their READMEs list.
+- A PE or ELF whose strings mention Python and PyInstaller. First `python -I scripts/pyinstaller_toc.py <file>` lists the archive (name · type · compressed or not · sizes) and `--extract <name> --out _to_delete/re/<ชื่อ>/py` writes one entry and prints its `.pyc` header (Python version from the magic number); it never unmarshals or runs code, and it refuses entries that claim more than 256 MiB unless `--max-mib N` raises the ceiling. PyInstaller 2.0-era cookies are not tested yet. To pull everything, pyinstxtractor (GPL-3.0) extracts the archive into `.pyc` files; pycdc or decompyle3 turns them into source for the Python versions their READMEs list.
 - `python -I scripts/triage.py <file>` notes a PyInstaller archive when it finds the cookie (magic `MEI\x0c\x0b\x0a\x0b\x0e`) in the last 64 KiB, and prints `python_version`, the Python library name and `pkg_length` from it. The cookie is only the entry point to the archive: extraction still needs pyinstxtractor.
 - These tools read the file and do not run the target. Record the Python version the archive names, because it decides how much comes back.
 

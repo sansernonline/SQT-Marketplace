@@ -46,7 +46,7 @@ Use for command files (slash commands · files in `commands/`) and for skills th
 ตรวจสิ่งที่ต้องมีก่อนเริ่ม (login · สิทธิ์ · ไฟล์ · รุ่นเครื่องมือ) · ขาดข้อไหนบอกวิธีแก้แล้วหยุด
 
 ## Plan
-บอกว่าจะทำอะไรเป็นข้อ ๆ · ขั้นที่ทำลายหรือย้อนยาก (ลบ · เขียนทับ · ส่งออก) ให้ถามยืนยันก่อน
+บอกว่าจะทำอะไรเป็นข้อ ๆ · ขั้นที่ทำลายหรือย้อนยาก (ลบ · เขียนทับ · ส่งออก) ลงเป็นรายการ รออนุมัติ และยังไม่ทำจนเจ้าของอนุมัติ
 
 ## Commands
 คำสั่งจริงที่รัน · ใช้ผลที่มีโครงสร้าง (JSON · exit code) ไม่ parse ข้อความที่คนอ่าน
@@ -69,8 +69,8 @@ For a plugin with 3 or more skills and a rule that every skill must follow, writ
 A skill that calls an outside tool's command may be newer than the installed tool. Put this recipe in that skill:
 
 1. The command is rejected (unknown flag · missing subcommand) → run `<tool> --version` and compare with the latest version (from the channel it was installed through, such as `npm view`), then tell the user both versions
-2. **Ask the user before upgrading** (an upgrade changes their machine)
-3. If permitted → upgrade through the same channel as the install (npm → npm · winget → winget), never across channels
+2. **Upgrade only when the owner named the tool this round or a `--trust` line covers it** (`workspace-rules` part `workspace-setup` step 7), because an upgrade changes their machine; otherwise put the exact upgrade command under ต้องให้คุณทำ as a notice, not a question, and stop at step 2 (owner 2026-12-17)
+3. When allowed → upgrade through the same channel as the install (npm → npm · winget → winget), never across channels
 4. Retry the original command **1 time** · if it still fails → report the real error message and the versions before and after, do not loop
 5. The skill states the minimum tested version in its body (for example "Claude Code 2.1.269 or later") so step 1 can compare
 

@@ -44,7 +44,7 @@ Open `references/screen-rules.md` (sections 1–8) for the full rules, tables an
 3. One level-1 item per screen (solid brand color + largest size) · one primary button
 4. Separate with spacing first, then a light line, then a shade; shadow only for things that really float
 5. Contrast: normal text 4.5 : 1 · large text, input borders and meaningful icons 3 : 1
-6. Every screen has Empty · Loading · Error · Partial · Success
+6. Every screen has Empty · Loading · Error · Partial · Success · Error text gives the cause and the next step, sits next to the field, and never relies on color alone (see `code-craft/references/cli-and-error-output.md`)
 7. Motion 100–350ms, never over 400ms · respect `prefers-reduced-motion`
 8. Pick one density (32–36 · 40–44 · 48–56px) and keep it · tap targets ≥ 44 pt iOS · ≥ 48 dp Android
 

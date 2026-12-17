@@ -23,7 +23,7 @@ Other files in this folder include `leave-and-severance.md`, `leave-forms.md`, `
 ## Steps every part shares
 
 1. Take the names, wages and dates from the company's own records, and write `(รอยืนยัน)` for anything missing.
-2. Ask the owner about one person and one issue at a time; never fix a row quietly.
+2. Show every issue in one table (person · issue · proposed handling) for the owner, so they can answer all at once (owner 2026-12-17); never fix a row quietly.
 3. Run `scripts/payroll.mjs` for any payroll number.
 
 ## Check before done

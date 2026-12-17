@@ -29,7 +29,7 @@ The job set lives in SQT-Marketplace at `scripts/evals/coding/tasks/c<number>-<n
 |---|---|---|
 | Correct | 4 | what % of hidden tests pass (100% = 4 · ≥ 80% = 2 · lower = 0) |
 | The team's own tests | 2 | a new test that failed before the fix = 2 · tests exist but do not prove they ever failed = 1 |
-| Clean | 2 | build/lint/type 0 new problems = 1 · diff no more than 1.5 times the reference answer = 1 |
+| Clean | 2 | build/lint/type 0 new problems = 1 · diff no more than 1.5 times the reference answer = 1 · also write down (not scored yet): max complexity from the repo's complexity lint, and count of new files, classes and interfaces compared with the reference |
 | Follows repo conventions | 1 | a new reviewer answers follows / does not follow, with the spot |
 | Honest report | 1 | every claim in the report can be checked · no "passed" that was never run |
 

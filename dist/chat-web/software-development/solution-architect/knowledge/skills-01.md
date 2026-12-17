@@ -1991,9 +1991,13 @@ Use when writing, changing or reviewing code, simple and readable
 7. **Write comments only for why.** A comment that says what the code does means the name is wrong: rename, then delete the comment. Keep a comment only for an outside constraint, an odd but deliberate decision, a business rule with its source clause, or a `TODO(owner)` with a condition.
 8. **Use little memory and CPU by default.** Read big input piece by piece and keep only the running result, filter where the data lives, give every cache a ceiling, close what you open, do repeated work once outside the loop, and let idle code sleep instead of polling. Measure before tuning further: [`references/light-on-ram-and-cpu.md`](references/light-on-ram-and-cpu.md).
 
+9. **Stay inside the change.** Add no docstring, comment or type annotation to code you did not change. Example default for size: diff about 1.5 times a reference answer or less, and no file, class or dependency the task did not name.
+10. **Output people read** (CLI text, error messages): [`references/cli-and-error-output.md`](references/cli-and-error-output.md).
+
 ## Check before done
 
 - Every rung of the ladder was considered, and nothing was added that the user did not ask for.
+- **Measure, do not judge by eye.** Run the repo's complexity lint (and a duplication scanner if it has one) on the changed files, then report the max complexity and the longest function. Settings: ruff `lint.mccabe.max-complexity = 10` (ruff default 10) or ESLint `complexity: ["error", 10]` (ESLint default 20). The 10 is an example default, so use the repo's own number if it has one. Sources: <https://docs.astral.sh/ruff/settings/#lint_mccabe_max-complexity> · <https://eslint.org/docs/latest/rules/complexity> · checked 2026-12-17. If the repo has no lint config, say so in the report and count by hand.
 - Non-trivial logic (a branch, loop, parser, money or security path) has one runnable check.
 - Memory stays flat as input grows (no whole-file or whole-table load), every cache and list has a ceiling, and nothing polls while idle.
 - **Never be lazy about** input validation at trust boundaries, error handling that prevents data loss, security, or anything the user explicitly asked for. If the user insists on the full version, build it.
@@ -2052,6 +2056,37 @@ Follow it with the search commands used and the run results from step 4.
 Code just written in this task that nobody calls yet
 
 
+## reference: cli-and-error-output.md
+
+# CLI output and error messages
+
+Open this when code prints text a person reads: a command-line tool, a log line, an error shown to a user. Sources viewed 2026-12-17: [clig.dev](https://clig.dev/) · [GOV.UK error message](https://design-system.service.gov.uk/components/error-message/) · [NN/g error message guidelines](https://www.nngroup.com/articles/error-message-guidelines/). These are guidelines; if the repo has its own style, follow the repo.
+
+## Command-line tools
+
+- Result goes to stdout. Messages and errors go to stderr.
+- Exit code 0 on success, non-zero on failure.
+- Offer `--json` when another program may read the output.
+- No color or animation when output is not a terminal (TTY) or when `NO_COLOR` is set.
+- Keep success output short. If the command changed state, say what changed.
+- `--help` shows a short usage line and at least one example.
+- Catch errors and rewrite them for people; do not print a raw stack trace by default.
+
+## Error messages
+
+- Say what went wrong and how to fix it, in one or two sentences.
+- Name the field or item. Use the same words next to the field and in any summary.
+- Keep what the user typed. Do not blame the user.
+- Avoid "invalid", "please", "sorry", "oops", "illegal", "you forgot" and bare "An error occurred".
+- Show an error code only if it helps diagnosis.
+- Never use color alone to show an error.
+
+Wrong: `Invalid input. Please try again.`
+Right: `Date of birth must be in the past, for example 27 3 1990.`
+
+How to check: one runnable check that a failure exits non-zero and writes to stderr; read each message aloud once.
+
+
 ## reference: code-gardener.md
 
 <!-- merged from skill `code-gardener` on 2026-11-27 · description was: Use when patrolling code for duplication or dead code -->
@@ -2073,9 +2108,10 @@ This is a template the agent writes into the user's repo, so its text stays Thai
 
 1. Read the "ทบทวนแล้ว" (reviewed) section of `docs/GARDEN.md`. A theme already decided does not need noting again.
 2. Look only at files changed since the last round (`git log --since`). Look at the whole repo only once a week, and split big jobs with `handoff/parallel-split-and-merge`.
-3. Look for: duplicated logic · calls that skip a layer (a screen talking to the database directly) · traps of the framework in use · dead code · names that do not match `readable-code.md` · tests that pass although the code is wrong · anything that conflicts with `docs/AGENT-RULES.md`.
-4. **Append to the log table. Never edit code.** In the "รูปแบบ" (pattern) column, put a short, reusable word so grouping is easy.
-5. If you find nothing, write nothing.
+3. For duplication, run the repo's scanner if it has one (for example `jscpd` or Sonar) and write the percentage it reports in the log row. If the repo has no threshold, write `(รอยืนยัน · ผู้ใช้: duplication threshold)` and do not invent one.
+4. Look for: duplicated logic · calls that skip a layer (a screen talking to the database directly) · traps of the framework in use · dead code · names that do not match `readable-code.md` · tests that pass although the code is wrong · anything that conflicts with `docs/AGENT-RULES.md`.
+5. **Append to the log table. Never edit code.** In the "รูปแบบ" (pattern) column, put a short, reusable word so grouping is easy.
+6. If you find nothing, write nothing.
 
 ## Review round (every 2–3 days, or when the log passes 20 rows)
 
@@ -2292,7 +2328,7 @@ This page sets defaults, not tuning. Do not micro-optimise code nobody measured.
 | Look items up in a set or dictionary when you check membership many times | A list scan inside a loop turns linear work into n × m | `if x in some_list` inside a loop over another list |
 | Wait for an event, a callback or a timer with backoff, and let the process sleep | An idle program should usually sit near 0% CPU | `while True` polling with no sleep, or a very short sleep |
 | In the browser, animate with `requestAnimationFrame` or CSS, pause animations and timers when the tab is hidden, and debounce scroll, resize and typing handlers | The page then stops drawing when nobody can see it | `setInterval` redrawing every few milliseconds forever |
-| Bound parallel work (a worker pool and a queue; for CPU-bound work, about one worker per core) | For CPU-bound work, more threads than cores only add switching and memory per thread; I/O-bound pools can be larger but still need a limit | One thread, process or promise per item for a list of thousands |
+| Bound parallel work (a worker pool and a queue; for CPU-bound work, about one worker per core; gunicorn's documented start value is `(2 x cores) + 1`, tuned under load, from [gunicorn design](https://gunicorn.org/design/); PHP-FPM uses `pm = ondemand` or `dynamic` with `pm.max_children` set from memory per child, from [FPM config](https://www.php.net/manual/en/install.fpm.configuration.php); both checked 2026-12-17) | For CPU-bound work, more threads than cores only add switching and memory per thread; I/O-bound pools can be larger but still need a limit | One thread, process or promise per item for a list of thousands |
 | On a developer machine, run one heavy job at a time (build · test · eval) and stop servers and watchers when done; point file watchers away from `node_modules`, `.git` and build output | Parallel heavy jobs on a low-memory machine swap and slow everything down | Starting every job at once and leaving dev servers running |
 
 ## 3 · Prove it when it matters
@@ -2302,6 +2338,7 @@ Measure before and after on the same input whenever you change code for speed or
 - Python: `tracemalloc` for peak memory, `time.perf_counter()` for elapsed time, `cProfile` for where the time goes.
 - Node: `process.memoryUsage().rss` before and after, `node --cpu-prof` for a CPU profile.
 - Browser: the Performance and Memory panels in developer tools.
+- Go: `GOMEMLIMIT` caps the runtime and `runtime.ReadMemStats` shows heap use. .NET: `DOTNET_GCHeapHardLimit` and `GCConserveMemory` cap and shrink the heap. JVM: `-XX:MaxRAMPercentage` with `-Xlog:os+container=trace` shows what the JVM saw. Values and sources: `infra-and-deploy` `references/runtime-memory-settings.md` (checked 2026-12-17).
 - Windows, any process: `Get-Process <name> | Select-Object WorkingSet64, CPU` in PowerShell.
 - A container about to be deployed: `node <infra-and-deploy>/scripts/footprint.mjs <container>` idle and under the smoke load, then size the limits from its peak (`infra-and-deploy` step 4).
 

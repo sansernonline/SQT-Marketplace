@@ -37,6 +37,7 @@ Default is **Blueprint** (`render.yaml`). Dashboard for logs, rollback and `sync
 ### 4 · Write render.yaml
 Start from [`assets/render.yaml`](../assets/render.yaml). Rules that change what you write:
 - **Always write `plan`** for every web service and database: if unset, web gets `0.5c-512mb` and Postgres `0.1c-256mb`, both paid.
+- **Free plan** is 0.1 CPU and 512 MB RAM, spins down after 15 minutes without inbound traffic (back up in about a minute) and has 750 free instance hours a month ([Render free](https://render.com/docs/free), checked 2026-12-17). Plans and prices: read [compute plans](https://render.com/docs/compute-plans) on the day. A 512 MB container needs a runtime heap cap below 512 MB ([`runtime-memory-settings.md`](runtime-memory-settings.md)).
 - Required: `name` · `type` · `runtime` (except `keyvalue`) · `buildCommand` (if not Docker) · `startCommand` (static: `staticPublishPath`) · cron needs `schedule`. `name` and `type` cannot change after creation.
 - Secrets: `sync: false` (asks only when the Blueprint is first created; later edits in the file do nothing, change them in the Dashboard; not usable in an environment group). Random values: `generateValue: true`.
 - Database: `fromDatabase` → `connectionString`; never copy the password. **Write the same `region` for web and database** (default `oregon`; the internal URL needs same account and region). Pick a region near the users; names not yet checked.

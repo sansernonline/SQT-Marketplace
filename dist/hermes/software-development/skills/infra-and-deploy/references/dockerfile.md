@@ -16,6 +16,8 @@ RUN npm run build && npm prune --omit=dev
 
 FROM node:22-slim@sha256:<digest-จริง> AS runtime
 ENV NODE_ENV=production
+# ตั้งจาก limit ของ container (เช่น 75% ของ --memory) · ค่าตัวอย่าง ต้องแทนด้วยค่าที่วัดจริง
+ENV NODE_OPTIONS=--max-old-space-size=384
 WORKDIR /app
 # UID/GID ระบุเอง ไม่ให้เปลี่ยนตามรอบ build · ต้องตรงกับ runAsUser ใน manifest
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid 10001 --no-log-init --no-create-home app
@@ -27,6 +29,7 @@ CMD ["node", "dist/server.js"]
 ```
 
 - The example above uses `node:22-slim` only to show the shape. Look up the real base image version in the registry on the build date, then pin the digest (`(ยังไม่ได้ตรวจ)` (not yet checked) whether 22 is still a usable version on the date you use this skill)
+- `NODE_OPTIONS=--max-old-space-size=384` assumes a 512 MiB limit (75%, the ratio in the Node CLI docs example, checked 2026-12-17: 1536 of 2048 MiB). Change it with the limit; `--max-old-space-size-percentage` also exists, `(ยังไม่ได้ตรวจ)` which Node version added it ([Node CLI](https://nodejs.org/api/cli.html)). Other runtimes: [`runtime-memory-settings.md`](runtime-memory-settings.md)
 - `CMD` uses the exec form (`["node", ...]` ) so the process receives the SIGTERM signal directly and shuts down cleanly per `web-service-essentials` item 4
 
 ## Why do it this way (checked 2026-10-27)
@@ -37,6 +40,7 @@ CMD ["node", "dist/server.js"]
 | Pin the digest | "By pinning your images to a digest, you're guaranteed to always use the same image version" · trade-off: no automatic security patches; the docs recommend Dependabot (`package-ecosystem: "docker"`) to push versions forward on a schedule |
 | `USER` not root | "If a service can run without privileges, use `USER`" · set the UID/GID yourself so it is repeatable |
 | `.dockerignore` | Uses the same format as `.gitignore` to exclude files from the build context |
+| .NET base image | Alpine, distroless and Ubuntu chiseled tags are the size-optimised ones; they lack ICU and tzdata, so set `InvariantGlobalization=true`. Chiseled has `-aot` and `-extra` variants; Native AOT trades dynamic loading for a smaller footprint (checked 2026-12-17: [container images](https://learn.microsoft.com/en-us/dotnet/core/docker/container-images), [Native AOT](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/)) |
 | Reduce size | Use a small base · install no more packages than needed · `apt-get install --no-install-recommends` then `rm -rf /var/lib/apt/lists/*` in the same `RUN` |
 
 ## Minimum `.dockerignore`

@@ -29,6 +29,8 @@ Not for: Claude Code's own `/simplify` command · more detail on code (if instal
 - [ ] Every added part has a reason it is needed now, not "just in case".
 - [ ] Still complete on correctness, safety and what the user asked for.
 - [ ] Duties still clearly separated, not squashed into one place to look short.
+- [ ] Measurable (example defaults): code diff about 1.5 times a reference or less; no file, class or dependency the task did not name; no docstring, comment or type annotation added to code you did not change.
+- [ ] When reviewing for simplicity, ask only for correctness gaps and say "skip style", because a reviewer told to find problems adds abstraction (source: Claude Code best practices, <https://code.claude.com/docs/en/best-practices>, checked 2026-12-17).
 
 ## References
 - [`references/architecture-and-anti-patterns.md`](references/architecture-and-anti-patterns.md) — open for architecture, specs, plans or designs: architecture do and avoid, extra checks per output type, anti-patterns to reject (future-proofing · layer cake · resume-driven design), wrong and right examples

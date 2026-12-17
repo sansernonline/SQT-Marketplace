@@ -425,7 +425,7 @@ Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
 1. **Search the repo before asking.** Read the existing config, scripts and variable names first, then decide the rest (list under ตัดสินใจเอง).
 2. **Pass the money gate before anything paid.** State the plan and monthly price from the current pricing page, with the date you checked it. If the user has not set a limit, create nothing paid.
 3. **Show the plan before the change.** For Terraform, a person reads the `plan` in a pull request first. For a deletion, list the listing first, then ask.
-4. **Size the deploy from a measurement, not a guess** (owner 2026-12-16: use as little RAM and CPU as possible in production). Build the production image (multi-stage, slim base, production dependencies only, per [`references/dockerfile.md`](references/dockerfile.md)), run it with production settings (no dev server, file watcher or debug logging; worker or thread count set for the target's cores), then run `node scripts/footprint.mjs <container> --seconds 60` twice: idle, and while the smoke load from `test-automation` (`assets/k6-smoke.yml`) runs. Idle CPU should sit near 0%; a busy idle is a bug (`code-craft` `references/light-on-ram-and-cpu.md`). Set the memory and CPU limits from the measured peak (`--memory` and `--cpus` in Docker, `resources.requests` and `limits` in Kubernetes per [`references/manifest-checklist.md`](references/manifest-checklist.md)) and pick the smallest plan above them. For a platform that builds from source with no image of yours (Render native runtime, a serverless function, a process on a VM), run the same build and start command locally inside a matching base image and measure it there with `footprint.mjs`, then read the platform's own memory and CPU graph after the smoke load; a run nobody measured is written down as not measured. Write the numbers and the date in the deploy notes, and after the first week compare them with the platform's own metrics: size down when the real peak sits far below the limit.
+4. **Size the deploy from a measurement, not a guess** (owner 2026-12-16: use as little RAM and CPU as possible in production). Build the production image (multi-stage, slim base, production dependencies only, per [`references/dockerfile.md`](references/dockerfile.md)), run it with production settings (no dev server, file watcher or debug logging; worker or thread count set for the target's cores), then run `node scripts/footprint.mjs <container> --seconds 60` twice: idle, and while the smoke load from `test-automation` (`assets/k6-smoke.yml`) runs. Set each runtime's own heap or worker cap from the container limit first ([`references/runtime-memory-settings.md`](references/runtime-memory-settings.md)). Idle CPU should sit near 0%; a busy idle is a bug (`code-craft` `references/light-on-ram-and-cpu.md`). Set the memory and CPU limits from the measured peak (`--memory` and `--cpus` in Docker, `resources.requests` and `limits` in Kubernetes per [`references/manifest-checklist.md`](references/manifest-checklist.md)) and pick the smallest plan above them. For a platform that builds from source with no image of yours (Render native runtime, a serverless function, a process on a VM), run the same build and start command locally inside a matching base image and measure it there with `footprint.mjs`, then read the platform's own memory and CPU graph after the smoke load; a run nobody measured is written down as not measured. Write the numbers and the date in the deploy notes, and after the first week compare them with the platform's own metrics: size down when the real peak sits far below the limit.
 
 ## Check before done
 
@@ -443,7 +443,7 @@ Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
 ## References
 
 - [`assets/`](assets/) — starter files: Dockerfiles, compose files, `render.yaml`, the B2 deploy workflow, the B2 and R2 presign scripts, and the sandbox script (`sandbox.ps1`)
-- [`scripts/footprint.mjs`](scripts/footprint.mjs) — measures a running container's peak and average memory and CPU with `docker stats`, suggests a memory limit, and fails when `--max-mem-mib` or `--max-cpu-pct` is exceeded (usable as a CI gate); `--self-test` checks the parser
+- [`scripts/footprint.mjs`](scripts/footprint.mjs) — measures a running container's peak and average memory and CPU with `docker stats`, reads the cgroup v2 `memory.peak` and `oom_kill` when the container has `cat` (else samples only, with a note), suggests a memory limit, and fails when `--max-mem-mib` or `--max-cpu-pct` is exceeded (usable as a CI gate); `--self-test` checks the parsers
 - [`references/sources.md`](references/sources.md) — where the dated facts came from (checked 2026-11-05 for Render and B2)
 
 
@@ -1149,6 +1149,8 @@ RUN npm run build && npm prune --omit=dev
 
 FROM node:22-slim@sha256:<digest-จริง> AS runtime
 ENV NODE_ENV=production
+# ตั้งจาก limit ของ container (เช่น 75% ของ --memory) · ค่าตัวอย่าง ต้องแทนด้วยค่าที่วัดจริง
+ENV NODE_OPTIONS=--max-old-space-size=384
 WORKDIR /app
 # UID/GID ระบุเอง ไม่ให้เปลี่ยนตามรอบ build · ต้องตรงกับ runAsUser ใน manifest
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid 10001 --no-log-init --no-create-home app
@@ -1160,6 +1162,7 @@ CMD ["node", "dist/server.js"]
 ```
 
 - The example above uses `node:22-slim` only to show the shape. Look up the real base image version in the registry on the build date, then pin the digest (`(ยังไม่ได้ตรวจ)` (not yet checked) whether 22 is still a usable version on the date you use this skill)
+- `NODE_OPTIONS=--max-old-space-size=384` assumes a 512 MiB limit (75%, the ratio in the Node CLI docs example, checked 2026-12-17: 1536 of 2048 MiB). Change it with the limit; `--max-old-space-size-percentage` also exists, `(ยังไม่ได้ตรวจ)` which Node version added it ([Node CLI](https://nodejs.org/api/cli.html)). Other runtimes: [`runtime-memory-settings.md`](runtime-memory-settings.md)
 - `CMD` uses the exec form (`["node", ...]` ) so the process receives the SIGTERM signal directly and shuts down cleanly per `web-service-essentials` item 4
 
 ## Why do it this way (checked 2026-10-27)
@@ -1170,6 +1173,7 @@ CMD ["node", "dist/server.js"]
 | Pin the digest | "By pinning your images to a digest, you're guaranteed to always use the same image version" · trade-off: no automatic security patches; the docs recommend Dependabot (`package-ecosystem: "docker"`) to push versions forward on a schedule |
 | `USER` not root | "If a service can run without privileges, use `USER`" · set the UID/GID yourself so it is repeatable |
 | `.dockerignore` | Uses the same format as `.gitignore` to exclude files from the build context |
+| .NET base image | Alpine, distroless and Ubuntu chiseled tags are the size-optimised ones; they lack ICU and tzdata, so set `InvariantGlobalization=true`. Chiseled has `-aot` and `-extra` variants; Native AOT trades dynamic loading for a smaller footprint (checked 2026-12-17: [container images](https://learn.microsoft.com/en-us/dotnet/core/docker/container-images), [Native AOT](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/)) |
 | Reduce size | Use a small base · install no more packages than needed · `apt-get install --no-install-recommends` then `rm -rf /var/lib/apt/lists/*` in the same `RUN` |
 
 ## Minimum `.dockerignore`
@@ -1902,13 +1906,15 @@ spec:
         - { name: tmp, emptyDir: {} }
 ```
 
+Resize a running pod without a restart by patching `requests` and `limits` through the `resize` subresource: cluster 1.33 or later, kubectl 1.32 or later ([resize docs](https://kubernetes.io/docs/tasks/configure-pod-container/resize-container-resources/), checked 2026-12-17; `resizePolicy` and memory-decrease limits `(ยังไม่ได้ตรวจ)`).
+
 `maxUnavailable: 0` is our choice, not the default (the default of both `maxSurge` and `maxUnavailable` is 25% · [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) checked 2026-10-27) · set to 0 so the new pod is ready before the old pod is removed; spare capacity is required
 
 ## Why each part is there
 
 | Part | Fact from the docs (checked 2026-10-27) |
 |---|---|
-| requests/limits | A request is the guaranteed amount the scheduler uses to choose a node · a limit is the ceiling · CPU over the ceiling is throttled, while memory over it may get the container killed (OOM) ([Resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)) · we set a memory limit but no CPU limit; this is team practice, not a requirement of the docs. If the cluster enforces a CPU limit, set it as required |
+| requests/limits | A request is the guaranteed amount the scheduler uses to choose a node · a limit is the ceiling · CPU over the ceiling is throttled, while memory over it may get the container killed (OOM) ([Resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)) · we set a memory limit but no CPU limit; this is team practice, not a requirement of the docs. Set the runtime heap cap from `limits.memory` (table in [`runtime-memory-settings.md`](runtime-memory-settings.md)). Go 1.25 reads only a CPU limit, never a request, so with no CPU limit it sizes to every node core: set `GOMAXPROCS` yourself ([Go 1.25](https://go.dev/doc/go1.25), checked 2026-12-17). If the cluster enforces a CPU limit, set it as required |
 | `startupProbe` | Gives startup time = `failureThreshold × periodSeconds` (30 × 10 = 300 seconds), after which liveness starts working · if startup does not pass before the time runs out, the container is killed ([Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)) |
 | `readinessProbe` | A pod that is not ready gets no traffic from the Service, and it runs for the whole life of the container (Probes) |
 | liveness and readiness use different paths | Never let liveness check the database or an external service; see [`web-service-essentials`](../../web-service-essentials/SKILL.md) item 1 |
@@ -2103,6 +2109,7 @@ Default is **Blueprint** (`render.yaml`). Dashboard for logs, rollback and `sync
 ### 4 · Write render.yaml
 Start from [`assets/render.yaml`](../assets/render.yaml). Rules that change what you write:
 - **Always write `plan`** for every web service and database: if unset, web gets `0.5c-512mb` and Postgres `0.1c-256mb`, both paid.
+- **Free plan** is 0.1 CPU and 512 MB RAM, spins down after 15 minutes without inbound traffic (back up in about a minute) and has 750 free instance hours a month ([Render free](https://render.com/docs/free), checked 2026-12-17). Plans and prices: read [compute plans](https://render.com/docs/compute-plans) on the day. A 512 MB container needs a runtime heap cap below 512 MB ([`runtime-memory-settings.md`](runtime-memory-settings.md)).
 - Required: `name` · `type` · `runtime` (except `keyvalue`) · `buildCommand` (if not Docker) · `startCommand` (static: `staticPublishPath`) · cron needs `schedule`. `name` and `type` cannot change after creation.
 - Secrets: `sync: false` (asks only when the Blueprint is first created; later edits in the file do nothing, change them in the Dashboard; not usable in an environment group). Random values: `generateValue: true`.
 - Database: `fromDatabase` → `connectionString`; never copy the password. **Write the same `region` for web and database** (default `oregon`; the internal URL needs same account and region). Pick a region near the users; names not yet checked.
@@ -2211,6 +2218,33 @@ From the course. The numbers are examples, not defaults.
 2. Every machine you made carries your label and a deadline.
 3. Hashes matched before each destroy.
 4. The list command shows no machine of yours left, and the real cost is in the report.
+
+
+## reference: runtime-memory-settings.md
+
+# Runtime memory and CPU settings per language, for a container
+
+Used with step 4 of [`SKILL.md`](../SKILL.md) · all rows checked 2026-12-17 on the linked official pages
+
+Each runtime sizes its heap or worker count from the host unless told otherwise. Set the cap from the container limit (`--memory`, `limits.memory`), then measure with `scripts/footprint.mjs`. A cap near the limit leaves no room for thread stacks, buffers and native memory: vendors use 75% (.NET default, Node doc example) to 90-95% (Go) of the limit.
+
+| Runtime | Default in a container | Set this | Source |
+|---|---|---|---|
+| Node | V8 heap flag not set from the container limit here `(ยังไม่ได้ตรวจ)` whether Node reads the cgroup by default | `NODE_OPTIONS=--max-old-space-size=<MiB>` (doc example: 1536 on a 2048 MiB machine) or `--max-old-space-size-percentage=<1-100>`, which wins over the MiB flag (the "added in" version was not visible, so `(ยังไม่ได้ตรวจ)` your Node version supports it). Near the limit V8 spends more time on garbage collection | [Node CLI](https://nodejs.org/api/cli.html) |
+| Python gunicorn | One worker unless set | Start at `(2 x cores) + 1` workers and adjust under load; 4-12 workers usually handle heavy traffic. Threads use less memory than extra worker processes; workers isolate faults better. `max_requests`, `--preload` and uvicorn: `(ยังไม่ได้ตรวจ)` | [gunicorn design](https://gunicorn.org/design/) |
+| .NET | Workstation GC for a standalone app, but the host decides for hosted apps such as ASP.NET Core, so check `System.GC.Server` in the published `runtimeconfig.json` ([workstation vs server GC](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/workstation-server-gc), read 2026-12-17); one logical CPU always gets Workstation; heap hard limit is 75% of the container limit when `GCHeapHardLimit` is unset | `DOTNET_GCHeapHardLimit` (hex in env, decimal in `runtimeconfig.json`) or `GCHeapHardLimitPercent`; `GCConserveMemory` 0-9 (start at 5-7) for a smaller heap with more GCs; `DOTNET_gcConcurrent=0` turns off background GC; DATAS is on by default from .NET 9 and only affects Server GC | [GC config](https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector) (page dated 2026-02-09) |
+| .NET images | Alpine, distroless and Ubuntu chiseled have no ICU or tzdata | They work only with `InvariantGlobalization=true`. Chiseled has `-aot` and `-extra` tags. Native AOT gives a smaller footprint but has no dynamic loading or `Reflection.Emit`, and trimming is required | [container images](https://learn.microsoft.com/en-us/dotnet/core/docker/container-images) · [Native AOT](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/) |
+| JVM (JDK 21) | Container support on; `MaxRAMPercentage` is 25%, which wastes memory in a small container | `-XX:MaxRAMPercentage=<n>`; `-XX:+UseSerialGC` for small simple apps (default is G1); `-XX:ActiveProcessorCount=<n>` to size GC and ForkJoinPool threads; `-XX:MaxMetaspaceSize` is unlimited by default, so cap it; check with `-Xlog:os+container=trace`. When Serial is chosen automatically: `(ยังไม่ได้ตรวจ)` | [java command](https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html) |
+| Go | Go 1.25 sets `GOMAXPROCS` from the cgroup CPU limit (never the request); memory has no cap | `GOMEMLIMIT` (soft limit; leave 5-10% headroom below the container limit). With no CPU limit Go sees every node core, so set `GOMAXPROCS` yourself. A limit set too near the live heap makes the GC thrash | [Go 1.25](https://go.dev/doc/go1.25) · [GC guide](https://go.dev/doc/gc-guide) |
+| PHP-FPM | `pm.max_children` is mandatory; `pm.max_requests` default 0 | `pm = ondemand` (children start on request, idle ones die after `pm.process_idle_timeout`, default 10 s) or `dynamic`; set `pm.max_children` from memory per child; `pm.max_requests` respawns a child to contain leaks | [FPM config](https://www.php.net/manual/en/install.fpm.configuration.php) |
+| Postgres | `shared_buffers` 128MB, `work_mem` 4MB, `maintenance_work_mem` 64MB | `shared_buffers` about 25% of RAM on a dedicated server of 1 GB or more (above 40% rarely helps). `work_mem` is per operation, not per session, and hash operations use it times `hash_mem_multiplier` (2.0), so worst case is far above `max_connections x work_mem`. `max_connections` default and pooler (pgbouncer) advice: `(ยังไม่ได้ตรวจ)` | [resource config](https://www.postgresql.org/docs/current/runtime-config-resource.html) |
+
+## Memory limit and CPU
+
+- Kernel behaviour: a CPU limit throttles; a memory limit kills the process (OOM) ([K8s resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/), checked 2026-12-17).
+- Whether to set a CPU limit is disputed; our checklist sets a memory limit and no CPU limit (`manifest-checklist.md`).
+- `scripts/footprint.mjs` prints the cgroup `memory.peak`, the true peak. `docker stats` subtracts cache, so it reads lower ([docker stats](https://docs.docker.com/reference/cli/docker/container/stats/) · [cgroup v2](https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html), checked 2026-12-17).
+- The headroom of 1.3 in the script is a starting value with no official source.
 
 
 ## reference: s3-and-presign.md

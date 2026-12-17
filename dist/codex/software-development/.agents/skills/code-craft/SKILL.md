@@ -34,9 +34,13 @@ description: Use when writing, changing or reviewing code, simple and readable
 7. **Write comments only for why.** A comment that says what the code does means the name is wrong: rename, then delete the comment. Keep a comment only for an outside constraint, an odd but deliberate decision, a business rule with its source clause, or a `TODO(owner)` with a condition.
 8. **Use little memory and CPU by default.** Read big input piece by piece and keep only the running result, filter where the data lives, give every cache a ceiling, close what you open, do repeated work once outside the loop, and let idle code sleep instead of polling. Measure before tuning further: [`references/light-on-ram-and-cpu.md`](references/light-on-ram-and-cpu.md).
 
+9. **Stay inside the change.** Add no docstring, comment or type annotation to code you did not change. Example default for size: diff about 1.5 times a reference answer or less, and no file, class or dependency the task did not name.
+10. **Output people read** (CLI text, error messages): [`references/cli-and-error-output.md`](references/cli-and-error-output.md).
+
 ## Check before done
 
 - Every rung of the ladder was considered, and nothing was added that the user did not ask for.
+- **Measure, do not judge by eye.** Run the repo's complexity lint (and a duplication scanner if it has one) on the changed files, then report the max complexity and the longest function. Settings: ruff `lint.mccabe.max-complexity = 10` (ruff default 10) or ESLint `complexity: ["error", 10]` (ESLint default 20). The 10 is an example default, so use the repo's own number if it has one. Sources: <https://docs.astral.sh/ruff/settings/#lint_mccabe_max-complexity> · <https://eslint.org/docs/latest/rules/complexity> · checked 2026-12-17. If the repo has no lint config, say so in the report and count by hand.
 - Non-trivial logic (a branch, loop, parser, money or security path) has one runnable check.
 - Memory stays flat as input grows (no whole-file or whole-table load), every cache and list has a ceiling, and nothing polls while idle.
 - **Never be lazy about** input validation at trust boundaries, error handling that prevents data loss, security, or anything the user explicitly asked for. If the user insists on the full version, build it.

@@ -1,493 +1,3 @@
-# skill: context-budget
-
-Use when a task reads large material or writes long output
-
-# context-budget — decide before you read what enters context
-
-> **One rule:** decide **before** you read, not regret it after. Tokens that enter context cannot be removed, except by `/clear` (drops everything) · `/compact` (shrinks to a summary) · `/rewind` (cuts back to an earlier point). Things you read in (files · PDFs · web pages · search results · command output) are the biggest source, so be most disciplined about them. If a Command-Line Interface (CLI) can do what a Model Context Protocol (MCP) tool does, use the CLI.
-
-## Use when
-- About to read something big: a folder of documents · a long PDF · several web pages · search results · a whole code project · command output that may be long.
-- Starting work on a folder or project whose structure you do not know.
-- Context fills unusually fast, or `/compact` triggers often.
-- Setting context rules for the whole team or every project.
-
-Not for: shorter **answers** → `human-writing/answer-shape` · work summary across sessions → `handoff` · where temp files go → `workspace-rules/temp-file-discipline` · a coding loop that must survive context loss → `spec-to-code-loop` (plugin `software-development`).
-
-## Steps
-
-### 2 · Before reading, choose the route
-- Know the file, page and line → read only that range (item 3); several items → read them together in one message.
-- Need to find where it is → bounded search (item 3).
-- Must search across many items whose location you do not know → send a subagent (item 4).
-- Must convert, merge or count a lot of data → write to a file and read only the summary (item 5).
-
-If you do not know how big the thing is, check the size first: PDF pages · file count and size in a folder (`ls -l`, `du -h`) · lines (`wc -l`).
-
-### 3 · Read only a range, and search with a boundary
-3 numeric rules (use them as they are if the user's `CLAUDE.md` has no "งบ context" section): **read only a range of any file over 300 lines** · **add `--glob` to `grep`/`rg`** · **end with `| head -50`**.
-
-| Thing | How to read it |
-|---|---|
-| Folder of documents | Names and sizes first, then open only files whose names match the question |
-| PDF · long report | Table of contents first, then name the pages or chapters |
-| Web page | Ask for only the part you need (a number, a date, one heading) |
-| Code | `rg -l` to learn which file, then drill in · `-C2` context is enough |
-| Session files · `.jsonl` logs | One line can be megabytes: never `cat` · `wc -l -c <file>` first · find long lines with `awk 'length>100000{print NR": "length}' <file> \| head -20` · read one field at a time with `cut -c1-2000` or `jq` |
-
-Read the whole file when you are about to overwrite it, or it is short, or you must understand all of it to edit correctly and it is under ~300 lines.
-
-### 4 · Send a subagent instead (the biggest saving)
-A subagent has its own context: it can read 20 items and send back one paragraph.
-
-| Use a subagent when | Do it yourself when |
-|---|---|
-| You expect to read over 20k tokens or over 5 files whose location you do not know (default, not measured; estimate from the step's PERT in `superuser/model-scorecard` if present), or must search across many items to answer one question | You know the files and locations, even 4–6 of them: read them together in one message, faster than a new subagent |
-| Exploring an unknown folder or project · checking across many files | Editing the file already open · work that needs full detail to continue |
-
-**Always set the format and length of the result**, or the subagent returns a long report and you save nothing. Wrong: "Take a look at these 12 contracts". Right: "Find the expiry date, penalty and renewal terms of each contract. Return a table, 1 line per contract, with file:page. Do not paste contract text. At most 15 lines." Code work: "Return a list of file:line in call order, do not paste code".
-
-### 5 · Write to a file instead of holding it in the conversation
-```bash
-<command with long output> > <temp folder>/out.log 2>&1; tail -20 <temp folder>/out.log
-```
-Use it for text pulled from the web or PDFs · big data tables (filter or count with a script, do not read every row) · test results · logs · file conversions. Where to put these files → `workspace-rules/temp-file-discipline`. Note what you find into a file on the first pass so you do not read it again.
-
-If it repeats on every task, let a hook filter long output before it enters context: coding example in `superuser` → `references/code-extensions.md` (the addition in plugin `software-development`).
-
-### 6 · So the next session does not explore again
-Work you return to often needs a short map that **loads automatically**: where things are · what must not be read · commands used often. General work: the section "ของอยู่ที่ไหน" in `.claude/superuser/CONTEXT.md`, at most 40 lines. Files with other names (`notes.md`) do not load themselves, so they are wasted. An outdated map is worse than none: no full file list or change history in it. Code work (project and folder `CLAUDE.md`, example maps) → `superuser` → `references/code-extensions.md`.
-
-### 7 · Other settings that help
-Turn off MCP servers and plugins you do not use · pick model and effort at the start · `/clear` when the topic changes · project `CLAUDE.md` at most 40 lines (table with reasons: [`references/settings.md`](references/settings.md)) · on Windows (Git Bash · PowerShell) see [`references/windows-shell.md`](references/windows-shell.md).
-
-**Compact yourself at about 70%, do not wait for the system** (70% is a default, not measured). When about 70% of context is used and a step has just finished (tests pass · file saved · check passed): first update "รับงานต่อ" in `CONTEXT.md` (`handoff` item 5), then `/compact` and say what to keep (files edited · decisions · next step). The system's own compaction often hits mid-step, before anything is written down.
-
-### 7.1 · Seams between phases
-Ask in order; **the first yes is the route**, then stop:
-
-| # | Ask | If yes |
-|---|---|---|
-| 1 | Does the next phase need this context as its source, and is there room left (roughly over 150k tokens · default, not measured)? | **Continue** in the same session |
-| 2 | Will the next phase move to another vendor's tool, model, or repo? | **handoff**: update "รับงานต่อ" and start in the new place (`handoff` item 5) |
-| 3 | Can the next phase be split off without talking to us (no user answer to wait for, no context beyond what a brief can say)? | **subagent**: send the 5-part brief |
-| 4 | Can this whole context be dropped (everything needed is in files) and the new topic is unrelated? | **clear**: cannot be undone; check `notes/` and "รับงานต่อ" are complete first |
-| 5 | None of the above | **compact** and say what to keep (item 7) |
-
-Item 4 is the only one that cannot be undone: answer yes only with evidence everything is in files; if unsure, go to 5.
-
-## Project map
-- Workers read `docs/FILE-MAP.md` instead of exploring the repo.
-- Generate it: `node scripts/map-folder.mjs [dir=.] [--out docs/FILE-MAP.md] [--max 400] [--stdout]`.
-- It lists each file with a role line and its relative imports, then a Mermaid folder graph.
-- Over `--max` files it lists folders with file counts only.
-- It never copies file contents beyond the role line. Regenerate after big changes.
-
-## Check before done
-- Big things were read by range, bounded search, subagent or file, not opened whole.
-- Every subagent brief said the result format and length.
-- Long output went to a file with only a tail or summary read back.
-
-## Anti-patterns
-Opening the whole thing to "see what is in it" when the table of contents or `head -40` answers it · searching without a boundary (`rg` without `--glob`; opening every search link) · searching across 10 items yourself instead of a subagent · sending a subagent to read something whose location you know · letting long output in one lump · reading the same thing again because you forgot (note findings to a file) · a map file that does not load automatically · a 300-line `CLAUDE.md` · all MCP servers always on.
-
-## References
-- [`references/settings.md`](references/settings.md) — open when setting rules for a team or project
-- [`references/windows-shell.md`](references/windows-shell.md) — open when working in Git Bash or PowerShell on Windows
-- [`references/subagent-route-table.md`](references/subagent-route-table.md) — open when changing `hooks/core-rules.md` (size of the table every subagent gets, and its cap)
-- [`references/sources.md`](references/sources.md) — sources and licences
-
-## Squeeze logs
-- Run long test or build logs through `node scripts/squeeze-log.mjs [file] [--max 100] [--context 3]` (stdin if no file) before reading them or handing them to another agent.
-- It keeps the first 10 and last 20 lines, every error/fail/warn line with context, and collapses repeated lines as `(×N)`.
-- The first output line says `squeeze-log: <in> → <out> lines · errors <k>`.
-
-
-## reference: settings.md
-
-# Settings that save context
-
-Moved from `SKILL.md` item 7. Open it when you are about to advise the user on settings.
-
-| Action | Effect |
-|---|---|
-| **Turn off MCP servers the task does not use**. If a CLI can do the job, use the CLI | Tool names and instructions of every server still load in every session |
-| Pick the model and effort at the start of the session | Switching model mid-session loses the cache, so the whole conversation is read again (changing effort on Opus · Sonnet · Haiku 5.5 and Fable 5.1 through an Application Programming Interface (API) key or a subscription keeps the cache · through Bedrock · Agent Platform · a gateway or special setups, see the conditions at the link) · ([Claude Code: prompt caching](https://code.claude.com/docs/en/prompt-caching) · checked 21 Oct 2569 BE) |
-| Fast mode — the user turns it on with `/fast` at the start of the session · the agent never turns it on | Opus only · up to 2.5 times faster text generation, but the first token is not faster · 2 times the price, and subscription users pay from usage credits, not the quota · worth it for a step that writes a long piece, not for short steps that wait on tools · turning it on mid-session pays the fast price once for the whole uncached conversation · ([Claude Code: fast mode](https://code.claude.com/docs/en/fast-mode) · [API: fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) · checked 21 Oct 2569 BE) |
-| Turn off plugins unrelated to the task | The description of every skill is always in context |
-| `permissions.deny` in `.claude/settings.json` for folders that should not be read | The system guards it, so you do not depend on discipline |
-| `/clear` when the topic changes (costs nothing) · `/compact <what to keep>` at a rest point in the work, not when nearly full · on the wrong path → `/rewind` to an earlier point | Frees space · `/compact` while the cache is warm is cheap, but after a long pause the whole conversation is read again · `/rewind` cuts back to a point where the cache already exists |
-| Project `CLAUDE.md` at most 40 lines · `~/.claude/CLAUDE.md` (used by every project) at most 60 lines — this set's own cap, stricter than the official docs, which suggest at most 200 · the one shipped in `scripts/install/CLAUDE.global.md` is 84 lines (over the cap, waiting to be cut) | Every line costs tokens in every session |
-
-
-## reference: sources.md
-
-# Sources · context-budget
-
-- Compact yourself at about 70% (section 7): idea from strategic-compact in everything-claude-code (MIT). 70% is a default, not measured.
-- Seams between phases (section 7.1): mattpocock-skills (MIT) · PHASE-BOUNDARIES · seen 2026-11-10. The 150k token line is a default, not measured.
-
-
-## reference: subagent-route-table.md
-
-# Routing table the hook sends to every subagent
-
-Part of skill `context-budget`. Open when you change `hooks/core-rules.md` or wonder what a subagent sees at start.
-
-## What is sent
-
-On `SubagentStart` the hook (`superuser-hook.mjs` → `coreRules({ routeOnly: true })`) sends only the section `## Open skills before you start` of `hooks/core-rules.md`: the "task → skill" table. It sends nothing when the user's `~/.claude/CLAUDE.md` already carries the core-rules mark.
-
-## Measured 2026-12-10 (hook of this repo, text as sent, `configDir` empty)
-
-| Measure | Value |
-|---|---|
-| Characters | 2,610 |
-| Bytes (UTF-8) | 2,780 |
-| Words (split on spaces) | 395 |
-| Lines | 20 |
-| Thai characters | 56 |
-| Approx tokens | about 700 (about 4 characters per token for English, about 1 per Thai character; no tokenizer was run, so treat as ±20%) |
-
-For comparison the full core rules the lead gets are 9,499 characters (hard cap `CONTEXT_MAX` 9,500).
-
-## Cap
-
-The table may grow to **3,000 characters (about 800 tokens)**. A self-test case in `superuser-hook.mjs` (`กฎประจำตัว: ตาราง subagent ไม่เกินเพดาน`) fails above that. Why: every subagent pays this cost once at start, and a parallel team of 10 pays it 10 times. Over the cap → shorten rows or move detail into the skill, then re-measure; raise the cap only with a new measurement and date here.
-
-Re-measure: `node plugins/superuser/hooks/superuser-hook.mjs --self-test` prints the case; for the numbers, import `coreRules` and print `.length` of the `routeOnly` result.
-
-
-## reference: windows-shell.md
-
-# Shell traps on Windows
-
-Open it when working on a Windows machine through Git Bash or PowerShell · every item happened in the SQT-Marketplace repo between 2026-10-23 and 25 · kept as a reference file first; if it happens again, promote it to a skill.
-
-| Symptom | Cause | Do this instead |
-|---|---|---|
-| Deleted every folder the user told you to keep (2026-10-25) | `ls` on the machine is aliased to `ls -F`, so folder names end with `/`. The keep list written as a regex matched no name, and then `rm -rf` deleted all of them · `rm` in Git Bash does not use the recycle bin | Build the list with `find <dir> -mindepth 1 -maxdepth 1 -printf '%f\n'` or `\ls -1A` · print the delete list and the keep list and compare them before running `rm` · move to `_to_delete/` instead of deleting |
-| A pattern in JSON or a regex is wrong: `\b` became `\b` (2026-10-23) | Python code was sent through a heredoc in the Bash tool, and the escapes were interpreted twice | Edit the file with the Edit tool · or write the script to a file first and then run it · check the result by reading the actual value · a `\r` that became a real CR character in a .md is now caught by the SQT-Marketplace checker (2026-10-25), but a lost `\b` is still not caught |
-| The validator fails with "documents do not match the real ones" though the content matches · the zip in `dist/` changes though nothing was edited (2026-10-25) | A new worktree with `core.autocrlf=true` checks files out as CRLF, but the scripts build text with LF | Scripts that compare or build files must convert CRLF to LF first (`sync-docs` · `writeZip` already do) · files that must be CRLF are declared in `.gitattributes` · check whether they really differ with `git diff --ignore-cr-at-eol --stat` |
-| A plugin hook does nothing, with no error (2026-10-25) | It checks it is the main file with `fileURLToPath(import.meta.url) === process.argv[1]`, which does not match on Windows when called through `${CLAUDE_PLUGIN_ROOT}/…` | Compare with `process.argv[1].replace(/\/g, "/").endsWith("<file name>")` as in `superuser-hook.mjs` · test the hook by calling it through the real path Claude Code uses |
-
-## Small things worth knowing
-
-- `perl -i` or `sed -i` on a CRLF file: a regex anchored to the line end with `$` must allow for `\r` (`(\r?)$`), or the edit silently does not apply
-- `cd` in Bash does not carry across commands · use a full quoted path, because folder names often contain spaces and `&`
-- A `.cmd` script that ends with `pause` waits for a key · when running it from an agent, pass empty stdin (`< /dev/null`), save the output to a file, and read the end of the file
-
-
----
-
-# skill: stack-dotnet
-
-Use when writing or fixing C# and .NET code
-
-# stack-dotnet — write C# that builds clean, passes tests, and avoids the usual traps
-
-Use whenever the work touches C# code of any kind: ASP.NET Core (Web API · Model-View-Controller (MVC) · minimal API) · Entity Framework (EF) Core · ASP.NET MVC 5 on .NET Framework 4.x that is still maintained.
-
----
-
-## 1 · Start: read the version first, then run the same commands every time
-
-- Find the Software Development Kit (SDK) version in `global.json`, and the target version in `<TargetFramework>` in `*.csproj` or `Directory.Build.props`.
-- Versions (last checked 2026-11-30 · source: https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core): `net10.0` is the current Long Term Support (LTS) release, supported until 2028-11-14 · `net11.0` is a Standard Term Support (STS) release · `net8.0` and `net9.0` went out of support on 2026-11-10 and get no more security patches · if a repo still targets 8 or 9, tell the owner it is unsupported and propose moving to `net10.0` as its own task; do not upgrade on your own mid-task · recheck this page before relying on it.
-- If you find `net48` or `v4.x` in `<TargetFrameworkVersion>`, it is .NET Framework, so use the legacy commands below.
-
-| Step | .NET (Core) 8+ | .NET Framework 4.x (Windows) |
-|---|---|---|
-| Restore packages | `dotnet restore` | `msbuild App.sln -t:restore` or `nuget restore App.sln` |
-| build | `dotnet build -warnaserror` (or per the repo's policy) | `msbuild App.sln -p:Configuration=Release` |
-| Run all tests | `dotnet test` | `vstest.console.exe Tests/bin/Release/App.Tests.dll` |
-| Format | `dotnet format --verify-no-changes` | Per `.editorconfig` in Visual Studio |
-
-Run a single test:
-
-```bash
-dotnet test --filter "FullyQualifiedName~OrderServiceTests.Cancel"   # VSTest (default)
-dotnet test --filter-method "*Cancel_*"                               # xUnit v3 on Microsoft Testing Platform (MTP)
-vstest.console.exe App.Tests.dll /TestCaseFilter:"FullyQualifiedName~Cancel"   # .NET Framework
-```
-
-- A full test run prints a long log. Append `2>&1 | tail -40` to see only the summary and the failed tests.
-- If the repo sets MTP in `global.json` (`"test": { "runner": "Microsoft.Testing.Platform" }`), use the `--filter-*` form on the 2nd line.
-- `msbuild` and `vstest.console.exe` live in Visual Studio or Build Tools. Open them through Developer PowerShell. A Linux machine cannot build a .NET Framework web project, so say plainly that it has not been built.
-
-## 2 · Structure and patterns
-
-Set this once in `Directory.Build.props` for every project in the solution:
-
-```xml
-<PropertyGroup>
-  <Nullable>enable</Nullable>
-  <ImplicitUsings>enable</ImplicitUsings>
-  <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-  <AnalysisLevel>latest-recommended</AnalysisLevel>
-  <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-</PropertyGroup>
-```
-
-- If an old repo has hundreds of warnings, do not switch on `TreatWarningsAsErrors` for the whole solution in one task. Turn it on only for new projects, and add no new warnings.
-- Organise folders by feature (`Features/Orders/...`) per `code-craft`, but if the repo already uses `Controllers/ Services/`, follow the existing layout.
-- Use file-scoped namespaces (`namespace App.Orders;`), make Data Transfer Objects (DTO) a `record`, and never return an EF entity straight out of an API.
-- Async all the way: a method that waits on I/O takes `CancellationToken ct` and passes it down every layer to EF and `HttpClient`.
-- Choose minimal API or controllers to match what the repo uses. Do not mix them within one feature.
-
-Service lifetimes in Dependency Injection (DI):
-
-| Lifetime | Use for | Never |
-|---|---|---|
-| Singleton | Stateless things · caches · `TimeProvider` | Take a Scoped service in the constructor (`DbContext` would live across requests) |
-| Scoped | `DbContext` · services that use per-request data | Call it from a `BackgroundService` directly (use `IServiceScopeFactory.CreateScope()` instead) |
-| Transient | Light, stateless things | Hold a resource that needs disposing and hand it to a singleton |
-
-Use the options pattern for config values, and validate them at app start:
-
-```csharp
-builder.Services.AddOptions<SmtpOptions>()
-    .BindConfiguration("Smtp")
-    .ValidateDataAnnotations()
-    .ValidateOnStart();
-```
-
-An outcome that is "unsuccessful but expected" (not found · duplicate · out of stock) is returned as a value (a `Result<T>` record with `IsSuccess`, `Value`, `Error`, `Code`), not thrown. Keep exceptions for what the code does not expect. Use one code → status mapping for the whole system, then emit `ProblemDetails`. If the repo already has `FluentResults` or `ErrorOr`, use that one and do not add a second record on top. Code: [`references/patterns.md`](references/patterns.md).
-
-**4 checks for a new type**: (1) hide the internals: use a `record` whose constructor is `private` and give it a `Create` factory (2) the rules live in the type, so an invalid value cannot be built (3) validate once, in the constructor or factory (4) expose no setter: use `init` or a `readonly record struct`
-
-## 3 · EF Core
-
-| Topic | Do this |
-|---|---|
-| Read-only | `AsNoTracking()` · fetch only the columns you use with `Select(o => new OrderDto(...))` |
-| N+1 | Never loop and query inside the loop. Use `Include` or a projection. If you `Include` several collections, add `AsSplitQuery()` |
-| Update or delete many rows | Use `ExecuteUpdateAsync` / `ExecuteDeleteAsync`, do not load and edit one by one, but note these commands bypass the change tracker |
-| migration | Read the SQL every time: `dotnet ef migrations script --idempotent -o migrate.sql` |
-| production | Never `EnsureCreated()`, and never `Database.Migrate()` at app start when several instances start together. Run the script at deploy time instead |
-| Concurrent edits | Use `[Timestamp] byte[] RowVersion` (SQL Server) or `IsConcurrencyToken()`, then catch `DbUpdateConcurrencyException` to tell the user |
-| Time | Always store UTC, and PostgreSQL (Npgsql) requires `DateTimeKind.Utc` for `timestamptz` |
-
-Look at the SQL EF really generates before handing over:
-
-```csharp
-var sql = db.Orders.Where(o => o.Status == Status.Open).ToQueryString();
-// or in Development
-options.LogTo(Console.WriteLine, LogLevel.Information).EnableSensitiveDataLogging();
-```
-
-Use `EnableSensitiveDataLogging` on dev machines only. For schema and indexes, follow `database-design`.
-
-## 4 · Common traps
-
-| Trap | What happens | Do this instead |
-|---|---|---|
-| `async void` | An exception crashes the process and cannot be caught | Use `async Task`, except for UI event handlers |
-| `.Result` · `.Wait()` · `GetAwaiter().GetResult()` | MVC 5 deadlocks · Core eats threads until the app slows | Use `async Task<ActionResult>` all the way, and `ConfigureAwait(false)` in libraries |
-| `new HttpClient()` every time | Sockets run out and DNS never refreshes | Use `IHttpClientFactory` or a typed client; on .NET Framework use `static readonly HttpClient` |
-| Forgetting to dispose | Connections and files stay open | `using var` · `await using` for `IAsyncDisposable` |
-| Building SQL by string concatenation | SQL injection | LINQ · `FromSql($"...{id}")` (it parameterises for you) · Dapper with `new { id }` · never `FromSqlRaw` with a string you built |
-| Parsing or formatting with the machine's culture | A `th-TH` machine uses the Buddhist calendar, so the year comes out as 2569 and parsing "2026-01-05" gives a year wrong by 543 | Store and parse with `CultureInfo.InvariantCulture` · show Buddhist Era years only when displaying, per `i18n-and-locale` |
-| Money as `double` | 0.1 + 0.2 ≠ 0.3 | Use `decimal` and state the column as `decimal(18,2)` explicitly |
-| `DateTime.Now` | Cannot be tested, and time drifts with the server | Use `TimeProvider` through DI and `FakeTimeProvider` in tests |
-| Thai time | The server runs in UTC | `TimeZoneInfo.FindSystemTimeZoneById("Asia/Bangkok")`; on .NET Framework on Windows use `"SE Asia Standard Time"` |
-| An array or string ≥ 85,000 bytes | Lands on the Large Object Heap (LOH) and burdens the memory garbage collector (GC) | Stream the data · `ArrayPool<T>` · `IAsyncEnumerable<T>` for long lists |
-| `$"..."` in a log call | Cannot search by field, and builds the string even when the log level is off | Message template: `log.LogInformation("Order {OrderId} paid", id)`; for other formats see `errors-and-logs` |
-
-For where to catch exceptions and how to retry, see `errors-and-logs`. In ASP.NET Core, use `IExceptionHandler` + `AddProblemDetails()` in one place.
-
-## 5 · Tests
-
-- Use the framework the repo already has. For a new project use xUnit (v3 for .NET 8+), per `test-automation`.
-- FluentAssertions from v8 onward needs a paid licence for commercial use, while v7 is still free (Apache 2.0). In a new project use xUnit's asserts or AwesomeAssertions (a free fork). If the repo already uses v8, ask the owner about the licence.
-- Test names: `Method_Condition_Result`, for example `Cancel_WhenAlreadyShipped_Throws`
-- For new logic or a bug, write a failing test first, then fix it until green, and a bug needs a test that reproduces the real symptom.
-- Test a whole API path with `WebApplicationFactory<Program>`. If the test cannot see `Program`, add `public partial class Program;`.
-- For a real database use Testcontainers (`Testcontainers.MsSql` · `Testcontainers.PostgreSql`). Never use EF InMemory in place of a real database, because it does not check constraints and translates SQL differently.
-
-For the full xUnit setup and a `WebApplicationFactory` example, see [`test-automation/references/per-stack.md`](../test-automation/references/per-stack.md#net--xunit)
-
-## 6 · .NET-specific security
-
-| Topic | ASP.NET Core | MVC 5 (.NET Framework) |
-|---|---|---|
-| Cross-Site Request Forgery (CSRF) | For MVC add `AutoValidateAntiforgeryToken` as a global filter; Razor Pages check it themselves | `@Html.AntiForgeryToken()` + `[ValidateAntiForgeryToken]` on every POST |
-| Login required by default | Set `FallbackPolicy` to `RequireAuthenticatedUser()`, then add `[AllowAnonymous]` one place at a time on pages open to everyone | `GlobalFilters.Filters.Add(new AuthorizeAttribute())` |
-| Extra fields posted (over-posting) | Bind into a DTO that holds only the editable fields | Use a separate view model, never bind the entity directly |
-| Output | Razor encodes for you, but never use `Html.Raw` on user data | The same, and beware `MvcHtmlString` |
-| Data Protection keys | With several instances or containers, keep the keys in one shared place (`PersistKeysToDbContext` or a file share), or cookies break on every restart | The same `machineKey` in `web.config` on every machine |
-| secret | dev: `dotnet user-secrets set "Db:Password" "..."` · prod: environment variable or secret store | Keep a separate `web.config` transform and never commit real values |
-
-- A committed `appsettings.json` or `web.config` must not hold passwords, real connection strings or API keys. For storing secrets, see `web-service-essentials`.
-- For input validation · uploads · encryption, see `security-gate`.
-
-## 7 · Check before sending
-
-- [ ] `dotnet build -warnaserror` gives 0 warnings (or, in an old repo, adds no warnings over before)
-- [ ] `dotnet test` all pass, and the report says how many passed out of how many (long output → `> _to_delete/test.txt 2>&1`, then `tail -20`)
-- [ ] `dotnet format --verify-no-changes` finds nothing to fix
-- [ ] New behaviour has a test that was red before the fix
-- [ ] No new `.Result` · `.Wait()` · `async void`: `grep -rnE "\.Result\b|\.Wait\(\)|async void" --include=*.cs`
-- [ ] For any query you changed, you looked at the real SQL and there is no N+1
-- [ ] The migration has an `--idempotent` script, you read it, and it has no unintended `DROP`
-- [ ] If you cannot build .NET Framework on this machine, write in the report that it was not built. Do not say it passed.
-
-## References
-
-- [`references/patterns.md`](references/patterns.md) — open when writing a `Result<T>` or a validated value type (Thai national ID example, not compiled)
-- [`references/desktop-wpf-winui.md`](references/desktop-wpf-winui.md) — open for a WPF or WinUI 3 app: MVVM, dispatcher and threading, hand-off to packaging
-- [`references/framework-to-modern-dotnet.md`](references/framework-to-modern-dotnet.md) — open when a repo is on .NET Framework 4.x and the owner asks about support status or moving to modern .NET
-
-
-## reference: desktop-wpf-winui.md
-
-# WPF and WinUI 3 app code · stack-dotnet
-
-Open when writing or fixing code in a Windows Presentation Foundation (WPF) or WinUI 3 app. Screen look and layout: `ui-craft/parts/windows-app-design/`. Packaging, signing, updates: [`cicd-and-release/references/windows-packaging.md`](../../cicd-and-release/references/windows-packaging.md). Not built or run on Windows when written (2026-12-10): say "not built" in your report for anything you did not run. WinForms is out of scope here.
-
-## Pick one: read the project file first
-
-| Look for | Means | Rule |
-|---|---|---|
-| `<UseWPF>true</UseWPF>` · `net8.0-windows` or newer | WPF on modern .NET | Keep it. Do not move to WinUI 3 on your own: that is a rewrite of every view |
-| `<TargetFramework>net48</TargetFramework>` · `App.config` | WPF on .NET Framework | Maintained as is; a move is its own task: [`framework-to-modern-dotnet.md`](framework-to-modern-dotnet.md) |
-| `<UseWinUI>true</UseWinUI>` · `Microsoft.WindowsAppSDK` package | WinUI 3 (Windows App SDK) | Packaged (MSIX) or unpackaged; the choice changes APIs such as notifications and file access |
-| New app, no constraint | Ask which one the owner needs; default WPF for line-of-business, WinUI 3 for a modern-look app | Write the choice and the reason in the plan (`architecture` ADR if it is a team call) |
-
-## MVVM (Model-View-ViewModel)
-
-- View (XAML) binds to a ViewModel; the ViewModel knows nothing about controls, windows or dialogs. Code-behind holds only view work (focus, animation).
-- Use `CommunityToolkit.Mvvm` unless the repo has another: `[ObservableProperty]` for properties, `[RelayCommand]` for commands (async methods become `AsyncRelayCommand` and disable the button while running).
-- Open a dialog or navigate through an interface (`IDialogService`, `INavigationService`) registered in DI, so a ViewModel can be unit tested without a window.
-- Compiled bindings `{x:Bind}` (WinUI 3) are checked at build time and are one-time by default: add `Mode=OneWay` or `TwoWay` when the value changes. WPF `{Binding}` fails silently: watch the Output window for `BindingExpression path error`.
-- Lists shown in the UI use `ObservableCollection<T>`; replacing the whole list needs a property-changed notification.
-
-## Threading and the dispatcher
-
-| Rule | Why |
-|---|---|
-| Controls and bound collections are touched only on the UI thread | Other threads throw `InvalidOperationException` (WPF) or a `COMException` (WinUI 3) |
-| `await` on the UI thread comes back to the UI thread; keep the default context there | `ConfigureAwait(false)` inside a ViewModel moves the next line off the UI thread |
-| Work that takes more than about 50 ms goes through `await Task.Run(...)` with a `CancellationToken` | A frozen window is the most reported desktop bug |
-| From a background thread: WPF `Application.Current.Dispatcher.InvokeAsync(...)` · WinUI 3 `DispatcherQueue.TryEnqueue(...)` (take the queue from the window or page, not from `Window.Current`, which does not exist in WinUI 3) | The two frameworks use different types |
-| Never `.Result` or `.Wait()` on the UI thread | Deadlock; same trap as section 4 of `SKILL.md` |
-| `async void` only for event handlers | A command should be `async Task` through `[RelayCommand]` |
-
-Progress and results from a background job: `IProgress<T>` created on the UI thread posts back by itself.
-
-## Lifecycle and leaks
-
-- Use the generic host (`Host.CreateApplicationBuilder`) for DI, options and logging; register windows and ViewModels there. Dispose subscriptions when a view closes.
-- A long-lived object holding an event handler to a short-lived view keeps the view in memory: unsubscribe, or use `WeakReferenceMessenger` from the toolkit.
-- Settings and files go in `%LocalAppData%\<AppName>`, never beside the exe (a packaged app's install folder is read-only).
-
-## Tests
-
-- ViewModels and services: plain xUnit, no UI. Fake the dispatcher behind an interface if the ViewModel needs it.
-- Screens: UI Automation (`AutomationId` on controls) with FlaUI or WinAppDriver; the same ids serve accessibility, see `ui-craft`.
-
-## Before sending
-
-- [ ] No `.Result`, `.Wait()`, or UI access from `Task.Run` (grep `Task.Run` blocks for control names)
-- [ ] The window stays responsive during the longest action, cancel works
-- [ ] ViewModel has a test that needs no window
-- [ ] Not built on Windows here? The report says so
-
-
-## reference: framework-to-modern-dotnet.md
-
-# Moving off .NET Framework 4.8 · stack-dotnet
-
-Open when a repo targets `net48` (or any `v4.x`) and the owner asks to modernise it, or asks "is it still supported". Do not start a move uninvited: it is its own task (see `SKILL.md` section 1). For the general pattern see [`architecture/references/advanced-patterns.md`](../../architecture/references/advanced-patterns.md) Pattern 8; for code with no spec see `legacy-spec-recovery`.
-
-## Support status (checked 2026-12-10)
-
-- .NET Framework 4.8 and 4.8.1 have no end date of their own. Each is a Windows component and follows the lifecycle of the Windows version it runs on. Source: https://learn.microsoft.com/en-us/lifecycle/faq/dotnet-framework and https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-framework (both opened 2026-12-10; the product page lists no end date for 4.8 or 4.8.1).
-- So the real deadline is the Windows Server or client version under the app: look it up at https://aka.ms/lifecycle/search. For a given server, write `(รอยืนยัน · ภายนอก: end-of-support date of <Windows version>)` until you have opened it.
-- .NET Framework gets security and reliability fixes only: no new language or runtime features, and new libraries drop it. That is the reason to move, not a support deadline.
-- Older 4.x: 4.6.2 ends 2027-01-13 (product page above); 4.5.2 to 4.6.1 ended 2022-04-26. A repo on those must reach 4.8 first, an in-place update.
-- Re-open both pages before quoting these lines to anyone.
-
-## Is it worth moving? Decide with the owner's facts
-
-| Condition | Lean |
-|---|---|
-| App is stable, rarely changed, runs on a supported Windows | Stay on 4.8; move only the parts you change |
-| You need a library that dropped .NET Framework, containers, Linux hosting, or faster builds | Move |
-| Depends on Web Forms, WCF server, `System.Web` heavily, or Windows-only COM | Move in slices; some parts need a rewrite (see traps) |
-| The Windows version under it nears end of support | Move, or upgrade the OS and stay |
-
-## Steps
-
-1. **Inventory.** List projects, target versions, NuGet packages, and what each uses (`System.Web`, WCF, `app.config`, COM, GAC). Get an incompatibility report from the tooling below (analysis only). Nothing changed yet.
-2. **Make it testable.** Add tests around the paths you will move (characterisation tests: record what it does now). No tests, no move.
-3. **Lift shared code.** Convert class libraries to SDK-style `.csproj` and multi-target `net48;net10.0` (or `netstandard2.0` where a library must serve both). Libraries move first because both worlds can use them.
-4. **Move the edge, slice by slice (strangler fig).**
-   - ASP.NET MVC 5 / Web API: put an ASP.NET Core app in front, using YARP or the incremental migration support (`System.Web` adapters); the new app serves migrated routes and forwards the rest to the old one. Move one feature at a time, with its tests.
-   - WPF / WinForms: upgrade the project in place or side by side; UI code mostly carries over, see [`desktop-wpf-winui.md`](desktop-wpf-winui.md).
-   - Services (WCF): replace by an HTTP API or gRPC; CoreWCF only when clients cannot change.
-5. **Cut over.** Route 100 percent of a slice, watch error rate for an agreed period, then delete the old slice. Keep a way back (flag or proxy rule) until then.
-6. **Retire the old app** when no route points to it; remove `net48` targets.
-
-## Tooling (checked 2026-12-10)
-
-- .NET Upgrade Assistant is **officially deprecated**; Microsoft points to the GitHub Copilot modernization chat agent in Visual Studio 2026 or Visual Studio 2022 17.14.16 or later. Source: https://learn.microsoft.com/en-us/dotnet/core/porting/upgrade-assistant-overview (updated 2026-11-30, opened 2026-12-10). It lists in-place, side-by-side and side-by-side incremental modes for ASP.NET, WPF, WinForms and class libraries.
-- Treat any tool output as a draft: build, run the tests, and read the diff. A tool run is not a migration.
-- Not run on a real solution when this was written: say "not tried" for steps you did not execute.
-
-## Traps
-
-| Trap | Do this |
-|---|---|
-| `System.Web`, `HttpContext.Current`, `Global.asax`, `web.config` modules | No equivalent in ASP.NET Core: rebuild as middleware and `IOptions`; use the `System.Web` adapters only as a bridge |
-| `Newtonsoft.Json` behaviour differences, `DateTime` defaults | Keep Newtonsoft during the move if outputs must not change; test serialised output |
-| Entity Framework 6 | EF Core differs (lazy loading, some mappings); move per feature, compare generated SQL |
-| Packages with no modern version | Find a maintained alternative or wrap it behind an interface; do not leave a hidden `net48` dependency |
-| Big-bang rewrite | Avoid; it ships nothing for months. Slices ship each time |
-| Session or auth cookies shared by old and new apps | Share the data protection keys and cookie name, or users are logged out at every switch |
-
-
-## reference: patterns.md
-
-# C# patterns · stack-dotnet
-
-## Result<T> for expected failures
-
-```csharp
-public sealed record Result<T>(bool IsSuccess, T? Value, string? Error, string? Code)
-{
-    public static Result<T> Ok(T value) => new(true, value, null, null);
-    public static Result<T> Fail(string error, string? code = null) => new(false, default, error, code);
-}
-
-// service
-return stock < qty ? Result<Order>.Fail("สต็อกไม่พอ", "OUT_OF_STOCK") : Result<Order>.Ok(order);
-
-// endpoint — one code → status mapping for the whole system, then emit ProblemDetails
-return r.IsSuccess ? Results.Ok(r.Value) : Results.Problem(r.Error, statusCode: r.Code switch { "NOT_FOUND" => 404, "OUT_OF_STOCK" => 409, _ => 400 });
-```
-
-## Value type with private constructor (Thai national ID)
-
-```csharp
-// Thai national ID: 13 digits + check digit · money in satang (long), never double
-public readonly record struct ThaiNationalId
-{
-    public string Value { get; }
-    private ThaiNationalId(string v) => Value = v;
-    public static ThaiNationalId? Create(string s)
-    {
-        if (s.Length != 13 || !s.All(char.IsAsciiDigit)) return null;
-        var sum = s.Take(12).Select((c, i) => (c - '0') * (13 - i)).Sum();
-        return (11 - sum % 11) % 10 == s[12] - '0' ? new ThaiNationalId(s) : null;
-    }
-}
-```
-(This C# example has not been compiled · the check-digit formula is the same as in the TypeScript example that has been run)
-
-
----
-
 # skill: stack-typescript
 
 Use when writing or reviewing TypeScript code
@@ -507,7 +17,7 @@ Not for: least code → `code-craft` · names and layout → `code-craft` · typ
 3. Write strict TypeScript. Instead of `any` use `unknown` then narrow (`typeof` · `in` · a type guard). Instead of `value!` to silence an error, check `if (!value) throw …` or fix the source type. Instead of `as Order` on outside data, parse with zod (or the repo's library). Instead of several booleans for a state, use a discriminated union. Instead of `const x: Config = {...}` that loses the literal, use `satisfies Config`.
 4. Set `tsconfig` `"strict": true` · `noUncheckedIndexedAccess` · `noImplicitOverride`. If an old repo has strict off, turn it on one folder at a time, not for the whole repo in one task. For `enum` vs string union follow the repo; a new repo uses `as const` + union. Keep API types shared by frontend and backend in one place.
 5. For types standing for a national ID number, an amount of money or a document number, apply 4 checks: hide the internals (one `parse` function creates values) · put the rules in the type (a rule-breaking value cannot be created) · validate once at the entrance · expose nothing mutable (`readonly` fields, never return an internal array). Examples: `references/examples.md`.
-6. Node backend: turn on `@typescript-eslint/no-floating-promises` and `no-misused-promises`; every `async` is `await`ed or has a `.catch` that does something real. Express 4 does not forward `async` handler errors: use Express 5 or wrap (Fastify and NestJS handle it). Parse `process.env` with a schema once at startup and refuse to start on a bad value (`web-service-essentials`). Shut down cleanly: on `SIGTERM` stop accepting requests → wait for pending → close the DB pool, with a force-exit timer (code in `references/examples.md`). Use `stream.pipeline` for large files, never `readFile` them whole. No `fs.*Sync` · heavy `crypto.*Sync` · big loops in a request path. Use parameterized queries (`$1` · `?`) or an ORM, never string-concatenated SQL. Use structured logs per `errors-and-logs`, no `console.log` in a server.
+6. Node backend: turn on `@typescript-eslint/no-floating-promises` and `no-misused-promises`; every `async` is `await`ed or has a `.catch` that does something real. Express 4 does not forward `async` handler errors: use Express 5 or wrap (Fastify and NestJS handle it). Parse `process.env` with a schema once at startup and refuse to start on a bad value (`web-service-essentials`). Shut down cleanly: on `SIGTERM` stop accepting requests → wait for pending → close the DB pool, with a force-exit timer (code in `references/examples.md`). Use `stream.pipeline` for large files, never `readFile` them whole. No `fs.*Sync` · heavy `crypto.*Sync` · big loops in a request path. Use parameterized queries (`$1` · `?`) or an ORM, never string-concatenated SQL. Use structured logs per `errors-and-logs`, no `console.log` in a server. Container/serving: set `NODE_OPTIONS=--max-old-space-size` from the container limit (`infra-and-deploy` `references/runtime-memory-settings.md`).
 7. Angular: standalone components · `inject()` · `signal`/`computed`/`input()`/`output()` · `OnPush` · `@if`/`@for (x of xs; track x.id)` · lazy routes · `async` pipe/`toSignal`/`takeUntilDestroyed()`. No new NgModule, no `*ngIf`/`*ngFor`, no `BehaviorSubject` state inside a component, no `subscribe` without unsubscribing. Keep logic in `computed`, never call a heavy function in a binding. Never use `DomSanitizer.bypassSecurityTrust*` on user data (if truly needed, comment why it is safe). In an old repo (v14–19) follow its style and do not migrate inside a feature task; propose migration separately. Full table, React/Vite notes and v22 facts: `references/angular.md`. For speed work on a React or Next.js repo read Vercel `react-best-practices` live (link in `references/angular.md`); on a conflict with step 3, follow this skill.
 8. Avoid the common traps (time zone: store ISO 8601 UTC · money: integer satang · `===` · no shared-object mutation · cancel subscriptions · narrow imports · `Intl.Collator('th')` for Thai sorting · schema-parse `JSON.parse` at the edge): `references/traps.md`.
 9. Test with the framework the repo has (Vitest and Angular examples: [`test-automation/references/per-stack.md`](../test-automation/references/per-stack.md#node--typescript--vitest)). HTTP API: `supertest` (Express · NestJS) or `fastify.inject()`, no real port. Angular v21+ CLI uses Vitest, not Karma. For new logic or a bug fix, write a red test first, then fix to green. A snapshot alone is not a test; assert the values that matter. Read a signal directly (`component.unpaid()`); skip `fakeAsync` if nothing is really async.
@@ -694,3 +204,506 @@ Open when the code touches dates and time zones, money, equality, shared objects
 | big imports | bundle bloats by hundreds of KB | `import { debounce } from 'lodash-es'`, not all of lodash, and check the bundle after the build |
 | sorting Thai names | leading vowels sort wrong | use `new Intl.Collator('th').compare`, not bare `localeCompare` |
 | `JSON.parse` without checks | crash deep in the code | parse with a schema at the system edge (item 2) |
+
+
+---
+
+# skill: stack-python
+
+Use when writing or testing Python code
+
+# stack-python — Python that is easy to read, correctly typed, and safe to rerun
+
+## Use when
+- Writing, changing or testing Python (scripts · FastAPI · Django · pandas · pytest) in any repo.
+
+Not for: writing less → `code-craft` · naming → `code-craft` · logging → `errors-and-logs` · catching errors → `errors-and-logs` · test framework choice → `test-automation` · LLM calls → `ai-engineering` · schema and migrations → `database-design` · background jobs → `async-messaging`.
+
+## Steps
+1. Find what the repo uses and use that; never mix tools (for example no `uv.lock` in a poetry repo).
+
+   | File found | Install | Run a command |
+   |---|---|---|
+   | `uv.lock` | `uv sync` | `uv run <cmd>` |
+   | `poetry.lock` | `poetry install` | `poetry run <cmd>` |
+   | `pdm.lock` | `pdm install` | `pdm run <cmd>` |
+   | `requirements*.txt` only | `python -m venv .venv` then `pip install -r requirements.txt` | Activate `.venv` first |
+   | Nothing (new project) | `uv init` then `uv add` | `uv run <cmd>` |
+
+   Always use a virtual environment, never `pip install` into the system Python. Read `requires-python` in `pyproject.toml` and use no newer syntax. Versions (checked 2026-10-14 · https://devguide.python.org/versions/): newest 3.15 · 3.14 bug fixes · 3.11–3.13 security only · 3.10 end of life · a new project starts at 3.14 or 3.15 if its libraries support it; check the page again before relying on this.
+2. Write code with these patterns:
+   - Type hints on every function and method called from outside the file, using `list[str]` · `X | None` (no `List` · `Optional` in new code).
+   - Inside, `@dataclass(frozen=True)`; at the system edge, pydantic; never a bare `dict` across modules.
+   - `pathlib.Path` (not `+ "/"`) · f-strings (no `%` or `.format()` in new code) · `with ...:` for files, locks, connections.
+   - Logging: `log.info("ส่งแล้ว order_id=%s", oid)`, never an f-string in a log call.
+   - Default value `None`, then build inside the function (never `def f(items=[])`).
+   - Thai text files: `open(p, encoding="utf-8")` / `p.read_text(encoding="utf-8")`; Windows otherwise reads cp874 or cp1252.
+   - Scripts: logic in functions, `if __name__ == "__main__": raise SystemExit(main())`; no code that runs at import.
+   - CLI: what the repo uses; otherwise `argparse` before typer; never parse `sys.argv` yourself.
+   - Money: `int` satang or `Decimal` from a string, never float; datetimes timezone-aware (`datetime.now(timezone.utc)`, show with `ZoneInfo("Asia/Bangkok")`, never `utcnow()`).
+3. FastAPI or Django: pydantic at the edge (never a raw `request.json()` into a service) · `Depends` + `dependency_overrides` for DB session, clients, clock · `async def` only if the whole chain is async, otherwise plain `def` · 1 DB session per request via a `yield` dependency · Django: `select_related` / `prefetch_related` with a query-count test, and read each `makemigrations` file before commit. Details and code: [`references/web-and-data.md`](references/web-and-data.md).
+4. pandas or numpy: `df.loc[mask, "col"] = x` (pandas 3.x Copy-on-Write), whole-column operations before `apply`, Thai CSV `utf-8-sig` then `cp874` with codes as `str`, seeded `np.random.default_rng(42)`. More: [`references/web-and-data.md`](references/web-and-data.md).
+5. Run the routine commands (prefix with `uv run` / `poetry run` per the repo's tool):
+   ```bash
+   ruff check .                      # lint
+   ruff format --check .             # รูปแบบโค้ด · แก้ด้วย ruff format .
+   pyright                           # หรือ mypy . · ดูว่า repo ตั้งตัวไหนใน pyproject.toml
+   pytest -q 2>&1 | tail -40         # ทั้งชุด · ดูแค่ท้ายผล (สรุปและ test ที่ล้ม)
+   pytest -q tests/test_order.py::test_refund_over_limit   # test เดียวด้วย node id
+   pytest -q -k "refund and not slow"                      # เลือกตามชื่อ
+   ```
+   Type checker: `[tool.pyright]` or `pyrightconfig.json` → pyright; `[tool.mypy]` or `mypy.ini` → mypy; neither → pick pyright and list it under ตัดสินใจเอง; Astral's ty only if the repo already set it up. If the repo uses black · isort · flake8, keep them; do not move to ruff in the same task.
+6. Tests: for new logic and bugs write the failing test first, then fix. `tmp_path` for files, `monkeypatch.setenv` for env, pass the clock in as a parameter (else `time-machine`; keep `freezegun` if the repo has it), `respx` / `responses` for HTTP (no real network), `testcontainers` of the production database type (not SQLite for Postgres). Setup and examples: [`test-automation/references/per-stack.md`](../test-automation/references/per-stack.md#python--pytest).
+7. Security (principles in `security-gate`): lock and commit dependencies; scan with `pip-audit`; check a new package's exact PyPI name before adding; SQL by parameters, never an f-string; resolve user file names and check `.is_relative_to(base.resolve())`; secrets from the environment; `shell=True`, `pickle.load` of outside data and `yaml.load` are forbidden. Add dependencies only with `uv add` in a uv repo. Full list and the traps table: [`references/traps-and-security.md`](references/traps-and-security.md).
+8. Container/serving: gunicorn starts at `(2 x cores) + 1` workers, tuned under load (`infra-and-deploy` `references/runtime-memory-settings.md`; the uvicorn page is `(ยังไม่ได้ตรวจ)`).
+
+## Check before done
+- [ ] `ruff check` and `ruff format --check` (or the repo's formatter) pass.
+- [ ] The repo's type checker gives 0 errors in the files you changed.
+- [ ] `pytest -q` is green for the whole suite (long output → `> _to_delete/test.txt 2>&1` then `tail -20`).
+- [ ] Every new behavior has a test that was red before the fix.
+- [ ] No blocking I/O (`requests` · `time.sleep` · sync driver) inside `async def`.
+- [ ] Every text-file open gives `encoding="utf-8"`; stored datetimes have a timezone.
+- [ ] Added dependencies are in the lock file and pass `pip-audit`.
+- [ ] Confirm it really works before saying done → `ground-rules/principle-prove-it-works`; before sending, `security-gate`.
+
+## References
+- [`references/web-and-data.md`](references/web-and-data.md) — open for FastAPI, Django, pandas, numpy, torch, notebooks
+- [`references/traps-and-security.md`](references/traps-and-security.md) — open when debugging a strange failure, writing tests, or reviewing security
+
+
+## reference: traps-and-security.md
+
+# Common traps, tests and security details · stack-python
+
+Open when debugging a strange Python failure, writing tests, or reviewing a diff for security.
+
+## Common traps
+
+| Trap | Symptom | Fix |
+|---|---|---|
+| datetime without timezone | Time is off by 7 hours, or comparing gives a `TypeError` | Create with `datetime.now(timezone.utc)` (3.11+ can use `datetime.UTC`), store as UTC, display with `ZoneInfo("Asia/Bangkok")`, and never use `utcnow()` |
+| Money as float | `0.1 + 0.2 != 0.3` and the total is short by 1 satang | Use `int` satang, or `Decimal("0.10")` from a string |
+| Closure in a loop | Every callback gets the last value of the loop | Bind the value at creation `lambda i=i: ...` or `functools.partial` |
+| A broad `except Exception:` | Real errors are swallowed | Catch only known types, per `errors-and-logs` |
+| Circular imports | `ImportError` of the partially initialized kind | Move shared things into a third module, and put imports used only for types under `if TYPE_CHECKING:` |
+| CPU-heavy work in threads | Using several threads does not speed it up, because of the Global Interpreter Lock (GIL) | Use `ProcessPoolExecutor`; threads are for I/O waiting |
+| `subprocess(..., shell=True)` | User input becomes a shell command | Pass a list `["git", "log", ref]`, add `check=True` and set a `timeout` |
+| `pickle.load` of outside data | Runs someone else's code the moment it loads | Use JSON or parquet; for models use `safetensors`; for torch add `weights_only=True` |
+| `yaml.load` | Builds any object from the file | `yaml.safe_load` |
+| The repo uses `uv` but packages are added with `uv pip install` or by hand-editing `pyproject.toml` | `uv.lock` is not updated, other machines run `uv sync` and lack the package | Only `uv add <pkg>` / `uv remove <pkg>` · dev things go in with `uv add --group dev` (`[dependency-groups]`) · run everything through `uv run`, do not activate the venv yourself (idea from trailofbits `modern-python` · CC-BY-SA, rewritten) |
+| A single-file script with a separate `requirements.txt` | The runner forgets to install · versions do not match | Put the dependencies in the file header in PEP 723 form (`# /// script` … `# dependencies = ["httpx"]` … `# ///`), then `uv run script.py` builds the env itself |
+| Blocking inside `async def` | The whole server stalls at the pace of the slowest request | See [web-and-data.md](web-and-data.md), "Web" |
+
+## Tests
+
+For pytest setup · fixtures · `parametrize` and examples, see [`test-automation/references/per-stack.md`](../../test-automation/references/per-stack.md#python--pytest); this section keeps only Python-specific traps.
+
+- Temporary files use `tmp_path`; never write into the repo's folders · environment values use `monkeypatch.setenv`
+- Time: pass the clock into the function as a parameter first; if you cannot change it, use `time-machine`, but if the repo already uses `freezegun`, keep using it
+- External HTTP: httpx uses `respx` · requests uses `responses` · never hit the real network in a unit test
+- For a real database, use `testcontainers` of the same kind as production; do not use SQLite in place of Postgres
+- For new logic and bugs, write a test that fails (red) first, then fix until it passes (green)
+- Look at coverage only for changed lines: `pytest --cov --cov-report=term-missing`, then go through the lines in the diff that did not run
+
+## Python-specific security
+
+The 10 principles are in `security-gate`; this is how to do them in Python.
+
+- Always lock dependencies (`uv.lock` · `poetry.lock` · `pip-compile --generate-hashes`) and commit the lock file
+- Vulnerability scanning: `pip-audit` (works with every tool); uv has `uv audit` but it is still a preview (the version that first has it (รอยืนยัน) (pending confirmation) · source: https://github.com/astral-sh/uv/blob/main/CHANGELOG.md · checked 22 Oct 2569 BE), so it may be used, but Continuous Integration (CI) still relies on `pip-audit`
+- Before `uv add` or `pip install` of a new package, spell the name exactly as on its PyPI page, check the maintainers and the latest release date, and beware of look-alike names (`reqeusts` · `python-dateutil` versus `dateutil`)
+- SQL passes values through parameters: `cur.execute("... WHERE id = %s", (oid,))`; with SQLAlchemy use `text(...)` with `:name`, and never an f-string
+- File names from users: `(base / name).resolve()` then check `.is_relative_to(base.resolve())`; for uploads see `web-service-essentials`
+- Secrets are read from the environment (`os.environ["KEY"]` or pydantic-settings) and checked at startup; keep `.env` in `.gitignore` (see `web-service-essentials`)
+- Django production: `DEBUG = False` · `ALLOWED_HOSTS` with real names · `SECRET_KEY` from the environment · run `python manage.py check --deploy` before release
+
+
+## reference: web-and-data.md
+
+# Web (FastAPI, Django) and data/AI details · stack-python
+
+Open when the task touches FastAPI · Django · pandas · numpy · torch · notebooks.
+
+## Web: FastAPI and Django
+
+- Data in and out goes through pydantic models at the edge, while inside you use domain types; never pass a raw `request.json()` into a service
+- FastAPI: things that must change during tests (DB session · external client · clock) are taken through `Depends` and swapped with `app.dependency_overrides`
+- `async def` only when the whole call chain is async (httpx `AsyncClient` · an async DB driver); if you use a blocking library (`requests` · `time.sleep` · a sync driver), use a plain `def` so FastAPI runs it in a threadpool, or wrap it with `asyncio.to_thread`
+- 1 DB session per request through a dependency that `yield`s; never keep a session at module level
+- Django Object-Relational Mapping (ORM): if you loop and touch a FK, use `select_related`; if you touch many-to-many or a reverse FK, use `prefetch_related`, then check the query count in tests with `assertNumQueries` or `django_assert_num_queries`
+- migration: read the file `makemigrations` creates every time before commit; if you drop a column or change a type on a big table, split it into several steps per `database-design`
+- For health endpoints · timeouts · the shape of errors sent out, see `web-service-essentials` and `api-design`
+
+```python
+def get_db() -> Iterator[Session]:
+    with SessionLocal() as session:
+        yield session
+
+@app.post("/refunds", status_code=201)
+def create_refund(body: RefundIn, db: Session = Depends(get_db)) -> RefundOut:
+    return refund_service.create(db, body.to_domain())
+```
+
+## Data and AI
+
+| Topic | Do this |
+|---|---|
+| Changing values in a DataFrame | Use `df.loc[mask, "col"] = x`, because pandas 3.x turns Copy-on-Write on by default, so `df["col"][mask] = x` does not change `df` at all |
+| Speed | Use whole-column operations (`df["a"] * df["b"]` · `np.where`) before `apply`; use `iterrows` only when there is no other way |
+| Money | Store as satang of type `int64` or `Decimal`; never use float, and round once at display time |
+| Thai CSV | Try `utf-8-sig` first (Excel adds a BOM); if that fails, try `cp874` (TIS-620), and give the `dtype` of codes that start with 0 as `str` |
+| Reproducible results | `rng = np.random.default_rng(42)` passed along as a parameter; also set the seeds of torch and `random`, and record the seed in the output |
+| notebook | Fine for trying ideas, but move code you will reuse into a module with tests; leave the notebook only calling functions and drawing charts |
+| Large files | Read in parts (`chunksize`) or use parquet instead of CSV when you control the format |
+
+- For LLM calls · prompts · RAG · evaluation, see `ai-engineering`
+- For importing or exporting Excel and Buddhist Era years, see `data-import-export`
+
+
+---
+
+# skill: stack-sql
+
+Use when writing or reviewing SQL queries
+
+# stack · SQL — write queries that are correct, fast, and change data safely
+
+> **The one rule:** a query that has never run against a realistic amount of data is not finished
+
+## Use when
+- Writing, reviewing or tuning SQL (SQL Server · PostgreSQL · MySQL), or changing data with a script.
+
+Not for: table design, naming, data types, expand-and-contract migrations → `database-design` · Excel/CSV → `data-import-export` · Thai dates and sorting in the app → `i18n-and-locale`.
+
+## Steps
+1. **Know the database first.** Engine and version: `SELECT @@VERSION` (SQL Server; also `SERVERPROPERTY('Edition')`, many features are Enterprise-only) · `SELECT version()` (PostgreSQL) · `SELECT VERSION()` (MySQL). Find what runs migrations (`Migrations/` EF Core · `db/migration/V1__*.sql` Flyway · Liquibase `changelog` · `alembic/` · `prisma/migrations/` · `sql/`) and use that tool; never add a second one or change the schema by hand. Check server collation and time zone (`SERVERPROPERTY('Collation')` · `SHOW timezone`).
+2. **Never run anything on production**; prepare the commands for a person to approve (`ground-rules/principle-proceed-on-reversible-work`). Use a local or sandbox database with row count close to real (100 rows hides every speed problem); if none, generate mock data so volume and value distribution are close to real.
+3. **Write correct queries:**
+
+   | Topic | Do this | Trap |
+   |---|---|---|
+   | Values from users | Always a parameter | String concatenation → SQL injection |
+   | Columns | Full column names | `SELECT *` pulls too much, breaks on a new column, blocks covering index |
+   | NULL | `IS NULL` · `NOT EXISTS` | `= NULL` never true · `NOT IN (subquery)` with one NULL → 0 rows |
+   | JOIN | Count rows before and after | Join the 1-to-many side then `SUM` → doubled totals; sum before the join |
+   | GROUP BY | Every non-aggregate column in it | MySQL with `ONLY_FULL_GROUP_BY` off → random value |
+   | Division | `CAST(a AS decimal(18,4)) / b`, guard `NULLIF(b, 0)` | SQL Server and PostgreSQL: `5/2 = 2`; MySQL: `2.5000` |
+   | Data types | Parameter of the same type as the column | SQL Server sends `nvarchar` against `varchar` → `CONVERT_IMPLICIT` → full scan |
+   | Date range | `>= start AND < end` | `BETWEEN '2026-01-01' AND '2026-01-31'` drops the 31st after midnight |
+   | Time zone | Store UTC, convert to Asia/Bangkok on display (SQL Server `AT TIME ZONE 'UTC' AT TIME ZONE 'SE Asia Standard Time'` · PostgreSQL `AT TIME ZONE 'Asia/Bangkok'` on `timestamptz`) | Thai time with no offset → 7 hours off when merging |
+   | Buddhist Era year | Always store Common Era (ค.ศ.), convert on display | Storing 2569 breaks age, sorting, export |
+   | Money | `decimal(19,4)` · `numeric(19,4)` | `float` · `real` → 0.1 + 0.2 ≠ 0.3 |
+   | Sorting Thai names | SQL Server `Thai_100_CI_AS` · PostgreSQL `COLLATE "th-TH-x-icu"` | General collation → leading vowels (เ แ โ ใ ไ) sort wrong silently |
+
+   A Thai collation is not on every server; check before choosing (commands in [`references/snippets.md`](references/snippets.md)).
+4. **Make it fast by reading the real plan on near-real data, never guessing.** Conditions sargable (no function around an indexed column) · every index can say which query it serves · deep paging uses keyset · count N+1 from the ORM log · big UPDATE/DELETE in batches. Commands per engine, keyset example, batches, parameter sniffing: [`references/performance.md`](references/performance.md).
+5. **Change data safely.** Scripts can be rerun · back up before a big change · count rows first and check before `COMMIT` · upsert in the engine's own form · touch tables in the same order (deadlocks) · `ALTER TABLE` on a big table needs `lock_timeout`. Isolation levels, upsert, non-locking index creation, row-count checks: [`references/safe-changes.md`](references/safe-changes.md).
+6. **Avoid the usual traps** (`MERGE` without `HOLDLOCK` · triggers with business rules · cursors · `NOLOCK` → use RCSI · collation mismatch in joins · gaps in ids · partial-index candidates · bloat after big deletes): [`references/traps.md`](references/traps.md).
+7. **Test** against a real database of the production kind, never SQLite or in-memory (NULL, collation, locks differ). Fresh database every run with Testcontainers and seed script; stored procedures use tSQLt (SQL Server) or pgTAP (PostgreSQL). Check row counts and values: NULL · midnight date edges · Thai names · fractional money. Run a new migration on a production-like copy with near-real volume, time it, watch the locks. For a bug, write the failing test first (`fix-at-source/principle-fix-root-cause`); framework → `test-automation`.
+8. **Security.** 1 app, 1 database user with only needed permissions; never `sa` · `postgres` · `root`, and migrations run as a separate user. Dynamic SQL with user values: pass values as parameters, choose table or column names from an allowlist and quote them (`sp_executesql` · `QUOTENAME` · plpgsql `format('%I')` in [`references/snippets.md`](references/snippets.md)). Several companies in one table → consider row-level security (SQL Server `CREATE SECURITY POLICY` · PostgreSQL `CREATE POLICY`; the table owner bypasses unless `FORCE ROW LEVEL SECURITY`). Do not pull personal data columns unless used; Dynamic Data Masking is not access control (`pdpa-compliance`). Changes to important data leave a trace of who (`web-service-essentials`). Injection and permissions → `security-gate`.
+9. Container/serving: on a small Postgres, `shared_buffers` is about 25% of RAM and `work_mem` applies per operation, so connections multiply it (`infra-and-deploy` `references/runtime-memory-settings.md`).
+
+## Check before done
+- [ ] Every outside value is a parameter · no `SELECT *`.
+- [ ] Checked NULL · half-open date ranges · division · parameter types match the columns.
+- [ ] Looked at the real plan on near-real data, noted logical reads or time before/after.
+- [ ] Scripts can be rerun and big data goes in batches (`code-craft`).
+- [ ] Transaction + row counts checked before `COMMIT` · the way back written and a backup confirmed.
+- [ ] A test runs against the same kind of database as production.
+
+## References
+- [`references/performance.md`](references/performance.md) — open when reading a plan, paging, batching, parameter sniffing, bloat commands
+- [`references/safe-changes.md`](references/safe-changes.md) — open when changing data, upsert, isolation, creating an index on a live table
+- [`references/snippets.md`](references/snippets.md) — open for collation checks and dynamic-SQL examples
+- [`references/traps.md`](references/traps.md) — open when a query behaves oddly or during review
+
+
+## reference: performance.md
+
+# Making it fast — read the plan · indexes · paging · big jobs (full version)
+
+Read this when a query is slow or you are adding an index · the short rules are in `SKILL.md` section 3
+
+| engine | Command to see the real plan |
+|---|---|
+| SQL Server | `SET STATISTICS IO, TIME ON;` + open the Actual Execution Plan (in SQL Server Management Studio (SSMS) press `Ctrl+M`), then look at logical reads |
+| PostgreSQL | `EXPLAIN (ANALYZE, BUFFERS) SELECT ...` beware that `ANALYZE` really runs the statement; for UPDATE/DELETE wrap it in `BEGIN ... ROLLBACK` |
+| MySQL 8.0.18+ | `EXPLAIN ANALYZE SELECT ...` |
+
+What to look for in a plan: a scan of a whole big table · expected vs actual row counts far apart (stale statistics) · key lookups repeated thousands of times · a sort or hash that spills to disk
+
+- **sargable** means a condition that can use an index; never wrap an indexed column in a function
+  - Wrong: `WHERE YEAR(created_at) = 2026` → right: `WHERE created_at >= '2026-01-01' AND created_at < '2027-01-01'`
+  - Wrong: `WHERE LOWER(email) = @e` → right: store email in lower case from the start, or make an index on an expression (PostgreSQL) or a computed column + index (SQL Server)
+  - Wrong: `WHERE name LIKE '%สมชาย'` cannot use an index; if you must search the middle of a word, use full-text search
+- **covering index**: put the columns the query reads in `INCLUDE (...)` (SQL Server · PostgreSQL 11+) so it need not go back to read the table; MySQL has no `INCLUDE`, so append them to the key instead
+- Every index you add must answer which query it serves, because every index makes INSERT/UPDATE slower
+- **For deep paging** use keyset instead of `OFFSET`, because `OFFSET 100000` must read and throw away 100,000 rows every time
+
+```sql
+-- keyset: ส่งค่าแถวสุดท้ายของหน้าก่อนมาเป็น parameter
+SELECT id, created_at, total_amount
+FROM orders
+WHERE (created_at, id) < ($1, $2)   -- PostgreSQL ($1, $2) · MySQL (?, ?) · ส่งค่าแถวสุดท้ายของหน้าก่อน
+ORDER BY created_at DESC, id DESC
+LIMIT 50;
+-- SQL Server: WHERE created_at < @c OR (created_at = @c AND id < @id) · ใช้ TOP (50)
+```
+
+- **N+1 from an Object-Relational Mapper (ORM)**: a loop that loads children one row at a time → 1 screen fires 201 queries; turn on the ORM's SQL log and count, then fix with `Include` (EF Core) · `selectinload` (SQLAlchemy) · `include` (Prisma)
+- **parameter sniffing (SQL Server)**: a plan is built from the first value passed and reused with values that are distributed very differently → some customers are fast, some are 100 times slower
+  - Fixes from lightest to heaviest: SQL Server 2022+ compatibility level 160 has Parameter Sensitive Plan optimization · `OPTION (RECOMPILE)` for queries that run rarely · `OPTIMIZE FOR` · force a plan through Query Store
+  - Never fix it by clearing the plan cache of the whole server
+- **statistics**: after loading a big batch of data, run `UPDATE STATISTICS dbo.orders` or, in PostgreSQL, `ANALYZE orders`
+- **Big UPDATE/DELETE** in batches, for example 5,000 rows, because doing a million rows in one batch locks the whole table, grows the log, and takes just as long to roll back
+
+```sql
+-- SQL Server: ลบทีละ 5,000 แถวจนหมด
+WHILE 1 = 1
+BEGIN
+    DELETE TOP (5000) FROM dbo.audit_logs WHERE created_at < @cutoff;
+    IF @@ROWCOUNT < 5000 BREAK;
+END
+-- PostgreSQL: DELETE FROM audit_logs WHERE id IN (SELECT id FROM audit_logs WHERE created_at < $1 LIMIT 5000); วนจากแอปหรือ procedure
+```
+
+## Indexes for a small share of rows, and bloated tables (SKILL.md section 5)
+
+```sql
+-- PostgreSQL · partial index: index เฉพาะแถวที่ query กรองเสมอ
+CREATE INDEX CONCURRENTLY ix_orders_pending ON orders (created_at) WHERE status = 'pending';
+-- SQL Server · filtered index แบบเดียวกัน (query ต้องมี WHERE status = 'pending' ตรงตัว)
+CREATE INDEX ix_orders_pending ON dbo.orders (created_at) WHERE status = 'pending';
+
+-- PostgreSQL · ตารางบวมหลังลบหรืออัปเดตก้อนใหญ่
+SELECT relname, n_live_tup, n_dead_tup, last_autovacuum
+FROM pg_stat_user_tables WHERE n_dead_tup > 10000 ORDER BY n_dead_tup DESC;
+VACUUM (VERBOSE, ANALYZE) orders;          -- ปกติ
+REINDEX INDEX CONCURRENTLY ix_orders_pending; -- index บวม
+
+-- SQL Server · index แตกเป็นชิ้น
+SELECT i.name, s.avg_fragmentation_in_percent, s.page_count
+FROM sys.dm_db_index_physical_stats(DB_ID(), OBJECT_ID('dbo.orders'), NULL, NULL, 'LIMITED') s
+JOIN sys.indexes i ON i.object_id = s.object_id AND i.index_id = s.index_id
+WHERE s.page_count > 1000;
+ALTER INDEX ix_orders_pending ON dbo.orders REORGANIZE; -- < 30%
+ALTER INDEX ix_orders_pending ON dbo.orders REBUILD WITH (ONLINE = ON); -- >= 30% (Enterprise/Azure)
+```
+
+
+## reference: safe-changes.md
+
+# Changing data safely — engine comparison table and examples (full version)
+
+Read this when writing a data-fix script, an upsert or an ALTER TABLE · the short rules are in `SKILL.md` item 4
+
+| Topic | SQL Server | PostgreSQL | MySQL (InnoDB) |
+|---|---|---|---|
+| Default isolation | Lock-based READ COMMITTED. Azure SQL Database already has Read Committed Snapshot Isolation (RCSI) on | READ COMMITTED (reads from a snapshot, does not block writers) | REPEATABLE READ |
+| A rerunnable upsert | `UPDATE`, then `INSERT ... WHERE NOT EXISTS` in a transaction with `UPDLOCK, HOLDLOCK` | `INSERT ... ON CONFLICT (...) DO UPDATE` | `INSERT ... ON DUPLICATE KEY UPDATE` |
+| Create an index without locking the table | `WITH (ONLINE = ON)`, Enterprise only (including 2025) | `CREATE INDEX CONCURRENTLY`, but it cannot run inside a transaction | `ALGORITHM=INPLACE, LOCK=NONE` |
+
+- If readers often block writers in SQL Server, consider turning on `READ_COMMITTED_SNAPSHOT ON`. It adds load on tempdb, so test first.
+- To prevent deadlocks: every piece of code touches tables in the same order, keep transactions as short as possible, and never wait on an external API while holding a transaction.
+- Every script must be rerunnable (`code-craft`): `IF NOT EXISTS` · `CREATE INDEX IF NOT EXISTS` (PostgreSQL) · `CREATE OR ALTER` (SQL Server)
+- Before a command that deletes or edits a lot of data: back up the affected tables, or confirm that the latest backup can really be restored, and write down the way back before running.
+- Count the expected rows first, then check before `COMMIT`:
+
+```sql
+BEGIN TRAN;
+UPDATE dbo.orders SET status = 'cancelled'
+WHERE status = 'pending' AND created_at < @cutoff;
+IF @@ROWCOUNT <> @expected
+BEGIN ROLLBACK; THROW 50001, 'จำนวนแถวไม่ตรงกับที่นับไว้', 1; END
+COMMIT;
+-- PostgreSQL: in a DO block use GET DIAGNOSTICS n = ROW_COUNT; if it does not match → RAISE EXCEPTION
+```
+
+- `ALTER TABLE` on a big table:
+  - PostgreSQL asks for an `ACCESS EXCLUSIVE` lock and waits for long queries still running. While it waits, every new query queues behind it too, so set `SET lock_timeout = '5s'` and retry.
+  - PostgreSQL 11+ can add a column with a constant default instantly, but changing a column type rewrites the whole table.
+  - SQL Server can add a `NOT NULL` column with a default instantly only on Enterprise. Other editions must write every row.
+  - To change a type or move data, use expand-and-contract per `database-design`.
+
+
+## reference: snippets.md
+
+# Short code examples — Thai time · dynamic SQL
+
+The rules are in `SKILL.md` items 2 and 7
+
+## Convert UTC to Thai time when displaying (item 2)
+
+```sql
+-- Convert UTC time to Thai time when displaying
+SELECT created_at AT TIME ZONE 'UTC' AT TIME ZONE 'SE Asia Standard Time'  -- SQL Server (Windows-style zone name)
+FROM dbo.orders;
+SELECT created_at AT TIME ZONE 'Asia/Bangkok' FROM orders;                  -- PostgreSQL (timestamptz column)
+```
+
+## Dynamic SQL that passes values as parameters (item 7)
+
+```sql
+-- SQL Server
+EXEC sp_executesql N'SELECT id, name FROM dbo.customers WHERE email = @email',
+                   N'@email nvarchar(320)', @email = @input;
+-- Column name: QUOTENAME(@column) after checking against an allowlist
+-- PostgreSQL in plpgsql
+EXECUTE format('SELECT id, name FROM %I WHERE email = $1', tbl) USING p_email;
+```
+
+## Check whether a Thai collation exists (item 2)
+
+- PostgreSQL has `th-TH-x-icu` when the server is built with International Components for Unicode (ICU). Check with `SELECT collname FROM pg_collation WHERE collname LIKE 'th%'`
+- For MySQL, check which Thai collations exist with `SHOW COLLATION LIKE '%thai%'` before choosing
+
+
+## reference: traps.md
+
+# Common SQL traps · stack-sql
+
+Open when a query behaves oddly, or when reviewing SQL for the usual mistakes. Example commands for the last two traps are in [performance.md](performance.md).
+
+- `MERGE` (SQL Server) has several bugs, and without `HOLDLOCK` 2 sessions insert duplicates → separate `UPDATE` + `INSERT`, or `MERGE ... WITH (HOLDLOCK)` with a test
+- A trigger hides business rules and breaks on multi-row inserts → keep rules in app code; use triggers only for audit · a cursor/row-by-row loop → a set-based statement
+- `WITH (NOLOCK)` reads uncommitted data, rows go missing or repeat → turn on Read Committed Snapshot Isolation (RCSI) instead · building SQL by string concatenation → parameters
+- A collation mismatch in a join → set them equal on the column (putting `COLLATE` in the query stops it using the index)
+- Ids are not always consecutive (identity jumps · a sequence does not go back on rollback) → document numbers that must have no gaps are issued by yourself in a counter table
+- A timestamp with no time zone → PostgreSQL `timestamptz` · SQL Server `datetime2` agreed to be UTC, or `datetimeoffset`
+- A query that always filters a small share of rows (`WHERE status = 'pending'` · `deleted_at IS NULL`) but the index covers every row → the index is big and the planner does not pick it → put that condition into the index itself: PostgreSQL `CREATE INDEX ... WHERE status = 'pending'` · SQL Server filtered index `CREATE INDEX ... WHERE status = 'pending'` (the query must write the same condition for it to be used · idea from supabase/agent-skills · MIT)
+- After deleting or updating many rows, queries get slower though the plan did not change → table and index bloat (dead tuples · split pages) → in PostgreSQL look at `pg_stat_user_tables.n_dead_tup` then `VACUUM (ANALYZE)` or `REINDEX CONCURRENTLY` · in SQL Server look at `sys.dm_db_index_physical_stats` then `ALTER INDEX ... REORGANIZE` (below 30%) or `REBUILD` · check this before blaming the query
+
+
+---
+
+# skill: stack-mql
+
+Use when writing MQL4 or MQL5 code for MetaTrader
+
+# stack-mql — an Expert Advisor (EA) that sends orders correctly on every broker
+
+> **One rule:** every order goes through the pre-send checker and every returned result is read · an EA that "works in the tester" but does not check is not done.
+
+## Use when
+
+- Writing or reviewing an EA, indicator or script for MetaTrader 4 (MT4) or MetaTrader 5 (MT5)
+- Porting between MT4 and MT5
+- Preparing an EA for the MQL5 Market or for self-sale
+
+Not for: strategy, risk and backtest criteria → the project's trading spec (repo prompt set: `prompt/software-development/trading-system-prompt.md`; someone with only the plugin does not have it, so ask the owner for the spec) · backtest formulas → agent `quant-analyst` · only a `.ex5` and no source → `reverse-engineering` (`references/mql5-ex5.md`; extract behaviour in the Strategy Tester and rewrite, do not decompile)
+
+## Steps
+
+1. **Know the platform:** `.mq4` = MQL4 (MT4) · `.mq5` = MQL5 (MT5) · `.mqh` = an include, shareable if the differing parts sit behind `#ifdef __MQL5__`. In MQL4 put `#property strict` in every file. Differences that break a port, return codes, compile and command-line backtest → [`references/platform.md`](references/platform.md).
+2. **Compile when a terminal exists.** On a machine without one, write "ยังไม่ได้ compile" in the report; never say it passed.
+3. **Pass every order through the pre-send checker:**
+
+| Check | Do this |
+|---|---|
+| volume | round down to `SYMBOL_VOLUME_STEP` · between `SYMBOL_VOLUME_MIN` and `SYMBOL_VOLUME_MAX` |
+| price | `NormalizeDouble(price, _Digits)` |
+| Stop Loss (SL) / Take Profit (TP) | at least `SYMBOL_TRADE_STOPS_LEVEL` × `_Point` away from the current price |
+| modifying | not when the price is within `SYMBOL_TRADE_FREEZE_LEVEL` · do not resend the same values |
+| margin | `OrderCalcMargin` (MT5) · `AccountFreeMarginCheck` (MT4) before sending |
+| order count | less than `ACCOUNT_LIMIT_ORDERS` (0 = unlimited) |
+| symbol | `SYMBOL_TRADE_MODE` is not disabled · market is open |
+| MT5 whole set | `OrderCheck()` before `OrderSend()` |
+
+4. **Read every returned result.** Requote / off quotes → retry at most 3 times, with a new price each time. Not enough money / invalid stops → do not retry; log and stop that trade.
+5. **Convert pips at one place only:** a 5-digit price (3-digit for JPY pairs) → 1 pip = 10 points.
+6. **Structure the EA:**
+   - `OnInit` validates every input (wrong value → `INIT_PARAMETERS_INCORRECT`), creates handles; `OnDeinit` releases them. MT5 indicators: handle once in `OnInit`, then `CopyBuffer`.
+   - Do heavy logic once per new bar (compare `iTime(_Symbol, _Period, 0)` with a remembered value), not on every tick.
+   - A magic number per EA + symbol + strategy; manage only orders whose magic matches, never manual orders or another EA's.
+   - Never keep important state only in a variable: `OnInit` rebuilds state from positions/orders with a matching magic; values that cannot be rebuilt (such as today's loss total) go in `GlobalVariableSet` or a file in `MQL5\Files` / `MQL4\Files`.
+   - Use server time (`TimeCurrent`) for bars and sessions; it is not Thai time and shifts with daylight saving. In the tester `TimeGMT()` equals the simulated server time (https://www.mql5.com/en/docs/dateandtime/timegmt), so news and session filters based on GMT take the offset as an input.
+   - Keep signal · lot size · order sending · managing open orders separate; the signal is a pure function from bar data to a result.
+   - Log every decision to send or not send: server time · symbol · reason · price · spread · returned result. Do not log every tick.
+7. **Test:**
+   - Script test: feed fixed data to the signal and lot-size functions and compare (MQL has no standard test framework).
+   - Backtest: MT5 "Every tick based on real ticks" for results used to decide; MT4 reports modelling quality every time; spread · commission · swap set to the real account, not 0.
+   - Cover at least 3 symbols with different digits (EURUSD · USDJPY · XAUUSD), at least 2 timeframes, netting and hedging (MT5), and a capital so small the minimum lot cannot be sent.
+   - Never judge from optimized results: use MT5's forward period or split in-sample / out-of-sample yourself; report the period not used for optimizing.
+   - `OnTester()` returns the criterion the spec defines.
+8. **Security:** passwords, API keys and license keys never go in code or `.set`. `WebRequest` works only with URLs the user added to the terminal's allow list; say in the manual which URLs to add.
+9. **If selling:** MQL5 Market rules (no DLL, no account lock, the check must see real orders, no profit promise) and self-sale license lock → [`references/market-and-license.md`](references/market-and-license.md).
+
+## Check before done
+
+- Compiles with 0 errors 0 warnings (or the report says it was not compiled because there is no terminal)
+- Every order passes the checker · every returned result is read and logged
+- Magic number · state can be rebuilt after a restart · orders with a non-matching magic are untouched
+- Every input has a default and a range checked in `OnInit`
+- Backtest uses real spread · commission · swap · the reported result comes from a period not used for optimizing
+- Cases cover at least 3 symbols · 2 timeframes (· netting and hedging for MT5)
+- Selling on the Market: no DLL · no account or symbol lock · the description promises no profit
+
+## References
+
+- [`references/platform.md`](references/platform.md) — open when compiling, backtesting from the command line, porting MT4 ↔ MT5, reading result codes, or hunting a trap (double compare, index shift, ECN SL/TP)
+- [`references/market-and-license.md`](references/market-and-license.md) — open when the EA will be sold
+
+General principles: `code-craft` · `test-automation` · `errors-and-logs` · `web-service-essentials`
+
+
+## reference: market-and-license.md
+
+# Selling on the MQL5 Market and self-sale · stack-mql
+
+Open when the EA will be sold, or when it needs a license lock.
+
+## MQL5 Market
+
+Last checked 2026-10-20 · source: https://www.metatrader5.com/en/terminal/help/market/market_sell · the rules can change; re-check before submitting
+
+- Submit a single compiled file (`.ex5` / `.ex4`) · indicators · sounds · images embedded as resources · **no Dynamic Link Library (DLL)**
+- **Do not restrict by account number or account type** · the Market locks machines and the number of activations itself · our license system below is for self-sale channels only.
+- The automatic check runs the EA in the tester on several symbols and timeframes · the EA must really send orders in every one of those conditions (sending none = fail) · having every item of the pre-send checker is what makes it pass.
+- Do not promise profit in the description · the product name in Latin letters is at most 50 characters with no version number · state it if it works only with hedging or netting.
+
+## Self-sale (not through the Market)
+
+- Lock the license with the account number (`ACCOUNT_LOGIN`) + an expiry date, checked in `OnInit`.
+- Do not give the customer the `.mq4` / `.mq5` · `.ex4` / `.ex5` files can be partly decompiled, so do not put secret rules only inside the EA.
+
+
+## reference: platform.md
+
+# MT4 and MT5: compile, backtest and port differences · stack-mql
+
+Open when compiling or backtesting from the command line, porting between MT4 and MT5, or reading a returned result code.
+
+| Step | MT5 | MT4 |
+|---|---|---|
+| compile | `metaeditor64.exe /compile:"MQL5\Experts\X.mq5" /log` | `metaeditor.exe /compile:"MQL4\Experts\X.mq4" /log` |
+| compile result | a `.log` file next to the source file · 0 errors 0 warnings | same |
+| backtest from the command line | `terminal64.exe /config:"tester.ini"` (section `[Tester]`: `Expert` · `Symbol` · `Period` · `FromDate` · `ToDate` · `Model` · `Report` · `ShutdownTerminal=1`) | `terminal.exe` + an MT4-style config file (fewer options) |
+
+Last checked 2026-10-20 · source: https://www.metatrader5.com/en/terminal/help/start_advanced/start · re-check this page before use
+
+Compiling and testing need a terminal (Windows, or the Wine build MetaQuotes distributes for macOS / Linux).
+
+## Differences that break a port
+
+| Topic | MT4 | MT5 |
+|---|---|---|
+| order model | an order = a position (`OrderSend` · `OrderSelect` · `OrdersTotal`) | order · position · deal are separate · use `CTrade` (`Trade\Trade.mqh`) |
+| account | always hedging | netting or hedging → read `ACCOUNT_MARGIN_MODE` · netting allows 1 position per symbol |
+| order filling | no choice | FOK / IOC read from the flags in `SYMBOL_FILLING_MODE` (Market / Exchange Execution) · RETURN works in every mode except Market Execution · pending orders use RETURN |
+| indicator | returns the value at once (`iMA(...)`) | create the handle once in `OnInit`, then `CopyBuffer` · release it in `OnDeinit` |
+| order send result | `GetLastError()` (130 invalid stops · 134 not enough money · 138 requote · 146 trade context busy) | `MqlTradeResult.retcode` (10009 done · 10008 placed (pending order) · 10010 done partial = success · 10004 requote · 10014 invalid volume · 10015 invalid price · 10016 invalid stops · 10018 market closed · 10019 not enough money · 10030 invalid filling) |
+| order events | none; you must poll | `OnTradeTransaction` |
+
+## Traps where the code looks right but really breaks
+
+Adapted from ThomasPraun/mql-developer · MIT.
+
+- `double` cannot be compared with `==`; `NormalizeDouble` both sides or compare against a tolerance.
+- In MT4, closing several orders must loop from `OrdersTotal()-1` down to 0 because the index shifts after a close.
+- Some ECN brokers do not accept SL/TP in `OrderSend`, so send first and then `OrderModify`.
+- `WebRequest` blocks until it gets a reply and cannot be used in indicators and the tester.
+- One MT4 terminal can trade with only one EA at a time (error 146); wait and retry, do not resend at once.
+- A series array has index 0 = the latest bar; always mark with `ArraySetAsSeries`, never guess the direction.
+
+Sample code for each checker item → https://www.mql5.com/en/articles/23204 (read it and write your own; do not copy the whole file)
