@@ -2,12 +2,12 @@
 
 ## 4.17.0 — 2026-12-17
 
-The owner asked for a detailed look at what is still missing compared with REA, for less repeated asking, and for production deploys to use as little RAM and CPU as possible
-- reverse-engineering: 3 new tools, each running only on the standard library and reading the file without running it. `pe_elf_info.py --hardening` reports PE and ELF hardening (tested on notepad.exe and on busybox from alpine). `electron_fuses.py` reads Electron fuses (tested on Obsidian.exe). `pyinstaller_toc.py` lists the PyInstaller archive and reads `.pyc` headers without unmarshalling (tested on a real build from `pyinstaller -F`). The remaining REA gap list is in `docs/IDEAS.md`
-- Fewer questions: an authorization record for a file with the same SHA-256 is reused without asking again. Running the target inside a disposable container with the network off takes one yes for the whole written run plan. The ask-every-time rule still applies to running on the real machine, a device, network on, and sending data off the machine. The never-do line (DRM, license, malware) is unchanged
-- infra-and-deploy: a platform that builds from source (Render native, serverless, VM) is measured by running the same build in a local container and then reading the platform's graph. The devops-engineer agent gets the rule to measure the footprint before every deploy
-- REA latest is 7.2.0 (seen 2026-12-17)
-- new eval case `reverse-engineering-run-plan-regression` (not run yet)
+เจ้าของขอให้ดูละเอียดว่าเรายังขาดอะไรเมื่อเทียบกับ REA ให้ถามซ้ำน้อยลง และให้ตอน deploy จริงใช้ RAM CPU น้อยที่สุด
+- reverse-engineering มีสคริปต์ใหม่ 3 ตัว ใช้แค่ stdlib และอ่านไฟล์อย่างเดียวไม่รัน: `pe_elf_info.py --hardening` ดูการป้องกันของไฟล์ PE และ ELF (ลองกับ notepad.exe และ busybox จาก alpine) · `electron_fuses.py` อ่าน fuse ของ Electron (ลองกับ Obsidian.exe) · `pyinstaller_toc.py` ดูรายการไฟล์ใน PyInstaller และอ่านหัว `.pyc` โดยไม่ unmarshal (ลองกับไฟล์ที่ build จริงด้วย `pyinstaller -F` · ถ้าแตกไฟล์แล้วได้ใหญ่เกินขนาดที่ระบุไว้จะไม่แตกให้) · ช่องว่าง REA ที่เหลือจดไว้ใน `docs/IDEAS.md`
+- ถามน้อยลง: ไฟล์ที่ SHA-256 ตรงกับที่เคยบันทึกสิทธิ์ไว้ใช้บันทึกเดิมได้เลย · รันเป้าหมายใน container ทิ้งได้ที่ปิดเน็ต ถามครั้งเดียวต่อแผนรันที่เขียนไว้ทั้งชุด (แก้ใน SKILL.md · runtime-observation.md · agent reverse-engineer ให้ตรงกัน) · การรันบนเครื่องจริง แตะอุปกรณ์ เปิดเน็ต และส่งข้อมูลออกนอกเครื่อง ยังต้องถามทุกครั้ง · เส้นห้ามเรื่อง DRM license malware คงเดิม
+- infra-and-deploy: platform ที่ build จากซอร์สโดยตรง (Render native · serverless · VM) ให้ build เหมือนกันใน container บนเครื่องแล้ววัด จากนั้นดูกราฟของ platform · agent devops-engineer ได้กฎให้วัด footprint ก่อน deploy ทุกครั้ง
+- REA รุ่นล่าสุดคือ 7.2.0 (ดูเมื่อ 2026-12-17)
+- เคส eval ใหม่ `reverse-engineering-run-plan-regression` (ยังไม่ได้รัน)
 
 ## 4.16.0 — 2026-12-16
 

@@ -12,13 +12,13 @@ MAGIC = b"MEI\x0c\x0b\x0a\x0b\x0e"
 
 
 def build(entries, pyver=312):
-    """entries: list of (name, typecode, bytes, compressed). Returns fake exe bytes."""
+    """entries: list of (name, typecode, bytes, compressed[, stated size]). Returns fake exe bytes."""
     body, toc = b"", b""
-    for name, code, data, comp in entries:
+    for name, code, data, comp, *stated in entries:
         stored = zlib.compress(data) if comp else data
         nm = name.encode() + b"\0"
         nm += b"\0" * (-(18 + len(nm)) % 16)
-        toc += struct.pack("!IIIIBc", 18 + len(nm), len(body), len(stored), len(data), int(comp), code.encode()) + nm
+        toc += struct.pack("!IIIIBc", 18 + len(nm), len(body), len(stored), stated[0] if stated else len(data), int(comp), code.encode()) + nm
         body += stored
     toc_off = len(body)
     pkg_len = len(body) + len(toc) + 88
@@ -77,7 +77,13 @@ def main():
     check(rc == 2 and "no PyInstaller cookie" in se, "junk: " + se)
     rc, _, _ = run()
     check(rc == 2, "no args")
-    print("all 7 checks passed")
+
+    bomb = os.path.join(d, "bomb.exe")
+    with open(bomb, "wb") as f:
+        f.write(build([("big", "x", b"\0" * 1_000_000, True, 10)]))
+    rc, _, se = run(bomb, "--extract", "big", "--out", out)
+    check(rc == 2 and "past its stated size" in se and not os.path.exists(os.path.join(out, "big")), "inflate cap: " + se)
+    print("all 8 checks passed")
 
 
 main()

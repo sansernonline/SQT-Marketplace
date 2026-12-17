@@ -295,7 +295,7 @@ def elf_hardening(r):
         v = val_of(tag)
         if v is not None:
             strtab = val_of(5)
-            load = next((x for x in segs if x[0] == 1 and x[3] <= (strtab or 0) < x[3] + x[4]), None)
+            load = next((x for x in segs if x[0] == 1 and strtab is not None and x[3] <= strtab < x[3] + x[4]), None)
             path = f"{name}={r.cstr(strtab - load[3] + load[2] + v)}" if load else name
             break
     out["RPATH/RUNPATH set"] = "unknown (no PT_DYNAMIC)" if not dyn else (f"enabled ({path})" if path else "disabled")

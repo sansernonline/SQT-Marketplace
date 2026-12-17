@@ -92,7 +92,11 @@ def safe_target(out, name):
         raise BadInput("refusing entry name that could escape the output folder: %r" % name)
     root = os.path.realpath(out)
     target = os.path.realpath(os.path.join(root, *[p for p in parts if p]))
-    if os.path.commonpath([root, target]) != root or target == root:
+    try:
+        outside = os.path.commonpath([root, target]) != root
+    except ValueError:  # different drives on Windows
+        outside = True
+    if outside or target == root:
         raise BadInput("refusing entry name that could escape the output folder: %r" % name)
     return target
 
@@ -123,9 +127,12 @@ def run(path, extract=None, out=None):
         blob = f.read(dlen)
     if comp:
         try:
-            blob = zlib.decompress(blob)
+            inflater = zlib.decompressobj()
+            blob = inflater.decompress(blob, ulen + 1)  # cap at the stated size: a crafted entry cannot inflate without limit
         except zlib.error as e:
             raise BadInput("entry is not valid zlib data: %s" % e)
+        if len(blob) > ulen or inflater.unconsumed_tail:
+            raise BadInput("entry inflates past its stated size %d bytes; refusing" % ulen)
     os.makedirs(os.path.dirname(target), exist_ok=True)
     with open(target, "wb") as o:
         o.write(blob)
