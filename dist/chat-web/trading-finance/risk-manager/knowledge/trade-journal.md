@@ -105,7 +105,7 @@ Every number in the examples was computed with Python 3 standard library on 2026
 
 A backtest picked as the best of many parameter sets is the best partly by luck. The more sets tried, the higher the best one scores on noise alone. Bailey and López de Prado call this selection bias under multiple testing; the Probability of Backtest Overfitting (PBO) and the Deflated Sharpe Ratio (DSR) are their two corrections (section 9).
 
-Ask first, and write the answers down before reading any result:
+Write the answers down yourself before reading any result. Take each from the tester report or journal when it is there (costs, trade count, Forward period); a fact only the user knows (sets tried, the untouched period) gets `(รอยืนยัน · ผู้ใช้: ...)` and the check goes on, without asking (owner 2026-12-17):
 
 | Question | Why |
 |---|---|
@@ -515,7 +515,7 @@ Input: the `trade-journal.csv` header as is, or JSON `[ {...} ]` / `{ "capital":
 
 Used by `trade-journal` (review mode) and `portfolio` when the user's own Excel or Google Sheets file is the source. A wrong formula in the user's sheet turns every number after it wrong, and the review then teaches the wrong lesson.
 
-Open the file with the `xlsx` skill (Anthropic's built-in) when it is installed; otherwise ask the user to export CSV and say formulas could not be checked. Read formulas, not only the shown values.
+Open the file with the `xlsx` skill (Anthropic's built-in) when it is installed; otherwise open it yourself with `openpyxl` (Python), converting `.xls` or `.ods` first with LibreOffice headless (`soffice --headless --convert-to xlsx <file>`). Only if both fail, put "export the sheet as CSV" under ต้องให้คุณทำ as a notice, work from what you have, and say formulas could not be checked (owner 2026-12-17). Read formulas, not only the shown values.
 
 ## The 9 checks
 

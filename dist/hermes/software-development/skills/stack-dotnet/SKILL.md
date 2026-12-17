@@ -111,6 +111,7 @@ Use `EnableSensitiveDataLogging` on dev machines only. For schema and indexes, f
 | `DateTime.Now` | Cannot be tested, and time drifts with the server | Use `TimeProvider` through DI and `FakeTimeProvider` in tests |
 | Thai time | The server runs in UTC | `TimeZoneInfo.FindSystemTimeZoneById("Asia/Bangkok")`; on .NET Framework on Windows use `"SE Asia Standard Time"` |
 | An array or string ≥ 85,000 bytes | Lands on the Large Object Heap (LOH) and burdens the memory garbage collector (GC) | Stream the data · `ArrayPool<T>` · `IAsyncEnumerable<T>` for long lists |
+| A container memory limit | The GC sizes its heap from the limit (75% by default), and Alpine, distroless and chiseled images need `InvariantGlobalization=true` | Set `DOTNET_GCHeapHardLimit` or `GCConserveMemory` if needed; table in `infra-and-deploy` `references/runtime-memory-settings.md` |
 | `$"..."` in a log call | Cannot search by field, and builds the string even when the log level is off | Message template: `log.LogInformation("Order {OrderId} paid", id)`; for other formats see `errors-and-logs` |
 
 For where to catch exceptions and how to retry, see `errors-and-logs`. In ASP.NET Core, use `IExceptionHandler` + `AddProblemDetails()` in one place.

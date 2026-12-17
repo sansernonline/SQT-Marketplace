@@ -36,7 +36,7 @@ The tuning loop = edit skill → run eval → look at results → edit again. Wr
 | Keep the hard cases and report the cases that still fail plainly | Deleting hard cases |
 | Use the same model, judge and `runs` throughout the loop · you may change only by comparing the two values side by side in the same round and telling the user | Switching provider or judge to make it pass |
 | Cause of failure unknown → open the trace (`--keep-temp`), read the failing round, then add information for that exact spot to the skill or the case before trying again | Fixing many spots blindly at once |
-| End the loop at 5 rounds (default) or when 2 rounds in a row do not improve · then report the true status and ask the user | Looping forever |
+| End the loop at 5 rounds (default) or when 2 rounds in a row do not improve · then report the true status and list the options under ต้องให้คุณทำ, because the Ask gate refuses a question (owner 2026-12-17) | Looping forever |
 | Record every round: what was edited · scores before and after · cases still failing | Being unable to refer back |
 
 This rule adds to `fix-at-source/principle-fix-root-cause` (find the cause before fixing) for loops whose indicator is a score.

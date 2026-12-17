@@ -220,7 +220,7 @@ def cmd_render(a):
         from playwright.sync_api import sync_playwright
     except ImportError:
         print("ERROR: Playwright for Python is missing. Open the SVG in a browser and take a screenshot instead,")
-        print("or ask the user before installing anything (pip install playwright, then playwright install chromium).")
+        print("or install from the official source: inside a throwaway container run it yourself; on the user's machine list the command under the to-do for the user (pip install playwright, then playwright install chromium).")
         sys.exit(2)
     import re
     head = src.read_text(encoding="utf-8")[:400]
@@ -236,7 +236,7 @@ def cmd_render(a):
             browser = p.chromium.launch()
         except Exception as e:  # browser binary not downloaded
             print(f"ERROR: Chromium for Playwright did not start ({str(e).splitlines()[0]})")
-            print("Ask the user before running: playwright install chromium")
+            print("Chromium missing: run `playwright install chromium` inside a throwaway container, or list it for the user on their machine")
             sys.exit(2)
         # Open the SVG itself at its viewBox size and scale the pixels, so filters render at the right size.
         page = browser.new_page(viewport={"width": math.ceil(w), "height": math.ceil(h)}, device_scale_factor=scale)

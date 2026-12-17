@@ -483,7 +483,7 @@ Use the `seo-specialist` agent to perform a search engine optimization (SEO) aud
 
 The SEO specialist should:
 
-1. **Gather context** by asking the user once, all at the start (unknown → `(รอยืนยัน)`, keep going):
+1. **Gather context** from the site and the repo first, without asking (about and pricing pages · `lang` and `hreflang` tags · competitors the site names); an unknown gets `(รอยืนยัน · ผู้ใช้: ...)` and the audit keeps going (owner 2026-12-17):
    - What's the primary business goal? (lead gen, e-commerce, content, brand)
    - Target market / language / region?
    - Main competitors?

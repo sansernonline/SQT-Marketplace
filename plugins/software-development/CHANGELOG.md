@@ -1,5 +1,13 @@
 # Changelog — software-development
 
+## 4.18.0 — 2026-12-17
+
+deep research รอบสองทั้ง 4 เรื่อง (รายงาน `docs/research/2026-12-17-rea-and-skill-rules-deep-research.md`)
+- infra-and-deploy: `footprint.mjs` อ่าน cgroup `memory.peak` และ `oom_kill` ได้ (ลองกับ nginx:alpine) · limit ยังอิงค่าสูงสุดจากการสุ่ม เพราะ memory.peak นับ file cache รวมไปด้วย · ถ้าเคย OOM kill จะไม่ผ่าน · หน้าใหม่ `references/runtime-memory-settings.md` ค่าตั้ง RAM/CPU ของ Node, gunicorn, .NET, JVM, Go, PHP-FPM, Postgres · manifest-checklist, dockerfile, render-deploy, light-on-ram-and-cpu และ stack-* ทั้ง 5 ชี้ไปหน้านี้
+- code-craft: ขั้นวัดความซับซ้อนด้วย ruff/ESLint (ค่าตัวอย่าง 10) · หน้าใหม่ `references/cli-and-error-output.md` · coding-evals จด max complexity และไฟล์/class ใหม่ · ui-craft กฎข้อความ error · developer.md ผูกตัวเลขกับ lint
+- reverse-engineering: `pe_elf_info.py --deps` (DT_NEEDED, SONAME, RPATH, symbol version) · `dotnet_bundle.py` ดูรายการและแตกไฟล์ .NET single-file · ติดตั้งเครื่องมือใน container ทิ้งได้ทำเองได้ · บรรทัดถาวรใน CONTEXT.md ใช้เป็นบันทึกสิทธิ์ได้
+- ถามน้อยลงตามที่เจ้าของสั่ง 2026-12-17: ข้อที่บอกให้ "ถามผู้ใช้" เปลี่ยนเป็นเลือกค่าตั้งต้นเองแล้วลงเป็นรายการแจ้ง · ติดตั้งเครื่องมือใน container ทิ้งได้ทำเองได้ บนเครื่องผู้ใช้ให้ใส่คำสั่งไว้ใต้ ต้องให้คุณทำ · เส้นห้ามด้านกฎหมายและความปลอดภัยคงเดิม · ที่มา `docs/research/2026-12-17-rea-and-skill-rules-deep-research.md`
+
 ## 4.17.0 — 2026-12-17
 
 เจ้าของขอให้ดูละเอียดว่าเรายังขาดอะไรเมื่อเทียบกับ REA ให้ถามซ้ำน้อยลง และให้ตอน deploy จริงใช้ RAM CPU น้อยที่สุด

@@ -81,7 +81,7 @@ python <skill>/scripts/svg_art.py render <dir>/hero.svg --out _to_delete/<date>-
 
 Open both PNGs with Read every round. The 400 px one is how a phone or a card shows it: the focus must still be seen there, and thin back sheets must not turn into stripes.
 
-- Each run prints 3–4 lines (file, size, colours, shadow, seed) and ends with `OK` or `ERROR`. Exit 0 written · 1 bad input (the message says the fix) · 2 Playwright or Chromium missing (ask the user before installing).
+- Each run prints 3–4 lines (file, size, colours, shadow, seed) and ends with `OK` or `ERROR`. Exit 0 written · 1 bad input (the message says the fix) · 2 Playwright or Chromium missing: inside a throwaway container, install them from the official source (`pip install playwright` then `python -m playwright install chromium`) without asking; on the user's machine, put those 2 commands under ต้องให้คุณทำ as a notice and keep the SVG, because a question would only stall the job (owner 2026-12-17).
 - Change `--seed` for other hills or another grid; keep the seed you liked so the image can be made again.
 - The script draws the base. Edit the SVG by hand for the subject (a temple roof on sheet 3, a river between sheets 4 and 5), then render again.
 - PNGs for looking go in `_to_delete/`; never commit them.

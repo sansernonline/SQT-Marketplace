@@ -506,6 +506,7 @@ Not for: the look of kept documents (headings, tables, text boxes, theme) → `d
 - Answer or conclusion first, then the reason. No preamble, no repeating the question.
 - 1 sentence, 1 idea. If you chain "ซึ่ง" "โดย" "จึง" several layers deep, split into several sentences.
 - English follows the same rules: sentences under 25 words · who does what (active voice) · plain words.
+- Words an error message should avoid (please · sorry · invalid · oops) and the rules for error and CLI text: `software-development/code-craft/references/cli-and-error-output.md`.
 
 ### 2 · Symbols and numbers
 - `→` means order of steps or a consequence · `·` separates short nouns on one line · `:` introduces detail · write every kind of count as a numeral.

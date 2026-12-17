@@ -62,13 +62,15 @@ spec:
         - { name: tmp, emptyDir: {} }
 ```
 
+Resize a running pod without a restart by patching `requests` and `limits` through the `resize` subresource: cluster 1.33 or later, kubectl 1.32 or later ([resize docs](https://kubernetes.io/docs/tasks/configure-pod-container/resize-container-resources/), checked 2026-12-17; `resizePolicy` and memory-decrease limits `(ยังไม่ได้ตรวจ)`).
+
 `maxUnavailable: 0` is our choice, not the default (the default of both `maxSurge` and `maxUnavailable` is 25% · [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) checked 2026-10-27) · set to 0 so the new pod is ready before the old pod is removed; spare capacity is required
 
 ## Why each part is there
 
 | Part | Fact from the docs (checked 2026-10-27) |
 |---|---|
-| requests/limits | A request is the guaranteed amount the scheduler uses to choose a node · a limit is the ceiling · CPU over the ceiling is throttled, while memory over it may get the container killed (OOM) ([Resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)) · we set a memory limit but no CPU limit; this is team practice, not a requirement of the docs. If the cluster enforces a CPU limit, set it as required |
+| requests/limits | A request is the guaranteed amount the scheduler uses to choose a node · a limit is the ceiling · CPU over the ceiling is throttled, while memory over it may get the container killed (OOM) ([Resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)) · we set a memory limit but no CPU limit; this is team practice, not a requirement of the docs. Set the runtime heap cap from `limits.memory` (table in [`runtime-memory-settings.md`](runtime-memory-settings.md)). Go 1.25 reads only a CPU limit, never a request, so with no CPU limit it sizes to every node core: set `GOMAXPROCS` yourself ([Go 1.25](https://go.dev/doc/go1.25), checked 2026-12-17). If the cluster enforces a CPU limit, set it as required |
 | `startupProbe` | Gives startup time = `failureThreshold × periodSeconds` (30 × 10 = 300 seconds), after which liveness starts working · if startup does not pass before the time runs out, the container is killed ([Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)) |
 | `readinessProbe` | A pod that is not ready gets no traffic from the Service, and it runs for the whole life of the container (Probes) |
 | liveness and readiness use different paths | Never let liveness check the database or an external service; see [`web-service-essentials`](../../web-service-essentials/SKILL.md) item 1 |

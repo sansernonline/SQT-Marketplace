@@ -7,6 +7,7 @@ Usage:
   python -I pe_elf_info.py <file> --limit 0       # everything
   python -I pe_elf_info.py <file> --json
   python -I pe_elf_info.py <file> --hardening     # ASLR/NX/CFG/RELRO/canary... : enabled | disabled | unknown
+  python -I pe_elf_info.py <file> --deps          # ELF: needed libs, SONAME, RPATH/RUNPATH, interpreter, symbol versions
   python -I pe_elf_info.py --self-test
 """
 
@@ -315,6 +316,97 @@ def hardening(data):
     raise ValueError("not PE, ELF or Mach-O — run triage.py first")
 
 
+# ---------- ELF dependencies (--deps) ----------
+# Format source: https://refspecs.linuxfoundation.org/elf/gabi4+/ch5.dynamic.html and
+# https://refspecs.linuxfoundation.org/LSB_5.0.0/LSB-Core-generic/LSB-Core-generic/symversion.html
+# (the LSB page defines .gnu.version_r), viewed 2026-12-17; tag numbers cross-checked with glibc elf.h
+# https://sourceware.org/git/?p=glibc.git;a=blob;f=elf/elf.h (viewed 2026-12-17).
+PT_LOAD, PT_DYNAMIC, PT_INTERP = 1, 2, 3
+DT_NEEDED, DT_STRTAB, DT_SONAME, DT_RPATH, DT_RUNPATH = 1, 5, 14, 15, 29
+DT_VERNEED, DT_VERNEEDNUM = 0x6FFFFFFE, 0x6FFFFFFF
+
+
+def elf_deps(r):
+    cls, data = r.d[4], r.d[5]
+    if cls not in (1, 2) or data not in (1, 2):
+        raise ValueError("bad ELF class or byte order")
+    e = "<" if data == 1 else ">"
+    if cls == 2:
+        phoff = r.u(e + "Q", 32)[0]
+        phentsize, phnum = r.u(e + "HH", 54)
+    else:
+        phoff = r.u(e + "I", 28)[0]
+        phentsize, phnum = r.u(e + "HH", 42)
+    segs = []                                                            # (type, offset, vaddr, filesz)
+    for i in range(min(phnum, 4096)):
+        at = phoff + i * phentsize
+        if cls == 2:
+            t, _, o, v, _, fs, _, _ = r.u(e + "IIQQQQQQ", at)
+        else:
+            t, o, v, _, fs, _, _, _ = r.u(e + "IIIIIIII", at)
+        segs.append((t, o, v, fs))
+
+    def file_offset(vaddr):
+        for t, o, v, fs in segs:
+            if t == PT_LOAD and v <= vaddr < v + fs:
+                return vaddr - v + o
+        raise ValueError(f"address 0x{vaddr:x} not in any PT_LOAD segment")
+
+    out = {"interp": None, "needed": [], "soname": None, "rpath": None, "runpath": None, "version_needs": {}}
+    interp = next((s for s in segs if s[0] == PT_INTERP), None)
+    if interp:
+        out["interp"] = r.cstr(interp[1])
+    dyn = next((s for s in segs if s[0] == PT_DYNAMIC), None)
+    if not dyn:
+        return out
+    size = 16 if cls == 2 else 8
+    tags = []
+    for i in range(min(dyn[3] // size, MAX_ITEMS)):
+        tag, val = r.u(e + ("qQ" if cls == 2 else "iI"), dyn[1] + i * size)
+        if tag == 0:
+            break
+        tags.append((tag, val))
+    val_of = lambda t: next((v for k, v in tags if k == t), None)        # noqa: E731
+    strtab = val_of(DT_STRTAB)
+    if strtab is None:
+        return out
+    name = lambda off: r.cstr(file_offset(strtab) + off)                 # noqa: E731
+    out["needed"] = [name(v) for k, v in tags if k == DT_NEEDED]
+    for key, tag in (("soname", DT_SONAME), ("rpath", DT_RPATH), ("runpath", DT_RUNPATH)):
+        if val_of(tag) is not None:
+            out[key] = name(val_of(tag))
+    at, count = val_of(DT_VERNEED), val_of(DT_VERNEEDNUM)
+    if at is not None and count:
+        at = file_offset(at)
+        for _ in range(min(count, MAX_ITEMS)):                           # Elf_Verneed: version, cnt, file, aux, next
+            _, cnt, file_name, aux, nxt = r.u(e + "HHIII", at)
+            versions, vaux = [], at + aux
+            for _ in range(min(cnt, MAX_ITEMS)):                         # Elf_Vernaux: hash, flags, other, name, next
+                _, _, _, ver_name, vnext = r.u(e + "IHHII", vaux)
+                versions.append(name(ver_name))
+                vaux += vnext
+            out["version_needs"][name(file_name)] = versions
+            at += nxt
+    return out
+
+
+def deps(data):
+    if data[:4] != b"\x7fELF":
+        raise ValueError("--deps reads ELF files only")
+    return elf_deps(Reader(data))
+
+
+def show_deps(d):
+    for key in ("interp", "soname", "rpath", "runpath"):
+        print(f"{key}: {d[key] or '-'}")
+    print(f"needed: {len(d['needed'])}")
+    for lib in d["needed"]:
+        print(f"  {lib}")
+    print(f"version needs: {len(d['version_needs'])} libraries")
+    for lib, versions in d["version_needs"].items():
+        print(f"  {lib}: {' '.join(versions)}")
+
+
 # ---------- self-test fixtures ----------
 def tiny_pe():
     b = bytearray(0x400)
@@ -390,12 +482,21 @@ def main():
     ap.add_argument("--limit", type=int, default=50, help="items per list, 0 = all")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--hardening", action="store_true", help="print only the hardening report")
+    ap.add_argument("--deps", action="store_true", help="ELF only: needed libs, SONAME, RPATH/RUNPATH, interpreter, symbol versions")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
     if not a.file or not Path(a.file).is_file():
         ap.error("give an existing file")
+    if a.deps:
+        try:
+            d = deps(Path(a.file).read_bytes())
+        except (ValueError, struct.error, IndexError) as e:
+            print(f"error: {e}", file=sys.stderr)
+            sys.exit(2)
+        print(json.dumps(d, indent=1)) if a.json else show_deps(d)
+        return
     if a.hardening:
         try:
             h = hardening(Path(a.file).read_bytes())

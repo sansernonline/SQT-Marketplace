@@ -33,6 +33,8 @@ Not for: writing less → `code-craft` · logging policy → `errors-and-logs` �
 4. Tests: table-driven with `t.Run` subtests, `t.Parallel()` where safe, `t.TempDir()` for files, `t.Setenv` for env, `httptest.NewServer` for HTTP (no real network), `testcontainers-go` of the production database type. For a bug write the failing test first. Use `testing` plus `testify` only if the repo already has it.
 5. Security (principles in `security-gate`): scan with `govulncheck ./...`; commit `go.sum`; check a new module path exactly before `go get`; SQL through placeholders (`$1` / `?`), never `fmt.Sprintf`; secrets from the environment; resolve user file names and check the result stays under the base directory (`os.Root` on Go 1.24+ or `filepath.Rel`); `exec.Command` with an argument list, not `sh -c`; use `crypto/rand`, not `math/rand`, for tokens.
 
+6. Container/serving: set `GOMEMLIMIT` 5-10% below the container memory limit, and set `GOMAXPROCS` yourself when there is no CPU limit (`infra-and-deploy` `references/runtime-memory-settings.md`).
+
 ## Check before done
 - [ ] `gofmt -l .` prints nothing; `go vet ./...` and the repo's linter pass.
 - [ ] `go test ./...` is green for the whole suite, and `-race` is clean on concurrent code (long output → `> _to_delete/test.txt 2>&1` then `tail -20`).

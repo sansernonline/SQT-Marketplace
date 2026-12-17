@@ -42,7 +42,7 @@ Imports tell you a lot without decompiling:
 - ASP.NET MVC with precompiled views: `.cshtml` comes back as a class under `<Assembly>.Views.<Controller>`.
 - Xamarin or .NET for Android: the C# code is in the APK's `assemblies/*.dll` (sometimes LZ4-compressed, starting with `XALZ`). Extract that, not `classes.dex`.
 - **NativeAOT** compiles to machine code, so .NET decompilers do not work. `pe_elf_info.py` will say `dotnet: False` even though strings contain .NET namespace names. Analyze it as native (sections 1 and 3). Recovered types are not the original C#.
-- A single-file bundle (one exe holding dlls) must be extracted first with `ilspycmd -d -o <out> App.exe`. If triage finds an obfuscator, stop and tell the user first. An obfuscated assembly gives only the outline; say so plainly.
+- A single-file bundle (one exe holding dlls) must be extracted first. `python -I scripts/dotnet_bundle.py App.exe` lists the entries (bundle header 2.0 or 6.0, name, type, size, compressed or raw) and `--extract <name> --out _to_delete/re/<ชื่อ>/bundle` writes one entry, refusing names that leave the folder and entries that inflate past their stated size; `ilspycmd -d -o <out> App.exe` does the same when ilspycmd is installed. If triage finds an obfuscator, stop and tell the user first. An obfuscated assembly gives only the outline; say so plainly.
 - Common `ilspycmd` options: one type → `-t Namespace.TypeName` · IL instead of C# → `-il` · class list → `-l c` · dependencies in another folder → `-r <folder>` (checked against the ICSharpCode.ILSpyCmd README 2026-10-23).
 - ReadyToRun still has IL, so it decompiles normally. A trimmed build drops unused members, so missing code does not mean it never existed. (These 2 points come from general .NET documentation and have not been checked against ILSpy.)
 
@@ -71,6 +71,7 @@ Use when steps 1–4 cannot answer the question. The user installs Ghidra and th
 |---|---|---|
 | Sections named `UPX0` `UPX1` · a section with raw size 0 but large virtual size | Packed | Record the identity of the original file and the unpacked file separately · unpacking the stub does not mean you have the real program · ask the user before unpacking |
 | `.gopclntab` (script says `Go binary`) · string `go1.` | Go | Function names remain in pclntab · recent Ghidra versions can read them · `python -I scripts/go_buildinfo.py <file>` prints the Go version, main module, dependencies and build settings from the file without running it (Go 1.18 and newer; matches `go version -m` on 4 test builds) · GoReSym is archived (read-only) |
+| Any dynamic ELF | Libraries it loads | `python -I scripts/pe_elf_info.py <file> --deps` prints DT_NEEDED, SONAME, RPATH/RUNPATH, the interpreter and the GNU symbol versions it needs (matched `readelf -d -l -V` on 4 Debian binaries on 2026-12-17); it reads the file and never runs `ldd`, which can execute the target |
 | String `/rustc/` · `.cargo/registry` | Rust | Crate names come from paths in strings · no `.dep-v0` section does not mean no dependencies |
 | File with no header (firmware) | Raw binary | Need the architecture and entry point first; ask the user or read the device documentation · for an image with several parts see [firmware](firmware.md) |
 | `.wasm` | WebAssembly | WABT (`wasm2wat`) installed by the user · WAT is not the original source |
