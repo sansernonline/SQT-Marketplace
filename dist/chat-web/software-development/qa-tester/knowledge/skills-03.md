@@ -219,12 +219,12 @@ Progress and results from a background job: `IProgress<T>` created on the UI thr
 
 Open when a repo targets `net48` (or any `v4.x`) and the owner asks to modernise it, or asks "is it still supported". Do not start a move uninvited: it is its own task (see `SKILL.md` section 1). For the general pattern see [`architecture/references/advanced-patterns.md`](../../architecture/references/advanced-patterns.md) Pattern 8; for code with no spec see `legacy-spec-recovery`.
 
-## Support status (checked 2026-12-10)
+## Support status (checked 2026-12-18)
 
-- .NET Framework 4.8 and 4.8.1 have no end date of their own. Each is a Windows component and follows the lifecycle of the Windows version it runs on. Source: https://learn.microsoft.com/en-us/lifecycle/faq/dotnet-framework and https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-framework (both opened 2026-12-10; the product page lists no end date for 4.8 or 4.8.1).
+- .NET Framework 4.8 and 4.8.1 have no end date of their own. Each is a Windows component and follows the lifecycle of the Windows version it runs on. Source: https://learn.microsoft.com/en-us/lifecycle/faq/dotnet-framework and https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-framework (both opened 2026-12-18; the product page lists no end date for 4.8 or 4.8.1).
 - So the real deadline is the Windows Server or client version under the app: look it up at https://aka.ms/lifecycle/search. For a given server, write `(รอยืนยัน · ภายนอก: end-of-support date of <Windows version>)` until you have opened it.
 - .NET Framework gets security and reliability fixes only: no new language or runtime features, and new libraries drop it. That is the reason to move, not a support deadline.
-- Older 4.x: 4.6.2 ends 2027-01-13 (product page above); 4.5.2 to 4.6.1 ended 2022-04-26. A repo on those must reach 4.8 first, an in-place update.
+- Older 4.x: 4.6.2 support ends 2027-01-12 and it is out of support after that day. The product page above shows the end as "1/13/2027 6:59:59 AM", the same one-day-later form it uses for 4.5.2 to 4.6.1, which it says "retired on April 26, 2022". A repo on those must reach 4.8 first, an in-place update.
 - Re-open both pages before quoting these lines to anyone.
 
 ## Is it worth moving? Decide with the owner's facts
