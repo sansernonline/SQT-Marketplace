@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Use when checking a codebase for holes like SQL injection or leaked sessions, triaging scan results, or a threat model
+description: Use when auditing code for security holes, scan triage or threat model
 argument-hint: '<feature or system to analyze, or the repo path to audit>'
 ---
 

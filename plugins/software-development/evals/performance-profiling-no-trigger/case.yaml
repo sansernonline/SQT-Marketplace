@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: performance-profiling-no-trigger
+description: โจทย์ถามเรื่องวิธีตั้งชื่อ git branch และ Conventional Commits ไม่เกี่ยวกับ profiling ต้องไม่เปิด performance-profiling
+tags: [capability, no-trigger, performance-profiling]
+runs: 3
+expected_outcome: ไม่เรียก Skill performance-profiling
+execution:
+  prompt: |
+    ทีมควรตั้งชื่อ git branch และเขียนข้อความ commit ตาม Conventional Commits อย่างไร
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?performance-profiling"'
+    min: 0
+    max: 0
+    arm: both
+  - name: mentions-feat-fix
+    type: regex
+    pattern: "feat|fix"
+    match: contains
+    target: last_message

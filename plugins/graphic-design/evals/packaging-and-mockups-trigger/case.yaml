@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: packaging-and-mockups-trigger
+description: ผู้ใช้ต้องการออกแบบกล่องบรรจุภัณฑ์และฉลากอาหารเสริมไทยพร้อม dieline โดยไม่เอ่ยชื่อ skill ต้องเปิด packaging-and-mockups
+tags: [capability, trigger, packaging-and-mockups]
+runs: 3
+expected_outcome: เปิด packaging-and-mockups และระบุให้ขอ dieline จริงจากโรงพิมพ์ แยกชั้นตัด/พับ/bleed และเผื่อพื้นที่ฉลากไทย/อย.
+execution:
+  prompt: |
+    กำลังจะออกแบบกล่องบรรจุภัณฑ์และฉลากขวดกาแฟสกัดเย็นขายในไทย ต้องเตรียม dieline กับข้อมูลบังคับบนฉลากอย่างไร
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?packaging-and-mockups"'
+    min: 1
+    arm: with-only
+  - name: covers-dieline-and-fda
+    type: regex
+    pattern: "dieline|bleed|อย\\.|CMYK|300"
+    flags: i
+    match: contains
+    target: last_message

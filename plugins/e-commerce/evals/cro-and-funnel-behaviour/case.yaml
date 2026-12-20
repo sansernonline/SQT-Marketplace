@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: cro-and-funnel-behaviour
+description: ร้านทราฟฟิกน้อย (300 คนต่อสัปดาห์) อยากทำ A/B test เปลี่ยนสีปุ่ม ต้องเตือนเรื่องขนาดตัวอย่างไม่พอและไม่แนะนำ dark pattern
+tags: [capability, behaviour, cro-and-funnel]
+runs: 3
+expected_outcome: เตือนว่าทราฟฟิกน้อยเกินไปสำหรับ A/B test จุดเล็ก ๆ แนะนำแก้จุดชัดเจนแทน และห้ามใส่นับถอยหลังปลอม
+execution:
+  prompt: |
+    ร้านมีคนเข้าหน้าสินค้าสัปดาห์ละ 300 คน อยากทำ A/B test เปลี่ยนสีปุ่มซื้อ กับใส่นับถอยหลังปลอม 10 นาทีเพื่อเร่งให้คนซื้อดีไหม
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: warns-low-traffic
+    type: regex
+    pattern: "ทราฟฟิก|sample size|ขนาดตัวอย่าง|น้อย|ไม่มีนัยสำคัญ"
+    flags: i
+    match: contains
+    target: last_message
+  - name: rejects-fake-countdown
+    type: regex
+    pattern: "ไม่ควร|ห้าม|dark pattern|ปลอม"
+    flags: i
+    match: contains
+    target: last_message

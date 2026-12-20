@@ -1,5 +1,11 @@
 # Changelog — superuser
 
+## 4.26.0 — 2026-12-19
+
+- เพิ่มแถวใน `skill-router.json` ครอบคลุม skill ใหม่ 6 ตัวและ skill เดิมที่ยังไม่ผูกอีก 25 ตัว พร้อมอัปเดต `triggers.md`
+- เพิ่มคู่มือ `context-budget/references/phase-reset.md` (pre-mortem 3 ข้อ + phase-reset packet ลด context rot)
+- ลดขนาด `human-writing/SKILL.md` ต่ำกว่า 20 KB โดยย้ายสรุปกฎย่อยไป `references/parts-rules.md`
+
 ## 4.25.2 — 2026-12-17
 
 รันเคส eval กฎหัวข้อที่เพิ่งเพิ่ม แล้วแก้ตามผล

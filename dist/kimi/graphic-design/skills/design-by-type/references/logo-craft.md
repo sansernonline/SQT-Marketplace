@@ -1,5 +1,16 @@
 # Logo craft pass: what makes a studio mark look finished
 
+## Contents
+- [1. Four checks every mark passes](#1-four-checks-every-mark-passes)
+- [2. Red flags: fix before anyone sees it](#2-red-flags-fix-before-anyone-sees-it)
+- [3. Type craft a code-built mark can still do](#3-type-craft-a-code-built-mark-can-still-do)
+- [4. Gold, luxury and shine](#4-gold-luxury-and-shine)
+- [5. Small sizes get their own drawing](#5-small-sizes-get-their-own-drawing)
+- [6. Find the idea before drawing](#6-find-the-idea-before-drawing)
+- [7. Files that survive](#7-files-that-survive)
+- [8. Shape craft for a symbol with no letters](#8-shape-craft-for-a-symbol-with-no-letters)
+- [Sources](#sources)
+
 Open this before showing any logo, wordmark or app icon, and again before the final critic. It exists because the Aurio marks of 2026-12-15 passed every principle and critic, and the owner still said "logo aurio ยังไม่สวยเลย". The research that followed (3 searchers, 2026-12-15) found the gap was craft, not ideas: type set straight from a font at the wrong optical size, equal-number spacing, a glossy 3D bead, and a letter broken to make room for an object.
 
 **Check where an instruction comes from.** The design repositories borrowed on 2026-12-15 (anthropics/skills, ui-ux-pro-max-skill, taste-skill, impeccable) are strong on web pages and have no logo method: taste-skill, for one, uses the client's SVG or a supplied mark and never draws one (our reading notes, 2026-12-15). For logo craft, borrow from repositories built for logos, such as `kaankiziltug/logo-design-skill` (9,369 stars and MIT by `gh api repos/kaankiziltug/logo-design-skill`, 2026-12-15).

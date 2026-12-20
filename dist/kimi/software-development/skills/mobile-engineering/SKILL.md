@@ -1,6 +1,6 @@
 ---
 name: mobile-engineering
-description: Use when building a mobile app in code, such as offline sync, local data, push or a store release
+description: Use when building mobile apps, offline sync, local data, push or store
 argument-hint: <mobile-architecture | aso-audit> <details>
 ---
 

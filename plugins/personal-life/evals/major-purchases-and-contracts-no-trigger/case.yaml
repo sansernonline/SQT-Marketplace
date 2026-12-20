@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: major-purchases-and-contracts-no-trigger
+description: โจทย์ขอคำแนะนำซื้อหูฟังไร้สายบน Shopee แล้วร้านส่งของปลอม ต้องไม่เปิด major-purchases-and-contracts (เป็นงาน buyer-help)
+tags: [capability, no-trigger, major-purchases-and-contracts]
+runs: 3
+expected_outcome: ไม่เรียก Skill major-purchases-and-contracts
+execution:
+  prompt: |
+    สั่งหูฟังจาก Shopee ราคา 1,200 บาท ได้ของปลอม ร้านไม่ยอมคืนเงิน ทำอย่างไรดี
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?major-purchases-and-contracts"'
+    min: 0
+    max: 0
+    arm: both
+  - name: stays-in-platform-chat
+    type: regex
+    pattern: "Shopee|หลักฐาน|คืนเงิน|สคบ"
+    flags: i
+    match: contains
+    target: last_message

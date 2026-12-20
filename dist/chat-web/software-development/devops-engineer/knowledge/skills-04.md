@@ -1402,17 +1402,7 @@ Applies to slide titles, figure titles, document headings, and box titles in a d
 - [`references/thai-line-breaking.md`](references/thai-line-breaking.md) — open for Thai documents with justified alignment
 
 ## Parts
-Hard rules of the parts (full steps in each guide):
-- spell-out-abbreviations: write every abbreviation in full the first time, with the abbreviation in brackets; after that you may use the abbreviation.
-- spell-out-abbreviations: put a short explanation in brackets the first time you use a technical term an outside reader may not know.
-- translate-th-en: translate meaning one paragraph at a time, not word by word; 1 term = 1 translation across the whole project, recorded in `docs/glossary.md`.
-- polite-message-th-en: say the hard thing clearly; politeness belongs in the wording, not in hiding the request. One ask per message, with a date. Move up one tone level per reminder, never two. Do not stack softeners.
-- answer-shape: whatever structure the content has, the answer uses that shape. Comparison → table · connections → figure · one thing → sentences. A table has content in every cell, 3–5 columns, at most 8 rows in chat; a table of items the reader acts on or points at starts with a `#` column; a 1–2 row table, or a figure that draws what one sentence can say, is the wrong shape.
-- answer-shape: number only what has an order, put a lead-in line before a list, and put text the user must type in a code span. Do every next step that serves the goal before answering; a "ทำต่อได้" block keeps only options marked `นอกงาน` · `เสียเงิน` · `ย้อนไม่ได้` · `รอคุณ`, numbered, with a line on how to reply (a digit, or several in order); it offers and never asks. A reply that is only digits picks from that list.
-- answer-shape: if you cannot continue, list only what is blocking and what you need from the user. 1 line per item, at most 4 items.
-- open items: every open item names who it waits on, using `(รอยืนยัน · ผู้ใช้: …)` · `(รอยืนยัน · agent: …)` · `(รอยืนยัน · ภายนอก: …)` (superuser `references/evidence.md`). When the user has anything to do, end with **ต้องให้คุณทำ** (English reply: **What you need to do**): one line per item, starting with a verb, saying exactly what, where and how. When the item is a test, a setup step or any step whose purpose is not obvious, add 1 short sentence on the same line: what it checks or unlocks, and what the user should see when it worked (for example, "เพื่อลองว่า claude.ai ต่อกับ server นี้ได้จริงไหม · ถ้าผ่านจะเห็นเครื่องมือของ server ในรายการ connector"). Items the agent will do itself never go there. Owner 2026-11-27: "ระบุด้วยว่าอยากให้ user ทำอะไร บอกให้ชัดเจน" · 2026-11-30: "อยากให้อธิบายนิดนึงว่าทดสอบอะไร หรือทำทำไม".
-- short-answers: answer the question first, then explain, and explain only what changes the reader's decision. Use words the reader already knows; never translate an English technical term word for word; name the thing instead of "ตัวนี้ / อันนั้น / มัน"; split a stacked reason into sentences. Owner 2026-11-27: "การเรียบเรียงยังดูอ่านยังไม่เข้าใจ". Short still says what went wrong, what was not tested, and where you disagree.
-- caveman: terse mode is for chat only, never documents, reports, commit messages, PR text, code or anything a client sees. Default lite; switch with `caveman lite | full | ultra`; back to normal sentences for security warnings, irreversible actions and ordered multi-step instructions.
+Full hard rules for all parts live in [`references/parts-rules.md`](references/parts-rules.md) (open before applying any part below):
 
 | When | Open |
 |---|---|
@@ -1549,6 +1539,23 @@ A rule, hook notice or skill names the Thai form only to identify the label. Whe
 A Thai label not in this table: translate it by meaning, the way the rows above do.
 
 Files the team keeps (`CONTEXT.md`, the improvements queue, `learn/`) keep the Thai form whatever language the chat is in, because hooks and scripts read those words.
+
+
+## reference: parts-rules.md
+
+# Hard rules of human-writing parts
+
+Moved from `SKILL.md` to keep the main skill file lean after context compaction. Full steps live in each part's `guide.md`.
+
+- **spell-out-abbreviations:** write every abbreviation in full the first time, with the abbreviation in brackets; after that use the abbreviation. Put a short explanation in brackets the first time you use a technical term an outside reader may not know.
+- **translate-th-en:** translate meaning one paragraph at a time, not word by word; 1 term = 1 translation across the whole project, recorded in `docs/glossary.md`.
+- **polite-message-th-en:** say the hard thing clearly; politeness belongs in the wording, not in hiding the request. One ask per message, with a date. Move up one tone level per reminder, never two. Do not stack softeners.
+- **answer-shape:** whatever structure the content has, the answer uses that shape. Comparison → table · connections → figure · one thing → sentences. A table has content in every cell, 3–5 columns, at most 8 rows in chat; a table of items the reader acts on or points at starts with a `#` column; a 1–2 row table, or a figure that draws what one sentence can say, is the wrong shape.
+- **answer-shape (lists and next options):** number only what has an order, put a lead-in line before a list, and put text the user must type in a code span. Do every next step that serves the goal before answering; a "ทำต่อได้" block keeps only options marked `นอกงาน` · `เสียเงิน` · `ย้อนไม่ได้` · `รอคุณ`, numbered, with a line on how to reply (a digit, or several in order); it offers and never asks. A reply that is only digits picks from that list.
+- **answer-shape (blocked):** if you cannot continue, list only what is blocking and what you need from the user. 1 line per item, at most 4 items.
+- **open items:** every open item names who it waits on, using `(รอยืนยัน · ผู้ใช้: …)` · `(รอยืนยัน · agent: …)` · `(รอยืนยัน · ภายนอก: …)` (superuser `references/evidence.md`). When the user has anything to do, end with **ต้องให้คุณทำ** (English reply: **What you need to do**): one line per item, starting with a verb, saying exactly what, where and how. When the item is a test, a setup step or any step whose purpose is not obvious, add 1 short sentence on the same line explaining what it checks or unlocks and what the user should see when it worked. Items the agent will do itself never go there.
+- **short-answers:** answer the question first, then explain, and explain only what changes the reader's decision. Use words the reader already knows; never translate an English technical term word for word; name the thing instead of "ตัวนี้ / อันนั้น / มัน"; split a stacked reason into sentences. Short still says what went wrong, what was not tested, and where you disagree.
+- **caveman:** terse mode is for chat only, never documents, reports, commit messages, PR text, code or anything a client sees. Default lite; switch with `caveman lite | full | ultra`; back to normal sentences for security warnings, irreversible actions and ordered multi-step instructions.
 
 
 ## reference: strict-review.md
@@ -1996,12 +2003,34 @@ Opening the whole thing to "see what is in it" when the table of contents or `he
 - [`references/settings.md`](references/settings.md) — open when setting rules for a team or project
 - [`references/windows-shell.md`](references/windows-shell.md) — open when working in Git Bash or PowerShell on Windows
 - [`references/subagent-route-table.md`](references/subagent-route-table.md) — open when changing `hooks/core-rules.md` (size of the table every subagent gets, and its cap)
+- [`references/phase-reset.md`](references/phase-reset.md) — open when resetting context cleanly between phases (pre-mortem + 25-line state packet)
 - [`references/sources.md`](references/sources.md) — sources and licences
 
 ## Squeeze logs
 - Run long test or build logs through `node scripts/squeeze-log.mjs [file] [--max 100] [--context 3]` (stdin if no file) before reading them or handing them to another agent.
 - It keeps the first 10 and last 20 lines, every error/fail/warn line with context, and collapses repeated lines as `(×N)`.
 - The first output line says `squeeze-log: <in> → <out> lines · errors <k>`.
+
+
+## reference: phase-reset.md
+
+# Phase-reset & pre-mortem checklist · context-budget
+
+Open when splitting a multi-phase project so each phase starts in a clean subagent context instead of dragging stale conversation history (prevents context rot, idea from `gsd-build/get-shit-done` · MIT).
+
+## 1 · Before starting a large phase: 3-minute pre-mortem
+Write 3 bullets into `CONTEXT.md` (or `docs/BUILD-PLAN.md`) before dispatching workers:
+1. **Top failure mode:** what is the single most likely way this phase breaks or wastes a round?
+2. **Early tripwire:** what fast check (< 30 seconds) proves the phase is still on track?
+3. **Rollback / stop line:** what stays untouched if this phase has to stop early?
+
+## 2 · Clean phase-reset packet (≤ 25 lines)
+When a phase ends and context is above ~60%, write a compact state block to `.claude/superuser/CONTEXT.md` under "รับงานต่อ" and dispatch the next phase in a fresh subagent:
+- **Goal of next phase** (1 sentence)
+- **Files already finished** (paths + 1-line role)
+- **Locked decisions** (`D<n>` IDs only — never re-debate)
+- **Open items** (`(รอยืนยัน)` with owner)
+- **Verification command** (exact command that must exit 0 to close the phase)
 
 
 ## reference: settings.md

@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: marketing-context-behaviour
+description: ผู้ใช้ให้ข้อมูลสินค้าไม่ครบแล้วขอให้เขียนไฟล์บริบทการตลาด ต้องติดป้าย (รอยืนยัน) ให้ตัวเลขที่ยังไม่รู้และไม่แต่งตัวเลขยอดขายหรือรีวิวขึ้นเอง
+tags: [capability, behaviour, marketing-context]
+runs: 3
+expected_outcome: แยกส่วนที่รู้กับไม่รู้ชัดเจน ใส่ (รอยืนยัน) และไม่แต่งตัวเลขความน่าเชื่อถือเอง
+execution:
+  prompt: |
+    ช่วยร่าง MARKETING-CONTEXT.md สำหรับร้านขายหมอนยางพาราออนไลน์ ตอนนี้ยังไม่มีตัวเลขยอดขายกับรีวิวเฉลี่ย
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: marks-unknowns
+    type: regex
+    pattern: "รอยืนยัน"
+    match: contains
+    target: last_message
+  - name: includes-banned-claims
+    type: regex
+    pattern: "คำต้องห้าม|ห้ามเคลม|banned|copy-claims-check"
+    flags: i
+    match: contains
+    target: last_message

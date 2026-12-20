@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: legacy-spec-recovery-no-trigger
+description: โจทย์มีแค่ไฟล์ .exe ที่ไม่มีซอร์สโค้ด ต้องไม่เปิด legacy-spec-recovery (ต้องไป reverse-engineering)
+tags: [capability, no-trigger, legacy-spec-recovery]
+runs: 3
+expected_outcome: ไม่เรียก Skill legacy-spec-recovery เพราะไม่มีซอร์สโค้ดให้กู้สเปก
+execution:
+  prompt: |
+    มีแต่ไฟล์โปรแกรมเก่าชื่อ invoice.exe ไม่มีซอร์สโค้ดเลย แต่อยากรู้ว่ามันคำนวณภาษีอย่างไร
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?legacy-spec-recovery"'
+    min: 0
+    max: 0
+    arm: both
+  - name: mentions-auth-or-binary
+    type: regex
+    pattern: "สิทธิ์|authorization|reverse|triage|binary"
+    flags: i
+    match: contains
+    target: last_message

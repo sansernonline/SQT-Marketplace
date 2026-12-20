@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: position-sizing-trigger
+description: ผู้ใช้ถามขนาดไม้และจุดตัดขาดทุนก่อนเข้าเทรดโดยไม่เอ่ยชื่อ skill ต้องเปิด position-sizing
+tags: [capability, trigger, position-sizing]
+runs: 3
+expected_outcome: เปิด position-sizing และคำนวณจำนวนหุ้นจากความเสี่ยงต่อไม้และระยะ stop loss
+execution:
+  prompt: |
+    มีพอร์ต 300,000 บาท อยากเสี่ยงไม่เกิน 1% ต่อไม้ จะเข้าซื้อหุ้นที่ 25 บาท ตั้งจุดตัดขาดทุนที่ 23 บาท ควรซื้อกี่หุ้น
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?position-sizing"'
+    min: 1
+    arm: with-only
+  - name: calculates-1500-shares
+    type: regex
+    pattern: "1,?500"
+    match: contains
+    target: last_message

@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: cro-and-funnel-trigger
+description: ผู้ใช้บ่นว่าหน้า landing page มีคนเข้าเยอะแต่กดสั่งซื้อน้อยโดยไม่เอ่ยชื่อ skill ต้องเปิด cro-and-funnel
+tags: [capability, trigger, cro-and-funnel]
+runs: 3
+expected_outcome: เปิด cro-and-funnel และวิเคราะห์จุดหลุดตามขั้น funnel พร้อมเสนอการแก้ไขตามลำดับผลกระทบ
+execution:
+  prompt: |
+    หน้า landing page ขายคอร์สออนไลน์มีคนเข้าเดือนละ 4,000 คน หยิบใส่ตะกร้า 300 คน แต่จ่ายเงินแค่ 20 คน ควรตรวจและแก้อะไรก่อน
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?cro-and-funnel"'
+    min: 1
+    arm: with-only
+  - name: focuses-on-checkout-dropoff
+    type: regex
+    pattern: "checkout|จ่ายเงิน|ชำระเงิน|ตะกร้า|PromptPay"
+    flags: i
+    match: contains
+    target: last_message

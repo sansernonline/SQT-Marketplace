@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: design-principles-trigger
+description: ผู้ใช้ถามเรื่องขนาดตัวอักษร ระยะห่าง และคอนทราสต์สีของโปสเตอร์โดยไม่เอ่ยชื่อ skill ต้องเปิด design-principles
+tags: [capability, trigger, design-principles]
+runs: 3
+expected_outcome: เปิด design-principles และตรวจลำดับชั้นตัวอักษร ระยะห่าง และคอนทราสต์สี
+execution:
+  prompt: |
+    กำลังออกแบบโปสเตอร์โปรโมชันร้านกาแฟ ควรวางขนาดตัวอักษร ระยะห่างขอบ และสัดส่วนสีอย่างไรให้ดูไม่อึดอัด
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?design-principles"'
+    min: 1
+    arm: with-only
+  - name: covers-hierarchy-and-contrast
+    type: regex
+    pattern: "4\\.5:1|คอนทราสต์|contrast|ลำดับชั้น|hierarchy"
+    match: contains
+    target: last_message

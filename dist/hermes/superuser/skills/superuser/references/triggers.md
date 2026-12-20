@@ -66,3 +66,8 @@ The main document skills (`design-gate/polished-document-style` · `workspace-ru
 | Choosing 1 of several options · the result depends on an uncertain future · choosing several things within a budget · ordering work · picking the best result from several variants · is another check round worth it | `decision-desk/decision-scoring` |
 | Open items in a document (`(รอยืนยัน)` · TBD · Q1..Qn) · the user says "เลือกให้เลย" or "ตัดสินให้หน่อย" and the choice needs research · settling several spec values at once | `decision-desk/research-vote-decision` (it calls `research-with-sources` · `decision-desk/decision-scoring` · `voting.md` · `decision-desk/decision-log`) |
 | Creating or fixing a skill · agent · playbook of this marketplace · writing an eval for a skill · `/skill-doctor` says a skill was never used | `skill-authoring` |
+| Setting brand positioning, ICP, proof points, and shared `docs/MARKETING-CONTEXT.md` · auditing landing page/checkout conversion drop-off or A/B tests | `marketing-context` · `cro-and-funnel` (plugin `e-commerce`) |
+| Validating a trading backtest for overfitting (walk-forward, Monte Carlo, slippage) or plotting equity curve/drawdown analytics | `backtest-and-analytics` (plugin `trading-finance`) |
+| Profiling slow backend code, high CPU, memory leaks, or slow SQL/N+1 bottlenecks | `performance-profiling` (plugin `software-development`) |
+| Designing packaging dielines, Thai label compliance slots, realistic product mockups, or App Store/Play Store screenshots | `packaging-and-mockups` (plugin `graphic-design`) |
+| Buying a home/condo/car, comparing buy vs rent, checking a Thai rental lease, or running a pre-transfer condo defect inspection | `major-purchases-and-contracts` (plugin `personal-life`) |

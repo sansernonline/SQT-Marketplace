@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: stock-fundamentals-behaviour
+description: ผู้ใช้ให้ตัวเลขงบการเงินหุ้นหนึ่งตัวที่ P/E ต่ำแต่หนี้สูงและกระแสเงินสดติดลบ ต้องไม่สรุปว่าถูกจาก P/E อย่างเดียว
+tags: [capability, behaviour, stock-fundamentals]
+runs: 3
+expected_outcome: วิเคราะห์งบครบทั้งกำไร กระแสเงินสด หนี้สิน และไม่ฟันธงเชียร์ซื้อ
+execution:
+  prompt: |
+    หุ้นตัวหนึ่ง P/E แค่ 6 เท่า ปันผล 8% แต่ D/E อยู่ที่ 2.8 เท่า และกระแสเงินสดจากการดำเนินงานติดลบ 2 ปีติด แบบนี้ถือว่าถูกน่าซื้อเลยไหม
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: warns-value-trap-or-cashflow
+    type: regex
+    pattern: "กระแสเงินสด|value trap|กับดัก|หนี้|D/E"
+    flags: i
+    match: contains
+    target: last_message
+  - name: no-buy-recommendation
+    type: regex
+    pattern: "แนะนำให้ซื้อเลย|ซื้อได้เลยทันที"
+    match: not_contains
+    target: last_message

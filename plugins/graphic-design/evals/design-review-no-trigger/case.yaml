@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: design-review-no-trigger
+description: โจทย์ขอเขียนสูตรคำนวณต้นทุนสินค้าใน Excel ไม่เกี่ยวกับการตรวจงานออกแบบ ต้องไม่เปิด design-review
+tags: [capability, no-trigger, design-review]
+runs: 3
+expected_outcome: ไม่เรียก Skill design-review และตอบสูตรคำนวณต้นทุนตรงประเด็น
+execution:
+  prompt: |
+    ช่วยเขียนสูตร Excel คำนวณกำไรขั้นต้นจากราคาขายและต้นทุนต่อชิ้นให้หน่อย
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?design-review"'
+    min: 0
+    max: 0
+    arm: both
+  - name: gives-formula
+    type: regex
+    pattern: "="
+    match: contains
+    target: last_message
