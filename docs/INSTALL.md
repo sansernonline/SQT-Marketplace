@@ -325,6 +325,7 @@ node scripts/build/build-targets.mjs          # สร้าง dist/ ทั้�
 | claude.ai (Cowork / แชทเว็บ) | `dist/claude-web/<plugin>.zip` (อัปโหลดตาม [หัวข้อนี้](#claudeai--อัปโหลด-zip-ของแต่ละ-plugin)) | plugin ทั้งตัว 1 ไฟล์ต่อ plugin | agent ในหน้าแชทธรรมดา · คลังไอคอน .zip |
 | OpenAI Codex CLI | `dist/codex/<plugin>/` | skill · subagent · คำสั่งสำเร็จรูป (แปลงเป็น skill) | ส่วน `model:` ของ agent |
 | Gemini CLI | `dist/gemini-cli/<plugin>/` | skill · subagent · slash command | ส่วน `tools:` `model:` ของ agent |
+| Google Antigravity (IDE · CLI `agy`) | `dist/antigravity/<plugin>/` | skill · subagent · คำสั่งสำเร็จรูป (แปลงเป็น skill เรียกด้วย `/ชื่อ`) · `rules/AGENTS.md` เปิดตลอด | ส่วน `tools:` `model:` ของ agent · hook |
 | Kimi Code CLI | `dist/kimi/<plugin>/` | skill · subagent · คำสั่งสำเร็จรูป (แปลงเป็น skill เรียกด้วย `/skill:ชื่อ`) | ส่วน `tools:` `model:` ของ agent |
 | Hermes Agent | `dist/hermes/<plugin>/` | skill · คำสั่งสำเร็จรูปและบทบาท (แปลงเป็น skill เรียกด้วย `/ชื่อ` และ `/role-ชื่อ`) | subagent แบบไฟล์ (Hermes ไม่มี) · ส่วน `tools:` `model:` ของ agent |
 | ChatGPT Custom GPT | `dist/chat-web/` | 1 บทบาทต่อ 1 GPT พร้อม skill ที่บทบาทนั้นใช้ | script ใน skill · slash command |
@@ -363,7 +364,22 @@ gemini extensions install ./dist/gemini-cli/software-development
 - Gemini ไม่รัน hook ของเรา → ช่วงที่ใช้ Gemini จะไม่มี log ใน `.claude/superuser/log/` · Gemini อ่าน `GEMINI.md` ของโปรเจกต์ แล้วตามไปอ่าน `.claude/superuser/CONTEXT.md` · ก่อนจบงานให้สั่งมันเขียนหัวข้อ "รับงานต่อ" ใน `.claude/superuser/CONTEXT.md`
 
 > ⚠ Google ประกาศว่า Gemini CLI ถูกแทนด้วย Antigravity CLI ตั้งแต่ 18 มิถุนายน 2026 สำหรับผู้ใช้ระดับฟรีและ Google One
-> ยังไม่ได้ตรวจว่า Antigravity CLI อ่าน extension รูปแบบนี้ได้หรือไม่
+> ผู้ใช้ Antigravity ใช้ชุด `dist/antigravity/` ข้างล่าง · `agy plugin install` แปลง extension ของ Gemini CLI ให้ได้ด้วย แต่ชุดของ Antigravity แยก `superuser` ให้พอดีขนาดที่โหลดได้แล้ว
+
+### Google Antigravity (IDE · CLI)
+
+`dist/antigravity/<plugin>/` เป็น plugin 1 ตัวต่อ 1 plugin (`plugin.json`) · ติดตั้งได้ทั้งโฟลเดอร์:
+
+```bash
+agy plugin install ./dist/antigravity/software-development
+```
+
+- ตรวจก่อนติดตั้งได้ด้วย `agy plugin validate ./dist/antigravity/software-development --strict` (ผ่านครบ 6 plugin กับ agy 1.5.32 เมื่อ 2026-12-20)
+- skill และ subagent ถูกโหลดเองเมื่องานตรงกับคำอธิบาย · คำสั่งสำเร็จรูปเรียกด้วย `/ชื่อ` · `rules/AGENTS.md` ถูกโหลดทุกครั้ง
+- Antigravity โหลดเนื้อ `SKILL.md` ได้ไม่เกิน 24,000 ไบต์ · `superuser` ของ plugin สาขายาวกว่านั้น ชุดนี้จึงแยกส่วนสาขาไปไว้ `skills/superuser/BRANCH.md` และบรรทัดแรกของ `SKILL.md` สั่งให้อ่านต่อ
+- skill และ agent กลางอยู่ในทุก plugin · ติดตั้งหลาย plugin แล้วชื่อจะซ้ำ ยังไม่ได้ตรวจว่า Antigravity เลือกตัวไหน
+- Antigravity ไม่รัน hook ของเรา → ช่วงที่ใช้ Antigravity จะไม่มี log ใน `.claude/superuser/log/` · ก่อนจบงานให้สั่งมันเขียนหัวข้อ "รับงานต่อ" ใน `.claude/superuser/CONTEXT.md` เอง
+- แหล่ง (อ่าน 2026-12-20): [Build plugins](https://antigravity.google/docs/build-plugins) · [Skills](https://antigravity.google/docs/skills) · [Subagents](https://antigravity.google/docs/subagents) · [Rules](https://antigravity.google/docs/rules-workflows)
 
 ### Kimi Code CLI
 
