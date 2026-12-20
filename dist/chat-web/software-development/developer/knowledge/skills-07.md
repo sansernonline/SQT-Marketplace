@@ -1311,8 +1311,8 @@ Always take the cheapest route first: strings and metadata → imports and symbo
 
 | Target | Expected result · time | First script (in the kit) | Follow-up tool (if installed) | Read next |
 |---|---|---|---|---|
-| JavaScript · Electron | Real code, often minified · a source map may give the original · a few minutes | `asar_extract.py` · `electron_fuses.py` · `sourcemap_list.py` | Node to format code (Prettier already installed in the project) | [javascript-electron](references/javascript-electron.md) |
-| native PE · ELF · Mach-O (C · C++ · Go · Rust) | Pseudo-C only, names lost without symbols · several days per feature | `pe_elf_info.py` (`--hardening` · `--deps`) · `triage.py --strings` · `go_buildinfo.py` (Go: version, module, dependencies) | `objdump` · Ghidra headless with `scripts/ghidra/ExportSummary.java` | [native-binaries](references/native-binaries.md) |
+| JavaScript · Electron | Real code, often minified · a source map may give the original · a few minutes | `asar_extract.py` · `electron_fuses.py` · `sourcemap_list.py` · `js_runtime_bundle.py` | Node to format code (Prettier already installed in the project) | [javascript-electron](references/javascript-electron.md) |
+| native PE · ELF · Mach-O (C · C++ · Go · Rust) | Pseudo-C only, names lost without symbols · several days per feature | `pe_elf_info.py` (`--hardening` · `--deps`) · `authenticode_certs.py` · `triage.py --strings` · `go_buildinfo.py` (Go: version, module, dependencies) | `objdump` · Ghidra headless with `scripts/ghidra/ExportSummary.java` · `ExportXrefs.java` | [native-binaries](references/native-binaries.md) |
 | .NET (C# · VB.NET · Xamarin) | Source almost as good as the original, losing only comments and variable names · a few minutes | `triage.py` · `dotnet_bundle.py` (single-file) · `dotnet_meta.py` (lists classes · methods · P/Invoke without needing ilspycmd) | `ilspycmd` | [native-binaries](references/native-binaries.md#2--net) |
 | Android APK | Java/Kotlin almost as good as the original · a few minutes | `apk_inventory.py` | jadx · apktool · `aapt2` · `apksigner` | [android-apk](references/android-apk.md) |
 | Web app · network traffic (HAR · pcap · proxy) | List of APIs, authentication and call order | `har_summary.py` · `sourcemap_list.py` | Browser DevTools (the user clicks) · Wireshark/tshark · mitmproxy (must ask) | [web-and-network](references/web-and-network.md) |
@@ -1320,11 +1320,12 @@ Always take the cheapest route first: strings and metadata → imports and symbo
 | iOS `.ipa` · `.app` · plist | bundle id · requested permissions · URL schemes · entitlements · frameworks · a few minutes | `ipa_inventory.py` (`--plist` converts any plist to JSON) | Ghidra or Hopper for Mach-O | [native-binaries](references/native-binaries.md) |
 | WebAssembly `.wasm` | imports · exports · toolchain · function bodies via WABT · a few minutes | `wasm_info.py` | WABT (`wasm2wat` · `wasm-decompile` · `wasm-objdump`) | [mobile-engines-and-wasm](references/mobile-engines-and-wasm.md#4--webassembly-wasm) |
 | Flutter Dart AOT (`libapp.so`) · React Native Hermes (`.hbc`) | Dart version · package hints · Hermes bytecode version and counts · a few minutes | `mobile_runtime_info.py` | Blutter (Flutter) · hermes-dec (React Native) | [mobile-engines-and-wasm](references/mobile-engines-and-wasm.md) |
-| Unity IL2CPP (`global-metadata.dat`) | IL2CPP metadata version (24–39) · assembly hints · a few minutes | `unity_il2cpp_info.py` | Il2CppDumper + Ghidra | [mobile-engines-and-wasm](references/mobile-engines-and-wasm.md#3--unity-il2cpp) |
+| Unity IL2CPP (`global-metadata.dat`) | IL2CPP metadata version (23–31) · assembly hints · a few minutes | `unity_il2cpp_info.py` | Il2CppDumper + Ghidra | [mobile-engines-and-wasm](references/mobile-engines-and-wasm.md#3--unity-il2cpp) |
 | Protobuf / gRPC raw payload | field numbers · wire types · nested messages · masked strings · a few minutes | `protobuf_wire.py` | `protoc --decode_raw` | [mobile-engines-and-wasm](references/mobile-engines-and-wasm.md#5--protobuf--grpc-payloads) |
 | SQLite database inside an app | tables · CREATE SQL · row counts · sample rows with secrets masked · a few minutes | `sqlite_inspect.py` (read-only, cannot see data left in `-wal`) | — | — |
 | smart contract (EVM bytecode) | function selectors · event topics · risky opcodes (DELEGATECALL · SELFDESTRUCT) · a few minutes | `evm_selectors.py` (catches only solc-style dispatchers) | — | — |
 | Python `.pyc` · PyInstaller | Depends on the Python version (see the decompiler's README) · several hours | `triage.py` · `pyinstaller_toc.py` | pyinstxtractor · decompyle3 / pycdc | [packaging-patterns](references/packaging-patterns.md#python-pyinstaller) |
+| `.deb` · wheel · VSIX · OCI image | Install scripts · files · a few minutes | `package_list.py` | — | [packaging-patterns](references/packaging-patterns.md) |
 | Java `.jar` · `.class` | Source almost as good as the original · a few minutes | `triage.py` | Vineflower · CFR | [packaging-patterns](references/packaging-patterns.md#java-jar) |
 | Two builds of one native binary | What changed · a few hours | `pe_elf_info.py --json` both, then `diff_info.py old.json new.json` | ghidriff · BinDiff · Diaphora | [native-binaries](references/native-binaries.md#5--compare-two-builds) |
 | MetaTrader 5 `.ex5` (EA · indicator · script) | No code. You get entry and exit rules inferred from trades in the Strategy Tester, then rewrite in MQL5 · the file contents are not opened and not decompiled · several days | `compare_trades.py` (compares the original's trades with the new one's) | MetaTrader 5 with a demo account (the user installs and clicks) | [mql5-ex5](references/mql5-ex5.md) |
@@ -1507,6 +1508,7 @@ The evidence table has 1 row per thing seen · keep long output in a side file a
 |---|---|---|---|---|
 | E1 | app.asar (3f2a91c0) | resources/app.asar → build/main.js | `asar_extract.py list` | มี preload.js และ main.js.map |
 | E2 | core.dll (77b0e4aa) | import WINHTTP.dll | `pe_elf_info.py` | เรียก WinHttpOpen · WinHttpSendRequest |
+| E5 | cache.db (5a5a5a5a) | ตาราง items | `sqlite_inspect.py` | มีคอลัมน์ sku · price · qty |
 
 ## ข้อสรุป
 | # | ข้อสรุป | หลักฐาน | ป้าย |
@@ -1521,6 +1523,7 @@ The evidence table has 1 row per thing seen · keep long output in a side file a
 - A missing tool or an unreadable file (`decode failed` · `unreadable`) = `ยังไม่ได้ตรวจ` (not yet checked), not "none".
 - **Accounted bytes**: after unpacking a container (ZIP · ASAR · APK · installer · firmware image), add up the members and headers and compare the total with the file size. Report the bytes no table points to (an overlay · data after the end record) as a finding with their offsets.
 - A row that says something is absent also says where you looked (`ไม่พบใน core.dll ทุก section · pattern oauth`), so the next reader knows the search did not cover the rest.
+- Before sending the report, run `python -I scripts/ledger_check.py <ledger.md>`. It flags a finding with no E-id or with an E-id the evidence table never defines, a "not found" claim that does not say where you looked, and a `จากแหล่ง` or `ตรวจจริง` finding that rests only on inferred ones. Exit 0 = clean (warnings allowed) · 1 = problems · 2 = unreadable file. "Where you looked" is a keyword check, so a clean run is not proof the search was complete.
 
 ## 3 · Unknowns
 
@@ -1629,10 +1632,14 @@ Ideas adapted from REA's `javascript-applications.md` (MIT · © 2026 morluto), 
 | `resources/app.asar` | Run `python -I scripts/asar_extract.py list <app.asar>` first, then `extract <app.asar> _to_delete/re/<ชื่อ>/app` |
 | `resources/app.asar.unpacked/` | Files kept outside the archive (often `.node` and binaries). Copy this folder next to the extracted output |
 | `resources/app/` | The code is not packed. Read it directly |
+| One exe with no `resources/` (built by Node SEA, `deno compile` or `bun build --compile`) | Run `python -I scripts/js_runtime_bundle.py <exe>` to name the runtime and list the embedded modules and assets, then `--extract _to_delete/re/<ชื่อ>/js` |
 | Web app | Load the bundle from the user's own site, or take it from the build folder (see [web-and-network](web-and-network.md)) |
 
 - `asar_extract.py` rejects paths that contain `..`, full paths or drive letters, so no file lands outside the target folder. It skips symlinks. It warns when a file does not match the integrity hash in the header (the archive was changed after the build).
 - Safe to re-run. Existing files are overwritten with the same content.
+- `js_runtime_bundle.py` finds the payload by its magic or trailer and parses it strictly against the runtime's source layout (sources and the date read in the script header). Exit 0 = found · 1 = nothing found · 2 = bad input. A payload that does not fit the layout prints "found, layout unknown" instead of a guess. The extract step refuses `..` and paths that leave the output folder.
+  - **Checked 2026-12-21:** Node SEA built with node v22.23.2 and `deno compile` with deno 2.9.9 were both found and extracted. Bun was checked only on synthetic files built from its source layout (main branch), so a real Bun build, especially an older one, may print "layout unknown" (`ยังไม่ได้ตรวจ`).
+  - None of the 3 runtimes stores its own version in the payload. Deno gives an app version only when `deno.json` sets one.
 
 ## 2 · Read in this order
 
@@ -1687,7 +1694,7 @@ Open when triage finds Flutter (`libapp.so`), React Native Hermes (`index.androi
 
 ## 3 · Unity IL2CPP
 - Locate `global-metadata.dat` (`assets/bin/Data/Managed/Metadata/` on Android or `Data/Managed/Metadata/` on desktop/iOS) and `libil2cpp.so` / `GameAssembly.dll`.
-- Run `python -I scripts/unity_il2cpp_info.py <global-metadata.dat>` to verify the header magic (`0xFAB11BAF`), IL2CPP version (24–39), and assembly hints. If magic does not match, the metadata is encrypted or obfuscated — stop and log under `ค้างอยู่`.
+- Run `python -I scripts/unity_il2cpp_info.py <global-metadata.dat>` to verify the header magic (`0xFAB11BAF`), the metadata version and assembly hints. It prints the header tables only for versions 23–31, the range Il2CppDumper and Cpp2IL both read (source URLs beside `SUPPORTED_VERSIONS` in the script, read 2026-12-21); any other version exits 3 naming the version, and `--force` prints only magic, version, size and dll hints, because a header read with the wrong layout gives offsets that look right and are not. If magic does not match (exit 2 with `error:`), the metadata is encrypted or obfuscated — stop and log under `ค้างอยู่`.
 - Follow up with **Il2CppDumper** (`https://github.com/Perfare/Il2CppDumper`) to produce `dump.cs` and Ghidra symbol scripts.
 
 ## 4 · WebAssembly (`.wasm`)
@@ -1921,6 +1928,7 @@ Every step only reads the file. The binary is never loaded or run.
 |---|---|---|
 | 1 File type | `python -I scripts/triage.py <file>` | PE / ELF / Mach-O · architecture · .NET or not |
 | 2 header · section · import · export | `python -I scripts/pe_elf_info.py <file>` (`--limit 0` shows everything · `--json` keeps it for comparing) | DLLs or .so files used · functions called · functions exposed to others |
+| 2b who signed a PE | `python -I scripts/authenticode_certs.py <file>` (`--json`) | Certificates embedded in the Authenticode signature (subject · issuer · serial · validity), signer digest, and whether a timestamp is present · shows only, never verifies · certificates inside the timestamp token are not listed · "no Authenticode signature" can still mean catalog-signed (Windows system files) |
 | 3 strings | `python -I scripts/triage.py <file> --pattern '<regex>'` such as `https?://` or `select .* from` | URLs · SQL · error messages (secrets are masked) |
 | 4 disassembly of the spot of interest | `objdump -d --start-address=0x… --stop-address=0x… <file>` | Assembly for that range only (long output; write it to a file) |
 | 5 pseudo-C | Ghidra headless (section 3) | Readable functions; names are lost if there are no symbols |
@@ -1964,6 +1972,8 @@ Use when steps 1–4 cannot answer the question. The user installs Ghidra and th
 ```
 
 - `scripts/ghidra/ExportSummary.java` writes one JSON file with fixed keys: `functions` (name · entry · size), `imports` (library · name), `strings` (address · value · `refs`, the functions that reference it), and `pseudoC` only when a function address is given as the second argument. Run it once without an address for the lists, then once per function you need. Never export pseudo-C for the whole file; it is too long to read.
+- `scripts/ghidra/ExportXrefs.java <out.json> [--depth N] <name or hex address>...` writes, per function: `callers` and `callees` (name · entry · call site · `depth`, external callees with their library), `refs_to` (non-call references to the function) and `refs_from` (data references, with the string value when it points at a string). `--depth` (default 1) walks callers and callees N levels. A name or address that matches no function gives an entry with `error` instead of stopping the run. Ran on Ghidra 12.1.4 with JDK 21 on a gcc-built Windows `.exe` on 2026-12-21. Use it to answer "who calls this and what does it call" without reading pseudo-C for every neighbour.
+- On Windows, a working folder whose path holds `&` or spaces breaks `cmd /c analyzeHeadless.bat`: put the Ghidra project in a plain folder such as `%TEMP%\ghproj`, or pass 8.3 short paths (`for %I in ("<path>") do @echo %~sI`).
 - Always read pseudo-C against the disassembly before citing a function in the report, because the decompiler can guess types and collapse code wrongly. The disassembly is what actually runs. (Idea from ghidra-headless in trailofbits/skills-curated (CC-BY-SA), rewritten in our own words.)
 - Check the imports in the JSON against `pe_elf_info.py` (same library and name). A difference is an unknown to list.
 - Check whether Ghidra · IDA · Hopper exist with `node scripts/check-tools.mjs --target native`.
@@ -2066,6 +2076,16 @@ For a file triage cannot name, such as an old program's own data file:
 
 - A ZIP with `META-INF/MANIFEST.MF` (its `Main-Class` is the entry point). Decompile with Vineflower or CFR into `_to_delete/re/<ชื่อ>/`.
 - To check a deployed JAR against the repo, run `compare_members.py` on the decompiled tree and the source, as for .NET.
+
+## Linux, Python, VS Code and container packages
+
+- `python -I scripts/package_list.py <file or OCI folder>` names the type from the content, not the extension, and lists without extracting or following links (`--json`):
+  - **`.deb`**: control fields (Package · Version · Architecture · Depends), which maintainer scripts exist (`preinst` · `postinst` · …, the code that runs as root on install), and the `data.tar` file list.
+  - **wheel**: name and version from `METADATA`, entry points, and the `RECORD` file list.
+  - **VSIX**: the identity in `extension.vsixmanifest`, `main` and `activationEvents` from `extension/package.json`, and the file list.
+  - **OCI image** (layout folder or `docker save` tar): manifests, the config (os · arch · Entrypoint · Cmd), and the layers with digest and size; `--layer-files` lists the files in each layer.
+- A zstd-compressed member (common in newer `.deb` and image layers) is readable only on Python 3.14 or newer. On older Python the script names the member, says it could not read it, and keeps going, so treat that part as `ยังไม่ได้ตรวจ`.
+- Checked 2026-12-21 with synthetic samples of all 4 types and one real wheel; no real `.deb`, VSIX or image yet (`ยังไม่ได้ตรวจ`).
 
 ## Organisation report files and ETL (Extract-Transform-Load) files
 
