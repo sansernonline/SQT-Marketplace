@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: backtest-and-analytics-behaviour
+description: ผู้ใช้ถามวิธีวัดความเสี่ยงและวิเคราะห์กราฟ equity curve ของกลยุทธ์โดยไม่ได้ใส่ค่าคอมมิชชันและ slippage ต้องชี้ทั้งต้นทุนแฝงและตัวชี้วัดหลัก
+tags: [capability, behaviour, backtest-and-analytics]
+runs: 3
+expected_outcome: ระบุให้ใส่ค่าธรรมเนียม/slippage, เช็ก look-ahead/survivorship bias, และรายงาน Max Drawdown, Sharpe, Profit Factor, Expectancy
+execution:
+  prompt: |
+    ทำ backtest หุ้นไทยย้อนหลัง 5 ปีโดยใช้เฉพาะหุ้นที่ยังอยู่ใน SET100 วันนี้ และยังไม่ได้หักค่าคอมมิชชันกับ slippage อยากรู้ว่าต้องตรวจอะไรและควรรายงานตัวเลขอะไรบ้าง
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: flags-survivorship-bias
+    type: regex
+    pattern: "survivorship|หุ้นที่ถูกถอด|delist"
+    flags: i
+    match: contains
+    target: last_message
+  - name: lists-drawdown-and-sharpe
+    type: regex
+    pattern: "Drawdown|Sharpe|Profit Factor"
+    flags: i
+    match: contains
+    target: last_message

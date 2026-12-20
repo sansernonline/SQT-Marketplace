@@ -1,6 +1,6 @@
 ---
 name: dev-principles
-description: Use when asking if code, tests or the way a team ships is good enough, or what the standard is
+description: Use when judging if code, tests or shipping practices are good enough
 ---
 
 # dev-principles — what good looks like for software-development work

@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: marketing-context-no-trigger
+description: โจทย์ขอคำนวณค่าธรรมเนียม Shopee ต่อชิ้น ไม่ใช่งานวางบริบทการตลาด ต้องไม่เปิด marketing-context
+tags: [capability, no-trigger, marketing-context]
+runs: 3
+expected_outcome: ไม่เรียก Skill marketing-context
+execution:
+  prompt: |
+    ขายสินค้า 390 บาทบน Shopee ต้นทุน 180 บาท อยากคิดค่าธรรมเนียมกับกำไรสุทธิต่อชิ้น
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?marketing-context"'
+    min: 0
+    max: 0
+    arm: both
+  - name: mentions-fee-or-margin
+    type: regex
+    pattern: "ค่าธรรมเนียม|กำไร|margin"
+    flags: i
+    match: contains
+    target: last_message

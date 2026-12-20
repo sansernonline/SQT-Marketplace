@@ -1,6 +1,6 @@
 ---
 name: shop-principles
-description: Use when asking if a shop runs its pricing, chat, stock or books the right way, or what good looks like
+description: Use when judging if a shop's pricing, chat, stock or books are good
 ---
 
 # shop-principles — what good looks like for e-commerce work

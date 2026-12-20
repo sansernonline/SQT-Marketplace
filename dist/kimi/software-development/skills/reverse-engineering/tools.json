@@ -168,6 +168,48 @@
       "commands": { "win32": ["7z.exe"], "default": ["7z", "7zz"] },
       "paths": { "win32": ["%PROGRAMFILES%\\7-Zip\\7z.exe", "C:\\Program Files\\7-Zip\\7z.exe"] },
       "install": "https://www.7-zip.org/"
+    },
+    {
+      "id": "ilspycmd",
+      "name": "ILSpy CLI (.NET decompiler)",
+      "targets": ["native"],
+      "commands": { "win32": ["ilspycmd.exe"], "default": ["ilspycmd"] },
+      "install": "dotnet tool install ilspycmd --tool-path <scratch>/tools (https://github.com/icsharpcode/ILSpy)"
+    },
+    {
+      "id": "aapt2",
+      "name": "Android Asset Packaging Tool 2",
+      "targets": ["android"],
+      "commands": { "win32": ["aapt2.exe"], "default": ["aapt2"] },
+      "install": "https://developer.android.com/tools/aapt2"
+    },
+    {
+      "id": "apksigner",
+      "name": "APK Signer",
+      "targets": ["android"],
+      "commands": { "win32": ["apksigner.bat"], "default": ["apksigner"] },
+      "install": "https://developer.android.com/tools/apksigner"
+    },
+    {
+      "id": "wabt",
+      "name": "WebAssembly Binary Toolkit (WABT)",
+      "targets": ["web", "native"],
+      "commands": { "win32": ["wasm2wat.exe"], "default": ["wasm2wat", "wasm-decompile"] },
+      "install": "https://github.com/WebAssembly/wabt/releases"
+    },
+    {
+      "id": "blutter",
+      "name": "Blutter (Flutter Dart AOT analyzer)",
+      "targets": ["android"],
+      "commands": { "default": ["blutter"] },
+      "install": "https://github.com/worawit/blutter"
+    },
+    {
+      "id": "hermes-dec",
+      "name": "hermes-dec (React Native Hermes disassembler)",
+      "targets": ["android", "web"],
+      "commands": { "default": ["hbc-disassembler", "hbc-decompiler"] },
+      "install": "https://github.com/P1sec/hermes-dec"
     }
   ]
 }

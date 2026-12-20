@@ -197,7 +197,7 @@
 
 ---
 
-## Skills (49)
+## Skills (50)
 
 ### 1. web-service-essentials
 **ใช้กับ:** developer, devops-engineer, fintech-compliance-officer, hipaa-officer, insurance-compliance-officer, legal-compliance-officer, security-engineer, solution-architect, system-analyst
@@ -311,7 +311,7 @@
 
 ### 15. mobile-engineering
 **ใช้กับ:** growth-specialist, mobile-engineer
-**Description:** Use when building a mobile app in code, such as offline sync, local data, push or a store release
+**Description:** Use when building mobile apps, offline sync, local data, push or store
 
 ---
 
@@ -364,7 +364,7 @@
 
 ### 24. security-audit
 **ใช้กับ:** fintech-compliance-officer, security-engineer
-**Description:** Use when checking a codebase for holes like SQL injection or leaked sessions, triaging scan results, or a threat model
+**Description:** Use when auditing code for security holes, scan triage or threat model
 
 ---
 
@@ -399,7 +399,7 @@
 ---
 
 ### 30. dev-principles
-**Description:** Use when asking if code, tests or the way a team ships is good enough, or what the standard is
+**Description:** Use when judging if code, tests or shipping practices are good enough
 
 ---
 
@@ -429,13 +429,13 @@
 
 ### 35. git-and-review
 **ใช้กับ:** developer, security-engineer, technical-writer
-**Description:** Use for PR review, PR or commit text, team branch and merge rules, or git worktrees
+**Description:** Use for PR review, commit text, branch/merge rules or git worktrees
 
 ---
 
 ### 36. incidents-and-monitoring
 **ใช้กับ:** ai-engineer, data-engineer, developer, devops-engineer, solution-architect
-**Description:** Use when a live system is down, for a postmortem, or for metrics, alerts or runbooks
+**Description:** Use when a live system is down, or for postmortems, alerts or runbooks
 
 ---
 
@@ -459,7 +459,7 @@
 
 ### 40. qa-docs
 **ใช้กับ:** qa-tester
-**Description:** Use when writing test cases or a QA checklist from requirements, test evidence, or bug reports and triage
+**Description:** Use when writing test cases, QA checklists, evidence or bug triage
 
 ---
 
@@ -489,7 +489,7 @@
 
 ### 45. stack-flutter
 **ใช้กับ:** mobile-engineer
-**Description:** Use when writing or fixing Flutter or Dart code, widgets, state, tests, intl or Thai text in an app
+**Description:** Use when writing or fixing Flutter/Dart widgets, state, tests or Thai
 
 ---
 
@@ -510,6 +510,11 @@
 
 ### 49. stack-rust
 **Description:** Use when writing or fixing Rust code, Cargo or tokio
+
+---
+
+### 50. performance-profiling
+**Description:** Use when profiling slow code, high CPU, memory leaks or DB bottlenecks
 
 ---
 
@@ -686,7 +691,7 @@ SQT-Marketplace/
 │       ├── .claude-plugin/
 │       │   └── plugin.json
 │       ├── agents/         (37 files)
-│       ├── skills/         (49 skill + 1 คำสั่ง)
+│       ├── skills/         (50 skill + 1 คำสั่ง)
 │       └── (hook อยู่ใน plugins/superuser/hooks/)
 ├── docs/
 │   ├── INSTALL.md

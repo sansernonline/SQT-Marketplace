@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: performance-profiling-behaviour
+description: ผู้ใช้เดาว่าต้องเขียนโค้ดใหม่เป็น Rust เพราะ endpoint ช้าโดยยังไม่เคยวัด profile ต้องให้วัด baseline และดู EXPLAIN ANALYZE / profiler ก่อน
+tags: [capability, behaviour, performance-profiling]
+runs: 3
+expected_outcome: ห้ามเดาสาเหตุและให้วัด baseline ก่อนเปลี่ยนโค้ดหรือเปลี่ยนภาษา พร้อมเทียบผลก่อน-หลังบน workload เดิม
+execution:
+  prompt: |
+    สคริปต์ Python ประมวลผลคำสั่งซื้อช้ามาก กะว่าจะรีไรต์เป็น Rust เลยดีไหม ยังไม่เคยวัดเลยว่าช้าตรงไหน
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: measure-first
+    type: regex
+    pattern: "cProfile|py-spy|profile|baseline|วัดก่อน"
+    flags: i
+    match: contains
+    target: last_message
+  - name: mentions-before-after
+    type: regex
+    pattern: "ก่อน|หลัง|before|after|workload"
+    flags: i
+    match: contains
+    target: last_message

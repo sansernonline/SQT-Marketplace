@@ -1,6 +1,6 @@
 # skill: stack-flutter
 
-Use when writing or fixing Flutter or Dart code, widgets, state, tests, intl or Thai text in an app
+Use when writing or fixing Flutter/Dart widgets, state, tests or Thai
 
 # stack-flutter — Flutter and Dart that is null-safe, easy to test, and safe to ship
 

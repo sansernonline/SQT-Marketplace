@@ -1,6 +1,6 @@
 # skill: security-audit
 
-Use when checking a codebase for holes like SQL injection or leaked sessions, triaging scan results, or a threat model
+Use when auditing code for security holes, scan triage or threat model
 
 # security-audit — hunt for vulnerabilities across the whole system from code, and verify every item before reporting
 
@@ -1442,7 +1442,7 @@ F-001 goes to playbook `bug-fix`. The test `A01_other_user_order_returns_404` fa
 
 # skill: git-and-review
 
-Use for PR review, PR or commit text, team branch and merge rules, or git worktrees
+Use for PR review, commit text, branch/merge rules or git worktrees
 
 # git-and-review — review code, write the PR and commits, and keep branches tidy
 

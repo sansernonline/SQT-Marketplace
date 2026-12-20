@@ -18415,7 +18415,16 @@ Don't force everything into one format. Each format is best at something differe
 
 # Figure design system — details
 
-Contents: readable first → figure header → size system (example values) → frames and depth → colour system → hand-drawn line icons. The short rules are in `SKILL.md`.
+## Contents
+- [Readable first](#readable-first)
+- [Figure header](#figure-header-from-item-3)
+- [Size system](#size-system-example-values-from-item-4)
+- [Frames and depth](#frames-and-depth)
+- [Colour system](#colour-system-from-item-5)
+- [Hand-drawn line icons](#hand-drawn-line-icons-from-item-6)
+- [Fonts in figures embedded in a deck](#fonts-in-figures-embedded-in-a-deck-from-item-8)
+
+The short rules are in `SKILL.md`.
 
 ## Readable first
 

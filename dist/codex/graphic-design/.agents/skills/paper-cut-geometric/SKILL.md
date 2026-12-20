@@ -1,6 +1,6 @@
 ---
 name: paper-cut-geometric
-description: Use for ภาพกระดาษตัด, paper cut, layered or geometric illustration (ภาพเรขาคณิต) drawn as SVG code; not icons, logos or AI images
+description: Use for ภาพกระดาษตัด, paper cut or geometric SVG art; not logos/AI
 ---
 
 # paper-cut-geometric — layered paper-cut and geometric illustrations drawn as SVG code

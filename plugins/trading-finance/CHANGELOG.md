@@ -1,5 +1,10 @@
 # Changelog — trading-finance
 
+## 0.36.0 — 2026-12-19
+
+- เพิ่ม skill ใหม่ `backtest-and-analytics` (ตรวจ overfitting, walk-forward, Monte Carlo, equity curve/drawdown analytics) พร้อม eval ครบ 3 เคส
+- เติม eval ให้ `portfolio`, `position-sizing`, `retirement-and-insurance`, `scam-check`, `stock-fundamentals` ครบ 3 เคสทุกตัว
+
 ## 0.35.2 — 2026-12-17
 
 ถามน้อยลงตามที่เจ้าของสั่ง 2026-12-17: ข้อที่บอกให้ "ถามผู้ใช้" เปลี่ยนเป็นเลือกค่าตั้งต้นเองแล้วลงเป็นรายการแจ้ง · ติดตั้งเครื่องมือใน container ทิ้งได้ทำเองได้ บนเครื่องผู้ใช้ให้ใส่คำสั่งไว้ใต้ ต้องให้คุณทำ · เส้นห้ามด้านกฎหมายและความปลอดภัยคงเดิม · ที่มา `docs/research/2026-12-17-rea-and-skill-rules-deep-research.md`

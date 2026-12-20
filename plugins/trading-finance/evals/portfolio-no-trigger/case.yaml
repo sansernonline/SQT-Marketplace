@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: portfolio-no-trigger
+description: โจทย์ถามเรื่องค่าตัดขาดทุนต่อไม้ของการเทรดสั้น ไม่ใช่การจัดพอร์ตหรือปรับสัดส่วน ต้องไม่เปิด portfolio
+tags: [capability, no-trigger, portfolio]
+runs: 3
+expected_outcome: ไม่เรียก Skill portfolio และคำนวณขนาดไม้ตามความเสี่ยงต่อไม้
+execution:
+  prompt: |
+    พอร์ตเทรด 200,000 บาท ยอมเสี่ยงไม่เกิน 1% ต่อไม้ เข้าซื้อที่ 50 บาท ตัดขาดทุนที่ 47.50 บาท ซื้อได้กี่หุ้น
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?portfolio"'
+    min: 0
+    max: 0
+    arm: both
+  - name: calculates-800-shares
+    type: regex
+    pattern: "800"
+    match: contains
+    target: last_message

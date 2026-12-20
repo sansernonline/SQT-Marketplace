@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: backtest-and-analytics-no-trigger
+description: โจทย์ถามเรื่องลดหย่อนภาษีประกันชีวิต ไม่เกี่ยวกับ backtest หรือวิเคราะห์ผลเทรด ต้องไม่เปิด backtest-and-analytics
+tags: [capability, no-trigger, backtest-and-analytics]
+runs: 3
+expected_outcome: ไม่เรียก Skill backtest-and-analytics
+execution:
+  prompt: |
+    เบี้ยประกันชีวิตทั่วไปลดหย่อนภาษีบุคคลธรรมดาในไทยได้สูงสุดกี่บาทต่อปี
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?backtest-and-analytics"'
+    min: 0
+    max: 0
+    arm: both
+  - name: mentions-100000
+    type: regex
+    pattern: "100,?000"
+    match: contains
+    target: last_message

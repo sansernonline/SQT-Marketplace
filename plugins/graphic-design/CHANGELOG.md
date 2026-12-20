@@ -1,5 +1,10 @@
 # Changelog — graphic-design
 
+## 0.63.0 — 2026-12-19
+
+- เพิ่ม skill ใหม่ `packaging-and-mockups` (dieline บรรจุภัณฑ์, ช่องฉลากไทย/อย., product mockup, App Store screenshots) พร้อม eval ครบ 3 เคส
+- เติม eval ให้ `design-review` และ `design-principles` ครบ 3 เคส · ย่อ `description` ของ `paper-cut-geometric` ไม่เกิน 70 ตัว · ลดขนาด `design-by-type/SKILL.md` ต่ำกว่า 20 KB · เพิ่มสารบัญใน `logo-craft.md`
+
 ## 0.62.2 — 2026-12-17
 
 ถามน้อยลงตามที่เจ้าของสั่ง 2026-12-17: ข้อที่บอกให้ "ถามผู้ใช้" เปลี่ยนเป็นเลือกค่าตั้งต้นเองแล้วลงเป็นรายการแจ้ง · ติดตั้งเครื่องมือใน container ทิ้งได้ทำเองได้ บนเครื่องผู้ใช้ให้ใส่คำสั่งไว้ใต้ ต้องให้คุณทำ · เส้นห้ามด้านกฎหมายและความปลอดภัยคงเดิม · ที่มา `docs/research/2026-12-17-rea-and-skill-rules-deep-research.md`

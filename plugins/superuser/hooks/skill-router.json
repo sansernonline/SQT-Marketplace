@@ -1,210 +1,1369 @@
 {
   "_": "hook superuser อ่านไฟล์นี้ทุกข้อความของผู้ใช้ · ข้อความตรง pattern ไหน (regex ไม่สนตัวพิมพ์) → บอกให้เปิด skill ในแถวนั้นก่อนเริ่ม · ชื่อ skill ต้องมีจริงใน plugins/ หรืออยู่ใน external (sync-superuser ตรวจ) · ชื่อที่ชนกับ skill ในตัวของ Claude Code (simplify) ใส่ชื่อ plugin นำหน้า · ตารางเดียวกันในรูปที่คนอ่านอยู่ใน scripts/install/CLAUDE.global.md หัวข้อ Open skills before you start",
   "_unrouted": "skill ที่ตั้งใจไม่มีแถว router เพราะเปิดจากสถานะงาน ไม่ใช่คำในข้อความผู้ใช้ (ตารางใน triggers.md เป็นตัวบอกแทน): ground-rules · context-budget · workspace-rules · decision-desk",
-  "external": ["docx", "pdf", "pptx", "xlsx"],
+  "external": [
+    "docx",
+    "pdf",
+    "pptx",
+    "xlsx"
+  ],
   "multistep": {
     "_": "งานหลายขั้นที่ไม่เอ่ยชื่อ · แต่ละ signal ได้ 1 แต้มเมื่อเจอ pattern ถึง min ครั้ง (หรือข้อความยาวถึง minLength) · ถึง threshold → บอก superuser · ปรับเกณฑ์แล้วรัน hook --self-test",
     "threshold": 2,
-    "skills": ["superuser:superuser"],
+    "skills": [
+      "superuser:superuser"
+    ],
     "note": "other branches use `<branch>:superuser` · subagents skip this",
     "signals": [
-      { "pattern": "จากนั้น|ต่อด้วย|หลังจากนั้น|พร้อมทั้ง|พร้อม(?=\\s*(โอน|ทำ|เขียน|ส่งออก|ย้าย|ตั้ง))|แล้ว(ก็|ค่อย)?\\s*(ทำ|เขียน|ร่าง|สร้าง|คำนวณ|สรุป|ออกแบบ|เพิ่ม|แก้|ตรวจ|รัน|เทียบ|วางแผน|อัปเดต|ปรับ|จัด|โอน|ย้าย|เช็ก|ตั้ง)|\\bthen\\s+(add|fix|write|create|build|update|deploy|migrate|refactor|review|merge|commit|push|publish|set ?up|draft|design|plan|compare)\\b|after that|and also" },
-      { "pattern": "(\\s|^)และ|, and |\\band\\b", "min": 2 },
-      { "pattern": "ทั้งหมด|ให้หมด|ทุกไฟล์|ทุกตัว|ทุกหน้า|ทุกอัน|ทั้งชุด|ทั้งระบบ|ทั้ง \\d+|\\ball (the )?(files|pages|plugins)\\b|\\beverything\\b|\\bwhole\\b" },
-      { "pattern": "^\\s*(\\d+[.)]|[-*•])\\s+\\S", "min": 2 },
-      { "pattern": "แก้|เพิ่ม|ทำ(?!ไม|ให้)|สร้าง|เขียน|ร่าง|ตรวจ|ทดสอบ|ค้น|(?<!ปัญ)หา(?!ร|ย)|วัด|จัด(?!การ)|ตั้ง|ลง(?!ทุน|ทะเบียน)|รวบรวม|เชื่อม|เปรียบเทียบ|(?<!เปรียบ)เทียบ|เช็ก|โอน|คำนวณ|กรอก|research|ออกแบบ|ย้าย|ลบ|อัปเดต|ปรับ|ใส่|อ่าน|สรุป|เตรียม|วางแผน|จอง|ยื่น|ไล่|รวม|ติดตั้ง|set ?up|deploy|\\bread\\b|summari|\\bplan\\b|prepare|install|merge|commit|push|เปิด ?pr\\b|\\bfix|\\badd\\b|\\bcreate|\\bwrite|\\bdraft|\\btest|\\breview|\\bbuild|\\bupdate|\\bmigrat|\\bgather|\\bcompar|\\bcalculat|\\bfill\\b|\\bconnect|\\bdesign|\\bmeasure|\\bkeep\\b|\\baudit|\\bturn\\b[^\\n]{0,40}\\binto\\b|\\bconvert", "min": 2 },
-      { "pattern": "แก้|เพิ่ม|ทำ(?!ไม|ให้)|สร้าง|เขียน|ร่าง|ตรวจ|ทดสอบ|ค้น|(?<!ปัญ)หา(?!ร|ย)|วัด|จัด(?!การ)|ตั้ง|ลง(?!ทุน|ทะเบียน)|รวบรวม|เชื่อม|เปรียบเทียบ|(?<!เปรียบ)เทียบ|เช็ก|โอน|คำนวณ|กรอก|research|ออกแบบ|ย้าย|ลบ|อัปเดต|ปรับ|ใส่|อ่าน|สรุป|เตรียม|วางแผน|จอง|ยื่น|ไล่|รวม|ติดตั้ง|set ?up|deploy|\\bread\\b|summari|\\bplan\\b|prepare|install|merge|commit|push|เปิด ?pr\\b|\\bfix|\\badd\\b|\\bcreate|\\bwrite|\\bdraft|\\btest|\\breview|\\bbuild|\\bupdate|\\bmigrat|\\bgather|\\bcompar|\\bcalculat|\\bfill\\b|\\bconnect|\\bdesign|\\bmeasure|\\bkeep\\b|\\baudit|\\bturn\\b[^\\n]{0,40}\\binto\\b|\\bconvert", "min": 3 },
-      { "pattern": "plugin|skill|agent|playbook|hook|โปรเจกต์|project|ฟีเจอร์|feature|ระบบ|refactor|migrat|docs\\b|เอกสาร|ที่ค้าง|งานค้าง|ที่เหลือ|backlog" },
-      { "pattern": "(ทำ|สร้าง|พัฒนา|ออกแบบ|build|create|make)\\s*(skill|plugin|agent|เว็บ|เว็ป|แอป|แอพ|ระบบ|app|website|web app|api|bot|บอท|dashboard|แดชบอร์ด|landing ?page|แลนดิ้ง)|ย้าย(ฐานข้อมูล|ระบบ|server|เซิร์ฟเวอร์|โค้ด)|\\bmigrate\\b|ตั้งร้าน|เปิดร้าน|campaign|แคมเปญ|set up (a |an |our |my )?\\S+ (for|with)|ยื่นภาษี|tax filing|launch", "weight": 2 },
-      { "pattern": "\\d+\\s*(ไฟล์|หน้า|ตัว|ข้อ|วัน|ชิ้น|เรื่อง|files?|pages?|items?|days?)" },
-      { "minLength": 220 }
+      {
+        "pattern": "จากนั้น|ต่อด้วย|หลังจากนั้น|พร้อมทั้ง|พร้อม(?=\\s*(โอน|ทำ|เขียน|ส่งออก|ย้าย|ตั้ง))|แล้ว(ก็|ค่อย)?\\s*(ทำ|เขียน|ร่าง|สร้าง|คำนวณ|สรุป|ออกแบบ|เพิ่ม|แก้|ตรวจ|รัน|เทียบ|วางแผน|อัปเดต|ปรับ|จัด|โอน|ย้าย|เช็ก|ตั้ง)|\\bthen\\s+(add|fix|write|create|build|update|deploy|migrate|refactor|review|merge|commit|push|publish|set ?up|draft|design|plan|compare)\\b|after that|and also"
+      },
+      {
+        "pattern": "(\\s|^)และ|, and |\\band\\b",
+        "min": 2
+      },
+      {
+        "pattern": "ทั้งหมด|ให้หมด|ทุกไฟล์|ทุกตัว|ทุกหน้า|ทุกอัน|ทั้งชุด|ทั้งระบบ|ทั้ง \\d+|\\ball (the )?(files|pages|plugins)\\b|\\beverything\\b|\\bwhole\\b"
+      },
+      {
+        "pattern": "^\\s*(\\d+[.)]|[-*•])\\s+\\S",
+        "min": 2
+      },
+      {
+        "pattern": "แก้|เพิ่ม|ทำ(?!ไม|ให้)|สร้าง|เขียน|ร่าง|ตรวจ|ทดสอบ|ค้น|(?<!ปัญ)หา(?!ร|ย)|วัด|จัด(?!การ)|ตั้ง|ลง(?!ทุน|ทะเบียน)|รวบรวม|เชื่อม|เปรียบเทียบ|(?<!เปรียบ)เทียบ|เช็ก|โอน|คำนวณ|กรอก|research|ออกแบบ|ย้าย|ลบ|อัปเดต|ปรับ|ใส่|อ่าน|สรุป|เตรียม|วางแผน|จอง|ยื่น|ไล่|รวม|ติดตั้ง|set ?up|deploy|\\bread\\b|summari|\\bplan\\b|prepare|install|merge|commit|push|เปิด ?pr\\b|\\bfix|\\badd\\b|\\bcreate|\\bwrite|\\bdraft|\\btest|\\breview|\\bbuild|\\bupdate|\\bmigrat|\\bgather|\\bcompar|\\bcalculat|\\bfill\\b|\\bconnect|\\bdesign|\\bmeasure|\\bkeep\\b|\\baudit|\\bturn\\b[^\\n]{0,40}\\binto\\b|\\bconvert",
+        "min": 2
+      },
+      {
+        "pattern": "แก้|เพิ่ม|ทำ(?!ไม|ให้)|สร้าง|เขียน|ร่าง|ตรวจ|ทดสอบ|ค้น|(?<!ปัญ)หา(?!ร|ย)|วัด|จัด(?!การ)|ตั้ง|ลง(?!ทุน|ทะเบียน)|รวบรวม|เชื่อม|เปรียบเทียบ|(?<!เปรียบ)เทียบ|เช็ก|โอน|คำนวณ|กรอก|research|ออกแบบ|ย้าย|ลบ|อัปเดต|ปรับ|ใส่|อ่าน|สรุป|เตรียม|วางแผน|จอง|ยื่น|ไล่|รวม|ติดตั้ง|set ?up|deploy|\\bread\\b|summari|\\bplan\\b|prepare|install|merge|commit|push|เปิด ?pr\\b|\\bfix|\\badd\\b|\\bcreate|\\bwrite|\\bdraft|\\btest|\\breview|\\bbuild|\\bupdate|\\bmigrat|\\bgather|\\bcompar|\\bcalculat|\\bfill\\b|\\bconnect|\\bdesign|\\bmeasure|\\bkeep\\b|\\baudit|\\bturn\\b[^\\n]{0,40}\\binto\\b|\\bconvert",
+        "min": 3
+      },
+      {
+        "pattern": "plugin|skill|agent|playbook|hook|โปรเจกต์|project|ฟีเจอร์|feature|ระบบ|refactor|migrat|docs\\b|เอกสาร|ที่ค้าง|งานค้าง|ที่เหลือ|backlog"
+      },
+      {
+        "pattern": "(ทำ|สร้าง|พัฒนา|ออกแบบ|build|create|make)\\s*(skill|plugin|agent|เว็บ|เว็ป|แอป|แอพ|ระบบ|app|website|web app|api|bot|บอท|dashboard|แดชบอร์ด|landing ?page|แลนดิ้ง)|ย้าย(ฐานข้อมูล|ระบบ|server|เซิร์ฟเวอร์|โค้ด)|\\bmigrate\\b|ตั้งร้าน|เปิดร้าน|campaign|แคมเปญ|set up (a |an |our |my )?\\S+ (for|with)|ยื่นภาษี|tax filing|launch",
+        "weight": 2
+      },
+      {
+        "pattern": "\\d+\\s*(ไฟล์|หน้า|ตัว|ข้อ|วัน|ชิ้น|เรื่อง|files?|pages?|items?|days?)"
+      },
+      {
+        "minLength": 220
+      }
     ]
   },
   "rules": [
-    { "pattern": "(เขียน|ร่าง|เรียบเรียง|สรุป|ปรับ|แก้|ตอบ|แปล)[^\\n]{0,30}(อีเมล|เมล|รายงาน|เอกสาร|readme|บทความ|ข้อความ|จดหมาย|หนังสือ|สไลด์|ข้อเสนอ|บันทึก|คู่มือ|โพสต์|แคปชัน|ประกาศ|หัวข้อ|คำตอบ|สรุป)|\\b(write|draft|rewrite|summari[sz]e|proofread|polish|reword)\\b|\\b(email|report|readme|memo|minutes|proposal|letter|blog post|release notes)\\b", "skills": ["human-writing"] },
-    { "pattern": "\\.docx\\b|\\bword (file|document|doc)\\b|\\bms word\\b|ไฟล์ word|เวิร์ด", "skills": ["docx", "human-writing", "design-gate"] },
-    { "pattern": "\\.pdf\\b|\\bpdf\\b", "skills": ["pdf", "human-writing"] },
-    { "pattern": "\\.pptx\\b|powerpoint|สไลด์|\\bslides?\\b|\\bdeck\\b|พรีเซน", "skills": ["slide-deck", "pptx", "human-writing", "design-gate"] },
-    { "pattern": "\\.xlsx\\b|\\bexcel\\b|สเปรดชีต|spreadsheet", "skills": ["xlsx"] },
-    { "pattern": "merge[^\\n]{0,30}(เอง|ไม่ต้อง(ขอ|ถาม))|ไม่ต้องขอ[^\\n]{0,20}(merge|pr|branch)|settings\\.local\\.json|/permissions|\\.gitignore[^\\n]{0,30}\\.claude", "skills": ["workspace-rules"] },
-    { "pattern": "เปรียบเทียบ|ข้อดีข้อเสีย|ควรเลือก|ตัวไหนดี|แบบไหนดี|\\bvs\\.?\\s|\\bcompare\\b|trade-?offs?|pros and cons|which should", "skills": ["human-writing"] },
-    { "pattern": "โค้ด|\\bcode\\b|สคริปต์(?=[^\n]{0,30}(python|ffmpeg|bash|node|powershell|\\.py|\\.js|\\.ts|\\.sh))|(?<!(คลิป|วิดีโอ|video|reel|tiktok)[^\n]{0,30})สคริปต์(?! ?(พูด|คลิป|วิดีโอ))|\\bscript\\b|ฟังก์ชัน|\\bfunction\\b|\\brefactor|\\bendpoint\\b", "skills": ["superuser:ground-rules", "code-craft"] },
-    { "pattern": "python|\\.py\\b|fastapi|django|pandas", "skills": ["stack-python"] },
-    { "pattern": "\\bcargo\\b|\\btokio\\b|\\bclippy\\b|\\brustc\\b|\\.rs\\b|\\brust (code|lang|crate)", "skills": ["stack-rust"] },
-    { "pattern": "\\bgolang\\b|\\.go\\b(?!\\.\\w)|\\bgo\\.mod\\b|\\bgo (mod|test|vet)\\b", "skills": ["stack-go"] },
-    { "pattern": "typescript|javascript|node\\.js|nodejs|\\bnpm\\b|angular|\\breact\\b|\\.tsx?\\b", "skills": ["stack-typescript"] },
-    {"pattern": "แผน(การ)?ตลาด|ปฏิทิน(แคมเปญ|โพสต์|คอนเทนต์)|\\baffiliate\\b|ครีเอเตอร์|\\bkol\\b|line ?crm|บัตรสมาชิก|สะสมแต้ม|ยิงแอด|แอด ?(shopee|lazada|tiktok|facebook|เฟซ)|อีเมลการตลาด|\\bedm\\b|รายงาน(ผล)?แคมเปญ|วิเคราะห์คู่แข่ง|marketing plan|campaign calendar", "skills": ["shop-marketing"]},
-    {"pattern": "ลิขสิทธิ์|เครื่องหมายการค้า|trademark|copyright|(โดน|ถูก)หลอก(โอน)?|มิจฉาชีพ|บัญชี(ร้าน)?(โดน|ถูก)อายัด|สลิปปลอม|\\bpdpa\\b|ข้อมูลส่วนบุคคล|โบรกเกอร์.{0,30}(ถูกกฎหมาย|ก\\.ล\\.ต)", "skills": ["thai-law-basics"]},
-    {"pattern": "สัญญาจ้าง(พัฒนา|ทำ|เขียน)|สัญญารักษาความลับ|\\bnda\\b|\\bsla\\b|ข้อจำกัดความรับผิด|limitation of liability|โค้ดเป็นของใคร|ลิขสิทธิ์(โค้ด|ซอฟต์แวร์|งานจ้าง)|\\bdpa\\b|data processing agreement|cyber resilience|\\bcra\\b|\\bai act\\b", "skills": ["software-law"]},
-    {"pattern": "owasp[^\\n]{0,20}(agentic|llm)|\\basi(0\\d|10)\\b|memory poisoning", "skills": ["security-gate"]},
-    {"pattern": "ใบเสนอโครงการ|pipeline ลูกค้า|client pipeline", "skills": ["product-planning"]},
-    {"pattern": "wordpress|wp-content|\\bwpdb\\b|wp_register_ability|ปลั๊กอิน\\s*wordpress", "skills": ["stack-wordpress"]},
-    {"pattern": "\\bmsix\\b|code.?sign|signtool|smartscreen|\\bwinget\\b|velopack|app installer|เซ็น.{0,10}(exe|แอป)", "skills": ["cicd-and-release"]},
-    {"pattern": "(\\bea\\b|expert advisor|backtest|แบ็คเทสต์|แบ็กเทสต์).{0,40}(overfit|โอเวอร์ฟิต|walk.?forward|monte carlo|ใช้เงินจริง)|\\boverfit|\\bpbo\\b|deflated sharpe", "skills": ["trade-journal"]},
-    {"pattern": "เงินได้(จาก)?ต่างประเทศ|ป\\.?16[12]/2566|foreign income|เครดิตภาษีต่างประเทศ", "skills": ["income-tax-th"]},
-    { "pattern": "c#|\\.net\\b|asp\\.net|dotnet|entity framework", "skills": ["stack-dotnet"] },
-    { "pattern": "flutter|\\bdart\\b|\\.dart\\b|pubspec|riverpod", "skills": ["stack-flutter"] },
-    { "pattern": "\\bsql\\b|stored procedure|postgres|sql server", "skills": ["stack-sql"] },
-    { "pattern": "\\bmql[45]?\\b|metatrader|expert advisor", "skills": ["stack-mql"] },
-    { "pattern": "บั๊ก|\\bbug|\\berror\\b|พัง|ใช้ไม่ได้|ไม่ทำงาน|ล่ม|\\bcrash|\\bfail(s|ed|ing)?\\b|exception|หาสาเหตุ", "skills": ["fix-at-source"] },
-    { "pattern": "(ผิด|เพี้ยน|ไม่ตรง|ไม่ถูก)[^\\n]{0,30}(ช่วย|ขอ)?แก้|แก้[^\\n]{0,10}(คำ|ตัว|เลข|ยอด)ผิด|(ยอด|เลข)(รวม)?ผิด(?!ปกติ)|คำผิด|พิมพ์ผิด|สะกดผิด|\\btypos?\\b|\\bwrong (total|number|figure|amount)\\b", "skills": ["fix-at-source"] },
-    { "pattern": "ทั้งที่[^\\n]{0,80}ควร(ได้|เป็น)[^\\n]{0,40}(ช่วย)?แก้", "skills": ["fix-at-source"] },
-    { "pattern": "ดูเหมือน(คน(ออกแบบ|ทำ(เอง|จริง))|\\s?ai|\\s?เอไอ)|ดูเป็น(งาน)?\\s?(ai|เอไอ)|เหมือน\\s?(ai|เอไอ)\\s?ทำ|\\bai[- ]look|\\bslop(_scan|\\b)|คนออกแบบจริง", "skills": ["design-gate"] },
-    { "pattern": "mockup|(?<!ภาพ)หน้าจอ|\\bui\\b(?!\\s*tests?)|landing page|หน้าเว็บ|โปสเตอร์|poster|(?<!ค่าออกแบบ)โลโก้|\\blogo\\b|แบนเนอร์|banner|อินโฟกราฟิก|infographic|ปกคลิป|ไอคอน|ภาพสินค้า|rich ?menu|ริชเมนู|social post|ภาพประกอบ|(design|draw|make|create|ออกแบบ|ทำ|วาด|สร้าง)[^\\n]{0,20}(\\bicons?\\b|thumbnail|illustration)", "skills": ["design-gate"] },
-    { "pattern": "(?<!ค่าออกแบบ)โลโก้|โปสเตอร์|ใบปลิว|แบนเนอร์|\\b(design|make|create|draw)\\b[^\\n]{0,20}\\b(logos?|posters?|flyers?|banners?)\\b|ปก(เอกสาร|รายงาน|เล่ม)|\\b(document|report) cover\\b|(ออกแบบ|ทำ(?!ไม|เป็น|สรุป)|\\bdesign|\\bmake(?! sure))[^\\n]{0,8}(สไลด์|\\bslides?\\b|\\bdeck\\b|พรีเซนต์)|(ออกแบบ|ทำ(?!ไม)|\\bdesign|\\bmake)[^\\n]{0,20}\\bcompany[- ]profile\\b|(งาน|ดู)[^\\n]{0,6}แข็ง(?!แรง)", "skills": ["design-by-type"] },
-    { "pattern": "mockup|(?<!ภาพ)หน้าจอ|\\bui\\b|landing page|หน้าเว็บ|wireframe", "skills": ["ui-craft"] },
-    { "pattern": "(โทน|ชุด)สี|พาเลต|palette|คู่ฟอนต์|font pair|ฟอนต์ไทย[^\\n]{0,20}(เข้ากัน|คู่|อะไรดี)|design system|ทิศทางภาพ|แนว(หน้าตา|ดีไซน์)", "skills": ["design-system"] },
-    { "pattern": "prompt[^\\n]{0,20}(หลายขั้น|ให้\\s*(ai|chatgpt|gemini|claude)?\\s*ตรวจ)|workflow[^\\n]{0,20}(ในแชต|ใน chat)|(loop|graph|dynamic)\\s*(workflow|template)|ให้\\s*(ai|chatgpt)\\s*ตรวจ(งาน)?ตัวเอง|prompt[^\\n]{0,50}ตรวจ(งาน)?ตัวเอง|prompt[^\\n]{0,40}(แยก|แตก)[^\\n]{0,30}แล้วรวม|prompt[^\\n]{0,30}ปรับแผน", "skills": ["handoff"] },
-    { "pattern": "ช่องโหว่ทั้ง|ไล่หาช่องโหว่|ตรวจช่องโหว่|security audit|pen ?test|penetration test|audit[^\\n]{0,20}(ความปลอดภัย|security)", "skills": ["security-audit"] },
-    { "pattern": "เว็บ[^\\n]{0,20}(animation|แอนิเม|เคลื่อนไหว|dynamic|มีชีวิต|เลื่อนแล้ว)|\\bgsap\\b|scroll-?driven|เว็บ(แบบ)?บท|one-?page site|\\bdynamic (web)?site\\b", "skills": ["ui-craft", "video-editing", "design-gate"] },
-    { "pattern": "ภาษาไทย(ให้)?(ลื่น|เป็นธรรมชาติ|อ่านง่าย)|ขัดภาษา|ตรวจเข้ม|เกลาภาษา|แปล(เป็น)?ไทย|อ่านแล้ว(แข็ง|เหมือนแปล|ห้วน)", "skills": ["human-writing"] },
-    { "pattern": "diagram|ไดอะแกรม|แผนภาพ|แผนผัง|ผังงาน|flowchart|โฟลว์|\\ber\\b|sequence|architecture figure|swimlane|bpmn|\\bdfd\\b|data flow|mind ?map|story ?map|site ?map|journey map|wardley", "skills": ["diagrams", "design-gate"] },
-    { "pattern": "(สรุป|บันทึก|รายงาน)[^\\n]{0,15}ประชุม|meeting (notes|minutes|summary)", "skills": ["meeting"] },
-    { "pattern": "(^|\\n)\\s*(ช่วย\\s*)?(?![^\\n]*(คืออะไร|ต่างกัน))(\\bcommit\\b|คอมมิต)|(^|\\n)(?![^\\n]*(ต่างกัน|ยังไง|อย่างไร|คืออะไร|difference|what is|\\?))[^\\n]*(\\bcommit\\b|คอมมิต)", "skills": ["workspace-rules"] },
-    { "pattern": "ส่งงานต่อ|รับงานต่อ|ส่งต่องาน|ใบสั่งงาน|\\bhand-?off\\b|สลับโมเดล", "skills": ["handoff"] },
-    { "pattern": "ข้อ(ที่)?\\s*รอยืนยัน|ยังไม่ได้ตัดสินใจ|เลือก(มา)?\\s*ให้\\s*(เลย|หน่อย)|ตัดสิน(ใจ)?\\s*ให้\\s*(เลย|หน่อย|ด้วย)|research\\s*\\+\\s*compare|pick (one )?for me|decide (it )?for me", "skills": ["decision-desk"] },
-    { "pattern": "หาข้อมูล|ค้นข้อมูล|\\bresearch\\b|เช็กให้หน่อย|ยังจริงไหม", "skills": ["research-with-sources"] },
-    { "pattern": "(สร้าง|เขียน|แก้|ปรับ|ทำ)[^\\n]{0,12}(skill|agent|playbook)\\b|\\b(new|write|create|fix|improve)[^\\n]{0,12}(skill|subagent|playbook)\\b|\\bevals?\\b|case\\.yaml|skill-doctor|plugin eval", "skills": ["skill-authoring"] },
-    { "pattern": "แปล(เป็น|ภาษา)?(ไทย|อังกฤษ)|แปลภาษา|แปลเอกสาร|แปลข้อความ|\\btranslat(e|ion|ed|ing)\\b|สองภาษา|\\bbilingual\\b|\\b(th|en)[- ](to|→)[- ](th|en)\\b", "skills": ["human-writing"] },
-    { "pattern": "ทวงเงิน|ทวงถาม|ปฏิเสธ(ยังไง|อย่างไร)|ข้อความ(สุภาพ|ขอโทษ)|polite message", "skills": ["human-writing"] },
-    { "pattern": "สคริปต์ ?พูด|บทพูด|พูดหน้ากล้อง|talking ?head|influencer|พิธีกร|voice ?over|เสียงบรรยาย", "skills": ["video-script"] },
-    { "pattern": "ตัดต่อ|ตัดคลิป|ต่อคลิป|รวมคลิป|ตัด(ช่วง|เสียง)เงียบ|\\bffmpeg\\b|loudness|\\bLUFS\\b|ความดังเสียง|เสียงดังไม่เท่ากัน|ส่งออกวิดีโอ|export (video|mp4)", "skills": ["video-editing"] },
-    { "pattern": "ซับไทย|ทำซับ|ใส่ซับ|ฝังซับ|ถอดเสียง|ถอดคำพูด|\\.srt\\b|\\bsubtitles?\\b|คำบรรยายใต้ภาพ", "skills": ["video-editing"] },
-    { "pattern": "สไลด์[^\\n]{0,30}(วิดีโอ|คลิป|mp4)|(วิดีโอ|คลิป)[^\\n]{0,30}สไลด์|slides? to video|สไลด์(ประกอบ|กับ)เสียง", "skills": ["video-editing"] },
-    { "pattern": "text[- ]?to[- ]?speech|(?<![\\w-])tts(?![\\w-])|เสียงบรรยาย ?(ด้วย ?)?ai|เสียงบรรยาย ?จาก ?สคริปต์|ไม่(อยาก|ต้อง)อัดเสียง|ให้ ?(ai|คอม|เครื่อง) ?อ่าน ?(สคริปต์|บท|ข้อความ)|แปลง ?(ข้อความ|สคริปต์) ?เป็นเสียง|เสียงพากย์|สร้างเสียง(พูด|บรรยาย|พากย์)|เสียงอ่าน|เลียนเสียง|โคลนเสียง|voice ?clon|f5-?tts|edge-?tts", "skills": ["video-editing"] },
-    { "pattern": "(สั่ง|นำเข้า|ร้าน|ซื้อ|เว็บ)[^\\n]{0,15}(\\b1688\\b|taobao)|นำเข้า(สินค้า)?จากจีน|landed ?cost|ต้นทุนนำเข้า|ชิปปิ้ง[^\\n]{0,20}(จีน|นำเข้า|อากร)|(จีน|นำเข้า|อากร)[^\\n]{0,20}ชิปปิ้ง", "skills": ["pricing-and-costs"] },
-    { "pattern": "ย้ายบ้าน|ย้ายทะเบียนบ้าน|แจ้งย้ายเข้า|ย้าย(เข้า)?(หอพัก|หอ|ห้องเช่า)|ย้ายเข้าบ้านใหม่|ย้ายออกจาก ?(ห้องเช่า|คอนโด|หอ|บ้าน)|คืนห้องเช่า|คืนหอ|ขอเงินประกัน ?(ห้อง|หอ)?คืน|เงินประกัน ?(ห้องเช่า|หอพัก|หอ)", "skills": ["home-upkeep"] },
-    { "pattern":"มรดก|พินัยกรรม|ทายาท|มรณบัตร|(พ่อ|แม่|สามี|ภรรยา|ปู่|ย่า|ยาย|ญาติ)[^\n]{0,15}(เสียชีวิต|เสีย(แล้ว|เมื่อ|ไป)|ตาย|ล่วงลับ)|\\b(inheritance|probate|executor of (an )?estate)\\b","skills":["family-legal"] },
-    { "pattern":"น้ำท่วม|น้ำป่า|น้ำหลาก|น้ำเอ่อ|ท่วมบ้าน|อุทกภัย|\\bflood(ing|ed|s)?\\b","skills":["home-upkeep"] },
-    { "pattern":"ตั้งครรภ์|ฝากครรภ์|ท้อง(แรก|อ่อน|ได้ ?[0-9]+|[0-9]+ ?(สัปดาห์|เดือน))|คลอด(ลูก|บุตร)|ลาคลอด|(เด็ก|ทารก|ลูก)แรกเกิด|แจ้งเกิด|สูติบัตร|วัคซีน(เด็ก|ลูก)|เงินสงเคราะห์บุตร|กำลังจะมีลูก|\\b(pregnan(t|cy)|newborn|antenatal|prenatal)\\b","skills":["family-care"] },
-    { "pattern":"(รูปสินค้า|รูปปก|ภาพสินค้า)[^\\n]{0,40}(shopee|lazada|tiktok shop|ช้อปปี้|ลาซาด้า)|(shopee|lazada|tiktok shop|ช้อปปี้|ลาซาด้า)[^\\n]{0,40}(รูป|ภาพ)[^\\n]{0,20}(สินค้า|ปก|ตีกลับ|ไม่ผ่าน|ถูกปฏิเสธ|ขนาด)|\\b(product|listing) (photo|image)s?\\b[^\\n]{0,40}\\b(shopee|lazada|tiktok shop)\\b|\\b(shopee|lazada|tiktok shop)\\b[^\\n]{0,40}\\b(product|listing) (photo|image)s?\\b","skills":["marketplace-product-images"] },
-    { "pattern":"(ส่ง|เตรียม)[^\\n]{0,15}ไฟล์[^\\n]{0,15}(โรงพิมพ์|ร้านป้าย|ร้านพิมพ์)|(โรงพิมพ์|ร้านป้าย|ร้านพิมพ์)[^\\n]{0,40}(ไฟล์|ตีกลับ|cmyk|ตัดตก|bleed)|\\b(pdf/x|print[- ]ready|print shop|trim marks)\\b|(cmyk|bleed|ตัดตก)[^\\n]{0,30}(พิมพ์|ไฟล์|print|ใบปลิว|โปสเตอร์|นามบัตร|ไวนิล)|(พิมพ์|ไฟล์|print|ใบปลิว|โปสเตอร์|นามบัตร|ไวนิล)[^\\n]{0,30}(cmyk|bleed|ตัดตก)|ไวนิล[^\\n]{0,30}(ไฟล์|dpi|ppi|ความละเอียด|ขนาด)","skills":["print-ready-files"] },
-    { "pattern":"แบนเนอร์|แบนเนอ|ภาพปกเพจ|ปกเพจ|ปก(งาน)? ?(สัมมนา|webinar|เว็บบินาร์|อีเวนต์|event)|(ทำ|ออกแบบ|อยากได้|ขอ)ภาพปก(?!\\s*(คลิป|วิดีโอ|ยูทูบ|youtube))[^\\n]{0,15}(facebook|linkedin|เฟซบุ๊ก|เฟสบุ๊ก|\\bfb\\b)|\\bbanners?\\b|\\b(hero|cover) (image|banner)\\b|\\b(linkedin|facebook|fb) (cover|header)\\b|\\bdisplay ads?\\b","skills":["design-by-type"] },
-    { "pattern":"ปก(คลิป|วิดีโอ|ยูทูบ| ?youtube)|ภาพปกคลิป|\\b(youtube|yt)\\b[^\\n]{0,30}\\bthumbnails?\\b|\\bthumbnails?\\b[^\\n]{0,30}\\b(youtube|ctr|a/?b test)\\b|\\btest (&|and) compare\\b","skills":["design-by-type"] },
-    { "pattern":"\\bcompany[- ]profile\\b|\\bcorporate (profile|deck)\\b|\\bcapabilit(y|ies) deck\\b|โปรไฟล์(บริษัท|องค์กร|หน่วยงาน)|โปรไฟล์ของบริษัท","skills":["brand-kit", "design-gate"] },
-    { "pattern":"ฝากประจำ|เงินฝากประจำ|ปลอดภาษี[^\\n]{0,10}ฝาก|พันธบัตรออมทรัพย์|ออมพลัส|หุ้นกู้|ตั๋วแลกเงิน|กองทุนตลาดเงิน|สคฝ|คุ้มครองเงินฝาก|\\bfixed deposit|savings bond|corporate bond|money market fund|deposit protection","skills":["fund-and-bond-picker"] },
-    { "pattern":"เครดิตบูโร|บูโร|\\bncb\\b|แบล็กลิสต์|แบล็คลิสต์|(credit|loan|bank)[^\\n]{0,20}blacklist|blacklist[^\\n]{0,20}(credit|loan|bank)|credit bureau|credit report|ประวัติเครดิต|ถูกปฏิเสธสินเชื่อ|สินเชื่อ[^\\n]{0,10}(ไม่ผ่าน|โดนปฏิเสธ)|loan[^\\n]{0,20}(refused|rejected|denied)","skills":["budget-and-debt"] },
-    { "pattern":"รีไฟแนนซ์|รีเทนชั่น|รีไฟแนนส์|ย้ายสินเชื่อบ้าน|ขอลดดอกเบี้ย[^\\n]{0,15}(บ้าน|ธนาคาร)|\\bmrr\\b|โปร(โมชั่น)?[^\\n]{0,10}(ดอกเบี้ย|บ้าน)[^\\n]{0,10}(หมด|ครบ)|ดอกเบี้ย[^\\n]{0,10}(บ้าน|ผ่อน)[^\\n]{0,15}(ขึ้น|ลอยตัว|เด้ง)|\\brefinanc|\\bhome loan[^\\n]{0,30}(rate|promo|fixed)|mortgage[^\\n]{0,30}(rate|promo|fixed)","skills":["budget-and-debt"] },
-    { "pattern":"\\bdca\\b[^\\n]{0,30}(กองทุน|หุ้น|พอร์ต|fund|stock|portfolio)|(กองทุน|หุ้น|พอร์ต|fund|stock|portfolio)[^\\n]{0,30}\\bdca\\b|dollar[- ]cost|ปรับสัดส่วนพอร์ต|ปรับพอร์ต|พอร์ต[^\\n]{0,15}(เพี้ยน|เบี้ยว|หลุดเป้า|ผิดสัดส่วน)|\\brebalanc|ลงทุน(ทุก)?เดือน|ซื้อกองทุน[^\\n]{0,10}ทุกเดือน|ตั้งซื้ออัตโนมัติ|สับเปลี่ยนกองทุน|target (mix|allocation)","skills":["portfolio"] },
-    { "pattern":"(?<!เครื่อง|ขอบ)กระดาษตัด|(ภาพ|ศิลปะ|งาน|แนว|สไตล์)[^\\n]{0,6}ตัดกระดาษ|\\bpaper[- ]?cut(?!ter)|\\bpaper ?craft|\\blayered (paper|illustration|art|svg|landscape)|ซ้อนชั้น[^\\n]{0,20}(ภาพ|กระดาษ)|(ภาพ|ลาย|พื้นหลัง)[^\\n]{0,40}(รูปทรง)?เรขาคณิต|รูปทรงเรขาคณิต[^\\n]{0,60}(ภาพ|ลาย|พื้นหลัง|svg)|เรขาคณิต[^\\n]{0,60}(ภาพประกอบ|พื้นหลัง|svg)|\\bgeometric (illustration|art|pattern|background|poster|svg)|\\bbauhaus\\b","skills":["paper-cut-geometric"] },
-    { "pattern":"ไอคอน|ไอค่อน|favicon|ฟาวิคอน|app ?icon|\\bicons?\\b[^\\n]{0,30}(แอป|app|ชุด|set|ไม่สวย|design|ออกแบบ|plugin)|(แอป|app|ออกแบบ|design|plugin)[^\\n]{0,30}\\bicons?\\b|\\b(lucide|tabler|phosphor|material symbols|heroicons)\\b","skills":["icon-design"] },
-    { "pattern":"แรงบันดาลใจ|ตัวอย่าง(งาน)?(ดีไซน์|ออกแบบ)|หาต้นแบบ|ref(erence)?s? (design|ดีไซน์)|moodboard|มู้ดบอร์ด|พาเลตสี|colou?r palette|โทนสี|ธีมสี|ชุดสี|(?<!ค่า)(ออกแบบ|ดีไซน์|design)[^\\n]{0,25}(เว็บ|หน้าเว็บ|website|landing|หน้าแอป|app ui|mockup|ม็อกอัป|สไลด์|slide|เด็ค|deck|ปกเอกสาร|เลย์เอาต์|โปสเตอร์|poster|โลโก้|logo|แบรนด์|brand|โพสต์|ปก)|(ทำ|สร้าง)(สไลด์|เด็ค|โปสเตอร์|โลโก้|ปก|หน้าเว็บ|landing ?page|mockup|ม็อกอัป)","skills":["design-gate"] },
-    { "pattern":"(opus|sonnet|haiku|fable)[^\\n]{0,40}(แพง|คุ้ม|เหมาะ|ดีกว่า|ถูกกว่า|worth|cheaper)|(แพง|คุ้ม|เหมาะ)[^\\n]{0,20}(opus|sonnet|haiku|fable)|model\\s*(ไหน|อะไร)[^\\n]{0,25}(เหมาะ|คุ้ม|ดีกว่า)|(เหมาะ|คุ้ม)[^\\n]{0,15}model|(เทียบ|เปรียบเทียบ|compare)[^\\n]{0,25}(token|model|โมเดล)[^\\n]{0,15}(ราย|per|by|แต่ละ)|(token|โมเดล)\\s*ราย\\s*(model|โมเดล|ขั้น)|token\\s*(ราย|per|by)\\s*model|which model[^\\n]{0,30}(step|task|stage|best|fit)|model (scorecard|report)|(สรุป|รวม)ผล[^\\n]{0,20}log[^\\n]{0,30}(plugin|ปลั๊กอิน)|log[^\\n]{0,25}(ไปแก้|ไปปรับ|ไปอัปเดต)[^\\n]{0,10}plugin|roll ?up[^\\n]{0,20}(project|โปรเจกต์)", "skills":["superuser"] },
-    { "pattern":"^(?=[\\s\\S]*(\\d|บาท|ราคา|คะแนน|เกณฑ์|น้ำหนัก|งบ|%))(?=[\\s\\S]*(\\d+\\s*(ตัว|กอง|เจ้า|ที่|รายการ|ข้อ|งาน|แบบ|ทาง|options?|items?)|\\d[^\\n]{0,20}(กับ|vs)[^\\n]{0,10}\\d|เทียบ|ระหว่าง|ตัวเลือก|เลือก))[\\s\\S]*(ไหน|อะไร)\\s*(ดีกว่า|ดีสุด|ดี|คุ้ม|ก่อน)|ให้คะแนน[^\\n]{0,30}(ตัวเลือก|แต่ละ|ทุก)|(เทียบ|เปรียบเทียบ)[^\\n]{0,40}ให้คะแนน|ตัดสิน(ใจ)?\\s*ด้วย\\s*(ตัวเลข|logic|สูตร)|ไม่\\s*(ตัดสิน|ใช้)\\s*ด้วยความรู้สึก|(จัด|เรียง)\\s*ลำดับ\\s*(ความสำคัญ|งาน|บั๊ก)|ในงบ[^\\n]{0,15}(เลือก|ได้อะไร)|ตรวจ\\s*อีก\\s*รอบ\\s*(ไหม|คุ้ม)|decision matrix|weighted (score|sum)|minimax|knapsack|which (one|option) is (best|better)|rank (the )?options|prioriti[sz]e (these|the)", "skills":["decision-desk"] },
-    {"pattern": "adversarial[- ]?(review|panel)|(review|รีวิว|ตรวจ)[^\\n]{0,20}adversarial|stress[- ]?test[^\\n]{0,20}(แผน|รายงาน|งาน|ไอเดีย|ข้อเสนอ|เอกสาร|ร่าง|plan|proposal|idea|report|draft|pitch)|(แผน|รายงาน|ไอเดีย|ข้อเสนอ|plan|proposal|idea|report|draft)[^\\n]{0,20}stress[- ]?test|blind ?spots?|จุดบอด|หาช่องโหว่ของ(แผน|รายงาน|งาน)|ค้านให้หน่อย|โจมตีงาน", "skills": ["handoff"]},
-    {"pattern": "^(?![\\s\\S]*(โค้ด|\\bcode\\b|\\btests?\\b|\\bmock(?!up)|ฟังก์ชัน|\\bfunctions?\\b))[\\s\\S]*?(bake-?off|ทำ[^\\n]{0,20}(หลาย|\\d+ ?)(แบบ|เวอร์ชัน|ทาง)[^\\n]{0,10}(เลือก|เทียบ)|หลายแบบ(แล้ว|ให้)?เลือก)", "skills": ["handoff"]},
-    {"pattern": "^\\s*(swarm|fan[- ]?out)\\s*$|\\bswarm\\b[^\\n]{0,20}(agent|เอเจนต์|ลูกทีม)|(agent|เอเจนต์|ลูกทีม)[^\\n]{0,20}\\bswarm\\b|fan[- ]?out[^\\n]{0,20}(งาน|agent|เอเจนต์|ลูกทีม)|(งาน|agent|เอเจนต์|ลูกทีม)[^\\n]{0,20}fan[- ]?out|แบ่งงาน(ให้)?(หลาย|ลูกทีม)|แตกงาน(ให้)?หลาย", "skills": ["handoff"]},
-    {"pattern": "มีของ(ที่)?(ใคร)?ทำไว้แล้ว|มีคนทำไว้แล้ว|ซื้อ(หรือ|กับ)ทำเอง|ทำเอง(หรือ|กับ)ซื้อ|build (or|vs\\.?) buy|ใช้ไลบรารีไหน|prior art", "skills": ["research-with-sources"]},
-    {"pattern": "^\\s*reflect\\s*$|\\breflect\\b[^\\n]{0,30}((?<!ใช้)งาน|session|เซสชัน|บทเรียน|this (task|work|session|project))|รวมบทเรียน|ถอดบทเรียน|lessons? learned", "skills": ["learn-loop"]},
-    {"pattern": "บอก(ไป)?กี่(ครั้ง|รอบ)แล้ว|ผิด(ซ้ำ|อีกแล้ว)|พลาดเรื่องเดิม", "skills": ["learn-loop"]},
-    {"pattern": "learn my style|จำสไตล์|ทำแบบที่(ฉัน|ผม|เรา)ชอบ|สไตล์ของ(ฉัน|ผม)", "skills": ["learn-loop"]},
-    {"pattern": "^(?![\\s\\S]*(โค้ด|\\bcode\\b|\\benum\\b|ตัวแปร|\\bvariables?\\b))[\\s\\S]*?(ตัวย่อ|อภิธานศัพท์|\\bglossary\\b|abbreviations?)", "skills": ["human-writing"]},
-    {"pattern": "^(?![\\s\\S]*(\\.(ts|tsx|js|mjs|py|cs|go|java|rb|php|css|html?)\\b|ตัวแปร|\\bvariables?\\b|\\bfunctions?\\b|ฟังก์ชัน|\\bclass(es)?\\b|คลาส|โค้ด|\\bcode\\b|\\bendpoints?\\b|\\bapi\\b|\\broutes?\\b|\\bschema\\b|\\bsrc\\b|migration|dashboard|\\benum\\b|\\btests?\\b|\\bmock(?!up)))[\\s\\S]*?(ตั้งชื่อไฟล์|ชื่อไฟล์(เอกสาร|ใหม่)|เปลี่ยนชื่อไฟล์|(file ?naming|naming convention)[^\\n]{0,30}(เอกสาร|รายงาน|documents?|reports?)|(เอกสาร|รายงาน|documents?|reports?)[^\\n]{0,30}(file ?naming|naming convention))", "skills": ["workspace-rules"]},
-    {"pattern": "^(?![\\s\\S]*(\\.(ts|tsx|js|mjs|py|cs|go|java|rb|php|css|html?)\\b|ตัวแปร|\\bvariables?\\b|\\bfunctions?\\b|ฟังก์ชัน|\\bclass(es)?\\b|คลาส|โค้ด|\\bcode\\b|\\bendpoints?\\b|\\bapi\\b|\\broutes?\\b|\\bschema\\b|\\bsrc\\b|migration|dashboard|\\benum\\b|\\bmock(?!up)))[\\s\\S]*?(รายงานสถานะ|สรุปสถานะ|status report|(สถานะ|ความคืบหน้า)(งาน)?[^\\n]{0,10}ถึงไหน)", "skills": ["superuser"]},
-    {"pattern": "(งาน|อะไร)(ที่)?(ยัง)?ค้าง|ค้าง(อะไร|อยู่ไหม|อีกไหม)|\\bwhat('s| is) (still )?(pending|left)\\b|\\bpending (work|tasks?)\\b", "skills": ["superuser"]},
-    {"pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?(โฆษณาเกินจริง|(แคปชัน|แคปชั่น|โพสต์|โฆษณา|คำโฆษณา|ข้อความขาย|caption).{0,80}(ได้(ไหม|มั้ย|หรือเปล่า|ป่าว)|โดน\\s*(แบน|ปรับ|อย|จับ)|ผิด(กฎ|กฎหมาย|ไหม|มั้ย)|เกินจริง)|(ใส่|ใช้|เขียน)(คำว่า)?.{0,50}(ใน)?(โพสต์|โฆษณา|แคปชัน|แคปชั่น).{0,40}(ได้(ไหม|มั้ย|หรือเปล่า|ป่าว)|โดน\\s*(แบน|ปรับ|อย|จับ)|ผิด(กฎ|กฎหมาย|ไหม|มั้ย)|เกินจริง)|ตรวจ.{0,15}(ข้อความ|คำ)โฆษณา|\\bad claims?\\b.{0,30}(ห้าม|ใช้ได้|allowed|banned)|\\b(ad|ads|advert|caption|copy)\\b.{0,80}\\b(allowed|legal|banned|ok to (say|claim|write))\\b|is it ok to (say|claim|write)\\b.{0,60}\\b(ad|post|product|caption))", "skills": ["copy-claims-check"]},
-    {"pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((สติ[๊]?กเกอร์|อีโมจิ)\\s*(ไลน์|line)|creators?\\s*market|\\bline\\s+(stickers?|emoji)\\b)", "skills": ["line-design"]},
-    {"pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((บอร์ด|board)\\s*(แปะ)?งาน|ลิสต์(สิ่งที่ต้องทำ|งาน)|สิ่งที่ต้องทำ.{0,25}(สัปดาห์|วันนี้|ตาราง|ลิสต์|จัด)|ต้องทำ.{0,6}กำลังทำ|จดไม่ทัน|งานค้าง|รายการงาน|รออะไรจากใคร|to-?do|(my|ของฉัน)\\s*tasks\\.md|tasks\\.md\\s*ของ(ฉัน|ผม)|things on my plate|what am i waiting on)", "skills": ["weekly-review"]},
-    {"pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?(บัตรคำ|แฟลชการ์ด|flash\\s*cards?|การ์ดท่องจำ|ท่องศัพท์|(ถาม|ทวน|ทบทวน)คำถาม|ช่วยถาม.{0,15}(ทวน|ทบทวน|สอบ)|(ติว|ซ้อม)สอบ|ซ้อมถามตอบ|(พรุ่งนี้|ใกล้|จะ)สอบ|ข้อสอบ.{0,10}ซ้อม|quiz me|practice (test|questions))", "skills": ["learning-path"]},
-    {"pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((ได้|เริ่ม|เข้า)งานใหม่|งานใหม่.{0,20}(เริ่ม|วันแรก|ช่วงแรก)|เริ่มงาน(วัน|ที่|ใหม่)|ผ่านโปร|(ช่วง|ระยะ)?ทดลองงาน.{0,25}(วัน|หัวหน้า|ผ่าน|เตรียม|ควร|ทำไง|ยังไง)|\\b(new job|first (90 days|3 months|three months|day at))\\b|\\bstart(ing)? (a|my) new (job|role))", "skills": ["job-search"]},
-    {"pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?(เลิกจ้าง|(ถูก|โดน)(ให้ออก|เชิญออก|บีบให้ออก)|ลาออก|เงินเดือน(งวด)?สุดท้าย|ค่าชดเชย|\\b(laid off|layoff|fired|let go|quitting|resign(ation)?|severance)\\b)", "skills": ["job-search"]},
-    {"pattern":"^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape|\\b(oauth|scraper|crawler|parser|parse)\\b|--resume|\\bresume\\s+(a\\s+|the\\s+|my\\s+)?(session|download|upload|script|job|process|task|training|playback|from|after|where)\\b|resume\\s*(การ)?(ดาวน์โหลด|โหลด|อัปโหลด|session|เซสชัน)|\\b(train|training)\\b.{0,20}\\bcv\\b|\\bcv\\s+(model|models|pipeline|library|task)\\b|computer vision|opencv))[\\s\\S]*?(\\b(curriculum vitae|cover letter)\\b|résumé|เรซูเม่|เรซูเม|ประวัติย่อ|จดหมายสมัครงาน|(ลิง(ก์?|ค์)อิน|\\blinkedin\\b)(?=[\\s\\S]{0,40}(โปรไฟล์|\\bprofile|\\bheadline|\\babout\\b|\\bsummary|หางาน|สมัครงาน|recruiter|\\bconnections?\\b|ประวัติ|ประสบการณ์|ของ(ผม|ฉัน|หนู|ดิฉัน)))|(โปรไฟล์|\\bprofile|\\bheadline|\\bsummary|หางาน|สมัครงาน|recruiter|ประวัติ)[\\s\\S]{0,40}(ลิง(ก์?|ค์)อิน|\\blinkedin\\b)|\\bmy\\s+linkedin\\b|\\bmy\\s+(resume|cv)\\b|(แก้|เขียน|ทำ|ปรับ|ตรวจ|รีวิว|อัปเดต)\\s*(resume|cv)\\b|\\b(resume|cv)\\s*(ให้|ของ(ผม|ฉัน|เรา|หนู|ดิฉัน))|\\b(resume|cv)\\b[\\s\\S]{0,60}(สมัครงาน|หางาน|งานใหม่|ตำแหน่ง|บริษัท|ฝ่ายบุคคล|\\bhr\\b|\\bjd\\b|recruiter|สัมภาษณ์|\\binterview|\\bjob (application|search|hunt|offer|posting|description)|\\bapply(ing)?\\b|hiring|template|เทมเพลต|portfolio|ประสบการณ์|work experience)|(สมัครงาน|หางาน|งานใหม่|ตำแหน่ง|บริษัท|ฝ่ายบุคคล|\\bhr\\b|\\bjd\\b|recruiter|สัมภาษณ์|\\binterview|\\bjob (application|search|hunt|offer|posting|description)|\\bapply(ing)?\\b|hiring|template|เทมเพลต|portfolio|ประสบการณ์|work experience)[\\s\\S]{0,60}\\b(resume|cv)\\b)", "skills":["job-search"]},
-    {"pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?(ทนาย|ความช่วยเหลือทางกฎหมาย|หมายศาล|ศูนย์ดำรงธรรม|(จะ|อยาก)ฟ้อง|(ถูก|โดน)ฟ้อง|\\b(lawyer|legal aid|sue|sued|summons)\\b)", "skills": ["family-legal"]},
-    {"pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((หุ้น|\\bstock\\b|\\bshares?\\b).{0,50}(พี/อี|\\bp/?e\\b|\\bp/bv\\b|\\broe\\b|\\bd/e\\b|งบ|ปันผล|หนี้|แพง|ถูก|fundamental|dividend yield|cheap|expensive)|งบดุล|งบกำไรขาดทุน|งบการเงิน|อ่านงบ|คัดหุ้น|(พี/อี|\\bp/e\\b|\\broe\\b|dividend yield).{0,30}(สูง|ต่ำ|ดี|แพง|ถูก|เท่าไ|cheap|expensive)|\\b(cheap|expensive|undervalued|overvalued)\\b.{0,40}(\\bp/e\\b|\\broe\\b|dividend))", "skills": ["stock-fundamentals"]},
-    {"pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((ร้าน|\\bmy shop\\b|\\bshop'?s\\b).{0,40}(สรุป|ภาพรวม|ออเดอร์|ยอดขาย|ต้องแพ็[คก]|ของใกล้หมด|วันนี้.{0,10}(ต้อง|ควร)|rundown|summary|orders|low stock|today)|(ออเดอร์ค้าง|ต้องแพ็[คก]|สรุปยอดขาย).{0,30}(ร้าน|วันนี้|ก่อน|ทุกร้าน|ให้หน่อย)|\\b(morning rundown|orders to ship)\\b|วันนี้.{0,15}(ต้อง|ควร)(ทำ|จัดการ).{0,20}ร้าน|\\b(today|first)\\b.{0,25}\\bmy shop\\b)", "skills": ["shop-operations"]},
-    {"pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?(ลูกค้า(ที่)?(เก่า|ประจำ)?.{0,20}(หายไป(?!ไหน)|หายเงียบ|เงียบ(หาย|ไป)|ไม่(กลับ(มา)?|ซื้อ(นาน|มา|แล้ว)|สั่ง(นาน|มา|แล้ว)))|ดึงลูกค้า.{0,10}กลับ|\\bwin-?back\\b|\\blapsed (customers|regulars|buyers)\\b|bring back.{0,20}customers|customers who (haven'?t|stopped) (ordered|ordering|bought|buying))", "skills": ["sales-copy"]},
-    {"pattern": "^(?![\\s\\S]*\\b(ea|expert advisor)\\b)^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?(copy[- ]?trad|ก็อป(ปี้)?เทรด|ตามสัญญาณ|สัญญาณที่ตาม|เลิกตาม.{0,10}สัญญาณ|\\bsignal provider\\b|\\bdeposit load\\b|mql5 signals?|(mt4|mt5).{0,30}(signal|สัญญาณ))", "skills": ["trade-journal"]},
-    {"pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((เรียน|หัด|ฝึก)(การ)?เทรด|เทคนิค(การ)?เทรด|หลักสูตร.{0,10}เทรด|พร้อม.{0,15}(ด่านถัดไป|ใช้เงินจริง)|\\b(learn|learning|study)\\s+(how\\s+)?(to\\s+)?trad(e|ing)\\b|\\btrading (course|lessons?)\\b)", "skills": ["trade-journal"]},
-    { "pattern": "จ่ายเงินเดือน|เงินเดือน[^\\n]{0,30}(ลูกน้อง|พนักงาน|ลูกจ้าง|หักอะไร)|ประกันสังคม|สัญญาจ้าง(งาน|พนักงาน|ลูกจ้าง)|(เลิกจ้าง|ไล่ออก|ลาออก)[^\\n]{0,30}ค่าชดเชย|ค่าชดเชย[^\\n]{0,30}(เลิกจ้าง|ลูกจ้าง|พนักงาน)|\\bpayroll\\b", "skills": ["thai-employment"] },
-    { "pattern": "(ปันผล|กำไรหุ้น|กำไรจากหุ้น|ขายหุ้น|ขายกองทุน)[^\\n]{0,40}(ภาษี|ยื่น)|(ภาษี|ยื่น)[^\\n]{0,40}(ปันผล|ขายหุ้น|กำไรหุ้น)|ยื่นภาษี|ลดหย่อน[^\\n]{0,30}(ภาษี|เงินได้|ภ\\.?ง\\.?ด|\\brmf\\b|\\bssf\\b|thaiesg|ประกัน)|(ภาษี|เงินได้)[^\\n]{0,30}ลดหย่อน|ภ\\.?ง\\.?ด\\.? ?9[01]|ภาษีเงินได้บุคคล|\\btax (return|deduction)", "skills": ["income-tax-th"] },
-    { "pattern": "(เลือก|เปรียบเทียบ|เทียบ|ซื้อ|ลงทุน|ค่าธรรมเนียม|ค่าบริหาร)[^\\n]{0,20}(กองทุน|\\betf\\b|หุ้นกู้|พันธบัตร)|(กองทุน|\\betf\\b|หุ้นกู้)[^\\n]{0,30}(ค่าธรรมเนียม|ตัวไหนดี|กองไหนดี|ดีไหม|น่าซื้อ)|\\brmf\\b|\\bssf\\b|thaiesg|expense ratio|\\bmutual funds?\\b", "skills": ["fund-and-bond-picker"] },
-    { "pattern": "(ตั้งราคา|ราคาขาย)[^\\n]{0,40}(shopee|lazada|tiktok|ช้อปปี้|ลาซาด้า|ร้านออนไลน์|ค่าธรรมเนียม|ค่าส่ง|ต้นทุน|กำไร|ขาดทุน)|ต้นทุน[^\\n]{0,30}(ตัวละ|ชิ้นละ)|(shopee|lazada|tiktok shop|ช้อปปี้|ลาซาด้า)[^\\n]{0,40}(ต้นทุน|ค่าธรรมเนียม|กำไร|ขาดทุน|เงินเข้า)|ค่าธรรมเนียม[^\\n]{0,20}(shopee|lazada|ช้อปปี้|ลาซาด้า)", "skills": ["pricing-and-costs"] },
-    { "pattern": "rich ?menu|ริชเมนู|เมนู(ไลน์|line)|(ไลน์|line) ?(oa)?[^\\n]{0,20}เมนู", "skills": ["line-design"] },
-    { "pattern": "idempoten|\\b(kafka|rabbitmq|message queue|job queue|dead[- ]letter|outbox|pub/?sub)\\b|คิว(งาน|ข้อความ)|ข้อความซ้ำ|รับซ้ำ", "skills": ["async-messaging"] },
-    { "pattern": "ประกัน(สุขภาพ|ชีวิต|อุบัติเหตุ|โรคร้ายแรง|สะสมทรัพย์|บำนาญ)|คุ้มครองพอ|ทุนประกัน|(วางแผน|เก็บเงิน|เงิน|ออม|กองทุน|ประกัน)[^\\n]{0,20}เกษียณ|เกษียณ[^\\n]{0,20}(เงิน|ออม|กองทุน|ประกัน|พอไหม|ใช้กี่)|\\bannuity\\b|(health|life) insurance|\\bretirement (plan|planning|savings?|funds?)\\b", "skills": ["retirement-and-insurance"] },
-    { "pattern": "หายขาด|เห็นผล\\s*100|การันตีผล|ได้ผล\\s*100|(ผอม|ขาว|หาย|ปลอดภัย)\\s*100\\s*%|100\\s*%\\s*(ปลอดภัย|หายขาด|ได้ผล)|ที่หนึ่งในไทย|อันดับ\\s*1\\s*ของไทย|\\bguaranteed (results?|cure)\\b|เลขที่?\\s*อย\\.", "skills": ["copy-claims-check"] },
-    { "pattern": "จุดตัดขาดทุน|ตัดขาดทุน|stop[- ]?loss|ขนาดไม้|ไซส์ไม้|lot ?size|position siz|เสี่ยงกี่ ?%|risk per trade", "skills": ["position-sizing"] },
-    { "pattern": "unit\\s*tests?|เขียน\\s*เทส(ต์)?|ฟังก์ชันนี้[^\\n]{0,60}ให้\\s*(ทดสอบ|เทส(ต์)?)|(ทดสอบ|เทส(ต์)?)\\s*ฟังก์ชัน|test\\s+this\\s+function", "skills": ["test-automation"] },
-    { "pattern": "content calendar|ปฏิทิน(คอนเทนต์|โพสต์)|แผน(คอนเทนต์|โพสต์)[^\\n]{0,20}(รายเดือน|รายสัปดาห์|ทั้งเดือน|ทั้งสัปดาห์|เดือน|สัปดาห์)|(ลง|โพสต์)\\s*(ig|instagram|tiktok|เพจ|facebook|fb)[^\\n]{0,30}(สม่ำเสมอ|ทุกวัน|ทุกสัปดาห์)|สัปดาห์ละกี่โพสต์|ควรโพสต์(เรื่อง)?อะไร", "skills": ["campaign-set"] },
-    { "pattern": "(โลโก้|ข้อความ|ตัวหนังสือ|ตัวอักษร|logo|text)[^\\n]{0,15}(เคลื่อนไหว|ขยับ|เข้าจอ|วิ่งเข้า)|motion graphics?|โมชั่นกราฟิก|แอนิเมชัน[^\\n]{0,30}(แข็ง|กระตุก|ไม่ลื่น|โผล่พร้อมกัน)", "skills": ["video-editing"] },
-    { "pattern": "(\\d+|หลาย)\\s*(รูป|ภาพ|เมนู|ชิ้น)[^\\n]{0,60}(เหมือน|เข้ากัน|โทนเดียว|สไตล์เดียว|ชุดเดียว)|เหมือน(ช่างภาพ|คน)คนเดียว|ภาพ(ชุด|ซีรีส์)[^\\n]{0,20}(เข้ากัน|โทนเดียว|สไตล์เดียว)", "skills": ["brand-kit"] },
-    { "pattern": "เสียงนำรายการ|sonic logo|\\bjingle\\b|จิงเกิล|ซาวด์โลโก้|เสียงประจำ(แบรนด์|รายการ|ช่อง)|เพลง(ฮิต|ดัง|ของคนอื่น)[^\\n]{0,40}(เปิด|นำ|ประกอบ)[^\\n]{0,20}(รายการ|คลิป|พอดแคสต์|ตอน)", "skills": ["design-principles"] },
-    { "pattern": "ขายตรง|เคาะประตู|^(?![\\s\\S]*ลูกค้า)[\\s\\S]*?(เปลี่ยนใจ[^\\n]{0,20}(คืน|ยกเลิก)|(ผม|ฉัน|หนู)(อยาก|จะ|ขอ)[^\\n]{0,15}(คืนเงิน|เงินคืน|คืนสินค้า)|ร้าน[^\\n]{0,15}ไม่(ยอม)?คืนเงิน)|ร้องเรียน[^\\n]{0,20}(สคบ|ร้านค้า|ผู้ขาย)|สคบ\\.|\\bchargeback\\b", "skills": ["buyer-help"] },
-    { "pattern": "\\bline ?oa\\b|line official|ไลน์ ?(โอเอ|oa)|(แชตบอท|แชทบอท|chatbot|บอท)[^\\n]{0,30}(line|ไลน์)|(line|ไลน์)[^\\n]{0,30}(แชตบอท|แชทบอท|chatbot|บอท|ตอบ(ลูกค้า|อัตโนมัติ))|messaging api|บรอดแคสต์|broadcast[^\\n]{0,20}(line|ไลน์)", "skills": ["line-oa"] },
-    { "pattern": "(ร้าน|shopee|lazada|tiktok shop|ช้อปปี้|ลาซาด้า|สต็อก|ตั้งราคา|ขายของ|ขายออนไลน์)[\\s\\S]{0,200}(ดีพอ(ไหม|มั้ย|หรือยัง)|ถูกวิธี(ไหม|มั้ย|หรือเปล่า)|คนที่ทำ(ได้)?ดี|เขาทำกันยังไง|ทำถูก(ไหม|มั้ย))", "skills": ["shop-principles"] },
-    { "pattern": "(เทรด|หุ้น|ลงทุน|กองทุน|คริปโต|crypto|ออมเงิน|เก็บเงิน|หนี้|พอร์ต)[\\s\\S]{0,200}(ดีพอ(ไหม|มั้ย|หรือยัง)|ถูกวิธี(ไหม|มั้ย|หรือเปล่า)|คนที่ทำ(ได้)?ดี|เขาทำกันยังไง|ทำถูก(ไหม|มั้ย))", "skills": ["money-principles"] },
-    { "pattern": "recovery codes?|รหัสกู้คืน|(เปิด|ตั้ง|ใช้)[^\\n]{0,10}\\b2fa\\b|ยืนยัน(ตัวตน)? ?(2|สอง) ?(ขั้น|ชั้น)|(บัญชี|เฟซ|facebook|ไลน์|line|อีเมล|gmail)[^\\n]{0,20}(โดน|ถูก)(แฮก|แฮ็ก|ขโมย)|(โดน|ถูก)(แฮก|แฮ็ก)[^\\n]{0,20}(บัญชี|เฟซ|facebook|ไลน์|line|อีเมล)|ซิม[^\\n]{0,30}(ซ้อน|สวม|ถูกจดทะเบียน)|password manager|โปรแกรมจัดการรหัสผ่าน", "skills": ["digital-hygiene"] },
-    { "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((ลังเล|ตัดสินใจไม่ถูก|ชั่งน้ำหนัก)[^\\n]{0,60}(เปลี่ยนงาน|ย้ายงาน|งานใหม่|ลาออก|ย้าย(บ้าน|ไป)|เรียนต่อ|ซื้อบ้าน|ซื้อคอนโด|ซื้อรถ|เช่า|แต่งงาน|มีลูก|ชีวิต|ธุรกิจ|อาชีพ)|(เปลี่ยนงาน|ย้ายงาน|งานใหม่|ลาออก|ย้าย(บ้าน|ไป)|เรียนต่อ|ซื้อบ้าน|ซื้อคอนโด|ซื้อรถ|แต่งงาน|มีลูก|ชีวิต|ธุรกิจ|อาชีพ)[^\\n]{0,60}(ลังเล|ตัดสินใจไม่ถูก|ชั่งน้ำหนัก)|(ได้|รับ)ออฟเฟอร์|ออฟเฟอร์งาน|ตั้งเป้า(หมาย)?(ปี|ชีวิต|ส่วนตัว)|เป้าหมาย(ปี|ชีวิต)|สร้างนิสัย|เลิกนิสัย|\\bhabits?\\b|\\bokrs?\\b|pre-?mortem|บันทึกการตัดสินใจ|decision journal)", "skills": ["goals-and-decisions"] },
-    { "pattern": "(คลังโน้ต|(ค้น|หา|จัด|รวม|เชื่อม|ย้าย)[^\\n]{0,20}โน้ต(ของ)?(ผม|ฉัน|ส่วนตัว)|โน้ต(ของ)?(ผม|ฉัน|ส่วนตัว)[^\\n]{0,20}(รก|กระจ(าย|ัดกระจาย)|เยอะ|ค้นยาก|หาไม่เจอ)|ค้น(หา)?ใน(โน้ต|คลัง)|second brain|\\bobsidian\\b|\\bzettelkasten\\b|ฐานความรู้ส่วนตัว|personal knowledge|\\bpkm\\b)", "skills": ["personal-kb"] },
-    { "pattern": "วิทยานิพนธ์|ดุษฎีนิพนธ์|สารนิพนธ์|ธีสิส|\\b(thesis|dissertation)\\b|ทบทวนวรรณกรรม|literature review|(ป\\. ?โท|ป\\. ?เอก|ปริญญาโท|ปริญญาเอก)[^\\n]{0,40}(วิจัย|เขียน|เล่ม)|(เขียน|ตีพิมพ์)[^\\n]{0,15}(บทความวิจัย|journal)", "skills": ["thesis-writing"] },
-    { "pattern": "วิเคราะห์[^\\n]{0,20}(ยอดขาย|ข้อมูล|ตัวเลข)|ยอดขายราย(เดือน|วัน|ปี|สัปดาห์|ไตรมาส)|บิลเฉลี่ย|ค่าเฉลี่ย[^\\n]{0,15}(ทั้ง|รวม|ถ่วง)|(ไฟล์|ข้อมูล|export)[^\\n]{0,15}\\b(csv|excel|xlsx)\\b[^\\n]{0,60}(วิเคราะห์|สรุปยอด|สรุปตัวเลข|เท่าไร|กี่)|\\banaly[sz]e\\b[^\\n]{0,20}\\b(data|sales|csv|spreadsheet|numbers)\\b", "skills": ["data-analysis"] },
-    { "pattern": "(สร้าง|ทำ|เขียน|generate|ออก|แจก)[^\\n]{0,20}\\bsdks?\\b|\\bsdks?\\b[^\\n]{0,30}(ภาษา|languages?)|\\bopenapi\\b|developer portal|นักพัฒนา(ภายนอก|ข้างนอก)|third[- ]party developers|developer experience", "skills": ["developer-experience"] },
-    { "pattern": "(ระบบ|แอป|app|ซอฟต์แวร์|เว็บ|platform)[^\\n]{0,40}(คลินิก|โรงพยาบาล|คนไข้|ผู้ป่วย|ประวัติการรักษา|เวชระเบียน|กรมธรรม์|เคลมประกัน)|(คลินิก|โรงพยาบาล)[^\\n]{0,60}(ระบบ|แอป|app|ซอฟต์แวร์)|ข้อมูล(คนไข้|ผู้ป่วย)[^\\n]{0,20}(รั่ว|หลุด)|\\b(hipaa|fhir|hl7|ehr|emr)\\b|e-?signature|ลายเซ็นอิเล็กทรอนิกส์|\\bmqtt\\b", "skills": ["domain-systems"] },
-    { "pattern": "(ทำ|สร้าง|พัฒนา|เขียน|ออกแบบ)[^\\n]{0,10}เกม|เกม[^\\n]{0,40}(server|เซิร์ฟเวอร์|client|โค้ด|engine|เฟรมเรต|\\bfps\\b|แลค|\\blag\\b)|ปิง(สูง| ?\\d+)|\\b(unity|unreal|godot)\\b|\\bnetcode\\b|lag compensation|\\bmultiplayer\\b|game ?(dev|engine)", "skills": ["game-development"] },
-    { "pattern": "เรียง[^\\n]{0,20}(ชื่อ|ตัวอักษร|คำ)?ไทย|ก ?(ถึง|-) ?ฮ|\\b(i18n|l10n|intl)\\b|\\blocales?\\b|tolocale|(แอป|เว็บ|ระบบ|หน้าจอ)[^\\n]{0,20}(หลายภาษา|สองภาษา|2 ภาษา)|(หลายภาษา|สองภาษา|2 ภาษา)[^\\n]{0,20}(แอป|เว็บ|ระบบ|หน้าจอ)|แปลง[^\\n]{0,10}(พ\\.ศ\\.|ค\\.ศ\\.)", "skills": ["i18n-and-locale"] },
-    { "pattern": "\\b(soc|siem|sysmon|xdr|iocs?)\\b|splunk|elastic ?(siem|security)|detection rules?|sigma rules?|threat hunt|webshell|shell\\.php|(เว็บ|เซิร์ฟเวอร์|server)[^\\n]{0,30}(โดน|ถูก)(เจาะ|แฮก|แฮ็ก)|(โดน|ถูก)(เจาะ|แฮก|แฮ็ก)[^\\n]{0,30}(เว็บ|เซิร์ฟเวอร์|server)|รับมือเหตุ|incident response|ransomware", "skills": ["security-operations"] },
-    { "pattern": "(จาก|ตาม)(เอกสาร|สเปก|spec|requirement)[^\\n]{0,40}(ทำ|สร้าง|เขียน|build)|(ทำ|สร้าง|build)[^\\n]{0,30}(จาก|ตาม)(เอกสาร|สเปก|spec|requirement)|requirements?\\.md|แผนก่อน(เริ่ม|เขียนโค้ด|ลงมือ)|build[- ]plan|spec[- ]to[- ]code", "skills": ["spec-to-code-loop"] },
-    { "pattern": "\\b(lcp|cls|inp|ttfb|fcp)\\b|core web vitals|pagespeed|lighthouse|(เว็บ|หน้าเว็บ|หน้าสินค้า)[^\\n]{0,20}(โหลดช้า|ช้ามาก)|โหลดช้า[^\\n]{0,20}(เว็บ|มือถือ)|\\bwcag\\b|\\ba11y\\b|accessibility|\\bseo\\b[^\\n]{0,20}(audit|ตรวจ)", "skills": ["web-audit"] },
-    { "pattern": "error ?handler|middleware|x-request-id|request[- ]?id|correlation[- ]?id|problem\\+json|rfc ?(7807|9457)|health ?check|(express|fastify|fastapi|flask|django|asp\\.net|spring|nest\\.?js)[^\\n]{0,40}(error|validat|login|upload|config|log)|audit (log|trail)", "skills": ["web-service-essentials"] },
-    { "pattern": "\\b(typeerror|valueerror|keyerror|nullreferenceexception|nullpointerexception|traceback)\\b|nonetype|is not (a function|defined|subscriptable)|undefined is not|(รัน|เทสต์|\\btests?\\b|\\bbuild\\b|บิลด์|สคริปต์|\\bscript\\b|\\bdeploy\\b|\\bci\\b|โปรแกรม|แอป)[^\\n]{0,30}ล้ม(ด้วย|เพราะ|ตอน)|ทั้งที่[^\\n]{0,80}ควร(ได้|เป็น)|(ผิด|พลาด)[^\\n]{0,40}(ต้อง|ควร)เป็น[^\\n]{0,40}ไม่ใช่", "skills": ["fix-at-source"] },
-    { "pattern": "(ลืม|พลาด|ผิด)[^\\n]{0,60}\\d+ ?(ครั้ง|รอบ)แล้ว|(agent|claude|เอเจนต์)[^\\n]{0,40}(ลืม|พลาดซ้ำ|ทำผิดซ้ำ)", "skills": ["learn-loop"] },
-    { "pattern": "หลักคิด|(แยก|แบ่ง)[^\\n]{0,20}(เป็น)?(กี่)?ชั้น[^\\n]{0,60}(เอกสาร|skill|playbook)|(เอกสาร|skill|playbook)[^\\n]{0,80}(แยก|แบ่ง)[^\\n]{0,15}(เป็น)?(กี่)?ชั้น|งานดี(คือ|หมายถึง)อะไร|what good (work )?looks like", "skills": ["work-principles"] },
-    { "pattern": "roadmap|\\bRICE\\s*(score|framework)|(จัดลำดับ|ลำดับความสำคัญ|ให้คะแนน|prioriti\\w*)[^\\n]{0,30}\\bRICE\\b|\\bRICE\\b[^\\n]{0,30}(จัดลำดับ|ลำดับความสำคัญ|คะแนน)|(วางแผน|แผน)\\s*sprint|sprint\\s*(planning|\\d+)|story\\s*points?|ลำดับความสำคัญ[^\\n]{0,30}ฟีเจอร์", "skills": ["product-planning"] },
-    { "pattern": "ต้องทำอะไรได้บ้าง[^\\n]{0,40}ก่อน(เริ่ม)?(เขียน)?โค้ด|(ระบบ|แอป)ต้องทำอะไร(ได้)?บ้าง|เขียน(ข้อกำหนด|requirements?|SRS)|ข้อกำหนดความต้องการ", "skills": ["requirements-writing"] },
-    { "pattern": "release\\s*notes?|บันทึกการเปลี่ยนแปลง[^\\n]{0,20}ผู้ใช้", "skills": ["project-docs"] },
-    { "pattern": "\\bcode[\\s-]*sign|signing\\s*cert|authenticode|signtool|self[\\s-]*signed[^\\n]{0,40}(แอป|\\bapp|exe|msi|windows|โปรแกรม)|(แอป|\\bapp|exe|msi|windows|โปรแกรม)[^\\n]{0,40}self[\\s-]*signed|unknown publisher|(ใบรับรอง|cert)[^\\n]{0,30}(เซ็น|ลงนาม)[^\\n]{0,20}(แอป|โปรแกรม|exe|msi)|(เซ็น|ลงนาม)(ไฟล์)?\\s*(แอป|โปรแกรม|\\.?exe|\\.?msi|installer)", "skills": ["cicd-and-release"] },
-    { "pattern": "(รีวิว|คอมเมนต์)[^\\n]{0,30}[1-3] ?ดาว|[1-3] ?ดาว[^\\n]{0,30}(รีวิว|ตอบ)|(ร้าน|shopee|lazada|tiktok|ออเดอร์|พัสดุ)[\\s\\S]{0,150}ข้อความตอบ(ลูกค้า|รีวิว)|ตอบ(ลูกค้า|รีวิว)[^\\n]{0,20}(ขอโทษ|ชดเชย)", "skills": ["customer-care"] },
-    { "pattern": "(ร้าน|shopee|lazada|สต็อก|ขายของ)[\\s\\S]{0,200}(ถูกวิธี|ทำถูก)[^\\n]{0,6}(พอ|แล้ว)[^\\n]{0,6}(ไหม|มั้ย|หรือยัง)", "skills": ["shop-principles"] },
-    { "pattern": "ผลลัพธ์การเรียนรู้|learning outcomes?|(สอน|จัด)[^\\n]{0,20}(เวิร์กช็อป|อบรม|คอร์ส|หลักสูตร)[\\s\\S]{0,200}(ตารางเวลา|แบบฝึก|เกณฑ์ให้คะแนน)", "skills": ["course-builder"] },
-    { "pattern": "(เตรียม(ตัว)?|prep)[^\\n]{0,30}(ประชุม|นัดคุย|เจรจา)|(นัดคุย|นัดเจรจา)[^\\n]{0,60}(ต่อรอง|ต่อสัญญา)|ควรต่อรองยังไง", "skills": ["meeting"] },
-    { "pattern": "(?<!บัตร)วีซ่า(?!\\s*(การ์ด|card))|\\bvisa\\b(?!\\s*(card|การ์ด))|(เที่ยว|เดินทาง|ทริป|บินไป|ต่างประเทศ|\\btrip\\b|\\btravel)[\\s\\S]{0,150}(พาสปอร์ต|หนังสือเดินทาง|passport)|(พาสปอร์ต|หนังสือเดินทาง|passport)[\\s\\S]{0,150}(เที่ยว|เดินทาง|ทริป|บินไป|ต่างประเทศ|\\btrip\\b|\\btravel)", "skills": ["travel-prep"] },
-    { "pattern": "(รายงาน|ข้อเสนอ|คู่มือ|\\breport\\b|\\bproposal\\b|\\bmanual\\b)[^\\n]{0,80}(markdown|เป็นไฟล์\\s*\\.md\\b)", "skills": ["design-gate"] },
-    { "pattern": "(เลือก|ตัดสินใจ)เองได้เลย", "skills": ["decision-desk"] }
+    {
+      "pattern": "(เขียน|ร่าง|เรียบเรียง|สรุป|ปรับ|แก้|ตอบ|แปล)[^\\n]{0,30}(อีเมล|เมล|รายงาน|เอกสาร|readme|บทความ|ข้อความ|จดหมาย|หนังสือ|สไลด์|ข้อเสนอ|บันทึก|คู่มือ|โพสต์|แคปชัน|ประกาศ|หัวข้อ|คำตอบ|สรุป)|\\b(write|draft|rewrite|summari[sz]e|proofread|polish|reword)\\b|\\b(email|report|readme|memo|minutes|proposal|letter|blog post|release notes)\\b",
+      "skills": [
+        "human-writing"
+      ]
+    },
+    {
+      "pattern": "\\.docx\\b|\\bword (file|document|doc)\\b|\\bms word\\b|ไฟล์ word|เวิร์ด",
+      "skills": [
+        "docx",
+        "human-writing",
+        "design-gate"
+      ]
+    },
+    {
+      "pattern": "\\.pdf\\b|\\bpdf\\b",
+      "skills": [
+        "pdf",
+        "human-writing"
+      ]
+    },
+    {
+      "pattern": "\\.pptx\\b|powerpoint|สไลด์|\\bslides?\\b|\\bdeck\\b|พรีเซน",
+      "skills": [
+        "slide-deck",
+        "pptx",
+        "human-writing",
+        "design-gate"
+      ]
+    },
+    {
+      "pattern": "\\.xlsx\\b|\\bexcel\\b|สเปรดชีต|spreadsheet",
+      "skills": [
+        "xlsx"
+      ]
+    },
+    {
+      "pattern": "merge[^\\n]{0,30}(เอง|ไม่ต้อง(ขอ|ถาม))|ไม่ต้องขอ[^\\n]{0,20}(merge|pr|branch)|settings\\.local\\.json|/permissions|\\.gitignore[^\\n]{0,30}\\.claude",
+      "skills": [
+        "workspace-rules"
+      ]
+    },
+    {
+      "pattern": "เปรียบเทียบ|ข้อดีข้อเสีย|ควรเลือก|ตัวไหนดี|แบบไหนดี|\\bvs\\.?\\s|\\bcompare\\b|trade-?offs?|pros and cons|which should",
+      "skills": [
+        "human-writing"
+      ]
+    },
+    {
+      "pattern": "โค้ด|\\bcode\\b|สคริปต์(?=[^\n]{0,30}(python|ffmpeg|bash|node|powershell|\\.py|\\.js|\\.ts|\\.sh))|(?<!(คลิป|วิดีโอ|video|reel|tiktok)[^\n]{0,30})สคริปต์(?! ?(พูด|คลิป|วิดีโอ))|\\bscript\\b|ฟังก์ชัน|\\bfunction\\b|\\brefactor|\\bendpoint\\b",
+      "skills": [
+        "superuser:ground-rules",
+        "code-craft"
+      ]
+    },
+    {
+      "pattern": "python|\\.py\\b|fastapi|django|pandas",
+      "skills": [
+        "stack-python"
+      ]
+    },
+    {
+      "pattern": "\\bcargo\\b|\\btokio\\b|\\bclippy\\b|\\brustc\\b|\\.rs\\b|\\brust (code|lang|crate)",
+      "skills": [
+        "stack-rust"
+      ]
+    },
+    {
+      "pattern": "\\bgolang\\b|\\.go\\b(?!\\.\\w)|\\bgo\\.mod\\b|\\bgo (mod|test|vet)\\b",
+      "skills": [
+        "stack-go"
+      ]
+    },
+    {
+      "pattern": "typescript|javascript|node\\.js|nodejs|\\bnpm\\b|angular|\\breact\\b|\\.tsx?\\b",
+      "skills": [
+        "stack-typescript"
+      ]
+    },
+    {
+      "pattern": "แผน(การ)?ตลาด|ปฏิทิน(แคมเปญ|โพสต์|คอนเทนต์)|\\baffiliate\\b|ครีเอเตอร์|\\bkol\\b|line ?crm|บัตรสมาชิก|สะสมแต้ม|ยิงแอด|แอด ?(shopee|lazada|tiktok|facebook|เฟซ)|อีเมลการตลาด|\\bedm\\b|รายงาน(ผล)?แคมเปญ|วิเคราะห์คู่แข่ง|marketing plan|campaign calendar",
+      "skills": [
+        "shop-marketing"
+      ]
+    },
+    {
+      "pattern": "ลิขสิทธิ์|เครื่องหมายการค้า|trademark|copyright|(โดน|ถูก)หลอก(โอน)?|มิจฉาชีพ|บัญชี(ร้าน)?(โดน|ถูก)อายัด|สลิปปลอม|\\bpdpa\\b|ข้อมูลส่วนบุคคล|โบรกเกอร์.{0,30}(ถูกกฎหมาย|ก\\.ล\\.ต)",
+      "skills": [
+        "thai-law-basics"
+      ]
+    },
+    {
+      "pattern": "สัญญาจ้าง(พัฒนา|ทำ|เขียน)|สัญญารักษาความลับ|\\bnda\\b|\\bsla\\b|ข้อจำกัดความรับผิด|limitation of liability|โค้ดเป็นของใคร|ลิขสิทธิ์(โค้ด|ซอฟต์แวร์|งานจ้าง)|\\bdpa\\b|data processing agreement|cyber resilience|\\bcra\\b|\\bai act\\b",
+      "skills": [
+        "software-law"
+      ]
+    },
+    {
+      "pattern": "owasp[^\\n]{0,20}(agentic|llm)|\\basi(0\\d|10)\\b|memory poisoning",
+      "skills": [
+        "security-gate"
+      ]
+    },
+    {
+      "pattern": "ใบเสนอโครงการ|pipeline ลูกค้า|client pipeline",
+      "skills": [
+        "product-planning"
+      ]
+    },
+    {
+      "pattern": "wordpress|wp-content|\\bwpdb\\b|wp_register_ability|ปลั๊กอิน\\s*wordpress",
+      "skills": [
+        "stack-wordpress"
+      ]
+    },
+    {
+      "pattern": "\\bmsix\\b|code.?sign|signtool|smartscreen|\\bwinget\\b|velopack|app installer|เซ็น.{0,10}(exe|แอป)",
+      "skills": [
+        "cicd-and-release"
+      ]
+    },
+    {
+      "pattern": "(\\bea\\b|expert advisor|backtest|แบ็คเทสต์|แบ็กเทสต์).{0,40}(overfit|โอเวอร์ฟิต|walk.?forward|monte carlo|ใช้เงินจริง)|\\boverfit|\\bpbo\\b|deflated sharpe",
+      "skills": [
+        "trade-journal"
+      ]
+    },
+    {
+      "pattern": "เงินได้(จาก)?ต่างประเทศ|ป\\.?16[12]/2566|foreign income|เครดิตภาษีต่างประเทศ",
+      "skills": [
+        "income-tax-th"
+      ]
+    },
+    {
+      "pattern": "c#|\\.net\\b|asp\\.net|dotnet|entity framework",
+      "skills": [
+        "stack-dotnet"
+      ]
+    },
+    {
+      "pattern": "flutter|\\bdart\\b|\\.dart\\b|pubspec|riverpod",
+      "skills": [
+        "stack-flutter"
+      ]
+    },
+    {
+      "pattern": "\\bsql\\b|stored procedure|postgres|sql server",
+      "skills": [
+        "stack-sql"
+      ]
+    },
+    {
+      "pattern": "\\bmql[45]?\\b|metatrader|expert advisor",
+      "skills": [
+        "stack-mql"
+      ]
+    },
+    {
+      "pattern": "บั๊ก|\\bbug|\\berror\\b|พัง|ใช้ไม่ได้|ไม่ทำงาน|ล่ม|\\bcrash|\\bfail(s|ed|ing)?\\b|exception|หาสาเหตุ",
+      "skills": [
+        "fix-at-source"
+      ]
+    },
+    {
+      "pattern": "(ผิด|เพี้ยน|ไม่ตรง|ไม่ถูก)[^\\n]{0,30}(ช่วย|ขอ)?แก้|แก้[^\\n]{0,10}(คำ|ตัว|เลข|ยอด)ผิด|(ยอด|เลข)(รวม)?ผิด(?!ปกติ)|คำผิด|พิมพ์ผิด|สะกดผิด|\\btypos?\\b|\\bwrong (total|number|figure|amount)\\b",
+      "skills": [
+        "fix-at-source"
+      ]
+    },
+    {
+      "pattern": "ทั้งที่[^\\n]{0,80}ควร(ได้|เป็น)[^\\n]{0,40}(ช่วย)?แก้",
+      "skills": [
+        "fix-at-source"
+      ]
+    },
+    {
+      "pattern": "ดูเหมือน(คน(ออกแบบ|ทำ(เอง|จริง))|\\s?ai|\\s?เอไอ)|ดูเป็น(งาน)?\\s?(ai|เอไอ)|เหมือน\\s?(ai|เอไอ)\\s?ทำ|\\bai[- ]look|\\bslop(_scan|\\b)|คนออกแบบจริง",
+      "skills": [
+        "design-gate"
+      ]
+    },
+    {
+      "pattern": "mockup|(?<!ภาพ)หน้าจอ|\\bui\\b(?!\\s*tests?)|landing page|หน้าเว็บ|โปสเตอร์|poster|(?<!ค่าออกแบบ)โลโก้|\\blogo\\b|แบนเนอร์|banner|อินโฟกราฟิก|infographic|ปกคลิป|ไอคอน|ภาพสินค้า|rich ?menu|ริชเมนู|social post|ภาพประกอบ|(design|draw|make|create|ออกแบบ|ทำ|วาด|สร้าง)[^\\n]{0,20}(\\bicons?\\b|thumbnail|illustration)",
+      "skills": [
+        "design-gate"
+      ]
+    },
+    {
+      "pattern": "(?<!ค่าออกแบบ)โลโก้|โปสเตอร์|ใบปลิว|แบนเนอร์|\\b(design|make|create|draw)\\b[^\\n]{0,20}\\b(logos?|posters?|flyers?|banners?)\\b|ปก(เอกสาร|รายงาน|เล่ม)|\\b(document|report) cover\\b|(ออกแบบ|ทำ(?!ไม|เป็น|สรุป)|\\bdesign|\\bmake(?! sure))[^\\n]{0,8}(สไลด์|\\bslides?\\b|\\bdeck\\b|พรีเซนต์)|(ออกแบบ|ทำ(?!ไม)|\\bdesign|\\bmake)[^\\n]{0,20}\\bcompany[- ]profile\\b|(งาน|ดู)[^\\n]{0,6}แข็ง(?!แรง)",
+      "skills": [
+        "design-by-type"
+      ]
+    },
+    {
+      "pattern": "mockup|(?<!ภาพ)หน้าจอ|\\bui\\b|landing page|หน้าเว็บ|wireframe",
+      "skills": [
+        "ui-craft"
+      ]
+    },
+    {
+      "pattern": "(โทน|ชุด)สี|พาเลต|palette|คู่ฟอนต์|font pair|ฟอนต์ไทย[^\\n]{0,20}(เข้ากัน|คู่|อะไรดี)|design system|ทิศทางภาพ|แนว(หน้าตา|ดีไซน์)",
+      "skills": [
+        "design-system"
+      ]
+    },
+    {
+      "pattern": "prompt[^\\n]{0,20}(หลายขั้น|ให้\\s*(ai|chatgpt|gemini|claude)?\\s*ตรวจ)|workflow[^\\n]{0,20}(ในแชต|ใน chat)|(loop|graph|dynamic)\\s*(workflow|template)|ให้\\s*(ai|chatgpt)\\s*ตรวจ(งาน)?ตัวเอง|prompt[^\\n]{0,50}ตรวจ(งาน)?ตัวเอง|prompt[^\\n]{0,40}(แยก|แตก)[^\\n]{0,30}แล้วรวม|prompt[^\\n]{0,30}ปรับแผน",
+      "skills": [
+        "handoff"
+      ]
+    },
+    {
+      "pattern": "ช่องโหว่ทั้ง|ไล่หาช่องโหว่|ตรวจช่องโหว่|security audit|pen ?test|penetration test|audit[^\\n]{0,20}(ความปลอดภัย|security)",
+      "skills": [
+        "security-audit"
+      ]
+    },
+    {
+      "pattern": "เว็บ[^\\n]{0,20}(animation|แอนิเม|เคลื่อนไหว|dynamic|มีชีวิต|เลื่อนแล้ว)|\\bgsap\\b|scroll-?driven|เว็บ(แบบ)?บท|one-?page site|\\bdynamic (web)?site\\b",
+      "skills": [
+        "ui-craft",
+        "video-editing",
+        "design-gate"
+      ]
+    },
+    {
+      "pattern": "ภาษาไทย(ให้)?(ลื่น|เป็นธรรมชาติ|อ่านง่าย)|ขัดภาษา|ตรวจเข้ม|เกลาภาษา|แปล(เป็น)?ไทย|อ่านแล้ว(แข็ง|เหมือนแปล|ห้วน)",
+      "skills": [
+        "human-writing"
+      ]
+    },
+    {
+      "pattern": "diagram|ไดอะแกรม|แผนภาพ|แผนผัง|ผังงาน|flowchart|โฟลว์|\\ber\\b|sequence|architecture figure|swimlane|bpmn|\\bdfd\\b|data flow|mind ?map|story ?map|site ?map|journey map|wardley",
+      "skills": [
+        "diagrams",
+        "design-gate"
+      ]
+    },
+    {
+      "pattern": "(สรุป|บันทึก|รายงาน)[^\\n]{0,15}ประชุม|meeting (notes|minutes|summary)",
+      "skills": [
+        "meeting"
+      ]
+    },
+    {
+      "pattern": "(^|\\n)\\s*(ช่วย\\s*)?(?![^\\n]*(คืออะไร|ต่างกัน))(\\bcommit\\b|คอมมิต)|(^|\\n)(?![^\\n]*(ต่างกัน|ยังไง|อย่างไร|คืออะไร|difference|what is|\\?))[^\\n]*(\\bcommit\\b|คอมมิต)",
+      "skills": [
+        "workspace-rules"
+      ]
+    },
+    {
+      "pattern": "ส่งงานต่อ|รับงานต่อ|ส่งต่องาน|ใบสั่งงาน|\\bhand-?off\\b|สลับโมเดล",
+      "skills": [
+        "handoff"
+      ]
+    },
+    {
+      "pattern": "ข้อ(ที่)?\\s*รอยืนยัน|ยังไม่ได้ตัดสินใจ|เลือก(มา)?\\s*ให้\\s*(เลย|หน่อย)|ตัดสิน(ใจ)?\\s*ให้\\s*(เลย|หน่อย|ด้วย)|research\\s*\\+\\s*compare|pick (one )?for me|decide (it )?for me",
+      "skills": [
+        "decision-desk"
+      ]
+    },
+    {
+      "pattern": "หาข้อมูล|ค้นข้อมูล|\\bresearch\\b|เช็กให้หน่อย|ยังจริงไหม",
+      "skills": [
+        "research-with-sources"
+      ]
+    },
+    {
+      "pattern": "(สร้าง|เขียน|แก้|ปรับ|ทำ)[^\\n]{0,12}(skill|agent|playbook)\\b|\\b(new|write|create|fix|improve)[^\\n]{0,12}(skill|subagent|playbook)\\b|\\bevals?\\b|case\\.yaml|skill-doctor|plugin eval",
+      "skills": [
+        "skill-authoring"
+      ]
+    },
+    {
+      "pattern": "แปล(เป็น|ภาษา)?(ไทย|อังกฤษ)|แปลภาษา|แปลเอกสาร|แปลข้อความ|\\btranslat(e|ion|ed|ing)\\b|สองภาษา|\\bbilingual\\b|\\b(th|en)[- ](to|→)[- ](th|en)\\b",
+      "skills": [
+        "human-writing"
+      ]
+    },
+    {
+      "pattern": "ทวงเงิน|ทวงถาม|ปฏิเสธ(ยังไง|อย่างไร)|ข้อความ(สุภาพ|ขอโทษ)|polite message",
+      "skills": [
+        "human-writing"
+      ]
+    },
+    {
+      "pattern": "สคริปต์ ?พูด|บทพูด|พูดหน้ากล้อง|talking ?head|influencer|พิธีกร|voice ?over|เสียงบรรยาย",
+      "skills": [
+        "video-script"
+      ]
+    },
+    {
+      "pattern": "ตัดต่อ|ตัดคลิป|ต่อคลิป|รวมคลิป|ตัด(ช่วง|เสียง)เงียบ|\\bffmpeg\\b|loudness|\\bLUFS\\b|ความดังเสียง|เสียงดังไม่เท่ากัน|ส่งออกวิดีโอ|export (video|mp4)",
+      "skills": [
+        "video-editing"
+      ]
+    },
+    {
+      "pattern": "ซับไทย|ทำซับ|ใส่ซับ|ฝังซับ|ถอดเสียง|ถอดคำพูด|\\.srt\\b|\\bsubtitles?\\b|คำบรรยายใต้ภาพ",
+      "skills": [
+        "video-editing"
+      ]
+    },
+    {
+      "pattern": "สไลด์[^\\n]{0,30}(วิดีโอ|คลิป|mp4)|(วิดีโอ|คลิป)[^\\n]{0,30}สไลด์|slides? to video|สไลด์(ประกอบ|กับ)เสียง",
+      "skills": [
+        "video-editing"
+      ]
+    },
+    {
+      "pattern": "text[- ]?to[- ]?speech|(?<![\\w-])tts(?![\\w-])|เสียงบรรยาย ?(ด้วย ?)?ai|เสียงบรรยาย ?จาก ?สคริปต์|ไม่(อยาก|ต้อง)อัดเสียง|ให้ ?(ai|คอม|เครื่อง) ?อ่าน ?(สคริปต์|บท|ข้อความ)|แปลง ?(ข้อความ|สคริปต์) ?เป็นเสียง|เสียงพากย์|สร้างเสียง(พูด|บรรยาย|พากย์)|เสียงอ่าน|เลียนเสียง|โคลนเสียง|voice ?clon|f5-?tts|edge-?tts",
+      "skills": [
+        "video-editing"
+      ]
+    },
+    {
+      "pattern": "(สั่ง|นำเข้า|ร้าน|ซื้อ|เว็บ)[^\\n]{0,15}(\\b1688\\b|taobao)|นำเข้า(สินค้า)?จากจีน|landed ?cost|ต้นทุนนำเข้า|ชิปปิ้ง[^\\n]{0,20}(จีน|นำเข้า|อากร)|(จีน|นำเข้า|อากร)[^\\n]{0,20}ชิปปิ้ง",
+      "skills": [
+        "pricing-and-costs"
+      ]
+    },
+    {
+      "pattern": "ย้ายบ้าน|ย้ายทะเบียนบ้าน|แจ้งย้ายเข้า|ย้าย(เข้า)?(หอพัก|หอ|ห้องเช่า)|ย้ายเข้าบ้านใหม่|ย้ายออกจาก ?(ห้องเช่า|คอนโด|หอ|บ้าน)|คืนห้องเช่า|คืนหอ|ขอเงินประกัน ?(ห้อง|หอ)?คืน|เงินประกัน ?(ห้องเช่า|หอพัก|หอ)",
+      "skills": [
+        "home-upkeep"
+      ]
+    },
+    {
+      "pattern": "มรดก|พินัยกรรม|ทายาท|มรณบัตร|(พ่อ|แม่|สามี|ภรรยา|ปู่|ย่า|ยาย|ญาติ)[^\n]{0,15}(เสียชีวิต|เสีย(แล้ว|เมื่อ|ไป)|ตาย|ล่วงลับ)|\\b(inheritance|probate|executor of (an )?estate)\\b",
+      "skills": [
+        "family-legal"
+      ]
+    },
+    {
+      "pattern": "น้ำท่วม|น้ำป่า|น้ำหลาก|น้ำเอ่อ|ท่วมบ้าน|อุทกภัย|\\bflood(ing|ed|s)?\\b",
+      "skills": [
+        "home-upkeep"
+      ]
+    },
+    {
+      "pattern": "ตั้งครรภ์|ฝากครรภ์|ท้อง(แรก|อ่อน|ได้ ?[0-9]+|[0-9]+ ?(สัปดาห์|เดือน))|คลอด(ลูก|บุตร)|ลาคลอด|(เด็ก|ทารก|ลูก)แรกเกิด|แจ้งเกิด|สูติบัตร|วัคซีน(เด็ก|ลูก)|เงินสงเคราะห์บุตร|กำลังจะมีลูก|\\b(pregnan(t|cy)|newborn|antenatal|prenatal)\\b",
+      "skills": [
+        "family-care"
+      ]
+    },
+    {
+      "pattern": "(รูปสินค้า|รูปปก|ภาพสินค้า)[^\\n]{0,40}(shopee|lazada|tiktok shop|ช้อปปี้|ลาซาด้า)|(shopee|lazada|tiktok shop|ช้อปปี้|ลาซาด้า)[^\\n]{0,40}(รูป|ภาพ)[^\\n]{0,20}(สินค้า|ปก|ตีกลับ|ไม่ผ่าน|ถูกปฏิเสธ|ขนาด)|\\b(product|listing) (photo|image)s?\\b[^\\n]{0,40}\\b(shopee|lazada|tiktok shop)\\b|\\b(shopee|lazada|tiktok shop)\\b[^\\n]{0,40}\\b(product|listing) (photo|image)s?\\b",
+      "skills": [
+        "marketplace-product-images"
+      ]
+    },
+    {
+      "pattern": "(ส่ง|เตรียม)[^\\n]{0,15}ไฟล์[^\\n]{0,15}(โรงพิมพ์|ร้านป้าย|ร้านพิมพ์)|(โรงพิมพ์|ร้านป้าย|ร้านพิมพ์)[^\\n]{0,40}(ไฟล์|ตีกลับ|cmyk|ตัดตก|bleed)|\\b(pdf/x|print[- ]ready|print shop|trim marks)\\b|(cmyk|bleed|ตัดตก)[^\\n]{0,30}(พิมพ์|ไฟล์|print|ใบปลิว|โปสเตอร์|นามบัตร|ไวนิล)|(พิมพ์|ไฟล์|print|ใบปลิว|โปสเตอร์|นามบัตร|ไวนิล)[^\\n]{0,30}(cmyk|bleed|ตัดตก)|ไวนิล[^\\n]{0,30}(ไฟล์|dpi|ppi|ความละเอียด|ขนาด)",
+      "skills": [
+        "print-ready-files"
+      ]
+    },
+    {
+      "pattern": "แบนเนอร์|แบนเนอ|ภาพปกเพจ|ปกเพจ|ปก(งาน)? ?(สัมมนา|webinar|เว็บบินาร์|อีเวนต์|event)|(ทำ|ออกแบบ|อยากได้|ขอ)ภาพปก(?!\\s*(คลิป|วิดีโอ|ยูทูบ|youtube))[^\\n]{0,15}(facebook|linkedin|เฟซบุ๊ก|เฟสบุ๊ก|\\bfb\\b)|\\bbanners?\\b|\\b(hero|cover) (image|banner)\\b|\\b(linkedin|facebook|fb) (cover|header)\\b|\\bdisplay ads?\\b",
+      "skills": [
+        "design-by-type"
+      ]
+    },
+    {
+      "pattern": "ปก(คลิป|วิดีโอ|ยูทูบ| ?youtube)|ภาพปกคลิป|\\b(youtube|yt)\\b[^\\n]{0,30}\\bthumbnails?\\b|\\bthumbnails?\\b[^\\n]{0,30}\\b(youtube|ctr|a/?b test)\\b|\\btest (&|and) compare\\b",
+      "skills": [
+        "design-by-type"
+      ]
+    },
+    {
+      "pattern": "\\bcompany[- ]profile\\b|\\bcorporate (profile|deck)\\b|\\bcapabilit(y|ies) deck\\b|โปรไฟล์(บริษัท|องค์กร|หน่วยงาน)|โปรไฟล์ของบริษัท",
+      "skills": [
+        "brand-kit",
+        "design-gate"
+      ]
+    },
+    {
+      "pattern": "ฝากประจำ|เงินฝากประจำ|ปลอดภาษี[^\\n]{0,10}ฝาก|พันธบัตรออมทรัพย์|ออมพลัส|หุ้นกู้|ตั๋วแลกเงิน|กองทุนตลาดเงิน|สคฝ|คุ้มครองเงินฝาก|\\bfixed deposit|savings bond|corporate bond|money market fund|deposit protection",
+      "skills": [
+        "fund-and-bond-picker"
+      ]
+    },
+    {
+      "pattern": "เครดิตบูโร|บูโร|\\bncb\\b|แบล็กลิสต์|แบล็คลิสต์|(credit|loan|bank)[^\\n]{0,20}blacklist|blacklist[^\\n]{0,20}(credit|loan|bank)|credit bureau|credit report|ประวัติเครดิต|ถูกปฏิเสธสินเชื่อ|สินเชื่อ[^\\n]{0,10}(ไม่ผ่าน|โดนปฏิเสธ)|loan[^\\n]{0,20}(refused|rejected|denied)",
+      "skills": [
+        "budget-and-debt"
+      ]
+    },
+    {
+      "pattern": "รีไฟแนนซ์|รีเทนชั่น|รีไฟแนนส์|ย้ายสินเชื่อบ้าน|ขอลดดอกเบี้ย[^\\n]{0,15}(บ้าน|ธนาคาร)|\\bmrr\\b|โปร(โมชั่น)?[^\\n]{0,10}(ดอกเบี้ย|บ้าน)[^\\n]{0,10}(หมด|ครบ)|ดอกเบี้ย[^\\n]{0,10}(บ้าน|ผ่อน)[^\\n]{0,15}(ขึ้น|ลอยตัว|เด้ง)|\\brefinanc|\\bhome loan[^\\n]{0,30}(rate|promo|fixed)|mortgage[^\\n]{0,30}(rate|promo|fixed)",
+      "skills": [
+        "budget-and-debt"
+      ]
+    },
+    {
+      "pattern": "\\bdca\\b[^\\n]{0,30}(กองทุน|หุ้น|พอร์ต|fund|stock|portfolio)|(กองทุน|หุ้น|พอร์ต|fund|stock|portfolio)[^\\n]{0,30}\\bdca\\b|dollar[- ]cost|ปรับสัดส่วนพอร์ต|ปรับพอร์ต|พอร์ต[^\\n]{0,15}(เพี้ยน|เบี้ยว|หลุดเป้า|ผิดสัดส่วน)|\\brebalanc|ลงทุน(ทุก)?เดือน|ซื้อกองทุน[^\\n]{0,10}ทุกเดือน|ตั้งซื้ออัตโนมัติ|สับเปลี่ยนกองทุน|target (mix|allocation)",
+      "skills": [
+        "portfolio"
+      ]
+    },
+    {
+      "pattern": "(?<!เครื่อง|ขอบ)กระดาษตัด|(ภาพ|ศิลปะ|งาน|แนว|สไตล์)[^\\n]{0,6}ตัดกระดาษ|\\bpaper[- ]?cut(?!ter)|\\bpaper ?craft|\\blayered (paper|illustration|art|svg|landscape)|ซ้อนชั้น[^\\n]{0,20}(ภาพ|กระดาษ)|(ภาพ|ลาย|พื้นหลัง)[^\\n]{0,40}(รูปทรง)?เรขาคณิต|รูปทรงเรขาคณิต[^\\n]{0,60}(ภาพ|ลาย|พื้นหลัง|svg)|เรขาคณิต[^\\n]{0,60}(ภาพประกอบ|พื้นหลัง|svg)|\\bgeometric (illustration|art|pattern|background|poster|svg)|\\bbauhaus\\b",
+      "skills": [
+        "paper-cut-geometric"
+      ]
+    },
+    {
+      "pattern": "ไอคอน|ไอค่อน|favicon|ฟาวิคอน|app ?icon|\\bicons?\\b[^\\n]{0,30}(แอป|app|ชุด|set|ไม่สวย|design|ออกแบบ|plugin)|(แอป|app|ออกแบบ|design|plugin)[^\\n]{0,30}\\bicons?\\b|\\b(lucide|tabler|phosphor|material symbols|heroicons)\\b",
+      "skills": [
+        "icon-design"
+      ]
+    },
+    {
+      "pattern": "แรงบันดาลใจ|ตัวอย่าง(งาน)?(ดีไซน์|ออกแบบ)|หาต้นแบบ|ref(erence)?s? (design|ดีไซน์)|moodboard|มู้ดบอร์ด|พาเลตสี|colou?r palette|โทนสี|ธีมสี|ชุดสี|(?<!ค่า)(ออกแบบ|ดีไซน์|design)[^\\n]{0,25}(เว็บ|หน้าเว็บ|website|landing|หน้าแอป|app ui|mockup|ม็อกอัป|สไลด์|slide|เด็ค|deck|ปกเอกสาร|เลย์เอาต์|โปสเตอร์|poster|โลโก้|logo|แบรนด์|brand|โพสต์|ปก)|(ทำ|สร้าง)(สไลด์|เด็ค|โปสเตอร์|โลโก้|ปก|หน้าเว็บ|landing ?page|mockup|ม็อกอัป)",
+      "skills": [
+        "design-gate"
+      ]
+    },
+    {
+      "pattern": "(opus|sonnet|haiku|fable)[^\\n]{0,40}(แพง|คุ้ม|เหมาะ|ดีกว่า|ถูกกว่า|worth|cheaper)|(แพง|คุ้ม|เหมาะ)[^\\n]{0,20}(opus|sonnet|haiku|fable)|model\\s*(ไหน|อะไร)[^\\n]{0,25}(เหมาะ|คุ้ม|ดีกว่า)|(เหมาะ|คุ้ม)[^\\n]{0,15}model|(เทียบ|เปรียบเทียบ|compare)[^\\n]{0,25}(token|model|โมเดล)[^\\n]{0,15}(ราย|per|by|แต่ละ)|(token|โมเดล)\\s*ราย\\s*(model|โมเดล|ขั้น)|token\\s*(ราย|per|by)\\s*model|which model[^\\n]{0,30}(step|task|stage|best|fit)|model (scorecard|report)|(สรุป|รวม)ผล[^\\n]{0,20}log[^\\n]{0,30}(plugin|ปลั๊กอิน)|log[^\\n]{0,25}(ไปแก้|ไปปรับ|ไปอัปเดต)[^\\n]{0,10}plugin|roll ?up[^\\n]{0,20}(project|โปรเจกต์)",
+      "skills": [
+        "superuser"
+      ]
+    },
+    {
+      "pattern": "^(?=[\\s\\S]*(\\d|บาท|ราคา|คะแนน|เกณฑ์|น้ำหนัก|งบ|%))(?=[\\s\\S]*(\\d+\\s*(ตัว|กอง|เจ้า|ที่|รายการ|ข้อ|งาน|แบบ|ทาง|options?|items?)|\\d[^\\n]{0,20}(กับ|vs)[^\\n]{0,10}\\d|เทียบ|ระหว่าง|ตัวเลือก|เลือก))[\\s\\S]*(ไหน|อะไร)\\s*(ดีกว่า|ดีสุด|ดี|คุ้ม|ก่อน)|ให้คะแนน[^\\n]{0,30}(ตัวเลือก|แต่ละ|ทุก)|(เทียบ|เปรียบเทียบ)[^\\n]{0,40}ให้คะแนน|ตัดสิน(ใจ)?\\s*ด้วย\\s*(ตัวเลข|logic|สูตร)|ไม่\\s*(ตัดสิน|ใช้)\\s*ด้วยความรู้สึก|(จัด|เรียง)\\s*ลำดับ\\s*(ความสำคัญ|งาน|บั๊ก)|ในงบ[^\\n]{0,15}(เลือก|ได้อะไร)|ตรวจ\\s*อีก\\s*รอบ\\s*(ไหม|คุ้ม)|decision matrix|weighted (score|sum)|minimax|knapsack|which (one|option) is (best|better)|rank (the )?options|prioriti[sz]e (these|the)",
+      "skills": [
+        "decision-desk"
+      ]
+    },
+    {
+      "pattern": "adversarial[- ]?(review|panel)|(review|รีวิว|ตรวจ)[^\\n]{0,20}adversarial|stress[- ]?test[^\\n]{0,20}(แผน|รายงาน|งาน|ไอเดีย|ข้อเสนอ|เอกสาร|ร่าง|plan|proposal|idea|report|draft|pitch)|(แผน|รายงาน|ไอเดีย|ข้อเสนอ|plan|proposal|idea|report|draft)[^\\n]{0,20}stress[- ]?test|blind ?spots?|จุดบอด|หาช่องโหว่ของ(แผน|รายงาน|งาน)|ค้านให้หน่อย|โจมตีงาน",
+      "skills": [
+        "handoff"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(โค้ด|\\bcode\\b|\\btests?\\b|\\bmock(?!up)|ฟังก์ชัน|\\bfunctions?\\b))[\\s\\S]*?(bake-?off|ทำ[^\\n]{0,20}(หลาย|\\d+ ?)(แบบ|เวอร์ชัน|ทาง)[^\\n]{0,10}(เลือก|เทียบ)|หลายแบบ(แล้ว|ให้)?เลือก)",
+      "skills": [
+        "handoff"
+      ]
+    },
+    {
+      "pattern": "^\\s*(swarm|fan[- ]?out)\\s*$|\\bswarm\\b[^\\n]{0,20}(agent|เอเจนต์|ลูกทีม)|(agent|เอเจนต์|ลูกทีม)[^\\n]{0,20}\\bswarm\\b|fan[- ]?out[^\\n]{0,20}(งาน|agent|เอเจนต์|ลูกทีม)|(งาน|agent|เอเจนต์|ลูกทีม)[^\\n]{0,20}fan[- ]?out|แบ่งงาน(ให้)?(หลาย|ลูกทีม)|แตกงาน(ให้)?หลาย",
+      "skills": [
+        "handoff"
+      ]
+    },
+    {
+      "pattern": "มีของ(ที่)?(ใคร)?ทำไว้แล้ว|มีคนทำไว้แล้ว|ซื้อ(หรือ|กับ)ทำเอง|ทำเอง(หรือ|กับ)ซื้อ|build (or|vs\\.?) buy|ใช้ไลบรารีไหน|prior art",
+      "skills": [
+        "research-with-sources"
+      ]
+    },
+    {
+      "pattern": "^\\s*reflect\\s*$|\\breflect\\b[^\\n]{0,30}((?<!ใช้)งาน|session|เซสชัน|บทเรียน|this (task|work|session|project))|รวมบทเรียน|ถอดบทเรียน|lessons? learned",
+      "skills": [
+        "learn-loop"
+      ]
+    },
+    {
+      "pattern": "บอก(ไป)?กี่(ครั้ง|รอบ)แล้ว|ผิด(ซ้ำ|อีกแล้ว)|พลาดเรื่องเดิม",
+      "skills": [
+        "learn-loop"
+      ]
+    },
+    {
+      "pattern": "learn my style|จำสไตล์|ทำแบบที่(ฉัน|ผม|เรา)ชอบ|สไตล์ของ(ฉัน|ผม)",
+      "skills": [
+        "learn-loop"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(โค้ด|\\bcode\\b|\\benum\\b|ตัวแปร|\\bvariables?\\b))[\\s\\S]*?(ตัวย่อ|อภิธานศัพท์|\\bglossary\\b|abbreviations?)",
+      "skills": [
+        "human-writing"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\.(ts|tsx|js|mjs|py|cs|go|java|rb|php|css|html?)\\b|ตัวแปร|\\bvariables?\\b|\\bfunctions?\\b|ฟังก์ชัน|\\bclass(es)?\\b|คลาส|โค้ด|\\bcode\\b|\\bendpoints?\\b|\\bapi\\b|\\broutes?\\b|\\bschema\\b|\\bsrc\\b|migration|dashboard|\\benum\\b|\\btests?\\b|\\bmock(?!up)))[\\s\\S]*?(ตั้งชื่อไฟล์|ชื่อไฟล์(เอกสาร|ใหม่)|เปลี่ยนชื่อไฟล์|(file ?naming|naming convention)[^\\n]{0,30}(เอกสาร|รายงาน|documents?|reports?)|(เอกสาร|รายงาน|documents?|reports?)[^\\n]{0,30}(file ?naming|naming convention))",
+      "skills": [
+        "workspace-rules"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\.(ts|tsx|js|mjs|py|cs|go|java|rb|php|css|html?)\\b|ตัวแปร|\\bvariables?\\b|\\bfunctions?\\b|ฟังก์ชัน|\\bclass(es)?\\b|คลาส|โค้ด|\\bcode\\b|\\bendpoints?\\b|\\bapi\\b|\\broutes?\\b|\\bschema\\b|\\bsrc\\b|migration|dashboard|\\benum\\b|\\bmock(?!up)))[\\s\\S]*?(รายงานสถานะ|สรุปสถานะ|status report|(สถานะ|ความคืบหน้า)(งาน)?[^\\n]{0,10}ถึงไหน)",
+      "skills": [
+        "superuser"
+      ]
+    },
+    {
+      "pattern": "(งาน|อะไร)(ที่)?(ยัง)?ค้าง|ค้าง(อะไร|อยู่ไหม|อีกไหม)|\\bwhat('s| is) (still )?(pending|left)\\b|\\bpending (work|tasks?)\\b",
+      "skills": [
+        "superuser"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?(โฆษณาเกินจริง|(แคปชัน|แคปชั่น|โพสต์|โฆษณา|คำโฆษณา|ข้อความขาย|caption).{0,80}(ได้(ไหม|มั้ย|หรือเปล่า|ป่าว)|โดน\\s*(แบน|ปรับ|อย|จับ)|ผิด(กฎ|กฎหมาย|ไหม|มั้ย)|เกินจริง)|(ใส่|ใช้|เขียน)(คำว่า)?.{0,50}(ใน)?(โพสต์|โฆษณา|แคปชัน|แคปชั่น).{0,40}(ได้(ไหม|มั้ย|หรือเปล่า|ป่าว)|โดน\\s*(แบน|ปรับ|อย|จับ)|ผิด(กฎ|กฎหมาย|ไหม|มั้ย)|เกินจริง)|ตรวจ.{0,15}(ข้อความ|คำ)โฆษณา|\\bad claims?\\b.{0,30}(ห้าม|ใช้ได้|allowed|banned)|\\b(ad|ads|advert|caption|copy)\\b.{0,80}\\b(allowed|legal|banned|ok to (say|claim|write))\\b|is it ok to (say|claim|write)\\b.{0,60}\\b(ad|post|product|caption))",
+      "skills": [
+        "copy-claims-check"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((สติ[๊]?กเกอร์|อีโมจิ)\\s*(ไลน์|line)|creators?\\s*market|\\bline\\s+(stickers?|emoji)\\b)",
+      "skills": [
+        "line-design"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((บอร์ด|board)\\s*(แปะ)?งาน|ลิสต์(สิ่งที่ต้องทำ|งาน)|สิ่งที่ต้องทำ.{0,25}(สัปดาห์|วันนี้|ตาราง|ลิสต์|จัด)|ต้องทำ.{0,6}กำลังทำ|จดไม่ทัน|งานค้าง|รายการงาน|รออะไรจากใคร|to-?do|(my|ของฉัน)\\s*tasks\\.md|tasks\\.md\\s*ของ(ฉัน|ผม)|things on my plate|what am i waiting on)",
+      "skills": [
+        "weekly-review"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?(บัตรคำ|แฟลชการ์ด|flash\\s*cards?|การ์ดท่องจำ|ท่องศัพท์|(ถาม|ทวน|ทบทวน)คำถาม|ช่วยถาม.{0,15}(ทวน|ทบทวน|สอบ)|(ติว|ซ้อม)สอบ|ซ้อมถามตอบ|(พรุ่งนี้|ใกล้|จะ)สอบ|ข้อสอบ.{0,10}ซ้อม|quiz me|practice (test|questions))",
+      "skills": [
+        "learning-path"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((ได้|เริ่ม|เข้า)งานใหม่|งานใหม่.{0,20}(เริ่ม|วันแรก|ช่วงแรก)|เริ่มงาน(วัน|ที่|ใหม่)|ผ่านโปร|(ช่วง|ระยะ)?ทดลองงาน.{0,25}(วัน|หัวหน้า|ผ่าน|เตรียม|ควร|ทำไง|ยังไง)|\\b(new job|first (90 days|3 months|three months|day at))\\b|\\bstart(ing)? (a|my) new (job|role))",
+      "skills": [
+        "job-search"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?(เลิกจ้าง|(ถูก|โดน)(ให้ออก|เชิญออก|บีบให้ออก)|ลาออก|เงินเดือน(งวด)?สุดท้าย|ค่าชดเชย|\\b(laid off|layoff|fired|let go|quitting|resign(ation)?|severance)\\b)",
+      "skills": [
+        "job-search"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape|\\b(oauth|scraper|crawler|parser|parse)\\b|--resume|\\bresume\\s+(a\\s+|the\\s+|my\\s+)?(session|download|upload|script|job|process|task|training|playback|from|after|where)\\b|resume\\s*(การ)?(ดาวน์โหลด|โหลด|อัปโหลด|session|เซสชัน)|\\b(train|training)\\b.{0,20}\\bcv\\b|\\bcv\\s+(model|models|pipeline|library|task)\\b|computer vision|opencv))[\\s\\S]*?(\\b(curriculum vitae|cover letter)\\b|résumé|เรซูเม่|เรซูเม|ประวัติย่อ|จดหมายสมัครงาน|(ลิง(ก์?|ค์)อิน|\\blinkedin\\b)(?=[\\s\\S]{0,40}(โปรไฟล์|\\bprofile|\\bheadline|\\babout\\b|\\bsummary|หางาน|สมัครงาน|recruiter|\\bconnections?\\b|ประวัติ|ประสบการณ์|ของ(ผม|ฉัน|หนู|ดิฉัน)))|(โปรไฟล์|\\bprofile|\\bheadline|\\bsummary|หางาน|สมัครงาน|recruiter|ประวัติ)[\\s\\S]{0,40}(ลิง(ก์?|ค์)อิน|\\blinkedin\\b)|\\bmy\\s+linkedin\\b|\\bmy\\s+(resume|cv)\\b|(แก้|เขียน|ทำ|ปรับ|ตรวจ|รีวิว|อัปเดต)\\s*(resume|cv)\\b|\\b(resume|cv)\\s*(ให้|ของ(ผม|ฉัน|เรา|หนู|ดิฉัน))|\\b(resume|cv)\\b[\\s\\S]{0,60}(สมัครงาน|หางาน|งานใหม่|ตำแหน่ง|บริษัท|ฝ่ายบุคคล|\\bhr\\b|\\bjd\\b|recruiter|สัมภาษณ์|\\binterview|\\bjob (application|search|hunt|offer|posting|description)|\\bapply(ing)?\\b|hiring|template|เทมเพลต|portfolio|ประสบการณ์|work experience)|(สมัครงาน|หางาน|งานใหม่|ตำแหน่ง|บริษัท|ฝ่ายบุคคล|\\bhr\\b|\\bjd\\b|recruiter|สัมภาษณ์|\\binterview|\\bjob (application|search|hunt|offer|posting|description)|\\bapply(ing)?\\b|hiring|template|เทมเพลต|portfolio|ประสบการณ์|work experience)[\\s\\S]{0,60}\\b(resume|cv)\\b)",
+      "skills": [
+        "job-search"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?(ทนาย|ความช่วยเหลือทางกฎหมาย|หมายศาล|ศูนย์ดำรงธรรม|(จะ|อยาก)ฟ้อง|(ถูก|โดน)ฟ้อง|\\b(lawyer|legal aid|sue|sued|summons)\\b)",
+      "skills": [
+        "family-legal"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((หุ้น|\\bstock\\b|\\bshares?\\b).{0,50}(พี/อี|\\bp/?e\\b|\\bp/bv\\b|\\broe\\b|\\bd/e\\b|งบ|ปันผล|หนี้|แพง|ถูก|fundamental|dividend yield|cheap|expensive)|งบดุล|งบกำไรขาดทุน|งบการเงิน|อ่านงบ|คัดหุ้น|(พี/อี|\\bp/e\\b|\\broe\\b|dividend yield).{0,30}(สูง|ต่ำ|ดี|แพง|ถูก|เท่าไ|cheap|expensive)|\\b(cheap|expensive|undervalued|overvalued)\\b.{0,40}(\\bp/e\\b|\\broe\\b|dividend))",
+      "skills": [
+        "stock-fundamentals"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((ร้าน|\\bmy shop\\b|\\bshop'?s\\b).{0,40}(สรุป|ภาพรวม|ออเดอร์|ยอดขาย|ต้องแพ็[คก]|ของใกล้หมด|วันนี้.{0,10}(ต้อง|ควร)|rundown|summary|orders|low stock|today)|(ออเดอร์ค้าง|ต้องแพ็[คก]|สรุปยอดขาย).{0,30}(ร้าน|วันนี้|ก่อน|ทุกร้าน|ให้หน่อย)|\\b(morning rundown|orders to ship)\\b|วันนี้.{0,15}(ต้อง|ควร)(ทำ|จัดการ).{0,20}ร้าน|\\b(today|first)\\b.{0,25}\\bmy shop\\b)",
+      "skills": [
+        "shop-operations"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?(ลูกค้า(ที่)?(เก่า|ประจำ)?.{0,20}(หายไป(?!ไหน)|หายเงียบ|เงียบ(หาย|ไป)|ไม่(กลับ(มา)?|ซื้อ(นาน|มา|แล้ว)|สั่ง(นาน|มา|แล้ว)))|ดึงลูกค้า.{0,10}กลับ|\\bwin-?back\\b|\\blapsed (customers|regulars|buyers)\\b|bring back.{0,20}customers|customers who (haven'?t|stopped) (ordered|ordering|bought|buying))",
+      "skills": [
+        "sales-copy"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*\\b(ea|expert advisor)\\b)^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?(copy[- ]?trad|ก็อป(ปี้)?เทรด|ตามสัญญาณ|สัญญาณที่ตาม|เลิกตาม.{0,10}สัญญาณ|\\bsignal provider\\b|\\bdeposit load\\b|mql5 signals?|(mt4|mt5).{0,30}(signal|สัญญาณ))",
+      "skills": [
+        "trade-journal"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((เรียน|หัด|ฝึก)(การ)?เทรด|เทคนิค(การ)?เทรด|หลักสูตร.{0,10}เทรด|พร้อม.{0,15}(ด่านถัดไป|ใช้เงินจริง)|\\b(learn|learning|study)\\s+(how\\s+)?(to\\s+)?trad(e|ing)\\b|\\btrading (course|lessons?)\\b)",
+      "skills": [
+        "trade-journal"
+      ]
+    },
+    {
+      "pattern": "จ่ายเงินเดือน|เงินเดือน[^\\n]{0,30}(ลูกน้อง|พนักงาน|ลูกจ้าง|หักอะไร)|ประกันสังคม|สัญญาจ้าง(งาน|พนักงาน|ลูกจ้าง)|(เลิกจ้าง|ไล่ออก|ลาออก)[^\\n]{0,30}ค่าชดเชย|ค่าชดเชย[^\\n]{0,30}(เลิกจ้าง|ลูกจ้าง|พนักงาน)|\\bpayroll\\b",
+      "skills": [
+        "thai-employment"
+      ]
+    },
+    {
+      "pattern": "(ปันผล|กำไรหุ้น|กำไรจากหุ้น|ขายหุ้น|ขายกองทุน)[^\\n]{0,40}(ภาษี|ยื่น)|(ภาษี|ยื่น)[^\\n]{0,40}(ปันผล|ขายหุ้น|กำไรหุ้น)|ยื่นภาษี|ลดหย่อน[^\\n]{0,30}(ภาษี|เงินได้|ภ\\.?ง\\.?ด|\\brmf\\b|\\bssf\\b|thaiesg|ประกัน)|(ภาษี|เงินได้)[^\\n]{0,30}ลดหย่อน|ภ\\.?ง\\.?ด\\.? ?9[01]|ภาษีเงินได้บุคคล|\\btax (return|deduction)",
+      "skills": [
+        "income-tax-th"
+      ]
+    },
+    {
+      "pattern": "(เลือก|เปรียบเทียบ|เทียบ|ซื้อ|ลงทุน|ค่าธรรมเนียม|ค่าบริหาร)[^\\n]{0,20}(กองทุน|\\betf\\b|หุ้นกู้|พันธบัตร)|(กองทุน|\\betf\\b|หุ้นกู้)[^\\n]{0,30}(ค่าธรรมเนียม|ตัวไหนดี|กองไหนดี|ดีไหม|น่าซื้อ)|\\brmf\\b|\\bssf\\b|thaiesg|expense ratio|\\bmutual funds?\\b",
+      "skills": [
+        "fund-and-bond-picker"
+      ]
+    },
+    {
+      "pattern": "(ตั้งราคา|ราคาขาย)[^\\n]{0,40}(shopee|lazada|tiktok|ช้อปปี้|ลาซาด้า|ร้านออนไลน์|ค่าธรรมเนียม|ค่าส่ง|ต้นทุน|กำไร|ขาดทุน)|ต้นทุน[^\\n]{0,30}(ตัวละ|ชิ้นละ)|(shopee|lazada|tiktok shop|ช้อปปี้|ลาซาด้า)[^\\n]{0,40}(ต้นทุน|ค่าธรรมเนียม|กำไร|ขาดทุน|เงินเข้า)|ค่าธรรมเนียม[^\\n]{0,20}(shopee|lazada|ช้อปปี้|ลาซาด้า)",
+      "skills": [
+        "pricing-and-costs"
+      ]
+    },
+    {
+      "pattern": "rich ?menu|ริชเมนู|เมนู(ไลน์|line)|(ไลน์|line) ?(oa)?[^\\n]{0,20}เมนู",
+      "skills": [
+        "line-design"
+      ]
+    },
+    {
+      "pattern": "idempoten|\\b(kafka|rabbitmq|message queue|job queue|dead[- ]letter|outbox|pub/?sub)\\b|คิว(งาน|ข้อความ)|ข้อความซ้ำ|รับซ้ำ",
+      "skills": [
+        "async-messaging"
+      ]
+    },
+    {
+      "pattern": "ประกัน(สุขภาพ|ชีวิต|อุบัติเหตุ|โรคร้ายแรง|สะสมทรัพย์|บำนาญ)|คุ้มครองพอ|ทุนประกัน|(วางแผน|เก็บเงิน|เงิน|ออม|กองทุน|ประกัน)[^\\n]{0,20}เกษียณ|เกษียณ[^\\n]{0,20}(เงิน|ออม|กองทุน|ประกัน|พอไหม|ใช้กี่)|\\bannuity\\b|(health|life) insurance|\\bretirement (plan|planning|savings?|funds?)\\b",
+      "skills": [
+        "retirement-and-insurance"
+      ]
+    },
+    {
+      "pattern": "หายขาด|เห็นผล\\s*100|การันตีผล|ได้ผล\\s*100|(ผอม|ขาว|หาย|ปลอดภัย)\\s*100\\s*%|100\\s*%\\s*(ปลอดภัย|หายขาด|ได้ผล)|ที่หนึ่งในไทย|อันดับ\\s*1\\s*ของไทย|\\bguaranteed (results?|cure)\\b|เลขที่?\\s*อย\\.",
+      "skills": [
+        "copy-claims-check"
+      ]
+    },
+    {
+      "pattern": "จุดตัดขาดทุน|ตัดขาดทุน|stop[- ]?loss|ขนาดไม้|ไซส์ไม้|lot ?size|position siz|เสี่ยงกี่ ?%|risk per trade",
+      "skills": [
+        "position-sizing"
+      ]
+    },
+    {
+      "pattern": "unit\\s*tests?|เขียน\\s*เทส(ต์)?|ฟังก์ชันนี้[^\\n]{0,60}ให้\\s*(ทดสอบ|เทส(ต์)?)|(ทดสอบ|เทส(ต์)?)\\s*ฟังก์ชัน|test\\s+this\\s+function",
+      "skills": [
+        "test-automation"
+      ]
+    },
+    {
+      "pattern": "content calendar|ปฏิทิน(คอนเทนต์|โพสต์)|แผน(คอนเทนต์|โพสต์)[^\\n]{0,20}(รายเดือน|รายสัปดาห์|ทั้งเดือน|ทั้งสัปดาห์|เดือน|สัปดาห์)|(ลง|โพสต์)\\s*(ig|instagram|tiktok|เพจ|facebook|fb)[^\\n]{0,30}(สม่ำเสมอ|ทุกวัน|ทุกสัปดาห์)|สัปดาห์ละกี่โพสต์|ควรโพสต์(เรื่อง)?อะไร",
+      "skills": [
+        "campaign-set"
+      ]
+    },
+    {
+      "pattern": "(โลโก้|ข้อความ|ตัวหนังสือ|ตัวอักษร|logo|text)[^\\n]{0,15}(เคลื่อนไหว|ขยับ|เข้าจอ|วิ่งเข้า)|motion graphics?|โมชั่นกราฟิก|แอนิเมชัน[^\\n]{0,30}(แข็ง|กระตุก|ไม่ลื่น|โผล่พร้อมกัน)",
+      "skills": [
+        "video-editing"
+      ]
+    },
+    {
+      "pattern": "(\\d+|หลาย)\\s*(รูป|ภาพ|เมนู|ชิ้น)[^\\n]{0,60}(เหมือน|เข้ากัน|โทนเดียว|สไตล์เดียว|ชุดเดียว)|เหมือน(ช่างภาพ|คน)คนเดียว|ภาพ(ชุด|ซีรีส์)[^\\n]{0,20}(เข้ากัน|โทนเดียว|สไตล์เดียว)",
+      "skills": [
+        "brand-kit"
+      ]
+    },
+    {
+      "pattern": "เสียงนำรายการ|sonic logo|\\bjingle\\b|จิงเกิล|ซาวด์โลโก้|เสียงประจำ(แบรนด์|รายการ|ช่อง)|เพลง(ฮิต|ดัง|ของคนอื่น)[^\\n]{0,40}(เปิด|นำ|ประกอบ)[^\\n]{0,20}(รายการ|คลิป|พอดแคสต์|ตอน)",
+      "skills": [
+        "design-principles"
+      ]
+    },
+    {
+      "pattern": "ขายตรง|เคาะประตู|^(?![\\s\\S]*ลูกค้า)[\\s\\S]*?(เปลี่ยนใจ[^\\n]{0,20}(คืน|ยกเลิก)|(ผม|ฉัน|หนู)(อยาก|จะ|ขอ)[^\\n]{0,15}(คืนเงิน|เงินคืน|คืนสินค้า)|ร้าน[^\\n]{0,15}ไม่(ยอม)?คืนเงิน)|ร้องเรียน[^\\n]{0,20}(สคบ|ร้านค้า|ผู้ขาย)|สคบ\\.|\\bchargeback\\b",
+      "skills": [
+        "buyer-help"
+      ]
+    },
+    {
+      "pattern": "\\bline ?oa\\b|line official|ไลน์ ?(โอเอ|oa)|(แชตบอท|แชทบอท|chatbot|บอท)[^\\n]{0,30}(line|ไลน์)|(line|ไลน์)[^\\n]{0,30}(แชตบอท|แชทบอท|chatbot|บอท|ตอบ(ลูกค้า|อัตโนมัติ))|messaging api|บรอดแคสต์|broadcast[^\\n]{0,20}(line|ไลน์)",
+      "skills": [
+        "line-oa"
+      ]
+    },
+    {
+      "pattern": "(ร้าน|shopee|lazada|tiktok shop|ช้อปปี้|ลาซาด้า|สต็อก|ตั้งราคา|ขายของ|ขายออนไลน์)[\\s\\S]{0,200}(ดีพอ(ไหม|มั้ย|หรือยัง)|ถูกวิธี(ไหม|มั้ย|หรือเปล่า)|คนที่ทำ(ได้)?ดี|เขาทำกันยังไง|ทำถูก(ไหม|มั้ย))",
+      "skills": [
+        "shop-principles"
+      ]
+    },
+    {
+      "pattern": "(เทรด|หุ้น|ลงทุน|กองทุน|คริปโต|crypto|ออมเงิน|เก็บเงิน|หนี้|พอร์ต)[\\s\\S]{0,200}(ดีพอ(ไหม|มั้ย|หรือยัง)|ถูกวิธี(ไหม|มั้ย|หรือเปล่า)|คนที่ทำ(ได้)?ดี|เขาทำกันยังไง|ทำถูก(ไหม|มั้ย))",
+      "skills": [
+        "money-principles"
+      ]
+    },
+    {
+      "pattern": "recovery codes?|รหัสกู้คืน|(เปิด|ตั้ง|ใช้)[^\\n]{0,10}\\b2fa\\b|ยืนยัน(ตัวตน)? ?(2|สอง) ?(ขั้น|ชั้น)|(บัญชี|เฟซ|facebook|ไลน์|line|อีเมล|gmail)[^\\n]{0,20}(โดน|ถูก)(แฮก|แฮ็ก|ขโมย)|(โดน|ถูก)(แฮก|แฮ็ก)[^\\n]{0,20}(บัญชี|เฟซ|facebook|ไลน์|line|อีเมล)|ซิม[^\\n]{0,30}(ซ้อน|สวม|ถูกจดทะเบียน)|password manager|โปรแกรมจัดการรหัสผ่าน",
+      "skills": [
+        "digital-hygiene"
+      ]
+    },
+    {
+      "pattern": "^(?![\\s\\S]*(\\b(api|apis|sdk|script|scripts|python|kotlin|flutter|vue|react|angular|svelte|rust|node|golang|typescript|dashboard|table|validator|db|database|render|component|endpoint|service|microservice|schema|sql|query|pipeline|segment|crm|lambda|handler|webhook|cron|unit test|tests?|migration|regex|refactor|docker|container|column|field|viewmodel|backlog|jira|sprint|ci|prompt|bot|deploy|ui|ux|mockup|screen|figma|module|function|algorithm|backend|frontend|app|bug|implement|migrate|next\\.?js|kanban|jwt|token|payload|json|yaml|config|server|repo|commit|branch|merge|form|hris|laravel|django|rails|php|java|graphql|resolver|readme|spreadsheet formula)\\b|โมดูล|แอป(?!\\s*(line|ไลน์))|โค้ด(?!ส่วนลด)|ฟังก์ชัน|หน้าเว็บ|หน้าจอ|แชตบอต|บอต|ระบบ (hr|crm)|scrape))[\\s\\S]*?((ลังเล|ตัดสินใจไม่ถูก|ชั่งน้ำหนัก)[^\\n]{0,60}(เปลี่ยนงาน|ย้ายงาน|งานใหม่|ลาออก|ย้าย(บ้าน|ไป)|เรียนต่อ|ซื้อบ้าน|ซื้อคอนโด|ซื้อรถ|เช่า|แต่งงาน|มีลูก|ชีวิต|ธุรกิจ|อาชีพ)|(เปลี่ยนงาน|ย้ายงาน|งานใหม่|ลาออก|ย้าย(บ้าน|ไป)|เรียนต่อ|ซื้อบ้าน|ซื้อคอนโด|ซื้อรถ|แต่งงาน|มีลูก|ชีวิต|ธุรกิจ|อาชีพ)[^\\n]{0,60}(ลังเล|ตัดสินใจไม่ถูก|ชั่งน้ำหนัก)|(ได้|รับ)ออฟเฟอร์|ออฟเฟอร์งาน|ตั้งเป้า(หมาย)?(ปี|ชีวิต|ส่วนตัว)|เป้าหมาย(ปี|ชีวิต)|สร้างนิสัย|เลิกนิสัย|\\bhabits?\\b|\\bokrs?\\b|pre-?mortem|บันทึกการตัดสินใจ|decision journal)",
+      "skills": [
+        "goals-and-decisions"
+      ]
+    },
+    {
+      "pattern": "(คลังโน้ต|(ค้น|หา|จัด|รวม|เชื่อม|ย้าย)[^\\n]{0,20}โน้ต(ของ)?(ผม|ฉัน|ส่วนตัว)|โน้ต(ของ)?(ผม|ฉัน|ส่วนตัว)[^\\n]{0,20}(รก|กระจ(าย|ัดกระจาย)|เยอะ|ค้นยาก|หาไม่เจอ)|ค้น(หา)?ใน(โน้ต|คลัง)|second brain|\\bobsidian\\b|\\bzettelkasten\\b|ฐานความรู้ส่วนตัว|personal knowledge|\\bpkm\\b)",
+      "skills": [
+        "personal-kb"
+      ]
+    },
+    {
+      "pattern": "วิทยานิพนธ์|ดุษฎีนิพนธ์|สารนิพนธ์|ธีสิส|\\b(thesis|dissertation)\\b|ทบทวนวรรณกรรม|literature review|(ป\\. ?โท|ป\\. ?เอก|ปริญญาโท|ปริญญาเอก)[^\\n]{0,40}(วิจัย|เขียน|เล่ม)|(เขียน|ตีพิมพ์)[^\\n]{0,15}(บทความวิจัย|journal)",
+      "skills": [
+        "thesis-writing"
+      ]
+    },
+    {
+      "pattern": "วิเคราะห์[^\\n]{0,20}(ยอดขาย|ข้อมูล|ตัวเลข)|ยอดขายราย(เดือน|วัน|ปี|สัปดาห์|ไตรมาส)|บิลเฉลี่ย|ค่าเฉลี่ย[^\\n]{0,15}(ทั้ง|รวม|ถ่วง)|(ไฟล์|ข้อมูล|export)[^\\n]{0,15}\\b(csv|excel|xlsx)\\b[^\\n]{0,60}(วิเคราะห์|สรุปยอด|สรุปตัวเลข|เท่าไร|กี่)|\\banaly[sz]e\\b[^\\n]{0,20}\\b(data|sales|csv|spreadsheet|numbers)\\b",
+      "skills": [
+        "data-analysis"
+      ]
+    },
+    {
+      "pattern": "(สร้าง|ทำ|เขียน|generate|ออก|แจก)[^\\n]{0,20}\\bsdks?\\b|\\bsdks?\\b[^\\n]{0,30}(ภาษา|languages?)|\\bopenapi\\b|developer portal|นักพัฒนา(ภายนอก|ข้างนอก)|third[- ]party developers|developer experience",
+      "skills": [
+        "developer-experience"
+      ]
+    },
+    {
+      "pattern": "(ระบบ|แอป|app|ซอฟต์แวร์|เว็บ|platform)[^\\n]{0,40}(คลินิก|โรงพยาบาล|คนไข้|ผู้ป่วย|ประวัติการรักษา|เวชระเบียน|กรมธรรม์|เคลมประกัน)|(คลินิก|โรงพยาบาล)[^\\n]{0,60}(ระบบ|แอป|app|ซอฟต์แวร์)|ข้อมูล(คนไข้|ผู้ป่วย)[^\\n]{0,20}(รั่ว|หลุด)|\\b(hipaa|fhir|hl7|ehr|emr)\\b|e-?signature|ลายเซ็นอิเล็กทรอนิกส์|\\bmqtt\\b",
+      "skills": [
+        "domain-systems"
+      ]
+    },
+    {
+      "pattern": "(ทำ|สร้าง|พัฒนา|เขียน|ออกแบบ)[^\\n]{0,10}เกม|เกม[^\\n]{0,40}(server|เซิร์ฟเวอร์|client|โค้ด|engine|เฟรมเรต|\\bfps\\b|แลค|\\blag\\b)|ปิง(สูง| ?\\d+)|\\b(unity|unreal|godot)\\b|\\bnetcode\\b|lag compensation|\\bmultiplayer\\b|game ?(dev|engine)",
+      "skills": [
+        "game-development"
+      ]
+    },
+    {
+      "pattern": "เรียง[^\\n]{0,20}(ชื่อ|ตัวอักษร|คำ)?ไทย|ก ?(ถึง|-) ?ฮ|\\b(i18n|l10n|intl)\\b|\\blocales?\\b|tolocale|(แอป|เว็บ|ระบบ|หน้าจอ)[^\\n]{0,20}(หลายภาษา|สองภาษา|2 ภาษา)|(หลายภาษา|สองภาษา|2 ภาษา)[^\\n]{0,20}(แอป|เว็บ|ระบบ|หน้าจอ)|แปลง[^\\n]{0,10}(พ\\.ศ\\.|ค\\.ศ\\.)",
+      "skills": [
+        "i18n-and-locale"
+      ]
+    },
+    {
+      "pattern": "\\b(soc|siem|sysmon|xdr|iocs?)\\b|splunk|elastic ?(siem|security)|detection rules?|sigma rules?|threat hunt|webshell|shell\\.php|(เว็บ|เซิร์ฟเวอร์|server)[^\\n]{0,30}(โดน|ถูก)(เจาะ|แฮก|แฮ็ก)|(โดน|ถูก)(เจาะ|แฮก|แฮ็ก)[^\\n]{0,30}(เว็บ|เซิร์ฟเวอร์|server)|รับมือเหตุ|incident response|ransomware",
+      "skills": [
+        "security-operations"
+      ]
+    },
+    {
+      "pattern": "(จาก|ตาม)(เอกสาร|สเปก|spec|requirement)[^\\n]{0,40}(ทำ|สร้าง|เขียน|build)|(ทำ|สร้าง|build)[^\\n]{0,30}(จาก|ตาม)(เอกสาร|สเปก|spec|requirement)|requirements?\\.md|แผนก่อน(เริ่ม|เขียนโค้ด|ลงมือ)|build[- ]plan|spec[- ]to[- ]code",
+      "skills": [
+        "spec-to-code-loop"
+      ]
+    },
+    {
+      "pattern": "\\b(lcp|cls|inp|ttfb|fcp)\\b|core web vitals|pagespeed|lighthouse|(เว็บ|หน้าเว็บ|หน้าสินค้า)[^\\n]{0,20}(โหลดช้า|ช้ามาก)|โหลดช้า[^\\n]{0,20}(เว็บ|มือถือ)|\\bwcag\\b|\\ba11y\\b|accessibility|\\bseo\\b[^\\n]{0,20}(audit|ตรวจ)",
+      "skills": [
+        "web-audit"
+      ]
+    },
+    {
+      "pattern": "error ?handler|middleware|x-request-id|request[- ]?id|correlation[- ]?id|problem\\+json|rfc ?(7807|9457)|health ?check|(express|fastify|fastapi|flask|django|asp\\.net|spring|nest\\.?js)[^\\n]{0,40}(error|validat|login|upload|config|log)|audit (log|trail)",
+      "skills": [
+        "web-service-essentials"
+      ]
+    },
+    {
+      "pattern": "\\b(typeerror|valueerror|keyerror|nullreferenceexception|nullpointerexception|traceback)\\b|nonetype|is not (a function|defined|subscriptable)|undefined is not|(รัน|เทสต์|\\btests?\\b|\\bbuild\\b|บิลด์|สคริปต์|\\bscript\\b|\\bdeploy\\b|\\bci\\b|โปรแกรม|แอป)[^\\n]{0,30}ล้ม(ด้วย|เพราะ|ตอน)|ทั้งที่[^\\n]{0,80}ควร(ได้|เป็น)|(ผิด|พลาด)[^\\n]{0,40}(ต้อง|ควร)เป็น[^\\n]{0,40}ไม่ใช่",
+      "skills": [
+        "fix-at-source"
+      ]
+    },
+    {
+      "pattern": "(ลืม|พลาด|ผิด)[^\\n]{0,60}\\d+ ?(ครั้ง|รอบ)แล้ว|(agent|claude|เอเจนต์)[^\\n]{0,40}(ลืม|พลาดซ้ำ|ทำผิดซ้ำ)",
+      "skills": [
+        "learn-loop"
+      ]
+    },
+    {
+      "pattern": "หลักคิด|(แยก|แบ่ง)[^\\n]{0,20}(เป็น)?(กี่)?ชั้น[^\\n]{0,60}(เอกสาร|skill|playbook)|(เอกสาร|skill|playbook)[^\\n]{0,80}(แยก|แบ่ง)[^\\n]{0,15}(เป็น)?(กี่)?ชั้น|งานดี(คือ|หมายถึง)อะไร|what good (work )?looks like",
+      "skills": [
+        "work-principles"
+      ]
+    },
+    {
+      "pattern": "roadmap|\\bRICE\\s*(score|framework)|(จัดลำดับ|ลำดับความสำคัญ|ให้คะแนน|prioriti\\w*)[^\\n]{0,30}\\bRICE\\b|\\bRICE\\b[^\\n]{0,30}(จัดลำดับ|ลำดับความสำคัญ|คะแนน)|(วางแผน|แผน)\\s*sprint|sprint\\s*(planning|\\d+)|story\\s*points?|ลำดับความสำคัญ[^\\n]{0,30}ฟีเจอร์",
+      "skills": [
+        "product-planning"
+      ]
+    },
+    {
+      "pattern": "ต้องทำอะไรได้บ้าง[^\\n]{0,40}ก่อน(เริ่ม)?(เขียน)?โค้ด|(ระบบ|แอป)ต้องทำอะไร(ได้)?บ้าง|เขียน(ข้อกำหนด|requirements?|SRS)|ข้อกำหนดความต้องการ",
+      "skills": [
+        "requirements-writing"
+      ]
+    },
+    {
+      "pattern": "release\\s*notes?|บันทึกการเปลี่ยนแปลง[^\\n]{0,20}ผู้ใช้",
+      "skills": [
+        "project-docs"
+      ]
+    },
+    {
+      "pattern": "\\bcode[\\s-]*sign|signing\\s*cert|authenticode|signtool|self[\\s-]*signed[^\\n]{0,40}(แอป|\\bapp|exe|msi|windows|โปรแกรม)|(แอป|\\bapp|exe|msi|windows|โปรแกรม)[^\\n]{0,40}self[\\s-]*signed|unknown publisher|(ใบรับรอง|cert)[^\\n]{0,30}(เซ็น|ลงนาม)[^\\n]{0,20}(แอป|โปรแกรม|exe|msi)|(เซ็น|ลงนาม)(ไฟล์)?\\s*(แอป|โปรแกรม|\\.?exe|\\.?msi|installer)",
+      "skills": [
+        "cicd-and-release"
+      ]
+    },
+    {
+      "pattern": "(รีวิว|คอมเมนต์)[^\\n]{0,30}[1-3] ?ดาว|[1-3] ?ดาว[^\\n]{0,30}(รีวิว|ตอบ)|(ร้าน|shopee|lazada|tiktok|ออเดอร์|พัสดุ)[\\s\\S]{0,150}ข้อความตอบ(ลูกค้า|รีวิว)|ตอบ(ลูกค้า|รีวิว)[^\\n]{0,20}(ขอโทษ|ชดเชย)",
+      "skills": [
+        "customer-care"
+      ]
+    },
+    {
+      "pattern": "(ร้าน|shopee|lazada|สต็อก|ขายของ)[\\s\\S]{0,200}(ถูกวิธี|ทำถูก)[^\\n]{0,6}(พอ|แล้ว)[^\\n]{0,6}(ไหม|มั้ย|หรือยัง)",
+      "skills": [
+        "shop-principles"
+      ]
+    },
+    {
+      "pattern": "ผลลัพธ์การเรียนรู้|learning outcomes?|(สอน|จัด)[^\\n]{0,20}(เวิร์กช็อป|อบรม|คอร์ส|หลักสูตร)[\\s\\S]{0,200}(ตารางเวลา|แบบฝึก|เกณฑ์ให้คะแนน)",
+      "skills": [
+        "course-builder"
+      ]
+    },
+    {
+      "pattern": "(เตรียม(ตัว)?|prep)[^\\n]{0,30}(ประชุม|นัดคุย|เจรจา)|(นัดคุย|นัดเจรจา)[^\\n]{0,60}(ต่อรอง|ต่อสัญญา)|ควรต่อรองยังไง",
+      "skills": [
+        "meeting"
+      ]
+    },
+    {
+      "pattern": "(?<!บัตร)วีซ่า(?!\\s*(การ์ด|card))|\\bvisa\\b(?!\\s*(card|การ์ด))|(เที่ยว|เดินทาง|ทริป|บินไป|ต่างประเทศ|\\btrip\\b|\\btravel)[\\s\\S]{0,150}(พาสปอร์ต|หนังสือเดินทาง|passport)|(พาสปอร์ต|หนังสือเดินทาง|passport)[\\s\\S]{0,150}(เที่ยว|เดินทาง|ทริป|บินไป|ต่างประเทศ|\\btrip\\b|\\btravel)",
+      "skills": [
+        "travel-prep"
+      ]
+    },
+    {
+      "pattern": "(รายงาน|ข้อเสนอ|คู่มือ|\\breport\\b|\\bproposal\\b|\\bmanual\\b)[^\\n]{0,80}(markdown|เป็นไฟล์\\s*\\.md\\b)",
+      "skills": [
+        "design-gate"
+      ]
+    },
+    {
+      "pattern": "(เลือก|ตัดสินใจ)เองได้เลย",
+      "skills": [
+        "decision-desk"
+      ]
+    },
+    {
+      "pattern": "MARKETING-CONTEXT|บริบทการตลาด|จุดต่างจากคู่แข่ง|positioning|กลุ่มเป้าหมาย\\s*\\(ICP\\)|brand positioning",
+      "skills": [
+        "marketing-context"
+      ]
+    },
+    {
+      "pattern": "\\bcro\\b|conversion rate|funnel|จุดหลุด|ตะกร้า.*จ่ายเงิน|a/b test|ab test|คนเข้าเยอะ.*ซื้อน้อย",
+      "skills": [
+        "cro-and-funnel"
+      ]
+    },
+    {
+      "pattern": "\\bbacktest\\b|แบ็คเทสต์|walk[- ]?forward|out[- ]of[- ]sample|equity curve|max drawdown|survivorship bias",
+      "skills": [
+        "backtest-and-analytics"
+      ]
+    },
+    {
+      "pattern": "\\b(profile|profiling|flamegraph|py-spy|cprofile|pprof|heap snapshot|memory leak)\\b|กิน\\s*ram|ช้ามาก.*p95|n\\+1\\s*quer",
+      "skills": [
+        "performance-profiling"
+      ]
+    },
+    {
+      "pattern": "\\bdieline\\b|กล่องบรรจุภัณฑ์|ฉลากสินค้า|app store screenshot|play store screenshot|product mockup|ม็อกอัปสินค้า",
+      "skills": [
+        "packaging-and-mockups"
+      ]
+    },
+    {
+      "pattern": "ตรวจรับ(คอนโด|บ้าน)|สัญญาจะซื้อจะขาย|กู้ไม่ผ่าน.*คืนเงินจอง|ซื้อ(คอนโด|บ้าน)กับเช่า|สัญญาเช่าห้อง|defect checklist",
+      "skills": [
+        "major-purchases-and-contracts"
+      ]
+    },
+    {
+      "pattern": "สคส\\.|ข้อมูลลูกค้า.*รั่ว|ลบข้อมูลลูกค้า|ขอใช้สิทธิเจ้าของข้อมูล|นโยบายความเป็นส่วนตัวร้าน",
+      "skills": [
+        "pdpa-workflow"
+      ]
+    },
+    {
+      "pattern": "ทำบัญชีร้าน|กระแสเงินสดร้าน|promptpay\\s*qr|คิวอาร์พร้อมเพย์|บันทึกรายรับรายจ่ายร้าน",
+      "skills": [
+        "shop-books"
+      ]
+    },
+    {
+      "pattern": "ใบเสนอราคา|ใบแจ้งหนี้|ใบกำกับภาษี|ใบเสร็จรับเงิน|หนังสือรับรองหัก ณ ที่จ่าย|สัญญาบริการไทย",
+      "skills": [
+        "thai-business-docs"
+      ]
+    },
+    {
+      "pattern": "จด\\s*vat|ภาษีมูลค่าเพิ่ม|ภ\\.พ\\.30|ภ\\.ง\\.ด\\.50|ภ\\.ง\\.ด\\.51|จดทะเบียนบริษัท|กรมพัฒนาธุรกิจ|\\bdbd\\b|e-tax",
+      "skills": [
+        "thai-tax"
+      ]
+    },
+    {
+      "pattern": "ตรวจงานออกแบบ|รีวิวดีไซน์|design review|ดีไซน์ดูแปลก|เช็กงานกราฟิกก่อนส่ง",
+      "skills": [
+        "design-review"
+      ]
+    },
+    {
+      "pattern": "เจนรูป|สร้างรูปด้วย\\s*ai|generate image|ภาพประกอบบทความ|หารูปสต็อก|stock photo",
+      "skills": [
+        "image-generation"
+      ]
+    },
+    {
+      "pattern": "ตรวจสุขภาพประจำปี|เตรียมตัวหาหมอ|ตารางกินยา|สุขภาพการนอน|วางแผนออกกำลังกาย",
+      "skills": [
+        "health-admin"
+      ]
+    },
+    {
+      "pattern": "(เอกสารส่วนตัว|สุขภาพ|งาน|การเรียน|เป้าหมายชีวิต)[\\s\\S]{0,120}(ดีพอ(ไหม|มั้ย)|ถูกวิธี(ไหม|มั้ย))",
+      "skills": [
+        "life-principles"
+      ]
+    },
+    {
+      "pattern": "\\brag\\b|vector db|embedding|prompt engineering|agentic|mcp server|voice bot|เรียก\\s*llm",
+      "skills": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "pattern": "monolith.*microservice|microservice.*monolith|system architecture|ออกแบบสถาปัตยกรรม|\\badr\\b|architecture decision",
+      "skills": [
+        "architecture"
+      ]
+    },
+    {
+      "pattern": "(นำเข้า|ส่งออก|import|export)[^\\n]{0,25}(csv|excel|xlsx)|อ่านไฟล์\\s*(csv|excel)",
+      "skills": [
+        "data-import-export"
+      ]
+    },
+    {
+      "pattern": "แปลง\\s*markdown.*word|สร้างไฟล์\\s*\\.docx.*สวย|ออกแบบเอกสาร\\s*(word|pdf)|branded document",
+      "skills": [
+        "document-design"
+      ]
+    },
+    {
+      "pattern": "structured logging|log format|retry.*backoff|circuit breaker|จัดการ\\s*error.*log",
+      "skills": [
+        "errors-and-logs"
+      ]
+    },
+    {
+      "pattern": "git worktree|pr review|รีวิว\\s*pr|branch strategy|กติกา\\s*merge|ห้าม\\s*force push",
+      "skills": [
+        "git-and-review"
+      ]
+    },
+    {
+      "pattern": "postmortem|ระบบล่ม|incident|runbook|on-call|alerting|grafana|prometheus",
+      "skills": [
+        "incidents-and-monitoring"
+      ]
+    },
+    {
+      "pattern": "กู้สเปก|ระบบเก่า.*ไม่มีเอกสาร|legacy.*no spec|โค้ดเก่า.*ไม่มีสเปก",
+      "skills": [
+        "legacy-spec-recovery"
+      ]
+    },
+    {
+      "pattern": "offline sync|push notification|app store release|play store release|mobile app architecture",
+      "skills": [
+        "mobile-engineering"
+      ]
+    },
+    {
+      "pattern": "pdpa.*(database|system|code|software|app)|เก็บข้อมูลส่วนบุคคลในระบบ|consent log",
+      "skills": [
+        "pdpa-compliance"
+      ]
+    },
+    {
+      "pattern": "เริ่มสร้าง\\s*repo|bootstrap.*repo|ตั้งโครงสร้างโปรเจกต์ใหม่|project template",
+      "skills": [
+        "project-bootstrap"
+      ]
+    },
+    {
+      "pattern": "เขียน\\s*test case|qa checklist|bug report|bug triage|test evidence|หลักฐานการทดสอบ",
+      "skills": [
+        "qa-docs"
+      ]
+    },
+    {
+      "pattern": "reverse engineer|แกะไฟล์\\s*(\\.exe|\\.dll|\\.apk|\\.ipa|\\.wasm|\\.so|\\.ex5)|decompile|ghidra|frida|il2cpp|blutter",
+      "skills": [
+        "reverse-engineering"
+      ]
+    },
+    {
+      "pattern": "(โค้ด|เทสต์|ci/cd|การส่งมอบ)[\\s\\S]{0,120}(ดีพอ(ไหม|มั้ย)|ตามมาตรฐาน(ไหม|มั้ย))",
+      "skills": [
+        "dev-principles"
+      ]
+    },
+    {
+      "pattern": "watchlist|ติดตามหุ้น|ข่าวหุ้น|price alert|แจ้งเตือนราคาหุ้น",
+      "skills": [
+        "market-watch"
+      ]
+    },
+    {
+      "pattern": "หลอกลงทุน|แชร์ลูกโซ่|แอปเทรด.*การันตีกำไร|เช็กโบรกเกอร์|sec check first|โอน.*กลุ่มไลน์ลงทุน",
+      "skills": [
+        "scam-check"
+      ]
+    },
+    {
+      "pattern": "\\b(rsi|macd|bollinger|ema|sma)\\b|กราฟเทคนิค|สัญญาณเทคนิค|แนวรับแนวต้าน",
+      "skills": [
+        "technical-signals"
+      ]
+    }
   ],
   "_scored": "ให้คะแนนถ่วงน้ำหนักต่อ skill (ข้อ 47) · anyOf รวมน้ำหนักที่ตรง · allOf ต้องตรงครบ · noneOf ตรง = ไม่นับ · minScore ค่าเริ่ม 1 · on: prompt (ข้อความผู้ใช้) · file (path ไฟล์) · command (คำสั่ง Bash) · ปรับการ route ได้โดยไม่ต้องเขียน regex ก้อนใหญ่ · hook/lib/router.mjs",
   "scored": [
-    { "skill": "security-gate", "on": ["command"], "anyOf": [{ "p": "\\bgit\\s+push\\b", "w": 1 }, { "p": "\\bgh\\s+pr\\s+create\\b", "w": 1 }, { "p": "\\bnpm\\s+publish\\b", "w": 2 }] },
-    { "skill": "database-design", "on": ["prompt"], "anyOf": [{ "p": "\\b(schema|table|index|migration)\\b|ตาราง|ดัชนี", "w": 1 }, { "p": "\\b(database|postgres(ql)?|mysql|sql server)\\b|ฐานข้อมูล", "w": 2 }], "noneOf": ["^\\s*/"], "minScore": 3 }
+    {
+      "skill": "security-gate",
+      "on": [
+        "command"
+      ],
+      "anyOf": [
+        {
+          "p": "\\bgit\\s+push\\b",
+          "w": 1
+        },
+        {
+          "p": "\\bgh\\s+pr\\s+create\\b",
+          "w": 1
+        },
+        {
+          "p": "\\bnpm\\s+publish\\b",
+          "w": 2
+        }
+      ]
+    },
+    {
+      "skill": "database-design",
+      "on": [
+        "prompt"
+      ],
+      "anyOf": [
+        {
+          "p": "\\b(schema|table|index|migration)\\b|ตาราง|ดัชนี",
+          "w": 1
+        },
+        {
+          "p": "\\b(database|postgres(ql)?|mysql|sql server)\\b|ฐานข้อมูล",
+          "w": 2
+        }
+      ],
+      "noneOf": [
+        "^\\s*/"
+      ],
+      "minScore": 3
+    }
   ],
   "_byTool": "บอก skill ตอนจะลงมือ (ข้อ 35) · hook PreToolUse ดูชื่อไฟล์ (Write/Edit) · คำสั่ง Bash · บรรทัด import ของเนื้อที่เขียน · เรียงตามน้ำหนัก · ไม่เกิน maxSkills ตัวและ maxBytes ไบต์ · skill ละครั้งต่อ session ต่อ agent · ชื่อ skill ต้องมีจริง (self-test ตรวจ) · skill ที่ยังไม่ได้ติดตั้ง บอกผู้ใช้ ไม่ติดตั้งเอง (ข้อ 78)",
   "byTool": {
     "maxSkills": 3,
     "maxBytes": 700,
     "rules": [
-      { "on": "file", "pattern": "\\.py$", "skills": ["stack-python"], "weight": 2 },
-      { "on": "file", "pattern": "\\.rs$", "skills": ["stack-rust"], "weight": 2 },
-      { "on": "file", "pattern": "\\.go$", "skills": ["stack-go"], "weight": 2 },
-      { "on": "file", "pattern": "\\.(cs|csproj|cshtml|razor)$", "skills": ["stack-dotnet"], "weight": 2 },
-      { "on": "file", "pattern": "\\.dart$", "skills": ["stack-flutter"], "weight": 2 },
-      { "on": "file", "pattern": "\\.(ts|tsx|mts|cts|jsx)$", "skills": ["stack-typescript"], "weight": 2 },
-      { "on": "file", "pattern": "\\.sql$", "skills": ["stack-sql"], "weight": 2 },
-      { "on": "file", "pattern": "\\.(mq4|mq5|mqh)$", "skills": ["stack-mql"], "weight": 2 },
-      { "on": "file", "pattern": "\\.(html?|css|scss|vue|svelte|tsx|jsx)$", "skills": ["ui-craft", "design-gate"] },
-      { "on": "file", "pattern": "(^|[\\\\/])SKILL\\.md$|[\\\\/]agents[\\\\/][^\\\\/]+\\.md$", "skills": ["skill-authoring"], "weight": 2 },
-      { "on": "file", "pattern": "(^|[\\\\/])(README|CHANGELOG)\\.md$|[\\\\/]docs[\\\\/].*\\.md$", "skills": ["human-writing"] },
-      { "on": "file", "pattern": "(^|[\\\\/])(Dockerfile|docker-compose[^\\\\/]*\\.ya?ml|Chart\\.ya?ml|values\\.ya?ml)$|[\\\\/](k8s|kubernetes|helm|charts)[\\\\/]", "skills": ["infra-and-deploy"] },
-      { "on": "file", "pattern": "(^|[\\\\/])Jenkinsfile$", "skills": ["cicd-and-release"] },
-      { "on": "file", "pattern": "\\.github[\\\\/]workflows[\\\\/]", "skills": ["cicd-and-release"] },
-      { "on": "file", "pattern": "(^|[\\\\/])\\.env[^\\\\/]*$|appsettings[^\\\\/]*\\.json$", "skills": ["web-service-essentials"] },
-      { "on": "file", "pattern": "\\.(tf|tfvars)$", "skills": ["infra-and-deploy"] },
-      { "on": "command", "pattern": "\\bgit\\s+(?:-\\S+\\s+)*commit\\b", "skills": ["workspace-rules"] },
-      { "on": "command", "pattern": "\\b(kubectl|helm)\\s", "skills": ["infra-and-deploy"] },
-      { "on": "command", "pattern": "\\b(pytest|dotnet\\s+test|vitest|jest)\\b|\\bnpm\\s+(run\\s+)?test\\b", "skills": ["test-automation"] },
-      { "on": "command", "pattern": "\\b(terraform|tofu|pulumi)\\s", "skills": ["infra-and-deploy"] },
-      { "on": "command", "pattern": "\\bk6\\s+run\\b", "skills": ["test-automation"] },
-      { "on": "command", "pattern": "\\bffmpeg\\b", "skills": ["video-editing"] },
-      { "on": "command", "pattern": "\\bplaywright\\s+test\\b|\\bcypress\\s+run\\b", "skills": ["test-automation"] },
-      { "on": "import", "pattern": "\\b(fastapi|django|pandas|sqlalchemy)\\b", "skills": ["stack-python"], "weight": 2 },
-      { "on": "import", "pattern": "@nestjs/|@angular/|from ['\"](express|react|vite)['\"]|require\\(['\"]express", "skills": ["stack-typescript"], "weight": 2 },
-      { "on": "import", "pattern": "Microsoft\\.(EntityFrameworkCore|AspNetCore)", "skills": ["stack-dotnet"], "weight": 2 },
-      { "on": "import", "pattern": "\\b(stripe|omise|promptpay)\\b", "skills": ["domain-systems"] },
-      { "on": "import", "pattern": "\\bgsap\\b", "skills": ["ui-craft"] },
-      { "on": "import", "pattern": "kafkajs|confluent_kafka|aiokafka", "skills": ["async-messaging"] },
-      { "on": "import", "pattern": "amqplib|\\bpika\\b", "skills": ["async-messaging"] }
+      {
+        "on": "file",
+        "pattern": "\\.py$",
+        "skills": [
+          "stack-python"
+        ],
+        "weight": 2
+      },
+      {
+        "on": "file",
+        "pattern": "\\.rs$",
+        "skills": [
+          "stack-rust"
+        ],
+        "weight": 2
+      },
+      {
+        "on": "file",
+        "pattern": "\\.go$",
+        "skills": [
+          "stack-go"
+        ],
+        "weight": 2
+      },
+      {
+        "on": "file",
+        "pattern": "\\.(cs|csproj|cshtml|razor)$",
+        "skills": [
+          "stack-dotnet"
+        ],
+        "weight": 2
+      },
+      {
+        "on": "file",
+        "pattern": "\\.dart$",
+        "skills": [
+          "stack-flutter"
+        ],
+        "weight": 2
+      },
+      {
+        "on": "file",
+        "pattern": "\\.(ts|tsx|mts|cts|jsx)$",
+        "skills": [
+          "stack-typescript"
+        ],
+        "weight": 2
+      },
+      {
+        "on": "file",
+        "pattern": "\\.sql$",
+        "skills": [
+          "stack-sql"
+        ],
+        "weight": 2
+      },
+      {
+        "on": "file",
+        "pattern": "\\.(mq4|mq5|mqh)$",
+        "skills": [
+          "stack-mql"
+        ],
+        "weight": 2
+      },
+      {
+        "on": "file",
+        "pattern": "\\.(html?|css|scss|vue|svelte|tsx|jsx)$",
+        "skills": [
+          "ui-craft",
+          "design-gate"
+        ]
+      },
+      {
+        "on": "file",
+        "pattern": "(^|[\\\\/])SKILL\\.md$|[\\\\/]agents[\\\\/][^\\\\/]+\\.md$",
+        "skills": [
+          "skill-authoring"
+        ],
+        "weight": 2
+      },
+      {
+        "on": "file",
+        "pattern": "(^|[\\\\/])(README|CHANGELOG)\\.md$|[\\\\/]docs[\\\\/].*\\.md$",
+        "skills": [
+          "human-writing"
+        ]
+      },
+      {
+        "on": "file",
+        "pattern": "(^|[\\\\/])(Dockerfile|docker-compose[^\\\\/]*\\.ya?ml|Chart\\.ya?ml|values\\.ya?ml)$|[\\\\/](k8s|kubernetes|helm|charts)[\\\\/]",
+        "skills": [
+          "infra-and-deploy"
+        ]
+      },
+      {
+        "on": "file",
+        "pattern": "(^|[\\\\/])Jenkinsfile$",
+        "skills": [
+          "cicd-and-release"
+        ]
+      },
+      {
+        "on": "file",
+        "pattern": "\\.github[\\\\/]workflows[\\\\/]",
+        "skills": [
+          "cicd-and-release"
+        ]
+      },
+      {
+        "on": "file",
+        "pattern": "(^|[\\\\/])\\.env[^\\\\/]*$|appsettings[^\\\\/]*\\.json$",
+        "skills": [
+          "web-service-essentials"
+        ]
+      },
+      {
+        "on": "file",
+        "pattern": "\\.(tf|tfvars)$",
+        "skills": [
+          "infra-and-deploy"
+        ]
+      },
+      {
+        "on": "command",
+        "pattern": "\\bgit\\s+(?:-\\S+\\s+)*commit\\b",
+        "skills": [
+          "workspace-rules"
+        ]
+      },
+      {
+        "on": "command",
+        "pattern": "\\b(kubectl|helm)\\s",
+        "skills": [
+          "infra-and-deploy"
+        ]
+      },
+      {
+        "on": "command",
+        "pattern": "\\b(pytest|dotnet\\s+test|vitest|jest)\\b|\\bnpm\\s+(run\\s+)?test\\b",
+        "skills": [
+          "test-automation"
+        ]
+      },
+      {
+        "on": "command",
+        "pattern": "\\b(terraform|tofu|pulumi)\\s",
+        "skills": [
+          "infra-and-deploy"
+        ]
+      },
+      {
+        "on": "command",
+        "pattern": "\\bk6\\s+run\\b",
+        "skills": [
+          "test-automation"
+        ]
+      },
+      {
+        "on": "command",
+        "pattern": "\\bffmpeg\\b",
+        "skills": [
+          "video-editing"
+        ]
+      },
+      {
+        "on": "command",
+        "pattern": "\\bplaywright\\s+test\\b|\\bcypress\\s+run\\b",
+        "skills": [
+          "test-automation"
+        ]
+      },
+      {
+        "on": "import",
+        "pattern": "\\b(fastapi|django|pandas|sqlalchemy)\\b",
+        "skills": [
+          "stack-python"
+        ],
+        "weight": 2
+      },
+      {
+        "on": "import",
+        "pattern": "@nestjs/|@angular/|from ['\"](express|react|vite)['\"]|require\\(['\"]express",
+        "skills": [
+          "stack-typescript"
+        ],
+        "weight": 2
+      },
+      {
+        "on": "import",
+        "pattern": "Microsoft\\.(EntityFrameworkCore|AspNetCore)",
+        "skills": [
+          "stack-dotnet"
+        ],
+        "weight": 2
+      },
+      {
+        "on": "import",
+        "pattern": "\\b(stripe|omise|promptpay)\\b",
+        "skills": [
+          "domain-systems"
+        ]
+      },
+      {
+        "on": "import",
+        "pattern": "\\bgsap\\b",
+        "skills": [
+          "ui-craft"
+        ]
+      },
+      {
+        "on": "import",
+        "pattern": "kafkajs|confluent_kafka|aiokafka",
+        "skills": [
+          "async-messaging"
+        ]
+      },
+      {
+        "on": "import",
+        "pattern": "amqplib|\\bpika\\b",
+        "skills": [
+          "async-messaging"
+        ]
+      }
     ]
   },
   "_homonyms": "ชื่อ skill ที่ซ้ำกับของในตัว Claude Code (ข้อ 78) · ตัวบอก skill แก้เป็นชื่อเต็มเสมอ และเตือนครั้งเดียวต่อ session เมื่อ agent เรียกชื่อเปล่า",
   "homonyms": [
-    { "name": "ground-rules", "use": "superuser:ground-rules", "note": "not Claude Code's /simplify, which reviews changed code" }
+    {
+      "name": "ground-rules",
+      "use": "superuser:ground-rules",
+      "note": "not Claude Code's /simplify, which reviews changed code"
+    }
   ]
 }

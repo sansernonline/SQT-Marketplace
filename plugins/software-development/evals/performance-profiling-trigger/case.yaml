@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: performance-profiling-trigger
+description: ผู้ใช้บ่นว่า API endpoint ช้าลงและกิน RAM เพิ่มขึ้นเรื่อย ๆ โดยไม่เอ่ยชื่อ skill ต้องเปิด performance-profiling
+tags: [capability, trigger, performance-profiling]
+runs: 3
+expected_outcome: เปิด performance-profiling และแนะนำให้วัด baseline + ใช้ profiler/heap snapshot/EXPLAIN ANALYZE ก่อนแก้โค้ด
+execution:
+  prompt: |
+    API GET /orders ช้ามาก p95 พุ่งไป 4 วินาที และ Node.js worker กิน RAM เพิ่มขึ้นเรื่อย ๆ จน OOM ทุกคืน ควรไล่หาสาเหตุอย่างไร
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?performance-profiling"'
+    min: 1
+    arm: with-only
+  - name: recommends-profiling-tools
+    type: regex
+    pattern: "EXPLAIN|heap|cpu-prof|N\\+1|baseline"
+    flags: i
+    match: contains
+    target: last_message

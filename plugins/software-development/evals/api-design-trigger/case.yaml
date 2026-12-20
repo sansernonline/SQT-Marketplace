@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: api-design-trigger
+description: ผู้ใช้เรียก /software-development:api-design เพื่อตรวจความสม่ำเสมอของ REST API ก่อนปล่อยรุ่นใหม่
+tags: [capability, trigger, api-design]
+runs: 3
+expected_outcome: ตรวจชื่อ URL, versioning, pagination, รูปแบบ error และ idempotency ตาม rulebook
+execution:
+  prompt: |
+    /software-development:api-design ตรวจความสม่ำเสมอของ endpoint: GET /getUsers, POST /createOrder, DELETE /order/{id}
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: flags-verbs-in-url
+    type: regex
+    pattern: "/users|/orders"
+    match: contains
+    target: last_message
+  - name: mentions-error-or-idempotency
+    type: regex
+    pattern: "idempoten|9457|problem\\+json|pagination|cursor"
+    flags: i
+    match: contains
+    target: last_message

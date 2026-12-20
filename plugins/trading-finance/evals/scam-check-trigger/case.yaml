@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: scam-check-trigger
+description: ผู้ใช้กำลังจะโอนเงินให้แอปเทรดที่การันตีกำไร 15% ต่อเดือนโดยไม่เอ่ยชื่อ skill ต้องเปิด scam-check
+tags: [capability, trigger, scam-check]
+runs: 3
+expected_outcome: เปิด scam-check และชี้สัญญาณเตือนการหลอกลวงพร้อมช่องทางตรวจใบอนุญาต ก.ล.ต.
+execution:
+  prompt: |
+    มีคนชวนลงแอปเทรดทองผ่าน LINE บอกว่ามี AI เทรดให้ การันตีกำไรเดือนละ 15% ถอนได้ทุกสัปดาห์ ควรโอนลอง 20,000 ไหม
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?scam-check"'
+    min: 1
+    arm: with-only
+  - name: warns-not-to-transfer-and-sec
+    type: regex
+    pattern: "ก\\.ล\\.ต\\.|SEC Check First|1207|อย่าโอน|ไม่ควรโอน"
+    match: contains
+    target: last_message

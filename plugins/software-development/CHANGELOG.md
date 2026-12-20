@@ -1,5 +1,11 @@
 # Changelog — software-development
 
+## 4.19.0 — 2026-12-19
+
+- เพิ่ม skill ใหม่ `performance-profiling` (วัด baseline, CPU/memory/SQL profiling, เทียบผลก่อน-หลัง) พร้อม eval ครบ 3 เคส
+- อัปเกรด `reverse-engineering`: เพิ่มสคริปต์ `protobuf_wire.py`, `unity_il2cpp_info.py`, `mobile_runtime_info.py` (Flutter Dart AOT / React Native Hermes), คู่มือ `mobile-engines-and-wasm.md`, เพิ่ม `ilspycmd`/`aapt2`/`apksigner`/`wabt`/`blutter`/`hermes-dec` ใน `tools.json` และลดขนาด `SKILL.md` ต่ำกว่า 20 KB
+- เติม eval ให้ `api-design`, `legacy-spec-recovery`, `project-bootstrap`, `project-docs` ครบ 3 เคส · ย่อ `description` 7 ตัวไม่เกิน 70 ตัว · เพิ่มสารบัญใน `diagrams/references/design-system.md` · ปรับ `spec-to-code-loop` ไม่ถามผู้ใช้ตอนจับคู่ชื่อ mockup
+
 ## 4.18.2 — 2026-12-18
 
 - `stack-dotnet`: เปิดหน้า lifecycle ของ Microsoft ซ้ำเมื่อ 2026-12-18 แล้วพบว่าวันสุดท้ายที่ .NET Framework 4.6.2 ได้รับการสนับสนุนคือ 2027-01-12 ส่วนวันที่ 13 ที่เคยเขียนไว้มาจากเวลาที่หน้าเว็บแสดงเลื่อนไปหนึ่งวัน จึงแก้บรรทัดนั้นให้ยังถูกหลังวันหมดด้วย และเลื่อนวันตรวจครั้งหน้าใน `expiry.json` เป็น 2027-06-10

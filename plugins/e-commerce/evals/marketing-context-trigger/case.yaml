@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: marketing-context-trigger
+description: ผู้ใช้กำลังเริ่มทำการตลาดให้แบรนด์ใหม่และต้องการวางกลุ่มเป้าหมาย จุดขาย และบริบทการตลาดกลางโดยไม่เอ่ยชื่อ skill ต้องเปิด marketing-context
+tags: [capability, trigger, marketing-context]
+runs: 3
+expected_outcome: เปิด marketing-context และร่างโครงสร้าง docs/MARKETING-CONTEXT.md ครบ 6 ส่วน
+execution:
+  prompt: |
+    เพิ่งเปิดแบรนด์กาแฟดริปออนไลน์ อยากวางกลุ่มเป้าหมาย จุดต่างจากคู่แข่ง และไฟล์บริบทแบรนด์กลางไว้ให้ทีมคอนเทนต์กับยิงแอดใช้ร่วมกัน
+  max_turns: 8
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?marketing-context"'
+    min: 1
+    arm: with-only
+  - name: covers-icp-and-positioning
+    type: regex
+    pattern: "MARKETING-CONTEXT|ICP|กลุ่มเป้าหมาย|จุดต่าง|คู่แข่ง"
+    flags: i
+    match: contains
+    target: last_message

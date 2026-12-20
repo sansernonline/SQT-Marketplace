@@ -1266,7 +1266,7 @@ Everything runs on local tools: the Python scripts in `scripts/` (standard libra
 
 ## 1 · Before opening the target (every time)
 
-1. **Authorization record** — ask the user, then write on the first line of `_to_delete/re/<ชื่อเป้าหมาย>/ledger.md` and in the report header why you have the right: the user's own file · a client's file under a contract that allows the work · a licence that permits analysis · a CTF (Capture The Flag) challenge · a malware sample analysed in isolation · if none of these applies, stop. The form is in [evidence-ledger](references/evidence-ledger.md). When a ledger for a file with the same SHA-256 already holds this record, reuse it and do not ask again, because the right to work on the file has not changed (owner 2026-12-17: fewer repeat questions). A user message that already states the reason ("my own app", "client contract X") counts as the answer. A standing line in the project's `CONTEXT.md` or in `~/.claude/superuser-style.md` that names a kind of target and its reason (for example "my own apps under `C:\Projects\`") is the record for every new target of that kind: copy the line into the ledger and do not ask, because the owner already gave the reason once (owner 2026-12-17). A target outside that line's kind or folder still needs its own record.
+1. **Authorization record** — record on line 1 of `_to_delete/re/<ชื่อเป้าหมาย>/ledger.md` and in the report header why you have the right: user's own file · client contract · licence permitting analysis · CTF · isolated malware sample; otherwise stop ([evidence-ledger](references/evidence-ledger.md)). Reuse an existing ledger for the same SHA-256, a reason already stated in the user's message, or a standing line in `CONTEXT.md` / `~/.claude/superuser-style.md` without asking again. Only targets outside that scope need confirmation.
 2. **Scope stays with the target and the agreed steps** — write down the file name, the goal, the questions and the steps you will take. Do not extend to other files, processes, devices or websites, and do not add actions the user did not ask for. If the user says only "my app", ask which one. Never pick up a file you found nearby instead.
 3. **Work on a copy** — copy the target into the work folder first and never edit the original. Put extracted results in `_to_delete/re/<ชื่อเป้าหมาย>/`, not in the user's source. Record the SHA-256 and the origin of the target (`certutil -hashfile <ไฟล์> SHA256` on Windows · `sha256sum` elsewhere).
 4. **Agree the goal of the work** — explain a feature · recover a file format or algorithm · recover lost source · compare the deployed build with the repo · rebuild in our own language. Each goes to a different depth. If unclear, pick the shallowest depth that answers the request and list it under ตัดสินใจเอง.
@@ -1318,7 +1318,10 @@ Always take the cheapest route first: strings and metadata → imports and symbo
 | Web app · network traffic (HAR · pcap · proxy) | List of APIs, authentication and call order | `har_summary.py` · `sourcemap_list.py` | Browser DevTools (the user clicks) · Wireshark/tshark · mitmproxy (must ask) | [web-and-network](references/web-and-network.md) |
 | firmware · device filesystem | List of sections in the image · config files · binaries to extract further · several hours | `triage.py` | Binwalk · Unblob (usually on Linux or WSL) | [firmware](references/firmware.md) |
 | iOS `.ipa` · `.app` · plist | bundle id · requested permissions · URL schemes · entitlements · frameworks · a few minutes | `ipa_inventory.py` (`--plist` converts any plist to JSON) | Ghidra or Hopper for Mach-O | [native-binaries](references/native-binaries.md) |
-| WebAssembly `.wasm` | imports · exports · language and compiler tools · counts only, function bodies are not extracted · a few minutes | `wasm_info.py` | — | — |
+| WebAssembly `.wasm` | imports · exports · toolchain · function bodies via WABT · a few minutes | `wasm_info.py` | WABT (`wasm2wat` · `wasm-decompile` · `wasm-objdump`) | [mobile-engines-and-wasm](references/mobile-engines-and-wasm.md#4--webassembly-wasm) |
+| Flutter Dart AOT (`libapp.so`) · React Native Hermes (`.hbc`) | Dart version · package hints · Hermes bytecode version and counts · a few minutes | `mobile_runtime_info.py` | Blutter (Flutter) · hermes-dec (React Native) | [mobile-engines-and-wasm](references/mobile-engines-and-wasm.md) |
+| Unity IL2CPP (`global-metadata.dat`) | IL2CPP metadata version (24–39) · assembly hints · a few minutes | `unity_il2cpp_info.py` | Il2CppDumper + Ghidra | [mobile-engines-and-wasm](references/mobile-engines-and-wasm.md#3--unity-il2cpp) |
+| Protobuf / gRPC raw payload | field numbers · wire types · nested messages · masked strings · a few minutes | `protobuf_wire.py` | `protoc --decode_raw` | [mobile-engines-and-wasm](references/mobile-engines-and-wasm.md#5--protobuf--grpc-payloads) |
 | SQLite database inside an app | tables · CREATE SQL · row counts · sample rows with secrets masked · a few minutes | `sqlite_inspect.py` (read-only, cannot see data left in `-wal`) | — | — |
 | smart contract (EVM bytecode) | function selectors · event topics · risky opcodes (DELEGATECALL · SELFDESTRUCT) · a few minutes | `evm_selectors.py` (catches only solc-style dispatchers) | — | — |
 | Python `.pyc` · PyInstaller | Depends on the Python version (see the decompiler's README) · several hours | `triage.py` · `pyinstaller_toc.py` | pyinstxtractor · decompyle3 / pycdc | [packaging-patterns](references/packaging-patterns.md#python-pyinstaller) |
@@ -1326,7 +1329,7 @@ Always take the cheapest route first: strings and metadata → imports and symbo
 | Two builds of one native binary | What changed · a few hours | `pe_elf_info.py --json` both, then `diff_info.py old.json new.json` | ghidriff · BinDiff · Diaphora | [native-binaries](references/native-binaries.md#5--compare-two-builds) |
 | MetaTrader 5 `.ex5` (EA · indicator · script) | No code. You get entry and exit rules inferred from trades in the Strategy Tester, then rewrite in MQL5 · the file contents are not opened and not decompiled · several days | `compare_trades.py` (compares the original's trades with the new one's) | MetaTrader 5 with a demo account (the user installs and clicks) | [mql5-ex5](references/mql5-ex5.md) |
 | AI model file (`.safetensors` · `.gguf` · `.pt` · `.pkl`) | Tensor names, shapes, metadata · the Python imports a pickle would load, listed without unpickling · a few minutes | `model_info.py` | — | [model-files](references/model-files.md) |
-| Obfuscated or packed | Depends on the protection, and may stop the work | `triage.py` | Detect It Easy names the protector, then ask the user | — |
+| Obfuscated or packed | Depends on the protection, and may stop the work | `triage.py` | Detect It Easy names the protector; log under `ค้างอยู่` and stop per Short rules | — |
 
 To watch it at run time (any target) → [runtime-observation](references/runtime-observation.md), and you need permission under section 2.
 
@@ -1345,7 +1348,7 @@ The checker reads [`tools.json`](tools.json) and looks in PATH, standard install
 
 Table of tools, what each is used for, the official install source and prerequisites: [tools](references/tools.md).
 
-`check-tools.mjs` checks only the 18 tools in `tools.json`. `ilspycmd` · `aapt2` · `apksigner` are not in the list yet, so check them yourself with `where` (Windows) or `which`. `ilspycmd` installs into the work folder, so it is not in PATH.
+`check-tools.mjs` checks the tools in `tools.json` (including `ilspycmd` · `aapt2` · `apksigner` · WABT · `blutter` · `hermes-dec`). `ilspycmd` installs into the work folder, so check `<scratch>/tools/` as well as PATH.
 
 ## 5.1 · `ilspycmd` (the .NET route)
 
@@ -1354,16 +1357,11 @@ dotnet tool install ilspycmd --tool-path <scratch>/tools --version <x>   # per t
 <scratch>/tools/ilspycmd -p -o <scratch>/out <file.dll>
 ```
 
-The newest version needs the newest .NET SDK. If installation fails with the message *"DotnetToolSettings.xml was not found"*, name an older version that matches the SDK on the machine (`dotnet --list-sdks`). For example, 9.1.0.7988 works with SDK 9. Install into the work folder, not machine-wide.
+The newest version needs the newest .NET SDK. If installation fails with *"DotnetToolSettings.xml was not found"*, pin an older version matching `dotnet --list-sdks` (for example 9.1.0.7988 with SDK 9). Install into the work folder, not machine-wide.
 
 ## 5.2 · REA, only when a container already runs it
 
-REA (Reverse Engineer Anything · MIT · https://github.com/morluto/rea · npm `rea-agents`) is an MCP server with 65 tool folders under `src/` (Ghidra · Frida · jadx · a CDP browser · firmware · and more; counted 2026-12-15). This kit does not copy it and does not need it for the work in section 4, because a copy would have to follow every REA release. Use it only when all of these hold:
-- Its server (`rea`) is already connected in this session from a container or sandbox someone built on purpose, never installed on the user's own machine by you.
-- The launch line names one exact version, as REA's own `mcp.json` does (`npx -y rea-agents@7.0.0 mcp`, seen 2026-12-15), never `@latest` or no version. That line is for reading the version, not a command for you to run. Read the version from the launch line in the container's MCP config or build file; if you cannot see it, or it differs from the version the container was built with, ask the user before use.
-- Section 2 still holds for every REA tool: one that runs the target, attaches to a process, drives a browser or changes a device needs the user's yes as section 2 says (one yes per written run plan inside a network-off throwaway container, each time anywhere else), and every finding goes in the ledger with its label.
-
-Why not on the host: REA drives outside tools (Ghidra · Frida · a browser) against the target. Its npm package locks its dependencies (`npm-shrinkwrap.json` in `rea-agents@7.0.0`; `latest` 7.2.0 seen 2026-12-17). That is why the REA plugin left this marketplace in software-development 2.8.0. With no REA connected, use the scripts in section 4 and the tools in section 5, and name the route you used in the report.
+If an already-running throwaway container exposes `rea` (`morluto/rea`) at a pinned version (never `@latest`, never installed on the host), follow the exact guard rules in [rea-and-report-template](references/rea-and-report-template.md#1--rea-only-when-a-container-already-runs-it). Section 2 safety rules still apply to every REA tool.
 
 ## 6 · Record every piece of evidence
 
@@ -1396,47 +1394,17 @@ A decoder or parser you write must check the size before every read (header shor
 
 ## 8 · Report
 
-```markdown
-# <เป้าหมาย> — <ฟีเจอร์> ทำงานอย่างไร
-
-**เป้าหมาย:** <ไฟล์ · รุ่น · SHA-256> · **มีสิทธิ์เพราะ:** <เหตุผล> · **เป้าของงาน:** อธิบาย | กู้ | สร้างใหม่ · **ขอบเขต:** <ขั้นที่ตกลง>
-
-## ทำงานอย่างไร
-<เรื่องเล่า: A เรียก B เก็บที่ C มี D เป็นด่าน>
-
-## หลักฐาน
-| # | ข้อสรุป | หลักฐาน (E-id · ไฟล์ · ตำแหน่ง) | ป้าย |
-|---|---|---|---|
-
-## สิ่งที่ยังไม่รู้
-| ยังไม่รู้อะไร | ต้องมีอะไรถึงจะตอบได้ |
-|---|---|
-
-## ความลับที่เห็น
-<ชื่อและตำแหน่งเท่านั้น · ควรเปลี่ยนไหม>
-
-## ผลที่ส่งมอบ
-<ไฟล์ที่แกะได้อยู่ที่ไหน · สร้างใหม่แล้วตรวจอย่างไร>
-```
-
-The report template above stays in Thai because the report goes to the user. For work that needs separate documents by evidence layer, use the templates in `templates/`:
-
-| Template | Use when |
-|---|---|
-| [codebase-map](templates/codebase-map.md) | You only read the recovered code and have not run it · every row has "confirmed from file:line" |
-| [api-inventory](templates/api-inventory.md) | You watched the system run (HAR · pcap · proxy) · always has the sections for permitted scope and secrets found |
-| [system-map](templates/system-map.md) | You analysed a built artifact against code or other documents |
-| [change-proof](templates/change-proof.md) | You changed a system you extracted and must prove only the intended parts changed · hashes of every file and the existing behaviour that must not break |
-
-Before closing, go back over every question and label it `ตอบแล้ว` (answered) · `ตอบบางส่วน` (partly answered) · `ยังไม่ได้คำตอบ` (not answered). Never call the work done while items remain open.
+Use the Thai report template and the 4 evidence-layer templates (`codebase-map`, `api-inventory`, `system-map`, `change-proof`) in [rea-and-report-template](references/rea-and-report-template.md#2--report-format-thai-for-the-user). Before closing, label every question `ตอบแล้ว` · `ตอบบางส่วน` · `ยังไม่ได้คำตอบ`; never call the work done while items remain open.
 
 ## Short rules
 
-- If triage finds an obfuscator, stop and tell the user first how much harder the work will be.
+- If triage finds an obfuscator, stop and report how much harder the work will be.
 - Write long output (strings · dumps · recovered code) to files under `_to_delete/re/…` and read only the parts you need. Every script has `--self-test`, so try it the first time on a new machine.
 
 ## References
 
+- [`references/mobile-engines-and-wasm.md`](references/mobile-engines-and-wasm.md) — open for Flutter Dart AOT, React Native Hermes, Unity IL2CPP, WebAssembly (WABT), or Protobuf/gRPC payloads
+- [`references/rea-and-report-template.md`](references/rea-and-report-template.md) — open for the REA container guard and report/evidence-layer templates
 - [`references/release-exposure.md`](references/release-exposure.md) — open to check what a shipped app or build gives away
 - [`references/vb6-native.md`](references/vb6-native.md) — open for a VB6 `.exe` · `.dll` · `.ocx` with no source
 - [`references/model-files.md`](references/model-files.md) — open for an AI model file before loading it anywhere
@@ -1700,6 +1668,38 @@ python -I scripts/sourcemap_list.py _to_delete/re/<ชื่อ>/app --extract _
 - Extract each version once, then compare the file lists and SHA-256 (see [evidence-ledger](evidence-ledger.md#4--compare-2-versions-or-2-files)).
 - Say "added" or "missing" only after you have checked the other side in full.
 - A value computed at run time stays unknown until you see it at run time (ask first, following [runtime-observation](runtime-observation.md)).
+
+
+## reference: mobile-engines-and-wasm.md
+
+# Mobile engines, WebAssembly and binary wire formats · reverse-engineering
+
+Open when triage finds Flutter (`libapp.so`), React Native Hermes (`index.android.bundle`), Unity IL2CPP (`global-metadata.dat`), WebAssembly (`.wasm`), or raw Protobuf/gRPC payloads.
+
+## 1 · Flutter (Dart AOT)
+- `libflutter.so` is the engine; app logic lives in `libapp.so` (Android) or `App.framework/App` (iOS).
+- Run `python -I scripts/mobile_runtime_info.py <libapp.so>` first to confirm the Dart AOT snapshot, Dart version hint, and `package:<app>/...` strings.
+- For full class/function recovery, use **Blutter** (ARM64 Android `libapp.so` → Dart pseudocode + Frida script + IDA/Ghidra symbols; `https://github.com/worawit/blutter`) inside a throwaway container.
+
+## 2 · React Native (Hermes bytecode)
+- Check `assets/index.android.bundle` (Android) or `main.jsbundle` (iOS) with `python -I scripts/mobile_runtime_info.py <bundle>`.
+- If `runtime` is `react-native-hermes`, record the bytecode version and disassemble with **hermes-dec** (`hbc-disassembler` / `hbc-decompiler`; `https://github.com/P1sec/hermes-dec`).
+
+## 3 · Unity IL2CPP
+- Locate `global-metadata.dat` (`assets/bin/Data/Managed/Metadata/` on Android or `Data/Managed/Metadata/` on desktop/iOS) and `libil2cpp.so` / `GameAssembly.dll`.
+- Run `python -I scripts/unity_il2cpp_info.py <global-metadata.dat>` to verify the header magic (`0xFAB11BAF`), IL2CPP version (24–39), and assembly hints. If magic does not match, the metadata is encrypted or obfuscated — stop and log under `ค้างอยู่`.
+- Follow up with **Il2CppDumper** (`https://github.com/Perfare/Il2CppDumper`) to produce `dump.cs` and Ghidra symbol scripts.
+
+## 4 · WebAssembly (`.wasm`)
+- Run `python -I scripts/wasm_info.py <file.wasm>` first for sections, imports, exports, and producer toolchain.
+- To inspect function bodies, use **WABT** (`https://github.com/WebAssembly/wabt/releases`):
+  - `wasm2wat <file.wasm> -o out.wat` (readable text format)
+  - `wasm-decompile <file.wasm> -o out.dcmp` (C-like pseudo-code)
+  - `wasm-objdump -x <file.wasm>` (detailed headers and relocations)
+
+## 5 · Protobuf / gRPC payloads
+- When `har_summary.py` or `blob_profile.py` shows `application/grpc` or `application/x-protobuf` binary bodies, run `python -I scripts/protobuf_wire.py <payload.bin>` to inspect field numbers, wire types, nested messages, and printable strings without needing `.proto` files.
+- If a compiled binary embeds `.proto` descriptors (`FileDescriptorProto`), search for `.proto` strings with `triage.py --pattern '\.proto'` before hand-reconstructing field names.
 
 
 ## reference: model-files.md
@@ -2080,6 +2080,59 @@ These are often the only place where the calculation formulas live. You do not n
 | `.mdb` / `.accdb` | Access database | Queries and VBA modules. Open with mdbtools or Access |
 
 
+## reference: rea-and-report-template.md
+
+# REA container guard and report templates · reverse-engineering
+
+Moved from `SKILL.md` sections 5.2 and 8 so the core skill file stays under 20 KB after context compaction.
+
+## 1 · REA, only when a container already runs it
+
+REA (Reverse Engineer Anything · MIT · `https://github.com/morluto/rea` · npm `rea-agents`) is an MCP server with 65 tool folders under `src/` (Ghidra · Frida · jadx · CDP browser · firmware · Unity · WASM · counted 2026-12-15). This kit does not copy it and does not need it for the routes in `SKILL.md` section 4, because a copy would have to track every REA release. Use it only when all of these hold:
+
+- Its server (`rea`) is already connected in this session from a container or sandbox someone built on purpose, never installed on the user's own machine by you.
+- The launch line names one exact version (for example `npx -y rea-agents@7.0.0 mcp`, seen 2026-12-15), never `@latest` or no version. Read the version from the container's MCP config or build file; if you cannot see it, or it differs from the version the container was built with, ask the user before use.
+- `SKILL.md` section 2 still holds for every REA tool: anything that runs the target, attaches to a process, drives a browser or changes a device needs the user's yes as section 2 says (one yes per written run plan inside a network-off throwaway container, each time anywhere else), and every finding goes in the ledger with its label.
+
+With no REA connected, use the scripts in `SKILL.md` section 4 and the tools in section 5, and name the route you used in the report.
+
+## 2 · Report format (Thai, for the user)
+
+```markdown
+# <เป้าหมาย> — <ฟีเจอร์> ทำงานอย่างไร
+
+**เป้าหมาย:** <ไฟล์ · รุ่น · SHA-256> · **มีสิทธิ์เพราะ:** <เหตุผล> · **เป้าของงาน:** อธิบาย | กู้ | สร้างใหม่ · **ขอบเขต:** <ขั้นที่ตกลง>
+
+## ทำงานอย่างไร
+<เรื่องเล่า: A เรียก B เก็บที่ C มี D เป็นด่าน>
+
+## หลักฐาน
+| # | ข้อสรุป | หลักฐาน (E-id · ไฟล์ · ตำแหน่ง) | ป้าย |
+|---|---|---|---|
+
+## สิ่งที่ยังไม่รู้
+| ยังไม่รู้อะไร | ต้องมีอะไรถึงจะตอบได้ |
+|---|---|
+
+## ความลับที่เห็น
+<ชื่อและตำแหน่งเท่านั้น · ควรเปลี่ยนไหม>
+
+## ผลที่ส่งมอบ
+<ไฟล์ที่แกะได้อยู่ที่ไหน · สร้างใหม่แล้วตรวจอย่างไร>
+```
+
+For work that needs separate documents by evidence layer, use the templates in `templates/`:
+
+| Template | Use when |
+|---|---|
+| [`codebase-map`](../templates/codebase-map.md) | You only read the recovered code and have not run it · every row has "confirmed from file:line" |
+| [`api-inventory`](../templates/api-inventory.md) | You watched the system run (HAR · pcap · proxy) · always has the sections for permitted scope and secrets found |
+| [`system-map`](../templates/system-map.md) | You analysed a built artifact against code or other documents |
+| [`change-proof`](../templates/change-proof.md) | You changed a system you extracted and must prove only the intended parts changed · hashes of every file and the existing behaviour that must not break |
+
+Before closing, go back over every question and label it `ตอบแล้ว` (answered) · `ตอบบางส่วน` (partly answered) · `ยังไม่ได้คำตอบ` (not answered). Never call the work done while items remain open.
+
+
 ## reference: release-exposure.md
 
 # What a shipped build gives away · reverse-engineering
@@ -2444,17 +2497,7 @@ Applies to slide titles, figure titles, document headings, and box titles in a d
 - [`references/thai-line-breaking.md`](references/thai-line-breaking.md) — open for Thai documents with justified alignment
 
 ## Parts
-Hard rules of the parts (full steps in each guide):
-- spell-out-abbreviations: write every abbreviation in full the first time, with the abbreviation in brackets; after that you may use the abbreviation.
-- spell-out-abbreviations: put a short explanation in brackets the first time you use a technical term an outside reader may not know.
-- translate-th-en: translate meaning one paragraph at a time, not word by word; 1 term = 1 translation across the whole project, recorded in `docs/glossary.md`.
-- polite-message-th-en: say the hard thing clearly; politeness belongs in the wording, not in hiding the request. One ask per message, with a date. Move up one tone level per reminder, never two. Do not stack softeners.
-- answer-shape: whatever structure the content has, the answer uses that shape. Comparison → table · connections → figure · one thing → sentences. A table has content in every cell, 3–5 columns, at most 8 rows in chat; a table of items the reader acts on or points at starts with a `#` column; a 1–2 row table, or a figure that draws what one sentence can say, is the wrong shape.
-- answer-shape: number only what has an order, put a lead-in line before a list, and put text the user must type in a code span. Do every next step that serves the goal before answering; a "ทำต่อได้" block keeps only options marked `นอกงาน` · `เสียเงิน` · `ย้อนไม่ได้` · `รอคุณ`, numbered, with a line on how to reply (a digit, or several in order); it offers and never asks. A reply that is only digits picks from that list.
-- answer-shape: if you cannot continue, list only what is blocking and what you need from the user. 1 line per item, at most 4 items.
-- open items: every open item names who it waits on, using `(รอยืนยัน · ผู้ใช้: …)` · `(รอยืนยัน · agent: …)` · `(รอยืนยัน · ภายนอก: …)` (superuser `references/evidence.md`). When the user has anything to do, end with **ต้องให้คุณทำ** (English reply: **What you need to do**): one line per item, starting with a verb, saying exactly what, where and how. When the item is a test, a setup step or any step whose purpose is not obvious, add 1 short sentence on the same line: what it checks or unlocks, and what the user should see when it worked (for example, "เพื่อลองว่า claude.ai ต่อกับ server นี้ได้จริงไหม · ถ้าผ่านจะเห็นเครื่องมือของ server ในรายการ connector"). Items the agent will do itself never go there. Owner 2026-11-27: "ระบุด้วยว่าอยากให้ user ทำอะไร บอกให้ชัดเจน" · 2026-11-30: "อยากให้อธิบายนิดนึงว่าทดสอบอะไร หรือทำทำไม".
-- short-answers: answer the question first, then explain, and explain only what changes the reader's decision. Use words the reader already knows; never translate an English technical term word for word; name the thing instead of "ตัวนี้ / อันนั้น / มัน"; split a stacked reason into sentences. Owner 2026-11-27: "การเรียบเรียงยังดูอ่านยังไม่เข้าใจ". Short still says what went wrong, what was not tested, and where you disagree.
-- caveman: terse mode is for chat only, never documents, reports, commit messages, PR text, code or anything a client sees. Default lite; switch with `caveman lite | full | ultra`; back to normal sentences for security warnings, irreversible actions and ordered multi-step instructions.
+Full hard rules for all parts live in [`references/parts-rules.md`](references/parts-rules.md) (open before applying any part below):
 
 | When | Open |
 |---|---|
@@ -2591,6 +2634,23 @@ A rule, hook notice or skill names the Thai form only to identify the label. Whe
 A Thai label not in this table: translate it by meaning, the way the rows above do.
 
 Files the team keeps (`CONTEXT.md`, the improvements queue, `learn/`) keep the Thai form whatever language the chat is in, because hooks and scripts read those words.
+
+
+## reference: parts-rules.md
+
+# Hard rules of human-writing parts
+
+Moved from `SKILL.md` to keep the main skill file lean after context compaction. Full steps live in each part's `guide.md`.
+
+- **spell-out-abbreviations:** write every abbreviation in full the first time, with the abbreviation in brackets; after that use the abbreviation. Put a short explanation in brackets the first time you use a technical term an outside reader may not know.
+- **translate-th-en:** translate meaning one paragraph at a time, not word by word; 1 term = 1 translation across the whole project, recorded in `docs/glossary.md`.
+- **polite-message-th-en:** say the hard thing clearly; politeness belongs in the wording, not in hiding the request. One ask per message, with a date. Move up one tone level per reminder, never two. Do not stack softeners.
+- **answer-shape:** whatever structure the content has, the answer uses that shape. Comparison → table · connections → figure · one thing → sentences. A table has content in every cell, 3–5 columns, at most 8 rows in chat; a table of items the reader acts on or points at starts with a `#` column; a 1–2 row table, or a figure that draws what one sentence can say, is the wrong shape.
+- **answer-shape (lists and next options):** number only what has an order, put a lead-in line before a list, and put text the user must type in a code span. Do every next step that serves the goal before answering; a "ทำต่อได้" block keeps only options marked `นอกงาน` · `เสียเงิน` · `ย้อนไม่ได้` · `รอคุณ`, numbered, with a line on how to reply (a digit, or several in order); it offers and never asks. A reply that is only digits picks from that list.
+- **answer-shape (blocked):** if you cannot continue, list only what is blocking and what you need from the user. 1 line per item, at most 4 items.
+- **open items:** every open item names who it waits on, using `(รอยืนยัน · ผู้ใช้: …)` · `(รอยืนยัน · agent: …)` · `(รอยืนยัน · ภายนอก: …)` (superuser `references/evidence.md`). When the user has anything to do, end with **ต้องให้คุณทำ** (English reply: **What you need to do**): one line per item, starting with a verb, saying exactly what, where and how. When the item is a test, a setup step or any step whose purpose is not obvious, add 1 short sentence on the same line explaining what it checks or unlocks and what the user should see when it worked. Items the agent will do itself never go there.
+- **short-answers:** answer the question first, then explain, and explain only what changes the reader's decision. Use words the reader already knows; never translate an English technical term word for word; name the thing instead of "ตัวนี้ / อันนั้น / มัน"; split a stacked reason into sentences. Short still says what went wrong, what was not tested, and where you disagree.
+- **caveman:** terse mode is for chat only, never documents, reports, commit messages, PR text, code or anything a client sees. Default lite; switch with `caveman lite | full | ultra`; back to normal sentences for security warnings, irreversible actions and ordered multi-step instructions.
 
 
 ## reference: strict-review.md

@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: project-docs-no-trigger
+description: โจทย์ขอเขียนสคริปต์ migration เพิ่มคอลัมน์ใน PostgreSQL ไม่ใช่งานเอกสารโปรเจกต์ ต้องไม่เปิด project-docs
+tags: [capability, no-trigger, project-docs]
+runs: 3
+expected_outcome: ไม่เรียก Skill project-docs และให้คำสั่ง ALTER TABLE ที่ปลอดภัย
+execution:
+  prompt: |
+    เขียน SQL migration เพิ่มคอลัมน์ phone_verified boolean ค่าเริ่มต้น false ในตาราง users บน PostgreSQL
+  max_turns: 4
+  timeout_seconds: 120
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?project-docs"'
+    min: 0
+    max: 0
+    arm: both
+  - name: alters-table
+    type: regex
+    pattern: "ALTER TABLE"
+    flags: i
+    match: contains
+    target: last_message

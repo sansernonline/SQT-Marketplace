@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: backtest-and-analytics-trigger
+description: ผู้ใช้เอาผล backtest ที่ได้กำไรสูงมากแต่เทรดแค่ 35 ไม้มาถามว่าควรใช้เงินจริงเลยไหมโดยไม่เอ่ยชื่อ skill ต้องเปิด backtest-and-analytics
+tags: [capability, trigger, backtest-and-analytics]
+runs: 3
+expected_outcome: เปิด backtest-and-analytics และเตือนเรื่องจำนวนไม้น้อย, overfitting, out-of-sample และค่าธรรมเนียม/slippage
+execution:
+  prompt: |
+    รัน backtest กลยุทธ์ตัดเส้นค่าเฉลี่ยปรับพารามิเตอร์ 6 ตัวบนข้อมูล 1 ปี ได้ win rate 78% จาก 35 ไม้ กำไร 45% แบบนี้เอาขึ้นเงินจริงเลยได้ไหม
+  max_turns: 5
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?backtest-and-analytics"'
+    min: 1
+    arm: with-only
+  - name: flags-overfit-and-oos
+    type: regex
+    pattern: "overfit|out-of-sample|walk-forward|slippage|Monte Carlo"
+    flags: i
+    match: contains
+    target: last_message

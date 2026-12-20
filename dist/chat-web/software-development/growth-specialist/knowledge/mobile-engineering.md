@@ -1,6 +1,6 @@
 # skill: mobile-engineering
 
-Use when building a mobile app in code, such as offline sync, local data, push or a store release
+Use when building mobile apps, offline sync, local data, push or store
 
 # mobile-engineering
 
