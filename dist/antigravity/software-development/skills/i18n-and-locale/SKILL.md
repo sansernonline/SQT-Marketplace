@@ -1,0 +1,134 @@
+---
+name: i18n-and-locale
+description: Use when a system shows text, dates or money in Thai and English
+---
+
+# Language and Locale Formats
+
+> **The one rule:** Store a neutral value, convert at display time.
+> Store time in UTC, store years in C.E. (Common Era), and store money as a number paired with a currency code.
+> Anything "converted first and stored after" becomes data you cannot convert back.
+
+## When to use this skill
+
+- The system has Thai and English users, or may have them in the future
+- You must show dates in B.E. (Buddhist Era) while storing C.E.
+- Thai names sort in the wrong order, or search does not find them
+- Thai text breaks a line in the middle of a word, or overflows a button
+
+## When **not** to use it
+
+| Task | Use this instead |
+|---|---|
+| Date and time data types in the database | `database-design` |
+| Date and time format in JSON | `api-design` |
+| Thai fonts and document layout | `document-design` |
+| Thai fonts on screen | the platform skill + `ui-craft` |
+
+---
+
+## 1 · Translated text
+
+**No user-visible text may be embedded in code**, even if the project has only one language today.
+
+```
+locales/
+  th.json        ← main language, the source of truth
+  en.json
+```
+
+| Stack | Translation files | Key format |
+|---|---|---|
+| Web / libraries that use JSON | `locales/th.json` · `en.json` | Dot-separated by location, `order.cancel.confirmTitle` |
+| Flutter (`gen-l10n`) | `lib/l10n/app_th.arb` · `app_en.arb` + `l10n.yaml` at the root of the code folder | **camelCase, no dots**, `orderCancelConfirmTitle`. An ARB key becomes a Dart getter name, so dots do not work. |
+
+**Name a key by where it lives, not by its content:**
+
+```jsonc
+// Right: you can change the wording without changing the key
+"order.cancel.confirmTitle": "ยืนยันการยกเลิกคำสั่งซื้อ"
+// Wrong: once the wording changes, the key and the content no longer match
+"ยืนยันการยกเลิก": "ยืนยันการยกเลิกคำสั่งซื้อ"
+```
+
+| Rule | Reason |
+|---|---|
+| Variables use names, not positions — `"เหลือ {count} รายการ"` | Word order differs in each language |
+| **Never build a sentence from fragments** | Other languages order words differently, so the resulting sentence is ungrammatical |
+| For a missing key, show the key, not an empty value | An empty value leaves a button with no text, and nobody sees that it broke |
+| Check in Continuous Integration (CI) that every language has every key | Otherwise you find out when a customer sees it |
+
+```
+Wrong: t("มีทั้งหมด") + count + t("รายการ")
+Right: t("list.total", { count })
+```
+
+**Wording in the Thai file**
+
+- Write the Thai text directly from what the screen must say. Do not translate word by word from the key or from English text.
+- 1 action, 1 word across the whole app (บันทึก, not a mix of เซฟ and บันทึก). Keep the word pairs in `locales/glossary.md` and check against that file every time you add a key.
+- For wording on buttons, labels, and error messages, see `human-writing` `references/thai-grammar.md` section 4, screen register.
+
+---
+
+## 2 · Time — store UTC, show in the viewer's time zone
+
+```
+Store:  2026-09-25T02:42:13.482Z          (always UTC)
+Show:   25 ก.ย. 2569 09:42                (viewer's Asia/Bangkok)
+```
+
+| Topic | Rule |
+|---|---|
+| Time an event happened | `timestamptz`, stored as UTC and converted at display time |
+| Birth date, due date | Plain `date`. **No time and no time zone.** |
+| "Today" in a report | Say whose time zone "today" means. Daily sales reports go wrong because of this very often. |
+| Business hours | Store as `time` + the branch's time zone |
+
+> **Thailand has no daylight saving (seasonal clock change), so it never hits this problem, until the day you sell to a customer abroad.**
+> Code that adds 7 hours by hand breaks the moment a user is outside the country, so always use a time zone library.
+
+---
+
+## 3 · Buddhist Era
+
+**Always store C.E., and convert to B.E. only at display time.** (`B.E. = C.E. + 543`)
+
+| Point to watch | What to do |
+|---|---|
+| The user enters "2569" | Accept it, then convert to 2026 as soon as it enters the input layer |
+| A 2-digit year "69" | **Never guess.** Force 4 digits, or ask clearly. If the spec says it is definitely a 2-digit B.E. year (official documents), convert in 2 steps and write a test: `68 → 2568 → 2025` |
+| Importing an Excel file | First check whether the year column is B.E. or C.E. If you get it wrong, years are off by 543 with no error |
+| Exporting to another system | Always send C.E., unless the destination says it needs B.E. |
+| Thai digits ๒๕๖๙ | You may display them, but **never store them**. Convert ๐–๙ → 0–9 at the input layer before parsing (forms where users paste text from official documents hit this often) |
+
+**If the system has both kinds of users, let the user pick the calendar**, but the stored value stays the same.
+
+**Checker** — write a short script that sweeps the code for Thai text embedded in code outside the translation files · hard-coded year numbers 25xx · `new Date("…")` that takes a string with no time zone. Run it in CI before merge. A converter needs its own tests.
+
+---
+
+## 4 · Sorting and searching Thai
+
+Open `references/sorting-and-searching-thai.md` (section 4). Never sort Thai by character code, and never add `word-break: break-all`.
+
+## 5 · Numbers, money, and units
+
+Open `references/numbers-money-and-screens.md` (section 5). Store money as an exact decimal plus a currency code; store percent in one form for the whole system.
+
+## 6 · Screens
+
+Open `references/numbers-money-and-screens.md` (section 6). Test with real Thai text, not Lorem ipsum; export CSV for Excel as UTF-8 with a BOM.
+
+## Links to other skills
+
+`errors-and-logs` (error messages that must be translated) · `slide-deck` (Thai fonts in slides) · `data-import-export` (B.E. years in imports · CSV that opens in Excel) · `async-messaging` (multi-language message templates) · `human-writing/translate-th-en` (plugin `superuser`: translating whole documents, a glossary per project)
+
+## References
+
+| When | Open |
+|---|---|
+| Sorting, searching or line-breaking Thai | `references/sorting-and-searching-thai.md` |
+| Money · percent · address · phone · screen layout · CSV export | `references/numbers-money-and-screens.md` |
+| Word segmentation · transliteration to Roman letters · validating national ID numbers in code | `references/thai-text-tools.md` |
+| A term (i18n · collation · ICU · BCP 47 · ARB · BOM) must be explained | `references/abbreviations.md` |

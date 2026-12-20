@@ -1,0 +1,51 @@
+---
+name: developer-experience
+description: Use when building an SDK or dev docs, or auditing developer experience
+argument-hint: <dx-audit | sdk-design> <details>
+---
+
+# developer-experience
+
+Products whose users are developers: developer experience (DX) · SDK · technical documentation and content
+
+**Open only the files that match the job.** Do not read them all, because each file is the full guide to its topic.
+
+## Topics
+
+| Use when | Read |
+|---|---|
+| optimizing developer experience — time-to-hello-world, error messages, local dev setup, CLI usability, sample apps, onboarding flows. DX-as-a-discipline patterns | [`references/developer-experience.md`](references/developer-experience.md) |
+| designing or refactoring SDKs — API surface, language idioms, type safety, error handling, retries, pagination, streaming, file uploads. Concrete patterns by language | [`references/sdk-design-patterns.md`](references/sdk-design-patterns.md) |
+| creating technical content for developers — blog posts, tutorials, videos, sample apps, conference talks. Patterns for technical content that resonates | [`references/technical-content.md`](references/technical-content.md) |
+
+## Role guides
+
+An agent called in for this area opens its own role file before starting.
+
+| Role | Read | Agent |
+|---|---|---|
+| planning developer advocacy programs, creating technical content (blog, video, talks), running developer events, building developer communities, or measuring DevRel impact | [`references/agent-devrel-engineer.md`](references/agent-devrel-engineer.md) | `devrel-engineer` |
+| building documentation platforms, API reference generation, docs-as-code workflows, search optimization, or measuring docs effectiveness. Engineer-focused — works alongside technical writers | [`references/agent-docs-engineer.md`](references/agent-docs-engineer.md) | `devrel-engineer` |
+| designing developer experience for products targeting developers — onboarding, error messages, CLI tools, error UX, time-to-hello-world optimization | [`references/agent-dx-engineer.md`](references/agent-dx-engineer.md) | `devrel-engineer` |
+| building or maintaining SDKs in multiple languages — design, code generation, versioning, type safety, idiomatic API per language | [`references/agent-sdk-builder.md`](references/agent-sdk-builder.md) | `devrel-engineer` |
+
+## Agents in this area
+
+`devrel-engineer`
+
+## Modes (run as a command)
+
+`/software-development:developer-experience <dx-audit | sdk-design> <details>`
+
+Two modes. Read the first word of **$ARGUMENTS**: if it names a mode, run that mode on the rest; otherwise pick the mode that fits the request and say which one you chose.
+
+| Mode | What it does |
+|---|---|
+| `dx-audit` | Audit developer experience using devrel-engineer agent. Measures time to first hello world (TTFHW), error UX, sample quality, onboarding flow. |
+| `sdk-design` | Design SDK using devrel-engineer agent. Covers multi-language, idioms, types, errors. |
+
+Full steps of each mode → [references/design-modes.md](references/design-modes.md)
+
+## References
+
+- [`references/sources.md`](references/sources.md) — open to re-check dated figures, prices and rules, and their sources

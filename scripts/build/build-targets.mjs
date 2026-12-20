@@ -20,6 +20,7 @@
  *   dist/claude-web/<plugin>.zip         claude.ai (Cowork / แชทเว็บ) อัปโหลดทีละไฟล์
  *   dist/codex/<plugin>/                 OpenAI Codex CLI → .agents/skills · .codex/agents/*.toml · AGENTS.md
  *   dist/gemini-cli/<plugin>/            Gemini CLI extension → gemini-extension.json · skills · agents · commands/*.toml
+ *   dist/antigravity/<plugin>/           Google Antigravity plugin → plugin.json · skills (คำสั่ง = skill เรียกเอง) · agents · rules/AGENTS.md
  *   dist/kimi/<plugin>/                  Kimi Code CLI plugin → kimi.plugin.json · skills (คำสั่ง = skill เรียกเอง) · agents · KIMI.md
  *   dist/hermes/<plugin>/                Hermes Agent → skills (คำสั่ง และบทบาทเป็น skill role-<ชื่อ>) · HERMES.md
  *   dist/chat-web/<plugin>/<บทบาท>/     ChatGPT Custom GPT / Gemini บนเว็บ → instructions.md + knowledge/ (รวมไม่เกิน 10 ไฟล์)
@@ -144,7 +145,8 @@ function mergedSuperuser(p) {
   const own = p.skillByName.get("superuser"), base = core?.skillByName.get("superuser");
   if (!own || !base) return null;
   const branch = own.body.replace(POINTER_LINE, "").replace(/^# [^\n]*\n\n?/, "");
-  return { ...own, body: `${base.body.trimEnd()}\n\n---\n\n# ส่วนของสาขา ${p.plugin}\n\n${branch}` };
+  const branchDoc = `# ส่วนของสาขา ${p.plugin}\n\n${branch}`;
+  return { ...own, body: `${base.body.trimEnd()}\n\n---\n\n${branchDoc}`, coreBody: base.body, branchDoc };
 }
 const plugins = loaded.map((p) => {
   const fromCore = p.dependsOn("superuser") && core;
@@ -234,13 +236,23 @@ function placeTree(src, out, from) {
 }
 
 // วาง skill ทุกตัวของ plugin ลงโฟลเดอร์ปลายทาง · superuser สาขา → SKILL.md แกน + สาขา และ reference กับ playbook ของแกนที่สาขาไม่มี
-function placeSkills(p, dir) {
+// maxBodyBytes: ปลายทางที่ตัดเนื้อ SKILL.md เกินขนาด (Antigravity) → ส่วนสาขาย้ายไป BRANCH.md ข้างกัน ลิงก์สัมพัทธ์จึงยังถูก
+const BRANCH_FILE = "BRANCH.md";
+function placeSkills(p, dir, { maxBodyBytes = Infinity } = {}) {
   const root = dirname(dir);
   for (const s of p.skills) placeTree(s.path, join(dir, s.name), s.from);
   placeTree(join(p.dir, "playbooks"), join(root, "playbooks"), "playbooks");
   if (!p.merged) return;
   const head = readFileSync(join(p.merged.path, "SKILL.md"), "utf8").match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/)?.[0] ?? "";
-  write(join(dir, "superuser", "SKILL.md"), relinkDist(`${head}\n${p.merged.body}`, "skills/superuser/SKILL.md"));
+  const from = "skills/superuser/SKILL.md";
+  if (Buffer.byteLength(p.merged.body) <= maxBodyBytes) {
+    write(join(dir, "superuser", "SKILL.md"), relinkDist(`${head}\n${p.merged.body}`, from));
+  } else {
+    const pointer = `> **อ่าน [\`${BRANCH_FILE}\`](${BRANCH_FILE}) ต่อทันที** · ส่วนของสาขา ${p.plugin} (กฎ playbook agent ของสาขา) อยู่ที่นั่น เพราะไฟล์นี้ยาวเกินที่โหลดได้\n\n`;
+    const core = p.merged.coreBody.replace(/^(# [^\n]*\n\n?)/, `$1${pointer}`);
+    write(join(dir, "superuser", "SKILL.md"), relinkDist(`${head}\n${core}`, from));
+    write(join(dir, "superuser", BRANCH_FILE), relinkDist(p.merged.branchDoc, from));
+  }
   for (const f of p.shared.filter((f) => /^(skills\/superuser|playbooks)\//.test(f.name))) {
     const out = f.name.startsWith("playbooks/") ? join(root, f.name) : join(dir, f.name.replace(/^skills\//, ""));
     if (f.name.endsWith(".md")) write(out, relinkDist(readFileSync(f.path, "utf8"), f.name)); else cpSync(f.path, out, COPY);
@@ -295,6 +307,40 @@ function buildGemini(p) {
   }, null, 2) + "\n");
 
   write(join(out, "GEMINI.md"), contextFile(p, "Gemini CLI",
+    "เรียกใช้เป็น subagent ด้วยชื่อ · คำสั่งสำเร็จรูปเรียกด้วย `/ชื่อคำสั่ง`"));
+}
+
+// ── Google Antigravity (plugin) ───────────────────────────────────────
+// เอกสาร antigravity.google/docs/build-plugins · /skills · /subagents · /rules-workflows (อ่าน 2026-12-20)
+// plugin.json · skills/<ชื่อ>/SKILL.md · agents/<ชื่อ>.md · rules/AGENTS.md (บริบทที่เปิดตลอด) · ติดตั้งด้วย agy plugin install <โฟลเดอร์>
+// workflows ประกาศเลิกใช้และให้ย้ายไป skill → คำสั่งเป็น skill ที่ผู้ใช้เรียกเอง
+const ANTIGRAVITY_SKILL_BODY_MAX = 24000; // ไบต์ · เกินนี้ Antigravity โหลดแค่ส่วนต้น (เอกสาร /skills · agy plugin validate เตือน)
+
+function buildAntigravity(p) {
+  const out = join(DIST, "antigravity", p.plugin);
+  placeSkills(p, join(out, "skills"), { maxBodyBytes: ANTIGRAVITY_SKILL_BODY_MAX });
+
+  for (const c of p.commands) {
+    write(join(out, "skills", c.name, "SKILL.md"),
+      frontmatter({ name: c.name, description: c.fields.description, "disable-model-invocation": true })
+      + c.body.replaceAll("$ARGUMENTS", "สิ่งที่ผู้ใช้ระบุมากับคำสั่ง"));
+  }
+
+  // ตัด tools/model เหมือน Gemini เพราะชื่อเครื่องมือของ Claude ไม่ตรงกับของ Antigravity
+  for (const a of p.agents) {
+    write(join(out, "agents", `${a.name}.md`),
+      frontmatter({ name: a.name, description: a.fields.description }) + a.body);
+  }
+
+  write(join(out, "plugin.json"), JSON.stringify({
+    name: `sqt-${p.plugin}`,
+    displayName: `SQT ${p.plugin}`,
+    version: p.version,
+    description: p.description,
+    ...(p.meta.author && { author: p.meta.author }),
+  }, null, 2) + "\n");
+
+  write(join(out, "rules", "AGENTS.md"), contextFile(p, "Google Antigravity",
     "เรียกใช้เป็น subagent ด้วยชื่อ · คำสั่งสำเร็จรูปเรียกด้วย `/ชื่อคำสั่ง`"));
 }
 
@@ -549,6 +595,7 @@ function distReadme(rows) {
 | claude.ai (Cowork / แชทเว็บ) | \`claude-web/<plugin>.zip\` | อัปโหลดทีละไฟล์ |
 | OpenAI Codex CLI | \`codex/<plugin>/\` | คัดลอกเนื้อในโฟลเดอร์ไปไว้รากโปรเจกต์ |
 | Gemini CLI | \`gemini-cli/<plugin>/\` | \`gemini extensions install <โฟลเดอร์>\` |
+| Google Antigravity (IDE · CLI) | \`antigravity/<plugin>/\` | \`agy plugin install <โฟลเดอร์>\` |
 | Kimi Code CLI | \`kimi/<plugin>/\` | \`/plugins install <โฟลเดอร์>\` ในหน้าจอ Kimi |
 | Hermes Agent | \`hermes/<plugin>/\` | ใส่ \`<โฟลเดอร์>/skills\` ใน \`skills.external_dirs\` ของ \`~/.hermes/config.yaml\` แล้ว \`/reload-skills\` · คัด \`HERMES.md\` ไปรากโปรเจกต์ถ้าต้องการบริบท |
 | ChatGPT Custom GPT · Gemini บนเว็บ (skill หรืออัปทั้งโฟลเดอร์) | \`chat-web/<plugin>/<บทบาท>/\` | ดู \`chat-web/README.md\` |
@@ -557,7 +604,9 @@ function distReadme(rows) {
 |---|---|---:|---:|---:|---:|
 ${table}
 
-ไฟล์ .zip ภายใน skill (เช่นคลังไอคอน) ไม่อยู่ใน \`claude-web/\` เพราะหน้าเว็บแตกไฟล์ไม่ได้ · ชุด codex · gemini-cli · kimi · hermes มีครบ
+ไฟล์ .zip ภายใน skill (เช่นคลังไอคอน) ไม่อยู่ใน \`claude-web/\` เพราะหน้าเว็บแตกไฟล์ไม่ได้ · ชุด codex · gemini-cli · antigravity · kimi · hermes มีครบ
+
+Antigravity: โหลดเนื้อ \`SKILL.md\` ได้ไม่เกิน 24,000 ไบต์ · \`superuser\` ของ plugin สาขายาวเกิน จึงแยกส่วนสาขาไปไว้ \`skills/superuser/BRANCH.md\` และบรรทัดแรกของ \`SKILL.md\` สั่งให้อ่านต่อ
 
 Hermes: อย่าวางใน \`.hermes/skills\` ของโปรเจกต์ ตัวสแกนของ Hermes กัก skill \`superuser\` ไว้ (อ่านรายการคำสั่งที่ด่าน guard ห้าม เช่น \`rm -rf\` ว่าเป็นคำสั่งอันตราย และไฟล์เกิน 50 ไฟล์) · \`skills.external_dirs\` ไม่ผ่านตัวสแกนนี้ (ตรวจกับ Hermes v0.23.1 วันที่ 2026-11-15) · skill กลางอยู่ในทุก plugin ใส่หลาย plugin แล้วชื่อจะซ้ำ ยังไม่ได้ตรวจว่า Hermes เลือกตัวไหน
 `);
@@ -572,6 +621,7 @@ for (const p of plugins) {
   const zip = buildClaudeWeb(p);
   buildCodex(p);
   buildGemini(p);
+  buildAntigravity(p);
   buildKimi(p);
   buildHermes(p);
   tooLong.push(...buildChatWeb(p));

@@ -1,0 +1,120 @@
+#!/usr/bin/env node
+// Show every task folder in _to_delete/ with its status, age and size, so finished work is visible without moving folders (../guide.md step 9)
+//   node task-folders.mjs [project root]              summary · folders still open · delete candidates
+//   node task-folders.mjs [project root] --all        one line per folder
+//   node task-folders.mjs [project root] --days 30    how old a candidate must be (default 14, counted from the date in the folder name)
+//   node task-folders.mjs [project root] --plan       also write the candidates to _to_delete/delete-plan.txt · deletes nothing · then run delete-plan-check.mjs
+//   node task-folders.mjs --self-test
+// Status comes from the tracker, never from the folder: the newest line in .claude/superuser/ CONTEXT.md · CONTEXT-archive.md · HISTORY.md
+// that cites _to_delete/<folder> ("newest" = the date and time the line starts with; a tie keeps the open reading)
+// One line often covers several tasks, so the status word that counts is the last one before the citation, else the first after it
+//   open    = an open word (ทำอยู่ · ค้างอยู่ · ติด · รออนุมัติ · รอยืนยัน · ต่อไป: · doing · blocked · pending · next:)
+//   done    = เสร็จ or done, or the folder is cited only in HISTORY.md (closed work)
+//   cited   = cited with no status word · none = cited nowhere
+//   undated = no date at the start of the name (a tool's fixed folder such as bench/, or an old folder) · age from the folder's own time
+// Candidate = done or none, at least --days old · undated, open and cited never are · the owner still decides what is deleted
+import { readdirSync, readFileSync, existsSync, statSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+
+const TASK = /^(\d{4}-\d{2}-\d{2})-[a-z0-9-]+$/;
+// ติด only as a whole word: Thai has no spaces, and ติดตั้ง ติดต่อ ติดตาม are not status words
+// A negated done word ("ยังไม่เสร็จ" · "not done") is open; listing it first lets it win over the bare done word
+const OPEN = "ยังไม่เสร็จ|ไม่เสร็จ|\\bnot (?:yet )?done\\b|ทำอยู่|ค้างอยู่|ค้าง:|รออนุมัติ|รอผู้ใช้|รอยืนยัน|ต่อไป:|ติด(?=[\\s:·*)]|$)|\\b(?:doing|in progress|blocked|pending|awaiting|next:)";
+const DONE = "เสร็จ|\\bdone\\b";
+const WORD = new RegExp(`(${OPEN})|(${DONE})`, "gi");
+const STAMP = /^\s*(?:[-*]\s*)?\**(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)/;
+const DAY = 86400000;
+
+const lines = (f) => (existsSync(f) ? readFileSync(f, "utf8").split(/\r?\n/) : []);
+const cites = (line, name) => line.includes(`_to_delete/${name}`) && new RegExp(`_to_delete/${name}(?![a-z0-9-])`).test(line);
+const stampOf = (line) => (line.match(STAMP)?.[1] ?? "").replace("T", " ");
+
+// The status word nearest the citation: the last one before it, else the first one after it
+// Folder names are blanked first, so "2026-12-07-pending-check" or "cleanup-done" is not read as a status word
+export function lineStatus(line, name) {
+  const at = new RegExp(`_to_delete/${name}(?![a-z0-9-])`).exec(line)?.index ?? -1;
+  const masked = line.replace(/_to_delete\/[A-Za-z0-9._-]+/g, (m) => " ".repeat(m.length));
+  const words = [...masked.matchAll(WORD)].map((m) => ({ at: m.index, open: Boolean(m[1]) }));
+  const hit = words.filter((w) => w.at < at).at(-1) ?? words.find((w) => w.at > at);
+  return hit ? (hit.open ? "open" : "done") : "cited";
+}
+
+function bytesIn(dir) {
+  let total = 0;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) total += bytesIn(p);
+    else if (e.isFile()) { try { total += statSync(p).size; } catch { /* removed while counting */ } }
+  }
+  return total;
+}
+
+// tracker = { live: lines of CONTEXT.md and CONTEXT-archive.md, history: lines of HISTORY.md }
+export function statusOf(name, tracker) {
+  const live = tracker.live.filter((l) => cites(l, name));
+  if (!live.length) return tracker.history.some((l) => cites(l, name)) ? "done" : "none";
+  const newest = live.map(stampOf).sort().at(-1);
+  const top = live.filter((l) => stampOf(l) === newest);
+  const found = top.map((l) => lineStatus(l, name));
+  return ["open", "done", "cited"].find((s) => found.includes(s));
+}
+
+export function readTracker(root) {
+  const team = join(root, ".claude", "superuser");
+  return { live: [...lines(join(team, "CONTEXT.md")), ...lines(join(team, "CONTEXT-archive.md"))], history: lines(join(team, "HISTORY.md")) };
+}
+
+export function scan(root, { now = Date.now(), days = 14 } = {}) {
+  const base = join(root, "_to_delete");
+  if (!existsSync(base)) return null;
+  const tracker = readTracker(root);
+  return readdirSync(base, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => {
+    const full = join(base, e.name), date = e.name.match(TASK)?.[1];
+    const since = date ? Date.parse(`${date}T00:00:00`) : statSync(full).mtimeMs;
+    const status = date ? statusOf(e.name, tracker) : "undated";
+    const ageDays = Number.isNaN(since) ? null : Math.max(0, Math.floor((now - since) / DAY));
+    const candidate = (status === "done" || status === "none") && ageDays != null && ageDays >= days;
+    return { name: e.name, status, ageDays, bytes: bytesIn(full), candidate };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export const mb = (n) => `${(n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB`;
+const row = (f) => `  ${f.status.padEnd(7)} ${String(f.ageDays ?? "-").padStart(3)}d ${mb(f.bytes).padStart(8)}  ${f.name}`;
+
+export function writePlan(root, folders, days, today) {
+  const plan = join(root, "_to_delete", "delete-plan.txt");
+  if (existsSync(plan)) return `not written: ${plan} already exists · read it, then delete or rename it and run again`;
+  const picked = folders.filter((f) => f.candidate).map((f) => `_to_delete/${f.name}`);
+  writeFileSync(plan, [`# task-folders.mjs ${today} · done or cited nowhere, at least ${days} days old · the owner reviews before anything is deleted`, ...picked, ""].join("\n"));
+  return `wrote ${picked.length} folder(s) to ${plan} · nothing deleted · next: node delete-plan-check.mjs "${plan}"`;
+}
+
+export function report(folders, { all = false, days = 14 } = {}) {
+  const count = (s) => folders.filter((f) => f.status === s).length;
+  const out = [`_to_delete/: ${folders.length} folders · ${mb(folders.reduce((n, f) => n + f.bytes, 0))} · open ${count("open")} · done ${count("done")} · cited ${count("cited")} · none ${count("none")} · undated ${count("undated")}`];
+  if (all) return [...out, ...folders.map(row)];
+  const open = folders.filter((f) => f.status === "open");
+  if (open.length) out.push("open, keep:", ...open.map(row));
+  const cand = folders.filter((f) => f.candidate);
+  out.push(`delete candidates (done or none, at least ${days} days): ${cand.length} · ${mb(cand.reduce((n, f) => n + f.bytes, 0))}`, ...cand.slice(0, 15).map(row));
+  if (cand.length > 15) out.push(`  … ${cand.length - 15} more · --all lists every folder`);
+  return out;
+}
+
+function main(argv) {
+  if (argv.includes("--self-test")) return import("./task-folders.test.mjs").then((t) => t.selfTest());
+  const d = argv.indexOf("--days"), days = d >= 0 ? Number(argv[d + 1]) : 14;
+  if (d >= 0 && !(days >= 0)) return fail("--days needs a number of days, such as --days 30");
+  const root = resolve(argv.find((a, i) => !a.startsWith("--") && (d < 0 || i !== d + 1)) ?? ".");
+  const folders = scan(root, { days });
+  if (!folders) return fail(`no _to_delete/ in ${root} · pass the project root, such as node task-folders.mjs "<project root>"`);
+  console.log(report(folders, { all: argv.includes("--all"), days }).join("\n"));
+  if (argv.includes("--plan")) console.log(writePlan(root, folders, days, new Date().toISOString().slice(0, 10)));
+}
+
+function fail(message) {
+  console.error(message);
+  process.exitCode = 1;
+}
+
+if (process.argv[1]?.endsWith("task-folders.mjs")) main(process.argv.slice(2));

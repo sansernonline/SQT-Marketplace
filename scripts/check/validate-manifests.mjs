@@ -10,6 +10,7 @@
  * ตรวจอะไร
  *   Claude Code   .claude-plugin/marketplace.json · plugins/<p>/.claude-plugin/plugin.json · hooks/hooks.json (ไฟล์ที่ command ชี้ต้องมี) · icon · dependencies
  *   Gemini CLI    dist/gemini-cli/<p>/gemini-extension.json  (ชื่อ sqt-<p> · รุ่นตรง plugin.json · ไฟล์ context มี)
+ *   Antigravity   dist/antigravity/<p>/plugin.json           (ชื่อ sqt-<p> · รุ่นตรง plugin.json · มี rules/AGENTS.md)
  *   Kimi          dist/kimi/<p>/kimi.plugin.json             (ชื่อ · รุ่น · skills/agents/systemPromptPath ชี้ของที่มี)
  *   Codex         dist/codex/<p>/.codex/agents/*.toml        (มี name และ description)
  *   claude.ai     dist/claude-web/<p>.zip                    (มีไฟล์)
@@ -97,8 +98,16 @@ export function checkManifests(root, { dist = true } = {}) {
         sameVer(gRel, g.version);
         if (g.contextFileName && !existsSync(join(root, 'dist/gemini-cli', n, g.contextFileName))) problems.push(`${gRel} · contextFileName ${g.contextFileName} ไม่มีไฟล์`);
       }
+      const aRel = `dist/antigravity/${n}/plugin.json`;
+      const a = existsSync(join(root, aRel)) ? readJson(join(root, aRel), problems, aRel) : (problems.push(`${aRel} · ไม่มีไฟล์ — ${fix}`), null);
+      if (a) {
+        inspected++;
+        if (a.name !== `sqt-${n}`) problems.push(`${aRel} · name "${a.name}" ควรเป็น sqt-${n}`);
+        sameVer(aRel, a.version);
+        if (!existsSync(join(root, 'dist/antigravity', n, 'rules/AGENTS.md'))) problems.push(`${aRel} · ไม่มี rules/AGENTS.md`);
+      }
       const kRel = `dist/kimi/${n}/kimi.plugin.json`;
-      const k = existsSync(join(root, kRel)) ? readJson(join(root, kRel), problems, kRel) : (problems.push(`${kRel} · ไม่มีไฟล์ — ${fix}`), null);
+      const k =existsSync(join(root, kRel)) ? readJson(join(root, kRel), problems, kRel) : (problems.push(`${kRel} · ไม่มีไฟล์ — ${fix}`), null);
       if (k) {
         inspected++;
         if (k.name !== `sqt-${n}`) problems.push(`${kRel} · name "${k.name}" ควรเป็น sqt-${n}`);
@@ -131,6 +140,8 @@ function selfTest() {
     put('plugins/a/hooks/h.mjs', '');
     put('dist/gemini-cli/a/gemini-extension.json', { name: 'sqt-a', version: '1.2.3', contextFileName: 'GEMINI.md' });
     put('dist/gemini-cli/a/GEMINI.md', '');
+    put('dist/antigravity/a/plugin.json', { name: 'sqt-a', version: '1.2.3' });
+    put('dist/antigravity/a/rules/AGENTS.md', '');
     put('dist/kimi/a/kimi.plugin.json', { name: 'sqt-a', version: '1.2.3', skills: './skills/', agents: './agents/', systemPromptPath: './KIMI.md' });
     put('dist/kimi/a/skills/x', ''); put('dist/kimi/a/agents/x', ''); put('dist/kimi/a/KIMI.md', '');
     put('dist/codex/a/.codex/agents/r.toml', 'name = "r"\ndescription = "d"\n');
@@ -145,6 +156,8 @@ function selfTest() {
     ['dependency ชี้ plugin ที่ไม่มี', () => put('plugins/a/.claude-plugin/plugin.json', { name: 'a', version: '1.2.3', description: 'd', dependencies: [{ name: 'zzz' }] }), /plugin "zzz" ที่ไม่มี/],
     ['hook ชี้ไฟล์ที่ไม่มี', () => rmSync(join(t, 'plugins/a/hooks/h.mjs')), /เรียก hooks\/h\.mjs ที่ไม่มี/],
     ['gemini รุ่นเก่า', () => put('dist/gemini-cli/a/gemini-extension.json', { name: 'sqt-a', version: '1.0.0', contextFileName: 'GEMINI.md' }), /dist เก่า/],
+    ['antigravity ชื่อผิด', () => put('dist/antigravity/a/plugin.json', { name: 'a', version: '1.2.3' }), /ควรเป็น sqt-a/],
+    ['antigravity ไม่มี rules/AGENTS.md', () => rmSync(join(t, 'dist/antigravity/a/rules/AGENTS.md')), /ไม่มี rules\/AGENTS\.md/],
     ['kimi systemPromptPath หาย', () => rmSync(join(t, 'dist/kimi/a/KIMI.md')), /systemPromptPath .* ชี้ของที่ไม่มี/],
     ['codex toml ไม่มี description', () => put('dist/codex/a/.codex/agents/r.toml', 'name = "r"\n'), /ไม่มี description/],
     ['zip หาย', () => rmSync(join(t, 'dist/claude-web/a.zip')), /a\.zip · ไม่มีไฟล์/],
@@ -153,7 +166,7 @@ function selfTest() {
   const report = (pass, name) => { total++; if (pass) ok++; console.log(`  ${pass ? 'ผ่าน' : 'ล้ม'} ${name}`); };
   good();
   const base = checkManifests(t);
-  report(base.problems.length === 0 && base.inspected === 6, `ชุดที่ถูกต้องผ่าน และเปิดอ่านจริง 6 manifest (ได้ ${base.inspected} · ปัญหา ${base.problems.length})`);
+  report(base.problems.length === 0 && base.inspected === 7, `ชุดที่ถูกต้องผ่าน และเปิดอ่านจริง 7 manifest (ได้ ${base.inspected} · ปัญหา ${base.problems.length})`);
   for (const [name, mutate, want] of breaks) {
     good(); mutate();
     const r = checkManifests(t);
