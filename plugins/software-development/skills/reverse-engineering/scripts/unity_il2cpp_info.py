@@ -95,6 +95,9 @@ def main():
     except UnsupportedVersion as e:
         print(f"error: {e}", file=sys.stderr)
         sys.exit(EXIT_UNSUPPORTED_VERSION)
+    except (ValueError, OSError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        sys.exit(2)
     if args.json:
         print(json.dumps(info, indent=2))
     else:

@@ -55,6 +55,14 @@ class InspectMetadataTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.inspect_metadata(make_metadata(29, magic=0x12345678))
 
+    def test_should_exit_2_without_traceback_when_file_is_not_metadata(self):
+        for data in (b"\x00" * 5000, b"short"):
+            r = run_cli(data)
+
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("error:", r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

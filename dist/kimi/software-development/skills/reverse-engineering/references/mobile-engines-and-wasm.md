@@ -13,7 +13,7 @@ Open when triage finds Flutter (`libapp.so`), React Native Hermes (`index.androi
 
 ## 3 · Unity IL2CPP
 - Locate `global-metadata.dat` (`assets/bin/Data/Managed/Metadata/` on Android or `Data/Managed/Metadata/` on desktop/iOS) and `libil2cpp.so` / `GameAssembly.dll`.
-- Run `python -I scripts/unity_il2cpp_info.py <global-metadata.dat>` to verify the header magic (`0xFAB11BAF`), the metadata version and assembly hints. It prints the header tables only for versions 23–31, the range Il2CppDumper and Cpp2IL both read (source URLs beside `SUPPORTED_VERSIONS` in the script, read 2026-12-21); any other version exits 3 naming the version, and `--force` prints only magic, version, size and dll hints, because a header read with the wrong layout gives offsets that look right and are not. If magic does not match, the metadata is encrypted or obfuscated — stop and log under `ค้างอยู่`.
+- Run `python -I scripts/unity_il2cpp_info.py <global-metadata.dat>` to verify the header magic (`0xFAB11BAF`), the metadata version and assembly hints. It prints the header tables only for versions 23–31, the range Il2CppDumper and Cpp2IL both read (source URLs beside `SUPPORTED_VERSIONS` in the script, read 2026-12-21); any other version exits 3 naming the version, and `--force` prints only magic, version, size and dll hints, because a header read with the wrong layout gives offsets that look right and are not. If magic does not match (exit 2 with `error:`), the metadata is encrypted or obfuscated — stop and log under `ค้างอยู่`.
 - Follow up with **Il2CppDumper** (`https://github.com/Perfare/Il2CppDumper`) to produce `dump.cs` and Ghidra symbol scripts.
 
 ## 4 · WebAssembly (`.wasm`)
