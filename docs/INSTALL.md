@@ -230,7 +230,7 @@ hook เขียน log เฉพาะโปรเจกต์ที่มี 
 
 `dist/claude-web/<plugin>.zip` คือ plugin ที่บีบอัดไว้ 1 ไฟล์ต่อ 1 plugin · **อัปโหลดเข้า claude.ai** แล้วใช้ skill ได้ใน Cowork และแชทบนเว็บหรือเดสก์ท็อปด้วย ไม่ใช่แค่ใน Claude Code
 
-**`software-development.zip`:** 50 skills · 37 agents · 1 commands · `plugin.json` v4.19.0 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
+**`software-development.zip`:** 50 skills · 37 agents · 1 commands · `plugin.json` v4.20.0 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
 
 ---
 
@@ -368,16 +368,52 @@ gemini extensions install ./dist/gemini-cli/software-development
 
 ### Google Antigravity (IDE · CLI)
 
-`dist/antigravity/<plugin>/` เป็น plugin 1 ตัวต่อ 1 plugin (`plugin.json`) · ติดตั้งได้ทั้งโฟลเดอร์:
+`dist/antigravity/<plugin>/` เป็น plugin 1 ตัวต่อ 1 plugin (`plugin.json`) ติดตั้งได้ทั้งโฟลเดอร์ ขั้นตอนข้างล่างลองครบทุกขั้นกับ agy 1.5.32 บน Windows เมื่อ 2026-12-21
+
+**1. ตรวจก่อนติดตั้ง (ไม่บังคับ)** คำสั่งนี้อ่านอย่างเดียว ไม่ติดตั้งอะไร ถ้าผ่านจะขึ้น `✔ Validation passed`
 
 ```bash
-agy plugin install ./dist/antigravity/software-development
+agy plugin validate ./dist/antigravity/software-development --strict
 ```
 
-- ตรวจก่อนติดตั้งได้ด้วย `agy plugin validate ./dist/antigravity/software-development --strict` (ผ่านครบ 6 plugin กับ agy 1.5.32 เมื่อ 2026-12-20)
-- skill และ subagent ถูกโหลดเองเมื่องานตรงกับคำอธิบาย · คำสั่งสำเร็จรูปเรียกด้วย `/ชื่อ` · `rules/AGENTS.md` ถูกโหลดทุกครั้ง
+**2. ติดตั้ง** รันที่รากของ repo ทีละบรรทัด (PowerShell 5.1 ไม่รับ `&&`) เลือกเฉพาะ plugin ที่ใช้ก็ได้ plugin จะไปอยู่ที่ `~/.gemini/config/plugins/sqt-<plugin>/` และใช้ได้ทั้งในโปรแกรม Antigravity และใน `agy`
+
+```bash
+agy plugin install ./dist/antigravity/superuser
+agy plugin install ./dist/antigravity/software-development
+agy plugin install ./dist/antigravity/e-commerce
+agy plugin install ./dist/antigravity/graphic-design
+agy plugin install ./dist/antigravity/personal-life
+agy plugin install ./dist/antigravity/trading-finance
+```
+
+**3. ดูว่าติดตั้งแล้ว** `agy plugin list` ต้องเห็น `sqt-<plugin> (enabled, <รุ่น>)` พร้อมจำนวน skill และ agent ส่วน `agy agents` แสดงชื่อ agent ทั้งหมด (6 plugin รวมกันได้ 70 ชื่อ)
+
+**4. ใช้งาน**
+- ในโปรแกรม Antigravity พิมพ์งานตามปกติ skill จะถูกโหลดเองเมื่องานตรงกับคำอธิบาย ส่วน `rules/AGENTS.md` ถูกโหลดทุกครั้ง และคำสั่งสำเร็จรูปเรียกด้วย `/ชื่อ`
+- ให้ agent ของ plugin ทำงานทั้งรอบ: `agy --agent brainstormer` (หรือชื่ออื่นจาก `agy agents`)
+- สั่งครั้งเดียวจาก terminal ด้วย `agy -p "<งาน>"` โหมดนี้ขอสิทธิ์อ่านไฟล์ไม่ได้ จึงต้องให้สิทธิ์อ่านเฉพาะรอบนั้นด้วย `--settings` ซึ่งไม่ถูกบันทึกลงการตั้งค่า:
+
+```bash
+agy -p "เปิด skill human-writing แล้วสรุปกฎเรื่องอีโมจิใน 1 บรรทัด" --settings "{\"permissions\":{\"allow\":[\"read_file(**)\",\"list_dir(**)\",\"grep_search(**)\"]}}"
+```
+
+**5. อัปเดตเป็นรุ่นใหม่** ถ้าโปรแกรม Antigravity เปิดอยู่ การ `install` ทับของเดิมจะล้มด้วย `Access is denied` ให้ถอนก่อนแล้วค่อยติดตั้ง ทั้ง 2 คำสั่งทำได้โดยไม่ต้องปิดโปรแกรม
+
+```bash
+agy plugin uninstall sqt-superuser
+agy plugin install ./dist/antigravity/superuser
+```
+
+**6. ถอนออก** `agy plugin uninstall sqt-<plugin>` · ถ้าเห็นโฟลเดอร์ `.install-<ตัวเลข>` ค้างใน `~/.gemini/config/plugins/` แปลว่าเป็นเศษจากการติดตั้งที่ล้ม ลบทิ้งได้
+
+**ผลที่ลองแล้ว (2026-12-21)**
+- agent อ่าน `human-writing` จาก `sqt-e-commerce` แล้วยกกฎเรื่องอีโมจิมาได้ถูก
+- `agy --agent brainstormer` ตอบบทบาทตรงกับไฟล์ agent ของ superuser
+- skill และ agent กลางอยู่ในทุก plugin แต่ agent รายงานว่าเห็น `human-writing` จาก plugin แค่ชุดเดียว จึงน่าจะเลือกชุดเดียว (อนุมาน · ยังไม่ได้ตรวจว่าเลือกจาก plugin ไหน)
+
+**ข้อจำกัด**
 - Antigravity โหลดเนื้อ `SKILL.md` ได้ไม่เกิน 24,000 ไบต์ · `superuser` ของ plugin สาขายาวกว่านั้น ชุดนี้จึงแยกส่วนสาขาไปไว้ `skills/superuser/BRANCH.md` และบรรทัดแรกของ `SKILL.md` สั่งให้อ่านต่อ
-- skill และ agent กลางอยู่ในทุก plugin · ติดตั้งหลาย plugin แล้วชื่อจะซ้ำ ยังไม่ได้ตรวจว่า Antigravity เลือกตัวไหน
 - Antigravity ไม่รัน hook ของเรา → ช่วงที่ใช้ Antigravity จะไม่มี log ใน `.claude/superuser/log/` · ก่อนจบงานให้สั่งมันเขียนหัวข้อ "รับงานต่อ" ใน `.claude/superuser/CONTEXT.md` เอง
 - แหล่ง (อ่าน 2026-12-20): [Build plugins](https://antigravity.google/docs/build-plugins) · [Skills](https://antigravity.google/docs/skills) · [Subagents](https://antigravity.google/docs/subagents) · [Rules](https://antigravity.google/docs/rules-workflows)
 

@@ -9,10 +9,14 @@ Ideas adapted from REA's `javascript-applications.md` (MIT · © 2026 morluto), 
 | `resources/app.asar` | Run `python -I scripts/asar_extract.py list <app.asar>` first, then `extract <app.asar> _to_delete/re/<ชื่อ>/app` |
 | `resources/app.asar.unpacked/` | Files kept outside the archive (often `.node` and binaries). Copy this folder next to the extracted output |
 | `resources/app/` | The code is not packed. Read it directly |
+| One exe with no `resources/` (built by Node SEA, `deno compile` or `bun build --compile`) | Run `python -I scripts/js_runtime_bundle.py <exe>` to name the runtime and list the embedded modules and assets, then `--extract _to_delete/re/<ชื่อ>/js` |
 | Web app | Load the bundle from the user's own site, or take it from the build folder (see [web-and-network](web-and-network.md)) |
 
 - `asar_extract.py` rejects paths that contain `..`, full paths or drive letters, so no file lands outside the target folder. It skips symlinks. It warns when a file does not match the integrity hash in the header (the archive was changed after the build).
 - Safe to re-run. Existing files are overwritten with the same content.
+- `js_runtime_bundle.py` finds the payload by its magic or trailer and parses it strictly against the runtime's source layout (sources and the date read in the script header). Exit 0 = found · 1 = nothing found · 2 = bad input. A payload that does not fit the layout prints "found, layout unknown" instead of a guess. The extract step refuses `..` and paths that leave the output folder.
+  - **Checked 2026-12-21:** Node SEA built with node v22.23.2 and `deno compile` with deno 2.9.9 were both found and extracted. Bun was checked only on synthetic files built from its source layout (main branch), so a real Bun build, especially an older one, may print "layout unknown" (`ยังไม่ได้ตรวจ`).
+  - None of the 3 runtimes stores its own version in the payload. Deno gives an app version only when `deno.json` sets one.
 
 ## 2 · Read in this order
 

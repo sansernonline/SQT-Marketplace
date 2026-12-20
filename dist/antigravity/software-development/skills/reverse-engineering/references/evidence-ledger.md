@@ -40,6 +40,7 @@ The evidence table has 1 row per thing seen · keep long output in a side file a
 |---|---|---|---|---|
 | E1 | app.asar (3f2a91c0) | resources/app.asar → build/main.js | `asar_extract.py list` | มี preload.js และ main.js.map |
 | E2 | core.dll (77b0e4aa) | import WINHTTP.dll | `pe_elf_info.py` | เรียก WinHttpOpen · WinHttpSendRequest |
+| E5 | cache.db (5a5a5a5a) | ตาราง items | `sqlite_inspect.py` | มีคอลัมน์ sku · price · qty |
 
 ## ข้อสรุป
 | # | ข้อสรุป | หลักฐาน | ป้าย |
@@ -54,6 +55,7 @@ The evidence table has 1 row per thing seen · keep long output in a side file a
 - A missing tool or an unreadable file (`decode failed` · `unreadable`) = `ยังไม่ได้ตรวจ` (not yet checked), not "none".
 - **Accounted bytes**: after unpacking a container (ZIP · ASAR · APK · installer · firmware image), add up the members and headers and compare the total with the file size. Report the bytes no table points to (an overlay · data after the end record) as a finding with their offsets.
 - A row that says something is absent also says where you looked (`ไม่พบใน core.dll ทุก section · pattern oauth`), so the next reader knows the search did not cover the rest.
+- Before sending the report, run `python -I scripts/ledger_check.py <ledger.md>`. It flags a finding with no E-id or with an E-id the evidence table never defines, a "not found" claim that does not say where you looked, and a `จากแหล่ง` or `ตรวจจริง` finding that rests only on inferred ones. Exit 0 = clean (warnings allowed) · 1 = problems · 2 = unreadable file. "Where you looked" is a keyword check, so a clean run is not proof the search was complete.
 
 ## 3 · Unknowns
 

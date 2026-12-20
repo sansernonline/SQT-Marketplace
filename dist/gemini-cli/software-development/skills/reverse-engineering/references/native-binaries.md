@@ -15,6 +15,7 @@ Every step only reads the file. The binary is never loaded or run.
 |---|---|---|
 | 1 File type | `python -I scripts/triage.py <file>` | PE / ELF / Mach-O · architecture · .NET or not |
 | 2 header · section · import · export | `python -I scripts/pe_elf_info.py <file>` (`--limit 0` shows everything · `--json` keeps it for comparing) | DLLs or .so files used · functions called · functions exposed to others |
+| 2b who signed a PE | `python -I scripts/authenticode_certs.py <file>` (`--json`) | Certificates embedded in the Authenticode signature (subject · issuer · serial · validity), signer digest, and whether a timestamp is present · shows only, never verifies · certificates inside the timestamp token are not listed · "no Authenticode signature" can still mean catalog-signed (Windows system files) |
 | 3 strings | `python -I scripts/triage.py <file> --pattern '<regex>'` such as `https?://` or `select .* from` | URLs · SQL · error messages (secrets are masked) |
 | 4 disassembly of the spot of interest | `objdump -d --start-address=0x… --stop-address=0x… <file>` | Assembly for that range only (long output; write it to a file) |
 | 5 pseudo-C | Ghidra headless (section 3) | Readable functions; names are lost if there are no symbols |
@@ -58,6 +59,8 @@ Use when steps 1–4 cannot answer the question. The user installs Ghidra and th
 ```
 
 - `scripts/ghidra/ExportSummary.java` writes one JSON file with fixed keys: `functions` (name · entry · size), `imports` (library · name), `strings` (address · value · `refs`, the functions that reference it), and `pseudoC` only when a function address is given as the second argument. Run it once without an address for the lists, then once per function you need. Never export pseudo-C for the whole file; it is too long to read.
+- `scripts/ghidra/ExportXrefs.java <out.json> [--depth N] <name or hex address>...` writes, per function: `callers` and `callees` (name · entry · call site · `depth`, external callees with their library), `refs_to` (non-call references to the function) and `refs_from` (data references, with the string value when it points at a string). `--depth` (default 1) walks callers and callees N levels. A name or address that matches no function gives an entry with `error` instead of stopping the run. Ran on Ghidra 12.1.4 with JDK 21 on a gcc-built Windows `.exe` on 2026-12-21. Use it to answer "who calls this and what does it call" without reading pseudo-C for every neighbour.
+- On Windows, a working folder whose path holds `&` or spaces breaks `cmd /c analyzeHeadless.bat`: put the Ghidra project in a plain folder such as `%TEMP%\ghproj`, or pass 8.3 short paths (`for %I in ("<path>") do @echo %~sI`).
 - Always read pseudo-C against the disassembly before citing a function in the report, because the decompiler can guess types and collapse code wrongly. The disassembly is what actually runs. (Idea from ghidra-headless in trailofbits/skills-curated (CC-BY-SA), rewritten in our own words.)
 - Check the imports in the JSON against `pe_elf_info.py` (same library and name). A difference is an unknown to list.
 - Check whether Ghidra · IDA · Hopper exist with `node scripts/check-tools.mjs --target native`.

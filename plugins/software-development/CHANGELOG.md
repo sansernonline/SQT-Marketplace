@@ -1,5 +1,16 @@
 # Changelog — software-development
 
+## 4.20.0 — 2026-12-21
+
+- `reverse-engineering` ปิดช่องว่างจาก REA ที่เหลือครบทุกข้อ (`docs/IDEAS.md` แถว 6–11):
+  - `ledger_check.py` ตรวจสมุดหลักฐานก่อนส่งรายงาน
+  - `authenticode_certs.py` ดูใบรับรองที่ฝังใน PE (แค่ดู ไม่ verify)
+  - `js_runtime_bundle.py` หา JS ในไฟล์รันของ Node SEA · Deno · Bun
+  - `package_list.py` ดูรายการใน `.deb` · wheel · VSIX · OCI
+  - `ghidra/ExportXrefs.java` ส่งออก callers · callees · xref
+- `unity_il2cpp_info.py` อ่านตารางเฉพาะรุ่น 23–31 ที่ Il2CppDumper กับ Cpp2IL อ่านตรงกัน รุ่นอื่นปฏิเสธ เว้นแต่ใส่ `--force`
+- ตัวอย่างสมุดหลักฐานใน `evidence-ledger.md` เพิ่มแถว E5 ที่ข้อสรุปอ้างถึงแต่เดิมไม่มี
+
 ## 4.19.0 — 2026-12-19
 
 - เพิ่ม skill ใหม่ `performance-profiling` (วัด baseline, CPU/memory/SQL profiling, เทียบผลก่อน-หลัง) พร้อม eval ครบ 3 เคส

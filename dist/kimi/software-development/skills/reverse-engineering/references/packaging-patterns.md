@@ -56,6 +56,16 @@ For a file triage cannot name, such as an old program's own data file:
 - A ZIP with `META-INF/MANIFEST.MF` (its `Main-Class` is the entry point). Decompile with Vineflower or CFR into `_to_delete/re/<ชื่อ>/`.
 - To check a deployed JAR against the repo, run `compare_members.py` on the decompiled tree and the source, as for .NET.
 
+## Linux, Python, VS Code and container packages
+
+- `python -I scripts/package_list.py <file or OCI folder>` names the type from the content, not the extension, and lists without extracting or following links (`--json`):
+  - **`.deb`**: control fields (Package · Version · Architecture · Depends), which maintainer scripts exist (`preinst` · `postinst` · …, the code that runs as root on install), and the `data.tar` file list.
+  - **wheel**: name and version from `METADATA`, entry points, and the `RECORD` file list.
+  - **VSIX**: the identity in `extension.vsixmanifest`, `main` and `activationEvents` from `extension/package.json`, and the file list.
+  - **OCI image** (layout folder or `docker save` tar): manifests, the config (os · arch · Entrypoint · Cmd), and the layers with digest and size; `--layer-files` lists the files in each layer.
+- A zstd-compressed member (common in newer `.deb` and image layers) is readable only on Python 3.14 or newer. On older Python the script names the member, says it could not read it, and keeps going, so treat that part as `ยังไม่ได้ตรวจ`.
+- Checked 2026-12-21 with synthetic samples of all 4 types and one real wheel; no real `.deb`, VSIX or image yet (`ยังไม่ได้ตรวจ`).
+
 ## Organisation report files and ETL (Extract-Transform-Load) files
 
 These are often the only place where the calculation formulas live. You do not need a decompiler at all.
