@@ -107,7 +107,7 @@ export function checkManifests(root, { dist = true } = {}) {
         if (!existsSync(join(root, 'dist/antigravity', n, 'rules/AGENTS.md'))) problems.push(`${aRel} · ไม่มี rules/AGENTS.md`);
       }
       const kRel = `dist/kimi/${n}/kimi.plugin.json`;
-      const k =existsSync(join(root, kRel)) ? readJson(join(root, kRel), problems, kRel) : (problems.push(`${kRel} · ไม่มีไฟล์ — ${fix}`), null);
+      const k = existsSync(join(root, kRel)) ? readJson(join(root, kRel), problems, kRel) : (problems.push(`${kRel} · ไม่มีไฟล์ — ${fix}`), null);
       if (k) {
         inspected++;
         if (k.name !== `sqt-${n}`) problems.push(`${kRel} · name "${k.name}" ควรเป็น sqt-${n}`);
