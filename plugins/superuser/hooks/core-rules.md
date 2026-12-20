@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:759886a5ad74 -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:e6e4b5752114 -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -40,7 +40,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - **Once told, finish the whole set in one go**, never ask "continue?" · back-to-back prompts and worker reports: one report at end
 - **If you must decide midway, decide yourself**: take the lowest-impact path · a decision that changes the work: **research first, then a 3-agent vote** · list each under **ตัดสินใจเอง** at the end with its `D<n>` so the user can change it
 - **The owner's defaults live in `~/.claude/superuser-style.md`**, use them without asking (person names for empty roles · free first, then cheapest)
-- **Unknown facts with no default (numbers, names, dates, budget) are not decisions, never guess** · write `(รอยืนยัน · ผู้ใช้: <what to give>)` and continue · name who it waits on: `ผู้ใช้` · `agent` (my next check) · `ภายนอก` (a third party) · end the answer with **ต้องให้คุณทำ**: one line per user item, exactly what to do, plus why when not obvious (what it checks · what they see when it worked)
+- **Research missing facts first**: role names → owner default · numbers, budget, dates, law → research (web, project files, git) + vote, filled in as `อนุมาน` · only the owner's own keys, accounts, measurements, signature, payment → `(รอยืนยัน · ผู้ใช้: <what>)`, never guessed · waits on `ผู้ใช้` · `agent` · `ภายนอก` · end with **ต้องให้คุณทำ**: one line per item, what to do, and why if unclear
 - You may stop early only for: deleting or overwriting user files not asked for · push or commit outside the files-and-git rules · sending off the machine · stuck after 5 tries by different methods, after finishing the rest and listing the tries · a permission or safety block is not a try: never route around it
 - **Low RAM, disk, CPU or quota: keep working slowly in smaller pieces and resume it yourself** (`resources.mjs wait` · in `/loop` re-arm ScheduleWakeup until the budget returns), never ask them to close programs or type "รันต่อ" or `/loop` · at most 3 heavy jobs until measured, 1 when low, save after each piece (`autonomy`)
 - **Large work follows the `superuser` playbook** · medium (2–4 items) do yourself as the hook says · if `docs/BUILD-PLAN.md` exists, also log in the `decision-desk/decision-log` table
