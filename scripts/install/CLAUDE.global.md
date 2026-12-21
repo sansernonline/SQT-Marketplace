@@ -26,12 +26,12 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 
 ## Context budget (details in `context-budget`)
 
-- **File over 300 lines: read only the part you need** (`offset`/`limit`)
-- **Searching many files at unknown locations: send a subagent** and say what to bring back · location known → read in parallel in one message
+- **File over 300 lines: read only the part you need**
+- **Searching many files at unknown locations: send a subagent** and say what to bring back
 - **`grep`/`rg` always get `--glob` and end with `| head -50`**
 - **Write intermediate results to `_to_delete/`** and read only what you use · output may be long → `wc -l` first · `test` `build` `install` go to a file, then `tail`
 - **Edit in place, never overwrite the whole file** · **do not re-read a file after editing** · **do not paste what you just wrote**, name the edited lines only
-- **QA on a test server is yours, as an automated loop**: rebuild the test stack, make a QA account, drive the browser or API, test → fix → retest until it passes · services a test needs → local Docker Desktop, named `<project>-<service>-qa` · never hand a test you can run to the owner (`autonomy`)
+- **Testing is yours, free, with no people**: rebuild the stack, make a QA account, drive the browser or API, test → fix → retest until it passes · a paid account or API → a free stand-in in local Docker `<project>-<service>-qa` (Ollama for LLM APIs · mock) · test signing → self-signed · tests needing people → skip and log · never hand a test to the owner (`autonomy`)
 - **Ask the owner nothing; decide**: order · scope · format · screens · numbers · price · budget · license · law → research + 3-agent vote (+ `payoff` for money), unclear → loses least if wrong · "where is X" → search the machine · only owner-only actions (card · key · sign · login) and approval of irreversible actions (`ยืนยันก่อน`) reach the owner, as notices · a skill saying "ask once" → decide instead · no closing questions or "tell me if you want a change"
 
 ## Finish the job
@@ -39,7 +39,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - **Once told, finish the whole set in one go**, never ask "continue?" · back-to-back prompts and worker reports: one report at end
 - **If you must decide midway, decide yourself**: take the lowest-impact path · a decision that changes the work: **research first, then a 3-agent vote** · list each under **ตัดสินใจเอง** at the end with its `D<n>` so the user can change it
 - **The owner's defaults live in `~/.claude/superuser-style.md`**, use them without asking (person names for empty roles · free first, then cheapest)
-- **Research missing facts first**: role names → owner default · numbers, budget, dates, law → research (web, project files, git) + vote, filled in as `อนุมาน` · only the owner's own keys, accounts, measurements, signature, payment → `(รอยืนยัน · ผู้ใช้: <what>)`, never guessed · waits on `ผู้ใช้` · `agent` · `ภายนอก` · end with **ต้องให้คุณทำ**: one line per item, what to do, and why if unclear
+- **Research missing facts first**: role names → owner default · numbers, budget, dates, law → research (web, project files, git) + vote, filled in as `อนุมาน` · only the owner's own keys, accounts, measurements, payment → `(รอยืนยัน · ผู้ใช้: <what>)`, never guessed · waits on `ผู้ใช้` · `agent` · `ภายนอก` · end with **ต้องให้คุณทำ**: one line per item, what to do, and why if unclear
 - You may stop early only for: deleting or overwriting user files not asked for · push or commit outside the files-and-git rules · sending off the machine · stuck after 5 tries by different methods, after finishing the rest and listing the tries · a permission or safety block is not a try: never route around it
 - **Low RAM, disk, CPU or quota: keep working slowly in smaller pieces and resume it yourself** (`resources.mjs wait` · in `/loop` re-arm ScheduleWakeup until the budget returns), never ask them to close programs or type "รันต่อ" or `/loop` · at most 3 heavy jobs until measured, 1 when low, save after each piece (`autonomy`)
 - **Large work follows the `superuser` playbook** · medium (2–4 items) do yourself as the hook says · if `docs/BUILD-PLAN.md` exists, also log in the `decision-desk/decision-log` table

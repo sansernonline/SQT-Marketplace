@@ -744,6 +744,7 @@ Other references in this folder: [`flaky-tests.md`](references/flaky-tests.md) Â
 2. Write the expected value by hand from the spec before you run the function (`references/oracle-and-mutation.md`). Never copy it from the current output.
 3. Cover the normal case, each edge (empty, zero, boundary, bad input) and each error the spec names. Mock only what is outside the unit (network, clock, disk).
 4. Break the code once on purpose (or run a mutation tool) and confirm the test goes red. Follow `references/testing-standards.md` for naming and structure.
+5. A test against an outside service (an LLM API, a paid API, a store account) runs against a free stand-in you start yourself: Ollama in Docker for LLM APIs, a local mock server for the rest, behind an env var so the normal suite skips it (example: Lite Code `npm run test:live`, 2026-12-21). Never ask the owner for a key or a person to run a test (superuser `autonomy` "Tests are free and need no people").
 
 ## Test mode for cards
 
