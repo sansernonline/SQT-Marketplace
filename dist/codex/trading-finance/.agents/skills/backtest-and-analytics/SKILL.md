@@ -21,11 +21,15 @@ Not for: logging live trades or reviewing a copy-trade signal → `trade-journal
    - Require **out-of-sample (OOS)** or **walk-forward** splits (train → validate → unseen test). Compare OOS Sharpe/profit factor against in-sample; a drop > 40% signals overfitting.
    - Run **Monte Carlo trade-order resampling** (≥ 1,000 shuffles) to estimate 95th-percentile maximum drawdown rather than trusting one historical path.
 3. **Report decision-grade metrics** in one table: CAGR · Sharpe · Sortino · Max Drawdown (% and duration) · Win Rate · Profit Factor · Expectancy (in R) · Trade Count · Exposure (% time in market).
-4. **Visualize when data is provided** (Python `matplotlib` / `pandas`, only when the user supplies trade CSV/logs): equity curve vs benchmark, underwater drawdown curve, monthly return heatmap, and R-multiple histogram.
-5. **Gate before live capital:** pass OOS + Monte Carlo → run forward paper-trading gate in `trade-journal` before risking real money. General educational information, not investment advice.
+4. **Compute & visualize from real trade CSVs** using `python -I scripts/equity_stats.py <trades.csv> --capital <start>` (pure stdlib; computes Sharpe, Sortino, Max Drawdown %, 1,000-run Monte Carlo 95th-percentile drawdown, Profit Factor, Expectancy in R; `--self-test` verifies maths). When plotting is requested, render equity curve, underwater drawdown, and monthly return heatmap with `matplotlib`/`pandas`.
+5. **Gate before live capital:** pass OOS + Monte Carlo → run forward paper-trading gate in `autonomous-trading` / `trade-journal` before risking real money. General educational information, not investment advice.
 
 ## Check before done
 - Survivorship bias, look-ahead bias, and real fees/slippage were explicitly checked.
 - Out-of-sample or walk-forward validation is separated from in-sample optimization.
-- Drawdown risk (including Monte Carlo or worst-regime stress) is shown alongside return.
+- Drawdown risk (including Monte Carlo or worst-regime stress) is computed via `scripts/equity_stats.py` when CSV data is supplied.
 - No guarantee of future profits and no recommendation to trade a specific ticker or EA live.
+
+## References
+- [`references/backtest-overfit.md`](references/backtest-overfit.md) — open for Probability of Backtest Overfitting (PBO), Deflated Sharpe Ratio, walk-forward windows, and risk-of-ruin checks
+- `scripts/equity_stats.py` — stdlib backtest metrics and Monte Carlo drawdown calculator (`--self-test`)

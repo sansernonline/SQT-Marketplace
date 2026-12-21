@@ -29,7 +29,7 @@
 
 ## 1. วิดีโอสั้นและ motion
 
-playbook `video` · agent `social-creator` · skill `video-script` (`references/clip-script.md`) · `video-editing` (`references/motion.md`)
+playbook `video` · agent `social-creator` · `art-director` · `video-editor` · skill `video-script` (`references/clip-script.md`) · `video-editing` (`references/motion.md` · `references/studio-video-audio-craft.md` · `scripts/audio_mix_duck.py`)
 **ผลลัพธ์:** `briefs/<clip>-script.md` (บท + shot list) · `briefs/<clip>-shot-<N>.md` · **รออนุมัติ:** สร้างคลิปด้วยเครื่องมือที่เสียเงิน · โพสต์
 
 ### ข้อมูล (ผู้ใช้กรอก)
@@ -45,9 +45,10 @@ playbook `video` · agent `social-creator` · skill `video-script` (`references/
 1. hook 3 วินาทีแรก 2–3 แบบ แล้วเลือก 1
 2. shot list: ช็อต · วินาที · ภาพ · ข้อความบนจอ · เสียง
 3. ซับไทยที่อ่านทัน (ตัวอักษรต่อบรรทัด · เวลาค้าง ตาม skill)
-4. timing และ easing ของ motion เป็นมิลลิวินาที
-5. brief ต่อช็อตพร้อมส่งให้เครื่องมือสร้างวิดีโอที่ผู้ใช้ระบุ (ยังไม่มี → เสนอ 2–3 ตัว ราคาตรวจรอบนี้ ติดวันที่)
-6. เพลง: มาจากคลังเพลงที่ได้สิทธิ์ของแพลตฟอร์ม หรือแหล่งที่อนุญาตใช้เชิงพาณิชย์เท่านั้น · จดแหล่งและสิทธิ์ไว้ · ไม่รู้สิทธิ์ → `(รอยืนยัน)`
+4. timing และ easing ของ motion เป็นมิลลิวินาที พร้อมจังหวะตัดต่อแบบ J-cut / L-cut เพื่อให้การเล่าเรื่องลื่นไหล
+5. งานเสียงมาตรฐานสตูดิโอ (เมื่อมีไฟล์เสียงหรือใช้เสียงสังเคราะห์): มิกซ์และกดเสียงเพลงอัตโนมัติใต้เสียงพูดด้วย `scripts/audio_mix_duck.py` (`highpass=f=80` + `sidechaincompress`) และปรับความดังแบบ two-pass linear `loudnorm` ให้ตรงเป้าหมายแพลตฟอร์มตาม ITU-R BS.1770 / EBU R128 (เช่น YouTube/Spotify −14 LUFS · Apple Podcasts −16/−19 LKFS · true peak ≤ −1 dBTP · ถ้าเรนเดอร์ด้วย Remotion ให้มิกซ์เสียงล่วงหน้าก่อนประกอบภาพ)
+6. brief ต่อช็อตพร้อมส่งให้เครื่องมือสร้างวิดีโอที่ผู้ใช้ระบุ (ยังไม่มี → เสนอ 2–3 ตัว ราคาตรวจรอบนี้ ติดวันที่)
+7. เพลง: มาจากคลังเพลงที่ได้สิทธิ์ของแพลตฟอร์ม หรือแหล่งที่อนุญาตใช้เชิงพาณิชย์เท่านั้น · จดแหล่งและสิทธิ์ไว้ · ไม่รู้สิทธิ์ → `(รอยืนยัน)`
 
 ---
 

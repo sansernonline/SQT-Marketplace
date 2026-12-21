@@ -25,7 +25,7 @@ Researched on 2026-12-15 after the Aurio owner turned down icon rounds that ever
 - Picking by a reviewer's liking instead of these principles: Rand held that liking plays no part in what makes a mark identify. (S1)
 
 ## Use with
-skills: `design-by-type` (`references/logo.md` for the route, `references/polish.md` "Optical pass for marks" for principle 6, `references/first-look-score.md` for the check) · `icon-design` · `brand-kit` · principle: [`icon.md`](icon.md) for platform rules of app icons and favicons
+skills: `design-by-type` (`references/logo.md` for the route, `references/studio-logo-and-svg-craft.md` for parametric geometry via Shapely/fontTools/Inkscape and mandatory 16/32/64/256 px PNG visual loop — no freehand Bezier guesses, `references/polish.md` "Optical pass for marks" for principle 6, `references/first-look-score.md` for the check) · `icon-design` · `brand-kit` · principle: [`icon.md`](icon.md) for platform rules of app icons and favicons
 
 ## Sources (opened 2026-12-15 by the research agents; S1, S2, S10 and S27 rechecked by the lead the same day)
 - S1 · Paul Rand, "Logos, Flags, and Escutcheons" (AIGA, 1991) · https://www.paulrand.design/writing/articles/1991-logos-flags-and-escutcheons.html · principles 1–5
@@ -57,3 +57,5 @@ skills: `design-by-type` (`references/logo.md` for the route, `references/polish
 - S28 · Balanced logos with optical alignment, Vectorseek · https://vectorseek.com/logo-design/how-to-create-balanced-logos-using-optical-alignment/ · principle 6
 - S29 · Icon grid, Font Awesome blog · https://blog.fontawesome.com/icon-grid-ensures-consistent-design/ · principle 6 (key shapes of equal mass)
 - S30 · "Is what I see what I get?", Typographica · https://typographica.org/on-typography/is-what-i-see-what-i-get-math-and-optics-in-type-design · principle 6
+- S31 · W3C WCAG 2.2 Non-text Contrast (SC 1.4.11) · https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html · principles 4, 5 (checked 2026-12-21)
+- S32 · fontTools Documentation & Shapely Documentation · https://fonttools.readthedocs.io/ · https://shapely.readthedocs.io/ · parametric vector & glyph outline construction (checked 2026-12-21)

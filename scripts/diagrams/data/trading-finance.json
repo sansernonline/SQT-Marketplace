@@ -1,9 +1,11 @@
 {
  "plugin": "trading-finance",
- "version": "0.35.0",
+ "version": "0.37.0",
  "description": "Trading and personal finance toolkit for Thai investors — watchlists, signals, paper trading, trade journal, position sizing, dividends, budgets and scam checks, plus Thai money skills: investment tax, year-end deduction planning (/tax-plan), mutual funds, retirement, debt payoff and คลินิกแก้หนี้, insurance review and emergency funds, credit bureau reports, bonds and deposits, rebalancing and DCA, and home refinance. Uses whatever market-data plugins you already have.",
  "cross": [],
  "skills": [
+  "autonomous-trading",
+  "backtest-and-analytics",
   "budget-and-debt",
   "fund-and-bond-picker",
   "income-tax-th",
@@ -90,6 +92,127 @@
  ],
  "playbooks": [
   {
+   "name": "autonomous-trading",
+   "title": "build, verify and paper-test a systematic trading bot",
+   "when": "building or automating a rule-based trading system · connecting Settrade Open API, MetaTrader 5 or Alpaca · backtesting signals and enforcing automated pre-trade risk controls before live deployment",
+   "done": "OOS + Monte Carlo stats pass with real costs · the independent pre-trade risk engine and kill switch pass negative rejection tests · sandbox/paper logging runs cleanly for the ≥ 30-session gate · no secrets or profit guarantees appear · live activation stays under `รออนุมัติ`",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Open `trading.md` and `autonomous-trading` first. Define the market, symbols, timeframe, closed-bar signal rules (no look-ahead bias), exit/stop-loss logic, and cost model (commission, spread, slippage) from user inputs or Tier-1 research + 3-agent vote (`voting.md`); mark unknown owner account limits `(รอยืนยัน · ผู้ใช้: <what>)` and continue without stopping to ask · ใคร: `market-analyst` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "market-analyst"
+      ],
+      "raw": "`market-analyst` ตัวใหม่"
+     },
+     "skills": [
+      "autonomous-trading"
+     ],
+     "commands": [],
+     "playbooks": [
+      "autonomous-trading"
+     ],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Run walk-forward / out-of-sample backtesting with real costs and evaluate stability with `backtest-and-analytics` (`references/backtest-overfit.md` and `scripts/equity_stats.py` — Sharpe, Sortino, Max DD, Profit Factor, Expectancy R, 1,000-run Monte Carlo p95 DD, parameter count tested). Any strategy that fails OOS or collapses on small parameter perturbations is rejected before coding broker execution · ใคร: `risk-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "risk-manager"
+      ],
+      "raw": "`risk-manager` ตัวใหม่"
+     },
+     "skills": [
+      "backtest-and-analytics"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Design and build the broker sandbox connector (`Settrade Open API`, `MetaTrader 5 Python`, or `Alpaca Paper API` per `autonomous-trading/references/broker-apis-and-risk.md`) separated strictly from an independent pre-trade risk engine enforcing hard stop-loss presence, position sizing (`position-sizing`), fat-finger price/size collar, order-rate throttle, and daily-loss kill switch (SEC Rule 15c3-5 / FIA best practices; delegate code modules to software-development developer if installed) · ใคร: `worker` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`worker` ตัวใหม่"
+     },
+     "skills": [
+      "position-sizing"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Run automated dry-run risk tests proving the risk engine rejects orders with missing stop-loss, oversized lot, price-collar breach, or daily-loss kill-switch trigger, then execute paper/sandbox trading logged separately in `trade-journal` for the mandatory ≥ 30-session gate comparing paper fills against backtest expectations · ใคร: `risk-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "risk-manager"
+      ],
+      "raw": "`risk-manager` ตัวใหม่"
+     },
+     "skills": [
+      "trade-journal"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Check (ตรวจ) the full package against `trading.md` principles 1–6, 8 and 9: closed-bar signal integrity, OOS + Monte Carlo metrics with date and costs, passing pre-trade risk-engine rejection tests, ≥ 30-session paper-log readiness, zero hardcoded secrets, zero profit-guarantee language, and live broker API keys plus live risk ceilings placed under `รออนุมัติ` · ใคร: `reviewer` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Deliver the report with test evidence, logged decisions (`D<n>`), paper-gate checklist, and the `รออนุมัติ` items (owner supplies live API keys, sets hard loss ceilings, and switches live mode on) · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
    "name": "ea-check",
    "title": "before an EA or trading bot touches real money",
    "when": "an Expert Advisor (EA), trading bot or signal system is about to run on a real account · \"EA นี้ใช้เงินจริงได้ยัง\" · a backtest looks too good · a vendor or prop firm sells a ready-made robot.",
@@ -97,7 +220,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Collect in one question: the EA file or vendor name, the backtest report (period, symbol, spread and commission used), the number of parameter sets tried, the account size and the loss cap per day and per account. A vendor that promises a fixed return or asks you to deposit with an unlicensed broker goes to `scam-check` first and stops here · ใคร: หัวหน้าทีม",
+     "text": "Read the EA file or vendor name, backtest report (period, symbol, spread, commission, parameter count), account size and daily/account loss caps from the supplied files or finance folder; mark any missing owner fact `(รอยืนยัน · ผู้ใช้: <what>)` and keep going. A vendor promising guaranteed returns or asking to deposit with an unlicensed broker goes to `scam-check` first and stops here · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -117,7 +240,7 @@
     },
     {
      "n": 2,
-     "text": "Check the backtest against `trading.md` principle 6: results on a period not used for optimizing (out of sample or MT5 forward period), real spread, commission and slippage included, and the count of parameter sets tried. Missing any of these → the verdict is \"not tested\", not \"passed\" · ใคร: `risk-manager` ตัวใหม่",
+     "text": "Audit the backtest against `trading.md` principles 6 and 9 using `backtest-and-analytics` (`references/backtest-overfit.md` and `scripts/equity_stats.py`): out-of-sample / walk-forward results, real spread/commission/slippage, Monte Carlo p95 drawdown, and parameter trials tested. Missing any of these → verdict is \"not tested\", not \"passed\" · ใคร: `risk-manager` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -128,7 +251,9 @@
       ],
       "raw": "`risk-manager` ตัวใหม่"
      },
-     "skills": [],
+     "skills": [
+      "backtest-and-analytics"
+     ],
      "commands": [],
      "playbooks": [],
      "approval": false
@@ -774,14 +899,14 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open `trading.md` first. Collect at the start, in one question: capital, budget, entry, stop, and a price-history CSV from the broker app if no market-data tool is connected. Then read the thesis for this stock from the user's `watchlist.md` in the finance folder (`market-watch` → `references/watchlist-setup.md` step 5). If there is none, write the thesis (the reason to buy), the entry point, and the point where the thesis is wrong, under `market-watch`. If the trade copies another person's trades or signals, check that source under `trade-journal` part `copy-trade-check` first · ใคร: หัวหน้าทีม (reason from the answer at the start; if none, put `(รอยืนยัน)` (pending confirmation))",
+     "text": "Open `trading.md` first. Read capital, budget, entry, stop and price-history CSV from the user's message, finance folder (`watchlist.md`), or connected market-data tool; any missing owner fact is marked `(รอยืนยัน · ผู้ใช้: <what>)` and the work continues without stopping to ask. Read the thesis for this stock from `watchlist.md` (`market-watch` → `references/watchlist-setup.md` step 5); if none exists, draft the thesis, entry, and invalidation level under `market-watch`. If the trade copies another person's signals, check that source under `trade-journal` part `copy-trade-check` first · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
       "lead": true,
       "user": false,
       "agents": [],
-      "raw": "หัวหน้าทีม (reason from the answer at the start; if none, put `(รอยืนยัน)` (pending confirmation))"
+      "raw": "หัวหน้าทีม"
      },
      "skills": [
       "market-watch",

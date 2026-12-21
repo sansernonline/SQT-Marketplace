@@ -22,6 +22,8 @@ description: Use when planning shop marketing, content, live, creators or LINE C
 | Search keywords, listing and page SEO | [references/search-and-seo.md](references/search-and-seo.md) |
 | Email marketing to a shop's own list | [references/email-marketing.md](references/email-marketing.md) |
 | Ad claims, "ขายดีจนของหมด", ad disclosure, direct-marketing licence | [references/claims-and-disclosure.md](references/claims-and-disclosure.md) |
+| Setting brand positioning, ICP, proof points, and shared `docs/MARKETING-CONTEXT.md` | [references/marketing-context.md](references/marketing-context.md) |
+| Auditing landing page / checkout conversion drop-off, funnel leaks, or A/B tests | [references/cro-and-funnel.md](references/cro-and-funnel.md) |
 | Campaign results report, which spend paid back | [references/marketing-report.md](references/marketing-report.md) |
 
 Sources and check dates: [references/sources.md](references/sources.md) (parts 1–6) · [references/sources-b.md](references/sources-b.md) (parts 7–12).

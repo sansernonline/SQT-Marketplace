@@ -13,7 +13,7 @@ description: Use when a task ends and lessons or the owner's style should stick
 - Skip when the task is short or easy, existing skills were followed, or the issue happened only once.
 - Fix what exists before creating new, one paragraph at a time. Never rewrite a whole SKILL.md.
 - Test the fix before and after with a fresh subagent: it must repeat the mistake on the old version and avoid it on the new one.
-- Never write broad lessons such as "be more careful", and never change a skill without letting the user see it first.
+- Never write broad lessons such as "be more careful". Apply reversible fixes on a branch/worktree and show the exact diff in the closing report (log under **ตัดสินใจเอง**); wait under **รออนุมัติ** only when overwriting user files outside the task branch.
 - If a new item conflicts with an old one, fix the old one. Do not append.
 
 **Repeated mistakes to checks**
@@ -28,7 +28,7 @@ description: Use when a task ends and lessons or the owner's style should stick
 - Split: a lesson that would still be right for another user goes to a skill or a check here; a taste of this one user goes to AMEM (AMEM ADR-0005).
 - Count only what the evidence shows; never include secrets, passwords, customer data or sensitive personal data.
 - Exclude instructions that make the agent less safe or less honest (for example "no need to check").
-- Show items with evidence and do not write the file yet; the user decides item by item. The file has at most 60 lines.
+- Record items with evidence into AMEM or `~/.claude/superuser-style.md` (at most 60 lines) when the user asked to capture style, and list each added rule in the report so the owner can revert any line.
 
 ## Parts
 
@@ -39,7 +39,7 @@ description: Use when a task ends and lessons or the owner's style should stick
 | Learn how the machine's owner likes things done | [parts/owner-style-capture/guide.md](parts/owner-style-capture/guide.md) |
 
 ## Check before done
-- The user saw the proposed change before any skill or style file was edited.
+- Every skill or style change is shown in the report with exact diff/lines and logged under **ตัดสินใจเอง** (or **รออนุมัติ** if outside the branch).
 - The fix was tested before and after, or the check was shown to fail then pass.
 
 ## References

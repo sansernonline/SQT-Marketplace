@@ -19,6 +19,7 @@ description: Use when judging if a shop's pricing, chat, stock or books are good
 | LINE OA and chatbot | [`references/line-oa.md`](references/line-oa.md) | `line-oa` · `pdpa-workflow` | `line-oa` · `pdpa-setup` |
 | Starting a Thai business | [`references/business-setup.md`](references/business-setup.md) | `thai-tax` part `thai-business-setup` · `thai-employment` · `thai-tax` · `shop-books` | `business-doc` |
 | Buying (for use or for the shop) | [`references/buying.md`](references/buying.md) | `buyer-help` | `buy-decision` · `warranty-claim` |
+| Autonomous multi-channel commerce (revenue loop · API sync · margin floor · daily P&L) | [`references/shop-money.md`](references/shop-money.md) · [`references/marketing.md`](references/marketing.md) | `autonomous-commerce` · `shop-marketing` · `pricing-and-costs` · `shop-operations` | `autonomous-commerce` · `marketing-campaign` |
 
 Every job also follows `superuser:work-principles` (prove it works · small steps · simple · root cause · human writing · sources).
 

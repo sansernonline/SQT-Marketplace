@@ -197,7 +197,7 @@
 
 ---
 
-## Skills (50)
+## Skills (51)
 
 ### 1. web-service-essentials
 **ใช้กับ:** developer, devops-engineer, fintech-compliance-officer, hipaa-officer, insurance-compliance-officer, legal-compliance-officer, security-engineer, solution-architect, system-analyst
@@ -518,6 +518,11 @@
 
 ---
 
+### 51. autonomous-product-build
+**Description:** Use to build and ship a full software product end-to-end with no asks
+
+---
+
 ## Commands (1)
 
 ### 1. /feature-kickoff `<feature description>`
@@ -691,7 +696,7 @@ SQT-Marketplace/
 │       ├── .claude-plugin/
 │       │   └── plugin.json
 │       ├── agents/         (37 files)
-│       ├── skills/         (50 skill + 1 คำสั่ง)
+│       ├── skills/         (51 skill + 1 คำสั่ง)
 │       └── (hook อยู่ใน plugins/superuser/hooks/)
 ├── docs/
 │   ├── INSTALL.md

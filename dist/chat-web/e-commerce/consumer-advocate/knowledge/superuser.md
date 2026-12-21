@@ -174,6 +174,7 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 | [`stock-sync`](../../playbooks/playbook-stock-sync.md) | Same stock sold on several platforms and oversold · counts do not match |
 | [`customer-issue`](../../playbooks/playbook-customer-issue.md) | A customer asks or complains · parcel late, wrong or damaged · refund request · 1–3 star review |
 | [`marketing-campaign`](../../playbooks/playbook-marketing-campaign.md) | Plan a shop's marketing month or a double-day campaign · content, live, creators, ads and LINE follow-ups together · weekly results report |
+| [`autonomous-commerce`](../../playbooks/playbook-autonomous-commerce.md) | Automate multi-channel selling end to end · official Shopee/Lazada/TikTok/LINE API sync · hard margin floor · conversion audit and daily P&L/ROAS loop |
 | [`live-session`](../../playbooks/playbook-live-session.md) | Going live on TikTok Shop · Shopee Live · Lazada Live · Facebook Live |
 | [`shop-score-recovery`](../../playbooks/playbook-shop-score-recovery.md) | Penalty points rising · TikTok Shop AHR or Store Rating dropped · campaigns locked · the same violation came back |
 | [`account-hold`](../../playbooks/playbook-account-hold.md) | Shop suspended or closed · payouts held or under review · wallet cannot be withdrawn · payout bank account frozen |
@@ -1005,6 +1006,8 @@ Moved from `SKILL.md` section 3 · open it when unsure which skill to call, or w
 |---|---|
 | Write or edit a listing | `sales-copy` + agent `shop-manager` |
 | Set a price · selling at a loss | `pricing-and-costs` |
+| Brand positioning · ICP · landing page or checkout conversion drop-off · A/B test | `shop-marketing` (`references/marketing-context.md` · `references/cro-and-funnel.md`) + agent `marketer` |
+| Automate multi-channel selling · Shopee/Lazada/TikTok/LINE partner APIs · hard margin floor · daily P&L/ROAS revenue loop | `autonomous-commerce` + playbook `autonomous-commerce` |
 | Stock across several shops does not match · dead stock, cash tied up | `shop-operations` |
 | Penalty points · listing removed · shop limited or suspended · appeal · brand owner's IP notice | `shop-operations` (`references/account-health.md`) + agent `shop-manager` |
 | What to do first this morning · orders waiting to ship, return requests, waiting chats, low stock all at once | `shop-operations` + agent `shop-manager` |
@@ -1087,11 +1090,12 @@ If the user does not know a command's name, tell them the command in this table 
 
 This file is identical in every plugin. The original lives in plugin `superuser`. The summary is in `SKILL.md` section 6. Open it when an item has changed and affects the work (a value in the spec · a technical path · an owner · a cost).
 
-1. **Research first**, per the public-fact criteria (3 independent sources · must include an official source), then write **one decision sheet covering every item**.
-   - Per item: the topic · 2–4 real options · evidence · the default of the owner concerned.
+1. **Research first with a hard Source-Tier Gate**, per `research-with-sources` (≥ 3 independent sources · at least 1 Tier-1 official source), then write **one decision sheet covering every item**.
+   - **Source-Tier Gate (no voting on hallucinations):** rank every piece of evidence before sending it to voters — **Tier 1:** official documentation, primary statute/Royal Gazette (`rd.go.th`, `krisdika.go.th`), peer-reviewed standard (ITU/EBU/W3C/SEC/FIA), or measured command output from this machine · **Tier 2:** independent technical benchmark, vendor engineering post, or textbook reference · **Tier 3:** blog, forum, or AI summary (never counts toward `จากแหล่ง`). If an option lacks at least 1 Tier-1 source (or measured output), label it `(ยังไม่ได้ตรวจ)` and do NOT let voters invent facts to fill it in — research first or pick the reversible fallback.
+   - Per item: the topic · 2–4 real options · evidence (exact URL + date checked + Tier) · the default of the owner concerned.
    - Collect the list with a loose search pattern (a label with or without brackets is found), then count the labels against the number of rows in the sheet. They must match before voting.
    - For an item that conflicts with the law or with text the document itself cites, attach that text to the sheet.
-2. **Send 3 fresh agents together in one message**, each from a different angle: **cost** · **risk and safety** · **fast to deliver and easy to reverse**.
+2. **Send 3 fresh agents together in one message**, each from a different angle: **cost & maintainability** · **risk, security & Devil's Advocate** (must try to break the leading option and expose hidden assumptions or hallucinated claims) · **fast to deliver and easy to reverse**.
    - They do not see each other's answers · per item, 1 path + a 1-line reason.
    - All 3 use the same agent type + `sonnet` + effort `low` (voting needs no deep thought), except at the risky level in the table below.
    - **The number of voters is fixed at 3 at every work level.** Work level or effort changes the number of searchers and the rounds swept in step 1, not the number of voters, so a "2/3 vote" on small and big work can be compared.

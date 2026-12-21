@@ -1,9 +1,10 @@
 {
  "plugin": "e-commerce",
- "version": "2.7.0",
+ "version": "2.9.0",
  "description": "Thai online selling, buying and small-business back office — sell on Shopee, Lazada, TikTok Shop, LINE and Facebook (listings, pricing, stock, chat, live, returns), buy with confidence (total cost, warranty, OCPB 1166 complaints, refunds), and run the company (quotations, contracts, VAT and withholding tax, payroll, social security, year-end filing, labour law, PDPA, LINE OA, PromptPay). General information only, not tax or legal advice.",
  "cross": [],
  "skills": [
+  "autonomous-commerce",
   "buyer-help",
   "customer-care",
   "line-oa",
@@ -267,6 +268,129 @@
     {
      "n": 8,
      "text": "Report: cause, what was paused, cash gap and date, what the owner must submit and by when, the date to read the case status again · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
+  {
+   "name": "autonomous-commerce",
+   "title": "build and run a multi-channel revenue loop",
+   "when": "setting up or automating online shop sales end to end · syncing catalog, pricing and stock across Shopee, Lazada, TikTok Shop and LINE OA · running a daily P&L, margin-floor and conversion optimization loop",
+   "done": "Every SKU has a verified unit-economics table and hard `floor_net_margin_pct` · claims and PDPA consent rules pass review · sandbox stock-sync and repricing guardrails are proven · live ad spend, below-floor discounts, live channel pushes and customer messages sit under `รออนุมัติ`",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Open `shop-money.md`, `selling.md` and `autonomous-commerce` first. Audit product cost, current platform fee tables (with source URL and check date), shipping, VAT and target `floor_net_margin_pct` using `pricing-and-costs`; flag any missing owner cost data as `(รอยืนยัน · ผู้ใช้: <what>)` and proceed without stopping to ask · ใคร: `shop-manager` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "shop-manager"
+      ],
+      "raw": "`shop-manager` ตัวใหม่"
+     },
+     "skills": [
+      "autonomous-commerce",
+      "pricing-and-costs"
+     ],
+     "commands": [],
+     "playbooks": [
+      "autonomous-commerce"
+     ],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Establish `MARKETING-CONTEXT.md` (positioning, ICP, proof points) and run a conversion funnel check (`shop-marketing/references/marketing-context.md` and `cro-and-funnel.md`), then draft compliant multi-channel listings, promotions and PDPA-consented LINE follow-up flows (`sales-copy` · `line-oa`) checked for banned Thai advertising/FDA claims · ใคร: `marketer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "marketer"
+      ],
+      "raw": "`marketer` ตัวใหม่"
+     },
+     "skills": [
+      "sales-copy",
+      "line-oa"
+     ],
+     "commands": [],
+     "playbooks": [
+      "line-oa"
+     ],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Design and build the central stock-master and official partner API integration (`Shopee Open Platform`, `Lazada Open Platform` `SellableQuantity`/`WithholdQuantity`/`OccupiedQuantity`, `TikTok Shop Partner Center` `UNPAID`/`ON_HOLD` webhooks, `LINE Messaging API` per `autonomous-commerce/references/marketplace-apis.md`) with safety-stock buffers, hard `floor_net_margin_pct` price guardrails, and daily P&L / ROAS reporting (delegate code modules to software-development ecommerce-engineer if installed, otherwise use a fresh worker) · ใคร: `shop-manager` ตัวใหม่ และ `worker` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "shop-manager"
+      ],
+      "raw": "`shop-manager` ตัวใหม่ และ `worker` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Verify in sandbox/staging mode that stock reservations prevent overselling, repricing rejects any price below `floor_net_margin_pct`, webhook replays are idempotent, and LINE broadcast drafts exclude contacts without PDPA consent · ใคร: `line-admin` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "line-admin"
+      ],
+      "raw": "`line-admin` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Check (ตรวจ) all unit-economics tables, claims/disclosures, PDPA consent checks, API safety guardrails and daily P&L formulas against `shop-money.md`, `marketing.md` and `selling.md`, ensuring live ad budgets, below-floor discounts, live price/stock pushes and customer broadcasts remain under `รออนุมัติ` · ใคร: `reviewer` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Deliver the revenue-loop pack, sandbox verification evidence, logged `D<n>` decisions, and `รออนุมัติ` release items for the shop owner · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -1079,7 +1203,7 @@
     },
     {
      "n": 5,
-     "text": "List the registrations with due dates: social security for the new employee, the employer's own registration if this is the first hire, withholding tax, and the Employee Welfare Fund if the company has 10+ employees and no provident fund from January 2027 · ใคร: `tax-helper` ตัวใหม่",
+     "text": "List the registrations with due dates: social security for the new employee, the employer's own registration if this is the first hire, withholding tax, and the Employee Welfare Fund if the company has 10+ employees and no provident fund from January 2027 (รอยืนยัน · ภายนอก: royal decree start date) · ใคร: `tax-helper` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1530,7 +1654,7 @@
     },
     {
      "n": 3,
-     "text": "Write the campaign plan — calendar by week, budget lines under the owner's ceiling, 3 targets with base numbers, how each row is measured (`shop-marketing`, `references/marketing-plan.md`) · ใคร: `marketer` ตัวใหม่",
+     "text": "Lock brand positioning and ICP in `MARKETING-CONTEXT.md` (`shop-marketing/references/marketing-context.md`), audit landing or checkout conversion leaks (`shop-marketing/references/cro-and-funnel.md`), and write the campaign plan — calendar by week, budget lines under the owner's ceiling, 3 targets with base numbers, how each row is measured (`shop-marketing/references/marketing-plan.md`) · ใคร: `marketer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1541,9 +1665,7 @@
       ],
       "raw": "`marketer` ตัวใหม่"
      },
-     "skills": [
-      "shop-marketing"
-     ],
+     "skills": [],
      "commands": [],
      "playbooks": [],
      "approval": false

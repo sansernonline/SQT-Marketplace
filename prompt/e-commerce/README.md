@@ -18,6 +18,7 @@
 | `open-shop-prompt.md` | เปิดร้าน · ลงสินค้า · ถูกระงับ |
 | `stock-and-profit-prompt.md` | กำไร · สต็อก · ปิดยอด · ภาษี |
 | `campaign-live-prompt.md` | วันแคมเปญ · ไลฟ์ |
+| `autonomous-commerce-prompt.md` | ระบบขายหลายช่องทางอัตโนมัติ (CRO · `MARKETING-CONTEXT.md` · เชื่อม API · เพดานกำไร · P&L รายวัน) |
 | `customers-prompt.md` | ตอบลูกค้า · พัสดุหาย · ข้อพิพาท |
 
 **ฝั่งซื้อ**
@@ -61,5 +62,6 @@
 | ลูกค้าขอให้ลบข้อมูล หรือข้อมูลรั่ว | `pdpa-line-prompt.md` ฉบับ 1 |
 | ติดกล้องวงจรปิด / เริ่มเก็บข้อมูลลูกค้า | `pdpa-line-prompt.md` ฉบับ 1 |
 | อยากให้คนจ่ายผ่าน PromptPay หน้าร้าน | `documents-prompt.md` ฉบับ 2 |
+| อยากสร้างระบบขายออนไลน์หลายช่องทางอัตโนมัติ (เชื่อม Shopee/Lazada/TikTok/LINE API · กันลดราคาขาดทุน · P&L/ROAS รายวัน) | `autonomous-commerce-prompt.md` ฉบับ 1 → 2 → 3 |
 
 สถานการณ์ใหม่ที่ประกอบจากฉบับที่มีอยู่ได้ → เพิ่มแถวในตารางนี้ ไม่ต้องสร้างไฟล์ใหม่

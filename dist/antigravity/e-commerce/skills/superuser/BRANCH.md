@@ -35,6 +35,7 @@ For medium tasks and up, read the request, then pick **1** playbook or assemble 
 | [`stock-sync`](../../playbooks/playbook-stock-sync.md) | Same stock sold on several platforms and oversold · counts do not match |
 | [`customer-issue`](../../playbooks/playbook-customer-issue.md) | A customer asks or complains · parcel late, wrong or damaged · refund request · 1–3 star review |
 | [`marketing-campaign`](../../playbooks/playbook-marketing-campaign.md) | Plan a shop's marketing month or a double-day campaign · content, live, creators, ads and LINE follow-ups together · weekly results report |
+| [`autonomous-commerce`](../../playbooks/playbook-autonomous-commerce.md) | Automate multi-channel selling end to end · official Shopee/Lazada/TikTok/LINE API sync · hard margin floor · conversion audit and daily P&L/ROAS loop |
 | [`live-session`](../../playbooks/playbook-live-session.md) | Going live on TikTok Shop · Shopee Live · Lazada Live · Facebook Live |
 | [`shop-score-recovery`](../../playbooks/playbook-shop-score-recovery.md) | Penalty points rising · TikTok Shop AHR or Store Rating dropped · campaigns locked · the same violation came back |
 | [`account-hold`](../../playbooks/playbook-account-hold.md) | Shop suspended or closed · payouts held or under review · wallet cannot be withdrawn · payout bank account frozen |

@@ -4,7 +4,7 @@
 
 จัดการงานธุระ เอกสาร ประชุม เป้าหมาย บ้าน สุขภาพ อาชีพ และการเรียนรู้
 
-agent 9 · skill 28 (ของ plugin 15 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 30 · ส่งงานต่อให้ —
+agent 9 · skill 29 (ของ plugin 16 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 31 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/personal-life/`](../../../plugins/personal-life/)
 
@@ -44,6 +44,7 @@ agent 9 · skill 28 (ของ plugin 15 · ของกลางจาก super
 | [`doctor-visit`](#pb-doctor-visit) | เตรียมตัวไปหาหมอ | 5 |
 | [`documents`](#pb-documents) | จัดเอกสารสำคัญ | 4 |
 | [`family-week`](#pb-family-week) | วางสัปดาห์ของครอบครัว | 4 |
+| [`freelance-and-negotiation`](#pb-freelance-and-negotiation) | ภาษีฟรีแลนซ์ สัญญา และการต่อรอง | 5 |
 | [`habit-tracking`](#pb-habit-tracking) | ติดตามนอนและออกกำลัง | 4 |
 | [`interview`](#pb-interview) | เตรียมสัมภาษณ์ | 6 |
 | [`job-application`](#pb-job-application) | สมัครงาน | 8 |
@@ -124,6 +125,12 @@ agent 9 · skill 28 (ของ plugin 15 · ของกลางจาก super
 ### วางสัปดาห์ของครอบครัว · `family-week`
 
 ![วางสัปดาห์ของครอบครัว](playbooks/family-week.png)
+
+<a id="pb-freelance-and-negotiation"></a>
+
+### ภาษีฟรีแลนซ์ สัญญา และการต่อรอง · `freelance-and-negotiation`
+
+![ภาษีฟรีแลนซ์ สัญญา และการต่อรอง](playbooks/freelance-and-negotiation.png)
 
 <a id="pb-habit-tracking"></a>
 

@@ -21,6 +21,8 @@ Use when planning shop marketing, content, live, creators or LINE CRM
 | Search keywords, listing and page SEO | [references/search-and-seo.md](references/search-and-seo.md) |
 | Email marketing to a shop's own list | [references/email-marketing.md](references/email-marketing.md) |
 | Ad claims, "ขายดีจนของหมด", ad disclosure, direct-marketing licence | [references/claims-and-disclosure.md](references/claims-and-disclosure.md) |
+| Setting brand positioning, ICP, proof points, and shared `docs/MARKETING-CONTEXT.md` | [references/marketing-context.md](references/marketing-context.md) |
+| Auditing landing page / checkout conversion drop-off, funnel leaks, or A/B tests | [references/cro-and-funnel.md](references/cro-and-funnel.md) |
 | Campaign results report, which spend paid back | [references/marketing-report.md](references/marketing-report.md) |
 
 Sources and check dates: [references/sources.md](references/sources.md) (parts 1–6) · [references/sources-b.md](references/sources-b.md) (parts 7–12).
@@ -277,6 +279,26 @@ Run every caption and image text through `claims-and-disclosure.md` and `sales-c
 - The brief to graphic-design carries the real price and date and the size source.
 
 
+## reference: cro-and-funnel.md
+
+# Conversion rate optimization (CRO) & funnel audit · shop-marketing
+
+Open when a product page, landing page, cart, checkout, or signup flow gets traffic but low orders/leads, or when designing an A/B test.
+
+## Steps
+1. **Read `docs/MARKETING-CONTEXT.md`** (if present) and list funnel numbers per stage: impressions/clicks → page views → add-to-cart or form start → checkout/submit → paid order. Missing numbers → `(รอยืนยัน)` and audit visible friction qualitatively.
+2. **Locate the largest drop-off stage first:**
+   - High bounce / low scroll → ad-to-headline message mismatch, unclear offer above the fold, or slow load (`software-development:web-audit`).
+   - High views, low add-to-cart → weak social proof, hidden shipping/price, unanswered buyer objections, or buried CTA.
+   - High cart start, low paid order → surprise shipping/fees, forced registration, long forms, or missing trusted Thai payment rails (PromptPay, COD, card).
+3. **Prioritize fixes with ICE** (Impact · Confidence · Ease, 1–5 each) and pick the top 3. Reject dark patterns (fake countdowns, fake low stock, hidden charges).
+4. **Write a testable hypothesis:** `If we change [X] for [segment], [primary metric] improves because [objection/evidence], guarded by [refund rate / net margin]`.
+5. **Sample-size reality check:** shops with under ~1,000 sessions/week per variant cannot reach 95% statistical significance on minor tweaks (e.g. button colour); ship high-confidence clarity fixes directly and compare 14-day before/after cohorts instead.
+
+## Sources
+- CRO funnel & hypothesis framework adapted from `coreyhaines31/marketingskills` (MIT, `https://github.com/coreyhaines31/marketingskills`, checked 2026-12-18).
+
+
 ## reference: email-marketing.md
 
 # Email marketing (EDM) — consent first, then a message that survives dark mode
@@ -496,6 +518,22 @@ Open when the owner asks "คู่แข่งขายเท่าไหร่
 - Review themes come with counts and real quotes.
 - A push product has a positive unit profit shown, not assumed.
 - The data used is only public or the shop's own.
+
+
+## reference: marketing-context.md
+
+# Shared brand & product marketing context · shop-marketing
+
+Open when starting marketing for a shop, product, or service and no `docs/MARKETING-CONTEXT.md` exists yet, or when updating target buyer (ICP), positioning, proof points, or competitor angles.
+
+## Steps
+1. **Gather real facts first** from repo docs, store pages, past sales, or owner notes: hero SKUs, unit price and margin floor (`pricing-and-costs`), top 3 buyer segments (ICP), trigger moments, top 3 objections, top 3 competitors, real proof points (reviews/certifications with source + date), and forbidden claims (`sales-copy` `references/prohibited-claims.md`). Mark unknown values `(รอยืนยัน)` and keep going.
+2. **Write `docs/MARKETING-CONTEXT.md`** from [`../templates/MARKETING-CONTEXT.md`](../templates/MARKETING-CONTEXT.md) with 6 sections: Product & Offer · Target Buyer (ICP) · Positioning & Differentiators · Proof & Numbers (source + date) · Voice & Banned Claims · Competitors.
+3. **Verify claims before locking:** never invent market share, sales counts, or ratings; pass every health/beauty/food/finance claim through `copy-claims-check`.
+4. **Read `docs/MARKETING-CONTEXT.md` first** in `shop-marketing`, `sales-copy`, `line-oa`, and `autonomous-commerce` so every channel uses one positioning and one banned-claims list.
+
+## Sources
+- Shared marketing context pattern adapted from `coreyhaines31/marketingskills` (MIT, `https://github.com/coreyhaines31/marketingskills`, checked 2026-12-18).
 
 
 ## reference: marketing-plan.md

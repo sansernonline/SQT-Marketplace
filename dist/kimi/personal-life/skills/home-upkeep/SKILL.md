@@ -19,6 +19,7 @@ argument-hint: '<schedule|flood|move|vehicle> [house type or vehicle]'
 | "Land and building tax, home insurance, common fees, or buying a home" | [`references/home-owner-paperwork.md`](references/home-owner-paperwork.md) |
 | "Buying a used car, moving it into my name, a traffic ticket, or my licence points" | [`references/buy-car.md`](references/buy-car.md) |
 | "Loan pre-approval, inspecting the house before transfer, or what the land office will charge" | [`references/buy-home.md`](references/buy-home.md) |
+| "Checking a Thai rental lease, deposit refund rules, or comparing buying vs renting" | [`references/residential-lease-and-buy-vs-rent.md`](references/residential-lease-and-buy-vs-rent.md) |
 | "PM2.5 is red, a heat wave, or getting the home ready for an earthquake" | [`references/dust-heat-quake.md`](references/dust-heat-quake.md) |
 
 The maintenance calendar is in `references/maintenance-calendar.md`. The notify list for a move is in `references/notify-list.md`.

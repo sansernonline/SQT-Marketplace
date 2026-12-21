@@ -936,12 +936,13 @@ Open when unsure which skill to call, or when the job crosses into another plugi
 | Social or multi-size campaign work | `campaign-set` + agent `social-creator` |
 | LINE OA rich menu (image size · tap areas · JSON · upload via API) | `line-design` + agent `social-creator` · read image sizes from `campaign-set` |
 | Product pictures for Shopee · Lazada · TikTok Shop (size · white background · text on image · rejected pictures) | `marketplace-product-images` + agent `social-creator` · text on the product page → `e-commerce:sales-copy` |
-| App icon · favicon · on-screen icon set · logo mark | `icon-design` + agent `design-critic` · the user has already rejected icons the agent hand-drew, ask for a prototype before drawing |
+| App icon · favicon · on-screen icon set · logo mark | `design-by-type` (`references/studio-logo-and-svg-craft.md` for parametric Shapely/fontTools/Inkscape SVG + 16/32/64/256 px PNG visual loop) · `icon-design` + agent `design-critic` · build 3 distinct parametric options and vote-pick under **ตัดสินใจเอง** (never freehand Bezier guesses) |
+| App Store / Google Play screenshots · device or packaging mockups | `design-by-type` (`references/app-store-and-mockups.md`) · packaging dielines → `print-ready-files` |
 | YouTube clip cover image (thumbnail) · Thai text on the cover · testing several covers | `design-by-type` + agent `social-creator` |
 | Sending files to a print shop or sign shop (flyer · name card · vinyl banner · sticker) · CMYK · bleed · distorted Thai fonts | `print-ready-files` + agent `design-critic` |
 | Short video · motion | `video-script` · `video-editing` + agent `art-director` |
 | Choosing an editing program (CapCut · DaVinci Resolve · HyperFrames · Remotion) · automatic Thai subtitles · whether music or templates can be used commercially | `video-script` file `references/production-tools.md` |
-| Command-line editing: trim head and tail · cut silences · join clips · adjust loudness to a platform's target · convert landscape to portrait | `video-editing` (agent `video-editor`) |
+| Command-line editing: trim head and tail · cut silences · join clips · adjust loudness to a platform's target · sidechain music ducking under speech · convert landscape to portrait | `video-editing` (`references/studio-video-audio-craft.md` · `scripts/audio_mix_duck.py`, agent `video-editor`) |
 | Thai subtitles as a file: transcribe to .srt · check line length and timing · burn subtitles into the clip | `video-editing` |
 | Slides plus narration as a video (podcast lesson · training clip) | `video-editing` section "สไลด์กับเสียงบรรยาย" (slides with narration) |
 | Not recording audio yourself: Thai narration from a script (text-to-speech · voice cloning of yourself) with subtitles and slide timing | `video-editing` part `narration-th` (agent `video-editor`) |
@@ -960,11 +961,12 @@ Open when unsure which skill to call, or when the job crosses into another plugi
 
 This file is identical in every plugin. The original lives in plugin `superuser`. The summary is in `SKILL.md` section 6. Open it when an item has changed and affects the work (a value in the spec · a technical path · an owner · a cost).
 
-1. **Research first**, per the public-fact criteria (3 independent sources · must include an official source), then write **one decision sheet covering every item**.
-   - Per item: the topic · 2–4 real options · evidence · the default of the owner concerned.
+1. **Research first with a hard Source-Tier Gate**, per `research-with-sources` (≥ 3 independent sources · at least 1 Tier-1 official source), then write **one decision sheet covering every item**.
+   - **Source-Tier Gate (no voting on hallucinations):** rank every piece of evidence before sending it to voters — **Tier 1:** official documentation, primary statute/Royal Gazette (`rd.go.th`, `krisdika.go.th`), peer-reviewed standard (ITU/EBU/W3C/SEC/FIA), or measured command output from this machine · **Tier 2:** independent technical benchmark, vendor engineering post, or textbook reference · **Tier 3:** blog, forum, or AI summary (never counts toward `จากแหล่ง`). If an option lacks at least 1 Tier-1 source (or measured output), label it `(ยังไม่ได้ตรวจ)` and do NOT let voters invent facts to fill it in — research first or pick the reversible fallback.
+   - Per item: the topic · 2–4 real options · evidence (exact URL + date checked + Tier) · the default of the owner concerned.
    - Collect the list with a loose search pattern (a label with or without brackets is found), then count the labels against the number of rows in the sheet. They must match before voting.
    - For an item that conflicts with the law or with text the document itself cites, attach that text to the sheet.
-2. **Send 3 fresh agents together in one message**, each from a different angle: **cost** · **risk and safety** · **fast to deliver and easy to reverse**.
+2. **Send 3 fresh agents together in one message**, each from a different angle: **cost & maintainability** · **risk, security & Devil's Advocate** (must try to break the leading option and expose hidden assumptions or hallucinated claims) · **fast to deliver and easy to reverse**.
    - They do not see each other's answers · per item, 1 path + a 1-line reason.
    - All 3 use the same agent type + `sonnet` + effort `low` (voting needs no deep thought), except at the risky level in the table below.
    - **The number of voters is fixed at 3 at every work level.** Work level or effort changes the number of searchers and the rounds swept in step 1, not the number of voters, so a "2/3 vote" on small and big work can be compared.

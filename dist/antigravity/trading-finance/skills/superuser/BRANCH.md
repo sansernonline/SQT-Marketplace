@@ -26,6 +26,7 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 |---|---|
 | [`pre-trade`](../../playbooks/playbook-pre-trade.md) | about to buy or sell a stock · "ซื้อกี่หุ้นดี" · "เข้าตอนนี้ดีไหม" |
 | [`ea-check`](../../playbooks/playbook-ea-check.md) | an EA or trading bot is about to run on real money · "EA นี้ใช้เงินจริงได้ยัง" · a backtest looks too good |
+| [`autonomous-trading`](../../playbooks/playbook-autonomous-trading.md) | build or automate a systematic trading bot with OOS/Monte Carlo validation, Settrade/MT5/Alpaca sandbox API, independent pre-trade risk engine, kill switch and ≥ 30-session paper gate |
 | [`trade-review`](../../playbooks/playbook-trade-review.md) | "สรุปผลเทรด" · repeating the same loss · review cycle is due |
 | [`portfolio-check`](../../playbooks/playbook-portfolio-check.md) | "พอร์ตตอนนี้เป็นอย่างไร" · month end · dividend season |
 | [`money-plan`](../../playbooks/playbook-money-plan.md) | monthly budget · emergency fund · debt payoff · retirement plan · insurance review · fund choice |
@@ -41,7 +42,7 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 
 ## 3 · Triggers — when you meet this situation, call this skill
 
-The situation → skill table (14 rows) is in [`triggers`](references/triggers.md). Open it when unsure which skill to call, or when the work crosses into another plugin. Before you write the answer, call Skill to open the skill that fits the situation; do not answer from memory.
+The situation → skill table is in [`triggers`](references/triggers.md). Open it when unsure which skill to call, or when the work crosses into another plugin. Before you write the answer, call Skill to open the skill that fits the situation; do not answer from memory.
 
 ---
 

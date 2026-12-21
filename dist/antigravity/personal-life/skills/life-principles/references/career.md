@@ -9,6 +9,7 @@
 5. **Do the self-review from evidence collected through the year, not from memory at year end.** Reviewers want specific examples, the effect on the work or unit, and honesty about obstacles. Check by eye: 3–5 highlights, each stating situation, action and result against the agreed goals; items that did not succeed and what was learned; and no more than a few goals for next year (S14, S15, S16, S17).
 6. **Resign according to the contract and regulations, give notice in writing, and put any agreed exception in a document.** Giving shorter notice without agreement may breach the contract and hurt references. [Thailand] The law requires the employee to give at least one pay period of notice, and the contract may require longer. Check by eye: the contract or regulations were read and the notice period is known, there is a resignation letter or email, and the agreement on the last day is on record (S18, S19, S13).
 7. **Check rights under labour and social security law before deciding to leave or accept a termination offer.** Rights differ between resigning and being dismissed, and severance depends on length of service and the reason for dismissal. [Thailand] Check by eye: there is evidence of length of service and social security contributions, it is known which right comes from which law, and the Department of Labour Protection and Welfare or a lawyer is consulted first if there is a dispute (S13, S20, S21, S22).
+8. **Freelance work and major negotiations settle tax classification, social security, scope and fallback terms in writing before work starts.** [Thailand] Classify freelance income under the Revenue Code (`40(2)`, `40(6)`, or `40(8)`), plan mid-year (`ภ.ง.ด.94`) and annual (`ภ.ง.ด.90`) filings against `rd.go.th`, check voluntary Social Security Section 40 options (70 / 100 / 300 THB/month) at `sso.go.th`, and negotiate scope, milestone payments, revision limits and IP ownership using principled negotiation (BATNA, ZOPA, objective criteria). General information only, not legal or tax advice. Check by eye: the quote or contract states deliverables, revision cap, payment milestones and IP transfer trigger, the income category and filing deadlines cite `rd.go.th`, and BATNA/ZOPA is written before negotiating (S8, S23, S24, S25).
 
 ## Common mistakes
 - Sending one résumé to every role → it does not match the skills the employer values (S1, S2, S3)
@@ -19,7 +20,7 @@
 - Resigning on emotion without checking the contract and rights → loses rights and risks a dispute (S18, S19, S13)
 
 ## Use with
-skills: `job-search` · playbooks: `job-application` · `interview` · `offer-negotiation` · `promotion-case` · `profile-refresh`
+skills: `job-search` · `freelance-and-negotiation` · playbooks: `job-application` · `interview` · `offer-negotiation` · `promotion-case` · `profile-refresh` · `freelance-and-negotiation`
 
 ## Sources (checked 2026-11-27)
 - S1 · Create a strong resume, Harvard Office of Career Services · https://careerservices.fas.harvard.edu/resources/create-a-strong-resume · Principle 1
@@ -44,3 +45,6 @@ skills: `job-search` · playbooks: `job-application` · `interview` · `offer-ne
 - S20 · Labour Protection Act B.E. 2541 (1998) law record, International Labour Organization NATLEX · https://natlex.ilo.org/dyn/natlex2/r/natlex/fe/details?p3_isn=49727 · Principle 7 [Thailand]
 - S21 · หลักเกณฑ์และเงื่อนไข กรณีว่างงาน (rules and conditions for unemployment benefit), สำนักงานประกันสังคม (Social Security Office) · https://www.sso.go.th/wpr/main/service/%E0%B8%81%E0%B8%AD%E0%B8%87%E0%B8%97%E0%B8%B8%E0%B8%99%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B1%E0%B8%99%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%84%E0%B8%A1_detail_detail_1_125_0/236 · Principle 7 [Thailand] (the site blocks automated reading; check the real page before quoting numbers)
 - S22 · เงื่อนไขงดชดเชยจากประกันสังคม ลาออกเองกับถูกเลิกจ้างต่างกันอย่างไร (social security conditions: how resigning differs from dismissal), ไทยรัฐ (Thairath) · https://www.thairath.co.th/lifestyle/life/2862892 · Principle 7 [Thailand] (secondary source)
+- S23 · ประเภทเงินได้พึงประเมิน มาตรา 40 และการยื่นแบบ ภ.ง.ด.90 / ภ.ง.ด.94, กรมสรรพากร (Revenue Department) · https://www.rd.go.th/ · Principle 8 [Thailand] (checked 2026-12-21)
+- S24 · ผู้ประกันตนมาตรา 40 (ทางเลือก 70 / 100 / 300 บาท/เดือน), สำนักงานประกันสังคม (Social Security Office) · https://www.sso.go.th/ · Principle 8 [Thailand] (checked 2026-12-21)
+- S25 · Principled Negotiation, BATNA & ZOPA, Program on Negotiation, Harvard Law School · https://www.pon.harvard.edu/ · Principle 8 (checked 2026-12-21)

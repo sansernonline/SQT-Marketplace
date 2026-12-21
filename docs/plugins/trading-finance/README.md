@@ -4,7 +4,7 @@
 
 วางแผนเงิน ดูพอร์ต และเทรดอย่างมีวินัย ไม่ชี้นำ
 
-agent 5 · skill 25 (ของ plugin 12 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 13 · ส่งงานต่อให้ —
+agent 5 · skill 27 (ของ plugin 14 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 14 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/trading-finance/`](../../../plugins/trading-finance/)
 
@@ -34,7 +34,8 @@ agent 5 · skill 25 (ของ plugin 12 · ของกลางจาก super
 
 | playbook | ทำอะไร | ขั้น |
 |---|---|---|
-| [`ea-check`](#pb-ea-check) | before an EA or trading bot touches real money | 6 |
+| [`autonomous-trading`](#pb-autonomous-trading) | สร้างและทดสอบระบบเทรดอัตโนมัติ | 6 |
+| [`ea-check`](#pb-ea-check) | ตรวจ EA และบอตเทรดก่อนใช้เงินจริง | 6 |
 | [`fund-bond-pick`](#pb-fund-bond-pick) | shortlist funds, bonds or deposits for one sum | 6 |
 | `learn-from-session` | เรียนรู้จากงานที่ผ่านมา (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
 | [`market-watch`](#pb-market-watch) | set up a watchlist with news and price alerts | 6 |
@@ -48,11 +49,17 @@ agent 5 · skill 25 (ของ plugin 12 · ของกลางจาก super
 | [`trade-review`](#pb-trade-review) | ทบทวนการเทรด | 5 |
 | [`unattended-run`](#pb-unattended-run) | ให้ทำงานยาวเอง | 7 |
 
+<a id="pb-autonomous-trading"></a>
+
+### สร้างและทดสอบระบบเทรดอัตโนมัติ · `autonomous-trading`
+
+![สร้างและทดสอบระบบเทรดอัตโนมัติ](playbooks/autonomous-trading.png)
+
 <a id="pb-ea-check"></a>
 
-### before an EA or trading bot touches real money · `ea-check`
+### ตรวจ EA และบอตเทรดก่อนใช้เงินจริง · `ea-check`
 
-![before an EA or trading bot touches real money](playbooks/ea-check.png)
+![ตรวจ EA และบอตเทรดก่อนใช้เงินจริง](playbooks/ea-check.png)
 
 <a id="pb-fund-bond-pick"></a>
 

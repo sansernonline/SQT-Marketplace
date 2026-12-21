@@ -1,5 +1,11 @@
 # Changelog — trading-finance
 
+## 0.37.0 — 2026-12-21
+
+- เพิ่ม skill ใหม่ `autonomous-trading` (เชื่อม Settrade Open API / MetaTrader 5 Python / Alpaca API, Pre-Trade Risk Engine & Kill Switch ตาม SEC Rule 15c3-5 & FIA Best Practices, ด่าน paper trading และด่านรออนุมัติก่อนใช้เงินจริง · ตรวจ 2026-12-21)
+- ย้าย `backtest-overfit.md` จาก `trade-journal` มารวมที่ `backtest-and-analytics` ที่เดียว (ลบการชนกัน) และเพิ่มสคริปต์ `scripts/equity_stats.py` (Sharpe/Sortino/Drawdown/Monte Carlo) · แก้จุดหยุดถามใน `budget-and-debt` และ `market-watch`
+- อัปเดตหลักคิด `money-principles/references/trading.md` (เพิ่มข้อ 9 ระบบเทรดอัตโนมัติและ Risk Engine), เพิ่ม playbook `autonomous-trading` + อัปเดต `pre-trade`/`ea-check`, เพิ่ม `prompt/trading-finance/autonomous-trading-prompt.md` และสร้างผังภาพ PNG ใหม่ครบชุด
+
 ## 0.36.1 — 2026-12-21
 
 - ของกลางจาก superuser 4.26.2: `team-files.md` ให้ commit เองทุกขั้นที่ผ่านโดยไม่ต้องรอสั่ง

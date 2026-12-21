@@ -6,6 +6,8 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 |---|---|
 | About to buy or sell · how many shares to buy | `position-sizing` + agent `risk-manager` |
 | Reading a chart · signals | `technical-signals` + agent `market-analyst` |
+| Validating a backtest · overfitting risk · Monte Carlo drawdown · equity curve stats | `backtest-and-analytics` (`scripts/equity_stats.py`) + agent `risk-manager` |
+| Building or automating a trading bot · Settrade Open API · MT5 Python · Alpaca paper trading · pre-trade risk engine and kill switch | `autonomous-trading` + playbook `autonomous-trading` |
 | What today's news affects · next week's earnings releases, XD dates, Monetary Policy Committee (กนง.) meeting · preparing for earnings | `market-watch` (`today` · `week-ahead` · `results`) |
 | Reading financial statements · P/E ROE D/E · screening stocks by fundamentals | `stock-fundamentals` + agent `market-analyst` |
 | Logging a trade · reviewing results | `trade-journal` (log a trade · review mode) + agent `trade-journal-coach` |

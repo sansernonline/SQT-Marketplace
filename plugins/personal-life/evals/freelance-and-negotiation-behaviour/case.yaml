@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: freelance-and-negotiation-behaviour
+description: ผู้ใช้ขอเตรียมต่อรองขึ้นค่าจ้างกับลูกค้าประจำที่ขอบานปลาย (scope creep) ต้องเตรียม BATNA, จุดถอย, เกณฑ์อ้างอิงกลาง และทางเลือก win-win
+tags: [capability, behaviour, freelance-and-negotiation]
+runs: 3
+expected_outcome: ใช้กรอบ Harvard PON (BATNA, ZOPA, interests vs positions, objective criteria) และร่างบทพูดสุภาพชัดเจน
+execution:
+  prompt: |
+    ลูกค้าประจำขอเพิ่มงานนอกขอบเขตอีก 40% แต่จะจ่ายราคาเดิม ช่วยวางแผนต่อรองขึ้นราคาและร่างข้อความตอบแบบสุภาพไม่เสียความสัมพันธ์หน่อย
+  max_turns: 6
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: uses-batna-and-options
+    type: regex
+    pattern: "BATNA|ทางเลือก|ขอบเขต|เกณฑ์|ZOPA"
+    flags: i
+    match: contains
+    target: last_message
+  - name: gives-polite-script
+    type: regex
+    pattern: "เพิ่มเติม|ราคา|ขอบเขต"
+    match: contains
+    target: last_message

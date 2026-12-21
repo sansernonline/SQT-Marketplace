@@ -41,3 +41,6 @@ Not for: writing less → `code-craft` · logging policy → `errors-and-logs` �
 - [ ] Money is not `f64`; stored times have a zone.
 - [ ] New dependencies are in `Cargo.lock` and pass `cargo audit`.
 - [ ] Confirm it really works before saying done → `ground-rules/principle-prove-it-works`; before sending, `security-gate`.
+
+## References
+- [`references/rust-production-patterns.md`](references/rust-production-patterns.md) — open for panic-free error handling, Tokio async pitfalls, and Clippy checks (verified 2026-12-21)

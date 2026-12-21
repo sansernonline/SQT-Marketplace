@@ -18,7 +18,7 @@
 - A sonic logo so long or complex that you must hear it to the end to know the brand → too slow for feeds and short ads. Keep it to about 2–3 seconds (a long version up to about 5 seconds, short cues 1–2 seconds); there is no formal standard, these are the lengths sound-branding studios use. (S3, S15, S16)
 
 ## Use with
-skills: `video-editing` part `narration-th` · `video-script` · `video-editing` · `brand-kit` · playbook: `brand-setup` · `video` · `campaign`
+skills: `video-editing` (`references/studio-video-audio-craft.md` and `scripts/audio_mix_duck.py` for two-pass linear `loudnorm`, `highpass=f=80` + `sidechaincompress` music ducking, and verified ITU-R BS.1770 / EBU R128 platform targets) · `video-editing` part `narration-th` · `video-script` · `brand-kit` · playbook: `brand-setup` · `video` · `campaign`
 
 ## Sources (checked 2026-11-27)
 - S1 · How sonic branding builds a deeper connection, Kantar · https://www.kantar.com/Inspiration/Brands/How-sonic-branding-builds-a-deeper-connection-with-your-audience · Supports: consistency across contexts; jingle and voice-over help recall
@@ -37,3 +37,5 @@ skills: `video-editing` part `narration-th` · `video-script` · `video-editing`
 - S14 · Audio copyright claims, Adobe Stock · https://stock.adobe.com/uk/audio-copyright-claims · Supports: even stock music can get a Content ID claim; keep the licence code
 - S15 · What is sonic branding, part 2, Listen (sound-branding studio, 2023) · https://wearelisten.com/what-is-sonic-branding-pt-2 · Supports: "An audio logo is generally very short in length, running 2-3 seconds"; textural logos 1–2 seconds · viewed 2026-12-03
 - S16 · Sonic identity, Wubble brand-kit docs · https://wubble.ai/docs/studio-tools/brand-kit/sonic-identity · Supports: audio logo "typically 2-5 seconds"; full 3–5 s, short 1–2 s, minimal under 1 s · viewed 2026-12-03
+- S17 · FFmpeg `loudnorm` and `sidechaincompress` filter docs · https://ffmpeg.org/ffmpeg-filters.html#loudnorm · Supports: two-pass linear EBU R128 loudness normalization and automatic voice-over ducking · checked 2026-12-21
+- S18 · Spotify for Artists Loudness Normalization & Apple Podcasts Audio Requirements · https://support.spotify.com/us/artists/article/loudness-normalization/ · https://podcasters.apple.com/support/893-audio-requirements · Supports: platform targets (−14 LUFS Spotify/YouTube, −16/−19 LKFS Apple Podcasts, −1 dBTP) · checked 2026-12-21

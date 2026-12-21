@@ -10,6 +10,7 @@
 6. **Use coverage as a tool to find untested gaps, not as a target.** A high number shows the code ran, not that it was checked, and a numeric target leads to worthless tests. When a team asks what percentage to aim for, do not hand back a range such as 70–85% as the goal: say what the number cannot prove, then use the report to list the untested lines that carry risk. Check by eye: added tests assert real results, and someone reviews the unexecuted lines to judge whether they matter (S3, S13, S14)
 7. **Evidence says what was run, on what, with what result, and traces back to a requirement or risk.** "ผ่านแล้ว" (it passed) with no evidence cannot be rechecked. Check by eye: the report states the version tested, the environment and configuration, the actual result of each case, anything not tested or changed from the plan, the remaining risks, and where the raw results are kept (S2, S15, S16)
 8. **Confirm against the real thing and the user's needs, not only lab tests passing.** All tests passing does not prove the system meets the need, and production differs from the test environment. Check by eye: configuration and limits are checked on an environment close to production, and a staged rollout has metrics that decide whether to go on or roll back (S2, S12, S17)
+9. **Keep automated test loops free and self-runnable.** Tests should not block on paid API keys, cloud charges, or human testers when local containers, Ollama models, local mock servers, or Playwright browser automation can verify the behavior end to end. Paid accounts and production credentials stay at the release gate (`รออนุมัติ`), not inside the dev-test loop. Check by eye: running the project's test and verify commands on a clean local environment needs zero paid keys and zero manual prompts (S18, S19, S20)
 
 ## Common mistakes
 - Tying tests to internals and mocking heavily → every refactor breaks tests even though there is no bug (S7, S8, S9)
@@ -29,7 +30,7 @@ Each row is a shortcut an agent really took in this repo, written as the excuse 
 | "More proof is always better, so I will keep a mutation script too." | A test that failed before the fix and passes after is the evidence (principle 5). Extra harnesses cost more without changing the verdict. | a kept mutation script made one task 2.5 times dearer with the same score (bench 2026-11-29 · `superuser` rule 3) |
 
 ## Use with
-skills: `test-automation` · `qa-docs` · `code-craft` part `coding-evals` · `spec-to-code-loop` · `git-and-review` · playbook: `bug-fix` · `feature` · `ship` · `performance`
+skills: `test-automation` · `qa-docs` · `code-craft` part `coding-evals` · `spec-to-code-loop` · `autonomous-product-build` · `performance-profiling` · `git-and-review` · playbook: `bug-fix` · `feature` · `ship` · `performance` · `autonomous-product`
 
 ## Sources (checked 2026-11-27)
 - S1 · International Software Testing Qualifications Board (ISTQB) Foundation Level Seven Testing Principles, ASTQB · https://astqb.org/istqb-foundation-level-seven-testing-principles/ · principle 1; common mistakes
@@ -49,3 +50,6 @@ skills: `test-automation` · `qa-docs` · `code-craft` part `coding-evals` · `s
 - S15 · ISO/IEC/IEEE 29119-3:2021 Test documentation, ISO · https://standards.iteh.ai/catalog/standards/iso/b4f42a41-dd8f-446c-9674-238ba5dc90f1/iso-iec-ieee-29119-3-2021 · principle 7 (test status report, test completion report, actual results)
 - S16 · SWE-118 Software Test Report, NASA Software Engineering Handbook · https://swehb.nasa.gov/x/mwD7 · principle 7
 - S17 · Canarying Releases, Google SRE Workbook · https://sre.google/workbook/canarying-releases/ · principle 8
+- S18 · Docker Compose Documentation (isolated local test dependencies) · https://docs.docker.com/compose/ · principle 9 (checked 2026-12-21)
+- S19 · Playwright End-to-End Testing Documentation · https://playwright.dev/docs/intro · principle 9 (checked 2026-12-21)
+- S20 · `superuser` `references/autonomy.md` ("Tests are free and need no people" — Ollama/Docker/local mocks, owner rule 2026-12-21) · principle 9

@@ -20,7 +20,7 @@ The 3 layers (principle · skill · playbook), which layer a sentence belongs to
 
 | Medium | Principle file | Main skills | Playbook |
 |---|---|---|---|
-| Logo · wordmark · brand mark · app-icon mark | [`references/logo.md`](references/logo.md) (8 researched principles, judge against these first) + [`design-by-type/references/logo.md`](../../skills/design-by-type/references/logo.md) (Beauty rules) + [`meaning-first.md`](../../skills/design-by-type/references/meaning-first.md) + [`geometric-frame.md`](../../skills/design-by-type/references/geometric-frame.md) (a mark in a geometric frame) | `design-by-type` · `brand-kit` · `icon-design` | `design` · `brand-setup` |
+| Logo · wordmark · brand mark · app-icon mark | [`references/logo.md`](references/logo.md) (8 researched principles, judge against these first) + [`design-by-type/references/logo.md`](../../skills/design-by-type/references/logo.md) (Beauty rules) + [`studio-logo-and-svg-craft.md`](../../skills/design-by-type/references/studio-logo-and-svg-craft.md) (parametric geometry + 16–256 px PNG visual loop) + [`meaning-first.md`](../../skills/design-by-type/references/meaning-first.md) + [`geometric-frame.md`](../../skills/design-by-type/references/geometric-frame.md) | `design-by-type` · `brand-kit` · `icon-design` | `design` · `brand-setup` |
 | Web page · app screen | `software-development:ui-craft` (the web points in `principles-map.md` section 5.4) | `software-development:ui-craft` | — |
 | Packaging · label | `print-ready-files` [`label-packaging.md`](../../skills/print-ready-files/references/label-packaging.md) + `principles-map.md` section 5.7 | `print-ready-files` | `print-job` |
 | Signage | `principles-map.md` section 5.8 (no medium file yet) | `print-ready-files` | `print-job` |
@@ -29,9 +29,9 @@ The 3 layers (principle · skill · playbook), which layer a sentence belongs to
 | Word/PDF cover · slide deck | [`document-cover.md`](../../skills/design-by-type/references/document-cover.md) · [`slides.md`](../../skills/design-by-type/references/slides.md) | `design-by-type` · `brand-kit` | `design` |
 | Print files · ownership and licences of design work | [`references/print-and-rights.md`](references/print-and-rights.md) | `print-ready-files` · `brand-kit` | `design` · `brand-setup` |
 | Icons · favicon · app icon | [`references/icon.md`](references/icon.md) (+ [`references/logo.md`](references/logo.md) for the mark on an app icon) | `icon-design` | `design` |
-| Short video · Reels · TikTok · ads | [`references/video.md`](references/video.md) | `video-script` · `video-editing` · `video-editing` part `narration-th`| `video` |
-| Long video (tutorial · review · interview · narrated presentation) | [`references/long-video.md`](references/long-video.md) | `video-script` · `video-editing` · `video-editing` part `narration-th` | `video` |
-| Audio (sonic logo · jingle · voice-over · podcast) | [`references/audio.md`](references/audio.md) | `video-editing` part `narration-th` · `video-script` · `video-editing` · `brand-kit` | `video` · `brand-setup` |
+| Short video · Reels · TikTok · ads | [`references/video.md`](references/video.md) + [`studio-video-audio-craft.md`](../../skills/video-editing/references/studio-video-audio-craft.md) | `video-script` · `video-editing` · `video-editing` part `narration-th`| `video` |
+| Long video (tutorial · review · interview · narrated presentation) | [`references/long-video.md`](references/long-video.md) + [`studio-video-audio-craft.md`](../../skills/video-editing/references/studio-video-audio-craft.md) | `video-script` · `video-editing` · `video-editing` part `narration-th` | `video` |
+| Audio (sonic logo · jingle · voice-over · podcast) | [`references/audio.md`](references/audio.md) + [`studio-video-audio-craft.md`](../../skills/video-editing/references/studio-video-audio-craft.md) | `video-editing` part `narration-th` · `video-script` · `video-editing` · `brand-kit` | `video` · `brand-setup` |
 | Motion graphics · animated logo | [`video-editing/references/motion-twelve-principles.md`](../../skills/video-editing/references/motion-twelve-principles.md) | `video-editing` | `video` |
 | YouTube thumbnail | [`references/thumbnail.md`](references/thumbnail.md) | `design-by-type` | `image-series` |
 | Product images (Shopee · Lazada · TikTok Shop) | [`references/product-images.md`](references/product-images.md) | `marketplace-product-images` · `image-generation` | `image-series` |
@@ -88,7 +88,7 @@ Follow `superuser:work-principles` section "Adding a principle" (format and sour
 - A sonic logo so long or complex that you must hear it to the end to know the brand → too slow for feeds and short ads. Keep it to about 2–3 seconds (a long version up to about 5 seconds, short cues 1–2 seconds); there is no formal standard, these are the lengths sound-branding studios use. (S3, S15, S16)
 
 ## Use with
-skills: `video-editing` part `narration-th` · `video-script` · `video-editing` · `brand-kit` · playbook: `brand-setup` · `video` · `campaign`
+skills: `video-editing` (`references/studio-video-audio-craft.md` and `scripts/audio_mix_duck.py` for two-pass linear `loudnorm`, `highpass=f=80` + `sidechaincompress` music ducking, and verified ITU-R BS.1770 / EBU R128 platform targets) · `video-editing` part `narration-th` · `video-script` · `brand-kit` · playbook: `brand-setup` · `video` · `campaign`
 
 ## Sources (checked 2026-11-27)
 - S1 · How sonic branding builds a deeper connection, Kantar · https://www.kantar.com/Inspiration/Brands/How-sonic-branding-builds-a-deeper-connection-with-your-audience · Supports: consistency across contexts; jingle and voice-over help recall
@@ -107,6 +107,8 @@ skills: `video-editing` part `narration-th` · `video-script` · `video-editing`
 - S14 · Audio copyright claims, Adobe Stock · https://stock.adobe.com/uk/audio-copyright-claims · Supports: even stock music can get a Content ID claim; keep the licence code
 - S15 · What is sonic branding, part 2, Listen (sound-branding studio, 2023) · https://wearelisten.com/what-is-sonic-branding-pt-2 · Supports: "An audio logo is generally very short in length, running 2-3 seconds"; textural logos 1–2 seconds · viewed 2026-12-03
 - S16 · Sonic identity, Wubble brand-kit docs · https://wubble.ai/docs/studio-tools/brand-kit/sonic-identity · Supports: audio logo "typically 2-5 seconds"; full 3–5 s, short 1–2 s, minimal under 1 s · viewed 2026-12-03
+- S17 · FFmpeg `loudnorm` and `sidechaincompress` filter docs · https://ffmpeg.org/ffmpeg-filters.html#loudnorm · Supports: two-pass linear EBU R128 loudness normalization and automatic voice-over ducking · checked 2026-12-21
+- S18 · Spotify for Artists Loudness Normalization & Apple Podcasts Audio Requirements · https://support.spotify.com/us/artists/article/loudness-normalization/ · https://podcasters.apple.com/support/893-audio-requirements · Supports: platform targets (−14 LUFS Spotify/YouTube, −16/−19 LKFS Apple Podcasts, −1 dBTP) · checked 2026-12-21
 
 
 ## reference: icon.md
@@ -232,7 +234,7 @@ Researched on 2026-12-15 after the Aurio owner turned down icon rounds that ever
 - Picking by a reviewer's liking instead of these principles: Rand held that liking plays no part in what makes a mark identify. (S1)
 
 ## Use with
-skills: `design-by-type` (`references/logo.md` for the route, `references/polish.md` "Optical pass for marks" for principle 6, `references/first-look-score.md` for the check) · `icon-design` · `brand-kit` · principle: [`icon.md`](icon.md) for platform rules of app icons and favicons
+skills: `design-by-type` (`references/logo.md` for the route, `references/studio-logo-and-svg-craft.md` for parametric geometry via Shapely/fontTools/Inkscape and mandatory 16/32/64/256 px PNG visual loop — no freehand Bezier guesses, `references/polish.md` "Optical pass for marks" for principle 6, `references/first-look-score.md` for the check) · `icon-design` · `brand-kit` · principle: [`icon.md`](icon.md) for platform rules of app icons and favicons
 
 ## Sources (opened 2026-12-15 by the research agents; S1, S2, S10 and S27 rechecked by the lead the same day)
 - S1 · Paul Rand, "Logos, Flags, and Escutcheons" (AIGA, 1991) · https://www.paulrand.design/writing/articles/1991-logos-flags-and-escutcheons.html · principles 1–5
@@ -264,6 +266,8 @@ skills: `design-by-type` (`references/logo.md` for the route, `references/polish
 - S28 · Balanced logos with optical alignment, Vectorseek · https://vectorseek.com/logo-design/how-to-create-balanced-logos-using-optical-alignment/ · principle 6
 - S29 · Icon grid, Font Awesome blog · https://blog.fontawesome.com/icon-grid-ensures-consistent-design/ · principle 6 (key shapes of equal mass)
 - S30 · "Is what I see what I get?", Typographica · https://typographica.org/on-typography/is-what-i-see-what-i-get-math-and-optics-in-type-design · principle 6
+- S31 · W3C WCAG 2.2 Non-text Contrast (SC 1.4.11) · https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html · principles 4, 5 (checked 2026-12-21)
+- S32 · fontTools Documentation & Shapely Documentation · https://fonttools.readthedocs.io/ · https://shapely.readthedocs.io/ · parametric vector & glyph outline construction (checked 2026-12-21)
 
 
 ## reference: long-video.md
@@ -636,7 +640,7 @@ Note: no reliable source speaks specifically about Thai viewers, so no Thai-spec
 - Three ideas in one clip, no ending action → viewer remembers nothing and does nothing.
 
 ## Use with
-skills: `video-script` · `video-editing` · `video-editing` part `narration-th` · playbook: `video` · general method: superuser `design-gate/parts/design-method/guide.md`
+skills: `video-script` · `video-editing` (`references/studio-video-audio-craft.md` for J/L-cut pacing, Remotion audio pre-mix, two-pass linear loudnorm and sidechain ducking via `scripts/audio_mix_duck.py`) · `video-editing` part `narration-th` · playbook: `video` · general method: superuser `design-gate/parts/design-method/guide.md`
 
 ## Sources (checked 2026-11-27)
 - Creative best practices for performance ads, TikTok for Business — https://ads.tiktok.com/help/article/creative-best-practices?lang=en — 1, 2, 3, 4, 5, 6

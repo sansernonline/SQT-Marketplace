@@ -63,7 +63,7 @@ superuser = แม่แบบ + skill 6 ตัว           superuser = แก�
 จำลองบริษัทซอฟต์แวร์ครบทุกขั้นของ Software Development Life Cycle (SDLC) ตั้งแต่ทีมหลัก (product · analysis · architecture · design · development · QA · DevOps · security) ไปจนถึงผู้เชี่ยวชาญเฉพาะสาขา
 
 ### มีอะไรบ้าง
-**37 agents · 50 skills · 1 commands** (ไม่นับ skill กลาง 15 ตัวจาก `superuser`)
+**37 agents · 51 skills · 1 commands** (ไม่นับ skill กลาง 15 ตัวจาก `superuser`)
 
 ### ติดตั้ง
 ```
@@ -124,10 +124,10 @@ SQT-Marketplace/
 ├── .claude-plugin/marketplace.json
 ├── plugins/software-development/
 │   ├── agents/      37 บทบาท
-│   ├── skills/      50 skill + 1 คำสั่ง (คำสั่งตั้ง disable-model-invocation: true)
+│   ├── skills/      51 skill + 1 คำสั่ง (คำสั่งตั้ง disable-model-invocation: true)
 │   └── (hook อยู่ใน plugins/superuser/hooks/ · ใช้ร่วมทาง dependencies)
 ├── plugins/superuser · e-commerce · trading-finance · personal-life · graphic-design
-├── docs/            INSTALL · USAGE · REFERENCE · PLUGINS (ไฟล์นี้)
+├── docs/            INSTALL · USAGE · FLOWS · REFERENCE · PLUGINS (ไฟล์นี้) · plugins/ (ผัง PNG)
 └── README.md
 ```
 
@@ -135,14 +135,16 @@ SQT-Marketplace/
 
 ## plugin ชีวิตประจำวันรุ่นปัจจุบัน
 
-จำนวน agent · skill · คำสั่ง ที่อัปเดตตามของจริงอยู่ในตารางของ [`README.md`](../README.md) (สร้างจาก `sync-docs`) · แผนผังของแต่ละ plugin อยู่ใน [`docs/plugins/`](plugins/README.md)
+จำนวน agent · skill · คำสั่ง ที่อัปเดตตามของจริงอยู่ในตารางของ [`README.md`](../README.md) (สร้างจาก `sync-docs`) · ผังการทำงานทั้งระบบอยู่ใน [`docs/FLOWS.md`](FLOWS.md) และแผนผังแยกแต่ละ plugin อยู่ใน [`docs/plugins/`](plugins/README.md)
 
-| plugin | รุ่น | เพิ่มล่าสุด (2026-10-26) | ก่อนขึ้น 1.0.0 |
-|---|---|---|---|
-| `trading-finance` | 0.13.0 | skill เครดิตบูโร · ปรับพอร์ตและ DCA · พันธบัตรและเงินฝาก · รีไฟแนนซ์บ้าน | ใช้จริง 2–3 สัปดาห์ · รัน eval 8 เคส |
-| `personal-life` | 0.15.0 | skill มรดกและพินัยกรรม · ตั้งครรภ์และลูกเล็ก · เตรียมรับน้ำท่วม | ใช้จริง 2–3 สัปดาห์ · รัน eval 9 เคส |
-| `graphic-design` | 0.12.0 | skill รูปสินค้าบน marketplace · ไฟล์ส่งโรงพิมพ์ · ปกคลิป YouTube | ใช้จริง 2–3 สัปดาห์ · รัน eval 26 เคส |
-| `e-commerce` | 1.1.0 | skill บัญชี SME · กระแสเงินสด | ขึ้น 1.0.0 แล้วเพราะรวม plugin |
+| plugin | รุ่นล่าสุด (2026-12-21) | จุดเด่นของรุ่นล่าสุด |
+|---|---|---|
+| `superuser` | `4.27.0` | Source-Tier Gate + Devil's Advocate ในการโหวต 3 agent · หลักคิด `research-and-decisions.md` · ปรับ Pre-prompt และผัง `4-decide.png` |
+| `software-development` | `4.21.0` | skill และ playbook `autonomous-product` สร้างโปรดักต์ไม่หยุดถามบน Docker/Ollama ฟรี · `performance-profiling` · `autonomous-product-prompt.md` |
+| `graphic-design` | `0.64.0` | งานโลโก้พาราเมตริก Shapely/fontTools + ตรวจ PNG 16–256 px · งานเสียงสตูดิโอ `audio_mix_duck.py` (two-pass loudnorm + sidechain ducking) · ปรับ `brand-prompt` และ `video-prompt` |
+| `trading-finance` | `0.37.0` | skill และ playbook `autonomous-trading` (Settrade/MT5/Alpaca Sandbox + Pre-trade Risk Engine & Kill Switch SEC 15c3-5/FIA) · `equity_stats.py` · `autonomous-trading-prompt.md` |
+| `e-commerce` | `2.9.0` | skill และ playbook `autonomous-commerce` (Shopee/Lazada/TikTok/LINE API + `floor_net_margin_pct` + P&L/ROAS) · รวม `marketing-context`/`cro-and-funnel` ใน `shop-marketing` · `autonomous-commerce-prompt.md` |
+| `personal-life` | `0.39.0` | skill และ playbook `freelance-and-negotiation` (ภาษี ม.40 `rd.go.th` · ประกันสังคม ม.40 `sso.go.th` · Harvard PON BATNA/ZOPA) · รวมสัญญาเช่า สคบ. ใน `home-upkeep` · `freelance-negotiation-prompt.md` |
 
 ข้อเท็จจริงที่หมดอายุตามปฏิทินของทุก plugin อยู่ใน `scripts/check/expiry.json` ตัวตรวจเตือนเมื่อเหลือไม่ถึง 30 วัน
 

@@ -16,7 +16,7 @@ description: Use when judging if code, tests or shipping practices are good enou
 | Desktop apps · client contracts and licences | [`references/desktop-and-law.md`](references/desktop-and-law.md) | `cicd-and-release` · `stack-dotnet` · `software-law` | `windows-release` · `new-project` · `ship` |
 | Testing · quality evidence | [`references/testing.md`](references/testing.md) | `test-automation` · `qa-docs` | `feature` · `bug-fix` · `review` |
 | Security | [`references/security.md`](references/security.md) | `security-gate` · `security-audit` · `security-operations` | `review` · `ship` |
-| Operations · release · incidents | [`references/operations.md`](references/operations.md) | `cicd-and-release` · `incidents-and-monitoring` | `ship` · `incident` · `investigation` |
+| Operations · release · incidents · performance | [`references/operations.md`](references/operations.md) | `cicd-and-release` · `incidents-and-monitoring` · `performance-profiling` | `ship` · `incident` · `investigation` · `performance` |
 | Requirements · project documents | [`references/requirements-docs.md`](references/requirements-docs.md) | `requirements-writing` · `architecture` · `project-docs` | `project-docs` · `new-project` |
 | Application screens (web · mobile · Windows) | [`references/ui.md`](references/ui.md) | `ui-craft` · `web-audit` | `feature` · `visual-parity` |
 | Data · AI/LLM · voice agents · MCP | [`references/data-ai.md`](references/data-ai.md) | `data-analysis` · `data-import-export` · `ai-engineering` | `ai-feature` · `feature` · `prototype` |
@@ -25,6 +25,7 @@ description: Use when judging if code, tests or shipping practices are good enou
 | Designed documents · slides · diagrams · one-off logo or poster | [`references/documents-diagrams.md`](references/documents-diagrams.md) | `document-design` · `slide-deck` · `diagrams` · `graphic-design:design-by-type` | `project-docs` |
 | Product and project planning (roadmap · sprint · retrospective · naming · reference apps) | [`references/product-project.md`](references/product-project.md) | `product-planning` · `product-planning` part `product-naming` · `product-planning` part `reference-app-research` · `requirements-writing` | `new-project` · `prototype` · `project-docs` |
 | Systems without docs or source (legacy spec recovery · authorized reverse engineering · framework upgrades) | [`references/legacy-reverse.md`](references/legacy-reverse.md) | `legacy-spec-recovery` · `reverse-engineering` · `code-craft` | `investigation` · `refactor` · `project-docs` |
+| End-to-end autonomous product build (zero-ask build from idea to verified release candidate) | [`references/testing.md`](references/testing.md) · [`references/architecture-api.md`](references/architecture-api.md) · [`references/security.md`](references/security.md) | `autonomous-product-build` · `spec-to-code-loop` · `performance-profiling` · `security-gate` | `autonomous-product` · `new-project` |
 
 Writing or changing a skill, agent or playbook: the principles are in `superuser:work-principles` → `references/skill-authoring.md`; how-to in `superuser:skill-authoring`; playbook `skill-authoring`.
 

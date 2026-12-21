@@ -4,7 +4,7 @@
 
 ขายออนไลน์ ซื้ออย่างมั่นใจ และงานหลังบ้านบริษัทไทย
 
-agent 9 · skill 26 (ของ plugin 13 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 23 · ส่งงานต่อให้ —
+agent 9 · skill 27 (ของ plugin 14 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 24 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/e-commerce/`](../../../plugins/e-commerce/)
 
@@ -35,6 +35,7 @@ agent 9 · skill 26 (ของ plugin 13 · ของกลางจาก super
 | playbook | ทำอะไร | ขั้น |
 |---|---|---|
 | [`account-hold`](#pb-account-hold) | shop suspended or payouts held | 8 |
+| [`autonomous-commerce`](#pb-autonomous-commerce) | ระบบขายอัตโนมัติหลายช่องทาง | 6 |
 | [`business-doc`](#pb-business-doc) | ร่างเอกสารธุรกิจ | 5 |
 | [`business-launch`](#pb-business-launch) | เปิดร้านใหม่ตั้งแต่จดทะเบียนถึงลงสินค้าชิ้นแรก | 8 |
 | [`buy-decision`](#pb-buy-decision) | ตัดสินใจซื้อของ | 6 |
@@ -45,7 +46,7 @@ agent 9 · skill 26 (ของ plugin 13 · ของกลางจาก super
 | `learn-from-session` | เรียนรู้จากงานที่ทำ (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
 | [`line-oa`](#pb-line-oa) | ตั้งและใช้ LINE OA | 6 |
 | [`live-session`](#pb-live-session) | วางแผนไลฟ์ขาย | 4 |
-| [`marketing-campaign`](#pb-marketing-campaign) | plan and prepare one shop campaign | 7 |
+| [`marketing-campaign`](#pb-marketing-campaign) | วางแผนแคมเปญการตลาดร้าน | 7 |
 | [`monthly-close`](#pb-monthly-close) | ปิดเงินเดือนประจำเดือน | 6 |
 | [`new-product`](#pb-new-product) | ลงสินค้าใหม่ | 6 |
 | [`pdpa-setup`](#pb-pdpa-setup) | ตั้งระบบ PDPA | 5 |
@@ -63,6 +64,12 @@ agent 9 · skill 26 (ของ plugin 13 · ของกลางจาก super
 ### shop suspended or payouts held · `account-hold`
 
 ![shop suspended or payouts held](playbooks/account-hold.png)
+
+<a id="pb-autonomous-commerce"></a>
+
+### ระบบขายอัตโนมัติหลายช่องทาง · `autonomous-commerce`
+
+![ระบบขายอัตโนมัติหลายช่องทาง](playbooks/autonomous-commerce.png)
 
 <a id="pb-business-doc"></a>
 
@@ -120,9 +127,9 @@ agent 9 · skill 26 (ของ plugin 13 · ของกลางจาก super
 
 <a id="pb-marketing-campaign"></a>
 
-### plan and prepare one shop campaign · `marketing-campaign`
+### วางแผนแคมเปญการตลาดร้าน · `marketing-campaign`
 
-![plan and prepare one shop campaign](playbooks/marketing-campaign.png)
+![วางแผนแคมเปญการตลาดร้าน](playbooks/marketing-campaign.png)
 
 <a id="pb-monthly-close"></a>
 

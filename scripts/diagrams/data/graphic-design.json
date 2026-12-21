@@ -1,6 +1,6 @@
 {
  "plugin": "graphic-design",
- "version": "0.51.0",
+ "version": "0.64.0",
  "description": "Creative design beyond product UI — brand kits, AI image generation and briefs with style consistency, social media formats, marketplace product images, YouTube thumbnails, print-ready files, campaign sets, LINE rich menus, app and UI icons, video editing with Thai subtitles and narration, speaking scripts, motion basics, and a design-review checklist.",
  "cross": [],
  "skills": [
@@ -14,6 +14,7 @@
   "image-generation",
   "line-design",
   "marketplace-product-images",
+  "paper-cut-geometric",
   "print-ready-files",
   "video-editing",
   "video-script"
@@ -507,7 +508,7 @@
     },
     {
      "n": 4,
-     "text": "Make 3 directions that differ in style and structure, each with its `ความหมาย · ตัวสื่อ · สไตล์ · สี · ฟอนต์` line, per `design-method` step 7 and the medium's skill · ใคร: `art-director` ตัวใหม่ per direction (sent together in one message)",
+     "text": "Think wide first (rough greyscale ideas from at least 2 idea sources, a short list picked by a stated method, `thinking-to-finished` section 2), then make 3 directions that differ in style and structure and spread from safe to bold, written in words before building (section 3), each with its `ความหมาย · ตัวสื่อ · สไตล์ · สี · ฟอนต์` line, per `design-method` step 7 and the medium's skill · ใคร: `art-director` ตัวใหม่ per direction (sent together in one message)",
      "sub": [],
      "phase": "",
      "who": {
@@ -525,7 +526,7 @@
     },
     {
      "n": 5,
-     "text": "Build the plain master of each direction, test it at the edges of use, then add depth and polish per `design-method` step 8. For a logo or icon, follow `icon-design`. For a print piece, export the files per `print-ready-files` · ใคร: ตัวเดิม (ถือแนวนั้น)",
+     "text": "Build the plain master of each direction, test it at the edges of use, then add depth and polish per `design-method` step 8. For a logo, wordmark or icon, use parametric vector construction (Shapely/fontTools/Inkscape per `design-by-type` `references/studio-logo-and-svg-craft.md` and `icon-design` — no freehand Bezier guesses) and render PNG checks at 16, 32, 64 and 256 px on light and dark backgrounds. For app-store screens or product mockups, follow `design-by-type` `references/app-store-and-mockups.md`. For a print piece, export the files per `print-ready-files` · ใคร: ตัวเดิม (ถือแนวนั้น)",
      "sub": [],
      "phase": "",
      "who": {
@@ -535,6 +536,7 @@
       "raw": "ตัวเดิม (ถือแนวนั้น)"
      },
      "skills": [
+      "design-by-type",
       "icon-design",
       "print-ready-files"
      ],
@@ -598,7 +600,7 @@
     },
     {
      "n": 9,
-     "text": "Present the board, record the owner's pick and words, and deliver the files and usage guide per `design-method` step 11; for a client job, deliver the handover pack in `client-job-terms` section 3 · ใคร: หัวหน้าทีม",
+     "text": "Run a 3-agent vote (`voting.md`, Source-Tier Gate + Devil's Advocate) across the passing directions to select the recommended master under **ตัดสินใจเอง** (with its `D<n>`), finish and deliver the full file pack, board with all 3 directions and usage guide per `design-method` step 11 and `thinking-to-finished` sections 5–6 (export per medium, one tidy folder, a walk-through); for a client job, prepare the handover pack in `client-job-terms` section 3 and put sending to the client under `รออนุมัติ` · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -2041,7 +2043,7 @@
     },
     {
      "n": 5,
-     "text": "Once footage or audio exists: cut, join, adjust loudness, pair slides with audio, and export per `video-editing` · Thai subtitles per `video-editing` · if the user will not record audio → generate narration from the script per `video-editing` part `narration-th` (gives subtitles and slide timing in one round) · a job that delivers only a brief skips this step · ใคร: `video-editor` ตัวใหม่",
+     "text": "Once footage or audio exists: cut with J-cuts/L-cuts for natural pacing, generate Thai narration from the script if no voice recording exists (`video-editing` part `narration-th`), mix and duck background music under speech with `video-editing/scripts/audio_mix_duck.py` (`highpass=f=80` + `sidechaincompress` + two-pass linear `loudnorm` to the verified ITU-R BS.1770 / EBU R128 platform target in `video-editing/references/studio-video-audio-craft.md`; pre-mix audio before rendering in Remotion), burn or export verified Thai `.srt` subtitles, and export the final video · a job that delivers only a brief skips this step · ใคร: `video-editor` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -2061,7 +2063,7 @@
     },
     {
      "n": 6,
-     "text": "Check (ตรวจ) the cut against [`design-principles/references/video.md`](../principles/design-principles/references/video.md), and that the Thai subtitles can be read in time at the real speed, that text does not fall outside the platform's safe zone, and that the exported file (if any) has the length and loudness that were measured · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only, does not edit files)",
+     "text": "Check (ตรวจ) the cut against [`design-principles/references/video.md`](../principles/design-principles/references/video.md), [`design-principles/references/audio.md`](../principles/design-principles/references/audio.md), and `design-gate/no-ai-look`: confirm Thai subtitles pass `srt_check.py` and stay inside platform safe zones, voice is clearly audible over ducked music, and measured integrated loudness (LUFS) and true peak (≤ −1 dBTP) hit the platform target · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only, does not edit files)",
      "sub": [],
      "phase": "",
      "who": {

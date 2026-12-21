@@ -91,6 +91,7 @@ Open the full body in `references/` before doing either job; the hard rules are:
 | Thai narration must come from text-to-speech, or F5-TTS-THAI, edge-tts or the Windows voice fails (`Could not load libtorchcodec` · missing English words · odd sounds): read its [troubleshooting](parts/narration-th/references/troubleshooting.md) before looking at the user's machine | [parts/narration-th/guide.md](parts/narration-th/guide.md) |
 
 ## References
+- [`references/studio-video-audio-craft.md`](references/studio-video-audio-craft.md) — open for broadcast-clean voice + music sidechain ducking (`scripts/audio_mix_duck.py`), verified ITU-R BS.1770/EBU R128 platform loudness targets, Remotion pre-mix audio workflow, and J-cut/L-cut pacing
 - [`references/loudness-and-slides.md`](references/loudness-and-slides.md) — open when picking a platform loudness target, when `slides_to_video.py` misbehaves, or to see the measured results
 - [`references/ffmpeg-recipes.md`](references/ffmpeg-recipes.md) — open when changing aspect ratio (filter strings) or tuning `silences.py` flags
 - [`references/asset-rights.md`](references/asset-rights.md) — open before a video or ad uses music, stock images, people or fonts you did not make: library per platform, Creative Commons, evidence folder

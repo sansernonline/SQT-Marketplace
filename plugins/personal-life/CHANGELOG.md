@@ -1,5 +1,11 @@
 # Changelog — personal-life
 
+## 0.39.0 — 2026-12-21
+
+- เพิ่ม skill ใหม่ `freelance-and-negotiation` (ภาษีฟรีแลนซ์ไทย ม.40(2)/(6)/(8) · ภ.ง.ด.94/90 · ประกันสังคม ม.40 จาก `rd.go.th`/`sso.go.th` และกรอบต่อรอง BATNA/ZOPA จาก Harvard PON · ตรวจ 2026-12-21)
+- ยุบรวม `major-purchases-and-contracts` เข้า `home-upkeep/references/residential-lease-and-buy-vs-rent.md` พร้อมอัปเดตเกณฑ์ สคบ. สัญญาเช่า พ.ศ. 2568 (≥ 3 หน่วย, คืนเงินประกัน 7 วันทำการ · รอยืนยันตัวบทราชกิจจาฯ)
+- อัปเดตหลักคิด `life-principles` (`career.md` เพิ่มข้อ 8 ฟรีแลนซ์และต่อรอง · `life-admin.md` เพิ่มตรวจสัญญาเช่า สคบ.), เพิ่ม playbook `freelance-and-negotiation`, เพิ่ม `prompt/personal-life/freelance-negotiation-prompt.md` และสร้างผังภาพ PNG ใหม่ครบชุด
+
 ## 0.38.1 — 2026-12-21
 
 - ของกลางจาก superuser 4.26.2: `team-files.md` ให้ commit เองทุกขั้นที่ผ่านโดยไม่ต้องรอสั่ง

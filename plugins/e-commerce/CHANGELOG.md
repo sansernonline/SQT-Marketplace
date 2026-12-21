@@ -1,5 +1,11 @@
 # CHANGELOG — e-commerce
 
+## 2.9.0 — 2026-12-21
+
+- เพิ่ม skill ใหม่ `autonomous-commerce` (เชื่อม Shopee/Lazada/TikTok Shop/LINE Open Platform API, คุมเพดานกำไรขั้นต่ำ `floor_net_margin_pct`, ซิงก์สต็อกศูนย์กลาง และด่านรออนุมัติ · ตรวจแหล่งทางการ 2026-12-21)
+- ยุบรวม `marketing-context` และ `cro-and-funnel` เข้าใน hub `shop-marketing` ลดการซ้ำซ้อน · แก้จุดหยุดถามใน `customer-care/SKILL.md`
+- อัปเดตหลักคิด `shop-principles` (`shop-money.md` เพิ่มข้อ 8 คุมเพดานกำไรและ API ทางการ · `marketing.md`), เพิ่ม playbook `autonomous-commerce` + อัปเดต `marketing-campaign`, เพิ่ม `prompt/e-commerce/autonomous-commerce-prompt.md` และสร้างผังภาพ PNG ใหม่ครบชุด
+
 ## 2.8.1 — 2026-12-21
 
 - ของกลางจาก superuser 4.26.2: `team-files.md` ให้ commit เองทุกขั้นที่ผ่านโดยไม่ต้องรอสั่ง

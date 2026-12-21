@@ -8,6 +8,8 @@ Moved from `SKILL.md` section 3 · open it when unsure which skill to call, or w
 |---|---|
 | Write or edit a listing | `sales-copy` + agent `shop-manager` |
 | Set a price · selling at a loss | `pricing-and-costs` |
+| Brand positioning · ICP · landing page or checkout conversion drop-off · A/B test | `shop-marketing` (`references/marketing-context.md` · `references/cro-and-funnel.md`) + agent `marketer` |
+| Automate multi-channel selling · Shopee/Lazada/TikTok/LINE partner APIs · hard margin floor · daily P&L/ROAS revenue loop | `autonomous-commerce` + playbook `autonomous-commerce` |
 | Stock across several shops does not match · dead stock, cash tied up | `shop-operations` |
 | Penalty points · listing removed · shop limited or suspended · appeal · brand owner's IP notice | `shop-operations` (`references/account-health.md`) + agent `shop-manager` |
 | What to do first this morning · orders waiting to ship, return requests, waiting chats, low stock all at once | `shop-operations` + agent `shop-manager` |

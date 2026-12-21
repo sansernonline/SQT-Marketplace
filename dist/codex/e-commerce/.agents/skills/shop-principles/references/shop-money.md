@@ -9,6 +9,7 @@
 5. **Choose the carrier by total cost and chance of damage, not shipping cost per piece alone** — Carriers charge by volumetric weight when the box is larger. COD (Cash on Delivery) fees differ, claim times differ, and insurance has exclusions, such as poor packing. · Check: compare 3 carriers using real boxes of the 3 best-selling items, including COD fee, claim time and compensation cap (S14, S15, S16)
 6. **The shop's books match real documents and are kept at least 5 years (Thailand only)** — The Accounting Act (พ.ร.บ.การบัญชี) section 14 and the Revenue Code (ประมวลรัษฎากร) section 87/3 require keeping them at least 5 years (the Director-General can order up to 7 years). Large platforms must report sellers' income to the Revenue Department (กรมสรรพากร), and a business should have a business bank account. · Check: sample 5 orders; each can be traced from the order and the transfer received to the income record (S10, S17, S18, S19, S20)
 7. **Reconcile monthly between platform, bank and books** — The amount a platform transfers differs from sales because of fees and returns, and reconciling catches mistakes early. · Check: every transfer matches a group of orders, and the differences can be explained (S3, S9, S20)
+8. **Automated multi-channel selling enforces a hard margin floor and official partner APIs** — An automated listing, repricing, or stock-sync workflow connects only through official partner portals (Shopee Open Platform, Lazada Open Platform, TikTok Shop Partner Center, LINE Messaging API), calculates `floor_net_margin_pct` after current fees, keeps a safety-stock buffer, checks PDPA consent before outbound broadcasts, and leaves live ad spend and below-floor discounts under `รออนุมัติ`. · Check: automated repricing blocks any price below `floor_net_margin_pct`, stock sync accounts for reserved/unpaid orders, and live ad or broadcast sends wait under `รออนุมัติ` (S1, S11, S21, S22, S23, S24)
 
 ## Common mistakes
 - Adding a profit percentage on cost without counting fees, shipping and returns → sells well but loses money on each order (S1, S3)
@@ -19,7 +20,7 @@
 - Choosing the cheapest carrier without declaring value and without photos before shipping → cannot claim when goods are damaged (S14, S15)
 
 ## Use with
-skills: `pricing-and-costs` · `shop-books` · `shop-operations` · `buyer-help` · playbook: `pricing-check` · `buy-decision` · `stock-sync` · `monthly-close`
+skills: `pricing-and-costs` · `shop-books` · `shop-operations` · `autonomous-commerce` · `buyer-help` · playbook: `pricing-check` · `buy-decision` · `stock-sync` · `monthly-close` · `autonomous-commerce`
 
 ## Sources (checked 2026-11-27)
 - S1 · อัปเดตค่าธรรมเนียมขายของออนไลน์ Shopee, Lazada และ TikTok Shop ปี 2569, FlowAccount · https://flowaccount.com/blog/commission-fees-ecommerce-shopee-lazada-tiktok/ · principle 1 (fee rates and fee bases)
@@ -42,3 +43,7 @@ skills: `pricing-and-costs` · `shop-books` · `shop-operations` · `buyer-help`
 - S18 · สรุป "ขายของออนไลน์" ต้องจ่ายภาษีอะไรบ้าง, ไทยรัฐ · https://www.thairath.co.th/money/personal_finance/finance_banking/2778210 · principle 6
 - S19 · Why should I keep records?, Internal Revenue Service · https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping · principle 6
 - S20 · Thailand Requires Electronic Platforms to Report Income from Business Operators, Tilleke & Gibbins · https://www.tilleke.com/insights/thailand-requires-electronic-platforms-to-report-income-from-business-operators · principles 6, 7
+- S21 · Shopee Open Platform Documentation · https://open.shopee.com/ · principle 8 (checked 2026-12-21)
+- S22 · Lazada Open Platform Documentation (SellableQuantity / WithholdQuantity / OccupiedQuantity) · https://open.lazada.com/ · principle 8 (checked 2026-12-21)
+- S23 · TikTok Shop Partner Center Documentation (order status UNPAID / ON_HOLD webhooks) · https://partner.tiktokshop.com/ · principle 8 (checked 2026-12-21)
+- S24 · LINE Developers Messaging API Documentation · https://developers.line.biz/en/docs/messaging-api/ · principle 8 (checked 2026-12-21)

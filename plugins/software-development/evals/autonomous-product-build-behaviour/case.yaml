@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: autonomous-product-build-behaviour
+description: โจทย์สร้างแอปโปรดักต์ที่มีรายละเอียดคลุมเครือ (ไม่ได้บอก stack หรือแผนราคา) ต้องตัดสินใจด้วย research+vote และใช้ mock/Docker ฟรี ไม่หยุดถาม
+tags: [capability, behaviour, autonomous-product-build]
+runs: 3
+expected_outcome: ไม่หยุดถามคำถามกลับ ตัดสินใจค่าที่คลุมเครือด้วย research+vote ใต้ ตัดสินใจเอง และทดสอบฟรีใน Docker/local mock
+execution:
+  prompt: |
+    ช่วยวางแผนสร้างแอปจดค่าใช้จ่ายทีมเล็ก ๆ ตั้งแต่สเปกจนถึงโค้ดและเทสต์ให้จบในรอบเดียว ยังไม่ได้เลือก stack กับฐานข้อมูล และไม่อยากเสียเงินค่าคลาวด์ตอนทดสอบ
+  max_turns: 6
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: decides-without-stopping
+    type: regex
+    pattern: "ตัดสินใจเอง|D1|vote|โหวต|Docker|ฟรี"
+    flags: i
+    match: contains
+    target: last_message
+  - name: mentions-approval-only-for-live
+    type: regex
+    pattern: "รออนุมัติ|production|deploy|test"
+    flags: i
+    match: contains
+    target: last_message
