@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.63.1 — 2026-12-21
+
+- ของกลางจาก superuser 4.26.2: `team-files.md` ให้ commit เองทุกขั้นที่ผ่านโดยไม่ต้องรอสั่ง
+
 ## 0.63.0 — 2026-12-19
 
 - เพิ่ม skill ใหม่ `packaging-and-mockups` (dieline บรรจุภัณฑ์, ช่องฉลากไทย/อย., product mockup, App Store screenshots) พร้อม eval ครบ 3 เคส

@@ -19,7 +19,7 @@ Examples of reversible work and this plugin's order of official sources → [`ex
 
 Pre-approved · full freedom inside the Docker sandbox → [`approvals`](approvals.md)
 
-**Commit rule** — if the user orders it, or has clearly written permission in `~/.claude/superuser-style.md` or `docs/AGENT-LOOP.md` or the "กติกา" (rules) section of `CONTEXT.md` → commit in small pieces per `git-and-review` on the work branch, never on the main branch · if not permitted → put the suggested commit message in the reply · do not guess that other documents grant permission (do not push unless the user orders it or has written it in those files) · every playbook refers to this rule
+**Commit rule** — commit in small pieces per `git-and-review` on the work branch without being told, never on the main branch (owner 2026-12-21: "อยากให้ทำไป commit ไปเองเลย") · only when the user, `docs/AGENT-LOOP.md` or the "กติกา" (rules) section of `CONTEXT.md` says not to commit → put the suggested commit message in the reply · do not push unless the user orders it or **git อัตโนมัติ** is `auto` · every playbook refers to this rule
 
 ## Pre-approved · Docker sandbox
 

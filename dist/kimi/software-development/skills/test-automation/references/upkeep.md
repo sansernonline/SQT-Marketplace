@@ -11,7 +11,7 @@ Use it when a verify skill built by [`test-automation`](app-verifier-setup.md) n
 3. **Drive the real app once.** Use 1 agent to run `verify.*` (the script opens and closes the app itself) for every feature, and record pass or fail · screenshots · the step that failed.
 4. **Fix only what is proven.** Every fix needs evidence from step 2 or 3. If a feature fails because the app is really broken, not because the steps are wrong, file it as a bug report (`qa-docs`). Do not edit the steps to make it pass.
 5. **Add the features missing from the map** in the existing format, and run each at least once for real before saving.
-6. **Bundle the fixes into one set**, prepared as a single commit or a single Pull Request (PR) (commit only when the user says so), and state the count of each group in the message: matching · fixed · added · removed · bugs found.
+6. **Bundle the fixes into one set**, prepared as a single commit or a single Pull Request (PR) (committed on the work branch without being told, unless the project says not to commit, per `workspace-rules`), and state the count of each group in the message: matching · fixed · added · removed · bugs found.
 7. `superuser/status-report` type `ตรวจ` (check).
 
 ## What not to do

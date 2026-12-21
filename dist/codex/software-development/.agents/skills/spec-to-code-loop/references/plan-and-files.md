@@ -21,7 +21,7 @@ Contents:
 
 The `milestone` column takes an `M…` ID from the project plan or the timeline in `BUILD-PLAN.md` (playbook `new-project` step 1). No timeline: it may be empty.
 
-Questions to ask instead of guessing: what is the boundary value · what must happen on failure · who may see this data · if the item already exists, overwrite or warn.
+Questions to settle by research + a 3-agent vote instead of guessing (never parked for the owner): what is the boundary value · what must happen on failure · who may see this data · if the item already exists, overwrite or warn.
 
 Plan check, 5 items (adapted from superpowers `writing-plans`, MIT):
 
@@ -105,7 +105,7 @@ One criterion: the files to be touched must not overlap at all (see the "files t
 | All tests green from the first round without ever being red | The tests test nothing |
 | The number of tests grows faster than the number of requirements closed | Writing tests to make itself pass |
 | One commit touches 15 files | Several requirements bundled, cannot be reverted when it breaks |
-| The same item loops past 3 rounds | The requirement is ambiguous, not the code hard: go back and ask |
+| The same item loops past 3 rounds | The requirement is ambiguous, not the code hard: settle the reading by research + a 3-agent vote, log its `D<n>`, run again |
 | Nobody has updated `BUILD-PLAN.md` for 2 rounds | State is in the head, the next round will redo work |
 | Numbers improve but people cannot use it (text off-screen, pale colours, input fields cutting words) | The loop is chasing the metric: see `metric-loop.md` guards |
 | The remaining items can be fixed only by adding fake data or hiding content | The ceiling of the data has been reached: see `metric-loop.md` stop rules |

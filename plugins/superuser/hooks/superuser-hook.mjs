@@ -918,9 +918,14 @@ const ASK_OK = /ถามผม|ถามฉัน|ถามก่อน|ถา�
 // ตัดประโยคปฏิเสธออกก่อน: "ไม่ต้องถามผม" · "ห้ามถามก่อน" · "don't ask me" ไม่ใช่การขอให้ถาม (ผู้ตรวจ 2026-12-01)
 const ASK_NEG = /(ไม่ต้อง|ห้าม|อย่า|ไม่)\s*(มา)?\s*(นั่ง)?\s*ถาม\S*|\b(don'?t|do not|never|no need to|stop)\s+ask(ing)?\b(\s+me)?/gi;
 export const wantsAsk = (text) => ASK_OK.test(String(text ?? "").replace(ASK_NEG, " "));
-export function askGate({ permission_mode: mode } = {}, askOk = false) {
+// One exception (owner 2026-12-21): a pasted job that belongs to another repo or project than this session's → ask first,
+// with a question whose header is Repo · Project · โปรเจกต์ (autonomy "Pasted work for another repo")
+const WRONG_REPO_HEADER = /^(repo|project|โปรเจกต์)$/i;
+export function askGate({ permission_mode: mode, tool_input: ti } = {}, askOk = false) {
   if (askOk || mode === "plan") return "";
-  return "Ask gate (SuperUser): the owner asked for no questions (2026-12-01) — decide this yourself: search the machine and the web first, a 3-agent vote when the choice changes the work (superuser references/autonomy.md), unclear → the option that loses least if wrong · carry on, then list it at the end under **ตัดสินใจเอง** (English reply: **Decided on my own**) with its D<n> and how to change it · only owner-only actions (card · getting a key · sign · Claude Code settings) and approval of an irreversible action go in the final answer under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one), never as a question mid-task · questions open again only when the owner's own message says ถามผม";
+  const qs = Array.isArray(ti?.questions) ? ti.questions : [];
+  if (qs.length && qs.every((q) => WRONG_REPO_HEADER.test(String(q?.header ?? "").trim()))) return "";
+  return "Ask gate (SuperUser): the owner asked for no questions (2026-12-01) — decide this yourself: search the machine and the web first, a 3-agent vote when the choice changes the work (superuser references/autonomy.md), unclear → the option that loses least if wrong · carry on, then list it at the end under **ตัดสินใจเอง** (English reply: **Decided on my own**) with its D<n> and how to change it · only owner-only actions (card · getting a key · sign · Claude Code settings) and approval of an irreversible action go in the final answer under (**ต้องให้คุณทำ** in a Thai reply · **What you need to do** in an English one), never as a question mid-task · questions open again only when the owner's own message says ถามผม · the one exception: work pasted for another repo or project than this session's → ask which repo first, with the question header `Repo`";
 }
 const askOkFile = (session) => `${sessionFile(OPEN_DIR, session)}.askok`;
 function noteAskOk(session, ok) {
@@ -3008,7 +3013,12 @@ function selfTest() {
       && wantsAsk("ถามผมก่อนนะว่าจะใช้สีไหน") && wantsAsk("let me pick the logo") && !wantsAsk("ทำต่อจนเสร็จ ไม่ต้องถาม")
       // ประโยคปฏิเสธต้องไม่เปิดด่าน (ผู้ตรวจ 2026-12-01)
       && !wantsAsk("ไม่ต้องถามผม ทำเลย") && !wantsAsk("ห้ามถามผมนะ") && !wantsAsk("ไม่ต้องถามก่อน") && !wantsAsk("don't ask me, just do it") && !wantsAsk("ไม่ต้องมานั่งถามอะไรเลย")
-      && !/config\.json/.test(askGate({}, false))]);
+      && !/config\.json/.test(askGate({}, false))
+      // งานที่วางมาเป็นของ repo อื่น: ถามได้เมื่อหัวคำถามเป็น Repo ทุกข้อ (เจ้าของ 2026-12-21)
+      && askGate({ permission_mode: "auto", tool_input: { questions: [{ header: "Repo" }] } }, false) === ""
+      && askGate({ tool_input: { questions: [{ header: "โปรเจกต์" }] } }, false) === ""
+      && /Ask gate/.test(askGate({ tool_input: { questions: [{ header: "Repo" }, { header: "Approach" }] } }, false))
+      && /Ask gate/.test(askGate({ tool_input: { questions: [{ header: "Approach" }] } }, false))]);
   gates.push(["handback: งานที่มีคำสั่งให้รันไม่ผ่านแม้มีคำว่า key · /login เป็นหน้าเว็บ ไม่ใช่ของเจ้าของ · ใส่ <ชื่อ> key ผ่าน · non-interactive ไม่ใช่เหตุผลอ่อน", [], true, () => {
     const head = "เสร็จ\n\n**ต้องให้คุณทำ**\n";
     return /Handback gate/.test(handbackGate(`${head}- restart gateway หลังใส่ key ใหม่`) ?? "")

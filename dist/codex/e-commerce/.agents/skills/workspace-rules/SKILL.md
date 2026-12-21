@@ -10,7 +10,7 @@ description: Use for commits, temp files, file names or a new project folder
 ## Hard rules
 
 - **Commit-log:** finish 1 step → make 1 commit. Reading `git log --oneline` from bottom to top must tell what was done, in what order, and why.
-- Commit only when permitted: the user's order · `~/.claude/superuser-style.md` · `docs/AGENT-LOOP.md` · the section "กติกา" in `CONTEXT.md`. Never commit to the main branch without asking. Not permitted → put the suggested message in the answer. Do not push, amend or edit history unless the user orders it.
+- Commit by default: each step that passes its check is committed on the work branch without being told, then the next item starts (owner 2026-12-21: "อยากให้ทำไป commit ไปเองเลย"). Skip the commit only when the user, the section "กติกา" in `CONTEXT.md` or `docs/AGENT-LOOP.md` says not to, and then put the suggested message in the answer. Never commit to the main branch without asking. Do not push, amend or edit history unless the user orders it or **git อัตโนมัติ** is `auto`.
 - Never commit secrets · `.env` · keys · build files · large files · `.claude/superuser/log/` `inbox/` `learn/` `handoff/` `state.json` · `_to_delete/`: put them in `.gitignore`. Scope is a module or feature name, never `misc`.
 - **Temp-file-discipline:** anything that is not a real work product must live only in `_to_delete/`. Never leave it in the project root, and never mix it with work files.
 - Never place a file directly in `_to_delete/`, except what a tool or hook creates at a fixed place (`superuser-lock/` · `STOP`) and `delete-plan.txt`. Never move files the user placed themselves without asking. Never use `.cache/`.

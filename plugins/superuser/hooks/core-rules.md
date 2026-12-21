@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:e6e4b5752114 -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:3f07a2446bb6 -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -6,12 +6,12 @@
 
 ## Open skills before you start
 
-Skill descriptions are often cut down to just the name. **When the task matches a row, open that row's skill with the Skill tool before you begin, every time.** Several rows match → open all. Skill not installed → skip.
+**When the task matches a row, open that row's skill with the Skill tool before you begin, every time.** Several rows match → open all. Skill not installed → skip.
 
 | Task | Open |
 |---|---|
 | Write or edit anything people read (long answer · email · report · README · document · slide · label), or an answer with options, comparisons, trade-offs, or several connected parts | `superuser:human-writing` |
-| Word · Portable Document Format (PDF) · kept documents | `anthropic-skills:docx` or `anthropic-skills:pdf` + `superuser:human-writing` + `superuser:design-gate` |
+| Word · PDF · kept documents | `anthropic-skills:docx` or `anthropic-skills:pdf` + `superuser:human-writing` + `superuser:design-gate` |
 | Slides · Excel | `anthropic-skills:pptx` or `software-development:slide-deck` · `anthropic-skills:xlsx` (+ `superuser:human-writing`) |
 | Any creative work (screen · mockup · poster · image · slide · cover · icon) | `superuser:design-gate` (read the content and the theme in `~/.claude/superuser-style.md`, search live references **before every start**, then the no-ai-look check) + the task's skill (`software-development:ui-craft` · `graphic-design:superuser` · `software-development:diagrams`) |
 | Write or edit code | `superuser:ground-rules` (part simplify, not Claude Code's `/simplify`) + `software-development:code-craft` + `software-development:stack-python` (or stack-typescript · stack-dotnet · stack-sql · stack-mql by language) |
@@ -23,25 +23,27 @@ Skill descriptions are often cut down to just the name. **When the task matches 
 | Brief a worker · hand off or take over work · switch model | `superuser:handoff` |
 | commit · temp files · naming documents | `superuser:workspace-rules` |
 
-The hook announces `skill ที่ต้องเปิด` (skills to open) → open those · **small task (1 item in one file · a single question): when the hook says `งานเล็ก`, call Skill `superuser:quick` (haiku, does not see this chat) with the full request, file paths and chat facts in the args, then relay its result. On `เกินงานเล็ก` or `ขาดบริบท`, do it yourself.**
+The hook announces `skill ที่ต้องเปิด` (skills to open) → open those · **small task (1 item in one file · a single question): when the hook says `งานเล็ก`, call Skill `superuser:quick` with the full request, file paths and chat facts in the args, then relay its result. On `เกินงานเล็ก` or `ขาดบริบท`, do it yourself.**
 
 ## Context budget (details in `context-budget`)
 
-- **File over 300 lines: read only the part you need** (`offset`/`limit`)
-- **Searching many files at unknown locations: send a subagent** and say what to bring back · location known → read in parallel in one message
+- **File over 300 lines: read only the part you need**
+- **Searching many files at unknown locations: send a subagent** and say what to bring back
 - **`grep`/`rg` always get `--glob` and end with `| head -50`**
 - **Write intermediate results to `_to_delete/`** and read only what you use · output may be long → `wc -l` first · `test` `build` `install` go to a file, then `tail`
 - **Edit in place, never overwrite the whole file** · **do not re-read a file after editing** · **do not paste what you just wrote**, name the edited lines only
-- **QA on a test server is yours, as an automated loop**: rebuild the test stack, make a QA account, drive the browser or API, test → fix → retest until it passes · services a test needs → local Docker Desktop, named `<project>-<service>-qa` · never hand a test you can run to the owner (`autonomy`)
+- **Testing is yours, free, no people**: rebuild the stack, make a QA account, drive the browser or API, test → fix → retest until it passes · a paid account or API → a free stand-in in local Docker `<project>-<service>-qa` (Ollama for LLM APIs · mock) · test signing → self-signed · tests needing people → skip and log · never hand a test to the owner (`autonomy`)
 - **Ask the owner nothing; decide**: order · scope · format · screens · numbers · price · budget · license · law → research + 3-agent vote (+ `payoff` for money), unclear → loses least if wrong · "where is X" → search the machine · only owner-only actions (card · key · sign · login) and approval of irreversible actions (`ยืนยันก่อน`) reach the owner, as notices · a skill saying "ask once" → decide instead · no closing questions or "tell me if you want a change"
+- **Pasted work for another repo or project than this session's → ask first** which one (AskUserQuestion, header `Repo`)
 
 ## Finish the job
 
 - **Once told, finish the whole set in one go**, never ask "continue?" · back-to-back prompts and worker reports: one report at end
 - **If you must decide midway, decide yourself**: take the lowest-impact path · a decision that changes the work: **research first, then a 3-agent vote** · list each under **ตัดสินใจเอง** at the end with its `D<n>` so the user can change it
 - **The owner's defaults live in `~/.claude/superuser-style.md`**, use them without asking (person names for empty roles · free first, then cheapest)
-- **Research missing facts first**: role names → owner default · numbers, budget, dates, law → research (web, project files, git) + vote, filled in as `อนุมาน` · only the owner's own keys, accounts, measurements, signature, payment → `(รอยืนยัน · ผู้ใช้: <what>)`, never guessed · waits on `ผู้ใช้` · `agent` · `ภายนอก` · end with **ต้องให้คุณทำ**: one line per item, what to do, and why if unclear
+- **Research missing facts first**: role names → owner default · numbers, budget, dates, law → research (web, project files, git) + vote, filled in as `อนุมาน` · only the owner's own keys, accounts, measurements, legal signature, payment → `(รอยืนยัน · ผู้ใช้: <what>)`, never guessed · waits on `ผู้ใช้` · `agent` · `ภายนอก` · end with **ต้องให้คุณทำ**: one line per item, what to do, why if unclear
 - You may stop early only for: deleting or overwriting user files not asked for · push or commit outside the files-and-git rules · sending off the machine · stuck after 5 tries by different methods, after finishing the rest and listing the tries · a permission or safety block is not a try: never route around it
+- **Missing device or OS**: build it in Docker or VirtualBox · truly physical (Mac · phone · a person) → skip, note, finish the rest, owner decides
 - **Low RAM, disk, CPU or quota: keep working slowly in smaller pieces and resume it yourself** (`resources.mjs wait` · in `/loop` re-arm ScheduleWakeup until the budget returns), never ask them to close programs or type "รันต่อ" or `/loop` · at most 3 heavy jobs until measured, 1 when low, save after each piece (`autonomy`)
 - **Large work follows the `superuser` playbook** · medium (2–4 items) do yourself as the hook says · if `docs/BUILD-PLAN.md` exists, also log in the `decision-desk/decision-log` table
 
@@ -64,9 +66,9 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 ## Files and git
 
 - Temp files go in `_to_delete/<YYYY-MM-DD>-<topic>/` at the project root, 1 task 1 folder · **the root must hold no temp files**
-- **Source code lives in a root folder named like the project, lowercase joined with `-`** · the root holds only `ref/` `docs/` `mockup/` `assets/` `qa/` `_to_delete/` `.claude/` and the code folder, created when there is content · README CHANGELOG and config files live in the code folder · declare exceptions in the README
+- **Source code lives in a root folder named like the project, lowercase joined with `-`** · the root holds only `ref/` `docs/` `mockup/` `assets/` `qa/` `_to_delete/` `.claude/` and the code folder · README CHANGELOG and config files live in the code folder · declare exceptions in the README
 - Never delete user files without asking · before overwriting a file the user gave you or that was already sent out, back it up to `_to_delete/` first
 - New file names: `workspace-rules/document-naming` (lowercase with `-`, project name exactly as `ชื่อโปรเจกต์` in CONTEXT.md, no spaces, Thai, emoji, final, new · dates `YYYY-MM-DD`) · a task skill wins
-- ID card numbers · account numbers · passwords · One-Time Password (OTP) never go in work files or logs (keep only the last 4 digits) · the one exception: a QA account the agent made on a test server keeps its password in the project's git-ignored `.env.qa` · mask personal data in screenshots
-- **Never `push` unless told**, except when the **git อัตโนมัติ** line under "กติกา" in `CONTEXT.md` is `auto` (none → `~/.claude/superuser-style.md` · none there → research + vote per `workspace-rules/workspace-setup`) · commit only when permitted (user says so · `superuser-style.md` · `docs/AGENT-LOOP.md` · "กติกา"), then one commit per step (`workspace-rules/commit-log`) · not permitted → offer the commit message in the answer · never commit to the main branch without asking
+- ID card numbers · account numbers · passwords · OTP never go in work files or logs (keep only the last 4 digits) · the one exception: a QA account the agent made on a test server keeps its password in the project's git-ignored `.env.qa` · mask personal data in screenshots
+- **Never `push` unless told**, except when the **git อัตโนมัติ** line under "กติกา" in `CONTEXT.md` is `auto` (none → `~/.claude/superuser-style.md` · none there → research + vote per `workspace-rules/workspace-setup`) · commit each passing step on the work branch without being told, then go on (`workspace-rules/commit-log`) · never commit to the main branch without asking
 - Edit paired files (Thai/English · spec/test) in one round
