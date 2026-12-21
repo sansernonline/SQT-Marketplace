@@ -1,5 +1,9 @@
 # Changelog — trading-finance
 
+## 0.36.1 — 2026-12-21
+
+- ของกลางจาก superuser 4.26.2: `team-files.md` ให้ commit เองทุกขั้นที่ผ่านโดยไม่ต้องรอสั่ง
+
 ## 0.36.0 — 2026-12-19
 
 - เพิ่ม skill ใหม่ `backtest-and-analytics` (ตรวจ overfitting, walk-forward, Monte Carlo, equity curve/drawdown analytics) พร้อม eval ครบ 3 เคส

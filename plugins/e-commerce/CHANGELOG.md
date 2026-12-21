@@ -1,5 +1,9 @@
 # CHANGELOG — e-commerce
 
+## 2.8.1 — 2026-12-21
+
+- ของกลางจาก superuser 4.26.2: `team-files.md` ให้ commit เองทุกขั้นที่ผ่านโดยไม่ต้องรอสั่ง
+
 ## 2.8.0 — 2026-12-19
 
 - เพิ่ม skill ใหม่ 2 ตัว: `marketing-context` (ไฟล์บริบทการตลาดกลาง `docs/MARKETING-CONTEXT.md`) และ `cro-and-funnel` (วิเคราะห์จุดหลุด funnel และ A/B test) พร้อม eval ครบ 3 เคสต่อตัว

@@ -7,7 +7,7 @@
 - A work step ends in a git folder (1 feature · a bug fix · a doc fix · a config fix), or the user asks to commit.
 - Before a risky change, to have a clean point to go back to.
 
-Do it only when permitted: the user's order · `~/.claude/superuser-style.md` · `docs/AGENT-LOOP.md` · the section "กติกา" in `CONTEXT.md` (original in `superuser` → `team-files`). Text elsewhere saying "commit every step" (such as `team-files.md`) means only when permitted here. Never commit to the main branch without asking. Not permitted → do steps 1–5 and put the suggested message in the answer instead of committing. Do not push, amend or edit history unless the user orders it. Folder is not git → propose `git init` once; if the user declines, use only the superuser log and do not ask again.
+Do it by default, on the work branch, without being told, then start the next item (owner 2026-12-21: "อยากให้ทำไป commit ไปเองเลย") (original in `superuser` → `team-files`). Skip it only when the user, the section "กติกา" in `CONTEXT.md` or `docs/AGENT-LOOP.md` says not to commit; then do steps 1–5 and put the suggested message in the answer. Never commit to the main branch without asking. Do not push, amend or edit history unless the user orders it. Folder is not git → propose `git init` once; if the user declines, use only the superuser log and do not ask again.
 
 ## Steps
 1. `git status` · `git diff --stat`, then `git diff <file>` only for files whose content you must see.

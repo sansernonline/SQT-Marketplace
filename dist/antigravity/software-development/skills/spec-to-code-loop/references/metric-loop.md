@@ -47,7 +47,7 @@ Reason: structure moves the number by about 18 points, and the look by about 2�
 
 - The guards' baseline comes from the values at lock time, not from fixed numbers. An element missing from the baseline must **fail**, not be skipped.
 - The final set of values must pass on screens or data that were never used for tuning (the real round tuned on a 1366×900 screen only).
-- For a guard where a change in look needs a person to decide (moving text, hiding a price range), ask the user whether it is acceptable. Do not decide yourself.
+- For a guard where a change in look needs judging (moving text, hiding a price range), do not decide alone and do not wait for the owner: 3 fresh agents vote from the before and after images (reader · brand · risk), the majority wins, log its `D<n>`, and keep the change easy to revert (owner 2026-12-21).
 
 **Commands in the loop always use `cd X && cmd` or full paths.** Once, a `cd` failed and `sed` edited about 20 files outside the scope (including 4 files in the toolkit). Keep a hash of the toolkit folder (`kit/`) as a manifest and compare it after every round.
 

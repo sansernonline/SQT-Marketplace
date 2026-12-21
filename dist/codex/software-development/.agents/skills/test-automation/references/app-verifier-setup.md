@@ -59,7 +59,7 @@ verify must depend on things the app provides, not guess from text or CSS: `data
 - Prohibitions: do not touch the real database · do not call external APIs that cost money or send real messages.
 
 **Hard rules (upkeep):** Never edit verify steps just to make them pass. If the app is broken, file a bug with `qa-docs`.
-Never drop a feature from the map because it is hard to test. Prepare upkeep fixes as one commit or PR, and commit only when the user says so.
+Never drop a feature from the map because it is hard to test. Prepare upkeep fixes as one commit or PR, and commit it on the work branch without being told, unless the project says not to commit (`workspace-rules`).
 
 ## References
 

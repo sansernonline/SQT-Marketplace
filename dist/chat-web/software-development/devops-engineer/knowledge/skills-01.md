@@ -2150,7 +2150,7 @@ Part rules: every task end has a status table in the central file and the reply,
 6. **Never invent user data** — put `(รอยืนยัน)` (awaiting confirmation) on what you do not know and keep going · Every estimated number ends with `(รอยืนยัน)`; a bare word like "estimate" is not enough
 7. **Risky or irreversible work: the lead does it or checks it before release** ("รออนุมัติ" in `autonomy`)
 8. **End with a short summary (section 7) and compare expected with actual**, except for small questions · general chat · read-only playbooks
-9. **Commit only when allowed.** 1 passing step = 1 commit per `workspace-rules/commit-log` · If not allowed, put the commit message in the answer · Do not push unless told to, or unless **git อัตโนมัติ** (auto git) is `auto` in `CONTEXT.md`, or, with no line there, in `~/.claude/superuser-style.md` · Edit on the task's branch, never commit to the main branch without asking · With several AIs → 1 worker 1 worktree ([`team-files`](references/team-files.md))
+9. **Commit as you go.** 1 passing step = 1 commit on the task's branch per `workspace-rules/commit-log`, without being told, then the next item (owner 2026-12-21: "อยากให้ทำไป commit ไปเองเลย") · only when the user, `CONTEXT.md` "กติกา" or `docs/AGENT-LOOP.md` says not to commit, put the commit message in the answer instead · Do not push unless told to, or unless **git อัตโนมัติ** (auto git) is `auto` in `CONTEXT.md`, or, with no line there, in `~/.claude/superuser-style.md` · Edit on the task's branch, never commit to the main branch without asking · With several AIs → 1 worker 1 worktree ([`team-files`](references/team-files.md))
 10. **Cite only skills opened in this round** · Never edit a skill · agent · playbook yourself (wait for "รวมบทเรียน", the lessons roll-up)
 
 ---
@@ -2297,7 +2297,7 @@ The **lead** is the one the user talks to, one per project. On large work the le
 
 Do reversible work right away. Do not do irreversible work or work that affects outsiders on your own. The "`รออนุมัติ`" list, commit rules and pre-approved actions → [`approvals`](references/approvals.md).
 
-In a plan or answer, write the exact word `รออนุมัติ` beside every step that is irreversible or reaches outsiders (deploy to production · change or delete in the real database · delete a column or data · commit). Do the reversible steps yourself and do not stop at step 0 to wait. When commit is not yet permitted, put a suggested commit message (`feat:` / `fix:` style) in the reply and do not commit.
+In a plan or answer, write the exact word `รออนุมัติ` beside every step that is irreversible or reaches outsiders (deploy to production · change or delete in the real database · delete a column or data · merge to main). Do the reversible steps yourself, committing each one on the work branch, and do not stop at step 0 to wait. Only when the project says not to commit, put a suggested commit message (`feat:` / `fix:` style) in the reply and do not commit.
 
 ---
 
@@ -2370,7 +2370,7 @@ Examples of reversible work and this plugin's order of official sources → [`ex
 
 Pre-approved · full freedom inside the Docker sandbox → [`approvals`](approvals.md)
 
-**Commit rule** — if the user orders it, or has clearly written permission in `~/.claude/superuser-style.md` or `docs/AGENT-LOOP.md` or the "กติกา" (rules) section of `CONTEXT.md` → commit in small pieces per `git-and-review` on the work branch, never on the main branch · if not permitted → put the suggested commit message in the reply · do not guess that other documents grant permission (do not push unless the user orders it or has written it in those files) · every playbook refers to this rule
+**Commit rule** — commit in small pieces per `git-and-review` on the work branch without being told, never on the main branch (owner 2026-12-21: "อยากให้ทำไป commit ไปเองเลย") · only when the user, `docs/AGENT-LOOP.md` or the "กติกา" (rules) section of `CONTEXT.md` says not to commit → put the suggested commit message in the reply · do not push unless the user orders it or **git อัตโนมัติ** is `auto` · every playbook refers to this rule
 
 ## Pre-approved · Docker sandbox
 
@@ -2992,7 +2992,7 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
 The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/` · `assets/` · `qa/` · `_to_delete/` · `.claude/` · code folders), so SuperUser's working files live in `.claude/superuser/`. Only the lead writes them (except `handoff/<id>.md`, where a worker may append its own handover note).
 
-**Commit rules (one place; other files link here).** `CONTEXT.md` · `HISTORY.md` · `IMPROVEMENTS.md` may go in git. An agent may commit only when permitted, per rule 9 of `SKILL.md` (the user orders it · `~/.claude/superuser-style.md` · `docs/AGENT-LOOP.md` · the "กติกา" (rules) section in `CONTEXT.md`) → 1 step that passes its check = 1 commit per `workspace-rules/commit-log`. Not permitted → put the suggested commit message in the answer. Do not push unless the user orders it, or the **`git อัตโนมัติ`** (automatic git) line in "กติกา" is `auto`. `log/` · `inbox/` · `learn/` · `handoff/` · `notes/` · `ledger/` · `out-of-scope/` · `state.json` and `_to_delete/` are not committed and go in `.gitignore`, because the log holds internal file names and commands.
+**Commit rules (one place; other files link here).** `CONTEXT.md` · `HISTORY.md` · `IMPROVEMENTS.md` may go in git. An agent commits as it goes, per rule 9 of `SKILL.md`: 1 step that passes its check = 1 commit on the work branch per `workspace-rules/commit-log`, without being told (owner 2026-12-21: "อยากให้ทำไป commit ไปเองเลย"). Only when the user, the "กติกา" (rules) section in `CONTEXT.md` or `docs/AGENT-LOOP.md` says not to commit → put the suggested commit message in the answer. Do not push unless the user orders it, or the **`git อัตโนมัติ`** (automatic git) line in "กติกา" is `auto`. `log/` · `inbox/` · `learn/` · `handoff/` · `notes/` · `ledger/` · `out-of-scope/` · `state.json` and `_to_delete/` are not committed and go in `.gitignore`, because the log holds internal file names and commands.
 
 | Where | What it keeps | Rules |
 |---|---|---|

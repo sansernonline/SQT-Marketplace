@@ -2,9 +2,14 @@
 
 ## 4.26.2 — 2026-12-21
 
+- commit เองทุกขั้นที่ผ่าน แล้วทำข้อถัดไปโดยไม่ต้องรอสั่ง (เจ้าของสั่ง 2026-12-21): แก้ `workspace-rules` · `commit-log` · `superuser` ข้อ 9 · `review-gate` · `team-files` · `CLAUDE.global.md` · ไม่ commit เฉพาะเมื่อโปรเจกต์บอกไว้ว่าห้าม
+- `autonomy.md` เพิ่ม 3 ข้อ: สร้างเครื่องที่ขาดเองด้วย Docker หรือ VirtualBox (macOS เป็นข้อยกเว้นตามสัญญาอนุญาตของ Apple) · ติดด้านกายภาพจริงให้ข้าม จด แล้วให้เจ้าของตัดสิน · session อื่นแก้ไฟล์เดียวกันไม่ใช่เหตุให้หยุดหรือไม่ตัดสินใจ
+- `modules.md` แถว ask_gate บอกข้อยกเว้นหัว `Repo` ตามผู้ตรวจ
+- งานที่วางมาเป็นของ repo อื่น ให้ถามก่อน (เจ้าของสั่ง 2026-12-21): Ask gate ใน `superuser-hook.mjs` ยอมให้ถามได้เฉพาะคำถามที่หัวเป็น `Repo` · `Project` · `โปรเจกต์` · เพิ่มกฎใน `autonomy.md` และ `CLAUDE.global.md` · เพิ่ม self-test 4 กรณี
+- agent loop ไม่หยุดรอคน: `autonomy.md` เพิ่มข้อ "A loop or unattended run never stops for a decision" · `workspace-setup` 7c ให้ `BLOCKED` ใช้ได้เฉพาะงานที่รอสิ่งที่เจ้าของต้องทำเอง
 - ทดสอบต้องฟรีและไม่ต้องพึ่งคน (เจ้าของสั่ง 2026-12-21): `references/autonomy.md` เพิ่มข้อ "Tests are free and need no people" ให้ API ที่เสียเงินใช้ Ollama ใน Docker หรือ mock แทน ให้เซ็นโค้ดตอนทดสอบด้วยใบรับรองที่สร้างเอง และให้ข้ามเทสต์ที่ต้องใช้คนแล้วจดไว้ แทนการส่งให้เจ้าของ
 - การลงนามภายใน (BRD · SRS · แผน) ที่เจ้าของสั่งไว้แล้ว ให้ agent ลงสถานะอนุมัติพร้อม `D<n>` ส่วนลายมือชื่อทางกฎหมายยังเป็นของเจ้าของ
-- `CLAUDE.global.md` ข้อ QA เปลี่ยนเป็น "Testing is yours, free, with no people" และย่อข้ออื่นเพื่อไม่ให้เกิน 9,500 ตัวอักษร
+- `CLAUDE.global.md` ข้อ QA เปลี่ยนเป็น "Testing is yours, free, no people" · รายการของเจ้าของเหลือ "legal signature" · `design-method` ข้ามเทสต์กับคนจริงแล้วจด D<n> และย่อข้ออื่นเพื่อไม่ให้เกิน 9,500 ตัวอักษร
 
 ## 4.26.1 — 2026-12-21
 
