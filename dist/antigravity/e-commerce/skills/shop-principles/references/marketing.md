@@ -16,7 +16,7 @@
 - Reading only likes and views instead of orders and cost per order.
 
 ## Use together with
-skills: `shop-marketing` · `sales-copy` · `pricing-and-costs` · `line-oa` · `pdpa-workflow` (consent for lists) · playbook `marketing-campaign`
+skills: `shop-marketing` (`references/marketing-context.md` · `references/cro-and-funnel.md`) · `autonomous-commerce` · `sales-copy` · `pricing-and-costs` · `line-oa` · `pdpa-workflow` (consent for lists) · `graphic-design:copy-claims-check` (if installed) · playbooks: `marketing-campaign` · `autonomous-commerce`
 
 ## Sources (checked 2026-12-10)
 These principles restate the plugin's own skill; the outside sources sit in its files.

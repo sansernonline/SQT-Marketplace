@@ -105,18 +105,10 @@ Table of tools, what each is used for, the official install source and prerequis
 
 `check-tools.mjs` checks the tools in `tools.json` (including `ilspycmd` · `aapt2` · `apksigner` · WABT · `blutter` · `hermes-dec`). `ilspycmd` installs into the work folder, so check `<scratch>/tools/` as well as PATH.
 
-## 5.1 · `ilspycmd` (the .NET route)
+## 5.1 · `ilspycmd` & 5.2 · REA (container-only)
 
-```bash
-dotnet tool install ilspycmd --tool-path <scratch>/tools --version <x>   # per the install row in section 2
-<scratch>/tools/ilspycmd -p -o <scratch>/out <file.dll>
-```
-
-The newest version needs the newest .NET SDK. If installation fails with *"DotnetToolSettings.xml was not found"*, pin an older version matching `dotnet --list-sdks` (for example 9.1.0.7988 with SDK 9). Install into the work folder, not machine-wide.
-
-## 5.2 · REA, only when a container already runs it
-
-If an already-running throwaway container exposes `rea` (`morluto/rea`) at a pinned version (never `@latest`, never installed on the host), follow the exact guard rules in [rea-and-report-template](references/rea-and-report-template.md#1--rea-only-when-a-container-already-runs-it). Section 2 safety rules still apply to every REA tool.
+- **.NET (`ilspycmd`):** install locally via `dotnet tool install ilspycmd --tool-path <scratch>/tools --version <x>` (pin a version matching `dotnet --list-sdks`, e.g. `9.1.0.7988` for SDK 9), then decompile with `<scratch>/tools/ilspycmd -p -o <scratch>/out <file.dll>`.
+- **REA (`morluto/rea`):** use only when an already-running throwaway container exposes `rea` at a pinned version (never `@latest`, never installed on the host); follow all guard rules in [rea-and-report-template](references/rea-and-report-template.md#1--rea-only-when-a-container-already-runs-it) and section 2.
 
 ## 6 · Record every piece of evidence
 

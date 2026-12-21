@@ -21,7 +21,7 @@ Worked case: [references/worked-example.md](references/worked-example.md).
 ## Steps every part shares
 
 1. Read the order, the chat and the tracking status; write `(รอยืนยัน)` for any fact you do not have.
-2. Check the shop's written policy; if it is silent or contradicts itself, ask the owner before drafting.
+2. Check the shop's written policy; if it is silent or contradicts itself, draft the safest no-payout reply (no unapproved refund/voucher), mark policy gaps `(รอยืนยัน · ผู้ใช้: นโยบายร้าน)`, and list any compensation option as a notice under `รออนุมัติ` instead of stopping to ask.
 3. Fill every `<...>` in a template with a real fact before sending.
 
 ## Check before done

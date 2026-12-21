@@ -15,7 +15,7 @@ description: Use when judging if your papers, health, career or goals are good
 | Travel (entry rules · bookings · copies · medicine and money abroad) | [`references/travel.md`](references/travel.md) | `travel-prep` · `health-admin` · `family-legal` | `travel-prep` |
 | Digital safety (key accounts · scams · secrets · legacy access) | [`references/digital-safety.md`](references/digital-safety.md) | `digital-hygiene` | `digital-safety` · `death-in-family` |
 | Health organising (no diagnosis, no dosing) | [`references/health-care.md`](references/health-care.md) | `health-admin` · `family-care` | `doctor-visit` · `medication-routine` · `checkup-cycle` · `care-setup` |
-| Career | [`references/career.md`](references/career.md) | `job-search` | `job-application` · `interview` · `offer-negotiation` · `promotion-case` · `profile-refresh` |
+| Career · freelance · negotiation | [`references/career.md`](references/career.md) | `job-search` · `freelance-and-negotiation` | `job-application` · `interview` · `offer-negotiation` · `promotion-case` · `profile-refresh` · `freelance-and-negotiation` |
 | Learning | [`references/learning.md`](references/learning.md) | `learning-path` · `thesis-writing` · `personal-kb` | `learning` · `thesis` |
 | Teaching (workshop · training · online course · tutoring) | [`references/teaching.md`](references/teaching.md) | `course-builder` | `teach-a-course` |
 | Planning (week · goals · habits · tasks · meetings · inbox · decisions) | [`references/planning.md`](references/planning.md) | `weekly-review` · `goals-and-decisions` · `meeting` | `weekly-reset` · `decide-and-goals` · `habit-tracking` |

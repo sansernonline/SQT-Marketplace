@@ -1,5 +1,12 @@
 # Changelog — superuser
 
+## 4.27.0 — 2026-12-21
+
+- ปรับ `decision-desk/SKILL.md` และ `learn-loop/SKILL.md` ให้สอดคล้องกับ `autonomy.md` (ไม่หยุดถามกลางทาง ตัดสินใจด้วย research + vote + payoff table)
+- ยกระดับ `superuser/references/voting.md`: เพิ่ม Source-Tier Gate (ห้ามโหวตบนข้อมูลที่ไม่มีแหล่ง Tier-1/ทางการ) และบทบาท Devil's Advocate ในทีมโหวต 3 คน
+- อัปเดต `skill-router.json` และ `triggers.md`: ลบ route ซ้ำซ้อนและผูก 4 skill ใหม่ครบทุก plugin
+- อัปเดตหลักคิด `work-principles/references/research-and-decisions.md`, `autonomy.md`, Pre-prompt (`prompt/superuser/superuser-prompt.md`), กฎซิงค์ (`sync-prompt-rules.mjs`) และผังการตัดสินใจ (`docs/FLOWS.md` · `docs/plugins/superuser/flow/4-decide.png`) ให้สอดคล้องกับ Source-Tier Gate + Devil's Advocate และการทดสอบฟรีในเครื่อง
+
 ## 4.26.2 — 2026-12-21
 
 - commit เองทุกขั้นที่ผ่าน แล้วทำข้อถัดไปโดยไม่ต้องรอสั่ง (เจ้าของสั่ง 2026-12-21): แก้ `workspace-rules` · `commit-log` · `superuser` ข้อ 9 · `review-gate` · `team-files` · `CLAUDE.global.md` · ไม่ commit เฉพาะเมื่อโปรเจกต์บอกไว้ว่าห้าม

@@ -26,7 +26,7 @@ Worksheet and worked numbers: [references/budget-worksheet.md](references/budget
 
 1. Collect the real numbers from bank statements, e-wallet history and card statements; never use the user's guess of their own spending.
 2. Run the script in `scripts/` for any payoff or refinance total instead of working it out by hand.
-3. Show the options side by side in a table, and let the user choose.
+3. Show all options side by side in a table, highlight the lowest-total-interest or lowest-regret path as the default recommendation under `ตัดสินใจเอง` (with its `D<n>`), and keep the other options numbered in the same table so the owner can switch without being asked mid-task.
 
 ## Check before done
 

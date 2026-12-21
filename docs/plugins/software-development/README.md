@@ -4,7 +4,7 @@
 
 ทีมซอฟต์แวร์ครบชุด ตั้งแต่โจทย์จนส่งมอบ
 
-agent 37 · skill 61 (ของ plugin 48 · ของกลางจาก superuser 13) · คำสั่ง 1 · playbook 24 · ส่งงานต่อให้ —
+agent 37 · skill 63 (ของ plugin 50 · ของกลางจาก superuser 13) · คำสั่ง 1 · playbook 25 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/software-development/`](../../../plugins/software-development/)
 
@@ -35,6 +35,7 @@ agent 37 · skill 61 (ของ plugin 48 · ของกลางจาก supe
 | playbook | ทำอะไร | ขั้น |
 |---|---|---|
 | [`ai-feature`](#pb-ai-feature) | ฟีเจอร์ AI วัดด้วยชุดทดสอบ | 8 |
+| [`autonomous-product`](#pb-autonomous-product) | สร้างโปรดักต์ครบวงจรไม่หยุดถาม | 8 |
 | [`bug-fix`](#pb-bug-fix) | แก้บั๊ก | 10 |
 | [`client-job`](#pb-client-job) | a client job from quote to contract to handover | 10 |
 | [`dependency-upgrade`](#pb-dependency-upgrade) | อัปเดต dependency ทีละชุด ทดสอบ ปล่อยทีละขั้น และถอยกลับได้ | 10 |
@@ -64,6 +65,12 @@ agent 37 · skill 61 (ของ plugin 48 · ของกลางจาก supe
 ### ฟีเจอร์ AI วัดด้วยชุดทดสอบ · `ai-feature`
 
 ![ฟีเจอร์ AI วัดด้วยชุดทดสอบ](playbooks/ai-feature.png)
+
+<a id="pb-autonomous-product"></a>
+
+### สร้างโปรดักต์ครบวงจรไม่หยุดถาม · `autonomous-product`
+
+![สร้างโปรดักต์ครบวงจรไม่หยุดถาม](playbooks/autonomous-product.png)
 
 <a id="pb-bug-fix"></a>
 

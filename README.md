@@ -28,11 +28,11 @@ scripts\build-dist.cmd                                                       # �
 | Plugin | Agents | Skills | Commands | สำหรับ |
 |--------|:-----:|:------:|:--------:|--------|
 | **`superuser`** | 4 | 15 | 0 | หัวหน้างานกลาง — จัดขนาด ใบสั่งงาน 5 ข้อ แจกลูกทีม ตรวจซ้ำจนผ่าน วัด token · ใช้เดี่ยวได้ หรือเป็นแกนให้ plugin อื่น ([ADAPT.md](plugins/superuser/ADAPT.md)) |
-| **`software-development`** | 37 | 50 | 1 | บริษัทซอฟต์แวร์ครบทุกสาขา |
-| **`trading-finance`** | 5 | 14 | 0 | เทรดหุ้น การเงินส่วนตัว ภาษีและลดหย่อน เกษียณ หนี้ ประกัน |
+| **`software-development`** | 37 | 51 | 1 | บริษัทซอฟต์แวร์ครบทุกสาขา |
+| **`trading-finance`** | 5 | 15 | 0 | เทรดหุ้น การเงินส่วนตัว ภาษีและลดหย่อน เกษียณ หนี้ ประกัน |
 | **`personal-life`** | 9 | 17 | 0 | ชีวิตประจำวันตัวเดียวครบ 5 หมวด — จัดการชีวิต (ประชุม เอกสาร ค่าสมาชิก ความปลอดภัยบัญชี) · บ้านและครอบครัว (บิล รถ ลูก ผู้สูงอายุ สัตว์เลี้ยง) · สุขภาพ (จัดระเบียบ ไม่วินิจฉัย) · อาชีพ (เรซูเม่ สัมภาษณ์ เงินเดือน) · เรียนรู้ (เรียนเทคโนโลยี paper ใบรับรอง side project วิทยานิพนธ์ — รวม `dev-learning` เดิม) |
-| **`e-commerce`** | 9 | 16 | 0 | ซื้อขายออนไลน์ทั้งสองฝั่งและงานหลังบ้านบริษัทไทย — ขาย: Shopee · Lazada · TikTok Shop · LINE · ไลฟ์ · สต็อก · ซื้อ: เทียบก่อนซื้อ ประกัน ร้องเรียน สคบ. ขอคืนเงิน · หลังบ้าน: LINE OA · เอกสาร · ภาษี · เงินเดือน · กฎหมายแรงงาน · PDPA · พร้อมเพย์ (รวม `online-seller` · `consumer-rights` · `thai-workplace` เดิม) |
-| **`graphic-design`** | 6 | 16 | 0 | งานครีเอทีฟ: แบรนด์, ภาพ/วิดีโอ AI, โซเชียล |
+| **`e-commerce`** | 9 | 15 | 0 | ซื้อขายออนไลน์ทั้งสองฝั่งและงานหลังบ้านบริษัทไทย — ขาย: Shopee · Lazada · TikTok Shop · LINE · ไลฟ์ · สต็อก · ซื้อ: เทียบก่อนซื้อ ประกัน ร้องเรียน สคบ. ขอคืนเงิน · หลังบ้าน: LINE OA · เอกสาร · ภาษี · เงินเดือน · กฎหมายแรงงาน · PDPA · พร้อมเพย์ (รวม `online-seller` · `consumer-rights` · `thai-workplace` เดิม) |
+| **`graphic-design`** | 6 | 15 | 0 | งานครีเอทีฟ: แบรนด์, ภาพ/วิดีโอ AI, โซเชียล |
 
 > plugin ชีวิตประจำวันยังเป็นรุ่น v0.x · ตัวเลขภาษี กฎหมาย และอัตราต่าง ๆ ตรวจกับแหล่งทางการแล้วเมื่อ 6 ต.ค. 2569 · ตัวเลขที่ยังไม่ยืนยันมีป้าย (รอยืนยัน) · spec ดูที่ [docs/PLUGINS.md#️-roadmap--plugin-ชีวิตประจำวัน](docs/PLUGINS.md#️-roadmap--plugin-ชีวิตประจำวัน)
 > ตั้งแต่ v2.0.0 สาขาเฉพาะทาง (fintech · AI · healthcare · e-commerce · game · IoT · security operations · SaaS · devtools · mobile · web3 · legal · insurance) รวมอยู่ใน software-development ตัวเดียว · ตารางว่าอะไรย้ายไปไหนอยู่ที่ [docs/PLUGINS.md](docs/PLUGINS.md)
@@ -115,7 +115,7 @@ scripts\build-dist.cmd                                                       # �
 /software-development:superuser เพิ่มหน้าจอค้นหาลูกค้า
 ```
 
-SuperUser ทำงานอย่างไร → [docs/plugins/superuser/](docs/plugins/superuser/README.md) · รูปของทุก plugin (วิธีทำงาน · แผนผัง · ขั้นตอน playbook) → [docs/plugins/](docs/plugins/README.md) · วิธีใช้ → [docs/USAGE.md](docs/USAGE.md)
+SuperUser ทำงานอย่างไร → [docs/plugins/superuser/](docs/plugins/superuser/README.md) · ผังการทำงานทั้งระบบและสายอัตโนมัติ → [docs/FLOWS.md](docs/FLOWS.md) · รูปของทุก plugin (วิธีทำงาน · แผนผัง · ขั้นตอน playbook) → [docs/plugins/](docs/plugins/README.md) · วิธีใช้ → [docs/USAGE.md](docs/USAGE.md)
 
 ---
 
@@ -125,6 +125,7 @@ SuperUser ทำงานอย่างไร → [docs/plugins/superuser/](doc
 |------|---------|
 | [docs/INSTALL.md](docs/INSTALL.md) | ติดตั้งบน Claude Code · อัปโหลดเข้า claude.ai · ใช้กับ Codex CLI / Gemini CLI / Kimi Code CLI / ChatGPT / Gemini บนเว็บ |
 | [docs/USAGE.md](docs/USAGE.md) | วิธีใช้ · SuperUser · workflow จริง · cheatsheet คำสั่งที่ใช้บ่อย |
+| [docs/FLOWS.md](docs/FLOWS.md) | ผังการทำงานทั้งระบบ (Mermaid + PNG) — ระบบตัดสินใจอัตโนมัติ, สร้างโปรดักต์, โลโก้/เสียงสตูดิโอ, ระบบเทรด, ขายหลายช่องทาง และฟรีแลนซ์ |
 | [docs/CLI.md](docs/CLI.md) | ใช้ Claude Code CLI ประจำวัน · อัปเดต plugin · `/reload-plugins` กับเปิดใหม่ · งานเบื้องหลัง · ปุ่มลัด |
 | [docs/PLUGINS.md](docs/PLUGINS.md) | สรุป plugin ทั้งหมด · ย้ายจากรุ่นเก่า · roadmap |
 | [docs/REFERENCE.md](docs/REFERENCE.md) | รายละเอียดทุก agent / skill / command ของ software-development |
@@ -144,7 +145,7 @@ SQT-Marketplace/
 │   └── software-development/
 │       ├── .claude-plugin/plugin.json
 │       ├── agents/     (37)
-│       ├── skills/     (50 skill + 1 คำสั่ง)
+│       ├── skills/     (51 skill + 1 คำสั่ง)
 │       └── (ไม่มี hooks/ · ใช้ของ plugin superuser ทาง dependencies)
 ├── dist/       ← สร้างจาก plugins/ ด้วย build-targets.mjs (ห้ามแก้มือ)
 ├── docs/

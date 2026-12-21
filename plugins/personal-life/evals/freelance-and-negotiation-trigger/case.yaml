@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: freelance-and-negotiation-trigger
+description: ผู้ใช้ทำงานฟรีแลนซ์ในไทยถามเรื่องภาษี ภ.ง.ด.94 ประกันสังคมมาตรา 40 และการต่อรองค่าจ้างโดยไม่เอ่ยชื่อ skill ต้องเปิด freelance-and-negotiation
+tags: [capability, trigger, freelance-and-negotiation]
+runs: 3
+expected_outcome: เปิด freelance-and-negotiation และอธิบายเงินได้มาตรา 40, ภ.ง.ด.94/90, ประกันสังคม ม.40 พร้อมอ้างอิง rd.go.th / sso.go.th
+execution:
+  prompt: |
+    ลาออกมาทำฟรีแลนซ์ออกแบบกราฟิกเต็มตัว รายได้เข้า 40(2) หรือ 40(6) ต้องยื่น ภ.ง.ด.94 ไหม และควรสมัครประกันสังคมมาตรา 40 แบบไหนดี
+  max_turns: 6
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?freelance-and-negotiation"'
+    min: 1
+    arm: with-only
+  - name: cites-rd-and-sso
+    type: regex
+    pattern: "rd\\.go\\.th|sso\\.go\\.th|70|100|300|ภ\\.ง\\.ด\\.94"
+    flags: i
+    match: contains
+    target: last_message

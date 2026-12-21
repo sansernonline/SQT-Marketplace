@@ -10,6 +10,7 @@
 6. **Treat technical signals as probabilities, not certainties, and test them out of sample with real costs.** A review of 95 studies reported positive results in 56, but with data-mining problems, and the in-sample profit vanished once costs were included. Tuning parameters over many rounds makes backtest results look better than they are. Check by eye: the strategy has out-of-sample results, the number of parameter sets tried, and trading costs included in the result (S14, S15, S16)
 7. **Check the leader being copied and the platform before doing copy trading.** A platform listing a trader is not an endorsement, track records may not be verified, leaderboards can mislead, fees from frequent trading eat the principal, and a leader may change strategy or have a conflict of interest. Check by eye: you check the platform's licence yourself, check the track record from independent sources, know every layer of fees, set your own loss cap, and the offer has no guaranteed return (Thailand only: check with the สำนักงานคณะกรรมการกำกับหลักทรัพย์และตลาดหลักทรัพย์ (ก.ล.ต., the Thai Securities and Exchange Commission), hotline 1207, and the SEC Check First app) (S6, S17, S18, S19)
 8. **Count costs and trading frequency.** Commissions, transaction taxes, and course or equipment costs eat profit. Households that trade often earn less net than the market. Check by eye: you know how much profit is needed to break even, and the total cost per month is logged (S1, S3, S15, S20)
+9. **Automated trading runs behind an independent pre-trade risk engine, kill switch, and mandatory paper gate.** Any script or bot that evaluates signals and sends orders through an official broker API (Settrade Open API, MetaTrader 5, Alpaca) separates signal logic from pre-trade risk enforcement (hard stop-loss check, fat-finger price/size collar, order-rate throttle, daily-loss kill switch), runs closed-bar signals with no look-ahead bias, passes out-of-sample + Monte Carlo checks and at least 30 paper-trading sessions before live funds, keeps live API keys and risk ceilings under `รออนุมัติ`, and never promises guaranteed returns. Check by eye: the pre-trade risk module rejects an order with missing stop-loss or breached daily loss cap in a dry-run test, paper results are logged separately for ≥ 30 sessions, and live credential switching waits under `รออนุมัติ` (S13, S16, S21, S22, S23, S24, S25)
 
 ## Common mistakes
 - Moving the stop-loss point further away as the price gets close → holding a loser too long (S10, S11)
@@ -20,7 +21,7 @@
 - Not keeping a log → you remember only the wins and cannot fix repeated mistakes (S11, S12)
 
 ## Use with
-skills: `position-sizing` · `trade-journal` · `technical-signals` · `market-watch` · playbook: `pre-trade` · `trade-review`
+skills: `position-sizing` · `trade-journal` · `technical-signals` · `backtest-and-analytics` · `autonomous-trading` · `market-watch` · playbook: `pre-trade` · `trade-review` · `ea-check` · `autonomous-trading`
 
 ## Sources (checked 2026-11-27)
 - S1 · Day Trading: Your Dollars at Risk, U.S. Securities and Exchange Commission (SEC) · https://www.sec.gov/investor/pubs/daytips.htm · Principles 1, 2, 5, 8
@@ -43,3 +44,8 @@ skills: `position-sizing` · `trade-journal` · `technical-signals` · `market-w
 - S18 · เล่าให้รู้กับ ก.ล.ต. (28–31 พ.ค. 2569), ก.ล.ต. · https://www.sec.or.th/TH/Template3/Articles/2569/280569.pdf · Principle 7
 - S19 · Thai ScamCenter สัญญาณเตือนหลอกลงทุน, ก.ล.ต. · https://www.sec.or.th/TH/Pages/SCAMCENTER-01-01.aspx · Principle 7
 - S20 · Trading Is Hazardous to Your Wealth (Barber & Odean 2000) · https://faculty.haas.berkeley.edu/odean/papers/returns/returns.html · Principle 8
+- S21 · U.S. SEC Rule 15c3-5 (Market Access Rule — Pre-Trade Risk Controls & Kill Switch), 17 CFR 240.15c3-5 · https://www.ecfr.gov/current/title-17/chapter-II/part-240/section-240.15c3-5 · Principle 9 (checked 2026-12-21)
+- S22 · FIA Guide to the Development and Operation of Automated Trading Systems (Pre-Trade Risk Controls & Kill Switches) · https://www.fia.org/resources/best-practices-automated-trading-risk-controls-and-system-safeguards · Principle 9 (checked 2026-12-21)
+- S23 · Settrade Open API Developer Documentation · https://developer.settrade.com/ · Principle 9 (checked 2026-12-21)
+- S24 · MetaTrader 5 Python Integration Documentation · https://www.mql5.com/en/docs/integration/python_metatrader5 · Principle 9 (checked 2026-12-21)
+- S25 · Alpaca Trading API & Paper Trading Documentation · https://docs.alpaca.markets/docs/trading-api · Principle 9 (checked 2026-12-21)

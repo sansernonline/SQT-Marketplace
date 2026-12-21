@@ -24,7 +24,7 @@
 | 2 | เตรียมไลฟ์ขายของ | `live-session` | `live/<ปี-เดือน-วัน>-runsheet.md` |
 | 3 | สรุปหลังไลฟ์ | `live-session` (ขั้น 1 สำหรับรอบหน้า) | `live/<ปี-เดือน-วัน>-recap.md` |
 
-ใช้ต่อกัน: ก่อนวันแคมเปญ → 1 → 2 → ไลฟ์จริง → 3 · ไลฟ์ประจำ → 3 ของรอบก่อน → 2 · ตรวจ run sheet ก่อนไลฟ์ → `open-shop-prompt.md` ฉบับ 5
+ใช้ต่อกัน: ก่อนวันแคมเปญ → 1 → 2 → ไลฟ์จริง → 3 · ไลฟ์ประจำ → 3 ของรอบก่อน → 2 · อยากวางระบบขายหลายช่องทางอัตโนมัติ (วาง `MARKETING-CONTEXT.md` · ตรวจ conversion funnel (CRO) · เชื่อม Shopee/Lazada/TikTok/LINE API + เพดานกำไร `floor_net_margin_pct`) → `autonomous-commerce-prompt.md` · ตรวจ run sheet ก่อนไลฟ์ → `open-shop-prompt.md` ฉบับ 5
 
 ---
 

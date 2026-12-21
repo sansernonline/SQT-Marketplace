@@ -27,3 +27,6 @@ Not for: browser Core Web Vitals, Lighthouse, or WCAG checks → `web-audit` · 
 - Baseline and after-fix measurements were run on the same workload (or marked `ยังไม่ได้ตรวจ` with the exact command to run).
 - The fix targets a measured hotspot rather than a guessed one.
 - No unbounded in-memory cache or correctness regression was introduced.
+
+## References
+- [`references/profiling-by-stack.md`](references/profiling-by-stack.md) — verified CPU, memory, and SQL profiling commands for PostgreSQL, Python, Node.js, Go, and .NET (checked 2026-12-21)

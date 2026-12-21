@@ -33,7 +33,7 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 | Electricity, water, internet bills · a bill that jumped abnormally | `home-upkeep` part `household-money` + agent `home-manager` |
 | Seasonal home care · comparing contractor prices | `home-upkeep` |
 | Car tax, compulsory insurance (พ.ร.บ.), inspection, driving licence · comparing 5-year cost before buying a car | `home-upkeep` |
-| Moving house · moving house registration · closing or transferring electricity and water accounts, getting the deposit back · notifying a new address · returning a rented room and claiming the deposit | `home-upkeep` + agent `home-manager` · documents and due dates → `family-legal` + agent `doc-caretaker` |
+| Moving house · moving house registration · signing a residential lease or buying vs renting a home · closing or transferring electricity and water accounts, getting the deposit back | `home-upkeep` (`references/residential-lease-and-buy-vs-rent.md`) + agent `home-manager` · documents and due dates → `family-legal` + agent `doc-caretaker` |
 | Meal menus and shopping lists | `family-care` part `family-week` + agent `family-planner` |
 | Child's school work | `family-care` |
 | Caring for elderly parents · elderly entitlements | `family-care` |
@@ -62,6 +62,7 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 | Has an interview · wants to rehearse | `job-search` + agent `interview-coach` |
 | Got an offer · asked for expected salary · asking for a raise | `job-search` |
 | Performance review · asking for promotion | `job-search` part `career-growth` |
+| Freelance pricing · Thai Section 40 income tax (`40(2)`/`40(6)`/`40(8)` · `ภ.ง.ด.94`/`ภ.ง.ด.90`) · SSO Section 40 · client contracts · BATNA/ZOPA negotiation | `freelance-and-negotiation` + playbook `freelance-and-negotiation` + agent `career-coach` |
 | Has to write a polite message to HR or the boss | `human-writing/polite-message-th-en` (superuser) |
 | Resignation rights, severance, leave days | `thai-employment` (e-commerce) |
 

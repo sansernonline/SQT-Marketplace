@@ -7,16 +7,16 @@
 ```
 prompt/
 ├─ README.md            ไฟล์นี้ (สารบัญ)
-├─ software-development/    27 ไฟล์
-├─ e-commerce/ (12) · graphic-design/ (4) · personal-life/ (24)
-├─ trading-finance/ (5)
+├─ software-development/    28 ไฟล์
+├─ e-commerce/ (13) · graphic-design/ (4) · personal-life/ (25)
+├─ trading-finance/ (6)
 │                       ไฟล์ตามสถานการณ์ + README.md (รายการไฟล์ · เลือกจากสถานการณ์)
 └─ superuser/           งานทั่วไป + ฉบับกลางที่ใช้ได้ทุก plugin
 ```
 
 | plugin | ไฟล์ |
 |---|---|
-| `software-development` | `software-development/` — 27 ไฟล์ตามช่วงงาน · ดู [รายการไฟล์](#รายการไฟล์) |
+| `software-development` | `software-development/` — 28 ไฟล์ตามช่วงงาน · ดู [รายการไฟล์](#รายการไฟล์) |
 | plugin อื่น 4 ตัว | `<ชื่อ plugin>/<สถานการณ์>-prompt.md` · เลือกไฟล์จาก `<ชื่อ plugin>/README.md` · ดู [plugin อื่น](#plugin-อื่น) |
 | `superuser` | `superuser/superuser-prompt.md` ไฟล์เดียว |
 
@@ -38,6 +38,7 @@ prompt/
 | ก่อนได้งาน | `software-development/poc-prompt.md` | ต้องพิสูจน์ให้ลูกค้าหรือผู้บริหารเห็นว่าทำได้จริง ก่อนลงเงิน | 1 แผนและเกณฑ์ผ่าน · 2 สร้าง POC · 3 วัดผลและเตรียม demo · 4 สรุปผลและข้อเสนอไปต่อหรือไม่ |
 | ก่อนได้งาน | `software-development/tor-prompt.md` | เราเป็นผู้ว่าจ้าง หรือช่วยลูกค้าร่าง TOR | 1 ร่าง TOR · 2 ราคากลางและเกณฑ์ให้คะแนน · 3 ตรวจ TOR ก่อนประกาศ |
 | Dev | `software-development/new-project-prompt.md` | เปิดโปรเจกต์ใหม่ | **0 research แอปต้นแบบ** (เช่น "อยากได้แบบ MobaXterm") · 1 project plan · 2 BRD · 3 SRS · **4 user story (ชี้ไป user-story-prompt)** · 5 mockup · 6 ตรวจ mockup (ชี้ไป mockup-prompt) · 7 architecture + ADR · 8 FSD · 9 test plan + test case · 10 tech doc · **11 prompt agent-loop ของโปรเจกต์** · 12 คู่มือ (ชี้ไป manual-prompt) · 13 ตรวจเอกสาร · 14 render .docx/.pdf · 15 Document Checklist (ขนาด L) |
+| Dev | `software-development/autonomous-product-prompt.md` | สร้างโปรดักต์ซอฟต์แวร์ครบวงจรแบบไม่หยุดถาม (ค้น+โหวต + ทดสอบ Docker/Ollama ฟรี) | **1 สร้างโปรดักต์ใหม่ครบวงจร** · **2 เพิ่มฟีเจอร์พร้อม QA + profiling** · **3 ตรวจความพร้อมก่อนขึ้นจริง** |
 | Dev | `software-development/user-story-prompt.md` | ต้องมี backlog ก่อนวางแผน sprint | 1 story จาก SRS/BRD · 2 story ฟีเจอร์ใหม่จากคำเล่า · 3 ปรับ story ให้พร้อมเข้า sprint |
 | Dev | `software-development/mockup-prompt.md` | ต้องมีหน้าจอให้ลูกค้าเห็นก่อนเขียนโค้ด | 1 สร้าง mockup กดได้จริง · 2 ตรวจ mockup · 3 แก้ตามความเห็นลูกค้า / CR |
 | Dev | `software-development/existing-dev-prompt.md` | รับแอปที่มีอยู่มาพัฒนาต่อ | 1 รับช่วงโค้ด · 2 เพิ่มฟีเจอร์ · 3 ปรับโครง/อัปเกรดไลบรารี · 4 ทำให้เร็วขึ้น · 5 อัปเกรด framework ข้ามรุ่นใหญ่ · 6 ทำหลายงานขนานด้วย worktree และปิด branch |
@@ -71,7 +72,7 @@ prompt/
 | ลูกค้าส่ง TOR มาให้ยื่นข้อเสนอ | `proposal-prompt.md` ทั้งหมด · TOR กำหนดให้ทำ POC → `poc-prompt.md` ก่อนฉบับ 3 ของ proposal |
 | ลูกค้ายังไม่เชื่อว่าทำได้ ขอดูของจริงก่อน | `poc-prompt.md` ทั้งหมด → ผ่าน → `proposal-prompt.md` ฉบับ 2 → 3 |
 | ต้องเขียน TOR เพื่อหาผู้รับจ้าง | `tor-prompt.md` ทั้งหมด · ไม่แน่ใจว่าทำได้จริง → `poc-prompt.md` ก่อนฉบับ 1 |
-| ลูกค้าอยากได้ระบบใหม่ ยังไม่มีอะไรเลย | `new-project-prompt.md` ทั้งหมด (วาง `user-story-prompt.md` และ `mockup-prompt.md` ต่อท้ายด้วย) |
+| ลูกค้าอยากได้ระบบใหม่ ยังไม่มีอะไรเลย | `new-project-prompt.md` ทั้งหมด (วาง `user-story-prompt.md` และ `mockup-prompt.md` ต่อท้ายด้วย) · ถ้าอยากให้ agent สร้างโปรดักต์รันได้จริงครบวงจรแบบไม่หยุดถาม → `autonomous-product-prompt.md` ฉบับ 1 |
 | จะเริ่ม sprint แต่ยังไม่มี backlog | `user-story-prompt.md` ฉบับ 1 (มี SRS) หรือ 2 (ไม่มี) → 3 → `product-prompt.md` ฉบับ 3 |
 | ลูกค้าดู mockup แล้วขอแก้ | `mockup-prompt.md` ฉบับ 3 (ขัดกับ SRS → `change-prompt.md` ฉบับ 1 ก่อน) |
 | มีแอปแล้ว ให้มาทำ spec | `existing-code-prompt.md` ฉบับ 1 → 2 → 3 |
@@ -125,10 +126,10 @@ prompt/
 
 | plugin | ไฟล์ (สถานการณ์) | ฉบับ |
 |---|---|---|
-| [`e-commerce`](e-commerce/README.md) | `open-shop-prompt` เปิดร้าน ลงสินค้า ถูกระงับ · `stock-and-profit-prompt` กำไร สต็อก ปิดยอด ภาษี · `campaign-live-prompt` วันแคมเปญ ไลฟ์ · `customers-prompt` ตอบลูกค้า พัสดุหาย ข้อพิพาท · `before-buying-prompt` ก่อนซื้อ ก่อนโอน · `money-back-prompt` ขอเงินคืน ถูกหลอก บิลผิด · `complaint-prompt` ร้องเรียน ยกเลิกสัญญา · `warranty-prompt` ประกันสินค้า · `documents-prompt` เอกสารธุรกิจ ทวงเงิน ใบลดหนี้ · `tax-filing-prompt` ปิดงาน ภาษี เปิดบริษัท ยื่นเลยกำหนด · `employees-prompt` รับคน ลาออก วันหยุด · `pdpa-line-prompt` PDPA LINE OA | 27 · 17 |
-| [`graphic-design`](graphic-design/README.md) | `brand-prompt` brand kit ของพิมพ์ จัดไฟล์ ไอคอน · `campaign-prompt` แคมเปญ โปรด่วน ลูกค้าสั่งแก้ · `images-prompt` ชุดภาพ AI ภาพสินค้า โพสต์ทั้งเดือน · `video-prompt` วิดีโอสั้น โลโก้เคลื่อนไหว | 15 |
-| [`personal-life`](personal-life/README.md) | `weekly-routine-prompt` ทบทวนสัปดาห์ ประชุม กลับจากลา · `papers-and-money-prompt` เอกสาร บัตรหาย แฟ้มฉุกเฉิน รายจ่าย · `online-safety-prompt` บัญชี ถูกแฮก มือถือหาย · `life-events-prompt` เดินทาง ตัดสินใจ ย้ายบ้าน · `house-prompt` บิล ซ่อม น้ำท่วม · `vehicle-prompt` ภาษีรถ อุบัติเหตุ · `family-week-prompt` แผนสัปดาห์ เปิดเทอม · `care-prompt` ผู้สูงอายุ ลูก สัตว์เลี้ยง · `checkup-prompt` ตรวจประจำปี สิทธิรักษา · `doctor-and-meds-prompt` หาหมอ ยา · `family-care-prompt` พ่อแม่หลายโรค · `lifestyle-prompt` ออกกำลัง นอน เครียด · `job-search-prompt` หางาน สัมภาษณ์ · `at-work-prompt` ระหว่างทำงาน · `career-change-prompt` เปลี่ยนสาย · `leaving-job-prompt` ลาออก · `start-learning-prompt` เริ่มเรียน stack ใหม่ · `read-and-apply-prompt` paper เอกสารอังกฤษ เล่าให้ทีม · `keep-up-prompt` เรดาร์ อัปเกรดเวอร์ชัน · `certification-prompt` สอบใบรับรอง · `portfolio-prompt` side project · `thesis-prompt` วิทยานิพนธ์ IS บทความวิจัย · `podcast-lesson-prompt` บทเรียน podcast พร้อมสไลด์ · `teach-course-prompt` ออกแบบหลักสูตร สื่อ ปรับหลังสอน | 84 |
-| [`trading-finance`](trading-finance/README.md) | `trading-prompt` ก่อนเทรด ทบทวน ติดดอย forex crypto prop firm · `investing-prompt` พอร์ต กองทุน ตลาดร่วง งบหุ้นรายตัว · `money-plan-prompt` แผนเงิน เงินก้อน ตกงาน · `tax-prompt` ภาษี · `scam-prompt` มิจฉาชีพ | 20 |
+| [`e-commerce`](e-commerce/README.md) | `open-shop-prompt` เปิดร้าน ลงสินค้า ถูกระงับ · `stock-and-profit-prompt` กำไร สต็อก ปิดยอด ภาษี · `campaign-live-prompt` วันแคมเปญ ไลฟ์ · `autonomous-commerce-prompt` ระบบขายอัตโนมัติหลายช่องทาง เชื่อม API คุมกำไร · `customers-prompt` ตอบลูกค้า พัสดุหาย ข้อพิพาท · `before-buying-prompt` ก่อนซื้อ ก่อนโอน · `money-back-prompt` ขอเงินคืน ถูกหลอก บิลผิด · `complaint-prompt` ร้องเรียน ยกเลิกสัญญา · `warranty-prompt` ประกันสินค้า · `documents-prompt` เอกสารธุรกิจ ทวงเงิน ใบลดหนี้ · `tax-filing-prompt` ปิดงาน ภาษี เปิดบริษัท ยื่นเลยกำหนด · `employees-prompt` รับคน ลาออก วันหยุด · `pdpa-line-prompt` PDPA LINE OA | 30 · 17 |
+| [`graphic-design`](graphic-design/README.md) | `brand-prompt` brand kit โลโก้พาราเมตริก ของพิมพ์ จัดไฟล์ ไอคอน · `campaign-prompt` แคมเปญ โปรด่วน ลูกค้าสั่งแก้ · `images-prompt` ชุดภาพ AI ภาพสินค้า โพสต์ทั้งเดือน · `video-prompt` วิดีโอสั้น โลโก้เคลื่อนไหว มิกซ์เสียงสตูดิโอ | 15 |
+| [`personal-life`](personal-life/README.md) | `weekly-routine-prompt` ทบทวนสัปดาห์ ประชุม กลับจากลา · `papers-and-money-prompt` เอกสาร บัตรหาย แฟ้มฉุกเฉิน รายจ่าย · `online-safety-prompt` บัญชี ถูกแฮก มือถือหาย · `life-events-prompt` เดินทาง ตัดสินใจ ย้ายบ้าน · `house-prompt` บิล ซ่อม น้ำท่วม · `vehicle-prompt` ภาษีรถ อุบัติเหตุ · `family-week-prompt` แผนสัปดาห์ เปิดเทอม · `care-prompt` ผู้สูงอายุ ลูก สัตว์เลี้ยง · `checkup-prompt` ตรวจประจำปี สิทธิรักษา · `doctor-and-meds-prompt` หาหมอ ยา · `family-care-prompt` พ่อแม่หลายโรค · `lifestyle-prompt` ออกกำลัง นอน เครียด · `job-search-prompt` หางาน สัมภาษณ์ · `at-work-prompt` ระหว่างทำงาน · `career-change-prompt` เปลี่ยนสาย · `leaving-job-prompt` ลาออก · `freelance-negotiation-prompt` ฟรีแลนซ์ ภาษี ม.40 สัญญา ต่อรอง BATNA/ZOPA · `start-learning-prompt` เริ่มเรียน stack ใหม่ · `read-and-apply-prompt` paper เอกสารอังกฤษ เล่าให้ทีม · `keep-up-prompt` เรดาร์ อัปเกรดเวอร์ชัน · `certification-prompt` สอบใบรับรอง · `portfolio-prompt` side project · `thesis-prompt` วิทยานิพนธ์ IS บทความวิจัย · `podcast-lesson-prompt` บทเรียน podcast พร้อมสไลด์ · `teach-course-prompt` ออกแบบหลักสูตร สื่อ ปรับหลังสอน | 87 |
+| [`trading-finance`](trading-finance/README.md) | `trading-prompt` ก่อนเทรด ทบทวน ติดดอย forex crypto prop firm · `autonomous-trading-prompt` ระบบเทรดอัตโนมัติ OOS/Monte Carlo Settrade/MT5/Alpaca Sandbox และ Kill Switch · `investing-prompt` พอร์ต กองทุน ตลาดร่วง งบหุ้นรายตัว · `money-plan-prompt` แผนเงิน เงินก้อน ตกงาน · `tax-prompt` ภาษี · `scam-prompt` มิจฉาชีพ | 23 |
 | `superuser` | `superuser/superuser-prompt.md` ไฟล์เดียว: 1 หาข้อมูลที่ยืนยันได้ · 2 ทำเอกสาร · 3 ตรวจงาน · 4 งานยาวที่ไม่มีคนดู (ทุก plugin) · 5 รวมบทเรียนเข้า skill (ทุก plugin) · 6 ทำ superuser ให้ plugin สาขาใหม่ · 7 สอน agent ให้ทำงานแบบผม · 8 แปลเอกสารทั้งชุด ไทย ↔ อังกฤษ · 9 ตรวจภาษาไทยแบบเข้ม · 10 เขียนหรือแก้ skill พร้อม eval 3 กรณี · 11 เปิดด่าน guard และ recompact · 12 พักงานและรับงานต่อ | 12 |
 
 เพิ่ม plugin ใหม่ → `superuser/superuser-prompt.md` ฉบับ 6 สร้างโฟลเดอร์ prompt ของ plugin นั้นแบบเดียวกันให้ด้วย แล้วเพิ่มแถวในตารางนี้ · สถานการณ์ใหม่ของ plugin เดิม → เพิ่มแถวใน `README.md` ของ plugin นั้นก่อน สร้างฉบับใหม่เมื่อประกอบจากฉบับที่มีไม่ได้
@@ -157,7 +158,7 @@ prompt/
 
 ## หมายเหตุ
 
-- ฉบับส่วนใหญ่สร้างเอกสารอย่างเดียว ไม่แก้โค้ด · ฉบับที่แก้โค้ดมีช่องให้ติ๊กอนุญาตก่อนเสมอ: bugfix ใน `change-prompt.md` · ฉบับ 2–6 ใน `existing-dev-prompt.md` · ฉบับ 5–6 ใน `rebuild-prompt.md` · ฉบับ 3–5 ใน `test-automation-prompt.md` · ฉบับ 4 ใน `explore-prompt.md` · ฉบับ 3 และ 7 ใน `operations-prompt.md` · ฉบับ 2 ใน `poc-prompt.md` · ฉบับ 3 ใน `trading-system-prompt.md` · ฉบับ 3–4 ใน `ea-research-loop-prompt.md` · ฉบับ 4 ใน `ai-feature-prompt.md` · ฉบับ 2 ใน `sell-product-prompt.md` · ฉบับ 2–5 ใน `mcp-server-prompt.md` · ฉบับ 2 · 3 · 5 ใน `dynamic-website-prompt.md`
+- ฉบับส่วนใหญ่สร้างเอกสารอย่างเดียว ไม่แก้โค้ด · ฉบับที่แก้โค้ดมีช่องให้ติ๊กอนุญาตก่อนเสมอ: bugfix ใน `change-prompt.md` · ฉบับ 1–2 ใน `autonomous-product-prompt.md` · ฉบับ 2–6 ใน `existing-dev-prompt.md` · ฉบับ 5–6 ใน `rebuild-prompt.md` · ฉบับ 3–5 ใน `test-automation-prompt.md` · ฉบับ 4 ใน `explore-prompt.md` · ฉบับ 3 และ 7 ใน `operations-prompt.md` · ฉบับ 2 ใน `poc-prompt.md` · ฉบับ 3 ใน `trading-system-prompt.md` · ฉบับ 3–4 ใน `ea-research-loop-prompt.md` · ฉบับ 4 ใน `ai-feature-prompt.md` · ฉบับ 2 ใน `sell-product-prompt.md` · ฉบับ 2–5 ใน `mcp-server-prompt.md` · ฉบับ 2 · 3 · 5 ใน `dynamic-website-prompt.md`
 - ทุกไฟล์ prompt มีบรรทัด **วนจนเสร็จ (agent loop)** — ทุกฉบับวน ทำ → ตรวจ → แก้ → ตรวจซ้ำ (`reviewer` ตัวใหม่ทุกรอบ · งานกลางไม่เกิน 3 รอบ · งานใหญ่หรืองานเสี่ยงไม่เกิน 5 รอบ) จนผ่าน · ต้นฉบับกฎคือ skill `superuser` กฎข้อ 3 · ของ `software-development` อยู่ในบล็อกที่ `sync-prompt-rules.mjs` เขียนให้
 - กฎการทำงานร่วม (ไม่ถามผู้ใช้ · ตัดสินใจเอง · พิสูจน์ผล · รายงานสถานะ) อยู่ใน skill `superuser` · `decision-desk/decision-log` · `ground-rules/principle-prove-it-works` · `superuser/status-report` · ไม่เขียนซ้ำในไฟล์ prompt · จะแก้กฎ → แก้ที่ skill ที่เดียว
 - ทุกไฟล์สั่ง agent ให้อ่าน skill หลักของ plugin ก่อนลงมือ แล้วตรวจผลเทียบหลักนั้นตอนจบ: `dev-principles` (software-development) · `shop-principles` (e-commerce) · `design-principles` (graphic-design) · `life-principles` (personal-life) · `money-principles` (trading-finance) · `work-principles` (superuser) · ลำดับคือหลักบอกว่างานที่ดีเป็นอย่างไร skill บอกวิธี และ playbook บอกลำดับและคนทำ

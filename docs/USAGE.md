@@ -21,7 +21,7 @@
 ใช้ superuser ทำ API นี้ให้เร็วขึ้นจน p95 ต่ำกว่า 200 ms
 ```
 
-หัวหน้าทีมเลือก 1 ใน 16 playbook (ครอบคลุมงานของ 22 playbook ใน pstack) แล้วคัดขั้นตอนลง todo · ทำงาน 5 ขั้น: เข้าใจ → ออกแบบ → ลงมือ → พิสูจน์ → รายงาน · บันทึกผลลง `docs/BUILD-PLAN.md`
+หัวหน้าทีมเลือก 1 playbook จากชุดของสาขา (ดูรายการและผังทั้งหมดที่ [`docs/FLOWS.md`](FLOWS.md) และ [`docs/plugins/software-development/`](plugins/software-development/README.md)) แล้วคัดขั้นตอนลง todo · ทำงาน 5 ขั้น: เข้าใจ → ออกแบบ → ลงมือ → พิสูจน์ → รายงาน · บันทึกผลลง `docs/BUILD-PLAN.md`
 
 | เรื่อง | ทำงานอย่างไร |
 |---|---|
@@ -30,8 +30,8 @@
 | ใบสั่งงาน 5 ข้อ | ทุกชิ้นที่ส่งลูกทีมต้องมี เป้า · ขอบเขต (ส่ง path ไม่ส่งเนื้อหา) · เสร็จเมื่อ · กติกาเดียวกัน · ส่งกลับแบบไหน (≤ 40 บรรทัด) — ไม่มีใบ ไม่ส่ง · ชิ้นที่ข้าม session เขียนเป็นไฟล์ `handoff/` |
 | ประเมินลูกทีม | ทุกชิ้นที่กลับมาให้คะแนน `ผ่าน` · `แก้` · `ทำใหม่` เทียบกับ "เสร็จเมื่อ" · จำว่าใครถนัดอะไรใน `~/.claude/superuser/TEAM.md` · พลาดซ้ำ 2 ครั้ง → ลดขอบเขตหรือขยับระดับ · `reviewer` ตัวใหม่ตรวจจนผ่าน (กลาง ≤ 3 รอบ · ใหญ่ ≤ 5) |
 | ระดับโมเดล | ไล่กฎ 3 ข้อในหัวข้อ 5 ของ `superuser` ข้อแรกที่ตรงชนะ: งานเสี่ยงหรือย้อนไม่ได้ = `opus` + `high` · งานกลไกที่มีแบบให้ทำตาม = `haiku` + `low` · ที่เหลือ = `sonnet` + `medium` · `fable` ไม่ใช่ค่าเริ่ม ใช้เมื่อ opus พลาดซ้ำ · ผู้ตรวจ `sonnet` รอบแรก `opus` เมื่องานใหญ่หรือรอบสุดท้าย · สลับโมเดลกลางทางได้ ทั้งค่ายเดียวกันและข้ามค่าย · ก่อนสลับต้องเขียนจุดส่งต่อใน `CONTEXT.md` |
-| ไม่หยุดถาม | งานที่ย้อนกลับได้ → ทำเลย · งานที่ย้อนกลับไม่ได้ (deploy · ลบข้อมูลจริง · push · ส่งข้อความถึงคนนอก) → เตรียมไว้ในหัวข้อ "รออนุมัติ" แล้วทำส่วนอื่นต่อ · อนุญาตล่วงหน้าได้ใน `~/.claude/superuser-style.md` หรือ `docs/AGENT-LOOP.md` (ยกเว้น deploy production · ลบข้อมูลจริง · จ่ายเงิน) |
-| ค้นเอง | ไม่รู้วิธีที่ถูก → ค้นเอง · ใช้ได้เมื่อแหล่งที่น่าเชื่อถืออย่างน้อย 3 แหล่งยืนยันตรงกัน · ได้ไม่ถึง 3 แหล่ง → เลือกทางที่ย้อนกลับง่ายสุด แล้วติดป้าย `(รอยืนยัน)` |
+| ไม่หยุดถาม | งานที่ย้อนกลับได้และ commit บน branch งาน → ทำเลย · งานทดสอบใช้ของฟรีในเครื่อง (Docker · Ollama · local mock · Playwright) ไม่ขอคีย์เสียเงินหรือคนมาทดสอบกลางทาง · งานที่ย้อนกลับไม่ได้ (deploy production · ลบข้อมูลจริง · push · merge เข้า main · ส่งข้อความถึงคนนอก · เงินจริง) → เตรียมไว้ในหัวข้อ "รออนุมัติ" แล้วทำส่วนอื่นต่อ |
+| ค้นและโหวตเอง | จุดตัดสินใจที่กระทบงาน (สเปก · สถาปัตยกรรม · เงิน · กฎหมาย · แนวออกแบบ) → ผ่านด่าน Source-Tier Gate (แหล่ง Tier 1 ทางการ/ตัวบท/ผลวัดจริงก่อน) แล้วโหวต 3 agent ที่มี Devil's Advocate (`voting.md`) พร้อมตาราง payoff เมื่อแตะเงินหรือกฎหมาย · เสียงแตกเลือกทางเสียน้อยสุดแล้วจด `D<n>` ใน **ตัดสินใจเอง** · ข้อเท็จจริงส่วนตัวที่ไม่รู้ใส่ `(รอยืนยัน)` ไม่เดา |
 | ความจำกลาง | อยู่ใน `.claude/superuser/` ทั้งหมด: `CONTEXT.md` (หัวข้อ "รับงานต่อ") · `inbox/` (คิวข้อความถึงทีม) · `log/` (log ที่ hook เขียน · hook คือสคริปต์ที่รันอัตโนมัติ) · `IMPROVEMENTS.md` (สิ่งที่ทีมเจอ รอรวมเข้า skill) — วิธีส่งข้อความดู [Tips ข้อ 3](#3-ใช้-contextmd--inbox--log-รับงานต่อ) |
 | คำตอบตอนจบ | 3 ระดับ: คำเดียว · 3 บรรทัด · รายงานปิดงานไม่เกินครึ่งหน้า · ผลต่อคนใช้ก่อน · ทุกข้ออ้างมีป้าย `ตรวจจริง` · `จากแหล่ง` · `อนุมาน` · `ยังไม่ได้ตรวจ` · บรรทัด "คาด → จริง" พร้อม token จาก `.claude/superuser/log/SUMMARY.md` · ข้อเสนอปรับปรุงไม่เกิน 3 ข้อ · ตารางสถานะ |
 
@@ -48,11 +48,11 @@
 
 | plugin | playbook | ไม่ทำเองเด็ดขาด | รูป |
 |---|---|---|---|
-| `superuser` | research · document | ส่งข้อความ · จ่ายเงิน · ลบข้อมูลจริง | [ดูรูป](plugins/superuser/README.md) |
-| `graphic-design` | brand-setup · campaign · image-series · video · asset-cleanup | โพสต์ · ยิงแอด · ใช้งานที่ลิขสิทธิ์ไม่ชัด | [ดูรูป](plugins/graphic-design/README.md) |
-| `e-commerce` | new-product · pricing-check · stock-sync · customer-issue · live-session · buy-decision · complaint · refund · warranty-claim · monthly-close · year-end · business-doc · pdpa-setup · line-oa | ส่งข้อความถึงลูกค้า · คืนเงิน · ซื้อโฆษณา · ส่งร้องเรียน · ยื่นฟ้อง | [ดูรูป](plugins/e-commerce/README.md) |
-| `personal-life` | weekly-reset · meeting · documents · subscriptions · trip · digital-safety · decide-and-goals · bills · maintenance · vehicle · family-week · care-setup · checkup-cycle · doctor-visit · medication-routine · habit-tracking · job-application · interview · offer-negotiation · promotion-case · profile-refresh · learning-path · paper-to-practice · tech-radar · cert-prep · side-project (วิทยานิพนธ์ใช้ skill `thesis-writing`) | ส่งข้อความ · เปลี่ยนรหัสผ่าน · จองหรือยกเลิกบริการ · ส่งใบสมัคร · วินิจฉัยหรือปรับยา (ฉุกเฉิน → หยุดงาน บอก 1669) · สมัครหรือจ่ายค่าสอบ | [ดูรูป](plugins/personal-life/README.md) |
-| `trading-finance` | pre-trade · trade-review · portfolio-check · money-plan · tax-season · scam-check | ส่งคำสั่งซื้อขาย · โอนเงิน · ซื้อกองทุน | [ดูรูป](plugins/trading-finance/README.md) |
+| `superuser` | research · document · team-project · pickup-and-pause | ส่งข้อความ · จ่ายเงิน · ลบข้อมูลจริง | [ดูรูป](plugins/superuser/README.md) |
+| `graphic-design` | design · brand-setup · campaign · image-series · product-images · line-asset · icon-set · print-job · video · asset-cleanup | โพสต์ · ยิงแอด · ส่งลูกค้า · ใช้งานที่ลิขสิทธิ์ไม่ชัด | [ดูรูป](plugins/graphic-design/README.md) |
+| `e-commerce` | new-product · pricing-check · stock-sync · customer-issue · marketing-campaign · autonomous-commerce · live-session · shop-score-recovery · account-hold · buy-decision · complaint · warranty-claim · business-launch · monthly-close · hire-and-payroll · year-end · business-doc · pdpa-setup · data-breach · line-oa | ส่งข้อความถึงลูกค้า · ปรับร้านจริง · คืนเงิน · ซื้อโฆษณา · ลดต่ำกว่าเพดานกำไร · ส่งร้องเรียน | [ดูรูป](plugins/e-commerce/README.md) |
+| `personal-life` | weekly-reset · documents · death-in-family · subscriptions · digital-safety · decide-and-goals · travel-prep · bills · maintenance · vehicle · moving-house · buy-home-or-car · family-week · care-setup · checkup-cycle · doctor-visit · medication-routine · habit-tracking · job-application · interview · offer-negotiation · promotion-case · profile-refresh · freelance-and-negotiation · learning · thesis · teach-a-course | ส่งข้อความ · เซ็นสัญญา · เปลี่ยนรหัสผ่าน · จองหรือยกเลิกบริการ · ส่งใบสมัคร · วินิจฉัยหรือปรับยา (ฉุกเฉิน → หยุดงาน บอก 1669) · สมัครหรือจ่ายค่าสอบ | [ดูรูป](plugins/personal-life/README.md) |
+| `trading-finance` | pre-trade · ea-check · autonomous-trading · trade-review · portfolio-check · money-plan · fund-bond-pick · market-watch · tax-season · scam-check | ส่งคำสั่งซื้อขายจริง · ใส่คีย์ API เงินจริง · เปิดโหมด live · โอนเงิน · ซื้อกองทุน | [ดูรูป](plugins/trading-finance/README.md) |
 
 ทุกตัวมี `review` และ `unattended-run` เพิ่ม · งานข้ามสาขา → หัวหน้าทีมส่งต่อให้ `/<plugin>:superuser` ของ plugin นั้น
 
@@ -736,6 +736,7 @@ Step 4: Project Manager
 
 ### 📚 อ่านเพิ่ม
 
+- **[FLOWS.md](FLOWS.md)** — ผังการทำงานทั้งระบบของทุก plugin (Mermaid + PNG) และตารางเชื่อม Playbook ↔ Pre-prompt
 - **[REFERENCE.md](REFERENCE.md)** — รายละเอียดทุก agent/skill/command ของ core plugin
 - **[PLUGINS.md](PLUGINS.md)** — overview plugins ทั้งหมด
 - **[INSTALL.md](INSTALL.md)** — วิธีติดตั้ง 3 รูปแบบ

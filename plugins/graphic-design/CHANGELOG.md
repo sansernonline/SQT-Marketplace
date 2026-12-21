@@ -1,5 +1,12 @@
 # Changelog — graphic-design
 
+## 0.64.0 — 2026-12-21
+
+- ยกระดับคุณภาพโลโก้และกราฟิก: เพิ่ม `design-by-type/references/studio-logo-and-svg-craft.md` (สร้างด้วย Shapely/fontTools แทน freehand Bezier + ลูปตรวจภาพ PNG 16–256px · อ้างอิง WCAG 2.2 / Apple HIG 2026-12-21) และลดขนาด `design-by-type/SKILL.md` ต่ำกว่า 18 KB
+- ยกระดับงานวิดีโอและเสียง: เพิ่ม `video-editing/references/studio-video-audio-craft.md` (เกณฑ์ ITU-R BS.1770/EBU R128 YouTube -14 / Apple Podcasts -16 LUFS, two-pass linear loudnorm, sidechaincompress ducking, Remotion & J/L-cut) และสคริปต์ `scripts/audio_mix_duck.py`
+- ยุบรวม `packaging-and-mockups` เข้า `print-ready-files` และ `design-by-type/references/app-store-and-mockups.md` · แก้จุดหยุดรอผู้ใช้เลือกใน `icon-design/SKILL.md`
+- อัปเดตหลักคิด `design-principles` (`logo.md` · `video.md` · `audio.md`), playbook `design` และ `video`, `triggers.md`, Pre-prompt (`brand-prompt.md` · `video-prompt.md`) และสร้างผังภาพ PNG ใหม่ครบชุด
+
 ## 0.63.1 — 2026-12-21
 
 - ของกลางจาก superuser 4.26.2: `team-files.md` ให้ commit เองทุกขั้นที่ผ่านโดยไม่ต้องรอสั่ง

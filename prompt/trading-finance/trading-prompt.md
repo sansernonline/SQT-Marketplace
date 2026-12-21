@@ -30,7 +30,7 @@
 
 ทำประจำ: ฉบับ 1 ทุกครั้งก่อนเทรด · ฉบับ 2 ทุกสัปดาห์หรือเดือน
 
-ใช้ต่อกัน: ฉบับ 3 → 1 เมื่อราคาเข้าโซน · ฉบับ 4 ผ่านเกณฑ์ → 1 ด้วยเงินจริงขนาดเล็ก · ฉบับ 5 → 2 (ไม้นี้เป็นหลักฐานในการทบทวน) · ฉบับ 7 → 6 ทุกไม้ → 2 ทุกสัปดาห์ · อยากให้ Expert Advisor (EA) เทรดแทน → plugin `software-development` (`prompt/software-development/trading-system-prompt.md`) · ภาพรวมพอร์ต → `investing-prompt.md` ฉบับ 1 · ตรวจก่อนใช้ → `tax-prompt.md` ฉบับ 3
+ใช้ต่อกัน: ฉบับ 3 → 1 เมื่อราคาเข้าโซน · ฉบับ 4 ผ่านเกณฑ์ → 1 ด้วยเงินจริงขนาดเล็ก · ฉบับ 5 → 2 (ไม้นี้เป็นหลักฐานในการทบทวน) · ฉบับ 7 → 6 ทุกไม้ → 2 ทุกสัปดาห์ · อยากสร้างบอตเทรดอัตโนมัติพร้อมตรวจ OOS/Monte Carlo (`backtest-and-analytics`) + Pre-trade Risk Engine และเชื่อมต่อ Settrade/MT5/Alpaca Sandbox → `autonomous-trading-prompt.md` · เขียนโค้ด Expert Advisor (EA) เต็มรูป → plugin `software-development` (`prompt/software-development/trading-system-prompt.md`) · ภาพรวมพอร์ต → `investing-prompt.md` ฉบับ 1 · ตรวจก่อนใช้ → `tax-prompt.md` ฉบับ 3
 
 ---
 

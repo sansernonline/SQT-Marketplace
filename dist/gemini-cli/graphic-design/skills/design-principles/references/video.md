@@ -18,7 +18,7 @@
 - Three ideas in one clip, no ending action → viewer remembers nothing and does nothing.
 
 ## Use with
-skills: `video-script` · `video-editing` · `video-editing` part `narration-th` · playbook: `video` · general method: superuser `design-gate/parts/design-method/guide.md`
+skills: `video-script` · `video-editing` (`references/studio-video-audio-craft.md` for J/L-cut pacing, Remotion audio pre-mix, two-pass linear loudnorm and sidechain ducking via `scripts/audio_mix_duck.py`) · `video-editing` part `narration-th` · playbook: `video` · general method: superuser `design-gate/parts/design-method/guide.md`
 
 ## Sources (checked 2026-11-27)
 - Creative best practices for performance ads, TikTok for Business — https://ads.tiktok.com/help/article/creative-best-practices?lang=en — 1, 2, 3, 4, 5, 6

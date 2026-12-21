@@ -13,6 +13,7 @@
 | ไฟล์ | ใช้เมื่อ | ฉบับในไฟล์ |
 |---|---|---|
 | `trading-prompt.md` | เทรดเอง (หุ้น · forex · crypto) | 1 ก่อนเปิดสถานะ · 2 ทบทวนผลเทรด · 3 watchlist + แจ้งเตือน · **4 ซ้อมด้วยเงินจำลอง** · **5 ติดดอย ถือ ตัด หรือถัว** · **6 forex · ทองคำ · crypto** · **7 prop firm challenge** |
+| `autonomous-trading-prompt.md` | สร้างและตรวจระบบเทรดอัตโนมัติ (OOS/Monte Carlo · Settrade/MT5/Alpaca Sandbox · Risk Engine) | **1 ตรวจกลยุทธ์ OOS + Monte Carlo** · **2 เชื่อม Sandbox + Risk Engine & Kill Switch** · **3 ประเมิน Paper ≥ 30 รอบ และรายการ `รออนุมัติ`** |
 | `investing-prompt.md` | ลงทุนระยะยาว | 1 พอร์ต · 2 เลือกกองทุน · **3 เริ่มลงทุนครั้งแรก** · **4 ตลาดร่วงแรง** · **5 อ่านงบหุ้นรายตัว** |
 | `money-plan-prompt.md` | วางแผนเงินในชีวิต | 1 แผนการเงิน · **2 ได้เงินก้อน** · **3 รายได้หาย ตกงาน** |
 | `tax-prompt.md` | ภาษีเงินได้บุคคล และตรวจงาน | 1 ภาษีปลายปี · **2 ยื่นภาษีต้นปี** · 3 ตรวจงานการเงินก่อนใช้ |
@@ -32,6 +33,7 @@
 | จะเทรด forex ทองคำ หรือ crypto ไม่รู้จะเปิดกี่ lot | `trading-prompt.md` ฉบับ 6 |
 | สมัคร prop firm challenge กลัวชนเพดานขาดทุน | `trading-prompt.md` ฉบับ 7 → 6 ทุกไม้ → 2 ทุกสัปดาห์ |
 | อยากให้ EA เทรดแทน (เขียน · backtest · ขาย) | plugin `software-development` → `prompt/software-development/trading-system-prompt.md` |
+| อยากสร้างระบบเทรดอัตโนมัติพร้อม OOS/Monte Carlo · Settrade/MT5/Alpaca Sandbox และ Kill Switch | `autonomous-trading-prompt.md` ฉบับ 1 → 2 → 3 |
 | สิ้นเดือน อยากรู้ว่าพอร์ตเป็นอย่างไร | `investing-prompt.md` ฉบับ 1 |
 | ตลาดร่วง ข่าวใหญ่ นอนไม่หลับ | `investing-prompt.md` ฉบับ 4 → `trading-prompt.md` ฉบับ 5 (ตัวที่ลงหนัก) |
 | มีเงินเก็บแล้ว อยากเริ่มลงทุนแต่ไม่รู้เริ่มตรงไหน | `investing-prompt.md` ฉบับ 3 → 2 |

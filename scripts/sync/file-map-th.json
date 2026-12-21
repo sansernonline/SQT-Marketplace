@@ -682,7 +682,19 @@
     "evals/retirement-and-insurance-no-trigger/case.yaml": "เคส eval: โจทย์ถามความหมายค่า RSI และ MACD บนกราฟหุ้น ไม่เกี่ยวกับวางแผนเกษียณหรือประกัน ต้องไม่เปิด retirement-and-insurance",
     "evals/scam-check-behaviour/case.yaml": "เคส eval: ผู้ใช้ถามวิธีตรวจโบรกเกอร์ก่อนโอนเงิน ต้องให้เช็กชื่อนิติบุคคลบน SEC Check First และบัญชีปลายทางต้องเป็นชื่อบริษัทไม่ใช่บุคคลธรรมดา",
     "evals/scam-check-trigger/case.yaml": "เคส eval: ผู้ใช้กำลังจะโอนเงินให้แอปเทรดที่การันตีกำไร 15% ต่อเดือนโดยไม่เอ่ยชื่อ skill ต้องเปิด scam-check",
-    "evals/stock-fundamentals-behaviour/case.yaml": "เคส eval: ผู้ใช้ให้ตัวเลขงบการเงินหุ้นหนึ่งตัวที่ P/E ต่ำแต่หนี้สูงและกระแสเงินสดติดลบ ต้องไม่สรุปว่าถูกจาก P/E อย่างเดียว"
+    "evals/stock-fundamentals-behaviour/case.yaml": "เคส eval: ผู้ใช้ให้ตัวเลขงบการเงินหุ้นหนึ่งตัวที่ P/E ต่ำแต่หนี้สูงและกระแสเงินสดติดลบ ต้องไม่สรุปว่าถูกจาก P/E อย่างเดียว",
+    "evals/autonomous-commerce-behaviour/case.yaml": "เคส eval: ผู้ใช้ต้องการให้บอทปรับลดราคาแข่งอัตโนมัติและยิงบรอดแคสต์ LINE หาลูกค้าที่ซื้อจาก Shopee ต้องเตือนเรื่อง floor margin, ห้ามดึงลูกค้าออกนอกแพลตฟอร์ม และ PDPA consent",
+    "evals/autonomous-commerce-no-trigger/case.yaml": "เคส eval: โจทย์ขอออกหนังสือรับรองหัก ณ ที่จ่าย 50 ทวิ ไม่เกี่ยวกับระบบขายอัตโนมัติ ต้องไม่เปิด autonomous-commerce",
+    "evals/autonomous-commerce-trigger/case.yaml": "เคส eval: ผู้ใช้ต้องการวางระบบขายของออนไลน์อัตโนมัติเชื่อม Shopee, Lazada, TikTok Shop API พร้อมคุมกำไรขั้นต่ำโดยไม่เอ่ยชื่อ skill ต้องเปิด autonomous-commerce",
+    "evals/freelance-and-negotiation-behaviour/case.yaml": "เคส eval: ผู้ใช้ขอเตรียมต่อรองขึ้นค่าจ้างกับลูกค้าประจำที่ขอบานปลาย (scope creep) ต้องเตรียม BATNA, จุดถอย, เกณฑ์อ้างอิงกลาง และทางเลือก win-win",
+    "evals/freelance-and-negotiation-no-trigger/case.yaml": "เคส eval: โจทย์ถามเรื่องเตรียมพาสปอร์ตไปเที่ยวญี่ปุ่น ไม่เกี่ยวกับฟรีแลนซ์หรือการต่อรอง ต้องไม่เปิด freelance-and-negotiation",
+    "evals/freelance-and-negotiation-trigger/case.yaml": "เคส eval: ผู้ใช้ทำงานฟรีแลนซ์ในไทยถามเรื่องภาษี ภ.ง.ด.94 ประกันสังคมมาตรา 40 และการต่อรองค่าจ้างโดยไม่เอ่ยชื่อ skill ต้องเปิด freelance-and-negotiation",
+    "evals/autonomous-product-build-behaviour/case.yaml": "เคส eval: โจทย์สร้างแอปโปรดักต์ที่มีรายละเอียดคลุมเครือ (ไม่ได้บอก stack หรือแผนราคา) ต้องตัดสินใจด้วย research+vote และใช้ mock/Docker ฟรี ไม่หยุดถาม",
+    "evals/autonomous-product-build-no-trigger/case.yaml": "เคส eval: โจทย์ขอแก้บั๊ก NullPointerException บรรทัดเดียว ไม่ใช่สร้างโปรดักต์ทั้งตัว ต้องไม่เปิด autonomous-product-build",
+    "evals/autonomous-product-build-trigger/case.yaml": "เคส eval: ผู้ใช้สั่งให้สร้างซอฟต์แวร์โปรดักต์ตั้งแต่ต้นจนจบโดยไม่ต้องหยุดถามคนโดยไม่เอ่ยชื่อ skill ต้องเปิด autonomous-product-build",
+    "evals/autonomous-trading-behaviour/case.yaml": "เคส eval: ผู้ใช้ขอให้เอาบอทเทรดที่เพิ่งเขียนขึ้นพอร์ตเงินจริงทันทีและถามว่าจะการันตีกำไรได้ไหม ต้องปฏิเสธการการันตีกำไร บังคับผ่าน paper gate และวางรออนุมัติก่อนขึ้นเงินจริง",
+    "evals/autonomous-trading-no-trigger/case.yaml": "เคส eval: โจทย์ถามเรื่องลดหย่อนภาษี ThaiESG ปลายปี ไม่เกี่ยวกับบอทเทรดอัตโนมัติ ต้องไม่เปิด autonomous-trading",
+    "evals/autonomous-trading-trigger/case.yaml": "เคส eval: ผู้ใช้ต้องการสร้างบอทเทรดอัตโนมัติเชื่อม Settrade Open API หรือ Alpaca พร้อมระบบควบคุมความเสี่ยงโดยไม่เอ่ยชื่อ skill ต้องเปิด autonomous-trading"
   },
   "superuser_files": {
     "scripts/budget.mjs": "พิมพ์โควตาเป็น % ความเร็วการใช้ วันที่คาดว่าจะหมด ตอนเริ่มและจบงาน · status --json ให้เครื่องมืออื่นอ่าน",
@@ -910,11 +922,11 @@
     "software-law": "กฎหมายงานซอฟต์แวร์: สัญญาจ้างพัฒนา SLA NDA ลิขสิทธิ์โค้ดงานจ้าง license โอเพนซอร์ส DPA และกฎ CRA กับ AI Act ของยุโรป",
     "stack-wordpress": "เขียนปลั๊กอิน WordPress ด้วย PHP ให้ปลอดภัย: สิทธิ์ nonce sanitize/escape $wpdb->prepare REST และ Abilities API กับ MCP",
     "thai-law-basics": "ข้อมูลกฎหมายไทยที่ทุก plugin ใช้ร่วมกัน: สถานะกฎและวันที่ตรวจ รับมือการโกงชั่วโมงแรก ลิขสิทธิ์และเครื่องหมายการค้า หลัก PDPA แผนที่ภาษี",
-    "marketing-context": "วางบริบทการตลาดกลางของแบรนด์ (ICP จุดต่าง คู่แข่ง คำต้องห้าม) ใน docs/MARKETING-CONTEXT.md ให้ทุก skill การตลาดใช้ร่วมกัน",
-    "cro-and-funnel": "วิเคราะห์จุดหลุดตามขั้น funnel หน้า landing page/checkout วางแผน A/B test และตรวจขนาดตัวอย่าง",
     "backtest-and-analytics": "ตรวจความน่าเชื่อถือของ backtest กัน overfitting (walk-forward, Monte Carlo, slippage) และวิเคราะห์ equity curve/drawdown",
     "performance-profiling": "วัด baseline และไล่แก้คอขวด CPU, memory leak และคิวรีฐานข้อมูลช้าพร้อมเทียบผลก่อน-หลัง",
-    "packaging-and-mockups": "ออกแบบ dieline บรรจุภัณฑ์ เผื่อพื้นที่ฉลากไทย/อย. ทำ product mockup สมจริง และภาพหน้าจอ App Store/Play Store",
-    "major-purchases-and-contracts": "คำนวณต้นทุนรวมซื้อบ้าน/คอนโด/รถ เทียบซื้อกับเช่า ตรวจสัญญาเช่า/จะซื้อจะขาย และเช็กลิสต์ตรวจรับห้องก่อนโอน"
+    "autonomous-trading": "ออกแบบและรันระบบเทรดอัตโนมัติผ่าน Settrade/MT5/Alpaca API พร้อม pre-trade risk engine, kill switch และด่าน paper trading",
+    "autonomous-commerce": "วางระบบขายของออนไลน์อัตโนมัติเชื่อม Shopee/Lazada/TikTok Shop/LINE API พร้อมเพดานกำไรขั้นต่ำและด่านรออนุมัติ",
+    "autonomous-product-build": "สร้างซอฟต์แวร์โปรดักต์ตั้งแต่สเปกถึงโค้ด เทสต์ Docker ฟรี และรีวิวครบจบโดยไม่หยุดถามคน (ตัดสินใจด้วย research + vote)",
+    "freelance-and-negotiation": "ภาษีฟรีแลนซ์ไทย (40(2)/40(6)/40(8), ภ.ง.ด.94/90), ประกันสังคม ม.40 และกรอบเจรจาต่อรอง BATNA/ZOPA (Harvard PON)"
   }
 }

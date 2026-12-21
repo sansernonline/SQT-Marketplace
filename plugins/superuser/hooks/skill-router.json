@@ -175,12 +175,6 @@
       ]
     },
     {
-      "pattern": "(\\bea\\b|expert advisor|backtest|แบ็คเทสต์|แบ็กเทสต์).{0,40}(overfit|โอเวอร์ฟิต|walk.?forward|monte carlo|ใช้เงินจริง)|\\boverfit|\\bpbo\\b|deflated sharpe",
-      "skills": [
-        "trade-journal"
-      ]
-    },
-    {
       "pattern": "เงินได้(จาก)?ต่างประเทศ|ป\\.?16[12]/2566|foreign income|เครดิตภาษีต่างประเทศ",
       "skills": [
         "income-tax-th"
@@ -901,13 +895,13 @@
     {
       "pattern": "MARKETING-CONTEXT|บริบทการตลาด|จุดต่างจากคู่แข่ง|positioning|กลุ่มเป้าหมาย\\s*\\(ICP\\)|brand positioning",
       "skills": [
-        "marketing-context"
+        "shop-marketing"
       ]
     },
     {
       "pattern": "\\bcro\\b|conversion rate|funnel|จุดหลุด|ตะกร้า.*จ่ายเงิน|a/b test|ab test|คนเข้าเยอะ.*ซื้อน้อย",
       "skills": [
-        "cro-and-funnel"
+        "shop-marketing"
       ]
     },
     {
@@ -925,13 +919,13 @@
     {
       "pattern": "\\bdieline\\b|กล่องบรรจุภัณฑ์|ฉลากสินค้า|app store screenshot|play store screenshot|product mockup|ม็อกอัปสินค้า",
       "skills": [
-        "packaging-and-mockups"
+        "design-by-type"
       ]
     },
     {
       "pattern": "ตรวจรับ(คอนโด|บ้าน)|สัญญาจะซื้อจะขาย|กู้ไม่ผ่าน.*คืนเงินจอง|ซื้อ(คอนโด|บ้าน)กับเช่า|สัญญาเช่าห้อง|defect checklist",
       "skills": [
-        "major-purchases-and-contracts"
+        "home-upkeep"
       ]
     },
     {
@@ -1082,6 +1076,30 @@
       "pattern": "\\b(rsi|macd|bollinger|ema|sma)\\b|กราฟเทคนิค|สัญญาณเทคนิค|แนวรับแนวต้าน",
       "skills": [
         "technical-signals"
+      ]
+    },
+    {
+      "pattern": "บอทเทรด|เทรดอัตโนมัติ|automated trading|trading bot|settrade open api|alpaca.{0,20}api|kill switch.{0,20}(เทรด|trade|order)|pre-trade risk",
+      "skills": [
+        "autonomous-trading"
+      ]
+    },
+    {
+      "pattern": "ขายของอัตโนมัติ|ระบบขายอัตโนมัติ|autonomous commerce|shopee open platform|lazada open platform|tiktok shop.{0,20}api|floor_net_margin|ซิงก์สต็อก.{0,20}(shopee|lazada|tiktok)",
+      "skills": [
+        "autonomous-commerce"
+      ]
+    },
+    {
+      "pattern": "สร้าง(เว็บแอป|ซอฟต์แวร์|โปรดักต์|แอป|saas).{0,40}(ตั้งแต่ต้นจนจบ|โดยไม่ต้องถาม|ไม่ต้องหยุดถาม|ด้วยตัวเอง)|autonomous product|end-to-end.{0,20}(product|app|saas)",
+      "skills": [
+        "autonomous-product-build"
+      ]
+    },
+    {
+      "pattern": "ฟรีแลนซ์.{0,30}(ภาษี|40\\(2\\)|40\\(6\\)|ภ\\.ง\\.ด\\.94|ประกันสังคม|มาตรา 40|สัญญา)|ประกันสังคม.{0,15}มาตรา ?40|\\b(batna|zopa)\\b|ต่อรอง(ขึ้นราคา|ค่าจ้าง|ค่าเช่า|ขอบเขต)|scope creep.{0,20}(ต่อรอง|ขึ้นราคา)",
+      "skills": [
+        "freelance-and-negotiation"
       ]
     }
   ],

@@ -165,6 +165,7 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 |---|---|
 | [`pre-trade`](../../playbooks/playbook-pre-trade.md) | about to buy or sell a stock · "ซื้อกี่หุ้นดี" · "เข้าตอนนี้ดีไหม" |
 | [`ea-check`](../../playbooks/playbook-ea-check.md) | an EA or trading bot is about to run on real money · "EA นี้ใช้เงินจริงได้ยัง" · a backtest looks too good |
+| [`autonomous-trading`](../../playbooks/playbook-autonomous-trading.md) | build or automate a systematic trading bot with OOS/Monte Carlo validation, Settrade/MT5/Alpaca sandbox API, independent pre-trade risk engine, kill switch and ≥ 30-session paper gate |
 | [`trade-review`](../../playbooks/playbook-trade-review.md) | "สรุปผลเทรด" · repeating the same loss · review cycle is due |
 | [`portfolio-check`](../../playbooks/playbook-portfolio-check.md) | "พอร์ตตอนนี้เป็นอย่างไร" · month end · dividend season |
 | [`money-plan`](../../playbooks/playbook-money-plan.md) | monthly budget · emergency fund · debt payoff · retirement plan · insurance review · fund choice |
@@ -180,7 +181,7 @@ For medium tasks and up, read the request and pick **1** playbook, or assemble y
 
 ## 3 · Triggers — when you meet this situation, call this skill
 
-The situation → skill table (14 rows) is in [`triggers`](references/triggers.md). Open it when unsure which skill to call, or when the work crosses into another plugin. Before you write the answer, call Skill to open the skill that fits the situation; do not answer from memory.
+The situation → skill table is in [`triggers`](references/triggers.md). Open it when unsure which skill to call, or when the work crosses into another plugin. Before you write the answer, call Skill to open the skill that fits the situation; do not answer from memory.
 
 ---
 
@@ -928,6 +929,8 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 |---|---|
 | About to buy or sell · how many shares to buy | `position-sizing` + agent `risk-manager` |
 | Reading a chart · signals | `technical-signals` + agent `market-analyst` |
+| Validating a backtest · overfitting risk · Monte Carlo drawdown · equity curve stats | `backtest-and-analytics` (`scripts/equity_stats.py`) + agent `risk-manager` |
+| Building or automating a trading bot · Settrade Open API · MT5 Python · Alpaca paper trading · pre-trade risk engine and kill switch | `autonomous-trading` + playbook `autonomous-trading` |
 | What today's news affects · next week's earnings releases, XD dates, Monetary Policy Committee (กนง.) meeting · preparing for earnings | `market-watch` (`today` · `week-ahead` · `results`) |
 | Reading financial statements · P/E ROE D/E · screening stocks by fundamentals | `stock-fundamentals` + agent `market-analyst` |
 | Logging a trade · reviewing results | `trade-journal` (log a trade · review mode) + agent `trade-journal-coach` |
@@ -956,11 +959,12 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 
 This file is identical in every plugin. The original lives in plugin `superuser`. The summary is in `SKILL.md` section 6. Open it when an item has changed and affects the work (a value in the spec · a technical path · an owner · a cost).
 
-1. **Research first**, per the public-fact criteria (3 independent sources · must include an official source), then write **one decision sheet covering every item**.
-   - Per item: the topic · 2–4 real options · evidence · the default of the owner concerned.
+1. **Research first with a hard Source-Tier Gate**, per `research-with-sources` (≥ 3 independent sources · at least 1 Tier-1 official source), then write **one decision sheet covering every item**.
+   - **Source-Tier Gate (no voting on hallucinations):** rank every piece of evidence before sending it to voters — **Tier 1:** official documentation, primary statute/Royal Gazette (`rd.go.th`, `krisdika.go.th`), peer-reviewed standard (ITU/EBU/W3C/SEC/FIA), or measured command output from this machine · **Tier 2:** independent technical benchmark, vendor engineering post, or textbook reference · **Tier 3:** blog, forum, or AI summary (never counts toward `จากแหล่ง`). If an option lacks at least 1 Tier-1 source (or measured output), label it `(ยังไม่ได้ตรวจ)` and do NOT let voters invent facts to fill it in — research first or pick the reversible fallback.
+   - Per item: the topic · 2–4 real options · evidence (exact URL + date checked + Tier) · the default of the owner concerned.
    - Collect the list with a loose search pattern (a label with or without brackets is found), then count the labels against the number of rows in the sheet. They must match before voting.
    - For an item that conflicts with the law or with text the document itself cites, attach that text to the sheet.
-2. **Send 3 fresh agents together in one message**, each from a different angle: **cost** · **risk and safety** · **fast to deliver and easy to reverse**.
+2. **Send 3 fresh agents together in one message**, each from a different angle: **cost & maintainability** · **risk, security & Devil's Advocate** (must try to break the leading option and expose hidden assumptions or hallucinated claims) · **fast to deliver and easy to reverse**.
    - They do not see each other's answers · per item, 1 path + a 1-line reason.
    - All 3 use the same agent type + `sonnet` + effort `low` (voting needs no deep thought), except at the risky level in the table below.
    - **The number of voters is fixed at 3 at every work level.** Work level or effort changes the number of searchers and the rounds swept in step 1, not the number of voters, so a "2/3 vote" on small and big work can be compared.

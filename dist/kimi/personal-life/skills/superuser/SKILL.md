@@ -212,6 +212,7 @@ No playbook for meetings, go straight to the skill: before or after a meeting 鈫
 | [`offer-negotiation`](../../playbooks/playbook-offer-negotiation.md) | got a job offer 路 two offers to choose from 路 asking for a raise 路 got a counter-offer |
 | [`promotion-case`](../../playbooks/playbook-promotion-case.md) | mid-year or year-end review 路 want to ask for a promotion or raise 路 start logging achievements |
 | [`profile-refresh`](../../playbooks/playbook-profile-refresh.md) | no target job yet but want to prepare 路 CV is years old 路 changing career field |
+| [`freelance-and-negotiation`](../../playbooks/playbook-freelance-and-negotiation.md) | freelance pricing, contracts, Thai Section 40 tax & SSO, BATNA/ZOPA negotiation |
 
 **Learning**
 

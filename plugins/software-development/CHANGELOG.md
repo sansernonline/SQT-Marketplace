@@ -1,5 +1,11 @@
 # Changelog — software-development
 
+## 4.21.0 — 2026-12-21
+
+- เพิ่ม skill ใหม่ `autonomous-product-build` (สร้างซอฟต์แวร์โปรดักต์ตั้งแต่สเปกถึงโค้ด เทสต์ Docker ฟรี และ fresh reviewer โดยไม่หยุดถามคน ตัดสินใจผ่าน research + vote)
+- เติม `references/profiling-by-stack.md` ให้ `performance-profiling`, เติม `references/` ให้ `stack-go` และ `stack-rust` · ลดขนาด `reverse-engineering/SKILL.md` ต่ำกว่า 19 KB · แก้จุดหยุดรอผู้ใช้ใน `document-design/SKILL.md`
+- อัปเดตหลักคิด `dev-principles/references/testing.md` (เพิ่มข้อ 9 ทดสอบอัตโนมัติฟรีในเครื่อง), เพิ่ม playbook `autonomous-product` + อัปเดต `new-project`, เพิ่ม `prompt/software-development/autonomous-product-prompt.md` + ซิงค์กฎทุก prompt และสร้างผังภาพ PNG ใหม่ครบชุด
+
 ## 4.20.1 — 2026-12-21
 
 - `spec-to-code-loop` และ `approvals.md`: commit ทีละข้อเองโดยไม่ต้องรอสั่ง แล้วทำข้อถัดไป

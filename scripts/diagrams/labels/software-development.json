@@ -177,8 +177,8 @@
    "short": "เริ่มโปรเจกต์ใหม่",
    "group": "เอกสารและโปรเจกต์",
    "steps": [
-    "กำหนดขอบเขตแผ่นเดียว",
-    "เลือกเทคโนโลยีให้น้อยที่สุด",
+    "กำหนดขอบเขต ค้น+โหวต D<n>",
+    "เลือก stack และตั้ง Docker ฟรี",
     "วางรูปข้อมูลและโครงไฟล์",
     "ทำตัวรันแอปตรวจผลก่อน",
     "สร้างทีละชิ้นตามฟีเจอร์",
@@ -608,6 +608,32 @@
    ],
    "short": "อัปเดต dependency ทีละชุด ทดสอบ ปล่อยทีละขั้น และถอยกลับได้",
    "group": "สร้างและแก้โค้ด"
+  },
+  "autonomous-product": {
+   "short": "สร้างโปรดักต์ครบวงจรไม่หยุดถาม",
+   "group": "สร้างและแก้โค้ด",
+   "steps": [
+    "แตกสเปก ค้น Tier-1 และโหวต 3 agent",
+    "ตั้งโครงโค้ด UI และ Docker/Ollama ฟรี",
+    "พัฒนาแบบ TDD และทำ verify ก่อนฟีเจอร์ 2",
+    "รัน Playwright QA และ profiling คอขวด",
+    "สแกน OWASP และรีวิว 3 มุมพร้อมกัน",
+    "แก้ข้อพบสูง/กลางด้วยเทสต์ที่ล้มก่อน",
+    "ตรวจรอบสุดท้ายจนสูง/กลางเป็น 0",
+    "ส่งมอบ release candidate และรายการรออนุมัติ"
+   ],
+   "when": "สั่งสร้างซอฟต์แวร์โปรดักต์ตั้งแต่ไอเดียจนรันทดสอบได้จริงครบวงจรโดยไม่หยุดถามคน",
+   "done": "รันคำสั่งเดียวในเครื่องได้ เทสต์ unit/Playwright ผ่านบน Docker ฟรี OWASP และ profiling ผ่าน fresh reviewer ยืนยัน และขึ้นระบบจริงอยู่ใน รออนุมัติ",
+   "details": [
+    "เปิด autonomous-product-build และหลักการ 3 ไฟล์ แตกสเปก F-01 ลง BUILD-PLAN และตัดสินจุดกำกวมด้วย Source-Tier Gate + โหวต 3 agent ที่มี Devil's Advocate",
+    "ตั้งโครงโปรเจกต์ สคีมา UI และสภาพแวดล้อมทดสอบฟรีในเครื่อง (Docker Compose · Ollama · local mock) ไม่ใช้คีย์เสียเงิน",
+    "พัฒนาทีละชิ้นแบบ test-first (spec-to-code-loop) สร้างสคริปต์ verify ก่อนฟีเจอร์ที่ 2 และ commit บน branch งานทีละขั้นที่ผ่าน",
+    "รัน Playwright/API QA บนระบบทดสอบในเครื่อง (เก็บสิทธิ์ใน .env.qa ที่ git ignore) ตรวจภาพหน้าจอและ profile จุดช้า",
+    "สแกน security-gate (OWASP A01-A10 · secrets · ไลเซนส์) และส่ง reviewer ตัวใหม่ตรวจแบบ 3 มุมพร้อมกัน",
+    "แก้ข้อพบระดับสูงและกลางทุกข้อที่หัวหน้ายืนยัน โดยเขียนเทสต์ที่ล้มก่อนแล้วค่อยแก้",
+    "ให้ reviewer ตัวใหม่ตรวจซ้ำทุกจุดจนไม่เหลือสูงหรือกลาง และยืนยันผลเทสต์หลังแก้ครั้งสุดท้าย",
+    "จัดทำ README คู่มือ deploy และตารางตัดสินใจเอง D<n> โดยวาง deploy จริงและ merge เข้า main ไว้ใต้ รออนุมัติ"
+   ]
   }
  },
  "agent_groups": {
@@ -676,11 +702,13 @@
    "code-craft",
    "code-craft",
    "security-gate",
-   "code-craft"
+   "code-craft",
+   "dev-principles"
   ],
   "การทำงานของทีม": [
    "infra-and-deploy",
-   "git-and-review"
+   "git-and-review",
+   "autonomous-product-build"
   ],
   "เรียนรู้และปรับปรุงทีม": [
    "code-craft",
@@ -705,7 +733,8 @@
    "test-automation",
    "spec-to-code-loop",
    "web-audit",
-   "qa-docs"
+   "qa-docs",
+   "performance-profiling"
   ],
   "ความปลอดภัยและข้อมูลส่วนตัว": [
    "security-gate",
@@ -714,7 +743,8 @@
    "web-service-essentials",
    "pdpa-compliance",
    "web-service-essentials",
-   "security-audit"
+   "security-audit",
+   "software-law"
   ],
   "เขียนโค้ดและภาษา": [
    "stack-dotnet",
@@ -729,12 +759,12 @@
    "git-and-review",
    "git-and-review",
    "i18n-and-locale",
-   "stack-mql"
+   "stack-mql",
+   "stack-wordpress"
   ],
   "สถาปัตยกรรมและหลังบ้าน": [
    "architecture",
    "architecture",
-   "api-design",
    "database-design",
    "web-service-essentials",
    "ai-engineering",
@@ -762,7 +792,6 @@
    "ui-craft",
    "ui-craft",
    "ui-craft",
-   "graphic-design",
    "diagrams",
    "diagrams",
    "diagrams",

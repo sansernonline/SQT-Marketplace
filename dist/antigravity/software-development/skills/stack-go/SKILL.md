@@ -44,3 +44,6 @@ Not for: writing less → `code-craft` · logging policy → `errors-and-logs` �
 - [ ] Money is not `float64`; stored times are UTC.
 - [ ] `govulncheck ./...` is clean and `go.sum` is committed.
 - [ ] Confirm it really works before saying done → `ground-rules/principle-prove-it-works`; before sending, `security-gate`.
+
+## References
+- [`references/go-production-patterns.md`](references/go-production-patterns.md) — open for goroutine leak prevention, `%w` error wrapping, and race-detector testing (verified 2026-12-21)

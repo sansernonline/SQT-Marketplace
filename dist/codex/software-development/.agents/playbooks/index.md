@@ -9,6 +9,7 @@ For medium-size work and up, choose **1** playbook, or compose one per `playbook
 | [`investigation`](playbook-investigation.md) | A read-only question — how X works · why it is done this way · where something should go · for matters outside the code → `research-with-sources/prior-art-review` · `product-planning` part `reference-app-research` ([`triggers`](../skills/superuser/references/triggers.md)) |
 | [`pickup-and-pause`](playbook-pickup-and-pause.md) | Continue from where it was left · take over from another agent · pause so someone can take over |
 | [`new-project`](playbook-new-project.md) | Start a new project that has no code yet, until it runs and can be proven |
+| [`autonomous-product`](playbook-autonomous-product.md) | Build a complete software product end to end without stopping to ask — Tier-1 research + 3-agent vote, free local Docker/Ollama/mocks, Playwright QA, profiling, security audit and fresh reviewer |
 | [`feature`](playbook-feature.md) | Add or change the behavior of an existing program |
 | [`vulnerability-response`](playbook-vulnerability-response.md) | A known vulnerability arrived (dependency alert · CVE · reported hole) — judge reach · score CVSS · fix · ship · notify (already attacked → `incident`) |
 | [`incident`](playbook-incident.md) | A live system is down or hurting users now — declare · stop the harm · root cause · blameless postmortem (a bug found in tests or on a dev machine → `bug-fix`) |

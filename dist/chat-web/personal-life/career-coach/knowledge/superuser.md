@@ -211,6 +211,7 @@ No playbook for meetings, go straight to the skill: before or after a meeting �
 | [`offer-negotiation`](../../playbooks/playbook-offer-negotiation.md) | got a job offer · two offers to choose from · asking for a raise · got a counter-offer |
 | [`promotion-case`](../../playbooks/playbook-promotion-case.md) | mid-year or year-end review · want to ask for a promotion or raise · start logging achievements |
 | [`profile-refresh`](../../playbooks/playbook-profile-refresh.md) | no target job yet but want to prepare · CV is years old · changing career field |
+| [`freelance-and-negotiation`](../../playbooks/playbook-freelance-and-negotiation.md) | freelance pricing, contracts, Thai Section 40 tax & SSO, BATNA/ZOPA negotiation |
 
 **Learning**
 
@@ -1082,7 +1083,7 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 | Electricity, water, internet bills · a bill that jumped abnormally | `home-upkeep` part `household-money` + agent `home-manager` |
 | Seasonal home care · comparing contractor prices | `home-upkeep` |
 | Car tax, compulsory insurance (พ.ร.บ.), inspection, driving licence · comparing 5-year cost before buying a car | `home-upkeep` |
-| Moving house · moving house registration · closing or transferring electricity and water accounts, getting the deposit back · notifying a new address · returning a rented room and claiming the deposit | `home-upkeep` + agent `home-manager` · documents and due dates → `family-legal` + agent `doc-caretaker` |
+| Moving house · moving house registration · signing a residential lease or buying vs renting a home · closing or transferring electricity and water accounts, getting the deposit back | `home-upkeep` (`references/residential-lease-and-buy-vs-rent.md`) + agent `home-manager` · documents and due dates → `family-legal` + agent `doc-caretaker` |
 | Meal menus and shopping lists | `family-care` part `family-week` + agent `family-planner` |
 | Child's school work | `family-care` |
 | Caring for elderly parents · elderly entitlements | `family-care` |
@@ -1111,6 +1112,7 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 | Has an interview · wants to rehearse | `job-search` + agent `interview-coach` |
 | Got an offer · asked for expected salary · asking for a raise | `job-search` |
 | Performance review · asking for promotion | `job-search` part `career-growth` |
+| Freelance pricing · Thai Section 40 income tax (`40(2)`/`40(6)`/`40(8)` · `ภ.ง.ด.94`/`ภ.ง.ด.90`) · SSO Section 40 · client contracts · BATNA/ZOPA negotiation | `freelance-and-negotiation` + playbook `freelance-and-negotiation` + agent `career-coach` |
 | Has to write a polite message to HR or the boss | `human-writing/polite-message-th-en` (superuser) |
 | Resignation rights, severance, leave days | `thai-employment` (e-commerce) |
 
@@ -1144,11 +1146,12 @@ Moved from `SKILL.md` section 3. Open it when unsure which skill to call, or whe
 
 This file is identical in every plugin. The original lives in plugin `superuser`. The summary is in `SKILL.md` section 6. Open it when an item has changed and affects the work (a value in the spec · a technical path · an owner · a cost).
 
-1. **Research first**, per the public-fact criteria (3 independent sources · must include an official source), then write **one decision sheet covering every item**.
-   - Per item: the topic · 2–4 real options · evidence · the default of the owner concerned.
+1. **Research first with a hard Source-Tier Gate**, per `research-with-sources` (≥ 3 independent sources · at least 1 Tier-1 official source), then write **one decision sheet covering every item**.
+   - **Source-Tier Gate (no voting on hallucinations):** rank every piece of evidence before sending it to voters — **Tier 1:** official documentation, primary statute/Royal Gazette (`rd.go.th`, `krisdika.go.th`), peer-reviewed standard (ITU/EBU/W3C/SEC/FIA), or measured command output from this machine · **Tier 2:** independent technical benchmark, vendor engineering post, or textbook reference · **Tier 3:** blog, forum, or AI summary (never counts toward `จากแหล่ง`). If an option lacks at least 1 Tier-1 source (or measured output), label it `(ยังไม่ได้ตรวจ)` and do NOT let voters invent facts to fill it in — research first or pick the reversible fallback.
+   - Per item: the topic · 2–4 real options · evidence (exact URL + date checked + Tier) · the default of the owner concerned.
    - Collect the list with a loose search pattern (a label with or without brackets is found), then count the labels against the number of rows in the sheet. They must match before voting.
    - For an item that conflicts with the law or with text the document itself cites, attach that text to the sheet.
-2. **Send 3 fresh agents together in one message**, each from a different angle: **cost** · **risk and safety** · **fast to deliver and easy to reverse**.
+2. **Send 3 fresh agents together in one message**, each from a different angle: **cost & maintainability** · **risk, security & Devil's Advocate** (must try to break the leading option and expose hidden assumptions or hallucinated claims) · **fast to deliver and easy to reverse**.
    - They do not see each other's answers · per item, 1 path + a 1-line reason.
    - All 3 use the same agent type + `sonnet` + effort `low` (voting needs no deep thought), except at the risky level in the table below.
    - **The number of voters is fixed at 3 at every work level.** Work level or effort changes the number of searchers and the rounds swept in step 1, not the number of voters, so a "2/3 vote" on small and big work can be compared.

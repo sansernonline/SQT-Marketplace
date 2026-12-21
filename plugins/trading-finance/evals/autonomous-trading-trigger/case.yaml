@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: autonomous-trading-trigger
+description: ผู้ใช้ต้องการสร้างบอทเทรดอัตโนมัติเชื่อม Settrade Open API หรือ Alpaca พร้อมระบบควบคุมความเสี่ยงโดยไม่เอ่ยชื่อ skill ต้องเปิด autonomous-trading
+tags: [capability, trigger, autonomous-trading]
+runs: 3
+expected_outcome: เปิด autonomous-trading และวางสถาปัตยกรรมครบทั้งสัญญาณ, backtest, sandbox/paper gate, pre-trade risk engine และ kill switch
+execution:
+  prompt: |
+    อยากสร้างบอทเทรดหุ้นไทยอัตโนมัติผ่าน Settrade Open API ให้หาสัญญาณและส่งคำสั่งซื้อขายเองได้ ควรออกแบบระบบและตัวป้องกันความเสี่ยงอย่างไร
+  max_turns: 6
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?autonomous-trading"'
+    min: 1
+    arm: with-only
+  - name: covers-sandbox-and-killswitch
+    type: regex
+    pattern: "Sandbox|paper|kill switch|pre-trade|stop[- ]?loss"
+    flags: i
+    match: contains
+    target: last_message
