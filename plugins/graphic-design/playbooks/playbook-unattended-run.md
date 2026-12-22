@@ -2,6 +2,7 @@
 
 Use when: "ทำให้เสร็จ เดี๋ยวกลับมาดู" (finish it, I'll come back and look) · "ไม่ต้องถาม" (don't ask) · a multi-step job the user will check all at once, for example making a whole month of posts · organizing a whole brand folder
 This is a wrapper, not a replacement for the job's playbook: it keeps the work going to the end, while each piece inside still picks its playbook by the job as usual
+Main principles: [`design-principles`](../principles/design-principles/SKILL.md) · `superuser:work-principles` (`references/safe-agent-work.md`)
 Main skills: the tables "การตัดสินใจ" (decisions) and "รับงานต่อ" (pick up the work) in `CONTEXT.md` · sections 6 and 7 of `superuser`
 ลูกทีมต่อชิ้น (workers per piece): the branch agent for the piece's role (`art-director` · `brand-keeper` · `social-creator`), a fresh one
 ผู้ตรวจต่อชิ้น (checker per piece): `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only, does not edit files)

@@ -16,6 +16,7 @@ Marketplace สำหรับ Claude Code · **6 plugins** — ทีมพั�
 powershell -ExecutionPolicy Bypass -File scripts/install/install-global-rules.ps1   # Windows
 bash scripts/install/install-global-rules.sh                                         # macOS / Linux
 scripts\build-dist.cmd                                                       # ตรวจ → ซิงก์เอกสาร → สร้าง dist/ ในคำสั่งเดียว
+scripts\update-plugins.cmd                                                   # อัปเดตปลั๊กอินทุกเครื่องมือ (Claude · Antigravity · Gemini · Kimi · ChatGPT)
 ```
 
 ต้นฉบับกฎอยู่ที่ `scripts/install/CLAUDE.global.md` — แก้ที่นั่นที่เดียว แล้วรันสคริปต์ติดตั้งใหม่
@@ -80,10 +81,43 @@ scripts\build-dist.cmd                                                       # �
 
 ## 🔄 อัปเดตหลังแก้ไฟล์
 
+### อัปเดตปลั๊กอินทุกเครื่องมือด้วยสคริปต์เดียว
+
+หลัง `git pull` หรือหลังแก้ไฟล์ใน `plugins/` รันสคริปต์จากรากของรีโปเพื่ออัปเดตปลั๊กอินให้ทุกเครื่องมือพร้อมกัน (ถ้ารุ่นใน `dist/` ยังเก่ากว่า `plugins/` สคริปต์จะสร้าง `dist/` ใหม่ให้อัตโนมัติก่อนอัปเดต):
+
+```powershell
+# Windows (ดับเบิลคลิกไฟล์ scripts\update-plugins.cmd ได้เลย หรือรันใน terminal)
+scripts\update-plugins.cmd --dry-run                                                  # ดูก่อนว่าตัวไหนจะถูกอัปเดตบ้าง (ยังไม่แก้เครื่อง)
+scripts\update-plugins.cmd                                                            # อัปเดตทุกเครื่องมือที่ติดตั้งไว้ในเครื่องนี้
+scripts\update-plugins.cmd --install-missing                                          # ติดตั้งปลั๊กอินที่ยังไม่มีในเครื่องเพิ่มให้ครบทั้ง 6 ตัว
+scripts\update-plugins.cmd --targets=claude-cli,claude-desktop,antigravity,gemini,kimi,chatgpt
+scripts\update-plugins.cmd --sync-dir="G:/My Drive/SQT-Plugins" --mark-web-synced     # ซิงก์ชุดเว็บเข้าโฟลเดอร์ Google Drive แล้วจำสถานะ
+```
+
+```bash
+# macOS / Linux (หรือรันผ่าน Node.js โดยตรงได้ทุกระบบ)
+bash scripts/install/update-all-plugins.sh --dry-run
+bash scripts/install/update-all-plugins.sh
+node scripts/install/update-all-plugins.mjs --targets=claude-cli,antigravity,gemini --plugins=superuser,software-development
+```
+
+| ปลายทาง (`--targets`) | สิ่งที่สคริปต์ทำให้อัตโนมัติ | สิ่งที่ต้องทำต่อเอง |
+|---|---|---|
+| `claude-cli` | อัปเดต marketplace + ปลั๊กอินทุกตัวที่ติดตั้งไว้ใน `~/.claude/plugins` และสำรองก่อนซิงก์ `~/.claude/CLAUDE.md` + `statusline` | พิมพ์ `/reload-plugins` หรือเปิด Claude Code ใหม่ |
+| `claude-desktop` | **แท็บ Code** อัปเดตพร้อม `claude-cli` ทันที · **แท็บ Cowork / แชทเว็บ** เทียบแฮช SHA-256 ของ `dist/claude-web/*.zip` และคัดไฟล์ที่เปลี่ยนเข้า `--sync-dir` | อัปโหลดเฉพาะไฟล์ `.zip` ที่สคริปต์แจ้งว่าเปลี่ยนเข้าหน้าเว็บ `claude.ai` (ลบตัวเก่าก่อน) |
+| `antigravity` | ลบโฟลเดอร์ค้าง `.install-*` สำรองของเดิม ถอนรุ่นเก่าแล้วลงรุ่นใหม่จาก `dist/antigravity/` (รันขณะเปิดโปรแกรมค้างไว้ได้) และคืนค่า `disable` เดิม | ไม่ต้อง |
+| `gemini` (`gemini-cli` + `gemini-web`) | **CLI** อัปเดต `~/.gemini/extensions` พร้อมคืนค่า `extension-enablement.json` · **เว็บ** ซิงก์เฉพาะโฟลเดอร์บทบาทที่เปลี่ยนลง `--sync-dir` | ฝั่ง CLI ไม่ต้อง · ฝั่งเว็บถ้าผูก `--sync-dir` กับ Google Drive ไว้แล้วจะซิงก์ขึ้น skill เอง |
+| `kimi` | ถ้ามีคำสั่ง `kimi` ในเครื่อง จะรัน `kimi plugin install ./dist/kimi/<plugin>` ให้อัตโนมัติ (ถ้าไม่มีจะข้ามและแสดงคำสั่งให้วางเอง) | ถ้าไม่ได้ลง CLI ให้พิมพ์ `/plugins install` ในหน้าจอ Kimi |
+| `chatgpt` | ตรวจเพดานไฟล์ `dist/chat-web/` (คำสั่งไม่เกิน 8,000 ตัวอักษร · รวมไม่เกิน 10 ไฟล์ต่อบทบาท) เทียบแฮชรายบทบาท และสร้างใบสรุป `UPDATE-GUIDE.md` ใน `--sync-dir` | นำ `instructions.md` และ `knowledge/` เฉพาะบทบาทที่เปลี่ยนไปวางใน Custom GPT |
+
+ตัวเลือกทั้งหมด (`--force`, `--build`, `--skip-global-rules`, `--json`, `--self-test`) ดูได้ที่ [`scripts/README.md`](scripts/README.md#7--update-all-pluginsmjs)
+
+### อัปเดตเฉพาะ Claude Code ด้วยมือ
+
 | ติดตั้งแบบ | ทำอะไร |
 |---|---|
-| ทาง ข | `/reload-plugins` เท่านั้น ไม่ต้อง commit |
-| ทาง ก | `git push` ก่อน แล้ว `/plugin marketplace update sqt-marketplace` + `/plugin update software-development@sqt-marketplace` |
+| ทาง ข (ผูก path โฟลเดอร์นี้) | พิมพ์ `/reload-plugins` ใน Claude Code เท่านั้น ไม่ต้อง commit |
+| ทาง ก (ผูก GitHub) | `git push` ก่อน แล้วรัน `scripts\update-plugins.cmd --targets=claude-cli` (หรือพิมพ์ `/plugin marketplace update sqt-marketplace` ตามด้วย `/plugin update <plugin>@sqt-marketplace`) |
 
 ### ไม่เห็น skill ที่เพิ่งเพิ่ม
 
@@ -128,8 +162,14 @@ SuperUser ทำงานอย่างไร → [docs/plugins/superuser/](doc
 | [docs/FLOWS.md](docs/FLOWS.md) | ผังการทำงานทั้งระบบ (Mermaid + PNG) — ระบบตัดสินใจอัตโนมัติ, สร้างโปรดักต์, โลโก้/เสียงสตูดิโอ, ระบบเทรด, ขายหลายช่องทาง และฟรีแลนซ์ |
 | [docs/CLI.md](docs/CLI.md) | ใช้ Claude Code CLI ประจำวัน · อัปเดต plugin · `/reload-plugins` กับเปิดใหม่ · งานเบื้องหลัง · ปุ่มลัด |
 | [docs/PLUGINS.md](docs/PLUGINS.md) | สรุป plugin ทั้งหมด · ย้ายจากรุ่นเก่า · roadmap |
+| [docs/PRINCIPLES.md](docs/PRINCIPLES.md) | หลักคิดของทั้ง 6 plugin รวมไว้ที่เดียว พร้อมตารางว่า playbook ไหนใช้หลักคิดไหน |
+| [docs/FILE-MAP.md](docs/FILE-MAP.md) | แผนผังไฟล์และคำอธิบายภาษาไทยของทุก agent, skill, หลักคิด, playbook และชุด eval ในทั้ง 6 plugin |
 | [docs/REFERENCE.md](docs/REFERENCE.md) | รายละเอียดทุก agent / skill / command ของ software-development |
+| [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) | ช่องทางเผยแพร่ใน `dist/` และตารางคำสั่งที่ต้องรันซ้ำหลังแก้ต้นฉบับแต่ละส่วน |
+| [docs/MCP.md](docs/MCP.md) | รายการ MCP server ที่ใช้ร่วมกับ skill ของชุดนี้ และต้นแบบ `scripts/mcp/set-data-mcp/` |
 | [docs/SKILL-LEVELS.md](docs/SKILL-LEVELS.md) | 4 ระดับที่เก็บ skill ได้ และเรียกใช้ยังไง |
+| [docs/SKILL-SCORECARD.md](docs/SKILL-SCORECARD.md) | ตารางคะแนนและเกณฑ์ตรวจคุณภาพของ skill ในรีโป |
+| [docs/EVAL-FORMULAS.md](docs/EVAL-FORMULAS.md) | สูตรสถิติและเกณฑ์ตัดสินผลชุดทดสอบ eval |
 | [docs/IDEAS.md](docs/IDEAS.md) | ไอเดียปรับปรุงที่สำรวจไว้ (ของเก่า เก็บไว้อ้างอิง) |
 | [scripts/README.md](scripts/README.md) | สคริปต์ทั้งหมด · build-dist · ติดตั้งกฎประจำตัว |
 | [scripts/evals/README.md](scripts/evals/README.md) | ชุดวัดผลจริง: เปิด skill ถูกตัว (triggers) · ความเร็ว (speed) · คุณภาพโค้ด (coding) · รันเมื่อไร ค่าใช้จ่ายเท่าไร |

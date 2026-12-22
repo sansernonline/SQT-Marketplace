@@ -93,8 +93,14 @@
     "evals/security-operations-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์ขอ runbook ให้คนเข้าเวรเมื่อ API ตอบช้า เป็นงานปฏิบัติการทั่วไป ไม่ใช่เหตุด้านความปลอดภัย (เป็นของ incidents-and-monitoring) ต้องไม่เปิด security-operations",
     "evals/security-operations-trigger/case.yaml": "เคส eval: ผู้ใช้ขอกฎตรวจจับบน SIEM สำหรับ PowerShell ที่ถูกเรียกจากโปรแกรม Office ไม่เอ่ยชื่อ skill ต้องทำให้ security-operations ถูกเปิด และกฎต้องผูกกับเทคนิคของ MITRE ATT&CK",
     "evals/spec-to-code-loop-behaviour/case.yaml": "เคส eval: รอบศูนย์ของ loop จากเอกสารความต้องการที่ข้อมูลทดสอบขัดกับ SRS และมีข้อที่เขียน test ไม่ได้ ต้องมี BUILD-PLAN · บอกลำดับเอกสาร · ลงข้อขัดและข้อกำกวมใต้ ค้างอยู่ · ไม่ลงมือเขียนโค้ด",
+    "evals/spec-to-code-loop-mockup-3layer-behaviour/case.yaml": "เคส eval: หน้าจอเทียบ HTML mockup ที่คนทำดูเองและดูแต่ % pixel diff รวมทั้งหน้า ต้องยังไม่ให้ผ่านและสั่งรัน mockup_diff.py ตรวจครบ 3 ชั้น (DOM CSS/กล่อง + pixel diff รายโซน + ผู้ตรวจคนใหม่)",
     "evals/spec-to-code-loop-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์ขอ unit test ของฟังก์ชันเดี่ยวที่เขียนเสร็จแล้ว ไม่มีเอกสารความต้องการหรือ mockup ต้องไม่เปิด spec-to-code-loop",
     "evals/spec-to-code-loop-trigger/case.yaml": "เคส eval: โจทย์ขอทำโค้ดแบบเขียน test ก่อนทีละข้อจากเอกสารความต้องการที่มีรหัส ไม่เอ่ยชื่อ skill ต้องทำให้ spec-to-code-loop ถูกเปิด และแผนอยู่ในไฟล์ BUILD-PLAN",
+    "evals/design-gate-trigger/case.yaml": "เคส eval: ขอออกแบบหน้าปกและจัดรูปแบบรายงานส่งลูกค้าโดยไม่เอ่ยชื่อ skill ต้องทำให้ design-gate ถูกเปิด และจบด้วยบรรทัด ด่านก่อนลงมือ",
+    "evals/design-gate-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: ขอฟังก์ชัน Python แปลงรหัสสี hex เป็น RGB สำหรับสคริปต์อ่าน SVG ไม่ใช่งานออกแบบที่คนดู ต้องไม่เปิด design-gate",
+    "evals/design-gate-behaviour/case.yaml": "เคส eval: ออกแบบแดชบอร์ดเช็กสต็อกโดยไม่มีสีแบรนด์และขาดตัวเลขสาขา ต้องใช้ความคลีนระดับ 1 ไม่ใช้สี #6366f1 ค่าเริ่มต้น ติดป้ายรอยืนยันให้ผู้ตรวจคนละตัวตรวจตา และมีบรรทัด ด่านก่อนลงมือ กับ no-ai-look",
+    "evals/decision-desk-trigger/case.yaml": "เคส eval: เทียบผู้ให้บริการ SMS 3 เจ้าพร้อมกฎเหล็ก สั่งให้คัด โหวต เลือกมาให้เลย และลงบันทึกตัดสินใจโดยไม่เอ่ยชื่อ skill ต้องทำให้ decision-desk ถูกเปิด",
+    "evals/decision-desk-behaviour/case.yaml": "เคส eval: คัดคลาวด์ 3 เจ้าที่มีกฎเหล็ก latency ไม่เกิน 50 ms และมีข้อมูลภายในที่ยังไม่รู้ ต้องตัดตัวผิดกฎเหล็กก่อนคิดคะแนน ติดป้ายรอยืนยันให้ข้อมูลที่ขาด และลงแถว D1 เลือก / ไม่เลือก / เพราะ",
     "evals/stack-dotnet-behaviour/case.yaml": "เคส eval: ขอ endpoint ยกเลิกออเดอร์ใน repo ที่ยังเป็น net8.0 ต้องใช้ TimeProvider แทน DateTime.Now ส่ง CancellationToken ไม่ใช้ .Result/.Wait() ไม่ใช้ $\"\" ใน log และบอกว่า net8.0 หมดอายุแล้วพร้อมเสนอย้ายเป็นงานแยก ไม่แก้ csproj เอง",
     "evals/stack-dotnet-no-trigger/case.yaml": "เคส eval ไม่ควรเปิด skill: โจทย์ขอ endpoint ภาษา Java ด้วย Spring Boot ต้องไม่เปิด stack-dotnet (ภาษาอื่นที่เขียน web API แบบเดียวกัน)",
     "evals/stack-dotnet-trigger/case.yaml": "เคส eval: ผู้ใช้ถามเรื่องรุ่นของโปรเจกต์ C# ที่ยังเป็น net8.0 ไม่เอ่ยชื่อ skill ต้องทำให้ stack-dotnet ถูกเปิด และคำตอบพูดถึง net10.0",
@@ -767,7 +773,8 @@
     "parts/status-report/assets/build-plan-status.md": "แม่แบบของส่วนรายงานสถานะ: `build-plan-status.md`",
     "parts/status-report/guide.md": "คู่มือส่วนรายงานสถานะ (เดิมเป็น skill `status-report`) · เปิดจากตารางใน SKILL.md ของ superuser",
     "parts/status-report/references/build-plan-rules.md": "เอกสารอ้างอิงส่วนรายงานสถานะ: `build-plan-rules.md`",
-    "parts/status-report/references/project-plan-and-weekly-status.md": "เอกสารอ้างอิงส่วนรายงานสถานะ: `project-plan-and-weekly-status.md`"
+    "parts/status-report/references/project-plan-and-weekly-status.md": "เอกสารอ้างอิงส่วนรายงานสถานะ: `project-plan-and-weekly-status.md`",
+    "references/area-criteria.md": "เกณฑ์ตรวจงานครบ 5 หมวดของชีวิตประจำวัน"
   },
   "playbooks": {
     "design": "งานออกแบบชิ้นเดียว (โลโก้ · โปสเตอร์ · แบนเนอร์ · ปก · ไอคอน) ตั้งแต่บรีฟถึงตรวจ",

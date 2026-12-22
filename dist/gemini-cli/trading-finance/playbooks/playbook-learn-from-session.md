@@ -2,6 +2,7 @@
 
 Use when: the user says "รวมบทเรียน" (merge the lessons) or "reflect", and only then. If the user corrects the team on the same issue for the second time, or `.claude/superuser/learn/` has more than 5 notes waiting, tell the user in the report that they should say "รวมบทเรียน", but do not start it yourself.
 Principle: making the same mistake several times means fixing the team's tools (skill · playbook · checks), not just telling an agent to be careful.
+Main principles: `superuser:work-principles` (`references/skill-authoring.md` · `references/delegate-and-verify.md`)
 This file is identical in every plugin. The original lives in plugin `superuser`.
 
 ## ขั้นตอน — Steps (copy into the todo exactly)

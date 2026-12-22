@@ -2,6 +2,7 @@
 
 Use when: "finish it, I will check back later" · "don't ask" · multi-step work the user will review all at once — for example reviewing a whole year of past trades · building a year-end tax plan with every option.
 This is a wrapper, not a replacement for the job's playbook. It controls carrying on to the end, while each piece inside still picks a playbook by its kind of work.
+Main principles: [`money-principles`](../principles/money-principles/SKILL.md) · `superuser:work-principles` (`references/safe-agent-work.md`)
 Main skill: the "การตัดสินใจ" (decisions) and "รับงานต่อ" (pick up the work) tables in `CONTEXT.md` · sections 6 and 7 of `superuser`
 `ลูกทีมต่อชิ้น` (workers per piece): the branch agent for the piece's role (`market-analyst` · `risk-manager` · `trade-journal-coach` · `money-planner`), a fresh one
 `ผู้ตรวจต่อชิ้น` (checker per piece): a fresh `reviewer`

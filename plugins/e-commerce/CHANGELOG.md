@@ -1,5 +1,10 @@
 # CHANGELOG — e-commerce
 
+## 2.9.1 — 2026-12-22
+
+- ตรวจซ้ำข้อมูลกองทุนสงเคราะห์ลูกจ้างใน `thai-employment/references/welfare-fund-employer.md` เทียบข่าว (ค้นซ้ำ 2026-12-23 ยังไม่ได้เปิดตัวบทราชกิจจาฯ) ก่อนเริ่มจัดเก็บ 1 ม.ค. 2570 พร้อมคงป้าย `(รอยืนยัน)` ในข้อที่ยังต้องเปิดตัวบทราชกิจจาฯ ต้นฉบับ
+- เชื่อม `Main principles` ใน `playbook-unattended-run.md` และซิงก์ของกลางจาก `superuser` 4.28.0 พร้อมเติมป้ายแผนภาพภาษาไทยครบทั้ง 4 playbook (`account-hold` · `data-breach` · `hire-and-payroll` · `shop-score-recovery`)
+
 ## 2.9.0 — 2026-12-21
 
 - เพิ่ม skill ใหม่ `autonomous-commerce` (เชื่อม Shopee/Lazada/TikTok Shop/LINE Open Platform API, คุมเพดานกำไรขั้นต่ำ `floor_net_margin_pct`, ซิงก์สต็อกศูนย์กลาง และด่านรออนุมัติ · ตรวจแหล่งทางการ 2026-12-21)

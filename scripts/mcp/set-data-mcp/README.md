@@ -8,7 +8,7 @@ server แรกตาม roadmap ใน `docs/MCP.md` · โครงคัด�
 | ต้องมี | Python 3.10 ขึ้นไป · `pip install "mcp>=2"` (SDK v2 · `pydantic` มากับ SDK) |
 | transport | stdio — client เป็นคนเปิด process · ไม่มี server ค้าง ไม่มี port · ข้อมูลอยู่ในเครื่อง |
 | ค่าตั้ง | `SET_DATA_DB` = path ฐานข้อมูล (ไม่ตั้ง = `set-data.db` ข้างไฟล์) |
-| สถานะ | รันจริงกับ client ผ่าน stdio แล้ว 2026-10-23 (Python 3.12 · `mcp` 2.3.0 · Windows) — handshake → `tools/list` → `tools/call` ครบ · stdout สะอาด · wire log: `wire-setdata-2026-10-23.jsonl` · eval ฝั่งโมเดล 3 ข้อผ่าน 2026-10-23 **ผ่าน Codex CLI 0.163.0** — ยังไม่ได้รันบน Claude Code และ**ยังไม่ได้ต่อ Settrade จริง** |
+| สถานะ | รันจริงกับ client ผ่าน stdio แล้ว 2026-10-23 (Python 3.12 · `mcp` 2.3.0 · Windows) — handshake → `tools/list` → `tools/call` ครบ · stdout สะอาด · eval ฝั่งโมเดล 3 ข้อผ่าน 2026-10-23 **ผ่าน Codex CLI 0.163.0** — ยังไม่ได้รันบน Claude Code และ**ยังไม่ได้ต่อ Settrade จริง** |
 
 ## tool
 
@@ -25,10 +25,10 @@ server แรกตาม roadmap ใน `docs/MCP.md` · โครงคัด�
 ## ใช้กับ Claude Code / Codex
 
 ```bash
-claude mcp add --transport stdio setdata -- python C:/path/to/tools/set-data-mcp/server.py
+claude mcp add --transport stdio setdata -- python C:/path/to/SQT-Marketplace/scripts/mcp/set-data-mcp/server.py
 
 # Codex CLI
-codex mcp add setdata -- python C:/path/to/tools/set-data-mcp/server.py
+codex mcp add setdata -- python C:/path/to/SQT-Marketplace/scripts/mcp/set-data-mcp/server.py
 ```
 
 **บน Windows + Python + Codex CLI ให้เพิ่ม `startup_timeout_sec = 30`** ใต้ `[mcp_servers.setdata]` ใน `~/.codex/config.toml` — import ของ SDK ใช้ ~2.4 วินาที ค่าเริ่มต้นของ Codex รอไม่ทันเป็นระยะ อาการคือโมเดลบอก "ไม่พบ tool" ทั้งที่ `mcp list` ขึ้น enabled (เจอจริง 2026-10-23)

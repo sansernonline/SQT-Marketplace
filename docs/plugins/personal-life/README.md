@@ -35,10 +35,10 @@ agent 9 · skill 29 (ของ plugin 16 · ของกลางจาก super
 | playbook | ทำอะไร | ขั้น |
 |---|---|---|
 | [`bills`](#pb-bills) | ไล่ดูบิลค่าน้ำค่าไฟ | 5 |
-| [`buy-home-or-car`](#pb-buy-home-or-car) | from budget limit to the transfer in your name | 6 |
+| [`buy-home-or-car`](#pb-buy-home-or-car) | ซื้อบ้าน คอนโด หรือรถ | 6 |
 | [`care-setup`](#pb-care-setup) | ตั้งระบบดูแลผู้สูงอายุ | 4 |
 | [`checkup-cycle`](#pb-checkup-cycle) | วางแผนตรวจสุขภาพปีนี้ | 5 |
-| [`death-in-family`](#pb-death-in-family) | the first weeks after a family member dies | 6 |
+| [`death-in-family`](#pb-death-in-family) | จัดการเรื่องสำคัญเมื่อคนในบ้านเสียชีวิต | 6 |
 | [`decide-and-goals`](#pb-decide-and-goals) | ตัดสินใจและตั้งเป้า | 4 |
 | [`digital-safety`](#pb-digital-safety) | ความปลอดภัยออนไลน์ | 5 |
 | [`doctor-visit`](#pb-doctor-visit) | เตรียมตัวไปหาหมอ | 5 |
@@ -52,7 +52,7 @@ agent 9 · skill 29 (ของ plugin 16 · ของกลางจาก super
 | [`learning`](#pb-learning) | เรียนรู้ เตรียมสอบ อ่าน paper และตามข่าวเทคโนโลยี | 6 |
 | [`maintenance`](#pb-maintenance) | วางแผนซ่อมบำรุงบ้าน | 5 |
 | [`medication-routine`](#pb-medication-routine) | จัดตารางกินยา | 6 |
-| [`moving-house`](#pb-moving-house) | move house and change the address everywhere | 6 |
+| [`moving-house`](#pb-moving-house) | ย้ายบ้านและแจ้งเปลี่ยนที่อยู่ | 6 |
 | [`offer-negotiation`](#pb-offer-negotiation) | ต่อรองข้อเสนองาน | 6 |
 | [`profile-refresh`](#pb-profile-refresh) | ปรับ CV และโปรไฟล์ | 5 |
 | [`promotion-case`](#pb-promotion-case) | เตรียมขอขึ้นตำแหน่ง | 5 |
@@ -60,8 +60,8 @@ agent 9 · skill 29 (ของ plugin 16 · ของกลางจาก super
 | [`subscriptions`](#pb-subscriptions) | ตรวจค่าสมาชิกรายเดือน | 5 |
 | [`teach-a-course`](#pb-teach-a-course) | ออกแบบและสอนคอร์ส | 7 |
 | `team-project` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 9 |
-| [`thesis`](#pb-thesis) | a thesis or research paper from topic to defence | 6 |
-| [`travel-prep`](#pb-travel-prep) | a trip abroad from passport check to day-before pass | 6 |
+| [`thesis`](#pb-thesis) | ทำวิทยานิพนธ์และงานวิจัย | 6 |
+| [`travel-prep`](#pb-travel-prep) | เตรียมตัวเดินทางต่างประเทศ | 6 |
 | [`unattended-run`](#pb-unattended-run) | ให้ทำงานยาวเอง | 7 |
 | [`vehicle`](#pb-vehicle) | ต่อภาษีและประกันรถ | 4 |
 | [`weekly-reset`](#pb-weekly-reset) | รีเซ็ตประจำสัปดาห์ | 5 |
@@ -74,9 +74,9 @@ agent 9 · skill 29 (ของ plugin 16 · ของกลางจาก super
 
 <a id="pb-buy-home-or-car"></a>
 
-### from budget limit to the transfer in your name · `buy-home-or-car`
+### ซื้อบ้าน คอนโด หรือรถ · `buy-home-or-car`
 
-![from budget limit to the transfer in your name](playbooks/buy-home-or-car.png)
+![ซื้อบ้าน คอนโด หรือรถ](playbooks/buy-home-or-car.png)
 
 <a id="pb-care-setup"></a>
 
@@ -92,9 +92,9 @@ agent 9 · skill 29 (ของ plugin 16 · ของกลางจาก super
 
 <a id="pb-death-in-family"></a>
 
-### the first weeks after a family member dies · `death-in-family`
+### จัดการเรื่องสำคัญเมื่อคนในบ้านเสียชีวิต · `death-in-family`
 
-![the first weeks after a family member dies](playbooks/death-in-family.png)
+![จัดการเรื่องสำคัญเมื่อคนในบ้านเสียชีวิต](playbooks/death-in-family.png)
 
 <a id="pb-decide-and-goals"></a>
 
@@ -170,9 +170,9 @@ agent 9 · skill 29 (ของ plugin 16 · ของกลางจาก super
 
 <a id="pb-moving-house"></a>
 
-### move house and change the address everywhere · `moving-house`
+### ย้ายบ้านและแจ้งเปลี่ยนที่อยู่ · `moving-house`
 
-![move house and change the address everywhere](playbooks/moving-house.png)
+![ย้ายบ้านและแจ้งเปลี่ยนที่อยู่](playbooks/moving-house.png)
 
 <a id="pb-offer-negotiation"></a>
 
@@ -212,15 +212,15 @@ agent 9 · skill 29 (ของ plugin 16 · ของกลางจาก super
 
 <a id="pb-thesis"></a>
 
-### a thesis or research paper from topic to defence · `thesis`
+### ทำวิทยานิพนธ์และงานวิจัย · `thesis`
 
-![a thesis or research paper from topic to defence](playbooks/thesis.png)
+![ทำวิทยานิพนธ์และงานวิจัย](playbooks/thesis.png)
 
 <a id="pb-travel-prep"></a>
 
-### a trip abroad from passport check to day-before pass · `travel-prep`
+### เตรียมตัวเดินทางต่างประเทศ · `travel-prep`
 
-![a trip abroad from passport check to day-before pass](playbooks/travel-prep.png)
+![เตรียมตัวเดินทางต่างประเทศ](playbooks/travel-prep.png)
 
 <a id="pb-unattended-run"></a>
 

@@ -402,7 +402,7 @@ Unlike the plain playbook, which spot-checks 3 numbers, deep mode checks **every
 The lead writes it alone, at `research/<task-name>/report.md`. Use only rows that passed the check.
 
 1. **Conclusion first.** Answer the topic directly in no more than one paragraph, then follow with details by sub-question.
-2. **Every paragraph has a reference number.** `[q2#3]` = file q2, row 3. At the end of the report is a source list `[name](link) · date viewed`, in number order.
+2. **Every paragraph has a reference number.** `[q2#3]` = file q2, row 3. At the end of the report is a source list ``[name](link) · date viewed``, in number order.
 3. **Conflicts between sources** get their own heading. Say which source says what, and which value you use and why.
 4. **Still unknown** gets its own heading, with where it could be found.
 5. Evidence labels follow [`evidence`](evidence.md) · write per `human-writing` · spell out abbreviations on first use.

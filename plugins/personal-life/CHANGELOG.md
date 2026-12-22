@@ -1,5 +1,10 @@
 # Changelog — personal-life
 
+## 0.39.1 — 2026-12-22
+
+- แยกตารางเกณฑ์ตรวจงาน 5 หมวดจาก `skills/superuser/SKILL.md` ไปไว้ที่ `skills/superuser/references/area-criteria.md` ลดขนาดไฟล์หลักจาก 20.1 KB เหลือ ~15 KB
+- เชื่อม `Main principles` ใน `playbook-unattended-run.md` และซิงก์ของกลางจาก `superuser` 4.28.0 พร้อมเติมป้ายแผนภาพภาษาไทยครบทั้ง 5 playbook (`buy-home-or-car` · `death-in-family` · `moving-house` · `thesis` · `travel-prep`)
+
 ## 0.39.0 — 2026-12-21
 
 - เพิ่ม skill ใหม่ `freelance-and-negotiation` (ภาษีฟรีแลนซ์ไทย ม.40(2)/(6)/(8) · ภ.ง.ด.94/90 · ประกันสังคม ม.40 จาก `rd.go.th`/`sso.go.th` และกรอบต่อรอง BATNA/ZOPA จาก Harvard PON · ตรวจ 2026-12-21)

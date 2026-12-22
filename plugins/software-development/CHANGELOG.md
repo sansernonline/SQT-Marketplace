@@ -1,5 +1,14 @@
 # Changelog — software-development
 
+## 4.22.0 — 2026-12-22
+
+- อัปเกรด `spec-to-code-loop/scripts/mockup_diff.py` เป็นระบบตรวจหน้าจอเทียบ Mockup แบบ 3 ชั้น พร้อม `--self-test`:
+  - **ชั้นที่ 1 (DOM Computed-Style & Bounding-Box Diff):** ดึงค่า CSS จริง (`font-size`, `font-weight`, `color`, `background-color`, `border-radius`, `padding`) พิกัดกล่อง องค์ประกอบที่ตกหล่น และข้อความที่ล้นปุ่ม/ถูกตัด (`scrollWidth > clientWidth`) มาเทียบกับไฟล์ HTML Mockup (หรือเทียบกับสเกล `ui-craft` เมื่อต้นแบบเป็นไฟล์รูป `.png`) แล้วเขียนตารางผลต่างลง `<out>.report.md`
+  - **ชั้นที่ 2 (Deterministic Zone & Full Pixel Diff):** รอ `document.fonts.ready` และปิด CSS animation/transition อัตโนมัติก่อนถ่ายภาพ พร้อมแยกคำนวณ `%` ความต่างรายโซน (`header`, `nav`, `aside`, `main`, `footer`) คู่กับภาพรวม 3 ช่อง เพื่อไม่ให้จุดเพี้ยนขนาดเล็กซ่อนตัวใต้พื้นที่ว่าง
+  - **ชั้นที่ 3 (Fresh Visual Reviewer Gate):** เชื่อมด่านตรวจหน้าจอ 3 ชั้นโดยผู้ตรวจคนใหม่ (`qa-tester` / `graphic-designer` / `reviewer`) เข้ากับ `spec-to-code-loop`, `autonomous-product-build`, `playbook-visual-parity`, `playbook-new-project`, `playbook-autonomous-product`, `playbook-feature` รวมถึงคู่มือของ `developer` และ `qa-tester`
+- เพิ่มเคส eval `spec-to-code-loop-mockup-3layer-behaviour` ตรวจการบังคับใช้ด่านเทียบ Mockup 3 ชั้นแทนการอนุมัติเองจากภาพรวม
+- เพิ่ม `team-project` ใน `playbooks/index.md`, เพิ่มด่าน `reviewer` ตรวจซ้ำแบบอ่านอย่างเดียวก่อนเสนอคำสั่งลบใน `playbook-housekeeping.md`, เชื่อม `Main principles` ใน `playbook-unattended-run.md` และเติมป้ายแผนภาพภาษาไทยให้ `client-job`, `windows-release`, `wordpress-release` และ `housekeeping`
+
 ## 4.21.0 — 2026-12-21
 
 - เพิ่ม skill ใหม่ `autonomous-product-build` (สร้างซอฟต์แวร์โปรดักต์ตั้งแต่สเปกถึงโค้ด เทสต์ Docker ฟรี และ fresh reviewer โดยไม่หยุดถามคน ตัดสินใจผ่าน research + vote)

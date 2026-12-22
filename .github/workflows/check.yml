@@ -34,6 +34,7 @@ jobs:
           node scripts/check/validate-manifests.mjs --self-test
           node scripts/check/content-checks.mjs --self-test
           node scripts/sync/sync-includes.mjs --self-test
+          node scripts/sync/sync-principles.mjs --self-test
           node scripts/sync/update-skills.mjs --self-test
       - name: manifest ของทุกเครื่องมือถูกต้อง (ต้นฉบับ + dist)
         shell: bash
@@ -53,6 +54,7 @@ jobs:
           node scripts/sync/sync-file-map.mjs --check || { echo "::error title=FILE-MAP ไม่ตรง::แก้: รัน node scripts/sync/sync-file-map.mjs แล้ว commit"; exit 1; }
           node scripts/sync/sync-prompt-rules.mjs --check || { echo "::error title=กฎร่วมของ prompt ไม่ตรง::แก้: รัน node scripts/sync/sync-prompt-rules.mjs แล้ว commit"; exit 1; }
           node scripts/sync/sync-includes.mjs --check || { echo "::error title=marker include ไม่ตรง::แก้: รัน node scripts/sync/sync-includes.mjs แล้ว commit"; exit 1; }
+          node scripts/sync/sync-principles.mjs --check || { echo "::error title=PRINCIPLES ไม่ตรง::แก้: รัน node scripts/sync/sync-principles.mjs แล้ว commit"; exit 1; }
       - name: hook self-test
         run: node plugins/superuser/hooks/superuser-hook.mjs --self-test
       - name: scorecard planner decide และสคริปต์การเงิน self-test
@@ -68,6 +70,8 @@ jobs:
           node plugins/superuser/skills/workspace-rules/parts/temp-file-discipline/scripts/root-check.test.mjs
           node --test plugins/superuser/hooks/statusline.test.mjs
           node --test scripts/install/install-statusline.test.mjs
+          node scripts/install/update-all-plugins.mjs --self-test
+          node --test scripts/install/update-all-plugins.test.mjs
           node plugins/superuser/skills/human-writing/parts/translate-th-en/scripts/i18n-pair-check.test.mjs
           node scripts/evals/speed/stats.mjs --self-test
           node scripts/evals/speed/breakdown.mjs --self-test

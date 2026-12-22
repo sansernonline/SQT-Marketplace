@@ -1,0 +1,365 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import {
+  CANONICAL_TARGETS,
+  formatReportText,
+  parseCliArgs,
+  resolveTargetIds,
+  runWindowsBatch,
+  syncDirectoryExact,
+  updateAllPlugins,
+} from "./update-all-plugins.mjs";
+
+function withSandbox(fn) {
+  const dir = mkdtempSync(join(tmpdir(), "sqt-upd-test-"));
+  try {
+    return fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function putFile(base, rel, text) {
+  const full = join(base, rel);
+  mkdirSync(dirname(full), { recursive: true });
+  writeFileSync(full, text, "utf8");
+}
+
+function seedMiniRepo(root, version = "4.27.0") {
+  const repo = join(root, "repo");
+  putFile(
+    repo,
+    ".claude-plugin/marketplace.json",
+    JSON.stringify({ name: "sqt-marketplace", plugins: [{ name: "superuser" }, { name: "e-commerce" }] })
+  );
+  for (const name of ["superuser", "e-commerce"]) {
+    putFile(repo, `plugins/${name}/.claude-plugin/plugin.json`, JSON.stringify({ name, version }));
+    putFile(repo, `dist/claude-web/${name}.zip`, `ZIP-${name}-${version}`);
+    putFile(repo, `dist/antigravity/${name}/plugin.json`, JSON.stringify({ name: `sqt-${name}`, version }));
+    putFile(repo, `dist/gemini-cli/${name}/gemini-extension.json`, JSON.stringify({ name: `sqt-${name}`, version }));
+    putFile(repo, `dist/kimi/${name}/kimi.plugin.json`, JSON.stringify({ name: `sqt-${name}`, version }));
+    putFile(repo, `dist/chat-web/${name}/worker/instructions.md`, `Instructions for ${name} ${version}\n`);
+    putFile(repo, `dist/chat-web/${name}/worker/knowledge/01-core.md`, `Knowledge ${name} ${version}\n`);
+  }
+  putFile(repo, "scripts/install/CLAUDE.global.md", `<!-- sqt-core-rules -->\nRules ${version}\n`);
+  putFile(repo, "plugins/superuser/skills/superuser/templates/statusline.mjs", "console.log('status');\n");
+  return repo;
+}
+
+test("แปลงชื่อปลายทางและชื่อย่อให้ครบทั้ง 6 กลุ่มที่ผู้ใช้เรียก", () => {
+  assert.deepEqual(resolveTargetIds("all"), CANONICAL_TARGETS);
+  assert.deepEqual(
+    resolveTargetIds("clude desktop, claude cli, kimi, chatgpt, gemini, antigravity"),
+    ["claude-desktop", "claude-cli", "kimi", "chatgpt", "gemini-cli", "gemini-web", "antigravity"]
+  );
+  assert.throws(() => resolveTargetIds("unknown-tool"), /ไม่รู้จักชื่อปลายทาง "unknown-tool"/);
+});
+
+test("อ่านอาร์กิวเมนต์ CLI ครบทุกตัวเลือกและกันการกลืน flag ถัดไปเมื่อลืมใส่ค่า", () => {
+  const parsed = parseCliArgs([
+    "--targets=claude,agy",
+    "--plugins",
+    "superuser",
+    "--sync-dir=/tmp/out",
+    "--dry-run",
+    "--install-missing",
+    "--mark-web-synced",
+    "--json",
+  ]);
+  assert.equal(parsed.targets, "claude,agy");
+  assert.equal(parsed.plugins, "superuser");
+  assert.equal(parsed.syncDir, "/tmp/out");
+  assert.equal(parsed.dryRun, true);
+  assert.equal(parsed.installMissing, true);
+  assert.equal(parsed.markWebSynced, true);
+  assert.equal(parsed.json, true);
+  assert.throws(() => parseCliArgs(["--bogus"]), /ไม่รู้จักตัวเลือก "--bogus"/);
+  assert.throws(() => parseCliArgs(["--sync-dir", "--dry-run"]), /ตัวเลือก "--sync-dir" ต้องระบุค่าตามหลัง/);
+  assert.throws(() => parseCliArgs(["--targets="]), /ตัวเลือก "--targets" ต้องระบุค่าตามหลัง/);
+});
+
+test("runWindowsBatch ส่งอาร์กิวเมนต์ที่มี & () %PATH% และ \\ ท้ายพาธเข้า node ผ่าน cmd.exe ได้ตรงทุกตัวอักษร", { skip: process.platform !== "win32" }, () =>
+  withSandbox((root) => {
+    const echoJs = join(root, "Sub Agents & (Skills)", "echo-args.mjs");
+    putFile(root, "Sub Agents & (Skills)/echo-args.mjs", "process.stdout.write(JSON.stringify(process.argv.slice(2)));\n");
+    putFile(root, "Sub Agents & (Skills)/shim.cmd", `@echo off\r\n"${process.execPath}" "%~dp0echo-args.mjs" %*\r\n`);
+
+    const trickyArgs = ["C:\\Dir & (1)\\", "literal-%PATH%-ok", "a!b^c"];
+    const res = runWindowsBatch({
+      comspec: process.env.ComSpec || "cmd.exe",
+      resolved: join(root, "Sub Agents & (Skills)", "shim.cmd"),
+      args: trickyArgs,
+      repoRoot: root,
+      env: process.env,
+    });
+    assert.equal(res.status, 0, res.stderr);
+    assert.deepEqual(JSON.parse(res.stdout), trickyArgs);
+  }));
+
+test("Antigravity คืนโฟลเดอร์ปลั๊กอินเดิมจากสำรองเมื่อการติดตั้งรุ่นใหม่ล้มเหลว และรักษาค่า disabled", () =>
+  withSandbox((root) => {
+    const repo = seedMiniRepo(root, "4.27.0");
+    const home = join(root, "home");
+    putFile(home, ".gemini/config/plugins/sqt-superuser/plugin.json", JSON.stringify({ name: "sqt-superuser", version: "4.26.2" }));
+
+    // รอบแรกจำลอง uninstall ลบโฟลเดอร์เดิมแล้ว install พัง -> ต้องได้โฟลเดอร์ 4.26.2 คืนมา
+    const failRunner = {
+      which: (cmd) => (cmd === "agy" ? "/bin/agy" : null),
+      exec: (_cmd, args) => {
+        if (args[1] === "list") return { status: 0, stdout: "[]", stderr: "" };
+        if (args[1] === "uninstall") rmSync(join(home, ".gemini/config/plugins/sqt-superuser"), { recursive: true, force: true });
+        if (args[1] === "install") return { status: 1, stdout: "", stderr: "install failed" };
+        return { status: 0, stdout: "", stderr: "" };
+      },
+    };
+    const failed = updateAllPlugins({
+      repoRoot: repo,
+      homeDir: home,
+      env: {},
+      targets: "antigravity",
+      runner: failRunner,
+      checkDist: false,
+      log: () => {},
+    });
+    assert.equal(failed.ok, false);
+    assert.equal(
+      JSON.parse(readFileSync(join(home, ".gemini/config/plugins/sqt-superuser/plugin.json"), "utf8")).version,
+      "4.26.2"
+    );
+
+    // รอบสองติดตั้งสำเร็จและคงสถานะ disabled
+    const calls = [];
+    const okRunner = {
+      which: (cmd) => (cmd === "agy" ? "/bin/agy" : null),
+      exec: (cmd, args) => {
+        calls.push(`${cmd} ${args.join(" ")}`);
+        if (args[1] === "list") return { status: 0, stdout: JSON.stringify([{ name: "sqt-superuser", enabled: false }]), stderr: "" };
+        if (args[1] === "install") {
+          const plugin = args[2].split("/").pop();
+          putFile(home, `.gemini/config/plugins/sqt-${plugin}/plugin.json`, JSON.stringify({ name: `sqt-${plugin}`, version: "4.27.0" }));
+        }
+        return { status: 0, stdout: "", stderr: "" };
+      },
+    };
+    const ok = updateAllPlugins({
+      repoRoot: repo,
+      homeDir: home,
+      env: {},
+      targets: "antigravity",
+      runner: okRunner,
+      checkDist: false,
+      log: () => {},
+    });
+    assert.equal(ok.ok, true);
+    assert.ok(calls.includes("agy plugin disable sqt-superuser"));
+  }));
+
+test("Claude CLI ข้ามเมื่อยังไม่มีปลั๊กอิน SQT และคืนสถานะ remote-behind เมื่อ GitHub ยังเก่ากว่า", () =>
+  withSandbox((root) => {
+    const repo = seedMiniRepo(root, "4.27.0");
+    const home = join(root, "home");
+
+    const emptyRes = updateAllPlugins({
+      repoRoot: repo,
+      homeDir: home,
+      env: {},
+      targets: "claude-cli",
+      runner: { which: (cmd) => (cmd === "claude" ? "/bin/claude" : null), exec: () => ({ status: 0, stdout: "", stderr: "" }) },
+      checkDist: false,
+      log: () => {},
+    });
+    assert.equal(emptyRes.results[0].status, "skipped");
+    assert.equal(existsSync(join(home, ".claude", "CLAUDE.md")), false);
+
+    putFile(
+      home,
+      ".claude/plugins/known_marketplaces.json",
+      JSON.stringify({ "sqt-marketplace": { source: { source: "github", repo: "sansernonline/SQT-Marketplace" } } })
+    );
+    putFile(
+      home,
+      ".claude/plugins/installed_plugins.json",
+      JSON.stringify({
+        version: 2,
+        plugins: { "superuser@sqt-marketplace": [{ scope: "user", version: "4.26.2" }] },
+      })
+    );
+
+    const res = updateAllPlugins({
+      repoRoot: repo,
+      homeDir: home,
+      env: {},
+      targets: "claude-cli",
+      runner: { which: (cmd) => (cmd === "claude" ? "/bin/claude" : null), exec: () => ({ status: 0, stdout: "", stderr: "" }) },
+      checkDist: false,
+      log: () => {},
+    });
+    assert.equal(res.results[0].status, "remote-behind");
+    assert.equal(res.results[0].changes[0].action, "remote-behind");
+    assert.ok(existsSync(join(home, ".claude", "CLAUDE.md")));
+    assert.ok(existsSync(join(home, ".claude", "superuser", "statusline.mjs")));
+  }));
+
+test("Kimi CLI ไม่ติดตั้งปลั๊กอินใหม่เองเมื่อยังไม่มีในเครื่อง เว้นแต่ระบุ --plugins หรือ --install-missing", () =>
+  withSandbox((root) => {
+    const repo = seedMiniRepo(root, "4.27.0");
+    const home = join(root, "home");
+
+    const noBinary = updateAllPlugins({
+      repoRoot: repo,
+      homeDir: home,
+      env: {},
+      targets: "kimi",
+      runner: { which: () => null, exec: () => ({ status: 127, stdout: "", stderr: "" }) },
+      checkDist: false,
+      log: () => {},
+    });
+    assert.equal(noBinary.results[0].status, "skipped");
+    assert.match(noBinary.results[0].notes[0], /\/plugins install/);
+
+    const calls = [];
+    const kimiRunner = {
+      which: (cmd) => (cmd === "kimi" ? "/bin/kimi" : null),
+      exec: (cmd, args) => {
+        calls.push(`${cmd} ${args.join(" ")}`);
+        return { status: 0, stdout: "", stderr: "" };
+      },
+    };
+
+    const notInstalledYet = updateAllPlugins({
+      repoRoot: repo,
+      homeDir: home,
+      env: {},
+      targets: "kimi",
+      runner: kimiRunner,
+      checkDist: false,
+      log: () => {},
+    });
+    assert.equal(notInstalledYet.results[0].status, "skipped");
+    assert.equal(calls.length, 0);
+
+    const explicitInstall = updateAllPlugins({
+      repoRoot: repo,
+      homeDir: home,
+      env: {},
+      targets: "kimi",
+      plugins: "superuser",
+      runner: kimiRunner,
+      checkDist: false,
+      log: () => {},
+    });
+    assert.equal(explicitInstall.results[0].status, "updated");
+    assert.deepEqual(calls, ["kimi plugin install ./dist/kimi/superuser"]);
+  }));
+
+test("syncDirectoryExact เทียบแฮชโดยไม่ถือ CRLF เป็นไฟล์แก้ และลบไฟล์เก่าที่เกินออก", () =>
+  withSandbox((root) => {
+    const src = join(root, "src");
+    const dst = join(root, "dst");
+    putFile(src, "instructions.md", "line1\nline2\n");
+    putFile(dst, "instructions.md", "line1\r\nline2\r\n");
+    putFile(dst, "knowledge/old.md", "remove me\n");
+
+    const r = syncDirectoryExact(src, dst);
+    assert.equal(r.copiedCount, 0);
+    assert.equal(r.removedCount, 1);
+    assert.equal(existsSync(join(dst, "knowledge/old.md")), false);
+  }));
+
+test("ชุดเว็บในโหมด --dry-run คืนสถานะ dry-run และคัดลอกซ้ำได้เมื่อไฟล์ใน sync-dir หายหรือใส่ --force", () =>
+  withSandbox((root) => {
+    const repo = seedMiniRepo(root, "4.27.0");
+    const home = join(root, "home");
+    const syncDir = join(root, "sync");
+
+    const dry = updateAllPlugins({
+      repoRoot: repo,
+      homeDir: home,
+      env: {},
+      syncDir,
+      dryRun: true,
+      targets: "claude-desktop,chatgpt,gemini-web",
+      runner: { which: () => null, exec: () => ({ status: 127, stdout: "", stderr: "" }) },
+      checkDist: false,
+      log: () => {},
+    });
+    assert.ok(dry.results.every((r) => r.status === "dry-run"));
+    assert.equal(existsSync(syncDir), false);
+
+    const live = updateAllPlugins({
+      repoRoot: repo,
+      homeDir: home,
+      env: {},
+      syncDir,
+      targets: "claude-desktop,chatgpt,gemini-web",
+      markWebSynced: true,
+      runner: { which: () => null, exec: () => ({ status: 127, stdout: "", stderr: "" }) },
+      checkDist: false,
+      log: () => {},
+    });
+    assert.equal(live.ok, true);
+    assert.match(formatReportText(live), /→/);
+
+    // ลบไฟล์ zip ใน syncDir แล้วรันซ้ำ -> ต้องตรวจพบและคัดลอกกลับเข้ามาใหม่แม้แฮชใน state ตรงเดิม
+    rmSync(join(syncDir, "claude-desktop", "superuser.zip"));
+    const repaired = updateAllPlugins({
+      repoRoot: repo,
+      homeDir: home,
+      env: {},
+      syncDir,
+      targets: "claude-desktop",
+      runner: { which: () => null, exec: () => ({ status: 127, stdout: "", stderr: "" }) },
+      checkDist: false,
+      log: () => {},
+    });
+    assert.equal(existsSync(join(syncDir, "claude-desktop", "superuser.zip")), true);
+    assert.equal(repaired.results[0].changes.find((c) => c.plugin === "superuser")?.action, "web-ready");
+  }));
+
+function runTarget(root, target, runner) {
+  return updateAllPlugins({ repoRoot: join(root, "repo"), homeDir: join(root, "home"), env: {}, targets: target, runner, checkDist: false, log: () => {} });
+}
+
+for (const [target, cmd, dir, manifest] of [
+  ["antigravity", "agy", ".gemini/config/plugins/sqt-superuser", "plugin.json"],
+  ["gemini-cli", "gemini", ".gemini/extensions/sqt-superuser", "gemini-extension.json"],
+]) {
+  for (const [label, onInstall] of [
+    ["ทิ้งโฟลเดอร์ครึ่ง ๆ", (home) => { putFile(home, `${dir}/partial.txt`, "x"); return { status: 1, stdout: "", stderr: "" }; }],
+    ["คืน 0 แต่ไม่เขียนไฟล์", () => ({ status: 0, stdout: "", stderr: "" })],
+  ]) {
+    test(`${target} ติดตั้งแล้ว${label} ต้องรายงานล้มเหลวและคืนของเดิมครบ`, () =>
+      withSandbox((root) => {
+        seedMiniRepo(root);
+        const home = join(root, "home");
+        putFile(home, `${dir}/${manifest}`, JSON.stringify({ name: "sqt-superuser", version: "4.26.2" }));
+        putFile(home, `${dir}/old.txt`, "old");
+        const res = runTarget(root, target, {
+          which: (c) => (c === cmd ? c : null),
+          exec: (_c, args) => {
+            if (args[1] === "uninstall") rmSync(join(home, dir), { recursive: true, force: true });
+            return args[1] === "install" ? onInstall(home) : { status: 0, stdout: "", stderr: "" };
+          },
+        });
+        assert.equal(res.ok, false);
+        assert.equal(readFileSync(join(home, dir, "old.txt"), "utf8"), "old");
+        assert.equal(existsSync(join(home, dir, "partial.txt")), false);
+      }));
+  }
+}
+
+test("Claude CLI รายงานล้มเหลวเมื่อคำสั่งคืน 0 แต่รุ่นไม่ขยับ และไม่ทับ CLAUDE.md ที่ผู้ใช้เขียนเอง", () =>
+  withSandbox((root) => {
+    seedMiniRepo(root);
+    const home = join(root, "home");
+    putFile(home, ".claude/CLAUDE.md", "my own rules");
+    putFile(home, ".claude/plugins/known_marketplaces.json", JSON.stringify({ "sqt-marketplace": { source: { source: "directory", path: "/other" } } }));
+    putFile(home, ".claude/plugins/installed_plugins.json", JSON.stringify({ version: 2, plugins: { "superuser@sqt-marketplace": [{ scope: "user", version: "4.26.2" }] } }));
+    const res = runTarget(root, "claude-cli", { which: (c) => (c === "claude" ? c : null), exec: () => ({ status: 0, stdout: "", stderr: "" }) });
+    assert.equal(res.ok, false);
+    assert.equal(res.results[0].changes[0].action, "failed");
+    assert.equal(readFileSync(join(home, ".claude/CLAUDE.md"), "utf8"), "my own rules");
+  }));

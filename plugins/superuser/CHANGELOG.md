@@ -1,5 +1,11 @@
 # Changelog — superuser
 
+## 4.28.0 — 2026-12-22
+
+- เชื่อมหลักคิด `Main principles` เข้ากับ playbook กลางครบทุกใบ (`playbook-team-project.md`, `playbook-learn-from-session.md`, `playbook-pickup-and-pause.md`, `playbook-review.md`, `playbook-unattended-run.md`)
+- เพิ่มชุดทดสอบ eval ให้ `design-gate` (`trigger` · `no-trigger` · `behaviour`) และเติมชุด `decision-desk` (`trigger` · `behaviour`) จนครบ 3 มุมทุกตัว
+- ปรับรูปแบบ code span รอบตัวอย่างลิงก์ใน `research-with-sources/SKILL.md` และ `superuser/references/deep-research.md`
+
 ## 4.27.0 — 2026-12-21
 
 - ปรับ `decision-desk/SKILL.md` และ `learn-loop/SKILL.md` ให้สอดคล้องกับ `autonomy.md` (ไม่หยุดถามกลางทาง ตัดสินใจด้วย research + vote + payoff table)

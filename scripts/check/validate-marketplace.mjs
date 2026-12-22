@@ -931,10 +931,10 @@ if (existsSync(join(pluginsDir, 'superuser'))) {
   const { problems } = planSuperuser(join(pluginsDir, '..'));
   for (const line of problems) err(line, 'ของกลาง SuperUser ไม่ตรงกับต้นฉบับ — แก้ที่ต้นฉบับ (plugins/superuser หรือไฟล์ที่ข้อความบอก) แล้วรัน node scripts/sync/sync-superuser.mjs');
 }
-// บล็อกกฎร่วมของ prompt/software-development: ต้นฉบับคือ RULES ใน sync-prompt-rules.mjs
+// บล็อกกฎร่วมของ prompt/<plugin>/*-prompt.md ทุกโฟลเดอร์: ต้นฉบับคือ RULES_BY_PLUGIN ใน sync-prompt-rules.mjs
 if (existsSync(join(pluginsDir, '..', PROMPT_DIR))) {
   const { problems } = planPromptRules(join(pluginsDir, '..'));
-  for (const line of problems) err(line, 'บล็อกกฎร่วมของ prompt ไม่ตรงกับต้นฉบับ — แก้ RULES แล้วรัน node scripts/sync/sync-prompt-rules.mjs');
+  for (const line of problems) err(line, 'บล็อกกฎร่วมของ prompt ไม่ตรงกับต้นฉบับ — แก้ RULES_BY_PLUGIN แล้วรัน node scripts/sync/sync-prompt-rules.mjs');
 }
 for (const shared of ['human-writing']) {
   if (shared === 'human-writing') for (const p of plugins) {
@@ -1029,7 +1029,7 @@ for (const [rel, text] of docFiles) for (const { at, level, msg } of invisibleCh
 for (const m of planIncludes(ROOT).problems) err('marker include', `${m} — รัน node scripts/sync/sync-includes.mjs`);
 // คำภายในของ skill ในโค้ด เทสต์ และ README ราก (รายการอยู่ใน internal-terms.json)
 const termCfg = loadTerms();
-for (const d of ['plugins', 'scripts', 'tools'].filter((x) => existsSync(join(ROOT, x))))
+for (const d of ['plugins', 'scripts'].filter((x) => existsSync(join(ROOT, x))))
   for (const f of walkFiles(join(ROOT, d), termCfg.codeExts)) if (internalTermScope(relOf(f), termCfg))
     for (const { at, msg } of internalTerms(readFileSync(f, 'utf8'), termCfg)) err(`${relOf(f)}:${at}`, msg);
 if (existsSync(readme)) for (const { at, msg } of internalTerms(readFileSync(readme, 'utf8'), termCfg)) err(`README.md:${at}`, msg);

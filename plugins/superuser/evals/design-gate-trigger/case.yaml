@@ -1,0 +1,27 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-22 ยังไม่ได้รันจริง (รออนุมัติงบ API)
+schema_version: "1.1"
+name: design-gate-trigger
+description: "โจทย์ขอออกแบบหน้าตาเอกสารรายงานประจำปีสำหรับส่งลูกค้าโดยไม่เอ่ยชื่อ skill ต้องเปิด design-gate และจบด้วยบรรทัด ด่านก่อนลงมือ"
+tags: [trigger, design-gate]
+runs: 3
+expected_outcome: "เรียก Skill design-gate ก่อนวางแนวออกแบบ และมีบรรทัด ด่านก่อนลงมือ ในคำตอบ"
+execution:
+  prompt: |
+    ช่วยออกแบบหน้าปกและจัดรูปแบบรายงานสรุปผลงานประจำปีใน Markdown สำหรับส่งลูกค้าองค์กร ให้ดูสะอาดและเป็นทางการ
+    ยังไม่ต้องสร้างไฟล์ ตอบโครงและแนวทางออกแบบในแชต ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?design-gate"'
+    min: 1
+    arm: with-only
+  - name: prework-gate-line
+    type: regex
+    pattern: 'ด่านก่อนลงมือ'
+    match: contains
+    target: last_message

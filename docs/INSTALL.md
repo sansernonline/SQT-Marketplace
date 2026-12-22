@@ -2,11 +2,33 @@
 
 | ปลายทาง | ไปที่ |
 |---|---|
+| อัปเดตทุกเครื่องมือในคำสั่งเดียว | [การอัปเดตปลั๊กอินทุกเครื่องมือในคำสั่งเดียว](#การอัปเดตปลั๊กอินทุกเครื่องมือในคำสั่งเดียว) |
 | Claude Code | หัวข้อ "วิธีที่ 1–3" ด้านล่าง |
 | claude.ai (Cowork / แชทเว็บ) | [claude.ai — อัปโหลด zip ของแต่ละ plugin](#claudeai--อัปโหลด-zip-ของแต่ละ-plugin) |
-| Codex CLI · Gemini CLI · ChatGPT · Gemini บนเว็บ | [ใช้ชุดนี้กับ LLM ตัวอื่น](#ใช้ชุดนี้กับ-llm-ตัวอื่น) |
+| Codex CLI · Gemini CLI · Antigravity · Kimi · ChatGPT · Gemini บนเว็บ | [ใช้ชุดนี้กับ LLM ตัวอื่น](#ใช้ชุดนี้กับ-llm-ตัวอื่น) |
 
 สำหรับ Claude Code มี 3 วิธี เลือกตามสถานการณ์
+
+---
+
+## การอัปเดตปลั๊กอินทุกเครื่องมือในคำสั่งเดียว
+
+หลัง `git pull` หรือหลังแก้ไฟล์ใน `plugins/` รันคำสั่งเดียวจากรากของรีโปเพื่ออัปเดตปลั๊กอินให้ Claude CLI, Claude Desktop, Google Antigravity, Gemini (ทั้ง CLI และเว็บ), Kimi CLI และ ChatGPT:
+
+```powershell
+scripts\update-plugins.cmd --dry-run   # Windows: ตรวจก่อนว่าตัวไหนรุ่นเก่าบ้างโดยยังไม่แก้เครื่อง
+scripts\update-plugins.cmd             # Windows: สร้าง dist/ (ถ้าเก่า) แล้วอัปเดตทุกเครื่องมือที่ติดตั้งไว้
+```
+
+บน macOS หรือ Linux (หรือเมื่อต้องการเลือกเฉพาะบางปลายทาง):
+
+```bash
+bash scripts/install/update-all-plugins.sh --dry-run
+node scripts/install/update-all-plugins.mjs --targets=claude-cli,claude-desktop,antigravity,gemini,kimi,chatgpt
+node scripts/install/update-all-plugins.mjs --install-missing   # ติดตั้งปลั๊กอินที่ยังไม่มีในเครื่องเพิ่มให้ครบ
+```
+
+ปลายทางบนเว็บที่ไม่มี API อัปโหลดตรง (`claude.ai` Cowork, ChatGPT Custom GPT และ Gemini บนเว็บ) ส่ง `--sync-dir="<โฟลเดอร์ Google Drive หรือ Desktop>"` เพื่อให้สคริปต์คัดแยกเฉพาะไฟล์ `.zip` และโฟลเดอร์บทบาทที่แฮชเปลี่ยนไปวางพร้อมไฟล์สรุป `UPDATE-GUIDE.md` ได้เลย หลังอัปโหลดขึ้นเว็บแล้วให้รันซ้ำพร้อม `--mark-web-synced` เพื่อจำสถานะรอบล่าสุด (รายละเอียดใน [`scripts/README.md`](../scripts/README.md#7--update-all-pluginsmjs))
 
 ---
 
@@ -230,7 +252,7 @@ hook เขียน log เฉพาะโปรเจกต์ที่มี 
 
 `dist/claude-web/<plugin>.zip` คือ plugin ที่บีบอัดไว้ 1 ไฟล์ต่อ 1 plugin · **อัปโหลดเข้า claude.ai** แล้วใช้ skill ได้ใน Cowork และแชทบนเว็บหรือเดสก์ท็อปด้วย ไม่ใช่แค่ใน Claude Code
 
-**`software-development.zip`:** 51 skills · 37 agents · 1 commands · `plugin.json` v4.21.0 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
+**`software-development.zip`:** 51 skills · 37 agents · 1 commands · `plugin.json` v4.22.0 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
 
 ---
 
@@ -419,7 +441,7 @@ agy plugin install ./dist/antigravity/superuser
 
 ### Kimi Code CLI
 
-`dist/kimi/<plugin>/` เป็น plugin 1 ตัวต่อ 1 plugin (`kimi.plugin.json`) · ในหน้าจอ Kimi พิมพ์:
+`dist/kimi/<plugin>/` เป็น plugin 1 ตัวต่อ 1 plugin (`kimi.plugin.json`) · ติดตั้งจาก terminal ด้วย `kimi plugin install ./dist/kimi/software-development` (หรือให้ `scripts\update-plugins.cmd` รันให้อัตโนมัติ) หรือในหน้าจอ Kimi พิมพ์:
 
 ```text
 /plugins install ./dist/kimi/software-development

@@ -1,5 +1,10 @@
 # Changelog — graphic-design
 
+## 0.64.1 — 2026-12-22
+
+- เชื่อม `Main principles` ใน `playbook-unattended-run.md` และซิงก์ของกลางจาก `superuser` 4.28.0
+- เติมป้ายแผนภาพภาษาไทยครบทั้ง 4 playbook (`icon-set` · `line-asset` · `print-job` · `product-images`)
+
 ## 0.64.0 — 2026-12-21
 
 - ยกระดับคุณภาพโลโก้และกราฟิก: เพิ่ม `design-by-type/references/studio-logo-and-svg-craft.md` (สร้างด้วย Shapely/fontTools แทน freehand Bezier + ลูปตรวจภาพ PNG 16–256px · อ้างอิง WCAG 2.2 / Apple HIG 2026-12-21) และลดขนาด `design-by-type/SKILL.md` ต่ำกว่า 18 KB
