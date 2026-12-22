@@ -36,9 +36,9 @@ agent 5 · skill 27 (ของ plugin 14 · ของกลางจาก super
 |---|---|---|
 | [`autonomous-trading`](#pb-autonomous-trading) | สร้างและทดสอบระบบเทรดอัตโนมัติ | 6 |
 | [`ea-check`](#pb-ea-check) | ตรวจ EA และบอตเทรดก่อนใช้เงินจริง | 6 |
-| [`fund-bond-pick`](#pb-fund-bond-pick) | shortlist funds, bonds or deposits for one sum | 6 |
+| [`fund-bond-pick`](#pb-fund-bond-pick) | คัดกองทุน พันธบัตร และเงินฝาก | 6 |
 | `learn-from-session` | เรียนรู้จากงานที่ผ่านมา (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
-| [`market-watch`](#pb-market-watch) | set up a watchlist with news and price alerts | 6 |
+| [`market-watch`](#pb-market-watch) | ตั้ง Watchlist และแจ้งเตือนราคา/ข่าว | 6 |
 | [`money-plan`](#pb-money-plan) | วางแผนการเงินส่วนตัว | 5 |
 | [`portfolio-check`](#pb-portfolio-check) | เช็กพอร์ตลงทุน | 5 |
 | [`pre-trade`](#pb-pre-trade) | เตรียมก่อนเทรด | 6 |
@@ -63,15 +63,15 @@ agent 5 · skill 27 (ของ plugin 14 · ของกลางจาก super
 
 <a id="pb-fund-bond-pick"></a>
 
-### shortlist funds, bonds or deposits for one sum · `fund-bond-pick`
+### คัดกองทุน พันธบัตร และเงินฝาก · `fund-bond-pick`
 
-![shortlist funds, bonds or deposits for one sum](playbooks/fund-bond-pick.png)
+![คัดกองทุน พันธบัตร และเงินฝาก](playbooks/fund-bond-pick.png)
 
 <a id="pb-market-watch"></a>
 
-### set up a watchlist with news and price alerts · `market-watch`
+### ตั้ง Watchlist และแจ้งเตือนราคา/ข่าว · `market-watch`
 
-![set up a watchlist with news and price alerts](playbooks/market-watch.png)
+![ตั้ง Watchlist และแจ้งเตือนราคา/ข่าว](playbooks/market-watch.png)
 
 <a id="pb-money-plan"></a>
 

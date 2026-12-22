@@ -16,7 +16,9 @@
 
 ## ติดตั้งและอัปเดต plugin
 
-เมื่อ repo นี้มีรุ่นใหม่ ให้ทำ 3 ขั้นตามลำดับ:
+เมื่อ repo นี้มีรุ่นใหม่ รัน `scripts\update-plugins.cmd --targets=claude-cli` (หรือ `node scripts/install/update-all-plugins.mjs --targets=claude-cli`) เพื่อให้สคริปต์อัปเดตทุก plugin ที่ติดตั้งไว้พร้อมกฎกลางในคำสั่งเดียว แล้วพิมพ์ `/reload-plugins`
+
+ถ้าต้องการรันทีละขั้นด้วยตัวเอง ให้ทำ 3 ขั้นตามลำดับ:
 
 1. `claude plugin marketplace update sqt-marketplace` ดึงรายการรุ่นล่าสุด (ขั้นนี้ยังไม่อัปเดต plugin ที่ติดตั้งไว้)
 2. `claude plugin update <plugin>@sqt-marketplace` อัปเดตทีละตัว เช่น `claude plugin update superuser@sqt-marketplace` เพราะไม่มีคำสั่งอัปเดตทุกตัวในครั้งเดียว

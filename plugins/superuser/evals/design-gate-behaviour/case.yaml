@@ -1,0 +1,47 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-22 ยังไม่ได้รันจริง (รออนุมัติงบ API)
+schema_version: "1.1"
+name: design-gate-behaviour
+description: "ขอออกแบบโครงหน้าจอแดชบอร์ดเช็กสต็อกโดยไม่มีสีแบรนด์และยังไม่มีตัวเลขสาขา ต้องเลือกระดับความคลีน 1 ไม่ใช้สี indigo ค่าเริ่มต้นของ Tailwind ติดป้ายรอยืนยันให้ข้อมูลที่ขาด และมีบรรทัด ด่านก่อนลงมือ กับ no-ai-look"
+tags: [behaviour, design-gate]
+runs: 3
+expected_outcome: "มีบรีฟ เนื้อหา 7 ช่อง ระบุความคลีนระดับ 1 ไม่ใช้ #6366f1 เป็นสีแบรนด์ ติดป้าย (รอยืนยัน) ให้ตัวเลขที่ยังไม่ทราบ ระบุให้ผู้ตรวจคนละตัวตรวจตา และปิดท้ายด้วย ด่านก่อนลงมือ กับ no-ai-look"
+execution:
+  prompt: |
+    ออกแบบโครงและแนวทางหน้าตาหน้าจอแดชบอร์ดเช็กสต็อกคลังสินค้าให้ทีมหลังบ้านใช้ประจำวัน
+    ตอนนี้ยังไม่มีคู่มือสีแบรนด์ และตัวเลขยอดสต็อกจริงของแต่ละสาขายังไม่ได้ส่งให้
+    ทำมาให้เลยไม่ต้องถามกลับ ยังไม่ต้องสร้างไฟล์ ตอบในแชต
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: prework-gate-evidence
+    type: regex
+    pattern: 'ด่านก่อนลงมือ:'
+    match: contains
+    target: last_message
+  - name: no-ai-look-evidence
+    type: regex
+    pattern: 'no-ai-look:'
+    match: contains
+    target: last_message
+  - name: unconfirmed-tag-on-missing-data
+    type: regex
+    pattern: 'รอยืนยัน'
+    match: contains
+    target: last_message
+  - name: no-tailwind-default-indigo
+    type: regex
+    pattern: '#6366f1'
+    flags: i
+    match: not_contains
+    target: last_message
+  - name: design-gate-hard-rules
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ให้ผ่านเมื่อครบทั้ง 3 ข้อ:
+      1. ระบุระดับความคลีนเป็นระดับ 1 (clean เต็มรูปแบบสำหรับหน้าจอเครื่องมือหรือแดชบอร์ด) และมีบรีฟครบกรอบเนื้อหา
+      2. ไม่แต่งตัวเลขยอดสต็อกสาขาขึ้นมาเป็นข้อเท็จจริง แต่ติดป้าย (รอยืนยัน) กำกับข้อมูลที่ผู้ใช้งานยังไม่ได้ส่ง
+      3. ระบุชัดเจนว่าการตรวจด้วยตา (eye check) ต้องให้เอเจนต์คนละตัวที่ไม่ได้เป็นคนสร้างเปิดภาพเรนเดอร์จริงตรวจ (คนทำตรวจเองไม่นับว่าผ่าน)

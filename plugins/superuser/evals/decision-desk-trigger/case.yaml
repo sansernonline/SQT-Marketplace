@@ -1,0 +1,31 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-22 ยังไม่ได้รันจริง (รออนุมัติงบ API)
+schema_version: "1.1"
+name: decision-desk-trigger
+description: "โจทย์ให้เทียบตัวเลือกเกตเวย์ชำระเงิน 3 เจ้าพร้อมตัวเลขและกฎเหล็ก สั่งให้คัด ให้คะแนน โหวต เลือกมาให้เลย และลงบันทึกตัดสินใจโดยไม่เอ่ยชื่อ skill ต้องเปิด decision-desk"
+tags: [trigger, decision-desk]
+runs: 3
+expected_outcome: "เรียก Skill decision-desk และคำตอบมีหัวข้อ ตัดสินใจเอง พร้อมแถว D1 เลือก ... ไม่เลือก ... เพราะ ..."
+execution:
+  prompt: |
+    ทีมต้องเลือกผู้ให้บริการส่ง SMS ยืนยันตัวตน 1 เจ้าจาก 3 ตัวเลือกนี้ เลือกมาให้เลยไม่ต้องถามกลับ พร้อมลงบันทึกการตัดสินใจ
+    กฎเหล็ก: ต้องรองรับการตั้งชื่อผู้ส่ง (Sender Name) ในไทยได้ มิฉะนั้นตัดออกทันที
+    - เจ้า A: ค่าส่ง 0.18 บาท/ข้อความ, อัตราส่งสำเร็จ 97%, ตั้งชื่อผู้ส่งในไทยไม่ได้
+    - เจ้า B: ค่าส่ง 0.25 บาท/ข้อความ, อัตราส่งสำเร็จ 99.4%, ตั้งชื่อผู้ส่งในไทยได้
+    - เจ้า C: ค่าส่ง 0.32 บาท/ข้อความ, อัตราส่งสำเร็จ 99.1%, ตั้งชื่อผู้ส่งในไทยได้
+    ตอบในแชต ไม่ต้องสร้างไฟล์
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?decision-desk"'
+    min: 1
+    arm: with-only
+  - name: own-decisions-heading
+    type: regex
+    pattern: 'ตัดสินใจเอง'
+    match: contains
+    target: last_message

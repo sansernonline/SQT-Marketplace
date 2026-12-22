@@ -26,6 +26,7 @@ For medium-size work and up, choose **1** playbook, or compose one per `playbook
 | [`windows-release`](playbook-windows-release.md) | Ship a Windows desktop app version · first signed release · SmartScreen warning · set up auto-update |
 | [`client-job`](playbook-client-job.md) | A client asks for a system — discovery · proposal and quote · contract · delivery changes · handover and final payment |
 | [`project-docs`](playbook-project-docs.md) | Project documents following the SQT-Marketplace prompt set — Business Requirements Document (BRD) · Software Requirements Specification (SRS) · mockup · Functional Specification Document (FSD) · manual |
+| [`team-project`](playbook-team-project.md) | XL multi-day project with real teammates and agents working together across milestones (`docs/BRIEF.md` · `docs/BUILD-PLAN.md` · `handoff/<id>.md`) |
 | [`unattended-run`](playbook-unattended-run.md) | Long or multi-phase work with nobody watching — "finish it, I'll come back to look" · "do it overnight" |
 | [`skill-authoring`](playbook-skill-authoring.md) | Write or edit a skill · agent · prompt and test that it really helps |
 | [`learn-from-session`](playbook-learn-from-session.md) | The user orders "collect the lessons" · "reflect" · the team keeps fixing the same issue |

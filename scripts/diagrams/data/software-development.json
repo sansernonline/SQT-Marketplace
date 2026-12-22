@@ -1,6 +1,6 @@
 {
  "plugin": "software-development",
- "version": "4.21.0",
+ "version": "4.22.0",
  "description": "Simulates a complete software development company — 37 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 49 skills and 1 slash command for the whole SDLC.",
  "cross": [],
  "skills": [
@@ -462,6 +462,7 @@
     "api-design",
     "data-import-export",
     "errors-and-logs",
+    "spec-to-code-loop",
     "infra-and-deploy",
     "diagrams",
     "document-design"
@@ -811,7 +812,7 @@
     },
     {
      "n": 2,
-     "text": "Bootstrap the repository (`project-bootstrap`), data schema (`database-design`), UI tokens/wireframe (`design-system` · `ui-craft`) and free local test environment (Docker Compose, local Ollama container if LLM is needed, local API mocks — zero paid accounts per `testing.md` principle 9), verifying one-command startup · ใคร: `developer` ตัวใหม่ (UI layout: `ux-designer` ตัวใหม่)",
+     "text": "Bootstrap the repository (`project-bootstrap`), data schema (`database-design`), UI tokens and clickable HTML mockup (`docs/DESIGN.md` + `mockup/<Project>-mockup.html` via `design-system` · `ui-craft`), and free local test environment (Docker Compose, local Ollama container if LLM is needed, local API mocks — zero paid accounts per `testing.md` principle 9), verifying one-command startup · ใคร: `developer` ตัวใหม่ (UI layout: `ux-designer` ตัวใหม่)",
      "sub": [],
      "phase": "",
      "who": {
@@ -856,7 +857,7 @@
     },
     {
      "n": 4,
-     "text": "Run automated end-to-end Playwright/API verification against the live local stack (using `.env.qa` ignored by git, never touching real user accounts), capture screenshots to inspect visually, profile hot paths/queries (`performance-profiling`), and fix every defect found · ใคร: `qa-tester` ตัวใหม่ (fixes: `developer` ตัวใหม่)",
+     "text": "Run automated end-to-end Playwright/API verification against the live local stack (using `.env.qa` ignored by git, never touching real user accounts), run `spec-to-code-loop/scripts/mockup_diff.py` against `mockup/<Project>-mockup.html` for every screen (Layer 1 DOM computed-style & bounding-box diff + Layer 2 deterministic per-zone pixel diff + Layer 3 fresh visual check on `<screen>.png` and `<screen>.report.md`), profile hot paths/queries (`performance-profiling`), and fix every functional, visual or performance defect found · ใคร: `qa-tester` ตัวใหม่ (fixes: `developer` ตัวใหม่)",
      "sub": [],
      "phase": "",
      "who": {
@@ -1633,7 +1634,7 @@
     },
     {
      "n": 6,
-     "text": "Check (ตรวจ) every piece before moving to the piece that waits on it — that piece's tests must pass, and click through the real app with the project's app-check skill (judge per the 3 principle files in step 1) · ใคร: `qa-tester` ตัวใหม่",
+     "text": "Check (ตรวจ) every piece before moving to the piece that waits on it — that piece's tests must pass, click through the real app with the project's app-check skill, and if the piece has a screen with a mockup run `spec-to-code-loop/scripts/mockup_diff.py` (DOM style/box diff + per-zone pixel diff + 3-panel visual check) to catch UI drift immediately (judge per the 3 principle files in step 1) · ใคร: `qa-tester` ตัวใหม่",
      "sub": [
       "**Every new behavior and every decision you made yourself needs at least 1 test that locks it in**, and the test must fail when the code is wrong (`ground-rules/principle-prove-it-works`)"
      ],
@@ -1776,6 +1777,22 @@
     },
     {
      "n": 3,
+     "text": "Check (ตรวจ) the list read-only before offering any delete command: verify against real `git branch --merged`, `git status` inside each worktree, and `docker ps -a` that no unmerged commit, uncommitted file, or active container volume sits in the \"surely deletable\" group · ใคร: `reviewer` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [],
+      "raw": "`reviewer` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
      "text": "Show the user the table `| ของ | ขนาด | เหตุผลที่ลบได้ | ความเสี่ยง |` (item · size · reason it can be deleted · risk) under the heading **\"รออนุมัติ\"**, with delete commands ready to run at once. Put the unsure items under \"ค้างอยู่\" (pending) · ใคร: หัวหน้าทีมเสนอ · ผู้ใช้อนุมัติ",
      "sub": [],
      "phase": "",
@@ -1791,7 +1808,7 @@
      "approval": true
     },
     {
-     "n": 4,
+     "n": 5,
      "text": "Once the user approves, delete only the approved items. For a worktree with leftover files, keep a patch before deleting. For a sandbox, use `.sandbox/sandbox.ps1 destroy` (`.sandbox/` itself may stay at the root per `project-docs` → `references/project-doc-set.md` item 1) · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
@@ -1811,7 +1828,7 @@
      "approval": false
     },
     {
-     "n": 5,
+     "n": 6,
      "text": "Report the space recovered, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
@@ -2371,21 +2388,23 @@
     },
     {
      "n": 5,
-     "text": "**Build one piece at a time per playbook `feature`** — write unit tests for the rules, break the code in 1 spot and the test must fail, drive the real screen with verify, and look at the screenshot yourself · ใคร: `developer` ตัวใหม่ per piece",
+     "text": "**Build one piece at a time per playbook `feature`** — write unit tests for the rules, break the code in 1 spot and the test must fail, drive the real screen with verify, and whenever a `mockup/` or reference screen exists run `spec-to-code-loop/scripts/mockup_diff.py` (3-layer check: DOM style/box diff + per-zone pixel diff + fresh visual check on `<screen>.png` and `<screen>.report.md` per playbook `visual-parity`) instead of the builder judging their own screenshot alone · ใคร: `developer` ตัวใหม่ per piece (screen parity check: `qa-tester` ตัวใหม่)",
      "sub": [],
      "phase": "",
      "who": {
       "lead": false,
       "user": false,
       "agents": [
-       "developer"
+       "developer",
+       "qa-tester"
       ],
-      "raw": "`developer` ตัวใหม่ per piece"
+      "raw": "`developer` ตัวใหม่ per piece (screen parity check: `qa-tester` ตัวใหม่)"
      },
      "skills": [],
      "commands": [],
      "playbooks": [
-      "feature"
+      "feature",
+      "visual-parity"
      ],
      "approval": false
     },
@@ -4005,7 +4024,7 @@
     },
     {
      "n": 2,
-     "text": "Capture both sides at the same window size with the same data, using the app-checking skill, and keep them in `_to_delete/parity/` · ใคร: `qa-tester` ตัวใหม่",
+     "text": "Capture both sides at the same window size with identical fixture data (waiting for `document.fonts.ready` and freezing CSS animations/transitions) by running `spec-to-code-loop/scripts/mockup_diff.py`, saving `<screen>.png` and `<screen>.report.md` in `_to_delete/parity/` · ใคร: `qa-tester` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -4023,7 +4042,7 @@
     },
     {
      "n": 3,
-     "text": "Compare with a tool — use a pixel diff if there is one. If not, compare part by part: spacing · font size · colour · order · empty/loading/error states · ใคร: `qa-tester` ตัวใหม่",
+     "text": "Inspect all 3 layers — **Layer 1:** DOM computed-style, bounding-box, missing-control and text-clipping table in `<screen>.report.md` (`font-size`, `font-weight`, `color`, `border-radius`, `padding`, box position/size) · **Layer 2:** per-zone (`header`, `aside`, `main`, `footer`) and overall pixel diff in `<screen>.png` · **Layer 3:** visual order, Thai vowels/line wraps, and Empty/Loading/Error states · ใคร: `qa-tester` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -4041,7 +4060,7 @@
     },
     {
      "n": 4,
-     "text": "Make a list of the differences found, `| จุด | ต้นแบบ | ของจริง | แก้ที่ไฟล์ |` (spot · reference · real · file to fix), ordered by what the user sees first · ใคร: `qa-tester` ตัวใหม่",
+     "text": "Make a list of the differences found, `| จุด | ต้นแบบ | ของจริง | แก้ที่ไฟล์ |` (spot · reference · real · file to fix), starting from exact CSS/box numbers in `<screen>.report.md` and ordered by what the user sees first · ใคร: `qa-tester` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -4059,7 +4078,7 @@
     },
     {
      "n": 5,
-     "text": "Fix one group at a time, and capture a new comparison after each · ใคร: `developer` ตัวใหม่ per group · `qa-tester` ตัวใหม่ captures the comparison",
+     "text": "Fix one group at a time, and re-run `mockup_diff.py` after each group to confirm DOM issues and zone diff drop · ใคร: `developer` ตัวใหม่ per group · `qa-tester` ตัวใหม่ captures the comparison",
      "sub": [],
      "phase": "",
      "who": {
@@ -4114,7 +4133,7 @@
     },
     {
      "n": 8,
-     "text": "Check (ตรวจ) that every difference in the step 4 list is closed, the latest comparison matches the reference, and the step 6 reasons hold up · if it fails → loop per the check rounds in [`team-roles`](../skills/superuser/references/team-roles.md) (judge the result per [`references/ui.md`](../principles/dev-principles/references/ui.md)) · ใคร: `reviewer` ตัวใหม่",
+     "text": "Check (ตรวจ) that every difference in the step 4 list and `<screen>.report.md` is closed (`dom-issues 0` or justified in step 6), every zone and latest 3-panel comparison matches the reference, and the step 6 reasons hold up · if it fails → loop per the check rounds in [`team-roles`](../skills/superuser/references/team-roles.md) (judge the result per [`references/ui.md`](../principles/dev-principles/references/ui.md)) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {

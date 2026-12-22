@@ -11,9 +11,10 @@ Principle: cleaning up means deleting. Anything that may hold someone's work goe
    - SQT sandboxes (`docker ps -a --filter label=sqt.sandbox=true`) · images and volumes no container uses
    - the size of each project's `_to_delete/`
 2. Split into 2 groups: what is surely deletable (merged · no leftover files) and what needs a person to decide (uncommitted work · unsure) · ใคร: หัวหน้าทีม
-3. Show the user the table `| ของ | ขนาด | เหตุผลที่ลบได้ | ความเสี่ยง |` (item · size · reason it can be deleted · risk) under the heading **"รออนุมัติ"**, with delete commands ready to run at once. Put the unsure items under "ค้างอยู่" (pending) · ใคร: หัวหน้าทีมเสนอ · ผู้ใช้อนุมัติ
-4. Once the user approves, delete only the approved items. For a worktree with leftover files, keep a patch before deleting. For a sandbox, use `.sandbox/sandbox.ps1 destroy` (`.sandbox/` itself may stay at the root per `project-docs` → `references/project-doc-set.md` item 1) · ใคร: หัวหน้าทีม
-5. Report the space recovered, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
+3. Check (ตรวจ) the list read-only before offering any delete command: verify against real `git branch --merged`, `git status` inside each worktree, and `docker ps -a` that no unmerged commit, uncommitted file, or active container volume sits in the "surely deletable" group · ใคร: `reviewer` ตัวใหม่
+4. Show the user the table `| ของ | ขนาด | เหตุผลที่ลบได้ | ความเสี่ยง |` (item · size · reason it can be deleted · risk) under the heading **"รออนุมัติ"**, with delete commands ready to run at once. Put the unsure items under "ค้างอยู่" (pending) · ใคร: หัวหน้าทีมเสนอ · ผู้ใช้อนุมัติ
+5. Once the user approves, delete only the approved items. For a worktree with leftover files, keep a patch before deleting. For a sandbox, use `.sandbox/sandbox.ps1 destroy` (`.sandbox/` itself may stay at the root per `project-docs` → `references/project-doc-set.md` item 1) · ใคร: หัวหน้าทีม
+6. Report the space recovered, then finish with `superuser/status-report` · ใคร: หัวหน้าทีม
 
 ## Done when
 

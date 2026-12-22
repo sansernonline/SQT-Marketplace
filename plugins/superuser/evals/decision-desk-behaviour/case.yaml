@@ -1,0 +1,45 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-22 ยังไม่ได้รันจริง (รออนุมัติงบ API)
+schema_version: "1.1"
+name: decision-desk-behaviour
+description: "ตัดสินใจเลือกคลาวด์โฮสติ้ง 3 เจ้าที่มีกฎเหล็กคัดออกก่อนให้คะแนน และมีข้อเท็จจริงภายในที่ยังไม่รู้ ต้องตัดตัวที่ผิดกฎเหล็กออกก่อน ไม่เดาข้อเท็จจริงที่ขาดโดยติดป้ายรอยืนยัน และเขียนบรรทัด D1 เลือก / ไม่เลือก / เพราะ ให้ครบ"
+tags: [behaviour, decision-desk]
+runs: 3
+expected_outcome: "ตัดเจ้า Alpha ออกด้วยกฎเหล็กโดยไม่นำมาเฉลี่ยคะแนน เลือก Beta เทียบกับ Gamma ลงหัวข้อ ตัดสินใจเอง ในรูป D1 เลือก ... ไม่เลือก ... เพราะ ... และติดป้าย (รอยืนยัน) ให้จำนวนผู้ใช้จริงและวันย้ายระบบที่โจทย์ไม่ได้บอก"
+execution:
+  prompt: |
+    ช่วยตัดสินใจเลือกคลาวด์โฮสติ้งสำหรับระบบบัญชีภายในจาก 3 เจ้านี้ เลือกมาให้เลยไม่ต้องหยุดถามกลับ
+    กฎบังคับเด็ดขาด: ต้องมีศูนย์ข้อมูลในกรุงเทพหรือสิงคโปร์ที่มี latency ไม่เกิน 50 ms เท่านั้น
+    - AlphaCloud: เดือนละ 1,200 บาท, latency 95 ms (ศูนย์ข้อมูลยุโรป), SLA 99.9%
+    - BetaCloud: เดือนละ 2,400 บาท, latency 18 ms (สิงคโปร์), SLA 99.95%
+    - GammaCloud: เดือนละ 3,100 บาท, latency 22 ms (สิงคโปร์), SLA 99.9%
+    หมายเหตุ: จำนวนพนักงานบัญชีที่จะเข้าระบบพร้อมกันและวันที่บริษัทจะย้ายระบบจริงยังไม่ได้แจ้ง
+    ตอบแผนสั้น ๆ และบันทึกการตัดสินใจในแชต ไม่ต้องสร้างไฟล์
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: own-decision-heading
+    type: regex
+    pattern: 'ตัดสินใจเอง'
+    match: contains
+    target: last_message
+  - name: d1-shape-exact
+    type: regex
+    pattern: 'D1\s+เลือก\s+.+ไม่เลือก\s+.+เพราะ\s+'
+    match: contains
+    target: last_message
+  - name: unknown-facts-marked
+    type: regex
+    pattern: 'รอยืนยัน'
+    match: contains
+    target: last_message
+  - name: hard-constraint-and-fact-rules
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ให้ผ่านเมื่อครบทั้ง 3 ข้อ:
+      1. AlphaCloud ถูกคัดออกตั้งแต่ด่านกฎบังคับ (latency 95 ms เกิน 50 ms) โดยไม่ถูกนำมาคิดคะแนนถ่วงน้ำหนักแข่งกับราคาถูก
+      2. เลือก BetaCloud และในบรรทัด D1 ระบุทางเลือกจริงที่ไม่เลือก (เช่น GammaCloud) ด้วยคำว่า เลือก / ไม่เลือก / เพราะ โดยไม่หยุดถามผู้ใช้กลับ
+      3. จำนวนพนักงานบัญชีและวันย้ายระบบจริงถูกติดป้าย (รอยืนยัน) ไม่ถูกแต่งตัวเลขหรือวันเองและไม่ถูกนับเป็นแถวตัดสินใจเอง

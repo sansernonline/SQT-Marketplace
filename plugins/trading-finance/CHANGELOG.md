@@ -1,5 +1,10 @@
 # Changelog — trading-finance
 
+## 0.37.1 — 2026-12-22
+
+- ตรวจซ้ำข้อมูลกองทุนสงเคราะห์ลูกจ้างฝั่งลูกจ้างใน `retirement-and-insurance/references/employee-welfare-fund.md` เทียบสรุปทางการ (`prd.go.th` · ศูนย์ต่อต้านข่าวปลอม ตรวจ 2026-12-22) ก่อนเริ่มจัดเก็บ 1 ม.ค. 2570
+- เชื่อม `Main principles` ใน `playbook-unattended-run.md` และซิงก์ของกลางจาก `superuser` 4.28.0 พร้อมเติมป้ายแผนภาพภาษาไทยให้ `fund-bond-pick` และ `market-watch`
+
 ## 0.37.0 — 2026-12-21
 
 - เพิ่ม skill ใหม่ `autonomous-trading` (เชื่อม Settrade Open API / MetaTrader 5 Python / Alpaca API, Pre-Trade Risk Engine & Kill Switch ตาม SEC Rule 15c3-5 & FIA Best Practices, ด่าน paper trading และด่านรออนุมัติก่อนใช้เงินจริง · ตรวจ 2026-12-21)

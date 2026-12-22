@@ -37,10 +37,10 @@ agent 37 · skill 63 (ของ plugin 50 · ของกลางจาก supe
 | [`ai-feature`](#pb-ai-feature) | ฟีเจอร์ AI วัดด้วยชุดทดสอบ | 8 |
 | [`autonomous-product`](#pb-autonomous-product) | สร้างโปรดักต์ครบวงจรไม่หยุดถาม | 8 |
 | [`bug-fix`](#pb-bug-fix) | แก้บั๊ก | 10 |
-| [`client-job`](#pb-client-job) | a client job from quote to contract to handover | 10 |
+| [`client-job`](#pb-client-job) | รับงานลูกค้าตั้งแต่เสนอราคาถึงส่งมอบ | 10 |
 | [`dependency-upgrade`](#pb-dependency-upgrade) | อัปเดต dependency ทีละชุด ทดสอบ ปล่อยทีละขั้น และถอยกลับได้ | 10 |
 | [`feature`](#pb-feature) | เพิ่มฟีเจอร์ | 10 |
-| [`housekeeping`](#pb-housekeeping) | เก็บกวาดเครื่อง | 5 |
+| [`housekeeping`](#pb-housekeeping) | เก็บกวาดเครื่อง | 6 |
 | [`incident`](#pb-incident) | ระบบจริงล่ม | 8 |
 | [`investigation`](#pb-investigation) | สืบหาคำตอบ | 9 |
 | `learn-from-session` | เรียนรู้จากงานที่ผ่านมา (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
@@ -57,8 +57,8 @@ agent 37 · skill 63 (ของ plugin 50 · ของกลางจาก supe
 | [`unattended-run`](#pb-unattended-run) | ปล่อยให้ทำเองยาว ๆ | 7 |
 | [`visual-parity`](#pb-visual-parity) | ทำหน้าจอให้ตรงต้นแบบ | 9 |
 | [`vulnerability-response`](#pb-vulnerability-response) | รับมือช่องโหว่ที่รู้แล้ว: ประเมิน แก้ ปล่อย แล้วแจ้ง | 10 |
-| [`windows-release`](#pb-windows-release) | ship a Windows desktop app version | 7 |
-| [`wordpress-release`](#pb-wordpress-release) | ship a WordPress plugin version | 7 |
+| [`windows-release`](#pb-windows-release) | แพ็ก เซ็นไฟล์ และปล่อยแอป Windows | 7 |
+| [`wordpress-release`](#pb-wordpress-release) | ตรวจความปลอดภัยและปล่อยปลั๊กอิน WordPress | 7 |
 
 <a id="pb-ai-feature"></a>
 
@@ -80,9 +80,9 @@ agent 37 · skill 63 (ของ plugin 50 · ของกลางจาก supe
 
 <a id="pb-client-job"></a>
 
-### a client job from quote to contract to handover · `client-job`
+### รับงานลูกค้าตั้งแต่เสนอราคาถึงส่งมอบ · `client-job`
 
-![a client job from quote to contract to handover](playbooks/client-job.png)
+![รับงานลูกค้าตั้งแต่เสนอราคาถึงส่งมอบ](playbooks/client-job.png)
 
 <a id="pb-dependency-upgrade"></a>
 
@@ -188,12 +188,12 @@ agent 37 · skill 63 (ของ plugin 50 · ของกลางจาก supe
 
 <a id="pb-windows-release"></a>
 
-### ship a Windows desktop app version · `windows-release`
+### แพ็ก เซ็นไฟล์ และปล่อยแอป Windows · `windows-release`
 
-![ship a Windows desktop app version](playbooks/windows-release.png)
+![แพ็ก เซ็นไฟล์ และปล่อยแอป Windows](playbooks/windows-release.png)
 
 <a id="pb-wordpress-release"></a>
 
-### ship a WordPress plugin version · `wordpress-release`
+### ตรวจความปลอดภัยและปล่อยปลั๊กอิน WordPress · `wordpress-release`
 
-![ship a WordPress plugin version](playbooks/wordpress-release.png)
+![ตรวจความปลอดภัยและปล่อยปลั๊กอิน WordPress](playbooks/wordpress-release.png)

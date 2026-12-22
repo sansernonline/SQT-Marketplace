@@ -38,12 +38,12 @@ agent 6 · skill 27 (ของ plugin 14 · ของกลางจาก super
 | [`brand-setup`](#pb-brand-setup) | ตั้งชุดแบรนด์ใหม่ | 5 |
 | [`campaign`](#pb-campaign) | ทำแคมเปญหลายขนาด | 7 |
 | [`design`](#pb-design) | ออกแบบชิ้นงานเดียวหรือชุดเล็ก | 9 |
-| [`icon-set`](#pb-icon-set) | one icon family for an app or brand | 9 |
+| [`icon-set`](#pb-icon-set) | ทำชุดไอคอนแอปและแบรนด์ | 9 |
 | [`image-series`](#pb-image-series) | ทำภาพ AI เป็นชุด | 6 |
 | `learn-from-session` | เรียนรู้จากงานที่ทำ (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
-| [`line-asset`](#pb-line-asset) | LINE rich menu or stickers that pass review | 8 |
-| [`print-job`](#pb-print-job) | files a print shop accepts first time | 9 |
-| [`product-images`](#pb-product-images) | listing photos for Shopee, Lazada, TikTok Shop | 8 |
+| [`line-asset`](#pb-line-asset) | ทำริชเมนูและสติกเกอร์ LINE | 8 |
+| [`print-job`](#pb-print-job) | เตรียมไฟล์ส่งโรงพิมพ์และแพ็กเกจ | 9 |
+| [`product-images`](#pb-product-images) | ทำชุดรูปสินค้าลงมาร์เก็ตเพลส | 8 |
 | [`review`](#pb-review) | ตรวจงานที่เสร็จแล้ว | 8 |
 | `team-project` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 9 |
 | [`unattended-run`](#pb-unattended-run) | งานยาวไม่ต้องเฝ้า | 7 |
@@ -75,9 +75,9 @@ agent 6 · skill 27 (ของ plugin 14 · ของกลางจาก super
 
 <a id="pb-icon-set"></a>
 
-### one icon family for an app or brand · `icon-set`
+### ทำชุดไอคอนแอปและแบรนด์ · `icon-set`
 
-![one icon family for an app or brand](playbooks/icon-set.png)
+![ทำชุดไอคอนแอปและแบรนด์](playbooks/icon-set.png)
 
 <a id="pb-image-series"></a>
 
@@ -87,21 +87,21 @@ agent 6 · skill 27 (ของ plugin 14 · ของกลางจาก super
 
 <a id="pb-line-asset"></a>
 
-### LINE rich menu or stickers that pass review · `line-asset`
+### ทำริชเมนูและสติกเกอร์ LINE · `line-asset`
 
-![LINE rich menu or stickers that pass review](playbooks/line-asset.png)
+![ทำริชเมนูและสติกเกอร์ LINE](playbooks/line-asset.png)
 
 <a id="pb-print-job"></a>
 
-### files a print shop accepts first time · `print-job`
+### เตรียมไฟล์ส่งโรงพิมพ์และแพ็กเกจ · `print-job`
 
-![files a print shop accepts first time](playbooks/print-job.png)
+![เตรียมไฟล์ส่งโรงพิมพ์และแพ็กเกจ](playbooks/print-job.png)
 
 <a id="pb-product-images"></a>
 
-### listing photos for Shopee, Lazada, TikTok Shop · `product-images`
+### ทำชุดรูปสินค้าลงมาร์เก็ตเพลส · `product-images`
 
-![listing photos for Shopee, Lazada, TikTok Shop](playbooks/product-images.png)
+![ทำชุดรูปสินค้าลงมาร์เก็ตเพลส](playbooks/product-images.png)
 
 <a id="pb-review"></a>
 

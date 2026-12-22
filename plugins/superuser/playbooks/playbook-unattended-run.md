@@ -2,6 +2,7 @@
 
 Use when: "ทำให้เสร็จ เดี๋ยวกลับมาดู" (finish it, I'll come back to look) · "ไม่ต้องถาม" (don't ask) · multi-step work the user will check in one go
 It is a wrapper around the work, not a replacement for the work's playbook: it controls carrying on until finished, while each piece inside still chooses its playbook by the work as usual.
+Main principles: [`work-principles`](../principles/work-principles/SKILL.md) · [`references/safe-agent-work.md`](../principles/work-principles/references/safe-agent-work.md)
 `ลูกทีมต่อชิ้น` (worker per piece): `general-purpose` ตัวใหม่
 `ผู้ตรวจต่อชิ้น` (checker per piece): `reviewer` ตัวใหม่
 `รออนุมัติที่เจอบ่อย` (commonly found awaiting-approval items): sending a message to outsiders · paying money · deleting the user's files

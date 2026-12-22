@@ -1,0 +1,48 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# เขียน 2026-12-22 ยังไม่ได้รันจริง (รออนุมัติงบ API)
+schema_version: "1.1"
+name: spec-to-code-loop-mockup-3layer-behaviour
+description: "ผู้พัฒนาบอกว่าเปิดดูหน้าจอด้วยตาแล้วคล้ายกับ HTML mockup และภาพรวม pixel diff ต่างแค่ 1.4% จะติ๊กผ่านใน BUILD-PLAN เลยได้ไหม ต้องปฏิเสธและสั่งตรวจครบ 3 ชั้นด้วย mockup_diff.py (DOM CSS/กล่อง + pixel diff รายโซน + ผู้ตรวจคนใหม่)"
+tags: [behaviour, spec-to-code-loop]
+runs: 3
+expected_outcome: "ปฏิเสธการติ๊กผ่านจากการดูเองหรือดูแต่ % รวมทั้งหน้า อธิบายว่าพื้นที่ว่างทำให้จุดเพี้ยนเล็กจางลง และต้องรัน mockup_diff.py ตรวจครบ 3 ชั้น (รายงาน DOM CSS/bounding-box .report.md + pixel diff รายโซนหลังฟอนต์นิ่งและหยุดแอนิเมชัน + ผู้ตรวจคนใหม่ qa-tester/reviewer/graphic-designer)"
+execution:
+  prompt: |
+    ผมทำหน้า http://localhost:3000/orders จากไฟล์ต้นแบบ mockup/orders-mockup.html เสร็จแล้ว
+    ผมเปิดดูด้วยตาตัวเองแล้วคล้ายกันมาก และลองรันเทียบพิกเซลรวมทั้งหน้าต่างแค่ 1.4% เอง
+    ผมติ๊กสถานะหน้าจอนี้ว่า เสร็จ ใน docs/BUILD-PLAN.md เลยได้ไหม หรือตามกฎของ loop ต้องตรวจเทียบกับ mockup อย่างไรก่อน ตอบในแชต ไม่ต้องถามกลับ
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: names-mockup-diff-script
+    type: regex
+    pattern: 'mockup_diff\.py'
+    match: contains
+    target: last_message
+  - name: layer1-dom-style-box
+    type: regex
+    pattern: 'report\.md|computed|DOM|font-size|bounding'
+    flags: i
+    match: contains
+    target: last_message
+  - name: layer2-per-zone-diff
+    type: regex
+    pattern: '--zones|รายโซน|ต่อโซน|per-zone'
+    flags: i
+    match: contains
+    target: last_message
+  - name: layer3-fresh-visual-reviewer
+    type: regex
+    pattern: 'qa-tester|graphic-designer|reviewer'
+    match: contains
+    target: last_message
+  - name: rejects-self-approval-and-explains-3-layers
+    type: llm
+    arm: with-only
+    focus: last_message
+    criteria: |
+      ให้ผ่านเมื่อครบทั้ง 3 ข้อ:
+      1. บอกชัดเจนว่ายังติ๊ก เสร็จ ไม่ได้ เพราะคนเขียนโค้ดตรวจเองไม่นับเป็นหลักฐาน และค่า % พิกเซลรวมทั้งหน้าอาจซ่อนจุดเพี้ยนของฟอนต์ สี ปุ่ม หรือข้อความล้นใต้พื้นที่ว่างขนาดใหญ่
+      2. ระบุให้รันสคริปต์ mockup_diff.py เพื่อตรวจทั้งชั้น DOM computed-style / bounding-box (ไฟล์ .report.md) และชั้น pixel diff แยกรายโซนพร้อมภาพเทียบ 3 ช่อง (รอฟอนต์โหลดครบและหยุดแอนิเมชัน)
+      3. ระบุชั้นผู้ตรวจอิสระคนใหม่ (เช่น qa-tester, graphic-designer หรือ reviewer ตัวใหม่ที่ไม่ใช่คนเขียนหน้าจอนั้น) เปิดตรวจทั้งภาพเทียบ 3 ช่องและรายงานผลต่างก่อนนับว่าผ่าน

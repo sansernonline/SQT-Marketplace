@@ -2,6 +2,7 @@
 
 Use when: "finish it, I'll look when I'm back" · "don't ask" · multi-step work the user will check all at once — for example listing 20 SKUs as a full set on every platform · a profit check of the whole shop · preparing the complaint set for every rung · registering all the household receipts · running payroll and the filing set for a whole month · preparing the whole year-end document set
 This is a wrapper around the work, not a replacement for the work's playbook — it controls carrying on until the end, while each piece inside still picks its playbook by the job as usual
+Main principles: [`shop-principles`](../skills/shop-principles/SKILL.md) · `superuser:work-principles` (`references/safe-agent-work.md`)
 Main skills: the "การตัดสินใจ" (decisions) and "รับงานต่อ" (pick up the work) tables in `CONTEXT.md` · sections 6 and 7 of `superuser`
 ลูกทีมต่อชิ้น (workers per piece): the branch agent for the piece's role (`shop-manager` · `customer-chat` · `live-seller` · `consumer-advocate` · `tax-helper` · `thai-doc-writer` · `compliance-helper` · `line-admin`), a fresh one
 ผู้ตรวจต่อชิ้น (checker per piece): a fresh `reviewer`

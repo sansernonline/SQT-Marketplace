@@ -34,15 +34,15 @@ agent 9 · skill 27 (ของ plugin 14 · ของกลางจาก super
 
 | playbook | ทำอะไร | ขั้น |
 |---|---|---|
-| [`account-hold`](#pb-account-hold) | shop suspended or payouts held | 8 |
+| [`account-hold`](#pb-account-hold) | ร้านถูกระงับหรือเงินถูกพัก | 8 |
 | [`autonomous-commerce`](#pb-autonomous-commerce) | ระบบขายอัตโนมัติหลายช่องทาง | 6 |
 | [`business-doc`](#pb-business-doc) | ร่างเอกสารธุรกิจ | 5 |
 | [`business-launch`](#pb-business-launch) | เปิดร้านใหม่ตั้งแต่จดทะเบียนถึงลงสินค้าชิ้นแรก | 8 |
 | [`buy-decision`](#pb-buy-decision) | ตัดสินใจซื้อของ | 6 |
 | [`complaint`](#pb-complaint) | ร้องเรียนหรือขอคืนเงิน | 6 |
 | [`customer-issue`](#pb-customer-issue) | แก้ปัญหาลูกค้าและรีวิว | 5 |
-| [`data-breach`](#pb-data-breach) | customer data leaked, the 72 hours | 6 |
-| [`hire-and-payroll`](#pb-hire-and-payroll) | first hire through the first payslip | 8 |
+| [`data-breach`](#pb-data-breach) | รับมือข้อมูลลูกค้ารั่ว 72 ชั่วโมง | 6 |
+| [`hire-and-payroll`](#pb-hire-and-payroll) | จ้างคนแรกจนถึงสลิปเงินเดือนแรก | 8 |
 | `learn-from-session` | เรียนรู้จากงานที่ทำ (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
 | [`line-oa`](#pb-line-oa) | ตั้งและใช้ LINE OA | 6 |
 | [`live-session`](#pb-live-session) | วางแผนไลฟ์ขาย | 4 |
@@ -52,7 +52,7 @@ agent 9 · skill 27 (ของ plugin 14 · ของกลางจาก super
 | [`pdpa-setup`](#pb-pdpa-setup) | ตั้งระบบ PDPA | 5 |
 | [`pricing-check`](#pb-pricing-check) | ตรวจราคาและกำไร | 5 |
 | [`review`](#pb-review) | ตรวจงานที่เสร็จแล้ว | 8 |
-| [`shop-score-recovery`](#pb-shop-score-recovery) | win back a falling shop score | 8 |
+| [`shop-score-recovery`](#pb-shop-score-recovery) | กู้คะแนนร้านและแก้คะแนนโทษ | 8 |
 | [`stock-sync`](#pb-stock-sync) | ซิงก์สต็อกหลายร้าน | 5 |
 | `team-project` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 9 |
 | [`unattended-run`](#pb-unattended-run) | งานยาวไม่ต้องเฝ้า | 7 |
@@ -61,9 +61,9 @@ agent 9 · skill 27 (ของ plugin 14 · ของกลางจาก super
 
 <a id="pb-account-hold"></a>
 
-### shop suspended or payouts held · `account-hold`
+### ร้านถูกระงับหรือเงินถูกพัก · `account-hold`
 
-![shop suspended or payouts held](playbooks/account-hold.png)
+![ร้านถูกระงับหรือเงินถูกพัก](playbooks/account-hold.png)
 
 <a id="pb-autonomous-commerce"></a>
 
@@ -103,15 +103,15 @@ agent 9 · skill 27 (ของ plugin 14 · ของกลางจาก super
 
 <a id="pb-data-breach"></a>
 
-### customer data leaked, the 72 hours · `data-breach`
+### รับมือข้อมูลลูกค้ารั่ว 72 ชั่วโมง · `data-breach`
 
-![customer data leaked, the 72 hours](playbooks/data-breach.png)
+![รับมือข้อมูลลูกค้ารั่ว 72 ชั่วโมง](playbooks/data-breach.png)
 
 <a id="pb-hire-and-payroll"></a>
 
-### first hire through the first payslip · `hire-and-payroll`
+### จ้างคนแรกจนถึงสลิปเงินเดือนแรก · `hire-and-payroll`
 
-![first hire through the first payslip](playbooks/hire-and-payroll.png)
+![จ้างคนแรกจนถึงสลิปเงินเดือนแรก](playbooks/hire-and-payroll.png)
 
 <a id="pb-line-oa"></a>
 
@@ -163,9 +163,9 @@ agent 9 · skill 27 (ของ plugin 14 · ของกลางจาก super
 
 <a id="pb-shop-score-recovery"></a>
 
-### win back a falling shop score · `shop-score-recovery`
+### กู้คะแนนร้านและแก้คะแนนโทษ · `shop-score-recovery`
 
-![win back a falling shop score](playbooks/shop-score-recovery.png)
+![กู้คะแนนร้านและแก้คะแนนโทษ](playbooks/shop-score-recovery.png)
 
 <a id="pb-stock-sync"></a>
 

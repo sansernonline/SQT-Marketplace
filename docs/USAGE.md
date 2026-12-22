@@ -12,7 +12,7 @@
 
 ## SuperUser — ประตูหน้าเดียวของงานหลายขั้น
 
-![การทำงานของ superuser](plugins/software-development/flow.png)
+![แผนผังและการทำงานของ superuser](plugins/software-development/map.png)
 
 ```
 /software-development:superuser แก้บั๊กหน้ารายงาน วันที่ขึ้นเป็นค่าว่าง
