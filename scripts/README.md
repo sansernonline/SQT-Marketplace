@@ -6,18 +6,21 @@
 
 ```
 scripts/
-├─ build-dist.cmd      ← ตัวที่รันบ่อยสุด: ตรวจ → sync → build ในคลิกเดียว
+├─ build-dist.cmd      ← ตัวที่รันบ่อยสุดก่อน commit: ตรวจ → sync → build ในคลิกเดียว
+├─ update-plugins.cmd  ← อัปเดตปลั๊กอินในเครื่องทุกปลายทางในคลิกเดียว
 ├─ check/              ตรวจว่าของในรีโปถูกต้อง
 ├─ sync/               ทำให้ไฟล์ที่ต้องเหมือนกันตรงกัน
 ├─ build/              สร้าง dist/ สำหรับเครื่องมืออื่น
 ├─ publish/            ส่ง dist/hermes ขึ้น AnyMemory
 ├─ diagrams/           สร้างรูปใน docs/plugins/ จากไฟล์จริง
+├─ mcp/                ต้นแบบ MCP server ที่เขียนเอง (เช่น set-data-mcp)
 └─ install/            ติดตั้งลงเครื่อง
 ```
 
 | กลุ่ม | ไฟล์ | ทำอะไร | รันเมื่อไหร่ |
 |---|---|---|---|
 | — | `build-dist.cmd` | รัน validate → `claude plugin validate --strict` (ตัวตรวจทางการ ข้ามถ้าเครื่องไม่มี Claude Code) → sync-docs → sync-file-map → build-targets → publish-amem (ข้ามถ้าไม่ได้ตั้งค่า AMEM) ต่อกัน หยุดทันทีถ้าขั้นไหนล้ม (ดับเบิลคลิกได้) | **ก่อน commit** แทนการรันทีละคำสั่ง |
+| — | `update-plugins.cmd` | ตรวจว่า `dist/` ตรงกับ `plugins/` (ถ้าเก่าจะสร้างใหม่ให้ก่อน) แล้วเรียก `install/update-all-plugins.mjs` อัปเดตปลั๊กอินทุกเครื่องมือในเครื่องนี้ (ดับเบิลคลิกได้) | **หลังดึงรุ่นใหม่** หรือหลังแก้ `plugins/` |
 | **check** | `check/validate-marketplace.mjs` | ตรวจ frontmatter / ชื่อ / ความยาว ของทุก skill · agent · plugin | **ก่อน commit ทุกครั้ง** |
 | check | `check/validate-manifests.mjs` | ตรวจ manifest ของทุกเครื่องมือในคำสั่งเดียว: `marketplace.json` · `plugin.json` · `hooks.json` (ไฟล์ที่ hook เรียกต้องมี) · `dist/gemini-cli` · `dist/kimi` · `dist/codex/*.toml` · zip ของ claude.ai · รุ่นใน dist ต้องตรง `plugin.json` · `--source-only` ข้าม dist · `--fail-code=2` สำหรับ hook ที่ต้องล้มแบบปิดประตู · `--self-test` | **pre-commit hook เรียกคำสั่งนี้** · และใน CI |
 | check | `check/content-checks.mjs` + `check/internal-terms.json` | ตัวตรวจเนื้อหา 3 ข้อ: ไฟล์ `CREATION-LOG.md` · `pressure-test*.md` · `test-*.md` ที่รากโฟลเดอร์ skill (agent อ่านเป็นคำสั่งจริง) · คำภายใน (`Phase N` · `Criterion N` · `UAT`) ในโค้ด เทสต์ README ราก และข้อความ commit · อักขระล่องหนใน markdown นอกบล็อกโค้ด (bidi · U+2028 · BOM กลางไฟล์ = error · zero-width · NBSP = warning) · `--commit-msg <ไฟล์>` ตรวจข้อความ commit | `validate-marketplace` เรียกให้ · hook commit เรียก `--commit-msg` ได้ |
@@ -26,13 +29,16 @@ scripts/
 | **sync** | `sync/sync-docs.mjs` | เขียนตัวเลขนับและรายการ skill ในเอกสารจากของจริงใน `plugins/` | **หลังเพิ่มหรือลบ skill / agent / command** |
 | sync | `sync/sync-superuser.mjs` | คัดลอกไฟล์กลางของ skill `superuser` (reference · บล็อก `superuser:begin`) ไปทุก plugin · คัดลอก `install/CLAUDE.global.md` เป็น `plugins/superuser/hooks/core-rules.md` (มีหัวเก็บ hash · สำเนาที่ถูกแก้มือ sync ไม่เขียนทับ ให้แก้ที่ต้นฉบับ) · ตรวจว่า skill · agent · hook กลางอยู่ใน `superuser` ที่เดียว และทุก plugin ประกาศ `dependencies` · ตรวจชื่อ skill ใน `skill-router.json` · `--check` ตรวจอย่างเดียว | **หลังแก้อะไรใน `plugins/superuser` หรือ `CLAUDE.global.md`** |
 | sync | `sync/sync-file-map.mjs` + `sync/file-map-th.json` | เขียน `docs/FILE-MAP.md` แผนผังไฟล์ของทุก plugin พร้อมคำอธิบายไทย · skill หรือ agent ใหม่ที่ยังไม่มีคำอธิบายใน `file-map-th.json` → แจ้งชื่อแล้ว exit 1 · `--check` ตรวจอย่างเดียว | **หลังเพิ่มหรือลบ skill / agent / playbook** (`build-dist.cmd` รันให้แล้ว) |
-| sync | `sync/sync-prompt-rules.mjs` | เขียนบล็อกกฎร่วม `<!-- rules:begin/end -->` ในทุกไฟล์ `prompt/software-development/*-prompt.md` ให้ตรงกับ `RULES` ในสคริปต์ (ต้นฉบับที่เดียว · กฎเฉพาะไฟล์วางใต้ `rules:end`) · `--check` ตรวจอย่างเดียว · `validate-marketplace` ตรวจให้ด้วย | **หลังแก้กฎร่วมของ prompt** — แก้ `RULES` แล้วรัน |
+| sync | `sync/sync-prompt-rules.mjs` | เขียนบล็อกกฎร่วม `<!-- rules:begin/end -->` ในทุกไฟล์ `prompt/<plugin>/*-prompt.md` ทั้ง 6 โฟลเดอร์ให้ตรงกับ `RULES_BY_PLUGIN` ในสคริปต์ (ต้นฉบับที่เดียว · กฎเฉพาะไฟล์วางใต้ `rules:end`) · `--bootstrap` ครอบ marker ให้ไฟล์ใหม่ · `--check` ตรวจอย่างเดียว · `validate-marketplace` ตรวจให้ด้วย | **หลังแก้กฎร่วมของ prompt** — แก้ `RULES_BY_PLUGIN` แล้วรัน |
 | sync | `sync/sync-includes.mjs` | ไฟล์แม่แบบ (README · prompt · เอกสาร) ดึงหัวข้อจาก skill ด้วย marker ต้นบรรทัด `<!-- include: <path>#<หัวข้อ> -->` … `<!-- /include -->` · สคริปต์เขียนเนื้อหัวข้อทับระหว่าง marker · `--check` ล้มเมื่อไม่ตรงหรือหาหัวข้อไม่เจอ · ให้ skill เป็นต้นฉบับเดียว | **หลังแก้หัวข้อ skill ที่มีไฟล์อื่นดึงไป** |
+| sync | `sync/sync-principles.mjs` | เขียน `docs/PRINCIPLES.md` รวมหลักคิดของทุก plugin และ playbook ที่ใช้ จาก `plugins/*/principles/` กับบรรทัด `Main principles:` · มี `--check` และ `--self-test` | **หลังแก้หลักคิดหรือบรรทัด Main principles** |
 | sync | `sync/update-skills.mjs` + `sync/prior-names.json` | อัปเดตสำเนา skill ที่ผู้ใช้คัดลอกไปในโปรเจกต์ (`--from dist/codex/<plugin>/.agents/skills --to <ปลายทาง>`) ด้วย manifest แฮชรายไฟล์ · เขียนทับเฉพาะไฟล์ที่ผู้ใช้ไม่ได้แก้ · แปลงชื่อเก่า (`prior-names.json`) · ลบของเลิกใช้ · `--dry-run` · `--self-test` | เมื่อผู้ใช้ขออัปเดตสำเนา · เพิ่มแถวใน `prior-names.json` เมื่อเปลี่ยนชื่อ skill |
 | **build** | `build/build-targets.mjs` | สร้าง `dist/` สำหรับ claude.ai (zip), Codex CLI, Gemini CLI และหน้าเว็บ ChatGPT / Gemini จาก `plugins/` | **หลังแก้อะไรก็ได้ใน `plugins/`** แล้ว commit `dist/` ไปด้วย |
 | **publish** | `publish/publish-amem.mjs` | ส่ง `dist/hermes/<plugin>/skills` ขึ้น AnyMemory เป็น agent `hermes-<plugin>` 1 ตัวต่อ plugin · `SKILL.md` ที่ไม่มี `version` ได้รุ่นของ plugin ในสำเนาที่ส่ง (ไม่แก้ `dist/`) · ตรวจเพดานของ server ก่อนส่ง (ไฟล์ละ 16 MiB · 3,000 ไฟล์ · คำขอ 64 MiB) แล้วเทียบรุ่นที่ AMEM เก็บกับที่ส่ง · ใช้ `AMEM_URL` และ `AMEM_PUBLISH_KEY` (key แบบ publish จากหน้าเว็บ AMEM) · `--plugin=<ชื่อ>` · `--dry-run` · `--self-test` | `build-dist.cmd` รันให้หลัง merge · เครื่อง client ดึงด้วย `amem-skill sync --agent hermes-<plugin>` |
 | **diagrams** | `diagrams/make.py` | สร้างรูปราว 125 รูปและหน้า README ใน `docs/plugins/` จากไฟล์จริง (ดู [หัวข้อ 6](#6--diagrams)) | **หลังเพิ่มหรือแก้ agent · skill · playbook** |
-| **install** | `install/install-marketplace.ps1` | ติดตั้ง marketplace นี้จากโฟลเดอร์ในเครื่อง | ครั้งแรก และเมื่อเพิ่ม plugin ใหม่ |
+| **mcp** | `mcp/set-data-mcp/server.py` | MCP server ข้อมูลตลาดหลักทรัพย์ไทยแบบอ่านอย่างเดียวบน SQLite (`stdio`) สำหรับต่อยอดเข้า Settrade Open API (ดู `mcp/set-data-mcp/README.md` และ `docs/MCP.md`) | เมื่อต้องการต่อ MCP ข้อมูลหุ้นไทยเข้า Claude Code หรือ Codex CLI |
+| **install** | `install/update-all-plugins.mjs` + `.ps1` / `.sh` | อัปเดตปลั๊กอินทั้งหมดในคำสั่งเดียวให้ Claude CLI (`~/.claude/plugins` + `CLAUDE.md` + `statusline`), Claude Desktop (แท็บ Code + คัดแยกชุด `.zip` สำหรับ Cowork/เว็บ), Google Antigravity (`agy` ถอนก่อนลงซ้ำ), Gemini (CLI + เว็บ), Kimi CLI และ ChatGPT · รองรับ `--dry-run` · `--targets` · `--install-missing` · `--sync-dir` · `--self-test` | **หลังดึงรุ่นใหม่จาก git** หรือหลังรัน `build-dist.cmd` |
+| install | `install/install-marketplace.ps1` | ติดตั้ง marketplace นี้จากโฟลเดอร์ในเครื่อง | ครั้งแรก และเมื่อเพิ่ม plugin ใหม่ |
 | install | `install/install-global-rules.ps1` / `.sh` | ติดตั้ง `CLAUDE.global.md` เป็น `~/.claude/CLAUDE.md` (สำรองไฟล์เดิมก่อน) แล้วเรียก `install-statusline.mjs` ต่อ | ครั้งแรกบนเครื่องใหม่ และหลังแก้กฎ |
 | install | `install/install-statusline.mjs` | ติดตั้งแถบล่างของ superuser: คัดลอกตัวเรียกไป `~/.claude/superuser/` และตั้ง `statusLine` ใน `settings.json` (สำรองก่อน · ไม่ทับ status line ของคนอื่น เว้นแต่ `--force`) | ครั้งแรกบนเครื่องใหม่ (install-global-rules เรียกให้เอง) |
 | install | `install/install-keybindings.mjs` | ปิดปุ่ม Esc ในช่องแชตไม่ให้หยุดงาน (ใช้ Ctrl+C แทน) โดยใส่ `"escape": null` ในบล็อก `Chat` ของ `keybindings.json` (สำรองก่อน · ไม่ทับปุ่มที่ตั้งเอง) · **ไม่ได้ผูกกับ install-global-rules** เพราะเปลี่ยนการใช้ปุ่มของเจ้าของเครื่อง ต้องรันเองเมื่ออยากได้ · ย้อนกลับ: ลบบรรทัด `"escape": null` ออก | เมื่อเจ้าของอยากปิด Esc |
@@ -233,3 +239,26 @@ python scripts/diagrams/make.py trading-finance   # เฉพาะ plugin เ�
 | `pages.py` | เขียน `docs/plugins/README.md` และ README ของแต่ละ plugin — อย่าแก้หน้าพวกนั้นด้วยมือ |
 
 **แก้ playbook แล้ว build พิมพ์ `เตือน:`** → แก้ `steps` ใน `labels/<plugin>.json` ให้จำนวนเท่ากับขั้นในไฟล์จริง แล้วรันใหม่
+
+---
+
+## 7 · update-all-plugins.mjs
+
+```bash
+scripts\update-plugins.cmd --dry-run                                                  # ดูก่อนว่าจะอัปเดตตัวไหนบ้าง
+scripts\update-plugins.cmd                                                            # อัปเดตทุกเครื่องมือในเครื่องนี้
+node scripts/install/update-all-plugins.mjs --targets=claude-cli,antigravity,gemini   # เลือกเฉพาะบางเครื่องมือ
+node scripts/install/update-all-plugins.mjs --sync-dir="G:/My Drive/SQT" --mark-web-synced
+node scripts/install/update-all-plugins.mjs --self-test                               # ทดสอบตัวเองในโฟลเดอร์ชั่วคราว
+```
+
+สคริปต์อ่านรายชื่อปลั๊กอินและเลขรุ่นล่าสุดจาก `.claude-plugin/marketplace.json` และ `plugins/<plugin>/.claude-plugin/plugin.json` แล้วจัดการแต่ละปลายทางตามวิธีของเครื่องมือนั้น:
+
+| ปลายทาง (`--targets`) | สิ่งที่สคริปต์ทำ |
+|---|---|
+| `claude-cli` | รัน `claude plugin marketplace update sqt-marketplace` ตามด้วย `claude plugin update <plugin>@sqt-marketplace -y` เฉพาะตัวที่รุ่นเก่ากว่า และซิงก์ `CLAUDE.global.md` ลง `~/.claude/CLAUDE.md` พร้อม `statusline.mjs` |
+| `claude-desktop` | แท็บ Code ใช้ชุดเดียวกับ `claude-cli` · ส่วน Cowork และแชทบน `claude.ai` จะเทียบแฮช SHA-256 ของ `dist/claude-web/<plugin>.zip` กับรอบที่บันทึกซิงก์ไว้ เพื่อบอกเฉพาะไฟล์ `.zip` ที่ต้องอัปโหลดใหม่ |
+| `antigravity` | ลบโฟลเดอร์ค้าง `.install-*` ใน `~/.gemini/config/plugins/` แล้วรัน `agy plugin uninstall sqt-<plugin>` ก่อน `agy plugin install ./dist/antigravity/<plugin>` (ป้องกัน `Access is denied` บน Windows ตอนเปิดโปรแกรม Antigravity ค้างไว้) และคืนสถานะ `disable` ถ้าเดิมผู้ใช้ปิดไว้ |
+| `gemini` (`gemini-cli` + `gemini-web`) | ฝั่ง CLI อัปเดต `~/.gemini/extensions/sqt-<plugin>` จาก `dist/gemini-cli/<plugin>` พร้อมรักษาค่าใน `extension-enablement.json` · ฝั่งเว็บตรวจชุด `dist/chat-web/` และซิงก์เข้าโฟลเดอร์ Google Drive เมื่อระบุ `--sync-dir` |
+| `kimi` | ถ้ามีคำสั่ง `kimi` ใน `PATH` จะรัน `kimi plugin install ./dist/kimi/<plugin>` ให้ตัวที่ติดตั้งไว้แล้ว (หรือลงเพิ่มเมื่อใส่ `--install-missing`) · ถ้ายังไม่ได้ติดตั้ง Kimi CLI ในเครื่องจะข้ามและแสดงคำสั่ง `/plugins install` สำหรับวางในหน้าจอ Kimi |
+| `chatgpt` | ตรวจเพดานของ `dist/chat-web/<plugin>/<role>/` (`instructions.md` ไม่เกิน 8,000 ตัวอักษร และรวมไม่เกิน 10 ไฟล์ต่อบทบาท) แล้วเทียบแฮชรายบทบาทเพื่อแจ้งเฉพาะบทบาทที่เนื้อหาเปลี่ยน |
