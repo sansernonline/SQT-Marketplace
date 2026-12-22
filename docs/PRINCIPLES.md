@@ -87,15 +87,15 @@ playbook ที่ใช้: `learn-from-session`
 
 ### playbook ของ superuser ใช้หลักคิดไหน
 
-| playbook | ไฟล์หลักคิดที่อ้าง |
-|---|---|
-| [`document`](../plugins/superuser/playbooks/playbook-document.md) | อ้างที่ตัว skill หลักคิด |
-| [`learn-from-session`](../plugins/superuser/playbooks/playbook-learn-from-session.md) | `skill-authoring` · `delegate-and-verify` |
-| [`pickup-and-pause`](../plugins/superuser/playbooks/playbook-pickup-and-pause.md) | `delegate-and-verify` |
-| [`research`](../plugins/superuser/playbooks/playbook-research.md) | `research-and-decisions` |
-| [`review`](../plugins/superuser/playbooks/playbook-review.md) | `delegate-and-verify` |
-| [`team-project`](../plugins/superuser/playbooks/playbook-team-project.md) | `delegate-and-verify` · `safe-agent-work` |
-| [`unattended-run`](../plugins/superuser/playbooks/playbook-unattended-run.md) | `safe-agent-work` |
+| playbook | ไฟล์หลักคิดที่อ้าง | ไฟล์ประกอบใน skill |
+|---|---|---|
+| [`document`](../plugins/superuser/playbooks/playbook-document.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | - |
+| [`learn-from-session`](../plugins/superuser/playbooks/playbook-learn-from-session.md) | [`skill-authoring`](../plugins/superuser/principles/work-principles/references/skill-authoring.md) · [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) | - |
+| [`pickup-and-pause`](../plugins/superuser/playbooks/playbook-pickup-and-pause.md) | [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) | - |
+| [`research`](../plugins/superuser/playbooks/playbook-research.md) | [`research-and-decisions`](../plugins/superuser/principles/work-principles/references/research-and-decisions.md) | - |
+| [`review`](../plugins/superuser/playbooks/playbook-review.md) | [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) | - |
+| [`team-project`](../plugins/superuser/playbooks/playbook-team-project.md) | [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) · [`safe-agent-work`](../plugins/superuser/principles/work-principles/references/safe-agent-work.md) | - |
+| [`unattended-run`](../plugins/superuser/playbooks/playbook-unattended-run.md) | [`safe-agent-work`](../plugins/superuser/principles/work-principles/references/safe-agent-work.md) | - |
 
 ## e-commerce
 
@@ -214,32 +214,32 @@ playbook ที่ใช้: `business-doc` · `business-launch` · `data-breach
 
 ### playbook ของ e-commerce ใช้หลักคิดไหน
 
-| playbook | ไฟล์หลักคิดที่อ้าง |
-|---|---|
-| [`account-hold`](../plugins/e-commerce/playbooks/playbook-account-hold.md) | `shop-money` · `selling` |
-| [`autonomous-commerce`](../plugins/e-commerce/playbooks/playbook-autonomous-commerce.md) | `shop-money` · `marketing` · `selling` |
-| [`business-doc`](../plugins/e-commerce/playbooks/playbook-business-doc.md) | `thai-paperwork` · `business-setup` |
-| [`business-launch`](../plugins/e-commerce/playbooks/playbook-business-launch.md) | `business-setup` · `thai-paperwork` |
-| [`buy-decision`](../plugins/e-commerce/playbooks/playbook-buy-decision.md) | `buying` |
-| [`complaint`](../plugins/e-commerce/playbooks/playbook-complaint.md) | `customer-care` · `buying` |
-| [`customer-issue`](../plugins/e-commerce/playbooks/playbook-customer-issue.md) | `customer-care` |
-| [`data-breach`](../plugins/e-commerce/playbooks/playbook-data-breach.md) | `thai-paperwork` · `customer-care` |
-| [`hire-and-payroll`](../plugins/e-commerce/playbooks/playbook-hire-and-payroll.md) | `thai-paperwork` · `shop-money` |
-| [`learn-from-session`](../plugins/e-commerce/playbooks/playbook-learn-from-session.md) | `skill-authoring` · `delegate-and-verify` |
-| [`line-oa`](../plugins/e-commerce/playbooks/playbook-line-oa.md) | `line-oa` |
-| [`live-session`](../plugins/e-commerce/playbooks/playbook-live-session.md) | `selling` |
-| [`marketing-campaign`](../plugins/e-commerce/playbooks/playbook-marketing-campaign.md) | `selling` · `marketing` |
-| [`monthly-close`](../plugins/e-commerce/playbooks/playbook-monthly-close.md) | `shop-money` · `thai-paperwork` |
-| [`new-product`](../plugins/e-commerce/playbooks/playbook-new-product.md) | `selling` · `shop-money` |
-| [`pdpa-setup`](../plugins/e-commerce/playbooks/playbook-pdpa-setup.md) | `thai-paperwork` |
-| [`pricing-check`](../plugins/e-commerce/playbooks/playbook-pricing-check.md) | `shop-money` |
-| [`review`](../plugins/e-commerce/playbooks/playbook-review.md) | อ้างที่ตัว skill หลักคิด |
-| [`shop-score-recovery`](../plugins/e-commerce/playbooks/playbook-shop-score-recovery.md) | `selling` · `customer-care` |
-| [`stock-sync`](../plugins/e-commerce/playbooks/playbook-stock-sync.md) | `shop-money` |
-| [`team-project`](../plugins/e-commerce/playbooks/playbook-team-project.md) | `delegate-and-verify` · `safe-agent-work` |
-| [`unattended-run`](../plugins/e-commerce/playbooks/playbook-unattended-run.md) | `safe-agent-work` |
-| [`warranty-claim`](../plugins/e-commerce/playbooks/playbook-warranty-claim.md) | `customer-care` · `buying` |
-| [`year-end`](../plugins/e-commerce/playbooks/playbook-year-end.md) | `thai-paperwork` |
+| playbook | ไฟล์หลักคิดที่อ้าง | ไฟล์ประกอบใน skill |
+|---|---|---|
+| [`account-hold`](../plugins/e-commerce/playbooks/playbook-account-hold.md) | [`shop-money`](../plugins/e-commerce/principles/shop-principles/references/shop-money.md) · [`selling`](../plugins/e-commerce/principles/shop-principles/references/selling.md) | - |
+| [`autonomous-commerce`](../plugins/e-commerce/playbooks/playbook-autonomous-commerce.md) | [`shop-money`](../plugins/e-commerce/principles/shop-principles/references/shop-money.md) · [`marketing`](../plugins/e-commerce/principles/shop-principles/references/marketing.md) · [`selling`](../plugins/e-commerce/principles/shop-principles/references/selling.md) | - |
+| [`business-doc`](../plugins/e-commerce/playbooks/playbook-business-doc.md) | [`thai-paperwork`](../plugins/e-commerce/principles/shop-principles/references/thai-paperwork.md) · [`business-setup`](../plugins/e-commerce/principles/shop-principles/references/business-setup.md) | - |
+| [`business-launch`](../plugins/e-commerce/playbooks/playbook-business-launch.md) | [`business-setup`](../plugins/e-commerce/principles/shop-principles/references/business-setup.md) · [`thai-paperwork`](../plugins/e-commerce/principles/shop-principles/references/thai-paperwork.md) | - |
+| [`buy-decision`](../plugins/e-commerce/playbooks/playbook-buy-decision.md) | [`buying`](../plugins/e-commerce/principles/shop-principles/references/buying.md) | - |
+| [`complaint`](../plugins/e-commerce/playbooks/playbook-complaint.md) | [`customer-care`](../plugins/e-commerce/principles/shop-principles/references/customer-care.md) · [`buying`](../plugins/e-commerce/principles/shop-principles/references/buying.md) | - |
+| [`customer-issue`](../plugins/e-commerce/playbooks/playbook-customer-issue.md) | [`customer-care`](../plugins/e-commerce/principles/shop-principles/references/customer-care.md) | - |
+| [`data-breach`](../plugins/e-commerce/playbooks/playbook-data-breach.md) | [`thai-paperwork`](../plugins/e-commerce/principles/shop-principles/references/thai-paperwork.md) · [`customer-care`](../plugins/e-commerce/principles/shop-principles/references/customer-care.md) | - |
+| [`hire-and-payroll`](../plugins/e-commerce/playbooks/playbook-hire-and-payroll.md) | [`thai-paperwork`](../plugins/e-commerce/principles/shop-principles/references/thai-paperwork.md) · [`shop-money`](../plugins/e-commerce/principles/shop-principles/references/shop-money.md) | - |
+| [`learn-from-session`](../plugins/e-commerce/playbooks/playbook-learn-from-session.md) | [`skill-authoring`](../plugins/superuser/principles/work-principles/references/skill-authoring.md) · [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) | - |
+| [`line-oa`](../plugins/e-commerce/playbooks/playbook-line-oa.md) | [`line-oa`](../plugins/e-commerce/principles/shop-principles/references/line-oa.md) | - |
+| [`live-session`](../plugins/e-commerce/playbooks/playbook-live-session.md) | [`selling`](../plugins/e-commerce/principles/shop-principles/references/selling.md) | - |
+| [`marketing-campaign`](../plugins/e-commerce/playbooks/playbook-marketing-campaign.md) | [`selling`](../plugins/e-commerce/principles/shop-principles/references/selling.md) · [`marketing`](../plugins/e-commerce/principles/shop-principles/references/marketing.md) | - |
+| [`monthly-close`](../plugins/e-commerce/playbooks/playbook-monthly-close.md) | [`shop-money`](../plugins/e-commerce/principles/shop-principles/references/shop-money.md) · [`thai-paperwork`](../plugins/e-commerce/principles/shop-principles/references/thai-paperwork.md) | - |
+| [`new-product`](../plugins/e-commerce/playbooks/playbook-new-product.md) | [`selling`](../plugins/e-commerce/principles/shop-principles/references/selling.md) · [`shop-money`](../plugins/e-commerce/principles/shop-principles/references/shop-money.md) | - |
+| [`pdpa-setup`](../plugins/e-commerce/playbooks/playbook-pdpa-setup.md) | [`thai-paperwork`](../plugins/e-commerce/principles/shop-principles/references/thai-paperwork.md) | - |
+| [`pricing-check`](../plugins/e-commerce/playbooks/playbook-pricing-check.md) | [`shop-money`](../plugins/e-commerce/principles/shop-principles/references/shop-money.md) | - |
+| [`review`](../plugins/e-commerce/playbooks/playbook-review.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | - |
+| [`shop-score-recovery`](../plugins/e-commerce/playbooks/playbook-shop-score-recovery.md) | [`selling`](../plugins/e-commerce/principles/shop-principles/references/selling.md) · [`customer-care`](../plugins/e-commerce/principles/shop-principles/references/customer-care.md) | - |
+| [`stock-sync`](../plugins/e-commerce/playbooks/playbook-stock-sync.md) | [`shop-money`](../plugins/e-commerce/principles/shop-principles/references/shop-money.md) | - |
+| [`team-project`](../plugins/e-commerce/playbooks/playbook-team-project.md) | [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) · [`safe-agent-work`](../plugins/superuser/principles/work-principles/references/safe-agent-work.md) | - |
+| [`unattended-run`](../plugins/e-commerce/playbooks/playbook-unattended-run.md) | [`safe-agent-work`](../plugins/superuser/principles/work-principles/references/safe-agent-work.md) | - |
+| [`warranty-claim`](../plugins/e-commerce/playbooks/playbook-warranty-claim.md) | [`customer-care`](../plugins/e-commerce/principles/shop-principles/references/customer-care.md) · [`buying`](../plugins/e-commerce/principles/shop-principles/references/buying.md) | - |
+| [`year-end`](../plugins/e-commerce/playbooks/playbook-year-end.md) | [`thai-paperwork`](../plugins/e-commerce/principles/shop-principles/references/thai-paperwork.md) | - |
 
 ## graphic-design
 
@@ -303,7 +303,7 @@ playbook ที่ใช้: `image-series` · `line-asset`
 7. Quiet beats loud
 8. Judged where it will live, and only defensible options are shown
 
-playbook ที่ใช้: `brand-setup`
+playbook ที่ใช้: ไม่มี playbook ที่อ้างไฟล์นี้โดยตรง
 
 ### [Long-form video (tutorial, review, interview, narrated presentation)](../plugins/graphic-design/principles/design-principles/references/long-video.md)
 
@@ -382,22 +382,22 @@ playbook ที่ใช้: ไม่มี playbook ที่อ้างไ�
 
 ### playbook ของ graphic-design ใช้หลักคิดไหน
 
-| playbook | ไฟล์หลักคิดที่อ้าง |
-|---|---|
-| [`asset-cleanup`](../plugins/graphic-design/playbooks/playbook-asset-cleanup.md) | อ้างที่ตัว skill หลักคิด |
-| [`brand-setup`](../plugins/graphic-design/playbooks/playbook-brand-setup.md) | `logo` · `meaning-first` · `guide` |
-| [`campaign`](../plugins/graphic-design/playbooks/playbook-campaign.md) | `banner` · `guide` |
-| [`design`](../plugins/graphic-design/playbooks/playbook-design.md) | `guide` · `thinking-to-finished` · `principles-map` |
-| [`icon-set`](../plugins/graphic-design/playbooks/playbook-icon-set.md) | `icon` · `print-and-rights` |
-| [`image-series`](../plugins/graphic-design/playbooks/playbook-image-series.md) | `product-images` · `line` · `thumbnail` · `guide` |
-| [`learn-from-session`](../plugins/graphic-design/playbooks/playbook-learn-from-session.md) | `skill-authoring` · `delegate-and-verify` |
-| [`line-asset`](../plugins/graphic-design/playbooks/playbook-line-asset.md) | `line` |
-| [`print-job`](../plugins/graphic-design/playbooks/playbook-print-job.md) | `print-and-rights` |
-| [`product-images`](../plugins/graphic-design/playbooks/playbook-product-images.md) | `product-images` |
-| [`review`](../plugins/graphic-design/playbooks/playbook-review.md) | อ้างที่ตัว skill หลักคิด |
-| [`team-project`](../plugins/graphic-design/playbooks/playbook-team-project.md) | `delegate-and-verify` · `safe-agent-work` |
-| [`unattended-run`](../plugins/graphic-design/playbooks/playbook-unattended-run.md) | `safe-agent-work` |
-| [`video`](../plugins/graphic-design/playbooks/playbook-video.md) | `guide` |
+| playbook | ไฟล์หลักคิดที่อ้าง | ไฟล์ประกอบใน skill |
+|---|---|---|
+| [`asset-cleanup`](../plugins/graphic-design/playbooks/playbook-asset-cleanup.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | - |
+| [`brand-setup`](../plugins/graphic-design/playbooks/playbook-brand-setup.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | [`logo`](../plugins/graphic-design/skills/design-by-type/references/logo.md) · [`meaning-first`](../plugins/graphic-design/skills/design-by-type/references/meaning-first.md) |
+| [`campaign`](../plugins/graphic-design/playbooks/playbook-campaign.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | [`banner`](../plugins/graphic-design/skills/design-by-type/references/banner.md) |
+| [`design`](../plugins/graphic-design/playbooks/playbook-design.md) | [`principles-map`](../plugins/graphic-design/principles/design-principles/references/principles-map.md) | [`thinking-to-finished`](../plugins/graphic-design/skills/design-by-type/references/thinking-to-finished.md) |
+| [`icon-set`](../plugins/graphic-design/playbooks/playbook-icon-set.md) | [`icon`](../plugins/graphic-design/principles/design-principles/references/icon.md) · [`print-and-rights`](../plugins/graphic-design/principles/design-principles/references/print-and-rights.md) | - |
+| [`image-series`](../plugins/graphic-design/playbooks/playbook-image-series.md) | [`product-images`](../plugins/graphic-design/principles/design-principles/references/product-images.md) · [`line`](../plugins/graphic-design/principles/design-principles/references/line.md) · [`thumbnail`](../plugins/graphic-design/principles/design-principles/references/thumbnail.md) | - |
+| [`learn-from-session`](../plugins/graphic-design/playbooks/playbook-learn-from-session.md) | [`skill-authoring`](../plugins/superuser/principles/work-principles/references/skill-authoring.md) · [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) | - |
+| [`line-asset`](../plugins/graphic-design/playbooks/playbook-line-asset.md) | [`line`](../plugins/graphic-design/principles/design-principles/references/line.md) | - |
+| [`print-job`](../plugins/graphic-design/playbooks/playbook-print-job.md) | [`print-and-rights`](../plugins/graphic-design/principles/design-principles/references/print-and-rights.md) | - |
+| [`product-images`](../plugins/graphic-design/playbooks/playbook-product-images.md) | [`product-images`](../plugins/graphic-design/principles/design-principles/references/product-images.md) | - |
+| [`review`](../plugins/graphic-design/playbooks/playbook-review.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | - |
+| [`team-project`](../plugins/graphic-design/playbooks/playbook-team-project.md) | [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) · [`safe-agent-work`](../plugins/superuser/principles/work-principles/references/safe-agent-work.md) | - |
+| [`unattended-run`](../plugins/graphic-design/playbooks/playbook-unattended-run.md) | [`safe-agent-work`](../plugins/superuser/principles/work-principles/references/safe-agent-work.md) | - |
+| [`video`](../plugins/graphic-design/playbooks/playbook-video.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | - |
 
 ## personal-life
 
@@ -559,39 +559,39 @@ playbook ที่ใช้: `travel-prep`
 
 ### playbook ของ personal-life ใช้หลักคิดไหน
 
-| playbook | ไฟล์หลักคิดที่อ้าง |
-|---|---|
-| [`bills`](../plugins/personal-life/playbooks/playbook-bills.md) | `life-admin` |
-| [`buy-home-or-car`](../plugins/personal-life/playbooks/playbook-buy-home-or-car.md) | `life-admin` · `planning` |
-| [`care-setup`](../plugins/personal-life/playbooks/playbook-care-setup.md) | `family-home` · `health-care` |
-| [`checkup-cycle`](../plugins/personal-life/playbooks/playbook-checkup-cycle.md) | `health-care` |
-| [`death-in-family`](../plugins/personal-life/playbooks/playbook-death-in-family.md) | `family-legal` |
-| [`decide-and-goals`](../plugins/personal-life/playbooks/playbook-decide-and-goals.md) | `planning` |
-| [`digital-safety`](../plugins/personal-life/playbooks/playbook-digital-safety.md) | `life-admin` |
-| [`doctor-visit`](../plugins/personal-life/playbooks/playbook-doctor-visit.md) | `health-care` |
-| [`documents`](../plugins/personal-life/playbooks/playbook-documents.md) | `life-admin` · `family-legal` |
-| [`family-week`](../plugins/personal-life/playbooks/playbook-family-week.md) | `family-home` |
-| [`freelance-and-negotiation`](../plugins/personal-life/playbooks/playbook-freelance-and-negotiation.md) | `career` |
-| [`habit-tracking`](../plugins/personal-life/playbooks/playbook-habit-tracking.md) | `health-care` · `planning` |
-| [`interview`](../plugins/personal-life/playbooks/playbook-interview.md) | `career` |
-| [`job-application`](../plugins/personal-life/playbooks/playbook-job-application.md) | `career` |
-| [`learn-from-session`](../plugins/personal-life/playbooks/playbook-learn-from-session.md) | `skill-authoring` · `delegate-and-verify` |
-| [`learning`](../plugins/personal-life/playbooks/playbook-learning.md) | `learning` · `tech-growth` |
-| [`maintenance`](../plugins/personal-life/playbooks/playbook-maintenance.md) | `life-admin` |
-| [`medication-routine`](../plugins/personal-life/playbooks/playbook-medication-routine.md) | `health-care` |
-| [`moving-house`](../plugins/personal-life/playbooks/playbook-moving-house.md) | `life-admin` |
-| [`offer-negotiation`](../plugins/personal-life/playbooks/playbook-offer-negotiation.md) | `career` |
-| [`profile-refresh`](../plugins/personal-life/playbooks/playbook-profile-refresh.md) | `career` |
-| [`promotion-case`](../plugins/personal-life/playbooks/playbook-promotion-case.md) | `career` |
-| [`review`](../plugins/personal-life/playbooks/playbook-review.md) | `life-admin` · `career` |
-| [`subscriptions`](../plugins/personal-life/playbooks/playbook-subscriptions.md) | `life-admin` |
-| [`teach-a-course`](../plugins/personal-life/playbooks/playbook-teach-a-course.md) | `teaching` |
-| [`team-project`](../plugins/personal-life/playbooks/playbook-team-project.md) | `delegate-and-verify` · `safe-agent-work` |
-| [`thesis`](../plugins/personal-life/playbooks/playbook-thesis.md) | `learning` |
-| [`travel-prep`](../plugins/personal-life/playbooks/playbook-travel-prep.md) | `travel` |
-| [`unattended-run`](../plugins/personal-life/playbooks/playbook-unattended-run.md) | `safe-agent-work` |
-| [`vehicle`](../plugins/personal-life/playbooks/playbook-vehicle.md) | `life-admin` |
-| [`weekly-reset`](../plugins/personal-life/playbooks/playbook-weekly-reset.md) | `planning` |
+| playbook | ไฟล์หลักคิดที่อ้าง | ไฟล์ประกอบใน skill |
+|---|---|---|
+| [`bills`](../plugins/personal-life/playbooks/playbook-bills.md) | [`life-admin`](../plugins/personal-life/principles/life-principles/references/life-admin.md) | - |
+| [`buy-home-or-car`](../plugins/personal-life/playbooks/playbook-buy-home-or-car.md) | [`life-admin`](../plugins/personal-life/principles/life-principles/references/life-admin.md) · [`planning`](../plugins/personal-life/principles/life-principles/references/planning.md) | - |
+| [`care-setup`](../plugins/personal-life/playbooks/playbook-care-setup.md) | [`family-home`](../plugins/personal-life/principles/life-principles/references/family-home.md) · [`health-care`](../plugins/personal-life/principles/life-principles/references/health-care.md) | - |
+| [`checkup-cycle`](../plugins/personal-life/playbooks/playbook-checkup-cycle.md) | [`health-care`](../plugins/personal-life/principles/life-principles/references/health-care.md) | - |
+| [`death-in-family`](../plugins/personal-life/playbooks/playbook-death-in-family.md) | [`family-legal`](../plugins/personal-life/principles/life-principles/references/family-legal.md) | - |
+| [`decide-and-goals`](../plugins/personal-life/playbooks/playbook-decide-and-goals.md) | [`planning`](../plugins/personal-life/principles/life-principles/references/planning.md) | - |
+| [`digital-safety`](../plugins/personal-life/playbooks/playbook-digital-safety.md) | [`life-admin`](../plugins/personal-life/principles/life-principles/references/life-admin.md) | - |
+| [`doctor-visit`](../plugins/personal-life/playbooks/playbook-doctor-visit.md) | [`health-care`](../plugins/personal-life/principles/life-principles/references/health-care.md) | - |
+| [`documents`](../plugins/personal-life/playbooks/playbook-documents.md) | [`life-admin`](../plugins/personal-life/principles/life-principles/references/life-admin.md) · [`family-legal`](../plugins/personal-life/principles/life-principles/references/family-legal.md) | - |
+| [`family-week`](../plugins/personal-life/playbooks/playbook-family-week.md) | [`family-home`](../plugins/personal-life/principles/life-principles/references/family-home.md) | - |
+| [`freelance-and-negotiation`](../plugins/personal-life/playbooks/playbook-freelance-and-negotiation.md) | [`career`](../plugins/personal-life/principles/life-principles/references/career.md) | - |
+| [`habit-tracking`](../plugins/personal-life/playbooks/playbook-habit-tracking.md) | [`health-care`](../plugins/personal-life/principles/life-principles/references/health-care.md) · [`planning`](../plugins/personal-life/principles/life-principles/references/planning.md) | - |
+| [`interview`](../plugins/personal-life/playbooks/playbook-interview.md) | [`career`](../plugins/personal-life/principles/life-principles/references/career.md) | - |
+| [`job-application`](../plugins/personal-life/playbooks/playbook-job-application.md) | [`career`](../plugins/personal-life/principles/life-principles/references/career.md) | - |
+| [`learn-from-session`](../plugins/personal-life/playbooks/playbook-learn-from-session.md) | [`skill-authoring`](../plugins/superuser/principles/work-principles/references/skill-authoring.md) · [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) | - |
+| [`learning`](../plugins/personal-life/playbooks/playbook-learning.md) | [`learning`](../plugins/personal-life/principles/life-principles/references/learning.md) · [`tech-growth`](../plugins/personal-life/principles/life-principles/references/tech-growth.md) | - |
+| [`maintenance`](../plugins/personal-life/playbooks/playbook-maintenance.md) | [`life-admin`](../plugins/personal-life/principles/life-principles/references/life-admin.md) | - |
+| [`medication-routine`](../plugins/personal-life/playbooks/playbook-medication-routine.md) | [`health-care`](../plugins/personal-life/principles/life-principles/references/health-care.md) | - |
+| [`moving-house`](../plugins/personal-life/playbooks/playbook-moving-house.md) | [`life-admin`](../plugins/personal-life/principles/life-principles/references/life-admin.md) | - |
+| [`offer-negotiation`](../plugins/personal-life/playbooks/playbook-offer-negotiation.md) | [`career`](../plugins/personal-life/principles/life-principles/references/career.md) | - |
+| [`profile-refresh`](../plugins/personal-life/playbooks/playbook-profile-refresh.md) | [`career`](../plugins/personal-life/principles/life-principles/references/career.md) | - |
+| [`promotion-case`](../plugins/personal-life/playbooks/playbook-promotion-case.md) | [`career`](../plugins/personal-life/principles/life-principles/references/career.md) | - |
+| [`review`](../plugins/personal-life/playbooks/playbook-review.md) | [`life-admin`](../plugins/personal-life/principles/life-principles/references/life-admin.md) · [`career`](../plugins/personal-life/principles/life-principles/references/career.md) | - |
+| [`subscriptions`](../plugins/personal-life/playbooks/playbook-subscriptions.md) | [`life-admin`](../plugins/personal-life/principles/life-principles/references/life-admin.md) | - |
+| [`teach-a-course`](../plugins/personal-life/playbooks/playbook-teach-a-course.md) | [`teaching`](../plugins/personal-life/principles/life-principles/references/teaching.md) | - |
+| [`team-project`](../plugins/personal-life/playbooks/playbook-team-project.md) | [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) · [`safe-agent-work`](../plugins/superuser/principles/work-principles/references/safe-agent-work.md) | - |
+| [`thesis`](../plugins/personal-life/playbooks/playbook-thesis.md) | [`learning`](../plugins/personal-life/principles/life-principles/references/learning.md) | - |
+| [`travel-prep`](../plugins/personal-life/playbooks/playbook-travel-prep.md) | [`travel`](../plugins/personal-life/principles/life-principles/references/travel.md) | - |
+| [`unattended-run`](../plugins/personal-life/playbooks/playbook-unattended-run.md) | [`safe-agent-work`](../plugins/superuser/principles/work-principles/references/safe-agent-work.md) | - |
+| [`vehicle`](../plugins/personal-life/playbooks/playbook-vehicle.md) | [`life-admin`](../plugins/personal-life/principles/life-principles/references/life-admin.md) | - |
+| [`weekly-reset`](../plugins/personal-life/playbooks/playbook-weekly-reset.md) | [`planning`](../plugins/personal-life/principles/life-principles/references/planning.md) | - |
 
 ## software-development
 
@@ -815,33 +815,33 @@ playbook ที่ใช้: `visual-parity`
 
 ### playbook ของ software-development ใช้หลักคิดไหน
 
-| playbook | ไฟล์หลักคิดที่อ้าง |
-|---|---|
-| [`ai-feature`](../plugins/software-development/playbooks/playbook-ai-feature.md) | `data-ai` · `security` |
-| [`autonomous-product`](../plugins/software-development/playbooks/playbook-autonomous-product.md) | `architecture-api` · `testing` · `security` |
-| [`bug-fix`](../plugins/software-development/playbooks/playbook-bug-fix.md) | `code` · `testing` |
-| [`client-job`](../plugins/software-development/playbooks/playbook-client-job.md) | `operations` |
-| [`dependency-upgrade`](../plugins/software-development/playbooks/playbook-dependency-upgrade.md) | `operations` · `code` |
-| [`feature`](../plugins/software-development/playbooks/playbook-feature.md) | อ้างที่ตัว skill หลักคิด |
-| [`housekeeping`](../plugins/software-development/playbooks/playbook-housekeeping.md) | `operations` |
-| [`incident`](../plugins/software-development/playbooks/playbook-incident.md) | `operations` · `security` |
-| [`investigation`](../plugins/software-development/playbooks/playbook-investigation.md) | `legacy-reverse` · `operations` |
-| [`learn-from-session`](../plugins/software-development/playbooks/playbook-learn-from-session.md) | `skill-authoring` · `delegate-and-verify` |
-| [`new-project`](../plugins/software-development/playbooks/playbook-new-project.md) | อ้างที่ตัว skill หลักคิด |
-| [`performance`](../plugins/software-development/playbooks/playbook-performance.md) | `operations` · `code` |
-| [`pickup-and-pause`](../plugins/software-development/playbooks/playbook-pickup-and-pause.md) | อ้างที่ตัว skill หลักคิด |
-| [`project-docs`](../plugins/software-development/playbooks/playbook-project-docs.md) | `requirements-docs` · `documents-diagrams` · `product-project` |
-| [`prototype`](../plugins/software-development/playbooks/playbook-prototype.md) | `code` · `testing` |
-| [`refactor`](../plugins/software-development/playbooks/playbook-refactor.md) | `code` · `architecture-api` |
-| [`review`](../plugins/software-development/playbooks/playbook-review.md) | `code` · `testing` · `security` |
-| [`ship`](../plugins/software-development/playbooks/playbook-ship.md) | `operations` · `security` |
-| [`skill-authoring`](../plugins/software-development/playbooks/playbook-skill-authoring.md) | `skill-authoring` |
-| [`team-project`](../plugins/software-development/playbooks/playbook-team-project.md) | `delegate-and-verify` · `safe-agent-work` |
-| [`unattended-run`](../plugins/software-development/playbooks/playbook-unattended-run.md) | `safe-agent-work` |
-| [`visual-parity`](../plugins/software-development/playbooks/playbook-visual-parity.md) | `ui` |
-| [`vulnerability-response`](../plugins/software-development/playbooks/playbook-vulnerability-response.md) | `security` · `operations` |
-| [`windows-release`](../plugins/software-development/playbooks/playbook-windows-release.md) | `operations` · `security` |
-| [`wordpress-release`](../plugins/software-development/playbooks/playbook-wordpress-release.md) | `security` · `operations` |
+| playbook | ไฟล์หลักคิดที่อ้าง | ไฟล์ประกอบใน skill |
+|---|---|---|
+| [`ai-feature`](../plugins/software-development/playbooks/playbook-ai-feature.md) | [`data-ai`](../plugins/software-development/principles/dev-principles/references/data-ai.md) · [`security`](../plugins/software-development/principles/dev-principles/references/security.md) | - |
+| [`autonomous-product`](../plugins/software-development/playbooks/playbook-autonomous-product.md) | [`architecture-api`](../plugins/software-development/principles/dev-principles/references/architecture-api.md) · [`testing`](../plugins/software-development/principles/dev-principles/references/testing.md) · [`security`](../plugins/software-development/principles/dev-principles/references/security.md) | - |
+| [`bug-fix`](../plugins/software-development/playbooks/playbook-bug-fix.md) | [`code`](../plugins/software-development/principles/dev-principles/references/code.md) · [`testing`](../plugins/software-development/principles/dev-principles/references/testing.md) | - |
+| [`client-job`](../plugins/software-development/playbooks/playbook-client-job.md) | [`operations`](../plugins/software-development/principles/dev-principles/references/operations.md) | - |
+| [`dependency-upgrade`](../plugins/software-development/playbooks/playbook-dependency-upgrade.md) | [`operations`](../plugins/software-development/principles/dev-principles/references/operations.md) · [`code`](../plugins/software-development/principles/dev-principles/references/code.md) | - |
+| [`feature`](../plugins/software-development/playbooks/playbook-feature.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | - |
+| [`housekeeping`](../plugins/software-development/playbooks/playbook-housekeeping.md) | [`operations`](../plugins/software-development/principles/dev-principles/references/operations.md) | - |
+| [`incident`](../plugins/software-development/playbooks/playbook-incident.md) | [`operations`](../plugins/software-development/principles/dev-principles/references/operations.md) · [`security`](../plugins/software-development/principles/dev-principles/references/security.md) | - |
+| [`investigation`](../plugins/software-development/playbooks/playbook-investigation.md) | [`legacy-reverse`](../plugins/software-development/principles/dev-principles/references/legacy-reverse.md) · [`operations`](../plugins/software-development/principles/dev-principles/references/operations.md) | - |
+| [`learn-from-session`](../plugins/software-development/playbooks/playbook-learn-from-session.md) | [`skill-authoring`](../plugins/superuser/principles/work-principles/references/skill-authoring.md) · [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) | - |
+| [`new-project`](../plugins/software-development/playbooks/playbook-new-project.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | - |
+| [`performance`](../plugins/software-development/playbooks/playbook-performance.md) | [`operations`](../plugins/software-development/principles/dev-principles/references/operations.md) · [`code`](../plugins/software-development/principles/dev-principles/references/code.md) | - |
+| [`pickup-and-pause`](../plugins/software-development/playbooks/playbook-pickup-and-pause.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | - |
+| [`project-docs`](../plugins/software-development/playbooks/playbook-project-docs.md) | [`requirements-docs`](../plugins/software-development/principles/dev-principles/references/requirements-docs.md) · [`documents-diagrams`](../plugins/software-development/principles/dev-principles/references/documents-diagrams.md) · [`product-project`](../plugins/software-development/principles/dev-principles/references/product-project.md) | - |
+| [`prototype`](../plugins/software-development/playbooks/playbook-prototype.md) | [`code`](../plugins/software-development/principles/dev-principles/references/code.md) · [`testing`](../plugins/software-development/principles/dev-principles/references/testing.md) | - |
+| [`refactor`](../plugins/software-development/playbooks/playbook-refactor.md) | [`code`](../plugins/software-development/principles/dev-principles/references/code.md) · [`architecture-api`](../plugins/software-development/principles/dev-principles/references/architecture-api.md) | - |
+| [`review`](../plugins/software-development/playbooks/playbook-review.md) | [`code`](../plugins/software-development/principles/dev-principles/references/code.md) · [`testing`](../plugins/software-development/principles/dev-principles/references/testing.md) · [`security`](../plugins/software-development/principles/dev-principles/references/security.md) | - |
+| [`ship`](../plugins/software-development/playbooks/playbook-ship.md) | [`operations`](../plugins/software-development/principles/dev-principles/references/operations.md) · [`security`](../plugins/software-development/principles/dev-principles/references/security.md) | - |
+| [`skill-authoring`](../plugins/software-development/playbooks/playbook-skill-authoring.md) | [`skill-authoring`](../plugins/superuser/principles/work-principles/references/skill-authoring.md) | - |
+| [`team-project`](../plugins/software-development/playbooks/playbook-team-project.md) | [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) · [`safe-agent-work`](../plugins/superuser/principles/work-principles/references/safe-agent-work.md) | - |
+| [`unattended-run`](../plugins/software-development/playbooks/playbook-unattended-run.md) | [`safe-agent-work`](../plugins/superuser/principles/work-principles/references/safe-agent-work.md) | - |
+| [`visual-parity`](../plugins/software-development/playbooks/playbook-visual-parity.md) | [`ui`](../plugins/software-development/principles/dev-principles/references/ui.md) | - |
+| [`vulnerability-response`](../plugins/software-development/playbooks/playbook-vulnerability-response.md) | [`security`](../plugins/software-development/principles/dev-principles/references/security.md) · [`operations`](../plugins/software-development/principles/dev-principles/references/operations.md) | - |
+| [`windows-release`](../plugins/software-development/playbooks/playbook-windows-release.md) | [`operations`](../plugins/software-development/principles/dev-principles/references/operations.md) · [`security`](../plugins/software-development/principles/dev-principles/references/security.md) | - |
+| [`wordpress-release`](../plugins/software-development/playbooks/playbook-wordpress-release.md) | [`security`](../plugins/software-development/principles/dev-principles/references/security.md) · [`operations`](../plugins/software-development/principles/dev-principles/references/operations.md) | - |
 
 ## trading-finance
 
@@ -937,19 +937,19 @@ playbook ที่ใช้: `autonomous-trading` · `ea-check` · `pre-trade` �
 
 ### playbook ของ trading-finance ใช้หลักคิดไหน
 
-| playbook | ไฟล์หลักคิดที่อ้าง |
-|---|---|
-| [`autonomous-trading`](../plugins/trading-finance/playbooks/playbook-autonomous-trading.md) | `trading` |
-| [`ea-check`](../plugins/trading-finance/playbooks/playbook-ea-check.md) | `trading` |
-| [`fund-bond-pick`](../plugins/trading-finance/playbooks/playbook-fund-bond-pick.md) | `investing` · `personal-money` |
-| [`learn-from-session`](../plugins/trading-finance/playbooks/playbook-learn-from-session.md) | `skill-authoring` · `delegate-and-verify` |
-| [`market-watch`](../plugins/trading-finance/playbooks/playbook-market-watch.md) | `market-watch` |
-| [`money-plan`](../plugins/trading-finance/playbooks/playbook-money-plan.md) | `personal-money` |
-| [`portfolio-check`](../plugins/trading-finance/playbooks/playbook-portfolio-check.md) | `investing` · `market-watch` |
-| [`pre-trade`](../plugins/trading-finance/playbooks/playbook-pre-trade.md) | `trading` · `fundamentals` · `market-watch` |
-| [`review`](../plugins/trading-finance/playbooks/playbook-review.md) | อ้างที่ตัว skill หลักคิด |
-| [`scam-check`](../plugins/trading-finance/playbooks/playbook-scam-check.md) | `money-safety-tax` |
-| [`tax-season`](../plugins/trading-finance/playbooks/playbook-tax-season.md) | `money-safety-tax` |
-| [`team-project`](../plugins/trading-finance/playbooks/playbook-team-project.md) | `delegate-and-verify` · `safe-agent-work` |
-| [`trade-review`](../plugins/trading-finance/playbooks/playbook-trade-review.md) | `trading` |
-| [`unattended-run`](../plugins/trading-finance/playbooks/playbook-unattended-run.md) | `safe-agent-work` |
+| playbook | ไฟล์หลักคิดที่อ้าง | ไฟล์ประกอบใน skill |
+|---|---|---|
+| [`autonomous-trading`](../plugins/trading-finance/playbooks/playbook-autonomous-trading.md) | [`trading`](../plugins/trading-finance/principles/money-principles/references/trading.md) | - |
+| [`ea-check`](../plugins/trading-finance/playbooks/playbook-ea-check.md) | [`trading`](../plugins/trading-finance/principles/money-principles/references/trading.md) | - |
+| [`fund-bond-pick`](../plugins/trading-finance/playbooks/playbook-fund-bond-pick.md) | [`investing`](../plugins/trading-finance/principles/money-principles/references/investing.md) · [`personal-money`](../plugins/trading-finance/principles/money-principles/references/personal-money.md) | - |
+| [`learn-from-session`](../plugins/trading-finance/playbooks/playbook-learn-from-session.md) | [`skill-authoring`](../plugins/superuser/principles/work-principles/references/skill-authoring.md) · [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) | - |
+| [`market-watch`](../plugins/trading-finance/playbooks/playbook-market-watch.md) | [`market-watch`](../plugins/trading-finance/principles/money-principles/references/market-watch.md) | - |
+| [`money-plan`](../plugins/trading-finance/playbooks/playbook-money-plan.md) | [`personal-money`](../plugins/trading-finance/principles/money-principles/references/personal-money.md) | - |
+| [`portfolio-check`](../plugins/trading-finance/playbooks/playbook-portfolio-check.md) | [`investing`](../plugins/trading-finance/principles/money-principles/references/investing.md) · [`market-watch`](../plugins/trading-finance/principles/money-principles/references/market-watch.md) | - |
+| [`pre-trade`](../plugins/trading-finance/playbooks/playbook-pre-trade.md) | [`trading`](../plugins/trading-finance/principles/money-principles/references/trading.md) · [`fundamentals`](../plugins/trading-finance/principles/money-principles/references/fundamentals.md) · [`market-watch`](../plugins/trading-finance/principles/money-principles/references/market-watch.md) | - |
+| [`review`](../plugins/trading-finance/playbooks/playbook-review.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | - |
+| [`scam-check`](../plugins/trading-finance/playbooks/playbook-scam-check.md) | [`money-safety-tax`](../plugins/trading-finance/principles/money-principles/references/money-safety-tax.md) | - |
+| [`tax-season`](../plugins/trading-finance/playbooks/playbook-tax-season.md) | [`money-safety-tax`](../plugins/trading-finance/principles/money-principles/references/money-safety-tax.md) | - |
+| [`team-project`](../plugins/trading-finance/playbooks/playbook-team-project.md) | [`delegate-and-verify`](../plugins/superuser/principles/work-principles/references/delegate-and-verify.md) · [`safe-agent-work`](../plugins/superuser/principles/work-principles/references/safe-agent-work.md) | - |
+| [`trade-review`](../plugins/trading-finance/playbooks/playbook-trade-review.md) | [`trading`](../plugins/trading-finance/principles/money-principles/references/trading.md) | - |
+| [`unattended-run`](../plugins/trading-finance/playbooks/playbook-unattended-run.md) | [`safe-agent-work`](../plugins/superuser/principles/work-principles/references/safe-agent-work.md) | - |

@@ -2,7 +2,7 @@
 
 ## 0.37.1 — 2026-12-22
 
-- ตรวจซ้ำข้อมูลกองทุนสงเคราะห์ลูกจ้างฝั่งลูกจ้างใน `retirement-and-insurance/references/employee-welfare-fund.md` เทียบสรุปทางการ (`prd.go.th` · ศูนย์ต่อต้านข่าวปลอม ตรวจ 2026-12-22) ก่อนเริ่มจัดเก็บ 1 ม.ค. 2570
+- ตรวจซ้ำข้อมูลกองทุนสงเคราะห์ลูกจ้างฝั่งลูกจ้างใน `retirement-and-insurance/references/employee-welfare-fund.md` เทียบข่าว (ค้นซ้ำ 2026-12-23 ยังไม่ได้เปิดตัวบทราชกิจจาฯ) ก่อนเริ่มจัดเก็บ 1 ม.ค. 2570
 - เชื่อม `Main principles` ใน `playbook-unattended-run.md` และซิงก์ของกลางจาก `superuser` 4.28.0 พร้อมเติมป้ายแผนภาพภาษาไทยให้ `fund-bond-pick` และ `market-watch`
 
 ## 0.37.0 — 2026-12-21

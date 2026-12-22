@@ -152,15 +152,25 @@ function withDirectoryBackup(targetDir, actionFn) {
   if (!existsSync(targetDir)) return actionFn();
   const tempRoot = mkdtempSync(join(tmpdir(), "sqt-plugin-bak-"));
   const backupCopy = join(tempRoot, "saved");
+  cpSync(targetDir, backupCopy, { recursive: true });
+  let ok = false;
   try {
-    cpSync(targetDir, backupCopy, { recursive: true });
-    const ok = actionFn();
-    if (!ok && !existsSync(targetDir)) {
-      cpSync(backupCopy, targetDir, { recursive: true });
-    }
+    ok = actionFn();
     return ok;
   } finally {
+    // ล้มหรือ throw → คืนของเดิมเสมอ แม้ตัวติดตั้งทิ้งโฟลเดอร์ครึ่ง ๆ ไว้ · คืนไม่สำเร็จให้เก็บสำรองไว้และบอก path
+    if (!ok) restoreDirectory(backupCopy, targetDir);
     rmSync(tempRoot, { recursive: true, force: true });
+  }
+}
+
+function restoreDirectory(backupCopy, targetDir) {
+  if (existsSync(targetDir) && hashDirectoryTree(targetDir).digest === hashDirectoryTree(backupCopy).digest) return;
+  try {
+    rmSync(targetDir, { recursive: true, force: true, maxRetries: 3 });
+    cpSync(backupCopy, targetDir, { recursive: true });
+  } catch (err) {
+    throw new Error(`คืนปลั๊กอินเดิมที่ ${targetDir} ไม่สำเร็จ (${err.message}) · สำรองยังอยู่ที่ ${backupCopy}`);
   }
 }
 
@@ -302,6 +312,10 @@ function syncClaudeGlobalRules({ repoRoot, claudeConfigDir, dryRun, force, log }
   const destFile = join(claudeConfigDir, "CLAUDE.md");
   const changed = !existsSync(destFile) || hashFileNormalized(srcFile) !== hashFileNormalized(destFile);
   if (!changed && !force) return { note: "CLAUDE.md ตรงแล้ว", changed: false };
+  // CLAUDE.md ที่ไม่มีป้ายของชุดนี้เป็นไฟล์ที่ผู้ใช้เขียนเอง ห้ามทับ
+  if (existsSync(destFile) && !force && !readFileSync(destFile, "utf8").includes("<!-- sqt-core-rules -->")) {
+    return { note: "ไม่ทับ CLAUDE.md ที่ผู้ใช้เขียนเอง (ใส่ --force เพื่อแทนที่ มีไฟล์สำรองให้)", changed: false };
+  }
   if (dryRun) return { note: "จะอัปเดต ~/.claude/CLAUDE.md และ statusline", changed: true };
 
   mkdirSync(claudeConfigDir, { recursive: true });
@@ -351,6 +365,8 @@ function updateOneClaudePlugin({ name, wantVer, prev, marketName, sourceKind, cl
   if (afterVer && afterVer !== wantVer && sourceKind === "github") {
     return { plugin: name, before: prev?.version ?? "ยังไม่ติดตั้ง", after: afterVer, action: "remote-behind" };
   }
+  // คำสั่งคืน 0 แต่เลขรุ่นไม่ขยับ เช่น marketplace แบบ directory ที่ชี้ไป checkout อื่น
+  if (afterVer !== wantVer) return { plugin: name, before: prev?.version ?? "ยังไม่ติดตั้ง", after: afterVer ?? "ไม่พบหลังติดตั้ง", action: "failed" };
   return { plugin: name, before: prev?.version ?? "ยังไม่ติดตั้ง", after: afterVer ?? wantVer, action: prev ? "updated" : "installed" };
 }
 
@@ -470,7 +486,7 @@ function executeAgyReinstall({ agyName, distRel, prev, agyPluginsDir, wantVer, r
       return false;
     }
     const afterVer = readJsonSafe(join(targetDir, "plugin.json"))?.version ?? null;
-    return !afterVer || afterVer === wantVer;
+    return afterVer === wantVer;
   });
 }
 
@@ -577,7 +593,7 @@ function applyGeminiExtensionUpdate({ extName, distRel, prev, sameSource, wantVe
       commandsRun.push(`gemini extensions install ${distRel} --consent --skip-settings`);
       const ins = runner.exec("gemini", ["extensions", "install", distRel, "--consent", "--skip-settings"]);
       const verNow = readJsonSafe(join(extDir, "gemini-extension.json"))?.version;
-      ok = ins.status === 0 && (!verNow || verNow === wantVer);
+      ok = ins.status === 0 && verNow === wantVer;
     }
     restoreGeminiEnablement({ geminiExtDir, extName, enablementBefore, wasInstalled: Boolean(prev) });
     return ok;

@@ -23,6 +23,8 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 UI_CRAFT_SCALE = {0, 4, 8, 12, 16, 24, 32, 48, 64}
 PX_RE = re.compile(r"^\s*(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)px\b")
 
+PCT_RE = re.compile(r"^\s*(\d+(?:\.\d+)?)%")
+
 FREEZE_MOTION_CSS = (
     "*, *::before, *::after {"
     " animation-duration: 0s !important; animation-delay: 0s !important;"
@@ -36,7 +38,7 @@ RECTS_JS = (
 )
 
 DOM_EXTRACT_JS = """(arg) => {
-  const { rootSel, clip, zoneSels } = arg;
+  const { rootSel, clip, zoneSels, maskSels } = arg;
   const root = (rootSel && document.querySelector(rootSel)) || document.body;
   if (!root) return { nodes: [], zones: [] };
   const canvas = document.createElement('canvas');
@@ -60,6 +62,7 @@ DOM_EXTRACT_JS = """(arg) => {
 
   for (const el of root.querySelectorAll(query)) {
     if (nodes.length >= 80) break;
+    if (maskSels.some((sel) => el.closest(sel))) continue;
     const cs = window.getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') === 0) continue;
     const r = el.getBoundingClientRect();
@@ -151,8 +154,9 @@ def parse_px(value):
 
 
 def effective_radius(raw_radius, box_w, box_h):
-    px_val = max(0.0, parse_px(raw_radius))
     half_short = max(0.0, min(box_w, box_h) / 2.0)
+    pct = PCT_RE.match(str(raw_radius or ""))
+    px_val = 2 * half_short * float(pct.group(1)) / 100 if pct else max(0.0, parse_px(raw_radius))
     return min(px_val, half_short) if half_short > 0 else px_val
 
 
@@ -307,6 +311,8 @@ def is_static_image_target(spec):
 def load_static_image(path_str, cfg, image_mod):
     img = image_mod.open(pathlib.Path(path_str)).convert("RGB")
     if img.size != (cfg.width, cfg.height):
+        if abs(img.width / img.height - cfg.width / cfg.height) > 0.01 * cfg.width / cfg.height:
+            print(f"WARNING: {path_str} is {img.width}x{img.height}, stretched to {cfg.width}x{cfg.height}; the diff is unreliable", file=sys.stderr)
         img = img.resize((cfg.width, cfg.height), image_mod.Resampling.LANCZOS)
     return img
 
@@ -340,7 +346,7 @@ def shoot(browser, spec, cfg):
 
         clip = resolve_clip_rect(pg, spec, cfg)
         rects = [[x - clip["x"], y - clip["y"], r - clip["x"], b - clip["y"]] for x, y, r, b in pg.evaluate(RECTS_JS, cfg.masks)]
-        dom_info = pg.evaluate(DOM_EXTRACT_JS, {"rootSel": spec.selector, "clip": clip, "zoneSels": cfg.zone_sels})
+        dom_info = pg.evaluate(DOM_EXTRACT_JS, {"rootSel": spec.selector, "clip": clip, "zoneSels": cfg.zone_sels, "maskSels": cfg.masks})
         anim_mode = "disabled" if cfg.freeze_motion else "allow"
         img = Image.open(io.BytesIO(pg.screenshot(clip=clip, animations=anim_mode))).convert("RGB").crop((0, 0, cfg.width, cfg.height))
         return img, rects, dom_info.get("nodes", []), dom_info.get("zones", [])
@@ -502,6 +508,7 @@ def run_self_test():
         ("catches background-color and border-radius drift", {("button:บันทึก", "background-color"), ("button:บันทึก", "border-radius")} <= props),
         ("catches padding drift and missing button", {("button:บันทึก", "padding"), ("button:ส่งออก", "presence")} <= props),
         ("clamps pill border-radius 3.35544e+07px vs 999px with 0 false alarms", "landmark:header" not in keys),
+        ("reads 50% border-radius as a full pill, not as 0", effective_radius("50%", 40, 40) == effective_radius("999px", 40, 40) == 20.0),
         ("detects off-scale spacing when mockup is PNG-only", "spacing-scale" in off_props),
     ]
     checks.extend(check_pillow_zone_diff())

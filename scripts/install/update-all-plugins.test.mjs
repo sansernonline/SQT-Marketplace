@@ -318,3 +318,48 @@ test("ชุดเว็บในโหมด --dry-run คืนสถานะ
     assert.equal(existsSync(join(syncDir, "claude-desktop", "superuser.zip")), true);
     assert.equal(repaired.results[0].changes.find((c) => c.plugin === "superuser")?.action, "web-ready");
   }));
+
+function runTarget(root, target, runner) {
+  return updateAllPlugins({ repoRoot: join(root, "repo"), homeDir: join(root, "home"), env: {}, targets: target, runner, checkDist: false, log: () => {} });
+}
+
+for (const [target, cmd, dir, manifest] of [
+  ["antigravity", "agy", ".gemini/config/plugins/sqt-superuser", "plugin.json"],
+  ["gemini-cli", "gemini", ".gemini/extensions/sqt-superuser", "gemini-extension.json"],
+]) {
+  for (const [label, onInstall] of [
+    ["ทิ้งโฟลเดอร์ครึ่ง ๆ", (home) => { putFile(home, `${dir}/partial.txt`, "x"); return { status: 1, stdout: "", stderr: "" }; }],
+    ["คืน 0 แต่ไม่เขียนไฟล์", () => ({ status: 0, stdout: "", stderr: "" })],
+  ]) {
+    test(`${target} ติดตั้งแล้ว${label} ต้องรายงานล้มเหลวและคืนของเดิมครบ`, () =>
+      withSandbox((root) => {
+        seedMiniRepo(root);
+        const home = join(root, "home");
+        putFile(home, `${dir}/${manifest}`, JSON.stringify({ name: "sqt-superuser", version: "4.26.2" }));
+        putFile(home, `${dir}/old.txt`, "old");
+        const res = runTarget(root, target, {
+          which: (c) => (c === cmd ? c : null),
+          exec: (_c, args) => {
+            if (args[1] === "uninstall") rmSync(join(home, dir), { recursive: true, force: true });
+            return args[1] === "install" ? onInstall(home) : { status: 0, stdout: "", stderr: "" };
+          },
+        });
+        assert.equal(res.ok, false);
+        assert.equal(readFileSync(join(home, dir, "old.txt"), "utf8"), "old");
+        assert.equal(existsSync(join(home, dir, "partial.txt")), false);
+      }));
+  }
+}
+
+test("Claude CLI รายงานล้มเหลวเมื่อคำสั่งคืน 0 แต่รุ่นไม่ขยับ และไม่ทับ CLAUDE.md ที่ผู้ใช้เขียนเอง", () =>
+  withSandbox((root) => {
+    seedMiniRepo(root);
+    const home = join(root, "home");
+    putFile(home, ".claude/CLAUDE.md", "my own rules");
+    putFile(home, ".claude/plugins/known_marketplaces.json", JSON.stringify({ "sqt-marketplace": { source: { source: "directory", path: "/other" } } }));
+    putFile(home, ".claude/plugins/installed_plugins.json", JSON.stringify({ version: 2, plugins: { "superuser@sqt-marketplace": [{ scope: "user", version: "4.26.2" }] } }));
+    const res = runTarget(root, "claude-cli", { which: (c) => (c === "claude" ? c : null), exec: () => ({ status: 0, stdout: "", stderr: "" }) });
+    assert.equal(res.ok, false);
+    assert.equal(res.results[0].changes[0].action, "failed");
+    assert.equal(readFileSync(join(home, ".claude/CLAUDE.md"), "utf8"), "my own rules");
+  }));

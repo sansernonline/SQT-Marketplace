@@ -1,6 +1,6 @@
 # Employee Welfare Fund (กองทุนสงเคราะห์ลูกจ้าง) — the employer's duties
 
-General information, not legal advice. The Department of Labour Protection and Welfare (กรมสวัสดิการและคุ้มครองแรงงาน, กสร.) and the Ministry of Labour hotline 1506 have the final say. Facts checked 2026-12-22; sources at the bottom.
+General information, not legal advice. The Department of Labour Protection and Welfare (กรมสวัสดิการและคุ้มครองแรงงาน, กสร.) and the Ministry of Labour hotline 1506 have the final say. Facts checked 2026-12-10, start date and rates checked again in news 2026-12-23; sources at the bottom.
 
 Use when: an employer asks whether it must pay into the Employee Welfare Fund, how much to deduct from wages, or what changes in January 2027. The employee's side (what the money becomes, tax) belongs to the `trading-finance` plugin, if installed.
 
@@ -23,9 +23,9 @@ Head-count, provident fund and payroll dates come from the company's own records
 
 | Item | Value | Status |
 |---|---|---|
-| First collection month | **1 Jan 2027 (2570)**, moved from 1 Oct 2026 (2569) | Cabinet approved the postponement draft 14 Oct 2026 (2569), confirmed by Government Public Relations Department (`prd.go.th`) and Anti-Fake News Center Thailand summaries checked 2026-12-22; indexed in Royal Gazette vol. 143, part 65 ก (22 Oct 2026) (รอยืนยัน · ภายนอก: read primary Royal Gazette PDF section 4 directly on `ratchakitcha.soc.go.th`) |
-| Rate, first period | **0.25% of wages** from the employee + **0.25%** from the employer (`1 Jan 2027 – 31 Dec 2031` / `2570–2574`) | Confirmed in `prd.go.th` and Anti-Fake News Center summaries checked 2026-12-22, matching the earlier 6 Aug 2026 government page rate (รอยืนยัน · ภายนอก: read primary ministerial rate regulation B.E. 2569 PDF in the Royal Gazette) |
-| Rate, later period | **0.5%** each side from **1 Jan 2032 (2575)** onward | Step-up date 1 Jan 2032 (2575) reported in `prd.go.th` / Anti-Fake News Center summaries checked 2026-12-22, shifted 3 months from the old 1 Oct 2031 (2574) schedule (รอยืนยัน · ภายนอก: read primary ministerial rate regulation B.E. 2569 PDF in the Royal Gazette) |
+| First collection month | **1 Jan 2027 (2570)**, moved from 1 Oct 2026 (2569) | Reported by news: cabinet took up the draft decree 14 Oct 2026 (2569), and news on the published decree gives 1 Jan 2027 (2570) as the start; indexed in Royal Gazette vol. 143, part 65 ก (22 Oct 2026) (รอยืนยัน · ภายนอก: read section 4 of the decree in the Royal Gazette) |
+| Rate, first period | **0.25% of wages** from the employee + **0.25%** from the employer (`1 Jan 2027 – 31 Dec 2031` / `2570–2574`) | Reported by news from the draft ministerial regulation; the rate matches the 6 Aug 2026 (2569) government page (รอยืนยัน · ภายนอก: rate regulation B.E. 2569 in the Royal Gazette) |
+| Rate, later period | **0.5%** each side from **1 Jan 2032 (2575)** onward | Step-up date reported by news; the earlier official schedule said 1 Oct 2031 (2574) (รอยืนยัน · ภายนอก: rate regulation B.E. 2569 in the Royal Gazette) |
 | Wage cap | none stated on the official page | (รอยืนยัน · ภายนอก: กสร. — is there a ceiling like social security's?) |
 | What counts as "wage" | the wage as defined in the Labour Protection Act | Which extras count (overtime, commission, allowances): (รอยืนยัน · ภายนอก: กสร. guidance) |
 | Send by | 15th of the following month is reported | (รอยืนยัน · ภายนอก: LPA section 131, whose deadline paragraph did not extract from the Council of State PDF, and the กสร. remittance notice) |
@@ -58,5 +58,5 @@ Example (labelled, not a promise of the real rate): wage 15,000 × 0.25% = 37.50
 - [Office of the Council of State: law index](https://www.ocs.go.th/searchlaw/law-index/) · search snippet 2026-12-10 (decree B.E. 2569 dated 22 Oct 2026; rate regulation B.E. 2569 dated 13 Nov 2026; page itself would not open, certificate error)
 - [Labour Protection Act B.E. 2541, consolidated text (Council of State, hosted by mol.go.th)](https://www.mol.go.th/wp-content/uploads/sites/2/1998/01/labour_protection_2541_new62.pdf) · opened 2026-12-10 (official; s.130 exemptions, s.131 deduction, 5% cap and late surcharge)
 - [Ministry of Labour: Employee Welfare Fund](https://www.mol.go.th/employee/employee_fund) · checked 2026-12-10 (official; claims and payouts only, no contribution rules)
-- Government Public Relations Department (`prd.go.th`) and Anti-Fake News Center Thailand (`antifakenewscenter.com`, MDES): postponement of Employee Welfare Fund collection to 1 Jan 2027 (2570), 0.25% each side for 1 Jan 2027 – 31 Dec 2031 (2570–2574), 0.50% each side from 1 Jan 2032 (2575), and exemption for employees already in a registered provident fund · checked via official summaries 2026-12-22 (`ratchakitcha.soc.go.th` PDF still blocks automated fetch)
+- News on the postponement, seen as search results 2026-12-23, not official text: [PPTV](https://www.pptvhd36.com/news/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87/285736) (decree, start 1 Jan 2027 (2570)) · [Thansettakij](https://www.thansettakij.com/economy/671409) (draft regulation: 0.25% each side to 31 Dec 2031 (2574), 0.5% from 1 Jan 2032 (2575))
 - [Thai PBS: cabinet moves collection to 1 Jan 2027 (2570)](https://www.thaipbs.or.th/news/content/571006) · news, used only to point at the decree
