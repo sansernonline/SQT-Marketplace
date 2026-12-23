@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 0.64.2 — 2026-12-23
+
+- ซิงก์ `team-files.md` จาก `superuser` 4.29.0: ปิดงานแล้วล้างโฟลเดอร์ชั่วคราวของงานนั้น ไฟล์ของผู้ใช้อยู่ใน `backup/`
+
 ## 0.64.1 — 2026-12-22
 
 - เชื่อม `Main principles` ใน `playbook-unattended-run.md` และซิงก์ของกลางจาก `superuser` 4.28.0

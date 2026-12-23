@@ -1,5 +1,9 @@
 # Changelog — personal-life
 
+## 0.39.2 — 2026-12-23
+
+- ซิงก์ `team-files.md` จาก `superuser` 4.29.0: ปิดงานแล้วล้างโฟลเดอร์ชั่วคราวของงานนั้น ไฟล์ของผู้ใช้อยู่ใน `backup/`
+
 ## 0.39.1 — 2026-12-22
 
 - แยกตารางเกณฑ์ตรวจงาน 5 หมวดจาก `skills/superuser/SKILL.md` ไปไว้ที่ `skills/superuser/references/area-criteria.md` ลดขนาดไฟล์หลักจาก 20.1 KB เหลือ ~15 KB

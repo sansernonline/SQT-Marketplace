@@ -2,7 +2,7 @@
 
 ## 4.22.1 — 2026-12-23
 
-- `test-automation` หลักฐานใน `_to_delete/verify-runs/` เก็บจนส่งงาน แล้วล้างพร้อมงานตามกฎใหม่ของ `workspace-rules` (เดิมห้าม agent ลบ)
+- `test-automation` หลักฐานใน `_to_delete/verify-runs/` เก็บจนส่งงาน แล้วล้างพร้อมงานตามกฎใหม่ของ `workspace-rules` (เดิมห้าม agent ลบ) · ซิงก์ `team-files.md` จาก `superuser` 4.29.0
 
 ## 4.22.0 — 2026-12-22
 

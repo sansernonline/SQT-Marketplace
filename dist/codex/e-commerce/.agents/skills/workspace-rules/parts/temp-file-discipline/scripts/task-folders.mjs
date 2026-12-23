@@ -26,14 +26,16 @@ const STAMP = /^\s*(?:[-*]\s*)?\**(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)/;
 const DAY = 86400000;
 
 const lines = (f) => (existsSync(f) ? readFileSync(f, "utf8").split(/\r?\n/) : []);
-const cites = (line, name) => line.includes(`_to_delete/${name}`) && new RegExp(`_to_delete/${name}(?![a-z0-9-])`).test(line);
+// Either slash and any letter case: Windows paths are often cited as _to_delete\name
+const citation = (name) => new RegExp(`_to_delete[\\\\/]+${name}(?![a-z0-9-])`, "i");
+const cites = (line, name) => citation(name).test(line);
 const stampOf = (line) => (line.match(STAMP)?.[1] ?? "").replace("T", " ");
 
 // The status word nearest the citation: the last one before it, else the first one after it
 // Folder names are blanked first, so "2026-12-07-pending-check" or "cleanup-done" is not read as a status word
 export function lineStatus(line, name) {
-  const at = new RegExp(`_to_delete/${name}(?![a-z0-9-])`).exec(line)?.index ?? -1;
-  const masked = line.replace(/_to_delete\/[A-Za-z0-9._-]+/g, (m) => " ".repeat(m.length));
+  const at = citation(name).exec(line)?.index ?? -1;
+  const masked = line.replace(/_to_delete[\\/]+[a-z0-9._-]+/gi, (m) => " ".repeat(m.length));
   const words = [...masked.matchAll(WORD)].map((m) => ({ at: m.index, open: Boolean(m[1]) }));
   const hit = words.filter((w) => w.at < at).at(-1) ?? words.find((w) => w.at > at);
   return hit ? (hit.open ? "open" : "done") : "cited";

@@ -848,7 +848,7 @@ The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/`
 | `.claude/superuser/outbound/` | Draft messages to outsiders awaiting the user to send | The lead writes them · actually sending needs approval · details in [`playbook-unattended-run`](../../../playbooks/playbook-unattended-run.md) item 5 |
 | `.claude/superuser/notes/` · `ledger/` · `out-of-scope/` · `learn/drop/` | The plan's notebook · ledger · rejected ideas · lessons dropped along the way | The lead writes them · before writing, `git check-ignore` must find it and the path must not be a symlink · details in `handoff` → `team-memory` section 8 |
 | `docs/BRIEF.md` | Summary of a big job after brainstorming, per [`brief-template`](brief-template.md) | Overwrite when the job changes direction |
-| `_to_delete/` | Temporary things · files that were "deleted" | Never really delete; move them here |
+| `_to_delete/` | Temporary things · files that were "deleted" | A closed task clears its own folder (`workspace-rules` temp-file-discipline step 10) · a user's file moved here goes in the task's `backup/` and is really deleted only on the user's order |
 
 - The hook works only in folders that have `.claude/superuser/` and does not create this folder itself.
 - Old projects that have `CONTEXT.md` · `IMPROVEMENTS.md` · `.superuser/` at the root can keep using them (the hook still reads `.superuser/`), then move into `.claude/superuser/` when convenient.

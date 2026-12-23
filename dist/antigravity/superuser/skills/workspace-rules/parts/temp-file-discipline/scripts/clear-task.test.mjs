@@ -1,92 +1,251 @@
-// --self-test: fake projects in os.tmpdir(), removed at the end · runs as `node clear-task.test.mjs` and as `node clear-task.mjs --self-test`
+// --self-test: fake projects and a fake system temp folder in os.tmpdir(), removed at the end · runs as `node clear-task.test.mjs` and as `node clear-task.mjs --self-test`
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync, symlinkSync } from "node:fs";
+import { spawnSync, execSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync, symlinkSync, realpathSync, lstatSync, renameSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { planClear, clear } from "./clear-task.mjs";
 
-const NAME = "2026-12-01-demo";
-const dirs = [];
-const temp = (prefix) => { const d = mkdtempSync(join(tmpdir(), prefix)); dirs.push(d); return d; };
+const NAME = "2026-12-01-demo", own = `_to_delete/${NAME}`;
+const WINDOWS = process.platform === "win32";
+let box, count = 0; // box/Temp plays the system temp folder
+const put = (p, text = "x") => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, text); return p; };
+const temp = (...parts) => join(box, "Temp", `t${++count}`, ...parts);
+const has = (root, ...paths) => paths.map((p) => existsSync(join(root, p)));
+const setTemp = (dir) => { for (const k of ["TMPDIR", "TEMP", "TMP"]) process.env[k] = dir; };
+
 function project(files, { paths, context } = {}) {
-  const root = join(temp("clear-task-"), "proj");
-  const put = (rel, text = "x") => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
-  files.forEach((f) => put(f));
-  if (paths) put(`_to_delete/${NAME}/paths.txt`, paths.join("\n"));
-  if (context) put(".claude/superuser/CONTEXT.md", context);
+  const root = temp("proj");
+  [`${own}/a.log`, ...files].forEach((f) => put(join(root, f)));
+  if (paths) put(join(root, own, "paths.txt"), Array.isArray(paths) ? paths.join("\n") : paths);
+  if (context) put(join(root, ".claude/superuser/CONTEXT.md"), context);
   return root;
 }
-const own = `_to_delete/${NAME}`;
+const setPaths = (root, ...lines) => put(join(root, own, "paths.txt"), lines.join("\n"));
+const plan = (root, name = NAME) => planClear(root, name, { closed: true });
+const run = (root) => { const r = plan(root); assert.equal(r.error, undefined); assert.deepEqual(clear(r.remove), []); return r; };
+const refused = (r, why) => { assert.match(r.error ?? "not refused", why); assert.deepEqual(r.remove, []); };
+function link(target, at) {
+  mkdirSync(dirname(at), { recursive: true });
+  try { symlinkSync(target, at, "junction"); return true; } catch { console.log("  (skipped: this machine cannot create links)"); return false; }
+}
 
 const CASES = {
   "a closed task: its folder goes, other tasks and work files stay"() {
-    const root = project([`${own}/logs/a.log`, "_to_delete/2026-12-02-other/b.log", "docs/report.md"], { context: `- 2026-12-02 · เสร็จ ${own}/` });
+    const root = project(["_to_delete/2026-12-02-other/b.log", "docs/report.md"], { context: `- 2026-12-02 · เสร็จ ${own}/` });
     assert.deepEqual(clear(planClear(root, NAME).remove), []);
-    assert.deepEqual([own, "_to_delete/2026-12-02-other/b.log", "docs/report.md"].map((p) => existsSync(join(root, p))), [false, true, true]);
+    assert.deepEqual(has(root, own, "_to_delete/2026-12-02-other/b.log", "docs/report.md"), [false, true, true]);
   },
   "planning alone deletes nothing"() {
-    const root = project([`${own}/a.log`]);
-    planClear(root, NAME);
+    const root = project([]);
+    plan(root);
     assert.ok(existsSync(join(root, own, "a.log")));
-  },
-  "an open task is refused"() {
-    const r = planClear(project([`${own}/a.log`], { context: `- 2026-12-02 · ทำอยู่ ${own}/` }), NAME);
-    assert.match(r.error, /open/);
-    assert.deepEqual(r.remove, []);
   },
   "an undated name, .. and a missing folder are refused"() {
     const root = project(["_to_delete/superuser-lock/x", "docs/a.md"]);
-    for (const n of ["superuser-lock", "../docs", "2026-12-09-none"]) assert.ok(planClear(root, n).error, n);
+    for (const n of ["superuser-lock", "../docs", "2026-12-09-none"]) assert.ok(plan(root, n).error, n);
   },
-  "keep/ and backup/ stay, the rest goes"() {
-    const root = project([`${own}/keep/raw.json`, `${own}/backup/user.docx`, `${own}/logs/a.log`]);
-    clear(planClear(root, NAME).remove);
-    assert.deepEqual(["keep/raw.json", "backup/user.docx", "logs"].map((p) => existsSync(join(root, own, p))), [true, true, false]);
+
+  // 1 · paths.txt
+  "paths.txt: a BOM, a colon, quotes, backticks and Thai names are read"() {
+    const root = project(["งาน/ผล 1.csv", "b.csv", "c.csv", "d.csv"], { paths: "\uFEFFkeep: \"งาน/ผล 1.csv\"\r\nKEEP `b.csv`\n# note\n\nkeep 'c.csv'\nkeep:d.csv" });
+    assert.deepEqual(plan(root).keep, ["งาน/ผล 1.csv", "b.csv", "c.csv", "d.csv"].map((p) => join(root, p)));
   },
+  "paths.txt in UTF-16 is refused"() {
+    const root = project([]);
+    for (const text of ["\uFEFFkeep a.log\r\n", "keep a.log\r\n"]) {
+      writeFileSync(join(root, own, "paths.txt"), text, "utf16le");
+      refused(plan(root), /not UTF-8/);
+    }
+  },
+  "unreadable lines and a keep path not found stop the run and are all listed"() {
+    const root = project([], { paths: ["no-label.txt", "- keep a.log", 'temp ""', "keep figs/none.png", "temp ../gone"] });
+    refused(plan(root), /no-label\.txt[\s\S]*- keep a\.log[\s\S]*temp ""[\s\S]*figs\/none\.png/);
+    assert.doesNotMatch(plan(root).error, /gone/);
+  },
+  "Windows: /c/x and /tmp/x are mapped, C:x is refused"() {
+    if (!WINDOWS) return;
+    const root = project([`${own}/figs/f.png`]), out = temp("out"), file = put(join(out, "x"));
+    const bash = (p) => p.replace(/^([a-z]):/i, (_, d) => `/${d.toLowerCase()}`).replaceAll("\\", "/");
+    setPaths(root, `keep ${bash(join(root, own, "figs"))}`, `temp /tmp/${bash(out.slice(tmpdir().length + 1))}`);
+    run(root);
+    assert.deepEqual([existsSync(file), ...has(root, `${own}/figs/f.png`)], [false, true]);
+    setPaths(root, "temp C:x");
+    refused(plan(root), /C:x/);
+  },
+
+  // 2 · comparing paths, links, keep
+  "keep/ and backup/ stay in any letter case, the rest goes"() {
+    const root = project([`${own}/Keep/raw.json`, `${own}/BACKUP/user.docx`, `${own}/logs/a.log`]);
+    run(root);
+    assert.deepEqual(has(root, `${own}/Keep/raw.json`, `${own}/BACKUP/user.docx`, `${own}/logs`), [true, true, false]);
+  },
+  "keep wins over a temp line around, equal to or inside it"() {
+    const root = project([`${own}/figs/f.png`]), out = temp("out"), file = put(join(out, "sub", "result.csv"));
+    for (const [t, k] of [[out, file], [file, file], [file, out]]) {
+      setPaths(root, `temp ${t}`, `keep ${k}`, `keep ${own}/figs/f.png`);
+      assert.ok(run(root).keep.includes(t));
+      assert.deepEqual([existsSync(file), ...has(root, `${own}/figs/f.png`)], [true, true]);
+    }
+    assert.deepEqual(has(root, `${own}/a.log`), [false]);
+  },
+  "Windows: keep in another letter case or as an 8.3 name"() {
+    if (!WINDOWS) return;
+    const root = project([`${own}/a long folder name/f.png`]), dir = join(root, own, "a long folder name");
+    const short = execSync(`for %I in ("${dir}") do @echo %~sI`).toString().trim(); // the same name when 8.3 names are off
+    for (const k of [dir.toUpperCase(), short]) {
+      setPaths(root, `keep ${k}`);
+      assert.ok(!plan(root).remove.some((p) => p === dir || p === join(root, own)), k);
+    }
+  },
+  "keep through a link in the middle of the path"() {
+    const root = project([`${own}/figs/f.png`]), alias = temp("alias");
+    if (!link(root, alias)) return;
+    setPaths(root, `keep ${join(alias, own, "figs/f.png")}`);
+    run(root);
+    assert.deepEqual(has(root, `${own}/figs/f.png`), [true]);
+  },
+  "keep on a link protects the link and its target"() {
+    const root = project([`${own}/figs/f.png`]), at = join(root, own, "to-figs");
+    if (!link(join(root, own, "figs"), at)) return;
+    setPaths(root, `keep ${own}/to-figs`);
+    run(root);
+    assert.deepEqual(has(root, `${own}/figs/f.png`, `${own}/to-figs/f.png`, `${own}/a.log`), [true, true, false]);
+  },
+  "links go, their targets stay: a temp path, one deep in a temp folder, one deep in the task folder"() {
+    const root = project(["docs/report.md"]), out = temp("out"), docs = join(root, "docs"), file = put(temp("other", "x"));
+    if (![join(out, "deep", "l"), join(root, own, "deep", "l")].every((l) => link(docs, l)) || !link(dirname(file), join(out, "..", "lnk"))) return;
+    setPaths(root, `temp ${out}`, `temp ${join(out, "..", "lnk")}`);
+    run(root);
+    assert.deepEqual([existsSync(file), existsSync(out), ...has(root, "docs/report.md", own)], [true, false, true, false]);
+    assert.throws(() => lstatSync(join(out, "..", "lnk")));
+  },
+
+  // 3 · repositories
+  "a worktree, a clone or a bare repository at any depth is by hand"() {
+    const bare = ["HEAD", "objects/x", "refs/x"], out = temp("out");
+    const root = project([`${own}/a/wt/.git`, `${own}/b/clone/.git/HEAD`, ...bare.map((f) => `${own}/c/${f}`), `${own}/logs/x`]);
+    put(join(out, "deep", ".git"));
+    setPaths(root, `temp ${out}`, `temp ${join(out, "deep")}`);
+    const r = run(root);
+    assert.deepEqual(r.byHand, [out, join(out, "deep"), ...["a", "b", "c"].map((d) => join(root, own, d))]);
+    assert.deepEqual([existsSync(join(out, "deep", ".git")), ...has(root, `${own}/a/wt/.git`, `${own}/logs`)], [true, true, false]);
+  },
+  "a task folder that is itself a repository: all of it is by hand"() {
+    for (const files of [[".git"], ["HEAD", "objects/x", "refs/x"]]) assert.deepEqual(plan(project(files.map((f) => `${own}/${f}`))).remove, []);
+  },
+
+  // 4 · status and folder name
+  "only done clears; none and cited need closed; open always refuses"() {
+    const at = (word) => project([], { context: `- 2026-12-02 · ${word} ${own}/` });
+    assert.equal(planClear(at("เสร็จ"), NAME).error, undefined);
+    for (const root of [project([]), at("ดู")]) {
+      refused(planClear(root, NAME), /--closed/);
+      assert.equal(plan(root).error, undefined);
+    }
+    refused(planClear(at("ทำอยู่"), NAME), /open/);
+    refused(plan(at("ทำอยู่")), /open/);
+  },
+  "in a git worktree the main folder's tracker counts too"() {
+    const main = temp("main"), root = project([]);
+    put(join(root, ".git"), `gitdir: ${join(main, ".git", "worktrees", "w")}\n`);
+    refused(plan(root), /not found/);
+    const tracker = put(join(main, ".claude/superuser/CONTEXT.md"), `- 2026-12-02 · ทำอยู่ ${own}/`);
+    refused(plan(root), /open/);
+    put(tracker, `- 2026-12-02 · เสร็จ ${own}/`);
+    assert.equal(planClear(root, NAME).error, undefined);
+  },
+  "a folder whose real name has other letters in capitals is refused"() {
+    const root = project([]);
+    renameSync(join(root, own), join(root, "_to_delete", "2026-12-01-Demo"));
+    refused(plan(root), WINDOWS ? /really named/ : /./);
+  },
+  "a task folder, or _to_delete, that is a link is refused"() {
+    const root = temp("proj"), other = project([]);
+    if (!link(join(other, own), join(root, own))) return;
+    refused(plan(root), /link/);
+    const second = temp("proj");
+    link(join(other, "_to_delete"), join(second, "_to_delete"));
+    refused(plan(second), /outside/);
+  },
+
+  // 5 · where a temp path may be
   "a temp path in the system temp folder goes with the task"() {
-    const out = temp("clear-task-out-");
-    const root = project([`${own}/a.log`], { paths: [`temp ${out}`] });
-    clear(planClear(root, NAME).remove);
-    assert.equal(existsSync(out), false);
+    const file = put(temp("out", "x")), root = project([], { paths: [`temp ${dirname(file)}`, `temp ${file}`] });
+    assert.deepEqual(run(root).remove, [dirname(file), join(root, own)]);
+    assert.deepEqual([existsSync(dirname(file)), ...has(root, own)], [false, false]);
   },
-  "a temp path in the project or elsewhere is only reported"() {
-    // the fake project itself sits in the system temp folder, so use a path outside it
-    const outside = process.cwd();
-    const r = planClear(project([`${own}/a.log`], { paths: [`temp ${outside}`, "no-label.txt"] }), NAME);
-    assert.equal(r.byHand.length, 2);
-    assert.ok(!r.remove.includes(outside));
+  "outside the system temp folder, that folder itself, and equal to, around or inside the project: by hand"() {
+    const root = project(["stray.txt"]), outside = put(join(box, "elsewhere", "x"));
+    const all = [outside, tmpdir(), root, dirname(root), join(root, "stray.txt")];
+    setPaths(root, ...all.map((p) => `temp ${p}`));
+    const r = plan(root);
+    assert.deepEqual(r.byHand, all);
+    assert.deepEqual(r.remove, [join(root, own, "a.log")]);
   },
-  "the system temp folder itself, and a folder holding the project, are never deleted"() {
-    const root = project([`${own}/a.log`]);
-    writeFileSync(join(root, own, "paths.txt"), `temp ${tmpdir()}\ntemp ${dirname(root)}\ntemp ${root}`);
-    assert.deepEqual(planClear(root, NAME).remove, [join(root, own)]);
+  "a system temp folder with an ordinary name: by hand"() {
+    const file = put(join(box, "work", "x")), root = project([], { paths: [`temp ${file}`] }), before = tmpdir();
+    setTemp(join(box, "work"));
+    try { assert.deepEqual(plan(root).byHand, [file]); } finally { setTemp(before); }
   },
-  "a keep line wins over a temp line that contains it"() {
-    const out = temp("clear-task-out-");
-    writeFileSync(join(out, "result.csv"), "x");
-    const root = project([`${own}/a.log`, `${own}/figs/f.png`], { paths: [`temp ${out}`, `keep ${join(out, "result.csv")}`, `keep ${own}/figs/f.png`] });
-    clear(planClear(root, NAME).remove);
-    assert.deepEqual([join(out, "result.csv"), join(root, own, "figs/f.png"), join(root, own, "a.log")].map(existsSync), [true, true, false]);
+  "temp/claude: only items below a scratchpad folder"() {
+    const pad = join(tmpdir(), "claude", "s", "1", "scratchpad"), file = put(join(pad, "x"));
+    const root = project([], { paths: [`temp ${pad}`] });
+    assert.deepEqual(plan(root).byHand, [pad]);
+    setPaths(root, `temp ${file}`);
+    assert.ok(plan(root).remove.includes(file));
   },
-  "a link inside the folder is removed, its target stays"() {
-    const root = project([`${own}/a.log`, "docs/report.md"]);
-    try { symlinkSync(join(root, "docs"), join(root, own, "link"), "junction"); } catch { return console.log("  (skipped: this machine cannot create links)"); }
-    clear(planClear(root, NAME).remove);
-    assert.deepEqual([existsSync(join(root, own)), existsSync(join(root, "docs/report.md"))], [false, true]);
+
+  // 6 and 7 · what remains, and the command line
+  "a kept work product elsewhere does not hold the task folder"() {
+    const root = project(["docs/report.md"], { paths: ["keep docs/report.md"] });
+    run(root);
+    assert.deepEqual(has(root, own, "docs/report.md"), [false, true]);
   },
-  "a task folder that is itself a link is refused"() {
-    const root = project(["_to_delete/x", "docs/report.md"]);
-    try { symlinkSync(join(root, "docs"), join(root, own), "junction"); } catch { return console.log("  (skipped: this machine cannot create links)"); }
-    assert.ok(planClear(root, NAME).error);
+  "a keep line on the task folder itself holds all of it"() {
+    const root = project([], { paths: [`keep ${own}`] });
+    run(root);
+    assert.deepEqual(has(root, `${own}/a.log`, `${own}/paths.txt`), [true, true]);
+  },
+  "a temp path inside a clone or worktree is by hand"() {
+    const clone = temp("clone"), root = project([]);
+    put(join(clone, ".git", "HEAD"));
+    put(join(clone, "src", "deep", "new.txt"));
+    setPaths(root, `temp ${join(clone, "src", "deep")}`);
+    assert.equal(run(root).byHand.length, 1);
+    assert.ok(existsSync(join(clone, "src", "deep", "new.txt")));
+  },
+  "paths.txt stays while something is by hand or kept"() {
+    for (const line of ["temp stray.txt", `keep ${own}/figs/f.png`]) {
+      const root = project(["stray.txt", `${own}/figs/f.png`], { paths: [line] });
+      run(root);
+      assert.deepEqual(has(root, "stray.txt", `${own}/paths.txt`, `${own}/a.log`), [true, true, false], line);
+    }
+  },
+  "command line: nothing goes without --yes, and paths not found are counted in the last line"() {
+    const root = project([], { paths: [`temp ${temp("gone")}`] });
+    const cli = (...flags) => spawnSync(process.execPath, [fileURLToPath(new URL("./clear-task.mjs", import.meta.url)), root, NAME, ...flags], { encoding: "utf8" });
+    assert.equal(cli("--yes").status, 1);
+    const dry = cli("--closed");
+    assert.match(dry.stdout, /not found \(gone already, or a wrong path: check\)\n.*gone\n.*nothing deleted yet.* 1 not found\n$/);
+    assert.deepEqual(has(root, `${own}/a.log`), [true]);
+    assert.match(cli("--closed", "--yes").stdout, /cleared .* 1 not found\n$/);
+    assert.deepEqual(has(root, own), [false]);
   },
 };
 
 export function selfTest() {
+  const before = Object.fromEntries(["TMPDIR", "TEMP", "TMP"].map((k) => [k, process.env[k]]));
+  box = mkdtempSync(join(realpathSync.native(tmpdir()), "clear-task-"));
+  mkdirSync(join(box, "Temp"));
+  setTemp(join(box, "Temp"));
   let failed = 0;
   for (const [name, fn] of Object.entries(CASES)) {
     try { fn(); console.log(`pass  ${name}`); } catch (e) { failed++; console.log(`FAIL  ${name}\n  ${e.message}`); }
   }
-  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+  for (const [k, v] of Object.entries(before)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  rmSync(box, { recursive: true, force: true });
   console.log(`self-test ${Object.keys(CASES).length - failed}/${Object.keys(CASES).length} passed`);
   if (failed) process.exitCode = 1;
 }
