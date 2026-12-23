@@ -402,7 +402,9 @@ function updateClaudeCliTarget(ctx) {
     return { target: "claude-cli", status: "failed", changes: [], notes: ["เพิ่ม marketplace เข้า Claude CLI ไม่สำเร็จ"] };
   }
 
-  const changes = active.map((name) =>
+  // superuser ไปท้ายสุด: plugin สาขาต้องได้ช่วงรุ่นใหม่ก่อน ไม่งั้น Claude Code ข้าม superuser ที่ขึ้นเลขหลัก (4 → 5)
+  const ordered = [...active].sort((a, b) => (a === "superuser") - (b === "superuser"));
+  const changes = ordered.map((name) =>
     updateOneClaudePlugin({
       name,
       wantVer: catalog.byName.get(name),

@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.22.2 — 2026-12-24
+
+- รับ superuser ได้ทั้งรุ่น 4 และ 5 (`^4.0 || ^5.0`) ควรอัปเดตตัวนี้ก่อน superuser เพราะรุ่นก่อนหน้านี้รับแค่ superuser รุ่น 4
+
 ## 4.22.1 — 2026-12-23
 
 - `test-automation` หลักฐานใน `_to_delete/verify-runs/` เก็บจนส่งงาน แล้วล้างพร้อมงานตามกฎใหม่ของ `workspace-rules` (เดิมห้าม agent ลบ) · ซิงก์ `team-files.md` จาก `superuser` 4.29.0
