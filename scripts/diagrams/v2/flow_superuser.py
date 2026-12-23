@@ -12,16 +12,15 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "flow"))
-from fig import C, Fig, e, figure, html_page, plugin_version  # noqa: E402
+from fig import C, Fig, e, figure, html_page  # noqa: E402
 from figdata import P  # noqa: E402
 from textkit import wrap  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
-VERSION = plugin_version()
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 PLUGINS = ["superuser", "e-commerce", "graphic-design", "personal-life", "software-development", "trading-finance"]
 # ค่าของ plugin ที่กำลังวาด · main() ตั้งใหม่ทุกรอบ · แกน (superuser) ใช้ข้อความมาตรฐานเดิมของรูป
-CTX = {"plugin": "superuser", "title": "วิธีทำงานของหัวหน้าทีม", "version": VERSION, "agent_hint": "ตัวใหม่ทุกงาน",
+CTX = {"plugin": "superuser", "title": "วิธีทำงานของหัวหน้าทีม", "agent_hint": "ตัวใหม่ทุกงาน",
        "gate_lines": ["เทียบเกณฑ์ 3 ข้อ", "จริง · ตรงเป้า · พร้อมใช้"],
        "appr_lines": ["ส่งในนามผู้ใช้ · โพสต์", "จ่าย · โอนเงิน", "ลบไฟล์หรือข้อมูลจริง", "แก้ค่าในบัญชีจริง", "ใส่รหัสผ่าน · บัตร"], "extra": {}}
 
@@ -34,7 +33,7 @@ def set_context(plugin):
     """ค่าเฉพาะสาขา: ชื่อ agent · เกณฑ์ตรวจ · รายการรออนุมัติ · ข้อความใต้รูป"""
     CTX["plugin"] = plugin
     if plugin == "superuser":
-        CTX.update(title="วิธีทำงานของหัวหน้าทีม", version=VERSION, agent_hint="ตัวใหม่ทุกงาน", extra={},
+        CTX.update(title="วิธีทำงานของหัวหน้าทีม", agent_hint="ตัวใหม่ทุกงาน", extra={},
                    gate_lines=["เทียบเกณฑ์ 3 ข้อ", "จริง · ตรงเป้า · พร้อมใช้"],
                    appr_lines=["ส่งในนามผู้ใช้ · โพสต์", "จ่าย · โอนเงิน", "ลบไฟล์หรือข้อมูลจริง", "แก้ค่าในบัญชีจริง", "ใส่รหัสผ่าน · บัตร"])
         return
@@ -49,7 +48,7 @@ def set_context(plugin):
              + f" · ที่ต้องรออนุมัติ: {plain(d['o4'][0])}"}
     if d.get("gloss"):
         ex[5] = "คำที่ใช้ในสาขานี้: " + " · ".join(f"{k} = {v}" for k, v in d["gloss"])
-    CTX.update(title=d["title"], version=plugin_version(plugin), extra=ex,
+    CTX.update(title=d["title"], extra=ex,
                agent_hint=f"เช่น {names[0]}" if names else "ตัวใหม่ทุกงาน",
                gate_lines=["เทียบเกณฑ์ของสาขา"] + [wrap(c, 12.5, 300, 1)[0] for c in crit[:2]],
                appr_lines=[wrap(x, 12.5, 160, 1)[0] for x in d["appr"][:6]])
@@ -281,9 +280,9 @@ def page(n, slug, title, look, figs, caption, legend):
     body = chr(10).join(('<div class="gap"></div>' if i else "") + figure(fig, caption[i], panel) for i, (panel, fig) in enumerate(figs))
     plug = CTX["plugin"]
     branch = plug != "superuser"
-    kicker = (f"<b>ภาพที่ {n} จาก 6</b> · SuperUser · {e(plug)} · {e(CTX['title'])} v{CTX['version']}" if branch
-              else f"<b>ภาพที่ {n} จาก 6</b> · SuperUser {CTX['version']} · {CTX['title']}")
-    foot_r = f"ข้อมูลจาก plugins/{plug}/skills/superuser/SKILL.md และ references/ รุ่น {CTX['version']}"
+    kicker = (f"<b>ภาพที่ {n} จาก 6</b> · SuperUser · {e(plug)} · {e(CTX['title'])}" if branch
+              else f"<b>ภาพที่ {n} จาก 6</b> · SuperUser · {CTX['title']}")
+    foot_r = f"ข้อมูลจาก plugins/{plug}/skills/superuser/SKILL.md และ references/"
     out = html_page(title, look, body, legend, kicker, f"SQT-Marketplace · plugins/{plug}", foot_r)
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, f"superuser-{'core' if not branch else plug}-flow-{n}-{slug}.html"), "w", encoding="utf-8") as fh:

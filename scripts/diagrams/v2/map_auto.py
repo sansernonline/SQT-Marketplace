@@ -155,7 +155,7 @@ def build(plugin):
         + ([f"คำสั่ง {n_cmd}"] if n_cmd else []) + [f"playbook {n_pb}" + (f" (+{n_shared} ของกลาง)" if n_shared else "")]
     color = COLOR.get(plugin, "#1E3A8A")
     icon = emblem(plugin, 22).replace('<img ', '<img style="vertical-align:-6px;margin-right:6px" ') if emblem else ""
-    kicker = f'{icon}<b style="color:{color}">{e(plugin)}</b> · ' + e(" · ".join(stats)) + f" · v{e(data['version'])}"
+    kicker = f'{icon}<b style="color:{color}">{e(plugin)}</b> · ' + e(" · ".join(stats))
     look = labels.get("tagline", "")
     return html_page(plugin, look, figure(f), ["user", "core", "agent", "skill", "solid"], kicker,
                      "SQT-Marketplace · scripts/diagrams/v2/map_auto.py", f"ข้อมูลจาก plugins/{plugin}/")

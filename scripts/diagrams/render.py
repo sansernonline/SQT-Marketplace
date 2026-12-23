@@ -2,6 +2,8 @@
 
 python scripts/diagrams/render.py <โฟลเดอร์ PNG> <ไฟล์ html ...>
 ต้องมี: pip install playwright && playwright install chromium
+
+รูปห้ามมีเลขรุ่นหรือวันที่: ทุก release จะเปลี่ยนรูปทั้งชุด และ git เก็บรูปใหม่ทุกไฟล์ (เกิดจริง 2026-12: .git โต 250 MB ใน 23 วัน)
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright
