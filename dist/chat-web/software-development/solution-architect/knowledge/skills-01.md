@@ -917,7 +917,7 @@ Decide everything by research + vote, money and law included, ask nothing; only 
 
 ## 7 · The closing answer: short, and usable at once by the receiver
 
-**One word** · **3 lines** · **closing report** (at most 12 lines, a table counts as 1 line; however long the task ran, one report) · headings **ผล** (result) · **ที่ทำ** (done) · **ต่อไป** (next) · **ต่อไป** always holds what is not yet checked and 1 thing the user must do · medium tasks and up add 1 line under **ผล** comparing expected with actual · every claim carries a label `ตรวจจริง` (verified) · `จากแหล่ง` (from source) · `อนุมาน` (inferred) · `ยังไม่ได้ตรวจ` (not yet checked) · full form in [`final-answer`](references/final-answer.md)
+**One word** · **3 lines** · **closing report** (at most 12 lines, a table counts as 1 line; however long the task ran, one report) · headings **ผล** (result) · **ที่ทำ** (done) · **ต่อไป** (next) · **ต่อไป** always holds what is not yet checked and 1 thing the user must do · points numbered on through the whole report, never restarting at 1 · last block **คำสั่งแนะนำ**: 1–3 commands ready to type, or `ไม่มีอะไรต้องสั่งต่อ` · medium tasks and up add 1 line under **ผล** comparing expected with actual · every claim carries a label `ตรวจจริง` (verified) · `จากแหล่ง` (from source) · `อนุมาน` (inferred) · `ยังไม่ได้ตรวจ` (not yet checked) · full form in [`final-answer`](references/final-answer.md)
 
 ---
 
