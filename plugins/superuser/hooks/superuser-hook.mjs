@@ -873,6 +873,9 @@ const NEXT_OK = /นอกงาน|เสียเงิน|ย้อนไม�
 // หัวข้อที่ชื่อต่างไปก็นับ: "ผมทำต่อได้เอง" (2026-12-06) · "ข้อที่ agent ทำต่อได้เอง" (2026-12-14) หลุดด่านรุ่นแรกที่จับแค่บรรทัดขึ้นต้นว่า ทำต่อได้
 // หัวข้อ = บรรทัดสั้นที่ไม่ใช่ข้อในรายการ (ตัด > # * : ออกแล้วไม่เกิน 60 ตัว) · ประโยคยาวที่บังเอิญมีคำนี้ไม่นับ
 // หัวข้อที่บอกว่าทำแล้ว ("ผมทำเองได้แล้ว" · "ทำเสร็จแล้ว" · done) เป็นรายงานงานเสร็จ ไม่ใช่งานค้าง (ผู้ตรวจ PR #311)
+// คำสั่งแนะนำ = ชื่อใหม่ของ ทำต่อได้ (เจ้าของ 2026-12-23) · ต้องเป็นทั้งหัวข้อ เพื่อไม่จับหัวข้ออย่าง "คำสั่งแนะนำสำหรับ Docker"
+// รับเลขนำหน้า วงเล็บต่อท้าย และเอกพจน์: "3. **คำสั่งแนะนำ**" · "**คำสั่งแนะนำ** (สำหรับสั่งงานต่อ)" (ผู้ตรวจและรอบทดสอบจริง 2026-12-23)
+const COMMAND_HEAD = /^(\d+[.)]\s*)?(คำสั่งแนะนำ(ต่อ)?|recommended commands?)\s*:?\s*(\([^)]*\))?$/i;
 const NEXT_HEAD = /ทำต่อได้|ทำต่อเองได้|next options|\b(I|the agent) can (continue|pick up)\b|\b(I|the agent) can do (next|myself|on my own)\b/i;
 const DONE_HEAD = /เสร็จ|แล้ว|\b(done|finished|completed)\b/i;
 const LIST_ITEM = /^[ \t>]*([-*]|\d+[.)])\s+\S/;
@@ -896,11 +899,12 @@ export function nextOptionsGate(text) {
   const lines = String(text ?? "").split("\n");
   for (let i = 0; i < lines.length; i++) {
     const head = lines[i].replace(/^[ \t>#]+|[*:\s]+$/g, "").replace(/^\*+/, "").trim();
-    if (!head || head.length > 60 || LIST_ITEM.test(lines[i]) || !NEXT_HEAD.test(head) || DONE_HEAD.test(head)) continue;
+    const command = COMMAND_HEAD.test(head.replace(/\*/g, "").trim());
+    if (!head || head.length > 60 || (!command && (LIST_ITEM.test(lines[i]) || !NEXT_HEAD.test(head) || DONE_HEAD.test(head)))) continue;
     let j = i + 1;
     if (j < lines.length && !lines[j].trim()) j++;   // บรรทัดว่างหลังหัวข้อได้ 1 บรรทัด · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
     const items = [];
-    for (; j < lines.length && lines[j].trim() && !/^\s*\*\*/.test(lines[j]); j++) if (LIST_ITEM.test(lines[j])) items.push(lines[j]);
+    for (; j < lines.length && (lines[j].trim() || (command && LIST_ITEM.test(lines[j + 1] ?? ""))) && !/^\s*\*\*/.test(lines[j]); j++) if (LIST_ITEM.test(lines[j])) items.push(lines[j]);
     const bad = items.filter((l) => !NEXT_OK.test(l));
     if (bad.length) return nextOptionsHow(bad.length, head);
     const hidden = items.filter(hidesDecision);
@@ -909,7 +913,7 @@ export function nextOptionsGate(text) {
   return null;
 }
 const nextOptionsDecideHow = (n, head) => `Next-options gate (SuperUser): ${n} item(s) under "${head.slice(0, 60)}" carry \`รอคุณ\` or \`ย้อนไม่ได้\` on a choice or on reversible work, and the owner wants those settled by research and a 3-agent vote, never offered (2026-12-14: "ทำไมให้ research ไม่ได้เหรอ โดยไม่ต้องถาม ที่จริงควร research + vote ให้เลยนะ") — make the call per superuser references/autonomy.md and log it under **ตัดสินใจเอง**, do the reversible part now (code and documents on a branch can be undone; a data move keeps the old copy until release), then list only the step that is truly the owner's, named on its line: an owner-only action (card · key · signature · login) or the irreversible release itself (send to outsiders · delete real data · pay · deploy · merge)`;
-const nextOptionsHow = (n, head) => `Next-options gate (SuperUser): ${n} item(s) under "${head.slice(0, 60)}" are work you can do yourself, whatever the heading calls them (**ทำต่อได้** · **Next options** · ผมทำต่อได้เอง · work I can do next), and the owner wants every task finished without stopping (2026-12-05, again 2026-12-14) — do them now, the recommended one first, choosing between paths per superuser references/autonomy.md · keep an option only when it is new work beyond the request, spends money past the set budget, cannot be undone, or waits on an owner step, and mark why on its line: \`นอกงาน\` · \`เสียเงิน\` · \`ย้อนไม่ได้\` · \`รอคุณ\` (English reply: \`out of scope\` · \`costs money\` · \`irreversible\` · \`waits on you\`)`;
+const nextOptionsHow = (n, head) => `Next-options gate (SuperUser): ${n} item(s) under "${head.slice(0, 60)}" are work you can do yourself, whatever the heading calls them (**คำสั่งแนะนำ** · **Recommended commands** · **ทำต่อได้** · **Next options** · ผมทำต่อได้เอง · work I can do next), and the owner wants every task finished without stopping (2026-12-05, again 2026-12-14) — do them now, the recommended one first, choosing between paths per superuser references/autonomy.md · keep an option only when it is new work beyond the request, spends money past the set budget, cannot be undone, or waits on an owner step, and mark why on its line: \`นอกงาน\` · \`เสียเงิน\` · \`ย้อนไม่ได้\` · \`รอคุณ\` (English reply: \`out of scope\` · \`costs money\` · \`irreversible\` · \`waits on you\`)`;
 
 // ── ด่านไม่ถามเจ้าของ (PreToolUse AskUserQuestion · โมดูล ask_gate ค่าเริ่มเปิด) ──
 // เจ้าของสั่ง 2026-12-01: "auto mode แบบจริงๆ ไม่ต้องมานั่งถามอะไรเลย ให้ตัดสินใจด้วยการ research + vote"
@@ -1186,7 +1190,7 @@ export function languageSource(requests) {
 export function languageNote(text) {
   const lang = promptLanguage(text);
   if (lang === "th") return "Language: the user wrote in Thai, so every line they read is Thai: each progress update between tool calls, the short status line when asked what you are doing, and the final answer · logs keep their language (tool-call descriptions, code, file names, command output)";
-  if (lang === "en") return "Language: the user wrote in English, so every line they read is English, headings and labels too: use the English column of `human-writing` references/label-pairs.md (What you need to do · Next options · Decided on my own), never the Thai form · logs keep their language";
+  if (lang === "en") return "Language: the user wrote in English, so every line they read is English, headings and labels too: use the English column of `human-writing` references/label-pairs.md (What you need to do · Recommended commands · Decided on my own), never the Thai form · logs keep their language";
   return "";
 }
 
@@ -2946,6 +2950,12 @@ function selfTest() {
       && nextOptionsGate("เสร็จ\n\n**ต้องให้คุณทำ**\n- ทำต่อได้เลยหลังล็อกอิน บัญชีของคุณ") === null
       && ["สิ่งที่ agent ทำเองได้ ทำเสร็จแล้ว:", "ผมทำเองได้แล้ว", "What I can do", "งานที่ทำต่อได้แล้ว", "Work I can continue — done"].every((h) => nextOptionsGate(`เสร็จ\n\n${h}\n- แก้ a.md\n- แก้ b.md`) === null)
       && /1 item\(s\)/.test(nextOptionsGate("Done\n\nNext options:\n1. Rerun the flaky cases\n2. Port the skill to Codex (out of scope)") ?? "")
+      && /1 item\(s\) under "คำสั่งแนะนำ"/.test(nextOptionsGate("1. แก้แล้ว\n\n**คำสั่งแนะนำ**\n2. `รัน test ใหม่` → รู้ผล (แนะนำ)\n3. `ตรวจหน้าใบเสร็จ` → ยอดตรงกัน (นอกงาน)\nพิมพ์เลข") ?? "")
+      && /1 item\(s\)/.test(nextOptionsGate("1. Fixed\n\n**Recommended commands**\n2. `rerun the tests` → a fresh result") ?? "")
+      && nextOptionsGate("1. แก้แล้ว\n\n**คำสั่งแนะนำ**\n2. `ตรวจหน้าใบเสร็จ` → ยอดตรงกัน (แนะนำ · นอกงาน)\nพิมพ์เลข") === null
+      && ["คำสั่งแนะนำ (1)", "**คำสั่งแนะนำ** (สำหรับสั่งงานต่อ)", "คำสั่งแนะนำต่อ", "3. **คำสั่งแนะนำ**", "**3. คำสั่งแนะนำ**", "## คำสั่งแนะนำ:", "Recommended command"].every((h) => /1 item\(s\)/.test(nextOptionsGate(`1. แก้แล้ว\n\n${h}\n\n4. \`รัน test\``) ?? ""))
+      && /1 item\(s\)/.test(nextOptionsGate("**คำสั่งแนะนำ**\n2. `ก` (นอกงาน)\n\n3. `รัน test`") ?? "")
+      && nextOptionsGate("**คำสั่งแนะนำสำหรับ Docker**\n1. `docker ps`") === null
       && nextOptionsGate("เสร็จ\n\nทำต่อได้:\n1. รัน eval ทั้ง 6 plugin ใหม่ (เสียเงิน: ราว $40 เกินงบ $15)\n2. ย้าย skill ไป plugin ใหม่ (นอกงาน)\nพิมพ์เลข") === null
       && nextOptionsGate("เสร็จ ไม่มีอะไรค้าง") === null
       // ป้ายที่ใช้เลี่ยงการตัดสินใจ (คำตอบจริง 2026-12-14) → บล็อก · ขั้นของเจ้าของจริงหรือขั้นที่ย้อนไม่ได้จริง → ผ่าน
