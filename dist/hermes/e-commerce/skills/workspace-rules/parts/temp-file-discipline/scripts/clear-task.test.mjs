@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { planClear, clear } from "./clear-task.mjs";
+import { mayRemain } from "./task-folders.mjs";
 
 const NAME = "2026-12-01-demo", own = `_to_delete/${NAME}`;
 const WINDOWS = process.platform === "win32";
@@ -137,31 +138,30 @@ const CASES = {
   },
 
   // 4 · status and folder name
-  "every line that may mean work remains refuses"() {
+  "a line with an open word refuses, also when it stands in the heading or the parent bullet"() {
     const X = `${own}/`, tail = (s) => `- 2026-12-23 10:00 · เสร็จ ขั้น 1 · ${X} · ${s}`, row = `| R1 หน้า login ขั้น 1 จาก 3 | เสร็จ | ${X} |\n`;
     for (const context of [
-      `- 2026-12-02 · ทำอยู่ ${X}`, `- 2026-12-02 · ทำอยู่ · _to_delete\\${NAME}\\`,
-      ...["ค้าง ขั้น 2", "เหลือขั้น 2", "ต่อไป ขั้น 2", "**ต่อไป**: ขั้น 2", "กำลังทำขั้น 2", "รอ merge", "ต้องรอผู้ตรวจ", "ยังไม่ merge", "TODO ขั้น 2", "in-progress ขั้น 2", "next step: 2", "ติด|"].map(tail),
-      `${row}- **ทำต่อเป็นข้อแรก:** ขั้น 2 ใช้ไฟล์ใน ${X}`, `${row}- **ชิ้นที่ยังเปิด:** T2 T3 · ${X}`, `${row}- **ค้างอยู่:** ขั้น 2\n  - ไฟล์ ${X}`,
-      `- ขั้น 2 · ${X} · รับโดย: claude/x · 2026-12-23 11:00`, `## ทำอยู่\n- หน้า login · ${X}`,
-      `- 2026-12-22 10:00 · ทำอยู่ ขั้น 2 · ${X}\n- 2026-12-23 10:00 · จด log · ${X}`,
-    ]) refused(plan(project([], { context })), /may still show/);
+      `- 2026-12-02 · ทำอยู่ ${X}`, `- 2026-12-02 · ทำอยู่ · _to_delete\\${NAME}\\`, tail("ต่อไป: ขั้น 2"), tail("รออนุมัติ"), tail("ติด|"),
+      `${row}- **ค้างอยู่:** ขั้น 2\n  - ไฟล์ ${X}`, `## ทำอยู่\n- หน้า login · ${X}`, `- 2026-12-22 10:00 · ทำอยู่ ขั้น 2 · ${X}\n- 2026-12-23 10:00 · จด log · ${X}`,
+    ]) refused(plan(project([], { context })), /still shows/);
   },
-  "a clean closing line passes, and words that only look open do not refuse"() {
-    for (const s of ["ตรวจรอบ 2 ผ่าน", "รองรับ Windows", "กรอกฟอร์ม"]) assert.equal(plan(project([], { context: `## ความคืบหน้า\n- 2026-12-23 · เสร็จ · ${s} · ${own}/` })).error, undefined, s);
+  "wider words are marked for the reader; ordinary words are not, and neither refuses"() {
+    const marked = (s) => { const r = plan(project([], { context: `- 2026-12-23 · เสร็จ · ${s} · ${own}/` })); assert.equal(r.error, undefined, s); return r.cited.some(mayRemain); };
+    for (const s of ["ค้าง ขั้น 2", "เหลือขั้น 2", "ต่อไป ขั้น 2", "กำลังทำขั้น 2", "รอ merge", "ยังไม่ merge", "TODO ขั้น 2", "ชิ้นที่ยังเปิด T2", "รับโดย: claude/x"]) assert.equal(marked(s), true, s);
+    for (const s of ["ปรับการออกแบบหน้า login", "การอัปเดต plugin", "แก้อะไรอีก 2 จุด", "แล้วเหรอ", "หน้า Next.js", "รองรับ Windows", "กรอกฟอร์ม"]) assert.equal(marked(s), false, s);
   },
   "a line that may mean work remains refuses, whatever another line says"() {
     const X = `${own}/`, done = `- 2026-12-23 10:00 · เสร็จ ขั้น 1 จาก 3 · ${X}`;
     for (const context of [
       `${done}\n| 1 | หน้า login | ทำอยู่ | ${X} |`, `${done}\n- ทำอยู่: ขั้น 2 ใช้ไฟล์ใน ${X}`,
       `- 2026-12-23 10:00 · เสร็จ ขั้น 1 · ${X} · ต่อไป: ขั้น 2`, `- 2026-12-23 · ทำอยู่ ขั้น 2 · ${X}\n- 2026-12-23 09:00 · เสร็จ ขั้น 1 · ${X}`,
-    ]) refused(planClear(project([], { context }), NAME), /may still show/);
+    ]) refused(planClear(project([], { context }), NAME), /still shows/);
     assert.equal(planClear(project([], { context: `- 2026-12-23 09:00 · ทำอยู่ ${X}\n${done}` }), NAME).error, undefined, "closed later the same day");
   },
   "an open word in HISTORY.md refuses when no other tracker line cites the task"() {
     const root = project([]);
     put(join(root, ".claude/superuser/HISTORY.md"), `| 2026-12-02 | ทำอยู่ | ${own}/ |`);
-    refused(planClear(root, NAME), /may still show/);
+    refused(planClear(root, NAME), /still shows/);
   },
   "another task's keep line protects a shared temp path"() {
     const shared = temp("shared"), root = project([], { paths: [`temp ${shared}`] });
@@ -179,6 +179,14 @@ const CASES = {
       assert.equal(run(root).byHand.length, byHand, text);
       assert.ok(existsSync(join(shared, "raw.csv")), text);
     }
+  },
+  "in a git worktree the main folder's other tasks protect their paths too"() {
+    const main = project([".git/worktrees/w/HEAD"]), shared = temp("shared"), root = project([], { paths: [`temp ${shared}`] });
+    put(join(shared, "raw.csv"));
+    put(join(main, "_to_delete/2026-12-05-other/paths.txt"), `keep ${shared}`);
+    put(join(root, ".git"), `gitdir: ${main.replaceAll("\\", "/")}/.git/worktrees/w\n`);
+    run(root);
+    assert.ok(existsSync(join(shared, "raw.csv")));
   },
   "in a git worktree the main folder's tracker counts too"() {
     const main = temp("main"), root = project([]);

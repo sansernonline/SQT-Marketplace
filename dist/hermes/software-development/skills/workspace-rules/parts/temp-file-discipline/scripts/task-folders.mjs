@@ -75,17 +75,16 @@ export function citingLines(name, tracker) {
   return live.length ? live : from(tracker.history);
 }
 
-// Words that may mean work remains, wider than the report's · only a second guard: free text can always say it another way, so the person or agent clearing reads the lines
-const LEFT = new RegExp(`${OPEN}|ค้าง|เหลือ|ต่อไป|กำลังทำ|ทำต่อ|ยังเปิด|ยังไม่\\s*(?:ได้\\s*)?(?:merge|push|ปิด|จบ|ทำ)|(?<![กค])รอ(?![บดงย])|รับโดย|\\b(?:todo|in[- ]progress|next|waiting|remaining)\\b`, "i");
+// Wider words that may mean work remains: marked for the reader, never a refusal, because a finished task's line often holds them too
+const HINT = /ค้าง|เหลือ|ต่อไป|กำลังทำ|ทำต่อ|ยังเปิด|ยังไม่|(?<![ก-ฮะ-ูเ-์])รอ(?![บดงย])|รับโดย|\b(?:todo|in[- ]progress|next step|waiting|remaining)\b/i;
+const bare = (r) => `${r.under} ${r.line}`.replace(/_to_delete[\\/]+[a-z0-9._-]+/gi, " ");
+export const mayRemain = (r) => HINT.test(bare(r));
 
-// The first citing line that may mean work remains, or null · a line older than the newest line with a status does not count (a date with no time counts as that whole day)
+// The first citing line with an open word, or null · a line older than the newest line with a status does not count (a date with no time counts as that whole day)
 export function openLine(name, tracker) {
-  const rows = citingLines(name, tracker).map((r) => {
-    const text = `${r.under} ${r.line}`.replace(/_to_delete[\\/]+[a-z0-9._-]+/gi, " ");
-    return { ...r, stamp: stampOf(r.line), left: LEFT.test(text), status: LEFT.test(text) || new RegExp(DONE, "i").test(text) };
-  });
-  const newest = rows.filter((r) => r.status).map((r) => r.stamp).sort().at(-1) ?? "";
-  const hit = rows.find((r) => r.left && (!r.stamp || r.stamp >= newest || (r.stamp.length === 10 && newest.startsWith(r.stamp))));
+  const rows = citingLines(name, tracker).map((r) => ({ ...r, stamp: stampOf(r.line), open: new RegExp(OPEN, "i").test(bare(r)), done: new RegExp(DONE, "i").test(bare(r)) }));
+  const newest = rows.filter((r) => r.open || r.done).map((r) => r.stamp).sort().at(-1) ?? "";
+  const hit = rows.find((r) => r.open && (!r.stamp || r.stamp >= newest || (r.stamp.length === 10 && newest.startsWith(r.stamp))));
   return hit ? [hit.under, hit.line].filter(Boolean).join(" > ") : null;
 }
 

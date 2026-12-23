@@ -41,7 +41,7 @@ Use when building test-first from a spec and mockups
 
 ### After stuck
 1. Record why under "ค้างอยู่": what was tried in all 3 rounds · where you think the problem is · what you need (answer · data · permission).
-2. Return to the last point where tests were green. Keep the pending work in branch `stuck/<ID>`; if not permitted to commit, keep a patch at `_to_delete/patches/stuck-<ID>.patch`. The stuck item's test stays there too, never deleted.
+2. Return to the last point where tests were green. Keep the pending work in branch `stuck/<ID>`; if not permitted to commit, keep a patch at `_to_delete/<task>/keep/stuck-<ID>.patch`. The stuck item's test stays there too, never deleted.
 3. Items waiting on it are marked `ติด` with reason `รอ <ID>`, untried. Go on to the next item that does not wait on it.
 4. After everything else is done, have a new agent on a larger model try 1 more round from `stuck/<ID>` (or the patch) and record it in step 1. If an answer is already in `.claude/superuser/inbox/`, start from it.
 5. Still stuck: if the cause is a reading of the requirement, settle it by research + a 3-agent vote and run the item again with that reading (`D<n>`); if it waits on an owner-only action (key · account · payment · legal signature), keep `ติด` with that action under **ต้องให้คุณทำ** and finish every other item first. If the user answers later, continue per playbook `pickup-and-pause`.

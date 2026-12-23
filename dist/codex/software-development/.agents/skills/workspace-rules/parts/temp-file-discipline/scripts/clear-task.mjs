@@ -8,11 +8,11 @@
 //   a colon after the word and quotes around the path are fine · relative = from the project root · a line that cannot be read, or a keep path not found, stops the run
 // Deletes only (1) this task's own folder, except its top-level keep/ and backup/, and (2) "temp" paths inside the system temp folder
 // Printed under "by hand" and never touched: any other "temp" path, and anything that holds a git repository or worktree
-// Refuses: a folder without a date in its name (tools' folders) · a task with a tracker line that may mean work remains · a link in place of the folder
+// Refuses: a folder without a date in its name (tools' folders) · a task with a tracker line that says it is open · a link in place of the folder
 import { readdirSync, readFileSync, lstatSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, relative, dirname, basename, isAbsolute, sep } from "node:path";
-import { TASK, bytesIn, mb, citingLines, openLine, readTracker } from "./task-folders.mjs";
+import { TASK, bytesIn, mb, citingLines, mayRemain, openLine, readTracker } from "./task-folders.mjs";
 
 const WINDOWS = process.platform === "win32";
 const STAY = ["keep", "backup"];
@@ -121,7 +121,7 @@ export function planClear(rootGiven, name) {
     tracker.history.push(...more.history);
   }
   const open = openLine(name, tracker);
-  if (open) return refuse(`${name}: the tracker may still show this task as open in this line:\n  ${open}\nfinished → correct that line in CONTEXT.md and run again · not finished → leave the folder`);
+  if (open) return refuse(`${name}: the tracker still shows this task as open in this line:\n  ${open}\nfinished → correct that line in CONTEXT.md and run again · not finished → leave the folder`);
 
   const names = readdirSync(dir), items = names.map((n) => join(dir, n));
   const lists = items.filter((p) => basename(p).toLowerCase() === "paths.txt");
@@ -132,8 +132,12 @@ export function planClear(rootGiven, name) {
   const remove = [], byHand = [], notFound = [], keep = paths.keep.map((k) => k.link);
   // What another task lists, keep or temp, is not this task's to delete · its list cannot be read → every temp path outside this folder is by hand
   const unreadLists = [];
-  for (const file of readdirSync(base).filter((d) => d !== name).map((d) => join(base, d, "paths.txt")).filter((f) => there(f)?.isFile())) {
-    const other = readPaths([file], root);
+  const others = [root, main].filter(Boolean).flatMap((r) => { // in a git worktree the main folder's tasks count too
+    const at = join(r, "_to_delete");
+    return there(at)?.isDirectory() ? readdirSync(at).map((d) => ({ r, dir: join(at, d), file: join(at, d, "paths.txt") })) : [];
+  }).filter((o) => o.dir !== dir && there(o.file)?.isFile());
+  for (const { r, file } of others) {
+    const other = readPaths([file], r);
     if (other.unread) unreadLists.push(file);
     paths.keep.push(...(other.keep ?? []), ...(other.temp ?? []).filter(there).map((p) => ({ all: [p, trueName(p) ?? p] })));
   }
@@ -180,14 +184,19 @@ function main(argv) {
   if (error) return fail(`nothing deleted · ${error}`);
   const total = remove.reduce((n, p) => n + sizeOf(p), 0);
   const show = (title, rows) => rows.length && console.log(`${title}\n${rows.map((r) => `  ${r}`).join("\n")}`);
-  show("tracker lines that cite this task · read them, any work left → stop", cited.map((c) => [c.under, c.line].filter(Boolean).join(" > ")));
+  show("tracker lines that cite this task · read them, any work left → stop · (?) = has a word that may mean so", cited.map((c) => (mayRemain(c) ? "(?) " : "") + [c.under, c.line].filter(Boolean).join(" > ")));
   if (!cited.length) console.log("no tracker line cites this task · make sure it is your own");
   // Every item of a folder is named, so one nobody recognises is seen before it goes
   const files = (p) => readdirSync(p, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? files(join(p, e.name)) : 1), 0);
   const label = (p) => (there(p).isDirectory() ? `${basename(p)}/ · ${files(p)} files` : basename(p));
+  const deep = (p) => readdirSync(p, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? deep(join(p, e.name)) : [join(p, e.name)]));
+  const few = (p) => { // file names below a small folder; a big one shows its count, look inside it yourself
+    const list = there(p).isDirectory() && files(p) <= 20 ? deep(p) : [];
+    return list.map((f) => `    ${relative(p, f)}`);
+  };
   const inside = (p) => {
     const names = there(p)?.isDirectory() ? readdirSync(p) : [];
-    return [p, ...names.map((n) => `  ${label(join(p, n))} · ${mb(sizeOf(join(p, n)))}`)];
+    return [p, ...names.flatMap((n) => [`  ${label(join(p, n))} · ${mb(sizeOf(join(p, n)))}`, ...few(join(p, n))])];
   };
   show(`delete ${remove.length} · ${mb(total)}`, remove.flatMap(inside));
   show(`keep ${keep.length}`, keep);
@@ -197,6 +206,7 @@ function main(argv) {
   const missing = notFound.length ? ` · ${notFound.length} not found` : "";
   if (!argv.includes("--yes")) return console.log(`nothing deleted yet · read the lists · your own finished task → run again with --closed --yes${missing}`);
   if (!argv.includes("--closed")) return fail("nothing deleted · --yes also needs --closed: you read the tracker lines above, this is your own task, and it is finished");
+  if (!remove.length) return console.log(`nothing to delete${missing}`);
   // The folder comes last and holds paths.txt: leave it if a temp path could not be deleted
   const failed = clear(remove.slice(0, -1));
   if (!failed.length) failed.push(...clear(remove.slice(-1)));

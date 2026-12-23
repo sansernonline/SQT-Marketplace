@@ -28,6 +28,6 @@ The numbers (30, 90 days) are our choice, not a legal limit (รอยืนย�
 ## How to purge
 
 1. List first: `find .claude/superuser/log -maxdepth 1 -type d -mtime +30` (PowerShell: `Get-ChildItem .claude\superuser\log -Directory | Where-Object LastWriteTime -lt (Get-Date).AddDays(-30)`).
-2. Move the listed folders into `_to_delete/<YYYY-MM-DD>-purge-superuser/` per `workspace-rules/temp-file-discipline`; the user empties `_to_delete/` themselves.
+2. Move the listed folders into `_to_delete/<YYYY-MM-DD>-purge-superuser/backup/` per `workspace-rules/temp-file-discipline`; `backup/` is never cleared by an agent, the user empties it.
 3. Re-list and confirm they are gone from `log/`.
 4. Say what was moved and how many days remain. Never delete the user's own files, and never touch `handoff/` pieces that are still open.
