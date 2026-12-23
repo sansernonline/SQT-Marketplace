@@ -904,7 +904,7 @@ export function nextOptionsGate(text) {
     let j = i + 1;
     if (j < lines.length && !lines[j].trim()) j++;   // บรรทัดว่างหลังหัวข้อได้ 1 บรรทัด · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
     const items = [];
-    for (; j < lines.length && (lines[j].trim() || (command && LIST_ITEM.test(lines[j + 1] ?? ""))) && !/^\s*\*\*/.test(lines[j]); j++) if (LIST_ITEM.test(lines[j])) items.push(lines[j]);
+    for (; j < lines.length && (lines[j].trim() || (command && LIST_ITEM.test(lines[j - 1]) && LIST_ITEM.test(lines[j + 1] ?? ""))) && !/^\s*\*\*/.test(lines[j]); j++) if (LIST_ITEM.test(lines[j])) items.push(lines[j]);
     const bad = items.filter((l) => !NEXT_OK.test(l));
     if (bad.length) return nextOptionsHow(bad.length, head);
     const hidden = items.filter(hidesDecision);
@@ -2955,6 +2955,8 @@ function selfTest() {
       && nextOptionsGate("1. แก้แล้ว\n\n**คำสั่งแนะนำ**\n2. `ตรวจหน้าใบเสร็จ` → ยอดตรงกัน (แนะนำ · นอกงาน)\nพิมพ์เลข") === null
       && ["คำสั่งแนะนำ (1)", "**คำสั่งแนะนำ** (สำหรับสั่งงานต่อ)", "คำสั่งแนะนำต่อ", "3. **คำสั่งแนะนำ**", "**3. คำสั่งแนะนำ**", "## คำสั่งแนะนำ:", "Recommended command"].every((h) => /1 item\(s\)/.test(nextOptionsGate(`1. แก้แล้ว\n\n${h}\n\n4. \`รัน test\``) ?? ""))
       && /1 item\(s\)/.test(nextOptionsGate("**คำสั่งแนะนำ**\n2. `ก` (นอกงาน)\n\n3. `รัน test`") ?? "")
+      && nextOptionsGate("**คำสั่งแนะนำ**\nไม่มีอะไรต้องสั่งต่อ\n\n- หมายเหตุ") === null
+      && nextOptionsGate("**คำสั่งแนะนำ**\n2. `ก` (นอกงาน)\nพิมพ์เลข เช่น 2\n\n1. แหล่งข้อมูล a.md") === null
       && nextOptionsGate("**คำสั่งแนะนำสำหรับ Docker**\n1. `docker ps`") === null
       && nextOptionsGate("เสร็จ\n\nทำต่อได้:\n1. รัน eval ทั้ง 6 plugin ใหม่ (เสียเงิน: ราว $40 เกินงบ $15)\n2. ย้าย skill ไป plugin ใหม่ (นอกงาน)\nพิมพ์เลข") === null
       && nextOptionsGate("เสร็จ ไม่มีอะไรค้าง") === null

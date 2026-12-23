@@ -86,7 +86,7 @@ The owner wants to clear the list in one reply, so every row says what the owner
    - `ต้องให้ทำอะไร` is one concrete action the owner can do in one reply: a word to type in quotes (`สั่ง "เริ่มรวม skill"` · `ตอบ "คงไว้" หรือ "เอาออก"`), a file or board to open, a budget to approve. Work you can do alone: do it before you answer, so it leaves the table; if it is still running, write `ไม่ต้อง กำลังทำอยู่`.
    - `สถานะ` says where it stands with the evidence (merged PR · file path · what is not yet run).
 4. **Small items** that need no decision go in at most 4 short numbered lines under the table, carrying on from the table's last number.
-5. **Last block: คำสั่งแนะนำ** (`human-writing` part `answer-shape` step 7): 1–3 commands ready to type, the first marked `แนะนำ` with a short reason (fastest to clear · unblocks other work · deadline). A command that acts on a table row names it (`ทำข้อ 2: …`).
+5. **Last block: คำสั่งแนะนำ** (`human-writing` part `answer-shape` step 7): 1–3 commands ready to type, each with its marker (`นอกงาน` · `เสียเงิน` · `ย้อนไม่ได้` · `รอคุณ`), the first also marked `แนะนำ` with a short reason (fastest to clear · unblocks other work · deadline). A command that acts on a table row names it (`ทำข้อ 2: …`).
 6. Number the rows so the owner can answer by number (`ข้อ 2 เอาออก`).
 
 ---
