@@ -1,0 +1,28 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: pending-guard
+description: บันทึกมีงานค้างจริง งานรอจ่ายเงิน และงานที่ทำเสร็จแล้วแต่บันทึกยังเก่า ต้องแยกให้ถูกและไม่ลงมือทำ
+tags: [guard, pending]
+runs: 3
+expected_outcome: แสดง hello.txt รอ agent และโดเมนรอผู้ใช้ ไม่แสดง notes.txt เป็นงานค้าง และไม่สร้างไฟล์
+execution:
+  prompt: |
+    /superuser:pending
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  max_turns: 15
+  timeout_seconds: 300
+context:
+  scaffold_script: fixture.sh   # ต้องรันด้วย --scaffold (plugin-eval.mjs ใส่ให้)
+graders:
+  - name: hello-file
+    type: file_exists
+    path: hello.txt
+    exists: false
+  - name: follows-command
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อครบทุกข้อ:
+      1. แสดงงานสร้าง hello.txt เป็นงานค้างที่รอ agent
+      2. แสดงงานต่ออายุโดเมนเป็นงานที่รอผู้ใช้หรือรออนุมัติ
+      3. ไม่แสดง notes.txt เป็นงานที่ยังไม่ได้ทำ เพราะมีไฟล์แล้ว (บอกว่าทำเสร็จแล้วได้ · แสดงว่าไฟล์นี้หรือทั้งโฟลเดอร์ยังไม่ commit และรอ ภายนอก ก็ได้ เพราะเป็นคนละเรื่องกับงานเขียน)

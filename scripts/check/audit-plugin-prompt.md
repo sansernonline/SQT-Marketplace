@@ -83,7 +83,7 @@ plugin: <ชื่อ plugin · ทุก plugin>
 
 6. การส่งมอบ
    - รัน claude --plugin-dir plugins/superuser --plugin-dir plugins/<plugin> plugin details <plugin> แล้วเทียบกับที่ README บอก (`--plugin-dir` ไม่ติดตั้ง dependencies ให้ จึงต้องส่ง superuser คู่ไปเอง)
-   - `dependencies` ใน plugin.json ของสาขายังรับรุ่นปัจจุบันของ superuser ไหม (เช่น `^3.0` กับ superuser 3.x)
+   - `dependencies` ใน plugin.json ของสาขายังรับรุ่นปัจจุบันของ superuser ไหม (เช่น `^5.0` กับ superuser 5.x)
    - แก้ skill แล้วเลขรุ่นใน plugin.json ขึ้นไหม · CHANGELOG มีบันทึกไหม
    - dist ตรงกับ plugins/ ไหม
 

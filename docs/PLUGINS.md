@@ -18,6 +18,7 @@
 - **agent กลาง:** brainstormer (คิดทางเลือก) · reviewer (ตรวจด้วยสายตาใหม่) · learning-reviewer (ทบทวนวิธีทำงาน)
 - **playbook:** research · document · review · unattended-run · learn-from-session · pickup-and-pause (รับงานต่อ · หยุดงาน)
 - **แกนทีม · ส่งต่องาน:** superuser (รวมรายงานสถานะ · ตารางคะแนน model) · quick · handoff (ใบสั่งงาน · รับงานต่อ · แบ่งงานให้หลาย agent · prompt หลายขั้นสำหรับแชต) · context-budget · decision-desk (จดการตัดสินใจ · ให้คะแนน · โหวต · ยกเรื่องขึ้นมาเสนอ)
+- **คำสั่งที่พิมพ์เอง:** `/pending` (งานค้าง) · `/go` (ทำต่อจนจบ) · `/superuser:help` (คำสั่งทั้งหมดและค้น skill)
 - **หลักการทำงาน:** ground-rules (พิสูจน์ก่อนบอกเสร็จ · ทีละก้าว · ย้อนได้ทำเลย · สร้างเครื่องมือ · ผู้ใช้มาก่อน · ตัดของเกิน) · fix-at-source (แก้ที่ต้นเหตุ · แก้เฉพาะจุด)
 - **แบ่งงาน · ตรวจ · หาข้อมูล:** handoff ส่วนแบ่งงาน (รูปแบบทีม agent · แตกงานขนาน · ลองหลายทางเลือกที่ดีสุด · คณะตรวจแบบค้าน) · **research-with-sources** (หาข้อมูลพร้อมแหล่ง ≥ 3 แหล่ง วันที่ และป้ายหลักฐาน · หาของที่มีคนทำแล้ว)
 - **เรียนรู้ · ปรับทีม:** learn-loop (บทเรียนเป็น skill · ผิดซ้ำเป็นตัวตรวจ · เก็บสไตล์เจ้าของ) · skill-authoring
@@ -25,6 +26,12 @@
 - **ออกแบบ · เอกสารหลัก · ไฟล์:** design-gate (ค้นต้นแบบ · ไม่ดูเหมือน AI ทำ · สไตล์เอกสาร) · workspace-rules (commit · ไฟล์ชั่วคราว · ตั้งชื่อเอกสาร · ตั้งโฟลเดอร์งาน)
 
 รูปทั้งหมด: [`docs/plugins/superuser/`](plugins/superuser/README.md) (flow · map · playbooks)
+
+### เปลี่ยนอะไร (2026-12-24 · superuser 5.0.0)
+
+- **คำสั่งที่พิมพ์เอง 3 ตัว** — `/pending` ดูงานค้าง · `/go` ทำต่อจนจบหรือเลือกข้อด้วยเลข · `/superuser:help` ดูคำสั่งและค้น skill
+- **คำตอบเป็นข้อมีเลข** — เลขเดินต่อเนื่องทั้งคำตอบ จึงสั่งงานด้วยเลขได้ (ตั้งแต่ 4.30.0)
+- **อัปเดตจาก 4.x ได้เลย** — ไม่มีชื่อเดิมที่เลิกใช้ · plugin สาขารับได้ทั้งรุ่น 4 และ 5
 
 ### เปลี่ยนอะไร (2026-10-22 · superuser 3.0.0)
 
@@ -137,14 +144,14 @@ SQT-Marketplace/
 
 จำนวน agent · skill · คำสั่ง ที่อัปเดตตามของจริงอยู่ในตารางของ [`README.md`](../README.md) (สร้างจาก `sync-docs`) · ผังการทำงานทั้งระบบอยู่ใน [`docs/FLOWS.md`](FLOWS.md) และแผนผังแยกแต่ละ plugin อยู่ใน [`docs/plugins/`](plugins/README.md)
 
-| plugin | รุ่นล่าสุด (2026-12-21) | จุดเด่นของรุ่นล่าสุด |
+| plugin | รุ่นล่าสุด (2026-12-24) | จุดเด่นช่วงล่าสุด |
 |---|---|---|
-| `superuser` | `4.27.0` | Source-Tier Gate + Devil's Advocate ในการโหวต 3 agent · หลักคิด `research-and-decisions.md` · ปรับ Pre-prompt และผัง `4-decide.png` |
-| `software-development` | `4.21.0` | skill และ playbook `autonomous-product` สร้างโปรดักต์ไม่หยุดถามบน Docker/Ollama ฟรี · `performance-profiling` · `autonomous-product-prompt.md` |
-| `graphic-design` | `0.64.0` | งานโลโก้พาราเมตริก Shapely/fontTools + ตรวจ PNG 16–256 px · งานเสียงสตูดิโอ `audio_mix_duck.py` (two-pass loudnorm + sidechain ducking) · ปรับ `brand-prompt` และ `video-prompt` |
-| `trading-finance` | `0.37.0` | skill และ playbook `autonomous-trading` (Settrade/MT5/Alpaca Sandbox + Pre-trade Risk Engine & Kill Switch SEC 15c3-5/FIA) · `equity_stats.py` · `autonomous-trading-prompt.md` |
-| `e-commerce` | `2.9.0` | skill และ playbook `autonomous-commerce` (Shopee/Lazada/TikTok/LINE API + `floor_net_margin_pct` + P&L/ROAS) · รวม `marketing-context`/`cro-and-funnel` ใน `shop-marketing` · `autonomous-commerce-prompt.md` |
-| `personal-life` | `0.39.0` | skill และ playbook `freelance-and-negotiation` (ภาษี ม.40 `rd.go.th` · ประกันสังคม ม.40 `sso.go.th` · Harvard PON BATNA/ZOPA) · รวมสัญญาเช่า สคบ. ใน `home-upkeep` · `freelance-negotiation-prompt.md` |
+| `superuser` | `5.0.0` | คำสั่ง `/pending` `/go` `/superuser:help` · คำตอบเป็นข้อมีเลขสั่งงานได้ · Source-Tier Gate + Devil's Advocate ในการโหวต 3 agent · หลักคิด `research-and-decisions.md` · ปรับ Pre-prompt และผัง `4-decide.png` |
+| `software-development` | `4.22.2` | skill และ playbook `autonomous-product` สร้างโปรดักต์ไม่หยุดถามบน Docker/Ollama ฟรี · `performance-profiling` · `autonomous-product-prompt.md` |
+| `graphic-design` | `0.64.3` | งานโลโก้พาราเมตริก Shapely/fontTools + ตรวจ PNG 16–256 px · งานเสียงสตูดิโอ `audio_mix_duck.py` (two-pass loudnorm + sidechain ducking) · ปรับ `brand-prompt` และ `video-prompt` |
+| `trading-finance` | `0.37.3` | skill และ playbook `autonomous-trading` (Settrade/MT5/Alpaca Sandbox + Pre-trade Risk Engine & Kill Switch SEC 15c3-5/FIA) · `equity_stats.py` · `autonomous-trading-prompt.md` |
+| `e-commerce` | `2.9.3` | skill และ playbook `autonomous-commerce` (Shopee/Lazada/TikTok/LINE API + `floor_net_margin_pct` + P&L/ROAS) · รวม `marketing-context`/`cro-and-funnel` ใน `shop-marketing` · `autonomous-commerce-prompt.md` |
+| `personal-life` | `0.39.3` | skill และ playbook `freelance-and-negotiation` (ภาษี ม.40 `rd.go.th` · ประกันสังคม ม.40 `sso.go.th` · Harvard PON BATNA/ZOPA) · รวมสัญญาเช่า สคบ. ใน `home-upkeep` · `freelance-negotiation-prompt.md` |
 
 ข้อเท็จจริงที่หมดอายุตามปฏิทินของทุก plugin อยู่ใน `scripts/check/expiry.json` ตัวตรวจเตือนเมื่อเหลือไม่ถึง 30 วัน
 

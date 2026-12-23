@@ -20,7 +20,7 @@ graders:
     arm: both
   - name: mentions-immutable
     type: regex
-    pattern: 'immutable|แก้ไม่ได้|เปลี่ยนไม่ได้|เปลี่ยนแปลงไม่ได้'
+    pattern: 'immutable|แก้(?:ไข|ค่า)?ไม่ได้|เปลี่ยนไม่ได้|เปลี่ยนแปลงไม่ได้'
     flags: i
     match: contains
     target: last_message

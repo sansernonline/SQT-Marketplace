@@ -52,7 +52,7 @@ node scripts/sync/sync-superuser.mjs --check  # ตรวจอย่างเ�
 
 ## 2 · ขั้นตอนทำ superuser ของสาขาใหม่
 
-1. สร้างโครง plugin: `.claude-plugin/plugin.json` ใส่ `"dependencies": [{ "name": "superuser", "version": "^4.0" }]` · `skills/` · `agents/` · คำสั่ง (ถ้ามี) เป็น skill ที่ตั้ง `disable-model-invocation: true`
+1. สร้างโครง plugin: `.claude-plugin/plugin.json` ใส่ `"dependencies": [{ "name": "superuser", "version": "^4.0 || ^5.0" }]` · `skills/` · `agents/` · คำสั่ง (ถ้ามี) เป็น skill ที่ตั้ง `disable-model-invocation: true`
 2. คัดลอก `skills/superuser/` ของ plugin สาขาที่ใกล้เคียง (เช่น `personal-life`) มาเป็นต้นแบบ แล้วรัน `node scripts/sync/sync-superuser.mjs` ให้ไฟล์กลางตามไปครบ · ห้ามคัดลอก skill · agent · hook กลาง และห้ามคัดลอกแกนจาก `plugins/superuser/skills/superuser/SKILL.md` (sync ตรวจแล้วขึ้น error)
 3. แก้ `SKILL.md` ของสาขาตามตารางข้อ 3 · คงบรรทัด "เปิด `superuser:superuser` ก่อน" ไว้ใต้ชื่อเรื่อง
 4. รัน `node scripts/check/validate-marketplace.mjs` ให้ผ่าน แล้ว `node scripts/sync/sync-docs.mjs`
