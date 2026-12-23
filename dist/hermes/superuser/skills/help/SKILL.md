@@ -42,6 +42,6 @@ Source for the Claude Code rows: the [commands](https://code.claude.com/docs/en/
 
 ## With a word: look it up
 
-1. Match the word, in Thai or English, against the names and descriptions of the skills and agents you can see now.
+1. Match the word, in Thai or English, against the names and descriptions of the skills and agents you can see now, plus `/pending` (open work), `/go` (carry on) and `/superuser:help`, which your skill list does not show.
 2. Show at most 5 matches in a table: `#` · ชื่อ · ช่วยเรื่องอะไร · ประโยคตัวอย่างที่พิมพ์ได้. The best match comes first.
 3. No match: say so, and give the nearest one if it really helps. Never make up a name.
