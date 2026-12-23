@@ -147,6 +147,26 @@ const CASES = {
     refused(planClear(at("ทำอยู่"), NAME), /open/);
     refused(plan(at("ทำอยู่")), /open/);
   },
+  "a line that may mean work remains refuses, whatever another line says"() {
+    const X = `${own}/`, done = `- 2026-12-23 10:00 · เสร็จ ขั้น 1 จาก 3 · ${X}`;
+    for (const context of [
+      `${done}\n| 1 | หน้า login | ทำอยู่ | ${X} |`, `${done}\n- ทำอยู่: ขั้น 2 ใช้ไฟล์ใน ${X}`,
+      `- 2026-12-23 10:00 · เสร็จ ขั้น 1 · ${X} · ต่อไป: ขั้น 2`, `- 2026-12-23 · ทำอยู่ ขั้น 2 · ${X}\n- 2026-12-23 09:00 · เสร็จ ขั้น 1 · ${X}`,
+    ]) refused(planClear(project([], { context }), NAME), /may still show/);
+    assert.equal(planClear(project([], { context: `- 2026-12-23 09:00 · ทำอยู่ ${X}\n${done}` }), NAME).error, undefined, "closed later the same day");
+  },
+  "an open word in HISTORY.md refuses when no other tracker line cites the task"() {
+    const root = project([]);
+    put(join(root, ".claude/superuser/HISTORY.md"), `| 2026-12-02 | ทำอยู่ | ${own}/ |`);
+    refused(planClear(root, NAME), /may still show/);
+  },
+  "another task's keep line protects a shared temp path"() {
+    const shared = temp("shared"), root = project([], { paths: [`temp ${shared}`] });
+    put(join(shared, "raw.csv"));
+    put(join(root, "_to_delete/2026-12-05-other/paths.txt"), `keep ${join(shared, "raw.csv")}\nno label`);
+    run(root);
+    assert.ok(existsSync(join(shared, "raw.csv")));
+  },
   "in a git worktree the main folder's tracker counts too"() {
     const main = temp("main"), root = project([]);
     put(join(root, ".git"), `gitdir: ${join(main, ".git", "worktrees", "w")}\n`);

@@ -1679,7 +1679,7 @@ The default for `human-writing` is a **normal check**: go through the 7 points i
 - First line: the register used · the number of rounds · `ผ่านกฎ` (passed the rules) or `เหลือ N จุด` (N spots left) · if flat, say `ผ่านกฎ · อ่านแบน` with the paragraphs worth reading aloud.
 - A table of fixes across all rounds (rule code · old · new). It lets the user answer the committee about what was changed and why.
 - Spots not fixed, and why (for example wording fixed by the faculty's template · quoted speech).
-- The fixed file overwrites the original. Keep the original in `_to_delete/`.
+- The fixed file overwrites the original. Keep the original in `_to_delete/<task>/backup/`.
 
 Source of the review loop: skill `kode-thai` in [chakrit/kien-thai](https://github.com/chakrit/kien-thai) (MIT) · adapted with a cap on rounds, and used only on request, because the full version costs tens of thousands of tokens per round.
 

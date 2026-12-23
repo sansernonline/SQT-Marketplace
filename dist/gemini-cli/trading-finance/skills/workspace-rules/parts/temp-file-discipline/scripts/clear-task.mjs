@@ -12,7 +12,7 @@
 import { readdirSync, readFileSync, lstatSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, relative, dirname, basename, isAbsolute, sep } from "node:path";
-import { TASK, bytesIn, mb, readTracker, statusOf } from "./task-folders.mjs";
+import { TASK, bytesIn, mb, openLine, readTracker, statusOf } from "./task-folders.mjs";
 
 const WINDOWS = process.platform === "win32";
 const STAY = ["keep", "backup"];
@@ -93,7 +93,7 @@ function readPaths(files, root) {
       }
     }
   }
-  return bad.length ? { error: `fix these lines in paths.txt, then run again:\n${bad.map((b) => `- ${b}`).join("\n")}` } : { temp, keep };
+  return bad.length ? { keep, error: `fix these lines in paths.txt, then run again:\n${bad.map((b) => `- ${b}`).join("\n")}` } : { temp, keep };
 }
 
 // In a git worktree the team's tracker may live in the main folder: .git is a file, "gitdir: <main>/.git/worktrees/<name>"
@@ -120,7 +120,8 @@ export function planClear(rootGiven, name, { closed = false } = {}) {
     tracker.history.push(...more.history);
   }
   const status = statusOf(name, tracker);
-  if (status === "open") return refuse(`${name}: the tracker still shows this task as open · write its closing line in CONTEXT.md first, or leave the folder`);
+  const open = openLine(name, tracker);
+  if (open || status === "open") return refuse(`${name}: the tracker may still show this task as open${open ? ` in this line:\n  ${open.trim().slice(0, 200)}\n` : " · "}finished → correct that line in CONTEXT.md and run again · not finished → leave the folder`);
   if (status !== "done" && !closed) return refuse(`${name}: the tracker does not show this task as done · write its closing line in CONTEXT.md first, or add --closed if it is your own task and it is finished`);
 
   const names = readdirSync(dir), items = names.map((n) => join(dir, n));
@@ -130,6 +131,8 @@ export function planClear(rootGiven, name, { closed = false } = {}) {
   if (paths.error) return refuse(paths.error);
 
   const remove = [], byHand = [], notFound = [], keep = paths.keep.map((k) => k.link);
+  // Another task's keep lines count too; its bad lines are its own to fix
+  for (const n of readdirSync(base).filter((d) => d !== name && there(join(base, d, "paths.txt"))?.isFile())) paths.keep.push(...(readPaths([join(base, n, "paths.txt")], root).keep ?? []));
   // "keep" always wins over a "temp" line or a part of the task folder that overlaps it
   const kept = (p) => paths.keep.some((k) => k.all.some((q) => overlap(p, q)));
   for (const full of paths.temp) {
@@ -173,7 +176,12 @@ function main(argv) {
   if (error) return fail(`nothing deleted · ${error}`);
   const total = remove.reduce((n, p) => n + sizeOf(p), 0);
   const show = (title, rows) => rows.length && console.log(`${title}\n${rows.map((r) => `  ${r}`).join("\n")}`);
-  show(`delete ${remove.length} · ${mb(total)}`, remove);
+  // A whole folder shows what is in it, so an item nobody recognises is seen before it goes
+  const inside = (p) => {
+    const names = there(p)?.isDirectory() ? readdirSync(p) : [];
+    return [p, ...names.slice(0, 20).map((n) => `  ${n} · ${mb(sizeOf(join(p, n)))}`), ...(names.length > 20 ? [`  … ${names.length - 20} more`] : [])];
+  };
+  show(`delete ${remove.length} · ${mb(total)}`, remove.flatMap(inside));
   show(`keep ${keep.length}`, keep);
   show("by hand, not touched (a worktree → git worktree remove <path>, without --force)", byHand);
   show("not found (gone already, or a wrong path: check)", notFound);

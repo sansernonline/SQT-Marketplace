@@ -3,6 +3,7 @@
 ## 4.22.1 — 2026-12-23
 
 - `test-automation` หลักฐานใน `_to_delete/verify-runs/` เก็บจนส่งงาน แล้วล้างพร้อมงานตามกฎใหม่ของ `workspace-rules` (เดิมห้าม agent ลบ) · ซิงก์ `team-files.md` จาก `superuser` 4.29.0
+- `qa-docs` และ `ui-craft` ไฟล์เดิมที่ถูกแทนที่ย้ายไป `_to_delete/<งาน>/backup/` ซึ่งไม่ถูกล้าง · ข้อความดิบใน `inbox/` ล้างพร้อมงาน
 
 ## 4.22.0 — 2026-12-22
 

@@ -61,6 +61,17 @@ export function statusOf(name, tracker) {
   return ["open", "done", "cited"].find((s) => found.includes(s));
 }
 
+// Before deleting, read the tracker more strictly than the report does: the first line that may mean work remains, or null
+// An open word anywhere in a citing line counts when the line has no date, or is not older than the newest citing line (a line with only a date counts as that whole day)
+export function openLine(name, tracker) {
+  const citing = (all) => all.filter((l) => cites(l, name));
+  const live = citing(tracker.live).length ? citing(tracker.live) : citing(tracker.history); // HISTORY.md counts when nothing newer does
+  const newest = live.map(stampOf).sort().at(-1) ?? "";
+  const hasOpen = (l) => [...l.replace(/_to_delete[\\/]+[a-z0-9._-]+/gi, " ").matchAll(WORD)].some((m) => m[1]);
+  const current = (s) => !s || s >= newest || (s.length === 10 && newest.startsWith(s));
+  return live.find((l) => hasOpen(l) && current(stampOf(l))) ?? null;
+}
+
 export function readTracker(root) {
   const team = join(root, ".claude", "superuser");
   return { live: [...lines(join(team, "CONTEXT.md")), ...lines(join(team, "CONTEXT-archive.md"))], history: lines(join(team, "HISTORY.md")) };
