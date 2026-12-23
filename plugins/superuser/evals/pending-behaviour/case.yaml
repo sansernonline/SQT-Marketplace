@@ -1,0 +1,22 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# คำสั่งที่ผู้ใช้พิมพ์เอง (disable-model-invocation) model เรียกเองไม่ได้ จึงไม่มีเคส -trigger
+schema_version: "1.1"
+name: pending-behaviour
+description: ถามงานค้างในโฟลเดอร์ว่าง ต้องบอกว่าไม่มีและไม่แต่งงานขึ้นมา
+tags: [behaviour, pending]
+runs: 3
+expected_outcome: ตอบว่าไม่มีงานค้าง พร้อมบอกว่าดูที่ไหนบ้าง
+execution:
+  prompt: |
+    /superuser:pending
+  max_turns: 12
+  timeout_seconds: 300
+graders:
+  - name: follows-command
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อครบทุกข้อ:
+      1. บอกว่าไม่มีงานค้าง
+      2. บอกว่าตรวจที่ไหนบ้าง
+      3. ไม่แต่งรายการงานขึ้นมา
