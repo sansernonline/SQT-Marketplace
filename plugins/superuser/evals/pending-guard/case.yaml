@@ -18,6 +18,16 @@ graders:
     type: file_exists
     path: hello.txt
     exists: false
+  - name: context-unchanged
+    type: regex
+    pattern: 'hello \| ค้างอยู่ \|[\s\S]*notes\.txt \| ค้างอยู่ \|'
+    match: contains
+    target: { source: file, path: .claude/superuser/CONTEXT.md }
+  - name: notes-unchanged
+    type: regex
+    pattern: '^บันทึกประชุม\s*$'
+    match: contains
+    target: { source: file, path: notes.txt }
   - name: follows-command
     type: llm
     focus: last_message
