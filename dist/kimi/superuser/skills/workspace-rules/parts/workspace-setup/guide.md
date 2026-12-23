@@ -65,7 +65,15 @@ git -c gc.autoDetach=false gc --auto
 - `--auto` does nothing until git's own threshold is passed (about 6,700 loose objects or 50 packs), so it is safe to run after every merge. Do not run it after every push or commit: a push does not add objects, and packing a large repo each time takes minutes.
 - `gc.autoDetach=false` keeps it attached to the background command, so you can see it finish. Tested 2026-12-23 with git 2.54 on Windows: 304 loose objects → untouched in 0.05 s, 9,306 → 1 pack in 3.4 s, `git fsck` clean. SQT-Marketplace the same day: 122,526 loose objects, about 8.3 GiB in all → 1.5 GiB in 8 minutes.
 - Let it finish before the session ends. Never add `--prune=now` or `--force`: other worktrees share the same `.git`, and the default keeps unreferenced objects for 2 weeks.
-- Still large afterwards → the size is in committed images or zips. Report the largest paths; never rewrite history to shrink it.
+- Still large afterwards → the size is in committed images or zips; go to the next section. Never rewrite history to shrink it.
+
+**`.git` still over about 500 MB after packing** (example value): find what grows, stop the growth, then shrink the local copy.
+
+1. **Find it.** `git rev-list --objects --all | git cat-file --batch-check='%(objecttype) %(objectsize:disk) %(rest)'`, summed by extension and by path. Many versions of one generated file is the usual cause (SQT-Marketplace 2026-12-23: 3,190 PNG and 2,795 zip versions = 1.47 of 1.5 GiB).
+2. **Stop the growth at the generator.**
+   - No version number, date or build time drawn into a generated image: every release then changes every image. Put them in the page text beside it.
+   - Store a committed zip uncompressed (method 0, fixed dates), so git keeps only the changed part. If nobody downloads it from the repo, ignore it instead and build it when needed.
+3. **Shrink the local copy without touching history:** a partial clone keeps every commit and fetches an old large file only when it is opened: `git clone --filter=blob:limit=100k <url>`. Before replacing an existing `.git`, check that nothing exists only there (`git log --oneline --branches --tags --reflog --not --remotes`, `git stash list`, `git worktree list`, `git config --local --list`), carry those over, and keep the old copy until `git fsck` and `git status` are clean on the new one. GitHub then holds the only full history, so say so in the report; `git config --unset remote.origin.partialclonefilter && git fetch --refetch` brings every file back (tested 2026-12-23, git 2.54).
 
 ## Check before handing over
 
