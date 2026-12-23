@@ -16,7 +16,7 @@
 import { readdirSync, readFileSync, existsSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-const TASK = /^(\d{4}-\d{2}-\d{2})-[a-z0-9-]+$/;
+export const TASK = /^(\d{4}-\d{2}-\d{2})-[a-z0-9-]+$/;
 // ติด only as a whole word: Thai has no spaces, and ติดตั้ง ติดต่อ ติดตาม are not status words
 // A negated done word ("ยังไม่เสร็จ" · "not done") is open; listing it first lets it win over the bare done word
 const OPEN = "ยังไม่เสร็จ|ไม่เสร็จ|\\bnot (?:yet )?done\\b|ทำอยู่|ค้างอยู่|ค้าง:|รออนุมัติ|รอผู้ใช้|รอยืนยัน|ต่อไป:|ติด(?=[\\s:·*)]|$)|\\b(?:doing|in progress|blocked|pending|awaiting|next:)";
@@ -39,7 +39,7 @@ export function lineStatus(line, name) {
   return hit ? (hit.open ? "open" : "done") : "cited";
 }
 
-function bytesIn(dir) {
+export function bytesIn(dir) {
   let total = 0;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);

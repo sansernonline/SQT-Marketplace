@@ -27,6 +27,7 @@ repo นี้มี AI หลายตัวแก้พร้อมกัน (
 
 - ไม่ commit · push · merge · tag เว้นแต่ผู้ใช้สั่งในรอบนั้น · ไม่ commit ลง `main` ตรง
 - ผู้ใช้อนุมัติ merge แล้ว ลบ branch ในขั้นเดียวกันได้เลย ไม่ต้องถามซ้ำ
+- หลัง merge และเก็บกวาดเสร็จ รัน `git -c gc.autoDetach=false gc --auto` ในโฟลเดอร์หลัก (ยังไม่ถึงเกณฑ์ของ git จะไม่ทำอะไร) · ไม่ต้องรันหลังทุก push · ห้าม `--prune=now` เพราะทุก worktree ใช้ `.git` เดียวกัน · เหตุผลอยู่ใน `workspace-rules/parts/workspace-setup/guide.md`
 - ลบ branch ในเครื่องใช้ `git branch -d` (ลบได้เฉพาะที่ merge แล้ว) · ห้าม `-D`
 
 ## ก่อน commit

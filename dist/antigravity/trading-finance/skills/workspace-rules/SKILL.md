@@ -15,7 +15,8 @@ description: Use for commits, temp files, file names or a new project folder
 - **Temp-file-discipline:** anything that is not a real work product must live only in `_to_delete/`. Never leave it in the project root, and never mix it with work files.
 - Never place a file directly in `_to_delete/`, except what a tool or hook creates at a fixed place (`superuser-lock/` · `STOP`) and `delete-plan.txt`. Never move files the user placed themselves without asking. Never use `.cache/`.
 - Add `_to_delete/` to `.gitignore` in every git project.
-- Never delete on your own. Delete only when the user orders it: move into `_to_delete/` first, tell the user, run `delete-plan-check.mjs` and delete only what it lists. Never build the delete list from `ls`. `task-folders.mjs` shows which task folders are open, done or deletable, read from the tracker.
+- List every path a task makes outside its folder in `_to_delete/<task>/paths.txt` as you make it. When the task closes, clear it with `clear-task.mjs` (list first, then `--yes`); `keep/` and `backup/` stay (owner 2026-12-23). Searches skip `_to_delete/`.
+- Never delete anything else on your own. Delete only when the user orders it: move into `_to_delete/` first, tell the user, run `delete-plan-check.mjs` and delete only what it lists. Never build the delete list from `ls`. `task-folders.mjs` shows which task folders are open, done or deletable, read from the tracker.
 - **Document-naming:** a file that a system already keeps history for (git · Google Docs version history) must not carry a version in its name. A file that leaves that system must carry one.
 - The project name in a file name is written exactly as the line `- **ชื่อโปรเจกต์:**` under "กติกา" in `.claude/superuser/CONTEXT.md` (`Capit-mockup.html`, never `CAPIT` or `capit`); the rest of the name is lowercase. No line yet → set it per section 2 of document-naming and write the line.
 - Never put a person's name in a file name. Never name a file `final` · `final2` · `final_ล่าสุด` · `แก้แล้ว`. Never rename received files. Never send `เอกสาร.docx` without a version in the name.
@@ -30,7 +31,7 @@ description: Use for commits, temp files, file names or a new project folder
 | Committing a finished step, writing a commit message | [parts/commit-log/guide.md](parts/commit-log/guide.md) |
 | Leaving or cleaning checks, logs, backups, old versions, deleting files | [parts/temp-file-discipline/guide.md](parts/temp-file-discipline/guide.md) |
 | Naming a document, version, status, revision history | [parts/document-naming/guide.md](parts/document-naming/guide.md) |
-| Setting up a project, `.gitignore`, CLAUDE.md, permissions, git policy | [parts/workspace-setup/guide.md](parts/workspace-setup/guide.md) |
+| Setting up a project, `.gitignore`, CLAUDE.md, permissions, git policy · merging a PR and cleaning up after it · a `.git` that grew large | [parts/workspace-setup/guide.md](parts/workspace-setup/guide.md) |
 
 ## Check before done
 

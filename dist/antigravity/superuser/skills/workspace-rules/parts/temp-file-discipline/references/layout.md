@@ -11,13 +11,15 @@ Open when you are unsure whether a file is temporary, or when you need the examp
     ├── 2026-11-06-login-page-redesign/
     │   ├── screenshots/
     │   ├── logs/
+    │   ├── keep/                  ← อยู่ต่อหลังล้างงาน
+    │   ├── paths.txt              ← path ที่งานนี้สร้าง
     │   └── transfer.zip
     ├── 2026-11-07-fix-export-bug/
     │   └── logs/
     └── superuser-lock/            ← ของเครื่องมือ ไม่ใช่ของงาน
 ```
 
-(Gloss: `โปรเจกต์/` = project · `ผลงานจริง` = real work products · `ของเครื่องมือ ไม่ใช่ของงาน` = belongs to the tool, not to a task.)
+(Gloss: `โปรเจกต์/` = project · `ผลงานจริง` = real work products · `ของเครื่องมือ ไม่ใช่ของงาน` = belongs to the tool, not to a task · `อยู่ต่อหลังล้างงาน` = stays after the task is cleared · `path ที่งานนี้สร้าง` = paths this task made.)
 
 ## What counts as a temporary file
 

@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.22.1 — 2026-12-23
+
+- `test-automation` หลักฐานใน `_to_delete/verify-runs/` เก็บจนส่งงาน แล้วล้างพร้อมงานตามกฎใหม่ของ `workspace-rules` (เดิมห้าม agent ลบ)
+
 ## 4.22.0 — 2026-12-22
 
 - อัปเกรด `spec-to-code-loop/scripts/mockup_diff.py` เป็นระบบตรวจหน้าจอเทียบ Mockup แบบ 3 ชั้น พร้อม `--self-test`:

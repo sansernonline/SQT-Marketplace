@@ -1,5 +1,11 @@
 # Changelog — superuser
 
+## 4.29.0 — 2026-12-23
+
+- `temp-file-discipline` ล้างพื้นที่ชั่วคราวเองเมื่อปิดงาน (เจ้าของสั่ง 2026-12-23): สคริปต์ใหม่ `clear-task.mjs` แสดงรายการก่อน ลบเมื่อใส่ `--yes` · ลบเฉพาะโฟลเดอร์ของงานนั้นกับ path ใน temp ของระบบ · ไม่ลบงานที่ยังเปิด `keep/` และ `backup/`
+- ทุกงานจด path ที่สร้างนอกโฟลเดอร์งานใน `paths.txt` ตอนสร้าง · การค้นหาข้าม `_to_delete/`
+- `workspace-setup` เพิ่มขั้นสุดท้ายหลัง merge: รัน `git -c gc.autoDetach=false gc --auto` เพื่อรวมไฟล์ย่อยใน `.git` เมื่อเกินเกณฑ์ของ git · ไม่รันทุก push และห้าม `--prune=now` (เจ้าของถาม 2026-12-23 หลัง `.git` ของ repo นี้โตถึงราว 8.3 GB แล้วรวมเหลือ 1.5 GB)
+
 ## 4.28.0 — 2026-12-22
 
 - เชื่อมหลักคิด `Main principles` เข้ากับ playbook กลางครบทุกใบ (`playbook-team-project.md`, `playbook-learn-from-session.md`, `playbook-pickup-and-pause.md`, `playbook-review.md`, `playbook-unattended-run.md`)
