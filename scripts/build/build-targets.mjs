@@ -28,7 +28,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync, cpSync, statSync, mkdtempSync } from "node:fs";
 import { join, dirname, resolve, posix } from "node:path";
 import { tmpdir } from "node:os";
-import { deflateRawSync, crc32 } from "node:zlib";
+import { crc32 } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -494,6 +494,8 @@ const toLf = (name, data) => {
 };
 
 // simple: เขียน zip เองด้วย zlib แทน dependency · วันที่คงที่ ไฟล์จึงไม่เปลี่ยนถ้าเนื้อหาไม่เปลี่ยน
+// ไม่บีบอัด (method 0): git เก็บเฉพาะส่วนที่ต่างระหว่างรุ่นได้ · แบบบีบทำให้ .git โตเร็วกว่าราว 6 เท่า (วัด 2026-12-23 · 6 plugin 11 รุ่น)
+// ไฟล์ใหญ่สุดราว 16 MB · claude.ai รับได้ 50 MB ต่อไฟล์
 function writeZip(out, files) {
   // claude.ai ไม่รับ zip ที่มี path ซ้ำ ("Zip file contains duplicate paths" · เกิดจริง 2026-12-04 จาก human-writing ซ้ำใน SHARED_SKILLS)
   const dup = files.map((f) => f.name).filter((n, i, all) => all.indexOf(n) !== i);
@@ -506,15 +508,13 @@ function writeZip(out, files) {
   let offset = 0;
   for (const f of files) {
     const data = toLf(f.name, f.data ?? readFileSync(f.path));
-    const packed = deflateRawSync(data);
     const name = Buffer.from(f.name, "utf8");
     const head = (size) => {
       const b = Buffer.alloc(size);
       b.writeUInt16LE(0x0800, size === 30 ? 6 : 8);  // ชื่อไฟล์เป็น UTF-8
-      b.writeUInt16LE(8, size === 30 ? 8 : 10);       // deflate
       b.writeUInt16LE(DOS_DATE, size === 30 ? 12 : 14);
       b.writeUInt32LE(crc32(data), size === 30 ? 14 : 16);
-      b.writeUInt32LE(packed.length, size === 30 ? 18 : 20);
+      b.writeUInt32LE(data.length, size === 30 ? 18 : 20);
       b.writeUInt32LE(data.length, size === 30 ? 22 : 24);
       b.writeUInt16LE(name.length, size === 30 ? 26 : 28);
       return b;
@@ -527,9 +527,9 @@ function writeZip(out, files) {
     ch.writeUInt16LE(20, 4);
     ch.writeUInt16LE(20, 6);
     ch.writeUInt32LE(offset, 42);
-    local.push(lh, name, packed);
+    local.push(lh, name, data);
     central.push(ch, name);
-    offset += lh.length + name.length + packed.length;
+    offset += lh.length + name.length + data.length;
   }
   const dir = Buffer.concat(central);
   const end = Buffer.alloc(22);
