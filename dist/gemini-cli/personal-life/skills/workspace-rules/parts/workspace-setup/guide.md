@@ -65,7 +65,37 @@ git -c gc.autoDetach=false gc --auto
 - `--auto` does nothing until git's own threshold is passed (about 6,700 loose objects or 50 packs), so it is safe to run after every merge. Do not run it after every push or commit: a push does not add objects, and packing a large repo each time takes minutes.
 - `gc.autoDetach=false` keeps it attached to the background command, so you can see it finish. Tested 2026-12-23 with git 2.54 on Windows: 304 loose objects → untouched in 0.05 s, 9,306 → 1 pack in 3.4 s, `git fsck` clean. SQT-Marketplace the same day: 122,526 loose objects, about 8.3 GiB in all → 1.5 GiB in 8 minutes.
 - Let it finish before the session ends. Never add `--prune=now` or `--force`: other worktrees share the same `.git`, and the default keeps unreferenced objects for 2 weeks.
-- Still large afterwards → the size is in committed images or zips. Report the largest paths; never rewrite history to shrink it.
+- Still large afterwards → the size is in committed images or zips; go to the next section. Never rewrite history to shrink it.
+
+**`.git` still over about 500 MB after packing** (example value): find what grows, stop the growth, then shrink the local copy.
+
+1. **Find it.** `git rev-list --objects --all | git cat-file --batch-check='%(objecttype) %(objectsize:disk) %(rest)'`, summed by extension and by path. Many versions of one generated file is the usual cause (SQT-Marketplace 2026-12-23: 3,190 PNG and 2,795 zip versions = 1.47 of 1.5 GiB).
+2. **Stop the growth at the generator.**
+   - No version number, date or build time drawn into a generated image: every release then changes every image. Put them in the page text beside it.
+   - Store a committed zip uncompressed (method 0, fixed dates), so git keeps only the changed part. If nobody downloads it from the repo, ignore it instead and build it when needed.
+3. **Shrink the local copy without touching history** (only when the owner asked to free the space). A partial clone keeps every commit and fetches an old large file from the remote when it is opened. Nothing local worth keeping → clone fresh beside it with `git clone --filter=blob:limit=100k <url>` and leave the old folder alone. Otherwise swap only the object store, never the whole `.git`: refs, worktrees, stash, hooks, config and `info/exclude` live beside it and stay. No other git command may run in the repo or its worktrees meanwhile. Save this as `shrink.sh` in the task folder and run it with `bash` from the repo's main folder (a file, because `set -e` must stop it before anything moves):
+
+   ```bash
+   set -euo pipefail
+   test -d .git/objects || { echo "run from the main folder"; exit 1; }
+   new=../repo-small.git; old=../objects-old; w=../repo-small-lists
+   for d in "$new" "$old" "$w"; do test ! -e "$d" || { echo "left from an earlier run: $d"; exit 1; }; done
+   mkdir "$w"
+   snap() { git for-each-ref; git stash list; git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r d; do git -C "$d" status --porcelain; done; }
+   git clone --bare --filter=blob:limit=100k "$(git remote get-url origin)" "$new"
+   git cat-file --batch-all-objects --batch-check='%(objectname)' | sort > "$w/all.txt"
+   git -C "$new" rev-list --objects --no-object-names --all --missing=print | tr -d '?' | sort -u > "$w/remote.txt"
+   comm -23 "$w/all.txt" "$w/remote.txt" | git pack-objects "$new/objects/pack/pack"   # everything that exists only here
+   snap > "$w/before.txt"
+   mv .git/objects "$old"
+   mv "$new/objects" .git/objects
+   git config remote.origin.promisor true
+   git config remote.origin.partialclonefilter blob:limit=100k
+   snap > "$w/after.txt"; diff "$w/before.txt" "$w/after.txt"; git fsck --connectivity-only
+   echo "SAME: refs, stash, every worktree"
+   ```
+
+   No `SAME` line → undo with `test -d ../objects-old && { test ! -e .git/objects || mv .git/objects ../objects-new; } && mv ../objects-old .git/objects`, then unset the 2 config keys. No `../objects-old` means nothing was moved yet, so there is nothing to undo. Delete `objects-old` only after the `SAME` line. Tested 2026-12-23 (git 2.54) on a repo with a staged worktree, a stash, a tag and a remote branch that existed only locally. The remote then holds the only copy of the old large files, so say so in the report; `git config --unset remote.origin.partialclonefilter && git fetch --refetch` brings them back.
 
 ## Check before handing over
 

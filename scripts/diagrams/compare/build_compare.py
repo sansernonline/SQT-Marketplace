@@ -12,7 +12,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "v2"))
-from fig import C, PAGE, e, plugin_version  # noqa: E402
+from fig import C, PAGE, e  # noqa: E402
 
 CSS = """
 .card{background:#fff;border:1px solid #D5DCE5;border-radius:14px;box-shadow:0 2px 6px rgba(15,23,42,.06)}
@@ -67,7 +67,7 @@ def build(d):
     body += f'<p class="src">แหล่งข้อมูล: {e(d["src"])}</p>'
     nrows = sum(len(s["rows"]) for s in d["sections"])
     html = PAGE.format(title=e(d["title"]), look=e(d["sub"]), body=body, legend="",
-                       kicker=f'<b>SuperUser</b> {plugin_version("superuser")} · เทียบ {nrows} เรื่อง ใน {len(d["sections"])} หมวด',
+                       kicker=f'<b>SuperUser</b> · เทียบ {nrows} เรื่อง ใน {len(d["sections"])} หมวด',
                        foot_l="SQT-Marketplace · scripts/diagrams/compare/build_compare.py", foot_r="")
     return html.replace('<div class="legend"></div>', "").replace("</style>", CSS + "</style>", 1)
 

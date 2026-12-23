@@ -197,11 +197,6 @@ def sw(key):
 
 
 
-def plugin_version(plugin="superuser"):
-    path = os.path.join(ROOT, "plugins", plugin, ".claude-plugin", "plugin.json")
-    return json.load(open(path, encoding="utf-8"))["version"]
-
-
 def used_keys(body, legend):
     """คำอธิบายสีเอาเฉพาะที่ปรากฏในรูปจริง (ไม่นับ <defs>) · เส้นประส้มไม่มีกากบาทใช้ป้าย gated แทน blocked"""
     shown = re.sub(r"<defs>.*?</defs>", "", body, flags=re.S)

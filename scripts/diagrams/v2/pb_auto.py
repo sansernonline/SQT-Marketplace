@@ -15,7 +15,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
-from fig import C, Fig, e, figure, html_page, plugin_version  # noqa: E402
+from fig import C, Fig, e, figure, html_page  # noqa: E402
 from pb_superuser import HAND_DRAWN  # noqa: E402
 from textkit import clean, cut_at, done_text, tw, wrap  # noqa: E402
 
@@ -60,7 +60,7 @@ def sub_line(s):
     return ""
 
 
-def build(plugin, p, lab, version):
+def build(plugin, p, lab):
     steps = p["steps"]
     titles = lab.get("steps") or []
     if len(titles) != len(steps):
@@ -159,7 +159,7 @@ def build(plugin, p, lab, version):
     look = "ใช้เมื่อ: " + (when if len(when) <= 150 else when[:cut_at(when, 16, 780)].rstrip(" ·,") + "…")
     return html_page(title, look,
                      figure(f, cap), legend, kicker, f"SQT-Marketplace · plugins/{plugin}",
-                     f"ข้อมูลจาก playbooks/playbook-{p['name']}.md รุ่น {version}")
+                     f"ข้อมูลจาก playbooks/playbook-{p['name']}.md")
 
 
 if __name__ == "__main__":
@@ -172,11 +172,10 @@ if __name__ == "__main__":
         data = json.load(open(fpath, encoding="utf-8"))
         lp = os.path.join(root, "scripts", "diagrams", "labels", f"{plugin}.json")
         labels = json.load(open(lp, encoding="utf-8")) if os.path.exists(lp) else {}
-        version = plugin_version(plugin)
         for p in data["playbooks"]:
             if p["shared"] or (plugin == "superuser" and p["name"] in HAND_DRAWN):
                 continue
-            html = build(plugin, p, labels.get("playbooks", {}).get(p["name"], {}), version)
+            html = build(plugin, p, labels.get("playbooks", {}).get(p["name"], {}))
             open(os.path.join(out, f"{plugin}-pb-{p['name']}.html"), "w", encoding="utf-8").write(html)
             count[plugin] = count.get(plugin, 0) + 1
     print(sum(count.values()), "html →", out, count)

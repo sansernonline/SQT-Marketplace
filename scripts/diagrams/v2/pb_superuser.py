@@ -7,10 +7,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fig import C, Fig, e, figure, html_page, plugin_version  # noqa: E402
+from fig import C, Fig, e, figure, html_page  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
-VERSION = plugin_version()
 HAND_DRAWN = ("review", "research", "document", "learn-from-session", "pickup-and-pause", "team-project", "unattended-run")
 LEG = ["core", "agent", "user", "gate", "solid", "hero", "blocked"]
 
@@ -250,9 +249,9 @@ def pb_unattended():
 
 
 def page(n, slug, title, look, fig, caption, legend=LEG):
-    kicker = f"<b>playbook {n} จาก 7</b> · SuperUser {VERSION} · {slug}"
+    kicker = f"<b>playbook {n} จาก 7</b> · SuperUser · {slug}"
     out = html_page(title, look, figure(fig, caption), legend, kicker, "SQT-Marketplace · plugins/superuser",
-                    f"ข้อมูลจาก playbooks/playbook-{slug}.md รุ่น {VERSION}")
+                    f"ข้อมูลจาก playbooks/playbook-{slug}.md")
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, f"superuser-pb-{slug}.html"), "w", encoding="utf-8") as fh:
         fh.write(out)
