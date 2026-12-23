@@ -1,0 +1,48 @@
+---
+name: "help"
+description: "Use when the user types /superuser:help to see SuperUser commands"
+disableModelInvocation: true
+---
+
+# /superuser:help: what you can type
+
+Show help for the SuperUser plugins. Read only: run nothing, start no work.
+
+Look up (blank = the main page): $ARGUMENTS
+
+## Blank: the main page
+
+Print the tables below in the language of the user's last own message, Thai when unknown. Keep the commands as written and add no other section.
+
+**คำสั่งของ SuperUser**
+
+| พิมพ์ | ได้อะไร |
+|---|---|
+| `/pending` | รายการงานค้าง พร้อมบอกว่าข้อไหนรอใคร |
+| `/go` | ทำงานค้างต่อจนจบในรอบเดียว ใส่เลขเพื่อเลือกข้อได้ เช่น `/go 1 3` |
+| `/superuser:help คำ` | ค้นว่าเรื่องนั้นมี skill ตัวไหนช่วยได้ เช่น `/superuser:help ภาษี` |
+| `ใช้ superuser` แล้วตามด้วยงาน | งานใหญ่หรือเสี่ยง: วางแผน แบ่งงาน และตรวจซ้ำ |
+| `ปิด superuser` | เลิกใช้วิธีทำงานแบบหัวหน้าทีมในแชตนี้ |
+
+**คำสั่งของ Claude Code ที่ช่วยให้แชตสะดวก**
+
+| พิมพ์หรือกด | ได้อะไร |
+|---|---|
+| `/btw คำถาม` | ถามแทรกโดยงานไม่สะดุด ตอบจากสิ่งที่อยู่ในแชต |
+| `/focus` | สลับจอแบบย่อที่เหลือคำถามล่าสุดกับคำตอบ |
+| `/copy` | คัดลอกคำตอบล่าสุด |
+| `/clear ชื่องาน` | เริ่มแชตใหม่ และตั้งชื่อแชตเดิมไว้หาใน `/resume` |
+| `/rewind` | ย้อนแชตหรือไฟล์ที่ Claude แก้ |
+| `/voice` | เปิดหรือปิดพิมพ์ด้วยเสียง (ไม่มีภาษาไทย) |
+| `/rc` | คุมแชตนี้จากมือถือหรือ claude.ai |
+| `Ctrl+S` · `Ctrl+R` | พักข้อความที่พิมพ์ค้าง · ค้นข้อความที่เคยพิมพ์ |
+
+**เรื่องที่สั่งเป็นประโยคธรรมดาได้เลย:** one line per SuperUser plugin that is enabled, taken from the skills you can see now, with one example sentence each. Never list a plugin that is not there.
+
+Source for the Claude Code rows: the [commands](https://code.claude.com/docs/en/commands) and [interactive mode](https://code.claude.com/docs/en/interactive-mode) pages, viewed 2026-12-24.
+
+## With a word: look it up
+
+1. Match the word, in Thai or English, against the names and descriptions of the skills and agents you can see now.
+2. Show at most 5 matches in a table: `#` · ชื่อ · ช่วยเรื่องอะไร · ประโยคตัวอย่างที่พิมพ์ได้. The best match comes first.
+3. No match: say so, and give the nearest one if it really helps. Never make up a name.

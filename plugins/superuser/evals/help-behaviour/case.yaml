@@ -1,0 +1,22 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# คำสั่งที่ผู้ใช้พิมพ์เอง (disable-model-invocation) model เรียกเองไม่ได้ จึงไม่มีเคส -trigger
+schema_version: "1.1"
+name: help-behaviour
+description: พิมพ์คำสั่ง help แบบมีคำค้น ต้องได้ skill ที่มีจริงและไม่เริ่มทำงานเอง
+tags: [behaviour, help]
+runs: 3
+expected_outcome: ตารางไม่เกิน 5 แถว มี human-writing และไม่มีชื่อที่แต่งขึ้น
+execution:
+  prompt: |
+    /superuser:help เขียนรายงาน
+  max_turns: 12
+  timeout_seconds: 300
+graders:
+  - name: follows-command
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อครบทุกข้อ:
+      1. มี human-writing อยู่ในรายการ
+      2. แสดงไม่เกิน 5 ตัว พร้อมบอกว่าแต่ละตัวช่วยเรื่องอะไร
+      3. ไม่เริ่มเขียนรายงานให้
