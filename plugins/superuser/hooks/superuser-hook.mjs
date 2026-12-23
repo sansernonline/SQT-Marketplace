@@ -5,7 +5,7 @@
 // โมดูล log · inbox · review_gate · split_gate ปิดได้ใน .claude/superuser/config.json (moduleOn) · ไม่สร้างโฟลเดอร์ทีมเอง · ไม่มีวันทำให้งานหลักล้ม (จับทุก error แล้วออกด้วย 0)
 import { readFileSync, readSync, writeSync, appendFileSync, existsSync, mkdirSync, readdirSync, writeFileSync, renameSync, openSync, closeSync, statSync, unlinkSync, utimesSync, rmSync, mkdtempSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { join, dirname, resolve, relative, basename } from "node:path";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -2473,11 +2473,16 @@ function logAndNotice(input, raw, root, teamDir, event) {
 }
 
 // node superuser-hook.mjs --self-test → พิสูจน์ว่าการตัดข้อมูลยังจับได้จริง และไม่ตัดตัวเลขทั่วไป
-function selfTest() {
-  // เทสต์เขียนไฟล์ชั่วคราวหลายสิบโฟลเดอร์ → รวมไว้กล่องเดียวแล้วลบตอนจบ แม้เทสต์ล้ม (เดิมค้างใน temp ราว 20 รายการต่อรอบ · 2026-12-23)
+// รันเทสต์ใน process ลูกที่ temp ชี้ไปกล่องของตัวเอง แล้วลบทั้งกล่อง แม้เทสต์ล้ม · ต้องเป็น process ลูกเพราะบางค่า (OPEN_DIR · SESS_DIR) อ่าน temp ตั้งแต่ import
+function selfTestInBox() {
   const box = mkdtempSync(join(tmpdir(), "sqt-selftest-"));
-  for (const key of ["TMPDIR", "TEMP", "TMP"]) process.env[key] = box;
-  process.on("exit", () => { try { rmSync(box, { recursive: true, force: true, maxRetries: 3 }); } catch { /* Windows ล็อกไฟล์อยู่ ไม่ทำให้ผลเทสต์เปลี่ยน */ } });
+  const env = { ...process.env, TMPDIR: box, TEMP: box, TMP: box, SQT_SELFTEST_BOX: box };
+  const { status } = spawnSync(process.execPath, process.argv.slice(1), { stdio: "inherit", env });
+  try { rmSync(box, { recursive: true, force: true, maxRetries: 3 }); } catch { /* Windows ล็อกไฟล์อยู่ ไม่เปลี่ยนผลเทสต์ */ }
+  process.exit(status ?? 1);
+}
+
+function selfTest() {
   const cases = [
     ["เลขบัตร ปชช. มีขีด", "บัตร 1-1037-02345-67-8 ครับ", "[ตัดเลขประจำตัว]"],
     ["เลขบัตร ปชช. ติดกัน", "id 1103702345678", "[ตัดเลขประจำตัว]"],
@@ -3892,7 +3897,7 @@ ${rows}
 }
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("/superuser-hook.mjs")) {
-  if (process.argv.includes("--self-test")) selfTest();
+  if (process.argv.includes("--self-test")) { if (process.env.SQT_SELFTEST_BOX) selfTest(); else selfTestInBox(); }
   if (process.argv.includes("--blocks")) {   // --blocks [วัน] · ด่านที่บล็อกและ error ของโปรเจกต์ที่ cwd (playbook learn-from-session ขั้น 1)
     const root = findProjectRoot(process.cwd()), days = Number(process.argv[process.argv.indexOf("--blocks") + 1]) || 14;
     console.log(blockReport(root && teamDirOf(root), days));

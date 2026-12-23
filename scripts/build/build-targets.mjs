@@ -495,7 +495,7 @@ const toLf = (name, data) => {
 
 // simple: เขียน zip เองด้วย zlib แทน dependency · วันที่คงที่ ไฟล์จึงไม่เปลี่ยนถ้าเนื้อหาไม่เปลี่ยน
 // ไม่บีบอัด (method 0): git เก็บเฉพาะส่วนที่ต่างระหว่างรุ่นได้ · แบบบีบทำให้ .git โตเร็วกว่าราว 6 เท่า (วัด 2026-12-23 · 6 plugin 11 รุ่น)
-// ไฟล์ใหญ่สุดราว 16 MB · claude.ai รับได้ 50 MB ต่อไฟล์
+// ไฟล์ใหญ่สุดราว 16 MB · เพดาน 200 MB ต่อ plugin (claude.com/docs/cowork/guide/plugins · ตรวจ 2026-12-23)
 function writeZip(out, files) {
   // claude.ai ไม่รับ zip ที่มี path ซ้ำ ("Zip file contains duplicate paths" · เกิดจริง 2026-12-04 จาก human-writing ซ้ำใน SHARED_SKILLS)
   const dup = files.map((f) => f.name).filter((n, i, all) => all.indexOf(n) !== i);

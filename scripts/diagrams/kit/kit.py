@@ -3,7 +3,6 @@
 ไอคอนจาก lucide-static 0.460.0 (ISC · kit/icons/LICENSE) · ไม่วาดไอคอนเอง · เส้นวาดด้วย D3 7.9.0 (ISC · kit/vendor/LICENSE-d3)
 """
 import html, os, sys
-from datetime import date
 
 KIT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(KIT))
@@ -13,7 +12,6 @@ CSS = open(os.path.join(KIT, "kit.css"), encoding="utf-8").read()
 JS = open(os.path.join(KIT, "kit.js"), encoding="utf-8").read()
 D3 = open(os.path.join(KIT, "vendor", "d3.v7.9.0.min.js"), encoding="utf-8").read()  # ISC · vendor/LICENSE-d3 · ฝังในหน้า ไม่โหลดจากเน็ตตอนเรนเดอร์
 FONTS = "https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Bai+Jamjuree:wght@600&display=swap"
-TODAY = date.today().isoformat()
 # บทบาท → ไอคอน (ใช้ชื่อเดียวกันทุกรูป)
 ROLE_ICON = {"user": "user", "agent": "bot", "skill": "book-open", "core": "users", "gate": "hand", "pc": "layers"}
 
@@ -59,7 +57,7 @@ def head(title, sub, plugin, src, stats=()):
     st = "".join(f"<span><b>{n}</b>{e(l)}</span>" for n, l in stats)
     return (f'<div class="head">{emblem(plugin, 56)}<div><h1>{e(title)}</h1><p>{e(sub)}</p>'
             + (f'<div class="stats">{st}</div>' if st else "")
-            + f'<div class="src">{e(src)} · <span class="nb">สร้างจากไฟล์จริง {TODAY}</span></div></div></div>')
+            + f'<div class="src">{e(src)} · <span class="nb">สร้างจากไฟล์จริง</span></div></div></div>')
 
 
 LEGEND_ROLES = [("user", "ผู้ใช้"), ("core", "หัวหน้าทีม"), ("agent", "agent"), ("skill", "skill"), ("gate", "รอผู้ใช้อนุมัติ")]
