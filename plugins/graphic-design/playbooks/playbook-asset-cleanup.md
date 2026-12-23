@@ -9,7 +9,7 @@ Main skill: `brand-kit`
 1. Open `design-principles` for what a clean kit looks like. Then survey the folder and list every file with its size and date · ใคร: หัวหน้าทีม
 2. Set up the folder structure and file-name pattern per `brand-kit` · ใคร: `brand-keeper` ตัวใหม่
 3. Write a rename script that logs old name → new name and can run in reverse, and try it on a copy first · ใคร: `general-purpose` ตัวใหม่
-4. Run for real, and move duplicate files to `_to_delete/` instead of deleting them · ใคร: หัวหน้าทีม
+4. Run for real, and move duplicate files to `_to_delete/<task>/backup/` instead of deleting them · ใคร: หัวหน้าทีม
 5. Check (ตรวจ) that the file count is the same before and after, that searching for the logo by name finds it, and that the new layout follows `design-principles` · ใคร: `reviewer` ตัวใหม่
 
 ## Done when

@@ -301,7 +301,7 @@ The default for `human-writing` is a **normal check**: go through the 7 points i
 - First line: the register used · the number of rounds · `ผ่านกฎ` (passed the rules) or `เหลือ N จุด` (N spots left) · if flat, say `ผ่านกฎ · อ่านแบน` with the paragraphs worth reading aloud.
 - A table of fixes across all rounds (rule code · old · new). It lets the user answer the committee about what was changed and why.
 - Spots not fixed, and why (for example wording fixed by the faculty's template · quoted speech).
-- The fixed file overwrites the original. Keep the original in `_to_delete/`.
+- The fixed file overwrites the original. Keep the original in `_to_delete/<task>/backup/`.
 
 Source of the review loop: skill `kode-thai` in [chakrit/kien-thai](https://github.com/chakrit/kien-thai) (MIT) · adapted with a cap on rounds, and used only on request, because the full version costs tens of thousands of tokens per round.
 
@@ -551,7 +551,7 @@ Thai has no spaces between words, so the program must guess where to break. If i
 
 | File | Fix |
 |---|---|
-| **.docx** (made by you or received) | Run `python scripts/thai_linebreak.py <file>.docx` after the file is built. It inserts invisible break points (U+200B) between words · tags runs as Thai · binds numbers to neighbouring words ("4 ประเด็น" does not split across lines) · keep the original in `_to_delete/` · test the script itself with `python -B scripts/thai_linebreak.py --self-test` (pythainlp not needed). |
+| **.docx** (made by you or received) | Run `python scripts/thai_linebreak.py <file>.docx` after the file is built. It inserts invisible break points (U+200B) between words · tags runs as Thai · binds numbers to neighbouring words ("4 ประเด็น" does not split across lines) · the script keeps the original in `_to_delete/` beside the file; a received file → move that copy to `_to_delete/<task>/backup/` · test the script itself with `python -B scripts/thai_linebreak.py --self-test` (pythainlp not needed). |
 | **.md before converting with pandoc** | Run the same script on the .md · code inside `` ` `` is not touched. |
 | **python-docx / docx-js** | Set the Thai language on the run (`w:lang w:bidi="th-TH"`) and the complex-script font (`w:rFonts w:cs="TH Sarabun New"`) at creation time, then run the script at the end. |
 | **HTML** | Chrome · Edge · Firefox break Thai words on their own, no ZWSP needed · set `<html lang="th">` · CSS `word-break: normal; overflow-wrap: anywhere; line-break: auto;` · use `text-align: left` for Thai content · never `word-break: break-all` (breaks mid-word). |
@@ -1497,7 +1497,7 @@ The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/`
 | `.claude/superuser/outbound/` | Draft messages to outsiders awaiting the user to send | The lead writes them · actually sending needs approval · details in [`playbook-unattended-run`](../../../playbooks/playbook-unattended-run.md) item 5 |
 | `.claude/superuser/notes/` · `ledger/` · `out-of-scope/` · `learn/drop/` | The plan's notebook · ledger · rejected ideas · lessons dropped along the way | The lead writes them · before writing, `git check-ignore` must find it and the path must not be a symlink · details in `handoff` → `team-memory` section 8 |
 | `docs/BRIEF.md` | Summary of a big job after brainstorming, per [`brief-template`](brief-template.md) | Overwrite when the job changes direction |
-| `_to_delete/` | Temporary things · files that were "deleted" | Never really delete; move them here |
+| `_to_delete/` | Temporary things · files that were "deleted" | A closed task clears its own folder (`workspace-rules` temp-file-discipline step 10) · a user's file moved here goes in the task's `backup/` and is really deleted only on the user's order |
 
 - The hook works only in folders that have `.claude/superuser/` and does not create this folder itself.
 - Old projects that have `CONTEXT.md` · `IMPROVEMENTS.md` · `.superuser/` at the root can keep using them (the hook still reads `.superuser/`), then move into `.claude/superuser/` when convenient.

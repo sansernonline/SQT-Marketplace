@@ -50,6 +50,11 @@ const CASES = {
   "a shorter name is found at its own citation": () => assert.equal(lineStatus("- 2026-12-01 · เสร็จ _to_delete/2026-12-01-foo-bar · ทำอยู่ _to_delete/2026-12-01-foo", "2026-12-01-foo"), "open"),
   "ต่อไป: means work remains": () => assert.equal(lineStatus("- 2026-12-09 · ต่อไป: ผู้ใช้รัน _to_delete/2026-12-09-a/run.ps1", "2026-12-09-a"), "open"),
   "a longer name is a different folder": () => assert.equal(statusOf("2026-12-09-a", live("- 2026-12-09 · ทำอยู่ _to_delete/2026-12-09-a-b")), "none"),
+  "a citation with backslashes or other letter case counts": () => {
+    for (const c of ["_to_delete\\2026-12-09-a\\", "C:\\proj\\_to_delete\\2026-12-09-a", "_To_Delete/2026-12-09-A/"]) assert.equal(statusOf("2026-12-09-a", live(`- 2026-12-09 · ทำอยู่ ${c}`)), "open", c);
+    assert.equal(statusOf("2026-12-09-a", live("- 2026-12-09 · ทำอยู่ _to_delete\\2026-12-09-A-B")), "none");
+    assert.equal(lineStatus("- 2026-12-07 · ดู _to_delete\\2026-12-07-pending-check", "2026-12-07-pending-check"), "cited");
+  },
   "cited with no status word": () => assert.equal(statusOf("2026-12-09-a", live("ผลอยู่ที่ _to_delete/2026-12-09-a/out.txt")), "cited"),
   "only in HISTORY.md means done": () => assert.equal(statusOf("2026-12-09-a", { live: [], history: ["- _to_delete/2026-12-09-a"] }), "done"),
   "scan: age, size, undated and candidates": () => {

@@ -64,9 +64,9 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 
 ## Files and git
 
-- Temp files go in `_to_delete/<YYYY-MM-DD>-<topic>/` at the project root, 1 task 1 folder · **the root must hold no temp files**
-- **Source code lives in a root folder named like the project, lowercase joined with `-`** · the root holds only `ref/` `docs/` `mockup/` `assets/` `qa/` `_to_delete/` `.claude/` and the code folder · README CHANGELOG and config files live in the code folder · declare exceptions in the README
-- Never delete user files without asking · before overwriting a file the user gave you or that was already sent out, back it up to `_to_delete/` first
+- Temp files go in `_to_delete/<YYYY-MM-DD>-<topic>/` at the project root, 1 task 1 folder · list outside paths in its `paths.txt` · closed → `clear-task.mjs` · searches skip `_to_delete/`
+- **Source code: a root folder named like the project, lowercase with `-`** · the root holds only `ref/` `docs/` `mockup/` `assets/` `qa/` `_to_delete/` `.claude/` and the code folder · README CHANGELOG and config files live in the code folder · exceptions: README
+- Never delete user files without asking · before overwriting a user's file or a sent one, back it up to the task's `backup/`
 - New file names: `workspace-rules/document-naming` (lowercase with `-`, project name exactly as `ชื่อโปรเจกต์` in CONTEXT.md, no spaces, Thai, emoji, final, new · dates `YYYY-MM-DD`) · a task skill wins
 - ID card numbers · account numbers · passwords · OTP never go in work files or logs (keep only the last 4 digits) · the one exception: a QA account the agent made on a test server keeps its password in the project's git-ignored `.env.qa` · mask personal data in screenshots
 - **Never `push` unless told**, except when the **git อัตโนมัติ** line under "กติกา" in `CONTEXT.md` is `auto` (none → `~/.claude/superuser-style.md` · none there → research + vote per `workspace-rules/workspace-setup`) · commit each passing step on the work branch without being told, then go on (`workspace-rules/commit-log`) · never commit to the main branch without asking

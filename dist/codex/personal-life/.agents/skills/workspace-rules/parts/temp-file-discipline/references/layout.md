@@ -11,13 +11,15 @@ Open when you are unsure whether a file is temporary, or when you need the examp
     ├── 2026-11-06-login-page-redesign/
     │   ├── screenshots/
     │   ├── logs/
+    │   ├── keep/                  ← อยู่ต่อหลังล้างงาน
+    │   ├── paths.txt              ← path ที่งานนี้สร้าง
     │   └── transfer.zip
     ├── 2026-11-07-fix-export-bug/
     │   └── logs/
     └── superuser-lock/            ← ของเครื่องมือ ไม่ใช่ของงาน
 ```
 
-(Gloss: `โปรเจกต์/` = project · `ผลงานจริง` = real work products · `ของเครื่องมือ ไม่ใช่ของงาน` = belongs to the tool, not to a task.)
+(Gloss: `โปรเจกต์/` = project · `ผลงานจริง` = real work products · `ของเครื่องมือ ไม่ใช่ของงาน` = belongs to the tool, not to a task · `อยู่ต่อหลังล้างงาน` = stays after the task is cleared · `path ที่งานนี้สร้าง` = paths this task made.)
 
 ## What counts as a temporary file
 
@@ -27,7 +29,7 @@ Open when you are unsure whether a file is temporary, or when you need the examp
 - Scripts written for one use · log files from a one-time run
 - Intermediate-format files during a conversion, such as an `.svg` already converted to `.png`
 - **Documents converted to another format to make them easier to read or process** (a `.docx` or `.pdf` converted to `.md`). The original is the real thing and the converted one is temporary. Never mix them in the documents folder, or in 3 months nobody knows which file is the version the client signed off
-- Old versions of a file that was just replaced. A file no longer in use is a temporary file: when you replace an old file with a new one, move the old one into `_to_delete/` and do not leave them side by side
+- Old versions of a file that was just replaced. A file no longer in use is a temporary file: when you replace an old file with a new one, move the old one into the task folder and do not leave them side by side. The user's own old file, or one already sent out, goes in the task's `backup/`, which is never cleared
 
 ## What does not count
 

@@ -68,6 +68,8 @@ jobs:
           node plugins/superuser/skills/handoff/scripts/log-to-md.test.mjs
           node plugins/superuser/skills/workspace-rules/parts/temp-file-discipline/scripts/delete-plan-check.test.mjs
           node plugins/superuser/skills/workspace-rules/parts/temp-file-discipline/scripts/root-check.test.mjs
+          node plugins/superuser/skills/workspace-rules/parts/temp-file-discipline/scripts/task-folders.test.mjs
+          node plugins/superuser/skills/workspace-rules/parts/temp-file-discipline/scripts/clear-task.test.mjs
           node --test plugins/superuser/hooks/statusline.test.mjs
           node --test scripts/install/install-statusline.test.mjs
           node scripts/install/update-all-plugins.mjs --self-test

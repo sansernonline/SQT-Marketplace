@@ -16,30 +16,32 @@
 import { readdirSync, readFileSync, existsSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-const TASK = /^(\d{4}-\d{2}-\d{2})-[a-z0-9-]+$/;
+export const TASK = /^(\d{4}-\d{2}-\d{2})-[a-z0-9-]+$/;
 // ติด only as a whole word: Thai has no spaces, and ติดตั้ง ติดต่อ ติดตาม are not status words
 // A negated done word ("ยังไม่เสร็จ" · "not done") is open; listing it first lets it win over the bare done word
-const OPEN = "ยังไม่เสร็จ|ไม่เสร็จ|\\bnot (?:yet )?done\\b|ทำอยู่|ค้างอยู่|ค้าง:|รออนุมัติ|รอผู้ใช้|รอยืนยัน|ต่อไป:|ติด(?=[\\s:·*)]|$)|\\b(?:doing|in progress|blocked|pending|awaiting|next:)";
+const OPEN = "ยังไม่เสร็จ|ไม่เสร็จ|\\bnot (?:yet )?done\\b|ทำอยู่|ค้างอยู่|ค้าง:|รออนุมัติ|รอผู้ใช้|รอยืนยัน|ต่อไป:|ติด(?=[\\s:·*)|]|$)|\\b(?:doing|in progress|blocked|pending|awaiting|next:)";
 const DONE = "เสร็จ|\\bdone\\b";
 const WORD = new RegExp(`(${OPEN})|(${DONE})`, "gi");
 const STAMP = /^\s*(?:[-*]\s*)?\**(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)/;
 const DAY = 86400000;
 
 const lines = (f) => (existsSync(f) ? readFileSync(f, "utf8").split(/\r?\n/) : []);
-const cites = (line, name) => line.includes(`_to_delete/${name}`) && new RegExp(`_to_delete/${name}(?![a-z0-9-])`).test(line);
+// Either slash and any letter case: Windows paths are often cited as _to_delete\name
+const citation = (name) => new RegExp(`_to_delete[\\\\/]+${name}(?![a-z0-9-])`, "i");
+const cites = (line, name) => citation(name).test(line);
 const stampOf = (line) => (line.match(STAMP)?.[1] ?? "").replace("T", " ");
 
 // The status word nearest the citation: the last one before it, else the first one after it
 // Folder names are blanked first, so "2026-12-07-pending-check" or "cleanup-done" is not read as a status word
 export function lineStatus(line, name) {
-  const at = new RegExp(`_to_delete/${name}(?![a-z0-9-])`).exec(line)?.index ?? -1;
-  const masked = line.replace(/_to_delete\/[A-Za-z0-9._-]+/g, (m) => " ".repeat(m.length));
+  const at = citation(name).exec(line)?.index ?? -1;
+  const masked = line.replace(/_to_delete[\\/]+[a-z0-9._-]+/gi, (m) => " ".repeat(m.length));
   const words = [...masked.matchAll(WORD)].map((m) => ({ at: m.index, open: Boolean(m[1]) }));
   const hit = words.filter((w) => w.at < at).at(-1) ?? words.find((w) => w.at > at);
   return hit ? (hit.open ? "open" : "done") : "cited";
 }
 
-function bytesIn(dir) {
+export function bytesIn(dir) {
   let total = 0;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
@@ -57,6 +59,33 @@ export function statusOf(name, tracker) {
   const top = live.filter((l) => stampOf(l) === newest);
   const found = top.map((l) => lineStatus(l, name));
   return ["open", "done", "cited"].find((s) => found.includes(s));
+}
+
+// For clear-task.mjs: every tracker line that cites the task, with the heading and the parent bullet it stands under
+// HISTORY.md counts when no other file cites the task
+export function citingLines(name, tracker) {
+  const from = (all) => all.flatMap((line, i) => {
+    if (!cites(line, name)) return [];
+    const indent = (l) => l.match(/^\s*/)[0].length, above = all.slice(0, i).reverse();
+    const heading = above.find((l) => /^#+\s/.test(l)) ?? "";
+    const parent = indent(line) ? above.find((l) => l.trim() && indent(l) < indent(line)) ?? "" : "";
+    return [{ line: line.trim(), under: [heading, parent].map((l) => l.trim()).filter(Boolean).join(" > ") }];
+  });
+  const live = from(tracker.live);
+  return live.length ? live : from(tracker.history);
+}
+
+// Wider words that may mean work remains: marked for the reader, never a refusal, because a finished task's line often holds them too
+const HINT = /ค้าง|เหลือ|ต่อไป|กำลังทำ|ทำต่อ|ยังเปิด|ยังไม่|(?<![ก-ฮะ-ูเ-์])รอ(?![บดงย])|รับโดย|\b(?:todo|in[- ]progress|next step|waiting|remaining)\b/i;
+const bare = (r) => `${r.under} ${r.line}`.replace(/_to_delete[\\/]+[a-z0-9._-]+/gi, " ");
+export const mayRemain = (r) => HINT.test(bare(r));
+
+// The first citing line with an open word, or null · a line older than the newest line with a status does not count (a date with no time counts as that whole day)
+export function openLine(name, tracker) {
+  const rows = citingLines(name, tracker).map((r) => ({ ...r, stamp: stampOf(r.line), open: new RegExp(OPEN, "i").test(bare(r)), done: new RegExp(DONE, "i").test(bare(r)) }));
+  const newest = rows.filter((r) => r.open || r.done).map((r) => r.stamp).sort().at(-1) ?? "";
+  const hit = rows.find((r) => r.open && (!r.stamp || r.stamp >= newest || (r.stamp.length === 10 && newest.startsWith(r.stamp))));
+  return hit ? [hit.under, hit.line].filter(Boolean).join(" > ") : null;
 }
 
 export function readTracker(root) {

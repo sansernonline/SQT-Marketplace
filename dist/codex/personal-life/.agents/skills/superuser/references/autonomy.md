@@ -56,7 +56,7 @@ If the review rounds under rule 3 are used up and it still does not pass, or a s
 The agent does not do work that is irreversible or affects outsiders on its own:
 - Send a message, email, or document in the user's name · post publicly
 - Pay · transfer money · enter the owner's password, card number, or account number · accept terms in the user's name (a QA account the agent made on a test server is not the owner's, see "QA on a test or staging server" above)
-- Delete real files or data; move them to `_to_delete/` instead
+- Delete real files or data; move them to `_to_delete/<task>/backup/` instead
 - Change values in a real account or system
 - On a CAPTCHA (Completely Automated Public Turing test to tell Computers and Humans Apart), do not solve it and do not look for a way around it, but tell the user to do it
 

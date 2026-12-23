@@ -56,6 +56,17 @@ When the machine looks set up but things do not work (a hook does not show · an
 
 CI is green and a fresh reviewer has passed it → first remove that branch's worktree (`git worktree remove`), or `--delete-branch` cannot delete the local branch and stops before deleting the branch on GitHub → `gh pr merge <number> --merge --delete-branch` → `git pull --ff-only` on main. Point every PR straight at `main`. Do not set the base on another PR's branch, because when that branch is deleted the PR closes by itself. If the system still refuses, tell the user at once and do not look for a way around it.
 
+**Last cleanup step: let git pack itself.** After the merge, the worktree removal and the branch deletion, run this in the repo's main folder as a visible background command, without waiting for it:
+
+```bash
+git -c gc.autoDetach=false gc --auto
+```
+
+- `--auto` does nothing until git's own threshold is passed (about 6,700 loose objects or 50 packs), so it is safe to run after every merge. Do not run it after every push or commit: a push does not add objects, and packing a large repo each time takes minutes.
+- `gc.autoDetach=false` keeps it attached to the background command, so you can see it finish. Tested 2026-12-23 with git 2.54 on Windows: 304 loose objects → untouched in 0.05 s, 9,306 → 1 pack in 3.4 s, `git fsck` clean. SQT-Marketplace the same day: 122,526 loose objects, about 8.3 GiB in all → 1.5 GiB in 8 minutes.
+- Let it finish before the session ends. Never add `--prune=now` or `--force`: other worktrees share the same `.git`, and the default keeps unreferenced objects for 2 weeks.
+- Still large afterwards → the size is in committed images or zips. Report the largest paths; never rewrite history to shrink it.
+
 ## Check before handing over
 
 - [ ] `--check` passes, or you told the user what is missing with a one-line command
