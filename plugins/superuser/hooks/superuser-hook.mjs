@@ -2474,6 +2474,10 @@ function logAndNotice(input, raw, root, teamDir, event) {
 
 // node superuser-hook.mjs --self-test → พิสูจน์ว่าการตัดข้อมูลยังจับได้จริง และไม่ตัดตัวเลขทั่วไป
 function selfTest() {
+  // เทสต์เขียนไฟล์ชั่วคราวหลายสิบโฟลเดอร์ → รวมไว้กล่องเดียวแล้วลบตอนจบ แม้เทสต์ล้ม (เดิมค้างใน temp ราว 20 รายการต่อรอบ · 2026-12-23)
+  const box = mkdtempSync(join(tmpdir(), "sqt-selftest-"));
+  for (const key of ["TMPDIR", "TEMP", "TMP"]) process.env[key] = box;
+  process.on("exit", () => { try { rmSync(box, { recursive: true, force: true, maxRetries: 3 }); } catch { /* Windows ล็อกไฟล์อยู่ ไม่ทำให้ผลเทสต์เปลี่ยน */ } });
   const cases = [
     ["เลขบัตร ปชช. มีขีด", "บัตร 1-1037-02345-67-8 ครับ", "[ตัดเลขประจำตัว]"],
     ["เลขบัตร ปชช. ติดกัน", "id 1103702345678", "[ตัดเลขประจำตัว]"],
