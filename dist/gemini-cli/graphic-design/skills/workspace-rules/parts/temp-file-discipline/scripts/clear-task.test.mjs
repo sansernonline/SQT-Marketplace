@@ -23,7 +23,7 @@ function project(files, { paths, context } = {}) {
   return root;
 }
 const setPaths = (root, ...lines) => put(join(root, own, "paths.txt"), lines.join("\n"));
-const plan = (root, name = NAME) => planClear(root, name, { closed: true });
+const plan = (root, name = NAME) => planClear(root, name);
 const run = (root) => { const r = plan(root); assert.equal(r.error, undefined); assert.deepEqual(clear(r.remove), []); return r; };
 const refused = (r, why) => { assert.match(r.error ?? "not refused", why); assert.deepEqual(r.remove, []); };
 function link(target, at) {
@@ -137,15 +137,18 @@ const CASES = {
   },
 
   // 4 · status and folder name
-  "only done clears; none and cited need closed; open always refuses"() {
-    const at = (word) => project([], { context: `- 2026-12-02 · ${word} ${own}/` });
-    assert.equal(planClear(at("เสร็จ"), NAME).error, undefined);
-    for (const root of [project([]), at("ดู")]) {
-      refused(planClear(root, NAME), /--closed/);
-      assert.equal(plan(root).error, undefined);
-    }
-    refused(planClear(at("ทำอยู่"), NAME), /open/);
-    refused(plan(at("ทำอยู่")), /open/);
+  "every line that may mean work remains refuses"() {
+    const X = `${own}/`, tail = (s) => `- 2026-12-23 10:00 · เสร็จ ขั้น 1 · ${X} · ${s}`, row = `| R1 หน้า login ขั้น 1 จาก 3 | เสร็จ | ${X} |\n`;
+    for (const context of [
+      `- 2026-12-02 · ทำอยู่ ${X}`, `- 2026-12-02 · ทำอยู่ · _to_delete\\${NAME}\\`,
+      ...["ค้าง ขั้น 2", "เหลือขั้น 2", "ต่อไป ขั้น 2", "**ต่อไป**: ขั้น 2", "กำลังทำขั้น 2", "รอ merge", "ต้องรอผู้ตรวจ", "ยังไม่ merge", "TODO ขั้น 2", "in-progress ขั้น 2", "next step: 2", "ติด|"].map(tail),
+      `${row}- **ทำต่อเป็นข้อแรก:** ขั้น 2 ใช้ไฟล์ใน ${X}`, `${row}- **ชิ้นที่ยังเปิด:** T2 T3 · ${X}`, `${row}- **ค้างอยู่:** ขั้น 2\n  - ไฟล์ ${X}`,
+      `- ขั้น 2 · ${X} · รับโดย: claude/x · 2026-12-23 11:00`, `## ทำอยู่\n- หน้า login · ${X}`,
+      `- 2026-12-22 10:00 · ทำอยู่ ขั้น 2 · ${X}\n- 2026-12-23 10:00 · จด log · ${X}`,
+    ]) refused(plan(project([], { context })), /may still show/);
+  },
+  "a clean closing line passes, and words that only look open do not refuse"() {
+    for (const s of ["ตรวจรอบ 2 ผ่าน", "รองรับ Windows", "กรอกฟอร์ม"]) assert.equal(plan(project([], { context: `## ความคืบหน้า\n- 2026-12-23 · เสร็จ · ${s} · ${own}/` })).error, undefined, s);
   },
   "a line that may mean work remains refuses, whatever another line says"() {
     const X = `${own}/`, done = `- 2026-12-23 10:00 · เสร็จ ขั้น 1 จาก 3 · ${X}`;
@@ -166,6 +169,16 @@ const CASES = {
     put(join(root, "_to_delete/2026-12-05-other/paths.txt"), `keep ${join(shared, "raw.csv")}\nno label`);
     run(root);
     assert.ok(existsSync(join(shared, "raw.csv")));
+  },
+  "another task's list: its temp path stays, and an unreadable list puts outside paths by hand"() {
+    for (const [text, enc, byHand] of [["temp", "utf8", 0], ["- keep", "utf8", 1], ["keep", "utf16le", 1]]) {
+      const shared = temp("shared"), root = project([], { paths: [`temp ${shared}`] });
+      put(join(shared, "raw.csv"));
+      const list = put(join(root, "_to_delete/2026-12-05-other/paths.txt"));
+      writeFileSync(list, `\uFEFF${text} ${shared}`, enc);
+      assert.equal(run(root).byHand.length, byHand, text);
+      assert.ok(existsSync(join(shared, "raw.csv")), text);
+    }
   },
   "in a git worktree the main folder's tracker counts too"() {
     const main = temp("main"), root = project([]);
@@ -250,6 +263,8 @@ const CASES = {
     const dry = cli("--closed");
     assert.match(dry.stdout, /not found \(gone already, or a wrong path: check\)\n.*gone\n.*nothing deleted yet.* 1 not found\n$/);
     assert.deepEqual(has(root, `${own}/a.log`), [true]);
+    assert.match(cli("--yes").stderr, /also needs --closed/);
+    assert.ok(existsSync(join(root, own, "a.log")));
     assert.match(cli("--closed", "--yes").stdout, /cleared .* 1 not found\n$/);
     assert.deepEqual(has(root, own), [false]);
   },

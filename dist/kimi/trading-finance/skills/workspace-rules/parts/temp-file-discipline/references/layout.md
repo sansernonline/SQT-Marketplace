@@ -29,7 +29,7 @@ Open when you are unsure whether a file is temporary, or when you need the examp
 - Scripts written for one use · log files from a one-time run
 - Intermediate-format files during a conversion, such as an `.svg` already converted to `.png`
 - **Documents converted to another format to make them easier to read or process** (a `.docx` or `.pdf` converted to `.md`). The original is the real thing and the converted one is temporary. Never mix them in the documents folder, or in 3 months nobody knows which file is the version the client signed off
-- Old versions of a file that was just replaced. A file no longer in use is a temporary file: when you replace an old file with a new one, move the old one into `_to_delete/` and do not leave them side by side
+- Old versions of a file that was just replaced. A file no longer in use is a temporary file: when you replace an old file with a new one, move the old one into the task folder and do not leave them side by side. The user's own old file, or one already sent out, goes in the task's `backup/`, which is never cleared
 
 ## What does not count
 

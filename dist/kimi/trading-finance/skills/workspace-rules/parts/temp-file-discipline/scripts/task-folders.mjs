@@ -19,7 +19,7 @@ import { join, resolve } from "node:path";
 export const TASK = /^(\d{4}-\d{2}-\d{2})-[a-z0-9-]+$/;
 // ติด only as a whole word: Thai has no spaces, and ติดตั้ง ติดต่อ ติดตาม are not status words
 // A negated done word ("ยังไม่เสร็จ" · "not done") is open; listing it first lets it win over the bare done word
-const OPEN = "ยังไม่เสร็จ|ไม่เสร็จ|\\bnot (?:yet )?done\\b|ทำอยู่|ค้างอยู่|ค้าง:|รออนุมัติ|รอผู้ใช้|รอยืนยัน|ต่อไป:|ติด(?=[\\s:·*)]|$)|\\b(?:doing|in progress|blocked|pending|awaiting|next:)";
+const OPEN = "ยังไม่เสร็จ|ไม่เสร็จ|\\bnot (?:yet )?done\\b|ทำอยู่|ค้างอยู่|ค้าง:|รออนุมัติ|รอผู้ใช้|รอยืนยัน|ต่อไป:|ติด(?=[\\s:·*)|]|$)|\\b(?:doing|in progress|blocked|pending|awaiting|next:)";
 const DONE = "เสร็จ|\\bdone\\b";
 const WORD = new RegExp(`(${OPEN})|(${DONE})`, "gi");
 const STAMP = /^\s*(?:[-*]\s*)?\**(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)/;
@@ -61,15 +61,32 @@ export function statusOf(name, tracker) {
   return ["open", "done", "cited"].find((s) => found.includes(s));
 }
 
-// Before deleting, read the tracker more strictly than the report does: the first line that may mean work remains, or null
-// An open word anywhere in a citing line counts when the line has no date, or is not older than the newest citing line (a line with only a date counts as that whole day)
+// For clear-task.mjs: every tracker line that cites the task, with the heading and the parent bullet it stands under
+// HISTORY.md counts when no other file cites the task
+export function citingLines(name, tracker) {
+  const from = (all) => all.flatMap((line, i) => {
+    if (!cites(line, name)) return [];
+    const indent = (l) => l.match(/^\s*/)[0].length, above = all.slice(0, i).reverse();
+    const heading = above.find((l) => /^#+\s/.test(l)) ?? "";
+    const parent = indent(line) ? above.find((l) => l.trim() && indent(l) < indent(line)) ?? "" : "";
+    return [{ line: line.trim(), under: [heading, parent].map((l) => l.trim()).filter(Boolean).join(" > ") }];
+  });
+  const live = from(tracker.live);
+  return live.length ? live : from(tracker.history);
+}
+
+// Words that may mean work remains, wider than the report's · only a second guard: free text can always say it another way, so the person or agent clearing reads the lines
+const LEFT = new RegExp(`${OPEN}|ค้าง|เหลือ|ต่อไป|กำลังทำ|ทำต่อ|ยังเปิด|ยังไม่\\s*(?:ได้\\s*)?(?:merge|push|ปิด|จบ|ทำ)|(?<![กค])รอ(?![บดงย])|รับโดย|\\b(?:todo|in[- ]progress|next|waiting|remaining)\\b`, "i");
+
+// The first citing line that may mean work remains, or null · a line older than the newest line with a status does not count (a date with no time counts as that whole day)
 export function openLine(name, tracker) {
-  const citing = (all) => all.filter((l) => cites(l, name));
-  const live = citing(tracker.live).length ? citing(tracker.live) : citing(tracker.history); // HISTORY.md counts when nothing newer does
-  const newest = live.map(stampOf).sort().at(-1) ?? "";
-  const hasOpen = (l) => [...l.replace(/_to_delete[\\/]+[a-z0-9._-]+/gi, " ").matchAll(WORD)].some((m) => m[1]);
-  const current = (s) => !s || s >= newest || (s.length === 10 && newest.startsWith(s));
-  return live.find((l) => hasOpen(l) && current(stampOf(l))) ?? null;
+  const rows = citingLines(name, tracker).map((r) => {
+    const text = `${r.under} ${r.line}`.replace(/_to_delete[\\/]+[a-z0-9._-]+/gi, " ");
+    return { ...r, stamp: stampOf(r.line), left: LEFT.test(text), status: LEFT.test(text) || new RegExp(DONE, "i").test(text) };
+  });
+  const newest = rows.filter((r) => r.status).map((r) => r.stamp).sort().at(-1) ?? "";
+  const hit = rows.find((r) => r.left && (!r.stamp || r.stamp >= newest || (r.stamp.length === 10 && newest.startsWith(r.stamp))));
+  return hit ? [hit.under, hit.line].filter(Boolean).join(" > ") : null;
 }
 
 export function readTracker(root) {

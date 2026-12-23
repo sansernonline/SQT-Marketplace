@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 // Clear one finished task's temporary files (../guide.md step 10) · when unsure, nothing is deleted
 //   node clear-task.mjs <project root> <task folder name>          list what would go and what stays · deletes nothing
-//   node clear-task.mjs <project root> <task folder name> --yes    delete the "delete" list, then check it is gone
-//   ... --closed    the tracker has no closing line for this task, but it is your own and it is finished
+//   node clear-task.mjs <project root> <task folder name> --closed --yes    delete the "delete" list, then check it is gone
+//   --closed = you say this is your own task and it is finished · always needed, because a tracker line is free text and cannot prove it
 //   node clear-task.mjs --self-test
 // The task's paths: _to_delete/<task>/paths.txt · 1 per line · "temp <path>" = made for this task, goes at the end · "keep <path>" = work product, stays
 //   a colon after the word and quotes around the path are fine · relative = from the project root · a line that cannot be read, or a keep path not found, stops the run
 // Deletes only (1) this task's own folder, except its top-level keep/ and backup/, and (2) "temp" paths inside the system temp folder
 // Printed under "by hand" and never touched: any other "temp" path, and anything that holds a git repository or worktree
-// Refuses: a folder without a date in its name (tools' folders) · a task the tracker does not show as done · a link in place of the folder
+// Refuses: a folder without a date in its name (tools' folders) · a task with a tracker line that may mean work remains · a link in place of the folder
 import { readdirSync, readFileSync, lstatSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, relative, dirname, basename, isAbsolute, sep } from "node:path";
-import { TASK, bytesIn, mb, openLine, readTracker, statusOf } from "./task-folders.mjs";
+import { TASK, bytesIn, mb, citingLines, openLine, readTracker } from "./task-folders.mjs";
 
 const WINDOWS = process.platform === "win32";
 const STAY = ["keep", "backup"];
@@ -79,12 +79,13 @@ function parseLine(line, root) {
 // paths.txt → { temp, keep } as full paths, or { error }
 function readPaths(files, root) {
   const temp = [], keep = [], bad = [];
+  let unread = false;
   for (const file of files) {
     const text = readFileSync(file, "utf8").replace(/^\uFEFF/, "");
-    if (/[\0\uFFFD]/.test(text)) return { error: `${file} is not UTF-8 (PowerShell 5.1 ">" writes UTF-16) · save it as UTF-8, then run again` };
+    if (/[\0\uFFFD]/.test(text)) return { unread: true, error: `${file} is not UTF-8 (PowerShell 5.1 ">" writes UTF-16) · save it as UTF-8, then run again` };
     for (const line of text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"))) {
       const row = parseLine(line, root);
-      if (!row) bad.push(`${line} (write: temp <path> or keep <path>)`);
+      if (!row) { unread = true; bad.push(`${line} (write: temp <path> or keep <path>)`); }
       else if (row.word === "temp") temp.push(row.full);
       else {
         const link = trueName(row.full);
@@ -93,7 +94,7 @@ function readPaths(files, root) {
       }
     }
   }
-  return bad.length ? { keep, error: `fix these lines in paths.txt, then run again:\n${bad.map((b) => `- ${b}`).join("\n")}` } : { temp, keep };
+  return bad.length ? { temp, keep, unread, error: `fix these lines in paths.txt, then run again:\n${bad.map((b) => `- ${b}`).join("\n")}` } : { temp, keep };
 }
 
 // In a git worktree the team's tracker may live in the main folder: .git is a file, "gitdir: <main>/.git/worktrees/<name>"
@@ -103,8 +104,8 @@ function mainFolder(root) {
   return main ? resolve(root, main) : null;
 }
 
-export function planClear(rootGiven, name, { closed = false } = {}) {
-  const refuse = (error) => ({ error, remove: [], keep: [], byHand: [], notFound: [] });
+export function planClear(rootGiven, name) {
+  const refuse = (error) => ({ error, remove: [], keep: [], byHand: [], notFound: [], cited: [], unreadLists: [] });
   if (!TASK.test(name)) return refuse(`${name}: not a task folder name (YYYY-MM-DD-topic) · a tool's folder is never cleared here`);
   const given = join(rootGiven, "_to_delete", name);
   if (!there(given)?.isDirectory()) return refuse(`${given} not found, or it is a link`);
@@ -119,10 +120,8 @@ export function planClear(rootGiven, name, { closed = false } = {}) {
     tracker.live.push(...more.live);
     tracker.history.push(...more.history);
   }
-  const status = statusOf(name, tracker);
   const open = openLine(name, tracker);
-  if (open || status === "open") return refuse(`${name}: the tracker may still show this task as open${open ? ` in this line:\n  ${open.trim().slice(0, 200)}\n` : " · "}finished → correct that line in CONTEXT.md and run again · not finished → leave the folder`);
-  if (status !== "done" && !closed) return refuse(`${name}: the tracker does not show this task as done · write its closing line in CONTEXT.md first, or add --closed if it is your own task and it is finished`);
+  if (open) return refuse(`${name}: the tracker may still show this task as open in this line:\n  ${open}\nfinished → correct that line in CONTEXT.md and run again · not finished → leave the folder`);
 
   const names = readdirSync(dir), items = names.map((n) => join(dir, n));
   const lists = items.filter((p) => basename(p).toLowerCase() === "paths.txt");
@@ -131,8 +130,13 @@ export function planClear(rootGiven, name, { closed = false } = {}) {
   if (paths.error) return refuse(paths.error);
 
   const remove = [], byHand = [], notFound = [], keep = paths.keep.map((k) => k.link);
-  // Another task's keep lines count too; its bad lines are its own to fix
-  for (const n of readdirSync(base).filter((d) => d !== name && there(join(base, d, "paths.txt"))?.isFile())) paths.keep.push(...(readPaths([join(base, n, "paths.txt")], root).keep ?? []));
+  // What another task lists, keep or temp, is not this task's to delete · its list cannot be read → every temp path outside this folder is by hand
+  const unreadLists = [];
+  for (const file of readdirSync(base).filter((d) => d !== name).map((d) => join(base, d, "paths.txt")).filter((f) => there(f)?.isFile())) {
+    const other = readPaths([file], root);
+    if (other.unread) unreadLists.push(file);
+    paths.keep.push(...(other.keep ?? []), ...(other.temp ?? []).filter(there).map((p) => ({ all: [p, trueName(p) ?? p] })));
+  }
   // "keep" always wins over a "temp" line or a part of the task folder that overlaps it
   const kept = (p) => paths.keep.some((k) => k.all.some((q) => overlap(p, q)));
   for (const full of paths.temp) {
@@ -140,7 +144,7 @@ export function planClear(rootGiven, name, { closed = false } = {}) {
     const path = trueName(full);
     if (path && (path === dir || within(path, dir))) continue; // covered by the folder below
     if (path && kept(path)) keep.push(path);
-    else if (path && inSystemTemp(path, root) && !holdsRepo(path) && !insideRepo(path)) remove.push(path);
+    else if (path && !unreadLists.length && inSystemTemp(path, root) && !holdsRepo(path) && !insideRepo(path)) remove.push(path);
     else byHand.push(path ?? full);
   }
   // A temp path inside a by-hand one (a file in a worktree) is by hand too; one inside another temp path goes with it
@@ -156,7 +160,7 @@ export function planClear(rootGiven, name, { closed = false } = {}) {
   }
   // paths.txt stays as the record while anything is left in this folder or to do by hand · a kept work product elsewhere does not hold the folder
   const left = byHand.length || kept(dir) || keep.some((p) => within(p, dir));
-  return { remove: [...temp, ...(left ? own : [dir])], keep: [...new Set(keep)], byHand: [...new Set(byHand)], notFound };
+  return { remove: [...temp, ...(left ? own : [dir])], keep: [...new Set(keep)], byHand: [...new Set(byHand)], notFound, cited: citingLines(name, tracker), unreadLists };
 }
 
 export function clear(paths) {
@@ -171,22 +175,28 @@ export function clear(paths) {
 function main(argv) {
   if (argv.includes("--self-test")) return import("./clear-task.test.mjs").then((t) => t.selfTest());
   const [root, name] = argv.filter((a) => !a.startsWith("--"));
-  if (!root || !name) return fail('Usage: node clear-task.mjs "<project root>" <YYYY-MM-DD-topic> [--closed] [--yes]');
-  const { error, remove, keep, byHand, notFound } = planClear(resolve(root), name, { closed: argv.includes("--closed") });
+  if (!root || !name) return fail('Usage: node clear-task.mjs "<project root>" <YYYY-MM-DD-topic> [--closed --yes]');
+  const { error, remove, keep, byHand, notFound, cited, unreadLists } = planClear(resolve(root), name);
   if (error) return fail(`nothing deleted · ${error}`);
   const total = remove.reduce((n, p) => n + sizeOf(p), 0);
   const show = (title, rows) => rows.length && console.log(`${title}\n${rows.map((r) => `  ${r}`).join("\n")}`);
-  // A whole folder shows what is in it, so an item nobody recognises is seen before it goes
+  show("tracker lines that cite this task · read them, any work left → stop", cited.map((c) => [c.under, c.line].filter(Boolean).join(" > ")));
+  if (!cited.length) console.log("no tracker line cites this task · make sure it is your own");
+  // Every item of a folder is named, so one nobody recognises is seen before it goes
+  const files = (p) => readdirSync(p, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? files(join(p, e.name)) : 1), 0);
+  const label = (p) => (there(p).isDirectory() ? `${basename(p)}/ · ${files(p)} files` : basename(p));
   const inside = (p) => {
     const names = there(p)?.isDirectory() ? readdirSync(p) : [];
-    return [p, ...names.slice(0, 20).map((n) => `  ${n} · ${mb(sizeOf(join(p, n)))}`), ...(names.length > 20 ? [`  … ${names.length - 20} more`] : [])];
+    return [p, ...names.map((n) => `  ${label(join(p, n))} · ${mb(sizeOf(join(p, n)))}`)];
   };
   show(`delete ${remove.length} · ${mb(total)}`, remove.flatMap(inside));
   show(`keep ${keep.length}`, keep);
-  show("by hand, not touched (a worktree → git worktree remove <path>, without --force)", byHand);
+  show("by hand, not touched (check for unsaved work first: ../guide.md step 10.4)", byHand);
   show("not found (gone already, or a wrong path: check)", notFound);
+  show("cannot read these lists of other tasks, so temp paths outside this folder are by hand", unreadLists);
   const missing = notFound.length ? ` · ${notFound.length} not found` : "";
-  if (!argv.includes("--yes")) return console.log(`nothing deleted yet · read the list, then run again with --yes${missing}`);
+  if (!argv.includes("--yes")) return console.log(`nothing deleted yet · read the lists · your own finished task → run again with --closed --yes${missing}`);
+  if (!argv.includes("--closed")) return fail("nothing deleted · --yes also needs --closed: you read the tracker lines above, this is your own task, and it is finished");
   // The folder comes last and holds paths.txt: leave it if a temp path could not be deleted
   const failed = clear(remove.slice(0, -1));
   if (!failed.length) failed.push(...clear(remove.slice(-1)));
