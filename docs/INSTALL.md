@@ -5,7 +5,7 @@
 | อัปเดตทุกเครื่องมือในคำสั่งเดียว | [การอัปเดตปลั๊กอินทุกเครื่องมือในคำสั่งเดียว](#การอัปเดตปลั๊กอินทุกเครื่องมือในคำสั่งเดียว) |
 | Claude Code | หัวข้อ "วิธีที่ 1–3" ด้านล่าง |
 | claude.ai (Cowork / แชทเว็บ) | [claude.ai — อัปโหลด zip ของแต่ละ plugin](#claudeai--อัปโหลด-zip-ของแต่ละ-plugin) |
-| Codex CLI · Gemini CLI · Antigravity · Kimi · ChatGPT · Gemini บนเว็บ | [ใช้ชุดนี้กับ LLM ตัวอื่น](#ใช้ชุดนี้กับ-llm-ตัวอื่น) |
+| Codex CLI · Gemini CLI · Antigravity · Kimi · Hermes · ChatGPT · Gemini บนเว็บ | [ใช้ชุดนี้กับ LLM ตัวอื่น](#ใช้ชุดนี้กับ-llm-ตัวอื่น) |
 
 สำหรับ Claude Code มี 3 วิธี เลือกตามสถานการณ์
 
@@ -13,7 +13,7 @@
 
 ## การอัปเดตปลั๊กอินทุกเครื่องมือในคำสั่งเดียว
 
-หลัง `git pull` หรือหลังแก้ไฟล์ใน `plugins/` รันคำสั่งเดียวจากรากของรีโปเพื่ออัปเดตปลั๊กอินให้ Claude CLI, Claude Desktop, Google Antigravity, Gemini (ทั้ง CLI และเว็บ), Kimi CLI และ ChatGPT:
+หลัง `git pull` หรือหลังแก้ไฟล์ใน `plugins/` รันคำสั่งเดียวจากรากของรีโปเพื่ออัปเดตปลั๊กอินให้ Claude CLI, Claude Desktop, Google Antigravity, Gemini (ทั้ง CLI และเว็บ), Kimi (CLI และ desktop), Codex, Hermes และ ChatGPT:
 
 ```powershell
 scripts\update-plugins.cmd --dry-run   # Windows: ตรวจก่อนว่าตัวไหนรุ่นเก่าบ้างโดยยังไม่แก้เครื่อง
@@ -24,7 +24,7 @@ scripts\update-plugins.cmd             # Windows: สร้าง dist/ (ถ้�
 
 ```bash
 bash scripts/install/update-all-plugins.sh --dry-run
-node scripts/install/update-all-plugins.mjs --targets=claude-cli,claude-desktop,antigravity,gemini,kimi,chatgpt
+node scripts/install/update-all-plugins.mjs --targets=claude-cli,claude-desktop,antigravity,gemini,kimi,codex,hermes,chatgpt
 node scripts/install/update-all-plugins.mjs --install-missing   # ติดตั้งปลั๊กอินที่ยังไม่มีในเครื่องเพิ่มให้ครบ
 ```
 
@@ -367,7 +367,7 @@ codex plugin add superuser@sqt-marketplace
 codex plugin add software-development@sqt-marketplace
 ```
 
-plugin อื่นใช้คำสั่งเดียวกัน · อัปเดตด้วย `codex plugin marketplace upgrade sqt-marketplace` แล้วรัน `codex plugin add` ซ้ำ · ต้องมี `--sparse` เพราะ Codex ให้เวลาดาวน์โหลดแค่ 30 วินาที ทั้ง repo โหลดไม่ทัน (เจอจริง 2026-12-24) · ถ้าเคยเพิ่มแบบไม่มี `--sparse` ให้รัน `codex plugin marketplace remove sqt-marketplace` ก่อน · ลองกับ codex-cli 0.163.0 เมื่อ 2026-12-24: โหลด skill ของ superuser 5.0.0 ครบทุกตัว · ยังไม่ได้ลองว่า agent และ hook ใน plugin ทำงานใน Codex หรือไม่
+plugin อื่นใช้คำสั่งเดียวกัน · อัปเดตด้วย `node scripts/install/update-all-plugins.mjs --targets=codex` หรือทำเองด้วย `codex plugin marketplace upgrade sqt-marketplace` แล้วรัน `codex plugin add` ซ้ำ (คำสั่งนี้เปิด plugin ที่ปิดไว้กลับมาด้วย สคริปต์จึงข้ามตัวที่ปิด) · ต้องมี `--sparse` เพราะ Codex ให้เวลาดาวน์โหลดแค่ 30 วินาที ทั้ง repo โหลดไม่ทัน (เจอจริง 2026-12-24) · ถ้าเคยเพิ่มแบบไม่มี `--sparse` ให้รัน `codex plugin marketplace remove sqt-marketplace` ก่อน · ลองกับ codex-cli 0.163.0 เมื่อ 2026-12-24: โหลด skill ของ superuser 5.0.0 ครบทุกตัว · ยังไม่ได้ลองว่า agent และ hook ใน plugin ทำงานใน Codex หรือไม่
 
 **แบบคัดลอกไฟล์** (ได้ subagent ด้วย) เลือกแบบใดแบบหนึ่ง ถ้าใช้ทั้ง 2 แบบ skill จะซ้ำกัน · คัดลอกเนื้อหาใน `dist/codex/<plugin>/` ไปไว้ที่รากโปรเจกต์ (ใช้เฉพาะโปรเจกต์นั้น) หรือที่ home (ใช้ทุกโปรเจกต์):
 
@@ -476,7 +476,7 @@ node scripts/install/update-all-plugins.mjs --targets=kimi-desktop --install-mis
 
 ### Hermes Agent
 
-ลงทุก plugin (หรือระบุชื่อ plugin ต่อท้าย) แล้วพิมพ์ `/reload-skills` ในหน้าจอ Hermes · อัปเดตด้วยคำสั่งเดิม:
+ลงทุก plugin (หรือระบุชื่อ plugin ต่อท้าย) แล้วพิมพ์ `/reload-skills` ในหน้าจอ Hermes · อัปเดตด้วยคำสั่งเดิม หรือ `node scripts/install/update-all-plugins.mjs --targets=hermes` ซึ่งลงใหม่เฉพาะเมื่อมีรุ่นใหม่:
 
 ```bash
 node scripts/install/install-hermes.mjs

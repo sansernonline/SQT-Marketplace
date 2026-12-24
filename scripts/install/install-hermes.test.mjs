@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, s
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { hermesHome, install } from "./install-hermes.mjs";
+import { hermesHome, install, installedPlugins } from "./install-hermes.mjs";
 
 function sample(t) {
   const root = mkdtempSync(join(tmpdir(), "install-hermes-"));
@@ -80,6 +80,12 @@ test("หาบ้านของ Hermes ตามระบบ", () => {
   assert.equal(hermesHome({ LOCALAPPDATA: join("x", "Local") }, "win32"), join("x", "Local", "hermes"));
   assert.equal(hermesHome({}, "linux"), join(homedir(), ".hermes"));
   assert.equal(hermesHome({ HERMES_HOME: "~/h" }, "linux"), join(homedir(), "h"));
+});
+test("จดว่าลง plugin ไหนไว้ และแยกได้ว่ายังไม่ได้ลง", (t) => {
+  const { bundles, home } = sample(t);
+  assert.equal(installedPlugins(home), null);
+  install(bundles, home, ["superuser"]);
+  assert.deepEqual(Object.keys(installedPlugins(home)), ["superuser"]);
 });
 test("ไม่ทับโฟลเดอร์ที่คนอื่นสร้าง", (t) => {
   const { bundles, home, target } = sample(t);
