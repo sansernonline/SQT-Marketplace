@@ -907,7 +907,9 @@ function unnumberedCommands(lines) {
 // ขออนุมัติลบของชั่วคราวที่ agent สร้างเอง = งานที่ agent ต้องทำเอง (เจ้าของ 2026-12-24) · backup keep เป็นของผู้ใช้ ยังต้องถาม
 // นับเฉพาะรูปประโยคที่ขอ หรือบรรทัดใต้หัวข้อที่ส่งงานคืนเจ้าของ · การเล่าว่าลบแล้วหรือกฎเดิมเป็นอย่างไรไม่นับ
 const OWNER_SECTION = /ต้องให้คุณทำ|รออนุมัติ|คำสั่งแนะนำ|what you need to do|awaiting approval|recommended commands?/i;
-const ASKS_TO_DELETE = /อนุมัติ(ก่อน|แล้ว)?\s*(แล้ว)?\s*ผม(จึง|ถึง|ค่อย)?\s*(จะ)?ลบ|(ลบ|ล้าง)\S*\s*(เลย|ได้|ทิ้ง)?\s*ไหม|(ลบ|ล้าง)((?!แล้ว| · ).){0,120}?(ได้|เลย|ทิ้ง|ดี)\s*ไหม|รอ\s*(คุณ)?\s*อนุมัติ((?!แล้ว| · ).)*(ลบ|ล้าง)|\b(approve|ok|okay)\b.*\bbefore I (delete|remove|clear)\b|\b(shall|should|may|can) I (delete|remove|clear)\b/i;
+const ASKS_TO_DELETE = /อนุมัติ(ก่อน|แล้ว)?\s*(แล้ว)?\s*ผม(จึง|ถึง|ค่อย)?\s*(จะ)?ลบ|(ลบ|ล้าง)\S*\s*ไหม|(ลบ|ล้าง).{0,120}?(ได้|เลย|ทิ้ง|ดี|ให้)\s*(ไหม|หรือไม่|หรือเปล่า)|ให้ผม(ลบ|ล้าง).*(ไหม|หรือไม่)|(ขอ|รอ)\s*(ให้)?\s*(คุณ)?\s*(อนุมัติ|ยืนยัน)((?!PR|#\d).)*(ลบ|ล้าง)|\b(approve|ok|okay)\b.*\bbefore I (delete|remove|clear)\b|\b(shall|should|may|can) I (delete|remove|clear)\b/i;
+const DELETE_DONE = /(ลบ|ล้าง)((?!ที่).)*?(เรียบร้อย|แล้ว(?!\s*(ผม)?\s*(จะ|ค่อย|จึง|ทำต่อ))|ครบ\s*\d|ไปก่อน)/;   // "ที่ใช้เสร็จแล้ว" บอกว่าไฟล์ไหน ไม่ได้บอกว่าลบแล้ว
+const OTHER_SUBJECT = /\bPR\b|#\d/i;
 const NEEDS_OWNER = /อนุมัติ|ยืนยัน|ย้อนไม่ได้|รอคุณ|\b(approv\w*|confirm|irreversible|waits on you)\b/i;
 function tempDeleteAsks(lines) {
   let ownerSection = false, count = 0;
@@ -915,7 +917,12 @@ function tempDeleteAsks(lines) {
     if (SECTION_HEAD.test(line)) ownerSection = OWNER_SECTION.test(line);
     if (!/_to_delete\b/i.test(line) || /backup|keep/i.test(line) || !/ลบ|ล้าง|\b(delete|remove|clear)\b/i.test(line)) continue;
     if (/ไม่ต้อง|ไม่ถาม|โดยไม่|\b(no approval|without)\b/i.test(line)) continue;
-    if (ASKS_TO_DELETE.test(line) || (ownerSection && NEEDS_OWNER.test(line))) count++;
+    // 1 บรรทัดเล่าได้หลายเรื่อง จึงดูเฉพาะท่อนที่พูดถึง _to_delete หรือท่อนที่ต่อจากมัน และยังไม่ได้ลบ
+    const asks = line.split(/ · |\s+ส่วน\s*/).some((part, i, parts) => {
+      const follows = i > 0 && /_to_delete\b/i.test(parts[i - 1]) && !DELETE_DONE.test(parts[i - 1]) && !OTHER_SUBJECT.test(part);
+      return (/_to_delete\b/i.test(part) || follows) && !DELETE_DONE.test(part) && ASKS_TO_DELETE.test(part);
+    });
+    if (asks || (ownerSection && NEEDS_OWNER.test(line) && !DELETE_DONE.test(line))) count++;
   }
   return count;
 }
@@ -2990,12 +2997,12 @@ function selfTest() {
       && /1 command\(s\).*no number/.test(nextOptionsGate("**คำสั่งแนะนำ**\n`ก` → ผล (นอกงาน)\nพิมพ์เลข") ?? "")
       && nextOptionsGate("**คำสั่งแนะนำ**\n5. `ก` → ผล (นอกงาน)\nพิมพ์เลขที่อยากให้ทำ เช่น 5") === null
       && /1 item\(s\) ask the owner to approve/.test(nextOptionsGate("**ต้องให้คุณทำ**\n- ชุดทดสอบ Hermes ใน `_to_delete/` (ราว 913 MB): อนุมัติก่อนผมจึงจะลบ") ?? "")
-      && ["ลบ `_to_delete/x/` ได้ไหม", "ชุดทดสอบใน `_to_delete/x/` ขนาด 900 MB รอคุณอนุมัติให้ลบ"].every((ask) => /1 item\(s\) ask the owner/.test(nextOptionsGate(ask) ?? ""))
+      && ["ลบ `_to_delete/x/` ได้ไหม", "ลบ `_to_delete/x` ให้ไหมครับ", "ลบ `_to_delete/x` ได้หรือไม่", "ขออนุมัติลบ `_to_delete/x`", "รอคุณยืนยันก่อนลบ `_to_delete/x`", "`_to_delete/x` (913 MB) · รอคุณอนุมัติลบ", "`_to_delete/x` (913 MB) · ลบได้ไหม", "**ต้องให้คุณทำ**\n- ลบ `_to_delete/x` ที่ใช้เสร็จแล้ว: รอคุณยืนยัน", "ให้ผมลบ `_to_delete/x` หรือไม่", "รอคุณอนุมัติให้ลบ `_to_delete/x` แล้วผมจะลบให้", "รออนุมัติลบ `_to_delete/x` แล้วจะทำข้อต่อไป", "**ต้องให้คุณทำ**\n- อนุมัติลบ `_to_delete/x` แล้วผมทำต่อ", "ลบ `_to_delete/x` ให้ครบทุกโฟลเดอร์ได้ไหม", "ลบ `_to_delete/x` ที่ใช้เสร็จแล้วได้ไหม", "ชุดทดสอบใน `_to_delete/x/` ขนาด 900 MB รอคุณอนุมัติให้ลบ"].every((ask) => /1 item\(s\) ask the owner/.test(nextOptionsGate(ask) ?? ""))
       && nextOptionsGate("1. ลบชุดทดสอบใน `_to_delete/2026-12-01-x/` แล้ว คืนพื้นที่ 913 MB") === null
       && nextOptionsGate("1. ลบไฟล์ใน `_to_delete/2026-12-01-x/backup/` ต้องให้คุณอนุมัติก่อน") === null
       && /1 item\(s\) ask the owner/.test(nextOptionsGate("ชุดทดสอบ Hermes ใน _to_delete/ (ราว 913 MB): อนุมัติก่อนผมจึงจะลบ") ?? "")
       && /1 item\(s\) ask the owner/.test(nextOptionsGate("**รออนุมัติ**\n| ลบ `_to_delete/x/` | รอคุณยืนยัน |") ?? "")
-      && ["agent ลบ `_to_delete/` เองโดยไม่ถามขออนุมัติ", "เดิมการลบใน `_to_delete/` ต้องรออนุมัติ แก้แล้ว", "Files in `_to_delete/`: no approval needed to delete them", "ไฟล์ของคุณใน backup ของ `_to_delete/x/` ลบได้ไหม", "ลบ `_to_delete/x/` แล้ว และตรวจว่าลิงก์ยังเปิดได้ไหม ผ่านทั้ง 12 ลิงก์", "PR 214 รออนุมัติ · ลบ `_to_delete/x/` แล้ว", "ล้าง `_to_delete/x/` แล้ว รวมรูปผ้าไหม 3 รูป"].every((l) => nextOptionsGate(l) === null)
+      && ["agent ลบ `_to_delete/` เองโดยไม่ถามขออนุมัติ", "เดิมการลบใน `_to_delete/` ต้องรออนุมัติ แก้แล้ว", "Files in `_to_delete/`: no approval needed to delete them", "ไฟล์ของคุณใน backup ของ `_to_delete/x/` ลบได้ไหม", "ลบ `_to_delete/x/` แล้ว และตรวจว่าลิงก์ยังเปิดได้ไหม ผ่านทั้ง 12 ลิงก์", "PR 214 รออนุมัติ · ลบ `_to_delete/x/` แล้ว", "ล้าง `_to_delete/x/` แล้ว รวมรูปผ้าไหม 3 รูป", "PR 352 คุณอนุมัติแล้ว ผมลบ `_to_delete/x` เรียบร้อย", "รออนุมัติ PR #352 ส่วน `_to_delete/x` ลบเรียบร้อย", "ลบ `_to_delete/x` เรียบร้อย ยังไม่ได้ทดสอบว่า Mac ใช้ได้ไหม", "รอคุณยืนยัน PR 3 ผมลบ `_to_delete/x` ไปก่อนหน้านี้", "ลบ `_to_delete/x` ครบ 3 โฟลเดอร์ ตรวจว่าใช้ได้ไหม", "ลบ `_to_delete/x` แล้ว · PR 9 รอคุณอนุมัติลบ branch"].every((l) => nextOptionsGate(l) === null)
       && ["**`ก`** (นอกงาน)", "รัน `npm test` (นอกงาน)", "2. `ก` (นอกงาน)\n\n`ข` (เสียเงิน)"].every((l) => /1 command\(s\).*no number/.test(nextOptionsGate("**คำสั่งแนะนำ**\n" + l) ?? ""))
       && ["ไม่มีอะไรต้องสั่งต่อ\n\n`ก` คือชื่อไฟล์ (นอกงาน)", "**5.** `ก` (นอกงาน)", "5. `ก` (นอกงาน)\nพิมพ์เลข\n\n**ที่มา**\n- `ข` (นอกงาน)"].every((l) => nextOptionsGate("**คำสั่งแนะนำ**\n" + l) === null)
       && nextOptionsGate("เสร็จ\n\nทำต่อได้:\n1. รัน eval ทั้ง 6 plugin ใหม่ (เสียเงิน: ราว $40 เกินงบ $15)\n2. ย้าย skill ไป plugin ใหม่ (นอกงาน)\nพิมพ์เลข") === null

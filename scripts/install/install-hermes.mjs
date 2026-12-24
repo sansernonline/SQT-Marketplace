@@ -2,18 +2,20 @@
 // ติดตั้ง skill ของทุก plugin ลง Hermes Agent: node scripts/install/install-hermes.mjs [plugin ...]
 // ทุก plugin มี skill กลางชุดเดียวกันติดมาด้วย และ Hermes ปิด skill ที่ชื่อซ้ำกันใน external_dirs ทุกตัว
 // จึงรวมเป็นโฟลเดอร์เดียว ชื่อละ 1 ตัว ใน <บ้านของ Hermes>/skills/sqt-marketplace · รันซ้ำเพื่ออัปเดต
-import { cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+// ของที่คุณเพิ่มหรือแก้ในโฟลเดอร์นั้นถูกย้ายไป <บ้านของ Hermes>/sqt-marketplace-backup/ ก่อนลงของใหม่
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MARKER = ".made-by-sqt-marketplace";
 const BUNDLES = fileURLToPath(new URL("../../dist/hermes/", import.meta.url));
 
-function hermesHome() {
-  if (process.env.HERMES_HOME) return process.env.HERMES_HOME;
-  const onWindows = join(process.env.LOCALAPPDATA || "", "hermes");
-  return process.env.LOCALAPPDATA && existsSync(onWindows) ? onWindows : join(homedir(), ".hermes");
+// Hermes อ่าน %LOCALAPPDATA%\hermes บน Windows และ ~/.hermes บนระบบอื่น
+export function hermesHome(env = process.env, platform = process.platform) {
+  if (env.HERMES_HOME) return resolve(env.HERMES_HOME.replace(/^~(?=$|[\\/])/, homedir()));
+  return platform === "win32" ? join(env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "hermes") : join(homedir(), ".hermes");
 }
 
 // superuser มาก่อน เพราะ skill ชื่อ superuser ของแต่ละ plugin ไม่เหมือนกัน และตัวกลางใช้ได้กับทุกงาน
@@ -27,23 +29,69 @@ export function pickSkills(bundles, plugins) {
   return picked;
 }
 
-export function install(bundles, home, plugins) {
-  if (!existsSync(home)) throw new Error(`ไม่พบ Hermes ที่ ${home} · ตั้ง HERMES_HOME ถ้าอยู่ที่อื่น`);
-  const target = join(home, "skills", "sqt-marketplace"), fresh = `${target}.new`;
-  if (existsSync(target) && !existsSync(join(target, MARKER))) throw new Error(`${target} ไม่ได้มาจากสคริปต์นี้ จึงไม่ทับ`);
-  const skills = pickSkills(bundles, plugins);
-  rmSync(fresh, { recursive: true, force: true });
-  mkdirSync(fresh, { recursive: true });
-  for (const [name, from] of skills) cpSync(from, join(fresh, name), { recursive: true });
-  writeFileSync(join(fresh, MARKER), "");
-  rmSync(target, { recursive: true, force: true });
-  renameSync(fresh, target);
-  return { target, count: skills.size };
+function hashOf(path) {
+  const hash = createHash("sha256");
+  const add = (at, name) => {
+    hash.update(`${name}\0`);
+    const kind = lstatSync(at);
+    if (kind.isSymbolicLink()) hash.update(readlinkSync(at)); // ลิงก์อาจเสีย จึงไม่ตามไป
+    else if (kind.isDirectory()) for (const child of readdirSync(at).sort()) add(join(at, child), `${name}/${child}`);
+    else hash.update(readFileSync(at));
+  };
+  add(path, "");
+  return hash.digest("hex");
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// ชื่อที่ไม่อยู่ในรายการตอนติดตั้ง หรือเนื้อหาไม่ตรงกับตอนติดตั้ง = ของที่คนหรือ Hermes เพิ่มหรือแก้
+function changedSince(target) {
+  let installed = {};
+  try { installed = JSON.parse(readFileSync(join(target, MARKER), "utf8")); } catch { /* อ่านรายการไม่ได้ ถือว่าทุกตัวถูกแก้ จะได้ไม่หาย */ }
+  return readdirSync(target).filter((name) => name !== MARKER && installed[name] !== hashOf(join(target, name)));
+}
+
+export function install(bundles, home, plugins, move = renameSync) {
+  if (!existsSync(home)) throw new Error(`ไม่พบ Hermes ที่ ${home} · ตั้ง HERMES_HOME ถ้าอยู่ที่อื่น`);
+  const target = join(home, "skills", "sqt-marketplace");
+  // พักไว้นอก skills/ เพื่อไม่ให้ Hermes เห็นชื่อซ้ำ
+  const fresh = join(home, "sqt-marketplace.new");
+  const backup = join(home, "sqt-marketplace-backup", new Date().toISOString().replace(/[:.]/g, "-"));
+  if (existsSync(target) && !existsSync(join(target, MARKER))) throw new Error(`${target} ไม่ได้มาจากสคริปต์นี้ จึงไม่ทับ`);
+
+  const skills = pickSkills(bundles, plugins), hashes = {};
+  rmSync(fresh, { recursive: true, force: true });
+  mkdirSync(fresh, { recursive: true });
+  for (const [name, from] of skills) { cpSync(from, join(fresh, name), { recursive: true }); hashes[name] = hashOf(from); }
+  writeFileSync(join(fresh, MARKER), JSON.stringify(hashes));
+
+  // ของเดิมทั้งชุดย้ายไปที่สำรองก่อน แล้วค่อยตัดตัวที่ไม่ได้ถูกแก้ออก หยุดกลางทางตรงไหนก็ไม่มีไฟล์หาย
+  const had = existsSync(target), kept = had ? changedSince(target) : [];
+  if (had) {
+    mkdirSync(join(home, "sqt-marketplace-backup"), { recursive: true });
+    try { move(target, backup); }
+    catch (error) {
+      const busy = ["EBUSY", "EPERM", "EACCES"].includes(error.code) ? " · อาจมีโปรแกรมเปิดไฟล์อยู่ ปิด Hermes แล้วรันใหม่" : "";
+      throw new Error(`ย้าย ${target} ไม่ได้ ของเดิมยังครบ (${error.message})${busy}`);
+    }
+  }
+  mkdirSync(join(home, "skills"), { recursive: true });
+  try { move(fresh, target); }
+  catch (error) {
+    try { if (had) move(backup, target); }
+    catch { throw new Error(`ลงของใหม่ไม่ได้ (${error.message}) และย้ายของเดิมกลับไม่ได้ · ของเดิมอยู่ครบที่ ${backup}`); }
+    throw new Error(`ลงของใหม่ไม่ได้ ของเดิมยังครบ (${error.message})`);
+  }
+  if (had) {
+    const unchanged = kept.length ? readdirSync(backup).filter((name) => !kept.includes(name)).map((name) => join(backup, name)) : [backup];
+    try { for (const path of unchanged) rmSync(path, { recursive: true, force: true }); }
+    catch (error) { console.warn(`ลงของใหม่แล้ว แต่ลบของเก่าใน ${backup} ไม่หมด (${error.code})${kept.length ? ` · ในนั้นมีของที่คุณเพิ่มหรือแก้ ต้องเก็บไว้: ${kept.join(" · ")}` : " · ลบโฟลเดอร์นี้เองได้"}`); }
+  }
+  return { target, count: skills.size, kept, backup: kept.length ? backup : "" };
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   try {
-    const { target, count } = install(BUNDLES, hermesHome(), process.argv.length > 2 ? process.argv.slice(2) : readdirSync(BUNDLES));
+    const { target, count, kept, backup } = install(BUNDLES, hermesHome(), process.argv.length > 2 ? process.argv.slice(2) : readdirSync(BUNDLES));
+    if (kept.length) console.log(`สำรองของที่ถูกเพิ่มหรือแก้ ${kept.length} ตัวไว้ที่ ${backup}: ${kept.slice(0, 10).join(" · ")}`);
     console.log(`ติดตั้ง ${count} skill ที่ ${target} · พิมพ์ /reload-skills ใน Hermes`);
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

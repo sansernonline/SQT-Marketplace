@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { install } from "./install-hermes.mjs";
+import { hermesHome, install } from "./install-hermes.mjs";
 
 function sample(t) {
   const root = mkdtempSync(join(tmpdir(), "install-hermes-"));
@@ -26,6 +26,53 @@ test("รันซ้ำแล้ว skill ที่เลิกใช้หา�
   install(bundles, home, ["superuser"]);
   assert.equal(existsSync(join(target, "sales-copy")), false);
   assert.equal(existsSync(join(home, "skills", "apple")), true);
+});
+test("ของที่เพิ่มหรือแก้เองถูกสำรองก่อนลงใหม่", (t) => {
+  const { bundles, home, target } = sample(t);
+  install(bundles, home, ["superuser"]);
+  mkdirSync(join(target, "mine")); writeFileSync(join(target, "mine", "SKILL.md"), "mine");
+  writeFileSync(join(target, "handoff", "SKILL.md"), "edited");
+  const { kept, backup } = install(bundles, home, ["superuser"]);
+  assert.deepEqual(kept.sort(), ["handoff", "mine"]);
+  assert.equal(readFileSync(join(backup, "handoff", "SKILL.md"), "utf8"), "edited");
+  assert.equal(readFileSync(join(target, "handoff", "SKILL.md"), "utf8"), "handoff");
+  assert.deepEqual(install(bundles, home, ["superuser"]).kept, []);
+});
+for (const failAt of [1, 2]) test(`ย้ายโฟลเดอร์ไม่ได้ครั้งที่ ${failAt} ของเดิมยังครบ และรันซ้ำได้`, (t) => {
+  const { bundles, home, target } = sample(t);
+  install(bundles, home, ["superuser"]);
+  let calls = 0;
+  const busy = (from, to) => { if (++calls === failAt) throw Object.assign(new Error("busy"), { code: "EBUSY" }); renameSync(from, to); };
+  assert.throws(() => install(bundles, home, ["superuser"], busy), /busy|EBUSY/);
+  assert.equal(readFileSync(join(target, "handoff", "SKILL.md"), "utf8"), "handoff");
+  assert.equal(install(bundles, home, ["superuser"]).count, 2);
+});
+test("รอบก่อนหยุดหลังย้ายของเก่าออก ของเก่ายังอยู่และรอบใหม่ได้ของครบ", (t) => {
+  const { bundles, home, target } = sample(t);
+  install(bundles, home, ["superuser"]);
+  const old = join(home, "sqt-marketplace-backup", "earlier");
+  mkdirSync(join(home, "sqt-marketplace-backup"), { recursive: true });
+  renameSync(target, old);
+  assert.equal(install(bundles, home, ["superuser"]).count, 2);
+  assert.equal(existsSync(join(old, "handoff", "SKILL.md")), true);
+});
+test("ย้ายกลับไม่ได้ด้วย ต้องบอกว่าของเดิมอยู่ที่ไหน", (t) => {
+  const { bundles, home } = sample(t);
+  install(bundles, home, ["superuser"]);
+  let calls = 0;
+  const stuck = (from, to) => { if (++calls > 1) throw new Error("busy"); renameSync(from, to); };
+  assert.throws(() => install(bundles, home, ["superuser"], stuck), /ของเดิมอยู่ครบที่ .*sqt-marketplace-backup/);
+});
+test("ลิงก์เสียในโฟลเดอร์เดิมไม่ทำให้รันซ้ำหยุด", (t) => {
+  const { bundles, home, target } = sample(t);
+  install(bundles, home, ["superuser"]);
+  symlinkSync(join(home, "gone"), join(target, "broken"), "junction");
+  assert.deepEqual(install(bundles, home, ["superuser"]).kept, ["broken"]);
+});
+test("หาบ้านของ Hermes ตามระบบ", () => {
+  assert.equal(hermesHome({ LOCALAPPDATA: join("x", "Local") }, "win32"), join("x", "Local", "hermes"));
+  assert.equal(hermesHome({}, "linux"), join(homedir(), ".hermes"));
+  assert.equal(hermesHome({ HERMES_HOME: "~/h" }, "linux"), join(homedir(), "h"));
 });
 test("ไม่ทับโฟลเดอร์ที่คนอื่นสร้าง", (t) => {
   const { bundles, home, target } = sample(t);

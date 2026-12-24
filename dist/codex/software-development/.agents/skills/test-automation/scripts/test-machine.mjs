@@ -14,7 +14,7 @@
 // and a distro only while Windows says its disk is in this script's own folder. Other VMs and distros are never changed.
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { copyFileSync, createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statfsSync, writeFileSync } from "node:fs";
+import { copyFileSync, createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statfsSync, writeFileSync } from "node:fs";
 import { createServer as createSocket } from "node:net";
 import { freemem, homedir } from "node:os";
 import { join, resolve } from "node:path";
@@ -75,7 +75,7 @@ function ownsDistro(name) {
 }
 function usable(name) {
   const m = machine(name);
-  if (m.kind === "wsl" && !ownsDistro(name)) throw new Error(`the distro "${name}" is missing or was not made by this script · clear the old state with: down ${name}`);
+  if (m.kind === "wsl" && !ownsDistro(name)) throw new Error(`the distro "${name}" is missing or was not made by this script · to get a snapshot back: restore ${name} <label> · to clear everything, snapshots too: down ${name}`);
   return m;
 }
 const vmListed = (id) => must(VBOX, ["list", "vms"]).includes(`{${id}}`);
@@ -336,7 +336,9 @@ async function snapshot(name, label) {
   } finally { rmSync(partial, { force: true }); await startWsl(name); }
 }
 function unregisterWsl(name) {
-  if (ownsDistro(name)) must("wsl.exe", ["--unregister", name]);
+  if (ownsDistro(name)) { must("wsl.exe", ["--unregister", name]); return; }
+  // The disk is here and the name is in use, but Windows does not confirm they belong together: stop before anything is deleted
+  if (existsSync(join(folder(name), "disk", "ext4.vhdx")) && hasName(distros(), name)) throw new Error(`could not confirm that the distro "${name}" is the one in ${folder(name)}, so nothing was removed · look at: wsl --list --verbose`);
 }
 async function restore(name, label) {
   const m = machine(name);
@@ -393,7 +395,7 @@ function selfTest() {
     "a broken WSL stops the script": throws(() => parseDistros(1, "access denied")),
     "the disk folder of a distro is found": distroFolder("HKEY_X\\{1}\r\n    DistributionName    REG_SZ    docker-desktop\r\n    BasePath    REG_SZ    C:\\d\r\n\r\nHKEY_X\\{2}\r\n    BasePath    REG_SZ    \\\\?\\C:\\x y\\disk\r\n    DistributionName    REG_SZ    x-qa\r\n", "x-qa") === "C:\\x y\\disk",
     "a distro that is not there has no folder": distroFolder("", "x-qa") === "",
-    "odd options are refused": [["--constructor", "5"], ["--cpus", "1.5"], ["--ram", "Infinity"], ["ram", "1024"]].every((args) => throws(() => readOptions(args))),
+    "odd options are refused": [["--constructor", "5"], ["--cpus", "1.5"], ["--ram", "Infinity"], ["ram", "1024"], ["--kind", "wsl", "--ram", "4096"]].every((args) => throws(() => readOptions(args))),
     "a remote path is quoted": quoted("/tmp/a'b") === "'/tmp/a'\\''b'",
     "the settings CD has its label and its file": seedCd({ "USER-DATA": "hello" }).toString("latin1", 32808, 32814) === "cidata" && seedCd({ "USER-DATA": "hello" }).toString("latin1", 21 * 2048, 21 * 2048 + 5) === "hello",
     "password login is off": userData("ssh-ed25519 K").includes("ssh_pwauth: false"),
@@ -410,6 +412,7 @@ function readOptions(args) {
     if (!args[i].startsWith("--") || !Object.hasOwn(options, key) || args[i + 1] === undefined) throw new Error(`unknown or empty option: ${args[i]}`);
     options[key] = key === "kind" ? args[i + 1] : Number(args[i + 1]);
   }
+  if (options.kind === "wsl" && args.some((arg) => ["--ram", "--disk", "--cpus"].includes(arg))) throw new Error("--ram, --disk and --cpus work only with --kind vm");
   if (!["vm", "wsl"].includes(options.kind) || ![options.ram, options.disk, options.cpus].every(Number.isInteger) || options.ram < 512 || options.disk < 4 || options.cpus < 1) throw new Error("--kind is vm or wsl · whole numbers: --ram at least 512 · --disk at least 4 · --cpus at least 1");
   return options;
 }
@@ -428,6 +431,6 @@ async function main([action, name, ...rest]) {
   return 1;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === fileURLToPath(new URL(`file:///${process.argv[1].replace(/\\/g, "/").replace(/^\//, "")}`))) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   main(process.argv.slice(2)).then((code) => { process.exitCode = code ?? 0; }, (error) => { console.error(error.message); process.exitCode = 1; });
 }

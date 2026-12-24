@@ -252,7 +252,7 @@ hook เขียน log เฉพาะโปรเจกต์ที่มี 
 
 `dist/claude-web/<plugin>.zip` คือ plugin ที่บีบอัดไว้ 1 ไฟล์ต่อ 1 plugin · **อัปโหลดเข้า claude.ai** แล้วใช้ skill ได้ใน Cowork และแชทบนเว็บหรือเดสก์ท็อปด้วย ไม่ใช่แค่ใน Claude Code
 
-**`software-development.zip`:** 51 skills · 37 agents · 1 commands · `plugin.json` v4.23.0 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
+**`software-development.zip`:** 51 skills · 37 agents · 1 commands · `plugin.json` v4.23.1 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
 
 ---
 
@@ -474,7 +474,10 @@ node scripts/install/install-hermes.mjs
 
 สคริปต์รวม skill เป็นโฟลเดอร์เดียวที่ `<บ้านของ Hermes>/skills/sqt-marketplace` ชื่อละ 1 ตัว เพราะ Hermes v0.23.1 ปิด skill ที่ชื่อซ้ำกันใน `external_dirs` ทุกตัว และทุก plugin มี skill กลางชุดเดียวกันติดมาด้วย (ลองจริง 2026-12-24: ใส่ 6 path แล้ว `superuser` กับ `human-writing` หายไป · ลงด้วยสคริปต์ได้ครบ 196 ตัว)
 
-ถ้าใช้ **plugin เดียว** ใส่ path ไว้ใน `~/.hermes/config.yaml` แทนได้:
+- รันซ้ำแล้วโฟลเดอร์นี้ถูกแทนทั้งชุด · skill ที่คุณหรือ Hermes เพิ่มหรือแก้ในนั้นถูกสำรองไว้ที่ `<บ้านของ Hermes>/sqt-marketplace-backup/` ก่อน
+- บ้านของ Hermes คือ `%LOCALAPPDATA%\hermes` บน Windows และ `~/.hermes` บน macOS/Linux · อยู่ที่อื่นให้ตั้ง `HERMES_HOME`
+
+ถ้าใช้ **plugin เดียว** ใส่ path ไว้ใน `config.yaml` ในบ้านของ Hermes แทนได้:
 
 ```yaml
 skills:

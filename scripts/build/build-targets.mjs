@@ -597,7 +597,7 @@ function distReadme(rows) {
 | Gemini CLI | \`gemini-cli/<plugin>/\` | \`gemini extensions install <โฟลเดอร์>\` |
 | Google Antigravity (IDE · CLI) | \`antigravity/<plugin>/\` | \`agy plugin install <โฟลเดอร์>\` |
 | Kimi Code CLI | \`kimi/<plugin>/\` | \`/plugins install <โฟลเดอร์>\` ในหน้าจอ Kimi |
-| Hermes Agent | \`hermes/<plugin>/\` | \`node scripts/install/install-hermes.mjs\` (ลงได้หลาย plugin) หรือถ้าใช้ plugin เดียว ใส่ \`<โฟลเดอร์>/skills\` ใน \`skills.external_dirs\` ของ \`~/.hermes/config.yaml\` แล้ว \`/reload-skills\` · คัด \`HERMES.md\` ไปรากโปรเจกต์ถ้าต้องการบริบท |
+| Hermes Agent | \`hermes/<plugin>/\` | \`node scripts/install/install-hermes.mjs\` (ลงได้หลาย plugin) หรือถ้าใช้ plugin เดียว ใส่ \`<โฟลเดอร์>/skills\` ใน \`skills.external_dirs\` ของ \`config.yaml\` ในบ้านของ Hermes (Windows \`%LOCALAPPDATA%\\hermes\` · macOS/Linux \`~/.hermes\`) แล้ว \`/reload-skills\` · คัด \`HERMES.md\` ไปรากโปรเจกต์ถ้าต้องการบริบท |
 | ChatGPT Custom GPT · Gemini บนเว็บ (skill หรืออัปทั้งโฟลเดอร์) | \`chat-web/<plugin>/<บทบาท>/\` | ดู \`chat-web/README.md\` |
 
 | plugin | รุ่น | skill | บทบาท | คำสั่ง | ขนาด zip |
