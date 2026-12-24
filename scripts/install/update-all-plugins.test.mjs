@@ -279,6 +279,115 @@ test("Kimi desktop ลงเฉพาะตัวที่รุ่นเก่�
     assert.deepEqual(requested, [superuserDir]);
   }));
 
+function seedCodex(codexHome, versions, { sourceType = "git", disabled = [] } = {}) {
+  const sections = Object.entries(versions).map(([name, version]) => {
+    putFile(codexHome, `plugins/cache/sqt-marketplace/${name}/${version}/plugin.json`, "{}");
+    return `[plugins."${name}@sqt-marketplace"]\nenabled = ${!disabled.includes(name)}\n`;
+  });
+  putFile(codexHome, "config.toml", [`[marketplaces.sqt-marketplace]\nsource_type = "${sourceType}"\n`, ...sections, "[other]\nenabled = false\n"].join("\n"));
+}
+
+test("Codex ลงเฉพาะตัวที่รุ่นเก่า ลองดาวน์โหลดซ้ำเมื่อหมดเวลา และไม่เปิดตัวที่ผู้ใช้ปิด", () =>
+  withSandbox((root) => {
+    const repo = seedMiniRepo(root, "4.27.0");
+    const codexHomeDir = join(root, "codex");
+    let calls = [], upgradeResults = [], published = "4.27.0";
+    const ok = { status: 0, stdout: "", stderr: "" };
+    const runner = {
+      which: (cmd) => (cmd === "codex" ? "/bin/codex" : null),
+      exec: (cmd, args) => {
+        calls.push(args.slice(1, 3).join(" "));
+        if (args[1] === "marketplace") return upgradeResults.shift() ?? ok;
+        const name = args[2].split("@")[0];
+        rmSync(join(codexHomeDir, "plugins/cache/sqt-marketplace", name), { recursive: true, force: true });
+        putFile(codexHomeDir, `plugins/cache/sqt-marketplace/${name}/${published}/plugin.json`, "{}");
+        return ok;
+      },
+    };
+    const update = (extra = {}) => {
+      calls = [];
+      return updateAllPlugins({ repoRoot: repo, homeDir: join(root, "home"), env: {}, codexHomeDir, targets: "codex", checkDist: false, log: () => {}, runner, ...extra }).results[0];
+    };
+
+    assert.equal(update({ runner: { which: () => null } }).status, "skipped");
+    assert.match(update().notes[0], /ยังไม่ได้ติดตั้ง/);
+
+    seedCodex(codexHomeDir, { superuser: "4.9.0", "e-commerce": "4.27.0" });
+    assert.equal(update({ dryRun: true }).status, "dry-run");
+    assert.deepEqual(calls, []);
+
+    upgradeResults = [{ status: 1, stdout: "", stderr: "WARNING: x\nFailed to upgrade\ngit clone timed out after 30s" }];
+    assert.equal(update().status, "updated");
+    assert.deepEqual(calls, ["marketplace upgrade", "marketplace upgrade", "add superuser@sqt-marketplace"]);
+    assert.equal(update().status, "up-to-date");
+    assert.deepEqual(calls, []);
+
+    seedCodex(codexHomeDir, { superuser: "4.9.0" }, { disabled: ["superuser"] });
+    rmSync(join(codexHomeDir, "plugins/cache/sqt-marketplace/superuser/4.27.0"), { recursive: true });
+    assert.match(update().notes[0], /ปิดไว้ใน Codex: superuser/);
+    assert.deepEqual(calls, []);
+
+    seedCodex(codexHomeDir, { superuser: "4.9.0" });
+    upgradeResults = [{ status: 1, stdout: "", stderr: "repository not found" }];
+    const offline = update();
+    assert.equal(offline.status, "failed");
+    assert.match(offline.notes.join(" "), /repository not found/);
+    assert.deepEqual(calls, ["marketplace upgrade"]);
+
+    published = "4.20.0";
+    assert.equal(update().status, "remote-behind");
+
+    published = "4.29.0"; // โฟลเดอร์นี้ยังไม่ได้ git pull
+    assert.deepEqual([update().status, update().status], ["updated", "up-to-date"]);
+    assert.match(update().notes.join(" "), /git pull/);
+    assert.deepEqual(calls, []);
+
+    published = "4.27.0";
+    seedCodex(codexHomeDir, { superuser: "4.9.0" }, { sourceType: "local" });
+    rmSync(join(codexHomeDir, "plugins/cache/sqt-marketplace/superuser/4.29.0"), { recursive: true });
+    assert.equal(update().status, "updated");
+    assert.deepEqual(calls, ["add superuser@sqt-marketplace"]);
+  }));
+
+test("Hermes ลงทั้งชุดเมื่อมีตัวรุ่นเก่า และเลือกบางตัวแล้วตัวอื่นไม่หาย", () =>
+  withSandbox((root) => {
+    const repo = seedMiniRepo(root, "4.27.0");
+    for (const name of ["superuser", "e-commerce"]) putFile(repo, `dist/hermes/${name}/skills/${name}-skill/SKILL.md`, name);
+    const hermesHomeDir = join(root, "hermes");
+    const target = join(hermesHomeDir, "skills", "sqt-marketplace");
+    const update = (extra = {}) =>
+      updateAllPlugins({ repoRoot: repo, homeDir: join(root, "home"), env: {}, hermesHomeDir, targets: "hermes", checkDist: false, log: () => {}, ...extra }).results[0];
+
+    assert.match(update().notes[0], /ไม่พบ Hermes/);
+    mkdirSync(hermesHomeDir);
+    assert.equal(update().status, "skipped");
+    assert.equal(update({ plugins: "e-commerce" }).status, "updated");
+    assert.equal(existsSync(join(target, "superuser-skill")), false);
+    assert.equal(update().status, "up-to-date");
+
+    assert.equal(update({ plugins: "superuser" }).status, "updated");
+    assert.equal(existsSync(join(target, "e-commerce-skill")), true);
+
+    for (const name of ["superuser", "e-commerce"]) putFile(repo, `plugins/${name}/.claude-plugin/plugin.json`, JSON.stringify({ name, version: "4.28.0" }));
+    assert.equal(update({ dryRun: true }).status, "dry-run", "โหมดจำลองต้องเห็นรุ่นใหม่แม้ยังไม่ได้สร้าง dist");
+    for (const name of ["superuser", "e-commerce"]) putFile(repo, `dist/antigravity/${name}/plugin.json`, JSON.stringify({ version: "4.28.0" }));
+    putFile(target, "mine/SKILL.md", "mine");
+    const updated = update();
+    assert.deepEqual(updated.changes.map((change) => `${change.before} ${change.after} ${change.action}`), ["4.27.0 4.28.0 updated", "4.27.0 4.28.0 updated"]);
+    assert.match(updated.notes.join(" "), /สำรอง skill .* 1 ตัว/);
+
+    // รายการของสคริปต์รุ่นแรกมีแต่ชื่อ skill ถือว่าลงทุกตัว
+    putFile(target, ".made-by-sqt-marketplace", "{}");
+    assert.equal(update().changes[0].before, "ไม่ทราบรุ่น");
+
+    rmSync(join(repo, "dist/hermes/superuser"), { recursive: true });
+    assert.equal(update({ force: true }).status, "failed");
+    rmSync(join(repo, "dist/antigravity/superuser"), { recursive: true });
+    const failed = update({ force: true });
+    assert.deepEqual(failed.changes.map((change) => change.action), ["failed", "failed"]);
+    assert.equal(existsSync(join(target, "superuser-skill")), true);
+  }));
+
 test("syncDirectoryExact เทียบแฮชโดยไม่ถือ CRLF เป็นไฟล์แก้ และลบไฟล์เก่าที่เกินออก", () =>
   withSandbox((root) => {
     const src = join(root, "src");

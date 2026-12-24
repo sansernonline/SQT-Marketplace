@@ -10,12 +10,28 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MARKER = ".made-by-sqt-marketplace";
+const PLUGIN_LIST = ".plugins"; // คีย์ใน MARKER ที่จดว่าลง plugin ไหน รุ่นอะไร
 const BUNDLES = fileURLToPath(new URL("../../dist/hermes/", import.meta.url));
 
 // Hermes อ่าน %LOCALAPPDATA%\hermes บน Windows และ ~/.hermes บนระบบอื่น
-export function hermesHome(env = process.env, platform = process.platform) {
-  if (env.HERMES_HOME) return resolve(env.HERMES_HOME.replace(/^~(?=$|[\\/])/, homedir()));
-  return platform === "win32" ? join(env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "hermes") : join(homedir(), ".hermes");
+export function hermesHome(env = process.env, platform = process.platform, homeDir = homedir()) {
+  if (env.HERMES_HOME) return resolve(env.HERMES_HOME.replace(/^~(?=$|[\\/])/, homeDir));
+  return platform === "win32" ? join(env.LOCALAPPDATA || join(homeDir, "AppData", "Local"), "hermes") : join(homeDir, ".hermes");
+}
+
+// dist/hermes ไม่มีเลขรุ่นในตัว จึงอ่านจากชุด antigravity ที่สร้างพร้อมกัน
+export function bundleVersions(bundles, plugins) {
+  const versionOf = (plugin) => {
+    try { return JSON.parse(readFileSync(join(bundles, "..", "antigravity", plugin, "plugin.json"), "utf8")).version; } catch { return null; }
+  };
+  return Object.fromEntries(plugins.map((plugin) => [plugin, versionOf(plugin)]));
+}
+
+// คืน { ชื่อ plugin: รุ่น } ที่ลงไว้ · null = ยังไม่ได้ลงด้วยสคริปต์นี้ · {} = ลงด้วยสคริปต์รุ่นแรกซึ่งไม่ได้จดรายชื่อ
+export function installedPlugins(home) {
+  const marker = join(home, "skills", "sqt-marketplace", MARKER);
+  if (!existsSync(marker)) return null;
+  try { return JSON.parse(readFileSync(marker, "utf8"))[PLUGIN_LIST] ?? {}; } catch { return {}; }
 }
 
 // superuser มาก่อน เพราะ skill ชื่อ superuser ของแต่ละ plugin ไม่เหมือนกัน และตัวกลางใช้ได้กับทุกงาน
@@ -67,7 +83,7 @@ export function install(bundles, home, plugins, move = renameSync) {
   rmSync(fresh, { recursive: true, force: true });
   mkdirSync(fresh, { recursive: true });
   for (const [name, from] of skills) { cpSync(from, join(fresh, name), { recursive: true }); hashes[name] = hashOf(from); }
-  writeFileSync(join(fresh, MARKER), JSON.stringify(hashes));
+  writeFileSync(join(fresh, MARKER), JSON.stringify({ ...hashes, [PLUGIN_LIST]: bundleVersions(bundles, plugins) }));
 
   // ของเดิมทั้งชุดย้ายไปที่สำรองก่อน แล้วค่อยตัดตัวที่ไม่ได้ถูกแก้ออก หยุดกลางทางตรงไหนก็ไม่มีไฟล์หาย
   const had = existsSync(target), kept = had ? changedSince(target) : [];

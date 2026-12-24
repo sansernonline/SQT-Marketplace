@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // อัปเดตปลั๊กอินทั้งหมดของ SQT-Marketplace ให้เครื่องมือปลายทางในคำสั่งเดียว
-// รองรับ: Claude CLI · Claude Desktop (แท็บ Code + Cowork/เว็บ) · Google Antigravity · Gemini (CLI + เว็บ) · Kimi (CLI + desktop) · ChatGPT
+// รองรับ: Claude CLI · Claude Desktop (แท็บ Code + Cowork/เว็บ) · Google Antigravity · Gemini (CLI + เว็บ) · Kimi (CLI + desktop) · Codex · Hermes · ChatGPT
 //
 // ตัวอย่าง:
 //   node scripts/install/update-all-plugins.mjs --dry-run
@@ -29,12 +29,16 @@ import { delimiter, dirname, extname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url";
 import { install as installStatusline } from "./install-statusline.mjs";
 import { findKimiDesktop } from "./kimi-desktop.mjs";
+import { bundleVersions, hermesHome, install as installHermes, installedPlugins as readHermesPlugins } from "./install-hermes.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_REPO_ROOT = resolve(HERE, "..", "..");
 const TEXT_FILE_PATTERN = /\.(md|mjs|js|json|py|toml|txt|yaml|yml|cmd|ps1|sh|svg|html|css)$/i;
 const MAX_CHAT_WEB_INSTRUCTIONS_CHARS = 8000;
 const MAX_CHAT_WEB_FILES_PER_ROLE = 10;
+const CODEX_MARKET_URL = "https://github.com/sansernonline/SQT-Marketplace.git";
+// Codex ให้เวลาดาวน์โหลดครั้งละ 30 วินาทีและตั้งเพิ่มไม่ได้ เน็ตช้าจึงต้องลองซ้ำ
+const CODEX_DOWNLOAD_TRIES = 5;
 
 export const CANONICAL_TARGETS = [
   "claude-cli",
@@ -43,6 +47,8 @@ export const CANONICAL_TARGETS = [
   "gemini-cli",
   "kimi",
   "kimi-desktop",
+  "codex",
+  "hermes",
   "chatgpt",
   "gemini-web",
 ];
@@ -71,6 +77,10 @@ const TARGET_EXPANSIONS = {
   kimicli: ["kimi"],
   "kimi-desktop": ["kimi-desktop"],
   kimidesktop: ["kimi-desktop"],
+  codex: ["codex"],
+  "codex-cli": ["codex"],
+  hermes: ["hermes"],
+  "hermes-agent": ["hermes"],
   chatgpt: ["chatgpt"],
   "chatgpt-web": ["chatgpt"],
   "custom-gpt": ["chatgpt"],
@@ -198,7 +208,7 @@ export function resolveTargetIds(rawTargets = "all") {
   }
   if (unknown.length) {
     throw new Error(
-      `ไม่รู้จักชื่อปลายทาง "${unknown.join(", ")}" — เลือกได้จาก: all, claude-cli, claude-desktop, antigravity, gemini, gemini-cli, gemini-web, kimi, kimi-cli, kimi-desktop, chatgpt`
+      `ไม่รู้จักชื่อปลายทาง "${unknown.join(", ")}" — เลือกได้จาก: all, claude-cli, claude-desktop, antigravity, gemini, gemini-cli, gemini-web, kimi, kimi-cli, kimi-desktop, codex, hermes, chatgpt`
     );
   }
   return chosen;
@@ -742,6 +752,151 @@ function updateKimiDesktopTarget(ctx) {
   return { target, status: summarizeBatchStatus({ hasFailure, activeCount: active.length, dryRun, changes }), changes, notes };
 }
 
+// Codex จดค่าไว้ใน config.toml และเก็บตัว plugin ไว้ที่ plugins/cache/<marketplace>/<plugin>/<รุ่น>
+// อ่านไฟล์ตรงเพราะ codex plugin list ใช้เวลาราว 30 วินาที (วัด 2026-12-25)
+function readCodexState(codexHomeDir, marketName, pluginNames) {
+  const configFile = join(codexHomeDir, "config.toml");
+  const toml = existsSync(configFile) ? `\n${normalizeLf(readFileSync(configFile, "utf8"))}\n` : "";
+  const readSection = (header) => {
+    const start = toml.indexOf(`\n[${header}]\n`);
+    return start < 0 ? null : toml.slice(start + header.length + 3).split(/\n(?=\[)/)[0];
+  };
+
+  const installed = new Map();
+  for (const name of pluginNames) {
+    const section = readSection(`plugins."${name}@${marketName}"`);
+    if (section === null) continue;
+    const cacheDir = join(codexHomeDir, "plugins", "cache", marketName, name);
+    const versions = existsSync(cacheDir) ? readdirSync(cacheDir).filter((dir) => /^\d/.test(dir)) : [];
+    const newest = versions.sort((a, b) => a.localeCompare(b, "en", { numeric: true })).at(-1);
+    installed.set(name, { version: newest ?? null, enabled: !/^enabled\s*=\s*false/m.test(section) });
+  }
+  const sourceType = readSection(`marketplaces.${marketName}`)?.match(/^source_type\s*=\s*"(\w+)"/m)?.[1] ?? null;
+  return { installed, sourceType };
+}
+
+const isNewerVersion = (a, b) => a.localeCompare(b, "en", { numeric: true }) > 0;
+
+function firstErrorLine(result) {
+  const lines = `${result.stderr}\n${result.stdout}`.split(/\r?\n/).filter((line) => line.trim() && !line.startsWith("WARNING"));
+  return (lines[0] ?? `exit ${result.status}`).trim().slice(0, 300);
+}
+
+// คืนข้อความผิดพลาด หรือ "" เมื่อสำเร็จ
+function refreshCodexMarketplace({ marketName, sourceType, dryRun, runner, commandsRun }) {
+  if (sourceType === "local") return ""; // ชี้โฟลเดอร์ในเครื่องอยู่แล้ว ไม่มีอะไรให้ดาวน์โหลด
+  const args = sourceType
+    ? ["plugin", "marketplace", "upgrade", marketName]
+    : ["plugin", "marketplace", "add", CODEX_MARKET_URL, "--sparse", ".claude-plugin", "--sparse", "plugins"];
+  commandsRun.push(`codex ${args.join(" ")}`);
+  if (dryRun) return "";
+  let problem = "";
+  for (let attempt = 1; attempt <= CODEX_DOWNLOAD_TRIES; attempt++) {
+    const result = runner.exec("codex", args);
+    if (result.status === 0) return "";
+    problem = firstErrorLine(result);
+    if (!/timed out/i.test(`${result.stderr}${result.stdout}`)) break;
+  }
+  return problem;
+}
+
+function updateCodexTarget(ctx) {
+  const { catalog, selection, codexHomeDir, runner, dryRun, force, installMissing } = ctx;
+  const target = "codex";
+  const skipped = (note) => ({ target, status: "skipped", changes: [], notes: [note] });
+  if (!runner.which("codex")) return skipped("ไม่พบคำสั่ง codex ใน PATH");
+
+  const readState = () => readCodexState(codexHomeDir, catalog.marketName, selection.names);
+  const { installed, sourceType } = readState();
+  const picked = pickCliTargets(selection.names, installed, { installMissing, explicitPlugins: selection.explicit });
+  // codex plugin add เปิด plugin ที่ผู้ใช้ปิดไว้กลับมาเอง (ลองจริง 2026-12-25) จึงไม่แตะตัวที่ปิด
+  const disabled = picked.active.filter((name) => installed.get(name)?.enabled === false);
+  const active = picked.active.filter((name) => !disabled.includes(name));
+  const notes = [];
+  if (disabled.length) notes.push(`ไม่แตะตัวที่ปิดไว้ใน Codex: ${disabled.join(", ")}`);
+  if (!active.length) return skipped(notes[0] ?? "ยังไม่ได้ติดตั้งปลั๊กอิน SQT ใน Codex (เติม --install-missing เพื่อติดตั้ง)");
+  if (picked.skippedMissing.length) notes.push(`ข้ามตัวที่ยังไม่ได้ติดตั้ง ${picked.skippedMissing.length} ตัว (เติม --install-missing เพื่อลงเพิ่ม)`);
+
+  const commandsRun = [];
+  const planned = active.map((name) => {
+    const wantVer = catalog.byName.get(name);
+    const current = installed.get(name)?.version;
+    if (current && isNewerVersion(current, wantVer)) return { plugin: name, before: current, after: current, action: "up-to-date" };
+    return { plugin: name, before: current ?? "ยังไม่ติดตั้ง", after: wantVer, action: !force && current === wantVer ? "up-to-date" : "would-update" };
+  });
+  if (planned.some((change) => change.after !== catalog.byName.get(change.plugin))) notes.push("Codex มีรุ่นใหม่กว่าโฟลเดอร์นี้อยู่แล้ว ให้ git pull");
+  const outdated = planned.filter((change) => change.action === "would-update");
+  const problem = outdated.length ? refreshCodexMarketplace({ marketName: catalog.marketName, sourceType, dryRun, runner, commandsRun }) : "";
+  if (problem) notes.push(`ดาวน์โหลดรุ่นใหม่ไม่ได้: ${problem}`);
+
+  const changes = planned.map((change) => {
+    if (change.action !== "would-update") return change;
+    if (problem) return { ...change, after: "ล้มเหลว", action: "failed" };
+    const args = ["plugin", "add", `${change.plugin}@${catalog.marketName}`];
+    commandsRun.push(`codex ${args.join(" ")}`);
+    if (dryRun) return change;
+
+    const result = runner.exec("codex", args);
+    const after = readState().installed.get(change.plugin)?.version ?? null;
+    const reached = after && !isNewerVersion(change.after, after);
+    if (result.status === 0 && reached) return { ...change, after, action: installed.has(change.plugin) ? "updated" : "installed" };
+    if (result.status === 0 && after && sourceType !== "local") return { ...change, after, action: "remote-behind" };
+    notes.push(`${change.plugin}: ${result.status === 0 ? `ลงแล้วได้รุ่น ${after ?? "ที่อ่านไม่ได้"}` : firstErrorLine(result)}`);
+    return { ...change, after: "ล้มเหลว", action: "failed" };
+  });
+  if (changes.some((change) => change.action === "remote-behind")) notes.push("รุ่นบน GitHub ยังเก่ากว่าโฟลเดอร์นี้ ต้อง git push ก่อนแล้วรันซ้ำ");
+
+  const hasFailure = changes.some((change) => change.action === "failed");
+  return { target, status: summarizeBatchStatus({ hasFailure, activeCount: active.length, dryRun, changes }), changes, commandsRun, notes };
+}
+
+// Hermes รวม skill ของทุก plugin ไว้โฟลเดอร์เดียวและแทนทั้งชุดทุกครั้ง จึงส่งตัวที่ลงไว้แล้วไปด้วยเสมอ ไม่งั้นตัวที่ไม่ได้เลือกจะหาย
+function updateHermesTarget(ctx) {
+  const { repoRoot, catalog, selection, hermesHomeDir, dryRun, force, installMissing } = ctx;
+  const target = "hermes";
+  const skipped = (note) => ({ target, status: "skipped", changes: [], notes: [note] });
+  if (!existsSync(hermesHomeDir)) return skipped("ไม่พบ Hermes ในเครื่อง");
+
+  const allNames = catalog.plugins.map((plugin) => plugin.name);
+  const recorded = readHermesPlugins(hermesHomeDir);
+  // สคริปต์รุ่นแรกไม่ได้จดรายชื่อ และค่าเริ่มต้นของมันคือลงทุกตัว
+  const installed = recorded && !Object.keys(recorded).length ? Object.fromEntries(allNames.map((name) => [name, null])) : recorded ?? {};
+  const mayAdd = installMissing || selection.explicit;
+  const wanted = allNames.filter((name) => name in installed || (mayAdd && selection.names.includes(name)));
+  if (!wanted.length) return skipped("ยังไม่ได้ติดตั้ง skill ของ SQT ใน Hermes (เติม --install-missing เพื่อติดตั้ง)");
+
+  const bundles = join(repoRoot, "dist", "hermes");
+  // โหมดจำลองไม่สร้าง dist/ ใหม่ จึงเทียบกับรุ่นใน plugins/ ซึ่งเป็นรุ่นที่รอบจริงจะได้
+  const versions = dryRun ? Object.fromEntries(catalog.byName) : bundleVersions(bundles, wanted);
+  const planned = wanted.map((name) => {
+    const before = name in installed ? installed[name] ?? "ไม่ทราบรุ่น" : "ยังไม่ติดตั้ง";
+    if (!versions[name]) return { plugin: name, before, after: "ไม่พบ dist", action: "failed" };
+    return { plugin: name, before, after: versions[name], action: !force && before === versions[name] ? "up-to-date" : "would-update" };
+  });
+  const notes = [];
+  const missing = selection.names.filter((name) => !wanted.includes(name));
+  if (missing.length) notes.push(`ข้ามตัวที่ยังไม่ได้ติดตั้ง ${missing.length} ตัว (เติม --install-missing เพื่อลงเพิ่ม)`);
+
+  if (Object.values(installed).includes(null)) notes.push("รอบก่อนไม่ได้จดว่าลงตัวไหนไว้ จึงลงให้ครบทุกตัว");
+
+  let changes = planned;
+  if (!dryRun && planned.some((change) => change.action === "would-update")) {
+    const settle = (toResult) => planned.map((change) => (change.action === "would-update" ? { ...change, ...toResult(change) } : change));
+    try {
+      if (planned.some((change) => change.action === "failed")) throw new Error("dist/hermes มีไม่ครบทุกตัว จึงยังไม่ลงทั้งชุด");
+      const { kept, backup } = installHermes(bundles, hermesHomeDir, wanted);
+      changes = settle((change) => ({ action: change.plugin in installed ? "updated" : "installed" }));
+      notes.push("พิมพ์ /reload-skills ใน Hermes");
+      if (kept.length) notes.push(`สำรอง skill ที่ถูกเพิ่มหรือแก้ ${kept.length} ตัวไว้ที่ ${toForwardSlash(backup)}`);
+    } catch (error) {
+      changes = settle(() => ({ after: "ล้มเหลว", action: "failed" }));
+      notes.push(error.message);
+    }
+  }
+  const hasFailure = changes.some((change) => change.action === "failed");
+  return { target, status: summarizeBatchStatus({ hasFailure, activeCount: wanted.length, dryRun, changes }), changes, notes };
+}
+
 function updateKimiTarget(ctx) {
   const { repoRoot, selection, kimiHomeDir, runner, dryRun, force, installMissing } = ctx;
   const distPathText = toForwardSlash(join(repoRoot, "dist", "kimi"));
@@ -1037,6 +1192,8 @@ const TARGET_LABEL_TH = {
   "gemini-cli": "Gemini CLI",
   kimi: "Kimi CLI",
   "kimi-desktop": "Kimi desktop",
+  codex: "Codex",
+  hermes: "Hermes",
   chatgpt: "ChatGPT",
   "gemini-web": "Gemini Web",
 };
@@ -1115,10 +1272,12 @@ function resolveClientPaths(options, env, homeDir) {
   const agyPluginsDir = resolve(options.agyPluginsDir || env.AGY_PLUGINS_DIR || join(homeDir, ".gemini", "config", "plugins"));
   const geminiExtDir = resolve(options.geminiExtDir || env.GEMINI_EXTENSIONS_DIR || join(homeDir, ".gemini", "extensions"));
   const kimiHomeDir = resolve(options.kimiHomeDir || env.KIMI_CODE_HOME || pickDefaultKimiHome(homeDir));
+  const codexHomeDir = resolve(options.codexHomeDir || env.CODEX_HOME || join(homeDir, ".codex"));
+  const hermesHomeDir = resolve(options.hermesHomeDir || hermesHome(env, process.platform, homeDir));
   const syncDir = resolveSyncDirOption(options, env);
   const defaultStatePath = syncDir ? join(syncDir, ".sqt-web-sync.json") : join(claudeConfigDir, "superuser", "web-sync-state.json");
   const webStateFile = resolve(options.webStateFile || defaultStatePath);
-  return { claudeConfigDir, agyPluginsDir, geminiExtDir, kimiHomeDir, syncDir, webStateFile };
+  return { claudeConfigDir, agyPluginsDir, geminiExtDir, kimiHomeDir, codexHomeDir, hermesHomeDir, syncDir, webStateFile };
 }
 
 function executeTargetHandlers(targets, baseCtx) {
@@ -1129,6 +1288,8 @@ function executeTargetHandlers(targets, baseCtx) {
     "gemini-cli": () => updateGeminiCliTarget(baseCtx),
     kimi: () => updateKimiTarget(baseCtx),
     "kimi-desktop": () => updateKimiDesktopTarget(baseCtx),
+    codex: () => updateCodexTarget(baseCtx),
+    hermes: () => updateHermesTarget(baseCtx),
     chatgpt: () => updateChatWebTarget("chatgpt", baseCtx),
     "gemini-web": () => updateChatWebTarget("gemini-web", baseCtx),
   };
@@ -1252,6 +1413,8 @@ const HELP_TEXT = `วิธีใช้: node scripts/install/update-all-plugin
   antigravity     Google Antigravity IDE และ agy CLI (ถอนก่อนติดตั้งซ้ำ ไม่ติดล็อกไฟล์)
   gemini          Gemini CLI (~/.gemini/extensions) และชุดบทบาทสำหรับ Gemini เว็บ
   kimi            Kimi Code CLI (kimi plugin install จาก dist/kimi/) และ Kimi desktop บน Windows (ปิดแอปก่อน)
+  codex           OpenAI Codex CLI (codex plugin add จาก GitHub ลองดาวน์โหลดซ้ำให้เมื่อหมดเวลา)
+  hermes          Hermes Agent (รวม skill จาก dist/hermes/ ลงโฟลเดอร์เดียว)
   chatgpt         ชุดบทบาท Custom GPT (dist/chat-web/ พร้อมเทียบแฮชเฉพาะบทบาทที่เปลี่ยน)
 
 ตัวเลือก:
@@ -1325,6 +1488,8 @@ function makeSelfTestRunner(calls, write) {
   };
 }
 
+const NOT_IN_SELF_TEST = ["kimi", "kimi-desktop", "codex", "hermes"];
+
 function runSelfTest() {
   const root = mkdtempSync(join(tmpdir(), "sqt-update-all-selftest-"));
   const write = (rel, content) => {
@@ -1344,7 +1509,7 @@ function runSelfTest() {
       calls.filter((c) => !c.includes("list")).length === 0 &&
       existsSync(join(fakeHome, ".gemini/config/plugins/.install-99999")) &&
       !existsSync(join(fakeHome, ".claude/CLAUDE.md")) &&
-      dry.results.filter((r) => !r.target.startsWith("kimi")).every((r) => r.status === "dry-run");
+      dry.results.filter((r) => !NOT_IN_SELF_TEST.includes(r.target)).every((r) => r.status === "dry-run");
     const live = updateAllPlugins({ ...common, markWebSynced: true });
     const second = updateAllPlugins(common);
 
@@ -1362,7 +1527,7 @@ function runSelfTest() {
       ["Antigravity ลบโฟลเดอร์ .install-* และถอนก่อนติดตั้งซ้ำ", !existsSync(join(fakeHome, ".gemini/config/plugins/.install-99999")) && agyUninstallIdx >= 0 && agyUninstallIdx < agyInstallIdx],
       ["Gemini CLI คืนค่า extension-enablement.json ของผู้ใช้ทับค่าเริ่มต้นหลังติดตั้งใหม่", enablementOk],
       ["ซิงก์ชุดเว็บเข้า sync-dir และลบไฟล์ความรู้เก่าที่เลิกใช้แล้ว", obsoleteGone && existsSync(join(syncDir, "UPDATE-GUIDE.md"))],
-      ["รันซ้ำหลังอัปเดตและ mark-web-synced รายงานเป็นรุ่นล่าสุดทั้งหมด", second.results.filter((r) => !r.target.startsWith("kimi")).every((r) => r.status === "up-to-date")],
+      ["รันซ้ำหลังอัปเดตและ mark-web-synced รายงานเป็นรุ่นล่าสุดทั้งหมด", second.results.filter((r) => !NOT_IN_SELF_TEST.includes(r.target)).every((r) => r.status === "up-to-date")],
     ];
 
     let passed = 0;

@@ -16,7 +16,7 @@ Marketplace สำหรับ Claude Code · **6 plugins** — ทีมพั�
 powershell -ExecutionPolicy Bypass -File scripts/install/install-global-rules.ps1   # Windows
 bash scripts/install/install-global-rules.sh                                         # macOS / Linux
 scripts\build-dist.cmd                                                       # ตรวจ → ซิงก์เอกสาร → สร้าง dist/ ในคำสั่งเดียว
-scripts\update-plugins.cmd                                                   # อัปเดตปลั๊กอินทุกเครื่องมือ (Claude · Antigravity · Gemini · Kimi · ChatGPT)
+scripts\update-plugins.cmd                                                   # อัปเดตปลั๊กอินทุกเครื่องมือ (Claude · Antigravity · Gemini · Kimi · Codex · Hermes · ChatGPT)
 ```
 
 ต้นฉบับกฎอยู่ที่ `scripts/install/CLAUDE.global.md` — แก้ที่นั่นที่เดียว แล้วรันสคริปต์ติดตั้งใหม่
@@ -35,7 +35,7 @@ scripts\update-plugins.cmd                                                   # �
 | **`e-commerce`** | 9 | 15 | 0 | ซื้อขายออนไลน์ทั้งสองฝั่งและงานหลังบ้านบริษัทไทย — ขาย: Shopee · Lazada · TikTok Shop · LINE · ไลฟ์ · สต็อก · ซื้อ: เทียบก่อนซื้อ ประกัน ร้องเรียน สคบ. ขอคืนเงิน · หลังบ้าน: LINE OA · เอกสาร · ภาษี · เงินเดือน · กฎหมายแรงงาน · PDPA · พร้อมเพย์ (รวม `online-seller` · `consumer-rights` · `thai-workplace` เดิม) |
 | **`graphic-design`** | 6 | 15 | 0 | งานครีเอทีฟ: แบรนด์, ภาพ/วิดีโอ AI, โซเชียล |
 
-> plugin ชีวิตประจำวันยังเป็นรุ่น v0.x · ตัวเลขภาษี กฎหมาย และอัตราต่าง ๆ ตรวจกับแหล่งทางการแล้วเมื่อ 6 ต.ค. 2569 · ตัวเลขที่ยังไม่ยืนยันมีป้าย (รอยืนยัน) · spec ดูที่ [docs/PLUGINS.md#️-roadmap--plugin-ชีวิตประจำวัน](docs/PLUGINS.md#️-roadmap--plugin-ชีวิตประจำวัน)
+> ตัวเลขภาษี กฎหมาย และอัตราต่าง ๆ ตรวจกับแหล่งทางการแล้วเมื่อ 6 ต.ค. 2569 · ตัวเลขที่ยังไม่ยืนยันมีป้าย (รอยืนยัน) · spec ดูที่ [docs/PLUGINS.md#️-roadmap--plugin-ชีวิตประจำวัน](docs/PLUGINS.md#️-roadmap--plugin-ชีวิตประจำวัน)
 > ตั้งแต่ v2.0.0 สาขาเฉพาะทาง (fintech · AI · healthcare · e-commerce · game · IoT · security operations · SaaS · devtools · mobile · web3 · legal · insurance) รวมอยู่ใน software-development ตัวเดียว · ตารางว่าอะไรย้ายไปไหนอยู่ที่ [docs/PLUGINS.md](docs/PLUGINS.md)
 
 ---
@@ -90,7 +90,7 @@ scripts\update-plugins.cmd                                                   # �
 scripts\update-plugins.cmd --dry-run                                                  # ดูก่อนว่าตัวไหนจะถูกอัปเดตบ้าง (ยังไม่แก้เครื่อง)
 scripts\update-plugins.cmd                                                            # อัปเดตทุกเครื่องมือที่ติดตั้งไว้ในเครื่องนี้
 scripts\update-plugins.cmd --install-missing                                          # ติดตั้งปลั๊กอินที่ยังไม่มีในเครื่องเพิ่มให้ครบทั้ง 6 ตัว
-scripts\update-plugins.cmd --targets=claude-cli,claude-desktop,antigravity,gemini,kimi,chatgpt
+scripts\update-plugins.cmd --targets=claude-cli,claude-desktop,antigravity,gemini,kimi,codex,hermes,chatgpt
 scripts\update-plugins.cmd --sync-dir="G:/My Drive/SQT-Plugins" --mark-web-synced     # ซิงก์ชุดเว็บเข้าโฟลเดอร์ Google Drive แล้วจำสถานะ
 ```
 
@@ -108,6 +108,8 @@ node scripts/install/update-all-plugins.mjs --targets=claude-cli,antigravity,gem
 | `antigravity` | ลบโฟลเดอร์ค้าง `.install-*` สำรองของเดิม ถอนรุ่นเก่าแล้วลงรุ่นใหม่จาก `dist/antigravity/` (รันขณะเปิดโปรแกรมค้างไว้ได้) และคืนค่า `disable` เดิม | ไม่ต้อง |
 | `gemini` (`gemini-cli` + `gemini-web`) | **CLI** อัปเดต `~/.gemini/extensions` พร้อมคืนค่า `extension-enablement.json` · **เว็บ** ซิงก์เฉพาะโฟลเดอร์บทบาทที่เปลี่ยนลง `--sync-dir` | ฝั่ง CLI ไม่ต้อง · ฝั่งเว็บถ้าผูก `--sync-dir` กับ Google Drive ไว้แล้วจะซิงก์ขึ้น skill เอง |
 | `kimi` | ถ้ามีคำสั่ง `kimi` ในเครื่อง จะรัน `kimi plugin install ./dist/kimi/<plugin>` ให้อัตโนมัติ (ถ้าไม่มีจะข้ามและแสดงคำสั่งให้วางเอง) · **Kimi desktop** บน Windows ลงด้วยตัวติดตั้งที่มากับแอป เลือกเฉพาะตัวนี้ด้วย `--targets=kimi-desktop` | ปิด Kimi desktop ก่อนรัน |
+| `codex` | ดึงรุ่นใหม่จาก GitHub แล้วรัน `codex plugin add` เฉพาะตัวที่รุ่นเก่า ลองดาวน์โหลดซ้ำให้เมื่อหมดเวลา · ไม่แตะตัวที่ปิดไว้ | `git push` ก่อนถ้าแก้ไฟล์เอง |
+| `hermes` | รวม skill จาก `dist/hermes/` ลงโฟลเดอร์เดียวในบ้านของ Hermes · skill ที่คุณเพิ่มหรือแก้ในนั้นถูกสำรองไว้ก่อน | พิมพ์ `/reload-skills` ใน Hermes |
 | `chatgpt` | ตรวจเพดานไฟล์ `dist/chat-web/` (คำสั่งไม่เกิน 8,000 ตัวอักษร · รวมไม่เกิน 10 ไฟล์ต่อบทบาท) เทียบแฮชรายบทบาท และสร้างใบสรุป `UPDATE-GUIDE.md` ใน `--sync-dir` | นำ `instructions.md` และ `knowledge/` เฉพาะบทบาทที่เปลี่ยนไปวางใน Custom GPT |
 
 ตัวเลือกทั้งหมด (`--force`, `--build`, `--skip-global-rules`, `--json`, `--self-test`) ดูได้ที่ [`scripts/README.md`](scripts/README.md#7--update-all-pluginsmjs)
@@ -157,7 +159,7 @@ SuperUser ทำงานอย่างไร → [docs/plugins/superuser/](doc
 
 | ไฟล์ | เนื้อหา |
 |------|---------|
-| [docs/INSTALL.md](docs/INSTALL.md) | ติดตั้งบน Claude Code · อัปโหลดเข้า claude.ai · ใช้กับ Codex CLI / Gemini CLI / Kimi Code CLI / ChatGPT / Gemini บนเว็บ |
+| [docs/INSTALL.md](docs/INSTALL.md) | ติดตั้งบน Claude Code · อัปโหลดเข้า claude.ai · ใช้กับ Codex CLI / Gemini CLI / Kimi / Hermes / ChatGPT / Gemini บนเว็บ |
 | [docs/USAGE.md](docs/USAGE.md) | วิธีใช้ · SuperUser · workflow จริง · cheatsheet คำสั่งที่ใช้บ่อย |
 | [docs/FLOWS.md](docs/FLOWS.md) | ผังการทำงานทั้งระบบ (Mermaid + PNG) — ระบบตัดสินใจอัตโนมัติ, สร้างโปรดักต์, โลโก้/เสียงสตูดิโอ, ระบบเทรด, ขายหลายช่องทาง และฟรีแลนซ์ |
 | [docs/CLI.md](docs/CLI.md) | ใช้ Claude Code CLI ประจำวัน · อัปเดต plugin · `/reload-plugins` กับเปิดใหม่ · งานเบื้องหลัง · ปุ่มลัด |

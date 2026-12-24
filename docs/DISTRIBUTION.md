@@ -46,5 +46,5 @@ claude.ai (แชทและ Cowork) ไม่ติดตั้ง plugin ท�
 | หลักคิดใน `plugins/*/principles/` หรือบรรทัด `Main principles:` ใน playbook | `node scripts/sync/sync-principles.mjs` | `docs/PRINCIPLES.md` ต้องตรงต้นฉบับ |
 | ก่อน commit ทุกครั้ง | `node scripts/check/validate-marketplace.mjs` | ตัวตรวจรวม |
 | ก่อนปล่อยรุ่น | ขึ้นเลขรุ่นใน `plugin.json` (แม้แก้แค่ข้อความ) | `claude plugin update` เทียบเลขรุ่นอย่างเดียว |
-| อัปเดตเครื่องตัวเองหลังดึงรุ่นใหม่ | `scripts\update-plugins.cmd` (หรือ `node scripts/install/update-all-plugins.mjs`) | อัปเดตปลั๊กอินใน Claude CLI, Antigravity, Gemini CLI, Kimi CLI และคัดแยกชุดเว็บของ Claude Desktop, ChatGPT, Gemini เว็บในคำสั่งเดียว |
+| อัปเดตเครื่องตัวเองหลังดึงรุ่นใหม่ | `scripts\update-plugins.cmd` (หรือ `node scripts/install/update-all-plugins.mjs`) | อัปเดตปลั๊กอินใน Claude CLI, Antigravity, Gemini CLI, Kimi, Codex, Hermes และคัดแยกชุดเว็บของ Claude Desktop, ChatGPT, Gemini เว็บในคำสั่งเดียว |
 | ช่องทางใหม่ | เพิ่มแถวในตารางด้านบน และเพิ่มการตรวจใน `scripts/check/validate-manifests.mjs` | ไม่ให้ช่องทางที่ไม่มีใครตรวจค้างอยู่ |
