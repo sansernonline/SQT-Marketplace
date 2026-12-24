@@ -362,12 +362,12 @@ node scripts/build/build-targets.mjs          # สร้าง dist/ ทั้�
 **แบบ plugin (แนะนำ)** Codex อ่าน marketplace เดียวกับ Claude Code ได้ จึงไม่ต้องคัดลอกไฟล์ ชื่อ skill มี plugin นำหน้า เช่น `superuser:human-writing` จึงไม่ชนกันเมื่อลงหลาย plugin
 
 ```bash
-codex plugin marketplace add https://github.com/sansernonline/SQT-Marketplace.git
+codex plugin marketplace add https://github.com/sansernonline/SQT-Marketplace.git --sparse .claude-plugin --sparse plugins
 codex plugin add superuser@sqt-marketplace
 codex plugin add software-development@sqt-marketplace
 ```
 
-plugin อื่นใช้คำสั่งเดียวกัน · อัปเดตด้วย `codex plugin marketplace upgrade sqt-marketplace` แล้วรัน `codex plugin add` ซ้ำ · ลองกับ codex-cli 0.163.0 เมื่อ 2026-12-24: โหลด skill ของ superuser 5.0.0 ครบทุกตัว · ยังไม่ได้ลองว่า agent และ hook ใน plugin ทำงานใน Codex หรือไม่
+plugin อื่นใช้คำสั่งเดียวกัน · อัปเดตด้วย `codex plugin marketplace upgrade sqt-marketplace` แล้วรัน `codex plugin add` ซ้ำ · ต้องมี `--sparse` เพราะ Codex ให้เวลาดาวน์โหลดแค่ 30 วินาที ทั้ง repo โหลดไม่ทัน (เจอจริง 2026-12-24) · ถ้าเคยเพิ่มแบบไม่มี `--sparse` ให้รัน `codex plugin marketplace remove sqt-marketplace` ก่อน · ลองกับ codex-cli 0.163.0 เมื่อ 2026-12-24: โหลด skill ของ superuser 5.0.0 ครบทุกตัว · ยังไม่ได้ลองว่า agent และ hook ใน plugin ทำงานใน Codex หรือไม่
 
 **แบบคัดลอกไฟล์** (ได้ subagent ด้วย) เลือกแบบใดแบบหนึ่ง ถ้าใช้ทั้ง 2 แบบ skill จะซ้ำกัน · คัดลอกเนื้อหาใน `dist/codex/<plugin>/` ไปไว้ที่รากโปรเจกต์ (ใช้เฉพาะโปรเจกต์นั้น) หรือที่ home (ใช้ทุกโปรเจกต์):
 
@@ -466,7 +466,15 @@ agy plugin install ./dist/antigravity/superuser
 
 ### Hermes Agent
 
-`dist/hermes/<plugin>/skills/` เป็นโฟลเดอร์ skill 1 ชุดต่อ 1 plugin · ใส่ path ไว้ใน `~/.hermes/config.yaml` แล้วพิมพ์ `/reload-skills` ในหน้าจอ Hermes:
+ลงทุก plugin (หรือระบุชื่อ plugin ต่อท้าย) แล้วพิมพ์ `/reload-skills` ในหน้าจอ Hermes · อัปเดตด้วยคำสั่งเดิม:
+
+```bash
+node scripts/install/install-hermes.mjs
+```
+
+สคริปต์รวม skill เป็นโฟลเดอร์เดียวที่ `<บ้านของ Hermes>/skills/sqt-marketplace` ชื่อละ 1 ตัว เพราะ Hermes v0.23.1 ปิด skill ที่ชื่อซ้ำกันใน `external_dirs` ทุกตัว และทุก plugin มี skill กลางชุดเดียวกันติดมาด้วย (ลองจริง 2026-12-24: ใส่ 6 path แล้ว `superuser` กับ `human-writing` หายไป · ลงด้วยสคริปต์ได้ครบ 196 ตัว)
+
+ถ้าใช้ **plugin เดียว** ใส่ path ไว้ใน `~/.hermes/config.yaml` แทนได้:
 
 ```yaml
 skills:
