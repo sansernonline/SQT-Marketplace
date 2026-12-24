@@ -1,3 +1,1253 @@
+# skill: incidents-and-monitoring
+
+Use when a live system is down, or for postmortems, alerts or runbooks
+
+# incidents-and-monitoring — watch a live system, run an incident, write it up
+
+> **One rule:** a person must approve any change to production during an incident. The agent proposes the command and its expected effect, and the on-call person runs it or approves it.
+
+## Pick the part
+
+| Job (what the user says) | Open |
+|---|---|
+| "Is the system healthy?", "What should we alert on?", "The system is slow, where is it?" | [`references/observability-basics.md`](references/observability-basics.md) (PromQL and Grafana details: [`references/prometheus-grafana.md`](references/prometheus-grafana.md)) |
+| "The site is down", "users cannot log in", "we may have leaked data" | [`references/incident-response.md`](references/incident-response.md) |
+| "Write a runbook", "on-call guide", "what do we do when this alert fires" | [`references/runbook-template.md`](references/runbook-template.md) (includes the full template) |
+| "Do we have backups?", "how much data can we lose?", "test the restore" | [`references/backup-and-restore.md`](references/backup-and-restore.md) |
+| "Write a postmortem", "blameless review", "what went wrong last week" | [`references/postmortem-template.md`](references/postmortem-template.md) (includes the full template) |
+
+Drills for a runbook: [`references/game-days.md`](references/game-days.md). Alert-to-runbook links: [`references/index-and-alert-links.md`](references/index-and-alert-links.md).
+
+## Steps every part shares
+
+1. Name the one thing that is wrong, and write down the time of each event as it happens.
+2. Keep the live log to one timestamped line per event. Polish it after the incident, not during.
+3. Measure with symptoms users feel (errors, latency at the 95th percentile), not with averages or with CPU alone.
+4. Give the on-call person one step at a time, each with the value to expect. If the value is not there, the step did not work.
+5. After the incident is stable, write the postmortem within 48 hours.
+
+## Check before done
+
+- Every production change (rollback, failover, scaling, feature flags, WAF or firewall rules) has a named human who approved it.
+- A security breach or leaked personal data goes to `security-analyst` at once. The 72-hour clock to notify the PDPC (Personal Data Protection Committee) starts when the breach is known (`pdpa-compliance` section 8).
+- Every runbook command is checked against staging before use, and every alert links to its runbook.
+- Metric labels never hold user ids, order ids or phone numbers; those go to logs.
+- The postmortem is blameless and states facts without softening them.
+
+Whole job → playbook `incident` (`playbooks/playbook-incident.md`), with the steps in `incident-response` as the work format.
+
+
+## reference: backup-and-restore.md
+
+# Backup and Restore
+
+Use when someone asks "do we have backups?", "how much data can we lose?", or "how fast can we get back?". Covers targets (RPO, RTO), the 3-2-1 rule, what to back up, restore drills, and what to do when a backup turns out broken.
+
+## 1. Set targets first (per data store, not per system)
+
+- **RPO (Recovery Point Objective)**: the most data you can lose, measured in time. "30 minutes of data" means the last good copy is at most 30 minutes old. NIST SP 800-34r1 defines it as the point in time to which data can be recovered given the most recent backup.
+- **RTO (Recovery Time Objective)**: the longest the system may stay down. NIST says RTO must normally be shorter than MTD (Maximum Tolerable Downtime, what the owner can accept for the whole business process), because reprocessing time adds to it.
+- Each component can have its own RPO and RTO. Ask the business owner, then write them down. Zero for both is costly and rarely needed (Microsoft Learn).
+- Backup interval must be no longer than RPO. Restore time (copy back, replay, checks) must fit inside RTO. Measure it in a drill, do not guess (Microsoft Learn).
+
+| Data store | Example RPO | Example RTO | Method that fits |
+|---|---|---|---|
+| Main database (orders, users) | 15 minutes (ตัวอย่าง) | 4 hours (ตัวอย่าง) | Base backup plus log archiving |
+| Uploaded files | 24 hours (ตัวอย่าง) | 1 day (ตัวอย่าง) | Daily copy to object storage |
+| Config and secrets | Every change (ตัวอย่าง) | 1 hour (ตัวอย่าง) | Version control plus a sealed secrets store |
+
+These numbers only show the shape. The real values come from the owner.
+
+## 2. The 3-2-1 rule
+
+- **3** copies of important data: 1 primary and 2 backups.
+- **2** different media types, to survive different hazards.
+- **1** copy offsite (outside the building or the same site).
+
+Source: CISA "Data Backup Options". In the cloud this can be: the primary database, a snapshot in the same provider, and a copy in another account or region (or another provider). Replication is not a backup: a corrupt row or a bad delete is copied to every replica (Google SRE book, Data Integrity). Diversity at each layer is the point.
+
+## 3. What to back up and how
+
+- **Database.** PostgreSQL documents three approaches: SQL dump, file-system-level backup, and continuous archiving with point-in-time recovery (PITR). A dump is simple and portable but restores only to the moment it ran. Continuous archiving can restore to a chosen moment, so pick it when RPO is shorter than the dump interval. Other engines (MySQL, MongoDB, managed services) have their own tools; read the vendor page before promising an RPO (รอยืนยัน · agent: open the vendor backup page for the engine in use).
+- **Files.** Object storage with versioning, or scheduled copies. Back up the database rows that point at the files at the same time, or the two will not match after restore (Google SRE book).
+- **Everything needed to rebuild.** Infrastructure code, config, TLS certificates, DNS records, and the keys that decrypt backups. NIST lists documentation and cryptographic key management among the items to protect. A backup you cannot decrypt is lost data.
+- **Full vs incremental.** A full backup is simple to restore but slow. An incremental one is smaller, but a restore may need media from several runs (NIST SP 800-34r1).
+- **Policy.** Write down minimum frequency, scope, storage location, rotation, and how copies go offsite (NIST SP 800-34r1).
+- **Protect the copies.** Encrypt sensitive data and keep media physically secure (CISA). Keep at least one copy that a hacked production account cannot delete (immutable or offline). Feature names differ by provider (รอยืนยัน · agent: open the docs of the provider in use).
+
+## 4. Restore drills
+
+NIST SP 800-34r1: testing validates recovery capability, should run as close to the real environment as possible, and needs written test objectives and success criteria. Backup media should be tested regularly to confirm the files can be retrieved.
+
+- **How often.** NIST says "regularly" and gives no number. Suggested start: a small restore test every month and a full rebuild drill every quarter (the quarterly rhythm matches `game-days.md`). This is a judgement, not a standard (รอยืนยัน · agent: confirm with the owner or the customer's own policy).
+- **Automate the small test** where the platform offers it. AWS Backup has a "restore testing" feature that restores and validates on a schedule.
+- **Never restore over production.** Restore into a separate environment.
+- Drills also train people and expose gaps in the runbook (NIST). Feed findings back into `runbook-template.md`.
+
+### Restore test checklist
+
+- [ ] Pick the backup (the latest, plus one older at random). Note its timestamp.
+- [ ] Start the clock. Restore into an isolated environment.
+- [ ] Data check: row counts, newest record time, a few known records, file checksums.
+- [ ] App check: the application starts and one key flow works on the restored data.
+- [ ] Measure achieved RPO (now minus the newest restored record) and achieved RTO (clock time).
+- [ ] Compare with the targets. The result is ผ่าน only if both are met.
+- [ ] Record: date, who ran it, backup used, times, result, problems, fixes, next drill date.
+- [ ] Fix the runbook and tear down the test environment.
+
+## 5. When a backup is found broken
+
+1. Tell the owner at once. Do not wait for a fix first.
+2. Take a fresh backup of the live system now, and keep the broken one for study.
+3. Test older copies to find the last good one. The gap between it and now is the real RPO you have today. Tell the owner that number.
+4. Find the cause (job failed silently, disk full, key lost, wrong path, expired credential). Fix it, rerun the checklist, and add an alert for failed or missing backup jobs (`observability-basics.md`).
+5. Write a postmortem (`postmortem-template.md`).
+
+## Sources
+
+- [NIST SP 800-34 Rev. 1 Contingency Planning Guide for Federal Information Systems (PDF)](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf) · viewed 2026-11-29
+- [CISA Data Backup Options (3-2-1 rule)](https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf) · viewed 2026-11-29
+- [Microsoft Learn: business continuity, high availability and disaster recovery](https://learn.microsoft.com/en-us/azure/reliability/concept-business-continuity-high-availability-disaster-recovery) · viewed 2026-11-29
+- [AWS Well-Architected: disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html) · viewed 2026-11-29
+- [AWS Backup: restore testing](https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing.html) · viewed 2026-11-29
+- [PostgreSQL docs: backup and restore](https://www.postgresql.org/docs/current/backup.html) · viewed 2026-11-29
+- [Google SRE book: Data Integrity](https://sre.google/sre-book/data-integrity/) · viewed 2026-11-29
+
+
+## reference: game-days.md
+
+# Game Days
+
+A checklist for incident-response drills that test a runbook; use it when planning the quarterly drill
+
+Test runbooks by faking failures on purpose:
+
+```markdown
+## Game Day Checklist
+
+Quarterly:
+- [ ] Pick a runbook to test
+- [ ] Simulate the failure in staging (chaos engineering)
+- [ ] On-call engineer follows runbook
+- [ ] Identify gaps
+- [ ] Update runbook based on learnings
+- [ ] Repeat with different runbook next quarter
+```
+
+
+## reference: incident-response.md
+
+<!-- merged from skill `incident-response` on 2026-11-27 · description was: Guide a live incident with devops-engineer (breaches with security-analyst) — triage, mitigate with human approval, resolve, postmortem. -->
+
+## Contents
+
+- [Phase 1: Detection & Triage (first 5 min)](#phase-1-detection--triage-first-5-min)
+- [Phase 2: Investigation (next 15-30 min)](#phase-2-investigation-next-15-30-min)
+- [Phase 3: Mitigation (stop the bleeding)](#phase-3-mitigation-stop-the-bleeding)
+- [Phase 4: Resolution](#phase-4-resolution)
+- [Phase 5: Post-Incident (within 48h)](#phase-5-post-incident-within-48h)
+- [Output Required](#output-required)
+- [Hand-off Suggestions](#hand-off-suggestions)
+> **Shortcut into SuperUser:** open the skill `superuser` with the `bug-fix` playbook and pick the playbook steps into the todo first · the steps below are the work format and output of this command, to be used alongside the playbook, not in place of it
+
+Use the `devops-engineer` agent to coordinate incident response for: **the user's request**
+
+> **Critical:** Speed matters. During the incident keep only a plain timestamped log (one line per event). Polish it after the incident. Focus on stopping the bleed.
+>
+> **Security breach or leaked personal data?** Hand the lead to the `security-analyst` agent and start `pdpa-compliance` section 8 now: the 72-hour clock to notify the PDPC (Personal Data Protection Committee) office starts when the breach is known.
+
+The DevOps engineer should follow this structured response:
+
+## Phase 1: Detection & Triage (first 5 min)
+
+1. **Confirm the incident:**
+   - Is it real? (multiple signals or just one)
+   - What's the user-facing symptom?
+   - When did it start (exact UTC time)?
+   - How widespread (all users, region, segment)?
+
+2. **Assess severity** with the one severity table in `postmortem-template.md` (Severity Levels). SEV1 pages everyone; SEV4 is tracked, not paged.
+
+3. **Assemble response team:**
+   - Incident Commander (IC)
+   - Subject Matter Experts (SMEs)
+   - Communications lead (for SEV1/2)
+   - Scribe (timestamps everything)
+
+4. **Open incident channel** (e.g., `#inc-YYYYMMDD-shortname`)
+
+5. **Update status page** (for user-facing SEV1/2)
+
+## Phase 2: Investigation (next 15-30 min)
+
+1. **Gather evidence:**
+   - Logs (application, infra)
+   - Metrics dashboards (errors, latency, traffic)
+   - Recent changes (deploys in last 24h)
+   - External factors (AWS status, vendor incidents)
+
+2. **Form hypotheses** — avoid tunnel vision:
+   - What recently changed?
+   - What pattern do logs show?
+   - Could it be capacity? Network? Bug? Config?
+
+   **Label every hypothesis with a confidence tag** that follows the evidence, not how tidy the report looks. No percentages. Keep at most 3 suspects in the report.
+
+   | Tag | Means |
+   |---|---|
+   | `[ยืนยันแล้ว]` | Seen happening: a query result, log line or graph anyone can open |
+   | `[น่าจะ]` | Evidence points to it but the failure itself was not seen (found in the code but never seen firing is at most this) |
+   | `[เป็นไปได้]` | Fits the symptoms, no direct evidence yet |
+   | `[ไม่น่า]` | Evidence against, not conclusive |
+   | `[ตัดออกแล้ว]` | Killed by one stated fact (write the fact) |
+
+   Every claim carries the query or link so a person can re-check it. These tags pair with `จากแหล่ง` and `อนุมาน` in `superuser` evidence labels.
+
+3. **Communicate updates** every 15-30 min even if "still investigating" — one message per audience, the Communications lead sends them:
+
+   | Audience | When | Says (and nothing more) |
+   |---|---|---|
+   | Internal (incident channel · support) | every 15-30 min | what is broken · who is affected · what we are trying now · next update at HH:MM |
+   | Exec (SEV1/2) | at declare · at mitigate · at all-clear | impact in business terms (users · orders · baht) · ETA or "unknown" · what we need from them (a decision, a vendor call) |
+   | Customers (status page · in-app) | at declare · on change · at all-clear | symptom in their words · workaround if any · next update time — no root cause, no blame, no promises of a fix time |
+   | Regulator / PDPC (personal-data breach only) | within 72 h of knowing, via `pdpa-compliance` section 8 | what data · how many people · what was done · contact person — drafted by `legal-compliance-officer`, not improvised in the channel |
+
+## Phase 3: Mitigation (stop the bleeding)
+
+> **Tip:** Mitigation ≠ fix. The goal is to cut user impact NOW.
+
+Common mitigations, lowest risk first (same order as `runbook-template.md`):
+- **Disable** broken feature (feature flag) · **Rate limit** abusive traffic
+- **Scale up** capacity
+- **Rollback** recent deploy
+- **Block** at WAF (web application firewall) or firewall
+- **Failover** to backup region/instance (last resort)
+
+> **Production changes need a human.** The agent proposes the action, the command and the expected effect. A human on-call runs it or approves it before rollback, failover, WAF or firewall blocks, scaling or flag changes touch production (`ground-rules/principle-proceed-on-reversible-work`).
+
+Document what worked AND what didn't.
+
+## Phase 4: Resolution
+
+1. **Implement permanent fix:**
+   - Identify root cause (5 Whys)
+   - Code fix or config change
+   - Test in staging first if possible
+
+2. **Verify stability:**
+   - Monitor for at least 30 min
+   - Watch key metrics (errors, latency, throughput)
+   - Confirm no related issues
+
+3. **All-clear announcement:**
+   - Update status page
+   - Notify customer support
+   - Post in incident channel
+
+## Phase 5: Post-Incident (within 48h)
+
+1. **Schedule postmortem** within 48 hours
+2. **Use `postmortem-template.md` skill** for blameless analysis
+3. **Track action items** in real tickets
+4. **Share learnings** beyond the affected team
+
+## Output Required
+
+Throughout the incident, keep a running **incident log** as plain timestamped lines. After the all-clear, format it with `design-gate/polished-document-style`. It covers:
+- Severity + timeline table
+- Affected services + user count
+- Investigation steps + findings (the first paragraph answers "what broke and why" before any evidence; hypotheses carry the tags from Phase 2)
+- Mitigations attempted (worked + didn't)
+- Resolution actions
+- Action items for postmortem
+
+## Hand-off Suggestions
+
+- Permanent code fix → `developer`
+- Architecture issue → `solution-architect`
+- Security breach (live) → `security-analyst` + `pdpa-compliance` section 8 · code vulnerability found → `security-engineer`
+- Customer communication → `technical-writer` + `product-manager`
+- Process improvement → `project-manager`
+
+
+## reference: index-and-alert-links.md
+
+# Runbook index and linking a runbook to an alert
+
+An example runbook index page and an example of linking a runbook from an alert; use it when setting up the team's runbook system for the first time
+
+## Runbook Index Pattern
+
+Maintain a central index (`docs/runbook-index.md`). Each runbook is one file `docs/runbook-<service>-<เรื่อง>.md` per `workspace-rules/document-naming`:
+
+```markdown
+# Runbook Index
+
+## By Service
+- API Service
+  - [High error rate](runbook-api-high-error-rate.md)
+  - [Memory leak](runbook-api-memory-leak.md)
+- Database
+  - [Connection pool exhausted](runbook-db-conn-pool.md)
+  - [Replication lag](runbook-db-repl-lag.md)
+
+## By Alert Name
+| Alert | Runbook |
+|-------|---------|
+| `api_5xx_rate_high` | [API: High error rate](link) |
+| `db_connections_high` | [DB: Connection pool](link) |
+| `disk_full_warn` | [Generic: Disk full](link) |
+
+## Most Common Incidents (last 90 days)
+1. High error rate on payment service — [runbook](link) (12 times)
+2. DB replication lag — [runbook](link) (8 times)
+3. Cache invalidation storm — [runbook](link) (5 times)
+```
+
+## Linking Runbook to Alert
+
+Every alert MUST link to a runbook:
+
+```yaml
+# Prometheus alerting rule (rule file loaded by Prometheus; Alertmanager only routes the alert)
+- alert: APIHighErrorRate
+  # share of requests that are 5xx — needs the denominator, otherwise it is requests per second
+  expr: |
+    sum(rate(http_requests_total{status=~"5.."}[5m]))
+      / sum(rate(http_requests_total[5m])) > 0.05
+  for: 5m
+  annotations:
+    summary: "API error rate > 5%"
+    runbook_url: "https://runbooks.example.com/api/high-error-rate"
+    dashboard: "https://grafana.example.com/d/api-overview"
+```
+
+
+## reference: observability-basics.md
+
+<!-- merged from skill `observability-basics` on 2026-11-27 · description was: Use when a live system needs metrics, logs or alerts -->
+# Measuring and monitoring a system
+
+## Contents
+
+- [When to use this skill](#when-to-use-this-skill)
+- [When **not** to use it](#when-not-to-use-it)
+- [1 · These three answer different questions](#1--these-three-answer-different-questions)
+- [2 · The four signals to measure](#2--the-four-signals-to-measure)
+- [3 · Naming metrics](#3--naming-metrics)
+- [4 · Alerts](#4--alerts)
+- [5 · Dashboards](#5--dashboards)
+- [6 · Business metrics](#6--business-metrics)
+- [References](#references)
+
+> **The one rule:** if a customer is the one who tells us the system is down, monitoring has failed.
+> It does not mean the customer is kind.
+
+## When to use this skill
+
+- The system has real users
+- Someone asks "is the system healthy right now?" and you must open the logs to answer
+- You get woken in the middle of the night by an alert that needs no action
+- The system is slow and you do not know where
+
+## When **not** to use it
+
+| Job | Use this instead |
+|---|---|
+| Log line format and masking | `errors-and-logs` |
+| A trail of who did what | `web-service-essentials` |
+| Health check endpoint | `web-service-essentials` |
+| Steps during an incident | `runbook-template.md` |
+| Post-incident summary | `postmortem-template.md` |
+
+---
+
+## 1 · These three answer different questions
+
+| | Answers the question | Example | Cost |
+|---|---|---|---|
+| **metric** | "Is it bad now? Getting better or worse?" | error 2.3% · p95 = 840 ms | Cheapest, keeps a long time |
+| **log** | "What happened in that request?" | message + stack trace + id | Medium cost |
+| **trace** | "Which step is slow?" | one request across 5 services | Most expensive, sample it |
+
+**Order of use during an incident:** the metric says there **is a problem** → the trace says **where** → the log says **why**.
+All 3 must be linked by the same correlation id (see `errors-and-logs`).
+
+---
+
+## 2 · The four signals to measure
+
+| Signal | Measures | Numbers to watch |
+|---|---|---|
+| **Request rate** | How much work is coming in | Per second, split by endpoint |
+| **Error rate** | What percentage fails | Split 4xx (user's fault) from 5xx (our fault) |
+| **Response time** | How slow | **p50 · p95 · p99** |
+| **Resources** | Is anything near full | CPU · memory · disk space · connection pool |
+
+> **Never look at the average response time.** An average of 200 ms sounds good
+> while 5% of users wait 9 seconds. The average always hides the people who hit the problem. **Look at p95 and p99.**
+
+**For queues and background jobs**, add 3 more: jobs waiting in the queue · wait time in the queue · jobs that failed for good
+(see `async-messaging`).
+
+---
+
+## 3 · Naming metrics
+
+```
+<domain>_<what is measured>_<unit>
+
+http_requests_total              cumulative count
+http_request_duration_seconds    duration
+orders_created_total             business event
+queue_depth_jobs                 value at this moment
+```
+
+| Rule | Reason |
+|---|---|
+| Always end with the unit | `_seconds`, not `_time`, which nobody can tell is seconds or milliseconds |
+| End cumulative values with `_total` | It says the value keeps rising and is not the current value |
+| Use labels instead of making new names | `http_requests_total{route,status}`, not a separate name per endpoint |
+| **A label must not take unbounded values** | If you put a user id or order id in a label, the metrics system cannot cope |
+
+### 3.1 · If you use Prometheus and Grafana
+
+- **Metric types:** a counter counts events (read it with `rate()`) · a gauge holds the value right now · a histogram holds durations when you need p95 · a summary is for when you do not need to aggregate across instances
+- **Units:** seconds · bytes · ratio 0 to 1 (`_seconds`, not `_milliseconds`)
+- p95: `histogram_quantile(0.95, sum by (le) (rate(<name>_bucket[5m])))`
+- Every alert rule has `for:` · `severity` · a runbook link · alert on symptoms (latency · error), not on CPU or GPU
+- Keep dashboards as JSON in git and provision them from files · RED per service · USE per resource
+- Details on PromQL · alert rule examples · provisioning · a voice agent example (STT · LLM · TTS latency · Kafka lag · GPU): `prometheus-grafana.md`
+
+---
+
+## 4 · Alerts
+
+> **Every alert must give the receiver something to do.** If the person reads it and has nothing to do,
+> in 3 weeks they will mute alerts, and the day a real one fires nobody will see it.
+
+**Alert on what users feel, not on machine numbers**
+
+| ✗ Alert like this | ✓ Alert like this |
+|---|---|
+| CPU over 80% | Error rate over 2% for 5 minutes |
+| Memory over 70% | p95 of the payment page over 3 seconds for 10 minutes |
+| pod restart | Successful orders drop by more than 50% against last week |
+| disk 60% | **disk will be full in 4 hours at the current rate** |
+
+| Level | Example | Send to |
+|---|---|---|
+| **Wake a person** | Users cannot use the system · data is being damaged | Phone call · push |
+| **Check in work hours** | disk will be full in 3 days · errors rising but still low | Team chat |
+| **Just record it** | Everything else | Dashboard |
+
+**Every alert must have:** what broke · who is affected · **a link to the runbook** · a link to the dashboard.
+**Always set a duration (for N minutes)**, not an alert the moment a value spikes once.
+
+### 4.1 · Error budget and burn rate
+
+A system with an SLO uses this instead of a fixed error % threshold, because it says "if this goes on, when will the whole month's budget run out?"
+
+- **Budget** = the time you may fail in 30 days → SLO 99.9% = 43 minutes · 99.5% = 3.6 hours · 99% = 7.2 hours
+- **Burn rate** = current error rate ÷ (1 − SLO) → burn 1 = the budget runs out exactly on day 30 · burn 10 = gone in 3 days
+- Set 3 alert levels as in the table, and every level must hold true over both the long window and the short window (short window = 1/12 of the long one), so the alert stops as soon as the system recovers
+
+| Level | burn rate | Long window · short window | Budget already used | SLO 99.9% means errors above | Send to |
+|---|---|---|---|---|---|
+| Fast burn | 14.4 | 1 hour · 5 minutes | 2% of the month in 1 hour | 1.44% | Wake a person |
+| Slow burn | 6 | 6 hours · 30 minutes | 5% of the month in 6 hours | 0.6% | Wake a person |
+| Slow leak | 1 | 3 days · 6 hours | 10% of the month in 3 days | 0.1% | Team chat |
+
+Show the remaining budget on the overview dashboard. When the budget is nearly gone, stop shipping features and fix stability first. Agree this rule with the product owner in advance, not in the middle of an argument.
+
+---
+
+## 5 · Dashboards
+
+Two pages are enough.
+
+| Page | Answers the question | Contains |
+|---|---|---|
+| **Overview** | "Is it normal now?" | The 4 signals for the whole system · dependency status · latest releases |
+| **Deep dive per service** | "Where did it break?" | The 4 signals split by endpoint · queues · database |
+
+- **A vertical line marks the deploy time.** Most problems start after this line, and you see it in one second
+- The overview page must be readable in 10 seconds, so keep it to 6 graphs at most
+- Draw the alert threshold lines on the graphs, so you can see how far the value is from the line
+
+---
+
+## 6 · Business metrics
+
+Technical metrics all green while the business has stalled really happens, and you will not catch it unless you measure it.
+
+| Example | What it catches |
+|---|---|
+| Successful orders per hour | The pay button is broken even though every endpoint returns 200 |
+| Successful login rate | A problem with an external identity provider |
+| Background jobs waiting more than N minutes | The queue is stuck but the API still answers normally |
+| Emails that failed to send | Customers do not get receipts, with no error anywhere |
+
+**Pick 3–5 that are the heart of the business**, and alert when they drop abnormally against the same period last week.
+
+---
+
+## References
+
+- [`prometheus-grafana.md`](prometheus-grafana.md) — open for PromQL · alert rules · Grafana provisioning · voice agent example
+- `ai-engineering` → `references/mcp-server.md` item 1.1 — when an agent must read Prometheus or Grafana through MCP
+- [`sources.md`](sources.md) — open to re-check dated figures, prices and rules, and their sources
+
+
+## reference: postmortem-template.md
+
+<!-- merged from skill `postmortem-template` on 2026-11-27 · description was: Use when writing a blameless post-incident review -->
+# Blameless Postmortem Template
+
+## Contents
+
+- [When to use this skill](#when-to-use-this-skill)
+- [When not to use](#when-not-to-use)
+- [0 · Look for an existing format first (every time)](#0--look-for-an-existing-format-first-every-time)
+- [Core Principles](#core-principles)
+- [Severity Levels](#severity-levels)
+- [Output Template](#output-template)
+- [Blameless Language Guide](#blameless-language-guide)
+- [Quality Checklist](#quality-checklist)
+- [Common Mistakes](#common-mistakes)
+- [Document Look](#document-look)
+- [Full template to copy](#full-template-to-copy)
+
+## When to use this skill
+
+- After any production incident: a full postmortem for SEV1 / SEV2, repeated SEV3, security, customer-facing or data-integrity incidents; a short writeup for any other SEV3 and for SEV4
+- After a near-miss that could have been a major incident
+- After significant bugs that reached production
+- After a security incident
+
+## When not to use
+
+| Task | Use this instead |
+|---|---|
+| The incident is still happening and you need to know what to do now | `runbook-template.md` |
+| An ordinary bug that did not take the real system down | `qa-docs` |
+| Action item "add a load test" (the system went down because of heavy traffic or a full connection pool) | `test-automation` — set p95 and error-rate thresholds · permission gate before firing · smoke test in CI |
+
+## 0 · Look for an existing format first (every time)
+
+Before using the structure or template in this file, check whether the user, customer or project already has its own format:
+
+- **Where to look:** the organisation's incident report format · the severity levels the organisation defines (SEV/P1–P4) · earlier postmortems in `docs/postmortems/` or where the user points
+- **Result:** found → use that format (headings, order, field names, numbering) and say in the reply which file's format you used · not found → use the template in this file as a fallback and say that no existing format was found
+- **Still required either way:** use the organisation's severity names · the blameless principle, a timeline, and action items with owners are required in every format
+
+## Core Principles
+
+1. **Blameless** — focus on systems and processes, not individuals
+2. **Honest** — don't soften facts to protect feelings
+3. **Actionable** — every postmortem produces concrete action items
+4. **Educational** — others should learn from this
+
+## Severity Levels
+
+| Level | Definition | Response Time |
+|-------|-----------|---------------|
+| **SEV1** | Total outage, data loss, security breach | Immediate, 24/7 |
+| **SEV2** | Major feature down, significant user impact | Within 1 hour |
+| **SEV3** | Degraded service, partial impact | Within business hours |
+| **SEV4** | Minor issue, no user impact | Next business day |
+
+## Output Template
+
+Fill every section of the [full template](#full-template-to-copy) at the end of this file (summary · impact · timeline · detail with TTD/TTM/TTR · 5 Whys · went well/wrong/lucky · action items with type · lessons · supporting info). For a SEV3 not repeated, SEV4 or near-miss use the quick postmortem below instead.
+
+## Blameless Language Guide
+
+| ✗ Blameful | ✓ Blameless |
+|------------|--------------|
+| "Alice deployed the bug" | "A bug was deployed in PR #123" |
+| "Bob should have caught this in review" | "The review process didn't catch this; we should add automated checks" |
+| "QA missed this case" | "Our test coverage didn't include this scenario" |
+| "Someone forgot to..." | "The process doesn't ensure that..." |
+| "Human error" | "The system allowed the mistake to happen" |
+
+## Quality Checklist
+
+- [ ] Timeline includes specific times (not vague "morning of")
+- [ ] Root cause goes deep enough (not just "bug in code")
+- [ ] Action items have owners AND due dates
+- [ ] Action items are tracked in actual ticket system
+- [ ] Blameless language throughout
+- [ ] Reviewed by someone NOT involved in incident
+- [ ] Shared with broader team for learning
+
+## Common Mistakes
+
+- "Lessons learned: be more careful" — not actionable
+- Single root cause when there are usually multiple factors
+- Skipping postmortem because "minor" — near-misses teach us most
+
+### Quick postmortem (SEV3 not repeated · SEV4 · near-miss)
+
+One block in the incident channel or ticket, same day — no meeting. Trigger · Detection · action-item Type are the same words as the full template:
+
+```markdown
+**Quick postmortem:** <title> · SEV3 · YYYY-MM-DD · <XX min>
+- Trigger → impact: <what set it off> → <who felt what>
+- Detection: <alert | customer | chance> after <XX min>
+- Mitigation: <what stopped it> after <XX min> from first impact · recovered after <XX min>
+- Root cause: <one sentence>
+- Action: <one item> · @owner · Type <Prevent | Detect | Mitigate | Process> · due YYYY-MM-DD
+```
+
+---
+
+## Document Look
+
+This skill decides **what goes in** the document. It does not decide **how it looks** —
+load the matching skill before writing, not after:
+
+| What is being handed over | Load |
+|---|---|
+| Markdown someone reads (repo, wiki, issue tracker) | `design-gate/polished-document-style` |
+| A rendered `.docx` / `.pptx` / PDF a stakeholder signs off on | `document-design` |
+| The point needs a picture to land | `diagrams`, then `diagrams` |
+
+Default formatting is not neutral — it reads as unfinished work.
+
+## Full template to copy
+
+The full postmortem template, ready to copy and fill in. Section numbers 1–11 below are the ones other files cite (for example section 5, Root Cause Analysis).
+
+````markdown
+## 1. Summary
+
+<3-5 sentences for executives: what happened, impact, what we did, what we learned>
+
+## 2. Impact
+
+- **User-facing:** Yes | No
+- **Users affected:** ~XX,XXX (X%)
+- **Duration:** XX min
+- **Revenue impact:** $XXX (if known)
+- **Data loss:** None | Minor | Significant
+- **SLA breached:** Yes | No
+- **Regulatory implications:** None | <describe> — personal data leaked → `pdpa-compliance` item 8 (notify the สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (Personal Data Protection Committee Office) within 72 hours when the conditions are met)
+
+## 3. Timeline
+
+All times in UTC.
+
+| Time | Event |
+|------|-------|
+| HH:MM | First customer complaint |
+| HH:MM | On-call paged by alert |
+| HH:MM | Investigation started |
+| HH:MM | Root cause identified |
+| HH:MM | Mitigation deployed |
+| HH:MM | Service restored |
+| HH:MM | All clear confirmed |
+
+## 4. What Happened (Detailed)
+
+### Trigger
+What set it off? (deploy · config change · traffic spike · dependency outage · scheduled job) — keep separate from the root cause and from how we noticed
+
+### Detection
+How was the incident detected? Was it automated alerting or customer report?
+- Time to detect (TTD): XX minutes
+- Could we have detected faster? How?
+- If a person noticed before any alert, name the gap type: **coverage** = no rule watched it · **late** = a rule exists but fired too slowly · **noise** = it fired and was ignored. The action item fixes that type (new rule · tighter threshold or window · remove or merge noisy alerts) → alert rules in `observability-basics.md`.
+
+| Measure from first user impact | Minutes |
+|---|---|
+| Time to detect (TTD) | XX |
+| Time to mitigate (impact stops growing) | XX |
+| Time to recover (fully back to normal) | XX |
+
+### Investigation
+What did we look at? What did we rule out?
+- Tools used: ...
+- Wrong turns / red herrings: ...
+
+### Mitigation
+What stopped the bleeding? (Not necessarily the fix)
+- Time to mitigate (TTM): XX minutes
+
+### Resolution
+What was the permanent fix?
+- Time to resolve (TTR): XX minutes
+
+## 5. Root Cause Analysis
+
+Use **5 Whys** technique:
+
+- Why did the service go down? → Database queries timed out
+- Why did queries time out? → Connection pool exhausted
+- Why was the pool exhausted? → A new endpoint didn't release connections
+- Why didn't it release connections? → Missing `finally` block
+- Why wasn't this caught? → No load tests for that endpoint
+
+**Root cause:** <one-sentence statement>
+
+**Contributing factors:**
+- ...
+- ...
+
+## 6. What Went Well
+
+- Monitoring alerted within X minutes
+- Rollback completed quickly thanks to ...
+- Team collaboration on Slack was effective
+- ...
+
+## 7. What Went Wrong
+
+- Took X minutes longer than needed because ...
+- Runbook was outdated
+- Required engineer was offline; no backup
+- ...
+
+## 8. Where We Got Lucky
+
+- Issue happened during business hours; would have been worse at night
+- Customer X didn't notice because they were also having maintenance
+- ...
+
+## 9. Action Items
+
+| # | Action | Owner | Type | Priority | Due Date |
+|---|--------|-------|------|----------|----------|
+| 1 | Add monitoring for X | @alice | Prevent | P1 | YYYY-MM-DD |
+| 2 | Update runbook | @bob | Mitigate | P2 | YYYY-MM-DD |
+| 3 | Add load test for endpoint (see `test-automation`) | @charlie | Prevent | P1 | YYYY-MM-DD |
+
+**Action types:**
+- **Prevent:** stops this from happening again
+- **Detect:** catches it sooner if it happens
+- **Mitigate:** reduces impact when it happens
+- **Process:** improves how we respond
+
+## 10. Lessons Learned
+
+What can other teams learn from this?
+- Lesson 1: ...
+- Lesson 2: ...
+
+## 11. Supporting Information
+
+- Incident channel: #inc-XXX
+- Status page updates: <link>
+- Customer communications: <link>
+- Graphs / dashboards: <link>
+- Related PRs: <links>
+````
+
+
+## reference: prometheus-grafana.md
+
+# Prometheus and Grafana — using them correctly
+
+Part of `incidents-and-monitoring` · the thinking about what to measure and what to alert on is in `SKILL.md` sections 2 · 4 · 5 · this file says how to do it in Prometheus and Grafana · metric names and numbers labelled `ตัวอย่าง` (example) are hypothetical data and must be adjusted to the real system
+
+## Contents
+
+- [1 · The 4 metric types](#1--the-4-metric-types)
+- [2 · Names and units](#2--names-and-units)
+- [3 · Labels and cardinality](#3--labels-and-cardinality)
+- [4 · Common PromQL](#4--common-promql)
+- [5 · Alert rules](#5--alert-rules)
+- [6 · Grafana](#6--grafana)
+- [7 · Voice agent system example](#7--voice-agent-system-example)
+- [8 · Check before sending](#8--check-before-sending)
+- [9 · Sources](#9--sources)
+
+## 1 · The 4 metric types
+
+| Type | What it is | Use when | Example |
+|---|---|---|---|
+| counter | A cumulative value that only goes up and returns to 0 when the process restarts | Counting events that have happened (requests · errors · finished jobs) · read with `rate()`, never the raw value | `http_requests_total` |
+| gauge | The value at that moment, can go up and down | Things that are pending or measurable right now (calls in progress · queue length · memory) | `voice_calls_active` |
+| histogram | Counts measured values into ranges (buckets), with a sum and a count | Durations or sizes where you need p95 · p99 and want to aggregate across many instances | `http_request_duration_seconds` |
+| summary | Computes quantiles on the app side, over a sliding time window | Use only when you do not need to aggregate across instances · the quantiles and window are chosen when writing the code and cannot be changed later | Rare; normally choose histogram |
+
+- Never average quantiles from a summary across several instances; the result has no statistical meaning (the Prometheus docs use this wording)
+- **How to choose** (prometheus.io/docs/practices/histograms/ checked 2026-10-27): if the library and Prometheus you use support it, use a native histogram first, because you can change the percentile and time window later in PromQL · if not supported but you need to aggregate across instances, use a classic histogram · use a summary only when you do not need to aggregate across instances
+- The Prometheus docs recommend native histograms first, but the libraries that support them are still limited; if your library does not support them, use a classic histogram and place buckets so that an edge sits at the SLO value, otherwise the estimated p95 will be off (example in the docs: true p95 about 320 ms is estimated as 443 ms because the bucket is wide from 300 to 450 ms)
+
+## 2 · Names and units
+
+| Rule | Right | Wrong |
+|---|---|---|
+| Start with one word that names the system | `voice_stage_duration_seconds` | `stage_duration` |
+| Use base units: seconds · bytes · ratio 0 to 1 | `_seconds` · `_bytes` · `_ratio` | `_milliseconds` · `_megabytes` · `_percent` |
+| The unit goes at the end, in plural form | `node_memory_usage_bytes` | `node_memory_usage_byte` |
+| A counter ends in `_total` (if it has a unit, the unit comes first) | `process_cpu_seconds_total` · `http_requests_total` | `http_requests_count` |
+| 1 name, 1 unit, 1 meaning | All in seconds | Half in seconds, half in milliseconds |
+| Do not put a label name again in the metric name | `http_requests_total{route=…}` | `http_requests_by_route_total` |
+
+## 3 · Labels and cardinality
+
+Every unique set of label values is 1 new time series. The Prometheus docs warn you to avoid labels whose values are unbounded, such as user id or email.
+
+| Must not be a label | Use instead |
+|---|---|
+| `user_id` · `customer_id` · phone number · email | Leave it out · keep it in logs or traces · if you must count per person, use a database, not a metric |
+| `call_id` · `session_id` · `request_id` · `trace_id` | Logs and traces tied to the same id (`errors-and-logs`) |
+| A full URL that has an id or query string | A route template such as `/orders/{id}` |
+| An error message with variable values | A limited set of error codes such as `reason="timeout"` |
+
+- A label you may use must have all its possible values countable in advance (stage = 3 values · status = 5 groups) · the number of series of one metric is close to the product of the number of values in each label · a histogram multiplies by the number of buckets on top
+- To find which metric makes series explode: open the TSDB status page in the Prometheus UI · the `tsdb_stats` tool of `prometheus-mcp` gives similar information (see `ai-engineering` → `references/mcp-server.md` step 1.1)
+
+## 4 · Common PromQL
+
+| Need | Query | Note |
+|---|---|---|
+| Requests per second | `sum by (route) (rate(http_requests_total[5m]))` | The `[5m]` range should be several times the scrape interval (number not yet checked against the docs) |
+| Error rate | `sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))` | Count 5xx (our fault) apart from 4xx · with no traffic the quotient is NaN and the alert rule will not fire, which can hide a system receiving no requests at all; add a separate rule that alerts on no requests |
+| p95 of latency (classic histogram) | `histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))` | Keep `le` in `sum by` · to split by route, add `route` to `by` |
+| p95 (native histogram) | `histogram_quantile(0.95, sum(rate(http_request_duration_seconds[5m])))` | Use when the library and Prometheus support it |
+| Average latency (for context only, never for deciding) | `rate(http_request_duration_seconds_sum[5m]) / rate(http_request_duration_seconds_count[5m])` | See `SKILL.md` section 2 |
+| Disk will be full in 4 hours | `predict_linear(node_filesystem_avail_bytes[1h], 4*3600) < 0` | An example of saturation that warns ahead of time (not yet checked against the PromQL docs) |
+
+## 5 · Alert rules
+
+Principle from the Prometheus docs: alert on symptoms users feel (latency · errors) at the highest point in the stack you can · wake someone for latency at a single point of the stack · put causes (CPU · GPU · consumer lag) on the dashboard for tracing, and do not wake anyone for them · except for things a person must act on before the system goes down, such as capacity
+
+Exception: a number users feel directly counts as a symptom even if it comes from an underlying system, such as Kafka consumer lag that makes callers wait for an answer (section 7); it may wake someone · lag that affects nobody right away, such as a report job after the call ends, is a cause; put it on the dashboard or the team chat
+
+Every rule must have 4 things
+
+| Item | Where | Reason |
+|---|---|---|
+| `for:` | In the rule | Do not alert the moment the value spikes once · if omitted, the rule fires from the first evaluation round |
+| Severity level | Label `severity` (the name and values are a convention the team sets, not required by Prometheus) | Lets Alertmanager route it to the right place · use 3 levels per `SKILL.md` section 4: wake someone · look during work hours · log it |
+| Runbook link | Annotation `runbook_url` (the key name is a convention; the docs say only that an annotation can hold a runbook link) | The responder starts from a procedure, not from zero at 3 a.m. |
+| `summary` stating the symptom and who is affected | Annotation | Reading it on a phone tells you what to do |
+
+Example (hypothetical thresholds; set them from the real SLO):
+
+```yaml
+groups:
+  - name: voice-agent-symptoms
+    rules:
+      - alert: VoiceTurnLatencyHigh
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(voice_turn_duration_seconds_bucket[5m]))) > 1.5
+        for: 10m
+        labels:
+          severity: page
+        annotations:
+          summary: "ผู้โทรรอคำตอบเกิน 1.5 วินาที (p95) นาน 10 นาที"
+          runbook_url: https://runbooks.example.com/voice/turn-latency
+```
+
+`keep_firing_for` stops alerts from flapping when the value hovers around the threshold · for burn rate alerts see `SKILL.md` section 4.1
+
+## 6 · Grafana
+
+| Topic | How |
+|---|---|
+| 1 dashboard per 1 service | A service that takes requests uses RED: Rate · Errors · Duration · resources (CPU · GPU · disk · connection pool) use USE: Utilization · Saturation · Errors · the Grafana docs say RED stands for the user experience, so set alerts from RED and use USE to trace causes |
+| Keep it as code | Dashboard JSON lives in git · the Grafana docs treat not keeping JSON in version control as a sign the system is not yet in order · when many dashboards look alike, generate them with grafonnet (Jsonnet) or grafanalib (Python) |
+| Load automatically | A provider YAML file in `provisioning/dashboards/` points `options.path` to the JSON folder |
+| Stop edits in the browser from being lost | Set `allowUiUpdates: false` · whoever wants a change edits the JSON in git and opens a PR · loading from files always overwrites the version in the database |
+| Do not copy a dashboard | Use template variables (choose service · environment) on a parent dashboard · the Grafana docs warn that copying means you do not get fixes from the original |
+| Temporary dashboards | Name them starting with `TEST:` and delete when done |
+| uid | Set a fixed `uid` in the JSON so links from alerts do not break · `uid` and `title` must be unique within the same folder |
+
+Example provider (checked against the Grafana docs 2026-10-27):
+
+```yaml
+apiVersion: 1
+providers:
+  - name: services
+    type: file
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: true
+```
+
+## 7 · Voice agent system example
+
+All metric names in this section are set by the team (examples), except `DCGM_FI_DEV_GPU_UTIL` and `kafka_consumergroup_lag*`, which come from exporters
+
+**Latency of each stage of a call** · 1 histogram split by stage with a `stage` label that has limited values
+
+```
+voice_stage_duration_seconds_bucket{stage="stt|llm|tts", le="…"}
+voice_turn_duration_seconds_bucket{le="…"}   # จากผู้โทรพูดจบถึงเสียงตอบแรกออก
+```
+
+- Place buckets densely in the range 0.1 to 3 seconds, for example `0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2, 3, 5`, with an edge at the threshold you set (1.5 seconds in the example of section 5)
+- p95 per stage: `histogram_quantile(0.95, sum by (le, stage) (rate(voice_stage_duration_seconds_bucket[5m])))` · put it in one chart with 3 lines and you see at once which stage eats the time
+- Alert on `voice_turn_duration_seconds` (the symptom callers feel); do not alert on every stage · stages are for tracing causes
+- Never put `call_id` or the caller's phone number as a label · the call id goes to logs and traces
+
+**Kafka consumer lag** · when the pipeline sends call events through Kafka
+
+- The lag value comes from a Kafka exporter · `kafka_exporter` (danielqsj · Apache-2.0 · not an official Apache project · checked 2026-10-27) gives `kafka_consumergroup_lag{consumergroup,topic,partition}` and `kafka_consumergroup_lag_sum{consumergroup,topic}` · if you use another exporter, the names may differ
+- Wake someone when the lag of a consumer that makes callers wait (such as the real-time call summarizer) is high and does not fall for a long time · example `sum by (consumergroup, topic) (kafka_consumergroup_lag_sum) > 1000` with `for: 10m` (hypothetical threshold) · lag of a report job after the call ends is fine to send to the team chat
+- The `partition` label is only for drill-down charts; do not put it in alert rules
+
+**GPU utilization** · the exporter is NVIDIA `dcgm-exporter`
+
+- `DCGM_FI_DEV_GPU_UTIL` is a gauge in % (checked from `etc/default-counters.csv` of the repo 2026-10-27) · this name was set by the exporter and does not follow the rules of section 2; use it as it is
+- GPU is a cause (USE), not a symptom · put it on the dashboard next to the latency of the stages that use the GPU (STT · TTS) · high utilization together with a high p95 of that stage means the machine is saturated and you must add machines or reduce load
+- GPU that stays high for many hours alerts at the look-during-work-hours level; it does not wake anyone
+
+## 8 · Check before sending
+
+- [ ] Every metric has a unit and `_total` per the rules · no label with unbounded values (user · phone · call id)
+- [ ] Latency is a histogram with a bucket edge at the SLO threshold · no decisions from averages
+- [ ] Every alert has `for:` · `severity` · `runbook_url` · `summary` · alerts on symptoms, not on CPU or GPU
+- [ ] Dashboards are JSON in git · provisioned from files · `allowUiUpdates: false`
+- [ ] There is a RED dashboard per service and USE per resource
+
+## 9 · Sources
+
+Checked 2026-10-27
+
+| Topic | Source |
+|---|---|
+| Metric types | prometheus.io/docs/concepts/metric_types/ |
+| Names, units, label cardinality | prometheus.io/docs/practices/naming/ |
+| histogram · summary · `histogram_quantile` · native histogram | prometheus.io/docs/practices/histograms/ |
+| Principle of alerting on symptoms | prometheus.io/docs/practices/alerting/ |
+| Rule syntax `for` · `keep_firing_for` · annotations | prometheus.io/docs/prometheus/latest/configuration/alerting_rules/ |
+| RED · USE · dashboard as code · sprawl | grafana.com/docs/grafana/latest/dashboards/build-dashboards/best-practices/ |
+| Dashboard provisioning | grafana.com/docs/grafana/latest/administration/provisioning/ |
+| `DCGM_FI_DEV_GPU_UTIL` | github.com/NVIDIA/dcgm-exporter → etc/default-counters.csv |
+| `kafka_consumergroup_lag` | github.com/danielqsj/kafka_exporter (not official to Kafka) |
+| `predict_linear` · `[5m]` range vs scrape interval · NaN behavior when dividing by 0 | General team knowledge (not yet checked against the official PromQL pages) |
+
+
+## reference: runbook-template.md
+
+<!-- merged from skill `incident-runbook-template` on 2026-11-27 · description was: Use when writing a runbook or on-call guide -->
+# Runbook Template
+
+## Contents
+
+- [When to use this skill](#when-to-use-this-skill)
+- [When not to use](#when-not-to-use)
+- [Read more when](#read-more-when)
+- [0 · Look for an existing format first (every time)](#0--look-for-an-existing-format-first-every-time)
+- [What's a Runbook?](#whats-a-runbook)
+- [Runbook Quality Standards](#runbook-quality-standards)
+- [Runbook Template](#runbook-template)
+- [Runbook Index and Alert Links](#runbook-index-and-alert-links)
+- [What Makes Runbooks Fail](#what-makes-runbooks-fail)
+- [Game Days](#game-days)
+- [Anti-patterns](#anti-patterns)
+- [Document Look](#document-look)
+- [Full template to copy](#full-template-to-copy)
+
+## When to use this skill
+
+- Writing a runbook for a known failure mode
+- Documenting on-call procedures
+- Creating playbooks for common alerts
+- After a postmortem finds "we need a runbook for X"
+- Onboarding new on-call engineers
+
+## When not to use
+
+| Task | Use this instead |
+|---|---|
+| The incident is over and you must summarise what happened and how to prevent it | `postmortem-template.md` |
+| Setting up a metric alert or dashboard | `observability-basics.md` |
+
+## Read more when
+
+| File | Open when |
+|---|---|
+| [Full template to copy](#full-template-to-copy) (the end of this file) | Every time you start a new runbook. Copy the full template and fill it in |
+| [references/index-and-alert-links.md](index-and-alert-links.md) | If the team has no runbook index page, or alerts do not yet link to a runbook, open this file for examples |
+| [references/game-days.md](game-days.md) | When planning an incident drill to test that a runbook works in practice |
+
+## 0 · Look for an existing format first (every time)
+
+Before using the structure or template in this file, check whether the user, customer or project already has its own format:
+
+- **Where to look:** existing runbooks: `docs/runbooks/` · the on-call team's wiki · the alerting tool in use (PagerDuty · Opsgenie · Grafana) and the real alert names · the organisation's severity levels
+- **Result:** found → use that format (headings, order, field names, numbering) and say in the reply which file's format you used · not found → use the template in this file as a fallback and say that no existing format was found
+- **Still required either way:** alert names, commands and dashboards come from the real system. Do not invent examples.
+
+## What's a Runbook?
+
+A **runbook** answers: "Alert X fired. What do I do?" It is not architecture documentation (the bigger picture) or training material (too much detail).
+## Runbook Quality Standards
+
+A good runbook is:
+
+| Property | Test |
+|----------|------|
+| **Actionable** | Can a tired engineer at 3am follow it? |
+| **Concrete** | Are commands copy-pasteable? |
+| **Tested** | Has someone followed it during a real incident? |
+| **Updated** | Was it last reviewed less than 6 months ago? |
+| **Discoverable** | Can on-call find it from the alert link? |
+| **Concise** | Under 1 page for common cases |
+
+## Runbook Template
+
+The full template is in [Full template to copy](#full-template-to-copy) at the end of this file. Every runbook has these sections in this order, and each section must contain the following.
+
+| Section | Must contain |
+|---|---|
+| Header | Severity · Service · Owner Team · Last Reviewed · Linked Alert |
+| TL;DR (30 seconds) | One paragraph: what broke, what to do first, and whom to call |
+| How to Detect | Symptoms users see and symptoms seen internally · the alert that fires · the dashboard to open |
+| Diagnosis (60 seconds) | A decision flowchart and quick checks written as commands to copy and run, in order |
+| Mitigation Steps | Steps ordered from low risk to high (the same order as `incident-response.md` Phase 3). Every step states Expected effect · **VERIFY** (the command or graph to look at, and the value to expect. If you do not see that value, the step has not worked yet. Do not move to the next step without knowing what the previous step did) and Caveats or If doesn't work · the agent only proposes commands and expected results, and the on-call person runs them or approves them before anything touches production |
+| Escalation Path | Who is called when, in clear minutes |
+| Verification | A checklist to confirm it is really fixed |
+| After Resolution | Log it in the incident channel → update the status page → open a postmortem ticket → update this runbook |
+| Related Runbooks · Background | Links to related runbooks, and a short background of the problem (optional) |
+
+**Mitigation order in the template:** Reduce load (low risk) → Scale up (medium risk) → Rollback recent deploy (higher risk) → Failover to backup region (last resort)
+
+**Escalation order in the template:** If it cannot be fixed in 15 minutes, call the secondary on-call. If two people cannot fix it in 30 minutes, call the service's owning team. If it is still SEV1 after 45 minutes, call the incident commander (IC). If SEV1 runs past 1 hour, call the head of engineering.
+
+**Count it as fixed when** the error rate is back to normal · latency p95 is below the threshold · the status page says "Operational" · there are no new alerts · customers have stopped reporting problems, and you have watched for another 30 minutes.
+
+> Use `postmortem-template.md` skill for the full analysis
+
+## Runbook Index and Alert Links
+
+Keep one index page of runbooks in one place, searchable by service, by alert name, and by the most frequent incidents in the last 90 days.
+
+Every alert **must** link to a runbook through the alert's `runbook_url:` annotation, and should carry a matching `dashboard:` too. Examples of the index page and a Prometheus alerting rule are in [references/index-and-alert-links.md](index-and-alert-links.md).
+
+## What Makes Runbooks Fail
+
+| Problem | Fix |
+|---------|-----|
+| Out of date | Review every 6 months, update after every incident |
+| Too long | Split into 1 runbook per failure mode |
+| Too generic | Be specific to YOUR service |
+| No commands | Include actual copy-paste commands |
+| Not discoverable | Link it from the alert and the index page |
+| No ownership | Each runbook has a team owner |
+| Not tested | Run game days, and follow it during real incidents |
+| Commands rot silently | CI job on every change to `runbooks/`: pull every fenced `bash` block → `bash -n` (parses) · every `./scripts/*.sh` it names exists in the repo · every `kubectl` resource name exists in staging (`kubectl get ... -n staging`) · fail the build on any miss. A command that cannot run at 3am is worse than no runbook (idea from wshobson/agents incident-runbook-templates) |
+
+## Game Days
+
+Test a runbook by deliberately simulating a failure. Each quarter, pick one runbook, simulate the incident in staging, and have on-call follow it. Then update the runbook for the gaps found. The full checklist is in [references/game-days.md](game-days.md).
+
+## Anti-patterns
+
+- **Theoretical runbooks** written by someone who never saw the failure
+- **"Contact the team"** without saying who or how
+- **Treating mitigation as the root-cause fix** (mitigation should be FAST; the fix comes later)
+
+## Document Look
+
+This skill decides **what goes in** the document. It does not decide **how it looks** —
+load the matching skill before writing, not after:
+
+| What is being handed over | Load |
+|---|---|
+| Markdown someone reads (repo, wiki, issue tracker) | `design-gate/polished-document-style` |
+| A rendered `.docx` / `.pptx` / PDF a stakeholder signs off on | `document-design` |
+| The point needs a picture to land | `diagrams`, then `diagrams` |
+
+## Full template to copy
+
+The full template for one runbook, ready to copy and fill in. The rules for what each section must contain are in the section "Runbook Template" above.
+
+````markdown
+# Runbook: <Alert Name or Failure Mode>
+
+| | |
+|--|--|
+| **Severity** | SEV1 \| SEV2 \| SEV3 \| SEV4 (table in `postmortem-template.md`) |
+| **Service** | service-name |
+| **Owner Team** | @team-name |
+| **Last Reviewed** | YYYY-MM-DD |
+| **Linked Alert** | [Grafana/PagerDuty link] |
+
+---
+
+## TL;DR (30 seconds)
+
+> One paragraph: what's broken, what to do first, who to call.
+
+## How to Detect
+
+**Symptoms:**
+- User-facing: ...
+- Internal: ...
+
+**Alerts that fire:**
+- [Alert Name](link) — fires when ...
+- [Another Alert](link) — fires when ...
+
+**Dashboards to check:**
+- [Main Dashboard](link)
+- [Service Health](link)
+
+## Diagnosis (60 seconds)
+
+```mermaid
+flowchart TD
+    Start([Alert fires]) --> Q1{Is the service healthy in dashboard?}
+    Q1 -->|No| A[Check infrastructure]
+    Q1 -->|Yes| Q2{Are errors >5%?}
+    Q2 -->|Yes| B[Check recent deploys]
+    Q2 -->|No| Q3{Is latency high?}
+    Q3 -->|Yes| C[Check downstream services]
+    Q3 -->|No| D[Check alert config - may be false alarm]
+```
+
+### Quick checks (run in order)
+
+**1. Is service responding?**
+```bash
+curl -fsS https://api.example.com/health || echo "DOWN"
+```
+
+**2. Are recent deploys suspicious?**
+```bash
+gh release list --repo our-org/service --limit 5
+```
+
+**3. Check error rate in logs:**
+```bash
+# Last 10 min of 5xx errors
+kubectl logs -n prod deployment/api --since=10m | grep -c '"status":5'
+```
+
+**4. Check downstream dependencies:**
+- Database: [Dashboard link]
+- Redis: [Dashboard link]
+- External API: [Status page link]
+
+## Mitigation Steps
+
+> **Human approval:** an agent only proposes the command and its expected effect. A human on-call runs it or approves it before it touches production (`ground-rules/principle-proceed-on-reversible-work`, `incident-response.md` Phase 3).
+
+Try mitigations in order of risk (lowest first) — the same order as `incident-response.md` Phase 3:
+
+### Step 1: Disable the broken feature or reduce load (low risk)
+```bash
+# Turn off the feature flag of the suspect feature
+./scripts/flag.sh set new-checkout off --env prod
+
+# Or enable rate limiting
+kubectl set env deployment/api -n prod RATE_LIMIT_AGGRESSIVE=true
+```
+
+**Expected effect:** Error rate drops within 2 min
+**VERIFY:** `./scripts/flag.sh get new-checkout --env prod` → `off` · dashboard 5xx panel < 1% for 2 min
+**If doesn't work:** Go to Step 2
+
+### Step 2: Scale up (medium risk)
+```bash
+kubectl scale deployment/api -n prod --replicas=10
+```
+
+**Expected effect:** Latency improves within 3 min
+**VERIFY:** `kubectl get deployment/api -n prod` → READY `10/10` · p95 panel back under threshold
+**Caveats:** Will increase cost, monitor budget alerts
+
+### Step 3: Rollback recent deploy (higher risk)
+```bash
+kubectl rollout undo deployment/api -n prod
+```
+
+**Expected effect:** Reverts to previous version
+**VERIFY:** `kubectl rollout status deployment/api -n prod` → `successfully rolled out` · running image tag = previous release
+**Caveats:** Check for schema migrations before rolling back. A rollout undo does not delete data, but old code may break on a schema the new release already migrated — roll back only if the migration is backward-compatible
+
+### Step 4: Block bad traffic at the WAF or firewall (high risk)
+```bash
+# Block the abusive IP range / path at the web application firewall (WAF)
+./scripts/waf-block.sh --cidr 203.0.113.0/24 --ttl 1h
+```
+
+**Expected effect:** Abusive traffic stops reaching the service
+**VERIFY:** `./scripts/waf-block.sh list` shows the CIDR with TTL · requests from that range in access log → 0 · request rate from real users unchanged
+**Caveats:** Can block real users; set a TTL (time to live) and check the allow list
+
+### Step 5: Failover to backup region (last resort)
+```bash
+# Update DNS to point to backup region
+./scripts/failover-to-us-west.sh
+```
+
+**Expected effect:** All traffic shifts to backup
+**VERIFY:** `dig +short api.example.com` → backup region IP · backup region request rate ≈ previous primary rate · primary → 0
+**Caveats:** Some user data may need migration, full rollback complex
+
+## Escalation Path
+
+```
+You can't resolve in 15 min
+  ↓
+1. Page secondary on-call (PagerDuty group: team-secondary)
+  ↓
+You both can't in 30 min
+  ↓
+2. Page service owner team (team-owner)
+  ↓
+Still SEV1 after 45 min
+  ↓
+3. Page incident commander on-call (IC)
+  ↓
+SEV1 still active after 1h
+  ↓
+4. Page engineering leadership
+```
+
+## Verification (after mitigation)
+
+Confirm the issue is resolved:
+
+- [ ] Error rate back to baseline
+- [ ] Latency p95 < threshold
+- [ ] Status page updated to "Operational"
+- [ ] No new alerts firing
+- [ ] Customer reports stopped
+- [ ] Monitor for 30 min before considering resolved
+
+## After Resolution
+
+1. **Document in incident channel**: what happened, what you did
+2. **Update status page**: clear incident, post resolution message
+3. **Create postmortem ticket**: if SEV1/SEV2, schedule postmortem
+4. **Update this runbook**: if you learned something new
+
+> Use `postmortem-template.md` skill for the full analysis
+
+## Related Runbooks
+
+- [Database connection issues](link)
+- [Cache failure](link)
+- [Authentication service down](link)
+
+## Background / Why this happens
+
+Optional section: brief context on why this failure mode exists.
+Useful for new on-call engineers.
+````
+
+
+## reference: sources.md
+
+# Sources · observability-basics
+
+Source of item 3.1: prometheus.io (metric types · naming · histograms · alerting) and grafana.com (dashboard best practices · provisioning), checked 2026-10-27 · full links are at the end of `references/prometheus-grafana.md`
+
+
+---
+
 # skill: context-budget
 
 Use when a task reads large material or writes long output
@@ -198,799 +1448,3 @@ Open it when working on a Windows machine through Git Bash or PowerShell · ever
 - `perl -i` or `sed -i` on a CRLF file: a regex anchored to the line end with `$` must allow for `\r` (`(\r?)$`), or the edit silently does not apply
 - `cd` in Bash does not carry across commands · use a full quoted path, because folder names often contain spaces and `&`
 - A `.cmd` script that ends with `pause` waits for a key · when running it from an agent, pass empty stdin (`< /dev/null`), save the output to a file, and read the end of the file
-
-
----
-
-# skill: architecture
-
-Use when choosing an architecture, reviewing one or writing an ADR
-
-# architecture — choose the shape of a system, review it, and record the decision
-
-> **One rule:** start with the simplest shape that meets the real requirements (usually a modular monolith), and write down why each big choice was made, with the options it beat.
-
-## Pick the part
-
-| Job (what the user says) | Open |
-|---|---|
-| "Monolith or microservices?", "should this be serverless?", splitting a monolith | [`references/architecture-patterns.md`](references/architecture-patterns.md) |
-| Deeper pattern catalogue: CQRS, event sourcing, saga, API gateway, strangler fig | [`references/advanced-patterns.md`](references/advanced-patterns.md) and [`references/core-patterns.md`](references/core-patterns.md) |
-| "Review this architecture" against quality needs and risks, with the `solution-architect` agent | [`references/architecture-review.md`](references/architecture-review.md) |
-| "Record why we chose X", an ADR, a decision that will be hard to undo | [`references/adr-writer.md`](references/adr-writer.md) and [`assets/adr.md`](assets/adr.md) |
-| A written architecture overview for the team or a customer | [`references/architecture-overview-template.md`](references/architecture-overview-template.md) |
-| Scoring two or three options side by side | [`templates/options-score.json`](templates/options-score.json) |
-
-## Steps every part shares
-
-1. **Name the real requirements first.** Write the load, data size, team size, uptime and budget that the shape must meet. Mark any number you do not know as `(รอยืนยัน)` (awaiting confirmation).
-2. **Compare at least 2 options.** One of them may be "do nothing". Say which one wins and why, in plain words.
-3. **Keep the shape simple.** Microservices too early is a common mistake: start with a monolith, and split only when a measured limit forces it.
-4. **Record the decision** as an ADR when it is hard to reverse, or when a person will later ask why.
-
-## Check before done
-
-- Every choice names its trade-off, and every unknown number is marked `(รอยืนยัน)`, never guessed.
-- An ADR uses the format already in the project if one exists (look in `docs/adr/`, `docs/decisions/` or `.adr-dir` first), continues the latest number, and never reuses a number, even for a superseded ADR.
-- A risk in a review is scored `Likelihood (1 to 3) × Impact (1 to 3)` and has evidence (a config line, a metric, an incident or a file). A risk without evidence stays marked as unverified.
-- Security, data and money flows named in the design go on to `security-gate`, `security-audit` or `pdpa-compliance` as the case needs.
-
-## References
-
-- [`references/architecture-overview-template.md`](references/architecture-overview-template.md) and [`references/architecture-review.md`](references/architecture-review.md) — write-up templates
-- [`references/adr-writer.md`](references/adr-writer.md) — the full ADR rules
-
-
-## reference: adr-writer.md
-
-<!-- merged from skill `adr-writer` on 2026-11-27 · description was: Use when recording why an architecture choice was made -->
-# Architecture Decision Record (ADR) Writer
-
-## When to use this skill
-
-- Choosing between two or more technical options
-- Significant change to existing architecture
-- Deprecating a technology or pattern
-- Documenting "why" for future team members
-
-## 0 · Find the existing format first (every time)
-
-Before using the structure or template in this file, check whether the user, client or project already has its own format:
-
-- **Where to look:** existing ADRs (Architecture Decision Records): `docs/adr/` · `docs/decisions/` · `doc/architecture/decisions/` · `adr/` · the `.adr-dir` file → check the format (Nygard · MADR · Y-statement), the file naming and the latest number.
-- **Result:** if found, use that format (headings, order, field names, running number) and say in the reply which file it came from. If not found, use the template in this file as the fallback and say that no existing format was found.
-- **Always, whichever format:** continue the number from the latest file. Use the team's existing status names.
-
-## ADR Numbering
-
-- Sequential: ADR-0001, ADR-0002, ...
-- Never reuse numbers, even if ADR is superseded
-- Save as `docs/decisions/ADR-NNNN-<slug>.md` (see `workspace-rules/document-naming` and `project-docs`)
-- Keep an index at `docs/decisions/README.md` — one table `| ADR | Decision | Status | Date |` — add a row when an ADR is created and edit the row when its status changes, so nobody has to open 20 files to find the live decisions (idea from wshobson architecture-decision-records)
-
-## Status Lifecycle
-
-```
-Proposed → Accepted → Deprecated/Superseded
-              ↓
-           Rejected (if not accepted)
-```
-
-## Output Template
-
-Copy **[`assets/adr.md`](../assets/adr.md)** and fill it in. Do not write the outline from memory.
-
-- Do not add, remove or reorder headings and `**fields:**`. A section marked `<!-- optional -->` may be deleted whole when it does not apply.
-- A value you do not know yet → `(รอยืนยัน)`, never a guess and never the template's placeholder.
-- Before handing over, run the shared checker until it passes (paths from this skill's folder):
-
-  ```bash
-  python <โฟลเดอร์ skill polished-document-style ใน plugin superuser>/scripts/check_outline.py assets/adr.md <your ADR file>
-  ```
-
-  It flags missing or reordered headings, missing fields, changed table headers, and anything still unfilled (`<...>`, `YYYY-MM-DD`, `XXXX`, `...`, a field still listing every option).
-
-## Quality Checklist
-
-Before finalizing:
-
-- [ ] Title clearly states the decision (not just the topic)
-- [ ] Context explains WHY this decision is needed now
-- [ ] At least 2 options considered (even if one is "do nothing")
-- [ ] Trade-offs are honest — every choice has downsides
-- [ ] Consequences include both positive AND negative
-- [ ] Consequences name **one way to confirm the decision is still followed** — a test, a lint or dependency rule, or a review-checklist line (MADR calls this Confirmation); "we will be careful" is not one
-- [ ] Could a new team member understand this in 6 months?
-- [ ] `check_outline.py` passes
-
-## Anti-patterns
-
-- Writing ADR after implementation is done (write BEFORE)
-- Editing accepted ADRs (create new one that supersedes it instead)
-
----
-
-## Document Look
-
-This skill decides **what goes in** the document. It does not decide **how it looks** —
-load the matching skill before writing, not after:
-
-| What is being handed over | Load |
-|---|---|
-| Markdown someone reads (repo, wiki, issue tracker) | `design-gate/polished-document-style` |
-| A rendered `.docx` / `.pptx` / PDF a stakeholder signs off on | `document-design` |
-| The point needs a picture to land | `diagrams`, then `diagrams` for project documents (`diagrams` only for README / PR notes) |
-
-
-## reference: advanced-patterns.md
-
-# Architecture Patterns — Advanced Pattern Catalogue
-
-Details moved out of [SKILL.md](architecture-patterns.md). Load this file when the decision involves one of these patterns.
-
-## Contents
-
-- [Pattern 4: CQRS (Command Query Responsibility Segregation)](#pattern-4-cqrs-command-query-responsibility-segregation)
-- [Pattern 5: Event Sourcing](#pattern-5-event-sourcing)
-- [Pattern 6: Saga (Distributed Transactions)](#pattern-6-saga-distributed-transactions)
-- [Pattern 7: API Gateway](#pattern-7-api-gateway)
-- [Pattern 8: Strangler Fig (Migration)](#pattern-8-strangler-fig-migration)
-
----
-
-## Pattern 4: CQRS (Command Query Responsibility Segregation)
-
-**Use one model for writes and a separate model for reads.**
-
-```
-Commands ──► Write Model ──► Event Store
-                              │
-                              ▼
-                          Projector
-                              │
-                              ▼
-Queries ◄── Read Models (denormalized for query)
-```
-
-**When to use:**
-- Read load and write load are very different
-- Complex reporting / dashboards
-- Multiple read views from same data
-
-**When NOT to use:**
-- Simple create/read/update/delete (CRUD) apps (far too much)
-- Reads must always show the latest write
-
----
-
-## Pattern 5: Event Sourcing
-
-**Store every change as an event, not just the current state.**
-
-```
-Instead of:           Store:
-Account                Events:
-  balance: $100        ├─ AccountOpened
-                       ├─ Deposit($50)
-                       ├─ Deposit($75)
-                       └─ Withdraw($25)
-
-State is computed from events
-```
-
-**When to use:**
-- Strong audit/compliance requirements
-- Need to replay history
-- Questions about the past ("balance at date X")
-- Complex business logic with many state transitions
-
-**When NOT to use:**
-- Apps with simple state (too much)
-- No team experience with it
-- Don't need history/audit
-- You must be able to delete data, e.g. under GDPR (events are hard to delete)
-
-> Note: **CQRS and Event Sourcing both add a lot of complexity. Use them only where they pay off.**
-
----
-
-## Pattern 6: Saga (Distributed Transactions)
-
-**When several services must all succeed or all roll back.**
-
-### Orchestration (centralized)
-```
-Orchestrator
-   │
-   ├──► Service A (do step 1)
-   │    [if fail → Orchestrator triggers compensations]
-   ├──► Service B (do step 2)
-   └──► Service C (do step 3)
-```
-
-### Choreography (decentralized)
-```
-Service A ──Event──► Service B ──Event──► Service C
-   ▲                                            │
-   └──────────── Compensation Event ────────────┘
-```
-
-| | Orchestration | Choreography |
-|---|--------------|--------------|
-| Visibility | ✓Central | ✗Distributed |
-| Coupling | ~ Coupled to orchestrator | ✓Loosely coupled |
-| Debugging | ✓Easier | ✗Hard |
-| Adding services | ~ Update orchestrator | ✓Add subscriber |
-
-**Choose orchestration** when: complex flow, need clear visibility
-**Choose choreography** when: simple flow, many independent teams
-
----
-
-## Pattern 7: API Gateway
-
-```
-Clients ──► API Gateway ──► Multiple Services
-              │
-              ├─ Routing
-              ├─ Auth
-              ├─ Rate limit
-              ├─ Logging
-              └─ Aggregation
-```
-
-**Tools:** Kong, AWS API Gateway, Envoy, Tyk, NGINX
-
-**Use when:** external clients call many services, and you want auth, rate limits and logging in one place
-
----
-
-## Pattern 8: Strangler Fig (Migration)
-
-**Move off a monolith step by step.**
-
-```
-Phase 1:    Phase 2:           Phase 3:
-[Monolith]  [Mono] [NewSvc]    [NewSvc1] [NewSvc2]
-                ▲    │              ▲
-                └────┘ Proxy routes  └── Old Monolith deprecated
-                  selective traffic
-```
-
-**Steps:**
-1. Pick one business area (bounded context) to pull out
-2. Build new service for that context
-3. Add a proxy or feature flag that routes part of the traffic
-4. Gradually shift traffic to new service
-5. Delete old code when fully migrated
-
-> **Safer than rewriting everything at once.**
-
-
-## reference: architecture-overview-template.md
-
-# Architecture Overview Document Template
-
-**Contents:** one full template in 1 block: Context · Quality Attributes · High-Level Architecture · Components · Data Flow · Tech Stack · Cross-Cutting Concerns · Trade-offs · References
-
-Open this only when you actually need to write this kind of document · put `(รอยืนยัน)` (awaiting confirmation) on anything you do not know
-
-## Standard Output: Polished Architecture Overview
-
-```markdown
-# Architecture: <System Name>
-
-| | |
-|--|--|
-| **Document Type** | Architecture Overview |
-| **Version** | 1.0 |
-| **Status** | Draft |
-| **Date** | YYYY-MM-DD |
-| **Architect** | @name |
-| **Related ADRs** | ADR-0001 (`docs/decisions/ADR-0001-database-choice.md`), ADR-0002 (`docs/decisions/ADR-0002-api-style.md`) |
-
----
-
-## Table of Contents
-
-1. [Context](#1-context)
-2. [Quality Attributes](#2-quality-attributes)
-3. [High-Level Architecture](#3-high-level-architecture)
-4. [Components](#4-components)
-5. [Data Flow](#5-data-flow)
-6. [Tech Stack](#6-tech-stack)
-7. [Cross-Cutting Concerns](#7-cross-cutting-concerns)
-8. [Trade-offs](#8-trade-offs)
-
----
-
-## 1. Context
-
-> What problem does this solve? Why now?
-
-## 2. Quality Attributes (Priority Order)
-
-| Rank | Attribute | Target | Why |
-|:----:|-----------|--------|-----|
-| 1 | Performance | < 200ms p95 | Customer-facing |
-| 2 | Security | PDPA compliant | Legal req |
-| 3 | Scalability | 10k RPS | Growth plan |
-| 4 | Cost | < $5k/month | Budget |
-
-## 3. High-Level Architecture
-
-_[รูปภาพรวมสถาปัตยกรรม: User → CDN → Load Balancer → API Gateway → Auth / App → Redis · PostgreSQL · Queue → Worker. วาดเป็นรูปสไตล์เดียวกับเอกสารด้วย skill `diagrams` ไม่ใช้ Mermaid]_
-
-## 4. Components
-
-| Component | Responsibility | Technology | Owner |
-|-----------|----------------|------------|-------|
-| API Gateway | Routing, rate-limit | Kong | Platform |
-| Auth Service | JWT, OAuth | Node.js | Security |
-| App Service | Business logic | Node.js + NestJS | App Team |
-| Database | Persistence | PostgreSQL 16 | DBA |
-| Cache | Session, hot data | Redis 7 | Platform |
-
-## 5. Data Flow
-
-_[รูปลำดับ Data Flow: User → API → App → DB แล้วตอบกลับ. วาดด้วย skill `diagrams`]_
-
-## 6. Tech Stack
-
-| Layer | Technology | Rationale |
-|-------|-----------|-----------|
-| Frontend | React + Next.js (ใส่เวอร์ชันที่ใช้จริง) | SSR, ecosystem |
-| Backend | Node.js + NestJS | Team expertise |
-| Database | PostgreSQL 16 | ACID + JSON |
-| Cache | Redis 7 | Standard |
-| Infra | AWS (ECS Fargate) | Cost + ops simplicity |
-| CI/CD | GitHub Actions | Already in use |
-
-## 7. Cross-Cutting Concerns
-
-| Concern | Approach |
-|---------|----------|
-| Authentication | JWT with refresh tokens |
-| Logging | Structured JSON → CloudWatch |
-| Monitoring | Prometheus + Grafana |
-| Alerting | PagerDuty (P1), Slack (P2-P3) |
-| Error Handling | Standard error envelope, Sentry |
-
-## 8. Trade-offs
-
-| Decision | Chose | Over | Reason |
-|----------|-------|------|--------|
-| Database | PostgreSQL | MongoDB | Strong consistency needed |
-| Hosting | ECS Fargate | EKS | Lower ops burden |
-| API Style | REST | GraphQL | Simpler caching, client maturity |
-
-> **Known Limitations:** Single-region deployment limits availability to 99.9%. Multi-region planned for v2.
-
-## References
-
-- ADR-0001: Database choice (`docs/decisions/ADR-0001-database-choice.md`)
-- ADR-0002: API style (`docs/decisions/ADR-0002-api-style.md`)
-```
-
-
-## reference: architecture-patterns.md
-
-<!-- merged from skill `architecture-patterns` on 2026-11-27 · description was: Use when choosing monolith, microservices or serverless -->
-# Architecture Patterns
-
-## When to use this skill
-
-- Architecture decisions for a new system
-- Choosing communication patterns between services
-- Splitting a monolith into modules or microservices
-- Designing event-driven systems
-- Implementing Command Query Responsibility Segregation (CQRS), Event Sourcing or Saga
-- Reviewing existing architecture
-- Making decisions big enough for an Architecture Decision Record (ADR)
-
----
-
-## High-Level Architecture Choice
-
-### Decision tree
-
-```
-How many engineers? Team count? Domain complexity?
-│
-├─ <10 engineers, 1 team
-│  └─ Monolith (modular monolith)
-│
-├─ 10-50 engineers, 2-5 teams
-│  └─ Modular monolith OR few services
-│
-├─ 50+ engineers, 5+ teams
-│  └─ Consider microservices (only if needed)
-│
-└─ Any size + spiky/event-driven workload
-   └─ Add serverless for that piece
-```
-
----
-
-## Patterns 1–3, communication and cross-cutting decisions
-
-Details are in [references/core-patterns.md](core-patterns.md). Load it after the decision tree picks a direction:
-
-- Pattern 1: Modular Monolith (the default) · Pattern 2: Microservices · Pattern 3: Serverless / Functions
-- Communication: synchronous vs asynchronous (event-driven), and when to choose which
-- Cross-cutting: database per service vs shared DB · caching tiers · idempotency · decision matrix template
-
----
-
-## Patterns 4–8: CQRS, Event Sourcing, Saga, API Gateway, Strangler Fig
-
-Details for each are in [references/advanced-patterns.md](advanced-patterns.md). Load that file when the decision involves one of these:
-
-- Pattern 4: CQRS (Command Query Responsibility Segregation)
-- Pattern 5: Event Sourcing
-- Pattern 6: Saga (Distributed Transactions)
-- Pattern 7: API Gateway
-- Pattern 8: Strangler Fig (Migration)
-
----
-
-## Anti-patterns
-
-- **Microservices too early** — start with a monolith
-- **Distributed monolith** — services that must deploy together
-- **God service** — one service that does everything
-- **Chatty interfaces** — one request fans out into many service calls (N+1)
-- **Shared database across microservices** — all the coupling, none of the isolation
-- **Synchronous calls in critical path** — cascading failures
-- **No bulkheads** (no limits that isolate one service's resources) — one slow service drags everything down
-- **Resume-driven architecture** — using K8s/microservices to look fancy
-
----
-
-## Quick Reference: When to Use What
-
-| Need | Pattern |
-|------|---------|
-| Small team, fast iteration | Modular monolith |
-| Independent team deploys | Microservices |
-| Spiky background jobs | Serverless |
-| High write throughput, complex reads | CQRS |
-| Full audit trail, view state at any past time | Event Sourcing |
-| Multi-service transaction | Saga |
-| Reduce service-to-service complexity | Service mesh |
-| Multiple external clients | API Gateway |
-| Migrate legacy system | Strangler Fig |
-
----
-
-## Always Reference
-
-When you make a decision, record it with the **adr-writer** skill. Architecture decisions are trade-offs. Future you, or whoever replaces you, needs to know why.
-
-**Read more when needed:** [`architecture-overview-template.md`](architecture-overview-template.md) — architecture overview template
-
-
-## reference: architecture-review.md
-
-<!-- merged from skill `architecture-review` on 2026-11-27 · description was: Review existing or proposed architecture with the solution-architect agent against non-functional requirements and risks. -->
-Use the `solution-architect` agent to perform an architecture review of: **the user's request**
-
-The solution architect should:
-
-1. **Initial Discovery** — gather:
-   - Current architecture docs (existing diagrams, Architecture Decision Records (ADRs))
-   - System scope (which components, boundaries)
-   - Review purpose: pre-implementation, mid-build, or operating system
-   - Stakeholder concerns driving the review
-   - Recent incidents or pain points
-
-2. **Document current architecture:**
-   - Create Context-Container-Component-Code (C4) model views (Context, Container, Component) as figures with the `diagrams` skill (not plain Mermaid)
-   - List components + responsibilities
-   - Map data flows
-   - Identify integration points
-
-3. **Evaluate against quality attributes:**
-
-   **Performance**
-   - Latency targets vs measured
-   - Throughput requirements
-   - Caching strategy
-   - Database query patterns
-
-   **Scalability**
-   - Horizontal vs vertical
-   - Bottlenecks (CPU, memory, network, DB)
-   - Stateful vs stateless components
-   - Auto-scaling readiness
-
-   **Security**
-   - Authentication / authorization
-   - Data encryption (transit + rest)
-   - Secrets management
-   - Attack surface
-   - (Hand off detailed threat model to `security-engineer`)
-
-   **Reliability**
-   - Single points of failure
-   - Failure modes
-   - Disaster recovery
-   - Backup + restore tested
-
-   **Cost**
-   - Current monthly spend
-   - Cost per service / per request
-   - Optimization opportunities
-
-   **Maintainability**
-   - Tech debt accumulated
-   - Tooling gaps
-   - Documentation quality
-   - Team familiarity
-
-4. **Apply architecture patterns** (use `architecture-patterns.md` skill):
-   - Is the chosen pattern appropriate?
-   - Are we suffering from anti-patterns (distributed monolith, etc.)?
-   - Would refactoring to a different pattern help?
-
-5. **Identify risks** — walk every component through 6 lenses so nothing hides behind the one the stakeholder named: data loss · security exposure · availability (single point of failure, no rollback) · cost run-away · lock-in (vendor, one-person knowledge) · change cost (idea from ECC production-audit)
-
-   Score each risk `Likelihood (1–3) × Impact (1–3)` and attach evidence (config line · metric · incident · file); a risk with no evidence stays `(ยังไม่ได้ตรวจ)` and never scores above Medium
-
-   | Severity | Score | Definition |
-   |----------|-------|------------|
-   | Critical | 7–9 | Will fail / cause outage soon |
-   | High | 5–6 | Significant risk within 12 months |
-   | Medium | 3–4 | Known limitation, manageable |
-   | Low | 1–2 | Future consideration |
-
-   Summary line uses the house review scale: Critical–High = สูง · Medium = กลาง · Low = ต่ำ
-
-6. **Propose improvements** with trade-offs:
-   - Quick wins (low effort, high impact)
-   - Strategic changes (require investment)
-   - Things to NOT do (anti-patterns to avoid)
-
-7. **Produce polished architecture review document** using `design-gate/polished-document-style` skill:
-   - Executive summary
-   - Current state diagrams (`diagrams` house style)
-   - Quality attribute scorecard
-   - Risk register
-   - Recommendations prioritized
-   - ADRs needed (list for follow-up)
-   - Sign-off section
-
-8. **Hand-off suggestions:**
-   - Detailed threat model → `security-engineer`
-   - Implementation of changes → `developer`
-   - Cost optimization details → `devops-engineer`
-   - Refactoring plan → `project-manager`
-
-
-## reference: core-patterns.md
-
-# Architecture Patterns — Core Patterns and Cross-Cutting Decisions
-
-Details moved out of [SKILL.md](architecture-patterns.md). Load this file once the decision tree has pointed at a pattern, or when the choice involves communication style, data ownership, caching or idempotency.
-
-## Contents
-
-- [Pattern 1: Modular Monolith](#pattern-1-modular-monolith)
-- [Pattern 2: Microservices](#pattern-2-microservices)
-- [Pattern 3: Serverless / Functions](#pattern-3-serverless--functions)
-- [Communication Patterns](#communication-patterns)
-  - [Synchronous (Request-Response)](#synchronous-request-response)
-  - [Asynchronous (Event-Driven)](#asynchronous-event-driven)
-  - [When to choose which](#when-to-choose-which)
-- [Cross-Cutting Decisions](#cross-cutting-decisions)
-  - [Database per service vs Shared DB](#database-per-service-vs-shared-db)
-  - [Caching tiers](#caching-tiers)
-  - [Idempotency](#idempotency)
-- [Decision Matrix Template](#decision-matrix-template)
-
----
-
-## Pattern 1: Modular Monolith
-
-**The 2026 default for most teams.** One deployable app, split into modules with strict boundaries.
-
-```
-┌─────────────────────────────────────┐
-│   Single deployable application     │
-│ ┌───────┐ ┌───────┐ ┌───────────┐  │
-│ │Module │ │Module │ │  Module   │  │
-│ │  A    │ │  B    │ │     C     │  │
-│ └───────┘ └───────┘ └───────────┘  │
-│   ▲           ▲           ▲         │
-│   └── Strict module boundaries ──┘  │
-└─────────────────────────────────────┘
-         │
-         ▼
-    Single DB (or per-module schemas)
-```
-
-**When to use:**
-- Small/medium team (up to about 50 engineers; same bands as the decision tree in SKILL.md)
-- You need to ship changes fast
-- Operations needs are simple
-- All parts can deploy together
-
-**When NOT to use:**
-- Multiple teams needing independent deploys
-- Features need very different scaling
-- Parts need different tech stacks
-
-**Implementation tips:**
-- Enforce module boundaries (e.g., NestJS modules, Java packages, Go internal/)
-- Each module exposes a public interface
-- Don't let one module read another module's tables
-- One DB, with a separate schema per module
-
----
-
-## Pattern 2: Microservices
-
-**When you've outgrown the monolith.**
-
-```
-┌──────┐  ┌──────┐  ┌──────┐
-│ Svc A│  │ Svc B│  │ Svc C│
-└──┬───┘  └──┬───┘  └──┬───┘
-   │ ▲      │ ▲      │ ▲
-   │ │      │ │      │ │     ← Each owns its DB
-   ▼ │      ▼ │      ▼ │
-  ┌──┴┐    ┌──┴┐    ┌──┴┐
-  │DB │    │DB │    │DB │
-  └───┘    └───┘    └───┘
-```
-
-**When to use:**
-- Independent teams (Conway's Law)
-- Different scaling needs per service
-- Services need different languages or stacks
-- Mature continuous integration and delivery (CI/CD) and monitoring already in place
-
-**When NOT to use (most projects):**
-- Small team — the extra overhead slows everyone down
-- No Kubernetes (K8s) or infrastructure-as-code (IaC) skills on the team
-- Can't afford distributed tracing
-- Business areas don't have clear boundaries yet
-
-**Hidden costs:**
-- Much harder to operate (more services to deploy, monitor and debug)
-- Network latency between services
-- Transactions across services are hard
-- Bugs are harder to trace
-- You need a service mesh and a monitoring stack
-
-> **Microservices are an organizational scaling pattern**, not a tech pattern. Adopt them only when teams blocking each other is the real bottleneck.
-
----
-
-## Pattern 3: Serverless / Functions
-
-**For spiky, event-driven workloads.**
-
-```
-Event ──► Function ──► Service / DB / Queue
-```
-
-**Good fits:**
-- Async background processing
-- Scheduled tasks (cron)
-- Glue code between services
-- Spiky / unpredictable traffic
-- Image/video processing pipelines
-
-**Bad fits:**
-- Long-running processes (the limit is usually 15 min)
-- Processing that must keep state between calls
-- Frequent calls that need a fast response (cold starts add delay)
-- Heavy traffic all day (the bill climbs fast)
-
----
-
-## Communication Patterns
-
-### Synchronous (Request-Response)
-
-```
-Client ──HTTP/gRPC──► Server
-       ◄──Response───
-```
-
-| Protocol | When |
-|----------|------|
-| REST | Public APIs, simple CRUD |
-| GraphQL | Mobile clients, multiple read patterns |
-| gRPC | Internal service-to-service |
-| WebSocket | Real-time bidirectional |
-
-**Pros:** Easy to reason about and debug
-**Cons:** Services depend on each other directly, one failure spreads to the next, hard to scale each part on its own
-
-### Asynchronous (Event-Driven)
-
-```
-Producer ──► Topic/Queue ──► Consumer(s)
-         (publish)         (subscribe)
-```
-
-| Tech | When |
-|------|------|
-| Kafka | High throughput, event sourcing, replay needed |
-| RabbitMQ | Traditional queuing, work distribution |
-| SQS/SNS | AWS-native, simpler than Kafka |
-| NATS | Lightweight, low-latency |
-| Redis Pub/Sub | Simple, messages are not stored |
-
-**Pros:** Services don't depend on each other directly, survive failures better, scale more easily
-**Cons:** Data is consistent only after a delay (eventual consistency), harder to debug, message order is hard to guarantee
-
-### When to choose which
-
-```
-Need immediate response? ─Yes─► Sync
-                         └─No──► Async
-
-Is producer impacted by consumer? ─Yes─► Sync
-                                  └─No──► Async
-
-Multiple consumers? ─Yes─► Async (pub/sub)
-                   └─No──► Either
-```
-
----
-
-
-## Cross-Cutting Decisions
-
-### Database per service vs Shared DB
-
-| | Shared DB | DB per service |
-|---|-----------|----------------|
-| Coupling | ✗High | ✓Low |
-| Consistency | ✓ACID (all-or-nothing transactions) | ~ Eventual |
-| Schema changes | ✗Coordinate | ✓Independent |
-| Performance | ✓Easy joins | ✗Network calls |
-| Use when | Monolith | Microservices |
-
-### Caching tiers
-
-```
-Browser cache ──► CDN ──► Reverse Proxy ──► App Cache (Redis) ──► DB
-       1                  2                       3                4
-       ▲                                                           ▲
-       Closest to user (fastest)              Furthest (last resort)
-```
-
-Each tier is faster than the next (the gap depends on your system; measure it). CDN = content delivery network.
-
-### Idempotency
-
-**Always design APIs so a repeated request does no extra harm:**
-```
-Client retries → Server detects duplicate → Same result, no side effect
-```
-
-Methods:
-- Idempotency key header (Stripe pattern)
-- A time window in which the server drops duplicates
-- Methods that are safe to repeat by nature (PUT, unlike POST)
-
----
-
-## Decision Matrix Template
-
-When proposing architecture, compare options:
-
-```markdown
-| Factor | Weight | Option A | Option B | Option C |
-|--------|:------:|:--------:|:--------:|:--------:|
-| Performance | 30% | 8 | 9 | 7 |
-| Cost | 20% | 9 | 6 | 8 |
-| Team skill | 20% | 9 | 5 | 7 |
-| Operations | 15% | 8 | 5 | 7 |
-| Future-proof | 15% | 6 | 9 | 7 |
-| **Total** | 100% | **8.10** | 7.00 | 7.20 |
-```

@@ -37,6 +37,17 @@ The project's own look beats the platform part's starter theme. Full text, with 
 ### 0.1 · Visual direction, before the first screen of a new project or new design
 Open `references/direction-steps.md` (section 0.1): 1 hero screen · reference app · 3 different directions · comparison page · choose 1 · identity.
 
+### 0.2 · Easiest to use, before how it looks (every screen)
+The owner wants the simplest screen a first-time user can finish without help (2026-12-24). When looks and ease conflict, ease wins.
+1. **Name the one job** of the screen in a sentence, then count its main path (taps · fields · pages) and write the numbers in the spec or report. Remove a step, field or option whenever the job still works without it.
+2. **Ask only what the system cannot know.** Fill in the signed-in user, compute totals, and never turn every table column into an input. An optional field stays off the screen until a case needs it.
+3. **Start with the usual answer filled in** (today, last used, most common), always changeable.
+4. **Show the common, tuck away the rare** under "เพิ่มเติม" or a menu. Never hide the one thing people came for.
+5. **Say it in the user's words**, with a text label on every icon that is not universal. If it needs a manual or a tour, simplify the screen instead.
+6. **Keep the page light**: native controls and CSS before a library, images at display size, long lists loaded in pages, nothing moving or polling while idle (`code-craft` step 8).
+
+Check: walk the main path as a new user. Every point where you stop to think is a point to fix.
+
 ### 1–8 · Spacing scale `4 8 12 16 24 32 48 64` · type scale · visual order · sections · contrast · 5 states · motion · density
 Open `references/screen-rules.md` (sections 1–8) for the full rules, tables and exceptions. The core of each:
 1. Every padding · margin · gap is on the scale, except measured values listed in `references/scales.md`
@@ -56,6 +67,7 @@ Before sending, go through item 3 of `design-gate/no-ai-look`. For HTML work, ru
 
 ## Check before done
 - Spacing from the scale, at most 5 font sizes, 1 primary button, the 5 states present, contrast passes.
+- Main path counted and walked as a new user; no field the system could fill in (section 0.2).
 - Rendered and looked at; beauty gate scored by a reviewer who did not make it (mockups).
 - `design-gate/no-ai-look` item 3 and eye gate 3.2 done; the work closes with the line `ด่านก่อนลงมือ:`.
 

@@ -210,7 +210,7 @@
 ---
 
 ### 2. ui-craft
-**ใช้กับ:** graphic-designer, ux-designer
+**ใช้กับ:** ai-engineer, blockchain-engineer, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-engineer, game-developer, graphic-designer, healthcare-engineer, insurance-engineer, iot-engineer, legaltech-engineer, mobile-engineer, qa-tester, quant-analyst, security-engineer, solution-architect, ux-designer
 **ไม่กำหนดสีและฟอนต์** — คุมเฉพาะระยะ ขนาด ลำดับ และสถานะ
 **Includes:** สเกลระยะห่าง `4 8 12 16 24 32 48 64`, สเกลตัวอักษร 5 ขั้นพร้อม line-height สำหรับไทย, ลำดับความเด่น 4 ระดับ (ปุ่มหลัก 1 ปุ่มต่อหน้า), เลือกระหว่างระยะห่าง/เส้น/พื้นหลัง/เงา, ตัวเลข contrast ที่ต้องผ่าน, **5 สถานะที่ทุกหน้าจอต้องมี** (ว่าง กำลังโหลด ผิดพลาด มีบางส่วน สำเร็จ), งบเวลา animation, ความหนาแน่น 3 แบบ
 **Anti-patterns ที่กันไว้:** แก้ "ดูไม่สวย" ด้วยการเพิ่มสี, เส้นคั่นทุกอย่าง, เงาใต้ทุกการ์ด, สร้างขนาดตัวอักษรใหม่เรื่อย ๆ, สร้าง state ตอนเจอ bug, placeholder แทน label, สีอย่างเดียวบอกสถานะ
@@ -286,7 +286,7 @@
 ---
 
 ### 11. security-gate
-**ใช้กับ:** ai-engineer, blockchain-engineer, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-engineer, game-designer, game-developer, growth-specialist, healthcare-engineer, insurance-analyst, insurance-engineer, iot-engineer, legaltech-engineer, mobile-engineer, qa-tester, quant-analyst, reverse-engineer, security-analyst, security-engineer, solution-architect
+**ใช้กับ:** ai-engineer, blockchain-engineer, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-engineer, game-designer, game-developer, growth-specialist, healthcare-engineer, insurance-analyst, insurance-engineer, iot-engineer, legaltech-engineer, mobile-engineer, qa-tester, quant-analyst, reverse-engineer, security-analyst, security-engineer, solution-architect, ux-designer
 **Description:** Use when writing code securely, or before shipping or merging code
 
 ---
@@ -393,7 +393,7 @@
 ---
 
 ### 29. code-craft
-**ใช้กับ:** ai-engineer, blockchain-engineer, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-engineer, game-designer, game-developer, growth-specialist, healthcare-engineer, insurance-analyst, insurance-engineer, iot-engineer, legaltech-engineer, mobile-engineer, qa-tester, quant-analyst, reverse-engineer, security-analyst, security-engineer, solution-architect
+**ใช้กับ:** ai-engineer, blockchain-engineer, clinical-data-analyst, data-engineer, developer, devops-engineer, devrel-engineer, ecommerce-engineer, fintech-engineer, game-designer, game-developer, growth-specialist, healthcare-engineer, insurance-analyst, insurance-engineer, iot-engineer, legaltech-engineer, mobile-engineer, qa-tester, quant-analyst, reverse-engineer, security-analyst, security-engineer, solution-architect, ux-designer
 **Description:** Use when writing, changing or reviewing code, simple and readable
 
 ---

@@ -1,3 +1,137 @@
+# skill: stack-mql
+
+Use when writing MQL4 or MQL5 code for MetaTrader
+
+# stack-mql — an Expert Advisor (EA) that sends orders correctly on every broker
+
+> **One rule:** every order goes through the pre-send checker and every returned result is read · an EA that "works in the tester" but does not check is not done.
+
+## Use when
+
+- Writing or reviewing an EA, indicator or script for MetaTrader 4 (MT4) or MetaTrader 5 (MT5)
+- Porting between MT4 and MT5
+- Preparing an EA for the MQL5 Market or for self-sale
+
+Not for: strategy, risk and backtest criteria → the project's trading spec (repo prompt set: `prompt/software-development/trading-system-prompt.md`; someone with only the plugin does not have it, so ask the owner for the spec) · backtest formulas → agent `quant-analyst` · only a `.ex5` and no source → `reverse-engineering` (`references/mql5-ex5.md`; extract behaviour in the Strategy Tester and rewrite, do not decompile)
+
+## Steps
+
+1. **Know the platform:** `.mq4` = MQL4 (MT4) · `.mq5` = MQL5 (MT5) · `.mqh` = an include, shareable if the differing parts sit behind `#ifdef __MQL5__`. In MQL4 put `#property strict` in every file. Differences that break a port, return codes, compile and command-line backtest → [`references/platform.md`](references/platform.md).
+2. **Compile when a terminal exists.** On a machine without one, write "ยังไม่ได้ compile" in the report; never say it passed.
+3. **Pass every order through the pre-send checker:**
+
+| Check | Do this |
+|---|---|
+| volume | round down to `SYMBOL_VOLUME_STEP` · between `SYMBOL_VOLUME_MIN` and `SYMBOL_VOLUME_MAX` |
+| price | `NormalizeDouble(price, _Digits)` |
+| Stop Loss (SL) / Take Profit (TP) | at least `SYMBOL_TRADE_STOPS_LEVEL` × `_Point` away from the current price |
+| modifying | not when the price is within `SYMBOL_TRADE_FREEZE_LEVEL` · do not resend the same values |
+| margin | `OrderCalcMargin` (MT5) · `AccountFreeMarginCheck` (MT4) before sending |
+| order count | less than `ACCOUNT_LIMIT_ORDERS` (0 = unlimited) |
+| symbol | `SYMBOL_TRADE_MODE` is not disabled · market is open |
+| MT5 whole set | `OrderCheck()` before `OrderSend()` |
+
+4. **Read every returned result.** Requote / off quotes → retry at most 3 times, with a new price each time. Not enough money / invalid stops → do not retry; log and stop that trade.
+5. **Convert pips at one place only:** a 5-digit price (3-digit for JPY pairs) → 1 pip = 10 points.
+6. **Structure the EA:**
+   - `OnInit` validates every input (wrong value → `INIT_PARAMETERS_INCORRECT`), creates handles; `OnDeinit` releases them. MT5 indicators: handle once in `OnInit`, then `CopyBuffer`.
+   - Do heavy logic once per new bar (compare `iTime(_Symbol, _Period, 0)` with a remembered value), not on every tick.
+   - A magic number per EA + symbol + strategy; manage only orders whose magic matches, never manual orders or another EA's.
+   - Never keep important state only in a variable: `OnInit` rebuilds state from positions/orders with a matching magic; values that cannot be rebuilt (such as today's loss total) go in `GlobalVariableSet` or a file in `MQL5\Files` / `MQL4\Files`.
+   - Use server time (`TimeCurrent`) for bars and sessions; it is not Thai time and shifts with daylight saving. In the tester `TimeGMT()` equals the simulated server time (https://www.mql5.com/en/docs/dateandtime/timegmt), so news and session filters based on GMT take the offset as an input.
+   - Keep signal · lot size · order sending · managing open orders separate; the signal is a pure function from bar data to a result.
+   - Log every decision to send or not send: server time · symbol · reason · price · spread · returned result. Do not log every tick.
+7. **Test:**
+   - Script test: feed fixed data to the signal and lot-size functions and compare (MQL has no standard test framework).
+   - Backtest: MT5 "Every tick based on real ticks" for results used to decide; MT4 reports modelling quality every time; spread · commission · swap set to the real account, not 0.
+   - Cover at least 3 symbols with different digits (EURUSD · USDJPY · XAUUSD), at least 2 timeframes, netting and hedging (MT5), and a capital so small the minimum lot cannot be sent.
+   - Never judge from optimized results: use MT5's forward period or split in-sample / out-of-sample yourself; report the period not used for optimizing.
+   - `OnTester()` returns the criterion the spec defines.
+8. **Security:** passwords, API keys and license keys never go in code or `.set`. `WebRequest` works only with URLs the user added to the terminal's allow list; say in the manual which URLs to add.
+9. **If selling:** MQL5 Market rules (no DLL, no account lock, the check must see real orders, no profit promise) and self-sale license lock → [`references/market-and-license.md`](references/market-and-license.md).
+
+## Check before done
+
+- Compiles with 0 errors 0 warnings (or the report says it was not compiled because there is no terminal)
+- Every order passes the checker · every returned result is read and logged
+- Magic number · state can be rebuilt after a restart · orders with a non-matching magic are untouched
+- Every input has a default and a range checked in `OnInit`
+- Backtest uses real spread · commission · swap · the reported result comes from a period not used for optimizing
+- Cases cover at least 3 symbols · 2 timeframes (· netting and hedging for MT5)
+- Selling on the Market: no DLL · no account or symbol lock · the description promises no profit
+
+## References
+
+- [`references/platform.md`](references/platform.md) — open when compiling, backtesting from the command line, porting MT4 ↔ MT5, reading result codes, or hunting a trap (double compare, index shift, ECN SL/TP)
+- [`references/market-and-license.md`](references/market-and-license.md) — open when the EA will be sold
+
+General principles: `code-craft` · `test-automation` · `errors-and-logs` · `web-service-essentials`
+
+
+## reference: market-and-license.md
+
+# Selling on the MQL5 Market and self-sale · stack-mql
+
+Open when the EA will be sold, or when it needs a license lock.
+
+## MQL5 Market
+
+Last checked 2026-10-20 · source: https://www.metatrader5.com/en/terminal/help/market/market_sell · the rules can change; re-check before submitting
+
+- Submit a single compiled file (`.ex5` / `.ex4`) · indicators · sounds · images embedded as resources · **no Dynamic Link Library (DLL)**
+- **Do not restrict by account number or account type** · the Market locks machines and the number of activations itself · our license system below is for self-sale channels only.
+- The automatic check runs the EA in the tester on several symbols and timeframes · the EA must really send orders in every one of those conditions (sending none = fail) · having every item of the pre-send checker is what makes it pass.
+- Do not promise profit in the description · the product name in Latin letters is at most 50 characters with no version number · state it if it works only with hedging or netting.
+
+## Self-sale (not through the Market)
+
+- Lock the license with the account number (`ACCOUNT_LOGIN`) + an expiry date, checked in `OnInit`.
+- Do not give the customer the `.mq4` / `.mq5` · `.ex4` / `.ex5` files can be partly decompiled, so do not put secret rules only inside the EA.
+
+
+## reference: platform.md
+
+# MT4 and MT5: compile, backtest and port differences · stack-mql
+
+Open when compiling or backtesting from the command line, porting between MT4 and MT5, or reading a returned result code.
+
+| Step | MT5 | MT4 |
+|---|---|---|
+| compile | `metaeditor64.exe /compile:"MQL5\Experts\X.mq5" /log` | `metaeditor.exe /compile:"MQL4\Experts\X.mq4" /log` |
+| compile result | a `.log` file next to the source file · 0 errors 0 warnings | same |
+| backtest from the command line | `terminal64.exe /config:"tester.ini"` (section `[Tester]`: `Expert` · `Symbol` · `Period` · `FromDate` · `ToDate` · `Model` · `Report` · `ShutdownTerminal=1`) | `terminal.exe` + an MT4-style config file (fewer options) |
+
+Last checked 2026-10-20 · source: https://www.metatrader5.com/en/terminal/help/start_advanced/start · re-check this page before use
+
+Compiling and testing need a terminal (Windows, or the Wine build MetaQuotes distributes for macOS / Linux).
+
+## Differences that break a port
+
+| Topic | MT4 | MT5 |
+|---|---|---|
+| order model | an order = a position (`OrderSend` · `OrderSelect` · `OrdersTotal`) | order · position · deal are separate · use `CTrade` (`Trade\Trade.mqh`) |
+| account | always hedging | netting or hedging → read `ACCOUNT_MARGIN_MODE` · netting allows 1 position per symbol |
+| order filling | no choice | FOK / IOC read from the flags in `SYMBOL_FILLING_MODE` (Market / Exchange Execution) · RETURN works in every mode except Market Execution · pending orders use RETURN |
+| indicator | returns the value at once (`iMA(...)`) | create the handle once in `OnInit`, then `CopyBuffer` · release it in `OnDeinit` |
+| order send result | `GetLastError()` (130 invalid stops · 134 not enough money · 138 requote · 146 trade context busy) | `MqlTradeResult.retcode` (10009 done · 10008 placed (pending order) · 10010 done partial = success · 10004 requote · 10014 invalid volume · 10015 invalid price · 10016 invalid stops · 10018 market closed · 10019 not enough money · 10030 invalid filling) |
+| order events | none; you must poll | `OnTradeTransaction` |
+
+## Traps where the code looks right but really breaks
+
+Adapted from ThomasPraun/mql-developer · MIT.
+
+- `double` cannot be compared with `==`; `NormalizeDouble` both sides or compare against a tolerance.
+- In MT4, closing several orders must loop from `OrdersTotal()-1` down to 0 because the index shifts after a close.
+- Some ECN brokers do not accept SL/TP in `OrderSend`, so send first and then `OrderModify`.
+- `WebRequest` blocks until it gets a reply and cannot be used in indicators and the tester.
+- One MT4 terminal can trade with only one EA at a time (error 146); wait and retry, do not resend at once.
+- A series array has index 0 = the latest bar; always mark with `ArraySetAsSeries`, never guess the direction.
+
+Sample code for each checker item → https://www.mql5.com/en/articles/23204 (read it and write your own; do not copy the whole file)
+
+
+---
+
 # skill: spec-to-code-loop
 
 Use when building test-first from a spec and mockups
@@ -3650,639 +3784,3 @@ Usage snippets for the Node and Python routers: [`references/per-stack.md`](per-
 # Sources · auth-implementation-patterns
 
 - Password policy (minimum 15 characters as the only factor, 8 inside multi-factor authentication, breached-password check, no composition rules, no forced rotation, maximum at least 64): NIST SP 800-63B-4 §3.1.1.2, https://pages.nist.gov/800-63-4/sp800-63b.html, checked 2026-10-14.
-
-
----
-
-# skill: errors-and-logs
-
-Use when code can fail, needs retry or timeout, or writes logs
-
-# errors-and-logs — handle failures on purpose and write logs people can read
-
-> **One rule:** catch an error only when you can really do something about it, and log each failure once, at the outermost layer.
-
-## Pick the part
-
-| Job (what the user says) | Open |
-|---|---|
-| Code calls a network, database, file or another system; "should I retry?"; "the user sees a blank error" | [`references/error-handling-patterns.md`](references/error-handling-patterns.md) |
-| Writing or reviewing log lines, log levels, log files, "nothing in the log" | [`references/logging-standards.md`](references/logging-standards.md) |
-| Code for a specific stack (.NET, Angular, Node, Python) | [`references/per-stack.md`](references/per-stack.md) |
-
-## Steps every part shares
-
-1. **Decide where the error is handled.** Inner layers (DB, HTTP, files) let it pass or turn it into a domain error. Business logic catches only where a real fallback exists. The outermost layer (controller, handler, main) catches everything, logs once, and returns an answer the user understands.
-2. **Sort the failure before you act.** A user mistake, a transient failure, a rate limit, a permanent failure, or our own bug. Only a transient failure or a rate limit may retry, and only after the time the server asks for.
-3. **Give every outside call a timeout.** Most libraries wait forever by default. The total retry time must be shorter than the caller's own timeout.
-4. **Write the log line in the shared format.** Time with timezone, level 5 characters wide, an 8-character correlation id, the source module, one sentence, then `key=value` context. Read `references/logging-standards.md` section 1 for the full layout.
-5. **Show the user a message they can act on, and log the detail.** Never send a stack trace or SQL text to the user.
-
-## Check before done
-
-- **Never log** passwords, tokens or API keys, cookies or Authorization headers, OTP or PIN, card numbers or CVV, national ID numbers, health data, or full payloads that hold personal data. Check that a test log with `password` and `token` prints `***`.
-- Never write an empty `catch`, and never `return null` in place of an error. If you really swallow an error, write the reason in a comment next to it.
-- A write that retries carries an idempotency key, or a customer may be charged twice.
-- A person waiting on a screen gets at most 1 automatic retry, then a retry button they press themselves.
-- Each outside dependency has at least one failure-path test (timeout, 5xx, bad payload).
-
-## References
-
-- [`references/sources.md`](references/sources.md) and [`references/error-handling-patterns.md`](references/error-handling-patterns.md) — error patterns and where the ideas came from
-- [`assets/logger.node.js`](assets/logger.node.js) and [`assets/logger_py.py`](assets/logger_py.py) — tested logger starters with password masking
-- Retry numbers for background jobs live in `async-messaging`; alarms and error-rate metrics live in `incidents-and-monitoring`
-
-
-## reference: error-handling-patterns.md
-
-<!-- merged from skill `error-handling-patterns` on 2026-11-27 · description was: Use when writing code that can fail, with retry and timeout -->
-# Error handling
-
-## Contents
-
-- [When to use this skill](#when-to-use-this-skill)
-- [When to use another skill, or use it alongside](#when-to-use-another-skill-or-use-it-alongside)
-- [1 · Where to catch, where to let it pass](#1--where-to-catch-where-to-let-it-pass)
-- [2 · The message to the user ≠ the message in the log](#2--the-message-to-the-user--the-message-in-the-log)
-- [3 · Classify before deciding](#3--classify-before-deciding)
-- [4 · Timeout and retry](#4--timeout-and-retry)
-- [5 · Circuit breaker](#5--circuit-breaker)
-- [6 · Partial failure](#6--partial-failure)
-- [7 · Check before sending](#7--check-before-sending)
-- [References](#references)
-
-> **The one rule:** catch an error only when you **can really do something about it.**
-> Catching it and doing nothing is worse than not catching, because the system keeps going while it is already broken inside.
-
-## When to use this skill
-
-- Writing code that calls the network, a database, files, or another team's system
-- Deciding whether to retry, how many times, and how long to wait
-- The user sees "an error occurred" and does not know what to do next
-- Tracing a problem and finding nothing in the log because someone caught and discarded the error
-
-## When to use another skill, or use it alongside
-
-| Task | Skill | |
-|---|---|---|
-| The JSON shape of errors the API sends out | `web-service-essentials` · `api-design` | instead |
-| Log line format and data masking | `logging-standards.md` | instead |
-| Fixing one specific bug someone reported | `fix-at-source/targeted-fix` | instead |
-| Steps when the system is really down | `incidents-and-monitoring` | instead |
-| Error-rate metrics and alerts | `incidents-and-monitoring` | alongside |
-| Where a failed background job goes next | `async-messaging` | alongside |
-| Error messages that must be translated into several languages | `i18n-and-locale` | alongside |
-| Tests for failure cases | `test-automation` | alongside |
-
----
-
-## 1 · Where to catch, where to let it pass
-
-| Layer | What to do |
-|---|---|
-| Innermost layer (calls DB, HTTP, files) | **let it pass**, or convert it into a domain error that has meaning |
-| Business logic layer | catch only where there is a real fallback (a default value, a backup data source) |
-| **Outermost layer** (controller, handler, main) | **catch everything** · log once · convert to an answer the user understands |
-
-> **Log in one place only, the outermost layer.** If every layer catches, logs, and rethrows,
-> 1 error becomes 10 log lines and nobody knows they are the same event.
-
-**3 things you must never do:**
-
-```csharp
-try { ... } catch { }                      // wrong: swallowed silently
-try { ... } catch (Exception) { return null; }   // wrong: the caller gets null and never learns what happened
-catch (Exception ex) { log.Error(ex); throw; }   // wrong: logs again at every layer
-```
-
-**If you really mean to swallow it, write the reason:**
-
-```csharp
-catch (SmtpException ex)
-{
-    // swallowed on purpose — a failed notification email should not make the order fail
-    log.Warning(ex, "ส่งอีเมลยืนยันไม่สำเร็จ orderId={OrderId}", order.Id);
-}
-```
-
----
-
-## 2 · The message to the user ≠ the message in the log
-
-| | The user sees | The log keeps |
-|---|---|---|
-| Content | what happened · what to do next | stack trace · variable values · request id |
-| Language | the user's language | English is fine |
-| Internal detail | **none at all** | allowed |
-| Link between the 2 sides | **a reference code** | the same code |
-
-```
-Wrong: "เกิดข้อผิดพลาด" (An error occurred)   the user cannot tell what to do
-Wrong: "SqlException: timeout expired"      leaks internal detail, and they cannot read it anyway
-Right: "บันทึกไม่สำเร็จเพราะระบบตอบช้า ลองอีกครั้งใน 1 นาที (อ้างอิง: 01J9Z8K)"
-       (Save failed because the system was slow. Try again in 1 minute. Reference: 01J9Z8K)
-```
-
-**A good message has 3 parts**: what happened · why (if you can say) · what to do next.
-The reference code is the same correlation id as in `logging-standards.md`.
-
----
-
-## 3 · Classify before deciding
-
-| Type | Example | What to do | Log level |
-|---|---|---|---|
-| **User mistake** | incomplete input, wrong format | tell them to fix it · **do not retry** | no log needed |
-| **Transient** | timeout · 503 · deadlock · dropped connection | **may retry** | warning |
-| **Rate limited** | 429 Too Many Requests | may retry **after the time `Retry-After` gives** (if absent, use the formula in §4) · never fire faster than that | warning |
-| **Permanent** | 404 · 401 · data fails a condition | do not retry · say so clearly | warning |
-| **Our bug** | null reference · cannot convert the type | do not retry · **someone must fix it** | error |
-| **Inconsistent data** | totals do not match, an impossible state | stop · **call a person** | error + alert |
-
-> **Retrying an error that no number of tries will cure means firing again at a system that is already down, so it falls harder.**
-> Sending `400` or `401` another 100 times gets the same answer.
-
----
-
-## 4 · Timeout and retry
-
-**Every call that leaves the process needs a timeout** — the default in most libraries is "wait forever"
-
-| Call | A timeout that works in general |
-|---|---|
-| Ordinary database query | 5–10 seconds |
-| Internal HTTP | 3–5 seconds |
-| External HTTP | 10–30 seconds |
-| Heavy background job | set it from the real work, and it must be possible to cut it off |
-
-**The retry formula** (service-to-service calls · jobs in a queue use the numbers in [`async-messaging`](../../async-messaging/SKILL.md) §4 · when a person sits waiting on the screen → see the last item below):
-
-```
-at most 3 tries · exponential delay + jitter
-try 1 waits 1 second · try 2 waits 2 · try 3 waits 4  (each ±20% random)
-```
-
-- **You need the random part** — otherwise every instance retries at the exact same moment and hits the target system again together
-- **The total retry time must be less than the caller's timeout**, or the caller has given up while we are still trying
-- **Retrying a write needs an idempotency key**, or the customer is charged twice (see `api-design`)
-- **A person sits waiting on the screen** → at most 1 automatic retry, then show a "ลองอีกครั้ง" (try again) button for them to press (do not use the 3 tries of the formula above)
-
----
-
-## 5 · Circuit breaker
-
-When the target is down, firing more does not help. It only makes us hang along with it.
-
-```
-closed (normal) → N failures in a row → open (do not call at all, answer with an error at once)
-                → wait X seconds → half-open: let 1 request try → success: back to closed · failure: stay open
-```
-
-A default that works: if 5 calls fail in a row within 30 seconds, keep the circuit open for 60 seconds.
-
-**Add one when** — calling an external system that has gone down before · calling across several services · a slow target spreads the slowness to us
-**Not needed when** — calling your own database · a job that runs once a day
-
----
-
-## 6 · Partial failure
-
-Work that handles many items must be able to answer **"8 of 10 succeeded, where did the other 2 go?"**
-
-| Style | Fits |
-|---|---|
-| All or nothing (transaction) | money · stock · anything that breaks when half done |
-| Do what you can, then report the items that failed | data import · notifying many people |
-
-The second style must **return the failed items with a reason for each**, not just say "some items failed".
-
-**Cleanup must always run**, whether or not the main work succeeds: closing files, returning connections, deleting temp files.
-Use `finally` / `using` / `with` / `defer` instead of repeating it on every exit path.
-
----
-
-## 7 · Check before sending
-
-Go through this against the diff every time you touch code that calls outside the process
-
-- [ ] Every `catch` clearly does one of these: handles it and goes on · converts it to an error of its own layer and throws on · lets it pass to the outermost layer to log (section 1) — no `catch` that logs and rethrows
-- [ ] Every outside call (HTTP · DB · queue · file) has a deliberate timeout and retries only the transient types in section 3 · a write that retries has an idempotency key (section 4)
-- [ ] The message to the user says what to do next · no stack trace or table name goes out (section 2) · the log for the same error has a correlation id and enough data to reproduce it
-- [ ] Outcomes the business expects (not found · insufficient balance · duplicate) are return values or types the caller must handle, not exceptions
-- [ ] Each outside dependency has at least 1 failure-path test (timeout · 5xx · bad payload), and a test confirms that partial failure follows section 6 and does not fail the whole page
-- [ ] None of these 4 kinds of silent failure swallowing:
-  - **optional chaining or `?? default`** that lets a missing value pass with nobody knowing (`order?.total ?? 0` turns an order that failed to load into a zero total)
-  - **falling back to a mock or sample data outside tests** — the live system shows fake data and looks normal
-  - **retries run out, then silence** — after the last try it returns empty or success, throws no error, and tells the caller nothing
-  - **a catch that logs and carries on in the UI** — the user sees a normal screen although the data never arrived; show an error state they can see
-
-## References
-
-- [`sources.md`](sources.md) — where the checklist ideas came from
-
-
-## reference: logging-standards.md
-
-<!-- merged from skill `logging-standards` on 2026-11-27 · description was: Use when writing or reviewing code that logs -->
-# Logging Standards
-
-## Contents
-
-- [When to use this skill](#when-to-use-this-skill)
-- [When **not** to use it](#when-not-to-use-it)
-- [1 · Line format — the same in every language](#1--line-format--the-same-in-every-language)
-- [2 · Log levels — write them to match their meaning](#2--log-levels--write-them-to-match-their-meaning)
-- [3 · Correlation id — what makes logs usable](#3--correlation-id--what-makes-logs-usable)
-- [4 · Log files](#4--log-files)
-- [5 · What must never go into a log](#5--what-must-never-go-into-a-log)
-- [6 · Ready-to-use code](#6--ready-to-use-code)
-- [7 · Checking the work](#7--checking-the-work)
-- [8 · Anti-patterns not covered above](#8--anti-patterns-not-covered-above)
-- [9 · Links to other skills](#9--links-to-other-skills)
-
-> **The one rule:** Logs exist for a person to read at 3 a.m. when the system is down, not while writing the code.
-> If a line does not help answer "what happened, to whom, and when", do not write it.
-
-## When to use this skill
-
-- Starting any new project (service, API, worker, batch, desktop, frontend)
-- Someone asks for "a log file", or asks about log format and levels
-- You are chasing a production problem and find that the existing logs are unusable
-
-## When **not** to use it
-
-- You need metrics or tracing (Prometheus, OpenTelemetry). That is a different topic from logs, so use `incidents-and-monitoring`.
-- You are building a service health endpoint. Use `web-service-essentials`.
-
----
-
-## 1 · Line format — the same in every language
-
-```
-2026-08-31 09:42:13.482 +07:00  INFO   [a3f9c1b2] orders  สร้างคำสั่งซื้อสำเร็จ  orderId=1042 userId=57 ms=134
-└───────── time + timezone ─────────┘ └level┘  └ cid ┘ └source┘ └─ message ─┘  └──── context k=v ────┘
-```
-
-| Part | Rule |
-|---|---|
-| time | `YYYY-MM-DD HH:mm:ss.SSS ±HH:MM` — **the timezone is required**, or you cannot compare logs across machines |
-| level | Left-aligned, 5 characters wide (`INFO ` `WARN ` `ERROR` `DEBUG` `FATAL`), so the columns line up |
-| cid | An 8-character correlation id in square brackets. If there is none, use `[--------]` (also 8 characters, so the columns line up) |
-| source | The module or class that writes the log, not the file name |
-| message | One sentence, with no variables embedded in the string |
-| context | `key=value` separated by spaces. If a value contains a space, wrap it in `"` |
-
-**Why not JSON:** This file is mainly for people to open and `grep`. This format still works with `grep "\[a3f9c1b2\]"` or `awk`, but the eye reads it at once without any tool.
-When you must ship logs to a central system such as Grafana Loki or Elasticsearch, Logstash, Kibana (ELK), add one more JSON sink (the destination logs are sent to). But **do not drop the text file**.
-
-**1 event = 1 line**, except a stack trace, which follows indented by 4 spaces.
-
----
-
-## 2 · Log levels — write them to match their meaning
-
-| Level | Use when | Example |
-|---|---|---|
-| `FATAL` | The app is about to die and cannot continue | Cannot connect to the DB at start |
-| `ERROR` | This job failed **and someone must look** | Saving an order failed |
-| `WARN` | Abnormal, but the system can continue | Retry number 2, disk down to 10% |
-| `INFO` | An important business event | Order created, user logged in, job started/finished |
-| `DEBUG` | Details for chasing problems — **off in production** | Values computed along the way |
-| `TRACE` | Step-by-step detail — turn on only when really chasing | Raw payload |
-
-> Warning: **an `ERROR` that nobody needs to act on is a `WARN`.** If ERROR fires every minute until people stop looking,
-> you have just destroyed your own alarm system.
-
-The default is `DEBUG` in dev and `INFO` in production, adjustable with the env var `LOG_LEVEL`. **No new build is needed; just restart (or reload the config).** .NET reads it from `appsettings.json` instead (see `per-stack.md`).
-
----
-
-## 3 · Correlation id — what makes logs usable
-
-One request uses one id from start to finish, so every line that comes from that request has the same id.
-
-```
-Client ──X-Request-Id?── API Gateway ──┬── Service A ──┐
-                        (create if none)└── Service B ──┴─→ every line has the same cid
-```
-
-- Take it from the header **`X-Request-Id`** only when it matches `^[A-Za-z0-9-]{1,64}$`. If it is missing or does not match, create a new one (`uuid v4`, first 8 characters). For the reason, see `web-service-essentials` item 3.
-- **Always return it in the response header**, so the customer can send the id when reporting a problem and we can trace it at once.
-- Pass it to the downstream service on every cross-system call.
-- Store it with a mechanism that is separate per request: `AsyncLocalStorage` (Node) · `ContextVar` (Python)
-  · `IHttpContextAccessor`/`LogContext` (.NET). **Never use a global variable**, because ids mix as soon as several requests run at once.
-
----
-
-## 4 · Log files
-
-```
-logs/
-  app-20260831.log        all levels · rotate at midnight · keep 30 days · max 100MB per file
-  error-20260831.log      ERROR/FATAL only · keep 90 days
-  fatal.log               uncaught exceptions (app died)
-```
-
-- Set the folder with the env var `LOG_DIR`. **Never hardcode the path.**
-- Compress old files (`.gz`) and **retention is required**. Otherwise the disk fills and the system goes down from its own logs.
-- In a container, also log to stdout (besides the file) so `docker logs` works.
-- `logs/` must be in `.gitignore`.
-
----
-
-## 5 · What must never go into a log
-
-Passwords · tokens/API keys · cookies/Authorization headers · OTP/PIN · credit card numbers/CVV ·
-**national ID numbers** · health data · full payloads that contain personal data
-
-Helper already provided: the redaction function (which hides secret values) checks **whether the key name contains a forbidden word** (`userPassword`, `pwd`,
-`accessToken` are all caught) and replaces the value with `***`. It checks up to 4 levels deep inside an object.
-
-> **Log injection** — A value from a user may contain `\n`. If you let it through, the user can "forge" a fake log line,
-> which misleads readers and breaks parsers. So the provided code strips `\r\n\t` from every value and from the main message.
-
----
-
-## 6 · Ready-to-use code
-
-| File | Stack | Status |
-|---|---|---|
-| `assets/logger.node.js` | Node/TS — winston + winston-daily-rotate-file | ✓ Run and tested 2026-10-25 (Node 22.23.2 · winston 3.19.0 · winston-daily-rotate-file 5.0.0 · password redaction · correlation id · strips line breaks in the main message and values) |
-| `assets/logger_py.py` | Python — stdlib only, nothing to install | ✓ Run and tested 2026-10-25 (Python 3.13.5 · same test set) |
-| `per-stack.md` | .NET (Serilog) + Angular | Caution: not yet compiled or tested |
-
-```js
-// Node
-const { withCorrelation } = require('./logger.node');
-const log = withCorrelation(req.id).child({ source: 'orders' });
-log.info('สร้างคำสั่งซื้อสำเร็จ', { orderId: 1042, ms: 134 });
-log.error('บันทึกไม่สำเร็จ', err);          // pass an Error directly; the stack is added for you
-```
-
-```python
-# Python
-from logger_py import setup_logging, get_logger, set_correlation_id
-setup_logging(app_name="myapi")             # once, when the app starts
-log = get_logger("orders")
-log.info("สร้างคำสั่งซื้อสำเร็จ", extra={"ctx": {"order_id": 1042, "ms": 134}})
-log.exception("บันทึกไม่สำเร็จ")             # inside except — the stack is added for you
-```
-
----
-
-## 7 · Checking the work
-
-```bash
-# no leftover print/console.log in production code
-grep -rnE "console\.(log|error)|Console\.WriteLine|^\s*print\(" src/ --include="*.ts" \
-  --include="*.js" --include="*.cs" --include="*.py" | grep -v test | head -30
-
-# the output logs are readable and greppable
-tail -n 50 logs/app-*.log
-grep "a3f9c1b2" logs/app-*.log          # does one request show every line?
-```
-
-- [ ] Every line has all of: time+timezone · level · cid · source
-- [ ] `grep` with one cid shows the story of that request from start to finish
-- [ ] No secrets leak: log an object with `password` and `token`, and you must see `***`
-- [ ] Feeding in a value that contains `\n` produces no fake line
-- [ ] With `LOG_LEVEL=INFO`, DEBUG really disappears
-- [ ] Files rotate daily and have retention (left for 1 month, the disk must not fill)
-- [ ] `logs/` is in `.gitignore`
-- [ ] The response sends `X-Request-Id` back to the customer
-
----
-
-## 8 · Anti-patterns not covered above
-
-- **A silent `try { } catch (e) { }`** — log at least 1 line
-- **Log, then rethrow** — one problem shows up 3 times in the file. Log at the top layer that really handles the error instead.
-- **Logging inside a loop that runs thousands of times** — log one summary when the loop ends
-- **Logging everything** — the file grows so large you cannot find anything, and it is expensive and slow
-
----
-
-## 9 · Links to other skills
-
-`test-automation` (tests with full coverage) · `incidents-and-monitoring`
-
-
-## reference: per-stack.md
-
-# Set up the logger to produce the same format — .NET and Angular
-
-> Warning: the code in this file is **not yet compiled or tested** (unlike `assets/logger.node.js` and
-> `assets/logger_py.py`, which have really been run). It uses the standard setup of each library.
-> At the first build, compare the output lines with the format in `logging-standards.md` item 1.
-
----
-
-## Contents
-
-1. [.NET / C# — Serilog](#net--c--serilog)
-2. [Angular / frontend](#angular--frontend)
-3. [Comparison table](#comparison-table)
-
----
-
-## .NET / C# — Serilog
-
-```bash
-dotnet add package Serilog.AspNetCore
-dotnet add package Serilog.Sinks.File
-```
-
-`appsettings.json` — keeps the settings outside the code, so you can change the log level without a new build:
-
-```json
-{
-  "Serilog": {
-    "MinimumLevel": {
-      "Default": "Information",
-      "Override": {
-        "Microsoft.AspNetCore": "Warning",
-        "Microsoft.EntityFrameworkCore.Database.Command": "Warning"
-      }
-    }
-  }
-}
-```
-
-`Program.cs`:
-
-```csharp
-using Serilog;
-using Serilog.Events;
-
-const string LineTemplate =
-    "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz}  {Level:u5}  " +
-    "[{CorrelationId}] {SourceContext}  {Message:lj}  {Context:l}{NewLine}{Exception}";
-
-Log.Logger = new LoggerConfiguration()
-    .ReadFrom.Configuration(builder.Configuration)
-    .Enrich.FromLogContext()
-    .Enrich.WithProperty("CorrelationId", "--------") // default when there is no request (8 characters)
-    .Enrich.WithProperty("Context", "")              // empty when there is no context k=v
-    .WriteTo.Console(outputTemplate: LineTemplate)
-    .WriteTo.File(
-        path: Path.Combine(Environment.GetEnvironmentVariable("LOG_DIR") ?? "logs", "app-.log"),
-        rollingInterval: RollingInterval.Day,
-        retainedFileCountLimit: 30,
-        fileSizeLimitBytes: 100 * 1024 * 1024,
-        rollOnFileSizeLimit: true,
-        outputTemplate: LineTemplate)
-    .WriteTo.File(
-        path: Path.Combine(Environment.GetEnvironmentVariable("LOG_DIR") ?? "logs", "error-.log"),
-        restrictedToMinimumLevel: LogEventLevel.Error,
-        rollingInterval: RollingInterval.Day,
-        retainedFileCountLimit: 90,
-        outputTemplate: LineTemplate)
-    .CreateLogger();
-
-builder.Host.UseSerilog();
-```
-
-> `{Level:u5}` means upper case, 5 characters wide, which gives `INFO ` `WARN ` `ERROR` to match the other stacks.
-> `{Message:lj}` and `{Context:l}` mean the string is not wrapped in an extra layer of `"`.
-
-### Middleware correlation id
-
-```csharp
-using System.Text.RegularExpressions;
-
-public sealed class CorrelationIdMiddleware(RequestDelegate next)
-{
-    public const string Header = "X-Request-Id";
-    // accept from the customer only letters, digits, and - up to 36 characters — blocks people stuffing long text or \n into the log
- into the log
-    private static readonly Regex Valid = new("^[A-Za-z0-9-]{1,36}$", RegexOptions.Compiled);
-
-    public async Task Invoke(HttpContext ctx)
-    {
-        var cid = ctx.Request.Headers[Header].FirstOrDefault();
-        if (cid is null || !Valid.IsMatch(cid))
-            cid = Guid.NewGuid().ToString("N")[..8];   // missing or invalid → create a new one
-
-        var logCid = cid.Length > 8 ? cid[..8] : cid;   // the log uses the first 8 characters to fit the cid column (same as Node/Python) — the header returns the full value
-
-        ctx.Response.Headers[Header] = cid;          // return it so the customer can quote it
-
-        // LogContext is tied only to this request's async flow — it does not mix with other requests
-        using (Serilog.Context.LogContext.PushProperty("CorrelationId", logCid))
-            await next(ctx);
-    }
-}
-```
-
-### Writing logs
-
-```csharp
-// Right: fixed message + values go in {Context} as k=v, per the format in `logging-standards.md` item 1
-//    Output: ... INFO   [a3f9c1b2] Orders  สร้างคำสั่งซื้อสำเร็จ  orderId=1042 ms=134
-using (Serilog.Context.LogContext.PushProperty("Context", $"orderId={orderId} ms={sw.ElapsedMilliseconds}"))
-    _logger.LogInformation("สร้างคำสั่งซื้อสำเร็จ");
-
-// Wrong: a variable embedded in the string — every line becomes a different message and cannot be grouped
-_logger.LogInformation($"สร้างคำสั่งซื้อ {orderId} สำเร็จ");
-```
-
-### Redacting secrets
-
-Serilog does not redact secrets automatically. The surest way is to **never pass a whole object into the log**.
-Pick only the fields you need. If you must pass the whole object, write an `IDestructuringPolicy`
-or add `[NotLogged]` through `Destructure.ByTransforming<T>()`.
-
----
-
-## Angular / frontend
-
-The principle differs from the backend: **a browser cannot write files**, so important logs must be sent up to the backend.
-
-```ts
-// core/logger.service.ts
-import { Injectable, inject, isDevMode } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-
-type Level = 'DEBUG' | 'INFO' | 'WARN' | 'ERROR';
-
-@Injectable({ providedIn: 'root' })
-export class LoggerService {
-  private http = inject(HttpClient);
-  private buffer: unknown[] = [];
-
-  private write(level: Level, message: string, ctx: Record<string, unknown> = {}) {
-    // dev: print to the console for chasing problems — prod: silent, except WARN and above, which go to the server
-    if (isDevMode()) console[level === 'ERROR' ? 'error' : 'log'](level, message, ctx);
-    if (level === 'DEBUG' || (!isDevMode() && level === 'INFO')) return;   // prod sends only WARN and above
-
-    this.buffer.push({ ts: new Date().toISOString(), level, message, ctx });
-    if (this.buffer.length >= 10 || level === 'ERROR') this.flush();
-  }
-
-  /** Send in batches, not line by line — otherwise the network tab fills with the log's own requests */
-  flush() {
-    if (!this.buffer.length) return;
-    const batch = this.buffer.splice(0);
-    this.http.post('/api/client-logs', { entries: batch }).subscribe({ error: () => {} });
-  }
-
-  debug = (m: string, c?: Record<string, unknown>) => this.write('DEBUG', m, c);
-  info  = (m: string, c?: Record<string, unknown>) => this.write('INFO', m, c);
-  warn  = (m: string, c?: Record<string, unknown>) => this.write('WARN', m, c);
-  error = (m: string, c?: Record<string, unknown>) => this.write('ERROR', m, c);
-}
-```
-
-Catch every uncaught error:
-
-```ts
-// core/global-error.handler.ts
-import { ErrorHandler, Injectable, inject, isDevMode } from '@angular/core';
-import { LoggerService } from './logger.service';
-
-@Injectable()
-export class GlobalErrorHandler implements ErrorHandler {
-  private log = inject(LoggerService);
-  handleError(err: unknown) {
-    const e = err as Error;
-    this.log.error(e?.message ?? 'unknown error', { stack: e?.stack?.slice(0, 2000) });
-    if (isDevMode()) console.error(err);
-  }
-}
-// app.config.ts → providers: [{ provide: ErrorHandler, useClass: GlobalErrorHandler }]
-```
-
-Send a correlation id with every request so client-side and server-side logs connect:
-
-```ts
-// core/correlation.interceptor.ts
-import { HttpInterceptorFn } from '@angular/common/http';
-
-export const correlationInterceptor: HttpInterceptorFn = (req, next) =>
-  next(req.clone({ setHeaders: { 'X-Request-Id': crypto.randomUUID().slice(0, 8) } }));
-```
-
-**On the backend** you need an endpoint `POST /api/client-logs` that:
-- Limits the body size and applies a rate limit. Otherwise it becomes a hole for people to flood you with logs.
-- Writes to a separate file `logs/client-YYYYMMDD.log`
-- **Treats the content as untrusted data**, so strip `\r\n` from every value just like a normal log
-
----
-
-## Comparison table
-
-| Topic | .NET | Node | Python | Angular |
-|---|---|---|---|---|
-| Library | Serilog | winston | stdlib `logging` | Hand-written (thin) |
-| File rotation | `rollingInterval: Day` | `winston-daily-rotate-file` | `TimedRotatingFileHandler` | — (sent to the backend) |
-| correlation | `LogContext.PushProperty` | `AsyncLocalStorage` + `child()` | `ContextVar` | header `X-Request-Id` |
-| Level | `LogEventLevel` | `level` | `setLevel` | Its own enum |
-| External configuration | `appsettings.json` | env `LOG_LEVEL` | env `LOG_LEVEL` | `isDevMode()` |
-
-
-## reference: sources.md
-
-# Sources · error-handling-patterns
-
-- Section 7 checklist: idea from ECC error-handling.
-- The 4 silent-failure kinds in section 7: adapted from silent-failure-hunter in pr-review-toolkit · claude-plugins-official · Apache-2.0 · viewed 2026-11-10.

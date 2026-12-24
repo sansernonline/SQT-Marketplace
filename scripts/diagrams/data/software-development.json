@@ -1,6 +1,6 @@
 {
  "plugin": "software-development",
- "version": "4.22.2",
+ "version": "4.23.0",
  "description": "Simulates a complete software development company — 37 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 49 skills and 1 slash command for the whole SDLC.",
  "cross": [],
  "skills": [
@@ -85,6 +85,7 @@
     "security-gate",
     "ai-engineering",
     "domain-systems",
+    "ui-craft",
     "incidents-and-monitoring"
    ]
   },
@@ -97,7 +98,8 @@
     "superuser",
     "code-craft",
     "security-gate",
-    "domain-systems"
+    "domain-systems",
+    "ui-craft"
    ]
   },
   {
@@ -125,6 +127,7 @@
     "domain-systems",
     "superuser",
     "code-craft",
+    "ui-craft",
     "security-gate",
     "pdpa-compliance",
     "diagrams",
@@ -140,6 +143,7 @@
     "database-design",
     "superuser",
     "code-craft",
+    "ui-craft",
     "security-gate",
     "ai-engineering",
     "data-import-export",
@@ -158,6 +162,7 @@
     "test-automation",
     "git-and-review",
     "superuser",
+    "ui-craft",
     "security-gate",
     "stack-dotnet",
     "stack-typescript",
@@ -190,6 +195,7 @@
     "infra-and-deploy",
     "superuser",
     "code-craft",
+    "ui-craft",
     "security-gate",
     "incidents-and-monitoring",
     "document-design",
@@ -212,7 +218,8 @@
     "superuser",
     "code-craft",
     "security-gate",
-    "developer-experience"
+    "developer-experience",
+    "ui-craft"
    ]
   },
   {
@@ -224,7 +231,8 @@
     "superuser",
     "code-craft",
     "security-gate",
-    "domain-systems"
+    "domain-systems",
+    "ui-craft"
    ]
   },
   {
@@ -250,7 +258,8 @@
     "superuser",
     "code-craft",
     "security-gate",
-    "domain-systems"
+    "domain-systems",
+    "ui-craft"
    ]
   },
   {
@@ -274,7 +283,8 @@
     "superuser",
     "code-craft",
     "security-gate",
-    "game-development"
+    "game-development",
+    "ui-craft"
    ]
   },
   {
@@ -313,7 +323,8 @@
     "superuser",
     "code-craft",
     "security-gate",
-    "domain-systems"
+    "domain-systems",
+    "ui-craft"
    ]
   },
   {
@@ -363,7 +374,8 @@
     "superuser",
     "code-craft",
     "security-gate",
-    "domain-systems"
+    "domain-systems",
+    "ui-craft"
    ]
   },
   {
@@ -375,7 +387,8 @@
     "superuser",
     "code-craft",
     "security-gate",
-    "domain-systems"
+    "domain-systems",
+    "ui-craft"
    ]
   },
   {
@@ -400,7 +413,8 @@
     "superuser",
     "code-craft",
     "security-gate",
-    "domain-systems"
+    "domain-systems",
+    "ui-craft"
    ]
   },
   {
@@ -413,7 +427,8 @@
     "code-craft",
     "security-gate",
     "mobile-engineering",
-    "stack-flutter"
+    "stack-flutter",
+    "ui-craft"
    ]
   },
   {
@@ -452,6 +467,7 @@
     "qa-docs",
     "superuser",
     "code-craft",
+    "ui-craft",
     "security-gate",
     "test-automation",
     "requirements-writing",
@@ -477,6 +493,7 @@
     "domain-systems",
     "superuser",
     "code-craft",
+    "ui-craft",
     "security-gate",
     "diagrams",
     "stack-mql",
@@ -532,6 +549,7 @@
     "security-gate",
     "superuser",
     "code-craft",
+    "ui-craft",
     "security-audit",
     "git-and-review",
     "web-service-essentials",
@@ -564,6 +582,7 @@
     "architecture",
     "superuser",
     "code-craft",
+    "ui-craft",
     "security-gate",
     "domain-systems",
     "diagrams",
@@ -623,6 +642,8 @@
    "skills": [
     "ui-craft",
     "superuser",
+    "code-craft",
+    "security-gate",
     "design-system",
     "diagrams",
     "i18n-and-locale"

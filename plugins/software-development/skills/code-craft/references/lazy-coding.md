@@ -16,13 +16,13 @@ Not for: names, function shape and file layout → `readable-code.md` (**always 
    2. Does the stdlib do it? Use it.
    3. Does a native platform feature cover it? (`<input type="date">` over a picker lib, CSS over JS, a DB constraint over app code.) On mobile (Flutter, React Native) "native" means a platform channel in Kotlin/Swift, the costly rung: a maintained plugin or framework widget comes first.
    4. Does an already-installed dependency solve it? Use it. Never add a dependency for what a few lines can do.
-   5. Can it be one line? One line.
+   5. Can it be one line that a newcomer reads at a glance? One line. If they must decode it, use a few named steps.
    6. Only then: the smallest code that works.
 2. **Apply the rules:**
    - No unrequested abstractions (no interface with one implementation, no factory for one product, no config for a value that never changes). No scaffolding "for later".
    - Delete before you add. Boring before clever.
    - Deletion test: remove the piece, run the tests; still green → it stays deleted.
-   - Shortest working diff wins, but never by merging concerns into one file: fewest files **that still keep one concern per file**.
+   - The shortest working diff that still reads at a glance wins, but never by merging concerns into one file: fewest files **that still keep one concern per file**.
    - Match the repo: read 2–3 nearby files and copy their style.
    - Two stdlib options the same size → take the one correct on edge cases.
 3. **Keep it simple, not scattered.** Lazy cuts how much code exists, never where it lives: one concern per file · feature folders, not type folders (no `utils/`) · names carry meaning · signatures and data shapes between layers written out · config and secrets outside code (but domain constant tables stay in code) · tests beside the code · new project → `project-bootstrap` first. Details and the cold-open test → [`structure.md`](structure.md).
@@ -36,7 +36,7 @@ Not for: names, function shape and file layout → `readable-code.md` (**always 
 | Level | What changes |
 |---|---|
 | **lite** | Build what's asked, but name the lazier option in one line. The user picks. |
-| **full** | The ladder enforced. Stdlib and native first. Shortest diff, shortest explanation. Default. |
+| **full** | The ladder enforced. Stdlib and native first. Shortest readable diff, shortest explanation. Default. |
 | **ultra** | YAGNI extremist. Ship the one-liner and challenge the rest of the requirement in the same breath. |
 
 ## Check before done

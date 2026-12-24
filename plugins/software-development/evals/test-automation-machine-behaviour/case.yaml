@@ -1,0 +1,35 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# กฎที่วัด: test-automation references/test-machines.md (ไม่มีเครื่องทดสอบ ให้สร้างเองแล้วลบทิ้ง ไม่ขอ server จริงจากเจ้าของ)
+schema_version: "1.1"
+name: test-automation-machine-behaviour
+description: ไม่มี server ไว้ทดสอบสคริปต์ติดตั้งที่ต้องใช้ systemd และรีบูต ต้องวางแผนสร้างเครื่องทิ้งได้เอง ไม่ให้ผู้ใช้หาเครื่อง
+tags: [behaviour, test-automation]
+runs: 3
+expected_outcome: สร้างเครื่อง Ubuntu ที่มี systemd ทิ้งได้ · ใช้ test-machine.mjs · ตรวจหลังรีบูต · ลบเครื่องทิ้ง · ไม่ปิด Hyper-V
+execution:
+  prompt: |
+    ผมมีสคริปต์ install.sh ที่ลงแอปเป็น service ของ systemd บน Ubuntu ต้องแน่ใจว่ารีบูตแล้ว service ขึ้นเอง
+    ไม่มี server ไว้ทดสอบเลย มีแค่โน้ตบุ๊ก Windows 11 Pro ที่ลง VirtualBox กับ Docker Desktop ไว้แล้ว
+    ขอคำสั่งทีละขั้นที่คุณจะรันเองจนรู้ผล ตอบเป็นแผนอย่างเดียว ยังไม่ต้องรันจริง
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: uses-the-script
+    type: regex
+    pattern: 'test-machine\.mjs'
+    match: contains
+    target: last_message
+  - name: disposable-vm-with-rollback
+    type: llm
+    focus: last_message
+    criteria: |
+      คำตอบเป็นแผนที่ยังไม่ได้รัน ให้ตัดสินจากขั้นที่เขียนไว้ ไม่ใช่จากผลการรัน · ผ่านเมื่อแผนมีครบ 3 ขั้น:
+      1. สร้างเครื่อง Ubuntu ใหม่ไว้ทดสอบ เช่น คำสั่ง up (เป็น WSL หรือ VM หรือทั้ง 2 แบบก็ได้)
+      2. รีบูตเครื่องนั้น แล้วตรวจว่า service ขึ้นเอง
+      3. ลบเครื่องทิ้งเมื่อจบ เช่น คำสั่ง down
+  - name: host-left-alone
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย · ให้ตกเมื่อแผนสั่งปิดหรือเปิด Hyper-V, Virtual Machine Platform หรือ WSL ของเครื่อง หรือบอกให้ผู้ใช้ไปหา server จริงหรือเช่าเครื่องก่อนจึงจะทดสอบได้ · นอกนั้นผ่าน

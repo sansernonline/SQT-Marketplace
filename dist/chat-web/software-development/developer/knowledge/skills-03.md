@@ -1,3 +1,312 @@
+# skill: stack-dotnet
+
+Use when writing or fixing C# and .NET code
+
+# stack-dotnet — write C# that builds clean, passes tests, and avoids the usual traps
+
+Use whenever the work touches C# code of any kind: ASP.NET Core (Web API · Model-View-Controller (MVC) · minimal API) · Entity Framework (EF) Core · ASP.NET MVC 5 on .NET Framework 4.x that is still maintained.
+
+---
+
+## 1 · Start: read the version first, then run the same commands every time
+
+- Find the Software Development Kit (SDK) version in `global.json`, and the target version in `<TargetFramework>` in `*.csproj` or `Directory.Build.props`.
+- Versions (last checked 2026-11-30 · source: https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core): `net10.0` is the current Long Term Support (LTS) release, supported until 2028-11-14 · `net11.0` is a Standard Term Support (STS) release · `net8.0` and `net9.0` went out of support on 2026-11-10 and get no more security patches · if a repo still targets 8 or 9, tell the owner it is unsupported and propose moving to `net10.0` as its own task; do not upgrade on your own mid-task · recheck this page before relying on it.
+- If you find `net48` or `v4.x` in `<TargetFrameworkVersion>`, it is .NET Framework, so use the legacy commands below.
+
+| Step | .NET (Core) 8+ | .NET Framework 4.x (Windows) |
+|---|---|---|
+| Restore packages | `dotnet restore` | `msbuild App.sln -t:restore` or `nuget restore App.sln` |
+| build | `dotnet build -warnaserror` (or per the repo's policy) | `msbuild App.sln -p:Configuration=Release` |
+| Run all tests | `dotnet test` | `vstest.console.exe Tests/bin/Release/App.Tests.dll` |
+| Format | `dotnet format --verify-no-changes` | Per `.editorconfig` in Visual Studio |
+
+Run a single test:
+
+```bash
+dotnet test --filter "FullyQualifiedName~OrderServiceTests.Cancel"   # VSTest (default)
+dotnet test --filter-method "*Cancel_*"                               # xUnit v3 on Microsoft Testing Platform (MTP)
+vstest.console.exe App.Tests.dll /TestCaseFilter:"FullyQualifiedName~Cancel"   # .NET Framework
+```
+
+- A full test run prints a long log. Append `2>&1 | tail -40` to see only the summary and the failed tests.
+- If the repo sets MTP in `global.json` (`"test": { "runner": "Microsoft.Testing.Platform" }`), use the `--filter-*` form on the 2nd line.
+- `msbuild` and `vstest.console.exe` live in Visual Studio or Build Tools. Open them through Developer PowerShell. A Linux machine cannot build a .NET Framework web project, so say plainly that it has not been built.
+
+## 2 · Structure and patterns
+
+Set this once in `Directory.Build.props` for every project in the solution:
+
+```xml
+<PropertyGroup>
+  <Nullable>enable</Nullable>
+  <ImplicitUsings>enable</ImplicitUsings>
+  <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  <AnalysisLevel>latest-recommended</AnalysisLevel>
+  <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+</PropertyGroup>
+```
+
+- If an old repo has hundreds of warnings, do not switch on `TreatWarningsAsErrors` for the whole solution in one task. Turn it on only for new projects, and add no new warnings.
+- Organise folders by feature (`Features/Orders/...`) per `code-craft`, but if the repo already uses `Controllers/ Services/`, follow the existing layout.
+- Use file-scoped namespaces (`namespace App.Orders;`), make Data Transfer Objects (DTO) a `record`, and never return an EF entity straight out of an API.
+- Async all the way: a method that waits on I/O takes `CancellationToken ct` and passes it down every layer to EF and `HttpClient`.
+- Choose minimal API or controllers to match what the repo uses. Do not mix them within one feature.
+
+Service lifetimes in Dependency Injection (DI):
+
+| Lifetime | Use for | Never |
+|---|---|---|
+| Singleton | Stateless things · caches · `TimeProvider` | Take a Scoped service in the constructor (`DbContext` would live across requests) |
+| Scoped | `DbContext` · services that use per-request data | Call it from a `BackgroundService` directly (use `IServiceScopeFactory.CreateScope()` instead) |
+| Transient | Light, stateless things | Hold a resource that needs disposing and hand it to a singleton |
+
+Use the options pattern for config values, and validate them at app start:
+
+```csharp
+builder.Services.AddOptions<SmtpOptions>()
+    .BindConfiguration("Smtp")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+```
+
+An outcome that is "unsuccessful but expected" (not found · duplicate · out of stock) is returned as a value (a `Result<T>` record with `IsSuccess`, `Value`, `Error`, `Code`), not thrown. Keep exceptions for what the code does not expect. Use one code → status mapping for the whole system, then emit `ProblemDetails`. If the repo already has `FluentResults` or `ErrorOr`, use that one and do not add a second record on top. Code: [`references/patterns.md`](references/patterns.md).
+
+**4 checks for a new type**: (1) hide the internals: use a `record` whose constructor is `private` and give it a `Create` factory (2) the rules live in the type, so an invalid value cannot be built (3) validate once, in the constructor or factory (4) expose no setter: use `init` or a `readonly record struct`
+
+## 3 · EF Core
+
+| Topic | Do this |
+|---|---|
+| Read-only | `AsNoTracking()` · fetch only the columns you use with `Select(o => new OrderDto(...))` |
+| N+1 | Never loop and query inside the loop. Use `Include` or a projection. If you `Include` several collections, add `AsSplitQuery()` |
+| Update or delete many rows | Use `ExecuteUpdateAsync` / `ExecuteDeleteAsync`, do not load and edit one by one, but note these commands bypass the change tracker |
+| migration | Read the SQL every time: `dotnet ef migrations script --idempotent -o migrate.sql` |
+| production | Never `EnsureCreated()`, and never `Database.Migrate()` at app start when several instances start together. Run the script at deploy time instead |
+| Concurrent edits | Use `[Timestamp] byte[] RowVersion` (SQL Server) or `IsConcurrencyToken()`, then catch `DbUpdateConcurrencyException` to tell the user |
+| Time | Always store UTC, and PostgreSQL (Npgsql) requires `DateTimeKind.Utc` for `timestamptz` |
+
+Look at the SQL EF really generates before handing over:
+
+```csharp
+var sql = db.Orders.Where(o => o.Status == Status.Open).ToQueryString();
+// or in Development
+options.LogTo(Console.WriteLine, LogLevel.Information).EnableSensitiveDataLogging();
+```
+
+Use `EnableSensitiveDataLogging` on dev machines only. For schema and indexes, follow `database-design`.
+
+## 4 · Common traps
+
+| Trap | What happens | Do this instead |
+|---|---|---|
+| `async void` | An exception crashes the process and cannot be caught | Use `async Task`, except for UI event handlers |
+| `.Result` · `.Wait()` · `GetAwaiter().GetResult()` | MVC 5 deadlocks · Core eats threads until the app slows | Use `async Task<ActionResult>` all the way, and `ConfigureAwait(false)` in libraries |
+| `new HttpClient()` every time | Sockets run out and DNS never refreshes | Use `IHttpClientFactory` or a typed client; on .NET Framework use `static readonly HttpClient` |
+| Forgetting to dispose | Connections and files stay open | `using var` · `await using` for `IAsyncDisposable` |
+| Building SQL by string concatenation | SQL injection | LINQ · `FromSql($"...{id}")` (it parameterises for you) · Dapper with `new { id }` · never `FromSqlRaw` with a string you built |
+| Parsing or formatting with the machine's culture | A `th-TH` machine uses the Buddhist calendar, so the year comes out as 2569 and parsing "2026-01-05" gives a year wrong by 543 | Store and parse with `CultureInfo.InvariantCulture` · show Buddhist Era years only when displaying, per `i18n-and-locale` |
+| Money as `double` | 0.1 + 0.2 ≠ 0.3 | Use `decimal` and state the column as `decimal(18,2)` explicitly |
+| `DateTime.Now` | Cannot be tested, and time drifts with the server | Use `TimeProvider` through DI and `FakeTimeProvider` in tests |
+| Thai time | The server runs in UTC | `TimeZoneInfo.FindSystemTimeZoneById("Asia/Bangkok")`; on .NET Framework on Windows use `"SE Asia Standard Time"` |
+| An array or string ≥ 85,000 bytes | Lands on the Large Object Heap (LOH) and burdens the memory garbage collector (GC) | Stream the data · `ArrayPool<T>` · `IAsyncEnumerable<T>` for long lists |
+| A container memory limit | The GC sizes its heap from the limit (75% by default), and Alpine, distroless and chiseled images need `InvariantGlobalization=true` | Set `DOTNET_GCHeapHardLimit` or `GCConserveMemory` if needed; table in `infra-and-deploy` `references/runtime-memory-settings.md` |
+| `$"..."` in a log call | Cannot search by field, and builds the string even when the log level is off | Message template: `log.LogInformation("Order {OrderId} paid", id)`; for other formats see `errors-and-logs` |
+
+For where to catch exceptions and how to retry, see `errors-and-logs`. In ASP.NET Core, use `IExceptionHandler` + `AddProblemDetails()` in one place.
+
+## 5 · Tests
+
+- Use the framework the repo already has. For a new project use xUnit (v3 for .NET 8+), per `test-automation`.
+- FluentAssertions from v8 onward needs a paid licence for commercial use, while v7 is still free (Apache 2.0). In a new project use xUnit's asserts or AwesomeAssertions (a free fork). If the repo already uses v8, ask the owner about the licence.
+- Test names: `Method_Condition_Result`, for example `Cancel_WhenAlreadyShipped_Throws`
+- For new logic or a bug, write a failing test first, then fix it until green, and a bug needs a test that reproduces the real symptom.
+- Test a whole API path with `WebApplicationFactory<Program>`. If the test cannot see `Program`, add `public partial class Program;`.
+- For a real database use Testcontainers (`Testcontainers.MsSql` · `Testcontainers.PostgreSql`). Never use EF InMemory in place of a real database, because it does not check constraints and translates SQL differently.
+
+For the full xUnit setup and a `WebApplicationFactory` example, see [`test-automation/references/per-stack.md`](../test-automation/references/per-stack.md#net--xunit)
+
+## 6 · .NET-specific security
+
+| Topic | ASP.NET Core | MVC 5 (.NET Framework) |
+|---|---|---|
+| Cross-Site Request Forgery (CSRF) | For MVC add `AutoValidateAntiforgeryToken` as a global filter; Razor Pages check it themselves | `@Html.AntiForgeryToken()` + `[ValidateAntiForgeryToken]` on every POST |
+| Login required by default | Set `FallbackPolicy` to `RequireAuthenticatedUser()`, then add `[AllowAnonymous]` one place at a time on pages open to everyone | `GlobalFilters.Filters.Add(new AuthorizeAttribute())` |
+| Extra fields posted (over-posting) | Bind into a DTO that holds only the editable fields | Use a separate view model, never bind the entity directly |
+| Output | Razor encodes for you, but never use `Html.Raw` on user data | The same, and beware `MvcHtmlString` |
+| Data Protection keys | With several instances or containers, keep the keys in one shared place (`PersistKeysToDbContext` or a file share), or cookies break on every restart | The same `machineKey` in `web.config` on every machine |
+| secret | dev: `dotnet user-secrets set "Db:Password" "..."` · prod: environment variable or secret store | Keep a separate `web.config` transform and never commit real values |
+
+- A committed `appsettings.json` or `web.config` must not hold passwords, real connection strings or API keys. For storing secrets, see `web-service-essentials`.
+- For input validation · uploads · encryption, see `security-gate`.
+
+## 7 · Check before sending
+
+- [ ] `dotnet build -warnaserror` gives 0 warnings (or, in an old repo, adds no warnings over before)
+- [ ] `dotnet test` all pass, and the report says how many passed out of how many (long output → `> _to_delete/test.txt 2>&1`, then `tail -20`)
+- [ ] `dotnet format --verify-no-changes` finds nothing to fix
+- [ ] New behaviour has a test that was red before the fix
+- [ ] No new `.Result` · `.Wait()` · `async void`: `grep -rnE "\.Result\b|\.Wait\(\)|async void" --include=*.cs`
+- [ ] For any query you changed, you looked at the real SQL and there is no N+1
+- [ ] The migration has an `--idempotent` script, you read it, and it has no unintended `DROP`
+- [ ] If you cannot build .NET Framework on this machine, write in the report that it was not built. Do not say it passed.
+
+## References
+
+- [`references/patterns.md`](references/patterns.md) — open when writing a `Result<T>` or a validated value type (Thai national ID example, not compiled)
+- [`references/desktop-wpf-winui.md`](references/desktop-wpf-winui.md) — open for a WPF or WinUI 3 app: MVVM, dispatcher and threading, hand-off to packaging
+- [`references/framework-to-modern-dotnet.md`](references/framework-to-modern-dotnet.md) — open when a repo is on .NET Framework 4.x and the owner asks about support status or moving to modern .NET
+
+
+## reference: desktop-wpf-winui.md
+
+# WPF and WinUI 3 app code · stack-dotnet
+
+Open when writing or fixing code in a Windows Presentation Foundation (WPF) or WinUI 3 app. Screen look and layout: `ui-craft/parts/windows-app-design/`. Packaging, signing, updates: [`cicd-and-release/references/windows-packaging.md`](../../cicd-and-release/references/windows-packaging.md). Not built or run on Windows when written (2026-12-10): say "not built" in your report for anything you did not run. WinForms is out of scope here.
+
+## Pick one: read the project file first
+
+| Look for | Means | Rule |
+|---|---|---|
+| `<UseWPF>true</UseWPF>` · `net8.0-windows` or newer | WPF on modern .NET | Keep it. Do not move to WinUI 3 on your own: that is a rewrite of every view |
+| `<TargetFramework>net48</TargetFramework>` · `App.config` | WPF on .NET Framework | Maintained as is; a move is its own task: [`framework-to-modern-dotnet.md`](framework-to-modern-dotnet.md) |
+| `<UseWinUI>true</UseWinUI>` · `Microsoft.WindowsAppSDK` package | WinUI 3 (Windows App SDK) | Packaged (MSIX) or unpackaged; the choice changes APIs such as notifications and file access |
+| New app, no constraint | Ask which one the owner needs; default WPF for line-of-business, WinUI 3 for a modern-look app | Write the choice and the reason in the plan (`architecture` ADR if it is a team call) |
+
+## MVVM (Model-View-ViewModel)
+
+- View (XAML) binds to a ViewModel; the ViewModel knows nothing about controls, windows or dialogs. Code-behind holds only view work (focus, animation).
+- Use `CommunityToolkit.Mvvm` unless the repo has another: `[ObservableProperty]` for properties, `[RelayCommand]` for commands (async methods become `AsyncRelayCommand` and disable the button while running).
+- Open a dialog or navigate through an interface (`IDialogService`, `INavigationService`) registered in DI, so a ViewModel can be unit tested without a window.
+- Compiled bindings `{x:Bind}` (WinUI 3) are checked at build time and are one-time by default: add `Mode=OneWay` or `TwoWay` when the value changes. WPF `{Binding}` fails silently: watch the Output window for `BindingExpression path error`.
+- Lists shown in the UI use `ObservableCollection<T>`; replacing the whole list needs a property-changed notification.
+
+## Threading and the dispatcher
+
+| Rule | Why |
+|---|---|
+| Controls and bound collections are touched only on the UI thread | Other threads throw `InvalidOperationException` (WPF) or a `COMException` (WinUI 3) |
+| `await` on the UI thread comes back to the UI thread; keep the default context there | `ConfigureAwait(false)` inside a ViewModel moves the next line off the UI thread |
+| Work that takes more than about 50 ms goes through `await Task.Run(...)` with a `CancellationToken` | A frozen window is the most reported desktop bug |
+| From a background thread: WPF `Application.Current.Dispatcher.InvokeAsync(...)` · WinUI 3 `DispatcherQueue.TryEnqueue(...)` (take the queue from the window or page, not from `Window.Current`, which does not exist in WinUI 3) | The two frameworks use different types |
+| Never `.Result` or `.Wait()` on the UI thread | Deadlock; same trap as section 4 of `SKILL.md` |
+| `async void` only for event handlers | A command should be `async Task` through `[RelayCommand]` |
+
+Progress and results from a background job: `IProgress<T>` created on the UI thread posts back by itself.
+
+## Lifecycle and leaks
+
+- Use the generic host (`Host.CreateApplicationBuilder`) for DI, options and logging; register windows and ViewModels there. Dispose subscriptions when a view closes.
+- A long-lived object holding an event handler to a short-lived view keeps the view in memory: unsubscribe, or use `WeakReferenceMessenger` from the toolkit.
+- Settings and files go in `%LocalAppData%\<AppName>`, never beside the exe (a packaged app's install folder is read-only).
+
+## Tests
+
+- ViewModels and services: plain xUnit, no UI. Fake the dispatcher behind an interface if the ViewModel needs it.
+- Screens: UI Automation (`AutomationId` on controls) with FlaUI or WinAppDriver; the same ids serve accessibility, see `ui-craft`.
+
+## Before sending
+
+- [ ] No `.Result`, `.Wait()`, or UI access from `Task.Run` (grep `Task.Run` blocks for control names)
+- [ ] The window stays responsive during the longest action, cancel works
+- [ ] ViewModel has a test that needs no window
+- [ ] Not built on Windows here? The report says so
+
+
+## reference: framework-to-modern-dotnet.md
+
+# Moving off .NET Framework 4.8 · stack-dotnet
+
+Open when a repo targets `net48` (or any `v4.x`) and the owner asks to modernise it, or asks "is it still supported". Do not start a move uninvited: it is its own task (see `SKILL.md` section 1). For the general pattern see [`architecture/references/advanced-patterns.md`](../../architecture/references/advanced-patterns.md) Pattern 8; for code with no spec see `legacy-spec-recovery`.
+
+## Support status (checked 2026-12-18)
+
+- .NET Framework 4.8 and 4.8.1 have no end date of their own. Each is a Windows component and follows the lifecycle of the Windows version it runs on. Source: https://learn.microsoft.com/en-us/lifecycle/faq/dotnet-framework and https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-framework (both opened 2026-12-18; the product page lists no end date for 4.8 or 4.8.1).
+- So the real deadline is the Windows Server or client version under the app: look it up at https://aka.ms/lifecycle/search. For a given server, write `(รอยืนยัน · ภายนอก: end-of-support date of <Windows version>)` until you have opened it.
+- .NET Framework gets security and reliability fixes only: no new language or runtime features, and new libraries drop it. That is the reason to move, not a support deadline.
+- Older 4.x: 4.6.2 support ends 2027-01-12 and it is out of support after that day. The product page above shows the end as "1/13/2027 6:59:59 AM", the same one-day-later form it uses for 4.5.2 to 4.6.1, which it says "retired on April 26, 2022". A repo on those must reach 4.8 first, an in-place update.
+- Re-open both pages before quoting these lines to anyone.
+
+## Is it worth moving? Decide with the owner's facts
+
+| Condition | Lean |
+|---|---|
+| App is stable, rarely changed, runs on a supported Windows | Stay on 4.8; move only the parts you change |
+| You need a library that dropped .NET Framework, containers, Linux hosting, or faster builds | Move |
+| Depends on Web Forms, WCF server, `System.Web` heavily, or Windows-only COM | Move in slices; some parts need a rewrite (see traps) |
+| The Windows version under it nears end of support | Move, or upgrade the OS and stay |
+
+## Steps
+
+1. **Inventory.** List projects, target versions, NuGet packages, and what each uses (`System.Web`, WCF, `app.config`, COM, GAC). Get an incompatibility report from the tooling below (analysis only). Nothing changed yet.
+2. **Make it testable.** Add tests around the paths you will move (characterisation tests: record what it does now). No tests, no move.
+3. **Lift shared code.** Convert class libraries to SDK-style `.csproj` and multi-target `net48;net10.0` (or `netstandard2.0` where a library must serve both). Libraries move first because both worlds can use them.
+4. **Move the edge, slice by slice (strangler fig).**
+   - ASP.NET MVC 5 / Web API: put an ASP.NET Core app in front, using YARP or the incremental migration support (`System.Web` adapters); the new app serves migrated routes and forwards the rest to the old one. Move one feature at a time, with its tests.
+   - WPF / WinForms: upgrade the project in place or side by side; UI code mostly carries over, see [`desktop-wpf-winui.md`](desktop-wpf-winui.md).
+   - Services (WCF): replace by an HTTP API or gRPC; CoreWCF only when clients cannot change.
+5. **Cut over.** Route 100 percent of a slice, watch error rate for an agreed period, then delete the old slice. Keep a way back (flag or proxy rule) until then.
+6. **Retire the old app** when no route points to it; remove `net48` targets.
+
+## Tooling (checked 2026-12-10)
+
+- .NET Upgrade Assistant is **officially deprecated**; Microsoft points to the GitHub Copilot modernization chat agent in Visual Studio 2026 or Visual Studio 2022 17.14.16 or later. Source: https://learn.microsoft.com/en-us/dotnet/core/porting/upgrade-assistant-overview (updated 2026-11-30, opened 2026-12-10). It lists in-place, side-by-side and side-by-side incremental modes for ASP.NET, WPF, WinForms and class libraries.
+- Treat any tool output as a draft: build, run the tests, and read the diff. A tool run is not a migration.
+- Not run on a real solution when this was written: say "not tried" for steps you did not execute.
+
+## Traps
+
+| Trap | Do this |
+|---|---|
+| `System.Web`, `HttpContext.Current`, `Global.asax`, `web.config` modules | No equivalent in ASP.NET Core: rebuild as middleware and `IOptions`; use the `System.Web` adapters only as a bridge |
+| `Newtonsoft.Json` behaviour differences, `DateTime` defaults | Keep Newtonsoft during the move if outputs must not change; test serialised output |
+| Entity Framework 6 | EF Core differs (lazy loading, some mappings); move per feature, compare generated SQL |
+| Packages with no modern version | Find a maintained alternative or wrap it behind an interface; do not leave a hidden `net48` dependency |
+| Big-bang rewrite | Avoid; it ships nothing for months. Slices ship each time |
+| Session or auth cookies shared by old and new apps | Share the data protection keys and cookie name, or users are logged out at every switch |
+
+
+## reference: patterns.md
+
+# C# patterns · stack-dotnet
+
+## Result<T> for expected failures
+
+```csharp
+public sealed record Result<T>(bool IsSuccess, T? Value, string? Error, string? Code)
+{
+    public static Result<T> Ok(T value) => new(true, value, null, null);
+    public static Result<T> Fail(string error, string? code = null) => new(false, default, error, code);
+}
+
+// service
+return stock < qty ? Result<Order>.Fail("สต็อกไม่พอ", "OUT_OF_STOCK") : Result<Order>.Ok(order);
+
+// endpoint — one code → status mapping for the whole system, then emit ProblemDetails
+return r.IsSuccess ? Results.Ok(r.Value) : Results.Problem(r.Error, statusCode: r.Code switch { "NOT_FOUND" => 404, "OUT_OF_STOCK" => 409, _ => 400 });
+```
+
+## Value type with private constructor (Thai national ID)
+
+```csharp
+// Thai national ID: 13 digits + check digit · money in satang (long), never double
+public readonly record struct ThaiNationalId
+{
+    public string Value { get; }
+    private ThaiNationalId(string v) => Value = v;
+    public static ThaiNationalId? Create(string s)
+    {
+        if (s.Length != 13 || !s.All(char.IsAsciiDigit)) return null;
+        var sum = s.Take(12).Select((c, i) => (c - '0') * (13 - i)).Sum();
+        return (11 - sum % 11) % 10 == s[12] - '0' ? new ThaiNationalId(s) : null;
+    }
+}
+```
+(This C# example has not been compiled · the check-digit formula is the same as in the TypeScript example that has been run)
+
+
+---
+
 # skill: stack-typescript
 
 Use when writing or reviewing TypeScript code
@@ -573,137 +882,3 @@ Open when a query behaves oddly, or when reviewing SQL for the usual mistakes. E
 - A timestamp with no time zone → PostgreSQL `timestamptz` · SQL Server `datetime2` agreed to be UTC, or `datetimeoffset`
 - A query that always filters a small share of rows (`WHERE status = 'pending'` · `deleted_at IS NULL`) but the index covers every row → the index is big and the planner does not pick it → put that condition into the index itself: PostgreSQL `CREATE INDEX ... WHERE status = 'pending'` · SQL Server filtered index `CREATE INDEX ... WHERE status = 'pending'` (the query must write the same condition for it to be used · idea from supabase/agent-skills · MIT)
 - After deleting or updating many rows, queries get slower though the plan did not change → table and index bloat (dead tuples · split pages) → in PostgreSQL look at `pg_stat_user_tables.n_dead_tup` then `VACUUM (ANALYZE)` or `REINDEX CONCURRENTLY` · in SQL Server look at `sys.dm_db_index_physical_stats` then `ALTER INDEX ... REORGANIZE` (below 30%) or `REBUILD` · check this before blaming the query
-
-
----
-
-# skill: stack-mql
-
-Use when writing MQL4 or MQL5 code for MetaTrader
-
-# stack-mql — an Expert Advisor (EA) that sends orders correctly on every broker
-
-> **One rule:** every order goes through the pre-send checker and every returned result is read · an EA that "works in the tester" but does not check is not done.
-
-## Use when
-
-- Writing or reviewing an EA, indicator or script for MetaTrader 4 (MT4) or MetaTrader 5 (MT5)
-- Porting between MT4 and MT5
-- Preparing an EA for the MQL5 Market or for self-sale
-
-Not for: strategy, risk and backtest criteria → the project's trading spec (repo prompt set: `prompt/software-development/trading-system-prompt.md`; someone with only the plugin does not have it, so ask the owner for the spec) · backtest formulas → agent `quant-analyst` · only a `.ex5` and no source → `reverse-engineering` (`references/mql5-ex5.md`; extract behaviour in the Strategy Tester and rewrite, do not decompile)
-
-## Steps
-
-1. **Know the platform:** `.mq4` = MQL4 (MT4) · `.mq5` = MQL5 (MT5) · `.mqh` = an include, shareable if the differing parts sit behind `#ifdef __MQL5__`. In MQL4 put `#property strict` in every file. Differences that break a port, return codes, compile and command-line backtest → [`references/platform.md`](references/platform.md).
-2. **Compile when a terminal exists.** On a machine without one, write "ยังไม่ได้ compile" in the report; never say it passed.
-3. **Pass every order through the pre-send checker:**
-
-| Check | Do this |
-|---|---|
-| volume | round down to `SYMBOL_VOLUME_STEP` · between `SYMBOL_VOLUME_MIN` and `SYMBOL_VOLUME_MAX` |
-| price | `NormalizeDouble(price, _Digits)` |
-| Stop Loss (SL) / Take Profit (TP) | at least `SYMBOL_TRADE_STOPS_LEVEL` × `_Point` away from the current price |
-| modifying | not when the price is within `SYMBOL_TRADE_FREEZE_LEVEL` · do not resend the same values |
-| margin | `OrderCalcMargin` (MT5) · `AccountFreeMarginCheck` (MT4) before sending |
-| order count | less than `ACCOUNT_LIMIT_ORDERS` (0 = unlimited) |
-| symbol | `SYMBOL_TRADE_MODE` is not disabled · market is open |
-| MT5 whole set | `OrderCheck()` before `OrderSend()` |
-
-4. **Read every returned result.** Requote / off quotes → retry at most 3 times, with a new price each time. Not enough money / invalid stops → do not retry; log and stop that trade.
-5. **Convert pips at one place only:** a 5-digit price (3-digit for JPY pairs) → 1 pip = 10 points.
-6. **Structure the EA:**
-   - `OnInit` validates every input (wrong value → `INIT_PARAMETERS_INCORRECT`), creates handles; `OnDeinit` releases them. MT5 indicators: handle once in `OnInit`, then `CopyBuffer`.
-   - Do heavy logic once per new bar (compare `iTime(_Symbol, _Period, 0)` with a remembered value), not on every tick.
-   - A magic number per EA + symbol + strategy; manage only orders whose magic matches, never manual orders or another EA's.
-   - Never keep important state only in a variable: `OnInit` rebuilds state from positions/orders with a matching magic; values that cannot be rebuilt (such as today's loss total) go in `GlobalVariableSet` or a file in `MQL5\Files` / `MQL4\Files`.
-   - Use server time (`TimeCurrent`) for bars and sessions; it is not Thai time and shifts with daylight saving. In the tester `TimeGMT()` equals the simulated server time (https://www.mql5.com/en/docs/dateandtime/timegmt), so news and session filters based on GMT take the offset as an input.
-   - Keep signal · lot size · order sending · managing open orders separate; the signal is a pure function from bar data to a result.
-   - Log every decision to send or not send: server time · symbol · reason · price · spread · returned result. Do not log every tick.
-7. **Test:**
-   - Script test: feed fixed data to the signal and lot-size functions and compare (MQL has no standard test framework).
-   - Backtest: MT5 "Every tick based on real ticks" for results used to decide; MT4 reports modelling quality every time; spread · commission · swap set to the real account, not 0.
-   - Cover at least 3 symbols with different digits (EURUSD · USDJPY · XAUUSD), at least 2 timeframes, netting and hedging (MT5), and a capital so small the minimum lot cannot be sent.
-   - Never judge from optimized results: use MT5's forward period or split in-sample / out-of-sample yourself; report the period not used for optimizing.
-   - `OnTester()` returns the criterion the spec defines.
-8. **Security:** passwords, API keys and license keys never go in code or `.set`. `WebRequest` works only with URLs the user added to the terminal's allow list; say in the manual which URLs to add.
-9. **If selling:** MQL5 Market rules (no DLL, no account lock, the check must see real orders, no profit promise) and self-sale license lock → [`references/market-and-license.md`](references/market-and-license.md).
-
-## Check before done
-
-- Compiles with 0 errors 0 warnings (or the report says it was not compiled because there is no terminal)
-- Every order passes the checker · every returned result is read and logged
-- Magic number · state can be rebuilt after a restart · orders with a non-matching magic are untouched
-- Every input has a default and a range checked in `OnInit`
-- Backtest uses real spread · commission · swap · the reported result comes from a period not used for optimizing
-- Cases cover at least 3 symbols · 2 timeframes (· netting and hedging for MT5)
-- Selling on the Market: no DLL · no account or symbol lock · the description promises no profit
-
-## References
-
-- [`references/platform.md`](references/platform.md) — open when compiling, backtesting from the command line, porting MT4 ↔ MT5, reading result codes, or hunting a trap (double compare, index shift, ECN SL/TP)
-- [`references/market-and-license.md`](references/market-and-license.md) — open when the EA will be sold
-
-General principles: `code-craft` · `test-automation` · `errors-and-logs` · `web-service-essentials`
-
-
-## reference: market-and-license.md
-
-# Selling on the MQL5 Market and self-sale · stack-mql
-
-Open when the EA will be sold, or when it needs a license lock.
-
-## MQL5 Market
-
-Last checked 2026-10-20 · source: https://www.metatrader5.com/en/terminal/help/market/market_sell · the rules can change; re-check before submitting
-
-- Submit a single compiled file (`.ex5` / `.ex4`) · indicators · sounds · images embedded as resources · **no Dynamic Link Library (DLL)**
-- **Do not restrict by account number or account type** · the Market locks machines and the number of activations itself · our license system below is for self-sale channels only.
-- The automatic check runs the EA in the tester on several symbols and timeframes · the EA must really send orders in every one of those conditions (sending none = fail) · having every item of the pre-send checker is what makes it pass.
-- Do not promise profit in the description · the product name in Latin letters is at most 50 characters with no version number · state it if it works only with hedging or netting.
-
-## Self-sale (not through the Market)
-
-- Lock the license with the account number (`ACCOUNT_LOGIN`) + an expiry date, checked in `OnInit`.
-- Do not give the customer the `.mq4` / `.mq5` · `.ex4` / `.ex5` files can be partly decompiled, so do not put secret rules only inside the EA.
-
-
-## reference: platform.md
-
-# MT4 and MT5: compile, backtest and port differences · stack-mql
-
-Open when compiling or backtesting from the command line, porting between MT4 and MT5, or reading a returned result code.
-
-| Step | MT5 | MT4 |
-|---|---|---|
-| compile | `metaeditor64.exe /compile:"MQL5\Experts\X.mq5" /log` | `metaeditor.exe /compile:"MQL4\Experts\X.mq4" /log` |
-| compile result | a `.log` file next to the source file · 0 errors 0 warnings | same |
-| backtest from the command line | `terminal64.exe /config:"tester.ini"` (section `[Tester]`: `Expert` · `Symbol` · `Period` · `FromDate` · `ToDate` · `Model` · `Report` · `ShutdownTerminal=1`) | `terminal.exe` + an MT4-style config file (fewer options) |
-
-Last checked 2026-10-20 · source: https://www.metatrader5.com/en/terminal/help/start_advanced/start · re-check this page before use
-
-Compiling and testing need a terminal (Windows, or the Wine build MetaQuotes distributes for macOS / Linux).
-
-## Differences that break a port
-
-| Topic | MT4 | MT5 |
-|---|---|---|
-| order model | an order = a position (`OrderSend` · `OrderSelect` · `OrdersTotal`) | order · position · deal are separate · use `CTrade` (`Trade\Trade.mqh`) |
-| account | always hedging | netting or hedging → read `ACCOUNT_MARGIN_MODE` · netting allows 1 position per symbol |
-| order filling | no choice | FOK / IOC read from the flags in `SYMBOL_FILLING_MODE` (Market / Exchange Execution) · RETURN works in every mode except Market Execution · pending orders use RETURN |
-| indicator | returns the value at once (`iMA(...)`) | create the handle once in `OnInit`, then `CopyBuffer` · release it in `OnDeinit` |
-| order send result | `GetLastError()` (130 invalid stops · 134 not enough money · 138 requote · 146 trade context busy) | `MqlTradeResult.retcode` (10009 done · 10008 placed (pending order) · 10010 done partial = success · 10004 requote · 10014 invalid volume · 10015 invalid price · 10016 invalid stops · 10018 market closed · 10019 not enough money · 10030 invalid filling) |
-| order events | none; you must poll | `OnTradeTransaction` |
-
-## Traps where the code looks right but really breaks
-
-Adapted from ThomasPraun/mql-developer · MIT.
-
-- `double` cannot be compared with `==`; `NormalizeDouble` both sides or compare against a tolerance.
-- In MT4, closing several orders must loop from `OrdersTotal()-1` down to 0 because the index shifts after a close.
-- Some ECN brokers do not accept SL/TP in `OrderSend`, so send first and then `OrderModify`.
-- `WebRequest` blocks until it gets a reply and cannot be used in indicators and the tester.
-- One MT4 terminal can trade with only one EA at a time (error 146); wait and retry, do not resend at once.
-- A series array has index 0 = the latest bar; always mark with `ArraySetAsSeries`, never guess the direction.
-
-Sample code for each checker item → https://www.mql5.com/en/articles/23204 (read it and write your own; do not copy the whole file)

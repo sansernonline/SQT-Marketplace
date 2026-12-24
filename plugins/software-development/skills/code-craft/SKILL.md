@@ -5,7 +5,7 @@ description: Use when writing, changing or reviewing code, simple and readable
 
 # code-craft — the simplest code that works, and names a newcomer can read
 
-> **One rule:** write the least code that works, and name each piece so a teammate understands it six months later with no other context.
+> **One rule:** write the least code that works, and name each piece so a teammate understands it six months later with no other context. When short and easy to read conflict, easy to read wins.
 
 ## Pick the part
 
@@ -25,12 +25,12 @@ description: Use when writing, changing or reviewing code, simple and readable
 
 ## Steps every part shares
 
-1. **Climb the ladder and stop at the first rung that holds.** Does it need to exist? Does the standard library do it? Does a native platform feature do it? Does a dependency already in the project do it? Can it be one line? If none of these, write the smallest code that works.
+1. **Climb the ladder and stop at the first rung that holds.** Does it need to exist? Does the standard library do it? Does a native platform feature do it? Does a dependency already in the project do it? Can it be one line that still reads at a glance? If none of these, write the smallest code that works.
 2. **Add no abstraction nobody asked for.** No interface with one implementation, no factory for one product, no code "for later". Delete before you add.
 3. **Mark a deliberate shortcut in a comment** that names the limit and the upgrade path, for example `// simple: in-memory cache, swap for Redis when we run two processes`.
 4. **Keep one concern per file.** Group by feature, not by type: no `utils/` folder. Config and secrets live outside the code, but fixed domain tables stay in code. Tests sit beside the code they test.
 5. **Name by meaning.** A number carries its unit (`timeoutMs`, `priceSatang`). A boolean starts with `is`, `has`, `should` or `can`, never a negative like `isNotReady`. Avoid `data`, `info`, `manager`, `helper`, `util` and `temp`.
-6. **Shape each function.** One level of detail per function. At most 3 parameters; beyond that, pass an object with named fields. No boolean parameter (`render(true)`). Return early instead of nesting `else`. Split a function that indents past 3 levels.
+6. **Shape each function.** One level of detail per function. At most 3 parameters; beyond that, pass an object with named fields. No boolean parameter (`render(true)`). Return early instead of nesting `else`. One step per statement: give the filter, the total and the sort their own named lines instead of nesting them in one expression. Split a function that indents past 3 levels.
 7. **Write comments only for why.** A comment that says what the code does means the name is wrong: rename, then delete the comment. Keep a comment only for an outside constraint, an odd but deliberate decision, a business rule with its source clause, or a `TODO(owner)` with a condition.
 8. **Use little memory and CPU by default.** Read big input piece by piece and keep only the running result, filter where the data lives, give every cache a ceiling, close what you open, do repeated work once outside the loop, and let idle code sleep instead of polling. Measure before tuning further: [`references/light-on-ram-and-cpu.md`](references/light-on-ram-and-cpu.md).
 

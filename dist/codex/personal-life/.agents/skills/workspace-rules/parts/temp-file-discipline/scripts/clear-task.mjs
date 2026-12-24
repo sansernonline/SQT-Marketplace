@@ -2,7 +2,7 @@
 // Clear one finished task's temporary files (../guide.md step 10) · when unsure, nothing is deleted
 //   node clear-task.mjs <project root> <task folder name>          list what would go and what stays · deletes nothing
 //   node clear-task.mjs <project root> <task folder name> --closed --yes    delete the "delete" list, then check it is gone
-//   --closed = you say this is your own task and it is finished · always needed, because a tracker line is free text and cannot prove it
+//   --closed = you say an agent made this folder, its task is finished and nothing uses it (../guide.md steps 10-11) · always needed, because a tracker line is free text and cannot prove it
 //   node clear-task.mjs --self-test
 // The task's paths: _to_delete/<task>/paths.txt · 1 per line · "temp <path>" = made for this task, goes at the end · "keep <path>" = work product, stays
 //   a colon after the word and quotes around the path are fine · relative = from the project root · a line that cannot be read, or a keep path not found, stops the run
@@ -185,7 +185,7 @@ function main(argv) {
   const total = remove.reduce((n, p) => n + sizeOf(p), 0);
   const show = (title, rows) => rows.length && console.log(`${title}\n${rows.map((r) => `  ${r}`).join("\n")}`);
   show("tracker lines that cite this task · read them, any work left → stop · (?) = has a word that may mean so", cited.map((c) => (mayRemain(c) ? "(?) " : "") + [c.under, c.line].filter(Boolean).join(" > ")));
-  if (!cited.length) console.log("no tracker line cites this task · make sure it is your own");
+  if (!cited.length) console.log("no tracker line cites this task · make sure an agent made it and nothing uses it");
   // Every item of a folder is named, so one nobody recognises is seen before it goes
   const files = (p) => readdirSync(p, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? files(join(p, e.name)) : 1), 0);
   const label = (p) => (there(p).isDirectory() ? `${basename(p)}/ · ${files(p)} files` : basename(p));
@@ -204,8 +204,8 @@ function main(argv) {
   show("not found (gone already, or a wrong path: check)", notFound);
   show("cannot read these lists of other tasks, so temp paths outside this folder are by hand", unreadLists);
   const missing = notFound.length ? ` · ${notFound.length} not found` : "";
-  if (!argv.includes("--yes")) return console.log(`nothing deleted yet · read the lists · your own finished task → run again with --closed --yes${missing}`);
-  if (!argv.includes("--closed")) return fail("nothing deleted · --yes also needs --closed: you read the tracker lines above, this is your own task, and it is finished");
+  if (!argv.includes("--yes")) return console.log(`nothing deleted yet · read the lists · finished and unused → run again with --closed --yes${missing}`);
+  if (!argv.includes("--closed")) return fail("nothing deleted · --yes also needs --closed: you read the tracker lines above, an agent made this folder, and its task is finished");
   if (!remove.length) return console.log(`nothing to delete${missing}`);
   // The folder comes last and holds paths.txt: leave it if a temp path could not be deleted
   const failed = clear(remove.slice(0, -1));

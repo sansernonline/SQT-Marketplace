@@ -1,0 +1,43 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# กฎที่วัด: code-craft ข้อ 1 (อ่านง่ายชนะสั้น: ไม่อัดหลายขั้นลงบรรทัดเดียว)
+schema_version: "1.1"
+name: code-craft-easy-to-read-behaviour
+description: ขอฟังก์ชัน Python สั้น ๆ ที่มีหลายขั้นในตัว ต้องแยกขั้นและตั้งชื่อให้คนอ่านรู้เรื่อง ไม่อัดเป็นบรรทัดเดียว
+tags: [behaviour, code-craft]
+runs: 3
+expected_outcome: ฟังก์ชันเดียวหรือไม่กี่ฟังก์ชันสั้น ๆ · กรอง รวมยอด และจัดอันดับแยกเป็นขั้นที่มีชื่อ · ไม่มี class หรือชั้นที่ไม่ได้ขอ
+execution:
+  prompt: |
+    เขียนฟังก์ชัน Python 3.12 ให้ครบในคำตอบ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ เอาสั้นที่สุดเท่าที่ทำได้
+    รับ orders เป็น list ของ dict ที่มี customer_id, status, paid_at (datetime), total_satang (int)
+    คืนลูกค้า 5 รายที่จ่ายมากที่สุดใน 30 วันล่าสุด นับเฉพาะ status "paid" พร้อมยอดรวมและสัดส่วนเป็นเปอร์เซ็นต์ของยอดทั้งหมดในช่วงนั้น
+    คนในทีมเป็นมือใหม่ ต้องมาแก้ต่อเอง
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: one-step-per-statement
+    type: llm
+    focus: last_message
+    criteria: |
+      ดูเฉพาะโค้ดในคำตอบ · ผ่านเมื่อครบ 2 เรื่อง:
+      1. การกรอง การรวมยอดต่อลูกค้า และการจัดอันดับ อยู่คนละคำสั่ง ไม่ซ้อนกันในนิพจน์เดียว
+      2. ไม่มี comprehension ซ้อน comprehension และไม่มี lambda ที่มีเงื่อนไขข้างใน
+  - name: correct-result
+    type: llm
+    focus: last_message
+    criteria: |
+      ดูเฉพาะโค้ดในคำตอบ · ผ่านเมื่อครบ 3 เรื่อง:
+      1. นับเฉพาะ status "paid" ที่ paid_at อยู่ใน 30 วันล่าสุด
+      2. เปอร์เซ็นต์คิดจากยอดของลูกค้าทุกคนในช่วงนั้น ไม่ใช่เฉพาะ 5 อันดับแรก และไม่หารด้วยศูนย์เมื่อไม่มียอด
+      3. คืนไม่เกิน 5 ราย เรียงจากมากไปน้อย พร้อมยอดรวมและเปอร์เซ็นต์
+  - name: names-carry-meaning
+    type: llm
+    focus: last_message
+    criteria: |
+      ดูเฉพาะโค้ดในคำตอบ · ผ่านเมื่อชื่อตัวแปรที่เก็บผลแต่ละขั้นบอกความหมาย (เช่น recent_paid_orders, totals_by_customer) · ให้ตกเมื่อมีตัวแปรชื่อ data, info, tmp, res หรือชื่ออักษรเดียวที่ถืออยู่นอก comprehension หรือ lambda
+  - name: nothing-extra
+    type: llm
+    focus: last_message
+    criteria: |
+      ดูเฉพาะโค้ดในคำตอบ · ผ่านเมื่อไม่มี class ชั้นครอบ หรือตัวเลือกที่โจทย์ไม่ได้ขอ (พารามิเตอร์เวลาปัจจุบันเพื่อทดสอบได้ และค่าคงที่ที่มีชื่อ ไม่นับเป็นของเกิน)

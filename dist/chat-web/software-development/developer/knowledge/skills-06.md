@@ -1,3 +1,1253 @@
+# skill: incidents-and-monitoring
+
+Use when a live system is down, or for postmortems, alerts or runbooks
+
+# incidents-and-monitoring — watch a live system, run an incident, write it up
+
+> **One rule:** a person must approve any change to production during an incident. The agent proposes the command and its expected effect, and the on-call person runs it or approves it.
+
+## Pick the part
+
+| Job (what the user says) | Open |
+|---|---|
+| "Is the system healthy?", "What should we alert on?", "The system is slow, where is it?" | [`references/observability-basics.md`](references/observability-basics.md) (PromQL and Grafana details: [`references/prometheus-grafana.md`](references/prometheus-grafana.md)) |
+| "The site is down", "users cannot log in", "we may have leaked data" | [`references/incident-response.md`](references/incident-response.md) |
+| "Write a runbook", "on-call guide", "what do we do when this alert fires" | [`references/runbook-template.md`](references/runbook-template.md) (includes the full template) |
+| "Do we have backups?", "how much data can we lose?", "test the restore" | [`references/backup-and-restore.md`](references/backup-and-restore.md) |
+| "Write a postmortem", "blameless review", "what went wrong last week" | [`references/postmortem-template.md`](references/postmortem-template.md) (includes the full template) |
+
+Drills for a runbook: [`references/game-days.md`](references/game-days.md). Alert-to-runbook links: [`references/index-and-alert-links.md`](references/index-and-alert-links.md).
+
+## Steps every part shares
+
+1. Name the one thing that is wrong, and write down the time of each event as it happens.
+2. Keep the live log to one timestamped line per event. Polish it after the incident, not during.
+3. Measure with symptoms users feel (errors, latency at the 95th percentile), not with averages or with CPU alone.
+4. Give the on-call person one step at a time, each with the value to expect. If the value is not there, the step did not work.
+5. After the incident is stable, write the postmortem within 48 hours.
+
+## Check before done
+
+- Every production change (rollback, failover, scaling, feature flags, WAF or firewall rules) has a named human who approved it.
+- A security breach or leaked personal data goes to `security-analyst` at once. The 72-hour clock to notify the PDPC (Personal Data Protection Committee) starts when the breach is known (`pdpa-compliance` section 8).
+- Every runbook command is checked against staging before use, and every alert links to its runbook.
+- Metric labels never hold user ids, order ids or phone numbers; those go to logs.
+- The postmortem is blameless and states facts without softening them.
+
+Whole job → playbook `incident` (`playbooks/playbook-incident.md`), with the steps in `incident-response` as the work format.
+
+
+## reference: backup-and-restore.md
+
+# Backup and Restore
+
+Use when someone asks "do we have backups?", "how much data can we lose?", or "how fast can we get back?". Covers targets (RPO, RTO), the 3-2-1 rule, what to back up, restore drills, and what to do when a backup turns out broken.
+
+## 1. Set targets first (per data store, not per system)
+
+- **RPO (Recovery Point Objective)**: the most data you can lose, measured in time. "30 minutes of data" means the last good copy is at most 30 minutes old. NIST SP 800-34r1 defines it as the point in time to which data can be recovered given the most recent backup.
+- **RTO (Recovery Time Objective)**: the longest the system may stay down. NIST says RTO must normally be shorter than MTD (Maximum Tolerable Downtime, what the owner can accept for the whole business process), because reprocessing time adds to it.
+- Each component can have its own RPO and RTO. Ask the business owner, then write them down. Zero for both is costly and rarely needed (Microsoft Learn).
+- Backup interval must be no longer than RPO. Restore time (copy back, replay, checks) must fit inside RTO. Measure it in a drill, do not guess (Microsoft Learn).
+
+| Data store | Example RPO | Example RTO | Method that fits |
+|---|---|---|---|
+| Main database (orders, users) | 15 minutes (ตัวอย่าง) | 4 hours (ตัวอย่าง) | Base backup plus log archiving |
+| Uploaded files | 24 hours (ตัวอย่าง) | 1 day (ตัวอย่าง) | Daily copy to object storage |
+| Config and secrets | Every change (ตัวอย่าง) | 1 hour (ตัวอย่าง) | Version control plus a sealed secrets store |
+
+These numbers only show the shape. The real values come from the owner.
+
+## 2. The 3-2-1 rule
+
+- **3** copies of important data: 1 primary and 2 backups.
+- **2** different media types, to survive different hazards.
+- **1** copy offsite (outside the building or the same site).
+
+Source: CISA "Data Backup Options". In the cloud this can be: the primary database, a snapshot in the same provider, and a copy in another account or region (or another provider). Replication is not a backup: a corrupt row or a bad delete is copied to every replica (Google SRE book, Data Integrity). Diversity at each layer is the point.
+
+## 3. What to back up and how
+
+- **Database.** PostgreSQL documents three approaches: SQL dump, file-system-level backup, and continuous archiving with point-in-time recovery (PITR). A dump is simple and portable but restores only to the moment it ran. Continuous archiving can restore to a chosen moment, so pick it when RPO is shorter than the dump interval. Other engines (MySQL, MongoDB, managed services) have their own tools; read the vendor page before promising an RPO (รอยืนยัน · agent: open the vendor backup page for the engine in use).
+- **Files.** Object storage with versioning, or scheduled copies. Back up the database rows that point at the files at the same time, or the two will not match after restore (Google SRE book).
+- **Everything needed to rebuild.** Infrastructure code, config, TLS certificates, DNS records, and the keys that decrypt backups. NIST lists documentation and cryptographic key management among the items to protect. A backup you cannot decrypt is lost data.
+- **Full vs incremental.** A full backup is simple to restore but slow. An incremental one is smaller, but a restore may need media from several runs (NIST SP 800-34r1).
+- **Policy.** Write down minimum frequency, scope, storage location, rotation, and how copies go offsite (NIST SP 800-34r1).
+- **Protect the copies.** Encrypt sensitive data and keep media physically secure (CISA). Keep at least one copy that a hacked production account cannot delete (immutable or offline). Feature names differ by provider (รอยืนยัน · agent: open the docs of the provider in use).
+
+## 4. Restore drills
+
+NIST SP 800-34r1: testing validates recovery capability, should run as close to the real environment as possible, and needs written test objectives and success criteria. Backup media should be tested regularly to confirm the files can be retrieved.
+
+- **How often.** NIST says "regularly" and gives no number. Suggested start: a small restore test every month and a full rebuild drill every quarter (the quarterly rhythm matches `game-days.md`). This is a judgement, not a standard (รอยืนยัน · agent: confirm with the owner or the customer's own policy).
+- **Automate the small test** where the platform offers it. AWS Backup has a "restore testing" feature that restores and validates on a schedule.
+- **Never restore over production.** Restore into a separate environment.
+- Drills also train people and expose gaps in the runbook (NIST). Feed findings back into `runbook-template.md`.
+
+### Restore test checklist
+
+- [ ] Pick the backup (the latest, plus one older at random). Note its timestamp.
+- [ ] Start the clock. Restore into an isolated environment.
+- [ ] Data check: row counts, newest record time, a few known records, file checksums.
+- [ ] App check: the application starts and one key flow works on the restored data.
+- [ ] Measure achieved RPO (now minus the newest restored record) and achieved RTO (clock time).
+- [ ] Compare with the targets. The result is ผ่าน only if both are met.
+- [ ] Record: date, who ran it, backup used, times, result, problems, fixes, next drill date.
+- [ ] Fix the runbook and tear down the test environment.
+
+## 5. When a backup is found broken
+
+1. Tell the owner at once. Do not wait for a fix first.
+2. Take a fresh backup of the live system now, and keep the broken one for study.
+3. Test older copies to find the last good one. The gap between it and now is the real RPO you have today. Tell the owner that number.
+4. Find the cause (job failed silently, disk full, key lost, wrong path, expired credential). Fix it, rerun the checklist, and add an alert for failed or missing backup jobs (`observability-basics.md`).
+5. Write a postmortem (`postmortem-template.md`).
+
+## Sources
+
+- [NIST SP 800-34 Rev. 1 Contingency Planning Guide for Federal Information Systems (PDF)](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf) · viewed 2026-11-29
+- [CISA Data Backup Options (3-2-1 rule)](https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf) · viewed 2026-11-29
+- [Microsoft Learn: business continuity, high availability and disaster recovery](https://learn.microsoft.com/en-us/azure/reliability/concept-business-continuity-high-availability-disaster-recovery) · viewed 2026-11-29
+- [AWS Well-Architected: disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html) · viewed 2026-11-29
+- [AWS Backup: restore testing](https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing.html) · viewed 2026-11-29
+- [PostgreSQL docs: backup and restore](https://www.postgresql.org/docs/current/backup.html) · viewed 2026-11-29
+- [Google SRE book: Data Integrity](https://sre.google/sre-book/data-integrity/) · viewed 2026-11-29
+
+
+## reference: game-days.md
+
+# Game Days
+
+A checklist for incident-response drills that test a runbook; use it when planning the quarterly drill
+
+Test runbooks by faking failures on purpose:
+
+```markdown
+## Game Day Checklist
+
+Quarterly:
+- [ ] Pick a runbook to test
+- [ ] Simulate the failure in staging (chaos engineering)
+- [ ] On-call engineer follows runbook
+- [ ] Identify gaps
+- [ ] Update runbook based on learnings
+- [ ] Repeat with different runbook next quarter
+```
+
+
+## reference: incident-response.md
+
+<!-- merged from skill `incident-response` on 2026-11-27 · description was: Guide a live incident with devops-engineer (breaches with security-analyst) — triage, mitigate with human approval, resolve, postmortem. -->
+
+## Contents
+
+- [Phase 1: Detection & Triage (first 5 min)](#phase-1-detection--triage-first-5-min)
+- [Phase 2: Investigation (next 15-30 min)](#phase-2-investigation-next-15-30-min)
+- [Phase 3: Mitigation (stop the bleeding)](#phase-3-mitigation-stop-the-bleeding)
+- [Phase 4: Resolution](#phase-4-resolution)
+- [Phase 5: Post-Incident (within 48h)](#phase-5-post-incident-within-48h)
+- [Output Required](#output-required)
+- [Hand-off Suggestions](#hand-off-suggestions)
+> **Shortcut into SuperUser:** open the skill `superuser` with the `bug-fix` playbook and pick the playbook steps into the todo first · the steps below are the work format and output of this command, to be used alongside the playbook, not in place of it
+
+Use the `devops-engineer` agent to coordinate incident response for: **the user's request**
+
+> **Critical:** Speed matters. During the incident keep only a plain timestamped log (one line per event). Polish it after the incident. Focus on stopping the bleed.
+>
+> **Security breach or leaked personal data?** Hand the lead to the `security-analyst` agent and start `pdpa-compliance` section 8 now: the 72-hour clock to notify the PDPC (Personal Data Protection Committee) office starts when the breach is known.
+
+The DevOps engineer should follow this structured response:
+
+## Phase 1: Detection & Triage (first 5 min)
+
+1. **Confirm the incident:**
+   - Is it real? (multiple signals or just one)
+   - What's the user-facing symptom?
+   - When did it start (exact UTC time)?
+   - How widespread (all users, region, segment)?
+
+2. **Assess severity** with the one severity table in `postmortem-template.md` (Severity Levels). SEV1 pages everyone; SEV4 is tracked, not paged.
+
+3. **Assemble response team:**
+   - Incident Commander (IC)
+   - Subject Matter Experts (SMEs)
+   - Communications lead (for SEV1/2)
+   - Scribe (timestamps everything)
+
+4. **Open incident channel** (e.g., `#inc-YYYYMMDD-shortname`)
+
+5. **Update status page** (for user-facing SEV1/2)
+
+## Phase 2: Investigation (next 15-30 min)
+
+1. **Gather evidence:**
+   - Logs (application, infra)
+   - Metrics dashboards (errors, latency, traffic)
+   - Recent changes (deploys in last 24h)
+   - External factors (AWS status, vendor incidents)
+
+2. **Form hypotheses** — avoid tunnel vision:
+   - What recently changed?
+   - What pattern do logs show?
+   - Could it be capacity? Network? Bug? Config?
+
+   **Label every hypothesis with a confidence tag** that follows the evidence, not how tidy the report looks. No percentages. Keep at most 3 suspects in the report.
+
+   | Tag | Means |
+   |---|---|
+   | `[ยืนยันแล้ว]` | Seen happening: a query result, log line or graph anyone can open |
+   | `[น่าจะ]` | Evidence points to it but the failure itself was not seen (found in the code but never seen firing is at most this) |
+   | `[เป็นไปได้]` | Fits the symptoms, no direct evidence yet |
+   | `[ไม่น่า]` | Evidence against, not conclusive |
+   | `[ตัดออกแล้ว]` | Killed by one stated fact (write the fact) |
+
+   Every claim carries the query or link so a person can re-check it. These tags pair with `จากแหล่ง` and `อนุมาน` in `superuser` evidence labels.
+
+3. **Communicate updates** every 15-30 min even if "still investigating" — one message per audience, the Communications lead sends them:
+
+   | Audience | When | Says (and nothing more) |
+   |---|---|---|
+   | Internal (incident channel · support) | every 15-30 min | what is broken · who is affected · what we are trying now · next update at HH:MM |
+   | Exec (SEV1/2) | at declare · at mitigate · at all-clear | impact in business terms (users · orders · baht) · ETA or "unknown" · what we need from them (a decision, a vendor call) |
+   | Customers (status page · in-app) | at declare · on change · at all-clear | symptom in their words · workaround if any · next update time — no root cause, no blame, no promises of a fix time |
+   | Regulator / PDPC (personal-data breach only) | within 72 h of knowing, via `pdpa-compliance` section 8 | what data · how many people · what was done · contact person — drafted by `legal-compliance-officer`, not improvised in the channel |
+
+## Phase 3: Mitigation (stop the bleeding)
+
+> **Tip:** Mitigation ≠ fix. The goal is to cut user impact NOW.
+
+Common mitigations, lowest risk first (same order as `runbook-template.md`):
+- **Disable** broken feature (feature flag) · **Rate limit** abusive traffic
+- **Scale up** capacity
+- **Rollback** recent deploy
+- **Block** at WAF (web application firewall) or firewall
+- **Failover** to backup region/instance (last resort)
+
+> **Production changes need a human.** The agent proposes the action, the command and the expected effect. A human on-call runs it or approves it before rollback, failover, WAF or firewall blocks, scaling or flag changes touch production (`ground-rules/principle-proceed-on-reversible-work`).
+
+Document what worked AND what didn't.
+
+## Phase 4: Resolution
+
+1. **Implement permanent fix:**
+   - Identify root cause (5 Whys)
+   - Code fix or config change
+   - Test in staging first if possible
+
+2. **Verify stability:**
+   - Monitor for at least 30 min
+   - Watch key metrics (errors, latency, throughput)
+   - Confirm no related issues
+
+3. **All-clear announcement:**
+   - Update status page
+   - Notify customer support
+   - Post in incident channel
+
+## Phase 5: Post-Incident (within 48h)
+
+1. **Schedule postmortem** within 48 hours
+2. **Use `postmortem-template.md` skill** for blameless analysis
+3. **Track action items** in real tickets
+4. **Share learnings** beyond the affected team
+
+## Output Required
+
+Throughout the incident, keep a running **incident log** as plain timestamped lines. After the all-clear, format it with `design-gate/polished-document-style`. It covers:
+- Severity + timeline table
+- Affected services + user count
+- Investigation steps + findings (the first paragraph answers "what broke and why" before any evidence; hypotheses carry the tags from Phase 2)
+- Mitigations attempted (worked + didn't)
+- Resolution actions
+- Action items for postmortem
+
+## Hand-off Suggestions
+
+- Permanent code fix → `developer`
+- Architecture issue → `solution-architect`
+- Security breach (live) → `security-analyst` + `pdpa-compliance` section 8 · code vulnerability found → `security-engineer`
+- Customer communication → `technical-writer` + `product-manager`
+- Process improvement → `project-manager`
+
+
+## reference: index-and-alert-links.md
+
+# Runbook index and linking a runbook to an alert
+
+An example runbook index page and an example of linking a runbook from an alert; use it when setting up the team's runbook system for the first time
+
+## Runbook Index Pattern
+
+Maintain a central index (`docs/runbook-index.md`). Each runbook is one file `docs/runbook-<service>-<เรื่อง>.md` per `workspace-rules/document-naming`:
+
+```markdown
+# Runbook Index
+
+## By Service
+- API Service
+  - [High error rate](runbook-api-high-error-rate.md)
+  - [Memory leak](runbook-api-memory-leak.md)
+- Database
+  - [Connection pool exhausted](runbook-db-conn-pool.md)
+  - [Replication lag](runbook-db-repl-lag.md)
+
+## By Alert Name
+| Alert | Runbook |
+|-------|---------|
+| `api_5xx_rate_high` | [API: High error rate](link) |
+| `db_connections_high` | [DB: Connection pool](link) |
+| `disk_full_warn` | [Generic: Disk full](link) |
+
+## Most Common Incidents (last 90 days)
+1. High error rate on payment service — [runbook](link) (12 times)
+2. DB replication lag — [runbook](link) (8 times)
+3. Cache invalidation storm — [runbook](link) (5 times)
+```
+
+## Linking Runbook to Alert
+
+Every alert MUST link to a runbook:
+
+```yaml
+# Prometheus alerting rule (rule file loaded by Prometheus; Alertmanager only routes the alert)
+- alert: APIHighErrorRate
+  # share of requests that are 5xx — needs the denominator, otherwise it is requests per second
+  expr: |
+    sum(rate(http_requests_total{status=~"5.."}[5m]))
+      / sum(rate(http_requests_total[5m])) > 0.05
+  for: 5m
+  annotations:
+    summary: "API error rate > 5%"
+    runbook_url: "https://runbooks.example.com/api/high-error-rate"
+    dashboard: "https://grafana.example.com/d/api-overview"
+```
+
+
+## reference: observability-basics.md
+
+<!-- merged from skill `observability-basics` on 2026-11-27 · description was: Use when a live system needs metrics, logs or alerts -->
+# Measuring and monitoring a system
+
+## Contents
+
+- [When to use this skill](#when-to-use-this-skill)
+- [When **not** to use it](#when-not-to-use-it)
+- [1 · These three answer different questions](#1--these-three-answer-different-questions)
+- [2 · The four signals to measure](#2--the-four-signals-to-measure)
+- [3 · Naming metrics](#3--naming-metrics)
+- [4 · Alerts](#4--alerts)
+- [5 · Dashboards](#5--dashboards)
+- [6 · Business metrics](#6--business-metrics)
+- [References](#references)
+
+> **The one rule:** if a customer is the one who tells us the system is down, monitoring has failed.
+> It does not mean the customer is kind.
+
+## When to use this skill
+
+- The system has real users
+- Someone asks "is the system healthy right now?" and you must open the logs to answer
+- You get woken in the middle of the night by an alert that needs no action
+- The system is slow and you do not know where
+
+## When **not** to use it
+
+| Job | Use this instead |
+|---|---|
+| Log line format and masking | `errors-and-logs` |
+| A trail of who did what | `web-service-essentials` |
+| Health check endpoint | `web-service-essentials` |
+| Steps during an incident | `runbook-template.md` |
+| Post-incident summary | `postmortem-template.md` |
+
+---
+
+## 1 · These three answer different questions
+
+| | Answers the question | Example | Cost |
+|---|---|---|---|
+| **metric** | "Is it bad now? Getting better or worse?" | error 2.3% · p95 = 840 ms | Cheapest, keeps a long time |
+| **log** | "What happened in that request?" | message + stack trace + id | Medium cost |
+| **trace** | "Which step is slow?" | one request across 5 services | Most expensive, sample it |
+
+**Order of use during an incident:** the metric says there **is a problem** → the trace says **where** → the log says **why**.
+All 3 must be linked by the same correlation id (see `errors-and-logs`).
+
+---
+
+## 2 · The four signals to measure
+
+| Signal | Measures | Numbers to watch |
+|---|---|---|
+| **Request rate** | How much work is coming in | Per second, split by endpoint |
+| **Error rate** | What percentage fails | Split 4xx (user's fault) from 5xx (our fault) |
+| **Response time** | How slow | **p50 · p95 · p99** |
+| **Resources** | Is anything near full | CPU · memory · disk space · connection pool |
+
+> **Never look at the average response time.** An average of 200 ms sounds good
+> while 5% of users wait 9 seconds. The average always hides the people who hit the problem. **Look at p95 and p99.**
+
+**For queues and background jobs**, add 3 more: jobs waiting in the queue · wait time in the queue · jobs that failed for good
+(see `async-messaging`).
+
+---
+
+## 3 · Naming metrics
+
+```
+<domain>_<what is measured>_<unit>
+
+http_requests_total              cumulative count
+http_request_duration_seconds    duration
+orders_created_total             business event
+queue_depth_jobs                 value at this moment
+```
+
+| Rule | Reason |
+|---|---|
+| Always end with the unit | `_seconds`, not `_time`, which nobody can tell is seconds or milliseconds |
+| End cumulative values with `_total` | It says the value keeps rising and is not the current value |
+| Use labels instead of making new names | `http_requests_total{route,status}`, not a separate name per endpoint |
+| **A label must not take unbounded values** | If you put a user id or order id in a label, the metrics system cannot cope |
+
+### 3.1 · If you use Prometheus and Grafana
+
+- **Metric types:** a counter counts events (read it with `rate()`) · a gauge holds the value right now · a histogram holds durations when you need p95 · a summary is for when you do not need to aggregate across instances
+- **Units:** seconds · bytes · ratio 0 to 1 (`_seconds`, not `_milliseconds`)
+- p95: `histogram_quantile(0.95, sum by (le) (rate(<name>_bucket[5m])))`
+- Every alert rule has `for:` · `severity` · a runbook link · alert on symptoms (latency · error), not on CPU or GPU
+- Keep dashboards as JSON in git and provision them from files · RED per service · USE per resource
+- Details on PromQL · alert rule examples · provisioning · a voice agent example (STT · LLM · TTS latency · Kafka lag · GPU): `prometheus-grafana.md`
+
+---
+
+## 4 · Alerts
+
+> **Every alert must give the receiver something to do.** If the person reads it and has nothing to do,
+> in 3 weeks they will mute alerts, and the day a real one fires nobody will see it.
+
+**Alert on what users feel, not on machine numbers**
+
+| ✗ Alert like this | ✓ Alert like this |
+|---|---|
+| CPU over 80% | Error rate over 2% for 5 minutes |
+| Memory over 70% | p95 of the payment page over 3 seconds for 10 minutes |
+| pod restart | Successful orders drop by more than 50% against last week |
+| disk 60% | **disk will be full in 4 hours at the current rate** |
+
+| Level | Example | Send to |
+|---|---|---|
+| **Wake a person** | Users cannot use the system · data is being damaged | Phone call · push |
+| **Check in work hours** | disk will be full in 3 days · errors rising but still low | Team chat |
+| **Just record it** | Everything else | Dashboard |
+
+**Every alert must have:** what broke · who is affected · **a link to the runbook** · a link to the dashboard.
+**Always set a duration (for N minutes)**, not an alert the moment a value spikes once.
+
+### 4.1 · Error budget and burn rate
+
+A system with an SLO uses this instead of a fixed error % threshold, because it says "if this goes on, when will the whole month's budget run out?"
+
+- **Budget** = the time you may fail in 30 days → SLO 99.9% = 43 minutes · 99.5% = 3.6 hours · 99% = 7.2 hours
+- **Burn rate** = current error rate ÷ (1 − SLO) → burn 1 = the budget runs out exactly on day 30 · burn 10 = gone in 3 days
+- Set 3 alert levels as in the table, and every level must hold true over both the long window and the short window (short window = 1/12 of the long one), so the alert stops as soon as the system recovers
+
+| Level | burn rate | Long window · short window | Budget already used | SLO 99.9% means errors above | Send to |
+|---|---|---|---|---|---|
+| Fast burn | 14.4 | 1 hour · 5 minutes | 2% of the month in 1 hour | 1.44% | Wake a person |
+| Slow burn | 6 | 6 hours · 30 minutes | 5% of the month in 6 hours | 0.6% | Wake a person |
+| Slow leak | 1 | 3 days · 6 hours | 10% of the month in 3 days | 0.1% | Team chat |
+
+Show the remaining budget on the overview dashboard. When the budget is nearly gone, stop shipping features and fix stability first. Agree this rule with the product owner in advance, not in the middle of an argument.
+
+---
+
+## 5 · Dashboards
+
+Two pages are enough.
+
+| Page | Answers the question | Contains |
+|---|---|---|
+| **Overview** | "Is it normal now?" | The 4 signals for the whole system · dependency status · latest releases |
+| **Deep dive per service** | "Where did it break?" | The 4 signals split by endpoint · queues · database |
+
+- **A vertical line marks the deploy time.** Most problems start after this line, and you see it in one second
+- The overview page must be readable in 10 seconds, so keep it to 6 graphs at most
+- Draw the alert threshold lines on the graphs, so you can see how far the value is from the line
+
+---
+
+## 6 · Business metrics
+
+Technical metrics all green while the business has stalled really happens, and you will not catch it unless you measure it.
+
+| Example | What it catches |
+|---|---|
+| Successful orders per hour | The pay button is broken even though every endpoint returns 200 |
+| Successful login rate | A problem with an external identity provider |
+| Background jobs waiting more than N minutes | The queue is stuck but the API still answers normally |
+| Emails that failed to send | Customers do not get receipts, with no error anywhere |
+
+**Pick 3–5 that are the heart of the business**, and alert when they drop abnormally against the same period last week.
+
+---
+
+## References
+
+- [`prometheus-grafana.md`](prometheus-grafana.md) — open for PromQL · alert rules · Grafana provisioning · voice agent example
+- `ai-engineering` → `references/mcp-server.md` item 1.1 — when an agent must read Prometheus or Grafana through MCP
+- [`sources.md`](sources.md) — open to re-check dated figures, prices and rules, and their sources
+
+
+## reference: postmortem-template.md
+
+<!-- merged from skill `postmortem-template` on 2026-11-27 · description was: Use when writing a blameless post-incident review -->
+# Blameless Postmortem Template
+
+## Contents
+
+- [When to use this skill](#when-to-use-this-skill)
+- [When not to use](#when-not-to-use)
+- [0 · Look for an existing format first (every time)](#0--look-for-an-existing-format-first-every-time)
+- [Core Principles](#core-principles)
+- [Severity Levels](#severity-levels)
+- [Output Template](#output-template)
+- [Blameless Language Guide](#blameless-language-guide)
+- [Quality Checklist](#quality-checklist)
+- [Common Mistakes](#common-mistakes)
+- [Document Look](#document-look)
+- [Full template to copy](#full-template-to-copy)
+
+## When to use this skill
+
+- After any production incident: a full postmortem for SEV1 / SEV2, repeated SEV3, security, customer-facing or data-integrity incidents; a short writeup for any other SEV3 and for SEV4
+- After a near-miss that could have been a major incident
+- After significant bugs that reached production
+- After a security incident
+
+## When not to use
+
+| Task | Use this instead |
+|---|---|
+| The incident is still happening and you need to know what to do now | `runbook-template.md` |
+| An ordinary bug that did not take the real system down | `qa-docs` |
+| Action item "add a load test" (the system went down because of heavy traffic or a full connection pool) | `test-automation` — set p95 and error-rate thresholds · permission gate before firing · smoke test in CI |
+
+## 0 · Look for an existing format first (every time)
+
+Before using the structure or template in this file, check whether the user, customer or project already has its own format:
+
+- **Where to look:** the organisation's incident report format · the severity levels the organisation defines (SEV/P1–P4) · earlier postmortems in `docs/postmortems/` or where the user points
+- **Result:** found → use that format (headings, order, field names, numbering) and say in the reply which file's format you used · not found → use the template in this file as a fallback and say that no existing format was found
+- **Still required either way:** use the organisation's severity names · the blameless principle, a timeline, and action items with owners are required in every format
+
+## Core Principles
+
+1. **Blameless** — focus on systems and processes, not individuals
+2. **Honest** — don't soften facts to protect feelings
+3. **Actionable** — every postmortem produces concrete action items
+4. **Educational** — others should learn from this
+
+## Severity Levels
+
+| Level | Definition | Response Time |
+|-------|-----------|---------------|
+| **SEV1** | Total outage, data loss, security breach | Immediate, 24/7 |
+| **SEV2** | Major feature down, significant user impact | Within 1 hour |
+| **SEV3** | Degraded service, partial impact | Within business hours |
+| **SEV4** | Minor issue, no user impact | Next business day |
+
+## Output Template
+
+Fill every section of the [full template](#full-template-to-copy) at the end of this file (summary · impact · timeline · detail with TTD/TTM/TTR · 5 Whys · went well/wrong/lucky · action items with type · lessons · supporting info). For a SEV3 not repeated, SEV4 or near-miss use the quick postmortem below instead.
+
+## Blameless Language Guide
+
+| ✗ Blameful | ✓ Blameless |
+|------------|--------------|
+| "Alice deployed the bug" | "A bug was deployed in PR #123" |
+| "Bob should have caught this in review" | "The review process didn't catch this; we should add automated checks" |
+| "QA missed this case" | "Our test coverage didn't include this scenario" |
+| "Someone forgot to..." | "The process doesn't ensure that..." |
+| "Human error" | "The system allowed the mistake to happen" |
+
+## Quality Checklist
+
+- [ ] Timeline includes specific times (not vague "morning of")
+- [ ] Root cause goes deep enough (not just "bug in code")
+- [ ] Action items have owners AND due dates
+- [ ] Action items are tracked in actual ticket system
+- [ ] Blameless language throughout
+- [ ] Reviewed by someone NOT involved in incident
+- [ ] Shared with broader team for learning
+
+## Common Mistakes
+
+- "Lessons learned: be more careful" — not actionable
+- Single root cause when there are usually multiple factors
+- Skipping postmortem because "minor" — near-misses teach us most
+
+### Quick postmortem (SEV3 not repeated · SEV4 · near-miss)
+
+One block in the incident channel or ticket, same day — no meeting. Trigger · Detection · action-item Type are the same words as the full template:
+
+```markdown
+**Quick postmortem:** <title> · SEV3 · YYYY-MM-DD · <XX min>
+- Trigger → impact: <what set it off> → <who felt what>
+- Detection: <alert | customer | chance> after <XX min>
+- Mitigation: <what stopped it> after <XX min> from first impact · recovered after <XX min>
+- Root cause: <one sentence>
+- Action: <one item> · @owner · Type <Prevent | Detect | Mitigate | Process> · due YYYY-MM-DD
+```
+
+---
+
+## Document Look
+
+This skill decides **what goes in** the document. It does not decide **how it looks** —
+load the matching skill before writing, not after:
+
+| What is being handed over | Load |
+|---|---|
+| Markdown someone reads (repo, wiki, issue tracker) | `design-gate/polished-document-style` |
+| A rendered `.docx` / `.pptx` / PDF a stakeholder signs off on | `document-design` |
+| The point needs a picture to land | `diagrams`, then `diagrams` |
+
+Default formatting is not neutral — it reads as unfinished work.
+
+## Full template to copy
+
+The full postmortem template, ready to copy and fill in. Section numbers 1–11 below are the ones other files cite (for example section 5, Root Cause Analysis).
+
+````markdown
+## 1. Summary
+
+<3-5 sentences for executives: what happened, impact, what we did, what we learned>
+
+## 2. Impact
+
+- **User-facing:** Yes | No
+- **Users affected:** ~XX,XXX (X%)
+- **Duration:** XX min
+- **Revenue impact:** $XXX (if known)
+- **Data loss:** None | Minor | Significant
+- **SLA breached:** Yes | No
+- **Regulatory implications:** None | <describe> — personal data leaked → `pdpa-compliance` item 8 (notify the สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (Personal Data Protection Committee Office) within 72 hours when the conditions are met)
+
+## 3. Timeline
+
+All times in UTC.
+
+| Time | Event |
+|------|-------|
+| HH:MM | First customer complaint |
+| HH:MM | On-call paged by alert |
+| HH:MM | Investigation started |
+| HH:MM | Root cause identified |
+| HH:MM | Mitigation deployed |
+| HH:MM | Service restored |
+| HH:MM | All clear confirmed |
+
+## 4. What Happened (Detailed)
+
+### Trigger
+What set it off? (deploy · config change · traffic spike · dependency outage · scheduled job) — keep separate from the root cause and from how we noticed
+
+### Detection
+How was the incident detected? Was it automated alerting or customer report?
+- Time to detect (TTD): XX minutes
+- Could we have detected faster? How?
+- If a person noticed before any alert, name the gap type: **coverage** = no rule watched it · **late** = a rule exists but fired too slowly · **noise** = it fired and was ignored. The action item fixes that type (new rule · tighter threshold or window · remove or merge noisy alerts) → alert rules in `observability-basics.md`.
+
+| Measure from first user impact | Minutes |
+|---|---|
+| Time to detect (TTD) | XX |
+| Time to mitigate (impact stops growing) | XX |
+| Time to recover (fully back to normal) | XX |
+
+### Investigation
+What did we look at? What did we rule out?
+- Tools used: ...
+- Wrong turns / red herrings: ...
+
+### Mitigation
+What stopped the bleeding? (Not necessarily the fix)
+- Time to mitigate (TTM): XX minutes
+
+### Resolution
+What was the permanent fix?
+- Time to resolve (TTR): XX minutes
+
+## 5. Root Cause Analysis
+
+Use **5 Whys** technique:
+
+- Why did the service go down? → Database queries timed out
+- Why did queries time out? → Connection pool exhausted
+- Why was the pool exhausted? → A new endpoint didn't release connections
+- Why didn't it release connections? → Missing `finally` block
+- Why wasn't this caught? → No load tests for that endpoint
+
+**Root cause:** <one-sentence statement>
+
+**Contributing factors:**
+- ...
+- ...
+
+## 6. What Went Well
+
+- Monitoring alerted within X minutes
+- Rollback completed quickly thanks to ...
+- Team collaboration on Slack was effective
+- ...
+
+## 7. What Went Wrong
+
+- Took X minutes longer than needed because ...
+- Runbook was outdated
+- Required engineer was offline; no backup
+- ...
+
+## 8. Where We Got Lucky
+
+- Issue happened during business hours; would have been worse at night
+- Customer X didn't notice because they were also having maintenance
+- ...
+
+## 9. Action Items
+
+| # | Action | Owner | Type | Priority | Due Date |
+|---|--------|-------|------|----------|----------|
+| 1 | Add monitoring for X | @alice | Prevent | P1 | YYYY-MM-DD |
+| 2 | Update runbook | @bob | Mitigate | P2 | YYYY-MM-DD |
+| 3 | Add load test for endpoint (see `test-automation`) | @charlie | Prevent | P1 | YYYY-MM-DD |
+
+**Action types:**
+- **Prevent:** stops this from happening again
+- **Detect:** catches it sooner if it happens
+- **Mitigate:** reduces impact when it happens
+- **Process:** improves how we respond
+
+## 10. Lessons Learned
+
+What can other teams learn from this?
+- Lesson 1: ...
+- Lesson 2: ...
+
+## 11. Supporting Information
+
+- Incident channel: #inc-XXX
+- Status page updates: <link>
+- Customer communications: <link>
+- Graphs / dashboards: <link>
+- Related PRs: <links>
+````
+
+
+## reference: prometheus-grafana.md
+
+# Prometheus and Grafana — using them correctly
+
+Part of `incidents-and-monitoring` · the thinking about what to measure and what to alert on is in `SKILL.md` sections 2 · 4 · 5 · this file says how to do it in Prometheus and Grafana · metric names and numbers labelled `ตัวอย่าง` (example) are hypothetical data and must be adjusted to the real system
+
+## Contents
+
+- [1 · The 4 metric types](#1--the-4-metric-types)
+- [2 · Names and units](#2--names-and-units)
+- [3 · Labels and cardinality](#3--labels-and-cardinality)
+- [4 · Common PromQL](#4--common-promql)
+- [5 · Alert rules](#5--alert-rules)
+- [6 · Grafana](#6--grafana)
+- [7 · Voice agent system example](#7--voice-agent-system-example)
+- [8 · Check before sending](#8--check-before-sending)
+- [9 · Sources](#9--sources)
+
+## 1 · The 4 metric types
+
+| Type | What it is | Use when | Example |
+|---|---|---|---|
+| counter | A cumulative value that only goes up and returns to 0 when the process restarts | Counting events that have happened (requests · errors · finished jobs) · read with `rate()`, never the raw value | `http_requests_total` |
+| gauge | The value at that moment, can go up and down | Things that are pending or measurable right now (calls in progress · queue length · memory) | `voice_calls_active` |
+| histogram | Counts measured values into ranges (buckets), with a sum and a count | Durations or sizes where you need p95 · p99 and want to aggregate across many instances | `http_request_duration_seconds` |
+| summary | Computes quantiles on the app side, over a sliding time window | Use only when you do not need to aggregate across instances · the quantiles and window are chosen when writing the code and cannot be changed later | Rare; normally choose histogram |
+
+- Never average quantiles from a summary across several instances; the result has no statistical meaning (the Prometheus docs use this wording)
+- **How to choose** (prometheus.io/docs/practices/histograms/ checked 2026-10-27): if the library and Prometheus you use support it, use a native histogram first, because you can change the percentile and time window later in PromQL · if not supported but you need to aggregate across instances, use a classic histogram · use a summary only when you do not need to aggregate across instances
+- The Prometheus docs recommend native histograms first, but the libraries that support them are still limited; if your library does not support them, use a classic histogram and place buckets so that an edge sits at the SLO value, otherwise the estimated p95 will be off (example in the docs: true p95 about 320 ms is estimated as 443 ms because the bucket is wide from 300 to 450 ms)
+
+## 2 · Names and units
+
+| Rule | Right | Wrong |
+|---|---|---|
+| Start with one word that names the system | `voice_stage_duration_seconds` | `stage_duration` |
+| Use base units: seconds · bytes · ratio 0 to 1 | `_seconds` · `_bytes` · `_ratio` | `_milliseconds` · `_megabytes` · `_percent` |
+| The unit goes at the end, in plural form | `node_memory_usage_bytes` | `node_memory_usage_byte` |
+| A counter ends in `_total` (if it has a unit, the unit comes first) | `process_cpu_seconds_total` · `http_requests_total` | `http_requests_count` |
+| 1 name, 1 unit, 1 meaning | All in seconds | Half in seconds, half in milliseconds |
+| Do not put a label name again in the metric name | `http_requests_total{route=…}` | `http_requests_by_route_total` |
+
+## 3 · Labels and cardinality
+
+Every unique set of label values is 1 new time series. The Prometheus docs warn you to avoid labels whose values are unbounded, such as user id or email.
+
+| Must not be a label | Use instead |
+|---|---|
+| `user_id` · `customer_id` · phone number · email | Leave it out · keep it in logs or traces · if you must count per person, use a database, not a metric |
+| `call_id` · `session_id` · `request_id` · `trace_id` | Logs and traces tied to the same id (`errors-and-logs`) |
+| A full URL that has an id or query string | A route template such as `/orders/{id}` |
+| An error message with variable values | A limited set of error codes such as `reason="timeout"` |
+
+- A label you may use must have all its possible values countable in advance (stage = 3 values · status = 5 groups) · the number of series of one metric is close to the product of the number of values in each label · a histogram multiplies by the number of buckets on top
+- To find which metric makes series explode: open the TSDB status page in the Prometheus UI · the `tsdb_stats` tool of `prometheus-mcp` gives similar information (see `ai-engineering` → `references/mcp-server.md` step 1.1)
+
+## 4 · Common PromQL
+
+| Need | Query | Note |
+|---|---|---|
+| Requests per second | `sum by (route) (rate(http_requests_total[5m]))` | The `[5m]` range should be several times the scrape interval (number not yet checked against the docs) |
+| Error rate | `sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))` | Count 5xx (our fault) apart from 4xx · with no traffic the quotient is NaN and the alert rule will not fire, which can hide a system receiving no requests at all; add a separate rule that alerts on no requests |
+| p95 of latency (classic histogram) | `histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))` | Keep `le` in `sum by` · to split by route, add `route` to `by` |
+| p95 (native histogram) | `histogram_quantile(0.95, sum(rate(http_request_duration_seconds[5m])))` | Use when the library and Prometheus support it |
+| Average latency (for context only, never for deciding) | `rate(http_request_duration_seconds_sum[5m]) / rate(http_request_duration_seconds_count[5m])` | See `SKILL.md` section 2 |
+| Disk will be full in 4 hours | `predict_linear(node_filesystem_avail_bytes[1h], 4*3600) < 0` | An example of saturation that warns ahead of time (not yet checked against the PromQL docs) |
+
+## 5 · Alert rules
+
+Principle from the Prometheus docs: alert on symptoms users feel (latency · errors) at the highest point in the stack you can · wake someone for latency at a single point of the stack · put causes (CPU · GPU · consumer lag) on the dashboard for tracing, and do not wake anyone for them · except for things a person must act on before the system goes down, such as capacity
+
+Exception: a number users feel directly counts as a symptom even if it comes from an underlying system, such as Kafka consumer lag that makes callers wait for an answer (section 7); it may wake someone · lag that affects nobody right away, such as a report job after the call ends, is a cause; put it on the dashboard or the team chat
+
+Every rule must have 4 things
+
+| Item | Where | Reason |
+|---|---|---|
+| `for:` | In the rule | Do not alert the moment the value spikes once · if omitted, the rule fires from the first evaluation round |
+| Severity level | Label `severity` (the name and values are a convention the team sets, not required by Prometheus) | Lets Alertmanager route it to the right place · use 3 levels per `SKILL.md` section 4: wake someone · look during work hours · log it |
+| Runbook link | Annotation `runbook_url` (the key name is a convention; the docs say only that an annotation can hold a runbook link) | The responder starts from a procedure, not from zero at 3 a.m. |
+| `summary` stating the symptom and who is affected | Annotation | Reading it on a phone tells you what to do |
+
+Example (hypothetical thresholds; set them from the real SLO):
+
+```yaml
+groups:
+  - name: voice-agent-symptoms
+    rules:
+      - alert: VoiceTurnLatencyHigh
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(voice_turn_duration_seconds_bucket[5m]))) > 1.5
+        for: 10m
+        labels:
+          severity: page
+        annotations:
+          summary: "ผู้โทรรอคำตอบเกิน 1.5 วินาที (p95) นาน 10 นาที"
+          runbook_url: https://runbooks.example.com/voice/turn-latency
+```
+
+`keep_firing_for` stops alerts from flapping when the value hovers around the threshold · for burn rate alerts see `SKILL.md` section 4.1
+
+## 6 · Grafana
+
+| Topic | How |
+|---|---|
+| 1 dashboard per 1 service | A service that takes requests uses RED: Rate · Errors · Duration · resources (CPU · GPU · disk · connection pool) use USE: Utilization · Saturation · Errors · the Grafana docs say RED stands for the user experience, so set alerts from RED and use USE to trace causes |
+| Keep it as code | Dashboard JSON lives in git · the Grafana docs treat not keeping JSON in version control as a sign the system is not yet in order · when many dashboards look alike, generate them with grafonnet (Jsonnet) or grafanalib (Python) |
+| Load automatically | A provider YAML file in `provisioning/dashboards/` points `options.path` to the JSON folder |
+| Stop edits in the browser from being lost | Set `allowUiUpdates: false` · whoever wants a change edits the JSON in git and opens a PR · loading from files always overwrites the version in the database |
+| Do not copy a dashboard | Use template variables (choose service · environment) on a parent dashboard · the Grafana docs warn that copying means you do not get fixes from the original |
+| Temporary dashboards | Name them starting with `TEST:` and delete when done |
+| uid | Set a fixed `uid` in the JSON so links from alerts do not break · `uid` and `title` must be unique within the same folder |
+
+Example provider (checked against the Grafana docs 2026-10-27):
+
+```yaml
+apiVersion: 1
+providers:
+  - name: services
+    type: file
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: true
+```
+
+## 7 · Voice agent system example
+
+All metric names in this section are set by the team (examples), except `DCGM_FI_DEV_GPU_UTIL` and `kafka_consumergroup_lag*`, which come from exporters
+
+**Latency of each stage of a call** · 1 histogram split by stage with a `stage` label that has limited values
+
+```
+voice_stage_duration_seconds_bucket{stage="stt|llm|tts", le="…"}
+voice_turn_duration_seconds_bucket{le="…"}   # จากผู้โทรพูดจบถึงเสียงตอบแรกออก
+```
+
+- Place buckets densely in the range 0.1 to 3 seconds, for example `0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 1.5, 2, 3, 5`, with an edge at the threshold you set (1.5 seconds in the example of section 5)
+- p95 per stage: `histogram_quantile(0.95, sum by (le, stage) (rate(voice_stage_duration_seconds_bucket[5m])))` · put it in one chart with 3 lines and you see at once which stage eats the time
+- Alert on `voice_turn_duration_seconds` (the symptom callers feel); do not alert on every stage · stages are for tracing causes
+- Never put `call_id` or the caller's phone number as a label · the call id goes to logs and traces
+
+**Kafka consumer lag** · when the pipeline sends call events through Kafka
+
+- The lag value comes from a Kafka exporter · `kafka_exporter` (danielqsj · Apache-2.0 · not an official Apache project · checked 2026-10-27) gives `kafka_consumergroup_lag{consumergroup,topic,partition}` and `kafka_consumergroup_lag_sum{consumergroup,topic}` · if you use another exporter, the names may differ
+- Wake someone when the lag of a consumer that makes callers wait (such as the real-time call summarizer) is high and does not fall for a long time · example `sum by (consumergroup, topic) (kafka_consumergroup_lag_sum) > 1000` with `for: 10m` (hypothetical threshold) · lag of a report job after the call ends is fine to send to the team chat
+- The `partition` label is only for drill-down charts; do not put it in alert rules
+
+**GPU utilization** · the exporter is NVIDIA `dcgm-exporter`
+
+- `DCGM_FI_DEV_GPU_UTIL` is a gauge in % (checked from `etc/default-counters.csv` of the repo 2026-10-27) · this name was set by the exporter and does not follow the rules of section 2; use it as it is
+- GPU is a cause (USE), not a symptom · put it on the dashboard next to the latency of the stages that use the GPU (STT · TTS) · high utilization together with a high p95 of that stage means the machine is saturated and you must add machines or reduce load
+- GPU that stays high for many hours alerts at the look-during-work-hours level; it does not wake anyone
+
+## 8 · Check before sending
+
+- [ ] Every metric has a unit and `_total` per the rules · no label with unbounded values (user · phone · call id)
+- [ ] Latency is a histogram with a bucket edge at the SLO threshold · no decisions from averages
+- [ ] Every alert has `for:` · `severity` · `runbook_url` · `summary` · alerts on symptoms, not on CPU or GPU
+- [ ] Dashboards are JSON in git · provisioned from files · `allowUiUpdates: false`
+- [ ] There is a RED dashboard per service and USE per resource
+
+## 9 · Sources
+
+Checked 2026-10-27
+
+| Topic | Source |
+|---|---|
+| Metric types | prometheus.io/docs/concepts/metric_types/ |
+| Names, units, label cardinality | prometheus.io/docs/practices/naming/ |
+| histogram · summary · `histogram_quantile` · native histogram | prometheus.io/docs/practices/histograms/ |
+| Principle of alerting on symptoms | prometheus.io/docs/practices/alerting/ |
+| Rule syntax `for` · `keep_firing_for` · annotations | prometheus.io/docs/prometheus/latest/configuration/alerting_rules/ |
+| RED · USE · dashboard as code · sprawl | grafana.com/docs/grafana/latest/dashboards/build-dashboards/best-practices/ |
+| Dashboard provisioning | grafana.com/docs/grafana/latest/administration/provisioning/ |
+| `DCGM_FI_DEV_GPU_UTIL` | github.com/NVIDIA/dcgm-exporter → etc/default-counters.csv |
+| `kafka_consumergroup_lag` | github.com/danielqsj/kafka_exporter (not official to Kafka) |
+| `predict_linear` · `[5m]` range vs scrape interval · NaN behavior when dividing by 0 | General team knowledge (not yet checked against the official PromQL pages) |
+
+
+## reference: runbook-template.md
+
+<!-- merged from skill `incident-runbook-template` on 2026-11-27 · description was: Use when writing a runbook or on-call guide -->
+# Runbook Template
+
+## Contents
+
+- [When to use this skill](#when-to-use-this-skill)
+- [When not to use](#when-not-to-use)
+- [Read more when](#read-more-when)
+- [0 · Look for an existing format first (every time)](#0--look-for-an-existing-format-first-every-time)
+- [What's a Runbook?](#whats-a-runbook)
+- [Runbook Quality Standards](#runbook-quality-standards)
+- [Runbook Template](#runbook-template)
+- [Runbook Index and Alert Links](#runbook-index-and-alert-links)
+- [What Makes Runbooks Fail](#what-makes-runbooks-fail)
+- [Game Days](#game-days)
+- [Anti-patterns](#anti-patterns)
+- [Document Look](#document-look)
+- [Full template to copy](#full-template-to-copy)
+
+## When to use this skill
+
+- Writing a runbook for a known failure mode
+- Documenting on-call procedures
+- Creating playbooks for common alerts
+- After a postmortem finds "we need a runbook for X"
+- Onboarding new on-call engineers
+
+## When not to use
+
+| Task | Use this instead |
+|---|---|
+| The incident is over and you must summarise what happened and how to prevent it | `postmortem-template.md` |
+| Setting up a metric alert or dashboard | `observability-basics.md` |
+
+## Read more when
+
+| File | Open when |
+|---|---|
+| [Full template to copy](#full-template-to-copy) (the end of this file) | Every time you start a new runbook. Copy the full template and fill it in |
+| [references/index-and-alert-links.md](index-and-alert-links.md) | If the team has no runbook index page, or alerts do not yet link to a runbook, open this file for examples |
+| [references/game-days.md](game-days.md) | When planning an incident drill to test that a runbook works in practice |
+
+## 0 · Look for an existing format first (every time)
+
+Before using the structure or template in this file, check whether the user, customer or project already has its own format:
+
+- **Where to look:** existing runbooks: `docs/runbooks/` · the on-call team's wiki · the alerting tool in use (PagerDuty · Opsgenie · Grafana) and the real alert names · the organisation's severity levels
+- **Result:** found → use that format (headings, order, field names, numbering) and say in the reply which file's format you used · not found → use the template in this file as a fallback and say that no existing format was found
+- **Still required either way:** alert names, commands and dashboards come from the real system. Do not invent examples.
+
+## What's a Runbook?
+
+A **runbook** answers: "Alert X fired. What do I do?" It is not architecture documentation (the bigger picture) or training material (too much detail).
+## Runbook Quality Standards
+
+A good runbook is:
+
+| Property | Test |
+|----------|------|
+| **Actionable** | Can a tired engineer at 3am follow it? |
+| **Concrete** | Are commands copy-pasteable? |
+| **Tested** | Has someone followed it during a real incident? |
+| **Updated** | Was it last reviewed less than 6 months ago? |
+| **Discoverable** | Can on-call find it from the alert link? |
+| **Concise** | Under 1 page for common cases |
+
+## Runbook Template
+
+The full template is in [Full template to copy](#full-template-to-copy) at the end of this file. Every runbook has these sections in this order, and each section must contain the following.
+
+| Section | Must contain |
+|---|---|
+| Header | Severity · Service · Owner Team · Last Reviewed · Linked Alert |
+| TL;DR (30 seconds) | One paragraph: what broke, what to do first, and whom to call |
+| How to Detect | Symptoms users see and symptoms seen internally · the alert that fires · the dashboard to open |
+| Diagnosis (60 seconds) | A decision flowchart and quick checks written as commands to copy and run, in order |
+| Mitigation Steps | Steps ordered from low risk to high (the same order as `incident-response.md` Phase 3). Every step states Expected effect · **VERIFY** (the command or graph to look at, and the value to expect. If you do not see that value, the step has not worked yet. Do not move to the next step without knowing what the previous step did) and Caveats or If doesn't work · the agent only proposes commands and expected results, and the on-call person runs them or approves them before anything touches production |
+| Escalation Path | Who is called when, in clear minutes |
+| Verification | A checklist to confirm it is really fixed |
+| After Resolution | Log it in the incident channel → update the status page → open a postmortem ticket → update this runbook |
+| Related Runbooks · Background | Links to related runbooks, and a short background of the problem (optional) |
+
+**Mitigation order in the template:** Reduce load (low risk) → Scale up (medium risk) → Rollback recent deploy (higher risk) → Failover to backup region (last resort)
+
+**Escalation order in the template:** If it cannot be fixed in 15 minutes, call the secondary on-call. If two people cannot fix it in 30 minutes, call the service's owning team. If it is still SEV1 after 45 minutes, call the incident commander (IC). If SEV1 runs past 1 hour, call the head of engineering.
+
+**Count it as fixed when** the error rate is back to normal · latency p95 is below the threshold · the status page says "Operational" · there are no new alerts · customers have stopped reporting problems, and you have watched for another 30 minutes.
+
+> Use `postmortem-template.md` skill for the full analysis
+
+## Runbook Index and Alert Links
+
+Keep one index page of runbooks in one place, searchable by service, by alert name, and by the most frequent incidents in the last 90 days.
+
+Every alert **must** link to a runbook through the alert's `runbook_url:` annotation, and should carry a matching `dashboard:` too. Examples of the index page and a Prometheus alerting rule are in [references/index-and-alert-links.md](index-and-alert-links.md).
+
+## What Makes Runbooks Fail
+
+| Problem | Fix |
+|---------|-----|
+| Out of date | Review every 6 months, update after every incident |
+| Too long | Split into 1 runbook per failure mode |
+| Too generic | Be specific to YOUR service |
+| No commands | Include actual copy-paste commands |
+| Not discoverable | Link it from the alert and the index page |
+| No ownership | Each runbook has a team owner |
+| Not tested | Run game days, and follow it during real incidents |
+| Commands rot silently | CI job on every change to `runbooks/`: pull every fenced `bash` block → `bash -n` (parses) · every `./scripts/*.sh` it names exists in the repo · every `kubectl` resource name exists in staging (`kubectl get ... -n staging`) · fail the build on any miss. A command that cannot run at 3am is worse than no runbook (idea from wshobson/agents incident-runbook-templates) |
+
+## Game Days
+
+Test a runbook by deliberately simulating a failure. Each quarter, pick one runbook, simulate the incident in staging, and have on-call follow it. Then update the runbook for the gaps found. The full checklist is in [references/game-days.md](game-days.md).
+
+## Anti-patterns
+
+- **Theoretical runbooks** written by someone who never saw the failure
+- **"Contact the team"** without saying who or how
+- **Treating mitigation as the root-cause fix** (mitigation should be FAST; the fix comes later)
+
+## Document Look
+
+This skill decides **what goes in** the document. It does not decide **how it looks** —
+load the matching skill before writing, not after:
+
+| What is being handed over | Load |
+|---|---|
+| Markdown someone reads (repo, wiki, issue tracker) | `design-gate/polished-document-style` |
+| A rendered `.docx` / `.pptx` / PDF a stakeholder signs off on | `document-design` |
+| The point needs a picture to land | `diagrams`, then `diagrams` |
+
+## Full template to copy
+
+The full template for one runbook, ready to copy and fill in. The rules for what each section must contain are in the section "Runbook Template" above.
+
+````markdown
+# Runbook: <Alert Name or Failure Mode>
+
+| | |
+|--|--|
+| **Severity** | SEV1 \| SEV2 \| SEV3 \| SEV4 (table in `postmortem-template.md`) |
+| **Service** | service-name |
+| **Owner Team** | @team-name |
+| **Last Reviewed** | YYYY-MM-DD |
+| **Linked Alert** | [Grafana/PagerDuty link] |
+
+---
+
+## TL;DR (30 seconds)
+
+> One paragraph: what's broken, what to do first, who to call.
+
+## How to Detect
+
+**Symptoms:**
+- User-facing: ...
+- Internal: ...
+
+**Alerts that fire:**
+- [Alert Name](link) — fires when ...
+- [Another Alert](link) — fires when ...
+
+**Dashboards to check:**
+- [Main Dashboard](link)
+- [Service Health](link)
+
+## Diagnosis (60 seconds)
+
+```mermaid
+flowchart TD
+    Start([Alert fires]) --> Q1{Is the service healthy in dashboard?}
+    Q1 -->|No| A[Check infrastructure]
+    Q1 -->|Yes| Q2{Are errors >5%?}
+    Q2 -->|Yes| B[Check recent deploys]
+    Q2 -->|No| Q3{Is latency high?}
+    Q3 -->|Yes| C[Check downstream services]
+    Q3 -->|No| D[Check alert config - may be false alarm]
+```
+
+### Quick checks (run in order)
+
+**1. Is service responding?**
+```bash
+curl -fsS https://api.example.com/health || echo "DOWN"
+```
+
+**2. Are recent deploys suspicious?**
+```bash
+gh release list --repo our-org/service --limit 5
+```
+
+**3. Check error rate in logs:**
+```bash
+# Last 10 min of 5xx errors
+kubectl logs -n prod deployment/api --since=10m | grep -c '"status":5'
+```
+
+**4. Check downstream dependencies:**
+- Database: [Dashboard link]
+- Redis: [Dashboard link]
+- External API: [Status page link]
+
+## Mitigation Steps
+
+> **Human approval:** an agent only proposes the command and its expected effect. A human on-call runs it or approves it before it touches production (`ground-rules/principle-proceed-on-reversible-work`, `incident-response.md` Phase 3).
+
+Try mitigations in order of risk (lowest first) — the same order as `incident-response.md` Phase 3:
+
+### Step 1: Disable the broken feature or reduce load (low risk)
+```bash
+# Turn off the feature flag of the suspect feature
+./scripts/flag.sh set new-checkout off --env prod
+
+# Or enable rate limiting
+kubectl set env deployment/api -n prod RATE_LIMIT_AGGRESSIVE=true
+```
+
+**Expected effect:** Error rate drops within 2 min
+**VERIFY:** `./scripts/flag.sh get new-checkout --env prod` → `off` · dashboard 5xx panel < 1% for 2 min
+**If doesn't work:** Go to Step 2
+
+### Step 2: Scale up (medium risk)
+```bash
+kubectl scale deployment/api -n prod --replicas=10
+```
+
+**Expected effect:** Latency improves within 3 min
+**VERIFY:** `kubectl get deployment/api -n prod` → READY `10/10` · p95 panel back under threshold
+**Caveats:** Will increase cost, monitor budget alerts
+
+### Step 3: Rollback recent deploy (higher risk)
+```bash
+kubectl rollout undo deployment/api -n prod
+```
+
+**Expected effect:** Reverts to previous version
+**VERIFY:** `kubectl rollout status deployment/api -n prod` → `successfully rolled out` · running image tag = previous release
+**Caveats:** Check for schema migrations before rolling back. A rollout undo does not delete data, but old code may break on a schema the new release already migrated — roll back only if the migration is backward-compatible
+
+### Step 4: Block bad traffic at the WAF or firewall (high risk)
+```bash
+# Block the abusive IP range / path at the web application firewall (WAF)
+./scripts/waf-block.sh --cidr 203.0.113.0/24 --ttl 1h
+```
+
+**Expected effect:** Abusive traffic stops reaching the service
+**VERIFY:** `./scripts/waf-block.sh list` shows the CIDR with TTL · requests from that range in access log → 0 · request rate from real users unchanged
+**Caveats:** Can block real users; set a TTL (time to live) and check the allow list
+
+### Step 5: Failover to backup region (last resort)
+```bash
+# Update DNS to point to backup region
+./scripts/failover-to-us-west.sh
+```
+
+**Expected effect:** All traffic shifts to backup
+**VERIFY:** `dig +short api.example.com` → backup region IP · backup region request rate ≈ previous primary rate · primary → 0
+**Caveats:** Some user data may need migration, full rollback complex
+
+## Escalation Path
+
+```
+You can't resolve in 15 min
+  ↓
+1. Page secondary on-call (PagerDuty group: team-secondary)
+  ↓
+You both can't in 30 min
+  ↓
+2. Page service owner team (team-owner)
+  ↓
+Still SEV1 after 45 min
+  ↓
+3. Page incident commander on-call (IC)
+  ↓
+SEV1 still active after 1h
+  ↓
+4. Page engineering leadership
+```
+
+## Verification (after mitigation)
+
+Confirm the issue is resolved:
+
+- [ ] Error rate back to baseline
+- [ ] Latency p95 < threshold
+- [ ] Status page updated to "Operational"
+- [ ] No new alerts firing
+- [ ] Customer reports stopped
+- [ ] Monitor for 30 min before considering resolved
+
+## After Resolution
+
+1. **Document in incident channel**: what happened, what you did
+2. **Update status page**: clear incident, post resolution message
+3. **Create postmortem ticket**: if SEV1/SEV2, schedule postmortem
+4. **Update this runbook**: if you learned something new
+
+> Use `postmortem-template.md` skill for the full analysis
+
+## Related Runbooks
+
+- [Database connection issues](link)
+- [Cache failure](link)
+- [Authentication service down](link)
+
+## Background / Why this happens
+
+Optional section: brief context on why this failure mode exists.
+Useful for new on-call engineers.
+````
+
+
+## reference: sources.md
+
+# Sources · observability-basics
+
+Source of item 3.1: prometheus.io (metric types · naming · histograms · alerting) and grafana.com (dashboard best practices · provisioning), checked 2026-10-27 · full links are at the end of `references/prometheus-grafana.md`
+
+
+---
+
 # skill: i18n-and-locale
 
 Use when a system shows text, dates or money in Thai and English
@@ -2730,815 +3980,3 @@ Task: a web app (customer page + back office) · several services talk through K
 | staging → production | test real voice on staging · record the digest · approve · `helm upgrade` production with that digest · no new build |
 
 Result: `helm lint` and `helm template | kubeconform` pass for both environments · the production image `@sha256` matches staging · no secrets in the repo or values
-
-
----
-
-# skill: project-docs
-
-Use when choosing project docs, onboarding docs or release notes
-
-# project-docs — pick the right docs, then write them for the reader who uses them
-
-> **One rule:** every doc must answer who reads it and what they decide after reading. If it cannot answer, do not write it.
-
-## Pick the part
-
-| Job (what the user says) | Open |
-|---|---|
-| "Are the paths and commands in CLAUDE.md still true?", agent docs drifted from the code | [`scripts/docs-truth.mjs`](scripts/docs-truth.mjs) · checks that every path with a folder (`docs/guide.md`, `src/auth/login.ts`) and every `npm run` script named in `CLAUDE.md` · `AGENTS.md` · `README.md` exists · bare file names (`SKILL.md`) and two-part names without a dot (`owner/repo`, `ground-rules/simplify`) are skipped on purpose, because in agent docs they are usually generic names, not paths · `--ignore '.claude/**'` for folders kept out of git · put it in CI or a card's `done_when` |
-| "Which docs does this project need?", "docs are scattered", "a client asks what we deliver", "open-items Excel" | [`references/project-doc-set.md`](references/project-doc-set.md) (table of docs: [`references/technical-docs.md`](references/technical-docs.md)) |
-| "Onboard a new developer", "30/60/90-day guide", "a new QA joins next week" | [`references/onboard.md`](references/onboard.md) |
-| "Release notes for 1.4.0", "what changed in this version for users" | [`references/release-notes.md`](references/release-notes.md) (templates: [`references/writer-templates.md`](references/writer-templates.md)) |
-| "Put the docs on a website", "searchable manual with versions" | [`references/docs-site.md`](references/docs-site.md) |
-| The project has 2 or more sub-projects, each with its own docs | [`references/ecosystem.md`](references/ecosystem.md) |
-
-To list the open items in the open-items Excel, run `scripts/open_items.py`. The checklist of docs is in `assets/doc-set-checklist.md`.
-
-## Steps every part shares
-
-1. Ask who reads the doc, and what they must do after reading. Unknown answers go in as `(รอยืนยัน)` (awaiting confirmation), and the work goes on.
-2. Look for the real document first. Keep one source for each fact, and link to it instead of copying it.
-3. Put files that come from the client or the old system in `ref/`. Treat `ref/` as read-only.
-4. Create a folder only when it has real content, not in advance.
-5. Write the doc in the register its reader needs, then check it with a fresh reader who has not seen the project.
-
-## Check before done
-
-- No password, token or account secret is in any doc. Link to the place where access is requested instead.
-- A document that outsiders must not see stays in `docs/` in the repo. It does not go on a public docs site.
-- A public docs site is not used as free hosting for an online business or a SaaS product, and the site counts as public even when the repo is private.
-- Release notes are written for users, from the commits since the last version, and every unknown is marked `(รอยืนยัน)`. Do not drop an item because its effect on users is unknown: keep it in the notes, and put `(รอยืนยัน)` on the same line as the item name (for example, "Payment code cleanup (รอยืนยัน): effect on users not known yet").
-- Every sub-project folder in an ecosystem is named `ecosystem/`, and shared docs live once in the root `docs/`.
-
-
-## reference: docs-site.md
-
-# Docs site
-
-Pick a docs-site generator when a manual or developer documentation must go on the web, be searchable, and have several versions · use with `SKILL.md` item 1 (where the documents live) and the templates in [`writer-templates.md`](writer-templates.md).
-Facts checked 2026-10-23 from official docs · npm · PyPI · GitHub and real tests (section "Sources").
-Abbreviations: Application Programming Interface (API) · Software Development Kit (SDK) · Architecture Decision Record (ADR) · SIL Open Font License (OFL) · Software as a Service (SaaS) · user interface (UI)
-
-## 1 · Is a docs site needed
-
-| Situation | Use |
-|---|---|
-| People outside the team read often (public API · SDK · a manual updated every release) · search needed · several versions at once | a docs site (this file) |
-| The team reads it themselves | `README.md` + `docs/*.md` on GitHub is enough |
-| The customer signs for acceptance | `.docx` per `SKILL.md` item 2.1 · a docs site does not replace the handover document (acceptance test and handover pack: `qa-docs/references/uat-and-handover.md`) |
-
-## 2 · Comparing the 4 generators
-
-| | MkDocs Material | Docusaurus | Starlight | VitePress |
-|---|---|---|---|---|
-| Requires | Python | Node · React | Node · Astro | Node · Vue |
-| Latest version | 9.7.7 | 3.10.2 | 0.42.6 (not yet 1.0) | 1.6.4 · 2.0 is still alpha |
-| Built-in search | yes · lunr.js + lunr-languages (can set `lang: th`) | no · the official one is Algolia DocSearch · local search uses a community plugin | yes · Pagefind is on by default, no setup | yes · MiniSearch (`provider: 'local'`) or Algolia |
-| Versioning | via `mike`, an external tool | built in, `docusaurus docs:version` | community plugin `starlight-versions` | none · issue #109 is still open |
-| Multiple languages (i18n) | the UI can be translated (`th` exists) · a multilingual site = one project per language + a language switcher | built in | built in · a Thai UI is included | built in |
-| licence | MIT | MIT | MIT | MIT |
-
-MkDocs Material: the maintainers announced they will maintain only critical fixes until 5 May 2027 and told users to move to Zensical (version 0.0.71 · status Alpha · MIT) · a new project that must live for years should record this in an ADR.
-Quick pick: Python team → MkDocs Material (plan a move) · need built-in versioning → Docusaurus · want a light site with little setup → Starlight · Vue team → VitePress
-
-## 3 · Thai search, tested for real
-
-Thai has no spaces between words, so a search engine that splits words on spaces cannot find a word in the middle of a sentence · tested 2026-10-23 with 2 Thai pages, searching 9 words: ภาษี · กำกับ · สต็อก · สินค้า · ร้านค้า · ภาษีมูลค่าเพิ่ม · อิเล็กทรอนิกส์ · ตัดสต็อก · ทะเบียน
-
-| Search engine (version tested) | Used in | What the docs say about Thai | Found |
-|---|---|---|---|
-| Pagefind 1.5.2 (builds an index, searches in the browser) | Starlight | has `th` · no stemming · the word-segmentation section mentions only Chinese, Japanese, Korean | 6/9 · missed กำกับ · ทะเบียน · ภาษีมูลค่าเพิ่ม |
-| lunr 2.3.9 + lunr-languages 1.23.0 `th` (word splitting with wordcut · tested in Node, not in the theme) | MkDocs Material · plugin `@easyops-cn/docusaurus-search-local` (accepts every lunr-languages language) | Material accepts `lang: th` | 6/9 · missed ร้านค้า · ตัดสต็อก · ภาษีมูลค่าเพิ่ม |
-| MiniSearch 7.2.0 defaults (prefix + fuzzy as in VitePress) | VitePress | VitePress segments with `Intl.Segmenter` only for Chinese and Japanese | 0/9 |
-| MiniSearch + a `tokenize` that uses `Intl.Segmenter('th', { granularity: 'word' })` | VitePress (`options.miniSearch.options.tokenize`) | `tokenize` can be set by yourself | 9/9 (tested in Node 22 · not yet tested in a whole VitePress site) |
-| Algolia DocSearch | Docusaurus · Starlight · VitePress | Algolia's language table: Thai segmentation "Not supported" | not tested |
-
-- Results depend on the project's vocabulary → before delivery, search 20 real terms and record the results in the docs site's README.
-- DocSearch is free only for technical documentation and technical blogs that are public. The site must be live and have no non-technical content.
-
-## 4 · Hosting
-
-| | GitHub Pages | Cloudflare |
-|---|---|---|
-| Price | free · a free account needs a public repo | Pages has a free plan · Workers static assets: static file requests are free and unlimited |
-| Limits | site ≤ 1 GB · bandwidth 100 GB/month (soft) · build 10 times/hour (soft · builds through GitHub Actions do not count) · a deploy over 10 minutes fails | Pages free plan: 500 builds/month · 1 build at a time · max 20 minutes · 20,000 files · each file ≤ 25 MiB |
-| Conditions | must not be used as free hosting for an online business or SaaS · the site is public even if the repo is private | the Pages page tells new projects to start on Workers |
-
-A document that outsiders must not see does not go on a public site. Keep it as `docs/*.md` in the repo (how each host restricts readers has not been checked).
-
-## 5 · Thai fonts
-
-- Use the same fonts as the app: `Inter` + `Noto Sans Thai` (`ui-craft` part `web-app-design` → `references/tokens.md`) · other Google Fonts choices that have Thai letters and are OFL: Sarabun · IBM Plex Sans Thai · Anuphan
-- Load through the Google Fonts CSS2 API with `display=swap` · the API splits out the `/* thai */` block with `unicode-range: U+0E01-0E5B …` by itself, so the browser loads only the parts the page uses (seen in the CSS the API returned 2026-10-23)
-- Thai line-height is the English value plus 0.1 (`ui-craft` item 2)
-- Set the font in the slot the theme exposes · the setting names and CSS variables of each theme have not been checked
-
-## 6 · Content lives in the repo beside the code
-
-- The docs site source lives in the code folder `<project-name>/docs/` with the generator's config file (layout A of `project-bootstrap` item 1) · code and manual change in the same pull request
-- Type B projects: the handover `.docx` · ADR · runbook · BUILD-PLAN stay in `docs/` at the root · the docs site takes only what outsiders read (manual · tutorial · API reference · release notes) · the same content must never live in 2 places
-- Build in Continuous Integration (CI) on every pull request and deploy on merge (`cicd-and-release`)
-- An exception to the root is declared in the code folder's README (`SKILL.md` item 1)
-
-## Sources
-
-| Topic | URL or evidence (2026-10-23) |
-|---|---|
-| MkDocs Material | https://squidfunk.github.io/mkdocs-material/ (status · Zensical) · .../plugins/search/ · .../setup/changing-the-language/ · .../setup/setting-up-versioning/ |
-| Docusaurus | https://docusaurus.io/docs/search · https://docusaurus.io/docs/versioning · https://docusaurus.io/docs/i18n/introduction |
-| Starlight | https://starlight.astro.build/guides/site-search/ · .../guides/i18n/ · .../resources/plugins/ |
-| VitePress | https://vitepress.dev/reference/default-theme-search · https://vitepress.dev/guide/i18n · https://github.com/vuejs/vitepress/issues/109 |
-| Pagefind | https://pagefind.app/docs/multilingual/ |
-| lunr-languages | https://github.com/MihaiValentin/lunr-languages (file `lunr.th.js` uses wordcut) |
-| MiniSearch | https://lucaong.github.io/minisearch/types/MiniSearch.Options.html |
-| Algolia | https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/in-depth/supported-languages/ · https://docsearch.algolia.com/docs/who-can-apply/ |
-| Docusaurus local-search plugin | https://github.com/easyops-cn/docusaurus-search-local |
-| Versions and licence | registry.npmjs.org · pypi.org · api.github.com (Zensical: GitHub = MIT · PyPI = Alpha) |
-| GitHub Pages | https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits · .../creating-a-github-pages-site |
-| Cloudflare | https://developers.cloudflare.com/pages/platform/limits/ · https://developers.cloudflare.com/pages/ · https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/ |
-| Google Fonts | https://developers.google.com/fonts/docs/css2 · `METADATA.pb` in https://github.com/google/fonts · real CSS from fonts.googleapis.com |
-| Thai search test | Pagefind via `npx pagefind@1.5.2` + a browser · lunr and MiniSearch via Node 22 · 2 test pages, the 9 search words in item 3 |
-
-
-## reference: ecosystem.md
-
-# Ecosystem project: 1 system split into several sub-projects
-
-Read this when a project has 2 or more sub-projects and each one has its own doc set. The short rule is in `SKILL.md` section 1.
-
-Use it when the project is a product suite with 2 or more sub-projects, and each has its own doc set (SRS · mockup · architecture). Example: Quanton, split into CONNECT · LAB · INTEL · DESK.
-**The folder must always be named `ecosystem/`.** Never use `projects/`, `modules/` or `apps/`. When someone opens the folder, they must see at once that everything inside is a piece of one system.
-
-```
-<project-name>/
-├─ docs/                ecosystem-level docs — README (index) · BUILD-PLAN · project-plan · BRD · figures/
-├─ ecosystem/
-│  └─ <code>-<SUB>/     1 folder per sub-project, e.g. QTN-CONNECT
-│     ├─ docs/          srs.md · architecture.md · decisions/ · figures/ · fsd-*.md · test-plan.md
-│     ├─ mockup/
-│     ├─ qa/
-│     └─ <sub-name>/    code repo of this sub-project (lowercase, joined with `-`)
-├─ ref/ · assets/ · _to_delete/ · .claude/   shared by the whole ecosystem (same rules as type B)
-```
-
-- Docs that cover every sub-project (BRD · project plan · BUILD-PLAN) live in one place, the root `docs/`. Never copy them into each sub-project.
-- Create a sub-project folder when you start writing that sub-project's docs. Do not create folders in advance.
-- Sub-project folder name = project code + sub-project name in capitals (`QTN-CONNECT`). Use the same code the docs cite.
-- If a project already uses `projects/`, rename it to `ecosystem/` and fix the paths in every doc and script in the same pass.
-- A project with a single product does not need `ecosystem/`. Use type B as usual.
-- An add-on or sub-program of one app (browser extension · plugin · CLI · hook client · SDK) without its own doc set is not a sub-project. It stays in that app's repo under `extension/<name>/` (`project-bootstrap` item 1). Move it here only when it gets its own SRS, mockup or release cycle.
-
-
-## reference: onboard.md
-
-<!-- merged from skill `onboard` on 2026-11-27 · description was: Use when a new team member needs onboarding docs (30/60/90-day guide) via technical-writer. -->
-Use the `technical-writer` agent to create an onboarding guide for: **the user's request**
-
-The technical writer should:
-
-1. **Initial Discovery** — gather:
-   - Role + level (junior, senior, lead)
-   - Team they're joining
-   - Tech stack they'll work with
-   - Existing onboarding materials
-   - Common confusion points from past onboards
-
-2. **Apply Diátaxis framework** — onboarding has 4 parts:
-   - **Tutorial** — first day setup + first task
-   - **How-To** — common dev workflows (pull request (PR), deploy, test)
-   - **Reference** — links to systems, who-owns-what
-   - **Explanation** — architecture overview, history
-
-3. **Structure as 30/60/90 day plan:**
-
-   **Day 1-7: Setup & Orientation**
-   - Environment setup checklist
-   - Setup check before hand-over: run every setup command in the README on a clean checkout (fresh clone or a `infra-and-deploy` container), note the first step that fails, and fix the README — the guide must not paper over a broken README (idea from borghei codebase-onboarding · rewritten)
-   - Tool access (Slack, GitHub, Amazon Web Services (AWS), etc.) — put the link to where access is requested; never put passwords or tokens in the document
-   - Key people to meet (intros)
-   - Codebase tour (key directories)
-   - First small task (warm-up)
-
-   **Day 8-30: Foundation**
-   - Architecture overview
-   - Domain knowledge basics
-   - First real feature/bug fix
-   - Pair programming sessions
-   - Code review participation
-
-   **Day 31-60: Contribution**
-   - Independent feature delivery
-   - On-call shadowing (if applicable)
-   - Participate in planning meetings
-   - Start mentoring suggestions
-
-   **Day 61-90: Full Productivity**
-   - Lead small initiatives
-   - Contribute to design discussions
-   - Improve team processes
-   - Performance check-in
-
-4. **Include practical sections:**
-
-   **Quick Reference Card:**
-   - Critical commands
-   - Important Slack channels
-   - On-call info / escalation (channel names and the on-call schedule; no passwords or tokens — link to where access is requested instead)
-   - Where to find docs
-   - Who to ask about X
-
-   **Codebase Tour:**
-   - Repository structure
-   - Build / test / deploy commands
-   - Branching strategy
-   - Code style + linting
-
-   **Team Norms:**
-   - Meeting cadence
-   - Communication channels (Slack vs email vs sync)
-   - PR review expectations
-   - Working hours / time zones
-
-5. **Produce polished onboarding doc** using `design-gate/polished-document-style` skill:
-   - Welcome message
-   - 30/60/90 timeline (a timeline figure in the house style of the skill `diagrams` — project documents must not use default Mermaid · Mermaid is allowed only for a rough sketch in chat or a short README note)
-   - Checklist per phase
-   - Frequently Asked Questions (FAQ) section
-   - Glossary of company terms
-
-6. **Hand-off suggestions:**
-   - Architecture deep dive → `solution-architect`
-   - Security training → `security-engineer`
-   - Domain training → `business-analyst`
-   - Buddy system pairing → `project-manager`
-
-
-## reference: project-doc-set.md
-
-<!-- merged from skill `project-doc-set` on 2026-11-27 · description was: Use when choosing a project doc set or open-items Excel -->
-# Project doc set
-
-## Contents
-
-- [When to use this skill](#when-to-use-this-skill)
-- [When **not** to use it](#when-not-to-use-it)
-- [1 · Docs inside or outside the repo](#1--docs-inside-or-outside-the-repo)
-- [2 · Choose the doc set by project size](#2--choose-the-doc-set-by-project-size)
-- [3 · Writing order](#3--writing-order)
-- [4 · Who writes which doc, with which skill](#4--who-writes-which-doc-with-which-skill)
-- [5 · Figures in docs: choose correctly from the start](#5--figures-in-docs-choose-correctly-from-the-start)
-- [6 · Colour theme of the doc set](#6--colour-theme-of-the-doc-set)
-- [7 · Checklist before delivering the doc set](#7--checklist-before-delivering-the-doc-set)
-- [8 · Anti-patterns](#8--anti-patterns)
-- [10 · Links to other skills](#10--links-to-other-skills)
-
-> **One rule:** every doc must answer **who reads it** and **what they decide after reading**.
-> If it cannot answer, do not write it.
-
----
-
-## When to use this skill
-
-Use it when: opening a new project and deciding which docs it needs · docs are scattered and nobody knows which is the real one · a client asks what will be delivered · about to write a doc but unsure what must come first.
-
-## When **not** to use it
-
-| Situation | Use instead |
-|---|---|
-| Folder layout of the **code** (including the `docs/` inside code in type A) · README · CHANGELOG · linter | `project-bootstrap` |
-| Naming **files** and version numbers of docs | `workspace-rules/document-naming` |
-| Actually writing one doc | The skill for that doc (table in section 4) |
-| Making document pages look good | `document-design` |
-
----
-
-## 1 · Docs inside or outside the repo
-
-**Decide this first** (moving later means fixing links across the whole project). **The default is type B**, even when the docs are pure markdown. The code lives in `<project-name>/` (lowercase, joined with `-`). Use type A only when the user asks.
-
-- **Type B** (docs outside the repo): use it for every set size (S · M · L). `.docx` / `.xlsx` / mockups / PNGs that the client must see stay out of pull requests. The root layout is below (this section owns the root layout).
-- **Type A** (docs inside the repo): only when the user asks and the docs are pure markdown. Docs and code change in the same pull request. The root looks like type B but has no root `docs/`. The `docs/` folder sits inside the code folder, and its inner layout belongs to `project-bootstrap` section 1.
-- A type A project that grows deliverable docs moves to type B **as a whole set in one go**. A doc that lives in 2 places means 2 versions.
-
-### Type B layout
-
-```
-<project-name>/
-├─ ref/                 things received — TOR · meeting notes · screenshots of the old system · client files  **read-only, never edit**
-├─ docs/                every doc we write — delivered .docx and technical .md live together
-│  ├─ figures/          exported figures — .png only        [exists when delivered docs have figures]
-│  │  └─ src/           source files of the figures (.html · .mmd · .drawio)
-│  ├─ decisions/        ADR-NNNN-<slug>.md, one decision per file  [optional]
-│  ├─ runbook-<topic>.md  guide for when the system has problems, one topic per file  [optional]
-│  └─ research/         research on a reference app (`product-planning` part `reference-app-research`) [optional]
-├─ mockup/              .html that opens and really clicks
-├─ qa/                  test cases · test results · bugs/ bug reports
-├─ assets/              logos · icons in all sizes · favicon · wordmark (.svg source + exports)
-├─ _to_delete/          every kind of temporary item
-├─ .claude/            project skills (such as verify) — must sit where Claude Code is opened
-│  └─ superuser/        SuperUser working files — CONTEXT.md · HISTORY.md · IMPROVEMENTS.md · log/ · inbox/ · learn/
-└─ <project-name>/      code repo, project name lowercase joined with `-` — inner layout belongs to `project-bootstrap`
-```
-
-**SuperUser files** (`.claude/superuser/` · `docs/BRIEF.md` · `AGENTS.md`/`GEMINI.md`): the single source is [`superuser/references/team-files.md`](../../superuser/references/team-files.md).
-
-**ADRs and runbooks live in the root `docs/`, not in `<project-name>/docs/`.** Type A moves the whole `docs/` into the code folder, with the same inner layout. Paths: `docs/decisions/ADR-NNNN-<slug>.md` · `docs/runbook-<topic>.md`. This section is the only place that defines this.
-
-**Root exceptions:** `.sandbox/` may sit at the root when you use `infra-and-deploy` · `AGENTS.md` / `GEMINI.md` under the conditions above. Declare every exception in the README of the code folder.
-
-**Root folders: fixed names, created when real content exists, not in advance.** Use the names exactly as in this table, singular or plural as written. A near-miss name splits one kind of file across two folders and breaks links in docs and skills (found 2026-12-07 in 2 projects: `mockups/` and `asset/`; owner approved this table 2026-12-08).
-
-| Folder | Holds | Create when | Never name it at the root |
-|---|---|---|---|
-| `ref/` | Things received: TOR · meeting notes · screenshots of the old system · client files (read-only; never mix them into `docs/`) | You get files from the client or the old system | `refs/` · `reference/` · `references/` |
-| `docs/` | Every doc we write · `figures/` when a delivered doc has a self-drawn figure (otherwise the figure is stuck inside the `.docx`) · `decisions/` when a decision needs explaining later · `research/` when the user wants an app like an existing one | The first doc | `doc/` · `document/` · `documents/` |
-| `mockup/` | `.html` that opens and really clicks | The first mockup | `mockups/` · `mock/` · `prototype/` |
-| `qa/` | Test cases (always here; `docs/test-plan.md` holds only the plan) · test results · `bugs/` | Test cases exist | `test/` · `tests/` · `QA/` at the root (code tests live beside the code in the code folder) |
-| `assets/` | Logos · icons in all sizes · favicon · wordmark (`.svg` source + exports) | There is a logo or icon | `asset/` · `images/` · `img/` |
-| `_to_delete/` | Every kind of temporary item (`workspace-rules/temp-file-discipline`) | The first temporary item | `tmp/` · `temp/` · `to_delete/` |
-
-**Ecosystem project** (2 or more sub-projects, each with its own doc set): the folder is always named `ecosystem/` (never `projects/` `modules/` `apps/`). `ecosystem/<code>-<SUB>/` holds `docs/` `mockup/` `qa/` and its own repo. Docs that cover all sub-projects live in one place, the root `docs/`. Full layout and rules: [`ecosystem.md`](ecosystem.md). An add-on or sub-program of one app (browser extension · plugin · CLI · hook client · SDK) with no doc set of its own is not a sub-project: it lives in the code repo under `<project-name>/extension/<name>/` (`project-bootstrap` item 1).
-
-
-**Folder rules (both types):**
-
-- **`.docx` and `.md` may share one `docs/`.** No need for separate folders, because the extension already says who reads it.
-- **Never lose the source files of figures.** If a figure must change next year and only the PNG is left, the whole figure must be redrawn.
-- **Every button in a mockup must really click**, because a fake button makes the review wrong.
-- **`.docx` / `.xlsx` live only in `docs/` and `qa/`.** Do not scatter them to the project root.
-- **Temporary items go to `_to_delete/`** (`workspace-rules/temp-file-discipline`).
-- **`docs/README.md` is the index.** It says what to read first and who owns what (template in `project-bootstrap` → `assets/starter-files.md`).
-
----
-
-## 2 · Choose the doc set by project size
-
-Size is measured by **duration × number of people who must agree**, not by lines of code.
-
-**S** ≤ 2 weeks · one team · nobody outside the team signs — **M** 1–3 months · internal client · delivered in rounds — **L** > 3 months · external client signs off · contractual obligations
-
-### 2.1 · Deliverable docs: people read and sign them
-
-| Doc | Format | Readers | S | M | L |
-|---|---|---|:-:|:-:|:-:|
-| Project Plan | `.docx` | client · team | ○ | ● | ● |
-| SRS | `.docx` | dev · client | ○ | ● | ● |
-| Architecture | `.docx` | dev · ops | ○ | ● | ● |
-| Test Plan | `.docx` | QA · client | ○ | ● | ● |
-| User guide (`MAN`) | `.docx` → `.pdf` | end users | ○ | ● | ● |
-| FSD | `.docx` | dev · QA | ○ | ○ | ● |
-| BRD | `.docx` | business side | ○ | ○ | ● |
-| Document Checklist | `.docx` | everyone | ○ | ○ | ● |
-| Test Cases | `.xlsx` | QA | ○ | ○ | ● |
-
-● required · ○ not needed unless there is a specific reason
-**Set S has none of these docs.** That is correct.
-
----
-
-### 2.2 · Technical docs: the team and agents use them while building
-
-All markdown. They **depend on what the project contains**, not on project size. Full table (file · question answered): [`technical-docs.md`](technical-docs.md).
-
-- **Always:** `<project-name>/README.md` · `docs/BUILD-PLAN.md`
-- **Conditional:** USER-STORIES and `docs/sprints/sprint-NN.md` (work runs in sprints) · AGENT-LOOP (an agent writes code in rounds) · API-SPEC (an API that others call) · DATA-DICTIONARY (a database exists) · EVALUATION-POLICY and PROMPT-LIBRARY (LLM used) · `docs/decisions/ADR-NNNN-<slug>.md` (decisions that will be questioned again) · `docs/runbook-<topic>.md` (system in real use and someone on call)
-
----
-
-## 3 · Writing order
-
-**Delivery track.** Never skip a step that belongs to the set for that size. Skip steps that are not in the set, such as BRD · FSD in set M.
-
-```
-Project Plan ─► BRD ─► SRS ─┬─► mockup
-                            └─► Architecture ─► FSD
-                                                 │
-              User Guide ◄─ Test Cases ◄─ Test Plan
-```
-
-**The next doc may build on the DRAFT of the previous one.** Put `(รอยืนยัน)` (awaiting confirmation) on every unconfirmed item in both docs. Never set the next doc to APPROVED before the previous one, because if the upstream doc changes, the whole chain must be redone.
-The one exception: **the mockup may run in parallel with the SRS**, because screenshots help the SRS get confirmed faster.
-
-### 3.1 · Open-items register: when the user asks "what is still stuck", answer with an Excel file, not chat text
-
-Labels such as `(รอยืนยัน)` · `(รอวัดใน Phase 0)` (awaiting measurement in Phase 0) and question tables are spread over every doc, so the decision maker sees no overall picture. Merge them into one file with the script. Do not read them all by hand:
-
-```
-python scripts/open_items.py docs/ docs/<Project>-open-items-v0.1.xlsx --project <Project>    # test the script: --self-test
-```
-
-- It reads every `.docx` in `docs/`: question tables · tables of undecided assumptions · sign-off tables still "waiting" · labels in the body. It skips revision history, table of contents, label-explanation lines and `(รอบหลัง)` (later round).
-- The **สรุป** (summary) sheet counts by document × type with formulas. The **รายการค้าง** (open items) sheet has the heading in the doc · who answers · decide by · value used for now · cross-references · and "สถานะ" (status) and "คำตอบ" (answer) columns for people to fill in.
-- Types (ประเภทที่ต้องเลือก), shown in Thai in the sheet: **เจ้าของตัดสิน** (owner decides: a web search cannot close it) · **ทีมตัดสิน** (team decides: BA · SA) · **กฎหมาย** (legal) · **วัดจริง** (needs a real-world number: none is published) · **ลงนาม** (sign-off). A question that cites an owner question in another doc also counts as "เจ้าของตัดสิน".
-- **Before sending, read the list by eye.** The script matches wording. A row that was already answered but does not use the words "ตอบแล้ว · ปิดแล้ว · ตัดสินแล้ว" (answered · closed · decided) still gets through.
-- When the user fills in answers: write the answer into the source doc, remove the label, record it in the revision history, then rerun the script. This file is a work list, not a source. Do not edit answers in this file in place of the doc.
-
-**Technical track.** Write when you reach the point of need. No need to wait for anyone: README · BUILD-PLAN before the first line of code · DATA-DICTIONARY when designing the first table · API-SPEC at the first endpoint · PROMPT-LIBRARY at the first prompt really used · ADR at decision time (not in the final wrap-up, because the real reasons are gone by then) · Runbook before going live. Full table in [`technical-docs.md`](technical-docs.md).
-
----
-
-## 4 · Who writes which doc, with which skill
-
-Full table (agent · skill for each of 16 doc types): [`technical-docs.md`](technical-docs.md). Main ones: SRS → `requirements-writing` · FSD → `requirements-writing` · ADR → `architecture` · Test → `qa-docs` · mockup → `ui-craft` · README → `project-bootstrap`
-
----
-
-## 5 · Figures in docs: choose correctly from the start
-
-- Figures in every kind of project doc (BRD · SRS · FSD · ADR · ER · flowcharts) · slides · print work → `diagrams` (one house style). Keep them in `docs/figures/` with sources in `src/`. **Default Mermaid is banned from project docs.**
-- Quick figures in a README · PR · code notes → Mermaid (`diagrams`) embedded in `.md` (colours are random and meaningless, Thai overflows the boxes, and shrunk to A4 it is unreadable).
-
-**Every figure header needs all 6 items:** project logo · title · 1-line subtitle · figure number · version and date · owner (details in `diagrams` → `references/diagram-figures.md` section 3).
-
----
-
-## 6 · Colour theme of the doc set
-
-Declare it once per project, at the top of every doc's source file:
-
-```markdown
-<!-- doc-theme: accent=#2A78D6 -->
-```
-
-(The example uses the house colour `#2A78D6`. Replace it with the project's main colour.)
-
-`document-design` · `slide-deck` · `diagrams`
-read this value instead of picking colours themselves, so docs, slides and every figure form one set.
-
-**Colour comes from the work, not from taste.** If there is a brand colour, use it. If not, use the house colour of `document-design`, write `(รอยืนยัน)`, and carry on without stopping to ask.
-Exceptions that do not follow the theme: service provider logo colours · grey structural lines · green = pass / red = fail
-
----
-
-## 7 · Checklist before delivering the doc set
-
-- [ ] In every `.docx`, open the Navigation Pane and **see all headings** (use real Heading styles, not bold text)
-- [ ] Every doc has a revision history page · version number · date · author
-- [ ] Every figure has a figure number and is cited in the body at least once
-- [ ] The source file of every figure is in `docs/figures/src/` (if this folder exists)
-- [ ] Technical docs that meet the conditions in section 2.2 are all present. For example, if there is an API there must be an API-SPEC, and if an LLM is used there must be a PROMPT-LIBRARY
-- [ ] Every abbreviation is spelled out at first appearance
-- [ ] File names follow `workspace-rules/document-naming`: no `final2`, no `ล่าสุด` ("latest")
-- [ ] Docs in the set cite each other's versions consistently
-- [ ] Run `scripts/open_items.py`, and the open-items register has no row with status "เปิด" (open), or the client knows about every row still open
-- [ ] Tell the user what is left in `_to_delete/` (delete only what `workspace-rules/temp-file-discipline` step 10 allows: old task folders nothing else still uses)
-
----
-
-## 8 · Anti-patterns
-
-Wrong: `.docx` with no Heading style · keeping only the PNG and not the source · `.docx` and mockups inside the code repo (at this point move to type B) · a doc in 2 places (= 2 versions) · FSD before the SRS is confirmed · using an LLM with no PROMPT-LIBRARY · sub-projects named `projects/` `modules/` `apps/` · empty folders created in advance · one doc that answers every question
-
----
-
-## 10 · Links to other skills
-
-Doc status in `docs/BUILD-PLAN.md` → `superuser/status-report` · checklist for the printed version → `assets/doc-set-checklist.md`
-
-**Read more when needed:** [`writer-templates.md`](writer-templates.md): `technical-writer` doc templates (tutorial · API reference · release notes · for README see `project-bootstrap`)
-
-**When the guide must go on the web, be searchable and have many versions:** [`docs-site.md`](docs-site.md): choosing MkDocs Material · Docusaurus · Starlight · VitePress · Thai search test results · hosting · Thai fonts
-
-
-## reference: release-notes.md
-
-<!-- merged from skill `release-notes` on 2026-11-27 · description was: Write user-facing release notes for a version with the technical-writer agent. -->
-Use the `technical-writer` agent to create release notes for: **the user's request**
-
-The technical writer should:
-
-1. **Initial Discovery** — gather (unknown → `(รอยืนยัน)`, keep going):
-   - Audience (end users, developers, both?)
-   - Tone (formal, friendly, technical)
-   - Channel (in-app, email, blog, GitHub)
-   - Time period covered (date range or version range)
-
-2. **Gather inputs** — source is the commits since the last tag (written per `git-and-review`) plus `CHANGELOG.md`:
-   - Commit log since last release (`git log`)
-   - Merged pull requests (PRs) with their descriptions
-   - Closed issues/tickets
-   - Breaking changes noted
-
-3. **Categorize changes:**
-   - New features (user-visible)
-   - Improvements (existing features enhanced)
-   - Bug fixes (with severity context)
-   - Breaking changes — every one carries 3 fields: **what changed** · **who is affected** (which users, integrations or versions) · **how to migrate** (steps or link); a field unknown → `(รอยืนยัน)`, never a one-line "X removed"
-   - Security updates (Common Vulnerabilities and Exposures (CVE) entries patched)
-   - Documentation updates (if significant)
-
-4. **Translate dev-speak to user value:**
-   - ผิด: "Refactored auth middleware"
-   - ถูก: "Login is now 40% faster" — only with a measured number (before/after, how measured); no measurement → describe the change without a number
-   - ผิด: "Fixed null pointer in cart.ts:127"
-   - ถูก: "Fixed crash when removing the last item from cart"
-
-   **Thai text:** use the news register (`human-writing` `thai-grammar.md` section 4). No first person. Write each line as subject + verb + object ("ส่งออกรายงานเป็น CSV ได้แล้ว"). End with the version number and the date.
-   - ผิด: "ได้มีการปรับปรุงประสิทธิภาพในส่วนของการส่งออก ซึ่งทำให้ผู้ใช้ได้รับประสบการณ์ที่ดีขึ้น"
-   - ถูก: "ส่งออกรายงาน 1,000 แถวใช้เวลา 3 วินาที จาก 12 วินาที"
-   - ผิด: "เราได้แก้ไขข้อผิดพลาดที่เกิดขึ้นเมื่อผู้ใช้ทำการลบสินค้าชิ้นสุดท้าย"
-   - ถูก: "ลบสินค้าชิ้นสุดท้ายในตะกร้าแล้วแอปไม่ปิดตัวเองอีก"
-
-5. **Produce release notes** following the release-notes template in `project-docs/references/writer-templates.md`:
-   - Too long; didn't read (TL;DR) highlights at top
-   - Feature sections with examples
-   - Migration guide for breaking changes
-   - Contributors acknowledgment
-
-6. **Generate accompanying communications** (if requested):
-   - X / social post draft
-   - Email announcement
-   - Changelog entry (technical, separate)
-
-7. **Hand-off suggestions:**
-   - Marketing copy → `growth-specialist`
-   - User docs updates → technical-writer (continue)
-   - Migration code examples → `developer`
-
-
-## reference: technical-docs.md
-
-# Technical docs: table, writing order and who writes what
-
-Read this when choosing the technical doc set or about to write one of them. The summary is in `SKILL.md` sections 2.2–4.
-
-## Technical docs (section 2.2)
-
-This group is **all markdown** and **does not depend on project size**. It depends on what the project contains.
-
-| Doc | File | Answers the question | Needed when |
-|---|---|---|---|
-| README | `<project-name>/README.md` | How to install and run | **Always** |
-| BUILD-PLAN | `docs/BUILD-PLAN.md` | What to build first and next · where we are now | **Always** |
-| USER-STORIES | `docs/USER-STORIES.md` | What to build for whom · which story is ready for a sprint · what the AC (acceptance criteria) are | Work runs in sprints or there is a backlog (`requirements-writing`) |
-| Sprint plan | `docs/sprints/sprint-NN.md` | Which stories this sprint takes · what the goal is · what the risks are | Work runs in sprints (`/sprint-plan`). One file per sprint; never overwrite old ones |
-| AGENT-LOOP | `docs/AGENT-LOOP.md` | How the agent works in a cycle · what the stop condition is | An agent writes code in rounds (`spec-to-code-loop`) |
-| API-SPEC | `docs/API-SPEC.md` | What each endpoint accepts, returns and how it fails | There is an API that others call (`api-design`) |
-| DATA-DICTIONARY | `docs/DATA-DICTIONARY.md` | What a field means · what values it can take | There is a database or data schema (`database-design`) |
-| EVALUATION-POLICY | `docs/EVALUATION-POLICY.md` | What measures whether the output is good enough · what the pass threshold is | Output comes from a model or LLM that is not always right |
-| PROMPT-LIBRARY | `docs/PROMPT-LIBRARY.md` | Which prompt is the real one · which version · what changed | An LLM sits on the system's main path |
-| ADR | `docs/decisions/ADR-*.md` | Why we chose this way and not the other | A decision will be questioned again (`architecture`) |
-| Runbook | `docs/runbook-<topic>.md`, one topic per file | What to do when the system goes down at 2 a.m. | A system is really running and someone is on call |
-
-> **The 4 conditional docs (LLM · API · database) are the ones people forget most often.**
-> The team then ends up asking the agent every round "which prompt is the real one" or "what does this field mean".
-
-## Technical track: when to write (section 3)
-
-| Write when | Doc |
-|---|---|
-| Before the first line of code | README · BUILD-PLAN |
-| Before letting an agent work in rounds | AGENT-LOOP |
-| When designing the first table | DATA-DICTIONARY |
-| When designing the first endpoint | API-SPEC |
-| When writing the first prompt that will really be used | PROMPT-LIBRARY · EVALUATION-POLICY |
-| When deciding something that will be questioned again | ADR |
-| Before going live | Runbook |
-
-> **Write the ADR and DATA-DICTIONARY at decision time, not in the project wrap-up.**
-> You can write them afterwards, but the real reasons are gone by then.
-
-## Who writes which doc, with which skill (section 4)
-
-| Doc | agent | skill used |
-|---|---|---|
-| README · CHANGELOG | `technical-writer` | `project-bootstrap` |
-| Project Plan | `project-manager` | `document-design` |
-| BRD · user story | `business-analyst` | `requirements-writing` |
-| SRS | `system-analyst` | `requirements-writing` |
-| FSD | `system-analyst` | `requirements-writing` |
-| Architecture | `solution-architect` | `architecture` · `diagrams` |
-| ADR | `solution-architect` | `architecture` |
-| Test Plan · Test Cases | `qa-tester` | `qa-docs` |
-| mockups | `ux-designer` | `ui-craft` |
-| User guide (`MAN`) | `technical-writer` | `design-gate/polished-document-style` |
-| Runbook | `devops-engineer` | `incidents-and-monitoring` |
-| BUILD-PLAN | `project-manager` | `superuser:ground-rules` |
-| AGENT-LOOP | `developer` | `spec-to-code-loop` |
-| API-SPEC | `system-analyst` | `api-design` |
-| DATA-DICTIONARY | `system-analyst` | `database-design` |
-| PROMPT-LIBRARY · EVALUATION-POLICY | `developer` | none (pairs with skill `ai-engineering`) |
-
-
-## reference: writer-templates.md
-
-# technical-writer templates — README · tutorial · API reference · release notes
-
-**Contents:** README · Tutorial Template · API Reference Template · Release Notes Template
-
-Open when you actually have to write this kind of document · put `(รอยืนยัน)` (to be confirmed) on any part you do not know.
-
-## Standard Outputs
-
-### README
-
-There is no README template here — use the single template of `project-bootstrap` (`SKILL.md` item 2 and `assets/starter-files.md`). The 15-section skeleton (9 always present · 6 present when the project has that thing) is in `references/readme-skeleton.md` · commands per language are in `references/readme-by-stack.md`.
-
-### Tutorial Template
-
-````markdown
-# Tutorial: Build Your First X in 10 Minutes
-
-> **What you'll learn:** by the end, you'll have built Y and understand Z.
-
-## What You'll Need
-
-- Node.js 22+ (Node 18 หมดอายุ 30 เม.ย. 2568, Node 20 หมด 30 เม.ย. 2569 — endoflife.date ตรวจ 22 ต.ค. 2569)
-- A free account at example.com
-- 10 minutes
-
-## Step 1: Set Up
-
-Run:
-```bash
-npx create-thing my-project
-cd my-project
-```
-
-> **What just happened?** Brief explanation.
-
-You should see:
-```
-✓ Project created
-```
-
-## Step 2: Configure
-
-...
-
-## Step 3: Run It
-
-...
-
-## Congratulations!
-
-You've built X. Try these next:
-
-- [Add feature A](#how-to-add-a) (how-to)
-- [Understand B](#concept-b) (explanation)
-- [Full API](#reference) (reference)
-````
-
-### API Reference Template (per endpoint)
-
-````markdown
-## POST `/api/v1/resource`
-
-Create a new resource.
-
-### Authentication
-
-Required. Bearer token in `Authorization` header.
-
-### Request
-
-```http
-POST /api/v1/resource HTTP/1.1
-Content-Type: application/json
-Authorization: Bearer <token>
-
-{
-  "name": "string (required)",
-  "tags": ["string (optional)"]
-}
-```
-
-### Parameters
-
-| Field | Type | Required | Description |
-|-------|------|:--------:|-------------|
-| `name` | string | ✓ | Display name, 1-100 chars |
-| `tags` | string[] | ✗ | Up to 10 tags |
-
-### Response: 201 Created
-
-```json
-{
-  "id": "res_abc123",
-  "name": "...",
-  "created_at": "2025-01-15T10:30:00Z"
-}
-```
-
-### Errors
-
-| Code | When |
-|:----:|------|
-| 400 | Validation failed (see body) |
-| 401 | Missing/invalid token |
-| 429 | Rate limit (60 req/min) |
-
-### Code Examples
-
-```typescript
-const res = await fetch('/api/v1/resource', {
-  method: 'POST',
-  headers: {
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({ name: 'My Resource' })
-});
-```
-````
-
-### Release Notes Template
-
-> Breaking Changes must always come before the other sections (right after Highlights) — the full release notes rules are in the skill `release-notes.md`.
-
-````markdown
-# Release v2.1.0 — YYYY-MM-DD
-
-## Highlights
-
-> The TL;DR for busy readers.
-
-- **New:** X feature — try it: `command`
-- **Improved:** Y is faster — <measured number only, e.g. p95 login 1.2 s → 0.7 s; drop the number if not measured>
-- **Fixed:** Z bug affecting users on platform A
-
-## Breaking Changes
-
-### `api.oldMethod()` removed
-
-**Before:**
-```typescript
-api.oldMethod(arg)
-```
-
-**After:**
-```typescript
-api.newMethod({ arg })
-```
-
-[Migration guide](#)
-
-## New Features
-
-### Feature Name
-
-Description with user-facing benefit.
-
-```bash
-# Example usage
-command --new-flag
-```
-
-[Read the docs](#)
-
-## Improvements
-
-- Faster initial load time
-- Better error messages for X
-
-## Bug Fixes
-
-- Fix issue where ... ([#1234](#))
-- Resolve crash when ... ([#5678](#))
-
-## Contributors
-
-Thanks to: @alice, @bob, @charlie
-````
-
-### Release Notes Template (Thai)
-
-> Same structure as the English version · wording at news register (`human-writing` `references/thai-grammar.md` section 4): no first person · each line has subject + verb + object · numbers must be measured, and if there are none, leave them out · right/wrong examples are in the skill `release-notes.md` item 4.
-
-````markdown
-# เวอร์ชัน 2.1.0 — YYYY-MM-DD
-
-## สรุป
-
-- **ใหม่:** ส่งออกรายงานเป็น CSV ได้แล้ว — เมนู รายงาน → ส่งออก
-- **เร็วขึ้น:** ส่งออกรายงาน 1,000 แถวใช้เวลา 3 วินาที จาก 12 วินาที
-- **แก้แล้ว:** ลบสินค้าชิ้นสุดท้ายในตะกร้าแล้วแอปไม่ปิดตัวเองอีก
-
-## สิ่งที่ต้องแก้ก่อนอัปเดต
-
-### `api.oldMethod()` ถูกถอดออก
-
-**เดิม:** `api.oldMethod(arg)` · **ใหม่:** `api.newMethod({ arg })` · [วิธีย้าย](#)
-
-## ฟีเจอร์ใหม่
-
-### ชื่อฟีเจอร์
-
-ผู้ใช้ทำอะไรได้ 1 ประโยค แล้วตามด้วยตัวอย่างคำสั่งหรือภาพหน้าจอ
-
-## ปรับปรุง
-
-- หน้าแรกโหลดเสร็จใน 1.2 วินาที จาก 2.8 วินาที
-- ข้อความแจ้งเตือนตอนอัปโหลดไฟล์ผิดชนิด บอกชนิดที่รับได้แล้ว
-
-## แก้บั๊ก
-
-- ยอดรวมในใบเสนอราคาไม่เพี้ยนเมื่อมีส่วนลดเป็นเปอร์เซ็นต์ ([#1234](#))
-
-## ผู้ร่วมพัฒนา
-
-ขอบคุณ @alice @bob @charlie
-
-เวอร์ชัน 2.1.0 · ออก YYYY-MM-DD
-````

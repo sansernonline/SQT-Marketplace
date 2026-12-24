@@ -4,7 +4,7 @@ Use when writing, changing or reviewing code, simple and readable
 
 # code-craft — the simplest code that works, and names a newcomer can read
 
-> **One rule:** write the least code that works, and name each piece so a teammate understands it six months later with no other context.
+> **One rule:** write the least code that works, and name each piece so a teammate understands it six months later with no other context. When short and easy to read conflict, easy to read wins.
 
 ## Pick the part
 
@@ -24,12 +24,12 @@ Use when writing, changing or reviewing code, simple and readable
 
 ## Steps every part shares
 
-1. **Climb the ladder and stop at the first rung that holds.** Does it need to exist? Does the standard library do it? Does a native platform feature do it? Does a dependency already in the project do it? Can it be one line? If none of these, write the smallest code that works.
+1. **Climb the ladder and stop at the first rung that holds.** Does it need to exist? Does the standard library do it? Does a native platform feature do it? Does a dependency already in the project do it? Can it be one line that still reads at a glance? If none of these, write the smallest code that works.
 2. **Add no abstraction nobody asked for.** No interface with one implementation, no factory for one product, no code "for later". Delete before you add.
 3. **Mark a deliberate shortcut in a comment** that names the limit and the upgrade path, for example `// simple: in-memory cache, swap for Redis when we run two processes`.
 4. **Keep one concern per file.** Group by feature, not by type: no `utils/` folder. Config and secrets live outside the code, but fixed domain tables stay in code. Tests sit beside the code they test.
 5. **Name by meaning.** A number carries its unit (`timeoutMs`, `priceSatang`). A boolean starts with `is`, `has`, `should` or `can`, never a negative like `isNotReady`. Avoid `data`, `info`, `manager`, `helper`, `util` and `temp`.
-6. **Shape each function.** One level of detail per function. At most 3 parameters; beyond that, pass an object with named fields. No boolean parameter (`render(true)`). Return early instead of nesting `else`. Split a function that indents past 3 levels.
+6. **Shape each function.** One level of detail per function. At most 3 parameters; beyond that, pass an object with named fields. No boolean parameter (`render(true)`). Return early instead of nesting `else`. One step per statement: give the filter, the total and the sort their own named lines instead of nesting them in one expression. Split a function that indents past 3 levels.
 7. **Write comments only for why.** A comment that says what the code does means the name is wrong: rename, then delete the comment. Keep a comment only for an outside constraint, an odd but deliberate decision, a business rule with its source clause, or a `TODO(owner)` with a condition.
 8. **Use little memory and CPU by default.** Read big input piece by piece and keep only the running result, filter where the data lives, give every cache a ceiling, close what you open, do repeated work once outside the loop, and let idle code sleep instead of polling. Measure before tuning further: [`references/light-on-ram-and-cpu.md`](references/light-on-ram-and-cpu.md).
 
@@ -305,13 +305,13 @@ Not for: names, function shape and file layout → `readable-code.md` (**always 
    2. Does the stdlib do it? Use it.
    3. Does a native platform feature cover it? (`<input type="date">` over a picker lib, CSS over JS, a DB constraint over app code.) On mobile (Flutter, React Native) "native" means a platform channel in Kotlin/Swift, the costly rung: a maintained plugin or framework widget comes first.
    4. Does an already-installed dependency solve it? Use it. Never add a dependency for what a few lines can do.
-   5. Can it be one line? One line.
+   5. Can it be one line that a newcomer reads at a glance? One line. If they must decode it, use a few named steps.
    6. Only then: the smallest code that works.
 2. **Apply the rules:**
    - No unrequested abstractions (no interface with one implementation, no factory for one product, no config for a value that never changes). No scaffolding "for later".
    - Delete before you add. Boring before clever.
    - Deletion test: remove the piece, run the tests; still green → it stays deleted.
-   - Shortest working diff wins, but never by merging concerns into one file: fewest files **that still keep one concern per file**.
+   - The shortest working diff that still reads at a glance wins, but never by merging concerns into one file: fewest files **that still keep one concern per file**.
    - Match the repo: read 2–3 nearby files and copy their style.
    - Two stdlib options the same size → take the one correct on edge cases.
 3. **Keep it simple, not scattered.** Lazy cuts how much code exists, never where it lives: one concern per file · feature folders, not type folders (no `utils/`) · names carry meaning · signatures and data shapes between layers written out · config and secrets outside code (but domain constant tables stay in code) · tests beside the code · new project → `project-bootstrap` first. Details and the cold-open test → [`structure.md`](structure.md).
@@ -325,7 +325,7 @@ Not for: names, function shape and file layout → `readable-code.md` (**always 
 | Level | What changes |
 |---|---|
 | **lite** | Build what's asked, but name the lazier option in one line. The user picks. |
-| **full** | The ladder enforced. Stdlib and native first. Shortest diff, shortest explanation. Default. |
+| **full** | The ladder enforced. Stdlib and native first. Shortest readable diff, shortest explanation. Default. |
 | **ultra** | YAGNI extremist. Ship the one-liner and challenge the rest of the requirement in the same breath. |
 
 ## Check before done
@@ -727,6 +727,7 @@ Use for unit, e2e or load tests, or an agent that runs the app
 | "Write a unit test", "เขียน unit test", "test this function", "เทสต์ฟังก์ชันนี้" | Unit test steps below, then [`references/per-stack.md`](references/per-stack.md) · [`references/testing-standards.md`](references/testing-standards.md) · [`references/oracle-and-mutation.md`](references/oracle-and-mutation.md) |
 | "Write end-to-end tests", "the browser test keeps failing" | [`references/e2e-testing-patterns.md`](references/e2e-testing-patterns.md) |
 | "How many users can it hold?", "will it be slow at peak?" | [`references/load-testing.md`](references/load-testing.md) |
+| "Test on a clean machine", "no server to test on", another OS, an installer, a service, a reboot, "สร้าง VM มาทดสอบ" | [`references/test-machines.md`](references/test-machines.md) · [`scripts/test-machine.mjs`](scripts/test-machine.mjs) |
 | "Let the agent run the app and check", no script to start the app, or the verifier is out of date | [`references/app-verifier-setup.md`](references/app-verifier-setup.md) |
 
 Other references in this folder: [`flaky-tests.md`](references/flaky-tests.md) · [`page-object-model.md`](references/page-object-model.md) · [`test-data-strategies.md`](references/test-data-strategies.md) · [`per-stack.md`](references/per-stack.md) · [`ci-and-parallel.md`](references/ci-and-parallel.md) · [`reading-results.md`](references/reading-results.md).
@@ -2221,6 +2222,93 @@ app.post('/infer', (req, res) => {
 ```
 
 
+## reference: test-machines.md
+
+# Test machines — make the computer you lack, use it, throw it away
+
+> **One rule:** a missing server, OS or clean machine is never a reason to stop or to ask the owner for hardware. Make a disposable one, test on it, and remove it (owner 2026-12-24: "ผมอยากให้คุณทำให้ แทนการต้องไปหา physical server มาทดสอบ").
+
+## Pick the lightest route that can show the fault
+
+| The test needs | Route | Cost on the host |
+|---|---|---|
+| A service, a database, a Linux build, one app | Docker container ([`infra-and-deploy`](../../infra-and-deploy/SKILL.md)) | Smallest |
+| A clean Ubuntu with systemd: an install script, a service that must come back after a restart, snapshot and roll back | `test-machine.mjs up <name>-qa` (its own WSL2 distro) | About 0.5 GB of RAM |
+| Its own kernel, kernel modules, a real boot, a firewall, or code you do not trust | `test-machine.mjs up <name>-qa --kind vm` (VirtualBox) | 1 GB of RAM, slow (see below) |
+| A Windows installer or app on a clean Windows | Windows Sandbox (below) | One at a time, 2 GB of RAM or more |
+| Several servers talking to each other | Docker Compose first; two small VMs only when the kernel or network matters | Add up the RAM first |
+
+## Linux: one script does it all
+
+`<skill>` is this skill's folder. Run from any folder on a Windows host.
+
+```bash
+node <skill>/scripts/test-machine.mjs check
+node <skill>/scripts/test-machine.mjs up shop-ubuntu-qa
+node <skill>/scripts/test-machine.mjs snapshot shop-ubuntu-qa clean
+node <skill>/scripts/test-machine.mjs copy shop-ubuntu-qa ./install.sh /tmp/install.sh
+node <skill>/scripts/test-machine.mjs exec shop-ubuntu-qa "sudo bash /tmp/install.sh && systemctl is-active shop"
+node <skill>/scripts/test-machine.mjs reboot shop-ubuntu-qa
+node <skill>/scripts/test-machine.mjs exec shop-ubuntu-qa "systemctl is-active shop"
+node <skill>/scripts/test-machine.mjs restore shop-ubuntu-qa clean
+node <skill>/scripts/test-machine.mjs down shop-ubuntu-qa
+```
+
+1. **Write the expected result first**, then run. `exec` prints the output and exits with the command's own code, so a script can check it.
+2. **Take a snapshot before the step under test**, and restore it for every retry. A second run on a dirty machine proves nothing.
+3. **Prove the check can fail**: run it once before the install and see it go red.
+4. **Always finish with `down`**, also after a failure, once the logs you need are copied out. Report the machine, the commands and the result.
+
+In the WSL machine you are `root`; in the VM you are `qa` with `sudo`, so `sudo` works in both.
+
+Measured on 2026-12-24 on one laptop with Docker Desktop on and 1–4 GB of RAM free. Both machines passed the whole round: install a service, restart, see it come back, roll back, remove.
+
+| | WSL machine | VM, 1 processor |
+|---|---|---|
+| Ready, image already downloaded | 35 s to 2.5 min | about 3 min |
+| Restart | 4–11 s | 3 min |
+| Snapshot · restore | 34–53 s · 34–95 s | 6 s · 1 min |
+| First download | 389 MB | 578 MB |
+
+A busy host makes the VM far slower: with other heavy jobs running, one boot took over 10 minutes, and a try with `--cpus 2` crashed while starting. Keep one processor. Downloaded images stay in `%LOCALAPPDATA%/test-machines/images` for the next run and may be deleted at any time.
+
+A restart of the WSL machine restarts systemd and every service, but not the kernel, which all distros share. A fault in the boot loader, kernel or disk mounting needs `--kind vm`.
+
+What the script takes care of: it checks each downloaded image against the publisher's hash, waits before `up` until the host has enough free RAM, leaves Windows drives unmounted in the WSL machine, logs in to the VM with a key made for it and opens that port to this computer only, and refuses a name that another VM or distro already has, so it never touches a machine it did not make. In Git Bash put `MSYS_NO_PATHCONV=1` in front, or a remote path such as `/tmp/x` is rewritten to a Windows path.
+
+## Windows: Windows Sandbox
+
+Windows Sandbox comes with Windows Pro, is wiped when it closes, and runs one instance at a time ([Microsoft](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/), read 2026-12-24). The `wsb` command starts and drives it.
+
+1. Run `wsb list` first. An id there means someone is using it: leave it alone and wait.
+2. `wsb start`, then `wsb share` a folder of the task, then `wsb exec` the installer or a `.ps1` in that folder. `wsb exec` returns only an exit code ([CLI page](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-cli), read 2026-12-24), so make the script write its output to a file in the shared folder.
+3. `wsb stop` with the id you started, never another one.
+
+Needing a screen, clicks and screenshots → [sandbox-mcp](https://github.com/shanselman/sandbox-mcp) (MIT) adds them. It is a third-party tool: read its code and settings before adding it. A Windows that must survive a restart or roll back → a VirtualBox VM from Microsoft's evaluation ISO ([Windows Server 2025, 180 days](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025) · [Windows 11 Enterprise, 90 days](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-11-enterprise)); this route is ยังไม่ได้ตรวจ on a real machine.
+
+## Safety
+
+- **Never change the host to make a VM work**: no turning Hyper-V, Virtual Machine Platform or WSL off or on. VirtualBox's manual advises switching Hyper-V off for speed ([troubleshooting](https://www.virtualbox.org/manual/topics/Troubleshooting.html), read 2026-12-24), but Docker Desktop and WSL2 need it.
+- **WSL is not a wall.** Its distros share one kernel, so code you do not trust goes in a VM or Windows Sandbox. The VM cannot open services that listen only for this computer (`127.0.0.1`), but it can still reach the internet, the local network and host services that listen on every address.
+- **No real secrets, customer data or company network** on a test machine. Use made-up data.
+- **Do not install the VirtualBox Extension Pack** for company work: it is free only for personal or educational use ([licensing FAQ](https://www.virtualbox.org/wiki/Licensing_FAQ), read 2026-12-24). The base program is enough.
+- One VM at a time when free RAM is under 4 GB. Never close the owner's programs to make room.
+
+## What a test machine cannot show
+
+GPU speed · real network speed and distance · ARM behaviour · firmware and BIOS · USB keys and other devices · macOS without a Mac. Test everything else, then name the rest as not tested, with the hardware or rented machine it would take.
+
+## Other tools looked at (2026-12-24)
+
+| Tool | Why it is not the default here |
+|---|---|
+| [Multipass](https://canonical.com/multipass/docs/latest/) | Good for Ubuntu, but its installer needs administrator rights once. Fine when it is already installed |
+| Vagrant | Extra install; release 2.4.9 is under the BUSL licence ([file](https://raw.githubusercontent.com/hashicorp/vagrant/v2.4.9/LICENSE)) |
+| Hyper-V PowerShell | Needs administrator rights or the Hyper-V Administrators group |
+| [mcp-virtualbox](https://github.com/chryaner/mcp-virtualbox) · [terrarium](https://github.com/chryaner/terrarium) | Can click inside a VM's screen; young projects, and the first can delete any VM |
+| Cloud sandboxes (E2B, Daytona) | Cost money after the first credit |
+
+
 ## reference: testing-contract.md
 
 # Testing contract · app-verifier-setup
@@ -3145,11 +3233,13 @@ Shared skills (principles · checking · splitting work · documents · images �
 
 ## 4 · Code criteria and principle index
 
-**Code criteria — every diff must pass all 3** (full criteria and the principle index for every group are in [`dev-principles/code-criteria`](../../principles/dev-principles/references/code-criteria.md))
-- **Simple** — nothing not yet needed · the shortest diff that is still correct · `code-craft`
+**Code criteria — every diff must pass all 5** (full criteria and the principle index for every group are in [`dev-principles/code-criteria`](../../principles/dev-principles/references/code-criteria.md))
+- **Simple** — nothing not yet needed · the shortest diff that is still correct and easy for a person to read · `code-craft`
 - **Engineer-grade structure** — folders by feature · 1 file 1 job · settings outside code · tests beside code · `code-craft`
 - **Secure from the start** — validate input immediately · SQL uses parameters · check permissions on the server · secrets outside code · [`security-gate`](../security-gate/SKILL.md)
-- The 3 go together. If a shorter diff makes things harder for the user, `ground-rules/principle-user-experience-first` wins.
+- **Light on the machine** — input read piece by piece · every cache has a ceiling · nothing polls while idle · `code-craft` step 8
+- **Easiest to use** (work with a screen) — fewest steps and fields, usual answers filled in, no manual needed · `ui-craft` section 0.2
+- The 5 go together. If a shorter diff makes things harder for the user, `ground-rules/principle-user-experience-first` wins.
 
 ---
 

@@ -16,6 +16,7 @@ description: Use for unit, e2e or load tests, or an agent that runs the app
 | "Write a unit test", "เขียน unit test", "test this function", "เทสต์ฟังก์ชันนี้" | Unit test steps below, then [`references/per-stack.md`](references/per-stack.md) · [`references/testing-standards.md`](references/testing-standards.md) · [`references/oracle-and-mutation.md`](references/oracle-and-mutation.md) |
 | "Write end-to-end tests", "the browser test keeps failing" | [`references/e2e-testing-patterns.md`](references/e2e-testing-patterns.md) |
 | "How many users can it hold?", "will it be slow at peak?" | [`references/load-testing.md`](references/load-testing.md) |
+| "Test on a clean machine", "no server to test on", another OS, an installer, a service, a reboot, "สร้าง VM มาทดสอบ" | [`references/test-machines.md`](references/test-machines.md) · [`scripts/test-machine.mjs`](scripts/test-machine.mjs) |
 | "Let the agent run the app and check", no script to start the app, or the verifier is out of date | [`references/app-verifier-setup.md`](references/app-verifier-setup.md) |
 
 Other references in this folder: [`flaky-tests.md`](references/flaky-tests.md) · [`page-object-model.md`](references/page-object-model.md) · [`test-data-strategies.md`](references/test-data-strategies.md) · [`per-stack.md`](references/per-stack.md) · [`ci-and-parallel.md`](references/ci-and-parallel.md) · [`reading-results.md`](references/reading-results.md).

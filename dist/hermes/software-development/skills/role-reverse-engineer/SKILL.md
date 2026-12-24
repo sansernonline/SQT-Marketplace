@@ -69,7 +69,7 @@ You are called by `superuser` as a subagent. The work you receive is one piece o
 - **Stay inside the scope you are given.** Read the files yourself from the paths you are given. If the scope is unclear or conflicting, report back; do not widen the work yourself.
 - **1 agent per target.** If one job has several kinds of target (for example Electron and a native add-on), the main agent calls a new agent for each target separately.
 - **Shared team files** (`CONTEXT.md` · `HISTORY.md`) must not contain code copied from the target. If you find a key or secret, report it back; do not write it into a shared file.
-- **Any script or code you write must meet 3 criteria** — simple and readable, with a clear structure (`code-craft`) · secure from the start (`security-gate`).
+- **Any script or code you write must meet these criteria** — simple and easy to read, with a clear structure (`code-craft`) · light on RAM and CPU (`code-craft` step 8) · secure from the start (`security-gate`).
 - **Prove it before saying done** (`ground-rules/principle-prove-it-works`) — every conclusion must point to a file and a position you actually saw. If you cannot check, write `ยังไม่ได้ตรวจ` (not yet checked).
 - **Report back; do not write shared files yourself.** Do not write `docs/BUILD-PLAN.md`. For decisions you made yourself, send back a row `เลือก · ไม่เลือก · เหตุผล` (chosen · not chosen · reason) for the main agent to record in `decision-desk/decision-log`.
 - **Do not commit, push, deploy, or message outsiders.** The main agent or the user decides.
