@@ -47,6 +47,13 @@ for (const failAt of [1, 2]) test(`ย้ายโฟลเดอร์ไม่
   assert.equal(readFileSync(join(target, "handoff", "SKILL.md"), "utf8"), "handoff");
   assert.equal(install(bundles, home, ["superuser"]).count, 2);
 });
+test("skills อยู่คนละไดรฟ์ บอกเหตุผลและของเดิมยังครบ", (t) => {
+  const { bundles, home, target } = sample(t);
+  install(bundles, home, ["superuser"]);
+  const otherDrive = () => { throw Object.assign(new Error("cross-device link"), { code: "EXDEV" }); };
+  assert.throws(() => install(bundles, home, ["superuser"], otherDrive), /คนละไดรฟ์/);
+  assert.equal(readFileSync(join(target, "handoff", "SKILL.md"), "utf8"), "handoff");
+});
 test("รอบก่อนหยุดหลังย้ายของเก่าออก ของเก่ายังอยู่และรอบใหม่ได้ของครบ", (t) => {
   const { bundles, home, target } = sample(t);
   install(bundles, home, ["superuser"]);

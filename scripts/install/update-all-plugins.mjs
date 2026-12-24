@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // อัปเดตปลั๊กอินทั้งหมดของ SQT-Marketplace ให้เครื่องมือปลายทางในคำสั่งเดียว
-// รองรับ: Claude CLI · Claude Desktop (แท็บ Code + Cowork/เว็บ) · Google Antigravity · Gemini (CLI + เว็บ) · Kimi CLI · ChatGPT
+// รองรับ: Claude CLI · Claude Desktop (แท็บ Code + Cowork/เว็บ) · Google Antigravity · Gemini (CLI + เว็บ) · Kimi (CLI + desktop) · ChatGPT
 //
 // ตัวอย่าง:
 //   node scripts/install/update-all-plugins.mjs --dry-run
@@ -28,6 +28,7 @@ import { homedir, tmpdir } from "node:os";
 import { delimiter, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { install as installStatusline } from "./install-statusline.mjs";
+import { findKimiDesktop } from "./kimi-desktop.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_REPO_ROOT = resolve(HERE, "..", "..");
@@ -41,6 +42,7 @@ export const CANONICAL_TARGETS = [
   "antigravity",
   "gemini-cli",
   "kimi",
+  "kimi-desktop",
   "chatgpt",
   "gemini-web",
 ];
@@ -64,9 +66,11 @@ const TARGET_EXPANSIONS = {
   geminicli: ["gemini-cli"],
   "gemini-web": ["gemini-web"],
   geminiweb: ["gemini-web"],
-  kimi: ["kimi"],
+  kimi: ["kimi", "kimi-desktop"],
   "kimi-cli": ["kimi"],
   kimicli: ["kimi"],
+  "kimi-desktop": ["kimi-desktop"],
+  kimidesktop: ["kimi-desktop"],
   chatgpt: ["chatgpt"],
   "chatgpt-web": ["chatgpt"],
   "custom-gpt": ["chatgpt"],
@@ -194,7 +198,7 @@ export function resolveTargetIds(rawTargets = "all") {
   }
   if (unknown.length) {
     throw new Error(
-      `ไม่รู้จักชื่อปลายทาง "${unknown.join(", ")}" — เลือกได้จาก: all, claude-cli, claude-desktop, antigravity, gemini, gemini-cli, gemini-web, kimi, chatgpt`
+      `ไม่รู้จักชื่อปลายทาง "${unknown.join(", ")}" — เลือกได้จาก: all, claude-cli, claude-desktop, antigravity, gemini, gemini-cli, gemini-web, kimi, kimi-cli, kimi-desktop, chatgpt`
     );
   }
   return chosen;
@@ -708,6 +712,36 @@ function updateOneKimiPlugin({ name, prev, repoRoot, dryRun, force, runner, comm
   return { plugin: name, before: prev?.version ?? "ยังไม่ติดตั้ง", after: wantVer, action: prev ? "updated" : "installed" };
 }
 
+// วางแผนก่อนว่าตัวไหนต้องลง แล้วค่อยแตกตัวติดตั้งของแอปครั้งเดียว
+function updateKimiDesktopTarget(ctx) {
+  const { repoRoot, selection, kimiDesktop, dryRun, force, installMissing } = ctx;
+  const target = "kimi-desktop";
+  const skipped = (note) => ({ target, status: "skipped", changes: [], notes: [note] });
+  if (!kimiDesktop) return skipped("ไม่พบ Kimi desktop ในเครื่อง (รองรับเฉพาะ Windows)");
+
+  const installedBefore = readKimiInstalledMap(kimiDesktop.pluginHome);
+  const { active, skippedMissing } = pickCliTargets(selection.names, installedBefore, { installMissing, explicitPlugins: selection.explicit });
+  if (!active.length) return skipped("ยังไม่ได้ติดตั้งปลั๊กอิน SQT ใน Kimi desktop (เติม --install-missing เพื่อติดตั้ง)");
+
+  const planned = active.map((name) =>
+    updateOneKimiPlugin({ name, prev: installedBefore.get(name), repoRoot, dryRun: true, force, commandsRun: [] })
+  );
+  const toInstall = planned.filter((change) => change.action === "would-update");
+  if (toInstall.length && !dryRun && kimiDesktop.isRunning()) return skipped("Kimi desktop เปิดอยู่ · ปิดแอปแล้วรันใหม่");
+
+  const distDir = (name) => join(repoRoot, "dist", "kimi", name);
+  const { installed: installedDirs, problems } = toInstall.length && !dryRun ? kimiDesktop.install(toInstall.map((change) => distDir(change.plugin))) : { installed: [], problems: [] };
+  const changes = planned.map((change) => {
+    if (dryRun || change.action !== "would-update") return change;
+    if (!installedDirs.includes(distDir(change.plugin))) return { ...change, after: "ล้มเหลว", action: "failed" };
+    return { ...change, action: installedBefore.has(change.plugin) ? "updated" : "installed" };
+  });
+  const notes = skippedMissing.length ? [`ข้ามตัวที่ยังไม่ได้ติดตั้ง ${skippedMissing.length} ตัว (เติม --install-missing เพื่อลงเพิ่ม)`] : [];
+  notes.push(...problems);
+  const hasFailure = changes.some((change) => change.action === "failed");
+  return { target, status: summarizeBatchStatus({ hasFailure, activeCount: active.length, dryRun, changes }), changes, notes };
+}
+
 function updateKimiTarget(ctx) {
   const { repoRoot, selection, kimiHomeDir, runner, dryRun, force, installMissing } = ctx;
   const distPathText = toForwardSlash(join(repoRoot, "dist", "kimi"));
@@ -1002,6 +1036,7 @@ const TARGET_LABEL_TH = {
   antigravity: "Antigravity",
   "gemini-cli": "Gemini CLI",
   kimi: "Kimi CLI",
+  "kimi-desktop": "Kimi desktop",
   chatgpt: "ChatGPT",
   "gemini-web": "Gemini Web",
 };
@@ -1093,6 +1128,7 @@ function executeTargetHandlers(targets, baseCtx) {
     antigravity: () => updateAntigravityTarget(baseCtx),
     "gemini-cli": () => updateGeminiCliTarget(baseCtx),
     kimi: () => updateKimiTarget(baseCtx),
+    "kimi-desktop": () => updateKimiDesktopTarget(baseCtx),
     chatgpt: () => updateChatWebTarget("chatgpt", baseCtx),
     "gemini-web": () => updateChatWebTarget("gemini-web", baseCtx),
   };
@@ -1132,6 +1168,7 @@ export function updateAllPlugins(options = {}) {
     catalog,
     selection,
     ...paths,
+    kimiDesktop: options.kimiDesktop ?? findKimiDesktop({ homeDir, env }),
     webState,
     runner,
     dryRun,
@@ -1214,7 +1251,7 @@ const HELP_TEXT = `วิธีใช้: node scripts/install/update-all-plugin
   claude-desktop  Claude Desktop (แท็บ Code ร่วมกับ CLI + ชุด zip สำหรับ Cowork/เว็บ)
   antigravity     Google Antigravity IDE และ agy CLI (ถอนก่อนติดตั้งซ้ำ ไม่ติดล็อกไฟล์)
   gemini          Gemini CLI (~/.gemini/extensions) และชุดบทบาทสำหรับ Gemini เว็บ
-  kimi            Kimi Code CLI (kimi plugin install จาก dist/kimi/)
+  kimi            Kimi Code CLI (kimi plugin install จาก dist/kimi/) และ Kimi desktop บน Windows (ปิดแอปก่อน)
   chatgpt         ชุดบทบาท Custom GPT (dist/chat-web/ พร้อมเทียบแฮชเฉพาะบทบาทที่เปลี่ยน)
 
 ตัวเลือก:
@@ -1307,7 +1344,7 @@ function runSelfTest() {
       calls.filter((c) => !c.includes("list")).length === 0 &&
       existsSync(join(fakeHome, ".gemini/config/plugins/.install-99999")) &&
       !existsSync(join(fakeHome, ".claude/CLAUDE.md")) &&
-      dry.results.filter((r) => r.target !== "kimi").every((r) => r.status === "dry-run");
+      dry.results.filter((r) => !r.target.startsWith("kimi")).every((r) => r.status === "dry-run");
     const live = updateAllPlugins({ ...common, markWebSynced: true });
     const second = updateAllPlugins(common);
 
@@ -1325,7 +1362,7 @@ function runSelfTest() {
       ["Antigravity ลบโฟลเดอร์ .install-* และถอนก่อนติดตั้งซ้ำ", !existsSync(join(fakeHome, ".gemini/config/plugins/.install-99999")) && agyUninstallIdx >= 0 && agyUninstallIdx < agyInstallIdx],
       ["Gemini CLI คืนค่า extension-enablement.json ของผู้ใช้ทับค่าเริ่มต้นหลังติดตั้งใหม่", enablementOk],
       ["ซิงก์ชุดเว็บเข้า sync-dir และลบไฟล์ความรู้เก่าที่เลิกใช้แล้ว", obsoleteGone && existsSync(join(syncDir, "UPDATE-GUIDE.md"))],
-      ["รันซ้ำหลังอัปเดตและ mark-web-synced รายงานเป็นรุ่นล่าสุดทั้งหมด", second.results.filter((r) => r.target !== "kimi").every((r) => r.status === "up-to-date")],
+      ["รันซ้ำหลังอัปเดตและ mark-web-synced รายงานเป็นรุ่นล่าสุดทั้งหมด", second.results.filter((r) => !r.target.startsWith("kimi")).every((r) => r.status === "up-to-date")],
     ];
 
     let passed = 0;

@@ -49,6 +49,12 @@ function changedSince(target) {
   return readdirSync(target).filter((name) => name !== MARKER && installed[name] !== hashOf(join(target, name)));
 }
 
+function moveHint(error) {
+  if (["EBUSY", "EPERM", "EACCES"].includes(error.code)) return " · อาจมีโปรแกรมเปิดไฟล์อยู่ ปิด Hermes แล้วรันใหม่";
+  if (error.code === "EXDEV") return " · โฟลเดอร์ skills ชี้ไปคนละไดรฟ์กับ Hermes สคริปต์นี้ย้ายข้ามไดรฟ์ไม่ได้ ให้ย้าย skills กลับมาไดรฟ์เดียวกันก่อน";
+  return "";
+}
+
 export function install(bundles, home, plugins, move = renameSync) {
   if (!existsSync(home)) throw new Error(`ไม่พบ Hermes ที่ ${home} · ตั้ง HERMES_HOME ถ้าอยู่ที่อื่น`);
   const target = join(home, "skills", "sqt-marketplace");
@@ -68,17 +74,14 @@ export function install(bundles, home, plugins, move = renameSync) {
   if (had) {
     mkdirSync(join(home, "sqt-marketplace-backup"), { recursive: true });
     try { move(target, backup); }
-    catch (error) {
-      const busy = ["EBUSY", "EPERM", "EACCES"].includes(error.code) ? " · อาจมีโปรแกรมเปิดไฟล์อยู่ ปิด Hermes แล้วรันใหม่" : "";
-      throw new Error(`ย้าย ${target} ไม่ได้ ของเดิมยังครบ (${error.message})${busy}`);
-    }
+    catch (error) { throw new Error(`ย้าย ${target} ไม่ได้ ของเดิมยังครบ (${error.message})${moveHint(error)}`); }
   }
   mkdirSync(join(home, "skills"), { recursive: true });
   try { move(fresh, target); }
   catch (error) {
     try { if (had) move(backup, target); }
     catch { throw new Error(`ลงของใหม่ไม่ได้ (${error.message}) และย้ายของเดิมกลับไม่ได้ · ของเดิมอยู่ครบที่ ${backup}`); }
-    throw new Error(`ลงของใหม่ไม่ได้ ของเดิมยังครบ (${error.message})`);
+    throw new Error(`ลงของใหม่ไม่ได้ ของเดิมยังครบ (${error.message})${moveHint(error)}`);
   }
   if (had) {
     const unchanged = kept.length ? readdirSync(backup).filter((name) => !kept.includes(name)).map((name) => join(backup, name)) : [backup];

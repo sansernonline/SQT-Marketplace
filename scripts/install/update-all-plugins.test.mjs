@@ -53,7 +53,7 @@ test("แปลงชื่อปลายทางและชื่อย่�
   assert.deepEqual(resolveTargetIds("all"), CANONICAL_TARGETS);
   assert.deepEqual(
     resolveTargetIds("clude desktop, claude cli, kimi, chatgpt, gemini, antigravity"),
-    ["claude-desktop", "claude-cli", "kimi", "chatgpt", "gemini-cli", "gemini-web", "antigravity"]
+    ["claude-desktop", "claude-cli", "kimi", "kimi-desktop", "chatgpt", "gemini-cli", "gemini-web", "antigravity"]
   );
   assert.throws(() => resolveTargetIds("unknown-tool"), /ไม่รู้จักชื่อปลายทาง "unknown-tool"/);
 });
@@ -212,7 +212,7 @@ test("Kimi CLI ไม่ติดตั้งปลั๊กอินใหม�
       repoRoot: repo,
       homeDir: home,
       env: {},
-      targets: "kimi",
+      targets: "kimi-cli",
       runner: { which: () => null, exec: () => ({ status: 127, stdout: "", stderr: "" }) },
       checkDist: false,
       log: () => {},
@@ -233,7 +233,7 @@ test("Kimi CLI ไม่ติดตั้งปลั๊กอินใหม�
       repoRoot: repo,
       homeDir: home,
       env: {},
-      targets: "kimi",
+      targets: "kimi-cli",
       runner: kimiRunner,
       checkDist: false,
       log: () => {},
@@ -245,7 +245,7 @@ test("Kimi CLI ไม่ติดตั้งปลั๊กอินใหม�
       repoRoot: repo,
       homeDir: home,
       env: {},
-      targets: "kimi",
+      targets: "kimi-cli",
       plugins: "superuser",
       runner: kimiRunner,
       checkDist: false,
@@ -253,6 +253,30 @@ test("Kimi CLI ไม่ติดตั้งปลั๊กอินใหม�
     });
     assert.equal(explicitInstall.results[0].status, "updated");
     assert.deepEqual(calls, ["kimi plugin install ./dist/kimi/superuser"]);
+  }));
+
+test("Kimi desktop ลงเฉพาะตัวที่รุ่นเก่า ข้ามเมื่อแอปเปิดอยู่ และบอกตัวที่ลงไม่สำเร็จ", () =>
+  withSandbox((root) => {
+    const repo = seedMiniRepo(root, "4.27.0");
+    const pluginHome = join(root, "kimi-home");
+    putFile(pluginHome, "plugins/managed/sqt-superuser/kimi.plugin.json", JSON.stringify({ name: "sqt-superuser", version: "4.26.0" }));
+    const superuserDir = join(repo, "dist", "kimi", "superuser");
+    const requested = [];
+    const update = (kimiDesktop, extra = {}) =>
+      updateAllPlugins({ repoRoot: repo, homeDir: join(root, "home"), env: {}, targets: "kimi-desktop", checkDist: false, log: () => {}, kimiDesktop, ...extra }).results[0];
+    const app = { pluginHome, isRunning: () => false, install: (dirs) => { requested.push(...dirs); return { installed: dirs, problems: [] }; } };
+
+    assert.equal(update(app, { dryRun: true }).status, "dry-run");
+    assert.match(update({ ...app, isRunning: () => true }).notes[0], /ปิดแอป/);
+    assert.deepEqual(requested, []);
+
+    assert.equal(update(app).status, "updated");
+    assert.deepEqual(requested, [superuserDir]);
+    assert.equal(update({ ...app, install: () => ({ installed: [], problems: ["x: ลงไม่ได้"] }) }).status, "failed");
+
+    putFile(pluginHome, "plugins/managed/sqt-superuser/kimi.plugin.json", JSON.stringify({ name: "sqt-superuser", version: "4.27.0" }));
+    assert.equal(update({ ...app, isRunning: () => true }).status, "up-to-date");
+    assert.deepEqual(requested, [superuserDir]);
   }));
 
 test("syncDirectoryExact เทียบแฮชโดยไม่ถือ CRLF เป็นไฟล์แก้ และลบไฟล์เก่าที่เกินออก", () =>
