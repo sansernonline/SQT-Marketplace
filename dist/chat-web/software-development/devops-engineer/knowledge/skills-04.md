@@ -1,3 +1,639 @@
+# skill: errors-and-logs
+
+Use when code can fail, needs retry or timeout, or writes logs
+
+# errors-and-logs — handle failures on purpose and write logs people can read
+
+> **One rule:** catch an error only when you can really do something about it, and log each failure once, at the outermost layer.
+
+## Pick the part
+
+| Job (what the user says) | Open |
+|---|---|
+| Code calls a network, database, file or another system; "should I retry?"; "the user sees a blank error" | [`references/error-handling-patterns.md`](references/error-handling-patterns.md) |
+| Writing or reviewing log lines, log levels, log files, "nothing in the log" | [`references/logging-standards.md`](references/logging-standards.md) |
+| Code for a specific stack (.NET, Angular, Node, Python) | [`references/per-stack.md`](references/per-stack.md) |
+
+## Steps every part shares
+
+1. **Decide where the error is handled.** Inner layers (DB, HTTP, files) let it pass or turn it into a domain error. Business logic catches only where a real fallback exists. The outermost layer (controller, handler, main) catches everything, logs once, and returns an answer the user understands.
+2. **Sort the failure before you act.** A user mistake, a transient failure, a rate limit, a permanent failure, or our own bug. Only a transient failure or a rate limit may retry, and only after the time the server asks for.
+3. **Give every outside call a timeout.** Most libraries wait forever by default. The total retry time must be shorter than the caller's own timeout.
+4. **Write the log line in the shared format.** Time with timezone, level 5 characters wide, an 8-character correlation id, the source module, one sentence, then `key=value` context. Read `references/logging-standards.md` section 1 for the full layout.
+5. **Show the user a message they can act on, and log the detail.** Never send a stack trace or SQL text to the user.
+
+## Check before done
+
+- **Never log** passwords, tokens or API keys, cookies or Authorization headers, OTP or PIN, card numbers or CVV, national ID numbers, health data, or full payloads that hold personal data. Check that a test log with `password` and `token` prints `***`.
+- Never write an empty `catch`, and never `return null` in place of an error. If you really swallow an error, write the reason in a comment next to it.
+- A write that retries carries an idempotency key, or a customer may be charged twice.
+- A person waiting on a screen gets at most 1 automatic retry, then a retry button they press themselves.
+- Each outside dependency has at least one failure-path test (timeout, 5xx, bad payload).
+
+## References
+
+- [`references/sources.md`](references/sources.md) and [`references/error-handling-patterns.md`](references/error-handling-patterns.md) — error patterns and where the ideas came from
+- [`assets/logger.node.js`](assets/logger.node.js) and [`assets/logger_py.py`](assets/logger_py.py) — tested logger starters with password masking
+- Retry numbers for background jobs live in `async-messaging`; alarms and error-rate metrics live in `incidents-and-monitoring`
+
+
+## reference: error-handling-patterns.md
+
+<!-- merged from skill `error-handling-patterns` on 2026-11-27 · description was: Use when writing code that can fail, with retry and timeout -->
+# Error handling
+
+## Contents
+
+- [When to use this skill](#when-to-use-this-skill)
+- [When to use another skill, or use it alongside](#when-to-use-another-skill-or-use-it-alongside)
+- [1 · Where to catch, where to let it pass](#1--where-to-catch-where-to-let-it-pass)
+- [2 · The message to the user ≠ the message in the log](#2--the-message-to-the-user--the-message-in-the-log)
+- [3 · Classify before deciding](#3--classify-before-deciding)
+- [4 · Timeout and retry](#4--timeout-and-retry)
+- [5 · Circuit breaker](#5--circuit-breaker)
+- [6 · Partial failure](#6--partial-failure)
+- [7 · Check before sending](#7--check-before-sending)
+- [References](#references)
+
+> **The one rule:** catch an error only when you **can really do something about it.**
+> Catching it and doing nothing is worse than not catching, because the system keeps going while it is already broken inside.
+
+## When to use this skill
+
+- Writing code that calls the network, a database, files, or another team's system
+- Deciding whether to retry, how many times, and how long to wait
+- The user sees "an error occurred" and does not know what to do next
+- Tracing a problem and finding nothing in the log because someone caught and discarded the error
+
+## When to use another skill, or use it alongside
+
+| Task | Skill | |
+|---|---|---|
+| The JSON shape of errors the API sends out | `web-service-essentials` · `api-design` | instead |
+| Log line format and data masking | `logging-standards.md` | instead |
+| Fixing one specific bug someone reported | `fix-at-source/targeted-fix` | instead |
+| Steps when the system is really down | `incidents-and-monitoring` | instead |
+| Error-rate metrics and alerts | `incidents-and-monitoring` | alongside |
+| Where a failed background job goes next | `async-messaging` | alongside |
+| Error messages that must be translated into several languages | `i18n-and-locale` | alongside |
+| Tests for failure cases | `test-automation` | alongside |
+
+---
+
+## 1 · Where to catch, where to let it pass
+
+| Layer | What to do |
+|---|---|
+| Innermost layer (calls DB, HTTP, files) | **let it pass**, or convert it into a domain error that has meaning |
+| Business logic layer | catch only where there is a real fallback (a default value, a backup data source) |
+| **Outermost layer** (controller, handler, main) | **catch everything** · log once · convert to an answer the user understands |
+
+> **Log in one place only, the outermost layer.** If every layer catches, logs, and rethrows,
+> 1 error becomes 10 log lines and nobody knows they are the same event.
+
+**3 things you must never do:**
+
+```csharp
+try { ... } catch { }                      // wrong: swallowed silently
+try { ... } catch (Exception) { return null; }   // wrong: the caller gets null and never learns what happened
+catch (Exception ex) { log.Error(ex); throw; }   // wrong: logs again at every layer
+```
+
+**If you really mean to swallow it, write the reason:**
+
+```csharp
+catch (SmtpException ex)
+{
+    // swallowed on purpose — a failed notification email should not make the order fail
+    log.Warning(ex, "ส่งอีเมลยืนยันไม่สำเร็จ orderId={OrderId}", order.Id);
+}
+```
+
+---
+
+## 2 · The message to the user ≠ the message in the log
+
+| | The user sees | The log keeps |
+|---|---|---|
+| Content | what happened · what to do next | stack trace · variable values · request id |
+| Language | the user's language | English is fine |
+| Internal detail | **none at all** | allowed |
+| Link between the 2 sides | **a reference code** | the same code |
+
+```
+Wrong: "เกิดข้อผิดพลาด" (An error occurred)   the user cannot tell what to do
+Wrong: "SqlException: timeout expired"      leaks internal detail, and they cannot read it anyway
+Right: "บันทึกไม่สำเร็จเพราะระบบตอบช้า ลองอีกครั้งใน 1 นาที (อ้างอิง: 01J9Z8K)"
+       (Save failed because the system was slow. Try again in 1 minute. Reference: 01J9Z8K)
+```
+
+**A good message has 3 parts**: what happened · why (if you can say) · what to do next.
+The reference code is the same correlation id as in `logging-standards.md`.
+
+---
+
+## 3 · Classify before deciding
+
+| Type | Example | What to do | Log level |
+|---|---|---|---|
+| **User mistake** | incomplete input, wrong format | tell them to fix it · **do not retry** | no log needed |
+| **Transient** | timeout · 503 · deadlock · dropped connection | **may retry** | warning |
+| **Rate limited** | 429 Too Many Requests | may retry **after the time `Retry-After` gives** (if absent, use the formula in §4) · never fire faster than that | warning |
+| **Permanent** | 404 · 401 · data fails a condition | do not retry · say so clearly | warning |
+| **Our bug** | null reference · cannot convert the type | do not retry · **someone must fix it** | error |
+| **Inconsistent data** | totals do not match, an impossible state | stop · **call a person** | error + alert |
+
+> **Retrying an error that no number of tries will cure means firing again at a system that is already down, so it falls harder.**
+> Sending `400` or `401` another 100 times gets the same answer.
+
+---
+
+## 4 · Timeout and retry
+
+**Every call that leaves the process needs a timeout** — the default in most libraries is "wait forever"
+
+| Call | A timeout that works in general |
+|---|---|
+| Ordinary database query | 5–10 seconds |
+| Internal HTTP | 3–5 seconds |
+| External HTTP | 10–30 seconds |
+| Heavy background job | set it from the real work, and it must be possible to cut it off |
+
+**The retry formula** (service-to-service calls · jobs in a queue use the numbers in [`async-messaging`](../../async-messaging/SKILL.md) §4 · when a person sits waiting on the screen → see the last item below):
+
+```
+at most 3 tries · exponential delay + jitter
+try 1 waits 1 second · try 2 waits 2 · try 3 waits 4  (each ±20% random)
+```
+
+- **You need the random part** — otherwise every instance retries at the exact same moment and hits the target system again together
+- **The total retry time must be less than the caller's timeout**, or the caller has given up while we are still trying
+- **Retrying a write needs an idempotency key**, or the customer is charged twice (see `api-design`)
+- **A person sits waiting on the screen** → at most 1 automatic retry, then show a "ลองอีกครั้ง" (try again) button for them to press (do not use the 3 tries of the formula above)
+
+---
+
+## 5 · Circuit breaker
+
+When the target is down, firing more does not help. It only makes us hang along with it.
+
+```
+closed (normal) → N failures in a row → open (do not call at all, answer with an error at once)
+                → wait X seconds → half-open: let 1 request try → success: back to closed · failure: stay open
+```
+
+A default that works: if 5 calls fail in a row within 30 seconds, keep the circuit open for 60 seconds.
+
+**Add one when** — calling an external system that has gone down before · calling across several services · a slow target spreads the slowness to us
+**Not needed when** — calling your own database · a job that runs once a day
+
+---
+
+## 6 · Partial failure
+
+Work that handles many items must be able to answer **"8 of 10 succeeded, where did the other 2 go?"**
+
+| Style | Fits |
+|---|---|
+| All or nothing (transaction) | money · stock · anything that breaks when half done |
+| Do what you can, then report the items that failed | data import · notifying many people |
+
+The second style must **return the failed items with a reason for each**, not just say "some items failed".
+
+**Cleanup must always run**, whether or not the main work succeeds: closing files, returning connections, deleting temp files.
+Use `finally` / `using` / `with` / `defer` instead of repeating it on every exit path.
+
+---
+
+## 7 · Check before sending
+
+Go through this against the diff every time you touch code that calls outside the process
+
+- [ ] Every `catch` clearly does one of these: handles it and goes on · converts it to an error of its own layer and throws on · lets it pass to the outermost layer to log (section 1) — no `catch` that logs and rethrows
+- [ ] Every outside call (HTTP · DB · queue · file) has a deliberate timeout and retries only the transient types in section 3 · a write that retries has an idempotency key (section 4)
+- [ ] The message to the user says what to do next · no stack trace or table name goes out (section 2) · the log for the same error has a correlation id and enough data to reproduce it
+- [ ] Outcomes the business expects (not found · insufficient balance · duplicate) are return values or types the caller must handle, not exceptions
+- [ ] Each outside dependency has at least 1 failure-path test (timeout · 5xx · bad payload), and a test confirms that partial failure follows section 6 and does not fail the whole page
+- [ ] None of these 4 kinds of silent failure swallowing:
+  - **optional chaining or `?? default`** that lets a missing value pass with nobody knowing (`order?.total ?? 0` turns an order that failed to load into a zero total)
+  - **falling back to a mock or sample data outside tests** — the live system shows fake data and looks normal
+  - **retries run out, then silence** — after the last try it returns empty or success, throws no error, and tells the caller nothing
+  - **a catch that logs and carries on in the UI** — the user sees a normal screen although the data never arrived; show an error state they can see
+
+## References
+
+- [`sources.md`](sources.md) — where the checklist ideas came from
+
+
+## reference: logging-standards.md
+
+<!-- merged from skill `logging-standards` on 2026-11-27 · description was: Use when writing or reviewing code that logs -->
+# Logging Standards
+
+## Contents
+
+- [When to use this skill](#when-to-use-this-skill)
+- [When **not** to use it](#when-not-to-use-it)
+- [1 · Line format — the same in every language](#1--line-format--the-same-in-every-language)
+- [2 · Log levels — write them to match their meaning](#2--log-levels--write-them-to-match-their-meaning)
+- [3 · Correlation id — what makes logs usable](#3--correlation-id--what-makes-logs-usable)
+- [4 · Log files](#4--log-files)
+- [5 · What must never go into a log](#5--what-must-never-go-into-a-log)
+- [6 · Ready-to-use code](#6--ready-to-use-code)
+- [7 · Checking the work](#7--checking-the-work)
+- [8 · Anti-patterns not covered above](#8--anti-patterns-not-covered-above)
+- [9 · Links to other skills](#9--links-to-other-skills)
+
+> **The one rule:** Logs exist for a person to read at 3 a.m. when the system is down, not while writing the code.
+> If a line does not help answer "what happened, to whom, and when", do not write it.
+
+## When to use this skill
+
+- Starting any new project (service, API, worker, batch, desktop, frontend)
+- Someone asks for "a log file", or asks about log format and levels
+- You are chasing a production problem and find that the existing logs are unusable
+
+## When **not** to use it
+
+- You need metrics or tracing (Prometheus, OpenTelemetry). That is a different topic from logs, so use `incidents-and-monitoring`.
+- You are building a service health endpoint. Use `web-service-essentials`.
+
+---
+
+## 1 · Line format — the same in every language
+
+```
+2026-08-31 09:42:13.482 +07:00  INFO   [a3f9c1b2] orders  สร้างคำสั่งซื้อสำเร็จ  orderId=1042 userId=57 ms=134
+└───────── time + timezone ─────────┘ └level┘  └ cid ┘ └source┘ └─ message ─┘  └──── context k=v ────┘
+```
+
+| Part | Rule |
+|---|---|
+| time | `YYYY-MM-DD HH:mm:ss.SSS ±HH:MM` — **the timezone is required**, or you cannot compare logs across machines |
+| level | Left-aligned, 5 characters wide (`INFO ` `WARN ` `ERROR` `DEBUG` `FATAL`), so the columns line up |
+| cid | An 8-character correlation id in square brackets. If there is none, use `[--------]` (also 8 characters, so the columns line up) |
+| source | The module or class that writes the log, not the file name |
+| message | One sentence, with no variables embedded in the string |
+| context | `key=value` separated by spaces. If a value contains a space, wrap it in `"` |
+
+**Why not JSON:** This file is mainly for people to open and `grep`. This format still works with `grep "\[a3f9c1b2\]"` or `awk`, but the eye reads it at once without any tool.
+When you must ship logs to a central system such as Grafana Loki or Elasticsearch, Logstash, Kibana (ELK), add one more JSON sink (the destination logs are sent to). But **do not drop the text file**.
+
+**1 event = 1 line**, except a stack trace, which follows indented by 4 spaces.
+
+---
+
+## 2 · Log levels — write them to match their meaning
+
+| Level | Use when | Example |
+|---|---|---|
+| `FATAL` | The app is about to die and cannot continue | Cannot connect to the DB at start |
+| `ERROR` | This job failed **and someone must look** | Saving an order failed |
+| `WARN` | Abnormal, but the system can continue | Retry number 2, disk down to 10% |
+| `INFO` | An important business event | Order created, user logged in, job started/finished |
+| `DEBUG` | Details for chasing problems — **off in production** | Values computed along the way |
+| `TRACE` | Step-by-step detail — turn on only when really chasing | Raw payload |
+
+> Warning: **an `ERROR` that nobody needs to act on is a `WARN`.** If ERROR fires every minute until people stop looking,
+> you have just destroyed your own alarm system.
+
+The default is `DEBUG` in dev and `INFO` in production, adjustable with the env var `LOG_LEVEL`. **No new build is needed; just restart (or reload the config).** .NET reads it from `appsettings.json` instead (see `per-stack.md`).
+
+---
+
+## 3 · Correlation id — what makes logs usable
+
+One request uses one id from start to finish, so every line that comes from that request has the same id.
+
+```
+Client ──X-Request-Id?── API Gateway ──┬── Service A ──┐
+                        (create if none)└── Service B ──┴─→ every line has the same cid
+```
+
+- Take it from the header **`X-Request-Id`** only when it matches `^[A-Za-z0-9-]{1,64}$`. If it is missing or does not match, create a new one (`uuid v4`, first 8 characters). For the reason, see `web-service-essentials` item 3.
+- **Always return it in the response header**, so the customer can send the id when reporting a problem and we can trace it at once.
+- Pass it to the downstream service on every cross-system call.
+- Store it with a mechanism that is separate per request: `AsyncLocalStorage` (Node) · `ContextVar` (Python)
+  · `IHttpContextAccessor`/`LogContext` (.NET). **Never use a global variable**, because ids mix as soon as several requests run at once.
+
+---
+
+## 4 · Log files
+
+```
+logs/
+  app-20260831.log        all levels · rotate at midnight · keep 30 days · max 100MB per file
+  error-20260831.log      ERROR/FATAL only · keep 90 days
+  fatal.log               uncaught exceptions (app died)
+```
+
+- Set the folder with the env var `LOG_DIR`. **Never hardcode the path.**
+- Compress old files (`.gz`) and **retention is required**. Otherwise the disk fills and the system goes down from its own logs.
+- In a container, also log to stdout (besides the file) so `docker logs` works.
+- `logs/` must be in `.gitignore`.
+
+---
+
+## 5 · What must never go into a log
+
+Passwords · tokens/API keys · cookies/Authorization headers · OTP/PIN · credit card numbers/CVV ·
+**national ID numbers** · health data · full payloads that contain personal data
+
+Helper already provided: the redaction function (which hides secret values) checks **whether the key name contains a forbidden word** (`userPassword`, `pwd`,
+`accessToken` are all caught) and replaces the value with `***`. It checks up to 4 levels deep inside an object.
+
+> **Log injection** — A value from a user may contain `\n`. If you let it through, the user can "forge" a fake log line,
+> which misleads readers and breaks parsers. So the provided code strips `\r\n\t` from every value and from the main message.
+
+---
+
+## 6 · Ready-to-use code
+
+| File | Stack | Status |
+|---|---|---|
+| `assets/logger.node.js` | Node/TS — winston + winston-daily-rotate-file | ✓ Run and tested 2026-10-25 (Node 22.23.2 · winston 3.19.0 · winston-daily-rotate-file 5.0.0 · password redaction · correlation id · strips line breaks in the main message and values) |
+| `assets/logger_py.py` | Python — stdlib only, nothing to install | ✓ Run and tested 2026-10-25 (Python 3.13.5 · same test set) |
+| `per-stack.md` | .NET (Serilog) + Angular | Caution: not yet compiled or tested |
+
+```js
+// Node
+const { withCorrelation } = require('./logger.node');
+const log = withCorrelation(req.id).child({ source: 'orders' });
+log.info('สร้างคำสั่งซื้อสำเร็จ', { orderId: 1042, ms: 134 });
+log.error('บันทึกไม่สำเร็จ', err);          // pass an Error directly; the stack is added for you
+```
+
+```python
+# Python
+from logger_py import setup_logging, get_logger, set_correlation_id
+setup_logging(app_name="myapi")             # once, when the app starts
+log = get_logger("orders")
+log.info("สร้างคำสั่งซื้อสำเร็จ", extra={"ctx": {"order_id": 1042, "ms": 134}})
+log.exception("บันทึกไม่สำเร็จ")             # inside except — the stack is added for you
+```
+
+---
+
+## 7 · Checking the work
+
+```bash
+# no leftover print/console.log in production code
+grep -rnE "console\.(log|error)|Console\.WriteLine|^\s*print\(" src/ --include="*.ts" \
+  --include="*.js" --include="*.cs" --include="*.py" | grep -v test | head -30
+
+# the output logs are readable and greppable
+tail -n 50 logs/app-*.log
+grep "a3f9c1b2" logs/app-*.log          # does one request show every line?
+```
+
+- [ ] Every line has all of: time+timezone · level · cid · source
+- [ ] `grep` with one cid shows the story of that request from start to finish
+- [ ] No secrets leak: log an object with `password` and `token`, and you must see `***`
+- [ ] Feeding in a value that contains `\n` produces no fake line
+- [ ] With `LOG_LEVEL=INFO`, DEBUG really disappears
+- [ ] Files rotate daily and have retention (left for 1 month, the disk must not fill)
+- [ ] `logs/` is in `.gitignore`
+- [ ] The response sends `X-Request-Id` back to the customer
+
+---
+
+## 8 · Anti-patterns not covered above
+
+- **A silent `try { } catch (e) { }`** — log at least 1 line
+- **Log, then rethrow** — one problem shows up 3 times in the file. Log at the top layer that really handles the error instead.
+- **Logging inside a loop that runs thousands of times** — log one summary when the loop ends
+- **Logging everything** — the file grows so large you cannot find anything, and it is expensive and slow
+
+---
+
+## 9 · Links to other skills
+
+`test-automation` (tests with full coverage) · `incidents-and-monitoring`
+
+
+## reference: per-stack.md
+
+# Set up the logger to produce the same format — .NET and Angular
+
+> Warning: the code in this file is **not yet compiled or tested** (unlike `assets/logger.node.js` and
+> `assets/logger_py.py`, which have really been run). It uses the standard setup of each library.
+> At the first build, compare the output lines with the format in `logging-standards.md` item 1.
+
+---
+
+## Contents
+
+1. [.NET / C# — Serilog](#net--c--serilog)
+2. [Angular / frontend](#angular--frontend)
+3. [Comparison table](#comparison-table)
+
+---
+
+## .NET / C# — Serilog
+
+```bash
+dotnet add package Serilog.AspNetCore
+dotnet add package Serilog.Sinks.File
+```
+
+`appsettings.json` — keeps the settings outside the code, so you can change the log level without a new build:
+
+```json
+{
+  "Serilog": {
+    "MinimumLevel": {
+      "Default": "Information",
+      "Override": {
+        "Microsoft.AspNetCore": "Warning",
+        "Microsoft.EntityFrameworkCore.Database.Command": "Warning"
+      }
+    }
+  }
+}
+```
+
+`Program.cs`:
+
+```csharp
+using Serilog;
+using Serilog.Events;
+
+const string LineTemplate =
+    "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz}  {Level:u5}  " +
+    "[{CorrelationId}] {SourceContext}  {Message:lj}  {Context:l}{NewLine}{Exception}";
+
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .Enrich.FromLogContext()
+    .Enrich.WithProperty("CorrelationId", "--------") // default when there is no request (8 characters)
+    .Enrich.WithProperty("Context", "")              // empty when there is no context k=v
+    .WriteTo.Console(outputTemplate: LineTemplate)
+    .WriteTo.File(
+        path: Path.Combine(Environment.GetEnvironmentVariable("LOG_DIR") ?? "logs", "app-.log"),
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 30,
+        fileSizeLimitBytes: 100 * 1024 * 1024,
+        rollOnFileSizeLimit: true,
+        outputTemplate: LineTemplate)
+    .WriteTo.File(
+        path: Path.Combine(Environment.GetEnvironmentVariable("LOG_DIR") ?? "logs", "error-.log"),
+        restrictedToMinimumLevel: LogEventLevel.Error,
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 90,
+        outputTemplate: LineTemplate)
+    .CreateLogger();
+
+builder.Host.UseSerilog();
+```
+
+> `{Level:u5}` means upper case, 5 characters wide, which gives `INFO ` `WARN ` `ERROR` to match the other stacks.
+> `{Message:lj}` and `{Context:l}` mean the string is not wrapped in an extra layer of `"`.
+
+### Middleware correlation id
+
+```csharp
+using System.Text.RegularExpressions;
+
+public sealed class CorrelationIdMiddleware(RequestDelegate next)
+{
+    public const string Header = "X-Request-Id";
+    // accept from the customer only letters, digits, and - up to 36 characters — blocks people stuffing long text or \n into the log
+ into the log
+    private static readonly Regex Valid = new("^[A-Za-z0-9-]{1,36}$", RegexOptions.Compiled);
+
+    public async Task Invoke(HttpContext ctx)
+    {
+        var cid = ctx.Request.Headers[Header].FirstOrDefault();
+        if (cid is null || !Valid.IsMatch(cid))
+            cid = Guid.NewGuid().ToString("N")[..8];   // missing or invalid → create a new one
+
+        var logCid = cid.Length > 8 ? cid[..8] : cid;   // the log uses the first 8 characters to fit the cid column (same as Node/Python) — the header returns the full value
+
+        ctx.Response.Headers[Header] = cid;          // return it so the customer can quote it
+
+        // LogContext is tied only to this request's async flow — it does not mix with other requests
+        using (Serilog.Context.LogContext.PushProperty("CorrelationId", logCid))
+            await next(ctx);
+    }
+}
+```
+
+### Writing logs
+
+```csharp
+// Right: fixed message + values go in {Context} as k=v, per the format in `logging-standards.md` item 1
+//    Output: ... INFO   [a3f9c1b2] Orders  สร้างคำสั่งซื้อสำเร็จ  orderId=1042 ms=134
+using (Serilog.Context.LogContext.PushProperty("Context", $"orderId={orderId} ms={sw.ElapsedMilliseconds}"))
+    _logger.LogInformation("สร้างคำสั่งซื้อสำเร็จ");
+
+// Wrong: a variable embedded in the string — every line becomes a different message and cannot be grouped
+_logger.LogInformation($"สร้างคำสั่งซื้อ {orderId} สำเร็จ");
+```
+
+### Redacting secrets
+
+Serilog does not redact secrets automatically. The surest way is to **never pass a whole object into the log**.
+Pick only the fields you need. If you must pass the whole object, write an `IDestructuringPolicy`
+or add `[NotLogged]` through `Destructure.ByTransforming<T>()`.
+
+---
+
+## Angular / frontend
+
+The principle differs from the backend: **a browser cannot write files**, so important logs must be sent up to the backend.
+
+```ts
+// core/logger.service.ts
+import { Injectable, inject, isDevMode } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+type Level = 'DEBUG' | 'INFO' | 'WARN' | 'ERROR';
+
+@Injectable({ providedIn: 'root' })
+export class LoggerService {
+  private http = inject(HttpClient);
+  private buffer: unknown[] = [];
+
+  private write(level: Level, message: string, ctx: Record<string, unknown> = {}) {
+    // dev: print to the console for chasing problems — prod: silent, except WARN and above, which go to the server
+    if (isDevMode()) console[level === 'ERROR' ? 'error' : 'log'](level, message, ctx);
+    if (level === 'DEBUG' || (!isDevMode() && level === 'INFO')) return;   // prod sends only WARN and above
+
+    this.buffer.push({ ts: new Date().toISOString(), level, message, ctx });
+    if (this.buffer.length >= 10 || level === 'ERROR') this.flush();
+  }
+
+  /** Send in batches, not line by line — otherwise the network tab fills with the log's own requests */
+  flush() {
+    if (!this.buffer.length) return;
+    const batch = this.buffer.splice(0);
+    this.http.post('/api/client-logs', { entries: batch }).subscribe({ error: () => {} });
+  }
+
+  debug = (m: string, c?: Record<string, unknown>) => this.write('DEBUG', m, c);
+  info  = (m: string, c?: Record<string, unknown>) => this.write('INFO', m, c);
+  warn  = (m: string, c?: Record<string, unknown>) => this.write('WARN', m, c);
+  error = (m: string, c?: Record<string, unknown>) => this.write('ERROR', m, c);
+}
+```
+
+Catch every uncaught error:
+
+```ts
+// core/global-error.handler.ts
+import { ErrorHandler, Injectable, inject, isDevMode } from '@angular/core';
+import { LoggerService } from './logger.service';
+
+@Injectable()
+export class GlobalErrorHandler implements ErrorHandler {
+  private log = inject(LoggerService);
+  handleError(err: unknown) {
+    const e = err as Error;
+    this.log.error(e?.message ?? 'unknown error', { stack: e?.stack?.slice(0, 2000) });
+    if (isDevMode()) console.error(err);
+  }
+}
+// app.config.ts → providers: [{ provide: ErrorHandler, useClass: GlobalErrorHandler }]
+```
+
+Send a correlation id with every request so client-side and server-side logs connect:
+
+```ts
+// core/correlation.interceptor.ts
+import { HttpInterceptorFn } from '@angular/common/http';
+
+export const correlationInterceptor: HttpInterceptorFn = (req, next) =>
+  next(req.clone({ setHeaders: { 'X-Request-Id': crypto.randomUUID().slice(0, 8) } }));
+```
+
+**On the backend** you need an endpoint `POST /api/client-logs` that:
+- Limits the body size and applies a rate limit. Otherwise it becomes a hole for people to flood you with logs.
+- Writes to a separate file `logs/client-YYYYMMDD.log`
+- **Treats the content as untrusted data**, so strip `\r\n` from every value just like a normal log
+
+---
+
+## Comparison table
+
+| Topic | .NET | Node | Python | Angular |
+|---|---|---|---|---|
+| Library | Serilog | winston | stdlib `logging` | Hand-written (thin) |
+| File rotation | `rollingInterval: Day` | `winston-daily-rotate-file` | `TimedRotatingFileHandler` | — (sent to the backend) |
+| correlation | `LogContext.PushProperty` | `AsyncLocalStorage` + `child()` | `ContextVar` | header `X-Request-Id` |
+| Level | `LogEventLevel` | `level` | `setLevel` | Its own enum |
+| External configuration | `appsettings.json` | env `LOG_LEVEL` | env `LOG_LEVEL` | `isDevMode()` |
+
+
+## reference: sources.md
+
+# Sources · error-handling-patterns
+
+- Section 7 checklist: idea from ECC error-handling.
+- The 4 silent-failure kinds in section 7: adapted from silent-failure-hunter in pr-review-toolkit · claude-plugins-official · Apache-2.0 · viewed 2026-11-10.
+
+
+---
+
 # skill: web-service-essentials
 
 Use when building an HTTP backend, login, config, uploads or audit
@@ -1904,207 +2540,3 @@ Thai has upper vowels, lower vowels and tone marks that can stack 2 levels, so i
 3. The word segmenter (pythainlp `newmm`) can break wrongly now and then, for example `ท่า|ทางการ` where it should be `ท่าทาง|การ`. A wrong break point does not change the text, it only may start a new line mid-word. If you find it on a real line, fix that spot by hand.
 
 **Good to know:** the invisible break points are in the actual file. Searching for a word in Word mostly still finds it, but if you copy text into another system and search fails, run the script on the print copy only.
-
-
----
-
-# skill: context-budget
-
-Use when a task reads large material or writes long output
-
-# context-budget — decide before you read what enters context
-
-> **One rule:** decide **before** you read, not regret it after. Tokens that enter context cannot be removed, except by `/clear` (drops everything) · `/compact` (shrinks to a summary) · `/rewind` (cuts back to an earlier point). Things you read in (files · PDFs · web pages · search results · command output) are the biggest source, so be most disciplined about them. If a Command-Line Interface (CLI) can do what a Model Context Protocol (MCP) tool does, use the CLI.
-
-## Use when
-- About to read something big: a folder of documents · a long PDF · several web pages · search results · a whole code project · command output that may be long.
-- Starting work on a folder or project whose structure you do not know.
-- Context fills unusually fast, or `/compact` triggers often.
-- Setting context rules for the whole team or every project.
-
-Not for: shorter **answers** → `human-writing/answer-shape` · work summary across sessions → `handoff` · where temp files go → `workspace-rules/temp-file-discipline` · a coding loop that must survive context loss → `spec-to-code-loop` (plugin `software-development`).
-
-## Steps
-
-### 2 · Before reading, choose the route
-- Know the file, page and line → read only that range (item 3); several items → read them together in one message.
-- Need to find where it is → bounded search (item 3).
-- Must search across many items whose location you do not know → send a subagent (item 4).
-- Must convert, merge or count a lot of data → write to a file and read only the summary (item 5).
-
-If you do not know how big the thing is, check the size first: PDF pages · file count and size in a folder (`ls -l`, `du -h`) · lines (`wc -l`).
-
-### 3 · Read only a range, and search with a boundary
-3 numeric rules (use them as they are if the user's `CLAUDE.md` has no "งบ context" section): **read only a range of any file over 300 lines** · **add `--glob` to `grep`/`rg`** · **end with `| head -50`**.
-
-| Thing | How to read it |
-|---|---|
-| Folder of documents | Names and sizes first, then open only files whose names match the question |
-| PDF · long report | Table of contents first, then name the pages or chapters |
-| Web page | Ask for only the part you need (a number, a date, one heading) |
-| Code | `rg -l` to learn which file, then drill in · `-C2` context is enough |
-| Session files · `.jsonl` logs | One line can be megabytes: never `cat` · `wc -l -c <file>` first · find long lines with `awk 'length>100000{print NR": "length}' <file> \| head -20` · read one field at a time with `cut -c1-2000` or `jq` |
-
-Read the whole file when you are about to overwrite it, or it is short, or you must understand all of it to edit correctly and it is under ~300 lines.
-
-### 4 · Send a subagent instead (the biggest saving)
-A subagent has its own context: it can read 20 items and send back one paragraph.
-
-| Use a subagent when | Do it yourself when |
-|---|---|
-| You expect to read over 20k tokens or over 5 files whose location you do not know (default, not measured; estimate from the step's PERT in `superuser/model-scorecard` if present), or must search across many items to answer one question | You know the files and locations, even 4–6 of them: read them together in one message, faster than a new subagent |
-| Exploring an unknown folder or project · checking across many files | Editing the file already open · work that needs full detail to continue |
-
-**Always set the format and length of the result**, or the subagent returns a long report and you save nothing. Wrong: "Take a look at these 12 contracts". Right: "Find the expiry date, penalty and renewal terms of each contract. Return a table, 1 line per contract, with file:page. Do not paste contract text. At most 15 lines." Code work: "Return a list of file:line in call order, do not paste code".
-
-### 5 · Write to a file instead of holding it in the conversation
-```bash
-<command with long output> > <temp folder>/out.log 2>&1; tail -20 <temp folder>/out.log
-```
-Use it for text pulled from the web or PDFs · big data tables (filter or count with a script, do not read every row) · test results · logs · file conversions. Where to put these files → `workspace-rules/temp-file-discipline`. Note what you find into a file on the first pass so you do not read it again.
-
-If it repeats on every task, let a hook filter long output before it enters context: coding example in `superuser` → `references/code-extensions.md` (the addition in plugin `software-development`).
-
-### 6 · So the next session does not explore again
-Work you return to often needs a short map that **loads automatically**: where things are · what must not be read · commands used often. General work: the section "ของอยู่ที่ไหน" in `.claude/superuser/CONTEXT.md`, at most 40 lines. Files with other names (`notes.md`) do not load themselves, so they are wasted. An outdated map is worse than none: no full file list or change history in it. Code work (project and folder `CLAUDE.md`, example maps) → `superuser` → `references/code-extensions.md`.
-
-### 7 · Other settings that help
-Turn off MCP servers and plugins you do not use · pick model and effort at the start · `/clear` when the topic changes · project `CLAUDE.md` at most 40 lines (table with reasons: [`references/settings.md`](references/settings.md)) · on Windows (Git Bash · PowerShell) see [`references/windows-shell.md`](references/windows-shell.md).
-
-**Compact yourself at about 70%, do not wait for the system** (70% is a default, not measured). When about 70% of context is used and a step has just finished (tests pass · file saved · check passed): first update "รับงานต่อ" in `CONTEXT.md` (`handoff` item 5), then `/compact` and say what to keep (files edited · decisions · next step). The system's own compaction often hits mid-step, before anything is written down.
-
-### 7.1 · Seams between phases
-Ask in order; **the first yes is the route**, then stop:
-
-| # | Ask | If yes |
-|---|---|---|
-| 1 | Does the next phase need this context as its source, and is there room left (roughly over 150k tokens · default, not measured)? | **Continue** in the same session |
-| 2 | Will the next phase move to another vendor's tool, model, or repo? | **handoff**: update "รับงานต่อ" and start in the new place (`handoff` item 5) |
-| 3 | Can the next phase be split off without talking to us (no user answer to wait for, no context beyond what a brief can say)? | **subagent**: send the 5-part brief |
-| 4 | Can this whole context be dropped (everything needed is in files) and the new topic is unrelated? | **clear**: cannot be undone; check `notes/` and "รับงานต่อ" are complete first |
-| 5 | None of the above | **compact** and say what to keep (item 7) |
-
-Item 4 is the only one that cannot be undone: answer yes only with evidence everything is in files; if unsure, go to 5.
-
-## Project map
-- Workers read `docs/FILE-MAP.md` instead of exploring the repo.
-- Generate it: `node scripts/map-folder.mjs [dir=.] [--out docs/FILE-MAP.md] [--max 400] [--stdout]`.
-- It lists each file with a role line and its relative imports, then a Mermaid folder graph.
-- Over `--max` files it lists folders with file counts only.
-- It never copies file contents beyond the role line. Regenerate after big changes.
-
-## Check before done
-- Big things were read by range, bounded search, subagent or file, not opened whole.
-- Every subagent brief said the result format and length.
-- Long output went to a file with only a tail or summary read back.
-
-## Anti-patterns
-Opening the whole thing to "see what is in it" when the table of contents or `head -40` answers it · searching without a boundary (`rg` without `--glob`; opening every search link) · searching across 10 items yourself instead of a subagent · sending a subagent to read something whose location you know · letting long output in one lump · reading the same thing again because you forgot (note findings to a file) · a map file that does not load automatically · a 300-line `CLAUDE.md` · all MCP servers always on.
-
-## References
-- [`references/settings.md`](references/settings.md) — open when setting rules for a team or project
-- [`references/windows-shell.md`](references/windows-shell.md) — open when working in Git Bash or PowerShell on Windows
-- [`references/subagent-route-table.md`](references/subagent-route-table.md) — open when changing `hooks/core-rules.md` (size of the table every subagent gets, and its cap)
-- [`references/phase-reset.md`](references/phase-reset.md) — open when resetting context cleanly between phases (pre-mortem + 25-line state packet)
-- [`references/sources.md`](references/sources.md) — sources and licences
-
-## Squeeze logs
-- Run long test or build logs through `node scripts/squeeze-log.mjs [file] [--max 100] [--context 3]` (stdin if no file) before reading them or handing them to another agent.
-- It keeps the first 10 and last 20 lines, every error/fail/warn line with context, and collapses repeated lines as `(×N)`.
-- The first output line says `squeeze-log: <in> → <out> lines · errors <k>`.
-
-
-## reference: phase-reset.md
-
-# Phase-reset & pre-mortem checklist · context-budget
-
-Open when splitting a multi-phase project so each phase starts in a clean subagent context instead of dragging stale conversation history (prevents context rot, idea from `gsd-build/get-shit-done` · MIT).
-
-## 1 · Before starting a large phase: 3-minute pre-mortem
-Write 3 bullets into `CONTEXT.md` (or `docs/BUILD-PLAN.md`) before dispatching workers:
-1. **Top failure mode:** what is the single most likely way this phase breaks or wastes a round?
-2. **Early tripwire:** what fast check (< 30 seconds) proves the phase is still on track?
-3. **Rollback / stop line:** what stays untouched if this phase has to stop early?
-
-## 2 · Clean phase-reset packet (≤ 25 lines)
-When a phase ends and context is above ~60%, write a compact state block to `.claude/superuser/CONTEXT.md` under "รับงานต่อ" and dispatch the next phase in a fresh subagent:
-- **Goal of next phase** (1 sentence)
-- **Files already finished** (paths + 1-line role)
-- **Locked decisions** (`D<n>` IDs only — never re-debate)
-- **Open items** (`(รอยืนยัน)` with owner)
-- **Verification command** (exact command that must exit 0 to close the phase)
-
-
-## reference: settings.md
-
-# Settings that save context
-
-Moved from `SKILL.md` item 7. Open it when you are about to advise the user on settings.
-
-| Action | Effect |
-|---|---|
-| **Turn off MCP servers the task does not use**. If a CLI can do the job, use the CLI | Tool names and instructions of every server still load in every session |
-| Pick the model and effort at the start of the session | Switching model mid-session loses the cache, so the whole conversation is read again (changing effort on Opus · Sonnet · Haiku 5.5 and Fable 5.1 through an Application Programming Interface (API) key or a subscription keeps the cache · through Bedrock · Agent Platform · a gateway or special setups, see the conditions at the link) · ([Claude Code: prompt caching](https://code.claude.com/docs/en/prompt-caching) · checked 21 Oct 2569 BE) |
-| Fast mode — the user turns it on with `/fast` at the start of the session · the agent never turns it on | Opus only · up to 2.5 times faster text generation, but the first token is not faster · 2 times the price, and subscription users pay from usage credits, not the quota · worth it for a step that writes a long piece, not for short steps that wait on tools · turning it on mid-session pays the fast price once for the whole uncached conversation · ([Claude Code: fast mode](https://code.claude.com/docs/en/fast-mode) · [API: fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) · checked 21 Oct 2569 BE) |
-| Turn off plugins unrelated to the task | The description of every skill is always in context |
-| `permissions.deny` in `.claude/settings.json` for folders that should not be read | The system guards it, so you do not depend on discipline |
-| `/clear` when the topic changes (costs nothing) · `/compact <what to keep>` at a rest point in the work, not when nearly full · on the wrong path → `/rewind` to an earlier point | Frees space · `/compact` while the cache is warm is cheap, but after a long pause the whole conversation is read again · `/rewind` cuts back to a point where the cache already exists |
-| Project `CLAUDE.md` at most 40 lines · `~/.claude/CLAUDE.md` (used by every project) at most 60 lines — this set's own cap, stricter than the official docs, which suggest at most 200 · the one shipped in `scripts/install/CLAUDE.global.md` is 84 lines (over the cap, waiting to be cut) | Every line costs tokens in every session |
-
-
-## reference: sources.md
-
-# Sources · context-budget
-
-- Compact yourself at about 70% (section 7): idea from strategic-compact in everything-claude-code (MIT). 70% is a default, not measured.
-- Seams between phases (section 7.1): mattpocock-skills (MIT) · PHASE-BOUNDARIES · seen 2026-11-10. The 150k token line is a default, not measured.
-
-
-## reference: subagent-route-table.md
-
-# Routing table the hook sends to every subagent
-
-Part of skill `context-budget`. Open when you change `hooks/core-rules.md` or wonder what a subagent sees at start.
-
-## What is sent
-
-On `SubagentStart` the hook (`superuser-hook.mjs` → `coreRules({ routeOnly: true })`) sends only the section `## Open skills before you start` of `hooks/core-rules.md`: the "task → skill" table. It sends nothing when the user's `~/.claude/CLAUDE.md` already carries the core-rules mark.
-
-## Measured 2026-12-10 (hook of this repo, text as sent, `configDir` empty)
-
-| Measure | Value |
-|---|---|
-| Characters | 2,610 |
-| Bytes (UTF-8) | 2,780 |
-| Words (split on spaces) | 395 |
-| Lines | 20 |
-| Thai characters | 56 |
-| Approx tokens | about 700 (about 4 characters per token for English, about 1 per Thai character; no tokenizer was run, so treat as ±20%) |
-
-For comparison the full core rules the lead gets are 9,499 characters (hard cap `CONTEXT_MAX` 9,500).
-
-## Cap
-
-The table may grow to **3,000 characters (about 800 tokens)**. A self-test case in `superuser-hook.mjs` (`กฎประจำตัว: ตาราง subagent ไม่เกินเพดาน`) fails above that. Why: every subagent pays this cost once at start, and a parallel team of 10 pays it 10 times. Over the cap → shorten rows or move detail into the skill, then re-measure; raise the cap only with a new measurement and date here.
-
-Re-measure: `node plugins/superuser/hooks/superuser-hook.mjs --self-test` prints the case; for the numbers, import `coreRules` and print `.length` of the `routeOnly` result.
-
-
-## reference: windows-shell.md
-
-# Shell traps on Windows
-
-Open it when working on a Windows machine through Git Bash or PowerShell · every item happened in the SQT-Marketplace repo between 2026-10-23 and 25 · kept as a reference file first; if it happens again, promote it to a skill.
-
-| Symptom | Cause | Do this instead |
-|---|---|---|
-| Deleted every folder the user told you to keep (2026-10-25) | `ls` on the machine is aliased to `ls -F`, so folder names end with `/`. The keep list written as a regex matched no name, and then `rm -rf` deleted all of them · `rm` in Git Bash does not use the recycle bin | Build the list with `find <dir> -mindepth 1 -maxdepth 1 -printf '%f\n'` or `\ls -1A` · print the delete list and the keep list and compare them before running `rm` · move to `_to_delete/` instead of deleting |
-| A pattern in JSON or a regex is wrong: `\b` became `\b` (2026-10-23) | Python code was sent through a heredoc in the Bash tool, and the escapes were interpreted twice | Edit the file with the Edit tool · or write the script to a file first and then run it · check the result by reading the actual value · a `\r` that became a real CR character in a .md is now caught by the SQT-Marketplace checker (2026-10-25), but a lost `\b` is still not caught |
-| The validator fails with "documents do not match the real ones" though the content matches · the zip in `dist/` changes though nothing was edited (2026-10-25) | A new worktree with `core.autocrlf=true` checks files out as CRLF, but the scripts build text with LF | Scripts that compare or build files must convert CRLF to LF first (`sync-docs` · `writeZip` already do) · files that must be CRLF are declared in `.gitattributes` · check whether they really differ with `git diff --ignore-cr-at-eol --stat` |
-| A plugin hook does nothing, with no error (2026-10-25) | It checks it is the main file with `fileURLToPath(import.meta.url) === process.argv[1]`, which does not match on Windows when called through `${CLAUDE_PLUGIN_ROOT}/…` | Compare with `process.argv[1].replace(/\/g, "/").endsWith("<file name>")` as in `superuser-hook.mjs` · test the hook by calling it through the real path Claude Code uses |
-
-## Small things worth knowing
-
-- `perl -i` or `sed -i` on a CRLF file: a regex anchored to the line end with `$` must allow for `\r` (`(\r?)$`), or the edit silently does not apply
-- `cd` in Bash does not carry across commands · use a full quoted path, because folder names often contain spaces and `&`
-- A `.cmd` script that ends with `pause` waits for a key · when running it from an agent, pass empty stdin (`< /dev/null`), save the output to a file, and read the end of the file

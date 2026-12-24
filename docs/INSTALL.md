@@ -252,7 +252,7 @@ hook เขียน log เฉพาะโปรเจกต์ที่มี 
 
 `dist/claude-web/<plugin>.zip` คือ plugin ที่บีบอัดไว้ 1 ไฟล์ต่อ 1 plugin · **อัปโหลดเข้า claude.ai** แล้วใช้ skill ได้ใน Cowork และแชทบนเว็บหรือเดสก์ท็อปด้วย ไม่ใช่แค่ใน Claude Code
 
-**`software-development.zip`:** 51 skills · 37 agents · 1 commands · `plugin.json` v4.22.2 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
+**`software-development.zip`:** 51 skills · 37 agents · 1 commands · `plugin.json` v4.23.0 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
 
 ---
 
@@ -359,7 +359,17 @@ node scripts/build/build-targets.mjs          # สร้าง dist/ ทั้�
 
 ### OpenAI Codex CLI
 
-คัดลอกเนื้อหาใน `dist/codex/<plugin>/` ไปไว้ที่รากโปรเจกต์ (ใช้เฉพาะโปรเจกต์นั้น) หรือที่ home (ใช้ทุกโปรเจกต์):
+**แบบ plugin (แนะนำ)** Codex อ่าน marketplace เดียวกับ Claude Code ได้ จึงไม่ต้องคัดลอกไฟล์ ชื่อ skill มี plugin นำหน้า เช่น `superuser:human-writing` จึงไม่ชนกันเมื่อลงหลาย plugin
+
+```bash
+codex plugin marketplace add https://github.com/sansernonline/SQT-Marketplace.git
+codex plugin add superuser@sqt-marketplace
+codex plugin add software-development@sqt-marketplace
+```
+
+plugin อื่นใช้คำสั่งเดียวกัน · อัปเดตด้วย `codex plugin marketplace upgrade sqt-marketplace` แล้วรัน `codex plugin add` ซ้ำ · ลองกับ codex-cli 0.163.0 เมื่อ 2026-12-24: โหลด skill ของ superuser 5.0.0 ครบทุกตัว · ยังไม่ได้ลองว่า agent และ hook ใน plugin ทำงานใน Codex หรือไม่
+
+**แบบคัดลอกไฟล์** (ได้ subagent ด้วย) เลือกแบบใดแบบหนึ่ง ถ้าใช้ทั้ง 2 แบบ skill จะซ้ำกัน · คัดลอกเนื้อหาใน `dist/codex/<plugin>/` ไปไว้ที่รากโปรเจกต์ (ใช้เฉพาะโปรเจกต์นั้น) หรือที่ home (ใช้ทุกโปรเจกต์):
 
 | ไฟล์ใน `dist/codex/<plugin>/` | ระดับโปรเจกต์ | ระดับผู้ใช้ |
 |---|---|---|
@@ -371,7 +381,7 @@ node scripts/build/build-targets.mjs          # สร้าง dist/ ทั้�
 - เรียก skill หรือคำสั่งด้วย `$ชื่อ` เช่น `$code-review src/app.ts` หรือปล่อยให้ Codex เลือกเอง
 - Codex จำกัดขนาด `AGENTS.md` รวมทุกไฟล์ไว้ที่ 32 KiB · ไฟล์ของชุดนี้ใช้ราว 18 KiB
 - `AGENTS.md` (และ `GEMINI.md` ของ Gemini) ที่รากโปรเจกต์เป็นข้อยกเว้นของผังราก สร้างเฉพาะเมื่อใช้ Codex / Gemini จริง แล้วประกาศใน README ของโฟลเดอร์โค้ด
-- Codex ไม่รัน hook ของเรา → ช่วงที่ใช้ Codex จะไม่มี log ใน `.claude/superuser/log/` · Codex อ่าน `AGENTS.md` ของโปรเจกต์ แล้วตามไปอ่าน `.claude/superuser/CONTEXT.md` · ก่อนจบงานให้สั่งมันเขียนหัวข้อ "รับงานต่อ" ใน `.claude/superuser/CONTEXT.md`
+- แบบคัดลอกไฟล์ไม่มี hook ของเรา → ช่วงที่ใช้ Codex จะไม่มี log ใน `.claude/superuser/log/` · Codex อ่าน `AGENTS.md` ของโปรเจกต์ แล้วตามไปอ่าน `.claude/superuser/CONTEXT.md` · ก่อนจบงานให้สั่งมันเขียนหัวข้อ "รับงานต่อ" ใน `.claude/superuser/CONTEXT.md`
 
 ### Gemini CLI
 

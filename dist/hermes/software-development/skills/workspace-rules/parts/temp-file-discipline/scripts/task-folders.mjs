@@ -12,7 +12,7 @@
 //   done    = เสร็จ or done, or the folder is cited only in HISTORY.md (closed work)
 //   cited   = cited with no status word · none = cited nowhere
 //   undated = no date at the start of the name (a tool's fixed folder such as bench/, or an old folder) · age from the folder's own time
-// Candidate = done or none, at least --days old · undated, open and cited never are · the owner still decides what is deleted
+// Candidate = done or none, at least --days old · undated, open and cited never are · the agent opens each one and clears it with clear-task.mjs when unused (../guide.md step 11)
 import { readdirSync, readFileSync, existsSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 

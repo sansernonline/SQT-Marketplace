@@ -677,6 +677,12 @@
       ]
     },
     {
+      "pattern": "(สร้าง|ทำ|เปิด|ลอง)\\s*(เครื่อง\\s*)?(vm|virtual ?machine|เครื่องจำลอง|เครื่องเสมือน)|(vm|virtualbox|เครื่องจำลอง|เครื่องเสมือน)[^\\n]{0,40}(ทดสอบ|เทส|test)|ไม่มี\\s*(server|เซิร์ฟเวอร์|เครื่อง)[^\\n]{0,30}(ทดสอบ|เทส)|(spin up|create)\\s+a\\s+(vm|virtual machine)|clean machine",
+      "skills": [
+        "test-automation"
+      ]
+    },
+    {
       "pattern": "unit\\s*tests?|เขียน\\s*เทส(ต์)?|ฟังก์ชันนี้[^\\n]{0,60}ให้\\s*(ทดสอบ|เทส(ต์)?)|(ทดสอบ|เทส(ต์)?)\\s*ฟังก์ชัน|test\\s+this\\s+function",
       "skills": [
         "test-automation"

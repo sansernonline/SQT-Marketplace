@@ -1,16 +1,18 @@
 # Code criteria and the principle index
 
-## Code criteria — every diff must pass all 3
+## Code criteria — every diff must pass all 5
 
 Moved from `SKILL.md` section 4
 
 | Criterion | Passes when | skill |
 |---|---|---|
-| **Simple** | Nothing not yet needed · standard library before writing your own · no dependency added to save a few lines · no interface with only one implementation · the shortest diff that is still correct | `code-craft` |
+| **Simple** | Nothing not yet needed · standard library before writing your own · no dependency added to save a few lines · no interface with only one implementation · the shortest diff that is still correct and easy for a person to read | `code-craft` |
 | **Engineer-style structure** | Folders by feature · 1 file, 1 responsibility · code split into 3 layers: input → business rules → storage · config lives outside the code · tests sit next to the code · names carry meaning · a newcomer can follow it in 6 months | `code-craft` |
 | **Secure from the start** | Check outside data the moment it enters · SQL uses parameters · check permissions on the server side · secrets live outside the code · logs hold no secrets · if an error occurs, deny by default | [`security-gate`](../../../skills/security-gate/SKILL.md) |
+| **Light on the machine** | Big input is read piece by piece · filtering happens where the data lives · every cache and list has a ceiling · nothing polls while idle · measured before tuning further | `code-craft` step 8 |
+| **Easiest to use** (work with a screen) | A first-time user finishes the main job without help · fewest steps and fields · the system fills in what it knows · one primary button | `ui-craft` section 0.2 |
 
-Simple does not mean cramming everything into one file, having structure does not mean adding layers for the future, and secure does not mean adding wrapper layers. The 3 go together, because code that is small and orderly is the easiest to check for security · if the path with the shorter diff makes things harder for the user, let `ground-rules/principle-user-experience-first` win.
+Simple does not mean cramming everything into one file, having structure does not mean adding layers for the future, and secure does not mean adding wrapper layers. They go together, because code that is small and orderly is the easiest to check for security · if the path with the shorter diff makes things harder for the user, let `ground-rules/principle-user-experience-first` win.
 
 ## Index
 

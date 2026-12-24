@@ -895,8 +895,34 @@ const hidesDecision = (l) => {
   if (ASKS_DECISION.test(l)) return !APPROVES_RELEASE.test(l);
   return REVERSIBLE_WORK.test(l) && !IRREVERSIBLE_STEP.test(l);
 };
+// ใต้ คำสั่งแนะนำ ทุกคำสั่งต้องมีเลขนำหน้า เพื่อให้เจ้าของพิมพ์แค่เลขสั่งได้ (เจ้าของ 2026-12-24)
+// คำสั่ง = บรรทัดที่มีทั้ง code span และป้าย · จบบล็อกที่บรรทัด พิมพ์เลข / ไม่มีอะไรต้องสั่งต่อ หรือหัวข้อถัดไป
+const SECTION_HEAD = /^\s*(?:#|\*\*(?![`\d]))/;
+const COMMAND_END = /พิมพ์เลข|ไม่มีอะไรต้องสั่งต่อ|reply with a number|nothing left to order/i;
+const NUMBERED = /^[ \t>]*\**\d+[.)]/;
+function unnumberedCommands(lines) {
+  const end = lines.findIndex((l) => SECTION_HEAD.test(l) || COMMAND_END.test(l));
+  return (end < 0 ? lines : lines.slice(0, end)).filter((l) => /`[^`]+`/.test(l) && NEXT_OK.test(l) && !NUMBERED.test(l) && !/^\s*\|/.test(l)).length;
+}
+// ขออนุมัติลบของชั่วคราวที่ agent สร้างเอง = งานที่ agent ต้องทำเอง (เจ้าของ 2026-12-24) · backup keep เป็นของผู้ใช้ ยังต้องถาม
+// นับเฉพาะรูปประโยคที่ขอ หรือบรรทัดใต้หัวข้อที่ส่งงานคืนเจ้าของ · การเล่าว่าลบแล้วหรือกฎเดิมเป็นอย่างไรไม่นับ
+const OWNER_SECTION = /ต้องให้คุณทำ|รออนุมัติ|คำสั่งแนะนำ|what you need to do|awaiting approval|recommended commands?/i;
+const ASKS_TO_DELETE = /อนุมัติ(ก่อน|แล้ว)?\s*(แล้ว)?\s*ผม(จึง|ถึง|ค่อย)?\s*(จะ)?ลบ|(ลบ|ล้าง)\S*\s*(เลย|ได้|ทิ้ง)?\s*ไหม|(ลบ|ล้าง)((?!แล้ว| · ).){0,120}?(ได้|เลย|ทิ้ง|ดี)\s*ไหม|รอ\s*(คุณ)?\s*อนุมัติ((?!แล้ว| · ).)*(ลบ|ล้าง)|\b(approve|ok|okay)\b.*\bbefore I (delete|remove|clear)\b|\b(shall|should|may|can) I (delete|remove|clear)\b/i;
+const NEEDS_OWNER = /อนุมัติ|ยืนยัน|ย้อนไม่ได้|รอคุณ|\b(approv\w*|confirm|irreversible|waits on you)\b/i;
+function tempDeleteAsks(lines) {
+  let ownerSection = false, count = 0;
+  for (const line of lines) {
+    if (SECTION_HEAD.test(line)) ownerSection = OWNER_SECTION.test(line);
+    if (!/_to_delete\b/i.test(line) || /backup|keep/i.test(line) || !/ลบ|ล้าง|\b(delete|remove|clear)\b/i.test(line)) continue;
+    if (/ไม่ต้อง|ไม่ถาม|โดยไม่|\b(no approval|without)\b/i.test(line)) continue;
+    if (ASKS_TO_DELETE.test(line) || (ownerSection && NEEDS_OWNER.test(line))) count++;
+  }
+  return count;
+}
 export function nextOptionsGate(text) {
   const lines = String(text ?? "").split("\n");
+  const temp = tempDeleteAsks(lines);
+  if (temp) return `Next-options gate (SuperUser): ${temp} item(s) ask the owner to approve deleting temporary files an agent made, and the owner wants those cleared without approval (2026-12-24) — check they are unused, then clear them yourself in the background per workspace-rules temp-file-discipline steps 10–11 and report one line with what was freed; if a check there fails, say in one line why the folder stays, without asking`;
   for (let i = 0; i < lines.length; i++) {
     const head = lines[i].replace(/^[ \t>#]+|[*:\s]+$/g, "").replace(/^\*+/, "").trim();
     const command = COMMAND_HEAD.test(head.replace(/\*/g, "").trim());
@@ -905,6 +931,8 @@ export function nextOptionsGate(text) {
     if (j < lines.length && !lines[j].trim()) j++;   // บรรทัดว่างหลังหัวข้อได้ 1 บรรทัด · จบที่บรรทัดว่างถัดไปหรือหัวข้อตัวหนาถัดไป
     const items = [];
     for (; j < lines.length && (lines[j].trim() || (command && LIST_ITEM.test(lines[j - 1]) && LIST_ITEM.test(lines[j + 1] ?? ""))) && !/^\s*\*\*/.test(lines[j]); j++) if (LIST_ITEM.test(lines[j])) items.push(lines[j]);
+    const bare = command ? unnumberedCommands(lines.slice(i + 1)) : 0;
+    if (bare) return `Next-options gate (SuperUser): ${bare} command(s) under "${head.slice(0, 60)}" have no number in front, so the owner cannot order by number (2026-12-24) — start every command line with its number, carrying on from the list above, even when there is only one`;
     const bad = items.filter((l) => !NEXT_OK.test(l));
     if (bad.length) return nextOptionsHow(bad.length, head);
     const hidden = items.filter(hidesDecision);
@@ -2958,6 +2986,18 @@ function selfTest() {
       && nextOptionsGate("**คำสั่งแนะนำ**\nไม่มีอะไรต้องสั่งต่อ\n\n- หมายเหตุ") === null
       && nextOptionsGate("**คำสั่งแนะนำ**\n2. `ก` (นอกงาน)\nพิมพ์เลข เช่น 2\n\n1. แหล่งข้อมูล a.md") === null
       && nextOptionsGate("**คำสั่งแนะนำสำหรับ Docker**\n1. `docker ps`") === null
+      && /2 command\(s\).*no number/.test(nextOptionsGate("**คำสั่งแนะนำ**\n- `ก` (นอกงาน)\n- `ข` (นอกงาน)") ?? "")
+      && /1 command\(s\).*no number/.test(nextOptionsGate("**คำสั่งแนะนำ**\n`ก` → ผล (นอกงาน)\nพิมพ์เลข") ?? "")
+      && nextOptionsGate("**คำสั่งแนะนำ**\n5. `ก` → ผล (นอกงาน)\nพิมพ์เลขที่อยากให้ทำ เช่น 5") === null
+      && /1 item\(s\) ask the owner to approve/.test(nextOptionsGate("**ต้องให้คุณทำ**\n- ชุดทดสอบ Hermes ใน `_to_delete/` (ราว 913 MB): อนุมัติก่อนผมจึงจะลบ") ?? "")
+      && ["ลบ `_to_delete/x/` ได้ไหม", "ชุดทดสอบใน `_to_delete/x/` ขนาด 900 MB รอคุณอนุมัติให้ลบ"].every((ask) => /1 item\(s\) ask the owner/.test(nextOptionsGate(ask) ?? ""))
+      && nextOptionsGate("1. ลบชุดทดสอบใน `_to_delete/2026-12-01-x/` แล้ว คืนพื้นที่ 913 MB") === null
+      && nextOptionsGate("1. ลบไฟล์ใน `_to_delete/2026-12-01-x/backup/` ต้องให้คุณอนุมัติก่อน") === null
+      && /1 item\(s\) ask the owner/.test(nextOptionsGate("ชุดทดสอบ Hermes ใน _to_delete/ (ราว 913 MB): อนุมัติก่อนผมจึงจะลบ") ?? "")
+      && /1 item\(s\) ask the owner/.test(nextOptionsGate("**รออนุมัติ**\n| ลบ `_to_delete/x/` | รอคุณยืนยัน |") ?? "")
+      && ["agent ลบ `_to_delete/` เองโดยไม่ถามขออนุมัติ", "เดิมการลบใน `_to_delete/` ต้องรออนุมัติ แก้แล้ว", "Files in `_to_delete/`: no approval needed to delete them", "ไฟล์ของคุณใน backup ของ `_to_delete/x/` ลบได้ไหม", "ลบ `_to_delete/x/` แล้ว และตรวจว่าลิงก์ยังเปิดได้ไหม ผ่านทั้ง 12 ลิงก์", "PR 214 รออนุมัติ · ลบ `_to_delete/x/` แล้ว", "ล้าง `_to_delete/x/` แล้ว รวมรูปผ้าไหม 3 รูป"].every((l) => nextOptionsGate(l) === null)
+      && ["**`ก`** (นอกงาน)", "รัน `npm test` (นอกงาน)", "2. `ก` (นอกงาน)\n\n`ข` (เสียเงิน)"].every((l) => /1 command\(s\).*no number/.test(nextOptionsGate("**คำสั่งแนะนำ**\n" + l) ?? ""))
+      && ["ไม่มีอะไรต้องสั่งต่อ\n\n`ก` คือชื่อไฟล์ (นอกงาน)", "**5.** `ก` (นอกงาน)", "5. `ก` (นอกงาน)\nพิมพ์เลข\n\n**ที่มา**\n- `ข` (นอกงาน)"].every((l) => nextOptionsGate("**คำสั่งแนะนำ**\n" + l) === null)
       && nextOptionsGate("เสร็จ\n\nทำต่อได้:\n1. รัน eval ทั้ง 6 plugin ใหม่ (เสียเงิน: ราว $40 เกินงบ $15)\n2. ย้าย skill ไป plugin ใหม่ (นอกงาน)\nพิมพ์เลข") === null
       && nextOptionsGate("เสร็จ ไม่มีอะไรค้าง") === null
       // ป้ายที่ใช้เลี่ยงการตัดสินใจ (คำตอบจริง 2026-12-14) → บล็อก · ขั้นของเจ้าของจริงหรือขั้นที่ย้อนไม่ได้จริง → ผ่าน

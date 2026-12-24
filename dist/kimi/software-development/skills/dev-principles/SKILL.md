@@ -11,7 +11,7 @@ description: Use when judging if code, tests or shipping practices are good enou
 
 | Kind of work | Principle file | Main skills (full list in each file) | Main playbooks |
 |---|---|---|---|
-| Code | [`references/code.md`](references/code.md) · the 3 criteria every diff passes: [`references/code-criteria.md`](references/code-criteria.md) | `code-craft` · `stack-*` · `errors-and-logs` · `project-bootstrap` | `feature` · `bug-fix` · `refactor` · `housekeeping` |
+| Code | [`references/code.md`](references/code.md) · the 5 criteria every diff passes: [`references/code-criteria.md`](references/code-criteria.md) | `code-craft` · `stack-*` · `errors-and-logs` · `project-bootstrap` | `feature` · `bug-fix` · `refactor` · `housekeeping` |
 | Architecture · API · database | [`references/architecture-api.md`](references/architecture-api.md) | `architecture` · `api-design` · `database-design` | `new-project` · `feature` |
 | Desktop apps · client contracts and licences | [`references/desktop-and-law.md`](references/desktop-and-law.md) | `cicd-and-release` · `stack-dotnet` · `software-law` | `windows-release` · `new-project` · `ship` |
 | Testing · quality evidence | [`references/testing.md`](references/testing.md) | `test-automation` · `qa-docs` | `feature` · `bug-fix` · `review` |

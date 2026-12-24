@@ -170,11 +170,13 @@ Shared skills (principles · checking · splitting work · documents · images �
 
 ## 4 · Code criteria and principle index
 
-**Code criteria — every diff must pass all 3** (full criteria and the principle index for every group are in [`dev-principles/code-criteria`](../../principles/dev-principles/references/code-criteria.md))
-- **Simple** — nothing not yet needed · the shortest diff that is still correct · `code-craft`
+**Code criteria — every diff must pass all 5** (full criteria and the principle index for every group are in [`dev-principles/code-criteria`](../../principles/dev-principles/references/code-criteria.md))
+- **Simple** — nothing not yet needed · the shortest diff that is still correct and easy for a person to read · `code-craft`
 - **Engineer-grade structure** — folders by feature · 1 file 1 job · settings outside code · tests beside code · `code-craft`
 - **Secure from the start** — validate input immediately · SQL uses parameters · check permissions on the server · secrets outside code · [`security-gate`](../security-gate/SKILL.md)
-- The 3 go together. If a shorter diff makes things harder for the user, `ground-rules/principle-user-experience-first` wins.
+- **Light on the machine** — input read piece by piece · every cache has a ceiling · nothing polls while idle · `code-craft` step 8
+- **Easiest to use** (work with a screen) — fewest steps and fields, usual answers filled in, no manual needed · `ui-craft` section 0.2
+- The 5 go together. If a shorter diff makes things harder for the user, `ground-rules/principle-user-experience-first` wins.
 
 ---
 
@@ -1168,7 +1170,7 @@ Use when writing, changing or reviewing code, simple and readable
 
 # code-craft — the simplest code that works, and names a newcomer can read
 
-> **One rule:** write the least code that works, and name each piece so a teammate understands it six months later with no other context.
+> **One rule:** write the least code that works, and name each piece so a teammate understands it six months later with no other context. When short and easy to read conflict, easy to read wins.
 
 ## Pick the part
 
@@ -1188,12 +1190,12 @@ Use when writing, changing or reviewing code, simple and readable
 
 ## Steps every part shares
 
-1. **Climb the ladder and stop at the first rung that holds.** Does it need to exist? Does the standard library do it? Does a native platform feature do it? Does a dependency already in the project do it? Can it be one line? If none of these, write the smallest code that works.
+1. **Climb the ladder and stop at the first rung that holds.** Does it need to exist? Does the standard library do it? Does a native platform feature do it? Does a dependency already in the project do it? Can it be one line that still reads at a glance? If none of these, write the smallest code that works.
 2. **Add no abstraction nobody asked for.** No interface with one implementation, no factory for one product, no code "for later". Delete before you add.
 3. **Mark a deliberate shortcut in a comment** that names the limit and the upgrade path, for example `// simple: in-memory cache, swap for Redis when we run two processes`.
 4. **Keep one concern per file.** Group by feature, not by type: no `utils/` folder. Config and secrets live outside the code, but fixed domain tables stay in code. Tests sit beside the code they test.
 5. **Name by meaning.** A number carries its unit (`timeoutMs`, `priceSatang`). A boolean starts with `is`, `has`, `should` or `can`, never a negative like `isNotReady`. Avoid `data`, `info`, `manager`, `helper`, `util` and `temp`.
-6. **Shape each function.** One level of detail per function. At most 3 parameters; beyond that, pass an object with named fields. No boolean parameter (`render(true)`). Return early instead of nesting `else`. Split a function that indents past 3 levels.
+6. **Shape each function.** One level of detail per function. At most 3 parameters; beyond that, pass an object with named fields. No boolean parameter (`render(true)`). Return early instead of nesting `else`. One step per statement: give the filter, the total and the sort their own named lines instead of nesting them in one expression. Split a function that indents past 3 levels.
 7. **Write comments only for why.** A comment that says what the code does means the name is wrong: rename, then delete the comment. Keep a comment only for an outside constraint, an odd but deliberate decision, a business rule with its source clause, or a `TODO(owner)` with a condition.
 8. **Use little memory and CPU by default.** Read big input piece by piece and keep only the running result, filter where the data lives, give every cache a ceiling, close what you open, do repeated work once outside the loop, and let idle code sleep instead of polling. Measure before tuning further: [`references/light-on-ram-and-cpu.md`](references/light-on-ram-and-cpu.md).
 
@@ -1469,13 +1471,13 @@ Not for: names, function shape and file layout → `readable-code.md` (**always 
    2. Does the stdlib do it? Use it.
    3. Does a native platform feature cover it? (`<input type="date">` over a picker lib, CSS over JS, a DB constraint over app code.) On mobile (Flutter, React Native) "native" means a platform channel in Kotlin/Swift, the costly rung: a maintained plugin or framework widget comes first.
    4. Does an already-installed dependency solve it? Use it. Never add a dependency for what a few lines can do.
-   5. Can it be one line? One line.
+   5. Can it be one line that a newcomer reads at a glance? One line. If they must decode it, use a few named steps.
    6. Only then: the smallest code that works.
 2. **Apply the rules:**
    - No unrequested abstractions (no interface with one implementation, no factory for one product, no config for a value that never changes). No scaffolding "for later".
    - Delete before you add. Boring before clever.
    - Deletion test: remove the piece, run the tests; still green → it stays deleted.
-   - Shortest working diff wins, but never by merging concerns into one file: fewest files **that still keep one concern per file**.
+   - The shortest working diff that still reads at a glance wins, but never by merging concerns into one file: fewest files **that still keep one concern per file**.
    - Match the repo: read 2–3 nearby files and copy their style.
    - Two stdlib options the same size → take the one correct on edge cases.
 3. **Keep it simple, not scattered.** Lazy cuts how much code exists, never where it lives: one concern per file · feature folders, not type folders (no `utils/`) · names carry meaning · signatures and data shapes between layers written out · config and secrets outside code (but domain constant tables stay in code) · tests beside the code · new project → `project-bootstrap` first. Details and the cold-open test → [`structure.md`](structure.md).
@@ -1489,7 +1491,7 @@ Not for: names, function shape and file layout → `readable-code.md` (**always 
 | Level | What changes |
 |---|---|
 | **lite** | Build what's asked, but name the lazier option in one line. The user picks. |
-| **full** | The ladder enforced. Stdlib and native first. Shortest diff, shortest explanation. Default. |
+| **full** | The ladder enforced. Stdlib and native first. Shortest readable diff, shortest explanation. Default. |
 | **ultra** | YAGNI extremist. Ship the one-liner and challenge the rest of the requirement in the same breath. |
 
 ## Check before done
