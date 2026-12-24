@@ -252,7 +252,7 @@ hook เขียน log เฉพาะโปรเจกต์ที่มี 
 
 `dist/claude-web/<plugin>.zip` คือ plugin ที่บีบอัดไว้ 1 ไฟล์ต่อ 1 plugin · **อัปโหลดเข้า claude.ai** แล้วใช้ skill ได้ใน Cowork และแชทบนเว็บหรือเดสก์ท็อปด้วย ไม่ใช่แค่ใน Claude Code
 
-**`software-development.zip`:** 51 skills · 37 agents · 1 commands · `plugin.json` v4.23.1 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
+**`software-development.zip`:** 51 skills · 37 agents · 1 commands · `plugin.json` v4.24.0 · โฟลเดอร์หลักในไฟล์ zip ชื่อ `software-development/`
 
 ---
 
@@ -448,6 +448,16 @@ agy plugin install ./dist/antigravity/superuser
 - Antigravity โหลดเนื้อ `SKILL.md` ได้ไม่เกิน 24,000 ไบต์ · `superuser` ของ plugin สาขายาวกว่านั้น ชุดนี้จึงแยกส่วนสาขาไปไว้ `skills/superuser/BRANCH.md` และบรรทัดแรกของ `SKILL.md` สั่งให้อ่านต่อ
 - Antigravity ไม่รัน hook ของเรา → ช่วงที่ใช้ Antigravity จะไม่มี log ใน `.claude/superuser/log/` · ก่อนจบงานให้สั่งมันเขียนหัวข้อ "รับงานต่อ" ใน `.claude/superuser/CONTEXT.md` เอง
 - แหล่ง (อ่าน 2026-12-20): [Build plugins](https://antigravity.google/docs/build-plugins) · [Skills](https://antigravity.google/docs/skills) · [Subagents](https://antigravity.google/docs/subagents) · [Rules](https://antigravity.google/docs/rules-workflows)
+
+### Kimi desktop (Windows)
+
+ปิดแอปก่อน แล้วรัน:
+
+```bash
+node scripts/install/update-all-plugins.mjs --targets=kimi-desktop --install-missing
+```
+
+สคริปต์แตกตัวติดตั้งที่มากับแอป (ราว 70 MB) ไว้ชั่วคราว ลง plugin จาก `dist/kimi/` แล้วลบทิ้ง · ลองลงจริงบน Windows 2026-12-24 ครบ 6 plugin · ยังไม่ได้ลองเปิดแชตใช้งานหลังลง และยังไม่รองรับ macOS
 
 ### Kimi Code CLI
 

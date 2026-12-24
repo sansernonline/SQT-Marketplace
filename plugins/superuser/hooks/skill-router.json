@@ -229,6 +229,12 @@
       ]
     },
     {
+      "pattern": "((ไม่|ให้|ได้|ออกมา)(เหมือน|ตรง)|(ต่าง|เพี้ยน|ผิด)(ไป)?จาก)[^\\n]{0,20}(mockup|ม็อก ?อัป)|(ตาม|เทียบ(กับ)?|ตรงกับ)\\s*(ไฟล์|ภาพ|แบบ)?\\s*mockup|mockup[^\\n]{0,30}ไม่(เหมือน|ตรง)(?!กับ|กัน)|mockup\\s*กับ[^\\n]{0,30}ไม่(เหมือน|ตรง)|((build|implement|code|make|create)\\b[^\\n]{0,30}\\bfrom|implement)( the| this| our| my) mockup|(match(es)?|follow(s)?|looks? like|differ(s|ent)? from|compared?\\b[^\\n]{0,30}\\b(with|to|against))( the| this| our| my)? mockup",
+      "skills": [
+        "spec-to-code-loop"
+      ]
+    },
+    {
       "pattern": "mockup|(?<!ภาพ)หน้าจอ|\\bui\\b(?!\\s*tests?)|landing page|หน้าเว็บ|โปสเตอร์|poster|(?<!ค่าออกแบบ)โลโก้|\\blogo\\b|แบนเนอร์|banner|อินโฟกราฟิก|infographic|ปกคลิป|ไอคอน|ภาพสินค้า|rich ?menu|ริชเมนู|social post|ภาพประกอบ|(design|draw|make|create|ออกแบบ|ทำ|วาด|สร้าง)[^\\n]{0,20}(\\bicons?\\b|thumbnail|illustration)",
       "skills": [
         "design-gate"

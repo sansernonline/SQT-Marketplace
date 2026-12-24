@@ -25,7 +25,7 @@ Not for: browser E2E (Playwright/Cypress) → `e2e-testing-patterns.md` · a rea
 ### 3 · Decide what needs a test
 - **Must have:** business logic (calculations, permission conditions, state transitions) · every edge case (empty, zero, negative, bounds, duplicates) · **every bug that has happened** (write the red test first, then fix) · contracts others depend on (API response shape, event schema).
 - **Not needed:** getters/setters, DTOs, direct mappings · framework code · other people's libraries · display-only UI.
-- Coverage target is 70–80% of business logic, not 100% overall. A gate of "must not drop below the current level" beats a target number.
+- Coverage has no target number and is not a merge gate. Read the report for untested lines in business logic and judge which could hurt (`dev-principles` `references/testing.md`, principle 6).
 
 ### 4 · Write the tests
 - **Name** so the name says what broke: `MethodName_Scenario_ExpectedResult` (`CreateOrder_WhenStockIsZero_ThrowsOutOfStock`). Where the name is a string (Dart · Vitest · Jest), use `group('<what is tested>')` + `test('<scenario> → <expected result>')` as a sentence.

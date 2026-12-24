@@ -198,7 +198,7 @@ test:
   script:
     - pip install -r requirements.txt
     - ruff check .
-    - pytest --cov --cov-fail-under=70
+    - pytest --cov   # report only: coverage finds untested risk, it is not a merge gate
   coverage: '/TOTAL.*\s+(\d+%)$/'
 
 build:

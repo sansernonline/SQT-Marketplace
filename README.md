@@ -107,7 +107,7 @@ node scripts/install/update-all-plugins.mjs --targets=claude-cli,antigravity,gem
 | `claude-desktop` | **แท็บ Code** อัปเดตพร้อม `claude-cli` ทันที · **แท็บ Cowork / แชทเว็บ** เทียบแฮช SHA-256 ของ `dist/claude-web/*.zip` และคัดไฟล์ที่เปลี่ยนเข้า `--sync-dir` | อัปโหลดเฉพาะไฟล์ `.zip` ที่สคริปต์แจ้งว่าเปลี่ยนเข้าหน้าเว็บ `claude.ai` (ลบตัวเก่าก่อน) |
 | `antigravity` | ลบโฟลเดอร์ค้าง `.install-*` สำรองของเดิม ถอนรุ่นเก่าแล้วลงรุ่นใหม่จาก `dist/antigravity/` (รันขณะเปิดโปรแกรมค้างไว้ได้) และคืนค่า `disable` เดิม | ไม่ต้อง |
 | `gemini` (`gemini-cli` + `gemini-web`) | **CLI** อัปเดต `~/.gemini/extensions` พร้อมคืนค่า `extension-enablement.json` · **เว็บ** ซิงก์เฉพาะโฟลเดอร์บทบาทที่เปลี่ยนลง `--sync-dir` | ฝั่ง CLI ไม่ต้อง · ฝั่งเว็บถ้าผูก `--sync-dir` กับ Google Drive ไว้แล้วจะซิงก์ขึ้น skill เอง |
-| `kimi` | ถ้ามีคำสั่ง `kimi` ในเครื่อง จะรัน `kimi plugin install ./dist/kimi/<plugin>` ให้อัตโนมัติ (ถ้าไม่มีจะข้ามและแสดงคำสั่งให้วางเอง) | ถ้าไม่ได้ลง CLI ให้พิมพ์ `/plugins install` ในหน้าจอ Kimi |
+| `kimi` | ถ้ามีคำสั่ง `kimi` ในเครื่อง จะรัน `kimi plugin install ./dist/kimi/<plugin>` ให้อัตโนมัติ (ถ้าไม่มีจะข้ามและแสดงคำสั่งให้วางเอง) · **Kimi desktop** บน Windows ลงด้วยตัวติดตั้งที่มากับแอป เลือกเฉพาะตัวนี้ด้วย `--targets=kimi-desktop` | ปิด Kimi desktop ก่อนรัน |
 | `chatgpt` | ตรวจเพดานไฟล์ `dist/chat-web/` (คำสั่งไม่เกิน 8,000 ตัวอักษร · รวมไม่เกิน 10 ไฟล์ต่อบทบาท) เทียบแฮชรายบทบาท และสร้างใบสรุป `UPDATE-GUIDE.md` ใน `--sync-dir` | นำ `instructions.md` และ `knowledge/` เฉพาะบทบาทที่เปลี่ยนไปวางใน Custom GPT |
 
 ตัวเลือกทั้งหมด (`--force`, `--build`, `--skip-global-rules`, `--json`, `--self-test`) ดูได้ที่ [`scripts/README.md`](scripts/README.md#7--update-all-pluginsmjs)

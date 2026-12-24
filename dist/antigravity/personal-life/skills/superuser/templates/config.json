@@ -24,6 +24,7 @@
     "ui_scan": true,
     "code_patterns": true,
     "pii_gate": true,
+    "mockup_check": true,
     "name_gate": false,
     "hook": true,
     "secret_scan": true,
