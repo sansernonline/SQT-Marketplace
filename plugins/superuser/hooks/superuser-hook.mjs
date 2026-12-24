@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { applyQuota, accountName } from "../skills/handoff/parts/parallel-split-and-merge/scripts/quota.mjs";
 import { readJson, moduleOn, modOn, sessionOnce, sessionSeen, setFlags, takeFlags } from "./lib/util.mjs";
 import { foldClaimLine, foldVerify, claimGate } from "./lib/claims.mjs";
+import { foldMockup, mockupGate } from "./lib/mockup.mjs";
 import { packageGate, installNames, ownRegistry } from "./lib/packages.mjs";
 import { trimContext } from "./lib/context-trim.mjs";
 import { finishedIds } from "./lib/task-notices.mjs";
@@ -907,22 +908,25 @@ function unnumberedCommands(lines) {
 // ขออนุมัติลบของชั่วคราวที่ agent สร้างเอง = งานที่ agent ต้องทำเอง (เจ้าของ 2026-12-24) · backup keep เป็นของผู้ใช้ ยังต้องถาม
 // นับเฉพาะรูปประโยคที่ขอ หรือบรรทัดใต้หัวข้อที่ส่งงานคืนเจ้าของ · การเล่าว่าลบแล้วหรือกฎเดิมเป็นอย่างไรไม่นับ
 const OWNER_SECTION = /ต้องให้คุณทำ|รออนุมัติ|คำสั่งแนะนำ|what you need to do|awaiting approval|recommended commands?/i;
-const ASKS_TO_DELETE = /อนุมัติ(ก่อน|แล้ว)?\s*(แล้ว)?\s*ผม(จึง|ถึง|ค่อย)?\s*(จะ)?ลบ|(ลบ|ล้าง)\S*\s*ไหม|(ลบ|ล้าง).{0,120}?(ได้|เลย|ทิ้ง|ดี|ให้)\s*(ไหม|หรือไม่|หรือเปล่า)|ให้ผม(ลบ|ล้าง).*(ไหม|หรือไม่)|(ขอ|รอ)\s*(ให้)?\s*(คุณ)?\s*(อนุมัติ|ยืนยัน)((?!PR|#\d).)*(ลบ|ล้าง)|\b(approve|ok|okay)\b.*\bbefore I (delete|remove|clear)\b|\b(shall|should|may|can) I (delete|remove|clear)\b/i;
+const ASKS_TO_DELETE = /อนุมัติ(ก่อน|แล้ว)?\s*(แล้ว)?\s*ผม(จึง|ถึง|ค่อย)?\s*(จะ)?ลบ|(ลบ|ล้าง)\S*\s*ไหม|(ลบ|ล้าง).{0,260}?(ได้|เลย|ทิ้ง|ดี|ให้)\s*(ไหม|หรือไม่|หรือเปล่า)|ให้ผม(ลบ|ล้าง).*(ไหม|หรือไม่)|(ขอ|รอ)\s*(ให้)?\s*(คุณ)?\s*(อนุมัติ|ยืนยัน)((?!PR|#\d).)*(ลบ|ล้าง)|\b(approve|ok|okay)\b.*\bbefore I (delete|remove|clear)\b|\b(shall|should|may|can) I (delete|remove|clear)\b/i;
 const DELETE_DONE = /(ลบ|ล้าง)((?!ที่).)*?(เรียบร้อย|แล้ว(?!\s*(ผม)?\s*(จะ|ค่อย|จึง|ทำต่อ))|ครบ\s*\d|ไปก่อน)/;   // "ที่ใช้เสร็จแล้ว" บอกว่าไฟล์ไหน ไม่ได้บอกว่าลบแล้ว
 const OTHER_SUBJECT = /\bPR\b|#\d/i;
 const NEEDS_OWNER = /อนุมัติ|ยืนยัน|ย้อนไม่ได้|รอคุณ|\b(approv\w*|confirm|irreversible|waits on you)\b/i;
 function tempDeleteAsks(lines) {
   let ownerSection = false, count = 0;
-  for (const line of lines) {
-    if (SECTION_HEAD.test(line)) ownerSection = OWNER_SECTION.test(line);
+  for (const raw of lines) {
+    if (SECTION_HEAD.test(raw)) ownerSection = OWNER_SECTION.test(raw);
+    const line = raw.replace(/"[^"]*"|“[^”]*”/g, (quote) => (ASKS_TO_DELETE.test(quote) ? "" : quote));   // คำถามในเครื่องหมายคำพูดเป็นการเล่าถึง ไม่ใช่การขอ
     if (!/_to_delete\b/i.test(line) || /backup|keep/i.test(line) || !/ลบ|ล้าง|\b(delete|remove|clear)\b/i.test(line)) continue;
     if (/ไม่ต้อง|ไม่ถาม|โดยไม่|\b(no approval|without)\b/i.test(line)) continue;
     // 1 บรรทัดเล่าได้หลายเรื่อง จึงดูเฉพาะท่อนที่พูดถึง _to_delete หรือท่อนที่ต่อจากมัน และยังไม่ได้ลบ
-    const asks = line.split(/ · |\s+ส่วน\s*/).some((part, i, parts) => {
+    const parts = line.split(/ · |\s+ส่วน\s*/);
+    const waiting = parts.filter((part, i) => {
       const follows = i > 0 && /_to_delete\b/i.test(parts[i - 1]) && !DELETE_DONE.test(parts[i - 1]) && !OTHER_SUBJECT.test(part);
-      return (/_to_delete\b/i.test(part) || follows) && !DELETE_DONE.test(part) && ASKS_TO_DELETE.test(part);
+      return (/_to_delete\b/i.test(part) || follows) && !DELETE_DONE.test(part);
     });
-    if (asks || (ownerSection && NEEDS_OWNER.test(line) && !DELETE_DONE.test(line))) count++;
+    const needsOwner = parts.some((part) => NEEDS_OWNER.test(part) && !DELETE_DONE.test(part) && !OTHER_SUBJECT.test(part));
+    if (waiting.some((part) => ASKS_TO_DELETE.test(part)) || (ownerSection && waiting.length && needsOwner)) count++;
   }
   return count;
 }
@@ -1371,10 +1375,13 @@ export function noRootStopGates(input) {
   if (moduleOn(null, "handback_check")) try { const text = finalTextOf(input); handback = handbackGate(text) || loopResumeGate(text) || nextOptionsGate(text) || pathGate(text) || ""; } catch { /* no answer to read → no check */ }
   // claim_check needs no team folder: its state goes to the user's superuser folder, as the split gate's does (read 2026-12-11:
   // the check sat only in the team-folder gates, so in a project without .claude/superuser/ a made-up link passed)
-  let claim = "";
-  if (moduleOn(null, "claim_check") && input.transcript_path && existsSync(input.transcript_path))
-    try { const s = withFinalText(gateState(join(configDirOf(), "superuser"), input.transcript_path), input.last_assistant_message); claim = claimGate(s, s.lastText); } catch { /* unreadable transcript → no check */ }
-  return [handback, claim, languageStop(input, null)].filter(Boolean).join("\n\n");
+  let claim = "", mockup = "";
+  if (input.transcript_path && existsSync(input.transcript_path)) try {
+    const s = withFinalText(gateState(join(configDirOf(), "superuser"), input.transcript_path), input.last_assistant_message);
+    if (moduleOn(null, "claim_check")) claim = claimGate(s, s.lastText);
+    if (moduleOn(null, "mockup_check")) mockup = mockupGate(s, s.lastText, input.transcript_path, input.cwd ?? process.cwd());
+  } catch { /* unreadable transcript → no check */ }
+  return [mockup, handback, claim, languageStop(input, null)].filter(Boolean).join("\n\n");
 }
 
 // The turn's final answer: Claude Code hands it to Stop as `last_assistant_message`, because the transcript is written
@@ -1395,10 +1402,12 @@ export function withFinalText(s, text) {
 
 function otherStopGates(input, teamDir, root) {
   if (input.stop_hook_active || !input.transcript_path || !existsSync(input.transcript_path)) return "";
-  const review = moduleOn(teamDir, "review_gate"), rules = modOn(teamDir, "stop_rules"), resume = moduleOn(teamDir, "resume_check"), card = moduleOn(teamDir, "card_gate"), handback = moduleOn(teamDir, "handback_check"), claims = moduleOn(teamDir, "claim_check");
-  if (!review && !rules && !resume && !card && !handback && !claims) return "";
+  const review = moduleOn(teamDir, "review_gate"), rules = modOn(teamDir, "stop_rules"), resume = moduleOn(teamDir, "resume_check"), card = moduleOn(teamDir, "card_gate"), handback = moduleOn(teamDir, "handback_check"), claims = moduleOn(teamDir, "claim_check"), mockup = moduleOn(teamDir, "mockup_check");
+  if (!review && !rules && !resume && !card && !handback && !claims && !mockup) return "";
   const s = withFinalText(gateState(teamDir, input.transcript_path), input.last_assistant_message);
-  return (review && reviewGate(s)) || (resume && resumeGate(s, !!contextFile(teamDir, root), root)) || (card && cardGate(root, s.lastText)) || (handback && (handbackGate(s.lastText) || loopResumeGate(s.lastText) || nextOptionsGate(s.lastText) || pathGate(s.lastText))) || (claims && !input.agent_id && claimGate(s, s.lastText)) || (rules && stopRules(s, teamDir, root, HERE, input)) || "";
+  // one block per stop, so the mockup and the review reminders go out together
+  const checks = [mockup && !input.agent_id && mockupGate(s, s.lastText, input.transcript_path, root), review && reviewGate(s)].filter(Boolean).join("\n");
+  return checks || (resume && resumeGate(s, !!contextFile(teamDir, root), root)) || (card && cardGate(root, s.lastText)) || (handback && (handbackGate(s.lastText) || loopResumeGate(s.lastText) || nextOptionsGate(s.lastText) || pathGate(s.lastText))) || (claims && !input.agent_id && claimGate(s, s.lastText)) || (rules && stopRules(s, teamDir, root, HERE, input)) || "";
 }
 
 // ── ด่านแตกงาน (PreToolUse ของหัวหน้าทีม) ───────────────────────────────
@@ -1492,6 +1501,7 @@ export function foldTranscript(s, lines) {
     const i = s.line++;
     s.pending ??= []; s.agentCalls ??= []; s.sinceResume ??= [];   // สถานะที่บันทึกไว้ก่อนมีช่องนี้
     foldClaimLine(s, line, i);   // claim_check: the person's last request · links seen in results (lib/claims.mjs)
+    foldMockup(s, line, s.lastHuman === i);
     if (!line.includes('"assistant"') && !line.includes(LAUNCHED) && !line.includes("task-notification")) continue;
     let m; try { m = JSON.parse(line); } catch { continue; }
     if (m.message?.role !== "assistant") { if (!m.isSidechain) foldBackground(s, m); continue; }
@@ -2997,12 +3007,13 @@ function selfTest() {
       && /1 command\(s\).*no number/.test(nextOptionsGate("**คำสั่งแนะนำ**\n`ก` → ผล (นอกงาน)\nพิมพ์เลข") ?? "")
       && nextOptionsGate("**คำสั่งแนะนำ**\n5. `ก` → ผล (นอกงาน)\nพิมพ์เลขที่อยากให้ทำ เช่น 5") === null
       && /1 item\(s\) ask the owner to approve/.test(nextOptionsGate("**ต้องให้คุณทำ**\n- ชุดทดสอบ Hermes ใน `_to_delete/` (ราว 913 MB): อนุมัติก่อนผมจึงจะลบ") ?? "")
-      && ["ลบ `_to_delete/x/` ได้ไหม", "ลบ `_to_delete/x` ให้ไหมครับ", "ลบ `_to_delete/x` ได้หรือไม่", "ขออนุมัติลบ `_to_delete/x`", "รอคุณยืนยันก่อนลบ `_to_delete/x`", "`_to_delete/x` (913 MB) · รอคุณอนุมัติลบ", "`_to_delete/x` (913 MB) · ลบได้ไหม", "**ต้องให้คุณทำ**\n- ลบ `_to_delete/x` ที่ใช้เสร็จแล้ว: รอคุณยืนยัน", "ให้ผมลบ `_to_delete/x` หรือไม่", "รอคุณอนุมัติให้ลบ `_to_delete/x` แล้วผมจะลบให้", "รออนุมัติลบ `_to_delete/x` แล้วจะทำข้อต่อไป", "**ต้องให้คุณทำ**\n- อนุมัติลบ `_to_delete/x` แล้วผมทำต่อ", "ลบ `_to_delete/x` ให้ครบทุกโฟลเดอร์ได้ไหม", "ลบ `_to_delete/x` ที่ใช้เสร็จแล้วได้ไหม", "ชุดทดสอบใน `_to_delete/x/` ขนาด 900 MB รอคุณอนุมัติให้ลบ"].every((ask) => /1 item\(s\) ask the owner/.test(nextOptionsGate(ask) ?? ""))
+      && ["ลบ `_to_delete/x/` ได้ไหม", "ลบ \"C:/clear-cache/_to_delete/x\" ได้ไหม", "ลบ \"C:/Work/Agent Skill - Sub Agents/_to_delete/x\" ได้ไหม", "ลบ `_to_delete/x` ให้ไหมครับ", "ลบ `_to_delete/x` ได้หรือไม่", "ขออนุมัติลบ `_to_delete/x`", "รอคุณยืนยันก่อนลบ `_to_delete/x`", "`_to_delete/x` (913 MB) · รอคุณอนุมัติลบ", "`_to_delete/x` (913 MB) · ลบได้ไหม", "**ต้องให้คุณทำ**\n- ลบ `_to_delete/x` ที่ใช้เสร็จแล้ว: รอคุณยืนยัน", "ให้ผมลบ `_to_delete/x` หรือไม่", "รอคุณอนุมัติให้ลบ `_to_delete/x` แล้วผมจะลบให้", "รออนุมัติลบ `_to_delete/x` แล้วจะทำข้อต่อไป", "**ต้องให้คุณทำ**\n- อนุมัติลบ `_to_delete/x` แล้วผมทำต่อ", "ลบ `_to_delete/x` ให้ครบทุกโฟลเดอร์ได้ไหม", "ลบ `_to_delete/x` ที่ใช้เสร็จแล้วได้ไหม", "ชุดทดสอบใน `_to_delete/x/` ขนาด 900 MB รอคุณอนุมัติให้ลบ"].every((ask) => /1 item\(s\) ask the owner/.test(nextOptionsGate(ask) ?? ""))
       && nextOptionsGate("1. ลบชุดทดสอบใน `_to_delete/2026-12-01-x/` แล้ว คืนพื้นที่ 913 MB") === null
       && nextOptionsGate("1. ลบไฟล์ใน `_to_delete/2026-12-01-x/backup/` ต้องให้คุณอนุมัติก่อน") === null
       && /1 item\(s\) ask the owner/.test(nextOptionsGate("ชุดทดสอบ Hermes ใน _to_delete/ (ราว 913 MB): อนุมัติก่อนผมจึงจะลบ") ?? "")
       && /1 item\(s\) ask the owner/.test(nextOptionsGate("**รออนุมัติ**\n| ลบ `_to_delete/x/` | รอคุณยืนยัน |") ?? "")
-      && ["agent ลบ `_to_delete/` เองโดยไม่ถามขออนุมัติ", "เดิมการลบใน `_to_delete/` ต้องรออนุมัติ แก้แล้ว", "Files in `_to_delete/`: no approval needed to delete them", "ไฟล์ของคุณใน backup ของ `_to_delete/x/` ลบได้ไหม", "ลบ `_to_delete/x/` แล้ว และตรวจว่าลิงก์ยังเปิดได้ไหม ผ่านทั้ง 12 ลิงก์", "PR 214 รออนุมัติ · ลบ `_to_delete/x/` แล้ว", "ล้าง `_to_delete/x/` แล้ว รวมรูปผ้าไหม 3 รูป", "PR 352 คุณอนุมัติแล้ว ผมลบ `_to_delete/x` เรียบร้อย", "รออนุมัติ PR #352 ส่วน `_to_delete/x` ลบเรียบร้อย", "ลบ `_to_delete/x` เรียบร้อย ยังไม่ได้ทดสอบว่า Mac ใช้ได้ไหม", "รอคุณยืนยัน PR 3 ผมลบ `_to_delete/x` ไปก่อนหน้านี้", "ลบ `_to_delete/x` ครบ 3 โฟลเดอร์ ตรวจว่าใช้ได้ไหม", "ลบ `_to_delete/x` แล้ว · PR 9 รอคุณอนุมัติลบ branch"].every((l) => nextOptionsGate(l) === null)
+      && /1 item\(s\) ask the owner/.test(nextOptionsGate("**ต้องให้คุณทำ**\n- ลบ `_to_delete/a` แล้ว · เหลือ `_to_delete/b` รอคุณอนุมัติ") ?? "")
+      && ["agent ลบ `_to_delete/` เองโดยไม่ถามขออนุมัติ", "เดิมรายงานเขียนว่า \"ลบ `_to_delete/x` ได้ไหม\" ตอนนี้ไม่ถามแล้ว", "hook จับประโยค \"ขออนุมัติลบ\" ที่พูดถึง `_to_delete/`", "**ต้องให้คุณทำ**\n- ลบ `_to_delete/x` แล้ว · PR 214 รออนุมัติ", "เดิมการลบใน `_to_delete/` ต้องรออนุมัติ แก้แล้ว", "Files in `_to_delete/`: no approval needed to delete them", "ไฟล์ของคุณใน backup ของ `_to_delete/x/` ลบได้ไหม", "ลบ `_to_delete/x/` แล้ว และตรวจว่าลิงก์ยังเปิดได้ไหม ผ่านทั้ง 12 ลิงก์", "PR 214 รออนุมัติ · ลบ `_to_delete/x/` แล้ว", "ล้าง `_to_delete/x/` แล้ว รวมรูปผ้าไหม 3 รูป", "PR 352 คุณอนุมัติแล้ว ผมลบ `_to_delete/x` เรียบร้อย", "รออนุมัติ PR #352 ส่วน `_to_delete/x` ลบเรียบร้อย", "ลบ `_to_delete/x` เรียบร้อย ยังไม่ได้ทดสอบว่า Mac ใช้ได้ไหม", "รอคุณยืนยัน PR 3 ผมลบ `_to_delete/x` ไปก่อนหน้านี้", "ลบ `_to_delete/x` ครบ 3 โฟลเดอร์ ตรวจว่าใช้ได้ไหม", "ลบ `_to_delete/x` แล้ว · PR 9 รอคุณอนุมัติลบ branch"].every((l) => nextOptionsGate(l) === null)
       && ["**`ก`** (นอกงาน)", "รัน `npm test` (นอกงาน)", "2. `ก` (นอกงาน)\n\n`ข` (เสียเงิน)"].every((l) => /1 command\(s\).*no number/.test(nextOptionsGate("**คำสั่งแนะนำ**\n" + l) ?? ""))
       && ["ไม่มีอะไรต้องสั่งต่อ\n\n`ก` คือชื่อไฟล์ (นอกงาน)", "**5.** `ก` (นอกงาน)", "5. `ก` (นอกงาน)\nพิมพ์เลข\n\n**ที่มา**\n- `ข` (นอกงาน)"].every((l) => nextOptionsGate("**คำสั่งแนะนำ**\n" + l) === null)
       && nextOptionsGate("เสร็จ\n\nทำต่อได้:\n1. รัน eval ทั้ง 6 plugin ใหม่ (เสียเงิน: ราว $40 เกินงบ $15)\n2. ย้าย skill ไป plugin ใหม่ (นอกงาน)\nพิมพ์เลข") === null
@@ -3715,6 +3726,42 @@ ${rows}
         && claimGate(noTest, "ดู https://github.com/a/b/pull/7แล้วนะ") === "" && /Claim check/.test(claimGate(noTest, "Also all tests pass."))
         && ["make sure all the tests pass", "make sure that tests pass", "ให้แน่ใจว่าเทสต์ผ่าน", "ตรวจสอบว่าเทสต์ผ่าน"].every((t) => claimGate(noTest, t) === "")
         && claimGate(st([ask, L({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", name: "WebFetch", input: { url: "https://code.claude.com/docs/en/hooks" } }] } })]), "ตาม https://code.claude.com/docs/en/hooks") === "";
+    }],
+    ["mockup_check: a finished screen in a project with mockup/ needs a passing mockup_diff.py result after the last edit, by the lead or a worker", [], true, () => {
+      const project = mkdtempSync(join(tmpdir(), "mockup-gate-")), session = join(project, "session"), old = process.env.CLAUDE_CONFIG_DIR;
+      mkdirSync(join(project, "mockup", "web"), { recursive: true }); mkdirSync(join(session, "subagents"), { recursive: true }); writeFileSync(join(project, "mockup", "web", "App-mockup.html"), "");
+      let clock = Date.now() - 3_600_000;   // the worker files written below must be newer than the request
+      const line = (role, content) => ({ type: role, message: { role, content } });
+      const ask = line("user", "ทำหน้า login"), say = (text) => line("assistant", [{ type: "text", text }]);
+      const editResult = (is_error) => line("user", [{ type: "tool_result", tool_use_id: "toolu_edit", content: "x", is_error }]);
+      const edit = (...p) => [line("assistant", [{ type: "tool_use", id: "toolu_edit", name: "Edit", input: { file_path: join(project, ...p) } }]), editResult(false)], screen = edit("app", "src", "Login.tsx");
+      const result = (content) => line("user", [{ type: "tool_result", tool_use_id: "b", content }]);
+      const pass = result("a.png differs 0.10% limit 1.00% dom-issues 0 OK"), worse = result("b.png differs 9.00% limit 1.00% dom-issues skipped WORSE");
+      const stamp = (lines) => lines.flat().map((l) => JSON.stringify({ ...l, timestamp: new Date(clock += 1000).toISOString() }));
+      const blocks = (lines, answer = "เสร็จแล้ว", workerLines = [], state = {}) => {
+        const before = stamp(state.workerBefore ?? []), lead = stamp(lines); writeFileSync(join(session, "subagents", "agent-1.jsonl"), [...before, ...stamp(workerLines)].join("\n"));
+        return /^Mockup gate.*App-mockup\.html/.test(mockupGate({ ...foldTranscript(freshGate(), lead), ...state }, answer, session + ".jsonl", state.projectDir ?? project));
+      };
+      const mustBlock = [[[ask, screen]], [[ask, pass, screen]], [[ask, screen, result("self-test 10/10")]], [[ask, screen, worse, pass]], [[ask, screen, result("a.png differs 9.00% dom-issues 0 MEASURED")]],
+        [[ask], "เสร็จแล้ว", [screen]], [[ask, screen], "Login screen implemented."], [[ask, edit("app", "login_screen.dart")]], [[ask, edit("app", "src", "docs", "DocsPage.tsx")]]];
+      const mustPass = [[[ask, screen, pass]], [[ask, screen], "เสร็จแล้ว", [pass]], [[ask], "เสร็จแล้ว", [screen, pass]], [[ask], "เสร็จแล้ว", [screen, pass], { workerBefore: [worse] }],
+        [[ask, screen, result("1\ta.png differs 9.00% dom-issues 0 WORSE"), result("../o/b.png differs 9.00% dom-issues 0 WORSE"), result("C:/w/o/b.png differs 0.10% dom-issues 0 OK"), pass]], [[ask], "เสร็จแล้ว", [screen], { projectDir: tmpdir() }],
+        [[ask, screen[0], editResult(true)]], [[ask, screen, result("_to_delete\\check\\a.png differs 9.00% dom-issues 0 WORSE"), result("C:/w/_to_delete/check/a.png differs 0.10% dom-issues 0 OK")]], [[ask, pass, worse, screen, result("b.png differs 0.10% dom-issues 0 OK")]], [[screen, ask]],
+        [[ask, screen], "ส่งไปแล้ว งานแรกเสร็จแล้ว", [], { pending: [["t", "a"]] }], [[ask, screen, say("เสร็จแล้ว\n1. **ไม่ได้เทียบ mockup:** ไม่มีในต้นแบบ"), worse], "งานเบื้องหลังเสร็จแล้ว"], [[ask, screen], "เสร็จแล้ว\nไม่ได้เทียบ mockup: ไม่มีในต้นแบบ"],
+        ...["ยังทำอยู่ เหลือปุ่ม", "หน้า login ยังไม่เสร็จ", "ใกล้เสร็จแล้ว เหลือปุ่ม", "ถ้าเสร็จจะรายงานผลให้", "The login screen is not done yet", "almost done, the save button is missing"].map((a) => [[ask, screen], a]),
+        ...[["app", "login.ts"], ["app", "Login.test.tsx"], ["app", "lib", "review_service.dart"], ["app", "emails", "receipt.html"], ["app", "coverage", "index.html"], ["docs", "guide.html"], ["mockup", "App-mockup.html"]].map((p) => [[ask, edit(...p)]])];
+      try {
+        const wrong = [...mustBlock.filter((c) => !blocks(...c)).map((c) => ["missed", c]), ...mustPass.filter((c) => blocks(...c)).map((c) => ["false block", c])];
+        if (wrong.length) console.error(JSON.stringify(wrong));
+        writeFileSync(join(session, "subagents", "agent-big.jsonl"), Buffer.alloc(40_000_001, 10));   // too much to read in time → silent, never a false block
+        if (blocks([ask, screen])) return false;
+        rmSync(join(session, "subagents", "agent-big.jsonl"));
+        mkdirSync(join(session, "subagents", "agent-2.jsonl"));   // a worker file that cannot be read
+        if (!blocks([ask, screen]) || mockupGate({ get askedAt() { throw new Error("x"); } }, "เสร็จแล้ว", "", "") !== "") return false;
+        process.env.CLAUDE_CONFIG_DIR = project;   // no team folder: the same check through the real Stop path
+        writeFileSync(session + ".jsonl", stamp([ask, screen]).join("\n") + "\n"); writeFileSync(join(session, "subagents", "agent-1.jsonl"), "");
+        return !wrong.length && /Mockup gate/.test(noRootStopGates({ transcript_path: session + ".jsonl", cwd: project, last_assistant_message: "แก้หน้า login เสร็จแล้ว" }));
+      } finally { if (old === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = old; rmSync(project, { recursive: true, force: true }); }
     }],
     ["claim_check also runs in a project with no .claude/superuser/: a made-up link blocks, its state goes to the config folder", [], true, () => {
       const d = mkdtempSync(join(tmpdir(), "su-claim-")), old = process.env.CLAUDE_CONFIG_DIR;
