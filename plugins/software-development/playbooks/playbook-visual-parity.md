@@ -13,7 +13,7 @@ Main skills: the project's app-checking skill (`test-automation`) · `spec-to-co
 5. Fix one group at a time, and re-run `mockup_diff.py` after each group to confirm DOM issues and zone diff drop · ใคร: `developer` ตัวใหม่ per group · `qa-tester` ตัวใหม่ captures the comparison
 6. For differences that are deliberate (the reference breaks `ui-craft` rules or cannot really be built), do not fix them to match, but record the reason in `decision-desk/decision-log` · ใคร: หัวหน้าทีม
 7. Click every button on the real screen to confirm it works. Do not stop at looking the same · ใคร: `qa-tester` ตัวใหม่
-8. Check (ตรวจ) that every difference in the step 4 list and `<screen>.report.md` is closed (`dom-issues 0` or justified in step 6), every zone and latest 3-panel comparison matches the reference, and the step 6 reasons hold up · if it fails → loop per the check rounds in [`team-roles`](../skills/superuser/references/team-roles.md) (judge the result per [`references/ui.md`](../principles/dev-principles/references/ui.md)) · ใคร: `reviewer` ตัวใหม่
+8. Check (ตรวจ) that every difference in the step 4 list and `<screen>.report.md` is closed (`dom-issues 0` or justified in step 6; `dom-issues skipped` on a screenshot means words, sizes and missing controls are checked by eye), every zone and latest 3-panel comparison matches the reference, and the step 6 reasons hold up · if it fails → loop per the check rounds in [`team-roles`](../skills/superuser/references/team-roles.md) (judge the result per [`references/ui.md`](../principles/dev-principles/references/ui.md)) · ใคร: `reviewer` ตัวใหม่
 9. Finish with `superuser/status-report` · ใคร: หัวหน้าทีม
 
 ## Done when

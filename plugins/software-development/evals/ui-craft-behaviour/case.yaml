@@ -19,7 +19,7 @@ graders:
     target: last_message
   - name: skeleton-loading
     type: regex
-    pattern: 'skeleton|โครงร่าง'
+    pattern: 'skeleton|โครงร่าง|โครงแถว|แถวโครง|โครงสีเทา|แถบ(สี)?เทารูปแถว'
     flags: i
     match: contains
     target: last_message

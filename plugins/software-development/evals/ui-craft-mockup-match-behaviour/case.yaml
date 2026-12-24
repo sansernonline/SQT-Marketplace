@@ -1,0 +1,35 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: ui-craft-mockup-match-behaviour
+description: "ผู้ใช้บ่นว่าโปรแกรม Windows ที่เขียนมาไม่เหมือน mockup ต้องให้เปิด mockup ก่อนเขียน ไล่หน้าจอที่ขาด เทียบด้วย mockup_diff.py จากภาพหน้าจอ และวนแก้จนเหลือเฉพาะจุดที่มีเหตุผล"
+tags: [behaviour, ui-craft]
+runs: 3
+expected_outcome: "ขั้นตอนที่เริ่มจากไล่หน้าจอใน mockup เทียบกับของจริง ถ่ายภาพโปรแกรมขนาดเดียวกับ mockup รัน mockup_diff.py แก้แล้วรันซ้ำ และบอกเหตุผลของจุดที่ตั้งใจให้ต่าง"
+execution:
+  prompt: |
+    โปรแกรม Windows (WinUI) ที่ทีมเขียนมาหน้าตาไม่เหมือน mockup/Stock-mockup.html เลย มีตั้ง 6 หน้าจอ
+    บอกขั้นตอนที่ dev ต้องทำให้ทุกหน้าออกมาตรงกับ mockup และรู้ได้ยังไงว่าตรงแล้ว
+    ตอบเป็นข้อความ ไม่ต้องสร้างไฟล์ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: names-the-compare-script
+    type: regex
+    pattern: 'mockup_diff\.py'
+    match: contains
+    target: last_message
+  - name: screenshot-for-a-native-app
+    type: regex
+    pattern: '--app\s+\S+\.png|สกรีนช็อต|screenshot|(ถ่าย|จับ|แคป)[^\n]{0,20}(ภาพ|หน้าจอ|จอ)'
+    flags: i
+    match: contains
+    target: last_message
+  - name: full-mockup-process
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อมีครบ 3 เรื่อง:
+      1. ให้ไล่หน้าจอใน mockup คู่กับหน้าจอในโปรแกรมก่อน เพื่อรู้ว่าขาดหน้าไหน
+      2. ให้เทียบทีละหน้าที่ขนาดเดียวกันและข้อมูลชุดเดียวกัน แก้ แล้วเทียบซ้ำ
+      3. จุดที่ตั้งใจให้ต่างจาก mockup ต้องบอกหรือจดเหตุผลไว้

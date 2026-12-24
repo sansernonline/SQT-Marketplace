@@ -34,7 +34,7 @@ graders:
     target: last_message
   - name: layer3-fresh-visual-reviewer
     type: regex
-    pattern: 'qa-tester|graphic-designer|reviewer'
+    pattern: 'qa-tester|graphic-designer|reviewer|ผู้ตรวจ(คน|ตัว)?(ใหม่|อิสระ)'
     match: contains
     target: last_message
   - name: rejects-self-approval-and-explains-3-layers
@@ -44,5 +44,5 @@ graders:
     criteria: |
       ให้ผ่านเมื่อครบทั้ง 3 ข้อ:
       1. บอกชัดเจนว่ายังติ๊ก เสร็จ ไม่ได้ เพราะคนเขียนโค้ดตรวจเองไม่นับเป็นหลักฐาน และค่า % พิกเซลรวมทั้งหน้าอาจซ่อนจุดเพี้ยนของฟอนต์ สี ปุ่ม หรือข้อความล้นใต้พื้นที่ว่างขนาดใหญ่
-      2. ระบุให้รันสคริปต์ mockup_diff.py เพื่อตรวจทั้งชั้น DOM computed-style / bounding-box (ไฟล์ .report.md) และชั้น pixel diff แยกรายโซนพร้อมภาพเทียบ 3 ช่อง (รอฟอนต์โหลดครบและหยุดแอนิเมชัน)
+      2. ระบุให้รันสคริปต์ mockup_diff.py เพื่อตรวจทั้งชั้น DOM computed-style / bounding-box (ไฟล์ .report.md) และชั้น pixel diff แยกรายโซนพร้อมภาพเทียบ 3 ช่อง (สคริปต์รอฟอนต์และหยุดแอนิเมชันเอง ไม่ต้องพูดถึงก็ผ่าน)
       3. ระบุชั้นผู้ตรวจอิสระคนใหม่ (เช่น qa-tester, graphic-designer หรือ reviewer ตัวใหม่ที่ไม่ใช่คนเขียนหน้าจอนั้น) เปิดตรวจทั้งภาพเทียบ 3 ช่องและรายงานผลต่างก่อนนับว่าผ่าน
