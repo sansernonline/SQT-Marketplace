@@ -7,6 +7,8 @@ description: Use when judging if code, tests or shipping practices are good enou
 
 > **One rule:** open the principle file of the kind of work before you start, and judge the finished work against it. A principle says what good is and why; how-to lives in the skills, order and roles in the playbooks. The 3-layer idea and the principles for every job are in `superuser:work-principles`.
 
+Asked "is this good enough?" → Read the principle file in the table before answering. This page holds no principles, so an answer from it alone is a guess.
+
 ## Kind of work → principle → skills → playbook
 
 | Kind of work | Principle file | Main skills (full list in each file) | Main playbooks |

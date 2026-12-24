@@ -2237,7 +2237,7 @@ test:
   script:
     - pip install -r requirements.txt
     - ruff check .
-    - pytest --cov --cov-fail-under=70
+    - pytest --cov   # report only: coverage finds untested risk, it is not a merge gate
   coverage: '/TOTAL.*\s+(\d+%)$/'
 
 build:
@@ -2338,7 +2338,7 @@ Contents: [1 Pipeline stages](#1--pipeline-stages) · [3 Versions](#3--a-version
 |:--:|---|---|---|
 | 1 | Check code format + lint | a rule is broken | < 1 minute |
 | 2 | Build | compile fails · a warning set as an error appears | < 3 minutes |
-| 3 | Unit test | a test fails · coverage is below the threshold | < 5 minutes |
+| 3 | Unit test | a test fails | < 5 minutes |
 | 4 | Check dependencies + secrets leaked into git | a high-severity vulnerability or a secret is found | < 2 minutes |
 | 5 | Create the artifact + stamp the version | — | < 2 minutes |
 | 6 | Deploy to staging | — | |

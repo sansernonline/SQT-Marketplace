@@ -27,6 +27,7 @@ Other references in this folder: [`flaky-tests.md`](references/flaky-tests.md) Â
 2. **Keep tests deterministic.** Use fixed data, a fixed clock, and no real outside service. A test that flips between red and green gets fixed or removed, never silently skipped.
 3. **Prove the test can fail.** Break the feature once on purpose and confirm the test goes red. A test that cannot fail gives no evidence.
 4. **Run the check the same way in CI and on your machine.** Pin the tool version. Do not use `latest`.
+5. **Use coverage to find untested risk, never as a merge threshold**, neither 100% nor a lower number such as 80%: the number shows the code ran, not that it was checked. Read the report for the lines nobody tested and judge which of them could hurt.
 
 ## Unit tests
 

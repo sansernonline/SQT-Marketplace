@@ -34,6 +34,12 @@ The project's own look beats the platform part's starter theme. Full text, with 
 
 **Not found** → use the platform part's template, then write 1 line in the project README: `หน้าตา: mockup/<Project>-mockup.html` (`<Project>` = the project name exactly as the line `ชื่อโปรเจกต์` under "กติกา" in `.claude/superuser/CONTEXT.md` (`workspace-rules/document-naming` section 2), such as `Capit-mockup.html`, never an upper-cased code). New project → open `references/existing-look.md` (section 0) for the app character and Figma.
 
+### 0 b · The project has a mockup of this screen: the mockup is the spec
+Programs came out different from their mockups because the mockup was looked at once and then rebuilt from memory (owner 2026-12-24).
+1. **Before coding**, open the mockup and list its screens beside the app's screens, so a missing screen shows now. Carry over its values (colors, sizes, spacing, words, order) from the file itself; for HTML run `scripts/design_tokens.py` on it.
+2. **After each screen**, run `../spec-to-code-loop/scripts/mockup_diff.py` with the same data on both sides, fix what differs, run it again. A program that is not a web page: screenshot it at the mockup's size and pass the PNG as `--app`.
+3. **Different on purpose** (the mockup breaks a rule here, or cannot be built) → keep the difference and say it in the report with its reason. The user says it does not look like the mockup → playbook `visual-parity`.
+
 ### 0.1 · Visual direction, before the first screen of a new project or new design
 Open `references/direction-steps.md` (section 0.1): 1 hero screen · reference app · 3 different directions · comparison page · choose 1 · identity.
 
@@ -48,6 +54,9 @@ The owner wants the simplest screen a first-time user can finish without help (2
 
 Check: walk the main path as a new user. Every point where you stop to think is a point to fix.
 
+### 0.3 · A written screen spec carries the look too
+A developer cannot build from data and behaviour alone, so a text spec also states: the spacing scale and the type sizes as numbers (the project's own when it has them, else the ones below) · the one most important thing on the screen and its one primary button, with every other button secondary · each state of rule 6 with its words and its next step.
+
 ### 1–8 · Spacing scale `4 8 12 16 24 32 48 64` · type scale · visual order · sections · contrast · 5 states · motion · density
 Open `references/screen-rules.md` (sections 1–8) for the full rules, tables and exceptions. The core of each:
 1. Every padding · margin · gap is on the scale, except measured values listed in `references/scales.md`
@@ -55,7 +64,7 @@ Open `references/screen-rules.md` (sections 1–8) for the full rules, tables an
 3. One level-1 item per screen (solid brand color + largest size) · one primary button
 4. Separate with spacing first, then a light line, then a shade; shadow only for things that really float
 5. Contrast: normal text 4.5 : 1 · large text, input borders and meaningful icons 3 : 1
-6. Every screen has Empty · Loading · Error · Partial · Success · Error text gives the cause and the next step, sits next to the field, and never relies on color alone (see `code-craft/references/cli-and-error-output.md`)
+6. Every screen has Empty · Loading · Error · Partial · Success · Empty says why it is empty and gives the button that fills it · Loading is a gray skeleton · Error text gives the cause and the next step, sits next to the field, and never relies on color alone (see `code-craft/references/cli-and-error-output.md`)
 7. Motion 100–350ms, never over 400ms · respect `prefers-reduced-motion`
 8. Pick one density (32–36 · 40–44 · 48–56px) and keep it · tap targets ≥ 44 pt iOS · ≥ 48 dp Android
 
@@ -68,6 +77,7 @@ Before sending, go through item 3 of `design-gate/no-ai-look`. For HTML work, ru
 ## Check before done
 - Spacing from the scale, at most 5 font sizes, 1 primary button, the 5 states present, contrast passes.
 - Main path counted and walked as a new user; no field the system could fill in (section 0.2).
+- A screen that has a mockup was compared with `mockup_diff.py` after the last change, and every remaining difference has a reason (section 0 b).
 - Rendered and looked at; beauty gate scored by a reviewer who did not make it (mockups).
 - `design-gate/no-ai-look` item 3 and eye gate 3.2 done; the work closes with the line `ด่านก่อนลงมือ:`.
 

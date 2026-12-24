@@ -26,6 +26,7 @@ Other references in this folder: [`flaky-tests.md`](references/flaky-tests.md) �
 2. **Keep tests deterministic.** Use fixed data, a fixed clock, and no real outside service. A test that flips between red and green gets fixed or removed, never silently skipped.
 3. **Prove the test can fail.** Break the feature once on purpose and confirm the test goes red. A test that cannot fail gives no evidence.
 4. **Run the check the same way in CI and on your machine.** Pin the tool version. Do not use `latest`.
+5. **Use coverage to find untested risk, never as a merge threshold**, neither 100% nor a lower number such as 80%: the number shows the code ran, not that it was checked. Read the report for the lines nobody tested and judge which of them could hurt.
 
 ## Unit tests
 
@@ -1110,7 +1111,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.ts'],
       exclude: ['src/**/*.dto.ts', 'src/**/index.ts'],
-      thresholds: { lines: 70, functions: 70, branches: 60 },
+      reporter: ['text', 'html'],   // read it for untested risk; no threshold gate (dev-principles testing.md, principle 6)
     },
   },
 });
@@ -1642,7 +1643,7 @@ Not for: browser E2E (Playwright/Cypress) → `e2e-testing-patterns.md` · a rea
 ### 3 · Decide what needs a test
 - **Must have:** business logic (calculations, permission conditions, state transitions) · every edge case (empty, zero, negative, bounds, duplicates) · **every bug that has happened** (write the red test first, then fix) · contracts others depend on (API response shape, event schema).
 - **Not needed:** getters/setters, DTOs, direct mappings · framework code · other people's libraries · display-only UI.
-- Coverage target is 70–80% of business logic, not 100% overall. A gate of "must not drop below the current level" beats a target number.
+- Coverage has no target number and is not a merge gate. Read the report for untested lines in business logic and judge which could hurt (`dev-principles` `references/testing.md`, principle 6).
 
 ### 4 · Write the tests
 - **Name** so the name says what broke: `MethodName_Scenario_ExpectedResult` (`CreateOrder_WhenStockIsZero_ThrowsOutOfStock`). Where the name is a string (Dart · Vitest · Jest), use `group('<what is tested>')` + `test('<scenario> → <expected result>')` as a sentence.

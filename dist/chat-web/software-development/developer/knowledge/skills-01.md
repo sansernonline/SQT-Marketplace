@@ -26,7 +26,7 @@ Use when writing, changing or reviewing code, simple and readable
 
 1. **Climb the ladder and stop at the first rung that holds.** Does it need to exist? Does the standard library do it? Does a native platform feature do it? Does a dependency already in the project do it? Can it be one line that still reads at a glance? If none of these, write the smallest code that works.
 2. **Add no abstraction nobody asked for.** No interface with one implementation, no factory for one product, no code "for later". Delete before you add.
-3. **Mark a deliberate shortcut in a comment** that names the limit and the upgrade path, for example `// simple: in-memory cache, swap for Redis when we run two processes`.
+3. **Mark a deliberate shortcut in a comment** that starts with the literal word `simple:` in any reply language, then names the limit and the upgrade path: `// simple: in-memory cache, swap for Redis when we run two processes`. The fixed word is what lets the team search for every shortcut later. A shortcut the user agreed to ("in memory is fine") still gets the mark.
 4. **Keep one concern per file.** Group by feature, not by type: no `utils/` folder. Config and secrets live outside the code, but fixed domain tables stay in code. Tests sit beside the code they test.
 5. **Name by meaning.** A number carries its unit (`timeoutMs`, `priceSatang`). A boolean starts with `is`, `has`, `should` or `can`, never a negative like `isNotReady`. Avoid `data`, `info`, `manager`, `helper`, `util` and `temp`.
 6. **Shape each function.** One level of detail per function. At most 3 parameters; beyond that, pass an object with named fields. No boolean parameter (`render(true)`). Return early instead of nesting `else`. One step per statement: give the filter, the total and the sort their own named lines instead of nesting them in one expression. Split a function that indents past 3 levels.
@@ -738,6 +738,7 @@ Other references in this folder: [`flaky-tests.md`](references/flaky-tests.md) �
 2. **Keep tests deterministic.** Use fixed data, a fixed clock, and no real outside service. A test that flips between red and green gets fixed or removed, never silently skipped.
 3. **Prove the test can fail.** Break the feature once on purpose and confirm the test goes red. A test that cannot fail gives no evidence.
 4. **Run the check the same way in CI and on your machine.** Pin the tool version. Do not use `latest`.
+5. **Use coverage to find untested risk, never as a merge threshold**, neither 100% nor a lower number such as 80%: the number shows the code ran, not that it was checked. Read the report for the lines nobody tested and judge which of them could hurt.
 
 ## Unit tests
 
@@ -1822,7 +1823,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.ts'],
       exclude: ['src/**/*.dto.ts', 'src/**/index.ts'],
-      thresholds: { lines: 70, functions: 70, branches: 60 },
+      reporter: ['text', 'html'],   // read it for untested risk; no threshold gate (dev-principles testing.md, principle 6)
     },
   },
 });
@@ -2354,7 +2355,7 @@ Not for: browser E2E (Playwright/Cypress) → `e2e-testing-patterns.md` · a rea
 ### 3 · Decide what needs a test
 - **Must have:** business logic (calculations, permission conditions, state transitions) · every edge case (empty, zero, negative, bounds, duplicates) · **every bug that has happened** (write the red test first, then fix) · contracts others depend on (API response shape, event schema).
 - **Not needed:** getters/setters, DTOs, direct mappings · framework code · other people's libraries · display-only UI.
-- Coverage target is 70–80% of business logic, not 100% overall. A gate of "must not drop below the current level" beats a target number.
+- Coverage has no target number and is not a merge gate. Read the report for untested lines in business logic and judge which could hurt (`dev-principles` `references/testing.md`, principle 6).
 
 ### 4 · Write the tests
 - **Name** so the name says what broke: `MethodName_Scenario_ExpectedResult` (`CreateOrder_WhenStockIsZero_ThrowsOutOfStock`). Where the name is a string (Dart · Vitest · Jest), use `group('<what is tested>')` + `test('<scenario> → <expected result>')` as a sentence.

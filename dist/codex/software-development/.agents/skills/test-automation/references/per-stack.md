@@ -99,7 +99,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.ts'],
       exclude: ['src/**/*.dto.ts', 'src/**/index.ts'],
-      thresholds: { lines: 70, functions: 70, branches: 60 },
+      reporter: ['text', 'html'],   // read it for untested risk; no threshold gate (dev-principles testing.md, principle 6)
     },
   },
 });

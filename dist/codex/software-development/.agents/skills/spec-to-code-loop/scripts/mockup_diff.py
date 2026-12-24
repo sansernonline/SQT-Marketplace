@@ -8,8 +8,9 @@ Usage (one screen per call):
       --app http://localhost:3000/#view=home --width 1360 --height 826 \
       --mask ".clock;video;iframe" --out _to_delete/check/home.png [--limit 12.5] [--zone-limit 20] [--dom-limit 0]
   python mockup_diff.py --self-test
+A program that is not a web page (Windows, Flutter, terminal): pass a screenshot, --app shot.png (pixel layers only, no DOM layer).
 
-Exit code: 0 within all given limits (or no limits) · 1 WORSE than --limit / --zone-limit / --dom-limit · 2 could not run.
+Exit code: 0 within all given limits (OK), or no limits given (MEASURED) · 1 WORSE than --limit / --zone-limit / --dom-limit · 2 could not run.
 Needs: pip install playwright pillow  (and `playwright install chromium`, or Chrome via --channel chrome).
 """
 import argparse
@@ -372,6 +373,11 @@ def diff_images(pair, rects, tolerance):
     return pct, sheet, hit
 
 
+def find_dom_issues(mock_nodes, app_nodes, app_is_image):
+    # a screenshot has no DOM: comparing it would report every control as missing
+    return [] if app_is_image else compare_dom_landmarks(mock_nodes, app_nodes)
+
+
 def format_markdown_report(out_png, summary):
     pct, zone_results, dom_issues, worse = summary["pct"], summary["zones"], summary["dom"], summary["worse"]
     lines = [
@@ -385,7 +391,9 @@ def format_markdown_report(out_png, summary):
         "## Layer 1 — DOM Computed-Style & Bounding-Box Diff",
         "",
     ]
-    if not dom_issues:
+    if summary["app_is_image"]:
+        lines.append("Skipped: the app side is a screenshot. Check words, sizes and missing controls by eye in Layer 3.")
+    elif not dom_issues:
         lines.append("No DOM computed-style, bounding-box, or text-clipping mismatches detected.")
     else:
         lines.extend(["| Element | Property | Mockup / Rule | App |", "|---|---|---|---|"])
@@ -509,6 +517,8 @@ def run_self_test():
         ("catches padding drift and missing button", {("button:บันทึก", "padding"), ("button:ส่งออก", "presence")} <= props),
         ("clamps pill border-radius 3.35544e+07px vs 999px with 0 false alarms", "landmark:header" not in keys),
         ("reads 50% border-radius as a full pill, not as 0", effective_radius("50%", 40, 40) == effective_radius("999px", 40, 40) == 20.0),
+        ("reports no missing controls when the app is a screenshot", find_dom_issues(m_nodes, [], True) == [] and find_dom_issues(m_nodes, [], False) != []),
+        ("a limit that checks nothing is refused", limits_check_nothing(argparse.Namespace(dom_limit=0, limit=None, zone_limit=5), True, False) and not limits_check_nothing(argparse.Namespace(dom_limit=0, limit=12, zone_limit=None), True, False)),
         ("detects off-scale spacing when mockup is PNG-only", "spacing-scale" in off_props),
     ]
     checks.extend(check_pillow_zone_diff())
@@ -525,7 +535,7 @@ def build_arg_parser():
     ap.add_argument("--self-test", action="store_true", help="run built-in unit checks and exit")
     ap.add_argument("--mockup", help="mockup HTML file/URL or static PNG/JPG/WebP path")
     ap.add_argument("--mockup-selector", default="")
-    ap.add_argument("--app", help="live app URL or HTML path")
+    ap.add_argument("--app", help="live app URL, HTML path, or a PNG/JPG/WebP screenshot")
     ap.add_argument("--app-selector", default="")
     ap.add_argument("--width", type=int)
     ap.add_argument("--height", type=int)
@@ -574,19 +584,33 @@ def print_result_line(out, args, summary):
     limit_txt = f" limit {args.limit:.2f}%" if args.limit is not None else ""
     max_zone = summary["max_zone"]
     zone_txt = f" max-zone {max_zone['name']} {max_zone['pct']:.2f}%" if max_zone else ""
-    status = "WORSE" if summary["worse"] else "OK"
-    print(f"{out} differs {summary['pct']:.2f}%{limit_txt}{zone_txt} dom-issues {len(summary['dom'])} {status}")
+    status = "WORSE" if summary["worse"] else "OK" if has_any_limit(args) else "MEASURED"
+    dom_txt = "skipped" if summary["app_is_image"] else len(summary["dom"])
+    print(f"{out} differs {summary['pct']:.2f}%{limit_txt}{zone_txt} dom-issues {dom_txt} {status}")
+
+
+def has_any_limit(args):
+    return any(limit is not None for limit in (args.limit, args.zone_limit, args.dom_limit))
+
+
+def limits_check_nothing(args, app_is_image, has_zones):
+    # a screenshot has no DOM and --zones none has no zones: such a limit alone would pass any picture
+    works = args.limit is not None or (args.zone_limit is not None and has_zones) or (args.dom_limit is not None and not app_is_image)
+    return has_any_limit(args) and not works
 
 
 def execute_comparison(args):
+    app_is_image = is_static_image_target(TargetSpec(args.app, args.app_selector))
     masks = split_selectors(args.mask)
     zone_sels = [] if args.zones in ("auto", "none", "") else split_selectors(args.zones)
     cfg = ShootConfig(args.width, args.height, masks, zone_sels, args.wait, not args.allow_animations)
 
     (mock_img, m_rects, m_nodes, m_zones), (app_img, a_rects, a_nodes, a_zones) = capture_both_sides(args, cfg)
     pct, sheet, hit = diff_images((mock_img, app_img), m_rects + a_rects, args.tolerance)
-    dom_issues = compare_dom_landmarks(m_nodes, a_nodes)
+    dom_issues = find_dom_issues(m_nodes, a_nodes, app_is_image)
     zone_results = [] if args.zones == "none" else compute_zone_diffs(hit, m_zones or a_zones, (args.width, args.height))
+    if limits_check_nothing(args, app_is_image, bool(zone_results)):
+        raise ValueError("the given limits check nothing here (a screenshot has no DOM, or there are no zones): add --limit")
     max_zone, worse = evaluate_limits(args, (pct, zone_results, dom_issues))
 
     out = pathlib.Path(args.out)
@@ -595,7 +619,7 @@ def execute_comparison(args):
 
     report_path = pathlib.Path(args.report) if args.report else out.with_suffix(".report.md")
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    summary = {"pct": pct, "zones": zone_results, "dom": dom_issues, "max_zone": max_zone, "worse": worse}
+    summary = {"pct": pct, "zones": zone_results, "dom": dom_issues, "max_zone": max_zone, "worse": worse, "app_is_image": app_is_image}
     report_path.write_text(format_markdown_report(out, summary), encoding="utf-8")
 
     print_result_line(out, args, summary)

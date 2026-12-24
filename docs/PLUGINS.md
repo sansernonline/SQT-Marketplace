@@ -146,12 +146,12 @@ SQT-Marketplace/
 
 | plugin | รุ่นล่าสุด (2026-12-24) | จุดเด่นช่วงล่าสุด |
 |---|---|---|
-| `superuser` | `5.1.1` | ลบไฟล์ชั่วคราวของ agent เองไม่ต้องขออนุมัติ · คำสั่งแนะนำมีเลขทุกข้อ · คำสั่ง `/pending` `/go` `/superuser:help` · คำตอบเป็นข้อมีเลขสั่งงานได้ · Source-Tier Gate + Devil's Advocate ในการโหวต 3 agent · หลักคิด `research-and-decisions.md` · ปรับ Pre-prompt และผัง `4-decide.png` |
-| `software-development` | `4.23.1` | ทุกงานโค้ดต้องอ่านง่าย เบาเครื่อง และหน้าจอใช้ง่ายที่สุด (`ui-craft` ข้อ 0.2 · `code-craft`) · สร้าง VM ทดสอบเองแทน server จริง (`test-automation`) · skill และ playbook `autonomous-product` สร้างโปรดักต์ไม่หยุดถามบน Docker/Ollama ฟรี · `performance-profiling` · `autonomous-product-prompt.md` |
-| `graphic-design` | `0.64.3` | งานโลโก้พาราเมตริก Shapely/fontTools + ตรวจ PNG 16–256 px · งานเสียงสตูดิโอ `audio_mix_duck.py` (two-pass loudnorm + sidechain ducking) · ปรับ `brand-prompt` และ `video-prompt` |
-| `trading-finance` | `0.37.3` | skill และ playbook `autonomous-trading` (Settrade/MT5/Alpaca Sandbox + Pre-trade Risk Engine & Kill Switch SEC 15c3-5/FIA) · `equity_stats.py` · `autonomous-trading-prompt.md` |
-| `e-commerce` | `2.9.3` | skill และ playbook `autonomous-commerce` (Shopee/Lazada/TikTok/LINE API + `floor_net_margin_pct` + P&L/ROAS) · รวม `marketing-context`/`cro-and-funnel` ใน `shop-marketing` · `autonomous-commerce-prompt.md` |
-| `personal-life` | `0.39.3` | skill และ playbook `freelance-and-negotiation` (ภาษี ม.40 `rd.go.th` · ประกันสังคม ม.40 `sso.go.th` · Harvard PON BATNA/ZOPA) · รวมสัญญาเช่า สคบ. ใน `home-upkeep` · `freelance-negotiation-prompt.md` |
+| `superuser` | `5.2.0` | แก้หน้าจอแล้วต้องเทียบกับ mockup ก่อนบอกว่าเสร็จ (`mockup_check`) · ลบไฟล์ชั่วคราวของ agent เองไม่ต้องขออนุมัติ · คำสั่งแนะนำมีเลขทุกข้อ · คำสั่ง `/pending` `/go` `/superuser:help` · คำตอบเป็นข้อมีเลขสั่งงานได้ · Source-Tier Gate + Devil's Advocate ในการโหวต 3 agent · หลักคิด `research-and-decisions.md` · ปรับ Pre-prompt และผัง `4-decide.png` |
+| `software-development` | `4.24.0` | ถ้ามี mockup ให้ถือเป็นสเปกและเทียบทุกหน้า (`ui-craft` ข้อ 0 b) · ทุกงานโค้ดต้องอ่านง่าย เบาเครื่อง และหน้าจอใช้ง่ายที่สุด (`ui-craft` ข้อ 0.2 · `code-craft`) · สร้าง VM ทดสอบเองแทน server จริง (`test-automation`) · skill และ playbook `autonomous-product` สร้างโปรดักต์ไม่หยุดถามบน Docker/Ollama ฟรี · `performance-profiling` · `autonomous-product-prompt.md` |
+| `graphic-design` | `0.64.4` | งานโลโก้พาราเมตริก Shapely/fontTools + ตรวจ PNG 16–256 px · งานเสียงสตูดิโอ `audio_mix_duck.py` (two-pass loudnorm + sidechain ducking) · ปรับ `brand-prompt` และ `video-prompt` |
+| `trading-finance` | `0.37.4` | skill และ playbook `autonomous-trading` (Settrade/MT5/Alpaca Sandbox + Pre-trade Risk Engine & Kill Switch SEC 15c3-5/FIA) · `equity_stats.py` · `autonomous-trading-prompt.md` |
+| `e-commerce` | `2.9.4` | skill และ playbook `autonomous-commerce` (Shopee/Lazada/TikTok/LINE API + `floor_net_margin_pct` + P&L/ROAS) · รวม `marketing-context`/`cro-and-funnel` ใน `shop-marketing` · `autonomous-commerce-prompt.md` |
+| `personal-life` | `0.39.4` | skill และ playbook `freelance-and-negotiation` (ภาษี ม.40 `rd.go.th` · ประกันสังคม ม.40 `sso.go.th` · Harvard PON BATNA/ZOPA) · รวมสัญญาเช่า สคบ. ใน `home-upkeep` · `freelance-negotiation-prompt.md` |
 
 ข้อเท็จจริงที่หมดอายุตามปฏิทินของทุก plugin อยู่ใน `scripts/check/expiry.json` ตัวตรวจเตือนเมื่อเหลือไม่ถึง 30 วัน
 
