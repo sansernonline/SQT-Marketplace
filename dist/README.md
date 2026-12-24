@@ -11,7 +11,7 @@
 | Gemini CLI | `gemini-cli/<plugin>/` | `gemini extensions install <โฟลเดอร์>` |
 | Google Antigravity (IDE · CLI) | `antigravity/<plugin>/` | `agy plugin install <โฟลเดอร์>` |
 | Kimi Code CLI | `kimi/<plugin>/` | `/plugins install <โฟลเดอร์>` ในหน้าจอ Kimi |
-| Hermes Agent | `hermes/<plugin>/` | `node scripts/install/install-hermes.mjs` (ลงได้หลาย plugin) หรือถ้าใช้ plugin เดียว ใส่ `<โฟลเดอร์>/skills` ใน `skills.external_dirs` ของ `~/.hermes/config.yaml` แล้ว `/reload-skills` · คัด `HERMES.md` ไปรากโปรเจกต์ถ้าต้องการบริบท |
+| Hermes Agent | `hermes/<plugin>/` | `node scripts/install/install-hermes.mjs` (ลงได้หลาย plugin) หรือถ้าใช้ plugin เดียว ใส่ `<โฟลเดอร์>/skills` ใน `skills.external_dirs` ของ `config.yaml` ในบ้านของ Hermes (Windows `%LOCALAPPDATA%\hermes` · macOS/Linux `~/.hermes`) แล้ว `/reload-skills` · คัด `HERMES.md` ไปรากโปรเจกต์ถ้าต้องการบริบท |
 | ChatGPT Custom GPT · Gemini บนเว็บ (skill หรืออัปทั้งโฟลเดอร์) | `chat-web/<plugin>/<บทบาท>/` | ดู `chat-web/README.md` |
 
 | plugin | รุ่น | skill | บทบาท | คำสั่ง | ขนาด zip |
@@ -19,8 +19,8 @@
 | `e-commerce` | 2.9.3 | 28 | 13 | 0 | 4.2 MB |
 | `graphic-design` | 0.64.3 | 28 | 10 | 0 | 4.7 MB |
 | `personal-life` | 0.39.3 | 30 | 13 | 0 | 4.2 MB |
-| `software-development` | 4.23.0 | 64 | 41 | 1 | 15.0 MB |
-| `superuser` | 5.1.0 | 14 | 4 | 3 | 3.9 MB |
+| `software-development` | 4.23.1 | 64 | 41 | 1 | 15.0 MB |
+| `superuser` | 5.1.1 | 14 | 4 | 3 | 3.9 MB |
 | `trading-finance` | 0.37.3 | 28 | 9 | 0 | 4.0 MB |
 
 ไฟล์ .zip ภายใน skill (เช่นคลังไอคอน) ไม่อยู่ใน `claude-web/` เพราะหน้าเว็บแตกไฟล์ไม่ได้ · ชุด codex · gemini-cli · antigravity · kimi · hermes มีครบ
