@@ -525,108 +525,12 @@
 
 ## Commands (1)
 
-### 1. /feature-kickoff `<feature description>`
-**Workflow:** BA → Solution Architect → System Analyst → PM
-**Use case:** เริ่ม feature ใหม่ตั้งแต่ต้น
-**Output:** BRD + Architecture + FSD + Project plan
+### 1. /api-design `<feature>`
+**Agent:** system-analyst
+**Use case:** ออกแบบ API spec หรือตรวจว่า API ใช้รูปแบบเดียวกัน
+**Output:** endpoint, schema, error และตัวอย่าง
 
----
-
-### 2. /sprint-plan `<sprint number or goal>`
-**Agent:** project-manager
-**Use case:** ต้น sprint, วางแผนการทำงาน
-**Output:** Sprint goal, committed stories, capacity plan, risks
-
----
-
-### 3. /code-review-checklist `<file or PR>`
-**Agent:** developer + code-review-checklist skill
-**Use case:** Review PR
-**Output:** Categorized findings + overall recommendation
-
----
-
-### 4. /test-case-template `<feature>`
-**Agent:** qa-tester + test-case-template skill
-**Use case:** ออกแบบ test cases สำหรับ feature
-**Output:** Test cases ครบทุก category + coverage summary
-
----
-
-### 5. /bug-report-template `<issue>`
-**Agent:** qa-tester + bug-report-template skill
-**Use case:** รายงาน bug
-**Output:** Structured bug report พร้อม severity/priority
-
----
-
-### 6. /retrospective `<sprint>`
-**Agent:** project-manager
-**Use case:** จบ sprint ทำ retro
-**Output:** Glad/Sad/Mad + Action items
-
----
-
-### 7. /seo-audit-checklist `<url or description>`
-**Agent:** seo-specialist + seo-audit-checklist skill
-**Use case:** ตรวจสุขภาพ SEO ของเว็บไซต์
-**Output:** Audit report + health score + 3-month action plan
-
----
-
-### 8. /threat-model `<feature>`
-**Agent:** security-engineer + design-gate
-**Use case:** STRIDE threat modeling สำหรับ feature/system
-**Output:** Threat model + data flow diagram + required controls + sign-off
-
----
-
-### 9. /release-notes `<version>`
-**Agent:** technical-writer + design-gate
-**Use case:** สร้าง release notes ให้ผู้ใช้อ่าน (ไม่ใช้ภาษา dev)
-**Output:** User-facing release notes + categorized changes + migration guide
-
----
-
-### 10. /product-roadmap `<horizon>`
-**Agent:** product-manager + design-gate
-**Use case:** สร้าง strategic roadmap พร้อม prioritization
-**Output:** Roadmap + RICE table + Gantt + KPIs + strategic risks
-
----
-
-### 11. /onboard `<role>`
-**Agent:** technical-writer + design-gate
-**Use case:** สร้าง onboarding doc สำหรับ team member ใหม่
-**Output:** 30/60/90 day plan + setup checklist + team norms + FAQ
-
----
-
-### 12. /incident-response `<issue>`
-**Agent:** devops-engineer + postmortem-template + incident-runbook-template
-**Use case:** Coordinate live incident (detection → mitigation → resolution)
-**Output:** Incident log + mitigation actions + postmortem prep
-
----
-
-### 13. /api-design `<feature>`
-**Agent:** system-analyst + design-gate
-**Use case:** ออกแบบ API spec
-**Output:** Full API spec (endpoints, schemas, errors, examples) ครบ
-
----
-
-### 14. /architecture-review `<system>`
-**Agent:** solution-architect + architecture-patterns + polished-document-style
-**Use case:** Review existing/proposed architecture vs non-functional requirements (NFRs)
-**Output:** Quality scorecard + risk register + improvement recommendations
-
----
-
-### 15. /security-scan `<scope>`
-**Agent:** security-engineer + design-gate
-**Use case:** Security audit (code, deps, infra)
-**Output:** Findings (S1-S4) + OWASP mapping + remediation roadmap
+คำสั่งของ `superuser` มีอีก 3 ตัว คือ `/pending` `/go` และ `/superuser:help` ([วิธีใช้](USAGE.md#คำสั่งสั้นของ-superuser)) · คำสั่งเก่า เช่น `feature-kickoff` ดูตัวที่ใช้แทนใน [USAGE.md](USAGE.md#คำสั่งเก่าที่เลิกใช้แล้ว)
 
 ---
 
@@ -700,6 +604,7 @@ SQT-Marketplace/
 │       └── (hook อยู่ใน plugins/superuser/hooks/)
 ├── docs/
 │   ├── INSTALL.md
+│   ├── QUICK-START.md
 │   ├── USAGE.md
 │   └── REFERENCE.md  ← you are here
 └── README.md
@@ -712,8 +617,8 @@ SQT-Marketplace/
 ```
 ต้องการอะไร?
 │
-├─ Workflow ที่ทำซ้ำๆ
-│  └─ ใช้ Slash Command
+├─ งานหลายขั้น งานใหญ่ หรืองานเสี่ยง
+│  └─ พิมพ์ "ใช้ superuser" แล้วตามด้วยงาน
 │
 ├─ งานเฉพาะของ role
 │  └─ เรียก Agent ตรงๆ (ใช้ <agent-name> ...)

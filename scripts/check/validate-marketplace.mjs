@@ -295,6 +295,23 @@ function checkRetired(retired, files) {
   }
 }
 
+// ---------------------------------------------------------------- slash commands in the user guides
+// คำสั่ง /ชื่อ และ /plugin:ชื่อ ในคู่มือผู้ใช้ต้องพิมพ์ได้จริง
+// บทเรียน 2026-12-25: ยุบ skill เมื่อ 2026-11-27 แล้ว USAGE.md ยังสอนคำสั่งเก่า 15 ตัว
+// ชื่อเดี่ยวตรวจเฉพาะชื่อ skill ที่ถูกยุบ เพราะ /doctor ของ Claude Code และ /health ของ API เขียนหน้าตาเหมือนกัน
+function deadCommands(text, isSkill, isMerged) {
+  const out = [];
+  text.replace(/\r\n/g, '\n').split('\n').forEach((line, i) => {
+    // ต้นบรรทัด หลังเลขข้อ หรือหลัง backtick เท่านั้น · path (/api/x · /tmp/) และช่องเติม (/role-<ชื่อ>) ไม่นับ
+    for (const [, name] of line.matchAll(/(?:^\s*(?:\d+\.\s+)?|`)\/([a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?)(?=[\s`]|$)/g)) {
+      const [plugin, skill] = name.split(':');
+      const dead = skill ? !isSkill(plugin, skill) : isMerged(name);
+      if (dead) out.push({ at: i + 1, msg: `คู่มือสอนคำสั่ง /${name} ที่ไม่มีจริง — ใช้ชื่อ skill ปัจจุบัน /<plugin>:<skill>` });
+    }
+  });
+  return out;
+}
+
 // ---------------------------------------------------------------- markdown tables
 // ทุกแถวมีจำนวนช่องเท่าหัวตาราง · แถวที่ขึ้นต้นด้วย | ต้องอยู่ใต้หัวและแถวคั่น |---| (แถวหลุดเพราะบรรทัดว่างคั่นจะแสดงเป็นข้อความ)
 // ตาม GFM | ใน `code` ก็คั่นช่อง ต้องเขียน \|
@@ -624,6 +641,12 @@ function selfTest() {
   const reHit = errors.length === 1 && errors[0].startsWith('old.md') && !errors[0].includes('new.md');
   console.log(`  ${reHit ? '✅' : '❌'} คำที่เลิกใช้ (ป้าย \`เดา\` ใน docs)`);
   if (reHit) ok++;
+  // คำสั่งในคู่มือ: ชื่อที่ถูกยุบต้องโดนจับทั้งในตาราง โค้ดบล็อก และหลังเลขข้อ · คำสั่งจริงกับ path ต้องผ่าน
+  const dead = deadCommands('| `/old-one x` |\n```\n/old-two\n3. /old-three y\n/dev:gone\n```\n/dev:real x\n`/pending` `/plugin` `/api/health` POST /api\n`/role-<ชื่อ>`',
+    (p, n) => p === 'dev' && n === 'real', (n) => n.startsWith('old-'));
+  const deadHit = dead.map((d) => d.at).join() === '1,3,4,5';
+  console.log(`  ${deadHit ? '✅' : '❌'} คำสั่งในคู่มือที่ไม่มีจริงโดนจับ · คำสั่งจริงและ path ผ่าน`);
+  if (deadHit) ok++;
   // .mcp.json: @latest · npx ไม่ล็อกรุ่น · JSON พัง · launcher หาย/รุ่นลอย ต้องโดนจับ · แบบที่ล็อกรุ่นผ่าน launcher ต้องผ่าน · รุ่นในเอกสารต้องตรง
   const mcp = (servers, files = {}) => {
     errors.length = 0;
@@ -831,7 +854,7 @@ function selfTest() {
   console.log(`  ${lay ? '✅' : '❌'} หลักคิดและ playbook ใต้ skills/ โดนจับ · plugin.json ที่ไม่โหลด principles/ โดนจับ · โครงถูกผ่าน`);
   if (lay) ok++;
   errors.length = 0; warns.length = 0;
-  const total = cases.length + 35;
+  const total = cases.length + 36;
   console.log(`\nself-test ${ok}/${total} ผ่าน`);
   process.exit(ok === total ? 0 : 1);
 }
@@ -916,10 +939,17 @@ for (const [rel, text] of docFiles)
 for (const [rel, text] of docFiles)
   if (/^plugins\/[^/]+\/(skills|principles|agents|playbooks)\//.test(rel))
     for (const { at, msg } of shoutingWords(text)) warn(`${rel}:${at}`, msg);
+const anySkill = (n) => plugins.some((p) => ['skills', 'principles'].some((s) => existsSync(join(pluginsDir, p, s, n, 'SKILL.md'))));
+// คู่มือที่คนใช้เปิดอ่าน (เอกสารวิจัยและแผนเก่าไม่ตรวจ)
+const USER_GUIDES = ['README.md', 'docs/QUICK-START.md', 'docs/USAGE.md', 'docs/INSTALL.md', 'docs/REFERENCE.md', 'docs/CLI.md'];
+// skill ที่ยุบแล้วทิ้งบรรทัด merged from skill `ชื่อ` ไว้ในไฟล์ที่รับเนื้อหาไป
+const mergedNames = new Set(docFiles.flatMap(([, text]) => [...text.matchAll(/merged from skill `([a-z0-9-]+)`/g)].map((m) => m[1])));
+for (const [rel, text] of docFiles)
+  if (USER_GUIDES.includes(rel))
+    for (const { at, msg } of deadCommands(text, (p, n) => !plugins.includes(p) || hasRef(p, n), (n) => mergedNames.has(n) && !anySkill(n))) err(`${rel}:${at}`, msg);
 if (existsSync(factsFile)) checkRetired(JSON.parse(readFileSync(factsFile, 'utf8')).retired ?? [], docFiles);
 // ชื่อ skill แบบไม่มี plugin นำหน้าใน prompt/ (`skill `ชื่อ`` · `ชื่อ` part `ส่วน``) ต้องมีจริงใน plugin ใด plugin หนึ่ง
 // บทเรียน 2026-11-29: ยุบ skill แล้ว prompt ของ graphic-design ยังอ้างชื่อเก่า 9 ชื่อ ตัวตรวจ plugin:ชื่อ ข้างบนจับไม่ได้
-const anySkill = (n) => plugins.some((p) => ['skills', 'principles'].some((s) => existsSync(join(pluginsDir, p, s, n, 'SKILL.md'))));
 const anyPart = (s, n) => plugins.some((p) => ['skills', 'principles'].some((d) => existsSync(join(pluginsDir, p, d, s, 'parts', n))));
 for (const [rel, text] of docFiles)
   if (/^prompt\/.+\/[^/]+-prompt\.md$/.test(rel))
