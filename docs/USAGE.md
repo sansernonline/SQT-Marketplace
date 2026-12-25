@@ -34,7 +34,7 @@
 | ระดับโมเดล | ไล่กฎ 3 ข้อในหัวข้อ 5 ของ `superuser` ข้อแรกที่ตรงชนะ: งานเสี่ยงหรือย้อนไม่ได้ = `opus` + `high` · งานกลไกที่มีแบบให้ทำตาม = `haiku` + `low` · ที่เหลือ = `sonnet` + `medium` · `fable` ไม่ใช่ค่าเริ่ม ใช้เมื่อ opus พลาดซ้ำ · ผู้ตรวจ `sonnet` รอบแรก `opus` เมื่องานใหญ่หรือรอบสุดท้าย · สลับโมเดลกลางทางได้ ทั้งค่ายเดียวกันและข้ามค่าย · ก่อนสลับต้องเขียนจุดส่งต่อใน `CONTEXT.md` |
 | ไม่หยุดถาม | งานที่ย้อนกลับได้และ commit บน branch งาน → ทำเลย · งานทดสอบใช้ของฟรีในเครื่อง (Docker · Ollama · local mock · Playwright) ไม่ขอคีย์เสียเงินหรือคนมาทดสอบกลางทาง · งานที่ย้อนกลับไม่ได้ (deploy production · ลบข้อมูลจริง · push · merge เข้า main · ส่งข้อความถึงคนนอก · เงินจริง) → เตรียมไว้ในหัวข้อ "รออนุมัติ" แล้วทำส่วนอื่นต่อ |
 | ค้นและโหวตเอง | จุดตัดสินใจที่กระทบงาน (สเปก · สถาปัตยกรรม · เงิน · กฎหมาย · แนวออกแบบ) → ผ่านด่าน Source-Tier Gate (แหล่ง Tier 1 ทางการ/ตัวบท/ผลวัดจริงก่อน) แล้วโหวต 3 agent ที่มี Devil's Advocate (`voting.md`) พร้อมตาราง payoff เมื่อแตะเงินหรือกฎหมาย · เสียงแตกเลือกทางเสียน้อยสุดแล้วจด `D<n>` ใน **ตัดสินใจเอง** · ข้อเท็จจริงส่วนตัวที่ไม่รู้ใส่ `(รอยืนยัน)` ไม่เดา |
-| ความจำกลาง | อยู่ใน `.claude/superuser/` ทั้งหมด: `CONTEXT.md` (หัวข้อ "รับงานต่อ") · `inbox/` (คิวข้อความถึงทีม) · `log/` (log ที่ hook เขียน · hook คือสคริปต์ที่รันอัตโนมัติ) · `IMPROVEMENTS.md` (สิ่งที่ทีมเจอ รอรวมเข้า skill) — วิธีส่งข้อความดู [Tips ข้อ 3](#3-ใช้-contextmd--inbox--log-รับงานต่อ) |
+| ความจำกลาง | อยู่ใน `.claude/superuser/` ทั้งหมด: `CONTEXT.md` (หัวข้อ "รับงานต่อ") · `inbox/` (คิวข้อความถึงทีม) · `log/` (log ที่ hook เขียน · hook คือสคริปต์ที่รันอัตโนมัติ) · `IMPROVEMENTS.md` (สิ่งที่ทีมเจอ รอรวมเข้า skill) — วิธีส่งข้อความดู [Tips ข้อ 3](#รับงานต่อข้ามวันหรือข้ามเครื่องมือ) |
 | คำตอบตอนจบ | 3 ระดับ: คำเดียว · 3 บรรทัด · รายงานปิดงานไม่เกินครึ่งหน้า · ผลต่อคนใช้ก่อน · ทุกข้ออ้างมีป้าย `ตรวจจริง` · `จากแหล่ง` · `อนุมาน` · `ยังไม่ได้ตรวจ` · บรรทัด "คาด → จริง" พร้อม token จาก `.claude/superuser/log/SUMMARY.md` · ข้อเสนอปรับปรุงไม่เกิน 3 ข้อ · ตารางสถานะ |
 
 ### คำสั่งสั้นของ SuperUser
@@ -79,13 +79,13 @@
 
 ## พิมพ์อะไรเมื่ออยากทำอะไร
 
-พิมพ์เป็นประโยคธรรมดาได้ทุกข้อ ช่องขวาคือคำสั่งตรงสำหรับตอนที่อยากเลือก skill เอง · ชื่อเต็มขึ้นต้นด้วย `/software-development:` เช่น `/software-development:qa-docs`
+พิมพ์ตามช่องกลางได้เลย ช่องขวาคือชื่อ skill สำหรับตอนที่อยากเลือกเอง · ชื่อเต็มขึ้นต้นด้วย `/software-development:` เช่น `/software-development:qa-docs`
 
 | อยากทำ | พิมพ์แบบนี้ | skill ที่ใช้ |
 |---|---|---|
 | เริ่ม feature ใหม่ | ใช้ superuser ทำระบบจองห้องประชุม แจ้งเตือนทาง email และ LINE | `requirements-writing` |
 | เขียน user story หรือ spec | เขียน user story เรื่องลืมรหัสผ่าน | `requirements-writing` |
-| ออกแบบ API | ออกแบบ API สำหรับการจองห้อง | `api-design` (คำสั่งสั้น `/api-design`) |
+| ออกแบบ API | `/api-design การจองห้อง` | `api-design` (ต้องพิมพ์เป็นคำสั่ง) |
 | เลือกหรือทบทวนสถาปัตยกรรม | ทบทวน architecture ของ payment service | `architecture` |
 | วางแผน sprint | วางแผน Sprint 12 เป้าคือเปิดให้ชำระเงิน | `product-planning` |
 | สรุปบทเรียนจบ sprint | ทำ retrospective ของ Sprint 11 | `product-planning` |
@@ -214,7 +214,7 @@ skill ถูกยุบรวมเมื่อ 2026-11-27 ชื่อช่�
 | `release-notes` · `onboard` | `/software-development:project-docs` |
 | `architecture-review` | `/software-development:architecture` |
 | `threat-model` | `/software-development:security-audit` |
-| `security-scan` | `/software-development:security-gate` |
+| `security-scan` | `/software-development:security-gate` ตรวจส่วนที่แก้ก่อนปล่อย หรือ `/software-development:security-audit` ตรวจทั้งระบบ |
 | `incident-response` | `/software-development:incidents-and-monitoring` |
 | `seo-audit-checklist` | `/software-development:web-audit` |
 

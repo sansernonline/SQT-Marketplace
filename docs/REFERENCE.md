@@ -6,9 +6,9 @@
 
 ## Agents (37)
 
-> หัวข้อด้านล่างอธิบาย 12 ตัวแรกเท่านั้น · หน้าที่ล่าสุดของทุกตัวอยู่ในไฟล์ `plugins/software-development/agents/*.md` · บทบาทกลาง `brainstormer` · `reviewer` · `learning-reviewer` อยู่ที่ [superuser](#62-superuser)
+> หัวข้อด้านล่างอธิบาย 12 ตัวแรกเท่านั้น · หน้าที่ล่าสุดของทุกตัวอยู่ในไฟล์ `plugins/software-development/agents/*.md` · บทบาทกลาง `brainstormer` · `reviewer` · `learning-reviewer` อยู่ที่ [superuser](#10-superuser)
 
-> `model:` ใน frontmatter ของแต่ละ agent เป็นแค่ค่าเริ่มต้น · ถ้างานสั่งผ่าน SuperUser หัวหน้าทีมจะเลือกขนาดโมเดลตามงานเอง (งานใหญ่ = opus · กลาง = sonnet · เล็ก = haiku) · ดู [superuser](#62-superuser)
+> `model:` ใน frontmatter ของแต่ละ agent เป็นแค่ค่าเริ่มต้น · ถ้างานสั่งผ่าน SuperUser หัวหน้าทีมจะเลือกขนาดโมเดลตามงานเอง (งานใหญ่ = opus · กลาง = sonnet · เล็ก = haiku) · ดู [superuser](#10-superuser)
 
 ### 1. project-manager
 **Model:** Sonnet
@@ -536,7 +536,7 @@
 
 ## Agent Collaboration Map
 
-> ผังนี้เป็นแบบเดิมที่ `project-manager` ประสานงาน · ตอนนี้งานหลายขั้นใช้หัวหน้าทีม SuperUser แจกงานและให้ `reviewer` ตัวใหม่ตรวจ ดู [superuser](#62-superuser)
+> ผังนี้เป็นแบบเดิมที่ `project-manager` ประสานงาน · ตอนนี้งานหลายขั้นใช้หัวหน้าทีม SuperUser แจกงานและให้ `reviewer` ตัวใหม่ตรวจ ดู [superuser](#10-superuser)
 
 ```
 User Request

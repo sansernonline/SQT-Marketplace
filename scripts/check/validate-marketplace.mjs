@@ -305,7 +305,8 @@ function deadCommands(text, isSkill, isMerged) {
     // ต้นบรรทัด หลังเลขข้อ หรือหลัง backtick เท่านั้น · path (/api/x · /tmp/) และช่องเติม (/role-<ชื่อ>) ไม่นับ
     for (const [, name] of line.matchAll(/(?:^\s*(?:\d+\.\s+)?|`)\/([a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?)(?=[\s`]|$)/g)) {
       const [plugin, skill] = name.split(':');
-      const dead = skill ? !isSkill(plugin, skill) : isMerged(name);
+      // /skill:ชื่อ เป็นรูปแบบคำสั่งของ Kimi ไม่ใช่ชื่อ plugin
+      const dead = skill ? plugin !== 'skill' && !isSkill(plugin, skill) : isMerged(name);
       if (dead) out.push({ at: i + 1, msg: `คู่มือสอนคำสั่ง /${name} ที่ไม่มีจริง — ใช้ชื่อ skill ปัจจุบัน /<plugin>:<skill>` });
     }
   });
@@ -642,7 +643,7 @@ function selfTest() {
   console.log(`  ${reHit ? '✅' : '❌'} คำที่เลิกใช้ (ป้าย \`เดา\` ใน docs)`);
   if (reHit) ok++;
   // คำสั่งในคู่มือ: ชื่อที่ถูกยุบต้องโดนจับทั้งในตาราง โค้ดบล็อก และหลังเลขข้อ · คำสั่งจริงกับ path ต้องผ่าน
-  const dead = deadCommands('| `/old-one x` |\n```\n/old-two\n3. /old-three y\n/dev:gone\n```\n/dev:real x\n`/pending` `/plugin` `/api/health` POST /api\n`/role-<ชื่อ>`',
+  const dead = deadCommands('| `/old-one x` |\n```\n/old-two\n3. /old-three y\n/dev:gone\n```\n/dev:real x\n`/pending` `/plugin` `/skill:any` `/api/health` POST /api\n`/role-<ชื่อ>`',
     (p, n) => p === 'dev' && n === 'real', (n) => n.startsWith('old-'));
   const deadHit = dead.map((d) => d.at).join() === '1,3,4,5';
   console.log(`  ${deadHit ? '✅' : '❌'} คำสั่งในคู่มือที่ไม่มีจริงโดนจับ · คำสั่งจริงและ path ผ่าน`);
@@ -946,7 +947,7 @@ const USER_GUIDES = ['README.md', 'docs/QUICK-START.md', 'docs/USAGE.md', 'docs/
 const mergedNames = new Set(docFiles.flatMap(([, text]) => [...text.matchAll(/merged from skill `([a-z0-9-]+)`/g)].map((m) => m[1])));
 for (const [rel, text] of docFiles)
   if (USER_GUIDES.includes(rel))
-    for (const { at, msg } of deadCommands(text, (p, n) => !plugins.includes(p) || hasRef(p, n), (n) => mergedNames.has(n) && !anySkill(n))) err(`${rel}:${at}`, msg);
+    for (const { at, msg } of deadCommands(text, hasRef, (n) => mergedNames.has(n) && !anySkill(n))) err(`${rel}:${at}`, msg);
 if (existsSync(factsFile)) checkRetired(JSON.parse(readFileSync(factsFile, 'utf8')).retired ?? [], docFiles);
 // ชื่อ skill แบบไม่มี plugin นำหน้าใน prompt/ (`skill `ชื่อ`` · `ชื่อ` part `ส่วน``) ต้องมีจริงใน plugin ใด plugin หนึ่ง
 // บทเรียน 2026-11-29: ยุบ skill แล้ว prompt ของ graphic-design ยังอ้างชื่อเก่า 9 ชื่อ ตัวตรวจ plugin:ชื่อ ข้างบนจับไม่ได้
