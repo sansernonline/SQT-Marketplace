@@ -38,6 +38,15 @@ test("ของที่เพิ่มหรือแก้เองถูก�
   assert.equal(readFileSync(join(target, "handoff", "SKILL.md"), "utf8"), "handoff");
   assert.deepEqual(install(bundles, home, ["superuser"]).kept, []);
 });
+test("ลงซ้ำในมิลลิวินาทีเดียวกัน ของสำรองชุดก่อนไม่ถูกทับ", (t) => {
+  t.mock.timers.enable({ apis: ["Date"] });
+  const { bundles, home, target } = sample(t);
+  install(bundles, home, ["superuser"]);
+  const editAndInstall = (text) => { writeFileSync(join(target, "handoff", "SKILL.md"), text); return install(bundles, home, ["superuser"]).backup; };
+  const first = editAndInstall("first"), second = editAndInstall("second");
+  assert.equal(readFileSync(join(first, "handoff", "SKILL.md"), "utf8"), "first");
+  assert.equal(readFileSync(join(second, "handoff", "SKILL.md"), "utf8"), "second");
+});
 for (const failAt of [1, 2]) test(`ย้ายโฟลเดอร์ไม่ได้ครั้งที่ ${failAt} ของเดิมยังครบ และรันซ้ำได้`, (t) => {
   const { bundles, home, target } = sample(t);
   install(bundles, home, ["superuser"]);

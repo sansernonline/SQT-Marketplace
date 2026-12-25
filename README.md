@@ -139,12 +139,14 @@ node scripts/install/update-all-plugins.mjs --targets=claude-cli,antigravity,gem
 
 ## 🧪 ทดลองใช้
 
+มือใหม่เริ่มที่ **[docs/QUICK-START.md](docs/QUICK-START.md)** (1 หน้า ใช้เวลาราว 5 นาที)
+
 ```
 ช่วยเขียน user story สำหรับ feature "ลืมรหัสผ่าน" หน่อย
 ```
 
 ```
-/feature-kickoff ระบบจองห้องประชุม
+/superuser:help
 ```
 
 ```
@@ -160,7 +162,8 @@ SuperUser ทำงานอย่างไร → [docs/plugins/superuser/](doc
 | ไฟล์ | เนื้อหา |
 |------|---------|
 | [docs/INSTALL.md](docs/INSTALL.md) | ติดตั้งบน Claude Code · อัปโหลดเข้า claude.ai · ใช้กับ Codex CLI / Gemini CLI / Kimi / Hermes / ChatGPT / Gemini บนเว็บ |
-| [docs/USAGE.md](docs/USAGE.md) | วิธีใช้ · SuperUser · workflow จริง · cheatsheet คำสั่งที่ใช้บ่อย |
+| [docs/QUICK-START.md](docs/QUICK-START.md) | เริ่มใช้ใน 5 นาที · คำสั่งที่ควรรู้ |
+| [docs/USAGE.md](docs/USAGE.md) | วิธีใช้แยกตามงาน · SuperUser · คำสั่งของแต่ละอุตสาหกรรม · คำสั่งเก่าใช้อะไรแทน |
 | [docs/FLOWS.md](docs/FLOWS.md) | ผังการทำงานทั้งระบบ (Mermaid + PNG) — ระบบตัดสินใจอัตโนมัติ, สร้างโปรดักต์, โลโก้/เสียงสตูดิโอ, ระบบเทรด, ขายหลายช่องทาง และฟรีแลนซ์ |
 | [docs/CLI.md](docs/CLI.md) | ใช้ Claude Code CLI ประจำวัน · อัปเดต plugin · `/reload-plugins` กับเปิดใหม่ · งานเบื้องหลัง · ปุ่มลัด |
 | [docs/PLUGINS.md](docs/PLUGINS.md) | สรุป plugin ทั้งหมด · ย้ายจากรุ่นเก่า · roadmap |

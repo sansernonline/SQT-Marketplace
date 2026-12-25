@@ -391,7 +391,7 @@ plugin อื่นใช้คำสั่งเดียวกัน · อั
 gemini extensions install ./dist/gemini-cli/software-development
 ```
 
-- คำสั่งเรียกด้วย `/ชื่อ` เช่น `/code-review-checklist src/app.ts`
+- คำสั่งเรียกด้วย `/ชื่อ` เช่น `/api-design การจองห้อง`
 - skill และ subagent ถูกโหลดเองเมื่องานตรงกับคำอธิบาย
 - Gemini ไม่รัน hook ของเรา → ช่วงที่ใช้ Gemini จะไม่มี log ใน `.claude/superuser/log/` · Gemini อ่าน `GEMINI.md` ของโปรเจกต์ แล้วตามไปอ่าน `.claude/superuser/CONTEXT.md` · ก่อนจบงานให้สั่งมันเขียนหัวข้อ "รับงานต่อ" ใน `.claude/superuser/CONTEXT.md`
 

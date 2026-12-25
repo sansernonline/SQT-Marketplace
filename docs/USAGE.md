@@ -1,12 +1,14 @@
-# คู่มือใช้งาน Software Development Plugin
+# คู่มือใช้งาน
+
+เพิ่งติดตั้ง เริ่มที่ [QUICK-START.md](QUICK-START.md) ก่อน หน้านี้คือรายละเอียดต่อจากนั้น
 
 ## ภาพรวม: 3 วิธีเรียกใช้
 
 | วิธี | ใช้เมื่อ | ตัวอย่าง |
 |------|---------|---------|
-| **Slash Command** | Workflow ครบชุด | `/feature-kickoff ระบบจอง` |
-| **เรียก Agent ตรง** | งานเฉพาะของ role นั้น | `ใช้ developer ช่วย refactor login.ts` |
-| **ปล่อยให้ Claude เลือกเอง** | งานทั่วไป | `เขียน user story เรื่อง...` |
+| **พิมพ์ประโยคธรรมดา** | งานทั่วไป Claude เลือก skill ให้ | `เขียน user story เรื่องลืมรหัสผ่าน` |
+| **สั่งหัวหน้าทีม** | งานหลายขั้น งานใหญ่ หรืองานเสี่ยง | `ใช้ superuser ทำระบบจองห้องประชุม` |
+| **ระบุ skill หรือ agent เอง** | รู้แล้วว่าอยากใช้ตัวไหน | `/software-development:qa-docs หน้า login` · `ใช้ developer ช่วย refactor login.ts` |
 
 ---
 
@@ -32,7 +34,7 @@
 | ระดับโมเดล | ไล่กฎ 3 ข้อในหัวข้อ 5 ของ `superuser` ข้อแรกที่ตรงชนะ: งานเสี่ยงหรือย้อนไม่ได้ = `opus` + `high` · งานกลไกที่มีแบบให้ทำตาม = `haiku` + `low` · ที่เหลือ = `sonnet` + `medium` · `fable` ไม่ใช่ค่าเริ่ม ใช้เมื่อ opus พลาดซ้ำ · ผู้ตรวจ `sonnet` รอบแรก `opus` เมื่องานใหญ่หรือรอบสุดท้าย · สลับโมเดลกลางทางได้ ทั้งค่ายเดียวกันและข้ามค่าย · ก่อนสลับต้องเขียนจุดส่งต่อใน `CONTEXT.md` |
 | ไม่หยุดถาม | งานที่ย้อนกลับได้และ commit บน branch งาน → ทำเลย · งานทดสอบใช้ของฟรีในเครื่อง (Docker · Ollama · local mock · Playwright) ไม่ขอคีย์เสียเงินหรือคนมาทดสอบกลางทาง · งานที่ย้อนกลับไม่ได้ (deploy production · ลบข้อมูลจริง · push · merge เข้า main · ส่งข้อความถึงคนนอก · เงินจริง) → เตรียมไว้ในหัวข้อ "รออนุมัติ" แล้วทำส่วนอื่นต่อ |
 | ค้นและโหวตเอง | จุดตัดสินใจที่กระทบงาน (สเปก · สถาปัตยกรรม · เงิน · กฎหมาย · แนวออกแบบ) → ผ่านด่าน Source-Tier Gate (แหล่ง Tier 1 ทางการ/ตัวบท/ผลวัดจริงก่อน) แล้วโหวต 3 agent ที่มี Devil's Advocate (`voting.md`) พร้อมตาราง payoff เมื่อแตะเงินหรือกฎหมาย · เสียงแตกเลือกทางเสียน้อยสุดแล้วจด `D<n>` ใน **ตัดสินใจเอง** · ข้อเท็จจริงส่วนตัวที่ไม่รู้ใส่ `(รอยืนยัน)` ไม่เดา |
-| ความจำกลาง | อยู่ใน `.claude/superuser/` ทั้งหมด: `CONTEXT.md` (หัวข้อ "รับงานต่อ") · `inbox/` (คิวข้อความถึงทีม) · `log/` (log ที่ hook เขียน · hook คือสคริปต์ที่รันอัตโนมัติ) · `IMPROVEMENTS.md` (สิ่งที่ทีมเจอ รอรวมเข้า skill) — วิธีส่งข้อความดู [Tips ข้อ 3](#3-ใช้-contextmd--inbox--log-รับงานต่อ) |
+| ความจำกลาง | อยู่ใน `.claude/superuser/` ทั้งหมด: `CONTEXT.md` (หัวข้อ "รับงานต่อ") · `inbox/` (คิวข้อความถึงทีม) · `log/` (log ที่ hook เขียน · hook คือสคริปต์ที่รันอัตโนมัติ) · `IMPROVEMENTS.md` (สิ่งที่ทีมเจอ รอรวมเข้า skill) — วิธีส่งข้อความดู [รับงานต่อข้ามวันหรือข้ามเครื่องมือ](#รับงานต่อข้ามวันหรือข้ามเครื่องมือ) |
 | คำตอบตอนจบ | 3 ระดับ: คำเดียว · 3 บรรทัด · รายงานปิดงานไม่เกินครึ่งหน้า · ผลต่อคนใช้ก่อน · ทุกข้ออ้างมีป้าย `ตรวจจริง` · `จากแหล่ง` · `อนุมาน` · `ยังไม่ได้ตรวจ` · บรรทัด "คาด → จริง" พร้อม token จาก `.claude/superuser/log/SUMMARY.md` · ข้อเสนอปรับปรุงไม่เกิน 3 ข้อ · ตารางสถานะ |
 
 ### คำสั่งสั้นของ SuperUser
@@ -75,696 +77,153 @@
 
 ---
 
-## เริ่มต้นใช้งาน
+## พิมพ์อะไรเมื่ออยากทำอะไร
 
-### Hello World: ลอง skill แรก
+พิมพ์ตามช่องกลางได้เลย ช่องขวาคือชื่อ skill สำหรับตอนที่อยากเลือกเอง · ชื่อเต็มขึ้นต้นด้วย `/software-development:` เช่น `/software-development:qa-docs`
 
-```
-ช่วยเขียน user story สำหรับ feature "ลืมรหัสผ่าน" หน่อย
-```
-
-Claude จะ:
-1. เรียก `business-analyst` agent (จาก description ที่ตรงกับงาน)
-2. BA ใช้ skill `requirements-writing`
-3. ได้ user story ตาม format มาตรฐาน
-
----
-
-## Workflow 1: เริ่ม Feature ใหม่ (Full SDLC)
-
-### Use case
-มี feature ใหม่อยากเริ่มทำ ต้องการ requirement → design → spec → plan
-
-### คำสั่ง
-```
-/feature-kickoff ระบบจองห้องประชุมพร้อมการแจ้งเตือนทาง email และ Line
-```
-
-### สิ่งที่เกิดขึ้น
-
-```
-Step 1: Business Analyst
-├─ ถามคำถามคุณ (ใครใช้, ทำไปทำไม, success metric)
-├─ สร้าง BRD
-└─ เขียน user stories + acceptance criteria
-
-[หยุดถามว่าไปต่อไหม — ผ่าน superuser ไม่หยุด ใส่ไว้ใน "รออนุมัติ" แทน]
-
-Step 2: Solution Architect
-├─ เสนอ architecture 2-3 ตัวเลือก
-├─ เปรียบเทียบ trade-offs
-├─ บันทึก ADR (ใช้ adr-writer skill)
-└─ แนะนำ tech stack
-
-[หยุดถาม — ผ่าน superuser ไม่หยุด]
-
-Step 3: System Analyst
-├─ เขียน FSD พร้อม use cases
-├─ ออกแบบ API endpoints
-└─ ออกแบบ data model
-
-[หยุดถาม — ผ่าน superuser ไม่หยุด]
-
-Step 4: Project Manager
-├─ ประเมิน effort
-├─ จัด milestone
-└─ ระบุ risk และ dependencies
-```
+| อยากทำ | พิมพ์แบบนี้ | skill ที่ใช้ |
+|---|---|---|
+| เริ่ม feature ใหม่ | ใช้ superuser ทำระบบจองห้องประชุม แจ้งเตือนทาง email และ LINE | `requirements-writing` |
+| เขียน user story หรือ spec | เขียน user story เรื่องลืมรหัสผ่าน | `requirements-writing` |
+| ออกแบบ API | `/api-design การจองห้อง` | `api-design` (ต้องพิมพ์เป็นคำสั่ง) |
+| เลือกหรือทบทวนสถาปัตยกรรม | ทบทวน architecture ของ payment service | `architecture` |
+| วางแผน sprint | วางแผน Sprint 12 เป้าคือเปิดให้ชำระเงิน | `product-planning` |
+| สรุปบทเรียนจบ sprint | ทำ retrospective ของ Sprint 11 | `product-planning` |
+| วาง roadmap | วาง roadmap ปี 2027 แยกรายไตรมาส | `product-planning` |
+| review โค้ดหรือ PR | review `src/auth/login.ts` เน้นความปลอดภัย | `git-and-review` |
+| เขียน commit message | เขียน commit message ของงานที่เพิ่งแก้ | `git-and-review` |
+| เขียน test case | เขียน test case ของ checkout ที่มี promo code | `qa-docs` |
+| เขียน bug report | เขียน bug report: กด save แล้วแอปปิดเอง | `qa-docs` |
+| ตรวจความปลอดภัยก่อนปล่อย | ตรวจช่องโหว่ในโค้ดและ dependency ก่อน release | `security-gate` |
+| วิเคราะห์ภัยของระบบ | ทำ threat model ของระบบชำระเงิน | `security-audit` |
+| ระบบล่ม | checkout API ล่มตั้งแต่ 14:00 ช่วยไล่หาสาเหตุ | `incidents-and-monitoring` |
+| เขียน postmortem | เขียน postmortem ของเหตุการณ์เมื่อวาน | `incidents-and-monitoring` |
+| เขียน release notes | เขียน release notes รุ่น 2.5.0 ให้ผู้ใช้อ่าน | `project-docs` |
+| รับคนใหม่เข้าทีม | ทำเอกสาร onboarding ให้ backend developer | `project-docs` |
+| ตรวจ SEO | ตรวจ SEO ของหน้าแรก | `web-audit` |
 
 ---
 
-## Workflow 2: Sprint Planning
+## เรียก agent โดยตรง
 
-### Use case
-ทุกๆ ต้น sprint ต้องวางแผนว่าจะทำอะไรบ้าง
+agent คือบทบาทในทีม เช่น นักวิเคราะห์หรือคนทดสอบ ปกติ Claude เลือกให้เอง ถ้าอยากระบุตัวให้พิมพ์ชื่อในประโยค:
 
-### คำสั่ง
 ```
-/sprint-plan Sprint 12 - Q2 Goals
+ใช้ developer ช่วย implement function ที่ validate email
+ให้ qa-tester เขียน test plan ของระบบชำระเงิน
+ขอ solution-architect ช่วยเลือกระหว่าง PostgreSQL กับ MongoDB
 ```
 
-### สิ่งที่ได้
-- Sprint goal ที่ชัดเจน 1 ประโยค
-- รายการ stories ที่จะทำ (พร้อม story points)
-- ตาราง daily standup
-- รายการ risk
-- กำหนดวัน demo/review
+รายชื่อทั้งหมดอยู่ใน [REFERENCE.md](REFERENCE.md)
 
 ---
 
-## Workflow 3: Code Review
+## ตัวอย่างงานจริง
 
-### Use case
-มี PR เข้ามาต้อง review
+### ทำ feature ตั้งแต่ต้นจนจบ
 
-### คำสั่ง
-```
-/code-review-checklist src/auth/login.ts
-```
-
-หรือ
-```
-/code-review-checklist PR #234 - Add password reset feature
-```
-
-### สิ่งที่ได้
-- Review ครอบคลุม 7 หมวด: correctness, design, tests, security, performance, readability, maintainability
-- จัดลำดับความรุนแรง: `blocking:`, `important:`, `nit:`, `q:`, `praise:`
-- สรุปท้าย: ✅ Approve / 🔄 Request changes / 💬 Comment
-
----
-
-## Workflow 4: ออกแบบ Test Cases
-
-### Use case
-มี user story ใหม่ ต้องการ test cases ครบทุกแง่
-
-### คำสั่ง
-```
-/test-case-template feature การ checkout พร้อม promo code
-```
-
-### สิ่งที่ได้
-- Test cases ครอบคลุม:
-  - Happy path
-  - Boundary
-  - Negative
-  - Equivalence classes
-  - State transitions
-  - Integration
-  - Security
-  - Performance
-  - Accessibility
-- ระบุ priority (P1-P4) แต่ละ case
-- Mark automation candidates
-- Coverage summary table
-
----
-
-## Workflow 5: รายงาน Bug
-
-### Use case
-พบ bug ระหว่างทดสอบ หรือมี user complaint
-
-### คำสั่ง
-```
-/bug-report-template เวลาคลิกปุ่ม save แล้ว app crash
-```
-
-### สิ่งที่เกิดขึ้น
-1. QA Tester ถาม:
-   - Steps to reproduce ละเอียด
-   - Environment (browser, OS)
-   - Frequency
-   - Evidence
-2. ประเมิน severity (S1-S4) และ priority (P1-P4)
-3. สร้าง bug report ตาม template
-
----
-
-## Workflow 6: Sprint Retrospective
-
-### Use case
-จบ sprint ต้องการทำ retro
-
-### คำสั่ง
-```
-/retrospective Sprint 11
-```
-
-### สิ่งที่เกิดขึ้น
-1. ถามว่า sprint goal บรรลุไหม
-2. รวบรวม:
-   - 🟢 Went well
-   - 🔴 Didn't go well
-   - 💡 Ideas to try
-3. สรุปเป็น action items (3-5 ข้อ พร้อม owner + due date)
-4. เช็ค carry-over จาก retro ก่อน
-
----
-
-## การเรียก Agent โดยตรง
-
-ถ้าต้องการงานเฉพาะ ไม่ต้องผ่าน workflow:
+ทางสั้นคือสั่งครั้งเดียวว่า `ใช้ superuser ทำระบบสมาชิกแบบ tier` แล้วรอรายงานตอนจบ ถ้าอยากดูทีละขั้น ให้สั่งตามนี้:
 
 ```
-ใช้ developer agent ช่วย implement function ที่ validate email หน่อย
+1. เขียน BRD และ user story ของระบบสมาชิกแบบ tier (Bronze/Silver/Gold)
+2. ใช้ ux-designer ออกแบบ user flow และ wireframe หน้า upgrade tier
+3. /api-design การ upgrade membership
+4. ใช้ developer ทำ endpoint POST /api/membership/upgrade
+5. เขียน test case ของการ upgrade membership
+6. review src/membership/upgrade.controller.ts
 ```
 
-```
-ให้ qa-tester ช่วยเขียน test plan สำหรับ feature payment integration
-```
+### ระบบมีปัญหาตอนใช้งานจริง
 
 ```
-ขอ solution-architect ช่วยตัดสินใจระหว่าง PostgreSQL กับ MongoDB
+1. ผู้ใช้ login ไม่ได้ตั้งแต่ 14:00 ช่วยไล่หาสาเหตุ
+2. ใช้ developer แก้ที่ต้นเหตุ แล้ว review ส่วนที่แก้
+3. เขียน postmortem ของเหตุการณ์นี้
+```
+
+### รับ requirement จากผู้เกี่ยวข้อง
+
+```
+1. ใช้ business-analyst สรุป requirement จากบันทึกประชุมนี้เป็น BRD
+2. ใช้ system-analyst เขียน FSD ต่อจาก BRD
 ```
 
 ---
 
-## การเรียก Skill โดยตรง
+## คำสั่งของแต่ละอุตสาหกรรม
 
-```
-/user-story-writer
-```
+รวมอยู่ใน `software-development` แล้ว ไม่ต้องติดตั้งเพิ่ม · คำแรกหลังชื่อ skill คือโหมดงาน คำใน `<…>` ให้ใส่ของจริง
 
-หรือพิมพ์งานที่ตรงกับ description ของ skill:
-
-```
-เขียน commit message สำหรับการเพิ่ม rate limiting ใน API
-```
-(Claude จะเรียก `git-and-review` skill)
-
-```
-ช่วย review postmortem ของ incident เมื่อวานหน่อย
-```
-(Claude จะเรียก `incidents-and-monitoring` skill)
-
----
-
-## ตัวอย่างใช้งานจริง
-
-### Scenario A: ทำ feature ใหม่ตั้งแต่ต้นจนจบ
-
-```
-1. /feature-kickoff ระบบสมาชิกแบบ tier (Bronze/Silver/Gold)
-
-2. (รอ BA → Architect → SA → PM ทำงาน)
-
-3. ใช้ ux-designer ช่วยออกแบบ user flow และ wireframe หน้า upgrade tier
-
-4. /sprint-plan วาง sprint 1
-
-5. ใช้ developer implement endpoint POST /api/membership/upgrade
-
-6. /code-review-checklist src/membership/upgrade.controller.ts
-
-7. /test-case-template การ upgrade membership
-
-8. ใช้ devops-engineer ตั้ง feature flag สำหรับ tier rollout
-```
-
-### Scenario B: เกิด incident ใน production
-
-```
-1. /bug-report-template users รายงานว่า login ไม่ได้
-
-2. (qa-tester เก็บข้อมูล + จัด priority)
-
-3. ใช้ developer ช่วย debug และ fix
-
-4. /code-review-checklist ของ fix
-
-5. ใช้ devops-engineer deploy hotfix
-
-6. หลังเหตุการณ์: เรียก skill postmortem-template เขียน postmortem
-```
-
-### Scenario C: รับ requirement จาก stakeholder
-
-```
-1. ใช้ business-analyst สัมภาษณ์ requirement (BA จะถามคำถามให้)
-
-2. BA produces BRD + user stories
-
-3. /feature-kickoff (ข้าม BA step เพราะทำแล้ว, เริ่มจาก architect)
-
-4. ดำเนินต่อตาม Scenario A
-```
+| สาย | คำสั่ง | ได้อะไร |
+|---|---|---|
+| FinTech | `/software-development:domain-systems pci-audit <ขอบเขต>` | ความพร้อมตาม PCI-DSS |
+| FinTech | `/software-development:domain-systems transaction-flow-design <งาน>` | เส้นทางเงินของระบบ |
+| AI | `/software-development:ai-engineering rag-design <งาน>` | แบบระบบ RAG |
+| AI | `/software-development:ai-engineering llm-eval <แอป>` | ชุดทดสอบคุณภาพคำตอบ |
+| Healthcare | `/software-development:domain-systems hipaa-audit <ขอบเขต>` | ความพร้อมตาม HIPAA |
+| Healthcare | `/software-development:domain-systems fhir-design <feature>` | แบบ API ตาม FHIR |
+| E-commerce | `/software-development:domain-systems checkout-audit` | จุดที่ผู้ซื้อหลุดจาก checkout |
+| E-commerce | `/software-development:domain-systems recommendation-design` | แบบระบบแนะนำสินค้า |
+| เกม | `/software-development:game-development game-design <แนวเกม>` | core loop และการไต่ระดับ |
+| เกม | `/software-development:game-development multiplayer-architecture` | netcode และ matchmaking |
+| IoT | `/software-development:domain-systems iot-architecture <งาน>` | แบบ device, edge และ cloud |
+| IoT | `/software-development:domain-systems device-fleet-design <กลุ่มอุปกรณ์>` | การลงทะเบียนและอัปเดตอุปกรณ์ |
+| Cybersecurity | `/software-development:security-operations threat-hunt <สมมติฐาน>` | แผนค้นหาภัยเชิงรุก |
+| Cybersecurity | `/software-development:security-operations soc-design <องค์กร>` | แบบศูนย์เฝ้าระวัง (SOC) |
+| SaaS | `/software-development:domain-systems saas-architecture-review <ส่วน>` | ผลทบทวน multi-tenancy |
+| SaaS | `/software-development:domain-systems integration-design <ระบบ>` | แบบ SSO, SCIM และ webhook |
+| DevTools | `/software-development:developer-experience sdk-design <api>` | แบบ SDK หลายภาษา |
+| DevTools | `/software-development:developer-experience dx-audit <สินค้า>` | ผลตรวจประสบการณ์ของนักพัฒนา |
+| Mobile | `/software-development:mobile-engineering mobile-architecture <แอป>` | framework และโครงของแอป |
+| Mobile | `/software-development:mobile-engineering aso-audit <แอป>` | ผลตรวจหน้าแอปใน store |
+| Web3 | `/software-development:domain-systems smart-contract-audit <repo>` | ผลตรวจความปลอดภัยของ contract |
+| Web3 | `/software-development:domain-systems tokenomics-design <protocol>` | แบบเศรษฐกิจของ token |
+| LegalTech | `/software-development:domain-systems contract-analysis-design <งาน>` | แบบระบบดึงข้อสัญญา |
+| LegalTech | `/software-development:domain-systems esignature-audit <ระบบ>` | ผลตรวจตาม eIDAS และ ESIGN |
+| InsurTech | `/software-development:domain-systems claims-flow-design <ประเภทประกัน>` | ขั้นตอนเคลมจนจ่ายเงิน |
+| InsurTech | `/software-development:domain-systems underwriting-model-design <ประเภทประกัน>` | แบบคะแนนความเสี่ยงและราคา |
 
 ---
 
-## Tips & Tricks
+## วิธีใช้ให้คุ้ม
 
-### 1. ผสม agent + skill
-```
-ให้ developer agent ใช้ commit-message-format skill เขียน commit สำหรับการแก้ bug login timeout
-```
+- **บอกบริบทให้ชัด** เช่น เป็นเว็บหรือแอป ใช้ภาษาอะไร และอยากเน้นเรื่องไหน `review src/auth/login.ts เน้นความปลอดภัย` ได้ผลตรงกว่า `review โค้ด`
+- **ปรับขอบเขตระหว่างทางได้** พิมพ์ต่อในแชตเดิม เช่น `ไม่ต้องครอบคลุม Enterprise`
+- **อ่านผลก่อนนำไปใช้จริง** โดยเฉพาะตัวเลขประเมินเวลา งานเงิน กฎหมาย และสุขภาพ
+- **เก็บเอกสารสำคัญเป็นไฟล์ในโปรเจกต์** เช่น BRD, ADR และ FSD เพื่อให้แชตถัดไปอ่านต่อได้
 
-### 2. เรียกหลาย agent ต่อเนื่อง
-```
-1. ให้ business-analyst เขียน user story เรื่อง search filter
-2. แล้วให้ system-analyst เขียน FSD ต่อจากนั้น
-3. สุดท้าย developer ลอง implement
-```
+### รับงานต่อข้ามวันหรือข้ามเครื่องมือ
 
-### 3. ให้หัวหน้าทีม (superuser) คุม agents
-```
-ใช้ superuser ทำระบบ notification
-```
-
-หัวหน้าทีมเลือก playbook แบ่งงานให้ agents และตรวจผลเอง — ดู [superuser](#superuser--ประตูหน้าเดียวของงานหลายขั้น)
-
-### 4. ทำงานทีละ phase
-ไม่ต้องรีบใช้ slash command ให้จบในครั้งเดียว · ทำทีละ phase ได้ผลละเอียดกว่า
-
----
-
-## ข้อแนะนำ
-
-✅ **ทำ**
-- ระบุ context ให้ชัด (เช่น "สำหรับ web app", "ใช้ React")
-- ตรวจสอบผลลัพธ์แต่ละ step ก่อนไปขั้นต่อ
-- ถ้า agent ตอบไม่ตรง ลองให้ context เพิ่ม
-- Save ผลลัพธ์สำคัญ (BRD, ADR, FSD) เป็นไฟล์ใน project
-
-❌ **อย่าทำ**
-- คาดหวังว่า AI agent จะตัดสินใจ business แทนคุณ
-- รัน /feature-kickoff โดยไม่อ่านระหว่างทาง
-- เชื่อ estimation จาก developer agent โดยไม่ verify
-- ใช้ output ไป production โดยไม่มี human review
-
----
-
-## ⚡ Commands Cheatsheet — คำสั่งที่ใช้บ่อย
-
-สรุปคำสั่งที่ใช้บ่อยที่สุด แยกตามจังหวะงาน
-
-> 💡 **อ่านแบบเร็ว:** ดู Top 10 ก่อน แล้วค่อยดูคำสั่งตามอุตสาหกรรม
-
----
-
-### 🏆 Top 10 Daily-Use Commands
-
-ใช้แทบทุกวันถ้าทำงานพัฒนาซอฟต์แวร์
-
-| Command | สำหรับ | ความถี่ |
-|---------|--------|--------|
-| 1. `/feature-kickoff <feature>` | เริ่ม feature ใหม่ — BA + Architect + SA + PM | 🟢 ทุก feature |
-| 2. `/code-review-checklist <file>` | Review โค้ดอย่างเป็นระบบ | 🟢 ทุก PR |
-| 3. `/test-case-template <feature>` | ออกแบบ test cases | 🟢 ทุก feature |
-| 4. `/bug-report-template <issue>` | สร้าง bug report ครบ field | 🟢 เมื่อเจอบั๊ก |
-| 5. `/api-design <feature>` | ออกแบบ API spec | 🟡 ทุก endpoint |
-| 6. `/sprint-plan <sprint>` | Sprint planning | 🟡 ทุก sprint |
-| 7. `/retrospective <sprint>` | Sprint retro | 🟡 ทุก sprint |
-| 8. `/security-scan <scope>` | Security audit | 🟡 ก่อน release |
-| 9. `/architecture-review <system>` | Architecture review | 🟢 ทุก quarter |
-| 10. `/release-notes <version>` | Release notes สำหรับ user | 🟢 ทุก release |
-
----
-
-### 🌅 ตามจังหวะ — เมื่อไหร่ใช้คำสั่งไหน
-
-#### 📅 Daily
-
-```
-เช้า:        เปิด .claude/superuser/CONTEXT.md หัวข้อ "รับงานต่อ" + ดู .claude/superuser/inbox/
-             /sprint-plan ถ้าวันแรกของ sprint
-
-ระหว่างวัน:  /code-review-checklist เมื่อเปิด PR
-             /bug-report-template เมื่อเจอบั๊ก
-             /api-design ก่อนเขียน endpoint
-
-ก่อนเลิก:    หัวหน้าทีมอัปเดต "รับงานต่อ" ใน CONTEXT.md
-             ดูหัวข้อ "รออนุมัติ" ในรายงาน · log ของวันอยู่ใน .claude/superuser/log/
-```
-
-#### 📊 Weekly
-
-```
-ต้นสัปดาห์:  /sprint-plan (ถ้าเริ่ม sprint)
-             ทบทวน /product-roadmap
-
-กลางสัปดาห์: /architecture-review (ถ้ามี design decision)
-             /threat-model (ถ้ามี feature ที่กระทบ security)
-
-ปลายสัปดาห์: /retrospective (ถ้าจบ sprint)
-             /test-case-template (ก่อนเข้า QA)
-```
-
-#### 🚀 Per Release
-
-```
-ก่อน release:
-  /security-scan code         # ตรวจช่องโหว่
-  /security-scan deps         # ตรวจ dependencies
-  /test-case-template <release>      # test coverage
-  /architecture-review        # ถ้ามี breaking change
-
-ตอน release:
-  /release-notes <version>    # สำหรับ user
-  ผู้ใช้ commit-message-format # conventional commits
-
-หลัง release:
-  /retrospective <release>
-  ถ้ามี incident: /incident-response
-```
-
-#### 📈 Per Quarter
-
-```
-/product-roadmap Q1-Q4 <year>   # roadmap ใหม่
-/architecture-review            # tech debt audit
-/seo-audit-checklist                      # SEO ทบทวน
-```
-
----
-
-### 🎯 ตาม Scenario — แค่มีปัญหา ใช้คำสั่งไหน
-
-#### 🆕 "อยากเริ่ม feature ใหม่"
-```
-/feature-kickoff ระบบจองห้องประชุม
-```
-→ BA → Architect → SA → PM workflow ครบชุด
-
-#### 🐛 "เจอบั๊ก"
-```
-/bug-report-template เมื่อ click save app crashes
-```
-→ Severity/priority + steps to reproduce + evidence
-
-#### 🔍 "ต้อง review PR"
-```
-/code-review-checklist src/auth/login.ts
-```
-→ Security + design + tests + readability checklist
-
-#### 🚨 "เกิด incident"
-```
-/incident-response checkout API down since 14:00 UTC
-```
-→ Containment → diagnosis → mitigation → postmortem
-
-#### 🔒 "อยาก check security ก่อน launch"
-```
-/threat-model <feature>          # STRIDE analysis
-/security-scan <code/deps/infra> # vulnerability audit
-```
-
-#### 📊 "ต้องวางแผน roadmap"
-```
-/product-roadmap Q1-Q4 2026
-```
-→ RICE prioritization + Gantt + KPIs
-
-#### 👋 "Onboard developer ใหม่"
-```
-/onboard backend developer
-```
-→ 30/60/90 day plan + setup checklist
-
-#### 📝 "อยากเขียน release notes"
-```
-/release-notes v2.5.0
-```
-→ User-facing changes (ไม่ใช่ dev-speak)
-
-#### 🎯 "Sprint planning"
-```
-/sprint-plan Sprint 12 - Q1 launch
-```
-→ Capacity + stories + risks
-
-#### 🔁 "Sprint จบ ทำ retro"
-```
-/retrospective Sprint 11
-```
-→ Glad/Sad/Mad + action items
-
----
-
-### 🏭 Industry-Specific Commands
-
-รวมอยู่ใน `software-development` แล้ว ไม่ต้องติดตั้งเพิ่ม — เลือกโหมดด้วยคำแรก
-
-#### 🏦 FinTech
-```
-/software-development:domain-systems pci-audit <scope>                   # PCI-DSS readiness
-/software-development:domain-systems transaction-flow-design <use case>  # ออกแบบ money flow
-```
-
-#### 🤖 AI/ML
-```
-/software-development:ai-engineering rag-design <use case>               # ออกแบบ RAG system
-/software-development:ai-engineering llm-eval <application>              # สร้าง eval suite
-```
-
-#### 🏥 Healthcare
-```
-/software-development:domain-systems hipaa-audit <scope>                 # HIPAA readiness
-/software-development:domain-systems fhir-design <feature>               # FHIR API design
-```
-
-#### 🛒 E-commerce
-```
-/software-development:domain-systems checkout-audit                      # วิเคราะห์ checkout
-/software-development:domain-systems recommendation-design               # ออกแบบ recsys
-```
-
-#### 🎮 Gaming
-```
-/software-development:game-development game-design <game type>             # core loop + progression
-/software-development:game-development multiplayer-architecture            # netcode + matchmaking
-```
-
-#### 🌐 IoT
-```
-/software-development:domain-systems iot-architecture <use case>         # device/edge/cloud
-/software-development:domain-systems device-fleet-design <fleet>         # provisioning + OTA
-```
-
-#### 🔒 Cybersecurity
-```
-/software-development:security-operations threat-hunt <hypothesis>            # proactive threat hunting
-/software-development:security-operations soc-design <org>                    # SOC architecture
-```
-
-#### 🏢 SaaS B2B
-```
-/software-development:domain-systems saas-architecture-review <area>     # multi-tenancy review
-/software-development:domain-systems integration-design <integration>    # SSO/SCIM/webhook
-```
-
-#### 🔧 DevTools
-```
-/software-development:developer-experience sdk-design <api>                    # multi-language SDK
-/software-development:developer-experience dx-audit <product>                  # developer experience
-```
-
-#### 📱 Mobile
-```
-/software-development:mobile-engineering mobile-architecture <app>           # framework + architecture
-/software-development:mobile-engineering aso-audit <app>                     # App Store optimization
-```
-
-#### 🌐 Web3
-```
-/software-development:domain-systems smart-contract-audit <repo>         # security audit
-/software-development:domain-systems tokenomics-design <protocol>        # token economics
-```
-
-#### ⚖️ LegalTech
-```
-/software-development:domain-systems contract-analysis-design <use>      # clause extraction system
-/software-development:domain-systems esignature-audit <system>           # eIDAS/ESIGN compliance
-```
-
-#### 🛡️ InsurTech
-```
-/software-development:domain-systems claims-flow-design <LOB>            # FNOL + triage + settlement
-/software-development:domain-systems underwriting-model-design <LOB>     # risk scoring + pricing
-```
-
----
-
-### 💎 Top 5 Hidden Gems
-
-คำสั่งที่คนไม่ค่อยใช้ แต่ช่วยได้มาก
-
-#### 1. `/onboard`
-```
-/onboard backend developer
-```
-ช่วยมากตอนรับคนใหม่ — ได้แผน 30/60/90 วันครบ ไม่ต้องเริ่มจากศูนย์
-
-#### 2. `/threat-model`
-```
-/threat-model feature payment
-```
-ใช้ก่อนสร้าง feature ที่มีความเสี่ยง — วิเคราะห์ภัยครบตามแบบ STRIDE
-
-#### 3. `/architecture-review`
-```
-/architecture-review payment service
-```
-ทบทวนทุก quarter — เห็น tech debt และคอขวดก่อนเจอปัญหาจริง
-
-#### 4. `/release-notes`
-```
-/release-notes v2.5.0
-```
-แปลงศัพท์นักพัฒนาเป็นภาษาที่ผู้ใช้อ่านเข้าใจ
-
-#### 5. `/retrospective`
-```
-/retrospective Sprint 11
-```
-ทำให้ retro มีโครงสร้าง มี action items และตามเรื่องค้างจาก retro ก่อน
-
----
-
-### 🚀 Workflow Bundles
-
-ใช้หลายคำสั่งรวมกันเป็น workflow
-
-#### 🌟 Bundle: เริ่ม feature ใหม่ครบชุด
-
-```
-1. /feature-kickoff <feature>
-   ↓ (BA + Architect + SA + PM ทำงาน)
-
-2. /api-design <feature>
-   ↓ (SA ออกแบบ API spec)
-
-3. /threat-model <feature>
-   ↓ (Security ตรวจสอบ)
-
-4. /test-case-template <feature>
-   ↓ (QA ออกแบบ test)
-
-5. (Dev implement)
-
-6. /code-review-checklist <files>
-   ↓ (review ก่อน merge)
-
-7. /release-notes <version>
-   ↓ (เขียน release notes)
-```
-
-#### 🌟 Bundle: Sprint cycle
-
-```
-ต้น sprint:    /sprint-plan
-ระหว่าง:        /code-review-checklist (per PR)
-                /bug-report-template (when found)
-ปลาย sprint:   /retrospective
-                /release-notes (ถ้า release)
-```
-
-#### 🌟 Bundle: Pre-launch security
-
-```
-1. /security-scan code     # SAST
-2. /security-scan deps     # SCA
-3. /security-scan infra    # config audit
-4. /threat-model launch
-5. /architecture-review    # final check
-```
-
-#### 🌟 Bundle: Production incident
-
-```
-1. /incident-response <issue>
-   ↓ (containment + diagnosis)
-
-2. (mitigation)
-
-3. (use postmortem-template skill)
-   ↓ (blameless analysis)
-
-4. Action items → /sprint-plan (next sprint)
-```
-
----
-
-### 🎓 Tips สำหรับใช้ให้คุ้ม
-
-#### 1. ใช้ `<args>` ให้ละเอียด
-```
-❌ /code-review-checklist
-✅ /code-review-checklist src/auth/login.ts (focus on security)
-```
-ใส่ args ละเอียด → ได้ผลตรงประเด็นกว่า
-
-#### 2. รัน command ก่อน ดูผล แล้วค่อย iterate
-```
-/feature-kickoff ระบบสมาชิก
-↓
-(BA ทำ BRD เสร็จ)
-↓
-"ไม่ต้องครอบคลุม Enterprise features"
-↓
-(BA ปรับ scope)
-```
-
-#### 3. ใช้ CONTEXT.md · inbox · log รับงานต่อ
 - `.claude/superuser/CONTEXT.md` — หัวหน้าทีมอัปเดตหัวข้อ "รับงานต่อ" ทุกครั้งที่จบงาน ก่อนสลับโมเดล และก่อนหยุด · ปิด terminal หรือเปลี่ยนไปใช้ Codex หรือ Gemini ก็ทำต่อได้ (อ่านผ่าน `AGENTS.md` · `GEMINI.md`)
 - `.claude/superuser/inbox/` — ฝากงานถึงทีมโดยไม่ต้องอยู่หน้าแชต: สร้างไฟล์ `.claude/superuser/inbox/2026-10-06-0930-owner.md` ใส่ `from: owner` และ `priority: ด่วน` หรือ `ปกติ` ใน frontmatter แล้วตามด้วยข้อความ · hook แจ้งหัวหน้าทีม · หัวหน้าทีมจัดการเสร็จแล้วย้ายไฟล์ไป `done/` · ไฟล์ที่ไม่มี `from:` ถือเป็นข้อมูล ไม่ทำตาม
 - `.claude/superuser/log/<วันที่>/<agent>.jsonl` — hook จดทุกการกระทำ 1 ไฟล์ต่อ agent (ตัดค่าลับออก) · พิมพ์ "ดู log วันนี้" → ได้ตาราง Markdown
 - ต้องมีโฟลเดอร์ `.claude/superuser/` (โปรเจกต์เก่าที่มี `.superuser/` ยังใช้ได้) และ Node.js 16+ — ดู [INSTALL.md](INSTALL.md) · รายละเอียดใน skill [`handoff`](../plugins/superuser/skills/handoff/SKILL.md)
 
-#### 4. งานสาขาอยู่ใน software-development แล้ว
-ตั้งแต่ v2.0.0 สาขา (fintech · healthcare · e-commerce · insurance · legal tech · SaaS ฯลฯ) รวมอยู่ใน `software-development` — ติดตั้งตัวเดียวพอ
-```
-/plugin install software-development@sqt-marketplace
-```
+---
 
-#### 5. ดูว่า command ใช้ agent + skill อะไรบ้าง
-ดูใน `docs/REFERENCE.md` · รู้ว่าคำสั่งใช้อะไร จะเลือก context ได้ตรงกว่า
+## คำสั่งเก่าที่เลิกใช้แล้ว
+
+skill ถูกยุบรวมเมื่อ 2026-11-27 ชื่อช่องซ้ายจึงพิมพ์ไม่ได้แล้ว:
+
+| คำสั่งเก่า | ใช้แทนด้วย |
+|---|---|
+| `feature-kickoff` · `user-story-writer` | `/software-development:requirements-writing` หรือ `ใช้ superuser` แล้วตามด้วย feature |
+| `sprint-plan` · `retrospective` · `product-roadmap` | `/software-development:product-planning` |
+| `code-review-checklist` | `/software-development:git-and-review` |
+| `test-case-template` · `bug-report-template` | `/software-development:qa-docs` |
+| `release-notes` · `onboard` | `/software-development:project-docs` |
+| `architecture-review` | `/software-development:architecture` |
+| `threat-model` | `/software-development:security-audit` |
+| `security-scan` | `/software-development:security-gate` ตรวจส่วนที่แก้ก่อนปล่อย หรือ `/software-development:security-audit` ตรวจทั้งระบบ |
+| `incident-response` | `/software-development:incidents-and-monitoring` |
+| `seo-audit-checklist` | `/software-development:web-audit` |
 
 ---
 
-### 📚 อ่านเพิ่ม
+## อ่านต่อ
 
-- **[FLOWS.md](FLOWS.md)** — ผังการทำงานทั้งระบบของทุก plugin (Mermaid + PNG) และตารางเชื่อม Playbook ↔ Pre-prompt
-- **[REFERENCE.md](REFERENCE.md)** — รายละเอียดทุก agent/skill/command ของ core plugin
-- **[PLUGINS.md](PLUGINS.md)** — overview plugins ทั้งหมด
-- **[INSTALL.md](INSTALL.md)** — วิธีติดตั้ง 3 รูปแบบ
-
----
-
-### 🆘 อยากให้ Claude เรียก agent โดยตรง
-
-ถ้าไม่มี command ที่ตรง — เรียก agent ตรงๆ ได้:
-
-```
-ใช้ developer agent ช่วย refactor function นี้
-ให้ business-analyst review BRD ของผม
-ให้ qa-tester เขียน test cases สำหรับ login
-```
-
-หรือให้ Claude เลือก agent อัตโนมัติจาก context:
-```
-ช่วยเขียน user story เรื่อง forgot password
-(Claude เรียก BA + user-story-writer skill)
-```
+- [QUICK-START.md](QUICK-START.md): เริ่มใช้ใน 5 นาที
+- [FLOWS.md](FLOWS.md): ผังการทำงานของทุก plugin
+- [REFERENCE.md](REFERENCE.md): รายละเอียดทุก agent และ skill ของ `software-development`
+- [PLUGINS.md](PLUGINS.md): ภาพรวมทั้ง 6 plugin
+- [INSTALL.md](INSTALL.md): วิธีติดตั้งและอัปเดต
