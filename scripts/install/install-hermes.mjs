@@ -76,7 +76,10 @@ export function install(bundles, home, plugins, move = renameSync) {
   const target = join(home, "skills", "sqt-marketplace");
   // พักไว้นอก skills/ เพื่อไม่ให้ Hermes เห็นชื่อซ้ำ
   const fresh = join(home, "sqt-marketplace.new");
-  const backup = join(home, "sqt-marketplace-backup", new Date().toISOString().replace(/[:.]/g, "-"));
+  const stamp = join(home, "sqt-marketplace-backup", new Date().toISOString().replace(/[:.]/g, "-"));
+  // ลง 2 รอบในมิลลิวินาทีเดียวกันได้ชื่อซ้ำ แล้วย้ายทับของสำรองชุดก่อนไม่ได้ (CI 2026-12-25)
+  let backup = stamp;
+  for (let n = 2; existsSync(backup); n++) backup = `${stamp}-${n}`;
   if (existsSync(target) && !existsSync(join(target, MARKER))) throw new Error(`${target} ไม่ได้มาจากสคริปต์นี้ จึงไม่ทับ`);
 
   const skills = pickSkills(bundles, plugins), hashes = {};
