@@ -107,6 +107,12 @@ export function install(bundles, home, plugins, move = renameSync) {
     try { for (const path of unchanged) rmSync(path, { recursive: true, force: true }); }
     catch (error) { console.warn(`ลงของใหม่แล้ว แต่ลบของเก่าใน ${backup} ไม่หมด (${error.code})${kept.length ? ` · ในนั้นมีของที่คุณเพิ่มหรือแก้ ต้องเก็บไว้: ${kept.join(" · ")}` : " · ลบโฟลเดอร์นี้เองได้"}`); }
   }
+  // สคริปต์รุ่นแรกพักของไว้ใน skills/ ถ้าหยุดกลางทางจะค้างอยู่ และ Hermes เห็นชื่อซ้ำ
+  const stale = `${target}.new`;
+  if (existsSync(join(stale, MARKER))) {
+    try { rmSync(stale, { recursive: true, force: true }); }
+    catch (error) { console.warn(`ลงของใหม่แล้ว แต่ลบ ${stale} ที่ค้างจากรุ่นแรกไม่หมด (${error.code}) · ลบโฟลเดอร์นี้เองได้`); }
+  } else if (existsSync(stale)) console.warn(`ไม่ได้ลบ ${stale} เพราะไม่มีไฟล์ ${MARKER} ยืนยันว่ามาจากสคริปต์นี้ · ถ้าไม่ใช่ของคุณ ลบเองได้`);
   return { target, count: skills.size, kept, backup: kept.length ? backup : "" };
 }
 

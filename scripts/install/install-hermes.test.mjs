@@ -79,6 +79,20 @@ test("ย้ายกลับไม่ได้ด้วย ต้องบอ�
   const stuck = (from, to) => { if (++calls > 1) throw new Error("busy"); renameSync(from, to); };
   assert.throws(() => install(bundles, home, ["superuser"], stuck), /ของเดิมอยู่ครบที่ .*sqt-marketplace-backup/);
 });
+test("โฟลเดอร์ค้างของสคริปต์รุ่นแรกใน skills ถูกลบเมื่อมีไฟล์เครื่องหมาย", (t) => {
+  const { bundles, home, target } = sample(t);
+  mkdirSync(`${target}.new`); writeFileSync(join(`${target}.new`, ".made-by-sqt-marketplace"), "");
+  install(bundles, home, ["superuser"]);
+  assert.equal(existsSync(`${target}.new`), false);
+});
+test("โฟลเดอร์ชื่อเดียวกันที่ไม่มีไฟล์เครื่องหมายไม่ถูกลบ และบอกผู้ใช้", (t) => {
+  const { bundles, home, target } = sample(t);
+  const warn = t.mock.method(console, "warn", () => {});
+  mkdirSync(`${target}.new`); writeFileSync(join(`${target}.new`, "mine.md"), "mine");
+  assert.equal(install(bundles, home, ["superuser"]).count, 2);
+  assert.equal(readFileSync(join(`${target}.new`, "mine.md"), "utf8"), "mine");
+  assert.match(warn.mock.calls.map((c) => c.arguments[0]).join("\n"), /sqt-marketplace\.new/);
+});
 test("ลิงก์เสียในโฟลเดอร์เดิมไม่ทำให้รันซ้ำหยุด", (t) => {
   const { bundles, home, target } = sample(t);
   install(bundles, home, ["superuser"]);

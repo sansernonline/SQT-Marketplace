@@ -8,7 +8,7 @@
 //   a colon after the word and quotes around the path are fine · relative = from the project root · a line that cannot be read, or a keep path not found, stops the run
 // Deletes only (1) this task's own folder, except its top-level keep/ and backup/, and (2) "temp" paths inside the system temp folder
 // Printed under "by hand" and never touched: any other "temp" path, and anything that holds a git repository or worktree
-// Refuses: a folder without a date in its name (tools' folders) · a task with a tracker line that says it is open · a link in place of the folder
+// Refuses: a folder without a date in its name (tools' folders) · a task with a tracker line that says it is open · a link in place of the folder · a folder of the same name in another worktree
 import { readdirSync, readFileSync, lstatSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, relative, dirname, basename, isAbsolute, sep } from "node:path";
@@ -104,6 +104,25 @@ function mainFolder(root) {
   return main ? resolve(root, main) : null;
 }
 
+// The repository's other checkouts: the main folder and every worktree it records · lost = a record whose folder cannot be found
+function checkouts(root, main) {
+  const all = [real(main ?? root)], lost = [], git = join(root, ".git");
+  // the record folder is read from this worktree's own .git file, so a bare repository (repo.git/worktrees/<name>) counts too
+  const own = there(git)?.isFile() ? readFileSync(git, "utf8").match(/^gitdir:\s*(.+?[\\/]worktrees)[\\/][^\\/\r\n]+\s*$/m)?.[1] : null;
+  const records = own ? resolve(root, own) : join(all[0], ".git", "worktrees");
+  for (const record of there(records)?.isDirectory() ? readdirSync(records).map((n) => join(records, n)) : []) {
+    try { all.push(dirname(real(resolve(record, readFileSync(join(record, "gitdir"), "utf8").trim())))); } catch { lost.push(record); }
+  }
+  return { others: all.filter((r) => relative(root, r)), lost };
+}
+
+// A clear file name (known ending) or branch name (known first word, one slash, words joined by -) in a tracker line is not a status word
+// Anything less certain is left as it is, so it still refuses: a wrong refusal costs a rename, a wrong pass costs the folder
+const NAMES = /(?<![\p{L}\p{M}\w./\\-])(?:[\w./\\-]*\w\.(?:[cm]?js|jsx|tsx?|json|md|txt|log|csv|py|ps1|cmd|sh|html|css|ya?ml|toml|png|jpe?g|svg|pdf|docx|xlsx|pptx|zip)|(?:origin\/)?(?:claude|codex|gemini|feat|feature|fix|hotfix|chore)\/\w+(?:-\w+)+)(?![\p{L}\p{M}\w/\\-])/giu;
+const STATUS_PART = /\.\.|(?:^|[\\/])(?:doing|blocked|pending|awaiting)(?:[\\/]|$)/i;
+// A path inside a task folder keeps its _to_delete/<task> part: the line must still cite the task
+const withoutNames = (line) => line.replace(NAMES, (m, at) => STATUS_PART.test(m) || /\b(?:not|not yet|in)\s+$/i.test(line.slice(0, at)) ? m : m.match(/^.*_to_delete[\\/]+[\w.-]+/i)?.[0] ?? "x");
+
 export function planClear(rootGiven, name) {
   const refuse = (error) => ({ error, remove: [], keep: [], byHand: [], notFound: [], cited: [], unreadLists: [] });
   if (!TASK.test(name)) return refuse(`${name}: not a task folder name (YYYY-MM-DD-topic) · a tool's folder is never cleared here`);
@@ -120,8 +139,13 @@ export function planClear(rootGiven, name) {
     tracker.live.push(...more.live);
     tracker.history.push(...more.history);
   }
-  const open = openLine(name, tracker);
+  const masked = openLine(name, { live: tracker.live.map(withoutNames), history: tracker.history.map(withoutNames) });
+  const open = masked && (citingLines(name, tracker).map((c) => [c.under, c.line].filter(Boolean).join(" > ")).find((l) => withoutNames(l) === masked) ?? masked); // shown as written
   if (open) return refuse(`${name}: the tracker still shows this task as open in this line:\n  ${open}\nfinished → correct that line in CONTEXT.md and run again · not finished → leave the folder`);
+
+  const { others: elsewhere, lost } = checkouts(root, main);
+  const twins = elsewhere.map((r) => join(r, "_to_delete", name)).filter(there);
+  if (twins.length) return refuse(`${name}: another worktree has a task folder of the same name, and a tracker line cannot say which one it means:\n${twins.map((t) => `- ${t}`).join("\n")}\nrename one of them and its tracker lines, then run again`);
 
   const names = readdirSync(dir), items = names.map((n) => join(dir, n));
   const lists = items.filter((p) => basename(p).toLowerCase() === "paths.txt");
@@ -131,39 +155,47 @@ export function planClear(rootGiven, name) {
 
   const remove = [], byHand = [], notFound = [], keep = paths.keep.map((k) => k.link);
   // What another task lists, keep or temp, is not this task's to delete · its list cannot be read → every temp path outside this folder is by hand
-  const unreadLists = [];
-  const others = [root, main].filter(Boolean).flatMap((r) => { // in a git worktree the main folder's tasks count too
+  const unreadLists = [...lost];
+  const others = [root, ...elsewhere].flatMap((r) => { // tasks in the main folder and in every other worktree count too
     const at = join(r, "_to_delete");
     return there(at)?.isDirectory() ? readdirSync(at).map((d) => ({ r, dir: join(at, d), file: join(at, d, "paths.txt") })) : [];
   }).filter((o) => o.dir !== dir && there(o.file)?.isFile());
   for (const { r, file } of others) {
     const other = readPaths([file], r);
     if (other.unread) unreadLists.push(file);
-    paths.keep.push(...(other.keep ?? []), ...(other.temp ?? []).filter(there).map((p) => ({ all: [p, trueName(p) ?? p] })));
+    paths.keep.push(...(other.keep ?? []).map((k) => ({ ...k, theirs: true })), ...(other.temp ?? []).filter(there).map((p) => [p, trueName(p) ?? p]).map((all) => ({ all, theirs: true, around: main && all.some((q) => !relative(q, root) || within(root, q)) })));
   }
   // "keep" always wins over a "temp" line or a part of the task folder that overlaps it
   const kept = (p) => paths.keep.some((k) => k.all.some((q) => overlap(p, q)));
+  // Another task's temp line around this whole worktree says nothing about this task's own folder
+  const keptOwn = (p) => paths.keep.some((k) => !k.around && k.all.some((q) => overlap(p, q)));
+  const held = []; // temp paths of this task that another line overlaps · shared = that line is another task's
+  let shared = false;
   for (const full of paths.temp) {
     if (!there(full)) { notFound.push(full); continue; }
     const path = trueName(full);
     if (path && (path === dir || within(path, dir))) continue; // covered by the folder below
-    if (path && kept(path)) keep.push(path);
+    if (path && kept(path)) {
+      keep.push(path);
+      held.push(path);
+      shared ||= paths.keep.some((k) => k.theirs && k.all.some((q) => overlap(path, q)));
+    }
     else if (path && !unreadLists.length && inSystemTemp(path, root) && !holdsRepo(path) && !insideRepo(path)) remove.push(path);
     else byHand.push(path ?? full);
   }
-  // A temp path inside a by-hand one (a file in a worktree) is by hand too; one inside another temp path goes with it
-  const goes = remove.filter((p) => !byHand.some((b) => overlap(p, b)));
+  // A temp path inside a by-hand or held one (a file in a worktree) is by hand too; one inside another temp path goes with it
+  const goes = remove.filter((p) => ![...byHand, ...held].some((b) => overlap(p, b)));
   byHand.push(...remove.filter((p) => !goes.includes(p)));
   const temp = [...new Set(goes)].filter((p, _, all) => !all.some((q) => within(p, q)));
 
   const own = [], repo = isRepo(names); // the task folder itself may be a clone or worktree
   for (const p of items.filter((i) => !lists.includes(i))) {
-    if (STAY.includes(basename(p).toLowerCase()) || kept(p)) keep.push(p);
+    if (STAY.includes(basename(p).toLowerCase()) || keptOwn(p)) keep.push(p);
     else if (repo || holdsRepo(p)) byHand.push(p);
     else own.push(p);
   }
-  // paths.txt stays as the record while anything is left in this folder or to do by hand · a kept work product elsewhere does not hold the folder
-  const left = byHand.length || kept(dir) || keep.some((p) => within(p, dir));
+  // paths.txt stays as the record while anything is left in this folder, to do by hand, or shared with another task · a kept work product elsewhere does not hold the folder
+  const left = byHand.length || shared || keptOwn(dir) || keep.some((p) => within(p, dir));
   return { remove: [...temp, ...(left ? own : [dir])], keep: [...new Set(keep)], byHand: [...new Set(byHand)], notFound, cited: citingLines(name, tracker), unreadLists };
 }
 
@@ -202,7 +234,7 @@ function main(argv) {
   show(`keep ${keep.length}`, keep);
   show("by hand, not touched (check for unsaved work first: ../guide.md step 10.4)", byHand);
   show("not found (gone already, or a wrong path: check)", notFound);
-  show("cannot read these lists of other tasks, so temp paths outside this folder are by hand", unreadLists);
+  show("cannot read these lists of other tasks (.git/worktrees/<name> = a worktree that is gone: git worktree prune), so temp paths outside this folder are by hand", unreadLists);
   const missing = notFound.length ? ` · ${notFound.length} not found` : "";
   if (!argv.includes("--yes")) return console.log(`nothing deleted yet · read the lists · finished and unused → run again with --closed --yes${missing}`);
   if (!argv.includes("--closed")) return fail("nothing deleted · --yes also needs --closed: you read the tracker lines above, an agent made this folder, and its task is finished");
