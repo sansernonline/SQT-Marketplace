@@ -30,7 +30,7 @@
 ```
 0. Visual direction per ui-craft item 0.1 (search references per design-references, type app, then extract colors · hero screen · reference apps · 3 directions · pick 1 · logo) → get brand tokens that override fluent.css
    (for example --win-accent as the brand color · default theme dark · frame background neutral per fluent.css, no tint) — write them as a token block appended to fluent.css; do not edit the original file
-1. Pick the structure from the table in item 0 of references/patterns.md, then copy the template that fits the app + assets/fluent.css and put them side by side
+1. Write the skeleton in step 0 of `ui-craft` references/visual-direction.md, pick the window frame from the table in item 0 of references/patterns.md, then link assets/fluent.css and take the frame and single parts from the template that fits. The content area comes from the skeleton, never from the template
    (mockup-template.html = settings/dashboard · tool-app-template.html = a data-dense tool app · see how both look at assets/templates-preview.webp)
 2. Do the 3 main pages first (the pages the user opens most often) and make them genuinely good. Do not do the rest yet
 3. python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --hide "<the mockup's control bar>"  → get dark + light images

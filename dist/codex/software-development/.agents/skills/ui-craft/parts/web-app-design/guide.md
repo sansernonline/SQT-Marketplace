@@ -36,7 +36,8 @@
 ```
 0. Visual direction by ui-craft item 0.1 (search prototypes by design-references, type web or dashboard, then extract colors · hero screen · reference apps · 3 directions · pick 1 · logo) → copy assets/theme-template.css to mockup/theme.css and fill the 4 groups of values in section 2 from the chosen direction, with the source of every value
    Pages with pictures (hero · product · service · team) → `graphic-design:image-artist` finds the pictures by image-generation into public/images/ before step 2 · never draw basic shapes yourself in place of real ones
-1. Copy assets/mockup-template.html + assets/appstrack.css next to theme.css (fallback look: assets/mockup-template-preview.webp · not the goal)
+1. Start an empty page that links assets/appstrack.css + theme.css, and build the skeleton written in step 0 of `ui-craft` references/visual-direction.md
+   (assets/mockup-template.html = how to write each component · take single parts from it, never its page layout)
    Choose the page structure (sidebar · top bar · 2-side split · single page with no menu) from the prototypes you found and the number of menu items in the app, not from the template's structure
 2. Edit the content into the real page to build (do not touch app code yet)
 3. python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 1440
@@ -89,11 +90,11 @@ Switch them with `body[data-theme]`, and switch sidebar light/dark with `body[da
 
 The fallback structure is sidebar + top bar · for apps with few menu items (≤ 5) or a single-page job, choose the structure from the prototypes you found, such as top bar only or a 2-side split.
 
-- Fallback diagram (sidebar 232px · topbar 56px · content max 1160px · stat-grid · cards): `references/layout-diagram.md`
+- Frame diagram (sidebar 232px · topbar 56px · content max 1160px): `references/layout-diagram.md`. What goes inside the frame comes from step 0 of `ui-craft` references/visual-direction.md
 - **The settings menu sits at the bottom of the sidebar** (`.foot` has `margin-top:auto`)
-- **1 h1 per page**, always with a description under the h1. A page that does not say what it does is a page that is not finished.
+- **1 h1 per page**, always with a description under the h1. A page that does not say what it does is a page that is not finished. The h1 may be the answer itself ("ราคายังเข้าครบทั้ง 9 ชุด") when the menu already shows the page name.
 - **1 primary button per page** (`.btn-primary`, solid brand color, no gradient, no shadow). The rest are `.btn` or `.btn-ghost`.
-- **3–5 KPI cards.** More than that and the numbers get too small to stand out.
+- **Number boxes only when step 0 ended there**, because the user compares those numbers. Then at most 5; more and none stands out.
 - Every number laid out in a column needs the `.num` class, or the digits will not line up.
 
 ---

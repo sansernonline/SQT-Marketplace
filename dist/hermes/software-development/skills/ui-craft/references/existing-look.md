@@ -14,6 +14,6 @@ Look in: `mockup/**/*.html` · `*.css` · `styles.css` · `theme.*` · `tokens.*
 4. Screenshot the old and new page at the same width side by side: background, top bar, heading font and buttons must be indistinguishable.
 5. If a value in this skill conflicts with the project's, use the project's and note it under `ตัดสินใจเอง`. Do not restyle old pages unless told to.
 
-**Not found** → use the platform part's template, then write 1 line in the project README: `หน้าตา: mockup/<Project>-mockup.html`.
+**Not found** → do `visual-direction.md` step 0, then use the platform part's css and component classes, and write 1 line in the project README: `หน้าตา: mockup/<Project>-mockup.html`.
 
 New project → pick 1 of 6 app characters before the first page: [`references/app-character.md`](app-character.md). Customer sends a Figma file → read it through the Figma MCP server, convert variables to tokens, then make the HTML mockup per this section; when to skip Figma → [`references/figma-to-code.md`](figma-to-code.md).

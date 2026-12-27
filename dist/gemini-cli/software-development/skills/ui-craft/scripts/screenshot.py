@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 
-def shoot(html_path, out_dir, width=1440, height=900, full=False, scale=1, hide=""):
+def shoot(html_path, out_dir, width=1440, height=900, full=False, scale=1, hide="", click=""):
     from playwright.sync_api import sync_playwright
 
     html = Path(html_path).resolve()
@@ -36,6 +36,8 @@ def shoot(html_path, out_dir, width=1440, height=900, full=False, scale=1, hide=
             )
             page.goto(html.as_uri())
             page.evaluate("t => document.documentElement.dataset.theme = t", theme)
+            if click:                           # open another screen or state first
+                page.click(click, timeout=5000)
             if hide:                            # the mockup's controls are not part of the design, so keep them out of the image
                 page.add_style_tag(content=hide + "{display:none !important}")
             page.wait_for_timeout(300)          # let the transition finish first
@@ -58,11 +60,12 @@ def main():
     ap.add_argument("--full", action="store_true", help="capture the whole page including the part that needs scrolling")
     ap.add_argument("--scale", type=int, default=1, help="device scale factor (2 = HiDPI screen)")
     ap.add_argument("--hide", default="", help="CSS selector to hide before capturing, e.g. the FR bar or the state switch")
+    ap.add_argument("--click", default="", help="CSS selector to click before capturing, e.g. the button that opens another state")
     a = ap.parse_args()
 
     if not os.path.exists(a.html):
         sys.exit("file not found: " + a.html)
-    for f in shoot(a.html, a.outdir, a.width, a.height, a.full, a.scale, a.hide):
+    for f in shoot(a.html, a.outdir, a.width, a.height, a.full, a.scale, a.hide, a.click):
         print(f)
 
 

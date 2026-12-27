@@ -1,5 +1,12 @@
 # Changelog — graphic-design
 
+## 1.1.0 — 2026-12-27
+
+- skill ใหม่ `creature-animation`: ทำคลิปสัตว์หรือตัวละครเดินแบบมีน้ำหนัก ใช้โครงกระดูก แรงโน้มถ่วง และสปริง · `scripts/make_clip.py` วัดเท้าลื่น คอ และแรงกระตุกก่อนเรนเดอร์ แล้วส่งออก MP4 60 เฟรมต่อวินาที
+- playbook ใหม่ `animation` และหลักคิด `design-principles/references/character-animation.md` (6 ข้อ มีแหล่งอ้างอิงข้อละ 3 แหล่งขึ้นไป)
+- `image-generation`: สไตล์ใหม่ `soft-real` วาดสัตว์มีขนให้ดูจริงแต่ยังน่ารัก · `references/furry-animal.md` · `scripts/fur_render.py` · แมวต้นแบบใน `assets/furry-cat/`
+- เคส eval ใหม่ 3 เคสของ `creature-animation` ยังไม่ได้รันวัดผล
+
 ## 1.0.0 — 2026-12-25
 
 - ขึ้นรุ่น 1.0.0 · เนื้อหาเท่ากับ 0.64.4 อัปเดตได้ทันทีโดยไม่ต้องแก้อะไร · จากนี้การเปลี่ยนที่ทำให้ของเดิมใช้ไม่ได้จะขึ้นเลขตัวหน้า

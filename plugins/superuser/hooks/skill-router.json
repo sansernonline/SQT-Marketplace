@@ -461,6 +461,12 @@
       ]
     },
     {
+      "pattern": "(?<!พา)(แมว|หมา(?!ย|ก[รฮ]|ด)|ม้า|สุนัข|กระต่าย|(?<!ปศุ)สัตว์|มาสคอต|ตัวการ์ตูน|ตัวละคร|\\b(cat|dog|kitten|puppy|horse|bird|animal|creature|mascot|character)s?\\b)[^\\n]{0,30}(เดิน(?!ทาง|เซ|หน้าร้าน|บัญชี|เรื่อง|รถ|ขบวน)|วิ่ง|ขยับ|เคลื่อนไหว|กระดิก|แอนิเม|อนิเม|\\banimat)|(แอนิเมชัน|แอนิเมชั่น|อนิเมชั่น|อนิเมชัน|\\banimat(e|ion|ed|ing)\\b)[^\\n]{0,30}(?<!พา)(แมว|หมา(?!ย|ก[รฮ]|ด)|ม้า|สุนัข|กระต่าย|(?<!ปศุ)สัตว์|มาสคอต|ตัวการ์ตูน|ตัวละคร|\\b(cat|dog|kitten|puppy|horse|bird|animal|creature|mascot|character)s?\\b)|\\b(cat|dog|kitten|puppy|horse|bird|animal|creature|mascot|character)s?\\b(?=[^\\n]*\\b(clip|video|gif|footage)s?\\b)[^\\n]{0,30}\\b(walk|mov|run)|\\b(clip|video|gif)s?\\b[^\\n]{0,30}\\b(cat|dog|kitten|puppy|horse|bird|animal|creature|mascot|character)s?\\b[^\\n]{0,30}\\b(walk|mov|run)|\\bwalk ?cycle|\\b(make|have|get|let|want)\\b[^\\n]{0,20}\\b(cat|dog|kitten|puppy|horse|bird|animal|creature|mascot)s?\\b[^\\n]{0,15}\\b(walk|run|move|jump)s?\\b|\\ba (cat|dog|kitten|puppy|horse|bird|animal|creature|mascot)s?\\b that (walks|runs|moves|jumps)\\b|\\b(walking|running|jumping) (cat|dog|kitten|puppy|horse|bird|animal|creature|mascot)s?\\b|(คลิป|ภาพ|วิดีโอ)(ที่)?(เคลื่อนไหว|ขยับ)[^\\n]{0,15}(แมว|หมา(?!ย)|สุนัข|สัตว์|มาสคอต|ตัวละคร)|(คลิป|วิดีโอ|แอนิเมชัน|แอนิเมชั่น)[^\\n]{0,20}นก[^\\n]{0,10}บิน",
+      "skills": [
+        "creature-animation"
+      ]
+    },
+    {
       "pattern": "ไอคอน|ไอค่อน|favicon|ฟาวิคอน|app ?icon|\\bicons?\\b[^\\n]{0,30}(แอป|app|ชุด|set|ไม่สวย|design|ออกแบบ|plugin)|(แอป|app|ออกแบบ|design|plugin)[^\\n]{0,30}\\bicons?\\b|\\b(lucide|tabler|phosphor|material symbols|heroicons)\\b",
       "skills": [
         "icon-design"

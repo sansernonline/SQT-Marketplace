@@ -31,7 +31,7 @@ Each is allowed if the project gives a reason. The fix for every signal and the 
 
 - **Color/surface:** purple-blue-cyan gradient · gradient text · neon on dark · glow circle · frosted glass across the page · decorative grid or stripes · cream + terracotta + serif set · line + wide shadow on one box → 1 solid brand color; emphasis by size or weight.
 - **Cards/headings:** colored side bar on a rounded card · cards in cards · blob radius · grid of 3–6 identical cards · small badge or icon tile above a heading · 01/02/03 with no real sequence · giant italic serif · Inter/Geist everywhere → spacing and type; group by importance.
-- **Page structure:** hero → 3 cards → logos → pricing → FAQ · opening → feature list → how it works → install button · giant number + small label in 3 boxes · every slide title + 3–4 bullets → structure from the page's goal.
+- **Page structure:** hero → 3 cards → logos → pricing → FAQ · opening → feature list → how it works → install button · giant number + small label in 3 boxes · app screen: row of number boxes → chart → table, all in the same rounded box · every slide title + 3–4 bullets → structure from the page's goal.
 - **Icons/motion:** emoji as icons · one thin-line set at 16 everywhere · fade-up on everything · blinking dot or cursor · self-scrolling · bouncy easing · zoom on hover → one chosen SVG set; move only what has meaning, 150–300 ms ease-out, transform/opacity.
 - **AI images:** plastic skin · golden or dramatic light everywhere · teal-orange · too-clean scene · average people · bad hands, teeth, text · clay 3D or glossy isometric → one reasoned light source, signs of use, edit the result.
 - **Logos:** gradient circle with a hole · circuits · infinity · swoosh · melting letters → shape from something specific; vector; test at favicon size.
@@ -58,6 +58,12 @@ python <path ของ skill นี้>/scripts/slop_scan.py --self-test        
 - Page drawn entirely by JavaScript: `--url` sees only the skeleton → check the source, or save the page as .html and scan that.
 - 43 rules from the code; nothing to install. Levels: P0 unusable · P1 hard to read · P2 clear AI signal · P3 look again (may be intentional). Any P0 or P1 → exit 1; 0 files checked → exit 2 (wrong, not a pass).
 - Fix P0/P1 first, then P2. For intentional items write `/* slop-ok: <rule> <reason> */` or `<!-- slop-ok: <rule> <reason> -->` in that file.
+- **Then the rendered skeleton**, which code cannot show (one real app screen of this formula got no finding about it from the scan above, 2026-12-27):
+  ```bash
+  python <path ของ skill นี้>/scripts/layout_scan.py <หน้า.html> [--click "<ปุ่มเปิดหน้านั้น>"]
+  python <path ของ skill นี้>/scripts/layout_scan.py <หน้า.html> --projects <โฟลเดอร์รวมโปรเจกต์> --sheet <ภาพ.png>   # วางคู่กับ mockup โปรเจกต์อื่น
+  ```
+  Each finding is a question. Rebuild from the user's first question (`ui-craft` `references/visual-direction.md` step 0), or keep the row and write the reason under `## ตัดสินใจเอง`. An index page of thumbnails is a normal reason.
 - A script result is a reason to look again, not an order. It cannot see images, and it catches only defaults readable from code. **0 items is not a pass**: send only after both the script and the eye gate 3.2 pass.
 
 ### 3.2 Eye gate (every medium: images, slides, posters, Word documents)
@@ -66,9 +72,9 @@ Render to an image at real size and answer each item yes or no, by the criterion
 
 1. **Logo and product name covered, can you still tell whose it is?** No = fail. Also swap in a competitor's name: if every sentence and image is still true = fail.
 2. **Squint:** one dominant element, or everything shouting at once?
-3. **Count the item-2 signals:** 3 or more in one piece = looks AI-made. If the piece uses the depth exception (section 2, last paragraph), first answer the checks in `design-gate/design-references` `references/depth-and-light.md` section 5 and write the result in the `no-ai-look:` field; only signals inside those limits are left out of the count, anything past them counts.
+3. **Count the section-2 signals** (on an app screen, a row of equal boxes with no reason from the content is one): 3 or more in one piece = looks AI-made. If the piece uses the depth exception (section 2, last paragraph), first answer the checks in `design-gate/design-references` `references/depth-and-light.md` section 5 and write the result in the `no-ai-look:` field; only signals inside those limits are left out of the count, anything past them counts.
 4. **Real content:** names, numbers, real images, or only generic words and stock photos?
-5. **One set:** every slide or post uses one system, but the layout does not repeat on every page. A single piece answers `ไม่ใช้` and counts as passed.
+5. **One set:** every slide or post uses one system, but the layout does not repeat on every page. A single piece answers `ไม่ใช้` and counts as passed, except an app screen or web page of an owner with other projects: open the `--sheet` image from 3.1; if only the color and logo tell this one from another project = fail.
 6. **AI images:** check hands, teeth, text, shadows, light, real-world scale; zoom to 200% before use.
 7. **Blank space:** room for the important things to breathe, not packed edge to edge?
 8. **Words:** read headings aloud; a person telling a friend, or a slogan on a sign (slogan = fail)? Does a heading break mid-phrase (such as "ทำงานเป็น / ทีม")? Check web at width 375, slides/posts/covers at real size; if it breaks = fail, fix with `<wbr>` or `text-wrap: balance`. A heading the user worded themselves is used as given, noted as kept on purpose. **Large Thai type:** zoom on upper vowels and tone marks (ที่ · ทั้ง · ปี่) and lower vowels (ุ · ู); a collision with the neighbouring line = fail; raise line spacing per [`thai-line-breaking`](../../../human-writing/references/thai-line-breaking.md) (Thai headings no lower than 1.4; body text per that file's table for the medium).

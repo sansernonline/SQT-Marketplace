@@ -30,7 +30,7 @@ Open when laying out a settings page/dashboard (item 3) or looking for ready-mad
 | Windows-style settings row | `.win-setting` | Icon + name + description + control on the right |
 | InfoBar | `.win-infobar.success/caution/critical` | **Always use it instead of `alert()`** |
 | Status pill | `.win-pill.success/caution/critical` | |
-| KPI | `.win-kpis .kpi` | 3–5 slots · more than that and the numbers get too small to stand out |
+| KPI | `.win-kpis .kpi` | Only when step 0 of `ui-craft` references/visual-direction.md ended at number boxes · then at most 5 |
 | Toggle switch | `.win-toggle` | |
 | Table | `.win-table` | |
 | Link | `.win-link` | accent-text colour, not accent |

@@ -28,12 +28,14 @@ Real colors, fonts, components (also chart colors) live in the platform parts ab
 ### 0 · Before creating a new page, check whether the project already has a look
 The project's own look beats the platform part's starter theme. Full text, with the two exceptions where you redo 0.1 instead of copying: open `references/existing-look.md` (section 0).
 
+**The order is a redesign, or the look failed the beauty gate** → keep the brand, facts and menu destinations, and go to 0.1 instead of copying.
+
 **Found** → run `python -I scripts/design_tokens.py <folder found> --out docs/DESIGN.md`, then:
 1. Copy the whole structure of the nearest sibling page (same group): `<head>` fonts, top bar, side menu, margins.
 2. `<link>` the existing css file; do not copy tokens into a new file. A new file holds only what is unique to the page and uses the existing `var(--…)`. Mockup: a new page = a new `<section>` in the existing `mockup/<Project>-mockup.html`, not a new file. Link the css while working; at delivery embed it in `<style>` per the single-file rule of the platform part.
 3. Use existing classes for existing components. If a value in this skill conflicts with the project's, use the project's and note it under `ตัดสินใจเอง`.
 
-**Not found** → use the platform part's template, then write 1 line in the project README: `หน้าตา: mockup/<Project>-mockup.html` (`<Project>` = the project name exactly as the line `ชื่อโปรเจกต์` under "กติกา" in `.claude/superuser/CONTEXT.md` (`workspace-rules/document-naming` section 2), such as `Capit-mockup.html`, never an upper-cased code). New project → open `references/existing-look.md` (section 0) for the app character and Figma.
+**Not found** → do section 0.1, build with the platform part's css and component classes, then write 1 line in the project README: `หน้าตา: mockup/<Project>-mockup.html` (`<Project>` = the project name exactly as the line `ชื่อโปรเจกต์` under "กติกา" in `.claude/superuser/CONTEXT.md` (`workspace-rules/document-naming` section 2), such as `Capit-mockup.html`, never an upper-cased code). New project → open `references/existing-look.md` (section 0) for the app character and Figma.
 
 ### 0 b · The project has a mockup of this screen: the mockup is the spec
 Programs came out different from their mockups because the mockup was looked at once and then rebuilt from memory (owner 2026-12-24).
@@ -42,7 +44,7 @@ Programs came out different from their mockups because the mockup was looked at 
 3. **Different on purpose** (the mockup breaks a rule here, or cannot be built) → keep the difference and say it in the report with its reason. The user says it does not look like the mockup → playbook `visual-parity`.
 
 ### 0.1 · Visual direction, before the first screen of a new project or new design
-Open `references/direction-steps.md` (section 0.1): 1 hero screen · reference app · 3 different directions · comparison page · choose 1 · identity.
+Open `references/visual-direction.md`: skeleton from the job (step 0) · 1 hero screen · reference app · 3 different directions · comparison page · choose 1 · identity · beside the owner's other products. A platform part's `mockup-template.html` shows how the component classes are used; never start the page from its layout.
 
 ### 0.2 · Easiest to use, before how it looks (every screen)
 The owner wants the simplest screen a first-time user can finish without help (2026-12-24). When looks and ease conflict, ease wins.
@@ -73,7 +75,7 @@ Open `references/screen-rules.md` (sections 1–8) for the full rules, tables an
 Open `references/review-process.md` (sections 9–10). A mockup sent for approval must pass the beauty gate `ด่านสวย`, scored by a reviewer who did not make it.
 
 ### Do not look AI-made
-Before sending, go through item 3 of `design-gate/no-ai-look`. For HTML work, run its script (with plugin `superuser`, the `ui-scan` hook runs it on every UI file edit; for a live page use `--url`). Every piece also passes eye gate item 3.2 (web pages items 10–14 too), because 0 script findings does not mean pass. If 2 or more AI signs show on one page, fix them first: table in [`references/states-and-checks.md`](references/states-and-checks.md) (section 10). HTML/React pages also go through the Vercel guidelines: `references/review-process.md`.
+Before sending, go through item 3 of `design-gate/no-ai-look`. For HTML work, run its script (with plugin `superuser`, the `ui-scan` hook runs it on every UI file edit; for a live page use `--url`). Every piece also passes eye gate item 3.2 (web pages items 10–14 too), because 0 script findings does not mean pass. Then run its `layout_scan.py` on the rendered page, which sees the repeated skeleton that the code scan cannot. HTML/React pages also go through the Vercel guidelines: `references/review-process.md`.
 
 ## Check before done
 - Spacing from the scale, at most 5 font sizes, 1 primary button, the 5 states present, contrast passes.
@@ -85,7 +87,7 @@ Before sending, go through item 3 of `design-gate/no-ai-look`. For HTML work, ru
 ## References
 | When | Open |
 |---|---|
-| Sections 0 · 0.1 (existing look · Figma · visual direction) | [`references/existing-look.md`](references/existing-look.md) · [`references/direction-steps.md`](references/direction-steps.md) · [`references/visual-direction.md`](references/visual-direction.md) |
+| Sections 0 · 0.1 (existing look · Figma · visual direction) | [`references/existing-look.md`](references/existing-look.md) · [`references/visual-direction.md`](references/visual-direction.md) |
 | Sections 1–8 | [`references/screen-rules.md`](references/screen-rules.md) · [`references/scales.md`](references/scales.md) · [`references/depth-and-flourish.md`](references/depth-and-flourish.md) |
-| Sections 9–10, states, selected state of buttons and tabs, checklists, AI signs | [`references/review-process.md`](references/review-process.md) · [`references/states-and-checks.md`](references/states-and-checks.md) |
+| Sections 9–10, states, selected state of buttons and tabs, checklists | [`references/review-process.md`](references/review-process.md) · [`references/states-and-checks.md`](references/states-and-checks.md) |
 | Choosing a direction · when a section points to it | [`references/app-character.md`](references/app-character.md) · [`references/font-voice.md`](references/font-voice.md) · [`references/web-looks.md`](references/web-looks.md) · [`references/figma-to-code.md`](references/figma-to-code.md) · [`references/live-and-variants.md`](references/live-and-variants.md) · [`references/mockup-start-page.md`](references/mockup-start-page.md) · [`references/ux-spec-outputs.md`](references/ux-spec-outputs.md) · [`references/sources.md`](references/sources.md) |

@@ -34,6 +34,7 @@ The 3 layers (principle · skill · playbook), which layer a sentence belongs to
 | Long video (tutorial · review · interview · narrated presentation) | [`references/long-video.md`](references/long-video.md) + [`studio-video-audio-craft.md`](../video-editing/references/studio-video-audio-craft.md) | `video-script` · `video-editing` · `video-editing` part `narration-th` | `video` |
 | Audio (sonic logo · jingle · voice-over · podcast) | [`references/audio.md`](references/audio.md) + [`studio-video-audio-craft.md`](../video-editing/references/studio-video-audio-craft.md) | `video-editing` part `narration-th` · `video-script` · `video-editing` · `brand-kit` | `video` · `brand-setup` |
 | Motion graphics · animated logo | [`video-editing/references/motion-twelve-principles.md`](../video-editing/references/motion-twelve-principles.md) | `video-editing` | `video` |
+| Character or animal animation (walk, breathe, react) | [`references/character-animation.md`](references/character-animation.md) + [`motion-twelve-principles.md`](../video-editing/references/motion-twelve-principles.md) | `creature-animation` · `image-generation` · `video-editing` | `animation` |
 | YouTube thumbnail | [`references/thumbnail.md`](references/thumbnail.md) | `design-by-type` | `image-series` |
 | Product images (Shopee · Lazada · TikTok Shop) | [`references/product-images.md`](references/product-images.md) | `marketplace-product-images` · `image-generation` | `image-series` |
 | LINE stickers · rich menu | [`references/line.md`](references/line.md) | `line-design`| `image-series` |
