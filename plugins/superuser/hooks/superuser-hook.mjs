@@ -2695,6 +2695,11 @@ function selfTest() {
     ...[["ข้อมูลลูกค้าเก็บกี่วันตามกฎหมาย", "diagrams"]].map(([s, k]) => [`ตัวบอก skill: "${s}" → ไม่เปิด ${k}`, [], false, () => routes(s).includes(k)]),
     // แถว go ต้องไม่จับโดเมน .go.th ของเว็บราชการไทย แต่ยังจับไฟล์ .go (ผู้ตรวจรอบ 3 · 2026-12-10)
     ...[["ช่วยดูหน้า https://www.rd.go.th/2818.html", "stack-go"], ["dol.go.th ค่าโอน", "stack-go"]].map(([s, k]) => [`ตัวบอก skill: "${s}" → ไม่เปิด ${k}`, [], false, () => routes(s).includes(k)]),
+    // คำว่า หมา ซ่อนอยู่ในคำว่า หมาย และ character/cat กับ move เป็นคำของงานโค้ดด้วย (ผู้ตรวจ 2026-12-27)
+    ...["นัดหมายเดินทางพรุ่งนี้", "ช่วยสรุปกฎหมายการเดินรถให้หน่อย", "หมายเหตุ: ขยับปุ่มไปทางซ้าย 4px", "เป้าหมายคือวิ่ง 10 กม.", "พาสุนัขเดินทางขึ้นเครื่องบิน", "the character set must move to utf8mb4", "cat file.txt then move it to backup", "หมากรุกเดินยังไง", "ปศุสัตว์วิ่งราคาขึ้น"]
+      .map((s) => [`ตัวบอก skill: "${s}" → ไม่เปิด creature-animation`, [], false, () => routes(s).includes("creature-animation")]),
+    ...["ทำคลิปแมวเดิน", "อยากให้มาสคอตขยับได้", "ทำแอนิเมชันหมาวิ่ง", "make a video of a cat walking", "animate our mascot", "make my mascot walk naturally", "a cat that walks across the screen", "a walking cat for the landing page", "ขอภาพเคลื่อนไหวของแมว", "อยากได้คลิปม้าวิ่ง", "ทำคลิปนกบิน", "animate a horse", "create a looping GIF of a puppy running"]
+      .map((s) => [`ตัวบอก skill: "${s}" → creature-animation`, [], true, () => routes(s).includes("creature-animation")]),
     ...[["fix main.go handler", "stack-go"], ["tokio runtime panic", "stack-rust"]].map(([s, k]) => [`ตัวบอก skill: "${s}" → ${k}`, [], true, () => routes(s).includes(k)]),
     ["ตัวบอก skill: เทียบ → answer-shape", [], true, () => routes("เปรียบเทียบ PostgreSQL กับ SQL Server").includes("human-writing")],
     ["ตัวบอก skill: โค้ด python → simplify + lazy-coding + stack-python (ตรงกับตาราง skill ใน CLAUDE.global.md)", [], true, () => { const r = routes("เขียนสคริปต์ Python อ่าน csv"); return ["superuser:ground-rules", "code-craft", "stack-python"].every((s) => r.includes(s)); }],

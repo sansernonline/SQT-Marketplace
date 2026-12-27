@@ -1,12 +1,13 @@
 {
  "plugin": "graphic-design",
- "version": "0.64.3",
+ "version": "1.1.0",
  "description": "Creative design beyond product UI — brand kits, AI image generation and briefs with style consistency, social media formats, marketplace product images, YouTube thumbnails, print-ready files, campaign sets, LINE rich menus, app and UI icons, video editing with Thai subtitles and narration, speaking scripts, motion basics, and a design-review checklist.",
  "cross": [],
  "skills": [
   "brand-kit",
   "campaign-set",
   "copy-claims-check",
+  "creature-animation",
   "design-by-type",
   "design-principles",
   "design-review",
@@ -109,6 +110,159 @@
   }
  ],
  "playbooks": [
+  {
+   "name": "animation",
+   "title": "make a character or animal move naturally",
+   "when": "an animal, mascot or character must walk, breathe, blink or react in a clip · a moving character looks floaty, stiff, jerky or fake",
+   "done": "The motion check passes · the critic finds no floating head, sliding foot or jerk on the frame sheet · the character matches the approved still · the settings are saved beside the clip\n\nEvery visual piece also passes superuser `design-gate/no-ai-look`: the eye gate by a fresh `design-critic` and a `no-ai-look:` line in the report.",
+   "steps": [
+    {
+     "n": 1,
+     "text": "Understand: who the character is, what it does in the clip, where the clip will be posted and at what size, and any picture the owner already likes · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 2,
+     "text": "Lock the look on one still: proportions, markings, face, a background that stands out from the coat; friendly at first sight and every shape readable at 200 px wide · ใคร: `image-artist` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "image-artist"
+      ],
+      "raw": "`image-artist` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 3,
+     "text": "Pick the method from the `creature-animation` table (stays in place, or carries weight) and write the actions with their seconds · ใคร: `art-director` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "art-director"
+      ],
+      "raw": "`art-director` ตัวใหม่"
+     },
+     "skills": [
+      "creature-animation"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 4,
+     "text": "Set the motion and run the check: planted paws slide 0, neck holds, loop closes, jolt near the calm walk · ใคร: `video-editor` ตัวใหม่",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "video-editor"
+      ],
+      "raw": "`video-editor` ตัวใหม่"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 5,
+     "text": "Make the small preview and one sheet of frames covering a full step; fix and repeat until the sheet is right, before any full render · ใคร: `video-editor` ตัวเดิม (ถือค่าการเคลื่อนไหว)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "video-editor"
+      ],
+      "raw": "`video-editor` ตัวเดิม (ถือค่าการเคลื่อนไหว)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 6,
+     "text": "Render in full, then add sound, text and the product picture per `video-editing` when the brief asks for them · ใคร: `video-editor` ตัวเดิม (ถือค่าการเคลื่อนไหว)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "video-editor"
+      ],
+      "raw": "`video-editor` ตัวเดิม (ถือค่าการเคลื่อนไหว)"
+     },
+     "skills": [
+      "video-editing"
+     ],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 7,
+     "text": "Check (ตรวจ) the finished file against every item of `character-animation.md`, from a frame sheet and full-size frames, and compare the character with the approved still · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": false,
+      "user": false,
+      "agents": [
+       "design-critic"
+      ],
+      "raw": "`design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    },
+    {
+     "n": 8,
+     "text": "Report: the clip, its size, length and frame rate, what was checked and how, whether it has sound, and the settings to make it again · ใคร: หัวหน้าทีม",
+     "sub": [],
+     "phase": "",
+     "who": {
+      "lead": true,
+      "user": false,
+      "agents": [],
+      "raw": "หัวหน้าทีม"
+     },
+     "skills": [],
+     "commands": [],
+     "playbooks": [],
+     "approval": false
+    }
+   ],
+   "shared": false
+  },
   {
    "name": "asset-cleanup",
    "title": "organize design files",

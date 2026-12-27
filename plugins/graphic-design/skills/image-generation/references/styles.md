@@ -11,6 +11,7 @@ Always send the exclusions: `text, letters, watermark, logo` plus the extras for
 | `watercolor` | `hand-painted watercolor illustration, visible paper texture, soft edges, light washes` | `photo, 3d, hard vector edges, neon` |
 | `line` | `single-colour line art, even stroke weight, minimal, lots of white space` | `photo, shading, colour fills, texture` |
 | `isometric` | `isometric illustration, 30 degree angle, clean geometry, consistent light from top left` | `perspective distortion, photo, blur` |
+| `soft-real` | `lifelike illustration of a round, cute animal, individual fur strands, detailed glassy eyes, soft window light from the left, contact shadow, blurred room` | `flat vector, outlines, plastic skin, 3d toy, human expression` |
 
 ## Example — a Thai spa, `photo` style
 

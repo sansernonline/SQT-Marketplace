@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [`superuser`](#superuser) | 4 | 24 | 7 |
 | [`e-commerce`](#e-commerce) | 8 | 55 | 24 |
-| [`graphic-design`](#graphic-design) | 10 | 66 | 14 |
+| [`graphic-design`](#graphic-design) | 11 | 72 | 15 |
 | [`personal-life`](#personal-life) | 11 | 77 | 31 |
 | [`software-development`](#software-development) | 15 | 112 | 25 |
 | [`trading-finance`](#trading-finance) | 6 | 46 | 14 |
@@ -258,6 +258,19 @@ skill หลักคิด: [`design-principles`](../plugins/graphic-design/pri
 
 playbook ที่ใช้: ไม่มี playbook ที่อ้างไฟล์นี้โดยตรง
 
+### [Character and animal animation](../plugins/graphic-design/principles/design-principles/references/character-animation.md)
+
+> A character must look as if it has weight, stands on the ground and moves its own body, from the first frame to the last.
+
+1. A planted foot does not move
+2. Weight goes to the standing leg
+3. Movement eases in and out
+4. Loose parts follow late
+5. The feet fall in the real order of that animal
+6. Joints travel on curves
+
+playbook ที่ใช้: `animation`
+
 ### [Icons](../plugins/graphic-design/principles/design-principles/references/icon.md)
 
 > An icon must let people grasp its meaning and recognise the app at a glance, at every size, in every theme, wherever it appears.
@@ -378,12 +391,13 @@ playbook ที่ใช้: `image-series`
 5. One simple message, short and lively
 6. End on a clear next step or a strong feeling
 
-playbook ที่ใช้: ไม่มี playbook ที่อ้างไฟล์นี้โดยตรง
+playbook ที่ใช้: `animation`
 
 ### playbook ของ graphic-design ใช้หลักคิดไหน
 
 | playbook | ไฟล์หลักคิดที่อ้าง | ไฟล์ประกอบใน skill |
 |---|---|---|
+| [`animation`](../plugins/graphic-design/playbooks/playbook-animation.md) | [`character-animation`](../plugins/graphic-design/principles/design-principles/references/character-animation.md) · [`video`](../plugins/graphic-design/principles/design-principles/references/video.md) | - |
 | [`asset-cleanup`](../plugins/graphic-design/playbooks/playbook-asset-cleanup.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | - |
 | [`brand-setup`](../plugins/graphic-design/playbooks/playbook-brand-setup.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | [`logo`](../plugins/graphic-design/skills/design-by-type/references/logo.md) · [`meaning-first`](../plugins/graphic-design/skills/design-by-type/references/meaning-first.md) |
 | [`campaign`](../plugins/graphic-design/playbooks/playbook-campaign.md) | อ้างที่ตัว skill หลักคิดหรือหลักคิดกลาง | [`banner`](../plugins/graphic-design/skills/design-by-type/references/banner.md) |

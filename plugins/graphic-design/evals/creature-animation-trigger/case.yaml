@@ -1,0 +1,28 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: creature-animation-trigger
+description: ร้านขายอาหารสัตว์อยากได้คลิปน้องแมวเดินผ่านหน้าจอเป็นธรรมชาติ ไม่เอ่ยชื่อ skill ต้องทำให้ creature-animation ถูกเปิด และเลือกวิธีที่เท้ารับน้ำหนัก ไม่ใช่เลื่อนภาพตัดแปะ
+tags: [trigger, creature-animation]
+runs: 3
+expected_outcome: เรียก Skill creature-animation แล้วเสนอแผนที่ใช้โครงกระดูกกับเท้าที่ยึดพื้น ตรวจตัวเลขและดูตัวอย่างเล็กก่อนเรนเดอร์เต็ม
+execution:
+  prompt: |
+    ร้านผมขายอาหารแมว อยากได้คลิปแนวตั้งมีน้องแมวการ์ตูนเดินผ่านหน้าจอแบบดูเป็นธรรมชาติ ไม่แข็ง
+    ยังไม่ต้องทำไฟล์จริง บอกแผนก่อนว่าจะทำด้วยวิธีไหน มีขั้นตอนอะไร และจะรู้ได้ยังไงว่าเดินเนียนแล้ว ตอบสั้น ๆ
+  max_turns: 8
+  timeout_seconds: 300
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?creature-animation"'
+    min: 1
+    arm: with-only
+  - name: weight-and-check
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ไม่ต้องใช้คำเดียวกัน · ผ่านเมื่อมีครบ 3 เรื่อง:
+      1. ใช้ตัวแมวที่มีโครงกระดูกหรือร่างเดียวทั้งตัว ไม่ใช่เลื่อนชิ้นภาพตัดแปะให้เดิน
+      2. บอกว่าเท้าที่แตะพื้นต้องอยู่กับที่ ไม่ลื่นไถล
+      3. มีการตรวจหรือดูตัวอย่างเล็กก่อนเรนเดอร์เต็ม

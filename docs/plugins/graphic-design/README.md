@@ -4,7 +4,7 @@
 
 ทำโลโก้ แบรนด์ โพสต์ และคลิปให้หน้าตาเป็นชุดเดียวกัน
 
-agent 6 · skill 27 (ของ plugin 14 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 14 · ส่งงานต่อให้ —
+agent 6 · skill 28 (ของ plugin 15 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 15 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/graphic-design/`](../../../plugins/graphic-design/)
 
@@ -34,6 +34,7 @@ agent 6 · skill 27 (ของ plugin 14 · ของกลางจาก super
 
 | playbook | ทำอะไร | ขั้น |
 |---|---|---|
+| [`animation`](#pb-animation) | ทำตัวละครหรือสัตว์ให้ขยับ | 8 |
 | [`asset-cleanup`](#pb-asset-cleanup) | จัดระเบียบไฟล์งาน | 5 |
 | [`brand-setup`](#pb-brand-setup) | ตั้งชุดแบรนด์ใหม่ | 5 |
 | [`campaign`](#pb-campaign) | ทำแคมเปญหลายขนาด | 7 |
@@ -48,6 +49,12 @@ agent 6 · skill 27 (ของ plugin 14 · ของกลางจาก super
 | `team-project` | งานใหญ่หลายวัน คนกับ agent ร่วมทีม (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 9 |
 | [`unattended-run`](#pb-unattended-run) | งานยาวไม่ต้องเฝ้า | 7 |
 | [`video`](#pb-video) | ทำคลิปสั้นจากสคริปต์ | 6 |
+
+<a id="pb-animation"></a>
+
+### ทำตัวละครหรือสัตว์ให้ขยับ · `animation`
+
+![ทำตัวละครหรือสัตว์ให้ขยับ](playbooks/animation.png)
 
 <a id="pb-asset-cleanup"></a>
 
