@@ -197,7 +197,7 @@
 
 ---
 
-## Skills (51)
+## Skills (52)
 
 ### 1. web-service-essentials
 **ใช้กับ:** developer, devops-engineer, fintech-compliance-officer, hipaa-officer, insurance-compliance-officer, legal-compliance-officer, security-engineer, solution-architect, system-analyst
@@ -523,6 +523,11 @@
 
 ---
 
+### 52. windows-sandbox
+**Description:** Use for Windows Sandbox, a .wsb file, or trying an unknown .exe safely
+
+---
+
 ## Commands (1)
 
 ### 1. /api-design `<feature>`
@@ -600,7 +605,7 @@ SQT-Marketplace/
 │       ├── .claude-plugin/
 │       │   └── plugin.json
 │       ├── agents/         (37 files)
-│       ├── skills/         (51 skill + 1 คำสั่ง)
+│       ├── skills/         (52 skill + 1 คำสั่ง)
 │       └── (hook อยู่ใน plugins/superuser/hooks/)
 ├── docs/
 │   ├── INSTALL.md
