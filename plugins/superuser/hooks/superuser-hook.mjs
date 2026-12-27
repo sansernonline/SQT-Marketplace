@@ -2695,6 +2695,10 @@ function selfTest() {
     ...[["ข้อมูลลูกค้าเก็บกี่วันตามกฎหมาย", "diagrams"]].map(([s, k]) => [`ตัวบอก skill: "${s}" → ไม่เปิด ${k}`, [], false, () => routes(s).includes(k)]),
     // แถว go ต้องไม่จับโดเมน .go.th ของเว็บราชการไทย แต่ยังจับไฟล์ .go (ผู้ตรวจรอบ 3 · 2026-12-10)
     ...[["ช่วยดูหน้า https://www.rd.go.th/2818.html", "stack-go"], ["dol.go.th ค่าโอน", "stack-go"]].map(([s, k]) => [`ตัวบอก skill: "${s}" → ไม่เปิด ${k}`, [], false, () => routes(s).includes(k)]),
+    ...["เปิดไฟล์ setup.exe ใน Windows Sandbox ให้หน่อย", "ทำไฟล์ .wsb ให้ที", "โหลดโปรแกรมนี้มาไม่รู้ว่าปลอดภัยไหม", "run this unknown installer", "is this exe safe to run?", "sandbox ของ windows เปิดไม่ขึ้น", "test an unknown program safely", "ลองรันไฟล์ setup.exe แบบไม่กระทบเครื่อง", "มีไฟล์ exe แปลกๆ อยากลองเปิดดู"]
+      .map((s) => [`ตัวบอก skill: "${s}" → windows-sandbox`, [], true, () => routes(s).includes("windows-sandbox")]),
+    ...["ต่อ payment gateway แบบ sandbox", "โค้ด sandbox ของ Codex คืออะไร", "ตัดหน้าต่าง windows ของบ้าน", "our app handles untrusted input", "app ลงทุนนี้ปลอดภัยไหม", "ไฟล์ Excel นี้ส่งให้ลูกค้าปลอดภัยไหม", "ไฟล์ .env commit ขึ้น git ปลอดภัยไหม", "โปรแกรมบัญชีนี้เก็บข้อมูลปลอดภัยไหม", "is this program safe from sql injection", "ลงโปรแกรมสแกนไวรัส"]
+      .map((s) => [`ตัวบอก skill: "${s}" → ไม่เปิด windows-sandbox`, [], false, () => routes(s).includes("windows-sandbox")]),
     // คำว่า หมา ซ่อนอยู่ในคำว่า หมาย และ character/cat กับ move เป็นคำของงานโค้ดด้วย (ผู้ตรวจ 2026-12-27)
     ...["นัดหมายเดินทางพรุ่งนี้", "ช่วยสรุปกฎหมายการเดินรถให้หน่อย", "หมายเหตุ: ขยับปุ่มไปทางซ้าย 4px", "เป้าหมายคือวิ่ง 10 กม.", "พาสุนัขเดินทางขึ้นเครื่องบิน", "the character set must move to utf8mb4", "cat file.txt then move it to backup", "หมากรุกเดินยังไง", "ปศุสัตว์วิ่งราคาขึ้น"]
       .map((s) => [`ตัวบอก skill: "${s}" → ไม่เปิด creature-animation`, [], false, () => routes(s).includes("creature-animation")]),

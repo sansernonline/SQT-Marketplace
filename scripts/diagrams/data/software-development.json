@@ -53,7 +53,8 @@
   "test-automation",
   "ui-craft",
   "web-audit",
-  "web-service-essentials"
+  "web-service-essentials",
+  "windows-sandbox"
  ],
  "core_skills": [
   "superuser",
