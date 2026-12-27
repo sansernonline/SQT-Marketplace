@@ -19,6 +19,7 @@ No setup and no API key needed → generate with the session's tool → draw a f
 | `watercolor` | Hand-painted watercolor | Thai themes, crafts, cafes, florists, children's work |
 | `line` | Single-colour line art | Manuals, documents, pages that must be very plain |
 | `isometric` | Angled 3D view | Explaining systems, factories, IoT, logistics |
+| `soft-real` | Lifelike animal with real-looking fur and eyes, still round and cute | Pet shops, pet food, vets, children's stories |
 
 - The user already said → use that
 - You can ask → ask together with the other start-of-work questions in one message
@@ -60,6 +61,7 @@ The line between the two skills: **this file decides how to get the images** (ge
 - At least 3 layers: background · middle · front · add depth with gradients and soft shadows
 - Include details that tell what the thing is (a printed pattern drawn as flat shapes, leaf veins, steam lines); a real material surface such as wood grain or woven cloth goes raster per the medium rule above · draw with curved `path`s, not just `rect` and `circle`
 - Flat, paper-cut or geometric looks only; for a photo style, a figure or a textured object use route 3 instead of faking it
+- **Exception, an animal with fur** (style `soft-real`, or an animal asked for with no style named): draw it hair by hair with `scripts/fur_render.py`, per [`references/furry-animal.md`](references/furry-animal.md). The output is a PNG, so the SVG-only rules above (1 `.svg` per image, no real texture) do not apply to it
 - Colours only from `image-style.md` · the same line weight, corner radius and light direction in every image
 - 1 file per image `public/images/<name>.svg` · `viewBox` follows the aspect ratio in `image-list.md` · do not embed in HTML
 - Render to PNG and look at it for real with playwright (`_to_delete/`) → **guess test**: a subagent (haiku · answers in at most 3 lines) that does not know the file name must say what the image shows → a second reviewer scores the beauty gate (`ui-craft` (plugin `software-development`) item 9 · answers in at most 10 lines) · if it fails, fix once → if it still fails → go to route 3 for the whole set
@@ -93,6 +95,7 @@ Hard rules of the two absorbed jobs (full steps in each file):
 
 | When | Open |
 |---|---|
+| Drawing a furry animal that looks real (`แมวเหมือนจริง`, a dog with real fur) with no image tool | [references/furry-animal.md](references/furry-animal.md) |
 | Writing a brief and prompt for an AI image | [references/prompt-brief.md](references/prompt-brief.md) · [references/prompt-anatomy.md](references/prompt-anatomy.md) |
 | Tool differences (negative field, Thai text, aspect ratio) | [references/model-differences.md](references/model-differences.md) |
 | A model brief-to-prompt example | [references/prompt-worked-example.md](references/prompt-worked-example.md) |
@@ -277,6 +280,78 @@ Before handing over, run the check in `design-gate/no-ai-look` (section 3): its 
 | 3 | Extend top by 42% for 9:16 — "continue the cream wall, no objects" | Outpaint top only | Pass; top area is clean text space |
 
 Verification: face of glass, layer colours, light from right, palette — all unchanged. Saved as `matcha26-bg-v04.png`.
+
+
+## reference: furry-animal.md
+
+# Furry animal — soft, round and lifelike, drawn hair by hair
+
+Open when route 2 (no image tool in the session) must show an animal with fur and the look is not flat, line, mascot or paper cut. The animal keeps cute, round proportions; the fur, eyes and light are what make it look real. It is a lifelike illustration, not a photo: if the user needs a real photo, use route 1 or 3.
+
+Checked 2026-12-25: the sample cat in `assets/furry-cat/` rendered at 1200 × 1320 px in about 7 seconds.
+
+## Steps
+
+1. Copy `assets/furry-cat/` to the job's temp folder and start from it. For another cat, change only the patch shapes and colours. For another animal, redraw the shapes and keep the layer order.
+2. Paint colour, markings, light and shadow in the layer SVGs, with blurred shapes. The hairs take their colour from there, so a flat layer gives flat fur.
+3. Set the direction and length of the fur in `job.json`. Each `flow` point is `[x, y, angle, length]`: 0 right, 90 down, 180 left, 270 up.
+4. Render, then open the PNG with `Read` at full size and at 400 px wide.
+
+```bash
+python <skill>/scripts/fur_render.py <job>/job.json --out _to_delete/<date>-<job>/animal.png
+```
+
+## Layer order (back to front)
+
+| Layer | Fur | What it holds |
+|---|---|---|
+| `back` | no | Blurred room, floor, one wide soft shadow and one small dark shadow where the body touches the floor |
+| `tail`, `body`, `hind`, `legs`, `fpaw` | yes | Narrow shoulders, wider hips, two front legs with a soft gap between them, hind paws at the sides, front paws as their own rounded shape |
+| `toes` | no | Short, soft toe lines |
+| `earback`, `earin`, `tuft` | back and tuft | Ears behind the head, blurred pink inside, loose pale hairs (`"loose": true` draws hairs with no shape under them) |
+| `head` | yes | Round head, coat patches that run from the ears down past the eyes |
+| `muzzle`, `face` | muzzle only | Two small puffs, then eyes, nose, mouth and whiskers on top |
+
+## Proportions: use a young animal's
+
+The first version (2026-12-25) kept cartoon proportions and put real eyes and spiky fur on them. The owner called it scary and out of proportion. What fixed it:
+
+- **Head** round, nearly as tall as wide (190 x 160 on the sample) and about as wide as the hips, not a flat wide oval.
+- **Body** with anatomy: neck, shoulders, two front legs, haunches. One plain blob looks wrong once it has real fur.
+- **Eyes** big (each about a fifth of the head's width), just below the middle of the head, about one eye-width apart.
+- **Nose and mouth** tiny and close together, right under the eyes.
+
+## Keep it gentle
+
+- **Pupils wide open:** about three quarters of the iris, in warm dark brown. A bright yellow iris with a small pupil stares at the viewer.
+- **Rim soft and brown,** thin and slightly blurred. No black outline, no slanted outer corner.
+- **Catchlights:** one large, one small, in the same place in both eyes.
+- **Fur short, fine and calm:** length 3 to 9 on a 400-unit canvas, `width` 0.6, `density` 1.9, `soft` 0.5. Long thick hairs turn into spikes.
+- **Fur direction:** away from the nose, up the forehead, out over the cheeks, down the chest, along the tail.
+- **Patches in soft tones** (warm grey, not near-black), with a slightly soft edge.
+- **Whiskers** thin, few and tapered; they never cross the eyes.
+
+## Make every shape readable
+
+The second version (2026-12-25) put a white cat on a cream wall with pale shading, and the owner could not see the shapes.
+
+- **Background against the animal:** a clearly different hue and darker value than the main coat. White or cream cat: muted teal or green wall. Dark animal: pale wall.
+- **Edge shading:** along the inside of each outline (head, ears, body, legs) a blurred warm-brown stroke, 7 to 12 units wide, 40 to 60 % opacity. It turns the form without drawing a line.
+- **Where parts overlap:** a stronger soft shadow under the chin, beside the front legs, between them, and above the hind paws. Fade the leg shadows out at the top.
+- Paint these shadows on the layer behind or inside a clip, never as a see-through shape in a layer with fur: it grows dark hairs.
+- **Legs are not posts:** wider at the shoulder, a slight bend at the elbow, narrower at the wrist, then a round paw. Shade their sides with a wide soft stroke (8 units, blur 4), not a narrow dark one, which looks stiff.
+- **Front paws are rounded domes,** drawn as their own layer, wider than the wrist, with a scalloped lower edge and 3 short curved toe lines. A leg that simply widens at the bottom looks flat.
+- Patch edges blurred by about 1 unit, not 3.
+
+## Check before sending
+
+- [ ] At 200 px wide, head, ears, body, both front legs, paws and tail can each be pointed at
+
+- [ ] Fur breaks the outline all the way round, and no straight edge shows in the ears or on the paws
+- [ ] Seen fresh, it looks friendly: no stare, no spikes, no hard black round the eyes
+- [ ] Both eyes look the same way, and the light comes from the same side everywhere
+- [ ] The body sits on the floor: contact shadow visible
+- [ ] At 400 px wide the face still reads at once
 
 
 ## reference: model-differences.md
@@ -596,6 +671,7 @@ Always send the exclusions: `text, letters, watermark, logo` plus the extras for
 | `watercolor` | `hand-painted watercolor illustration, visible paper texture, soft edges, light washes` | `photo, 3d, hard vector edges, neon` |
 | `line` | `single-colour line art, even stroke weight, minimal, lots of white space` | `photo, shading, colour fills, texture` |
 | `isometric` | `isometric illustration, 30 degree angle, clean geometry, consistent light from top left` | `perspective distortion, photo, blur` |
+| `soft-real` | `lifelike illustration of a round, cute animal, individual fur strands, detailed glassy eyes, soft window light from the left, contact shadow, blurred room` | `flat vector, outlines, plastic skin, 3d toy, human expression` |
 
 ## Example — a Thai spa, `photo` style
 
@@ -630,6 +706,8 @@ Composition: eye-level, subject in left third, empty space on the right for the 
 # Draw SVG with care — you can tell what the picture is at once
 
 > **Scope** (impeccable visualize): SVG is for flat, paper-cut and geometric work. A picture that needs perspective, real shadow or material texture is made as a raster image (`image-generation` route 1 or 3), not faked with SVG filters. The one texture SVG keeps is the faint paper-fibre layer of `paper-cut-geometric`, because there the whole picture is paper. Read the techniques below as the limit of what SVG does well.
+
+> An animal with fur that should look real is not drawn with this file: open [`furry-animal.md`](furry-animal.md).
 
 Goal → illustrations at a level usable on a real website, not sketches · someone seeing it for the first time must say what it is within 2 seconds.
 

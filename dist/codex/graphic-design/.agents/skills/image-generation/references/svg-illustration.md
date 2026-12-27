@@ -2,6 +2,8 @@
 
 > **Scope** (impeccable visualize): SVG is for flat, paper-cut and geometric work. A picture that needs perspective, real shadow or material texture is made as a raster image (`image-generation` route 1 or 3), not faked with SVG filters. The one texture SVG keeps is the faint paper-fibre layer of `paper-cut-geometric`, because there the whole picture is paper. Read the techniques below as the limit of what SVG does well.
 
+> An animal with fur that should look real is not drawn with this file: open [`furry-animal.md`](furry-animal.md).
+
 Goal → illustrations at a level usable on a real website, not sketches · someone seeing it for the first time must say what it is within 2 seconds.
 
 ## Steps — draw one image at a time, do not draw the whole set in one file in a rush

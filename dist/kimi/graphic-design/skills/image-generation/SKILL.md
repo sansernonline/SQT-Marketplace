@@ -20,6 +20,7 @@ No setup and no API key needed → generate with the session's tool → draw a f
 | `watercolor` | Hand-painted watercolor | Thai themes, crafts, cafes, florists, children's work |
 | `line` | Single-colour line art | Manuals, documents, pages that must be very plain |
 | `isometric` | Angled 3D view | Explaining systems, factories, IoT, logistics |
+| `soft-real` | Lifelike animal with real-looking fur and eyes, still round and cute | Pet shops, pet food, vets, children's stories |
 
 - The user already said → use that
 - You can ask → ask together with the other start-of-work questions in one message
@@ -61,6 +62,7 @@ The line between the two skills: **this file decides how to get the images** (ge
 - At least 3 layers: background · middle · front · add depth with gradients and soft shadows
 - Include details that tell what the thing is (a printed pattern drawn as flat shapes, leaf veins, steam lines); a real material surface such as wood grain or woven cloth goes raster per the medium rule above · draw with curved `path`s, not just `rect` and `circle`
 - Flat, paper-cut or geometric looks only; for a photo style, a figure or a textured object use route 3 instead of faking it
+- **Exception, an animal with fur** (style `soft-real`, or an animal asked for with no style named): draw it hair by hair with `scripts/fur_render.py`, per [`references/furry-animal.md`](references/furry-animal.md). The output is a PNG, so the SVG-only rules above (1 `.svg` per image, no real texture) do not apply to it
 - Colours only from `image-style.md` · the same line weight, corner radius and light direction in every image
 - 1 file per image `public/images/<name>.svg` · `viewBox` follows the aspect ratio in `image-list.md` · do not embed in HTML
 - Render to PNG and look at it for real with playwright (`_to_delete/`) → **guess test**: a subagent (haiku · answers in at most 3 lines) that does not know the file name must say what the image shows → a second reviewer scores the beauty gate (`ui-craft` (plugin `software-development`) item 9 · answers in at most 10 lines) · if it fails, fix once → if it still fails → go to route 3 for the whole set
@@ -94,6 +96,7 @@ Hard rules of the two absorbed jobs (full steps in each file):
 
 | When | Open |
 |---|---|
+| Drawing a furry animal that looks real (`แมวเหมือนจริง`, a dog with real fur) with no image tool | [references/furry-animal.md](references/furry-animal.md) |
 | Writing a brief and prompt for an AI image | [references/prompt-brief.md](references/prompt-brief.md) · [references/prompt-anatomy.md](references/prompt-anatomy.md) |
 | Tool differences (negative field, Thai text, aspect ratio) | [references/model-differences.md](references/model-differences.md) |
 | A model brief-to-prompt example | [references/prompt-worked-example.md](references/prompt-worked-example.md) |

@@ -172,6 +172,7 @@ For medium tasks and up, pick **1** playbook and read the whole file before star
 | [`icon-set`](../../playbooks/playbook-icon-set.md) | A family of screen or brand icons · app icon and favicon in every size |
 | [`print-job`](../../playbooks/playbook-print-job.md) | Flyer · name card · banner · sticker · box · booklet going to a print shop or print-on-demand |
 | [`video`](../../playbooks/playbook-video.md) | Reels · TikTok · Shorts · video ads · animated text · animated logo |
+| [`animation`](../../playbooks/playbook-animation.md) | An animal, mascot or character that walks, breathes or reacts · a moving character looks floaty or fake |
 | [`asset-cleanup`](../../playbooks/playbook-asset-cleanup.md) | Messy files, lost logo · names like final_v2_REAL.png |
 | [`review`](../../playbooks/playbook-review.md) | Check a design before sending or going live — your own work or the user's |
 | [`unattended-run`](../../playbooks/playbook-unattended-run.md) | Long or multi-step work while the user is away — "finish it, I'll check later" · "don't ask" |

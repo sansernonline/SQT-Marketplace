@@ -13,7 +13,6 @@ The main rules are in `SKILL.md`. This file holds the examples and the full chec
 7. [Buttons repeated on every row](#buttons-repeated-on-every-row--which-kind-section-3)
 8. [Selected state of buttons, tabs and segmented controls](#selected-state-of-buttons-tabs-and-segmented-controls-section-6)
 9. [How to measure contrast](#how-to-measure-contrast-section-5)
-10. [Signs that give away AI drawing, and the fix](#signs-that-give-away-ai-drawing--fix-to-section-10)
 
 ---
 
@@ -94,7 +93,7 @@ Take screenshots of the hero screen + 2 frequently used pages, in both themes, a
 **Platform notes (axes identity · color power · depth and imagery):**
 
 - **Every platform:** the app frame (title bar · header bar · toolbar · rail · nav · borders) is gray-black lines and icons, not tinted with the brand color unless the user says so · the brand color lives in the data and primary buttons
-- **web · mobile:** status labels are solid-background, not thin white outlines · a large solid block of color = the main-number card · hero · chart
+- **web · mobile:** status labels are solid-background, not thin white outlines · a large solid block of color = whatever answers the screen's first question (`visual-direction.md` step 0), not a number box added for the score
 - **Windows · depth and imagery axis:** depth uses Mica and Fluent elevation, no extra card shadows, and icons use Fluent — doing this does not count as a failed item
 - **Windows:** color comes through the 3×16px selection bar · hero screen · main metric numbers (Key Performance Indicator · KPI) and charts · 1 primary button · status labels are a 6–8px dot + text, not a solid background, and the notice bar is a neutral background (`ui-craft` part `windows-app-design` → `references/patterns.md` items 7–8) — doing this does not count as a failed item
 
@@ -103,7 +102,7 @@ Below 4 on any axis = level 3 or lower · for the hero-screen axis, no hero page
 - **Pass when every axis ≥ 4** · record the score every round in `docs/BUILD-PLAN.md` (no recorded score = not passed)
 - Below 4 → 2–3 problems per page with CSS-level fixes · after fixing, a new reviewer checks again · **cap of 3 rounds** (this number lives only here) · after 3 rounds still not passing → go back and choose the visual direction again (section 0.1), do not keep fixing spot by spot
 - Adding the **number** of colors is not the fix for the "identity" axis — identity comes from the logo, the hero screen, the shape, and the brand color used in the right places (data · primary button) · do not tint the app frame to get a score
-- Low "color power" axis → add **weight** to the colors already present in the content area; do not add new colors, do not tint the frame: main numbers and charts use saturated colors · pastel colors change to a saturated shade of the same color · web/mobile: outline labels change to solid backgrounds · the main-number summary box gets a dark background (do not use a thick color bar beside a rounded card, which is an AI sign in `design-gate/no-ai-look`, unless that card signals status) · Windows: follow the platform note above
+- Low "color power" axis → add **weight** to the colors already present in the content area; do not add new colors, do not tint the frame: main numbers and charts use saturated colors · pastel colors change to a saturated shade of the same color · web/mobile: outline labels change to solid backgrounds · the part that answers the first question gets a solid background (do not use a thick color bar beside a rounded card, which is an AI sign in `design-gate/no-ai-look`, unless that card signals status) · Windows: follow the platform note above
 
 ## Anti-patterns (section 10)
 
@@ -125,6 +124,7 @@ Below 4 on any axis = level 3 or lower · for the hero-screen axis, no hero page
 - **Color alone signaling status**
 - **600ms animation because it feels smooth** — users read it as "slow"
 - **Centering long text** — the eye cannot find the start of the line; always left-align content
+- **Copy from no real product**: "Welcome back, John" · round numbers like 1,234 · an "AI-powered" badge or sparkle stars · a "Get started" button that does not say what starts. Use Thai names, uneven numbers and verbs of the real task (other AI signs: `design-gate/no-ai-look`)
 - **Delivering without ever shrinking the window** (mobile: never enlarging the system font)
 
 ## Buttons repeated on every row — which kind (section 3)
@@ -153,16 +153,3 @@ Owner 2026-12-10 picked option A for the Capit mockup: the selected button fills
 Check in the browser: DevTools → select the element → the color field in Styles gives the value directly
 If it is not a browser (Flutter · native), calculate from the color values in the tokens by the Web Content Accessibility Guidelines (WCAG) formula `(L1 + 0.05) / (L2 + 0.05)`, where L is the relative luminance (relative brightness) of the lighter color (L1) and the darker (L2)
 Write it as a short test that loops over every text-and-background pair, in both light and dark mode, or use any contrast-checking tool (Flutter has `textContrastGuideline` in widget tests)
-
-## Signs that give away AI drawing · fix to (section 10)
-
-If you find 2 or more on one page, fix them before sending. The full list for every medium is in `design-gate/no-ai-look`.
-
-| Sign | Fix to |
-|---|---|
-| Purple-blue gradient on the primary button · gradient text · blurred glass background on every card | 1 solid accent color · single-color text · separate sections per section 4 |
-| Centered hero with a 2-line heading + 2 pill buttons side by side | Visual order per section 3 — the screen has only one important thing |
-| 3-column equal-height cards, a light-colored circle icon on every card | Column count by the content · icons only where they carry meaning (`patterns.md` item 9 of the platform skill) |
-| emoji in place of icons · sample text like "Welcome back, John" · round numbers like 1,234 | The platform's icon set · sample data from the real domain (Thai names · non-round numbers) |
-| Radius 16px+ on everything · fuzzy shadows on every layer · equally wide spacing everywhere | Corners and shadows per the platform · density per section 8 |
-| "AI-powered" badge · sparkle stars · a "Get started" button that does not say what to start | Badges and buttons written as verbs of the real task |

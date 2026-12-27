@@ -13,6 +13,7 @@ const WINDOWS = process.platform === "win32";
 let box, count = 0; // box/Temp plays the system temp folder
 const put = (p, text = "x") => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, text); return p; };
 const temp = (...parts) => join(box, "Temp", `t${++count}`, ...parts);
+const cli = (root, ...flags) => spawnSync(process.execPath, [fileURLToPath(new URL("./clear-task.mjs", import.meta.url)), root, NAME, ...flags], { encoding: "utf8" });
 const has = (root, ...paths) => paths.map((p) => existsSync(join(root, p)));
 const setTemp = (dir) => { for (const k of ["TMPDIR", "TEMP", "TMP"]) process.env[k] = dir; };
 
@@ -27,6 +28,13 @@ const setPaths = (root, ...lines) => put(join(root, own, "paths.txt"), lines.joi
 const plan = (root, name = NAME) => planClear(root, name);
 const run = (root) => { const r = plan(root); assert.equal(r.error, undefined); assert.deepEqual(clear(r.remove), []); return r; };
 const refused = (r, why) => { assert.match(r.error ?? "not refused", why); assert.deepEqual(r.remove, []); };
+// Makes root a git worktree of main, the way git records it on both sides
+function worktree(main, root, id = "w") {
+  put(join(main, ".git/worktrees", id, "gitdir"), `${join(root, ".git")}\n`);
+  put(join(root, ".git"), `gitdir: ${join(main, ".git", "worktrees", id)}\n`);
+  return root;
+}
+const other = (files = []) => { const root = project(files); rmSync(join(root, own), { recursive: true }); return root; }; // a project without the task folder
 function link(target, at) {
   mkdirSync(dirname(at), { recursive: true });
   try { symlinkSync(target, at, "junction"); return true; } catch { console.log("  (skipped: this machine cannot create links)"); return false; }
@@ -181,10 +189,10 @@ const CASES = {
     }
   },
   "in a git worktree the main folder's other tasks protect their paths too"() {
-    const main = project([".git/worktrees/w/HEAD"]), shared = temp("shared"), root = project([], { paths: [`temp ${shared}`] });
+    const main = other(), shared = temp("shared"), root = project([], { paths: [`temp ${shared}`] });
     put(join(shared, "raw.csv"));
     put(join(main, "_to_delete/2026-12-05-other/paths.txt"), `keep ${shared}`);
-    put(join(root, ".git"), `gitdir: ${main.replaceAll("\\", "/")}/.git/worktrees/w\n`);
+    worktree(main, root);
     run(root);
     assert.ok(existsSync(join(shared, "raw.csv")));
   },
@@ -196,6 +204,89 @@ const CASES = {
     refused(plan(root), /open/);
     put(tracker, `- 2026-12-02 · เสร็จ ${own}/`);
     assert.equal(planClear(root, NAME).error, undefined);
+  },
+  "the paths of tasks in every other worktree are protected, from the main folder and from a sibling"() {
+    for (const word of ["keep", "temp"]) for (const from of ["main", "sibling"]) {
+      const shared = temp("shared"), main = from === "main" ? project([]) : other(), root = from === "main" ? main : worktree(main, project([]), "s");
+      put(join(shared, "raw.csv"));
+      setPaths(root, `temp ${shared}`);
+      put(join(worktree(main, other()), "_to_delete/2026-12-05-other/paths.txt"), `${word} ${shared}`);
+      run(root);
+      assert.ok(existsSync(join(shared, "raw.csv")), `${word} from ${from}`);
+    }
+  },
+  "a temp path that holds another worktree's temp path keeps what is inside it and this task's list"() {
+    const big = temp("big"), main = other(), root = worktree(main, project([], { paths: [`temp ${big}`, `temp ${join(big, "out")}`] }));
+    put(join(big, "clone/.git/HEAD"));
+    put(join(big, "out/x"));
+    put(join(worktree(main, other(), "s"), "_to_delete/2026-12-05-other/paths.txt"), `temp ${join(big, "clone")}`);
+    run(root);
+    assert.deepEqual([existsSync(join(big, "out/x")), ...has(root, `${own}/paths.txt`, `${own}/a.log`)], [true, true, false]);
+  },
+  "a temp path another worktree's task keeps a file in leaves this task's list as the record"() {
+    const main = other(), root = worktree(main, project([])), beside = join(dirname(root), "proj2");
+    setPaths(root, `temp ${beside}`);
+    put(join(worktree(main, other(), "s"), "_to_delete/2026-12-05-other/paths.txt"), `keep ${put(join(beside, "r.md"))}`);
+    run(root);
+    assert.deepEqual([existsSync(join(beside, "r.md")), ...has(root, `${own}/paths.txt`)], [true, true]);
+  },
+  "worktrees of a bare repository see each other's paths"() {
+    const shared = temp("shared"), repo = temp("repo.git"), root = project([], { paths: [`temp ${shared}`] }), sibling = other();
+    put(join(shared, "x"));
+    for (const [r, id] of [[root, "a"], [sibling, "b"]]) {
+      put(join(repo, "worktrees", id, "gitdir"), `${join(r, ".git")}\n`);
+      put(join(r, ".git"), `gitdir: ${join(repo, "worktrees", id)}\n`);
+    }
+    put(join(sibling, "_to_delete/2026-12-05-other/paths.txt"), `keep ${shared}`);
+    run(root);
+    assert.ok(existsSync(join(shared, "x")));
+  },
+  "a worktree that cannot be found puts outside paths by hand and is named"() {
+    const out = temp("out"), root = project([], { paths: [`temp ${out}`] });
+    put(join(out, "x"));
+    rmSync(worktree(root, other()), { recursive: true });
+    const r = run(root);
+    assert.deepEqual([r.byHand, r.unreadLists, existsSync(out)], [[out], [join(root, ".git/worktrees/w")], true]);
+  },
+  "another task's temp line on a whole worktree does not stop clearing inside it"() {
+    const main = other(), root = worktree(main, project([])), near = join(dirname(root), "near");
+    const list = put(join(main, "_to_delete/2026-12-05-other/paths.txt"), `temp ${root}`);
+    run(root);
+    assert.deepEqual(has(root, own, ".git"), [false, true]);
+    put(join(root, own, "a.log"));
+    put(near);
+    setPaths(root, `temp ${near}`);
+    put(list, `temp ${dirname(root)}`);
+    run(root);
+    assert.deepEqual([existsSync(near), ...has(root, `${own}/a.log`)], [true, false], "a temp path beside the worktree stays");
+    for (const line of [`keep ${root}`, `temp ${join(root, "_to_delete")}`]) {
+      put(join(root, own, "a.log"));
+      put(list, line);
+      run(root);
+      assert.deepEqual(has(root, `${own}/a.log`), [true], line);
+    }
+  },
+  "a task folder of the same name in the main folder or another worktree is refused from either side"() {
+    const main = project([]), root = worktree(main, project([])), sibling = worktree(main, other(), "s");
+    refused(plan(root), /same name/);
+    refused(plan(main), /same name/);
+    rmSync(join(main, own), { recursive: true });
+    assert.equal(plan(root).error, undefined);
+    put(join(sibling, own, "a.log"));
+    refused(plan(root), /same name/);
+  },
+  "an open word inside a file or branch name does not refuse; one that stands as a status still does"() {
+    const X = `${own}/`, at = (s) => plan(project([], { context: `- 2026-12-23 · เสร็จ · ${s} · ${X}` }));
+    for (const s of ["pending-check.mjs", "docs/blocked-list/a.md", "claude/pending-design", "origin/codex/x-pending", "`fix/pending-list`", `${X}pending.md`]) {
+      const r = at(s);
+      assert.equal(r.error, undefined, s);
+      assert.ok(r.cited[0].line.includes(s), s);
+    }
+    for (const s of ["pending", "`pending`", "claude/pending", "| claude/doing |", "codex/blocked", "pending/notes.md", "blocked...a.md", "not done.md", "in progress.md", "docs/blocked/a.md", "claude/blocked-รอคีย์", "claude/codex/blocked", "claude/pending/", "claude/pending-", "claude/doing/รอ", "gemini/awaiting/approval", "งาน/pending/a.md", "done/pending", "pending-review", "claude/x · pending", "claude/x.pending", "a.md: pending", "a.md-pending", "ค้างอยู่ a.md", "ทำอยู่/a.md", "next:a.md"]) refused(at(s), /still shows/);
+    const inPath = plan(project([], { context: `- 2026-12-23 · ทำอยู่ · notes.md · ${X}b.md` }));
+    refused(inPath, /ทำอยู่ · notes\.md · .*b\.md/); // the line is shown as written
+    const nested = (first) => plan(project([], { context: `${first}\n  - ไฟล์ ${X}` }));
+    refused(nested("pending.md · ทำอยู่"), /still shows/);
   },
   "a folder whose real name has other letters in capitals is refused"() {
     const root = project([]);
@@ -264,16 +355,30 @@ const CASES = {
       assert.deepEqual(has(root, "stray.txt", `${own}/paths.txt`, `${own}/a.log`), [true, true, false], line);
     }
   },
+  "command line: (?) marks only a tracker line that may mean work remains"() {
+    const root = project([], { context: `- 2026-12-22 · เสร็จ · เหลือขั้น 2 · ${own}/\n- 2026-12-23 · เสร็จ · ${own}/` });
+    assert.match(cli(root).stdout, /\(\?\) = has a word.*\n {2}\(\?\) - 2026-12-22 .*\n {2}- 2026-12-23 /);
+  },
+  "command line: file names inside a small folder are listed, a folder over 20 files shows its count"() {
+    const many = Array.from({ length: 21 }, (_, i) => `${own}/big/f${i}.txt`), out = cli(project([`${own}/logs/deep/b.log`, ...many])).stdout;
+    assert.match(out, /\n {4}logs\/ · 1 files · .*\n {6}deep[\\/]b\.log\n/);
+    assert.match(out, /\n {4}big\/ · 21 files · /);
+    assert.doesNotMatch(out, /f0\.txt/);
+  },
+  "command line: nothing to delete"() {
+    const root = project([], { paths: [`keep ${own}`, `temp ${temp("gone")}`] }), r = cli(root, "--closed", "--yes");
+    assert.match(r.stdout, /\nnothing to delete · 1 not found\n$/);
+    assert.deepEqual([r.status, ...has(root, `${own}/a.log`)], [0, true]);
+  },
   "command line: nothing goes without --yes, and paths not found are counted in the last line"() {
     const root = project([], { paths: [`temp ${temp("gone")}`] });
-    const cli = (...flags) => spawnSync(process.execPath, [fileURLToPath(new URL("./clear-task.mjs", import.meta.url)), root, NAME, ...flags], { encoding: "utf8" });
-    assert.equal(cli("--yes").status, 1);
-    const dry = cli("--closed");
+    assert.equal(cli(root, "--yes").status, 1);
+    const dry = cli(root, "--closed");
     assert.match(dry.stdout, /not found \(gone already, or a wrong path: check\)\n.*gone\n.*nothing deleted yet.* 1 not found\n$/);
     assert.deepEqual(has(root, `${own}/a.log`), [true]);
-    assert.match(cli("--yes").stderr, /also needs --closed/);
+    assert.match(cli(root, "--yes").stderr, /also needs --closed/);
     assert.ok(existsSync(join(root, own, "a.log")));
-    assert.match(cli("--closed", "--yes").stdout, /cleared .* 1 not found\n$/);
+    assert.match(cli(root, "--closed", "--yes").stdout, /cleared .* 1 not found\n$/);
     assert.deepEqual(has(root, own), [false]);
   },
 };

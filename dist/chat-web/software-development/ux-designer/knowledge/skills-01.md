@@ -27,12 +27,14 @@ Real colors, fonts, components (also chart colors) live in the platform parts ab
 ### 0 · Before creating a new page, check whether the project already has a look
 The project's own look beats the platform part's starter theme. Full text, with the two exceptions where you redo 0.1 instead of copying: open `references/existing-look.md` (section 0).
 
+**The order is a redesign, or the look failed the beauty gate** → keep the brand, facts and menu destinations, and go to 0.1 instead of copying.
+
 **Found** → run `python -I scripts/design_tokens.py <folder found> --out docs/DESIGN.md`, then:
 1. Copy the whole structure of the nearest sibling page (same group): `<head>` fonts, top bar, side menu, margins.
 2. `<link>` the existing css file; do not copy tokens into a new file. A new file holds only what is unique to the page and uses the existing `var(--…)`. Mockup: a new page = a new `<section>` in the existing `mockup/<Project>-mockup.html`, not a new file. Link the css while working; at delivery embed it in `<style>` per the single-file rule of the platform part.
 3. Use existing classes for existing components. If a value in this skill conflicts with the project's, use the project's and note it under `ตัดสินใจเอง`.
 
-**Not found** → use the platform part's template, then write 1 line in the project README: `หน้าตา: mockup/<Project>-mockup.html` (`<Project>` = the project name exactly as the line `ชื่อโปรเจกต์` under "กติกา" in `.claude/superuser/CONTEXT.md` (`workspace-rules/document-naming` section 2), such as `Capit-mockup.html`, never an upper-cased code). New project → open `references/existing-look.md` (section 0) for the app character and Figma.
+**Not found** → do section 0.1, build with the platform part's css and component classes, then write 1 line in the project README: `หน้าตา: mockup/<Project>-mockup.html` (`<Project>` = the project name exactly as the line `ชื่อโปรเจกต์` under "กติกา" in `.claude/superuser/CONTEXT.md` (`workspace-rules/document-naming` section 2), such as `Capit-mockup.html`, never an upper-cased code). New project → open `references/existing-look.md` (section 0) for the app character and Figma.
 
 ### 0 b · The project has a mockup of this screen: the mockup is the spec
 Programs came out different from their mockups because the mockup was looked at once and then rebuilt from memory (owner 2026-12-24).
@@ -41,7 +43,7 @@ Programs came out different from their mockups because the mockup was looked at 
 3. **Different on purpose** (the mockup breaks a rule here, or cannot be built) → keep the difference and say it in the report with its reason. The user says it does not look like the mockup → playbook `visual-parity`.
 
 ### 0.1 · Visual direction, before the first screen of a new project or new design
-Open `references/direction-steps.md` (section 0.1): 1 hero screen · reference app · 3 different directions · comparison page · choose 1 · identity.
+Open `references/visual-direction.md`: skeleton from the job (step 0) · 1 hero screen · reference app · 3 different directions · comparison page · choose 1 · identity · beside the owner's other products. A platform part's `mockup-template.html` shows how the component classes are used; never start the page from its layout.
 
 ### 0.2 · Easiest to use, before how it looks (every screen)
 The owner wants the simplest screen a first-time user can finish without help (2026-12-24). When looks and ease conflict, ease wins.
@@ -72,7 +74,7 @@ Open `references/screen-rules.md` (sections 1–8) for the full rules, tables an
 Open `references/review-process.md` (sections 9–10). A mockup sent for approval must pass the beauty gate `ด่านสวย`, scored by a reviewer who did not make it.
 
 ### Do not look AI-made
-Before sending, go through item 3 of `design-gate/no-ai-look`. For HTML work, run its script (with plugin `superuser`, the `ui-scan` hook runs it on every UI file edit; for a live page use `--url`). Every piece also passes eye gate item 3.2 (web pages items 10–14 too), because 0 script findings does not mean pass. If 2 or more AI signs show on one page, fix them first: table in [`references/states-and-checks.md`](references/states-and-checks.md) (section 10). HTML/React pages also go through the Vercel guidelines: `references/review-process.md`.
+Before sending, go through item 3 of `design-gate/no-ai-look`. For HTML work, run its script (with plugin `superuser`, the `ui-scan` hook runs it on every UI file edit; for a live page use `--url`). Every piece also passes eye gate item 3.2 (web pages items 10–14 too), because 0 script findings does not mean pass. Then run its `layout_scan.py` on the rendered page, which sees the repeated skeleton that the code scan cannot. HTML/React pages also go through the Vercel guidelines: `references/review-process.md`.
 
 ## Check before done
 - Spacing from the scale, at most 5 font sizes, 1 primary button, the 5 states present, contrast passes.
@@ -84,9 +86,9 @@ Before sending, go through item 3 of `design-gate/no-ai-look`. For HTML work, ru
 ## References
 | When | Open |
 |---|---|
-| Sections 0 · 0.1 (existing look · Figma · visual direction) | [`references/existing-look.md`](references/existing-look.md) · [`references/direction-steps.md`](references/direction-steps.md) · [`references/visual-direction.md`](references/visual-direction.md) |
+| Sections 0 · 0.1 (existing look · Figma · visual direction) | [`references/existing-look.md`](references/existing-look.md) · [`references/visual-direction.md`](references/visual-direction.md) |
 | Sections 1–8 | [`references/screen-rules.md`](references/screen-rules.md) · [`references/scales.md`](references/scales.md) · [`references/depth-and-flourish.md`](references/depth-and-flourish.md) |
-| Sections 9–10, states, selected state of buttons and tabs, checklists, AI signs | [`references/review-process.md`](references/review-process.md) · [`references/states-and-checks.md`](references/states-and-checks.md) |
+| Sections 9–10, states, selected state of buttons and tabs, checklists | [`references/review-process.md`](references/review-process.md) · [`references/states-and-checks.md`](references/states-and-checks.md) |
 | Choosing a direction · when a section points to it | [`references/app-character.md`](references/app-character.md) · [`references/font-voice.md`](references/font-voice.md) · [`references/web-looks.md`](references/web-looks.md) · [`references/figma-to-code.md`](references/figma-to-code.md) · [`references/live-and-variants.md`](references/live-and-variants.md) · [`references/mockup-start-page.md`](references/mockup-start-page.md) · [`references/ux-spec-outputs.md`](references/ux-spec-outputs.md) · [`references/sources.md`](references/sources.md) |
 
 
@@ -403,24 +405,6 @@ Checked on MDN on 2026-10-23; every item in this list is Baseline widely availab
 | Other | Clay: Smashing Magazine "Claymorphism: Will It Stick Around?" by Adrian Bece 2022-03-16 · grain: CSS-Tricks "Grainy Gradients" by Jimmy Chion 2021-09-13 (both opened and checked 2026-10-23) · all 10 recipes' code written by us |
 
 
-## reference: direction-steps.md
-
-# Visual direction steps — section 0.1 of `ui-craft`
-
-Open before the first screen of a new project or new design. Longer text: [`visual-direction.md`](visual-direction.md).
-
-### 0.1 · Visual direction, before the first screen of a new project or new design
-Full text: [`references/visual-direction.md`](visual-direction.md). In short:
-1. **1 hero screen**: 1 sentence on the standout moment, and the page shows it (not a settings page or form).
-2. **Reference app**: take screenshots of 2–3 official pages into `_to_delete/ref-shots/`, note 5 things that make it look good. Always search live, even with a reference app.
-3. **3 directions in parallel** (one new subagent each; cannot call sub-agents → make them yourself one at a time, never a single direction), genuinely different, each with 1 point of boldness. Start from [`design-system`](../../design-system/SKILL.md) with `--palette`.
-4. **Comparison page** `docs/design/<Project>-design-directions.html`.
-5. **Choose 1**: a new beauty-gate reviewer scores per section 9 and the highest wins, recorded under `## ตัดสินใจเอง`.
-6. **Identity**: logo in the title bar, brand color written to `docs/README.md` field `doc-theme`.
-
-Sample content must look real: realistic data, real images per `image-generation`, no gray placeholder boxes, no "ตัวอย่าง" or "Lorem", team notes only in the mockup's control box.
-
-
 ## reference: existing-look.md
 
 # Existing look and Figma — section 0 of `ui-craft`
@@ -439,7 +423,7 @@ Look in: `mockup/**/*.html` · `*.css` · `styles.css` · `theme.*` · `tokens.*
 4. Screenshot the old and new page at the same width side by side: background, top bar, heading font and buttons must be indistinguishable.
 5. If a value in this skill conflicts with the project's, use the project's and note it under `ตัดสินใจเอง`. Do not restyle old pages unless told to.
 
-**Not found** → use the platform part's template, then write 1 line in the project README: `หน้าตา: mockup/<Project>-mockup.html`.
+**Not found** → do `visual-direction.md` step 0, then use the platform part's css and component classes, and write 1 line in the project README: `หน้าตา: mockup/<Project>-mockup.html`.
 
 New project → pick 1 of 6 app characters before the first page: [`references/app-character.md`](app-character.md). Customer sends a Figma file → read it through the Figma MCP server, convert variables to tokens, then make the HTML mockup per this section; when to skip Figma → [`references/figma-to-code.md`](figma-to-code.md).
 
@@ -914,7 +898,6 @@ The main rules are in `SKILL.md`. This file holds the examples and the full chec
 7. [Buttons repeated on every row](#buttons-repeated-on-every-row--which-kind-section-3)
 8. [Selected state of buttons, tabs and segmented controls](#selected-state-of-buttons-tabs-and-segmented-controls-section-6)
 9. [How to measure contrast](#how-to-measure-contrast-section-5)
-10. [Signs that give away AI drawing, and the fix](#signs-that-give-away-ai-drawing--fix-to-section-10)
 
 ---
 
@@ -995,7 +978,7 @@ Take screenshots of the hero screen + 2 frequently used pages, in both themes, a
 **Platform notes (axes identity · color power · depth and imagery):**
 
 - **Every platform:** the app frame (title bar · header bar · toolbar · rail · nav · borders) is gray-black lines and icons, not tinted with the brand color unless the user says so · the brand color lives in the data and primary buttons
-- **web · mobile:** status labels are solid-background, not thin white outlines · a large solid block of color = the main-number card · hero · chart
+- **web · mobile:** status labels are solid-background, not thin white outlines · a large solid block of color = whatever answers the screen's first question (`visual-direction.md` step 0), not a number box added for the score
 - **Windows · depth and imagery axis:** depth uses Mica and Fluent elevation, no extra card shadows, and icons use Fluent — doing this does not count as a failed item
 - **Windows:** color comes through the 3×16px selection bar · hero screen · main metric numbers (Key Performance Indicator · KPI) and charts · 1 primary button · status labels are a 6–8px dot + text, not a solid background, and the notice bar is a neutral background (`ui-craft` part `windows-app-design` → `references/patterns.md` items 7–8) — doing this does not count as a failed item
 
@@ -1004,7 +987,7 @@ Below 4 on any axis = level 3 or lower · for the hero-screen axis, no hero page
 - **Pass when every axis ≥ 4** · record the score every round in `docs/BUILD-PLAN.md` (no recorded score = not passed)
 - Below 4 → 2–3 problems per page with CSS-level fixes · after fixing, a new reviewer checks again · **cap of 3 rounds** (this number lives only here) · after 3 rounds still not passing → go back and choose the visual direction again (section 0.1), do not keep fixing spot by spot
 - Adding the **number** of colors is not the fix for the "identity" axis — identity comes from the logo, the hero screen, the shape, and the brand color used in the right places (data · primary button) · do not tint the app frame to get a score
-- Low "color power" axis → add **weight** to the colors already present in the content area; do not add new colors, do not tint the frame: main numbers and charts use saturated colors · pastel colors change to a saturated shade of the same color · web/mobile: outline labels change to solid backgrounds · the main-number summary box gets a dark background (do not use a thick color bar beside a rounded card, which is an AI sign in `design-gate/no-ai-look`, unless that card signals status) · Windows: follow the platform note above
+- Low "color power" axis → add **weight** to the colors already present in the content area; do not add new colors, do not tint the frame: main numbers and charts use saturated colors · pastel colors change to a saturated shade of the same color · web/mobile: outline labels change to solid backgrounds · the part that answers the first question gets a solid background (do not use a thick color bar beside a rounded card, which is an AI sign in `design-gate/no-ai-look`, unless that card signals status) · Windows: follow the platform note above
 
 ## Anti-patterns (section 10)
 
@@ -1026,6 +1009,7 @@ Below 4 on any axis = level 3 or lower · for the hero-screen axis, no hero page
 - **Color alone signaling status**
 - **600ms animation because it feels smooth** — users read it as "slow"
 - **Centering long text** — the eye cannot find the start of the line; always left-align content
+- **Copy from no real product**: "Welcome back, John" · round numbers like 1,234 · an "AI-powered" badge or sparkle stars · a "Get started" button that does not say what starts. Use Thai names, uneven numbers and verbs of the real task (other AI signs: `design-gate/no-ai-look`)
 - **Delivering without ever shrinking the window** (mobile: never enlarging the system font)
 
 ## Buttons repeated on every row — which kind (section 3)
@@ -1054,19 +1038,6 @@ Owner 2026-12-10 picked option A for the Capit mockup: the selected button fills
 Check in the browser: DevTools → select the element → the color field in Styles gives the value directly
 If it is not a browser (Flutter · native), calculate from the color values in the tokens by the Web Content Accessibility Guidelines (WCAG) formula `(L1 + 0.05) / (L2 + 0.05)`, where L is the relative luminance (relative brightness) of the lighter color (L1) and the darker (L2)
 Write it as a short test that loops over every text-and-background pair, in both light and dark mode, or use any contrast-checking tool (Flutter has `textContrastGuideline` in widget tests)
-
-## Signs that give away AI drawing · fix to (section 10)
-
-If you find 2 or more on one page, fix them before sending. The full list for every medium is in `design-gate/no-ai-look`.
-
-| Sign | Fix to |
-|---|---|
-| Purple-blue gradient on the primary button · gradient text · blurred glass background on every card | 1 solid accent color · single-color text · separate sections per section 4 |
-| Centered hero with a 2-line heading + 2 pill buttons side by side | Visual order per section 3 — the screen has only one important thing |
-| 3-column equal-height cards, a light-colored circle icon on every card | Column count by the content · icons only where they carry meaning (`patterns.md` item 9 of the platform skill) |
-| emoji in place of icons · sample text like "Welcome back, John" · round numbers like 1,234 | The platform's icon set · sample data from the real domain (Thai names · non-round numbers) |
-| Radius 16px+ on everything · fuzzy shadows on every layer · equally wide spacing everywhere | Corners and shadows per the platform · density per section 8 |
-| "AI-powered" badge · sparkle stars · a "Get started" button that does not say what to start | Badges and buttons written as verbs of the real task |
 
 
 ## reference: ux-spec-outputs.md
@@ -1122,16 +1093,23 @@ Text parts of a UX spec that sit beside the clickable HTML mockup (`mockup/<Proj
 
 Open this before drawing the first screen of a new project or a new design. The platform skill's defaults are the floor, not the ceiling: using the starter theme as is gives a look like the maker's sample app, which nobody remembers.
 
+0. **Skeleton from the job, before any template, color or component.** Screens for different products came out as the same page (a row of number boxes, a chart, a table in a rounded box) although every color check passed, because each one started from the same file (owner 2026-12-25: "ยังดูเป็นแนว ai อยู่เลย"). Write 4 lines, then draw the skeleton in ASCII:
+   - **First question** the user brings to this screen, in their words ("ตอนนี้ราคายังเข้าครบไหม"), and what they do after the answer.
+   - **Answer first:** what on the screen answers it within 2 seconds, and how it changes when the answer is bad. A normal day and a bad day should not look alike.
+   - **Shape of the data:** what the content is in real life (a queue · a timeline · a map of links · a ledger · one object with parts · a conversation) and the layout that follows from it. Number boxes, a chart and a table are one option, chosen only when the user really compares those numbers.
+   - **Another-brief test:** would a different product with other labels get this same skeleton? Yes → change the structure, not the color, and test again.
+
 1. **1 hero screen.** Write 1 sentence on which moment, when the product works, makes the viewer stop and look, then make that page show that moment (camera app → the camera image with the analysis overlay · terminal → a session with real colored logs · dashboard → numbers with a story). The hero screen is not a settings page or a form. Marketing page or landing: the hero screen is the opening section. It must have at least 1 real thing from the product (a screenshot in use · real numbers · a real customer voice) and at 1440 width must leave no unintended empty space over 1/3 of the screen (eye gate `ด่านตา` of `design-gate/no-ai-look`, items 3.2 and 10).
 2. **Reference app.** Read it from `docs/README.md` or the request (local path · app name · description). Take screenshots from 2–3 official pages into `_to_delete/ref-shots/` (for comparison during review only; never put them in the deliverable), then note 5 things that make it look good (theme · color · density · window frame or header bar · sample content). Do not copy the logo or images.
    Always search live, even if the customer has a reference app (pre-start gate). Has a reference app → use that app's colors, and use the search for structure and elements. No reference app → search for prototypes first: take the project's keywords and search live per `design-gate/design-references` (plugin `superuser`), type `web` · `app` · `dashboard` as the work needs, then extract colors from the chosen work. The stored palette library is for when live search is not possible. Pick 2–3 works and note the same 5 things for each.
-3. **3 directions, made in parallel** (`handoff/parallel-attempts-pick-best` · one new subagent per direction). The starting point of each direction (a 2-mode palette that passes contrast · a Thai-Latin font pair · look) uses the colors extracted from the prototypes in step 2; pass them into [`design-system`](../../design-system/SKILL.md) via `--palette` before choosing by yourself. Each direction makes only the hero screen + 1 main working page, in both themes (return only the file paths and a summary of at most 15 lines per direction). The directions must be genuinely different: (a) close to the reference app (no reference app → close to the chosen character) (b) platform-native but lifted (c) bolder. Every direction states the app character ([`app-character.md`](app-character.md)) · brand color · font and type character chosen from the project basics (soft round · fast angular · plain modern · formal · classic luxury · handwriting, per [`font-voice.md`](font-voice.md), then pass `--voice` into `design_draft.py`) · corner radius · density.
+3. **3 directions, made in parallel** (`handoff/parallel-attempts-pick-best` · one new subagent per direction). The starting point of each direction (a 2-mode palette that passes contrast · a Thai-Latin font pair · look) uses the colors extracted from the prototypes in step 2; pass them into [`design-system`](../../design-system/SKILL.md) via `--palette` before choosing by yourself. Each direction makes only the hero screen + 1 main working page, in both themes (return only the file paths and a summary of at most 15 lines per direction). The directions differ in skeleton first (each has its own answer to step 0), then in look: (a) close to the reference app (no reference app → close to the chosen character) (b) platform-native but lifted (c) bolder. Every direction states the app character ([`app-character.md`](app-character.md)) · brand color · font and type character chosen from the project basics (soft round · fast angular · plain modern · formal · classic luxury · handwriting, per [`font-voice.md`](font-voice.md), then pass `--voice` into `design_draft.py`) · corner radius · density.
    Every direction states its starting look ([`web-looks.md`](web-looks.md) · no 2 directions may use the same look) and the **1 point of boldness** it commits to (for example a full-width real image in the hero screen · a heading font with character), and the rest stays quiet.
    **The owner has a preferred style** (`~/.claude/superuser-style.md`, section "สไตล์ออกแบบที่ชอบ") → direction (a) starts from that style instead of the industry look: corners, shadows, softness of color, icons, and the type of hero image per the prototypes the owner chose (the nearest look in `web-looks.md`, for example soft SaaS). The industry sets only the content and the prohibitions. Reason: the trial page on 2026-11-06 came out as an industry-standard quiet utility, and the user answered on 2026-11-09 that the layout was better but lacked rounded corners, shadows, soft colors, graphics and icons.
    **Cannot call sub-agents** (no subagent tool · subagent fails · budget not enough) → minimum path, never skip to a single direction: make the 3 directions yourself, only for the opening section or the hero screen, at 1440 and 375 width in one file. Take screenshots and critique one direction at a time with the eye gate `ด่านตา` of `design-gate/no-ai-look` item 3.2 and the beauty gate section 9. Record that direction's score before opening the next one. Choose the highest score and note under `## ตัดสินใจเอง` that there was no separate reviewer.
 4. **Comparison page** `docs/design/<Project>-design-directions.html`: the 3 directions side by side + the reference app image. Under each direction, the main tokens and 1 line of pros/cons.
 5. **Choose 1 direction.** Do not ask. A new beauty-gate reviewer (order: `graphic-design:design-critic` if installed → `graphic-designer` → `general-purpose` told to critique only) scores per section 9, then choose the highest score and record it under `## ตัดสินใจเอง`.
 6. **Complete identity.** The logo (`graphic-design:design-by-type` · works at 16px) sits in the title bar/app icon. Write the chosen direction's brand color back into `docs/README.md`, field `doc-theme`, so documents use the same color.
+7. **Beside the owner's other products.** Run `layout_scan.py <mockup> --projects <folder that holds the projects> --sheet <png>` (`design-gate/no-ai-look` 3.1) and open the sheet. The new screen should be told apart from the others with the logo and color ignored. Same product family on purpose → say so.
 
 **Sample content must look real.** Realistic data. Photos and main illustrations (hero · product or service cards · people) use real images per `image-generation` (plugin `graphic-design` · agent `image-artist` · order: generate with the session's tool → draw a full-scene SVG illustration → free stock photo · no setup needed). Ask about the image direction once at the start. No basic shapes (triangle, circle, square) placed in place of the real thing. No empty gray boxes in place of content, no "ตัวอย่าง" or "Lorem". Team notes (requirement codes · "รอยืนยัน") live only in the mockup's control box; never mix them into program text.
 

@@ -11,7 +11,7 @@ Steps 1–4 fill **one** brief, the 7-field `เนื้อหา:` brief in `d
 - who sees or hears it;
 - where it will be used, and in what size, length and format;
 - what is fixed (brand, deadline, budget, licences);
-- **the client's business and its competitors, researched before the first idea:** what the business sells and to whom, and 3–5 real competitors in the same industry, each with the link opened and the date, placed on the category map (brainstorm topic 5). Note what their marks share and which objects of the trade none of them use. Most of the 9 process pages checked on 2026-12-15 start here (Design Council Discover · IDEO · d.school Empathize · NN/g · Wheeler and Airey · Chermayeff & Geismar & Haviv). The summary and a one-line strategy open the first board, before any direction is drawn: in an owner or agent job as a notice the work does not wait on; in a client job the work also goes on, with `(รอยืนยัน · ผู้ใช้: ลูกค้าตกลงกลยุทธ์)` in the report until the client agrees in words (the first of 2 agreement rounds, Wheeler's process via David Airey; the second is on the directions in step 11).
+- **the client's business and its competitors, researched before the first idea:** what the business sells and to whom, and 3–5 real competitors in the same industry, each with the link opened and the date, placed on the category map ([`references/brainstorm-topics.md`](references/brainstorm-topics.md) topic 5). Note what their marks share and which objects of the trade none of them use. Most of the 9 process pages checked on 2026-12-15 start here (Design Council Discover · IDEO · d.school Empathize · NN/g · Wheeler and Airey · Chermayeff & Geismar & Haviv). The summary and a one-line strategy open the first board, before any direction is drawn: in an owner or agent job as a notice the work does not wait on; in a client job the work also goes on, with `(รอยืนยัน · ผู้ใช้: ลูกค้าตกลงกลยุทธ์)` in the report until the client agrees in words (the first of 2 agreement rounds, Wheeler's process via David Airey; the second is on the directions in step 11).
 
 **Facts vs readings:** a missing fact (name, number, date, price, licence) gets `(รอยืนยัน · ผู้ใช้: <what to give>)`, never a guess. A reading (feeling, theme, what the name means) may be inferred and marked `(เดา)`. Both go in the end-of-job question.
 
@@ -118,22 +118,6 @@ The owner answers with a score and a few words. Turn the words into fixes before
 
 Record the words and the fix in the choice log, so the next round starts from them.
 
-## Brainstorm topics (feed steps 1–7)
-
-What design teams talk through before a product, brand or piece takes shape (research 2026-11-27, sources at the end). Run it as a short session with the owner, or answer it yourself and show the answers on the board.
-
-| # | Topic | Questions | Medium notes |
-|---|---|---|---|
-| 1 | Problem and goal | What problem does this solve? What must people do or believe afterwards? Explore wide first, then narrow (Double Diamond: Discover → Define, then Develop → Deliver). | all |
-| 2 | Real environment | Where and how is the work really done, and where will the piece be seen or heard? Go and look (or look at real photos and videos): tools on the desk, workarounds, interruptions, the moment of use. People's summaries leave these out (contextual inquiry). | visuals: shelf, street, phone · audio: room noise, speaker · documents: printed or on screen |
-| 3 | Brand core | Values, personality, positioning, mission, audience. What is true only of this business? | all |
-| 4 | Perception goal | What should people believe after the first encounter? Turn vague words ("premium", "modern") into defined meanings. These become step 2's feelings. | all |
-| 5 | Category map | Place competitors on a two-axis map (e.g. traditional ↔ progressive, corporate ↔ human). Which conventions does the category share? Follow them where trust matters (finance, health, law); break them where everyone looks the same. Where is the empty space? Test: if a competitor could say the same thing truthfully, it is not different enough. | visuals: logos, colour, type · audio: competitors' sound logos and voices |
-| 6 | Metaphors and carriers | Turn each feeling into images or sounds: "if the brand were a vehicle, typeface, piece of furniture, animal, what would it be?" Then pick carriers from step 4's idea map. | audio: tempo, rhythm, texture, voice persona |
-| 7 | Style and design code | Look-and-feel boards (one per direction), then design principles in one line each, then the assets: type, colour, shape, imagery, motion, sound. | per-medium styles in the table below |
-| 8 | Touchpoints | Every place it must work: sign, app icon, document, video intro, phone hold music. A sound identity is a system (logo, music, voice, effects), not one jingle. | all |
-| 9 | Ideation rules | Defer judgment, quantity before quality, a time limit. Keep early prototypes rough so many ideas survive. "Prototype as if you are right, test as if you are wrong." | all |
-
 ## What the steps mean per medium
 
 | Step | Image · logo · poster | Document · deck | Voice · music · sound | Video |
@@ -156,19 +140,5 @@ What design teams talk through before a product, brand or piece takes shape (res
 - [ ] Owner's pick and words recorded, with each word turned into a fix; final files, licences and a usage guide delivered
 - [ ] Every open item names who it waits on (`ผู้ใช้` · `agent` · `ภายนอก`), and the answer ends with **ต้องให้คุณทำ** when the user has items
 
-## Sources (viewed 2026-11-27 · process check 2026-12-15)
-- Design Council, The Double Diamond: https://www.designcouncil.org.uk/our-resources/the-double-diamond/
-- Stanford d.school, Design Thinking Bootleg: https://dschool.stanford.edu/resources/design-thinking-bootleg
-- Nielsen Norman Group, Usability Testing 101: https://www.nngroup.com/articles/usability-testing-101/
-- Logo Design Love, Brand identity process (Wheeler's stages): https://www.logodesignlove.com/brand-identity-process
-- Logo Design Love, Sagi Haviv interview: https://www.logodesignlove.com/sagi-haviv-interview
-- Design Council, Framework for Innovation (Double Diamond): https://www.designcouncil.org.uk/our-resources/framework-for-innovation/
-- Nielsen Norman Group, Contextual Inquiry (K. Flaherty, 2020): https://www.nngroup.com/articles/contextual-inquiry/
-- Smashing Magazine, From Kickoff To First Concept (A. Sycheva, 2026-07-10): https://smashingmagazine.com/2026/07/how-turn-brand-strategy-into-visual-direction/
-- Studio Republic, brand discovery workshop: https://www.studiorepublic.com/blog/a-guide-to-our-brand-discovery-workshop/
-- DeSantis Breindel, visual brand audit: https://www.desantisbreindel.com/insights/visual-brand-audit/
-- Interaction Design Foundation, Ideate stage: https://ixdf.org/literature/article/stage-3-in-the-design-thinking-process-ideate
-- Nielsen Norman Group, Visual Hierarchy in UX (definition): https://www.nngroup.com/articles/visual-hierarchy-ux-definition/
-- Interaction Design Foundation, Visual Hierarchy: https://ixdf.org/literature/topics/visual-hierarchy
-- Figma, What is visual hierarchy (Gestalt basis): https://figma.com/resource-library/what-is-visual-hierarchy/
-- Kantar, sonic branding: https://www.kantar.com/inspiration/brands/how-sonic-branding-builds-a-deeper-connection-with-your-audience
+## References
+- [`references/brainstorm-topics.md`](references/brainstorm-topics.md): open for a new brand or product, or when step 1 or 4 has no answer yet: 9 topics to talk through, and the sources of this method

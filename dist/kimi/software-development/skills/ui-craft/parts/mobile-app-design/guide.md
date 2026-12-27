@@ -27,7 +27,8 @@
 
 ```
 0. Visual direction per ui-craft section 0.1 (search references per design-references type app, then extract colours · hero screen · reference apps · 3 directions · choose 1 · logo) → copy assets/theme-template.css to mockup/theme.css and fill the 4 groups of values in section 2 from the chosen direction, with the source of every value
-1. Copy assets/mockup-template.html + assets/speakgo.css next to theme.css (fallback look: assets/mockup-template-preview.webp · not the goal)
+1. Start an empty page that links assets/speakgo.css + theme.css, and build the skeleton written in step 0 of `ui-craft` references/visual-direction.md
+   (assets/mockup-template.html = the device frame and how to write each component · take those parts, never its page layout)
    Choose the navigation style (bottom tabs · drawer · single page) from the references found and the number of main tasks in the app. Do not follow the template.
 2. Edit the content into real pages (do not touch the app code yet)
 3. python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 390 --height 844   # iPhone

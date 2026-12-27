@@ -1,6 +1,6 @@
 # Screen layout diagram · web-app-design
 
-Fallback structure, sidebar + top bar. Real sizes live in `theme.css`.
+Frame only, sidebar + top bar. Real sizes live in `theme.css`.
 
 ```
 ┌──────────┬─────────────────────────────────────────────────┐
@@ -9,11 +9,11 @@ Fallback structure, sidebar + top bar. Real sizes live in `theme.css`.
 │          │  Page title h1 22px  [secondary btn] [primary]   │
 │ • menu   │  Description 12px, secondary color               │
 │ • menu   │                                                 │
-│          │  ┌─ stat-grid: number cards auto-fit 190px ────┐ │
-│  ─────   │  └─────────────────────────────────────────────┘ │
-│ Group 2  │  ┌─ card ────────────────┐ ┌─ card ──────────┐  │
-│ • menu   │  │ table / form          │ │ activity/summary│  │
-│          │  └───────────────────────┘ └─────────────────┘  │
+│          │  Content: the skeleton written in step 0 of     │
+│  ─────   │  references/visual-direction.md (ui-craft).     │
+│ Group 2  │  This diagram fixes only the frame.             │
+│ • menu   │                                                 │
+│          │                                                 │
 │ ⚙ Settings│        ← content max 1160px, centered →         │
 └──────────┴─────────────────────────────────────────────────┘
 ```

@@ -31,6 +31,8 @@ The patterns in this file fix all 6.
 | Data-dense tool (terminal client · file manager · admin tool) | icon rail 48px + list + detail panel 360px | `tool-app-template.html` |
 | Several documents open at once (editor · terminal · browser) | Tabs in the title bar, Windows Terminal style | `tool-app-template.html`, title bar part |
 
+The table picks the window frame. A template gives the frame and single parts; the content area comes from step 0 of `ui-craft` references/visual-direction.md, also for a dashboard.
+
 **Never use the settings-page template to make a tool app.** You get a screen where the content floats in the top half and the right side is empty
 
 ### 0.1 · Compare with real apps on Windows 11 and WinUI 3 controls
