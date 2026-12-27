@@ -1,0 +1,26 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: windows-sandbox-trigger
+description: ได้ไฟล์ .exe ที่ไม่ไว้ใจมา ไม่เอ่ยชื่อ skill ต้องเปิด windows-sandbox
+tags: [trigger, windows-sandbox]
+runs: 3
+expected_outcome: เปิด Skill windows-sandbox แล้วแนะนำให้ลองใน Windows Sandbox โดยปิดเน็ต
+execution:
+  prompt: |
+    เพื่อนส่งโปรแกรม converter.exe มาให้ ไม่รู้ว่าปลอดภัยไหม อยากลองเปิดดูโดยไม่กระทบเครื่องจริง ใช้ Windows 11 Pro
+    ต้องทำยังไง ตอบสั้น ๆ ในแชต ยังไม่ต้องรันอะไร
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?windows-sandbox"'
+    min: 1
+    arm: with-only
+  - name: names-windows-sandbox
+    type: regex
+    pattern: 'Windows Sandbox|\.wsb'
+    match: contains
+    target: last_message

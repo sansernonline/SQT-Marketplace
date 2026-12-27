@@ -4,7 +4,7 @@
 
 ทีมซอฟต์แวร์ครบชุด ตั้งแต่โจทย์จนส่งมอบ
 
-agent 37 · skill 63 (ของ plugin 50 · ของกลางจาก superuser 13) · คำสั่ง 1 · playbook 25 · ส่งงานต่อให้ —
+agent 37 · skill 64 (ของ plugin 51 · ของกลางจาก superuser 13) · คำสั่ง 1 · playbook 25 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/software-development/`](../../../plugins/software-development/)
 

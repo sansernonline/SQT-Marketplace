@@ -945,7 +945,7 @@ If the user answers no, record it in the authorization record's field "การ
 | Unknown origin · untrusted · malware | `infra-and-deploy` container only · network off (`--network none`) unless the user allows it · mount no user folder except the work folder in `_to_delete/re/` |
 | The user's own software that the user already runs every day | The user's machine is allowed, if the user permits |
 | Android app | An emulator created for this job, not a personal phone |
-| Untrusted Windows app | A Linux container cannot run it · use Windows Sandbox or a VM the user prepares, and have the user run it |
+| Untrusted Windows app | A Linux container cannot run it · use Windows Sandbox (skill [`windows-sandbox`](../../windows-sandbox/SKILL.md)), which runs it and brings back the output, or a VM the user prepares |
 
 Runtime observation is behavior evidence, not containment. A debugger and Frida do not keep the target away from the machine.
 
