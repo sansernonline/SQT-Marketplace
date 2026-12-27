@@ -6,8 +6,8 @@
 //   node sandbox.mjs file <name.wsb> --in <folder> [--out <folder>] [--net]
 //   node sandbox.mjs --self-test
 import { spawn, spawnSync } from "node:child_process";
-import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { freemem, homedir } from "node:os";
+import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { freemem, homedir, tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import { basename, dirname, join, parse, relative, resolve, isAbsolute, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -147,11 +147,14 @@ const runner = (shot) => ["@echo off", "chcp 65001 >nul", "if exist C:\\in roboc
 // Full names with links and short 8.3 names (SOMCHA~1) resolved, also for a folder that does not exist yet
 const realPath = (path) => existsSync(path) ? realpathSync.native(path) : dirname(path) === path ? path : join(realPath(dirname(path)), basename(path));
 
-function folders(options, needOut) {
+function folders(options, needOut, home = homedir()) {
   const input = options.in && realPath(resolve(options.in)), output = options.out && realPath(resolve(options.out));
   if (input && !(existsSync(input) && statSync(input).isDirectory())) fail(`--in ${input} is not a folder`);
   if (needOut && !output) fail("--out <folder> is needed: the output and results come back through it");
-  checkFolders(input, output);
+  // The path as typed too: Documents may be a link to another drive. A short name (~1) can only be judged by its real path.
+  const typed = (path) => path && !/~\d/.test(path) ? resolve(path) : undefined;
+  checkFolders(typed(options.in), typed(options.out), home);
+  checkFolders(input, output, realPath(home));
   // The program inside may change or delete everything in --out
   if (output && existsSync(output) && readdirSync(output).length) fail(`--out ${output} is not empty: name a new folder`);
   if (output) mkdirSync(output, { recursive: true });
@@ -282,6 +285,17 @@ function selfTest() {
   assert.throws(() => checkFolders(abs("w"), abs("w", "out"), home), /separate/);
   assert.throws(() => checkFolders(abs("w"), abs("w"), home), /separate/);
   checkFolders(join(home, "work", "in"), join(home, "work", "in-results"), home);
+  const base = realpathSync.native(mkdtempSync(join(tmpdir(), "sandbox-self-test-")));
+  try {
+    const me = join(base, "Users", "me"), moved = join(base, "moved"), linkedHome = join(base, "links", "home");
+    for (const dir of [join(me, "work", "app"), join(me, ".ssh"), moved, join(base, "links")]) mkdirSync(dir, { recursive: true });
+    symlinkSync(moved, join(me, "Documents"), "junction");
+    symlinkSync(join(me, ".ssh"), join(me, "work", "link"), "junction");
+    symlinkSync(me, linkedHome, "junction");
+    const bad = [[join(me, "Documents"), me], [join(me, "work", "link"), me], [join(me, ".ssh"), linkedHome], [join(linkedHome, ".ssh"), linkedHome]];
+    for (const [input, owner] of bad) assert.throws(() => folders({ in: input }, false, owner), /personal or system/, input);
+    assert.equal(folders({ in: join(me, "work", "app") }, false, me).input, join(me, "work", "app"));
+  } finally { rmSync(base, { recursive: true, force: true }); }
   const text = config({ input: "C:\\A & B", output: "C:\\r" });
   assert.match(text, /<HostFolder>C:\\A &#38; B<\/HostFolder><SandboxFolder>C:\\in<\/SandboxFolder><ReadOnly>true</);
   assert.match(text, /C:\\out<\/SandboxFolder><ReadOnly>false</);
