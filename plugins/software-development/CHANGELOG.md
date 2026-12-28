@@ -1,5 +1,9 @@
 # Changelog — software-development
 
+## 4.28.1 — 2026-12-28
+
+- เพิ่มสวิตช์ `network_resume` ในแม่แบบ config.json ตาม superuser 5.5.0
+
 ## 4.28.0 — 2026-12-28
 
 - `infra-and-deploy` มีคู่มือดูแล VM ที่ใช้อยู่ (`vm-daily.md`): เปิด เข้า ปิด หาสาเหตุที่ค้างจาก `VBox.log` ปรับขนาด และ Proxmox · ส่วน Proxmox มาจากเอกสารทางการ ยังไม่ได้รันกับเครื่องจริง

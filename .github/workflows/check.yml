@@ -56,7 +56,9 @@ jobs:
           node scripts/sync/sync-includes.mjs --check || { echo "::error title=marker include ไม่ตรง::แก้: รัน node scripts/sync/sync-includes.mjs แล้ว commit"; exit 1; }
           node scripts/sync/sync-principles.mjs --check || { echo "::error title=PRINCIPLES ไม่ตรง::แก้: รัน node scripts/sync/sync-principles.mjs แล้ว commit"; exit 1; }
       - name: hook self-test
-        run: node plugins/superuser/hooks/superuser-hook.mjs --self-test
+        run: |
+          node plugins/superuser/hooks/superuser-hook.mjs --self-test
+          node plugins/superuser/hooks/network-resume.mjs --self-test
       - name: scorecard planner decide และสคริปต์การเงิน self-test
         shell: bash
         run: |
