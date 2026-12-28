@@ -700,6 +700,8 @@ function readKimiInstalledMap(kimiHomeDir) {
       readJsonSafe(join(managedDir, entry.name, "kimi.plugin.json")) ??
       readJsonSafe(join(managedDir, entry.name, "plugin.json"));
     const rawName = manifest?.name ?? entry.name;
+    // ลงไม่จบจะเหลือ sqt-x.backup-… กับ sqt-x-AbC123 ที่ manifest เป็นชื่อเดียวกัน อ่านแล้วได้รุ่นเก่า (เจอจริง 2026-12-29)
+    if (entry.name !== rawName) continue;
     const pluginName = rawName.startsWith("sqt-") ? rawName.slice(4) : rawName;
     if (manifest?.version) map.set(pluginName, { version: manifest.version });
   }
