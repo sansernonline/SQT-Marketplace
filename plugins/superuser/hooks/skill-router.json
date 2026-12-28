@@ -247,7 +247,7 @@
       ]
     },
     {
-      "pattern": "mockup|(?<!ภาพ)หน้าจอ|\\bui\\b|landing page|หน้าเว็บ|wireframe",
+      "pattern": "mockup|(?<!ภาพ)หน้าจอ|(?<!control )\\bui\\b(?! ?(automation|เครื่อง))|landing page|หน้าเว็บ|wireframe",
       "skills": [
         "ui-craft"
       ]
@@ -938,6 +938,19 @@
       "pattern": "\\bbacktest\\b|แบ็คเทสต์|walk[- ]?forward|out[- ]of[- ]sample|equity curve|max drawdown|survivorship bias",
       "skills": [
         "backtest-and-analytics"
+      ]
+    },
+    {
+      "pattern": "(ประหยัด|กิน|เปลือง|ลดการใช้|ใช้น้อย|เบาเครื่อง|\\bsav(e|es|ing)\\b|\\breduc(e|es|ing)\\b|\\buses? (less|too much|a lot of|so much)\\b|\\bdrain(s|ing)?\\b|\\blight on\\b|\\bhigh\\b)[^\\n]{0,30}(\\bram\\b|\\bcpu\\b|(?<!โรง)แรม|ซีพียู|\\bmemory\\b(?! (photo|card|game|foam))|ทรัพยากร(ของ)?เครื่อง|(?<!ตี)แบต(เตอรี่)?(?!มินตัน)|\\bbattery\\b|\\bresources?\\b(?=[^\\n]{0,20}(\\bram\\b|\\bcpu\\b|พลังงาน|เครื่อง)))[^\\n]{0,60}(แอป|\\bapps?\\b|โปรแกรม|\\bprogram\\b|ระบบ|เว็บ|\\bweb(site)?\\b|เซิร์ฟเวอร์|\\bserver\\b|\\bcontainer\\b)|(แอป|\\bapps?\\b|โปรแกรม|\\bprogram\\b|ระบบ|เว็บ|\\bweb(site)?\\b|เซิร์ฟเวอร์|\\bserver\\b|\\bcontainer\\b)[^\\n]{0,40}(ประหยัด|กิน|เปลือง|ลดการใช้|ใช้น้อย|เบาเครื่อง|\\bsav(e|es|ing)\\b|\\breduc(e|es|ing)\\b|\\buses? (less|too much|a lot of|so much)\\b|\\bdrain(s|ing)?\\b|\\blight on\\b|\\bhigh\\b)[^\\n]{0,30}(\\bram\\b|\\bcpu\\b|(?<!โรง)แรม|ซีพียู|\\bmemory\\b(?! (photo|card|game|foam))|ทรัพยากร(ของ)?เครื่อง|(?<!ตี)แบต(เตอรี่)?(?!มินตัน)|\\bbattery\\b|\\bresources?\\b(?=[^\\n]{0,20}(\\bram\\b|\\bcpu\\b|พลังงาน|เครื่อง)))|(แอป|\\bapps?\\b|โปรแกรม|\\bprogram\\b|ระบบ|เว็บ|\\bweb(site)?\\b|เซิร์ฟเวอร์|\\bserver\\b|\\bcontainer\\b)[^\\n]{0,40}(\\bram\\b|\\bcpu\\b|(?<!โรง)แรม|ซีพียู|\\bmemory\\b(?! (photo|card|game|foam))|ทรัพยากร(ของ)?เครื่อง|(?<!ตี)แบต(เตอรี่)?(?!มินตัน)|\\bbattery\\b|\\bresources?\\b(?=[^\\n]{0,20}(\\bram\\b|\\bcpu\\b|พลังงาน|เครื่อง)))[^\\n]{0,15}(ประหยัด|กิน|เปลือง|ลดการใช้|ใช้น้อย|เบาเครื่อง|\\bsav(e|es|ing)\\b|\\breduc(e|es|ing)\\b|\\buses? (less|too much|a lot of|so much)\\b|\\bdrain(s|ing)?\\b|\\blight on\\b|\\bhigh\\b)|(แอป|โปรแกรม|\\bapps?\\b|\\bsoftware\\b)[^\\n]{0,12}(?<!ช่วย)(ประหยัด|กิน|เปลือง)พลังงาน|\\benergy[- ]efficient (app|software|code)\\b|\\bidle cpu\\b",
+      "skills": [
+        "code-craft",
+        "performance-profiling"
+      ]
+    },
+    {
+      "pattern": "(ปิด|เคลียร์|\\bclear\\b|\\bclean ?up\\b|\\bstop\\b|\\bkill\\b)[^\\n]{0,20}((?<!approval )\\bprocess(es)?\\b|โปรเซส|โพรเซส|\\bdev servers?\\b|\\bcontainers?\\b|คอนเทนเนอร์)[^\\n]{0,30}(ค้าง|ไม่ได้ใช้|ไม่ใช้|เลิกใช้|\\bunused\\b|\\bleft ?over\\b|เพื่อประหยัด)|\\b(unused|left ?over|stray|orphan(ed)?) (process(es)?|containers?|dev servers?)\\b|(คืน|เคลียร์|ล้าง|ประหยัด|เพิ่ม)[^\\n]{0,15}((พื้นที่)[^\\n]{0,8})?(ดิสก์(?!เบรก)|\\bdisk\\b|พื้นที่เครื่อง(?!จักร))|\\b(free( up)?|clear|save|low( on)?|out of|running out of)\\b[^\\n]{0,12}\\bdisk( space)?\\b|(ดิสก์(?!เบรก)|\\bdisk\\b|พื้นที่(เครื่อง(?!จักร)|ไดรฟ์|ดิสก์))[^\\n]{0,10}(เต็ม|เหลือน้อย|ไม่พอ|\\bfull\\b)",
+      "skills": [
+        "workspace-rules"
       ]
     },
     {

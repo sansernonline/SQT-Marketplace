@@ -17,6 +17,7 @@ description: Use for commits, temp files, file names or a new project folder
 - Add `_to_delete/` to `.gitignore` in every git project.
 - List every path a task makes outside its folder in `_to_delete/<task>/paths.txt` as you make it. When the task closes, clear it with `clear-task.mjs` (read the lists first, then `--closed --yes`); `keep/` and `backup/` stay (owner 2026-12-23). Searches skip `_to_delete/`.
 - **Never ask the owner to approve deleting temporary files an agent made**, whatever the size: when you judge them unused, clear them yourself in the background and report one line with what was freed (owner 2026-12-24: "ให้ลบเองเลยไม่ต้องอนุมัติ จัดการด้วยตัวเอง background ด้านหลังเลย"). Older task folders of this project count too, under the checks in step 11 of temp-file-discipline.
+- **Stop what you started and give the space back** (owner 2026-12-28): long-running programs start through `processes.mjs` so they can be stopped by proof, each stops when its check ends, and `free-space.mjs` clears build leftovers a command can make again. Never stop a program or clear a shared store you did not make (steps 14 and 15 of temp-file-discipline).
 - Never delete the user's own files, `backup/`, `keep/` or another project's folder on your own. Delete those only when the user orders it: move into `_to_delete/<task>/backup/` first, tell the user, run `delete-plan-check.mjs` and delete only what it lists. Never build the delete list from `ls`. `task-folders.mjs` shows which task folders are open, done or deletable, read from the tracker.
 - **Document-naming:** a file that a system already keeps history for (git · Google Docs version history) must not carry a version in its name. A file that leaves that system must carry one.
 - The project name in a file name is written exactly as the line `- **ชื่อโปรเจกต์:**` under "กติกา" in `.claude/superuser/CONTEXT.md` (`Capit-mockup.html`, never `CAPIT` or `capit`); the rest of the name is lowercase. No line yet → set it per section 2 of document-naming and write the line.
@@ -30,12 +31,13 @@ description: Use for commits, temp files, file names or a new project folder
 | When | Open |
 |---|---|
 | Committing a finished step, writing a commit message | [parts/commit-log/guide.md](parts/commit-log/guide.md) |
-| Leaving or cleaning checks, logs, backups, old versions, deleting files | [parts/temp-file-discipline/guide.md](parts/temp-file-discipline/guide.md) |
+| Leaving or cleaning checks, logs, backups, old versions, deleting files · stopping programs left running · freeing disk space | [parts/temp-file-discipline/guide.md](parts/temp-file-discipline/guide.md) |
 | Naming a document, version, status, revision history | [parts/document-naming/guide.md](parts/document-naming/guide.md) |
 | Setting up a project, `.gitignore`, CLAUDE.md, permissions, git policy · merging a PR and cleaning up after it · a `.git` that grew large | [parts/workspace-setup/guide.md](parts/workspace-setup/guide.md) |
 
 ## Check before done
 
 - Temp files are inside `_to_delete/`, and `_to_delete/` is in `.gitignore`.
+- Nothing this task started still runs, unless the user uses it.
 - No secret or log file is staged.
 - Every exported document has version, status and revision history.

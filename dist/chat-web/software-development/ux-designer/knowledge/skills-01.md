@@ -866,6 +866,7 @@ On-screen wording (full rules: `human-writing` `references/thai-grammar.md` sect
 - **A moment to smile: 1 per flow**, only when a task succeeds (quote sent · payment passed · full set done), not at loading or hover; ≤ 400ms, never covers the next button or blocks pressing it. Surface flourishes per [`references/depth-and-flourish.md`](depth-and-flourish.md).
 - Respect `prefers-reduced-motion` (Flutter: if `MediaQuery.disableAnimationsOf(context)` is `true`, skip the animation).
 - Do not redraw when the displayed value has not changed: notify the UI only when the value on screen really changes (jittery sensor: change over ~1 %) and update slowly drifting secondary values about once per second (redraws drain the battery, make screen readers repeat, and block test tools).
+- Stop all motion, redraw and polling while the window is minimised or the tab is hidden, and resume with one fresh read (`code-craft` `references/energy-and-idle.md` section 3).
 
 ### 8 · Density: choose once and stay with it
 Dense 32–36px (data tables · all-day users) · Normal 40–44px (general apps) · Airy 48–56px (marketing · occasional use). Tap target ≥ 44×44 pt iOS · ≥ 48×48 dp Android, enlarged with padding or a pseudo-element, not a bigger icon. No airy rows mixed into dense.
@@ -1360,7 +1361,7 @@ Shared skills (principles · checking · splitting work · documents · images �
 - **Simple** — nothing not yet needed · the shortest diff that is still correct and easy for a person to read · `code-craft`
 - **Engineer-grade structure** — folders by feature · 1 file 1 job · settings outside code · tests beside code · `code-craft`
 - **Secure from the start** — validate input immediately · SQL uses parameters · check permissions on the server · secrets outside code · [`security-gate`](../security-gate/SKILL.md)
-- **Light on the machine** — input read piece by piece · every cache has a ceiling · nothing polls while idle · `code-craft` step 8
+- **Light on the machine** — input read piece by piece · every cache has a ceiling · nothing polls while idle · hidden means stopped · logs and caches have a disk ceiling · an app that stays open has a measured idle budget · `code-craft` step 8
 - **Easiest to use** (work with a screen) — fewest steps and fields, usual answers filled in, no manual needed · `ui-craft` section 0.2
 - The 5 go together. If a shorter diff makes things harder for the user, `ground-rules/principle-user-experience-first` wins.
 

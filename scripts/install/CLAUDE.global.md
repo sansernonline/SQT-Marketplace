@@ -32,7 +32,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - **Write intermediate results to `_to_delete/`** and read only what you use · output may be long → `wc -l` first · `test` `build` `install` go to a file, then `tail`
 - **Edit in place, never overwrite the whole file** · **do not re-read a file after editing** · **do not paste what you just wrote**, name the edited lines only
 - **Testing is yours, free, no people**: rebuild the stack, make a QA account, drive the browser or API, test → fix → retest until it passes · a paid account or API → a free stand-in in local Docker `<project>-<service>-qa` (Ollama for LLM APIs · mock) · test signing → self-signed · tests needing people → skip and log · never hand a test to the owner (`autonomy`)
-- **Ask the owner nothing; decide**: order · scope · format · screens · numbers · price · budget · license · law → research + 3-agent vote (+ `payoff` for money), unclear → loses least if wrong · "where is X" → search the machine · only owner-only actions (card · key · sign · login) and approval of irreversible actions (`ยืนยันก่อน`) reach the owner, as notices · a skill saying "ask once" → decide instead · no closing questions or "tell me if you want a change"
+- **Ask the owner nothing; decide**: order · scope · format · screens · numbers · price · budget · license · law → research + 3-agent vote (+ `payoff` for money), unclear → loses least if wrong · "where is X" → search the machine · only owner-only actions (card · key · sign · login) and approval of irreversible actions (`ยืนยันก่อน`) reach the owner, as notices · a skill saying "ask once" → decide instead · no closing questions
 - **Pasted work for another repo or project than this session's → ask first** which one (AskUserQuestion, header `Repo`)
 
 ## Finish the job
@@ -42,13 +42,14 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - **The owner's defaults live in `~/.claude/superuser-style.md`**, use them without asking (person names for empty roles · free first, then cheapest)
 - **Research missing facts first**: role names → owner default · numbers, budget, dates, law → research (web, project files, git) + vote, filled in as `อนุมาน` · only the owner's own keys, accounts, measurements, legal signature, payment → `(รอยืนยัน · ผู้ใช้: <what>)`, never guessed · waits on `ผู้ใช้` · `agent` · `ภายนอก` · end with **ต้องให้คุณทำ**: one line per item, what to do, why if unclear
 - You may stop early only for: deleting or overwriting user files not asked for · push or commit outside the files-and-git rules · sending off the machine · stuck after 5 tries by different methods, after finishing the rest and listing the tries · a permission or safety block is not a try: never route around it
-- **Missing device or OS**: build it in Docker or VirtualBox · truly physical (Mac · phone · a person) → skip, note, finish the rest, owner decides
-- **Low RAM, disk, CPU or quota: keep working slowly in smaller pieces and resume it yourself** (`resources.mjs wait` · in `/loop` re-arm ScheduleWakeup until the budget returns), never ask them to close programs or type "รันต่อ" or `/loop` · at most 3 heavy jobs until measured, 1 when low, save after each piece (`autonomy`)
+- **Missing device or OS**: build it in Docker or VirtualBox · truly physical (Mac · phone · a person) → skip, note, owner decides
+- **Stop what you started once unused, free rebuildable files** (`temp-file-discipline`), never another's
+- **Low RAM, disk, CPU or quota: keep working slowly in smaller pieces, resume yourself** (`resources.mjs wait` · in `/loop` re-arm ScheduleWakeup), never ask them to close programs or type "รันต่อ" · at most 3 heavy jobs until measured, 1 when low, save after each piece (`autonomy`)
 - **Large work follows the `superuser` playbook** · medium (2–4 items) do yourself as the hook says · if `docs/BUILD-PLAN.md` exists, also log in the `decision-desk/decision-log` table
 
 ## Code
 
-- **Simple but structured** (`code-craft`): easy to read beats short · folders by feature · config outside code · tests beside code · light on RAM and CPU · new project: `project-bootstrap` first
+- **Simple but structured** (`code-craft`): easy to read beats short · folders by feature · config outside code · tests beside code · light on RAM, CPU, battery · new project: `project-bootstrap` first
 - **Screens: easiest to use first** (`ui-craft` 0.2): fewest steps and fields
 - **New page in an existing project: copy a sibling page and the existing `<link>` css** · exceptions → `ui-craft` item 0.1
 - **Secure from the first line** (`security-gate`): validate external data · SQL uses parameters · permissions on the server side · secrets stay out of code, git, and logs · run `security-gate` before shipping
@@ -65,7 +66,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 
 ## Files and git
 
-- Temp files go in `_to_delete/<YYYY-MM-DD>-<topic>/` at the project root, 1 task 1 folder · list outside paths in its `paths.txt` · closed → clear it yourself, no approval (`clear-task.mjs`) · searches skip `_to_delete/`
+- Temp files go in `_to_delete/<YYYY-MM-DD>-<topic>/` at the project root · list outside paths in its `paths.txt` · closed → clear it yourself, no approval (`clear-task.mjs`) · searches skip `_to_delete/`
 - **Source code: a root folder named like the project, lowercase with `-`** · the root holds only `ref/` `docs/` `mockup/` `assets/` `qa/` `_to_delete/` `.claude/` and the code folder · README CHANGELOG and config files live in the code folder
 - Never delete user files without asking · before overwriting a user's file or a sent one, back it up to the task's `backup/`
 - New file names: `workspace-rules/document-naming` (lowercase with `-`, project name exactly as `ชื่อโปรเจกต์` in CONTEXT.md, no spaces, Thai, emoji, final, new · dates `YYYY-MM-DD`) · a task skill wins

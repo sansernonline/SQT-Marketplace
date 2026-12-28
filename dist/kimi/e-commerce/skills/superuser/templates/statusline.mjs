@@ -19,6 +19,9 @@ const candidates = [
 ];
 const found = candidates.find((p) => existsSync(p));
 
+// Claude Code ปิดหน้าต่างไปโดยไม่ปิด stdin แล้ว process นี้เคยค้างหลายชั่วโมง (พบ 2026-12-28) จึงจบเองเมื่อครบเวลา
+setTimeout(() => process.exit(0), 20_000).unref();
+
 let text = "";
 for await (const chunk of process.stdin) text += chunk;
 let shown = false;
