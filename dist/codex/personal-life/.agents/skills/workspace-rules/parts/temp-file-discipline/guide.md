@@ -51,8 +51,20 @@ Not for: a work product the user keeps (goes in its own destination folder) · i
    2. Run `node <this skill's folder>/scripts/delete-plan-check.mjs _to_delete/delete-plan.txt`. It prints the delete list and the keep list to compare. A path that escapes `_to_delete/` (`..` · full path · a link pointing outside) makes it exit 1, and you must not delete.
    3. Only after it passes, delete line by line from the "delete" list. The script does not delete. Never build the list from `ls` (on Windows names may end in `/`; see `context-budget` → [`windows-shell`](../../../context-budget/references/windows-shell.md)).
 13. **Searches skip `_to_delete/`,** or old copies show up as real results: the Grep tool and `rg` already skip it through `.gitignore`; add `--exclude-dir=_to_delete` to `grep -r` and `-not -path '*/_to_delete/*'` to `find`. Look inside only for a path a task line cites.
+14. **Stop what you started, as soon as it is not needed** (owner 2026-12-28: "ให้มีการ clear process หรือว่าพื้นที่เมื่อไม่ได้ใช้งาน ... ปิด process เพื่อประหยัด cpu,ram ที่สุด"). A dev server, watcher, browser, model, container or sandbox left open costs RAM and CPU until someone notices.
+   - A program that must stay up: `node <this skill's folder>/scripts/processes.mjs start "<task folder>" <name> '<command>'`. It records the process, so it can later be proven yours. Stop it with `stop "<task folder>" [<name>]` when the check that needed it ends, not when the whole task ends. One used again within a few minutes may stay.
+   - Before a long wait, a hand-off and the final answer: `list "<task folder>"` shows nothing you do not still need. `clear-task.mjs --closed --yes` stops the rest before it deletes the folder.
+   - Containers you made: `docker stop <project>-<service>-qa` between checks. At the close `docker rm` them, and the images and volumes made only for that check, each by its exact name. Never `docker system prune` or a volume prune: they reach other projects.
+   - A .NET build keeps worker processes for reuse. For a single build or test run in the background, add `-nodeReuse:false -p:UseSharedCompilation=false`.
+   - Stop only what you started. `scan` shows developer tools whose starter is gone, but another session or the owner may be using them, so it is a list to read, never a list to stop. A database gets its own stop command, not a kill.
+15. **Give disk back.** Build leftovers that a command can make again (`node_modules` with a lock file, `obj`, `.next`, test caches) go when their work is over.
+   - Your own finished worktree or clone: remove the whole folder as in step 10.4, which frees the most.
+   - A project that stays: `node <this skill's folder>/scripts/free-space.mjs "<project root>"` lists them, and `--yes` deletes only those git ignores in a project with no work for 14 days (`--days`). Run it when `resources.mjs` reports low disk, or when the owner asks for space; report the MB freed in one line. It keeps a project that a running program was started from, but Windows does not show a program started with a relative path, so stop your own dev servers first. `dist`, `publish`, `backup` and `.venv` are never entered, and `bin/Debug` and `target/debug` are only shown, because a program run from there may have saved data in them.
+   - Do not create waste: shallow or partial clones, one worktree per task, no second `node_modules` when the first will do, logs with a size limit, images and videos at the size used.
+   - Shared stores (Docker build cache, NuGet, npm, pip, model files) serve every project: report the size and the exact command under **คำสั่งแนะนำ**, do not clear them yourself.
 
 ## Check before done
+- [ ] `processes.mjs list` shows nothing left running for this task, and its containers are stopped or removed.
 - [ ] Every temporary file is under `_to_delete/<task folder>/` using the standard subfolder names.
 - [ ] `root-check.mjs` shows nothing unexpected in the root.
 - [ ] `_to_delete/` is in `.gitignore`.

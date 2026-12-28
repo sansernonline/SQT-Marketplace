@@ -60,6 +60,7 @@ On-screen wording (full rules: `human-writing` `references/thai-grammar.md` sect
 - **A moment to smile: 1 per flow**, only when a task succeeds (quote sent · payment passed · full set done), not at loading or hover; ≤ 400ms, never covers the next button or blocks pressing it. Surface flourishes per [`references/depth-and-flourish.md`](depth-and-flourish.md).
 - Respect `prefers-reduced-motion` (Flutter: if `MediaQuery.disableAnimationsOf(context)` is `true`, skip the animation).
 - Do not redraw when the displayed value has not changed: notify the UI only when the value on screen really changes (jittery sensor: change over ~1 %) and update slowly drifting secondary values about once per second (redraws drain the battery, make screen readers repeat, and block test tools).
+- Stop all motion, redraw and polling while the window is minimised or the tab is hidden, and resume with one fresh read (`code-craft` `references/energy-and-idle.md` section 3).
 
 ### 8 · Density: choose once and stay with it
 Dense 32–36px (data tables · all-day users) · Normal 40–44px (general apps) · Airy 48–56px (marketing · occasional use). Tap target ≥ 44×44 pt iOS · ≥ 48×48 dp Android, enlarged with padding or a pseudo-element, not a bigger icon. No airy rows mixed into dense.

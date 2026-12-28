@@ -1,4 +1,5 @@
 // --self-test: fake projects and a fake system temp folder in os.tmpdir(), removed at the end · runs as `node clear-task.test.mjs` and as `node clear-task.mjs --self-test`
+import { snapshot, start } from "./processes.mjs";
 import assert from "node:assert/strict";
 import { spawnSync, execSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync, symlinkSync, realpathSync, lstatSync, renameSync } from "node:fs";
@@ -380,6 +381,15 @@ const CASES = {
     assert.ok(existsSync(join(root, own, "a.log")));
     assert.match(cli(root, "--closed", "--yes").stdout, /cleared .* 1 not found\n$/);
     assert.deepEqual(has(root, own), [false]);
+  },
+  "command line: a program the task started is shown, then stopped before the folder goes"() {
+    const root = project([]), folder = join(root, own);
+    const { pid } = start(folder, "server", `"${process.execPath}" -e "setInterval(() => {}, 1000)"`);
+    const alive = () => snapshot().some((p) => p.pid === pid);
+    assert.match(cli(root).stdout, /still running, stopped before the folder goes\n {2}server · /);
+    assert.ok(alive());
+    assert.match(cli(root, "--closed", "--yes").stdout, /stopped server\ncleared /);
+    assert.deepEqual([alive(), ...has(root, own)], [false, false]);
   },
 };
 

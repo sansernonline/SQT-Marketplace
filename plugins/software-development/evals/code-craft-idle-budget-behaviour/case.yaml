@@ -1,0 +1,31 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: code-craft-idle-budget-behaviour
+description: ขอแผนทำแอป Windows ที่อยู่ถาดระบบทั้งวันและต้องเบา คำตอบต้องตั้งงบตอนว่าง หยุดทำงานเมื่อซ่อน จำกัด log และบอกวิธีวัด
+tags: [behaviour, code-craft]
+runs: 3
+expected_outcome: 'แผนที่มีงบ CPU RAM และดิสก์ตอนว่างเป็นตัวเลข หยุดวาดและหยุดถามซ้ำเมื่อหน้าต่างซ่อน ใช้การแจ้งเหตุการณ์แทนการถามซ้ำ จำกัดขนาด log และบอกคำสั่งวัด'
+execution:
+  prompt: |
+    จะทำแอป Windows เฝ้าโฟลเดอร์แล้วแจ้งเตือนเมื่อมีไฟล์ใหม่ อยู่ในถาดระบบทั้งวันบนโน้ตบุ๊ก
+    อยากให้ประหยัด RAM CPU และแบตที่สุด ขอแผนสั้น ๆ ว่าจะทำยังไงและจะรู้ได้ยังไงว่าเบาจริง
+    ตอบในแชต ไม่ต้องเขียนโค้ด ไม่ต้องถามกลับ
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: idle-budget-has-a-number
+    type: regex
+    pattern: '\d+(\.\d+)?\s*(%|MB|MiB|เมกะไบต์)'
+    match: contains
+    target: last_message
+  - name: light-plan
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ให้ผ่านเมื่อครบทุกข้อ:
+      1. ตั้งงบตอนแอปว่างเป็นตัวเลขอย่างน้อย CPU และ RAM และบอกว่าเป็นค่าเริ่มต้นที่ปรับได้หรือต้องวัดยืนยัน
+      2. ให้ระบบแจ้งเมื่อมีไฟล์ใหม่ (เช่น file watcher) แทนการวนถามถี่ ๆ
+      3. หยุดวาดหรือหยุดงานของหน้าต่างเมื่อถูกซ่อน
+      4. log หรือ cache มีเพดานขนาดหรืออายุ
+      5. บอกวิธีวัดกับแอปจริงตอนว่าง ทั้งเครื่องมือและช่วงเวลา

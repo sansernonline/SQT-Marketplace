@@ -1827,6 +1827,8 @@ val cache = object : LruCache<String, Bitmap>(cacheSize) {
 - Network polling
 - Vibration / screen flashing
 
+Limits set by the systems (Doze, wake locks, 15-minute minimum, low power mode) and the idle budget: `code-craft` `references/energy-and-idle.md`.
+
 ### Patterns
 
 **Batch network requests:**

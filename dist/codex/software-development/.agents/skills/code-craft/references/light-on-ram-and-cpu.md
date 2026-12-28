@@ -36,6 +36,7 @@ Measure before and after on the same input whenever you change code for speed or
 - Browser: the Performance and Memory panels in developer tools.
 - Go: `GOMEMLIMIT` caps the runtime and `runtime.ReadMemStats` shows heap use. .NET: `DOTNET_GCHeapHardLimit` and `GCConserveMemory` cap and shrink the heap. JVM: `-XX:MaxRAMPercentage` with `-Xlog:os+container=trace` shows what the JVM saw. Values and sources: `infra-and-deploy` `references/runtime-memory-settings.md` (checked 2026-12-17).
 - Windows, any process: `Get-Process <name> | Select-Object WorkingSet64, CPU` in PowerShell.
+- A running app with all its child processes, on Windows or Linux: `node <performance-profiling>/scripts/idle-check.mjs --pid <pid> --max-cpu-pct 1`.
 - A container about to be deployed: `node <infra-and-deploy>/scripts/footprint.mjs <container>` idle and under the smoke load, then size the limits from its peak (`infra-and-deploy` step 4).
 
 A rule of thumb for a check that needs no tool: run the job on an input 10 times larger. If memory grows about 10 times too, the code holds the whole input; streaming code stays flat, or grows only as much as the result itself grows (for example, more distinct customers).
@@ -45,4 +46,5 @@ A rule of thumb for a check that needs no tool: run the job on an input 10 times
 - Never trade correctness, input validation, error handling that prevents data loss, or security for speed.
 - Do not rewrite clear code into clever code for a saving nobody measured. Readability still wins by default (`readable-code.md`).
 - Slow pages and APIs caused by queries and caching have their own page: `slow-code-and-caching.md`.
+- Idle budget, battery, platform power switches and disk ceilings: `energy-and-idle.md`.
 - Memory leaks and a process that keeps CPU busy while idle are bugs: follow `playbook-bug-fix`.

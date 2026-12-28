@@ -70,6 +70,9 @@ jobs:
           node plugins/superuser/skills/workspace-rules/parts/temp-file-discipline/scripts/root-check.test.mjs
           node plugins/superuser/skills/workspace-rules/parts/temp-file-discipline/scripts/task-folders.test.mjs
           node plugins/superuser/skills/workspace-rules/parts/temp-file-discipline/scripts/clear-task.test.mjs
+          node plugins/superuser/skills/workspace-rules/parts/temp-file-discipline/scripts/processes.mjs --self-test
+          node plugins/superuser/skills/workspace-rules/parts/temp-file-discipline/scripts/free-space.mjs --self-test
+          node plugins/software-development/skills/performance-profiling/scripts/idle-check.mjs --self-test
           node --test plugins/superuser/hooks/statusline.test.mjs
           node --test scripts/install/install-statusline.test.mjs
           node scripts/install/update-all-plugins.mjs --self-test

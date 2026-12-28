@@ -174,7 +174,7 @@ Shared skills (principles · checking · splitting work · documents · images �
 - **Simple** — nothing not yet needed · the shortest diff that is still correct and easy for a person to read · `code-craft`
 - **Engineer-grade structure** — folders by feature · 1 file 1 job · settings outside code · tests beside code · `code-craft`
 - **Secure from the start** — validate input immediately · SQL uses parameters · check permissions on the server · secrets outside code · [`security-gate`](../security-gate/SKILL.md)
-- **Light on the machine** — input read piece by piece · every cache has a ceiling · nothing polls while idle · `code-craft` step 8
+- **Light on the machine** — input read piece by piece · every cache has a ceiling · nothing polls while idle · hidden means stopped · logs and caches have a disk ceiling · an app that stays open has a measured idle budget · `code-craft` step 8
 - **Easiest to use** (work with a screen) — fewest steps and fields, usual answers filled in, no manual needed · `ui-craft` section 0.2
 - The 5 go together. If a shorter diff makes things harder for the user, `ground-rules/principle-user-experience-first` wins.
 
