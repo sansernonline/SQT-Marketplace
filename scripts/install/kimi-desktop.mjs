@@ -42,7 +42,7 @@ export function installIntoKimiDesktop({ bundle, shareDir }, pluginDirs, { run =
     if (extracted.status !== 0) return { installed: [], problems: [`แตกตัวติดตั้งของ Kimi ไม่ได้: ${reasonOf(extracted)}`] };
     const installed = pluginDirs.filter((dir) => {
       const args = [join(unpacked, INSTALLER), "kimi-plugin", "install", dir, "--share-dir", shareDir, "--json"];
-      const result = run(process.execPath, args, { encoding: "utf8", windowsHide: true, timeout: 120_000 });
+      const result = run(process.execPath, args, { encoding: "utf8", windowsHide: true, timeout: 600_000 });
       const ok = result.status === 0 && /"ok":\s*true/.test(result.stdout);
       if (!ok) problems.push(`${basename(dir)}: ${reasonOf(result)}`);
       return ok;

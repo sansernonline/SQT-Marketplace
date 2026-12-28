@@ -983,9 +983,9 @@ function noteAskOk(session, ok) {
 // The gate asks for one `คำขอ:` line only when this turn has a mid-turn queued request or an older request is still open.
 // Any read or parse error → skip silently, never block.
 const REQ_OPEN = ["ทำอยู่", "ติด", "รออนุมัติ", "ค้างอยู่"];
-const REQ_STATUS = { เสร็จ: "เสร็จ", ทำอยู่: "ทำอยู่", ติด: "ติด", รออนุมัติ: "รออนุมัติ", ค้างอยู่: "ค้างอยู่", done: "เสร็จ", doing: "ทำอยู่", blocked: "ติด", "awaiting approval": "รออนุมัติ", pending: "ค้างอยู่" };
+const REQ_STATUS = { เสร็จ: "เสร็จ", ทำอยู่: "ทำอยู่", ติด: "ติด", รออนุมัติ: "รออนุมัติ", ค้างอยู่: "ค้างอยู่", ยกเลิก: "ยกเลิก", cancelled: "ยกเลิก", canceled: "ยกเลิก", done: "เสร็จ", doing: "ทำอยู่", blocked: "ติด", "awaiting approval": "รออนุมัติ", pending: "ค้างอยู่" };
 // Thai words have no \b: ติด must not match ติดตั้ง (install) · ติดต่อ · ติดตาม · English words stand alone
-const REQ_WORD_RE = () => /(?<![A-Za-z])(?:awaiting approval|done|doing|blocked|pending)(?![A-Za-z])|เสร็จ|ทำอยู่|ติด(?!ตั้ง|ต่อ|ตาม)|รออนุมัติ|ค้างอยู่/gi;
+const REQ_WORD_RE = () => /(?<![A-Za-z])(?:awaiting approval|done|doing|blocked|pending|cancell?ed)(?![A-Za-z])|เสร็จ|ทำอยู่|ติด(?!ตั้ง|ต่อ|ตาม)|รออนุมัติ|ค้างอยู่|ยกเลิก/gi;
 // <bash-input> · <bash-stdout> คือคำสั่ง ! ที่ผู้ใช้รันเองและผลของมัน ไม่ใช่คำขอถึง agent (บทเรียน 2026-12-02: จดเป็น R18 R19)
 const REQ_SKIP = new RegExp(String.raw`^\s*(${NOTICE_HEAD}|<(local-command|command-|system-reminder|bash-input|bash-stdout|bash-stderr)|\[Request interrupted)`);
 const oneLine = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n);
@@ -1135,6 +1135,67 @@ function withLedgerLock(dir, fn) {
   return "";
 }
 
+// ── the queue the person can see and cut (owner 2026-12-28: "สมมุติส่งไป 5 คำสั่ง อยากยกเลิกคำสั่งที่ 2,3") ──
+// The whole message is the command: `คิว` lists the open requests of this session · `ยกเลิก 2,3` or `ยกเลิก R12.2` cancels by the
+// number in that list or by id · "ยกเลิก 2 ออเดอร์" has more words, so it stays an ordinary request
+const QUEUE_LIST = /^\s*(?:ดู)?(?:คิว|queue)\s*(?:ครับ|ค่ะ|หน่อย)?\s*[?？]?\s*$/i;
+const QUEUE_CANCEL = /^(?:ช่วย|ขอ|อยาก)?(?:ยกเลิก|cancel(?![a-z]))/i;
+// Read word by word with a sticky match: one long pattern for the whole line took 98 s on 100 spaces (reviewer 2026-12-28)
+const QUEUE_WORD = /(R?\d+(?:\.\d+)?)|([-–]|ถึง)|(?:[ ,#.?？]|และ|กับ|and\b|คำสั่ง|คำขอ|รายการ|ข้อ|อัน|ที่|requests?\b|items?\b|ครับ|ค่ะ|คะ|นะ|ด้วย|หน่อย|ได้เลย|ได้ไหม|เลย|please\b)/iy;
+export function queueCommand(text) {
+  const t = String(text ?? "").trim();
+  if (t.length > 200) return null;
+  if (QUEUE_LIST.test(t)) return { list: true };
+  const start = QUEUE_CANCEL.exec(t)?.[0].length, line = t.replace(/\s/g, " "), found = [];
+  if (!start) return null;
+  for (QUEUE_WORD.lastIndex = start; QUEUE_WORD.lastIndex < line.length;) {
+    const m = QUEUE_WORD.exec(line);
+    if (!m) return null; // any other word → an ordinary request
+    if (m[1] || m[2]) found.push(m[1] ?? "-");
+  }
+  const ids = found.join(" ").replace(/ - /g, "-").split(" ").filter((x) => /\d/.test(x));
+  if (!ids.length) return null;
+  // A range runs over the last number: 2-4 · R12-14 · R12-R14 · R5.1-3 · two ids of different messages (R5.1-R6.2) stay two picks
+  const picks = [], parts = (id) => /^(R?)(?:(\d+)\.)?(\d+)$/i.exec(id);
+  for (const [from, to] of ids.map((x) => x.split("-").filter(Boolean))) {
+    const [, r, main, first] = parts(from), end = to && parts(to), head = `${r.toUpperCase()}${main ? `${main}.` : ""}`;
+    if (end && (!end[2] || end[2] === main) && (end[2] || !main || !end[1])) for (let i = Number(first); i <= Math.min(Number(end[3]), Number(first) + 50); i++) picks.push(`${head}${i}`);
+    else picks.push(...[from, to].filter(Boolean).map((id) => id.toUpperCase()));
+  }
+  return { cancel: picks, item: /ข้อ/.test(line) };
+}
+
+// UserPromptSubmit (lead): runs that command on the ledger and tells the agent what changed
+export function queueNotice(dir, opts, command) {
+  return withLedgerLock(dir, () => {
+    const rows = ledgerRead(dir), { mine } = recordRequests(rows, humanRequests(opts.transcript), opts);
+    for (const r of mine) r.status = "ทำอยู่";
+    const own = rows.filter((r) => r.session === (opts.session ?? null)), open = own.filter((r) => REQ_OPEN.includes(r.status));
+    // The numbers stay those of the list the person last saw (`no`), though some of it is done by now · a new list, or all of it closed → count again
+    // A request that came later gets the next number
+    const seen = open.some((r) => r.shown);
+    if (command.list || !open.some((r) => r.no)) own.forEach((r) => { delete r.no; delete r.shown; });
+    for (const r of open) { r.no ??= Math.max(0, ...own.map((x) => x.no ?? 0)) + 1; if (command.list) r.shown = true; }
+    const line = (r) => `${r.no}. ${r.id} "${oneLine(r.text, 80)}" (${r.status})`;
+    // "ข้อ 2" before any list was shown more likely means item 2 of the last answer
+    if (command.item && !seen && command.cancel.some((p) => !/^R/.test(p))) {
+      ledgerWrite(dir, rows);
+      return `Queue (SuperUser): the user wants to cancel item ${command.cancel.join(", ")}, and no queue was shown yet, so it may mean an item of your last answer or a request in the order it came · open requests: ${open.map(line).join(" · ") || "none"} · nothing is marked yet: settle which one fits the words, stop it, write its id with ยกเลิก on the \`คำขอ:\` line, and say in one line what was cancelled`;
+    }
+    const found = new Set(), unknown = [];
+    for (const pick of command.cancel ?? []) {
+      const hit = open.filter((r) => (/^R/.test(pick) ? r.id === pick || r.id.startsWith(`${pick}.`) : r.no === Number(pick)));
+      if (hit.length) hit.forEach((r) => found.add(r)); else unknown.push(pick);
+    }
+    const cut = [...found].map(line), all = open.map(line);
+    for (const r of found) r.status = "ยกเลิก";
+    ledgerWrite(dir, rows);
+    const left = open.filter((r) => !found.has(r)).map((r) => `${r.id} "${oneLine(r.text, 80)}"`);
+    if (command.list) return `Queue (SuperUser): the user asked for the list of open requests · ${all.join(" · ") || "none are open"} · show it as a numbered list with these numbers, say that \`ยกเลิก 2,3\` (or \`ยกเลิก R12\`) cancels by number, then go on with the work that was running`;
+    return `Queue (SuperUser): ${cut.length ? `the user cancelled ${cut.join(" · ")} · stop work on these now, workers and background jobs you started for them too · take back only your own unfinished edits that belong to nothing else, and leave what is merged, sent or installed, naming it` : "nothing was cancelled"}${unknown.length ? ` · not in the open list (done already, or never there): ${unknown.join(", ")} (open: ${all.join(" · ") || "none"}) · messages typed just before this one may not be listed yet: if the number means one of those, count them in the order they came, cancel it by its words, and write its id with ยกเลิก on the \`คำขอ:\` line` : ""} · still to do: ${left.join(" · ") || "none"} · say in one line what was cancelled, by its words, then go on with the rest`;
+  });
+}
+
 // opts: { transcript, session, lastText, active (stop_hook_active: never block), now }
 // Returns the block reason or "". Writes the ledger.
 export function requestLedger(dir, opts) {
@@ -1145,38 +1206,44 @@ export function requestLedger(dir, opts) {
   } catch { return ""; }   // ledger trouble must never block the end of a turn
 }
 
+// Adds the requests the ledger does not hold yet · mine = those of the turn that is running or just ended
+function recordRequests(rows, reqs, opts) {
+  // The asks of one message share its key as `<key>#<k>`
+  const known = new Set(rows.flatMap((r) => [String(r.key).replace(/#\d+$/, ""), ...(r.also ?? [])]));
+  const fresh = reqs.filter((r) => !known.has(r.key) && !queueCommand(r.text));
+  // This turn starts at the last typed (not queued) request; unseen older ones are history → recorded as answered
+  const turnStart = Math.max(-1, ...reqs.filter((r) => !r.queued && !queueCommand(r.text)).map((r) => r.idx));
+  let n = ledgerTop(rows);
+  const now = new Date(opts.now ?? Date.now()).toISOString();
+  // A queued request newer than this session's last recorded row was missed by a skipped Stop (lock busy · hook not run)
+  // and may never have been answered → it joins this turn's gate instead of being filed as history
+  const lastSeen = Math.max(0, ...rows.filter((r) => r.session === (opts.session ?? null)).map((r) => Date.parse(r.at) || 0));
+  const mine = [];
+  for (const r of fresh) {
+    const text = oneLine(r.text, 300), at = r.at ?? now;
+    // A prompt resubmitted on the same parent message is one request: the client resends it after a failed call
+    // (seen 2026-12-06: R171 and R172, same parent, 21 s apart) · the same words typed later ("ทำต่อ" twice) hang off a
+    // different message and stay separate requests (reviewer 2026-12-07) · its key joins the first row so it stays known
+    // A message with several asks becomes one row per ask (R5.1 · R5.2) so none can hide behind one status
+    const asks = splitAsks(r.text);
+    const twinText = asks.length ? oneLine(asks[0], 300) : text;
+    const twin = r.parent ? rows.findLast((x) => x.parent === r.parent && x.text === twinText && Math.abs(Date.parse(at) - Date.parse(x.at)) <= 600_000) : null;
+    if (twin) { twin.also = [...(twin.also ?? []), r.key]; continue; }
+    const base = { at, session: opts.session ?? null, status: "ตอบแล้ว", ...(r.queued ? { queued: true } : {}), ...(r.parent ? { parent: r.parent } : {}) };
+    const id = ++n;
+    const made = asks.length
+      ? asks.map((a, k) => ({ id: `R${id}.${k + 1}`, ...base, text: oneLine(a, 300), key: `${r.key}#${k + 1}`, ask: true }))
+      : [{ id: `R${id}`, ...base, text, key: r.key }];
+    rows.push(...made);
+    if (r.idx >= turnStart || (r.queued && lastSeen && Date.parse(at) > lastSeen)) mine.push(...made);
+  }
+  return { fresh, mine };
+}
+
 function ledgerTurn(dir, opts, reqs) {
   {
     const rows = ledgerRead(dir);
-    // The asks of one message share its key as `<key>#<k>`
-    const known = new Set(rows.flatMap((r) => [String(r.key).replace(/#\d+$/, ""), ...(r.also ?? [])]));
-    const fresh = reqs.filter((r) => !known.has(r.key));
-    // This turn starts at the last typed (not queued) request; unseen older ones are history → recorded as answered
-    const turnStart = Math.max(-1, ...reqs.filter((r) => !r.queued).map((r) => r.idx));
-    let n = ledgerTop(rows);
-    const now = new Date(opts.now ?? Date.now()).toISOString();
-    // A queued request newer than this session's last recorded row was missed by a skipped Stop (lock busy · hook not run)
-    // and may never have been answered → it joins this turn's gate instead of being filed as history
-    const lastSeen = Math.max(0, ...rows.filter((r) => r.session === (opts.session ?? null)).map((r) => Date.parse(r.at) || 0));
-    const mine = [];
-    for (const r of fresh) {
-      const text = oneLine(r.text, 300), at = r.at ?? now;
-      // A prompt resubmitted on the same parent message is one request: the client resends it after a failed call
-      // (seen 2026-12-06: R171 and R172, same parent, 21 s apart) · the same words typed later ("ทำต่อ" twice) hang off a
-      // different message and stay separate requests (reviewer 2026-12-07) · its key joins the first row so it stays known
-      // A message with several asks becomes one row per ask (R5.1 · R5.2) so none can hide behind one status
-      const asks = splitAsks(r.text);
-      const twinText = asks.length ? oneLine(asks[0], 300) : text;
-      const twin = r.parent ? rows.findLast((x) => x.parent === r.parent && x.text === twinText && Math.abs(Date.parse(at) - Date.parse(x.at)) <= 600_000) : null;
-      if (twin) { twin.also = [...(twin.also ?? []), r.key]; continue; }
-      const base = { at, session: opts.session ?? null, status: "ตอบแล้ว", ...(r.queued ? { queued: true } : {}), ...(r.parent ? { parent: r.parent } : {}) };
-      const id = ++n;
-      const made = asks.length
-        ? asks.map((a, k) => ({ id: `R${id}.${k + 1}`, ...base, text: oneLine(a, 300), key: `${r.key}#${k + 1}`, ask: true }))
-        : [{ id: `R${id}`, ...base, text, key: r.key }];
-      rows.push(...made);
-      if (r.idx >= turnStart || (r.queued && lastSeen && Date.parse(at) > lastSeen)) mine.push(...made);
-    }
+    const { fresh, mine } = recordRequests(rows, reqs, opts);
     // Only this session's `ทำอยู่` rows gate later turns · ติด · รออนุมัติ · ค้างอยู่ are parked (shown at SessionStart and in requests.md) so a request waiting days does not demand a line in every answer, and another session's work never gates this one
     const older = rows.filter((r) => !mine.includes(r) && r.status === "ทำอยู่" && r.session === (opts.session ?? null));
     const need = [...older, ...mine];
@@ -1188,7 +1255,7 @@ function ledgerTurn(dir, opts, reqs) {
       ledgerWrite(dir, rows);
       const list = missing.map((r) => `${r.id} "${oneLine(r.text, 60)}"`).join(" · ");
       const asksNote = missing.some((r) => r.ask) ? ` · one message held several asks, so each ask has its own id: give every one a status, and เสร็จ only to an ask whose evidence you can point to (file · commit · page or image you opened); an ask not done yet is ทำอยู่, and a part that only gives background takes the status of the ask it explains (ground-rules "Every ask, every place")` : "";
-      return `Request ledger (SuperUser): the final answer must hold one line starting \`คำขอ:\` (English answer: \`Requests:\`) that names each request with a status word (เสร็จ · ทำอยู่ · ติด · รออนุมัติ · ค้างอยู่ / done · doing · blocked · awaiting approval · pending), e.g. \`คำขอ: ${missing[0].id} เสร็จ\` · missing: ${list}${asksNote} · turn it off in .claude/superuser/config.json {"modules": {"request_ledger": false}}`;
+      return `Request ledger (SuperUser): the final answer must hold one line starting \`คำขอ:\` (English answer: \`Requests:\`) that names each request with a status word (เสร็จ · ทำอยู่ · ติด · รออนุมัติ · ค้างอยู่ · ยกเลิก / done · doing · blocked · awaiting approval · pending · cancelled), e.g. \`คำขอ: ${missing[0].id} เสร็จ\` · missing: ${list}${asksNote} · turn it off in .claude/superuser/config.json {"modules": {"request_ledger": false}}`;
     }
     for (const r of rows) if (given[r.id]) r.status = given[r.id];
     if (missing.length) for (const r of mine) if (!given[r.id]) r.status = "ทำอยู่";   // retry after a block: stay open, never block twice
@@ -2382,7 +2449,10 @@ function eventExtras(input, event, teamDir, root) {
       if (!promptLanguage(text) && input.transcript_path) try { source = languageSource(humanRequests(input.transcript_path)) ?? text; } catch { /* unreadable transcript → this prompt only */ }
       parts.push(languageNote(source));
     }
-    if (moduleOn(teamDir, "request_ledger")) try { parts.push(asksNotice(text, teamDir ? ledgerRead(teamDir) : null)); } catch { /* unreadable ledger → no note */ }
+    const queueDir = teamDir ?? fallbackTeamDir(input);   // a worktree or another folder uses the same ledger as Stop does
+    const queue = queueDir && input.transcript_path && moduleOn(queueDir, "request_ledger") ? queueCommand(text) : null;
+    if (queue) try { parts.push(queueNotice(queueDir, { transcript: input.transcript_path, session: input.session_id }, queue)); } catch { /* unreadable ledger → the agent reads the words itself */ }
+    else if (moduleOn(teamDir, "request_ledger")) try { parts.push(asksNotice(text, teamDir ? ledgerRead(teamDir) : null)); } catch { /* unreadable ledger → no note */ }
     const r = promptRules(input, teamDir, root, HERE);
     parts.push(...r.warn);
     if (r.flags.length) setFlags(input.session_id, r.flags);   // แจ้งตอนเครื่องมือแรกหลังข้อความนี้ (ข้อ 43)
@@ -3688,6 +3758,39 @@ ${rows}
       try { return teamDirOf(realHome, join(d, "sandbox-home")) === null && teamDirOf(proj, join(d, "sandbox-home")) === join(proj, ".claude", "superuser")
         && findProjectRoot(join(realHome, "work")) !== realHome && findProjectRoot(join(proj)) === proj; }
       finally { rmSync(d, { recursive: true, force: true }); }
+    }],
+    ["request_ledger: คิว lists and ยกเลิก 2,3 cancels only those · ids, ranges and mid-turn requests work · the cancelled rows no longer gate · ordinary sentences are not commands", [], true, () => {
+      const picks = (c) => queueCommand(c)?.cancel?.join(" ") ?? "";
+      const words = picks("ยกเลิก 2,3") === "2 3" && picks("ยกเลิกคำสั่งที่ 2 กับ 3 ครับ") === "2 3" && picks("cancel R12.2, 4") === "R12.2 4" && picks("ยกเลิกข้อ 2-4") === "2 3 4" && queueCommand("คิว").list && queueCommand("ดูคิวหน่อย").list
+        && ["ยกเลิก 2 ออเดอร์ในร้าน", "ยกเลิก PR 12", "ทำหน้าคิวร้านตัดผม", "ยกเลิกคำสั่งที่ 2 แล้วทำข้อ 3 ใหม่", "ยกเลิก"].every((c) => !queueCommand(c))
+        && ["อยากยกเลิกคำสั่งที่ 2,3", "ยกเลิก 2,3 หน่อย", "ยกเลิก 2,3 นะคะ", "ยกเลิกคำสั่งที่ 2 กับคำสั่งที่ 3", "cancel #2, #3", "cancel 2,3.", "ยกเลิก 2,3 นะ ครับ"].every((c) => picks(c) === "2 3")
+        && ["ยกเลิก R12-14", "ยกเลิก R12-R14", "ยกเลิก R12 ถึง R14"].every((c) => picks(c) === "R12 R13 R14") && picks("cancel R5.1-3") === "R5.1 R5.2 R5.3" && picks("cancel R5.1-R6.2") === "R5.1 R6.2";
+      const began = Date.now();
+      const quick = [`ยกเลิก 1${" ".repeat(150)}x`, `ยกเลิก ${"1, ".repeat(50)}แล้วทำต่อ`, `ยกเลิก ${"1 ".repeat(5000)}x`, `คิว${" ".repeat(5000)}x`].every((c) => !queueCommand(c)) && Date.now() - began < 500;
+      const d = join(tmpdir(), `sqt-queue-test-${process.pid}`); mkdirSync(d, { recursive: true });
+      const tr = join(d, "t.jsonl"), typed = (uuid, content) => JSON.stringify({ type: "user", uuid, message: { role: "user", content } });
+      const queued = (uuid, prompt) => JSON.stringify({ type: "attachment", uuid, attachment: { type: "queued_command", origin: { kind: "human" }, prompt } });
+      writeFileSync(join(d, "requests.jsonl"), JSON.stringify({ id: "R7", status: "ทำอยู่", session: "other", text: "งานแชทอื่น", key: "x" }) + "\n");
+      writeFileSync(tr, [typed("u1", "งานหนึ่ง"), queued("q2", "งานสอง"), queued("q3", "งานสาม"), queued("q4", "งานสี่"), queued("q5", "งานห้า"), queued("q6", "ยกเลิก 2,3")].join("\n") + "\n");
+      const said = queueNotice(d, { transcript: tr, session: "s" }, queueCommand("ยกเลิก 2,3,9"));
+      const rows = () => readFileSync(join(d, "requests.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+      const after = rows().map((r) => `${r.id} ${r.status}`).join(" · ");
+      const block = requestLedger(d, { transcript: tr, session: "s", lastText: "ตอบ" });
+      const pass = requestLedger(d, { transcript: tr, session: "s", lastText: "คำขอ: R8 เสร็จ · R11 เสร็จ · R12 เสร็จ" });
+      const end = rows().map((r) => r.status).join(" ");
+      // The list was shown, item 1 got done, then "ยกเลิก 2,3" → still the 2 and 3 of that list · "ข้อ 2" with no list shown cancels nothing by itself
+      const again = (session, status) => { writeFileSync(join(d, "requests.jsonl"), [1, 2, 3, 4].map((n) => JSON.stringify({ id: `R${n}`, status: "ทำอยู่", session, text: `งาน ${n}`, key: ["u1", "q2", "q3", "q4"][n - 1], also: ["q5"] })).join("\n") + "\n"); status(); return rows().map((r) => r.status).join(" "); };
+      const kept = again("s", () => {
+        queueNotice(d, { transcript: tr, session: "s" }, { list: true });
+        writeFileSync(join(d, "requests.jsonl"), rows().map((r) => JSON.stringify(r.id === "R1" ? { ...r, status: "เสร็จ" } : r)).join("\n") + "\n");
+        queueNotice(d, { transcript: tr, session: "s" }, queueCommand("ยกเลิกข้อ 2,3"));
+      }) === "เสร็จ ยกเลิก ยกเลิก ทำอยู่";
+      const unsure = again("s", () => queueNotice(d, { transcript: tr, session: "s" }, queueCommand("ยกเลิกข้อ 2"))) === "ทำอยู่ ทำอยู่ ทำอยู่ ทำอยู่";
+      const twice = again("s", () => { queueNotice(d, { transcript: tr, session: "s" }, queueCommand("ยกเลิก 1")); queueNotice(d, { transcript: tr, session: "s" }, queueCommand("ยกเลิกข้อ 3")); }) === "ยกเลิก ทำอยู่ ทำอยู่ ทำอยู่";
+      rmSync(d, { recursive: true, force: true });
+      return words && quick && kept && unsure && twice && /cancelled 2\. R9 "งานสอง".*3\. R10 "งานสาม"/.test(said) && /not in the open list[^:]*: 9/.test(said) && /still to do: R8 "งานหนึ่ง" · R11 "งานสี่" · R12 "งานห้า"/.test(said)
+        && after === "R7 ทำอยู่ · R8 ทำอยู่ · R9 ยกเลิก · R10 ยกเลิก · R11 ทำอยู่ · R12 ทำอยู่" && /missing: R8 .*R11 .*R12 /.test(block) && !/R9|R10|ยกเลิก 2,3"/.test(block.split("missing:")[1] ?? "") && pass === ""
+        && end === "ทำอยู่ เสร็จ ยกเลิก ยกเลิก เสร็จ เสร็จ" && parseRequestLine("คำขอ: R3 ยกเลิก").R3 === "ยกเลิก";
     }],
     ["request_ledger: single typed request is recorded as ตอบแล้ว without a gate · SessionStart shows open requests (max 3 lines)", [], true, () => {
       const d = join(tmpdir(), `sqt-req-test2-${process.pid}`); mkdirSync(d, { recursive: true });
