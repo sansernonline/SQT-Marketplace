@@ -275,6 +275,8 @@ test("Kimi desktop ลงเฉพาะตัวที่รุ่นเก่�
     assert.equal(update({ ...app, install: () => ({ installed: [], problems: ["x: ลงไม่ได้"] }) }).status, "failed");
 
     putFile(pluginHome, "plugins/managed/sqt-superuser/kimi.plugin.json", JSON.stringify({ name: "sqt-superuser", version: "4.27.0" }));
+    for (const leftover of ["sqt-superuser.backup-1", "sqt-superuser-AbC123"])
+      putFile(pluginHome, `plugins/managed/${leftover}/kimi.plugin.json`, JSON.stringify({ name: "sqt-superuser", version: "4.26.0" }));
     assert.equal(update({ ...app, isRunning: () => true }).status, "up-to-date");
     assert.deepEqual(requested, [superuserDir]);
   }));
