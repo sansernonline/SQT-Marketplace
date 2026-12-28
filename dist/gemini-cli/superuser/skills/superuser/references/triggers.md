@@ -76,5 +76,6 @@ The main document skills (`design-gate/polished-document-style` · `workspace-ru
 | Buying a home/condo/car, Thai OCPB rental lease rules (≥ 3 units), or buy-vs-rent maths | `home-upkeep` (`residential-lease-and-buy-vs-rent` · `buy-home` · `buy-car`) (plugin `personal-life`) |
 | Building or running an automated trading bot (Settrade Open API, MT5 Python, Alpaca) with pre-trade risk controls & kill switch | `autonomous-trading` (plugin `trading-finance`) |
 | Automating online shop selling, Shopee/Lazada/TikTok Shop API sync, floor-margin guardrails & daily P&L ops | `autonomous-commerce` (plugin `e-commerce`) |
+| Running a VM or Docker day to day: start, stop, frozen, disk full, volumes, Proxmox | `infra-and-deploy` (plugin `software-development`) |
 | Building a complete software product end-to-end autonomously (research + vote + free Docker QA + reviewer, zero mid-task asks) | `autonomous-product-build` (plugin `software-development`) |
 | Thai freelance tax (`40(2)`/`40(6)`/`ภ.ง.ด.94`), Social Security Section 40, or principled negotiation prep (BATNA/ZOPA) | `freelance-and-negotiation` (plugin `personal-life`) |

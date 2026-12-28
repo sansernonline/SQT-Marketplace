@@ -441,7 +441,7 @@
 
 ### 37. infra-and-deploy
 **ใช้กับ:** developer, devops-engineer, qa-tester, reverse-engineer, security-engineer
-**Description:** Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
+**Description:** Use for Docker, a VM (VirtualBox, Proxmox), K8s, Terraform, Render, B2/R2
 
 ---
 

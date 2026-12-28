@@ -689,6 +689,12 @@
       ]
     },
     {
+      "pattern": "(vm|virtual ?box|เครื่องจำลอง|เครื่องเสมือน)[^\\n]{0,40}(ค้าง|ช้า|นิ่ง|เข้าไม่ได้|ไม่ตอบ|บูต|รีบูต|ปิด|หยุด|snapshot|สำรอง|เพิ่ม(แรม|ram|ดิสก์|cpu)|freez|frozen|slow|stuck|hang)|(เปิด|ปิด|หยุด|start|stop)\\s*(เครื่อง\\s*)?(vm|virtual ?box|virtual machine)|proxmox|docker[^\\n]{0,30}(กิน|เต็ม|พื้นที่|ค้าง|ไม่ขึ้น|เข้าไม่ได้|ไม่หยุด|volume|prune|compose|disk|stuck|restart)|(container|คอนเทนเนอร์)[^\\n]{0,30}(ค้าง|ไม่หยุด|ไม่ขึ้น|restart|วน|exit\\s*137)|docker\\s+(stop|down|compose|volume|prune|system)",
+      "skills": [
+        "infra-and-deploy"
+      ]
+    },
+    {
       "pattern": "windows ?sandbox|sandbox (ของ|ใน|บน) ?windows|วินโดว์ส? ?แซนด์บ็อกซ์|\\.wsb\\b|\\bwsb (start|exec|list|share|stop|connect)\\b|(\\.?\\b(exe|msi)\\b|ตัวติดตั้ง|\\binstallers?\\b)[^\\n]{0,40}(ปลอดภัย(ไหม|มั้ย|หรือ(ไม่|เปล่า))|ไม่ไว้ใจ|ไม่น่าไว้ใจ|ไวรัส|safe(ly)?\\b|don'?t trust|do not trust|ไม่กระทบเครื่อง|แปลก)|(เปิด|รัน|โหลด|ดาวน์โหลด|ได้|ส่ง)[^\\n]{0,15}โปรแกรม[^\\n]{0,40}(ปลอดภัย(ไหม|มั้ย|หรือ(ไม่|เปล่า))|ไม่ไว้ใจ|ไม่น่าไว้ใจ|มีไวรัส|ติดไวรัส|ไม่กระทบเครื่อง)|\\b(program|software)\\b[^\\n]{0,30}\\bsafe(ly)? to (run|open|install)|(unknown|untrusted|suspicious) (\\.?exe|\\.?msi|installer|program|software)",
       "skills": [
         "windows-sandbox"

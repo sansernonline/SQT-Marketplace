@@ -3298,6 +3298,8 @@ app.post('/infer', (req, res) => {
 
 > **One rule:** a missing server, OS or clean machine is never a reason to stop or to ask the owner for hardware. Make a disposable one, test on it, and remove it (owner 2026-12-24: "ผมอยากให้คุณทำให้ แทนการต้องไปหา physical server มาทดสอบ").
 
+A VM that already exists and stays → [`vm-daily.md`](../../infra-and-deploy/references/vm-daily.md) in `infra-and-deploy`.
+
 ## Pick the lightest route that can show the fault
 
 | The test needs | Route | Cost on the host |

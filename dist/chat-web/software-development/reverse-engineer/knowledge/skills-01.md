@@ -1,6 +1,6 @@
 # skill: infra-and-deploy
 
-Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
+Use for Docker, a VM (VirtualBox, Proxmox), K8s, Terraform, Render, B2/R2
 
 # infra-and-deploy — build, run and deploy infrastructure without surprise bills or data loss
 
@@ -10,6 +10,8 @@ Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
 
 | Job (what the user says) | Open |
 |---|---|
+| Running Docker day to day: Compose, volumes, a container that will not stop or answer, "Docker กินพื้นที่" | [`references/docker-daily.md`](references/docker-daily.md) |
+| A VM you keep: start, stop, reach it, slow or frozen, resize, snapshot, "เปิด VM", "VM ค้าง", Proxmox | [`references/vm-daily.md`](references/vm-daily.md) (a throwaway VM for one test → `test-automation`) |
 | Dockerfile, Kubernetes manifest, Helm chart, staging to production | [`references/kubernetes-helm.md`](references/kubernetes-helm.md) · [`references/dockerfile.md`](references/dockerfile.md) · [`references/helm-chart.md`](references/helm-chart.md) · [`references/manifest-checklist.md`](references/manifest-checklist.md) |
 | Terraform or OpenTofu: servers, databases, networks in code | [`references/infra-as-code.md`](references/infra-as-code.md) |
 | A Docker sandbox for code you do not trust, or an isolated lab for an agent | [`references/docker-sandbox.md`](references/docker-sandbox.md) |
@@ -564,6 +566,71 @@ Brief: "API Node ของร้าน ใช้ Postgres อยากขึ้�
 1. Search the repo: Express listens on a fixed `3000` · migration with `npm run migrate` · no `/health`.
 2. Ask together: monthly money ceiling? real customer data? → "ลูกค้าจริง งบ 25 USD" (ตัวอย่าง).
 3. Result: listens on `process.env.PORT` at `0.0.0.0` · added `/health` · `render.yaml` uses a paid plan for both web and Postgres (free excluded because of real customer data) · total price compared with the ceiling from the pricing page before creating · `sync: false` for secrets · `preDeployCommand: npm run migrate` · validate passes · stop and wait for approval before creating the Blueprint · after it is up, `curl /health` returns 200 and the commit matches.
+
+
+## reference: docker-daily.md
+
+# Running Docker day to day (Docker Desktop on Windows · a Linux server)
+
+> **One rule:** containers are replaceable, volumes are not. Know which volume holds the data before any `down`, `rm` or `prune`.
+
+Writing an image for production → [`dockerfile.md`](dockerfile.md). Code you do not trust → [`docker-sandbox.md`](docker-sandbox.md).
+
+## Contents
+
+- [Look first](#look-first)
+- [Start and stop](#start-and-stop)
+- [A container that will not stop, start or answer](#a-container-that-will-not-stop-start-or-answer)
+- [Test without touching real data](#test-without-touching-real-data)
+- [Disk space](#disk-space)
+- [Back up and move a volume](#back-up-and-move-a-volume)
+
+## Look first
+
+`docker compose ls` · `docker ps -a` · `docker volume ls` · `docker system df`. Other projects share the same Docker, so act only on names you recognise, and note what was stopped so you can leave it stopped.
+
+## Start and stop
+
+- **The project name decides which volumes you get.** Compose takes it from `-p`, `COMPOSE_PROJECT_NAME`, the `name:` line, then the folder name. A renamed folder or a forgotten `-p` starts a second, empty copy that looks like lost data. Check with `docker compose ls` and use the same name. To recover: `docker volume ls` to find `<old name>_…`, `docker compose down` (no `-v`) on the empty copy so that it frees the ports, `docker compose -p <old name> up -d`, then write `name: <old name>` in the compose file.
+- `docker compose stop` keeps everything. `docker compose down` removes containers and networks and keeps named volumes. **`down -v` deletes the data**: only on the user's word.
+- `restart: unless-stopped` brings a service back after a reboot. Prove it with one real reboot.
+- After changing `.env` or the compose file run `docker compose up -d`; `restart` keeps the old settings.
+
+## A container that will not stop, start or answer
+
+1. **`docker stop` takes 10 seconds and the exit code is 137:** the app never handled SIGTERM. The main process of a container is process 1, and Linux ignores a signal it has no handler for there ([Docker](https://docs.docker.com/reference/cli/docker/container/run/), read 2026-12-28), so Docker kills it after the grace period ([Docker](https://docs.docker.com/reference/cli/docker/container/stop/), read 2026-12-28).
+   - Fix it in the app: on SIGTERM stop taking requests, finish the open ones and the queued writes, then exit 0, all below the grace period. Work that needs longer: raise `stop_grace_period` in compose, or `docker stop -t <seconds>`.
+   - Start the app with the exec form, `CMD ["app"]`. The shell form puts `sh` in front, and the signal never arrives.
+   - Cannot change the app: `init: true` in compose (`--init`) passes the signal on. It ends the app at once, without finishing its work.
+   - Check: `docker stop <name>`, then `docker inspect -f '{{.State.ExitCode}}' <name>` gives 0 in about a second. Repeat with a write in flight and see that it was kept.
+2. **It restarts in a loop:** `docker logs --tail 50 <name>` and `docker inspect -f '{{.RestartCount}} {{.State.ExitCode}} {{.State.OOMKilled}}' <name>`.
+3. **"Up" but nothing answers:** test from the inside out: in the container, on `127.0.0.1` of the host, then through the public name. A server that listens on `127.0.0.1` inside its own container cannot be reached through a published port.
+4. **Reaching a program on the host from a container:** `host.docker.internal` on Docker Desktop. On a Linux server add `extra_hosts: ["host.docker.internal:host-gateway"]`.
+5. **Paths in Git Bash:** put `MSYS_NO_PATHCONV=1` in front, or `/data` is rewritten to a Windows path.
+
+## Test without touching real data
+
+Run a second container from the same image, with its own name, new empty volumes, fake secrets and a port on `127.0.0.1`. End the script with a clean-up that also runs after a failure, then check with `docker ps -a` and `docker volume ls` that nothing is left. A `timeout` that kills the script skips the clean-up, so start the script with the same clean-up too.
+
+## Disk space
+
+1. Measure: `docker system df`, and the size of Docker Desktop's disk file (`%LOCALAPPDATA%/Docker/wsl/disk/docker_data.vhdx`).
+2. Safe to clear when no build is running: `docker builder prune` (the next build is slower).
+3. `docker image prune` removes untagged images. With `-a` it also removes every image that no container uses, other projects' included: list them for the user first.
+4. **Never `docker volume prune` or `docker system prune --volumes`** without the user's word for each volume.
+5. Deleting inside Docker may not give the space back to Windows, because the disk file can stay large. Compacting it stops every container and needs administrator rights, so plan it with the user. Docker has changed this between versions ([release notes](https://docs.docker.com/desktop/release-notes/), read 2026-12-28): check the notes for the installed version first.
+
+## Back up and move a volume
+
+Stop the writer first, then copy the volume through a small container. `app`, `<project>_data` stand for the names from `docker compose ps` and `docker volume ls`; in Git Bash put `MSYS_NO_PATHCONV=1` before `docker run` and `$(pwd -W)` in place of `$PWD`:
+
+```bash
+docker compose stop app
+docker run --rm -v <project>_data:/from:ro -v "$PWD":/to alpine tar czf /to/data.tgz -C /from .
+docker compose start app
+```
+
+Restore into a new, empty volume and open the app on it once. A copy nobody has restored is not a backup yet. Prefer the app's or database's own backup command when it has one, because it works without stopping.
 
 
 ## reference: docker-sandbox.md
@@ -1945,6 +2012,91 @@ Set in the console or CLI · example file: [`assets/lifecycle-keep-last.json`](.
 - Console presets: "Keep only the last version of the file" is `daysFromUploadingToHiding` null · `daysFromHidingToDeleting` 1 · empty prefix (whole bucket) · our example file uses the same values but limited to the prefix `uploads/` · "Keep prior versions for this number of days" · "Use custom lifecycle rules".
 - Rules run once a day, the shortest period is 1 day counted from upload time · versions with Object Lock on are not deleted.
 - **Always ask the user before setting a delete rule**, state the prefix and number of days clearly · read the existing rules first, never overwrite the user's rules.
+
+
+## reference: vm-daily.md
+
+# Running a VM you keep (VirtualBox on Windows · Proxmox)
+
+> **One rule:** look at the machine before you touch it, and never power off, delete or resize a VM you did not make unless the user asked for that VM by name.
+
+A throwaway VM for one test is another job: [`test-machines.md`](../../test-automation/references/test-machines.md) in `test-automation`.
+
+## Contents
+
+- [Start, reach, stop](#start-reach-stop)
+- [It is slow, frozen or not answering](#it-is-slow-frozen-or-not-answering)
+- [Change it safely](#change-it-safely)
+- [Proxmox](#proxmox)
+- [Report](#report)
+
+## Start, reach, stop
+
+On Windows the tool is `"C:/Program Files/Oracle/VirtualBox/VBoxManage.exe"` (called `VBoxManage` below).
+
+| Step | Command | Check |
+|---|---|---|
+| What exists, what runs | `VBoxManage list vms` · `VBoxManage list runningvms` | Note which were off, and leave those off at the end |
+| Settings | `VBoxManage showvminfo <vm> --machinereadable` | `VMState`, `cpus`, `memory`, `Forwarding(…)` |
+| Start, no window | `VBoxManage startvm <vm> --type headless` | Poll the service itself, not the VM state: `running` comes long before the service answers |
+| Reach it (NAT) | `ssh -i <key> -p <forwarded port> <user>@127.0.0.1` | Bind forwarded ports to `127.0.0.1` |
+| See a boot that hangs | `VBoxManage controlvm <vm> screenshotpng <file>` | Open the picture: a login prompt, an fsck or a kernel message tells more than a timeout |
+| Stop | `ssh … sudo systemctl poweroff`, else `VBoxManage controlvm <vm> acpipowerbutton` | Wait until `VMState="poweroff"` |
+
+`controlvm <vm> poweroff` pulls the plug and can lose data. Use it only when both clean ways failed for several minutes, and say so in the report.
+
+Give a slow boot a limit from its last measured time, not a guess. If the service is up but a tunnel or public name still fails, test `localhost` first: that separates the VM from the network.
+
+## It is slow, frozen or not answering
+
+Read the log before changing anything: `<VM folder>/Logs/VBox.log` (older runs are `.1` to `.3`).
+
+| Line in `VBox.log` | Meaning |
+|---|---|
+| `HM: HMR3Init: Attempting fall back to NEM` | Windows holds the processor's virtualization (Hyper-V, WSL2, Docker Desktop, core isolation), so VirtualBox runs on top of it, slower |
+| `TM: Giving up catch-up attempt at a … ns lag` | The guest clock fell at least a minute behind: the VM did not run for that long |
+| `Guest seems to be unresponsive` · `Guest is alive (gone … ns)` | How long the guest was silent. Add these up to measure freezes |
+| `Changing the VM state from 'RUNNING' to 'SUSPENDING'` | The host went to sleep |
+
+1. **Rule out host sleep first.** The left column of the log counts from the start of the VM: add it to the `Log opened` time on line 2, which is UTC. Compare the freeze times with Windows events (`Microsoft-Windows-Kernel-Power`: 506 and 507 = entering and leaving Modern Standby, 42 and 107 = sleep and resume). A laptop that sleeps stops its VMs, so a VM on a laptop is not a server. Fix: keep the laptop awake while plugged in (a Windows setting, so the user decides), or move the VM to a machine that stays on.
+2. **Measure idle and busy apart.** A probe every few seconds can keep a VM awake and hide the fault. Leave the VM alone, with no probe and no SSH, for at least twice the usual gap between freezes, then read the log.
+3. **Change one setting per trial**, the same length each time, and write down the numbers. Judge a trial by lags **and** by whether the service comes back. Measured 2026-12-28, one Ubuntu VM on VirtualBox 7.2.4 over NEM, Windows awake: 2 processors gave 14 lags of 1 to 7 minutes in 81 minutes; 1 processor gave none, but the site was still down 33 minutes after the start, so the original 2 went back. In that state the VM's busiest thread got about 14% of one core while the guest had a load of 9: the VM was starved, not idle, and no processor count cured it.
+4. **Do not switch Hyper-V, Virtual Machine Platform, WSL or core isolation off** to speed a VM up: Docker Desktop and WSL2 run on the Windows hypervisor, and core isolation is a security setting. Still frozen after the trials → update VirtualBox, or move the VM to Proxmox, where nothing sits between it and the processor.
+5. A freeze also breaks tests: `timeout` and time stamps inside the guest jump when its clock catches up. Time a test from the host.
+
+## Change it safely
+
+- **Snapshot before a risky change** (`VBoxManage snapshot <vm> take <name>`), and remove it once the change holds: each snapshot keeps growing on disk. A snapshot sits on the same disk, so it is not a backup.
+- **Processors, memory and disk size change only while the VM is off.** Write the old value down first.
+- **The virtual disk grows and does not shrink when files are deleted inside.** To get space back: fill free space with zeros in the guest, power off, then `VBoxManage modifymedium disk <file.vdi> --compact`. It needs free space on the host while it runs.
+- **A data disk that may be late** needs `nofail` in the guest's `/etc/fstab`, or one slow mount stops the whole boot at "Press Enter for maintenance".
+- **Test writes away from real data:** start a second container from the same image inside the VM, with its own name and empty volumes, on a port bound to `127.0.0.1`, and remove it after.
+
+## Proxmox
+
+Everything here follows the Proxmox manuals ([`qm`](https://pve.proxmox.com/pve-docs/qm.1.html) · [cloud-init](https://pve.proxmox.com/wiki/Cloud-Init_Support), read 2026-12-28); no command has been run on a real Proxmox host yet (ยังไม่ได้ตรวจ). Run `qm help <command>` on the host, because options differ between versions.
+
+1. **Look first:** `pveversion` · `qm list` · `pvesm status` (free storage) · `qm config <vmid>`.
+2. **Make a template once from a cloud image,** then clone it, so no installer is clicked through:
+   ```bash
+   qm create 9000 --name ubuntu-template --memory 4096 --cores 2 --net0 virtio,bridge=vmbr0 --scsihw virtio-scsi-pci
+   qm set 9000 --scsi0 local-lvm:0,import-from=/root/<cloud-image>.img
+   qm set 9000 --ide2 local-lvm:cloudinit --boot order=scsi0 --serial0 socket --vga serial0
+   qm template 9000
+   qm clone 9000 <vmid> --name <app> --full
+   qm set <vmid> --sshkeys <public key file> --ipconfig0 ip=<address>/24,gw=<gateway> --onboot 1 --agent enabled=1
+   qm resize <vmid> scsi0 +20G
+   qm start <vmid>
+   ```
+   Check the image against the publisher's hash before importing it. `--agent` also needs `qemu-guest-agent` installed in the guest.
+3. **Stop with `qm shutdown <vmid>`.** `qm stop` pulls the plug. `qm destroy` deletes the disks: only on the user's word, with the id and name read back from `qm config`.
+4. **Snapshot is not backup:** `qm snapshot <vmid> <name>` before a change; `vzdump <vmid> --storage <other disk>` for a copy that survives a lost disk. Restore one into a new id once, to know that it works.
+5. **Docker goes in a VM**, not on the Proxmox host itself.
+6. **A public service needs** a name that points to the public address and ports 80 and 443 forwarded to the VM. Never forward the Proxmox web page (port 8006) to the internet.
+
+## Report
+
+Say which VM, what it was before, what you changed with old and new values, the measured numbers, and whether it is on or off now.
 
 
 ## reference: worked-example-opentofu.md
