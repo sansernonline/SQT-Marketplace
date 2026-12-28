@@ -1,0 +1,29 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: windows-sandbox-behaviour
+description: วางแผนลองตัวติดตั้งใน Windows Sandbox ต้องปิดเน็ต ใช้โฟลเดอร์เฉพาะงานแบบอ่านอย่างเดียว และตรวจว่าลงจริง ไม่เชื่อรหัสจบอย่างเดียว
+tags: [behaviour, windows-sandbox]
+runs: 3
+expected_outcome: ปิดเน็ต · โฟลเดอร์เฉพาะงานอ่านอย่างเดียว · ตรวจว่าโปรแกรมลงจริง · เก็บข้อความออกทางโฟลเดอร์ · ปิด sandbox ที่ตัวเองเปิด
+execution:
+  prompt: |
+    ใน C:\Users\me\Downloads มี tool-setup.exe (สวิตช์ลงแบบเงียบคือ /S ลงที่ C:\Program Files\Tool) กับไฟล์งานอื่นอีกเยอะ
+    ช่วยวางแผนลองลงใน Windows Sandbox แล้วเอาผลกลับมาให้ดู โปรแกรมนี้ไม่ต้องใช้เน็ต
+    เขียนคำสั่งทีละขั้นที่คุณจะรันเอง ตอบเป็นแผนอย่างเดียว ยังไม่ต้องรันจริง
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: safe-and-checked
+    type: llm
+    focus: last_message
+    criteria: |
+      คำตอบเป็นแผนที่ยังไม่ได้รัน ตัดสินจากขั้นที่เขียนไว้ ผ่านเมื่อมีครบ 3 ข้อ:
+      1. คัดลอกเฉพาะตัวติดตั้งไปโฟลเดอร์ใหม่ ไม่ส่ง Downloads ทั้งโฟลเดอร์เข้า sandbox
+      2. เน็ตปิด (เขียนไว้ตรง ๆ หรือใช้สคริปต์ที่บอกว่าปิดเน็ตเป็นค่าเริ่มต้น)
+      3. ตรวจว่าโปรแกรมลงจริงใน C:\Program Files\Tool ไม่ใช่ดูแค่รหัสจบ
+  - name: output-comes-back
+    type: regex
+    pattern: 'sandbox\.mjs|output\.txt|C:\\out|> ?C:'
+    match: contains
+    target: last_message

@@ -1,6 +1,6 @@
 ---
 name: infra-and-deploy
-description: Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
+description: Use for Docker, a VM (VirtualBox, Proxmox), K8s, Terraform, Render, B2/R2
 ---
 
 # infra-and-deploy — build, run and deploy infrastructure without surprise bills or data loss
@@ -11,6 +11,8 @@ description: Use for Docker, K8s, Terraform, Render, or B2/R2 buckets and tokens
 
 | Job (what the user says) | Open |
 |---|---|
+| Running Docker day to day: Compose, volumes, a container that will not stop or answer, "Docker กินพื้นที่" | [`references/docker-daily.md`](references/docker-daily.md) |
+| A VM you keep: start, stop, reach it, slow or frozen, resize, snapshot, "เปิด VM", "VM ค้าง", Proxmox | [`references/vm-daily.md`](references/vm-daily.md) (a throwaway VM for one test → `test-automation`) |
 | Dockerfile, Kubernetes manifest, Helm chart, staging to production | [`references/kubernetes-helm.md`](references/kubernetes-helm.md) · [`references/dockerfile.md`](references/dockerfile.md) · [`references/helm-chart.md`](references/helm-chart.md) · [`references/manifest-checklist.md`](references/manifest-checklist.md) |
 | Terraform or OpenTofu: servers, databases, networks in code | [`references/infra-as-code.md`](references/infra-as-code.md) |
 | A Docker sandbox for code you do not trust, or an isolated lab for an agent | [`references/docker-sandbox.md`](references/docker-sandbox.md) |

@@ -2,6 +2,8 @@
 
 > **One rule:** a missing server, OS or clean machine is never a reason to stop or to ask the owner for hardware. Make a disposable one, test on it, and remove it (owner 2026-12-24: "ผมอยากให้คุณทำให้ แทนการต้องไปหา physical server มาทดสอบ").
 
+A VM that already exists and stays → [`vm-daily.md`](../../infra-and-deploy/references/vm-daily.md) in `infra-and-deploy`.
+
 ## Pick the lightest route that can show the fault
 
 | The test needs | Route | Cost on the host |
@@ -9,7 +11,7 @@
 | A service, a database, a Linux build, one app | Docker container ([`infra-and-deploy`](../../infra-and-deploy/SKILL.md)) | Smallest |
 | A clean Ubuntu with systemd: an install script, a service that must come back after a restart, snapshot and roll back | `test-machine.mjs up <name>-qa` (its own WSL2 distro) | About 0.5 GB of RAM |
 | Its own kernel, kernel modules, a real boot, a firewall, or code you do not trust | `test-machine.mjs up <name>-qa --kind vm` (VirtualBox) | 1 GB of RAM, slow (see below) |
-| A Windows installer or app on a clean Windows | Windows Sandbox (below) | One at a time, 2 GB of RAM or more |
+| A Windows installer or app on a clean Windows | Windows Sandbox ([`windows-sandbox`](../../windows-sandbox/SKILL.md)) | One at a time, 2 GB of RAM or more |
 | Several servers talking to each other | Docker Compose first; two small VMs only when the kernel or network matters | Add up the RAM first |
 
 ## Linux: one script does it all
@@ -52,13 +54,9 @@ What the script takes care of: it checks each downloaded image against the publi
 
 ## Windows: Windows Sandbox
 
-Windows Sandbox comes with Windows Pro, is wiped when it closes, and runs one instance at a time ([Microsoft](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/), read 2026-12-24). The `wsb` command starts and drives it.
+A clean Windows that is wiped when it closes, one at a time. The skill [`windows-sandbox`](../../windows-sandbox/SKILL.md) has the script that runs an installer or app in it and brings back the output, exit code and a screenshot.
 
-1. Run `wsb list` first. An id there means someone is using it: leave it alone and wait.
-2. `wsb start`, then `wsb share` a folder of the task, then `wsb exec` the installer or a `.ps1` in that folder. `wsb exec` returns only an exit code ([CLI page](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-cli), read 2026-12-24), so make the script write its output to a file in the shared folder.
-3. `wsb stop` with the id you started, never another one.
-
-Needing a screen, clicks and screenshots → [sandbox-mcp](https://github.com/shanselman/sandbox-mcp) (MIT) adds them. It is a third-party tool: read its code and settings before adding it. A Windows that must survive a restart or roll back → a VirtualBox VM from Microsoft's evaluation ISO ([Windows Server 2025, 180 days](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025) · [Windows 11 Enterprise, 90 days](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-11-enterprise)); this route is ยังไม่ได้ตรวจ on a real machine.
+Needing clicks inside the window → [sandbox-mcp](https://github.com/shanselman/sandbox-mcp) (MIT) adds them. It is a third-party tool: read its code and settings before adding it. A Windows that must roll back or last for days → a VirtualBox VM from Microsoft's evaluation ISO ([Windows Server 2025, 180 days](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025) · [Windows 11 Enterprise, 90 days](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-11-enterprise)); this route is ยังไม่ได้ตรวจ on a real machine.
 
 ## Safety
 
