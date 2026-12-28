@@ -30,6 +30,7 @@ try { cardLib = await import("../skills/ground-rules/parts/principle-prove-it-wo
 const draftCard = (root) => pickup.draftCard(root), countClosed = (text) => pickup.countClosed?.(text) ?? 0;
 const oldMovable = (file, before) => { try { return pickup.oldPickup?.(file, before, undefined, true)?.moved ?? 0; } catch { return 0; } };
 import { ESCAPE_CLAUSE, scopeOk, versionNotice, staleSessionNotice, rememberLoaded, lowMemoryHint, digestNotice, lintHint, bashChecks, sessionStartListener } from "./lib/notices.mjs";
+import { chatCommand, rememberChat, runChatCommand, takeCancelled } from "./lib/chat-queue.mjs";
 export { moduleOn };
 
 // โฟลเดอร์สถานะใน tmpdir แยกต่อผู้ใช้ · เครื่อง Linux ที่ใช้ร่วมกัน /tmp เป็นของทุกคน ชื่อตายตัวจะให้คนอื่นสร้างหรือแก้ไฟล์ล่วงหน้าได้
@@ -982,7 +983,7 @@ function noteAskOk(session, ok) {
 // Stop (lead): read the transcript, append new human requests to <team dir>/requests.jsonl, regenerate requests.md.
 // The gate asks for one `คำขอ:` line only when this turn has a mid-turn queued request or an older request is still open.
 // Any read or parse error → skip silently, never block.
-const REQ_OPEN = ["ทำอยู่", "ติด", "รออนุมัติ", "ค้างอยู่"];
+export const REQ_OPEN = ["ทำอยู่", "ติด", "รออนุมัติ", "ค้างอยู่"];
 const REQ_STATUS = { เสร็จ: "เสร็จ", ทำอยู่: "ทำอยู่", ติด: "ติด", รออนุมัติ: "รออนุมัติ", ค้างอยู่: "ค้างอยู่", ยกเลิก: "ยกเลิก", cancelled: "ยกเลิก", canceled: "ยกเลิก", done: "เสร็จ", doing: "ทำอยู่", blocked: "ติด", "awaiting approval": "รออนุมัติ", pending: "ค้างอยู่" };
 // Thai words have no \b: ติด must not match ติดตั้ง (install) · ติดต่อ · ติดตาม · English words stand alone
 const REQ_WORD_RE = () => /(?<![A-Za-z])(?:awaiting approval|done|doing|blocked|pending|cancell?ed)(?![A-Za-z])|เสร็จ|ทำอยู่|ติด(?!ตั้ง|ต่อ|ตาม)|รออนุมัติ|ค้างอยู่|ยกเลิก/gi;
@@ -1073,13 +1074,13 @@ export function lastAssistantText(transcriptPath) {
   return "";
 }
 
-function ledgerRead(dir) {
+export function ledgerRead(dir) {
   const file = join(dir, "requests.jsonl");
   if (!existsSync(file)) return [];
   return readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
 }
 
-function ledgerWrite(dir, rows) {
+export function ledgerWrite(dir, rows) {
   writeAtomic(join(dir, "requests.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + (rows.length ? "\n" : ""));
   const rank = (r) => (REQ_OPEN.includes(r.status) ? 0 : 1);
   const shown = rows.map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || b[1] - a[1]).slice(0, 50).map((x) => x[0]);
@@ -1120,7 +1121,7 @@ export function parseRequestLine(text) {
 // Two sessions of one project share requests.jsonl: hold <dir>/requests.lock from read to write so ids never collide
 // and no row is overwritten · lock older than 10 s = left by a crash → taken over · busy 2 s → skip this stop (the rows
 // stay unknown, so the next stop records them)
-function withLedgerLock(dir, fn) {
+export function withLedgerLock(dir, fn) {
   mkdirSync(dir, { recursive: true });
   const lock = join(dir, "requests.lock");
   const nap = new Int32Array(new SharedArrayBuffer(4));
@@ -1165,17 +1166,22 @@ export function queueCommand(text) {
   return { cancel: picks, item: /ข้อ/.test(line) };
 }
 
+const isNumbered = (r) => r.shown && REQ_OPEN.includes(r.status);
+export function showNumbers(rows, open) {
+  let top = Math.max(0, ...rows.filter(isNumbered).map((r) => r.no));
+  for (const r of open) if (!r.shown) { r.no = ++top; r.shown = true; }
+}
+
 // UserPromptSubmit (lead): runs that command on the ledger and tells the agent what changed
 export function queueNotice(dir, opts, command) {
   return withLedgerLock(dir, () => {
     const rows = ledgerRead(dir), { mine } = recordRequests(rows, humanRequests(opts.transcript), opts);
     for (const r of mine) r.status = "ทำอยู่";
     const own = rows.filter((r) => r.session === (opts.session ?? null)), open = own.filter((r) => REQ_OPEN.includes(r.status));
-    // The numbers stay those of the list the person last saw (`no`), though some of it is done by now · a new list, or all of it closed → count again
-    // A request that came later gets the next number
+    // A number the person has seen keeps its request until that request closes, in every chat (/chat-queue shares the series) · a later request gets the next one
     const seen = open.some((r) => r.shown);
-    if (command.list || !open.some((r) => r.no)) own.forEach((r) => { delete r.no; delete r.shown; });
-    for (const r of open) { r.no ??= Math.max(0, ...own.map((x) => x.no ?? 0)) + 1; if (command.list) r.shown = true; }
+    if (command.list) showNumbers(rows, open);
+    else for (const r of open) r.no ??= Math.max(0, ...(seen ? rows.filter(isNumbered) : open).map((x) => x.no ?? 0)) + 1;
     const line = (r) => `${r.no}. ${r.id} "${oneLine(r.text, 80)}" (${r.status})`;
     // "ข้อ 2" before any list was shown more likely means item 2 of the last answer
     if (command.item && !seen && command.cancel.some((p) => !/^R/.test(p))) {
@@ -1207,7 +1213,7 @@ export function requestLedger(dir, opts) {
 }
 
 // Adds the requests the ledger does not hold yet · mine = those of the turn that is running or just ended
-function recordRequests(rows, reqs, opts) {
+export function recordRequests(rows, reqs, opts) {
   // The asks of one message share its key as `<key>#<k>`
   const known = new Set(rows.flatMap((r) => [String(r.key).replace(/#\d+$/, ""), ...(r.also ?? [])]));
   const fresh = reqs.filter((r) => !known.has(r.key) && !queueCommand(r.text));
@@ -1244,6 +1250,8 @@ function ledgerTurn(dir, opts, reqs) {
   {
     const rows = ledgerRead(dir);
     const { fresh, mine } = recordRequests(rows, reqs, opts);
+    // /chat-queue in another chat wrote down this turn before it ended (peek) → they are still requests of this turn
+    for (const r of rows.filter((x) => x.peek && x.session === (opts.session ?? null))) { delete r.peek; if (r.status === "ทำอยู่") { r.status = "ตอบแล้ว"; mine.push(r); } }
     // Only this session's `ทำอยู่` rows gate later turns · ติด · รออนุมัติ · ค้างอยู่ are parked (shown at SessionStart and in requests.md) so a request waiting days does not demand a line in every answer, and another session's work never gates this one
     const older = rows.filter((r) => !mine.includes(r) && r.status === "ทำอยู่" && r.session === (opts.session ?? null));
     const need = [...older, ...mine];
@@ -1259,7 +1267,7 @@ function ledgerTurn(dir, opts, reqs) {
     }
     for (const r of rows) if (given[r.id]) r.status = given[r.id];
     if (missing.length) for (const r of mine) if (!given[r.id]) r.status = "ทำอยู่";   // retry after a block: stay open, never block twice
-    if (fresh.length || Object.keys(given).length) ledgerWrite(dir, rows);   // a twin-only stop still saves its key
+    if (fresh.length || mine.length || Object.keys(given).length) ledgerWrite(dir, rows);   // a twin-only stop still saves its key
   }
   return "";
 }
@@ -2457,6 +2465,13 @@ function eventExtras(input, event, teamDir, root) {
     parts.push(...r.warn);
     if (r.flags.length) setFlags(input.session_id, r.flags);   // แจ้งตอนเครื่องมือแรกหลังข้อความนี้ (ข้อ 43)
   }
+  if (["PostToolUse", "PostToolUseFailure", "UserPromptSubmit"].includes(event) && lead) {
+    const dir = teamDir ?? fallbackTeamDir(input);
+    if (dir && moduleOn(dir, "request_ledger")) try {
+      if (event === "UserPromptSubmit" && input.transcript_path) rememberChat(dir, input.session_id, input.transcript_path);
+      parts.push(takeCancelled(dir, input.session_id));
+    } catch { /* unreadable note → the ledger still shows ยกเลิก */ }
+  }
   if ((event === "PostToolUse" || event === "PostToolUseFailure") && ["Skill", "Bash", "Edit", "Write", "MultiEdit"].includes(input.tool_name)) {
     markSkillOpened(input);
     parts.push(...postRules(input, teamDir, root, HERE));
@@ -2468,11 +2483,24 @@ function eventExtras(input, event, teamDir, root) {
 // ข้อด่านคำสั่งของ guard-rules.json ที่อนุญาตให้เองไม่ได้ (lib/permit.mjs)
 const permitRules = () => (readJson(join(HERE, "guard-rules.json"), { rules: [] }).rules ?? []).filter((r) => moduleOf(r) === "guard" && kindsOf(r).includes("bash") && r.decision !== "warn");
 
+// /chat-queue · /cancel-chat → the hook answers and stops the prompt there: no model call, nothing added to the chat
+function answerChatCommand(input) {
+  const command = chatCommand(input.prompt);
+  if (!command) return false;
+  const root = findProjectRoot(input.cwd ?? process.cwd()), dir = (root && teamDirOf(root)) ?? fallbackTeamDir(input);
+  if (dir && !(moduleOn(dir, "hook") && moduleOn(dir, "request_ledger"))) return false;
+  let reason = "โปรเจกต์นี้ยังไม่มีบันทึกคำขอของ SuperUser";
+  if (dir) try { reason = runChatCommand(dir, { transcript: input.transcript_path, session: input.session_id }, command); } catch (e) { reason = `อ่านคิวไม่ได้: ${e.message}`; }
+  writeSync(1, JSON.stringify({ decision: "block", reason }));
+  return true;
+}
+
 function main() {
   let raw = "";
   try { raw = readFileSync(0, "utf8"); } catch { return; }
   const input = JSON.parse(raw || "{}");
   const event = input.hook_event_name;
+  if (event === "UserPromptSubmit" && !input.agent_id && answerChatCommand(input)) return;
   // ลายนิ้วมือโปรเจกต์ (ข้อ 34) · สวิตช์ใหญ่ modules.hook=false ของโปรเจกต์ → เงียบทั้งหมด
   if (!scopeOk(input.cwd, configDirOf())) return;
   { const r0 = findProjectRoot(input.cwd ?? process.cwd()); if (r0 && !modOn(teamDirOf(r0), "hook")) return; }

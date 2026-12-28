@@ -1,0 +1,13 @@
+{
+  "name": "weekly-lessons",
+  "version": "1.0.0",
+  "description": "Optional add-on for SuperUser: once a week per project, sums up gates that kept blocking, errors that came back and messages where the user corrected the work, then proposes fixes for the user to accept. Reads the SuperUser log only; changes no skill by itself.",
+  "author": {
+    "name": "Square Tech Solutions Co., Ltd."
+  },
+  "homepage": "https://github.com/sansernonline/SQT-Marketplace",
+  "repository": "https://github.com/sansernonline/SQT-Marketplace",
+  "license": "LicenseRef-SQT-Proprietary",
+  "keywords": ["superuser", "add-on", "lessons", "weekly"],
+  "dependencies": [{ "name": "superuser", "version": "^5.0" }]
+}

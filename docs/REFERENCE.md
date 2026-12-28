@@ -535,7 +535,7 @@
 **Use case:** ออกแบบ API spec หรือตรวจว่า API ใช้รูปแบบเดียวกัน
 **Output:** endpoint, schema, error และตัวอย่าง
 
-คำสั่งของ `superuser` มีอีก 3 ตัว คือ `/pending` `/go` และ `/superuser:help` ([วิธีใช้](USAGE.md#คำสั่งสั้นของ-superuser)) · คำสั่งเก่า เช่น `feature-kickoff` ดูตัวที่ใช้แทนใน [USAGE.md](USAGE.md#คำสั่งเก่าที่เลิกใช้แล้ว)
+คำสั่งของ `superuser` มีอีก 5 ตัว คือ `/chat-queue` `/cancel-chat` `/pending` `/go` และ `/superuser:help` ([วิธีใช้](USAGE.md#คำสั่งสั้นของ-superuser)) · คำสั่งเก่า เช่น `feature-kickoff` ดูตัวที่ใช้แทนใน [USAGE.md](USAGE.md#คำสั่งเก่าที่เลิกใช้แล้ว)
 
 ---
 
