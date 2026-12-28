@@ -8,10 +8,12 @@
 //   a colon after the word and quotes around the path are fine · relative = from the project root · a line that cannot be read, or a keep path not found, stops the run
 // Deletes only (1) this task's own folder, except its top-level keep/ and backup/, and (2) "temp" paths inside the system temp folder
 // Printed under "by hand" and never touched: any other "temp" path, and anything that holds a git repository or worktree
+// Programs the task started with processes.mjs and that still run are stopped first; one that will not stop → nothing is deleted
 // Refuses: a folder without a date in its name (tools' folders) · a task with a tracker line that says it is open · a link in place of the folder · a folder of the same name in another worktree
 import { readdirSync, readFileSync, lstatSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, relative, dirname, basename, isAbsolute, sep } from "node:path";
+import { running, stop } from "./processes.mjs";
 import { TASK, bytesIn, mb, citingLines, mayRemain, openLine, readTracker } from "./task-folders.mjs";
 
 const WINDOWS = process.platform === "win32";
@@ -214,6 +216,9 @@ function main(argv) {
   if (!root || !name) return fail('Usage: node clear-task.mjs "<project root>" <YYYY-MM-DD-topic> [--closed --yes]');
   const { error, remove, keep, byHand, notFound, cited, unreadLists } = planClear(resolve(root), name);
   if (error) return fail(`nothing deleted · ${error}`);
+  const dir = join(resolve(root), "_to_delete", name);
+  let live;
+  try { live = running(dir); } catch (e) { return fail(`nothing deleted · ${e.message}`); }
   const total = remove.reduce((n, p) => n + sizeOf(p), 0);
   const show = (title, rows) => rows.length && console.log(`${title}\n${rows.map((r) => `  ${r}`).join("\n")}`);
   show("tracker lines that cite this task · read them, any work left → stop · (?) = has a word that may mean so", cited.map((c) => (mayRemain(c) ? "(?) " : "") + [c.under, c.line].filter(Boolean).join(" > ")));
@@ -233,11 +238,17 @@ function main(argv) {
   show(`delete ${remove.length} · ${mb(total)}`, remove.flatMap(inside));
   show(`keep ${keep.length}`, keep);
   show("by hand, not touched (check for unsaved work first: ../guide.md step 10.4)", byHand);
+  show("still running, stopped before the folder goes", live.map((r) => `${r.name} · ${r.command}`));
   show("not found (gone already, or a wrong path: check)", notFound);
   show("cannot read these lists of other tasks (.git/worktrees/<name> = a worktree that is gone: git worktree prune), so temp paths outside this folder are by hand", unreadLists);
   const missing = notFound.length ? ` · ${notFound.length} not found` : "";
   if (!argv.includes("--yes")) return console.log(`nothing deleted yet · read the lists · finished and unused → run again with --closed --yes${missing}`);
   if (!argv.includes("--closed")) return fail("nothing deleted · --yes also needs --closed: you read the tracker lines above, an agent made this folder, and its task is finished");
+  if (live.length) {
+    const { stopped, left } = stop(dir); // first, because the folder holds the only proof of which programs are this task's
+    if (left.length) return fail(`nothing deleted · still running: ${left.map((r) => r.name).join(", ")}`);
+    console.log(`stopped ${stopped.map((r) => r.name).join(", ")}`);
+  }
   if (!remove.length) return console.log(`nothing to delete${missing}`);
   // The folder comes last and holds paths.txt: leave it if a temp path could not be deleted
   const failed = clear(remove.slice(0, -1));

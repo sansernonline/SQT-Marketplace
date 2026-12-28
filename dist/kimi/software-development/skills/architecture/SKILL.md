@@ -23,7 +23,7 @@ argument-hint: '<system or component to review>'
 
 1. **Name the real requirements first.** Write the load, data size, team size, uptime and budget that the shape must meet. Mark any number you do not know as `(รอยืนยัน)` (awaiting confirmation).
 2. **Compare at least 2 options.** One of them may be "do nothing". Say which one wins and why, in plain words.
-3. **Keep the shape simple.** Microservices too early is a common mistake: start with a monolith, and split only when a measured limit forces it.
+3. **Keep the shape simple and light.** Microservices too early is a common mistake: start with a monolith, and split only when a measured limit forces it. Compare the options on idle RAM, CPU, disk and energy too: each extra service, broker or bundled browser costs memory even when nobody uses the app (`code-craft` `references/energy-and-idle.md` sections 1 and 2).
 4. **Record the decision** as an ADR when it is hard to reverse, or when a person will later ask why.
 
 ## Check before done
