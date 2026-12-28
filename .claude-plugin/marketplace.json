@@ -36,6 +36,11 @@
       "name": "graphic-design",
       "source": "./plugins/graphic-design",
       "description": "Creative design beyond product UI — brand kits, AI image generation and briefs with style consistency, social media formats, marketplace product images, YouTube thumbnails, print-ready files, campaign sets, LINE rich menus, video editing with Thai subtitles and narration, speaking scripts, motion basics, and a design-review checklist."
+    },
+    {
+      "name": "weekly-lessons",
+      "source": "./addons/weekly-lessons",
+      "description": "Optional add-on for SuperUser: once a week per project, sums up gates that kept blocking, errors that came back and messages where the user corrected the work, then proposes fixes for the user to accept. Reads the SuperUser log only; changes no skill by itself."
     }
   ]
 }

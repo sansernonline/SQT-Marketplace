@@ -1,6 +1,6 @@
 ---
 name: weekly-lessons
-description: Use to sum up a week of repeated errors and corrections, สรุปบทเรียนประจำสัปดาห์
+description: Use to sum up a week of repeated errors, สรุปบทเรียนสัปดาห์นี้
 ---
 
 # weekly-lessons — what kept going wrong this week, and one fix for each

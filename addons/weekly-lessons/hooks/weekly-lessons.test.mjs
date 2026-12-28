@@ -24,7 +24,7 @@ const failure = (text) => ({ ts: "2026-12-28T10:00:00", kind: "tool-error", gate
 
 test("counts the same cause once, drops one-offs, old days and broken lines", () => withProject(({ teamDir, log }) => {
   log("2026-12-28", "blocks-errors.jsonl", [block("Request ledger (SuperUser): a"), block("Request ledger (SuperUser): b"), "{broken",
-    failure("npm a → exit 1 at line 20"), failure("npm b → exit 1 at line 31"), failure("ls → no such file")]);
+    failure("npm a → exit 1 at line 20"), failure("npm b → exit 1 at line 31"), failure("ls → no such file"), failure("cd /long/path && cut off"), failure("cd /long/path && cut off")]);
   log("2026-12-01", "blocks-errors.jsonl", [failure("ls → no such file")]);
   log("2026-12-27", "main.jsonl", [{ ts: "2026-12-27T09:00:00", prompt: "ไม่ใช่ แก้ใหม่", correction: true }, { prompt: "ok" }]);
   const { repeated, corrections } = collect(teamDir, 7, NOW);

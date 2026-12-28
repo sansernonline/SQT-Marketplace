@@ -29,9 +29,12 @@ function readLines(file, wanted = () => true) {
 }
 
 // Same gate = same problem · same tool = same problem only when the error message matches too, numbers aside
+// The log cuts long lines, so a long command may have lost its "→ error" part: the cause is unknown and it is not counted
 function causeOf({ kind, gate, text }) {
   if (kind !== "tool-error") return `${kind} · ${String(text).match(/^\s*([^:]{3,40}?) \(SuperUser\)/)?.[1] ?? gate}`;
-  const error = String(text).split("→").pop();
+  const at = String(text).indexOf(" → ");
+  if (at < 0) return null;
+  const error = String(text).slice(at + 3);
   return `${kind} · ${gate} · ${oneLine(error).replace(/\d+/g, "#").slice(0, 60)}`;
 }
 
@@ -41,6 +44,7 @@ export function collect(teamDir, days = WEEK_DAYS, now = new Date()) {
   for (const day of readdirSync(logDir).filter((name) => /^\d{4}-\d{2}-\d{2}$/.test(name) && name >= from).sort()) {
     for (const entry of readLines(join(logDir, day, "blocks-errors.jsonl"))) {
       const cause = causeOf(entry), seen = causes.get(cause);
+      if (!cause) continue;
       causes.set(cause, { cause, times: (seen?.times ?? 0) + 1, last: `${String(entry.ts).slice(0, 16)} ${oneLine(entry.text)}` });
     }
     for (const entry of readLines(join(logDir, day, "main.jsonl"), (line) => line.includes('"correction":true')))

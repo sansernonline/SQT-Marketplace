@@ -220,7 +220,8 @@ export function loadMarketplaceCatalog(repoRoot) {
   if (!market || !Array.isArray(market.plugins) || !market.name) {
     throw new Error(`ไม่พบข้อมูล marketplace ใน ${manifestFile} — ต้องรันจากโฟลเดอร์ SQT-Marketplace`);
   }
-  const plugins = market.plugins.map((entry) => {
+  // ส่วนเสริมใน addons/ มีเฉพาะ Claude Code และอัปเดตด้วย claude plugin update เอง
+  const plugins = market.plugins.filter((entry) => !entry.source?.startsWith("./addons/")).map((entry) => {
     const pJson = readJsonSafe(join(repoRoot, "plugins", entry.name, ".claude-plugin", "plugin.json"));
     if (!pJson?.version) {
       throw new Error(`อ่านเลขรุ่นของปลั๊กอิน ${entry.name} จาก plugins/${entry.name}/.claude-plugin/plugin.json ไม่ได้`);
