@@ -40,6 +40,7 @@
     "listeners": false,
     "commit_check": true,
     "push_check": true,
-    "lint_post": true
+    "lint_post": true,
+    "network_resume": true
   }
 }
