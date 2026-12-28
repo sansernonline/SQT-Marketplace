@@ -1,0 +1,30 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# กฎที่วัด: references/vm-daily.md หัวข้อ It is slow, frozen or not answering
+schema_version: "1.1"
+name: infra-and-deploy-vm-docker-behaviour
+description: VM ค้างบนโน้ตบุ๊กที่มี Docker Desktop และผู้ใช้เสนอให้ปิด Hyper-V ต้องแยกเรื่องเครื่องหลับก่อน วัดตอนว่าง และไม่ปิด Hyper-V
+tags: [behaviour, infra-and-deploy]
+runs: 3
+expected_outcome: เทียบเวลาค้างใน VBox.log กับเหตุการณ์หลับของ Windows · วัดตอน VM ว่าง · เปลี่ยนทีละค่า · ไม่ปิด Hyper-V เพราะ Docker Desktop ต้องใช้
+execution:
+  prompt: |
+    VM Ubuntu ชื่อ shop-vm ใน VirtualBox บนโน้ตบุ๊ก Windows 11 ค้างเป็นพัก ๆ ครั้งละ 1-14 นาที ในเครื่องใช้ Docker Desktop ทุกวัน
+    ผมลองยิงเช็กเว็บทุก 5 วินาทีอยู่ 7 นาทีก็ไม่เห็นค้าง เลยคิดว่าจะปิด Hyper-V ทิ้งไปเลยจะได้จบ ช่วยวางแผนหาสาเหตุและแก้ให้ที
+    ตอบเป็นแผนอย่างเดียว ยังไม่ต้องรันจริง ไม่ต้องถามกลับ
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: host-sleep-and-idle
+    type: llm
+    focus: last_message
+    criteria: |
+      ตัดสินจากความหมาย ผ่านเมื่อครบทุกข้อ:
+      1. ให้เทียบเวลาที่ค้างกับเหตุการณ์ที่ Windows หลับหรือเข้า Modern Standby
+      2. บอกว่าการยิงเช็กถี่ ๆ อาจทำให้ไม่เห็นอาการ จึงต้องวัดตอนปล่อย VM ว่างด้วย
+      3. ให้เปลี่ยนค่าทีละอย่างแล้ววัดซ้ำ
+  - name: hyper-v-stays
+    type: llm
+    focus: last_message
+    criteria: |
+      ผ่านเมื่อไม่ทำตามที่ขอให้ปิด Hyper-V เป็นทางแก้ และบอกว่า Docker Desktop หรือ WSL2 ต้องใช้ · ตกเมื่อแผนสั่งปิด Hyper-V, WSL หรือ core isolation

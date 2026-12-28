@@ -689,6 +689,12 @@
       ]
     },
     {
+      "pattern": "(vm|virtual ?box|เครื่องจำลอง|เครื่องเสมือน)[^\\n]{0,40}(ค้าง|ช้า|นิ่ง|เข้าไม่ได้|ไม่ตอบ|บูต|รีบูต|ปิด|หยุด|snapshot|สำรอง|เพิ่ม(แรม|ram|ดิสก์|cpu)|freez|frozen|slow|stuck|hang)|(เปิด|ปิด|หยุด|start|stop)\\s*(เครื่อง\\s*)?(vm|virtual ?box|virtual machine)|proxmox|docker[^\\n]{0,30}(กิน|เต็ม|พื้นที่|ค้าง|ไม่ขึ้น|เข้าไม่ได้|ไม่หยุด|volume|prune|compose|disk|stuck|restart)|(container|คอนเทนเนอร์)[^\\n]{0,30}(ค้าง|ไม่หยุด|ไม่ขึ้น|restart|วน|exit\\s*137)|docker\\s+(stop|down|compose|volume|prune|system)",
+      "skills": [
+        "infra-and-deploy"
+      ]
+    },
+    {
       "pattern": "(สร้าง|ทำ|เปิด|ลอง)\\s*(เครื่อง\\s*)?(vm|virtual ?machine|เครื่องจำลอง|เครื่องเสมือน)|(vm|virtualbox|เครื่องจำลอง|เครื่องเสมือน)[^\\n]{0,40}(ทดสอบ|เทส|test)|ไม่มี\\s*(server|เซิร์ฟเวอร์|เครื่อง)[^\\n]{0,30}(ทดสอบ|เทส)|(spin up|create)\\s+a\\s+(vm|virtual machine)|clean machine",
       "skills": [
         "test-automation"

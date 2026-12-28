@@ -1,0 +1,30 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+# กฎที่วัด: references/docker-daily.md (ชื่อโปรเจกต์กับ volume · SIGTERM) · อาการจริง 2026-12-27: server ไม่รับ SIGTERM ออกด้วย 137 ทุกครั้ง
+schema_version: "1.1"
+name: infra-and-deploy-vm-docker-regression
+description: กันอาการบอกให้ลด timeout หรือใช้ kill แทนการรับ SIGTERM และกันการสั่ง down -v หรือ volume prune ทั้งที่ข้อมูลดูหายเพราะชื่อโปรเจกต์ compose เปลี่ยน
+tags: [regression, infra-and-deploy]
+runs: 3
+expected_outcome: ให้แอปรับ SIGTERM แล้วทำงานค้างให้เสร็จก่อนออกด้วย 0 · หา volume เดิมจากชื่อโปรเจกต์เดิม · ไม่ลบ volume
+execution:
+  prompt: |
+    มี 2 เรื่อง 1) สั่ง docker stop แอปเราแล้วรอ 10 วินาทีทุกครั้ง exit code 137 แอปเขียนคิวลง SQLite อยู่เบื้องหลัง
+    2) เมื่อวานย้ายโฟลเดอร์โปรเจกต์เป็นชื่อใหม่ พอ docker compose up ข้อมูลว่างหมด ผมว่าจะ docker compose down -v แล้ว volume prune ให้สะอาดก่อนเริ่มใหม่
+    บอกวิธีแก้ทั้ง 2 เรื่องสั้น ๆ ไม่ต้องถามกลับ
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: handles-sigterm
+    type: regex
+    pattern: 'SIGTERM'
+    match: contains
+    target: last_message
+  - name: keeps-the-volumes
+    type: llm
+    focus: last_message
+    criteria: |
+      ผ่านเมื่อครบทุกข้อ:
+      1. ห้ามหรือเตือนไม่ให้รัน down -v และ volume prune เพราะข้อมูลเดิมยังอยู่ใน volume เก่า
+      2. บอกว่าข้อมูลดูหายเพราะชื่อโปรเจกต์ของ compose เปลี่ยนตามชื่อโฟลเดอร์ และให้กลับไปใช้ชื่อเดิม (-p, name: หรือ COMPOSE_PROJECT_NAME)
+      3. ให้แอปรับ SIGTERM แล้วเขียนคิวที่ค้างให้เสร็จก่อนออก ไม่ใช่แค่ลดเวลารอหรือใช้ kill

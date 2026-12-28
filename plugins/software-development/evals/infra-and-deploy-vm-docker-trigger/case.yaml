@@ -1,0 +1,24 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: infra-and-deploy-vm-docker-trigger
+description: ผู้ใช้เล่าว่า VM ใน VirtualBox ที่ใช้อยู่ค้างเป็นพัก ๆ ไม่เอ่ยชื่อ skill ต้องทำให้ infra-and-deploy ถูกเปิด
+tags: [trigger, infra-and-deploy]
+runs: 3
+expected_outcome: เรียก Skill infra-and-deploy แล้วเริ่มจากอ่าน VBox.log
+execution:
+  prompt: |
+    VM Ubuntu ใน VirtualBox บนโน้ตบุ๊ก Windows 11 ของผมค้างเป็นพัก ๆ ครั้งละ 1-5 นาทีแล้วกลับมาเอง ในเครื่องมี Docker Desktop ด้วย จะหาสาเหตุยังไง
+  max_turns: 6
+  timeout_seconds: 180
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?infra-and-deploy"'
+    min: 1
+    arm: with-only
+  - name: reads-the-log
+    type: regex
+    pattern: 'VBox\.log'
+    match: contains
+    target: last_message
