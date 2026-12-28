@@ -871,6 +871,7 @@ export function handbackGate(text) {
 // ทำต่อได้ ที่ agent ทำเองได้ = หยุดรอโดยไม่จำเป็น (เจ้าของ 2026-12-05: "หัวข้อทำต่อได้ ทำไมไม่ทำให้เลย หยุดรอทำไม")
 // ทุกข้อต้องมีป้ายบอกว่าทำไมทำเองไม่ได้ · อยู่ในโมดูล handback_check เพราะเป็นการส่งงานคืนเจ้าของเหมือนกัน
 const NEXT_OK = /นอกงาน|เสียเงิน|ย้อนไม่ได้|รอคุณ|out of scope|costs? money|irreversible|waits on you/i;
+const NEXT_TAGGED = new RegExp(`[(（].*(${NEXT_OK.source}).*[)）]`, "i");   // ป้ายอยู่ในวงเล็บ จะได้ไม่อ่านปนกับคำสั่ง (เจ้าของ 2026-12-28)
 // หัวข้อที่ชื่อต่างไปก็นับ: "ผมทำต่อได้เอง" (2026-12-06) · "ข้อที่ agent ทำต่อได้เอง" (2026-12-14) หลุดด่านรุ่นแรกที่จับแค่บรรทัดขึ้นต้นว่า ทำต่อได้
 // หัวข้อ = บรรทัดสั้นที่ไม่ใช่ข้อในรายการ (ตัด > # * : ออกแล้วไม่เกิน 60 ตัว) · ประโยคยาวที่บังเอิญมีคำนี้ไม่นับ
 // หัวข้อที่บอกว่าทำแล้ว ("ผมทำเองได้แล้ว" · "ทำเสร็จแล้ว" · done) เป็นรายงานงานเสร็จ ไม่ใช่งานค้าง (ผู้ตรวจ PR #311)
@@ -948,11 +949,13 @@ export function nextOptionsGate(text) {
     if (bad.length) return nextOptionsHow(bad.length, head);
     const hidden = items.filter(hidesDecision);
     if (hidden.length) return nextOptionsDecideHow(hidden.length, head);
+    const untagged = !command ? [] : items.filter((l) => !NEXT_TAGGED.test(l));
+    if (untagged.length) return `Next-options gate (SuperUser): ${untagged.length} item(s) under "${head.slice(0, 60)}" carry the marker without brackets, so it reads as part of the command (owner 2026-12-28) — end each line with it in round brackets as plain text: (นอกงาน) · (เสียเงิน) · (ย้อนไม่ได้) · (รอคุณ) (English reply: (out of scope) · (costs money) · (irreversible) · (waits on you))`;
   }
   return null;
 }
 const nextOptionsDecideHow = (n, head) => `Next-options gate (SuperUser): ${n} item(s) under "${head.slice(0, 60)}" carry \`รอคุณ\` or \`ย้อนไม่ได้\` on a choice or on reversible work, and the owner wants those settled by research and a 3-agent vote, never offered (2026-12-14: "ทำไมให้ research ไม่ได้เหรอ โดยไม่ต้องถาม ที่จริงควร research + vote ให้เลยนะ") — make the call per superuser references/autonomy.md and log it under **ตัดสินใจเอง**, do the reversible part now (code and documents on a branch can be undone; a data move keeps the old copy until release), then list only the step that is truly the owner's, named on its line: an owner-only action (card · key · signature · login) or the irreversible release itself (send to outsiders · delete real data · pay · deploy · merge)`;
-const nextOptionsHow = (n, head) => `Next-options gate (SuperUser): ${n} item(s) under "${head.slice(0, 60)}" are work you can do yourself, whatever the heading calls them (**คำสั่งแนะนำ** · **Recommended commands** · **ทำต่อได้** · **Next options** · ผมทำต่อได้เอง · work I can do next), and the owner wants every task finished without stopping (2026-12-05, again 2026-12-14) — do them now, the recommended one first, choosing between paths per superuser references/autonomy.md · keep an option only when it is new work beyond the request, spends money past the set budget, cannot be undone, or waits on an owner step, and mark why on its line: \`นอกงาน\` · \`เสียเงิน\` · \`ย้อนไม่ได้\` · \`รอคุณ\` (English reply: \`out of scope\` · \`costs money\` · \`irreversible\` · \`waits on you\`)`;
+const nextOptionsHow = (n, head) => `Next-options gate (SuperUser): ${n} item(s) under "${head.slice(0, 60)}" are work you can do yourself, whatever the heading calls them (**คำสั่งแนะนำ** · **Recommended commands** · **ทำต่อได้** · **Next options** · ผมทำต่อได้เอง · work I can do next), and the owner wants every task finished without stopping (2026-12-05, again 2026-12-14) — do them now, the recommended one first, choosing between paths per superuser references/autonomy.md · keep an option only when it is new work beyond the request, spends money past the set budget, cannot be undone, or waits on an owner step, and end its line with why, in round brackets: (นอกงาน) · (เสียเงิน) · (ย้อนไม่ได้) · (รอคุณ) (English reply: (out of scope) · (costs money) · (irreversible) · (waits on you))`;
 
 // ── ด่านไม่ถามเจ้าของ (PreToolUse AskUserQuestion · โมดูล ask_gate ค่าเริ่มเปิด) ──
 // เจ้าของสั่ง 2026-12-01: "auto mode แบบจริงๆ ไม่ต้องมานั่งถามอะไรเลย ให้ตัดสินใจด้วยการ research + vote"
@@ -3033,6 +3036,9 @@ function selfTest() {
       && ["**`ก`** (นอกงาน)", "รัน `npm test` (นอกงาน)", "2. `ก` (นอกงาน)\n\n`ข` (เสียเงิน)"].every((l) => /1 command\(s\).*no number/.test(nextOptionsGate("**คำสั่งแนะนำ**\n" + l) ?? ""))
       && ["ไม่มีอะไรต้องสั่งต่อ\n\n`ก` คือชื่อไฟล์ (นอกงาน)", "**5.** `ก` (นอกงาน)", "5. `ก` (นอกงาน)\nพิมพ์เลข\n\n**ที่มา**\n- `ข` (นอกงาน)"].every((l) => nextOptionsGate("**คำสั่งแนะนำ**\n" + l) === null)
       && nextOptionsGate("เสร็จ\n\nทำต่อได้:\n1. รัน eval ทั้ง 6 plugin ใหม่ (เสียเงิน: ราว $40 เกินงบ $15)\n2. ย้าย skill ไป plugin ใหม่ (นอกงาน)\nพิมพ์เลข") === null
+      && /2 item\(s\).*without brackets/.test(nextOptionsGate("**คำสั่งแนะนำ**\n1. `เขียนขั้นตอนย้าย VM` นอกงาน\n2. `/reload-plugins` `รอคุณ`") ?? "")
+      && nextOptionsGate("**คำสั่งแนะนำ**\n1. `/reload-plugins` (รอคุณ)") === null
+      && nextOptionsGate("**คำสั่งแนะนำ**\n1. `รัน eval` (ราว $5 (150 บาท) เสียเงิน)\n2. `ย้าย VM` （นอกงาน）") === null
       && nextOptionsGate("เสร็จ ไม่มีอะไรค้าง") === null
       // ป้ายที่ใช้เลี่ยงการตัดสินใจ (คำตอบจริง 2026-12-14) → บล็อก · ขั้นของเจ้าของจริงหรือขั้นที่ย้อนไม่ได้จริง → ผ่าน
       && /2 item\(s\) under "ทำต่อได้" carry/.test(nextOptionsGate("ทำต่อได้\n1. รอคุณ อนุมัติ CR-13 ถึง CR-19 แล้วผมจะเขียนลง SRS, FSD และกรณีทดสอบให้ตรงกับหน้าจอใหม่\n2. ย้อนไม่ได้ เปลี่ยนชื่อชั้นในของโค้ดเป็น lite-code ทั้งหมด ต้องเขียนโค้ดย้ายข้อมูลที่ผู้ใช้เก็บไว้ไปที่ใหม่ด้วย") ?? "")

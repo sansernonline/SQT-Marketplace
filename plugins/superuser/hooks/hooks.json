@@ -105,6 +105,18 @@
         ]
       }
     ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/network-resume.mjs\"",
+            "asyncRewake": true,
+            "timeout": 43200
+          }
+        ]
+      }
+    ],
     "PostCompact": [
       {
         "hooks": [

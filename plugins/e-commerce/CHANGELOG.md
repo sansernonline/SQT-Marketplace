@@ -1,5 +1,9 @@
 # CHANGELOG — e-commerce
 
+## 2.9.5 — 2026-12-28
+
+- เพิ่มสวิตช์ `network_resume` ในแม่แบบ config.json ตาม superuser 5.5.0
+
 ## 2.9.4 — 2026-12-24
 
 - ซิงก์ตารางโมดูลจาก `superuser` 5.2.0 (เพิ่ม `mockup_check`)
