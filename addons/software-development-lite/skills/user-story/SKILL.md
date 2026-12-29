@@ -1,6 +1,6 @@
 ---
 name: user-story
-description: Use to write a user story with acceptance criteria, เขียน user story, เกณฑ์ยอมรับ, แตกความต้องการ, ลูกค้าอยากได้ฟีเจอร์
+description: Use to write a user story with acceptance criteria, เขียน user story, เกณฑ์ยอมรับ, แตกความต้องการ, ลูกค้าอยากได้ฟีเจอร์, เขียน requirement ให้ dev
 ---
 
 # Write a user story
@@ -26,3 +26,5 @@ Priority: High · Blocked by: None
 Never:
 - write the technology or the look (button color) in the story
 - invent a number, time limit or price
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

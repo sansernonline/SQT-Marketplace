@@ -15,7 +15,8 @@
     "planToAge": 110,
     "returnPct": 15,
     "inflationPct": 15,
-    "spendMonthly": 300000
+    "spendMonthly": 300000,
+    "assets.#.returnPct": 15
   },
   "fields": [
     "age",
@@ -28,7 +29,8 @@
     "sso.avgWage",
     "assets.#.name",
     "assets.#.balance",
-    "assets.#.monthly"
+    "assets.#.monthly",
+    "assets.#.returnPct"
   ],
   "example": "age=35 retireAge=60 spendMonthly=30000 returnPct=5 sso.monthsNow=120 assets.0.name=PVD assets.0.balance=200000 assets.0.monthly=4000",
   "min": {
@@ -47,6 +49,10 @@
     "sso.monthsNow": [
       12,
       "Count months, not years: 10 years = 120. Under 12 months: leave it out"
+    ],
+    "assets.#.returnPct": [
+      0.5,
+      "Write 5% as 5, not 0.05"
     ]
   }
 }

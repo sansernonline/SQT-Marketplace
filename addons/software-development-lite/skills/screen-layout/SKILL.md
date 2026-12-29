@@ -12,7 +12,8 @@ description: Use to plan or build a simple app or web screen, ออกแบบ
 5. One main button. Other buttons look weaker. Use the user's words, with text on unclear icons.
 6. Spacing from 4 8 12 16 24 32 48 64 px. At most 5 text sizes. Text contrast at least 4.5:1.
 7. Plan the states: empty (why, and a button), loading, error (cause and next step, beside the field), partial, success.
-8. Count the taps and fields of the main path. Show the plan, then build it and open it to check.
+8. A long list: a search box, a filter by status, the newest first, 1 card per item on a phone.
+9. Count the taps and fields of the main path. Show the plan, then build it and open it to check.
 
 Example plan:
 ```
@@ -29,3 +30,5 @@ Never:
 - turn every database column into an input
 - show an error by color alone
 - add a button that does nothing
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

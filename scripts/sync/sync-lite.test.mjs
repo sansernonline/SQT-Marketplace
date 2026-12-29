@@ -11,8 +11,8 @@ import { copiesOf, problems, sourceHash } from "./sync-lite.mjs";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
 test("buildInput: numbers with commas and true/false are converted, other words stay text", () => {
-  assert.deepEqual(buildInput(["a=200,000", "b=-1,234.5", "c=19", "d=true", "e=false", "f=abc", "g=1,00", "h= 7 ", "i="], {}),
-    { a: 200000, b: -1234.5, c: 19, d: true, e: false, f: "abc", g: "1,00", h: 7, i: "" });
+  assert.deepEqual(buildInput(["a=200,000", "b=-1,234.5", "c=19", "d=true", "e=false", "f=abc", "g=1,00", "h= 7 "], {}),
+    { a: 200000, b: -1234.5, c: 19, d: true, e: false, f: "abc", g: "1,00", h: 7 });
 });
 
 test("buildInput: a text field keeps a 13-digit tax ID and true as text", () => {
@@ -78,6 +78,16 @@ test("buildInput: min and max reach list rows, and 0 passes min", () => {
   assert.throws(() => buildInput(["funds.1.terPct=0.018"], config), /under 0.05. Write 1.8% as 1.8/);
   assert.throws(() => buildInput(["funds.0.terPct=11"], config), /is over 10/);
   assert.deepEqual(buildInput(["funds.0.terPct=0", "funds.1.terPct=1.8"], config), { funds: [{ terPct: 0 }, { terPct: 1.8 }] });
+});
+
+test("buildInput: an empty value counts as not given", () => {
+  assert.deepEqual(buildInput(["a=1", "sector="], { fields: ["a", "sector"], input: { sector: "general" }, oneOf: { sector: ["general", "bank"] } }), { a: 1, sector: "general" });
+});
+
+test("buildInput: count repeats a row, and a bad count is refused", () => {
+  const config = { fields: ["trades.#.r", "trades.#.count"], count: { trades: 3 } };
+  assert.deepEqual(buildInput(["trades.0.r=1", "trades.0.count=2", "trades.1.r=-1"], config), { trades: [{ r: 1 }, { r: 1 }, { r: -1 }] });
+  for (const bad of ["0", "4", "1.5", "many"]) assert.throws(() => buildInput(["trades.0.r=1", `trades.0.count=${bad}`], config), /count must be/);
 });
 
 test("the real repo has 0 errors", () => {

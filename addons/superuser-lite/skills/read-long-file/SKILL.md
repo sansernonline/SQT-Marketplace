@@ -1,6 +1,6 @@
 ---
 name: read-long-file
-description: Use to read a big file or log in parts and answer with quotes, ไฟล์ยาวมาก, อ่าน log, หาในไฟล์ใหญ่, สรุปเอกสารยาว
+description: Use to read a big file or log in parts and answer with quotes, ไฟล์ยาวมาก, อ่าน log หลาย MB, error เริ่มตอนไหน, หาในไฟล์ใหญ่, สรุปเอกสารยาว
 ---
 
 # Read a long file in parts
@@ -26,3 +26,5 @@ Never:
 - answer from the file name or from memory
 - change the words inside a quote
 - say "not in the file" after reading only some parts
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

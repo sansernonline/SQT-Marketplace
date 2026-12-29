@@ -17,3 +17,5 @@ Good: `feat(auth): เพิ่มล็อกอินด้วย LINE`
 Bad: `update code` · `fix bug` · `WIP`
 
 Two different changes = two commits.
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

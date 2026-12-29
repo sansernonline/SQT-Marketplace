@@ -22,3 +22,5 @@ description: Use to check ad words before posting, คำโฆษณาเก�
 | ผอมใน 7 วัน | อ้างผลต่อร่างกาย | ตัดออก |
 
 End with: นี่คือการตรวจเบื้องต้น ไม่ใช่คำแนะนำทางกฎหมาย. Never say "ผ่านกฎหมายแล้ว".
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

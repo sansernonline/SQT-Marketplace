@@ -1,15 +1,15 @@
 ---
 name: hacked-account
-description: Use when an account is hacked or money was sent to a scammer, โดนแฮก, ไลน์โดนแฮก, เฟซโดนแฮก, โดนหลอกโอนเงิน
+description: Use when an account is hacked or money was sent to a scammer, โดนแฮก, คนอื่นเข้าเฟซ/ไลน์/เมล, OTP เด้งเอง, กดลิงก์ปลอม, โดนหลอกโอนเงิน
 ---
 
 # First steps when an account is hacked
 
 Give the steps in this order. Keep each step to 1 or 2 lines. Skip a step that does not fit.
 
-1. Money left the account, or a bank app is at risk: call the bank now, the number on the back of the card. Ask to freeze the account.
-2. Money was sent to a scammer: call **1441** (24 hours). Have ready the slip, time, amount and the account it went to.
-3. Use another safe device. Change the email password first, because every other password is reset through it. Then sign out of all devices.
+1. Money left the account, or a card number, OTP or bank app is at risk: โทรธนาคารตามเบอร์หลังบัตรทันที ขออายัดบัตรและบัญชี.
+2. Money was lost: call **1441** (24 hours). Have ready the slip, time, amount and the account it went to.
+3. Use another safe device. เปลี่ยนรหัสผ่านอีเมลก่อน, because every other password is reset through it. Then sign out of all devices.
 4. Do the same for the bank, Apple or Google, LINE and Facebook.
 5. The phone shows "No service" while others have signal: someone may have taken the number. Call the mobile operator, block the SIM, bring the ID card.
 6. Warn family and friends another way, by phone or in person.
@@ -26,3 +26,5 @@ Never:
 - promise the money will come back
 - give a bank phone number from memory
 - tell the user to delete the chat with the scammer
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

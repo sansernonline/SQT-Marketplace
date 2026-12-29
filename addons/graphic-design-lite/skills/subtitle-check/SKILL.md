@@ -40,3 +40,5 @@ Example answer: ตรวจแล้วผ่าน 2 ซับ ช่วยฟ
 Never:
 - say it passed without running the script
 - change the meaning to make a line shorter
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

@@ -21,3 +21,5 @@ description: Use for the image size of a post, story, clip or cover, ขนา�
 Sizes can change. For a paid ad, check the platform's page first.
 
 Example answer: โพสต์ Instagram แนวตั้งใช้ 1080 × 1350 สตอรีใช้ 1080 × 1920 วางข้อความไว้กลางภาพ
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

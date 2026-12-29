@@ -30,3 +30,5 @@ Example answer: รูปกว้าง 1200 px พิมพ์กว้าง 
 Never:
 - enlarge a small picture to pass
 - say the shop will accept the file
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

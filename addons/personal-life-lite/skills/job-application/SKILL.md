@@ -8,6 +8,7 @@ description: Use to write CV lines or a cover email for a job, เขียน�
 1. Get the job post and what the user really did. Something missing: write the draft now, leave a blank, and ask at the end.
 2. Pick 3 to 5 needs from the post. Match each with one true fact from the user. No match: tell the user, do not hide it.
 3. Write each CV line as: verb + what you did + result + number. One line each.
+   - Keep facts such as how many years: ดูแลเพจร้าน 2 ปี
    - No number given: write `[ใส่ตัวเลข]`.
    - Verbs: พัฒนา · ลด · เพิ่ม · นำทีม · ออกแบบ · Led · Built · Cut
 4. Use the same words as the post, only where they are true.
@@ -26,3 +27,5 @@ Never:
 - invent a number, skill, job title or date
 - put an ID card number, full address, bank account or salary in the CV
 - name a secret client or a secret figure of an employer
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

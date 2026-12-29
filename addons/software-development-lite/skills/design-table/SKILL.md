@@ -11,6 +11,7 @@ description: Use to design or change a database table, ออกแบบตา�
 4. Types:
    - money: `numeric(19,4)` plus `currency char(3)`, never float
    - event time: store UTC · birthday or due date: `date` · years: CE, not BE
+   - a price that can change: copy it into the item row as `unit_price` when it is sold
    - status: text with `CHECK`, never a bare number
 5. Put rules in the database: `NOT NULL`, `UNIQUE`, `CHECK`, `FOREIGN KEY`. Delete rule `RESTRICT`; `CASCADE` only for parts such as order items.
 6. Add an index on every foreign key.
@@ -33,3 +34,5 @@ CREATE INDEX ix_orders_customer_id ON orders (customer_id);
 Never:
 - invent a column the user did not need
 - drop or rename a column in use without a plan to move the data
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

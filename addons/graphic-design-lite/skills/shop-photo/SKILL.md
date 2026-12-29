@@ -7,6 +7,7 @@ description: Use for product photos on Shopee, Lazada or TikTok Shop, ถ่า�
 
 1. Get: the product, its colours and sizes, which shop sites, phone or camera.
 2. Give the set-up: soft light from a window at the side, ceiling lamp off, white paper curved behind the product, lens wiped.
+   Clothes: iron first, hang flat or wear, show front, back and the size label.
 3. Give a shot list:
    - cover: one real product, straight on, all of it in the picture, plain background, filling most of the frame
    - back, side, top or inside
@@ -34,3 +35,5 @@ Never:
 - edit the product until it looks different from what is sent
 - give a limit of a shop site from memory. Write `(รอยืนยัน)`.
 - say a picture will surely pass
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

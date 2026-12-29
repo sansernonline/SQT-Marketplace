@@ -33,7 +33,7 @@
     "totalLiabilities",
     "oneOff"
   ],
-  "example": "symbol=AAA statementDate=2026-09-30 price=40 priceDate=2026-11-07 unit=1000 shares=1000000000 netProfit=2500000 equity=20000000 totalLiabilities=15000000",
+  "example": "symbol=AAA statementDate=2026-09-30 price=40 priceDate=2026-11-07 unit=1000000 shares=1000000000 netProfit=2500 equity=20000 totalLiabilities=15000",
   "min": {
     "shares": [
       100000,

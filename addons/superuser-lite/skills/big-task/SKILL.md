@@ -16,8 +16,11 @@ description: Use for a task with many steps, งานหลายขั้น�
 Never:
 - Never say "เสร็จ" for something you did not check. Say "ยังไม่ได้ตรวจ".
 - Never guess a number, name or date. Write `(รอยืนยัน)`.
+- No tool or access to do an ask here: never say it was made or checked. Write `ยังไม่ได้ทำ`, the steps for the user, and how to check each one.
 - Never delete files, pay, send or publish before the user says yes.
 
 Example report:
 1. เปลี่ยนชื่อเมนู: เสร็จ (เปิดหน้าเว็บแล้วเห็นชื่อใหม่)
 2. ส่งอีเมลลูกค้า: ร่างแล้ว รอคุณอนุมัติก่อนส่ง
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

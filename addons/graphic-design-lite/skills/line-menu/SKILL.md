@@ -32,3 +32,5 @@ Example:
 Never:
 - write a LINE token in a file or the chat
 - set or delete a menu for all followers without the user's yes
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

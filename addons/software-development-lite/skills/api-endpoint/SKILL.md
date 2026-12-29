@@ -26,3 +26,5 @@ POST /v1/orders          (login required)
 Never:
 - remove or rename a field that callers already use
 - show a stack trace or SQL in an error
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

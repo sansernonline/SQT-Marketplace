@@ -5,7 +5,7 @@ description: Use to answer a question from a CSV or Excel export by running code
 
 # Answer a question from a data file
 
-Every number comes from code output. Never count or add in your head.
+Every number comes from code output.
 
 1. Write the question in one line. Keep the original file unchanged.
 2. Look at the column names and row count first. Do not print names, phones, emails or ID numbers.
@@ -17,7 +17,8 @@ Every number comes from code output. Never count or add in your head.
    - print how many rows were read and dropped
 4. Check: do the parts (months, branches) add up to the grand total?
 5. Answer in one sentence with the number, then the limits (missing rows, short period). A guess about the cause: label it `อนุมาน`.
-6. Python or a library is missing: say the data was not calculated. Do not guess.
+6. A status column: leave out cancelled and refunded rows, and say so.
+7. You cannot run code here: give the script and say it was not run. Up to 20 rows in the chat: also add them row by row in writing, and say it was added by hand. Never write made-up output.
 
 Example (the numbers must come from your run):
 ```python
@@ -32,3 +33,5 @@ Example answer: สาขาสยามขายมากที่สุด <�
 Never:
 - edit the source file
 - give a number the output does not show
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

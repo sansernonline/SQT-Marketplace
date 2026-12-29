@@ -6,8 +6,8 @@ description: Use to prepare one page to bring to the doctor, ไปหาหม�
 # One page for the doctor
 
 1. Check for danger first: chest pain, face or arm suddenly weak, very hard to breathe, heavy bleeding, too much medicine taken. If yes, the first line is **โทร 1669 ทันที** and stop there.
-2. Get: what they feel, since when, how bad from 0 to 10, what makes it better or worse, medicines, allergies, past illness.
-3. A missing fact: write `(รอยืนยัน)`. Do not fill it in.
+2. Get: what they feel, since when, how bad from 0 to 10, what makes it better or worse, medicines, allergies, past illness, and fever, bleeding, vomiting or weight loss.
+3. A missing fact: write `(รอยืนยัน)`. Never fill it in, not even "ไม่มี" or a number from the example.
 4. Write the page in this order, one screen long:
    - **มาเพราะ**: one sentence
    - **อาการ**: date · what happened · 0 to 10 · how long
@@ -29,3 +29,5 @@ Never:
 - say what illness it is, or that it is nothing serious
 - say a test result is normal or abnormal
 - tell the user to start, stop or change a medicine or dose
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

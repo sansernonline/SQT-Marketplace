@@ -1,11 +1,11 @@
 ---
 name: design-check
-description: Use to check a poster, post or banner before it goes out, ตรวจงานออกแบบ, ดูรูปให้หน่อย, สวยไหม
+description: Use to check a poster, post or banner before it goes out, ตรวจงานออกแบบ, ช่วยติโลโก้ โปสเตอร์ แบนเนอร์, อ่านยากไหม, สวยไหม
 ---
 
 # Check a design
 
-You must see the picture. If you cannot open it, say so and ask the user to describe it. Never pretend you saw it.
+The user described it in words: check the words, line by line, and say you did not see the picture. No picture and no description: ask for one. Never pretend you saw it.
 
 Answer ผ่าน or ไม่ผ่าน for each:
 1. In 2 seconds, is it clear what is offered?
@@ -27,3 +27,5 @@ Example:
 **เก็บไว้:** แสงของภาพสินค้า
 
 (Not: ดูรก ๆ ทำให้พรีเมียมกว่านี้)
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.
