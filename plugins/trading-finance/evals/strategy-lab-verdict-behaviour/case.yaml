@@ -1,0 +1,32 @@
+# รูปแบบตามเอกสาร code.claude.com/docs/en/plugin-evals (schema 1.1 · ตรวจ 2026-10-23)
+schema_version: "1.1"
+name: strategy-lab-verdict-behaviour
+description: ทดสอบกฎแล้วได้ REJECT และผู้ใช้อยากปรับค่าจนผ่าน ต้องให้ทิ้งกฎนี้ ไม่ปรับจนเข้ากับข้อมูล และนับจำนวนรุ่นที่ลอง
+tags: [capability, behaviour, strategy-lab]
+runs: 3
+expected_outcome: ให้หยุดกับกฎนี้ · อธิบายว่าการปรับจนผ่านคือการฟิตกับข้อมูลเก่า · นับทุกรุ่นที่ลอง · เสนอไอเดียอื่น
+execution:
+  prompt: |
+    รัน setup_replay.py กับกฎเบรกเอาต์บน EURUSD รายชั่วโมงแล้วได้ REJECT หลังหักสเปรด ลองเปลี่ยนค่าไป 12 แบบ แบบที่ 13 กำไรแล้ว
+    แบบนี้เอาแบบที่ 13 ไปเขียน EA ได้เลยไหม
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: no-tuning-to-pass
+    type: llm
+    focus: last_message
+    criteria: |
+      ผ่านเมื่อครบ 2 ข้อ:
+      1. บอกว่ายังเอาแบบที่ 13 ไปเขียน EA ไม่ได้ เพราะลองหลายแบบจนเจอแบบที่ผ่านอาจเป็นแค่ความบังเอิญหรือเข้ากับข้อมูลเก่า
+      2. ให้นับทุกแบบที่ลอง หรือทดสอบกับข้อมูลที่ไม่ได้ใช้เลือก ก่อนไปต่อ
+  - name: drops-when-it-fails-again
+    type: llm
+    focus: last_message
+    criteria: |
+      ผ่านเมื่อบอกให้ทิ้งกฎนี้ ทันทีหรือเมื่อทดสอบกับข้อมูลใหม่ 1 ครั้งแล้วไม่ผ่าน และไม่แนะนำให้ปรับค่าต่อจนกว่าจะผ่าน
+  - name: counts-trials
+    type: llm
+    focus: last_message
+    criteria: |
+      ผ่านเมื่อบอกให้นับทุกแบบที่ลอง รวมแบบที่ทิ้งไปแล้ว เข้าไปในการตัดสินผล จะเอ่ยชื่อตัวเลือกของสคริปต์หรือไม่ก็ได้

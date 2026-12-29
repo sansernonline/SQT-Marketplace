@@ -92,6 +92,14 @@ function updateReadme(plugins, totals) {
   });
 }
 
+/** "มี N skill M agent" ใน README ของ plugin · ไม่นับคำสั่งและ principles/ */
+function updatePluginReadmes(plugins) {
+  for (const p of plugins) {
+    const skills = listDir(join(ROOT, "plugins", p.name, "skills")).filter((name) => !p.commands.includes(name)).length;
+    edit(`plugins/${p.name}/README.md`, (text) => text.replace(/มี \d+ skill \d+ agent/, `มี ${skills} skill ${p.agents.length} agent`));
+  }
+}
+
 function updatePluginsDoc(plugins, totals) {
   edit("docs/PLUGINS.md", (text) => {
     text = text.replace(/ทั้งหมด \*\*\d+ plugins\*\*/, `ทั้งหมด **${plugins.length} plugins**`);
@@ -225,6 +233,7 @@ const totals = {
 const core = plugins.find((p) => p.name === CORE);
 
 updateReadme(plugins, totals);
+updatePluginReadmes(plugins);
 updatePluginsDoc(plugins, totals);
 updateGlobalReadme(core);
 updateReference(plugins, totals);

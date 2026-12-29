@@ -1,5 +1,12 @@
 # Changelog — trading-finance
 
+## 1.1.1 — 2026-12-29
+
+- แม่แบบ `config.json` มีสวิตช์ครบทุกตัวตาม superuser 5.8.1 (เพิ่ม `auto_clean` `low_memory` `claim_check` `package_check` `context_trim`)
+- README บอกจำนวน skill ตรงกับของจริง และบอกว่ามีสคริปต์ที่ Claude รันเมื่องานต้องใช้
+- เพิ่มเคส eval 2 เคส: `strategy-lab-verdict-behaviour` (ได้ REJECT แล้วปรับจนผ่าน) และ `autonomous-trading-order-gate-behaviour` (คำสั่งเปลี่ยนหลังอนุมัติ)
+- แก้ตัวให้คะแนน 2 เคสที่ตัดสินคำตอบถูกว่าผิด เช่น "ไม่มีใครการันตีกำไรได้"
+
 ## 1.1.0 — 2026-12-29
 
 - เพิ่ม skill `strategy-lab`: คลังไอเดียกลยุทธ์แบ่ง 4 กลุ่มตามหลักฐาน (ค้น 2026-12-28) ตารางแนวคิดที่หยิบจาก day-trader-skill และ repo แนวเดียวกัน และสคริปต์ `setup_replay.py` ทดสอบกฎกับราคาจริงหลังหักต้นทุน กันข้อมูล 30% ท้ายไว้ทดสอบ และเทียบกับการสุ่มทิศ
