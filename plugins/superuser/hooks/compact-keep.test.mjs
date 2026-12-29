@@ -64,9 +64,9 @@ test("a password in plain words stays out, in a message and in CONTEXT.md", () =
   assert.ok(!shown.includes("hunter2") && shown.includes("เปลี่ยนรหัสผ่านไม่ได้"), shown);
 }));
 
-test("a huge message without spaces does not stall the hook", () => {
+test("a huge message, all letters or all spaces, does not stall the hook", () => {
   const start = Date.now();
-  lastMessages(asRequests("A".repeat(200_000)));
+  lastMessages(asRequests("A".repeat(200_000), `a${" ".repeat(200_000)}b`));
   assert.ok(Date.now() - start < 2000);
 });
 

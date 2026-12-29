@@ -11,6 +11,7 @@ description: Use when a task ends and lessons or the owner's style should stick
 
 **Session lessons to skills**
 - Skip when the task is short or easy, existing skills were followed, or the issue happened only once.
+- Never save "tool X is broken", an attempt nobody resolved, or a workaround without the condition that ends it: these outlive the fault and turn into wrong rules.
 - Fix what exists before creating new, one paragraph at a time. Never rewrite a whole SKILL.md.
 - Test the fix before and after with a fresh subagent: it must repeat the mistake on the old version and avoid it on the new one.
 - Never write broad lessons such as "be more careful". Apply reversible fixes on a branch/worktree and show the exact diff in the closing report (log under **ตัดสินใจเอง**); wait under **รออนุมัติ** only when overwriting user files outside the task branch.

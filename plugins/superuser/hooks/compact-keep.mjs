@@ -37,7 +37,7 @@ export function readTail(path, bytes = TAIL_BYTES) {
   } finally { closeSync(file); }
 }
 
-const clean = (text, max) => redact(text.slice(0, REDACT_INPUT), max);
+const clean = (text, max) => redact(text.slice(0, REDACT_INPUT).replace(/\s*\n\s*/g, " / "), max);
 
 // The last messages, and older ones that corrected the work, oldest first
 export function lastMessages(requests, statusOf = new Map()) {
@@ -46,7 +46,7 @@ export function lastMessages(requests, statusOf = new Map()) {
   const older = unique.slice(0, -LAST_MESSAGES).filter((r) => isCorrection(r.text)).slice(-OLDER_CORRECTIONS);
   return [...older, ...unique.slice(-LAST_MESSAGES)].map(({ key, text }) => {
     const labels = [statusOf.get(key), isCorrection(text) && "likely a correction"].filter(Boolean);
-    return `- ${labels.length ? `[${labels.join(" · ")}] ` : ""}${clean(text.replace(/\s*\n\s*/g, " / "), MESSAGE_CHARS)}`;
+    return `- ${labels.length ? `[${labels.join(" · ")}] ` : ""}${clean(text, MESSAGE_CHARS)}`;
   });
 }
 
@@ -69,8 +69,11 @@ export function workPosition(teamDir, root) {
   if (!file) return "";
   const text = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   const sections = POSITION_HEADS.map((head) => text.match(new RegExp(`(?:^|\n)(## ${head}[^\n]*(?:\n(?!## )[^\n]*)*)`))?.[1].trim()).filter(Boolean)
-    .map((section) => section.split("\n").slice(0, POSITION_LINES).map((line) => clean(line, POSITION_LINE_CHARS)).join("\n"));
-  return sections.length ? `Work position from ${relative(root, file).replace(/\\/g, "/")} (long lines cut, open the file for the rest):\n${sections.join("\n\n")}` : "";
+    .map((section) => {
+      const lines = section.split("\n").slice(0, POSITION_LINES).map((line) => line.slice(0, 2 * POSITION_LINE_CHARS));
+      return redact(lines.join("\n"), MAX_CHARS).split("\n").map((line) => line.length > POSITION_LINE_CHARS ? `${line.slice(0, POSITION_LINE_CHARS)}…` : line).join("\n");   // a key can span lines
+    });
+  return sections.length ? `Work position from ${relative(root, file).replace(/\\/g, "/")} (first lines only, long ones cut: open the file for the rest):\n${sections.join("\n\n")}` : "";
 }
 
 export function afterCompact({ transcript_path: path, cwd }) {

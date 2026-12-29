@@ -13,7 +13,7 @@
     "dispatch_gate": true,
     "guard": false,
     "auto_allow": true,
-    "recompact": false,
+    "recompact": true,
     "resume_check": true,
     "card_gate": true,
     "request_ledger": true,

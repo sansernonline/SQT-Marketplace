@@ -53,10 +53,10 @@ Everything is lowercase, only `[a-z0-9-.]`, except `<Project>`: the project name
 
 | Document type | Format | Example |
 |---|---|---|
-| Finished file | `<project>-<type>-v<M>.<m>.<ext>` with `M` 1 or more | `acme-quote-v1.0.docx` · `acme-quote-v1.1.docx` |
-| Draft, still being written or commented on | `v0.x` | `blip-test-cases-v0.3.docx` |
-| Several topics | Add the topic after the type | `acme-report-sales-v0.3.docx` |
-| Version actually sent to the client | Add the date at the very end, in International Organization for Standardization (ISO) 8601 format | `acme-quote-v2.0-2026-09-25.docx` |
+| Finished file | `<Project>-<type>-v<M>.<m>.<ext>` with `M` 1 or more | `Acme-quote-v1.0.docx` · `Acme-quote-v1.1.docx` |
+| Draft, still being written or commented on | `v0.x` | `Blip-test-cases-v0.3.docx` |
+| Several topics | Add the topic after the type | `Acme-report-sales-v0.3.docx` |
+| Version actually sent to the client | Add the date at the very end, in International Organization for Standardization (ISO) 8601 format | `Acme-quote-v2.0-2026-09-25.docx` |
 | Markdown document | `<type>-<topic>.md`, lowercase, hyphens | `docs/guide-onboarding.md` |
 | Any other file that starts with the project name (mockup · test cases · figures · logo) | `<Project>-<what>.<ext>` | `mockup/Capit-mockup.html` · `assets/figures/Capit-arch-er.png` |
 | Meeting notes (exception: date first) | `YYYY-MM-DD-<topic>.md` | `docs/meetings/2026-09-25-kickoff.md` |
