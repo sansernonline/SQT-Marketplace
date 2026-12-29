@@ -41,6 +41,11 @@
     "commit_check": true,
     "push_check": true,
     "lint_post": true,
-    "network_resume": true
+    "network_resume": true,
+    "auto_clean": true,
+    "low_memory": true,
+    "claim_check": true,
+    "package_check": true,
+    "context_trim": true
   }
 }

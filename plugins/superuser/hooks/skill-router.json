@@ -948,15 +948,21 @@
       ]
     },
     {
-      "pattern": "(ปิด|เคลียร์|\\bclear\\b|\\bclean ?up\\b|\\bstop\\b|\\bkill\\b)[^\\n]{0,20}((?<!approval )\\bprocess(es)?\\b|โปรเซส|โพรเซส|\\bdev servers?\\b|\\bcontainers?\\b|คอนเทนเนอร์)[^\\n]{0,30}(ค้าง|ไม่ได้ใช้|ไม่ใช้|เลิกใช้|\\bunused\\b|\\bleft ?over\\b|เพื่อประหยัด)|\\b(unused|left ?over|stray|orphan(ed)?) (process(es)?|containers?|dev servers?)\\b|(คืน|เคลียร์|ล้าง|ประหยัด|เพิ่ม)[^\\n]{0,15}((พื้นที่)[^\\n]{0,8})?(ดิสก์(?!เบรก)|\\bdisk\\b|พื้นที่เครื่อง(?!จักร))|\\b(free( up)?|clear|save|low( on)?|out of|running out of)\\b[^\\n]{0,12}\\bdisk( space)?\\b|(ดิสก์(?!เบรก)|\\bdisk\\b|พื้นที่(เครื่อง(?!จักร)|ไดรฟ์|ดิสก์))[^\\n]{0,10}(เต็ม|เหลือน้อย|ไม่พอ|\\bfull\\b)",
+      "pattern": "(ปิด|เคลียร์|\\bclear\\b|\\bclean ?up\\b|\\bstop\\b|\\bkill\\b)[^\\n]{0,20}((?<!approval )\\bprocess(es)?\\b|โปรเซส|โพรเซส|\\bdev servers?\\b|\\bcontainers?\\b|คอนเทนเนอร์)[^\\n]{0,30}(ค้าง|ไม่ได้ใช้|ไม่ใช้|เลิกใช้|\\bunused\\b|\\bleft ?over\\b|เพื่อประหยัด)|\\b(unused|left ?over|stray|orphan(ed)?) (process(es)?|containers?|dev servers?)\\b|(คืน|เคลียร์|ล้าง|ประหยัด|เพิ่ม)[^\\n]{0,15}((พื้นที่)[^\\n]{0,8})?(ดิสก์(?!เบรก)|\\bdisk\\b|พื้นที่เครื่อง(?!จักร))|\\b(free( up)?|clear|save|low( on)?|out of|running out of)\\b[^\\n]{0,12}\\bdisk( space)?\\b|เคลียร์\\s*พื้นที่[^\\n]{0,10}(ที่(ใช้)?ทำงานไปแล้ว|(ของ)?งานที่(ทำ)?เสร็จ)|(ดิสก์(?!เบรก)|\\bdisk\\b|พื้นที่(เครื่อง(?!จักร)|ไดรฟ์|ดิสก์))[^\\n]{0,10}(เต็ม|เหลือน้อย|ไม่พอ|\\bfull\\b)",
       "skills": [
         "workspace-rules"
       ]
     },
     {
-      "pattern": "(ไอเดีย|แนวคิด|หา|เลือก).{0,15}กลยุทธ์.{0,10}(เทรด|เข้าไม้|ea)|กลยุทธ์(เทรด)?.{0,20}(ทำกำไรได้จริง|ยังใช้ได้|ทำ\\s*(ea|robot|โรบอท|บอท))|(robot|โรบอท|โรบอต)\\s*(เทรด|trade)|\\b(trading|ea) (strategy|strategies|ideas?)\\b|opening range breakout",
+      "pattern": "(ไอเดีย|แนวคิด|หา|เลือก).{0,15}กลยุทธ์.{0,10}(เทรด|เข้าไม้|ea)|กลยุทธ์(เทรด)?.{0,20}(ทำกำไรได้จริง|ยังใช้ได้|ทำ\\s*(ea|robot|โรบอท|บอท))|(robot|โรบอท|โรบอต)\\s*(เทรด|trade)|\\b(trading|ea) (strategy|strategies|ideas?)\\b|opening range breakout|setup_replay|(กลยุทธ์\\s*เทรด|กฎ\\s*(เทรด|เบรก|เข้าไม้)|\\bbreakout\\b|donchian)[^\\n]{0,60}\\b(REJECT|WEAK|NOT ENOUGH DATA)\\b",
       "skills": [
         "strategy-lab"
+      ]
+    },
+    {
+      "pattern": "order_gate|^(?=[\\s\\S]*(เทรด|โบรก|\\blots?\\b|ล็อต|ทองคำ|ซื้อทอง|หุ้น|ฟอเร็กซ์|forex|\\bEA\\b|\\bmt[45]\\b))[\\s\\S]*?((บอท|\\bbot\\b|\\bea\\b|โรบอท)[^\\n]{0,60}(ส่ง|ยิง)(คำสั่ง|ออเดอร์|order)|อนุมัติ[^\\n]{0,20}(คำสั่ง(ซื้อ|ขาย)|ออเดอร์|order)[^\\n]{0,40}(บอท|\\bbot\\b|\\bea\\b|โรบอท))",
+      "skills": [
+        "autonomous-trading"
       ]
     },
     {

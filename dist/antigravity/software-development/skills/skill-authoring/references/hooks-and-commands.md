@@ -41,7 +41,8 @@ Every event adds `session_id` · `transcript_path` · `cwd` · `permission_mode`
 | `PostToolUseFailure` | after a tool fails | same | tool name |
 | `Stop` | Claude finishes answering | `stop_hook_active` `last_assistant_message` | none |
 | `SubagentStart` · `SubagentStop` | subagent begins or ends | agent fields | agent type |
-| `PreCompact` · `PostCompact` | around context compaction | common fields only | `manual` `auto` |
+| `PreCompact` | before context compaction | `trigger` `custom_instructions` · its plain stdout becomes instructions for the summary, under 10,000 characters; exit 2 blocks the compaction ([hooks](https://code.claude.com/docs/en/hooks), viewed 2026-12-29) | `manual` `auto` |
+| `PostCompact` | after context compaction | `compact_summary` · no decision control | `manual` `auto` |
 | `PermissionRequest` | a permission dialog is about to show | tool fields | tool name |
 
 Other events exist (`Notification` · `SessionEnd` · `FileChanged` · `ConfigChange` · `WorktreeCreate` and more). Read the "Hook events" section of the reference for their fields. Tool input differs per tool: Bash has `command`; Write has `file_path` and `content`; Edit has `file_path` `old_string` `new_string`. On Windows `file_path` arrives with backslashes, so normalise them before matching `/src/`.
