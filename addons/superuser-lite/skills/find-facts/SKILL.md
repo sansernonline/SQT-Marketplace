@@ -6,7 +6,7 @@ description: Use when an answer needs facts from the web or a file, หาข้
 # Answer with facts you really saw
 
 1. Write the question in one line.
-2. Open a source: the official page first, then others. **No web tool in this chat: write no link and no "เปิดดู" date.** Say you could not check, give what you know marked `ยังไม่ได้ตรวจ`, and name the office that decides it (tax: กรมสรรพากร).
+2. Open a source: the official page first, then others. **No web tool in this chat: write no link and no "เปิดดู" date.** Say you could not check, give what you know marked `ยังไม่ได้ตรวจ`, and name the right office to check (tax: กรมสรรพากร, ประกันสังคม: สำนักงานประกันสังคม). Not sure of a number: leave it out.
 3. Copy the exact sentence that answers the question.
 4. For a price, a law or a rate, find a second source that says the same.
 5. Answer from the copied sentences only. After each fact, put the link and the date you opened it.

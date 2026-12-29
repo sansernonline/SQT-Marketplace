@@ -10,7 +10,8 @@ Always run the script before you answer, even when the question looks easy. Do n
 1. Get from the user, for each closed trade, oldest first:
    - `r_multiple` = result in R. R = net profit or loss ÷ baht they planned to risk. A loss has a minus: -1
    - `pnl_baht` = net profit or loss in baht
-   - Only totals, such as "ชนะ 7 ไม้ +1.5R แพ้ 8 ไม้ -1R": one row each with `count`: `trades.0.r_multiple=1.5 trades.0.count=7 trades.1.r_multiple=-1 trades.1.count=8`. Leave out baht and `capital`, and do not give Max drawdown: the order is not known.
+   - Only R, no baht: copy the list into `results`: `node <skill folder>/scripts/calc.mjs results=+2,-1,-1,+1.5`
+   - Only totals, "ชนะ 7 ไม้ +1.5R แพ้ 8 ไม้ -1R": `results=1.5x7,-1x8`, and do not give Max drawdown: the order is not known.
 2. No R and no planned risk: ask for the planned risk of each trade. Never put baht in `r_multiple`.
 3. `capital` = money in the port at the start, baht.
 4. Number the trades from 0. Leave out trades still open. Run:

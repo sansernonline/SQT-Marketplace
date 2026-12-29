@@ -7,15 +7,16 @@
   },
   "text": [
     "account",
-    "violation"
+    "violation",
+    "results"
   ],
   "fields": [
+    "results",
     "capital",
     "trades.#.r_multiple",
     "trades.#.pnl_baht",
     "trades.#.account",
-    "trades.#.violation",
-    "trades.#.count"
+    "trades.#.violation"
   ],
   "example": "capital=100000 trades.0.r_multiple=2 trades.0.pnl_baht=2000 trades.1.r_multiple=-1 trades.1.pnl_baht=-1000 trades.2.r_multiple=-1.2 trades.2.pnl_baht=-1200",
   "min": {
@@ -27,7 +28,10 @@
   "max": {
     "trades.#.r_multiple": 100
   },
-  "count": {
-    "trades": 1000
+  "lists": {
+    "results": [
+      "trades",
+      "r_multiple"
+    ]
   }
 }

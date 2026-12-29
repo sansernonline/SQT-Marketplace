@@ -13,7 +13,7 @@ description: Use before a trip to make a packing and papers checklist, เตร
    - a visa is needed: book only flights and hotels that can be refunded until it is approved
 4. Write 3 groups, each line starting with `[ ]`:
    - **ตอนนี้**: papers, visa, bookings
-   - **2 สัปดาห์ก่อน**: insurance, card opened for use abroad, some local cash, roaming or eSIM, plug adapter, medicine for the trip + 3 days in labelled packs, clothes for the season there (January in Japan: thick coat)
+   - **2 สัปดาห์ก่อน**: insurance, card opened for use abroad, some local cash, roaming or eSIM, plug adapter, medicine for the trip + 3 days in labelled packs, clothes for the weather there: cold = เสื้อกันหนาว, rain = ร่ม เสื้อกันฝน
    - **1 วันก่อน**: passport or ID card, money and cards, phone and charger, medicine. Touch each one.
 5. Add one table: date · time · what · booking number · address · phone.
 
@@ -22,6 +22,7 @@ Example (Japan, 10 to 15 March):
 [ ] พาสปอร์ตของทุกคน: วันหมดอายุ (รอยืนยัน) เทียบกับกฎของญี่ปุ่น
 [ ] เงื่อนไขเข้าประเทศ (รอยืนยัน) ดูที่เว็บสถานทูตญี่ปุ่น
 **2 สัปดาห์ก่อน**
+[ ] เสื้อผ้าตามอากาศ: เสื้อกันหนาว
 [ ] ยาประจำตัว 9 วัน (เที่ยว 6 วัน + สำรอง 3 วัน)
 
 Never:

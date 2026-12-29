@@ -1,6 +1,6 @@
 ---
 name: read-long-file
-description: Use to read a big file or log in parts and answer with quotes, ไฟล์ยาวมาก, อ่าน log หลาย MB, error เริ่มตอนไหน, หาในไฟล์ใหญ่, สรุปเอกสารยาว
+description: Use to read a big file or log in parts and answer with quotes, ไฟล์ยาวมาก, เอกสารหลายร้อยหน้า, อ่าน log หลาย MB, error เริ่มตอนไหน, หาในไฟล์ใหญ่, สรุปเอกสารยาว
 ---
 
 # Read a long file in parts

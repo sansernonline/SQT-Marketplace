@@ -19,4 +19,4 @@ Example:
 
 Never copy a living artist's style by name or use a real person's face.
 
-Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.
+The prompt is in English only. The words around it are in the user's language. Never Chinese. These steps are for you. Do not print them.

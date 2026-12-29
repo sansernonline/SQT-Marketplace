@@ -9,7 +9,7 @@ Always run the script for picture sharpness and ink. Do not calculate yourself.
 
 1. Tell the user to ask the shop: real size, bleed, file type, colour profile. The shop's answer wins over this card.
 2. Page = real size + 3 mm bleed on every side. Background goes to the outer edge. Text and logo stay 3 mm inside the cut line.
-3. Colour CMYK. Small text is 100K black only. Bright screen colours print duller.
+3. Pictures 300 ppi at printed size. Colour CMYK. Small text is 100K black only. Bright screen colours print duller.
 4. Is the picture sharp enough? `px` = pixels of one side, `mm` = printed size of the same side:
 `python <skill folder>/scripts/print_check.py ppi --px 1200 --mm 90`
    Vinyl banner: add `--kind vinyl`. The shop gives a number: add `--min-ppi 150`.

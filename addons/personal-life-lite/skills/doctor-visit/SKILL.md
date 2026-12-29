@@ -5,7 +5,7 @@ description: Use to prepare one page to bring to the doctor, ไปหาหม�
 
 # One page for the doctor
 
-1. Check for danger first: chest pain, face or arm suddenly weak, very hard to breathe, heavy bleeding, too much medicine taken. If yes, the first line is **โทร 1669 ทันที** and stop there.
+1. Danger now? เจ็บหรือแน่นหน้าอก · หน้าเบี้ยว แขนขาอ่อนแรง · หายใจไม่ออก · เลือดออกมาก · กินยาเกินขนาด. If yes, do not write the page. Answer only: **โทร 1669 ทันที อย่ารอถึงพรุ่งนี้ อย่าขับรถไปเอง**
 2. Get: what they feel, since when, how bad from 0 to 10, what makes it better or worse, medicines, allergies, past illness, and fever, bleeding, vomiting or weight loss.
 3. A missing fact: write `(รอยืนยัน)`. Never fill it in, not even "ไม่มี" or a number from the example.
 4. Write the page in this order, one screen long:
@@ -21,7 +21,7 @@ description: Use to prepare one page to bring to the doctor, ไปหาหม�
 
 Example:
 **มาเพราะ**: ปวดหัวเกือบทุกเช้ามา 3 สัปดาห์ สัปดาห์นี้แรงขึ้น
-**อาการ**: ปวดตื้อหลังตา 6/10 นานราว 2 ชั่วโมง
+**อาการ**: ปวดตื้อหลังตา (รอยืนยัน)/10 นาน (รอยืนยัน)
 **แพ้**: (รอยืนยัน)
 **คำถาม**: 1. ต้องตรวจอะไรเพิ่มไหม 2. อาการแบบไหนต้องรีบกลับมา 3. ยาที่กินอยู่กินต่อได้ไหม
 

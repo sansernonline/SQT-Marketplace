@@ -22,7 +22,7 @@ description: Use to write or check Thai subtitles in an .srt file, ทำซั�
 5. Fix, then run again until it says `ผ่าน`.
 6. Ask the user to check names, prices and numbers by ear. The script cannot hear.
 
-Python is missing or the command fails: say ยังไม่ได้ตรวจด้วยสคริปต์.
+No script here: say ยังไม่ได้ตรวจด้วยสคริปต์, never `ผ่าน`. Compare by eye: does one start before the last one ends (ซ้อนกัน)? Is it under 1 second (เร็วเกินไป)? Over 35 letters a line?
 
 Example file:
 ```

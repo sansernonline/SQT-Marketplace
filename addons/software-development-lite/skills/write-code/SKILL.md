@@ -1,6 +1,6 @@
 ---
 name: write-code
-description: Use to write or change code, เขียนโค้ด, เพิ่มฟีเจอร์, เขียนฟังก์ชัน, script
+description: Use to write or change code, เขียนโค้ด, เพิ่มฟีเจอร์, เขียนฟังก์ชัน, ทำโปรแกรมเล็ก ๆ, script
 ---
 
 # Write simple code

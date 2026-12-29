@@ -38,7 +38,7 @@ function checkRange(name, value, min, max) {
   for (const [field, top] of Object.entries(max)) if (fits(name, [field], PLACE) && value > top) throw new Error(`${name} ${value} is over ${top}. Use ${top} or less`);
 }
 
-export function buildInput(words, { input = {}, each = {}, count = {}, text = [], fields, below = {}, min = {}, max = {}, oneOf = {} }) {
+export function buildInput(words, { input = {}, each = {}, lists = {}, text = [], fields, below = {}, min = {}, max = {}, oneOf = {} }) {
   const built = structuredClone(input), seen = new Map();
   // A name typed with spaces and no quotes arrives in pieces: join them back to the name
   const whole = words.reduce((list, word) => {
@@ -66,11 +66,16 @@ export function buildInput(words, { input = {}, each = {}, count = {}, text = []
     spot[last] = valueOf(last, given, text);
     checkRange(name, spot[last], min, max);
   }
-  // One row that stands for many: count = { list: most rows }. trades.0.count=7 becomes 7 rows
-  for (const [name, most] of Object.entries(count)) if (built[name]) built[name] = built[name].filter(Boolean).flatMap(({ count: times = 1, ...row }) => {
-    if (!Number.isInteger(times) || times < 1 || times > most) throw new Error(`count must be a whole number from 1 to ${most}, not ${times}`);
-    return Array.from({ length: times }, () => ({ ...row }));
-  });
+  // One word that holds a whole list: lists = { word: [list, field] }. results=2,-1x3 becomes 4 rows
+  for (const [name, [list, field]] of Object.entries(lists)) if (name in built) {
+    if (built[list]) throw new Error(`Use ${name} or ${list}, not both`);
+    built[list] = String(built[name]).split(/[\s,]+/).filter(Boolean).flatMap((item) => {
+      const [, value, times = 1] = /^([+-]?\d+(?:\.\d+)?)R?(?:x([1-9]\d{0,2}))?$/i.exec(item) ?? [];
+      if (!value) throw new Error(`${name}: "${item}" is not a number such as -1 or 1.5x7`);
+      return Array.from({ length: Number(times) }, () => ({ [field]: Number(value) }));
+    });
+    delete built[name];
+  }
   // Rows counted from 1 leave a hole at 0
   for (const [name, row] of Object.entries(each)) built[name] = (built[name] ?? []).filter(Boolean).map((given) => ({ ...row, ...given }));
   for (const [low, high] of Object.entries(below)) if (built[low] >= built[high]) throw new Error(`${low} ${built[low]} must be lower than ${high} ${built[high]}`);

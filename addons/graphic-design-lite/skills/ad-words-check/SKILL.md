@@ -16,6 +16,8 @@ description: Use to check ad words before posting, คำโฆษณาเก�
 3. For each one, write a new sentence with a fact the user gave: size, material, price, place it is made. No fact: tell them to cut it. Do not say the same claim in softer words.
 4. Food or supplement that claims a benefit: it needs permission from อย. before posting. Say so.
 
+First line of the answer: `ยังโพสต์แบบนี้ไม่ได้` and why in one sentence, or `ไม่เจอคำที่ต้องแก้`. Then the table:
+
 | ข้อความ | ปัญหา | แก้เป็น |
 |---|---|---|
 | กาแฟดีที่สุดในประเทศ | ที่สุด | คั่วใหม่ทุกวันอังคาร (ถ้าทำจริง) |

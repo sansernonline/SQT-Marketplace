@@ -84,10 +84,13 @@ test("buildInput: an empty value counts as not given", () => {
   assert.deepEqual(buildInput(["a=1", "sector="], { fields: ["a", "sector"], input: { sector: "general" }, oneOf: { sector: ["general", "bank"] } }), { a: 1, sector: "general" });
 });
 
-test("buildInput: count repeats a row, and a bad count is refused", () => {
-  const config = { fields: ["trades.#.r", "trades.#.count"], count: { trades: 3 } };
-  assert.deepEqual(buildInput(["trades.0.r=1", "trades.0.count=2", "trades.1.r=-1"], config), { trades: [{ r: 1 }, { r: 1 }, { r: -1 }] });
-  for (const bad of ["0", "4", "1.5", "many"]) assert.throws(() => buildInput(["trades.0.r=1", `trades.0.count=${bad}`], config), /count must be/);
+test("buildInput: a list in one word becomes rows, with or without spaces, and a bad item is refused", () => {
+  const config = { fields: ["results", "trades.#.r"], text: ["results"], lists: { results: ["trades", "r"] } };
+  const rows = { trades: [{ r: 2.5 }, { r: -1 }, { r: -1 }] };
+  assert.deepEqual(buildInput(["results=+2.5,-1,-1"], config), rows);
+  assert.deepEqual(buildInput(["results=+2.5R,", "-1x2"], config), rows);
+  for (const item of ["win", "1.5x0", "1x"]) assert.throws(() => buildInput([`results=2,${item}`], config), /is not a number/);
+  assert.throws(() => buildInput(["results=1", "trades.0.r=1"], config), /not both/);
 });
 
 test("the real repo has 0 errors", () => {

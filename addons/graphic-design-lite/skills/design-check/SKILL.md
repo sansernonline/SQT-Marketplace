@@ -10,7 +10,7 @@ The user described it in words: check the words, line by line, and say you did n
 Answer ผ่าน or ไม่ผ่าน for each:
 1. In 2 seconds, is it clear what is offered?
 2. Is one thing clearly the biggest?
-3. Is all text easy to read on its background?
+3. Is all text easy to read on its background? Light grey on white, or blue on red, is ไม่ผ่าน (อ่านยาก).
 4. Is there the same space around things, and none too near the edge?
 5. Do things line up?
 6. At most 2 fonts and 3 text sizes? Thai vowels and tone marks not cut off?

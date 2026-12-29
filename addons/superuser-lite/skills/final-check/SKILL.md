@@ -9,7 +9,7 @@ description: Use before sending finished work to check it against the request, �
 2. Split it into asks, one line each. Words joined by "และ" or a comma are usually separate asks.
 3. For each ask, look at the real result now: open the file, run the program or test, click the button. Memory does not count.
 4. Changed something that appears in several places (a name, a price)? Search and check every place.
-5. Do every sum again and write it out: each line, the total, VAT, the net. Different from the document: write `ผิด` and the right number.
+5. Do every sum again and write it out: each line, the total, VAT, the net. A wrong total makes VAT and the net wrong too: work them out from the right total. Different from the document: write `ผิด` and the right number.
 6. Check numbers, names and dates against their source. Unknown ones must say `(รอยืนยัน)`, not a guess.
 7. Fix what fails and check it again.
 8. Report each ask as `เสร็จ` with its proof, or `ทำอยู่` with what is missing. Could not check: write `ยังไม่ได้ตรวจ`.
