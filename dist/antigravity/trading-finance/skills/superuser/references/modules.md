@@ -57,14 +57,14 @@ The working files live in `.claude/superuser/` of the work folder, and only the 
 {
   "budget": "balanced",
   "modules": {
-    "context": true, "log": true, "improvements": true, "learning": true,
-    "inbox": true, "handoff": true, "patterns_advanced": true,
-    "review_gate": true, "split_gate": true, "dispatch_gate": true,
-    "guard": false, "auto_allow": true, "recompact": false, "resume_check": true, "card_gate": true, "handback_check": true, "ask_gate": true, "ask_once": true, "ui_scan": true, "code_patterns": true, "pii_gate": true, "name_gate": false, "claim_check": true, "mockup_check": true, "package_check": true, "context_trim": true,
-    "hook": true, "secret_scan": true, "rules": true, "post_hints": true, "prompt_rules": true,
-    "stop_rules": true, "route_by_tool": true, "suggest": true, "completion_loop": true,
-    "version_notice": true, "low_memory": true, "digest": true, "listeners": false, "commit_check": true,
-    "push_check": true, "lint_post": true, "network_resume": true
+    "context": true, "log": true, "improvements": true, "learning": true, "inbox": true, "handoff": true,
+    "patterns_advanced": true, "review_gate": true, "split_gate": true, "dispatch_gate": true, "guard": false, "auto_allow": true,
+    "recompact": false, "resume_check": true, "card_gate": true, "request_ledger": true, "language_check": true, "handback_check": true,
+    "ask_gate": true, "ask_once": true, "ui_scan": true, "code_patterns": true, "pii_gate": true, "mockup_check": true,
+    "name_gate": false, "hook": true, "secret_scan": true, "rules": true, "post_hints": true, "prompt_rules": true,
+    "stop_rules": true, "route_by_tool": true, "suggest": true, "completion_loop": true, "version_notice": true, "digest": true,
+    "listeners": false, "commit_check": true, "push_check": true, "lint_post": true, "network_resume": true, "auto_clean": true,
+    "low_memory": true, "claim_check": true, "package_check": true, "context_trim": true
   }
 }
 ```
