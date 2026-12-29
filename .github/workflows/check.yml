@@ -76,6 +76,7 @@ jobs:
           node plugins/superuser/skills/workspace-rules/parts/temp-file-discipline/scripts/free-space.mjs --self-test
           node plugins/software-development/skills/performance-profiling/scripts/idle-check.mjs --self-test
           node --test plugins/superuser/hooks/statusline.test.mjs plugins/superuser/hooks/compact-keep.test.mjs
+          node --test plugins/superuser/skills/handoff/scripts/save-state.test.mjs
           node --test plugins/superuser/hooks/lib/chat-queue.test.mjs plugins/superuser/hooks/lib/typed-paths.test.mjs plugins/superuser/hooks/lib/auto-clean.test.mjs plugins/superuser/hooks/lib/modules-listed.test.mjs plugins/superuser/hooks/lib/skill-router.test.mjs
           node --test addons/weekly-lessons/hooks/weekly-lessons.test.mjs
           node --test scripts/install/install-statusline.test.mjs
