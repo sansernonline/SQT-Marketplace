@@ -1,0 +1,8 @@
+{
+  "script": "tax.mjs",
+  "flags": {
+    "year": "--year"
+  },
+  "fields": ["year", "salary", "otherIncome", "otherExpense", "deductions.socialSecurity", "deductions.pvd", "deductions.gpf", "deductions.nsf", "deductions.lifeInsurance", "deductions.ownHealth", "deductions.parentsHealth", "deductions.pensionInsurance", "deductions.homeLoanInterest", "deductions.spouse", "deductions.child", "deductions.parents", "deductions.disabled", "deductions.pregnancy", "deductions.donation", "deductions.donationDouble", "deductions.politicalParty", "deductions.rmf", "deductions.thaiesg", "buy.rmf", "buy.thaiesg", "buy.pvd", "buy.nsf", "buy.pensionInsurance", "buy.lifeInsurance", "buy.ownHealth", "buy.donation", "buy.donationDouble", "buy.parentsHealth", "buy.politicalParty", "dividends.amount", "dividends.corporateRatePct"],
+  "example": "salary=720000 deductions.socialSecurity=10500 buy.rmf=50000"
+}

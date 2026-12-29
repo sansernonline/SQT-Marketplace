@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { hermesHome, install, installedPlugins } from "./install-hermes.mjs";
+import { fileURLToPath } from "node:url";
+import { hermesHome, install, installedPlugins, profileHome } from "./install-hermes.mjs";
 
 function sample(t) {
   const root = mkdtempSync(join(tmpdir(), "install-hermes-"));
@@ -114,4 +116,83 @@ test("ไม่ทับโฟลเดอร์ที่คนอื่นส�
   const { bundles, home, target } = sample(t);
   mkdirSync(target);
   assert.throws(() => install(bundles, home, ["superuser"]), /จึงไม่ทับ/);
+});
+
+function liteSample(t) {
+  const root = mkdtempSync(join(tmpdir(), "install-hermes-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const put = (rel, text) => { mkdirSync(join(root, rel, ".."), { recursive: true }); writeFileSync(join(root, rel), text); };
+  put("dist/hermes/superuser/skills/superuser/SKILL.md", "full");
+  put("dist/antigravity/superuser/plugin.json", JSON.stringify({ version: "5.0.0" }));
+  put("addons/superuser-lite/skills/fix-bug/SKILL.md", "lite");
+  put("addons/superuser-lite/skills/fix-bug/scripts/run.py", "print(1)");
+  put("addons/superuser-lite/.claude-plugin/plugin.json", JSON.stringify({ version: "1.0.0" }));
+  mkdirSync(join(root, "hermes"));
+  return { root, bundles: join(root, "dist", "hermes"), home: join(root, "hermes"), target: join(root, "hermes", "skills", "sqt-marketplace") };
+}
+
+test("ชุดเล็กอ่านจาก addons และจดรุ่นแบบเดียวกับชุดเต็ม", (t) => {
+  const { bundles, home, target } = liteSample(t);
+  assert.equal(install(bundles, home, ["superuser-lite"]).count, 1);
+  assert.equal(readFileSync(join(target, "fix-bug", "scripts", "run.py"), "utf8"), "print(1)");
+  assert.deepEqual(installedPlugins(home), { "superuser-lite": "1.0.0" });
+});
+test("สั่งชุดเล็กปนชุดเต็ม ไม่ลงอะไรเลย", (t) => {
+  const { bundles, home, target } = liteSample(t);
+  assert.throws(() => install(bundles, home, ["superuser", "superuser-lite"], renameSync, true), /ปนกับชุดเต็มไม่ได้/);
+  assert.equal(existsSync(target), false);
+});
+for (const [first, second] of [["superuser", "superuser-lite"], ["superuser-lite", "superuser"]]) test(`ลง ${second} ทับ ${first} ต้องใส่ --replace`, (t) => {
+  const { bundles, home } = liteSample(t);
+  install(bundles, home, [first]);
+  assert.throws(() => install(bundles, home, [second]), /--profile.*--replace/);
+  assert.deepEqual(Object.keys(installedPlugins(home)), [first]);
+  install(bundles, home, [second], renameSync, true);
+  assert.deepEqual(Object.keys(installedPlugins(home)), [second]);
+});
+test("รายการของสคริปต์รุ่นแรกถือเป็นชุดเต็ม", (t) => {
+  const { bundles, home, target } = liteSample(t);
+  install(bundles, home, ["superuser"]);
+  writeFileSync(join(target, ".made-by-sqt-marketplace"), "{}");
+  assert.throws(() => install(bundles, home, ["superuser-lite"]), /--replace/);
+});
+test("หา profile จากรากของ Hermes และไม่สร้างให้", (t) => {
+  const { home } = liteSample(t);
+  const profile = join(home, "profiles", "small_1");
+  const at = (name, env) => profileHome(name, env, "linux", home);
+  assert.throws(() => at("small_1", { HERMES_HOME: home }), /hermes profile create small_1 --no-skills/);
+  assert.equal(existsSync(join(home, "profiles")), false);
+  mkdirSync(profile, { recursive: true });
+  assert.equal(at("small_1", { HERMES_HOME: home }), profile);
+  assert.equal(at("small_1", { HERMES_HOME: profile }), profile); // HERMES_HOME ชี้ profile อยู่แล้ว
+  assert.equal(at("default", { HERMES_HOME: profile }), home);
+  mkdirSync(join(home, ".hermes", "profiles", "a"), { recursive: true });
+  assert.equal(at("a", {}), join(home, ".hermes", "profiles", "a"));
+  assert.equal(at("a", { HERMES_HOME: join(home, ".hermes", "sub") }), join(home, ".hermes", "profiles", "a"));
+  for (const bad of ["", "..", "../x", "a/b", "a\\b", "A", "--replace"]) assert.throws(() => at(bad, { HERMES_HOME: home }), /ใช้ไม่ได้/);
+});
+test("คำสั่งจริง: --profile ลงชุดเล็กใน profile · ไม่ใส่ชื่อลงชุดเต็มทุกตัว", (t) => {
+  const { home } = liteSample(t);
+  const script = fileURLToPath(new URL("./install-hermes.mjs", import.meta.url));
+  const env = { ...process.env, HERMES_HOME: home, HOME: home, USERPROFILE: home, LOCALAPPDATA: join(home, "local") };
+  const run = (...args) => spawnSync(process.execPath, [script, ...args], { env, encoding: "utf8" });
+
+  const absent = run("--profile", "small", "superuser-lite");
+  assert.equal(absent.status, 1);
+  assert.match(absent.stderr, /hermes profile create small --no-skills/);
+  assert.equal(existsSync(join(home, "profiles")), false);
+
+  const profile = join(home, "profiles", "small");
+  mkdirSync(profile, { recursive: true });
+  const lite = run("--profile", "small", "superuser-lite", "trading-finance-lite");
+  assert.equal(lite.status, 0, lite.stderr);
+  assert.deepEqual(Object.keys(installedPlugins(profile)), ["superuser-lite", "trading-finance-lite"]);
+  assert.equal(installedPlugins(home), null);
+
+  const full = run();
+  assert.equal(full.status, 0, full.stderr);
+  assert.deepEqual(Object.keys(installedPlugins(home)).sort(), readdirSync(fileURLToPath(new URL("../../dist/hermes/", import.meta.url))).sort());
+  assert.equal(run("--profile", "small").status, 1);
+  assert.equal(run("--profile", "small", "--replace").status, 0);
+  assert.equal(Object.keys(installedPlugins(profile)).some((name) => name.endsWith("-lite")), false);
 });

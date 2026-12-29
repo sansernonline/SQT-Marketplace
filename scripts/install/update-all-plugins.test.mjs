@@ -12,6 +12,7 @@ import {
   syncDirectoryExact,
   updateAllPlugins,
 } from "./update-all-plugins.mjs";
+import { install } from "./install-hermes.mjs";
 
 function withSandbox(fn) {
   const dir = mkdtempSync(join(tmpdir(), "sqt-upd-test-"));
@@ -497,4 +498,40 @@ test("Claude CLI รายงานล้มเหลวเมื่อคำส
     assert.equal(res.ok, false);
     assert.equal(res.results[0].changes[0].action, "failed");
     assert.equal(readFileSync(join(home, ".claude/CLAUDE.md"), "utf8"), "my own rules");
+  }));
+
+test("Hermes ที่ลงชุดเล็กอัปเดตจาก addons และไม่สลับเป็นชุดเต็ม", () =>
+  withSandbox((root) => {
+    const repo = seedMiniRepo(root, "4.27.0");
+    putFile(repo, "dist/hermes/superuser/skills/superuser-skill/SKILL.md", "full");
+    const addon = (version, text) => {
+      putFile(repo, "addons/superuser-lite/.claude-plugin/plugin.json", JSON.stringify({ version }));
+      putFile(repo, "addons/superuser-lite/skills/fix-bug/SKILL.md", text);
+    };
+    addon("1.0.0", "old");
+    const hermesHomeDir = join(root, "hermes");
+    const target = join(hermesHomeDir, "skills", "sqt-marketplace");
+    mkdirSync(hermesHomeDir);
+    install(join(repo, "dist", "hermes"), hermesHomeDir, ["superuser-lite"]);
+    const update = (extra = {}) =>
+      updateAllPlugins({ repoRoot: repo, homeDir: join(root, "home"), env: {}, hermesHomeDir, targets: "hermes", checkDist: false, log: () => {}, ...extra }).results[0];
+
+    assert.equal(update().status, "up-to-date");
+    addon("1.1.0", "new");
+    assert.equal(update({ dryRun: true }).status, "dry-run");
+    const updated = update();
+    assert.equal(updated.status, "updated");
+    assert.deepEqual(updated.changes, [{ plugin: "superuser-lite", before: "1.0.0", after: "1.1.0", action: "updated" }]);
+    assert.equal(readFileSync(join(target, "fix-bug", "SKILL.md"), "utf8"), "new");
+
+    const asked = update({ plugins: "superuser", installMissing: true, force: true });
+    assert.equal(asked.status, "updated");
+    assert.match(asked.notes.join(" "), /เฉพาะชุดเล็ก/);
+    assert.equal(existsSync(join(target, "superuser-skill")), false);
+
+    rmSync(join(repo, "addons"), { recursive: true });
+    const gone = update();
+    assert.equal(gone.status, "failed");
+    assert.equal(gone.changes[0].after, "ไม่พบ addons");
+    assert.equal(existsSync(join(target, "fix-bug")), true);
   }));

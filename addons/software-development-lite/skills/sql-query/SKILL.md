@@ -1,0 +1,26 @@
+---
+name: sql-query
+description: Use to write or fix an SQL query, เขียน SQL, query ฐานข้อมูล, ดึงข้อมูลจากตาราง
+---
+
+# Write a correct SQL query
+
+1. Find the table and column names. Look at the schema. Never guess a name.
+2. Write the query with these rules:
+   - Values from a user are parameters (`?`, `@id`, `$1`), never joined into the text.
+   - Name the columns. No `SELECT *`.
+   - Empty value: `IS NULL`, never `= NULL`.
+   - "Not in the other table": `NOT EXISTS`, not `NOT IN`.
+   - A date range: `>= start AND < next day`, never `BETWEEN` for dates with time.
+   - Joining to a table with many rows doubles a `SUM`. Sum first, then join.
+   - Dividing: `a * 1.0 / NULLIF(b, 0)`.
+3. Run it on test data. Count the rows. Is the number what you expect?
+4. `UPDATE` and `DELETE`: first run a `SELECT COUNT(*)` with the same `WHERE`. Show the number and wait for the user's yes.
+
+Example: sales in January 2026
+```sql
+SELECT customer_id, SUM(total_baht) AS total_baht
+FROM orders
+WHERE paid_at >= '2026-01-01' AND paid_at < '2026-02-01'
+GROUP BY customer_id;
+```

@@ -865,20 +865,26 @@ function updateHermesTarget(ctx) {
   // สคริปต์รุ่นแรกไม่ได้จดรายชื่อ และค่าเริ่มต้นของมันคือลงทุกตัว
   const installed = recorded && !Object.keys(recorded).length ? Object.fromEntries(allNames.map((name) => [name, null])) : recorded ?? {};
   const mayAdd = installMissing || selection.explicit;
-  const wanted = allNames.filter((name) => name in installed || (mayAdd && selection.names.includes(name)));
+  // ชุดเล็กไม่อยู่ใน catalog และห้ามปนกับชุดเต็ม จึงอัปเดตเฉพาะตัวที่ลงไว้
+  const lite = Object.keys(installed).filter((name) => name.endsWith("-lite"));
+  const wanted = lite.length ? lite : allNames.filter((name) => name in installed || (mayAdd && selection.names.includes(name)));
   if (!wanted.length) return skipped("ยังไม่ได้ติดตั้ง skill ของ SQT ใน Hermes (เติม --install-missing เพื่อติดตั้ง)");
 
   const bundles = join(repoRoot, "dist", "hermes");
   // โหมดจำลองไม่สร้าง dist/ ใหม่ จึงเทียบกับรุ่นใน plugins/ ซึ่งเป็นรุ่นที่รอบจริงจะได้
-  const versions = dryRun ? Object.fromEntries(catalog.byName) : bundleVersions(bundles, wanted);
+  // ชุดเล็กไม่ต้องสร้าง จึงอ่านรุ่นจาก addons/ ได้ทั้งสองโหมด
+  const versions = dryRun && !lite.length ? Object.fromEntries(catalog.byName) : bundleVersions(bundles, wanted);
+  const source = lite.length ? "addons" : "dist";
   const planned = wanted.map((name) => {
     const before = name in installed ? installed[name] ?? "ไม่ทราบรุ่น" : "ยังไม่ติดตั้ง";
-    if (!versions[name]) return { plugin: name, before, after: "ไม่พบ dist", action: "failed" };
+    if (!versions[name]) return { plugin: name, before, after: `ไม่พบ ${source}`, action: "failed" };
     return { plugin: name, before, after: versions[name], action: !force && before === versions[name] ? "up-to-date" : "would-update" };
   });
   const notes = [];
   const missing = selection.names.filter((name) => !wanted.includes(name));
-  if (missing.length) notes.push(`ข้ามตัวที่ยังไม่ได้ติดตั้ง ${missing.length} ตัว (เติม --install-missing เพื่อลงเพิ่ม)`);
+  if (lite.length) {
+    if (mayAdd) notes.push("Hermes นี้ลงชุดเล็ก (-lite) ไว้ จึงอัปเดตเฉพาะชุดเล็ก ไม่ลงชุดเต็มปน");
+  } else if (missing.length) notes.push(`ข้ามตัวที่ยังไม่ได้ติดตั้ง ${missing.length} ตัว (เติม --install-missing เพื่อลงเพิ่ม)`);
 
   if (Object.values(installed).includes(null)) notes.push("รอบก่อนไม่ได้จดว่าลงตัวไหนไว้ จึงลงให้ครบทุกตัว");
 
@@ -886,7 +892,7 @@ function updateHermesTarget(ctx) {
   if (!dryRun && planned.some((change) => change.action === "would-update")) {
     const settle = (toResult) => planned.map((change) => (change.action === "would-update" ? { ...change, ...toResult(change) } : change));
     try {
-      if (planned.some((change) => change.action === "failed")) throw new Error("dist/hermes มีไม่ครบทุกตัว จึงยังไม่ลงทั้งชุด");
+      if (planned.some((change) => change.action === "failed")) throw new Error(`${lite.length ? "addons" : "dist/hermes"} มีไม่ครบทุกตัว จึงยังไม่ลงทั้งชุด`);
       const { kept, backup } = installHermes(bundles, hermesHomeDir, wanted);
       changes = settle((change) => ({ action: change.plugin in installed ? "updated" : "installed" }));
       notes.push("พิมพ์ /reload-skills ใน Hermes");

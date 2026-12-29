@@ -22,6 +22,7 @@ Print the tables below in the language of the user's last own message, Thai when
 | `/pending` | รายการงานค้าง พร้อมบอกว่าข้อไหนรอใคร |
 | `/chat-queue` | คำขอที่ยังไม่เสร็จของทุกแชทในโปรเจกต์ พร้อมเลข ตอบทันทีโดยไม่เรียกโมเดล |
 | `/cancel-chat 1-3,5` | ยกเลิกเฉพาะข้อที่เลือก ข้ออื่นทำต่อ · สั่งจากแชทอื่นได้ระหว่างที่แชทหลักทำงาน · งานที่รวม ส่ง หรือติดตั้งไปแล้วไม่ย้อนให้ |
+| `/save-state` | บันทึกงานที่ค้างก่อนปิดเครื่อง: คำสั่งของคุณ จุดที่ค้าง ขั้นถัดไป และหยุดโปรแกรมที่แชทนี้เปิดไว้ แล้วบอกว่าปิดได้หรือยัง · เปิดแชทใหม่แล้วพิมพ์ `ทำต่อจาก handoff/<ไฟล์>` |
 | `/go` | ทำงานค้างต่อจนจบในรอบเดียว ใส่เลขเพื่อเลือกข้อได้ เช่น `/go 1 3` |
 | `/superuser:help คำ` | ค้นว่าเรื่องนั้นมี skill ตัวไหนช่วยได้ เช่น `/superuser:help ภาษี` |
 | `ใช้ superuser` แล้วตามด้วยงาน | งานใหญ่หรือเสี่ยง: วางแผน แบ่งงาน และตรวจซ้ำ |
@@ -58,6 +59,6 @@ Source for the Claude Code rows: the [commands](https://code.claude.com/docs/en/
 
 ## With a word: look it up
 
-1. Match the word, in Thai or English, against the names and descriptions of the skills and agents you can see now, plus `/pending` (open work), `/go` (carry on) and `/superuser:help`, which your skill list does not show.
+1. Match the word, in Thai or English, against the names and descriptions of the skills and agents you can see now, plus `/pending` (open work), `/save-state` (save before shutting down), `/go` (carry on) and `/superuser:help`, which your skill list does not show.
 2. Show at most 5 matches in a table: `#` · ชื่อ · ช่วยเรื่องอะไร · ประโยคตัวอย่างที่พิมพ์ได้. The best match comes first.
 3. No match: say so, and give the nearest one if it really helps. Never make up a name.

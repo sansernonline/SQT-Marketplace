@@ -4,7 +4,7 @@ Marketplace สำหรับ Claude Code · **6 plugins** — ทีมพั�
 
 🔗 [sansernonline/SQT-Marketplace](https://github.com/sansernonline/SQT-Marketplace)
 
-**รวม 70 agents · 131 skills · 6 commands** — ตั้งแต่บริษัทซอฟต์แวร์ครบวงจร ไปจนถึงเทรดหุ้น งานไทย ซื้อขายออนไลน์ ชีวิตประจำวัน งานครีเอทีฟ และ reverse engineer
+**รวม 70 agents · 131 skills · 7 commands** — ตั้งแต่บริษัทซอฟต์แวร์ครบวงจร ไปจนถึงเทรดหุ้น งานไทย ซื้อขายออนไลน์ ชีวิตประจำวัน งานครีเอทีฟ และ reverse engineer
 
 ---
 
@@ -28,7 +28,7 @@ scripts\update-plugins.cmd                                                   # �
 
 | Plugin | Agents | Skills | Commands | สำหรับ |
 |--------|:-----:|:------:|:--------:|--------|
-| **`superuser`** | 4 | 15 | 5 | หัวหน้างานกลาง — จัดขนาด ใบสั่งงาน 5 ข้อ แจกลูกทีม ตรวจซ้ำจนผ่าน วัด token · ใช้เดี่ยวได้ หรือเป็นแกนให้ plugin อื่น ([ADAPT.md](plugins/superuser/ADAPT.md)) |
+| **`superuser`** | 4 | 15 | 6 | หัวหน้างานกลาง — จัดขนาด ใบสั่งงาน 5 ข้อ แจกลูกทีม ตรวจซ้ำจนผ่าน วัด token · ใช้เดี่ยวได้ หรือเป็นแกนให้ plugin อื่น ([ADAPT.md](plugins/superuser/ADAPT.md)) |
 | **`software-development`** | 37 | 52 | 1 | บริษัทซอฟต์แวร์ครบทุกสาขา |
 | **`trading-finance`** | 5 | 16 | 0 | เทรดหุ้น การเงินส่วนตัว ภาษีและลดหย่อน เกษียณ หนี้ ประกัน |
 | **`personal-life`** | 9 | 17 | 0 | ชีวิตประจำวันตัวเดียวครบ 5 หมวด — จัดการชีวิต (ประชุม เอกสาร ค่าสมาชิก ความปลอดภัยบัญชี) · บ้านและครอบครัว (บิล รถ ลูก ผู้สูงอายุ สัตว์เลี้ยง) · สุขภาพ (จัดระเบียบ ไม่วินิจฉัย) · อาชีพ (เรซูเม่ สัมภาษณ์ เงินเดือน) · เรียนรู้ (เรียนเทคโนโลยี paper ใบรับรอง side project วิทยานิพนธ์ — รวม `dev-learning` เดิม) |
@@ -36,6 +36,8 @@ scripts\update-plugins.cmd                                                   # �
 | **`graphic-design`** | 6 | 16 | 0 | งานครีเอทีฟ: แบรนด์, ภาพ/วิดีโอ AI, โซเชียล |
 
 **ส่วนเสริม (ติดตั้งแยก ไม่นับรวมข้างบน):** [`weekly-lessons`](addons/weekly-lessons/README.md) สรุปบทเรียนสัปดาห์ละครั้ง · `claude plugin install weekly-lessons@sqt-marketplace`
+
+**รุ่น lite สำหรับโมเดลเล็กในเครื่อง (ติดตั้งแยก ไม่นับรวมข้างบน):** [`superuser-lite`](addons/superuser-lite/README.md) · [`software-development-lite`](addons/software-development-lite/README.md) · [`e-commerce-lite`](addons/e-commerce-lite/README.md) · [`trading-finance-lite`](addons/trading-finance-lite/README.md) · [`personal-life-lite`](addons/personal-life-lite/README.md) · [`graphic-design-lite`](addons/graphic-design-lite/README.md) ใช้แทนตัวเต็มกับโมเดลราว 4B–9B ([วิธีเลือกและติดตั้ง](docs/INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก))
 
 > ตัวเลขภาษี กฎหมาย และอัตราต่าง ๆ ตรวจกับแหล่งทางการแล้วเมื่อ 6 ต.ค. 2569 · ตัวเลขที่ยังไม่ยืนยันมีป้าย (รอยืนยัน) · spec ดูที่ [docs/PLUGINS.md#️-roadmap--plugin-ชีวิตประจำวัน](docs/PLUGINS.md#️-roadmap--plugin-ชีวิตประจำวัน)
 > ตั้งแต่ v2.0.0 สาขาเฉพาะทาง (fintech · AI · healthcare · e-commerce · game · IoT · security operations · SaaS · devtools · mobile · web3 · legal · insurance) รวมอยู่ใน software-development ตัวเดียว · ตารางว่าอะไรย้ายไปไหนอยู่ที่ [docs/PLUGINS.md](docs/PLUGINS.md)

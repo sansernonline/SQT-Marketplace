@@ -13,12 +13,12 @@
 ทีมผู้ช่วยทำงานหลายขั้น: หัวหน้าทีมรับงาน → จัดขนาด → brainstorm (งานใหญ่) → เลือก playbook → แจกงานให้ agent ตัวใหม่ → ตรวจกับของจริง → ส่งงาน → เรียนรู้ · ใช้กับงานได้ทุกสาขา (เอกสาร · หาข้อมูล · ร้านค้า · เงิน · โค้ด) · plugin สาขาอื่นต่อยอดจากตัวนี้ทาง `dependencies`
 
 ### มีอะไรบ้าง
-**4 agents · 15 skills · 5 commands** · 6 playbooks · hook 1 ชุด (skill เอกสารออกแบบ สไลด์ รูป อยู่ใน `software-development` · ภาพ AI ใน `graphic-design` · ประชุมใน `personal-life`)
+**4 agents · 15 skills · 6 commands** · 6 playbooks · hook 1 ชุด (skill เอกสารออกแบบ สไลด์ รูป อยู่ใน `software-development` · ภาพ AI ใน `graphic-design` · ประชุมใน `personal-life`)
 
 - **agent กลาง:** brainstormer (คิดทางเลือก) · reviewer (ตรวจด้วยสายตาใหม่) · learning-reviewer (ทบทวนวิธีทำงาน)
 - **playbook:** research · document · review · unattended-run · learn-from-session · pickup-and-pause (รับงานต่อ · หยุดงาน)
 - **แกนทีม · ส่งต่องาน:** superuser (รวมรายงานสถานะ · ตารางคะแนน model) · quick · handoff (ใบสั่งงาน · รับงานต่อ · แบ่งงานให้หลาย agent · prompt หลายขั้นสำหรับแชต) · context-budget · decision-desk (จดการตัดสินใจ · ให้คะแนน · โหวต · ยกเรื่องขึ้นมาเสนอ)
-- **คำสั่งที่พิมพ์เอง:** `/chat-queue` (คิวของทุกแชท) · `/cancel-chat` (ยกเลิกเฉพาะข้อ) · `/pending` (งานค้าง) · `/go` (ทำต่อจนจบ) · `/superuser:help` (คำสั่งทั้งหมดและค้น skill)
+- **คำสั่งที่พิมพ์เอง:** `/save-state` (บันทึกก่อนปิดเครื่อง) · `/chat-queue` (คิวของทุกแชท) · `/cancel-chat` (ยกเลิกเฉพาะข้อ) · `/pending` (งานค้าง) · `/go` (ทำต่อจนจบ) · `/superuser:help` (คำสั่งทั้งหมดและค้น skill)
 - **หลักการทำงาน:** ground-rules (พิสูจน์ก่อนบอกเสร็จ · ทีละก้าว · ย้อนได้ทำเลย · สร้างเครื่องมือ · ผู้ใช้มาก่อน · ตัดของเกิน) · fix-at-source (แก้ที่ต้นเหตุ · แก้เฉพาะจุด)
 - **แบ่งงาน · ตรวจ · หาข้อมูล:** handoff ส่วนแบ่งงาน (รูปแบบทีม agent · แตกงานขนาน · ลองหลายทางเลือกที่ดีสุด · คณะตรวจแบบค้าน) · **research-with-sources** (หาข้อมูลพร้อมแหล่ง ≥ 3 แหล่ง วันที่ และป้ายหลักฐาน · หาของที่มีคนทำแล้ว)
 - **เรียนรู้ · ปรับทีม:** learn-loop (บทเรียนเป็น skill · ผิดซ้ำเป็นตัวตรวจ · เก็บสไตล์เจ้าของ) · skill-authoring
@@ -29,7 +29,7 @@
 
 ### เปลี่ยนอะไร (2026-12-24 · superuser 5.0.0)
 
-- **คำสั่งที่พิมพ์เอง 5 ตัว** — `/chat-queue` ดูคิวของทุกแชท · `/cancel-chat 1-3,5` ยกเลิกเฉพาะข้อ · `/pending` ดูงานค้าง · `/go` ทำต่อจนจบหรือเลือกข้อด้วยเลข · `/superuser:help` ดูคำสั่งและค้น skill
+- **คำสั่งที่พิมพ์เอง 6 ตัว** — `/save-state` บันทึกงานก่อนปิดเครื่อง · `/chat-queue` ดูคิวของทุกแชท · `/cancel-chat 1-3,5` ยกเลิกเฉพาะข้อ · `/pending` ดูงานค้าง · `/go` ทำต่อจนจบหรือเลือกข้อด้วยเลข · `/superuser:help` ดูคำสั่งและค้น skill
 - **คำตอบเป็นข้อมีเลข** — เลขเดินต่อเนื่องทั้งคำตอบ จึงสั่งงานด้วยเลขได้ (ตั้งแต่ 4.30.0)
 - **อัปเดตจาก 4.x ได้เลย** — ถ้า Claude Code ข้าม superuser ให้อัปเดต plugin สาขาก่อน แล้วอัปเดต superuser ซ้ำ · ไม่มีชื่อเดิมที่เลิกใช้ · plugin สาขารับได้ทั้งรุ่น 4 และ 5
 
@@ -146,12 +146,13 @@ SQT-Marketplace/
 
 | plugin | รุ่นล่าสุด (2026-12-29) | จุดเด่นช่วงล่าสุด |
 |---|---|---|
-| `superuser` | `5.9.0` | เรื่องสำคัญไม่หายเมื่อแชทถูกย่อ (`recompact`) · เคลียร์พื้นที่งานที่เสร็จเอง (`auto_clean`) · ที่อยู่ที่พิมพ์แก้ไฟล์ได้โดยไม่ถามซ้ำ · ทำต่อเมื่อเน็ตกลับมา · `/chat-queue` `/cancel-chat` · แก้หน้าจอแล้วต้องเทียบกับ mockup ก่อนบอกว่าเสร็จ (`mockup_check`) · ลบไฟล์ชั่วคราวของ agent เองไม่ต้องขออนุมัติ · คำสั่งแนะนำมีเลขทุกข้อ · คำสั่ง `/pending` `/go` `/superuser:help` · คำตอบเป็นข้อมีเลขสั่งงานได้ · Source-Tier Gate + Devil's Advocate ในการโหวต 3 agent · หลักคิด `research-and-decisions.md` · ปรับ Pre-prompt และผัง `4-decide.png` |
+| `superuser` | `5.10.0` | คำสั่ง `/save-state` บันทึกงานก่อนปิดเครื่อง · เรื่องสำคัญไม่หายเมื่อแชทถูกย่อ (`recompact`) · เคลียร์พื้นที่งานที่เสร็จเอง (`auto_clean`) · ที่อยู่ที่พิมพ์แก้ไฟล์ได้โดยไม่ถามซ้ำ · ทำต่อเมื่อเน็ตกลับมา · `/chat-queue` `/cancel-chat` · แก้หน้าจอแล้วต้องเทียบกับ mockup ก่อนบอกว่าเสร็จ (`mockup_check`) · ลบไฟล์ชั่วคราวของ agent เองไม่ต้องขออนุมัติ · คำสั่งแนะนำมีเลขทุกข้อ · คำสั่ง `/pending` `/go` `/superuser:help` · คำตอบเป็นข้อมีเลขสั่งงานได้ · Source-Tier Gate + Devil's Advocate ในการโหวต 3 agent · หลักคิด `research-and-decisions.md` · ปรับ Pre-prompt และผัง `4-decide.png` |
 | `software-development` | `4.28.3` | ถ้ามี mockup ให้ถือเป็นสเปกและเทียบทุกหน้า (`ui-craft` ข้อ 0 b) · ทุกงานโค้ดต้องอ่านง่าย เบาเครื่อง และหน้าจอใช้ง่ายที่สุด (`ui-craft` ข้อ 0.2 · `code-craft`) · สร้าง VM ทดสอบเองแทน server จริง (`test-automation`) · skill และ playbook `autonomous-product` สร้างโปรดักต์ไม่หยุดถามบน Docker/Ollama ฟรี · `performance-profiling` · `autonomous-product-prompt.md` |
 | `graphic-design` | `1.1.3` | งานโลโก้พาราเมตริก Shapely/fontTools + ตรวจ PNG 16–256 px · งานเสียงสตูดิโอ `audio_mix_duck.py` (two-pass loudnorm + sidechain ducking) · ปรับ `brand-prompt` และ `video-prompt` |
-| `trading-finance` | `1.1.2` | `strategy-lab` คลังไอเดียกลยุทธ์ + `setup_replay.py` ทดสอบหลังหักต้นทุน · `order_gate.py` ด่าน PASS/BLOCK · skill และ playbook `autonomous-trading` (Settrade/MT5/Alpaca Sandbox + Pre-trade Risk Engine & Kill Switch SEC 15c3-5/FIA) · `equity_stats.py` · `autonomous-trading-prompt.md` |
+| `trading-finance` | `1.1.3` | `strategy-lab` คลังไอเดียกลยุทธ์ + `setup_replay.py` ทดสอบหลังหักต้นทุน · `order_gate.py` ด่าน PASS/BLOCK · skill และ playbook `autonomous-trading` (Settrade/MT5/Alpaca Sandbox + Pre-trade Risk Engine & Kill Switch SEC 15c3-5/FIA) · `equity_stats.py` · `autonomous-trading-prompt.md` |
 | `e-commerce` | `2.9.7` | skill และ playbook `autonomous-commerce` (Shopee/Lazada/TikTok/LINE API + `floor_net_margin_pct` + P&L/ROAS) · รวม `marketing-context`/`cro-and-funnel` ใน `shop-marketing` · `autonomous-commerce-prompt.md` |
 | `personal-life` | `1.0.3` | skill และ playbook `freelance-and-negotiation` (ภาษี ม.40 `rd.go.th` · ประกันสังคม ม.40 `sso.go.th` · Harvard PON BATNA/ZOPA) · รวมสัญญาเช่า สคบ. ใน `home-upkeep` · `freelance-negotiation-prompt.md` |
+| รุ่น `-lite` ทั้ง 6 ตัว | `1.0.0` | ชุดย่อ 5–7 skill ต่อตัว สำหรับโมเดลเล็กในเครื่อง · วิธีติดตั้งและผลวัดอยู่ใน [`docs/INSTALL.md`](INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก) |
 
 ข้อเท็จจริงที่หมดอายุตามปฏิทินของทุก plugin อยู่ใน `scripts/check/expiry.json` ตัวตรวจเตือนเมื่อเหลือไม่ถึง 30 วัน
 

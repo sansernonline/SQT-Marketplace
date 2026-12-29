@@ -12,7 +12,7 @@
 | [`graphic-design`](#graphic-design) | ทำโลโก้ แบรนด์ โพสต์ และคลิปให้หน้าตาเป็นชุดเดียวกัน | 6 | 15 | 0 | 1 | 15 | 379 |
 | [`personal-life`](#personal-life) | จัดการงานธุระ เอกสาร ประชุม เป้าหมาย บ้าน สุขภาพ อาชีพ และการเรียนรู้ | 9 | 16 | 0 | 1 | 31 | 339 |
 | [`software-development`](#software-development) | ทีมซอฟต์แวร์ครบชุด ตั้งแต่โจทย์จนส่งมอบ | 37 | 51 | 1 | 1 | 25 | 1471 |
-| [`superuser`](#superuser) | ทีมผู้ช่วยทำงานหลายขั้นให้จบพร้อมตรวจ | 4 | 14 | 5 | 1 | 7 | 493 |
+| [`superuser`](#superuser) | ทีมผู้ช่วยทำงานหลายขั้นให้จบพร้อมตรวจ | 4 | 14 | 6 | 1 | 7 | 496 |
 | [`trading-finance`](#trading-finance) | วางแผนเงิน ดูพอร์ต และเทรดอย่างมีวินัย ไม่ชี้นำ | 5 | 15 | 0 | 1 | 14 | 270 |
 
 ## โครงของทุก plugin
@@ -51,13 +51,14 @@ plugins/<plugin>/
 | skill | `fix-at-source` | มีคนบอกว่าผิด → แก้ให้เล็กที่สุดตรงจุด | `parts/principle-fix-root-cause/guide.md` · `parts/principle-fix-root-cause/references/sources.md` · `parts/targeted-fix/guide.md` · `parts/targeted-fix/references/sources.md` |
 | skill | `go` | คำสั่ง /go: ทำงานค้างต่อจนจบในรอบเดียว เลือกข้อด้วยเลขได้ | — |
 | skill | `ground-rules` | ตัดขั้น ชั้น และตัวเลือกที่ยังไม่ต้องใช้ ให้คนใหม่ทำตามได้ | `parts/principle-build-a-tool-not-handwork/guide.md` · `parts/principle-proceed-on-reversible-work/guide.md` · `parts/principle-prove-it-works/guide.md` · `parts/principle-prove-it-works/references/cards.md` · `parts/principle-prove-it-works/references/evidence-table.md` · `parts/principle-prove-it-works/scripts/card.mjs` · `parts/principle-prove-it-works/scripts/card.test.mjs` · `parts/principle-prove-it-works/scripts/spec-matrix.mjs` · `parts/principle-prove-it-works/scripts/spec-matrix.test.mjs` · `parts/principle-prove-it-works/scripts/test-lock.mjs` · `parts/principle-prove-it-works/scripts/test-lock.test.mjs` · `parts/principle-prove-it-works/scripts/test-verdict.mjs` · `parts/principle-prove-it-works/scripts/test-verdict.test.mjs` · `parts/principle-small-verifiable-steps/guide.md` · `parts/principle-small-verifiable-steps/templates/plan.md` · `parts/principle-user-experience-first/guide.md` · `parts/simplify/guide.md` · `parts/simplify/references/architecture-and-anti-patterns.md` |
-| skill | `handoff` | ใบสั่งงาน · ใบส่งงาน · รับงานต่อ · แบ่งงานให้หลาย agent ทำพร้อมกัน · แม่แบบ prompt หลายขั้นสำหรับวางในแชต | `parts/adversarial-review-panel/guide.md` · `parts/adversarial-review-panel/references/sources.md` · `parts/agent-patterns/guide.md` · `parts/agent-patterns/references/pattern-details.md` · `parts/agent-patterns/scripts/keep-waiting.mjs` · `parts/agent-patterns/scripts/keep-waiting.test.mjs` · `parts/agent-patterns/scripts/ledger.mjs` · `parts/agent-patterns/scripts/ledger.test.mjs` · `parts/chat-prompt-workflows/guide.md` · `parts/chat-prompt-workflows/references/example.md` · `parts/chat-prompt-workflows/references/sources.md` · `parts/chat-prompt-workflows/templates/dynamic.md` · `parts/chat-prompt-workflows/templates/graph.md` · `parts/chat-prompt-workflows/templates/loop.md` · `parts/parallel-attempts-pick-best/guide.md` · `parts/parallel-split-and-merge/guide.md` · `parts/parallel-split-and-merge/references/dynamic-workflow.md` · `parts/parallel-split-and-merge/references/multi-account-and-orchestrator.md` · `parts/parallel-split-and-merge/references/planner.md` · `parts/parallel-split-and-merge/references/sources.md` · `parts/parallel-split-and-merge/scripts/plan-actual.mjs` · `parts/parallel-split-and-merge/scripts/plan-assign.mjs` · `parts/parallel-split-and-merge/scripts/plan-draw.mjs` · `parts/parallel-split-and-merge/scripts/plan.mjs` · `parts/parallel-split-and-merge/scripts/plan.test.mjs` · `parts/parallel-split-and-merge/scripts/quota.mjs` · `references/crew-rules.md` · `references/handoff.schema.json` · `references/log-otel-genai.md` · `references/outside-team.md` · `references/resume.md` · `references/sheet-examples.md` · `references/sources.md` · `references/stage-card.md` · `references/team-memory.md` · `scripts/log-to-md.mjs` · `scripts/log-to-md.test.mjs` · `scripts/pickup.mjs` · `scripts/pickup.test.mjs` |
+| skill | `handoff` | ใบสั่งงาน · ใบส่งงาน · รับงานต่อ · แบ่งงานให้หลาย agent ทำพร้อมกัน · แม่แบบ prompt หลายขั้นสำหรับวางในแชต | `parts/adversarial-review-panel/guide.md` · `parts/adversarial-review-panel/references/sources.md` · `parts/agent-patterns/guide.md` · `parts/agent-patterns/references/pattern-details.md` · `parts/agent-patterns/scripts/keep-waiting.mjs` · `parts/agent-patterns/scripts/keep-waiting.test.mjs` · `parts/agent-patterns/scripts/ledger.mjs` · `parts/agent-patterns/scripts/ledger.test.mjs` · `parts/chat-prompt-workflows/guide.md` · `parts/chat-prompt-workflows/references/example.md` · `parts/chat-prompt-workflows/references/sources.md` · `parts/chat-prompt-workflows/templates/dynamic.md` · `parts/chat-prompt-workflows/templates/graph.md` · `parts/chat-prompt-workflows/templates/loop.md` · `parts/parallel-attempts-pick-best/guide.md` · `parts/parallel-split-and-merge/guide.md` · `parts/parallel-split-and-merge/references/dynamic-workflow.md` · `parts/parallel-split-and-merge/references/multi-account-and-orchestrator.md` · `parts/parallel-split-and-merge/references/planner.md` · `parts/parallel-split-and-merge/references/sources.md` · `parts/parallel-split-and-merge/scripts/plan-actual.mjs` · `parts/parallel-split-and-merge/scripts/plan-assign.mjs` · `parts/parallel-split-and-merge/scripts/plan-draw.mjs` · `parts/parallel-split-and-merge/scripts/plan.mjs` · `parts/parallel-split-and-merge/scripts/plan.test.mjs` · `parts/parallel-split-and-merge/scripts/quota.mjs` · `references/crew-rules.md` · `references/handoff.schema.json` · `references/log-otel-genai.md` · `references/outside-team.md` · `references/resume.md` · `references/sheet-examples.md` · `references/sources.md` · `references/stage-card.md` · `references/team-memory.md` · `scripts/log-to-md.mjs` · `scripts/log-to-md.test.mjs` · `scripts/pickup.mjs` · `scripts/pickup.test.mjs` · `scripts/save-state.mjs` · `scripts/save-state.test.mjs` |
 | skill | `help` | คำสั่ง /superuser:help: ตารางคำสั่งที่พิมพ์ได้ และค้น skill ตามคำ | — |
 | skill | `human-writing` | แปลไทย-อังกฤษทั้ง 2 ทาง (เอกสาร · ข้อความหน้าจอ · แชต) ด้วย glossary ต่อโปรเจกต์และไฟล์คู่แก้พร้อมกัน | `THIRD-PARTY-NOTICES.md` · `parts/answer-shape/guide.md` · `parts/caveman/guide.md` · `parts/polite-message-th-en/guide.md` · `parts/polite-message-th-en/references/sources.md` · `parts/polite-message-th-en/references/templates.md` · `parts/polite-message-th-en/references/worked-example.md` · `parts/short-answers/guide.md` · `parts/spell-out-abbreviations/guide.md` · `parts/translate-th-en/guide.md` · `parts/translate-th-en/references/sources.md` · `parts/translate-th-en/references/th-to-en-table.md` · `parts/translate-th-en/scripts/i18n-pair-check.mjs` · `parts/translate-th-en/scripts/i18n-pair-check.test.mjs` · `references/headings-and-examples.md` · `references/label-pairs.md` · `references/parts-rules.md` · `references/strict-review.md` · `references/thai-examples.md` · `references/thai-grammar.md` · `references/thai-line-breaking.md` · `scripts/thai_linebreak.py` · `scripts/thai_tells.py` |
 | skill | `learn-loop` | รวมบทเรียนจากงานที่ทำ แล้วแก้ skill ที่พาผิด | `parts/owner-style-capture/guide.md` · `parts/owner-style-capture/references/claude-md.md` · `parts/repeated-mistakes-to-checks/guide.md` · `parts/repeated-mistakes-to-checks/references/examples.md` · `parts/repeated-mistakes-to-checks/references/sources.md` · `parts/repeated-mistakes-to-checks/scripts/friction.mjs` · `parts/repeated-mistakes-to-checks/scripts/friction.test.mjs` · `parts/session-lessons-to-skills/guide.md` · `references/retention-and-redaction.md` |
 | skill | `pending` | คำสั่ง /pending: รายการงานค้างจากแชต CONTEXT.md BUILD-PLAN และ git พร้อมบอกว่ารอใคร | — |
 | skill | `quick` | งานเล็กที่ hook ส่งมา ทำใน subagent model เล็ก (haiku) แต่คงวินัย SuperUser: แก้ที่ต้นเหตุ · รันตรวจจริง · ป้ายหลักฐาน | — |
 | skill | `research-with-sources` | หาข้อมูลที่ยืนยันได้ พร้อมแหล่ง วันที่ และป้ายหลักฐาน | `parts/prior-art-review/guide.md` · `parts/prior-art-review/references/licenses.md` · `parts/prior-art-review/references/question-examples.md` · `parts/prior-art-review/references/research-edition.md` · `parts/prior-art-review/templates/score.json` · `references/pulse.md` · `scripts/pulse.mjs` · `scripts/pulse.test.mjs` |
+| skill | `save-state` | คำสั่ง /save-state: บันทึกงานที่ค้างก่อนปิดเครื่อง ให้แชทใหม่ทำต่อได้ | — |
 | skill | `skill-authoring` | เขียน skill · agent · playbook ของ marketplace นี้ พร้อม eval 3 เคสแบบ claude plugin eval | `references/agents-and-playbooks.md` · `references/before-after-testing.md` · `references/body-shape.md` · `references/change-and-retire.md` · `references/description-and-frontmatter.md` · `references/discovery-at-scale.md` · `references/eval-audit.md` · `references/eval-cases.md` · `references/eval-format.md` · `references/eval-loop-rules.md` · `references/hooks-and-commands.md` · `references/optimize-loop.md` · `references/scripts-for-agents.md` · `references/skill-doctor.md` · `references/skill-evaluation-evidence.md` · `references/skill-intake-gate.md` · `references/skill-structure.md` · `references/sources.md` · `references/wiring-and-validator.md` · `templates/ISSUES.md` |
 | skill | `thai-law-basics` | ข้อมูลกฎหมายไทยที่ทุก plugin ใช้ร่วมกัน: สถานะกฎและวันที่ตรวจ รับมือการโกงชั่วโมงแรก ลิขสิทธิ์และเครื่องหมายการค้า หลัก PDPA แผนที่ภาษี | `references/ip-basics.md` · `references/pdpa-basics.md` · `references/rule-status.md` · `references/scam-response.md` · `references/sources.md` · `references/tax-map.md` |
 | skill | `workspace-rules` | ตั้งโปรเจกต์ให้ agent ทำงานจนจบ: ignore .claude และ .claude-plugin · สิทธิ์ merge และลบ branch · กฎประจำตัวใน ~/.claude/CLAUDE.md | `parts/commit-log/guide.md` · `parts/commit-log/scripts/commit-msg-check.mjs` · `parts/commit-log/scripts/commit-msg-check.test.mjs` · `parts/document-naming/assets/naming-cheatsheet.md` · `parts/document-naming/guide.md` · `parts/document-naming/scripts/doc-name-check.mjs` · `parts/document-naming/scripts/doc-name-check.test.mjs` · `parts/temp-file-discipline/guide.md` · `parts/temp-file-discipline/references/layout.md` · `parts/temp-file-discipline/scripts/clear-task.mjs` · `parts/temp-file-discipline/scripts/clear-task.test.mjs` · `parts/temp-file-discipline/scripts/delete-plan-check.mjs` · `parts/temp-file-discipline/scripts/delete-plan-check.test.mjs` · `parts/temp-file-discipline/scripts/free-space.mjs` · `parts/temp-file-discipline/scripts/processes.mjs` · `parts/temp-file-discipline/scripts/root-check.mjs` · `parts/temp-file-discipline/scripts/root-check.test.mjs` · `parts/temp-file-discipline/scripts/sweep.mjs` · `parts/temp-file-discipline/scripts/task-folders.mjs` · `parts/temp-file-discipline/scripts/task-folders.test.mjs` · `parts/workspace-setup/guide.md` · `parts/workspace-setup/references/tests.md` · `parts/workspace-setup/scripts/doctor.mjs` · `parts/workspace-setup/scripts/doctor.test.mjs` · `parts/workspace-setup/scripts/setup.mjs` · `parts/workspace-setup/scripts/trust.mjs` |
@@ -164,9 +165,9 @@ plugins/<plugin>/
 | `agents/tax-helper.md` | วางปฏิทินภาษีที่ต้องยื่น |
 | `agents/thai-doc-writer.md` | ร่างเอกสารธุรกิจไทย |
 
-### skill (14 + ของกลาง 18)
+### skill (14 + ของกลาง 19)
 
-ของกลาง: `cancel-chat` · `chat-queue` · `context-budget` · `decision-desk` · `design-gate` · `fix-at-source` · `go` · `ground-rules` · `handoff` · `help` · `human-writing` · `learn-loop` · `pending` · `quick` · `research-with-sources` · `skill-authoring` · `thai-law-basics` · `workspace-rules` — ดู [ของกลาง](#ของกลาง)
+ของกลาง: `cancel-chat` · `chat-queue` · `context-budget` · `decision-desk` · `design-gate` · `fix-at-source` · `go` · `ground-rules` · `handoff` · `help` · `human-writing` · `learn-loop` · `pending` · `quick` · `research-with-sources` · `save-state` · `skill-authoring` · `thai-law-basics` · `workspace-rules` — ดู [ของกลาง](#ของกลาง)
 
 | โฟลเดอร์ใน `skills/` | ใช้ทำอะไร | ไฟล์ในโฟลเดอร์ (นอกจาก SKILL.md) |
 |---|---|---|
@@ -237,9 +238,9 @@ plugins/<plugin>/
 | `agents/social-creator.md` | ทำโพสต์และโฆษณาโซเชียล |
 | `agents/video-editor.md` | ตัดต่อ ใส่ซับ และส่งออกวิดีโอ |
 
-### skill (15 + ของกลาง 18)
+### skill (15 + ของกลาง 19)
 
-ของกลาง: `cancel-chat` · `chat-queue` · `context-budget` · `decision-desk` · `design-gate` · `fix-at-source` · `go` · `ground-rules` · `handoff` · `help` · `human-writing` · `learn-loop` · `pending` · `quick` · `research-with-sources` · `skill-authoring` · `thai-law-basics` · `workspace-rules` — ดู [ของกลาง](#ของกลาง)
+ของกลาง: `cancel-chat` · `chat-queue` · `context-budget` · `decision-desk` · `design-gate` · `fix-at-source` · `go` · `ground-rules` · `handoff` · `help` · `human-writing` · `learn-loop` · `pending` · `quick` · `research-with-sources` · `save-state` · `skill-authoring` · `thai-law-basics` · `workspace-rules` — ดู [ของกลาง](#ของกลาง)
 
 | โฟลเดอร์ใน `skills/` | ใช้ทำอะไร | ไฟล์ในโฟลเดอร์ (นอกจาก SKILL.md) |
 |---|---|---|
@@ -305,9 +306,9 @@ plugins/<plugin>/
 | `agents/meeting-prep.md` | เตรียมและสรุปประชุม |
 | `agents/tech-mentor.md` | วางแผนเรียนและทำตัวอย่างโค้ด |
 
-### skill (16 + ของกลาง 18)
+### skill (16 + ของกลาง 19)
 
-ของกลาง: `cancel-chat` · `chat-queue` · `context-budget` · `decision-desk` · `design-gate` · `fix-at-source` · `go` · `ground-rules` · `handoff` · `help` · `human-writing` · `learn-loop` · `pending` · `quick` · `research-with-sources` · `skill-authoring` · `thai-law-basics` · `workspace-rules` — ดู [ของกลาง](#ของกลาง)
+ของกลาง: `cancel-chat` · `chat-queue` · `context-budget` · `decision-desk` · `design-gate` · `fix-at-source` · `go` · `ground-rules` · `handoff` · `help` · `human-writing` · `learn-loop` · `pending` · `quick` · `research-with-sources` · `save-state` · `skill-authoring` · `thai-law-basics` · `workspace-rules` — ดู [ของกลาง](#ของกลาง)
 
 | โฟลเดอร์ใน `skills/` | ใช้ทำอะไร | ไฟล์ในโฟลเดอร์ (นอกจาก SKILL.md) |
 |---|---|---|
@@ -418,9 +419,9 @@ plugins/<plugin>/
 | `agents/technical-writer.md` | เขียนคู่มือและเอกสาร |
 | `agents/ux-designer.md` | ออกแบบหน้าจอและ mockup |
 
-### skill (51 + ของกลาง 18)
+### skill (51 + ของกลาง 19)
 
-ของกลาง: `cancel-chat` · `chat-queue` · `context-budget` · `decision-desk` · `design-gate` · `fix-at-source` · `go` · `ground-rules` · `handoff` · `help` · `human-writing` · `learn-loop` · `pending` · `quick` · `research-with-sources` · `skill-authoring` · `thai-law-basics` · `workspace-rules` — ดู [ของกลาง](#ของกลาง)
+ของกลาง: `cancel-chat` · `chat-queue` · `context-budget` · `decision-desk` · `design-gate` · `fix-at-source` · `go` · `ground-rules` · `handoff` · `help` · `human-writing` · `learn-loop` · `pending` · `quick` · `research-with-sources` · `save-state` · `skill-authoring` · `thai-law-basics` · `workspace-rules` — ดู [ของกลาง](#ของกลาง)
 
 **หลักการทำงาน**
 
@@ -646,9 +647,9 @@ plugins/<plugin>/
 | `agents/reviewer.md` | ตรวจงานด้วยสายตาใหม่ · ของกลาง |
 | `agents/worker.md` | ทำชิ้นงานที่แจกมา แล้วรายงานกลับ · ของกลาง |
 
-### skill (1 + ของกลาง 18)
+### skill (1 + ของกลาง 19)
 
-ของกลาง: `cancel-chat` · `chat-queue` · `context-budget` · `decision-desk` · `design-gate` · `fix-at-source` · `go` · `ground-rules` · `handoff` · `help` · `human-writing` · `learn-loop` · `pending` · `quick` · `research-with-sources` · `skill-authoring` · `thai-law-basics` · `workspace-rules` — ดู [ของกลาง](#ของกลาง)
+ของกลาง: `cancel-chat` · `chat-queue` · `context-budget` · `decision-desk` · `design-gate` · `fix-at-source` · `go` · `ground-rules` · `handoff` · `help` · `human-writing` · `learn-loop` · `pending` · `quick` · `research-with-sources` · `save-state` · `skill-authoring` · `thai-law-basics` · `workspace-rules` — ดู [ของกลาง](#ของกลาง)
 
 **แกนทีม · ส่งต่องาน**
 
@@ -697,9 +698,9 @@ plugins/<plugin>/
 | `agents/risk-manager.md` | คำนวณขนาดไม้และความเสี่ยง |
 | `agents/trade-journal-coach.md` | หาจุดพลาดซ้ำจากบันทึกเทรด |
 
-### skill (15 + ของกลาง 18)
+### skill (15 + ของกลาง 19)
 
-ของกลาง: `cancel-chat` · `chat-queue` · `context-budget` · `decision-desk` · `design-gate` · `fix-at-source` · `go` · `ground-rules` · `handoff` · `help` · `human-writing` · `learn-loop` · `pending` · `quick` · `research-with-sources` · `skill-authoring` · `thai-law-basics` · `workspace-rules` — ดู [ของกลาง](#ของกลาง)
+ของกลาง: `cancel-chat` · `chat-queue` · `context-budget` · `decision-desk` · `design-gate` · `fix-at-source` · `go` · `ground-rules` · `handoff` · `help` · `human-writing` · `learn-loop` · `pending` · `quick` · `research-with-sources` · `save-state` · `skill-authoring` · `thai-law-basics` · `workspace-rules` — ดู [ของกลาง](#ของกลาง)
 
 | โฟลเดอร์ใน `skills/` | ใช้ทำอะไร | ไฟล์ในโฟลเดอร์ (นอกจาก SKILL.md) |
 |---|---|---|

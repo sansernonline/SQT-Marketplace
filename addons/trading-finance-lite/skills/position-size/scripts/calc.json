@@ -1,0 +1,18 @@
+{
+  "script": "size.mjs",
+  "input": {
+    "type": "share",
+    "riskPct": 1
+  },
+  "max": {
+    "riskPct": 2
+  },
+  "oneOf": {
+    "type": ["share", "etf"]
+  },
+  "below": {
+    "stop": "entry"
+  },
+  "fields": ["capital", "riskPct", "entry", "stop", "type", "costPerShare", "lot", "maxPositionPct", "avgDailyValue", "gapMultiplier", "openRiskPct"],
+  "example": "capital=200000 entry=20 stop=19"
+}

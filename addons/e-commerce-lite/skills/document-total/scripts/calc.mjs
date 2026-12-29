@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+// calc.mjs — lets a small model run a calculator with key=value words instead of writing a JSON file
+//   node calc.mjs capital=200000 entry=20 stop=19
+//   node calc.mjs debts.0.name=card debts.0.balance=15000 debts.1.name=loan ...     a number in the key = place in a list
+// calc.json beside this file says which script runs and the values it fills in. Edit scripts/sync/lite-calc.mjs, not the copies in addons/.
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = (name) => fileURLToPath(new URL(name, import.meta.url));
+const NUMBER = /^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/;
+const UNSAFE = new Set(["__proto__", "constructor", "prototype"]);
+
+function valueOf(name, text, textFields) {
+  if (textFields.includes(name)) return text;
+  if (text === "true" || text === "false") return text === "true";
+  return NUMBER.test(text) ? Number(text.replaceAll(",", "")) : text;
+}
+
+// A pattern in fields: # = place in a list, * = any name. A wrong name must stop here, or the calculator ignores it and prints a wrong number
+const PLACE = /^(0|[1-9]\d*)$/;
+const fits = (name, fields, place) => fields.some((field) => {
+  const want = field.split("."), given = name.split(".");
+  return want.length === given.length && want.every((part, i) => part === given[i] || part === "*" || (part === "#" && place.test(given[i])));
+});
+function checkName(name, fields) {
+  if (fits(name, fields, PLACE)) return;
+  if (fits(name, fields, /./)) throw new Error(`"${name}": use a number for the place in the list, such as 0 or 1, not a name`);
+  throw new Error(`"${name}" is not a field here. Fields: ${fields.join(" ").replaceAll("#", "0")}`);
+}
+
+export function buildInput(words, { input = {}, each = {}, text = [], fields, below = {}, max = {}, oneOf = {} }) {
+  const built = structuredClone(input), seen = new Map();
+  // A name typed with spaces and no quotes arrives in pieces: join them back to the name
+  const whole = words.reduce((list, word) => {
+    const name = list.at(-1)?.split("=")[0].split(".").at(-1);
+    if (!word.includes("=") && fields && fits(word, fields, PLACE)) throw new Error(`"${word}" needs = and a value, with no space: ${word}=...`);
+    return !word.includes("=") && text.includes(name) ? [...list.slice(0, -1), `${list.at(-1)} ${word}`] : [...list, word];
+  }, []);
+  for (const word of whole) {
+    const at = word.indexOf("=");
+    if (at < 1) throw new Error(`"${word}" is not key=value`);
+    const name = word.slice(0, at), path = name.split(".");
+    if (path.some((part) => UNSAFE.has(part))) throw new Error(`"${name}" is not a field name`);
+    if (fields) checkName(name, fields);
+    const given = word.slice(at + 1).trim();
+    // The same value twice is harmless, except in a list row, where it may be a second row that would be lost
+    if (seen.has(name) && (seen.get(name) !== given || path.some((part) => PLACE.test(part)))) throw new Error(`"${name}" is given twice. Give it once. A second row uses the next number, such as 1`);
+    seen.set(name, given);
+    const last = path.pop();
+    let spot = built;
+    path.forEach((part, i) => {
+      spot = spot[part] ??= /^\d+$/.test(path[i + 1] ?? last) ? [] : {};
+      if (typeof spot !== "object") throw new Error(`"${word}": ${part} already holds one value`);
+    });
+    spot[last] = valueOf(last, given, text);
+  }
+  // Rows counted from 1 leave a hole at 0
+  for (const [name, row] of Object.entries(each)) built[name] = (built[name] ?? []).filter(Boolean).map((given) => ({ ...row, ...given }));
+  for (const [low, high] of Object.entries(below)) if (built[low] >= built[high]) throw new Error(`${low} ${built[low]} must be lower than ${high} ${built[high]}`);
+  for (const [name, top] of Object.entries(max)) if (built[name] > top) throw new Error(`${name} ${built[name]} is over ${top}. Use ${top} or less`);
+  for (const [name, allowed] of Object.entries(oneOf)) if (name in built && !allowed.includes(built[name])) throw new Error(`${name} must be ${allowed.join(" or ")}, not ${built[name]}`);
+  return built;
+}
+
+function main(words) {
+  const config = JSON.parse(readFileSync(here("calc.json"), "utf8"));
+  const folder = mkdtempSync(join(tmpdir(), "lite-calc-"));
+  try {
+    const file = join(folder, "input.json");
+    const input = buildInput(words, config);
+    // Values the calculator takes on its command line, not in the file
+    const flags = Object.entries(config.flags ?? {}).filter(([name]) => name in input).flatMap(([name, flag]) => [flag, String(input[name])]);
+    for (const name of Object.keys(config.flags ?? {})) delete input[name];
+    writeFileSync(file, JSON.stringify(input));
+    const run = spawnSync(process.execPath, [here(config.script), ...(config.args ?? []), file, ...flags], { encoding: "utf8" });
+    process.stdout.write(run.stdout);
+    if (run.status === 0) return 0;
+    throw new Error(run.stderr.trim() || "the calculator stopped without a message");
+  } catch (e) {
+    console.error(`${e.message}\nFix the values and run again. Example: node calc.mjs ${config.example}`);
+    return 1;
+  } finally { rmSync(folder, { recursive: true, force: true }); }
+}
+
+if (process.argv[1]?.endsWith("calc.mjs")) process.exitCode = main(process.argv.slice(2));

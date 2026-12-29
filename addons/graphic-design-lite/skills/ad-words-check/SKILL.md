@@ -1,0 +1,24 @@
+---
+name: ad-words-check
+description: Use to check ad words before posting, คำโฆษณาเกินจริง, ตรวจแคปชัน, อย., คำต้องห้าม
+---
+
+# Check ad words
+
+1. Take out every sentence that says something good about the product. Include the words on the picture and the hashtags.
+2. Mark a sentence `ต้องแก้` if it has one of these:
+   - the most, the best, number one: ที่สุด · ดีที่สุด · อันดับ 1 · หนึ่งเดียว
+   - magic: มหัศจรรย์ · ปาฏิหาริย์ · วิเศษ
+   - cures or changes the body: รักษา · หายขาด · ลดน้ำหนัก · ผิวขาว · ลดริ้วรอย · ดีท็อกซ์ · เพิ่มภูมิ
+   - sure profit: การันตีกำไร · ไม่มีความเสี่ยง
+   - says another brand is worse
+   - a number or "เหลือ 3 ชิ้น" that the user cannot prove
+3. For each one, write a new sentence with a fact the user gave: size, material, price, place it is made. No fact: tell them to cut it. Do not say the same claim in softer words.
+4. Food or supplement that claims a benefit: it needs permission from อย. before posting. Say so.
+
+| ข้อความ | ปัญหา | แก้เป็น |
+|---|---|---|
+| กาแฟดีที่สุดในประเทศ | ที่สุด | คั่วใหม่ทุกวันอังคาร (ถ้าทำจริง) |
+| ผอมใน 7 วัน | อ้างผลต่อร่างกาย | ตัดออก |
+
+End with: นี่คือการตรวจเบื้องต้น ไม่ใช่คำแนะนำทางกฎหมาย. Never say "ผ่านกฎหมายแล้ว".

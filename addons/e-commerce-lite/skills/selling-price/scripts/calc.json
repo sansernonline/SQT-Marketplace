@@ -1,0 +1,16 @@
+{
+  "script": "price-calc.mjs",
+  "each": {
+    "items": {
+      "name": "สินค้า",
+      "shipping": 0,
+      "fixed": 0,
+      "vat_registered": false
+    }
+  },
+  "text": [
+    "name"
+  ],
+  "fields": ["rates_checked", "items.#.name", "items.#.cost", "items.#.shipping", "items.#.fixed", "items.#.margin_pct", "items.#.vat_registered", "items.#.fees_pct.*", "items.#.campaign.extra_pct", "items.#.campaign.voucher"],
+  "example": "rates_checked=2026-12-29 items.0.cost=120 items.0.shipping=15 items.0.margin_pct=20 items.0.fees_pct.total=14"
+}

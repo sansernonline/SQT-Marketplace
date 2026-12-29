@@ -502,6 +502,39 @@ skills:
 
 > รูปแบบตรวจจากเอกสารทางการ hermes-agent.nousresearch.com เมื่อ 2026-11-15 · ลองกับ Hermes v0.23.1 ในเครื่อง: ชุด e-commerce โหลดได้ 84 จาก 85 skill (ตัวที่ไม่ขึ้นคือ `superuser` ตอนวางในโปรเจกต์ ตามข้อบน) · ลองแบบ `external_dirs` กับ Hermes v0.23.1 จริงเมื่อ 2026-11-18: ชุด software-development โหลดได้ครบ 192 skill รวม `superuser` และ `role-*` 42 ตัว (`hermes skills list` · `hermes doctor` ไม่มี error) · ยังไม่ได้ลองเรียก skill ในหน้าแชต
 
+### รุ่น lite สำหรับโมเดลเล็ก
+
+ทุก plugin มีรุ่น `-lite` ใน `addons/` สำหรับโมเดลที่รันในเครื่อง (ราว 4B–9B ใน LM Studio หรือ Ollama)
+
+| | ตัวเต็ม | รุ่น lite |
+|---|---|---|
+| ใช้กับ | Claude, Codex, Gemini และโมเดลใหญ่ | โมเดลราว 4B–9B |
+| จำนวน skill | ครบทุกตัว | 5–7 ตัวต่อ plugin |
+| งานคำนวณ | โมเดลเลือกเองว่าจะเรียกสคริปต์ไหน | การ์ดบอกคำสั่งเดียวที่ต้องรัน |
+| agent, hook, ด่านตรวจ | มี | ไม่มี |
+
+ลงใน Hermes โดยแยก profile เพื่อไม่ให้ปนกับตัวเต็มที่ใช้กับโมเดลใหญ่ เลือก `superuser-lite` กับสาขาที่ใช้อีก 1 ตัว:
+
+```bash
+hermes profile create small --no-skills
+node scripts/install/install-hermes.mjs --profile small superuser-lite e-commerce-lite
+```
+
+- สคริปต์ไม่ยอมลงรุ่น lite ปนกับตัวเต็ม ถ้าต้องการแทนที่ชุดเดิมใน profile นั้น เติม `--replace`
+- อัปเดตด้วยคำสั่งเดิมหลัง `git pull` · `update-all-plugins.mjs` อัปเดตเฉพาะ profile หลัก หรือ profile ที่ `HERMES_HOME` ชี้ไป
+- Hermes ไม่ยอมเริ่มถ้าโมเดลมี context ต่ำกว่า 64,000 token (อ่านจากโค้ด Hermes ในเครื่อง 2026-12-29) ถ้าใช้ LM Studio และเครื่องไม่พอ ให้ตั้ง `model.context_length` ใน `config.yaml` เป็นค่าที่โหลดจริง Hermes จะยอมให้ต่ำกว่านั้นได้
+- Claude Code: `claude plugin install e-commerce-lite@sqt-marketplace`
+
+**ผลวัดกับ Qwen2.5 7B ใน LM Studio** (2026-12-29 · context 16,384 · temperature 0 · ข้อละ 1 รอบ)
+
+| วัดอะไร | ไม่มี skill | ตัวเต็ม | รุ่น lite |
+|---|---|---|---|
+| เลือก skill ถูกตัว 34 ข้อ | ไม่ได้วัด | 27 | 34 |
+| คำนวณถูก ชุดแรก 15 ข้อ | 1 | 2 | 15 |
+| คำนวณถูก ชุดที่สอง 24 ข้อ | 3 | ไม่ได้วัด | 24 |
+
+ตัวเลขของรุ่น lite เป็นผลหลังแก้การ์ดตามข้อที่ตอบผิด ครั้งแรกที่เจอชุดที่สองตอบถูก 19 จาก 24 ข้อ คำถามใหม่ที่ไม่เคยเจอจึงน่าจะได้ใกล้ 19 มากกว่า 24 ให้ดูตัวเลขสำคัญซ้ำเอง · ยังไม่ได้วัดกับโมเดลอื่น และยังไม่ได้วัดผ่านแชทของ Hermes (ตรวจแค่ว่า Hermes เห็น skill ครบ)
+
 ### ChatGPT Custom GPT และ Gemini บนเว็บ
 
 1 โฟลเดอร์ `dist/chat-web/<plugin>/<role>/` = 1 บทบาท มี `instructions.md` กับ `knowledge/` รวมไม่เกิน 10 ไฟล์

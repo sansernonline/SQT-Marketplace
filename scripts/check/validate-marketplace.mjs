@@ -123,14 +123,16 @@ function checkSkill(dir) {
     // คำอธิบายทุกตัวถูกโหลดเข้า context ทุก session — ยาวเกินจะดันตัวอื่นตกโควตา
     // คำสั่งที่ผู้ใช้พิมพ์เอง (disable-model-invocation: true) — Claude ไม่ได้ใช้ description เลือก จึงไม่ต้องบอก "ใช้เมื่อไหร่" และไม่อยู่ในรายการ skill
     const userOnly = String(fm['disable-model-invocation']) === 'true';
-    checkDescLength(file, description.length, userOnly ? COMMAND_DESC_SOFT : SKILL_DESC_SOFT);
+    // รุ่น lite ใช้แทนตัวเต็ม ไม่เปิดพร้อมกัน และมีไม่เกิน 7 ตัว จึงไม่นับในงบรายการ และใส่คำไทยที่คนพิมพ์จริงได้ยาวกว่า
+    const isLite = basename(dirname(dirname(dir))).endsWith('-lite');
+    checkDescLength(file, description.length, userOnly || isLite ? COMMAND_DESC_SOFT : SKILL_DESC_SOFT);
     if (userOnly) { /* ตรวจแค่ความยาวกับแท็กด้านบนและล่าง */ }
     else if (description.length < SKILL_DESC_MIN)   warn(file, `description สั้นแค่ ${description.length} ตัว — บอก "ใช้เมื่อไหร่" ให้ครบ ไม่งั้น skill จะไม่ถูกเรียก`);
     if (/<[a-zA-Z/]/.test(description)) err(file, 'description มีแท็ก < > — ไม่อนุญาต');
     // คำขึ้นต้นที่ใช้จริงทั้ง 115 ตัว (นับ 2026-11-30): Use when 85 · for 18 · before 9 · to 3 · ทุกแบบถูกเรียกได้ถ้าตามด้วยงานที่คนขอ
     // หมายเหตุ: \b ใช้กับอักษรไทยไม่ได้ใน JavaScript regex — ตรวจแบบไม่มี word boundary
     if (!userOnly && !/^(use (when|for|to|before)\s|ใช้เมื่อ)/i.test(description)) warn(file, 'description ไม่ได้ขึ้นต้นด้วย "Use when / for / to / before …" หรือ "ใช้เมื่อ …" ตามด้วยงานที่คนขอ');
-    if (!userOnly) listingEntries.push({ name: `${basename(dirname(dirname(dir)))}:${slug}`, description });
+    if (!userOnly && !isLite) listingEntries.push({ name: `${basename(dirname(dirname(dir)))}:${slug}`, description });
   }
 
   if (modelWithoutFork(fm)) err(file, MODEL_NO_FORK);
