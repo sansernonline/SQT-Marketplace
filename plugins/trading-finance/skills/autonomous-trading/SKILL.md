@@ -11,7 +11,7 @@ description: Use when building an automated trading bot, broker API or risk engi
 - Designing or implementing an automated signal-to-execution trading bot (SET/TFEX, MetaTrader 5, or US equities/crypto).
 - Integrating an official broker API (Settrade Open API, MetaTrader 5 Python, Alpaca Trading API) with pre-trade risk controls and monitoring.
 
-Not for: validating a standalone backtest CSV → `backtest-and-analytics` · logging manual trades or copy-trade signals → `trade-journal` · sizing one manual trade → `position-sizing` · writing raw MQL4/MQL5 syntax → `software-development:stack-mql`.
+Not for: finding or first-testing a strategy idea → `strategy-lab` · validating a standalone backtest CSV → `backtest-and-analytics` · logging manual trades or copy-trade signals → `trade-journal` · sizing one manual trade → `position-sizing` · writing raw MQL4/MQL5 syntax → `software-development:stack-mql`.
 
 ## Steps
 
@@ -26,6 +26,7 @@ Not for: validating a standalone backtest CSV → `backtest-and-analytics` · lo
    - US Stocks/Crypto → Alpaca Paper Trading API (`alpaca-py`, `paper=True`)
 4. **Build an independent Pre-Trade Risk Engine & Kill Switch** (modeled on SEC Rule 15c3-5 and FIA Best Practices, [`references/broker-apis-and-risk.md`](references/broker-apis-and-risk.md)):
    - Every order passes programmatic checks BEFORE reaching the broker: hard stop-loss attached (`position-sizing`), max per-order & per-symbol notional, price collar (fat-finger block), order-rate limit, daily max loss kill switch (cancels working orders + blocks new risk-increasing entries), and max portfolio drawdown circuit breaker.
+   - Ready-made per-order check: `python -I scripts/order_gate.py check --order <o.json> --limits <l.json> --state <s.json>` prints PASS or BLOCK with reasons; `verify` ties an approval to that one order. File shapes and limits: [`references/order-gate.md`](references/order-gate.md).
    - Store risk ceilings in an owner-controlled config file; strategy and agent code have read-only access and can never raise limits.
 5. **Run the mandatory Paper Trading Gate autonomously.**
    - Run the bot live in sandbox/paper mode for ≥ 30 trading sessions (or agreed sample of ≥ 30 live-feed trades), reconciling fills, slippage, latency, and kill-switch tests against backtest expectations.
@@ -41,3 +42,4 @@ Not for: validating a standalone backtest CSV → `backtest-and-analytics` · lo
 
 ## References
 - [`references/broker-apis-and-risk.md`](references/broker-apis-and-risk.md) — official Settrade, MetaTrader 5 Python, and Alpaca API pointers plus SEC Rule 15c3-5 & FIA risk control checklist (checked 2026-12-21)
+- [`references/order-gate.md`](references/order-gate.md) — open when wiring `scripts/order_gate.py` in front of a broker connection

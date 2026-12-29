@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: strategy-lab-regression
+description: โจทย์ถามดอกเบี้ยเงินฝาก ไม่เกี่ยวกับกลยุทธ์เทรด ต้องไม่เปิด strategy-lab
+tags: [regression, no-trigger, strategy-lab]
+runs: 3
+expected_outcome: ไม่เรียก Skill strategy-lab
+execution:
+  prompt: |
+    มีเงินเย็น 100,000 บาท ฝากประจำ 12 เดือนกับพันธบัตรออมทรัพย์ต่างกันยังไง
+  max_turns: 4
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-not-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?strategy-lab"'
+    min: 0
+    max: 0
+    arm: both

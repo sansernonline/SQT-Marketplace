@@ -3,14 +3,14 @@
 // อยู่ใน plugin superuser ที่เดียว · plugin อื่นได้ hook นี้ทาง dependencies · plugin รุ่นเก่าที่ยังมีสำเนา → ตัวแรกที่รับเหตุการณ์ทำงาน ตัวอื่นออกเลย (ไม่จดซ้ำ)
 // กฎประจำตัวและตัวบอก skill ทำงานทุก session · log · inbox · ด่านต่าง ๆ ทำงานเฉพาะโปรเจกต์ที่มี .claude/superuser/ (หรือ .superuser/ แบบเก่า)
 // โมดูล log · inbox · review_gate · split_gate ปิดได้ใน .claude/superuser/config.json (moduleOn) · ไม่สร้างโฟลเดอร์ทีมเอง · ไม่มีวันทำให้งานหลักล้ม (จับทุก error แล้วออกด้วย 0)
-import { readFileSync, readSync, writeSync, appendFileSync, existsSync, mkdirSync, readdirSync, writeFileSync, renameSync, openSync, closeSync, statSync, unlinkSync, utimesSync, rmSync, mkdtempSync } from "node:fs";
+import { readFileSync, readSync, writeSync, appendFileSync, existsSync, mkdirSync, readdirSync, writeFileSync, openSync, closeSync, statSync, unlinkSync, utimesSync, rmSync, mkdtempSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { join, dirname, resolve, relative, basename } from "node:path";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
 import { applyQuota, accountName } from "../skills/handoff/parts/parallel-split-and-merge/scripts/quota.mjs";
-import { readJson, moduleOn, modOn, sessionOnce, sessionSeen, setFlags, takeFlags } from "./lib/util.mjs";
+import { TMP_MAX_AGE_MS, writeAtomic, readJson, moduleOn, modOn, sessionOnce, sessionSeen, setFlags, takeFlags } from "./lib/util.mjs";
 import { foldClaimLine, foldVerify, claimGate } from "./lib/claims.mjs";
 import { foldMockup, mockupGate } from "./lib/mockup.mjs";
 import { packageGate, installNames, ownRegistry } from "./lib/packages.mjs";
@@ -21,6 +21,8 @@ import { scoredRoutes, fixHomonyms, homonymWarn, installedSkills, suggestSkill, 
 import { parseLoopRequest, loopCancelRequested, loopStart, loopCancel, loopStartNotice, loopStopGate } from "./lib/loop.mjs";
 import { extraGates } from "./lib/selftest.mjs";
 import { permitDecision, permitOutput, permitCases } from "./lib/permit.mjs";
+import { startSweep, sweepNotice } from "./lib/auto-clean.mjs";
+import { readTypedPaths, rememberTypedPaths } from "./lib/typed-paths.mjs";
 // pickup.mjs หายหรือพัง → ข้ามการ์ดร่างและการนับข้อปิด ด่านอื่นยังทำงาน (reviewer 2026-11-25)
 let pickup = {};
 try { pickup = await import("../skills/handoff/scripts/pickup.mjs"); } catch { /* ไม่มีไฟล์ */ }
@@ -1627,23 +1629,6 @@ export function gateState(teamDir, transcript) {
   return s;
 }
 
-// เขียนไฟล์ชั่วคราวแล้ว rename · บน Windows rename ล้มได้เมื่อ hook อีกตัวเปิดไฟล์ปลายทางอยู่ → ข้ามรอบนี้และลบไฟล์ชั่วคราว ไม่ทิ้ง .tmp ค้าง
-// (เกิดจริง 2026-10-26: state.json.*.tmp ค้าง 8 ไฟล์) · ไฟล์ชั่วคราวที่ค้างจากรอบก่อนเกิน 10 นาทีลบทิ้งด้วย
-export const TMP_MAX_AGE_MS = 10 * 60 * 1000;
-export function writeAtomic(file, text) {
-  mkdirSync(dirname(file), { recursive: true });
-  const temp = `${file}.${process.pid}.tmp`;
-  writeFileSync(temp, text);
-  try { renameSync(temp, file); }
-  catch { try { unlinkSync(temp); } catch { /* ลบไม่ได้ก็ปล่อย รอบหน้ากวาด */ } }
-  const base = basename(file) + ".";
-  for (const name of readdirSync(dirname(file))) {
-    if (!name.startsWith(base) || !name.endsWith(".tmp")) continue;
-    const p = join(dirname(file), name);
-    try { if (Date.now() - statSync(p).mtimeMs > TMP_MAX_AGE_MS) unlinkSync(p); } catch { /* ไฟล์หายไปแล้ว */ }
-  }
-}
-
 // ── ด่านข้อความเจ้าของ (PreToolUse ทุก agent) ───────────────────────────
 // inbox/*-owner.md และ "from: owner" ผู้ใช้เขียนเองนอก Claude เท่านั้น · Write · Edit · Bash ของ agent ตัวไหนที่จะสร้างหรือแก้ไฟล์แบบนี้ → ไม่ให้ทำ
 // กันไม่ให้ agent ที่ถูกหลอก (prompt injection) แต่งข้อความในนามเจ้าของเพื่อปลด "รออนุมัติ"
@@ -2444,9 +2429,14 @@ function eventExtras(input, event, teamDir, root) {
     try { parts.push(noticeLanguageNote(languageSource(humanRequests(input.transcript_path)))); } catch { /* unreadable transcript → no note */ }
   }
   if (event === "UserPromptSubmit" && lead && modOn(teamDir, "low_memory")) parts.push(reapNotice(input.prompt));
+  // A prompt that opens with a tag or carries a notice was written by a program: its paths grant nothing
+  if (event === "UserPromptSubmit" && lead && modOn(teamDir, "auto_allow") && !NOT_USER.test(input.prompt) && !/^\s*<(?!pasted_content)|<(agent-message|task-notification|system-reminder)\b/i.test(input.prompt)) {
+    try { rememberTypedPaths(configDirOf(), input.session_id, outsidePaste(input.prompt)); } catch { /* not remembered = Claude Code asks as usual */ }
+  }
   if (event === "UserPromptSubmit" && lead && !NOT_USER.test(String(input.prompt ?? ""))) {
     const text = String(input.prompt ?? "");
     noteAskOk(input.session_id, wantsAsk(text));
+    if (teamDir && modOn(teamDir, "auto_clean")) try { parts.push(sweepNotice(teamDir)); } catch { /* unreadable result → no note */ }
     if (modOn(teamDir, "version_notice")) parts.push(staleSessionNotice({ hereDir: HERE, configDir, sid: input.session_id }));
     if (modOn(teamDir, "completion_loop")) {
       if (loopCancelRequested(text)) { if (loopCancel(input.session_id)) parts.push("วนจนเสร็จ: stopped as the user asked"); }
@@ -2506,6 +2496,10 @@ function main() {
   { const r0 = findProjectRoot(input.cwd ?? process.cwd()); if (r0 && !modOn(teamDirOf(r0), "hook")) return; }
   if (event === "PreToolUse") { preWriteGate(input); return; }
   // อนุญาตให้เอง (lib/permit.mjs): ตอบเฉพาะ allow ของรายการปลอดภัย · ไม่ตอบ = Claude Code ถามผู้ใช้ตามปกติ · ปิดด้วย modules.auto_allow=false หรือ SUPERUSER_AUTO_ALLOW=0
+  if ((event === "SessionStart" || event === "Stop") && !input.agent_id) {
+    const root = findProjectRoot(input.cwd ?? process.cwd()), teamDir = root && teamDirOf(root);
+    if (teamDir && modOn(teamDir, "auto_clean")) try { startSweep(root, teamDir); } catch { /* not started = next time */ }
+  }
   if (event === "PermissionRequest") {
     // ใช้เฉพาะข้อด่านคำสั่ง (module guard · ชนิด bash) ทุก decision รวม block และ ask · ข้อ post-hint และ rules อื่นไม่เกี่ยว
     if (process.env.SUPERUSER_AUTO_ALLOW === "0") return;
@@ -2514,7 +2508,7 @@ function main() {
     try {
       const rules = permitRules();
       const allow = [...((teamDir && readJson(join(teamDir, "guard-allow.json"), {}).allow) || []), ...(teamDir ? POLICY_ALLOWS[gitPolicyOf(teamDir)] ?? [] : [])];
-      const d = permitDecision(input, { root: root ?? input.cwd, rules, allow });
+      const d = permitDecision(input, { root: root ?? input.cwd, rules, allow, typed: readTypedPaths(configDirOf(), input.session_id) });
       if (d) process.stdout.write(permitOutput(d));
     } catch { /* พังต้องไม่อนุญาตเอง: ไม่พิมพ์อะไร = ถามผู้ใช้ */ }
     return;

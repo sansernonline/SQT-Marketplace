@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+// Clear a project's finished working space by itself (../guide.md step 16) · the superuser hook starts it in the background
+//   node sweep.mjs "<project root>"             list what it would clear · deletes nothing
+//   node sweep.mjs "<project root>" --yes       clear it, then write .claude/superuser/log/sweep.json
+// Clears only: task folders the tracker calls done and nobody touched for a day · ones cited nowhere and quiet for 14 days · build leftovers free-space.mjs marks "delete"
+// A folder that waits still gives back the build output inside it (node_modules with a lock file, Cargo parts) once it is quiet
+// Low disk (under 20 GB free) shortens the waits, never the checks
+// Stays, and is named for the agent to judge: an open task · one the tracker or another note names with no "done" · a line that may mean work remains · a patch, bundle or repository inside · a program still running
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, statfsSync, writeFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { checkouts, clear, planClear } from "./clear-task.mjs";
+import { NO_REPOSITORY, findLeftovers, gitDoubt, plan as planLeftovers, programPaths } from "./free-space.mjs";
+import { running } from "./processes.mjs";
+import { bytesIn, mayRemain, mb, readTracker, scan, statusOf } from "./task-folders.mjs";
+
+const HOUR = 36e5, LOW_DISK_GB = 20;   // below this, finished work is cleared sooner
+const WAITS = { normal: { doneHours: 24, unknownHours: 14 * 24, leftoverDays: 14 }, low: { doneHours: 2, unknownHours: 7 * 24, leftoverDays: 3 } };
+const UNSAVED = /\.(patch|diff|bundle)$/i;   // work saved aside may exist nowhere else
+
+const freeGb = (path) => { try { const s = statfsSync(path); return (s.bavail * s.bsize) / 1024 ** 3; } catch { return null; } };
+
+function lookInside(paths) {
+  let newest = 0, holdsUnsaved = false;
+  const look = (path, isTop) => {
+    holdsUnsaved ||= UNSAVED.test(path);
+    let info;
+    try { info = lstatSync(path); newest = Math.max(newest, info.mtimeMs); } catch (e) { if (isTop) throw e; return; }
+    if (info.isDirectory()) for (const name of readdirSync(path)) look(join(path, name), false);
+  };
+  for (const path of paths) look(path, true);
+  return { newest, holdsUnsaved };
+}
+
+// Plans, cards and documents of every checkout that name task folders · the tracker files are read by task-folders.mjs, logs name everything
+const TRACKERS = /^(CONTEXT|CONTEXT-archive|HISTORY)\.md$/, SKIPPED = new Set(["log", "node_modules", ".git"]);
+function otherNotes(root, others) {
+  const notes = [], walk = (dir) => {
+    for (const e of existsSync(dir) ? readdirSync(dir, { withFileTypes: true }) : []) {
+      const path = join(dir, e.name);
+      if (e.isDirectory()) { if (!SKIPPED.has(e.name)) walk(path); }
+      else if (/\.md$/i.test(e.name) && !TRACKERS.test(e.name)) notes.push({ file: relative(root, path), text: readFileSync(path, "utf8") });
+    }
+  };
+  for (const at of [root, ...others]) for (const dir of [".claude/superuser", "docs"]) walk(join(at, dir));
+  return notes;
+}
+
+// Why this folder stays, or "" · young = its time has not come yet, nothing to judge
+function reasonToKeep(root, folder, { waits, now, notes, trackers }) {
+  if (folder.status === "undated") return "young";
+  if (folder.status === "open") return "the tracker says it is open";
+  const steps = planClear(root, folder.name), own = join(root, "_to_delete", folder.name);
+  if (steps.error) return steps.error.split("\n")[0];
+  const { newest, holdsUnsaved } = lookInside([own, ...steps.remove]);
+  if (holdsUnsaved) return "holds a patch or bundle: is that work merged?";
+  const quietHours = (now - newest) / HOUR;
+  if (folder.status === "done" && quietHours < waits.doneHours) return "young";
+  if (folder.status === "cited") return "the tracker names it with no status word";
+  if (folder.status === "none" && quietHours < waits.unknownHours) return "no tracker line says it is done";
+  if (trackers.some((t) => ["open", "cited"].includes(statusOf(folder.name, t)))) return "the tracker of another checkout names it without saying done";
+  const note = notes.find((n) => n.text.includes(folder.name));
+  if (note) return `${note.file} names it`;
+  if (steps.byHand.length) return "holds a repository or a path outside the temp folder";
+  if (steps.cited.some(mayRemain)) return "its tracker line may mean work remains";
+  if (running(own).length) return "a program it started still runs";
+  return "";
+}
+
+// A folder that waits for a decision keeps its files, yet gives back what its builds can make again: often most of its size
+function rebuildable(root, name, { waits, now, programs, trackers }) {
+  const dir = join(root, "_to_delete", name), steps = planClear(root, name);   // its error covers an open line in the main folder's tracker
+  if (steps.error || trackers.some((t) => statusOf(name, t) === "open") || running(dir).length) return [];
+  const isKept = (path) => steps.keep.some((k) => !relative(k, path) || !relative(k, path).startsWith("..") || !relative(path, k).startsWith(".."));
+  if ((now - lookInside([dir]).newest) / HOUR < waits.doneHours) return [];
+  const plain = `${dir.replaceAll("\\", "/").toLowerCase()}/`;
+  if (programs().some((p) => p.includes(plain))) return [];
+  return findLeftovers(dir).map((item) => ({ ...item, path: realpathSync.native(item.path) }))
+    .filter((item) => !item.doubt && !isKept(item.path) && ["", NO_REPOSITORY].includes(gitDoubt(item.path))).map((item) => item.path);
+}
+
+export function sweep(rootGiven, { now = Date.now(), free = freeGb(rootGiven), isReal = false, leftovers = planLeftovers } = {}) {
+  const root = resolve(rootGiven), isLow = free != null && free < LOW_DISK_GB, waits = isLow ? WAITS.low : WAITS.normal;
+  const cleared = [], waiting = [], { others } = checkouts(realpathSync.native(root));
+  const notes = otherNotes(root, others), trackers = others.map(readTracker);
+  let seen;
+  const programs = () => (seen ??= programPaths());
+  const remove = (name, paths, bytes) => {
+    if (isReal && clear(paths).length) waiting.push({ name, bytes, why: "could not be deleted, open in a program?" });
+    else cleared.push({ name, bytes });
+  };
+  for (const folder of scan(root, { now, days: 0 }) ?? []) {
+    let why;
+    try { why = reasonToKeep(root, folder, { waits, now, notes, trackers }); } catch (e) { why = e.message; }
+    if (!why) {
+      const paths = planClear(root, folder.name).remove, keeps = ["keep", "backup"].map((n) => join(root, "_to_delete", folder.name, n)).filter(existsSync);
+      if (paths.length) remove(folder.name, paths, folder.bytes - keeps.reduce((sum, dir) => sum + bytesIn(dir), 0));
+    }
+    else if (why !== "young") {
+      let freed = 0;
+      if (folder.status !== "open") try {
+        for (const path of rebuildable(root, folder.name, { waits, now, programs, trackers })) {
+          const bytes = bytesIn(path);
+          freed += bytes;
+          remove(relative(realpathSync.native(join(root, "_to_delete")), path), [path], bytes);
+        }
+      } catch { /* cannot tell what uses it: leave it whole */ }
+      waiting.push({ name: folder.name, bytes: folder.bytes - freed, why });
+    }
+  }
+  try { for (const item of leftovers(root, { days: waits.leftoverDays, now })) if (!item.keep) remove(item.path, [item.path], item.bytes); }
+  catch (e) { waiting.push({ name: "build leftovers", bytes: 0, why: e.message }); }
+  return { at: new Date(now).toISOString(), freeGb: free, isLow, cleared, waiting: waiting.sort((a, b) => b.bytes - a.bytes) };
+}
+
+function main(argv) {
+  const root = argv.find((a) => !a.startsWith("--")), isReal = argv.includes("--yes");
+  if (!root || !existsSync(root)) throw new Error('use: sweep.mjs "<project root>" [--yes]');
+  const result = sweep(root, { isReal }), total = (rows) => mb(rows.reduce((sum, r) => sum + r.bytes, 0));
+  if (isReal) {
+    const log = join(root, ".claude", "superuser", "log");
+    mkdirSync(log, { recursive: true });
+    writeFileSync(join(log, "sweep.json"), JSON.stringify(result));
+  }
+  console.log(`${isReal ? "cleared" : "would clear"} ${result.cleared.length} · ${total(result.cleared)} · disk ${result.freeGb?.toFixed(1) ?? "?"} GB free${result.isLow ? " (low)" : ""}`);
+  for (const r of result.cleared) console.log(`  ${mb(r.bytes)} · ${r.name}`);
+  if (result.waiting.length) console.log(`left for you to judge ${result.waiting.length} · ${total(result.waiting)}`);
+  for (const r of result.waiting.slice(0, 15)) console.log(`  ${mb(r.bytes)} · ${r.name} · ${r.why}`);
+}
+
+if (process.argv[1]?.endsWith("sweep.mjs")) {
+  try { main(process.argv.slice(2)); } catch (e) { console.error(`ERROR ${e.message}`); process.exitCode = 1; }
+}

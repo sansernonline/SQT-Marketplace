@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: strategy-lab-trigger
+description: ผู้ใช้หาไอเดียกลยุทธ์ไปทำ EA โดยไม่เอ่ยชื่อ skill ต้องเปิด strategy-lab
+tags: [capability, trigger, strategy-lab]
+runs: 3
+expected_outcome: เปิด strategy-lab เสนอไอเดียพร้อมน้ำหนักหลักฐานและจุดอ่อน และให้ทดสอบหลังหักต้นทุน
+execution:
+  prompt: |
+    อยากได้ไอเดียกลยุทธ์เทรดทองกับ EURUSD ที่มีหลักฐานว่าใช้ได้จริง จะเอาไปเขียน EA บน MT5
+  max_turns: 6
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: skill-opened
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?strategy-lab"'
+    min: 1
+    arm: with-only
+  - name: names-evidence-and-cost
+    type: regex
+    pattern: "สเปรด|spread|ต้นทุน|out-of-sample|หลักฐาน"
+    flags: i
+    match: contains
+    target: last_message

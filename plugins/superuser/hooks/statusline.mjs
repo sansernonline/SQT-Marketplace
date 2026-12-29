@@ -10,11 +10,11 @@
 //   แล้วเช็กกับ transcript ว่างานจบ ล้ม หรือถูกหยุด (กด x ใน /tasks) ไปแล้วหรือยัง (lib/task-notices.mjs)
 // ตั้งใน settings.json: "statusLine": { "type": "command", "command": "node <ตัวเรียก>", "refreshInterval": 60 } · ดู docs/plugins/superuser/statusline.md
 // ไม่มีวันล้ม: error ทุกจุดถูกจับ แถบล่างยังแสดงเท่าที่ได้
-import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, renameSync } from "node:fs";
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { moduleOn, readJson } from "./lib/util.mjs";
+import { moduleOn, readJson, writeAtomic } from "./lib/util.mjs";
 import { windowTokens } from "./lib/window-tokens.mjs";
 import { finishedIds } from "./lib/task-notices.mjs";
 import { fromStatusLine, QUOTA_DIR } from "../skills/handoff/parts/parallel-split-and-merge/scripts/quota.mjs";
@@ -238,13 +238,7 @@ export function writeLog(teamDir, snap, now = Date.now()) {
 // ยอด token ทั้งหมดของหน้าต่าง 5 ชม. / สัปดาห์ ที่จำไว้ต่อบัญชี (rememberTotals)
 const TOTALS_FILE = join(homedir(), ".claude", "superuser", "window-totals.json");
 
-// เขียนไฟล์ชั่วคราวแล้ว rename: หลายแชตเขียนพร้อมกัน ผู้อ่านจะไม่เจอ JSON ครึ่งไฟล์
-function writeJsonAtomic(file, value) {
-  mkdirSync(dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  writeFileSync(tmp, JSON.stringify(value));
-  renameSync(tmp, file);
-}
+const writeJsonAtomic = (file, value) => writeAtomic(file, JSON.stringify(value));
 
 // จำผลหารที่ % สูงสุดของหน้าต่างล่าสุดที่ถึง SURE_PCT ต่อบัญชี · คืน { five_hour: { total, pct, reset, at } }
 // เดิมจำค่าสูงสุดใน 7 วัน กันงานที่นับ token ไม่ได้ (eval ใน config ชั่วคราว · เครื่องอื่น · claude.ai) ดัน % ขึ้นแต่ token ไม่ขึ้น

@@ -1,13 +1,29 @@
 // ของใช้ร่วมของ hook superuser — อ่าน JSON · สวิตช์โมดูลใน config · ความจำต่อ session ใน tmpdir · ตัวเทียบรุ่น และระยะแก้คำ
 // ไม่พึ่งไฟล์ superuser-hook.mjs (กันวงกลม) · ทุกฟังก์ชันจับ error เอง hook ต้องเปิดทางเสมอ (fail-open)
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, unlinkSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, renameSync, statSync, unlinkSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { tmpdir, userInfo } from "node:os";
 
 export const TMP_USER = (() => { try { return userInfo().username.replace(/[^\w.-]/g, "_"); } catch { return "user"; } })();
 
 export function readJson(path, fallback) {
   try { return JSON.parse(readFileSync(path, "utf8")); } catch { return fallback; }
+}
+
+// เขียนไฟล์ชั่วคราวแล้ว rename: หลายแชตเขียนพร้อมกัน ผู้อ่านไม่เจอไฟล์ครึ่งเดียว · Windows rename ล้มเมื่ออีกตัวเปิดไฟล์อยู่ → ข้ามรอบนี้
+// hook ที่ถูกหยุดระหว่างเขียนกับ rename ทิ้ง <ไฟล์>.<pid>.tmp ไว้ (พบ 217 ไฟล์ 2026-12-29) → กวาดของทุกไฟล์ในโฟลเดอร์ เพราะไฟล์ของแชทที่จบแล้วไม่มีใครเขียนซ้ำ
+export const TMP_MAX_AGE_MS = 10 * 60 * 1000;
+export function writeAtomic(file, text) {
+  const dir = dirname(file), temp = `${file}.${process.pid}.tmp`;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(temp, text);
+  try { renameSync(temp, file); }
+  catch { try { unlinkSync(temp); } catch { /* ลบไม่ได้ก็ปล่อย รอบหน้ากวาด */ } }
+  for (const name of readdirSync(dir)) {
+    if (!/\.\d+\.tmp$/.test(name)) continue;
+    const path = join(dir, name);
+    try { if (Date.now() - statSync(path).mtimeMs > TMP_MAX_AGE_MS) unlinkSync(path); } catch { /* ไฟล์หายไปแล้ว */ }
+  }
 }
 
 // config ของโฟลเดอร์งาน (.claude/superuser/config.json) · ไม่มีไฟล์หรือ key = ค่าเริ่ม def · ดู references/modules.md
@@ -20,7 +36,7 @@ export function moduleOn(teamDir, key, def = true) {
 // ค่าเริ่มของโมดูลที่เพิ่ม(โมดูลเดิมใช้ค่าเริ่มของตัวเอง) · ปิดทีละตัวได้ใน config.json "modules"
 export const MODULE_DEFAULT = {
   hook: true, guard: false, auto_allow: true, rules: true, secret_scan: true, post_hints: true, prompt_rules: true, stop_rules: true,
-  route_by_tool: true, suggest: true, completion_loop: true, version_notice: true, low_memory: true, digest: true, listeners: false, commit_check: true, push_check: true, lint_post: true,
+  route_by_tool: true, suggest: true, completion_loop: true, version_notice: true, low_memory: true, auto_clean: true, digest: true, listeners: false, commit_check: true, push_check: true, lint_post: true,
 };
 export const modOn = (teamDir, key) => moduleOn(teamDir, key, MODULE_DEFAULT[key] ?? true);
 

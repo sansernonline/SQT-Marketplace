@@ -954,6 +954,12 @@
       ]
     },
     {
+      "pattern": "(ไอเดีย|แนวคิด|หา|เลือก).{0,15}กลยุทธ์.{0,10}(เทรด|เข้าไม้|ea)|กลยุทธ์(เทรด)?.{0,20}(ทำกำไรได้จริง|ยังใช้ได้|ทำ\\s*(ea|robot|โรบอท|บอท))|(robot|โรบอท|โรบอต)\\s*(เทรด|trade)|\\b(trading|ea) (strategy|strategies|ideas?)\\b|opening range breakout",
+      "skills": [
+        "strategy-lab"
+      ]
+    },
+    {
       "pattern": "\\b(profile|profiling|flamegraph|py-spy|cprofile|pprof|heap snapshot|memory leak)\\b|กิน\\s*ram|ช้ามาก.*p95|n\\+1\\s*quer",
       "skills": [
         "performance-profiling"

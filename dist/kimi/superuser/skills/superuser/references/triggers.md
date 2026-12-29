@@ -70,6 +70,7 @@ The main document skills (`design-gate/polished-document-style` · `workspace-ru
 | Open items in a document (`(รอยืนยัน)` · TBD · Q1..Qn) · the user says "เลือกให้เลย" or "ตัดสินให้หน่อย" and the choice needs research · settling several spec values at once | `decision-desk/research-vote-decision` (it calls `research-with-sources` · `decision-desk/decision-scoring` · `voting.md` · `decision-desk/decision-log`) |
 | Creating or fixing a skill · agent · playbook of this marketplace · writing an eval for a skill · `/skill-doctor` says a skill was never used | `skill-authoring` |
 | Setting brand positioning, ICP, `docs/MARKETING-CONTEXT.md`, or auditing landing page/checkout CRO & A/B tests | `shop-marketing` (`marketing-context` · `cro-and-funnel`) (plugin `e-commerce`) |
+| Looking for trading strategy ideas for an EA or robot · does one setup survive real costs · copying the idea in a trading clip or repo | `strategy-lab` (`scripts/setup_replay.py`) (plugin `trading-finance`) |
 | Validating a trading backtest for overfitting (walk-forward, Monte Carlo, slippage) or plotting equity curve/drawdown analytics | `backtest-and-analytics` (plugin `trading-finance`) |
 | Profiling slow backend code, high CPU, memory leaks, or slow SQL/N+1 bottlenecks | `performance-profiling` (plugin `software-development`) |
 | Physical box/pouch dielines & Thai food/cosmetic labels · product mockups & App Store/Play Store screenshots | `print-ready-files` · `design-by-type` (`app-store-and-mockups`) (plugin `graphic-design`) |

@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import test from "node:test";
+import { bashSafe, permitDecision } from "./permit.mjs";
+import { realPath, typedPaths } from "./typed-paths.mjs";
+import { writeAtomic } from "./util.mjs";
+
+const isWindows = process.platform === "win32";
+const D = isWindows ? "D:/w" : "/w", HOME = isWindows ? "C:/Users/me" : "/home/me";
+const disk = { [`${D}/data`]: "dir", [`${D}/my files & more`]: "dir", [`${D}/a.txt`]: "file", [HOME]: "dir", [`${HOME}/.ssh`]: "dir", [`${HOME}/docs`]: "dir", [D]: "dir" };
+const kind = (path) => Object.entries(disk).find(([p]) => resolve(p) === path)?.[1] ?? null;
+const paths = (text) => typedPaths(text, { kind, home: HOME, real: (p) => p }).map((p) => p.path);
+const at = (...names) => names.map((n) => resolve(n));
+
+test("finds a path with spaces, in quotes, before Thai words, and several in one message", () => {
+  assert.deepEqual(paths(`ดู ${D}/my files & more ให้หน่อย`), at(`${D}/my files & more`));
+  assert.deepEqual(paths(`"${D}/my files & more" กับ ${D}/a.txt, แล้ว ${D}/data`), at(`${D}/my files & more`, `${D}/a.txt`, `${D}/data`));
+  assert.deepEqual(paths("ดู ~/docs"), at(`${HOME}/docs`));
+  if (isWindows) assert.deepEqual(paths("ดู D:\\w\\data กับ /d/w/a.txt"), at("D:/w/data", "D:/w/a.txt"));
+});
+
+test("a file that does not exist yet counts by its full name only", () => {
+  assert.deepEqual(typedPaths(`เขียนลง ${D}/data/new.md`, { kind, home: HOME, real: (p) => p }), [{ path: resolve(`${D}/data/new.md`), isDir: false }]);
+  assert.deepEqual(paths(`${D}/data old/x.md`), []);
+});
+
+test("a drive, home, dot folders, system folders and web addresses are never opened", () => {
+  const system = isWindows ? "C:/Windows/System32" : "/etc/hosts";
+  const all = typedPaths(`C:/ ${HOME}\n~/.ssh\n${system}\nhttps://x.com/w/data`, { kind: () => "dir", home: HOME, real: (p) => p });
+  assert.deepEqual(all.map((p) => p.path).filter((p) => p !== resolve(isWindows ? "C:/" : "/none")), []);
+});
+
+test("a path never opens a shorter or neighbouring folder", () => {
+  const more = { ...disk, [`${D}/my`]: "dir", [`${D}/my proj`]: "dir", [`${D}/งาน`]: "dir", [`${D}/งาน/x.txt`]: "file", [`${D}/Bob`]: "dir" };
+  const see = (text) => typedPaths(text, { home: HOME, real: (p) => p, kind: (path) => Object.entries(more).find(([p]) => resolve(p) === path)?.[1] ?? null }).map((p) => p.path);
+  assert.deepEqual(see(`${D}/งาน/x.txt`), at(`${D}/งาน/x.txt`));
+  assert.deepEqual(see(`“${D}/my proj” และ ${D}/my projให้หน่อย`), at(`${D}/my proj`));
+  assert.deepEqual(see(`${D}/my other files\n${D}/my (old)/src/a.js\n${D}/Bob's files\nใช้ /loop กับ งาน/commit`), []);
+  assert.deepEqual(see(`**${D}/a.txt** · <${D}/a.txt> · ${D}/a.txt:12`), at(`${D}/a.txt`));
+});
+
+test("typed folder: the edit tools pass · secrets, other spellings, other places and every shell command still ask", () => {
+  const typed = [{ path: resolve(`${D}/data`), isDir: true }, { path: resolve(`${D}/a.txt`), isDir: false }], root = resolve(`${D}/proj`);
+  const allows = (tool_name, tool_input) => permitDecision({ tool_name, tool_input }, { root, typed })?.behavior === "allow";
+  assert.ok(allows("Edit", { file_path: `${D}/data/x.md` }) && allows("Write", { file_path: `${D}/a.txt` }));
+  for (const name of ["other.txt", "data/../other.txt", "data2/x", "data/.env", "data/.env::$DATA", "data/.env.", "data/.GIT/config", "data/GIT~1/config", "data/.claude/settings.json"])
+    assert.ok(!allows("Edit", { file_path: `${D}/${name}` }), name);
+  for (const command of [`cp x ${D}/data/y`, `cd ${D}/data && npm test`, `node ${D}/data/x.mjs`, `echo x > ${D}/data/y`]) assert.ok(!allows("Bash", { command }), command);
+});
+
+test("a folder link inside a typed folder does not lead out of it", () => {
+  const dir = realPath(mkdtempSync(join(tmpdir(), "sqt-link-")));
+  try {
+    for (const name of ["typed", "outside"]) mkdirSync(join(dir, name));
+    symlinkSync(join(dir, "outside"), join(dir, "typed", "link"), "junction");
+    const decide = (file) => permitDecision({ tool_name: "Write", tool_input: { file_path: join(dir, "typed", file) } }, { root: resolve(`${D}/proj`), typed: [{ path: join(dir, "typed"), isDir: true }] });
+    if (!/~\d/.test(dir)) assert.equal(decide("new.md")?.behavior, "allow");
+    assert.equal(decide("link/new.md"), null);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("shell commands in the work folder: ordinary ones pass, ones that reach out or run something hidden ask", () => {
+  const root = resolve(`${D}/proj`);
+  const pass = ["cp x docs/y.md && echo x > out.txt", "npm test 2>&1 | tail -5", "npm test > out.log 2>&1", "ls 2>/dev/null", "cd src && cp a.js ../docs/a.js", "cp src/*.js lib", "cp -r src lib2", "cd src; ls", "cd src && ls | tail -3", 'git commit -m "fix a & b > c"', "dotnet build App.sln /p:Configuration=Release", "find . -name '*.js'", "git log --oneline", "ls -la # note", 'rg "foo$" src', "git switch -c claude/x", "mv a.txt b.txt", "find . -name '*.md' -type f", "node --test src/x.test.js", "rg -n x src", "sort a.txt | uniq -c", "git diff --stat", 'cp "a b.txt" c.txt', "pytest tests/x.py -k name"];
+  const ask = ["cp x .claude/settings.json", "echo x > .claude/superuser/guard-allow.json", "cd .claude && echo x > settings.json", "cd src && cp a ../../x", "mv evil .git", "cp x .e*", "cp a ~/.bashrc", "cp a $HOME/x", "cp a {b,../../x}",
+    `cp x sub/"../../../w2"/y`, "cp a -tC:/Windows", "cp a --target-directory=/etc", "ls & rm -r x", "cat <(rm x)", "echo x &> /etc/x", "echo x 1> /etc/x", "echo x >| /etc/x", "echo x >& /etc/x", "node --test /tmp/x.test.mjs", "pytest /tmp", "npm test --prefix=/tmp",
+    "rg --pre ./x.sh y", "sort -o /etc/x a", "find . -fprintf /etc/x a", "git diff --output=/etc/x", "cd && echo x > y", "uniq a b",
+    String.raw`cp a docs/\.\./\.\./x`, 'echo x > "docs"/../../x', String.raw`cp a .cl\aude/settings.json`, "cd nope; cd ..; echo x > y", "cd docs | true; cd ..; node x.mjs", "cd src; cp a ../x", "node ./../evil.mjs", "node docs/../../evil.mjs",
+    'find . "-delete"', "find . '-exec' rm {} +", 'sort "-o" /etc/x a', String.raw`sort -\o /etc/x a`, "sort --comp=./e.sh a", 'rg "--pre" ./e.sh x', 'cp "--target-directory=../../x" a', "git grep --open=wc x",
+    "cp docs/guard-allow.json .claude/superuser/", "cp docs/config.json .claude/superuser", "cp -r a/hooks plugins/superuser", "cp x .claude/superuser/guard-*.json", "cp x plugins/superuser/hook*/a.mjs", "cp -r a/. .", "mv .env x", "echo \"$(rm x)\"", "(rm x)", "echo x >",
+    "find . -{delete,print}", "find . -d$1elete", "find . -d*", "find . *", "sort {-o,/etc/x} a", "rg {--pre,./e.sh} x", "git diff {--output=/x,--stat}", "git grep -nOwc x",
+    "cp -l .claude/settings.json docs/g.json", "cp -s a b", "mv .claude/superuser docs/s", "mv docs/s .claude/superuser", "git switch -f main", "git switch --discard-changes main", "git switch -C main", "git restore --staged --worktree ."];
+  assert.ok(bashSafe(`cd "${root}" && ls "${root}/a & b"`, root), "a & inside quotes is part of the name");
+  assert.ok(!bashSafe("mv plugins docs/p", resolve(import.meta.dirname, "../../../..")), "moving a whole folder carries its guarded files along");
+  for (const command of pass) assert.ok(bashSafe(command, root), command);
+  for (const command of ask) assert.ok(!bashSafe(command, root), command);
+  assert.ok(!bashSafe("echo x > settings.json", root, join(root, ".claude")), "the shell already stands in .claude");
+});
+
+test("writeAtomic clears temp files that a stopped hook left, whatever file they were for", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sqt-atomic-"));
+  try {
+    const old = new Date(Date.now() - 36e5);
+    for (const name of ["gone.json.12.tmp", "notes.tmp"]) { writeFileSync(join(dir, name), "x"); utimesSync(join(dir, name), old, old); }
+    writeFileSync(join(dir, "busy.json.13.tmp"), "x");
+    mkdirSync(join(dir, "locked.json"));   // a folder in the way makes the rename fail
+    writeAtomic(join(dir, "locked.json"), "{}");
+    writeAtomic(join(dir, "a.json"), "{}");
+    assert.deepEqual(readdirSync(dir).sort(), ["a.json", "busy.json.13.tmp", "locked.json", "notes.tmp"]);
+    assert.ok(existsSync(join(dir, "a.json")));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
