@@ -1,0 +1,21 @@
+---
+name: net-salary
+description: Use for the monthly pay of an employee after social security and tax, เงินเดือนสุทธิ, หักประกันสังคม, สลิปเงินเดือน
+---
+
+# Net salary of an employee in Thailand
+
+Always run the script before you answer, even when the question looks easy. Do not calculate yourself and do not use rates from memory. The script has them. Answer only in the language the user wrote.
+
+1. Get `gross` = salary per month in baht.
+2. Run: `node <skill folder>/scripts/calc.mjs employees.0.name=A employees.0.gross=50000`
+3. Add only what the user said:
+   - provident fund (กองทุนสำรองเลี้ยงชีพ, not ประกันสังคม, which the script already takes off): `employees.0.pvd_employee_pct=5`
+   - husband or wife with no income: `employees.0.spouse=true`
+   - children: `employees.0.children=1` · parents supported: `employees.0.parents=2`
+4. Second person: use `employees.1.`
+5. Answer from the output: social security, tax per month, net pay. Say the date the rates were checked, as printed.
+
+The result does not include bonus, overtime, or someone who starts in the middle of the year. From 1 Jan 2027 a firm with 10 or more people and no provident fund may also deduct กองทุนสงเคราะห์ลูกจ้าง; that is not in the result either. Say this.
+
+Example answer: รับสุทธิ 47,420.83 บาท (หักประกันสังคม 875 และภาษี 1,704.17)

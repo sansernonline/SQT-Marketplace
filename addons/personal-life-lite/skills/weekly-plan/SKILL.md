@@ -1,0 +1,24 @@
+---
+name: weekly-plan
+description: Use to plan the week or sort a to-do list, วางแผนสัปดาห์, งานเยอะ, จัดลำดับงาน, to-do
+---
+
+# Plan the week
+
+1. Write down everything the user has to do, one line each. Keep their words.
+2. Mark each line: `ด่วน` has a date in the next 7 days · `สำคัญ` causes a loss if not done (money, health, a promise) · `รอคนอื่น` · `ไม่ต้องทำ`.
+3. Choose exactly 3 main tasks for the week. Take `ด่วน` and `สำคัญ` together first.
+4. Give each of the 3 a day and a time block of 1 to 2 hours.
+5. Bills and documents with a date: put them on the day before they are due.
+6. List what can be dropped or moved, and what to ask others for.
+
+Use dates the user gave. No date: write `(รอยืนยัน)`.
+
+Example answer:
+**3 งานหลัก**
+1. ส่งใบเสนอราคาลูกค้า A: จันทร์ 9:00–11:00
+2. จ่ายบัตรเครดิต (ครบ 8 ม.ค.): พุธ 12:00
+3. เตรียมสไลด์ประชุม: พฤหัส 13:00–15:00
+
+**เลื่อนได้:** จัดตู้เอกสาร
+**รอคนอื่น:** ราคาจากช่างแอร์ (ทวงวันอังคาร)

@@ -3,10 +3,12 @@
 // ทุก plugin มี skill กลางชุดเดียวกันติดมาด้วย และ Hermes ปิด skill ที่ชื่อซ้ำกันใน external_dirs ทุกตัว
 // จึงรวมเป็นโฟลเดอร์เดียว ชื่อละ 1 ตัว ใน <บ้านของ Hermes>/skills/sqt-marketplace · รันซ้ำเพื่ออัปเดต
 // ของที่คุณเพิ่มหรือแก้ในโฟลเดอร์นั้นถูกย้ายไป <บ้านของ Hermes>/sqt-marketplace-backup/ ก่อนลงของใหม่
+// ชุดเล็ก (ชื่อลงท้าย -lite) อ่านจาก addons/ และห้ามอยู่ปนกับชุดเต็ม · --profile <ชื่อ> ลงใน profile ที่สร้างไว้แล้ว
+// --replace ยอมให้ชุดเล็กแทนชุดเต็ม หรือกลับกัน
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MARKER = ".made-by-sqt-marketplace";
@@ -19,10 +21,29 @@ export function hermesHome(env = process.env, platform = process.platform, homeD
   return platform === "win32" ? join(env.LOCALAPPDATA || join(homeDir, "AppData", "Local"), "hermes") : join(homeDir, ".hermes");
 }
 
+// profile อยู่ที่ <ราก>/profiles/<ชื่อ> · หารากแบบเดียวกับ get_default_hermes_root ใน hermes_constants.py ของ Hermes
+export function profileHome(name, env = process.env, platform = process.platform, homeDir = homedir()) {
+  if (!/^[a-z0-9][a-z0-9_-]*$/.test(name)) throw new Error(`ชื่อ profile "${name}" ใช้ไม่ได้ · ใช้ได้เฉพาะตัวอังกฤษพิมพ์เล็ก ตัวเลข - และ _ โดยขึ้นต้นด้วยตัวอักษรหรือตัวเลข`);
+  const native = hermesHome({ ...env, HERMES_HOME: "" }, platform, homeDir);
+  const home = hermesHome(env, platform, homeDir);
+  const fromNative = relative(native, home);
+  const inNative = !fromNative.startsWith("..") && !isAbsolute(fromNative);
+  const root = inNative ? native : basename(dirname(home)) === "profiles" ? dirname(dirname(home)) : home;
+  if (name === "default") return root; // Hermes ใช้ชื่อนี้เรียกรากเอง
+  const profile = join(root, "profiles", name);
+  if (!existsSync(profile)) throw new Error(`ไม่พบ profile "${name}" ที่ ${profile} · สร้างก่อนด้วย hermes profile create ${name} --no-skills`);
+  return profile;
+}
+
+const isLite = (plugin) => plugin.endsWith("-lite");
+// ชุดเล็กไม่มี dist จึงอ่านจาก addons/ ของรีโปเดียวกัน
+const addonDir = (bundles, plugin) => join(bundles, "..", "..", "addons", plugin);
+
 // dist/hermes ไม่มีเลขรุ่นในตัว จึงอ่านจากชุด antigravity ที่สร้างพร้อมกัน
 export function bundleVersions(bundles, plugins) {
   const versionOf = (plugin) => {
-    try { return JSON.parse(readFileSync(join(bundles, "..", "antigravity", plugin, "plugin.json"), "utf8")).version; } catch { return null; }
+    const manifest = isLite(plugin) ? join(addonDir(bundles, plugin), ".claude-plugin", "plugin.json") : join(bundles, "..", "antigravity", plugin, "plugin.json");
+    try { return JSON.parse(readFileSync(manifest, "utf8")).version; } catch { return null; }
   };
   return Object.fromEntries(plugins.map((plugin) => [plugin, versionOf(plugin)]));
 }
@@ -38,7 +59,7 @@ export function installedPlugins(home) {
 export function pickSkills(bundles, plugins) {
   const picked = new Map();
   for (const plugin of [...plugins].sort((a, b) => (b === "superuser") - (a === "superuser"))) {
-    const skills = join(bundles, plugin, "skills");
+    const skills = join(isLite(plugin) ? addonDir(bundles, plugin) : join(bundles, plugin), "skills");
     if (!existsSync(skills)) throw new Error(`ไม่พบ ${skills}`);
     for (const name of readdirSync(skills)) if (!picked.has(name)) picked.set(name, join(skills, name));
   }
@@ -71,7 +92,9 @@ function moveHint(error) {
   return "";
 }
 
-export function install(bundles, home, plugins, move = renameSync) {
+export function install(bundles, home, plugins, move = renameSync, replace = false) {
+  const lite = plugins.some(isLite);
+  if (lite && !plugins.every(isLite)) throw new Error("ลงชุดเล็ก (-lite) ปนกับชุดเต็มไม่ได้ เพราะโมเดลเล็กจะเลือก skill ผิด · สั่งทีละแบบ และลงคนละ profile");
   if (!existsSync(home)) throw new Error(`ไม่พบ Hermes ที่ ${home} · ตั้ง HERMES_HOME ถ้าอยู่ที่อื่น`);
   const target = join(home, "skills", "sqt-marketplace");
   // พักไว้นอก skills/ เพื่อไม่ให้ Hermes เห็นชื่อซ้ำ
@@ -81,6 +104,11 @@ export function install(bundles, home, plugins, move = renameSync) {
   let backup = stamp;
   for (let n = 2; existsSync(backup); n++) backup = `${stamp}-${n}`;
   if (existsSync(target) && !existsSync(join(target, MARKER))) throw new Error(`${target} ไม่ได้มาจากสคริปต์นี้ จึงไม่ทับ`);
+
+  const recorded = installedPlugins(home); // {} = สคริปต์รุ่นแรก ซึ่งมีแต่ชุดเต็ม
+  if (!replace && recorded && Object.keys(recorded).some(isLite) !== lite) {
+    throw new Error(`${home} มีชุด${lite ? "เต็ม" : "เล็ก"}ของ SQT อยู่แล้ว · ลงใน profile อื่นด้วย --profile <ชื่อ> หรือเติม --replace เพื่อแทนที่`);
+  }
 
   const skills = pickSkills(bundles, plugins), hashes = {};
   rmSync(fresh, { recursive: true, force: true });
@@ -118,7 +146,12 @@ export function install(bundles, home, plugins, move = renameSync) {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   try {
-    const { target, count, kept, backup } = install(BUNDLES, hermesHome(), process.argv.length > 2 ? process.argv.slice(2) : readdirSync(BUNDLES));
+    const args = process.argv.slice(2);
+    const at = args.indexOf("--profile");
+    const profile = at < 0 ? null : args.splice(at, 2)[1] ?? "";
+    const plugins = args.filter((arg) => arg !== "--replace");
+    const home = profile === null ? hermesHome() : profileHome(profile);
+    const { target, count, kept, backup } = install(BUNDLES, home, plugins.length ? plugins : readdirSync(BUNDLES), renameSync, args.includes("--replace"));
     if (kept.length) console.log(`สำรองของที่ถูกเพิ่มหรือแก้ ${kept.length} ตัวไว้ที่ ${backup}: ${kept.slice(0, 10).join(" · ")}`);
     console.log(`ติดตั้ง ${count} skill ที่ ${target} · พิมพ์ /reload-skills ใน Hermes`);
   } catch (error) { console.error(error.message); process.exitCode = 1; }

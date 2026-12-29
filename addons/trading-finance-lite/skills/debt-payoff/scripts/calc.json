@@ -1,0 +1,11 @@
+{
+  "script": "payoff.mjs",
+  "each": {
+    "debts": {}
+  },
+  "text": [
+    "name"
+  ],
+  "fields": ["budget", "debts.#.name", "debts.#.balance", "debts.#.rate", "debts.#.min", "debts.#.minPct", "debts.#.minFloor"],
+  "example": "budget=8000 debts.0.name=card debts.0.balance=15000 debts.0.rate=16 debts.0.min=1000 debts.1.name=loan debts.1.balance=50000 debts.1.rate=24 debts.1.min=2000"
+}

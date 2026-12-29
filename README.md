@@ -37,6 +37,8 @@ scripts\update-plugins.cmd                                                   # �
 
 **ส่วนเสริม (ติดตั้งแยก ไม่นับรวมข้างบน):** [`weekly-lessons`](addons/weekly-lessons/README.md) สรุปบทเรียนสัปดาห์ละครั้ง · `claude plugin install weekly-lessons@sqt-marketplace`
 
+**รุ่น lite สำหรับโมเดลเล็กในเครื่อง (ติดตั้งแยก ไม่นับรวมข้างบน):** [`superuser-lite`](addons/superuser-lite/README.md) · [`software-development-lite`](addons/software-development-lite/README.md) · [`e-commerce-lite`](addons/e-commerce-lite/README.md) · [`trading-finance-lite`](addons/trading-finance-lite/README.md) · [`personal-life-lite`](addons/personal-life-lite/README.md) · [`graphic-design-lite`](addons/graphic-design-lite/README.md) ใช้แทนตัวเต็มกับโมเดลราว 4B–9B ([วิธีเลือกและติดตั้ง](docs/INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก))
+
 > ตัวเลขภาษี กฎหมาย และอัตราต่าง ๆ ตรวจกับแหล่งทางการแล้วเมื่อ 6 ต.ค. 2569 · ตัวเลขที่ยังไม่ยืนยันมีป้าย (รอยืนยัน) · spec ดูที่ [docs/PLUGINS.md#️-roadmap--plugin-ชีวิตประจำวัน](docs/PLUGINS.md#️-roadmap--plugin-ชีวิตประจำวัน)
 > ตั้งแต่ v2.0.0 สาขาเฉพาะทาง (fintech · AI · healthcare · e-commerce · game · IoT · security operations · SaaS · devtools · mobile · web3 · legal · insurance) รวมอยู่ใน software-development ตัวเดียว · ตารางว่าอะไรย้ายไปไหนอยู่ที่ [docs/PLUGINS.md](docs/PLUGINS.md)
 

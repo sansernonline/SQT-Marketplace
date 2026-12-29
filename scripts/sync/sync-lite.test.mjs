@@ -1,0 +1,183 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildInput } from "./lite-calc.mjs";
+import { copiesOf, problems, sourceHash } from "./sync-lite.mjs";
+
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+
+test("buildInput: numbers with commas and true/false are converted, other words stay text", () => {
+  assert.deepEqual(buildInput(["a=200,000", "b=-1,234.5", "c=19", "d=true", "e=false", "f=abc", "g=1,00", "h= 7 ", "i="], {}),
+    { a: 200000, b: -1234.5, c: 19, d: true, e: false, f: "abc", g: "1,00", h: 7, i: "" });
+});
+
+test("buildInput: a text field keeps a 13-digit tax ID and true as text", () => {
+  assert.deepEqual(buildInput(["sellerTaxId=0105551234567", "items.0.name=true"], { text: ["sellerTaxId", "name"] }),
+    { sellerTaxId: "0105551234567", items: [{ name: "true" }] });
+});
+
+test("buildInput: nested keys, lists from 0 and from 1, defaults for each row", () => {
+  assert.deepEqual(buildInput(["buy.rmf=50000", "items.0.fees_pct.total=14"], {}), { buy: { rmf: 50000 }, items: [{ fees_pct: { total: 14 } }] });
+  const config = { each: { items: { qty: 1, name: "รายการ" } } };
+  const want = { items: [{ qty: 1, name: "a" }, { qty: 3, name: "รายการ" }] };
+  assert.deepEqual(buildInput(["items.0.name=a", "items.1.qty=3"], config), want);
+  assert.deepEqual(buildInput(["items.1.name=a", "items.2.qty=3"], config), want);
+  assert.deepEqual(buildInput([], config), { items: [] });
+});
+
+test("buildInput: config input is filled in, can be overridden and is not changed", () => {
+  const config = { input: { type: "share", stay: { rate: 1 } } };
+  assert.deepEqual(buildInput(["type=tfex", "stay.rate=6.5"], config), { type: "tfex", stay: { rate: 6.5 } });
+  assert.deepEqual(config.input, { type: "share", stay: { rate: 1 } });
+});
+
+test("buildInput: a word without =, unsafe names and a key that already holds a value are refused", () => {
+  assert.throws(() => buildInput(["capital"], {}), /is not key=value/);
+  assert.throws(() => buildInput(["=5"], {}), /is not key=value/);
+  for (const word of ["__proto__.x=1", "a.constructor=1", "prototype=1"]) assert.throws(() => buildInput([word], {}), /is not a field name/);
+  assert.equal({}.x, undefined);
+  assert.throws(() => buildInput(["a=1", "a.b=2"], {}), /already holds one value/);
+});
+
+test("buildInput: a name that is not in fields, a repeated key and a named list row are refused", () => {
+  const config = { fields: ["salary", "buy.rmf", "holdings.*", "items.#.price"] };
+  assert.deepEqual(buildInput(["salary=1", "buy.rmf=2", "holdings.หุ้น ไทย=3", "items.0.price=4"], config), { salary: 1, buy: { rmf: 2 }, holdings: { "หุ้น ไทย": 3 }, items: [{ price: 4 }] });
+  assert.throws(() => buildInput(["rmf=2"], config), /"rmf" is not a field here.*buy\.rmf/);
+  assert.throws(() => buildInput(["items.card.price=4"], config), /use a number/);
+  assert.throws(() => buildInput(["items.0.price=4", "items.0.price=5"], config), /given twice/);
+  assert.deepEqual(buildInput(["salary=1", "salary=1"], config), { salary: 1 });
+});
+
+test("buildInput: a text value with spaces and no quotes is joined, a number is not", () => {
+  assert.deepEqual(buildInput(["name=credit", "card", "1", "rate=16"], { text: ["name"] }), { name: "credit card 1", rate: 16 });
+  assert.throws(() => buildInput(["rate=16", "card"], { text: ["name"] }), /is not key=value/);
+});
+
+test("buildInput: below refuses a stop at or over the entry", () => {
+  const config = { below: { stop: "entry" } };
+  assert.deepEqual(buildInput(["entry=20", "stop=19"], config), { entry: 20, stop: 19 });
+  for (const stop of [20, 21]) assert.throws(() => buildInput(["entry=20", `stop=${stop}`], config), /stop .* must be lower than entry 20/);
+});
+
+test("the real repo has 0 errors", () => {
+  const map = JSON.parse(readFileSync(join(ROOT, "scripts/sync/lite.json"), "utf8"));
+  assert.deepEqual(problems(ROOT, map).errors, []);
+});
+
+function put(root, path, text) {
+  mkdirSync(dirname(join(root, path)), { recursive: true });
+  writeFileSync(join(root, path), text);
+}
+// repo จำลอง: ปลั๊กอิน p-lite มี 1 skill ที่คัดลอกสคริปต์และ calc.mjs ตรงกับต้นทาง
+function inRepo(run) {
+  const root = mkdtempSync(join(tmpdir(), "sync-lite-"));
+  try {
+    const skill = { source: ["p/skills/s"], scripts: { from: "p/skills/s/scripts", files: ["x.mjs"], calc: true } };
+    put(root, "plugins/p/skills/s/SKILL.md", "source\n");
+    put(root, "plugins/p/skills/s/scripts/x.mjs", "x\n");
+    put(root, "scripts/sync/lite-calc.mjs", "calc\n");
+    put(root, "addons/p-lite/skills/s/SKILL.md", "card\n");
+    for (const { from, to } of copiesOf("p-lite", "s", skill)) put(root, to, readFileSync(join(root, from), "utf8"));
+    skill.reviewed = sourceHash(root, skill.source);
+    return run(root, { "p-lite": { s: skill } });
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+
+test("fake repo: clean, also when a copy has CRLF line ends", () => inRepo((root, map) => {
+  assert.deepEqual(problems(root, map), { errors: [], warnings: [] });
+  put(root, "addons/p-lite/skills/s/scripts/x.mjs", "x\r\n");
+  assert.deepEqual(problems(root, map), { errors: [], warnings: [] });
+}));
+
+test("fake repo: a changed or missing copy is an error", () => inRepo((root, map) => {
+  put(root, "addons/p-lite/skills/s/scripts/x.mjs", "edited\n");
+  rmSync(join(root, "addons/p-lite/skills/s/scripts/calc.mjs"));
+  const { errors, warnings } = problems(root, map);
+  assert.equal(errors.length, 2);
+  assert.ok(errors[0].includes("scripts/x.mjs") && errors[1].includes("scripts/calc.mjs"), errors.join("\n"));
+  assert.deepEqual(warnings, []);
+}));
+
+test("fake repo: a changed source card is a warning only", () => inRepo((root, map) => {
+  put(root, "plugins/p/skills/s/SKILL.md", "new source\n");
+  const { errors, warnings } = problems(root, map);
+  assert.deepEqual(errors, []);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /p-lite\/s/);
+}));
+
+test("fake repo: a card over 2200 characters is an error", () => inRepo((root, map) => {
+  put(root, "addons/p-lite/skills/s/SKILL.md", "a".repeat(2200));
+  assert.deepEqual(problems(root, map).errors, []);
+  put(root, "addons/p-lite/skills/s/SKILL.md", "a".repeat(2201));
+  const { errors } = problems(root, map);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /2201/);
+}));
+
+test("fake repo: 8 skills is an error, 7 is not", () => inRepo((root, map) => {
+  const add = (name) => {
+    put(root, `addons/p-lite/skills/${name}/SKILL.md`, "card\n");
+    map["p-lite"][name] = { source: ["p/skills/s"], reviewed: map["p-lite"].s.reviewed };
+  };
+  for (let i = 2; i <= 7; i++) add(`s${i}`);
+  assert.deepEqual(problems(root, map).errors, []);
+  add("s8");
+  const { errors } = problems(root, map);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /8 skill/);
+}));
+
+test("fake repo: a folder missing from the map and a mapped skill without a folder are errors", () => inRepo((root, map) => {
+  put(root, "addons/p-lite/skills/extra/SKILL.md", "card\n");
+  map["p-lite"].gone = { source: ["p/skills/s"] };
+  const { errors } = problems(root, map);
+  assert.equal(errors.length, 2);
+  assert.ok(errors[0].startsWith("p-lite/extra:") && errors[1].startsWith("p-lite/gone:"), errors.join("\n"));
+}));
+
+const calculators = readdirSync(join(ROOT, "addons")).filter((plugin) => plugin.endsWith("-lite")).flatMap((plugin) =>
+  readdirSync(join(ROOT, "addons", plugin, "skills")).map((skill) => join(ROOT, "addons", plugin, "skills", skill)))
+  .filter((folder) => existsSync(join(folder, "scripts", "calc.json")));
+const calc = (folder, words) => spawnSync(process.execPath, [join(folder, "scripts", "calc.mjs"), ...words], { encoding: "utf8" });
+const exampleOf = (folder) => JSON.parse(readFileSync(join(folder, "scripts", "calc.json"), "utf8")).example;
+
+test("there are calculators to check", () => assert.ok(calculators.length > 0));
+
+for (const folder of calculators) test(`example runs and is on the card: ${folder.slice(ROOT.length).replaceAll("\\", "/")}`, () => {
+  const example = exampleOf(folder);
+  const run = calc(folder, example.split(" "));
+  assert.equal(run.status, 0, run.stderr);
+  const card = readFileSync(join(folder, "SKILL.md"), "utf8");
+  assert.ok(card.includes(`calc.mjs ${example}`), "SKILL.md lacks the example command");
+  // Every number of 3 or more digits in the example answer must come from the calculator (or the question)
+  const answer = card.match(/^Example answer: (.*)$/m)?.[1] ?? "", plain = (run.stdout + example).replaceAll(",", "");
+  for (const number of answer.replaceAll(",", "").match(/\d{3,}(\.\d+)?/g) ?? []) if (!/^2[05]\d\d$/.test(number)) assert.ok(plain.includes(number), `example answer says ${number}, the calculator does not`);
+});
+
+test("wrong names that a small model types stop with the right name", () => {
+  const at = (path) => join(ROOT, "addons", path);
+  const tax = at("trading-finance-lite/skills/income-tax");
+  for (const [folder, words, says] of [
+    [tax, ["salary=720000", "rmf=50000"], /buy\.rmf/],
+    [at("e-commerce-lite/skills/document-total"), ["items.0.price=1000", "wht=3"], /whtRate/],
+    [at("trading-finance-lite/skills/refinance"), ["balance=2400000", "payment=18000", "stay.rate=6.5", "options.0.rate=3.2"], /cost/],
+  ]) {
+    const run = calc(folder, words);
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, says);
+  }
+  assert.match(calc(tax, ["salary=720000", "year=2570"]).stdout, /2570/);
+  assert.equal(calc(at("personal-life-lite/skills/electricity-check"), ["months.1.units=300", "months.2.units=310", "months.3.units=290", "months.4.units=420"]).status, 0);
+});
+
+test("a bad value exits 1 and prints the example line", () => {
+  const folder = join(ROOT, "addons/trading-finance-lite/skills/position-size");
+  const run = calc(folder, ["capital=abc", "entry=20", "stop=19"]);
+  assert.equal(run.status, 1);
+  assert.ok(run.stderr.includes(`Example: node calc.mjs ${exampleOf(folder)}`), run.stderr);
+});

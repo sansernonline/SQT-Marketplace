@@ -1,0 +1,19 @@
+{
+  "script": "refinance.mjs",
+  "args": [
+    "compare"
+  ],
+  "input": {
+    "months": 36
+  },
+  "each": {
+    "options": {
+      "name": "ย้าย"
+    }
+  },
+  "text": [
+    "name"
+  ],
+  "fields": ["balance", "payment", "months", "stay.rate", "options.#.name", "options.#.rate", "options.#.cost"],
+  "example": "balance=2400000 payment=18000 stay.rate=6.5 options.0.name=A options.0.rate=3.2 options.0.cost=28200"
+}

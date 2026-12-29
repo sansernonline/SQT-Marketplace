@@ -1,0 +1,13 @@
+{
+  "script": "payroll.mjs",
+  "each": {
+    "employees": {
+      "name": "พนักงาน"
+    }
+  },
+  "text": [
+    "name"
+  ],
+  "fields": ["employees.#.name", "employees.#.gross", "employees.#.pvd_employee_pct", "employees.#.pvd_employer_pct", "employees.#.spouse", "employees.#.children", "employees.#.children_2nd_plus", "employees.#.parents", "employees.#.other_deductions", "employees.#.periods"],
+  "example": "employees.0.name=A employees.0.gross=50000"
+}

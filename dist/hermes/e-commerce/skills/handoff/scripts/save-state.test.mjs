@@ -5,7 +5,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { missing, openRequests, save } from "./save-state.mjs";
+import { buildState, missing, openRequests, save, worktrees } from "./save-state.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./save-state.mjs", import.meta.url));
 const LEDGER = `# คำขอของผู้ใช้
@@ -47,6 +47,30 @@ test("save from a worktree: file goes to the main folder with branch, Thai file 
   for (const part of ["claude/task", "งานใหม่.txt", "ยังไม่ commit 1 ไฟล์", 'R2.1 (ทำอยู่): "ทำ a']) assert.ok(text.includes(part), part);
   assert.ok(!text.includes("งานเก่า"));
   assert.throws(() => save(task, new Date(2026, 11, 29, 21, 5)), /EEXIST/);
+}));
+
+test("team folder above the code repo: the file and the open requests come from there", () => inFolder((dir) => {
+  const app = join(dir, "app", "src");
+  mkdirSync(app, { recursive: true });
+  mkdirSync(join(dir, ".claude", "superuser"), { recursive: true });
+  writeFileSync(join(dir, ".claude", "superuser", "requests.md"), LEDGER);
+  execFileSync("git", ["init"], { cwd: join(dir, "app"), stdio: "pipe" });
+  const { file } = save(app);
+  assert.equal(realpathSync.native(dirname(file)), realpathSync.native(join(dir, ".claude", "superuser", "handoff")));
+  assert.ok(readFileSync(file, "utf8").includes("R2.1"));
+}));
+
+test("a folder git cannot read is never called clean; stash and unpushed commits are listed", () => inFolder((dir) => {
+  const { main, task } = repo(dir);
+  const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: main, stdio: "pipe" });
+  writeFileSync(join(main, ".gitignore"), ".claude/\nx\n");
+  git("stash", "push", "-m", "งานพัก");
+  git("worktree", "lock", task);
+  rmSync(task, { recursive: true, force: true });
+  assert.equal(worktrees(main).find((tree) => tree.branch === "claude/task").files, null);
+  const text = readFileSync(save(main).file, "utf8");
+  for (const part of ["อ่านสถานะไม่ได้", "งานพัก", "1 commit ที่ไม่อยู่บน remote ใด"]) assert.ok(text.includes(part), part);
+  assert.ok(buildState({ stamp: "x", trees: [], requests: [] }).includes("ไม่ใช่ git"));
 }));
 
 test("no git and no ledger: still saves, and asks for the requests", () => inFolder((dir) => {

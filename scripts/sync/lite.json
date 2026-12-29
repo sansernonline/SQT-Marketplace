@@ -1,0 +1,330 @@
+{
+  "superuser-lite": {
+    "big-task": {
+      "source": [
+        "superuser/skills/superuser",
+        "superuser/skills/ground-rules"
+      ],
+      "reviewed": "a6e2856228f4c399"
+    },
+    "fix-bug": {
+      "source": [
+        "superuser/skills/fix-at-source"
+      ],
+      "reviewed": "aad66ae0711fe1db"
+    },
+    "file-name": {
+      "source": [
+        "superuser/skills/workspace-rules/parts/document-naming"
+      ],
+      "scripts": {
+        "from": "superuser/skills/workspace-rules/parts/document-naming/scripts",
+        "files": [
+          "doc-name-check.mjs"
+        ]
+      },
+      "reviewed": "c6ae303157282e11"
+    },
+    "commit-message": {
+      "source": [
+        "superuser/skills/workspace-rules/parts/commit-log"
+      ],
+      "scripts": {
+        "from": "superuser/skills/workspace-rules/parts/commit-log/scripts",
+        "files": [
+          "commit-msg-check.mjs"
+        ]
+      },
+      "reviewed": "292267ec677eb844"
+    },
+    "plain-writing": {
+      "source": [
+        "superuser/skills/human-writing"
+      ],
+      "reviewed": "e8dd5245680dbb07"
+    },
+    "find-facts": {
+      "source": [
+        "superuser/skills/research-with-sources"
+      ],
+      "reviewed": "a3af3b3cd02fbd8f"
+    }
+  },
+  "software-development-lite": {
+    "write-code": {
+      "source": [
+        "software-development/skills/code-craft"
+      ],
+      "reviewed": "eb5fd4944fed0fa7"
+    },
+    "write-tests": {
+      "source": [
+        "software-development/skills/test-automation"
+      ],
+      "reviewed": "7093e84c9fb053e6"
+    },
+    "sql-query": {
+      "source": [
+        "software-development/skills/stack-sql"
+      ],
+      "reviewed": "11a90b0ed34aa5b2"
+    },
+    "review-code": {
+      "source": [
+        "software-development/skills/git-and-review"
+      ],
+      "reviewed": "ff2260f4ab515c8f"
+    },
+    "security-check": {
+      "source": [
+        "software-development/skills/security-gate"
+      ],
+      "reviewed": "712826a1c88a94df"
+    }
+  },
+  "e-commerce-lite": {
+    "selling-price": {
+      "source": [
+        "e-commerce/skills/pricing-and-costs"
+      ],
+      "scripts": {
+        "from": "e-commerce/skills/pricing-and-costs/scripts",
+        "files": [
+          "price-calc.mjs"
+        ],
+        "calc": true
+      },
+      "reviewed": "005fff2dbbfbda17"
+    },
+    "import-cost": {
+      "source": [
+        "e-commerce/skills/pricing-and-costs"
+      ],
+      "scripts": {
+        "from": "e-commerce/skills/pricing-and-costs/scripts",
+        "files": [
+          "landed-cost.mjs",
+          "rates.json"
+        ],
+        "calc": true
+      },
+      "reviewed": "005fff2dbbfbda17"
+    },
+    "stock-reorder": {
+      "source": [
+        "e-commerce/skills/shop-operations"
+      ],
+      "scripts": {
+        "from": "e-commerce/skills/shop-operations/scripts",
+        "files": [
+          "stock-calc.mjs"
+        ],
+        "calc": true
+      },
+      "reviewed": "c1476146f628d0f5"
+    },
+    "document-total": {
+      "source": [
+        "e-commerce/skills/thai-business-docs"
+      ],
+      "scripts": {
+        "from": "e-commerce/skills/thai-business-docs/scripts",
+        "files": [
+          "thai-doc-total.mjs",
+          "rates.json"
+        ],
+        "calc": true
+      },
+      "reviewed": "a2a080dd73700537"
+    },
+    "net-salary": {
+      "source": [
+        "e-commerce/skills/thai-employment"
+      ],
+      "scripts": {
+        "from": "e-commerce/skills/thai-employment/scripts",
+        "files": [
+          "payroll.mjs",
+          "rates.json"
+        ],
+        "calc": true
+      },
+      "reviewed": "6d4c98eebbc61336"
+    },
+    "buyer-reply": {
+      "source": [
+        "e-commerce/skills/customer-care"
+      ],
+      "reviewed": "6160df8d80187a2d"
+    },
+    "product-listing": {
+      "source": [
+        "e-commerce/skills/sales-copy"
+      ],
+      "reviewed": "38f0e63d6498223d"
+    }
+  },
+  "trading-finance-lite": {
+    "position-size": {
+      "source": [
+        "trading-finance/skills/position-sizing"
+      ],
+      "scripts": {
+        "from": "trading-finance/skills/position-sizing/scripts",
+        "files": [
+          "size.mjs",
+          "ticks.json"
+        ],
+        "calc": true
+      },
+      "reviewed": "732ca8f50e49aa69"
+    },
+    "debt-payoff": {
+      "source": [
+        "trading-finance/skills/budget-and-debt"
+      ],
+      "scripts": {
+        "from": "trading-finance/skills/budget-and-debt/scripts",
+        "files": [
+          "payoff.mjs"
+        ],
+        "calc": true
+      },
+      "reviewed": "7f628276748c0d9e"
+    },
+    "refinance": {
+      "source": [
+        "trading-finance/skills/budget-and-debt"
+      ],
+      "scripts": {
+        "from": "trading-finance/skills/budget-and-debt/scripts",
+        "files": [
+          "refinance.mjs"
+        ],
+        "calc": true
+      },
+      "reviewed": "7f628276748c0d9e"
+    },
+    "income-tax": {
+      "source": [
+        "trading-finance/skills/income-tax-th"
+      ],
+      "scripts": {
+        "from": "trading-finance/skills/income-tax-th/scripts",
+        "files": [
+          "tax.mjs",
+          "rates-2569.json",
+          "rates-2570.json"
+        ],
+        "calc": true
+      },
+      "reviewed": "cfe093c720c81445"
+    },
+    "rebalance": {
+      "source": [
+        "trading-finance/skills/portfolio"
+      ],
+      "scripts": {
+        "from": "trading-finance/skills/portfolio/scripts",
+        "files": [
+          "money-calc.mjs"
+        ],
+        "calc": true
+      },
+      "reviewed": "7326af484d49cdff"
+    },
+    "scam-check": {
+      "source": [
+        "trading-finance/skills/scam-check"
+      ],
+      "reviewed": "3aab0f0a30c18d45"
+    }
+  },
+  "personal-life-lite": {
+    "document-expiry": {
+      "source": [
+        "personal-life/skills/family-legal"
+      ],
+      "scripts": {
+        "from": "personal-life/skills/family-legal/scripts",
+        "files": [
+          "due-dates.mjs"
+        ],
+        "calc": true
+      },
+      "reviewed": "47a275a636de35a6"
+    },
+    "medicine-refill": {
+      "source": [
+        "personal-life/skills/family-legal",
+        "personal-life/skills/health-admin"
+      ],
+      "scripts": {
+        "from": "personal-life/skills/family-legal/scripts",
+        "files": [
+          "due-dates.mjs"
+        ],
+        "calc": true
+      },
+      "reviewed": "614bfbf35714babd"
+    },
+    "electricity-check": {
+      "source": [
+        "personal-life/skills/home-upkeep"
+      ],
+      "scripts": {
+        "from": "personal-life/skills/home-upkeep/parts/household-money/scripts",
+        "files": [
+          "power-bill.mjs",
+          "rates.json"
+        ],
+        "calc": true
+      },
+      "reviewed": "f67f69a09cec796d"
+    },
+    "meeting-summary": {
+      "source": [
+        "personal-life/skills/meeting"
+      ],
+      "reviewed": "40b8ec9ba194b433"
+    },
+    "weekly-plan": {
+      "source": [
+        "personal-life/skills/weekly-review"
+      ],
+      "reviewed": "eac61a1c2688cbc7"
+    }
+  },
+  "graphic-design-lite": {
+    "image-prompt": {
+      "source": [
+        "graphic-design/skills/image-generation"
+      ],
+      "reviewed": "895d75508918e499"
+    },
+    "post-sizes": {
+      "source": [
+        "graphic-design/skills/campaign-set"
+      ],
+      "reviewed": "7af8abda317c450c"
+    },
+    "design-check": {
+      "source": [
+        "graphic-design/skills/design-review"
+      ],
+      "reviewed": "acf2f70f822a5a3a"
+    },
+    "ad-words-check": {
+      "source": [
+        "graphic-design/skills/copy-claims-check"
+      ],
+      "reviewed": "f70686e787af5973"
+    },
+    "clip-script": {
+      "source": [
+        "graphic-design/skills/video-script"
+      ],
+      "reviewed": "4b57a2aa35284125"
+    }
+  }
+}

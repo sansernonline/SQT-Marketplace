@@ -1,0 +1,19 @@
+{
+  "script": "thai-doc-total.mjs",
+  "input": {
+    "vatMode": "exclusive"
+  },
+  "each": {
+    "items": {
+      "name": "รายการ",
+      "qty": 1
+    }
+  },
+  "text": [
+    "name",
+    "sellerTaxId",
+    "buyerTaxId"
+  ],
+  "fields": ["vatMode", "vatRate", "whtRate", "sellerTaxId", "buyerTaxId", "items.#.name", "items.#.qty", "items.#.price", "items.#.discount"],
+  "example": "vatMode=exclusive whtRate=3 items.0.name=ค่าบริการ items.0.qty=1 items.0.price=50000 items.1.name=ค่าเดินทาง items.1.qty=2 items.1.price=1000"
+}

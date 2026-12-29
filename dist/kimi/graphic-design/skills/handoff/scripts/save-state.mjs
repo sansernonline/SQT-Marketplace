@@ -5,31 +5,35 @@
 // The script writes only what it can read: open requests and the state of every worktree. The agent fills in the rest.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { basename, join, resolve } from "node:path";
+import { homedir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MAX_FILES = 15;
+const MAX_OUTPUT = 256 * 1024 * 1024; // a repo with thousands of new files lists more than the default 1 MB
 const TEAM = join(".claude", "superuser");
 const OPEN = /^(ทำอยู่|ติด|รออนุมัติ|ค้างอยู่)/;
 const BLANK = /\(เติม:[^)]*\)/g;
 
-// null = git said no (not a repo, no upstream, no commit yet)
+// null = git said no (not a repo, no upstream, no commit yet, folder gone)
 function git(root, ...args) {
-  try { return execFileSync("git", ["-c", "core.quotepath=off", ...args], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trimEnd(); } catch { return null; }
+  try { return execFileSync("git", ["-c", "core.quotepath=off", ...args], { cwd: root, encoding: "utf8", maxBuffer: MAX_OUTPUT, stdio: ["ignore", "pipe", "ignore"] }).trimEnd(); } catch { return null; }
 }
 
-// Every folder of this repo: { path, branch, files, ahead } · ahead: null = the branch has no upstream · [] = not a git repo
+// Every folder of this repo: { path, branch, files, ahead, unpushed } · [] = not a git repo
+// files: null = git could not read the folder · ahead: null = the branch has no upstream, then unpushed = commits on no remote
 export function worktrees(root) {
   const list = git(root, "worktree", "list", "--porcelain");
   if (list === null) return [];
   return list.split(/\r?\n\r?\n/).filter((block) => !/^(bare|prunable)/m.test(block)).map((block) => {
     const path = block.match(/^worktree (.+)$/m)[1];
-    const ahead = git(path, "rev-list", "--count", "@{upstream}..HEAD");
+    const ahead = git(path, "rev-list", "--count", "@{upstream}..HEAD"), status = git(path, "status", "--porcelain");
     return {
       path,
       branch: block.match(/^branch refs\/heads\/(.+)$/m)?.[1] ?? "(detached)",
-      files: (git(path, "status", "--porcelain") ?? "").split("\n").filter(Boolean).map((line) => line.slice(3)),
+      files: status === null ? null : status.split("\n").filter(Boolean).map((line) => line.slice(3)),
       ahead: ahead === null ? null : Number(ahead),
+      unpushed: ahead === null ? Number(git(path, "rev-list", "--count", "HEAD", "--not", "--remotes") ?? 0) : 0,
     };
   });
 }
@@ -43,12 +47,12 @@ export function openRequests(text) {
 }
 
 const describe = (tree) => {
-  const files = tree.files.length ? `ยังไม่ commit ${tree.files.length} ไฟล์: ${tree.files.slice(0, MAX_FILES).join(", ")}${tree.files.length > MAX_FILES ? ` และอีก ${tree.files.length - MAX_FILES}` : ""}` : "commit ครบ";
-  const push = tree.ahead === null ? "branch นี้ไม่มีต้นทางให้เทียบ" : tree.ahead ? `ยังไม่ push ${tree.ahead} commit` : "push ครบ";
+  const files = tree.files === null ? "อ่านสถานะไม่ได้ ต้องเปิดดูเอง" : tree.files.length ? `ยังไม่ commit ${tree.files.length} ไฟล์: ${tree.files.slice(0, MAX_FILES).join(", ")}${tree.files.length > MAX_FILES ? ` และอีก ${tree.files.length - MAX_FILES}` : ""}` : "commit ครบ";
+  const push = tree.ahead === null ? `branch นี้ยังไม่ผูกกับ remote มี ${tree.unpushed} commit ที่ไม่อยู่บน remote ใด` : tree.ahead ? `ยังไม่ push ${tree.ahead} commit` : "push ครบ";
   return `- \`${tree.path}\` · branch \`${tree.branch}\` · ${files} · ${push}`;
 };
 
-export function buildState({ stamp, trees, requests }) {
+export function buildState({ stamp, trees, requests, stashes = [] }) {
   return `# งานที่พักไว้ ${stamp}
 
 ## คำสั่งของผู้ใช้ (คำต่อคำ)
@@ -58,7 +62,7 @@ ${requests.map((r) => `- ${r.id} (${r.status}): "${r.text}"`).join("\n") || "(�
 (เติม: ทำอะไรเสร็จแล้ว อะไรทำค้างอยู่ และไฟล์ไหน)
 
 ## สภาพของโฟลเดอร์
-${trees.map(describe).join("\n") || "- ไม่ใช่ git"}
+${trees.map(describe).join("\n") || "- ไม่ใช่ git"}${stashes.map((line) => `\n- งานที่พักใน git stash: ${line}`).join("")}
 
 ## ตัดสินใจและรู้แล้ว
 (เติม: สิ่งที่เลือกพร้อมเหตุผล สิ่งที่ลองแล้วไม่ได้ผล และข้อมูลที่หาใหม่จะเสียเวลา)
@@ -71,17 +75,26 @@ ${trees.map(describe).join("\n") || "- ไม่ใช่ git"}
 `;
 }
 
+// The nearest folder at or above start that holds the team files · the home folder keeps the machine's own queue, not a project
+function teamHome(start) {
+  for (let dir = resolve(start); ; dir = dirname(dir)) {
+    if (dir !== resolve(homedir()) && existsSync(join(dir, TEAM)) && !existsSync(join(dir, ".claude", "projects"))) return dir;
+    if (dirname(dir) === dir) return null;
+  }
+}
+
 export function save(root, now = new Date()) {
   const trees = worktrees(root);
-  // A worktree usually has no .claude/superuser of its own: the team files live in the main folder, which git lists first
-  const home = [root, trees[0]?.path].find((dir) => dir && existsSync(join(dir, TEAM))) ?? trees[0]?.path ?? root;
+  // A worktree usually has no .claude/superuser of its own: the team files live in or above the main folder, which git lists first
+  const home = teamHome(root) ?? (trees.length ? teamHome(trees[0].path) : null) ?? trees[0]?.path ?? root;
   const ledger = join(home, TEAM, "requests.md");
   const stamp = now.toLocaleString("sv-SE").slice(0, 16);
   const folder = join(home, TEAM, "handoff");
   const file = join(folder, `${stamp.replace(" ", "-").replace(":", "")}-save-state.md`);
   mkdirSync(folder, { recursive: true });
   // wx: a second save in the same minute stops here and never replaces the first
-  writeFileSync(file, buildState({ stamp, trees, requests: existsSync(ledger) ? openRequests(readFileSync(ledger, "utf8")) : [] }), { flag: "wx" });
+  const stashes = (git(root, "stash", "list") ?? "").split("\n").filter(Boolean);
+  writeFileSync(file, buildState({ stamp, trees, stashes, requests: existsSync(ledger) ? openRequests(readFileSync(ledger, "utf8")) : [] }), { flag: "wx" });
   return { file, shared: trees.length > 0 && git(home, "check-ignore", file) === null };
 }
 
