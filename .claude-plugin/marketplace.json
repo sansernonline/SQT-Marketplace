@@ -45,32 +45,32 @@
     {
       "name": "superuser-lite",
       "source": "./addons/superuser-lite",
-      "description": "Short-card edition of superuser for small local models (about 4B to 9B). Task steps, bug fixing, file names, commit messages, plain writing and fact finding. Exact work is done by scripts. Use it instead of superuser, not together with it."
+      "description": "Short-card edition of superuser for small local models (about 4B to 9B). Task steps, bug fixing, file names, commit messages, plain writing, fact finding, choosing between options, handoff notes, long files and final checks. Exact work is done by scripts. Use it instead of superuser, not together with it."
     },
     {
       "name": "software-development-lite",
       "source": "./addons/software-development-lite",
-      "description": "Short-card edition of software-development for small local models (about 4B to 9B). Writing code, tests and SQL, code review and security checks. Exact work is done by scripts. Use it instead of software-development, not together with it."
+      "description": "Short-card edition of software-development for small local models (about 4B to 9B). Writing code, tests and SQL, code review, security checks, database tables, API endpoints, user stories, CSV questions and simple screens. Use it instead of software-development, not together with it."
     },
     {
       "name": "e-commerce-lite",
       "source": "./addons/e-commerce-lite",
-      "description": "Short-card edition of e-commerce for small local models (about 4B to 9B). Selling price, import cost, reorder point, quotation totals, net salary, buyer replies and listings for Thai shops. Exact work is done by scripts. Use it instead of e-commerce, not together with it."
+      "description": "Short-card edition of e-commerce for small local models (about 4B to 9B). Selling price, import cost, reorder point, quotation totals, net salary, seller income tax, PromptPay QR text, buyer replies, listings and LINE messages for Thai shops. Exact work is done by scripts. Use it instead of e-commerce, not together with it."
     },
     {
       "name": "trading-finance-lite",
       "source": "./addons/trading-finance-lite",
-      "description": "Short-card edition of trading-finance for small local models (about 4B to 9B). Position size, debt payoff, refinance, Thai income tax, rebalancing and scam checks. General information, not advice. Exact work is done by scripts. Use it instead of trading-finance, not together with it."
+      "description": "Short-card edition of trading-finance for small local models (about 4B to 9B). Position size, debt payoff, refinance, Thai income tax, rebalancing, retirement saving, stock ratios, fund fees, trade review and scam checks. General information, not advice. Exact work is done by scripts. Use it instead of trading-finance, not together with it."
     },
     {
       "name": "personal-life-lite",
       "source": "./addons/personal-life-lite",
-      "description": "Short-card edition of personal-life for small local models (about 4B to 9B). Document expiry, medicine refills, electricity use, meeting minutes and weekly plans. Exact work is done by scripts. Use it instead of personal-life, not together with it."
+      "description": "Short-card edition of personal-life for small local models (about 4B to 9B). Document expiry, medicine refills, electricity use, meeting minutes, weekly plans, trips, job applications, hacked accounts, doctor visits and hard talks. Exact work is done by scripts. Use it instead of personal-life, not together with it."
     },
     {
       "name": "graphic-design-lite",
       "source": "./addons/graphic-design-lite",
-      "description": "Short-card edition of graphic-design for small local models (about 4B to 9B). Image prompts, post sizes, design checks, ad wording checks and short clip scripts. Exact work is done by scripts. Use it instead of graphic-design, not together with it."
+      "description": "Short-card edition of graphic-design for small local models (about 4B to 9B). Image prompts, post sizes, design checks, ad wording checks, short clip scripts, logo briefs, shop photos, Thai subtitles, LINE rich menus and print files. Exact work is done by scripts. Use it instead of graphic-design, not together with it."
     }
   ]
 }
