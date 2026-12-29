@@ -6,17 +6,18 @@
 // A folder that waits still gives back the build output inside it (node_modules with a lock file, Cargo parts) once it is quiet
 // Low disk (under 20 GB free) shortens the waits, never the checks
 // Stays, and is named for the agent to judge: an open task · one the tracker or another note names with no "done" · a line that may mean work remains · a patch, bundle or repository inside · a program still running
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, statfsSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { checkouts, clear, planClear } from "./clear-task.mjs";
-import { LOW_DISK_GB, freeGb } from "./disk.mjs";
 import { NO_REPOSITORY, findLeftovers, gitDoubt, plan as planLeftovers, programPaths } from "./free-space.mjs";
 import { running } from "./processes.mjs";
 import { bytesIn, mayRemain, mb, readTracker, scan, statusOf } from "./task-folders.mjs";
 
-const HOUR = 36e5;
+const HOUR = 36e5, LOW_DISK_GB = 20;   // below this, finished work is cleared sooner
 const WAITS = { normal: { doneHours: 24, unknownHours: 14 * 24, leftoverDays: 14 }, low: { doneHours: 2, unknownHours: 7 * 24, leftoverDays: 3 } };
 const UNSAVED = /\.(patch|diff|bundle)$/i;   // work saved aside may exist nowhere else
+
+const freeGb = (path) => { try { const s = statfsSync(path); return (s.bavail * s.bsize) / 1024 ** 3; } catch { return null; } };
 
 function lookInside(paths) {
   let newest = 0, holdsUnsaved = false;
