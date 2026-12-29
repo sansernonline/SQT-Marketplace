@@ -1,0 +1,28 @@
+---
+name: read-long-file
+description: Use to read a big file or log in parts and answer with quotes, ไฟล์ยาวมาก, อ่าน log, หาในไฟล์ใหญ่, สรุปเอกสารยาว
+---
+
+# Read a long file in parts
+
+1. Write down the question. No question: ask what to look for.
+2. Check the size first: `wc -l -c <file>`. Over 300 lines: do not read it all at once.
+3. Search for words from the question (for a log: error, fail, warn):
+`grep -n -i "error" <file> | cut -c1-200 | head -50`
+4. Read only the lines around a match:
+`sed -n '1200,1260p' <file> | cut -c1-2000`
+   A document with no search word: read the headings first, then the matching part.
+5. After each part, note the line number and the exact words that help.
+6. Summary of the whole file: read every part in order, noting each one, then join the notes.
+7. Answer first, then the quotes with line or page numbers. Say which parts you did not read.
+
+Example answer:
+สาเหตุคือต่อฐานข้อมูลไม่ได้
+> บรรทัด 1243: `ERROR connection refused: db:5432`
+
+อ่านเฉพาะรอบคำว่า error ยังไม่ได้อ่านส่วนอื่น
+
+Never:
+- answer from the file name or from memory
+- change the words inside a quote
+- say "not in the file" after reading only some parts

@@ -73,6 +73,13 @@ test("buildInput: below refuses a stop at or over the entry", () => {
   for (const stop of [20, 21]) assert.throws(() => buildInput(["entry=20", `stop=${stop}`], config), /stop .* must be lower than entry 20/);
 });
 
+test("buildInput: min and max reach list rows, and 0 passes min", () => {
+  const config = { fields: ["funds.#.terPct"], min: { "funds.#.terPct": [0.05, "Write 1.8% as 1.8"] }, max: { "funds.#.terPct": 10 } };
+  assert.throws(() => buildInput(["funds.1.terPct=0.018"], config), /under 0.05. Write 1.8% as 1.8/);
+  assert.throws(() => buildInput(["funds.0.terPct=11"], config), /is over 10/);
+  assert.deepEqual(buildInput(["funds.0.terPct=0", "funds.1.terPct=1.8"], config), { funds: [{ terPct: 0 }, { terPct: 1.8 }] });
+});
+
 test("the real repo has 0 errors", () => {
   const map = JSON.parse(readFileSync(join(ROOT, "scripts/sync/lite.json"), "utf8"));
   assert.deepEqual(problems(ROOT, map).errors, []);
@@ -134,17 +141,17 @@ test("fake repo: a card over 2200 characters is an error", () => inRepo((root, m
   assert.match(errors[0], /2201/);
 }));
 
-test("fake repo: 8 skills is an error, 7 is not", () => inRepo((root, map) => {
+test("fake repo: 11 skills is an error, 10 is not", () => inRepo((root, map) => {
   const add = (name) => {
     put(root, `addons/p-lite/skills/${name}/SKILL.md`, "card\n");
     map["p-lite"][name] = { source: ["p/skills/s"], reviewed: map["p-lite"].s.reviewed };
   };
-  for (let i = 2; i <= 7; i++) add(`s${i}`);
+  for (let i = 2; i <= 10; i++) add(`s${i}`);
   assert.deepEqual(problems(root, map).errors, []);
-  add("s8");
+  add("s11");
   const { errors } = problems(root, map);
   assert.equal(errors.length, 1);
-  assert.match(errors[0], /8 skill/);
+  assert.match(errors[0], /11 skill/);
 }));
 
 test("fake repo: a folder missing from the map and a mapped skill without a folder are errors", () => inRepo((root, map) => {

@@ -48,6 +48,46 @@
         "superuser/skills/research-with-sources"
       ],
       "reviewed": "a3af3b3cd02fbd8f"
+    },
+    "choose-option": {
+      "source": [
+        "superuser/skills/decision-desk/parts/decision-scoring"
+      ],
+      "scripts": {
+        "from": "superuser/skills/decision-desk/parts/decision-scoring/scripts",
+        "files": [
+          "decide.mjs",
+          "lib/check.mjs",
+          "lib/knapsack.mjs",
+          "lib/pairwise.mjs",
+          "lib/payoff.mjs",
+          "lib/priority.mjs",
+          "lib/review.mjs",
+          "lib/score.mjs"
+        ],
+        "calc": true
+      },
+      "reviewed": "92895fd635d13cf0"
+    },
+    "handoff-note": {
+      "source": [
+        "superuser/skills/handoff"
+      ],
+      "reviewed": "70dfb3a5c72d60e9"
+    },
+    "read-long-file": {
+      "source": [
+        "superuser/skills/context-budget",
+        "superuser/skills/ground-rules"
+      ],
+      "reviewed": "e9e9b71f15d27254"
+    },
+    "final-check": {
+      "source": [
+        "superuser/skills/ground-rules",
+        "superuser/skills/ground-rules/parts/principle-prove-it-works"
+      ],
+      "reviewed": "668feec30815ccc4"
     }
   },
   "software-development-lite": {
@@ -80,6 +120,37 @@
         "software-development/skills/security-gate"
       ],
       "reviewed": "712826a1c88a94df"
+    },
+    "design-table": {
+      "source": [
+        "software-development/skills/database-design"
+      ],
+      "reviewed": "ac3e35e121097b7b"
+    },
+    "api-endpoint": {
+      "source": [
+        "software-development/skills/api-design",
+        "software-development/skills/web-service-essentials"
+      ],
+      "reviewed": "6eb30182c7e820aa"
+    },
+    "user-story": {
+      "source": [
+        "software-development/skills/requirements-writing"
+      ],
+      "reviewed": "9bcc662064574827"
+    },
+    "csv-question": {
+      "source": [
+        "software-development/skills/data-analysis"
+      ],
+      "reviewed": "3503d652ba41c8b6"
+    },
+    "screen-layout": {
+      "source": [
+        "software-development/skills/ui-craft"
+      ],
+      "reviewed": "4645c5d3f7570eba"
     }
   },
   "e-commerce-lite": {
@@ -162,6 +233,40 @@
         "e-commerce/skills/sales-copy"
       ],
       "reviewed": "38f0e63d6498223d"
+    },
+    "seller-tax": {
+      "source": [
+        "e-commerce/skills/thai-tax"
+      ],
+      "scripts": {
+        "from": "e-commerce/skills/thai-tax/scripts",
+        "files": [
+          "tax-compare.mjs",
+          "rates.json"
+        ],
+        "calc": true
+      },
+      "reviewed": "eaee1668e6bbc19c"
+    },
+    "promptpay-qr": {
+      "source": [
+        "e-commerce/skills/shop-books"
+      ],
+      "scripts": {
+        "from": "e-commerce/skills/shop-books/scripts",
+        "files": [
+          "promptpay.mjs"
+        ],
+        "calc": true
+      },
+      "reviewed": "7c92eb1942e15b20"
+    },
+    "broadcast-message": {
+      "source": [
+        "e-commerce/skills/line-oa",
+        "e-commerce/skills/sales-copy"
+      ],
+      "reviewed": "7be75ff21841ae18"
     }
   },
   "trading-finance-lite": {
@@ -238,6 +343,60 @@
         "trading-finance/skills/scam-check"
       ],
       "reviewed": "230cbbc56ed0682b"
+    },
+    "retirement-plan": {
+      "source": [
+        "trading-finance/skills/retirement-and-insurance"
+      ],
+      "scripts": {
+        "from": "trading-finance/skills/retirement-and-insurance/scripts",
+        "files": [
+          "retire.mjs",
+          "sso-pension.json"
+        ],
+        "calc": true
+      },
+      "reviewed": "db7b19c47a01ba51"
+    },
+    "stock-ratios": {
+      "source": [
+        "trading-finance/skills/stock-fundamentals"
+      ],
+      "scripts": {
+        "from": "trading-finance/skills/stock-fundamentals/scripts",
+        "files": [
+          "ratios.mjs"
+        ],
+        "calc": true
+      },
+      "reviewed": "89c2c3f77f77af9f"
+    },
+    "fund-fee": {
+      "source": [
+        "trading-finance/skills/fund-and-bond-picker",
+        "trading-finance/skills/portfolio"
+      ],
+      "scripts": {
+        "from": "trading-finance/skills/portfolio/scripts",
+        "files": [
+          "money-calc.mjs"
+        ],
+        "calc": true
+      },
+      "reviewed": "0bfb4b859b3c8762"
+    },
+    "trade-review": {
+      "source": [
+        "trading-finance/skills/trade-journal"
+      ],
+      "scripts": {
+        "from": "trading-finance/skills/trade-journal/scripts",
+        "files": [
+          "trade-stats.mjs"
+        ],
+        "calc": true
+      },
+      "reviewed": "a2604d9415e8dafb"
     }
   },
   "personal-life-lite": {
@@ -293,6 +452,36 @@
         "personal-life/skills/weekly-review"
       ],
       "reviewed": "eac61a1c2688cbc7"
+    },
+    "trip-prep": {
+      "source": [
+        "personal-life/skills/travel-prep"
+      ],
+      "reviewed": "c1ed0eca6737b214"
+    },
+    "job-application": {
+      "source": [
+        "personal-life/skills/job-search"
+      ],
+      "reviewed": "dee8a711ba776906"
+    },
+    "hacked-account": {
+      "source": [
+        "personal-life/skills/digital-hygiene"
+      ],
+      "reviewed": "1c6e2fbc501dad33"
+    },
+    "doctor-visit": {
+      "source": [
+        "personal-life/skills/health-admin"
+      ],
+      "reviewed": "c282034cfccab0b3"
+    },
+    "hard-talk": {
+      "source": [
+        "personal-life/skills/freelance-and-negotiation"
+      ],
+      "reviewed": "99fc8a0367ee5dcd"
     }
   },
   "graphic-design-lite": {
@@ -325,6 +514,57 @@
         "graphic-design/skills/video-script"
       ],
       "reviewed": "4b57a2aa35284125"
+    },
+    "logo-brief": {
+      "source": [
+        "graphic-design/skills/design-by-type",
+        "graphic-design/skills/design-by-type/parts/logo-and-poster"
+      ],
+      "reviewed": "172c7af0f637cc73"
+    },
+    "shop-photo": {
+      "source": [
+        "graphic-design/skills/marketplace-product-images"
+      ],
+      "reviewed": "5703c8c6b57c1b3a"
+    },
+    "subtitle-check": {
+      "source": [
+        "graphic-design/skills/video-editing"
+      ],
+      "scripts": {
+        "from": "graphic-design/skills/video-editing/scripts",
+        "files": [
+          "srt_check.py"
+        ]
+      },
+      "reviewed": "73d2455c9ad2252b"
+    },
+    "line-menu": {
+      "source": [
+        "graphic-design/skills/line-design"
+      ],
+      "scripts": {
+        "from": "graphic-design/skills/line-design/scripts",
+        "files": [
+          "richmenu_check.py",
+          "../references/richmenu-limits.json"
+        ]
+      },
+      "reviewed": "3d2b1b2bfc33fed3"
+    },
+    "print-file": {
+      "source": [
+        "graphic-design/skills/print-ready-files"
+      ],
+      "scripts": {
+        "from": "graphic-design/skills/print-ready-files/scripts",
+        "files": [
+          "print_check.py",
+          "../references/print-specs.json"
+        ]
+      },
+      "reviewed": "040305eb45ecb5c5"
     }
   }
 }

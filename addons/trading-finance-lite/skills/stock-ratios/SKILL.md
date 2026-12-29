@@ -1,0 +1,25 @@
+---
+name: stock-ratios
+description: Use for the P/E, ROE and D/E of one Thai stock, อ่านงบหุ้น, P/E เท่าไร, ROE ดีไหม, หนี้ต่อทุน, หุ้นแพงไหม
+---
+
+# Ratios of one Thai stock
+
+Always run the script before you answer, even when the question looks easy. Do not calculate yourself. The script does it. Answer only in the language the user wrote.
+
+1. Get these from the user, from the company's statement (งบการเงินรวม). Missing: ask. Never use figures from memory.
+   - `symbol` · `price` = baht per share · `priceDate` · `statementDate` = end date of the statement
+   - `netProfit` = profit of 12 months (4 quarters added), not 1 quarter
+   - `equity` = ส่วนของผู้ถือหุ้น · `totalLiabilities` = หนี้สินรวม
+   - `unit` = unit of those 3 numbers: baht 1, พันบาท 1000, ล้านบาท 1000000
+   - `shares` = number of shares, all digits. 1,000 ล้านหุ้น = 1000000000
+2. A bank: add `sector=bank`. Insurance: `sector=insurance`. D/E is not used for them.
+3. Run:
+`node <skill folder>/scripts/calc.mjs symbol=AAA statementDate=2026-09-30 price=40 priceDate=2026-11-07 unit=1000 shares=1000000000 netProfit=2500000 equity=20000000 totalLiabilities=15000000`
+4. Answer with P/E, ROE and D/E from the table, and both dates.
+5. Pass on every line under "จุดที่ต้องเปิดงบดู".
+6. "Is it cheap?": say to compare with the same company's past and with its own sector. Give no verdict.
+
+Example answer: AAA มี P/E 16.0 เท่า ROE 12.5% D/E 0.75 เท่า (งบ ณ 2026-09-30 ราคา ณ 2026-11-07)
+
+Never say buy, sell, hold, cheap or expensive. End with: ข้อมูลทั่วไป ไม่ใช่คำแนะนำการลงทุน

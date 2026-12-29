@@ -1,0 +1,43 @@
+{
+  "script": "ratios.mjs",
+  "input": {
+    "unit": 0
+  },
+  "text": [
+    "symbol",
+    "statementDate",
+    "priceDate"
+  ],
+  "oneOf": {
+    "unit": [
+      1,
+      1000,
+      1000000
+    ],
+    "sector": [
+      "general",
+      "bank",
+      "insurance"
+    ]
+  },
+  "fields": [
+    "symbol",
+    "statementDate",
+    "price",
+    "priceDate",
+    "shares",
+    "unit",
+    "sector",
+    "netProfit",
+    "equity",
+    "totalLiabilities",
+    "oneOff"
+  ],
+  "example": "symbol=AAA statementDate=2026-09-30 price=40 priceDate=2026-11-07 unit=1000 shares=1000000000 netProfit=2500000 equity=20000000 totalLiabilities=15000000",
+  "min": {
+    "shares": [
+      100000,
+      "Write all digits: 1,000 ล้านหุ้น = 1000000000"
+    ]
+  }
+}

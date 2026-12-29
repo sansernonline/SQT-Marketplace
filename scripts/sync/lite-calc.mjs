@@ -31,7 +31,14 @@ function checkName(name, fields) {
   throw new Error(`"${name}" is not a field here. Fields: ${fields.join(" ").replaceAll("#", "0")}`);
 }
 
-export function buildInput(words, { input = {}, each = {}, text = [], fields, below = {}, max = {}, oneOf = {} }) {
+// Catches a value in the wrong unit, which would print a wrong number: 0.05 for 5%, years for months. 0 is a real value, so it passes min.
+// min = { field pattern: [lowest, what to write instead] } · max = { field pattern: highest }
+function checkRange(name, value, min, max) {
+  for (const [field, [low, hint]] of Object.entries(min)) if (fits(name, [field], PLACE) && value > 0 && value < low) throw new Error(`${name} ${value} is under ${low}. ${hint}`);
+  for (const [field, top] of Object.entries(max)) if (fits(name, [field], PLACE) && value > top) throw new Error(`${name} ${value} is over ${top}. Use ${top} or less`);
+}
+
+export function buildInput(words, { input = {}, each = {}, text = [], fields, below = {}, min = {}, max = {}, oneOf = {} }) {
   const built = structuredClone(input), seen = new Map();
   // A name typed with spaces and no quotes arrives in pieces: join them back to the name
   const whole = words.reduce((list, word) => {
@@ -56,11 +63,11 @@ export function buildInput(words, { input = {}, each = {}, text = [], fields, be
       if (typeof spot !== "object") throw new Error(`"${word}": ${part} already holds one value`);
     });
     spot[last] = valueOf(last, given, text);
+    checkRange(name, spot[last], min, max);
   }
   // Rows counted from 1 leave a hole at 0
   for (const [name, row] of Object.entries(each)) built[name] = (built[name] ?? []).filter(Boolean).map((given) => ({ ...row, ...given }));
   for (const [low, high] of Object.entries(below)) if (built[low] >= built[high]) throw new Error(`${low} ${built[low]} must be lower than ${high} ${built[high]}`);
-  for (const [name, top] of Object.entries(max)) if (built[name] > top) throw new Error(`${name} ${built[name]} is over ${top}. Use ${top} or less`);
   for (const [name, allowed] of Object.entries(oneOf)) if (name in built && !allowed.includes(built[name])) throw new Error(`${name} must be ${allowed.join(" or ")}, not ${built[name]}`);
   return built;
 }

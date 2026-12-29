@@ -1,0 +1,18 @@
+{
+  "script": "decide.mjs",
+  "args": [
+    "score"
+  ],
+  "each": {
+    "criteria": {},
+    "options": {},
+    "must": {}
+  },
+  "text": [
+    "name",
+    "criterion",
+    "better"
+  ],
+  "fields": ["criteria.#.name", "criteria.#.weight", "criteria.#.better", "must.#.criterion", "must.#.min", "must.#.max", "options.#.name", "options.#.values.*"],
+  "example": "criteria.0.name=ราคา criteria.0.weight=5 criteria.0.better=low criteria.1.name=แบต criteria.1.weight=3 criteria.1.better=high options.0.name=A options.0.values.ราคา=18000 options.0.values.แบต=8 options.1.name=B options.1.values.ราคา=22000 options.1.values.แบต=12"
+}
