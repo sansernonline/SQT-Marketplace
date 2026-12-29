@@ -1,0 +1,138 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { sweep } from "../../skills/workspace-rules/parts/temp-file-discipline/scripts/sweep.mjs";
+import { start, stop } from "../../skills/workspace-rules/parts/temp-file-discipline/scripts/processes.mjs";
+import { sweepIsDue, sweepNotice } from "./auto-clean.mjs";
+
+const HOUR = 36e5, NOW = Date.parse("2026-12-29T12:00:00Z");
+const TASKS = {   // name → [hours since the last change, tracker line, file]
+  "2026-12-27-done": [30, "- 2026-12-27 10:00 · เสร็จ · @", "a.log"],
+  "2026-12-27-done-today": [5, "- 2026-12-27 10:00 · เสร็จ · @", "a.log"],
+  "2026-12-20-open": [200, "- 2026-12-20 10:00 · ทำอยู่ · @", "a.log"],
+  "2026-12-20-more": [200, "- 2026-12-20 10:00 · เสร็จ · @ เหลือทดสอบจริง", "a.log"],
+  "2026-12-20-patch": [200, "- 2026-12-20 10:00 · เสร็จ · @", "work.patch"],
+  "2026-12-19-unknown": [240, "", "a.log"],
+  "2026-12-01-unknown": [600, "", "a.log"],
+  "2026-11-01-cited": [600, "- 2026-11-01 10:00 · รายงานลูกค้าอยู่ใน @", "a.log"],
+  "2026-11-02-plan": [600, "- 2026-11-02 10:00 · เสร็จ · @", "a.log"],   // docs/BUILD-PLAN.md still names it
+  "2026-11-03-fresh-temp": [600, "- 2026-11-03 10:00 · เสร็จ · @", "a.log"],   // its folder in the temp folder was just written
+  "2026-12-02-kept": [600, "- 2026-12-02 10:00 · เสร็จ · @", "keep/a.docx"],
+};
+const NAMED = ["2026-11-01-cited", "2026-11-02-plan", "2026-11-03-fresh-temp"];
+
+function withProject(run) {
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), "sqt-sweep-"))), team = join(root, ".claude", "superuser"), outside = realpathSync.native(mkdtempSync(join(tmpdir(), "sqt-sweep-temp-")));
+  try {
+    mkdirSync(join(team, "log"), { recursive: true });
+    writeFileSync(join(team, "CONTEXT.md"), Object.entries(TASKS).map(([name, [, line]]) => line.replace("@", `_to_delete/${name}/`)).filter(Boolean).join("\n"));
+    for (const [name, [hours, , file]] of Object.entries(TASKS)) {
+      const dir = join(root, "_to_delete", name), path = join(dir, file), at = new Date(NOW - hours * HOUR);
+      mkdirSync(join(path, ".."), { recursive: true });
+      writeFileSync(path, "x".repeat(1000));
+      if (name.endsWith("-kept")) { writeFileSync(join(dir, "b.log"), "x"); utimesSync(join(dir, "b.log"), at, at); }
+      for (const p of [path, join(path, ".."), dir]) utimesSync(p, at, at);
+    }
+    mkdirSync(join(root, "docs"));
+    writeFileSync(join(root, "docs", "BUILD-PLAN.md"), "ค้างอยู่ 2026-11-02-plan");
+    writeFileSync(join(outside, "new.txt"), "x");
+    writeFileSync(join(root, "_to_delete/2026-11-03-fresh-temp/paths.txt"), `temp ${outside}\n`);
+    for (const p of ["2026-11-03-fresh-temp/paths.txt", "2026-11-03-fresh-temp"]) utimesSync(join(root, "_to_delete", p), new Date(NOW - 600 * HOUR), new Date(NOW - 600 * HOUR));
+    utimesSync(join(outside, "new.txt"), new Date(NOW), new Date(NOW));
+    return run({ root, team, outside, left: () => readdirSync(join(root, "_to_delete")).sort() });
+  } finally { for (const dir of [root, outside]) rmSync(dir, { recursive: true, force: true }); }
+}
+const clean = (root, free) => sweep(root, { now: NOW, free, isReal: true, leftovers: () => [] });
+
+test("finished and quiet folders go · open, unmerged, unclear and fresh ones stay with a reason", () => withProject(({ root, left, outside }) => {
+  const result = clean(root, 100);
+  assert.deepEqual(result.cleared.map((r) => r.name).sort(), ["2026-12-01-unknown", "2026-12-02-kept", "2026-12-27-done"]);
+  assert.deepEqual(left(), [...NAMED, "2026-12-02-kept", "2026-12-19-unknown", "2026-12-20-more", "2026-12-20-open", "2026-12-20-patch", "2026-12-27-done-today"]);
+  assert.ok(existsSync(join(root, "_to_delete/2026-12-02-kept/keep/a.docx")) && existsSync(join(outside, "new.txt")));
+  assert.equal(clean(root, 100).cleared.length, 0, "a folder that only holds keep/ is not cleared again");
+  assert.deepEqual(result.waiting.map((r) => r.name).sort(), ["2026-11-01-cited", "2026-11-02-plan", "2026-12-19-unknown", "2026-12-20-more", "2026-12-20-open", "2026-12-20-patch"]);
+}));
+
+test("a folder another checkout still works on stays", () => withProject(({ root, outside, left }) => {
+  mkdirSync(join(root, ".git/worktrees/b"), { recursive: true });
+  mkdirSync(join(outside, ".claude/superuser"), { recursive: true });
+  writeFileSync(join(outside, ".git"), `gitdir: ${root}/.git/worktrees/b\n`);
+  writeFileSync(join(root, ".git/worktrees/b/gitdir"), `${join(outside, ".git")}\n`);
+  writeFileSync(join(outside, ".claude/superuser/CONTEXT.md"), "- 2026-12-28 10:00 · ทำอยู่ · _to_delete/2026-12-27-done/\n- รายงานอยู่ใน _to_delete/2026-12-01-unknown/");
+  assert.deepEqual(clean(root, 100).cleared.map((r) => r.name), ["2026-12-02-kept"]);
+  assert.ok(left().includes("2026-12-27-done") && left().includes("2026-12-01-unknown"));
+}));
+
+test("a waiting folder keeps its files but not what a build makes again · an open one keeps all", () => withProject(({ root }) => {
+  const parts = ["2026-12-20-patch", "2026-12-20-open"].map((name) => join(root, "_to_delete", name, "crate"));
+  const at = new Date(NOW - 200 * HOUR);
+  for (const crate of parts) {
+    mkdirSync(join(crate, "target/debug/deps"), { recursive: true });
+    for (const file of ["Cargo.toml", "target/debug/app.exe", "target/debug/deps/a.rlib"]) writeFileSync(join(crate, file), "x");
+    for (const p of [...readdirSync(crate, { recursive: true }).map((f) => join(crate, f)), crate, join(crate, "..")]) utimesSync(p, at, at);
+  }
+  clean(root, 100);
+  assert.deepEqual(parts.map((crate) => existsSync(join(crate, "target/debug/deps"))), [false, true]);
+  assert.ok(existsSync(join(parts[0], "target/debug/app.exe")) && existsSync(join(parts[0], "Cargo.toml")));
+}));
+
+test("a waiting folder keeps build output that is tracked, listed as keep, in use, or open elsewhere", () => withProject(({ root }) => {
+  const app = join(root, "_to_delete/2026-12-20-patch/app"), modules = join(app, "node_modules"), at = new Date(NOW - 200 * HOUR);
+  mkdirSync(join(modules, "a"), { recursive: true });
+  for (const file of ["package-lock.json", "node_modules/a/index.js"]) writeFileSync(join(app, file), "x");
+  const age = () => { for (const p of [...readdirSync(join(app, ".."), { recursive: true }).map((f) => join(app, "..", f)), join(app, "..")]) utimesSync(p, at, at); };
+  const stays = (message) => { age(); clean(root, 100); assert.ok(existsSync(modules), message); };
+
+  writeFileSync(join(app, "../paths.txt"), "keep _to_delete/2026-12-20-patch/app/node_modules\n");
+  stays("listed as keep");
+  rmSync(join(app, "../paths.txt"));
+
+  execFileSync("git", ["init", "-q", app]);
+  execFileSync("git", ["-C", app, "add", "-A"], { stdio: "ignore" });
+  stays("tracked by git");
+  rmSync(join(app, ".git"), { recursive: true, force: true });
+
+  writeFileSync(join(app, ".git"), "gitdir: /gone/.git/worktrees/app\n");
+  stays("its repository cannot be read");
+  rmSync(join(app, ".git"));
+
+  mkdirSync(join(modules, "dep/.git"), { recursive: true });
+  stays("another repository inside");
+  rmSync(join(modules, "dep"), { recursive: true });
+
+  const tracker = join(root, ".claude/superuser/CONTEXT.md"), before = readFileSync(tracker, "utf8");
+  writeFileSync(tracker, `${before}\n- 2026-12-28 10:00 · ทำอยู่ · _to_delete/2026-12-20-patch/`);
+  stays("open");
+  writeFileSync(tracker, before);
+
+  start(join(app, ".."), "server", `"${process.execPath}" -e "setInterval(() => {}, 1000)"`);
+  try { stays("a program started for it still runs"); } finally { stop(join(app, "..")); }
+
+  age();
+  clean(root, 100);
+  assert.ok(!existsSync(modules) && existsSync(join(app, "package-lock.json")), "nothing holds it: it goes");
+}));
+
+test("low disk shortens the waits but keeps every check", () => withProject(({ root, left }) => {
+  clean(root, 5);
+  assert.deepEqual(left(), [...NAMED, "2026-12-02-kept", "2026-12-20-more", "2026-12-20-open", "2026-12-20-patch"]);
+}));
+
+test("without --yes nothing is deleted", () => withProject(({ root, left }) => {
+  assert.equal(sweep(root, { now: NOW, free: 100, leftovers: () => [] }).cleared.length, 3);
+  assert.equal(left().length, Object.keys(TASKS).length);
+}));
+
+test("starts at most every 6 hours, hourly on a low disk · tells the agent once", () => withProject(({ root, team }) => {
+  assert.ok(sweepIsDue(root, team, { free: 100 }));
+  writeFileSync(join(team, "log", "sweep-started"), "");
+  const at = (hours) => ({ now: statSync(join(team, "log", "sweep-started")).mtimeMs + hours * HOUR });
+  assert.deepEqual([[2, 100], [2, 5], [7, 100]].map(([hours, free]) => sweepIsDue(root, team, { ...at(hours), free })), [false, true, true]);
+  writeFileSync(join(team, "log", "sweep.json"), JSON.stringify(clean(root, 5)));
+  assert.match(sweepNotice(team), /5\.0 GB free \(low\) · cleared \d+ .*2026-12-20-patch/);
+  assert.equal(sweepNotice(team), "");
+  assert.ok(JSON.parse(readFileSync(join(team, "log", "sweep.json"), "utf8")).told);
+}));

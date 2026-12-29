@@ -6,11 +6,11 @@
 //   (พบ 2026-12-14: งาน 6 ชิ้นที่จบไปแล้วยังนับว่ารันอยู่ 190 นาที · ผู้ใช้กด x ใน /tasks แล้วยังเห็น background)
 // อ่านต่อจาก byte เดิม แล้วจำ id ล่าสุดไว้ที่ ~/.claude/superuser/task-notices-<hash ของ transcript>.json
 // ข้อจำกัด: ข้อความที่โมเดลยกข้อความแจ้งมาพิมพ์ซ้ำทั้งก้อนก็นับว่าจบ · เกิดได้น้อยมาก และผลเสียแค่แถบล่างซ่อนงานเร็วไป
-import { openSync, readSync, closeSync, statSync, existsSync, writeFileSync, renameSync, readdirSync, unlinkSync } from "node:fs";
+import { openSync, readSync, closeSync, statSync, existsSync, readdirSync, unlinkSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
-import { readJson } from "./util.mjs";
+import { readJson, writeAtomic } from "./util.mjs";
 
 export const KEEP_IDS = 400;
 export const CACHE_KEEP_MS = 7 * 86400000;   // ไฟล์จำของแชตที่ไม่ได้แตะเกิน 7 วัน ลบตอนเริ่มจำแชตใหม่ ไฟล์จะได้ไม่สะสม
@@ -66,9 +66,7 @@ export function finishedIds(transcript, cacheFile = transcript ? cacheFileFor(tr
     offset = got.offset;
     try {
       if (saved == null) pruneOld(dirname(cacheFile));
-      const tmp = `${cacheFile}.${process.pid}.tmp`;
-      writeFileSync(tmp, JSON.stringify({ offset, ids }));
-      renameSync(tmp, cacheFile);
+      writeAtomic(cacheFile, JSON.stringify({ offset, ids }));
     } catch { /* จำไม่ได้ รอบหน้าอ่านใหม่จากที่เดิม */ }
   }
   return new Set(ids);

@@ -5,11 +5,11 @@
 //   แยกไฟล์ต่อโฟลเดอร์ projects เพราะแต่ละบัญชี (CLAUDE_CONFIG_DIR) มีโควตาของตัวเอง
 // ข้อจำกัด: eval ที่รันด้วย config ชั่วคราวไม่อยู่ใน projects จึงไม่ถูกนับ · น้ำหนักของแต่ละ model ไม่เท่ากัน → ตัวเลขเป็นค่าประมาณ แสดงด้วย ~
 //   ไฟล์ที่ถูกตัดสั้นลงจะอ่านใหม่จาก 0 แล้วนับซ้ำ · ไฟล์ที่ถูกแทนด้วยไฟล์ใหม่ที่ยาวกว่าเดิมจะตรวจไม่เจอ · transcript เขียนต่อท้ายอย่างเดียว จึงแทบไม่เกิด
-import { openSync, readSync, closeSync, readdirSync, statSync, writeFileSync, renameSync, mkdirSync, unlinkSync } from "node:fs";
+import { openSync, readSync, closeSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
-import { readJson } from "./util.mjs";
+import { readJson, writeAtomic } from "./util.mjs";
 
 export const SLOT_MS = 5 * 60000;
 export const KEEP_MS = 8 * 86400000;
@@ -89,14 +89,7 @@ export function tokensSince(slots, fromMs) {
 // เขียนไฟล์ชั่วคราวแล้ว rename: หลายแชตเขียนพร้อมกัน ตัวที่เขียนทีหลังชนะทั้งก้อน ไม่มีการนับซ้ำ
 // Windows rename ไม่ได้ระหว่างที่อีกแชตเปิดไฟล์อยู่ → ลบไฟล์ชั่วคราวทิ้ง รอบนี้ยังแสดงผลที่คำนวณแล้ว รอบหน้าบันทึกใหม่
 function saveState(file, state) {
-  const tmp = `${file}.${process.pid}.tmp`;
-  try {
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(tmp, JSON.stringify(state));
-    renameSync(tmp, file);
-  } catch {
-    try { unlinkSync(tmp); } catch { /* ไม่มีไฟล์ชั่วคราว */ }
-  }
+  try { writeAtomic(file, JSON.stringify(state)); } catch { /* บันทึกไม่ได้ รอบหน้าลองใหม่ */ }
 }
 
 // { five_hour, seven_day } เป็นจำนวน token ในหน้าต่างปัจจุบัน · ยังอ่านไม่ครบหรือไม่มีเวลารีเซ็ต = null
