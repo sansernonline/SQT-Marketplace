@@ -18,9 +18,9 @@
 |---|---|---:|---:|---:|---:|
 | `e-commerce` | 2.9.7 | 28 | 13 | 0 | 4.4 MB |
 | `graphic-design` | 1.1.3 | 29 | 10 | 0 | 5.0 MB |
-| `personal-life` | 1.0.3 | 30 | 13 | 0 | 4.3 MB |
+| `personal-life` | 1.0.3 | 30 | 13 | 0 | 4.4 MB |
 | `software-development` | 4.28.3 | 65 | 41 | 1 | 15.3 MB |
-| `superuser` | 5.9.0 | 14 | 4 | 5 | 4.1 MB |
+| `superuser` | 5.9.1 | 14 | 4 | 5 | 4.1 MB |
 | `trading-finance` | 1.1.2 | 29 | 9 | 0 | 4.3 MB |
 
 ไฟล์ .zip ภายใน skill (เช่นคลังไอคอน) ไม่อยู่ใน `claude-web/` เพราะหน้าเว็บแตกไฟล์ไม่ได้ · ชุด codex · gemini-cli · antigravity · kimi · hermes มีครบ

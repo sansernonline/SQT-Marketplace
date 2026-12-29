@@ -1433,15 +1433,32 @@ const RELATIVE_PATH = new RegExp(`^(\\.{1,2}[\\\\/])?${PATH_PART}([\\\\/]${PATH_
 const DOMAIN_START = /^[\w-]+(\.[\w-]+)*\.(com|net|org|io|dev|app|co|th|ai|me)(\.\w{2})?([\\/]|$)/i;
 const isRelativePath = (c) => !/^([A-Za-z]:[\\/]|[\\/~@])/.test(c) && !DOMAIN_START.test(c) && !/^[A-Z]\w*\.js$/.test(c) && RELATIVE_PATH.test(c)
   && (!/ /.test(c) || /[\\/]/.test(c.split(" ")[0])) && (/\.[A-Za-z]\w{0,4}$/.test(c) || /[\\/]$/.test(c));
+// human-writing ข้อ 4 ให้บอก path เต็มของโฟลเดอร์ครั้งเดียวแล้วตามด้วยชื่อไฟล์ และใช้ชื่อเปล่าได้หลังบอก path เต็มแล้ว ด่านเดิมบล็อกทั้งสองแบบ
+// (Lite Viewer 2026-12-22 · 28 · 29) · ผ่อนเฉพาะชื่อที่ไม่มีโฟลเดอร์ และต้องมีโฟลเดอร์เต็มในบรรทัดเดียวกันหรือที่บรรทัดนำของรายการ หรือ path เต็มของชื่อนั้นมาก่อน
+const FULL_PATH = /^([A-Za-z]:[\\/]|~[\\/]|\\\\\w|%\w+%[\\/]|\/(home|Users|tmp|var|opt|etc|mnt|usr|srv|root)(\/|$))/;
+const SAME_FOLDER = /โฟลเดอร์เดียวกัน|\bsame folder\b/i, FOLDER_ITEM = /^\s*(([-*+]|\d+[.)])\s|\|)/;
+const isFolder = (path) => !/[^\\/.]\.[A-Za-z]\w{0,4}$/.test(path);
+const indentOf = (l) => l.length - l.trimStart().length;
 export function pathGate(text) {
-  const found = [];
-  let inFence = false, inHandback = false;
+  const found = [], fullNames = new Set();
+  let inFence = false, inHandback = false, folderLine = null; // folderLine = บรรทัดนำที่บอกโฟลเดอร์เต็มของรายการใต้มัน
   for (const line of (text ?? "").split("\n")) {
     if (/^\s*```/.test(line)) { inFence = !inFence; continue; }
     if (/(ต้องให้คุณทำ|What you need to do)/i.test(line) && /\*\*|^#|:\s*$/.test(line)) inHandback = true;
     else if (!line.trim()) inHandback = false;
-    if (inFence || !(inHandback || asksToView(line.replace(EVIDENCE_TAG, "")))) continue;
-    for (const [, c] of line.matchAll(/`([^`\n]+)`/g)) { const path = c.trim().replace(/(:\d+(:\d+)?|#L\d+(-L?\d+)?)$/, ""); if (isRelativePath(path)) found.push(c.trim()); }
+    if (inFence) continue;
+    const spans = [...line.matchAll(/`([^`\n]+)`/g)].map(([, c]) => ({ raw: c.trim(), path: c.trim().replace(/(:\d+(:\d+)?|#L\d+(-L?\d+)?)$/, "") }));
+    const fullHere = spans.filter(({ path }) => FULL_PATH.test(path));
+    for (const { path } of fullHere) fullNames.add(path.split(/[\\/]/).pop());
+    const underFolder = folderLine !== null && FOLDER_ITEM.test(line) && (!FOLDER_ITEM.test(folderLine) || indentOf(line) > indentOf(folderLine));
+    if (line.trim() && !underFolder) folderLine = fullHere.some(({ path }) => isFolder(path)) ? line : null;
+    const folderKnown = underFolder || folderLine === line || (fullHere.length > 0 && SAME_FOLDER.test(line));
+    if (folderKnown) for (const { path } of spans) if (!/[\\/]/.test(path)) fullNames.add(path);
+    if (!(inHandback || asksToView(line.replace(EVIDENCE_TAG, "")))) continue;
+    for (const { raw, path } of spans) {
+      const located = !/[\\/]/.test(path) && (folderKnown || fullNames.has(path));
+      if (isRelativePath(path) && !located) found.push(raw);
+    }
   }
   if (!found.length) return null;
   const list = [...new Set(found)].slice(0, 4).map((c) => `\`${c}\``).join(" · ");
@@ -3051,6 +3068,33 @@ function selfTest() {
       && ["ใช้ได้ 2 แบบ: (2) ใน Claude Code สั่ง `/loop อ่านและทำตาม docs/AGENT-LOOP.md` ให้วนเอง", "จะทำต่อเองเวลา 00:05 ไม่ต้องพิมพ์ /loop",
         "ตั้งปลุกตัวเองแล้ว รอบหน้าทำต่อพรุ่งนี้ 00:05", "The loop resumes by itself at 00:05, no need to type /loop.", "Use /loop 5m /foo to run a command every 5 minutes."].every((t) => loopResumeGate(t) === null);
   }]);
+  gates.push(["path gate: บอก path เต็มของโฟลเดอร์แล้วตามด้วยชื่อไฟล์ → ผ่าน · ชื่อไฟล์ลอย หรือ path ย่อที่มีโฟลเดอร์ → ยังเตือน", [], true, () =>
+    // คำตอบจริงของ Lite Viewer 2026-12-28 · 2026-12-29 · 2026-12-22 ที่ทำตาม human-writing ข้อ 4 แล้วแต่ถูกบล็อก
+    pathGate("1. **ไฟล์พร้อมใช้** อยู่ที่ `C:\\_DATA\\Work\\Lite Viewer\\dist\\` คือ `LiteViewer-Android.apk`, `LiteViewer-Host.exe` และ `LiteViewer-Setup.exe`") === null
+      && pathGate("เปิดดูหน้าจอ จาก `LiteViewer-Setup.exe` และ `LiteViewer-Host.exe` ใน `C:/_DATA/Work/Lite Viewer/dist`") === null
+      && pathGate("- ผลเทสต์อยู่ใน `C:/_DATA/Work/row59/test2.log` และผล build อยู่ใน `build.log` ในโฟลเดอร์เดียวกัน") === null
+      && pathGate("แก้ `C:/Work/docs/board.png` แล้ว\n\nเปิด `board.png` ได้เลย") === null
+      && /1 file path\(s\)/.test(pathGate("เปิด `board.png` ได้เลย\n\nแก้ `C:/Work/docs/board.png` แล้ว") ?? "")
+      && /1 file path\(s\)/.test(pathGate("แก้ `C:/Work/docs/old-board.png` แล้ว\n\nเปิด `board.png` ได้เลย") ?? "")
+      && /1 file path\(s\)/.test(pathGate("ดู `sheets/board.png` ใน `C:/Work/docs`") ?? "")
+      && /1 file path\(s\)/.test(pathGate("พิมพ์ `/reload-plugins` แล้วเปิด `board.png`") ?? "")]);
+  gates.push(["path gate: path เต็มของโฟลเดอร์คุมรายการใต้มัน · path ไฟล์อื่น route และข้ออื่นในรายการเดียวกันไม่คุม", [], true, () =>
+    // ผู้ตรวจ PR #368 รอบ 1
+    pathGate("ไฟล์อยู่ที่ `C:/W/dist/`\n\n1. เปิด `a.apk`\n2. เปิด `b.exe`") === null
+      && pathGate("**ต้องให้คุณทำ**\nโฟลเดอร์ `C:/W/dist`\n- ติดตั้ง `a.exe`") === null
+      && pathGate("1. ไฟล์อยู่ที่ `C:/W/dist/`\n   - เปิด `a.apk`") === null
+      && pathGate("เปิด `a.exe` ใน `/tmp` หรือ `%APPDATA%\\x` หรือ `\\\\nas\\share`") === null
+      && /1 file path\(s\)/.test(pathGate("1. ไฟล์อยู่ที่ `C:/W/dist/`\n2. เปิด `board.png`") ?? "")
+      && /1 file path\(s\)/.test(pathGate("ไฟล์อยู่ที่ `C:/W/dist/`\n- `a.apk`\n\nเสร็จแล้ว\n- เปิด `board.png`") ?? "")
+      && /1 file path\(s\)/.test(pathGate("เปิด `board.png` ได้เลย ส่วน log อยู่ที่ `C:/Temp/run.log`") ?? "")
+      && /1 file path\(s\)/.test(pathGate("เปิด `board.png` แล้วเรียก `/api/users`") ?? "")]);
+  gates.push(["path gate: ชื่อที่บอกโฟลเดอร์แล้วใช้ซ้ำได้ · โฟลเดอร์ชื่อขึ้นต้นด้วยจุด · ตารางใต้บรรทัดโฟลเดอร์ → ผ่าน", [], true, () =>
+    // ผู้ตรวจ PR #368 รอบ 2
+    pathGate("Saved in `D:/x/`: `a.pdf`\n\nOpen `a.pdf` to check.") === null
+      && pathGate("ผลอยู่ใน `D:/x/`\n- `a.pdf`\n\nเสร็จแล้ว\n\nเปิด `a.pdf`") === null
+      && pathGate("Open `a.txt` in `D:/x/.git`") === null
+      && pathGate("Open these, in `D:/x/`\n\n| # | file |\n|---|---|\n| 1 | open `a.pdf` |") === null
+      && /1 file path\(s\)/.test(pathGate("Saved in `D:/x/`: `a.pdf`\n\nOpen `b.pdf` to check.") ?? "")]);
   gates.push(["path gate: ชวนเปิด ดู ตรวจ เลือกไฟล์ ด้วย path ย่อ → เตือน · path เต็ม · ไม่มีคำชวน · รุ่น · ในบล็อกโค้ด → ผ่าน", [], true, () => {
     // ข้อความจริงจากคำตอบ 2026-12-15 ที่เจ้าของทักว่าให้ path เต็ม
     const real = "คำขอ: R286.1 เสร็จ (ค้นจาก 9 แหล่ง ผลอยู่ใน `_to_delete/2026-12-15-design-process/central-pattern.md`)";
