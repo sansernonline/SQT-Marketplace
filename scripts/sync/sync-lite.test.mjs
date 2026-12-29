@@ -57,6 +57,16 @@ test("buildInput: a text value with spaces and no quotes is joined, a number is 
   assert.throws(() => buildInput(["rate=16", "card"], { text: ["name"] }), /is not key=value/);
 });
 
+test("buildInput: a field typed with a space, a repeated row, place 01, max and oneOf are refused", () => {
+  const config = { text: ["name"], fields: ["whtRate", "type", "items.#.name", "items.#.price"], max: { whtRate: 5 }, oneOf: { type: ["share", "etf"] } };
+  assert.throws(() => buildInput(["items.0.name=a", "whtRate", "3"], config), /"whtRate" needs =/);
+  assert.throws(() => buildInput(["items.0.price=1", "items.0.price=1"], config), /given twice/);
+  assert.throws(() => buildInput(["items.0.price=1", "items.01.price=1"], config), /use a number/);
+  assert.throws(() => buildInput(["whtRate=6"], config), /is over 5/);
+  assert.throws(() => buildInput(["type=forex"], config), /share or etf/);
+  assert.deepEqual(buildInput(["type=etf", "whtRate=5"], config), { type: "etf", whtRate: 5 });
+});
+
 test("buildInput: below refuses a stop at or over the entry", () => {
   const config = { below: { stop: "entry" } };
   assert.deepEqual(buildInput(["entry=20", "stop=19"], config), { entry: 20, stop: 19 });
@@ -91,6 +101,11 @@ test("fake repo: clean, also when a copy has CRLF line ends", () => inRepo((root
   assert.deepEqual(problems(root, map), { errors: [], warnings: [] });
   put(root, "addons/p-lite/skills/s/scripts/x.mjs", "x\r\n");
   assert.deepEqual(problems(root, map), { errors: [], warnings: [] });
+}));
+
+test("fake repo: a lite plugin that is not in the map is an error", () => inRepo((root, map) => {
+  put(root, "addons/new-lite/skills/s/SKILL.md", "card\n");
+  assert.deepEqual(problems(root, map).errors.map((line) => line.split(":")[0]), ["new-lite"]);
 }));
 
 test("fake repo: a changed or missing copy is an error", () => inRepo((root, map) => {
@@ -171,6 +186,7 @@ test("wrong names that a small model types stop with the right name", () => {
     assert.equal(run.status, 1);
     assert.match(run.stderr, says);
   }
+  assert.equal(calc(at("trading-finance-lite/skills/refinance"), ["balance=2400000", "payment=18000", "stay.rate=6.5", "options.0.cost=28200", "options.0.rates.0.months=12", "options.0.rates.0.rate=2.5", "options.0.rates.1.rate=4.5"]).status, 0);
   assert.match(calc(tax, ["salary=720000", "year=2570"]).stdout, /2570/);
   assert.equal(calc(at("personal-life-lite/skills/electricity-check"), ["months.1.units=300", "months.2.units=310", "months.3.units=290", "months.4.units=420"]).status, 0);
 });

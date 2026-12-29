@@ -14,6 +14,6 @@
   "text": [
     "name"
   ],
-  "fields": ["balance", "payment", "months", "stay.rate", "options.#.name", "options.#.rate", "options.#.cost"],
+  "fields": ["balance", "payment", "months", "stay.rate", "stay.rates.#.months", "stay.rates.#.rate", "options.#.name", "options.#.rate", "options.#.rates.#.months", "options.#.rates.#.rate", "options.#.cost"],
   "example": "balance=2400000 payment=18000 stay.rate=6.5 options.0.name=A options.0.rate=3.2 options.0.cost=28200"
 }

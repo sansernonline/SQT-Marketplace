@@ -15,6 +15,7 @@ Always run the script before you answer, even when the question looks easy. Do n
 3. Run:
 `node <skill folder>/scripts/calc.mjs balance=2400000 payment=18000 stay.rate=6.5 options.0.name=A options.0.rate=3.2 options.0.cost=28200`
 4. It compares 36 months. Another length: add `months=24`. Second offer: `options.1.`
+   The rate changes by year: do not average it. Instead of `options.0.rate` give each period: `options.0.rates.0.months=12 options.0.rates.0.rate=2.5 options.0.rates.1.rate=4.5`
 5. Answer from the output: money saved after costs (the column "ดีกว่า อยู่เฉย ๆ"; copy it, do not add or subtract), and the month it breaks even (คุ้มทุน).
 6. Say: ask the present bank for a lower rate first (รีเทนชัน), and check the penalty for leaving early in the contract.
 

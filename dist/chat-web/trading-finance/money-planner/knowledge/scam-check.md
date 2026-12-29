@@ -44,6 +44,8 @@ Shared Thai basics (hotlines · frozen shop account · fake slips): `superuser:t
 
 ## Already transferred — the first hour
 
+Not transferred yet, but gave an OTP, password or ID card photo, or installed an app: money can still leave the account, so do step 5 now, starting with the bank call to block mobile banking, then step 2.
+
 1. **Call your bank's 24-hour hotline now** (number on the back of the card or in the app) and ask to **suspend the transaction** (ระงับธุรกรรม). Under the technology-crime decree (พ.ร.ก.มาตรการป้องกันและปราบปรามอาชญากรรมทางเทคโนโลยี พ.ศ. 2566, มาตรา 7) the bank must hold it temporarily — and you must then file a police report **within 72 hours** or the hold lapses.
 2. **Call 1441** — the AOC, 24 hours. Give: receiving bank, account number, account name, amount, time of each transfer.
 3. **Report online at www.thaipoliceonline.go.th** (or at any police station) — this is the police report the bank hold depends on. Keep the case number.

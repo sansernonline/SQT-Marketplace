@@ -34,6 +34,7 @@ export function copiesOf(plugin, skill, { scripts }) {
 
 export function problems(root, map) {
   const errors = [], warnings = [];
+  for (const plugin of readdirSync(join(root, "addons"))) if (plugin.endsWith("-lite") && !map[plugin]) errors.push(`${plugin}: ไม่มีใน ${MAP}`);
   for (const [plugin, skills] of Object.entries(map)) {
     const folder = join(root, "addons", plugin, "skills"), names = Object.keys(skills);
     const present = existsSync(folder) ? readdirSync(folder) : [];

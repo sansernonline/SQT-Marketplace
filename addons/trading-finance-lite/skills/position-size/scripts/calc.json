@@ -4,6 +4,12 @@
     "type": "share",
     "riskPct": 1
   },
+  "max": {
+    "riskPct": 2
+  },
+  "oneOf": {
+    "type": ["share", "etf"]
+  },
   "below": {
     "stop": "entry"
   },

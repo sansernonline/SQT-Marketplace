@@ -38,6 +38,13 @@ export function worktrees(root) {
   });
 }
 
+// Branches with commits on no remote that no folder has checked out
+function loneBranches(root, trees) {
+  const tips = git(root, "log", "--branches", "--not", "--remotes", "--simplify-by-decoration", "--decorate-refs=refs/heads", "--format=%D") ?? "";
+  const open = new Set(trees.map((tree) => tree.branch));
+  return tips.split(/\n|, /).map((name) => name.replace(/^HEAD -> /, "")).filter((name) => name && name !== "HEAD" && !open.has(name));
+}
+
 // Rows of requests.md that are still open, in the user's own words
 export function openRequests(text) {
   return text.split(/\r?\n/).flatMap((line) => {
@@ -52,7 +59,7 @@ const describe = (tree) => {
   return `- \`${tree.path}\` · branch \`${tree.branch}\` · ${files} · ${push}`;
 };
 
-export function buildState({ stamp, trees, requests, stashes = [] }) {
+export function buildState({ stamp, trees, requests, stashes = [], branches = [], gitBroken = false }) {
   return `# งานที่พักไว้ ${stamp}
 
 ## คำสั่งของผู้ใช้ (คำต่อคำ)
@@ -62,7 +69,7 @@ ${requests.map((r) => `- ${r.id} (${r.status}): "${r.text}"`).join("\n") || "(�
 (เติม: ทำอะไรเสร็จแล้ว อะไรทำค้างอยู่ และไฟล์ไหน)
 
 ## สภาพของโฟลเดอร์
-${trees.map(describe).join("\n") || "- ไม่ใช่ git"}${stashes.map((line) => `\n- งานที่พักใน git stash: ${line}`).join("")}
+${trees.map(describe).join("\n") || (gitBroken ? "- อ่าน git ไม่ได้ ต้องเปิดดูเอง" : "- ไม่ใช่ git")}${stashes.map((line) => `\n- งานที่พักใน git stash: ${line}`).join("")}${branches.length ? `\n- branch อื่นที่มี commit ไม่อยู่บน remote: ${branches.join(", ")}` : ""}
 
 ## ตัดสินใจและรู้แล้ว
 (เติม: สิ่งที่เลือกพร้อมเหตุผล สิ่งที่ลองแล้วไม่ได้ผล และข้อมูลที่หาใหม่จะเสียเวลา)
@@ -74,6 +81,8 @@ ${trees.map(describe).join("\n") || "- ไม่ใช่ git"}${stashes.map((li
 (เติม: ขั้นแรกที่เริ่มทำได้ทันที แล้วขั้นต่อไปตามลำดับ)
 `;
 }
+
+const inGitFolder = (start) => existsSync(join(start, ".git")) || (dirname(start) !== start && inGitFolder(dirname(start)));
 
 // The nearest folder at or above start that holds the team files · the home folder keeps the machine's own queue, not a project
 function teamHome(start) {
@@ -94,8 +103,8 @@ export function save(root, now = new Date()) {
   mkdirSync(folder, { recursive: true });
   // wx: a second save in the same minute stops here and never replaces the first
   const stashes = (git(root, "stash", "list") ?? "").split("\n").filter(Boolean);
-  writeFileSync(file, buildState({ stamp, trees, stashes, requests: existsSync(ledger) ? openRequests(readFileSync(ledger, "utf8")) : [] }), { flag: "wx" });
-  return { file, shared: trees.length > 0 && git(home, "check-ignore", file) === null };
+  writeFileSync(file, buildState({ stamp, trees, stashes, branches: loneBranches(root, trees), gitBroken: !trees.length && inGitFolder(resolve(root)), requests: existsSync(ledger) ? openRequests(readFileSync(ledger, "utf8")) : [] }), { flag: "wx" });
+  return { file, shared: git(home, "rev-parse", "--is-inside-work-tree") === "true" && git(home, "check-ignore", file) === null };
 }
 
 export const missing = (text) => text.match(BLANK) ?? [];

@@ -15,6 +15,8 @@ First question: has the money been sent?
 5. Gave an OTP, a password or an ID card photo, or installed an app? Remove the app. Change the bank password from another, clean phone.
 6. Pay nobody who says they can get the money back. That is a second scam.
 
+**Not sent, but gave an OTP, a password or an ID card photo, or installed an app?** Act now all the same: call the bank to block mobile banking, then steps 2 and 5 above.
+
 **Not sent yet.** One "yes" below = do not send:
 1. Promises a sure profit, or "no risk"?
 2. The money goes to a person's own account?

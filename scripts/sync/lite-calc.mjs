@@ -20,21 +20,23 @@ function valueOf(name, text, textFields) {
 }
 
 // A pattern in fields: # = place in a list, * = any name. A wrong name must stop here, or the calculator ignores it and prints a wrong number
+const PLACE = /^(0|[1-9]\d*)$/;
+const fits = (name, fields, place) => fields.some((field) => {
+  const want = field.split("."), given = name.split(".");
+  return want.length === given.length && want.every((part, i) => part === given[i] || part === "*" || (part === "#" && place.test(given[i])));
+});
 function checkName(name, fields) {
-  const fits = (list, place) => list.some((field) => {
-    const want = field.split("."), given = name.split(".");
-    return want.length === given.length && want.every((part, i) => part === given[i] || part === "*" || (part === "#" && place.test(given[i])));
-  });
-  if (fits(fields, /^\d+$/)) return;
-  if (fits(fields, /./)) throw new Error(`"${name}": use a number for the place in the list, such as 0 or 1, not a name`);
+  if (fits(name, fields, PLACE)) return;
+  if (fits(name, fields, /./)) throw new Error(`"${name}": use a number for the place in the list, such as 0 or 1, not a name`);
   throw new Error(`"${name}" is not a field here. Fields: ${fields.join(" ").replaceAll("#", "0")}`);
 }
 
-export function buildInput(words, { input = {}, each = {}, text = [], fields, below = {} }) {
+export function buildInput(words, { input = {}, each = {}, text = [], fields, below = {}, max = {}, oneOf = {} }) {
   const built = structuredClone(input), seen = new Map();
   // A name typed with spaces and no quotes arrives in pieces: join them back to the name
   const whole = words.reduce((list, word) => {
     const name = list.at(-1)?.split("=")[0].split(".").at(-1);
+    if (!word.includes("=") && fields && fits(word, fields, PLACE)) throw new Error(`"${word}" needs = and a value, with no space: ${word}=...`);
     return !word.includes("=") && text.includes(name) ? [...list.slice(0, -1), `${list.at(-1)} ${word}`] : [...list, word];
   }, []);
   for (const word of whole) {
@@ -44,7 +46,8 @@ export function buildInput(words, { input = {}, each = {}, text = [], fields, be
     if (path.some((part) => UNSAFE.has(part))) throw new Error(`"${name}" is not a field name`);
     if (fields) checkName(name, fields);
     const given = word.slice(at + 1).trim();
-    if (seen.has(name) && seen.get(name) !== given) throw new Error(`"${name}" is given twice with 2 values. Give it once. A second row uses the next number, such as 1`);
+    // The same value twice is harmless, except in a list row, where it may be a second row that would be lost
+    if (seen.has(name) && (seen.get(name) !== given || path.some((part) => PLACE.test(part)))) throw new Error(`"${name}" is given twice. Give it once. A second row uses the next number, such as 1`);
     seen.set(name, given);
     const last = path.pop();
     let spot = built;
@@ -57,6 +60,8 @@ export function buildInput(words, { input = {}, each = {}, text = [], fields, be
   // Rows counted from 1 leave a hole at 0
   for (const [name, row] of Object.entries(each)) built[name] = (built[name] ?? []).filter(Boolean).map((given) => ({ ...row, ...given }));
   for (const [low, high] of Object.entries(below)) if (built[low] >= built[high]) throw new Error(`${low} ${built[low]} must be lower than ${high} ${built[high]}`);
+  for (const [name, top] of Object.entries(max)) if (built[name] > top) throw new Error(`${name} ${built[name]} is over ${top}. Use ${top} or less`);
+  for (const [name, allowed] of Object.entries(oneOf)) if (name in built && !allowed.includes(built[name])) throw new Error(`${name} must be ${allowed.join(" or ")}, not ${built[name]}`);
   return built;
 }
 
