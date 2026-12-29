@@ -1433,15 +1433,25 @@ const RELATIVE_PATH = new RegExp(`^(\\.{1,2}[\\\\/])?${PATH_PART}([\\\\/]${PATH_
 const DOMAIN_START = /^[\w-]+(\.[\w-]+)*\.(com|net|org|io|dev|app|co|th|ai|me)(\.\w{2})?([\\/]|$)/i;
 const isRelativePath = (c) => !/^([A-Za-z]:[\\/]|[\\/~@])/.test(c) && !DOMAIN_START.test(c) && !/^[A-Z]\w*\.js$/.test(c) && RELATIVE_PATH.test(c)
   && (!/ /.test(c) || /[\\/]/.test(c.split(" ")[0])) && (/\.[A-Za-z]\w{0,4}$/.test(c) || /[\\/]$/.test(c));
+// human-writing ข้อ 4 ให้บอก path เต็มของโฟลเดอร์ครั้งเดียวแล้วตามด้วยชื่อไฟล์ และใช้ชื่อเปล่าได้หลังบอก path เต็มแล้ว ด่านเดิมบล็อกทั้งสองแบบ
+// (Lite Viewer 2026-12-22 · 28 · 29) · ผ่อนเฉพาะชื่อที่ไม่มีโฟลเดอร์ และต้องมี path เต็มในบรรทัดเดียวกัน หรือ path เต็มของชื่อนั้นมาก่อน
+const FULL_PATH = /^([A-Za-z]:[\\/]|~[\\/]|\/[^\/\s]+\/)/;
 export function pathGate(text) {
-  const found = [];
+  const found = [], fullNames = new Set();
   let inFence = false, inHandback = false;
   for (const line of (text ?? "").split("\n")) {
     if (/^\s*```/.test(line)) { inFence = !inFence; continue; }
     if (/(ต้องให้คุณทำ|What you need to do)/i.test(line) && /\*\*|^#|:\s*$/.test(line)) inHandback = true;
     else if (!line.trim()) inHandback = false;
-    if (inFence || !(inHandback || asksToView(line.replace(EVIDENCE_TAG, "")))) continue;
-    for (const [, c] of line.matchAll(/`([^`\n]+)`/g)) { const path = c.trim().replace(/(:\d+(:\d+)?|#L\d+(-L?\d+)?)$/, ""); if (isRelativePath(path)) found.push(c.trim()); }
+    if (inFence) continue;
+    const spans = [...line.matchAll(/`([^`\n]+)`/g)].map(([, c]) => ({ raw: c.trim(), path: c.trim().replace(/(:\d+(:\d+)?|#L\d+(-L?\d+)?)$/, "") }));
+    const fullHere = spans.filter(({ path }) => FULL_PATH.test(path));
+    for (const { path } of fullHere) fullNames.add(path.split(/[\\/]/).pop());
+    if (!(inHandback || asksToView(line.replace(EVIDENCE_TAG, "")))) continue;
+    for (const { raw, path } of spans) {
+      const located = !/[\\/]/.test(path) && (fullHere.length > 0 || fullNames.has(path));
+      if (isRelativePath(path) && !located) found.push(raw);
+    }
   }
   if (!found.length) return null;
   const list = [...new Set(found)].slice(0, 4).map((c) => `\`${c}\``).join(" · ");
@@ -3051,6 +3061,16 @@ function selfTest() {
       && ["ใช้ได้ 2 แบบ: (2) ใน Claude Code สั่ง `/loop อ่านและทำตาม docs/AGENT-LOOP.md` ให้วนเอง", "จะทำต่อเองเวลา 00:05 ไม่ต้องพิมพ์ /loop",
         "ตั้งปลุกตัวเองแล้ว รอบหน้าทำต่อพรุ่งนี้ 00:05", "The loop resumes by itself at 00:05, no need to type /loop.", "Use /loop 5m /foo to run a command every 5 minutes."].every((t) => loopResumeGate(t) === null);
   }]);
+  gates.push(["path gate: บอก path เต็มของโฟลเดอร์แล้วตามด้วยชื่อไฟล์ → ผ่าน · ชื่อไฟล์ลอย หรือ path ย่อที่มีโฟลเดอร์ → ยังเตือน", [], true, () =>
+    // คำตอบจริงของ Lite Viewer 2026-12-28 · 2026-12-29 · 2026-12-22 ที่ทำตาม human-writing ข้อ 4 แล้วแต่ถูกบล็อก
+    pathGate("1. **ไฟล์พร้อมใช้** อยู่ที่ `C:\\_DATA\\Work\\Lite Viewer\\dist\\` คือ `LiteViewer-Android.apk`, `LiteViewer-Host.exe` และ `LiteViewer-Setup.exe`") === null
+      && pathGate("เปิดดูหน้าจอ จาก `LiteViewer-Setup.exe` และ `LiteViewer-Host.exe` ใน `C:/_DATA/Work/Lite Viewer/dist`") === null
+      && pathGate("- ผลเทสต์อยู่ใน `C:/_DATA/Work/row59/test2.log` และผล build อยู่ใน `build.log` ในโฟลเดอร์เดียวกัน") === null
+      && pathGate("แก้ `C:/Work/docs/board.png` แล้ว\n\nเปิด `board.png` ได้เลย") === null
+      && /1 file path\(s\)/.test(pathGate("เปิด `board.png` ได้เลย\n\nแก้ `C:/Work/docs/board.png` แล้ว") ?? "")
+      && /1 file path\(s\)/.test(pathGate("แก้ `C:/Work/docs/old-board.png` แล้ว\n\nเปิด `board.png` ได้เลย") ?? "")
+      && /1 file path\(s\)/.test(pathGate("ดู `sheets/board.png` ใน `C:/Work/docs`") ?? "")
+      && /1 file path\(s\)/.test(pathGate("พิมพ์ `/reload-plugins` แล้วเปิด `board.png`") ?? "")]);
   gates.push(["path gate: ชวนเปิด ดู ตรวจ เลือกไฟล์ ด้วย path ย่อ → เตือน · path เต็ม · ไม่มีคำชวน · รุ่น · ในบล็อกโค้ด → ผ่าน", [], true, () => {
     // ข้อความจริงจากคำตอบ 2026-12-15 ที่เจ้าของทักว่าให้ path เต็ม
     const real = "คำขอ: R286.1 เสร็จ (ค้นจาก 9 แหล่ง ผลอยู่ใน `_to_delete/2026-12-15-design-process/central-pattern.md`)";
