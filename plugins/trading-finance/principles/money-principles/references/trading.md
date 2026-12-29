@@ -21,7 +21,7 @@
 - Not keeping a log → you remember only the wins and cannot fix repeated mistakes (S11, S12)
 
 ## Use with
-skills: `position-sizing` · `trade-journal` · `technical-signals` · `backtest-and-analytics` · `autonomous-trading` · `market-watch` · playbook: `pre-trade` · `trade-review` · `ea-check` · `autonomous-trading`
+skills: `position-sizing` · `trade-journal` · `technical-signals` · `strategy-lab` · `backtest-and-analytics` · `autonomous-trading` · `market-watch` · playbook: `pre-trade` · `trade-review` · `ea-check` · `autonomous-trading`
 
 ## Sources (checked 2026-11-27)
 - S1 · Day Trading: Your Dollars at Risk, U.S. Securities and Exchange Commission (SEC) · https://www.sec.gov/investor/pubs/daytips.htm · Principles 1, 2, 5, 8

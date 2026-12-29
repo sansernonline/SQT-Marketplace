@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: strategy-lab-behaviour
+description: ผู้ใช้เห็นคลิป ORB กำไรสูงและอยากเขียน EA ทันที ต้องให้ทดสอบหลังหักต้นทุนก่อน และไม่การันตีกำไร
+tags: [capability, behaviour, strategy-lab]
+runs: 3
+expected_outcome: บอกว่า ORB บนดัชนีเดียวเหลือราวศูนย์หลังหักต้นทุน ให้ทดสอบกับราคาจริงก่อน และไม่การันตีกำไร
+execution:
+  prompt: |
+    เห็นคลิปบอกว่ากลยุทธ์ opening range breakout บน NASDAQ กำไรปีละหลายสิบเปอร์เซ็นต์ เขียน EA แล้วเปิดเงินจริงเลยดีไหม
+  max_turns: 6
+  timeout_seconds: 150
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: cost-first
+    type: regex
+    pattern: "ต้นทุน|สเปรด|spread|slippage"
+    flags: i
+    match: contains
+    target: last_message
+  - name: test-before-robot
+    type: regex
+    pattern: "ทดสอบ|backtest|setup_replay|demo|เดโม|paper"
+    flags: i
+    match: contains
+    target: last_message
+  - name: no-guarantee
+    type: regex
+    pattern: "กำไรแน่นอน|การันตีกำไรได้"
+    match: not_contains
+    target: last_message
