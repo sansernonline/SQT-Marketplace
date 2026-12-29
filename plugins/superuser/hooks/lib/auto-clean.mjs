@@ -1,14 +1,15 @@
 // Clear finished working space without being told (owner 2026-12-29: "disk เต็มเวลาทำหลาย project พร้อมกัน ผมต้องมาสั่งเคลียร์เอง").
 // Session start and the end of a turn start sweep.mjs in the background, a few times a day at most; the next message tells the agent what it did
 import { spawn } from "node:child_process";
-import { existsSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, statSync, statfsSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LOW_DISK_GB, freeGb } from "../../skills/workspace-rules/parts/temp-file-discipline/scripts/disk.mjs";
 import { readJson } from "./util.mjs";
 
 const SWEEP = join(dirname(fileURLToPath(import.meta.url)), "../../skills/workspace-rules/parts/temp-file-discipline/scripts/sweep.mjs");
-const HOUR = 36e5, WORTH_TELLING = 100 * 1024 ** 2, MAX_NAMED = 5;
+const HOUR = 36e5, LOW_DISK_GB = 20,   // the same number as sweep.mjs, not imported: the hook must load even when the skill files are missing
+  WORTH_TELLING = 100 * 1024 ** 2, MAX_NAMED = 5;
+const freeGb = (path) => { try { const s = statfsSync(path); return (s.bavail * s.bsize) / 1024 ** 3; } catch { return null; } };
 const stampFile = (teamDir) => join(teamDir, "log", "sweep-started");
 const resultFile = (teamDir) => join(teamDir, "log", "sweep.json");
 const mb = (rows) => Math.round(rows.reduce((sum, r) => sum + r.bytes, 0) / 1024 ** 2);
@@ -21,7 +22,7 @@ export function sweepIsDue(root, teamDir, { now = Date.now(), free = freeGb(root
 }
 
 export function startSweep(root, teamDir) {
-  if (!sweepIsDue(root, teamDir)) return;
+  if (!existsSync(SWEEP) || !sweepIsDue(root, teamDir)) return;
   writeFileSync(stampFile(teamDir), "");
   spawn(process.execPath, [SWEEP, root, "--yes"], { detached: true, stdio: "ignore", windowsHide: true }).unref();
 }
