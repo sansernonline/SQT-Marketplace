@@ -5,7 +5,8 @@
     "riskPct": 1
   },
   "max": {
-    "riskPct": 2
+    "riskPct": 2,
+    "maxPositionPct": 100
   },
   "oneOf": {
     "type": [
@@ -26,5 +27,15 @@
     "lot",
     "maxPositionPct"
   ],
-  "example": "capital=200000 entry=20 stop=19"
+  "example": "capital=200000 entry=20 stop=19",
+  "min": {
+    "riskPct": [
+      0.1,
+      "Write 1% as 1, not 0.01"
+    ],
+    "maxPositionPct": [
+      1,
+      "Write 10% as 10, not 0.1"
+    ]
+  }
 }

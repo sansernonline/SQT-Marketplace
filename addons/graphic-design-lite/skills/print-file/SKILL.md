@@ -13,7 +13,7 @@ Always run the script for picture sharpness and ink. Do not calculate yourself.
 4. Is the picture sharp enough? `px` = pixels of one side, `mm` = printed size of the same side:
 `python <skill folder>/scripts/print_check.py ppi --px 1200 --mm 90`
    Vinyl banner: add `--kind vinyl`. The shop gives a number: add `--min-ppi 150`.
-5. Total ink, the C M Y K percents in order:
+5. Total ink, the C M Y K percents in order (80, not 0.8):
 `python <skill folder>/scripts/print_check.py ink 80 70 60 90`
 6. Read the output:
    - `ผ่านทุกข้อ` = this one check passed, not the whole file

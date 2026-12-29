@@ -29,7 +29,10 @@
     ],
     "funds.#.terPct": [
       0.05,
-      "Write 1.8% as 1.8, not 0.018"
+      "Write 1.8% as 1.8, not 0.018. The factsheet really says less than 0.05%: use 0.05 and say so"
     ]
+  },
+  "input": {
+    "grossReturnPct": 7
   }
 }

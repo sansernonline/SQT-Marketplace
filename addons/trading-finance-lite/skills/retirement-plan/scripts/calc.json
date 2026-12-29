@@ -16,7 +16,8 @@
     "returnPct": 15,
     "inflationPct": 15,
     "spendMonthly": 300000,
-    "assets.#.returnPct": 15
+    "assets.#.returnPct": 15,
+    "sso.monthsNow": 600
   },
   "fields": [
     "age",
@@ -26,6 +27,7 @@
     "inflationPct",
     "returnPct",
     "sso.monthsNow",
+    "sso.monthsPerYear",
     "sso.avgWage",
     "assets.#.name",
     "assets.#.balance",
@@ -47,12 +49,16 @@
       "Write the whole amount in baht"
     ],
     "sso.monthsNow": [
-      12,
-      "Count months, not years: 10 years = 120. Under 12 months: leave it out"
+      36,
+      "Count months, not years: 15 years = 180. Really under 3 years: write 0 and say so"
     ],
     "assets.#.returnPct": [
       0.5,
       "Write 5% as 5, not 0.05"
+    ],
+    "sso.avgWage": [
+      1650,
+      "Write the monthly wage in baht"
     ]
   }
 }

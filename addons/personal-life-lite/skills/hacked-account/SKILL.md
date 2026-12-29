@@ -7,14 +7,15 @@ description: Use when an account is hacked or money was sent to a scammer, โ�
 
 Give the steps in this order. Keep each step to 1 or 2 lines. Skip a step that does not fit.
 
-1. Money left the account, or a card number, OTP or bank app is at risk: โทรธนาคารตามเบอร์หลังบัตรทันที ขออายัดบัตรและบัญชี.
-2. Money was lost: call **1441** (24 hours). Have ready the slip, time, amount and the account it went to.
-3. Use another safe device. เปลี่ยนรหัสผ่านอีเมลก่อน, because every other password is reset through it. Then ออกจากระบบทุกเครื่อง and turn on ยืนยันตัวตน 2 ขั้น.
-4. Do the same for the bank, Apple or Google, LINE and Facebook.
-5. The phone shows "No service" while others have signal: someone may have taken the number. Call the mobile operator, block the SIM, bring the ID card.
-6. Warn family and friends another way, by phone or in person.
-7. Keep proof: screenshots, slips, links, call log. Then report to the police.
-8. Next day: change every password that was reused, remove any app a caller told you to install.
+1. A caller or link made the user install an app: turn off Wi-Fi and mobile data, remove the app now, and use another phone for every call below.
+2. Money left the account, or a card number, OTP or bank app is at risk: โทรธนาคารตามเบอร์หลังบัตรทันที ขออายัดบัตร บัญชี และแอปธนาคาร.
+3. Money was lost: call **1441** (24 hours) with the slip, time, amount and account. Then report at www.thaipoliceonline.go.th **within 72 hours**, or the freeze can end. Keep the case number.
+4. Use another safe device. เปลี่ยนรหัสผ่านอีเมลก่อน, because every other password is reset through it. Then ออกจากระบบทุกเครื่อง and turn on ยืนยันตัวตน 2 ขั้น.
+5. Do the same for the bank, Apple or Google, LINE and Facebook.
+6. The phone shows "No service" while others have signal: someone may have taken the number. Call the mobile operator, block the SIM, bring the ID card.
+7. Warn family and friends another way, by phone or in person.
+8. Keep proof: screenshots, slips, links, call log.
+9. Next day: change every password that was reused. An app was installed: back up the photos, then factory-reset the phone.
 
 First ask only this: มีเงินออกจากบัญชีไหม. Give the steps in the same answer, do not wait.
 

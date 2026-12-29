@@ -5,7 +5,7 @@ description: Use for when medicine runs out, ยาจะหมดเมื่�
 
 # When medicine runs out
 
-First: chest pain, trouble breathing, fainting, signs of a stroke (weak on one side, unclear speech), heavy bleeding, or too much medicine taken: say call 1669 now, before anything else.
+First: chest pain, trouble breathing, fainting, a seizure, swelling of the face or throat, signs of a stroke (weak on one side, unclear speech), heavy bleeding, or too much medicine taken: say call 1669 now, before anything else. Thoughts of self-harm: 1323, 24 hours.
 
 Always run the script before you answer, even when the question looks easy. Do not count days yourself. The script does it from today's date. Answer only in the language the user wrote.
 

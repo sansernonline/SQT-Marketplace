@@ -13,7 +13,7 @@ Always run the script before you answer, even when the question looks easy. Do n
    - `stop` = price where they sell at a loss
 2. No stop price: ask for it and do not give a number of shares.
 3. Run: `node <skill folder>/scripts/calc.mjs capital=200000 entry=20 stop=19`
-4. The risk is 1% of the port. If the user says 2%, add `riskPct=2`. Never go above 2. A limit on one share, such as 10% of the port: add `maxPositionPct=10`. Lots of 100 are already counted.
+4. The risk is 1% of the port. If the user says 2%, add `riskPct=2`. Never go above 2. One share is at most 10% of the port, so the real risk can be under 1%: say so. The user gives another limit: `maxPositionPct=15`. Lots of 100 are already counted.
 5. Answer with the number after **ผล:** and the money at risk, both from the output.
 
 Example answer: ซื้อได้ 1,000 หุ้น มูลค่า 20,000 บาท ถ้าถึงจุดตัดขาดทุนจะเสีย 1,000 บาท

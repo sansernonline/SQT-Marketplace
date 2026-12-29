@@ -93,6 +93,26 @@ test("buildInput: a list in one word becomes rows, with or without spaces, and a
   assert.throws(() => buildInput(["results=1", "trades.0.r=1"], config), /not both/);
 });
 
+test("buildInput: list items follow max, minus too, and a thousands comma is refused", () => {
+  const config = { fields: ["results", "trades.#.r"], text: ["results"], lists: { results: ["trades", "r"] }, max: { "trades.#.r": 100 } };
+  for (const words of [["results=2000,-1"], ["results=1,-1000"], ["trades.0.r=-1000"]]) assert.throws(() => buildInput(words, config), /is over 100/);
+  assert.throws(() => buildInput(["results=+2,000,-1"], config), /"000" is not a number/);
+});
+
+test("buildInput: numbers, anyOf, known and ratios stop a value that would be ignored or in the wrong unit", () => {
+  const must = { fields: ["must.#.max", "must.#.criterion"], numbers: ["must.#.max"], anyOf: { must: ["min", "max"] } };
+  assert.throws(() => buildInput(["must.0.max=20000บาท"], must), /must be a number/);
+  assert.throws(() => buildInput(["must.0.criterion=price"], must), /needs min or max/);
+  const same = { text: ["name", "criterion"], known: { "must.#.criterion": ["options.#.values.*"], "options.#.values.*": ["criteria.#.name", "must.#.criterion"] } };
+  const right = ["criteria.0.name=price", "options.0.values.price=5"];
+  assert.doesNotThrow(() => buildInput(right, same));
+  for (const word of ["must.0.criterion=budget", "must.0.max=5", "options.0.values.battery=8"]) assert.throws(() => buildInput([...right, word], same), /Use the same name in both/);
+  const unit = { ratios: [{ of: ["price", "shares"], by: ["equity", "unit"], low: 0.02, high: 200, hint: "Check unit" }] };
+  const company = (equity, by) => buildInput(["price=40", "shares=1000000000", `equity=${equity}`, `unit=${by}`], unit);
+  for (const [equity, by] of [[20000, 1], [20000, 1000], [2e10, 1e6]]) assert.throws(() => company(equity, by), /Check unit/);
+  assert.doesNotThrow(() => company(-20000, 1e6));
+});
+
 test("the real repo has 0 errors", () => {
   const map = JSON.parse(readFileSync(join(ROOT, "scripts/sync/lite.json"), "utf8"));
   assert.deepEqual(problems(ROOT, map).errors, []);

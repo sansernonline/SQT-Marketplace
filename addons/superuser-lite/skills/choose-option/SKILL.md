@@ -14,12 +14,11 @@ Always run the script before you answer, even when the question looks easy. Do n
 5. Run. A criterion name is one word with no space and no dot (ระยะทาง, not "ระยะทาง กม."), the same in `criteria` and `values`:
 `node <skill folder>/scripts/calc.mjs criteria.0.name=ราคา criteria.0.weight=5 criteria.0.better=low criteria.1.name=แบต criteria.1.weight=3 criteria.1.better=high must.0.criterion=ราคา must.0.max=25000 options.0.name=A options.0.values.ราคา=18000 options.0.values.แบต=8 options.1.name=B options.1.values.ราคา=22000 options.1.values.แบต=12 options.2.name=C options.2.values.ราคา=29000 options.2.values.แบต=14`
    Units: the user's own, the same for every option. Next item: next number.
-6. Read the line `ผล`. `อันดับ 1 นิ่ง` = name the winner. `ยังไม่นิ่ง` = show the top options and why, and let the user choose.
+6. Read the line `ผล`. `อันดับ 1 นิ่ง` = name the winner. Leads by 0 = say it is a tie. `ยังไม่นิ่ง` = show the top options and why, and let the user choose.
 7. Also say which options were cut (`ตัดทิ้ง`) and why.
 
 Example answer: แนะนำ A (63 คะแนน นำ B อยู่ 25 คะแนน) ส่วน C ตัดออกเพราะราคา 29,000 เกินงบ 25,000
 
 Never:
 - invent a score, price or weight
-- add up points yourself
 - decide money, law or health for the user

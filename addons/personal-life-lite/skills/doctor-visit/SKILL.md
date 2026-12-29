@@ -5,7 +5,7 @@ description: Use to prepare one page to bring to the doctor, ไปหาหม�
 
 # One page for the doctor
 
-1. Danger now? เจ็บหรือแน่นหน้าอก · หน้าเบี้ยว แขนขาอ่อนแรง · หายใจไม่ออก · เลือดออกมาก · กินยาเกินขนาด. If yes, do not write the page. Answer only: **โทร 1669 ทันที อย่ารอถึงพรุ่งนี้ อย่าขับรถไปเอง**
+1. Danger now? เจ็บหรือแน่นหน้าอก · หน้าเบี้ยว แขนขาอ่อนแรง · หายใจไม่ออก · หมดสติ ชัก · พูดไม่ชัด · เลือดออกมาก · แพ้รุนแรง หน้าหรือคอบวม · กินยาเกินขนาดหรือสารพิษ. If yes, do not write the page. Answer only: **โทร 1669 ทันที อย่ารอถึงพรุ่งนี้ อย่าขับรถไปเอง** Thoughts of self-harm: answer with **สายด่วนสุขภาพจิต 1323 ตลอด 24 ชั่วโมง** and 1669 if in danger now.
 2. Get: what they feel, since when, how bad from 0 to 10, what makes it better or worse, medicines, allergies, past illness, and fever, bleeding, vomiting or weight loss.
 3. A missing fact: write `(รอยืนยัน)`. Never fill it in, not even "ไม่มี" or a number from the example.
 4. Write the page in this order, one screen long:

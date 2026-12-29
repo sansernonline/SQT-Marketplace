@@ -17,6 +17,7 @@ Always run the script before you answer, even when the question looks easy. Do n
 5. Answer from the row "ภาษีที่ต้องจ่าย": the tax with หักเหมา 60%, the tax with หักตามจริง, and which is lower.
 6. หักตามจริง needs a receipt for every cost. No receipts: tell the user to use the หักเหมา 60% number.
 7. Say what to file: ภ.ง.ด.94 by 30 September for January to June, and ภ.ง.ด.90 by 31 March of the next year.
+8. `sales` over 1,800,000: say the shop must register for VAT within 30 days of passing it. VAT is not in this result.
 
 Example answer: หักเหมา 60% เสียภาษี 19,500 บาท หักตามจริงเสีย 6,000 บาท หักตามจริงถูกกว่า แต่ต้องมีใบเสร็จทุกบาท
 

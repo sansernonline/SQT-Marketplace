@@ -13,7 +13,8 @@ Every number comes from code output.
    - read all as text (`dtype=str`), then convert each column
    - encoding `utf-8-sig`, then `cp874` for old Thai files
    - remove `,` from numbers · blank means unknown, not 0 · year above 2400 is BE, subtract 543
-   - drop total rows and duplicate rows
+   - drop total rows
+   - drop a row only when every column, order number too, equals another row. One order can hold many items: keep them. No order number: keep equal rows and say so
    - print how many rows were read and dropped
 4. Check: do the parts (months, branches) add up to the grand total?
 5. Answer in one sentence with the number, then the limits (missing rows, short period). A guess about the cause: label it `อนุมาน`.

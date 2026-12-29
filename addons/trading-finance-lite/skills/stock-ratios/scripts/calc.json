@@ -39,5 +39,42 @@
       100000,
       "Write all digits: 1,000 ล้านหุ้น = 1000000000"
     ]
-  }
+  },
+  "ratios": [
+    {
+      "of": [
+        "price",
+        "shares"
+      ],
+      "by": [
+        "equity",
+        "unit"
+      ],
+      "low": 0.02,
+      "high": 200,
+      "hint": "Check unit and shares: 20,000 ล้านบาท is unit=1000000 and 20000, 1,000 ล้านหุ้น is 1000000000"
+    },
+    {
+      "of": [
+        "netProfit"
+      ],
+      "by": [
+        "equity"
+      ],
+      "low": 0,
+      "high": 5,
+      "hint": "Write netProfit and equity in the same unit"
+    },
+    {
+      "of": [
+        "totalLiabilities"
+      ],
+      "by": [
+        "equity"
+      ],
+      "low": 0,
+      "high": 100,
+      "hint": "Write totalLiabilities and equity in the same unit"
+    }
+  ]
 }
