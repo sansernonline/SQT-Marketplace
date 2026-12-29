@@ -1436,8 +1436,8 @@ const isRelativePath = (c) => !/^([A-Za-z]:[\\/]|[\\/~@])/.test(c) && !DOMAIN_ST
 // human-writing ข้อ 4 ให้บอก path เต็มของโฟลเดอร์ครั้งเดียวแล้วตามด้วยชื่อไฟล์ และใช้ชื่อเปล่าได้หลังบอก path เต็มแล้ว ด่านเดิมบล็อกทั้งสองแบบ
 // (Lite Viewer 2026-12-22 · 28 · 29) · ผ่อนเฉพาะชื่อที่ไม่มีโฟลเดอร์ และต้องมีโฟลเดอร์เต็มในบรรทัดเดียวกันหรือที่บรรทัดนำของรายการ หรือ path เต็มของชื่อนั้นมาก่อน
 const FULL_PATH = /^([A-Za-z]:[\\/]|~[\\/]|\\\\\w|%\w+%[\\/]|\/(home|Users|tmp|var|opt|etc|mnt|usr|srv|root)(\/|$))/;
-const SAME_FOLDER = /โฟลเดอร์เดียวกัน|\bsame folder\b/i, LIST_ITEM = /^\s*([-*+]|\d+[.)])\s/;
-const isFolder = (path) => !/\.[A-Za-z]\w{0,4}$/.test(path);
+const SAME_FOLDER = /โฟลเดอร์เดียวกัน|\bsame folder\b/i, FOLDER_ITEM = /^\s*(([-*+]|\d+[.)])\s|\|)/;
+const isFolder = (path) => !/[^\\/.]\.[A-Za-z]\w{0,4}$/.test(path);
 const indentOf = (l) => l.length - l.trimStart().length;
 export function pathGate(text) {
   const found = [], fullNames = new Set();
@@ -1450,9 +1450,10 @@ export function pathGate(text) {
     const spans = [...line.matchAll(/`([^`\n]+)`/g)].map(([, c]) => ({ raw: c.trim(), path: c.trim().replace(/(:\d+(:\d+)?|#L\d+(-L?\d+)?)$/, "") }));
     const fullHere = spans.filter(({ path }) => FULL_PATH.test(path));
     for (const { path } of fullHere) fullNames.add(path.split(/[\\/]/).pop());
-    const underFolder = folderLine !== null && LIST_ITEM.test(line) && (!LIST_ITEM.test(folderLine) || indentOf(line) > indentOf(folderLine));
+    const underFolder = folderLine !== null && FOLDER_ITEM.test(line) && (!FOLDER_ITEM.test(folderLine) || indentOf(line) > indentOf(folderLine));
     if (line.trim() && !underFolder) folderLine = fullHere.some(({ path }) => isFolder(path)) ? line : null;
     const folderKnown = underFolder || folderLine === line || (fullHere.length > 0 && SAME_FOLDER.test(line));
+    if (folderKnown) for (const { path } of spans) if (!/[\\/]/.test(path)) fullNames.add(path);
     if (!(inHandback || asksToView(line.replace(EVIDENCE_TAG, "")))) continue;
     for (const { raw, path } of spans) {
       const located = !/[\\/]/.test(path) && (folderKnown || fullNames.has(path));
@@ -3087,6 +3088,13 @@ function selfTest() {
       && /1 file path\(s\)/.test(pathGate("ไฟล์อยู่ที่ `C:/W/dist/`\n- `a.apk`\n\nเสร็จแล้ว\n- เปิด `board.png`") ?? "")
       && /1 file path\(s\)/.test(pathGate("เปิด `board.png` ได้เลย ส่วน log อยู่ที่ `C:/Temp/run.log`") ?? "")
       && /1 file path\(s\)/.test(pathGate("เปิด `board.png` แล้วเรียก `/api/users`") ?? "")]);
+  gates.push(["path gate: ชื่อที่บอกโฟลเดอร์แล้วใช้ซ้ำได้ · โฟลเดอร์ชื่อขึ้นต้นด้วยจุด · ตารางใต้บรรทัดโฟลเดอร์ → ผ่าน", [], true, () =>
+    // ผู้ตรวจ PR #368 รอบ 2
+    pathGate("Saved in `D:/x/`: `a.pdf`\n\nOpen `a.pdf` to check.") === null
+      && pathGate("ผลอยู่ใน `D:/x/`\n- `a.pdf`\n\nเสร็จแล้ว\n\nเปิด `a.pdf`") === null
+      && pathGate("Open `a.txt` in `D:/x/.git`") === null
+      && pathGate("Open these, in `D:/x/`\n\n| # | file |\n|---|---|\n| 1 | open `a.pdf` |") === null
+      && /1 file path\(s\)/.test(pathGate("Saved in `D:/x/`: `a.pdf`\n\nOpen `b.pdf` to check.") ?? "")]);
   gates.push(["path gate: ชวนเปิด ดู ตรวจ เลือกไฟล์ ด้วย path ย่อ → เตือน · path เต็ม · ไม่มีคำชวน · รุ่น · ในบล็อกโค้ด → ผ่าน", [], true, () => {
     // ข้อความจริงจากคำตอบ 2026-12-15 ที่เจ้าของทักว่าให้ path เต็ม
     const real = "คำขอ: R286.1 เสร็จ (ค้นจาก 9 แหล่ง ผลอยู่ใน `_to_delete/2026-12-15-design-process/central-pattern.md`)";
