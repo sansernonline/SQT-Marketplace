@@ -61,9 +61,9 @@
       "by": [
         "equity"
       ],
-      "low": 0,
+      "low": 0.0005,
       "high": 5,
-      "hint": "Write netProfit and equity in the same unit"
+      "hint": "Write netProfit and equity in the same unit: 1.2 พันล้าน = 1200 with unit=1000000"
     },
     {
       "of": [
@@ -72,9 +72,9 @@
       "by": [
         "equity"
       ],
-      "low": 0,
+      "low": 0.01,
       "high": 100,
-      "hint": "Write totalLiabilities and equity in the same unit"
+      "hint": "Write totalLiabilities and equity in the same unit: 1.2 พันล้าน = 1200 with unit=1000000"
     }
   ]
 }

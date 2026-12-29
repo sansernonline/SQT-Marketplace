@@ -13,7 +13,7 @@ Always run the script before you answer, even when the question looks easy. Do n
    - `returnPct` = return on new savings, % per year. Not known: use 5 and say it is assumed.
 2. If they have them, add:
    - `sso.monthsNow` = months of social security (ม.33 or ม.39) paid so far. 10 years = 120. Stopped paying: add `sso.monthsPerYear=0`. ม.40: leave `sso` out
-   - `sso.avgWage` = average wage a month. ม.39: always 4800
+   - `sso.avgWage` = average wage a month. ม.39 for the last 5 years before retiring: 4800
    - `assets.0.name` `assets.0.balance` `assets.0.monthly` = savings now and baht added per month. Next one: `assets.1.`
    - `assets.0.returnPct` = its own return, if the user gives one
    - `planToAge` = age the money must last to. The user says "ถึง 90": `planToAge=90`

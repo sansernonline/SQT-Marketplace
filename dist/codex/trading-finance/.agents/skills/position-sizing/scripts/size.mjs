@@ -132,7 +132,9 @@ export function report(input, r) {
     '',
   ];
   if (r.size === 0) {
-    lines.push('**ผล:** ขนาดเป็น 0 · stop กว้างเกินสำหรับบัญชีนี้ · ข้ามไม้นี้ (ไม่ขยาย risk%)');
+    // The risk budget alone allows a lot: the cap is what stops the trade, so moving the stop would not help
+    const capped = r.limits?.risk > 0;
+    lines.push(`**ผล:** ขนาดเป็น 0 · ${capped ? `1 ล็อต (${fmt(r.step)} ${r.unit}) เกิน${BOUND_TEXT[r.limits.concentration === 0 ? 'concentration' : 'liquidity']} · ขยับ stop ไม่ช่วย` : 'stop กว้างเกินสำหรับบัญชีนี้'} · ข้ามไม้นี้ (ไม่ขยาย risk%)`);
   } else {
     const value = r.value === null ? '' : ` · มูลค่า ${fmt(r.value)} บาท (${fmt(r.valuePct, 1)}% ของทุน)`;
     lines.push(`**ผล:** ${fmt(r.size, decimalsOf(r.step))} ${r.unit}${value} · ความเสี่ยงจริง ${fmt(r.realRisk, 2)} ${money} (${fmt((r.realRisk / input.capital) * 100, 2)}%)`);

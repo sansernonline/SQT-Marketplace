@@ -59,6 +59,14 @@
     "sso.avgWage": [
       1650,
       "Write the monthly wage in baht"
+    ],
+    "assets.#.balance": [
+      100,
+      "Write the whole amount in baht: 1.5 ล้าน = 1500000"
+    ],
+    "assets.#.monthly": [
+      100,
+      "Write the whole amount in baht: 1.5 ล้าน = 1500000"
     ]
   }
 }

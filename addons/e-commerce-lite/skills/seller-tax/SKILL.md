@@ -9,7 +9,7 @@ Always run the script before you answer, even when the question looks easy. Do n
 
 1. This card is for one person who sells goods and has no other income. A company, or a seller with a salary too: say an accountant must calculate it.
 2. Get for the whole year, in baht:
-   - `sales` = all sales from every channel, before platform fees
+   - `sales` = all sales from every channel, before platform fees. Monthly sales: × 12, and say the yearly number you used
    - `actual_expenses` = all real costs of the shop. Not known, or the user asks only about หักเหมา: use 0, answer only with the หักเหมา 60% number, and say so.
 3. Run:
 `node <skill folder>/scripts/calc.mjs sales=1200000 actual_expenses=900000`
