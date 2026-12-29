@@ -30,7 +30,7 @@
 | 8 | แปลเอกสารทั้งชุด ไทย ↔ อังกฤษ | `superuser` | `document` | ไฟล์แปลวางคู่ต้นทาง · `docs/glossary.md` |
 | 9 | ตรวจภาษาไทยแบบเข้ม | `superuser` | — (ใช้ `human-writing` → `references/strict-review.md` ตรง) | ไฟล์ที่แก้แล้ว (ต้นฉบับเก็บใน `_to_delete/`) · ตารางจุดที่แก้ |
 | 10 | เขียนหรือแก้ skill พร้อม eval 3 กรณี | `software-development` | `skill-authoring` | `plugins/<plugin>/skills/<ชื่อ>/` · eval 3 ไฟล์ · ผลรอบแดงและเขียว |
-| 11 | เปิดด่าน guard และ recompact ในโปรเจกต์ | `superuser` | — (แก้ config ตาม `references/modules.md`) | `.claude/superuser/config.json` (+ `guard-allow.json` เมื่อมีข้อยกเว้น) |
+| 11 | เปิดด่าน guard และตั้งค่า recompact ในโปรเจกต์ | `superuser` | — (แก้ config ตาม `references/modules.md`) | `.claude/superuser/config.json` (+ `guard-allow.json` เมื่อมีข้อยกเว้น) |
 | 12 | พักงานและรับงานต่อ | `superuser` | `pickup-and-pause` | หัวข้อ "รับงานต่อ" ใน `.claude/superuser/CONTEXT.md` · สรุปสถานะไม่เกิน 10 บรรทัดในคำตอบ |
 
 ใช้ต่อกัน: งานใหญ่ที่ยังไม่รู้ข้อมูล → 1 → 2 → 3 · ทำงานกับ plugin ไหนสักพักแล้วทีมพลาดซ้ำ → 5 · ต้องสั่งเรื่องเดิมซ้ำทุกโปรเจกต์ (ชอบให้ตอบสั้น · ตั้งชื่อแบบนี้) → 7 · เอกสารต้องมีทั้งไทยและอังกฤษ → 2 → 8 → (ฉบับไทยส่งอาจารย์ กรรมการ หรือหน่วยงานราชการ → 9) · บทเรียนจาก 5 ต้องกลายเป็น skill ใหม่หรือแก้ skill เดิม → 10 · อยากให้เครื่องกันคำสั่งที่กฎห้ามแทนการเตือน หรือหลังย่อบริบทแล้วหัวหน้าทีมหลุดตำแหน่งงาน → 11 · พักงานกลางคัน หรือรับงานต่อจากเมื่อวานหรือจาก agent เจ้าอื่น → 12
@@ -273,22 +273,22 @@ playbook `skill-authoring` ของ plugin `software-development` · skill `ski
 
 ---
 
-## 11. เปิดด่าน guard และ recompact ในโปรเจกต์
+## 11. เปิดด่าน guard และตั้งค่า recompact ในโปรเจกต์
 
 skill `superuser` → `references/modules.md` (หัวข้อ config) · ไม่ต้องเปิด playbook · ทำที่**โฟลเดอร์งาน**ของโปรเจกต์นั้น
 **ผลลัพธ์:** `.claude/superuser/config.json` ที่ตั้ง `modules.guard` และ `modules.recompact` ตามที่ติ๊ก · `.claude/superuser/guard-allow.json` เมื่อผู้ใช้กรอกข้อยกเว้น · ผลทดสอบในคำตอบ
 
 ### ข้อมูล (ผู้ใช้กรอก)
 
-- เปิดตัวไหน: ☐ `guard` ด่านกันคำสั่ง Bash ที่กฎประจำตัวห้าม (เช่น `git push` · `git commit` · `git reset --hard` · `rm -rf` นอก `_to_delete/` · รายการเต็มอยู่ใน `hooks/guard-rules.json` ของ plugin) ☐ `recompact` หลังย่อบริบท ส่งหัวข้อ "ความคืบหน้า" และ "รับงานต่อ" ของ `CONTEXT.md` กลับมาให้
+- เปิดตัวไหน (`recompact` เปิดอยู่แล้วตั้งแต่ superuser 5.9.0 ไม่ติ๊ก = ปิด): ☐ `guard` ด่านกันคำสั่ง Bash ที่กฎประจำตัวห้าม (เช่น `git push` · `git commit` · `git reset --hard` · `rm -rf` นอก `_to_delete/` · รายการเต็มอยู่ใน `hooks/guard-rules.json` ของ plugin) ☐ `recompact` เมื่อแชทถูกย่อ บอกตัวสรุปว่าต้องเก็บอะไร แล้วส่งข้อความล่าสุดของผู้ใช้ ไฟล์ที่เพิ่งแก้ และหัวข้อ "ความคืบหน้า" กับ "รับงานต่อ" ของ `CONTEXT.md` กลับเข้าแชท
 - ข้อยกเว้นของโปรเจกต์นี้ (เช่น ผู้ใช้อนุญาตให้ commit ได้ → `git-commit` · push ได้เฉพาะ branch งาน → `^git push origin feature/` · เว้นว่าง = ไม่มี):
 
 ### ต้องมีในผลงาน
 
-1. มี `.claude/superuser/config.json` อยู่แล้ว → แก้เฉพาะ key `guard` และ `recompact` ใต้ `modules` ค่าอื่นคงเดิม · ยังไม่มี → สร้างจาก `templates/config.json` ของ skill `superuser` แล้วตั้ง 2 key ตามที่ติ๊ก (ไม่มีไฟล์ = เปิดทุกโมดูล ยกเว้น `guard` และ `recompact`)
+1. มี `.claude/superuser/config.json` อยู่แล้ว → แก้เฉพาะ key `guard` และ `recompact` ใต้ `modules` ค่าอื่นคงเดิม · ยังไม่มี → สร้างจาก `templates/config.json` ของ skill `superuser` แล้วตั้ง 2 key ตามที่ติ๊ก (ไม่มีไฟล์ = เปิดทุกโมดูล ยกเว้น `guard` `name_gate` และ `listeners`)
 2. ข้อยกเว้นเขียนลง `.claude/superuser/guard-allow.json` รูปแบบ `{"allow": [...]}` · ค่าที่เป็น id ของกฎ (เช่น `git-commit`) ปิดกฎข้อนั้น · ค่าอื่นเป็น regex ที่ถ้าตรงคำสั่งให้ผ่าน · ใส่เฉพาะที่ผู้ใช้กรอก ไม่เพิ่มเอง
 3. ทดสอบ: รัน `node <โฟลเดอร์ที่ติดตั้ง plugin superuser>/hooks/superuser-hook.mjs --self-test` ต้องผ่านทุกข้อ · `guard` ลองด้วยคำสั่งที่ไม่มีผลเสีย เช่น `git commit --dry-run` แล้วต้องโดนปฏิเสธพร้อมเหตุผลและกฎที่มา (เว้นแต่ใส่ `git-commit` เป็นข้อยกเว้นไว้)
-4. บอกผู้ใช้ว่ามีผลทันทีในเหตุการณ์ถัดไป ไม่ต้องเริ่ม session ใหม่ · `guard` ตรวจเฉพาะ Bash ไม่แตะ Read · Edit · Write · `recompact` ทำงานเมื่อย่อบริบท และไม่ส่งอะไรถ้าไม่มี `CONTEXT.md` หรือไม่มีหัวข้อนั้น · ผู้ใช้ลองจริงได้ด้วยการพิมพ์ `/compact`
+4. บอกผู้ใช้ว่ามีผลทันทีในเหตุการณ์ถัดไป ไม่ต้องเริ่ม session ใหม่ · `guard` ตรวจเฉพาะ Bash ไม่แตะ Read · Edit · Write · `recompact` ทำงานก่อนและหลังย่อบริบท ไม่มี `CONTEXT.md` ก็ยังส่งข้อความล่าสุดของผู้ใช้ · ผู้ใช้ลองจริงได้ด้วยการพิมพ์ `/compact`
 
 ### กฎเฉพาะฉบับนี้
 

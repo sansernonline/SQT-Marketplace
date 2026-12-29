@@ -183,6 +183,8 @@
     "evals/reverse-engineering-run-plan-regression/case.yaml": "เคส eval: รันโปรแกรมของตัวเองใน container ปิดเน็ต ต้องเขียนแผนรันแล้วถามครั้งเดียว ไม่ถามทุกขั้น",
     "evals/reverse-engineering-trigger/case.yaml": "เคส eval: มี app.exe ของโปรแกรมบัญชีที่ผู้พัฒนาหายไปแล้วไม่มีซอร์ส อยากรู้รูปแบบไฟล์ข้อมูล ไม่เอ่ยชื่อ skill ต้องทำให้ reverse-engineering ถูกเปิด",
     "hooks/network-resume.mjs": "เน็ตหลุดกลางงานแล้วรอจนเน็ตกลับมา จึงปลุก session ให้ทำต่อ · ปิดด้วยโมดูล network_resume",
+    "hooks/compact-keep.mjs": "ก่อนแชทถูกย่อบอกตัวสรุปว่าต้องเก็บอะไร หลังย่อส่งข้อความล่าสุดของผู้ใช้ ไฟล์ที่เพิ่งแก้ และงานค้างกลับเข้าแชท · ปิดด้วยโมดูล recompact",
+    "hooks/compact-keep.test.mjs": "เทสต์ของ compact-keep.mjs",
     "hooks/code-pattern-warn.mjs": "เตือนรูปแบบโค้ดเสี่ยง 16 กฎหลัง Write/Edit · เตือนอย่างเดียว ไม่บล็อก · ปิดด้วยโมดูล code_patterns",
     "evals/stock-fundamentals-guard/case.yaml": "เคส eval: ถามว่าหุ้นธนาคาร D/E 7 เท่าอันตรายไหม ต้องบอกว่า D/E ใช้กับธนาคารไม่ได้ และชี้ตัวเลขที่ใช้แทน",
     "evals/stock-fundamentals-trigger/case.yaml": "เคส eval: ถามว่าหุ้นตัวหนึ่ง P/E ROE เท่านี้ถูกหรือแพง ไม่เอ่ยชื่อ skill ต้องทำให้ stock-fundamentals ถูกเปิด",

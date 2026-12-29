@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 1.1.3 — 2026-12-29
+
+- แม่แบบ `config.json`: `recompact` เปิดเป็นค่าเริ่มตาม superuser 5.9.0
+
 ## 1.1.2 — 2026-12-29
 
 - แม่แบบ `config.json` มีสวิตช์ครบทุกตัวตาม superuser 5.8.1 (เพิ่ม `auto_clean` `low_memory` `claim_check` `package_check` `context_trim`)

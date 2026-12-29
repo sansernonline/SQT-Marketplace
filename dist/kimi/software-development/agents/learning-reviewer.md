@@ -28,6 +28,12 @@ The user corrected the team · a step failed and no skill covered the fix · a s
 
 Skip one-off slips, things for this one project or user only, and anything already in `IMPROVEMENTS.md`. Before calling anything a gap, grep the plugin's `skills/` for it — a rule that exists but was never opened is a routing lesson, not a missing one.
 
+Never propose these as lessons, because they harden into wrong rules (Hermes Agent users report memory that degrades this way, [issue 173233](https://github.com/NousResearch/hermes-agent/issues/173233), viewed 2026-12-29):
+
+- "Tool X is broken" or "Y does not work here". Write the error, the version and the date in the note, and propose a lesson only for the way that worked.
+- An attempt that was never resolved. It is an open item for "รับงานต่อ", not a lesson.
+- A temporary workaround without its end. State the condition it depends on (version, setting, outage) and how to tell it is no longer needed.
+
 A correction that arrives **after** a `review` line says ผ่าน means the reviewer has a blind spot — that lesson goes to `reviewer.md` or a check, not to the maker's skill. `log/SUMMARY.md` counts these per day (column "รีวิวผ่านแล้วผู้ใช้ยังแก้", count/passing reviews and %): a high rate is that blind spot repeating, so the fix goes to the same place — but the flag comes from a word list, so read each `prompt` before citing it.
 
 ## How to find the cause
