@@ -30,8 +30,11 @@ const REBUILT = {
 };
 // Places that may hold a finished product or something kept on purpose are not even entered
 const SKIP = new Set([".git", "_to_delete", ".venv", "venv", "dist", "publish", "release", "releases", "backup", "keep"]);
+export const NO_REPOSITORY = "not in a git repository";
 const PROGRAM_DATA = "a program run from here may have saved data in it: look inside, then delete it by hand";
-const TWO_LEVELS = { bin: ["Debug", /\.(cs|fs|vb)proj$/], target: ["debug", /^Cargo\.toml$/] };
+const DOTNET_PROJECT = /\.(cs|fs|vb)proj$/;
+// Cargo keeps the finished program directly in target/debug and target/release; these folders beside it hold only what the next build makes again
+const CARGO_PARTS = ["debug", "release"].flatMap((profile) => ["deps", "build", "incremental", ".fingerprint"].map((part) => [profile, part]));
 
 const entries = (dir) => { try { return readdirSync(dir, { withFileTypes: true }); } catch { return []; } };
 const sizeOf = (dir) => entries(dir).reduce((sum, e) => { try { return sum + (e.isDirectory() ? sizeOf(join(dir, e.name)) : lstatSync(join(dir, e.name)).size); } catch { return sum; } }, 0);
@@ -44,9 +47,12 @@ export function findLeftovers(root) {
       if (!e.isDirectory() || SKIP.has(e.name.toLowerCase())) continue; // a link is not a directory here
       const path = join(dir, e.name), rule = Object.hasOwn(REBUILT, e.name) && REBUILT[e.name](names);
       if (rule) { found.push({ path, doubt: rule === true ? "" : rule }); continue; }
-      const [inner, beside] = Object.hasOwn(TWO_LEVELS, e.name) ? TWO_LEVELS[e.name] : [];
-      if (inner && names.some((n) => beside.test(n))) {
-        if (entries(path).some((x) => x.isDirectory() && x.name === inner)) found.push({ path: join(path, inner), doubt: PROGRAM_DATA });
+      if (e.name === "bin" && names.some((n) => DOTNET_PROJECT.test(n))) {
+        if (entries(path).some((x) => x.isDirectory() && x.name === "Debug")) found.push({ path: join(path, "Debug"), doubt: PROGRAM_DATA });
+        continue;
+      }
+      if (e.name === "target" && names.includes("Cargo.toml")) {
+        for (const [profile, part] of CARGO_PARTS) if (entries(join(path, profile)).some((x) => x.isDirectory() && x.name === part)) found.push({ path: join(path, profile, part), doubt: "" });
         continue;
       }
       walk(path);
@@ -71,7 +77,7 @@ function lastUsedMs(path) {
 const holdsRepository = (dir) => entries(dir).some((e) => e.name.toLowerCase() === ".git" || (e.isDirectory() && holdsRepository(join(dir, e.name))));
 
 // Everything that shows where the running programs live · fails when the list cannot be read, and then nothing is deleted
-function programPaths() {
+export function programPaths() {
   const plain = (text) => String(text ?? "").replaceAll("\\", "/").toLowerCase();
   const all = snapshot(), own = new Set([process.pid]); // this script and the shells and session above it
   for (let up = process.ppid; up && !own.has(up); up = all.find((p) => p.pid === up)?.parent) own.add(up);
@@ -82,15 +88,24 @@ function programPaths() {
   });
 }
 
+// A .git in any folder above, even a broken one
+const isInRepository = (dir) => existsSync(join(dir, ".git")) || (dirname(dir) !== dir && isInRepository(dirname(dir)));
+
+// Why git says this may not be made again, or ""
+export function gitDoubt(path) {
+  if (holdsRepository(path)) return "holds another git repository";
+  const around = dirname(path), ignored = git(around, "check-ignore", "-q", path);
+  if (ignored.status === 1) return "git does not ignore it";
+  if (ignored.status !== 0) return isInRepository(around) ? "git cannot read the repository around it" : NO_REPOSITORY;
+  const tracked = git(around, "ls-files", "--", path);
+  return tracked.status !== 0 || tracked.stdout.trim() ? "git tracks a file inside it" : "";
+}
+
 export function judge({ path, doubt }, { days, now = Date.now(), programs }) {
   if (doubt) return doubt;
-  const around = dirname(path);
-  const ignored = git(around, "check-ignore", "-q", path);
-  if (ignored.status !== 0) return ignored.status === 1 ? "git does not ignore it" : "not in a git repository";
-  const tracked = git(around, "ls-files", "--", path);
-  if (tracked.status !== 0 || tracked.stdout.trim()) return "git tracks a file inside it";
-  if (holdsRepository(path)) return "holds another git repository";
-  const project = git(around, "rev-parse", "--show-toplevel").stdout.trim().toLowerCase();
+  const refusal = gitDoubt(path);
+  if (refusal) return refusal;
+  const project = git(dirname(path), "rev-parse", "--show-toplevel").stdout.trim().toLowerCase();
   if (programs.some((p) => p.includes(`${project}/`))) return "a running program was started from this project";
   const idleDays = Math.floor((now - lastUsedMs(path)) / DAY);
   return idleDays < days ? `used ${Math.max(0, idleDays)} day(s) ago` : "";
@@ -128,10 +143,11 @@ export function selfTest() {
   try {
     const put = (path, text = "x") => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
     execFileSync("git", ["init", "-q", root]);
-    put(".gitignore", "node_modules/\nobj/\nbin/\n__pycache__/\n");
+    put(".gitignore", "node_modules/\nobj/\nbin/\ntarget/\n__pycache__/\n");
     put("web/package-lock.json"); put("web/node_modules/a/index.js");
     put("loose/package.json"); put("loose/node_modules/a/index.js");
     put("app/app.csproj"); put("app/obj/a.dll"); put("app/bin/Debug/a.dll"); put("app/bin/Release/publish/a.exe");
+    put("rust/Cargo.toml"); put("rust/target/debug/deps/a.rlib"); put("rust/target/debug/app.exe"); put("rust/target/release/app.exe");
     put("docs/obj/teapot.obj"); // only a folder of that name
     put("tool/__pycache__/a.pyc"); put("tracked/__pycache__/b.pyc");
     execFileSync("git", ["-C", root, "add", "-f", "tracked/__pycache__/b.pyc"], { stdio: "ignore" });
@@ -139,7 +155,7 @@ export function selfTest() {
     put("nested/package-lock.json"); put("nested/node_modules/dep/.git/HEAD"); put("nested/node_modules/dep/unsaved.js");
     put("publish/site/package-lock.json"); put("publish/site/node_modules/a/index.js");
     const later = { days: 14, now: Date.now() + 15 * DAY };
-    assert.deepEqual(names(plan(root, later).filter((r) => !r.keep)), ["app/obj", "tool/__pycache__", "web/node_modules"]);
+    assert.deepEqual(names(plan(root, later).filter((r) => !r.keep)), ["app/obj", "rust/target/debug/deps", "tool/__pycache__", "web/node_modules"]);
     assert.deepEqual(names(plan(root, later).filter((r) => r.keep)), ["app/bin/Debug", "loose/node_modules", "nested/node_modules", "tracked/__pycache__"]);
     put("web/node_modules/tool/server.js", "setInterval(() => {}, 1000)");
     server = spawn(process.execPath, [join(root, "web/node_modules/tool/server.js")], { stdio: "ignore" });
@@ -152,7 +168,7 @@ export function selfTest() {
     age(root);
     assert.deepEqual(plan(root, { days: 14, programs: [] }).filter((r) => !r.keep), []);
     utimesSync(join(root, "src/a/b/c/deep.ts"), old, old);
-    assert.equal(plan(root, { days: 14, programs: [] }).filter((r) => !r.keep).length, 3);
+    assert.equal(plan(root, { days: 14, programs: [] }).filter((r) => !r.keep).length, 4);
   } finally {
     server?.kill();
     rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }

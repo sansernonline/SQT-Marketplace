@@ -11,7 +11,7 @@ description: Use when validating a backtest, overfitting risk or equity curve st
 - Evaluating a backtest result, EA (Expert Advisor), or systematic trading rule before putting real money at risk.
 - Computing or plotting equity curves, maximum drawdown, R-multiple distribution, monthly return heatmaps, or correlation across strategies.
 
-Not for: logging live trades or reviewing a copy-trade signal → `trade-journal` · calculating share or lot size per trade → `position-sizing` · writing MQL4/MQL5 code → `software-development:stack-mql`.
+Not for: finding or first-testing a strategy idea → `strategy-lab` · logging live trades or reviewing a copy-trade signal → `trade-journal` · calculating share or lot size per trade → `position-sizing` · writing MQL4/MQL5 code → `software-development:stack-mql`.
 
 ## Steps
 

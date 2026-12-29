@@ -107,7 +107,7 @@ function mainFolder(root) {
 }
 
 // The repository's other checkouts: the main folder and every worktree it records · lost = a record whose folder cannot be found
-function checkouts(root, main) {
+export function checkouts(root, main = mainFolder(root)) {
   const all = [real(main ?? root)], lost = [], git = join(root, ".git");
   // the record folder is read from this worktree's own .git file, so a bare repository (repo.git/worktrees/<name>) counts too
   const own = there(git)?.isFile() ? readFileSync(git, "utf8").match(/^gitdir:\s*(.+?[\\/]worktrees)[\\/][^\\/\r\n]+\s*$/m)?.[1] : null;
