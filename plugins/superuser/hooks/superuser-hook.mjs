@@ -55,6 +55,8 @@ const SECRET_PATTERNS = [
   [/(--?(?:password|passwd|token|secret|api-key|apikey))(=|\s+)\S+/gi, "$1$2[ตัด]"],
   [/(\b(?:mysql|mysqldump|mariadb)\b[^\n]*?\s-p)(?!\s)\S+/g, "$1[ตัด]"],
   [/([A-Za-z0-9_-]*(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key)["']?\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s;&|'"]+)/gi, "$1[ตัด]"],
+  [/((?:รหัสผ่าน|พาสเวิร์ด)\s*(?:คือ|[:=])\s*)[\x21-\x7e]+/g, "$1[ตัด]"],
+  [/(\bpassword\s+is\s+)(?=\S*\d)\S+/gi, "$1[ตัด]"],
   [/:\/\/([^:\/\s@]+):([^@\s]+)@/g, "://$1:[ตัด]@"],
 ];
 
@@ -1044,9 +1046,9 @@ export function asksNotice(text, rows) {
 }
 
 // Human requests of the transcript in order: { key, text, queued, idx }
-export function humanRequests(transcriptPath) {
+export function humanRequests(transcriptPath, transcript = readFileSync(transcriptPath, "utf8")) {
   const out = [];
-  const lines = readFileSync(transcriptPath, "utf8").split("\n");
+  const lines = transcript.split("\n");
   lines.forEach((line, idx) => {
     if (!line.includes('"user"') && !line.includes("queued_command")) return;
     let o; try { o = JSON.parse(line); } catch { return; }
@@ -1862,7 +1864,7 @@ function agentGate(input, teamDir) {
 }
 
 const PRE_TOOLS = ["Write", "Edit", "MultiEdit", "NotebookEdit", "Bash", "Agent", "Task", "Skill", "Read"];
-const configDirOf = () => process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude");
+export const configDirOf = () => process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude");
 
 // กฎรวม (R7) + ตัวฟังของโปรเจกต์ + ตัวบอก skill ตอนลงมือ + ธงจากข้อความผู้ใช้ · คืน { deny, ask: [], warn: [] } · แต่ละส่วนพังแล้วข้ามส่วนนั้น (fail-open)
 function extraPre(input, teamDir, root) {
@@ -1980,22 +1982,6 @@ export function fileNameGate(name, inp = {}) {
   if (/\p{Extended_Pictographic}/u.test(file)) found.push("emoji");
   if (file.split(/[-_.\s]+/).some((w) => /^(final|new)$/i.test(w))) found.push("the word final or new");
   return found.length ? `File name gate (SuperUser): new file name ${file} has ${found.join(" · ")} · rule: new file names use English, joined with -, with no spaces, Thai, emoji, final, or new (document-naming) · a skill that sets another rule (e.g. personal notes in personal-kb) may be approved · turn it off in .claude/superuser/config.json {"modules": {"name_gate": false}}` : "";
-}
-
-// ── ส่งตำแหน่งงานกลับหลังย่อบริบท (โมดูล recompact ค่าเริ่มปิด) ──────────
-// เอกสาร hooks (ตรวจ 2026-10-23): PostCompact "has no decision control" และทิ้ง systemMessage/continue — ส่งบริบทไม่ได้ · ทางที่ส่งได้คือ SessionStart source "compact" ซึ่ง hook นี้รับอยู่แล้ว (กฎประจำตัวถูกส่งซ้ำตรงนั้น)
-// โมดูลนี้เติมหัวข้อ "ความคืบหน้า" และ "รับงานต่อ" ของ CONTEXT.md (≤ 40 บรรทัด) ต่อท้ายข้อความ SessionStart ตอน source = compact · PostCompact ใน hooks.json มีไว้จด log ว่าย่อเมื่อไร
-export const RECOMPACT_MAX_LINES = 40;
-const RECOMPACT_HEADS = ["ความคืบหน้า", "รับงานต่อ"];
-export function recompactNotice(teamDir, root = dirname(teamDir)) {
-  const file = [join(teamDir, "CONTEXT.md"), join(root, "CONTEXT.md")].find((f) => existsSync(f));
-  if (!file) return "";
-  let text = ""; try { text = readFileSync(file, "utf8").replace(/\r\n/g, "\n"); } catch { return ""; }
-  // หัวข้อ + บรรทัดถัดไปจนถึงหัวข้อ ## ถัดไป
-  const parts = RECOMPACT_HEADS.map((h) => text.match(new RegExp(`(?:^|\n)(## ${h}[^\n]*(?:\n(?!## )[^\n]*)*)`))?.[1].trim()).filter(Boolean);
-  if (!parts.length) return "";
-  const lines = parts.join("\n\n").split("\n").slice(0, RECOMPACT_MAX_LINES);
-  return `Context was just compacted — latest work position from ${relative(root, file).replace(/\\/g, "/")} (read the whole file when you need other sections):\n${lines.join("\n")}`;
 }
 
 // ── ข้อเก่าใน "รับงานต่อ" (โมดูล resume_check) ──────────────────────────
@@ -2553,9 +2539,6 @@ function main() {
   const teamDir = teamDirOf(root);
   let notice = "", back = "";
   try { notice = logAndNotice(input, raw, root, teamDir, event); } catch { /* log ล้มต้องไม่ทำให้กฎหาย */ }
-  if (event === "SessionStart" && input.source === "compact" && moduleOn(teamDir, "recompact", false)) {
-    try { back = recompactNotice(teamDir, root); } catch { /* CONTEXT.md พังต้องไม่ทำให้กฎหาย */ }
-  }
   if (event === "SessionStart" && !input.agent_id && moduleOn(teamDir, "resume_check")) {
     try { back = [back, resumeAgeNotice(teamDir, root)].filter(Boolean).join("\n"); } catch { /* CONTEXT.md พังต้องไม่ทำให้กฎหาย */ }
     try { back = [back, cardStatusNotice(root)].filter(Boolean).join("\n"); } catch { /* card files broken must not drop the rules */ }
@@ -3583,20 +3566,7 @@ ${rows}
       return j.hookSpecificOutput?.hookEventName === "PreToolUse" && j.hookSpecificOutput?.permissionDecision === "deny" && /Guard gate/.test(j.hookSpecificOutput?.permissionDecisionReason);
     }],
   );
-  // ส่งตำแหน่งงานกลับหลังย่อบริบท (recompact)
-  const ctx = "# งาน\n\n## เป้าตอนนี้\nทำ hook\n\n## ความคืบหน้า\n- ขั้น 1 เสร็จ\n- ขั้น 2 กำลังทำ\n\n## กติกา\nห้ามลืม\n\n## รับงานต่อ\n1. รัน self-test\n2. รายงาน\n\n## ไฟล์อื่น\nx\n";
   gates.push(
-    ["recompact: มี CONTEXT.md → ส่งเฉพาะ ความคืบหน้า + รับงานต่อ", [], true, () => {
-      writeFileSync(join(gTeam, "CONTEXT.md"), ctx);
-      const t = recompactNotice(gTeam, proj); unlinkSync(join(gTeam, "CONTEXT.md"));
-      return t.includes("ขั้น 2 กำลังทำ") && t.includes("รัน self-test") && !t.includes("ห้ามลืม") && !t.includes("ทำ hook") && t.split("\n").length <= RECOMPACT_MAX_LINES + 1;
-    }],
-    ["recompact: ไม่มี CONTEXT.md → ไม่ส่ง", [], false, () => recompactNotice(gTeam, proj)],
-    ["recompact: ยาวเกิน → ตัดที่ 40 บรรทัด", [], true, () => {
-      writeFileSync(join(gTeam, "CONTEXT.md"), "## ความคืบหน้า\n" + "- x\n".repeat(60));
-      const n = recompactNotice(gTeam, proj).split("\n").length; unlinkSync(join(gTeam, "CONTEXT.md"));
-      return n === RECOMPACT_MAX_LINES + 1;
-    }],
     // ข้อเก่าใน รับงานต่อ (resume_check) · วันอ้างอิง 2026-11-17 12:00
     ["resume_check: ข้อเก่าเกิน 14 วัน และ รับโดย: เกิน 24 ชม. ถูกเตือน · ข้อใหม่ ไม่มีวันที่ และหัวข้ออื่นไม่โดน", [], true, () => {
       const now = new Date("2026-11-17T12:00");
@@ -4090,7 +4060,7 @@ ${rows}
       const h = readJson(join(HERE, "hooks.json"), null)?.hooks;
       return Boolean(h?.SessionStart && h.PostCompact) && h.PreToolUse.some((e) => new RegExp(e.matcher).test("Bash"));
     }],
-    ["config แม่แบบ: guard และ recompact ปิดเป็นค่าเริ่ม", [], true, () => { const m = readJson(join(HERE, "..", "skills", "superuser", "templates", "config.json"), {}).modules ?? {}; return m.guard === false && m.recompact === false && moduleOn(gTeam, "guard", false) === false; }],
+    ["config แม่แบบ: guard ปิดเป็นค่าเริ่ม", [], true, () => { const m = readJson(join(HERE, "..", "skills", "superuser", "templates", "config.json"), {}).modules ?? {}; return m.guard === false && moduleOn(gTeam, "guard", false) === false; }],
   );
   // สถานะด่าน: อ่านต่อจาก offset ต้องได้ตัวนับเท่าอ่านทั้งไฟล์
   const team = join(tmpdir(), `sqt-gate-test-${process.pid}`); mkdirSync(team, { recursive: true });

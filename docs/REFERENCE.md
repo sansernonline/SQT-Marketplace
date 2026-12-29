@@ -589,6 +589,7 @@ User Request
 | PostToolUse | เขียน log การเรียกเครื่องมือ · แจ้งเมื่อมีข้อความใหม่ใน inbox |
 | SubagentStart | ส่งตาราง "Open skills before you start" ให้ subagent |
 | PostToolUseFailure | เขียน log การเรียกเครื่องมือที่ล้ม · แจ้งเมื่อมีข้อความใหม่ใน inbox |
+| PreCompact · SessionStart หลังย่อแชท | `compact-keep.mjs`: บอกตัวสรุปว่าต้องเก็บอะไร แล้วส่งข้อความล่าสุดของผู้ใช้ ไฟล์ที่เพิ่งแก้ และงานค้างกลับเข้าแชท · ปิดด้วยโมดูล `recompact` |
 
 การแจ้ง inbox ส่งให้หัวหน้าทีมเท่านั้น ไม่ส่งให้ subagent · log อยู่ที่ `.claude/superuser/log/<วันที่>/<agent>.jsonl` 1 ไฟล์ต่อ agent 1 บรรทัดต่อ 1 เหตุการณ์ — ไม่เก็บเนื้อไฟล์และผลของเครื่องมือ · ค่าที่ดูเป็นค่าลับถูกแทนด้วย `[ตัด]` · รายละเอียดใน skill `handoff`
 
