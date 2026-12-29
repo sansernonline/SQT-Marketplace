@@ -1434,11 +1434,14 @@ const DOMAIN_START = /^[\w-]+(\.[\w-]+)*\.(com|net|org|io|dev|app|co|th|ai|me)(\
 const isRelativePath = (c) => !/^([A-Za-z]:[\\/]|[\\/~@])/.test(c) && !DOMAIN_START.test(c) && !/^[A-Z]\w*\.js$/.test(c) && RELATIVE_PATH.test(c)
   && (!/ /.test(c) || /[\\/]/.test(c.split(" ")[0])) && (/\.[A-Za-z]\w{0,4}$/.test(c) || /[\\/]$/.test(c));
 // human-writing ข้อ 4 ให้บอก path เต็มของโฟลเดอร์ครั้งเดียวแล้วตามด้วยชื่อไฟล์ และใช้ชื่อเปล่าได้หลังบอก path เต็มแล้ว ด่านเดิมบล็อกทั้งสองแบบ
-// (Lite Viewer 2026-12-22 · 28 · 29) · ผ่อนเฉพาะชื่อที่ไม่มีโฟลเดอร์ และต้องมี path เต็มในบรรทัดเดียวกัน หรือ path เต็มของชื่อนั้นมาก่อน
-const FULL_PATH = /^([A-Za-z]:[\\/]|~[\\/]|\/[^\/\s]+\/)/;
+// (Lite Viewer 2026-12-22 · 28 · 29) · ผ่อนเฉพาะชื่อที่ไม่มีโฟลเดอร์ และต้องมีโฟลเดอร์เต็มในบรรทัดเดียวกันหรือที่บรรทัดนำของรายการ หรือ path เต็มของชื่อนั้นมาก่อน
+const FULL_PATH = /^([A-Za-z]:[\\/]|~[\\/]|\\\\\w|%\w+%[\\/]|\/(home|Users|tmp|var|opt|etc|mnt|usr|srv|root)(\/|$))/;
+const SAME_FOLDER = /โฟลเดอร์เดียวกัน|\bsame folder\b/i, LIST_ITEM = /^\s*([-*+]|\d+[.)])\s/;
+const isFolder = (path) => !/\.[A-Za-z]\w{0,4}$/.test(path);
+const indentOf = (l) => l.length - l.trimStart().length;
 export function pathGate(text) {
   const found = [], fullNames = new Set();
-  let inFence = false, inHandback = false;
+  let inFence = false, inHandback = false, folderLine = null; // folderLine = บรรทัดนำที่บอกโฟลเดอร์เต็มของรายการใต้มัน
   for (const line of (text ?? "").split("\n")) {
     if (/^\s*```/.test(line)) { inFence = !inFence; continue; }
     if (/(ต้องให้คุณทำ|What you need to do)/i.test(line) && /\*\*|^#|:\s*$/.test(line)) inHandback = true;
@@ -1447,9 +1450,12 @@ export function pathGate(text) {
     const spans = [...line.matchAll(/`([^`\n]+)`/g)].map(([, c]) => ({ raw: c.trim(), path: c.trim().replace(/(:\d+(:\d+)?|#L\d+(-L?\d+)?)$/, "") }));
     const fullHere = spans.filter(({ path }) => FULL_PATH.test(path));
     for (const { path } of fullHere) fullNames.add(path.split(/[\\/]/).pop());
+    const underFolder = folderLine !== null && LIST_ITEM.test(line) && (!LIST_ITEM.test(folderLine) || indentOf(line) > indentOf(folderLine));
+    if (line.trim() && !underFolder) folderLine = fullHere.some(({ path }) => isFolder(path)) ? line : null;
+    const folderKnown = underFolder || folderLine === line || (fullHere.length > 0 && SAME_FOLDER.test(line));
     if (!(inHandback || asksToView(line.replace(EVIDENCE_TAG, "")))) continue;
     for (const { raw, path } of spans) {
-      const located = !/[\\/]/.test(path) && (fullHere.length > 0 || fullNames.has(path));
+      const located = !/[\\/]/.test(path) && (folderKnown || fullNames.has(path));
       if (isRelativePath(path) && !located) found.push(raw);
     }
   }
@@ -3071,6 +3077,16 @@ function selfTest() {
       && /1 file path\(s\)/.test(pathGate("แก้ `C:/Work/docs/old-board.png` แล้ว\n\nเปิด `board.png` ได้เลย") ?? "")
       && /1 file path\(s\)/.test(pathGate("ดู `sheets/board.png` ใน `C:/Work/docs`") ?? "")
       && /1 file path\(s\)/.test(pathGate("พิมพ์ `/reload-plugins` แล้วเปิด `board.png`") ?? "")]);
+  gates.push(["path gate: path เต็มของโฟลเดอร์คุมรายการใต้มัน · path ไฟล์อื่น route และข้ออื่นในรายการเดียวกันไม่คุม", [], true, () =>
+    // ผู้ตรวจ PR #368 รอบ 1
+    pathGate("ไฟล์อยู่ที่ `C:/W/dist/`\n\n1. เปิด `a.apk`\n2. เปิด `b.exe`") === null
+      && pathGate("**ต้องให้คุณทำ**\nโฟลเดอร์ `C:/W/dist`\n- ติดตั้ง `a.exe`") === null
+      && pathGate("1. ไฟล์อยู่ที่ `C:/W/dist/`\n   - เปิด `a.apk`") === null
+      && pathGate("เปิด `a.exe` ใน `/tmp` หรือ `%APPDATA%\\x` หรือ `\\\\nas\\share`") === null
+      && /1 file path\(s\)/.test(pathGate("1. ไฟล์อยู่ที่ `C:/W/dist/`\n2. เปิด `board.png`") ?? "")
+      && /1 file path\(s\)/.test(pathGate("ไฟล์อยู่ที่ `C:/W/dist/`\n- `a.apk`\n\nเสร็จแล้ว\n- เปิด `board.png`") ?? "")
+      && /1 file path\(s\)/.test(pathGate("เปิด `board.png` ได้เลย ส่วน log อยู่ที่ `C:/Temp/run.log`") ?? "")
+      && /1 file path\(s\)/.test(pathGate("เปิด `board.png` แล้วเรียก `/api/users`") ?? "")]);
   gates.push(["path gate: ชวนเปิด ดู ตรวจ เลือกไฟล์ ด้วย path ย่อ → เตือน · path เต็ม · ไม่มีคำชวน · รุ่น · ในบล็อกโค้ด → ผ่าน", [], true, () => {
     // ข้อความจริงจากคำตอบ 2026-12-15 ที่เจ้าของทักว่าให้ path เต็ม
     const real = "คำขอ: R286.1 เสร็จ (ค้นจาก 9 แหล่ง ผลอยู่ใน `_to_delete/2026-12-15-design-process/central-pattern.md`)";
