@@ -1,6 +1,6 @@
 ---
 name: buyer-reply
-description: Use to reply to a buyer, ตอบแชทลูกค้า, ของช้า, ขอคืนเงิน, ต่อราคา, รีวิวแย่
+description: Use to reply to a buyer, ตอบแชทลูกค้า, ของช้า, ขอคืนเงิน, ลูกค้าขอลด, รีวิวแย่
 ---
 
 # Reply to a buyer
@@ -15,6 +15,7 @@ description: Use to reply to a buyer, ตอบแชทลูกค้า, ข�
 
 Examples:
 - Late parcel: ขออภัยที่ของถึงช้านะคะ ตอนนี้พัสดุ <เลขพัสดุ> อยู่ที่ <สถานะ> ค่ะ ทางร้านจะตามกับขนส่งให้ และแจ้งกลับภายใน <เวลา> นะคะ
+- Broken: ขออภัยด้วยนะคะที่ของแตก ร้านได้รับรูปแล้วค่ะ ขอตรวจเรื่องส่งใหม่หรือคืนเงินให้ แล้วแจ้งกลับภายใน <เวลา> นะคะ
 - Haggling: ขอบคุณที่สนใจนะคะ ราคานี้เป็นราคาที่ร้านลดให้แล้วค่ะ ถ้าซื้อ 2 ชิ้นขึ้นไป ทางร้านขอเช็กส่วนลดให้นะคะ
 
 Never:
@@ -22,3 +23,5 @@ Never:
 - offer money or a gift for deleting a review
 - show another buyer's name, phone or address
 - blame the courier or the buyer
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

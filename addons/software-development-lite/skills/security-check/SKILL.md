@@ -18,8 +18,12 @@ Search the code for each row. Open every hit and read it before you report it.
 | 7 | Uploads | Type and size are checked |
 | 8 | Old packages | `npm audit` or `pip-audit` is clean |
 
-Report each real hole:
+Report every hole you find, not only the first:
 **สูง** `api/order.py:18` ต่อ `order_id` เข้า SQL ตรง ๆ → ใช้ parameter
+**สูง** `api/order.py:15` ไม่เช็กว่าใครล็อกอินอยู่ ใครก็เปิดดูได้ → เช็กสิทธิ์ก่อนอ่านข้อมูล
+**สูง** `pay.js:2` มี key ในโค้ด → ยกเลิก key เดิมที่ผู้ให้บริการ ออกใหม่ แล้วเก็บใน environment variable
 
 - A real key found: tell the user first. It must be changed at the provider. Deleting it from the file is not enough. Show only its last 4 characters.
 - A row you could not check: write `ยังไม่ได้ตรวจ`. Never write "ปลอดภัย 100%".
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

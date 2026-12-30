@@ -123,7 +123,7 @@ function checkSkill(dir) {
     // คำอธิบายทุกตัวถูกโหลดเข้า context ทุก session — ยาวเกินจะดันตัวอื่นตกโควตา
     // คำสั่งที่ผู้ใช้พิมพ์เอง (disable-model-invocation: true) — Claude ไม่ได้ใช้ description เลือก จึงไม่ต้องบอก "ใช้เมื่อไหร่" และไม่อยู่ในรายการ skill
     const userOnly = String(fm['disable-model-invocation']) === 'true';
-    // รุ่น lite ใช้แทนตัวเต็ม ไม่เปิดพร้อมกัน และมีไม่เกิน 7 ตัว จึงไม่นับในงบรายการ และใส่คำไทยที่คนพิมพ์จริงได้ยาวกว่า
+    // รุ่น lite ใช้แทนตัวเต็ม ไม่เปิดพร้อมกัน และมีไม่เกิน 10 ตัว จึงไม่นับในงบรายการ และใส่คำไทยที่คนพิมพ์จริงได้ยาวกว่า
     const isLite = basename(dirname(dirname(dir))).endsWith('-lite');
     checkDescLength(file, description.length, userOnly || isLite ? COMMAND_DESC_SOFT : SKILL_DESC_SOFT);
     if (userOnly) { /* ตรวจแค่ความยาวกับแท็กด้านบนและล่าง */ }

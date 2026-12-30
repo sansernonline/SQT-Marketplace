@@ -9,5 +9,6 @@
     "name"
   ],
   "fields": ["employees.#.name", "employees.#.gross", "employees.#.pvd_employee_pct", "employees.#.pvd_employer_pct", "employees.#.spouse", "employees.#.children", "employees.#.children_2nd_plus", "employees.#.parents", "employees.#.other_deductions", "employees.#.periods"],
+  "min": {"employees.#.gross":[1000,"Write the pay for one month. Daily pay: × the days worked"]},
   "example": "employees.0.name=A employees.0.gross=50000"
 }

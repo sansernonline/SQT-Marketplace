@@ -19,3 +19,5 @@ Example title (Shopee): ร้านผ้าไทย กระเป๋าผ�
 
 Example bullet: ผ้าแคนวาสหนา 12 ออนซ์ รับน้ำหนักได้ 8 กก.
 (Not: กระเป๋าคุณภาพดี สวยมาก)
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

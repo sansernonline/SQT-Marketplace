@@ -45,13 +45,15 @@ Shared Thai basics (hotlines · frozen shop account · fake slips): `superuser:t
 
 ## Already transferred — the first hour
 
+If they had you install an app, first turn off Wi-Fi and mobile data and uninstall it (seconds), then make every call below from another phone, because the app can still move money.
+
 Not transferred yet, but gave an OTP, password or ID card photo, or installed an app: money can still leave the account, so do step 5 now, starting with the bank call to block mobile banking, then step 2.
 
 1. **Call your bank's 24-hour hotline now** (number on the back of the card or in the app) and ask to **suspend the transaction** (ระงับธุรกรรม). Under the technology-crime decree (พ.ร.ก.มาตรการป้องกันและปราบปรามอาชญากรรมทางเทคโนโลยี พ.ศ. 2566, มาตรา 7) the bank must hold it temporarily — and you must then file a police report **within 72 hours** or the hold lapses.
 2. **Call 1441** — the AOC, 24 hours. Give: receiving bank, account number, account name, amount, time of each transfer.
 3. **Report online at www.thaipoliceonline.go.th** (or at any police station) — this is the police report the bank hold depends on. Keep the case number.
 4. **Keep evidence** — do not delete chats or block yet: screenshots with dates of the chat, profile, group, website URL, app name; transfer slips; the receiving accounts; phone numbers. List in the reference file.
-5. **Secure accounts** if you gave any code, password, ID card photo or installed an app: uninstall the app, change banking passwords from a clean device, ask the bank to block mobile banking if remote control is suspected. If you installed an app, follow `digital-hygiene` (if plugin `personal-life` is installed) for the full account-takeover steps.
+5. **Secure accounts** if you gave any code, password, ID card photo or installed an app: change banking passwords from a clean device, ask the bank to block mobile banking if remote control is suspected. If you installed an app, follow `digital-hygiene` (if plugin `personal-life` is installed) for the full account-takeover steps.
 6. **Never pay a "recovery" service** — anyone asking for money to get money back is the second scam.
 7. Investment scams also: report to SEC **1207** (press 22); Ponzi schemes: DSI (กรมสอบสวนคดีพิเศษ) **1202**. Bank complaints go to BOT ศคง. **1213** (office hours, not for a same-day hold — the bank hotline in step 1 is).
 

@@ -11,7 +11,7 @@ description: Use to turn notes into meeting minutes, สรุปประชุ
    - **ตัดสินใจ:** one line each, with the reason
    - **งานที่ต้องทำ:** a table: งาน · ใครทำ · ภายในวันไหน
    - **ยังไม่สรุป:** open questions
-3. One person for each task. No person in the notes: write `[ใคร?]`. No date: write `[เมื่อไร?]`.
+3. One person for each task. No person in the notes: write `[ใคร?]`. No date: write `[เมื่อไร?]`. A weekday such as วันจันทร์ is a date: copy it.
 4. Check every number, name and date against the notes.
 5. Nothing decided: write `ยังไม่มีข้อสรุป`.
 
@@ -24,3 +24,5 @@ Example:
 |---|---|---|
 | ส่งสัญญาให้ร้าน B | สมชาย | 5 ม.ค. |
 | จองห้องอบรม | [ใคร?] | 10 ม.ค. |
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

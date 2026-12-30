@@ -10,7 +10,7 @@ Always run the script before you answer, even when the question looks easy. Do n
 1. Get `budget` = baht per month for all debts together.
 2. For each debt get:
    - `name` · `balance` = baht still owed
-   - `rate` = interest % per year
+   - `rate` = interest % per year. 2% a month = 24
    - `min` = lowest payment per month, baht (a % of the balance: use `minPct` instead)
 3. Run:
 `node <skill folder>/scripts/calc.mjs budget=8000 debts.0.name=card debts.0.balance=15000 debts.0.rate=16 debts.0.min=1000 debts.1.name=loan debts.1.balance=50000 debts.1.rate=24 debts.1.min=2000`

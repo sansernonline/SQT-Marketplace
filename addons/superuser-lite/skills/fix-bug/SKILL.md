@@ -21,3 +21,5 @@ Fix: แปลง `qty` เป็นตัวเลขตอนอ่านไ�
 Verified: รันคำสั่งเดิมแล้วได้ 350
 
 If you could not run it, write `Verified: not run` and why.
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

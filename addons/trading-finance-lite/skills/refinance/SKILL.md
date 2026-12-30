@@ -1,6 +1,6 @@
 ---
 name: refinance
-description: Use to compare a home loan refinance, รีไฟแนนซ์บ้าน, ลดดอกเบี้ยบ้าน, คุ้มไหม
+description: Use to compare a home loan refinance, รีไฟแนนซ์บ้าน, ลดดอกเบี้ยบ้าน, ย้ายธนาคารดอกถูกกว่า, ค่าจดจำนอง, คุ้มไหม
 ---
 
 # Is a refinance worth it?

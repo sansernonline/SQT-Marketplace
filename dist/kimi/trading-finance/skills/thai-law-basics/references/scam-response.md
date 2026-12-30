@@ -18,6 +18,8 @@ Hotlines below were re-checked on the official pages on 2026-12-09 (first checke
 Fake government channels exist: 341 fake ทางรัฐ (Tang Rat) accounts were closed ([Thai PBS Verify](https://www.thaipbs.or.th/verify/en/article/content/2469), news, via the research notes 2026-12-09). Type the address yourself or dial the number yourself; never use a link or number sent in a chat.
 
 ## First hour after money left (do in this order)
+If they had you install an app, first turn off Wi-Fi and mobile data and uninstall it (seconds), then make every call below from another phone, because the app can still move money.
+
 1. **Call your own bank** (the number on the card or the bank app) and ask to hold the transfer. Speed decides: in the week of 19–25 April 2026, 34 victims stopped or got back about 4.5 million baht ([Thai PBS](https://www.thaipbs.or.th/news/content/505148), news, 2026-04-27).
 2. **Call 1441.** Give receiving bank, account number, account name, amount and time of each transfer.
 3. **Report at thaipoliceonline.go.th** or a police station the same day. A bank hold is temporary and needs this report (BOT infographic on the 2023 technology-crime decree, [bot.or.th PDF](https://www.bot.or.th/content/dam/bot/documents/th/news-and-media/media-gallery/infographic/2023_04_05_tech_crime_act.pdf), viewed 2026-12-09: the bank may hold a transaction for no more than 72 hours; the police report lets the hold continue past that).

@@ -11,8 +11,13 @@
 | `sql-query` | เขียน SQL ให้ถูกและปลอดภัย | - |
 | `review-code` | รีวิวโค้ด ไม่เกิน 5 ข้อ | - |
 | `security-check` | ตรวจช่องโหว่ 8 จุด | - |
+| `design-table` | ออกแบบตารางฐานข้อมูล | - |
+| `api-endpoint` | ออกแบบ API | - |
+| `user-story` | เขียน user story พร้อมเกณฑ์ยอมรับ | - |
+| `csv-question` | ตอบคำถามจากไฟล์ CSV หรือ Excel ด้วยโค้ด | - |
+| `screen-layout` | วางหน้าจอที่ใช้ง่าย | - |
 
-ไม่มี agent, hook และด่านตรวจของตัวเต็ม · skill ที่มีสคริปต์ต้องมี Node.js ในเครื่อง
+ไม่มี agent, hook และด่านตรวจของตัวเต็ม · `csv-question` ต้องมี Python และ pandas ในเครื่อง
 
 ## ติดตั้ง
 

@@ -1,6 +1,6 @@
 ---
 name: write-code
-description: Use to write or change code, เขียนโค้ด, เพิ่มฟีเจอร์, เขียนฟังก์ชัน, script
+description: Use to write or change code, เขียนโค้ด, เพิ่มฟีเจอร์, เขียนฟังก์ชัน, ทำโปรแกรมเล็ก ๆ, script
 ---
 
 # Write simple code
@@ -23,3 +23,5 @@ def discounted_price(price_baht, percent):
 ```
 
 Do not change code that the task does not need. If you could not run it, say so.
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

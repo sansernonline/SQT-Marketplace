@@ -24,3 +24,5 @@ FROM orders
 WHERE paid_at >= '2026-01-01' AND paid_at < '2026-02-01'
 GROUP BY customer_id;
 ```
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

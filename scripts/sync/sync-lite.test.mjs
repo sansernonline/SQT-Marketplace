@@ -11,8 +11,8 @@ import { copiesOf, problems, sourceHash } from "./sync-lite.mjs";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
 test("buildInput: numbers with commas and true/false are converted, other words stay text", () => {
-  assert.deepEqual(buildInput(["a=200,000", "b=-1,234.5", "c=19", "d=true", "e=false", "f=abc", "g=1,00", "h= 7 ", "i="], {}),
-    { a: 200000, b: -1234.5, c: 19, d: true, e: false, f: "abc", g: "1,00", h: 7, i: "" });
+  assert.deepEqual(buildInput(["a=200,000", "b=-1,234.5", "c=19", "d=true", "e=false", "f=abc", "g=1,00", "h= 7 "], {}),
+    { a: 200000, b: -1234.5, c: 19, d: true, e: false, f: "abc", g: "1,00", h: 7 });
 });
 
 test("buildInput: a text field keeps a 13-digit tax ID and true as text", () => {
@@ -71,6 +71,46 @@ test("buildInput: below refuses a stop at or over the entry", () => {
   const config = { below: { stop: "entry" } };
   assert.deepEqual(buildInput(["entry=20", "stop=19"], config), { entry: 20, stop: 19 });
   for (const stop of [20, 21]) assert.throws(() => buildInput(["entry=20", `stop=${stop}`], config), /stop .* must be lower than entry 20/);
+});
+
+test("buildInput: min and max reach list rows, and 0 passes min", () => {
+  const config = { fields: ["funds.#.terPct"], min: { "funds.#.terPct": [0.05, "Write 1.8% as 1.8"] }, max: { "funds.#.terPct": 10 } };
+  assert.throws(() => buildInput(["funds.1.terPct=0.018"], config), /under 0.05. Write 1.8% as 1.8/);
+  assert.throws(() => buildInput(["funds.0.terPct=11"], config), /is over 10/);
+  assert.deepEqual(buildInput(["funds.0.terPct=0", "funds.1.terPct=1.8"], config), { funds: [{ terPct: 0 }, { terPct: 1.8 }] });
+});
+
+test("buildInput: an empty value counts as not given", () => {
+  assert.deepEqual(buildInput(["a=1", "sector="], { fields: ["a", "sector"], input: { sector: "general" }, oneOf: { sector: ["general", "bank"] } }), { a: 1, sector: "general" });
+});
+
+test("buildInput: a list in one word becomes rows, with or without spaces, and a bad item is refused", () => {
+  const config = { fields: ["results", "trades.#.r"], text: ["results"], lists: { results: ["trades", "r"] } };
+  const rows = { trades: [{ r: 2.5 }, { r: -1 }, { r: -1 }] };
+  assert.deepEqual(buildInput(["results=+2.5,-1,-1"], config), rows);
+  assert.deepEqual(buildInput(["results=+2.5R,", "-1x2"], config), rows);
+  for (const item of ["win", "1.5x0", "1x"]) assert.throws(() => buildInput([`results=2,${item}`], config), /is not a number/);
+  assert.throws(() => buildInput(["results=1", "trades.0.r=1"], config), /not both/);
+});
+
+test("buildInput: list items follow max, minus too, and a thousands comma is refused", () => {
+  const config = { fields: ["results", "trades.#.r"], text: ["results"], lists: { results: ["trades", "r"] }, max: { "trades.#.r": 100 } };
+  for (const words of [["results=2000,-1"], ["results=1,-1000"], ["trades.0.r=-1000"]]) assert.throws(() => buildInput(words, config), /is over 100/);
+  assert.throws(() => buildInput(["results=+2,000,-1"], config), /"000" is not a number/);
+});
+
+test("buildInput: numbers, anyOf, known and ratios stop a value that would be ignored or in the wrong unit", () => {
+  const must = { fields: ["must.#.max", "must.#.criterion"], numbers: ["must.#.max"], anyOf: { must: ["min", "max"] } };
+  assert.throws(() => buildInput(["must.0.max=20000บาท"], must), /must be a number/);
+  assert.throws(() => buildInput(["must.0.criterion=price"], must), /needs min or max/);
+  const same = { text: ["name", "criterion"], known: { "must.#.criterion": ["options.#.values.*"], "options.#.values.*": ["criteria.#.name", "must.#.criterion"] } };
+  const right = ["criteria.0.name=price", "options.0.values.price=5"];
+  assert.doesNotThrow(() => buildInput(right, same));
+  for (const word of ["must.0.criterion=budget", "must.0.max=5", "options.0.values.battery=8"]) assert.throws(() => buildInput([...right, word], same), /Use the same name in both/);
+  const unit = { ratios: [{ of: ["price", "shares"], by: ["equity", "unit"], low: 0.02, high: 200, hint: "Check unit" }] };
+  const company = (equity, by) => buildInput(["price=40", "shares=1000000000", `equity=${equity}`, `unit=${by}`], unit);
+  for (const [equity, by] of [[20000, 1], [20000, 1000], [2e10, 1e6]]) assert.throws(() => company(equity, by), /Check unit/);
+  assert.doesNotThrow(() => company(-20000, 1e6));
 });
 
 test("the real repo has 0 errors", () => {
@@ -134,17 +174,17 @@ test("fake repo: a card over 2200 characters is an error", () => inRepo((root, m
   assert.match(errors[0], /2201/);
 }));
 
-test("fake repo: 8 skills is an error, 7 is not", () => inRepo((root, map) => {
+test("fake repo: 11 skills is an error, 10 is not", () => inRepo((root, map) => {
   const add = (name) => {
     put(root, `addons/p-lite/skills/${name}/SKILL.md`, "card\n");
     map["p-lite"][name] = { source: ["p/skills/s"], reviewed: map["p-lite"].s.reviewed };
   };
-  for (let i = 2; i <= 7; i++) add(`s${i}`);
+  for (let i = 2; i <= 10; i++) add(`s${i}`);
   assert.deepEqual(problems(root, map).errors, []);
-  add("s8");
+  add("s11");
   const { errors } = problems(root, map);
   assert.equal(errors.length, 1);
-  assert.match(errors[0], /8 skill/);
+  assert.match(errors[0], /11 skill/);
 }));
 
 test("fake repo: a folder missing from the map and a mapped skill without a folder are errors", () => inRepo((root, map) => {

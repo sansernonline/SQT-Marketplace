@@ -1,6 +1,6 @@
 ---
 name: rebalance
-description: Use to rebalance a portfolio whose share % moved off its target, ปรับพอร์ต, สัดส่วนหุ้นเกินเป้า, หุ้นกี่เปอร์เซ็นต์ของพอร์ต
+description: Use to rebalance a portfolio whose share % moved off its target, ปรับพอร์ต, หุ้นขึ้นเกินเป้าต้องขายเท่าไร, หุ้นกี่เปอร์เซ็นต์ของพอร์ต
 ---
 
 # Bring a portfolio back to its target

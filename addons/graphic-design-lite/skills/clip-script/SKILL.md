@@ -21,3 +21,5 @@ description: Use to write a script for a short clip, สคริปต์คล
 7. Read it aloud with a clock. Too long: cut a shot, do not talk faster.
 
 Use only a price, a result and a review that are true. The product must do in the clip what it does in real life.
+
+Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

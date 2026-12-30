@@ -12,8 +12,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const MAP = "scripts/sync/lite.json";
 const LAUNCHER = "scripts/sync/lite-calc.mjs";
-// โมเดล 7B เลือก skill พลาดเมื่อเกิน 10–20 ตัว (arXiv 2602.16653) และตั้งใจให้เปิดได้ 2 ปลั๊กอินพร้อมกัน · ความยาวเป็นค่าตั้งต้น ราว 700 token
-const MAX_SKILLS = 7;
+// โมเดล 7B เลือก skill พลาดเมื่อเกิน 10–20 ตัว (arXiv 2602.16653) จึงให้ปลั๊กอินละไม่เกิน 10 เพราะตั้งใจให้เปิดได้ 2 ปลั๊กอินพร้อมกัน · ความยาวเป็นค่าตั้งต้น ราว 700 token
+const MAX_SKILLS = 10;
 const MAX_CARD_CHARS = 2200;
 
 const read = (root, path) => readFileSync(join(root, path), "utf8").replaceAll("\r\n", "\n");

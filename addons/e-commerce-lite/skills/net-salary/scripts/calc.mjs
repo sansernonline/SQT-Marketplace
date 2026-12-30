@@ -31,21 +31,52 @@ function checkName(name, fields) {
   throw new Error(`"${name}" is not a field here. Fields: ${fields.join(" ").replaceAll("#", "0")}`);
 }
 
-export function buildInput(words, { input = {}, each = {}, text = [], fields, below = {}, max = {}, oneOf = {} }) {
+// Catches a value in the wrong unit, which would print a wrong number: 0.05 for 5%, years for months. 0 is a real value, so it passes min.
+// A minus counts by its size, so max also stops -1000.
+// min = { field pattern: [lowest, what to write instead] } · max = { field pattern: highest }
+function checkRange(name, value, min, max) {
+  for (const [field, [low, hint]] of Object.entries(min)) if (fits(name, [field], PLACE) && value > 0 && value < low) throw new Error(`${name} ${value} is under ${low}. ${hint}`);
+  for (const [field, top] of Object.entries(max)) if (fits(name, [field], PLACE) && Math.abs(value) > top) throw new Error(`${name} ${value} is over ${top}. Use ${top} or less`);
+}
+
+// Rules that need the finished input:
+//   anyOf = { list: [fields] }: each row has at least one of them, or a rule row does nothing
+//   known = { field pattern: [field patterns] }: a name used in one place exists in the other, or its row is ignored
+//   ratios = [{ of, by, low, high, hint }]: of ÷ by (each multiplied together) can be true, so a wrong unit stops
+const valuesAt = (spot, [part, ...rest]) => {
+  if (part === undefined) return [spot];
+  if (part === "*") return Object.keys(spot ?? {});
+  return part === "#" ? (spot ?? []).filter(Boolean).flatMap((row) => valuesAt(row, rest)) : valuesAt(spot?.[part], rest);
+};
+function checkWhole(built, { anyOf = {}, known = {}, ratios = [] }) {
+  for (const [list, names] of Object.entries(anyOf)) for (const row of built[list] ?? []) if (!names.some((name) => name in row)) throw new Error(`Each ${list} row needs ${names.join(" or ")}`);
+  for (const [field, sources] of Object.entries(known)) {
+    const names = sources.flatMap((source) => valuesAt(built, source.split(".")));
+    for (const name of valuesAt(built, field.split("."))) if (!names.includes(name)) throw new Error(`${field.replaceAll("#", "0")}: "${name ?? ""}" is not in ${sources.join(" or ").replaceAll("#", "0")}. Use the same name in both`);
+  }
+  const product = (names) => names.reduce((total, name) => total * built[name], 1);
+  for (const { of, by, low, high, hint } of ratios) {
+    const size = Math.abs(product(of) / product(by));
+    if (size > 0 && (size < low || size > high)) throw new Error(`${of.join(" × ")} ÷ ${by.join(" × ")} is ${size}, which cannot be right. ${hint}`);
+  }
+}
+
+export function buildInput(words, { input = {}, each = {}, lists = {}, text = [], numbers = [], fields, below = {}, min = {}, max = {}, oneOf = {}, ...whole }) {
   const built = structuredClone(input), seen = new Map();
   // A name typed with spaces and no quotes arrives in pieces: join them back to the name
-  const whole = words.reduce((list, word) => {
+  const joined = words.reduce((list, word) => {
     const name = list.at(-1)?.split("=")[0].split(".").at(-1);
     if (!word.includes("=") && fields && fits(word, fields, PLACE)) throw new Error(`"${word}" needs = and a value, with no space: ${word}=...`);
     return !word.includes("=") && text.includes(name) ? [...list.slice(0, -1), `${list.at(-1)} ${word}`] : [...list, word];
   }, []);
-  for (const word of whole) {
+  for (const word of joined) {
     const at = word.indexOf("=");
     if (at < 1) throw new Error(`"${word}" is not key=value`);
     const name = word.slice(0, at), path = name.split(".");
     if (path.some((part) => UNSAFE.has(part))) throw new Error(`"${name}" is not a field name`);
     if (fields) checkName(name, fields);
     const given = word.slice(at + 1).trim();
+    if (!given) continue; // "sector=" means the user did not give it
     // The same value twice is harmless, except in a list row, where it may be a second row that would be lost
     if (seen.has(name) && (seen.get(name) !== given || path.some((part) => PLACE.test(part)))) throw new Error(`"${name}" is given twice. Give it once. A second row uses the next number, such as 1`);
     seen.set(name, given);
@@ -56,12 +87,25 @@ export function buildInput(words, { input = {}, each = {}, text = [], fields, be
       if (typeof spot !== "object") throw new Error(`"${word}": ${part} already holds one value`);
     });
     spot[last] = valueOf(last, given, text);
+    if (fits(name, numbers, PLACE) && typeof spot[last] !== "number") throw new Error(`${name} must be a number, not ${given}`);
+    checkRange(name, spot[last], min, max);
+  }
+  // One word that holds a whole list: lists = { word: [list, field] }. results=2,-1x3 becomes 4 rows
+  for (const [name, [list, field]] of Object.entries(lists)) if (name in built) {
+    if (built[list]) throw new Error(`Use ${name} or ${list}, not both`);
+    built[list] = String(built[name]).split(/[\s,]+/).filter(Boolean).flatMap((item) => {
+      const [, value, times = 1] = /^([+-]?(?:0|[1-9]\d*)(?:\.\d+)?)R?(?:x([1-9]\d{0,2}))?$/i.exec(item) ?? [];
+      if (!value) throw new Error(`${name}: "${item}" is not a number such as -1 or 1.5x7`);
+      checkRange(`${list}.0.${field}`, Number(value), min, max);
+      return Array.from({ length: Number(times) }, () => ({ [field]: Number(value) }));
+    });
+    delete built[name];
   }
   // Rows counted from 1 leave a hole at 0
   for (const [name, row] of Object.entries(each)) built[name] = (built[name] ?? []).filter(Boolean).map((given) => ({ ...row, ...given }));
   for (const [low, high] of Object.entries(below)) if (built[low] >= built[high]) throw new Error(`${low} ${built[low]} must be lower than ${high} ${built[high]}`);
-  for (const [name, top] of Object.entries(max)) if (built[name] > top) throw new Error(`${name} ${built[name]} is over ${top}. Use ${top} or less`);
   for (const [name, allowed] of Object.entries(oneOf)) if (name in built && !allowed.includes(built[name])) throw new Error(`${name} must be ${allowed.join(" or ")}, not ${built[name]}`);
+  checkWhole(built, whole);
   return built;
 }
 
