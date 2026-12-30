@@ -23,6 +23,8 @@ import { extraGates } from "./lib/selftest.mjs";
 import { permitDecision, permitOutput, permitCases } from "./lib/permit.mjs";
 import { startSweep, sweepNotice } from "./lib/auto-clean.mjs";
 import { readTypedPaths, rememberTypedPaths } from "./lib/typed-paths.mjs";
+import { luhn, redact } from "../skills/handoff/scripts/redact.mjs";
+export { luhn, redact };
 // pickup.mjs หายหรือพัง → ข้ามการ์ดร่างและการนับข้อปิด ด่านอื่นยังทำงาน (reviewer 2026-11-25)
 let pickup = {};
 try { pickup = await import("../skills/handoff/scripts/pickup.mjs"); } catch { /* ไม่มีไฟล์ */ }
@@ -41,54 +43,8 @@ const TMP_USER = (() => { try { return userInfo().username.replace(/[^\w.-]/g, "
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 // ความยาวสูงสุดที่เก็บ · ข้อความผู้ใช้ยาวกว่าเป้าหมายของเครื่องมือ
-const MAX_TARGET = 2000;
 const MAX_PROMPT = 4000;
 
-const SECRET_PATTERNS = [
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/g, "[ตัดคีย์ลับ]"],
-  [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]{8,}/gi, "$1 [ตัด]"],
-  [/\b(sk|pk|rk)-[A-Za-z0-9_-]{16,}/g, "[ตัด]"],
-  [/\b(ghp|gho|ghs|ghu|github_pat|xox[abpr]|glpat)[-_][A-Za-z0-9_-]{10,}/g, "[ตัด]"],
-  [/\bAKIA[0-9A-Z]{16}\b/g, "[ตัด]"],
-  [/\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}/g, "[ตัด JWT]"],
-  [/\bAIza[0-9A-Za-z_-]{35}\b/g, "[ตัด]"],
-  [/(--?(?:password|passwd|token|secret|api-key|apikey))(=|\s+)\S+/gi, "$1$2[ตัด]"],
-  [/(\b(?:mysql|mysqldump|mariadb)\b[^\n]*?\s-p)(?!\s)\S+/g, "$1[ตัด]"],
-  [/([A-Za-z0-9_-]*(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key)["']?\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s;&|'"]+)/gi, "$1[ตัด]"],
-  [/((?:รหัสผ่าน|พาสเวิร์ด)\s*(?:คือ|[:=])\s*)[\x21-\x7e]+/g, "$1[ตัด]"],
-  [/(\bpassword\s+is\s+)(?=\S*\d)\S+/gi, "$1[ตัด]"],
-  [/:\/\/([^:\/\s@]+):([^@\s]+)@/g, "://$1:[ตัด]@"],
-];
-
-// เลขส่วนตัวในข้อความผู้ใช้ (log เก็บข้อความผู้ใช้ด้วย) · ตัดเลขบัตรประชาชนก่อน แล้วเลขบัตรจ่ายเงิน แล้วเลขบัญชีหรือเบอร์โทร
-export function luhn(digits) {
-  let sum = 0;
-  for (let i = 0; i < digits.length; i++) {
-    let d = Number(digits[digits.length - 1 - i]);
-    if (i % 2) { d *= 2; if (d > 9) d -= 9; }
-    sum += d;
-  }
-  return sum % 10 === 0;
-}
-
-const PERSONAL_PATTERNS = [
-  // เลขประจำตัวประชาชน 13 หลัก มีหรือไม่มีขีด (1-2345-67890-12-3)
-  [/(?<!\d)\d-?\d{4}-?\d{5}-?\d{2}-?\d(?!\d)/g, "[ตัดเลขประจำตัว]"],
-  // เลขบัตรเครดิตหรือเดบิต 13–19 หลัก คั่นด้วยเว้นวรรคหรือขีดได้ · ตัดเฉพาะที่ผ่าน Luhn จะได้ไม่ตัดตัวเลขทั่วไป
-  [/(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g, (m) => (luhn(m.replace(/\D/g, "")) ? "[ตัดเลขบัตร]" : m)],
-  // เลขบัญชีธนาคาร 10 หลักแบบ xxx-x-xxxxx-x และตัวเลขติดกัน 10–12 หลัก (เลขบัญชี เบอร์โทร)
-  [/(?<!\d)\d{3}-\d-\d{5}-\d(?!\d)/g, "[ตัดเลขบัญชี]"],
-  [/(?<![\d-])\d{10,12}(?![\d-])/g, "[ตัดเลขบัญชี]"],
-];
-
-export function redact(text, max = MAX_TARGET) {
-  let out = String(text ?? "");
-  // แต่ละแบบพังได้โดยไม่ทำให้ทั้งบรรทัดหาย
-  for (const [pattern, replacement] of [...SECRET_PATTERNS, ...PERSONAL_PATTERNS]) {
-    try { out = out.replace(pattern, replacement); } catch { /* ข้ามแบบนี้ */ }
-  }
-  return out.length > max ? out.slice(0, max) + "…" : out;
-}
 
 // ข้อความที่ผู้ใช้กำลังแก้งานของทีม → learning-reviewer อ่านบรรทัดที่มี correction: true ตอนจบงาน
 const CORRECTION = /(ไม่ใช่|ผิด|อย่า|บอกแล้ว|บอกไปแล้ว|แก้ใหม่|ทำใหม่|ไม่ได้สั่ง|ไม่ได้ขอ|ไม่ต้อง|เลิก|ย้อนกลับ|ไม่เอา|\bwrong\b|\bdon'?t\b|\bnot what\b|\bi said\b|\balready told\b|\bstop\b|\brevert\b|\bundo\b|\binstead\b)/i;
@@ -994,7 +950,7 @@ const REQ_WORD_RE = () => /(?<![A-Za-z])(?:awaiting approval|done|doing|blocked|
 // <bash-input> · <bash-stdout> คือคำสั่ง ! ที่ผู้ใช้รันเองและผลของมัน ไม่ใช่คำขอถึง agent (บทเรียน 2026-12-02: จดเป็น R18 R19)
 const REQ_SKIP = new RegExp(String.raw`^\s*(${NOTICE_HEAD}|<(local-command|command-|system-reminder|bash-input|bash-stdout|bash-stderr)|\[Request interrupted)`);
 const oneLine = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n);
-const askText = (s) => { const text = oneLine(s, 301); return text.length > 300 ? `${text.slice(0, 299)}…` : text; };   // … tells the reader that words are missing
+const askText = (s) => { const text = oneLine(redact(String(s).slice(0, 2000), 4000), 301); return text.length > 300 ? `${text.slice(0, 299)}…` : text; };   // … tells the reader that words are missing
 // What the person typed: plain string content, or text blocks beside a pasted image (never a tool result)
 const typedText = (c) => typeof c === "string" ? c
   : Array.isArray(c) && !c.some((b) => b?.type === "tool_result") ? c.filter((b) => b?.type === "text" && b.text).map((b) => b.text).join("\n") : "";

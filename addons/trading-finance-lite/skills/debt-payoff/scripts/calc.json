@@ -29,7 +29,7 @@
       "Write baht. A % of the balance: use minPct"
     ],
     "debts.#.rate": [
-      1,
+      0.5,
       "Write 5% as 5, not 0.05"
     ],
     "debts.#.minPct": [

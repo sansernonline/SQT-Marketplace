@@ -19,8 +19,9 @@ import hashlib
 import json
 import math
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
+MAX_APPROVAL = timedelta(hours=24)
 ORDER_KEYS = {"id", "symbol", "side", "qty", "entry", "stop", "target", "mode", "reduce_only", "order_type", "expires_at"}
 LIMIT_KEYS = {"symbols", "max_qty", "max_risk_money", "max_open_risk_money", "max_daily_loss_money",
               "max_trades_per_day", "max_orders_per_minute", "min_reward_risk", "max_spread_share_of_stop",
@@ -131,9 +132,12 @@ def check(order, limits, state):
         block.append("order rate limit reached")
     # the approval covers expires_at too, so an old approval cannot be used on another day
     if order.get("expires_at") is not None:
-        if when(order["expires_at"]) <= utc_now():
+        left = when(order["expires_at"]) - utc_now()
+        if left <= timedelta(0):
             block.append(f"order expired at {order['expires_at']}")
-    elif order["mode"] == "live":
+        elif left > MAX_APPROVAL:
+            block.append("expires_at is more than 24 hours away")
+    elif order["mode"] == "live" and not reducing:
         block.append("a live order needs expires_at")
 
     # an order that only shrinks an open position must stay possible after the owner stops trading:
@@ -160,16 +164,18 @@ def check(order, limits, state):
     if "entry" not in prices:
         raise InputError("entry is missing")
     entry, stop = prices["entry"], prices["stop"]
-    # the worse of the planned entry and the live price sets the real distance to the stop
-    fill = max(entry, market) if side > 0 else min(entry, market)
+    kind = order.get("order_type", "market")
+    # a limit order never fills worse than its entry · for the others the worse of the planned entry and the live price counts
+    fill = entry if kind == "limit" else max(entry, market) if side > 0 else min(entry, market)
     distance = (fill - stop) * side
     if distance <= 0 or (entry - stop) * side <= 0:
         return block + ["stop is on the wrong side of the entry"]
-    waiting = order.get("order_type") == "stop"     # a stop order waits for the price to come to its entry
+    waiting = kind == "stop"     # a stop order waits for the price to come to its entry
+    leave = bid if side > 0 else ask     # the price that triggers the stop-loss: a buy is closed at the bid
     if waiting and (entry - market) * side <= 0:
         block.append(f"a stop order must wait beyond the market {market}")
-    if not waiting and (market - stop) * side <= 0:
-        block.append(f"the market {market} has already passed the stop {stop}")
+    if not waiting and (leave - stop) * side <= 0:
+        block.append(f"the market {leave} has already passed the stop {stop}")
     if "target" in prices and (prices["target"] - fill) * side <= 0:
         block.append(f"the market {market} has already passed the target {prices['target']}")
     risk = qty * distance * number(state, "value_per_price_unit", above=0)

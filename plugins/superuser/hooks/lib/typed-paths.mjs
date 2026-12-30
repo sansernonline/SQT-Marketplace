@@ -38,16 +38,30 @@ function isTooBroad(path, home) {
   return parse(path).root === path || h.toLowerCase().startsWith(p.toLowerCase().replace(/\/?$/, "/")) || SYSTEM.test(p) || p.split("/").some((part) => part.startsWith("."));
 }
 
-// A path named to be left alone grants nothing · a line that ends with ":" speaks for the lines under it, up to an empty line
-const FORBIDS = /ห้าม|อย่า(?!ง)|ไม่(ต้อง|ให้|ควร|เอา|อยาก)|ยกเว้น|\b(do not|don['’]?t|never|except|avoid|without|leave)\b/i;
+// A path named to be left alone grants nothing. In doubt it counts as forbidden: the cost is one question, not a wrong edit
+const FORBIDS = new RegExp([
+  "ห้าม|อย่า(?!ง)|งด|ละเว้น|ยกเว้น|ไม่(ต้อง|ให้|ควร|เอา|อยาก|แก้|แตะ|ยุ่ง|เปลี่ยน|ลบ|เขียน)|(ดู|อ่าน)(อย่างเดียว|เท่านั้น|เฉยๆ|เฉย ๆ)|แค่(ดู|อ่าน)|ข้าม",
+  String.raw`\b(do|must|should|may|shall|please|ought)( not|n['’]?t)\b|\bdont\b|\b(can|could)( ?not|n['’]?t) (be |edit|change|touch|modify|write|delete)`,
+  String.raw`\b(never|not to|no (changes|edits)|as is|except|avoid|ignore|skip|hands off|off[- ]limits|read[- ]?only|(only|just) (read|look)|(read|look) only)\b|\bleave\b.*\b(alone|as is|as it is|untouched|unchanged)\b|\bwithout (touching|changing|editing|modifying)\b`,
+].join("|"), "i");
+// These hold a forbidding word but give leave: "ไม่ต้องถาม แก้ได้เลย" · "อย่าลืมแก้"
+const NOT_FORBIDS = /ไม่ต้อง(มา)?(ถาม|ขอ|รอ|ยืนยัน|กังวล|ห่วง|เกรงใจ)|อย่าลืม|\b(do not|don['’]?t) (forget|ask|wait|worry|hesitate)\b/gi;
+const forbids = (line) => FORBIDS.test(line.replace(NOT_FORBIDS, " "));
+const FILE_NAME = /[\w-]+\.[a-z]\w{0,4}\b/i;
+const namesPath = (line) => line.match(START) !== null;
+// Two lines speak for others: one that ends with ":" for the lines under it, one that names no path for its whole paragraph
 function splitForbidden(text) {
   const parts = { allowed: [], forbidden: [] };
-  let carries = false;
-  for (const line of String(text ?? "").split("\n")) {
-    if (!line.trim()) carries = false;
-    const isForbidden = carries || FORBIDS.test(line);
-    if (isForbidden && /:\s*$/.test(line)) carries = true;
-    parts[isForbidden ? "forbidden" : "allowed"].push(line);
+  let opensNext = false;   // "ห้ามแก้:" then an empty line, then the list
+  for (const paragraph of String(text ?? "").replaceAll("\r", "").split(/\n[ \t]*\n/)) {
+    const lines = paragraph.split("\n");
+    let carries = opensNext || lines.some((line) => forbids(line) && !namesPath(line));
+    for (const line of lines) {
+      const isForbidden = carries || forbids(line);
+      if (isForbidden && /:\s*$/.test(line)) carries = true;
+      parts[isForbidden ? "forbidden" : "allowed"].push(line);
+    }
+    opensNext = forbids(lines.at(-1)) && /:\s*$/.test(lines.at(-1));
   }
   return [parts.allowed.join("\n"), parts.forbidden.join("\n")];
 }
@@ -93,9 +107,11 @@ function pathsIn(text, { kind = kindOnDisk, home = homedir(), real = realPath } 
 const listFile = (configDir, session) => join(configDir, "superuser", "typed-paths", `${String(session).replace(/[^\w-]/g, "_")}.json`);
 export const readTypedPaths = (configDir, session) => readJson(listFile(configDir, session), []).filter((entry) => !isTooBroad(entry.path, homedir()));
 export function rememberTypedPaths(configDir, session, text) {
-  const fresh = typedPaths(text), refused = pathsIn(splitForbidden(text)[1]);
-  if (!session || !(fresh.length || refused.length)) return;
-  const earlier = readTypedPaths(configDir, session).filter((entry) => !refused.some((r) => overlaps(entry.path, r.path)));   // "leave it alone" also takes back an earlier leave
+  const [, forbidden] = splitForbidden(text), fresh = typedPaths(text), refused = pathsIn(forbidden);
+  // "อย่าแก้ config.json" does not say which folder it is in: every earlier leave ends
+  const isUnclear = forbidden.split("\n").some((line) => forbids(line) && !namesPath(line) && FILE_NAME.test(line));
+  if (!session || !(fresh.length || refused.length || isUnclear)) return;
+  const earlier = isUnclear ? [] : readTypedPaths(configDir, session).filter((entry) => !refused.some((r) => overlaps(entry.path, r.path)));   // "leave it alone" also takes back an earlier leave
   const paths = new Map([...earlier, ...fresh].map((entry) => [entry.path, entry]));
   writeAtomic(listFile(configDir, session), JSON.stringify([...paths.values()].slice(-MAX_PATHS)));
 }

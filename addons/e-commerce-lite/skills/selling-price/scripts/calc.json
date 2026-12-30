@@ -30,7 +30,11 @@
       "Write 5% as 5, not 0.05"
     ],
     "items.#.fees_pct.*": [
-      0.5,
+      0.3,
+      "Write 5% as 5, not 0.05"
+    ],
+    "items.#.campaign.extra_pct": [
+      0.3,
       "Write 5% as 5, not 0.05"
     ]
   }

@@ -242,6 +242,7 @@ test("a value in the wrong unit stops instead of printing a wrong number", () =>
     [at("e-commerce-lite/skills/net-salary"), ["employees.0.gross=50000", "employees.0.pvd_employee_pct=0.05"], /as 5/],
     [at("e-commerce-lite/skills/selling-price"), ["items.0.cost=100", "items.0.margin_pct=0.2", "items.0.fees_pct.total=14"], /margin_pct.*as 5/],
     [at("e-commerce-lite/skills/selling-price"), ["items.0.cost=100", "items.0.margin_pct=20", "items.0.fees_pct.total=0.14"], /fees_pct.*as 5/],
+    [at("e-commerce-lite/skills/selling-price"), ["items.0.cost=100", "items.0.margin_pct=20", "items.0.fees_pct.total=14", "items.0.campaign.extra_pct=0.05"], /extra_pct.*as 5/],
     [at("trading-finance-lite/skills/debt-payoff"), [...debt, "debts.0.rate=24", "debts.0.minPct=0.05"], /minPct.*as 5/],
     [at("trading-finance-lite/skills/debt-payoff"), [...debt, "debts.0.rate=0.24", "debts.0.minPct=5"], /rate.*as 5/],
     [at("trading-finance-lite/skills/refinance"), [...move, "stay.rate=6.5", "options.0.rate=0.032"], /options\.0\.rate.*as 5/],
@@ -254,6 +255,7 @@ test("a value in the wrong unit stops instead of printing a wrong number", () =>
     assert.equal(run.stdout, "");
   }
   assert.equal(calc(total, ["items.0.price=1000", "whtRate=0"]).status, 0);
+  assert.match(calc(at("trading-finance-lite/skills/income-tax"), ["salary=60000", "otherIncome=500000"]).stdout, /24,500/);
 });
 
 test("a bad value exits 1 and prints the example line", () => {

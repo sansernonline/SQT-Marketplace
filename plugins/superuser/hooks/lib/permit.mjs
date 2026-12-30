@@ -4,7 +4,7 @@
 // คำสั่งที่ตรงกฎใดก็ได้ใน guard-rules.json (ทั้ง deny และ ask) ไม่อนุญาตให้เองเด็ดขาด แม้โมดูล guard ปิดอยู่
 // ปิดได้ 2 ทาง: config.json → modules.auto_allow = false · หรือตัวแปร SUPERUSER_AUTO_ALLOW=0
 // อ้างอิง: code.claude.com/docs/en/hooks หัวข้อ PermissionRequest (ตรวจ 2026-11-27)
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, isAbsolute, join, parse, relative, resolve } from "node:path";
 import { shellCommands } from "./shell-words.mjs";
@@ -17,7 +17,7 @@ export const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]
 
 // ไฟล์ที่ต้องถามเสมอ แม้อยู่ในโฟลเดอร์งาน: ความลับ · ประวัติ git · การตั้งค่าสิทธิ์ · ข้อยกเว้นของ guard (ให้สิทธิ์ตัวเองไม่ได้) · hook ของ plugin
 const SECRETS = [
-  /(^|\/)\.env(\.|$)/i, /(^|\/)(id_(rsa|ed25519|ecdsa)|\.npmrc|\.pypirc|\.netrc|credentials(\.json)?)$/i, /(^|\/)\.(ssh|aws)(\/|$)/i, /\.(pem|key|p12|pfx)$/i,
+  /(^|\/)\.env(\.(?!(example|sample|template)$)|$)/i, /(^|\/)(id_(rsa|ed25519|ecdsa)|\.npmrc|\.pypirc|\.netrc|\.pgpass|(\.git-)?credentials(\.json)?)$/i, /(^|\/)\.(ssh|aws|gnupg|kube)(\/|$)/i, /\.(pem|key|p12|pfx)$/i,
 ];
 export const PROTECTED = [
   ...SECRETS, /(^|\/)\.git(\/|$)/i, /(^|\/)\.claude(\/settings(\.local)?\.json)?$/i, /(^|\/)\.claude\/superuser\/(guard-allow|config)\.json$/i,
@@ -61,11 +61,31 @@ const HIDDEN_POWER = {
 };
 // Commands that show no file content, and programs of the project, which can read any file by themselves
 const SHOWS_NO_CONTENT = /^(ls|dir|pwd|echo|printf|which|where|stat|du|tree|basename|dirname|realpath|cd|true|find|mkdir|touch|cp|mv)$/;
-const SECRET_NAMES = [".env", ".env.local", "id_rsa", "id_ed25519", ".npmrc", ".pypirc", ".netrc", "credentials"];
+const SECRET_NAMES = [".env", ".env.local", "id_rsa", "id_ed25519", ".npmrc", ".pypirc", ".netrc", ".git-credentials", "credentials", "x.pem", "x.key"];
 const globMatches = (glob, name) => { try { return new RegExp(`^${glob.replace(/[.+^$()|\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".").replace(/\[!/g, "[^")}$`, "i").test(name); } catch { return true; } };
 // {.env,x} · HEAD:.env · --file=.env hide the name inside a longer word · cat .en* reaches it by a pattern
-const namesSecret = (word) => word.text.replace(/\\/g, "/").split(/[{},=:]/).some((part) => SECRETS.some((re) => re.test(part))
-  || (word.hasGlob && !/^[*?[]/.test(part.split("/").at(-1)) && SECRET_NAMES.some((name) => globMatches(part.split("/").at(-1), name))));
+// A leading * never matches a dot file in bash, and a lone * is too common to ask about
+const namesSecret = (word) => word.isDynamic || word.text.replace(/\\/g, "/").split(/[{},=:]/).some((part) => {
+  const folders = part.split("/"), last = folders.pop();
+  return SECRETS.some((re) => re.test(part)) || (word.hasGlob && (folders.some((f) => /^\.[^/]*[*?[]/.test(f))
+    || (last !== "*" && SECRET_NAMES.some((name) => (!name.startsWith(".") || last.startsWith(".")) && globMatches(last, name)))));
+});
+// grep -r, rg --hidden and diff -r read files nobody named: ask when a secret is among them, or when there are too many to look through
+const READS_FOLDERS = { grep: /^(-[a-z]*[rR]|--(recursive|dereference-recursive|directories))/i, rg: /^(-[a-z]*[u.]|--(hidden|no-ignore|unrestricted))/, diff: /^(-[a-zA-Z]*r|--recursive)/ };
+const MAX_ENTRIES = 5000;
+function holdsSecret(start) {
+  const queue = [start];
+  for (let seen = 0; queue.length;) {
+    const dir = queue.pop();
+    let entries;
+    try { entries = readdirSync(dir, { withFileTypes: true }); } catch { continue; }
+    for (const e of entries) {
+      if (++seen > MAX_ENTRIES || SECRETS.some((re) => re.test(e.name))) return true;
+      if (e.isDirectory() && !/^(node_modules|\.git)$/.test(e.name)) queue.push(join(dir, e.name));
+    }
+  }
+  return false;
+}
 const GIT_DISCARDS = /^git (switch|checkout) (.* )?(-\w*[fCB]|--(f|dis|m|ig|orp))|^git restore (.* )?(-\w*W|--w)/;
 const GUARDED_FOLDER = /(^|\/)(\.claude|\.git|\.ssh|\.claude-plugin|hooks)(\/|$)/i;
 
@@ -92,7 +112,7 @@ export function bashSafe(cmd, root, startDir = root) {
   // What bash would expand could turn into one of those options: {-o,x} · -d$1elete · a file named -delete matched by *
   const mayHidePower = (word, name) => HIDDEN_POWER[name] && (word.isDynamic || (word.hasGlob && /^[-*?[]/.test(word.text)) || HIDDEN_POWER[name].test(word.text));
   // Moving a folder would carry its guarded files along, to be edited there and moved back
-  const mayMove = (paths) => paths.every((w) => !w.hasGlob && everywhere(w, (path) => { const rel = inside(root, path); return !isProtected(rel) && !GUARDED_FOLDER.test(rel); }))
+  const mayMove = (paths) => paths.every((w) => !w.hasGlob && everywhere(w, (path) => isWritable(root, path) && !GUARDED_FOLDER.test(inside(root, path)) && !GUARDED_FOLDER.test(inside(realPath(root), realPath(path)))))
     && paths.slice(0, -1).every((w) => dirs.every((dir) => !statSync(resolve(dir, w.text), { throwIfNoEntry: false })?.isDirectory()));
   const staysInside = (word, name) => !word.isDynamic && word.text.split("=").every((part) =>
     (name === "dotnet" && /^\/[a-z]+(:|$)/i.test(part)) || !(isAbsolute(part) || /^([a-z]:|[\\/~])|(^|[\\/])\.\.([\\/]|$)/i.test(part)) || everywhere({ text: part }, (path) => within(root, path)));
@@ -107,6 +127,10 @@ export function bashSafe(cmd, root, startDir = root) {
       // the first plain word of grep and rg is what to look for, not a file
       const read = /^(grep|rg)$/.test(name) && !options.some((o) => /^(-\w*[ef]|--(regexp|file))/.test(o.text)) ? rest.filter((w) => w !== paths[0]) : rest;
       if (!SHOWS_NO_CONTENT.test(name) && !RUNS_CODE.test(name) && read.some(namesSecret)) return false;
+      if (options.some((o) => READS_FOLDERS[name]?.test(o.text))) {
+        const places = read.filter((w) => !w.text.startsWith("-"));
+        if ((places.length ? places : [{ text: "." }]).some((w) => dirs.some((dir) => holdsSecret(w.hasGlob ? dir : resolve(dir, w.text))))) return false;
+      }
       if (/^(mkdir|touch|cp|mv|cd)$/.test(name) && !options.every((o) => PLAIN_OPTION.test(o.text))) return false;
       if (/^(mkdir|touch)$/.test(name) && !paths.every(mayWrite)) return false;
       if (/^(cp|mv)$/.test(name) && !mayCopy(options, paths)) return false;
@@ -130,11 +154,13 @@ export function bashSafe(cmd, root, startDir = root) {
 /** guard rules (deny และ ask) ที่ตรงเครื่องมือนี้ → ห้ามอนุญาตให้เอง */
 function guardHit(tool, inp, rules, allow = []) {
   const text = tool === "Bash" ? String(inp.command ?? "") : String(inp.file_path ?? inp.path ?? "");
+  // git.exe commit and git "commit" are the same command: test the rules on the plain spelling too
+  const plain = tool === "Bash" ? (shellCommands(text) ?? []).map(({ words }) => words.map((w, i) => (i ? w.text : w.text.replace(/\.exe$/i, ""))).join(" ")) : [];
   return rules.some((r) => {
     if (!r.pattern || allow.includes(r.id)) return false;   // ข้อที่โปรเจกต์ยกเว้นไว้ (guard-allow.json · git อัตโนมัติ) ไม่นับ
     const tools = new RegExp(`^(?:${r.tool ?? "Bash"})$`);
     if (!tools.test(tool)) return false;
-    try { return new RegExp(r.pattern, r.flags ?? "i").test(text); } catch { return true; } // regex พัง = ถือว่าตรง (ไม่อนุญาตให้เอง)
+    try { return [text, ...plain].some((t) => new RegExp(r.pattern, r.flags ?? "i").test(t)); } catch { return true; } // regex พัง = ถือว่าตรง (ไม่อนุญาตให้เอง)
   });
 }
 

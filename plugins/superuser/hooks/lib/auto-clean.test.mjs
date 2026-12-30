@@ -133,6 +133,20 @@ test("a waiting folder keeps build output that is tracked, listed as keep, in us
   assert.ok(!existsSync(modules) && existsSync(join(app, "package-lock.json")), "nothing holds it: it goes");
 }));
 
+test("a program that runs in a folder further in, and does not name it, keeps the whole task folder", () => withProject(({ root }) => {
+  const dir = join(root, "_to_delete", "2026-12-27-done"), at = new Date(NOW - 30 * HOUR);
+  mkdirSync(join(dir, "app"));
+  writeFileSync(join(dir, "app", "server.mjs"), "setInterval(() => {}, 1000)");
+  for (const path of [join(dir, "app", "server.mjs"), join(dir, "app"), dir]) utimesSync(path, at, at);
+  const server = spawn(process.execPath, ["server.mjs"], { cwd: join(dir, "app"), stdio: "ignore" });
+  try {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500);
+    if (process.platform === "darwin") return;   // ps shows no folder there, and a folder in use can be renamed
+    assert.ok(!clean(root, 100).cleared.some((r) => r.name === "2026-12-27-done"));
+    assert.ok(existsSync(join(dir, "a.log")) && existsSync(join(dir, "app", "server.mjs")));
+  } finally { server.kill(); }
+}));
+
 test("low disk shortens the waits but keeps every check", () => withProject(({ root, left }) => {
   clean(root, 5);
   assert.deepEqual(left(), [...NAMED, "2026-12-02-kept", "2026-12-20-more", "2026-12-20-open", "2026-12-20-patch"]);
