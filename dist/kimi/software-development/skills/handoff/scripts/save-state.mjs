@@ -8,6 +8,7 @@ import { execFileSync } from "node:child_process";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { redact } from "../../../hooks/superuser-hook.mjs";
 
 const MAX_FILES = 15;
 const MAX_OUTPUT = 256 * 1024 * 1024; // a repo with thousands of new files lists more than the default 1 MB
@@ -53,6 +54,10 @@ export function openRequests(text) {
   });
 }
 
+// The list keeps 300 characters of a request, and older rows were cut with no mark
+const LIST_CHARS = 300;
+const asWritten = (r) => `- ${r.id} (${r.status}): "${redact(r.text, LIST_CHARS * 2)}"${r.text.length >= LIST_CHARS - 1 ? " (เติม: ข้อความนี้ถูกตัดท้าย คัดลอกส่วนที่เหลือจากแชท)" : ""}`;
+
 const describe = (tree) => {
   const files = tree.files === null ? "อ่านสถานะไม่ได้ ต้องเปิดดูเอง" : tree.files.length ? `ยังไม่ commit ${tree.files.length} ไฟล์: ${tree.files.slice(0, MAX_FILES).join(", ")}${tree.files.length > MAX_FILES ? ` และอีก ${tree.files.length - MAX_FILES}` : ""}` : "commit ครบ";
   const push = tree.ahead === null ? `branch นี้ยังไม่ผูกกับ remote มี ${tree.unpushed} commit ที่ไม่อยู่บน remote ใด` : tree.ahead ? `ยังไม่ push ${tree.ahead} commit` : "push ครบ";
@@ -63,7 +68,7 @@ export function buildState({ stamp, trees, requests, stashes = [], branches = []
   return `# งานที่พักไว้ ${stamp}
 
 ## คำสั่งของผู้ใช้ (คำต่อคำ)
-${requests.map((r) => `- ${r.id} (${r.status}): "${r.text}"`).join("\n") || "(เติม: คำสั่งที่ยังไม่เสร็จ คัดลอกคำต่อคำจากแชท)"}
+${requests.map((r) => `${asWritten(r)}\n`).join("")}(เติม: คำสั่งของแชทนี้ที่ยังไม่เสร็จและไม่อยู่ในรายการข้างบน คัดลอกคำต่อคำจากแชท หรือเขียนว่าครบแล้ว)
 
 ## อยู่ตรงไหน
 (เติม: ทำอะไรเสร็จแล้ว อะไรทำค้างอยู่ และไฟล์ไหน)

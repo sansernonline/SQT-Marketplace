@@ -37,6 +37,14 @@ test("openRequests: only open rows, words kept, a | inside the text survives", (
   assert.deepEqual(openRequests(LEDGER), [{ id: "R2.1", text: "ทำ a \\| b ต่อ", status: "ทำอยู่" }]);
 });
 
+test("a password stays out, a cut request says so, and this chat's own request always has a place to fill in", () => {
+  const long = "ก".repeat(300), text = buildState({ stamp: "x", trees: [], requests: [{ id: "R1", status: "ทำอยู่", text: "ใช้ password=Hunter2pass" }, { id: "R2", status: "ทำอยู่", text: long }] });
+  assert.ok(!text.includes("Hunter2pass"));
+  assert.match(text, /R2 .*ถูกตัดท้าย/);
+  assert.match(text, /เติม: คำสั่งของแชทนี้/);
+  assert.doesNotMatch(text, /R1 .*ถูกตัดท้าย/);
+});
+
 test("save from a worktree: file goes to the main folder with branch, Thai file name and request", () => inFolder((dir) => {
   const { main, task } = repo(dir);
   const { file, shared } = save(task, new Date(2026, 11, 29, 21, 5));

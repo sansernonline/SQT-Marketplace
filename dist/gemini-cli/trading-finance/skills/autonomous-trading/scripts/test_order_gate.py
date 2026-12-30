@@ -76,6 +76,36 @@ class Gate(unittest.TestCase):
         """Planned risk is 100, but the ask is now 2005 so the real risk is 150."""
         self.assertIn("risk 150.00", run({}, {}, {"bid": 2004.8, "ask": 2005.0})[1])
 
+    def test_market_already_past_the_stop_or_target_blocks(self):
+        for order, bid, ask, word in [({"entry": 2000.0, "stop": 1998.0}, 1994.9, 1995.0, "passed the stop"),
+                                      ({"side": "sell", "entry": 2000.0, "stop": 2002.0, "target": 1990.0}, 2005.0, 2005.1, "passed the stop"),
+                                      ({"target": 2002.0}, 2004.9, 2005.0, "passed the target")]:
+            code, text = run(order, {"min_reward_risk": 0, "max_risk_money": 300}, {"bid": bid, "ask": ask})
+            self.assertEqual(code, 2, text)
+            self.assertIn(word, text)
+
+    def test_stop_order_waits_beyond_the_market(self):
+        order = {"order_type": "stop", "entry": 2000.0, "stop": 1998.0}
+        limits = {"max_spread_share_of_stop": 0.2}
+        self.assertEqual(run(order, limits, {"bid": 1994.9, "ask": 1995.0})[0], 0)
+        self.assertIn("must wait", run(order, limits, {"bid": 2000.9, "ask": 2001.0})[1])
+        self.assertEqual(run({"order_type": "soon"})[0], 1)
+
+    def test_owner_who_stops_live_trading_can_still_close(self):
+        close = {"side": "sell", "reduce_only": True, "stop": "DROP", "entry": "DROP", "target": "DROP", "mode": "live", "expires_at": "2026-12-28T09:05:00+00:00"}
+        self.assertEqual(run(close, {"live_enabled": False, "symbols": []}, {"position_qty": 0.1})[0], 0)
+        self.assertEqual(run({**close, "qty": 0.1 + 0.1 + 0.1}, {}, {"position_qty": 0.3})[0], 0)
+
+    def test_approval_ends(self):
+        live, on = {"mode": "live", "expires_at": "2026-12-28T09:05:00+00:00"}, {"live_enabled": True}
+        mark = run(live, on)[1].split()[-1]
+        self.assertEqual(run(live, on, None, "verify", "--approved", mark)[0], 0)
+        later = {"now": "2027-01-27T09:00:02+00:00", "quote_time": "2027-01-27T09:00:00+00:00"}
+        code, text = run(live, on, later, "verify", "--approved", mark, clock=datetime(2027, 1, 27, 9, 0, 3, tzinfo=timezone.utc))
+        self.assertEqual(code, 2)
+        self.assertIn("expired", text)
+        self.assertIn("needs expires_at", run({"mode": "live"}, on)[1])
+
     def test_closing_still_works_after_kill_switch(self):
         close = {"side": "sell", "reduce_only": True, "stop": "DROP", "entry": "DROP", "target": "DROP"}
         state = {"kill_switch": True, "daily_pnl_money": -999, "position_qty": 0.1}

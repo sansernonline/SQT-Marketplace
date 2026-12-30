@@ -76,7 +76,7 @@ def load_bars(path):
                 o, h, l, c = (float(row[names[k]]) for k in ("open", "high", "low", "close"))
             except (TypeError, ValueError):
                 raise InputError(f"line {line}: a price is not a number")
-            if not (0 < l <= min(o, c) and max(o, c) <= h and math.isfinite(h)):
+            if not (all(map(math.isfinite, (o, h, l, c))) and 0 < l <= min(o, c) and max(o, c) <= h):
                 raise InputError(f"line {line}: high/low do not contain open/close, or price is not above 0")
             bars.append((parse_time(text.strip()), o, h, l, c))
     if any(a[0] >= b[0] for a, b in zip(bars, bars[1:])):
@@ -314,10 +314,11 @@ def assess(trades, trials, pool=None, seed=19, swap_given=True):
         # one-sided 5% level divided by the number of rule versions tried (Bonferroni), never below 2
         "t_needed": max(2.0, NormalDist().inv_cdf(1 - 0.05 / trials)),
     }
-    if s["net_r"] <= 0:
-        return s, "REJECT", ["loses money after costs"]
+    # too few trades cannot reject a rule either: a good one often starts with losses
     if len(net) < MIN_TRADES or len(oos) < MIN_OOS_TRADES:
         return s, "NOT ENOUGH DATA", [f"{len(net)} trades ({len(oos)} held out); need {MIN_TRADES} and {MIN_OOS_TRADES}"]
+    if s["net_r"] <= 0:
+        return s, "REJECT", ["loses money after costs"]
     if s["oos_r"] <= 0:
         return s, "REJECT", ["loses money in the held-out last 30%"]
     weak = []

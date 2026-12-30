@@ -16,7 +16,9 @@ Example values, not advice. The owner sets the money limits; until then keep `(�
 ```json
 {"id": "2026-12-28-001", "symbol": "XAUUSD", "side": "buy", "qty": 0.1, "entry": 2000.0, "stop": 1990.0, "mode": "paper"}
 ```
-Optional: `target` · `reduce_only: true` for an order that only shrinks an open position (then `entry` and `stop` may be left out).
+Optional: `target` · `reduce_only: true` for an order that only shrinks an open position (then `entry` and `stop` may be left out). It still passes with the kill switch on, live trading off or the symbol off the list, so an open position can always be closed.
+- `order_type`: `market` (default) · `limit` · `stop`. Only a `stop` order may have the market on the far side of its stop-loss, because it waits for the price to reach `entry`. For the other two that means the trade is already lost, and the gate blocks.
+- `expires_at`: time with a zone, such as `2026-12-28T09:05:00+00:00`. Required when `mode` is `live`. The approval covers it, so an old approval stops working.
 
 `state.json` comes from the broker connection, read fresh for every order, never from the strategy's own memory.
 ```json
@@ -34,9 +36,9 @@ Optional: `target` · `reduce_only: true` for an order that only shrinks an open
 ## Order of work
 1. Strategy writes `order.json`.
 2. `check` → `BLOCK` ends it. `PASS <fingerprint>` goes on.
-3. Paper: go on. Live: the owner approves this one order, and the fingerprint is stored with the approval.
+3. Paper: go on. Live: the owner approves this one order, and the fingerprint is stored with the approval, where the robot can read but not write. The fingerprint is not a secret: `check` prints it to the robot too, so it proves which order was approved, not that anyone approved it.
 4. Refresh `state.json`, then `verify --approved <fingerprint>` immediately before sending. Any change to the order or the limits breaks the approval. Exit code other than 0 means do not send.
-5. Send, then log the order id into `seen_order_ids`, with fill price and slippage.
+5. Log the order id into `seen_order_ids`, then send, then add fill price and slippage. In this order a crash or timeout in the middle cannot send twice. No answer from the broker: ask it for that order id before trying again, and use a new id only when the broker does not have it.
 
 ## What it does not do
 - It does not send, cancel or watch orders, and cannot stop code that skips it. Keep broker keys only in the process that calls the gate.

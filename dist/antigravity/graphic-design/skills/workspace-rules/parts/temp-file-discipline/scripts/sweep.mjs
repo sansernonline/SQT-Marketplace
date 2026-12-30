@@ -45,8 +45,14 @@ function otherNotes(root, others) {
   return notes;
 }
 
+// keep/ or backup/ further in: clear-task.mjs saves only the ones at the top of the task folder
+const STAY = /^(keep|backup)$/i;
+const hasDeepKeep = (dir, isTop = true) => readdirSync(dir, { withFileTypes: true }).some((e) => e.isDirectory() && e.name !== "node_modules"
+  && (STAY.test(e.name) ? !isTop : hasDeepKeep(join(dir, e.name), false)));
+const isInUse = (dir, programs) => { const plain = dir.replaceAll("\\", "/").toLowerCase(); return programs().some((p) => p.includes(plain)); };
+
 // Why this folder stays, or "" · young = its time has not come yet, nothing to judge
-function reasonToKeep(root, folder, { waits, now, notes, trackers }) {
+function reasonToKeep(root, folder, { waits, now, programs, notes, trackers }) {
   if (folder.status === "undated") return "young";
   if (folder.status === "open") return "the tracker says it is open";
   const steps = planClear(root, folder.name), own = join(root, "_to_delete", folder.name);
@@ -62,7 +68,8 @@ function reasonToKeep(root, folder, { waits, now, notes, trackers }) {
   if (note) return `${note.file} names it`;
   if (steps.byHand.length) return "holds a repository or a path outside the temp folder";
   if (steps.cited.some(mayRemain)) return "its tracker line may mean work remains";
-  if (running(own).length) return "a program it started still runs";
+  if (hasDeepKeep(own)) return "a keep or backup folder is further in: move it to the top of the task folder";
+  if (running(own).length || isInUse(own, programs)) return "a program there still runs";
   return "";
 }
 
@@ -72,8 +79,7 @@ function rebuildable(root, name, { waits, now, programs, trackers }) {
   if (steps.error || trackers.some((t) => statusOf(name, t) === "open") || running(dir).length) return [];
   const isKept = (path) => steps.keep.some((k) => !relative(k, path) || !relative(k, path).startsWith("..") || !relative(path, k).startsWith(".."));
   if ((now - lookInside([dir]).newest) / HOUR < waits.doneHours) return [];
-  const plain = `${dir.replaceAll("\\", "/").toLowerCase()}/`;
-  if (programs().some((p) => p.includes(plain))) return [];
+  if (isInUse(dir, programs)) return [];
   return findLeftovers(dir).map((item) => ({ ...item, path: realpathSync.native(item.path) }))
     .filter((item) => !item.doubt && !isKept(item.path) && ["", NO_REPOSITORY].includes(gitDoubt(item.path))).map((item) => item.path);
 }
@@ -90,7 +96,7 @@ export function sweep(rootGiven, { now = Date.now(), free = freeGb(rootGiven), i
   };
   for (const folder of scan(root, { now, days: 0 }) ?? []) {
     let why;
-    try { why = reasonToKeep(root, folder, { waits, now, notes, trackers }); } catch (e) { why = e.message; }
+    try { why = reasonToKeep(root, folder, { waits, now, programs, notes, trackers }); } catch (e) { why = e.message; }
     if (!why) {
       const paths = planClear(root, folder.name).remove, keeps = ["keep", "backup"].map((n) => join(root, "_to_delete", folder.name, n)).filter(existsSync);
       if (paths.length) remove(folder.name, paths, folder.bytes - keeps.reduce((sum, dir) => sum + bytesIn(dir), 0));

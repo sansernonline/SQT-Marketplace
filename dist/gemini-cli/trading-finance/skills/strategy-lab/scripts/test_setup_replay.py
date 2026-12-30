@@ -77,6 +77,26 @@ class Replay(unittest.TestCase):
         self.assertEqual([t["gross"] for t in free], [t["gross"] for t in paid])
         self.assertTrue(all(p["net"] < f["net"] for p, f in zip(paid, free)))
 
+    def test_costs_by_hand(self):
+        """Buy 100, out 110 two nights later, risk 5: gross 2R. Costs 1 + 2 x 0.5 + 0.4 + 2 x 0.3 = 3.0 = 0.6R."""
+        bars = [(datetime(2020, 1, 1) + timedelta(days=i), 100, 111, 99, 110) for i in range(3)]
+        a = opts("donchian", "--swap-long", "-0.3", "--swap-short", "0.2", costs=["--spread", "1", "--slippage", "0.5", "--commission", "0.4", "--trials", "1"])
+        long = sr.result_of(bars, 0, 2, 110, 1, 5, a)
+        for key, want in (("gross", 2), ("cost", 0.6), ("net", 1.4), ("nights", 2), ("stress", 2 - 0.6 * sr.COST_STRESS)):
+            self.assertAlmostEqual(long[key], want, msg=key)
+        # short: pays 2.4, is paid 2 x 0.2, so 2.0 = 0.4R
+        self.assertAlmostEqual(sr.result_of(bars, 0, 2, 110, -1, 5, a)["net"], -2.4)
+
+    def test_signal_uses_only_closed_bars(self):
+        """The signal on bar i stays the same whatever comes after it."""
+        bars = walk(300, momentum=0.5)
+        for rule in ("donchian", "tsmom", "rsi2"):
+            a = opts(rule, "--entry-bars", "20", "--exit-bars", "10")
+            before = sr.RULES[rule](bars, a)[0]
+            for i in range(60, 290, 10):
+                changed = bars[:i + 1] + [(t, *(x * 3 for x in prices)) for t, *prices in bars[i + 1:]]
+                self.assertEqual(before(i), sr.RULES[rule](changed, a)[0](i), (rule, i))
+
     def test_session_breakout_by_hand(self):
         """Range 10-12, close 13 breaks up, enter 13 (risk 3), flat at 16:00 open 16 = +1R."""
         d = datetime(2020, 1, 2)
@@ -142,6 +162,8 @@ class Verdict(unittest.TestCase):
 
     def test_few_trades(self):
         self.assertEqual(sr.assess([], 1)[1], "NOT ENOUGH DATA")
+        losing = [{"in": datetime(2020, 1, 1 + i), "gross": -1.0, "cost": 0.1, "net": -1.1, "stress": -1.2, "nights": 0, "side": 1, "flip_net": 0.9} for i in range(3)]
+        self.assertEqual(sr.assess(losing, 1)[1], "NOT ENOUGH DATA", "three losses do not reject a rule")
 
 
 class Loading(unittest.TestCase):
@@ -170,6 +192,7 @@ class Loading(unittest.TestCase):
 
     def test_bad_input_is_named(self):
         for text, word in [("time,open\n2020-01-01,1\n", "missing"), ("time,open,high,low,close\n2020-01-01,1,0.5,2,1\n", "line 2"),
+                           ("time,open,high,low,close\n2020-01-01,1,2,0.5,nan\n", "line 2"),
                            ("open,high,low,close,time\n1,1,1,1\n", "cannot read time")]:
             with self.assertRaisesRegex(sr.InputError, word):
                 self.load(text)
