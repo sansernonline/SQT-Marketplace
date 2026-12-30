@@ -15,6 +15,6 @@ Always run the script before you answer, even when the question looks easy. Do n
 3. Run:
 `node <skill folder>/scripts/calc.mjs budget=8000 debts.0.name=card debts.0.balance=15000 debts.0.rate=16 debts.0.min=1000 debts.1.name=loan debts.1.balance=50000 debts.1.rate=24 debts.1.min=2000`
 4. In the output, avalanche = pay the highest interest first (cheapest). snowball = pay the smallest debt first (quick win).
-5. Answer: which debt first, how many months, total interest, and the difference between the 2 ways.
+5. The first sentence names the debt to pay first: the one with the highest interest, unless the user wants the smallest debt gone first. Then how many months, total interest, and the difference between the 2 ways.
 
 If the budget is lower than all the minimum payments together, say so. Tell the user to ask each lender to restructure the debt (ปรับโครงสร้างหนี้) before missing a payment; help line: ธปท. 1213. คลินิกแก้หนี้ (1443) takes only debts unpaid for more than 120 days. Never advise a new loan from an app or outside the system.

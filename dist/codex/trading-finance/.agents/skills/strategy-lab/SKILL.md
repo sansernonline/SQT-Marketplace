@@ -26,7 +26,7 @@ Not for: judging a finished backtest or its overfitting → `backtest-and-analyt
 | Verdict | Do |
 |---|---|
 | `REJECT` | Drop it. Do not tune until it passes; that only fits noise |
-| `NOT ENOUGH DATA` | Longer history or more symbols, same rule |
+| `NOT ENOUGH DATA` | Longer history, same rule. Each symbol is judged by itself: the script does not add trades across files |
 | `WEAK` | Keep on the list, no robot. Say which check failed |
 | `CONTINUE` | Export with `--out trades.csv`, then walk-forward, Probability of Backtest Overfitting and drawdown in `backtest-and-analytics` |
 

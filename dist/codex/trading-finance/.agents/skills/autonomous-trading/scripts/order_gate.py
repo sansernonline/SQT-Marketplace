@@ -19,9 +19,10 @@ import hashlib
 import json
 import math
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
-ORDER_KEYS = {"id", "symbol", "side", "qty", "entry", "stop", "target", "mode", "reduce_only"}
+MAX_APPROVAL = timedelta(hours=24)
+ORDER_KEYS = {"id", "symbol", "side", "qty", "entry", "stop", "target", "mode", "reduce_only", "order_type", "expires_at"}
 LIMIT_KEYS = {"symbols", "max_qty", "max_risk_money", "max_open_risk_money", "max_daily_loss_money",
               "max_trades_per_day", "max_orders_per_minute", "min_reward_risk", "max_spread_share_of_stop",
               "price_collar_pct", "max_quote_age_seconds", "live_enabled"}
@@ -93,6 +94,8 @@ def check(order, limits, state):
         raise InputError("side must be buy or sell")
     if order["mode"] not in ("paper", "live"):
         raise InputError("mode must be paper or live")
+    if order.get("order_type", "market") not in ("market", "limit", "stop"):
+        raise InputError("order_type must be market, limit or stop")
     if not isinstance(limits["symbols"], list) or not isinstance(state["seen_order_ids"], list):
         raise InputError("symbols and seen_order_ids must be lists")
     if not all(isinstance(x, str) and x for x in [order["id"], *state["seen_order_ids"]]):
@@ -125,19 +128,29 @@ def check(order, limits, state):
         block.append("ask is below bid")
     if order["id"] in state["seen_order_ids"]:
         block.append(f"order id {order['id']} was already sent")
-    if order["symbol"] not in limits["symbols"]:
-        block.append(f"{order['symbol']} is not on the allowed list")
     if number(state, "orders_last_minute", low=0) >= number(limits, "max_orders_per_minute", above=0):
         block.append("order rate limit reached")
-    if order["mode"] == "live" and not flag(limits, "live_enabled"):
-        block.append("live trading is off in the owner's limits file")
+    # the approval covers expires_at too, so an old approval cannot be used on another day
+    if order.get("expires_at") is not None:
+        left = when(order["expires_at"]) - utc_now()
+        if left <= timedelta(0):
+            block.append(f"order expired at {order['expires_at']}")
+        elif left > MAX_APPROVAL and not reducing:
+            block.append("expires_at is more than 24 hours away")
+    elif order["mode"] == "live" and not reducing:
+        block.append("a live order needs expires_at")
 
-    # an order that only shrinks an open position must stay possible after the kill switch
+    # an order that only shrinks an open position must stay possible after the owner stops trading:
+    # kill switch on, live off, or the symbol taken off the list
     if reducing:
-        if held * side >= 0 or qty > abs(held):
+        if held * side >= 0 or qty > abs(held) * (1 + 1e-9):     # 0.1 + 0.1 + 0.1 is not exactly 0.3
             block.append(f"reduce_only does not match the open position {held}")
         return block
 
+    if order["symbol"] not in limits["symbols"]:
+        block.append(f"{order['symbol']} is not on the allowed list")
+    if order["mode"] == "live" and not flag(limits, "live_enabled"):
+        block.append("live trading is off in the owner's limits file")
     if flag(state, "kill_switch"):
         block.append("kill switch is on")
     if qty > number(limits, "max_qty", above=0):
@@ -151,11 +164,20 @@ def check(order, limits, state):
     if "entry" not in prices:
         raise InputError("entry is missing")
     entry, stop = prices["entry"], prices["stop"]
-    # the worse of the planned entry and the live price sets the real distance to the stop
-    fill = max(entry, market) if side > 0 else min(entry, market)
+    kind = order.get("order_type", "market")
+    # a limit order never fills worse than its entry · for the others the worse of the planned entry and the live price counts
+    fill = entry if kind == "limit" else max(entry, market) if side > 0 else min(entry, market)
     distance = (fill - stop) * side
     if distance <= 0 or (entry - stop) * side <= 0:
         return block + ["stop is on the wrong side of the entry"]
+    waiting = kind == "stop"     # a stop order waits for the price to come to its entry
+    leave = bid if side > 0 else ask     # the price that triggers the stop-loss: a buy is closed at the bid
+    if waiting and (entry - market) * side <= 0:
+        block.append(f"a stop order must wait beyond the market {market}")
+    if not waiting and (leave - stop) * side <= 0:
+        block.append(f"the market {leave} has already passed the stop {stop}")
+    if "target" in prices and (prices["target"] - fill) * side <= 0:
+        block.append(f"the market {market} has already passed the target {prices['target']}")
     risk = qty * distance * number(state, "value_per_price_unit", above=0)
     if risk > number(limits, "max_risk_money", above=0):
         block.append(f"risk {risk:.2f} is over {limits['max_risk_money']} per trade")
@@ -186,7 +208,7 @@ def main(argv=None):
     try:
         if a.command == "verify" and not a.approved:
             raise InputError("verify needs --approved FINGERPRINT")
-        order = load(a.order, ORDER_KEYS, optional=("target", "stop", "entry", "reduce_only"))
+        order = load(a.order, ORDER_KEYS, optional=("target", "stop", "entry", "reduce_only", "order_type", "expires_at"))
         limits, state = load(a.limits, LIMIT_KEYS), load(a.state, STATE_KEYS)
         block = check(order, limits, state)
         mark = fingerprint(order, limits)
