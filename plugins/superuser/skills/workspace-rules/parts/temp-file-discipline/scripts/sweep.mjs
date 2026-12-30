@@ -6,7 +6,7 @@
 // A folder that waits still gives back the build output inside it (node_modules with a lock file, Cargo parts) once it is quiet
 // Low disk (under 20 GB free) shortens the waits, never the checks
 // Stays, and is named for the agent to judge: an open task · one the tracker or another note names with no "done" · a line that may mean work remains · a patch, bundle or repository inside · a program still running
-import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statfsSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statfsSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { checkouts, clear, planClear } from "./clear-task.mjs";
 import { NO_REPOSITORY, findLeftovers, gitDoubt, plan as planLeftovers, programPaths } from "./free-space.mjs";
@@ -86,29 +86,32 @@ function rebuildable(root, name, { waits, now, programs, trackers }) {
 
 // Windows does not say which folder a program runs in, but it refuses to rename a folder that holds one or an open file
 const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-const ASIDE = ".checking";
 // It does rename one whose program files are loaded, but refuses to open those for writing
-const LOADABLE = /\.(exe|dll|pyd|node|ocx)$/i;
-const isLoaded = (path) => {
+const isLoaded = (path, isDependency = false) => {
   const info = lstatSync(path);
-  if (info.isDirectory()) return readdirSync(path).some((name) => isLoaded(join(path, name)));
-  if (process.platform !== "win32" || !info.isFile() || !LOADABLE.test(path)) return false;
+  if (info.isDirectory()) return readdirSync(path).some((name) => isLoaded(join(path, name), isDependency || name === "node_modules"));
+  if (process.platform !== "win32" || !info.isFile() || !(info.mode & 0o200)) return false;   // a read-only file refuses anyone, so it tells nothing
+  if (isDependency && !/\.(exe|dll|node)$/i.test(path)) return false;                          // tens of thousands of small files
   try { closeSync(openSync(path, "r+")); return false; } catch { return true; }
 };
-// A sweep stopped between the two renames leaves the folder under its other name
+// Written before the first rename and removed after the second: a sweep stopped between them is put right by the next one
+const movingFile = (root) => join(root, ".claude", "superuser", "log", "sweep-moving.txt");
 function putBack(root) {
-  const base = join(root, "_to_delete");
-  for (const name of existsSync(base) ? readdirSync(base) : []) {
-    const own = join(base, name.slice(0, -ASIDE.length));
-    if (name.endsWith(ASIDE) && !existsSync(own)) try { renameSync(join(base, name), own); } catch { /* in use: the next sweep tries again */ }
-  }
+  const note = movingFile(root);
+  if (!existsSync(note)) return;
+  const path = readFileSync(note, "utf8"), aside = `${path}.checking`;
+  if (existsSync(aside) && !existsSync(path)) renameSync(aside, path);
+  rmSync(note);
 }
-function canMove(path) {
+function canMove(root, path) {
   if (isLoaded(path)) return false;
-  const aside = path + ASIDE;
-  try { renameSync(path, aside); } catch { return false; }
+  const aside = `${path}.checking`, note = movingFile(root);
+  if (existsSync(note)) return false;   // an earlier folder still waits for its name
+  mkdirSync(join(note, ".."), { recursive: true });
+  writeFileSync(note, path);
+  try { renameSync(path, aside); } catch { rmSync(note); return false; }
   for (let tries = 0; ; tries++) {
-    try { renameSync(aside, path); return true; } catch (e) { if (tries > 20) throw new Error(`${aside} could not be renamed back: ${e.code}`); pause(100); }
+    try { renameSync(aside, path); rmSync(note); return true; } catch (e) { if (tries > 20) throw new Error(`${aside} could not be renamed back: ${e.code}`); pause(100); }
   }
 }
 
@@ -123,7 +126,7 @@ export function sweep(rootGiven, { now = Date.now(), free = freeGb(rootGiven), i
   const remove = (name, paths, bytes, whole = null) => {
     const tested = whole ? [whole, ...paths.filter((p) => relative(whole, p).startsWith("..") || isAbsolute(relative(whole, p)))] : paths;
     let isFree = true;
-    try { isFree = !isReal || tested.filter(existsSync).every(canMove); } catch (e) { waiting.push({ name, bytes, why: e.message }); return; }
+    try { isFree = !isReal || tested.filter(existsSync).every((path) => canMove(root, path)); } catch (e) { waiting.push({ name, bytes, why: e.message }); return; }
     if (!isFree) waiting.push({ name, bytes, why: "a program there still runs, or a file is open" });
     else if (isReal && clear(paths).length) waiting.push({ name, bytes, why: "could not be deleted, open in a program?" });
     else cleared.push({ name, bytes });

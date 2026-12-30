@@ -1,6 +1,6 @@
 ---
 name: seller-tax
-description: Use for the yearly income tax of an online seller, ภาษีแม่ค้าออนไลน์, หักเหมา 60%, หักค่าใช้จ่ายตามจริง, ขายของต้องเสียภาษีเท่าไร
+description: Use for the yearly income tax of an online seller, ต้องจด VAT ไหม, ภาษีแม่ค้าออนไลน์, หักเหมา 60%, หักค่าใช้จ่ายตามจริง, ขายของต้องเสียภาษีเท่าไร
 ---
 
 # Income tax of an online seller
@@ -14,10 +14,11 @@ Always run the script before you answer, even when the question looks easy. Do n
 3. Run:
 `node <skill folder>/scripts/calc.mjs sales=1200000 actual_expenses=900000`
 4. The 60,000 personal allowance is already in. The user has more: add `allowances=` with the total of all of them, the 60,000 included.
-5. Answer from the row "ภาษีที่ต้องจ่าย": the tax with หักเหมา 60%, the tax with หักตามจริง, and which is lower.
-6. หักตามจริง needs a receipt for every cost. No receipts: tell the user to use the หักเหมา 60% number.
-7. Say what to file: ภ.ง.ด.94 by 30 September for January to June, and ภ.ง.ด.90 by 31 March of the next year.
-8. `sales` over 1,800,000: say the shop must register for VAT within 30 days of passing it. VAT is not in this result.
+5. The user asks about VAT: answer first with the line about VAT above the table, in its own words.
+6. Answer from the row "ภาษีที่ต้องจ่าย": the tax with หักเหมา 60%, the tax with หักตามจริง, and which is lower.
+7. หักตามจริง needs a receipt for every cost. No receipts: tell the user to use the หักเหมา 60% number.
+8. Say what to file: ภ.ง.ด.94 by 30 September for January to June, and ภ.ง.ด.90 by 31 March of the next year.
+9. The line says the shop must register for VAT: always tell the user. The VAT to pay is not in this result.
 
 Example answer: หักเหมา 60% เสียภาษี 19,500 บาท หักตามจริงเสีย 6,000 บาท หักตามจริงถูกกว่า แต่ต้องมีใบเสร็จทุกบาท
 

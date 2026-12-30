@@ -70,7 +70,7 @@ export function compareSeller(input, rates = loadRates(), today = new Date()) {
   const deemed = personalTax(input.sales, round2(input.sales * (rates.deemed_expense_pct / 100)), allowances, rates);
   const actual = personalTax(input.sales, input.actual_expenses, allowances, rates);
   const cheaper = actual.payable < deemed.payable ? 'actual' : 'deemed';
-  return { mode: 'seller', rates: { checked: rates.checked, source: rates.source }, sales: input.sales, allowances, deemed, actual, cheaper, warnings };
+  return { mode: 'seller', rates: { checked: rates.checked, source: rates.source }, sales: input.sales, vat_registration_above: rates.vat_registration_above, allowances, deemed, actual, cheaper, warnings };
 }
 
 export function compareCompany(input, rates = loadRates(), today = new Date()) {
@@ -128,8 +128,11 @@ export function report(r) {
       ...r.rows.map((x) => `| ${x.name} | ${x.p} | ${baht(x.profit)} | ${baht(x.personal)} | ${baht(x.company_tax)} | ${baht(x.company_total)} |`),
       '', `ค่าใช้จ่ายเพิ่มของบริษัท ${baht(r.company_yearly_cost)} ต่อปี · ไม่รวมภาษีชั้นที่ 2 ตอนจ่ายเงินออกจากบริษัท · ใช้ --payoff แล้วส่งต่อ decide.mjs payoff`, ...foot].join('\n');
   }
+  const isOver = r.sales > r.vat_registration_above, limit = baht(r.vat_registration_above);
+  const vat = isOver ? `**ยอดขาย ${baht(r.sales)} เกิน ${limit} บาท: ต้องจด VAT ภายใน 30 วันนับจากวันที่เกิน** ยกเว้นขายเฉพาะสินค้าที่กฎหมายยกเว้น VAT`
+    : `ยอดขาย ${baht(r.sales)} ไม่เกิน ${limit} บาท: ยังไม่ต้องจด VAT`;
   const row = (label, f) => `| ${label} | ${baht(f(r.deemed))} | ${baht(f(r.actual))} |`;
-  return [...head,
+  return [...head, vat, '',
     '| | หักเหมา 60% | หักตามจริง |', '|---|---|---|',
     row('ค่าใช้จ่าย', (x) => x.expense),
     row('เงินได้สุทธิ (หลังลดหย่อน)', (x) => x.net_income),
@@ -147,6 +150,8 @@ function selfTest() {
   const seller = (i) => compareSeller(i, rates, FRESH);
   // SKILL.md: sales 1,200,000, actual cost 900,000 → flat deduction 19,500 · actual 4,500 raised to 6,000
   let r = seller({ sales: 1200000, actual_expenses: 900000 });
+  const says = (sales) => report(seller({ sales, actual_expenses: 0 })).includes('ต้องจด VAT ภายใน 30 วัน');
+  t('VAT registration only above 1,800,000', !says(1200000) && !says(1800000) && says(1920000));
   t('SKILL flat deduction: net income 420,000', r.deemed.net_income === 420000);
   t('SKILL flat deduction: 19,500', r.deemed.payable === 19500);
   t('SKILL actual: progressive tax 4,500', r.actual.normal_tax === 4500);

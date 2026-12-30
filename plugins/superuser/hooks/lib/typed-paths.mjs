@@ -23,7 +23,7 @@ const slashed = (path) => path.replace(/\\/g, "/");
 const kindOnDisk = (path) => { try { return statSync(path).isDirectory() ? "dir" : "file"; } catch { return null; } };
 
 // Git Bash writes C:/x as /c/x
-const nativePath = (path) => (isWindows ? path.replace(/^\/([a-z])(\/|$)/i, (_, drive) => `${drive.toUpperCase()}:/`) : path);
+export const nativePath = (path) => (isWindows ? path.replace(/^\/([a-z])(\/|$)/i, (_, drive) => `${drive.toUpperCase()}:/`) : path);
 
 // Where a path really leads: links, junctions and short names (PROGRA~1) resolved, for a new file by its nearest existing folder
 export function realPath(path) {
@@ -40,20 +40,26 @@ function isTooBroad(path, home) {
 
 // Any word that says no makes the paths named with it forbidden, unless a phrase below shows it is about something else.
 // People forbid in more ways than a list can hold, so this side is wide and the exceptions are narrow: a mistake costs one question, not a wrong edit
-const SAYS_NO = new RegExp([
-  "ไม่|ห้าม|อย่า(?!ง)|งด|(?<!วัน)หยุด|เลิก|เว้น|เลี่ยง|คง(ไว้|เดิม|สภาพ)|เหมือนเดิม|(ทิ้ง|ปล่อย|เก็บ)(มัน)?ไว้|ข้าม|(ดู|อ่าน)(อย่างเดียว|เท่านั้น|เฉยๆ|เฉย ๆ)|แค่(ดู|อ่าน)",
-  String.raw`\b(no|not|cannot|never|without|leave|leaving|keep|stop|except|exclud\w+|avoid|ignore|skip|unchanged|untouched|unmodified|frozen|as[- ]is|hands off|off[- ]limits|read[- ]?only|(only|just) (read|look)|(read|look) only)\b|n['’]t\b|\bdont\b`,
-].join("|"), "i");
+const SAYS_STOP = [   // an order to keep off
+  "ห้าม|อย่า(?!ง)|งด|(?<!วัน)หยุด|เลิก|เว้น|เลี่ยง|(ทิ้ง|ปล่อย|เก็บ)(มัน)?ไว้|(ดู|อ่าน)(อย่างเดียว|เท่านั้น|เฉยๆ|เฉย ๆ)|แค่(ดู|อ่าน)|(ถาม|ขอ|บอก)(ผม|ฉัน|เรา|พี่)?ก่อน",
+  String.raw`\b(do|must|should|shall|may|can)( not|n['’]?t)\b|\bcannot\b|\b(can|sha)n?['’]?t\b|\b(never|leave|leaving|stop|avoid|refrain|hands off|off[- ]limits|hold off|read[- ]?only|(only|just) (read|look)|(read|look) only|ask (me )?(first|before))\b`,
+].join("|");
+const SAYS_NO = [     // any other word that says no or sets something apart
+  "ไม่|นอกจาก|คง(ไว้|เดิม|สภาพ)|เหมือนเดิม|ข้าม|(ทำ|แก้|จัดการ)เอง",
+  String.raw`\b(no|not|nor|none|nothing|without|keep|except|exclud\w+|but|other than|apart from|besides|ignore|skip|myself|unchanged|untouched|unmodified|frozen|locked|as[- ]is)\b|n['’]t\b|\b(do|does|did|is|are|was|were|should|must|could|would|wo|might|need|ought|has|have|had)nt\b`,
+].join("|");
+const STOP = new RegExp(SAYS_STOP, "i"), NO = new RegExp(`${SAYS_STOP}|${SAYS_NO}`, "i");
 const GIVES_LEAVE = new RegExp([
-  "ไม่ต้อง(มา)?(ถาม|ขอ|รอ|ยืนยัน|กังวล|ห่วง|เกรงใจ)|อย่าลืม(ช่วย|ไป)?(?=แก้|อัปเดต|อัพเดต|ปรับ|เพิ่ม|ใส่|เขียน|ทำ|ลบ)",
-  "(?<!แก้|แตะ|เปลี่ยน|ลบ)ไม่(ได้(?!ให้|ขอ|สั่ง|อยาก|อนุญาต|แก้)|ออก|ขึ้น|ติด|ทำงาน|เจอ|ผ่าน|ถูก|ตรง|สวย|ครบ|พอ)",
-  String.raw`\b(do not|don['’]?t) (forget to|ask|wait|worry|hesitate)\b|\bwithout (any )?(breaking|errors?|failing|crashing|asking|waiting|losing|bugs?)\b|\bleave (a|an|some) (comment|note|log|message)s?\b`,
-  String.raw`\b(is|are|was|does|do|did)( not|n['’]?t) (work|open|load|run|build|start|compil|render|show|pass)\w*`,
+  "ไม่ต้อง(มา)?(ถาม|ขออนุญาต|ยืนยัน)|อย่าลืม(ช่วย|ไป)?(?=แก้|อัปเดต|อัพเดต|ปรับ|เพิ่ม|ใส่|เขียน|ลบ)",
+  "(เปิด|รัน|โหลด|ใช้งาน|ใช้|กด|บันทึก|เซฟ|ทำงาน)ไม่(ได้|ติด|ออก|ขึ้น)|ไม่ทำงาน",
+  String.raw`\b(do not|don['’]?t) (ask|forget to (fix|edit|update|change|add|write|delete|remove))\b|\bwithout (breaking|asking)\b|\bleave (a|an|some) (comment|note|log|message)s?\b|\b(is|does)( not|n['’]?t) work(ing)?\b|\bdoes( not|n['’]?t) (load|open|start|run|build|render|compile)\b|\bkeep (going|it (simple|short))\b`,
 ].join("|"), "gi");
+const SMALL_TALK = /ไม่ต้อง(รีบ|รอ|ห่วง|กังวล|เกรงใจ)|\b(do not|don['’]?t) (worry|wait|hesitate)\b/gi;   // only in a line that names no path
 const FILE_NAME = /[\w-]+\.[a-z]\w{0,4}\b/i, EDIT_WORD = /แก้|แตะ|ยุ่ง|เปลี่ยน|ลบ|เขียน|edit|touch|chang|modif|writ|delet/i;
 // A folder called "no-name" says nothing about leave: the paths come out first
 const PATH_TEXT = /(["'`])(?:[a-z]:[\\/]|~[\\/]|\/).*?\1|(?:\b[a-z]:|(?<=^|\s)~|(?<=^|\s))[\\/][\x21-\x7e]*/gi;
-const saysNo = (line) => SAYS_NO.test(line.replace(PATH_TEXT, " ").replace(GIVES_LEAVE, " "));
+const plainWords = (line) => line.replace(PATH_TEXT, " ").replace(GIVES_LEAVE, " ");
+const saysNo = (line) => NO.test(plainWords(line));
 const namesPath = (line) => line.match(START) !== null;
 
 /**
@@ -64,7 +70,8 @@ function readLeave(text, options) {
   const allowed = [], forbidden = [];
   let opensNext = false, endsAll = false;
   for (const paragraph of String(text ?? "").replaceAll("\r", "").split(/\n[ \t]*\n/)) {
-    const lines = paragraph.split("\n"), opens = saysNo(lines.at(-1)) && /:\s*$/.test(lines.at(-1));
+    const lines = paragraph.split("\n"), opens = saysNo(lines.at(-1)) && /:\s*$/.test(lines.at(-1)), hasPath = lines.some(namesPath);
+    if (opensNext && !hasPath) endsAll = true;
     let carries = opensNext || lines.some((line) => saysNo(line) && !namesPath(line));
     for (const line of lines) {
       const isForbidden = carries || saysNo(line);
@@ -73,11 +80,11 @@ function readLeave(text, options) {
       const paths = pathsIn(line, { ...options, isForbidden });
       forbidden.push(...paths);
       if (namesPath(line)) endsAll ||= !paths.length;
-      else if (saysNo(line)) endsAll ||= FILE_NAME.test(line) || (EDIT_WORD.test(line) && !opens && !lines.some(namesPath));
+      else if (saysNo(line)) endsAll ||= FILE_NAME.test(line) || (!opens && !hasPath && (EDIT_WORD.test(line) || STOP.test(plainWords(line).replace(SMALL_TALK, " "))));
     }
     opensNext = opens;
   }
-  return { allowed: pathsIn(allowed.join("\n"), options), forbidden, endsAll };
+  return { allowed: pathsIn(allowed.join("\n"), options), forbidden, endsAll: endsAll || opensNext };
 }
 const overlaps = (a, b) => [[a, b], [b, a]].some(([x, y]) => `${slashed(x)}/`.toLowerCase().startsWith(`${slashed(y)}/`.toLowerCase()));
 

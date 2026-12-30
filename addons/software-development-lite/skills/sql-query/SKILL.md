@@ -11,7 +11,8 @@ description: Use to write or fix an SQL query, เขียน SQL, query ฐา
    - Name the columns. No `SELECT *`.
    - Empty value: `IS NULL`, never `= NULL`.
    - "Not in the other table": `NOT EXISTS`, not `NOT IN`.
-   - A date range: `>= start AND < next day`, never `BETWEEN` for dates with time.
+   - The user names a period: `>= start AND < next day`, never `BETWEEN` for dates with time. No period named: no date filter, and never invent a year.
+   - Every column in `SELECT` that is not a sum or count is in `GROUP BY`, written the same way. By month: group by year and month together.
    - Joining to a table with many rows doubles a `SUM`. Sum first, then join.
    - Dividing: `a * 1.0 / NULLIF(b, 0)`.
 3. Run it on test data. Count the rows. Is the number what you expect?

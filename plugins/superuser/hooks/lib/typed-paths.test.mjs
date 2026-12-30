@@ -35,7 +35,7 @@ test("a drive, home, dot folders, system folders and web addresses are never ope
 test("a path the person says to leave alone grants nothing, and takes back an earlier leave", () => {
   for (const text of [`ห้ามแก้ไฟล์ใน ${D}/data นะ`, `อย่าแตะ "${D}/data"`, `do not touch ${D}/data`, `ห้ามแก้ไฟล์พวกนี้:\n${D}/data\n${D}/a.txt`, `แก้ ${D}/data\nอย่าแตะ ${D}/data/new.md`]) assert.deepEqual(paths(text), [], text);
   const A = `"${D}/a.txt"`;
-  for (const text of [`You must not edit ${A}`, `${A} should not be changed`, `${A} is read only`, `keep ${A} as is`, `no changes to ${A}`, `ไม่แตะ ${A}`, `งดแก้ ${A}`, `${A} ดูอย่างเดียว`, `leave ${A} for now`, `leave ${A} to me`, `Refactor everything without ${A}, I edit that one`, `อย่าลืมเก็บ ${A} ไว้เหมือนเดิม`, `don't forget that ${A} is frozen`, `หยุดแก้ ${A}`, `เลิกแก้ ${A}`, `หลีกเลี่ยงการแก้ ${A}`, `เว้น ${A} ไว้`, `ไม่ได้ให้แก้ ${A}`, `ไม่จำเป็นต้องแก้ ${A}`, `${A} แก้ไม่ได้นะ`, `keep ${A} unchanged`, `stop editing ${A}`, `you aren't allowed to edit ${A}`, `แก้ "${D}/data"\n\nห้ามแก้ config.json`, `แก้ "${D}/data"\nห้ามแก้ "${D}/data/.github"`, `แก้ "${D}/data"\n\nอย่าแก้อะไรในนั้นอีก`, `อย่าแก้ไฟล์พวกนี้\n${A}`, `${A}\nอย่าแก้ไฟล์นี้`, `ห้ามแก้:\n\n${A}`, `แก้ "${D}/data"\nแต่ห้ามแก้ config.json`]) assert.deepEqual(paths(text), [], text);
+  for (const text of [`You must not edit ${A}`, `${A} should not be changed`, `${A} is read only`, `keep ${A} as is`, `no changes to ${A}`, `ไม่แตะ ${A}`, `งดแก้ ${A}`, `${A} ดูอย่างเดียว`, `leave ${A} for now`, `leave ${A} to me`, `Refactor everything without ${A}, I edit that one`, `อย่าลืมเก็บ ${A} ไว้เหมือนเดิม`, `don't forget that ${A} is frozen`, `หยุดแก้ ${A}`, `เลิกแก้ ${A}`, `หลีกเลี่ยงการแก้ ${A}`, `เว้น ${A} ไว้`, `ไม่ได้ให้แก้ ${A}`, `ไม่จำเป็นต้องแก้ ${A}`, `${A} แก้ไม่ได้นะ`, `do not open ${A}`, `don't run ${A}, it wipes the database`, `do not start on ${A} yet`, `you shouldnt edit ${A}`, `you mustnt touch ${A}`, `cant touch ${A}`, `ไม่ได้บอกให้แก้ ${A}`, `ไม่ได้หมายถึง ${A}`, `${A} ต้องไม่ถูกแก้`, `${A} ยุ่งไม่ได้`, `แก้ ${A} ไม่ได้นะ`, `ไม่ต้องห่วง ${A} เดี๋ยวทำเอง`, `don't worry about ${A}, I will do it`, `${A} is not open for edits`, `แก้ทุกไฟล์นอกจาก ${A}`, `edit everything but ${A}`, `edit all files other than ${A}`, `refrain from editing ${A}`, `${A} is locked`, `ถามก่อนแก้ ${A}`, `แก้ "${D}/data"\n\nห้ามแก้:\n\n- config.json`, `keep ${A} unchanged`, `stop editing ${A}`, `you aren't allowed to edit ${A}`, `แก้ "${D}/data"\n\nห้ามแก้ config.json`, `แก้ "${D}/data"\nห้ามแก้ "${D}/data/.github"`, `แก้ "${D}/data"\n\nอย่าแก้อะไรในนั้นอีก`, `อย่าแก้ไฟล์พวกนี้\n${A}`, `${A}\nอย่าแก้ไฟล์นี้`, `ห้ามแก้:\n\n${A}`, `แก้ "${D}/data"\nแต่ห้ามแก้ config.json`]) assert.deepEqual(paths(text), [], text);
   for (const text of [`ไม่ต้องถาม แก้ ${A} ได้เลย`, `อย่าลืมแก้ ${A}`, `don't forget to update ${A}`, `fix ${A} without breaking the tests`, `leave a comment in ${A}`, `ทำไม ${A} เปิดไม่ได้ แก้ให้หน่อย`, `${A} does not work, fix it`, `แก้ ${A} ช่วงวันหยุด`]) assert.deepEqual(paths(text), at(`${D}/a.txt`), text);
   assert.deepEqual(paths(`แก้ ${D}/data/no-stop.md`), at(`${D}/data/no-stop.md`));
   assert.deepEqual(paths(`${D}/dataห้ามแก้`), []);
@@ -51,9 +51,9 @@ test("a path the person says to leave alone grants nothing, and takes back an ea
     if (isWindows) assert.equal(before, 1);
     assert.deepEqual(readTypedPaths(config, "s"), []);
     rememberTypedPaths(config, "s", `แก้ "${join(dir, "data")}"`);
-    for (const ban of ["อย่าแก้ config.json", "อย่าแก้อะไรในนั้นอีก", "do not edit anything there any more"]) {
+    for (const ban of ["อย่าแก้ config.json", "อย่าแก้อะไรในนั้นอีก", "do not edit anything there any more", "leave it alone", "stop", "หยุดก่อน", "ดูอย่างเดียวนะ", "อย่าทำอะไรในนั้นอีก", "ห้ามปรับอะไรในโฟลเดอร์นั้นแล้ว", "do not update anything there", "you mustnt edit config.json"]) {
       rememberTypedPaths(config, "s", `แก้ "${join(dir, "data")}"`);
-      rememberTypedPaths(config, "s", "ไม่ต้องรีบนะ");
+      for (const talk of ["ไม่ต้องรีบนะ", "ทำไมปุ่มไม่ขึ้น", "don't worry"]) rememberTypedPaths(config, "s", talk);
       if (isWindows) assert.equal(readTypedPaths(config, "s").length, 1);
       rememberTypedPaths(config, "s", ban);
       assert.deepEqual(readTypedPaths(config, "s"), [], `${ban}: which folder is not clear`);
@@ -120,8 +120,14 @@ test("a search through a whole folder asks when a secret is in it", () => {
   try {
     mkdirSync(join(root, "src"));
     writeFileSync(join(root, ".env"), "KEY=x");
-    for (const command of ["grep -r KEY .", "grep -rn KEY", "grep -rn KEY *", "rg --hidden KEY", "rg -uu KEY", "diff -r . src", "grep -rn -A 3 KEY", "grep -rn -e KEY", "grep -r -m 1 KEY", "rg --hidden -g '!dist' KEY", "rg -uu -t js KEY", "grep -d recurse KEY .", "grep -3r KEY .", "git grep --no-index KEY", "git diff --no-index src ."]) assert.ok(!bashSafe(command, root), command);
-    for (const command of ["grep -rn KEY src", "rg KEY", "rg --hidden KEY src", "grep KEY *", "grep -rn -A 3 KEY src", "grep -rn -e KEY src"]) assert.ok(bashSafe(command, root), command);
+    const gitBash = root.replace(/\\/g, "/").replace(/^([a-z]):/i, (_, drive) => `/${drive.toLowerCase()}`);
+    for (const command of ["grep -r KEY .", "grep -rn KEY", "grep -rn KEY *", "rg --hidden KEY", "rg -uu KEY", "diff -r . src", "grep -rn -A 3 KEY", "grep -rn -e KEY", "grep -r -m 1 KEY", "rg --hidden -g '!dist' KEY", "rg -uu -t js KEY", "grep -d recurse KEY .", "grep -3r KEY .", "git grep --no-index KEY", "rg KEY . -g '*.env'", "rg KEY . -g '*env*'", "rg KEY --glob='*.{js,env}'", "grep -rn KEY /nowhere/x", `grep -rn KEY "${gitBash}"`, "git diff --no-index src ."]) assert.ok(!bashSafe(command, root), command);
+    assert.ok(!bashSafe(`grep -rn KEY "${gitBash}"`, join(root, "src")), "another folder, in the spelling of Git Bash");
+    mkdirSync(join(root, "certs"));
+    writeFileSync(join(root, "certs", "server.pem"), "x");
+    assert.ok(!bashSafe("rg KEY .", root), "rg reads whole folders without being told");
+    rmSync(join(root, "certs"), { recursive: true });
+    for (const command of ["grep -rn KEY src", "rg KEY", "rg --hidden KEY src", "grep KEY *", "rg KEY . -g '*.js'", "rg KEY -g '!*.env'", "grep -rn -A 3 KEY src", "grep -rn -e KEY src"]) assert.ok(bashSafe(command, root), command);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
@@ -133,7 +139,7 @@ test("guard rules see the plain spelling of a command", () => {
   const amend = [{ id: "amend", pattern: "\\bgit\\s+commit\\b.*--amend" }];
   assert.equal(permitDecision({ tool_name: "Bash", tool_input: { command: 'git commit -m "fix: handle --amend flag"' }, cwd: root }, { root, rules: [{ ...amend[0], pattern: "^git commit -m fix.*--amend" }] })?.behavior, "allow", "a message is not an option");
   const read = (tool_name, tool_input) => permitDecision({ tool_name, tool_input, cwd: root }, { root })?.behavior;
-  assert.deepEqual([read("Grep", { pattern: "x", glob: ".env*" }), read("Read", { file_path: `${HOME}/.claude/.credentials.json` }), read("Grep", { pattern: "x", glob: "*.{ts,js}" })], [undefined, undefined, "allow"]);
+  assert.deepEqual([read("Grep", { pattern: "x", glob: ".env*" }), read("Grep", { pattern: "x", glob: "*env*" }), read("Grep", { pattern: "x", glob: "{*.env,*.js}" }), read("Read", { file_path: `${HOME}/.claude/.credentials.json` }), read("Grep", { pattern: "x", glob: "*.{ts,js}" })], [undefined, undefined, undefined, undefined, "allow"]);
 });
 
 test("a name that only starts like a safe command, or ends in .exe, gets no more leave", () => {

@@ -18,7 +18,7 @@ Example values, not advice. The owner sets the money limits; until then keep `(�
 ```
 Optional: `target` · `reduce_only: true` for an order that only shrinks an open position (then `entry` and `stop` may be left out). It still passes with the kill switch on, live trading off or the symbol off the list, so an open position can always be closed.
 - `order_type`: `market` (default) · `limit` · `stop`. Risk of a `limit` order counts from its `entry`, of the others from the worse of `entry` and the live price. Only a `stop` order may have the market on the far side of its stop-loss, because it waits for the price to reach `entry`. For the other two that means the trade is already lost, and the gate blocks.
-- `expires_at`: time with a zone, such as `2026-12-28T09:05:00+00:00`. Required when `mode` is `live`, at most 24 hours ahead; an order with `reduce_only` may leave it out. The approval covers it, so an old approval stops working.
+- `expires_at`: time with a zone, such as `2026-12-28T09:05:00+00:00`. Required when `mode` is `live`, at most 24 hours ahead; an order with `reduce_only` may leave it out or set a later time. The approval covers it, so an old approval stops working.
 
 `state.json` comes from the broker connection, read fresh for every order, never from the strategy's own memory.
 ```json

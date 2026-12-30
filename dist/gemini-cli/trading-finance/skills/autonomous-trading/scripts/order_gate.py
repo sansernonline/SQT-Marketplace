@@ -135,7 +135,7 @@ def check(order, limits, state):
         left = when(order["expires_at"]) - utc_now()
         if left <= timedelta(0):
             block.append(f"order expired at {order['expires_at']}")
-        elif left > MAX_APPROVAL:
+        elif left > MAX_APPROVAL and not reducing:
             block.append("expires_at is more than 24 hours away")
     elif order["mode"] == "live" and not reducing:
         block.append("a live order needs expires_at")

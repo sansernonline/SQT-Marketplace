@@ -150,8 +150,11 @@ test("a program that runs in a folder further in, and does not name it, keeps th
 test("a sweep that was stopped half way: the folder gets its name back", () => withProject(({ root, left }) => {
   const dir = join(root, "_to_delete", "2026-12-20-open");
   renameSync(dir, `${dir}.checking`);
+  writeFileSync(join(root, ".claude/superuser/log/sweep-moving.txt"), dir);
+  mkdirSync(join(root, "_to_delete", "mine.checking"));
   clean(root, 100);
-  assert.ok(left().includes("2026-12-20-open") && !left().some((name) => name.endsWith(".checking")));
+  assert.ok(left().includes("2026-12-20-open") && left().includes("mine.checking"), "a folder of the person keeps its name");
+  assert.deepEqual(left().filter((name) => name.endsWith(".checking")), ["mine.checking"]);
 }));
 
 test("low disk shortens the waits but keeps every check", () => withProject(({ root, left }) => {
