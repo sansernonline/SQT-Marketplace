@@ -264,6 +264,8 @@ hook เขียน log เฉพาะโปรเจกต์ที่มี 
 
 **ถ้าเคยอัปโหลดตัวเก่าไว้แล้ว** ต้องลบตัวเก่าออกก่อนแล้วอัปโหลดใหม่ ไม่งั้นจะยังได้ skill ชุดเดิม
 
+**ถ้าไม่อยากอัปโหลดทีละตัวทุกครั้งที่มีรุ่นใหม่** ให้เพิ่ม marketplace แทน: **Customize → Plugins → Add marketplace** ใส่ `sansernonline/SQT-Marketplace` แล้วเปิด **Sync automatically** (จากแหล่ง: เอกสาร Claude ลิงก์ข้างล่าง ตรวจ 2026-12-30 · ยังไม่ได้ลองกับบัญชีจริง ถ้ามี plugin ไหนไม่ขึ้น ให้อัปโหลด zip ของตัวนั้น)
+
 ข้อจำกัด: plugin ละไม่เกิน 200 MB และ 5,000 ไฟล์ ([เอกสาร Claude](https://claude.com/docs/cowork/guide/plugins) · ตรวจ 2026-12-23) · 1 marketplace เก็บได้ไม่เกิน 100 plugins
 
 ---
@@ -522,7 +524,16 @@ node scripts/install/install-hermes.mjs --profile small superuser-lite e-commerc
 
 - สคริปต์ไม่ยอมลงรุ่น lite ปนกับตัวเต็ม ถ้าต้องการแทนที่ชุดเดิมใน profile นั้น เติม `--replace`
 - อัปเดตด้วยคำสั่งเดิมหลัง `git pull` · `update-all-plugins.mjs` อัปเดตเฉพาะ profile หลัก หรือ profile ที่ `HERMES_HOME` ชี้ไป
-- Hermes ไม่ยอมเริ่มถ้าโมเดลมี context ต่ำกว่า 64,000 token (อ่านจากโค้ด Hermes ในเครื่อง 2026-12-29) ถ้าใช้ LM Studio และเครื่องไม่พอ ให้ตั้ง `model.context_length` ใน `config.yaml` เป็นค่าที่โหลดจริง Hermes จะยอมให้ต่ำกว่านั้นได้
+- Hermes ไม่ยอมเริ่มถ้าโมเดลมี context ต่ำกว่า 64,000 token (อ่านจากโค้ด Hermes ในเครื่อง 2026-12-29) ถ้าใช้ LM Studio และเครื่องไม่พอ ให้ตั้ง `model.provider: lmstudio` และ `model.context_length` ใน `config.yaml` เป็นค่าที่โหลดจริง Hermes จะยอมให้ต่ำกว่านั้นได้ (ลองที่ 16,384 แล้วเริ่มได้ · ตั้ง provider เป็น `custom` ไม่ยอมเริ่ม)
+- ใส่กฎ 4 ข้อนี้ใน `SOUL.md` ของ profile (`~/.hermes/profiles/small/SOUL.md` · Windows อยู่ใต้ `%LOCALAPPDATA%\hermes\profiles\small\`) เพื่อให้โมเดลเล็กเปิด skill ก่อนตอบและไม่คิดเลขเอง:
+
+```text
+1. Before you answer, look at the skill list. If one skill fits the question, call skill_view with its name first. Then follow its steps.
+2. When the skill gives a command, copy it exactly, change only the values, and run it with the terminal tool. Answer with the numbers the command printed. Never calculate yourself.
+3. Answer in the language of the user. Thai question: answer in Thai only. Never write Chinese.
+4. Give the answer only. Do not show the steps or the commands.
+```
+
 - Claude Code: `claude plugin install e-commerce-lite@sqt-marketplace`
 
 **ผลวัดใน LM Studio** (2026-12-30 · context 8,192 · temperature 0 · ข้อละ 1 รอบ)
@@ -542,7 +553,7 @@ node scripts/install/install-hermes.mjs --profile small superuser-lite e-commerc
 - คำถามใหม่ที่ไม่เคยเจอน่าจะได้ใกล้ช่อง "ครั้งแรก" มากกว่าช่อง "หลังแก้การ์ด" ให้ดูตัวเลขสำคัญซ้ำเอง
 - งานเขียนได้ประโยชน์จากรุ่น lite น้อย ส่วนงานคำนวณได้ประโยชน์มาก · คำตอบแบบข้อความของ Qwen2.5 7B มีภาษาจีนปน 4 จาก 40 ข้อ
 - การ์ดเตรียมพบหมอไม่ใช่เครื่องคัดกรองอาการ จากอาการฉุกเฉิน 14 ข้อที่ใช้ปรับการ์ด Qwen2.5 7B บอกให้โทร 1669 ทันที 13 ข้อ Qwen3 4B บอก 12 ถึง 14 ข้อ (แก้ถ้อยคำในการ์ดเล็กน้อยก็เปลี่ยน) ถ้าอาการน่าห่วงให้โทร 1669 เลย ไม่ต้องรอถามโมเดล
-- ยังไม่ได้วัดผ่านแชทของ Hermes (ตรวจแค่ว่า Hermes เห็น skill ครบ)
+- **ในแชทของ Hermes ผลแย่กว่าตารางข้างบนมาก** ลอง 5 คำถามกับ Qwen2.5 7B (2026-12-30 · context 16,384) ปล่อยให้เลือก skill เองได้ถูก 1 จาก 3 ข้อ ระบุ skill ให้ด้วย `-s` ได้คำตอบที่ใช้ได้ 1 จาก 5 ข้อ ส่วนใหญ่เพราะหาที่อยู่ของสคริปต์ไม่เจอ รุ่น 1.1.1 เขียนที่อยู่เต็มลงการ์ดให้แล้ว แต่ยังไม่ได้วัดซ้ำ ตอนนี้จึงควรใช้กับงานที่ตรวจเลขเองได้
 
 ### ChatGPT Custom GPT และ Gemini บนเว็บ
 
