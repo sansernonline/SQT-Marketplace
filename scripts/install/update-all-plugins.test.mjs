@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import {
   CANONICAL_TARGETS,
+  createSystemRunner,
   formatReportText,
   parseCliArgs,
   resolveTargetIds,
@@ -98,6 +99,13 @@ test("runWindowsBatch ส่งอาร์กิวเมนต์ที่ม�
     });
     assert.equal(res.status, 0, res.stderr);
     assert.deepEqual(JSON.parse(res.stdout), trickyArgs);
+  }));
+
+test("claude ที่เป็นไฟล์ .cmd ได้เวลา git clone 10 นาทีเหมือน .exe", { skip: process.platform !== "win32" }, () =>
+  withSandbox((root) => {
+    putFile(root, "bin/claude.cmd", "@echo off\r\necho %CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS%\r\n");
+    const env = { PATH: join(root, "bin"), PATHEXT: ".EXE;.CMD", ComSpec: process.env.ComSpec, SystemRoot: process.env.SystemRoot };
+    assert.equal(createSystemRunner({ repoRoot: root, env }).exec("claude", []).stdout.trim(), "600000");
   }));
 
 test("Antigravity คืนโฟลเดอร์ปลั๊กอินเดิมจากสำรองเมื่อการติดตั้งรุ่นใหม่ล้มเหลว และรักษาค่า disabled", () =>

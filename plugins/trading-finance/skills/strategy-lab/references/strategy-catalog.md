@@ -8,7 +8,7 @@ Read before step 2 of `strategy-lab`. Searched 2026-12-28. "Abstract" means only
 
 | # | Idea | Robot rule to start from | Evidence | Main weakness |
 |---|---|---|---|---|
-| A1 | Time-series momentum (slow trend) across many markets | Daily bars. Long if price is above its level 12 months ago, short if below. Same risk per market, review monthly. `--rule tsmom --entry-bars 252 --hold-bars 21` | Positive in all 58 futures and forwards studied, 1985–2009 (S1); extended to 67 markets over a century, with costs and fees (S2) | Needs many unrelated markets. One FX pair alone is a weak version. Long flat periods |
+| A1 | Time-series momentum (slow trend) across many markets | Daily bars. Long if price is above its level 12 months ago, short if below. Same risk per market, review monthly. `--rule tsmom --entry-bars 252 --hold-bars 21` (the script also adds a 2 ATR stop, which the studies do not have, so results differ from theirs) | Positive in all 58 futures and forwards studied, 1985–2009 (S1); extended to 67 markets over a century, with costs and fees (S2) | Needs many unrelated markets. One FX pair alone is a weak version. Long flat periods |
 | A2 | Channel breakout with volatility sizing (Donchian) | Enter on a close beyond the 55-bar high or low, exit on the 20-bar opposite, 2 ATR stop. `--rule donchian` | Same family as A1; an ensemble of several lookbacks worked on the 20 most liquid coins, Sharpe above 1.5 net of fees (S3) | Wins few trades (25% in our EURUSD run). Hard to sit through |
 
 ## B · Promising: one line of evidence, or hard to execute

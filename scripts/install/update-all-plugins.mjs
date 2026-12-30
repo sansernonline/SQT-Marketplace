@@ -295,10 +295,12 @@ export function createSystemRunner({ repoRoot, env = process.env, platform = pro
       const resolved = findExecutableOnPath(cmdName, { env, platform });
       if (!resolved) return { status: 127, stdout: "", stderr: `ไม่พบคำสั่ง ${cmdName} ใน PATH` };
       const ext = extname(resolved).toLowerCase();
+      // Claude ให้เวลา git clone 120 วินาที เครื่องหรือเน็ตช้าไม่พอ แล้ว plugin ค้างรุ่นเก่า (เจอจริง 2026-12-30)
+      const withTime = { CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS: "600000", ...env };
       if (platform === "win32" && (ext === ".cmd" || ext === ".bat")) {
-        return runWindowsBatch({ comspec: env.ComSpec || "cmd.exe", resolved, args, repoRoot, env });
+        return runWindowsBatch({ comspec: env.ComSpec || "cmd.exe", resolved, args, repoRoot, env: withTime });
       }
-      const res = spawnSync(resolved, args, { cwd: repoRoot, env, encoding: "utf8", shell: false });
+      const res = spawnSync(resolved, args, { cwd: repoRoot, env: withTime, encoding: "utf8", shell: false });
       return { status: res.status ?? 1, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
     },
   };

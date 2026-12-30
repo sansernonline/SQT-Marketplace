@@ -6,7 +6,36 @@
   "text": [
     "name"
   ],
-  "fields": ["budget", "debts.#.name", "debts.#.balance", "debts.#.rate", "debts.#.min", "debts.#.minPct", "debts.#.minFloor"],
-  "min": {"budget":[100,"Write the whole amount in baht: 1.5 ล้าน = 1500000"],"debts.#.balance":[100,"Write the whole amount in baht: 1.5 ล้าน = 1500000"],"debts.#.min":[10,"Write baht. A % of the balance: use minPct"]},
+  "fields": [
+    "budget",
+    "debts.#.name",
+    "debts.#.balance",
+    "debts.#.rate",
+    "debts.#.min",
+    "debts.#.minPct",
+    "debts.#.minFloor"
+  ],
+  "min": {
+    "budget": [
+      100,
+      "Write the whole amount in baht: 1.5 ล้าน = 1500000"
+    ],
+    "debts.#.balance": [
+      100,
+      "Write the whole amount in baht: 1.5 ล้าน = 1500000"
+    ],
+    "debts.#.min": [
+      10,
+      "Write baht. A % of the balance: use minPct"
+    ],
+    "debts.#.rate": [
+      0.5,
+      "Write 5% as 5, not 0.05"
+    ],
+    "debts.#.minPct": [
+      1,
+      "Write 5% as 5, not 0.05"
+    ]
+  },
   "example": "budget=8000 debts.0.name=card debts.0.balance=15000 debts.0.rate=16 debts.0.min=1000 debts.1.name=loan debts.1.balance=50000 debts.1.rate=24 debts.1.min=2000"
 }

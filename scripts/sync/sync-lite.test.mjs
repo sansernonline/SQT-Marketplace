@@ -231,6 +231,35 @@ test("wrong names that a small model types stop with the right name", () => {
   assert.equal(calc(at("personal-life-lite/skills/electricity-check"), ["months.1.units=300", "months.2.units=310", "months.3.units=290", "months.4.units=420"]).status, 0);
 });
 
+test("a value in the wrong unit stops instead of printing a wrong number", () => {
+  const at = (path) => join(ROOT, "addons", path);
+  const total = at("e-commerce-lite/skills/document-total"), debt = ["budget=8000", "debts.0.balance=50000"];
+  const move = ["balance=2400000", "payment=18000", "options.0.cost=28200"];
+  for (const [folder, words, says] of [
+    [total, ["items.0.price=1000", "whtRate=0.03"], /Write 3% as 3/],
+    [total, ["items.0.price=1000", "vatRate=0.07"], /Write 7% as 7/],
+    [total, ["items.0.price=1000", "whtRate=7"], /whtRate must be/],
+    [at("e-commerce-lite/skills/net-salary"), ["employees.0.gross=50000", "employees.0.pvd_employee_pct=0.05"], /as 5/],
+    [at("e-commerce-lite/skills/selling-price"), ["items.0.cost=100", "items.0.margin_pct=0.2", "items.0.fees_pct.total=14"], /margin_pct.*as 5/],
+    [at("e-commerce-lite/skills/selling-price"), ["items.0.cost=100", "items.0.margin_pct=20", "items.0.fees_pct.total=0.14"], /fees_pct.*as 5/],
+    [at("e-commerce-lite/skills/selling-price"), ["items.0.cost=100", "items.0.margin_pct=20", "items.0.fees_pct.total=14", "items.0.campaign.extra_pct=0.05"], /extra_pct.*as 5/],
+    [at("trading-finance-lite/skills/debt-payoff"), [...debt, "debts.0.rate=24", "debts.0.minPct=0.05"], /minPct.*as 5/],
+    [at("trading-finance-lite/skills/debt-payoff"), [...debt, "debts.0.rate=0.24", "debts.0.minPct=5"], /rate.*as 5/],
+    [at("trading-finance-lite/skills/refinance"), [...move, "stay.rate=6.5", "options.0.rate=0.032"], /options\.0\.rate.*as 5/],
+    [at("trading-finance-lite/skills/refinance"), [...move, "stay.rate=0.065", "options.0.rate=3.2"], /stay\.rate.*as 5/],
+    [at("trading-finance-lite/skills/income-tax"), ["salary=60000"], /month × 12/],
+  ]) {
+    const run = calc(folder, words);
+    assert.equal(run.status, 1, words.join(" "));
+    assert.match(run.stderr, says);
+    assert.equal(run.stdout, "");
+  }
+  assert.equal(calc(total, ["items.0.price=1000", "whtRate=0"]).status, 0);
+  for (const zero of ["otherIncome=0", "dividends.amount=0"]) assert.equal(calc(at("trading-finance-lite/skills/income-tax"), ["salary=50000", zero]).status, 1, zero);
+  assert.equal(calc(at("e-commerce-lite/skills/selling-price"), ["items.0.cost=100", "items.0.margin_pct=20", "items.0.fees_pct.total=0.3"]).status, 1);
+  assert.match(calc(at("trading-finance-lite/skills/income-tax"), ["salary=60000", "otherIncome=500000"]).stdout, /24,500/);
+});
+
 test("a bad value exits 1 and prints the example line", () => {
   const folder = join(ROOT, "addons/trading-finance-lite/skills/position-size");
   const run = calc(folder, ["capital=abc", "entry=20", "stop=19"]);

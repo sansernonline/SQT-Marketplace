@@ -5,7 +5,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { hermesHome, install, installedPlugins, profileHome } from "./install-hermes.mjs";
+import { adaptCard, hermesHome, install, installedPlugins, profileHome } from "./install-hermes.mjs";
 
 function sample(t) {
   const root = mkdtempSync(join(tmpdir(), "install-hermes-"));
@@ -136,6 +136,38 @@ test("ชุดเล็กอ่านจาก addons และจดรุ่
   assert.equal(install(bundles, home, ["superuser-lite"]).count, 1);
   assert.equal(readFileSync(join(target, "fix-bug", "scripts", "run.py"), "utf8"), "print(1)");
   assert.deepEqual(installedPlugins(home), { "superuser-lite": "1.0.0" });
+});
+test("การ์ดชุดเล็กได้ที่อยู่เต็มของสคริปต์ และลงซ้ำไม่ถือว่าถูกแก้", (t) => {
+  const { bundles, home, target } = liteSample(t);
+  writeFileSync(join(bundles, "..", "..", "addons", "superuser-lite", "skills", "fix-bug", "SKILL.md"), "python <skill folder>/scripts/run.py a=1");
+  install(bundles, home, ["superuser-lite"]);
+  const card = readFileSync(join(target, "fix-bug", "SKILL.md"), "utf8");
+  const script = /^python "?(.+?\/run\.py)"? a=1$/.exec(card)[1];
+  assert.equal(readFileSync(script, "utf8"), "print(1)");
+  assert.deepEqual(install(bundles, home, ["superuser-lite"]).kept, []);
+});
+test("คำสั่งในการ์ด: Windows ใช้ node.exe · ที่อยู่มีเว้นวรรคใส่เครื่องหมายคำพูด", () => {
+  const line = "run node <skill folder>/scripts/calc.mjs a=1";
+  assert.equal(adaptCard(line, "C:\\h\\pay", "win32"), "run node.exe C:/h/pay/scripts/calc.mjs a=1");
+  assert.equal(adaptCard(line, "C:\\my h\\pay", "win32"), 'run node.exe "C:/my h/pay/scripts/calc.mjs" a=1');
+  assert.equal(adaptCard(line, "/h/pay", "linux"), "run node /h/pay/scripts/calc.mjs a=1");
+  assert.equal(adaptCard(line, "/home/a(b)&o'c/pay", "linux"), "run node \"/home/a(b)&o'c/pay/scripts/calc.mjs\" a=1");
+  assert.equal(adaptCard(line, "/home/$x/pay", "linux"), 'run node "/home/\\$x/pay/scripts/calc.mjs" a=1');
+});
+test("คำอธิบายเหลือคำที่ผู้ใช้พิมพ์ ไม่เกิน 60 ตัวอักษร", () => {
+  const short = (text) => /description: (.*)/.exec(adaptCard("---\nname: a\ndescription: " + text + "\n---\n", "/h"))[1];
+  assert.equal(short("Use for pay, เงินเดือนสุทธิ, สลิปเงินเดือน"), "เงินเดือนสุทธิ, สลิปเงินเดือน");
+  assert.equal(short("Use for pay"), "Use for pay");
+  assert.equal(short("Use for pay, เงินเดือน, " + "ก".repeat(60)), "เงินเดือน");
+});
+test("การ์ดจริงทุกใบใน addons แปลงแล้วไม่เหลือที่ว่างให้เดา", () => {
+  const addons = fileURLToPath(new URL("../../addons/", import.meta.url));
+  for (const plugin of readdirSync(addons).filter((name) => name.endsWith("-lite"))) for (const name of readdirSync(join(addons, plugin, "skills"))) {
+    const card = adaptCard(readFileSync(join(addons, plugin, "skills", name, "SKILL.md"), "utf8"), "/h/" + name);
+    assert.doesNotMatch(card, /<skill folder>/, name);
+    const description = /^description: (.+)$/m.exec(card)[1];
+    assert.ok(description.length <= 60 && /[ก-๙]/.test(description), name + ": " + description);
+  }
 });
 test("สั่งชุดเล็กปนชุดเต็ม ไม่ลงอะไรเลย", (t) => {
   const { bundles, home, target } = liteSample(t);
