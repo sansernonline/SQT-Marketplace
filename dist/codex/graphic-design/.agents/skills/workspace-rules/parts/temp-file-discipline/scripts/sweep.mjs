@@ -6,8 +6,8 @@
 // A folder that waits still gives back the build output inside it (node_modules with a lock file, Cargo parts) once it is quiet
 // Low disk (under 20 GB free) shortens the waits, never the checks
 // Stays, and is named for the agent to judge: an open task · one the tracker or another note names with no "done" · a line that may mean work remains · a patch, bundle or repository inside · a program still running
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, statfsSync, writeFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statfsSync, writeFileSync } from "node:fs";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { checkouts, clear, planClear } from "./clear-task.mjs";
 import { NO_REPOSITORY, findLeftovers, gitDoubt, plan as planLeftovers, programPaths } from "./free-space.mjs";
 import { running } from "./processes.mjs";
@@ -84,14 +84,29 @@ function rebuildable(root, name, { waits, now, programs, trackers }) {
     .filter((item) => !item.doubt && !isKept(item.path) && ["", NO_REPOSITORY].includes(gitDoubt(item.path))).map((item) => item.path);
 }
 
+// Windows does not say which folder a program runs in, but it refuses to rename a folder that holds one or an open file
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function canMove(path) {
+  const aside = `${path}.checking`;
+  try { renameSync(path, aside); } catch { return false; }
+  for (let tries = 0; ; tries++) {
+    try { renameSync(aside, path); return true; } catch (e) { if (tries > 20) throw new Error(`${aside} could not be renamed back: ${e.code}`); pause(100); }
+  }
+}
+
 export function sweep(rootGiven, { now = Date.now(), free = freeGb(rootGiven), isReal = false, leftovers = planLeftovers } = {}) {
   const root = resolve(rootGiven), isLow = free != null && free < LOW_DISK_GB, waits = isLow ? WAITS.low : WAITS.normal;
   const cleared = [], waiting = [], { others } = checkouts(realpathSync.native(root));
   const notes = otherNotes(root, others), trackers = others.map(readTracker);
   let seen;
   const programs = () => (seen ??= programPaths());
-  const remove = (name, paths, bytes) => {
-    if (isReal && clear(paths).length) waiting.push({ name, bytes, why: "could not be deleted, open in a program?" });
+  // whole = the task folder: all of it is tested first, so a file never goes while a program in the folder next to it still runs
+  const remove = (name, paths, bytes, whole = null) => {
+    const tested = whole ? [whole, ...paths.filter((p) => relative(whole, p).startsWith("..") || isAbsolute(relative(whole, p)))] : paths;
+    let isFree = true;
+    try { isFree = !isReal || tested.filter(existsSync).every(canMove); } catch (e) { waiting.push({ name, bytes, why: e.message }); return; }
+    if (!isFree) waiting.push({ name, bytes, why: "a program there still runs, or a file is open" });
+    else if (isReal && clear(paths).length) waiting.push({ name, bytes, why: "could not be deleted, open in a program?" });
     else cleared.push({ name, bytes });
   };
   for (const folder of scan(root, { now, days: 0 }) ?? []) {
@@ -99,7 +114,7 @@ export function sweep(rootGiven, { now = Date.now(), free = freeGb(rootGiven), i
     try { why = reasonToKeep(root, folder, { waits, now, programs, notes, trackers }); } catch (e) { why = e.message; }
     if (!why) {
       const paths = planClear(root, folder.name).remove, keeps = ["keep", "backup"].map((n) => join(root, "_to_delete", folder.name, n)).filter(existsSync);
-      if (paths.length) remove(folder.name, paths, folder.bytes - keeps.reduce((sum, dir) => sum + bytesIn(dir), 0));
+      if (paths.length) remove(folder.name, paths, folder.bytes - keeps.reduce((sum, dir) => sum + bytesIn(dir), 0), join(root, "_to_delete", folder.name));
     }
     else if (why !== "young") {
       let freed = 0;
@@ -107,7 +122,7 @@ export function sweep(rootGiven, { now = Date.now(), free = freeGb(rootGiven), i
         for (const path of rebuildable(root, folder.name, { waits, now, programs, trackers })) {
           const bytes = bytesIn(path);
           freed += bytes;
-          remove(relative(realpathSync.native(join(root, "_to_delete")), path), [path], bytes);
+          remove(relative(realpathSync.native(join(root, "_to_delete")), path), [path], bytes, realpathSync.native(join(root, "_to_delete", folder.name)));
         }
       } catch { /* cannot tell what uses it: leave it whole */ }
       waiting.push({ name: folder.name, bytes: folder.bytes - freed, why });

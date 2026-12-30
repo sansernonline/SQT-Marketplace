@@ -5,6 +5,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { redact } from "./redact.mjs";
 import { buildState, missing, openRequests, save, worktrees } from "./save-state.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./save-state.mjs", import.meta.url));
@@ -82,6 +83,16 @@ test("a folder git cannot read is never called clean; stash and unpushed commits
   for (const part of ["อ่านสถานะไม่ได้", "งานพัก", "1 commit ที่ไม่อยู่บน remote ใด", "ไม่อยู่บน remote: ค้างไว้"]) assert.ok(text.includes(part), part);
   assert.ok(buildState({ stamp: "x", trees: [], requests: [] }).includes("ไม่ใช่ git"));
 }));
+
+test("a password without a colon and a long key are taken out, wherever the text is cut", () => {
+  assert.equal(redact("รหัสผ่าน hunter2abc นะ"), "รหัสผ่าน [ตัด] นะ");
+  assert.equal(redact("ลืมรหัสผ่าน login ไม่ได้"), "ลืมรหัสผ่าน login ไม่ได้");
+  assert.ok(!redact(`${"a ".repeat(140)}ghp_${"x".repeat(36)}`, 300).includes("ghp_"));
+});
+
+test("no skill script needs the hooks folder, which other tools do not get", () => {
+  for (const file of ["save-state.mjs", "pickup.mjs", "log-to-md.mjs", "redact.mjs"]) assert.ok(!/from "[^"]*hooks\//.test(readFileSync(join(dirname(SCRIPT), file), "utf8")), file);
+});
 
 test("a broken repo is not called \"not git\"", () => inFolder((dir) => {
   mkdirSync(join(dir, ".git"));

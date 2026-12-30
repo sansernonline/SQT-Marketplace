@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { redact } from "../../../hooks/superuser-hook.mjs";
+import { redact } from "./redact.mjs";
 
 const MAX_FILES = 15;
 const MAX_OUTPUT = 256 * 1024 * 1024; // a repo with thousands of new files lists more than the default 1 MB

@@ -84,6 +84,19 @@ class Gate(unittest.TestCase):
             self.assertEqual(code, 2, text)
             self.assertIn(word, text)
 
+    def test_limit_order_is_judged_at_its_own_price(self):
+        wide = {"price_collar_pct": 1, "min_reward_risk": 0}
+        for order in ({"entry": 1990.0, "stop": 1985.0, "target": 1998.0}, {"side": "sell", "entry": 2010.0, "stop": 2015.0, "target": 2002.0}):
+            code, text = run({**order, "order_type": "limit"}, wide)
+            self.assertEqual(code, 0, text)
+        self.assertIn("risk 150.00", run({"order_type": "limit", "entry": 1990.0, "stop": 1975.0}, wide)[1])
+        self.assertIn("passed the stop", run({"order_type": "limit", "entry": 1990.0, "stop": 1985.0}, wide, {"bid": 1984.8, "ask": 1985.0})[1])
+
+    def test_stop_inside_the_spread_blocks(self):
+        """A buy is closed at the bid, so a stop between bid and ask is hit at once."""
+        for order, bid, ask in [({"stop": 1990.0, "entry": 1990.1, "target": 2010.0}, 1989.9, 1990.1), ({"side": "sell", "stop": 2000.0, "entry": 1999.9, "target": 1980.0}, 1999.9, 2000.1)]:
+            self.assertIn("passed the stop", run(order, {"max_spread_share_of_stop": 9}, {"bid": bid, "ask": ask})[1])
+
     def test_stop_order_waits_beyond_the_market(self):
         order = {"order_type": "stop", "entry": 2000.0, "stop": 1998.0}
         limits = {"max_spread_share_of_stop": 0.2}
@@ -94,6 +107,7 @@ class Gate(unittest.TestCase):
     def test_owner_who_stops_live_trading_can_still_close(self):
         close = {"side": "sell", "reduce_only": True, "stop": "DROP", "entry": "DROP", "target": "DROP", "mode": "live", "expires_at": "2026-12-28T09:05:00+00:00"}
         self.assertEqual(run(close, {"live_enabled": False, "symbols": []}, {"position_qty": 0.1})[0], 0)
+        self.assertEqual(run({**close, "expires_at": "DROP"}, {}, {"position_qty": 0.1})[0], 0)
         self.assertEqual(run({**close, "qty": 0.1 + 0.1 + 0.1}, {}, {"position_qty": 0.3})[0], 0)
 
     def test_approval_ends(self):
@@ -105,6 +119,7 @@ class Gate(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("expired", text)
         self.assertIn("needs expires_at", run({"mode": "live"}, on)[1])
+        self.assertIn("24 hours", run({**live, "expires_at": "2099-01-01T00:00:00+00:00"}, on)[1])
 
     def test_closing_still_works_after_kill_switch(self):
         close = {"side": "sell", "reduce_only": True, "stop": "DROP", "entry": "DROP", "target": "DROP"}
