@@ -40,22 +40,19 @@ function isTooBroad(path, home) {
 
 // Any word that says no makes the paths named with it forbidden, unless a phrase below shows it is about something else.
 // People forbid in more ways than a list can hold, so this side is wide and the exceptions are narrow: a mistake costs one question, not a wrong edit
-const SAYS_STOP = [   // an order to keep off
-  "ห้าม|อย่า(?!ง)|งด|(?<!วัน)หยุด|เลิก|เว้น|เลี่ยง|(ทิ้ง|ปล่อย|เก็บ)(มัน)?ไว้|(ดู|อ่าน)(อย่างเดียว|เท่านั้น|เฉยๆ|เฉย ๆ)|แค่(ดู|อ่าน)|(ถาม|ขอ|บอก)(ผม|ฉัน|เรา|พี่)?ก่อน|พักไว้|(ไว้|รอ|เดี๋ยว)ก่อน|พอแล้ว|ไม่อนุญาต|ไว้(ทีหลัง|คราวหน้า|วันหลัง)|ไม่(ต้อง|เอา|ให้)[^\\n]{0,20}แล้ว|(ผม|ฉัน|เรา|พี่|หนู|เดี๋ยว)[^\\n]{0,12}(ทำ|แก้|จัดการ)เอง",
+const NO = new RegExp([
+  "ห้าม|อย่า(?!ง)|งด|(?<!วัน)หยุด|เลิก|เว้น|เลี่ยง|(ทิ้ง|ปล่อย|เก็บ)(มัน)?ไว้|(ดู|อ่าน)(อย่างเดียว|เท่านั้น|เฉยๆ|เฉย ๆ)|แค่(ดู|อ่าน)|(ถาม|ขอ|บอก)(ผม|ฉัน|เรา|พี่)?ก่อน|พักไว้|(ไว้|รอ|เดี๋ยว|พอ)ก่อน|พอ(แล้ว|แค่)|ช้าก่อน|^\\s*พอ\\s*$|ไม่อนุญาต|ไว้(ทีหลัง|คราวหน้า|วันหลัง)|ไม่(ต้อง|เอา|ให้)[^\\n]{0,20}แล้ว|(ผม|ฉัน|เรา|พี่|หนู|เดี๋ยว)[^\\n]{0,12}(ทำ|แก้|จัดการ)เอง",
   String.raw`\b(do|must|should|shall|may|can)( not|n['’]?t)\b|\bcannot\b|\b(can|sha)n?['’]?t\b|\b(never|leave|leaving|stop|avoid|refrain|hands[- ]off|no (more|need)|not (that|this|those|these)|myself|later|wait|hold (off|on)|cancel|off[- ]limits|(read|view)[- ]?only|(only|just) (read|look)|(read|look) only|ask (me )?(first|before))\b`,
-].join("|");
-const SAYS_NO = [     // any other word that says no or sets something apart
   "ไม่|นอกจาก|คง(ไว้|เดิม|สภาพ)|เหมือนเดิม|ข้าม|(ทำ|แก้|จัดการ)เอง",
-  String.raw`\b(no|not|nor|none|nothing|without|keep|except|exclud\w+|but|other than|apart from|besides|ignore|skip|stay|remain|freeze|preserve|for reference|unchanged|untouched|unmodified|frozen|locked|as[- ]is)\b|n['’]t\b|\b(do|does|did|is|are|was|were|should|must|could|would|wo|might|need|ought|has|have|had)nt\b`,
-].join("|");
-const STOP = new RegExp(SAYS_STOP, "i"), NO = new RegExp(`${SAYS_STOP}|${SAYS_NO}`, "i");
+  String.raw`\b(no|nope|enough|not|nor|none|nothing|without|keep|except|exclud\w+|but|other than|apart from|besides|ignore|skip|stay|remain|freeze|preserve|for reference|unchanged|untouched|unmodified|frozen|locked|as[- ]is)\b|n['’]t\b|\b(do|does|did|is|are|was|were|should|must|could|would|wo|might|need|ought|has|have|had)nt\b`,
+].join("|"), "i");
 const GIVES_LEAVE = new RegExp([
-  "(อย่า|ห้าม|ไม่ต้อง)(เพิ่ง)?หยุด|ทำไม[^\\n]{0,20}หยุด|เว้น(บรรทัด|วรรค|ระยะ)|ไม่ต้อง(มา)?(ถาม|ขออนุญาต|ยืนยัน)|อย่าลืม(ช่วย|ไป)?(?=แก้|อัปเดต|อัพเดต|ปรับ|เพิ่ม|ใส่|เขียน|ลบ)",
+  "(อย่า|ห้าม|ไม่ต้อง)(เพิ่ง)?หยุด|เว้น(บรรทัด|วรรค|ระยะ)|ไม่ต้อง(มา)?(ถาม|ขออนุญาต|ยืนยัน)|อย่าลืม(ช่วย|ไป)?(?=แก้|อัปเดต|อัพเดต|ปรับ|เพิ่ม|ใส่|เขียน|ลบ)",
   "(เปิด|รัน|โหลด|ใช้งาน|ใช้|กด|บันทึก|เซฟ|ทำงาน)ไม่(ได้|ติด|ออก|ขึ้น)|ไม่ทำงาน|(ปุ่ม|หน้า|จอ|รูป|ภาพ|เมนู|ข้อมูล|ข้อความ)[^\\s]{0,12}ไม่(ขึ้น|แสดง|โชว์|โหลด|ตรง)",
-  String.raw`\b(do not|don['’]?t) (ask|stop|forget to (fix|edit|update|change|add|write|delete|remove))\b|\bwithout (breaking|asking)\b|\bleave (a|an|some) (comment|note|log|message)s?\b|\b(is|are|do|does)( not|n['’]?t) (work|pass)(ing)?\b|\bdoes( not|n['’]?t) (load|open|start|run|build|render|compile)\b|\bkeep (going|it (simple|short))\b`,
+  String.raw`\b(do not|don['’]?t) (ask|stop(?! (at|on|in))|forget to (fix|edit|update|change|add|write|delete|remove))\b|\bwithout (breaking|asking)\b|\bleave (a|an|some) (comment|note|log|message)s?\b|\b(is|are|does)( not|n['’]?t) (work|pass)(ing)?\b(?! (on|in|at|with|there|here))|\bdoes( not|n['’]?t) (load|open|start|run|build|render|compile)\b|\bkeep (going|it (simple|short))\b`,
 ].join("|"), "gi");
 const SMALL_TALK = /ไม่ต้อง(รีบ|รอ|ห่วง|กังวล|เกรงใจ)|\b(do not|don['’]?t) (worry|wait|hesitate)\b/gi;   // only in a line that names no path
-const FILE_NAME = /[\w-]+\.[a-z]\w{0,4}\b/i, EDIT_WORD = /แก้|ปรับ|แตะ|ยุ่ง|เปลี่ยน|ลบ|เขียน|edit|touch|chang|modif|writ|delet/i;
+const FILE_NAME = /[\w-]+\.[a-z]\w{0,4}\b/i;
 // A folder called "no-name" says nothing about leave: the paths come out first
 const PATH_TEXT = /(["'`])(?:[a-z]:[\\/]|~[\\/]|\/).*?\1|(?:\b[a-z]:|(?<=^|\s)~|(?<=^|\s))[\\/][\x21-\x7e]*/gi;
 const plainWords = (line) => line.replace(PATH_TEXT, " ").replace(GIVES_LEAVE, " ");
@@ -80,7 +77,7 @@ function readLeave(text, options) {
       const paths = pathsIn(line, { ...options, isForbidden });
       forbidden.push(...paths);
       if (namesPath(line)) endsAll ||= !paths.length;
-      else if (saysNo(line)) endsAll ||= FILE_NAME.test(line) || (!opens && !hasPath && (EDIT_WORD.test(line) || STOP.test(plainWords(line).replace(SMALL_TALK, " "))));
+      else if (saysNo(line)) endsAll ||= FILE_NAME.test(line) || (!opens && !hasPath && NO.test(plainWords(line).replace(SMALL_TALK, " ")));
     }
     opensNext = opens;
   }

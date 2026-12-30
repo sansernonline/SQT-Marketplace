@@ -87,7 +87,7 @@ test("a folder git cannot read is never called clean; stash and unpushed commits
 test("a password without a colon and a long key are taken out, wherever the text is cut", () => {
   assert.equal(redact("รหัสผ่าน hunter2abc นะ"), "รหัสผ่าน [ตัด] นะ");
   for (const text of ["password hunter2abc", "รหัสผ่านใหม่ hunter2abc", "รหัสผ่านของ db คือ hunter2abc", "รหัสผ่าน HunterTwo!", "password คือ hunter2abc", "รหัสผ่าน wifi: hunter2abc", "password for admin: hunter2abc", "รหัสผ่านของ admin: hunter2abc", "รหัสผ่านฐานข้อมูลลูกค้า: hunter2abc", "รหัสผ่าน admin = hunter2abc", "password ใหม่ hunter2abc", 'password "hunter2abc"', "password HunterTwo!"]) assert.ok(!/hunter/i.test(redact(text)), text);
-  for (const text of ["password reset ใช้ไม่ได้", "แก้หน้าลืมรหัสผ่าน C:/app/web/login2.ts ให้หน่อย", "แก้หน้ารหัสผ่าน ดู https://example.com/docs/reset", "แก้หน้ารหัสผ่านใน src/auth2/reset.ts", "tests pass c6cba47a1", "รหัสผ่านลืมบ่อย เวลา 10:30 น.", "pass --fetch-depth=1"]) assert.equal(redact(text), text);
+  for (const text of ["password reset ใช้ไม่ได้", "แก้หน้าลืมรหัสผ่าน C:/app/web/login2.ts ให้หน่อย", "แก้หน้ารหัสผ่าน ดู https://example.com/docs/reset", "แก้หน้ารหัสผ่านใน src/auth2/reset.ts", "tests pass c6cba47a1", "แก้หน้าลืมรหัสผ่าน ไฟล์: src/login.ts", "หน้าเปลี่ยนรหัสผ่าน ขึ้น error: TypeError ตอนกด", "หน้ารหัสผ่าน ขนาดตัวอักษร: 16px", "password for login page: src/auth2.ts", "รหัสผ่านลืมบ่อย เวลา 10:30 น.", "pass --fetch-depth=1"]) assert.equal(redact(text), text);
   assert.equal(redact("ลืมรหัสผ่าน login ไม่ได้"), "ลืมรหัสผ่าน login ไม่ได้");
   assert.ok(!redact(`${"a ".repeat(140)}ghp_${"x".repeat(36)}`, 300).includes("ghp_"));
 });

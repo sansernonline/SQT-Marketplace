@@ -13,11 +13,12 @@ const SECRET_PATTERNS = [
   [/(--?(?:password|passwd|token|secret|api-key|apikey))(=|\s+)\S+/gi, "$1$2[ตัด]"],
   [/(\b(?:mysql|mysqldump|mariadb)\b[^\n]*?\s-p)(?!\s)\S+/g, "$1[ตัด]"],
   [/([A-Za-z0-9_-]*(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key)["']?\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s;&|'"]+)/gi, "$1[ตัด]"],
-  [/((?:รหัสผ่าน|พาสเวิร์ด)[^\n:=]{0,40}[:=](?![\\/])(?!(?<=\d:)\d\d\b)\s*)(?!https?:|[a-z]:[\\/])[\x21-\x7e]+/gi, "$1[ตัด]"],   // not C:/ https:// or 10:30
+  [/((?:รหัสผ่าน|พาสเวิร์ด)[ก-๙]{0,12}\s*[:=](?![\\/])(?!(?<=\d:)\d\d\b)\s*)(?!https?:|[a-z]:[\\/])[\x21-\x7e]+/gi, "$1[ตัด]"],
+  // other words before the colon: "รหัสผ่าน wifi: …" but not "หน้ารหัสผ่าน ไฟล์: src/login.ts"
+  [/((?:รหัสผ่าน|พาสเวิร์ด|\bpassword\b)[^\n:=]{1,40}[:=]\s*)(?=[^\s/\\]*[\d!@#$%^&*])(?!\S*[/\\]|\S*\.(?:[cm]?[jt]sx?|py|md|json|html?|css|cs|sql)\b)[\x21-\x7e]{6,}/gi, "$1[ตัด]"],
   [/((?:รหัสผ่าน|พาสเวิร์ด|\bpassword)[^\n]{0,24}?คือ\s*)(?!https?:|[a-z]:[\\/])[\x21-\x7e]+/gi, "$1[ตัด]"],
   // no colon: only a word with a digit or a sign, and never a path, a link or a file name
   [/((?:รหัสผ่าน|พาสเวิร์ด|\bpassword)(?:\s*[ก-๙]{1,12})?\s+["']?)(?=[^\s/\\]*[\d!@#$%^&*])(?!\S*[/\\]|\S*\.(?:[cm]?[jt]sx?|py|md|json|html?|css|cs|sql)\b)[\x21-\x7e]{6,}/gi, "$1[ตัด]"],
-  [/(\bpassword\s[^\n:=]{1,30}[:=](?![\\/])\s*)(?!https?:|[a-z]:[\\/])(?=\S*\d)[\x21-\x7e]{4,}/gi, "$1[ตัด]"],
   [/(\bpassword\s+is\s+)(?=\S*\d)\S+/gi, "$1[ตัด]"],
   [/:\/\/([^:\/\s@]+):([^@\s]+)@/g, "://$1:[ตัด]@"],
 ];

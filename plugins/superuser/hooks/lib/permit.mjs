@@ -77,17 +77,21 @@ const globNamesSecret = (g) => SECRETS.some((re) => re.test(g)) || (!isAny(lastP
 // "src/lib/**" starts in src/lib
 const fixedPart = (glob) => { const folders = glob.split("/").slice(0, -1), at = folders.findIndex((f) => /[*?[]/.test(f)); return { folder: folders.slice(0, at < 0 ? undefined : at).join("/") || (glob.startsWith("/") ? "/" : "."), isWhole: at < 0 }; };
 /** Does a search of this folder read a secret file? globs: which files it takes, in the way of rg, where a named glob brings hidden files in */
-function searchReads(place, globs, how) {
+function searchReads(place, globs, how, base) {
   const taken = globs.flatMap((g) => spread(g.replace(/\\/g, "/"))).filter((g) => g && !g.startsWith("!"));
   if (!taken.length) return holdsSecret(place, how);
-  return taken.some((g) => globNamesSecret(g) || holdsSecret(join(place, fixedPart(g).folder), { ...how, seesHidden: true, last: lastPart(g) }));
+  // rg reads a glob with a folder in it from the current folder, not from the one it searches
+  return taken.some((g) => {
+    const { folder } = fixedPart(g);
+    return globNamesSecret(g) || (folder === "." ? [place] : [place, base]).some((from) => holdsSecret(join(from, folder), { ...how, seesHidden: true, last: lastPart(g) }));
+  });
 }
 /** cat certs/* : bash puts the names in, dot files left out */
 const expandsToSecret = (word, dir) => spread(nativePath(word.text)).some((g) => {
   const { folder, isWhole } = fixedPart(g.replace(/\\/g, "/"));
   return holdsSecret(resolve(dir, folder), { last: lastPart(g), isDeep: !isWhole });
 });
-const rgGlobs = (rest) => rest.flatMap((w, i) => (/^(-\w*g|--i?glob)$/.test(w.text) ? [rest[i + 1]?.text ?? ""] : [/^(?:-\w*?g|--i?glob=)(.+)$/.exec(w.text)?.[1] ?? []].flat()));
+const rgGlobs = (rest) => rest.flatMap((w, i) => (/^(-\w*g|--i?glob)$/.test(w.text) ? [rest[i + 1]?.text ?? ""] : [/^(?:-\w*?g=?|--i?glob=)(.+)$/.exec(w.text)?.[1] ?? []].flat()));
 // grep -r, rg and diff -r read files nobody named: ask when a secret is among them, or when there are too many to look through
 const READS_FOLDERS = { grep: /^(-\w*[rR]|-\w*d|--(rec|der|dir))/, diff: /^(-\w*r|--rec)/ };
 const RG_READS_ALL = /^(-\w*[u.]|--(hidden|no-ignore|unrestricted))/;   // without these rg passes over dot files and what git ignores
@@ -171,7 +175,7 @@ export function bashSafe(cmd, root, startDir = root) {
         // a place this reader cannot find · /tmp of Git Bash is not C:/tmp
         if (places.some((w) => isAbsolute(w.text) && !w.hasGlob && (!existsSync(w.text) || (process.platform === "win32" && /^\/(?!\/)/.test(w.text))))) return false;
         const from = (dir) => (places.length ? places.map((w) => (w.hasGlob || !existsSync(resolve(dir, w.text)) ? dir : resolve(dir, w.text))) : [dir]);
-        if (dirs.some((dir) => from(dir).some((place) => searchReads(place, name === "rg" ? rgGlobs(rest) : [], how)))) return false;
+        if (dirs.some((dir) => from(dir).some((place) => searchReads(place, name === "rg" ? rgGlobs(rest) : [], how, dir)))) return false;
       }
       if (/^(mkdir|touch|cp|mv|cd)$/.test(name) && !options.every((o) => PLAIN_OPTION.test(o.text))) return false;
       if (/^(mkdir|touch)$/.test(name) && !paths.every(mayWrite)) return false;
@@ -219,7 +223,7 @@ export function permitDecision(input = {}, { root = null, rules = [], allow = []
     const p = inp.file_path ?? inp.path ?? inp.notebook_path ?? null;
     if (p && isProtected(p)) return null;   // อ่านความลับต้องถาม
     // the Grep tool looks in hidden files too, and takes several globs with a space or a comma between them
-    if (tool === "Grep" && searchReads(resolve(base, nativePath(inp.path ?? ".")), String(inp.glob ?? "").match(/(?:\{[^{}]*\}|[^,\s])+/g) ?? [], { seesHidden: true })) return null;
+    if (tool === "Grep" && searchReads(resolve(base, nativePath(String(inp.path ?? ".").replace(/^~(?=$|[\\/])/, homedir()))), String(inp.glob ?? "").match(/(?:\{[^{}]*\}|[^,\s])+/g) ?? [], { seesHidden: true }, input.cwd ?? base)) return null;
     if (tool === "Glob" && inp.glob && globNamesSecret(inp.glob)) return null;
     return { behavior: "allow", why: `${tool} is read-only` };
   }
