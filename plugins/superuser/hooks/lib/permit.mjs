@@ -72,8 +72,21 @@ const namesSecret = (word) => word.isDynamic || word.text.replace(/\\/g, "/").sp
 });
 // The glob of rg and the Grep tool: here a leading * does match a dot file, and a named glob brings hidden files in
 const spread = (glob) => { const m = /^(.*?)\{([^{}]*)\}(.*)$/.exec(glob); return m ? m[2].split(",").flatMap((part) => spread(m[1] + part + m[3])) : [glob]; };
-const globReachesSecret = (glob) => spread(String(glob).replace(/\\/g, "/")).some((g) => !g.startsWith("!") && !/(^|\/)\*+$/.test(g)
-  && (SECRETS.some((re) => re.test(g)) || SECRET_NAMES.some((name) => globMatches(g.split("/").at(-1), name))));
+const lastPart = (glob) => glob.split("/").at(-1), isAny = (part) => /^\*+$/.test(part);
+const globNamesSecret = (g) => SECRETS.some((re) => re.test(g)) || (!isAny(lastPart(g)) && SECRET_NAMES.some((name) => globMatches(lastPart(g), name)));
+// "src/lib/**" starts in src/lib
+const fixedPart = (glob) => { const folders = glob.split("/").slice(0, -1), at = folders.findIndex((f) => /[*?[]/.test(f)); return { folder: folders.slice(0, at < 0 ? undefined : at).join("/") || (glob.startsWith("/") ? "/" : "."), isWhole: at < 0 }; };
+/** Does a search of this folder read a secret file? globs: which files it takes, in the way of rg, where a named glob brings hidden files in */
+function searchReads(place, globs, how) {
+  const taken = globs.flatMap((g) => spread(g.replace(/\\/g, "/"))).filter((g) => g && !g.startsWith("!"));
+  if (!taken.length) return holdsSecret(place, how);
+  return taken.some((g) => globNamesSecret(g) || holdsSecret(join(place, fixedPart(g).folder), { ...how, seesHidden: true, last: lastPart(g) }));
+}
+/** cat certs/* : bash puts the names in, dot files left out */
+const expandsToSecret = (word, dir) => spread(nativePath(word.text)).some((g) => {
+  const { folder, isWhole } = fixedPart(g.replace(/\\/g, "/"));
+  return holdsSecret(resolve(dir, folder), { last: lastPart(g), isDeep: !isWhole });
+});
 const rgGlobs = (rest) => rest.flatMap((w, i) => (/^(-\w*g|--i?glob)$/.test(w.text) ? [rest[i + 1]?.text ?? ""] : [/^(?:-\w*?g|--i?glob=)(.+)$/.exec(w.text)?.[1] ?? []].flat()));
 // grep -r, rg and diff -r read files nobody named: ask when a secret is among them, or when there are too many to look through
 const READS_FOLDERS = { grep: /^(-\w*[rR]|-\w*d|--(rec|der|dir))/, diff: /^(-\w*r|--rec)/ };
@@ -94,7 +107,8 @@ function plainWords(name, rest) {
   return found;
 }
 const MAX_ENTRIES = 5000;
-function holdsSecret(start, { follows, seesHidden }) {
+function holdsSecret(start, { follows = false, seesHidden = false, last = "*", isDeep = true }) {
+  const isTaken = (name) => isAny(last) || globMatches(last, name);
   const queue = [start];
   for (let seen = 0; queue.length;) {
     const dir = queue.pop();
@@ -103,8 +117,8 @@ function holdsSecret(start, { follows, seesHidden }) {
     for (const e of entries) {
       if (++seen > MAX_ENTRIES) return seesHidden;   // too many to look through
       if (!seesHidden && e.name.startsWith(".")) continue;
-      if (SECRETS.some((re) => re.test(e.name)) || (follows && e.isSymbolicLink())) return true;
-      if (e.isDirectory() && !/^(node_modules|\.git)$/.test(e.name)) queue.push(join(dir, e.name));
+      if ((isTaken(e.name) && SECRETS.some((re) => re.test(e.name))) || (follows && e.isSymbolicLink())) return true;
+      if (isDeep && e.isDirectory() && !/^(node_modules|\.git)$/.test(e.name)) queue.push(join(dir, e.name));
     }
   }
   return false;
@@ -150,14 +164,14 @@ export function bashSafe(cmd, root, startDir = root) {
       // the first plain word of grep and rg is what to look for, not a file
       const plain = plainWords(name, rest), pattern = /^(grep|rg)$/.test(name) && !options.some((o) => /^(-\w*[ef]|--(regexp|file))/.test(o.text)) ? plain[0] : null;
       const read = rest.filter((w) => w !== pattern);
-      if (!SHOWS_NO_CONTENT.test(name) && !RUNS_CODE.test(name) && read.some(namesSecret)) return false;
-      if (name === "rg" && rgGlobs(rest).some(globReachesSecret)) return false;
+      if (!SHOWS_NO_CONTENT.test(name) && !RUNS_CODE.test(name) && read.some((w) => namesSecret(w) || (w.hasGlob && dirs.some((dir) => expandsToSecret(w, dir))))) return false;
       if (name === "rg" || options.some((o) => READS_FOLDERS[name]?.test(o.text))) {
         const places = plain.filter((w) => w !== pattern).map((w) => ({ text: nativePath(w.text), hasGlob: w.hasGlob }));
         const how = { follows: options.some((o) => FOLLOWS_LINKS.test(o.text)), seesHidden: name !== "rg" || options.some((o) => RG_READS_ALL.test(o.text)) };
-        if (places.some((w) => isAbsolute(w.text) && !w.hasGlob && !existsSync(w.text))) return false;   // a place this reader cannot find
+        // a place this reader cannot find · /tmp of Git Bash is not C:/tmp
+        if (places.some((w) => isAbsolute(w.text) && !w.hasGlob && (!existsSync(w.text) || (process.platform === "win32" && /^\/(?!\/)/.test(w.text))))) return false;
         const from = (dir) => (places.length ? places.map((w) => (w.hasGlob || !existsSync(resolve(dir, w.text)) ? dir : resolve(dir, w.text))) : [dir]);
-        if (dirs.some((dir) => from(dir).some((place) => holdsSecret(place, how)))) return false;
+        if (dirs.some((dir) => from(dir).some((place) => searchReads(place, name === "rg" ? rgGlobs(rest) : [], how)))) return false;
       }
       if (/^(mkdir|touch|cp|mv|cd)$/.test(name) && !options.every((o) => PLAIN_OPTION.test(o.text))) return false;
       if (/^(mkdir|touch)$/.test(name) && !paths.every(mayWrite)) return false;
@@ -204,7 +218,9 @@ export function permitDecision(input = {}, { root = null, rules = [], allow = []
   if (READ_TOOLS.has(tool)) {
     const p = inp.file_path ?? inp.path ?? inp.notebook_path ?? null;
     if (p && isProtected(p)) return null;   // อ่านความลับต้องถาม
-    if (inp.glob && globReachesSecret(inp.glob)) return null;
+    // the Grep tool looks in hidden files too, and takes several globs with a space or a comma between them
+    if (tool === "Grep" && searchReads(resolve(base, nativePath(inp.path ?? ".")), String(inp.glob ?? "").match(/(?:\{[^{}]*\}|[^,\s])+/g) ?? [], { seesHidden: true })) return null;
+    if (tool === "Glob" && inp.glob && globNamesSecret(inp.glob)) return null;
     return { behavior: "allow", why: `${tool} is read-only` };
   }
   if (!root && (inside(base, homedir()) !== false || parse(resolve(base)).root === resolve(base))) return null;   // a chat opened in the home folder or a drive is not a project
