@@ -152,7 +152,7 @@ SQT-Marketplace/
 | `trading-finance` | `1.1.3` | `strategy-lab` คลังไอเดียกลยุทธ์ + `setup_replay.py` ทดสอบหลังหักต้นทุน · `order_gate.py` ด่าน PASS/BLOCK · skill และ playbook `autonomous-trading` (Settrade/MT5/Alpaca Sandbox + Pre-trade Risk Engine & Kill Switch SEC 15c3-5/FIA) · `equity_stats.py` · `autonomous-trading-prompt.md` |
 | `e-commerce` | `2.9.7` | skill และ playbook `autonomous-commerce` (Shopee/Lazada/TikTok/LINE API + `floor_net_margin_pct` + P&L/ROAS) · รวม `marketing-context`/`cro-and-funnel` ใน `shop-marketing` · `autonomous-commerce-prompt.md` |
 | `personal-life` | `1.0.3` | skill และ playbook `freelance-and-negotiation` (ภาษี ม.40 `rd.go.th` · ประกันสังคม ม.40 `sso.go.th` · Harvard PON BATNA/ZOPA) · รวมสัญญาเช่า สคบ. ใน `home-upkeep` · `freelance-negotiation-prompt.md` |
-| รุ่น `-lite` ทั้ง 6 ตัว | `1.0.0` | ชุดย่อ 5–7 skill ต่อตัว สำหรับโมเดลเล็กในเครื่อง · วิธีติดตั้งและผลวัดอยู่ใน [`docs/INSTALL.md`](INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก) |
+| รุ่น `-lite` ทั้ง 6 ตัว | `1.1.1` | ชุดย่อ 10 skill ต่อตัว สำหรับโมเดลเล็กในเครื่อง · วิธีติดตั้งและผลวัดอยู่ใน [`docs/INSTALL.md`](INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก) |
 
 ข้อเท็จจริงที่หมดอายุตามปฏิทินของทุก plugin อยู่ใน `scripts/check/expiry.json` ตัวตรวจเตือนเมื่อเหลือไม่ถึง 30 วัน
 

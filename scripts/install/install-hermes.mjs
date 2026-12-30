@@ -77,7 +77,7 @@ export function adaptCard(text, folder, platform = process.platform) {
   return text
     .replace(/(node|python) <skill folder>(\/[\w./-]+)/g, (_, program, script) => {
       const path = base + script;
-      return (program === "node" ? node : program) + " " + (/\s/.test(path) ? '"' + path + '"' : path);
+      return (program === "node" ? node : program) + " " + (/[^\w./:-]/.test(path) ? '"' + path.replace(/["$`]/g, "\\$&") + '"' : path);
     })
     .replace(/^description: (.+)$/m, (line, description) => {
       const parts = description.split(", ");

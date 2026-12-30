@@ -151,6 +151,8 @@ test("คำสั่งในการ์ด: Windows ใช้ node.exe · ท
   assert.equal(adaptCard(line, "C:\\h\\pay", "win32"), "run node.exe C:/h/pay/scripts/calc.mjs a=1");
   assert.equal(adaptCard(line, "C:\\my h\\pay", "win32"), 'run node.exe "C:/my h/pay/scripts/calc.mjs" a=1');
   assert.equal(adaptCard(line, "/h/pay", "linux"), "run node /h/pay/scripts/calc.mjs a=1");
+  assert.equal(adaptCard(line, "/home/a(b)&o'c/pay", "linux"), "run node \"/home/a(b)&o'c/pay/scripts/calc.mjs\" a=1");
+  assert.equal(adaptCard(line, "/home/$x/pay", "linux"), 'run node "/home/\\$x/pay/scripts/calc.mjs" a=1');
 });
 test("คำอธิบายเหลือคำที่ผู้ใช้พิมพ์ ไม่เกิน 60 ตัวอักษร", () => {
   const short = (text) => /description: (.*)/.exec(adaptCard("---\nname: a\ndescription: " + text + "\n---\n", "/h"))[1];
