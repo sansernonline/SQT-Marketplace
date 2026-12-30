@@ -66,6 +66,31 @@ export function pickSkills(bundles, plugins) {
   return picked;
 }
 
+// Hermes ตัดคำอธิบาย skill ในรายการให้เหลือ 60 ตัวอักษร (SKILL_PROMPT_DESC_LIMIT ใน agent/skill_utils.py) คำไทยท้ายประโยคจึงหาย
+const HERMES_DESCRIPTION_LIMIT = 60;
+
+// โมเดลเล็กหาที่อยู่ของ skill เองไม่ได้ จึงเขียนที่อยู่เต็มลงการ์ด และเอาคำที่ผู้ใช้พิมพ์จริงขึ้นแทนประโยคอังกฤษ (ชื่อ skill บอกความหมายอังกฤษอยู่แล้ว)
+// bash ที่มากับ Hermes บน Windows ตั้ง alias ของ node เป็น winpty ซึ่งหยุดด้วย "stdin is not a tty" · node.exe ไม่โดน alias
+export function adaptCard(text, folder, platform = process.platform) {
+  const base = folder.replaceAll("\\", "/");
+  const node = platform === "win32" ? "node.exe" : "node";
+  return text
+    .replace(/(node|python) <skill folder>(\/[\w./-]+)/g, (_, program, script) => {
+      const path = base + script;
+      return (program === "node" ? node : program) + " " + (/\s/.test(path) ? '"' + path + '"' : path);
+    })
+    .replace(/^description: (.+)$/m, (line, description) => {
+      const parts = description.split(", ");
+      const firstThai = parts.findIndex((words, at) => at > 0 && /[ก-๙]/.test(words));
+      let short = "";
+      for (const words of firstThai < 0 ? [] : parts.slice(firstThai)) {
+        const longer = short ? short + ", " + words : words;
+        if (longer.length <= HERMES_DESCRIPTION_LIMIT) short = longer;
+      }
+      return short ? "description: " + short : line;
+    });
+}
+
 function hashOf(path) {
   const hash = createHash("sha256");
   const add = (at, name) => {
@@ -113,7 +138,15 @@ export function install(bundles, home, plugins, move = renameSync, replace = fal
   const skills = pickSkills(bundles, plugins), hashes = {};
   rmSync(fresh, { recursive: true, force: true });
   mkdirSync(fresh, { recursive: true });
-  for (const [name, from] of skills) { cpSync(from, join(fresh, name), { recursive: true }); hashes[name] = hashOf(from); }
+  for (const [name, from] of skills) {
+    const to = join(fresh, name);
+    cpSync(from, to, { recursive: true });
+    if (lite) {
+      const card = join(to, "SKILL.md");
+      writeFileSync(card, adaptCard(readFileSync(card, "utf8"), join(target, name)));
+    }
+    hashes[name] = hashOf(to);
+  }
   writeFileSync(join(fresh, MARKER), JSON.stringify({ ...hashes, [PLUGIN_LIST]: bundleVersions(bundles, plugins) }));
 
   // ของเดิมทั้งชุดย้ายไปที่สำรองก่อน แล้วค่อยตัดตัวที่ไม่ได้ถูกแก้ออก หยุดกลางทางตรงไหนก็ไม่มีไฟล์หาย
