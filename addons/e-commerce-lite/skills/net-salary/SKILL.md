@@ -7,7 +7,7 @@ description: Use for the monthly pay of an employee after social security and ta
 
 Always run the script before you answer, even when the question looks easy. Do not calculate yourself and do not use rates from memory. The script has them. Answer only in the language the user wrote.
 
-1. Get `gross` = salary per month in baht.
+1. Get `gross` = salary per month in baht. Daily pay: × the days worked in the month.
 2. Run: `node <skill folder>/scripts/calc.mjs employees.0.name=A employees.0.gross=50000`
 3. Add only what the user said:
    - provident fund (กองทุนสำรองเลี้ยงชีพ, PVD): `employees.0.pvd_employee_pct=5`

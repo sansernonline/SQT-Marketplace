@@ -12,7 +12,7 @@ Always run the script before you answer, even when the question looks easy. Do n
 1. For each medicine get:
    - `name`
    - `on_hand` = pills left
-   - `per_day` = pills per day in total. 1 pill morning and evening = 2. 1 pill a week = 0.14.
+   - `per_day` = pills per day in total. 1 pill morning and evening = 2. 1 pill a week = 0.143.
 2. Run:
 `node <skill folder>/scripts/calc.mjs refills.0.name=ยาความดัน refills.0.on_hand=60 refills.0.per_day=2`
 3. Second medicine: use `refills.1.`

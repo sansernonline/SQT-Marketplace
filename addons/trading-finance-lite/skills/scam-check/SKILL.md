@@ -12,7 +12,7 @@ First question: has the money been sent?
 2. Call the bank's 24-hour number. Ask to stop the transfer (ระงับธุรกรรม). Gave an OTP or a password, or installed an app: also ask to block mobile banking.
 3. Call 1441.
 4. Report at www.thaipoliceonline.go.th within 72 hours. Keep the case number.
-5. Keep the chat, the slip and the account number. Do not delete anything.
+5. Keep the chat, the slip and the account number. Do not delete the chat.
 6. Gave an OTP, a password or an ID card photo, or installed an app? Change the bank password from another, clean phone.
 7. Pay nobody who says they can get the money back. That is a second scam.
 

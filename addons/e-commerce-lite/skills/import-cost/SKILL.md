@@ -9,7 +9,7 @@ Always run the script before you answer, even when the question looks easy. Do n
 
 1. Get these from the user:
    - `qty` = number of pieces
-   - `goods_cny` = price of all goods in yuan
+   - `goods_cny` = price of all goods in yuan. 25 yuan each × 200 = 5000
    - `fx_thb_per_cny` = baht for 1 yuan
    - `freight_thb` = shipping from China to Thailand in baht
    - `duty_pct` = import duty %, from the customs tariff. Never guess it.

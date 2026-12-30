@@ -10,7 +10,7 @@ Always run the script before you answer, even when the question looks easy. Do n
 1. Get these from the user:
    - `cost` = cost of one piece in baht
    - `shipping` = shipping or packing the shop pays per piece (none = leave out)
-   - `margin_pct` = profit wanted, % of the selling price
+   - `margin_pct` = profit wanted, % of the selling price. Given in baht: ask for the %
    - `fees_pct.total` = all platform fees added together, %
 2. No fee given: ask the user to look in Seller Centre. Never guess a fee.
 3. Run, with today's date in `rates_checked`:
