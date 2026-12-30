@@ -9,8 +9,8 @@ Always run the script before you answer, even when the question looks easy. Do n
 
 1. Get `gross` = salary per month in baht. Daily pay: × the days worked in the month.
 2. Run: `node <skill folder>/scripts/calc.mjs employees.0.name=A employees.0.gross=50000`
-3. Add only what the user said:
-   - provident fund (กองทุนสำรองเลี้ยงชีพ, PVD): `employees.0.pvd_employee_pct=5`
+3. The user gave only the salary: add nothing. Add only what the user said:
+   - the user wrote กองทุนสำรองเลี้ยงชีพ or PVD: `employees.0.pvd_employee_pct=` and the % they wrote
    - husband or wife with no income: `employees.0.spouse=true`
    - children: `employees.0.children=1` · parents supported: `employees.0.parents=2`
    "ประกันสังคม 5%" is not PVD: add nothing, the script already takes it off.

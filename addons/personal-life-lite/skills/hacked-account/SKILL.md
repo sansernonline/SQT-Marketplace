@@ -14,7 +14,7 @@ Give the steps in this order. Keep each step to 1 or 2 lines. Skip a step that d
 5. Do the same for the bank, Apple or Google, LINE and Facebook.
 6. The phone shows "No service" while others have signal: someone may have taken the number. Call the mobile operator, block the SIM, bring the ID card.
 7. Warn family and friends another way, by phone or in person.
-8. Keep proof: screenshots, slips, links, call log.
+8. Always give this step: เก็บหลักฐาน (screenshots, slips, links, call log) แล้วแจ้งความที่ www.thaipoliceonline.go.th หรือโทร 1441.
 9. Next day: change every password that was reused. An app was installed: back up the photos, then factory-reset the phone.
 
 First ask only this: มีเงินออกจากบัญชีไหม. Give the steps in the same answer, do not wait.
