@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { bashSafe, permitDecision } from "./permit.mjs";
-import { realPath, typedPaths } from "./typed-paths.mjs";
+import { readTypedPaths, realPath, rememberTypedPaths, typedPaths } from "./typed-paths.mjs";
 import { writeAtomic } from "./util.mjs";
 
 const isWindows = process.platform === "win32";
@@ -30,6 +30,22 @@ test("a drive, home, dot folders, system folders and web addresses are never ope
   const system = isWindows ? "C:/Windows/System32" : "/etc/hosts";
   const all = typedPaths(`C:/ ${HOME}\n~/.ssh\n${system}\nhttps://x.com/w/data`, { kind: () => "dir", home: HOME, real: (p) => p });
   assert.deepEqual(all.map((p) => p.path).filter((p) => p !== resolve(isWindows ? "C:/" : "/none")), []);
+});
+
+test("a path the person says to leave alone grants nothing, and takes back an earlier leave", () => {
+  for (const text of [`ห้ามแก้ไฟล์ใน ${D}/data นะ`, `อย่าแตะ "${D}/data"`, `do not touch ${D}/data`, `ห้ามแก้ไฟล์พวกนี้:\n${D}/data\n${D}/a.txt`, `แก้ ${D}/data\nอย่าแตะ ${D}/data/new.md`]) assert.deepEqual(paths(text), [], text);
+  assert.deepEqual(paths(`อย่างเช่น ${D}/data`), at(`${D}/data`));
+  assert.deepEqual(paths(`ห้ามแก้ไฟล์พวกนี้:\n${D}/data\n\nแก้ ${D}/a.txt`), at(`${D}/a.txt`));
+  const base = isWindows ? join(process.env.SystemDrive + "\\", "Users", "Public") : realPath(tmpdir());
+  const dir = realPath(mkdtempSync(join(base, "sqt-typed-"))), config = join(dir, "config");
+  try {
+    mkdirSync(join(dir, "data"));
+    rememberTypedPaths(config, "s", `แก้ "${join(dir, "data")}"`);
+    const before = readTypedPaths(config, "s").length;
+    rememberTypedPaths(config, "s", `อย่าแตะ "${join(dir, "data")}" แล้ว`);
+    if (isWindows) assert.equal(before, 1);
+    assert.deepEqual(readTypedPaths(config, "s"), []);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test("a path never opens a shorter or neighbouring folder", () => {
@@ -59,6 +75,37 @@ test("a folder link inside a typed folder does not lead out of it", () => {
     if (!/~\d/.test(dir)) assert.equal(decide("new.md")?.behavior, "allow");
     assert.equal(decide("link/new.md"), null);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a link inside the work folder leads neither out of it nor to guarded files", () => {
+  const dir = realPath(mkdtempSync(join(tmpdir(), "sqt-root-"))), root = join(dir, "proj");
+  try {
+    for (const name of ["proj/.claude", "proj/src", "outside"]) mkdirSync(join(dir, name), { recursive: true });
+    symlinkSync(join(dir, "outside"), join(root, "link"), "junction");
+    symlinkSync(join(root, ".claude"), join(root, "cfg"), "junction");
+    const write = (file) => permitDecision({ tool_name: "Write", tool_input: { file_path: join(root, file) } }, { root })?.behavior;
+    assert.deepEqual(["src/a.js", "link/a.js", "cfg/settings.json"].map(write), ["allow", undefined, undefined]);
+    assert.ok(bashSafe("echo x > src/a.js && cp src/a.js src/b.js", root));
+    for (const command of ["echo x > link/a", "echo x > cfg/settings.json", "cp src/a.js link/a.js", "cd link && echo x > a", "cp -r src cfg", "node link/a.mjs"]) assert.ok(!bashSafe(command, root), command);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a chat opened in the home folder or a drive is not a project", () => {
+  const write = (cwd, root = null) => permitDecision({ tool_name: "Write", tool_input: { file_path: join(cwd, "x.cmd") }, cwd }, { root })?.behavior;
+  assert.deepEqual([write(homedir()), write(resolve(homedir(), "..")), write(resolve("/"))], [undefined, undefined, undefined]);
+  assert.equal(write(resolve(`${D}/proj`)), "allow");
+});
+
+test("reading a secret in the shell asks, as the Read tool does", () => {
+  const root = resolve(`${D}/proj`);
+  for (const command of ["cat ~/.ssh/id_rsa", "cat ~/.aws/credentials", "cat .env", "head -50 .env", "grep . .env", "grep -f .env x", "rg KEY config/.env.local", "cat < .env", "cat {.env,x}", "cat .en*", "cat ~/.ssh/*", "git show HEAD:.env", "git diff .env", "sort certs/site.pem", "cat.exe .env", String.raw`cat .e\nv`]) assert.ok(!bashSafe(command, root), command);
+  for (const command of ["grep -rn .env src", "ls -la .env", "find . -name .env", "echo .env", "cat *.json", "cat src/environment.js", "git show HEAD:src/a.js", 'git commit -m "fix: read .env first."', "node x.mjs --env=.env", "ls *"]) assert.ok(bashSafe(command, root), command);
+});
+
+test("a name that only starts like a safe command, or ends in .exe, gets no more leave", () => {
+  const root = resolve(`${D}/proj`);
+  for (const command of ["sort.exe -o /etc/x a", "uniq.exe a b", "find.exe . -fprint /etc/x", "rg.exe --pre=evil x", "date-evil.sh", "cat/../../evil.exe x", "tree/../../evil.sh", "npx eslint-evil", "cargo test-evil", "git log-evil", 'python "-c1#x.py"', 'node "--eval=1//x.js"', "l* x"]) assert.ok(!bashSafe(command, root), command);
+  for (const command of ["sort.exe a.txt", "git.exe status", "node.exe scripts/a.mjs", "python3 -m pytest"]) assert.ok(bashSafe(command, root), command);
 });
 
 test("shell commands in the work folder: ordinary ones pass, ones that reach out or run something hidden ask", () => {

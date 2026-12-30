@@ -35,6 +35,12 @@ test("after compaction it sends the messages with their status, the edited files
   for (const left of ["กติกายาว", "b.css", "being continued"]) assert.ok(!text.includes(left), left);
 }));
 
+test("a message with several asks shows the status of each", () => withProject(({ teamDir, chat, hook }) => {
+  writeFileSync(join(teamDir, "requests.jsonl"), [["R5.1", "u1#1", "ยกเลิก"], ["R5.2", "u1#2", "เสร็จ"]].map(([id, key, status]) => JSON.stringify({ id, key, status })).join("\n") + "\n");
+  writeFileSync(chat, typed("u1", "ทำหน้าแรก และแก้โลโก้"));
+  assert.match(hook({ hook_event_name: "SessionStart", source: "compact" }).stdout, /\[R5\.1 ยกเลิก · R5\.2 เสร็จ\]/);
+}));
+
 test("silent at a normal start, in a subagent, and when the module is off", () => withProject(({ teamDir, chat, hook }) => {
   writeFileSync(chat, typed("u1", "ทำหน้าแรก"));
   assert.equal(hook({ hook_event_name: "SessionStart", source: "startup" }).stdout, "");

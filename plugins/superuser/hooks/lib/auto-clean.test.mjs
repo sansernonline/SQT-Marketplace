@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -54,6 +54,23 @@ test("finished and quiet folders go · open, unmerged, unclear and fresh ones st
   assert.ok(existsSync(join(root, "_to_delete/2026-12-02-kept/keep/a.docx")) && existsSync(join(outside, "new.txt")));
   assert.equal(clean(root, 100).cleared.length, 0, "a folder that only holds keep/ is not cleared again");
   assert.deepEqual(result.waiting.map((r) => r.name).sort(), ["2026-11-01-cited", "2026-11-02-plan", "2026-12-19-unknown", "2026-12-20-more", "2026-12-20-open", "2026-12-20-patch"]);
+}));
+
+test("a folder with keep/ or backup/ further in, or a program running there, stays", () => withProject(({ root, left }) => {
+  const names = ["2026-12-27-done", "2026-12-01-unknown"], [done, unknown] = names.map((name) => join(root, "_to_delete", name));
+  mkdirSync(join(done, "round1", "keep"), { recursive: true });
+  writeFileSync(join(done, "round1", "keep", "final.png"), "x");
+  writeFileSync(join(unknown, "wait.mjs"), "setTimeout(() => {}, 60000)");
+  const old = new Date(NOW - 600 * HOUR);
+  for (const p of ["round1/keep/final.png", "round1/keep", "round1", "."]) utimesSync(join(done, p), old, old);
+  for (const p of ["wait.mjs", "."]) utimesSync(join(unknown, p), old, old);
+  const program = spawn(process.execPath, [join(unknown, "wait.mjs")], { stdio: "ignore" });
+  try {
+    const { waiting } = clean(root, 100);
+    assert.ok(names.every((name) => left().includes(name)));
+    assert.match(waiting.find((r) => r.name === names[0]).why, /further in/);
+    assert.match(waiting.find((r) => r.name === names[1]).why, /still runs/);
+  } finally { program.kill(); }
 }));
 
 test("a folder another checkout still works on stays", () => withProject(({ root, outside, left }) => {

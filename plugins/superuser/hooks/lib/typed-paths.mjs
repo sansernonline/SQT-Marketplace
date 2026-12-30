@@ -38,8 +38,28 @@ function isTooBroad(path, home) {
   return parse(path).root === path || h.toLowerCase().startsWith(p.toLowerCase().replace(/\/?$/, "/")) || SYSTEM.test(p) || p.split("/").some((part) => part.startsWith("."));
 }
 
+// A path named to be left alone grants nothing · a line that ends with ":" speaks for the lines under it, up to an empty line
+const FORBIDS = /ห้าม|อย่า(?!ง)|ไม่(ต้อง|ให้|ควร|เอา|อยาก)|ยกเว้น|\b(do not|don['’]?t|never|except|avoid|without|leave)\b/i;
+function splitForbidden(text) {
+  const parts = { allowed: [], forbidden: [] };
+  let carries = false;
+  for (const line of String(text ?? "").split("\n")) {
+    if (!line.trim()) carries = false;
+    const isForbidden = carries || FORBIDS.test(line);
+    if (isForbidden && /:\s*$/.test(line)) carries = true;
+    parts[isForbidden ? "forbidden" : "allowed"].push(line);
+  }
+  return [parts.allowed.join("\n"), parts.forbidden.join("\n")];
+}
+const overlaps = (a, b) => [[a, b], [b, a]].some(([x, y]) => `${slashed(x)}/`.toLowerCase().startsWith(`${slashed(y)}/`.toLowerCase()));
+
 /** [{ path, isDir }] · an unquoted path may hold spaces, so the longest part of the line that exists wins */
-export function typedPaths(text, { kind = kindOnDisk, home = homedir(), real = realPath } = {}) {
+export function typedPaths(text, options = {}) {
+  const [allowed, forbidden] = splitForbidden(text), refused = pathsIn(forbidden, options);
+  return pathsIn(allowed, options).filter((entry) => !refused.some((r) => overlaps(entry.path, r.path)));
+}
+
+function pathsIn(text, { kind = kindOnDisk, home = homedir(), real = realPath } = {}) {
   const raw = String(text ?? "").replace(/\bhttps?:\/\/\S+/g, " "), found = new Map();
   const starts = [...raw.matchAll(START)].map((m) => m.index);
   const read = (written, mayBeNew = false) => {
@@ -73,8 +93,9 @@ export function typedPaths(text, { kind = kindOnDisk, home = homedir(), real = r
 const listFile = (configDir, session) => join(configDir, "superuser", "typed-paths", `${String(session).replace(/[^\w-]/g, "_")}.json`);
 export const readTypedPaths = (configDir, session) => readJson(listFile(configDir, session), []).filter((entry) => !isTooBroad(entry.path, homedir()));
 export function rememberTypedPaths(configDir, session, text) {
-  const fresh = typedPaths(text);
-  if (!session || !fresh.length) return;
-  const paths = new Map([...readTypedPaths(configDir, session), ...fresh].map((entry) => [entry.path, entry]));
+  const fresh = typedPaths(text), refused = pathsIn(splitForbidden(text)[1]);
+  if (!session || !(fresh.length || refused.length)) return;
+  const earlier = readTypedPaths(configDir, session).filter((entry) => !refused.some((r) => overlaps(entry.path, r.path)));   // "leave it alone" also takes back an earlier leave
+  const paths = new Map([...earlier, ...fresh].map((entry) => [entry.path, entry]));
   writeAtomic(listFile(configDir, session), JSON.stringify([...paths.values()].slice(-MAX_PATHS)));
 }

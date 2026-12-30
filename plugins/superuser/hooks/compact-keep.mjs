@@ -79,7 +79,11 @@ export function workPosition(teamDir, root) {
 export function afterCompact({ transcript_path: path, cwd }) {
   const root = findProjectRoot(cwd), teamDir = root && teamDirOf(root);
   const transcript = path && existsSync(path) ? readTail(path) : "";
-  const statusOf = new Map((teamDir ? ledgerRead(teamDir) : []).map((row) => [row.key, `${row.id} ${row.status}`]));
+  const statusOf = new Map();   // a message with several asks has one row each: <key>#1, <key>#2
+  for (const row of teamDir ? ledgerRead(teamDir) : []) for (const key of [row.key, ...(row.also ?? [])]) {
+    const message = String(key).replace(/#\d+$/, "");
+    statusOf.set(message, [statusOf.get(message), `${row.id} ${row.status}`].filter(Boolean).join(" · "));
+  }
   const messages = lastMessages(humanRequests(path, transcript), statusOf);
   const files = lastEditedFiles(transcript);
   return [

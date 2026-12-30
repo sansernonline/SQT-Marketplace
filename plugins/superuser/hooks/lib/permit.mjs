@@ -5,7 +5,8 @@
 // ปิดได้ 2 ทาง: config.json → modules.auto_allow = false · หรือตัวแปร SUPERUSER_AUTO_ALLOW=0
 // อ้างอิง: code.claude.com/docs/en/hooks หัวข้อ PermissionRequest (ตรวจ 2026-11-27)
 import { existsSync, statSync } from "node:fs";
-import { basename, isAbsolute, join, relative, resolve } from "node:path";
+import { homedir } from "node:os";
+import { basename, isAbsolute, join, parse, relative, resolve } from "node:path";
 import { shellCommands } from "./shell-words.mjs";
 import { realPath } from "./typed-paths.mjs";
 
@@ -15,9 +16,11 @@ export const READ_TOOLS = new Set(["Read", "Grep", "Glob", "LS", "NotebookRead",
 export const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 
 // ไฟล์ที่ต้องถามเสมอ แม้อยู่ในโฟลเดอร์งาน: ความลับ · ประวัติ git · การตั้งค่าสิทธิ์ · ข้อยกเว้นของ guard (ให้สิทธิ์ตัวเองไม่ได้) · hook ของ plugin
+const SECRETS = [
+  /(^|\/)\.env(\.|$)/i, /(^|\/)(id_(rsa|ed25519|ecdsa)|\.npmrc|\.pypirc|\.netrc|credentials(\.json)?)$/i, /(^|\/)\.(ssh|aws)(\/|$)/i, /\.(pem|key|p12|pfx)$/i,
+];
 export const PROTECTED = [
-  /(^|\/)\.env(\.|$)/i, /(^|\/)\.git(\/|$)/i, /(^|\/)\.claude(\/settings(\.local)?\.json)?$/i, /(^|\/)\.claude\/superuser\/(guard-allow|config)\.json$/i,
-  /(^|\/)(id_(rsa|ed25519|ecdsa)|\.npmrc|\.pypirc|\.netrc|credentials(\.json)?)$/i, /(^|\/)\.ssh(\/|$)/i, /\.(pem|key|p12|pfx)$/i,
+  ...SECRETS, /(^|\/)\.git(\/|$)/i, /(^|\/)\.claude(\/settings(\.local)?\.json)?$/i, /(^|\/)\.claude\/superuser\/(guard-allow|config)\.json$/i,
   /(^|\/)plugins\/[^/]+\/hooks(\/|$)/i, /(^|\/)\.claude-plugin(\/|$)/i, /(^|\/)superuser\/typed-paths(\/|$)/i,
   /.{2}:/, /~\d/, /[^./][. ]+(\/|$)/,   // other spellings Windows accepts for one file: .env::$DATA · GIT~1 · ".env."
 ];
@@ -28,22 +31,25 @@ const inside = (root, p) => {
   return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel) ? rel.replace(/\\/g, "/") : rel === "" ? "." : false;
 };
 
+// In the folder by name and by its real place: a link or junction inside the work folder cannot lead out of it
+const within = (root, path) => { const rel = inside(root, path); return rel && inside(realPath(resolve(root)), realPath(resolve(root, path))) !== false ? rel : false; };
 const isProtected = (path) => PROTECTED.some((re) => re.test(String(path).replace(/\\/g, "/").replace(/^[a-z]:/i, "")));
+const isWritable = (root, path) => { const rel = within(root, path); return Boolean(rel) && !isProtected(rel) && !isProtected(inside(realPath(resolve(root)), realPath(resolve(root, path)))); };
 // Files and folders the person typed in this chat (lib/typed-paths.mjs) · both sides by their real place, so a link cannot lead out
 const inTyped = (typed, path) => typed.some((t) => (t.isDir ? inside(t.path, path) !== false : relative(t.path, path) === ""));
 
 // คำสั่ง Bash ที่อนุญาตให้เอง (ทั้งท่อน · ทีละส่วนที่คั่นด้วย && || ; | ขึ้นบรรทัด)
 const SAFE = [
-  /^git\s+(status|diff|log|show|blame|ls-files|rev-parse|describe|shortlog|grep)\b/,
-  /^git\s+(add|restore\s+--staged|switch|checkout\s+-b|stash\s+(list|show|push|save))\b/,
+  /^git\s+(status|diff|log|show|blame|ls-files|rev-parse|describe|shortlog|grep)(?=\s|$)/,
+  /^git\s+(add|restore\s+--staged|switch|checkout\s+-b|stash\s+(list|show|push|save))(?=\s|$)/,
   /^git\s+branch(\s+(--list|-a|-v|-vv|--show-current|-r))*\s*$/,
-  /^git\s+commit\b/,                       // ถ้าโปรเจกต์ห้าม commit กฎ git-commit ใน guard-rules.json ทำให้ไม่อนุญาตให้เอง
-  /^(npm|pnpm|yarn)\s+(test|t|run\s+[\w:.-]+|ls|outdated|why)\b/,
-  /^npx\s+(tsc|eslint|prettier\s+--check|vitest|jest|mocha|playwright\s+test)\b/,
-  /^node\s+(--test\b|--check\b|\S+\.(m?js|cjs|ts)\b)/,
-  /^(python3?|py)\s+(-m\s+(pytest|unittest|py_compile)\b|\S+\.py\b)/, /^pytest\b/,
-  /^(dotnet\s+(build|test|restore)|go\s+(test|build|vet)|cargo\s+(test|build|check|clippy)|tsc|eslint|ruff|mypy|flake8)\b/,
-  /^(ls|dir|pwd|cat|type|head|tail|wc|grep|rg|sort|uniq|diff|echo|printf|which|where|file|stat|du|tree|basename|dirname|realpath|date|cd|true)\b/,
+  /^git\s+commit(?=\s|$)/,                       // ถ้าโปรเจกต์ห้าม commit กฎ git-commit ใน guard-rules.json ทำให้ไม่อนุญาตให้เอง
+  /^(npm|pnpm|yarn)\s+(test|t|run\s+[\w:.-]+|ls|outdated|why)(?=\s|$)/,
+  /^npx\s+(tsc|eslint|prettier\s+--check|vitest|jest|mocha|playwright\s+test)(?=\s|$)/,
+  /^node\s+(--test\b|--check\b|(?!-)\S+\.(m?js|cjs|ts)\b)/,
+  /^(python3?|py)\s+(-m\s+(pytest|unittest|py_compile)(?=\s|$)|(?!-)\S+\.py(?=\s|$))/, /^pytest(?=\s|$)/,
+  /^(dotnet\s+(build|test|restore)|go\s+(test|build|vet)|cargo\s+(test|build|check|clippy)|tsc|eslint|ruff|mypy|flake8)(?=\s|$)/,
+  /^(ls|dir|pwd|cat|type|head|tail|wc|grep|rg|sort|uniq|diff|echo|printf|which|where|file|stat|du|tree|basename|dirname|realpath|date|cd|true)(?=\s|$)/,
   /^find\b(?!.*\s-(delete|exec|execdir|ok|okdir)\b)/,
   /^(mkdir|touch|cp|mv)\s/,                 // path ทุกตัวต้องอยู่ในโฟลเดอร์งาน (ตรวจด้านล่าง)
 ];
@@ -53,6 +59,13 @@ const PLAIN_OPTION = /^(-[a-km-ru-zA-SU-Z]+|--(parents|verbose|recursive|force|n
 const HIDDEN_POWER = {
   rg: /^--(pre|hostname-bin)/, sort: /^(-[^-]*o|--(o|co))/, tree: /^-[^-]*o/, find: /^-(delete|exec|ok|fprint|fls)/, git: /^(-[^-]*O|--(ou|op|ext|textc))/,
 };
+// Commands that show no file content, and programs of the project, which can read any file by themselves
+const SHOWS_NO_CONTENT = /^(ls|dir|pwd|echo|printf|which|where|stat|du|tree|basename|dirname|realpath|cd|true|find|mkdir|touch|cp|mv)$/;
+const SECRET_NAMES = [".env", ".env.local", "id_rsa", "id_ed25519", ".npmrc", ".pypirc", ".netrc", "credentials"];
+const globMatches = (glob, name) => { try { return new RegExp(`^${glob.replace(/[.+^$()|\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".").replace(/\[!/g, "[^")}$`, "i").test(name); } catch { return true; } };
+// {.env,x} · HEAD:.env · --file=.env hide the name inside a longer word · cat .en* reaches it by a pattern
+const namesSecret = (word) => word.text.replace(/\\/g, "/").split(/[{},=:]/).some((part) => SECRETS.some((re) => re.test(part))
+  || (word.hasGlob && !/^[*?[]/.test(part.split("/").at(-1)) && SECRET_NAMES.some((name) => globMatches(part.split("/").at(-1), name))));
 const GIT_DISCARDS = /^git (switch|checkout) (.* )?(-\w*[fCB]|--(f|dis|m|ig|orp))|^git restore (.* )?(-\w*W|--w)/;
 const GUARDED_FOLDER = /(^|\/)(\.claude|\.git|\.ssh|\.claude-plugin|hooks)(\/|$)/i;
 
@@ -63,17 +76,17 @@ export function bashSafe(cmd, root, startDir = root) {
   if (!commands?.length) return false;
   let dirs = [startDir], seen = [startDir];
   const everywhere = (word, test) => !word.isDynamic && dirs.every((dir) => test(resolve(dir, word.text)));
-  const mayWrite = (word) => !word.hasGlob && everywhere(word, (path) => { const rel = inside(root, path); return Boolean(rel) && !isProtected(rel); });
+  const mayWrite = (word) => !word.hasGlob && everywhere(word, (path) => isWritable(root, path));
 
   // cp and mv write <last path>/<name of the source> when the last path is a folder
   const mayCopy = (options, paths) => {
     const target = paths.at(-1), isRecursive = options.some((o) => /^(-\w*[rRa]|--recursive)/.test(o.text));
     if (paths.length < 2 || !mayWrite(target)) return false;
-    return paths.slice(0, -1).every((source) => everywhere(source, (from) => inside(root, from)) && dirs.every((dir) => {
+    return paths.slice(0, -1).every((source) => everywhere(source, (from) => within(root, from)) && dirs.every((dir) => {
       const to = resolve(dir, target.text), name = basename(resolve(dir, source.text)), landing = join(to, name);
-      if (GUARDED_FOLDER.test(inside(root, to)) && (isRecursive || source.hasGlob)) return false;
+      if ((GUARDED_FOLDER.test(inside(root, to)) || GUARDED_FOLDER.test(inside(realPath(root), realPath(to)))) && (isRecursive || source.hasGlob)) return false;
       if (isRecursive && (/(^|[\\/])\.$/.test(source.text) || existsSync(landing))) return false;   // merges into files that are already there
-      return source.hasGlob ? !/(^|[\\/])\.[^\\/]*[*?[]/.test(source.text) : !isProtected(inside(root, landing));
+      return source.hasGlob ? !/(^|[\\/])\.[^\\/]*[*?[]/.test(source.text) : isWritable(root, landing);
     }));
   };
   // What bash would expand could turn into one of those options: {-o,x} · -d$1elete · a file named -delete matched by *
@@ -82,24 +95,28 @@ export function bashSafe(cmd, root, startDir = root) {
   const mayMove = (paths) => paths.every((w) => !w.hasGlob && everywhere(w, (path) => { const rel = inside(root, path); return !isProtected(rel) && !GUARDED_FOLDER.test(rel); }))
     && paths.slice(0, -1).every((w) => dirs.every((dir) => !statSync(resolve(dir, w.text), { throwIfNoEntry: false })?.isDirectory()));
   const staysInside = (word, name) => !word.isDynamic && word.text.split("=").every((part) =>
-    (name === "dotnet" && /^\/[a-z]+(:|$)/i.test(part)) || !(isAbsolute(part) || /^([a-z]:|[\\/~])|(^|[\\/])\.\.([\\/]|$)/i.test(part)) || everywhere({ text: part }, (path) => inside(root, path)));
+    (name === "dotnet" && /^\/[a-z]+(:|$)/i.test(part)) || !(isAbsolute(part) || /^([a-z]:|[\\/~])|(^|[\\/])\.\.([\\/]|$)/i.test(part)) || everywhere({ text: part }, (path) => within(root, path)));
 
   return commands.every(({ words, writes, next }) => {
     if (!writes.every((w) => w.text === "/dev/null" || mayWrite(w))) return false;
     if (words.length) {
-      const name = words[0].text, rest = words.slice(1), line = words.map((w) => w.text).join(" ");
+      const name = words[0].text.replace(/\.exe$/i, ""), rest = words.slice(1), line = [name, ...rest.map((w) => w.text)].join(" ");
+      if (words[0].isDynamic || words[0].hasGlob || !/^\w+$/.test(name)) return false;   // date-evil.sh · cat/../../evil
       const options = rest.filter((w) => w.text.startsWith("-")), paths = rest.filter((w) => !w.text.startsWith("-"));
       if (!SAFE.some((re) => re.test(line)) || GIT_DISCARDS.test(line) || rest.some((w) => mayHidePower(w, name)) || (name === "uniq" && paths.length > 1)) return false;
+      // the first plain word of grep and rg is what to look for, not a file
+      const read = /^(grep|rg)$/.test(name) && !options.some((o) => /^(-\w*[ef]|--(regexp|file))/.test(o.text)) ? rest.filter((w) => w !== paths[0]) : rest;
+      if (!SHOWS_NO_CONTENT.test(name) && !RUNS_CODE.test(name) && read.some(namesSecret)) return false;
       if (/^(mkdir|touch|cp|mv|cd)$/.test(name) && !options.every((o) => PLAIN_OPTION.test(o.text))) return false;
       if (/^(mkdir|touch)$/.test(name) && !paths.every(mayWrite)) return false;
       if (/^(cp|mv)$/.test(name) && !mayCopy(options, paths)) return false;
       if (name === "mv" && !mayMove(paths)) return false;
       if (RUNS_CODE.test(name)) {
         if (!rest.every((w) => staysInside(w, name))) return false;
-        if (/^(node|python3?|py)$/.test(name) && rest[0] && !rest[0].text.startsWith("-") && !everywhere(rest[0], (path) => inside(root, path))) return false;
+        if (/^(node|python3?|py)$/.test(name) && rest[0] && !rest[0].text.startsWith("-") && !everywhere(rest[0], (path) => within(root, path))) return false;
       }
       if (name === "cd") {
-        if (paths.length !== 1 || paths[0].hasGlob || !everywhere(paths[0], (path) => inside(root, path))) return false;
+        if (paths.length !== 1 || paths[0].hasGlob || !everywhere(paths[0], (path) => within(root, path))) return false;
         const reached = dirs.map((dir) => resolve(dir, paths[0].text));
         seen = [...new Set([...seen, ...reached])];
         dirs = reached;
@@ -135,11 +152,12 @@ export function permitDecision(input = {}, { root = null, rules = [], allow = []
     if (p && isProtected(p)) return null;   // อ่านความลับต้องถาม
     return { behavior: "allow", why: `${tool} is read-only` };
   }
+  if (!root && (inside(base, homedir()) !== false || parse(resolve(base)).root === resolve(base))) return null;   // a chat opened in the home folder or a drive is not a project
   if (EDIT_TOOLS.has(tool)) {
     const written = inp.file_path ?? inp.notebook_path, rel = inside(base, written);
-    const path = !rel && typed.length && written ? realPath(resolve(base, written)) : "";
+    const path = typed.length && written ? realPath(resolve(base, written)) : "";
     if (path && inTyped(typed, path) && !isProtected(path) && !isProtected(written)) return { behavior: "allow", why: `${tool} on a path the person typed` };
-    if (!rel || rel === "." || PROTECTED.some((re) => re.test(rel))) return null;
+    if (!rel || rel === "." || !isWritable(base, written)) return null;
     return { behavior: "allow", why: `${tool} inside the work folder (${rel})` };
   }
   if (tool === "Bash" && bashSafe(inp.command, base, input.cwd ?? base)) return { behavior: "allow", why: "command is on the safe list" };

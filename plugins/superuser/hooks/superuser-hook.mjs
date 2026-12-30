@@ -994,6 +994,7 @@ const REQ_WORD_RE = () => /(?<![A-Za-z])(?:awaiting approval|done|doing|blocked|
 // <bash-input> · <bash-stdout> คือคำสั่ง ! ที่ผู้ใช้รันเองและผลของมัน ไม่ใช่คำขอถึง agent (บทเรียน 2026-12-02: จดเป็น R18 R19)
 const REQ_SKIP = new RegExp(String.raw`^\s*(${NOTICE_HEAD}|<(local-command|command-|system-reminder|bash-input|bash-stdout|bash-stderr)|\[Request interrupted)`);
 const oneLine = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n);
+const askText = (s) => { const text = oneLine(s, 301); return text.length > 300 ? `${text.slice(0, 299)}…` : text; };   // … tells the reader that words are missing
 // What the person typed: plain string content, or text blocks beside a pasted image (never a tool result)
 const typedText = (c) => typeof c === "string" ? c
   : Array.isArray(c) && !c.some((b) => b?.type === "tool_result") ? c.filter((b) => b?.type === "text" && b.text).map((b) => b.text).join("\n") : "";
@@ -1230,19 +1231,19 @@ export function recordRequests(rows, reqs, opts) {
   const lastSeen = Math.max(0, ...rows.filter((r) => r.session === (opts.session ?? null)).map((r) => Date.parse(r.at) || 0));
   const mine = [];
   for (const r of fresh) {
-    const text = oneLine(r.text, 300), at = r.at ?? now;
+    const text = askText(r.text), at = r.at ?? now;
     // A prompt resubmitted on the same parent message is one request: the client resends it after a failed call
     // (seen 2026-12-06: R171 and R172, same parent, 21 s apart) · the same words typed later ("ทำต่อ" twice) hang off a
     // different message and stay separate requests (reviewer 2026-12-07) · its key joins the first row so it stays known
     // A message with several asks becomes one row per ask (R5.1 · R5.2) so none can hide behind one status
     const asks = splitAsks(r.text);
-    const twinText = asks.length ? oneLine(asks[0], 300) : text;
+    const twinText = asks.length ? askText(asks[0]) : text;
     const twin = r.parent ? rows.findLast((x) => x.parent === r.parent && x.text === twinText && Math.abs(Date.parse(at) - Date.parse(x.at)) <= 600_000) : null;
     if (twin) { twin.also = [...(twin.also ?? []), r.key]; continue; }
     const base = { at, session: opts.session ?? null, status: "ตอบแล้ว", ...(r.queued ? { queued: true } : {}), ...(r.parent ? { parent: r.parent } : {}) };
     const id = ++n;
     const made = asks.length
-      ? asks.map((a, k) => ({ id: `R${id}.${k + 1}`, ...base, text: oneLine(a, 300), key: `${r.key}#${k + 1}`, ask: true }))
+      ? asks.map((a, k) => ({ id: `R${id}.${k + 1}`, ...base, text: askText(a), key: `${r.key}#${k + 1}`, ask: true }))
       : [{ id: `R${id}`, ...base, text, key: r.key }];
     rows.push(...made);
     if (r.idx >= turnStart || (r.queued && lastSeen && Date.parse(at) > lastSeen)) mine.push(...made);
@@ -2511,7 +2512,7 @@ function main() {
     try {
       const rules = permitRules();
       const allow = [...((teamDir && readJson(join(teamDir, "guard-allow.json"), {}).allow) || []), ...(teamDir ? POLICY_ALLOWS[gitPolicyOf(teamDir)] ?? [] : [])];
-      const d = permitDecision(input, { root: root ?? input.cwd, rules, allow, typed: readTypedPaths(configDirOf(), input.session_id) });
+      const d = permitDecision(input, { root, rules, allow, typed: readTypedPaths(configDirOf(), input.session_id) });
       if (d) process.stdout.write(permitOutput(d));
     } catch { /* พังต้องไม่อนุญาตเอง: ไม่พิมพ์อะไร = ถามผู้ใช้ */ }
     return;
