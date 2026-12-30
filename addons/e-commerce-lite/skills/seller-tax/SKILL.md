@@ -14,7 +14,7 @@ Always run the script before you answer, even when the question looks easy. Do n
 3. Run:
 `node <skill folder>/scripts/calc.mjs sales=1200000 actual_expenses=900000`
 4. The 60,000 personal allowance is already in. The user has more: add `allowances=` with the total of all of them, the 60,000 included.
-5. The user asks about VAT: answer first with the line about VAT above the table, in its own words.
+5. The user asks about VAT: run the script too, and answer first with its line about VAT. Yearly sales over 1,800,000 = must register within 30 days. At or under = not yet.
 6. Answer from the row "ภาษีที่ต้องจ่าย": the tax with หักเหมา 60%, the tax with หักตามจริง, and which is lower.
 7. หักตามจริง needs a receipt for every cost. No receipts: tell the user to use the หักเหมา 60% number.
 8. Say what to file: ภ.ง.ด.94 by 30 September for January to June, and ภ.ง.ด.90 by 31 March of the next year.

@@ -15,7 +15,7 @@ description: Use to write or fix an SQL query, เขียน SQL, query ฐา
    - Every column in `SELECT` that is not a sum or count is in `GROUP BY`, written the same way. By month: group by year and month together.
    - Joining to a table with many rows doubles a `SUM`. Sum first, then join.
    - Dividing: `a * 1.0 / NULLIF(b, 0)`.
-3. Run it on test data. Count the rows. Is the number what you expect?
+3. A database is open in this project: run it on test data and count the rows. None: give the query and say it was not run. Do not look for or install a database program.
 4. `UPDATE` and `DELETE`: first run a `SELECT COUNT(*)` with the same `WHERE`. Show the number and wait for the user's yes.
 
 Example: sales in January 2026
