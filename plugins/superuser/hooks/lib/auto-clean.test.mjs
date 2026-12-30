@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -145,6 +145,13 @@ test("a program that runs in a folder further in, and does not name it, keeps th
     assert.ok(!clean(root, 100).cleared.some((r) => r.name === "2026-12-27-done"));
     assert.ok(existsSync(join(dir, "a.log")) && existsSync(join(dir, "app", "server.mjs")));
   } finally { server.kill(); }
+}));
+
+test("a sweep that was stopped half way: the folder gets its name back", () => withProject(({ root, left }) => {
+  const dir = join(root, "_to_delete", "2026-12-20-open");
+  renameSync(dir, `${dir}.checking`);
+  clean(root, 100);
+  assert.ok(left().includes("2026-12-20-open") && !left().some((name) => name.endsWith(".checking")));
 }));
 
 test("low disk shortens the waits but keeps every check", () => withProject(({ root, left }) => {

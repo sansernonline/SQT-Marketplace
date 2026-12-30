@@ -17,7 +17,7 @@ export const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]
 
 // ไฟล์ที่ต้องถามเสมอ แม้อยู่ในโฟลเดอร์งาน: ความลับ · ประวัติ git · การตั้งค่าสิทธิ์ · ข้อยกเว้นของ guard (ให้สิทธิ์ตัวเองไม่ได้) · hook ของ plugin
 const SECRETS = [
-  /(^|\/)\.env(\.(?!(example|sample|template)$)|$)/i, /(^|\/)(id_(rsa|ed25519|ecdsa)|\.npmrc|\.pypirc|\.netrc|\.pgpass|(\.git-)?credentials(\.json)?)$/i, /(^|\/)\.(ssh|aws|gnupg|kube)(\/|$)/i, /\.(pem|key|p12|pfx)$/i,
+  /(^|\/)\.env(\.(?!(example|sample|template)$)|$)/i, /(^|\/)(id_(rsa|ed25519|ecdsa)|\.npmrc|\.pypirc|\.netrc|\.pgpass|(\.git-|\.)?credentials(\.json)?)$/i, /(^|\/)\.(ssh|aws|gnupg|kube)(\/|$)/i, /\.(pem|key|p12|pfx)$/i,
 ];
 export const PROTECTED = [
   ...SECRETS, /(^|\/)\.git(\/|$)/i, /(^|\/)\.claude(\/settings(\.local)?\.json)?$/i, /(^|\/)\.claude\/superuser\/(guard-allow|config)\.json$/i,
@@ -57,7 +57,7 @@ const RUNS_CODE = /^(npm|pnpm|yarn|npx|node|python3?|py|pytest|dotnet|go|cargo|t
 const PLAIN_OPTION = /^(-[a-km-ru-zA-SU-Z]+|--(parents|verbose|recursive|force|no-clobber))$/;   // no -t or -T (they change what the last path means), no -l or -s (a link lets a later write reach the original)
 // Options that turn a reading command into one that writes, deletes or starts a program · long options may be shortened
 const HIDDEN_POWER = {
-  rg: /^--(pre|hostname-bin)/, sort: /^(-[^-]*o|--(o|co))/, tree: /^-[^-]*o/, find: /^-(delete|exec|ok|fprint|fls)/, git: /^(-[^-]*O|--(ou|op|ext|textc))/,
+  rg: /^--(pre|hostname-bin)/, sort: /^(-[^-]*o|--(o|co))/, tree: /^-[^-]*o/, find: /^-(delete|exec|ok|fprint|fls)/, git: /^(-[^-]*O|--(ou|op|ext|textc|no-i))/,
 };
 // Commands that show no file content, and programs of the project, which can read any file by themselves
 const SHOWS_NO_CONTENT = /^(ls|dir|pwd|echo|printf|which|where|stat|du|tree|basename|dirname|realpath|cd|true|find|mkdir|touch|cp|mv)$/;
@@ -71,16 +71,31 @@ const namesSecret = (word) => word.isDynamic || word.text.replace(/\\/g, "/").sp
     || (last !== "*" && SECRET_NAMES.some((name) => (!name.startsWith(".") || last.startsWith(".")) && globMatches(last, name)))));
 });
 // grep -r, rg --hidden and diff -r read files nobody named: ask when a secret is among them, or when there are too many to look through
-const READS_FOLDERS = { grep: /^(-[a-z]*[rR]|--(recursive|dereference-recursive|directories))/i, rg: /^(-[a-z]*[u.]|--(hidden|no-ignore|unrestricted))/, diff: /^(-[a-zA-Z]*r|--recursive)/ };
+const READS_FOLDERS = { grep: /^(-\w*[rR]|-\w*d|--(rec|der|dir))/, rg: /^(-\w*[u.]|--(hidden|no-ignore|unrestricted))/, diff: /^(-\w*r|--rec)/ };
+const FOLLOWS_LINKS = /^(-\w*[RL]|--(der|follow))/;
+// Options whose value is the next word, so "3" in grep -A 3 KEY is not taken for the pattern
+const TAKES_VALUE = {
+  grep: /^(-\w*[ABCmdDef]|--(after-context|before-context|context|max-count|directories|devices|regexp|file|include|exclude|exclude-dir|exclude-from|label))$/,
+  rg: /^(-\w*[ABCEMTdefgjmrt]|--(after-context|before-context|context|max-count|max-depth|max-columns|max-filesize|regexp|file|glob|iglob|type|type-not|type-add|replace|encoding|engine|threads|sort|sortr|colors|color|ignore-file))$/,
+};
+function plainWords(name, rest) {
+  const found = [];
+  for (let i = 0; i < rest.length; i++) {
+    if (rest[i].text === "--") return [...found, ...rest.slice(i + 1)];
+    if (TAKES_VALUE[name]?.test(rest[i].text)) i++;
+    else if (!rest[i].text.startsWith("-")) found.push(rest[i]);
+  }
+  return found;
+}
 const MAX_ENTRIES = 5000;
-function holdsSecret(start) {
+function holdsSecret(start, followsLinks) {
   const queue = [start];
   for (let seen = 0; queue.length;) {
     const dir = queue.pop();
     let entries;
     try { entries = readdirSync(dir, { withFileTypes: true }); } catch { continue; }
     for (const e of entries) {
-      if (++seen > MAX_ENTRIES || SECRETS.some((re) => re.test(e.name))) return true;
+      if (++seen > MAX_ENTRIES || SECRETS.some((re) => re.test(e.name)) || (followsLinks && e.isSymbolicLink())) return true;
       if (e.isDirectory() && !/^(node_modules|\.git)$/.test(e.name)) queue.push(join(dir, e.name));
     }
   }
@@ -125,11 +140,13 @@ export function bashSafe(cmd, root, startDir = root) {
       const options = rest.filter((w) => w.text.startsWith("-")), paths = rest.filter((w) => !w.text.startsWith("-"));
       if (!SAFE.some((re) => re.test(line)) || GIT_DISCARDS.test(line) || rest.some((w) => mayHidePower(w, name)) || (name === "uniq" && paths.length > 1)) return false;
       // the first plain word of grep and rg is what to look for, not a file
-      const read = /^(grep|rg)$/.test(name) && !options.some((o) => /^(-\w*[ef]|--(regexp|file))/.test(o.text)) ? rest.filter((w) => w !== paths[0]) : rest;
+      const plain = plainWords(name, rest), pattern = /^(grep|rg)$/.test(name) && !options.some((o) => /^(-\w*[ef]|--(regexp|file))/.test(o.text)) ? plain[0] : null;
+      const read = rest.filter((w) => w !== pattern);
       if (!SHOWS_NO_CONTENT.test(name) && !RUNS_CODE.test(name) && read.some(namesSecret)) return false;
       if (options.some((o) => READS_FOLDERS[name]?.test(o.text))) {
-        const places = read.filter((w) => !w.text.startsWith("-"));
-        if ((places.length ? places : [{ text: "." }]).some((w) => dirs.some((dir) => holdsSecret(w.hasGlob ? dir : resolve(dir, w.text))))) return false;
+        const places = plain.filter((w) => w !== pattern), follows = options.some((o) => FOLLOWS_LINKS.test(o.text));
+        const from = (dir) => (places.length ? places.map((w) => (w.hasGlob || !existsSync(resolve(dir, w.text)) ? dir : resolve(dir, w.text))) : [dir]);
+        if (dirs.some((dir) => from(dir).some((place) => holdsSecret(place, follows)))) return false;
       }
       if (/^(mkdir|touch|cp|mv|cd)$/.test(name) && !options.every((o) => PLAIN_OPTION.test(o.text))) return false;
       if (/^(mkdir|touch)$/.test(name) && !paths.every(mayWrite)) return false;
@@ -154,8 +171,8 @@ export function bashSafe(cmd, root, startDir = root) {
 /** guard rules (deny และ ask) ที่ตรงเครื่องมือนี้ → ห้ามอนุญาตให้เอง */
 function guardHit(tool, inp, rules, allow = []) {
   const text = tool === "Bash" ? String(inp.command ?? "") : String(inp.file_path ?? inp.path ?? "");
-  // git.exe commit and git "commit" are the same command: test the rules on the plain spelling too
-  const plain = tool === "Bash" ? (shellCommands(text) ?? []).map(({ words }) => words.map((w, i) => (i ? w.text : w.text.replace(/\.exe$/i, ""))).join(" ")) : [];
+  // git.exe commit and git "commit" are the same command: test the rules on the plain spelling too · a word with spaces is a message, not an option
+  const plain = tool === "Bash" ? (shellCommands(text) ?? []).map(({ words }) => words.map((w, i) => (!i ? w.text.replace(/\.exe$/i, "") : /\s/.test(w.text) ? "\"\"" : w.text)).join(" ")) : [];
   return rules.some((r) => {
     if (!r.pattern || allow.includes(r.id)) return false;   // ข้อที่โปรเจกต์ยกเว้นไว้ (guard-allow.json · git อัตโนมัติ) ไม่นับ
     const tools = new RegExp(`^(?:${r.tool ?? "Bash"})$`);
@@ -176,6 +193,7 @@ export function permitDecision(input = {}, { root = null, rules = [], allow = []
   if (READ_TOOLS.has(tool)) {
     const p = inp.file_path ?? inp.path ?? inp.notebook_path ?? null;
     if (p && isProtected(p)) return null;   // อ่านความลับต้องถาม
+    if (inp.glob && namesSecret({ text: String(inp.glob), hasGlob: /[*?[]/.test(inp.glob) })) return null;
     return { behavior: "allow", why: `${tool} is read-only` };
   }
   if (!root && (inside(base, homedir()) !== false || parse(resolve(base)).root === resolve(base))) return null;   // a chat opened in the home folder or a drive is not a project

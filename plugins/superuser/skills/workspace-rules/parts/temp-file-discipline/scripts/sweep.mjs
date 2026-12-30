@@ -6,7 +6,7 @@
 // A folder that waits still gives back the build output inside it (node_modules with a lock file, Cargo parts) once it is quiet
 // Low disk (under 20 GB free) shortens the waits, never the checks
 // Stays, and is named for the agent to judge: an open task · one the tracker or another note names with no "done" · a line that may mean work remains · a patch, bundle or repository inside · a program still running
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statfsSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statfsSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { checkouts, clear, planClear } from "./clear-task.mjs";
 import { NO_REPOSITORY, findLeftovers, gitDoubt, plan as planLeftovers, programPaths } from "./free-space.mjs";
@@ -86,8 +86,26 @@ function rebuildable(root, name, { waits, now, programs, trackers }) {
 
 // Windows does not say which folder a program runs in, but it refuses to rename a folder that holds one or an open file
 const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const ASIDE = ".checking";
+// It does rename one whose program files are loaded, but refuses to open those for writing
+const LOADABLE = /\.(exe|dll|pyd|node|ocx)$/i;
+const isLoaded = (path) => {
+  const info = lstatSync(path);
+  if (info.isDirectory()) return readdirSync(path).some((name) => isLoaded(join(path, name)));
+  if (process.platform !== "win32" || !info.isFile() || !LOADABLE.test(path)) return false;
+  try { closeSync(openSync(path, "r+")); return false; } catch { return true; }
+};
+// A sweep stopped between the two renames leaves the folder under its other name
+function putBack(root) {
+  const base = join(root, "_to_delete");
+  for (const name of existsSync(base) ? readdirSync(base) : []) {
+    const own = join(base, name.slice(0, -ASIDE.length));
+    if (name.endsWith(ASIDE) && !existsSync(own)) try { renameSync(join(base, name), own); } catch { /* in use: the next sweep tries again */ }
+  }
+}
 function canMove(path) {
-  const aside = `${path}.checking`;
+  if (isLoaded(path)) return false;
+  const aside = path + ASIDE;
   try { renameSync(path, aside); } catch { return false; }
   for (let tries = 0; ; tries++) {
     try { renameSync(aside, path); return true; } catch (e) { if (tries > 20) throw new Error(`${aside} could not be renamed back: ${e.code}`); pause(100); }
@@ -97,6 +115,7 @@ function canMove(path) {
 export function sweep(rootGiven, { now = Date.now(), free = freeGb(rootGiven), isReal = false, leftovers = planLeftovers } = {}) {
   const root = resolve(rootGiven), isLow = free != null && free < LOW_DISK_GB, waits = isLow ? WAITS.low : WAITS.normal;
   const cleared = [], waiting = [], { others } = checkouts(realpathSync.native(root));
+  if (isReal) putBack(root);
   const notes = otherNotes(root, others), trackers = others.map(readTracker);
   let seen;
   const programs = () => (seen ??= programPaths());

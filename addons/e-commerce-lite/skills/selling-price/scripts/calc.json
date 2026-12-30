@@ -33,6 +33,10 @@
       0.3,
       "Write 5% as 5, not 0.05"
     ],
+    "items.#.fees_pct.total": [
+      1,
+      "Write 30% as 30, not 0.3. Really under 1%: name the fee, such as fees_pct.payment=0.8"
+    ],
     "items.#.campaign.extra_pct": [
       0.3,
       "Write 5% as 5, not 0.05"

@@ -42,7 +42,7 @@ function checkRange(name, value, min, max) {
 // Rules that need the finished input:
 //   anyOf = { list: [fields] }: each row has at least one of them, or a rule row does nothing
 //   known = { field pattern: [field patterns] }: a name used in one place exists in the other, or its row is ignored
-//   minAlone = { field: { low, with, hint } }: the lowest value, checked only when none of the fields in "with" is given
+//   minAlone = { field: { low, with, hint } }: the lowest value, checked only when every field in "with" is missing or 0
 //   ratios = [{ of, by, low, high, hint }]: of ÷ by (each multiplied together) can be true, so a wrong unit stops
 const valuesAt = (spot, [part, ...rest]) => {
   if (part === undefined) return [spot];
@@ -50,7 +50,7 @@ const valuesAt = (spot, [part, ...rest]) => {
   return part === "#" ? (spot ?? []).filter(Boolean).flatMap((row) => valuesAt(row, rest)) : valuesAt(spot?.[part], rest);
 };
 function checkWhole(built, { anyOf = {}, known = {}, minAlone = {}, ratios = [] }) {
-  for (const [name, { low, with: others, hint }] of Object.entries(minAlone)) if (built[name] > 0 && built[name] < low && !others.some((other) => other in built)) throw new Error(`${name} ${built[name]} is under ${low}. ${hint}`);
+  for (const [name, { low, with: others, hint }] of Object.entries(minAlone)) if (built[name] > 0 && built[name] < low && !others.some((other) => valuesAt(built, other.split(".")).some((n) => n > 0))) throw new Error(`${name} ${built[name]} is under ${low}. ${hint}`);
   for (const [list, names] of Object.entries(anyOf)) for (const row of built[list] ?? []) if (!names.some((name) => name in row)) throw new Error(`Each ${list} row needs ${names.join(" or ")}`);
   for (const [field, sources] of Object.entries(known)) {
     const names = sources.flatMap((source) => valuesAt(built, source.split(".")));

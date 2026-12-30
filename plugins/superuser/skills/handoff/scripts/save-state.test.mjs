@@ -86,6 +86,8 @@ test("a folder git cannot read is never called clean; stash and unpushed commits
 
 test("a password without a colon and a long key are taken out, wherever the text is cut", () => {
   assert.equal(redact("รหัสผ่าน hunter2abc นะ"), "รหัสผ่าน [ตัด] นะ");
+  for (const text of ["password hunter2abc", "รหัสผ่านใหม่ hunter2abc", "รหัสผ่านของ db คือ hunter2abc", "รหัสผ่าน HunterTwo!"]) assert.ok(!/hunter/i.test(redact(text)), text);
+  assert.equal(redact("password reset ใช้ไม่ได้"), "password reset ใช้ไม่ได้");
   assert.equal(redact("ลืมรหัสผ่าน login ไม่ได้"), "ลืมรหัสผ่าน login ไม่ได้");
   assert.ok(!redact(`${"a ".repeat(140)}ghp_${"x".repeat(36)}`, 300).includes("ghp_"));
 });

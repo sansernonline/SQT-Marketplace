@@ -108,6 +108,7 @@ class Gate(unittest.TestCase):
         close = {"side": "sell", "reduce_only": True, "stop": "DROP", "entry": "DROP", "target": "DROP", "mode": "live", "expires_at": "2026-12-28T09:05:00+00:00"}
         self.assertEqual(run(close, {"live_enabled": False, "symbols": []}, {"position_qty": 0.1})[0], 0)
         self.assertEqual(run({**close, "expires_at": "DROP"}, {}, {"position_qty": 0.1})[0], 0)
+        self.assertEqual(run({**close, "expires_at": "2099-01-01T00:00:00+00:00"}, {}, {"position_qty": 0.1})[0], 0)
         self.assertEqual(run({**close, "qty": 0.1 + 0.1 + 0.1}, {}, {"position_qty": 0.3})[0], 0)
 
     def test_approval_ends(self):

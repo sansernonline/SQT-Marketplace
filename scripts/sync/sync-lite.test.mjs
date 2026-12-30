@@ -255,6 +255,8 @@ test("a value in the wrong unit stops instead of printing a wrong number", () =>
     assert.equal(run.stdout, "");
   }
   assert.equal(calc(total, ["items.0.price=1000", "whtRate=0"]).status, 0);
+  for (const zero of ["otherIncome=0", "dividends.amount=0"]) assert.equal(calc(at("trading-finance-lite/skills/income-tax"), ["salary=50000", zero]).status, 1, zero);
+  assert.equal(calc(at("e-commerce-lite/skills/selling-price"), ["items.0.cost=100", "items.0.margin_pct=20", "items.0.fees_pct.total=0.3"]).status, 1);
   assert.match(calc(at("trading-finance-lite/skills/income-tax"), ["salary=60000", "otherIncome=500000"]).stdout, /24,500/);
 });
 
