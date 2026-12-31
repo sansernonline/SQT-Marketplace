@@ -9,8 +9,13 @@ import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
-import { accountLeft, estimates, runningTokens } from "../../../hooks/superuser-hook.mjs";
 import { accountName } from "../../handoff/parts/parallel-split-and-merge/scripts/quota.mjs";
+// Tools other than Claude Code get the skills without the hooks, and have no quota record to read
+const { accountLeft, estimates, runningTokens } = await import("../../../hooks/superuser-hook.mjs").catch((e) => {
+  if (e.code !== "ERR_MODULE_NOT_FOUND") throw e;
+  console.error("budget.mjs reads the quota that the Claude Code hook records, and this tool has no such hook. Skip the quota lines and go on.");
+  process.exit(2);
+});
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? Number(args[i + 1]) : null; };

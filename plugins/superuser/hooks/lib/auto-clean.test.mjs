@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -54,6 +54,23 @@ test("finished and quiet folders go · open, unmerged, unclear and fresh ones st
   assert.ok(existsSync(join(root, "_to_delete/2026-12-02-kept/keep/a.docx")) && existsSync(join(outside, "new.txt")));
   assert.equal(clean(root, 100).cleared.length, 0, "a folder that only holds keep/ is not cleared again");
   assert.deepEqual(result.waiting.map((r) => r.name).sort(), ["2026-11-01-cited", "2026-11-02-plan", "2026-12-19-unknown", "2026-12-20-more", "2026-12-20-open", "2026-12-20-patch"]);
+}));
+
+test("a folder with keep/ or backup/ further in, or a program running there, stays", () => withProject(({ root, left }) => {
+  const names = ["2026-12-27-done", "2026-12-01-unknown"], [done, unknown] = names.map((name) => join(root, "_to_delete", name));
+  mkdirSync(join(done, "round1", "keep"), { recursive: true });
+  writeFileSync(join(done, "round1", "keep", "final.png"), "x");
+  writeFileSync(join(unknown, "wait.mjs"), "setTimeout(() => {}, 60000)");
+  const old = new Date(NOW - 600 * HOUR);
+  for (const p of ["round1/keep/final.png", "round1/keep", "round1", "."]) utimesSync(join(done, p), old, old);
+  for (const p of ["wait.mjs", "."]) utimesSync(join(unknown, p), old, old);
+  const program = spawn(process.execPath, [join(unknown, "wait.mjs")], { stdio: "ignore" });
+  try {
+    const { waiting } = clean(root, 100);
+    assert.ok(names.every((name) => left().includes(name)));
+    assert.match(waiting.find((r) => r.name === names[0]).why, /further in/);
+    assert.match(waiting.find((r) => r.name === names[1]).why, /still runs/);
+  } finally { program.kill(); }
 }));
 
 test("a folder another checkout still works on stays", () => withProject(({ root, outside, left }) => {
@@ -116,6 +133,30 @@ test("a waiting folder keeps build output that is tracked, listed as keep, in us
   assert.ok(!existsSync(modules) && existsSync(join(app, "package-lock.json")), "nothing holds it: it goes");
 }));
 
+test("a program that runs in a folder further in, and does not name it, keeps the whole task folder", () => withProject(({ root }) => {
+  const dir = join(root, "_to_delete", "2026-12-27-done"), at = new Date(NOW - 30 * HOUR);
+  mkdirSync(join(dir, "app"));
+  writeFileSync(join(dir, "app", "server.mjs"), "setInterval(() => {}, 1000)");
+  for (const path of [join(dir, "app", "server.mjs"), join(dir, "app"), dir]) utimesSync(path, at, at);
+  const server = spawn(process.execPath, ["server.mjs"], { cwd: join(dir, "app"), stdio: "ignore" });
+  try {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500);
+    if (process.platform === "darwin") return;   // ps shows no folder there, and a folder in use can be renamed
+    assert.ok(!clean(root, 100).cleared.some((r) => r.name === "2026-12-27-done"));
+    assert.ok(existsSync(join(dir, "a.log")) && existsSync(join(dir, "app", "server.mjs")));
+  } finally { server.kill(); }
+}));
+
+test("a sweep that was stopped half way: the folder gets its name back", () => withProject(({ root, left }) => {
+  const dir = join(root, "_to_delete", "2026-12-20-open");
+  renameSync(dir, `${dir}.checking`);
+  writeFileSync(join(root, ".claude/superuser/log/sweep-moving.txt"), dir);
+  mkdirSync(join(root, "_to_delete", "mine.checking"));
+  clean(root, 100);
+  assert.ok(left().includes("2026-12-20-open") && left().includes("mine.checking"), "a folder of the person keeps its name");
+  assert.deepEqual(left().filter((name) => name.endsWith(".checking")), ["mine.checking"]);
+}));
+
 test("low disk shortens the waits but keeps every check", () => withProject(({ root, left }) => {
   clean(root, 5);
   assert.deepEqual(left(), [...NAMED, "2026-12-02-kept", "2026-12-20-more", "2026-12-20-open", "2026-12-20-patch"]);
@@ -135,4 +176,29 @@ test("starts at most every 6 hours, hourly on a low disk · tells the agent once
   assert.match(sweepNotice(team), /5\.0 GB free \(low\) · cleared \d+ .*2026-12-20-patch/);
   assert.equal(sweepNotice(team), "");
   assert.ok(JSON.parse(readFileSync(join(team, "log", "sweep.json"), "utf8")).told);
+}));
+
+test("a waiting folder is tested once for all its build leftovers, and each of them goes", () => withProject(({ root }) => {
+  const dir = join(root, "_to_delete", "2026-12-20-patch"), at = new Date(NOW - 200 * HOUR);
+  for (let i = 0; i < 30; i++) { mkdirSync(join(dir, `p${i}`, "__pycache__"), { recursive: true }); writeFileSync(join(dir, `p${i}`, "__pycache__", "a.pyc"), "x"); }
+  for (const p of [...readdirSync(dir, { recursive: true }).map((f) => join(dir, f)), dir]) utimesSync(p, at, at);
+  clean(root, 100);
+  assert.deepEqual(readdirSync(dir, { recursive: true }).filter((f) => f.includes("__pycache__")), []);
+  assert.ok(existsSync(join(dir, "work.patch")));
+}));
+
+test("a folder made again while its old one waits for its name: both stay, and the agent is told each time", () => withProject(({ root, left }) => {
+  const dir = join(root, "_to_delete", "2026-12-20-open");
+  mkdirSync(`${dir}.checking`);
+  writeFileSync(join(root, ".claude/superuser/log/sweep-moving.txt"), dir);
+  for (let round = 0; round < 2; round++) assert.match(clean(root, 100).waiting.find((r) => r.name === "2026-12-20-open.checking")?.why ?? "", /made again/);
+  assert.ok(left().includes("2026-12-20-open") && left().includes("2026-12-20-open.checking"));
+}));
+
+test("keep/ further in a temp folder that paths.txt names keeps the task folder", () => withProject(({ root, outside }) => {
+  mkdirSync(join(outside, "round1", "keep"), { recursive: true });
+  const old = new Date(NOW - 600 * HOUR);
+  for (const p of ["new.txt", "round1/keep", "round1", "."]) utimesSync(join(outside, p), old, old);
+  assert.match(clean(root, 100).waiting.find((r) => r.name === "2026-11-03-fresh-temp")?.why ?? "", /further in/);
+  assert.ok(existsSync(join(outside, "round1", "keep")));
 }));

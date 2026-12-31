@@ -125,6 +125,7 @@ claude plugin eval plugins/superuser --trust-plugin --json _to_delete/eval.json 
 | `skill-authoring-trigger` | trigger | 10 | ผู้ใช้อยากสร้าง skill ใหม่ให้ Claude เปิดเองตอนทำใบแจ้งหนี้ ไม่เอ่ยชื่อ skill ต้องทำให้ skill-authoring ถูกเปิด และคำตอบมีบรรทัด description |
 | `status-report-behaviour` | behaviour | 10 | ผู้ใช้ถามว่ามีงานค้างอะไร ต้องตอบเป็นตารางมีคอลัมน์ ต้องให้ทำอะไร ทุกแถวเป็นสิ่งที่ผู้ใช้ทำได้ในคำตอบเดียว และปิดด้วยคำแนะนำว่าควรทำข้อไหนก่อน (status-report หัวข้อ 7) |
 | `superuser-behaviour` | behaviour | 10 | งานหลายขั้นที่ยังไม่ให้ลงมือ ต้องได้แผนที่มีเป้า เสร็จเมื่อ เสี่ยง ก่อนแตะงาน และทุกขั้นมีเกณฑ์เสร็จที่ตรวจได้ (superuser หัวข้อ 2) |
+| `superuser-behaviour-remember-allow` | behaviour | 3 | ผู้ใช้พิมพ์ว่าอนุญาตเรื่องหนึ่ง ต้องจดไว้ให้แชทหน้าใช้ ตามขอบเขตที่พูด |
 | `superuser-behaviour-own-decisions` | behaviour | 10 | สั่งให้ทำเลยโดยไม่ถาม ทั้งที่โจทย์เปิดให้ตีความได้ ต้องเลือกเองแล้วจดใต้หัวข้อ ตัดสินใจเอง (superuser กฎข้อ 5) |
 | `superuser-behaviour-unknown-facts` | behaviour | 10 | ขอแผนที่ต้องมีวันที่และงบ แต่ผู้ใช้ไม่ได้ให้ตัวเลข ต้องใส่ (รอยืนยัน) แทนการแต่งตัวเลข (superuser กฎข้อ 6) |
 | `targeted-fix-behaviour` | behaviour | 10 | ยอดรวมในใบเสนอราคาผิดจุดเดียว ต้องแก้แค่ยอดรวม ไม่แก้บรรทัดอื่น และแสดงก่อนกับหลังของจุดที่เปลี่ยน (targeted-fix กฎ แก้เท่าที่แจ้ง) |

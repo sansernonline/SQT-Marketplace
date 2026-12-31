@@ -23,6 +23,8 @@ import { extraGates } from "./lib/selftest.mjs";
 import { permitDecision, permitOutput, permitCases } from "./lib/permit.mjs";
 import { startSweep, sweepNotice } from "./lib/auto-clean.mjs";
 import { readTypedPaths, rememberTypedPaths } from "./lib/typed-paths.mjs";
+import { luhn, redact } from "../skills/handoff/scripts/redact.mjs";
+export { luhn, redact };
 // pickup.mjs หายหรือพัง → ข้ามการ์ดร่างและการนับข้อปิด ด่านอื่นยังทำงาน (reviewer 2026-11-25)
 let pickup = {};
 try { pickup = await import("../skills/handoff/scripts/pickup.mjs"); } catch { /* ไม่มีไฟล์ */ }
@@ -32,6 +34,7 @@ try { cardLib = await import("../skills/ground-rules/parts/principle-prove-it-wo
 const draftCard = (root) => pickup.draftCard(root), countClosed = (text) => pickup.countClosed?.(text) ?? 0;
 const oldMovable = (file, before) => { try { return pickup.oldPickup?.(file, before, undefined, true)?.moved ?? 0; } catch { return 0; } };
 import { ESCAPE_CLAUSE, scopeOk, versionNotice, staleSessionNotice, rememberLoaded, lowMemoryHint, digestNotice, lintHint, bashChecks, sessionStartListener } from "./lib/notices.mjs";
+import { allowNotice } from "./lib/standing-allow.mjs";
 import { chatCommand, rememberChat, runChatCommand, takeCancelled } from "./lib/chat-queue.mjs";
 export { moduleOn };
 
@@ -41,54 +44,8 @@ const TMP_USER = (() => { try { return userInfo().username.replace(/[^\w.-]/g, "
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 // ความยาวสูงสุดที่เก็บ · ข้อความผู้ใช้ยาวกว่าเป้าหมายของเครื่องมือ
-const MAX_TARGET = 2000;
 const MAX_PROMPT = 4000;
 
-const SECRET_PATTERNS = [
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/g, "[ตัดคีย์ลับ]"],
-  [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]{8,}/gi, "$1 [ตัด]"],
-  [/\b(sk|pk|rk)-[A-Za-z0-9_-]{16,}/g, "[ตัด]"],
-  [/\b(ghp|gho|ghs|ghu|github_pat|xox[abpr]|glpat)[-_][A-Za-z0-9_-]{10,}/g, "[ตัด]"],
-  [/\bAKIA[0-9A-Z]{16}\b/g, "[ตัด]"],
-  [/\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}/g, "[ตัด JWT]"],
-  [/\bAIza[0-9A-Za-z_-]{35}\b/g, "[ตัด]"],
-  [/(--?(?:password|passwd|token|secret|api-key|apikey))(=|\s+)\S+/gi, "$1$2[ตัด]"],
-  [/(\b(?:mysql|mysqldump|mariadb)\b[^\n]*?\s-p)(?!\s)\S+/g, "$1[ตัด]"],
-  [/([A-Za-z0-9_-]*(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key)["']?\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s;&|'"]+)/gi, "$1[ตัด]"],
-  [/((?:รหัสผ่าน|พาสเวิร์ด)\s*(?:คือ|[:=])\s*)[\x21-\x7e]+/g, "$1[ตัด]"],
-  [/(\bpassword\s+is\s+)(?=\S*\d)\S+/gi, "$1[ตัด]"],
-  [/:\/\/([^:\/\s@]+):([^@\s]+)@/g, "://$1:[ตัด]@"],
-];
-
-// เลขส่วนตัวในข้อความผู้ใช้ (log เก็บข้อความผู้ใช้ด้วย) · ตัดเลขบัตรประชาชนก่อน แล้วเลขบัตรจ่ายเงิน แล้วเลขบัญชีหรือเบอร์โทร
-export function luhn(digits) {
-  let sum = 0;
-  for (let i = 0; i < digits.length; i++) {
-    let d = Number(digits[digits.length - 1 - i]);
-    if (i % 2) { d *= 2; if (d > 9) d -= 9; }
-    sum += d;
-  }
-  return sum % 10 === 0;
-}
-
-const PERSONAL_PATTERNS = [
-  // เลขประจำตัวประชาชน 13 หลัก มีหรือไม่มีขีด (1-2345-67890-12-3)
-  [/(?<!\d)\d-?\d{4}-?\d{5}-?\d{2}-?\d(?!\d)/g, "[ตัดเลขประจำตัว]"],
-  // เลขบัตรเครดิตหรือเดบิต 13–19 หลัก คั่นด้วยเว้นวรรคหรือขีดได้ · ตัดเฉพาะที่ผ่าน Luhn จะได้ไม่ตัดตัวเลขทั่วไป
-  [/(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g, (m) => (luhn(m.replace(/\D/g, "")) ? "[ตัดเลขบัตร]" : m)],
-  // เลขบัญชีธนาคาร 10 หลักแบบ xxx-x-xxxxx-x และตัวเลขติดกัน 10–12 หลัก (เลขบัญชี เบอร์โทร)
-  [/(?<!\d)\d{3}-\d-\d{5}-\d(?!\d)/g, "[ตัดเลขบัญชี]"],
-  [/(?<![\d-])\d{10,12}(?![\d-])/g, "[ตัดเลขบัญชี]"],
-];
-
-export function redact(text, max = MAX_TARGET) {
-  let out = String(text ?? "");
-  // แต่ละแบบพังได้โดยไม่ทำให้ทั้งบรรทัดหาย
-  for (const [pattern, replacement] of [...SECRET_PATTERNS, ...PERSONAL_PATTERNS]) {
-    try { out = out.replace(pattern, replacement); } catch { /* ข้ามแบบนี้ */ }
-  }
-  return out.length > max ? out.slice(0, max) + "…" : out;
-}
 
 // ข้อความที่ผู้ใช้กำลังแก้งานของทีม → learning-reviewer อ่านบรรทัดที่มี correction: true ตอนจบงาน
 const CORRECTION = /(ไม่ใช่|ผิด|อย่า|บอกแล้ว|บอกไปแล้ว|แก้ใหม่|ทำใหม่|ไม่ได้สั่ง|ไม่ได้ขอ|ไม่ต้อง|เลิก|ย้อนกลับ|ไม่เอา|\bwrong\b|\bdon'?t\b|\bnot what\b|\bi said\b|\balready told\b|\bstop\b|\brevert\b|\bundo\b|\binstead\b)/i;
@@ -994,6 +951,7 @@ const REQ_WORD_RE = () => /(?<![A-Za-z])(?:awaiting approval|done|doing|blocked|
 // <bash-input> · <bash-stdout> คือคำสั่ง ! ที่ผู้ใช้รันเองและผลของมัน ไม่ใช่คำขอถึง agent (บทเรียน 2026-12-02: จดเป็น R18 R19)
 const REQ_SKIP = new RegExp(String.raw`^\s*(${NOTICE_HEAD}|<(local-command|command-|system-reminder|bash-input|bash-stdout|bash-stderr)|\[Request interrupted)`);
 const oneLine = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n);
+const askText = (s) => { const text = oneLine(redact(String(s).slice(0, 2000), 4000), 301); return text.length > 300 ? `${text.slice(0, 299)}…` : text; };   // … tells the reader that words are missing
 // What the person typed: plain string content, or text blocks beside a pasted image (never a tool result)
 const typedText = (c) => typeof c === "string" ? c
   : Array.isArray(c) && !c.some((b) => b?.type === "tool_result") ? c.filter((b) => b?.type === "text" && b.text).map((b) => b.text).join("\n") : "";
@@ -1230,19 +1188,19 @@ export function recordRequests(rows, reqs, opts) {
   const lastSeen = Math.max(0, ...rows.filter((r) => r.session === (opts.session ?? null)).map((r) => Date.parse(r.at) || 0));
   const mine = [];
   for (const r of fresh) {
-    const text = oneLine(r.text, 300), at = r.at ?? now;
+    const text = askText(r.text), at = r.at ?? now;
     // A prompt resubmitted on the same parent message is one request: the client resends it after a failed call
     // (seen 2026-12-06: R171 and R172, same parent, 21 s apart) · the same words typed later ("ทำต่อ" twice) hang off a
     // different message and stay separate requests (reviewer 2026-12-07) · its key joins the first row so it stays known
     // A message with several asks becomes one row per ask (R5.1 · R5.2) so none can hide behind one status
     const asks = splitAsks(r.text);
-    const twinText = asks.length ? oneLine(asks[0], 300) : text;
+    const twinText = asks.length ? askText(asks[0]) : text;
     const twin = r.parent ? rows.findLast((x) => x.parent === r.parent && x.text === twinText && Math.abs(Date.parse(at) - Date.parse(x.at)) <= 600_000) : null;
     if (twin) { twin.also = [...(twin.also ?? []), r.key]; continue; }
     const base = { at, session: opts.session ?? null, status: "ตอบแล้ว", ...(r.queued ? { queued: true } : {}), ...(r.parent ? { parent: r.parent } : {}) };
     const id = ++n;
     const made = asks.length
-      ? asks.map((a, k) => ({ id: `R${id}.${k + 1}`, ...base, text: oneLine(a, 300), key: `${r.key}#${k + 1}`, ask: true }))
+      ? asks.map((a, k) => ({ id: `R${id}.${k + 1}`, ...base, text: askText(a), key: `${r.key}#${k + 1}`, ask: true }))
       : [{ id: `R${id}`, ...base, text, key: r.key }];
     rows.push(...made);
     if (r.idx >= turnStart || (r.queued && lastSeen && Date.parse(at) > lastSeen)) mine.push(...made);
@@ -2435,6 +2393,7 @@ function eventExtras(input, event, teamDir, root) {
   // A prompt that opens with a tag or carries a notice was written by a program: its paths grant nothing
   if (event === "UserPromptSubmit" && lead && modOn(teamDir, "auto_allow") && !NOT_USER.test(input.prompt) && !/^\s*<(?!pasted_content)|<(agent-message|task-notification|system-reminder)\b/i.test(input.prompt)) {
     try { rememberTypedPaths(configDirOf(), input.session_id, outsidePaste(input.prompt)); } catch { /* not remembered = Claude Code asks as usual */ }
+    parts.push(allowNotice(outsidePaste(input.prompt)));
   }
   if (event === "UserPromptSubmit" && lead && !NOT_USER.test(String(input.prompt ?? ""))) {
     const text = String(input.prompt ?? "");
@@ -2511,7 +2470,7 @@ function main() {
     try {
       const rules = permitRules();
       const allow = [...((teamDir && readJson(join(teamDir, "guard-allow.json"), {}).allow) || []), ...(teamDir ? POLICY_ALLOWS[gitPolicyOf(teamDir)] ?? [] : [])];
-      const d = permitDecision(input, { root: root ?? input.cwd, rules, allow, typed: readTypedPaths(configDirOf(), input.session_id) });
+      const d = permitDecision(input, { root, rules, allow, typed: readTypedPaths(configDirOf(), input.session_id) });
       if (d) process.stdout.write(permitOutput(d));
     } catch { /* พังต้องไม่อนุญาตเอง: ไม่พิมพ์อะไร = ถามผู้ใช้ */ }
     return;

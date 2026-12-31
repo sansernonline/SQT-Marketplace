@@ -4,7 +4,8 @@
 //   node free-space.mjs "<folder>" [--days 14] --yes      delete the ones marked "delete"
 //   node free-space.mjs --self-test
 // "delete" needs all of: a known name beside the file that rebuilds it · ignored by git, with nothing tracked and no other repository inside · no file written in that project for --days days · no running program started from that project
-// Not seen on Windows: a program started with a relative path only ("node server.js"). Read the list and stop such a program first
+// Windows does not say where a program runs: "node server.js" counts as running here when this project has that file beside the leftover
+// Not seen there: a program whose command names no file ("python -m app"). Read the list and stop such a program first
 // Anything less certain is shown as "keep" with the reason · links are never followed
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readlinkSync, realpathSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
@@ -101,12 +102,17 @@ export function gitDoubt(path) {
   return tracked.status !== 0 || tracked.stdout.trim() ? "git tracks a file inside it" : "";
 }
 
+// "node server.js" names no folder: any project with that file beside the leftover may be the one
+const RELATIVE_SCRIPT = /(?<=[\s"'])(?:\.\/)?[\w@.-]+(?:\/[\w@.-]+)*\.(?:[cm]?[jt]s|py|rb|php|dll|jar|exe)(?=[\s"']|$)/g;
+const runsScriptOf = (project, program) => (program.split("\n")[0].match(RELATIVE_SCRIPT) ?? []).some((script) => existsSync(join(project, script)));
+
 export function judge({ path, doubt }, { days, now = Date.now(), programs }) {
   if (doubt) return doubt;
   const refusal = gitDoubt(path);
   if (refusal) return refusal;
   const project = git(dirname(path), "rev-parse", "--show-toplevel").stdout.trim().toLowerCase();
   if (programs.some((p) => p.includes(`${project}/`))) return "a running program was started from this project";
+  if (programs.some((p) => runsScriptOf(dirname(path), p))) return "a running program may have been started here";
   const idleDays = Math.floor((now - lastUsedMs(path)) / DAY);
   return idleDays < days ? `used ${Math.max(0, idleDays)} day(s) ago` : "";
 }
@@ -161,6 +167,10 @@ export function selfTest() {
     server = spawn(process.execPath, [join(root, "web/node_modules/tool/server.js")], { stdio: "ignore" });
     assert.ok(plan(root, later).filter((r) => !r.keep).length === 0, "a folder a running program uses would be deleted");
     server.kill();
+    const kept = (command) => plan(root, { ...later, programs: [`${command}\n\n/`] }).find((r) => r.path.endsWith("node_modules") && r.path.includes("web")).keep;
+    put("web/server.js");
+    assert.match(kept('"c:/program files/nodejs/node.exe" server.js'), /may have been started here/);
+    assert.equal(kept("node other.js"), "");
     assert.deepEqual(plan(root, { days: 14, programs: [] }).filter((r) => !r.keep), []); // written today
     // An edit deep in the project counts as work, though every folder near the leftover is old
     put("src/a/b/c/deep.ts");

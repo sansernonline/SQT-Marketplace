@@ -21,7 +21,7 @@ const chatsFile = (dir) => join(dir, "chats.json");
 const lastUse = (path) => { try { return statSync(path).mtimeMs; } catch { return 0; } };
 export function rememberChat(dir, session, transcript, now = Date.now()) {
   withLedgerLock(dir, () => {
-    const live = Object.entries(readJson(chatsFile(dir), {})).filter(([, path]) => now - lastUse(path) < LIVE_MS);
+    const live = Object.entries(readJson(chatsFile(dir), {}) ?? {}).filter(([, path]) => now - lastUse(path) < LIVE_MS);
     writeFileSync(chatsFile(dir), JSON.stringify({ ...Object.fromEntries(live), [session]: transcript }));
   });
 }
@@ -30,7 +30,7 @@ export function rememberChat(dir, session, transcript, now = Date.now()) {
 function liveSessions(dir, rows, now) {
   const usedAt = new Map();
   for (const r of rows) usedAt.set(r.session, Math.max(usedAt.get(r.session) ?? 0, Date.parse(r.at) || 0));
-  const chats = readJson(chatsFile(dir), {});
+  const chats = readJson(chatsFile(dir), {}) ?? {};
   for (const [id, path] of Object.entries(chats)) usedAt.set(id, lastUse(path));
   return [...usedAt].map(([id, at]) => ({ id, path: chats[id], usedAt: at })).filter((s) => s.id && now - s.usedAt < LIVE_MS).sort((a, b) => b.usedAt - a.usedAt);
 }

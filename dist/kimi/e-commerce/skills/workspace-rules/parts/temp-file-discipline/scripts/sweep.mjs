@@ -6,8 +6,8 @@
 // A folder that waits still gives back the build output inside it (node_modules with a lock file, Cargo parts) once it is quiet
 // Low disk (under 20 GB free) shortens the waits, never the checks
 // Stays, and is named for the agent to judge: an open task · one the tracker or another note names with no "done" · a line that may mean work remains · a patch, bundle or repository inside · a program still running
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, statfsSync, writeFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statfsSync, writeFileSync } from "node:fs";
+import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import { checkouts, clear, planClear } from "./clear-task.mjs";
 import { NO_REPOSITORY, findLeftovers, gitDoubt, plan as planLeftovers, programPaths } from "./free-space.mjs";
 import { running } from "./processes.mjs";
@@ -45,8 +45,15 @@ function otherNotes(root, others) {
   return notes;
 }
 
+// keep/ or backup/ further in: clear-task.mjs saves only the ones at the top of the task folder
+const STAY = /^(keep|backup)$/i;
+const hasDeepKeep = (dir, isTop = true) => readdirSync(dir, { withFileTypes: true }).some((e) => e.isDirectory() && e.name !== "node_modules"
+  && (STAY.test(e.name) ? !isTop : hasDeepKeep(join(dir, e.name), false)));
+const isOutside = (dir, path) => relative(dir, path).startsWith("..") || isAbsolute(relative(dir, path));
+const isInUse = (dir, programs) => { const plain = dir.replaceAll("\\", "/").toLowerCase(); return programs().some((p) => p.includes(plain)); };
+
 // Why this folder stays, or "" · young = its time has not come yet, nothing to judge
-function reasonToKeep(root, folder, { waits, now, notes, trackers }) {
+function reasonToKeep(root, folder, { waits, now, programs, notes, trackers }) {
   if (folder.status === "undated") return "young";
   if (folder.status === "open") return "the tracker says it is open";
   const steps = planClear(root, folder.name), own = join(root, "_to_delete", folder.name);
@@ -62,7 +69,8 @@ function reasonToKeep(root, folder, { waits, now, notes, trackers }) {
   if (note) return `${note.file} names it`;
   if (steps.byHand.length) return "holds a repository or a path outside the temp folder";
   if (steps.cited.some(mayRemain)) return "its tracker line may mean work remains";
-  if (running(own).length) return "a program it started still runs";
+  if (hasDeepKeep(own) || steps.remove.some((path) => isOutside(own, path) && existsSync(path) && lstatSync(path).isDirectory() && hasDeepKeep(path, false))) return "a keep or backup folder is further in: move it to the top of the task folder";
+  if (running(own).length || isInUse(own, programs)) return "a program there still runs";
   return "";
 }
 
@@ -72,28 +80,79 @@ function rebuildable(root, name, { waits, now, programs, trackers }) {
   if (steps.error || trackers.some((t) => statusOf(name, t) === "open") || running(dir).length) return [];
   const isKept = (path) => steps.keep.some((k) => !relative(k, path) || !relative(k, path).startsWith("..") || !relative(path, k).startsWith(".."));
   if ((now - lookInside([dir]).newest) / HOUR < waits.doneHours) return [];
-  const plain = `${dir.replaceAll("\\", "/").toLowerCase()}/`;
-  if (programs().some((p) => p.includes(plain))) return [];
+  if (isInUse(dir, programs)) return [];
   return findLeftovers(dir).map((item) => ({ ...item, path: realpathSync.native(item.path) }))
     .filter((item) => !item.doubt && !isKept(item.path) && ["", NO_REPOSITORY].includes(gitDoubt(item.path))).map((item) => item.path);
+}
+
+// Windows does not say which folder a program runs in, but it refuses to rename a folder that holds one or an open file
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+// It does rename one whose program files are loaded, but refuses to open those for writing
+const isLoaded = (path, isDependency = basename(path) === "node_modules") => {
+  const info = lstatSync(path);
+  if (info.isDirectory()) return readdirSync(path).some((name) => isLoaded(join(path, name), isDependency || name === "node_modules"));
+  if (process.platform !== "win32" || !info.isFile() || !(info.mode & 0o200)) return false;   // a read-only file refuses anyone, so it tells nothing
+  if (isDependency && !/\.(exe|dll|node)$/i.test(path)) return false;                          // tens of thousands of small files
+  try { closeSync(openSync(path, "r+")); return false; } catch { return true; }
+};
+// Each folder is written down before its first rename and struck out after the second: a sweep stopped between them is put right by the next one
+const movingFile = (root) => join(root, ".claude", "superuser", "log", "sweep-moving.txt");
+const readMoving = (root) => (existsSync(movingFile(root)) ? readFileSync(movingFile(root), "utf8").split("\n").filter(Boolean) : []);
+function writeMoving(root, paths) {
+  if (!paths.length) return rmSync(movingFile(root), { force: true });
+  mkdirSync(join(movingFile(root), ".."), { recursive: true });
+  writeFileSync(movingFile(root), paths.join("\n"));
+}
+/** The folders that still cannot get their name back stay on the list */
+function putBack(root) {
+  const stuck = readMoving(root).filter((path) => {
+    const aside = `${path}.checking`;
+    if (!existsSync(aside)) return false;
+    if (existsSync(path)) return true;   // made again meanwhile: two folders now, for the agent to join
+    try { renameSync(aside, path); return false; } catch { return true; }
+  });
+  writeMoving(root, stuck);
+  return stuck;
+}
+function canMove(root, path) {
+  if (isLoaded(path)) return false;
+  const aside = `${path}.checking`, before = readMoving(root);
+  writeMoving(root, [...before, path]);
+  try { renameSync(path, aside); } catch { writeMoving(root, before); return false; }
+  for (let tries = 0; ; tries++) {
+    try { renameSync(aside, path); writeMoving(root, before); return true; } catch (e) { if (tries > 20) throw new Error(`${aside} could not be renamed back: ${e.code}`); pause(100); }
+  }
 }
 
 export function sweep(rootGiven, { now = Date.now(), free = freeGb(rootGiven), isReal = false, leftovers = planLeftovers } = {}) {
   const root = resolve(rootGiven), isLow = free != null && free < LOW_DISK_GB, waits = isLow ? WAITS.low : WAITS.normal;
   const cleared = [], waiting = [], { others } = checkouts(realpathSync.native(root));
+  if (isReal) for (const path of putBack(root)) waiting.push({ name: `${basename(path)}.checking`, bytes: 0, why: "an earlier clean-up stopped half way and it could not get its name back: a file there is open, or the folder was made again" });
   const notes = otherNotes(root, others), trackers = others.map(readTracker);
   let seen;
   const programs = () => (seen ??= programPaths());
-  const remove = (name, paths, bytes) => {
-    if (isReal && clear(paths).length) waiting.push({ name, bytes, why: "could not be deleted, open in a program?" });
+  // whole = the task folder: all of it is tested first, so a file never goes while a program in the folder next to it still runs
+  // The answer for it is kept: a waiting folder with 100 __pycache__ would else be opened file by file 100 times
+  const wholeIsFree = new Map();
+  const canGo = (path, whole) => {
+    if (path !== whole) return canMove(root, path);
+    if (!wholeIsFree.has(path)) wholeIsFree.set(path, canMove(root, path));
+    return wholeIsFree.get(path);
+  };
+  const remove = (name, paths, bytes, whole = null) => {
+    const tested = whole ? [whole, ...paths.filter((p) => isOutside(whole, p))] : paths;
+    let isFree = true;
+    try { isFree = !isReal || tested.filter(existsSync).every((path) => canGo(path, whole)); } catch (e) { waiting.push({ name, bytes, why: e.message }); return; }
+    if (!isFree) waiting.push({ name, bytes, why: "a program there still runs, or a file is open" });
+    else if (isReal && clear(paths).length) waiting.push({ name, bytes, why: "could not be deleted, open in a program?" });
     else cleared.push({ name, bytes });
   };
   for (const folder of scan(root, { now, days: 0 }) ?? []) {
     let why;
-    try { why = reasonToKeep(root, folder, { waits, now, notes, trackers }); } catch (e) { why = e.message; }
+    try { why = reasonToKeep(root, folder, { waits, now, programs, notes, trackers }); } catch (e) { why = e.message; }
     if (!why) {
       const paths = planClear(root, folder.name).remove, keeps = ["keep", "backup"].map((n) => join(root, "_to_delete", folder.name, n)).filter(existsSync);
-      if (paths.length) remove(folder.name, paths, folder.bytes - keeps.reduce((sum, dir) => sum + bytesIn(dir), 0));
+      if (paths.length) remove(folder.name, paths, folder.bytes - keeps.reduce((sum, dir) => sum + bytesIn(dir), 0), join(root, "_to_delete", folder.name));
     }
     else if (why !== "young") {
       let freed = 0;
@@ -101,7 +160,7 @@ export function sweep(rootGiven, { now = Date.now(), free = freeGb(rootGiven), i
         for (const path of rebuildable(root, folder.name, { waits, now, programs, trackers })) {
           const bytes = bytesIn(path);
           freed += bytes;
-          remove(relative(realpathSync.native(join(root, "_to_delete")), path), [path], bytes);
+          remove(relative(realpathSync.native(join(root, "_to_delete")), path), [path], bytes, realpathSync.native(join(root, "_to_delete", folder.name)));
         }
       } catch { /* cannot tell what uses it: leave it whole */ }
       waiting.push({ name: folder.name, bytes: folder.bytes - freed, why });
