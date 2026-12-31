@@ -5,7 +5,7 @@ Reads only the home page HTML and the CSS that page links (at most 5 files) · n
 A page that needs JavaScript before it has content: this script says it cannot fetch it and does not guess colors
 
   python brand_colors.py https://a.co.th https://b.com [--json]
-  python brand_colors.py https://a.co.th https://b.com --palette web-dental > _to_delete/web-dental.csv
+  python brand_colors.py https://a.co.th https://b.com --palette web-dental > .workspace/web-dental.csv
   python brand_colors.py --self-test
 Python stdlib only
 """

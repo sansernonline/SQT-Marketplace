@@ -677,7 +677,7 @@ Do not use when: writing a Dockerfile or image for a real deploy → [`kubernete
 | Project files | The real folder is attached at `/work`; edits show on the machine at once | A copy lives in a volume; the real folder is attached read-only at `/src` |
 | Who edits files | Claude Code on the machine edits files as usual (`sandbox.ps1 claude` does not work in this mode) | Claude Code **inside the lab** (`sandbox.ps1 claude`) |
 | Who runs commands | Sent into the lab with `sandbox.ps1 exec "..."` | Claude Code in the lab runs them itself, with no permission prompt |
-| How results come back | Already in the folder | `sandbox.ps1 sync` → a patch in `_to_delete\sandbox\`, then the person runs `git apply` |
+| How results come back | Already in the folder | `sandbox.ps1 sync` → a patch in `.workspace\sandbox\`, then the person runs `git apply` |
 | Use when | Daily work while a person is watching | Overnight work · risky work · trying several paths that need separate machines (one lab per path) |
 
 You can add `-Locked` to either mode. It blocks outbound internet, leaving only the hosts in `allowlist.txt`. It suits work that runs code you do not yet trust.
@@ -723,7 +723,7 @@ If the script breaks on another machine, use the `bug-fix` playbook on the scrip
 
 **Agent rules when a project has `.sandbox/`**
 - Run install · build · test · dev server · migration and any script through `sandbox.ps1 exec`. Never run them on the machine.
-- The project's app-checking skill (`test-automation`) runs Playwright headless in the lab, then copies the images out with `docker compose cp` into `_to_delete/`.
+- The project's app-checking skill (`test-automation`) runs Playwright headless in the lab, then copies the images out with `docker compose cp` into `.workspace/`.
 - If the lab is stopped, you may `up` it yourself (reversible). If the lab breaks beyond repair, you may `reset` it yourself, because what is in the lab is not the user's. **Exception:** an isolated lab that has not been `sync`ed must be synced first, then reset.
 
 ---
@@ -737,7 +737,7 @@ If the script breaks on another machine, use the `bug-fix` playbook on the scrip
 | Let Claude Code in the lab control the browser itself | Exploring web pages that have no script yet | Install the Playwright MCP server in the lab (the project's `.mcp.json`) and run it headless |
 
 - The browser in the lab has no accounts, cookies, or user passwords. Log in only with the project's test accounts.
-- Copy images and videos from tests out to `_to_delete/` with `docker compose cp`.
+- Copy images and videos from tests out to `.workspace/` with `docker compose cp`.
 - Playwright MCP quirks (root, `--browser`, screenshot paths, click timeouts): [references/playwright-mcp.md](playwright-mcp.md).
 - The user's own browser on the machine (the logged-in Chrome) is for real websites that need a real account, and follows that tool's rules. It is not a place to test.
 
@@ -2610,7 +2610,7 @@ Not for: a quick diagram in a README · Pull Request · code note → `software-
     python scripts/check-figure-geometry.py docs/figures/src     # exit 0 = pass: diagonals, square corners, overlapping labels, lines over text
     python scripts/check-figure-source.py docs/figures/src       # every figure starts from this skill's skeleton
     ```
-    Always use multiplier 2 (1 is blurry when enlarged). Folder mode makes 2 versions per figure (full + `?embed=1`) and checks text smaller than `--min-px`, wrapped names or labels, overflow, overlapping labels: `problems: 0` and exit 0 = pass. Keep `render.py` at `docs/figures/render.py` next to `src/`, never in `_to_delete/` or a scratchpad; never delete `docs/figures/src/` (.png files are only output). Send the client a PNG; keep the HTML source in the repo.
+    Always use multiplier 2 (1 is blurry when enlarged). Folder mode makes 2 versions per figure (full + `?embed=1`) and checks text smaller than `--min-px`, wrapped names or labels, overflow, overlapping labels: `problems: 0` and exit 0 = pass. Keep `render.py` at `docs/figures/render.py` next to `src/`, never in `.workspace/` or a scratchpad; never delete `docs/figures/src/` (.png files are only output). Send the client a PNG; keep the HTML source in the repo.
 11. If a figure comes out wrong (missing arrowhead, line to the wrong box, missing Thai vowels, label over a box), open the symptom → cause → fix table [references/pitfalls.md](pitfalls.md) before fixing it yourself.
 12. **When the owner points at a version they like, start from that version.** Change only what the owner named, keep what they liked, and send 2–3 options that differ in how the frame is drawn (border, fill step, shadow), not a full redraw. A full redraw loses what they liked (owner 2026-12-06: "รูปที่สร้างใหม่มันดูไม่สวย ผมว่า 2026-12-06_08-55-18.png ดีแล้วนะ ลองปรับอีกนิด"). Turn short feedback words into concrete changes with `design-gate/design-references` `references/feedback-to-change.md`.
 13. Run `design-gate/no-ai-look` item 3 (for HTML, run its script; also eye gate 3.2; 0 findings from the script is not yet a pass). Hand-off by medium: slide → `slide-deck` · Word / PDF → `document-design` · SRS → `requirements-writing` · app screens → `ui-craft`.
@@ -2720,7 +2720,7 @@ If the main colour is already orange, change `EXCEPT_HUE` to another contrasting
 3. **Place every box on the grid before drawing any line.** This is the most important step. See section 3.
 4. Finish `theme.py` and `ref.py` first, then write the figure file.
 5. **Render, then open the image file and look at it.** Checking that the script ran without errors is not enough.
-6. Once the figure is clean, write it to the target folder. Move the old figure to `_to_delete/`.
+6. Once the figure is clean, write it to the target folder. Move the old figure to `.workspace/`.
 
 ---
 

@@ -5,7 +5,7 @@
 | Create a worktree + new branch | `git worktree add ..\shop-api-fix-login -b fix/login main` | `git worktree add ../shop-api-fix-login -b fix/login main` |
 | Copy `.env` by name | `Copy-Item ..\shop-api\.env .\.env` | `cp ../shop-api/.env .env` |
 | Go in to work | `Set-Location ..\shop-api-fix-login` | `cd ../shop-api-fix-login` |
-| Install then measure a baseline (long output → file) | `npm ci > ..\shop-api\_to_delete\install.txt 2>&1; npm test > ..\shop-api\_to_delete\baseline.txt 2>&1; Get-Content ..\shop-api\_to_delete\baseline.txt -Tail 20` | `npm ci > ../shop-api/_to_delete/install.txt 2>&1 && npm test > ../shop-api/_to_delete/baseline.txt 2>&1; tail -20 ../shop-api/_to_delete/baseline.txt` |
+| Install then measure a baseline (long output → file) | `npm ci > ..\shop-api\.workspace\install.txt 2>&1; npm test > ..\shop-api\.workspace\baseline.txt 2>&1; Get-Content ..\shop-api\.workspace\baseline.txt -Tail 20` | `npm ci > ../shop-api/.workspace/install.txt 2>&1 && npm test > ../shop-api/.workspace/baseline.txt 2>&1; tail -20 ../shop-api/.workspace/baseline.txt` |
 | Commits that will go into main | `git log main..HEAD --oneline -n 30` | `git log main..HEAD --oneline -n 30` |
 | Files in conflict during merge | `git diff --name-only --diff-filter=U` | `git diff --name-only --diff-filter=U` |
 | Is the worktree clean | `git -C ..\shop-api-fix-login status --porcelain -uall` (empty = clean) | `git -C ../shop-api-fix-login status --porcelain -uall` |

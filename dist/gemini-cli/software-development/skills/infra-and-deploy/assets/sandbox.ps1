@@ -4,7 +4,7 @@
   exec "<command>"           run a command inside, no terminal (for agents)
   shell                      open an interactive shell inside
   claude                     isolated mode only: run Claude Code inside without permission prompts
-  sync                       isolated mode: copy changes out as a patch to _to_delete\sandbox\
+  sync                       isolated mode: copy changes out as a patch to .workspace\sandbox\
   status | list              this sandbox | every SQT sandbox on the machine
   stop | stop-all            stop this sandbox | stop every SQT sandbox (frees memory, keeps everything)
   reset | destroy            wipe volumes | wipe volumes and the project image
@@ -92,7 +92,7 @@ function Build-Base {
 $copyIn = @'
 set -e
 if [ ! -f /work/.git/sandbox-base ]; then
-  rsync -a --exclude node_modules --exclude bin --exclude obj --exclude .sandbox --exclude _to_delete /src/ /work/
+  rsync -a --exclude node_modules --exclude bin --exclude obj --exclude .sandbox --exclude .workspace --exclude _to_delete /src/ /work/
   cd /work
   [ -d .git ] || git init -q
   git config --global --add safe.directory /work
@@ -125,7 +125,7 @@ switch ($Command) {
     Invoke-Compose exec dev claude --dangerously-skip-permissions @Rest
   }
   'sync' {
-    $out = Join-Path $projectDir '_to_delete\sandbox'
+    $out = Join-Path $projectDir '.workspace\sandbox'
     New-Item -ItemType Directory -Force -Path $out | Out-Null
     # no double quotes inside: Windows PowerShell 5.1 mangles them when calling docker
     Invoke-Compose exec -T dev bash -lc 'cd /work && git add -A && base=$(cat .git/sandbox-base) && git diff --binary --cached $base > /tmp/sandbox.patch && echo changed files: $(git diff --cached --name-only $base | wc -l)'

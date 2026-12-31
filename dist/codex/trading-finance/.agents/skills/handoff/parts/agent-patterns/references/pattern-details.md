@@ -35,7 +35,7 @@ Number the new plan (v2 · v3) and write 4 fields into the plan file or `CONTEXT
 
 - A piece that is cut gets the status `ตัดออก` (cut) with a reason and is not deleted from the plan · never cut a user requirement silently
 - At most 3 re-plans per job. When used up and it still does not settle, stop re-planning, finish the parts that can be done, and report what is still undecided
-- **Requirements change mid-job** (reason 3): keep the old result first (move or copy to `_to_delete/` or the first round's folder) → check the old result against the new criteria to see which items fail → redo only the failing pieces → count as 1 re-plan
+- **Requirements change mid-job** (reason 3): keep the old result first (move or copy to `.workspace/` or the first round's folder) → check the old result against the new criteria to see which items fail → redo only the failing pieces → count as 1 re-plan
 - Also record the re-plan as 1 row in "การตัดสินใจ" (decisions) (`decision-desk/decision-log`)
 
 Work whose path is clear from the start does not need this part. If the plan never needs adjusting, do not create a v2 for show.

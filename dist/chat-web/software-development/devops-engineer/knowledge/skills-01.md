@@ -677,7 +677,7 @@ Do not use when: writing a Dockerfile or image for a real deploy → [`kubernete
 | Project files | The real folder is attached at `/work`; edits show on the machine at once | A copy lives in a volume; the real folder is attached read-only at `/src` |
 | Who edits files | Claude Code on the machine edits files as usual (`sandbox.ps1 claude` does not work in this mode) | Claude Code **inside the lab** (`sandbox.ps1 claude`) |
 | Who runs commands | Sent into the lab with `sandbox.ps1 exec "..."` | Claude Code in the lab runs them itself, with no permission prompt |
-| How results come back | Already in the folder | `sandbox.ps1 sync` → a patch in `_to_delete\sandbox\`, then the person runs `git apply` |
+| How results come back | Already in the folder | `sandbox.ps1 sync` → a patch in `.workspace\sandbox\`, then the person runs `git apply` |
 | Use when | Daily work while a person is watching | Overnight work · risky work · trying several paths that need separate machines (one lab per path) |
 
 You can add `-Locked` to either mode. It blocks outbound internet, leaving only the hosts in `allowlist.txt`. It suits work that runs code you do not yet trust.
@@ -723,7 +723,7 @@ If the script breaks on another machine, use the `bug-fix` playbook on the scrip
 
 **Agent rules when a project has `.sandbox/`**
 - Run install · build · test · dev server · migration and any script through `sandbox.ps1 exec`. Never run them on the machine.
-- The project's app-checking skill (`test-automation`) runs Playwright headless in the lab, then copies the images out with `docker compose cp` into `_to_delete/`.
+- The project's app-checking skill (`test-automation`) runs Playwright headless in the lab, then copies the images out with `docker compose cp` into `.workspace/`.
 - If the lab is stopped, you may `up` it yourself (reversible). If the lab breaks beyond repair, you may `reset` it yourself, because what is in the lab is not the user's. **Exception:** an isolated lab that has not been `sync`ed must be synced first, then reset.
 
 ---
@@ -737,7 +737,7 @@ If the script breaks on another machine, use the `bug-fix` playbook on the scrip
 | Let Claude Code in the lab control the browser itself | Exploring web pages that have no script yet | Install the Playwright MCP server in the lab (the project's `.mcp.json`) and run it headless |
 
 - The browser in the lab has no accounts, cookies, or user passwords. Log in only with the project's test accounts.
-- Copy images and videos from tests out to `_to_delete/` with `docker compose cp`.
+- Copy images and videos from tests out to `.workspace/` with `docker compose cp`.
 - Playwright MCP quirks (root, `--browser`, screenshot paths, click timeouts): [references/playwright-mcp.md](playwright-mcp.md).
 - The user's own browser on the machine (the logged-in Chrome) is for real websites that need a real account, and follows that tool's rules. It is not a place to test.
 
@@ -2219,7 +2219,7 @@ The owner gives several asks in one message, and doing one of them then reportin
 **Build a tool, not handwork**
 - Mechanical work (same change in more than 10 places · many documents from a template · checking every row) becomes a script, tried on a sample first.
 - The tool gives the same result when rerun and prints what changed, what was skipped and what failed.
-- A one-off script goes in `_to_delete/`; a reused one goes in `scripts/`.
+- A one-off script goes in `.workspace/`; a reused one goes in `scripts/`.
 
 **Proceed on reversible work**
 - If the work can be undone, do it and let them look; do not ask "ให้ทำต่อไหม" after each step of ordered work.
@@ -2292,7 +2292,7 @@ Part rules: every task end has a status table in the central file and the reply,
 1. **Size the task and pick a budget before touching it** (section 2), then pick the steps into a todo list
 2. **Every piece sent to a worker has a 5-item brief** (section 5). No brief, no dispatch · send only the relevant files
 3. **Do → check → fix → recheck until it passes**, using outside evidence (tool output · tests · official sources · `reviewer`) · If it fails, fix the root cause and recheck the original item and the fixed spot
-   - **Scratch files stay in the work folder**: any check script or copy you make goes in `_to_delete/<YYYY-MM-DD>-<topic>/` under the work folder, never `/tmp` or `%TEMP%`, because files outside the folder are invisible to the user and to review (bench 2026-11-28: 5 runs wrote check scripts to `%TEMP%`) · this says where, not that you must add a mutation harness: the before/after test run above is enough evidence (bench 2026-11-29: a kept mutation script made t11 2.5 times dearer with the same score) · if you do break code on purpose, restore it from a copy in `_to_delete/`, not `git stash`, which also takes other agents' uncommitted files
+   - **Scratch files stay in the work folder**: any check script or copy you make goes in `.workspace/<YYYY-MM-DD>-<topic>/` under the work folder, never `/tmp` or `%TEMP%`, because files outside the folder are invisible to the user and to review (bench 2026-11-28: 5 runs wrote check scripts to `%TEMP%`) · this says where, not that you must add a mutation harness: the before/after test run above is enough evidence (bench 2026-11-29: a kept mutation script made t11 2.5 times dearer with the same score) · if you do break code on purpose, restore it from a copy in `.workspace/`, not `git stash`, which also takes other agents' uncommitted files
    - **The final check comes last**: write the decision log, the status table in `CONTEXT.md`, the report or `DECISIONS.md` first, then run the tests or the final check, then answer. Editing any file after the last check leaves that edit unchecked (bench 2026-11-28: most runs wrote `DECISIONS.md` after the last test)
    - Small task, or medium task the hook says the lead may do alone → check it yourself and add `ข้ามรีวิว: <reason>` (review skipped; conditions in `review-gate`) · Touching ≥ 3 files needs a fresh reviewer or this line
    - **Code task that has tests and is not risky: tests before the reviewer** (risky = touches money · law · health · personal data · cannot be undone) · Client-bound code that avoids these topics may use this path, with a `sonnet` reviewer — the lead runs the test before the fix to see it fail and after to see it pass = first-layer evidence · One round of a fresh `reviewer` that gets the diff + test command + results, checks only the diff, runs the tests once, and does not survey the repo · Round 2 only if round 1 finds a `สูง` (high) item
@@ -2731,7 +2731,7 @@ Code items with the same status can be merged into an ID range (`FR-001 ถึ�
 - **`git status` clean** → give the subagent `isolation: worktree` and set `"worktree": { "baseRef": "head" }` in `.claude/settings.json` · if not set, the worktree branches from the main branch on the remote = old code.
 - **There is uncommitted work** (normal, because commit has to wait for approval) → the built-in worktree cannot see that work · the team lead creates the worktree itself without committing and without touching a branch (put `.claude/worktrees/` in `.git/info/exclude` first, and do not touch the user's `.gitignore`):
   ```bash
-  W=.claude/worktrees/<ชิ้น>; P=_to_delete/patches; mkdir -p "$P"
+  W=.claude/worktrees/<ชิ้น>; P=.workspace/patches; mkdir -p "$P"
   base=$(git stash create); base=${base:-HEAD}       # ถ่ายภาพไฟล์ที่ track ไว้ โฟลเดอร์งานไม่เปลี่ยน
   git worktree add --detach "$W" "$base"
   git ls-files --others --exclude-standard -z -- . ':!.claude/worktrees' | xargs -0 -r -I{} cp --parents {} "$W/"   # ไฟล์ใหม่ที่ยังไม่ track
@@ -2913,7 +2913,7 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
 `IMPROVEMENTS.md` records knowledge found during the work. The learning round looks at where the team went wrong, then proposes changes to the team (skill · playbook · agent · checker · rule).
 
-1. **During the work.** Create the folder `.claude/superuser/` from the first job (inside: `CONTEXT.md` · `log/` · `inbox/` · `learn/` · see [`team-files`](team-files.md) for what gets committed · temporary things go to `_to_delete/`).
+1. **During the work.** Create the folder `.claude/superuser/` from the first job (inside: `CONTEXT.md` · `log/` · `inbox/` · `learn/` · see [`team-files`](team-files.md) for what gets committed · temporary things go to `.workspace/`).
    - **The hook logs by itself.** Once this folder exists, the plugin's hook records every action to `.claude/superuser/log/<date>/<agent>.jsonl` (1 file per agent; `main` is the lead and the user's messages) and writes a human-readable summary to `log/SUMMARY.md` each time the lead finishes a round.
    - **User-correction flag.** The hook sets `correction: true` when a user message sounds like a correction (ไม่ใช่ · ผิด · อย่า · บอกแล้ว · แก้ใหม่ — "no" · "wrong" · "don't" · "I told you" · "redo").
    - **The log stays on the user's machine only** and secrets are already stripped. Old projects that have `.superuser/` at the root can still be read by the hook; move it into `.claude/superuser/` when convenient.
@@ -2975,7 +2975,7 @@ The one flow in brief: **review package → reviewer holds lenses (checklists) �
 
 ## 1 · Review package
 
-The lead creates the folder `_to_delete/<task folder>/review-<round>/` and puts 4 files in it. The reviewer reads from the files, not from a chat retelling.
+The lead creates the folder `.workspace/<task folder>/review-<round>/` and puts 4 files in it. The reviewer reads from the files, not from a chat retelling.
 
 | File | Contents | Who reads |
 |---|---|---|
@@ -3144,9 +3144,9 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
 ## Location
 
-The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/` · `assets/` · `qa/` · `_to_delete/` · `.claude/` · code folders), so SuperUser's working files live in `.claude/superuser/`. Only the lead writes them (except `handoff/<id>.md`, where a worker may append its own handover note).
+The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/` · `assets/` · `qa/` · `.workspace/` · `.claude/` · code folders), so SuperUser's working files live in `.claude/superuser/`. Only the lead writes them (except `handoff/<id>.md`, where a worker may append its own handover note).
 
-**Commit rules (one place; other files link here).** `CONTEXT.md` · `HISTORY.md` · `IMPROVEMENTS.md` may go in git. An agent commits as it goes, per rule 9 of `SKILL.md`: 1 step that passes its check = 1 commit on the work branch per `workspace-rules/commit-log`, without being told (owner 2026-12-21: "อยากให้ทำไป commit ไปเองเลย"). Only when the user, the "กติกา" (rules) section in `CONTEXT.md` or `docs/AGENT-LOOP.md` says not to commit → put the suggested commit message in the answer. Do not push unless the user orders it, or the **`git อัตโนมัติ`** (automatic git) line in "กติกา" is `auto`. `log/` · `inbox/` · `learn/` · `handoff/` · `notes/` · `ledger/` · `out-of-scope/` · `state.json` and `_to_delete/` are not committed and go in `.gitignore`, because the log holds internal file names and commands.
+**Commit rules (one place; other files link here).** `CONTEXT.md` · `HISTORY.md` · `IMPROVEMENTS.md` may go in git. An agent commits as it goes, per rule 9 of `SKILL.md`: 1 step that passes its check = 1 commit on the work branch per `workspace-rules/commit-log`, without being told (owner 2026-12-21: "อยากให้ทำไป commit ไปเองเลย"). Only when the user, the "กติกา" (rules) section in `CONTEXT.md` or `docs/AGENT-LOOP.md` says not to commit → put the suggested commit message in the answer. Do not push unless the user orders it, or the **`git อัตโนมัติ`** (automatic git) line in "กติกา" is `auto`. `log/` · `inbox/` · `learn/` · `handoff/` · `notes/` · `ledger/` · `out-of-scope/` · `state.json` and `.workspace/` are not committed and go in `.gitignore`, because the log holds internal file names and commands.
 
 | Where | What it keeps | Rules |
 |---|---|---|
@@ -3159,7 +3159,7 @@ The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/`
 | `.claude/superuser/outbound/` | Draft messages to outsiders awaiting the user to send | The lead writes them · actually sending needs approval · details in [`playbook-unattended-run`](../../../playbooks/playbook-unattended-run.md) item 5 |
 | `.claude/superuser/notes/` · `ledger/` · `out-of-scope/` · `learn/drop/` | The plan's notebook · ledger · rejected ideas · lessons dropped along the way | The lead writes them · before writing, `git check-ignore` must find it and the path must not be a symlink · details in `handoff` → `team-memory` section 8 |
 | `docs/BRIEF.md` | Summary of a big job after brainstorming, per [`brief-template`](brief-template.md) | Overwrite when the job changes direction |
-| `_to_delete/` | Temporary things · files that were "deleted" | A closed task clears its own folder (`workspace-rules` temp-file-discipline step 10) · a user's file moved here goes in the task's `backup/` and is really deleted only on the user's order |
+| `.workspace/` | Temporary things · files that were "deleted" | A closed task clears its own folder (`workspace-rules` temp-file-discipline step 10) · a user's file moved here goes in the task's `backup/` and is really deleted only on the user's order |
 
 - The hook works only in folders that have `.claude/superuser/` and does not create this folder itself.
 - Old projects that have `CONTEXT.md` · `IMPROVEMENTS.md` · `.superuser/` at the root can keep using them (the hook still reads `.superuser/`), then move into `.claude/superuser/` when convenient.
@@ -3241,7 +3241,7 @@ Problem levels use one set in every file: **สูง · กลาง · ต่�
 
 ## Splitting the work (medium tasks and up): simple, and every piece goes one way
 
-0. **Look at the whole before splitting.** For a task with many items to assess (many files · modules · documents · shops), the team lead writes a cheap scan script once (uses no tokens · discard it into `_to_delete/`) that reads only the manifest and structure: file kinds and counts · size in lines · config files (`package.json` · `plugin.json` · `*.csproj` · document headings) · who references whom, then fills the table `ชิ้น | ชนิด | เนื้อหาหนาแค่ไหน (บรรทัด · จำนวนกฎ · จำนวนข้อ) | พึ่งใคร` (piece | kind | how dense (lines · rule count · item count) | depends on) before laying out the graph in item 1 · reason: if you split by folder name without looking at which pieces are dense, a dense piece lands on a worker that is too small and a thin piece uses a whole worker · hand out work by kind and density: a dense piece or one that needs decisions → a high enough model tier · a thin or mechanical piece (fill in a template · move files · count) → may be bundled at 20–50k per piece under the exception in `SKILL.md` section 5, and uses `haiku` · choose `model` and `effort` per piece by the 0–3 ladder in `SKILL.md` section 5 to get the most work per token (one tier for the whole set is too costly on thin pieces and fails on dense ones) · this overview table is the data for item 2 (size) and the rank in item 4
+0. **Look at the whole before splitting.** For a task with many items to assess (many files · modules · documents · shops), the team lead writes a cheap scan script once (uses no tokens · discard it into `.workspace/`) that reads only the manifest and structure: file kinds and counts · size in lines · config files (`package.json` · `plugin.json` · `*.csproj` · document headings) · who references whom, then fills the table `ชิ้น | ชนิด | เนื้อหาหนาแค่ไหน (บรรทัด · จำนวนกฎ · จำนวนข้อ) | พึ่งใคร` (piece | kind | how dense (lines · rule count · item count) | depends on) before laying out the graph in item 1 · reason: if you split by folder name without looking at which pieces are dense, a dense piece lands on a worker that is too small and a thin piece uses a whole worker · hand out work by kind and density: a dense piece or one that needs decisions → a high enough model tier · a thin or mechanical piece (fill in a template · move files · count) → may be bundled at 20–50k per piece under the exception in `SKILL.md` section 5, and uses `haiku` · choose `model` and `effort` per piece by the 0–3 ladder in `SKILL.md` section 5 to get the most work per token (one tier for the whole set is too costly on thin pieces and fails on dense ones) · this overview table is the data for item 2 (size) and the rank in item 4
 1. **Lay out the whole graph before handing out the first piece**: break it down until every piece of the whole task is visible, and do not hand out part by part, because a piece that looks small may be blocking the longest chain, and the order will be wrong if you cannot see it all · a large piece = work that does more than about 1 page or 1 full file, or has 5 or more rules or test cases · fewer than 2 large pieces → the team lead does it in one pass itself, no split
 2. **Estimate the size of every piece** as a rough total in tokens (e.g. 40k), then multiply by the k value for that step from `superuser/model-scorecard` section "ขนาดจริงต่อที่ประเมิน" (actual size per estimate) (none yet → 1) · for a piece whose size is completely unknown, use the PERT expected value (O + 4M + P) ÷ 6 for that step from the section "ขนาดชิ้นงานจากงานเก่า" (piece sizes from past work) in the same report (a step with fewer than 5 samples must not use it) · put the line `ขนาด: <N>k` in the brief; the hook records it so the scorecard can compare it with actual use, making the k value more accurate with every task
 3. **Lay down the shared things first**: outline · data shape · templates · shared names · shared files, done by the team lead alone · workers must not edit them · if one must change → tell the team lead

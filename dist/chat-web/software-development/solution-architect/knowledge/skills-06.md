@@ -18,9 +18,9 @@ Everything runs on local tools: the Python scripts in `scripts/` (standard libra
 
 ## 1 · Before opening the target (every time)
 
-1. **Authorization record** — record on line 1 of `_to_delete/re/<ชื่อเป้าหมาย>/ledger.md` and in the report header why you have the right: user's own file · client contract · licence permitting analysis · CTF · isolated malware sample; otherwise stop ([evidence-ledger](references/evidence-ledger.md)). Reuse an existing ledger for the same SHA-256, a reason already stated in the user's message, or a standing line in `CONTEXT.md` / `~/.claude/superuser-style.md` without asking again. Only targets outside that scope need confirmation.
+1. **Authorization record** — record on line 1 of `.workspace/re/<ชื่อเป้าหมาย>/ledger.md` and in the report header why you have the right: user's own file · client contract · licence permitting analysis · CTF · isolated malware sample; otherwise stop ([evidence-ledger](references/evidence-ledger.md)). Reuse an existing ledger for the same SHA-256, a reason already stated in the user's message, or a standing line in `CONTEXT.md` / `~/.claude/superuser-style.md` without asking again. Only targets outside that scope need confirmation.
 2. **Scope stays with the target and the agreed steps** — write down the file name, the goal, the questions and the steps you will take. Do not extend to other files, processes, devices or websites, and do not add actions the user did not ask for. If the user says only "my app", ask which one. Never pick up a file you found nearby instead.
-3. **Work on a copy** — copy the target into the work folder first and never edit the original. Put extracted results in `_to_delete/re/<ชื่อเป้าหมาย>/`, not in the user's source. Record the SHA-256 and the origin of the target (`certutil -hashfile <ไฟล์> SHA256` on Windows · `sha256sum` elsewhere).
+3. **Work on a copy** — copy the target into the work folder first and never edit the original. Put extracted results in `.workspace/re/<ชื่อเป้าหมาย>/`, not in the user's source. Record the SHA-256 and the origin of the target (`certutil -hashfile <ไฟล์> SHA256` on Windows · `sha256sum` elsewhere).
 4. **Agree the goal of the work** — explain a feature · recover a file format or algorithm · recover lost source · compare the deployed build with the repo · rebuild in our own language. Each goes to a different depth. If unclear, pick the shallowest depth that answers the request and list it under ตัดสินใจเอง.
 
 ## 2 · Safety: always ask, and what you never do
@@ -144,7 +144,7 @@ Use the Thai report template and the 4 evidence-layer templates (`codebase-map`,
 ## Short rules
 
 - If triage finds an obfuscator, stop and report how much harder the work will be.
-- Write long output (strings · dumps · recovered code) to files under `_to_delete/re/…` and read only the parts you need. Every script has `--self-test`, so try it the first time on a new machine.
+- Write long output (strings · dumps · recovered code) to files under `.workspace/re/…` and read only the parts you need. Every script has `--self-test`, so try it the first time on a new machine.
 
 ## References
 
@@ -179,7 +179,7 @@ It reports: SHA-256 · `.dex` files · native libs by ABI · .NET assemblies · 
 
 | framework | where the code is | tool |
 |---|---|---|
-| Java · Kotlin | `classes*.dex` | jadx: `jadx -d _to_delete/re/<name>/jadx <apk>` |
+| Java · Kotlin | `classes*.dex` | jadx: `jadx -d .workspace/re/<name>/jadx <apk>` |
 | Xamarin · .NET for Android | `assemblies/*.dll` | `ilspycmd` (see [native-binaries](native-binaries.md#2--net)) |
 | Flutter | `lib/<abi>/libapp.so` (compiled Dart) | blutter (MIT, the user installs it) recovers method names and pseudo-code for the Dart versions it supports · otherwise only strings and symbols with `pe_elf_info.py` |
 | React Native | `assets/index.android.bundle` | JavaScript or Hermes bytecode · for JS use [javascript-electron](javascript-electron.md) · for Hermes, `python -I scripts/triage.py assets/index.android.bundle` says `Hermes bytecode` and the bytecode version when the file starts with the Hermes magic; then hermes-dec (AGPL-3.0) as an outside tool only, matched to that version |
@@ -222,7 +222,7 @@ Ideas adapted from REA's `evidence-workflows.md` (MIT · © 2026 morluto), rewri
 
 ## 1 · Authorization record
 
-One file per target: `_to_delete/re/<ชื่อเป้าหมาย>/ledger.md` · write the top part before opening the target file.
+One file per target: `.workspace/re/<ชื่อเป้าหมาย>/ledger.md` · write the top part before opening the target file.
 
 ```markdown
 # <ชื่อเป้าหมาย>
@@ -342,11 +342,11 @@ A signature only says something is there. It does not confirm the structure of t
 ## 3 · Extract
 
 ```bash
-unblob -e _to_delete/re/<ชื่อ>/unblob <image>       # แตกทุกชั้นลงโฟลเดอร์แยก
-binwalk -e -C _to_delete/re/<ชื่อ>/binwalk <image>  # ทางเลือก ถ้ามีแค่ Binwalk
+unblob -e .workspace/re/<ชื่อ>/unblob <image>       # แตกทุกชั้นลงโฟลเดอร์แยก
+binwalk -e -C .workspace/re/<ชื่อ>/binwalk <image>  # ทางเลือก ถ้ามีแค่ Binwalk
 ```
 
-- Always extract into a new folder under `_to_delete/re/`. Never overwrite existing files. Check disk space first, because an image nested in many layers can grow several times when extracted.
+- Always extract into a new folder under `.workspace/re/`. Never overwrite existing files. Check disk space first, because an image nested in many layers can grow several times when extracted.
 - The commands in this section were not tried on the machine where this document was written, because it has no Binwalk or Unblob (`ยังไม่ได้ตรวจ`, not yet checked). Read `--help` for the version the user installed before running.
 
 ## 4 · Read the extracted result
@@ -373,10 +373,10 @@ Ideas adapted from REA's `javascript-applications.md` (MIT · © 2026 morluto), 
 
 | Where the app keeps its code | What to do |
 |---|---|
-| `resources/app.asar` | Run `python -I scripts/asar_extract.py list <app.asar>` first, then `extract <app.asar> _to_delete/re/<ชื่อ>/app` |
+| `resources/app.asar` | Run `python -I scripts/asar_extract.py list <app.asar>` first, then `extract <app.asar> .workspace/re/<ชื่อ>/app` |
 | `resources/app.asar.unpacked/` | Files kept outside the archive (often `.node` and binaries). Copy this folder next to the extracted output |
 | `resources/app/` | The code is not packed. Read it directly |
-| One exe with no `resources/` (built by Node SEA, `deno compile` or `bun build --compile`) | Run `python -I scripts/js_runtime_bundle.py <exe>` to name the runtime and list the embedded modules and assets, then `--extract _to_delete/re/<ชื่อ>/js` |
+| One exe with no `resources/` (built by Node SEA, `deno compile` or `bun build --compile`) | Run `python -I scripts/js_runtime_bundle.py <exe>` to name the runtime and list the embedded modules and assets, then `--extract .workspace/re/<ชื่อ>/js` |
 | Web app | Load the bundle from the user's own site, or take it from the build folder (see [web-and-network](web-and-network.md)) |
 
 - `asar_extract.py` rejects paths that contain `..`, full paths or drive letters, so no file lands outside the target folder. It skips symlinks. It warns when a file does not match the integrity hash in the header (the archive was changed after the build).
@@ -394,14 +394,14 @@ Ideas adapted from REA's `javascript-applications.md` (MIT · © 2026 morluto), 
 5. `.node` files (native modules) — these are binaries, so continue with [native-binaries](native-binaries.md)
 
 ```bash
-grep -rnoE "ipc(Main|Renderer)\.(handle|on|invoke|send)\(['\"][^'\"]+" _to_delete/re/<ชื่อ>/app --include=*.js | head -50
+grep -rnoE "ipc(Main|Renderer)\.(handle|on|invoke|send)\(['\"][^'\"]+" .workspace/re/<ชื่อ>/app --include=*.js | head -50
 ```
 
 ## 3 · Recover the original from source maps
 
 ```bash
-python -I scripts/sourcemap_list.py _to_delete/re/<ชื่อ>/app                    # maps found · original file names
-python -I scripts/sourcemap_list.py _to_delete/re/<ชื่อ>/app --extract _to_delete/re/<ชื่อ>/src
+python -I scripts/sourcemap_list.py .workspace/re/<ชื่อ>/app                    # maps found · original file names
+python -I scripts/sourcemap_list.py .workspace/re/<ชื่อ>/app --extract .workspace/re/<ชื่อ>/src
 ```
 
 - A map with `sourcesContent` has the original text (TypeScript · JSX) embedded. The script writes it out and strips `webpack://`, `..` and drive letters, so no file lands outside the folder.
@@ -525,7 +525,7 @@ These items are in section IX, which is a reason MetaQuotes can suspend service 
 
 ## 2 · Permission gate before starting
 
-Get the answers to these 2 questions and write them in the first line of `_to_delete/re/<ชื่อ EA>/ledger.md`, using the form in [evidence-ledger](evidence-ledger.md) section 1. Take them from the user's message, `CONTEXT.md` or `~/.claude/superuser-style.md` when they are already there, and ask only for what is missing, because the origin decides what is legal and cannot be guessed:
+Get the answers to these 2 questions and write them in the first line of `.workspace/re/<ชื่อ EA>/ledger.md`, using the form in [evidence-ledger](evidence-ledger.md) section 1. Take them from the user's message, `CONTEXT.md` or `~/.claude/superuser-style.md` when they are already there, and ask only for what is missing, because the origin decides what is legal and cannot be guessed:
 
 1. Where did this file come from (self-written · commissioned · bought on MQL5 Market · bought outside Market · free from a group or website)
 2. What will the rewrite be used for (own use on one account · use inside a company · distribute · sell)
@@ -582,7 +582,7 @@ Do not put in `Login=` to fake the account number for an EA that locks to an acc
 
 **4.4 Export results**: the `.htm` file from `Report=` holds Orders and Deals tables (Deals columns: Time · Deal · Symbol · Type · Direction · Volume · Price · Order · Commission · Swap · Profit · Balance · Comment, per an [mql5.com article](https://www.mql5.com/en/articles/5436); these are the names the article's author used (`(รอยืนยัน)` against a real report)). From the screen, right-click the result tab → Report → HTML or Open XML (menu names from a third-party manual (`(รอยืนยัน)`)). Record the SHA-256 of every report as evidence. A terminal set to Thai may give Thai column headings, so set the terminal to English before exporting (`ยังไม่ได้ตรวจ`, not yet checked).
 
-**4.5 Observation table**: 1 row per trade, in the file `_to_delete/re/<ชื่อ EA>/trades.md` or a CSV:
+**4.5 Observation table**: 1 row per trade, in the file `.workspace/re/<ชื่อ EA>/trades.md` or a CSV:
 
 | Field | What to look at |
 |---|---|
@@ -621,7 +621,7 @@ If you find martingale or grid, tell the user at once, because this style can ca
 
 ```bash
 python -I scripts/compare_trades.py original-2023.htm rewrite-2023.htm --tolerance 60 --threshold 90
-python -I scripts/compare_trades.py original.csv rewrite.csv --leg all --json > _to_delete/re/<ชื่อ EA>/compare.json
+python -I scripts/compare_trades.py original.csv rewrite.csv --leg all --json > .workspace/re/<ชื่อ EA>/compare.json
 ```
 
 The script reads the Deals table from an HTML report (UTF-16 or UTF-8) or a CSV with the headers Time · Symbol · Type · Direction, then pairs trades whose symbol, side (buy/sell) and Direction (in/out) match and whose time differs by no more than `--tolerance`. It reports % matched · % of lots matched · trades present on one side only · below `--threshold` it exits with code 1. Tested 2026-11-10 with `--self-test` and sample data we generated, 50 trades (2026-11-11 added the `--leg all` case where an entry and an exit on the same side must not be paired). Not yet tried on a real report from a terminal (`(รอยืนยัน)`).
@@ -700,7 +700,7 @@ Imports tell you a lot without decompiling:
 - ASP.NET MVC with precompiled views: `.cshtml` comes back as a class under `<Assembly>.Views.<Controller>`.
 - Xamarin or .NET for Android: the C# code is in the APK's `assemblies/*.dll` (sometimes LZ4-compressed, starting with `XALZ`). Extract that, not `classes.dex`.
 - **NativeAOT** compiles to machine code, so .NET decompilers do not work. `pe_elf_info.py` will say `dotnet: False` even though strings contain .NET namespace names. Analyze it as native (sections 1 and 3). Recovered types are not the original C#.
-- A single-file bundle (one exe holding dlls) must be extracted first. `python -I scripts/dotnet_bundle.py App.exe` lists the entries (bundle header 2.0 or 6.0, name, type, size, compressed or raw) and `--extract <name> --out _to_delete/re/<ชื่อ>/bundle` writes one entry, refusing names that leave the folder entries that inflate past their stated size, and entries that claim more than 256 MiB unless `--max-mib N` raises the ceiling; `ilspycmd -d -o <out> App.exe` does the same when ilspycmd is installed. If triage finds an obfuscator, stop and tell the user first. An obfuscated assembly gives only the outline; say so plainly.
+- A single-file bundle (one exe holding dlls) must be extracted first. `python -I scripts/dotnet_bundle.py App.exe` lists the entries (bundle header 2.0 or 6.0, name, type, size, compressed or raw) and `--extract <name> --out .workspace/re/<ชื่อ>/bundle` writes one entry, refusing names that leave the folder entries that inflate past their stated size, and entries that claim more than 256 MiB unless `--max-mib N` raises the ceiling; `ilspycmd -d -o <out> App.exe` does the same when ilspycmd is installed. If triage finds an obfuscator, stop and tell the user first. An obfuscated assembly gives only the outline; say so plainly.
 - Common `ilspycmd` options: one type → `-t Namespace.TypeName` · IL instead of C# → `-il` · class list → `-l c` · dependencies in another folder → `-r <folder>` (checked against the ICSharpCode.ILSpyCmd README 2026-10-23).
 - ReadyToRun still has IL, so it decompiles normally. A trimmed build drops unused members, so missing code does not mean it never existed. (These 2 points come from general .NET documentation and have not been checked against ILSpy.)
 
@@ -812,13 +812,13 @@ For a file triage cannot name, such as an old program's own data file:
 
 ## Python (PyInstaller)
 
-- A PE or ELF whose strings mention Python and PyInstaller. First `python -I scripts/pyinstaller_toc.py <file>` lists the archive (name · type · compressed or not · sizes) and `--extract <name> --out _to_delete/re/<ชื่อ>/py` writes one entry and prints its `.pyc` header (Python version from the magic number); it never unmarshals or runs code, and it refuses entries that claim more than 256 MiB unless `--max-mib N` raises the ceiling. PyInstaller 2.0-era cookies are not tested yet. To pull everything, pyinstxtractor (GPL-3.0) extracts the archive into `.pyc` files; pycdc or decompyle3 turns them into source for the Python versions their READMEs list.
+- A PE or ELF whose strings mention Python and PyInstaller. First `python -I scripts/pyinstaller_toc.py <file>` lists the archive (name · type · compressed or not · sizes) and `--extract <name> --out .workspace/re/<ชื่อ>/py` writes one entry and prints its `.pyc` header (Python version from the magic number); it never unmarshals or runs code, and it refuses entries that claim more than 256 MiB unless `--max-mib N` raises the ceiling. PyInstaller 2.0-era cookies are not tested yet. To pull everything, pyinstxtractor (GPL-3.0) extracts the archive into `.pyc` files; pycdc or decompyle3 turns them into source for the Python versions their READMEs list.
 - `python -I scripts/triage.py <file>` notes a PyInstaller archive when it finds the cookie (magic `MEI\x0c\x0b\x0a\x0b\x0e`) in the last 64 KiB, and prints `python_version`, the Python library name and `pkg_length` from it. The cookie is only the entry point to the archive: extraction still needs pyinstxtractor.
 - These tools read the file and do not run the target. Record the Python version the archive names, because it decides how much comes back.
 
 ## Java JAR
 
-- A ZIP with `META-INF/MANIFEST.MF` (its `Main-Class` is the entry point). Decompile with Vineflower or CFR into `_to_delete/re/<ชื่อ>/`.
+- A ZIP with `META-INF/MANIFEST.MF` (its `Main-Class` is the entry point). Decompile with Vineflower or CFR into `.workspace/re/<ชื่อ>/`.
 - To check a deployed JAR against the repo, run `compare_members.py` on the decompiled tree and the source, as for .NET.
 
 ## Linux, Python, VS Code and container packages
@@ -934,7 +934,7 @@ Ask the user in one message that says everything, then wait for the answer:
 - What will run (full command) · on which file or app · where (which container, or which emulator) · for how long · what will be collected
 - Whether the target may reach the network (default: off)
 
-**Run plan, one yes (owner 2026-12-17: stop re-asking for each step of an agreed run).** When every step runs inside a throwaway `infra-and-deploy` container with `--network none` and only the `_to_delete/re/` work folder mounted, write the whole plan in that one message: the numbered commands, the target's SHA-256, the container image and the time box. One yes covers every step in the list, and the plan is copied into the ledger. When the user already agreed in advance ("I agree to everything, don't ask again"), still show the plan before the first command runs, then take their next go (for example "the file is in place") as the yes and run every step without asking again; do not add a separate yes question (owner 2026-12-17: fewer questions). Ask again only for a command not on the list, a longer time box, network on, a run on the user's machine or a real device, or sending anything off the machine. The browser row in section 3 and device changes stay ask-every-time, because they act on things outside the container.
+**Run plan, one yes (owner 2026-12-17: stop re-asking for each step of an agreed run).** When every step runs inside a throwaway `infra-and-deploy` container with `--network none` and only the `.workspace/re/` work folder mounted, write the whole plan in that one message: the numbered commands, the target's SHA-256, the container image and the time box. One yes covers every step in the list, and the plan is copied into the ledger. When the user already agreed in advance ("I agree to everything, don't ask again"), still show the plan before the first command runs, then take their next go (for example "the file is in place") as the yes and run every step without asking again; do not add a separate yes question (owner 2026-12-17: fewer questions). Ask again only for a command not on the list, a longer time box, network on, a run on the user's machine or a real device, or sending anything off the machine. The browser row in section 3 and device changes stay ask-every-time, because they act on things outside the container.
 
 If the user answers no, record it in the authorization record's field "การรันที่ถูกปฏิเสธ" (runs refused) and never ask again with the same command. Continue as far as static work allows, and record the missing part as an unknown.
 
@@ -942,7 +942,7 @@ If the user answers no, record it in the authorization record's field "การ
 
 | Target | Where to run |
 |---|---|
-| Unknown origin · untrusted · malware | `infra-and-deploy` container only · network off (`--network none`) unless the user allows it · mount no user folder except the work folder in `_to_delete/re/` |
+| Unknown origin · untrusted · malware | `infra-and-deploy` container only · network off (`--network none`) unless the user allows it · mount no user folder except the work folder in `.workspace/re/` |
 | The user's own software that the user already runs every day | The user's machine is allowed, if the user permits |
 | Android app | An emulator created for this job, not a personal phone |
 | Untrusted Windows app | A Linux container cannot run it · use Windows Sandbox (skill [`windows-sandbox`](../../windows-sandbox/SKILL.md)), which runs it and brings back the output, or a VM the user prepares |
@@ -1102,9 +1102,9 @@ The user clicks; the agent does not drive the browser:
 
 1. Open DevTools (F12) → Network tab → tick "Preserve log"
 2. Do the steps to be observed, once
-3. Right-click in the list → "Save all as HAR" (Chrome · Edge), then put the file in `_to_delete/re/<ชื่อ>/`
+3. Right-click in the list → "Save all as HAR" (Chrome · Edge), then put the file in `.workspace/re/<ชื่อ>/`
 
-**A HAR holds cookies, tokens and personal data in full.** Treat it as a secret: keep it in `_to_delete/`, never commit it, never pass it on, and tell the user to delete it when the job ends. If a real session was used, advise the user to log out after recording so the tokens in the file expire.
+**A HAR holds cookies, tokens and personal data in full.** Treat it as a secret: keep it in `.workspace/`, never commit it, never pass it on, and tell the user to delete it when the job ends. If a real session was used, advise the user to log out after recording so the tokens in the file expire.
 
 ### 2.1 · Recording a HAR with a script: 3 traps (example from that job: a flight search site)
 
@@ -1150,7 +1150,7 @@ Use when there is no saved capture and you must see the requests of a non-browse
 
 - Use only on authorized test systems or accounts, never real accounts holding customer data.
 - State the side effects before starting: the mitmproxy CA certificate must be installed on the machine or device, and a proxy must be set. An app with certificate pinning will not connect; record that as an unknown and never modify the app to get around it.
-- Save the results to a file with `mitmdump -w _to_delete/re/<ชื่อ>/flows.mitm`, then read only parts.
+- Save the results to a file with `mitmdump -w .workspace/re/<ชื่อ>/flows.mitm`, then read only parts.
 - At the end, restore everything: remove the CA certificate · turn off the proxy · record in the evidence ledger that it was restored.
 - A flow file holds cookies and tokens like a HAR. Handle it the same way as section 2.
 
@@ -1520,7 +1520,7 @@ Cost: about 3–5 times the work of a single style. Use it when you set a projec
 
 ## 1 · Prepare before launching
 
-1. **Survey** (1 middleman agent, read-only) → `_to_delete/cover-lab/survey/SURVEY.md`: app description · main verbs · logo files · colors · fonts · main-screen images from the mockup · image of the current cover, page 1 (Word through COM, the Windows automation interface → PDF → `pdftoppm`) with critique.
+1. **Survey** (1 middleman agent, read-only) → `.workspace/cover-lab/survey/SURVEY.md`: app description · main verbs · logo files · colors · fonts · main-screen images from the mockup · image of the current cover, page 1 (Word through COM, the Windows automation interface → PDF → `pdftoppm`) with critique.
 2. **Research** (1 middleman agent, in parallel with step 1) → `research/RESEARCH.md`: good-looking tech-company covers · trends · cheap-looking things · image techniques done in code · Word limits · every claim has a URL.
 3. **Same brief for every designer**, `BRIEF.md`. Every designer reads `EXAMPLES.md` and looks at the overview sheet of real covers first (`cover-real-examples.md`). Start from the cover builder that already builds in Word; do not rewrite it. The brief lists the deliverables (an SRS cover for every project · the image set for BRD/SRS/ARCH · at least 1 print cover · repeatable `src/` · `METHOD.md` ≤ 90 lines), the hard rules (items 3 and 9 of cover-design.md), and a ban on opening other designers' folders.
 4. **The team lead keeps the voting criteria** and does not send them to designers (put them in the scratchpad, not in `cover-lab/`).
@@ -1533,7 +1533,7 @@ Cost: about 3–5 times the work of a single style. Use it when you set a projec
 | B | The app as hero, magazine-cover style · real mockup screens placed with intent |
 | C | Logo shapes as architecture · type as structure · no illustration, screenshot, or glow |
 
-- Use a large-tier model · launch all 3 in one message · one folder each: `_to_delete/cover-lab/attempt-<A|B|C>/`.
+- Use a large-tier model · launch all 3 in one message · one folder each: `.workspace/cover-lab/attempt-<A|B|C>/`.
 - **Each agent needs Bash** so it can render and look at its own images (cap of 3 fix rounds). Before launching, check the tool list of the agent as **installed**. History: in the real bake-off (2026-10-15), the installed `graphic-designer` of plugin version 2.3.0 had no Bash (the current version in the repo has it). All 3 designers therefore sent code they had never seen rendered. The team lead had to render it and send a fresh `general-purpose` agent to do the fix round. If there is no Bash, use `general-purpose` and attach the designer role in the instruction.
 
 ## 3 · 3 reviewers — read-only, different angles, same criteria
@@ -1557,7 +1557,7 @@ Then vote: `overall` 1 style · `per_project` the best style for each project ·
 
 ## 5 · Merge the results
 
-1 new agent (with Bash) works in `_to_delete/cover-lab/final/`: use the per-project winning style · bring in the voted `steal` pieces · fix what reviewers flagged · make 300 dpi background images for every document · build a sample .docx with `brandkit.py` and render it in real Word to look at it · write `NOTES.md`.
+1 new agent (with Bash) works in `.workspace/cover-lab/final/`: use the per-project winning style · bring in the voted `steal` pieces · fix what reviewers flagged · make 300 dpi background images for every document · build a sample .docx with `brandkit.py` and render it in real Word to look at it · write `NOTES.md`.
 Do not overwrite the user's .docx. Build a new render from the source markdown. (Origin of this rule: SQT-Marketplace prompt set `prompt/software-development/new-project-prompt.md`, version 14, which lives outside this plugin.)
 
 ## First real result (2026-10-15 · the full reviewer report was in `_to_delete/cover-lab/votes.md` of the repo at the time, a temporary file)
@@ -1951,7 +1951,7 @@ Page style: logo cover centred on the page · table of contents · tables with a
 1. Write the content in `docs/src/<name>.md` (the permanent source, per `workspace-rules/document-naming` item 1) following `design-gate/polished-document-style` (plugin `superuser`). Add front matter (section 2). If there is no `doc-theme` yet, **search for references first:** take the project's keywords and search live as in `design-gate/design-references` (plugin `superuser`), type `document`, then pull colours from the chosen work. Use the stored colour library when live search is not possible.
 2. Run `python scripts/md_to_docx.py docs/src/<name>.md -o docs/<deliverable-file-name>.docx --pdf`
    - The script uses `brandkit.py` from `document-design/scripts/` next to it, and needs `python-docx`.
-   - `--pdf` uses Word on Windows (it also updates the table of contents). Without Word, it uses LibreOffice. This PDF is for the checks in section 5. Deliver it only for a user manual or when the client asks. Otherwise move it to `_to_delete/` (`workspace-rules/document-naming` item 1).
+   - `--pdf` uses Word on Windows (it also updates the table of contents). Without Word, it uses LibreOffice. This PDF is for the checks in section 5. Deliver it only for a user manual or when the client asks. Otherwise move it to `.workspace/` (`workspace-rules/document-naming` item 1).
 3. Convert the PDF to images and **open every page** as in section 5. If you find a problem, fix it in the .md and rerun.
 4. Name the deliverable file per `workspace-rules/document-naming` (plugin `superuser`), for example `clinic-rpt-project-v0.1.docx`
 
@@ -2007,7 +2007,7 @@ A line before a table (a lead-in paragraph or a note box) is tied to stay on the
 ## 5 · Check by eye. Never skip.
 
 ```bash
-python -c "import pymupdf; d=pymupdf.open('report.pdf'); [p.get_pixmap(dpi=70).save(f'_to_delete/p{i+1:02}.png') for i,p in enumerate(d)]"
+python -c "import pymupdf; d=pymupdf.open('report.pdf'); [p.get_pixmap(dpi=70).save(f'.workspace/p{i+1:02}.png') for i,p in enumerate(d)]"
 ```
 
 Open the image of every page (Read tool) and go through the checks:
@@ -2476,8 +2476,8 @@ a table with more than 6 columns should move to a landscape page (`landscape_sec
 # Check a document by eye — commands and checklist
 
 ```bash
-soffice --headless --convert-to pdf --outdir _to_delete/preview SRS.docx
-pdftoppm -png -r 80 _to_delete/preview/SRS.pdf _to_delete/preview/page      # ได้ page-1.png หรือ page-01.png (เลขเติมศูนย์ตามจำนวนหน้าทั้งหมด)
+soffice --headless --convert-to pdf --outdir .workspace/preview SRS.docx
+pdftoppm -png -r 80 .workspace/preview/SRS.pdf .workspace/preview/page      # ได้ page-1.png หรือ page-01.png (เลขเติมศูนย์ตามจำนวนหน้าทั้งหมด)
 ```
 
 Then **open and look at every page image** (Read tool) before delivery. Check these:
@@ -2847,7 +2847,7 @@ The default for `human-writing` is a **normal check**: go through the 7 points i
 - First line: the register used · the number of rounds · `ผ่านกฎ` (passed the rules) or `เหลือ N จุด` (N spots left) · if flat, say `ผ่านกฎ · อ่านแบน` with the paragraphs worth reading aloud.
 - A table of fixes across all rounds (rule code · old · new). It lets the user answer the committee about what was changed and why.
 - Spots not fixed, and why (for example wording fixed by the faculty's template · quoted speech).
-- The fixed file overwrites the original. Keep the original in `_to_delete/<task>/backup/`.
+- The fixed file overwrites the original. Keep the original in `.workspace/<task>/backup/`.
 
 Source of the review loop: skill `kode-thai` in [chakrit/kien-thai](https://github.com/chakrit/kien-thai) (MIT) · adapted with a cap on rounds, and used only on request, because the full version costs tens of thousands of tokens per round.
 
@@ -3097,7 +3097,7 @@ Thai has no spaces between words, so the program must guess where to break. If i
 
 | File | Fix |
 |---|---|
-| **.docx** (made by you or received) | Run `python scripts/thai_linebreak.py <file>.docx` after the file is built. It inserts invisible break points (U+200B) between words · tags runs as Thai · binds numbers to neighbouring words ("4 ประเด็น" does not split across lines) · the script keeps the original in `_to_delete/` beside the file; a received file → move that copy to `_to_delete/<task>/backup/` · test the script itself with `python -B scripts/thai_linebreak.py --self-test` (pythainlp not needed). |
+| **.docx** (made by you or received) | Run `python scripts/thai_linebreak.py <file>.docx` after the file is built. It inserts invisible break points (U+200B) between words · tags runs as Thai · binds numbers to neighbouring words ("4 ประเด็น" does not split across lines) · the script keeps the original in `.workspace/` beside the file; a received file → move that copy to `.workspace/<task>/backup/` · test the script itself with `python -B scripts/thai_linebreak.py --self-test` (pythainlp not needed). |
 | **.md before converting with pandoc** | Run the same script on the .md · code inside `` ` `` is not touched. |
 | **python-docx / docx-js** | Set the Thai language on the run (`w:lang w:bidi="th-TH"`) and the complex-script font (`w:rFonts w:cs="TH Sarabun New"`) at creation time, then run the script at the end. |
 | **HTML** | Chrome · Edge · Firefox break Thai words on their own, no ZWSP needed · set `<html lang="th">` · CSS `word-break: normal; overflow-wrap: anywhere; line-break: auto;` · use `text-align: left` for Thai content · never `word-break: break-all` (breaks mid-word). |

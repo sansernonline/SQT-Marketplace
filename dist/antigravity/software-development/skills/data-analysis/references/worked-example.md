@@ -4,7 +4,7 @@
 
 **Question:** should ad budget move from the shop to online? (section 1)
 
-**Run:** download `Sarabun-Regular.ttf` from google/fonts into `fonts/` first, then run `python assets/analyse_sales.py assets/sales-sample.csv --out _to_delete/sales --font fonts/Sarabun-Regular.ttf > output.txt`
+**Run:** download `Sarabun-Regular.ttf` from google/fonts into `fonts/` first, then run `python assets/analyse_sales.py assets/sales-sample.csv --out .workspace/sales --font fonts/Sarabun-Regular.ttf > output.txt`
 
 ```text
 [ไฟล์] sales-sample.csv · utf-8-sig · 72 แถว · 3 ช่องทาง · 24 เดือน (ม.ค. 2567 – ธ.ค. 2568)

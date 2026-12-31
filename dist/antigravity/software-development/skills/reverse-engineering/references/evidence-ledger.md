@@ -10,7 +10,7 @@ Ideas adapted from REA's `evidence-workflows.md` (MIT · © 2026 morluto), rewri
 
 ## 1 · Authorization record
 
-One file per target: `_to_delete/re/<ชื่อเป้าหมาย>/ledger.md` · write the top part before opening the target file.
+One file per target: `.workspace/re/<ชื่อเป้าหมาย>/ledger.md` · write the top part before opening the target file.
 
 ```markdown
 # <ชื่อเป้าหมาย>

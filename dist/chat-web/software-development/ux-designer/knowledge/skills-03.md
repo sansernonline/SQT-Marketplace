@@ -157,7 +157,7 @@ If you add a new row and cannot find it with Thai words, put that word in the ro
 
 **Brief:** "เว็บขายทองรูปพรรณ ร้านเก่าในเยาวราช ลูกค้า 35–60 ซื้อผ่านมือถือ" (a website selling gold jewelry, an old shop in Yaowarat, customers aged 35–60 buying on mobile)
 
-**Run:** `python scripts/design_draft.py "<โจทย์>" --out _to_delete/gold/DESIGN.md --html _to_delete/gold/gold-design-directions.html`
+**Run:** `python scripts/design_draft.py "<โจทย์>" --out .workspace/gold/DESIGN.md --html .workspace/gold/gold-design-directions.html`
 
 **Result (run 2026-10-26):** matched `gold-shop` as rank 1 · direction A luxury + palette `gold-leaf` + fonts Chonburi/Taviraj · direction B editorial + `yaowarat-red` + Trirong/Taviraj · direction C Thai craft + `thai-silk` + Anuphan/IBM Plex Sans Thai · every palette passes contrast in both modes · 5 UX rules, for example money amounts use tabular-nums and show the last update time of the price · the end of DESIGN.md says palette `night-vault` was dropped because its main color on a light background got 2.91:1 · the comparison page passed `slop_scan.py` with no findings
 
@@ -174,13 +174,13 @@ Do this every time there is a network, before drafting the 3 directions · color
 3. **Extract colors:**
    ```bash
    python scripts/brand_colors.py https://a.co.th https://b.co.th https://c.com
-   python scripts/brand_colors.py <url เดิม> --palette web-<วงการ> > _to_delete/web-palettes.csv
+   python scripts/brand_colors.py <url เดิม> --palette web-<วงการ> > .workspace/web-palettes.csv
    ```
    The result per site is brand colors ranked 1–4 with weight and source (theme-color · CSS variables such as `--primary` · frequency in CSS), the background and text colors, and the extraction date · the extractor reads only HTML and CSS and does not run JavaScript; for a site that needs JavaScript before it has content, the extractor says it could not extract; report that as is and never guess colors instead
 4. **Build 1–2 new palettes** with `--palette` · the builder uses colors shared by many sites as primary and accent, shifts the hue slightly so it matches no single brand, then works out background, text, border and status colors that pass contrast in both modes · to get 2 sets, run again with another group of sites (for example a premium group and an affordable group) and append the CSV files
 5. **Feed them to the draft:**
    ```bash
-   python scripts/design_draft.py "<โจทย์>" --extra-palettes _to_delete/web-palettes.csv
+   python scripts/design_draft.py "<โจทย์>" --extra-palettes .workspace/web-palettes.csv
    python scripts/design_draft.py "<โจทย์>" --palette "ร้านเก่า:bg=#FAF7F2,surface=#FFFFFF,text=#2B2118,text_muted=#6B5A48,primary=#8A3B12,secondary=#D9B26F,accent=#2F6F6A,border=#D8CBB8"
    ```
    `--palette` can be repeated for several sets and takes 3 forms: 8 named roles (as in the example · `secondary` may be omitted) · 8 colors in the order bg surface text text_muted primary secondary accent border · or 1–7 brand colors (the first is the main color) · light mode uses the colors passed in as they are, while on_primary, status colors and dark mode are worked out by the draft to pass contrast · `secondary` has no column in the table and is recorded in notes · colors that fail contrast or are Tailwind defaults are rejected with the reason
@@ -681,7 +681,7 @@ Not for: a quick diagram in a README · Pull Request · code note → `software-
     python scripts/check-figure-geometry.py docs/figures/src     # exit 0 = pass: diagonals, square corners, overlapping labels, lines over text
     python scripts/check-figure-source.py docs/figures/src       # every figure starts from this skill's skeleton
     ```
-    Always use multiplier 2 (1 is blurry when enlarged). Folder mode makes 2 versions per figure (full + `?embed=1`) and checks text smaller than `--min-px`, wrapped names or labels, overflow, overlapping labels: `problems: 0` and exit 0 = pass. Keep `render.py` at `docs/figures/render.py` next to `src/`, never in `_to_delete/` or a scratchpad; never delete `docs/figures/src/` (.png files are only output). Send the client a PNG; keep the HTML source in the repo.
+    Always use multiplier 2 (1 is blurry when enlarged). Folder mode makes 2 versions per figure (full + `?embed=1`) and checks text smaller than `--min-px`, wrapped names or labels, overflow, overlapping labels: `problems: 0` and exit 0 = pass. Keep `render.py` at `docs/figures/render.py` next to `src/`, never in `.workspace/` or a scratchpad; never delete `docs/figures/src/` (.png files are only output). Send the client a PNG; keep the HTML source in the repo.
 11. If a figure comes out wrong (missing arrowhead, line to the wrong box, missing Thai vowels, label over a box), open the symptom → cause → fix table [references/pitfalls.md](pitfalls.md) before fixing it yourself.
 12. **When the owner points at a version they like, start from that version.** Change only what the owner named, keep what they liked, and send 2–3 options that differ in how the frame is drawn (border, fill step, shadow), not a full redraw. A full redraw loses what they liked (owner 2026-12-06: "รูปที่สร้างใหม่มันดูไม่สวย ผมว่า 2026-12-06_08-55-18.png ดีแล้วนะ ลองปรับอีกนิด"). Turn short feedback words into concrete changes with `design-gate/design-references` `references/feedback-to-change.md`.
 13. Run `design-gate/no-ai-look` item 3 (for HTML, run its script; also eye gate 3.2; 0 findings from the script is not yet a pass). Hand-off by medium: slide → `slide-deck` · Word / PDF → `document-design` · SRS → `requirements-writing` · app screens → `ui-craft`.
@@ -791,7 +791,7 @@ If the main colour is already orange, change `EXCEPT_HUE` to another contrasting
 3. **Place every box on the grid before drawing any line.** This is the most important step. See section 3.
 4. Finish `theme.py` and `ref.py` first, then write the figure file.
 5. **Render, then open the image file and look at it.** Checking that the script ran without errors is not enough.
-6. Once the figure is clean, write it to the target folder. Move the old figure to `_to_delete/`.
+6. Once the figure is clean, write it to the target folder. Move the old figure to `.workspace/`.
 
 ---
 

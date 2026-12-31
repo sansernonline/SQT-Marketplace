@@ -29,12 +29,12 @@ plugin: <ชื่อ plugin · ทุก plugin>
 คำสั่งเพิ่ม: <เช่น ค้นเว็บทุกหัวข้อ · ไม่มีก็ลบบรรทัด>
 
 หาทางพัฒนา plugin ข้างบนใน plugins/ ตามหัวข้อที่เลือก · รายงานอย่างเดียว ห้ามแก้ไฟล์ใน plugins/
-บันทึกผลลง _to_delete/improve-<plugin>.md · ไฟล์ JSON ที่ใช้คิดคะแนนไว้ใน _to_delete/improve-<plugin>/
+บันทึกผลลง .workspace/improve-<plugin>.md · ไฟล์ JSON ที่ใช้คิดคะแนนไว้ใน .workspace/improve-<plugin>/
 คำสั่งเพิ่มขัดกับกฎข้างล่าง → ทำตามกฎข้างล่าง แล้วบอกไว้ในรายงาน
 ค้นเว็บได้รวมไม่เกิน 5 ครั้งทั้งงาน (หัวข้อ E หรือเมื่อคำสั่งเพิ่มขอ) · บอก URL และวันที่ค้น
 
 ทำแบบประหยัด token:
-- นับและค้นด้วยคำสั่งชุดเดียว (wc · grep · awk) ใส่ head หรือ tail ทุกครั้ง · ไม่อ่าน dist/ กับ _to_delete/
+- นับและค้นด้วยคำสั่งชุดเดียว (wc · grep · awk) ใส่ head หรือ tail ทุกครั้ง · ไม่อ่าน dist/ กับ .workspace/
 - อ่าน frontmatter ก่อน แล้วเปิดเนื้อหาเฉพาะตัวที่ติดธง · ไฟล์เกิน 300 บรรทัดอ่านเฉพาะช่วง
 - skill กลางที่ sync มาจาก plugins/superuser ดูที่ต้นทางครั้งเดียว
 - ต้องอ่านเกิน 10 ไฟล์ แบ่งให้ subagent · ส่งกลับไม่เกิน 20 แถว เป็นไฟล์:บรรทัดกับข้อสรุป
@@ -86,7 +86,7 @@ E. ความสามารถที่ขาด
    - เสนอเป็นข้อความว่าจะเพิ่มใน skill เดิมหรือสร้างใหม่ และทำไม · ห้ามร่าง SKILL.md เต็ม
 
 F. ผลวัดเชื่อถือได้ไหม (อ่านไฟล์ eval และผลที่มีอยู่ ไม่รัน eval ใหม่)
-   - เริ่มจากตัวเลขที่มีอยู่: `node scripts/evals/scorecard.mjs --plugin <plugin>` (เคสครบไหม · ฟรี) และ `node scripts/evals/skill-grades.mjs --plugin <plugin>` (ระดับ B/A ต่อ skill จากผลรันใน `plugins/<plugin>/evals/results/` หรือ `_to_delete/eval-<plugin>*.json` ที่ `plugin-eval.mjs --json` เขียนไว้) · ไม่มีผลรัน = เขียนว่า "ยังไม่เคยรัน" ไม่ประเมินจากความรู้สึก · สูตรและเกณฑ์อยู่ใน `docs/SKILL-SCORECARD.md`
+   - เริ่มจากตัวเลขที่มีอยู่: `node scripts/evals/scorecard.mjs --plugin <plugin>` (เคสครบไหม · ฟรี) และ `node scripts/evals/skill-grades.mjs --plugin <plugin>` (ระดับ B/A ต่อ skill จากผลรันใน `plugins/<plugin>/evals/results/` หรือ `.workspace/eval-<plugin>*.json` ที่ `plugin-eval.mjs --json` เขียนไว้) · ไม่มีผลรัน = เขียนว่า "ยังไม่เคยรัน" ไม่ประเมินจากความรู้สึก · สูตรและเกณฑ์อยู่ใน `docs/SKILL-SCORECARD.md`
    - skill หลักมี eval อย่างน้อย 3 เคสไหม · เคสมาจากงานที่พลาดจริงหรือคิดขึ้นเอง
    - มีทั้งเคสที่ "ควรเปิด skill" และ "ไม่ควรเปิด" ไหม · ถ้ามีแต่ฝั่งเดียว การแก้ description จะทำให้ skill เปิดบ่อยเกินโดยไม่มีใครเห็น
    - แยก eval 2 แบบไหม: วัดความสามารถ (ควรเริ่มที่ผ่านน้อย) กับกันถอยหลัง (ควรผ่านเกือบ 100%) · ชุดที่ผ่านหมดทุกเคสแล้ววัดอะไรเพิ่มไม่ได้อีก
@@ -103,7 +103,7 @@ G. ความอิสระและด่านตรวจ
    - งานที่คุณภาพสำคัญมีวงตรวจ → แก้ → ตรวจซ้ำ ที่บอกชัดว่าผ่านเมื่อไร ไม่ใช่แค่ "ตรวจให้ดี"
 
 H. การแจกงานวัดเป็นตัวเลข (อ่าน log และผลที่มี ไม่รัน eval ใหม่)
-   - ข้อมูล: `.claude/superuser/log/*/runs.jsonl` ของโฟลเดอร์หลัก (บรรทัด `run` `result` `expect` · ความหมายของช่องอยู่ใน skill `superuser/model-scorecard`) · `scripts/evals/speed/RESULTS.md` (ลูกทีมที่เปิดจริงต่องาน) · `scripts/evals/models/RESULTS.md` · รวม log ทุกวันเป็นไฟล์เดียวใน _to_delete/improve-<plugin>/ แล้วนับด้วย `node -e` ชุดเดียว · ช่องที่เพิ่งเพิ่มใน hook มีเฉพาะบรรทัดหลังวันที่เพิ่ม ให้นับเฉพาะช่วงนั้นและบอกช่วงวันที่
+   - ข้อมูล: `.claude/superuser/log/*/runs.jsonl` ของโฟลเดอร์หลัก (บรรทัด `run` `result` `expect` · ความหมายของช่องอยู่ใน skill `superuser/model-scorecard`) · `scripts/evals/speed/RESULTS.md` (ลูกทีมที่เปิดจริงต่องาน) · `scripts/evals/models/RESULTS.md` · รวม log ทุกวันเป็นไฟล์เดียวใน .workspace/improve-<plugin>/ แล้วนับด้วย `node -e` ชุดเดียว · ช่องที่เพิ่งเพิ่มใน hook มีเฉพาะบรรทัดหลังวันที่เพิ่ม ให้นับเฉพาะช่วงนั้นและบอกช่วงวันที่
    - หน่วยนับ: 1 งาน = 1 บรรทัด `expect` กับ run ที่ตามมาจนถึง `expect` ถัดไปใน session เดียวกัน (แบบเดียวกับ "แผนกับจริง" ของ hook) · งานที่ไม่มี `expect` นับเป็น 1 session · **พร้อมกัน** = run ใน session เดียวกันที่ `ts` ห่างกันไม่เกิน 5 วินาที (Agent หลายตัวในข้อความเดียวได้ `ts` เดียวกัน) · **ลูกทีมลงมือ** = run ที่ `step` ไม่ใช่ `review` · **ผลผู้ตรวจ** = `result` ที่ `spawned_id` ตรงกับ run ที่ `step` = `review` (รวม `general-purpose` ที่ถูกสั่งให้ตรวจ) ไม่ใช่ `result` ทุกแถว เพราะแถวนับ token ไม่มี `verdict` อยู่แล้ว
    - วัดทุกตัวข้างล่าง ใส่ค่าที่วัดได้ ค่าเป้า และจำนวนตัวอย่าง (n) · n < 5 ติดป้าย "ตัวอย่างน้อย" ห้ามขึ้นอันดับ 1–5 · ตัวที่ log ไม่มีช่องให้นับ ใส่แถว "วัดไม่ได้" พร้อมช่องที่ hook ต้องจดเพิ่ม อย่าข้ามแถว:
      | ตัววัด | สูตร | เป้าตั้งต้น |
@@ -128,8 +128,8 @@ H. การแจกงานวัดเป็นตัวเลข (อ่า
 
 จัดลำดับข้อเสนอด้วยตัวเลข:
 - ทุกข้อให้รหัส P1, P2, … และค่า 4 ตัวแบบ RICE: reach (ในการเรียกใช้ 10 ครั้ง โดนกี่ครั้ง) · impact (0.25–3) · confidence (0.5 อนุมาน · 0.8 มีหลักฐานบางส่วน · 1 ตรวจจริง) · effort (ชั่วโมงโดยประมาณ)
-- เขียนลง _to_delete/improve-<plugin>/priority.json ใช้ "method": "rice" ตามแบบ templates/priority.json ของ decision-scoring แล้วรัน
-  node plugins/superuser/skills/decision-desk/parts/decision-scoring/scripts/decide.mjs priority _to_delete/improve-<plugin>/priority.json
+- เขียนลง .workspace/improve-<plugin>/priority.json ใช้ "method": "rice" ตามแบบ templates/priority.json ของ decision-scoring แล้วรัน
+  node plugins/superuser/skills/decision-desk/parts/decision-scoring/scripts/decide.mjs priority .workspace/improve-<plugin>/priority.json
 - ข้อที่ทำให้ผลลัพธ์ผิดหรือไม่ปลอดภัย ขึ้นก่อนเสมอโดยไม่ดูคะแนน
 
 ส่งผลเป็นตาราง 1 ตารางต่อ 1 หัวข้อ · หัวข้อที่ไม่เจออะไรเขียนบรรทัดเดียวว่า "ไม่เจอ"

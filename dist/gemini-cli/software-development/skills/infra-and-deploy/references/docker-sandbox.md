@@ -40,7 +40,7 @@ Do not use when: writing a Dockerfile or image for a real deploy → [`kubernete
 | Project files | The real folder is attached at `/work`; edits show on the machine at once | A copy lives in a volume; the real folder is attached read-only at `/src` |
 | Who edits files | Claude Code on the machine edits files as usual (`sandbox.ps1 claude` does not work in this mode) | Claude Code **inside the lab** (`sandbox.ps1 claude`) |
 | Who runs commands | Sent into the lab with `sandbox.ps1 exec "..."` | Claude Code in the lab runs them itself, with no permission prompt |
-| How results come back | Already in the folder | `sandbox.ps1 sync` → a patch in `_to_delete\sandbox\`, then the person runs `git apply` |
+| How results come back | Already in the folder | `sandbox.ps1 sync` → a patch in `.workspace\sandbox\`, then the person runs `git apply` |
 | Use when | Daily work while a person is watching | Overnight work · risky work · trying several paths that need separate machines (one lab per path) |
 
 You can add `-Locked` to either mode. It blocks outbound internet, leaving only the hosts in `allowlist.txt`. It suits work that runs code you do not yet trust.
@@ -86,7 +86,7 @@ If the script breaks on another machine, use the `bug-fix` playbook on the scrip
 
 **Agent rules when a project has `.sandbox/`**
 - Run install · build · test · dev server · migration and any script through `sandbox.ps1 exec`. Never run them on the machine.
-- The project's app-checking skill (`test-automation`) runs Playwright headless in the lab, then copies the images out with `docker compose cp` into `_to_delete/`.
+- The project's app-checking skill (`test-automation`) runs Playwright headless in the lab, then copies the images out with `docker compose cp` into `.workspace/`.
 - If the lab is stopped, you may `up` it yourself (reversible). If the lab breaks beyond repair, you may `reset` it yourself, because what is in the lab is not the user's. **Exception:** an isolated lab that has not been `sync`ed must be synced first, then reset.
 
 ---
@@ -100,7 +100,7 @@ If the script breaks on another machine, use the `bug-fix` playbook on the scrip
 | Let Claude Code in the lab control the browser itself | Exploring web pages that have no script yet | Install the Playwright MCP server in the lab (the project's `.mcp.json`) and run it headless |
 
 - The browser in the lab has no accounts, cookies, or user passwords. Log in only with the project's test accounts.
-- Copy images and videos from tests out to `_to_delete/` with `docker compose cp`.
+- Copy images and videos from tests out to `.workspace/` with `docker compose cp`.
 - Playwright MCP quirks (root, `--browser`, screenshot paths, click timeouts): [references/playwright-mcp.md](playwright-mcp.md).
 - The user's own browser on the machine (the logged-in Chrome) is for real websites that need a real account, and follows that tool's rules. It is not a place to test.
 

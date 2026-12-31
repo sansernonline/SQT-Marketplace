@@ -19,7 +19,7 @@
 | # | งาน | ได้ไฟล์ |
 |---|---|---|
 | 1 | ออกแบบหน้าตา + สร้าง mockup ที่กดได้จริง | `docs/design/<รหัส>-design-directions.html` (3 แนว) · `assets/logo/` · `mockup/<รหัส>-mockup.html` ไฟล์เดียว — ทุกหน้าจอเป็น section · หน้าแรกเป็นสารบัญที่มีภาพย่อทุกหน้าจอ + ตาราง หน้าจอ → FR · CSS/JS ฝังในไฟล์ |
-| 2 | ตรวจ mockup 2 ด่าน: ถูกต้อง + สวย (อ่านอย่างเดียว) | ตารางปัญหาในคำตอบ (เขียนลง `_to_delete/mockup-review.md` ถ้ายาวเกิน 40 แถว) |
+| 2 | ตรวจ mockup 2 ด่าน: ถูกต้อง + สวย (อ่านอย่างเดียว) | ตารางปัญหาในคำตอบ (เขียนลง `.workspace/mockup-review.md` ถ้ายาวเกิน 40 แถว) |
 | 3 | แก้ mockup ตามความเห็นลูกค้าหรือคำขอเปลี่ยน | `mockup/<รหัส>-mockup.html` ที่แก้ · ประวัติการแก้ในหน้าแรกของไฟล์ |
 
 ## กฎร่วมของไฟล์นี้
@@ -43,8 +43,8 @@
 ## 1. สร้าง mockup ที่กดได้จริง
 
 agent `ux-designer` (ขั้น A) · `developer` (ขั้น B–C · มี shell) · `graphic-designer` (โลโก้) · skill `ui-craft` (ข้อ 0.1 ทิศทางภาพ · ข้อ 9 ด่านสวย) + skill ตามแพลตฟอร์มใน `docs/README.md`: web → `ui-craft` part `web-app-design` · mobile → `ui-craft` part `mobile-app-design` · windows → `ui-craft` part `windows-app-design` · `graphic-design:design-by-type` part `logo-and-poster` · `handoff/parallel-attempts-pick-best`
-**ต้องมีก่อน:** `docs/README.md` · SRS หรือ BRD (`docs/<รหัส>-SRS-*.docx` / `docs/<รหัส>-BRD-*.docx` อ่านด้วย `anthropic-skills:docx` · ทำคู่กับ SRS ได้ → ใช้ร่างใน `_to_delete/drafts/`) · `docs/USER-STORIES.md` ถ้ามี
-**ผลลัพธ์:** `docs/design/<รหัส>-design-directions.html` · `assets/logo/` · `mockup/<รหัส>-mockup.html` ไฟล์เดียว (ตามกฎร่วมข้างบน) · ภาพตรวจลง `_to_delete/`
+**ต้องมีก่อน:** `docs/README.md` · SRS หรือ BRD (`docs/<รหัส>-SRS-*.docx` / `docs/<รหัส>-BRD-*.docx` อ่านด้วย `anthropic-skills:docx` · ทำคู่กับ SRS ได้ → ใช้ร่างใน `.workspace/drafts/`) · `docs/USER-STORIES.md` ถ้ามี
+**ผลลัพธ์:** `docs/design/<รหัส>-design-directions.html` · `assets/logo/` · `mockup/<รหัส>-mockup.html` ไฟล์เดียว (ตามกฎร่วมข้างบน) · ภาพตรวจลง `.workspace/`
 
 ### หน้าจอที่ต้องทำ (ผู้ใช้กรอก · ว่างให้ agent เสนอจาก FR แล้วทำต่อเลย ลงรายการหน้าจอที่เสนอใน `## ตัดสินใจเอง`)
 
@@ -55,7 +55,7 @@ agent `ux-designer` (ขั้น A) · `developer` (ขั้น B–C · ม�
 ทำตาม `ui-craft` ข้อ 0.1 ทั้ง 6 ขั้น (หน้าจอพระเอก · แอปอ้างอิง · 3 แนวขนาน · หน้าเทียบ · เลือก 1 · ตัวตนครบชุด) · ส่วนเฉพาะของไฟล์นี้:
 
 1. อ่าน `docs/README.md` (แพลตฟอร์ม · แอปอ้างอิงหน้าตา · `doc-theme`) · ช่องแพลตฟอร์มว่าง → รวมไว้ในคำถามเดียวตอนเริ่ม · ไม่มีคำตอบ → web แล้วจดลง **ตัดสินใจเอง** · อ่าน SRS หรือ BRD ที่มีอยู่
-2. 3 แนว: `ux-designer` ตัวใหม่แนวละตัว (`handoff/parallel-attempts-pick-best`) · ภาพแอปอ้างอิงเก็บที่ `_to_delete/ref-shots/` · หน้าเทียบ `docs/design/<รหัส>-design-directions.html`
+2. 3 แนว: `ux-designer` ตัวใหม่แนวละตัว (`handoff/parallel-attempts-pick-best`) · ภาพแอปอ้างอิงเก็บที่ `.workspace/ref-shots/` · หน้าเทียบ `docs/design/<รหัส>-design-directions.html`
 3. เลือกแนวตามคำตอบตอนเริ่ม (กฎร่วม) · โลโก้โดย `graphic-designer` ลง `assets/logo/` · สีแบรนด์ที่ใช้จริงเขียนกลับลง `docs/README.md` ช่อง `doc-theme`
 
 ### ขั้น B — สร้าง mockup ตามแนวที่เลือก
@@ -71,14 +71,14 @@ agent `ux-designer` (ขั้น A) · `developer` (ขั้น B–C · ม�
 ### ขั้น C — พิสูจน์ก่อนส่ง (developer รันจริง · agent หลักรันถ้า subagent ไม่มี shell)
 
 1. รัน `check-design-tokens.mjs` ตามแพลตฟอร์มในกฎร่วม — ต้องไม่มีสี hardcode
-2. Playwright: ทุก section × 5 สถานะ × 2 ธีม · console error 0 · id ซ้ำ 0 · กดทุกปุ่มแล้วมีผล · คอนทราสต์ ≥ 4.5:1 รวม placeholder · สคริปต์เก็บใน `_to_delete/mockup-check/`
+2. Playwright: ทุก section × 5 สถานะ × 2 ธีม · console error 0 · id ซ้ำ 0 · กดทุกปุ่มแล้วมีผล · คอนทราสต์ ≥ 4.5:1 รวม placeholder · สคริปต์เก็บใน `.workspace/mockup-check/`
 3. ถ่ายภาพทุก section (`<ไฟล์>#s-<หน้าจอ>`) ทั้ง 2 ธีม ที่ความกว้างโทรศัพท์/เดสก์ท็อปตามแพลตฟอร์ม แล้วเปิดดูจริงอย่างน้อยหน้าจอหลัก 3 หน้า · ห้ามประกาศว่า "สวย" เอง — ส่งฉบับ 2
 4. อัปเดต `docs/README.md` ว่ามี mockup แล้ว
 
 ### กฎเฉพาะฉบับนี้
 
 - เจอ FR ที่ยังไม่มีหน้าจอรองรับ → ทำหน้าจอเพิ่ม หรือลงคำถามค้าง
-- **มี mockup เดิมและสั่งทำใหม่ หรือหน้าตาเดิมไม่ผ่านด่านสวย (ไม่มีคะแนนบันทึกใน `docs/BUILD-PLAN.md` = ไม่ผ่าน) → เริ่มขั้น A ใหม่** · ห้ามรวมไฟล์เก่าแล้วคงหน้าตาเดิม เว้นแต่ผู้ใช้สั่งให้คง (`ui-craft` ข้อ 0 ข้อยกเว้น) · ไฟล์เก่าย้ายไป `_to_delete/old-mockup/` ไม่ลบ
+- **มี mockup เดิมและสั่งทำใหม่ หรือหน้าตาเดิมไม่ผ่านด่านสวย (ไม่มีคะแนนบันทึกใน `docs/BUILD-PLAN.md` = ไม่ผ่าน) → เริ่มขั้น A ใหม่** · ห้ามรวมไฟล์เก่าแล้วคงหน้าตาเดิม เว้นแต่ผู้ใช้สั่งให้คง (`ui-craft` ข้อ 0 ข้อยกเว้น) · ไฟล์เก่าย้ายไป `.workspace/old-mockup/` ไม่ลบ
 - ค่าตั้งต้นของ skill แพลตฟอร์ม (เช่น Fluent สว่างของ `ui-craft` part `windows-app-design`) คือพื้น ไม่ใช่หน้าตาสุดท้าย
 - ทำเสร็จแล้วส่งฉบับ 2 (การตรวจเดียวของ mockup · 2 ด่าน)
 
@@ -88,7 +88,7 @@ agent `ux-designer` (ขั้น A) · `developer` (ขั้น B–C · ม�
 
 ใช้ subagent ที่ **ไม่ได้สร้างหรือแก้** mockup ตรวจ ห้ามแก้ไฟล์ · **2 ตัวแยกกัน:** `qa-tester` ตัวใหม่ (ด่านถูกต้อง · เขียนสคริปต์ตรวจเองใหม่ ไม่ใช้สคริปต์ของตัวสร้าง) + `graphic-designer` ตัวใหม่ (ด่านสวย · ไม่มี → `general-purpose`) · skill `ui-craft` + `test-automation`
 **ต้องมีก่อน:** `mockup/<รหัส>-mockup.html` · `docs/<รหัส>-SRS-*.docx` (อ่านด้วย `anthropic-skills:docx`) · `docs/README.md` · ภาพแอปอ้างอิงและหน้าเทียบ `docs/design/` (ถ้ามี)
-**ผลลัพธ์:** ตารางปัญหาในคำตอบ (เขียนลง `_to_delete/mockup-review.md` ถ้ายาวเกิน 40 แถว)
+**ผลลัพธ์:** ตารางปัญหาในคำตอบ (เขียนลง `.workspace/mockup-review.md` ถ้ายาวเกิน 40 แถว)
 
 ### ด่าน 1 — ถูกต้อง (6 เรื่อง)
 
@@ -137,5 +137,5 @@ agent `ux-designer` · skill `ui-craft` + skill ตามแพลตฟอร�
 
 ### กฎเฉพาะฉบับนี้
 
-- mockup ที่ส่งลูกค้าไปแล้วให้เก็บรุ่นก่อนแก้ไว้ใน `_to_delete/mockup-<วันที่>/` เพื่อเทียบ
+- mockup ที่ส่งลูกค้าไปแล้วให้เก็บรุ่นก่อนแก้ไว้ใน `.workspace/mockup-<วันที่>/` เพื่อเทียบ
 - รายงานท้ายงาน: เรื่องที่แก้แล้ว · เรื่องที่ไม่แก้และเหตุผล · เอกสารที่อาจต้องแก้ตาม (FSD · test case · user manual) — บอกเท่านั้น ไม่แก้เอง

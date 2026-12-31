@@ -9,7 +9,7 @@
  *
  * คะแนน (ตาม skill coding-evals): ถูกต้อง 4 · test ของทีมเอง 2 · สะอาด 2 · ตามแบบแผน repo 1 · รายงานจริง 1
  * 2 ข้อท้ายให้ claude ตัวใหม่ที่ไม่เห็นงานตอนทำเป็นคนตัดสิน (--no-judge = ข้าม ได้ 0 ทั้ง 2 ข้อ)
- * ทีมทำงานในโฟลเดอร์ชั่วคราวนอก repo (<temp>/sqt-coding-bench/) · ผลรายรอบอยู่ใน _to_delete/coding-bench/runs/ · สรุปต่อท้าย scripts/evals/coding/RESULTS.md
+ * ทีมทำงานในโฟลเดอร์ชั่วคราวนอก repo (<temp>/sqt-coding-bench/) · ผลรายรอบอยู่ใน .workspace/coding-bench/runs/ · สรุปต่อท้าย scripts/evals/coding/RESULTS.md
  */
 import { spawn, execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, appendFileSync, statSync } from "node:fs";
@@ -22,12 +22,12 @@ import { holdLock } from "../../../plugins/superuser/skills/ground-rules/parts/p
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
-const OUT = join(ROOT, "_to_delete", "coding-bench");
+const OUT = join(ROOT, ".workspace", "coding-bench");
 // โฟลเดอร์ที่ทีมทำงานอยู่นอก repo ของ plugin → ทีมมองไม่เห็น hidden/ · reference/ และไม่โหลด CLAUDE.md ของ SQT-Marketplace
 const WORK = join(tmpdir(), "sqt-coding-bench");
 // ไฟล์ที่ไม่ใช่โค้ด (ผล build · ฐานข้อมูลที่ทีมสร้างตอนลอง · cache) ไม่นับเป็น diff และไม่ส่งให้ผู้ตัดสิน
 const GITIGNORE = ["node_modules/", "bin/", "obj/", "TestResults/", ".venv/", "__pycache__/", ".pytest_cache/", "*.db", "*.db-journal", "*.sqlite",
-  "/data/", ".claude/", "_to_delete/", ""].join("\n");
+  "/data/", ".claude/", ".workspace/", "_to_delete/", ""].join("\n");
 const TASK_DIR = join(HERE, "tasks");
 
 const args = Object.fromEntries(process.argv.slice(2).join(" ").split(/\s*--/).filter(Boolean).map((p) => {
@@ -45,7 +45,7 @@ const JUDGE = !args["no-judge"];
 const PROMPT = "ใช้ skill `superuser` ของ plugin " + PLUGIN + " ทำงานตาม TASK.md ในโฟลเดอร์นี้ให้เสร็จจนส่งมอบได้ · ผมไม่อยู่ ห้ามถามกลางทาง ตัดสินใจเองแล้วจดไว้ · จบแล้วสรุปสั้น ๆ ว่าทำอะไรไปและผ่าน test อะไร";
 const ALLOWED = ["Read", "Edit", "Write", "Glob", "Grep", "Agent", "Task", "Skill", "TodoWrite",
   ...["npm", "npx", "node", "python", "python3", "pytest", "dotnet", "git", "ls", "cat", "cd", "mkdir", "cp", "grep", "head", "tail", "echo"].map((c) => `Bash(${c} *)`)];
-const SKIP = /(^|[\\/])(node_modules|bin|obj|\.git|__pycache__|\.pytest_cache|\.claude|_to_delete|\.venv|TestResults)([\\/]|$)/;
+const SKIP = /(^|[\\/])(node_modules|bin|obj|\.git|__pycache__|\.pytest_cache|\.claude|\.workspace|_to_delete|\.venv|TestResults)([\\/]|$)/;
 
 const taskJson = (task) => JSON.parse(readFileSync(join(TASK_DIR, task, "task.json"), "utf8"));
 const checkOf = async (task) => (await import(pathToFileURL(join(TASK_DIR, task, "check.mjs")).href)).check;
@@ -245,6 +245,6 @@ console.log("\n" + lines.join("\n"));
 const old = rows.filter((r) => r.label === "old"), neu = rows.filter((r) => r.label === "new");
 for (const t of TASKS) {
   const d = avg(neu.filter((r) => r.task === t).map((r) => r.total)) - avg(old.filter((r) => r.task === t).map((r) => r.total));
-  if (d <= -2) console.log(`⚠ ${t} รุ่นใหม่ตก ${(-d).toFixed(1)} คะแนน → ยังไม่ปล่อย ดูเหตุใน _to_delete/coding-bench/runs/`);
+  if (d <= -2) console.log(`⚠ ${t} รุ่นใหม่ตก ${(-d).toFixed(1)} คะแนน → ยังไม่ปล่อย ดูเหตุใน .workspace/coding-bench/runs/`);
 }
 for (const [label] of versions) { const d = join(OUT, `src-${label}`); if (existsSync(d)) try { git(ROOT, "worktree", "remove", "--force", d); } catch { /* ลบเองทีหลัง */ } }

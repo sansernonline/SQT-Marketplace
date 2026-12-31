@@ -101,7 +101,7 @@ thresholds: {
 
 - `abortOnFail` stops the run when a threshold fails midway, instead of pounding the system to the end · `delayAbortEval` waits to collect samples before judging
 - Every number in the script (rate · VU · stages) is a **default, not measured** value. Adjust per section 1.
-- Run: `k6 run -e TEST_TYPE=smoke -e TARGET_ENV=staging -e BASE_URL=https://staging.example.com assets/load-test.js > _to_delete/k6.log 2>&1; tail -40 _to_delete/k6.log` (k6 prints a long progress log for as long as the run lasts, so read only the closing summary)
+- Run: `k6 run -e TEST_TYPE=smoke -e TARGET_ENV=staging -e BASE_URL=https://staging.example.com assets/load-test.js > .workspace/k6.log 2>&1; tail -40 .workspace/k6.log` (k6 prints a long progress log for as long as the run lasts, so read only the closing summary)
 
 ## 5 · Reading the result
 

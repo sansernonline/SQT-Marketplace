@@ -4,14 +4,14 @@
 # The container gets bubblewrap (needs SYS_ADMIN and no seccomp to make namespaces) and a long-lived token from
 # `claude setup-token`, kept outside the repo in ~/.claude/superuser/eval-docker.env as CLAUDE_CODE_OAUTH_TOKEN=<token>.
 # Usage: bash scripts/evals/docker/run-shell-case.sh <plugin> --only "^<case>$" --runs 3 --max-cost-usd 3 [more plugin-eval args]
-# Results: _to_delete/docker-eval/<plugin>.json · add --keep-temp to keep each run's trace in _to_delete/docker-eval/tmp/run-<time>/
+# Results: .workspace/docker-eval/<plugin>.json · add --keep-temp to keep each run's trace in .workspace/docker-eval/tmp/run-<time>/
 set -euo pipefail
 here_dir="$(cd "$(dirname "$0")" && pwd)"
 # docker.exe on Windows needs C:/... paths; pwd -W gives them in Git Bash and fails elsewhere
 win_path() { (cd "$1" && (pwd -W 2>/dev/null || pwd)); }
 HERE="$(win_path "$here_dir")"
 REPO="$(win_path "$here_dir/../../..")"
-OUT_DIR="$here_dir/../../../_to_delete/docker-eval"
+OUT_DIR="$here_dir/../../../.workspace/docker-eval"
 IMAGE=sqt-marketplace-eval-qa
 ENV_FILE="${EVAL_DOCKER_ENV:-$HOME/.claude/superuser/eval-docker.env}"
 [ -f "$ENV_FILE" ] || { echo "ไม่เจอ $ENV_FILE · รัน claude setup-token แล้วเขียนบรรทัด CLAUDE_CODE_OAUTH_TOKEN=<token> ลงไฟล์นี้" >&2; exit 2; }

@@ -412,7 +412,7 @@ Checked on MDN on 2026-10-23; every item in this list is Baseline widely availab
 Open before creating a new page in a project that may already have a look. The numbered steps 1–2 of "Found" are also kept in `SKILL.md`.
 
 ### 0 · Before creating a new page, check whether the project already has a look
-The project's own look beats the platform part's starter theme (the `assets/` templates are for projects with no screens yet). **Two exceptions, where you redo section 0.1 instead of copying:** (1) the user or prompt orders a new design, or says the current look is not nice (2) the current look is a mockup that has not passed the beauty gate (section 9; no beauty-gate score recorded in `docs/BUILD-PLAN.md` = not passed). Move the old files to `_to_delete/<task>/backup/`, do not delete them. A look that is real delivered code still wins unless there is a new-design order.
+The project's own look beats the platform part's starter theme (the `assets/` templates are for projects with no screens yet). **Two exceptions, where you redo section 0.1 instead of copying:** (1) the user or prompt orders a new design, or says the current look is not nice (2) the current look is a mockup that has not passed the beauty gate (section 9; no beauty-gate score recorded in `docs/BUILD-PLAN.md` = not passed). Move the old files to `.workspace/<task>/backup/`, do not delete them. A look that is real delivered code still wins unless there is a new-design order.
 
 Look in: `mockup/**/*.html` · `*.css` · `styles.css` · `theme.*` · `tokens.*` · `tailwind.config.*` · `lib/core/theme.dart` · `*.xaml` · `docs/deck/` · `docs/*.html` · the project README (a line saying which file the look comes from).
 
@@ -450,7 +450,7 @@ The tools, plans and quotas come from Figma's documentation, opened and checked 
 | The file you got | Do |
 |---|---|
 | Uses components · variables · auto layout · clearly named layers | Pull through MCP per sections 3–5 |
-| Flat drawing (names like `Frame1268` `Group5` · no variables · fixed positioning) | Skip MCP · export images to `_to_delete/figma-shots/` and use them as the reference app per section 0.1, then draw the mockup yourself |
+| Flat drawing (names like `Frame1268` `Group5` · no variables · fixed positioning) | Skip MCP · export images to `.workspace/figma-shots/` and use them as the reference app per section 0.1, then draw the mockup yourself |
 | Got only a view link, our account has no permission on the file | MCP reads only files our account has permission on · ask the customer to invite us to the file, or ask for an export |
 | The project has a mockup or already-delivered code | The existing look wins (section 0) · use Figma only to see which pages were added |
 | Need only colors and fonts | Ask the designer for a style guide or the color values; no need to set up MCP |
@@ -478,7 +478,7 @@ The quota of the read tools applies to both kinds (write tools such as `add_code
 ## 3 · Pull order, one screen at a time
 
 1. `get_metadata` pulls the short outline of a frame first · a large frame makes it slow, errors, or returns an incomplete result, so pick one part at a time (card · header bar · side bar)
-2. `get_screenshot` takes an image of that part and keeps it in `_to_delete/figma-shots/` for the visual comparison in section 6
+2. `get_screenshot` takes an image of that part and keeps it in `.workspace/figma-shots/` for the visual comparison in section 6
 3. `get_variable_defs` pulls the variables and styles that part uses · say plainly "give me the names and values of the variables", because the agent picks a tool from the instruction, and a broad instruction may return code instead
 4. `get_design_context` pulls the code of that part · ask for "plain HTML + CSS", because the default is React + Tailwind
 5. The customer has a library → `search_design_system` looks for existing components · variables · styles before creating new ones
@@ -634,7 +634,7 @@ Use for a piece with several routes where choosing wrong is costly (hero · main
 |---|---|---|
 | Trying values box by box with inline style | A winning value means chasing many edits, and it falls off the scale | Change the token at the root |
 | 3 variants that differ only in color | The reviewer chooses by taste and gives no answer on structure | Differ in structure or visual order |
-| Leaving the losing variants in the file "just in case" | The deliverable holds things nobody uses, and the next person gets confused | Delete · keep the images in `_to_delete/` |
+| Leaving the losing variants in the file "just in case" | The deliverable holds things nobody uses, and the next person gets confused | Delete · keep the images in `.workspace/` |
 | Letting the maker be the one to choose | They always see their own work as better than the truth (section 9) | A new reviewer |
 
 
@@ -964,7 +964,7 @@ An error message = what happened + what to do next, in one message · for the pr
 
 ## Beauty gate — set 3 (section 0.1 · section 9)
 
-Take screenshots of the hero screen + 2 frequently used pages, in both themes, and place them beside the reference app image at the same size (images from `_to_delete/ref-shots/` · no reference app → `assets/app-character-sheet.webp`, the row of the chosen character) · **2 reviewers who did not make it score separately, then use the lower score** · judge from the image, do not read the code · write a 1-line reason for every axis
+Take screenshots of the hero screen + 2 frequently used pages, in both themes, and place them beside the reference app image at the same size (images from `.workspace/ref-shots/` · no reference app → `assets/app-character-sheet.webp`, the row of the chosen character) · **2 reviewers who did not make it score separately, then use the lower score** · judge from the image, do not read the code · write a 1-line reason for every axis
 
 | Axis | Scores 4 when (checkable by eye) | Scores 5 when |
 |---|---|---|
@@ -1101,7 +1101,7 @@ Open this before drawing the first screen of a new project or a new design. The 
    - **Another-brief test:** would a different product with other labels get this same skeleton? Yes → change the structure, not the color, and test again.
 
 1. **1 hero screen.** Write 1 sentence on which moment, when the product works, makes the viewer stop and look, then make that page show that moment (camera app → the camera image with the analysis overlay · terminal → a session with real colored logs · dashboard → numbers with a story). The hero screen is not a settings page or a form. Marketing page or landing: the hero screen is the opening section. It must have at least 1 real thing from the product (a screenshot in use · real numbers · a real customer voice) and at 1440 width must leave no unintended empty space over 1/3 of the screen (eye gate `ด่านตา` of `design-gate/no-ai-look`, items 3.2 and 10).
-2. **Reference app.** Read it from `docs/README.md` or the request (local path · app name · description). Take screenshots from 2–3 official pages into `_to_delete/ref-shots/` (for comparison during review only; never put them in the deliverable), then note 5 things that make it look good (theme · color · density · window frame or header bar · sample content). Do not copy the logo or images.
+2. **Reference app.** Read it from `docs/README.md` or the request (local path · app name · description). Take screenshots from 2–3 official pages into `.workspace/ref-shots/` (for comparison during review only; never put them in the deliverable), then note 5 things that make it look good (theme · color · density · window frame or header bar · sample content). Do not copy the logo or images.
    Always search live, even if the customer has a reference app (pre-start gate). Has a reference app → use that app's colors, and use the search for structure and elements. No reference app → search for prototypes first: take the project's keywords and search live per `design-gate/design-references` (plugin `superuser`), type `web` · `app` · `dashboard` as the work needs, then extract colors from the chosen work. The stored palette library is for when live search is not possible. Pick 2–3 works and note the same 5 things for each.
 3. **3 directions, made in parallel** (`handoff/parallel-attempts-pick-best` · one new subagent per direction). The starting point of each direction (a 2-mode palette that passes contrast · a Thai-Latin font pair · look) uses the colors extracted from the prototypes in step 2; pass them into [`design-system`](../../design-system/SKILL.md) via `--palette` before choosing by yourself. Each direction makes only the hero screen + 1 main working page, in both themes (return only the file paths and a summary of at most 15 lines per direction). The directions differ in skeleton first (each has its own answer to step 0), then in look: (a) close to the reference app (no reference app → close to the chosen character) (b) platform-native but lifted (c) bolder. Every direction states the app character ([`app-character.md`](app-character.md)) · brand color · font and type character chosen from the project basics (soft round · fast angular · plain modern · formal · classic luxury · handwriting, per [`font-voice.md`](font-voice.md), then pass `--voice` into `design_draft.py`) · corner radius · density.
    Every direction states its starting look ([`web-looks.md`](web-looks.md) · no 2 directions may use the same look) and the **1 point of boldness** it commits to (for example a full-width real image in the hero screen · a heading font with character), and the rest stays quiet.
@@ -1221,7 +1221,7 @@ For a whole-codebase audit or a handover, use `security-audit`. For an in-depth 
    | Dockerfile · compose · IaC (if present) | trivy | `trivy config .` An Android app has none of these, so read `android/app/build.gradle*` by eye instead (signingConfig must not hard-code passwords, and release must enable minify) |
    | Android app (if present) | Check by eye with [`references/android.md`](references/android.md). For a deeper check, use MobSF (Mobile Security Framework) | — |
 
-   Keep raw output in `_to_delete/security/`
+   Keep raw output in `.workspace/security/`
    - **Never use `--config auto` together with `--metrics=off`** — semgrep refuses to run.
    - **Choose semgrep rulesets by the languages found, not `p/default` alone**. For every project, run `p/security-audit` + `p/secrets` once over the whole repo. Then add per language: `p/python` (+`p/django` or `p/flask`) · `p/javascript` + `p/typescript` (+`p/react` · `p/nodejs`) · `p/csharp` · `p/dockerfile`. For several languages, pass several `--config` flags in one command. If a ruleset cannot load (no internet · wrong name), the report must say it did not run. It must not vanish silently.
    - The offline set has 6 rules that almost never have a safe case (eval · HTML from a variable · shell from a variable · SQL built by concatenation · secrets in code), and it was proven to catch every one in files deliberately written wrong. If any tool cannot run, write `ยังไม่ได้ตรวจ` (not yet checked) with the reason in the report.
@@ -1293,7 +1293,7 @@ Use when the dependency scan result has entries, or a new dependency was just ad
 
 | stack | Command | Note |
 |---|---|---|
-| Node | `npm audit --omit=dev --json > _to_delete/security/npm-audit.json` | `--omit=dev` drops things that never reach production · never `npm audit fix --force` because it allows updates across a major version |
+| Node | `npm audit --omit=dev --json > .workspace/security/npm-audit.json` | `--omit=dev` drops things that never reach production · never `npm audit fix --force` because it allows updates across a major version |
 | Python | `pip-audit -r requirements.txt` or `pip-audit` inside the venv | For projects using `uv` / `poetry`, export the lockfile to requirements first |
 | .NET | `dotnet list package --vulnerable --include-transitive` | Without `--include-transitive` you see only directly referenced ones |
 | Every stack | `trivy fs --scanners vuln .` or `osv-scanner scan source -r .` | Reads the lockfiles of every language at once, use it to confirm the results above and to catch Dart · Go · Rust |
@@ -1968,7 +1968,7 @@ Full text of `handoff` SKILL.md section 5, moved here verbatim. SKILL.md keeps a
 - **ระวัง:** traps found · what must not be torn up (already decided) · failed paths from every delivery sheet.
 - **ส่งมาแล้ว N ครั้ง:** count real handoffs only (end of session · switching model), not `/compact`. If the receiver sees N ≥ 2, old text may linger; check against the real thing before following it.
 - **สมุดงาน:** point to `notes/<plan>.md` and `ledger/<plan>.md` of the open plan ([`team-memory`](team-memory.md) section 8). A multi-piece plan is done only when the line `Task N: complete` is in its ledger.
-- **Tag every item** `ตรวจจริง` (seen yourself this session) or `ยังไม่ได้ตรวจ` (remembered). No tag = not yet checked. The receiver may believe the first at once and must check the second before use. The same applies to any status file a task keeps outside `CONTEXT.md` (such as `_to_delete/<task>/status.md`), and above all to a line that says the user decided or forbade something: write where they said it, or tag it `ยังไม่ได้ตรวจ` (2026-11-20: "the owner banned Canva and Pinterest" was the agent's own rule written as the owner's, and the next session repeated it to the user).
+- **Tag every item** `ตรวจจริง` (seen yourself this session) or `ยังไม่ได้ตรวจ` (remembered). No tag = not yet checked. The receiver may believe the first at once and must check the second before use. The same applies to any status file a task keeps outside `CONTEXT.md` (such as `.workspace/<task>/status.md`), and above all to a line that says the user decided or forbade something: write where they said it, or tag it `ยังไม่ได้ตรวจ` (2026-11-20: "the owner banned Canva and Pinterest" was the agent's own rule written as the owner's, and the next session repeated it to the user).
 - **Date every item** (`YYYY-MM-DD`, updated when the item changes). The hook module `resume_check` uses it: at session start it names items over 14 days old and claims over 24 hours old; at the end it blocks once when 3+ work files were edited but `CONTEXT.md` was not touched (`ข้ามรับงานต่อ: <reason>` passes it).
 - **Close what is done in the same round:** a finished item leaves `รับงานต่อ` at once; write 1 line with its evidence (PR · commit · file) in `HISTORY.md`. A done item left in the list gets picked up again by the next reader.
 - **Draft card:** when the resume gate fires, it appends a drafted card (`node scripts/pickup.mjs draft`: date · branch · changed files · last commit · `ต่อไป: (รอยืนยัน)`). Check it, edit it, then paste it into `รับงานต่อ`; never paste it unread.
@@ -2151,7 +2151,7 @@ From `handoff` SKILL.md section 2 (moved verbatim):
 2. Add to `.gitignore` per the commit rules in [`team-files`](../../superuser/references/team-files.md).
 3. Create `.claude/superuser/CONTEXT.md` from the [template](../../superuser/templates/CONTEXT.md), filled in from the real thing (README · package file · `git log`), not guessed; put `(รอยืนยัน)` (awaiting confirmation) on parts you do not know.
 4. Only in a project that really uses Codex or Gemini: create `AGENTS.md` · `GEMINI.md` at the root, 2 lines each: `# อ่านก่อนทำงาน` and `อ่าน .claude/superuser/CONTEXT.md แล้วทำตามกติกาในนั้น · ก่อนจบ อัปเดตหัวข้อ "รับงานต่อ"`, then declare this file as a root exception in the README of the code folder. If it already exists but does not refer to `CONTEXT.md`, add these 2 lines at the end of the file.
-5. If an old-format `.claude/context/` exists, move what is still usable into `CONTEXT.md`, then move the old folder to `_to_delete/`.
+5. If an old-format `.claude/context/` exists, move what is still usable into `CONTEXT.md`, then move the old folder to `.workspace/`.
 
 ## 3 · Switching model midway
 
@@ -2213,11 +2213,11 @@ The plugin's hook (`hooks/superuser-hook.mjs`) writes 1 line per event, for the 
 | `ok` | ✓ succeeded · ✗ failed · empty = unknown |
 | `correction` | `true` when the user's message sounds like correcting the work (ไม่ใช่ · ผิด · อย่า · บอกแล้ว · แก้ใหม่) · `learning-reviewer` reads it at the end of a job |
 
-- **Several plugins installed** — every plugin in SQT-Marketplace has the same hook and gets the same events. The first one records and the others skip, so the log has no duplicates. The lock is an empty file the hook creates itself in `_to_delete/superuser-lock/` and the hook deletes it itself after 2 minutes. Agents leave this lock alone; the hook manages it. Agents delete other things in `_to_delete/` only per `workspace-rules/temp-file-discipline` step 10.
+- **Several plugins installed** — every plugin in SQT-Marketplace has the same hook and gets the same events. The first one records and the others skip, so the log has no duplicates. The lock is an empty file the hook creates itself in `.workspace/superuser-lock/` and the hook deletes it itself after 2 minutes. Agents leave this lock alone; the hook manages it. Agents delete other things in `.workspace/` only per `workspace-rules/temp-file-discipline` step 10.
 - **Not stored:** file contents and tool output; values that look like secrets are replaced with `[ตัด]` (cut) before writing.
 - **Read** — if the user asks to "look at today's log", run `node <skill handoff folder>/scripts/log-to-md.mjs <date>` at the project root to get a Markdown table of all agents in time order. Add `--agent=<name>` to see just one, or `--out` to write `.claude/superuser/log/<date>.md`. `--out` writes `.claude/superuser/log/<date>.md`; if the file already exists you must add `--force`. Check the script with `--self-test`.
 - **Search** — `.jsonl` files can be searched with `grep` directly, and `learn-from-session` uses them to find repeated failures.
-- Never deleted automatically · 1 folder per day, with 1 file per agent inside · move old folders you no longer want to `_to_delete/`.
+- Never deleted automatically · 1 folder per day, with 1 file per agent inside · move old folders you no longer want to `.workspace/`.
 
 ## 6 · Never
 
@@ -2459,7 +2459,7 @@ Open it when working on a Windows machine through Git Bash or PowerShell · ever
 
 | Symptom | Cause | Do this instead |
 |---|---|---|
-| Deleted every folder the user told you to keep (2026-10-25) | `ls` on the machine is aliased to `ls -F`, so folder names end with `/`. The keep list written as a regex matched no name, and then `rm -rf` deleted all of them · `rm` in Git Bash does not use the recycle bin | Build the list with `find <dir> -mindepth 1 -maxdepth 1 -printf '%f\n'` or `\ls -1A` · print the delete list and the keep list and compare them before running `rm` · move to `_to_delete/` instead of deleting |
+| Deleted every folder the user told you to keep (2026-10-25) | `ls` on the machine is aliased to `ls -F`, so folder names end with `/`. The keep list written as a regex matched no name, and then `rm -rf` deleted all of them · `rm` in Git Bash does not use the recycle bin | Build the list with `find <dir> -mindepth 1 -maxdepth 1 -printf '%f\n'` or `\ls -1A` · print the delete list and the keep list and compare them before running `rm` · move to `.workspace/` instead of deleting |
 | A pattern in JSON or a regex is wrong: `\b` became `\b` (2026-10-23) | Python code was sent through a heredoc in the Bash tool, and the escapes were interpreted twice | Edit the file with the Edit tool · or write the script to a file first and then run it · check the result by reading the actual value · a `\r` that became a real CR character in a .md is now caught by the SQT-Marketplace checker (2026-10-25), but a lost `\b` is still not caught |
 | The validator fails with "documents do not match the real ones" though the content matches · the zip in `dist/` changes though nothing was edited (2026-10-25) | A new worktree with `core.autocrlf=true` checks files out as CRLF, but the scripts build text with LF | Scripts that compare or build files must convert CRLF to LF first (`sync-docs` · `writeZip` already do) · files that must be CRLF are declared in `.gitattributes` · check whether they really differ with `git diff --ignore-cr-at-eol --stat` |
 | A plugin hook does nothing, with no error (2026-10-25) | It checks it is the main file with `fileURLToPath(import.meta.url) === process.argv[1]`, which does not match on Windows when called through `${CLAUDE_PLUGIN_ROOT}/…` | Compare with `process.argv[1].replace(/\/g, "/").endsWith("<file name>")` as in `superuser-hook.mjs` · test the hook by calling it through the real path Claude Code uses |

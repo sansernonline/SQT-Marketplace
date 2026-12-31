@@ -78,7 +78,7 @@ An error message = what happened + what to do next, in one message · for the pr
 
 ## Beauty gate — set 3 (section 0.1 · section 9)
 
-Take screenshots of the hero screen + 2 frequently used pages, in both themes, and place them beside the reference app image at the same size (images from `_to_delete/ref-shots/` · no reference app → `assets/app-character-sheet.webp`, the row of the chosen character) · **2 reviewers who did not make it score separately, then use the lower score** · judge from the image, do not read the code · write a 1-line reason for every axis
+Take screenshots of the hero screen + 2 frequently used pages, in both themes, and place them beside the reference app image at the same size (images from `.workspace/ref-shots/` · no reference app → `assets/app-character-sheet.webp`, the row of the chosen character) · **2 reviewers who did not make it score separately, then use the lower score** · judge from the image, do not read the code · write a 1-line reason for every axis
 
 | Axis | Scores 4 when (checkable by eye) | Scores 5 when |
 |---|---|---|

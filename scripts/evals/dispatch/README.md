@@ -46,7 +46,7 @@ node scripts/evals/dispatch/score.test.mjs                 # test ของต�
 node scripts/evals/dispatch/run-dispatch.mjs --verify      # ฟรี: 10 เคสครบ เฉลยตรงกับ plan.mjs ที่รันจริง
 node scripts/evals/dispatch/run-dispatch.mjs --plan        # ฟรี: ประมาณค่าใช้จ่าย
 node scripts/evals/dispatch/run-dispatch.mjs --run         # เสียเงิน
-node scripts/evals/dispatch/run-dispatch.mjs --score _to_delete/dispatch/<เวลา>/runs.json   # ให้คะแนนใหม่ ไม่เรียก claude
+node scripts/evals/dispatch/run-dispatch.mjs --score .workspace/dispatch/<เวลา>/runs.json   # ให้คะแนนใหม่ ไม่เรียก claude
 ```
 
 | ตัวเลือก | ค่าเริ่ม | ความหมาย |
@@ -67,7 +67,7 @@ node scripts/evals/dispatch/run-dispatch.mjs --score _to_delete/dispatch/<เว
 
 ## ผล
 
-`RESULTS.md` (สร้างตอนรันครั้งแรก) ต่อท้ายทุกครั้ง: ตาราง 2 แขน + Δ และจำนวนลูกทีมที่ตอบต่อเคส · ไฟล์รายรอบอยู่ `_to_delete/dispatch/<เวลา>/`
+`RESULTS.md` (สร้างตอนรันครั้งแรก) ต่อท้ายทุกครั้ง: ตาราง 2 แขน + Δ และจำนวนลูกทีมที่ตอบต่อเคส · ไฟล์รายรอบอยู่ `.workspace/dispatch/<เวลา>/`
 
 ## ข้อจำกัด
 

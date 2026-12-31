@@ -18,7 +18,7 @@ Not for: a direct formula exists (loan installment · tax · position size) → 
 3. **Choose at most 5–6 criteria** measurable as numbers, each with `better` (`high` or `low`). For an opinion criterion, score 1–5 and write who gave the score.
 4. **Weights come from the user.** If none, use the values that task's skill proposes and record it under **ตัดสินใจเอง**. If neither exists, weight equally.
 5. **Every number has a source.** A number that changes over time has the source and the date checked. If you do not know, ask or write `(รอยืนยัน)`; never guess into the file. If a criterion's value is missing, the script drops that option with the reason and does not fill in zero.
-6. **Pick the command** from the table, copy the matching `templates/` file, fill it, and run `node decide.mjs <command> <file.json>`. It gives a markdown table with a **ผล** line. Add `--json` for further calculation. Keep the input file in the work's `_to_delete/` (or attach it in `decision-desk/decision-log` if it must be checked later).
+6. **Pick the command** from the table, copy the matching `templates/` file, fill it, and run `node decide.mjs <command> <file.json>`. It gives a markdown table with a **ผล** line. Add `--json` for further calculation. Keep the input file in the work's `.workspace/` (or attach it in `decision-desk/decision-log` if it must be checked later).
 7. **Read the result line.** If it says `ยังไม่นิ่ง` or `2 เกณฑ์ไม่ตรงกัน` or `สูสี`, give the person the top-ranked options with the criteria that cause the flip, and do not choose for them.
 8. **Answer** with the script's table + 1 line of result + the criteria that cause the flip (if any). For money, law, health, close by saying it is supporting information and the user decides.
 

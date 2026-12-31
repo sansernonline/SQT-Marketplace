@@ -15,7 +15,7 @@ node scripts/evals/triggers/run-triggers.mjs --budget-fraction 0.02 --label budg
 | ตัวเลือก | ค่าเริ่ม | ความหมาย |
 |---|---|---|
 | `--src` | `plugins/` | โฟลเดอร์ที่มี plugin ทุกตัว |
-| `--label` | `current` | ชื่อชุดผล · ผลรายรอบอยู่ใน `_to_delete/triggers/<label>/` |
+| `--label` | `current` | ชื่อชุดผล · ผลรายรอบอยู่ใน `.workspace/triggers/<label>/` |
 | `--runs` | `1` | รอบต่อเคส · ผลแกว่ง ตัดสินจริงใช้ 3 รอบขึ้นไป |
 | `--cases` | ทุกเคส | id ใน `cases.json` คั่นด้วย `,` |
 | `--budget-fraction` | ค่าของ Claude Code (1%) | งบรายการ skill เป็นสัดส่วนของ context |

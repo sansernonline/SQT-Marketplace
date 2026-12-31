@@ -1,6 +1,6 @@
 {
  "plugin": "trading-finance",
- "version": "1.0.0",
+ "version": "1.2.2",
  "description": "Trading and personal finance toolkit for Thai investors — watchlists, signals, paper trading, trade journal, position sizing, dividends, budgets and scam checks, plus Thai money skills: investment tax, year-end deduction planning (/tax-plan), mutual funds, retirement, debt payoff and คลินิกแก้หนี้, insurance review and emergency funds, credit bureau reports, bonds and deposits, rebalancing and DCA, and home refinance. Uses whatever market-data plugins you already have.",
  "cross": [],
  "skills": [
@@ -16,6 +16,7 @@
   "retirement-and-insurance",
   "scam-check",
   "stock-fundamentals",
+  "strategy-lab",
   "technical-signals",
   "trade-journal"
  ],
@@ -159,7 +160,7 @@
     },
     {
      "n": 4,
-     "text": "Run automated dry-run risk tests proving the risk engine rejects orders with missing stop-loss, oversized lot, price-collar breach, or daily-loss kill-switch trigger, then execute paper/sandbox trading logged separately in `trade-journal` for the mandatory ≥ 30-session gate comparing paper fills against backtest expectations · ใคร: `risk-manager` ตัวใหม่",
+     "text": "Run automated dry-run risk tests proving the risk engine rejects orders with missing stop-loss, oversized lot, price-collar breach, or daily-loss kill-switch trigger, then execute paper/sandbox trading logged separately in `trade-journal` for the mandatory ≥ 30-session gate (going on until 30 trades or 3 months, whichever comes first) comparing paper fills against backtest expectations · ใคร: `risk-manager` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -278,7 +279,7 @@
     },
     {
      "n": 4,
-     "text": "Run it on a demo or the smallest real size for at least one full month (or 30 trades), logged separately under `trade-journal`, and compare live results with the backtest for the same period. A gap larger than costs explain → back to step 2 · ใคร: หัวหน้าทีม",
+     "text": "Run it on a demo account for at least 30 trading sessions, and go on until 30 trades or 3 months, whichever comes first, logged separately under `trade-journal`, and compare the demo results with the backtest for the same period. A gap larger than costs explain → back to step 2 · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -361,7 +362,7 @@
     },
     {
      "n": 2,
-     "text": "Split the sum into emergency money, money needed within 1–3 years and money that can stay locked longer (`bonds-and-deposits.md` step 1). The emergency part takes no fund or bond · ใคร: `money-planner` ตัวใหม่",
+     "text": "Split the sum into emergency money, money needed within 3 years (no equity), money needed in 3 to 5 years (mostly deposits and bonds) and money that can stay locked longer (`bonds-and-deposits.md` step 1). The emergency part takes no fund or bond · ใคร: `money-planner` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -895,7 +896,7 @@
    "name": "pre-trade",
    "title": "before opening a position",
    "when": "about to buy or sell a stock · \"how many shares should I buy\" · \"is it good to enter now\".",
-   "done": "There is an order ready to press that has a stop-loss point, a size that passed `risk-manager`, and a pre-entry journal entry, with the user sending the order themselves.",
+   "done": "New position: an order ready to press that has a stop-loss point, a size that passed `risk-manager`, and a pre-entry journal entry. Sale: an order ready to press with the quantity, the reason and the costs, and the journal exit entry drafted. The user sends the order themselves.",
    "steps": [
     {
      "n": 1,
@@ -1000,7 +1001,7 @@
     },
     {
      "n": 6,
-     "text": "ตรวจ the order — the position size matches the result of step 3, there is a stop-loss point, every number has a reference time, and the order follows `trading.md` principles 1–4 and 8 (loss cap, size from the loss, exit written first, concentration, costs) and the step 2 summary follows `fundamentals.md` (no verdict, statement date shown) · ใคร: `reviewer` ตัวใหม่",
+     "text": "ตรวจ the order — for a sale, the quantity is not above the shares held and the reason names the thesis, not the price paid; for a new position, the position size matches the result of step 3, there is a stop-loss point, every number has a reference time, and the order follows `trading.md` principles 1–4 and 8 (loss cap, size from the loss, exit written first, concentration, costs) and the step 2 summary follows `fundamentals.md` (no verdict, statement date shown) · ใคร: `reviewer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1073,7 +1074,7 @@
     },
     {
      "n": 4,
-     "text": "Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker \"do not edit the work (you may write your own report in `_to_delete/`)\" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)",
+     "text": "Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker \"do not edit the work (you may write your own report in `.workspace/`)\" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)",
      "sub": [],
      "phase": "",
      "who": {

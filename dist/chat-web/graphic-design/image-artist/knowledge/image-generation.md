@@ -64,7 +64,7 @@ The line between the two skills: **this file decides how to get the images** (ge
 - **Exception, an animal with fur** (style `soft-real`, or an animal asked for with no style named): draw it hair by hair with `scripts/fur_render.py`, per [`references/furry-animal.md`](references/furry-animal.md). The output is a PNG, so the SVG-only rules above (1 `.svg` per image, no real texture) do not apply to it
 - Colours only from `image-style.md` · the same line weight, corner radius and light direction in every image
 - 1 file per image `public/images/<name>.svg` · `viewBox` follows the aspect ratio in `image-list.md` · do not embed in HTML
-- Render to PNG and look at it for real with playwright (`_to_delete/`) → **guess test**: a subagent (haiku · answers in at most 3 lines) that does not know the file name must say what the image shows → a second reviewer scores the beauty gate (`ui-craft` (plugin `software-development`) item 9 · answers in at most 10 lines) · if it fails, fix once → if it still fails → go to route 3 for the whole set
+- Render to PNG and look at it for real with playwright (`.workspace/`) → **guess test**: a subagent (haiku · answers in at most 3 lines) that does not know the file name must say what the image shows → a second reviewer scores the beauty gate (`ui-craft` (plugin `software-development`) item 9 · answers in at most 10 lines) · if it fails, fix once → if it still fails → go to route 3 for the whole set
 
 **Route 3 — free photos:**
 ```
@@ -72,7 +72,7 @@ python <skill>/scripts/fetch_free_image.py --query "thai massage room" \
   --out public/images/hero.webp --aspect 16:9 --n 3
 ```
 - Search terms in English, short, pointing at things in the picture (`spa towels orchid` is better than `relaxing spa`)
-- You get `hero-1` to `hero-3` → open every image → pick 1 and rename it `hero.webp` → move the rest to `_to_delete/` and delete their rows in `CREDITS.md`
+- You get `hero-1` to `hero-3` → open every image → pick 1 and rename it `hero.webp` → move the rest to `.workspace/` and delete their rows in `CREDITS.md`
 - If the style does not match (colour or light does not fit the set) → search new terms, which is better than using an image that breaks the set
 - **Use only images that allow both commercial use and modification.** The script already filters (Openverse `license_type=commercial,modification`), so you will not get CC BY-NC (no commercial use) or CC BY-ND (no modification, and cropping counts). Images you find yourself outside the script must be checked for this by you, because a storefront and a sales page are commercial use.
 - **Stock stand-in check** (taste-skill photos): keep a stock photo only when it shows the subject sharp, in plain colour, with no readable name, sign or logo of another business, no face shown as the client's staff, guests or customers, no landmark passed off as the client's place, and one light and grade with the rest of the set. Write its alt text new.
@@ -298,7 +298,7 @@ Checked 2026-12-25: the sample cat in `assets/furry-cat/` rendered at 1200 × 13
 4. Render, then open the PNG with `Read` at full size and at 400 px wide.
 
 ```bash
-python <skill>/scripts/fur_render.py <job>/job.json --out _to_delete/<date>-<job>/animal.png
+python <skill>/scripts/fur_render.py <job>/job.json --out .workspace/<date>-<job>/animal.png
 ```
 
 ## Layer order (back to front)
@@ -745,7 +745,7 @@ Goal → illustrations at a level usable on a real website, not sketches · some
 
 ## Check before sending
 
-1. Render to PNG at the real size with playwright into `_to_delete/`, then open it with `Read`
+1. Render to PNG at the real size with playwright into `.workspace/`, then open it with `Read`
 2. **Guess test** — send the PNG to a fresh subagent that does not know the file name and does not see the prompt, and ask one thing: "what is this picture?" · a wrong guess or a vague one ("geometric shapes") → redraw
 3. **Beauty gate** — another checker scores 1–5 against the reference images on 4 axes: you can tell at once what it is · readable at real size · colours and lines go the same way · does not look AI-made (`design-gate/no-ai-look`) · every axis ≥ 4 to pass (app screens: the criteria in `ui-craft` item 9 in plugin `software-development`)
 4. Lay all images of the set side by side → light direction, lines and colours must match

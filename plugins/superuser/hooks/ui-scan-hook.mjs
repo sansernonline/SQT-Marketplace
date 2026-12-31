@@ -105,9 +105,9 @@ function selfTest() {
     writeFileSync(join(dir, skipped, "x.css"), "p{}");
     t(`${skipped} → เงียบ`, targetOf(ev(join(dir, skipped, "x.css"))) === null);
   }
-  mkdirSync(join(dir, "_to_delete"), { recursive: true });
-  writeFileSync(join(dir, "_to_delete", "x.html"), "<p>x</p>");
-  t("_to_delete → ตรวจ (หน้าทดลองก็ต้องผ่านด่านหน้าตา)", targetOf(ev(join(dir, "_to_delete", "x.html"))) === join(dir, "_to_delete", "x.html"));
+  mkdirSync(join(dir, ".workspace"), { recursive: true });
+  writeFileSync(join(dir, ".workspace", "x.html"), "<p>x</p>");
+  t(".workspace → ตรวจ (หน้าทดลองก็ต้องผ่านด่านหน้าตา)", targetOf(ev(join(dir, ".workspace", "x.html"))) === join(dir, ".workspace", "x.html"));
   t("Bash → เงียบ", targetOf({ tool_name: "Bash", tool_input: { command: "ls" } }) === null);
   mkdirSync(join(dir, ".claude", "superuser"), { recursive: true });
   writeFileSync(join(dir, ".claude", "superuser", "config.json"), JSON.stringify({ modules: { ui_scan: false } }));

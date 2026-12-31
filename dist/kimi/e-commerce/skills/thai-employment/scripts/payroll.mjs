@@ -22,6 +22,8 @@ const round2 = (n) => roundExact(n * 100) / 100;
 // Rounds before dividing: 12,814 × 0.25% is exactly 32.035 baht, and dividing first would round it down to 32.03
 const percentOf = (amount, pct = 0) => roundExact(amount * pct) / 100;
 
+const FIELDS = ['name', 'gross', 'sso_wage', 'pvd_employee_pct', 'pvd_employer_pct', 'spouse', 'children', 'children_2nd_plus', 'parents', 'other_deductions', 'welfare_fund_pct', 'periods'];
+
 export function validate(input, rates = loadRates(), today = new Date()) {
   const num = (v, label, max = Infinity) => {
     if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > max) throw new Error(`Field ${label} must be a number from 0${max < Infinity ? ` to ${max}` : ' up'} (got ${JSON.stringify(v)})`);
@@ -40,8 +42,11 @@ export function validate(input, rates = loadRates(), today = new Date()) {
       if (e[f] !== undefined) num(e[f], at(f), f.endsWith('_pct') ? 100 : Infinity);
     }
     if (e.sso_wage !== undefined) num(e.sso_wage, at('sso_wage'), e.gross);
-    if (e.sso_wage < rates.sso.wage_floor && e.sso_wage < e.gross) warnings.push(`${n}: sso_wage = ${e.sso_wage} ต่ำกว่าฐานขั้นต่ำ ${rates.sso.wage_floor} · ช่องนี้คือค่าจ้างที่ไม่รวมค่าล่วงเวลา ไม่มีค่าล่วงเวลาให้เว้นว่าง`);
+    const monthly = (pay) => (pay * (e.periods ?? 12)) / 12;   // the floor is per month, a weekly pay is not
+    if (monthly(e.sso_wage) < rates.sso.wage_floor && monthly(e.gross) >= rates.sso.wage_floor) warnings.push(`${n}: sso_wage = ${e.sso_wage} ต่ำกว่าฐานขั้นต่ำ ${rates.sso.wage_floor} · ช่องนี้คือค่าจ้างที่ไม่รวมค่าล่วงเวลา ไม่มีค่าล่วงเวลาให้เว้นว่าง`);
     if (e.sso_wage < e.gross && e.pvd_employee_pct > 0) warnings.push(`${n}: PVD คิดจาก gross ที่รวมค่าล่วงเวลา · เช็คฐานค่าจ้างในข้อบังคับกองทุนก่อนหัก`);
+    const unknown = Object.keys(e).filter((f) => !FIELDS.includes(f));
+    if (unknown.length) warnings.push(`${n}: ไม่รู้จักช่อง ${unknown.join(', ')} จึงไม่ได้ใช้คำนวณ · สะกดผิดหรือเปล่า`);
     if (e.spouse !== undefined && typeof e.spouse !== 'boolean') throw new Error(`Field ${at('spouse')} must be true or false`);
     if (e.periods !== undefined && !Number.isInteger(e.periods)) throw new Error(`Field ${at('periods')} must be a whole number (pay periods per year)`);
     if (e.periods === 0) throw new Error(`Field ${at('periods')} must be greater than 0`);
@@ -162,6 +167,8 @@ function selfTest() {
   t('PVD: half a satang rounds up', one({ gross: 137408.3, pvd_employee_pct: 15 }).pvd_employee === 20611.25);
   t('social security leaves overtime out', one({ gross: 16000, sso_wage: 14000 }).sso === 700 && one({ gross: 16000 }).sso === 800);
   t('withholding: half a satang rounds up', one({ gross: 6382.7, sso_wage: 1568.87, periods: 52 }).wht === 17.14);
+  t('sso_wage: the floor is monthly, so weekly pay does not warn', warned({ gross: 1900, sso_wage: 1500, periods: 52 }) === 0 && warned({ gross: 1200, sso_wage: 1000 }) === 0 && warned({ gross: 1900, sso_wage: 300, periods: 52 }) === 1);
+  t('a misspelt field name warns', warned({ sso_wages: 14000 }) === 1);
   t('sso_wage of 0, or with PVD, warns', warned({ sso_wage: 14000 }) === 0 && warned({ sso_wage: 0 }) === 1 && warned({ sso_wage: 14000, pvd_employee_pct: 5 }) === 1);
   t('fund: half a satang rounds up', one({ gross: 12814, welfare_fund_pct: 0.25 }).welfare_fund === 32.04);
   t('fund typed in the wrong unit or together with PVD warns', warned({ welfare_fund_pct: 0.25 }) === 0 && warned({ welfare_fund_pct: 25 }) === 1 && warned({ welfare_fund_pct: 0.0025 }) === 1 && warned({ welfare_fund_pct: 0.25, pvd_employee_pct: 5 }) === 1);

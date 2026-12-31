@@ -18,7 +18,7 @@ import argparse, ipaddress, json, pathlib, re, socket, sys, tempfile, urllib.par
 from html.parser import HTMLParser
 
 EXTS = {'.html', '.htm', '.css', '.scss', '.less', '.jsx', '.tsx', '.vue', '.svelte', '.astro'}
-SKIP_DIRS = {'node_modules', 'dist', 'build', '.git', '_to_delete', '.next', 'out', 'vendor', 'coverage'}
+SKIP_DIRS = {'node_modules', 'dist', 'build', '.git', '.workspace', '_to_delete', '.next', 'out', 'vendor', 'coverage'}
 LEVELS = ['P0', 'P1', 'P2', 'P3']
 
 HINT = {
@@ -450,12 +450,12 @@ def self_test():
             f, n = scan_url(arg)
             if n != 2 or 'justified' not in {x['rule'] for x in f}: print('file:// does not work:', arg, n); ok = False
     with tempfile.TemporaryDirectory() as d:  # a folder the user points at must not be skipped, even if its name is in SKIP_DIRS
-        root = pathlib.Path(d); (root / '_to_delete' / 'trial').mkdir(parents=True); (root / 'node_modules').mkdir()
-        (root / '_to_delete' / 'trial' / 'a.html').write_text('<p>x</p>', encoding='utf-8')
+        root = pathlib.Path(d); (root / '.workspace' / 'trial').mkdir(parents=True); (root / 'node_modules').mkdir()
+        (root / '.workspace' / 'trial' / 'a.html').write_text('<p>x</p>', encoding='utf-8')
         (root / 'node_modules' / 'b.html').write_text('<p>x</p>', encoding='utf-8')
         (root / 'c.html').write_text('<p>x</p>', encoding='utf-8')
-        if len(list(files([root / '_to_delete' / 'trial']))) != 1: print('pointing straight at _to_delete but nothing was checked'); ok = False
-        if len(list(files([root]))) != 1: print('scanning from the root must skip _to_delete and node_modules'); ok = False
+        if len(list(files([root / '.workspace' / 'trial']))) != 1: print('pointing straight at .workspace but nothing was checked'); ok = False
+        if len(list(files([root]))) != 1: print('scanning from the root must skip .workspace and node_modules'); ok = False
     for bad in ('http://127.0.0.1/', 'http://169.254.169.254/latest/', 'http://localhost:8080/', 'http://10.0.0.5/'):
         try: fetch(bad); print('internal host was reachable:', bad); ok = False
         except ValueError: pass

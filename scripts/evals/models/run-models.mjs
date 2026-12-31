@@ -13,7 +13,7 @@
  * ทุกรอบรัน `claude -p --model <model>` ในโฟลเดอร์ชั่วคราวนอก repo โดยไม่โหลด plugin (วัดตัว model ไม่ใช่ทีม)
  * ข้อยกเว้น: ขั้น review รันผ่าน run-review-recall.mjs ซึ่งโหลด plugin superuser และ agent superuser:reviewer (วัดทีมรีวิว ไม่ใช่ model เปล่า)
  * เพดานต่อช่อง = max(ประมาณของ model นั้น × 2, $0.50) · ผลไม่ครบ → ยอดใช้สะสมนับเท่าเพดาน · ก่อนเริ่มช่องเช็ก ใช้แล้ว + เพดาน ไม่เกินงบรวม
- * ผลรายรอบ → _to_delete/models/ · สรุปต่อท้าย scripts/evals/models/RESULTS.md
+ * ผลรายรอบ → .workspace/models/ · สรุปต่อท้าย scripts/evals/models/RESULTS.md
  */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -28,7 +28,7 @@ import { holdLock } from "../../../plugins/superuser/skills/ground-rules/parts/p
 const HERE = dirname(fileURLToPath(import.meta.url));
 const EVALS = resolve(HERE, "..");
 const ROOT = resolve(EVALS, "..", "..");
-const OUT = join(ROOT, "_to_delete", "models");
+const OUT = join(ROOT, ".workspace", "models");
 const WORK = join(tmpdir(), "sqt-models-bench");
 const T1 = join(EVALS, "speed", "tasks", "t1");
 const C5 = join(EVALS, "coding", "tasks", "c5-csv-import");
@@ -183,7 +183,7 @@ async function runReview(model, runNo) {
   const cap = capPerCall("review", model);
   const argv = [RUN_REVIEW, "--run", "--cases", REVIEW_CASES, "--model", model, "--budget", String(cap), "--parallel", "1", "--label", label];
   if (EFFORT !== "none") argv.push("--effort", EFFORT);
-  const dir = join(ROOT, "_to_delete", "review-recall", label);
+  const dir = join(ROOT, ".workspace", "review-recall", label);
   rmSync(dir, { recursive: true, force: true });
   const t0 = Date.now();
   await run("node", argv, { cwd: ROOT });

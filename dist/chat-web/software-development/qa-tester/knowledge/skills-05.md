@@ -661,7 +661,7 @@ Use when building test-first from a spec and mockups
    2. Run it and see it **red**. Never skip this: a test never seen red may pass whether the code is right or wrong.
    3. Write code until green.
    4. Run the whole suite, so old things do not break.
-   5. If there is a screen, verify it with the **3-layer mockup check** by running this skill's `scripts/mockup_diff.py` (full path, identical seed/fixture data on both sides, `--out _to_delete/check/<screen>.png`):
+   5. If there is a screen, verify it with the **3-layer mockup check** by running this skill's `scripts/mockup_diff.py` (full path, identical seed/fixture data on both sides, `--out .workspace/check/<screen>.png`):
       - **Layer 1 (DOM style & bounding-box diff):** inspect `<screen>.report.md` for exact mismatches in `font-size`, `font-weight`, `color`, `background-color`, `border-radius`, `padding`, bounding-box position/size, missing controls, and clipped text (`scrollWidth > clientWidth`); fix every unintentional drift (`--dom-limit 0`).
       - **Layer 2 (Deterministic per-zone & full pixel diff):** `mockup_diff.py` waits for `document.fonts.ready`, freezes CSS animations/transitions, and checks per-zone diff (`--zone-limit`) alongside overall diff (`--limit`) so a broken header or toolbar cannot hide behind empty whitespace.
       - **Layer 3 (Fresh visual reviewer):** send `<screen>.png` (3-panel image `mockup | app | red diff`) and `<screen>.report.md` to a fresh `qa-tester` or `graphic-designer` (`graphic-design:design-critic` when installed) who did not write the screen to check the 5 visual items in the reference. Never let the builder sign off on their own screenshot alone, and never claim done in silence.
@@ -677,7 +677,7 @@ Use when building test-first from a spec and mockups
 
 ### After stuck
 1. Record why under "ค้างอยู่": what was tried in all 3 rounds · where you think the problem is · what you need (answer · data · permission).
-2. Return to the last point where tests were green. Keep the pending work in branch `stuck/<ID>`; if not permitted to commit, keep a patch at `_to_delete/<task>/keep/stuck-<ID>.patch`. The stuck item's test stays there too, never deleted.
+2. Return to the last point where tests were green. Keep the pending work in branch `stuck/<ID>`; if not permitted to commit, keep a patch at `.workspace/<task>/keep/stuck-<ID>.patch`. The stuck item's test stays there too, never deleted.
 3. Items waiting on it are marked `ติด` with reason `รอ <ID>`, untried. Go on to the next item that does not wait on it.
 4. After everything else is done, have a new agent on a larger model try 1 more round from `stuck/<ID>` (or the patch) and record it in step 1. If an answer is already in `.claude/superuser/inbox/`, start from it.
 5. Still stuck: if the cause is a reading of the requirement, settle it by research + a 3-agent vote and run the item again with that reading (`D<n>`); if it waits on an owner-only action (key · account · payment · legal signature), keep `ติด` with that action under **ต้องให้คุณทำ** and finish every other item first. If the user answers later, continue per playbook `pickup-and-pause`.
@@ -687,7 +687,7 @@ State lives in `docs/BUILD-PLAN.md`, not in the head. Read it before every round
 - Status has 5 values: `เสร็จ` · `ทำอยู่` · `ติด` · `รออนุมัติ` · `ค้างอยู่` (not yet started = `ค้างอยู่`). `ติด` needs a 1-line reason.
 - Every `เสร็จ` item has a commit number. If the project says not to commit, put the recommended commit message + `(รอ commit)` and the test evidence (test name + run result) in its place; it may then count as `เสร็จ`.
 - At the end of each round update `## สถานะล่าสุด` and `## ประวัติสถานะ` at the top of the file per `superuser/status-report`.
-- Converted `.docx`/`.pdf` text, screenshots and logs are temporary: put them in `_to_delete/extracted/` · `_to_delete/check/` · `_to_delete/logs/`, never in `docs/` (see `workspace-rules/temp-file-discipline`).
+- Converted `.docx`/`.pdf` text, screenshots and logs are temporary: put them in `.workspace/extracted/` · `.workspace/check/` · `.workspace/logs/`, never in `docs/` (see `workspace-rules/temp-file-discipline`).
 
 ## Parallel agents
 Split only when the files to touch do not overlap at all. Each writing agent gets its own worktree. A split-off agent never edits `BUILD-PLAN.md`; it reports back and the main agent writes it. Recipe and handover list in the reference.
@@ -807,7 +807,7 @@ Building from a single build prompt: read the prompt through before pasting, fix
 Requirements documents are often `.docx` or `.pdf` and must be converted to text before they can be re-read. A converted file is a temporary working item, not a document.
 
 ```
-_to_delete/
+.workspace/
   extracted/       ← .docx .pdf ที่แปลงเป็น .md แล้ว
   check/           ← ภาพหน้าจอที่ถ่ายไว้เทียบ mockup
   logs/            ← ผลรัน test ที่เก็บไว้ดูย้อนหลัง
@@ -815,9 +815,9 @@ _to_delete/
 
 | File | Goes where |
 |---|---|
-| Documents converted to a readable format | `_to_delete/extracted/` |
-| Screenshots taken for checking | `_to_delete/check/` |
-| Test run results · logs | `_to_delete/logs/` |
+| Documents converted to a readable format | `.workspace/extracted/` |
+| Screenshots taken for checking | `.workspace/check/` |
+| Test run results · logs | `.workspace/logs/` |
 | The plan and status `BUILD-PLAN.md` | `docs/` (a real document) |
 | Code and tests | The project folder |
 
@@ -832,7 +832,7 @@ Reading the code and saying "it matches" does not work, and a single full-page p
 ```bash
 python <this skill's folder>/scripts/mockup_diff.py --mockup mockup/App-mockup.html#screen=home --mockup-selector .car-display \
   --app http://localhost:3000/#view=home --app-init "localStorage.setItem('consent','1')" \
-  --width 1360 --height 826 --mask ".clock;video" --out _to_delete/check/home.png \
+  --width 1360 --height 826 --mask ".clock;video" --out .workspace/check/home.png \
   --limit 12 --zone-limit 20 --dom-limit 0
 ```
 
@@ -1564,7 +1564,7 @@ Do not use when: writing a Dockerfile or image for a real deploy → [`kubernete
 | Project files | The real folder is attached at `/work`; edits show on the machine at once | A copy lives in a volume; the real folder is attached read-only at `/src` |
 | Who edits files | Claude Code on the machine edits files as usual (`sandbox.ps1 claude` does not work in this mode) | Claude Code **inside the lab** (`sandbox.ps1 claude`) |
 | Who runs commands | Sent into the lab with `sandbox.ps1 exec "..."` | Claude Code in the lab runs them itself, with no permission prompt |
-| How results come back | Already in the folder | `sandbox.ps1 sync` → a patch in `_to_delete\sandbox\`, then the person runs `git apply` |
+| How results come back | Already in the folder | `sandbox.ps1 sync` → a patch in `.workspace\sandbox\`, then the person runs `git apply` |
 | Use when | Daily work while a person is watching | Overnight work · risky work · trying several paths that need separate machines (one lab per path) |
 
 You can add `-Locked` to either mode. It blocks outbound internet, leaving only the hosts in `allowlist.txt`. It suits work that runs code you do not yet trust.
@@ -1610,7 +1610,7 @@ If the script breaks on another machine, use the `bug-fix` playbook on the scrip
 
 **Agent rules when a project has `.sandbox/`**
 - Run install · build · test · dev server · migration and any script through `sandbox.ps1 exec`. Never run them on the machine.
-- The project's app-checking skill (`test-automation`) runs Playwright headless in the lab, then copies the images out with `docker compose cp` into `_to_delete/`.
+- The project's app-checking skill (`test-automation`) runs Playwright headless in the lab, then copies the images out with `docker compose cp` into `.workspace/`.
 - If the lab is stopped, you may `up` it yourself (reversible). If the lab breaks beyond repair, you may `reset` it yourself, because what is in the lab is not the user's. **Exception:** an isolated lab that has not been `sync`ed must be synced first, then reset.
 
 ---
@@ -1624,7 +1624,7 @@ If the script breaks on another machine, use the `bug-fix` playbook on the scrip
 | Let Claude Code in the lab control the browser itself | Exploring web pages that have no script yet | Install the Playwright MCP server in the lab (the project's `.mcp.json`) and run it headless |
 
 - The browser in the lab has no accounts, cookies, or user passwords. Log in only with the project's test accounts.
-- Copy images and videos from tests out to `_to_delete/` with `docker compose cp`.
+- Copy images and videos from tests out to `.workspace/` with `docker compose cp`.
 - Playwright MCP quirks (root, `--browser`, screenshot paths, click timeouts): [references/playwright-mcp.md](playwright-mcp.md).
 - The user's own browser on the machine (the logged-in Chrome) is for real websites that need a real account, and follows that tool's rules. It is not a place to test.
 

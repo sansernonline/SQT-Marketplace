@@ -3,12 +3,12 @@
 //   node root-check.mjs [root folder]            default = the current folder
 //   node root-check.mjs . --allow README.md,LICENSE  add names this project exempts (declared in the project README)
 //   node root-check.mjs --self-test
-// Moves and deletes nothing · for what it finds: if the agent made it, move it into _to_delete/; if unsure, ask the user
+// Moves and deletes nothing · for what it finds: if the agent made it, move it into .workspace/; if unsure, ask the user
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 
-// The list per the central rules: ref docs mockup assets qa _to_delete .claude + the code folder · agent instruction files may sit in the root
-const ALLOWED = ["ref", "docs", "mockup", "assets", "qa", "_to_delete", ".claude", "CLAUDE.md", "AGENTS.md"];
+// The list per the central rules: ref docs mockup assets qa .workspace .claude (_to_delete = the old name of .workspace) + the code folder · agent instruction files may sit in the root
+const ALLOWED = ["ref", "docs", "mockup", "assets", "qa", ".workspace", "_to_delete", ".claude", "CLAUDE.md", "AGENTS.md"];
 
 // The code folder is named like the project, lowercase, separated by - : "Lumio - Light Meter" → "lumio-light-meter"
 export const codeFolderName = (dir) => basename(resolve(dir)).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -39,7 +39,7 @@ function main(argv) {
   if (!existsSync(dir)) return fail(`Folder ${dir} not found · give the project root path`);
   const found = strays(dir, extra);
   if (!found.length) return console.log(`pass · the root of ${resolve(dir)} has nothing outside the list`);
-  fail(`the root has ${found.length} item(s) outside the allowed list (accepted code folder: ${codeFolderName(dir)}/)\n${found.map((f) => `- ${f}`).join("\n")}\ntemporary items → move into _to_delete/ · items the project means to keep there → --allow <name> and declare them in the README`);
+  fail(`the root has ${found.length} item(s) outside the allowed list (accepted code folder: ${codeFolderName(dir)}/)\n${found.map((f) => `- ${f}`).join("\n")}\ntemporary items → move into .workspace/ · items the project means to keep there → --allow <name> and declare them in the README`);
 }
 
 function fail(message) {

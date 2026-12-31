@@ -42,7 +42,7 @@ Page style: logo cover centred on the page · table of contents · tables with a
 1. Write the content in `docs/src/<name>.md` (the permanent source, per `workspace-rules/document-naming` item 1) following `design-gate/polished-document-style` (plugin `superuser`). Add front matter (section 2). If there is no `doc-theme` yet, **search for references first:** take the project's keywords and search live as in `design-gate/design-references` (plugin `superuser`), type `document`, then pull colours from the chosen work. Use the stored colour library when live search is not possible.
 2. Run `python scripts/md_to_docx.py docs/src/<name>.md -o docs/<deliverable-file-name>.docx --pdf`
    - The script uses `brandkit.py` from `document-design/scripts/` next to it, and needs `python-docx`.
-   - `--pdf` uses Word on Windows (it also updates the table of contents). Without Word, it uses LibreOffice. This PDF is for the checks in section 5. Deliver it only for a user manual or when the client asks. Otherwise move it to `_to_delete/` (`workspace-rules/document-naming` item 1).
+   - `--pdf` uses Word on Windows (it also updates the table of contents). Without Word, it uses LibreOffice. This PDF is for the checks in section 5. Deliver it only for a user manual or when the client asks. Otherwise move it to `.workspace/` (`workspace-rules/document-naming` item 1).
 3. Convert the PDF to images and **open every page** as in section 5. If you find a problem, fix it in the .md and rerun.
 4. Name the deliverable file per `workspace-rules/document-naming` (plugin `superuser`), for example `clinic-rpt-project-v0.1.docx`
 
@@ -98,7 +98,7 @@ A line before a table (a lead-in paragraph or a note box) is tied to stay on the
 ## 5 · Check by eye. Never skip.
 
 ```bash
-python -c "import pymupdf; d=pymupdf.open('report.pdf'); [p.get_pixmap(dpi=70).save(f'_to_delete/p{i+1:02}.png') for i,p in enumerate(d)]"
+python -c "import pymupdf; d=pymupdf.open('report.pdf'); [p.get_pixmap(dpi=70).save(f'.workspace/p{i+1:02}.png') for i,p in enumerate(d)]"
 ```
 
 Open the image of every page (Read tool) and go through the checks:

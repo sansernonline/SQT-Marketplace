@@ -19,7 +19,7 @@
 **กฎร่วมเรื่องตัวตรวจที่ subagent รันไม่ได้ และการไล่แก้ปลายน้ำเมื่อแก้ต้นน้ำ** → playbook `project-docs` ข้อ 5–6 · กฎเฉพาะของแต่ละฉบับอยู่ในฉบับนั้น
 
 **เอกสารส่งมอบ** (ตาม `project-docs` ข้อ 2.1): เลือกชุดตามขนาดงาน S · M · L จากตารางนั้น (ไม่ลอกรายการมาไว้ที่นี่) · ฉบับ 1 · 2 · 3 · 7 · 8 · 9 · 12 · 15 สร้างทีละตัว · อยู่ใน `docs/` เป็น `.docx` อย่างเดียว (คู่มือผู้ใช้มี `.pdf` ด้วย) ชื่อตาม `workspace-rules/document-naming`: `<รหัส>-<ประเภท>-v<M.m>-<สถานะ>.docx` (ประเภท `PLAN` · `BRD` · `SRS` · `ARCH` · `FSD` · `TESTPLAN` · `MAN` · `CHECKLIST` เช่น `ABC-SRS-v0.1-DRAFT.docx`) · Test Cases ขนาด L เป็น `.xlsx` ใน `qa/`
-- ร่าง markdown ของเอกสารส่งมอบเป็นไฟล์ทำงานใน `_to_delete/drafts/<ประเภทตัวเล็ก>.md` — เขียนร่างจบแล้ว render ตามฉบับ 14 ทันที · `docs/` ไม่มี .md ของเอกสารส่งมอบเหลือ · **ร่างไม่มีหัวข้อ "สารบัญ" ที่เขียนเอง** (ตัว render สร้างสารบัญให้)
+- ร่าง markdown ของเอกสารส่งมอบเป็นไฟล์ทำงานใน `.workspace/drafts/<ประเภทตัวเล็ก>.md` — เขียนร่างจบแล้ว render ตามฉบับ 14 ทันที · `docs/` ไม่มี .md ของเอกสารส่งมอบเหลือ · **ร่างไม่มีหัวข้อ "สารบัญ" ที่เขียนเอง** (ตัว render สร้างสารบัญให้)
 - ไม่ทำ `.pdf` เว้นแต่คู่มือผู้ใช้ หรือลูกค้าขอ
 - ฉบับถัดไปอ่านเอกสารส่งมอบจาก `.docx` ด้วย `anthropic-skills:docx` (ไม่มี → python-docx) · ในไฟล์นี้ `docs/<รหัส>-SRS-*.docx` หมายถึงฉบับล่าสุดของประเภทนั้น
 - เอกสารเชิงเทคนิค (`project-docs` ข้อ 2.2 — `USER-STORIES` · `API-SPEC` · `DATA-DICTIONARY` · ADR · `AGENT-LOOP` · `BUILD-PLAN` · runbook) เป็น `.md` ใน `docs/` ตามเดิม
@@ -32,7 +32,7 @@
 | 3 | เขียน Software Requirements Specification (SRS) | `docs/<รหัส>-SRS-v<M.m>-<สถานะ>.docx` |
 | 4 | เขียน user story → ใช้ `user-story-prompt.md` ฉบับ 1 | `docs/USER-STORIES.md` |
 | 5 | ออกแบบหน้าตา + สร้าง mockup ที่กดได้จริง → ใช้ `mockup-prompt.md` ฉบับ 1 | `docs/design/<รหัส>-design-directions.html` (3 แนว) · `assets/logo/` · `mockup/<รหัส>-mockup.html` ไฟล์เดียว — ทุกหน้าจอเป็น section · หน้าแรกเป็นสารบัญที่มีภาพย่อทุกหน้าจอ + ตาราง หน้าจอ → FR · CSS/JS ฝังในไฟล์ |
-| 6 | ตรวจ mockup 2 ด่าน: ถูกต้อง + สวย (อ่านอย่างเดียว) → ใช้ `mockup-prompt.md` ฉบับ 2 | ตารางปัญหาในคำตอบ (เขียนลง `_to_delete/mockup-review.md` ถ้ายาวเกิน 40 แถว) |
+| 6 | ตรวจ mockup 2 ด่าน: ถูกต้อง + สวย (อ่านอย่างเดียว) → ใช้ `mockup-prompt.md` ฉบับ 2 | ตารางปัญหาในคำตอบ (เขียนลง `.workspace/mockup-review.md` ถ้ายาวเกิน 40 แถว) |
 | 7 | เขียนสถาปัตยกรรมและ ADR | `docs/<รหัส>-ARCH-v<M.m>-<สถานะ>.docx` · ADR `docs/decisions/ADR-NNNN-<เรื่อง>.md` สำหรับทุกการตัดสินใจที่จะถูกถามภายหลังว่า "ทำไมเลือกแบบนี้" |
 | 8 | เขียน Functional Specification Document (FSD) 1 ฉบับ แยกบทตามโมดูล | `docs/<รหัส>-FSD-v<M.m>-<สถานะ>.docx` |
 | 9 | เขียนแผนทดสอบ (Test Plan) และ test case | `docs/<รหัส>-TESTPLAN-v<M.m>-<สถานะ>.docx` · `qa/<รหัส>-test-cases.md` (ขนาด L `.xlsx`) |
@@ -46,7 +46,7 @@
 ## กฎเฉพาะไฟล์นี้
 
 - ไม่มี `docs/BUILD-PLAN.md` และ `docs/README.md` → ไม่ถาม หา 5 ค่านี้จากไฟล์ใน `ref/` และคำสั่งของผู้ใช้ก่อน ค่าที่ไม่รู้ใส่ `(รอยืนยัน · ผู้ใช้: <สิ่งที่ต้องให้>)` ส่วนค่าที่ต้องเลือกให้ตัดสินใจเองตาม `## ตัดสินใจเอง`: รหัสโปรเจกต์ · ขนาดงาน · แพลตฟอร์ม (web · mobile · windows) · **แอปหรือโปรเจกต์ที่ชอบหน้าตา** (ลิงก์ · ชื่อแอป · path โปรเจกต์ในเครื่อง · หรือคำบรรยาย เช่น "มืด หรู แบบ Linear" — ไม่มี → ฉบับ 5 เสนอ 3 แนว) · **แนวภาพ** (ค่าตั้งต้น: ผู้ตรวจเลือกให้ · ผู้ใช้เขียนไว้ว่าจะเลือกเอง → ฉบับ 5 หยุดให้เลือก) · สีแบรนด์ใช้ถ้าผู้ใช้ให้มา ไม่มี → ฉบับ 5 เสนอพร้อมแนวภาพ + `(รอยืนยัน)` ไม่หยุดถาม — เขียนค่าทั้งหมด (รวมสีแบรนด์) ลง `docs/README.md` (mockup อ่านแพลตฟอร์มและแอปอ้างอิงจากที่นี่)
-- มี `docs/BUILD-PLAN.md` แล้วแต่ผู้ใช้สั่ง `ทำใหม่` → ไม่ถาม ใช้ค่าตั้งต้น: ทำฉบับที่ผู้ใช้สั่ง (ไม่ระบุ = ทุกฉบับ) · ไฟล์เดิมย้ายไป `_to_delete/<วันที่>-<เรื่อง>/` ก่อนเขียนทับ · **หน้าตา** สั่งทำ mockup ใหม่ = ออกแบบใหม่ เว้นแต่ผู้ใช้บอกให้คง · ลงทั้ง 3 ข้อใน `## ตัดสินใจเอง`
+- มี `docs/BUILD-PLAN.md` แล้วแต่ผู้ใช้สั่ง `ทำใหม่` → ไม่ถาม ใช้ค่าตั้งต้น: ทำฉบับที่ผู้ใช้สั่ง (ไม่ระบุ = ทุกฉบับ) · ไฟล์เดิมย้ายไป `.workspace/<วันที่>-<เรื่อง>/` ก่อนเขียนทับ · **หน้าตา** สั่งทำ mockup ใหม่ = ออกแบบใหม่ เว้นแต่ผู้ใช้บอกให้คง · ลงทั้ง 3 ข้อใน `## ตัดสินใจเอง`
 - **งานเฉพาะสาขา** → agent และ skill ของสาขาเข้าทีมทุกฉบับที่เกี่ยว (ระบุสาขาใน `docs/README.md` · ไม่ระบุ → อ่านจากโจทย์แล้วลง `## ตัดสินใจเอง`) · AI / LLM → `ai-engineer` + `ai-engineering` (+ `ai-feature-prompt.md`) · IoT · firmware → `iot-engineer` + `domain-systems` · แอปมือถือ → `mobile-engineer` + `mobile-engineering` (เขียนด้วย Flutter → `stack-flutter`) · สุขภาพ → `healthcare-engineer` + `hipaa-officer` + `domain-systems` · รับเงิน · การเงิน → `fintech-engineer` + `fintech-compliance-officer` + `domain-systems` · ร้านค้าออนไลน์ → `ecommerce-engineer` + `domain-systems` · B2B SaaS → `revops-analyst` + `domain-systems` · เกม → `game-designer` + `game-developer` + `game-development` · บล็อกเชน → `blockchain-engineer` + `domain-systems` · ประกันภัย → `insurance-engineer` + `insurance-analyst` + `domain-systems` · กฎหมาย · สัญญา → `legaltech-engineer` + `legal-compliance-officer` + `domain-systems` · ระบบเทรด · Expert Advisor (EA) → `quant-analyst` + `stack-mql` (ใช้ `trading-system-prompt.md` แทนไฟล์นี้) · ระบบที่รับหรือส่งไฟล์ Excel/CSV หรือย้ายข้อมูล → `data-engineer` + `data-import-export` + `database-design` (+ `data-prompt.md`)
 - มี `docs/research/` (จากฉบับ 0) → BRD · SRS · mockup ใช้เป็นข้อมูลตั้งต้น · ทุกครั้งที่หยิบข้อเสนอหรือ feature จากแอปต้นแบบมาใช้ ให้อ้างรหัส `IMP-xx` / เลขแหล่ง
 - หยุดก่อนทำครบได้อีก 2 กรณี: ฉบับ 12 เมื่อยังรันแอปไม่ได้ · ฉบับ 5 ขั้น A เมื่อผู้ใช้ตอบว่าจะเลือกแนวภาพเอง (ทำฉบับอื่นที่ไม่พึ่ง mockup ต่อระหว่างรอ)
@@ -59,7 +59,7 @@
 
 agent `product-manager` (มีเครื่องมือค้นเว็บ) · skill `product-planning` part `reference-app-research` · `ui-craft` · `superuser:ground-rules`
 **ใช้เมื่อ:** ผู้ใช้บอกว่าอยากได้แอปแบบเดียวกับแอปที่มีอยู่แล้ว — ไม่มีแอปต้นแบบ ข้ามฉบับนี้
-**ผลลัพธ์:** `docs/research/<ชื่อแอป>-research.md` ไฟล์เดียว · บันทึกดิบใน `_to_delete/research/`
+**ผลลัพธ์:** `docs/research/<ชื่อแอป>-research.md` ไฟล์เดียว · บันทึกดิบใน `.workspace/research/`
 
 ### แอปต้นแบบ (ผู้ใช้กรอก)
 
@@ -87,7 +87,7 @@ agent `product-manager` (มีเครื่องมือค้นเว็�
 
 agent `project-manager` · skill `superuser:ground-rules` · `design-gate/polished-document-style`
 **ต้องมีก่อน:** `docs/README.md` (ถ้ามี)
-**ผลลัพธ์:** `docs/<รหัส>-PLAN-v<M.m>-<สถานะ>.docx` (ร่าง `_to_delete/drafts/plan.md` → render ตามฉบับ 14)
+**ผลลัพธ์:** `docs/<รหัส>-PLAN-v<M.m>-<สถานะ>.docx` (ร่าง `.workspace/drafts/plan.md` → render ตามฉบับ 14)
 
 ### หัวข้อที่ต้องมี
 
@@ -114,7 +114,7 @@ agent `project-manager` · skill `superuser:ground-rules` · `design-gate/polish
 
 agent `business-analyst` · skill `requirements-writing` · `superuser:ground-rules` · `design-gate/polished-document-style` · ขนาด L (M ถ้าจำเป็น)
 **ต้องมีก่อน:** `docs/README.md` · ไฟล์อ้างอิงของผู้ว่าจ้างใน `ref/` (ถ้ามี)
-**ผลลัพธ์:** `docs/<รหัส>-BRD-v<M.m>-<สถานะ>.docx` (ร่าง `_to_delete/drafts/brd.md` → render ตามฉบับ 14)
+**ผลลัพธ์:** `docs/<รหัส>-BRD-v<M.m>-<สถานะ>.docx` (ร่าง `.workspace/drafts/brd.md` → render ตามฉบับ 14)
 
 ### หัวข้อที่ต้องมี
 
@@ -137,7 +137,7 @@ agent `business-analyst` · skill `requirements-writing` · `superuser:ground-ru
 
 agent `business-analyst` หรือ `system-analyst` · skill `requirements-writing` · `diagrams` · `design-gate/polished-document-style`
 **ต้องมีก่อน:** `docs/README.md` · `docs/<รหัส>-BRD-*.docx` (ถ้าขนาดงานมี BRD)
-**ผลลัพธ์:** `docs/<รหัส>-SRS-v<M.m>-<สถานะ>.docx` (ร่าง `_to_delete/drafts/srs.md` → render ตามฉบับ 14)
+**ผลลัพธ์:** `docs/<รหัส>-SRS-v<M.m>-<สถานะ>.docx` (ร่าง `.workspace/drafts/srs.md` → render ตามฉบับ 14)
 
 ### หัวข้อที่ต้องมี
 
@@ -188,7 +188,7 @@ agent `business-analyst` หรือ `system-analyst` · skill `requirements-wr
 
 agent `solution-architect` · skill `architecture` · `diagrams` · `superuser:ground-rules` · `design-gate/polished-document-style`
 **ต้องมีก่อน:** `docs/README.md` · `docs/<รหัส>-SRS-*.docx`
-**ผลลัพธ์:** `docs/<รหัส>-ARCH-v<M.m>-<สถานะ>.docx` (ร่าง `_to_delete/drafts/arch.md` → render ตามฉบับ 14) · ADR `docs/decisions/ADR-NNNN-<เรื่อง>.md` สำหรับทุกการตัดสินใจที่จะถูกถามภายหลังว่า "ทำไมเลือกแบบนี้"
+**ผลลัพธ์:** `docs/<รหัส>-ARCH-v<M.m>-<สถานะ>.docx` (ร่าง `.workspace/drafts/arch.md` → render ตามฉบับ 14) · ADR `docs/decisions/ADR-NNNN-<เรื่อง>.md` สำหรับทุกการตัดสินใจที่จะถูกถามภายหลังว่า "ทำไมเลือกแบบนี้"
 
 ### หัวข้อที่ต้องมี
 
@@ -213,7 +213,7 @@ agent `solution-architect` · skill `architecture` · `diagrams` · `superuser:g
 agent `system-analyst` · skill `requirements-writing` · `diagrams` · `design-gate/polished-document-style`
 **ต้องมีก่อน:** `docs/README.md` · `docs/<รหัส>-SRS-*.docx` · `docs/<รหัส>-ARCH-*.docx` · `mockup/<รหัส>-mockup.html` (ถ้ามี)
 **โมดูลที่ทำ:** <!-- ชื่อโมดูล หรือ "ทุกโมดูลตามที่ architecture แบ่ง" -->
-**ผลลัพธ์:** `docs/<รหัส>-FSD-v<M.m>-<สถานะ>.docx` ฉบับเดียว — 1 บทต่อโมดูล (ร่าง `_to_delete/drafts/fsd.md` → render ตามฉบับ 14) · ทำทีละโมดูล → เพิ่มบทในฉบับเดิมแล้วขึ้นเวอร์ชัน ไม่แยกไฟล์
+**ผลลัพธ์:** `docs/<รหัส>-FSD-v<M.m>-<สถานะ>.docx` ฉบับเดียว — 1 บทต่อโมดูล (ร่าง `.workspace/drafts/fsd.md` → render ตามฉบับ 14) · ทำทีละโมดูล → เพิ่มบทในฉบับเดิมแล้วขึ้นเวอร์ชัน ไม่แยกไฟล์
 
 ### หัวข้อในแต่ละบท (1 บท = 1 โมดูล)
 
@@ -238,7 +238,7 @@ agent `system-analyst` · skill `requirements-writing` · `diagrams` · `design-
 
 agent `qa-tester` · skill `qa-docs` · `test-automation` · ขนาด L ใช้ skill `anthropic-skills:xlsx` สำหรับตาราง test case
 **ต้องมีก่อน:** `docs/README.md` · `docs/<รหัส>-SRS-*.docx` · `docs/<รหัส>-FSD-*.docx` · `docs/USER-STORIES.md` (ถ้ามี)
-**ผลลัพธ์:** `docs/<รหัส>-TESTPLAN-v<M.m>-<สถานะ>.docx` (แผน · ร่าง `_to_delete/drafts/testplan.md` → render ตามฉบับ 14) · `qa/<รหัส>-test-cases.md` (รายการ test case — ขนาด L เป็น `.xlsx` ให้ QA กรอกผลได้)
+**ผลลัพธ์:** `docs/<รหัส>-TESTPLAN-v<M.m>-<สถานะ>.docx` (แผน · ร่าง `.workspace/drafts/testplan.md` → render ตามฉบับ 14) · `qa/<รหัส>-test-cases.md` (รายการ test case — ขนาด L เป็น `.xlsx` ให้ QA กรอกผลได้)
 
 ### หัวข้อที่ต้องมีในแผนทดสอบ
 
@@ -258,8 +258,8 @@ agent `qa-tester` · skill `qa-docs` · `test-automation` · ขนาด L ใ�
 
 - test case ต้องอ่านแล้วทำตามได้ทันที: ขั้นตอน · ข้อมูลเข้า · ผลที่คาด (ตัวเลข/ข้อความจริง)
 - ตัวเลขเป้าหมายความครอบคลุมใช้ตาม `test-automation` ไม่ตั้งเอง
-- เอกสารส่งมอบไม่อ้าง path ใน `_to_delete/` และไม่มีหัวข้อ "ตัดสินใจเอง" (ไว้ใน BUILD-PLAN)
-- สคริปต์ตรวจ (ทุก FR มี TC ≥ 2 · ทุก AC Ready มี TC · รหัสไม่ซ้ำ) เก็บไว้ใน `_to_delete/tc-check/` เพื่อรันซ้ำเมื่อ SRS เปลี่ยน
+- เอกสารส่งมอบไม่อ้าง path ใน `.workspace/` และไม่มีหัวข้อ "ตัดสินใจเอง" (ไว้ใน BUILD-PLAN)
+- สคริปต์ตรวจ (ทุก FR มี TC ≥ 2 · ทุก AC Ready มี TC · รหัสไม่ซ้ำ) เก็บไว้ใน `.workspace/tc-check/` เพื่อรันซ้ำเมื่อ SRS เปลี่ยน
 
 ---
 
@@ -315,13 +315,13 @@ agent `solution-architect` + `project-manager` · skill `superuser` (อ่า�
 
 ### โครงของ `docs/AGENT-LOOP.md` ที่ต้องเขียน
 
-1. **วิธีใช้** (สำหรับผู้ใช้ อ่านใน 30 วินาที): รันที่รากโปรเจกต์ (ที่มี `docs/` และ `.claude/` · โค้ดอยู่ใน `<project-name>/`) — ไม่รันในโฟลเดอร์โค้ด เพราะ `docs/AGENT-LOOP.md` และ verify skill ใน `.claude/skills/` จะหาไม่เจอ · ยังไม่มี git หรือยังไม่อยู่บน branch งาน `build/loop` → รอบแรกตั้งให้เอง (ข้อ 6) · ใช้ได้ 2 แบบ — วางทีละรอบในหน้าต่างใหม่ (context สะอาด) หรือสั่ง `/loop อ่านและทำตาม docs/AGENT-LOOP.md` ให้วนเอง (`/loop` มีเฉพาะ Claude Code — เครื่องมืออื่นใช้แบบวางทีละรอบ) · สั่งหยุดด้วยไฟล์ `_to_delete/STOP` (เจ้าของลบเองก่อนรันใหม่) · เขียนให้ชัดว่า **การสั่งรัน loop = อนุญาตให้ `git init` · สร้างและสลับไป branch `build/loop` · `git commit` บน branch นี้เท่านั้น** ห้าม commit/merge ลง branch หลัก ห้าม push (ไม่เขียน → agent หยุดถามทุก commit ตามกฎ "หยุดถามเสมอ" ของ `superuser`)
+1. **วิธีใช้** (สำหรับผู้ใช้ อ่านใน 30 วินาที): รันที่รากโปรเจกต์ (ที่มี `docs/` และ `.claude/` · โค้ดอยู่ใน `<project-name>/`) — ไม่รันในโฟลเดอร์โค้ด เพราะ `docs/AGENT-LOOP.md` และ verify skill ใน `.claude/skills/` จะหาไม่เจอ · ยังไม่มี git หรือยังไม่อยู่บน branch งาน `build/loop` → รอบแรกตั้งให้เอง (ข้อ 6) · ใช้ได้ 2 แบบ — วางทีละรอบในหน้าต่างใหม่ (context สะอาด) หรือสั่ง `/loop อ่านและทำตาม docs/AGENT-LOOP.md` ให้วนเอง (`/loop` มีเฉพาะ Claude Code — เครื่องมืออื่นใช้แบบวางทีละรอบ) · สั่งหยุดด้วยไฟล์ `.workspace/STOP` (เจ้าของลบเองก่อนรันใหม่) · เขียนให้ชัดว่า **การสั่งรัน loop = อนุญาตให้ `git init` · สร้างและสลับไป branch `build/loop` · `git commit` บน branch นี้เท่านั้น** ห้าม commit/merge ลง branch หลัก ห้าม push (ไม่เขียน → agent หยุดถามทุก commit ตามกฎ "หยุดถามเสมอ" ของ `superuser`)
 2. **บริบทโปรเจกต์**: ข้อมูลข้อ 1–7 ข้างบน
 3. **SuperUser ทุกรอบ** — เปิด skill `superuser` ก่อนทำอย่างอื่น · `unattended-run` คือกรอบของทั้ง loop · ทุกรอบมี **playbook หลัก 1 ตัว** จากตารางนี้ (`pickup-and-pause` คือขั้นเปิด/ปิดรอบ · `visual-parity` คือขั้นพิสูจน์ของแถวหน้าจอ ไม่นับเป็น playbook หลัก) แล้วคัดขั้นตอนของ playbook หลักลง todo ตรงตัว:
 
    | สถานการณ์ของรอบ | playbook |
    |---|---|
-   | เริ่มทุกรอบ — อ่านสถานะ ตรวจ `git status` · `git log` · `git worktree list` ว่าตรงกับแถวที่ `เสร็จ` · ของที่ยังไม่ commit: ของแถว `กำลังทำ` ใช้ต่อ · ไม่ใช่ บันทึกเป็น `_to_delete/pause-<วันที่>.patch` แล้ว `git stash` | `pickup-and-pause` (pickup) |
+   | เริ่มทุกรอบ — อ่านสถานะ ตรวจ `git status` · `git log` · `git worktree list` ว่าตรงกับแถวที่ `เสร็จ` · ของที่ยังไม่ commit: ของแถว `กำลังทำ` ใช้ต่อ · ไม่ใช่ บันทึกเป็น `.workspace/pause-<วันที่>.patch` แล้ว `git stash` | `pickup-and-pause` (pickup) |
    | ยังไม่มีโค้ด — แถวตั้งโครงโปรเจกต์และคำสั่ง | `new-project` |
    | แถวข้อกำหนดทั่วไป | `feature` |
    | แถวที่มีหน้าจอ | `feature` แล้วต่อด้วย `visual-parity` เทียบ mockup |
@@ -338,8 +338,8 @@ agent `solution-architect` + `project-manager` · skill `superuser` (อ่า�
    - หัวข้อ `## สถานะล่าสุด` `## ประวัติสถานะ` และ `## ตัดสินใจเอง` (มีอยู่แล้วจากตอนทำเอกสาร) — **เก็บไว้ ห้ามลบ**
 5. **ด่านก่อนแถวโค้ดแรก**: การตัดสินใจที่ผูกทั้งโปรเจกต์และย้อนยาก (ภาษา เฟรมเวิร์ก ฐานข้อมูล — ADR ที่ยังเป็น "เสนอ") ต้องยืนยันแล้ว · ยังไม่ยืนยัน → ไม่เริ่มแถวโค้ด จบรอบด้วย `BLOCKED` พร้อมคำถามใน `## คำถามค้าง` · ระบุชื่อ ADR ที่ต้องยืนยันลงใน prompt · งานที่ ADR ต้องใช้ตัดสิน (spike) ทำก่อนด่านได้ แต่ระบุให้ชัด
 6. **1 รอบทำอะไร** — 1 รอบ = 1 แถว · ตัดสินจากไฟล์ ตามลำดับนี้:
-   - มีไฟล์ `_to_delete/STOP` → ไม่ทำงาน · เพิ่มบรรทัด `หยุดตามไฟล์ STOP` ใน `## ประวัติสถานะ` อย่างเดียว → `BLOCKED`
-   - **ตั้ง git** (ทำบนเครื่องเท่านั้น ไม่แตะ remote): โฟลเดอร์โค้ดตามข้อ 2 ยังไม่มี git → `git init` · ยังไม่ได้ตั้ง `user.name`/`user.email` → ลงคำถามค้าง → `BLOCKED` · ยังไม่มีไฟล์ `.gitignore` → สร้างตามเทคโนโลยีของโปรเจกต์ (ไม่เก็บ build output · dependency · `.env` · `_to_delete/`) · ยังไม่อยู่บน `build/loop` → สร้างหรือสลับไป branch นั้น · ยังไม่มี commit เลย → commit แรก `chore: เริ่มโปรเจกต์` · อยู่ branch อื่นและมีไฟล์ที่ยังไม่ commit → ไม่สลับ branch ลงคำถามค้าง → `BLOCKED` · เพิ่มบรรทัดใน `## ประวัติสถานะ` ว่าตั้งอะไรไป แล้วตรวจข้อถัดไปในรอบเดียวกัน · ไฟล์ที่อยู่นอกโฟลเดอร์โค้ด (เช่น verify skill ใน `.claude/skills/`) ไม่อยู่ใน commit — บอกให้ชัด
+   - มีไฟล์ `.workspace/STOP` → ไม่ทำงาน · เพิ่มบรรทัด `หยุดตามไฟล์ STOP` ใน `## ประวัติสถานะ` อย่างเดียว → `BLOCKED`
+   - **ตั้ง git** (ทำบนเครื่องเท่านั้น ไม่แตะ remote): โฟลเดอร์โค้ดตามข้อ 2 ยังไม่มี git → `git init` · ยังไม่ได้ตั้ง `user.name`/`user.email` → ลงคำถามค้าง → `BLOCKED` · ยังไม่มีไฟล์ `.gitignore` → สร้างตามเทคโนโลยีของโปรเจกต์ (ไม่เก็บ build output · dependency · `.env` · `.workspace/`) · ยังไม่อยู่บน `build/loop` → สร้างหรือสลับไป branch นั้น · ยังไม่มี commit เลย → commit แรก `chore: เริ่มโปรเจกต์` · อยู่ branch อื่นและมีไฟล์ที่ยังไม่ commit → ไม่สลับ branch ลงคำถามค้าง → `BLOCKED` · เพิ่มบรรทัดใน `## ประวัติสถานะ` ว่าตั้งอะไรไป แล้วตรวจข้อถัดไปในรอบเดียวกัน · ไฟล์ที่อยู่นอกโฟลเดอร์โค้ด (เช่น verify skill ใน `.claude/skills/`) ไม่อยู่ใน commit — บอกให้ชัด
    - ด่านข้อ 5 ยังไม่ผ่าน → `BLOCKED` · ผ่านแล้วแต่คำถามของด่านยังเปิด → ย้ายไป "ข้อที่ปิดแล้ว" แล้วตรวจข้อถัดไปในรอบเดียวกัน
    - `BUILD-PLAN.md` ยังไม่มีตารางงาน → **รอบวางแผน**: เพิ่มตารางค่าคงที่และตารางงานจาก FR ข้อ 4 แล้ว**ทำแถวแรกต่อในรอบเดียวกัน** · หยุดที่แผนเฉพาะเมื่อผู้ใช้สั่ง `วางแผนอย่างเดียว`
    - มีแถว `กำลังทำ` ค้างจากรอบก่อน → อ่าน diff ที่ค้างแล้วทำต่อจากของเดิม (นับเป็นอีก 1 ครั้งของแถวนั้น · เริ่มครบ 3 ครั้งแล้ว → ตั้ง `ติด` ห้ามเริ่มครั้งที่ 4)
@@ -352,7 +352,7 @@ agent `solution-architect` + `project-manager` · skill `superuser` (อ่า�
 8. **เพดาน**: นับครั้งจากบรรทัด `แถว N · ครั้งที่ k · เริ่ม` (เขียนตอนเริ่ม ไม่ใช่ตอนจบ — รอบที่พังกลางทางจึงถูกนับ) · หยุดแบบตั้งใจ (`pickup-and-pause` pause) → เขียน `แถว N · พัก` และไม่นับครั้ง · แถวเดิมไม่จบในครั้งที่ 3 → ตั้ง `ติด` พร้อมเหตุผล 1 บรรทัด แล้วไปแถวถัดไปที่ไม่พึ่งแถวนี้ (ตาม `unattended-run`) · รอบแก้ไม่ผ่าน 3 ครั้งติดกัน (นับจากบรรทัด `รอบแก้ · ครั้งที่ k · เริ่ม`) → `BLOCKED`
 9. **ท้ายทุกรอบ** (ยกเว้นรอบที่หยุดตามไฟล์ STOP): skill `superuser/status-report` เขียนทับ `## สถานะล่าสุด` — แถวโค้ดรวมเป็นช่วงรหัสตามสถานะ (`FR-001 ถึง FR-012 · เสร็จ · ผ่าน — test 48/48`) แถวเอกสารคงค่าเดิม · มีคอลัมน์ `milestone` → เพิ่มบรรทัดละ milestone (`M3 · เสร็จ 5/8 แถว`) · ผลตรวจเอาจากคำสั่งที่รันจริงในรอบนั้น · ค้างอยู่ = แถว `ติด` และคำถามค้าง · แล้วเพิ่ม 1 บรรทัดใน `## ประวัติสถานะ` · ตัดสินใจเองลง `## ตัดสินใจเอง` ตาม `decision-desk/decision-log` · ติดป้าย `ตรวจจริง` / `จากแหล่ง` / `อนุมาน` / `ยังไม่ได้ตรวจ` ตาม `superuser` ข้อ 7
 10. **บรรทัดสุดท้ายของทุกรอบ** ต้องเป็นหนึ่งใน `LOOP-STATUS: CONTINUE` · `LOOP-STATUS: PLAN-READY` (เฉพาะสั่ง `วางแผนอย่างเดียว`) · `LOOP-STATUS: BLOCKED` · `LOOP-STATUS: DONE` (ใช้กับ `/loop`: เมื่อเป็น `BLOCKED` `PLAN-READY` หรือ `DONE` ให้หยุดวน)
-11. **ข้อห้าม**: ห้ามแก้ SRS/FSD/mockup/ไฟล์ test case (เจอจุดผิดให้ลงคำถามค้าง) · ห้ามลบหรือผ่อน test ให้ผ่าน · ห้าม commit โค้ดที่ test แดง · subagent ห้ามเขียน `docs/BUILD-PLAN.md` · ห้ามรอคำตอบกลางรอบ — คำถามข้อเท็จจริงลง `## คำถามค้าง` แล้วทำแถวถัดไปที่ไม่ติดคำถามนั้น · คำถามที่เป็นการตัดสินใจให้เลือกทางผลกระทบน้อยสุดเองแล้วลง `## ตัดสินใจเอง` ไม่ตั้ง `ติด` · ของชั่วคราวลง `_to_delete/`
+11. **ข้อห้าม**: ห้ามแก้ SRS/FSD/mockup/ไฟล์ test case (เจอจุดผิดให้ลงคำถามค้าง) · ห้ามลบหรือผ่อน test ให้ผ่าน · ห้าม commit โค้ดที่ test แดง · subagent ห้ามเขียน `docs/BUILD-PLAN.md` · ห้ามรอคำตอบกลางรอบ — คำถามข้อเท็จจริงลง `## คำถามค้าง` แล้วทำแถวถัดไปที่ไม่ติดคำถามนั้น · คำถามที่เป็นการตัดสินใจให้เลือกทางผลกระทบน้อยสุดเองแล้วลง `## ตัดสินใจเอง` ไม่ตั้ง `ติด` · ของชั่วคราวลง `.workspace/`
 
 ### กฎเฉพาะฉบับนี้
 
@@ -397,7 +397,7 @@ agent `solution-architect` + `project-manager` · skill `superuser` (อ่า�
 ## 14. Render ร่างเป็นเอกสารส่งมอบ (.docx)
 
 agent `technical-writer` · skill `document-design` · `workspace-rules/document-naming` · `diagrams` · `anthropic-skills:docx` · `anthropic-skills:pdf` (ถ้ามี · 2 skill นี้มีเฉพาะใน Claude · ไม่มี → ใช้ `document-design` อย่างเดียว ซึ่งต้องรัน Python ได้) · technical-writer ไม่มี shell → agent หลักรัน render และตัวตรวจเอง
-**ต้นฉบับ:** <!-- เช่น _to_delete/drafts/srs.md -->
+**ต้นฉบับ:** <!-- เช่น .workspace/drafts/srs.md -->
 
 ### ลำดับ
 
@@ -408,13 +408,13 @@ agent `technical-writer` · skill `document-design` · `workspace-rules/document
    - ตัวแปลงที่เขียนเองต้องผ่านร่างทดสอบที่มี: ตารางกว้าง 7 คอลัมน์ 60 แถว · ตัวแยกตาราง `:-:` · บรรทัดขึ้นต้นด้วย `|` `>` `!` ที่ไม่ใช่บล็อก · รูป · และต้องมี timeout
 4. ทำ `.pdf` เฉพาะคู่มือผู้ใช้ หรือเมื่อลูกค้าขอ — นอกนั้นไม่ทำ
 5. **ดูผลที่ render จริง**: แปลงทุกหน้าเป็นภาพ (Word ผ่าน COM หรือ LibreOffice → PDF → PNG) แล้วดูอย่างน้อยหน้าปก หน้าที่มีตารางยาว และหน้าที่มีไดอะแกรม — ตารางไม่ล้นขอบ **ไม่มีตารางที่หลุดเป็นข้อความดิบ (`|`)** ภาพไม่ขาด ภาษาไทยอ่านได้ ไม่มีสารบัญซ้ำ 2 ชุด
-6. ลบ .md ของเอกสารนี้ออกจาก `docs/` ถ้ามี (ร่างอยู่ใน `_to_delete/drafts/` เท่านั้น) · อัปเดตสถานะและชื่อ .docx ใน `docs/README.md`
+6. ลบ .md ของเอกสารนี้ออกจาก `docs/` ถ้ามี (ร่างอยู่ใน `.workspace/drafts/` เท่านั้น) · อัปเดตสถานะและชื่อ .docx ใน `docs/README.md`
 
 ### กฎเฉพาะฉบับนี้
 
-- ห้ามแก้เนื้อหาระหว่าง render — เจอคำผิดให้แก้ที่ร่าง .md ใน `_to_delete/drafts/` แล้ว render ใหม่ · ร่างถูกลบไปแล้ว → แก้ใน .docx ด้วย `anthropic-skills:docx` แล้วขึ้นเวอร์ชัน
+- ห้ามแก้เนื้อหาระหว่าง render — เจอคำผิดให้แก้ที่ร่าง .md ใน `.workspace/drafts/` แล้ว render ใหม่ · ร่างถูกลบไปแล้ว → แก้ใน .docx ด้วย `anthropic-skills:docx` แล้วขึ้นเวอร์ชัน
 - แก้ร่างหลัง render → render ใหม่ก่อนจบงานทุกครั้ง (ตรวจด้วยเวลาแก้ไฟล์: .docx ต้องใหม่กว่าร่าง)
-- ไฟล์ระหว่างทาง (ภาพที่แปลง ไฟล์ทดลอง) ลง `_to_delete/`
+- ไฟล์ระหว่างทาง (ภาพที่แปลง ไฟล์ทดลอง) ลง `.workspace/`
 
 ---
 
@@ -422,7 +422,7 @@ agent `technical-writer` · skill `document-design` · `workspace-rules/document
 
 agent `project-manager` · skill `project-docs` · `document-design`
 **ต้องมีก่อน:** เอกสารส่งมอบของขนาดงานนี้ครบหรือรู้ว่าขาดอะไร
-**ผลลัพธ์:** `docs/<รหัส>-CHECKLIST-v<M.m>-<สถานะ>.docx` (ร่าง `_to_delete/drafts/checklist.md` → render ตามฉบับ 14)
+**ผลลัพธ์:** `docs/<รหัส>-CHECKLIST-v<M.m>-<สถานะ>.docx` (ร่าง `.workspace/drafts/checklist.md` → render ตามฉบับ 14)
 
 - เริ่มจากแม่แบบ `project-docs/assets/doc-set-checklist.md` กรอกจากของที่มีจริงใน `docs/` · `qa/` · `mockup/` — ช่องที่ยังไม่รู้เขียน `(รอยืนยัน)`
 - ขนาด S · M ไม่ต้องทำฉบับนี้

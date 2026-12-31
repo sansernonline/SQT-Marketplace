@@ -285,7 +285,7 @@ def main():
 
     r = sub.add_parser("render", help="SVG -> PNG with Playwright")
     r.add_argument("svg")
-    r.add_argument("--out", required=True, help="PNG path, keep it under _to_delete/")
+    r.add_argument("--out", required=True, help="PNG path, keep it under .workspace/")
     r.add_argument("--width", type=int, default=1200, help="PNG width in px (default 1200)")
     r.set_defaults(fn=cmd_render)
 

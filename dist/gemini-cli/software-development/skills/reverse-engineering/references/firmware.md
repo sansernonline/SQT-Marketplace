@@ -27,11 +27,11 @@ A signature only says something is there. It does not confirm the structure of t
 ## 3 · Extract
 
 ```bash
-unblob -e _to_delete/re/<ชื่อ>/unblob <image>       # แตกทุกชั้นลงโฟลเดอร์แยก
-binwalk -e -C _to_delete/re/<ชื่อ>/binwalk <image>  # ทางเลือก ถ้ามีแค่ Binwalk
+unblob -e .workspace/re/<ชื่อ>/unblob <image>       # แตกทุกชั้นลงโฟลเดอร์แยก
+binwalk -e -C .workspace/re/<ชื่อ>/binwalk <image>  # ทางเลือก ถ้ามีแค่ Binwalk
 ```
 
-- Always extract into a new folder under `_to_delete/re/`. Never overwrite existing files. Check disk space first, because an image nested in many layers can grow several times when extracted.
+- Always extract into a new folder under `.workspace/re/`. Never overwrite existing files. Check disk space first, because an image nested in many layers can grow several times when extracted.
 - The commands in this section were not tried on the machine where this document was written, because it has no Binwalk or Unblob (`ยังไม่ได้ตรวจ`, not yet checked). Read `--help` for the version the user installed before running.
 
 ## 4 · Read the extracted result

@@ -20,13 +20,13 @@
 
 | # | งาน | playbook | ได้ไฟล์ |
 |---|---|---|---|
-| 1 | สำรวจโปรเจกต์ + research ปก | `investigation` | `_to_delete/cover-lab/survey/SURVEY.md` · `_to_delete/cover-lab/research/RESEARCH.md` |
-| 2 | ออกแบบ 3 แนว แล้วโหวต 2 ใน 3 (ข้ามได้ — ดูหัวฉบับ 2) | `prototype` | `_to_delete/cover-lab/attempt-<A\|B\|C>/` · ผลโหวตใน `docs/BUILD-PLAN.md` |
+| 1 | สำรวจโปรเจกต์ + research ปก | `investigation` | `.workspace/cover-lab/survey/SURVEY.md` · `.workspace/cover-lab/research/RESEARCH.md` |
+| 2 | ออกแบบ 3 แนว แล้วโหวต 2 ใน 3 (ข้ามได้ — ดูหัวฉบับ 2) | `prototype` | `.workspace/cover-lab/attempt-<A\|B\|C>/` · ผลโหวตใน `docs/BUILD-PLAN.md` |
 | 3 | รวมผลและสร้างปกใน Word ทั้งชุด | `feature` | `docs/design/cover-direction.md` · ตัวสร้างปกในโฟลเดอร์ render ของโปรเจกต์ · .docx + .pdf ชุดใหม่ |
 
 ## กฎเฉพาะไฟล์นี้
 
-- **ไม่เขียนทับ .docx ที่มีอยู่** — สร้างชุดใหม่จาก markdown ต้นฉบับแล้วขึ้นเลขเวอร์ชันตาม `workspace-rules/document-naming` · ไม่มี markdown ต้นฉบับ → ทำแค่ปกตัวอย่างใน `_to_delete/cover-lab/final/` แล้วลงคำถามค้าง
+- **ไม่เขียนทับ .docx ที่มีอยู่** — สร้างชุดใหม่จาก markdown ต้นฉบับแล้วขึ้นเลขเวอร์ชันตาม `workspace-rules/document-naming` · ไม่มี markdown ต้นฉบับ → ทำแค่ปกตัวอย่างใน `.workspace/cover-lab/final/` แล้วลงคำถามค้าง
 - ติดตั้งฟอนต์ลงเครื่องผู้ใช้ อยู่ใน "รออนุมัติ" (`COVER_INSTALL_FONTS=1`)
 - ผู้ออกแบบและผู้รวมผลต้องเป็น agent ที่มี Bash เพื่อ render แล้วเปิดดูภาพเอง (`document-design` `references/cover-vote.md` ข้อ 6)
 - ภาพหน้าจอมาจาก mockup จริงของโปรเจกต์เท่านั้น · โลโก้ใช้ไฟล์จริง ไม่วาดใหม่ ไม่เปลี่ยนสีไฟล์โลโก้
@@ -37,7 +37,7 @@
 ## 1. สำรวจโปรเจกต์ + research ปก
 
 playbook `investigation` · agent `general-purpose` 2 ตัวขนานกัน (สำรวจ · research) · skill `document-design` · `research-with-sources/prior-art-review`
-**ผลลัพธ์:** `_to_delete/cover-lab/survey/SURVEY.md` · `_to_delete/cover-lab/research/RESEARCH.md`
+**ผลลัพธ์:** `.workspace/cover-lab/survey/SURVEY.md` · `.workspace/cover-lab/research/RESEARCH.md`
 
 ### โจทย์ (ผู้ใช้กรอก)
 
@@ -50,7 +50,7 @@ playbook `investigation` · agent `general-purpose` 2 ตัวขนานก�
 
 1. **SURVEY.md** ต่อโปรเจกต์: คำอธิบาย 1 ย่อหน้า · กริยาหลักของแอป · ไฟล์โลโก้ (SVG) · สีและฟอนต์ · แนวดีไซน์ที่เลือกแล้วใน `docs/design/` · ภาพจอหลักจาก mockup (ไม่ใช่หน้า index) · ภาพปกเดิมหน้า 1 (Word COM → PDF → `pdftoppm`) พร้อมคำติตรง ๆ · ตัวสร้างปกเดิมอยู่ไฟล์ไหน
 2. **RESEARCH.md**: ปกเอกสารของบริษัทเทคที่ดูดี · แนวโน้ม · ของที่ทำให้ดูเป็นงาน AI · เทคนิคภาพจากโค้ด · ข้อจำกัดของ Word · ทุกข้ออ้างมี URL และระดับความน่าเชื่อถือ · ปิดท้ายด้วยแนวคิดตั้งต้น 3 แนวต่อโปรเจกต์
-3. **EXAMPLES.md + ภาพรวมปกจริง** (`_to_delete/cover-lab/examples/`) — ปกเอกสารหรือหนังสือจริง ≥ 6 ใบต่อกลุ่ม (กลุ่มเดียวกับแอป · สำนักพิมพ์สายเทค · ไทย) เปิดดูทุกใบ จด URL และวันที่ แล้วเขียนว่าจะยืมอะไรไปใช้กับโปรเจกต์ไหน ตาม `document-design` `references/cover-real-examples.md`
+3. **EXAMPLES.md + ภาพรวมปกจริง** (`.workspace/cover-lab/examples/`) — ปกเอกสารหรือหนังสือจริง ≥ 6 ใบต่อกลุ่ม (กลุ่มเดียวกับแอป · สำนักพิมพ์สายเทค · ไทย) เปิดดูทุกใบ จด URL และวันที่ แล้วเขียนว่าจะยืมอะไรไปใช้กับโปรเจกต์ไหน ตาม `document-design` `references/cover-real-examples.md`
 4. **บอกว่าปกเดิมของทุกโปรเจกต์ใช้สูตรเดียวกันไหม** — ถ้าใช่ นี่คือปัญหาหลักที่ฉบับ 2 ต้องแก้
 
 ---
@@ -60,7 +60,7 @@ playbook `investigation` · agent `general-purpose` 2 ตัวขนานก�
 playbook `prototype` · ผู้ออกแบบ `general-purpose` 3 ตัว (โมเดลใหญ่ · แนบบทบาทนักออกแบบ) · ผู้ตรวจ `general-purpose` 3 ตัว (อ่านอย่างเดียว) · skill `document-design` `references/cover-design.md` ข้อ 7 + `references/cover-bakeoff.md`
 **ต้องมีก่อน:** SURVEY.md · RESEARCH.md
 **ทำเมื่อ:** ผู้ใช้ขอหลายแนว · หรือทำแนวเดียวตาม `document-design` `references/cover-design.md` ข้อ 1–6 แล้วไม่ผ่านข้อ 8 — ไม่เข้าเงื่อนไข → ข้ามไปฉบับ 3 ด้วยแนวรูปทรงโลโก้ แล้วลง `decision-desk` part `decision-log`
-**ผลลัพธ์:** `_to_delete/cover-lab/BRIEF.md` · `attempt-A/` `attempt-B/` `attempt-C/` (ปก SRS ทุกโปรเจกต์ · ภาพชุด BRD/SRS/ARCH · ปกพิมพ์ · `src/` · `METHOD.md`) · ตารางคะแนนและผลโหวตลง `docs/BUILD-PLAN.md`
+**ผลลัพธ์:** `.workspace/cover-lab/BRIEF.md` · `attempt-A/` `attempt-B/` `attempt-C/` (ปก SRS ทุกโปรเจกต์ · ภาพชุด BRD/SRS/ARCH · ปกพิมพ์ · `src/` · `METHOD.md`) · ตารางคะแนนและผลโหวตลง `docs/BUILD-PLAN.md`
 
 ### สิ่งที่ต้องได้
 
@@ -78,7 +78,7 @@ playbook `feature` · agent `general-purpose` (มี Bash) · skill `document-d
 **ต้องมีก่อน:** ผลโหวตจากฉบับ 2
 **ผลลัพธ์:** `docs/design/cover-direction.md` (แนวคิด · ทะเบียนกันซ้ำ · ตารางชนิดเอกสาร = เฟรม) · ตัวสร้างปกที่รันซ้ำได้ในโฟลเดอร์ render ของโปรเจกต์ · ภาพพื้น 300 dpi ทุกฉบับ · .docx + .pdf ชุดใหม่ (เวอร์ชันใหม่) · ภาพตรวจทุกปก · เครื่องสร้างปกตัวอย่างทดสอบใน Word แล้วเฉพาะปก SRS → ฉบับอื่นต้องต่อปกเข้ากับตัว render เอกสารจริงและตรวจใน Word เอง (`document-design` `references/cover-word-build.md`)
 
-- [ ] อนุญาตให้แก้ตัว render ของโปรเจกต์และสร้างเอกสารชุดใหม่ (ไม่ติ๊ก → ทำแค่ `_to_delete/cover-lab/final/` พร้อม .docx ตัวอย่าง 1 ฉบับต่อโปรเจกต์)
+- [ ] อนุญาตให้แก้ตัว render ของโปรเจกต์และสร้างเอกสารชุดใหม่ (ไม่ติ๊ก → ทำแค่ `.workspace/cover-lab/final/` พร้อม .docx ตัวอย่าง 1 ฉบับต่อโปรเจกต์)
 
 ### สิ่งที่ต้องได้
 

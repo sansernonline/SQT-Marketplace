@@ -2,7 +2,7 @@
 
 Section 7 of [`SKILL.md`](../SKILL.md), moved here so the hard rules stay near the top of the skill.
 
-Results live in `qa/security/audit-<YYYY-MM-DD>/` of the project (deliverable to the customer). Sub-agent drafts and raw scan output live in `_to_delete/security/`.
+Results live in `qa/security/audit-<YYYY-MM-DD>/` of the project (deliverable to the customer). Sub-agent drafts and raw scan output live in `.workspace/security/`.
 
 | File | Content | Who writes it |
 |---|---|---|

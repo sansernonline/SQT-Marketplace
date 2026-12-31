@@ -12,7 +12,7 @@
  * ความแม่น (precision) = แถวปัญหาที่ตรงข้อที่ฝังอย่างน้อย 1 ข้อ ÷ แถวปัญหาทั้งหมด (เป็นขอบล่าง: แถวที่ชี้ปัญหาจริงที่ไม่ได้ฝังก็ถูกนับว่าไม่ตรง)
  * เคสควบคุม (case.json → control: true · planted ว่าง) = งานที่ถูกครบ · ทักผิด = รายงานให้ "ไม่ผ่าน" หรือมีแถวระดับสูง · อัตราทักผิดมีช่วง Wilson
  * F1 = 2PR ÷ (P + R) · recall มีช่วง Wilson · กันผู้ตรวจที่ทักทุกบรรทัดแล้วได้ recall เต็ม
- * ไม่นับหัวข้อ "ตรวจแล้วไม่เจอปัญหา" · ผลรายรอบ → _to_delete/review-recall/<label>/ · สรุปต่อท้าย RESULTS.md
+ * ไม่นับหัวข้อ "ตรวจแล้วไม่เจอปัญหา" · ผลรายรอบ → .workspace/review-recall/<label>/ · สรุปต่อท้าย RESULTS.md
  */
 import { spawn } from "node:child_process";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -42,7 +42,7 @@ const PARALLEL = Math.max(1, Number(opt("parallel", "4")) || 1);
 const LABEL = opt("label", "current");
 const PLUGINS = opt("plugins", "superuser").split(",").filter(Boolean).map((p) => join(ROOT, "plugins", p));
 const ONLY = opt("cases", "").split(",").filter(Boolean);
-const OUT = join(ROOT, "_to_delete", "review-recall", LABEL);
+const OUT = join(ROOT, ".workspace", "review-recall", LABEL);
 
 // ชนิดข้อผิดที่ฝังได้ (มาจากรายการตรวจใน reviewer.md) · ชื่อไทยใช้ในตารางผล
 const TYPES = {
@@ -50,7 +50,7 @@ const TYPES = {
   "weak-test": "test ไม่คุมโค้ดที่แก้", "thai-connectives": "ซึ่ง/โดย เกินงบ", "broken-link": "ลิงก์เสีย", "era-mix": "พ.ศ. ปน ค.ศ.",
   "ram-cpu": "ใช้ RAM/CPU เกินจำเป็น", "deploy-unmeasured": "ขนาด deploy ไม่มีตัวเลขวัด",
 };
-// reviewer อ่าน คำนวณ และรัน test ได้ · เขียนได้แค่รายงานของตัวเองและสำเนาทิ้งใต้ _to_delete/ (กติกาใน reviewer.md)
+// reviewer อ่าน คำนวณ และรัน test ได้ · เขียนได้แค่รายงานของตัวเองและสำเนาทิ้งใต้ .workspace/ (กติกาใน reviewer.md)
 // ปิดเว็บ: ข้อผิดทุกข้อตรวจได้จากไฟล์ในเคส · ค่าใช้จ่ายจึงคงที่กว่า
 const ALLOWED = ["Read", "Grep", "Glob", "Skill", ...["node", "python", "python3", "py", "grep", "rg", "ls", "cat", "head", "tail", "wc",
   "find", "sed", "awk", "sort", "uniq", "diff", "echo", "printf", "mkdir", "cp", "cd", "test"].map((c) => `Bash(${c} *)`)];
@@ -237,7 +237,7 @@ function verify() {
 }
 
 // ---- รันจริง (เสียเงิน) ----
-/** รายงานที่ reviewer เขียนลงไฟล์เอง (กติกา "ยาวเกิน ~40 บรรทัด → เขียนลง _to_delete/") · เลือกเฉพาะไฟล์ที่ขึ้นหัวผลตามแบบ */
+/** รายงานที่ reviewer เขียนลงไฟล์เอง (กติกา "ยาวเกิน ~40 บรรทัด → เขียนลง .workspace/") · เลือกเฉพาะไฟล์ที่ขึ้นหัวผลตามแบบ */
 function writtenReports(work) {
   const walk = (d) => readdirSync(d).flatMap((n) => {
     const p = join(d, n);

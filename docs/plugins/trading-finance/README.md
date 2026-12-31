@@ -4,7 +4,7 @@
 
 วางแผนเงิน ดูพอร์ต และเทรดอย่างมีวินัย ไม่ชี้นำ
 
-agent 5 · skill 27 (ของ plugin 14 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 14 · ส่งงานต่อให้ —
+agent 5 · skill 28 (ของ plugin 15 · ของกลางจาก superuser 13) · คำสั่ง 0 · playbook 14 · ส่งงานต่อให้ —
 
 [← ทุก plugin](../README.md) · ต้นฉบับ: [`plugins/trading-finance/`](../../../plugins/trading-finance/)
 

@@ -48,7 +48,7 @@ From `handoff` SKILL.md section 2 (moved verbatim):
 2. Add to `.gitignore` per the commit rules in [`team-files`](../../superuser/references/team-files.md).
 3. Create `.claude/superuser/CONTEXT.md` from the [template](../../superuser/templates/CONTEXT.md), filled in from the real thing (README · package file · `git log`), not guessed; put `(รอยืนยัน)` (awaiting confirmation) on parts you do not know.
 4. Only in a project that really uses Codex or Gemini: create `AGENTS.md` · `GEMINI.md` at the root, 2 lines each: `# อ่านก่อนทำงาน` and `อ่าน .claude/superuser/CONTEXT.md แล้วทำตามกติกาในนั้น · ก่อนจบ อัปเดตหัวข้อ "รับงานต่อ"`, then declare this file as a root exception in the README of the code folder. If it already exists but does not refer to `CONTEXT.md`, add these 2 lines at the end of the file.
-5. If an old-format `.claude/context/` exists, move what is still usable into `CONTEXT.md`, then move the old folder to `_to_delete/`.
+5. If an old-format `.claude/context/` exists, move what is still usable into `CONTEXT.md`, then move the old folder to `.workspace/`.
 
 ## 3 · Switching model midway
 
@@ -110,11 +110,11 @@ The plugin's hook (`hooks/superuser-hook.mjs`) writes 1 line per event, for the 
 | `ok` | ✓ succeeded · ✗ failed · empty = unknown |
 | `correction` | `true` when the user's message sounds like correcting the work (ไม่ใช่ · ผิด · อย่า · บอกแล้ว · แก้ใหม่) · `learning-reviewer` reads it at the end of a job |
 
-- **Several plugins installed** — every plugin in SQT-Marketplace has the same hook and gets the same events. The first one records and the others skip, so the log has no duplicates. The lock is an empty file the hook creates itself in `_to_delete/superuser-lock/` and the hook deletes it itself after 2 minutes. Agents leave this lock alone; the hook manages it. Agents delete other things in `_to_delete/` only per `workspace-rules/temp-file-discipline` step 10.
+- **Several plugins installed** — every plugin in SQT-Marketplace has the same hook and gets the same events. The first one records and the others skip, so the log has no duplicates. The lock is an empty file the hook creates itself in `.workspace/superuser-lock/` and the hook deletes it itself after 2 minutes. Agents leave this lock alone; the hook manages it. Agents delete other things in `.workspace/` only per `workspace-rules/temp-file-discipline` step 10.
 - **Not stored:** file contents and tool output; values that look like secrets are replaced with `[ตัด]` (cut) before writing.
 - **Read** — if the user asks to "look at today's log", run `node <skill handoff folder>/scripts/log-to-md.mjs <date>` at the project root to get a Markdown table of all agents in time order. Add `--agent=<name>` to see just one, or `--out` to write `.claude/superuser/log/<date>.md`. `--out` writes `.claude/superuser/log/<date>.md`; if the file already exists you must add `--force`. Check the script with `--self-test`.
 - **Search** — `.jsonl` files can be searched with `grep` directly, and `learn-from-session` uses them to find repeated failures.
-- Never deleted automatically · 1 folder per day, with 1 file per agent inside · move old folders you no longer want to `_to_delete/`.
+- Never deleted automatically · 1 folder per day, with 1 file per agent inside · move old folders you no longer want to `.workspace/`.
 
 ## 6 · Never
 

@@ -1,6 +1,6 @@
 # สมุดปัญหา — <ชื่อ skill>
 
-คัดลอกไฟล์นี้ไปไว้ข้างผล eval ของ skill (เช่น `_to_delete/<งาน>/ISSUES.md`) · รอบถัดไปอ่านไฟล์นี้ก่อนแก้ จะได้ไม่ลองทางที่เคยไม่ได้ผลซ้ำ · วิธีใช้อยู่ใน `skill-authoring` [`optimize-loop`](../references/optimize-loop.md)
+คัดลอกไฟล์นี้ไปไว้ข้างผล eval ของ skill (เช่น `.workspace/<งาน>/ISSUES.md`) · รอบถัดไปอ่านไฟล์นี้ก่อนแก้ จะได้ไม่ลองทางที่เคยไม่ได้ผลซ้ำ · วิธีใช้อยู่ใน `skill-authoring` [`optimize-loop`](../references/optimize-loop.md)
 
 ค่าที่ล็อกไว้ตลอดวง (เปลี่ยนเมื่อไรต้องวัดรุ่นฐานใหม่)
 

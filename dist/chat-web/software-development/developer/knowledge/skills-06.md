@@ -1526,14 +1526,14 @@ Run every build, test and run command from inside this folder. In languages that
 
 **Root rules (the top level of the project folder):**
 - Hold only what is in the `project-docs` → `references/project-doc-set.md` item 1 layout. Exceptions are declared in the project's README. README, CHANGELOG and config files live in the repo. Received `.docx`/`.xlsx` files go in `ref/`. Ones we write go in `docs/`.
-- **Temporary files never live at the root.** If a temp file an agent created lands at the root, move it into `_to_delete/` at once.
+- **Temporary files never live at the root.** If a temp file an agent created lands at the root, move it into `.workspace/` at once.
 - Folder and file names in the repo are lowercase with hyphens and no spaces. **The exception is a language with its own convention.** Follow that language.
 
 ---
 
 ## 2 · README — broad outline, then survey the project before choosing sections
 
-Open [`references/readme-workflow.md`](references/readme-workflow.md) before writing a README: layer 1 outline, layer 2 survey (record it in `_to_delete/readme-survey.md`), layer 3 choice of sections.
+Open [`references/readme-workflow.md`](references/readme-workflow.md) before writing a README: layer 1 outline, layer 2 survey (record it in `.workspace/readme-survey.md`), layer 3 choice of sections.
 
 > **Every command must have been run on a clean machine.** Most READMEs are wrong because the author
 > already has everything on their own machine and cannot see the missing steps.
@@ -1557,13 +1557,13 @@ Set up `.editorconfig`, `.gitattributes` (`end_of_line = lf`), a formatter and a
 
 Tick `[x]` only for items you **ran or opened in this round**. For an item not yet built or run, write `[ ]` and say what is pending. For an item that does not apply to this project, write `N/A — <reason>`.
 
-- [ ] `README.md` answers the layer 1 questions the project has content for · sections and commands come from the layer 2 survey results (`_to_delete/readme-survey.md` exists) · commands have been run on a clean machine
+- [ ] `README.md` answers the layer 1 questions the project has content for · sections and commands come from the layer 2 survey results (`.workspace/readme-survey.md` exists) · commands have been run on a clean machine
 - [ ] `.claude/superuser/CONTEXT.md` section "กติกา" has the line `- **ชื่อโปรเจกต์:** <Name>` with the name the owner agreed, in its exact case, before the first file is named (`workspace-rules/document-naming` section 2) · the README `# ` heading starts with the same name
 - [ ] The root matches the layout in `project-docs` → `references/project-doc-set.md` item 1 (repo named as the lowercase project name joined by `-` · an ecosystem uses `ecosystem/`) and has no temp files or `.docx` at the root
 - [ ] Add-ons and sub-programs of the app live in `<project-name>/extension/<name>/`, each with its own README and a CI build, or `N/A` when the app has none
 - [ ] `.env.example` lists every value with comments. If the project reads no environment variables at all (for example an offline mobile app), do not create it, but write "ไม่มีค่าตั้งภายนอก" (no external settings) in the README
 - [ ] `.editorconfig` · `.gitattributes` · formatter · linter are set up, and CI checks them
-- [ ] `.gitignore` covers `.env` · build folders · `_to_delete/` · Android: `key.properties` · `*.jks` · `*.keystore`
+- [ ] `.gitignore` covers `.env` · build folders · `.workspace/` · Android: `key.properties` · `*.jks` · `*.keystore`
 - [ ] `docs/README.md` is an index, with an owner for each document
 - [ ] `CHANGELOG.md` has an "ยังไม่ปล่อย" heading waiting
 - [ ] At least 1 test runs and passes, to prove the layout works
@@ -1683,7 +1683,7 @@ The rules are in `SKILL.md` item 1. The root tree is in `project-docs` → `refe
   .env.example           ← every required value (see config-and-secrets) · only when the project really reads environment variables
   .editorconfig          ← item 4
   .gitattributes
-  .gitignore             ← build output · secrets · `_to_delete/`
+  .gitignore             ← build output · secrets · `.workspace/`
   src/                   ← the real code (or the layout the stack expects, per `SKILL.md` item 1)
   tests/                 ← required in .NET · Flutter (`test/`) · Node and Python keep only integration and e2e here (unit tests sit beside the code files) — the stack table is at the end of this file
   scripts/               ← setup, seed, migrate — scripts a person has to run
@@ -1712,7 +1712,7 @@ When another skill writes `tests/` or `test/`, read it as "the test folder of th
 
 These are the parts of `SKILL.md` section 1 that only some runs need. The root rule, the code folder name and the root rules stay in `SKILL.md`.
 
-Inside `<project-name>/` (lowercase project name, words joined by `-`): `README.md` (item 2) · `CHANGELOG.md` · `ARCHITECTURE.md` · `CONTRIBUTING.md` · `LICENSE` (these 3 only when the conditions in `references/readme-skeleton.md` section 2 apply) · `.env.example` (only when the project really reads environment variables · `web-service-essentials`) · `.editorconfig` · `.gitattributes` · `.gitignore` (build output · secrets · `_to_delete/`) · `src/` (unit tests sit beside the code files · `code-craft` → `references/readable-code.md` item 7) · `tests/` (integration · e2e only, or stacks whose tools require it, see "Exceptions by stack" below) · `scripts/` (setup · seed · migrate). The annotated tree is in [`references/code-folder.md`](code-folder.md). ADRs (architecture decision records) and runbooks live in `docs/` at the root, not in the code folder (`project-docs` → `references/project-doc-set.md` item 1).
+Inside `<project-name>/` (lowercase project name, words joined by `-`): `README.md` (item 2) · `CHANGELOG.md` · `ARCHITECTURE.md` · `CONTRIBUTING.md` · `LICENSE` (these 3 only when the conditions in `references/readme-skeleton.md` section 2 apply) · `.env.example` (only when the project really reads environment variables · `web-service-essentials`) · `.editorconfig` · `.gitattributes` · `.gitignore` (build output · secrets · `.workspace/`) · `src/` (unit tests sit beside the code files · `code-craft` → `references/readable-code.md` item 7) · `tests/` (integration · e2e only, or stacks whose tools require it, see "Exceptions by stack" below) · `scripts/` (setup · seed · migrate). The annotated tree is in [`references/code-folder.md`](code-folder.md). ADRs (architecture decision records) and runbooks live in `docs/` at the root, not in the code folder (`project-docs` → `references/project-doc-set.md` item 1).
 
 **Extensions and sub-programs go in `extension/`.** When the app ships add-ons or small companion programs that belong to it (a browser extension · an IDE or app plugin · a hook client or CLI · an SDK · a tray helper · a worker that cannot run alone), put each one in `<project-name>/extension/<name>/`, named lowercase with `-` (`extension/chrome/` · `extension/hook-client/` · `extension/sdk-python/`). The folder is always named `extension/` (never `plugins/` `addons/` `packages/` `tools/`), so whoever opens the repo sees the main app first and every add-on in one place. Each `extension/<name>/` has its own README (what it extends · how to build and run · how it talks to the main app) and its own build and tests in its own stack's layout; CI builds and tests every one, and a workspace tool (pnpm · npm · Cargo · .NET solution) lists `extension/*`. The main app's code stays in `src/` (or the stack's folder). Create `extension/` when the first add-on is written, not in advance. An add-on that grows its own doc set (SRS · mockup · its own release cycle) is a sub-project: move it to `ecosystem/` per `project-docs` → `references/project-doc-set.md` item 1.
 
@@ -1933,7 +1933,7 @@ READMEs differ from job to job. A web app · library · CLI (Command-Line Interf
 What is this and who uses it → what must be on the machine → install and run → configure → common commands (test) → project structure → architecture → build → deploy → troubleshooting → contributing → contact → license
 Drop any question the project has nothing for. The exception is "configure", which must say there are no external settings.
 
-**Layer 2 · Survey before writing (every time).** Record the results in `_to_delete/readme-survey.md` and use them to decide layer 3.
+**Layer 2 · Survey before writing (every time).** Record the results in `.workspace/readme-survey.md` and use them to decide layer 3.
 1. **Read the project:** package manifest files (`package.json` · `*.csproj` · `pyproject.toml` · `pubspec.yaml` and so on) · version-pin files · `Dockerfile` / `compose` · CI (Continuous Integration) files · `Makefile` / scripts · `.env.example` · top-level folders → this gives the project type, stack, the commands that really exist and the system's components (`code-craft` if the code is large).
 2. **Search the official documentation for that stack** (`research-with-sources`): install, run, test and build commands, and which files to commit, for the version the project uses. Never put commands from memory or from the fallback table into the README without checking them.
 3. **Look at 2–3 READMEs of well-known projects of the same type** (search by project type + stack) to see which extra sections readers in that field expect. For example, a library has code samples and a table of supported versions · a CLI has command options · infra has what to prepare in the cloud account · a mobile app has flavors and how to sign the app.
@@ -2632,7 +2632,7 @@ Do not use when: writing a Dockerfile or image for a real deploy → [`kubernete
 | Project files | The real folder is attached at `/work`; edits show on the machine at once | A copy lives in a volume; the real folder is attached read-only at `/src` |
 | Who edits files | Claude Code on the machine edits files as usual (`sandbox.ps1 claude` does not work in this mode) | Claude Code **inside the lab** (`sandbox.ps1 claude`) |
 | Who runs commands | Sent into the lab with `sandbox.ps1 exec "..."` | Claude Code in the lab runs them itself, with no permission prompt |
-| How results come back | Already in the folder | `sandbox.ps1 sync` → a patch in `_to_delete\sandbox\`, then the person runs `git apply` |
+| How results come back | Already in the folder | `sandbox.ps1 sync` → a patch in `.workspace\sandbox\`, then the person runs `git apply` |
 | Use when | Daily work while a person is watching | Overnight work · risky work · trying several paths that need separate machines (one lab per path) |
 
 You can add `-Locked` to either mode. It blocks outbound internet, leaving only the hosts in `allowlist.txt`. It suits work that runs code you do not yet trust.
@@ -2678,7 +2678,7 @@ If the script breaks on another machine, use the `bug-fix` playbook on the scrip
 
 **Agent rules when a project has `.sandbox/`**
 - Run install · build · test · dev server · migration and any script through `sandbox.ps1 exec`. Never run them on the machine.
-- The project's app-checking skill (`test-automation`) runs Playwright headless in the lab, then copies the images out with `docker compose cp` into `_to_delete/`.
+- The project's app-checking skill (`test-automation`) runs Playwright headless in the lab, then copies the images out with `docker compose cp` into `.workspace/`.
 - If the lab is stopped, you may `up` it yourself (reversible). If the lab breaks beyond repair, you may `reset` it yourself, because what is in the lab is not the user's. **Exception:** an isolated lab that has not been `sync`ed must be synced first, then reset.
 
 ---
@@ -2692,7 +2692,7 @@ If the script breaks on another machine, use the `bug-fix` playbook on the scrip
 | Let Claude Code in the lab control the browser itself | Exploring web pages that have no script yet | Install the Playwright MCP server in the lab (the project's `.mcp.json`) and run it headless |
 
 - The browser in the lab has no accounts, cookies, or user passwords. Log in only with the project's test accounts.
-- Copy images and videos from tests out to `_to_delete/` with `docker compose cp`.
+- Copy images and videos from tests out to `.workspace/` with `docker compose cp`.
 - Playwright MCP quirks (root, `--browser`, screenshot paths, click timeouts): [references/playwright-mcp.md](playwright-mcp.md).
 - The user's own browser on the machine (the logged-in Chrome) is for real websites that need a real account, and follows that tool's rules. It is not a place to test.
 

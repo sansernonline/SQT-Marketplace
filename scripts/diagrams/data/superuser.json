@@ -1,6 +1,6 @@
 {
  "plugin": "superuser",
- "version": "5.3.1",
+ "version": "5.11.0",
  "description": "SuperUser — a team lead agent. Sizes the task and picks a budget, writes a 5-point brief for every piece, dispatches low-effort subagents in parallel, scores them, and re-checks with a fresh reviewer until done. Optional modules (shared context, logs, improvements, learning loop, inbox, hook gates) switch on and off per project. Use it alone or as the core other plugins extend.",
  "cross": [],
  "skills": [
@@ -23,9 +23,12 @@
   "thai-law-basics"
  ],
  "commands": [
+  "cancel-chat",
+  "chat-queue",
   "go",
   "help",
-  "pending"
+  "pending",
+  "save-state"
  ],
  "agents": [
   {
@@ -446,7 +449,7 @@
     },
     {
      "n": 2,
-     "text": "Things not yet saved permanently (draft files · uncommitted edits): if they cannot be saved properly, copy them to `_to_delete/pause-<date>/` and say so in the report · ใคร: หัวหน้าทีม",
+     "text": "Things not yet saved permanently (draft files · uncommitted edits): if they cannot be saved properly, copy them to `.workspace/pause-<date>/` and say so in the report · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "pausing",
      "who": {
@@ -682,7 +685,7 @@
     },
     {
      "n": 4,
-     "text": "Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker \"do not edit the work (you may write your own report in `_to_delete/`)\" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)",
+     "text": "Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker \"do not edit the work (you may write your own report in `.workspace/`)\" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)",
      "sub": [],
      "phase": "",
      "who": {

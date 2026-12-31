@@ -32,4 +32,4 @@ Use `async-messaging` for background work, and `database-design` for database mi
 
 ## Not needed when
 
-A read-only command, or a one-off script that is thrown away in `_to_delete/`.
+A read-only command, or a one-off script that is thrown away in `.workspace/`.

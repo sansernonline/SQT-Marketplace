@@ -37,7 +37,7 @@ Not for: writing less → `code-craft` · logging policy → `errors-and-logs` �
 
 ## Check before done
 - [ ] `gofmt -l .` prints nothing; `go vet ./...` and the repo's linter pass.
-- [ ] `go test ./...` is green for the whole suite, and `-race` is clean on concurrent code (long output → `> _to_delete/test.txt 2>&1` then `tail -20`).
+- [ ] `go test ./...` is green for the whole suite, and `-race` is clean on concurrent code (long output → `> .workspace/test.txt 2>&1` then `tail -20`).
 - [ ] Every new behavior has a test that was red before the fix.
 - [ ] No ignored `error`; every goroutine has an owner and a stop.
 - [ ] Every outside call has a deadline.

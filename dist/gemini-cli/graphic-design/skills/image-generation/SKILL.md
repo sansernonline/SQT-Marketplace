@@ -65,7 +65,7 @@ The line between the two skills: **this file decides how to get the images** (ge
 - **Exception, an animal with fur** (style `soft-real`, or an animal asked for with no style named): draw it hair by hair with `scripts/fur_render.py`, per [`references/furry-animal.md`](references/furry-animal.md). The output is a PNG, so the SVG-only rules above (1 `.svg` per image, no real texture) do not apply to it
 - Colours only from `image-style.md` · the same line weight, corner radius and light direction in every image
 - 1 file per image `public/images/<name>.svg` · `viewBox` follows the aspect ratio in `image-list.md` · do not embed in HTML
-- Render to PNG and look at it for real with playwright (`_to_delete/`) → **guess test**: a subagent (haiku · answers in at most 3 lines) that does not know the file name must say what the image shows → a second reviewer scores the beauty gate (`ui-craft` (plugin `software-development`) item 9 · answers in at most 10 lines) · if it fails, fix once → if it still fails → go to route 3 for the whole set
+- Render to PNG and look at it for real with playwright (`.workspace/`) → **guess test**: a subagent (haiku · answers in at most 3 lines) that does not know the file name must say what the image shows → a second reviewer scores the beauty gate (`ui-craft` (plugin `software-development`) item 9 · answers in at most 10 lines) · if it fails, fix once → if it still fails → go to route 3 for the whole set
 
 **Route 3 — free photos:**
 ```
@@ -73,7 +73,7 @@ python <skill>/scripts/fetch_free_image.py --query "thai massage room" \
   --out public/images/hero.webp --aspect 16:9 --n 3
 ```
 - Search terms in English, short, pointing at things in the picture (`spa towels orchid` is better than `relaxing spa`)
-- You get `hero-1` to `hero-3` → open every image → pick 1 and rename it `hero.webp` → move the rest to `_to_delete/` and delete their rows in `CREDITS.md`
+- You get `hero-1` to `hero-3` → open every image → pick 1 and rename it `hero.webp` → move the rest to `.workspace/` and delete their rows in `CREDITS.md`
 - If the style does not match (colour or light does not fit the set) → search new terms, which is better than using an image that breaks the set
 - **Use only images that allow both commercial use and modification.** The script already filters (Openverse `license_type=commercial,modification`), so you will not get CC BY-NC (no commercial use) or CC BY-ND (no modification, and cropping counts). Images you find yourself outside the script must be checked for this by you, because a storefront and a sales page are commercial use.
 - **Stock stand-in check** (taste-skill photos): keep a stock photo only when it shows the subject sharp, in plain colour, with no readable name, sign or logo of another business, no face shown as the client's staff, guests or customers, no landmark passed off as the client's place, and one light and grade with the rest of the set. Write its alt text new.

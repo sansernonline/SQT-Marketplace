@@ -1,6 +1,6 @@
 """check_deck.py — opens a deck in a real browser, captures every slide, and finds content that overflows its frame
 
-    python check_deck.py docs/Project_Presentation-v1.0.html --out _to_delete/deck-check
+    python check_deck.py docs/Project_Presentation-v1.0.html --out .workspace/deck-check
 
 You get: 1 image per slide (p01.png …) · sheet-1.png … (thumbnails, 9 slides per sheet, to view at once) · the list of issues on stdout
 Issues it finds: the whole slide taller than 1080 (scrollHeight) · things overflowing the 1920×1080 edge · overlap with the foot bar at the bottom · text in card/detail/list overflowing its box · text smaller than 16px · images that do not load
@@ -89,7 +89,7 @@ def main() -> None:
         raise SystemExit(self_test())
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("deck", type=Path)
-    ap.add_argument("--out", type=Path, default=Path("_to_delete/deck-check"))
+    ap.add_argument("--out", type=Path, default=Path(".workspace/deck-check"))
     ap.add_argument("--wait", type=int, default=2600, help="milliseconds to wait for the animation to finish before capturing")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)

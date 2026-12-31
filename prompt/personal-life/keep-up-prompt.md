@@ -55,7 +55,7 @@ playbook `tech-radar` · agent `tech-mentor` · skill `learning-path` part `tech
 playbook `tech-radar` (ขั้น 2–5 ทำกับไลบรารีเดียวแบบเจาะลึก) · agent `tech-mentor` · skill `learning-path`
 **ผลลัพธ์:** `radar/deep-dives/<library>-<version>.md` · **ไม่แก้โค้ดในโปรเจกต์จริง** · งานอัปเกรดจริงส่งต่อ plugin `software-development` (`existing-dev-prompt.md` ฉบับ 3)
 
-- [ ] อนุญาตให้ลองอัปเกรดในสำเนาแยก (git worktree หรือสำเนาใน `_to_delete/`) แล้วรัน test · ไม่แตะโค้ดจริง ไม่ commit
+- [ ] อนุญาตให้ลองอัปเกรดในสำเนาแยก (git worktree หรือสำเนาใน `.workspace/`) แล้วรัน test · ไม่แตะโค้ดจริง ไม่ commit
 
 ### ข้อมูล (ผู้ใช้กรอก)
 

@@ -16,7 +16,7 @@ Pick the skill for the part you touch: `api-design` · `web-service-essentials` 
 7. **[`security-gate`](../skills/security-gate/SKILL.md)** — check (ตรวจ) by scanning secrets, dependencies, and code. The lead keeps the report in `qa/security/`. For a web app or API, add an OWASP report item by item A01–A10 per [`references/owasp-top10.md`](../skills/security-gate/references/owasp-top10.md) (judge per the 3 principle files in step 1) · ใคร: `security-engineer` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์)
 8. Fix every finding from steps 6–7 that the lead has confirmed — write the failing test first, then fix · ใคร: `developer` ตัวใหม่
 9. Check (ตรวจ) again — look at every earlier finding and every changed spot, and repeat until no `สูง` (high) or `กลาง` (medium) finding is left, per [`team-roles`](../skills/superuser/references/team-roles.md) (judge per the 3 principle files in step 1) · ใคร: `reviewer` ตัวใหม่
-10. **Deliver** — `docs/BUILD-PLAN.md` (status · history · `ตัดสินใจเอง` (decided on own)) · README · temporary files only in `_to_delete/` · commit per rule 9 of `superuser` · ใคร: หัวหน้าทีม
+10. **Deliver** — `docs/BUILD-PLAN.md` (status · history · `ตัดสินใจเอง` (decided on own)) · README · temporary files only in `.workspace/` · commit per rule 9 of `superuser` · ใคร: หัวหน้าทีม
 
 ## Done when
 

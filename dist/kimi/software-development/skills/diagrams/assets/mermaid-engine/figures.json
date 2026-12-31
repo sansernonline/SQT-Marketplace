@@ -6,6 +6,6 @@
   "map": "docs/figures/src/gen/map.md",
   "skip": [],
   "skip_reason": "blocks that already have a hand-laid figure in docs/figures/src/*.html",
-  "node_modules": "_to_delete/figgen/node_modules",
+  "node_modules": ".workspace/figgen/node_modules",
   "captions": {}
 }

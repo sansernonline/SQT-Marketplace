@@ -38,9 +38,9 @@ export function addRouter(copy, plugin, superuserHooks) {
   if (plugin === "superuser" || existsSync(hooksJson)) return false;
   const root = join(copy, DIR);
   cpSync(superuserHooks, join(root, "hooks"), { recursive: true });
-  // superuser-hook.mjs lists ../skills on import and imports these two from there; nothing else is needed
-  const handoff = join("skills", "handoff");
-  for (const script of [join(handoff, "parts", "parallel-split-and-merge", "scripts", "quota.mjs"), join(handoff, "scripts", "redact.mjs")]) cpSync(join(superuserHooks, "..", script), join(root, script));
+  // superuser-hook.mjs lists ../skills on import and imports these from there; nothing else is needed
+  const scripts = ["handoff/parts/parallel-split-and-merge/scripts/quota.mjs", "handoff/scripts/redact.mjs", "workspace-rules/parts/temp-file-discipline/scripts/work-folder.mjs"];
+  for (const script of scripts) cpSync(join(superuserHooks, "..", "skills", script), join(root, "skills", script));
   cpSync(join(HERE, "eval-router-hook.mjs"), join(root, "route.mjs"));
   cpSync(join(HERE, "eval-router.mjs"), join(root, "eval-router-lib.mjs"));
   mkdirSync(dirname(hooksJson), { recursive: true });

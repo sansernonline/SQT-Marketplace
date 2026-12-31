@@ -53,7 +53,7 @@ Not for: browser E2E (Playwright/Cypress) → `e2e-testing-patterns.md` · a rea
 
 ## Check before done
 - [ ] Existing or SDK-shipped framework used; a newly installed one was asked or recorded under "ตัดสินใจเอง"
-- [ ] `npm test` / `dotnet test` / `pytest` / `flutter test` passes from a clean machine with no extra setup (long output → `> _to_delete/test.txt 2>&1` then `tail -20`)
+- [ ] `npm test` / `dotnet test` / `pytest` / `flutter test` passes from a clean machine with no extra setup (long output → `> .workspace/test.txt 2>&1` then `tail -20`)
 - [ ] The unit suite finishes in 10 seconds
 - [ ] Shuffled order still all green (pytest: `pytest-randomly` then plain `pytest` · Vitest: `--sequence.shuffle` · Jest: `--randomize` · Flutter: `--test-randomize-ordering-seed random`)
 - [ ] 3 repeated runs give the same result

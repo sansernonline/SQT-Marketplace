@@ -20,7 +20,7 @@
 |---|---|---|---|
 | 1 | ตอบคำถามเชิงเทคนิค (อ่านอย่างเดียว) | `investigation` | `docs/notes/<ปี-เดือน-วัน>-<เรื่อง>.md` |
 | 2 | ทำเองหรือใช้ของที่มีอยู่แล้ว | `investigation` + skill `research-with-sources/prior-art-review` | `docs/research/prior-art-<เรื่อง>.md` |
-| 3 | ทดลองหลายแบบ ให้ผลรันตัดสิน | `prototype` | `docs/research/prototype-<เรื่อง>.md` · โค้ดทดลองใน `_to_delete/` |
+| 3 | ทดลองหลายแบบ ให้ผลรันตัดสิน | `prototype` | `docs/research/prototype-<เรื่อง>.md` · โค้ดทดลองใน `.workspace/` |
 | 4 | หน้าจอจริงต้องตรงต้นแบบ | `visual-parity` | `qa/visual-parity/<หน้าจอ>.md` + ภาพเทียบ |
 
 ใช้ต่อกัน: ยังไม่รู้ว่าโค้ดเดิมทำอะไร → 1 → ต้องเลือกไลบรารี → 2 → ยังเลือกไม่ได้ → 3
@@ -47,7 +47,7 @@ playbook `investigation` · agent `system-analyst` (อ่านอย่าง�
 
 ### กฎเฉพาะฉบับนี้
 
-- ต้องรันแอปเพื่อพิสูจน์ → ชี้ที่เก็บข้อมูลไปที่ `_to_delete/` ห้ามรันกับข้อมูลจริง
+- ต้องรันแอปเพื่อพิสูจน์ → ชี้ที่เก็บข้อมูลไปที่ `.workspace/` ห้ามรันกับข้อมูลจริง
 - ไม่มีไฟล์ในโปรเจกต์ถูกแก้ ยกเว้นโน้ตใน `docs/notes/`
 
 ---
@@ -76,7 +76,7 @@ playbook `investigation` · agent `solution-architect` · skill `research-with-s
 ## 3. ทดลองหลายแบบ ให้ผลรันตัดสิน
 
 playbook `prototype` · agent `developer` · skill `handoff/parallel-attempts-pick-best` · `decision-desk/decision-log`
-**ผลลัพธ์:** `docs/research/prototype-<เรื่อง>.md` · โค้ดทดลองใน `_to_delete/prototype-<เรื่อง>/` · **ไม่ย้ายโค้ดทดลองเข้าโปรเจกต์ตรง ๆ**
+**ผลลัพธ์:** `docs/research/prototype-<เรื่อง>.md` · โค้ดทดลองใน `.workspace/prototype-<เรื่อง>/` · **ไม่ย้ายโค้ดทดลองเข้าโปรเจกต์ตรง ๆ**
 
 ### โจทย์ (ผู้ใช้กรอก)
 

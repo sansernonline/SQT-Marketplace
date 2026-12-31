@@ -13,7 +13,7 @@ Do it by default, on the work branch, without being told, then start the next it
 1. `git status` · `git diff --stat`, then `git diff <file>` only for files whose content you must see.
 2. `git log -10 --oneline` → use the language and scope names the repo already uses.
 3. Split by topic: 1 commit = 1 topic. If the subject needs "and" to join unrelated things, split into 2 commits (`git add <file>` one topic at a time). Do not lump everything into one commit at the end.
-4. Check for things that must not go in: secrets · `.env` · keys · build files · large files · `.claude/superuser/log/` `inbox/` `learn/` `handoff/` `state.json` · `_to_delete/` → put in `.gitignore` (log and handoff hold internal file names and commands).
+4. Check for things that must not go in: secrets · `.env` · keys · build files · large files · `.claude/superuser/log/` `inbox/` `learn/` `handoff/` `state.json` · `.workspace/` → put in `.gitignore` (log and handoff hold internal file names and commands).
 5. Pick the type, write the message, check with `node <this skill's folder>/scripts/commit-msg-check.mjs "<message>"` (or `--file <message file>`), and commit once it passes. The script checks type, length, trailing period, forbidden words and body; judgment parts you still check by eye.
 6. Record the hash in the task's log (the `commit` line in `log/<date>/main.jsonl`) and tell the user in 1 line, for example `a1b2c3d feat(auth): เพิ่มล็อกอินด้วย LINE`.
 

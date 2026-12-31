@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { planClear, clear } from "./clear-task.mjs";
 import { mayRemain } from "./task-folders.mjs";
 
-const NAME = "2026-12-01-demo", own = `_to_delete/${NAME}`;
+const NAME = "2026-12-01-demo", own = `.workspace/${NAME}`;
 const WINDOWS = process.platform === "win32";
 let box, count = 0; // box/Temp plays the system temp folder
 const put = (p, text = "x") => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, text); return p; };
@@ -29,8 +29,16 @@ const setPaths = (root, ...lines) => put(join(root, own, "paths.txt"), lines.joi
 const plan = (root, name = NAME) => planClear(root, name);
 const run = (root) => { const r = plan(root); assert.equal(r.error, undefined); assert.deepEqual(clear(r.remove), []); return r; };
 const refused = (r, why) => { assert.match(r.error ?? "not refused", why); assert.deepEqual(r.remove, []); };
+// Enough for git to accept the folder as a repository, and as a worktree of it: one git cannot read counts as holding committed work
+function gitFolder(dir, id) {
+  for (const sub of ["objects", "refs"]) mkdirSync(join(dir, sub), { recursive: true });
+  put(join(dir, "HEAD"), "ref: refs/heads/main\n");
+  put(join(dir, "worktrees", id, "HEAD"), `ref: refs/heads/${id}\n`);
+  put(join(dir, "worktrees", id, "commondir"), "../..\n");
+}
 // Makes root a git worktree of main, the way git records it on both sides
 function worktree(main, root, id = "w") {
+  gitFolder(join(main, ".git"), id);
   put(join(main, ".git/worktrees", id, "gitdir"), `${join(root, ".git")}\n`);
   put(join(root, ".git"), `gitdir: ${join(main, ".git", "worktrees", id)}\n`);
   return root;
@@ -42,10 +50,36 @@ function link(target, at) {
 }
 
 const CASES = {
+  "a task folder with files in git is refused, under both names": () => {
+    for (const home of [".workspace", "_to_delete"]) {
+      const root = temp("proj");
+      put(join(root, home, NAME, "a.log"));
+      for (const args of [["init"], ["add", "-f", `${home}/${NAME}/a.log`]]) assert.equal(spawnSync("git", ["-C", root, ...args]).status, 0);
+      refused(plan(root), /git tracks files in it/);
+    }
+  },
   "a closed task: its folder goes, other tasks and work files stay"() {
-    const root = project(["_to_delete/2026-12-02-other/b.log", "docs/report.md"], { context: `- 2026-12-02 · เสร็จ ${own}/` });
+    const root = project([".workspace/2026-12-02-other/b.log", "docs/report.md"], { context: `- 2026-12-02 · เสร็จ ${own}/` });
     assert.deepEqual(clear(planClear(root, NAME).remove), []);
-    assert.deepEqual(has(root, own, "_to_delete/2026-12-02-other/b.log", "docs/report.md"), [false, true, true]);
+    assert.deepEqual(has(root, own, ".workspace/2026-12-02-other/b.log", "docs/report.md"), [false, true, true]);
+  },
+  "a task from before 2026-12-31 is cleared where it is, and nothing else goes"() {
+    const old = `_to_delete/${NAME}`, root = project([`${old}/b.log`, "_to_delete/2026-12-02-other/c.log"], { context: `- 2026-12-02 · เสร็จ ${old}/` });
+    refused(plan(root), /in \.workspace\/ and in _to_delete\//);
+    assert.deepEqual(has(root, own, old), [true, true]);
+    rmSync(join(root, own), { recursive: true });
+    run(root);
+    assert.deepEqual(has(root, old, "_to_delete/2026-12-02-other/c.log", ".workspace"), [false, true, true]);
+  },
+  "the other folder name in a tracker line, another worktree or another task's list still protects"() {
+    refused(plan(project([], { context: `- 2026-12-02 · ทำอยู่ · _to_delete/${NAME}/notes.md` })), /still shows/);
+    const main = project([]);
+    put(join(worktree(main, other()), "_to_delete", NAME, "x"));
+    refused(plan(main), /another worktree/);
+    const shared = temp("shared"), root = project([], { paths: [`temp ${dirname(put(join(shared, "raw.csv")))}`] });
+    put(join(root, "_to_delete/2026-12-05-other/paths.txt"), `keep ${shared}`);
+    run(root);
+    assert.ok(existsSync(join(shared, "raw.csv")));
   },
   "planning alone deletes nothing"() {
     const root = project([]);
@@ -53,7 +87,7 @@ const CASES = {
     assert.ok(existsSync(join(root, own, "a.log")));
   },
   "an undated name, .. and a missing folder are refused"() {
-    const root = project(["_to_delete/superuser-lock/x", "docs/a.md"]);
+    const root = project([".workspace/superuser-lock/x", "docs/a.md"]);
     for (const n of ["superuser-lock", "../docs", "2026-12-09-none"]) assert.ok(plan(root, n).error, n);
   },
 
@@ -150,7 +184,7 @@ const CASES = {
   "a line with an open word refuses, also when it stands in the heading or the parent bullet"() {
     const X = `${own}/`, tail = (s) => `- 2026-12-23 10:00 · เสร็จ ขั้น 1 · ${X} · ${s}`, row = `| R1 หน้า login ขั้น 1 จาก 3 | เสร็จ | ${X} |\n`;
     for (const context of [
-      `- 2026-12-02 · ทำอยู่ ${X}`, `- 2026-12-02 · ทำอยู่ · _to_delete\\${NAME}\\`, tail("ต่อไป: ขั้น 2"), tail("รออนุมัติ"), tail("ติด|"),
+      `- 2026-12-02 · ทำอยู่ ${X}`, `- 2026-12-02 · ทำอยู่ · .workspace\\${NAME}\\`, tail("ต่อไป: ขั้น 2"), tail("รออนุมัติ"), tail("ติด|"),
       `${row}- **ค้างอยู่:** ขั้น 2\n  - ไฟล์ ${X}`, `## ทำอยู่\n- หน้า login · ${X}`, `- 2026-12-22 10:00 · ทำอยู่ ขั้น 2 · ${X}\n- 2026-12-23 10:00 · จด log · ${X}`,
     ]) refused(plan(project([], { context })), /still shows/);
   },
@@ -175,7 +209,7 @@ const CASES = {
   "another task's keep line protects a shared temp path"() {
     const shared = temp("shared"), root = project([], { paths: [`temp ${shared}`] });
     put(join(shared, "raw.csv"));
-    put(join(root, "_to_delete/2026-12-05-other/paths.txt"), `keep ${join(shared, "raw.csv")}\nno label`);
+    put(join(root, ".workspace/2026-12-05-other/paths.txt"), `keep ${join(shared, "raw.csv")}\nno label`);
     run(root);
     assert.ok(existsSync(join(shared, "raw.csv")));
   },
@@ -183,7 +217,7 @@ const CASES = {
     for (const [text, enc, byHand] of [["temp", "utf8", 0], ["- keep", "utf8", 1], ["keep", "utf16le", 1]]) {
       const shared = temp("shared"), root = project([], { paths: [`temp ${shared}`] });
       put(join(shared, "raw.csv"));
-      const list = put(join(root, "_to_delete/2026-12-05-other/paths.txt"));
+      const list = put(join(root, ".workspace/2026-12-05-other/paths.txt"));
       writeFileSync(list, `\uFEFF${text} ${shared}`, enc);
       assert.equal(run(root).byHand.length, byHand, text);
       assert.ok(existsSync(join(shared, "raw.csv")), text);
@@ -192,7 +226,7 @@ const CASES = {
   "in a git worktree the main folder's other tasks protect their paths too"() {
     const main = other(), shared = temp("shared"), root = project([], { paths: [`temp ${shared}`] });
     put(join(shared, "raw.csv"));
-    put(join(main, "_to_delete/2026-12-05-other/paths.txt"), `keep ${shared}`);
+    put(join(main, ".workspace/2026-12-05-other/paths.txt"), `keep ${shared}`);
     worktree(main, root);
     run(root);
     assert.ok(existsSync(join(shared, "raw.csv")));
@@ -200,7 +234,8 @@ const CASES = {
   "in a git worktree the main folder's tracker counts too"() {
     const main = temp("main"), root = project([]);
     put(join(root, ".git"), `gitdir: ${join(main, ".git", "worktrees", "w")}\n`);
-    refused(plan(root), /not found/);
+    refused(plan(root), /git cannot read this repository/);
+    gitFolder(join(main, ".git"), "w");
     const tracker = put(join(main, ".claude/superuser/CONTEXT.md"), `- 2026-12-02 · ทำอยู่ ${own}/`);
     refused(plan(root), /open/);
     put(tracker, `- 2026-12-02 · เสร็จ ${own}/`);
@@ -211,7 +246,7 @@ const CASES = {
       const shared = temp("shared"), main = from === "main" ? project([]) : other(), root = from === "main" ? main : worktree(main, project([]), "s");
       put(join(shared, "raw.csv"));
       setPaths(root, `temp ${shared}`);
-      put(join(worktree(main, other()), "_to_delete/2026-12-05-other/paths.txt"), `${word} ${shared}`);
+      put(join(worktree(main, other()), ".workspace/2026-12-05-other/paths.txt"), `${word} ${shared}`);
       run(root);
       assert.ok(existsSync(join(shared, "raw.csv")), `${word} from ${from}`);
     }
@@ -220,14 +255,14 @@ const CASES = {
     const big = temp("big"), main = other(), root = worktree(main, project([], { paths: [`temp ${big}`, `temp ${join(big, "out")}`] }));
     put(join(big, "clone/.git/HEAD"));
     put(join(big, "out/x"));
-    put(join(worktree(main, other(), "s"), "_to_delete/2026-12-05-other/paths.txt"), `temp ${join(big, "clone")}`);
+    put(join(worktree(main, other(), "s"), ".workspace/2026-12-05-other/paths.txt"), `temp ${join(big, "clone")}`);
     run(root);
     assert.deepEqual([existsSync(join(big, "out/x")), ...has(root, `${own}/paths.txt`, `${own}/a.log`)], [true, true, false]);
   },
   "a temp path another worktree's task keeps a file in leaves this task's list as the record"() {
     const main = other(), root = worktree(main, project([])), beside = join(dirname(root), "proj2");
     setPaths(root, `temp ${beside}`);
-    put(join(worktree(main, other(), "s"), "_to_delete/2026-12-05-other/paths.txt"), `keep ${put(join(beside, "r.md"))}`);
+    put(join(worktree(main, other(), "s"), ".workspace/2026-12-05-other/paths.txt"), `keep ${put(join(beside, "r.md"))}`);
     run(root);
     assert.deepEqual([existsSync(join(beside, "r.md")), ...has(root, `${own}/paths.txt`)], [true, true]);
   },
@@ -235,10 +270,11 @@ const CASES = {
     const shared = temp("shared"), repo = temp("repo.git"), root = project([], { paths: [`temp ${shared}`] }), sibling = other();
     put(join(shared, "x"));
     for (const [r, id] of [[root, "a"], [sibling, "b"]]) {
+      gitFolder(repo, id);
       put(join(repo, "worktrees", id, "gitdir"), `${join(r, ".git")}\n`);
       put(join(r, ".git"), `gitdir: ${join(repo, "worktrees", id)}\n`);
     }
-    put(join(sibling, "_to_delete/2026-12-05-other/paths.txt"), `keep ${shared}`);
+    put(join(sibling, ".workspace/2026-12-05-other/paths.txt"), `keep ${shared}`);
     run(root);
     assert.ok(existsSync(join(shared, "x")));
   },
@@ -251,7 +287,7 @@ const CASES = {
   },
   "another task's temp line on a whole worktree does not stop clearing inside it"() {
     const main = other(), root = worktree(main, project([])), near = join(dirname(root), "near");
-    const list = put(join(main, "_to_delete/2026-12-05-other/paths.txt"), `temp ${root}`);
+    const list = put(join(main, ".workspace/2026-12-05-other/paths.txt"), `temp ${root}`);
     run(root);
     assert.deepEqual(has(root, own, ".git"), [false, true]);
     put(join(root, own, "a.log"));
@@ -260,7 +296,7 @@ const CASES = {
     put(list, `temp ${dirname(root)}`);
     run(root);
     assert.deepEqual([existsSync(near), ...has(root, `${own}/a.log`)], [true, false], "a temp path beside the worktree stays");
-    for (const line of [`keep ${root}`, `temp ${join(root, "_to_delete")}`]) {
+    for (const line of [`keep ${root}`, `temp ${join(root, ".workspace")}`]) {
       put(join(root, own, "a.log"));
       put(list, line);
       run(root);
@@ -291,15 +327,15 @@ const CASES = {
   },
   "a folder whose real name has other letters in capitals is refused"() {
     const root = project([]);
-    renameSync(join(root, own), join(root, "_to_delete", "2026-12-01-Demo"));
+    renameSync(join(root, own), join(root, ".workspace", "2026-12-01-Demo"));
     refused(plan(root), WINDOWS ? /really named/ : /./);
   },
-  "a task folder, or _to_delete, that is a link is refused"() {
+  "a task folder, or .workspace, that is a link is refused"() {
     const root = temp("proj"), other = project([]);
     if (!link(join(other, own), join(root, own))) return;
     refused(plan(root), /link/);
     const second = temp("proj");
-    link(join(other, "_to_delete"), join(second, "_to_delete"));
+    link(join(other, ".workspace"), join(second, ".workspace"));
     refused(plan(second), /outside/);
   },
 

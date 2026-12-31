@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // แยกต้นทุนของรอบ bench จาก transcript: context รอบคุยแรก (ต้นทุนก่อนลงมือ) · รอบสุดท้าย · จำนวนรอบคุย · skill ที่เปิด
 // ใช้หลัง run-bench.mjs เพื่อตอบว่า token ที่เพิ่มมาจากรายการ skill ตอนเริ่ม · ไฟล์ที่โหลดเมื่อเปิด skill · หรือรอบคุยที่มากขึ้น
-//   node scripts/evals/speed/breakdown.mjs                 # ทุกรอบใน _to_delete/bench/runs
+//   node scripts/evals/speed/breakdown.mjs                 # ทุกรอบใน .workspace/bench/runs
 //   node scripts/evals/speed/breakdown.mjs t1-new-1 t1-none-1
 // ไม่เรียก model · ไม่เสียเงิน · อ่าน transcript จาก ~/.claude/projects (หรือ CLAUDE_CONFIG_DIR)
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -44,7 +44,7 @@ function transcriptOf(id) {
 function median(a) { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : 0; }
 
 function main(ids) {
-  const runs = join(ROOT, "_to_delete", "bench", "runs");
+  const runs = join(ROOT, ".workspace", "bench", "runs");
   if (!ids.length && existsSync(runs)) ids = readdirSync(runs).filter((f) => /^t\d+-.+-\d+\.json$/.test(f)).map((f) => f.slice(0, -5));
   if (!ids.length) { console.error("ไม่เจอรอบ bench · รัน run-bench.mjs ก่อน หรือส่งชื่อรอบ เช่น t1-new-1"); process.exit(2); }
   const groups = new Map();

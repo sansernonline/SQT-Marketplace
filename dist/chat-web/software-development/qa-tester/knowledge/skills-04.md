@@ -50,7 +50,7 @@ Not for: writing less → `code-craft` · naming → `code-craft` · logging →
 ## Check before done
 - [ ] `ruff check` and `ruff format --check` (or the repo's formatter) pass.
 - [ ] The repo's type checker gives 0 errors in the files you changed.
-- [ ] `pytest -q` is green for the whole suite (long output → `> _to_delete/test.txt 2>&1` then `tail -20`).
+- [ ] `pytest -q` is green for the whole suite (long output → `> .workspace/test.txt 2>&1` then `tail -20`).
 - [ ] Every new behavior has a test that was red before the fix.
 - [ ] No blocking I/O (`requests` · `time.sleep` · sync driver) inside `async def`.
 - [ ] Every text-file open gives `encoding="utf-8"`; stored datetimes have a timezone.

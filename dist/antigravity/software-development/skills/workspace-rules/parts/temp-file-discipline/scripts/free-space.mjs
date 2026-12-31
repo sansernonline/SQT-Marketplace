@@ -30,7 +30,7 @@ const REBUILT = {
   ".ruff_cache": () => true,
 };
 // Places that may hold a finished product or something kept on purpose are not even entered
-const SKIP = new Set([".git", "_to_delete", ".venv", "venv", "dist", "publish", "release", "releases", "backup", "keep"]);
+const SKIP = new Set([".git", ".workspace", "_to_delete", ".venv", "venv", "dist", "publish", "release", "releases", "backup", "keep"]);
 export const NO_REPOSITORY = "not in a git repository";
 const PROGRAM_DATA = "a program run from here may have saved data in it: look inside, then delete it by hand";
 const DOTNET_PROJECT = /\.(cs|fs|vb)proj$/;

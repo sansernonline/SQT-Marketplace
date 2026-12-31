@@ -106,7 +106,7 @@ Code items with the same status can be merged into an ID range (`FR-001 ถึ�
 - **`git status` clean** → give the subagent `isolation: worktree` and set `"worktree": { "baseRef": "head" }` in `.claude/settings.json` · if not set, the worktree branches from the main branch on the remote = old code.
 - **There is uncommitted work** (normal, because commit has to wait for approval) → the built-in worktree cannot see that work · the team lead creates the worktree itself without committing and without touching a branch (put `.claude/worktrees/` in `.git/info/exclude` first, and do not touch the user's `.gitignore`):
   ```bash
-  W=.claude/worktrees/<ชิ้น>; P=_to_delete/patches; mkdir -p "$P"
+  W=.claude/worktrees/<ชิ้น>; P=.workspace/patches; mkdir -p "$P"
   base=$(git stash create); base=${base:-HEAD}       # ถ่ายภาพไฟล์ที่ track ไว้ โฟลเดอร์งานไม่เปลี่ยน
   git worktree add --detach "$W" "$base"
   git ls-files --others --exclude-standard -z -- . ':!.claude/worktrees' | xargs -0 -r -I{} cp --parents {} "$W/"   # ไฟล์ใหม่ที่ยังไม่ track

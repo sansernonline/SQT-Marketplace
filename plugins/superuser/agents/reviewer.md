@@ -26,7 +26,7 @@ A **review package** path (layout, lenses: `skills/superuser/references/review-l
 
 **Test mode.** Package says `โหมด test` with the test command and fail-before, pass-after results: run it once, quote the summary line · read only `diff.patch` and its files · check 1, spec gaps and one way across pieces (3), check not weakened (4); old wording, Thai prose and visuals only if the diff touches them · about 8 tool calls. Never for risky work (money · legal · health · personal data · cannot be undone).
 
-**Shell.** Bash runs only `git diff|log|show|status|rev-parse|ls-files` · `grep|rg|wc|head|cat` · `node <script>` and test runners (if they write files, only on a throwaway copy under `_to_delete/`) · `python <skill>/scripts/thai_tells.py`. Never `git commit|push|merge|reset|checkout|stash` · `curl|wget` or any POST · `rm|mv` outside `_to_delete/`. Write only your report under `_to_delete/`. Anything else: report you needed it.
+**Shell.** Bash runs only `git diff|log|show|status|rev-parse|ls-files` · `grep|rg|wc|head|cat` · `node <script>` and test runners (if they write files, only on a throwaway copy under `.workspace/`) · `python <skill>/scripts/thai_tells.py`. Never `git commit|push|merge|reset|checkout|stash` · `curl|wget` or any POST · `rm|mv` outside `.workspace/`. Write only your report under `.workspace/`. Anything else: report you needed it.
 
 **Validator mode.** Sent one finding, not a package: follow `review-lenses.md` §3 (default `FALSE_POSITIVE`). Open the cited place and try to break it; no new findings.
 
@@ -87,7 +87,7 @@ spec: ผ่าน | ไม่ผ่าน · quality: ผ่าน | ไม่�
 - <สิ่งที่ตรวจและผ่าน เพื่อให้รอบหน้าไม่ต้องตรวจซ้ำ>
 ```
 
-Over about 40 lines → write the full report with Bash under `_to_delete/`; return its path, the result line and the high and medium rows.
+Over about 40 lines → write the full report with Bash under `.workspace/`; return its path, the result line and the high and medium rows.
 
 ผ่าน = spec ผ่านและ quality ผ่าน = no high or medium left. Low issues are listed but do not fail the round. Clearly better work meeting done-when passes; perfection not needed.
 

@@ -1,6 +1,6 @@
 {
  "plugin": "personal-life",
- "version": "1.0.0",
+ "version": "1.0.6",
  "description": "Daily-life admin, five categories — life admin (weekly reviews, inbox triage, documents, travel, decisions, subscriptions, digital safety, goals), home and family (bills, maintenance, vehicle, meals, school, elder care, pets, floods, wills), health (exercise, sleep, checkups, medication, doctor visits, pregnancy — never diagnoses), career (CVs, interviews, salary, LinkedIn), and learning (learning paths, papers, tech radar, certs, side projects, thesis). General information only.",
  "cross": [],
  "skills": [
@@ -1922,7 +1922,7 @@
    "name": "medication-routine",
    "title": "medicine schedule and refill reminders",
    "when": "the user or someone at home takes several prescribed medicines · forgets doses · runs out of medicine often",
-   "done": "A table where every row matches the label, with all refill reminders set",
+   "done": "A table where every row matches the label, with a run-out date and a reminder date for every medicine, and the list of reminders handed to the user to set",
    "steps": [
     {
      "n": 1,
@@ -1962,21 +1962,19 @@
     },
     {
      "n": 3,
-     "text": "Calculate the date each medicine will run out from the amount left, then set a reminder 7 days before · ใคร: `health-organizer` ตัวใหม่",
+     "text": "Run `due-dates.mjs --refill` (see \"Refill reminders\" in `medication-schedule.md`) for the date each medicine runs out and the reminder date 7 days before; never count days by hand. Put both dates in the table and list the reminders for the user to set on their phone · ใคร: หัวหน้าทีม (setting the reminders: ผู้ใช้)",
      "sub": [],
      "phase": "",
      "who": {
-      "lead": false,
-      "user": false,
-      "agents": [
-       "health-organizer"
-      ],
-      "raw": "`health-organizer` ตัวใหม่"
+      "lead": true,
+      "user": true,
+      "agents": [],
+      "raw": "หัวหน้าทีม (setting the reminders: ผู้ใช้)"
      },
      "skills": [],
      "commands": [],
      "playbooks": [],
-     "approval": false
+     "approval": true
     },
     {
      "n": 4,
@@ -2511,7 +2509,7 @@
     },
     {
      "n": 4,
-     "text": "Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker \"do not edit the work (you may write your own report in `_to_delete/`)\" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)",
+     "text": "Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker \"do not edit the work (you may write your own report in `.workspace/`)\" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)",
      "sub": [],
      "phase": "",
      "who": {
@@ -3450,7 +3448,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "Open the principle file [`references/planning.md`](../principles/life-principles/references/planning.md) first. Pull the week's calendar and email from the installed connector into a file in `_to_delete/`. If there is no connector, use what the user sent. Then pass the path to a new `life-admin` to read on · ใคร: หัวหน้าทีม pulls it into the file",
+     "text": "Open the principle file [`references/planning.md`](../principles/life-principles/references/planning.md) first. Pull the week's calendar and email from the installed connector into a file in `.workspace/`. If there is no connector, use what the user sent. Then pass the path to a new `life-admin` to read on · ใคร: หัวหน้าทีม pulls it into the file",
      "sub": [],
      "phase": "",
      "who": {

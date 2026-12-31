@@ -16,16 +16,16 @@ Verified official profiling commands (checked `2026-12-21`). Always capture base
 - **Memory leaks (stdlib):** wrap workload with `tracemalloc.start()` and compare `snap2.compare_to(snap1, 'lineno')[:15]` (`https://docs.python.org/3/library/tracemalloc.html`).
 
 ## 3 · Node.js / TypeScript (`--cpu-prof` · `--heap-prof`)
-- **Built-in V8 CPU profile** (`https://nodejs.org/api/cli.html#--cpu-prof`): `node --cpu-prof --cpu-prof-dir=_to_delete/prof server.js`
-- **Built-in V8 Heap profile:** `node --heap-prof --heap-prof-dir=_to_delete/prof server.js` (take 2 snapshots under steady load to isolate growing retained objects).
+- **Built-in V8 CPU profile** (`https://nodejs.org/api/cli.html#--cpu-prof`): `node --cpu-prof --cpu-prof-dir=.workspace/prof server.js`
+- **Built-in V8 Heap profile:** `node --heap-prof --heap-prof-dir=.workspace/prof server.js` (take 2 snapshots under steady load to isolate growing retained objects).
 
 ## 4 · Go (`pprof` · `go test -bench`)
 - **Benchmarks & profiles** (`https://pkg.go.dev/net/http/pprof`):
   ```bash
-  go test -bench=. -benchmem -cpuprofile=_to_delete/cpu.out -memprofile=_to_delete/mem.out ./...
-  go tool pprof -top _to_delete/cpu.out
+  go test -bench=. -benchmem -cpuprofile=.workspace/cpu.out -memprofile=.workspace/mem.out ./...
+  go tool pprof -top .workspace/cpu.out
   ```
 
 ## 5 · .NET / C# (`dotnet-trace` · `dotnet-gcdump`)
 - **Official diagnostic tools** (`https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-trace`):
-  `dotnet-trace collect --process-id <PID> --output _to_delete/trace.nettrace` · `dotnet-gcdump collect -p <PID>`
+  `dotnet-trace collect --process-id <PID> --output .workspace/trace.nettrace` · `dotnet-gcdump collect -p <PID>`

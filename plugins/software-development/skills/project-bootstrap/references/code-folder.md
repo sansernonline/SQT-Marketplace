@@ -12,7 +12,7 @@ The rules are in `SKILL.md` item 1. The root tree is in `project-docs` → `refe
   .env.example           ← every required value (see config-and-secrets) · only when the project really reads environment variables
   .editorconfig          ← item 4
   .gitattributes
-  .gitignore             ← build output · secrets · `_to_delete/`
+  .gitignore             ← build output · secrets · `.workspace/`
   src/                   ← the real code (or the layout the stack expects, per `SKILL.md` item 1)
   tests/                 ← required in .NET · Flutter (`test/`) · Node and Python keep only integration and e2e here (unit tests sit beside the code files) — the stack table is at the end of this file
   scripts/               ← setup, seed, migrate — scripts a person has to run

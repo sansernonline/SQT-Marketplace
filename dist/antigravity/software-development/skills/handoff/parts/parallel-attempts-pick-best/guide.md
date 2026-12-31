@@ -14,7 +14,7 @@ The line between this and [`handoff/adversarial-review-panel`](../adversarial-re
 4. The difference must come from somewhere, because in Claude Code the models come from one vendor.
    - **Default:** give each contestant a different constraint, such as "at most 1 page" · "start from the reader's question" · all use the same agent type + model + effort.
    - If constraints do not make them different enough → mix model tiers (large · medium; for real names see section 5 in `superuser`) (different model = different cache).
-5. Set separate delivery spots: 1 folder per contestant, `_to_delete/attempts-<topic>/<n>/`, and never write to the same place (like [`handoff/parallel-split-and-merge`](../parallel-split-and-merge/guide.md)) · code work → the add-on in plugin `software-development` → `superuser` → `references/code-extensions.md`.
+5. Set separate delivery spots: 1 folder per contestant, `.workspace/attempts-<topic>/<n>/`, and never write to the same place (like [`handoff/parallel-split-and-merge`](../parallel-split-and-merge/guide.md)) · code work → the add-on in plugin `software-development` → `superuser` → `references/code-extensions.md`.
 
 ## 2 · Launch all at once
 

@@ -18,7 +18,7 @@ The tools, plans and quotas come from Figma's documentation, opened and checked 
 | The file you got | Do |
 |---|---|
 | Uses components · variables · auto layout · clearly named layers | Pull through MCP per sections 3–5 |
-| Flat drawing (names like `Frame1268` `Group5` · no variables · fixed positioning) | Skip MCP · export images to `_to_delete/figma-shots/` and use them as the reference app per section 0.1, then draw the mockup yourself |
+| Flat drawing (names like `Frame1268` `Group5` · no variables · fixed positioning) | Skip MCP · export images to `.workspace/figma-shots/` and use them as the reference app per section 0.1, then draw the mockup yourself |
 | Got only a view link, our account has no permission on the file | MCP reads only files our account has permission on · ask the customer to invite us to the file, or ask for an export |
 | The project has a mockup or already-delivered code | The existing look wins (section 0) · use Figma only to see which pages were added |
 | Need only colors and fonts | Ask the designer for a style guide or the color values; no need to set up MCP |
@@ -46,7 +46,7 @@ The quota of the read tools applies to both kinds (write tools such as `add_code
 ## 3 · Pull order, one screen at a time
 
 1. `get_metadata` pulls the short outline of a frame first · a large frame makes it slow, errors, or returns an incomplete result, so pick one part at a time (card · header bar · side bar)
-2. `get_screenshot` takes an image of that part and keeps it in `_to_delete/figma-shots/` for the visual comparison in section 6
+2. `get_screenshot` takes an image of that part and keeps it in `.workspace/figma-shots/` for the visual comparison in section 6
 3. `get_variable_defs` pulls the variables and styles that part uses · say plainly "give me the names and values of the variables", because the agent picks a tool from the instruction, and a broad instruction may return code instead
 4. `get_design_context` pulls the code of that part · ask for "plain HTML + CSS", because the default is React + Tailwind
 5. The customer has a library → `search_design_system` looks for existing components · variables · styles before creating new ones

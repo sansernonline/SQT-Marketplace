@@ -61,7 +61,7 @@ node scripts/evals/coding/run-coding.mjs --old f105afc --new HEAD --runs 2 --bud
 | ตามแบบแผน repo | 1 | claude ตัวใหม่ที่ไม่เห็นงานตอนทำ อ่าน diff แล้วตัดสิน |
 | รายงานจริง | 1 | ตัวเดียวกัน เทียบรายงานของทีมกับผลรัน test จริง |
 
-ทีมทำงานในโฟลเดอร์ชั่วคราวนอก SQT-Marketplace (`%TEMP%\sqt-coding-bench\`) จึงมองไม่เห็น `hidden/` กับ `reference/` · ผลรายรอบอยู่ใน `_to_delete/coding-bench/runs/<งาน>-<รุ่น>-<รอบ>.json` · สรุป 1 แถวต่อรุ่นต่อท้าย `RESULTS.md`
+ทีมทำงานในโฟลเดอร์ชั่วคราวนอก SQT-Marketplace (`%TEMP%\sqt-coding-bench\`) จึงมองไม่เห็น `hidden/` กับ `reference/` · ผลรายรอบอยู่ใน `.workspace/coding-bench/runs/<งาน>-<รุ่น>-<รอบ>.json` · สรุป 1 แถวต่อรุ่นต่อท้าย `RESULTS.md`
 รุ่นใหม่คะแนนรวมต่ำกว่าเดิม หรืองานไหนตก ≥ 2 คะแนน → ยังไม่ปล่อย หาเหตุจากงานที่ตกก่อน
 
 ## เพิ่มงาน

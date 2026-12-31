@@ -210,7 +210,7 @@ gradlew.bat text eol=crlf
 .env.*
 !.env.example
 
-_to_delete/
+.workspace/
 *.log
 .DS_Store
 Thumbs.db

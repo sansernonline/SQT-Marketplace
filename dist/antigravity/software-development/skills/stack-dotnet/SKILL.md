@@ -144,7 +144,7 @@ For the full xUnit setup and a `WebApplicationFactory` example, see [`test-autom
 ## 7 · Check before sending
 
 - [ ] `dotnet build -warnaserror` gives 0 warnings (or, in an old repo, adds no warnings over before)
-- [ ] `dotnet test` all pass, and the report says how many passed out of how many (long output → `> _to_delete/test.txt 2>&1`, then `tail -20`)
+- [ ] `dotnet test` all pass, and the report says how many passed out of how many (long output → `> .workspace/test.txt 2>&1`, then `tail -20`)
 - [ ] `dotnet format --verify-no-changes` finds nothing to fix
 - [ ] New behaviour has a test that was red before the fix
 - [ ] No new `.Result` · `.Wait()` · `async void`: `grep -rnE "\.Result\b|\.Wait\(\)|async void" --include=*.cs`

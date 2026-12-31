@@ -69,7 +69,7 @@ A sub-agent result with prose around the JSON or the wrong shape: discard it and
 
 ## 7 · Where results live and the data contract
 
-Results live in `qa/security/audit-<YYYY-MM-DD>/` of the project (deliverable to the customer). Sub-agent drafts and raw scan output live in `_to_delete/security/`. File list, who writes each file and the finding data contract: [`references/results-contract.md`](references/results-contract.md) — open before writing the first result file.
+Results live in `qa/security/audit-<YYYY-MM-DD>/` of the project (deliverable to the customer). Sub-agent drafts and raw scan output live in `.workspace/security/`. File list, who writes each file and the finding data contract: [`references/results-contract.md`](references/results-contract.md) — open before writing the first result file.
 
 ## Check before sending
 

@@ -7,11 +7,11 @@
  *   node scripts/evals/triggers/run-triggers.mjs --src <โฟลเดอร์ plugins อื่น> --label before
  *   node scripts/evals/triggers/run-triggers.mjs --budget-fraction 0.02 --label budget2   ลองงบรายการ skill 2%
  *
- * ทุกเคสรัน `claude -p` ในโฟลเดอร์ใหม่ใต้ _to_delete/triggers/ (คัดลอก fixtures/ ไปด้วย)
+ * ทุกเคสรัน `claude -p` ในโฟลเดอร์ใหม่ใต้ .workspace/triggers/ (คัดลอก fixtures/ ไปด้วย)
  * โหลดเฉพาะ plugin จาก --src ด้วย --plugin-dir · --setting-sources project จึงไม่โหลด plugin ที่ติดตั้งในเครื่อง
  * ห้ามเครื่องมือเขียนไฟล์ · รันคำสั่ง · ส่ง agent → วัดแค่การเลือก skill ช่วงต้นงาน ไม่ได้ทำงานจริง
  * ผ่าน = เปิดครบทุกตัวใน expect_all และอย่างน้อย 1 ตัวใน expect_any (ว่าง = ไม่บังคับ) และไม่เปิดตัวใน expect_none · เทียบชื่อหลัง ":" จึงไม่สนชื่อ plugin
- * ผลรายรอบ → _to_delete/triggers/<label>/*.json · ตารางสรุปต่อท้าย RESULTS.md
+ * ผลรายรอบ → .workspace/triggers/<label>/*.json · ตารางสรุปต่อท้าย RESULTS.md
  */
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, cpSync, rmSync, readdirSync, existsSync } from "node:fs";
@@ -25,7 +25,7 @@ const argv = process.argv.slice(2);
 // --help เคยรันทั้งชุดจริงเพราะไม่มีใครอ่าน flag นี้ (2026-12-03 เสียไปราว 15 เคสก่อนท่อปิด) · แสดงวิธีใช้แล้วจบ ไม่เรียก claude
 if (argv.includes("-h") || argv.includes("--help")) {
   console.log(`ใช้: node scripts/evals/triggers/run-triggers.mjs [--cases a,b] [--runs N] [--src <โฟลเดอร์ plugins>] [--label ชื่อ] [--budget-fraction 0.02]
-  ไม่ใส่ --cases = ทุกเคสใน cases.json · ทุกเคสเรียก claude -p จริง มีค่าใช้จ่าย · ผลรายรอบ → _to_delete/triggers/<label>/ · สรุปต่อท้าย RESULTS.md`);
+  ไม่ใส่ --cases = ทุกเคสใน cases.json · ทุกเคสเรียก claude -p จริง มีค่าใช้จ่าย · ผลรายรอบ → .workspace/triggers/<label>/ · สรุปต่อท้าย RESULTS.md`);
   process.exit(0);
 }
 const opt = (name, def) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : def; };
@@ -40,7 +40,7 @@ const WIN = process.platform === "win32";
 
 const cases = JSON.parse(readFileSync(join(HERE, "cases.json"), "utf8")).filter((c) => !ONLY.length || ONLY.includes(c.id));
 const plugins = readdirSync(SRC).filter((p) => existsSync(join(SRC, p, ".claude-plugin", "plugin.json"))).map((p) => join(SRC, p));
-const OUT = join(ROOT, "_to_delete", "triggers", LABEL);
+const OUT = join(ROOT, ".workspace", "triggers", LABEL);
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 

@@ -89,7 +89,7 @@ agent `business-analyst` · skill `requirements-writing` · `human-writing`
 ใช้ก่อนวางแผน sprint หรือเมื่อทีมบอกว่า story อ่านแล้วไม่รู้จะทำอะไร
 ใช้ subagent ที่ **ไม่ได้เขียน** story ชุดนั้นเป็นคนตรวจ · agent `business-analyst` แก้ตามผลตรวจ · skill `requirements-writing` (INVEST checklist)
 **ต้องมีก่อน:** `docs/USER-STORIES.md`
-**ผลลัพธ์:** `docs/USER-STORIES.md` ฉบับแก้ · ตารางปัญหาในคำตอบ (เขียนลง `_to_delete/story-review.md` ถ้ายาวเกิน 40 แถว)
+**ผลลัพธ์:** `docs/USER-STORIES.md` ฉบับแก้ · ตารางปัญหาในคำตอบ (เขียนลง `.workspace/story-review.md` ถ้ายาวเกิน 40 แถว)
 
 ### story ที่ตรวจ (ผู้ใช้กรอก · ว่าง = ทุก story สถานะ Draft และ Ready)
 

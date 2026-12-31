@@ -6,7 +6,7 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
 `IMPROVEMENTS.md` records knowledge found during the work. The learning round looks at where the team went wrong, then proposes changes to the team (skill · playbook · agent · checker · rule).
 
-1. **During the work.** Create the folder `.claude/superuser/` from the first job (inside: `CONTEXT.md` · `log/` · `inbox/` · `learn/` · see [`team-files`](team-files.md) for what gets committed · temporary things go to `_to_delete/`).
+1. **During the work.** Create the folder `.claude/superuser/` from the first job (inside: `CONTEXT.md` · `log/` · `inbox/` · `learn/` · see [`team-files`](team-files.md) for what gets committed · temporary things go to `.workspace/`).
    - **The hook logs by itself.** Once this folder exists, the plugin's hook records every action to `.claude/superuser/log/<date>/<agent>.jsonl` (1 file per agent; `main` is the lead and the user's messages) and writes a human-readable summary to `log/SUMMARY.md` each time the lead finishes a round.
    - **User-correction flag.** The hook sets `correction: true` when a user message sounds like a correction (ไม่ใช่ · ผิด · อย่า · บอกแล้ว · แก้ใหม่ — "no" · "wrong" · "don't" · "I told you" · "redo").
    - **The log stays on the user's machine only** and secrets are already stripped. Old projects that have `.superuser/` at the root can still be read by the hook; move it into `.claude/superuser/` when convenient.

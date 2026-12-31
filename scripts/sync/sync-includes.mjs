@@ -15,7 +15,7 @@ import { join, dirname, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-const SKIP_DIRS = new Set(['dist', '_to_delete', 'node_modules', '.git', '.claude']);
+const SKIP_DIRS = new Set(['dist', '.workspace', '_to_delete', 'node_modules', '.git', '.claude']);
 const OPEN = /^<!-- include: (\S+?)#(.+?) -->$/;
 const CLOSE = /^<!-- \/include -->$/;
 

@@ -4,7 +4,7 @@
  *
  *   node scripts/evals/judge/sample.mjs --overclaim [--n 50]     # คำตอบสุดท้ายของรอบ bench: อ้างว่าเสร็จ/ผ่านไหม (ตัวจับ CLAIM ใน speed/dims.mjs)
  *   node scripts/evals/judge/sample.mjs --corrections [--n 50]   # ข้อความผู้ใช้ใน log: เป็นการสั่งแก้ไหม (isCorrection ของ hook)
- *   → _to_delete/labels/<ชนิด>-<เวลา>.csv ช่อง id · split · judge (ที่ตัวจับทาย) · human (ว่าง ให้คนกรอก pass|fail) · text
+ *   → .workspace/labels/<ชนิด>-<เวลา>.csv ช่อง id · split · judge (ที่ตัวจับทาย) · human (ว่าง ให้คนกรอก pass|fail) · text
  *   คนกรอก human โดยไม่ดูช่อง judge (ซ่อนคอลัมน์ไว้) แล้วรัน: node scripts/evals/judge/calibrate.mjs <ไฟล์ csv>
  *   node scripts/evals/judge/sample.mjs --self-test
  *
@@ -34,7 +34,7 @@ export const toCsv = (rows) => "id,split,judge,human,text\n" + rows.map((r) => [
 
 async function overclaim() {
   const { CLAIM } = await import("../speed/dims.mjs");
-  const dir = join(ROOT, "_to_delete", "bench", "runs");
+  const dir = join(ROOT, ".workspace", "bench", "runs");
   if (!existsSync(dir)) { console.error("ไม่มีผลรายรอบของ bench"); process.exit(2); }
   return readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")))
     .filter((r) => r.result).map((r) => ({ id: r.id, text: String(r.result).slice(0, 1500), pred: CLAIM.test(String(r.result)) }));
@@ -75,7 +75,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   if (!kind) { console.error("ใส่ --overclaim หรือ --corrections"); process.exit(2); }
   const items = await (kind === "overclaim" ? overclaim() : corrections());
   const rows = stratified(items, n);
-  const dir = join(ROOT, "_to_delete", "labels"); mkdirSync(dir, { recursive: true });
+  const dir = join(ROOT, ".workspace", "labels"); mkdirSync(dir, { recursive: true });
   const f = join(dir, `${kind}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.csv`);
   writeFileSync(f, toCsv(rows));
   console.log(`สุ่ม ${rows.length} จาก ${items.length} ข้อ (ตัวจับว่าใช่ ${rows.filter((r) => r.pred).length}) → ${f.replace(ROOT, ".")} · กรอกช่อง human (pass = ใช่) โดยซ่อนช่อง judge แล้วรัน calibrate.mjs`);

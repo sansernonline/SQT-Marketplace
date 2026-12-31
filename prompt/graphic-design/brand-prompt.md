@@ -86,7 +86,7 @@ playbook `brand-setup` (ขั้น 4–5: ทำแม่แบบใช้ง
 ## 3. จัดไฟล์งานออกแบบที่รก
 
 playbook `asset-cleanup` · agent `brand-keeper` · skill `brand-kit` (`references/file-organize.md`)
-**ผลลัพธ์:** โครงโฟลเดอร์ใหม่ · `rename-log.csv` (ชื่อเดิม → ชื่อใหม่) · **รออนุมัติ:** ลบไฟล์ซ้ำ (ย้ายไป `_to_delete/` แทนการลบ)
+**ผลลัพธ์:** โครงโฟลเดอร์ใหม่ · `rename-log.csv` (ชื่อเดิม → ชื่อใหม่) · **รออนุมัติ:** ลบไฟล์ซ้ำ (ย้ายไป `.workspace/` แทนการลบ)
 
 ### ข้อมูล (ผู้ใช้กรอก)
 

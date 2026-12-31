@@ -427,7 +427,7 @@ Not for: a quick diagram in a README · Pull Request · code note → `software-
     python scripts/check-figure-geometry.py docs/figures/src     # exit 0 = pass: diagonals, square corners, overlapping labels, lines over text
     python scripts/check-figure-source.py docs/figures/src       # every figure starts from this skill's skeleton
     ```
-    Always use multiplier 2 (1 is blurry when enlarged). Folder mode makes 2 versions per figure (full + `?embed=1`) and checks text smaller than `--min-px`, wrapped names or labels, overflow, overlapping labels: `problems: 0` and exit 0 = pass. Keep `render.py` at `docs/figures/render.py` next to `src/`, never in `_to_delete/` or a scratchpad; never delete `docs/figures/src/` (.png files are only output). Send the client a PNG; keep the HTML source in the repo.
+    Always use multiplier 2 (1 is blurry when enlarged). Folder mode makes 2 versions per figure (full + `?embed=1`) and checks text smaller than `--min-px`, wrapped names or labels, overflow, overlapping labels: `problems: 0` and exit 0 = pass. Keep `render.py` at `docs/figures/render.py` next to `src/`, never in `.workspace/` or a scratchpad; never delete `docs/figures/src/` (.png files are only output). Send the client a PNG; keep the HTML source in the repo.
 11. If a figure comes out wrong (missing arrowhead, line to the wrong box, missing Thai vowels, label over a box), open the symptom → cause → fix table [references/pitfalls.md](pitfalls.md) before fixing it yourself.
 12. **When the owner points at a version they like, start from that version.** Change only what the owner named, keep what they liked, and send 2–3 options that differ in how the frame is drawn (border, fill step, shadow), not a full redraw. A full redraw loses what they liked (owner 2026-12-06: "รูปที่สร้างใหม่มันดูไม่สวย ผมว่า 2026-12-06_08-55-18.png ดีแล้วนะ ลองปรับอีกนิด"). Turn short feedback words into concrete changes with `design-gate/design-references` `references/feedback-to-change.md`.
 13. Run `design-gate/no-ai-look` item 3 (for HTML, run its script; also eye gate 3.2; 0 findings from the script is not yet a pass). Hand-off by medium: slide → `slide-deck` · Word / PDF → `document-design` · SRS → `requirements-writing` · app screens → `ui-craft`.
@@ -537,7 +537,7 @@ If the main colour is already orange, change `EXCEPT_HUE` to another contrasting
 3. **Place every box on the grid before drawing any line.** This is the most important step. See section 3.
 4. Finish `theme.py` and `ref.py` first, then write the figure file.
 5. **Render, then open the image file and look at it.** Checking that the script ran without errors is not enough.
-6. Once the figure is clean, write it to the target folder. Move the old figure to `_to_delete/`.
+6. Once the figure is clean, write it to the target folder. Move the old figure to `.workspace/`.
 
 ---
 
@@ -2241,7 +2241,7 @@ Use it when the project is a product suite with 2 or more sub-projects, and each
 │     ├─ mockup/
 │     ├─ qa/
 │     └─ <sub-name>/    code repo of this sub-project (lowercase, joined with `-`)
-├─ ref/ · assets/ · _to_delete/ · .claude/   shared by the whole ecosystem (same rules as type B)
+├─ ref/ · assets/ · .workspace/ · .claude/   shared by the whole ecosystem (same rules as type B)
 ```
 
 - Docs that cover every sub-project (BRD · project plan · BUILD-PLAN) live in one place, the root `docs/`. Never copy them into each sub-project.
@@ -2397,7 +2397,7 @@ Use it when: opening a new project and deciding which docs it needs · docs are 
 ├─ mockup/              .html that opens and really clicks
 ├─ qa/                  test cases · test results · bugs/ bug reports
 ├─ assets/              logos · icons in all sizes · favicon · wordmark (.svg source + exports)
-├─ _to_delete/          every kind of temporary item
+├─ .workspace/          every kind of temporary item
 ├─ .claude/            project skills (such as verify) — must sit where Claude Code is opened
 │  └─ superuser/        SuperUser working files — CONTEXT.md · HISTORY.md · IMPROVEMENTS.md · log/ · inbox/ · learn/
 └─ <project-name>/      code repo, project name lowercase joined with `-` — inner layout belongs to `project-bootstrap`
@@ -2418,7 +2418,7 @@ Use it when: opening a new project and deciding which docs it needs · docs are 
 | `mockup/` | `.html` that opens and really clicks | The first mockup | `mockups/` · `mock/` · `prototype/` |
 | `qa/` | Test cases (always here; `docs/test-plan.md` holds only the plan) · test results · `bugs/` | Test cases exist | `test/` · `tests/` · `QA/` at the root (code tests live beside the code in the code folder) |
 | `assets/` | Logos · icons in all sizes · favicon · wordmark (`.svg` source + exports) | There is a logo or icon | `asset/` · `images/` · `img/` |
-| `_to_delete/` | Every kind of temporary item (`workspace-rules/temp-file-discipline`) | The first temporary item | `tmp/` · `temp/` · `to_delete/` |
+| `.workspace/` | Every kind of temporary item (`workspace-rules/temp-file-discipline`) | The first temporary item | `tmp/` · `temp/` · `to_delete/` |
 
 **Ecosystem project** (2 or more sub-projects, each with its own doc set): the folder is always named `ecosystem/` (never `projects/` `modules/` `apps/`). `ecosystem/<code>-<SUB>/` holds `docs/` `mockup/` `qa/` and its own repo. Docs that cover all sub-projects live in one place, the root `docs/`. Full layout and rules: [`ecosystem.md`](ecosystem.md). An add-on or sub-program of one app (browser extension · plugin · CLI · hook client · SDK) with no doc set of its own is not a sub-project: it lives in the code repo under `<project-name>/extension/<name>/` (`project-bootstrap` item 1).
 
@@ -2429,7 +2429,7 @@ Use it when: opening a new project and deciding which docs it needs · docs are 
 - **Never lose the source files of figures.** If a figure must change next year and only the PNG is left, the whole figure must be redrawn.
 - **Every button in a mockup must really click**, because a fake button makes the review wrong.
 - **`.docx` / `.xlsx` live only in `docs/` and `qa/`.** Do not scatter them to the project root.
-- **Temporary items go to `_to_delete/`** (`workspace-rules/temp-file-discipline`).
+- **Temporary items go to `.workspace/`** (`workspace-rules/temp-file-discipline`).
 - **`docs/README.md` is the index.** It says what to read first and who owns what (template in `project-bootstrap` → `assets/starter-files.md`).
 
 ---
@@ -2544,7 +2544,7 @@ Exceptions that do not follow the theme: service provider logo colours · grey s
 - [ ] File names follow `workspace-rules/document-naming`: no `final2`, no `ล่าสุด` ("latest")
 - [ ] Docs in the set cite each other's versions consistently
 - [ ] Run `scripts/open_items.py`, and the open-items register has no row with status "เปิด" (open), or the client knows about every row still open
-- [ ] Tell the user what is left in `_to_delete/` (delete only what `workspace-rules/temp-file-discipline` step 10 allows: old task folders nothing else still uses)
+- [ ] Tell the user what is left in `.workspace/` (delete only what `workspace-rules/temp-file-discipline` step 10 allows: old task folders nothing else still uses)
 
 ---
 

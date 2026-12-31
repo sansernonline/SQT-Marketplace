@@ -14,7 +14,7 @@ Use it when the project is a product suite with 2 or more sub-projects, and each
 │     ├─ mockup/
 │     ├─ qa/
 │     └─ <sub-name>/    code repo of this sub-project (lowercase, joined with `-`)
-├─ ref/ · assets/ · _to_delete/ · .claude/   shared by the whole ecosystem (same rules as type B)
+├─ ref/ · assets/ · .workspace/ · .claude/   shared by the whole ecosystem (same rules as type B)
 ```
 
 - Docs that cover every sub-project (BRD · project plan · BUILD-PLAN) live in one place, the root `docs/`. Never copy them into each sub-project.

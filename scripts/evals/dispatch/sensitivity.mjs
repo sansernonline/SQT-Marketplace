@@ -2,7 +2,7 @@
 /**
  * sensitivity.mjs — น้ำหนักคะแนนรวมของการแจกงาน (score.mjs → WEIGHTS) เป็นค่าตั้งเอง · ลองเปลี่ยนแล้วผลสรุปเปลี่ยนไหม · ไม่เรียก claude
  *
- *   node scripts/evals/dispatch/sensitivity.mjs _to_delete/dispatch/<เวลา>/runs.json
+ *   node scripts/evals/dispatch/sensitivity.mjs .workspace/dispatch/<เวลา>/runs.json
  *   node scripts/evals/dispatch/sensitivity.mjs --self-test
  *
  * ชุดน้ำหนักที่ลอง: ค่าเดิม · เท่ากันทุกข้อ · ทีละข้อ ×0.5 และ ×1.5 (ทุกชุดปรับให้รวมเป็น 10)
@@ -36,7 +36,7 @@ function loadCases() {
 }
 
 function main(file) {
-  if (!file || !existsSync(file)) { console.error("ใส่ path ของ runs.json จาก _to_delete/dispatch/<เวลา>/"); process.exit(2); }
+  if (!file || !existsSync(file)) { console.error("ใส่ path ของ runs.json จาก .workspace/dispatch/<เวลา>/"); process.exit(2); }
   const byId = new Map(loadCases().map((c) => [c.id, c]));
   const rows = JSON.parse(readFileSync(file, "utf8")).filter((r) => byId.has(r.case)).map((r) => ({ ...r, risky: byId.get(r.case).risky, score: scoreRun(byId.get(r.case), r.answer) }));
   const arm = (a) => summarizeArm(rows.filter((r) => r.arm === a));
