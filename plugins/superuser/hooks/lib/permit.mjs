@@ -18,7 +18,7 @@ export const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]
 // ไฟล์ที่ต้องถามเสมอ แม้อยู่ในโฟลเดอร์งาน: ความลับ · ประวัติ git · การตั้งค่าสิทธิ์ · ข้อยกเว้นของ guard (ให้สิทธิ์ตัวเองไม่ได้) · hook ของ plugin
 const SECRETS = [
   /(^|\/)\.env(\.(?!(example|sample|template)$)|$)/i, /(^|\/)(id_(rsa|ed25519|ecdsa)|\.npmrc|\.pypirc|\.netrc|\.pgpass|(\.git-|\.)?credentials(\.json)?)$/i, /(^|\/)\.(ssh|aws|gnupg|kube)(\/|$)/i, /\.(pem|key|p12|pfx)$/i,
-  /(^|\/)(\.docker\/config\.json|\.claude\.json|\.[\w-]+\/auth\.json|gh\/hosts\.yml|application_default_credentials\.json|rclone\.conf|\.\w+_history)$/i,   // sign-ins of command-line tools · a shell history holds what was typed
+  /(^|\/)(\.docker\/config\.json|\.claude\.json|\.[\w-]+\/auth\.json|(gh|GitHub CLI)\/hosts\.yml|application_default_credentials\.json|gcloud\/(credentials|access_tokens)\.db|rclone\.conf|\.\w+_history|ConsoleHost_history\.txt|\.cargo\/credentials\.toml|\.m2\/settings(-security)?\.xml|\.azure\/[\w-]*tokens?[\w-]*(\.\w+)?|oauth_creds\.json)$/i,   // sign-ins of command-line tools · a shell history holds what was typed
 ];
 export const PROTECTED = [
   ...SECRETS, /(^|\/)\.git(\/|$)/i, /(^|\/)\.claude(\/settings(\.local)?\.json)?$/i, /(^|\/)\.claude\/superuser\/(guard-allow|config)\.json$/i,

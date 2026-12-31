@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-const { render, keepLiveWindows, liveTotals, pickTotal, rememberTotals, TOTALS_KEEP_MS, snapshot, runningWorkers, writeLog, teamDirFor, runDirsFor, localDay, LOG_FILE } = await import("./statusline.mjs");
+const { render, keepLiveWindows, liveTotals, pickTotal, rememberTotals, TOTALS_KEEP_MS, snapshot, runningWorkers, writeLog, teamDirFor, runDirsFor, projectName, localDay, LOG_FILE } = await import("./statusline.mjs");
 
 const now = Date.parse("2026-11-28T16:50:00Z");             // 23:50 เวลาไทย
 const sec = (iso) => Date.parse(iso) / 1000;
@@ -20,7 +20,7 @@ const run = (id, extra = {}) => ({ ts: "2026-11-28T23:38:00+07:00", session: "0a
 
 test("บรรทัด 1 ครบทุกช่อง เวลารีเซ็ตเป็นเวลาไทย มีชื่อวันเมื่อรีเซ็ตคนละวัน", () => {
   const out = plain(render(input, { now, branch: { name: "main", dirty: true } }));
-  assert.equal(out, "Opus 5.5 (high) · /Quanton :main* · context 34% (69k/200k)\n5h 7% (reset 03:50) · week 96% (reset Sun. 03:00)", "โควตาอยู่บรรทัด 2 · 5h บอกแค่เวลาแม้ข้ามวัน ส่วน week บอกวัน");
+  assert.equal(out, "Opus 5.5 (high) · /Quanton :main*\ncontext 34% (69k/200k) · 5h 7% (reset 03:50) · week 96% (reset Sun. 03:00)", "โควตาอยู่บรรทัด 2 · 5h บอกแค่เวลาแม้ข้ามวัน ส่วน week บอกวัน");
   const sameDay = { rate_limits: { five_hour: { used_percentage: 7, resets_at: sec("2026-11-28T16:55:00Z") } } };
   assert.equal(plain(render(sameDay, { now })), "5h 7% (reset 23:55)", "รีเซ็ตวันเดียวกันแสดงแค่เวลา");
 });
@@ -53,6 +53,30 @@ test("งานเบื้องหลัง: ตัดงานที่ส่
   assert.deepEqual(w.map((x) => x.name), ["งาน a"]);
   assert.equal(w[0].minutes, 12);
   assert.equal(plain(render(input, { now, workers: w }).split("\n")[2]), "background 1: งาน a (12m)");
+});
+
+test("ชื่อโปรเจกต์อยู่หน้าโฟลเดอร์ที่ทำงาน · ชื่อเดียวกันไม่แสดงซ้ำ", () => {
+  const inside = { ...input, workspace: { current_dir: "C:/w/Quanton/api", project_dir: "C:/w/Quanton" } };
+  const line1 = (i, project) => plain(render(i, { now, branch: { name: "main" }, project })).split("\n")[0];
+  assert.equal(line1(inside, "Quanton"), "Opus 5.5 (high) · Quanton · /api :main");
+  assert.equal(line1(input, "quanton"), "Opus 5.5 (high) · /Quanton :main");
+});
+
+test("ชื่อโปรเจกต์มาจาก CONTEXT.md ที่ใกล้ที่สุด ไม่มีใช้ชื่อโฟลเดอร์ที่เปิด และไม่ใช้โฟลเดอร์กลางของเครื่อง", () => {
+  const home = mkdtempSync(join(tmpdir(), "sl-name-"));
+  try {
+    const context = (dir, name) => { mkdirSync(join(dir, ".claude", "superuser"), { recursive: true }); writeFileSync(join(dir, ".claude", "superuser", "CONTEXT.md"), `## กติกา\n- **ชื่อโปรเจกต์:** ${name}\n- **git:** auto\n`); };
+    const opened = join(home, "work"), inner = join(opened, "capit-app"), src = join(inner, "src");
+    mkdirSync(src, { recursive: true });
+    context(home, "Shared");
+    assert.equal(projectName(src, opened, home), "work");
+    context(opened, "Outer");
+    assert.equal(projectName(src, opened, home), "Outer");
+    context(inner, "`Capit`");
+    assert.equal(projectName(src, opened, home), "Capit");
+    for (const [line, name] of [["SQT-Marketplace", "SQT-Marketplace"], ["My App (ผู้ใช้กำหนด)", "My App"], ["", "Outer"], ["<ชื่อที่ตกลงกัน>", "Outer"]]) { context(inner, line); assert.equal(projectName(src, opened, home), name, line); }
+    assert.equal(projectName(null, null, home), null);
+  } finally { rmSync(home, { recursive: true, force: true }); }
 });
 
 test("งานที่ไม่มี tool_use_id นับแยกกัน ไม่รวมเป็นงานเดียว", () => {
@@ -219,10 +243,10 @@ test("จำยอดทั้งหมด: เวลาในอนาคตถ
 test("5h หายเมื่อแชตนั่งรอข้ามเวลารีเซ็ต: ใช้ค่าที่แชตอื่นจด · ไม่มีใครจดแสดง new window (เจอ 2026-12-09)", () => {
   const idle = { ...input, rate_limits: { seven_day: input.rate_limits.seven_day } };
   const other = { five_hour: { used: 18, reset: "2026-11-28T20:50:00.000Z" }, week: { used: 96, reset: "2026-11-28T20:00:00.000Z" } };
-  assert.match(plain(render(idle, { now, quota: other })), /\n5h 18% \(reset 03:50\) · week 96%/);
+  assert.match(plain(render(idle, { now, quota: other })), / · 5h 18% \(reset 03:50\) · week 96%/);
   const saved = { five_hour: { total: 15000000, pct: 40 } };
-  assert.match(plain(render(idle, { now, savedTotals: saved })), /\n5h — \(new window\) · week 96%/);
-  assert.match(plain(render(idle, { now })), /\nweek 96%/, "ไม่เคยเห็นหน้าต่าง 5 ชม. (แผนที่ไม่มีลิมิตนี้) ไม่แสดง 5h");
+  assert.match(plain(render(idle, { now, savedTotals: saved })), / · 5h — \(new window\) · week 96%/);
+  assert.match(plain(render(idle, { now })), /200k\) · week 96%/, "ไม่เคยเห็นหน้าต่าง 5 ชม. (แผนที่ไม่มีลิมิตนี้) ไม่แสดง 5h");
 });
 
 test("keepLiveWindows: ไม่เขียนทับค่า 5h ที่ยังไม่หมดเวลาด้วย null · ค่าที่หมดเวลาแล้วไม่เก็บ", () => {

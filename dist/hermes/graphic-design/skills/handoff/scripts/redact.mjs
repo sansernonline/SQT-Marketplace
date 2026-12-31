@@ -11,6 +11,9 @@ const ASKED = `(?:(?<!(?:หน้า|ปุ่ม|ช่อง|ฟอร์ม)
 const NOT_FILE = "(?!\\S*\\.(?:[cm]?[jt]sx?|py|md|json|html?|css|cs|sql)\\b)";
 const LIKE_SECRET = `(?=[^\\s/\\\\]*[\\d!@#$%^&*])(?!\\S*[/\\\\])${NOT_FILE}`;
 
+// "token: ใช้ JWT" and "api key: (รอยืนยัน)" tell nothing; any other Thai word there may be the password itself
+const SAYS_NOTHING = "\\([ก-๙ ]+\\)(?:\\s|$)|(?:ใช้|ห้าม|ไม่|ยัง|ต้อง|ใส่|กรอก|ว่าง|ลืม|หาย|ผิด|ถูก|รอ(?!ย)|อย่า|ควร|เก็บ|อยู่|ให้|แก้|เปลี่ยน|ตั้ง|คือ|จาก|เป็น|สำหรับ)[ก-๙]*(?:\\s|$)";
+
 const SECRET_PATTERNS = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/g, "[ตัดคีย์ลับ]"],
   [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]{8,}/gi, "$1 [ตัด]"],
@@ -25,7 +28,7 @@ const SECRET_PATTERNS = [
   [/(\bcurl\b[^\n]{0,300}?\s(?:-u|--user)[\s=]*["']?[^\s:"']+:)[^\s"']+/g, "$1[ตัด]"],
   // name = value or name: value · no pattern may start with a free run of letters: on a long text without spaces that takes the square of its length
   [new RegExp(`((?:${NAME})["']?\\s*=\\s*)(${QUOTED}|[^\\s;&|'"]+)`, "gi"), "$1[ตัด]"],
-  [new RegExp(`((?:${NAME})["']?\\s*:\\s*)(?![ก-๙]+(?:\\s|$))(${QUOTED}|[^\\s'"]+)`, "gi"), "$1[ตัด]"],
+  [new RegExp(`((?:${NAME})["']?\\s*:\\s*)(?!${SAYS_NOTHING})(${QUOTED}|[^\\s'"]+)`, "gi"), "$1[ตัด]"],
   [new RegExp(`(${THAI}[ก-๙]{0,12}\\s*[:=](?![\\\\/])(?!(?<=\\d:)\\d\\d\\b)\\s*)(?!https?:|[a-z]:[\\\\/])(${QUOTED}|[\\x21-\\x7e]+)`, "gi"), "$1[ตัด]"],
   // other words before the colon: "รหัสผ่าน wifi: …" but not "หน้ารหัสผ่าน ไฟล์: src/login.ts"
   [new RegExp(`(${ASKED}[^\\n:=]{1,40}[:=]\\s*)${LIKE_SECRET}[\\x21-\\x7e]{6,}`, "gi"), "$1[ตัด]"],
@@ -47,7 +50,7 @@ const SECRET_PATTERNS = [
   // "pass …" is also what tests do: a digit, a letter and a sign together
   [/((?<![A-Za-z])(?:pass|pwd?|พาส)\s+)(?![-/\\])(?=\S*\d)(?=\S*[A-Za-z])(?=\S*[!@#$%^&*])\S{6,}/gi, "$1[ตัด]"],
   // รหัส alone also means a product or a requirement code (FR-012): only with small letters and digits, a sign, or for wifi
-  [/((?<![ก-๙])รหัส\s*[:=]\s*)(?=\S*[!@#$%^&*]|[A-Za-z]*[a-z][A-Za-z]*\d|\d+[a-z])[\x21-\x7e]{8,}/g, "$1[ตัด]"],
+  [/((?<![ก-๙])รหัส\s*[:=]\s*)(?=\S*[!@#$%^&*]|(?=[A-Z]*[a-z])[A-Za-z]*\d|\d+[a-z])[\x21-\x7e]{8,}/g, "$1[ตัด]"],
   [/(รหัส\s*(?:wi-?fi|ไวไฟ)\s*(?:คือ|[:=])?\s*)(?=\S*\d)[\x21-\x7e]{6,}/gi, "$1[ตัด]"],
   [/(@[\w.-]{1,80}(?:\s*[/|]\s*|:))(?!\S{1,80}@[\w-]+\.\w|\/)(?=\S{0,80}\d)(?=\S{0,80}[A-Za-z])(?=\S{0,80}[!@#$%^&*])[\x21-\x7e]{6,}/g, "$1[ตัด]"],
   [/:\/\/([^:\/\s@]{1,200}):([^@\s]{1,1000})@/g, "://$1:[ตัด]@"],

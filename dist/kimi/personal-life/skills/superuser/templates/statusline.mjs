@@ -2,7 +2,7 @@
 // ตัวเรียก status line ของ superuser · คัดลอกไปไว้ที่ ~/.claude/superuser/statusline.mjs แล้วตั้งใน ~/.claude/settings.json:
 //   "statusLine": { "type": "command", "command": "node \"<home>/.claude/superuser/statusline.mjs\"", "refreshInterval": 60 }
 // path ของ plugin เปลี่ยนทุกรุ่น ตัวเรียกนี้จึงหา hooks/statusline.mjs ในรุ่นใหม่สุดที่ติดตั้งไว้เอง ไม่ต้องแก้ settings ทุกครั้งที่อัปเดต
-// หาไม่เจอ (ยังไม่ได้ติดตั้ง superuser รุ่นที่มีไฟล์นี้) → แสดงแค่ model · โฟลเดอร์
+// หาไม่เจอ (ยังไม่ได้ติดตั้ง superuser รุ่นที่มีไฟล์นี้) → แสดงแค่ model · โฟลเดอร์ที่เปิด · โฟลเดอร์ที่ทำงานอยู่
 import { readdirSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -32,6 +32,7 @@ if (found) {
 if (!shown) {
   let input = {};
   try { input = JSON.parse(text) ?? {}; } catch { /* ข้อมูลเสีย */ }
-  const dir = String(input.workspace?.current_dir ?? input.cwd ?? "").split(/[\\/]/).filter(Boolean).at(-1);
-  console.log([input.model?.display_name, dir].filter(Boolean).join(" · "));
+  const folderName = (path) => String(path ?? "").split(/[\\/]/).filter(Boolean).at(-1);
+  const names = new Set([folderName(input.workspace?.project_dir), folderName(input.workspace?.current_dir ?? input.cwd)]);
+  console.log([input.model?.display_name, ...names].filter(Boolean).join(" · "));
 }

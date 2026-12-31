@@ -1,8 +1,8 @@
 // The person types "allow" about a kind of action: remind the agent to write it down, so the next chat does not ask again
 // (owner 2026-12-31: "ถ้าอะไรบอกว่า allow คือให้จำไว้เลย") · the rule itself: skills/superuser/references/autonomy.md, "Pre-approved"
 // Only a reminder: this file grants nothing, and the agent judges whether the words are a leave at all
-const LEAVE = /(?<![\w-])allow(?!list|[\w-])|(?<!ใบ|สัญญา|ขอ|ไม่|ไม่ได้|ไม่เคย)อนุญาต|(?<!ไม่|ไม่ได้)ให้สิทธิ์|ไม่ต้อง(มา)?(ถาม|ขออนุญาต|ขอ)(ผม|ฉัน|เรา|พี่)?(อีก|ซ้ำ|ทุกครั้ง|แล้ว)|\b(no need to|don['’]?t|do not|stop) ask(ing)?( me)?( about (this|that|it))? (again|every time|any ?more)\b/i;
-const NOT_LEAVE = /\b(do not|don['’]?t|never|not|dis|cannot|can['’]?t|does|doesn['’]?t|which|that|will|would|should|must|only) allow\b|(ไม่|อย่า|ห้าม)\s*(ให้\s*)?allow|\ballow (the |our |my |all )?(users?|customers?|visitors?|guests?|admins?|people|members?|clients?)\b|ให้(ผู้ใช้|ลูกค้า|สมาชิก|แอดมิน)[^\n]{0,20}(allow|อนุญาต)/gi;
+const LEAVE = /(?<![\w-])allow(?!list|[\w-])|(?<!ใบ|สัญญา|ขอ|ไม่|ไม่ได้|ไม่เคย|อย่า|ห้าม)อนุญาต|(?<!ไม่|ไม่ได้)ให้สิทธิ์|ไม่ต้อง(มา)?(ถาม|ขออนุญาต|ขอ)(ผม|ฉัน|เรา|พี่)?(อีก|ซ้ำ|ทุกครั้ง|แล้ว)|\b(no need to|don['’]?t|do not|stop) ask(ing)?( me)?( about (this|that|it))? (again|every time|any ?more)\b/i;
+const NOT_LEAVE = /\b(do not|don['’]?t|never|not|dis|cannot|can['’]?t|does|doesn['’]?t|won['’]?t|wouldn['’]?t|shouldn['’]?t|which|that|will|would|should|must|only) allow\b|(ไม่|อย่า(เพิ่ง)?|ห้าม|คำว่า)\s*(ให้\s*|กด\s*)?(allow|อนุญาต)|ควร\s*(allow|อนุญาต)[^\n]{0,20}(ไหม|มั้ย|หรือ)|ปุ่ม\s*(allow|อนุญาต)[^\n]{0,12}ไม่(ได้|ติด|ขึ้น|ทำงาน)|^\s*>.*$|\ballow (the |our |my |all )?(users?|customers?|visitors?|guests?|admins?|people|members?|clients?)\b|ให้(ผู้ใช้|ลูกค้า|สมาชิก|แอดมิน)[^\n]{0,20}(allow|อนุญาต)/gim;
 
 /** text = what the person typed, pastes already taken out */
 export function allowNotice(text) {

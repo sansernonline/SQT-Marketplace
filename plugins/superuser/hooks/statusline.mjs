@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // status line (แถบล่างของ Claude Code) ของ superuser
-//   บรรทัด 1: model (effort) · โฟลเดอร์ · branch git · context % (token ที่ใช้/ขนาด)
-//   บรรทัด 2: โควตา 5 ชม. / สัปดาห์ % (token ที่ใช้/ทั้งหมด + วันและเวลารีเซ็ต) · แยกบรรทัดเพราะรวมกันแล้วยาวเกินจอ ท้ายบรรทัดถูกตัด (ผู้ใช้แจ้ง 2026-12-05)
+//   บรรทัด 1: model (effort) · ชื่อโปรเจกต์ · โฟลเดอร์ที่ทำงานอยู่ · branch git
+//   บรรทัด 2: context % (token ที่ใช้/ขนาด) · โควตา 5 ชม. / สัปดาห์ % (token ที่ใช้/ทั้งหมด + วันและเวลารีเซ็ต) · แยกบรรทัดเพราะรวมกันแล้วยาวเกินจอ ท้ายบรรทัดถูกตัด (ผู้ใช้แจ้ง 2026-12-05)
 //   บรรทัด 3: งานเบื้องหลังที่ยังไม่ส่งผลกลับ (ชื่องาน · เวลาที่ผ่านไป) — มีเมื่อมีงานค้างเท่านั้น
 // และทำ 2 อย่างเบื้องหลัง:
 //   - จดโควตาลง ~/.claude/superuser/quota/<บัญชี>.json ให้ด่านโควตาของ hook และ plan.mjs (แทน quota.mjs record)
@@ -70,6 +70,21 @@ export function runDirsFor(paths, home = homedir()) {
     out.add(found ?? join(home, ".claude", "superuser"));
   }
   return [...out];
+}
+
+const folderName = (path) => String(path ?? "").split(/[\\/]/).filter(Boolean).at(-1) ?? null;
+
+// ชื่อโปรเจกต์: บรรทัด "ชื่อโปรเจกต์" ใน CONTEXT.md ที่ใกล้โฟลเดอร์ที่ทำงานที่สุด · ไม่ได้ตั้งไว้ = ชื่อโฟลเดอร์ที่เปิด Claude Code
+const NAME_LINE = /^- \*\*ชื่อโปรเจกต์:\*\*[ \t]*`?([^`<(·\x00-\x1f\x7f]+)/m;   // หยุดก่อนหมายเหตุในวงเล็บ · <…> คือช่องที่ยังไม่ได้กรอก
+export function projectName(cwd, projectDir, home = homedir()) {
+  const shared = join(home, ".claude", "superuser");
+  for (const teamDir of runDirsFor([cwd, projectDir], home)) {
+    const file = join(teamDir, "CONTEXT.md");
+    if (teamDir === shared || !existsSync(file)) continue;
+    const name = NAME_LINE.exec(readFileSync(file, "utf8"))?.[1].trim();
+    if (name) return name;
+  }
+  return folderName(projectDir);
 }
 
 // งานเบื้องหลังของแชตนี้ที่ยังไม่ส่งผลกลับ · runs = บรรทัดจาก runs.jsonl
@@ -159,18 +174,20 @@ function windowOf(input, key, quota) {
   return isPlainObject(q) && num(q.used) != null ? { used_percentage: q.used, resets_at: q.reset ? Date.parse(q.reset) / 1000 : null } : null;
 }
 
-export function render(input, { now = Date.now(), workers = [], branch = null, tokens = null, savedTotals = {}, quota = null } = {}) {
+export function render(input, { now = Date.now(), workers = [], branch = null, tokens = null, savedTotals = {}, quota = null, project = null } = {}) {
   const parts = [], usage = [];
   const model = input.model?.display_name;
   if (model) parts.push(input.effort?.level ? `${model} (${input.effort.level})` : model);
-  const dir = String(input.workspace?.current_dir ?? input.cwd ?? "").split(/[\\/]/).filter(Boolean).at(-1);
-  // /<โฟลเดอร์> :<branch> · / บอกว่าเป็นรากของงาน · ไม่มี git แสดงแค่ /<โฟลเดอร์>
+  const dir = folderName(input.workspace?.current_dir ?? input.cwd);
+  // ชื่อโปรเจกต์นำหน้าโฟลเดอร์ (ผู้ใช้ขอ 2026-12-31) · ชื่อเดียวกับโฟลเดอร์ไม่แสดงซ้ำ
+  if (project && project.toLowerCase() !== dir?.toLowerCase()) parts.push(project);
+  // /<โฟลเดอร์> :<branch> · ไม่มี git แสดงแค่ /<โฟลเดอร์>
   const where = `${dir ? `/${dir}` : ""}${branch ? ` :${branch.name}${branch.dirty ? "*" : ""}` : ""}`;
   if (where) parts.push(where);
   const ctx = num(input.context_window?.used_percentage);
   if (ctx != null) {
     const { used, size } = contextTokens(input);
-    parts.push(tint(ctx, `context ${Math.round(ctx)}%${used != null ? ` (${fmtK(used)}/${fmtK(size)})` : ""}`));
+    usage.push(tint(ctx, `context ${Math.round(ctx)}%${used != null ? ` (${fmtK(used)}/${fmtK(size)})` : ""}`));
   }
   const fresh = liveTotals(input, tokens);
   for (const [label, key] of WINDOWS) {
@@ -204,7 +221,7 @@ export function snapshot(input, { now = Date.now(), workers = [], branch = null 
     ts: new Date(now).toISOString(),
     session: String(input.session_id ?? "").slice(0, 8) || null,
     // ชื่อโฟลเดอร์อย่างเดียว ไม่เก็บ path เต็มที่มีชื่อผู้ใช้ของเครื่อง
-    project: String(input.workspace?.project_dir ?? input.workspace?.current_dir ?? input.cwd ?? "").split(/[\\/]/).filter(Boolean).at(-1) ?? null,
+    project: folderName(input.workspace?.project_dir ?? input.workspace?.current_dir ?? input.cwd),
     branch: branch?.name ?? null,
     model: input.model?.id ?? null,
     effort: input.effort?.level ?? null,
@@ -272,7 +289,7 @@ export async function main(text) {
   const now = Date.now();
   const cwd = input.workspace?.current_dir ?? input.cwd ?? null;
   const teamDir = teamDirFor(input.workspace?.project_dir ?? cwd);
-  let workers = [], branch = null, tokens = null;
+  let workers = [], branch = null, tokens = null, project = null;
   try {
     const runs = runDirsFor([input.workspace?.project_dir, cwd]).flatMap((d) => readRuns(d, now));
     const session = String(input.session_id ?? "").slice(0, 8);
@@ -280,6 +297,7 @@ export async function main(text) {
     // มีงานค้างตาม runs.jsonl → เช็กกับบันทึกแชตจริงว่าจบหรือถูกหยุดไปแล้วหรือยัง (อ่านเฉพาะตอนมีงานค้าง)
     if (workers.length) workers = runningWorkers(runs, session, now, finishedIds(input.transcript_path));
   } catch { /* อ่าน log ไม่ได้ */ }
+  try { project = projectName(cwd, input.workspace?.project_dir); } catch { /* อ่าน CONTEXT.md ไม่ได้ แสดงแค่โฟลเดอร์ */ }
   try { branch = gitBranch(cwd); } catch { /* ไม่มี git */ }
   try { tokens = windowTokens(input, { now }); } catch { /* อ่าน transcript ไม่ได้ แสดงแค่ % */ }
   let q = null;
@@ -293,7 +311,7 @@ export async function main(text) {
   } catch { /* จดโควตาไม่ได้ ไม่กระทบแถบล่าง */ }
   try { writeLog(teamDir, snapshot(input, { now, workers, branch }), now); } catch { /* จด log ไม่ได้ */ }
   let out = "";
-  try { out = render(input, { now, workers, branch, tokens, savedTotals, quota: q }); } catch { /* แสดงว่างดีกว่าล้ม */ }
+  try { out = render(input, { now, workers, branch, tokens, savedTotals, quota: q, project }); } catch { /* แสดงว่างดีกว่าล้ม */ }
   console.log(out);
 }
 
