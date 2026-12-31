@@ -1,6 +1,6 @@
 ---
 name: income-tax-th
-description: Use when asking about Thai tax on gains or cutting tax with deductions
+description: Use for Thai tax on gains or cutting tax with deductions
 ---
 
 # income-tax-th — personal income tax, dividends and deductions

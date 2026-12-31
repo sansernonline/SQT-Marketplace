@@ -63,6 +63,10 @@ function checkWhole(built, { anyOf = {}, known = {}, minAlone = {}, ratios = [] 
   }
 }
 
+// "sso=false" or "sso=ไม่มี": the user has none of it, which is the same as leaving its fields out
+const NONE = new Set(["false", "no", "none", "0", "ไม่มี"]);
+const saysNone = (name, given, fields = []) => NONE.has(given.toLowerCase()) && !fits(name, fields, PLACE) && fields.some((field) => field.startsWith(`${name}.`));
+
 export function buildInput(words, { input = {}, each = {}, lists = {}, text = [], numbers = [], fields, below = {}, min = {}, max = {}, oneOf = {}, ...whole }) {
   const built = structuredClone(input), seen = new Map();
   // A name typed with spaces and no quotes arrives in pieces: join them back to the name
@@ -76,8 +80,9 @@ export function buildInput(words, { input = {}, each = {}, lists = {}, text = []
     if (at < 1) throw new Error(`"${word}" is not key=value`);
     const name = word.slice(0, at), path = name.split(".");
     if (path.some((part) => UNSAFE.has(part))) throw new Error(`"${name}" is not a field name`);
-    if (fields) checkName(name, fields);
     const given = word.slice(at + 1).trim();
+    if (saysNone(name, given, fields)) continue;
+    if (fields) checkName(name, fields);
     if (!given) continue; // "sector=" means the user did not give it
     // The same value twice is harmless, except in a list row, where it may be a second row that would be lost
     if (seen.has(name) && (seen.get(name) !== given || path.some((part) => PLACE.test(part)))) throw new Error(`"${name}" is given twice. Give it once. A second row uses the next number, such as 1`);

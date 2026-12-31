@@ -84,6 +84,14 @@ test("buildInput: an empty value counts as not given", () => {
   assert.deepEqual(buildInput(["a=1", "sector="], { fields: ["a", "sector"], input: { sector: "general" }, oneOf: { sector: ["general", "bank"] } }), { a: 1, sector: "general" });
 });
 
+test("buildInput: none on a group leaves the group out, on a real field it stays a value", () => {
+  const fields = ["salary", "sso.months", "sso.avgWage"];
+  for (const none of ["false", "no", "None", "0", "ไม่มี"]) assert.deepEqual(buildInput(["salary=1", `sso=${none}`], { fields }), { salary: 1 });
+  assert.deepEqual(buildInput(["salary=0"], { fields }), { salary: 0 });
+  assert.throws(() => buildInput(["salary=1", "sso=true"], { fields }), /sso/);
+  assert.throws(() => buildInput(["salary=1", "sss=false"], { fields }), /sss/);
+});
+
 test("buildInput: a list in one word becomes rows, with or without spaces, and a bad item is refused", () => {
   const config = { fields: ["results", "trades.#.r"], text: ["results"], lists: { results: ["trades", "r"] } };
   const rows = { trades: [{ r: 2.5 }, { r: -1 }, { r: -1 }] };

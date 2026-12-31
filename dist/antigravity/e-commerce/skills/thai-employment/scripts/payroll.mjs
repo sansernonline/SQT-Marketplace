@@ -2,8 +2,9 @@
 // payroll.mjs - net pay, social security (ประกันสังคม), provident fund (PVD) and monthly withholding tax (Node stdlib only)
 // Usage: node payroll.mjs <file.json> [--json]   |   node payroll.mjs --self-test
 // File: { "employees": [ { "name": "A", "gross": 50000, "pvd_employee_pct": 0, "pvd_employer_pct": 0,
-//   "spouse": false, "children": 0, "children_2nd_plus": 0, "parents": 0, "other_deductions": 0, "periods": 12 } ] }
+//   "spouse": false, "children": 0, "children_2nd_plus": 0, "parents": 0, "other_deductions": 0, "welfare_fund_pct": 0, "periods": 12 } ] }
 // Every field except name and gross is optional (defaults 0 / false / 12) · gross = taxable income per month
+// other_deductions = yearly tax allowances, does not lower net pay · welfare_fund_pct = Employee Welfare Fund (กองทุนสงเคราะห์ลูกจ้าง) saving, the employer adds the same
 // Tax brackets, the social security cap and allowances live in rates.json (next to this file) · yearly income = gross x periods
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +16,11 @@ const RATES_MAX_AGE_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const loadRates = () => JSON.parse(readFileSync(RATES_FILE, 'utf8'));
 
-const round2 = (n) => Math.round(n * 100) / 100;
+// toFixed clears floating-point dust: 137,408.30 × 15 comes out as 2061124.4999999998 instead of 2061124.5
+const roundExact = (n) => Math.round(Number(n.toFixed(6)));
+const round2 = (n) => roundExact(n * 100) / 100;
+// Rounds before dividing: 12,814 × 0.25% is exactly 32.035 baht, and dividing first would round it down to 32.03
+const percentOf = (amount, pct = 0) => roundExact(amount * pct) / 100;
 
 export function validate(input, rates = loadRates(), today = new Date()) {
   const num = (v, label, max = Infinity) => {
@@ -31,15 +36,20 @@ export function validate(input, rates = loadRates(), today = new Date()) {
     const at = (f) => `employees[${i}].${f} (${n})`;
     if (!e?.name || typeof e.name !== 'string') throw new Error(`Field employees[${i}].name must be text`);
     if (typeof e.gross !== 'number' || !Number.isFinite(e.gross) || e.gross <= 0) throw new Error(`Field ${at('gross')} must be a number greater than 0 (got ${JSON.stringify(e.gross)})`);
-    for (const f of ['pvd_employee_pct', 'pvd_employer_pct', 'children', 'children_2nd_plus', 'parents', 'other_deductions', 'periods']) {
+    for (const f of ['pvd_employee_pct', 'pvd_employer_pct', 'children', 'children_2nd_plus', 'parents', 'other_deductions', 'welfare_fund_pct', 'periods']) {
       if (e[f] !== undefined) num(e[f], at(f), f.endsWith('_pct') ? 100 : Infinity);
     }
+    if (e.sso_wage !== undefined) num(e.sso_wage, at('sso_wage'), e.gross);
+    if (e.sso_wage < rates.sso.wage_floor && e.sso_wage < e.gross) warnings.push(`${n}: sso_wage = ${e.sso_wage} ต่ำกว่าฐานขั้นต่ำ ${rates.sso.wage_floor} · ช่องนี้คือค่าจ้างที่ไม่รวมค่าล่วงเวลา ไม่มีค่าล่วงเวลาให้เว้นว่าง`);
+    if (e.sso_wage < e.gross && e.pvd_employee_pct > 0) warnings.push(`${n}: PVD คิดจาก gross ที่รวมค่าล่วงเวลา · เช็คฐานค่าจ้างในข้อบังคับกองทุนก่อนหัก`);
     if (e.spouse !== undefined && typeof e.spouse !== 'boolean') throw new Error(`Field ${at('spouse')} must be true or false`);
     if (e.periods !== undefined && !Number.isInteger(e.periods)) throw new Error(`Field ${at('periods')} must be a whole number (pay periods per year)`);
     if (e.periods === 0) throw new Error(`Field ${at('periods')} must be greater than 0`);
     for (const f of ['pvd_employee_pct', 'pvd_employer_pct']) {
       if (e[f] > 0 && e[f] < 1) warnings.push(`${n}: ${f} = ${e[f]} น้อยกว่า 1 · ใส่เป็น % (5 ไม่ใช่ 0.05)`);
     }
+    if (e.welfare_fund_pct > 1 || (e.welfare_fund_pct > 0 && e.welfare_fund_pct < 0.1)) warnings.push(`${n}: welfare_fund_pct = ${e.welfare_fund_pct} ดูไม่ใช่ % ต่อเดือน · 0.25% ใส่ 0.25 ไม่ใช่ 25 หรือ 0.0025`);
+    if (e.welfare_fund_pct > 0 && e.pvd_employee_pct > 0) warnings.push(`${n}: มีทั้งกองทุนสงเคราะห์ลูกจ้างและ PVD · ปกติลูกจ้างที่อยู่ใน PVD ไม่ต้องเข้ากองทุนสงเคราะห์ เช็คก่อนหัก`);
     if (e.pvd_employee_pct > 15) warnings.push(`${n}: PVD ลูกจ้าง ${e.pvd_employee_pct}% เกิน 15% ของค่าจ้าง · ลดหย่อนภาษีได้ไม่เกิน 15%`);
   });
   return warnings;
@@ -61,10 +71,14 @@ export function calcEmployee(e, rates) {
   const periods = e.periods ?? 12;
   // Round to whole baht per social-security-th/SKILL.md (rounding direction not specified, so half up)
   // The social security base and cap are monthly: compute from average monthly pay, then spread back per period (periods 12 gives the same value)
-  const ssoMonthly = Math.round(Math.min(Math.max((e.gross * periods) / 12, rates.sso.wage_floor), rates.sso.wage_cap) * (rates.sso.rate_pct / 100));
+  // Overtime is not wage under section 5 of the Social Security Act, so sso_wage carries the pay without it
+  const ssoMonthly = Math.round(Math.min(Math.max(((e.sso_wage ?? e.gross) * periods) / 12, rates.sso.wage_floor), rates.sso.wage_cap) * (rates.sso.rate_pct / 100));
   const sso = round2((ssoMonthly * 12) / periods);
-  const pvdEmployee = (e.gross * (e.pvd_employee_pct ?? 0)) / 100;
-  const pvdEmployer = (e.gross * (e.pvd_employer_pct ?? 0)) / 100;
+  // Every deduction is rounded to satang before it is taken off, so the printed lines add up to the printed net pay
+  const pvdEmployee = percentOf(e.gross, e.pvd_employee_pct);
+  const pvdEmployer = percentOf(e.gross, e.pvd_employer_pct);
+
+  const welfareFund = percentOf(e.gross, e.welfare_fund_pct);
 
   const annualIncome = e.gross * periods;
   const expense = Math.min(annualIncome * (rates.expense.rate_pct / 100), rates.expense.max);
@@ -75,12 +89,12 @@ export function calcEmployee(e, rates) {
     + (e.parents ?? 0) * a.parent + ssoMonthly * 12 + pvdAllowance + (e.other_deductions ?? 0);
   const netIncome = Math.max(0, annualIncome - expense - allowances);
   const annualTax = progressiveTax(netIncome, rates.brackets);
-  const wht = annualTax / periods;
+  const wht = round2(annualTax / periods);
 
   return {
-    name: e.name, gross: e.gross, sso, pvd_employee: pvdEmployee, pvd_employer: pvdEmployer,
+    name: e.name, gross: e.gross, sso, pvd_employee: pvdEmployee, pvd_employer: pvdEmployer, welfare_fund: welfareFund,
     annual_income: annualIncome, expense, allowances, net_income: netIncome, annual_tax: annualTax,
-    wht, net_pay: e.gross - sso - pvdEmployee - wht,
+    wht, net_pay: round2(e.gross - sso - pvdEmployee - welfareFund - wht),
   };
 }
 
@@ -104,6 +118,7 @@ export function report(r) {
     '| ชื่อ | เงินได้/เดือน | ประกันสังคม | PVD ลูกจ้าง | เงินได้สุทธิ/ปี | ภาษี/ปี | ภาษีหัก ณ ที่จ่าย/เดือน | เงินสุทธิ |',
     '|---|---|---|---|---|---|---|---|',
     ...rows,
+    ...r.employees.filter((x) => x.welfare_fund > 0).map((x) => `\n${x.name}: หักกองทุนสงเคราะห์ลูกจ้าง ${baht(x.welfare_fund)} จากเงินสุทธิแล้ว · นายจ้างสมทบอีก ${baht(x.welfare_fund)}`),
     '',
     'ไม่รวมโบนัส พนักงานเข้ากลางปี และเงินได้ที่จ่ายไปแล้ว (ดู SKILL.md ส่วนโบนัส) · ข้อมูลประกอบ ไม่ใช่คำแนะนำด้านภาษี · เคสพิเศษถามนักบัญชี',
   ].join('\n');
@@ -136,6 +151,20 @@ function selfTest() {
   x = one({ gross: 50000, pvd_employee_pct: 5, pvd_employer_pct: 5 });
   t('PVD lowers tax', near(x.net_income, 399500) && near(x.annual_tax, 17450) && near(x.wht, 1454.17));
   t('PVD is taken from net pay, employer contribution is separate', near(x.net_pay, 50000 - 875 - 2500 - 1454.17) && near(x.pvd_employer, 2500));
+  // Welfare fund 0.25% of 15,000 = 37.50 (example in welfare-fund-employer.md) · tax does not change
+  const noFund = one({ gross: 15000 });
+  x = one({ gross: 15000, welfare_fund_pct: 0.25 });
+  t('welfare fund 37.50 leaves net pay', near(x.welfare_fund, 37.5) && near(x.net_pay, noFund.net_pay - 37.5) && x.wht === noFund.wht);
+  // 33,333: 875.00 + 331.23 tax + 83.33 fund, each rounded first, leaves 32,043.44
+  x = one({ gross: 33333, welfare_fund_pct: 0.25 });
+  t('printed deductions add up to the printed net pay', x.net_pay === 32043.44 && near(x.gross - x.sso - x.welfare_fund - x.wht, x.net_pay));
+  const warned = (e) => validate({ employees: [{ name: 'A', gross: 15000, ...e }] }, rates, new Date(rates.checked)).length;
+  t('PVD: half a satang rounds up', one({ gross: 137408.3, pvd_employee_pct: 15 }).pvd_employee === 20611.25);
+  t('social security leaves overtime out', one({ gross: 16000, sso_wage: 14000 }).sso === 700 && one({ gross: 16000 }).sso === 800);
+  t('withholding: half a satang rounds up', one({ gross: 6382.7, sso_wage: 1568.87, periods: 52 }).wht === 17.14);
+  t('sso_wage of 0, or with PVD, warns', warned({ sso_wage: 14000 }) === 0 && warned({ sso_wage: 0 }) === 1 && warned({ sso_wage: 14000, pvd_employee_pct: 5 }) === 1);
+  t('fund: half a satang rounds up', one({ gross: 12814, welfare_fund_pct: 0.25 }).welfare_fund === 32.04);
+  t('fund typed in the wrong unit or together with PVD warns', warned({ welfare_fund_pct: 0.25 }) === 0 && warned({ welfare_fund_pct: 25 }) === 1 && warned({ welfare_fund_pct: 0.0025 }) === 1 && warned({ welfare_fund_pct: 0.25, pvd_employee_pct: 5 }) === 1);
   // PVD 20% is deductible only up to 15% of yearly income (15% x 600,000 = 90,000)
   x = one({ gross: 50000, pvd_employee_pct: 20 });
   t('PVD deduction capped at 15%', near(x.net_income, 429500 - 90000));
@@ -177,6 +206,7 @@ function selfTest() {
   t('spouse is not a boolean', throwsWith(emp({ spouse: 'yes' }), 'spouse'));
   t('periods is not a whole number', throwsWith(emp({ periods: 6.5 }), 'periods'));
   t('PVD over 15% warns', calc(emp({ pvd_employee_pct: 20 }), rates, FRESH).warnings.length === 1);
+  t('report shows the welfare fund only when used', report(calc(emp({ welfare_fund_pct: 0.25 }), rates, FRESH)).includes('กองทุนสงเคราะห์ลูกจ้าง 50.00') && !report(calc(emp({}), rates, FRESH)).includes('กองทุนสงเคราะห์'));
   t('report prints the date checked', report(calc(emp({}), rates, FRESH)).includes(rates.checked));
   // edge/pr2: gross 0.01 gives net pay -82.99 · PVD 0.05 probably meant 5%
   t('negative net pay warns', calc(emp({ gross: 0.01 }), rates, FRESH).warnings.some((w) => w.includes('ติดลบ')));

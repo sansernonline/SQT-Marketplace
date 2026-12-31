@@ -15,7 +15,7 @@ Not for: SSO rules → `social-security-th.md` · OT rates and leave → `labour
 |---|---|---|---|
 | 1 | Close attendance: OT, unpaid leave, new joiners, leavers, then run the 9 checks below | timesheet | before cut-off |
 | 2 | Gross = salary + OT + allowances + commission + taxable benefits | payroll register | |
-| 3 | SSO employee and employer share at the rate, floor and cap in `social-security-th.md` section 1 | employee + employer share | |
+| 3 | SSO employee and employer share at the rate, floor and cap in `social-security-th.md` section 1, on pay without overtime | employee + employer share | |
 | 4 | PVD employee % and employer % (if the company has a fund; rules in "Provident fund (PVD) basics" below) | | |
 | 5 | PIT withholding by annualisation (below) | withholding tax (WHT) per head | |
 | 6 | Net pay = gross − SSO − PVD − PIT − other agreed deductions | payslip | pay day per contract (at least once a month, ม.70) |

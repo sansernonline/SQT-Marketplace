@@ -379,7 +379,8 @@ const NEGATED = /(ไม่ต้อง|ห้าม|ไม่ให้|\bdon't\
 const USER_WAIT = /(?<!ไม่)รอ(คำตอบ|ผู้ใช้|ให้ผู้ใช้)|คำยืนยัน[^·]{0,15}(ไปต่อ|ค่อย)|(?<!คำ|ไม่)ถาม(?!รวม)[^·]{0,20}ผู้ใช้|\bwait(?:s|ing)? for (?:the )?(?:user|answer|reply)|\bask(?:s|ing)? (?:the )?user(?![^·]{0,40}\bonce (?:at|up)\b)/i;   // "ถามรวมครั้งเดียวตอนเริ่ม" · "ask … once at the start" ได้
 const LEAD_MAKES = /^\d+\. (\*\*)?(แก้|เขียน|ร่าง|สร้าง|ปรับ|(?:fix|rewrite|write|draft|create|build|adjust|edit)\b)|ใคร: หัวหน้าทีม[\s—-]*(แก้|เขียน|ร่าง|สร้าง|ปรับ|(?:fix|rewrite|write|draft|create|build|adjust|edit)\b)/i;
 const LEAD_RECORDS = /รายงาน|สรุป|บันทึก|CONTEXT\.md|BUILD-PLAN|IMPROVEMENTS|\blog\b|\breport|\bsummar|\brecord/i;
-function checkPlaybook(file, text, hasAgent) {
+const RUNS_SCRIPT = /[\w-]+\.(?:mjs|py)\b/;
+function checkPlaybook(file, text, hasAgent, hasBash = () => true) {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   if (!lines.some(l => /^## ขั้นตอน/.test(l))) { err(file, 'playbook ไม่มีหัวข้อ "## ขั้นตอน"'); return; }
   let steps = 0, lastCheck = 0, lastWork = 0, inSteps = false, inFence = false;
@@ -399,6 +400,9 @@ function checkPlaybook(file, text, hasAgent) {
     // คนตรวจอ่านอย่างเดียว: ขั้นที่มีแต่คนตรวจ หรือคำหลังชื่อคนตรวจ ต้องไม่ใช่งานลงมือ (คำในกลุ่ม "ตรวจ…" ไม่นับ เช่น "ตรวจร่าง")
     const isChecker = (n) => n === 'reviewer' || (SPECIALISTS.includes(n) && line.includes(READ_ONLY));
     const actors = [...plain.matchAll(/`([A-Za-z][\w-]*(?::[\w-]+)?)`/g)].map(a => a[1].split(':').pop()).filter(n => hasAgent(n) || BUILTIN_AGENTS.has(n));
+    // agent ที่ไม่มี Bash รันสคริปต์ไม่ได้ ขั้นนั้นจะข้ามเงียบ ๆ (เจอ 2026-12-31: brand-keeper ใน icon-set กับ line-asset)
+    if (RUNS_SCRIPT.test(line) && actors.length > 0 && !actors.some(hasBash) && !/หัวหน้าทีม/.test(said))
+      err(file, `ขั้น ${m[1]}: สั่งรันสคริปต์ แต่ ${actors.join(' · ')} ไม่มี Bash — ให้หัวหน้าทีมรัน หรือใช้ agent ที่มี Bash`);
     const onlyCheckers = actors.length > 0 && actors.every(isChecker) && !/หัวหน้าทีม/.test(said);
     const checkerSays = [...said.matchAll(CHECKER_TAIL)].filter(t => isChecker(t[1])).map(t => t[3]).join(' ');
     const body = line.slice(0, at).replace(NEGATED, '').replace(/\]\([^)]*\)/g, ']');
@@ -581,6 +585,15 @@ function selfTest() {
   const pbHit = pbCases.every(([text, n]) => { errors.length = 0; checkPlaybook('p.md', text, has); return errors.length === n; });
   console.log(`  ${pbHit ? '✅' : '❌'} playbook ใคร: · agent มีจริง · มีคนตรวจ`);
   if (pbHit) ok++;
+  // ขั้นที่รันสคริปต์ต้องมีคนที่รันได้
+  const bashCases = [['`developer` ตัวใหม่', 1], ['`qa-tester` ตัวใหม่', 0], ['หัวหน้าทีมรัน · `developer` ตัวใหม่', 0]];
+  const bashHit = bashCases.every(([who, n]) => {
+    errors.length = 0;
+    checkPlaybook('p.md', pb(`1. Run \`check.mjs\` · ใคร: ${who}\n2. ตรวจ · ใคร: \`reviewer\` ตัวใหม่`), has, (name) => name !== 'developer');
+    return errors.length === n;
+  });
+  console.log(`  ${bashHit ? '✅' : '❌'} playbook ขั้นที่รันสคริปต์ต้องมีคนที่มี Bash`);
+  if (bashHit) ok++;
   // agent ข้าม plugin ต้องเขียน "ถ้าติดตั้ง" (D13)
   const xpb = (who) => pb(`1. ทำ · ใคร: ${who}\n2. ตรวจ · ใคร: \`reviewer\` ตัวใหม่`);
   warns.length = 0; checkPlaybook('p.md', xpb('`x:writer` ตัวใหม่'), has);
@@ -857,7 +870,7 @@ function selfTest() {
   console.log(`  ${lay ? '✅' : '❌'} หลักคิดและ playbook ใต้ skills/ โดนจับ · plugin.json ที่ไม่โหลด principles/ โดนจับ · โครงถูกผ่าน`);
   if (lay) ok++;
   errors.length = 0; warns.length = 0;
-  const total = cases.length + 36;
+  const total = cases.length + 37;
   console.log(`\nself-test ${ok}/${total} ผ่าน`);
   process.exit(ok === total ? 0 : 1);
 }
@@ -892,6 +905,12 @@ if (existsSync(mp)) {
 for (const p of plugins) {
   const refDir = join(pluginsDir, p, 'playbooks');
   if (!existsSync(refDir)) continue;
+  // actors ส่งชื่อที่ตัด plugin ออกแล้ว · หาไฟล์ใน plugin นี้ก่อน แล้ว superuser · ไม่เจอ = ไม่ตัดสิน
+  const hasBash = (name) => {
+    const path = [p, 'superuser'].map(plug => join(pluginsDir, plug, 'agents', `${name}.md`)).find(path => existsSync(path));
+    const tools = path && readFileSync(path, 'utf8').match(/^tools:(.*)$/m);
+    return !tools || /\bBash\b/.test(tools[1]);
+  };
   const hasAgent = (name) => {
     const [plug, agent] = name.includes(':') ? name.split(':') : [p, name];
     // agent กลาง (reviewer · brainstormer · learning-reviewer) อยู่ใน superuser ที่เดียว · plugin อื่นได้มาทาง dependencies
@@ -899,7 +918,7 @@ for (const p of plugins) {
   };
   for (const f of readdirSync(refDir).filter(n => /^playbook-.+\.md$/.test(n) && n !== 'playbook-template.md')) {
     inspected++;
-    checkPlaybook(join(refDir, f), readFileSync(join(refDir, f), 'utf8'), hasAgent);
+    checkPlaybook(join(refDir, f), readFileSync(join(refDir, f), 'utf8'), hasAgent, hasBash);
   }
 }
 

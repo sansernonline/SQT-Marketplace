@@ -10,7 +10,7 @@ Always run the script before you answer, even when the question looks easy. Do n
 1. Get from the user:
    - `id` = PromptPay number of the shop: mobile (10 digits), national or tax ID (13) or e-Wallet (15). Keep the 0 in front.
    - `amount` = baht to pay, at most 2 decimals. Leave it out if the payer types the amount.
-2. No number given: ask. Never use the number in the example.
+2. The user gave the number: run now, do not ask again. No number: ask. Never use the number in the example. A deposit (มัดจำ) is an `amount` too.
 3. Run:
 `node <skill folder>/scripts/calc.mjs id=0812345678 amount=1500`
 4. The script stops: tell the user which value to check. Do not change a digit to make it pass.

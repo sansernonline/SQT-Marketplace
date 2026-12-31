@@ -1,6 +1,6 @@
 ---
 name: technical-signals
-description: Use when asking what a chart or RSI or MACD says
+description: Use to read what a chart, RSI or MACD says
 ---
 
 # Technical Signals (อ่านสัญญาณกราฟ)

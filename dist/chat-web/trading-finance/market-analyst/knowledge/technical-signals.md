@@ -1,6 +1,6 @@
 # skill: technical-signals
 
-Use when asking what a chart or RSI or MACD says
+Use to read what a chart, RSI or MACD says
 
 # Technical Signals (อ่านสัญญาณกราฟ)
 

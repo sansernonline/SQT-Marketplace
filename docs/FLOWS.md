@@ -114,7 +114,7 @@ flowchart LR
   T2 -->|"ไม่ผ่าน OOS / overfit"| STOP["ตีตกและปรับสมมติฐานใหม่"]
   T2 -->|"ผ่านเกณฑ์"| T3["3. Broker Sandbox (Settrade / MT5 / Alpaca)"]
   T3 --> RISK["4. Independent Pre-Trade Risk Engine (Stop-Loss · Collar · Throttle · Daily Kill Switch)"]
-  RISK --> T4["5. Dry-Run Negative Tests + Paper Trading >= 30 รอบ (trade-journal)"]
+  RISK --> T4["5. Dry-Run Negative Tests + Paper Trading >= 30 วันทำการ (trade-journal)"]
   T4 --> T5["6. fresh reviewer ตรวจครบ + รออนุมัติ (เจ้าของกรอกคีย์จริงและเปิดโหมด Live เอง)"]
 ```
 

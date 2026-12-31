@@ -85,7 +85,7 @@ Each row is a shortcut an agent really took in this repo, written as the excuse 
 ## Adding a principle
 
 1. It goes in `principles/<x>-principles/` of the plugin whose work it describes; a principle true for every job goes here.
-2. Format: `What good work looks like` (6–8 principles, each with why + how a reviewer checks it, on a line labelled `Check by eye:` — `Check by ear:` for sound, `Check:` in shop-principles) · `Common mistakes` · `Use with` · sources. A discipline that agents talk themselves out of also gets `Excuses that do not count`, and each row names where and when the shortcut was seen; a shortcut nobody has taken yet does not go in.
+2. Format: `What good work looks like` (as many as the work needs, each with why + how a reviewer checks it, on a line labelled `Check by eye:` — `Check by ear:` for sound, `Check:` in shop-principles) · `Common mistakes` · `Use with` · sources. A discipline that agents talk themselves out of also gets `Excuses that do not count`, and each row names where and when the shortcut was seen; a shortcut nobody has taken yet does not go in.
 3. Each principle needs at least 3 reliable sources that agree; drop it otherwise.
 
 ## Check before done

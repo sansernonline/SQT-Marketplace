@@ -11,13 +11,13 @@ Platform hold rules (how long, what releases it, the appeal window) change and m
 ## ขั้นตอน (Steps — copy into the todo exactly)
 
 1. Write down the notice word for word with its date: which platform, suspended or payout hold or both, the reason given, the deadline, the amount held; the owner screenshots it if the agent has no login · ใคร: หัวหน้าทีม
-2. Stop the damage the same day: pause ads and campaigns on that platform, move stock to the other channels per `multi-shop-stock`, keep shipping every order already paid unless the platform says otherwise · ใคร: `shop-manager` ตัวใหม่
+2. Stop the damage the same day: list the ads and campaigns to pause on that platform for the owner to pause, work out the new stock number for each other channel per `multi-shop-stock` for the owner to enter, keep shipping every order already paid unless the platform says otherwise · ใคร: `shop-manager` ตัวใหม่ (pausing and stock numbers in Seller Center: ผู้ใช้, same day)
 3. Find the cause from the notice and the shop's history: score tier (`account-health`), IP or counterfeit report (`brand-protection`), identity or bank verification, unusual order pattern; a bank account frozen by the bank or police is a separate case → the owner calls the bank, and police or court papers go to a lawyer · ใคร: `shop-manager` ตัวใหม่
 4. Build the cash plan: money held, payouts expected from other channels, bills and payroll due in the next 4–8 weeks, per `shop-books`; flag the week cash runs short · ใคร: หัวหน้าทีม
 5. Build the pack the platform asks for (ID or company papers, supplier invoices, courier proof, the fix already made) and draft a short appeal: what happened, proof, what changed; it goes to "รออนุมัติ" (awaiting approval), and the owner submits through the platform's own form, never through a link sent by chat or email · ใคร: `shop-manager` ตัวใหม่
 6. Draft a buyer message for open orders and returns, so no buyer waits without an answer while the shop is down · ใคร: `customer-chat` ตัวใหม่
 7. ตรวจ — the notice is quoted with its date, every platform rule used names its page and date or stays (รอยืนยัน), no fake documents and no new shop opened to get around the hold, the cash plan adds up, appeal and buyer message are under รออนุมัติ · ใคร: `reviewer` ตัวใหม่
-8. Report: cause, what was paused, cash gap and date, what the owner must submit and by when, the date to read the case status again · ใคร: หัวหน้าทีม
+8. Report: cause, what the owner confirmed as paused and moved, what is still running, cash gap and date, what the owner must submit and by when, the date to read the case status again · ใคร: หัวหน้าทีม
 
 ## Done when
 

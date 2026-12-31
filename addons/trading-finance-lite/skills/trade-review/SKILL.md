@@ -16,7 +16,7 @@ Always run the script before you answer, even when the question looks easy. Do n
 3. `capital` = money in the port at the start, baht.
 4. Number the trades from 0. Leave out trades still open. Run:
 `node <skill folder>/scripts/calc.mjs capital=100000 trades.0.r_multiple=2 trades.0.pnl_baht=2000 trades.1.r_multiple=-1 trades.1.pnl_baht=-1000 trades.2.r_multiple=-1.2 trades.2.pnl_baht=-1200`
-5. A trade that broke the user's own rule: add `trades.2.violation=yes`. Practice trade: `trades.2.account=paper`.
+5. A trade that broke the user's own rule (moved the stop): add `violation=yes` under that trade's own number, beside its result: `trades.2.violation=yes`. Practice trade only: `trades.2.account=paper`.
 6. Check that the number of trades in the output is the number the user gave.
 7. Answer from the output: อัตราชนะ, Expectancy, Max drawdown. Expectancy above 0 means a profit on average per trade.
 8. Under 20 trades: say it is too few to judge the method.

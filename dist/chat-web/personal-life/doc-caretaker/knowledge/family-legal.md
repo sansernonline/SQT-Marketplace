@@ -125,7 +125,7 @@ General information, not legal advice. Thai law here is the Civil and Commercial
 2. **Remove the name from the house registration** — usually done in the same step; if not, take the เจ้าบ้าน copy of ทะเบียนบ้าน, ID card and มรณบัตร to the registrar for that house.
 3. **Copy the มรณบัตร 10+ times** — banks, land office, insurers, social security and the court each keep one.
 4. **Find a will** — at home, with the lawyer, and ask the อำเภอ/เขต if a will was deposited there.
-5. **List the estate** in one table: land and buildings (title deed number), bank accounts, funds and shares, vehicles, gold, debts and loans, insurance policies (policies paid to a named beneficiary are not part of the estate (รอยืนยัน with the insurer)). Template: [references/estate-checklist.md](estate-checklist.md).
+5. **List the estate** in one table: land and buildings (title deed number, last 4 digits), bank accounts, funds and shares, vehicles, gold, debts and loans, insurance policies (policies paid to a named beneficiary are not part of the estate (รอยืนยัน with the insurer)). Template: [references/estate-checklist.md](estate-checklist.md).
 6. **Claim what is time-limited first** — social security death grant (ประกันสังคม 1506), employer and provident fund, life insurance, funeral support schemes (ฌาปนกิจสงเคราะห์) — ask each for its own deadline.
 7. **Decide whether you need an executor** (below), then transfer assets.
 
@@ -194,7 +194,7 @@ Related: `important-docs.md` · `family-care` (talk about a will early) · `trad
 
 # Estate checklist — one table for the family
 
-Fill one row per item. Keep the file private (ID numbers and account numbers are in it); share a copy without numbers with the other heirs.
+Fill one row per item. Write only the last 4 digits of ID and account numbers; the full number stays on the paper itself. Keep the file private all the same, because it lists what the family owns.
 
 ## Papers to gather
 
@@ -211,7 +211,7 @@ Fill one row per item. Keep the file private (ID numbers and account numbers are
 
 ## Estate table
 
-| Item | Number (deed, account, plate) | Where held | Approx. value | Marital property? | Named beneficiary? | Needs executor? | Status |
+| Item | Number (plate; deeds and accounts: last 4 digits) | Where held | Approx. value | Marital property? | Named beneficiary? | Needs executor? | Status |
 |---|---|---|---|---|---|---|---|
 | | | | | yes / no / ask | yes / no | ask the bank/office | เสร็จ · ทำอยู่ · ติด · ค้างอยู่ |
 

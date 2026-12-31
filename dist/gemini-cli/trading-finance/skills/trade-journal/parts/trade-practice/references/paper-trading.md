@@ -38,7 +38,7 @@ Broker apps and trading platforms often have a built-in simulator; using one is 
 
 ## Graduation gate — from paper to small real size
 
-All must be true:
+For trading by hand. A robot follows the paper gate in `autonomous-trading` step 5 instead. All must be true:
 
 | Criterion | Threshold |
 |---|---|

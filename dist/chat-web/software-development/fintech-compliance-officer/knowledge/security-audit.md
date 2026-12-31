@@ -1,6 +1,6 @@
 # skill: security-audit
 
-Use when auditing code for security holes, scan triage or threat model
+Use to audit code for security holes, scan triage or threat model
 
 # security-audit — hunt for vulnerabilities across the whole system from code, and verify every item before reporting
 

@@ -305,13 +305,13 @@
 
 ### 14. game-development
 **ใช้กับ:** game-designer, game-developer
-**Description:** Use when building a game in Unity, Godot or Unreal, or its multiplayer
+**Description:** Use to build a game in Unity, Godot or Unreal, or its multiplayer
 
 ---
 
 ### 15. mobile-engineering
 **ใช้กับ:** growth-specialist, mobile-engineer
-**Description:** Use when building mobile apps, offline sync, local data, push or store
+**Description:** Use for mobile apps, offline sync, local data, push or store
 
 ---
 
@@ -364,7 +364,7 @@
 
 ### 24. security-audit
 **ใช้กับ:** fintech-compliance-officer, security-engineer
-**Description:** Use when auditing code for security holes, scan triage or threat model
+**Description:** Use to audit code for security holes, scan triage or threat model
 
 ---
 
@@ -441,7 +441,7 @@
 
 ### 37. infra-and-deploy
 **ใช้กับ:** developer, devops-engineer, qa-tester, reverse-engineer, security-engineer
-**Description:** Use for Docker, a VM (VirtualBox, Proxmox), K8s, Terraform, Render, B2/R2
+**Description:** Use for Docker, VM (VirtualBox, Proxmox), K8s, Terraform, Render, B2/R2
 
 ---
 
@@ -499,7 +499,7 @@
 ---
 
 ### 47. stack-wordpress
-**Description:** Use when writing or fixing a WordPress plugin, ปลั๊กอิน WordPress
+**Description:** Use to write or fix a WordPress plugin, ปลั๊กอิน WordPress
 
 ---
 
@@ -514,7 +514,7 @@
 ---
 
 ### 50. performance-profiling
-**Description:** Use when profiling slow code, high CPU, memory leaks or DB bottlenecks
+**Description:** Use for slow code, high CPU, memory leaks or DB bottlenecks
 
 ---
 

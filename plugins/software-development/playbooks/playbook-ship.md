@@ -14,7 +14,7 @@ Main skills: `git-and-review` · `cicd-and-release` · [`security-gate`](../skil
 2. **Find the impact outside the diff** per [`code-craft`](../skills/code-craft/SKILL.md) — every function, table, or API that changed · ใคร: `Explore` ตัวใหม่
 3. Arrange the commits as small pieces, each passing tests and, read in order, making sense as one story; write the messages per `git-and-review` · ใคร: หัวหน้าทีม
 4. Write the PR description per `git-and-review` — effect on users first · how it was proven · risks · screenshots if any · ใคร: หัวหน้าทีม
-5. If the user allows it, push and open the PR. If not, put the commands and the PR text in the reply · ใคร: หัวหน้าทีม (ผู้ใช้อนุญาต)
+5. If the user allows it, push and open the PR. If not, put the commands and the PR text in the reply under "รออนุมัติ", do step 7 on the local diff, skip steps 6, 8 and 9, and report that CI has not run · ใคร: หัวหน้าทีม (ผู้ใช้อนุญาต)
 6. **Watch until green** — if CI is red, find the root cause and fix it (`fix-at-source/principle-fix-root-cause`); do not retry or switch off a test. For review comments from people or bots, judge each one, fix the ones that are real problems, and reply to the ones that are not, with a reason · ใคร: `developer` ตัวใหม่
 7. Before merge, check (ตรวจ) the whole PR again per the playbook [`review`](playbook-review.md), because a green CI does not mean it is safe (judge the result per [`references/operations.md`](../principles/dev-principles/references/operations.md) · [`references/security.md`](../principles/dev-principles/references/security.md)) · ใคร: `reviewer` ตัวใหม่
 8. Merging into the main branch must wait for **`รออนุมัติ`** (awaiting approval) even when everything passes (have the merge command ready), then finish with `superuser/status-report` · ใคร: หัวหน้าทีม (merge: ผู้ใช้ ใน "รออนุมัติ")
@@ -32,4 +32,4 @@ Main skills: `git-and-review` · `cicd-and-release` · [`security-gate`](../skil
 
 ## Done when
 
-The PR is green · every comment has an answer · it passed an independent check, and the user has decided about the merge
+The PR is green · every comment has an answer · it passed an independent check, and the user has decided about the merge. Push not allowed: the local diff passed the independent check, and the push and PR commands wait under "รออนุมัติ"

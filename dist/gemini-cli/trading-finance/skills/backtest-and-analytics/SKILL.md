@@ -17,8 +17,8 @@ Not for: finding or first-testing a strategy idea → `strategy-lab` · logging 
 
 1. **Check data and cost realism first.** Verify survivorship bias (delisted stocks included?), look-ahead bias (signals use only closed-bar data?), and transaction costs (broker commission + spread + slippage + swap/funding). Missing cost assumptions → mark `(รอยืนยัน)` and re-run with conservative estimates before judging profitability.
 2. **Audit overfitting risk:**
-   - Count tuned parameters and total trials tested. Many parameters on few trades (< 100 trades or < 3 market regimes) is curve-fitting.
-   - Require **out-of-sample (OOS)** or **walk-forward** splits (train → validate → unseen test). Compare OOS Sharpe/profit factor against in-sample; a drop > 40% signals overfitting.
+   - Count tuned parameters and total trials tested. Many parameters on few trades (< 100 trades over the whole test, or < 3 market regimes) is curve-fitting. The out-of-sample part alone needs ≥ 30 trades.
+   - Require **out-of-sample (OOS)** or **walk-forward** splits (train → validate → unseen test). Pass mark: walk-forward efficiency (annualised OOS return ÷ in-sample return) ≥ 50%, worked out in section 2 of `references/backtest-overfit.md`.
    - Run **Monte Carlo trade-order resampling** (≥ 1,000 shuffles) to estimate 95th-percentile maximum drawdown rather than trusting one historical path.
 3. **Report decision-grade metrics** in one table: CAGR · Sharpe · Sortino · Max Drawdown (% and duration) · Win Rate · Profit Factor · Expectancy (in R) · Trade Count · Exposure (% time in market).
 4. **Compute & visualize from real trade CSVs** using `python -I scripts/equity_stats.py <trades.csv> --capital <start>` (pure stdlib; computes Sharpe, Sortino, Max Drawdown %, 1,000-run Monte Carlo 95th-percentile drawdown, Profit Factor, Expectancy in R; `--self-test` verifies maths). When plotting is requested, render equity curve, underwater drawdown, and monthly return heatmap with `matplotlib`/`pandas`.

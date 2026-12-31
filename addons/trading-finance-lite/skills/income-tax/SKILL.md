@@ -8,7 +8,7 @@ description: Use for Thai personal income tax, คำนวณภาษีเง
 Always run the script before you answer, even when the question looks easy. Do not calculate yourself and do not use tax rates from memory. The script has them. Answer only in the language the user wrote.
 
 1. Get `salary` = income for the whole year in baht. Monthly pay × 12.
-2. Get what they already pay, for the year: `deductions.socialSecurity` · `deductions.pvd` · `deductions.lifeInsurance` · `deductions.ownHealth`
+2. Get what they already pay, for the year. Type every one the user names: `deductions.socialSecurity` (ประกันสังคม) · `deductions.pvd` (กองทุนสำรองเลี้ยงชีพ) · `deductions.lifeInsurance` (เบี้ยประกันชีวิต) · `deductions.ownHealth` (เบี้ยประกันสุขภาพตัวเอง)
 3. Get what they plan to buy: `buy.rmf` · `buy.thaiesg`
 4. Tax for 2570 or a plan for next year: add `year=2570`. Without it the script uses 2569.
 5. Run, with only the items the user gave:

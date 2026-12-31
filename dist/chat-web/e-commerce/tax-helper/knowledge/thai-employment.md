@@ -836,7 +836,7 @@ Not for: SSO rules → `social-security-th.md` · OT rates and leave → `labour
 |---|---|---|---|
 | 1 | Close attendance: OT, unpaid leave, new joiners, leavers, then run the 9 checks below | timesheet | before cut-off |
 | 2 | Gross = salary + OT + allowances + commission + taxable benefits | payroll register | |
-| 3 | SSO employee and employer share at the rate, floor and cap in `social-security-th.md` section 1 | employee + employer share | |
+| 3 | SSO employee and employer share at the rate, floor and cap in `social-security-th.md` section 1, on pay without overtime | employee + employer share | |
 | 4 | PVD employee % and employer % (if the company has a fund; rules in "Provident fund (PVD) basics" below) | | |
 | 5 | PIT withholding by annualisation (below) | withholding tax (WHT) per head | |
 | 6 | Net pay = gross − SSO − PVD − PIT − other agreed deductions | payslip | pay day per contract (at least once a month, ม.70) |
@@ -924,11 +924,15 @@ node payroll.mjs <file.json> [--json]     # example file: scripts/example.json
 node payroll.mjs --self-test
 ```
 
-Input file: `{ "employees": [ { "name": "...", "gross": 50000, "pvd_employee_pct": 0, "pvd_employer_pct": 0, "spouse": false, "children": 0, "children_2nd_plus": 0, "parents": 0, "other_deductions": 0, "periods": 12 } ] }`
+Input file: `{ "employees": [ { "name": "...", "gross": 50000, "sso_wage": 50000, "pvd_employee_pct": 0, "pvd_employer_pct": 0, "spouse": false, "children": 0, "children_2nd_plus": 0, "parents": 0, "other_deductions": 0, "welfare_fund_pct": 0, "periods": 12 } ] }`
 
-- `name` and `gross` alone are enough to run; the rest default to 0 / false / 12.
+- `name` and `gross` alone are enough to run; `sso_wage` defaults to `gross` and the rest to 0 / false / 12.
+- `gross` holds everything paid in the period. In a month with overtime, put the pay without overtime in `sso_wage`: the Social Security Act section 5 counts pay for work on normal days and hours, commission included ([law text at sso.go.th](https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/7d900b368467d904cf25f13b46f20e21.pdf), opened 2026-12-31). For another kind of extra pay, (รอยืนยัน) with สำนักงานประกันสังคม.
+- Tax is `gross` × `periods`, so a month with unusual overtime withholds more than the year needs; the yearly return settles it.
 - A wrong field makes the script stop with a message that names the field.
-- Social security is computed from the average monthly wage (`gross` × `periods` ÷ 12) and spread across periods, so the annual allowance always equals 12 months.
+- Social security is computed from the average monthly wage (`sso_wage` × `periods` ÷ 12) and spread across periods, so the annual allowance always equals 12 months.
+- `other_deductions` is a yearly tax allowance; it does not lower net pay. The Employee Welfare Fund saving goes in `welfare_fund_pct` (rate and status: [`welfare-fund-employer.md`](welfare-fund-employer.md)); it lowers net pay, not tax, and the employer adds the same amount. It is worked out on `gross`; which extras count as wage for the fund is still (รอยืนยัน · ภายนอก: กสร.), so check a month with overtime or commission by hand.
+- PVD is worked out on `gross` too. In a month with overtime the script warns: check which pay the fund's own rules count as wage, and work out PVD by hand if overtime is not in it.
 - If the employee PVD exceeds 15% of wages, the script warns and allows only 15% as a deduction.
 - The tax brackets, the social security cap and the allowances live in `scripts/rates.json` (it carries the date checked and the source; the script prints them in the result and warns when they are older than 90 days).
 - The social security cap and the top rate are checked against `scripts/check/facts.json` at the root of the SQT-Marketplace repo (it does not ship with the plugin).
@@ -1024,7 +1028,7 @@ Not social security. Rules and tax limits: `payroll-th.md` "Provident fund (PVD)
 ## Workflow
 
 1. Identify the section (33 / 39 / 40) and, for employers, headcount and payroll.
-2. Compute the contribution: min(max(wage, 1,650), cap) × 5% — round to the baht per SSO rules.
+2. Compute the contribution on pay for normal days and hours, without overtime: min(max(wage, 1,650), cap) × 5% — round to the baht per SSO rules.
 3. For a claim, list the qualifying condition from section 2, the documents (ID card, bank book, medical certificate or birth certificate) and where to file (e-Self Service / SSO branch).
 4. For employers, add section 5 dates to the calendar from `thai-tax`.
 
@@ -1148,7 +1152,7 @@ Never fill a (รอยืนยัน) cell from a blog or an HR software vendo
 ## Monthly payroll steps (once the duty applies)
 
 1. Confirm the duty from the table above with the owner's head-count and provident fund status, and write the date checked.
-2. Per employee: `employee saving = wage × rate` and `employer match = the same amount`. Use the rate from the table only after its status is no longer (รอยืนยัน); until then, show the formula and the rate as "0.25% (รอยืนยัน)".
+2. Per employee: `employee saving = wage × rate` and `employer match = the same amount`. Use the rate from the table only after its status is no longer (รอยืนยัน); until then, show the formula and the rate as "0.25% (รอยืนยัน)". `scripts/payroll.mjs` takes the rate as `welfare_fund_pct` per employee and lowers net pay by it; `other_deductions` is a tax allowance and must not hold it.
 3. Show the saving as its own deduction line on the payslip, next to social security and withholding tax; the match is an employer cost, not a deduction.
 4. Send both amounts through กสร. e-Service by the due date, and keep the receipt with the month's payroll file.
 5. When an employee leaves, tell them the fund pays them directly; the employer files whatever กสร. requires for the exit (รอยืนยัน · ภายนอก: exit form).

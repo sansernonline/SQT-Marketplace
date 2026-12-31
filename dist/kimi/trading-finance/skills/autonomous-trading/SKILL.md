@@ -19,7 +19,7 @@ Not for: finding or first-testing a strategy idea → `strategy-lab` · validati
    - Specify market/symbols, timeframe, entry trigger, hard stop-loss, take-profit or trailing exit, and max holding time using **closed-bar data only** (combining `stock-fundamentals`, `technical-signals`, and `market-watch` macro calendar).
    - Never fit rules on live account money or promise guaranteed return. General engineering and educational guidance, not licensed investment advice.
 2. **Pass out-of-sample validation (`backtest-and-analytics`).**
-   - Include real broker commission, VAT, spread, slippage, and survivorship-free data; run walk-forward OOS validation and `python -I <backtest-and-analytics>/scripts/equity_stats.py` (1,000-run Monte Carlo 95th-percentile drawdown). Reject strategies with < 100 trades or OOS degradation > 40%.
+   - Include real broker commission, VAT, spread, slippage, and survivorship-free data; run walk-forward OOS validation and `python -I <backtest-and-analytics>/scripts/equity_stats.py` (1,000-run Monte Carlo 95th-percentile drawdown). Reject strategies with < 100 trades over the whole test, < 30 trades out of sample, or walk-forward efficiency < 50% (`backtest-and-analytics`).
 3. **Wire the official broker sandbox / paper API** per [`references/broker-apis-and-risk.md`](references/broker-apis-and-risk.md):
    - Thai SET/TFEX → Settrade Open API Sandbox (`developer.settrade.com`)
    - Forex/CFD/Futures → MetaTrader 5 Python (`pip install MetaTrader5`, demo account)
@@ -29,7 +29,7 @@ Not for: finding or first-testing a strategy idea → `strategy-lab` · validati
    - Ready-made per-order check: `python -I scripts/order_gate.py check --order <o.json> --limits <l.json> --state <s.json>` prints PASS or BLOCK with reasons; `verify` ties an approval to that one order. File shapes and limits: [`references/order-gate.md`](references/order-gate.md).
    - Store risk ceilings in an owner-controlled config file; strategy and agent code have read-only access and can never raise limits.
 5. **Run the mandatory Paper Trading Gate autonomously.**
-   - Run the bot live in sandbox/paper mode for ≥ 30 trading sessions (or agreed sample of ≥ 30 live-feed trades), reconciling fills, slippage, latency, and kill-switch tests against backtest expectations.
+   - Run the bot live in sandbox/paper mode for ≥ 30 trading sessions, going on until 30 trades or 3 months, whichever comes first (a bot that trades many times a day still runs all 30 sessions, because a few busy days show one market mood; one that trades rarely has shown too little after 30), reconciling fills, slippage, latency, and kill-switch tests against backtest expectations.
 6. **Live promotion gate (`รออนุมัติ` per `superuser` `autonomy.md`).**
    - Signal scanning, backtesting, paper execution, and daily audit reports run **100% autonomously**.
    - Switching to live real-money API keys and setting capital / daily-loss ceilings stay strictly under owner approval (`รออนุมัติ`).

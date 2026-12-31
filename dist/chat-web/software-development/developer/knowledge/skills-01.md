@@ -1392,7 +1392,7 @@ Split E2E in CI into 3 rounds. First, smoke on every pull request (PR) on Chromi
 
 ## Quality Targets (from qa-tester agent)
 
-- Critical path coverage: 100%
+- Every critical path has an end-to-end test (this counts paths, not lines of code)
 - Test runtime: ≤ 10 min for smoke, ≤ 30 min for full
 - Flakiness rate: < 2%
 - Pass rate in main: > 95%

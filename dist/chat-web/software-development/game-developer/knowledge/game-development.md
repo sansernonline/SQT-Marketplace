@@ -1,6 +1,6 @@
 # skill: game-development
 
-Use when building a game in Unity, Godot or Unreal, or its multiplayer
+Use to build a game in Unity, Godot or Unreal, or its multiplayer
 
 # game-development
 

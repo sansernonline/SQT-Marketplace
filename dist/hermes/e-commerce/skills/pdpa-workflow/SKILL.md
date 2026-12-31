@@ -54,10 +54,10 @@ Follow the 7 steps in [`references/data-subject-requests.md`](references/data-su
 | Hour | Action |
 |---|---|
 | 0–4 | contain (reset passwords, revoke links, isolate device); start the incident log |
-| 4–24 | scope: what data, how many people, sensitive?, likely harm |
+| 4–24 | scope: what data, how many people, sensitive?, likely harm; fix the cause as soon as it is known, and never hold the notice for the fix |
 | 24–48 | decide: if there is a risk to people's rights, notify สคส.; if the risk is high, notify the people too |
-| ≤ 72 | file the notification with สคส. (online at pdpc.or.th, รอยืนยัน the current channel); if late, file anyway and explain the delay |
-| after | fix root cause; update ROPA and vendor terms |
+| ≤ 72 | file the notification with สคส. (form and email address: [`references/breach-runbook.md`](references/breach-runbook.md)); if late, file anyway and explain the delay |
+| after | prove the cause is closed; update ROPA and vendor terms |
 
 Even breaches you decide not to report go in the incident log with the reason.
 
