@@ -65,7 +65,7 @@ Not social security. Rules and tax limits: `payroll-th.md` "Provident fund (PVD)
 ## Workflow
 
 1. Identify the section (33 / 39 / 40) and, for employers, headcount and payroll.
-2. Compute the contribution: min(max(wage, 1,650), cap) × 5% — round to the baht per SSO rules.
+2. Compute the contribution on pay for normal days and hours, without overtime: min(max(wage, 1,650), cap) × 5% — round to the baht per SSO rules.
 3. For a claim, list the qualifying condition from section 2, the documents (ID card, bank book, medical certificate or birth certificate) and where to file (e-Self Service / SSO branch).
 4. For employers, add section 5 dates to the calendar from `thai-tax`.
 

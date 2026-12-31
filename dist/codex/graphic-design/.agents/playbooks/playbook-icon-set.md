@@ -15,7 +15,7 @@ Main patterns: Planning · Reflection (`handoff/agent-patterns`)
 5. Export the destination files per `specs.md` (iOS 1024 uncut corners · Android adaptive · web ICO, SVG and PNG sizes) and write NOTICE with name, version and licence of any picked set · ใคร: ตัวเดิม (ถือชุดไอคอน)
 6. Check (ตรวจ) by running `icon_check.py` on every SVG, then by eye on the comparison page at 16 to 128 px on white, dark and the brand colour and the blurred image, per the `icon-design` section 4 list · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)
 7. Fix the findings the lead has confirmed · ใคร: `art-director` ตัวใหม่
-8. Check (ตรวจ) again every earlier finding with `icon_check.py`, and compare the set with the brand kit colours and logo · ใคร: `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)
+8. Check (ตรวจ) again: the lead runs `icon_check.py` on every SVG and passes the output on, then every earlier finding is checked against it and the set is compared with the brand kit colours and logo · ใคร: หัวหน้าทีม (script) · `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)
 9. Report: files per destination, the comparison page, NOTICE, and the rights line (no other brand's logo · AI parts listed) · ใคร: หัวหน้าทีม
 
 ## Done when

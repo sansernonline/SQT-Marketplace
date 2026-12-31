@@ -52,10 +52,10 @@ Follow the 7 steps in [`references/data-subject-requests.md`](references/data-su
 | Hour | Action |
 |---|---|
 | 0–4 | contain (reset passwords, revoke links, isolate device); start the incident log |
-| 4–24 | scope: what data, how many people, sensitive?, likely harm |
+| 4–24 | scope: what data, how many people, sensitive?, likely harm; fix the cause as soon as it is known, and never hold the notice for the fix |
 | 24–48 | decide: if there is a risk to people's rights, notify สคส.; if the risk is high, notify the people too |
-| ≤ 72 | file the notification with สคส. (online at pdpc.or.th, รอยืนยัน the current channel); if late, file anyway and explain the delay |
-| after | fix root cause; update ROPA and vendor terms |
+| ≤ 72 | file the notification with สคส. (form and email address: [`references/breach-runbook.md`](references/breach-runbook.md)); if late, file anyway and explain the delay |
+| after | prove the cause is closed; update ROPA and vendor terms |
 
 Even breaches you decide not to report go in the incident log with the reason.
 
@@ -125,10 +125,10 @@ Rule (status: in force): notify the PDPC office (สคส.) without delay and *
 |---|---|---|
 | 0 | whoever finds it | tell the owner at once; write the time in the breach log ([pdpa-templates.md](pdpa-templates.md) section 4) |
 | 0–4 | owner + admin | contain: change passwords, remove shared links, log out every LINE OA and Seller Center admin, revoke API or app access, call the vendor if the leak is on their side |
-| 4–24 | owner | scope: which data (name, phone, address, slip, ID card photo), how many customers, any sensitive data, what harm is likely (scam calls, fraud) |
+| 4–24 | owner | scope: which data (name, phone, address, slip, ID card photo), how many customers, any sensitive data, what harm is likely (scam calls, fraud); fix the cause as soon as it is known and prove it is closed; still open or unknown → say so in the notice, and never hold the notice for the fix |
 | 24–48 | owner (+ lawyer if sensitive or large) | decide: risk to people → notify สคส.; high risk → also tell the customers, with what they should do (ignore calls claiming to be the shop, never pay a "refund fee") |
 | ≤ 72 | owner files | fill the PDPC breach form (Word or PDF, version 25 Feb 2569) from [pdpc.or.th/17259](https://www.pdpc.or.th/17259/) and email it to saraban@pdpc.or.th (ตรวจ 2026-12-09, status: in force; basis: ประกาศ สคส. เรื่อง ช่องทางอิเล็กทรอนิกส์ในการแจ้งเหตุการละเมิดข้อมูลส่วนบุคคล พ.ศ. 2568 (ฉบับปรับปรุง), https://www.pdpc.or.th/9953/); if facts are missing, file in stages |
-| after | owner | fix the cause; update the record of processing (ROPA) and the vendor terms; add to the log why each decision was made |
+| after | owner | update the record of processing (ROPA) and the vendor terms; add to the log why each decision was made |
 
 The agent drafts the notice and the customer message; both go to **รออนุมัติ**. The owner sends them, because the owner answers for what they say.
 

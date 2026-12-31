@@ -1,6 +1,6 @@
 ---
 name: strategy-lab
-description: Use when finding กลยุทธ์เทรด ideas for an EA or robot, or testing one
+description: Use for กลยุทธ์เทรด ideas for an EA or robot, or testing one
 ---
 
 # strategy-lab — pick a trading idea with evidence, and kill the bad ones before writing a robot
@@ -30,7 +30,7 @@ Not for: judging a finished backtest or its overfitting → `backtest-and-analyt
 | `WEAK` | Keep on the list, no robot. Say which check failed |
 | `CONTINUE` | Export with `--out trades.csv`, then walk-forward, Probability of Backtest Overfitting and drawdown in `backtest-and-analytics` |
 
-6. **Combine, then build.** Two or three survivors that lose at different times beat one tuned rule. Hand the cards to `autonomous-trading` (order gate, kill switch, ≥ 30 paper sessions). Live money stays under `รออนุมัติ`.
+6. **Combine, then build.** Two or three survivors that lose at different times beat one tuned rule. Hand the cards to `autonomous-trading` (order gate, kill switch, paper gate of ≥ 30 sessions in its step 5). Live money stays under `รออนุมัติ`.
 
 ## Read results honestly
 - `CONTINUE` means "worth more work", never "profitable". Do not promise returns; general information, not investment advice.

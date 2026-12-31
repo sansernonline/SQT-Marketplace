@@ -887,7 +887,7 @@ Anti-patterns: throwing the whole requirements document in one round · writing 
 
 # skill: infra-and-deploy
 
-Use for Docker, a VM (VirtualBox, Proxmox), K8s, Terraform, Render, B2/R2
+Use for Docker, VM (VirtualBox, Proxmox), K8s, Terraform, Render, B2/R2
 
 # infra-and-deploy — build, run and deploy infrastructure without surprise bills or data loss
 

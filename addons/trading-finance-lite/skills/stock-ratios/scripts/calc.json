@@ -75,6 +75,17 @@
       "low": 0.01,
       "high": 100,
       "hint": "Write totalLiabilities and equity in the same unit: 1.2 พันล้าน = 1200 with unit=1000000"
+    },
+    {
+      "of": [
+        "oneOff"
+      ],
+      "by": [
+        "equity"
+      ],
+      "low": 0.000001,
+      "high": 5,
+      "hint": "Write oneOff in the same unit as netProfit: 500 ล้าน = 500 with unit=1000000"
     }
   ]
 }

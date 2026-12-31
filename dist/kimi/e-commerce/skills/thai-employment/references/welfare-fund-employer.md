@@ -37,7 +37,7 @@ Never fill a (รอยืนยัน) cell from a blog or an HR software vendo
 ## Monthly payroll steps (once the duty applies)
 
 1. Confirm the duty from the table above with the owner's head-count and provident fund status, and write the date checked.
-2. Per employee: `employee saving = wage × rate` and `employer match = the same amount`. Use the rate from the table only after its status is no longer (รอยืนยัน); until then, show the formula and the rate as "0.25% (รอยืนยัน)".
+2. Per employee: `employee saving = wage × rate` and `employer match = the same amount`. Use the rate from the table only after its status is no longer (รอยืนยัน); until then, show the formula and the rate as "0.25% (รอยืนยัน)". `scripts/payroll.mjs` takes the rate as `welfare_fund_pct` per employee and lowers net pay by it; `other_deductions` is a tax allowance and must not hold it.
 3. Show the saving as its own deduction line on the payslip, next to social security and withholding tax; the match is an employer cost, not a deduction.
 4. Send both amounts through กสร. e-Service by the due date, and keep the receipt with the month's payroll file.
 5. When an employee leaves, tell them the fund pays them directly; the employer files whatever กสร. requires for the exit (รอยืนยัน · ภายนอก: exit form).

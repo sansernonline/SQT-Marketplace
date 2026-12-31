@@ -1,6 +1,6 @@
 ---
 name: performance-profiling
-description: Use when profiling slow code, high CPU, memory leaks or DB bottlenecks
+description: Use for slow code, high CPU, memory leaks or DB bottlenecks
 ---
 
 # performance-profiling — measure the real bottleneck first, then prove the speedup

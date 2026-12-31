@@ -637,7 +637,7 @@ Worked example: lights off 23:00, out of bed 07:00 → 480 min in bed. Fell asle
 
 ## Bring to the doctor if
 
-- Sleep problems at least 3 nights a week for 3 months, or affecting work or driving
+- Poor sleep lasting more than 1 month, or at any time if it affects work or driving (do not wait for 3 nights a week over 3 months: that is the usual definition of long-term insomnia, not the time to start asking)
 - Loud snoring, gasping or pauses in breathing noticed by a partner
 - Falling asleep while driving or in meetings
 - Uncomfortable urge to move legs at night

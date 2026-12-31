@@ -152,7 +152,7 @@ Code-level checks (order sending, stops level, freeze level, filling mode, error
 | 5 | Monte Carlo | Expectancy still above 0 at the realistic extra cost; 95th percentile drawdown is one the user can sit through (section 3) |
 | 6 | PBO or DSR | PBO 0.05 or below (above 0.05 to below 0.5 counts as weak, per the table in section 4) or DSR 0.95 or more; if neither can be computed, say "overfitting not measured" (sections 4–5) |
 | 7 | Risk of ruin | Chance of hitting the user's stop-trading drawdown at the chosen risk % written down (section 6) |
-| 8 | Demo forward test | Same broker, same account type, at least 30 trades or 3 months (starting value), results logged as `paper` in the journal |
+| 8 | Demo forward test | Same broker, same account type, at least 30 trading sessions, going on until 30 trades or 3 months, whichever comes first (starting value), results logged as `paper` in the journal |
 | 9 | Live start | Smallest lot first; a written rule for when to switch the EA off (for example: drawdown beyond the Monte Carlo 95th percentile) |
 | 10 | Broker | Broker legality checked with `scam-check` before money leaves Thailand; tax on offshore profit in `income-tax-th` |
 

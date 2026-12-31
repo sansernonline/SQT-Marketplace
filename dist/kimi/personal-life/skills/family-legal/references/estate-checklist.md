@@ -1,6 +1,6 @@
 # Estate checklist — one table for the family
 
-Fill one row per item. Keep the file private (ID numbers and account numbers are in it); share a copy without numbers with the other heirs.
+Fill one row per item. Write only the last 4 digits of ID and account numbers; the full number stays on the paper itself. Keep the file private all the same, because it lists what the family owns.
 
 ## Papers to gather
 
@@ -17,7 +17,7 @@ Fill one row per item. Keep the file private (ID numbers and account numbers are
 
 ## Estate table
 
-| Item | Number (deed, account, plate) | Where held | Approx. value | Marital property? | Named beneficiary? | Needs executor? | Status |
+| Item | Number (plate; deeds and accounts: last 4 digits) | Where held | Approx. value | Marital property? | Named beneficiary? | Needs executor? | Status |
 |---|---|---|---|---|---|---|---|
 | | | | | yes / no / ask | yes / no | ask the bank/office | เสร็จ · ทำอยู่ · ติด · ค้างอยู่ |
 

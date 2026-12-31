@@ -16,9 +16,9 @@ Always run the script before you answer, even when the question looks easy. Do n
 4. Put every line of the document in one command. `vatMode` and `whtRate` come once. Run:
 `node <skill folder>/scripts/calc.mjs vatMode=exclusive whtRate=3 items.0.name=ค่าบริการ items.0.qty=1 items.0.price=50000 items.1.name=ค่าเดินทาง items.1.qty=2 items.1.price=1000`
 5. One line only: leave out `items.1`. Third line: `items.2`. Money off a line: `items.0.discount=500`. A name with spaces: put quotes around the whole word, `"items.0.name=ค่า บริการ"`.
-6. Answer in digits, copied from the output: VAT, tax withheld, ยอดชำระสุทธิ.
+6. Answer in digits, copied from the output: มูลค่าก่อน VAT (or รวมเป็นเงิน), VAT, tax withheld, ยอดชำระสุทธิ.
 7. Writing the document itself: copy the amount in Thai words from the output too. Do not spell a number yourself.
 
-Example answer: VAT 3,640.00 บาท หัก ณ ที่จ่าย 1,560.00 บาท ยอดชำระสุทธิ 54,080.00 บาท
+Example answer: ก่อน VAT 52,000.00 บาท VAT 3,640.00 บาท หัก ณ ที่จ่าย 1,560.00 บาท ยอดชำระสุทธิ 54,080.00 บาท
 
 Company name, address, tax number or document number missing: write `(รอยืนยัน)`. Never make one up.

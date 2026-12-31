@@ -15,7 +15,7 @@ Always run the script before you answer, even when the question looks easy. Do n
    - `duty_pct` = import duty %, from the customs tariff. Never guess it. VAT is not duty: the script adds the 7% VAT itself. No duty (ไม่มีอากร) = 0
 2. Run:
 `node <skill folder>/scripts/calc.mjs qty=200 goods_cny=5000 fx_thb_per_cny=5 freight_thb=2400 duty_pct=20`
-3. Add only if the user gave them: `cn_shipping_cny` (shipping inside China, yuan) · `insurance_pct` · `broker_thb` (agent fee) · `th_delivery_thb` (delivery in Thailand).
+3. Add only if the user gave them: `cn_shipping_cny` (shipping inside China, yuan) · `insurance_pct` · `broker_thb` (customs clearance fee, ค่าบริการชิปปิ้งและพิธีการ, ค่าเคลียร์ของ; not freight) · `th_delivery_thb` (delivery in Thailand).
 4. Answer with "ต้นทุนต่อชิ้น (ยังไม่จด VAT)" from the output. Use the other line only if the shop is registered for VAT.
 5. If the output has a warning, tell the user.
 

@@ -59,6 +59,7 @@ export function ratios(input) {
   if (r.roe !== null && r.roe > FLAG.roeHigh) flag(`ROE ${r.roe.toFixed(1)}% เกิน ${FLAG.roeHigh}% · ดูว่ามีกำไรพิเศษ หรือทุนเล็กเพราะจ่ายปันผลเกิน/ซื้อหุ้นคืน`);
   if (x.oneOff !== undefined) {
     const core = np - x.oneOff * u;
+    r.oneOffBaht = x.oneOff * u;
     r.coreEps = core / x.shares;
     r.corePe = r.coreEps > 0 ? x.price / r.coreEps : null;
   }
@@ -120,7 +121,7 @@ export function report(out) {
   const lines = ['| หุ้น | งบ ณ | EPS | P/E | P/BV | ROE | D/E | ปันผล | จ่ายปันผล/กำไร | อัตรากำไรสุทธิ | จ่ายดอกเบี้ยได้ (เท่า) |', '|---|---|---|---|---|---|---|---|---|---|---|',
     ...out.rows.map((r) => `| ${r.symbol} | ${r.statementDate} | ${f(r.eps)} | ${f(r.pe, 1)} | ${f(r.pbv)} | ${p(r.roe)} | ${r.sector === 'general' ? f(r.de) : 'ใช้ไม่ได้'} | ${p(r.yield)} | ${p(r.payout)} | ${p(r.netMargin)} | ${r.sector === 'general' ? f(r.coverage) : 'ใช้ไม่ได้'} |`)];
   for (const r of out.rows) {
-    if (r.coreEps !== undefined) lines.push('', `${r.symbol}: ตัดกำไรพิเศษแล้ว EPS ${f(r.coreEps)} · P/E ${f(r.corePe, 1)}`);
+    if (r.coreEps !== undefined) lines.push('', `${r.symbol}: ตัดกำไรพิเศษแล้ว EPS ${f(r.coreEps)} · P/E ${f(r.corePe, 1)} (ตัดออก ${r.oneOffBaht.toLocaleString('en-US')} บาท)`);
     if (r.revenueGrowth !== null || r.profitGrowth !== null) lines.push(`${r.symbol}: รายได้ ${p(r.revenueGrowth)} · กำไร ${p(r.profitGrowth)} เทียบ 12 เดือนก่อนหน้า`);
     if (r.flags.length) lines.push('', `${r.symbol} จุดที่ต้องเปิดงบดู:`, ...r.flags.map((x) => `- ${x}`));
     if (r.notes.length) lines.push(...r.notes.map((x) => `หมายเหตุ ${r.symbol}: ${x}`));

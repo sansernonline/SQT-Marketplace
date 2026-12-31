@@ -1,6 +1,6 @@
 # skill: income-tax-th
 
-Use when asking about Thai tax on gains or cutting tax with deductions
+Use for Thai tax on gains or cutting tax with deductions
 
 # income-tax-th — personal income tax, dividends and deductions
 

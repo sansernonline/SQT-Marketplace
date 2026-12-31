@@ -1955,7 +1955,7 @@ Drop any question the project has nothing for. The exception is "configure", whi
 
 # skill: infra-and-deploy
 
-Use for Docker, a VM (VirtualBox, Proxmox), K8s, Terraform, Render, B2/R2
+Use for Docker, VM (VirtualBox, Proxmox), K8s, Terraform, Render, B2/R2
 
 # infra-and-deploy — build, run and deploy infrastructure without surprise bills or data loss
 

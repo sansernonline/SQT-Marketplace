@@ -7,7 +7,7 @@ description: Use for documents that expire, พาสปอร์ตหมดอ
 
 Always run the script before you answer, even when the question looks easy. Do not count days yourself. The script does it from today's date. Answer only in the language the user wrote.
 
-1. For each document get `name` and `end_date` (the day it expires).
+1. For each document get `name` and `end_date` (the day it expires, never today: the script knows today).
 2. Write the date as year-month-day: 1 ก.พ. 2570 → `2570-02-01`. A พ.ศ. year is fine.
 3. `lead_days` = how many days before to start. Starting values: passport 120 · car tax 90 · everything else 30.
 4. Run:

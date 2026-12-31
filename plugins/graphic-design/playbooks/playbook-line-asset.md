@@ -14,7 +14,7 @@ Main patterns: Planning · Reflection (`handoff/agent-patterns`)
 4. Make the images per `line-design` hard rules: rich menu at the allowed size with readable Thai labels at phone size; stickers on transparent background with the required margin, plus main and tab images · ใคร: `art-director` ตัวใหม่ per batch
 5. Check (ตรวจ) by running `richmenu_check.py` or `sticker_check.py` (all must pass), then by eye on a real phone-size preview against `line.md` and the style lock sheet · ใคร: `design-critic` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)
 6. Fix the findings the lead has confirmed · ใคร: `art-director` ตัวใหม่
-7. Check (ตรวจ) again every earlier finding and the checker scripts, and compare the set with the brand kit · ใคร: `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)
+7. Check (ตรวจ) again: the lead runs the step 5 checker script and passes the output on, then every earlier finding is checked against it and the set is compared with the brand kit · ใคร: หัวหน้าทีม (script) · `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)
 8. Report: files, the button-area table or sticker list, checker output, and what the owner does next (upload in LINE OA Manager or Creators Market; publishing is `รออนุมัติ`) · ใคร: หัวหน้าทีม
 
 ## Done when

@@ -1,5 +1,9 @@
 # Changelog — graphic-design
 
+## 1.1.4 — 2026-12-31
+
+- playbook `icon-set` และ `line-asset`: หัวหน้าทีมรันสคริปต์ตรวจรอบสอง เดิมมอบให้ agent ที่รันสคริปต์ไม่ได้
+
 ## 1.1.3 — 2026-12-29
 
 - แม่แบบ `config.json`: `recompact` เปิดเป็นค่าเริ่มตาม superuser 5.9.0

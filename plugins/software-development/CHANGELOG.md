@@ -1,5 +1,11 @@
 # Changelog — software-development
 
+## 4.28.4 — 2026-12-31
+
+- playbook `ship`: มีทางจบเมื่อเจ้าของไม่ให้ push คือตรวจ diff ในเครื่อง แล้ววางคำสั่งไว้ใต้ รออนุมัติ
+- `test-automation`: เป้าคือทุกเส้นทางสำคัญมีการทดสอบ end-to-end ไม่ใช่ coverage 100%
+- ย่อคำอธิบายของ 6 skill เพราะรายการ skill รวมกันเกินงบ Claude Code จะตัดคำอธิบายทิ้ง
+
 ## 4.28.3 — 2026-12-29
 
 - แม่แบบ `config.json`: `recompact` เปิดเป็นค่าเริ่มตาม superuser 5.9.0

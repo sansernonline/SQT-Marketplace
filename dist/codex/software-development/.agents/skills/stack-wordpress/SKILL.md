@@ -1,6 +1,6 @@
 ---
 name: stack-wordpress
-description: Use when writing or fixing a WordPress plugin, ปลั๊กอิน WordPress
+description: Use to write or fix a WordPress plugin, ปลั๊กอิน WordPress
 ---
 
 # stack-wordpress — write WordPress plugins that do not become the next vulnerability report

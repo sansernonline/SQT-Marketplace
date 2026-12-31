@@ -24,9 +24,9 @@
 |---|---|---|---|
 | 1 | ออกแบบกลยุทธ์และตรวจความทนทาน OOS + Monte Carlo | `autonomous-trading` (ขั้น 1–2) | `backtests/<กลยุทธ์>-spec.md` · `backtests/<กลยุทธ์>-audit.md` |
 | 2 | สร้างตัวเชื่อม Settrade / MT5 / Alpaca Sandbox + Pre-trade Risk Engine & Kill Switch | `autonomous-trading` (ขั้น 3–4) | โค้ด connector + `risk_engine` + ผล dry-run negative tests |
-| 3 | ประเมินผล Paper Trading ≥ 30 รอบ และทำรายการ `รออนุมัติ` ก่อนเงินจริง | `autonomous-trading` (ขั้น 4–6) | `reviews/paper-gate-verdict.md` · รายการ `รออนุมัติ` |
+| 3 | ประเมินผล Paper Trading ≥ 30 วันทำการ และทำรายการ `รออนุมัติ` ก่อนเงินจริง | `autonomous-trading` (ขั้น 4–6) | `reviews/paper-gate-verdict.md` · รายการ `รออนุมัติ` |
 
-ใช้ต่อกัน: กลยุทธ์ใหม่ → 1 → (ผ่านเกณฑ์ OOS/Monte Carlo) → 2 → (ผ่าน dry-run และซ้อม ≥ 30 รอบ) → 3 · ต้องการตรวจ EA ที่ซื้อหรือได้มาจากคนอื่น → `ea-check` · เทรดมือทีละไม้ → `trading-prompt.md`
+ใช้ต่อกัน: กลยุทธ์ใหม่ → 1 → (ผ่านเกณฑ์ OOS/Monte Carlo) → 2 → (ผ่าน dry-run และซ้อม ≥ 30 วันทำการ) → 3 · ต้องการตรวจ EA ที่ซื้อหรือได้มาจากคนอื่น → `ea-check` · เทรดมือทีละไม้ → `trading-prompt.md`
 
 ---
 
@@ -74,7 +74,7 @@ playbook `autonomous-trading` (ขั้น 3–4) · agent `risk-manager` + `wo
 
 ---
 
-## 3. ประเมินผล Paper Trading ≥ 30 รอบ และทำรายการ `รออนุมัติ` ก่อนเงินจริง
+## 3. ประเมินผล Paper Trading ≥ 30 วันทำการ และทำรายการ `รออนุมัติ` ก่อนเงินจริง
 
 playbook `autonomous-trading` (ขั้น 4–6) · agent `risk-manager` + `reviewer` · skill `autonomous-trading` · `backtest-and-analytics` · `trade-journal`
 **ผลลัพธ์:** `reviews/paper-gate-verdict.md` · เช็กลิสต์ `รออนุมัติ` สำหรับเจ้าของบัญชีตัดสินใจเองว่าจะเปิดโหมดเงินจริงหรือไม่
@@ -87,7 +87,7 @@ playbook `autonomous-trading` (ขั้น 4–6) · agent `risk-manager` + `re
 
 ### ต้องมีในผลงาน
 
-1. ตรวจเกณฑ์ขั้นต่ำ: รันครบ ≥ 30 รอบ/เซสชันบน paper หรือยัง · ถ้ายังไม่ครบ ให้สรุปผลระหว่างทางและสถานะ `ยังไม่ครบเกณฑ์`
+1. ตรวจเกณฑ์ขั้นต่ำ: รันครบ ≥ 30 วันทำการบน paper หรือยัง และรันต่อจนมี 30 ไม้หรือครบ 3 เดือน แล้วแต่อะไรถึงก่อน · ถ้ายังไม่ครบ ให้สรุปผลระหว่างทางและสถานะ `ยังไม่ครบเกณฑ์`
 2. เทียบผล paper จริงกับ backtest ในช่วงเดียวกัน (win rate · Expectancy R · drawdown · slippage จริง · จำนวนครั้งที่ kill switch หรือ risk check ทำงาน)
 3. ตรวจรายการความพร้อมระบบ (reconnect · idempotent order ID · log rotation · ไม่เก็บ secret ใน repo)
 4. รายการ `รออนุมัติ` ให้เจ้าของบัญชีทำเอง: กรอก API key จริงในระบบความลับของเครื่อง · ยืนยันเพดานขาดทุนรายวัน/รายบัญชี · กดสลับโหมดเงินจริงด้วยขนาดเริ่มต้นเล็กสุด
