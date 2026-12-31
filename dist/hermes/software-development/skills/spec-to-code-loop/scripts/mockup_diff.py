@@ -6,7 +6,7 @@
 Usage (one screen per call):
   python mockup_diff.py --mockup mockup/App-mockup.html#screen=home --mockup-selector .frame \
       --app http://localhost:3000/#view=home --width 1360 --height 826 \
-      --mask ".clock;video;iframe" --out _to_delete/check/home.png [--limit 12.5] [--zone-limit 20] [--dom-limit 0]
+      --mask ".clock;video;iframe" --out .workspace/check/home.png [--limit 12.5] [--zone-limit 20] [--dom-limit 0]
   python mockup_diff.py --self-test
 A program that is not a web page (Windows, Flutter, terminal): pass a screenshot, --app shot.png (pixel layers only, no DOM layer).
 

@@ -33,7 +33,7 @@ export function loadTerms(path = join(HERE, 'internal-terms.json')) {
 }
 export function internalTermScope(rel, cfg) {
   if (cfg.allow.some((a) => new RegExp(a).test(rel))) return false;
-  if (/(^|\/)(node_modules|dist|_to_delete)\//.test(rel)) return false;
+  if (/(^|\/)(node_modules|dist|\.workspace|_to_delete)\//.test(rel)) return false;
   return cfg.readmes.includes(rel) || cfg.codeExts.some((x) => rel.endsWith(x));
 }
 export function internalTerms(text, cfg) {

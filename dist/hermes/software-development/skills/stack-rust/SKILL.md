@@ -35,7 +35,7 @@ Not for: writing less → `code-craft` · logging policy → `errors-and-logs` �
 
 ## Check before done
 - [ ] `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` pass.
-- [ ] `cargo test` is green for the whole suite (long output → `> _to_delete/test.txt 2>&1` then `tail -20`).
+- [ ] `cargo test` is green for the whole suite (long output → `> .workspace/test.txt 2>&1` then `tail -20`).
 - [ ] Every new behavior has a test that was red before the fix.
 - [ ] No `unwrap()` on outside input; no blocking call or held `std` lock inside `async fn`.
 - [ ] Money is not `f64`; stored times have a zone.

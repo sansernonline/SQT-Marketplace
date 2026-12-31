@@ -22,7 +22,7 @@ Every case you run → 1 GIF file that says which case it is, what was done, wha
 
 | File | Location |
 |---|---|
-| Per-step images + `run.json` (temporary) | `_to_delete/test-frames/<run-id>/` |
+| Per-step images + `run.json` (temporary) | `.workspace/test-frames/<run-id>/` |
 | GIF · full image of the failed step · `results.csv` | `qa/evidence/<run-id>/` |
 | Report | `qa/reports/<run-id>-test-report.md` |
 | Excel test cases | `qa/<Project>-test-cases.xlsx` |
@@ -50,7 +50,7 @@ Fill in `run.json` (the full format is at the top of [`scripts/make_evidence.py`
 
 ```bash
 # run from the project root · call the script by the full path of this skill's folder (write it in place of <โฟลเดอร์ skill test-evidence>)
-python "<โฟลเดอร์ skill test-evidence>/scripts/make_evidence.py" _to_delete/test-frames/2026-10-18-r1/run.json \
+python "<โฟลเดอร์ skill test-evidence>/scripts/make_evidence.py" .workspace/test-frames/2026-10-18-r1/run.json \
   --out qa/evidence/2026-10-18-r1 --report qa/reports/2026-10-18-r1-test-report.md
 ```
 
@@ -79,7 +79,7 @@ GIF look (set in the script, do not adjust by hand):
 | None yet, or built from `test-case-template.md` | `python "<โฟลเดอร์ skill test-case-template>/scripts/build-test-workbook.py" cases.csv qa/PRJ-test-cases.xlsx --results qa/evidence/<run-id>/results.csv` |
 | The user sent their own file (any layout) | `python "<โฟลเดอร์ skill test-evidence>/scripts/record_results.py" <ไฟล์ของผู้ใช้>.xlsx qa/evidence/<run-id>/results.csv -o qa/PRJ-test-cases.xlsx` |
 
-`record_results.py` looks in every sheet for a header row with a case id column (`ID` · `TC ID` · `Test Case ID` · `รหัส`) · it reuses an existing result column (`Status` · `ผล`) · if none exists, it adds these at the end of the table: **Result** · **Test result** · **Evidence** (a clickable link that opens the GIF) · it never overwrites the user's original file. To overwrite, move the old one to `_to_delete/<task>/backup/` first.
+`record_results.py` looks in every sheet for a header row with a case id column (`ID` · `TC ID` · `Test Case ID` · `รหัส`) · it reuses an existing result column (`Status` · `ผล`) · if none exists, it adds these at the end of the table: **Result** · **Test result** · **Evidence** (a clickable link that opens the GIF) · it never overwrites the user's original file. To overwrite, move the old one to `.workspace/<task>/backup/` first.
 
 ## 5 · Make the numbers believable
 
@@ -110,7 +110,7 @@ Example values (not rules): heartbeat every 60 s · push every 10 min · nonce o
 - [ ] The count in the report's summary table = the number of cases in `run.json` = the results in Excel
 - [ ] If the results judge an app or a loop: the exam was run against the old system · every uncounted item has a reason · "failed at setup" is separated from "fail" (item 5)
 - [ ] No real data or passwords in the images
-- [ ] Raw images are in `_to_delete/`, none left in `qa/`
+- [ ] Raw images are in `.workspace/`, none left in `qa/`
 - [ ] The scripts' own tests pass: `python "<โฟลเดอร์ skill test-evidence>/scripts/make_evidence.py" --self-test` · `python "<โฟลเดอร์ skill test-evidence>/scripts/record_results.py" --self-test`
 
 ## References

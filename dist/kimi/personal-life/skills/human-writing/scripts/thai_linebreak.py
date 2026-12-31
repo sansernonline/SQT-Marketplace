@@ -6,7 +6,7 @@ Fix: insert a zero-width space (U+200B, invisible on screen) between Thai words 
      · tag runs in .docx as Thai · report paragraphs set to distributed alignment
 
 Usage:
-  python thai_linebreak.py report.docx              fix in place · keep the original in _to_delete/ next to the file
+  python thai_linebreak.py report.docx              fix in place · keep the original in .workspace/ next to the file
   python thai_linebreak.py report.docx --check      check only, write nothing
   python thai_linebreak.py report.docx --align left set Thai paragraphs to left-aligned (or both = justified)
   python thai_linebreak.py ch1.md                   text file (before converting with pandoc)
@@ -142,7 +142,7 @@ def do_text(path: Path, check: bool):
 
 
 def backup(path: Path):
-    d = path.parent / "_to_delete"
+    d = path.parent / ".workspace"
     d.mkdir(exist_ok=True)
     shutil.copy2(path, d / f"{path.stem}.before-linebreak{path.suffix}")
 
@@ -185,7 +185,7 @@ def self_test():
             f.write_text("`สวัสดีครับ` สวัสดีครับ\n", encoding="utf-8")
             do_text(f, check=False)
             out = f.read_text(encoding="utf-8")
-            return out.startswith("`สวัสดีครับ`") and ZWSP in out and (Path(d) / "_to_delete" / "a.before-linebreak.md").exists()
+            return out.startswith("`สวัสดีครับ`") and ZWSP in out and (Path(d) / ".workspace" / "a.before-linebreak.md").exists()
 
     cases["a .md file skips code and backs up the original"] = text_file_case
     failed = 0

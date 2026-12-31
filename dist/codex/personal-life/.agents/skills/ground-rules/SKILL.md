@@ -37,7 +37,7 @@ The owner gives several asks in one message, and doing one of them then reportin
 **Build a tool, not handwork**
 - Mechanical work (same change in more than 10 places · many documents from a template · checking every row) becomes a script, tried on a sample first.
 - The tool gives the same result when rerun and prints what changed, what was skipped and what failed.
-- A one-off script goes in `_to_delete/`; a reused one goes in `scripts/`.
+- A one-off script goes in `.workspace/`; a reused one goes in `scripts/`.
 
 **Proceed on reversible work**
 - If the work can be undone, do it and let them look; do not ask "ให้ทำต่อไหม" after each step of ordered work.

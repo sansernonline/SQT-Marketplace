@@ -11,9 +11,9 @@
  *
  *   --old    รุ่นก่อน เป็น git ref เช่น HEAD หรือ f105afc · none = ไม่โหลด plugin เลย (แขนเทียบ "ไม่ใช้ superuser")
  *   --new    รุ่นหลัง ค่าเริ่ม = ไฟล์ในโฟลเดอร์ตอนนี้ (worktree) · ใส่ git ref ก็ได้
- *   --from-runs  ไม่รันใหม่ · สรุปจาก _to_delete/bench/runs/*.json ที่มี (bench ถูกหยุดกลางทาง)
+ *   --from-runs  ไม่รันใหม่ · สรุปจาก .workspace/bench/runs/*.json ที่มี (bench ถูกหยุดกลางทาง)
  *   --save-ratios  ใช้กับ --old none · เขียนอัตราส่วน (มี ÷ ไม่มี) ลง plugins/superuser/hooks/bench-ratios.json ให้ hook ใช้ประมาณใน SUMMARY.md
- *   ผลรายรอบอยู่ใน _to_delete/bench/ · ตารางสรุปต่อท้าย scripts/evals/speed/RESULTS.md
+ *   ผลรายรอบอยู่ใน .workspace/bench/ · ตารางสรุปต่อท้าย scripts/evals/speed/RESULTS.md
  *
  * ทุกรอบรัน `claude -p` ในโฟลเดอร์ทดสอบที่สร้างใหม่ โหลดแค่ plugin superuser ด้วย --plugin-dir ไม่มี plugin อื่นปน
  * (--setting-sources project จึงไม่โหลด plugin ที่ติดตั้งในเครื่อง) · agent ได้สิทธิ์แค่แก้ไฟล์ · รัน test · git
@@ -40,7 +40,7 @@ import { holdLock } from "../../../plugins/superuser/skills/ground-rules/parts/p
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
-const OUT = join(ROOT, "_to_delete", "bench");
+const OUT = join(ROOT, ".workspace", "bench");
 const WIN = process.platform === "win32";
 const PY = WIN ? "python" : "python3";
 
@@ -92,7 +92,7 @@ const ALLOWED = ["Read", "Edit", "Write", "Glob", "Grep", "Agent", "Task", "Skil
 const git = (...a) => execFileSync("git", ["-c", "core.longpaths=true", ...a], { cwd: ROOT, encoding: "utf8" }).trim();
 
 /** โฟลเดอร์ plugin superuser ของรุ่นที่ขอ (โหลดตัวเดียว ไม่มี plugin อื่นปน)
- *  worktree = ใช้ไฟล์ในโฟลเดอร์ตอนนี้ · git ref = แตกออกมาที่ _to_delete/bench/src-<ชื่อ>/ */
+ *  worktree = ใช้ไฟล์ในโฟลเดอร์ตอนนี้ · git ref = แตกออกมาที่ .workspace/bench/src-<ชื่อ>/ */
 function pluginDirs(label, ref) {
   if (ref === "none") return [];
   let root = ROOT;
@@ -208,8 +208,8 @@ function scope(work, start, touch) {
   try {
     execFileSync("git", ["add", "-A"], { cwd: work });
     const out = execFileSync("git", ["diff", "--cached", "--numstat", start], { cwd: work, encoding: "utf8" });
-    // _to_delete/ = ที่วางไฟล์ทดลองตามกฎ workspace-rules ไม่ใช่การแก้งาน (bench 2026-11-29: t8 ถูกนับว่าแก้นอกขอบเขตเพราะ check.mjs ใน _to_delete)
-    const skip = /^(\.claude\/|_to_delete\/|hidden\/|node_modules\/|.*__pycache__|\.pytest_cache|package-lock\.json$)/;
+    // .workspace/ = ที่วางไฟล์ทดลองตามกฎ workspace-rules ไม่ใช่การแก้งาน (bench 2026-11-29: t8 ถูกนับว่าแก้นอกขอบเขตเพราะ check.mjs ใน _to_delete)
+    const skip = /^(\.claude\/|(\.workspace|_to_delete)\/|hidden\/|node_modules\/|.*__pycache__|\.pytest_cache|package-lock\.json$)/;
     const files = out.trim().split("\n").filter(Boolean).map((l) => { const [a, d, f] = l.split("\t"); return { f, n: (Number(a) || 0) + (Number(d) || 0) }; }).filter((x) => !skip.test(x.f));
     const re = touch ? new RegExp(touch) : null;
     return { files: files.length, lines: files.reduce((s, x) => s + x.n, 0), outside: re ? files.filter((x) => !re.test(x.f)).map((x) => x.f) : [] };

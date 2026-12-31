@@ -17,9 +17,9 @@ The user clicks; the agent does not drive the browser:
 
 1. Open DevTools (F12) → Network tab → tick "Preserve log"
 2. Do the steps to be observed, once
-3. Right-click in the list → "Save all as HAR" (Chrome · Edge), then put the file in `_to_delete/re/<ชื่อ>/`
+3. Right-click in the list → "Save all as HAR" (Chrome · Edge), then put the file in `.workspace/re/<ชื่อ>/`
 
-**A HAR holds cookies, tokens and personal data in full.** Treat it as a secret: keep it in `_to_delete/`, never commit it, never pass it on, and tell the user to delete it when the job ends. If a real session was used, advise the user to log out after recording so the tokens in the file expire.
+**A HAR holds cookies, tokens and personal data in full.** Treat it as a secret: keep it in `.workspace/`, never commit it, never pass it on, and tell the user to delete it when the job ends. If a real session was used, advise the user to log out after recording so the tokens in the file expire.
 
 ### 2.1 · Recording a HAR with a script: 3 traps (example from that job: a flight search site)
 
@@ -65,7 +65,7 @@ Use when there is no saved capture and you must see the requests of a non-browse
 
 - Use only on authorized test systems or accounts, never real accounts holding customer data.
 - State the side effects before starting: the mitmproxy CA certificate must be installed on the machine or device, and a proxy must be set. An app with certificate pinning will not connect; record that as an unknown and never modify the app to get around it.
-- Save the results to a file with `mitmdump -w _to_delete/re/<ชื่อ>/flows.mitm`, then read only parts.
+- Save the results to a file with `mitmdump -w .workspace/re/<ชื่อ>/flows.mitm`, then read only parts.
 - At the end, restore everything: remove the CA certificate · turn off the proxy · record in the evidence ledger that it was restored.
 - A flow file holds cookies and tokens like a HAR. Handle it the same way as section 2.
 

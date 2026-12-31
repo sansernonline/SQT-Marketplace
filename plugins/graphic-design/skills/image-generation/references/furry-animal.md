@@ -12,7 +12,7 @@ Checked 2026-12-25: the sample cat in `assets/furry-cat/` rendered at 1200 × 13
 4. Render, then open the PNG with `Read` at full size and at 400 px wide.
 
 ```bash
-python <skill>/scripts/fur_render.py <job>/job.json --out _to_delete/<date>-<job>/animal.png
+python <skill>/scripts/fur_render.py <job>/job.json --out .workspace/<date>-<job>/animal.png
 ```
 
 ## Layer order (back to front)

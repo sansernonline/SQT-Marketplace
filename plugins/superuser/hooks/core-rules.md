@@ -1,4 +1,4 @@
-<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:d7877cfde29a -->
+<!-- สำเนาที่ scripts/sync/sync-superuser.mjs สร้างจาก scripts/install/CLAUDE.global.md · ห้ามแก้ไฟล์นี้ แก้ที่ต้นฉบับ · sha256:7e20f0902c45 -->
 <!-- sqt-core-rules -->
 # Personal rules (all projects)
 
@@ -30,7 +30,7 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 - **File over 300 lines: read only the part you need**
 - **Searching many files at unknown locations: send a subagent** and say what to bring back
 - **`grep`/`rg` always get `--glob` and end with `| head -50`**
-- **Write intermediate results to `_to_delete/`** and read only what you use · output may be long → `wc -l` first · `test` `build` `install` go to a file, then `tail`
+- **Write intermediate results to `.workspace/`** and read only what you use · output may be long → `wc -l` first · `test` `build` `install` go to a file, then `tail`
 - **Edit in place, never overwrite the whole file** · **do not re-read a file after editing** · **do not paste what you just wrote**, name the edited lines only
 - **Testing is yours, free, no people**: rebuild the stack, make a QA account, drive the browser or API, test → fix → retest until it passes · a paid account or API → a free stand-in in local Docker `<project>-<service>-qa` (Ollama for LLM APIs · mock) · test signing → self-signed · tests needing people → skip and log · never hand a test to the owner (`autonomy`)
 - **Ask the owner nothing; decide**: order · scope · format · screens · numbers · price · budget · license · law → research + 3-agent vote (+ `payoff` for money), unclear → loses least if wrong · "where is X" → search the machine · only owner-only actions (card · key · sign · login) and approval of irreversible actions (`ยืนยันก่อน`) reach the owner, as notices · a skill saying "ask once" → decide instead · no closing questions
@@ -67,8 +67,8 @@ The hook announces `skill ที่ต้องเปิด` (skills to open) �
 
 ## Files and git
 
-- Temp files go in `_to_delete/<YYYY-MM-DD>-<topic>/` at the project root · list outside paths in its `paths.txt` · closed → clear it yourself, no approval (`clear-task.mjs`) · searches skip `_to_delete/`
-- **Source code: a root folder named like the project, lowercase with `-`** · the root holds only `ref/` `docs/` `mockup/` `assets/` `qa/` `_to_delete/` `.claude/` and the code folder · README CHANGELOG and config files live in the code folder
+- Temp files go in `.workspace/<YYYY-MM-DD>-<topic>/` at the project root · list outside paths in its `paths.txt` · closed → clear it yourself, no approval (`clear-task.mjs`) · searches skip `.workspace/`
+- **Source code: a root folder named like the project, lowercase with `-`** · the root holds only `ref/` `docs/` `mockup/` `assets/` `qa/` `.workspace/` `.claude/` and the code folder · README CHANGELOG and config files live in the code folder
 - Never delete user files without asking · before overwriting a user's file or a sent one, back it up to the task's `backup/`
 - New file names: `workspace-rules/document-naming` (lowercase with `-`, project name exactly as `ชื่อโปรเจกต์` in CONTEXT.md, no spaces, Thai, emoji, final, new · dates `YYYY-MM-DD`) · a task skill wins
 - ID card numbers · account numbers · passwords · OTP never go in work files or logs (keep only the last 4 digits) · the one exception: a QA account the agent made on a test server keeps its password in the project's git-ignored `.env.qa` · mask personal data in screenshots

@@ -937,10 +937,10 @@ if (existsSync(factsFile)) checkFacts(JSON.parse(readFileSync(factsFile, 'utf8')
   return existsSync(p) ? readFileSync(p, 'utf8') : null;
 });
 
-// ไฟล์ .md ที่คนและ agent อ่าน (ไม่นับ dist/ ซึ่ง build มาจากที่นี่ และ _to_delete/) — ตรวจตาราง และคำที่เลิกใช้
+// ไฟล์ .md ที่คนและ agent อ่าน (ไม่นับ dist/ ซึ่ง build มาจากที่นี่ และ .workspace/) — ตรวจตาราง และคำที่เลิกใช้
 function markdownFiles(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (['dist', '_to_delete', 'node_modules', '.git'].includes(e.name)) continue;
+    if (['dist', '.workspace', '_to_delete', 'node_modules', '.git'].includes(e.name)) continue;
     const p = join(dir, e.name);
     if (e.isDirectory()) markdownFiles(p, out);
     else if (e.name.endsWith('.md')) out.push([p.slice(ROOT.length + 1).replace(/\\/g, '/'), readFileSync(p, 'utf8')]);
@@ -1066,7 +1066,7 @@ for (const p of plugins) {
 for (const m of bigSkills(skillSizes)) warn('plugins/*/skills/*/SKILL.md', m);
 for (const m of bigSkillsNoSub(skillSizes)) warn('plugins/*/skills/*/SKILL.md', m);
 for (const d of ['plugins', 'scripts'].filter((x) => existsSync(join(ROOT, x))))
-  for (const f of walkFiles(join(ROOT, d), ['.json', '.mjs']).filter((x) => !/[\\/](node_modules|dist|_to_delete)[\\/]/.test(x)))
+  for (const f of walkFiles(join(ROOT, d), ['.json', '.mjs']).filter((x) => !/[\\/](node_modules|dist|\.workspace|_to_delete)[\\/]/.test(x)))
     for (const m of controlChars(relOf(f), readFileSync(f, 'utf8'))) err(m.split(' ')[0], m.slice(m.indexOf(' ') + 1));
 const contextFile = join(ROOT, '.claude', 'superuser', 'CONTEXT.md');
 if (existsSync(contextFile)) for (const m of decisionRows(readFileSync(contextFile, 'utf8'))) warn('.claude/superuser/CONTEXT.md', m);

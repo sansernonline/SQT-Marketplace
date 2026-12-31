@@ -55,7 +55,7 @@ Wrap full-suite and load-test commands in `superuser` `ground-rules/parts/princi
 - Load test data holds no real customer names, phone numbers or orders (`pdpa-compliance`). A load run must not send real money, email, SMS or orders.
 - An app-verifier script never touches the real database, never calls a paid external API, never sends a real message, and never solves a CAPTCHA. Test accounts go in a test-data file, never real passwords.
 - The verifier script never passes empty: if the feature name is missing, or the app does not start, it exits with an error.
-- An app verifier starts from what the project already has: the start command in the README or `package.json`, the browser and test runner already installed (no fresh browser download), and any existing check script, which you extend and repair rather than rewrite, because its checks record what the team already agreed to test. It is 2 pieces: a check script in the test folder that starts the app on a free port, reads the result from the screen, DOM or console, and stops the app itself; and a short skill or note that tells agents how to run it, how to read the result, and what not to do. Evidence from each run (screenshots, logs) goes to `_to_delete/verify-runs/<time>/`, not into the repo.
+- An app verifier starts from what the project already has: the start command in the README or `package.json`, the browser and test runner already installed (no fresh browser download), and any existing check script, which you extend and repair rather than rewrite, because its checks record what the team already agreed to test. It is 2 pieces: a check script in the test folder that starts the app on a free port, reads the result from the screen, DOM or console, and stops the app itself; and a short skill or note that tells agents how to run it, how to read the result, and what not to do. Evidence from each run (screenshots, logs) goes to `.workspace/verify-runs/<time>/`, not into the repo.
 - If the app is broken, say the app is wrong, not the check, and write a bug report with `qa-docs` even when you also fix the app, so the defect stays on record. Never edit a verify step or its expected value just to make it pass, and never drop a feature's check because it is hard to test.
 - Upkeep changes go in one commit or pull request, made only when the user asks.
 
@@ -139,7 +139,7 @@ Label every check: `emulator` means the data path is right, and `เครื่
 ├─ <project-name>/test/e2e/verify.*         script that drives the real app and opens and closes it itself (in the code folder, see project-bootstrap)
 │                                           the list of features and checks lives only in this file (the feature map)
 ├─ .claude/skills/verify-<project>/SKILL.md   how to run · how to read results · what not to do (at the root, where Claude Code looks)
-└─ _to_delete/verify-runs/                  evidence from each run — the script finds paths from its own location, so it does not depend on the folder it runs from
+└─ .workspace/verify-runs/                  evidence from each run — the script finds paths from its own location, so it does not depend on the folder it runs from
 ```
 
 (Codex · Gemini use `.agents/skills/` · `skills/` instead of `.claude/skills/`.) The Flutter Android example (`lumio-light-meter/test/e2e/verify.mjs`, Node driving `adb`) is summarized in [`android-native.md`](android-native.md).
@@ -167,7 +167,7 @@ Label every check: `emulator` means the data path is right, and `เครื่
    - For an app that reads hardware (sensor · camera · GPS), feed values known in advance, through the emulator (`adb emu sensor set light 420`, virtual camera) or a fake data source that can be turned on only in a debug build. Label every check `emulator` or `เครื่องจริง` (real device), because real sensor accuracy cannot be proven on an emulator. If it has not run on a real device, write "ยังไม่ได้ตรวจบนเครื่องจริง" (not yet checked on a real device).
 
 3. **Write `test/e2e/verify.*`** so it opens the app itself on a port that does not clash (mobile: install the APK and clear app data), seeds test data, and waits until ready **with a time limit** (web: if it is not up in 10 seconds, count it as failed · mobile: set separate times for build · emulator boot · app start · each check, see the reference). Always close the app at the end, and a second run must give the same result (`ground-rules/principle-build-a-tool-not-handwork`).
-   - **For a web app or API that needs a server started first**, use [`scripts/with_server.py`](../scripts/with_server.py). It starts the server, waits for the port, runs the script, then shuts everything down. For example `python -I scripts/with_server.py --server "npm run dev" --port 5173 -- node test/e2e/verify.mjs` (start several servers by repeating `--server` and `--port` · logs go to `--log-dir`, default `_to_delete/with-server-logs`, created automatically if missing). For dynamic apps, wait for `networkidle` (Playwright `page.wait_for_load_state("networkidle")`) or `data-ready="true"` before reading the DOM. Never guess with `sleep`.
+   - **For a web app or API that needs a server started first**, use [`scripts/with_server.py`](../scripts/with_server.py). It starts the server, waits for the port, runs the script, then shuts everything down. For example `python -I scripts/with_server.py --server "npm run dev" --port 5173 -- node test/e2e/verify.mjs` (start several servers by repeating `--server` and `--port` · logs go to `--log-dir`, default `.workspace/with-server-logs`, created automatically if missing). For dynamic apps, wait for `networkidle` (Playwright `page.wait_for_load_state("networkidle")`) or `data-ready="true"` before reading the DOM. Never guess with `sleep`.
 
 4. **Keep the feature list as data in the script.** Go through the menu · routes · command list · SRS, and write 1 group per feature with 1 line per check (`what to do → what must be seen`). Cover at least 3 main features and 1 error case per feature. **Every check starts from a clean state**, can run alone or in a different order, and prints `PASS/FAIL` with expected and actual values.
 5. **The script must never pass emptily** (pass without really checking anything). If a feature name does not exist, exit 1. If the app does not come up, exit 1. If no check ran, exit 1 (checking 0 items counts as broken, not as a pass).
@@ -175,7 +175,7 @@ Label every check: `emulator` means the data path is right, and `เครื่
    - **Make sure you read the latest screen**: delete the old result file before each new read, and tap only when the target position has been steady for 2 reads in a row. If the screen cannot be read because the app never stops redrawing, treat it as an app bug, not a script bug.
 6. **Prove the script catches wrong behavior** by breaking the app in 1 place temporarily. Run it, it must `FAIL`, and then restore the change.
 7. **Prove the skill works in practice** by sending a fresh `qa-tester` agent that has never seen the code. It uses only this skill to test 1 feature from opening the app to taking a screenshot of the result. Wherever it gets stuck, fix the skill at that point.
-8. **Keep the evidence in `_to_delete/verify-runs/<time>/`**, both screenshots and test logs, apart from the code (it is temporary: kept until delivery, then cleared with the task per `superuser:workspace-rules` temp-file-discipline step 10).
+8. **Keep the evidence in `.workspace/verify-runs/<time>/`**, both screenshots and test logs, apart from the code (it is temporary: kept until delivery, then cleared with the task per `superuser:workspace-rules` temp-file-discipline step 10).
 
 ## Testing contract
 
@@ -259,7 +259,7 @@ Source: code.claude.com/docs/en/skills (read 2026-10-23) · the version numbers 
 | A contract for in-app testing: `data-testid` · `data-ready` · reset endpoint behind a flag · a lockable clock (`clock`) | It drives the app from what it sees and does not force the app to prepare anchors |
 | A feature map as data in the script `test/e2e/verify.*` that prints `PASS/FAIL` with expected and actual · 0 items checked = exit 1 | The recipe is in human language in SKILL.md |
 | Proof that it catches wrong things (break 1 spot and it must FAIL) and a new `qa-tester` agent can really use it | — |
-| Evidence of every run in `_to_delete/verify-runs/` · can drive native mobile · CLI · API, not just web | — |
+| Evidence of every run in `.workspace/verify-runs/` · can drive native mobile · CLI · API, not just web | — |
 
 ## Decision
 
@@ -726,7 +726,7 @@ thresholds: {
 
 - `abortOnFail` stops the run when a threshold fails midway, instead of pounding the system to the end · `delayAbortEval` waits to collect samples before judging
 - Every number in the script (rate · VU · stages) is a **default, not measured** value. Adjust per section 1.
-- Run: `k6 run -e TEST_TYPE=smoke -e TARGET_ENV=staging -e BASE_URL=https://staging.example.com assets/load-test.js > _to_delete/k6.log 2>&1; tail -40 _to_delete/k6.log` (k6 prints a long progress log for as long as the run lasts, so read only the closing summary)
+- Run: `k6 run -e TEST_TYPE=smoke -e TARGET_ENV=staging -e BASE_URL=https://staging.example.com assets/load-test.js > .workspace/k6.log 2>&1; tail -40 .workspace/k6.log` (k6 prints a long progress log for as long as the run lasts, so read only the closing summary)
 
 ## 5 · Reading the result
 
@@ -1669,7 +1669,7 @@ Not for: browser E2E (Playwright/Cypress) → `e2e-testing-patterns.md` · a rea
 
 ## Check before done
 - [ ] Existing or SDK-shipped framework used; a newly installed one was asked or recorded under "ตัดสินใจเอง"
-- [ ] `npm test` / `dotnet test` / `pytest` / `flutter test` passes from a clean machine with no extra setup (long output → `> _to_delete/test.txt 2>&1` then `tail -20`)
+- [ ] `npm test` / `dotnet test` / `pytest` / `flutter test` passes from a clean machine with no extra setup (long output → `> .workspace/test.txt 2>&1` then `tail -20`)
 - [ ] The unit suite finishes in 10 seconds
 - [ ] Shuffled order still all green (pytest: `pytest-randomly` then plain `pytest` · Vitest: `--sequence.shuffle` · Jest: `--randomize` · Flutter: `--test-randomize-ordering-seed random`)
 - [ ] 3 repeated runs give the same result
@@ -1756,14 +1756,14 @@ Run every build, test and run command from inside this folder. In languages that
 
 **Root rules (the top level of the project folder):**
 - Hold only what is in the `project-docs` → `references/project-doc-set.md` item 1 layout. Exceptions are declared in the project's README. README, CHANGELOG and config files live in the repo. Received `.docx`/`.xlsx` files go in `ref/`. Ones we write go in `docs/`.
-- **Temporary files never live at the root.** If a temp file an agent created lands at the root, move it into `_to_delete/` at once.
+- **Temporary files never live at the root.** If a temp file an agent created lands at the root, move it into `.workspace/` at once.
 - Folder and file names in the repo are lowercase with hyphens and no spaces. **The exception is a language with its own convention.** Follow that language.
 
 ---
 
 ## 2 · README — broad outline, then survey the project before choosing sections
 
-Open [`references/readme-workflow.md`](references/readme-workflow.md) before writing a README: layer 1 outline, layer 2 survey (record it in `_to_delete/readme-survey.md`), layer 3 choice of sections.
+Open [`references/readme-workflow.md`](references/readme-workflow.md) before writing a README: layer 1 outline, layer 2 survey (record it in `.workspace/readme-survey.md`), layer 3 choice of sections.
 
 > **Every command must have been run on a clean machine.** Most READMEs are wrong because the author
 > already has everything on their own machine and cannot see the missing steps.
@@ -1787,13 +1787,13 @@ Set up `.editorconfig`, `.gitattributes` (`end_of_line = lf`), a formatter and a
 
 Tick `[x]` only for items you **ran or opened in this round**. For an item not yet built or run, write `[ ]` and say what is pending. For an item that does not apply to this project, write `N/A — <reason>`.
 
-- [ ] `README.md` answers the layer 1 questions the project has content for · sections and commands come from the layer 2 survey results (`_to_delete/readme-survey.md` exists) · commands have been run on a clean machine
+- [ ] `README.md` answers the layer 1 questions the project has content for · sections and commands come from the layer 2 survey results (`.workspace/readme-survey.md` exists) · commands have been run on a clean machine
 - [ ] `.claude/superuser/CONTEXT.md` section "กติกา" has the line `- **ชื่อโปรเจกต์:** <Name>` with the name the owner agreed, in its exact case, before the first file is named (`workspace-rules/document-naming` section 2) · the README `# ` heading starts with the same name
 - [ ] The root matches the layout in `project-docs` → `references/project-doc-set.md` item 1 (repo named as the lowercase project name joined by `-` · an ecosystem uses `ecosystem/`) and has no temp files or `.docx` at the root
 - [ ] Add-ons and sub-programs of the app live in `<project-name>/extension/<name>/`, each with its own README and a CI build, or `N/A` when the app has none
 - [ ] `.env.example` lists every value with comments. If the project reads no environment variables at all (for example an offline mobile app), do not create it, but write "ไม่มีค่าตั้งภายนอก" (no external settings) in the README
 - [ ] `.editorconfig` · `.gitattributes` · formatter · linter are set up, and CI checks them
-- [ ] `.gitignore` covers `.env` · build folders · `_to_delete/` · Android: `key.properties` · `*.jks` · `*.keystore`
+- [ ] `.gitignore` covers `.env` · build folders · `.workspace/` · Android: `key.properties` · `*.jks` · `*.keystore`
 - [ ] `docs/README.md` is an index, with an owner for each document
 - [ ] `CHANGELOG.md` has an "ยังไม่ปล่อย" heading waiting
 - [ ] At least 1 test runs and passes, to prove the layout works
@@ -1913,7 +1913,7 @@ The rules are in `SKILL.md` item 1. The root tree is in `project-docs` → `refe
   .env.example           ← every required value (see config-and-secrets) · only when the project really reads environment variables
   .editorconfig          ← item 4
   .gitattributes
-  .gitignore             ← build output · secrets · `_to_delete/`
+  .gitignore             ← build output · secrets · `.workspace/`
   src/                   ← the real code (or the layout the stack expects, per `SKILL.md` item 1)
   tests/                 ← required in .NET · Flutter (`test/`) · Node and Python keep only integration and e2e here (unit tests sit beside the code files) — the stack table is at the end of this file
   scripts/               ← setup, seed, migrate — scripts a person has to run
@@ -1942,7 +1942,7 @@ When another skill writes `tests/` or `test/`, read it as "the test folder of th
 
 These are the parts of `SKILL.md` section 1 that only some runs need. The root rule, the code folder name and the root rules stay in `SKILL.md`.
 
-Inside `<project-name>/` (lowercase project name, words joined by `-`): `README.md` (item 2) · `CHANGELOG.md` · `ARCHITECTURE.md` · `CONTRIBUTING.md` · `LICENSE` (these 3 only when the conditions in `references/readme-skeleton.md` section 2 apply) · `.env.example` (only when the project really reads environment variables · `web-service-essentials`) · `.editorconfig` · `.gitattributes` · `.gitignore` (build output · secrets · `_to_delete/`) · `src/` (unit tests sit beside the code files · `code-craft` → `references/readable-code.md` item 7) · `tests/` (integration · e2e only, or stacks whose tools require it, see "Exceptions by stack" below) · `scripts/` (setup · seed · migrate). The annotated tree is in [`references/code-folder.md`](code-folder.md). ADRs (architecture decision records) and runbooks live in `docs/` at the root, not in the code folder (`project-docs` → `references/project-doc-set.md` item 1).
+Inside `<project-name>/` (lowercase project name, words joined by `-`): `README.md` (item 2) · `CHANGELOG.md` · `ARCHITECTURE.md` · `CONTRIBUTING.md` · `LICENSE` (these 3 only when the conditions in `references/readme-skeleton.md` section 2 apply) · `.env.example` (only when the project really reads environment variables · `web-service-essentials`) · `.editorconfig` · `.gitattributes` · `.gitignore` (build output · secrets · `.workspace/`) · `src/` (unit tests sit beside the code files · `code-craft` → `references/readable-code.md` item 7) · `tests/` (integration · e2e only, or stacks whose tools require it, see "Exceptions by stack" below) · `scripts/` (setup · seed · migrate). The annotated tree is in [`references/code-folder.md`](code-folder.md). ADRs (architecture decision records) and runbooks live in `docs/` at the root, not in the code folder (`project-docs` → `references/project-doc-set.md` item 1).
 
 **Extensions and sub-programs go in `extension/`.** When the app ships add-ons or small companion programs that belong to it (a browser extension · an IDE or app plugin · a hook client or CLI · an SDK · a tray helper · a worker that cannot run alone), put each one in `<project-name>/extension/<name>/`, named lowercase with `-` (`extension/chrome/` · `extension/hook-client/` · `extension/sdk-python/`). The folder is always named `extension/` (never `plugins/` `addons/` `packages/` `tools/`), so whoever opens the repo sees the main app first and every add-on in one place. Each `extension/<name>/` has its own README (what it extends · how to build and run · how it talks to the main app) and its own build and tests in its own stack's layout; CI builds and tests every one, and a workspace tool (pnpm · npm · Cargo · .NET solution) lists `extension/*`. The main app's code stays in `src/` (or the stack's folder). Create `extension/` when the first add-on is written, not in advance. An add-on that grows its own doc set (SRS · mockup · its own release cycle) is a sub-project: move it to `ecosystem/` per `project-docs` → `references/project-doc-set.md` item 1.
 
@@ -2163,7 +2163,7 @@ READMEs differ from job to job. A web app · library · CLI (Command-Line Interf
 What is this and who uses it → what must be on the machine → install and run → configure → common commands (test) → project structure → architecture → build → deploy → troubleshooting → contributing → contact → license
 Drop any question the project has nothing for. The exception is "configure", which must say there are no external settings.
 
-**Layer 2 · Survey before writing (every time).** Record the results in `_to_delete/readme-survey.md` and use them to decide layer 3.
+**Layer 2 · Survey before writing (every time).** Record the results in `.workspace/readme-survey.md` and use them to decide layer 3.
 1. **Read the project:** package manifest files (`package.json` · `*.csproj` · `pyproject.toml` · `pubspec.yaml` and so on) · version-pin files · `Dockerfile` / `compose` · CI (Continuous Integration) files · `Makefile` / scripts · `.env.example` · top-level folders → this gives the project type, stack, the commands that really exist and the system's components (`code-craft` if the code is large).
 2. **Search the official documentation for that stack** (`research-with-sources`): install, run, test and build commands, and which files to commit, for the version the project uses. Never put commands from memory or from the fallback table into the README without checking them.
 3. **Look at 2–3 READMEs of well-known projects of the same type** (search by project type + stack) to see which extra sections readers in that field expect. For example, a library has code samples and a table of supported versions · a CLI has command options · infra has what to prepare in the cloud account · a mobile app has flavors and how to sign the app.

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // ชั้น 1–2 ของ docs/SKILL-SCORECARD.md: ให้ระดับต่อ skill จากผลรันจริง ด้วยสูตรใน speed/stats.mjs · ไม่เรียก claude ไม่เสียเงิน
-//   node scripts/evals/skill-grades.mjs                                   อ่าน plugins/<p>/evals/results/*/aggregate-result.json และ _to_delete/eval-<p>*.json ทุกไฟล์
+//   node scripts/evals/skill-grades.mjs                                   อ่าน plugins/<p>/evals/results/*/aggregate-result.json และ .workspace/eval-<p>*.json ทุกไฟล์
 //   node scripts/evals/skill-grades.mjs --results <ไฟล์ .json หรือโฟลเดอร์>  ผลจาก `claude plugin eval --json` (ใส่ซ้ำได้หลายชุด)
-//   ผ่าน plugin-eval.mjs ต้องส่ง `--json _to_delete/eval-<plugin>.json` เพราะมันรันบนสำเนาชั่วคราว ผลไม่ลง plugins/<p>/evals/results/
-//   node scripts/evals/skill-grades.mjs --triggers _to_delete/triggers/current   รวม recall จากชุด scripts/evals/triggers (ไฟล์ <id>-<n>.json)
+//   ผ่าน plugin-eval.mjs ต้องส่ง `--json .workspace/eval-<plugin>.json` เพราะมันรันบนสำเนาชั่วคราว ผลไม่ลง plugins/<p>/evals/results/
+//   node scripts/evals/skill-grades.mjs --triggers .workspace/triggers/current   รวม recall จากชุด scripts/evals/triggers (ไฟล์ <id>-<n>.json)
 //   ตัวเลือก: --plugin <ชื่อ> · --md <ไฟล์> · --threshold 0.8 (รอบผ่านเมื่อคะแนน ≥ ค่านี้) · --k 3 (pass^k) · --self-test
 // ระดับ (SKILL-SCORECARD หัวข้อ 4): B = recall ≥ 0.90 · false trigger ≤ 0.10 · ผ่านแขนมี skill ≥ 0.80 ที่ ≥ 3 รอบ
 //   A* = B และขอบล่างของ uplift > 0 ที่ ≥ 10 รอบต่อแขน (* = ยังต้องใช้จริง 30 วันโดยไม่มีผู้ใช้แก้เรื่องเดิมซ้ำ จึงเป็น A เต็ม)
@@ -207,7 +207,7 @@ function main() {
   const threshold = Number(opts("--threshold")[0] ?? 0.8), k = Number(opts("--k")[0] ?? 3);
   const onlyPlugin = opts("--plugin")[0], mdPath = opts("--md")[0];
 
-  // plugin จาก path: plugins/<plugin>/evals/results/... (รัน claude plugin eval ตรง) หรือ _to_delete/eval-<plugin>.json (ผ่าน plugin-eval.mjs ที่รันบนสำเนาชั่วคราว)
+  // plugin จาก path: plugins/<plugin>/evals/results/... (รัน claude plugin eval ตรง) หรือ .workspace/eval-<plugin>.json (ผ่าน plugin-eval.mjs ที่รันบนสำเนาชั่วคราว)
   const plugins = readdirSync(join(ROOT, "plugins"));
   const pluginOfPath = (p) => {
     const posix = p.replace(/\\/g, "/");
@@ -217,7 +217,7 @@ function main() {
     return inPlugins ?? byName ?? "?";
   };
   const defaultPaths = [...plugins.map((p) => join(ROOT, "plugins", p, "evals", "results")),
-    ...(isDir(join(ROOT, "_to_delete")) ? readdirSync(join(ROOT, "_to_delete")).filter((f) => /^eval-.*\.json$/.test(f)).map((f) => join(ROOT, "_to_delete", f)) : [])];
+    ...[".workspace", "_to_delete"].map((home) => join(ROOT, home)).filter(isDir).flatMap((dir) => readdirSync(dir).filter((f) => /^eval-.*\.json$/.test(f)).map((f) => join(dir, f)))];
   const resultPaths = opts("--results").length ? opts("--results") : defaultPaths;
   const files = findResultFiles(resultPaths).filter((f) => !onlyPlugin || pluginOfPath(f) === onlyPlugin);
   const acc = {};

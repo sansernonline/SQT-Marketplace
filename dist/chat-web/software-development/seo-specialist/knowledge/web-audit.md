@@ -563,7 +563,7 @@ Checked 2026-10-23.
 ## Steps
 
 1. **Set the scope** — a list of URLs: the home page · the 3 most-visited pages · 1 key form page · pages with a carousel or animation · check both mobile and desktop · if the site has 2 languages, check both Thai and English
-2. **Run the automatic tools** (section 2). Save every run to `_to_delete/audit/<date>/` with the URL · tool and version · mobile or desktop
+2. **Run the automatic tools** (section 2). Save every run to `.workspace/audit/<date>/` with the URL · tool and version · mobile or desktop
 3. **Check by hand against the checklist** (section 1) — tools catch only what can be measured as a number. A person must check focus order · what `alt` text means · full keyboard use · and content with motion turned off.
 4. **Rank by severity**, then write the report from the template (section 5)
 5. **Fix the 10 repeat findings** (section 6) first, then measure again with the same command and compare the numbers before and after
@@ -640,7 +640,7 @@ Criteria from w3.org/TR/WCAG22 (Recommendation 2024-12-12 · read 2026-10-23) ·
 
 | Tool | Command | What it measures | Licence |
 |---|---|---|---|
-| Lighthouse CLI | `npx lighthouse <url> --only-categories=performance,accessibility --output html --output json --output-path _to_delete/audit/home.html` · for desktop add `--preset=desktop` · with no display use `--chrome-flags="--headless"` | performance score · accessibility score · LCP · CLS · TBT (lab) | Apache-2.0 |
+| Lighthouse CLI | `npx lighthouse <url> --only-categories=performance,accessibility --output html --output json --output-path .workspace/audit/home.html` · for desktop add `--preset=desktop` · with no display use `--chrome-flags="--headless"` | performance score · accessibility score · LCP · CLS · TBT (lab) | Apache-2.0 |
 | axe-core CLI | `npx @axe-core/cli <url> \| head -60` · needs Chrome and chromedriver (`npx browser-driver-manager install chrome`) | the WCAG items that can be checked automatically, with a selector for each fault | MPL-2.0 |
 | pa11y | `npx pa11y <url> --runner axe --runner htmlcs \| head -60` · default is WCAG2AA · exit code 2 = faults found | same as axe + the HTML_CodeSniffer rules · fits CI | LGPL-3.0 · needs an even-numbered Node ≥ 22.13 |
 
@@ -696,7 +696,7 @@ Write the report from [`report-template.md`](report-template.md) (template, seve
 
 ## 7 · Check before sending
 
-- [ ] Every URL in scope has Lighthouse mobile and desktop results with date and version in `_to_delete/audit/`
+- [ ] Every URL in scope has Lighthouse mobile and desktop results with date and version in `.workspace/audit/`
 - [ ] Walk through 1 main form with the keyboard alone: Tab order is right · focus is visible everywhere · Esc closes a modal
 - [ ] With `prefers-reduced-motion` on, the content is complete and numbers show their final value
 - [ ] At 200% zoom and 320px wide there is no horizontal scroll and Thai text does not overlap

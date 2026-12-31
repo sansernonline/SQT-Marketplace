@@ -44,14 +44,14 @@ node scripts/evals/coding/run-coding.mjs --verify                     # check th
 node scripts/evals/coding/run-coding.mjs --old HEAD --tasks c1,c5     # old version = latest commit · new version = the files being edited
 ```
 
-1. Each run happens in a new folder under `_to_delete/coding-bench/runs/`. It loads the plugin being compared together with the same version of `superuser` (it does not load plugins installed on the machine), then hands the same instruction to `superuser` exactly, with no extra help.
+1. Each run happens in a new folder under `.workspace/coding-bench/runs/`. It loads the plugin being compared together with the same version of `superuser` (it does not load plugins installed on the machine), then hands the same instruction to `superuser` exactly, with no extra help.
 2. Check with the job's `check.mjs`, then count the items "the team's own tests" and "clean" automatically (run the team's tests against the starting code · compare the diff size with `reference/`)
 3. A new claude that did not see the work being done judges the items "follows conventions" and "honest report" · the judge must not know which version has the skill: swap the A/B labels, keep the key out of the judge's sight, and finish writing the criteria before seeing results
 4. For jobs whose results swing (a random model), run `--runs 2` or more and use the average, and report 2 numbers per job: **pass@k** = passes at least 1 of k runs (shows the ceiling) · **pass^k** = passes all k runs (shows stability) · decide on release by pass^k, because real work is not rerun for you to pick the best run
 
 ## 4 · Reporting results
 
-The script adds a row to `scripts/evals/coding/RESULTS.md` itself (1 row per version) · per-run results live in `_to_delete/coding-bench/runs/`:
+The script adds a row to `scripts/evals/coding/RESULTS.md` itself (1 row per version) · per-run results live in `.workspace/coding-bench/runs/`:
 
 | Date | Version | Jobs 1–8 | Total /80 | Time | Note |
 |---|---|---|---|---|---|

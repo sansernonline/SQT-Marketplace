@@ -482,7 +482,7 @@ Reviewer side (levels, what to flag): `code-review-checklist.md`.
 | Create a worktree + new branch | `git worktree add ..\shop-api-fix-login -b fix/login main` | `git worktree add ../shop-api-fix-login -b fix/login main` |
 | Copy `.env` by name | `Copy-Item ..\shop-api\.env .\.env` | `cp ../shop-api/.env .env` |
 | Go in to work | `Set-Location ..\shop-api-fix-login` | `cd ../shop-api-fix-login` |
-| Install then measure a baseline (long output → file) | `npm ci > ..\shop-api\_to_delete\install.txt 2>&1; npm test > ..\shop-api\_to_delete\baseline.txt 2>&1; Get-Content ..\shop-api\_to_delete\baseline.txt -Tail 20` | `npm ci > ../shop-api/_to_delete/install.txt 2>&1 && npm test > ../shop-api/_to_delete/baseline.txt 2>&1; tail -20 ../shop-api/_to_delete/baseline.txt` |
+| Install then measure a baseline (long output → file) | `npm ci > ..\shop-api\.workspace\install.txt 2>&1; npm test > ..\shop-api\.workspace\baseline.txt 2>&1; Get-Content ..\shop-api\.workspace\baseline.txt -Tail 20` | `npm ci > ../shop-api/.workspace/install.txt 2>&1 && npm test > ../shop-api/.workspace/baseline.txt 2>&1; tail -20 ../shop-api/.workspace/baseline.txt` |
 | Commits that will go into main | `git log main..HEAD --oneline -n 30` | `git log main..HEAD --oneline -n 30` |
 | Files in conflict during merge | `git diff --name-only --diff-filter=U` | `git diff --name-only --diff-filter=U` |
 | Is the worktree clean | `git -C ..\shop-api-fix-login status --porcelain -uall` (empty = clean) | `git -C ../shop-api-fix-login status --porcelain -uall` |
@@ -916,7 +916,7 @@ The model is the Independent Study (IS) presentation deck "Few-shot Key Informat
    python scripts/pptx_to_html.py docs/<prj>-deck-v0.1.pptx -o docs/<prj>-deck-v0.1.html --title "<deck title>" --accent <project main colour, none → 2A78D6>
    ```
    `--accent` = colour of the progress bar and buttons (omitted = the theme's accent1) · images are embedded for you · a line `⚠ not fully converted` must be fixed in the .pptx (step 4)
-4. **Check:** `python scripts/check_html_deck.py docs/<file>.html --out _to_delete/deck-check --pptx docs/<file>.pptx` → fix until **0 problems**, then **open every `sheet-*.png` and look at each sheet**
+4. **Check:** `python scripts/check_html_deck.py docs/<file>.html --out .workspace/deck-check --pptx docs/<file>.pptx` → fix until **0 problems**, then **open every `sheet-*.png` and look at each sheet**
 5. Rehearse 1 round with the clock (press T) · press → to step through every step to the end
 
 ## 2 · What converts to what
@@ -1013,7 +1013,7 @@ Not for: "make a slide deck" with no mention of html, or the customer needs a .p
           --title "<ชื่อเด็ค>" --theme bright --brand <สีหลัก>,<สีสว่าง>,<สีรอง>
    ```
    `--css` / `--js` for things specific to this deck · `--data` passes JSON for extra JS · images referenced by a local path are embedded automatically · give a secondary color only when the source really has one · a page needing a full-bleed secondary color gets `data-tone="2"` on its `<section>`. For data that changes often (test results, numbers), the project's script reads the real result file and writes it into `slides.html` or `--data`; never type numbers by hand.
-5. Check: `python scripts/check_deck.py docs/<ไฟล์>.html --out _to_delete/deck-check` → fix until **0 problems**, then open every `sheet-*.png` and look.
+5. Check: `python scripts/check_deck.py docs/<ไฟล์>.html --out .workspace/deck-check` → fix until **0 problems**, then open every `sheet-*.png` and look.
 6. Rehearse once with the clock (T for the clock · S for the speaker window). A page over 30 seconds turns the clock a different color → cut that page's content.
 7. Animation is off by default. Put `data-anim` on a `<section>` only where motion helps the eye follow the story (a system map whose arrows must be drawn in order · section openers); `data-count` · `data-loop` · `.bars` · `data-chat` work only where set; `data-count` on 1 number to remember, not every card. Add no animation that does not help; shell keys and animation table: [`layouts-and-shell.md`](layouts-and-shell.md).
 

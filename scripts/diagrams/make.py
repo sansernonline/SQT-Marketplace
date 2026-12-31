@@ -7,13 +7,13 @@ python scripts/diagrams/make.py trading-finance   เฉพาะ plugin ที�
 + v2/pb_superuser.py (playbook 7 ใบของ superuser วาดเอง) + v2/pb_auto.py (playbook ของ plugin อื่นสร้างอัตโนมัติ)
 + compare/build_compare.py (รูปตารางเทียบ → docs/<ชื่อ>.png) → render.py (PNG) → ย้ายเข้าโฟลเดอร์ของแต่ละ plugin → pages.py
 ผังโฟลเดอร์: docs/plugins/<plugin>/map.png · flow/<k>-<ชื่อ>.png · playbooks/<playbook>.png
-ไฟล์กลางทางอยู่ใน _to_delete/diagrams/
+ไฟล์กลางทางอยู่ใน .workspace/diagrams/
 """
 import glob, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-WORK = os.path.join(ROOT, "_to_delete", "diagrams")
+WORK = os.path.join(ROOT, ".workspace", "diagrams")
 DOCS = os.path.join(ROOT, "docs", "plugins")
 COMPARE = {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(HERE, "compare", "*.json"))}
 

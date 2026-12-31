@@ -57,7 +57,7 @@ Use it when: opening a new project and deciding which docs it needs · docs are 
 ├─ mockup/              .html that opens and really clicks
 ├─ qa/                  test cases · test results · bugs/ bug reports
 ├─ assets/              logos · icons in all sizes · favicon · wordmark (.svg source + exports)
-├─ _to_delete/          every kind of temporary item
+├─ .workspace/          every kind of temporary item
 ├─ .claude/            project skills (such as verify) — must sit where Claude Code is opened
 │  └─ superuser/        SuperUser working files — CONTEXT.md · HISTORY.md · IMPROVEMENTS.md · log/ · inbox/ · learn/
 └─ <project-name>/      code repo, project name lowercase joined with `-` — inner layout belongs to `project-bootstrap`
@@ -78,7 +78,7 @@ Use it when: opening a new project and deciding which docs it needs · docs are 
 | `mockup/` | `.html` that opens and really clicks | The first mockup | `mockups/` · `mock/` · `prototype/` |
 | `qa/` | Test cases (always here; `docs/test-plan.md` holds only the plan) · test results · `bugs/` | Test cases exist | `test/` · `tests/` · `QA/` at the root (code tests live beside the code in the code folder) |
 | `assets/` | Logos · icons in all sizes · favicon · wordmark (`.svg` source + exports) | There is a logo or icon | `asset/` · `images/` · `img/` |
-| `_to_delete/` | Every kind of temporary item (`workspace-rules/temp-file-discipline`) | The first temporary item | `tmp/` · `temp/` · `to_delete/` |
+| `.workspace/` | Every kind of temporary item (`workspace-rules/temp-file-discipline`) | The first temporary item | `tmp/` · `temp/` · `to_delete/` |
 
 **Ecosystem project** (2 or more sub-projects, each with its own doc set): the folder is always named `ecosystem/` (never `projects/` `modules/` `apps/`). `ecosystem/<code>-<SUB>/` holds `docs/` `mockup/` `qa/` and its own repo. Docs that cover all sub-projects live in one place, the root `docs/`. Full layout and rules: [`ecosystem.md`](ecosystem.md). An add-on or sub-program of one app (browser extension · plugin · CLI · hook client · SDK) with no doc set of its own is not a sub-project: it lives in the code repo under `<project-name>/extension/<name>/` (`project-bootstrap` item 1).
 
@@ -89,7 +89,7 @@ Use it when: opening a new project and deciding which docs it needs · docs are 
 - **Never lose the source files of figures.** If a figure must change next year and only the PNG is left, the whole figure must be redrawn.
 - **Every button in a mockup must really click**, because a fake button makes the review wrong.
 - **`.docx` / `.xlsx` live only in `docs/` and `qa/`.** Do not scatter them to the project root.
-- **Temporary items go to `_to_delete/`** (`workspace-rules/temp-file-discipline`).
+- **Temporary items go to `.workspace/`** (`workspace-rules/temp-file-discipline`).
 - **`docs/README.md` is the index.** It says what to read first and who owns what (template in `project-bootstrap` → `assets/starter-files.md`).
 
 ---
@@ -204,7 +204,7 @@ Exceptions that do not follow the theme: service provider logo colours · grey s
 - [ ] File names follow `workspace-rules/document-naming`: no `final2`, no `ล่าสุด` ("latest")
 - [ ] Docs in the set cite each other's versions consistently
 - [ ] Run `scripts/open_items.py`, and the open-items register has no row with status "เปิด" (open), or the client knows about every row still open
-- [ ] Tell the user what is left in `_to_delete/` (delete only what `workspace-rules/temp-file-discipline` step 10 allows: old task folders nothing else still uses)
+- [ ] Tell the user what is left in `.workspace/` (delete only what `workspace-rules/temp-file-discipline` step 10 allows: old task folders nothing else still uses)
 
 ---
 

@@ -1,6 +1,6 @@
 {
  "plugin": "graphic-design",
- "version": "1.1.0",
+ "version": "1.1.5",
  "description": "Creative design beyond product UI — brand kits, AI image generation and briefs with style consistency, social media formats, marketplace product images, YouTube thumbnails, print-ready files, campaign sets, LINE rich menus, app and UI icons, video editing with Thai subtitles and narration, speaking scripts, motion basics, and a design-review checklist.",
  "cross": [],
  "skills": [
@@ -325,7 +325,7 @@
     },
     {
      "n": 4,
-     "text": "Run for real, and move duplicate files to `_to_delete/<task>/backup/` instead of deleting them · ใคร: หัวหน้าทีม",
+     "text": "Run for real, and move duplicate files to `.workspace/<task>/backup/` instead of deleting them · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -905,16 +905,16 @@
     },
     {
      "n": 8,
-     "text": "Check (ตรวจ) again every earlier finding with `icon_check.py`, and compare the set with the brand kit colours and logo · ใคร: `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "text": "Check (ตรวจ) again: the lead runs `icon_check.py` on every SVG and passes the output on, then every earlier finding is checked against it and the set is compared with the brand kit colours and logo · ใคร: หัวหน้าทีม (script) · `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
      "sub": [],
      "phase": "",
      "who": {
-      "lead": false,
+      "lead": true,
       "user": false,
       "agents": [
        "brand-keeper"
       ],
-      "raw": "`brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
+      "raw": "หัวหน้าทีม (script) · `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
      },
      "skills": [],
      "commands": [],
@@ -1321,16 +1321,16 @@
     },
     {
      "n": 7,
-     "text": "Check (ตรวจ) again every earlier finding and the checker scripts, and compare the set with the brand kit · ใคร: `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
+     "text": "Check (ตรวจ) again: the lead runs the step 5 checker script and passes the output on, then every earlier finding is checked against it and the set is compared with the brand kit · ใคร: หัวหน้าทีม (script) · `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)",
      "sub": [],
      "phase": "",
      "who": {
-      "lead": false,
+      "lead": true,
       "user": false,
       "agents": [
        "brand-keeper"
       ],
-      "raw": "`brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
+      "raw": "หัวหน้าทีม (script) · `brand-keeper` ตัวใหม่ (อ่านอย่างเดียว · ไม่แก้ไฟล์ — read-only)"
      },
      "skills": [],
      "commands": [],
@@ -1741,7 +1741,7 @@
     },
     {
      "n": 4,
-     "text": "Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker \"do not edit the work (you may write your own report in `_to_delete/`)\" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)",
+     "text": "Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker \"do not edit the work (you may write your own report in `.workspace/`)\" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)",
      "sub": [],
      "phase": "",
      "who": {

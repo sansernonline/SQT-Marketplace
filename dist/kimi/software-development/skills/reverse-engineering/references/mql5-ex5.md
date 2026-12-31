@@ -35,7 +35,7 @@ These items are in section IX, which is a reason MetaQuotes can suspend service 
 
 ## 2 · Permission gate before starting
 
-Get the answers to these 2 questions and write them in the first line of `_to_delete/re/<ชื่อ EA>/ledger.md`, using the form in [evidence-ledger](evidence-ledger.md) section 1. Take them from the user's message, `CONTEXT.md` or `~/.claude/superuser-style.md` when they are already there, and ask only for what is missing, because the origin decides what is legal and cannot be guessed:
+Get the answers to these 2 questions and write them in the first line of `.workspace/re/<ชื่อ EA>/ledger.md`, using the form in [evidence-ledger](evidence-ledger.md) section 1. Take them from the user's message, `CONTEXT.md` or `~/.claude/superuser-style.md` when they are already there, and ask only for what is missing, because the origin decides what is legal and cannot be guessed:
 
 1. Where did this file come from (self-written · commissioned · bought on MQL5 Market · bought outside Market · free from a group or website)
 2. What will the rewrite be used for (own use on one account · use inside a company · distribute · sell)
@@ -92,7 +92,7 @@ Do not put in `Login=` to fake the account number for an EA that locks to an acc
 
 **4.4 Export results**: the `.htm` file from `Report=` holds Orders and Deals tables (Deals columns: Time · Deal · Symbol · Type · Direction · Volume · Price · Order · Commission · Swap · Profit · Balance · Comment, per an [mql5.com article](https://www.mql5.com/en/articles/5436); these are the names the article's author used (`(รอยืนยัน)` against a real report)). From the screen, right-click the result tab → Report → HTML or Open XML (menu names from a third-party manual (`(รอยืนยัน)`)). Record the SHA-256 of every report as evidence. A terminal set to Thai may give Thai column headings, so set the terminal to English before exporting (`ยังไม่ได้ตรวจ`, not yet checked).
 
-**4.5 Observation table**: 1 row per trade, in the file `_to_delete/re/<ชื่อ EA>/trades.md` or a CSV:
+**4.5 Observation table**: 1 row per trade, in the file `.workspace/re/<ชื่อ EA>/trades.md` or a CSV:
 
 | Field | What to look at |
 |---|---|
@@ -131,7 +131,7 @@ If you find martingale or grid, tell the user at once, because this style can ca
 
 ```bash
 python -I scripts/compare_trades.py original-2023.htm rewrite-2023.htm --tolerance 60 --threshold 90
-python -I scripts/compare_trades.py original.csv rewrite.csv --leg all --json > _to_delete/re/<ชื่อ EA>/compare.json
+python -I scripts/compare_trades.py original.csv rewrite.csv --leg all --json > .workspace/re/<ชื่อ EA>/compare.json
 ```
 
 The script reads the Deals table from an HTML report (UTF-16 or UTF-8) or a CSV with the headers Time · Symbol · Type · Direction, then pairs trades whose symbol, side (buy/sell) and Direction (in/out) match and whose time differs by no more than `--tolerance`. It reports % matched · % of lots matched · trades present on one side only · below `--threshold` it exits with code 1. Tested 2026-11-10 with `--self-test` and sample data we generated, 50 trades (2026-11-11 added the `--leg all` case where an entry and an exit on the same side must not be paired). Not yet tried on a real report from a terminal (`(รอยืนยัน)`).

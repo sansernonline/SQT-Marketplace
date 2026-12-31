@@ -3,7 +3,7 @@
 // อยู่ใน plugin superuser ที่เดียว · plugin อื่นได้ hook นี้ทาง dependencies · plugin รุ่นเก่าที่ยังมีสำเนา → ตัวแรกที่รับเหตุการณ์ทำงาน ตัวอื่นออกเลย (ไม่จดซ้ำ)
 // กฎประจำตัวและตัวบอก skill ทำงานทุก session · log · inbox · ด่านต่าง ๆ ทำงานเฉพาะโปรเจกต์ที่มี .claude/superuser/ (หรือ .superuser/ แบบเก่า)
 // โมดูล log · inbox · review_gate · split_gate ปิดได้ใน .claude/superuser/config.json (moduleOn) · ไม่สร้างโฟลเดอร์ทีมเอง · ไม่มีวันทำให้งานหลักล้ม (จับทุก error แล้วออกด้วย 0)
-import { readFileSync, readSync, writeSync, appendFileSync, existsSync, mkdirSync, readdirSync, writeFileSync, openSync, closeSync, statSync, unlinkSync, utimesSync, rmSync, mkdtempSync } from "node:fs";
+import { readFileSync, readSync, writeSync, appendFileSync, existsSync, mkdirSync, readdirSync, writeFileSync, openSync, closeSync, statSync, unlinkSync, utimesSync, rmSync, rmdirSync, mkdtempSync, lstatSync, symlinkSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { join, dirname, resolve, relative, basename } from "node:path";
@@ -22,6 +22,7 @@ import { parseLoopRequest, loopCancelRequested, loopStart, loopCancel, loopStart
 import { extraGates } from "./lib/selftest.mjs";
 import { permitDecision, permitOutput, permitCases } from "./lib/permit.mjs";
 import { startSweep, sweepNotice } from "./lib/auto-clean.mjs";
+import { HOMES, MARKER, isOurs, deletesOnlyInTasks } from "../skills/workspace-rules/parts/temp-file-discipline/scripts/work-folder.mjs";
 import { readTypedPaths, rememberTypedPaths } from "./lib/typed-paths.mjs";
 import { luhn, redact } from "../skills/handoff/scripts/redact.mjs";
 export { luhn, redact };
@@ -451,13 +452,35 @@ export function inboxNotice(teamDir, event, state, rel = ".claude/superuser") {
 }
 
 // plugin หลายตัวได้ข้อมูลเหตุการณ์เดียวกันในเสี้ยววินาที → ใครสร้างไฟล์ล็อกได้ก่อนคนนั้นทำ · ล็อกเก่ากว่า 2 นาทีลบทิ้ง
-// ชื่อล็อกมีช่วงเวลาด้วย ผู้ใช้พิมพ์ข้อความเดิมซ้ำ (เช่น "ต่อ") ห่างกันเกิน 2 ช่วงจึงยังถูกจด · ล็อกอยู่ใน _to_delete/ ที่รากโปรเจกต์
+// ชื่อล็อกมีช่วงเวลาด้วย ผู้ใช้พิมพ์ข้อความเดิมซ้ำ (เช่น "ต่อ") ห่างกันเกิน 2 ช่วงจึงยังถูกจด · ล็อกอยู่ใน .workspace/ ที่รากโปรเจกต์
 const DUPLICATE_WINDOW_MS = 3000;
 
+// โฟลเดอร์ทำงานชื่อ _to_delete จนถึง 2026-12-31 · ล็อกเก่าที่ hook ทิ้งไว้เก็บเอง โฟลเดอร์เก่าหายเมื่อว่างเท่านั้น (rmdir ลบโฟลเดอร์ที่มีของไม่ได้)
+const LOCK = /^[0-9a-f]{16}-\d+$/;
+function retireOldLock(root, now) {
+  const home = join(root, HOMES[1]), old = join(home, "superuser-lock");
+  try {
+    if (!lstatSync(home).isDirectory()) return;   // เป็นลิงก์ไปที่อื่น = ของผู้ใช้ (rmdir บน Windows ลบลิงก์ได้)
+    if (existsSync(old) && lstatSync(old).isDirectory()) {
+      for (const name of readdirSync(old)) if (LOCK.test(name) && now - statSync(join(old, name)).mtimeMs > 120000) unlinkSync(join(old, name));
+      rmdirSync(old);
+    }
+    rmdirSync(home);
+  } catch { /* ไม่มี ยังมีของ หรือ session อื่นใช้อยู่ */ }
+}
+
 export function claimEvent(root, raw, now = Date.now()) {
-  const lockDir = join(root, "_to_delete", "superuser-lock");
-  mkdirSync(lockDir, { recursive: true });
-  for (const name of readdirSync(lockDir)) {
+  const work = join(root, HOMES[0]), lockDir = join(work, "superuser-lock");
+  // .gitignore ของโปรเจกต์เดิมรู้จักแต่ชื่อเก่า · ไฟล์ MARKER กันของชั่วคราวหลุดเข้า commit และบอก sweep.mjs ว่าโฟลเดอร์นี้ hook เป็นคนสร้าง
+  // .workspace/ ที่มีอยู่ก่อน แม้ยังว่าง อาจเป็นของผู้ใช้ จึงวาง .gitignore ไว้แค่ในโฟลเดอร์ล็อก
+  try {
+    const isNew = !existsSync(work);
+    mkdirSync(lockDir, { recursive: true });
+    if (isNew) writeFileSync(join(work, ".gitignore"), MARKER, { flag: "wx" });
+    else if (!isOurs(root, HOMES[0])) writeFileSync(join(lockDir, ".gitignore"), "*\n", { flag: "wx" });
+  } catch { if (!statSync(lockDir, { throwIfNoEntry: false })?.isDirectory()) return true; /* มีไฟล์ชื่อ .workspace หรือ superuser-lock ขวาง หรือเขียนไม่ได้: ทำต่อโดยไม่มีล็อก */ }
+  retireOldLock(root, now);
+  for (const name of readdirSync(lockDir).filter((n) => LOCK.test(n))) {
     try { if (now - statSync(join(lockDir, name)).mtimeMs > 120000) unlinkSync(join(lockDir, name)); } catch { /* อีกตัวลบไปแล้ว */ }
   }
   const id = createHash("sha1").update(raw).digest("hex").slice(0, 16);
@@ -723,7 +746,7 @@ export const REVIEW_MIN_FILES = 3;
 const CHECKER = /(^|:)(reviewer|design-critic|design-review|qa-tester|security-engineer|adversarial-review-panel)$/;
 const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 // ไฟล์ชั่วคราวไม่นับเป็นไฟล์งาน: โฟลเดอร์ทิ้ง · scratchpad ของ session · Temp ของระบบ (Windows AppData\Local\Temp · /tmp)
-const SKIP_PATH = /(^|[\\/])(_to_delete|\.claude|node_modules|scratchpad)([\\/]|$)|[\\/]AppData[\\/]Local[\\/]Temp[\\/]|^\/tmp\//i;
+const SKIP_PATH = /(^|[\\/])(\.workspace|_to_delete|\.claude|node_modules|scratchpad)([\\/]|$)|[\\/]AppData[\\/]Local[\\/]Temp[\\/]|^\/tmp\//i;
 
 export function reviewGate(s) {
   if (!s.usedSuperuser || s.edited.length < REVIEW_MIN_FILES || s.lastCheck > s.lastEdit) return null;
@@ -875,18 +898,19 @@ const ASKS_TO_DELETE = /อนุมัติ(ก่อน|แล้ว)?\s*(แ
 const DELETE_DONE = /(ลบ|ล้าง)((?!ที่).)*?(เรียบร้อย|แล้ว(?!\s*(ผม)?\s*(จะ|ค่อย|จึง|ทำต่อ))|ครบ\s*\d|ไปก่อน)/;   // "ที่ใช้เสร็จแล้ว" บอกว่าไฟล์ไหน ไม่ได้บอกว่าลบแล้ว
 const OTHER_SUBJECT = /\bPR\b|#\d/i;
 const NEEDS_OWNER = /อนุมัติ|ยืนยัน|ย้อนไม่ได้|รอคุณ|\b(approv\w*|confirm|irreversible|waits on you)\b/i;
+const TEMP_FOLDER = /(?<![a-z0-9][-_]?)\.workspace(?![\w-]|\.\w)|_to_delete\b/i;   // ชื่อปัจจุบัน และชื่อก่อน 2026-12-31
 function tempDeleteAsks(lines) {
   let ownerSection = false, count = 0;
   for (const raw of lines) {
     if (SECTION_HEAD.test(raw)) ownerSection = OWNER_SECTION.test(raw);
     const line = raw.replace(/"[^"]*"|“[^”]*”/g, (quote) => (ASKS_TO_DELETE.test(quote) ? "" : quote));   // คำถามในเครื่องหมายคำพูดเป็นการเล่าถึง ไม่ใช่การขอ
-    if (!/_to_delete\b/i.test(line) || /backup|keep/i.test(line) || !/ลบ|ล้าง|\b(delete|remove|clear)\b/i.test(line)) continue;
+    if (!TEMP_FOLDER.test(line) || /backup|keep/i.test(line) || !/ลบ|ล้าง|\b(delete|remove|clear)\b/i.test(line)) continue;
     if (/ไม่ต้อง|ไม่ถาม|โดยไม่|\b(no approval|without)\b/i.test(line)) continue;
-    // 1 บรรทัดเล่าได้หลายเรื่อง จึงดูเฉพาะท่อนที่พูดถึง _to_delete หรือท่อนที่ต่อจากมัน และยังไม่ได้ลบ
+    // 1 บรรทัดเล่าได้หลายเรื่อง จึงดูเฉพาะท่อนที่พูดถึงโฟลเดอร์งาน หรือท่อนที่ต่อจากมัน และยังไม่ได้ลบ
     const parts = line.split(/ · |\s+ส่วน\s*/);
     const waiting = parts.filter((part, i) => {
-      const follows = i > 0 && /_to_delete\b/i.test(parts[i - 1]) && !DELETE_DONE.test(parts[i - 1]) && !OTHER_SUBJECT.test(part);
-      return (/_to_delete\b/i.test(part) || follows) && !DELETE_DONE.test(part);
+      const follows = i > 0 && TEMP_FOLDER.test(parts[i - 1]) && !DELETE_DONE.test(parts[i - 1]) && !OTHER_SUBJECT.test(part);
+      return (TEMP_FOLDER.test(part) || follows) && !DELETE_DONE.test(part);
     });
     const needsOwner = parts.some((part) => NEEDS_OWNER.test(part) && !DELETE_DONE.test(part) && !OTHER_SUBJECT.test(part));
     if (waiting.some((part) => ASKS_TO_DELETE.test(part)) || (ownerSection && waiting.length && needsOwner)) count++;
@@ -1680,7 +1704,7 @@ export function guardGate(name, inp = {}, teamDir = null, rules = readJson(join(
   for (const r of rules) {
     if (!isBashGuard(r) || allow.includes(r.id) || r.decision === "ask") continue;
     let re; try { re = new RegExp(r.pattern, r.flags ?? "i"); } catch { continue; }
-    if (re.test(cmd)) return `Guard gate (SuperUser): ${r.reason} — rule: ${r.rule} · if the user really asked for it, add "${r.id}" to .claude/superuser/guard-allow.json ("allow") and try again`;
+    if (re.test(cmd) && !(r.unless === "work-folder" && deletesOnlyInTasks(cmd, r.pattern))) return `Guard gate (SuperUser): ${r.reason} — rule: ${r.rule} · if the user really asked for it, add "${r.id}" to .claude/superuser/guard-allow.json ("allow") and try again`;
   }
   return "";
 }
@@ -1716,7 +1740,7 @@ export function thaiIdValid(d) {
 const CARD = /(?<![\d-])(?:\d{4}([ -])\d{4}\1\d{4}\1\d{1,7}|\d{4}([ -])\d{6}\2\d{5}|\d{14,19})(?![\d-])/g;   // กลุ่ม 4-6-5 คือรูปของ Amex
 const ID_LABEL = /บัตร|ประจำตัว|ประชาชน|\bID\b|national/i;
 const cardPrefix = (d) => /^(4|5[1-5]|3[457])/.test(d) || (Number(d.slice(0, 4)) >= 2221 && Number(d.slice(0, 4)) <= 2720);
-const PII_SKIP = /(^|[\\/])(tests?|fixtures?|__tests__|_to_delete)[\\/]|\.(test|spec)\.|[\\/]hooks[\\/]superuser-hook\.mjs$/i;
+const PII_SKIP = /(^|[\\/])(tests?|fixtures?|__tests__|\.workspace|_to_delete)[\\/]|\.(test|spec)\.|[\\/]hooks[\\/]superuser-hook\.mjs$/i;
 export function personalDataGate(name, inp = {}) {
   if (name !== "Write" && name !== "Edit") return "";
   const path = String(inp.file_path ?? "");
@@ -1946,8 +1970,8 @@ export function confirmPendingAsk(input, now = Date.now()) {
 
 // ── ด่านชื่อไฟล์ใหม่ (PreToolUse Write · โมดูล name_gate ค่าเริ่มปิด · ถาม ไม่ปฏิเสธ) ──
 // กฎประจำตัว: ชื่อไฟล์ใหม่ไม่มีเว้นวรรค ไทย อีโมจิ หรือคำว่า final · new · ไม่ตรวจตัวพิมพ์ใหญ่ เพราะ README.md SKILL.md ใช้ตัวใหญ่ได้ · ชื่อเอกสารส่งลูกค้าตาม document-naming เป็นตัวเล็กทั้งหมด (acme-quote-v1.0.docx) และ doc-name-check.mjs ตรวจเอง
-// ไม่ตรวจไฟล์ที่มีอยู่แล้ว (เขียนทับ ไม่ได้ตั้งชื่อใหม่) และไฟล์ใน _to_delete/ test fixture node_modules .git
-const NAME_SKIP = /(^|[\\/])(_to_delete|tests?|fixtures?|__tests__|node_modules|\.git)[\\/]/i;
+// ไม่ตรวจไฟล์ที่มีอยู่แล้ว (เขียนทับ ไม่ได้ตั้งชื่อใหม่) และไฟล์ใน .workspace/ test fixture node_modules .git
+const NAME_SKIP = /(^|[\\/])(\.workspace|_to_delete|tests?|fixtures?|__tests__|node_modules|\.git)[\\/]/i;
 export function fileNameGate(name, inp = {}) {
   const path = String(inp.file_path ?? "");
   if (name !== "Write" || !path || NAME_SKIP.test(path) || existsSync(path)) return "";
@@ -2623,6 +2647,8 @@ function selfTest() {
     ["ด่านรีวิว: คำตอบอังกฤษใส่ Review skipped: → ผ่าน", [skill, edit("a"), edit("b"), edit("c"), say("Review skipped: small text fix in 3 files")], false],
     ["ด่านรีวิว: ไม่ได้ใช้ superuser → ผ่าน", [edit("a"), edit("b"), edit("c")], false],
     ["ด่านรีวิว: ไฟล์ใน _to_delete ไม่นับ", [skill, edit("a"), edit("b"), edit("_to_delete/x")], false],
+    ["ด่านรีวิว: ไฟล์ใน .workspace ไม่นับ · โฟลเดอร์ที่ชื่อแค่ลงท้ายเหมือนกันนับ", [skill, edit("a"), edit("b"), edit(".workspace/x")], false],
+    ["ด่านรีวิว: foo.workspace ไม่ใช่โฟลเดอร์งาน จึงนับ", [skill, edit("a"), edit("b"), edit("foo.workspace/x")], true],
     ["ด่านรีวิว: ข้ามรีวิว แล้วรอบถัดไปไม่ได้แก้ไฟล์เพิ่ม → ผ่าน", [skill, edit("a"), edit("b"), edit("c"), say("ข้ามรีวิว: งานเล็ก"), say("รอผลเบื้องหลังอยู่")], false],
     ["ด่านรีวิว: ข้ามรีวิว แล้วแก้ไฟล์งานเพิ่ม → บล็อก", [skill, edit("a"), edit("b"), edit("c"), say("ข้ามรีวิว: งานเล็ก"), edit("d")], true],
     ["ด่านรีวิว: ข้ามรีวิว กับการแก้ไฟล์อยู่ในข้อความเดียวกัน (ข้ามก่อนลงมือ) → บล็อก", [skill, T({ type: "text", text: "ข้ามรีวิว: งานเล็ก" }, { type: "tool_use", name: "Write", input: { file_path: "/p/a", content: "x" } }, { type: "tool_use", name: "Write", input: { file_path: "/p/b", content: "x" } }, { type: "tool_use", name: "Write", input: { file_path: "/p/c", content: "x" } })], true],
@@ -2648,7 +2674,7 @@ function selfTest() {
     ["ด่านแตกงาน: Edit เล็ก → ผ่าน", [skill, edit("a.js")], false, (l) => splitGate(fold(l), "/p/b.js", null, { name: "Edit", input: { new_string: "x\ny" } })],
     // bench 2026-11-11: โฟลเดอร์งานอยู่ใต้ _to_delete/ ด่านไม่นับไฟล์ไหนเลย · เอกสารหลังเขียนโค้ดไม่ใช่ชิ้นงานโค้ด
     ["ด่านแตกงาน: โฟลเดอร์งานอยู่ใต้ _to_delete (bench) → ยังบล็อก", [skill, T({ type: "tool_use", name: "Write", input: { file_path: "/w/_to_delete/bench/t3/src/a.js", content: "x\n".repeat(200) } })], true, (l) => splitGate(fold(l), "src/b.js", null, undefined, "/w/_to_delete/bench/t3")],
-    ["ด่านแตกงาน: _to_delete ภายในโปรเจกต์ → ไม่นับ", [skill, edit("_to_delete/x.js")], false, (l) => splitGate(fold(l), "/p/b.js", null, undefined, "/p")],
+    ["ด่านแตกงาน: _to_delete และ .workspace ภายในโปรเจกต์ → ไม่นับ", [skill, edit("_to_delete/x.js"), edit(".workspace/y.js")], false, (l) => splitGate(fold(l), "/p/b.js", null, undefined, "/p")],
     // เกณฑ์ SPLIT_MIN_LINES จากขนาดจริงของ bench 2026-11-11 (บรรทัดโค้ดไม่รวม test): t1 ไฟล์เดียว · t3 53+24+17+14 · t5 cron 121 แล้ว csv 111 · t6 เอกสารล้วน
     ["ด่านแตกงาน: bench t1 แก้บั๊กไฟล์เดียว → ผ่าน", [skill, edit("src/thaiDate.js", 30)], false, (l) => splitGate(fold(l), "/p/src/thaiDate.js", null, { name: "Edit", input: { new_string: "x\n".repeat(20) } })],
     ["ด่านแตกงาน: bench t3 4 โมดูลทีละไฟล์ (53+24+17+14) → ผ่าน", [skill, edit("src/bahtText.js", 53), edit("src/buddhist.js", 24), edit("src/phone.js", 17)], false, (l) => splitGate(fold(l), "/p/src/thaiId.js", null, { name: "Write", input: { content: "x\n".repeat(13) } })],
@@ -3105,6 +3131,8 @@ function selfTest() {
       && nextOptionsGate("**คำสั่งแนะนำ**\n5. `ก` → ผล (นอกงาน)\nพิมพ์เลขที่อยากให้ทำ เช่น 5") === null
       && /1 item\(s\) ask the owner to approve/.test(nextOptionsGate("**ต้องให้คุณทำ**\n- ชุดทดสอบ Hermes ใน `_to_delete/` (ราว 913 MB): อนุมัติก่อนผมจึงจะลบ") ?? "")
       && ["ลบ `_to_delete/x/` ได้ไหม", "ลบ \"C:/clear-cache/_to_delete/x\" ได้ไหม", "ลบ \"C:/Work/Agent Skill - Sub Agents/_to_delete/x\" ได้ไหม", "ลบ `_to_delete/x` ให้ไหมครับ", "ลบ `_to_delete/x` ได้หรือไม่", "ขออนุมัติลบ `_to_delete/x`", "รอคุณยืนยันก่อนลบ `_to_delete/x`", "`_to_delete/x` (913 MB) · รอคุณอนุมัติลบ", "`_to_delete/x` (913 MB) · ลบได้ไหม", "**ต้องให้คุณทำ**\n- ลบ `_to_delete/x` ที่ใช้เสร็จแล้ว: รอคุณยืนยัน", "ให้ผมลบ `_to_delete/x` หรือไม่", "รอคุณอนุมัติให้ลบ `_to_delete/x` แล้วผมจะลบให้", "รออนุมัติลบ `_to_delete/x` แล้วจะทำข้อต่อไป", "**ต้องให้คุณทำ**\n- อนุมัติลบ `_to_delete/x` แล้วผมทำต่อ", "ลบ `_to_delete/x` ให้ครบทุกโฟลเดอร์ได้ไหม", "ลบ `_to_delete/x` ที่ใช้เสร็จแล้วได้ไหม", "ชุดทดสอบใน `_to_delete/x/` ขนาด 900 MB รอคุณอนุมัติให้ลบ"].every((ask) => /1 item\(s\) ask the owner/.test(nextOptionsGate(ask) ?? ""))
+      && ["ลบ `.workspace/x/` ได้ไหม", "ลบ \"C:/Work/Agent Skill/.workspace/x\" ได้ไหม"].every((t) => /1 item\(s\) ask the owner/.test(nextOptionsGate(t) ?? ""))
+      && nextOptionsGate("1. ลบชุดทดสอบใน `.workspace/2026-12-01-x/` แล้ว คืนพื้นที่ 913 MB") === null
       && nextOptionsGate("1. ลบชุดทดสอบใน `_to_delete/2026-12-01-x/` แล้ว คืนพื้นที่ 913 MB") === null
       && nextOptionsGate("1. ลบไฟล์ใน `_to_delete/2026-12-01-x/backup/` ต้องให้คุณอนุมัติก่อน") === null
       && /1 item\(s\) ask the owner/.test(nextOptionsGate("ชุดทดสอบ Hermes ใน _to_delete/ (ราว 913 MB): อนุมัติก่อนผมจึงจะลบ") ?? "")
@@ -3486,7 +3514,7 @@ ${rows}
       const W = (f) => fileNameGate("Write", { file_path: join(tmpdir(), "sqt-name-test", f) });
       const good = ["report-2026-10-28.md", "README.md", "acme-quote-v1.0.docx", "blip-test-cases-v0.3.docx", "user_card.tsx", "newsletter.md", "renew-plan.md", "SKILL.md", "data.json"];
       const bad = ["my report.md", "รายงาน.md", "plan-final.md", "plan_new.docx", "logo 🎨.png", "NEW-spec.md", "final.md", "สรุป-2026.md"];
-      return good.every((f) => !W(f)) && bad.every((f) => W(f)) && !fileNameGate("Write", { file_path: join(tmpdir(), "_to_delete", "a final.md") }) && !fileNameGate("Edit", { file_path: "x final.md" }) && !fileNameGate("Write", { file_path: HERE + "/superuser-hook.mjs" });
+      return good.every((f) => !W(f)) && bad.every((f) => W(f)) && ["_to_delete", ".workspace"].every((d) => !fileNameGate("Write", { file_path: join(tmpdir(), d, "a final.md") })) && !fileNameGate("Edit", { file_path: "x final.md" }) && !fileNameGate("Write", { file_path: HERE + "/superuser-hook.mjs" });
     }],
     ["ด่านชื่อไฟล์: ค่าเริ่มปิด · เปิดใน config แล้วถาม (ask) ไม่ปฏิเสธ", [], true, () => {
       const proj = join(tmpdir(), `sqt-name-gate-${process.pid}`), team = join(proj, ".claude", "superuser"); mkdirSync(team, { recursive: true });
@@ -3508,6 +3536,50 @@ ${rows}
     ["ด่านป้องกัน: git reset --hard → บล็อก · reset --soft ผ่าน", [], true, () => /reset --hard/.test(G("git reset --hard HEAD~1")) && !G("git reset --soft HEAD~1")],
     ["ด่านป้องกัน: git stash drop/clear → บล็อก · stash list ผ่าน", [], true, () => G("git stash drop") && G("git stash clear") && !G("git stash list")],
     ["ด่านป้องกัน: rm -rf นอก _to_delete → บล็อก · ใน _to_delete ผ่าน", [], true, () => G("rm -rf src/old") && G("sudo rm -r -f /tmp/x") && !G("rm -rf _to_delete/lock") && !G("rm -rf ./_to_delete/x") && !G("rm -f a.txt")],
+    ["ด่านป้องกัน: rm -rf ใน .workspace ผ่าน · ทั้งโฟลเดอร์ · ชื่อคล้าย · ย้อนออกด้วย .. → บล็อก", [], true, () => ["rm -rf .workspace/2026-12-31-x", "rm -rf ./.workspace/x", "rm -rf '/c/w/.workspace/x'", "rm -rf C:/w/.workspace/x/logs"].every((c) => !G(c))
+      && ["rm -rf .workspace", "rm -rf .workspace/", "rm -rf .workspace/*", "rm -rf .workspace/../src", "rm -rf .workspace/x/../../src", "rm -rf foo.workspace/x", "rm -rf pnpm-workspace/x", "rm -rf .workspaces/x", "rm -rf src/.workspace-old"].every((c) => G(c))],
+    ["ด่านป้องกัน: Remove-Item ใน .workspace ผ่าน · ทั้งโฟลเดอร์ · ชื่อคล้าย · ย้อนออกด้วย .. → บล็อก", [], true, () => ["Remove-Item -Recurse -Force .workspace/x", "Remove-Item .\\.workspace\\x -Recurse -Force", "Remove-Item -Recurse -Force 'C:\\a b\\.workspace\\x'"].every((c) => !G(c))
+      && ["Remove-Item -Recurse -Force .workspace", "Remove-Item -Recurse -Force .workspace\\*", "Remove-Item -Recurse -Force .workspace\\..\\src", "Remove-Item -Recurse -Force foo.workspace\\x", "Remove-Item -Recurse -Force .workspaces\\x"].every((c) => G(c))],
+    ["ล็อกของ hook: อยู่ใน .workspace ที่ git ไม่เห็น · ล็อกเก่าใน _to_delete หายเมื่อว่าง ของอื่นอยู่ครบ", [], true, () => {
+      const root = mkdtempSync(join(tmpdir(), "sqt-lock-")), old = join(root, "_to_delete", "superuser-lock"), stale = join(old, "0123456789abcdef-1");
+      try {
+        mkdirSync(old, { recursive: true });
+        writeFileSync(stale, ""); utimesSync(stale, 1, 1);
+        writeFileSync(join(root, "_to_delete", "mine.txt"), "x");
+        const first = claimEvent(root, "a") && !claimEvent(root, "a") && readFileSync(join(root, ".workspace", ".gitignore"), "utf8") === MARKER && !existsSync(old) && existsSync(join(root, "_to_delete", "mine.txt"));
+        writeFileSync(join(root, ".workspace", ".gitignore"), "own\n");
+        mkdirSync(old); writeFileSync(join(old, "note.txt"), "x"); utimesSync(join(old, "note.txt"), 1, 1);
+        const second = claimEvent(root, "b") && existsSync(join(old, "note.txt")) && readFileSync(join(root, ".workspace", ".gitignore"), "utf8") === "own\n";
+        rmSync(join(root, "_to_delete"), { recursive: true }); mkdirSync(old, { recursive: true });
+        const third = claimEvent(root, "c") && !existsSync(join(root, "_to_delete"));
+        mkdirSync(join(root, "_to_delete"));   // ล็อกเก่าหมดไปก่อนแล้ว งานเก่าชิ้นสุดท้ายเพิ่งเคลียร์
+        const fourth = claimEvent(root, "d") && !existsSync(join(root, "_to_delete"));
+        mkdirSync(join(root, "mine")); symlinkSync(join(root, "mine"), join(root, "_to_delete"), "junction"); mkdirSync(join(root, "mine", "superuser-lock"));
+        return first && second && third && fourth && claimEvent(root, "e") && existsSync(join(root, "_to_delete"));
+      } finally { rmSync(root, { recursive: true, force: true }); }
+    }],
+    ["ล็อกของ hook: .workspace ที่ผู้ใช้มีอยู่ก่อนไม่ถูกวาง .gitignore · .workspace ที่เป็นไฟล์ไม่ทำให้ hook ล้ม", [], true, () => {
+      const root = mkdtempSync(join(tmpdir(), "sqt-lock-")), work = join(root, ".workspace");
+      try {
+        mkdirSync(work);
+        const empty = claimEvent(root, "z") && claimEvent(root, "y") && !existsSync(join(work, ".gitignore"));
+        rmSync(join(work, "superuser-lock"), { recursive: true }); writeFileSync(join(work, "plan.md"), "x");
+        const kept = empty && claimEvent(root, "a") && !claimEvent(root, "a") && !existsSync(join(work, ".gitignore")) && readFileSync(join(work, "superuser-lock", ".gitignore"), "utf8") === "*\n" && claimEvent(root, "b", Date.now() + 200000) && existsSync(join(work, "superuser-lock", ".gitignore"));
+        rmSync(work, { recursive: true }); writeFileSync(work, "x");
+        const isFileKept = claimEvent(root, "a") && readFileSync(work, "utf8") === "x";
+        rmSync(work); mkdirSync(work); writeFileSync(join(work, "superuser-lock"), "x");
+        return kept && isFileKept && claimEvent(root, "a");
+      } finally { rmSync(root, { recursive: true, force: true }); }
+    }],
+    ["ด่านป้องกัน: ลบหลายที่ในคำสั่งเดียว ทุกที่ต้องอยู่ในงานของ .workspace หรือ _to_delete", [], true, () => [
+      "rm -rf .workspace/x src", "rm -rf src .workspace/x", "rm -rf \".workspace/my dir/../../src\"", "rm -rf .workspace/x && rm -rf src", "rm -rf .workspace//", "rm -rf .workspace//*", "rm -rf .workspace/?*", "rm -rf .workspace/2*", "rm -rf .workspace/{*,.*}", "rm -rf .workspace/$T", "rm -rf .workspace/./", "rm -rf .workspace\\x",
+      "rm -rf _to_delete/x src", "rm -rf _to_delete", "rm -rf _to_delete/../src", "find . | xargs rm -rf && ls", "rm -rf .workspace/x\"/../../src\"",
+      'echo "PR #123 merged" && rm -rf src', 'gh pr comment 5 --body "see #12" && rm -rf dist', "powershell -c \"Write-Host ' # clean'; Remove-Item -Recurse -Force src\"", 'rm -rf ".workspace/x" "C:/my #1/src"', 'sed "s/ #.*//" f && rm -rf src', "rm -rf .workspace/x \\\n src", 'rm -rf .workspace/x "src', "rm -rf .workspace/x -- -src", "echo src | xargs rm -rf .workspace/x", "ls | xargs rm -rf", "ls | xargs rm -rf; ls", "rm -rf .workspace/x/.?/.?/src", "rm -rf {src/a,q/.workspace/x/y}", "rm -rf .workspace/x/$(echo ../../src)", 'rm -rf "$(pwd)/src"', 'bash -c "rm -rf .workspace/x src" && echo "done"', 'bash -c "rm -rf \\".workspace/x\\" \\"src\\""',
+      "Remove-Item -Recurse -Force .workspace\\x,\n  src", "Remove-Item -Recurse -Force .workspace\\x\\,src", "Remove-Item -Path:src -Recurse -Force .workspace\\x", "Remove-Item -Recurse -Force .workspace\\x,\n # c\n src",
+      "cat <<'EOF' > a.md\nit's fine\nEOF\nrm -rf .workspace/x 'src'", "bash <<EOF\nrm -rf src\nEOF", "cat <<\\EOF\nit's\nEOF\nrm -rf .workspace/x ' src' ; echo ' z '", "cat l | xargs -n1 \\\n rm -rf .workspace/x", `bash -c 'rm -rf .workspace/x '"src"`, "rm -rf .workspace/x\n".repeat(5000),
+      "Remove-Item -Recurse -Force src, .workspace\\x", "Remove-Item -Recurse -Force src && ls .workspace/x", "Remove-Item -Recurse -Force C:\\repo\\* -Exclude .workspace\\x", "Remove-Item .workspace\\\\* -Recurse -Force", "ls .workspace\\x | Remove-Item -Recurse -Force"].every((c) => G(c))
+      && ["rm -rf .workspace/x .workspace/y/*.log", "rm -rf .workspace/x 2>/dev/null; ls src", "rm -rf .workspace/x && ls src", "rm -rf .workspace/x\nls src", "rm -rf \"C:/a b/.workspace/2026-12-31-x\"", "rm -rf .workspace/my\\ dir", "rm -rf .workspace/x # src", "rm -rf _to_delete/x .workspace/y", 'echo "PR #123" && rm -rf .workspace/x', 'rm -rf .workspace/x > "log.txt"', "rm -rf .workspace/x &>/dev/null", "rm -rf .workspace/x/{a,b}", 'rm -rf "$ROOT"/.workspace/x', "rm -rf -- .workspace/x", "(rm -rf .workspace/x)", "rm -rf .workspace/x \\\n  .workspace/y", 'bash -c "rm -rf .workspace/x" && echo "done"', 'bash -c "rm -rf \\".workspace/x y\\""', "powershell -c \"Remove-Item -Recurse -Force .workspace\\x\"; echo \"ok\"", "Remove-Item -Path:.workspace\\x -Recurse -Force", 'powershell -c "if (Test-Path .workspace\\x) { Remove-Item -Recurse -Force .workspace\\x }"', 'rm -rf "${ROOT}/.workspace/x"', 'rm -rf "$(pwd)/.workspace/x"', 'rm -rf "$(git rev-parse --show-toplevel)/.workspace/x"', "cat > n.md <<'EOF'\nit's ok\nEOF\nrm -rf .workspace/x", "cat <<\\EOF > a.md\nit's\n EOF\nEOF\nrm -rf .workspace/x", "cat <<-'E-F'\nit's\n\tE-F\nrm -rf .workspace/x", 'bash -c "rm -rf .workspace/x">log',
+      "bash -c \"rm -rf .workspace/x\"", "powershell -c \"Remove-Item -Recurse -Force .workspace\\x\"", "Remove-Item -Path .workspace\\x, _to_delete\\y -Recurse -Force -ErrorAction SilentlyContinue"].every((c) => !G(c))],
     ["ด่านป้องกัน: Remove-Item -Recurse -Force นอก _to_delete → บล็อก · ใน _to_delete ผ่าน", [], true, () => G("Remove-Item -Recurse -Force dist") && G("Remove-Item dist -Recurse -Force") && !G("Remove-Item -Recurse -Force _to_delete/x") && !G("Remove-Item a.txt -Force")],
     ["ด่านป้องกัน: เขียน ~/.claude/settings.json → บล็อก · cat ผ่าน", [], true, () => G("echo '{}' > ~/.claude/settings.json") && G("cp /tmp/s.json $HOME/.claude/settings.json") && G("Set-Content C:\\Users\\me\\.claude\\settings.json '{}'") && !G("cat ~/.claude/settings.json") && !G("echo x > .claude/settings.json")],
     ["ด่านป้องกัน: guard-allow.json ยกเว้น git-commit และ regex ได้", [], true, () => {

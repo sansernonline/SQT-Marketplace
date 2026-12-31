@@ -9,7 +9,7 @@
 //   node setup.mjs --trust "<allow line>" [--trust-env "<environment line>"] [--all-projects] [--check]   the owner approves it (the hook asks; workspace-setup step 7): adds the line to autoMode in ~/.claude/settings.json so the auto mode classifier stops refusing that kind of action in later sessions · limited to this project (folder + git remote written into the line) unless --all-projects (trust.mjs)
 //   node setup.mjs --self-test · --help
 // An unknown flag (for example the typo --chek) → exit 1 and nothing runs · otherwise it would turn into write-everything mode
-// Safe to run again · backs up the old file into <project>/_to_delete/ before every overwrite (CLAUDE.md is backed up beside the file in ~/.claude/) · unreadable JSON is not touched
+// Safe to run again · backs up the old file into <project>/.workspace/ before every overwrite (CLAUDE.md is backed up beside the file in ~/.claude/) · unreadable JSON is not touched
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, mkdtempSync, rmSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { homedir, tmpdir } from "node:os";
@@ -32,12 +32,13 @@ export const isPluginRepo = (project) =>
   ["marketplace.json", "plugin.json"].some((f) => existsSync(join(project, ".claude-plugin", f)));
 
 export function wantedIgnores(project) {
-  // _to_delete/ is the place for temporary things per the personal rules, and must never go into git in any project (user's order 2026-10-26)
-  return isPluginRepo(project) ? [".claude/", "_to_delete/"] : [".claude/", ".claude-plugin/", "_to_delete/"];
+  // .workspace/ is the place for temporary things per the personal rules, and must never go into git in any project (user's order 2026-10-26)
+  const old = existsSync(join(project, "_to_delete")) ? ["_to_delete/"] : [];   // its name before 2026-12-31
+  return [".claude/", ...(isPluginRepo(project) ? [] : [".claude-plugin/"]), ".workspace/", ...old];
 }
 
 function backup(project, file, name) {
-  const dir = join(project, "_to_delete");
+  const dir = join(project, ".workspace");
   mkdirSync(dir, { recursive: true });
   const to = join(dir, `${name}-backup-${stamp()}`);
   copyFileSync(file, to);
@@ -131,7 +132,7 @@ export function rulesSource(hooksDir = join(HERE, "..", "..", "..", "..", "..", 
 }
 
 // A file without CORE_MARK was written by the user (the hook tells them apart the same way with CORE_MARK) → not touched unless replaceForeign is given
-// Back up beside the file, not in the running project's _to_delete/, which may be cleared at any time
+// Back up beside the file, not in the running project's .workspace/, which may be cleared at any time
 export function globalRules(project, write, { configDir = userConfigDir(), src = rulesSource(), replaceForeign = false } = {}) {
   const file = join(configDir, "CLAUDE.md");
   const have = existsSync(file) ? lf(readFileSync(file, "utf8")) : null;
@@ -160,10 +161,11 @@ function selfTest() {
   // .gitignore: an ordinary project gets 2 lines · running again adds none · a plugin repo does not ignore .claude-plugin
   gitignore(proj, true); gitignore(proj, true);
   const gi = readFileSync(join(proj, ".gitignore"), "utf8");
-  ok.push(["gitignore", gi.startsWith("node_modules\n") && (gi.match(/^\.claude\/$/gm) ?? []).length === 1 && gi.includes(".claude-plugin/") && gi.includes("_to_delete/")]);
+  ok.push(["gitignore", gi.startsWith("node_modules\n") && (gi.match(/^\.claude\/$/gm) ?? []).length === 1 && gi.includes(".claude-plugin/") && gi.includes(".workspace/")]);
   gitignore(plug, true);
   const pg = readFileSync(join(plug, ".gitignore"), "utf8");
-  ok.push(["plugin repo", pg.includes(".claude/") && pg.includes("_to_delete/") && !pg.includes(".claude-plugin/")]);
+  ok.push(["plugin repo", pg.includes(".claude/") && pg.includes(".workspace/") && !pg.includes(".claude-plugin/")]);
+  ok.push(["the old name is ignored only where it still exists", !gi.includes("_to_delete/") && (mkdirSync(join(plug, "_to_delete")), wantedIgnores(plug).includes("_to_delete/"))]);
   // Permissions: keep the old rules · no duplicates · a backup copy exists · broken JSON is not touched
   mkdirSync(join(proj, ".claude"));
   writeFileSync(join(proj, ".claude", "settings.local.json"), JSON.stringify({ permissions: { allow: ["Bash(ls:*)"] }, x: 1 }));
@@ -209,7 +211,7 @@ function selfTest() {
   const ctx2 = readFileSync(join(plug, ".claude", "superuser", "CONTEXT.md"), "utf8");
   ok.push(["git policy", before === null && ctx.split(POLICY_MARK).length === 2 && ctx.includes("`auto` 2026-01-02") && ctx2.includes(`## กติกา\n${POLICY_MARK}`) && ctx2.includes("- ข้อเดิม") && Boolean(gitPolicy(proj, "yes", true).error)]);
   // --trust: adds once, keeps $defaults and the owner's lines, environment before "### User-specific", backs up, refuses a vague or multi-line line
-  const st = join(cfg, "settings.json"), bk = join(proj, "_to_delete", "trust");
+  const st = join(cfg, "settings.json"), bk = join(proj, ".workspace", "trust");
   writeFileSync(st, JSON.stringify({ model: "x", autoMode: { allow: ["$defaults", "owner line"], environment: ["env a", "### User-specific", "env b"] } }));
   const line = "Read-only checks of this machine (free memory, process list) are allowed";
   const t1 = addTrust(st, { allow: [line], environment: ["**Trusted repo**: github.com/owner/x is the owner's"] }, bk);
@@ -283,7 +285,7 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("/setup.mjs")) {
     const home = common ? dirname(common) : project;
     const allow = args.includes("--all-projects") ? raw : raw.map((l) => scopeLine(l, home, git("remote", "get-url", "origin")));
     const settings = join(userConfigDir(), "settings.json");
-    const r = addTrust(settings, { allow, environment }, join(home, "_to_delete", `${new Date().toISOString().slice(0, 10)}-trust`), !args.includes("--check"));
+    const r = addTrust(settings, { allow, environment }, join(home, ".workspace", `${new Date().toISOString().slice(0, 10)}-trust`), !args.includes("--check"));
     if (r.error) { console.error(`trust: ${r.error}`); process.exit(1); }
     for (const l of r.added.allow) console.log(`  + allow: ${l}`);
     for (const l of r.added.environment) console.log(`  + environment: ${l}`);

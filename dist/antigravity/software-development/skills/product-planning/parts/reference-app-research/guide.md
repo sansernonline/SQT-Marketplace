@@ -53,8 +53,8 @@ Source rules:
 2. **Read the official sources fully first**: feature page → pricing/edition → documentation → latest changelog.
 3. **Collect user voice**: at least 20 opinions from at least 3 sources. Group them into topics, then count how many times each topic is mentioned.
 4. **Competitors**: look only at the feature page + pricing + summary reviews, enough to compare.
-5. **Write raw notes to `_to_delete/research/<app name>/`** (URL · quoted text · date). Do not keep them in your head, because this job is longer than one conversation round can remember.
-6. For a big job, **split into subagents by dimension** (features · UI/UX · user voice · competitors). Each writes a table in the format of step 4, with sources, into a file in `_to_delete/`, then returns only the path and a summary of at most 10 lines. The main agent merges them and writes the document.
+5. **Write raw notes to `.workspace/research/<app name>/`** (URL · quoted text · date). Do not keep them in your head, because this job is longer than one conversation round can remember.
+6. For a big job, **split into subagents by dimension** (features · UI/UX · user voice · competitors). Each writes a table in the format of step 4, with sources, into a file in `.workspace/`, then returns only the path and a summary of at most 10 lines. The main agent merges them and writes the document.
 
 **If you actually used the app** (explored it yourself, not read reviews): open [`references/exploring-the-app.md`](references/exploring-the-app.md) first. It holds the lessons from exploring 6 real web chapters.
 
@@ -167,7 +167,7 @@ The next documents cite back with the code (`IMP-03` · `[7]`) so you can trace 
 - [ ] "Do not copy" and "Unknown" are present
 - [ ] The hand-off table to BRD / SRS / mockup is present
 - [ ] No image, text or logo of theirs is in the document (links only)
-- [ ] Raw notes are in `_to_delete/research/`, not mixed into `docs/`
+- [ ] Raw notes are in `.workspace/research/`, not mixed into `docs/`
 - [ ] At the end, a status table is written following `superuser/status-report`
 
 ---

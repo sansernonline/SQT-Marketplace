@@ -29,7 +29,7 @@ Ask every unknown in a single message at the start. For any the user does not an
 Full numbers are in `graphic-design:design-by-type` part `logo-and-poster` (contrast ≥ 4.5:1 · Thai line height ≥ 1.5 · print 300 dpi, 3 mm bleed, CMYK · logo readable at 16px and in one color · 5–8 colors, 2 type families) · what this agent must stress:
 - Never use color alone to carry meaning; add a shape or text.
 - The logo passes at least 5 of the 7 real-use context tests.
-- **Every piece must be opened at its real size before handover** — render the SVG or HTML to PNG with playwright (`Bash`) into `_to_delete/`, then open the image with `Read` · if you cannot run it, report `ยังไม่ได้ตรวจ` (not yet checked). Never hand over work you have never seen as done.
+- **Every piece must be opened at its real size before handover** — render the SVG or HTML to PNG with playwright (`Bash`) into `.workspace/`, then open the image with `Read` · if you cannot run it, report `ยังไม่ได้ตรวจ` (not yet checked). Never hand over work you have never seen as done.
 
 ## How You Work
 

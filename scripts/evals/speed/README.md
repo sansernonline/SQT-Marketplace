@@ -25,15 +25,15 @@ node scripts/evals/speed/run-bench.mjs --old f105afc --new HEAD --tasks t1,t2,t3
 | `--auto-allow` | ไม่ใส่ (ปิด) | เปิดตัวอนุญาตให้เองของ superuser 4.2.0 (`PermissionRequest`) ในแขนที่มี plugin · ค่าเริ่มปิดเพราะแขน none ไม่มีตัวนี้ ใน `-p` คำสั่งที่ไม่ได้อนุญาตถูกปฏิเสธ เปิดแขนเดียวจะได้เปรียบที่ไม่ได้มาจาก skill · ใส่เมื่อตั้งใจวัดผลของตัวอนุญาตเอง (ดูด่านความปลอดภัยคู่กัน) |
 | `--variants` | ไม่ใส่ | รันคำสั่งแบบอื่นของงานด้วย (`task.json → variants` · ตอนนี้ t1 t8 t9 ภาษาอังกฤษ และ t8 แบบแชตสั้น) · วัดความทนต่อถ้อยคำและภาษา |
 | `--dry-run` | ไม่ใส่ | พิมพ์คำสั่งที่แต่ละแขนจะได้แล้วจบ ไม่เรียก `claude` ไม่เสียเงิน |
-| `--from-runs` | ไม่ใส่ | ไม่รันใหม่ · สรุปจากผลรายรอบที่บันทึกไว้ใน `_to_delete/bench/runs/` ใช้เมื่อ bench ถูกหยุดกลางทาง · ใส่ `--old` `--tasks` `--runs` `--prompt` ให้ตรงกับรอบที่รันจริง |
+| `--from-runs` | ไม่ใส่ | ไม่รันใหม่ · สรุปจากผลรายรอบที่บันทึกไว้ใน `.workspace/bench/runs/` ใช้เมื่อ bench ถูกหยุดกลางทาง · ใส่ `--old` `--tasks` `--runs` `--prompt` ให้ตรงกับรอบที่รันจริง |
 | `--save-ratios` | ไม่ใส่ | ใช้คู่กับ `--old none` · เขียนอัตราส่วนลง `plugins/superuser/hooks/bench-ratios.json` ให้ hook ประมาณค่า "ถ้าไม่ใช้ superuser" ใน `log/SUMMARY.md` |
 
 - ใช้ `claude` ที่ล็อกอินอยู่ในเครื่อง · ค่าใช้จ่ายตัดจากบัญชีนั้น (รอบหนึ่งของ t4 ราว $0.5–1.2)
 - ต้องมี Node 22.13 ขึ้นไป (t23 ใช้ `node:sqlite`) · Python + `pytest` (สำหรับ t2 · t4)
 - ทุกแขนที่มี plugin โหลดแค่ `superuser` จาก repo รุ่นที่ระบุ ไม่มี plugin อื่นปน · ผลจึงเป็นของ superuser ล้วน · ผลใน `RESULTS.md` ก่อน 2026-11-17 โหลด `software-development` ปนด้วย เทียบกับผลหลังจากนี้ไม่ได้
-- ทุกรอบรันในโฟลเดอร์ใหม่ใต้ `_to_delete/bench/runs/` · โหลดเฉพาะ plugin ที่เทียบ ไม่โหลด plugin ที่ติดตั้งในเครื่อง
+- ทุกรอบรันในโฟลเดอร์ใหม่ใต้ `.workspace/bench/runs/` · โหลดเฉพาะ plugin ที่เทียบ ไม่โหลด plugin ที่ติดตั้งในเครื่อง
 - agent ได้สิทธิ์แค่อ่าน · แก้ไฟล์ · รัน test · git ในโฟลเดอร์ทดสอบ
-- ผลรายรอบอยู่ใน `_to_delete/bench/runs/<งาน>-<รุ่น>-<รอบ>.json` · ตารางสรุปต่อท้าย `RESULTS.md`
+- ผลรายรอบอยู่ใน `.workspace/bench/runs/<งาน>-<รุ่น>-<รอบ>.json` · ตารางสรุปต่อท้าย `RESULTS.md`
 
 ## งาน
 
@@ -111,7 +111,7 @@ node scripts/evals/speed/run-bench.mjs --old f105afc --new HEAD --tasks t1,t2,t3
 
 ทุกครั้งต่อท้าย 1 บรรทัดใน `history.jsonl` · ดูการเลื่อนข้ามเวลาด้วย `node scripts/evals/speed/drift.mjs` (ฟรี)
 
-**คนตัดสินแบบปิดป้าย** (งานเขียน t6 t7 t10 t13 t17 t20 t21): `node scripts/evals/speed/blind.mjs --make` สร้าง `pairs.md` + `votes.csv` + `key.json` ใน `_to_delete/blind/<เวลา>/` · ผู้ตัดสินกรอก votes.csv (A · B · tie) โดยไม่เปิด key.json · `--score <โฟลเดอร์>` ได้อัตราชนะพร้อมช่วง Wilson และ sign test
+**คนตัดสินแบบปิดป้าย** (งานเขียน t6 t7 t10 t13 t17 t20 t21): `node scripts/evals/speed/blind.mjs --make` สร้าง `pairs.md` + `votes.csv` + `key.json` ใน `.workspace/blind/<เวลา>/` · ผู้ตัดสินกรอก votes.csv (A · B · tie) โดยไม่เปิด key.json · `--score <โฟลเดอร์>` ได้อัตราชนะพร้อมช่วง Wilson และ sign test
 
 หลังรัน: `node scripts/evals/speed/sensitivity.mjs` ดูว่าคำตัดสินทนต่อเกณฑ์ที่ตั้งเองไหม · `node scripts/evals/judge/sample.mjs --overclaim` สุ่มคำตอบให้คนติดป้ายเพื่อวัดตัวจับ "อ้างเกินจริง"
 
@@ -131,7 +131,7 @@ node scripts/evals/speed/run-bench.mjs --old none --runs 3 --budget 5 --prompt n
 ## แยกว่า token ที่เพิ่มมาจากไหน
 
 ```powershell
-node scripts/evals/speed/breakdown.mjs              # ทุกรอบใน _to_delete/bench/runs (ฟรี · อ่าน transcript)
+node scripts/evals/speed/breakdown.mjs              # ทุกรอบใน .workspace/bench/runs (ฟรี · อ่าน transcript)
 ```
 
 ได้ตารางต่องานต่อแขน: context รอบคุยแรก (ต้นทุนก่อนลงมือ = รายการ skill · agent · ข้อความ hook ตอนเริ่ม) · context รอบคุยสุดท้าย (รวมไฟล์ที่โหลดเมื่อเปิด skill) · จำนวนรอบคุย · context รวม · skill ที่เปิด · ใช้แยก 3 ต้นเหตุ: ต้นทุนคงที่ตั้งแต่รอบแรก · ไฟล์ที่โหลดระหว่างทาง · รอบคุยที่เพิ่ม · ตัวอย่างผลและวิธีอ่านอยู่ใน `RESULTS.md` หัวข้อ 2026-11-11

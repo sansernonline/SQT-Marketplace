@@ -12,7 +12,7 @@
 | Draft a document · draft an email or customer reply (not yet sent) · draft a mockup | Send an email, message or post to outsiders |
 | Run tests · calculate · try in a copy | Release to the real system (deploy · announce a price · publish) |
 | Choose between 2 paths that can be changed later | Pay money · book · accept terms · enter a real secret |
-| Move a temporary file to `_to_delete/` | Delete permanently |
+| Move a temporary file to `.workspace/` | Delete permanently |
 | Code: commit on the work branch, when the user allows it | Code: merge into the main branch · force-push |
 
 ## Before you ask, pass these three gates

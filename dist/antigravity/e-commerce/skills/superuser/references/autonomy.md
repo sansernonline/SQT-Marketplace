@@ -42,7 +42,7 @@ Choose for yourself at any point you hit mid-task, as below, and record the path
 
 ## Know the risk
 
-Flag `ย้อนไม่ได้` (irreversible) from the first 3 lines of the task for work that deletes data · sends things out · money · law · health · the lead does or checks these pieces itself before release, and does not hand them to a small-tier worker · items in "รออนุมัติ" → prepare them ready to approve, put them in the reply, and carry on with the rest · deleting → move to `_to_delete/`
+Flag `ย้อนไม่ได้` (irreversible) from the first 3 lines of the task for work that deletes data · sends things out · money · law · health · the lead does or checks these pieces itself before release, and does not hand them to a small-tier worker · items in "รออนุมัติ" → prepare them ready to approve, put them in the reply, and carry on with the rest · deleting → move to `.workspace/`
 
 ## Know when to stop
 
@@ -57,7 +57,7 @@ If the review rounds under rule 3 are used up and it still does not pass, or a s
 The agent does not do work that is irreversible or affects outsiders on its own:
 - Send a message, email, or document in the user's name · post publicly
 - Pay · transfer money · enter the owner's password, card number, or account number · accept terms in the user's name (a QA account the agent made on a test server is not the owner's, see "QA on a test or staging server" above)
-- Delete real files or data; move them to `_to_delete/<task>/backup/` instead · temporary files an agent made in `_to_delete/` are not real data: clear them yourself in the background, no approval (`workspace-rules/temp-file-discipline` steps 10–11, owner 2026-12-24)
+- Delete real files or data; move them to `.workspace/<task>/backup/` instead · temporary files an agent made in `.workspace/` are not real data: clear them yourself in the background, no approval (`workspace-rules/temp-file-discipline` steps 10–11, owner 2026-12-24)
 - Change values in a real account or system
 - On a CAPTCHA (Completely Automated Public Turing test to tell Computers and Humans Apart), do not solve it and do not look for a way around it, but tell the user to do it
 

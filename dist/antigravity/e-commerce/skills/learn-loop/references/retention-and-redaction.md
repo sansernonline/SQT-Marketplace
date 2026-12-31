@@ -14,20 +14,20 @@ The hook strips keys, tokens, passwords, 13-digit IDs, Luhn-valid card numbers, 
 
 | Where | Holds | Keep | Then |
 |---|---|---|---|
-| `log/<date>/*.jsonl` · `blocks-errors.jsonl` · `tokens.json` | Actions, typed messages (redacted), gate blocks | 30 days (the window `SUMMARY.md` reports) | Move the day folder to `_to_delete/` |
+| `log/<date>/*.jsonl` · `blocks-errors.jsonl` · `tokens.json` | Actions, typed messages (redacted), gate blocks | 30 days (the window `SUMMARY.md` reports) | Move the day folder to `.workspace/` |
 | `log/SUMMARY.md` | Totals, no raw text | Rewritten each round | No purge needed |
-| `inbox/` and `inbox/done/` | Messages from people and bots | Open until read; done items 30 days | Move to `_to_delete/` |
-| `handoff/<id>.md` and `handoff/<id>/` | Orders, handover notes, long results | Until the job is closed in `CONTEXT.md`, then 30 days | Move to `_to_delete/` |
-| `learn/` · `learn/drop/` | Lesson records | Until merged into a skill or rejected (`learn/drop/used/`), then 90 days | Move to `_to_delete/` |
-| `notes/` · `ledger/` · `out-of-scope/` · `outbound/` | Plan notes, request ledger, drafts | Until the job is closed | Move to `_to_delete/` |
+| `inbox/` and `inbox/done/` | Messages from people and bots | Open until read; done items 30 days | Move to `.workspace/` |
+| `handoff/<id>.md` and `handoff/<id>/` | Orders, handover notes, long results | Until the job is closed in `CONTEXT.md`, then 30 days | Move to `.workspace/` |
+| `learn/` · `learn/drop/` | Lesson records | Until merged into a skill or rejected (`learn/drop/used/`), then 90 days | Move to `.workspace/` |
+| `notes/` · `ledger/` · `out-of-scope/` · `outbound/` | Plan notes, request ledger, drafts | Until the job is closed | Move to `.workspace/` |
 | `~/.claude/superuser/IMPROVEMENTS.md` | Central queue of lessons, no job data | Row stays until `รวมแล้ว` | Keep the row, drop the evidence text |
-| `~/.claude/superuser/log/` | Hook state when a project has no team folder | 30 days | Move to `_to_delete/` |
+| `~/.claude/superuser/log/` | Hook state when a project has no team folder | 30 days | Move to `.workspace/` |
 
 The numbers (30, 90 days) are our choice, not a legal limit (รอยืนยัน · ผู้ใช้: shorten them if a client contract or a PDPA duty sets a shorter time). If another person's data landed in a file, purge it now, not at the date.
 
 ## How to purge
 
 1. List first: `find .claude/superuser/log -maxdepth 1 -type d -mtime +30` (PowerShell: `Get-ChildItem .claude\superuser\log -Directory | Where-Object LastWriteTime -lt (Get-Date).AddDays(-30)`).
-2. Move the listed folders into `_to_delete/<YYYY-MM-DD>-purge-superuser/backup/` per `workspace-rules/temp-file-discipline`; `backup/` is never cleared by an agent, the user empties it.
+2. Move the listed folders into `.workspace/<YYYY-MM-DD>-purge-superuser/backup/` per `workspace-rules/temp-file-discipline`; `backup/` is never cleared by an agent, the user empties it.
 3. Re-list and confirm they are gone from `log/`.
 4. Say what was moved and how many days remain. Never delete the user's own files, and never touch `handoff/` pieces that are still open.

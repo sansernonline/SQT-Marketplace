@@ -18,7 +18,7 @@ const make = (...a) => { const d = project(...a); dirs.push(d); return d; };
 
 const CASES = {
   "code folder name from the project name": () => assert.equal(codeFolderName("x/Lumio - Light Meter"), "lumio-light-meter"),
-  "a clean root passes": () => assert.deepEqual(strays(make(["docs/", "ref/", "_to_delete/", "lumio-light-meter/", ".git/", "CLAUDE.md"])), []),
+  "a clean root passes": () => assert.deepEqual(strays(make(["docs/", "ref/", ".workspace/", "lumio-light-meter/", ".git/", "CLAUDE.md"])), []),
   "a temporary file in the root is caught": () => assert.deepEqual(strays(make(["docs/", "out.log", "render-check/"])).sort(), ["out.log", "render-check/"]),
   "--allow adds names": () => assert.deepEqual(strays(make(["README.md", "x.tmp"]), ["README.md"]), ["x.tmp"]),
   "root-level .gitignore entries are excluded": () => assert.deepEqual(strays(make(["node_modules/", "a.log", "b.txt"], "/node_modules/\n*.log\n# c\n!keep.log\nsrc/build\n")), ["b.txt"]),

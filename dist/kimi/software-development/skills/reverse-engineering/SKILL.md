@@ -20,9 +20,9 @@ Everything runs on local tools: the Python scripts in `scripts/` (standard libra
 
 ## 1 · Before opening the target (every time)
 
-1. **Authorization record** — record on line 1 of `_to_delete/re/<ชื่อเป้าหมาย>/ledger.md` and in the report header why you have the right: user's own file · client contract · licence permitting analysis · CTF · isolated malware sample; otherwise stop ([evidence-ledger](references/evidence-ledger.md)). Reuse an existing ledger for the same SHA-256, a reason already stated in the user's message, or a standing line in `CONTEXT.md` / `~/.claude/superuser-style.md` without asking again. Only targets outside that scope need confirmation.
+1. **Authorization record** — record on line 1 of `.workspace/re/<ชื่อเป้าหมาย>/ledger.md` and in the report header why you have the right: user's own file · client contract · licence permitting analysis · CTF · isolated malware sample; otherwise stop ([evidence-ledger](references/evidence-ledger.md)). Reuse an existing ledger for the same SHA-256, a reason already stated in the user's message, or a standing line in `CONTEXT.md` / `~/.claude/superuser-style.md` without asking again. Only targets outside that scope need confirmation.
 2. **Scope stays with the target and the agreed steps** — write down the file name, the goal, the questions and the steps you will take. Do not extend to other files, processes, devices or websites, and do not add actions the user did not ask for. If the user says only "my app", ask which one. Never pick up a file you found nearby instead.
-3. **Work on a copy** — copy the target into the work folder first and never edit the original. Put extracted results in `_to_delete/re/<ชื่อเป้าหมาย>/`, not in the user's source. Record the SHA-256 and the origin of the target (`certutil -hashfile <ไฟล์> SHA256` on Windows · `sha256sum` elsewhere).
+3. **Work on a copy** — copy the target into the work folder first and never edit the original. Put extracted results in `.workspace/re/<ชื่อเป้าหมาย>/`, not in the user's source. Record the SHA-256 and the origin of the target (`certutil -hashfile <ไฟล์> SHA256` on Windows · `sha256sum` elsewhere).
 4. **Agree the goal of the work** — explain a feature · recover a file format or algorithm · recover lost source · compare the deployed build with the repo · rebuild in our own language. Each goes to a different depth. If unclear, pick the shallowest depth that answers the request and list it under ตัดสินใจเอง.
 
 ## 2 · Safety: always ask, and what you never do
@@ -146,7 +146,7 @@ Use the Thai report template and the 4 evidence-layer templates (`codebase-map`,
 ## Short rules
 
 - If triage finds an obfuscator, stop and report how much harder the work will be.
-- Write long output (strings · dumps · recovered code) to files under `_to_delete/re/…` and read only the parts you need. Every script has `--self-test`, so try it the first time on a new machine.
+- Write long output (strings · dumps · recovered code) to files under `.workspace/re/…` and read only the parts you need. Every script has `--self-test`, so try it the first time on a new machine.
 
 ## References
 

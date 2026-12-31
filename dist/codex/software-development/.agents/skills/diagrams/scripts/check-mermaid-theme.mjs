@@ -3,7 +3,7 @@
  * check-mermaid-theme.mjs — every ```mermaid block must start with the theme line %%{init
  *
  * Usage:
- *   node check-mermaid-theme.mjs docs                 scans every .md file in the folder (skips node_modules · .git · _to_delete)
+ *   node check-mermaid-theme.mjs docs                 scans every .md file in the folder (skips node_modules · .git · .workspace)
  *   node check-mermaid-theme.mjs docs/srs.md README.md
  *   node check-mermaid-theme.mjs --self-test          proves the checker still catches problems
  *
@@ -14,7 +14,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const SKIP = new Set(['node_modules', '.git', '_to_delete', 'dist']);
+const SKIP = new Set(['node_modules', '.git', '.workspace', '_to_delete', 'dist']);
 
 /** Returns a list of { line, first } for blocks whose first line (blank lines not counted) is not %%{init */
 export function findBadBlocks(text) {

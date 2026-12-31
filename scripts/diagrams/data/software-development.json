@@ -1,6 +1,6 @@
 {
  "plugin": "software-development",
- "version": "4.26.0",
+ "version": "4.28.5",
  "description": "Simulates a complete software development company — 37 agents from product, analysis, architecture, design, development, QA, DevOps and security to AI, mobile, data, compliance, growth and an engineer per industry. Includes 49 skills and 1 slash command for the whole SDLC.",
  "cross": [],
  "skills": [
@@ -1374,7 +1374,7 @@
    "steps": [
     {
      "n": 1,
-     "text": "**List what is behind.** Open [`references/operations.md`](../principles/dev-principles/references/operations.md) first. Run the list command for the stack and save the output to `_to_delete/deps/<YYYY-MM-DD>-outdated.txt`: `npm outdated` · `pip list --outdated` · `dotnet list package --outdated` (add `--highest-minor` to see minor only). Record the test command and its current result first, so a later failure is not blamed on the update · ใคร: `developer` ตัวใหม่",
+     "text": "**List what is behind.** Open [`references/operations.md`](../principles/dev-principles/references/operations.md) first. Run the list command for the stack and save the output to `.workspace/deps/<YYYY-MM-DD>-outdated.txt`: `npm outdated` · `pip list --outdated` · `dotnet list package --outdated` (add `--highest-minor` to see minor only). Record the test command and its current result first, so a later failure is not blamed on the update · ใคร: `developer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -1758,7 +1758,7 @@
   {
    "name": "housekeeping",
    "title": "clean up the machine and the project",
-   "when": "the disk is full · many leftover worktrees or branches · old sandboxes and images pile up · `_to_delete/` is large (covers pstack's `worktree cleanup`)",
+   "when": "the disk is full · many leftover worktrees or branches · old sandboxes and images pile up · `.workspace/` is large (covers pstack's `worktree cleanup`)",
    "done": "Only what the user approved was deleted, and no one's work was lost without a backup patch",
    "steps": [
     {
@@ -1767,7 +1767,7 @@
      "sub": [
       "git worktrees and branches that are merged or untouched for more than 30 days (`git worktree list` · `git branch --merged`)",
       "SQT sandboxes (`docker ps -a --filter label=sqt.sandbox=true`) · images and volumes no container uses",
-      "the size of each project's `_to_delete/`"
+      "the size of each project's `.workspace/`"
      ],
      "phase": "",
      "who": {
@@ -2098,7 +2098,7 @@
     },
     {
      "n": 5,
-     "text": "For any claim that can be proven by running it (a value · time taken · order of events), run it; do not infer from reading. Do not edit files in the project (anything that needs a file written runs in a copy under `_to_delete/`) · ใคร: `developer` ตัวใหม่",
+     "text": "For any claim that can be proven by running it (a value · time taken · order of events), run it; do not infer from reading. Do not edit files in the project (anything that needs a file written runs in a copy under `.workspace/`) · ใคร: `developer` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -2502,7 +2502,7 @@
     },
     {
      "n": 10,
-     "text": "**Deliver** — `docs/BUILD-PLAN.md` (status · history · `ตัดสินใจเอง` (decided on own)) · README · temporary files only in `_to_delete/` · commit per rule 9 of `superuser` · ใคร: หัวหน้าทีม",
+     "text": "**Deliver** — `docs/BUILD-PLAN.md` (status · history · `ตัดสินใจเอง` (decided on own)) · README · temporary files only in `.workspace/` · commit per rule 9 of `superuser` · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "",
      "who": {
@@ -2545,7 +2545,7 @@
     },
     {
      "n": 2,
-     "text": "**Measure the baseline at least 3 rounds** on the same data set and the same machine. If `.sandbox/` exists (a root exception per `project-docs` → `references/project-doc-set.md` item 1), measure inside the sandbox, then save the raw values to `_to_delete/perf/<เรื่อง>.tsv` · ใคร: `qa-tester` ตัวใหม่",
+     "text": "**Measure the baseline at least 3 rounds** on the same data set and the same machine. If `.sandbox/` exists (a root exception per `project-docs` → `references/project-doc-set.md` item 1), measure inside the sandbox, then save the raw values to `.workspace/perf/<เรื่อง>.tsv` · ใคร: `qa-tester` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {
@@ -2603,7 +2603,7 @@
     },
     {
      "n": 5,
-     "text": "Fix one at a time (`code-craft`), then re-measure 3 rounds. If it is really better, beyond the noise of the measurement, keep it, and commit once per fix that works, with the before/after numbers in the message (per rule 9 of `superuser` (commit); if not allowed, keep it as a separate patch in `_to_delete/perf/`). If it is not better, revert the fix cleanly before trying the next one, and do not stack fixes that are not proven · ใคร: `developer` ตัวใหม่ fixes · `qa-tester` ตัวใหม่ measures",
+     "text": "Fix one at a time (`code-craft`), then re-measure 3 rounds. If it is really better, beyond the noise of the measurement, keep it, and commit once per fix that works, with the before/after numbers in the message (per rule 9 of `superuser` (commit); if not allowed, keep it as a separate patch in `.workspace/perf/`). If it is not better, revert the fix cleanly before trying the next one, and do not stack fixes that are not proven · ใคร: `developer` ตัวใหม่ fixes · `qa-tester` ตัวใหม่ measures",
      "sub": [],
      "phase": "",
      "who": {
@@ -2782,7 +2782,7 @@
     },
     {
      "n": 2,
-     "text": "Work not yet committed — if the user does not allow commits, save `git diff` to `_to_delete/pause-<วันที่>.patch` and say so in the report · ใคร: หัวหน้าทีม",
+     "text": "Work not yet committed — if the user does not allow commits, save `git diff` to `.workspace/pause-<วันที่>.patch` and say so in the report · ใคร: หัวหน้าทีม",
      "sub": [],
      "phase": "pause",
      "who": {
@@ -2871,7 +2871,7 @@
     },
     {
      "n": 3,
-     "text": "Do one document at a time in the order of the table in the prompt file, and skip documents that were not ordered. Re-read the previous document's result from disk each time, because the user may have edited it. Place files per `project-docs` (`ref/` read-only · `docs/` · `mockup/` · `qa/` · `assets/` · temporary files in `_to_delete/`), create a folder only when there is real content to put in it, and name files per `workspace-rules/document-naming`. Pick the skill for the document type: `requirements-writing` (BRD · SRS) · `document-design` (designed documents) · `slide-deck` · `product-planning` · `product-planning` part `product-naming` · ใคร: `business-analyst` · `system-analyst` · `ux-designer` · `technical-writer` ตัวใหม่ by document type",
+     "text": "Do one document at a time in the order of the table in the prompt file, and skip documents that were not ordered. Re-read the previous document's result from disk each time, because the user may have edited it. Place files per `project-docs` (`ref/` read-only · `docs/` · `mockup/` · `qa/` · `assets/` · temporary files in `.workspace/`), create a folder only when there is real content to put in it, and name files per `workspace-rules/document-naming`. Pick the skill for the document type: `requirements-writing` (BRD · SRS) · `document-design` (designed documents) · `slide-deck` · `product-planning` · `product-planning` part `product-naming` · ใคร: `business-analyst` · `system-analyst` · `ux-designer` · `technical-writer` ตัวใหม่ by document type",
      "sub": [],
      "phase": "",
      "who": {
@@ -3008,7 +3008,7 @@
     },
     {
      "n": 2,
-     "text": "Build 2–3 options, each as small as can still answer the question, in `_to_delete/prototype-<topic>/`. If the options are many or large, use `handoff/parallel-attempts-pick-best` · ใคร: `developer` ตัวใหม่ one per option (if it is not yet known which options to try: `brainstormer` ตัวใหม่ proposes first)",
+     "text": "Build 2–3 options, each as small as can still answer the question, in `.workspace/prototype-<topic>/`. If the options are many or large, use `handoff/parallel-attempts-pick-best` · ใคร: `developer` ตัวใหม่ one per option (if it is not yet known which options to try: `brainstormer` ตัวใหม่ proposes first)",
      "sub": [],
      "phase": "",
      "who": {
@@ -3340,7 +3340,7 @@
     },
     {
      "n": 4,
-     "text": "Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker \"do not edit the work (you may write your own report in `_to_delete/`)\" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)",
+     "text": "Check (ตรวจ) by the chosen lenses. Answer the checklist `PASS` · `FAIL` with file:line, and give a verdict on 2 sides separately: does it meet the spec's conditions · is the quality good enough. Each checker holds 1–3 lenses, at most the 15 largest files per checker, and says how many files it skipped · for large or high-risk work, add one more checker that has never seen the work, on the large tier (`model: opus`) · tell every checker \"do not edit the work (you may write your own report in `.workspace/`)\" · ใคร: `reviewer` ตัวใหม่ (read-only · large work `model: opus`)",
      "sub": [],
      "phase": "",
      "who": {
@@ -3427,7 +3427,7 @@
    "name": "ship",
    "title": "prepare work to go onto the main branch",
    "when": "\"Open a PR\" · \"Keep the PR green\" · \"Fix per the review comments\" · \"Ready to merge yet\" (covers pstack's `opening a PR` · `babysit` · `shipping` · `autopilot-stack`)",
-   "done": "The PR is green · every comment has an answer · it passed an independent check, and the user has decided about the merge",
+   "done": "The PR is green · every comment has an answer · it passed an independent check, and the user has decided about the merge. Push not allowed: the local diff passed the independent check, and the push and PR commands wait under \"รออนุมัติ\"",
    "steps": [
     {
      "n": 1,
@@ -3508,7 +3508,7 @@
     },
     {
      "n": 5,
-     "text": "If the user allows it, push and open the PR. If not, put the commands and the PR text in the reply · ใคร: หัวหน้าทีม (ผู้ใช้อนุญาต)",
+     "text": "If the user allows it, push and open the PR. If not, put the commands and the PR text in the reply under \"รออนุมัติ\", do step 7 on the local diff, skip steps 6, 8 and 9, and report that CI has not run · ใคร: หัวหน้าทีม (ผู้ใช้อนุญาต)",
      "sub": [],
      "phase": "",
      "who": {
@@ -4046,7 +4046,7 @@
     },
     {
      "n": 2,
-     "text": "Capture both sides at the same window size with identical fixture data (waiting for `document.fonts.ready` and freezing CSS animations/transitions) by running `spec-to-code-loop/scripts/mockup_diff.py`, saving `<screen>.png` and `<screen>.report.md` in `_to_delete/parity/` · ใคร: `qa-tester` ตัวใหม่",
+     "text": "Capture both sides at the same window size with identical fixture data (waiting for `document.fonts.ready` and freezing CSS animations/transitions) by running `spec-to-code-loop/scripts/mockup_diff.py`, saving `<screen>.png` and `<screen>.report.md` in `.workspace/parity/` · ใคร: `qa-tester` ตัวใหม่",
      "sub": [],
      "phase": "",
      "who": {

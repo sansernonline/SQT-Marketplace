@@ -1,6 +1,6 @@
 """check_html_deck.py — opens a deck converted from .pptx in a real browser, captures every slide, then finds where the conversion is off
 
-    python check_html_deck.py deck.html --out _to_delete/deck-check [--pptx deck.pptx]
+    python check_html_deck.py deck.html --out .workspace/deck-check [--pptx deck.pptx]
 
 You get: p01.png … · sheet-1.png … (9 slides per sheet) · the list of issues on stdout · exit 1 when an issue is found
 Issues it finds: text overflowing its original PowerPoint box by more than 16px (fonts differ from the machine that made the .pptx) · text overflowing the slide edge · images that do not load
@@ -91,7 +91,7 @@ def main() -> None:
         raise SystemExit(self_test())
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("deck", type=Path)
-    ap.add_argument("--out", type=Path, default=Path("_to_delete/deck-check"))
+    ap.add_argument("--out", type=Path, default=Path(".workspace/deck-check"))
     ap.add_argument("--pptx", type=Path, help="source file, to compare the slide count and steps")
     ap.add_argument("--wait", type=int, default=2600, help="milliseconds to wait for the animation to finish before capturing")
     a = ap.parse_args()

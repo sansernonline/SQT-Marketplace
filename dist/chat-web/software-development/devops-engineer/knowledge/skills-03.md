@@ -1604,7 +1604,7 @@ Cost: about 3–5 times the work of a single style. Use it when you set a projec
 
 ## 1 · Prepare before launching
 
-1. **Survey** (1 middleman agent, read-only) → `_to_delete/cover-lab/survey/SURVEY.md`: app description · main verbs · logo files · colors · fonts · main-screen images from the mockup · image of the current cover, page 1 (Word through COM, the Windows automation interface → PDF → `pdftoppm`) with critique.
+1. **Survey** (1 middleman agent, read-only) → `.workspace/cover-lab/survey/SURVEY.md`: app description · main verbs · logo files · colors · fonts · main-screen images from the mockup · image of the current cover, page 1 (Word through COM, the Windows automation interface → PDF → `pdftoppm`) with critique.
 2. **Research** (1 middleman agent, in parallel with step 1) → `research/RESEARCH.md`: good-looking tech-company covers · trends · cheap-looking things · image techniques done in code · Word limits · every claim has a URL.
 3. **Same brief for every designer**, `BRIEF.md`. Every designer reads `EXAMPLES.md` and looks at the overview sheet of real covers first (`cover-real-examples.md`). Start from the cover builder that already builds in Word; do not rewrite it. The brief lists the deliverables (an SRS cover for every project · the image set for BRD/SRS/ARCH · at least 1 print cover · repeatable `src/` · `METHOD.md` ≤ 90 lines), the hard rules (items 3 and 9 of cover-design.md), and a ban on opening other designers' folders.
 4. **The team lead keeps the voting criteria** and does not send them to designers (put them in the scratchpad, not in `cover-lab/`).
@@ -1617,7 +1617,7 @@ Cost: about 3–5 times the work of a single style. Use it when you set a projec
 | B | The app as hero, magazine-cover style · real mockup screens placed with intent |
 | C | Logo shapes as architecture · type as structure · no illustration, screenshot, or glow |
 
-- Use a large-tier model · launch all 3 in one message · one folder each: `_to_delete/cover-lab/attempt-<A|B|C>/`.
+- Use a large-tier model · launch all 3 in one message · one folder each: `.workspace/cover-lab/attempt-<A|B|C>/`.
 - **Each agent needs Bash** so it can render and look at its own images (cap of 3 fix rounds). Before launching, check the tool list of the agent as **installed**. History: in the real bake-off (2026-10-15), the installed `graphic-designer` of plugin version 2.3.0 had no Bash (the current version in the repo has it). All 3 designers therefore sent code they had never seen rendered. The team lead had to render it and send a fresh `general-purpose` agent to do the fix round. If there is no Bash, use `general-purpose` and attach the designer role in the instruction.
 
 ## 3 · 3 reviewers — read-only, different angles, same criteria
@@ -1641,7 +1641,7 @@ Then vote: `overall` 1 style · `per_project` the best style for each project ·
 
 ## 5 · Merge the results
 
-1 new agent (with Bash) works in `_to_delete/cover-lab/final/`: use the per-project winning style · bring in the voted `steal` pieces · fix what reviewers flagged · make 300 dpi background images for every document · build a sample .docx with `brandkit.py` and render it in real Word to look at it · write `NOTES.md`.
+1 new agent (with Bash) works in `.workspace/cover-lab/final/`: use the per-project winning style · bring in the voted `steal` pieces · fix what reviewers flagged · make 300 dpi background images for every document · build a sample .docx with `brandkit.py` and render it in real Word to look at it · write `NOTES.md`.
 Do not overwrite the user's .docx. Build a new render from the source markdown. (Origin of this rule: SQT-Marketplace prompt set `prompt/software-development/new-project-prompt.md`, version 14, which lives outside this plugin.)
 
 ## First real result (2026-10-15 · the full reviewer report was in `_to_delete/cover-lab/votes.md` of the repo at the time, a temporary file)
@@ -2035,7 +2035,7 @@ Page style: logo cover centred on the page · table of contents · tables with a
 1. Write the content in `docs/src/<name>.md` (the permanent source, per `workspace-rules/document-naming` item 1) following `design-gate/polished-document-style` (plugin `superuser`). Add front matter (section 2). If there is no `doc-theme` yet, **search for references first:** take the project's keywords and search live as in `design-gate/design-references` (plugin `superuser`), type `document`, then pull colours from the chosen work. Use the stored colour library when live search is not possible.
 2. Run `python scripts/md_to_docx.py docs/src/<name>.md -o docs/<deliverable-file-name>.docx --pdf`
    - The script uses `brandkit.py` from `document-design/scripts/` next to it, and needs `python-docx`.
-   - `--pdf` uses Word on Windows (it also updates the table of contents). Without Word, it uses LibreOffice. This PDF is for the checks in section 5. Deliver it only for a user manual or when the client asks. Otherwise move it to `_to_delete/` (`workspace-rules/document-naming` item 1).
+   - `--pdf` uses Word on Windows (it also updates the table of contents). Without Word, it uses LibreOffice. This PDF is for the checks in section 5. Deliver it only for a user manual or when the client asks. Otherwise move it to `.workspace/` (`workspace-rules/document-naming` item 1).
 3. Convert the PDF to images and **open every page** as in section 5. If you find a problem, fix it in the .md and rerun.
 4. Name the deliverable file per `workspace-rules/document-naming` (plugin `superuser`), for example `clinic-rpt-project-v0.1.docx`
 
@@ -2091,7 +2091,7 @@ A line before a table (a lead-in paragraph or a note box) is tied to stay on the
 ## 5 · Check by eye. Never skip.
 
 ```bash
-python -c "import pymupdf; d=pymupdf.open('report.pdf'); [p.get_pixmap(dpi=70).save(f'_to_delete/p{i+1:02}.png') for i,p in enumerate(d)]"
+python -c "import pymupdf; d=pymupdf.open('report.pdf'); [p.get_pixmap(dpi=70).save(f'.workspace/p{i+1:02}.png') for i,p in enumerate(d)]"
 ```
 
 Open the image of every page (Read tool) and go through the checks:
@@ -2560,8 +2560,8 @@ a table with more than 6 columns should move to a landscape page (`landscape_sec
 # Check a document by eye — commands and checklist
 
 ```bash
-soffice --headless --convert-to pdf --outdir _to_delete/preview SRS.docx
-pdftoppm -png -r 80 _to_delete/preview/SRS.pdf _to_delete/preview/page      # ได้ page-1.png หรือ page-01.png (เลขเติมศูนย์ตามจำนวนหน้าทั้งหมด)
+soffice --headless --convert-to pdf --outdir .workspace/preview SRS.docx
+pdftoppm -png -r 80 .workspace/preview/SRS.pdf .workspace/preview/page      # ได้ page-1.png หรือ page-01.png (เลขเติมศูนย์ตามจำนวนหน้าทั้งหมด)
 ```
 
 Then **open and look at every page image** (Read tool) before delivery. Check these:
@@ -3055,7 +3055,7 @@ Not for: a quick diagram in a README · Pull Request · code note → `software-
     python scripts/check-figure-geometry.py docs/figures/src     # exit 0 = pass: diagonals, square corners, overlapping labels, lines over text
     python scripts/check-figure-source.py docs/figures/src       # every figure starts from this skill's skeleton
     ```
-    Always use multiplier 2 (1 is blurry when enlarged). Folder mode makes 2 versions per figure (full + `?embed=1`) and checks text smaller than `--min-px`, wrapped names or labels, overflow, overlapping labels: `problems: 0` and exit 0 = pass. Keep `render.py` at `docs/figures/render.py` next to `src/`, never in `_to_delete/` or a scratchpad; never delete `docs/figures/src/` (.png files are only output). Send the client a PNG; keep the HTML source in the repo.
+    Always use multiplier 2 (1 is blurry when enlarged). Folder mode makes 2 versions per figure (full + `?embed=1`) and checks text smaller than `--min-px`, wrapped names or labels, overflow, overlapping labels: `problems: 0` and exit 0 = pass. Keep `render.py` at `docs/figures/render.py` next to `src/`, never in `.workspace/` or a scratchpad; never delete `docs/figures/src/` (.png files are only output). Send the client a PNG; keep the HTML source in the repo.
 11. If a figure comes out wrong (missing arrowhead, line to the wrong box, missing Thai vowels, label over a box), open the symptom → cause → fix table [references/pitfalls.md](pitfalls.md) before fixing it yourself.
 12. **When the owner points at a version they like, start from that version.** Change only what the owner named, keep what they liked, and send 2–3 options that differ in how the frame is drawn (border, fill step, shadow), not a full redraw. A full redraw loses what they liked (owner 2026-12-06: "รูปที่สร้างใหม่มันดูไม่สวย ผมว่า 2026-12-06_08-55-18.png ดีแล้วนะ ลองปรับอีกนิด"). Turn short feedback words into concrete changes with `design-gate/design-references` `references/feedback-to-change.md`.
 13. Run `design-gate/no-ai-look` item 3 (for HTML, run its script; also eye gate 3.2; 0 findings from the script is not yet a pass). Hand-off by medium: slide → `slide-deck` · Word / PDF → `document-design` · SRS → `requirements-writing` · app screens → `ui-craft`.
@@ -3165,7 +3165,7 @@ If the main colour is already orange, change `EXCEPT_HUE` to another contrasting
 3. **Place every box on the grid before drawing any line.** This is the most important step. See section 3.
 4. Finish `theme.py` and `ref.py` first, then write the figure file.
 5. **Render, then open the image file and look at it.** Checking that the script ran without errors is not enough.
-6. Once the figure is clean, write it to the target folder. Move the old figure to `_to_delete/`.
+6. Once the figure is clean, write it to the target folder. Move the old figure to `.workspace/`.
 
 ---
 

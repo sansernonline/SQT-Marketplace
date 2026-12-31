@@ -22,7 +22,7 @@
 - **Same result when rerun** — running it twice must not break anything and must not change things twice (`code-craft` (plugin `software-development`))
 - **Print results that can be checked** — say how many were changed · which items were skipped · which items failed
 - **As small as it can be and still work** — it need not be pretty, and need not handle every future case (`code-craft` (plugin `software-development`))
-- **Keep it in the right place** — a one-off script goes in `_to_delete/`, while a script used repeatedly goes in `scripts/` with one line in the README saying when to run it
+- **Keep it in the right place** — a one-off script goes in `.workspace/`, while a script used repeatedly goes in `scripts/` with one line in the README saying when to run it
 - **The skill shrinks to a thin description** — the fixed steps live in the script, while SKILL.md says only when to call it and how to read the result
 
 ## When not to bother

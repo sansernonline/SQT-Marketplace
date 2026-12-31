@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ชั้น 0 ของ docs/SKILL-SCORECARD.md: วัดทุก skill จากไฟล์ใน repo อย่างเดียว ไม่เรียก claude ไม่เสียเงิน
 //   node scripts/evals/scorecard.mjs                 สรุปต่อ plugin + 15 skill ที่ควรเขียนเคสก่อน
-//   node scripts/evals/scorecard.mjs --md <ไฟล์>     เขียนตารางทุก skill ลงไฟล์ (ใช้ _to_delete/ ถ้าไม่เก็บ)
+//   node scripts/evals/scorecard.mjs --md <ไฟล์>     เขียนตารางทุก skill ลงไฟล์ (ใช้ .workspace/ ถ้าไม่เก็บ)
 //   node scripts/evals/scorecard.mjs --plugin <ชื่อ>  เฉพาะ plugin เดียว
 import { readdirSync, readFileSync, existsSync, statSync, writeFileSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";

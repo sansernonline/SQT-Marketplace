@@ -58,7 +58,7 @@ Search prototypes first: live search with the project's words per `design-gate/d
 ## 4 · Check before sending
 
 ```bash
-python scripts/icon_check.py <files.svg ...> --out _to_delete/icon-check --brand "#brand-color"
+python scripts/icon_check.py <files.svg ...> --out .workspace/icon-check --brand "#brand-color"
 ```
 
 It checks a square viewBox · no text or bitmap images in the file · equal stroke-width across the set · coordinates on the grid, then builds a comparison page at 16 · 24 · 32 · 48 · 128 on white, dark and the brand color, with a blurred image (an icon that is a denser dark blob than its neighbours has too much detail). **Passing does not mean nice**: open the image yourself and send a fresh `design-critic` (answer in at most 10 lines).
@@ -117,7 +117,7 @@ Use when the user wants a style that code-drawn icons cannot reach (depth · mul
 ## 2 · Steps to pick and adapt
 
 1. Search the set that matches the style and pick the 2–3 icons closest to the metaphor for each icon · the `@iconify-json/<set>` package gives the whole set's SVGs in `icons.json` and the license name in `info.json`.
-2. Download into `_to_delete/`, then place in the real frame and compare on both light and dark backgrounds at 16 · 48 · 128 px.
+2. Download into `.workspace/`, then place in the real frame and compare on both light and dark backgrounds at 16 · 48 · 128 px.
 3. Make it the brand's own: recolor with `scripts/recolor_icon.py --hex "<brand color>"`, which keeps the designer's lightness and shading and rotates only the hue · for a set where each icon needs a different color, run it one icon at a time with that icon's `--hex` · if no icon in the set fits the metaphor, try the next set in the same row and do not draw extra pieces yourself · place the whole set in the same frame · do not cut, notch, or bend the frame's shape.
 4. Run `icon_check.py` and open the image yourself · send it to a fresh `design-critic`.
 5. Record the set name, version, license, and what you changed in NOTICE or README.

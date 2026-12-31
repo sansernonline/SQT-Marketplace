@@ -50,5 +50,5 @@ Use for a piece with several routes where choosing wrong is costly (hero · main
 |---|---|---|
 | Trying values box by box with inline style | A winning value means chasing many edits, and it falls off the scale | Change the token at the root |
 | 3 variants that differ only in color | The reviewer chooses by taste and gives no answer on structure | Differ in structure or visual order |
-| Leaving the losing variants in the file "just in case" | The deliverable holds things nobody uses, and the next person gets confused | Delete · keep the images in `_to_delete/` |
+| Leaving the losing variants in the file "just in case" | The deliverable holds things nobody uses, and the next person gets confused | Delete · keep the images in `.workspace/` |
 | Letting the maker be the one to choose | They always see their own work as better than the truth (section 9) | A new reviewer |

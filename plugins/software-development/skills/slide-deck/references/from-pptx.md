@@ -26,7 +26,7 @@ The model is the Independent Study (IS) presentation deck "Few-shot Key Informat
    python scripts/pptx_to_html.py docs/<prj>-deck-v0.1.pptx -o docs/<prj>-deck-v0.1.html --title "<deck title>" --accent <project main colour, none → 2A78D6>
    ```
    `--accent` = colour of the progress bar and buttons (omitted = the theme's accent1) · images are embedded for you · a line `⚠ not fully converted` must be fixed in the .pptx (step 4)
-4. **Check:** `python scripts/check_html_deck.py docs/<file>.html --out _to_delete/deck-check --pptx docs/<file>.pptx` → fix until **0 problems**, then **open every `sheet-*.png` and look at each sheet**
+4. **Check:** `python scripts/check_html_deck.py docs/<file>.html --out .workspace/deck-check --pptx docs/<file>.pptx` → fix until **0 problems**, then **open every `sheet-*.png` and look at each sheet**
 5. Rehearse 1 round with the clock (press T) · press → to step through every step to the end
 
 ## 2 · What converts to what

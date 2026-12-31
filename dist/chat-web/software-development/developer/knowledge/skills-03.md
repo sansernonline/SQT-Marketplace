@@ -143,7 +143,7 @@ For the full xUnit setup and a `WebApplicationFactory` example, see [`test-autom
 ## 7 · Check before sending
 
 - [ ] `dotnet build -warnaserror` gives 0 warnings (or, in an old repo, adds no warnings over before)
-- [ ] `dotnet test` all pass, and the report says how many passed out of how many (long output → `> _to_delete/test.txt 2>&1`, then `tail -20`)
+- [ ] `dotnet test` all pass, and the report says how many passed out of how many (long output → `> .workspace/test.txt 2>&1`, then `tail -20`)
 - [ ] `dotnet format --verify-no-changes` finds nothing to fix
 - [ ] New behaviour has a test that was red before the fix
 - [ ] No new `.Result` · `.Wait()` · `async void`: `grep -rnE "\.Result\b|\.Wait\(\)|async void" --include=*.cs`
@@ -569,7 +569,7 @@ Not for: writing less → `code-craft` · naming → `code-craft` · logging →
 ## Check before done
 - [ ] `ruff check` and `ruff format --check` (or the repo's formatter) pass.
 - [ ] The repo's type checker gives 0 errors in the files you changed.
-- [ ] `pytest -q` is green for the whole suite (long output → `> _to_delete/test.txt 2>&1` then `tail -20`).
+- [ ] `pytest -q` is green for the whole suite (long output → `> .workspace/test.txt 2>&1` then `tail -20`).
 - [ ] Every new behavior has a test that was red before the fix.
 - [ ] No blocking I/O (`requests` · `time.sleep` · sync driver) inside `async def`.
 - [ ] Every text-file open gives `encoding="utf-8"`; stored datetimes have a timezone.

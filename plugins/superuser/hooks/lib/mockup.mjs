@@ -8,7 +8,7 @@ import { dirname, join, relative, resolve } from "node:path";
 
 const SCREEN_FILE = /\.(?:tsx|jsx|vue|svelte|astro|xaml|axaml|razor|cshtml|html?|css|scss)$|(?:^|[\\/_])(?:screen|page|view|widget|window|dialog)s?(?:\.dart|[\\/][^\\/]*\.dart)$/i;
 const NOT_APP_FOLDER = /^(?:mockup|docs|ref|qa|assets|evals)[\\/]/i;   // beside the code folder, at the project root
-const NOT_A_SCREEN = /(?:^|[\\/])(?:_to_delete|\.claude|node_modules|dist|build|coverage|emails?|tests?|__tests__)[\\/]|[._](?:test|spec|stories)\.\w+$/i;
+const NOT_A_SCREEN = /(?:^|[\\/])(?:\.workspace|_to_delete|\.claude|node_modules|dist|build|coverage|emails?|tests?|__tests__)[\\/]|[._](?:test|spec|stories)\.\w+$/i;
 const RESULT_LINE = /^(.*) differs [\d.]+%.* dom-issues (?:\d+|skipped) (OK|WORSE)\s*$/gm;   // print_result_line in mockup_diff.py
 const NOT_DONE = /(?:ไม่(?:ได้)?|ใกล้|เกือบ|จะ|ถ้า|เมื่อ)\s*(?:เสร็จ|เรียบร้อย|พร้อมใช้)|(?:\bnot|n't|\balmost|\bnearly|\bwill be|\bwhen|\bonce|\bif)\s+(?:yet\s+|quite\s+|fully\s+)?(?:done|finished|complete|completed|implemented|fixed|ready)\b/gi;
 const DONE = /เสร็จ|เรียบร้อย|แก้แล้ว|ทำแล้ว|พร้อมใช้|\b(?:done|finished|complete|completed|implemented|fixed|ready)\b/i;

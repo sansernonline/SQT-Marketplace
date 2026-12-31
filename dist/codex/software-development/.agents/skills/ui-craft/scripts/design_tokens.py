@@ -11,7 +11,7 @@ ui-craft step 0 / 0.1 does that, then edits the draft. No dependencies beyond th
 import argparse, collections, pathlib, re, sys
 
 EXTS = {'.html', '.htm', '.css', '.scss', '.less', '.jsx', '.tsx', '.vue', '.svelte', '.astro'}
-SKIP_DIRS = {'node_modules', 'dist', 'build', '.git', '_to_delete', '.next', 'out', 'vendor', 'coverage'}
+SKIP_DIRS = {'node_modules', 'dist', 'build', '.git', '.workspace', '_to_delete', '.next', 'out', 'vendor', 'coverage'}
 TOP = 12
 SCALE = {0, 4, 8, 12, 16, 24, 32, 48, 64}  # ui-craft item 1
 

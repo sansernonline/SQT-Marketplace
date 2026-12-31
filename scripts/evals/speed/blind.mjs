@@ -2,9 +2,9 @@
 /**
  * blind.mjs — ให้คนตัดสินงานเขียนแบบปิดป้าย: คู่ (แขน new · แขนเทียบ) ของงานเดียวกัน สลับ A/B แบบกำหนดซ้ำได้ · ไม่เรียก model ไม่เสียเงิน
  *
- *   node scripts/evals/speed/blind.mjs --make [--tasks t6,t13] [--old none]   # ใช้รอบใน _to_delete/bench/runs · เขียนชุดคู่ลง _to_delete/blind/<เวลา>/
+ *   node scripts/evals/speed/blind.mjs --make [--tasks t6,t13] [--old none]   # ใช้รอบใน .workspace/bench/runs · เขียนชุดคู่ลง .workspace/blind/<เวลา>/
  *   (คนอ่าน pairs.md แล้วกรอก votes.csv: pair,choice · choice = A | B | tie · ห้ามเปิด key.json ก่อนกรอกเสร็จ)
- *   node scripts/evals/speed/blind.mjs --score _to_delete/blind/<เวลา>     # เปิดป้ายแล้วสรุป
+ *   node scripts/evals/speed/blind.mjs --score .workspace/blind/<เวลา>     # เปิดป้ายแล้วสรุป
  *   node scripts/evals/speed/blind.mjs --self-test
  *
  * งานที่ใช้ได้ = task.json มี "blind": [ไฟล์หรือโฟลเดอร์ผลงาน] · จับคู่รอบที่ n ของ 2 แขน (ทุกคู่เป็นงานเดียวกัน แต่ไม่ได้บอกว่ารอบไหนดีกว่า)
@@ -19,7 +19,7 @@ import { wilson } from "./stats.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
-const RUNS = join(ROOT, "_to_delete", "bench", "runs");
+const RUNS = join(ROOT, ".workspace", "bench", "runs");
 
 /** สลับ A/B ด้วยแฮชของ (seed, คู่) · new เป็น A เมื่อบิตแรกเป็น 0 · ได้ผลเดิมทุกครั้ง ไม่ต้องเก็บ random */
 export const newIsA = (seed, pairId) => (parseInt(createHash("sha1").update(`${seed}|${pairId}`).digest("hex").slice(0, 2), 16) & 1) === 0;
@@ -67,7 +67,7 @@ function make(opts) {
   const old = opts.old ?? (rows.some((r) => r.label === "none") ? "none" : "old");
   const want = opts.tasks ? new Set(opts.tasks.split(",")) : null;
   const seed = new Date().toISOString();
-  const dir = join(ROOT, "_to_delete", "blind", seed.slice(0, 16).replace(/[:T]/g, "-"));
+  const dir = join(ROOT, ".workspace", "blind", seed.slice(0, 16).replace(/[:T]/g, "-"));
   mkdirSync(dir, { recursive: true });
   const pairs = [], key = {};
   for (const r of rows.filter((x) => x.label === "new")) {

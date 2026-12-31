@@ -2,7 +2,7 @@
 /**
  * sensitivity.mjs — เกณฑ์ที่ตั้งเองของ bench (dims.mjs: คำสั่งล้ม ≤ 10% · วนซ้ำ 3 ครั้ง · ความกว้าง 0.8–1.2) เปลี่ยนแล้วผลสรุปเปลี่ยนไหม · ไม่เรียก claude
  *
- *   node scripts/evals/speed/sensitivity.mjs [--old none]     # อ่าน _to_delete/bench/runs/*.json ของรอบล่าสุด
+ *   node scripts/evals/speed/sensitivity.mjs [--old none]     # อ่าน .workspace/bench/runs/*.json ของรอบล่าสุด
  *   node scripts/evals/speed/sensitivity.mjs --self-test
  *
  * คิด กระบวนการ และ รวม ใหม่จากค่าดิบที่เก็บไว้ต่อรอบ (errorRate · maxRepeat · ตรวจหลังแก้) ไม่ต้องรันซ้ำ
@@ -53,7 +53,7 @@ export function analyse(rows, old) {
 
 function main() {
   const a = process.argv.slice(2), oi = a.indexOf("--old");
-  const dir = join(ROOT, "_to_delete", "bench", "runs");
+  const dir = join(ROOT, ".workspace", "bench", "runs");
   if (!existsSync(dir)) { console.error("ยังไม่มีผลรายรอบ · รัน run-bench.mjs ก่อน"); process.exit(2); }
   const rows = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
   const old = oi >= 0 ? a[oi + 1] : rows.some((r) => r.label === "none") ? "none" : "old";

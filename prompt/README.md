@@ -146,7 +146,7 @@ prompt/
 ├─ mockup/       UI mockup (.html กดได้จริง)
 ├─ qa/           test case · ผลทดสอบ · bugs/
 ├─ assets/       โลโก้ ไอคอน favicon
-├─ _to_delete/   ของชั่วคราว
+├─ .workspace/   ของชั่วคราว
 └─ <repo>/       โค้ด
 ```
 
@@ -165,4 +165,4 @@ prompt/
 - คู่มือผู้ใช้มีที่เดียวคือ `manual-prompt.md` ฉบับ 1 · `new-project-prompt.md` ฉบับ 12 ชี้ไปที่นั่น
 - user story มีที่เดียวคือ `user-story-prompt.md` · mockup มีที่เดียวคือ `mockup-prompt.md` · `new-project-prompt.md` ฉบับ 4–6 ชี้ไปที่นั่น
 - ภาษาทุกเอกสารตาม `human-writing` · รูปในเอกสารส่งมอบใช้ `diagrams` แบบเดียวทั้งชุด
-- ไฟล์แยกรายฉบับรุ่นเก่าและ `agent-loop.ps1` เก็บไว้ที่ `../_to_delete/prompt-folders-backup/` · ไฟล์เดียวต่อ plugin รุ่นเก่าเก็บไว้ที่ `../_to_delete/prompt-single-file-backup/` — ลบได้เมื่อไม่ต้องการ
+- ไฟล์แยกรายฉบับรุ่นเก่าและ `agent-loop.ps1` เก็บไว้ที่ `../.workspace/prompt-folders-backup/` · ไฟล์เดียวต่อ plugin รุ่นเก่าเก็บไว้ที่ `../.workspace/prompt-single-file-backup/` — ลบได้เมื่อไม่ต้องการ

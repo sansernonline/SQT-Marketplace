@@ -41,7 +41,7 @@ agent 9 · skill 27 (ของ plugin 14 · ของกลางจาก super
 | [`buy-decision`](#pb-buy-decision) | ตัดสินใจซื้อของ | 6 |
 | [`complaint`](#pb-complaint) | ร้องเรียนหรือขอคืนเงิน | 6 |
 | [`customer-issue`](#pb-customer-issue) | แก้ปัญหาลูกค้าและรีวิว | 5 |
-| [`data-breach`](#pb-data-breach) | รับมือข้อมูลลูกค้ารั่ว 72 ชั่วโมง | 6 |
+| [`data-breach`](#pb-data-breach) | รับมือข้อมูลลูกค้ารั่ว 72 ชั่วโมง | 7 |
 | [`hire-and-payroll`](#pb-hire-and-payroll) | จ้างคนแรกจนถึงสลิปเงินเดือนแรก | 8 |
 | `learn-from-session` | เรียนรู้จากงานที่ทำ (เหมือนต้นฉบับกลาง ดูที่ [`superuser`](../superuser/README.md)) | 7 |
 | [`line-oa`](#pb-line-oa) | ตั้งและใช้ LINE OA | 6 |

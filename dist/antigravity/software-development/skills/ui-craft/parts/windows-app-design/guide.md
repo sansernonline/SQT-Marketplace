@@ -33,7 +33,7 @@
 1. Write the skeleton in step 0 of `ui-craft` references/visual-direction.md, pick the window frame from the table in item 0 of references/patterns.md, then link assets/fluent.css and take the frame and single parts from the template that fits. The content area comes from the skeleton, never from the template
    (mockup-template.html = settings/dashboard · tool-app-template.html = a data-dense tool app · see how both look at assets/templates-preview.webp)
 2. Do the 3 main pages first (the pages the user opens most often) and make them genuinely good. Do not do the rest yet
-3. python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --hide "<the mockup's control bar>"  → get dark + light images
+3. python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html .workspace/screenshots/ --hide "<the mockup's control bar>"  → get dark + light images
 4. Open the images and look at both modes. Check per item 6, including the "eye check" table at the end of patterns.md
 5. Send the images to a subagent that did not make this piece for critique (see item 6.1), fix accordingly, and take new screenshots · the number of rounds follows the beauty gate cap in `ui-craft/references/states-and-checks.md`
 6. Once the 3 main pages have passed and been approved, pull out the components and use them on the remaining pages
@@ -126,9 +126,9 @@ Icons use **Segoe Fluent Icons** (shipped with Windows 11) at 16px in the nav, 2
 ## 6 · Check the work — do not skip
 
 ```bash
-python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/                 # 1440px = Large
-python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 900     # Medium
-python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html _to_delete/screenshots/ --width 600     # Small
+python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html .workspace/screenshots/                 # 1440px = Large
+python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html .workspace/screenshots/ --width 900     # Medium
+python <ui-craft>/scripts/screenshot.py mockup/<Project>-mockup.html .workspace/screenshots/ --width 600     # Small
 ```
 
 Then open the images and check as follows:

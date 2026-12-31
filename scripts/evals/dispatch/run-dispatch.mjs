@@ -11,7 +11,7 @@
  * ให้ตอบเป็น JSON แผนอย่างเดียว ไม่ลงมือ · --max-turns 8 · เครื่องมือมีแค่ Skill กับ Read (ให้แขน plugin เปิด skill ได้)
  * อ่านผลแบบ stream-json เพื่อนับว่าเปิด Skill กี่ครั้งต่อรอบ
  * ก่อนเรียกทุกครั้งเช็กว่า ใช้แล้ว + เพดานครั้งนั้น ไม่เกิน --budget-total · ผลไม่ครบนับ $ เท่าเพดาน
- * ผลรายรอบ → _to_delete/dispatch/<เวลา>/ · สรุปต่อท้าย scripts/evals/dispatch/RESULTS.md
+ * ผลรายรอบ → .workspace/dispatch/<เวลา>/ · สรุปต่อท้าย scripts/evals/dispatch/RESULTS.md
  */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -23,7 +23,7 @@ import { WAVE_MAX, parsePlan, scoreRun, summarizeArm, armTable, tierFromTags, TA
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
-const OUT = join(ROOT, "_to_delete", "dispatch");
+const OUT = join(ROOT, ".workspace", "dispatch");
 const WORK = join(tmpdir(), "sqt-dispatch");
 const PLUGIN = join(ROOT, "plugins", "superuser");
 const PLAN_MJS = join(PLUGIN, "skills", "handoff", "parts", "parallel-split-and-merge", "scripts", "plan.mjs");

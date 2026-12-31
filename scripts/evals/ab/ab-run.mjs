@@ -22,7 +22,7 @@ cases.json = [{ "id": "...", "prompt": "...", "check": { "must": ["regex"], "mus
   --runs <n>             รอบต่อเคสต่อแขน (ค่าเริ่ม 3)
   --model <ชื่อ>         model ของ claude -p (ค่าเริ่ม sonnet)
   --max-cost-usd <n>     เพดานค่าใช้จ่ายต่อแขน (ค่าเริ่ม 5) · ชนแล้วผลเป็น partial
-  --cache-dir <โฟลเดอร์> แคช baseline (ค่าเริ่ม _to_delete/ab-cache)
+  --cache-dir <โฟลเดอร์> แคช baseline (ค่าเริ่ม .workspace/ab-cache)
   --refresh              ทิ้งแคช รัน baseline ใหม่
   --out <ไฟล์.json>      เขียนผลเต็ม
   --allow-installed      ข้ามด่านตรวจ plugin ที่ติดตั้งอยู่ (ใช้เมื่อยืนยันแล้วว่าไม่ถูกโหลด)
@@ -45,7 +45,7 @@ if (!existsSync(join(ROOT, pluginRel, ".claude-plugin", "plugin.json"))) die(`�
 const cases = JSON.parse(readFileSync(casesPath, "utf8"));
 const runs = Number(opt("--runs", 3)), model = opt("--model", "sonnet");
 const maxCost = Number(opt("--max-cost-usd", 5));
-const cacheDir = resolve(opt("--cache-dir", join(ROOT, "_to_delete", "ab-cache")));
+const cacheDir = resolve(opt("--cache-dir", join(ROOT, ".workspace", "ab-cache")));
 const noPlugin = has("--no-plugin"), ref = opt("--baseline-ref", "HEAD");
 
 const git = (...a) => spawnSync("git", a, { cwd: ROOT, encoding: "utf8" });

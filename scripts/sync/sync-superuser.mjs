@@ -124,7 +124,7 @@ export function plan(root) {
   }
   for (const p of targets) {
     for (const rel of SHARED_ONLY_IN_SUPERUSER) {
-      if (existsSync(join(pluginsDir, p, rel))) problems.push(`${p}/${rel} ต้องไม่มี — ของกลางอยู่ใน plugins/superuser ที่เดียว (ย้ายสำเนาไป _to_delete/)`);
+      if (existsSync(join(pluginsDir, p, rel))) problems.push(`${p}/${rel} ต้องไม่มี — ของกลางอยู่ใน plugins/superuser ที่เดียว (ย้ายสำเนาไป .workspace/)`);
     }
     const meta = JSON.parse(readFileSync(join(pluginsDir, p, ".claude-plugin", "plugin.json"), "utf8"));
     const depends = (name) => (meta.dependencies ?? []).some((d) => (typeof d === "string" ? d : d.name).split("@")[0] === name);

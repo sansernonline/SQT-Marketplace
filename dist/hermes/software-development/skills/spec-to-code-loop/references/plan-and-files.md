@@ -40,7 +40,7 @@ Building from a single build prompt: read the prompt through before pasting, fix
 Requirements documents are often `.docx` or `.pdf` and must be converted to text before they can be re-read. A converted file is a temporary working item, not a document.
 
 ```
-_to_delete/
+.workspace/
   extracted/       ← .docx .pdf ที่แปลงเป็น .md แล้ว
   check/           ← ภาพหน้าจอที่ถ่ายไว้เทียบ mockup
   logs/            ← ผลรัน test ที่เก็บไว้ดูย้อนหลัง
@@ -48,9 +48,9 @@ _to_delete/
 
 | File | Goes where |
 |---|---|
-| Documents converted to a readable format | `_to_delete/extracted/` |
-| Screenshots taken for checking | `_to_delete/check/` |
-| Test run results · logs | `_to_delete/logs/` |
+| Documents converted to a readable format | `.workspace/extracted/` |
+| Screenshots taken for checking | `.workspace/check/` |
+| Test run results · logs | `.workspace/logs/` |
 | The plan and status `BUILD-PLAN.md` | `docs/` (a real document) |
 | Code and tests | The project folder |
 
@@ -65,7 +65,7 @@ Reading the code and saying "it matches" does not work, and a single full-page p
 ```bash
 python <this skill's folder>/scripts/mockup_diff.py --mockup mockup/App-mockup.html#screen=home --mockup-selector .car-display \
   --app http://localhost:3000/#view=home --app-init "localStorage.setItem('consent','1')" \
-  --width 1360 --height 826 --mask ".clock;video" --out _to_delete/check/home.png \
+  --width 1360 --height 826 --mask ".clock;video" --out .workspace/check/home.png \
   --limit 12 --zone-limit 20 --dom-limit 0
 ```
 

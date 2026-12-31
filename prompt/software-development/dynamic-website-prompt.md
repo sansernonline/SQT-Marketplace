@@ -16,7 +16,7 @@
 
 **ภาษาและรูป:** ทุกเอกสารเขียนตาม skill `human-writing` · รูปในเอกสารส่งมอบใช้ `diagrams` · Mermaid (`diagrams`) ใช้ได้เฉพาะเอกสารภายในทีม
 
-**เว็บแบบบท (ใช้ทุกฉบับ):** ทำตาม skill `ui-craft` part `web-app-design` · การเคลื่อนไหวทุกชิ้นผ่านประตูเดียว (`T()` ใน JS + kill-switch ใน CSS) · แต่ละบทมีทางเข้าของตัวเอง ห้ามใช้ fade-up ซ้ำทุกจุด · รุ่นของ GSAP และเครื่องมืออ่านจากหน้าทางการรอบนี้ แล้วติดวันที่ตรวจ · ข้อความบนเว็บตาม `human-writing` · หน้าตาต้องไม่ดูเหมือน AI ทำ ตาม `design-gate/no-ai-look` (plugin `superuser`) · โค้ดเว็บอยู่ในโฟลเดอร์โค้ด (`<repo>/`) · ภาพทดลองและผลวัดลง `_to_delete/`
+**เว็บแบบบท (ใช้ทุกฉบับ):** ทำตาม skill `ui-craft` part `web-app-design` · การเคลื่อนไหวทุกชิ้นผ่านประตูเดียว (`T()` ใน JS + kill-switch ใน CSS) · แต่ละบทมีทางเข้าของตัวเอง ห้ามใช้ fade-up ซ้ำทุกจุด · รุ่นของ GSAP และเครื่องมืออ่านจากหน้าทางการรอบนี้ แล้วติดวันที่ตรวจ · ข้อความบนเว็บตาม `human-writing` · หน้าตาต้องไม่ดูเหมือน AI ทำ ตาม `design-gate/no-ai-look` (plugin `superuser`) · โค้ดเว็บอยู่ในโฟลเดอร์โค้ด (`<repo>/`) · ภาพทดลองและผลวัดลง `.workspace/`
 
 | # | งาน | playbook | ได้ไฟล์ |
 |---|---|---|---|
@@ -63,7 +63,7 @@ playbook `project-docs` · agent `ux-designer` (นำ) + `graphic-designer` · 
 
 ### กฎเฉพาะฉบับนี้
 
-- รูปจากเว็บอ้างอิงเก็บที่ `_to_delete/ref-shots/` ใช้เทียบเท่านั้น ห้ามใส่ในงานส่งมอบ ห้ามลอกโลโก้หรือภาพ
+- รูปจากเว็บอ้างอิงเก็บที่ `.workspace/ref-shots/` ใช้เทียบเท่านั้น ห้ามใส่ในงานส่งมอบ ห้ามลอกโลโก้หรือภาพ
 
 ---
 
@@ -71,7 +71,7 @@ playbook `project-docs` · agent `ux-designer` (นำ) + `graphic-designer` · 
 
 playbook `feature` (ยังไม่มีโค้ด → `new-project`) · agent `developer` (นำ) + `ux-designer` · skill `ui-craft` part `web-app-design` (ข้อ 1–5 · `references/recipes.md` · ตัวอย่าง `assets/example-deck.html`) · `ui-craft` part `web-app-design` (ชื่อ token) · `code-craft`
 **ต้องมีก่อน:** แนวที่ผู้ใช้เลือกจากฉบับ 1 · `docs/design/<รหัส>-story.md`
-**ผลลัพธ์:** หน้าเว็บใน `<repo>/` · GSAP self-host ใน `vendor/` · ฟอนต์ woff2 self-host · ภาพทุกบทที่กว้าง 1440 · 900 · 420 ใน `_to_delete/shots/` · **ไม่เขียนโค้ด** เว้นแต่ข้างล่างติ๊ก `[x]`
+**ผลลัพธ์:** หน้าเว็บใน `<repo>/` · GSAP self-host ใน `vendor/` · ฟอนต์ woff2 self-host · ภาพทุกบทที่กว้าง 1440 · 900 · 420 ใน `.workspace/shots/` · **ไม่เขียนโค้ด** เว้นแต่ข้างล่างติ๊ก `[x]`
 
 - [ ] อนุญาตให้สร้างและแก้โค้ด (commit บนเครื่องเท่านั้น บน branch `site/<เว็บ>` · ไม่ push · ไม่ merge เข้า branch หลัก)
 
@@ -120,7 +120,7 @@ playbook `feature` · agent `developer` + `ux-designer` · skill `ui-craft` part
 
 playbook `review` · agent `qa-tester` ตัวใหม่ (การเข้าถึง · ความเร็ว · คีย์บอร์ด) + `graphic-designer` ตัวใหม่ (`design-gate/no-ai-look`) · ผู้ตรวจต้องไม่ใช่ตัวที่สร้างหรือแก้เว็บ · skill `web-audit` · `design-gate/no-ai-look` (plugin `superuser`) · `ui-craft` part `web-app-design` ข้อ 7 · `web-audit` (ใช้ผล Lighthouse รอบเดียวกัน)
 **ต้องมีก่อน:** ฉบับ 2 (และ 3 ถ้าทำ) รันได้บนเครื่อง
-**ผลลัพธ์:** `docs/web-quality-<ปี-เดือน-วัน>.md` · ผลดิบใน `_to_delete/audit/<วันที่>/` · **ผู้ตรวจไม่แก้ไฟล์**
+**ผลลัพธ์:** `docs/web-quality-<ปี-เดือน-วัน>.md` · ผลดิบใน `.workspace/audit/<วันที่>/` · **ผู้ตรวจไม่แก้ไฟล์**
 
 ### สิ่งที่ตรวจ
 

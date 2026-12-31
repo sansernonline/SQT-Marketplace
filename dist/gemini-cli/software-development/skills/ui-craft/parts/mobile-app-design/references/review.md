@@ -6,9 +6,9 @@ Open this when doing items 7 · 8 · 9 of `SKILL.md`.
 
 ```bash
 # 1. หน้าตาถูกทุกขนาดจอไหม
-python <ui-craft>/scripts/screenshot.py mockup/<รหัส>-mockup.html _to_delete/screenshots/ --width 390 --height 844   # iPhone
-python <ui-craft>/scripts/screenshot.py mockup/<รหัส>-mockup.html _to_delete/screenshots/ --width 360 --height 800   # Android เล็ก
-python <ui-craft>/scripts/screenshot.py mockup/<รหัส>-mockup.html _to_delete/screenshots/ --width 430 --height 932   # Pro Max
+python <ui-craft>/scripts/screenshot.py mockup/<รหัส>-mockup.html .workspace/screenshots/ --width 390 --height 844   # iPhone
+python <ui-craft>/scripts/screenshot.py mockup/<รหัส>-mockup.html .workspace/screenshots/ --width 360 --height 800   # Android เล็ก
+python <ui-craft>/scripts/screenshot.py mockup/<รหัส>-mockup.html .workspace/screenshots/ --width 430 --height 932   # Pro Max
 
 # 2. ระบบดีไซน์ยังสะอาดอยู่ไหม (ใช้ตัวตรวจของ web-app-design ได้เลย
 #    แต่ต้องส่ง --require เป็น token ชุดของระบบนี้ ไม่ใช่ชุดของเว็บ)

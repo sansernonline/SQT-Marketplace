@@ -590,7 +590,7 @@ Use `async-messaging` for background work, and `database-design` for database mi
 
 ## Not needed when
 
-A read-only command, or a one-off script that is thrown away in `_to_delete/`.
+A read-only command, or a one-off script that is thrown away in `.workspace/`.
 
 
 ## reference: readable-code.md
@@ -1214,7 +1214,7 @@ Checked on MDN on 2026-10-23; every item in this list is Baseline widely availab
 Open before creating a new page in a project that may already have a look. The numbered steps 1–2 of "Found" are also kept in `SKILL.md`.
 
 ### 0 · Before creating a new page, check whether the project already has a look
-The project's own look beats the platform part's starter theme (the `assets/` templates are for projects with no screens yet). **Two exceptions, where you redo section 0.1 instead of copying:** (1) the user or prompt orders a new design, or says the current look is not nice (2) the current look is a mockup that has not passed the beauty gate (section 9; no beauty-gate score recorded in `docs/BUILD-PLAN.md` = not passed). Move the old files to `_to_delete/<task>/backup/`, do not delete them. A look that is real delivered code still wins unless there is a new-design order.
+The project's own look beats the platform part's starter theme (the `assets/` templates are for projects with no screens yet). **Two exceptions, where you redo section 0.1 instead of copying:** (1) the user or prompt orders a new design, or says the current look is not nice (2) the current look is a mockup that has not passed the beauty gate (section 9; no beauty-gate score recorded in `docs/BUILD-PLAN.md` = not passed). Move the old files to `.workspace/<task>/backup/`, do not delete them. A look that is real delivered code still wins unless there is a new-design order.
 
 Look in: `mockup/**/*.html` · `*.css` · `styles.css` · `theme.*` · `tokens.*` · `tailwind.config.*` · `lib/core/theme.dart` · `*.xaml` · `docs/deck/` · `docs/*.html` · the project README (a line saying which file the look comes from).
 
@@ -1252,7 +1252,7 @@ The tools, plans and quotas come from Figma's documentation, opened and checked 
 | The file you got | Do |
 |---|---|
 | Uses components · variables · auto layout · clearly named layers | Pull through MCP per sections 3–5 |
-| Flat drawing (names like `Frame1268` `Group5` · no variables · fixed positioning) | Skip MCP · export images to `_to_delete/figma-shots/` and use them as the reference app per section 0.1, then draw the mockup yourself |
+| Flat drawing (names like `Frame1268` `Group5` · no variables · fixed positioning) | Skip MCP · export images to `.workspace/figma-shots/` and use them as the reference app per section 0.1, then draw the mockup yourself |
 | Got only a view link, our account has no permission on the file | MCP reads only files our account has permission on · ask the customer to invite us to the file, or ask for an export |
 | The project has a mockup or already-delivered code | The existing look wins (section 0) · use Figma only to see which pages were added |
 | Need only colors and fonts | Ask the designer for a style guide or the color values; no need to set up MCP |
@@ -1280,7 +1280,7 @@ The quota of the read tools applies to both kinds (write tools such as `add_code
 ## 3 · Pull order, one screen at a time
 
 1. `get_metadata` pulls the short outline of a frame first · a large frame makes it slow, errors, or returns an incomplete result, so pick one part at a time (card · header bar · side bar)
-2. `get_screenshot` takes an image of that part and keeps it in `_to_delete/figma-shots/` for the visual comparison in section 6
+2. `get_screenshot` takes an image of that part and keeps it in `.workspace/figma-shots/` for the visual comparison in section 6
 3. `get_variable_defs` pulls the variables and styles that part uses · say plainly "give me the names and values of the variables", because the agent picks a tool from the instruction, and a broad instruction may return code instead
 4. `get_design_context` pulls the code of that part · ask for "plain HTML + CSS", because the default is React + Tailwind
 5. The customer has a library → `search_design_system` looks for existing components · variables · styles before creating new ones
@@ -1436,7 +1436,7 @@ Use for a piece with several routes where choosing wrong is costly (hero · main
 |---|---|---|
 | Trying values box by box with inline style | A winning value means chasing many edits, and it falls off the scale | Change the token at the root |
 | 3 variants that differ only in color | The reviewer chooses by taste and gives no answer on structure | Differ in structure or visual order |
-| Leaving the losing variants in the file "just in case" | The deliverable holds things nobody uses, and the next person gets confused | Delete · keep the images in `_to_delete/` |
+| Leaving the losing variants in the file "just in case" | The deliverable holds things nobody uses, and the next person gets confused | Delete · keep the images in `.workspace/` |
 | Letting the maker be the one to choose | They always see their own work as better than the truth (section 9) | A new reviewer |
 
 
@@ -1766,7 +1766,7 @@ An error message = what happened + what to do next, in one message · for the pr
 
 ## Beauty gate — set 3 (section 0.1 · section 9)
 
-Take screenshots of the hero screen + 2 frequently used pages, in both themes, and place them beside the reference app image at the same size (images from `_to_delete/ref-shots/` · no reference app → `assets/app-character-sheet.webp`, the row of the chosen character) · **2 reviewers who did not make it score separately, then use the lower score** · judge from the image, do not read the code · write a 1-line reason for every axis
+Take screenshots of the hero screen + 2 frequently used pages, in both themes, and place them beside the reference app image at the same size (images from `.workspace/ref-shots/` · no reference app → `assets/app-character-sheet.webp`, the row of the chosen character) · **2 reviewers who did not make it score separately, then use the lower score** · judge from the image, do not read the code · write a 1-line reason for every axis
 
 | Axis | Scores 4 when (checkable by eye) | Scores 5 when |
 |---|---|---|
@@ -1903,7 +1903,7 @@ Open this before drawing the first screen of a new project or a new design. The 
    - **Another-brief test:** would a different product with other labels get this same skeleton? Yes → change the structure, not the color, and test again.
 
 1. **1 hero screen.** Write 1 sentence on which moment, when the product works, makes the viewer stop and look, then make that page show that moment (camera app → the camera image with the analysis overlay · terminal → a session with real colored logs · dashboard → numbers with a story). The hero screen is not a settings page or a form. Marketing page or landing: the hero screen is the opening section. It must have at least 1 real thing from the product (a screenshot in use · real numbers · a real customer voice) and at 1440 width must leave no unintended empty space over 1/3 of the screen (eye gate `ด่านตา` of `design-gate/no-ai-look`, items 3.2 and 10).
-2. **Reference app.** Read it from `docs/README.md` or the request (local path · app name · description). Take screenshots from 2–3 official pages into `_to_delete/ref-shots/` (for comparison during review only; never put them in the deliverable), then note 5 things that make it look good (theme · color · density · window frame or header bar · sample content). Do not copy the logo or images.
+2. **Reference app.** Read it from `docs/README.md` or the request (local path · app name · description). Take screenshots from 2–3 official pages into `.workspace/ref-shots/` (for comparison during review only; never put them in the deliverable), then note 5 things that make it look good (theme · color · density · window frame or header bar · sample content). Do not copy the logo or images.
    Always search live, even if the customer has a reference app (pre-start gate). Has a reference app → use that app's colors, and use the search for structure and elements. No reference app → search for prototypes first: take the project's keywords and search live per `design-gate/design-references` (plugin `superuser`), type `web` · `app` · `dashboard` as the work needs, then extract colors from the chosen work. The stored palette library is for when live search is not possible. Pick 2–3 works and note the same 5 things for each.
 3. **3 directions, made in parallel** (`handoff/parallel-attempts-pick-best` · one new subagent per direction). The starting point of each direction (a 2-mode palette that passes contrast · a Thai-Latin font pair · look) uses the colors extracted from the prototypes in step 2; pass them into [`design-system`](../../design-system/SKILL.md) via `--palette` before choosing by yourself. Each direction makes only the hero screen + 1 main working page, in both themes (return only the file paths and a summary of at most 15 lines per direction). The directions differ in skeleton first (each has its own answer to step 0), then in look: (a) close to the reference app (no reference app → close to the chosen character) (b) platform-native but lifted (c) bolder. Every direction states the app character ([`app-character.md`](app-character.md)) · brand color · font and type character chosen from the project basics (soft round · fast angular · plain modern · formal · classic luxury · handwriting, per [`font-voice.md`](font-voice.md), then pass `--voice` into `design_draft.py`) · corner radius · density.
    Every direction states its starting look ([`web-looks.md`](web-looks.md) · no 2 directions may use the same look) and the **1 point of boldness** it commits to (for example a full-width real image in the hero screen · a heading font with character), and the rest stays quiet.

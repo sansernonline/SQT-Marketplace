@@ -1,5 +1,10 @@
 # Changelog — software-development
 
+## 4.28.5 — 2026-12-31
+
+- โฟลเดอร์ทำงานชั่วคราวเปลี่ยนชื่อจาก `_to_delete/` เป็น `.workspace/` ตาม superuser 5.11.0
+- สคริปต์ที่เขียนผลลงโฟลเดอร์นี้เอง (`check_deck.py` `check_html_deck.py` `with_server.py` `sandbox.ps1`) เขียนที่ชื่อใหม่
+
 ## 4.28.4 — 2026-12-31
 
 - playbook `ship`: มีทางจบเมื่อเจ้าของไม่ให้ push คือตรวจ diff ในเครื่อง แล้ววางคำสั่งไว้ใต้ รออนุมัติ

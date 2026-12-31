@@ -7,11 +7,12 @@
 // Low disk (under 20 GB free) shortens the waits, never the checks
 // Stays, and is named for the agent to judge: an open task · one the tracker or another note names with no "done" · a line that may mean work remains · a patch, bundle or repository inside · a program still running
 import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statfsSync, writeFileSync } from "node:fs";
-import { basename, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { checkouts, clear, planClear } from "./clear-task.mjs";
 import { NO_REPOSITORY, findLeftovers, gitDoubt, plan as planLeftovers, programPaths } from "./free-space.mjs";
 import { running } from "./processes.mjs";
 import { bytesIn, mayRemain, mb, readTracker, scan, statusOf } from "./task-folders.mjs";
+import { isOurs } from "./work-folder.mjs";
 
 const HOUR = 36e5, LOW_DISK_GB = 20;   // below this, finished work is cleared sooner
 const WAITS = { normal: { doneHours: 24, unknownHours: 14 * 24, leftoverDays: 14 }, low: { doneHours: 2, unknownHours: 7 * 24, leftoverDays: 3 } };
@@ -56,7 +57,9 @@ const isInUse = (dir, programs) => { const plain = dir.replaceAll("\\", "/").toL
 function reasonToKeep(root, folder, { waits, now, programs, notes, trackers }) {
   if (folder.status === "undated") return "young";
   if (folder.status === "open") return "the tracker says it is open";
-  const steps = planClear(root, folder.name), own = join(root, "_to_delete", folder.name);
+  if (folder.tracked) return folder.tracked;
+  if (folder.status === "none" && !isOurs(root, folder.home)) return `no tracker line names it, and ${folder.home}/ was there before the hook: is it the user's?`;
+  const steps = planClear(root, folder.name, () => false), own = folder.path;   // git was asked once, by scan()
   if (steps.error) return steps.error.split("\n")[0];
   const { newest, holdsUnsaved } = lookInside([own, ...steps.remove]);
   if (holdsUnsaved) return "holds a patch or bundle: is that work merged?";
@@ -75,8 +78,9 @@ function reasonToKeep(root, folder, { waits, now, programs, notes, trackers }) {
 }
 
 // A folder that waits for a decision keeps its files, yet gives back what its builds can make again: often most of its size
-function rebuildable(root, name, { waits, now, programs, trackers }) {
-  const dir = join(root, "_to_delete", name), steps = planClear(root, name);   // its error covers an open line in the main folder's tracker
+function rebuildable(root, { name, home, tracked, status, path: dir }, { waits, now, programs, trackers }) {
+  if (tracked || (status === "none" && !isOurs(root, home))) return [];
+  const steps = planClear(root, name, () => false);   // its error covers an open line in the main folder's tracker
   if (steps.error || trackers.some((t) => statusOf(name, t) === "open") || running(dir).length) return [];
   const isKept = (path) => steps.keep.some((k) => !relative(k, path) || !relative(k, path).startsWith("..") || !relative(path, k).startsWith(".."));
   if ((now - lookInside([dir]).newest) / HOUR < waits.doneHours) return [];
@@ -151,16 +155,17 @@ export function sweep(rootGiven, { now = Date.now(), free = freeGb(rootGiven), i
     let why;
     try { why = reasonToKeep(root, folder, { waits, now, programs, notes, trackers }); } catch (e) { why = e.message; }
     if (!why) {
-      const paths = planClear(root, folder.name).remove, keeps = ["keep", "backup"].map((n) => join(root, "_to_delete", folder.name, n)).filter(existsSync);
-      if (paths.length) remove(folder.name, paths, folder.bytes - keeps.reduce((sum, dir) => sum + bytesIn(dir), 0), join(root, "_to_delete", folder.name));
+      const paths = planClear(root, folder.name).remove, keeps = ["keep", "backup"].map((n) => join(folder.path, n)).filter(existsSync);
+      if (paths.length) remove(folder.name, paths, folder.bytes - keeps.reduce((sum, dir) => sum + bytesIn(dir), 0), folder.path);
     }
     else if (why !== "young") {
       let freed = 0;
       if (folder.status !== "open") try {
-        for (const path of rebuildable(root, folder.name, { waits, now, programs, trackers })) {
+        for (const path of rebuildable(root, folder, { waits, now, programs, trackers })) {
           const bytes = bytesIn(path);
           freed += bytes;
-          remove(relative(realpathSync.native(join(root, "_to_delete")), path), [path], bytes, realpathSync.native(join(root, "_to_delete", folder.name)));
+          const whole = realpathSync.native(folder.path);
+          remove(relative(dirname(whole), path), [path], bytes, whole);
         }
       } catch { /* cannot tell what uses it: leave it whole */ }
       waiting.push({ name: folder.name, bytes: folder.bytes - freed, why });

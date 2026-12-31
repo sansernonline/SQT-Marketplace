@@ -1,6 +1,6 @@
 # Study drill — copy to learn, never to ship
 
-Designers have trained by copying masters for centuries (copywork); rebuilding a piece forces you to see the choices the maker made: grid, sizes, gaps, colour shares. Run this drill once per medium or style the team has not made before, before the real job. The rebuild is practice: it is never sent, posted or put in a deliverable, and it stays in `_to_delete/study/`.
+Designers have trained by copying masters for centuries (copywork); rebuilding a piece forces you to see the choices the maker made: grid, sizes, gaps, colour shares. Run this drill once per medium or style the team has not made before, before the real job. The rebuild is practice: it is never sent, posted or put in a deliverable, and it stays in `.workspace/study/`.
 
 ## Steps
 
@@ -30,4 +30,4 @@ What I would not have done: <1–3 lines>
 ## Done when
 - The spec sheet is filled with measured numbers.
 - The diff list uses flaw codes and has at least 3 entries, or says why there are fewer.
-- 3 lessons are in the learning log; the rebuild is in `_to_delete/study/` and nowhere else.
+- 3 lessons are in the learning log; the rebuild is in `.workspace/study/` and nowhere else.

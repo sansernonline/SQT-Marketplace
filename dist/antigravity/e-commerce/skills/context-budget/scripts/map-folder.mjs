@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve, relative, posix } from 'node:path';
 
-const SKIP = new Set(['node_modules', '.git', 'dist', '_to_delete', '.venv']);
+const SKIP = new Set(['node_modules', '.git', 'dist', '.workspace', '_to_delete', '.venv']);
 const CODE = new Set(['.js', '.mjs', '.ts', '.tsx', '.py']);
 const TEXT = new Set([...CODE, '.md', '.json', '.sh', '.yml', '.yaml', '.toml', '.css', '.html']);
 const ext = (f) => { const i = f.lastIndexOf('.'); return i < 0 ? '' : f.slice(i).toLowerCase(); };

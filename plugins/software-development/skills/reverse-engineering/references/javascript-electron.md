@@ -6,10 +6,10 @@ Ideas adapted from REA's `javascript-applications.md` (MIT · © 2026 morluto), 
 
 | Where the app keeps its code | What to do |
 |---|---|
-| `resources/app.asar` | Run `python -I scripts/asar_extract.py list <app.asar>` first, then `extract <app.asar> _to_delete/re/<ชื่อ>/app` |
+| `resources/app.asar` | Run `python -I scripts/asar_extract.py list <app.asar>` first, then `extract <app.asar> .workspace/re/<ชื่อ>/app` |
 | `resources/app.asar.unpacked/` | Files kept outside the archive (often `.node` and binaries). Copy this folder next to the extracted output |
 | `resources/app/` | The code is not packed. Read it directly |
-| One exe with no `resources/` (built by Node SEA, `deno compile` or `bun build --compile`) | Run `python -I scripts/js_runtime_bundle.py <exe>` to name the runtime and list the embedded modules and assets, then `--extract _to_delete/re/<ชื่อ>/js` |
+| One exe with no `resources/` (built by Node SEA, `deno compile` or `bun build --compile`) | Run `python -I scripts/js_runtime_bundle.py <exe>` to name the runtime and list the embedded modules and assets, then `--extract .workspace/re/<ชื่อ>/js` |
 | Web app | Load the bundle from the user's own site, or take it from the build folder (see [web-and-network](web-and-network.md)) |
 
 - `asar_extract.py` rejects paths that contain `..`, full paths or drive letters, so no file lands outside the target folder. It skips symlinks. It warns when a file does not match the integrity hash in the header (the archive was changed after the build).
@@ -27,14 +27,14 @@ Ideas adapted from REA's `javascript-applications.md` (MIT · © 2026 morluto), 
 5. `.node` files (native modules) — these are binaries, so continue with [native-binaries](native-binaries.md)
 
 ```bash
-grep -rnoE "ipc(Main|Renderer)\.(handle|on|invoke|send)\(['\"][^'\"]+" _to_delete/re/<ชื่อ>/app --include=*.js | head -50
+grep -rnoE "ipc(Main|Renderer)\.(handle|on|invoke|send)\(['\"][^'\"]+" .workspace/re/<ชื่อ>/app --include=*.js | head -50
 ```
 
 ## 3 · Recover the original from source maps
 
 ```bash
-python -I scripts/sourcemap_list.py _to_delete/re/<ชื่อ>/app                    # maps found · original file names
-python -I scripts/sourcemap_list.py _to_delete/re/<ชื่อ>/app --extract _to_delete/re/<ชื่อ>/src
+python -I scripts/sourcemap_list.py .workspace/re/<ชื่อ>/app                    # maps found · original file names
+python -I scripts/sourcemap_list.py .workspace/re/<ชื่อ>/app --extract .workspace/re/<ชื่อ>/src
 ```
 
 - A map with `sourcesContent` has the original text (TypeScript · JSX) embedded. The script writes it out and strips `webpack://`, `..` and drive letters, so no file lands outside the folder.

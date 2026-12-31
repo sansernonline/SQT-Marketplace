@@ -150,7 +150,7 @@ export function digestNotice(teamDir) {
 // ── lint เบาหลัง Write/Edit — เงียบเมื่อไม่พบปัญหา ───────────────────────────────────
 // ตรวจเฉพาะ: JSON อ่านได้ · ไวยากรณ์ .mjs/.cjs (node --check) · เครื่องหมายขัดแย้ง merge · บอกตรง ๆ ว่าไม่ได้ตรวจอะไร
 export const LINT_SCOPE = "checks only JSON · .mjs/.cjs syntax · merge conflict markers — does not check security, logic or style (for deeper security use skill security-gate)";
-const LINT_SKIP = /(^|[\\/])(node_modules|\.git|_to_delete)([\\/]|$)/;
+const LINT_SKIP = /(^|[\\/])(node_modules|\.git|\.workspace|_to_delete)([\\/]|$)/;
 const TEXT_EXT = /\.(?:json|mjs|cjs|js|ts|tsx|jsx|py|cs|md|html|css|yml|yaml|sql)$/i;
 export function lintHint(input, timeoutMs = 3000) {
   if (!["Write", "Edit", "MultiEdit"].includes(input.tool_name)) return "";

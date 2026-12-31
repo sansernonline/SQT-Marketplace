@@ -34,7 +34,7 @@ trs-uat-v0.4.xlsx                         แผนทดสอบตรวจ�
 trs-man-admin-v1.0.pdf                    คู่มือผู้ดูแลระบบ
 trs-deck-kickoff-v1.0-2026-08-15.pptx     สไลด์เปิดโครงการ
 
-docs/src/srs.md                           ต้นฉบับ markdown ที่ render เป็น docx — เก็บถาวร ไม่ใช่ใน _to_delete/
+docs/src/srs.md                           ต้นฉบับ markdown ที่ render เป็น docx — เก็บถาวร ไม่ใช่ใน .workspace/
 docs/decisions/ADR-0007-choose-whisper.md เอกสารเชิงเทคนิค (`docs/` ที่ราก) — ไม่มีเวอร์ชันในชื่อ
 docs/meetings/2026-09-25-kickoff.md
 ```

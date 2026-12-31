@@ -1,6 +1,6 @@
 """Shrink design PNGs or SVGs to the sizes people really see them at, and lay them out on one sheet for a critic
 
-python small_size_sheet.py --type logo  a.png b.svg --out _to_delete/2026-12-05-logos/small.png
+python small_size_sheet.py --type logo  a.png b.svg --out .workspace/2026-12-05-logos/small.png
 python small_size_sheet.py --type poster poster.png --out small.png
 python small_size_sheet.py --sizes 24,48 --bg "#ffffff,#0e1b33" a.png --out small.png
 python small_size_sheet.py --self-test

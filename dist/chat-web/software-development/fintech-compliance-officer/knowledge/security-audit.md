@@ -67,7 +67,7 @@ A sub-agent result with prose around the JSON or the wrong shape: discard it and
 
 ## 7 · Where results live and the data contract
 
-Results live in `qa/security/audit-<YYYY-MM-DD>/` of the project (deliverable to the customer). Sub-agent drafts and raw scan output live in `_to_delete/security/`. File list, who writes each file and the finding data contract: [`references/results-contract.md`](references/results-contract.md) — open before writing the first result file.
+Results live in `qa/security/audit-<YYYY-MM-DD>/` of the project (deliverable to the customer). Sub-agent drafts and raw scan output live in `.workspace/security/`. File list, who writes each file and the finding data contract: [`references/results-contract.md`](references/results-contract.md) — open before writing the first result file.
 
 ## Check before sending
 
@@ -875,7 +875,7 @@ The team lead writes it personally, about 1,000 words at most, in this order:
 
 Section 7 of [`SKILL.md`](../SKILL.md), moved here so the hard rules stay near the top of the skill.
 
-Results live in `qa/security/audit-<YYYY-MM-DD>/` of the project (deliverable to the customer). Sub-agent drafts and raw scan output live in `_to_delete/security/`.
+Results live in `qa/security/audit-<YYYY-MM-DD>/` of the project (deliverable to the customer). Sub-agent drafts and raw scan output live in `.workspace/security/`.
 
 | File | Content | Who writes it |
 |---|---|---|

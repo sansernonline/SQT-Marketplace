@@ -7,7 +7,7 @@
 ```
 claude plugin eval plugins/superuser --trust-plugin --no-publish --max-cost-usd 5            # ทุกเคส
 claude plugin eval plugins/superuser --trust-plugin --case "human-writing-*" --no-publish      # skill เดียว
-claude plugin eval plugins/superuser --trust-plugin --json _to_delete/eval.json --threshold 0.8 --no-publish --max-cost-usd 20   # CI
+claude plugin eval plugins/superuser --trust-plugin --json .workspace/eval.json --threshold 0.8 --no-publish --max-cost-usd 20   # CI
 ```
 
 - รันจากรากของ repo · ต้อง Claude Code 2.1.269 ขึ้นไป · ใช้บัญชีที่ล็อกอินอยู่ มีค่าใช้จ่าย (เคสละ 10 รอบ × 2 แขน · เหตุผลและเกณฑ์ผ่านแยกตามแบบเคสใน `eval-format.md` หัวข้อ "จำนวนรอบและเกณฑ์ผ่าน")

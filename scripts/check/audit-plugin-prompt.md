@@ -27,7 +27,7 @@ plugin: <ชื่อ plugin · ทุก plugin>
 คำสั่งเพิ่ม: <เช่น ค้นเว็บทุกหัวข้อ · ไม่มีก็ลบบรรทัด>
 
 ตรวจ plugin ข้างบนใน plugins/ ตามหัวข้อที่เลือก · หัวข้อ 1–7 และ 9–13 แค่รายงาน ห้ามแก้ไฟล์ · หัวข้อ 8 รายงานแล้วแก้ให้เลยตาม "แก้หัวข้อ 8" ข้างล่าง
-บันทึกผลลง _to_delete/audit-<plugin>.md
+บันทึกผลลง .workspace/audit-<plugin>.md
 คำสั่งเพิ่มขัดกับกฎข้างล่าง → ทำตามกฎข้างล่าง แล้วบอกไว้ในรายงาน
 
 ตรวจแบบประหยัด token:
@@ -36,7 +36,7 @@ plugin: <ชื่อ plugin · ทุก plugin>
 - ตัวเลข (จำนวนบรรทัด · ความยาว description · ผลรวม) ได้จากคำสั่งชุดเดียว เช่น wc · grep · awk ไม่ต้องเปิดไฟล์อ่าน
 - เปิดอ่านเฉพาะไฟล์ที่ต้องใช้วิจารณญาณ · อ่าน frontmatter ก่อน แล้วเปิดเนื้อหาเฉพาะตัวที่ติดธง
 - ของกลาง (skill กลางทุกตัว · agent `reviewer` `brainstormer` `learning-reviewer` · hook) อยู่ใน plugins/superuser ที่เดียว รายชื่ออยู่ใน `SHARED_ONLY_IN_SUPERUSER` ของ `scripts/sync/sync-superuser.mjs` ให้ตรวจตอนตรวจ `superuser` · ส่วน plugin สาขามีแค่ `skills/superuser/` ให้ตรวจเฉพาะส่วนของสาขา แล้วข้ามไฟล์ใน `SHARED_FILES` กับบล็อก `<!-- superuser:begin … -->` ที่ sync มา
-- ไม่อ่าน dist/ กับ _to_delete/ (ยกเว้นหัวข้อ 6 ที่ต้องเทียบ dist)
+- ไม่อ่าน dist/ กับ .workspace/ (ยกเว้นหัวข้อ 6 ที่ต้องเทียบ dist)
 - ไฟล์ที่ต้องอ่านเกิน 10 ไฟล์ → แบ่งให้ subagent · น้อยกว่านั้นอ่านเองเร็วกว่า
 - subagent ขนาดเล็กสำหรับนับและค้น · ขนาดกลางสำหรับงานที่ต้องตัดสิน · ส่งกลับไม่เกิน 20 แถว เป็นไฟล์:บรรทัด กับข้อสรุป ไม่ยกเนื้อหาไฟล์เกิน 1 บรรทัด
 
@@ -124,13 +124,13 @@ plugin: <ชื่อ plugin · ทุก plugin>
    - งานที่หยุดกลางทางแล้วรันใหม่ ไม่ทำซ้ำ ไม่เขียนทับของเดิม
 
 12. ผลข้างเคียง
-   - ไฟล์ชั่วคราวหรือไฟล์ทดลองที่ทิ้งไว้ที่ราก แทนที่จะอยู่ใน `_to_delete/`
+   - ไฟล์ชั่วคราวหรือไฟล์ทดลองที่ทิ้งไว้ที่ราก แทนที่จะอยู่ใน `.workspace/`
    - แก้ไฟล์นอกขอบเขตงาน
 
 13. วัดต่อ skill ด้วยตัวเลข (แพง · เกณฑ์และสูตรอยู่ใน `docs/SKILL-SCORECARD.md` หัวข้อ 2 และ 4 · ตัวคำนวณคือ `scripts/evals/skill-grades.mjs` ไม่ต้องคิดเลขเอง)
    - ก่อนเสียเงิน: `node scripts/evals/scorecard.mjs --plugin <plugin>` (ฟรี) ดูว่า skill ไหนมีเคสครบ 3 แบบ (เปิด · ไม่ควรเปิด · พฤติกรรม) · skill ระดับ D ไม่มีเคส วัดไม่ได้ ให้ลงตารางว่า "ไม่มีเคส" ไม่ต้องแต่งโจทย์ในรอบนี้
-   - รัน `node scripts/evals/plugin-eval.mjs <plugin> --max-cost-usd <เพดานที่ผู้ใช้ให้> --json _to_delete/eval-<plugin>.json` ทุกเคสของ plugin (ต้องมี `--json` เพราะตัวรันทำงานบนสำเนาชั่วคราว ผลไม่ลง `plugins/<plugin>/evals/results/`) · 3 รอบต่อแขนสำหรับดูแนวโน้ม · 10 รอบต่อแขนเฉพาะ skill ที่จะตัดสินว่าช่วยจริงหรือจะตัด · ของกลางของ superuser ใช้ `scripts/evals/triggers` แทน (รอบนั้นเห็นทุก plugin จึงจับการแย่งกันได้)
-   - รัน `node scripts/evals/skill-grades.mjs --plugin <plugin> --md _to_delete/grades-<plugin>.md` (อ่าน `_to_delete/eval-<plugin>*.json` ให้เอง · เพิ่ม `--triggers _to_delete/triggers/<label>` ถ้ารันชุด triggers) · สคริปต์ให้ต่อ skill: recall การเปิด · false trigger · อัตราผ่านแขนมี skill พร้อมช่วง 95% แบบ Wilson · uplift (ผ่านมี − ไม่มี) พร้อมช่วงแบบ Newcombe · pass^3 · ค่าใช้จ่ายต่องานที่ผ่าน · ระดับ B (recall ≥ 0.90 · false trigger ≤ 0.10 · ผ่าน ≥ 0.80 ที่ ≥ 3 รอบ) หรือ A* (B และขอบล่าง uplift > 0 ที่ ≥ 10 รอบต่อแขน) · และคอลัมน์ "ทำต่อ"
+   - รัน `node scripts/evals/plugin-eval.mjs <plugin> --max-cost-usd <เพดานที่ผู้ใช้ให้> --json .workspace/eval-<plugin>.json` ทุกเคสของ plugin (ต้องมี `--json` เพราะตัวรันทำงานบนสำเนาชั่วคราว ผลไม่ลง `plugins/<plugin>/evals/results/`) · 3 รอบต่อแขนสำหรับดูแนวโน้ม · 10 รอบต่อแขนเฉพาะ skill ที่จะตัดสินว่าช่วยจริงหรือจะตัด · ของกลางของ superuser ใช้ `scripts/evals/triggers` แทน (รอบนั้นเห็นทุก plugin จึงจับการแย่งกันได้)
+   - รัน `node scripts/evals/skill-grades.mjs --plugin <plugin> --md .workspace/grades-<plugin>.md` (อ่าน `.workspace/eval-<plugin>*.json` ให้เอง · เพิ่ม `--triggers .workspace/triggers/<label>` ถ้ารันชุด triggers) · สคริปต์ให้ต่อ skill: recall การเปิด · false trigger · อัตราผ่านแขนมี skill พร้อมช่วง 95% แบบ Wilson · uplift (ผ่านมี − ไม่มี) พร้อมช่วงแบบ Newcombe · pass^3 · ค่าใช้จ่ายต่องานที่ผ่าน · ระดับ B (recall ≥ 0.90 · false trigger ≤ 0.10 · ผ่าน ≥ 0.80 ที่ ≥ 3 รอบ) หรือ A* (B และขอบล่าง uplift > 0 ที่ ≥ 10 รอบต่อแขน) · และคอลัมน์ "ทำต่อ"
    - อ่านผลตามกฎ: recall ต่ำแต่ผ่านสูง = แก้ description ไม่แก้เนื้อ · ผ่านต่ำ = แก้เนื้อ · ขอบบน uplift ≤ 0 ที่ 10 รอบ = เสนอรวมหรือตัด · ช่วงคร่อม 0 = ยังสรุปไม่ได้ ห้ามเขียนว่า "ดีขึ้น" · เคสที่ทั้ง 2 แขนผ่านหมด = โจทย์ง่ายเกิน เสนอแก้เคส
    - grader ชนิด `llm` ที่ตัดสินผลของ skill: ยังไม่เคยเทียบกับคน ให้สุ่ม 10 คำตอบที่ grader ให้ผ่านหรือไม่ผ่าน แล้วผู้ใช้ตัดสินเอง นับว่าตรงกันกี่ใน 10 · ต่ำกว่า 8 = อย่าเชื่อ grader นั้น เสนอเปลี่ยนเป็น regex หรือเทียบผลสคริปต์
    - ข้อจำกัดที่ต้องเขียนในรายงาน: ตัวรันตัด `dependencies` ออก skill สาขาจึงถูกวัดโดยไม่มี skill กลางของ superuser · จดรุ่น Claude Code และโมเดลทุกครั้ง · ผลลง `RESULTS.md` ของ plugin บรรทัดละรอบ (ตามกติกาใน `plugins/<plugin>/evals/README.md`)

@@ -6,7 +6,7 @@ The one flow in brief: **review package → reviewer holds lenses (checklists) �
 
 ## 1 · Review package
 
-The lead creates the folder `_to_delete/<task folder>/review-<round>/` and puts 4 files in it. The reviewer reads from the files, not from a chat retelling.
+The lead creates the folder `.workspace/<task folder>/review-<round>/` and puts 4 files in it. The reviewer reads from the files, not from a chat retelling.
 
 | File | Contents | Who reads |
 |---|---|---|

@@ -22,7 +22,7 @@ Labels kept in Thai because the validator matches them: `ใคร:` = who · `�
 ## ขั้นตอน — Steps — pausing (copy into the todo exactly)
 
 1. Bring the piece in progress to a point that can be checked, or roll back to the last checkable point. Do not leave work half-done without saying so · ใคร: ตัวเดิม (ถือ: the piece not yet saved)
-2. Things not yet saved permanently (draft files · uncommitted edits): if they cannot be saved properly, copy them to `_to_delete/pause-<date>/` and say so in the report · ใคร: หัวหน้าทีม
+2. Things not yet saved permanently (draft files · uncommitted edits): if they cannot be saved properly, copy them to `.workspace/pause-<date>/` and say so in the report · ใคร: หัวหน้าทีม
 3. `superuser/status-report` updates "ความคืบหน้า" (progress) · `decision-desk/decision-log` records decisions not yet recorded · ใคร: หัวหน้าทีม
 4. Close completed handover notes (write `Task N: complete` in the plan's ledger) · remove finished items from "รับงานต่อ" (1 line each to `HISTORY.md`) and your own unfinished `รับโดย:` (or mark it `ค้างอยู่`), then rewrite the "รับงานต่อ" section in `CONTEXT.md` through `handoff`: handed over N times (add 1) · continue first with · pieces still open · what to watch out for · ใคร: หัวหน้าทีม · `reviewer` ตัวใหม่ checks against the real thing
 

@@ -23,7 +23,7 @@ What good looks like: [`design-principles/references/character-animation.md`](..
 
 ```bash
 python <skill>/scripts/make_clip.py --check
-python <skill>/scripts/make_clip.py --preview --out _to_delete/<date>-<job>/preview.mp4
+python <skill>/scripts/make_clip.py --preview --out .workspace/<date>-<job>/preview.mp4
 python <skill>/scripts/make_clip.py --out cat-walk.mp4
 ```
 

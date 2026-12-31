@@ -18,7 +18,7 @@ Source: code.claude.com/docs/en/skills (read 2026-10-23) · the version numbers 
 | A contract for in-app testing: `data-testid` · `data-ready` · reset endpoint behind a flag · a lockable clock (`clock`) | It drives the app from what it sees and does not force the app to prepare anchors |
 | A feature map as data in the script `test/e2e/verify.*` that prints `PASS/FAIL` with expected and actual · 0 items checked = exit 1 | The recipe is in human language in SKILL.md |
 | Proof that it catches wrong things (break 1 spot and it must FAIL) and a new `qa-tester` agent can really use it | — |
-| Evidence of every run in `_to_delete/verify-runs/` · can drive native mobile · CLI · API, not just web | — |
+| Evidence of every run in `.workspace/verify-runs/` · can drive native mobile · CLI · API, not just web | — |
 
 ## Decision
 

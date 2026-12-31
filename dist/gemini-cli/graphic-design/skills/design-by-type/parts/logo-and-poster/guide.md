@@ -92,7 +92,7 @@ A logo has 5 architectures (wordmark only · symbol + wordmark · symbol only ·
 
 The table of the five architectures with examples · the context test table · how to make a logo striking · the corner radius for bar shapes → [`references/logo-design.md`](references/logo-design.md). Open it when designing or reviewing a logo.
 
-**Store files in `assets/` at the project root:** every `.svg` source and every size of export (`.png` · favicon `.ico`), named `<brand>-<version>-<size>.<extension>`. Non-logo work (poster, rich menu) goes in `assets/<piece-name>/`. Move drafts and unused options to `_to_delete/`.
+**Store files in `assets/` at the project root:** every `.svg` source and every size of export (`.png` · favicon `.ico`), named `<brand>-<version>-<size>.<extension>`. Non-logo work (poster, rich menu) goes in `assets/<piece-name>/`. Move drafts and unused options to `.workspace/`.
 
 ### Context test: fail more than 2, drop it
 

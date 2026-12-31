@@ -33,7 +33,7 @@ export function prepare(dir, hiddenDir, into = "") {
   // bin/ obj/ คือผล build ของ .NET · ข้ามเฉพาะที่อยู่นอก node_modules (ใน node_modules มี bin ของ tsc · esbuild)
   cpSync(dir, tmp, { recursive: true, filter: (s) => {
     const rel = s.slice(dir.length);
-    return !/[\\/](\.git|\.claude|_to_delete)([\\/]|$)/.test(rel) && (/node_modules/.test(rel) || !/[\\/](bin|obj)([\\/]|$)/.test(rel));
+    return !/[\\/](\.git|\.claude|\.workspace|_to_delete)([\\/]|$)/.test(rel) && (/node_modules/.test(rel) || !/[\\/](bin|obj)([\\/]|$)/.test(rel));
   } });
   if (hiddenDir && existsSync(hiddenDir)) cpSync(hiddenDir, join(tmp, into), { recursive: true });
   return tmp;

@@ -103,7 +103,7 @@
 
 | เครื่องมือ | คำสั่ง | ไฟล์ผล | ผล | กลายเป็น |
 |---|---|---|---|---|
-| gitleaks | <คำสั่งจริง พร้อม --redact> | <_to_delete/security/...> | <พบ N> | <candidate N · confirmed N · rejected N> |
+| gitleaks | <คำสั่งจริง พร้อม --redact> | <.workspace/security/...> | <พบ N> | <candidate N · confirmed N · rejected N> |
 | semgrep | <...> | <...> | <...> | <...> |
 | trivy | <...> | <...> | <...> | <...> |
 

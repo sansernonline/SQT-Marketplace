@@ -1,4 +1,4 @@
-# Layout of `_to_delete/` and what counts as temporary
+# Layout of `.workspace/` and what counts as temporary
 
 Open when you are unsure whether a file is temporary, or when you need the example layout.
 
@@ -7,7 +7,7 @@ Open when you are unsure whether a file is temporary, or when you need the examp
 ```
 โปรเจกต์/
 ├── ผลงานจริง
-└── _to_delete/
+└── .workspace/
     ├── 2026-11-06-login-page-redesign/
     │   ├── screenshots/
     │   ├── logs/
@@ -34,9 +34,9 @@ Open when you are unsure whether a file is temporary, or when you need the examp
 ## What does not count
 
 - A work product the user asked for
-- Source files of a work product, such as design files `.psd` `.fig` · a `.py` that produces an image · an `.html` that is the source of an image. If you will edit next year, you need the source file, so keep it in a subfolder beside the work product, not in `_to_delete/`
+- Source files of a work product, such as design files `.psd` `.fig` · a `.py` that produces an image · an `.html` that is the source of an image. If you will edit next year, you need the source file, so keep it in a subfolder beside the work product, not in `.workspace/`
 - Files the user placed themselves, even if they look like junk. Never move the user's things without asking
-- Output of build tools (`build/` · `node_modules/`): leave it, check that it is in `.gitignore`, and never move it into `_to_delete/`
+- Output of build tools (`build/` · `node_modules/`): leave it, check that it is in `.gitignore`, and never move it into `.workspace/`
 
 ## Anti-patterns
 
@@ -44,5 +44,5 @@ Open when you are unsure whether a file is temporary, or when you need the examp
 - Naming files `file-v2` `file-final` `file-really-new` (Thai: `ไฟล์-v2` `ไฟล์-final` `ไฟล์-ใหม่จริง`) and leaving them beside the original
 - Leaving a project task's temporary files in the session workspace, so the user cannot check back after the session ends
 - Making a new subfolder name for an existing kind of thing (`shots/` `img-check/`)
-- Placing files directly in `_to_delete/` or sharing `screenshots/` across tasks
+- Placing files directly in `.workspace/` or sharing `screenshots/` across tasks
 - Leaving stray files without telling anyone

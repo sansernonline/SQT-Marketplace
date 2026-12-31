@@ -1,7 +1,7 @@
 """md_to_docx.py — turn 1 Markdown report into a laid-out .docx (centered-logo cover · table of contents · brand-colored tables)
 
     python md_to_docx.py report.md                     # → report.docx next to the source file
-    python md_to_docx.py report.md -o _to_delete/Report_v1.0.docx --pdf
+    python md_to_docx.py report.md -o .workspace/Report_v1.0.docx --pdf
     python md_to_docx.py --self-test                   # convert a small sample, then reopen the .docx and count headings, tables, lists
 
 Markdown is the source: edit the .md and run again · never edit the .docx by hand

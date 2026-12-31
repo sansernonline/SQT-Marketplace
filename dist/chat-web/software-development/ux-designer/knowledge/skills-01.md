@@ -412,7 +412,7 @@ Checked on MDN on 2026-10-23; every item in this list is Baseline widely availab
 Open before creating a new page in a project that may already have a look. The numbered steps 1–2 of "Found" are also kept in `SKILL.md`.
 
 ### 0 · Before creating a new page, check whether the project already has a look
-The project's own look beats the platform part's starter theme (the `assets/` templates are for projects with no screens yet). **Two exceptions, where you redo section 0.1 instead of copying:** (1) the user or prompt orders a new design, or says the current look is not nice (2) the current look is a mockup that has not passed the beauty gate (section 9; no beauty-gate score recorded in `docs/BUILD-PLAN.md` = not passed). Move the old files to `_to_delete/<task>/backup/`, do not delete them. A look that is real delivered code still wins unless there is a new-design order.
+The project's own look beats the platform part's starter theme (the `assets/` templates are for projects with no screens yet). **Two exceptions, where you redo section 0.1 instead of copying:** (1) the user or prompt orders a new design, or says the current look is not nice (2) the current look is a mockup that has not passed the beauty gate (section 9; no beauty-gate score recorded in `docs/BUILD-PLAN.md` = not passed). Move the old files to `.workspace/<task>/backup/`, do not delete them. A look that is real delivered code still wins unless there is a new-design order.
 
 Look in: `mockup/**/*.html` · `*.css` · `styles.css` · `theme.*` · `tokens.*` · `tailwind.config.*` · `lib/core/theme.dart` · `*.xaml` · `docs/deck/` · `docs/*.html` · the project README (a line saying which file the look comes from).
 
@@ -450,7 +450,7 @@ The tools, plans and quotas come from Figma's documentation, opened and checked 
 | The file you got | Do |
 |---|---|
 | Uses components · variables · auto layout · clearly named layers | Pull through MCP per sections 3–5 |
-| Flat drawing (names like `Frame1268` `Group5` · no variables · fixed positioning) | Skip MCP · export images to `_to_delete/figma-shots/` and use them as the reference app per section 0.1, then draw the mockup yourself |
+| Flat drawing (names like `Frame1268` `Group5` · no variables · fixed positioning) | Skip MCP · export images to `.workspace/figma-shots/` and use them as the reference app per section 0.1, then draw the mockup yourself |
 | Got only a view link, our account has no permission on the file | MCP reads only files our account has permission on · ask the customer to invite us to the file, or ask for an export |
 | The project has a mockup or already-delivered code | The existing look wins (section 0) · use Figma only to see which pages were added |
 | Need only colors and fonts | Ask the designer for a style guide or the color values; no need to set up MCP |
@@ -478,7 +478,7 @@ The quota of the read tools applies to both kinds (write tools such as `add_code
 ## 3 · Pull order, one screen at a time
 
 1. `get_metadata` pulls the short outline of a frame first · a large frame makes it slow, errors, or returns an incomplete result, so pick one part at a time (card · header bar · side bar)
-2. `get_screenshot` takes an image of that part and keeps it in `_to_delete/figma-shots/` for the visual comparison in section 6
+2. `get_screenshot` takes an image of that part and keeps it in `.workspace/figma-shots/` for the visual comparison in section 6
 3. `get_variable_defs` pulls the variables and styles that part uses · say plainly "give me the names and values of the variables", because the agent picks a tool from the instruction, and a broad instruction may return code instead
 4. `get_design_context` pulls the code of that part · ask for "plain HTML + CSS", because the default is React + Tailwind
 5. The customer has a library → `search_design_system` looks for existing components · variables · styles before creating new ones
@@ -634,7 +634,7 @@ Use for a piece with several routes where choosing wrong is costly (hero · main
 |---|---|---|
 | Trying values box by box with inline style | A winning value means chasing many edits, and it falls off the scale | Change the token at the root |
 | 3 variants that differ only in color | The reviewer chooses by taste and gives no answer on structure | Differ in structure or visual order |
-| Leaving the losing variants in the file "just in case" | The deliverable holds things nobody uses, and the next person gets confused | Delete · keep the images in `_to_delete/` |
+| Leaving the losing variants in the file "just in case" | The deliverable holds things nobody uses, and the next person gets confused | Delete · keep the images in `.workspace/` |
 | Letting the maker be the one to choose | They always see their own work as better than the truth (section 9) | A new reviewer |
 
 
@@ -964,7 +964,7 @@ An error message = what happened + what to do next, in one message · for the pr
 
 ## Beauty gate — set 3 (section 0.1 · section 9)
 
-Take screenshots of the hero screen + 2 frequently used pages, in both themes, and place them beside the reference app image at the same size (images from `_to_delete/ref-shots/` · no reference app → `assets/app-character-sheet.webp`, the row of the chosen character) · **2 reviewers who did not make it score separately, then use the lower score** · judge from the image, do not read the code · write a 1-line reason for every axis
+Take screenshots of the hero screen + 2 frequently used pages, in both themes, and place them beside the reference app image at the same size (images from `.workspace/ref-shots/` · no reference app → `assets/app-character-sheet.webp`, the row of the chosen character) · **2 reviewers who did not make it score separately, then use the lower score** · judge from the image, do not read the code · write a 1-line reason for every axis
 
 | Axis | Scores 4 when (checkable by eye) | Scores 5 when |
 |---|---|---|
@@ -1101,7 +1101,7 @@ Open this before drawing the first screen of a new project or a new design. The 
    - **Another-brief test:** would a different product with other labels get this same skeleton? Yes → change the structure, not the color, and test again.
 
 1. **1 hero screen.** Write 1 sentence on which moment, when the product works, makes the viewer stop and look, then make that page show that moment (camera app → the camera image with the analysis overlay · terminal → a session with real colored logs · dashboard → numbers with a story). The hero screen is not a settings page or a form. Marketing page or landing: the hero screen is the opening section. It must have at least 1 real thing from the product (a screenshot in use · real numbers · a real customer voice) and at 1440 width must leave no unintended empty space over 1/3 of the screen (eye gate `ด่านตา` of `design-gate/no-ai-look`, items 3.2 and 10).
-2. **Reference app.** Read it from `docs/README.md` or the request (local path · app name · description). Take screenshots from 2–3 official pages into `_to_delete/ref-shots/` (for comparison during review only; never put them in the deliverable), then note 5 things that make it look good (theme · color · density · window frame or header bar · sample content). Do not copy the logo or images.
+2. **Reference app.** Read it from `docs/README.md` or the request (local path · app name · description). Take screenshots from 2–3 official pages into `.workspace/ref-shots/` (for comparison during review only; never put them in the deliverable), then note 5 things that make it look good (theme · color · density · window frame or header bar · sample content). Do not copy the logo or images.
    Always search live, even if the customer has a reference app (pre-start gate). Has a reference app → use that app's colors, and use the search for structure and elements. No reference app → search for prototypes first: take the project's keywords and search live per `design-gate/design-references` (plugin `superuser`), type `web` · `app` · `dashboard` as the work needs, then extract colors from the chosen work. The stored palette library is for when live search is not possible. Pick 2–3 works and note the same 5 things for each.
 3. **3 directions, made in parallel** (`handoff/parallel-attempts-pick-best` · one new subagent per direction). The starting point of each direction (a 2-mode palette that passes contrast · a Thai-Latin font pair · look) uses the colors extracted from the prototypes in step 2; pass them into [`design-system`](../../design-system/SKILL.md) via `--palette` before choosing by yourself. Each direction makes only the hero screen + 1 main working page, in both themes (return only the file paths and a summary of at most 15 lines per direction). The directions differ in skeleton first (each has its own answer to step 0), then in look: (a) close to the reference app (no reference app → close to the chosen character) (b) platform-native but lifted (c) bolder. Every direction states the app character ([`app-character.md`](app-character.md)) · brand color · font and type character chosen from the project basics (soft round · fast angular · plain modern · formal · classic luxury · handwriting, per [`font-voice.md`](font-voice.md), then pass `--voice` into `design_draft.py`) · corner radius · density.
    Every direction states its starting look ([`web-looks.md`](web-looks.md) · no 2 directions may use the same look) and the **1 point of boldness** it commits to (for example a full-width real image in the hero screen · a heading font with character), and the rest stays quiet.
@@ -1218,7 +1218,7 @@ Part rules: every task end has a status table in the central file and the reply,
 1. **Size the task and pick a budget before touching it** (section 2), then pick the steps into a todo list
 2. **Every piece sent to a worker has a 5-item brief** (section 5). No brief, no dispatch · send only the relevant files
 3. **Do → check → fix → recheck until it passes**, using outside evidence (tool output · tests · official sources · `reviewer`) · If it fails, fix the root cause and recheck the original item and the fixed spot
-   - **Scratch files stay in the work folder**: any check script or copy you make goes in `_to_delete/<YYYY-MM-DD>-<topic>/` under the work folder, never `/tmp` or `%TEMP%`, because files outside the folder are invisible to the user and to review (bench 2026-11-28: 5 runs wrote check scripts to `%TEMP%`) · this says where, not that you must add a mutation harness: the before/after test run above is enough evidence (bench 2026-11-29: a kept mutation script made t11 2.5 times dearer with the same score) · if you do break code on purpose, restore it from a copy in `_to_delete/`, not `git stash`, which also takes other agents' uncommitted files
+   - **Scratch files stay in the work folder**: any check script or copy you make goes in `.workspace/<YYYY-MM-DD>-<topic>/` under the work folder, never `/tmp` or `%TEMP%`, because files outside the folder are invisible to the user and to review (bench 2026-11-28: 5 runs wrote check scripts to `%TEMP%`) · this says where, not that you must add a mutation harness: the before/after test run above is enough evidence (bench 2026-11-29: a kept mutation script made t11 2.5 times dearer with the same score) · if you do break code on purpose, restore it from a copy in `.workspace/`, not `git stash`, which also takes other agents' uncommitted files
    - **The final check comes last**: write the decision log, the status table in `CONTEXT.md`, the report or `DECISIONS.md` first, then run the tests or the final check, then answer. Editing any file after the last check leaves that edit unchecked (bench 2026-11-28: most runs wrote `DECISIONS.md` after the last test)
    - Small task, or medium task the hook says the lead may do alone → check it yourself and add `ข้ามรีวิว: <reason>` (review skipped; conditions in `review-gate`) · Touching ≥ 3 files needs a fresh reviewer or this line
    - **Code task that has tests and is not risky: tests before the reviewer** (risky = touches money · law · health · personal data · cannot be undone) · Client-bound code that avoids these topics may use this path, with a `sonnet` reviewer — the lead runs the test before the fix to see it fail and after to see it pass = first-layer evidence · One round of a fresh `reviewer` that gets the diff + test command + results, checks only the diff, runs the tests once, and does not survey the repo · Round 2 only if round 1 finds a `สูง` (high) item
@@ -1657,7 +1657,7 @@ Code items with the same status can be merged into an ID range (`FR-001 ถึ�
 - **`git status` clean** → give the subagent `isolation: worktree` and set `"worktree": { "baseRef": "head" }` in `.claude/settings.json` · if not set, the worktree branches from the main branch on the remote = old code.
 - **There is uncommitted work** (normal, because commit has to wait for approval) → the built-in worktree cannot see that work · the team lead creates the worktree itself without committing and without touching a branch (put `.claude/worktrees/` in `.git/info/exclude` first, and do not touch the user's `.gitignore`):
   ```bash
-  W=.claude/worktrees/<ชิ้น>; P=_to_delete/patches; mkdir -p "$P"
+  W=.claude/worktrees/<ชิ้น>; P=.workspace/patches; mkdir -p "$P"
   base=$(git stash create); base=${base:-HEAD}       # ถ่ายภาพไฟล์ที่ track ไว้ โฟลเดอร์งานไม่เปลี่ยน
   git worktree add --detach "$W" "$base"
   git ls-files --others --exclude-standard -z -- . ':!.claude/worktrees' | xargs -0 -r -I{} cp --parents {} "$W/"   # ไฟล์ใหม่ที่ยังไม่ track
@@ -1839,7 +1839,7 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
 `IMPROVEMENTS.md` records knowledge found during the work. The learning round looks at where the team went wrong, then proposes changes to the team (skill · playbook · agent · checker · rule).
 
-1. **During the work.** Create the folder `.claude/superuser/` from the first job (inside: `CONTEXT.md` · `log/` · `inbox/` · `learn/` · see [`team-files`](team-files.md) for what gets committed · temporary things go to `_to_delete/`).
+1. **During the work.** Create the folder `.claude/superuser/` from the first job (inside: `CONTEXT.md` · `log/` · `inbox/` · `learn/` · see [`team-files`](team-files.md) for what gets committed · temporary things go to `.workspace/`).
    - **The hook logs by itself.** Once this folder exists, the plugin's hook records every action to `.claude/superuser/log/<date>/<agent>.jsonl` (1 file per agent; `main` is the lead and the user's messages) and writes a human-readable summary to `log/SUMMARY.md` each time the lead finishes a round.
    - **User-correction flag.** The hook sets `correction: true` when a user message sounds like a correction (ไม่ใช่ · ผิด · อย่า · บอกแล้ว · แก้ใหม่ — "no" · "wrong" · "don't" · "I told you" · "redo").
    - **The log stays on the user's machine only** and secrets are already stripped. Old projects that have `.superuser/` at the root can still be read by the hook; move it into `.claude/superuser/` when convenient.
@@ -1901,7 +1901,7 @@ The one flow in brief: **review package → reviewer holds lenses (checklists) �
 
 ## 1 · Review package
 
-The lead creates the folder `_to_delete/<task folder>/review-<round>/` and puts 4 files in it. The reviewer reads from the files, not from a chat retelling.
+The lead creates the folder `.workspace/<task folder>/review-<round>/` and puts 4 files in it. The reviewer reads from the files, not from a chat retelling.
 
 | File | Contents | Who reads |
 |---|---|---|
@@ -2070,9 +2070,9 @@ This file is identical in every plugin. The original lives in plugin `superuser`
 
 ## Location
 
-The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/` · `assets/` · `qa/` · `_to_delete/` · `.claude/` · code folders), so SuperUser's working files live in `.claude/superuser/`. Only the lead writes them (except `handoff/<id>.md`, where a worker may append its own handover note).
+The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/` · `assets/` · `qa/` · `.workspace/` · `.claude/` · code folders), so SuperUser's working files live in `.claude/superuser/`. Only the lead writes them (except `handoff/<id>.md`, where a worker may append its own handover note).
 
-**Commit rules (one place; other files link here).** `CONTEXT.md` · `HISTORY.md` · `IMPROVEMENTS.md` may go in git. An agent commits as it goes, per rule 9 of `SKILL.md`: 1 step that passes its check = 1 commit on the work branch per `workspace-rules/commit-log`, without being told (owner 2026-12-21: "อยากให้ทำไป commit ไปเองเลย"). Only when the user, the "กติกา" (rules) section in `CONTEXT.md` or `docs/AGENT-LOOP.md` says not to commit → put the suggested commit message in the answer. Do not push unless the user orders it, or the **`git อัตโนมัติ`** (automatic git) line in "กติกา" is `auto`. `log/` · `inbox/` · `learn/` · `handoff/` · `notes/` · `ledger/` · `out-of-scope/` · `state.json` and `_to_delete/` are not committed and go in `.gitignore`, because the log holds internal file names and commands.
+**Commit rules (one place; other files link here).** `CONTEXT.md` · `HISTORY.md` · `IMPROVEMENTS.md` may go in git. An agent commits as it goes, per rule 9 of `SKILL.md`: 1 step that passes its check = 1 commit on the work branch per `workspace-rules/commit-log`, without being told (owner 2026-12-21: "อยากให้ทำไป commit ไปเองเลย"). Only when the user, the "กติกา" (rules) section in `CONTEXT.md` or `docs/AGENT-LOOP.md` says not to commit → put the suggested commit message in the answer. Do not push unless the user orders it, or the **`git อัตโนมัติ`** (automatic git) line in "กติกา" is `auto`. `log/` · `inbox/` · `learn/` · `handoff/` · `notes/` · `ledger/` · `out-of-scope/` · `state.json` and `.workspace/` are not committed and go in `.gitignore`, because the log holds internal file names and commands.
 
 | Where | What it keeps | Rules |
 |---|---|---|
@@ -2085,7 +2085,7 @@ The project root keeps only the standard folders (`ref/` · `docs/` · `mockup/`
 | `.claude/superuser/outbound/` | Draft messages to outsiders awaiting the user to send | The lead writes them · actually sending needs approval · details in [`playbook-unattended-run`](../../../playbooks/playbook-unattended-run.md) item 5 |
 | `.claude/superuser/notes/` · `ledger/` · `out-of-scope/` · `learn/drop/` | The plan's notebook · ledger · rejected ideas · lessons dropped along the way | The lead writes them · before writing, `git check-ignore` must find it and the path must not be a symlink · details in `handoff` → `team-memory` section 8 |
 | `docs/BRIEF.md` | Summary of a big job after brainstorming, per [`brief-template`](brief-template.md) | Overwrite when the job changes direction |
-| `_to_delete/` | Temporary things · files that were "deleted" | A closed task clears its own folder (`workspace-rules` temp-file-discipline step 10) · a user's file moved here goes in the task's `backup/` and is really deleted only on the user's order |
+| `.workspace/` | Temporary things · files that were "deleted" | A closed task clears its own folder (`workspace-rules` temp-file-discipline step 10) · a user's file moved here goes in the task's `backup/` and is really deleted only on the user's order |
 
 - The hook works only in folders that have `.claude/superuser/` and does not create this folder itself.
 - Old projects that have `CONTEXT.md` · `IMPROVEMENTS.md` · `.superuser/` at the root can keep using them (the hook still reads `.superuser/`), then move into `.claude/superuser/` when convenient.
@@ -2167,7 +2167,7 @@ Problem levels use one set in every file: **สูง · กลาง · ต่�
 
 ## Splitting the work (medium tasks and up): simple, and every piece goes one way
 
-0. **Look at the whole before splitting.** For a task with many items to assess (many files · modules · documents · shops), the team lead writes a cheap scan script once (uses no tokens · discard it into `_to_delete/`) that reads only the manifest and structure: file kinds and counts · size in lines · config files (`package.json` · `plugin.json` · `*.csproj` · document headings) · who references whom, then fills the table `ชิ้น | ชนิด | เนื้อหาหนาแค่ไหน (บรรทัด · จำนวนกฎ · จำนวนข้อ) | พึ่งใคร` (piece | kind | how dense (lines · rule count · item count) | depends on) before laying out the graph in item 1 · reason: if you split by folder name without looking at which pieces are dense, a dense piece lands on a worker that is too small and a thin piece uses a whole worker · hand out work by kind and density: a dense piece or one that needs decisions → a high enough model tier · a thin or mechanical piece (fill in a template · move files · count) → may be bundled at 20–50k per piece under the exception in `SKILL.md` section 5, and uses `haiku` · choose `model` and `effort` per piece by the 0–3 ladder in `SKILL.md` section 5 to get the most work per token (one tier for the whole set is too costly on thin pieces and fails on dense ones) · this overview table is the data for item 2 (size) and the rank in item 4
+0. **Look at the whole before splitting.** For a task with many items to assess (many files · modules · documents · shops), the team lead writes a cheap scan script once (uses no tokens · discard it into `.workspace/`) that reads only the manifest and structure: file kinds and counts · size in lines · config files (`package.json` · `plugin.json` · `*.csproj` · document headings) · who references whom, then fills the table `ชิ้น | ชนิด | เนื้อหาหนาแค่ไหน (บรรทัด · จำนวนกฎ · จำนวนข้อ) | พึ่งใคร` (piece | kind | how dense (lines · rule count · item count) | depends on) before laying out the graph in item 1 · reason: if you split by folder name without looking at which pieces are dense, a dense piece lands on a worker that is too small and a thin piece uses a whole worker · hand out work by kind and density: a dense piece or one that needs decisions → a high enough model tier · a thin or mechanical piece (fill in a template · move files · count) → may be bundled at 20–50k per piece under the exception in `SKILL.md` section 5, and uses `haiku` · choose `model` and `effort` per piece by the 0–3 ladder in `SKILL.md` section 5 to get the most work per token (one tier for the whole set is too costly on thin pieces and fails on dense ones) · this overview table is the data for item 2 (size) and the rank in item 4
 1. **Lay out the whole graph before handing out the first piece**: break it down until every piece of the whole task is visible, and do not hand out part by part, because a piece that looks small may be blocking the longest chain, and the order will be wrong if you cannot see it all · a large piece = work that does more than about 1 page or 1 full file, or has 5 or more rules or test cases · fewer than 2 large pieces → the team lead does it in one pass itself, no split
 2. **Estimate the size of every piece** as a rough total in tokens (e.g. 40k), then multiply by the k value for that step from `superuser/model-scorecard` section "ขนาดจริงต่อที่ประเมิน" (actual size per estimate) (none yet → 1) · for a piece whose size is completely unknown, use the PERT expected value (O + 4M + P) ÷ 6 for that step from the section "ขนาดชิ้นงานจากงานเก่า" (piece sizes from past work) in the same report (a step with fewer than 5 samples must not use it) · put the line `ขนาด: <N>k` in the brief; the hook records it so the scorecard can compare it with actual use, making the k value more accurate with every task
 3. **Lay down the shared things first**: outline · data shape · templates · shared names · shared files, done by the team lead alone · workers must not edit them · if one must change → tell the team lead

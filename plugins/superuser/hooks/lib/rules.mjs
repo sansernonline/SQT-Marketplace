@@ -172,7 +172,7 @@ export function stopRules(state, teamDir, root, dir, input = {}) {
 // คำสั่งที่นับเป็น "รัน test หรือคำสั่งตรวจ" (กฎ stop-no-test) · อยู่ที่นี่ที่เดียว ไฟล์หลักเรียกตอนอ่าน transcript
 export const TEST_CMD = /\b(?:(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?(?:test|check|lint|build)|node\s+(?:\S+\s+)*--(?:test|self-test)|pytest|python[\d.]*\s+-m\s+(?:pytest|unittest)|dotnet\s+(?:test|build)|go\s+(?:test|vet)|cargo\s+(?:test|check)|vitest|jest|phpunit|mvn\s+(?:\S+\s+)*test|gradlew?\s+test|validate-marketplace|\.test\.mjs|tsc\b)/i;
 const CODE_FILE = /\.(?:js|mjs|cjs|ts|tsx|jsx|py|cs|java|go|rb|php|sql|dart|kt|swift|rs|c|cc|cpp|h|vue|svelte)$/i;
-const NOT_CODE = /(^|[\\/])(_to_delete|\.claude|node_modules)([\\/]|$)/;
+const NOT_CODE = /(^|[\\/])(\.workspace|_to_delete|\.claude|node_modules)([\\/]|$)/;
 /** เรียกจาก foldTranscript ต่อ tool_use 1 ตัว · i = ลำดับบรรทัด */
 export function foldTestState(s, name, inp, i) {
   if (name === "Bash" && TEST_CMD.test(String(inp.command ?? ""))) s.lastTest = i;

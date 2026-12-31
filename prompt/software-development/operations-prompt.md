@@ -134,7 +134,7 @@ playbook `housekeeping` · agent `devops-engineer` · skill `workspace-rules/tem
 
 ### ขอบเขต (ผู้ใช้กรอก)
 
-- เก็บกวาดอะไร (worktree · branch · Docker sandbox · image · `_to_delete/` · ทั้งหมด):
+- เก็บกวาดอะไร (worktree · branch · Docker sandbox · image · `.workspace/` · ทั้งหมด):
 - โปรเจกต์ที่ห้ามแตะ:
 - อนุมัติล่วงหน้าได้เลยไหม สำหรับกลุ่มที่ "ลบได้แน่" (ใช่ / ไม่):
 
@@ -183,7 +183,7 @@ playbook `vulnerability-response` (มีช่องโหว่ที่รู
 
 ### ลำดับ
 
-1. **สแกน** ด้วยตัวที่มากับภาษา (`npm audit --omit=dev` · `pip-audit` · `dotnet list package --vulnerable --include-transitive`) แล้วยืนยันด้วยตัวที่อ่าน lockfile ได้ทุกภาษา (`trivy fs` หรือ `osv-scanner`) · ผลดิบลง `_to_delete/security/`
+1. **สแกน** ด้วยตัวที่มากับภาษา (`npm audit --omit=dev` · `pip-audit` · `dotnet list package --vulnerable --include-transitive`) แล้วยืนยันด้วยตัวที่อ่าน lockfile ได้ทุกภาษา (`trivy fs` หรือ `osv-scanner`) · ผลดิบลง `.workspace/security/`
 2. **จัดกลุ่มตามความเสี่ยงจริง** ไม่ใช่ตามป้ายของตัวสแกน: โค้ดเราเรียกถึงฟังก์ชันที่มีช่องโหว่ไหม · อ้างตรงหรือมาผ่านแพ็กเกจอื่น · มีรุ่นที่แก้แล้วไหม · ผลเป็น `แก้ตอนนี้` · `แก้รอบหน้า` · `ยอมรับความเสี่ยงชั่วคราว` ลงตารางตาม `dependency-updates.md` ข้อ 2
 3. **อัปเดตเล็กก่อน:** patch ทั้งหมดในรอบเดียว · minor รวมกันได้เมื่ออยู่กลุ่มเดียวกัน · major 1 แพ็กเกจต่อ 1 commit หรือ PR และอ่าน migration guide ก่อนแก้ · แพ็กเกจที่มาผ่านตัวอื่นแก้ที่ตัวแม่ก่อน override ใน lockfile เป็นทางสุดท้ายและจดวันที่ต้องถอด
 4. **พิสูจน์:** test ทั้งชุดเขียว · build จากเครื่องเปล่าด้วย lockfile ที่ commit · ส่ง input แบบที่ advisory บอกเข้าไปจริงใน sandbox แล้วไม่พัง (เขียนเป็น test ได้ให้เขียน) · สแกนซ้ำแล้วรายการนั้นหายจริง ไม่ใช่แค่เลขรุ่นในไฟล์เปลี่ยน
