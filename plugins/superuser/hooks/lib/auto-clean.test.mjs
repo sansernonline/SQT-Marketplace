@@ -177,3 +177,28 @@ test("starts at most every 6 hours, hourly on a low disk · tells the agent once
   assert.equal(sweepNotice(team), "");
   assert.ok(JSON.parse(readFileSync(join(team, "log", "sweep.json"), "utf8")).told);
 }));
+
+test("a waiting folder is tested once for all its build leftovers, and each of them goes", () => withProject(({ root }) => {
+  const dir = join(root, "_to_delete", "2026-12-20-patch"), at = new Date(NOW - 200 * HOUR);
+  for (let i = 0; i < 30; i++) { mkdirSync(join(dir, `p${i}`, "__pycache__"), { recursive: true }); writeFileSync(join(dir, `p${i}`, "__pycache__", "a.pyc"), "x"); }
+  for (const p of [...readdirSync(dir, { recursive: true }).map((f) => join(dir, f)), dir]) utimesSync(p, at, at);
+  clean(root, 100);
+  assert.deepEqual(readdirSync(dir, { recursive: true }).filter((f) => f.includes("__pycache__")), []);
+  assert.ok(existsSync(join(dir, "work.patch")));
+}));
+
+test("a folder made again while its old one waits for its name: both stay, and the agent is told each time", () => withProject(({ root, left }) => {
+  const dir = join(root, "_to_delete", "2026-12-20-open");
+  mkdirSync(`${dir}.checking`);
+  writeFileSync(join(root, ".claude/superuser/log/sweep-moving.txt"), dir);
+  for (let round = 0; round < 2; round++) assert.match(clean(root, 100).waiting.find((r) => r.name === "2026-12-20-open.checking")?.why ?? "", /made again/);
+  assert.ok(left().includes("2026-12-20-open") && left().includes("2026-12-20-open.checking"));
+}));
+
+test("keep/ further in a temp folder that paths.txt names keeps the task folder", () => withProject(({ root, outside }) => {
+  mkdirSync(join(outside, "round1", "keep"), { recursive: true });
+  const old = new Date(NOW - 600 * HOUR);
+  for (const p of ["new.txt", "round1/keep", "round1", "."]) utimesSync(join(outside, p), old, old);
+  assert.match(clean(root, 100).waiting.find((r) => r.name === "2026-11-03-fresh-temp")?.why ?? "", /further in/);
+  assert.ok(existsSync(join(outside, "round1", "keep")));
+}));

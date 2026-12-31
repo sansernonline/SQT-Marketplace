@@ -92,6 +92,24 @@ test("a password without a colon and a long key are taken out, wherever the text
   assert.ok(!redact(`${"a ".repeat(140)}ghp_${"x".repeat(36)}`, 300).includes("ghp_"));
 });
 
+const P = "Zx9!qwerTy", W = "abcd1234efgh5678";   // made up
+test("a password or key is taken out in the ways people write it", () => {
+  for (const text of [`API key: ${W}`, `api key is ${W}`, `token คือ ${W}`, `the token is ${W}`, `token ${W}`, `โทเคน: ${W}`, `คีย์ api: ${W}`, `pass: ${P}`, `pw: ${P}`, `pwd ${P}`, `พาส: ${P}`, `รหัส: ${P}`, "รหัส wifi 88776655aa",
+    `user admin pass ${P}`, `login admin@x.com / ${P}`, `curl -u admin:${P} https://x.com`, `sshpass -p '${P}' ssh x`, "password is hunterabc", "password is 8877", "the password is 8877 ครับ", "password is 88!77", `ช่องใส่รหัสผ่านใส่ ${P}`, `pass=${P}`, `the password for the server is ${P}`, "รหัสผ่าน Zx9/qwerTy", "password: P@ss;word99", 'รหัสผ่าน: "my long pass 99"', `DB_PASSWORD=${P}`, `"apiKey": "${W}"`, `หน้ารหัสผ่าน: ${P}`])
+    assert.doesNotMatch(redact(text), /Zx9|qwerTy|abcd1234|hunterabc|8877|word99|my long|P@ss/, text);
+});
+
+test("ordinary words about passwords, tokens and codes stay", () => {
+  for (const text of ["ปุ่มลืมรหัสผ่านอยู่ที่ไหน คือ LoginForm.tsx", "แก้หน้ารหัสผ่านให้ใช้ React19 ด้วย", "หน้ารหัสผ่าน บรรทัด line:45 แสดงผิด", "token: ใช้ JWT", "secret: ห้าม commit", "ใช้ token 45,000 ต่อรอบ", "the token is expired", "password is wrong", "tests pass 580/580", "รหัส: FR-012", "รหัสสินค้า: SKU-12345", "api key is missing", "bypass: true", "ส่งเมลไป a@x.com / b@y.com", "push to git@github.com:team/app2.git", "token claude-sonnet-5-6", "Tests: pass: 580, fail: 0", "pass: true", "พาส: 3 ใบ", "password is case-sensitive", "docker run mysql -p 3306:3306", "secret is v5.10.2", "token is GPT4-turbo", "email a@x.com: Re-send#2024"])
+    assert.equal(redact(text), text);
+});
+
+test("a long text without spaces does not hold the hook up", () => {
+  const started = Date.now();
+  for (const part of ["a", "_", "password ", "รหัสผ่าน", "://a", "@a", "@a/", "token", "mysql ", "1 "]) redact(part.repeat(100_000 / part.length));
+  assert.ok(Date.now() - started < 5000, `${Date.now() - started} ms`);   // one of them took 12 s
+});
+
 test("no skill script needs the hooks folder, which other tools do not get", () => {
   for (const file of ["save-state.mjs", "pickup.mjs", "log-to-md.mjs", "redact.mjs"]) assert.ok(!/from "[^"]*hooks\//.test(readFileSync(join(dirname(SCRIPT), file), "utf8")), file);
 });

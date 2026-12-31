@@ -34,6 +34,7 @@ try { cardLib = await import("../skills/ground-rules/parts/principle-prove-it-wo
 const draftCard = (root) => pickup.draftCard(root), countClosed = (text) => pickup.countClosed?.(text) ?? 0;
 const oldMovable = (file, before) => { try { return pickup.oldPickup?.(file, before, undefined, true)?.moved ?? 0; } catch { return 0; } };
 import { ESCAPE_CLAUSE, scopeOk, versionNotice, staleSessionNotice, rememberLoaded, lowMemoryHint, digestNotice, lintHint, bashChecks, sessionStartListener } from "./lib/notices.mjs";
+import { allowNotice } from "./lib/standing-allow.mjs";
 import { chatCommand, rememberChat, runChatCommand, takeCancelled } from "./lib/chat-queue.mjs";
 export { moduleOn };
 
@@ -2392,6 +2393,7 @@ function eventExtras(input, event, teamDir, root) {
   // A prompt that opens with a tag or carries a notice was written by a program: its paths grant nothing
   if (event === "UserPromptSubmit" && lead && modOn(teamDir, "auto_allow") && !NOT_USER.test(input.prompt) && !/^\s*<(?!pasted_content)|<(agent-message|task-notification|system-reminder)\b/i.test(input.prompt)) {
     try { rememberTypedPaths(configDirOf(), input.session_id, outsidePaste(input.prompt)); } catch { /* not remembered = Claude Code asks as usual */ }
+    parts.push(allowNotice(outsidePaste(input.prompt)));
   }
   if (event === "UserPromptSubmit" && lead && !NOT_USER.test(String(input.prompt ?? ""))) {
     const text = String(input.prompt ?? "");

@@ -18,10 +18,12 @@ export const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]
 // ไฟล์ที่ต้องถามเสมอ แม้อยู่ในโฟลเดอร์งาน: ความลับ · ประวัติ git · การตั้งค่าสิทธิ์ · ข้อยกเว้นของ guard (ให้สิทธิ์ตัวเองไม่ได้) · hook ของ plugin
 const SECRETS = [
   /(^|\/)\.env(\.(?!(example|sample|template)$)|$)/i, /(^|\/)(id_(rsa|ed25519|ecdsa)|\.npmrc|\.pypirc|\.netrc|\.pgpass|(\.git-|\.)?credentials(\.json)?)$/i, /(^|\/)\.(ssh|aws|gnupg|kube)(\/|$)/i, /\.(pem|key|p12|pfx)$/i,
+  /(^|\/)(\.docker\/config\.json|\.claude\.json|\.[\w-]+\/auth\.json|gh\/hosts\.yml|application_default_credentials\.json|rclone\.conf|\.\w+_history)$/i,   // sign-ins of command-line tools · a shell history holds what was typed
 ];
 export const PROTECTED = [
   ...SECRETS, /(^|\/)\.git(\/|$)/i, /(^|\/)\.claude(\/settings(\.local)?\.json)?$/i, /(^|\/)\.claude\/superuser\/(guard-allow|config)\.json$/i,
   /(^|\/)plugins\/[^/]+\/hooks(\/|$)/i, /(^|\/)\.claude-plugin(\/|$)/i, /(^|\/)superuser\/typed-paths(\/|$)/i,
+  /(^|\/)\.mcp\.json$/i, /(^|\/)\.claude\/hooks(\/|$)/i,   // both start programs by themselves
   /.{2}:/, /~\d/, /[^./][. ]+(\/|$)/,   // other spellings Windows accepts for one file: .env::$DATA · GIT~1 · ".env."
 ];
 
@@ -59,19 +61,49 @@ const PLAIN_OPTION = /^(-[a-km-ru-zA-SU-Z]+|--(parents|verbose|recursive|force|n
 const HIDDEN_POWER = {
   rg: /^--(pre|hostname-bin)/, sort: /^(-[^-]*o|--(o|co))/, tree: /^-[^-]*o/, find: /^-(delete|exec|ok|fprint|fls)/, git: /^(-[^-]*O|--(ou|op|ext|textc|no-i))/,
 };
+// Options that take their file names or dates from a file, and print its lines in the errors · date -s sets the clock
+const READS_A_LIST = { du: /^--files0/, tree: /^--fromf/, file: /^(-\w*f|--files-f)/, date: /^(-u?[fs]|--[fs])/ };
 // Commands that show no file content, and programs of the project, which can read any file by themselves
 const SHOWS_NO_CONTENT = /^(ls|dir|pwd|echo|printf|which|where|stat|du|tree|basename|dirname|realpath|cd|true|find|mkdir|touch|cp|mv)$/;
 const SECRET_NAMES = [".env", ".env.local", "id_rsa", "id_ed25519", ".npmrc", ".pypirc", ".netrc", ".git-credentials", "credentials", "x.pem", "x.key"];
-const globMatches = (glob, name) => { try { return new RegExp(`^${glob.replace(/[.+^$()|\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".").replace(/\[!/g, "[^")}$`, "i").test(name); } catch { return true; } };
+/** * ? [a-z] without a regex for the whole name: that one takes hours on *a*a*a*a*ab */
+function globMatches(glob, name, { isExact = false } = {}) {
+  if (glob.includes("[:")) return !isExact;   // not followed here: the caller asks
+  const parts = glob.match(/\*+|\[[!^]?\]?[^\]]*\]|\\?[\s\S]/g) ?? [], plain = (text) => (isExact ? text : text.toLowerCase());
+  const fits = (part, letter) => {
+    if (part === "?") return true;
+    if (part.length < 3 || part[0] !== "[") return plain(part.replace(/^\\(?=.)/, "")) === plain(letter);
+    try { return new RegExp(part.replace(/\\/g, "\\\\").replace(/^\[!/, "[^"), isExact ? "" : "i").test(letter); } catch { return !isExact; }
+  };
+  let p = 0, n = 0, star = -1, from = 0;
+  while (n < name.length) {
+    if (parts[p]?.[0] === "*") { star = p++; from = n; }
+    else if (p < parts.length && fits(parts[p], name[n])) { p++; n++; }
+    else if (star >= 0) { p = star + 1; n = ++from; }
+    else return false;
+  }
+  return parts.slice(p).every((part) => part[0] === "*");
+}
+const MAX_SPELLINGS = 200;
+/** a.{js,ts} → a.js a.ts · more than can be looked through count as a secret */
+function spread(glob) {
+  const done = [], queue = [glob];
+  while (queue.length) {
+    if (done.length + queue.length > MAX_SPELLINGS) return [".env"];
+    const next = queue.pop(), m = /^(.*?)\{([^{}]*)\}(.*)$/.exec(next);
+    if (m) queue.push(...m[2].split(",").map((part) => m[1] + part + m[3])); else done.push(next);
+  }
+  return done;
+}
 // {.env,x} · HEAD:.env · --file=.env hide the name inside a longer word · cat .en* reaches it by a pattern
 // A leading * never matches a dot file in bash, and a lone * is too common to ask about
-const namesSecret = (word) => word.isDynamic || word.text.replace(/\\/g, "/").split(/[{},=:]/).some((part) => {
+const spellings = (word) => (word.hasBrace ? spread(word.text) : [word.text]).flatMap((text) => text.replace(/\\/g, "/").split(/[{},=:]/)).flatMap((part) => [part, /^-\w+?([.~/].*)$/.exec(part)?.[1] ?? []].flat());   // -f.env
+const namesSecret = (word) => word.hasVariable || (word.hasBrace && /\{[^{}]*\.\.[^{}]*\}/.test(word.text)) || spellings(word).some((part) => {
   const folders = part.split("/"), last = folders.pop();
   return SECRETS.some((re) => re.test(part)) || (word.hasGlob && (folders.some((f) => /^\.[^/]*[*?[]/.test(f))
     || (last !== "*" && SECRET_NAMES.some((name) => (!name.startsWith(".") || last.startsWith(".")) && globMatches(last, name)))));
 });
 // The glob of rg and the Grep tool: here a leading * does match a dot file, and a named glob brings hidden files in
-const spread = (glob) => { const m = /^(.*?)\{([^{}]*)\}(.*)$/.exec(glob); return m ? m[2].split(",").flatMap((part) => spread(m[1] + part + m[3])) : [glob]; };
 const lastPart = (glob) => glob.split("/").at(-1), isAny = (part) => /^\*+$/.test(part);
 const globNamesSecret = (g) => SECRETS.some((re) => re.test(g)) || (!isAny(lastPart(g)) && SECRET_NAMES.some((name) => globMatches(lastPart(g), name)));
 // "src/lib/**" starts in src/lib
@@ -110,18 +142,39 @@ function plainWords(name, rest) {
   }
   return found;
 }
-const MAX_ENTRIES = 5000;
-function holdsSecret(start, { follows = false, seesHidden = false, last = "*", isDeep = true }) {
-  const isTaken = (name) => isAny(last) || globMatches(last, name);
+/** Which files grep -r takes · --include first: only those · --exclude alone: all but those · any other mix: all */
+function grepFilter(rest) {
+  const end = rest.findIndex((w) => w.text === "--"), include = [], exclude = [], excludeDir = [], used = new Set();
+  let first = null, isClear = true;
+  rest.slice(0, end < 0 ? undefined : end).forEach((word, i) => {
+    const [, kind, value] = /^--(include|exclude|exclude-dir)(?:=([\s\S]*))?$/.exec(word.text) ?? [];
+    if (!kind) { isClear &&= !/^--(inc|exc)/.test(word.text); return; }
+    // --exclude {x,.env} : bash makes .env a file to read
+    const holder = value === undefined ? rest[i + 1] : word;
+    if (!holder || holder.hasVariable || (holder !== word && (holder.hasGlob || holder.hasBrace))) { isClear = false; return; }
+    used.add(word).add(holder);
+    first ??= kind === "exclude-dir" ? null : kind;
+    ({ include, exclude, "exclude-dir": excludeDir })[kind].push(...(holder.hasBrace ? spread(value ?? holder.text) : [value ?? holder.text]));
+  });
+  if (!isClear) return { used: new Set(), how: {} };
+  const isExcluded = (globs) => (name) => globs.some((g) => globMatches(g.replace(/\/+$/, ""), name, { isExact: true }));
+  const takes = first === "include" ? (name) => include.some((g) => globMatches(g, name)) : exclude.length && !include.length ? (name) => !isExcluded(exclude)(name) : undefined;
+  return { used, how: { takes, passes: isExcluded(excludeDir) } };
+}
+const MAX_ENTRIES = 50_000, MAX_SEARCH_MS = 1500;
+let searchEnds = 0;   // one limit for all folders of one decision: the hook itself is stopped after 10 seconds
+const startSearch = () => { searchEnds = Date.now() + MAX_SEARCH_MS; };
+function holdsSecret(start, { follows = false, seesHidden = false, last = "*", isDeep = true, takes = (name) => isAny(last) || globMatches(last, name), passes = () => false }) {
   const queue = [start];
   for (let seen = 0; queue.length;) {
     const dir = queue.pop();
     let entries;
     try { entries = readdirSync(dir, { withFileTypes: true }); } catch { continue; }
     for (const e of entries) {
-      if (++seen > MAX_ENTRIES) return seesHidden;   // too many to look through
+      if (++seen > MAX_ENTRIES || Date.now() > searchEnds) return true;   // too many to look through
       if (!seesHidden && e.name.startsWith(".")) continue;
-      if ((isTaken(e.name) && SECRETS.some((re) => re.test(e.name))) || (follows && e.isSymbolicLink())) return true;
+      if (e.isDirectory() && passes(e.name)) continue;
+      if (((takes(e.name) || /^\.(ssh|aws|gnupg|kube)$/i.test(e.name)) && SECRETS.some((re) => re.test(`${basename(dir)}/${e.name}`))) || (follows && e.isSymbolicLink())) return true;
       if (isDeep && e.isDirectory() && !/^(node_modules|\.git)$/.test(e.name)) queue.push(join(dir, e.name));
     }
   }
@@ -130,11 +183,17 @@ function holdsSecret(start, { follows = false, seesHidden = false, last = "*", i
 const GIT_DISCARDS = /^git (switch|checkout) (.* )?(-\w*[fCB]|--(f|dis|m|ig|orp))|^git restore (.* )?(-\w*W|--w)/;
 const GUARDED_FOLDER = /(^|\/)(\.claude|\.git|\.ssh|\.claude-plugin|hooks)(\/|$)/i;
 
+// ~/notes.txt is a file like any other to read · ~name and ~+ are not followed · isDynamic stays, so writing there still asks
+const atHome = (word) => (!word.isHome ? word : /^~(\/|$)/.test(word.text) ? { ...word, text: homedir().replace(/\\/g, "/") + word.text.slice(1) } : { ...word, hasVariable: true });
+// The message of a commit is text, even when it ends in "server.key"
+const isMessage = (rest, i) => rest[0]?.text === "commit" && (/^--message=/.test(rest[i].text) || (i > 1 && /^(-\w*m|--message)$/.test(rest[i - 1].text)));
+
 /** ตอบว่าคำสั่งนี้ผ่านเองได้ไหม · เดินตาม cd ทุกทางที่เป็นไปได้ (cd ที่ล้มทำให้คำสั่งหลัง ; รันในโฟลเดอร์เดิม) */
 export function bashSafe(cmd, root, startDir = root) {
   if (/\b(eval|sudo|xargs)\b|\bsu\s/.test(String(cmd ?? ""))) return false;
-  const commands = shellCommands(cmd ?? "");
+  const commands = shellCommands(cmd ?? "")?.map((c) => ({ ...c, words: c.words.map(atHome) }));
   if (!commands?.length) return false;
+  startSearch();
   let dirs = [startDir], seen = [startDir];
   const everywhere = (word, test) => !word.isDynamic && dirs.every((dir) => test(resolve(dir, word.text)));
   const mayWrite = (word) => !word.hasGlob && everywhere(word, (path) => isWritable(root, path));
@@ -151,7 +210,7 @@ export function bashSafe(cmd, root, startDir = root) {
     }));
   };
   // What bash would expand could turn into one of those options: {-o,x} · -d$1elete · a file named -delete matched by *
-  const mayHidePower = (word, name) => HIDDEN_POWER[name] && (word.isDynamic || (word.hasGlob && /^[-*?[]/.test(word.text)) || HIDDEN_POWER[name].test(word.text));
+  const mayHidePower = (word, name) => HIDDEN_POWER[name] && (word.hasVariable || word.hasBrace || (word.hasGlob && /^[-*?[]/.test(word.text)) || HIDDEN_POWER[name].test(word.text));
   // Moving a folder would carry its guarded files along, to be edited there and moved back
   const mayMove = (paths) => paths.every((w) => !w.hasGlob && everywhere(w, (path) => isWritable(root, path) && !GUARDED_FOLDER.test(inside(root, path)) && !GUARDED_FOLDER.test(inside(realPath(root), realPath(path)))))
     && paths.slice(0, -1).every((w) => dirs.every((dir) => !statSync(resolve(dir, w.text), { throwIfNoEntry: false })?.isDirectory()));
@@ -165,16 +224,18 @@ export function bashSafe(cmd, root, startDir = root) {
       if (words[0].isDynamic || words[0].hasGlob || !/^\w+$/.test(name)) return false;   // date-evil.sh · cat/../../evil
       const options = rest.filter((w) => w.text.startsWith("-")), paths = rest.filter((w) => !w.text.startsWith("-"));
       if (!SAFE.some((re) => re.test(line)) || GIT_DISCARDS.test(line) || rest.some((w) => mayHidePower(w, name)) || (name === "uniq" && paths.length > 1)) return false;
+      if (options.some((o) => READS_A_LIST[name]?.test(o.text)) || (/^git grep /.test(line) && options.some((o) => /^--(u|no-[ie])/.test(o.text)))) return false;
       // the first plain word of grep and rg is what to look for, not a file
       const plain = plainWords(name, rest), pattern = /^(grep|rg)$/.test(name) && !options.some((o) => /^(-\w*[ef]|--(regexp|file))/.test(o.text)) ? plain[0] : null;
-      const read = rest.filter((w) => w !== pattern);
+      const filter = name === "grep" ? grepFilter(rest) : { used: new Set(), how: {} };
+      const read = rest.filter((w, i) => w !== pattern && !filter.used.has(w) && !(name === "git" && isMessage(rest, i)));
       if (!SHOWS_NO_CONTENT.test(name) && !RUNS_CODE.test(name) && read.some((w) => namesSecret(w) || (w.hasGlob && dirs.some((dir) => expandsToSecret(w, dir))))) return false;
       if (name === "rg" || options.some((o) => READS_FOLDERS[name]?.test(o.text))) {
-        const places = plain.filter((w) => w !== pattern).map((w) => ({ text: nativePath(w.text), hasGlob: w.hasGlob }));
-        const how = { follows: options.some((o) => FOLLOWS_LINKS.test(o.text)), seesHidden: name !== "rg" || options.some((o) => RG_READS_ALL.test(o.text)) };
+        const places = plain.filter((w) => w !== pattern).map((w) => (w.hasGlob ? fixedPart(nativePath(w.text).replace(/\\/g, "/")).folder : nativePath(w.text)));
+        const how = { ...filter.how, follows: options.some((o) => FOLLOWS_LINKS.test(o.text)), seesHidden: name !== "rg" || options.some((o) => RG_READS_ALL.test(o.text)) };
         // a place this reader cannot find · /tmp of Git Bash is not C:/tmp
-        if (places.some((w) => isAbsolute(w.text) && !w.hasGlob && (!existsSync(w.text) || (process.platform === "win32" && /^\/(?!\/)/.test(w.text))))) return false;
-        const from = (dir) => (places.length ? places.map((w) => (w.hasGlob || !existsSync(resolve(dir, w.text)) ? dir : resolve(dir, w.text))) : [dir]);
+        if (places.some((place) => isAbsolute(place) && (!existsSync(place) || (process.platform === "win32" && /^\/(?!\/)/.test(place))))) return false;
+        const from = (dir) => (places.length ? places.map((place) => (existsSync(resolve(dir, place)) ? resolve(dir, place) : dir)) : [dir]);
         if (dirs.some((dir) => from(dir).some((place) => searchReads(place, name === "rg" ? rgGlobs(rest) : [], how, dir)))) return false;
       }
       if (/^(mkdir|touch|cp|mv|cd)$/.test(name) && !options.every((o) => PLAIN_OPTION.test(o.text))) return false;
@@ -219,6 +280,7 @@ export function permitDecision(input = {}, { root = null, rules = [], allow = []
   const base = root ?? input.cwd ?? null;
   if (!base || /^mcp__/.test(tool)) return null;                              // เครื่องมือของ app ภายนอก ถามเสมอ
   if (guardHit(tool, inp, rules, allow)) return null;
+  startSearch();
   if (READ_TOOLS.has(tool)) {
     const p = inp.file_path ?? inp.path ?? inp.notebook_path ?? null;
     if (p && isProtected(p)) return null;   // อ่านความลับต้องถาม

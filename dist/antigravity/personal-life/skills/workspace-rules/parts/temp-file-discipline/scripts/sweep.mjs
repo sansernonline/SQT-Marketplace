@@ -49,6 +49,7 @@ function otherNotes(root, others) {
 const STAY = /^(keep|backup)$/i;
 const hasDeepKeep = (dir, isTop = true) => readdirSync(dir, { withFileTypes: true }).some((e) => e.isDirectory() && e.name !== "node_modules"
   && (STAY.test(e.name) ? !isTop : hasDeepKeep(join(dir, e.name), false)));
+const isOutside = (dir, path) => relative(dir, path).startsWith("..") || isAbsolute(relative(dir, path));
 const isInUse = (dir, programs) => { const plain = dir.replaceAll("\\", "/").toLowerCase(); return programs().some((p) => p.includes(plain)); };
 
 // Why this folder stays, or "" · young = its time has not come yet, nothing to judge
@@ -68,7 +69,7 @@ function reasonToKeep(root, folder, { waits, now, programs, notes, trackers }) {
   if (note) return `${note.file} names it`;
   if (steps.byHand.length) return "holds a repository or a path outside the temp folder";
   if (steps.cited.some(mayRemain)) return "its tracker line may mean work remains";
-  if (hasDeepKeep(own)) return "a keep or backup folder is further in: move it to the top of the task folder";
+  if (hasDeepKeep(own) || steps.remove.some((path) => isOutside(own, path) && existsSync(path) && lstatSync(path).isDirectory() && hasDeepKeep(path, false))) return "a keep or backup folder is further in: move it to the top of the task folder";
   if (running(own).length || isInUse(own, programs)) return "a program there still runs";
   return "";
 }
@@ -106,7 +107,8 @@ function writeMoving(root, paths) {
 function putBack(root) {
   const stuck = readMoving(root).filter((path) => {
     const aside = `${path}.checking`;
-    if (!existsSync(aside) || existsSync(path)) return false;
+    if (!existsSync(aside)) return false;
+    if (existsSync(path)) return true;   // made again meanwhile: two folders now, for the agent to join
     try { renameSync(aside, path); return false; } catch { return true; }
   });
   writeMoving(root, stuck);
@@ -125,15 +127,22 @@ function canMove(root, path) {
 export function sweep(rootGiven, { now = Date.now(), free = freeGb(rootGiven), isReal = false, leftovers = planLeftovers } = {}) {
   const root = resolve(rootGiven), isLow = free != null && free < LOW_DISK_GB, waits = isLow ? WAITS.low : WAITS.normal;
   const cleared = [], waiting = [], { others } = checkouts(realpathSync.native(root));
-  if (isReal) for (const path of putBack(root)) waiting.push({ name: `${basename(path)}.checking`, bytes: 0, why: "a file there is open, so it could not get its name back" });
+  if (isReal) for (const path of putBack(root)) waiting.push({ name: `${basename(path)}.checking`, bytes: 0, why: "an earlier clean-up stopped half way and it could not get its name back: a file there is open, or the folder was made again" });
   const notes = otherNotes(root, others), trackers = others.map(readTracker);
   let seen;
   const programs = () => (seen ??= programPaths());
   // whole = the task folder: all of it is tested first, so a file never goes while a program in the folder next to it still runs
+  // The answer for it is kept: a waiting folder with 100 __pycache__ would else be opened file by file 100 times
+  const wholeIsFree = new Map();
+  const canGo = (path, whole) => {
+    if (path !== whole) return canMove(root, path);
+    if (!wholeIsFree.has(path)) wholeIsFree.set(path, canMove(root, path));
+    return wholeIsFree.get(path);
+  };
   const remove = (name, paths, bytes, whole = null) => {
-    const tested = whole ? [whole, ...paths.filter((p) => relative(whole, p).startsWith("..") || isAbsolute(relative(whole, p)))] : paths;
+    const tested = whole ? [whole, ...paths.filter((p) => isOutside(whole, p))] : paths;
     let isFree = true;
-    try { isFree = !isReal || tested.filter(existsSync).every((path) => canMove(root, path)); } catch (e) { waiting.push({ name, bytes, why: e.message }); return; }
+    try { isFree = !isReal || tested.filter(existsSync).every((path) => canGo(path, whole)); } catch (e) { waiting.push({ name, bytes, why: e.message }); return; }
     if (!isFree) waiting.push({ name, bytes, why: "a program there still runs, or a file is open" });
     else if (isReal && clear(paths).length) waiting.push({ name, bytes, why: "could not be deleted, open in a program?" });
     else cleared.push({ name, bytes });

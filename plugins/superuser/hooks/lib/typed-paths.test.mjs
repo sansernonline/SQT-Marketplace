@@ -184,3 +184,39 @@ test("writeAtomic clears temp files that a stopped hook left, whatever file they
     assert.ok(existsSync(join(dir, "a.json")));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("a complaint about the work keeps the leave · read-only and reference words give none", () => {
+  const A = `"${D}/data"`;
+  for (const text of [`แก้ bug ใน ${A} ที่ login ไม่ผ่าน`, `${A} ทำไมเทสต์ไม่ผ่าน แก้ให้ที`, `fix ${A} so it no longer crashes`, `add a button to ${A} but keep it simple`, `fix the bug in ${A}, the page won't load`]) assert.deepEqual(paths(text), at(`${D}/data`), text);
+  for (const text of [`${A} ของลูกค้า อ่านได้อย่างเดียว`, `${A} is off limit`, `${A} เป็นตัวอย่าง reference only`, `${A} อ้างอิงเฉยๆ`, `${A} no longer needs edits`, `${A} won't need changes`, `we won't save anything in ${A}`, `you won't run anything in ${A}`]) assert.deepEqual(paths(text), [], text);
+  if (!isWindows) return;   // the temp folder of other systems is a system folder here
+  const dir = realPath(mkdtempSync(join(process.env.SystemDrive + "\\", "Users", "Public", "sqt-talk-"))), config = join(dir, "config");
+  try {
+    mkdirSync(join(dir, "data"));
+    const after = (text) => { rememberTypedPaths(config, "s", `แก้ "${join(dir, "data")}"`); rememberTypedPaths(config, "s", text); return readTypedPaths(config, "s").length; };
+    for (const talk of ["ยังไม่ได้ เด้งอยู่เลย", "เทสต์ยังไม่ผ่าน", "ยังเหมือนเดิม", "ทำไมมันช้าจัง ไม่เข้าใจ", "ไม่เป็นไร ทำต่อ", "no, the other button", "still not working", "that's not right, try again", "เทสต์ยังไม่ผ่าน แก้ให้ที", "ยังไม่ถูก ลองใหม่"]) assert.equal(after(talk), 1, talk);
+    for (const ban of ["ยังไม่ได้ให้แก้", "not yet", "ไม่ผ่าน หยุดก่อน", "ให้ยังเหมือนเดิม", "still not allowed", "ยังไม่ได้อยากให้แก้นะ", "ยังไม่ได้ต้องการให้แก้", "ไม่ค่อยอยากให้แก้", "ยังไม่ดีกว่า", "ยังไม่ได้ครับ", "ยังไม่ได้ ครับ", "ลูกค้ายังไม่ได้อนุมัติ", "หัวหน้าไม่ผ่านให้แก้", "I don't know if you should edit it", "it's not right to change that", "we won't build that"]) assert.equal(after(ban), 0, ban);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("grep filters, ~, braces, lists and commit messages: only what can show a secret asks", () => {
+  const root = realPath(mkdtempSync(join(tmpdir(), "sqt-read-")));
+  try {
+    for (const name of ["src", "certs", "deep/down"]) mkdirSync(join(root, name), { recursive: true });
+    for (const name of [".env", "certs/a.pem", "deep/down/b.pem", "src/a.js", "src/b.js", `src/${"a".repeat(120)}`]) writeFileSync(join(root, name), "x");
+    for (const command of ["grep -rn K . --include=.env*", "grep -rn K . --exclude=.ENV", "grep -rn K . --exclude=x --include=*.ts", "grep -rn K . --include=*.pem", "grep -rn K . --exclude-from=x --include=*.ts", "grep -rn K -- . --include=*.ts", "grep -h K --exclude {x,.env}", "grep -h K --exclude certs/*", "grep -h K --include {x,.env}", "grep -h K --exclude .en?", "cat ~/.docker/config.json", "cat ~/.claude.json", "cat ~/.hermes/auth.json", "cat ~/.config/gh/hosts.yml", "cat ~/.bash_history", `grep -rn K "${root}"/*`, "cat $F", "cat ~root/x", "cat ~/.claude/.credentials.json", "cat .en{v..v}", `cat ${"{a,b}".repeat(16)}`, "du --files0-from=.env", "tree --fromfile .env", "file -f.env", "date -f.env", "grep -f.env src/a.js", "git grep --untracked --no-exclude-standard K", "git commit -F .env", "touch .mcp.json", "echo x > .claude/hooks/a.mjs", "touch ~/x", "cat src/a.js > ~/x"]) assert.ok(!bashSafe(command, root), command);
+    const started = Date.now();
+    for (const command of ["grep -rn K --include=*.ts .", "grep -rn K --include=*.{ts,js} .", "grep -rn K . --exclude-dir=certs --exclude='.env*' --exclude-dir deep", "cat ~/notes.txt", "cat src/locales/auth.json", "sort ~/a.txt", "cat src/{a,b}.js", "cat src/*a*a*a*a*a*ab", "rg x src -g '*a*a*a*a*a*ab'", "git commit -m 'docs: rotate server.key'", "date -Iseconds", "du -sh *", "git grep K src"]) assert.ok(bashSafe(command, root), command);
+    assert.ok(Date.now() - started < 5000);   // *a*a*a took 12 s
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("a secret in a big folder is found, a big folder without one passes", () => {
+  const root = realPath(mkdtempSync(join(tmpdir(), "sqt-big-")));
+  try {
+    for (const name of ["big", "keys/sub"]) mkdirSync(join(root, name), { recursive: true });
+    for (let i = 0; i < 5200; i++) writeFileSync(join(root, "big", `${i}.js`), "");
+    writeFileSync(join(root, "keys/sub/secret.pem"), "x");
+    assert.deepEqual(["rg K .", "grep -rn K big", "rg K big"].map((command) => bashSafe(command, root)), [false, true, true]);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
