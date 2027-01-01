@@ -47,6 +47,9 @@ Use to add tests to code that has none or check that it is right, เขีย�
 
 Example (rule: shipping is free from 500 baht):
 ```python
+from unittest.mock import patch
+from shop import confirm_order, shipping_fee
+
 def test_free_shipping_at_exactly_500():
     assert shipping_fee(500) == 0
 

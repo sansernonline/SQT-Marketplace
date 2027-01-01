@@ -59,6 +59,15 @@ test("buildInput: derive works out the sum for the model and refuses both forms"
   assert.deepEqual(buildInput(["items.0.before.a=8", "items.0.fees.b=3"], config).items[0].fees, { a: 8.56, b: 3 });
   assert.throws(() => buildInput(["monthly=5", "salary=60"], config), /not both/);
   assert.throws(() => buildInput(["monthly=abc"], config), /must be a number/);
+  const two = { derive: { fee: { to: "cost" }, feeWithVat: { to: "cost", times: 2 } } };
+  assert.throws(() => buildInput(["fee=1", "feeWithVat=1"], two), /Use feeWithVat or fee, not both/);
+});
+
+test("buildInput: a hint on max, and total next to a named fee stops", () => {
+  assert.throws(() => buildInput(["monthly=720000"], { max: { monthly: [400000, "Yearly pay: use salary"] } }), /over 400000\. Yearly pay/);
+  const config = { alone: ["items.#.fees"] };
+  assert.throws(() => buildInput(["items.0.fees.total=11", "items.0.fees.a=8"], config), /not both/);
+  assert.deepEqual(buildInput(["items.0.fees.total=11"], config).items[0].fees, { total: 11 });
 });
 
 test("buildInput: a text value with spaces and no quotes is joined, a number is not", () => {

@@ -52,5 +52,8 @@
       "to": "items.#.fees_pct.*",
       "times": 1.07
     }
-  }
+  },
+  "alone": [
+    "items.#.fees_pct"
+  ]
 }

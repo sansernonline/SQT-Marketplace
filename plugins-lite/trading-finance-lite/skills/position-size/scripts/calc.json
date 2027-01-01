@@ -8,7 +8,7 @@
     "riskPct": 2,
     "maxPositionPct": 100,
     "feePct": 2,
-    "feePctBeforeVat": 2
+    "feePctWithVat": 2
   },
   "oneOf": {
     "type": [
@@ -27,7 +27,7 @@
     "type",
     "costPerShare",
     "feePct",
-    "feePctBeforeVat",
+    "feePctWithVat",
     "lot",
     "maxPositionPct"
   ],
@@ -40,20 +40,28 @@
     "maxPositionPct": [
       3,
       "This is the limit for one share, not the risk. If the user did not name such a limit, leave it out: the risk is riskPct. If the user did name one under 3%, give no share count and say this card cannot use it"
+    ],
+    "feePct": [
+      0.01,
+      "Write 0.15% as 0.15, not 0.0015"
+    ],
+    "feePctWithVat": [
+      0.01,
+      "Write 0.15% as 0.15, not 0.0015"
     ]
   },
   "derive": {
     "feePct": {
       "to": "costPerShare",
-      "times": 0.01,
+      "times": 0.0107,
       "per": [
         "entry",
         "stop"
       ]
     },
-    "feePctBeforeVat": {
+    "feePctWithVat": {
       "to": "costPerShare",
-      "times": 0.0107,
+      "times": 0.01,
       "per": [
         "entry",
         "stop"

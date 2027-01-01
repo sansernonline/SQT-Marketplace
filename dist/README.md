@@ -29,12 +29,12 @@
 
 | plugin | รุ่น | skill | ขนาด zip |
 |---|---|---:|---:|
-| `e-commerce-lite` | 1.1.5 | 10 | 215 KB |
+| `e-commerce-lite` | 1.1.5 | 10 | 220 KB |
 | `graphic-design-lite` | 1.1.3 | 10 | 56 KB |
-| `personal-life-lite` | 1.1.3 | 10 | 98 KB |
+| `personal-life-lite` | 1.1.3 | 10 | 100 KB |
 | `software-development-lite` | 1.1.3 | 10 | 26 KB |
-| `superuser-lite` | 1.1.4 | 10 | 86 KB |
-| `trading-finance-lite` | 1.1.4 | 10 | 327 KB |
+| `superuser-lite` | 1.1.4 | 10 | 87 KB |
+| `trading-finance-lite` | 1.1.4 | 10 | 333 KB |
 
 ไฟล์ .zip ภายใน skill (เช่นคลังไอคอน) ไม่อยู่ใน `claude-web/` เพราะหน้าเว็บแตกไฟล์ไม่ได้ · ชุด codex · gemini-cli · antigravity · kimi · hermes มีครบ
 

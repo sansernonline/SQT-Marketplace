@@ -33,23 +33,28 @@ function checkName(name, fields) {
 
 // Catches a value in the wrong unit, which would print a wrong number: 0.05 for 5%, years for months. 0 is a real value, so it passes min.
 // A minus counts by its size, so max also stops -1000.
-// min = { field pattern: [lowest, what to write instead] } · max = { field pattern: highest }
+// min = { field pattern: [lowest, what to write instead] } · max = { field pattern: highest, or [highest, what to write instead] }
 function checkRange(name, value, min, max) {
   for (const [field, [low, hint]] of Object.entries(min)) if (fits(name, [field], PLACE) && value > 0 && value < low) throw new Error(`${name} ${value} is under ${low}. ${hint}`);
-  for (const [field, top] of Object.entries(max)) if (fits(name, [field], PLACE) && Math.abs(value) > top) throw new Error(`${name} ${value} is over ${top}. Use ${top} or less`);
+  for (const [field, limit] of Object.entries(max)) {
+    const [top, hint = `Use ${top} or less`] = [limit].flat();
+    if (fits(name, [field], PLACE) && Math.abs(value) > top) throw new Error(`${name} ${value} is over ${top}. ${hint}`);
+  }
 }
 
 // Rules that need the finished input:
 //   anyOf = { list: [fields] }: each row has at least one of them, or a rule row does nothing
 //   known = { field pattern: [field patterns] }: a name used in one place exists in the other, or its row is ignored
 //   minAlone = { field: { low, with, hint } }: the lowest value, checked only when every field in "with" is missing or 0
+//   alone = [field patterns]: "total" in this group already holds the other names, so both together count twice
 //   ratios = [{ of, by, low, high, hint }]: of ÷ by (each multiplied together) can be true, so a wrong unit stops
 const valuesAt = (spot, [part, ...rest]) => {
   if (part === undefined) return [spot];
   if (part === "*") return Object.keys(spot ?? {});
   return part === "#" ? (spot ?? []).filter(Boolean).flatMap((row) => valuesAt(row, rest)) : valuesAt(spot?.[part], rest);
 };
-function checkWhole(built, { anyOf = {}, known = {}, minAlone = {}, ratios = [] }) {
+function checkWhole(built, { anyOf = {}, known = {}, minAlone = {}, alone = [], ratios = [] }) {
+  for (const field of alone) for (const group of valuesAt(built, field.split("."))) if (group && "total" in group && Object.keys(group).length > 1) throw new Error(`${field.replaceAll("#", "0")}: use total, or one name for each fee, not both`);
   for (const [name, { low, with: others, hint }] of Object.entries(minAlone)) if (built[name] > 0 && built[name] < low && !others.some((other) => valuesAt(built, other.split(".")).some((n) => n > 0))) throw new Error(`${name} ${built[name]} is under ${low}. ${hint}`);
   for (const [list, names] of Object.entries(anyOf)) for (const row of built[list] ?? []) if (!names.some((name) => name in row)) throw new Error(`Each ${list} row needs ${names.join(" or ")}`);
   for (const [field, sources] of Object.entries(known)) {
@@ -70,9 +75,12 @@ const saysNone = (name, given, fields = []) => NONE.has(given.toLowerCase()) && 
 // derive = { word: { to, times, per } }: the model writes what the user said (a month's pay, a fee before VAT) and the sum is done here, not by the model.
 // Result = value × times × (the fields in per added together). # and * in "to" take the same place as in the word.
 function applyDerived(built, seen, derive, min, max) {
+  const source = new Map();
   for (const [word, { to, times = 1, per }] of Object.entries(derive)) for (const name of seen.keys()) if (fits(name, [word], PLACE)) {
     const given = name.split("."), path = to.split(".").map((part, i) => part === "#" || part === "*" ? given[i] : part), target = path.join(".");
-    if (seen.has(target)) throw new Error(`Use ${name} or ${target}, not both`);
+    const other = seen.has(target) ? target : source.get(target);
+    if (other) throw new Error(`Use ${name} or ${other}, not both`);
+    source.set(target, name);
     const holder = given.slice(0, -1).reduce((spot, part) => spot[part], built), value = holder[given.at(-1)];
     if (typeof value !== "number") throw new Error(`${name} must be a number, not ${value}`);
     const result = Number((value * times * (per ? per.reduce((sum, field) => sum + (built[field] ?? 0), 0) : 1)).toFixed(6));

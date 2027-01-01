@@ -75,5 +75,11 @@
       "to": "salary",
       "times": 12
     }
+  },
+  "max": {
+    "monthlySalary": [
+      400000,
+      "Is this the pay for the whole year? Then use salary. Really this much in one month: × 12 and use salary"
+    ]
   }
 }

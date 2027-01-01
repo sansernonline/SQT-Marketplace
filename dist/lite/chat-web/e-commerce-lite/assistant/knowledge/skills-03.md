@@ -13,7 +13,7 @@ Always run the script before you answer, even when the question looks easy. Do n
    - husband or wife with no income: `employees.0.spouse=true`
    - children: `employees.0.children=1` · parents supported: `employees.0.parents=2`
    "ประกันสังคม 5%" is not PVD: add nothing, the script already takes it off.
-   - 10 or more people in the firm and no provident fund, pay from January 2027 on: `employees.0.welfare_fund_pct=0.25` (กองทุนสงเคราะห์ลูกจ้าง). Say the rate should be checked with 1506. Under 10 people: leave it out
+   - 10 or more people in the firm and no provident fund, pay from January 2027 on: `employees.0.welfare_fund_pct=0.25` (กองทุนสงเคราะห์ลูกจ้าง). Say the rate should be checked with 1506. Under 10 people: leave it out. Number of people not said: leave it out, and say that such a firm must also take off 0.25%
 4. Second person: use `employees.1.`
 5. Answer from the output: social security, tax per month, net pay. Say the date the rates were checked, as printed.
 
