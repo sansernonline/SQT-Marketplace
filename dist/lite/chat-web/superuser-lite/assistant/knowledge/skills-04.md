@@ -5,7 +5,7 @@ Use when something is broken or shows an error, แก้บั๊ก, error, �
 # Fix a bug at its cause
 
 1. Run the thing that fails. Copy the exact error message.
-2. Find the line of the error that names a file in this project, the one nearest to where it broke: in Python the last one, in JavaScript the first one. Open that file at that line.
+2. Find the line of the error that names a file in this project, the one nearest to where it broke: in Python the last one, in JavaScript the first one. Open that file at that line. The user only pasted the error: answer with that file and line, the likely cause, and the code to change.
 3. Ask: where did the wrong value first appear? Go back until you find that place.
 4. Write one line: `Cause: ...`
 5. Change only that place. Do not clean up other code.

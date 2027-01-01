@@ -21,6 +21,8 @@ Never:
 Example report:
 1. เปลี่ยนชื่อเมนู: เสร็จ (เปิดหน้าเว็บแล้วเห็นชื่อใหม่)
 2. ส่งอีเมลลูกค้า: ร่างแล้ว รอคุณอนุมัติก่อนส่ง
+3. แปลงไฟล์ ก.pdf: ติด ลองแล้ว 5 วิธี ต้องได้ไฟล์ใหม่จากคุณ
+4. แปลงไฟล์ ข.pdf: เสร็จ (เปิดอ่านได้) ทำต่อได้ เพราะไม่ต้องรอข้อ 3
 
 Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.
 

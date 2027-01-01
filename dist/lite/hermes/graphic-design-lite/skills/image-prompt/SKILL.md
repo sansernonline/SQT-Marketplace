@@ -6,6 +6,7 @@ description: Use to write a prompt for an AI image, เขียน prompt ร�
 # Write a prompt for an AI image
 
 1. Get: what is in the picture, where it will be used, the style (photo · flat · 3D · watercolor). Not said: choose photo for food, places and people; flat for apps. Tell the user your choice.
+   The user asks for another brand's logo, a character such as a cartoon, or a real person: leave it out of the prompt, say it needs the owner's permission, and give a plain one instead, not a look-alike.
 2. Translate the Thai place exactly: ทุ่งนา = green rice paddy field, not wheat.
 3. Write one English paragraph in this order:
    subject and what it does → place → camera angle and framing → light → style → 2 or 3 colours → empty space for text → what must not be there

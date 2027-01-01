@@ -16,6 +16,7 @@ Pattern: `<Project>-<type>[-<topic>]-v<M>.<m>[-YYYY-MM-DD].<ext>`
 Examples:
 - รายงานเรื่องภาษี (tax) โปรเจกต์ Zeta ร่างครั้งที่ 2 docx → `Zeta-report-tax-v0.2.docx`
 - ใบเสนอราคา (quote) โปรเจกต์ Zeta รุ่น 1.4 ส่งลูกค้า 3 มีนาคม 2026 pdf → `Zeta-quote-v1.4-2026-03-03.pdf`
+- ใบเสนอราคา โปรเจกต์ My Shop รุ่นแรกที่เสร็จ pdf → `MyShop-quote-v1.0.pdf` (not `My-shop`, not `my-shop`)
 
 Check the name before you answer:
 `node <skill folder>/scripts/doc-name-check.mjs <file name> --project <Project>`

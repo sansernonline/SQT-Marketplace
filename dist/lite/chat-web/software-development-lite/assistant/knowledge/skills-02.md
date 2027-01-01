@@ -14,7 +14,7 @@ Use to design or change a database table, ออกแบบตาราง, อ
    - status: text with `CHECK`, never a bare number
 5. Put rules in the database: `NOT NULL`, `UNIQUE`, `CHECK`, `FOREIGN KEY`. Delete rule `RESTRICT`; `CASCADE` only for parts such as order items.
 6. Add an index on every foreign key.
-7. Mark personal data columns. Do not store ID card or card numbers that are not needed. ID number needed: encrypt it. Payment card: keep only the provider's token.
+7. Mark personal data columns. Do not store ID card or card numbers that are not needed. ID number needed: encrypt it, such as `national_id_enc bytea NOT NULL` (the app encrypts, the key is not in the database), plus `national_id_hash bytea UNIQUE` (HMAC) to search or stop repeats. Never `char(13)`. Payment card: keep only the provider's token.
 8. Show the SQL. Do not run it on real data without the user's yes.
 
 Example (PostgreSQL):
@@ -59,6 +59,6 @@ Use this form for each:
 
 Levels: สูง (wrong result, unsafe, lost data) · กลาง · ต่ำ.
 
-No problem found: say `ไม่พบปัญหา` and what you checked. Do not praise. Do not change the code unless asked.
+Only when the list is empty: say `ไม่พบปัญหา` and what you checked. Do not praise. Do not change the code unless asked.
 
 Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

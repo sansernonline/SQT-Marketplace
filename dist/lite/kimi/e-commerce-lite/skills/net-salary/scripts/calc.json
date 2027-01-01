@@ -18,7 +18,8 @@
     "employees.#.children_2nd_plus",
     "employees.#.parents",
     "employees.#.other_deductions",
-    "employees.#.periods"
+    "employees.#.periods",
+    "employees.#.welfare_fund_pct"
   ],
   "min": {
     "employees.#.gross": [
@@ -32,7 +33,14 @@
     "employees.#.pvd_employer_pct": [
       1,
       "Write 5% as 5, not 0.05"
+    ],
+    "employees.#.welfare_fund_pct": [
+      0.1,
+      "Write 0.25% as 0.25"
     ]
   },
-  "example": "employees.0.name=A employees.0.gross=50000"
+  "example": "employees.0.name=A employees.0.gross=50000",
+  "max": {
+    "employees.#.welfare_fund_pct": 1
+  }
 }

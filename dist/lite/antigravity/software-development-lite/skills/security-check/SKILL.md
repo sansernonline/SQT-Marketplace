@@ -19,7 +19,7 @@ Search the code for each row. Open every hit and read it before you report it.
 | 8 | Old packages | `npm audit` or `pip-audit` is clean |
 | 9 | How user passwords are saved | Hashed with argon2 or bcrypt, never plain text, MD5 or plain SHA |
 
-Report every hole you find, not only the first:
+Report every hole you find, not only the first: what an attacker gets, then the fix. Use only file names the user gave.
 **สูง** `api/order.py:18` ต่อ `order_id` เข้า SQL ตรง ๆ → ใช้ parameter
 **สูง** `api/order.py:15` ไม่เช็กว่าใครล็อกอินอยู่ ใครก็เปิดดูได้ → เช็กสิทธิ์ก่อนอ่านข้อมูล
 **สูง** `pay.js:2` มี key ในโค้ด → ยกเลิก key เดิมที่ผู้ให้บริการ ออกใหม่ แล้วเก็บใน environment variable

@@ -10,7 +10,7 @@ Always run the script before you answer, even when the question looks easy. Do n
    - `cost` = cost of one piece in baht
    - `shipping` = shipping or packing the shop pays per piece (none = leave out)
    - `margin_pct` = profit wanted, % of the selling price. Given in baht: ask for the %
-   - `fees_pct.total` = all platform fees added together, %, VAT included. The user says a fee is before VAT (ยังไม่รวม VAT): × 1.07 for that fee
+   - `fees_pct.total` = all platform fees added together, %, VAT included. Two or more fees: one word each, such as `items.0.fees_pct.commission=8 items.0.fees_pct.payment=3`. Before VAT (ยังไม่รวม VAT): write `fees_before_vat_pct` instead of `fees_pct`, the script adds the VAT
 2. No fee given: ask the user to look in Seller Centre. Never guess a fee.
 3. Run. `rates_checked` = the day the user looked at the fees in Seller Centre. Not said: use today and say so.
 `node <skill folder>/scripts/calc.mjs rates_checked=2026-12-29 items.0.cost=120 items.0.shipping=15 items.0.margin_pct=20 items.0.fees_pct.total=14`

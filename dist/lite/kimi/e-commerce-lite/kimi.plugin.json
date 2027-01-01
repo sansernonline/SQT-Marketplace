@@ -1,6 +1,6 @@
 {
   "name": "sqt-e-commerce-lite",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "Short-card edition of e-commerce for small local models (about 4B to 9B). Selling price, import cost, reorder point, quotation totals, net salary, seller income tax, PromptPay QR text, buyer replies, listings and LINE messages for Thai shops. Exact work is done by scripts. Use it instead of e-commerce, not together with it.",
   "skills": "./skills/",
   "systemPromptPath": "./KIMI.md"
