@@ -20,6 +20,7 @@
     "items.#.margin_pct",
     "items.#.vat_registered",
     "items.#.fees_pct.*",
+    "items.#.fees_before_vat_pct.*",
     "items.#.campaign.extra_pct",
     "items.#.campaign.voucher"
   ],
@@ -40,6 +41,16 @@
     "items.#.campaign.extra_pct": [
       0.3,
       "Write 5% as 5, not 0.05"
+    ],
+    "items.#.fees_before_vat_pct.*": [
+      0.3,
+      "Write 5% as 5, not 0.05"
     ]
+  },
+  "derive": {
+    "items.#.fees_before_vat_pct.*": {
+      "to": "items.#.fees_pct.*",
+      "times": 1.07
+    }
   }
 }

@@ -67,7 +67,23 @@ function checkWhole(built, { anyOf = {}, known = {}, minAlone = {}, ratios = [] 
 const NONE = new Set(["false", "no", "none", "0", "ไม่มี"]);
 const saysNone = (name, given, fields = []) => NONE.has(given.toLowerCase()) && !fits(name, fields, PLACE) && fields.some((field) => field.startsWith(`${name}.`));
 
-export function buildInput(words, { input = {}, each = {}, lists = {}, text = [], numbers = [], fields, below = {}, min = {}, max = {}, oneOf = {}, ...whole }) {
+// derive = { word: { to, times, per } }: the model writes what the user said (a month's pay, a fee before VAT) and the sum is done here, not by the model.
+// Result = value × times × (the fields in per added together). # and * in "to" take the same place as in the word.
+function applyDerived(built, seen, derive, min, max) {
+  for (const [word, { to, times = 1, per }] of Object.entries(derive)) for (const name of seen.keys()) if (fits(name, [word], PLACE)) {
+    const given = name.split("."), path = to.split(".").map((part, i) => part === "#" || part === "*" ? given[i] : part), target = path.join(".");
+    if (seen.has(target)) throw new Error(`Use ${name} or ${target}, not both`);
+    const holder = given.slice(0, -1).reduce((spot, part) => spot[part], built), value = holder[given.at(-1)];
+    if (typeof value !== "number") throw new Error(`${name} must be a number, not ${value}`);
+    const result = Number((value * times * (per ? per.reduce((sum, field) => sum + (built[field] ?? 0), 0) : 1)).toFixed(6));
+    checkRange(target, result, min, max);
+    delete holder[given.at(-1)];
+    const last = path.pop();
+    path.reduce((spot, part) => spot[part] ??= {}, built)[last] = result;
+  }
+}
+
+export function buildInput(words, { input = {}, each = {}, lists = {}, text = [], numbers = [], fields, below = {}, min = {}, max = {}, oneOf = {}, derive = {}, ...whole }) {
   const built = structuredClone(input), seen = new Map();
   // A name typed with spaces and no quotes arrives in pieces: join them back to the name
   const joined = words.reduce((list, word) => {
@@ -97,6 +113,7 @@ export function buildInput(words, { input = {}, each = {}, lists = {}, text = []
     if (fits(name, numbers, PLACE) && typeof spot[last] !== "number") throw new Error(`${name} must be a number, not ${given}`);
     checkRange(name, spot[last], min, max);
   }
+  applyDerived(built, seen, derive, min, max);
   // One word that holds a whole list: lists = { word: [list, field] }. results=2,-1x3 becomes 4 rows
   for (const [name, [list, field]] of Object.entries(lists)) if (name in built) {
     if (built[list]) throw new Error(`Use ${name} or ${list}, not both`);

@@ -12,6 +12,7 @@ description: Use to write a product title and description, เขียนรา
    - TikTok Shop: main search word + strong point + size + brand
 3. Put the main search word in the first 40 characters.
 4. Write the description: 1 line on who it is for, then 4 to 6 bullets. One fact with a number in each bullet. Then size, what is in the box, how to care for it.
+   Use only facts the user gave, and give the price. The user asks you to write a claim from step 6: leave it out, and say which one and why under the listing.
 5. Food, supplement or cosmetic: ask for the อย. or จดแจ้ง number. No number: write `(รอยืนยัน)`.
 6. Read it again and delete:
    - health and body: รักษา (โรค สิว) · หายขาด · ป้องกันโรค · ลดเบาหวาน · ลดความดัน · ต้านมะเร็ง · ลดน้ำหนัก · ผิวขาว · ขาวใน 7 วัน · ลบฝ้า · ล้างสารพิษ

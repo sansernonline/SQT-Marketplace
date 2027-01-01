@@ -8,7 +8,7 @@ description: Use before sending a file to a print shop, ส่งโรงพิ
 Always run the script for picture sharpness and ink. Do not calculate yourself.
 
 1. Tell the user to ask the shop: real size, bleed, file type, colour profile. The shop's answer wins over this card.
-2. Page = real size + 3 mm bleed on every side. Background goes to the outer edge. Text and logo stay 3 mm inside the cut line. Vinyl banner: 5 cm inside, because the edge is folded 3 cm and has holes. Ask the shop (รอยืนยัน).
+2. Page = real size + 3 mm bleed on every side: 90 × 54 mm becomes 96 × 60 mm. Background goes to the outer edge. Text and logo stay 3 mm inside the cut line. Vinyl banner: 5 cm inside, because the edge is folded 3 cm and has holes: a 200 × 80 cm banner has 190 × 70 cm for text. Ask the shop (รอยืนยัน).
 3. Pictures 300 ppi at printed size. Colour CMYK. Small text is 100K black only. Bright screen colours print duller. Shirts and mugs from a print-on-demand site: sRGB, not CMYK, and skip step 5.
 4. Is the picture sharp enough? `px` = pixels of one side, `mm` = printed size of the same side:
 `python <skill folder>/scripts/print_check.py ppi --px 1200 --mm 90`

@@ -1,6 +1,6 @@
 {
   "name": "sqt-graphic-design-lite",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "Short-card edition of graphic-design for small local models (about 4B to 9B). Image prompts, post sizes, design checks, ad wording checks, short clip scripts, logo briefs, shop photos, Thai subtitles, LINE rich menus and print files. Exact work is done by scripts. Use it instead of graphic-design, not together with it.",
   "skills": "./skills/",
   "systemPromptPath": "./KIMI.md"

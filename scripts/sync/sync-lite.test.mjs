@@ -52,6 +52,15 @@ test("buildInput: a name that is not in fields, a repeated key and a named list 
   assert.deepEqual(buildInput(["salary=1", "salary=1"], config), { salary: 1 });
 });
 
+test("buildInput: derive works out the sum for the model and refuses both forms", () => {
+  const config = { derive: { monthly: { to: "salary", times: 12 }, feePct: { to: "cost", times: 0.01, per: ["entry", "stop"] }, "items.#.before.*": { to: "items.#.fees.*", times: 1.07 } } };
+  assert.deepEqual(buildInput(["monthly=200,000"], config), { salary: 2400000 });
+  assert.deepEqual(buildInput(["feePct=0.2", "entry=12", "stop=10"], config), { entry: 12, stop: 10, cost: 0.044 });
+  assert.deepEqual(buildInput(["items.0.before.a=8", "items.0.fees.b=3"], config).items[0].fees, { a: 8.56, b: 3 });
+  assert.throws(() => buildInput(["monthly=5", "salary=60"], config), /not both/);
+  assert.throws(() => buildInput(["monthly=abc"], config), /must be a number/);
+});
+
 test("buildInput: a text value with spaces and no quotes is joined, a number is not", () => {
   assert.deepEqual(buildInput(["name=credit", "card", "1", "rate=16"], { text: ["name"] }), { name: "credit card 1", rate: 16 });
   assert.throws(() => buildInput(["rate=16", "card"], { text: ["name"] }), /is not key=value/);

@@ -52,8 +52,14 @@ def test_free_shipping_at_exactly_500():
 
 def test_shipping_is_charged_below_500():
     assert shipping_fee(499) == 40
+
+# a fake in place of the real sender (rule 4)
+@patch("shop.send_sms")
+def test_order_sends_one_sms(send_sms):
+    confirm_order(7)
+    send_sms.assert_called_once()
 ```
 
-Report: how many passed, how many failed, and the command you ran.
+Always show the full test code. You ran it: say how many passed and failed, and the command. You could not run it: say ยังไม่ได้รัน, never make up a result.
 
 Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

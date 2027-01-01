@@ -23,6 +23,7 @@
   "fields": [
     "year",
     "salary",
+    "monthlySalary",
     "otherIncome",
     "otherExpense",
     "deductions.socialSecurity",
@@ -67,6 +68,12 @@
         "dividends.amount"
       ],
       "hint": "Write the pay of the whole year: month × 12. Really under 100000 for the whole year: write 100000 and say the tax is this much or less"
+    }
+  },
+  "derive": {
+    "monthlySalary": {
+      "to": "salary",
+      "times": 12
     }
   }
 }

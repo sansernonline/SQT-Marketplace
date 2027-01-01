@@ -6,7 +6,8 @@ description: Use to write a git commit message, เขียนข้อคว�
 # Write a git commit message
 
 1. Run `git status`, `git diff` and `git diff --staged`. See what changed. New files and new folders show only in `git status`: open the files in them.
-2. If there are passwords, keys or `.env` in the changes or the new files, stop and tell the user. Add files by name, never `git add .`
+2. Passwords, keys or a `.env` file in the changes or the new files: the first line of your answer warns the user and names the file, and it stays out of the commit.
+   The user wants the commands: `git add <file> <file>` with every other file by name, never `git add .`, then `git commit -m "<message>"`.
 3. Pick one type: `feat` new feature · `fix` bug · `docs` documents · `refactor` same behaviour · `test` · `chore` upkeep · `perf` faster.
 4. Write `<type>(<scope>): <what changes for the user>`. Scope is the module, such as `auth`. At most 72 characters. No full stop at the end.
 5. Check it: `node <skill folder>/scripts/commit-msg-check.mjs "<message>"`. Fix until it passes.

@@ -12,7 +12,7 @@ description: Use to write or fix an SQL query, เขียน SQL, query ฐา
    - Empty value: `IS NULL`, never `= NULL`.
    - "Not in the other table": `NOT EXISTS`, not `NOT IN`.
    - The user names a period: `>= start AND < next day`, never `BETWEEN` for dates with time. No period named: no date filter, and never invent a year.
-   - Time stored in UTC: move both ends back 7 hours. January 2026 in Thai time is `>= '2025-12-31 17:00' AND < '2026-01-31 17:00'`. Group by month: add 7 hours to the time first. Not known: ask, or say which you used.
+   - Time stored in UTC: move both ends back 7 hours. January 2026 in Thai time is `>= '2025-12-31 17:00' AND < '2026-01-31 17:00'`. Group by month: add 7 hours first, such as `date_trunc('month', paid_at + interval '7 hours')`, never minus. Not known: ask, or say which you used.
    - With `SUM`, `COUNT`, `AVG`, `MIN` or `MAX`: every other column in `SELECT` is in `GROUP BY`, written the same way. Without them: no `GROUP BY`. By month: group by year and month together.
    - Joining to a table with many rows doubles a `SUM`. Sum first, then join.
    - Dividing: `a * 1.0 / NULLIF(b, 0)`.

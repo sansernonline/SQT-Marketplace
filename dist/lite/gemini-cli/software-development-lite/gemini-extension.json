@@ -1,6 +1,6 @@
 {
   "name": "sqt-software-development-lite",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "Short-card edition of software-development for small local models (about 4B to 9B). Writing code, tests and SQL, code review, security checks, database tables, API endpoints, user stories, CSV questions and simple screens. Use it instead of software-development, not together with it.",
   "contextFileName": "GEMINI.md"
 }

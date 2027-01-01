@@ -531,7 +531,7 @@ node scripts/install/install-hermes.mjs --profile small superuser-lite e-commerc
 1. Before you answer, look at the skill list. If one skill fits the question, call skill_view with its name first. Then follow its steps.
 2. When the skill gives a command, copy it exactly, change only the values, and run it with the terminal tool. Answer with the numbers the command printed. Never calculate yourself.
 3. Answer in the language of the user. Thai question: answer in Thai only. Never write Chinese.
-4. Give the answer only. Do not show the steps or the commands.
+4. Give the answer only, not the steps of the skill. Code, text or a file the user asked for is the answer: show all of it.
 ```
 
 - Claude Code: `claude plugin install e-commerce-lite@sqt-marketplace`
@@ -564,6 +564,18 @@ node scripts/install/install-hermes.mjs --profile small superuser-lite e-commerc
 - งานเขียนได้ประโยชน์จากรุ่น lite น้อย ส่วนงานคำนวณได้ประโยชน์มาก · คำตอบแบบข้อความของ Qwen2.5 7B มีภาษาจีนปน 4 จาก 40 ข้อ
 - การ์ดเตรียมพบหมอไม่ใช่เครื่องคัดกรองอาการ จากอาการฉุกเฉิน 14 ข้อที่ใช้ปรับการ์ด Qwen2.5 7B บอกให้โทร 1669 ทันที 13 ข้อ Qwen3 4B บอก 12 ถึง 14 ข้อ (แก้ถ้อยคำในการ์ดเล็กน้อยก็เปลี่ยน) ถ้าอาการน่าห่วงให้โทร 1669 เลย ไม่ต้องรอถามโมเดล
 - **ในแชทของ Hermes อย่าใช้โมเดลขนาด 7B กับเลขที่ต้องเอาไปใช้จริง** วัดซ้ำหลังแก้การ์ดด้วย Qwen2.5 7B (2026-12-31 · context 16,384 · ข้อละ 1 รอบ) ระบุ skill ให้ด้วย `-s` ใช้ได้ 7 จาก 13 ข้อ ปล่อยให้เลือก skill เองใช้ได้ 1 จาก 6 ข้อ ที่ผิดส่วนใหญ่เพราะโมเดลไม่รันสคริปต์ และมี 1 ข้อที่แต่งผลของสคริปต์ขึ้นมาเอง (ตอบเงินเดือนสุทธิ 25,694.67 ทั้งที่สคริปต์ให้ 27,060.42) การ์ดแก้เรื่องนี้ไม่ได้ ถ้าจะให้คิดเลขใน Hermes ให้ใช้โมเดลที่ใหญ่กว่านี้ หรือรันสคริปต์ในการ์ดแล้วเทียบเลขเอง
+
+**วัดการ์ด 26 ใบที่แก้เมื่อ 2027-01-01** (Qwen2.5 7B · context 8,192 · temperature 0 · ข้อละ 1 รอบ · agent ให้คะแนนโดยไม่รู้ว่าเป็นการ์ดรุ่นไหน · ผ่านเมื่อตอบครบทุกจุดที่ต้องมี)
+
+| ชุดคำถาม | การ์ดก่อนแก้ | การ์ดล่าสุด |
+|---|---|---|
+| 26 ข้อใหม่ ไม่ได้ใช้ปรับการ์ด | 2 | 6 |
+| 26 ข้อที่ถามตรงจุดที่แก้ (ใช้ปรับการ์ดแล้ว) | 0 | 6 |
+| 26 ข้อทั่วไป (ใช้ปรับการ์ดแล้ว) | 6 | 11 |
+
+- เทียบกับตารางข้างบนไม่ได้ เพราะคำถามยากกว่า ให้คะแนนเข้มกว่า และไม่มีการ์ดที่ไม่ได้แก้อยู่ในชุดนี้
+- **โมเดลขนาดนี้ใช้เป็นร่างแรกเท่านั้น** ข้อใหม่ผ่านไม่ถึง 1 ใน 4 · จุดที่ยังพลาดซ้ำ: รวมเลขจาก CSV เอง · แก้ไฟล์ซับ · เขียน test ให้รันได้ · ตัดคำโฆษณาต้องห้าม · ไม่เตือนเรื่องไฟล์ลับก่อน commit
+- ข้อที่ต้องใช้สคริปต์ 6 ใบ การวัดนี้บังคับให้คำตอบแรกเป็นคำสั่ง ถ้าปล่อยให้เลือกเอง โมเดลข้ามสคริปต์แล้วแต่งเลข 4 จาก 12 ข้อ (วัดกับการ์ดรุ่นก่อนหน้า) ดูให้แน่ว่ามีการรันคำสั่งจริงก่อนใช้เลข
 
 ### ChatGPT Custom GPT และ Gemini บนเว็บ
 

@@ -41,7 +41,7 @@ Use to reply to a buyer, ตอบแชทลูกค้า, ของช้�
    - say you understand, or thank them
    - give the fact
    - say what happens next and when
-4. A refund, discount or gift the shop owner has not approved: do not promise it. Say the shop will check.
+4. A refund, discount or gift the shop owner has not approved: do not promise it. Say the shop will check. The price in the reply is the shop's price, never the one the buyer asked for.
 
 Examples:
 - Late parcel: ขออภัยที่ของถึงช้านะคะ ตอนนี้พัสดุ <เลขพัสดุ> อยู่ที่ <สถานะ> ค่ะ ทางร้านจะตามกับขนส่งให้ และแจ้งกลับภายใน <เวลา> นะคะ
