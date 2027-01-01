@@ -38,7 +38,7 @@ node scripts/build/build-targets.mjs --check     # dist ตรงกับต้
 scripts\build-dist.cmd                           # validate → claude plugin validate --strict → sync-docs → sync-file-map → build-targets
 ```
 
-แก้อะไรใน `plugins/superuser` → รัน `node scripts/sync/sync-superuser.mjs` ก่อน · แก้สคริปต์หรือ skill ที่รุ่น lite ใช้ → รัน `node scripts/sync/sync-lite.mjs` แล้วทำตามคำเตือน · รายละเอียดสคริปต์ทั้งหมดอยู่ใน `scripts/README.md`
+แก้อะไรใน `plugins/superuser` → รัน `node scripts/sync/sync-superuser.mjs` ก่อน · แก้สคริปต์หรือ skill ที่รุ่น lite ใช้ → รัน `node scripts/sync/sync-lite.mjs` แล้วทำตามคำเตือน · แก้ไฟล์ใน `plugins-lite/` → สร้าง `dist/` ใหม่ด้วย · รายละเอียดสคริปต์ทั้งหมดอยู่ใน `scripts/README.md`
 
 ถ้าแก้ `scripts/install/CLAUDE.global.md` ให้ agent รัน `powershell -ExecutionPolicy Bypass -File scripts/install/install-global-rules.ps1` เองจากรากของ repo หลัง merge และพิมพ์ตามนี้ทุกตัวอักษร เพราะรูปนี้ตรงกับกฎ `permissions.allow` ถ้าห่อด้วย `cd … &&` หรือ `| tail` คำสั่งจะไม่ตรงกฎ แล้ว auto mode จะปฏิเสธ จึงไม่ต้องส่งคำสั่งนี้ให้ผู้ใช้รัน
 

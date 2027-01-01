@@ -37,7 +37,7 @@ claude.ai (แชทและ Cowork) ไม่ติดตั้ง plugin ท�
 
 | แก้ | รันซ้ำ | เพราะ |
 |---|---|---|
-| ไฟล์ใดใน `plugins/` | `node scripts/build/build-targets.mjs` แล้ว commit `dist/` (Windows: `scripts\build-dist.cmd`) | `dist/` ทุกช่องทางสร้างจากต้นฉบับ · CI ล้มถ้าไม่ตรง |
+| ไฟล์ใดใน `plugins/` หรือ `plugins-lite/` | `node scripts/build/build-targets.mjs` แล้ว commit `dist/` (Windows: `scripts\build-dist.cmd`) | `dist/` ทุกช่องทางสร้างจากต้นฉบับ · CI ล้มถ้าไม่ตรง |
 | `plugin.json` หรือ `marketplace.json` | `node scripts/check/validate-manifests.mjs` | manifest ของ Claude Code และของเครื่องมืออื่นต้องไปทางเดียวกัน |
 | `plugins/superuser` (ของกลาง) | `node scripts/sync/sync-superuser.mjs` แล้วรัน build ต่อ | สำเนาในทุก plugin ต้องตรงต้นฉบับ |
 | เพิ่ม ลบ หรือเปลี่ยนชื่อ skill · agent | `node scripts/sync/sync-docs.mjs` · `node scripts/sync/sync-file-map.mjs` แล้วรัน build | ตัวเลขในเอกสารและแผนผังไฟล์ |

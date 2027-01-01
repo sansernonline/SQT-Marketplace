@@ -1245,6 +1245,12 @@ export function findDistVersionMismatches(repoRoot, catalog, selectedNames) {
       mismatches.push(name);
     }
   }
+  // ชุดเล็กไม่อยู่ใน catalog แต่ Hermes ลงจาก dist/lite จึงต้องตรวจด้วย
+  const liteRoot = join(repoRoot, "plugins-lite");
+  const liteVersion = (folder, name) => readJsonSafe(join(repoRoot, folder, name, ".claude-plugin", "plugin.json"))?.version;
+  for (const name of existsSync(liteRoot) ? readdirSync(liteRoot) : []) {
+    if (liteVersion("plugins-lite", name) !== liteVersion("dist/lite", name)) mismatches.push(name);
+  }
   return mismatches;
 }
 
@@ -1254,7 +1260,7 @@ function checkOrBuildDist({ repoRoot, catalog, selectedNames, forceBuild, dryRun
   const stale = findDistVersionMismatches(repoRoot, catalog, selectedNames);
   if (!stale.length && !forceBuild) return;
 
-  const reason = stale.length ? `รุ่นใน dist/ ของ (${stale.join(", ")}) ยังไม่ตรงกับ plugins/` : "ระบุตัวเลือก --build";
+  const reason = stale.length ? `รุ่นใน dist/ ของ (${stale.join(", ")}) ยังไม่ตรงกับต้นฉบับ` : "ระบุตัวเลือก --build";
   if (dryRun) {
     log(`[จำลอง] จะสร้าง dist/ ใหม่ด้วย node scripts/build/build-targets.mjs (${reason})`);
     return;
