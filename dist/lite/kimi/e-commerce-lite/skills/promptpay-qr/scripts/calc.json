@@ -1,0 +1,6 @@
+{
+  "script": "promptpay.mjs",
+  "text": ["id"],
+  "fields": ["id", "amount"],
+  "example": "id=0812345678 amount=1500"
+}

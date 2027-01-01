@@ -36,13 +36,13 @@ export function profileHome(name, env = process.env, platform = process.platform
 }
 
 const isLite = (plugin) => plugin.endsWith("-lite");
-// ชุดเล็กอยู่ที่ dist/lite ข้าง dist/hermes
-const liteDir = (bundles, plugin) => join(bundles, "..", "lite", plugin);
+// bundles คือ dist/hermes · ชุดเล็กอยู่ใต้ dist/lite แบ่งตามเครื่องมือแบบเดียวกัน
+const bundleOf = (bundles, plugin) => (isLite(plugin) ? join(bundles, "..", "lite", "hermes", plugin) : join(bundles, plugin));
 
 // dist/hermes ไม่มีเลขรุ่นในตัว จึงอ่านจากชุด antigravity ที่สร้างพร้อมกัน
 export function bundleVersions(bundles, plugins) {
   const versionOf = (plugin) => {
-    const manifest = isLite(plugin) ? join(liteDir(bundles, plugin), ".claude-plugin", "plugin.json") : join(bundles, "..", "antigravity", plugin, "plugin.json");
+    const manifest = join(bundleOf(bundles, plugin), "..", "..", "antigravity", plugin, "plugin.json");
     try { return JSON.parse(readFileSync(manifest, "utf8")).version; } catch { return null; }
   };
   return Object.fromEntries(plugins.map((plugin) => [plugin, versionOf(plugin)]));
@@ -59,7 +59,7 @@ export function installedPlugins(home) {
 export function pickSkills(bundles, plugins) {
   const picked = new Map();
   for (const plugin of [...plugins].sort((a, b) => (b === "superuser") - (a === "superuser"))) {
-    const skills = join(isLite(plugin) ? liteDir(bundles, plugin) : join(bundles, plugin), "skills");
+    const skills = join(bundleOf(bundles, plugin), "skills");
     if (!existsSync(skills)) throw new Error(`ไม่พบ ${skills}`);
     for (const name of readdirSync(skills)) if (!picked.has(name)) picked.set(name, join(skills, name));
   }

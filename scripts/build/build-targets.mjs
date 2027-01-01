@@ -22,7 +22,7 @@
  *   dist/gemini-cli/<plugin>/            Gemini CLI extension → gemini-extension.json · skills · agents · commands/*.toml
  *   dist/antigravity/<plugin>/           Google Antigravity plugin → plugin.json · skills (คำสั่ง = skill เรียกเอง) · agents · rules/AGENTS.md
  *   dist/kimi/<plugin>/                  Kimi Code CLI plugin → kimi.plugin.json · skills (คำสั่ง = skill เรียกเอง) · agents · KIMI.md
- *   dist/lite/<plugin>-lite/             รุ่น lite แยกจากตัวปกติ → ทั้งโฟลเดอร์เหมือน plugins-lite/ · ตัวติดตั้ง Hermes อ่านจากที่นี่
+ *   dist/lite/<เครื่องมือ>/<plugin>-lite/  รุ่น lite แยกจากตัวปกติ · แบ่งตามเครื่องมือแบบเดียวกับ dist/
  *   dist/hermes/<plugin>/                Hermes Agent → skills (คำสั่ง และบทบาทเป็น skill role-<ชื่อ>) · HERMES.md
  *   dist/chat-web/<plugin>/<บทบาท>/     ChatGPT Custom GPT / Gemini บนเว็บ → instructions.md + knowledge/ (รวมไม่เกิน 10 ไฟล์)
  */
@@ -108,8 +108,8 @@ function parse(file) {
   return { fields, body: match[2].trim() + "\n" };
 }
 
-const loaded = listDir(join(ROOT, "plugins")).map((plugin) => {
-  const dir = join(ROOT, "plugins", plugin);
+const load = (source, plugin) => {
+  const dir = join(ROOT, source, plugin);
   const read = (sub, toItem) => listDir(join(dir, sub)).map((n) => toItem(n, join(dir, sub, n)));
   const meta = JSON.parse(readFileSync(join(dir, ".claude-plugin", "plugin.json"), "utf8"));
   // หลักคิดอยู่ principles/<ชื่อ>/ (plugin.json "skills" โหลดให้ Claude Code) · ปลายทางอื่นโหลดได้โฟลเดอร์เดียว จึงวางรวมกับ skill ตอนสร้าง (distPath)
@@ -133,7 +133,8 @@ const loaded = listDir(join(ROOT, "plugins")).map((plugin) => {
     dependsOn: (name) => (meta.dependencies ?? []).some((d) => String(typeof d === "string" ? d : d.name).split("@")[0] === name),
     meta,
   };
-});
+};
+const loaded = listDir(join(ROOT, "plugins")).map((plugin) => load("plugins", plugin));
 
 // ของกลางที่ plugin อื่นใช้ร่วม · ชุดสำหรับปลายทางอื่นต้องใช้เดี่ยวได้ จึงใส่ให้ทุก plugin ที่ประกาศ dependencies
 // รายการต้องตรงกับ SHARED_ONLY_IN_SUPERUSER ใน scripts/sync/sync-superuser.mjs
@@ -151,7 +152,7 @@ function mergedSuperuser(p) {
 }
 const plugins = loaded.map((p) => {
   const fromCore = p.dependsOn("superuser") && core;
-  if (!fromCore) return { ...p, shared: [], merged: null };
+  if (!fromCore) return { ...p, dist: DIST, shared: [], merged: null };
   const merged = fromCore ? mergedSuperuser(p) : null;
   const skills = [
     ...p.skills.map((s) => (merged && s.name === "superuser" ? merged : s)),
@@ -171,8 +172,10 @@ const plugins = loaded.map((p) => {
     ...(fromCore ? SHARED_AGENTS.map((n) => ({ path: join(core.dir, "agents", `${n}.md`), name: `agents/${n}.md` })) : []),
     ...(fromCore ? filesUnder(join(core.dir, "hooks"), "hooks/") : []),
   ].filter((f) => existsSync(f.path));
-  return { ...p, skills, skillByName: new Map(skills.map((s) => [s.name, s])), agents, shared, merged };
+  return { ...p, dist: DIST, skills, skillByName: new Map(skills.map((s) => [s.name, s])), agents, shared, merged };
 });
+// รุ่น lite ใช้เดี่ยวได้อยู่แล้ว จึงไม่เติมของกลาง · ไม่มี agent และคำสั่ง
+const litePlugins = listDir(join(ROOT, "plugins-lite")).map((plugin) => ({ ...load("plugins-lite", plugin), lite: true, dist: join(DIST, "lite"), shared: [], merged: null }));
 
 // ── ตัวช่วยเขียนไฟล์ ──────────────────────────────────────────────────
 
@@ -187,7 +190,15 @@ const quote = (s) => JSON.stringify(s);
 const frontmatter = (fields) =>
   "---\n" + Object.entries(fields).map(([k, v]) => `${k}: ${quote(v)}`).join("\n") + "\n---\n\n";
 
+// กฎชุดเดียวกับ SOUL.md ใน docs/INSTALL.md ที่วัดกับโมเดลเล็กแล้ว · สั้นเพราะโมเดลเล็กโหลดไฟล์นี้ทุกครั้ง
+const LITE_RULES = `1. Before you answer, look at the skill list. If one skill fits the question, open it first. Then follow its steps.
+2. When the skill gives a command, copy it exactly, change only the values, and run it. Answer with the numbers the command printed. Never calculate yourself.
+3. Answer in the language of the user. Thai question: answer in Thai only. Never write Chinese.
+4. Give the answer only. Do not show the steps or the commands.
+`;
+
 function contextFile(p, tool, agentsHow) {
+  if (p.lite) return `# SQT ${p.plugin} — ${tool}\n\n${LITE_RULES}`;
   const roles = p.agents.map((a) => `- **${a.name}** — ${a.fields.description}`).join("\n") || "ไม่มี";
   return `# SQT ${p.plugin} — ${tool}
 
@@ -263,7 +274,7 @@ function placeSkills(p, dir, { maxBodyBytes = Infinity } = {}) {
 // ── Codex CLI ─────────────────────────────────────────────────────────
 
 function buildCodex(p) {
-  const out = join(DIST, "codex", p.plugin);
+  const out = join(p.dist, "codex", p.plugin);
   placeSkills(p, join(out, ".agents/skills"));
 
   // Codex เลิกใช้ custom prompt แล้ว → แปลงคำสั่งเป็น skill ที่เรียกด้วย $ชื่อ
@@ -285,7 +296,7 @@ function buildCodex(p) {
 // ── Gemini CLI (extension) ────────────────────────────────────────────
 
 function buildGemini(p) {
-  const out = join(DIST, "gemini-cli", p.plugin);
+  const out = join(p.dist, "gemini-cli", p.plugin);
   placeSkills(p, join(out, "skills"));
 
   // ชื่อเครื่องมือของ Claude (Read, Edit, …) ไม่ตรงกับของ Gemini → ตัด tools/model ทิ้งให้ใช้ค่าเริ่มต้น
@@ -318,7 +329,7 @@ function buildGemini(p) {
 const ANTIGRAVITY_SKILL_BODY_MAX = 24000; // ไบต์ · เกินนี้ Antigravity โหลดแค่ส่วนต้น (เอกสาร /skills · agy plugin validate เตือน)
 
 function buildAntigravity(p) {
-  const out = join(DIST, "antigravity", p.plugin);
+  const out = join(p.dist, "antigravity", p.plugin);
   placeSkills(p, join(out, "skills"), { maxBodyBytes: ANTIGRAVITY_SKILL_BODY_MAX });
 
   for (const c of p.commands) {
@@ -348,7 +359,7 @@ function buildAntigravity(p) {
 // ── Kimi Code CLI (plugin) ────────────────────────────────────────────
 
 function buildKimi(p) {
-  const out = join(DIST, "kimi", p.plugin);
+  const out = join(p.dist, "kimi", p.plugin);
   placeSkills(p, join(out, "skills"));
 
   // Kimi ไม่มีโฟลเดอร์คำสั่งแยกที่มีเอกสารชัด → เป็น skill ที่ผู้ใช้เรียกเองด้วย /skill:ชื่อ
@@ -381,7 +392,7 @@ function buildKimi(p) {
 // → คำสั่งเป็น skill · บทบาทเป็น skill `role-<ชื่อ>` ที่ผู้ใช้เรียก /role-<ชื่อ> · บริบทอยู่ใน HERMES.md
 
 function buildHermes(p) {
-  const out = join(DIST, "hermes", p.plugin);
+  const out = join(p.dist, "hermes", p.plugin);
   placeSkills(p, join(out, "skills"));
 
   for (const c of p.commands) {
@@ -416,8 +427,29 @@ function chunk(list, n) {
   return Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
 }
 
+// หน้าเว็บรันสคริปต์ไม่ได้ และรุ่น lite ไม่มีบทบาท → 1 plugin = 1 ผู้ช่วย · การ์ดทั้งหมดอยู่ใน knowledge/
+function buildChatWebLite(p) {
+  const dir = join(p.dist, "chat-web", p.plugin, "assistant");
+  const groups = chunk(p.skills, KNOWLEDGE_FILES_MAX);
+  const fileOf = (i) => `skills-${String(i + 1).padStart(2, "0")}.md`;
+  groups.forEach((group, i) => write(join(dir, "knowledge", fileOf(i)), group.map(skillAsText).join("\n\n---\n\n")));
+  const index = groups.flatMap((group, i) => group.map((s) => `- **${s.name}** (\`${fileOf(i)}\`): ${s.fields.description}`)).join("\n");
+  write(join(dir, "instructions.md"), `You help with the tasks below. Each task has a card in the knowledge files.
+
+1. Find the card that fits the question. Read it before you answer, then follow its steps.
+2. Scripts cannot run on this page. When a card says to run a script, ask for the missing values, then give the user the full command to run on their own computer. Say that the result must come from that command. Do not calculate it yourself.
+3. Answer in the language of the user. Thai question: answer in Thai only.
+4. No card fits: say so, then help with what you know.
+
+## Cards
+
+${index}
+`);
+}
+
 function buildChatWeb(p) {
-  const out = join(DIST, "chat-web", p.plugin);
+  if (p.lite) { buildChatWebLite(p); return []; }
+  const out = join(p.dist, "chat-web", p.plugin);
   const tooLong = [];
 
   for (const a of p.agents) {
@@ -444,6 +476,17 @@ function buildChatWeb(p) {
     });
   }
   return tooLong;
+}
+
+function liteChatWebReadme() {
+  write(join(DIST, "lite", "chat-web", "README.md"), `# รุ่น lite บน ChatGPT และ Gemini เว็บ
+
+> สร้างอัตโนมัติโดย scripts/build/build-targets.mjs · ห้ามแก้ไฟล์ในโฟลเดอร์นี้โดยตรง
+
+1 โฟลเดอร์ \`<plugin>-lite/assistant/\` = ผู้ช่วย 1 ตัว มี \`instructions.md\` กับ \`knowledge/\` วิธีอัปโหลดเหมือนตัวปกติ ดู [chat-web/README.md](../../chat-web/README.md)
+
+หน้าเว็บรันสคริปต์ไม่ได้ งานคำนวณจึงได้เป็นคำสั่งให้ไปรันในเครื่อง · โมเดลบนเว็บเป็นโมเดลใหญ่ แนะนำให้ใช้ตัวปกติ
+`);
 }
 
 function chatWebReadme(tooLong) {
@@ -568,8 +611,10 @@ function buildClaudeWeb(p) {
     const from = f.name.slice(pre.length);
     const name = pre + distPath(from);
     if (!f.name.endsWith(".md")) return { ...f, name };
-    const text = (f.data ?? readFileSync(f.path)).toString("utf8"), next = relinkDist(text, from);
-    return next === text && name === f.name ? f : { ...f, name, data: Buffer.from(next) };
+    const source = (f.data ?? readFileSync(f.path)).toString("utf8");
+    // README ของรุ่น lite ลิงก์ออกนอก plugin ซึ่งไม่มีใน zip
+    const text = p.lite ? source.replaceAll("](../../", `](${p.meta.repository}/blob/main/`) : source, next = relinkDist(text, from);
+    return next === source && name === f.name ? f : { ...f, name, data: Buffer.from(next) };
   };
   const own = filesUnder(p.dir, pre).map((f) => f.name === `${p.plugin}/.claude-plugin/plugin.json`
     ? { ...f, data: Buffer.from(JSON.stringify({ ...p.meta, dependencies: p.shared.length || PAIRED ? undefined : p.meta.dependencies, skills: undefined }, null, 2) + "\n") }
@@ -577,23 +622,13 @@ function buildClaudeWeb(p) {
   const files = [...own, ...p.shared.map((f) => placed(noQuick(local({ ...f, name: `${p.plugin}/${f.name}` }))))]
     .filter((f) => !WEB_SKIP.some((re) => re.test(f.name)) && !JUNK.test(f.name) && !p.forked.has(f.name.split("/skills/")[1]?.split("/")[0]))
     .sort((a, b) => (a.name < b.name ? -1 : 1));
-  const out = join(DIST, "claude-web", `${p.plugin}.zip`);
+  const out = join(p.dist, "claude-web", `${p.plugin}.zip`);
   writeZip(out, files);
   return statSync(out).size;
 }
 
-// รุ่น lite เป็นการ์ดที่เขียนให้โมเดลเล็กอยู่แล้ว จึงคัดลอกทั้งโฟลเดอร์ ไม่แปลงแยกตามเครื่องมือ
-function buildLite(plugin) {
-  const out = join(DIST, "lite", plugin);
-  cpSync(join(ROOT, "plugins-lite", plugin), out, COPY);
-  // dist/lite/<plugin> ลึกกว่า plugins-lite/<plugin> 1 ชั้น
-  const readme = join(out, "README.md");
-  writeFileSync(readme, readFileSync(readme, "utf8").replaceAll("](../../", "](../../../"));
-  return { plugin, version: JSON.parse(readFileSync(join(out, ".claude-plugin", "plugin.json"), "utf8")).version, skills: listDir(join(out, "skills")).length };
-}
-
 function distReadme(rows, liteRows) {
-  const liteTable = liteRows.map((r) => `| \`${r.plugin}\` | ${r.version} | ${r.skills} |`).join("\n");
+  const liteTable = liteRows.map((r) => `| \`${r.plugin}\` | ${r.version} | ${r.skills} | ${(r.zip / 1024).toFixed(0)} KB |`).join("\n");
   const table = rows.map((r) =>
     `| \`${r.plugin}\` | ${r.version} | ${r.skills} | ${r.agents} | ${r.commands} | ${(r.zip / 1024 / 1024).toFixed(1)} MB |`).join("\n");
   write(join(DIST, "README.md"), `# dist — ชุดสำหรับเครื่องมืออื่น
@@ -618,10 +653,10 @@ ${table}
 
 ## รุ่น lite
 
-สำหรับโมเดลเล็กในเครื่อง (ราว 4B–9B) อยู่ที่ \`lite/<plugin>-lite/\` แยกจากตัวปกติ ใช้แทนตัวปกติ อย่าลงปนกัน · Hermes: \`node scripts/install/install-hermes.mjs --profile <ชื่อ> superuser-lite\` · วิธีเลือก: [docs/INSTALL.md](../docs/INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก)
+สำหรับโมเดลเล็กในเครื่อง (ราว 4B–9B) อยู่ใน \`lite/\` แบ่งโฟลเดอร์ตามเครื่องมือเหมือนตารางบน เช่น \`lite/codex/<plugin>-lite/\` และ \`lite/claude-web/<plugin>-lite.zip\` วิธีใช้เหมือนกัน · ใช้แทนตัวปกติ อย่าลงปนกัน · Hermes: \`node scripts/install/install-hermes.mjs --profile <ชื่อ> superuser-lite\` · วิธีเลือก: [docs/INSTALL.md](../docs/INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก)
 
-| plugin | รุ่น | skill |
-|---|---|---:|
+| plugin | รุ่น | skill | ขนาด zip |
+|---|---|---:|---:|
 ${liteTable}
 
 ไฟล์ .zip ภายใน skill (เช่นคลังไอคอน) ไม่อยู่ใน \`claude-web/\` เพราะหน้าเว็บแตกไฟล์ไม่ได้ · ชุด codex · gemini-cli · antigravity · kimi · hermes มีครบ
@@ -636,8 +671,9 @@ Hermes: อย่าวางใน \`.hermes/skills\` ของโปรเจ�
 
 rmSync(DIST, { recursive: true, force: true });
 const rows = [];
+const liteRows = [];
 const tooLong = [];
-for (const p of plugins) {
+for (const p of [...plugins, ...litePlugins]) {
   const zip = buildClaudeWeb(p);
   buildCodex(p);
   buildGemini(p);
@@ -645,11 +681,11 @@ for (const p of plugins) {
   buildKimi(p);
   buildHermes(p);
   tooLong.push(...buildChatWeb(p));
-  rows.push({ plugin: p.plugin, version: p.version, skills: p.skills.length, agents: p.agents.length, commands: p.commands.length, zip });
-  console.log(`  ${p.plugin.padEnd(18)} v${p.version}  ${p.skills.length} skills · ${p.agents.length} agents · ${p.commands.length} commands · zip ${(zip / 1024 / 1024).toFixed(1)} MB`);
+  (p.lite ? liteRows : rows).push({ plugin: p.plugin, version: p.version, skills: p.skills.length, agents: p.agents.length, commands: p.commands.length, zip });
+  console.log(`  ${p.plugin.padEnd(25)} v${p.version}  ${p.skills.length} skills · ${p.agents.length} agents · ${p.commands.length} commands · zip ${(zip / 1024 / 1024).toFixed(1)} MB`);
 }
 chatWebReadme(tooLong);
-const liteRows = listDir(join(ROOT, "plugins-lite")).map(buildLite);
+liteChatWebReadme();
 distReadme(rows, liteRows);
 console.log(`dist/ → ${plugins.length} plugins · ${liteRows.length} lite · chat-web: ${tooLong.length} roles moved to knowledge/00-role.md`);
 if (CHECK) {

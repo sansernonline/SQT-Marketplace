@@ -1,0 +1,14 @@
+{
+  "script": "power-bill.mjs",
+  "args": [
+    "--history"
+  ],
+  "text": [
+    "label"
+  ],
+  "each": {
+    "months": {}
+  },
+  "fields": ["months.#.units", "months.#.label"],
+  "example": "months.0.units=300 months.1.units=310 months.2.units=290 months.3.units=420"
+}

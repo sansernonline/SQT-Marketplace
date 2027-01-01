@@ -1,0 +1,9 @@
+{
+  "name": "sqt-superuser-lite",
+  "displayName": "SQT superuser-lite",
+  "version": "1.1.2",
+  "description": "Short-card edition of superuser for small local models (about 4B to 9B). Task steps, bug fixing, file names, commit messages, plain writing, fact finding, choosing between options, handoff notes, long files and final checks. Exact work is done by scripts. Use it instead of superuser, not together with it.",
+  "author": {
+    "name": "Square Tech Solutions Co., Ltd."
+  }
+}

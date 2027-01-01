@@ -1,0 +1,50 @@
+{
+  "script": "decide.mjs",
+  "args": [
+    "score"
+  ],
+  "each": {
+    "criteria": {
+      "better": "missing"
+    },
+    "options": {},
+    "must": {}
+  },
+  "text": [
+    "name",
+    "criterion",
+    "better"
+  ],
+  "fields": [
+    "criteria.#.name",
+    "criteria.#.weight",
+    "criteria.#.better",
+    "must.#.criterion",
+    "must.#.min",
+    "must.#.max",
+    "options.#.name",
+    "options.#.values.*"
+  ],
+  "example": "criteria.0.name=ราคา criteria.0.weight=5 criteria.0.better=low criteria.1.name=แบต criteria.1.weight=3 criteria.1.better=high must.0.criterion=ราคา must.0.max=25000 options.0.name=A options.0.values.ราคา=18000 options.0.values.แบต=8 options.1.name=B options.1.values.ราคา=22000 options.1.values.แบต=12 options.2.name=C options.2.values.ราคา=29000 options.2.values.แบต=14",
+  "numbers": [
+    "criteria.#.weight",
+    "must.#.min",
+    "must.#.max",
+    "options.#.values.*"
+  ],
+  "anyOf": {
+    "must": [
+      "min",
+      "max"
+    ]
+  },
+  "known": {
+    "must.#.criterion": [
+      "options.#.values.*"
+    ],
+    "options.#.values.*": [
+      "criteria.#.name",
+      "must.#.criterion"
+    ]
+  }
+}

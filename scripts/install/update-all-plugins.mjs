@@ -1247,9 +1247,10 @@ export function findDistVersionMismatches(repoRoot, catalog, selectedNames) {
   }
   // ชุดเล็กไม่อยู่ใน catalog แต่ Hermes ลงจาก dist/lite จึงต้องตรวจด้วย
   const liteRoot = join(repoRoot, "plugins-lite");
-  const liteVersion = (folder, name) => readJsonSafe(join(repoRoot, folder, name, ".claude-plugin", "plugin.json"))?.version;
   for (const name of existsSync(liteRoot) ? readdirSync(liteRoot) : []) {
-    if (liteVersion("plugins-lite", name) !== liteVersion("dist/lite", name)) mismatches.push(name);
+    const source = readJsonSafe(join(liteRoot, name, ".claude-plugin", "plugin.json"))?.version;
+    const built = readJsonSafe(join(repoRoot, "dist", "lite", "antigravity", name, "plugin.json"))?.version;
+    if (source !== built) mismatches.push(name);
   }
   return mismatches;
 }
