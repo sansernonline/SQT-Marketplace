@@ -506,7 +506,7 @@ skills:
 
 ### รุ่น lite สำหรับโมเดลเล็ก
 
-ทุก plugin มีรุ่น `-lite` ใน `addons/` สำหรับโมเดลที่รันในเครื่อง (ราว 4B–9B ใน LM Studio หรือ Ollama)
+ทุก plugin มีรุ่น `-lite` ใน `dist/lite/` (ต้นฉบับอยู่ `plugins-lite/`) สำหรับโมเดลที่รันในเครื่อง (ราว 4B–9B ใน LM Studio หรือ Ollama)
 
 | | ตัวเต็ม | รุ่น lite |
 |---|---|---|

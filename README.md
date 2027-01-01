@@ -35,9 +35,9 @@ scripts\update-plugins.cmd                                                   # �
 | **`e-commerce`** | 9 | 15 | 0 | ซื้อขายออนไลน์ทั้งสองฝั่งและงานหลังบ้านบริษัทไทย — ขาย: Shopee · Lazada · TikTok Shop · LINE · ไลฟ์ · สต็อก · ซื้อ: เทียบก่อนซื้อ ประกัน ร้องเรียน สคบ. ขอคืนเงิน · หลังบ้าน: LINE OA · เอกสาร · ภาษี · เงินเดือน · กฎหมายแรงงาน · PDPA · พร้อมเพย์ (รวม `online-seller` · `consumer-rights` · `thai-workplace` เดิม) |
 | **`graphic-design`** | 6 | 16 | 0 | งานครีเอทีฟ: แบรนด์, ภาพ/วิดีโอ AI, โซเชียล |
 
-**ส่วนเสริม (ติดตั้งแยก ไม่นับรวมข้างบน):** [`weekly-lessons`](addons/weekly-lessons/README.md) สรุปบทเรียนสัปดาห์ละครั้ง · `claude plugin install weekly-lessons@sqt-marketplace`
+**ส่วนเสริม (ติดตั้งแยก ไม่นับรวมข้างบน):** [`weekly-lessons`](extension/weekly-lessons/README.md) สรุปบทเรียนสัปดาห์ละครั้ง · `claude plugin install weekly-lessons@sqt-marketplace`
 
-**รุ่น lite สำหรับโมเดลเล็กในเครื่อง (ติดตั้งแยก ไม่นับรวมข้างบน):** [`superuser-lite`](addons/superuser-lite/README.md) · [`software-development-lite`](addons/software-development-lite/README.md) · [`e-commerce-lite`](addons/e-commerce-lite/README.md) · [`trading-finance-lite`](addons/trading-finance-lite/README.md) · [`personal-life-lite`](addons/personal-life-lite/README.md) · [`graphic-design-lite`](addons/graphic-design-lite/README.md) ใช้แทนตัวเต็มกับโมเดลราว 4B–9B ([วิธีเลือกและติดตั้ง](docs/INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก))
+**รุ่น lite สำหรับโมเดลเล็กในเครื่อง (ติดตั้งแยก ไม่นับรวมข้างบน):** [`superuser-lite`](plugins-lite/superuser-lite/README.md) · [`software-development-lite`](plugins-lite/software-development-lite/README.md) · [`e-commerce-lite`](plugins-lite/e-commerce-lite/README.md) · [`trading-finance-lite`](plugins-lite/trading-finance-lite/README.md) · [`personal-life-lite`](plugins-lite/personal-life-lite/README.md) · [`graphic-design-lite`](plugins-lite/graphic-design-lite/README.md) ใช้แทนตัวเต็มกับโมเดลราว 4B–9B ([วิธีเลือกและติดตั้ง](docs/INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก))
 
 > ตัวเลขภาษี กฎหมาย และอัตราต่าง ๆ ตรวจกับแหล่งทางการแล้วเมื่อ 6 ต.ค. 2569 · ตัวเลขที่ยังไม่ยืนยันมีป้าย (รอยืนยัน) · spec ดูที่ [docs/PLUGINS.md#️-roadmap--plugin-ชีวิตประจำวัน](docs/PLUGINS.md#️-roadmap--plugin-ชีวิตประจำวัน)
 > ตั้งแต่ v2.0.0 สาขาเฉพาะทาง (fintech · AI · healthcare · e-commerce · game · IoT · security operations · SaaS · devtools · mobile · web3 · legal · insurance) รวมอยู่ใน software-development ตัวเดียว · ตารางว่าอะไรย้ายไปไหนอยู่ที่ [docs/PLUGINS.md](docs/PLUGINS.md)
@@ -196,7 +196,9 @@ SQT-Marketplace/
 │       ├── agents/     (37)
 │       ├── skills/     (52 skill + 1 คำสั่ง)
 │       └── (ไม่มี hooks/ · ใช้ของ plugin superuser ทาง dependencies)
-├── dist/       ← สร้างจาก plugins/ ด้วย build-targets.mjs (ห้ามแก้มือ)
+├── plugins-lite/  ← ต้นฉบับรุ่น lite สำหรับโมเดลเล็ก
+├── extension/  ← ส่วนเสริมที่ติดตั้งแยก (weekly-lessons)
+├── dist/       ← สร้างจาก plugins/ และ plugins-lite/ ด้วย build-targets.mjs (ห้ามแก้มือ) · รุ่น lite อยู่ใน dist/lite/
 ├── docs/
 ├── prompt/     ← ชุด prompt แยกโฟลเดอร์ตาม plugin — ข้อยกเว้นของ repo นี้ต่อกฎโครงรากโปรเจกต์
 ├── scripts/

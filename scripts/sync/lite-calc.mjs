@@ -2,7 +2,7 @@
 // calc.mjs — lets a small model run a calculator with key=value words instead of writing a JSON file
 //   node calc.mjs capital=200000 entry=20 stop=19
 //   node calc.mjs debts.0.name=card debts.0.balance=15000 debts.1.name=loan ...     a number in the key = place in a list
-// calc.json beside this file says which script runs and the values it fills in. Edit scripts/sync/lite-calc.mjs, not the copies in addons/.
+// calc.json beside this file says which script runs and the values it fills in. Edit scripts/sync/lite-calc.mjs, not the copies in plugins-lite/ or dist/.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";

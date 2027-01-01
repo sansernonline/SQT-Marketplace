@@ -10,7 +10,7 @@
  *                                                        zip ของ claude.ai แบบ "ติดตั้ง superuser คู่กัน": สาขาไม่มี skill · agent · hook กลาง (ดู docs/DISTRIBUTION.md)
  *                                                        ค่าเริ่มต้น (standalone) ใส่ของกลางลงทุก zip ให้ติดตั้ง plugin เดียวก็ใช้ได้ · dist/ ที่ commit ต้องเป็นค่าเริ่มต้น
  *
- * แหล่งความจริงคือ plugins/ (รูปแบบ Claude) เท่านั้น · dist/ เป็นผลลัพธ์ ห้ามแก้มือ
+ * แหล่งความจริงคือ plugins/ (ตัวปกติ) และ plugins-lite/ (รุ่น lite) รูปแบบ Claude เท่านั้น · dist/ เป็นผลลัพธ์ ห้ามแก้มือ
  * สคริปต์ลบโฟลเดอร์ผลลัพธ์ทิ้งแล้วสร้างใหม่ทุกครั้ง
  *
  * ทุก plugin ได้ชุดของตัวเอง เพราะชื่อ skill ซ้ำกันข้าม plugin ได้ (เช่น superuser)
@@ -22,6 +22,7 @@
  *   dist/gemini-cli/<plugin>/            Gemini CLI extension → gemini-extension.json · skills · agents · commands/*.toml
  *   dist/antigravity/<plugin>/           Google Antigravity plugin → plugin.json · skills (คำสั่ง = skill เรียกเอง) · agents · rules/AGENTS.md
  *   dist/kimi/<plugin>/                  Kimi Code CLI plugin → kimi.plugin.json · skills (คำสั่ง = skill เรียกเอง) · agents · KIMI.md
+ *   dist/lite/<plugin>-lite/             รุ่น lite แยกจากตัวปกติ → ทั้งโฟลเดอร์เหมือน plugins-lite/ · ตัวติดตั้ง Hermes อ่านจากที่นี่
  *   dist/hermes/<plugin>/                Hermes Agent → skills (คำสั่ง และบทบาทเป็น skill role-<ชื่อ>) · HERMES.md
  *   dist/chat-web/<plugin>/<บทบาท>/     ChatGPT Custom GPT / Gemini บนเว็บ → instructions.md + knowledge/ (รวมไม่เกิน 10 ไฟล์)
  */
@@ -581,7 +582,18 @@ function buildClaudeWeb(p) {
   return statSync(out).size;
 }
 
-function distReadme(rows) {
+// รุ่น lite เป็นการ์ดที่เขียนให้โมเดลเล็กอยู่แล้ว จึงคัดลอกทั้งโฟลเดอร์ ไม่แปลงแยกตามเครื่องมือ
+function buildLite(plugin) {
+  const out = join(DIST, "lite", plugin);
+  cpSync(join(ROOT, "plugins-lite", plugin), out, COPY);
+  // dist/lite/<plugin> ลึกกว่า plugins-lite/<plugin> 1 ชั้น
+  const readme = join(out, "README.md");
+  writeFileSync(readme, readFileSync(readme, "utf8").replaceAll("](../../", "](../../../"));
+  return { plugin, version: JSON.parse(readFileSync(join(out, ".claude-plugin", "plugin.json"), "utf8")).version, skills: listDir(join(out, "skills")).length };
+}
+
+function distReadme(rows, liteRows) {
+  const liteTable = liteRows.map((r) => `| \`${r.plugin}\` | ${r.version} | ${r.skills} |`).join("\n");
   const table = rows.map((r) =>
     `| \`${r.plugin}\` | ${r.version} | ${r.skills} | ${r.agents} | ${r.commands} | ${(r.zip / 1024 / 1024).toFixed(1)} MB |`).join("\n");
   write(join(DIST, "README.md"), `# dist — ชุดสำหรับเครื่องมืออื่น
@@ -603,6 +615,14 @@ function distReadme(rows) {
 | plugin | รุ่น | skill | บทบาท | คำสั่ง | ขนาด zip |
 |---|---|---:|---:|---:|---:|
 ${table}
+
+## รุ่น lite
+
+สำหรับโมเดลเล็กในเครื่อง (ราว 4B–9B) อยู่ที่ \`lite/<plugin>-lite/\` แยกจากตัวปกติ ใช้แทนตัวปกติ อย่าลงปนกัน · Hermes: \`node scripts/install/install-hermes.mjs --profile <ชื่อ> superuser-lite\` · วิธีเลือก: [docs/INSTALL.md](../docs/INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก)
+
+| plugin | รุ่น | skill |
+|---|---|---:|
+${liteTable}
 
 ไฟล์ .zip ภายใน skill (เช่นคลังไอคอน) ไม่อยู่ใน \`claude-web/\` เพราะหน้าเว็บแตกไฟล์ไม่ได้ · ชุด codex · gemini-cli · antigravity · kimi · hermes มีครบ
 
@@ -629,8 +649,9 @@ for (const p of plugins) {
   console.log(`  ${p.plugin.padEnd(18)} v${p.version}  ${p.skills.length} skills · ${p.agents.length} agents · ${p.commands.length} commands · zip ${(zip / 1024 / 1024).toFixed(1)} MB`);
 }
 chatWebReadme(tooLong);
-distReadme(rows);
-console.log(`dist/ → ${plugins.length} plugins · chat-web: ${tooLong.length} roles moved to knowledge/00-role.md`);
+const liteRows = listDir(join(ROOT, "plugins-lite")).map(buildLite);
+distReadme(rows, liteRows);
+console.log(`dist/ → ${plugins.length} plugins · ${liteRows.length} lite · chat-web: ${tooLong.length} roles moved to knowledge/00-role.md`);
 if (CHECK) {
   const diff = distDiff(DIST, join(ROOT, "dist"));
   rmSync(DIST, { recursive: true, force: true });

@@ -1,0 +1,16 @@
+{
+  "name": "graphic-design-lite",
+  "version": "1.1.1",
+  "description": "Short-card edition of graphic-design for small local models (about 4B to 9B). Image prompts, post sizes, design checks, ad wording checks, short clip scripts, logo briefs, shop photos, Thai subtitles, LINE rich menus and print files. Exact work is done by scripts. Use it instead of graphic-design, not together with it.",
+  "author": {
+    "name": "Square Tech Solutions Co., Ltd."
+  },
+  "homepage": "https://github.com/sansernonline/SQT-Marketplace",
+  "repository": "https://github.com/sansernonline/SQT-Marketplace",
+  "license": "LicenseRef-SQT-Proprietary",
+  "keywords": [
+    "lite",
+    "small-model",
+    "local-llm"
+  ]
+}
