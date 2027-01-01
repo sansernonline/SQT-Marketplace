@@ -11,9 +11,10 @@ description: Use to add tests to code that has none or check that it is right, à
    - a normal case
    - the edge: 0, empty, first, last, exactly at the limit
    - a bad input that must give an error
-4. The test name says the rule: `test_free_shipping_at_exactly_500`.
-5. Run the tests. If one fails, find out whether the code or the test is wrong. Do not change the expected answer just to pass.
-6. Break the code on purpose in one place. A test must fail. Put the code back.
+4. Never touch the real thing in a test: no real email, payment, network or live database. Put a fake in its place (`unittest.mock`, `vi.fn()`).
+5. The test name says the rule: `test_free_shipping_at_exactly_500`.
+6. Run the tests. If one fails, find out whether the code or the test is wrong. Do not change the expected answer just to pass.
+7. Break the code on purpose in one place. A test must fail. Put the code back.
 
 Example (rule: shipping is free from 500 baht):
 ```python

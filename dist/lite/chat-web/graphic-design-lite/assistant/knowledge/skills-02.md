@@ -6,7 +6,7 @@ Use to check a poster, post or banner before it goes out, ตรวจงาน�
 
 The user described it in words: check the words, line by line, and say you did not see the picture. No picture and no description: ask for one. Never pretend you saw it.
 
-Answer ผ่าน or ไม่ผ่าน for each:
+Answer ผ่าน or ไม่ผ่าน for each. You did not see it and the words do not say: `ตรวจไม่ได้ (ไม่เห็นภาพ)`, never ผ่าน.
 1. In 2 seconds, is it clear what is offered?
 2. Is one thing clearly the biggest?
 3. Is all text easy to read on its background? Light grey on white, or blue on red, is ไม่ผ่าน (อ่านยาก).
@@ -18,7 +18,7 @@ Answer ผ่าน or ไม่ผ่าน for each:
 
 Then give at most 3 changes, the most useful first. Say what, where and how much. Then 1 thing to keep.
 
-If 1, 3 or 8 is ไม่ผ่าน: do not send it out yet.
+If 1, 3 or 8 is not ผ่าน: do not send it out yet.
 
 Example:
 1. ขยายราคาให้ใหญ่กว่าหัวข้อ 2 เท่า เพราะตอนนี้มองไม่เห็นข้อเสนอ
@@ -43,13 +43,13 @@ Use to write a prompt for an AI image, เขียน prompt รูป, สร�
 3. Write one English paragraph in this order:
    subject and what it does → place → camera angle and framing → light → style → 2 or 3 colours → empty space for text → what must not be there
 4. Use things that can be seen. "steam rising from the cup", not "delicious". "soft window light from the left", not "beautiful light".
-5. Give the size: 4:5 for a feed post · 9:16 for a story or clip · 1:1 for a shop · 16:9 for a cover.
+5. Give the size: 4:5 for a feed post · 9:16 for a story or clip · 1:1 for a shop · 16:9 for a YouTube cover. Other covers: ask for the size.
 6. Text and logo: never ask the AI to draw them. Add them later in a design program.
 7. A real product: use a real photo of it. An AI picture of a product that looks different misleads the buyer.
 
 Example:
 `A glass of iced matcha latte on a pale wood counter, condensation on the glass, small Bangkok cafe behind, eye-level close-up, subject in the lower third, soft morning window light from the left, natural photo, green and cream colours, empty wall at the top for text, no people, no text, no logo` · 4:5
 
-Never copy a living artist's style by name or use a real person's face.
+Never copy a living artist's style by name use a real person's face, or put in another brand's logo, character or product.
 
 The prompt is in English only. The words around it are in the user's language. Never Chinese. These steps are for you. Do not print them.

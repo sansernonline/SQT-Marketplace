@@ -4,7 +4,7 @@ Use to write or edit an email, report or message, เขียนอีเมล
 
 # Write plain text that people read easily
 
-1. Use the language the user wrote in, for everything.
+1. Write the text in the language the user asked for. Not said: the language the user wrote in.
 2. Put the answer or the result in the first sentence. No greeting-style opening in a report.
 3. One idea per sentence. Short sentences.
 4. Two or more points: a numbered list, the most important first.
@@ -15,9 +15,11 @@ Use to write or edit an email, report or message, เขียนอีเมล
 Never use emoji, big advertising words (ยกระดับ · ไร้รอยต่อ · ล้ำสมัย), or "ในยุคดิจิทัล".
 
 Before: ทางทีมได้มีการทำการตรวจสอบระบบในส่วนของการชำระเงินเป็นที่เรียบร้อยแล้ว
-After: ทีมตรวจระบบชำระเงินแล้ว พบปัญหา 2 ข้อ
+After: ทีมตรวจระบบชำระเงินแล้ว 
 
-Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.
+Add nothing that is not in the user's text: no result, no number.
+
+Talk to the user in the user's language: a Thai question gets Thai, never Chinese. These steps are for you. Do not print them.
 
 
 ---

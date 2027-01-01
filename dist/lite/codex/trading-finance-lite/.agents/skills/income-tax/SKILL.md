@@ -9,7 +9,7 @@ Always run the script before you answer, even when the question looks easy. Do n
 
 1. Get `salary` = income for the whole year in baht. Monthly pay × 12.
 2. Get what they already pay, for the year. Type every one the user names: `deductions.socialSecurity` (ประกันสังคม) · `deductions.pvd` (กองทุนสำรองเลี้ยงชีพ) · `deductions.lifeInsurance` (เบี้ยประกันชีวิต) · `deductions.ownHealth` (เบี้ยประกันสุขภาพตัวเอง)
-   Family, in baht, not how many people: `deductions.spouse=60000` (husband or wife with no income) · `deductions.child` = 30000 × children (a 2nd child or later born in 2561 or after: 60000) · `deductions.parents` = 30000 × parents supported (age 60 or more)
+   Family, in baht, not how many people: `deductions.spouse=60000` (husband or wife with no income) · `deductions.child` = 30000 × children under 20, or under 25 and studying (a 2nd child or later born in 2561 or after: 60000) · `deductions.parents` = 30000 × parents supported (age 60 or more, own income at most 30,000 a year, and no brother or sister claims the same parent)
 3. Get what they plan to buy: `buy.rmf` · `buy.thaiesg`
 4. Always write the year. Income of 2570, or a fund bought from 1 Jan 2570, which includes buying now: `year=2570`. Filing the income of 2569: `year=2569`.
 5. Run, with only the items the user gave:

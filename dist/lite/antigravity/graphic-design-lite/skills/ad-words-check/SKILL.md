@@ -15,9 +15,10 @@ description: Use to check ad words before posting, คำโฆษณาเก�
    - says another brand is worse
    - a number or "เหลือ 3 ชิ้น" that the user cannot prove
 3. For each one, write a new sentence with a fact the user gave: size, material, price, place it is made. No fact: tell them to cut it. Do not say the same claim in softer words.
-4. Food or supplement that claims a benefit: it needs permission from อย. before posting. Say so.
+4. Food or supplement: a claim to cure, lose weight, whiten or change the body is not allowed at all, so cut it. A doctor or nurse who recommends it: cut it too. Any other benefit needs permission from อย. before posting. Say so.
+5. Medicine, medical device or cosmetic: this list is not enough. Write `(รอยืนยัน)` and tell the user to ask อย.
 
-First line of the answer: `ยังโพสต์แบบนี้ไม่ได้` and why in one sentence, or `ไม่เจอคำที่ต้องแก้`. Then the table:
+First line of the answer: `ยังโพสต์แบบนี้ไม่ได้` and why in one sentence, or `ไม่เจอคำที่ต้องแก้` (not for step 5). Then the table:
 
 | ข้อความ | ปัญหา | แก้เป็น |
 |---|---|---|

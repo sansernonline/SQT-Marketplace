@@ -1,5 +1,11 @@
 # Changelog — software-development-lite
 
+## 1.1.2 — 2027-01-01
+
+- `sql-query` ห้ามรันกับฐานข้อมูลจริง และบอกวิธีคิดเวลา UTC
+- `write-tests` ห้ามส่งอีเมลหรือตัดเงินจริง · `security-check` ตรวจวิธีเก็บรหัสผ่าน
+- แก้ขั้นตอนใน `design-table` `csv-question` `screen-layout` `review-code`
+
 ## 1.1.1 — 2026-12-30
 
 - `sql-query` ห้ามเติมช่วงวันที่ที่ผู้ใช้ไม่ได้สั่ง และรวมรายเดือนต้องแยกปีด้วย

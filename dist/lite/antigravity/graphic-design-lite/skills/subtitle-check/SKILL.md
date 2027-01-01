@@ -7,7 +7,7 @@ description: Use to write or check Thai subtitles in an .srt file, ทำซั�
 
 1. Get the finished clip's text with times, or the `.srt` file. No times: ask, never make them up.
 2. Write each subtitle like the example. Number from 1, one empty line between, save as UTF-8.
-   - at most 2 lines, 35 characters a line, break between words
+   - at most 2 lines, 35 letters a line, not counting vowels above or below and tone marks, break between words
    - on screen 1 to 7 seconds, not over the one before
    - no full stop, `?` or dash. Use `…`, not `...`
 3. Run:
@@ -22,7 +22,7 @@ description: Use to write or check Thai subtitles in an .srt file, ทำซั�
 5. Fix, then run again until it says `ผ่าน`.
 6. Ask the user to check names, prices and numbers by ear. The script cannot hear.
 
-No script here: say ยังไม่ได้ตรวจด้วยสคริปต์, never `ผ่าน`. Compare by eye: does one start before the last one ends (ซ้อนกัน)? Is it under 1 second (เร็วเกินไป)? Over 35 letters a line?
+No script here: say ยังไม่ได้ตรวจด้วยสคริปต์, never `ผ่าน`. Compare by eye: does one start before the last one ends (ซ้อนกัน)? Is it under 1 second (เร็วเกินไป)? Over 35 letters a line, counted as in step 2?
 
 Example file:
 ```

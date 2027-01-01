@@ -4,8 +4,8 @@ Use to write a git commit message, เขียนข้อความ commit, 
 
 # Write a git commit message
 
-1. Run `git diff --stat` and `git diff`. See what changed.
-2. If there are passwords, keys or `.env` in the changes, stop and tell the user.
+1. Run `git status`, `git diff` and `git diff --staged`. See what changed. New files show only in `git status`: open them.
+2. If there are passwords, keys or `.env` in the changes or the new files, stop and tell the user. Add files by name, never `git add .`
 3. Pick one type: `feat` new feature · `fix` bug · `docs` documents · `refactor` same behaviour · `test` · `chore` upkeep · `perf` faster.
 4. Write `<type>(<scope>): <what changes for the user>`. Scope is the module, such as `auth`. At most 72 characters. No full stop at the end.
 5. Check it: `node <skill folder>/scripts/commit-msg-check.mjs "<message>"`. Fix until it passes.
@@ -30,7 +30,8 @@ Use to name a document file, ตั้งชื่อไฟล์ docx pdf pptx 
 
 Pattern: `<Project>-<type>[-<topic>]-v<M>.<m>[-YYYY-MM-DD].<ext>`
 
-- Project: spell it as the user wrote it. Everything after it is lowercase, joined with `-`.
+- Use only English letters, digits, `-` and `.`. No spaces, no Thai.
+- Project: spell it as the user wrote it. It has a space: take the space out (`My Shop` → `MyShop`). It is in Thai: write it in English letters and tell the user. Everything after it is lowercase, joined with `-`.
 - Version: draft number n = `v0.n` · first finished = `v1.0` · small change = last number + 1 · big change = first number + 1 and last number 0.
 - Date: only for a file sent to a customer. Year in ค.ศ.
 - Never use the words draft, final, new, copy.
@@ -42,6 +43,6 @@ Examples:
 Check the name before you answer:
 `node <skill folder>/scripts/doc-name-check.mjs <file name> --project <Project>`
 
-If it prints FAIL, fix what it says and check again. Answer with the file name only.
+If it prints FAIL or `usage`, the name is wrong: fix it and check again. Answer with the file name only.
 
 Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

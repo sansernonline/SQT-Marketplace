@@ -14,9 +14,10 @@ Use to check ad words before posting, คำโฆษณาเกินจริ
    - says another brand is worse
    - a number or "เหลือ 3 ชิ้น" that the user cannot prove
 3. For each one, write a new sentence with a fact the user gave: size, material, price, place it is made. No fact: tell them to cut it. Do not say the same claim in softer words.
-4. Food or supplement that claims a benefit: it needs permission from อย. before posting. Say so.
+4. Food or supplement: a claim to cure, lose weight, whiten or change the body is not allowed at all, so cut it. A doctor or nurse who recommends it: cut it too. Any other benefit needs permission from อย. before posting. Say so.
+5. Medicine, medical device or cosmetic: this list is not enough. Write `(รอยืนยัน)` and tell the user to ask อย.
 
-First line of the answer: `ยังโพสต์แบบนี้ไม่ได้` and why in one sentence, or `ไม่เจอคำที่ต้องแก้`. Then the table:
+First line of the answer: `ยังโพสต์แบบนี้ไม่ได้` and why in one sentence, or `ไม่เจอคำที่ต้องแก้` (not for step 5). Then the table:
 
 | ข้อความ | ปัญหา | แก้เป็น |
 |---|---|---|
@@ -47,7 +48,7 @@ Use to write a script for a short clip, สคริปต์คลิปสั�
 | 3–9 | เช็ดด้วยผ้าครั้งเดียว ไม่เหลือคราบ | เช็ดครั้งเดียว | เช็ดทีเดียวหายเลย |
 | 9–12 | สินค้าและราคา | 290 บาท ทักแชท | ใบนี้ 290 บาท ทักมาได้เลย |
 
-5. Text on the screen: at most 2 lines, 35 letters a line. It must make sense with the sound off.
+5. Text on the screen: at most 2 lines, 35 letters a line (do not count vowels above or below, or tone marks), on screen 1 second or more. It must make sense with the sound off.
 6. Speak like people talk: แล้ว · แต่ · ก็. Not ดังนั้น · อย่างไรก็ตาม.
 7. Read it aloud with a clock. Too long: cut a shot, do not talk faster.
 

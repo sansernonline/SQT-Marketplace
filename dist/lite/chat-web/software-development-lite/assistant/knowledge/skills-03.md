@@ -7,7 +7,7 @@ Use to plan or build a simple app or web screen, ออกแบบหน้า�
 1. Name the one job of the screen in one sentence.
 2. The project already has screens: copy their colors, fonts and layout.
 3. Ask only what the system cannot know. Fill in the logged-in user, compute totals, and start with the usual answer (today, last used).
-4. Remove every field or step the job works without. Rare options go under "เพิ่มเติม".
+4. The user listed the fields or gave a mockup: keep them all. Otherwise remove every field or step the job works without. Rare options go under "เพิ่มเติม".
 5. One main button. Other buttons look weaker. Use the user's words, with text on unclear icons.
 6. Spacing from 4 8 12 16 24 32 48 64 px. At most 5 text sizes. Text contrast at least 4.5:1.
 7. Plan the states: empty (why, and a button), loading, error (cause and next step, beside the field), partial, success.
@@ -53,6 +53,7 @@ Search the code for each row. Open every hit and read it before you report it.
 | 6 | A page or API that reads or changes data | The server checks who the user is AND that the row is theirs |
 | 7 | Uploads | Type and size are checked |
 | 8 | Old packages | `npm audit` or `pip-audit` is clean |
+| 9 | How user passwords are saved | Hashed with argon2 or bcrypt, never plain text, MD5 or SHA |
 
 Report every hole you find, not only the first:
 **สูง** `api/order.py:18` ต่อ `order_id` เข้า SQL ตรง ๆ → ใช้ parameter

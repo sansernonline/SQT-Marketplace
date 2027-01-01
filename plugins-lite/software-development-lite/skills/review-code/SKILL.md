@@ -12,7 +12,7 @@ description: Use to review code or a diff, รีวิวโค้ด, ตร�
    3. Lost data: an error that is hidden, a file or row overwritten.
    4. Hard to read: only when it would cause a mistake.
 3. For each problem, find a real input that breaks it. No such input: do not report it.
-4. Report at most 5 problems, the worst first.
+4. Report at most 5 problems, the worst first. Found more: say how many are left.
 
 Use this form for each:
 **สูง** `cart.js:42` ถ้าตะกร้าว่าง `items[0].price` จะ error → เช็ก `items.length` ก่อน

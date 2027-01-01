@@ -16,7 +16,7 @@ description: Use to write a script for a short clip, สคริปต์คล
 | 3–9 | เช็ดด้วยผ้าครั้งเดียว ไม่เหลือคราบ | เช็ดครั้งเดียว | เช็ดทีเดียวหายเลย |
 | 9–12 | สินค้าและราคา | 290 บาท ทักแชท | ใบนี้ 290 บาท ทักมาได้เลย |
 
-5. Text on the screen: at most 2 lines, 35 letters a line. It must make sense with the sound off.
+5. Text on the screen: at most 2 lines, 35 letters a line (do not count vowels above or below, or tone marks), on screen 1 second or more. It must make sense with the sound off.
 6. Speak like people talk: แล้ว · แต่ · ก็. Not ดังนั้น · อย่างไรก็ตาม.
 7. Read it aloud with a clock. Too long: cut a shot, do not talk faster.
 

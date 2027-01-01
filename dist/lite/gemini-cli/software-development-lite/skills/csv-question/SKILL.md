@@ -21,7 +21,7 @@ Every number comes from code output.
 6. A status column: leave out cancelled and refunded rows, and say so.
 7. You cannot run code here: give the script and say it was not run. Up to 20 rows in the chat: also add them row by row in writing, and say it was added by hand. Never write made-up output.
 
-Example (the numbers must come from your run):
+Example for a clean file. Add what step 3 and step 6 need, such as total rows and status:
 ```python
 import pandas as pd
 df = pd.read_csv("sales.csv", dtype=str, encoding="utf-8-sig")

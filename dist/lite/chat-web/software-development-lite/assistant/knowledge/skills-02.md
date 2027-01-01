@@ -14,7 +14,7 @@ Use to design or change a database table, ออกแบบตาราง, อ
    - status: text with `CHECK`, never a bare number
 5. Put rules in the database: `NOT NULL`, `UNIQUE`, `CHECK`, `FOREIGN KEY`. Delete rule `RESTRICT`; `CASCADE` only for parts such as order items.
 6. Add an index on every foreign key.
-7. Mark personal data columns. Do not store ID card or card numbers that are not needed.
+7. Mark personal data columns. Do not store ID card or card numbers that are not needed. ID number needed: encrypt it. Payment card: keep only the provider's token.
 8. Show the SQL. Do not run it on real data without the user's yes.
 
 Example (PostgreSQL):
@@ -52,7 +52,7 @@ Use to review code or a diff, รีวิวโค้ด, ตรวจโค้
    3. Lost data: an error that is hidden, a file or row overwritten.
    4. Hard to read: only when it would cause a mistake.
 3. For each problem, find a real input that breaks it. No such input: do not report it.
-4. Report at most 5 problems, the worst first.
+4. Report at most 5 problems, the worst first. Found more: say how many are left.
 
 Use this form for each:
 **สูง** `cart.js:42` ถ้าตะกร้าว่าง `items[0].price` จะ error → เช็ก `items.length` ก่อน

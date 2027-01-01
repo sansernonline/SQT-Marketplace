@@ -11,9 +11,9 @@ Use for the image size of a post, story, clip or cover, ขนาดรูป, �
 | Feed, square · shop product image | 1080 × 1080 | 1:1 |
 | Link preview | 1200 × 630 | 1.91:1 |
 | YouTube thumbnail (ปกคลิป) | 1280 × 720 | 16:9 |
-| YouTube video, wide cover | 1920 × 1080 | 16:9 |
+| YouTube video | 1920 × 1080 | 16:9 |
 
-1. Find the place in the table. Not in the table, such as the cover or profile picture of a Facebook page: say `ไม่รู้` and tell the user to look at the platform's own help page. Never guess a size.
+1. Find the place in the table. Not in the table, such as the cover of a Facebook page or a YouTube channel: say `ไม่รู้` and tell the user to look at the platform's own help page. Never guess a size.
 2. More than one place: make the main one first. Then move the parts for the other shapes. Never stretch the picture.
 3. On 9:16, keep text and logo in the middle. The app covers the top and the bottom with buttons.
 4. Price, date and conditions must be the same on every size. Copy them, do not type them again.
@@ -36,8 +36,8 @@ Use before sending a file to a print shop, ส่งโรงพิมพ์, �
 Always run the script for picture sharpness and ink. Do not calculate yourself.
 
 1. Tell the user to ask the shop: real size, bleed, file type, colour profile. The shop's answer wins over this card.
-2. Page = real size + 3 mm bleed on every side. Background goes to the outer edge. Text and logo stay 3 mm inside the cut line.
-3. Pictures 300 ppi at printed size. Colour CMYK. Small text is 100K black only. Bright screen colours print duller.
+2. Page = real size + 3 mm bleed on every side. Background goes to the outer edge. Text and logo stay 3 mm inside the cut line. Vinyl banner: 5 cm inside, because the edge is folded 3 cm and has holes. Ask the shop (รอยืนยัน).
+3. Pictures 300 ppi at printed size. Colour CMYK. Small text is 100K black only. Bright screen colours print duller. Shirts and mugs from a print-on-demand site: sRGB, not CMYK, and skip step 5.
 4. Is the picture sharp enough? `px` = pixels of one side, `mm` = printed size of the same side:
 `python <skill folder>/scripts/print_check.py ppi --px 1200 --mm 90`
    Vinyl banner: add `--kind vinyl`. The shop gives a number: add `--min-ppi 150`.
