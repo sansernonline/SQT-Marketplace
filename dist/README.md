@@ -23,6 +23,19 @@
 | `superuser` | 5.11.0 | 14 | 4 | 6 | 4.3 MB |
 | `trading-finance` | 1.2.2 | 29 | 9 | 0 | 4.4 MB |
 
+## รุ่น lite
+
+สำหรับโมเดลเล็กในเครื่อง (ราว 4B–9B) อยู่ที่ `lite/<plugin>-lite/` แยกจากตัวปกติ ใช้แทนตัวปกติ อย่าลงปนกัน · Hermes: `node scripts/install/install-hermes.mjs --profile <ชื่อ> superuser-lite` · วิธีเลือก: [docs/INSTALL.md](../docs/INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก)
+
+| plugin | รุ่น | skill |
+|---|---|---:|
+| `e-commerce-lite` | 1.1.3 | 10 |
+| `graphic-design-lite` | 1.1.1 | 10 |
+| `personal-life-lite` | 1.1.2 | 10 |
+| `software-development-lite` | 1.1.1 | 10 |
+| `superuser-lite` | 1.1.2 | 10 |
+| `trading-finance-lite` | 1.1.2 | 10 |
+
 ไฟล์ .zip ภายใน skill (เช่นคลังไอคอน) ไม่อยู่ใน `claude-web/` เพราะหน้าเว็บแตกไฟล์ไม่ได้ · ชุด codex · gemini-cli · antigravity · kimi · hermes มีครบ
 
 Antigravity: โหลดเนื้อ `SKILL.md` ได้ไม่เกิน 24,000 ไบต์ · `superuser` ของ plugin สาขายาวเกิน จึงแยกส่วนสาขาไปไว้ `skills/superuser/BRANCH.md` และบรรทัดแรกของ `SKILL.md` สั่งให้อ่านต่อ

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ซิงก์ปลั๊กอินรุ่น lite (addons/*-lite) กับตัวเต็ม · การ์ด SKILL.md เขียนมือ ส่วนสคริปต์คัดลอกจากตัวเต็มทุกครั้ง
+// ซิงก์ปลั๊กอินรุ่น lite (plugins-lite/) กับตัวเต็ม · การ์ด SKILL.md เขียนมือ ส่วนสคริปต์คัดลอกจากตัวเต็มทุกครั้ง
 //   node scripts/sync/sync-lite.mjs                     คัดลอกสคริปต์และตัวเรียก calc.mjs ลงทุก skill
 //   node scripts/sync/sync-lite.mjs --check             ไม่เขียนไฟล์ · สำเนาไม่ตรงหรือการ์ดยาวเกิน = ล้ม · ต้นทางเปลี่ยนหลังตรวจการ์ด = เตือน
 //   node scripts/sync/sync-lite.mjs --reviewed <skill>  อ่านต้นทางแล้ว การ์ดยังตรง จดว่าตรวจแล้ว (all = ทุกตัว)
@@ -27,22 +27,22 @@ export function sourceHash(root, folders) {
 // ไฟล์ที่ต้องอยู่ใน scripts/ ของ skill: [{ from, to }]
 export function copiesOf(plugin, skill, { scripts }) {
   if (!scripts) return [];
-  const target = `addons/${plugin}/skills/${skill}/scripts`;
+  const target = `plugins-lite/${plugin}/skills/${skill}/scripts`;
   const copies = scripts.files.map((file) => ({ from: `plugins/${scripts.from}/${file}`, to: `${target}/${file}` }));
   return scripts.calc ? [...copies, { from: LAUNCHER, to: `${target}/calc.mjs` }] : copies;
 }
 
 export function problems(root, map) {
   const errors = [], warnings = [];
-  for (const plugin of readdirSync(join(root, "addons"))) if (plugin.endsWith("-lite") && !map[plugin]) errors.push(`${plugin}: ไม่มีใน ${MAP}`);
+  for (const plugin of readdirSync(join(root, "plugins-lite"))) if (!map[plugin]) errors.push(`${plugin}: ไม่มีใน ${MAP}`);
   for (const [plugin, skills] of Object.entries(map)) {
-    const folder = join(root, "addons", plugin, "skills"), names = Object.keys(skills);
+    const folder = join(root, "plugins-lite", plugin, "skills"), names = Object.keys(skills);
     const present = existsSync(folder) ? readdirSync(folder) : [];
     if (names.length > MAX_SKILLS) errors.push(`${plugin}: ${names.length} skill เกิน ${MAX_SKILLS}`);
     for (const name of present) if (!skills[name]) errors.push(`${plugin}/${name}: ไม่มีใน ${MAP}`);
     for (const [name, skill] of Object.entries(skills)) {
       if (!present.includes(name)) { errors.push(`${plugin}/${name}: ไม่มีโฟลเดอร์`); continue; }
-      const length = read(root, `addons/${plugin}/skills/${name}/SKILL.md`).length;
+      const length = read(root, `plugins-lite/${plugin}/skills/${name}/SKILL.md`).length;
       if (length > MAX_CARD_CHARS) errors.push(`${plugin}/${name}: การ์ดยาว ${length} ตัวอักษร เกิน ${MAX_CARD_CHARS}`);
       for (const { from, to } of copiesOf(plugin, name, skill))
         if (!existsSync(join(root, to)) || read(root, from) !== read(root, to)) errors.push(`${to}: ไม่ตรงกับ ${from} · รัน node scripts/sync/sync-lite.mjs`);

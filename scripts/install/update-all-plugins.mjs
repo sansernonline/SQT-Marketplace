@@ -220,8 +220,8 @@ export function loadMarketplaceCatalog(repoRoot) {
   if (!market || !Array.isArray(market.plugins) || !market.name) {
     throw new Error(`ไม่พบข้อมูล marketplace ใน ${manifestFile} — ต้องรันจากโฟลเดอร์ SQT-Marketplace`);
   }
-  // ส่วนเสริมใน addons/ มีเฉพาะ Claude Code และอัปเดตด้วย claude plugin update เอง
-  const plugins = market.plugins.filter((entry) => !entry.source?.startsWith("./addons/")).map((entry) => {
+  // ชุดเล็กใน plugins-lite/ และส่วนเสริมใน extension/ อัปเดตใน Claude Code ด้วย claude plugin update เอง
+  const plugins = market.plugins.filter((entry) => !/^\.\/(plugins-lite|extension)\//.test(entry.source ?? "")).map((entry) => {
     const pJson = readJsonSafe(join(repoRoot, "plugins", entry.name, ".claude-plugin", "plugin.json"));
     if (!pJson?.version) {
       throw new Error(`อ่านเลขรุ่นของปลั๊กอิน ${entry.name} จาก plugins/${entry.name}/.claude-plugin/plugin.json ไม่ได้`);
@@ -873,10 +873,10 @@ function updateHermesTarget(ctx) {
   if (!wanted.length) return skipped("ยังไม่ได้ติดตั้ง skill ของ SQT ใน Hermes (เติม --install-missing เพื่อติดตั้ง)");
 
   const bundles = join(repoRoot, "dist", "hermes");
-  // โหมดจำลองไม่สร้าง dist/ ใหม่ จึงเทียบกับรุ่นใน plugins/ ซึ่งเป็นรุ่นที่รอบจริงจะได้
-  // ชุดเล็กไม่ต้องสร้าง จึงอ่านรุ่นจาก addons/ ได้ทั้งสองโหมด
-  const versions = dryRun && !lite.length ? Object.fromEntries(catalog.byName) : bundleVersions(bundles, wanted);
-  const source = lite.length ? "addons" : "dist";
+  // โหมดจำลองไม่สร้าง dist/ ใหม่ จึงเทียบกับรุ่นใน plugins/ หรือ plugins-lite/ ซึ่งเป็นรุ่นที่รอบจริงจะได้
+  const sourceVersion = (name) => readJsonSafe(join(repoRoot, "plugins-lite", name, ".claude-plugin", "plugin.json"))?.version;
+  const versions = !dryRun ? bundleVersions(bundles, wanted) : lite.length ? Object.fromEntries(lite.map((name) => [name, sourceVersion(name)])) : Object.fromEntries(catalog.byName);
+  const source = lite.length ? "dist/lite" : "dist";
   const planned = wanted.map((name) => {
     const before = name in installed ? installed[name] ?? "ไม่ทราบรุ่น" : "ยังไม่ติดตั้ง";
     if (!versions[name]) return { plugin: name, before, after: `ไม่พบ ${source}`, action: "failed" };
@@ -894,7 +894,7 @@ function updateHermesTarget(ctx) {
   if (!dryRun && planned.some((change) => change.action === "would-update")) {
     const settle = (toResult) => planned.map((change) => (change.action === "would-update" ? { ...change, ...toResult(change) } : change));
     try {
-      if (planned.some((change) => change.action === "failed")) throw new Error(`${lite.length ? "addons" : "dist/hermes"} มีไม่ครบทุกตัว จึงยังไม่ลงทั้งชุด`);
+      if (planned.some((change) => change.action === "failed")) throw new Error(`${lite.length ? "dist/lite" : "dist/hermes"} มีไม่ครบทุกตัว จึงยังไม่ลงทั้งชุด`);
       const { kept, backup } = installHermes(bundles, hermesHomeDir, wanted);
       changes = settle((change) => ({ action: change.plugin in installed ? "updated" : "installed" }));
       notes.push("พิมพ์ /reload-skills ใน Hermes");
@@ -1245,6 +1245,12 @@ export function findDistVersionMismatches(repoRoot, catalog, selectedNames) {
       mismatches.push(name);
     }
   }
+  // ชุดเล็กไม่อยู่ใน catalog แต่ Hermes ลงจาก dist/lite จึงต้องตรวจด้วย
+  const liteRoot = join(repoRoot, "plugins-lite");
+  const liteVersion = (folder, name) => readJsonSafe(join(repoRoot, folder, name, ".claude-plugin", "plugin.json"))?.version;
+  for (const name of existsSync(liteRoot) ? readdirSync(liteRoot) : []) {
+    if (liteVersion("plugins-lite", name) !== liteVersion("dist/lite", name)) mismatches.push(name);
+  }
   return mismatches;
 }
 
@@ -1254,7 +1260,7 @@ function checkOrBuildDist({ repoRoot, catalog, selectedNames, forceBuild, dryRun
   const stale = findDistVersionMismatches(repoRoot, catalog, selectedNames);
   if (!stale.length && !forceBuild) return;
 
-  const reason = stale.length ? `รุ่นใน dist/ ของ (${stale.join(", ")}) ยังไม่ตรงกับ plugins/` : "ระบุตัวเลือก --build";
+  const reason = stale.length ? `รุ่นใน dist/ ของ (${stale.join(", ")}) ยังไม่ตรงกับต้นฉบับ` : "ระบุตัวเลือก --build";
   if (dryRun) {
     log(`[จำลอง] จะสร้าง dist/ ใหม่ด้วย node scripts/build/build-targets.mjs (${reason})`);
     return;

@@ -138,7 +138,7 @@ function inRepo(run) {
     put(root, "plugins/p/skills/s/SKILL.md", "source\n");
     put(root, "plugins/p/skills/s/scripts/x.mjs", "x\n");
     put(root, "scripts/sync/lite-calc.mjs", "calc\n");
-    put(root, "addons/p-lite/skills/s/SKILL.md", "card\n");
+    put(root, "plugins-lite/p-lite/skills/s/SKILL.md", "card\n");
     for (const { from, to } of copiesOf("p-lite", "s", skill)) put(root, to, readFileSync(join(root, from), "utf8"));
     skill.reviewed = sourceHash(root, skill.source);
     return run(root, { "p-lite": { s: skill } });
@@ -147,18 +147,18 @@ function inRepo(run) {
 
 test("fake repo: clean, also when a copy has CRLF line ends", () => inRepo((root, map) => {
   assert.deepEqual(problems(root, map), { errors: [], warnings: [] });
-  put(root, "addons/p-lite/skills/s/scripts/x.mjs", "x\r\n");
+  put(root, "plugins-lite/p-lite/skills/s/scripts/x.mjs", "x\r\n");
   assert.deepEqual(problems(root, map), { errors: [], warnings: [] });
 }));
 
 test("fake repo: a lite plugin that is not in the map is an error", () => inRepo((root, map) => {
-  put(root, "addons/new-lite/skills/s/SKILL.md", "card\n");
+  put(root, "plugins-lite/new-lite/skills/s/SKILL.md", "card\n");
   assert.deepEqual(problems(root, map).errors.map((line) => line.split(":")[0]), ["new-lite"]);
 }));
 
 test("fake repo: a changed or missing copy is an error", () => inRepo((root, map) => {
-  put(root, "addons/p-lite/skills/s/scripts/x.mjs", "edited\n");
-  rmSync(join(root, "addons/p-lite/skills/s/scripts/calc.mjs"));
+  put(root, "plugins-lite/p-lite/skills/s/scripts/x.mjs", "edited\n");
+  rmSync(join(root, "plugins-lite/p-lite/skills/s/scripts/calc.mjs"));
   const { errors, warnings } = problems(root, map);
   assert.equal(errors.length, 2);
   assert.ok(errors[0].includes("scripts/x.mjs") && errors[1].includes("scripts/calc.mjs"), errors.join("\n"));
@@ -174,9 +174,9 @@ test("fake repo: a changed source card is a warning only", () => inRepo((root, m
 }));
 
 test("fake repo: a card over 2200 characters is an error", () => inRepo((root, map) => {
-  put(root, "addons/p-lite/skills/s/SKILL.md", "a".repeat(2200));
+  put(root, "plugins-lite/p-lite/skills/s/SKILL.md", "a".repeat(2200));
   assert.deepEqual(problems(root, map).errors, []);
-  put(root, "addons/p-lite/skills/s/SKILL.md", "a".repeat(2201));
+  put(root, "plugins-lite/p-lite/skills/s/SKILL.md", "a".repeat(2201));
   const { errors } = problems(root, map);
   assert.equal(errors.length, 1);
   assert.match(errors[0], /2201/);
@@ -184,7 +184,7 @@ test("fake repo: a card over 2200 characters is an error", () => inRepo((root, m
 
 test("fake repo: 11 skills is an error, 10 is not", () => inRepo((root, map) => {
   const add = (name) => {
-    put(root, `addons/p-lite/skills/${name}/SKILL.md`, "card\n");
+    put(root, `plugins-lite/p-lite/skills/${name}/SKILL.md`, "card\n");
     map["p-lite"][name] = { source: ["p/skills/s"], reviewed: map["p-lite"].s.reviewed };
   };
   for (let i = 2; i <= 10; i++) add(`s${i}`);
@@ -196,15 +196,15 @@ test("fake repo: 11 skills is an error, 10 is not", () => inRepo((root, map) => 
 }));
 
 test("fake repo: a folder missing from the map and a mapped skill without a folder are errors", () => inRepo((root, map) => {
-  put(root, "addons/p-lite/skills/extra/SKILL.md", "card\n");
+  put(root, "plugins-lite/p-lite/skills/extra/SKILL.md", "card\n");
   map["p-lite"].gone = { source: ["p/skills/s"] };
   const { errors } = problems(root, map);
   assert.equal(errors.length, 2);
   assert.ok(errors[0].startsWith("p-lite/extra:") && errors[1].startsWith("p-lite/gone:"), errors.join("\n"));
 }));
 
-const calculators = readdirSync(join(ROOT, "addons")).filter((plugin) => plugin.endsWith("-lite")).flatMap((plugin) =>
-  readdirSync(join(ROOT, "addons", plugin, "skills")).map((skill) => join(ROOT, "addons", plugin, "skills", skill)))
+const calculators = readdirSync(join(ROOT, "plugins-lite")).flatMap((plugin) =>
+  readdirSync(join(ROOT, "plugins-lite", plugin, "skills")).map((skill) => join(ROOT, "plugins-lite", plugin, "skills", skill)))
   .filter((folder) => existsSync(join(folder, "scripts", "calc.json")));
 const calc = (folder, words) => spawnSync(process.execPath, [join(folder, "scripts", "calc.mjs"), ...words], { encoding: "utf8" });
 const exampleOf = (folder) => JSON.parse(readFileSync(join(folder, "scripts", "calc.json"), "utf8")).example;
@@ -223,7 +223,7 @@ for (const folder of calculators) test(`example runs and is on the card: ${folde
 });
 
 test("wrong names that a small model types stop with the right name", () => {
-  const at = (path) => join(ROOT, "addons", path);
+  const at = (path) => join(ROOT, "plugins-lite", path);
   const tax = at("trading-finance-lite/skills/income-tax");
   for (const [folder, words, says] of [
     [tax, ["salary=720000", "rmf=50000"], /buy\.rmf/],
@@ -240,7 +240,7 @@ test("wrong names that a small model types stop with the right name", () => {
 });
 
 test("a value in the wrong unit stops instead of printing a wrong number", () => {
-  const at = (path) => join(ROOT, "addons", path);
+  const at = (path) => join(ROOT, "plugins-lite", path);
   const total = at("e-commerce-lite/skills/document-total"), debt = ["budget=8000", "debts.0.balance=50000"];
   const move = ["balance=2400000", "payment=18000", "options.0.cost=28200"];
   for (const [folder, words, says] of [
@@ -269,7 +269,7 @@ test("a value in the wrong unit stops instead of printing a wrong number", () =>
 });
 
 test("a bad value exits 1 and prints the example line", () => {
-  const folder = join(ROOT, "addons/trading-finance-lite/skills/position-size");
+  const folder = join(ROOT, "plugins-lite/trading-finance-lite/skills/position-size");
   const run = calc(folder, ["capital=abc", "entry=20", "stop=19"]);
   assert.equal(run.status, 1);
   assert.ok(run.stderr.includes(`Example: node calc.mjs ${exampleOf(folder)}`), run.stderr);

@@ -6,7 +6,7 @@
 
 ## สิ่งที่ plugin ทำกับเครื่อง
 
-มีเพียง plugin `superuser` ที่มี hook (`plugins/superuser/hooks/hooks.json`) · อีก 5 plugin (`e-commerce` · `graphic-design` · `personal-life` · `software-development` · `trading-finance`) มีไฟล์ข้อความ (skill · agent · playbook) กับสคริปต์ที่ Claude รันเมื่องานต้องใช้ ไม่มี hook และไม่มีอะไรรันเอง · ส่วนเสริม `weekly-lessons` ใน `addons/` มี hook ของตัวเองที่อ่าน log ในเครื่องและเขียนไฟล์สถานะ `weekly-lessons.json` ไม่ใช้เครือข่าย
+มีเพียง plugin `superuser` ที่มี hook (`plugins/superuser/hooks/hooks.json`) · อีก 5 plugin (`e-commerce` · `graphic-design` · `personal-life` · `software-development` · `trading-finance`) มีไฟล์ข้อความ (skill · agent · playbook) กับสคริปต์ที่ Claude รันเมื่องานต้องใช้ ไม่มี hook และไม่มีอะไรรันเอง · ส่วนเสริม `weekly-lessons` ใน `extension/` มี hook ของตัวเองที่อ่าน log ในเครื่องและเขียนไฟล์สถานะ `weekly-lessons.json` ไม่ใช้เครือข่าย
 
 | ส่วนของ hook | อ่าน | เขียน | รันอะไร |
 |---|---|---|---|

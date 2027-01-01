@@ -1,0 +1,13 @@
+{
+  "script": "stock-calc.mjs",
+  "each": {
+    "skus": {
+      "reserved": 0
+    }
+  },
+  "text": [
+    "sku"
+  ],
+  "fields": ["skus.#.sku", "skus.#.on_hand", "skus.#.reserved", "skus.#.avg_daily", "skus.#.max_daily", "skus.#.lead_avg", "skus.#.lead_max", "skus.#.cover_days", "skus.#.on_order", "skus.#.orders_per_day", "skus.#.syncs_per_day", "skus.#.unit_cost", "skus.#.days_since_sale"],
+  "example": "skus.0.sku=BAG skus.0.on_hand=100 skus.0.avg_daily=4 skus.0.max_daily=9 skus.0.lead_avg=10 skus.0.lead_max=14 skus.0.cover_days=45"
+}

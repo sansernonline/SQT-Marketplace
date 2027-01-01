@@ -1,0 +1,16 @@
+{
+  "name": "trading-finance-lite",
+  "version": "1.1.2",
+  "description": "Short-card edition of trading-finance for small local models (about 4B to 9B). Position size, debt payoff, refinance, Thai income tax, rebalancing, retirement saving, stock ratios, fund fees, trade review and scam checks. General information, not advice. Exact work is done by scripts. Use it instead of trading-finance, not together with it.",
+  "author": {
+    "name": "Square Tech Solutions Co., Ltd."
+  },
+  "homepage": "https://github.com/sansernonline/SQT-Marketplace",
+  "repository": "https://github.com/sansernonline/SQT-Marketplace",
+  "license": "LicenseRef-SQT-Proprietary",
+  "keywords": [
+    "lite",
+    "small-model",
+    "local-llm"
+  ]
+}

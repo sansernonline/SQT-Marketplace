@@ -78,7 +78,7 @@ jobs:
           node --test plugins/superuser/hooks/statusline.test.mjs plugins/superuser/hooks/compact-keep.test.mjs
           node --test plugins/superuser/skills/handoff/scripts/save-state.test.mjs
           node --test plugins/superuser/hooks/lib/chat-queue.test.mjs plugins/superuser/hooks/lib/typed-paths.test.mjs plugins/superuser/hooks/lib/standing-allow.test.mjs plugins/superuser/hooks/lib/auto-clean.test.mjs plugins/superuser/hooks/lib/modules-listed.test.mjs plugins/superuser/hooks/lib/skill-router.test.mjs
-          node --test addons/weekly-lessons/hooks/weekly-lessons.test.mjs
+          node --test extension/weekly-lessons/hooks/weekly-lessons.test.mjs
           node scripts/sync/sync-lite.mjs --check
           node --test scripts/sync/sync-lite.test.mjs
           node --test scripts/install/install-statusline.test.mjs

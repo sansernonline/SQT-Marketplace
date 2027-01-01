@@ -508,15 +508,37 @@ test("Claude CLI รายงานล้มเหลวเมื่อคำส
     assert.equal(readFileSync(join(home, ".claude/CLAUDE.md"), "utf8"), "my own rules");
   }));
 
-test("Hermes ที่ลงชุดเล็กอัปเดตจาก addons และไม่สลับเป็นชุดเต็ม", () =>
+test("แก้เฉพาะ plugins-lite แล้วอัปเดต Hermes ต้องสร้าง dist ใหม่ก่อนลง", () =>
+  withSandbox((root) => {
+    const repo = seedMiniRepo(root, "4.27.0");
+    const release = (folder, version) => {
+      putFile(repo, `${folder}/superuser-lite/.claude-plugin/plugin.json`, JSON.stringify({ version }));
+      putFile(repo, `${folder}/superuser-lite/skills/fix-bug/SKILL.md`, version);
+    };
+    release("plugins-lite", "1.0.0");
+    release("dist/lite", "1.0.0");
+    putFile(repo, "scripts/build/build-targets.mjs", 'import { cpSync } from "node:fs";\ncpSync("plugins-lite", "dist/lite", { recursive: true });\n');
+    const hermesHomeDir = join(root, "hermes");
+    mkdirSync(hermesHomeDir);
+    install(join(repo, "dist", "hermes"), hermesHomeDir, ["superuser-lite"]);
+
+    release("plugins-lite", "1.1.0");
+    const result = updateAllPlugins({ repoRoot: repo, homeDir: join(root, "home"), env: {}, hermesHomeDir, targets: "hermes", log: () => {} }).results[0];
+    assert.equal(result.status, "updated");
+    assert.equal(readFileSync(join(hermesHomeDir, "skills", "sqt-marketplace", "fix-bug", "SKILL.md"), "utf8"), "1.1.0");
+  }));
+
+test("Hermes ที่ลงชุดเล็กอัปเดตจาก dist/lite และไม่สลับเป็นชุดเต็ม", () =>
   withSandbox((root) => {
     const repo = seedMiniRepo(root, "4.27.0");
     putFile(repo, "dist/hermes/superuser/skills/superuser-skill/SKILL.md", "full");
-    const addon = (version, text) => {
-      putFile(repo, "addons/superuser-lite/.claude-plugin/plugin.json", JSON.stringify({ version }));
-      putFile(repo, "addons/superuser-lite/skills/fix-bug/SKILL.md", text);
+    const release = (version, text) => {
+      for (const folder of ["plugins-lite", "dist/lite"]) {
+        putFile(repo, `${folder}/superuser-lite/.claude-plugin/plugin.json`, JSON.stringify({ version }));
+        putFile(repo, `${folder}/superuser-lite/skills/fix-bug/SKILL.md`, text);
+      }
     };
-    addon("1.0.0", "old");
+    release("1.0.0", "old");
     const hermesHomeDir = join(root, "hermes");
     const target = join(hermesHomeDir, "skills", "sqt-marketplace");
     mkdirSync(hermesHomeDir);
@@ -525,7 +547,7 @@ test("Hermes ที่ลงชุดเล็กอัปเดตจาก add
       updateAllPlugins({ repoRoot: repo, homeDir: join(root, "home"), env: {}, hermesHomeDir, targets: "hermes", checkDist: false, log: () => {}, ...extra }).results[0];
 
     assert.equal(update().status, "up-to-date");
-    addon("1.1.0", "new");
+    release("1.1.0", "new");
     assert.equal(update({ dryRun: true }).status, "dry-run");
     const updated = update();
     assert.equal(updated.status, "updated");
@@ -537,9 +559,9 @@ test("Hermes ที่ลงชุดเล็กอัปเดตจาก add
     assert.match(asked.notes.join(" "), /เฉพาะชุดเล็ก/);
     assert.equal(existsSync(join(target, "superuser-skill")), false);
 
-    rmSync(join(repo, "addons"), { recursive: true });
+    rmSync(join(repo, "dist", "lite"), { recursive: true });
     const gone = update();
     assert.equal(gone.status, "failed");
-    assert.equal(gone.changes[0].after, "ไม่พบ addons");
+    assert.equal(gone.changes[0].after, "ไม่พบ dist/lite");
     assert.equal(existsSync(join(target, "fix-bug")), true);
   }));

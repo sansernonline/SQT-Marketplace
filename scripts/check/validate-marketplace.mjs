@@ -884,10 +884,11 @@ if (!existsSync(pluginsDir)) { console.error(`ไม่พบ ${pluginsDir}`); p
 const plugins = readdirSync(pluginsDir).filter(d => !d.startsWith('.') && statSync(join(pluginsDir, d)).isDirectory());
 try { mpEntries = JSON.parse(readFileSync(join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8')).plugins ?? []; } catch { mpEntries = []; }
 plugins.forEach(p => checkPlugin(join(pluginsDir, p)));
-// ส่วนเสริมที่ติดตั้งแยก ไม่มี dist และไม่นับรวมในตัวเลขของ README
-const addonsDir = join(ROOT, 'addons');
-const addons = existsSync(addonsDir) ? readdirSync(addonsDir).filter(d => statSync(join(addonsDir, d)).isDirectory()) : [];
-addons.forEach(a => checkPlugin(join(addonsDir, a)));
+// รุ่น lite และส่วนเสริมที่ติดตั้งแยก ไม่นับรวมในตัวเลขของ README
+const separate = ['plugins-lite', 'extension'].map(d => join(ROOT, d)).filter(existsSync)
+  .flatMap(dir => readdirSync(dir).map(name => ({ name, path: join(dir, name) }))).filter(p => statSync(p.path).isDirectory());
+separate.forEach(p => checkPlugin(p.path));
+const separateNames = separate.map(p => p.name);
 
 // marketplace.json ต้องมี plugin ครบทุกตัวที่มีอยู่จริง
 const mp = join(ROOT, '.claude-plugin', 'marketplace.json');
@@ -896,8 +897,8 @@ if (existsSync(mp)) {
   try {
     const j = JSON.parse(readFileSync(mp, 'utf8'));
     const listed = new Set((j.plugins ?? []).map(p => p.name));
-    for (const p of [...plugins, ...addons]) if (!listed.has(p)) err(mp, `ไม่ได้ประกาศ plugin "${p}" ที่มีอยู่จริงในโฟลเดอร์`);
-    for (const n of listed) if (!plugins.includes(n) && !addons.includes(n)) err(mp, `ประกาศ plugin "${n}" ที่ไม่มีโฟลเดอร์จริง`);
+    for (const p of [...plugins, ...separateNames]) if (!listed.has(p)) err(mp, `ไม่ได้ประกาศ plugin "${p}" ที่มีอยู่จริงในโฟลเดอร์`);
+    for (const n of listed) if (!plugins.includes(n) && !separateNames.includes(n)) err(mp, `ประกาศ plugin "${n}" ที่ไม่มีโฟลเดอร์จริง`);
   } catch (e) { err(mp, `JSON พัง: ${e.message}`); }
 } else err(mp, 'ไม่มี marketplace.json');
 

@@ -124,14 +124,14 @@ function liteSample(t) {
   const put = (rel, text) => { mkdirSync(join(root, rel, ".."), { recursive: true }); writeFileSync(join(root, rel), text); };
   put("dist/hermes/superuser/skills/superuser/SKILL.md", "full");
   put("dist/antigravity/superuser/plugin.json", JSON.stringify({ version: "5.0.0" }));
-  put("addons/superuser-lite/skills/fix-bug/SKILL.md", "lite");
-  put("addons/superuser-lite/skills/fix-bug/scripts/run.py", "print(1)");
-  put("addons/superuser-lite/.claude-plugin/plugin.json", JSON.stringify({ version: "1.0.0" }));
+  put("dist/lite/superuser-lite/skills/fix-bug/SKILL.md", "lite");
+  put("dist/lite/superuser-lite/skills/fix-bug/scripts/run.py", "print(1)");
+  put("dist/lite/superuser-lite/.claude-plugin/plugin.json", JSON.stringify({ version: "1.0.0" }));
   mkdirSync(join(root, "hermes"));
   return { root, bundles: join(root, "dist", "hermes"), home: join(root, "hermes"), target: join(root, "hermes", "skills", "sqt-marketplace") };
 }
 
-test("ชุดเล็กอ่านจาก addons และจดรุ่นแบบเดียวกับชุดเต็ม", (t) => {
+test("ชุดเล็กอ่านจาก dist/lite และจดรุ่นแบบเดียวกับชุดเต็ม", (t) => {
   const { bundles, home, target } = liteSample(t);
   assert.equal(install(bundles, home, ["superuser-lite"]).count, 1);
   assert.equal(readFileSync(join(target, "fix-bug", "scripts", "run.py"), "utf8"), "print(1)");
@@ -139,7 +139,7 @@ test("ชุดเล็กอ่านจาก addons และจดรุ่
 });
 test("การ์ดชุดเล็กได้ที่อยู่เต็มของสคริปต์ และลงซ้ำไม่ถือว่าถูกแก้", (t) => {
   const { bundles, home, target } = liteSample(t);
-  writeFileSync(join(bundles, "..", "..", "addons", "superuser-lite", "skills", "fix-bug", "SKILL.md"), "python <skill folder>/scripts/run.py a=1");
+  writeFileSync(join(bundles, "..", "lite", "superuser-lite", "skills", "fix-bug", "SKILL.md"), "python <skill folder>/scripts/run.py a=1");
   install(bundles, home, ["superuser-lite"]);
   const card = readFileSync(join(target, "fix-bug", "SKILL.md"), "utf8");
   const script = /^python "?(.+?\/run\.py)"? a=1$/.exec(card)[1];
@@ -160,10 +160,10 @@ test("คำอธิบายเหลือคำที่ผู้ใช้�
   assert.equal(short("Use for pay"), "Use for pay");
   assert.equal(short("Use for pay, เงินเดือน, " + "ก".repeat(60)), "เงินเดือน");
 });
-test("การ์ดจริงทุกใบใน addons แปลงแล้วไม่เหลือที่ว่างให้เดา", () => {
-  const addons = fileURLToPath(new URL("../../addons/", import.meta.url));
-  for (const plugin of readdirSync(addons).filter((name) => name.endsWith("-lite"))) for (const name of readdirSync(join(addons, plugin, "skills"))) {
-    const card = adaptCard(readFileSync(join(addons, plugin, "skills", name, "SKILL.md"), "utf8"), "/h/" + name);
+test("การ์ดจริงทุกใบใน plugins-lite แปลงแล้วไม่เหลือที่ว่างให้เดา", () => {
+  const source = fileURLToPath(new URL("../../plugins-lite/", import.meta.url));
+  for (const plugin of readdirSync(source)) for (const name of readdirSync(join(source, plugin, "skills"))) {
+    const card = adaptCard(readFileSync(join(source, plugin, "skills", name, "SKILL.md"), "utf8"), "/h/" + name);
     assert.doesNotMatch(card, /<skill folder>/, name);
     const description = /^description: (.+)$/m.exec(card)[1];
     assert.ok(description.length <= 60 && /[ก-๙]/.test(description), name + ": " + description);
