@@ -16,7 +16,7 @@ Always run the script before you answer, even when the question looks easy. Do n
 4. Second person: use `employees.1.`
 5. Answer from the output: social security, tax per month, net pay. Say the date the rates were checked, as printed.
 
-The result does not include bonus, overtime, or someone who starts in the middle of the year. From 1 Jan 2027 a firm with 10 or more people and no provident fund may also deduct กองทุนสงเคราะห์ลูกจ้าง; that is not in the result either. Say this.
+The result does not include bonus, overtime, or someone who starts in the middle of the year. From 1 Jan 2027 a firm with 10 or more people and no provident fund must also deduct กองทุนสงเคราะห์ลูกจ้าง; that is not in the result either. Say this.
 
 Example answer: รับสุทธิ 47,420.83 บาท (หักประกันสังคม 875 และภาษี 1,704.17)
 

@@ -6,9 +6,10 @@ Use to check ad words before posting, คำโฆษณาเกินจริ
 
 1. Take out every sentence that says something good about the product. Include the words on the picture and the hashtags.
 2. Mark a sentence `ต้องแก้` if it has one of these:
-   - the most, the best, number one: ที่สุด · ดีที่สุด · อันดับ 1 · หนึ่งเดียว
+   - the most, the best, number one: ที่สุด · ดีที่สุด · อันดับ 1 · ที่หนึ่ง · หนึ่งเดียว · สูงสุด · สุดยอด
    - magic: มหัศจรรย์ · ปาฏิหาริย์ · วิเศษ
    - cures or changes the body: รักษา · หายขาด · ลดน้ำหนัก · ผิวขาว · ลดริ้วรอย · ดีท็อกซ์ · เพิ่มภูมิ
+   - sure and safe: ปลอดภัย · ไม่มีผลข้างเคียง · เห็นผลเร็ว · อย. รับรอง · หมดกังวล
    - sure profit: การันตีกำไร · ไม่มีความเสี่ยง
    - says another brand is worse
    - a number or "เหลือ 3 ชิ้น" that the user cannot prove

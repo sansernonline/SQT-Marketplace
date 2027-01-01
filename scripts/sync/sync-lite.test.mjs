@@ -236,6 +236,10 @@ test("wrong names that a small model types stop with the right name", () => {
   }
   assert.equal(calc(at("trading-finance-lite/skills/refinance"), ["balance=2400000", "payment=18000", "stay.rate=6.5", "options.0.cost=28200", "options.0.rates.0.months=12", "options.0.rates.0.rate=2.5", "options.0.rates.1.rate=4.5"]).status, 0);
   assert.match(calc(tax, ["salary=720000", "year=2570"]).stdout, /2570/);
+  // A fund bought now falls under the 2570 cap; only an explicit 2569 uses the old one
+  assert.match(calc(tax, ["salary=2000000", "buy.thaiesg=300000"]).stdout, /ประหยัด 25,000/);
+  assert.match(calc(tax, ["salary=2000000", "buy.thaiesg=300000", "year=2569"]).stdout, /ประหยัด 75,000/);
+  assert.match(calc(tax, ["salary=720000", "deductions.child=2"]).stderr, /not how many people/);
   assert.equal(calc(at("personal-life-lite/skills/electricity-check"), ["months.1.units=300", "months.2.units=310", "months.3.units=290", "months.4.units=420"]).status, 0);
 });
 

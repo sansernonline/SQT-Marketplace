@@ -9,13 +9,14 @@ Always run the script before you answer, even when the question looks easy. Do n
 
 1. Get `salary` = income for the whole year in baht. Monthly pay × 12.
 2. Get what they already pay, for the year. Type every one the user names: `deductions.socialSecurity` (ประกันสังคม) · `deductions.pvd` (กองทุนสำรองเลี้ยงชีพ) · `deductions.lifeInsurance` (เบี้ยประกันชีวิต) · `deductions.ownHealth` (เบี้ยประกันสุขภาพตัวเอง)
+   Family, in baht, not how many people: `deductions.spouse=60000` (husband or wife with no income) · `deductions.child` = 30000 × children (a 2nd child or later born in 2561 or after: 60000) · `deductions.parents` = 30000 × parents supported (age 60 or more)
 3. Get what they plan to buy: `buy.rmf` · `buy.thaiesg`
-4. Tax for 2570 or a plan for next year: add `year=2570`. Without it the script uses 2569.
+4. Always write the year. Income of 2570, or a fund bought from 1 Jan 2570, which includes buying now: `year=2570`. Filing the income of 2569: `year=2569`.
 5. Run, with only the items the user gave:
-`node <skill folder>/scripts/calc.mjs salary=720000 deductions.socialSecurity=10500 buy.rmf=50000`
+`node <skill folder>/scripts/calc.mjs year=2570 salary=720000 deductions.socialSecurity=10500 buy.rmf=50000`
 6. The 60,000 personal deduction and the expense deduction are already in. Do not add them.
 7. Answer from the output: tax before, tax after, money saved, and the tax year printed on the first line.
 
-Example answer: ภาษีปี 2569 คือ 34,925 บาท ถ้าซื้อ RMF 50,000 บาท เหลือ 27,450 บาท ประหยัด 7,475 บาท
+Example answer: ภาษีปี 2570 คือ 34,925 บาท ถ้าซื้อ RMF 50,000 บาท เหลือ 27,450 บาท ประหยัด 7,475 บาท
 
 Never tell the user to buy a fund only for tax. End with: ข้อมูลทั่วไป ตรวจกับกรมสรรพากรก่อนยื่น

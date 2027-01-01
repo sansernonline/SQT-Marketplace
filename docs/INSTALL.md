@@ -535,6 +535,7 @@ node scripts/install/install-hermes.mjs --profile small superuser-lite e-commerc
 ```
 
 - Claude Code: `claude plugin install e-commerce-lite@sqt-marketplace`
+- อัปเดต: สคริปต์อัปเดตของ repo อัปเดตรุ่น lite ให้เฉพาะ Hermes · Codex, Gemini CLI, Antigravity และ Kimi ต้องติดตั้งซ้ำเองหลังดึงโค้ดใหม่
 
 **ผลวัดใน LM Studio** (2026-12-30 · context 8,192 · temperature 0 · ข้อละ 1 รอบ)
 

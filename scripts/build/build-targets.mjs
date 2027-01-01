@@ -437,7 +437,7 @@ function buildChatWebLite(p) {
   write(join(dir, "instructions.md"), `You help with the tasks below. Each task has a card in the knowledge files.
 
 1. Find the card that fits the question. Read it before you answer, then follow its steps.
-2. Scripts cannot run on this page. When a card says to run a script, ask for the missing values, then give the user the full command to run on their own computer. Say that the result must come from that command. Do not calculate it yourself.
+2. Scripts cannot run on this page. When a card says to run a script, do not calculate it yourself and do not show the command. Say that this page cannot calculate it, and that the ${p.plugin} plugin installed on a computer can: https://github.com/sansernonline/SQT-Marketplace/blob/main/docs/INSTALL.md. Then help with the parts of the card that need no script.
 3. Answer in the language of the user. Thai question: answer in Thai only.
 4. No card fits: say so, then help with what you know.
 
@@ -485,7 +485,7 @@ function liteChatWebReadme() {
 
 1 โฟลเดอร์ \`<plugin>-lite/assistant/\` = ผู้ช่วย 1 ตัว มี \`instructions.md\` กับ \`knowledge/\` วิธีอัปโหลดเหมือนตัวปกติ ดู [chat-web/README.md](../../chat-web/README.md)
 
-หน้าเว็บรันสคริปต์ไม่ได้ งานคำนวณจึงได้เป็นคำสั่งให้ไปรันในเครื่อง · โมเดลบนเว็บเป็นโมเดลใหญ่ แนะนำให้ใช้ตัวปกติ
+หน้าเว็บรันสคริปต์ไม่ได้ ผู้ช่วยจึงไม่คำนวณให้ และบอกให้ติดตั้ง plugin ในเครื่องแทน · โมเดลบนเว็บเป็นโมเดลใหญ่ แนะนำให้ใช้ตัวปกติ
 `);
 }
 
