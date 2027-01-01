@@ -25,16 +25,16 @@
 
 ## รุ่น lite
 
-สำหรับโมเดลเล็กในเครื่อง (ราว 4B–9B) อยู่ที่ `lite/<plugin>-lite/` แยกจากตัวปกติ ใช้แทนตัวปกติ อย่าลงปนกัน · Hermes: `node scripts/install/install-hermes.mjs --profile <ชื่อ> superuser-lite` · วิธีเลือก: [docs/INSTALL.md](../docs/INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก)
+สำหรับโมเดลเล็กในเครื่อง (ราว 4B–9B) อยู่ใน `lite/` แบ่งโฟลเดอร์ตามเครื่องมือเหมือนตารางบน เช่น `lite/codex/<plugin>-lite/` และ `lite/claude-web/<plugin>-lite.zip` วิธีใช้เหมือนกัน · ใช้แทนตัวปกติ อย่าลงปนกัน · Hermes: `node scripts/install/install-hermes.mjs --profile <ชื่อ> superuser-lite` · วิธีเลือก: [docs/INSTALL.md](../docs/INSTALL.md#รุ่น-lite-สำหรับโมเดลเล็ก)
 
-| plugin | รุ่น | skill |
-|---|---|---:|
-| `e-commerce-lite` | 1.1.3 | 10 |
-| `graphic-design-lite` | 1.1.1 | 10 |
-| `personal-life-lite` | 1.1.2 | 10 |
-| `software-development-lite` | 1.1.1 | 10 |
-| `superuser-lite` | 1.1.2 | 10 |
-| `trading-finance-lite` | 1.1.2 | 10 |
+| plugin | รุ่น | skill | ขนาด zip |
+|---|---|---:|---:|
+| `e-commerce-lite` | 1.1.4 | 10 | 205 KB |
+| `graphic-design-lite` | 1.1.2 | 10 | 55 KB |
+| `personal-life-lite` | 1.1.2 | 10 | 94 KB |
+| `software-development-lite` | 1.1.2 | 10 | 25 KB |
+| `superuser-lite` | 1.1.3 | 10 | 84 KB |
+| `trading-finance-lite` | 1.1.3 | 10 | 315 KB |
 
 ไฟล์ .zip ภายใน skill (เช่นคลังไอคอน) ไม่อยู่ใน `claude-web/` เพราะหน้าเว็บแตกไฟล์ไม่ได้ · ชุด codex · gemini-cli · antigravity · kimi · hermes มีครบ
 

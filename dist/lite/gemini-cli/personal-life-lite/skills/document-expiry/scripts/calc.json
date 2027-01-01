@@ -1,0 +1,13 @@
+{
+  "script": "due-dates.mjs",
+  "each": {
+    "items": {
+      "lead_days": 30
+    }
+  },
+  "text": [
+    "name"
+  ],
+  "fields": ["today", "items.#.name", "items.#.end_date", "items.#.lead_days"],
+  "example": "items.0.name=พาสปอร์ต items.0.end_date=2027-02-01 items.0.lead_days=120"
+}

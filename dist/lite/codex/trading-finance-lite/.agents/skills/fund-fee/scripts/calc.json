@@ -1,0 +1,38 @@
+{
+  "script": "money-calc.mjs",
+  "args": [
+    "fee"
+  ],
+  "each": {
+    "funds": {}
+  },
+  "text": [
+    "name"
+  ],
+  "max": {
+    "years": 60,
+    "grossReturnPct": 15,
+    "funds.#.terPct": 10
+  },
+  "fields": [
+    "amount",
+    "years",
+    "grossReturnPct",
+    "funds.#.name",
+    "funds.#.terPct"
+  ],
+  "example": "amount=100000 years=25 grossReturnPct=7 funds.0.name=A funds.0.terPct=0.3 funds.1.name=B funds.1.terPct=1.8",
+  "min": {
+    "grossReturnPct": [
+      0.5,
+      "Write 5% as 5, not 0.05"
+    ],
+    "funds.#.terPct": [
+      0.05,
+      "Write 1.8% as 1.8, not 0.018. The factsheet really says less than 0.05%: use 0.05 and say so"
+    ]
+  },
+  "input": {
+    "grossReturnPct": 7
+  }
+}

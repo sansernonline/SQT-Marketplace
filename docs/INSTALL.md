@@ -506,7 +506,7 @@ skills:
 
 ### รุ่น lite สำหรับโมเดลเล็ก
 
-ทุก plugin มีรุ่น `-lite` ใน `dist/lite/` (ต้นฉบับอยู่ `plugins-lite/`) สำหรับโมเดลที่รันในเครื่อง (ราว 4B–9B ใน LM Studio หรือ Ollama)
+ทุก plugin มีรุ่น `-lite` ใน `dist/lite/` (ต้นฉบับอยู่ `plugins-lite/`) สำหรับโมเดลที่รันในเครื่อง (ราว 4B–9B ใน LM Studio หรือ Ollama) · ข้างในแบ่งตามเครื่องมือเหมือน `dist/` ติดตั้งด้วยวิธีเดียวกับตัวเต็ม แค่เปลี่ยนที่อยู่ เช่น `gemini extensions install ./dist/lite/gemini-cli/superuser-lite`
 
 | | ตัวเต็ม | รุ่น lite |
 |---|---|---|
@@ -535,6 +535,7 @@ node scripts/install/install-hermes.mjs --profile small superuser-lite e-commerc
 ```
 
 - Claude Code: `claude plugin install e-commerce-lite@sqt-marketplace`
+- อัปเดต: สคริปต์อัปเดตของ repo อัปเดตรุ่น lite ให้เฉพาะ Hermes · Codex, Gemini CLI, Antigravity และ Kimi ต้องติดตั้งซ้ำเองหลังดึงโค้ดใหม่
 
 **ผลวัดใน LM Studio** (2026-12-30 · context 8,192 · temperature 0 · ข้อละ 1 รอบ)
 

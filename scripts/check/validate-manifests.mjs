@@ -87,41 +87,46 @@ export function checkManifests(root, { dist = true } = {}) {
 
   if (dist && isDir(join(root, 'dist'))) {
     const fix = 'รัน node scripts/build/build-targets.mjs แล้ว commit dist/';
-    for (const n of names) {
-      const v = versions[n];
+    const liteDir = join(root, 'plugins-lite');
+    const liteNames = isDir(liteDir) ? readdirSync(liteDir).filter((d) => isDir(join(liteDir, d))) : [];
+    const liteVersion = (n) => readJson(join(liteDir, n, '.claude-plugin/plugin.json'), problems, `plugins-lite/${n}/.claude-plugin/plugin.json`)?.version;
+    // dist/ ของตัวปกติ กับ dist/lite/ ของรุ่น lite แบ่งโฟลเดอร์ตามเครื่องมือเหมือนกัน
+    const builds = [...names.map((n) => ({ n, v: versions[n], base: 'dist' })), ...liteNames.map((n) => ({ n, v: liteVersion(n), base: 'dist/lite' }))];
+    for (const { n, v, base } of builds) {
       const sameVer = (rel, got) => { if (v && got !== v) problems.push(`${rel} · รุ่น ${got} แต่ plugin.json เป็น ${v} — dist เก่า ${fix}`); };
-      const gRel = `dist/gemini-cli/${n}/gemini-extension.json`;
+      const gRel = `${base}/gemini-cli/${n}/gemini-extension.json`;
       const g = existsSync(join(root, gRel)) ? readJson(join(root, gRel), problems, gRel) : (problems.push(`${gRel} · ไม่มีไฟล์ — ${fix}`), null);
       if (g) {
         inspected++;
         if (g.name !== `sqt-${n}`) problems.push(`${gRel} · name "${g.name}" ควรเป็น sqt-${n}`);
         sameVer(gRel, g.version);
-        if (g.contextFileName && !existsSync(join(root, 'dist/gemini-cli', n, g.contextFileName))) problems.push(`${gRel} · contextFileName ${g.contextFileName} ไม่มีไฟล์`);
+        if (g.contextFileName && !existsSync(join(root, base, 'gemini-cli', n, g.contextFileName))) problems.push(`${gRel} · contextFileName ${g.contextFileName} ไม่มีไฟล์`);
       }
-      const aRel = `dist/antigravity/${n}/plugin.json`;
+      const aRel = `${base}/antigravity/${n}/plugin.json`;
       const a = existsSync(join(root, aRel)) ? readJson(join(root, aRel), problems, aRel) : (problems.push(`${aRel} · ไม่มีไฟล์ — ${fix}`), null);
       if (a) {
         inspected++;
         if (a.name !== `sqt-${n}`) problems.push(`${aRel} · name "${a.name}" ควรเป็น sqt-${n}`);
         sameVer(aRel, a.version);
-        if (!existsSync(join(root, 'dist/antigravity', n, 'rules/AGENTS.md'))) problems.push(`${aRel} · ไม่มี rules/AGENTS.md`);
+        if (!existsSync(join(root, base, 'antigravity', n, 'rules/AGENTS.md'))) problems.push(`${aRel} · ไม่มี rules/AGENTS.md`);
       }
-      const kRel = `dist/kimi/${n}/kimi.plugin.json`;
+      const kRel = `${base}/kimi/${n}/kimi.plugin.json`;
       const k = existsSync(join(root, kRel)) ? readJson(join(root, kRel), problems, kRel) : (problems.push(`${kRel} · ไม่มีไฟล์ — ${fix}`), null);
       if (k) {
         inspected++;
         if (k.name !== `sqt-${n}`) problems.push(`${kRel} · name "${k.name}" ควรเป็น sqt-${n}`);
         sameVer(kRel, k.version);
         for (const key of ['skills', 'agents', 'systemPromptPath'])
-          if (k[key] && !existsSync(join(root, 'dist/kimi', n, k[key]))) problems.push(`${kRel} · ${key} ${k[key]} ชี้ของที่ไม่มี`);
+          if (k[key] && !existsSync(join(root, base, 'kimi', n, k[key]))) problems.push(`${kRel} · ${key} ${k[key]} ชี้ของที่ไม่มี`);
       }
-      const agentsDir = join(root, 'dist/codex', n, '.codex/agents');
+      const agentsDir = join(root, base, 'codex', n, '.codex/agents');
       if (isDir(agentsDir)) for (const f of readdirSync(agentsDir).filter((x) => x.endsWith('.toml'))) {
         inspected++;
         const t = readFileSync(join(agentsDir, f), 'utf8');
-        for (const key of ['name', 'description']) if (!new RegExp(`^${key} = "`, 'm').test(t)) problems.push(`dist/codex/${n}/.codex/agents/${f} · ไม่มี ${key}`);
+        for (const key of ['name', 'description']) if (!new RegExp(`^${key} = "`, 'm').test(t)) problems.push(`${base}/codex/${n}/.codex/agents/${f} · ไม่มี ${key}`);
       }
-      if (!existsSync(join(root, 'dist/claude-web', `${n}.zip`))) problems.push(`dist/claude-web/${n}.zip · ไม่มีไฟล์ — ${fix}`);
+      for (const dir of [`codex/${n}/.agents/skills`, `hermes/${n}/skills`, `chat-web/${n}`]) if (base === 'dist/lite' && !isDir(join(root, base, dir))) problems.push(`${base}/${dir} · ไม่มีโฟลเดอร์ — ${fix}`);
+      if (!existsSync(join(root, base, 'claude-web', `${n}.zip`))) problems.push(`${base}/claude-web/${n}.zip · ไม่มีไฟล์ — ${fix}`);
     }
   }
   return { problems, inspected };
@@ -160,6 +165,7 @@ function selfTest() {
     ['antigravity ไม่มี rules/AGENTS.md', () => rmSync(join(t, 'dist/antigravity/a/rules/AGENTS.md')), /ไม่มี rules\/AGENTS\.md/],
     ['kimi systemPromptPath หาย', () => rmSync(join(t, 'dist/kimi/a/KIMI.md')), /systemPromptPath .* ชี้ของที่ไม่มี/],
     ['codex toml ไม่มี description', () => put('dist/codex/a/.codex/agents/r.toml', 'name = "r"\n'), /ไม่มี description/],
+    ['รุ่น lite ไม่มีชุดของเครื่องมือ', () => put('plugins-lite/a-lite/.claude-plugin/plugin.json', { name: 'a-lite', version: '1.0.0' }), /dist\/lite\/hermes\/a-lite\/skills · ไม่มีโฟลเดอร์/],
     ['zip หาย', () => rmSync(join(t, 'dist/claude-web/a.zip')), /a\.zip · ไม่มีไฟล์/],
   ];
   let ok = 0, total = 0;

@@ -1,0 +1,91 @@
+{
+  "script": "ratios.mjs",
+  "input": {
+    "unit": 0
+  },
+  "text": [
+    "symbol",
+    "statementDate",
+    "priceDate"
+  ],
+  "oneOf": {
+    "unit": [
+      1,
+      1000,
+      1000000
+    ],
+    "sector": [
+      "general",
+      "bank",
+      "insurance"
+    ]
+  },
+  "fields": [
+    "symbol",
+    "statementDate",
+    "price",
+    "priceDate",
+    "shares",
+    "unit",
+    "sector",
+    "netProfit",
+    "equity",
+    "totalLiabilities",
+    "oneOff"
+  ],
+  "example": "symbol=AAA statementDate=2026-09-30 price=40 priceDate=2026-11-07 unit=1000000 shares=1000000000 netProfit=2500 equity=20000 totalLiabilities=15000",
+  "min": {
+    "shares": [
+      100000,
+      "Write all digits: 1,000 ล้านหุ้น = 1000000000"
+    ]
+  },
+  "ratios": [
+    {
+      "of": [
+        "price",
+        "shares"
+      ],
+      "by": [
+        "equity",
+        "unit"
+      ],
+      "low": 0.02,
+      "high": 200,
+      "hint": "Check unit and shares: 20,000 ล้านบาท is unit=1000000 and 20000, 1,000 ล้านหุ้น is 1000000000"
+    },
+    {
+      "of": [
+        "netProfit"
+      ],
+      "by": [
+        "equity"
+      ],
+      "low": 0.0005,
+      "high": 5,
+      "hint": "Write netProfit and equity in the same unit: 1.2 พันล้าน = 1200 with unit=1000000"
+    },
+    {
+      "of": [
+        "totalLiabilities"
+      ],
+      "by": [
+        "equity"
+      ],
+      "low": 0.01,
+      "high": 100,
+      "hint": "Write totalLiabilities and equity in the same unit: 1.2 พันล้าน = 1200 with unit=1000000"
+    },
+    {
+      "of": [
+        "oneOff"
+      ],
+      "by": [
+        "equity"
+      ],
+      "low": 0.000001,
+      "high": 5,
+      "hint": "Write oneOff in the same unit as netProfit: 500 ล้าน = 500 with unit=1000000"
+    }
+  ]
+}

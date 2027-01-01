@@ -1,0 +1,16 @@
+{
+  "script": "due-dates.mjs",
+  "args": [
+    "--refill"
+  ],
+  "each": {
+    "refills": {
+      "name": "ยา"
+    }
+  },
+  "text": [
+    "name"
+  ],
+  "fields": ["today", "refills.#.name", "refills.#.on_hand", "refills.#.per_day", "refills.#.start_date", "refills.#.remind_days"],
+  "example": "refills.0.name=ยาความดัน refills.0.on_hand=60 refills.0.per_day=2"
+}

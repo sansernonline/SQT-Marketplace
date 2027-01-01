@@ -1,0 +1,41 @@
+{
+  "script": "size.mjs",
+  "input": {
+    "type": "share",
+    "riskPct": 1
+  },
+  "max": {
+    "riskPct": 2,
+    "maxPositionPct": 100
+  },
+  "oneOf": {
+    "type": [
+      "share",
+      "etf"
+    ]
+  },
+  "below": {
+    "stop": "entry"
+  },
+  "fields": [
+    "capital",
+    "riskPct",
+    "entry",
+    "stop",
+    "type",
+    "costPerShare",
+    "lot",
+    "maxPositionPct"
+  ],
+  "example": "capital=200000 entry=20 stop=19",
+  "min": {
+    "riskPct": [
+      0.1,
+      "Write 1% as 1, not 0.01"
+    ],
+    "maxPositionPct": [
+      1,
+      "Write 10% as 10, not 0.1"
+    ]
+  }
+}

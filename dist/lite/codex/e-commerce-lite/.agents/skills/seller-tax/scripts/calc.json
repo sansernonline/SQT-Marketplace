@@ -1,0 +1,23 @@
+{
+  "script": "tax-compare.mjs",
+  "fields": [
+    "sales",
+    "actual_expenses",
+    "allowances"
+  ],
+  "example": "sales=1200000 actual_expenses=900000",
+  "min": {
+    "sales": [
+      1000,
+      "Write the sales of the whole year in baht"
+    ],
+    "actual_expenses": [
+      100,
+      "Write the costs of the whole year in baht, not %"
+    ],
+    "allowances": [
+      60000,
+      "Write the total with the personal 60,000 in it, or leave it out"
+    ]
+  }
+}

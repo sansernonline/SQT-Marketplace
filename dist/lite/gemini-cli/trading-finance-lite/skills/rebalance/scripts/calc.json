@@ -1,0 +1,8 @@
+{
+  "script": "money-calc.mjs",
+  "args": [
+    "drift"
+  ],
+  "fields": ["holdings.*", "target.*", "monthlyDca", "bandPoints", "maxMonths"],
+  "example": "holdings.หุ้น=780000 holdings.ตราสารหนี้=320000 target.หุ้น=60 target.ตราสารหนี้=40 monthlyDca=10000"
+}

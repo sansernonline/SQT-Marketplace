@@ -124,9 +124,9 @@ function liteSample(t) {
   const put = (rel, text) => { mkdirSync(join(root, rel, ".."), { recursive: true }); writeFileSync(join(root, rel), text); };
   put("dist/hermes/superuser/skills/superuser/SKILL.md", "full");
   put("dist/antigravity/superuser/plugin.json", JSON.stringify({ version: "5.0.0" }));
-  put("dist/lite/superuser-lite/skills/fix-bug/SKILL.md", "lite");
-  put("dist/lite/superuser-lite/skills/fix-bug/scripts/run.py", "print(1)");
-  put("dist/lite/superuser-lite/.claude-plugin/plugin.json", JSON.stringify({ version: "1.0.0" }));
+  put("dist/lite/hermes/superuser-lite/skills/fix-bug/SKILL.md", "lite");
+  put("dist/lite/hermes/superuser-lite/skills/fix-bug/scripts/run.py", "print(1)");
+  put("dist/lite/antigravity/superuser-lite/plugin.json", JSON.stringify({ version: "1.0.0" }));
   mkdirSync(join(root, "hermes"));
   return { root, bundles: join(root, "dist", "hermes"), home: join(root, "hermes"), target: join(root, "hermes", "skills", "sqt-marketplace") };
 }
@@ -139,7 +139,7 @@ test("ชุดเล็กอ่านจาก dist/lite และจดรุ
 });
 test("การ์ดชุดเล็กได้ที่อยู่เต็มของสคริปต์ และลงซ้ำไม่ถือว่าถูกแก้", (t) => {
   const { bundles, home, target } = liteSample(t);
-  writeFileSync(join(bundles, "..", "lite", "superuser-lite", "skills", "fix-bug", "SKILL.md"), "python <skill folder>/scripts/run.py a=1");
+  writeFileSync(join(bundles, "..", "lite", "hermes", "superuser-lite", "skills", "fix-bug", "SKILL.md"), "python <skill folder>/scripts/run.py a=1");
   install(bundles, home, ["superuser-lite"]);
   const card = readFileSync(join(target, "fix-bug", "SKILL.md"), "utf8");
   const script = /^python "?(.+?\/run\.py)"? a=1$/.exec(card)[1];

@@ -1,0 +1,10 @@
+{
+  "script": "landed-cost.mjs",
+  "input": {
+    "cn_shipping_cny": 0,
+    "broker_thb": 0,
+    "th_delivery_thb": 0
+  },
+  "fields": ["qty", "goods_cny", "fx_thb_per_cny", "freight_thb", "duty_pct", "cn_shipping_cny", "insurance_pct", "excise_thb", "other_tax_thb", "broker_thb", "th_delivery_thb"],
+  "example": "qty=200 goods_cny=5000 fx_thb_per_cny=5 freight_thb=2400 duty_pct=20"
+}
