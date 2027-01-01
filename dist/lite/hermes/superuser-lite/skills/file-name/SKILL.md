@@ -20,6 +20,6 @@ Examples:
 Check the name before you answer:
 `node <skill folder>/scripts/doc-name-check.mjs <file name> --project <Project>`
 
-If it prints FAIL or `usage`, the name is wrong: fix it and check again. Answer with the file name only.
+If it does not print `pass`, the name is wrong: fix it and check again. Answer with the file name only.
 
 Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.

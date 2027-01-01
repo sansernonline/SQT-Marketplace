@@ -14,7 +14,7 @@ description: Use to write a product title and description, เขียนรา
 4. Write the description: 1 line on who it is for, then 4 to 6 bullets. One fact with a number in each bullet. Then size, what is in the box, how to care for it.
 5. Food, supplement or cosmetic: ask for the อย. or จดแจ้ง number. No number: write `(รอยืนยัน)`.
 6. Read it again and delete:
-   - health and body: รักษา · หายขาด · ป้องกันโรค · ลดเบาหวาน · ต้านมะเร็ง · ลดน้ำหนัก · ผิวขาว · ขาวใน 7 วัน · ลบฝ้า · ล้างสารพิษ
+   - health and body: รักษา (โรค สิว) · หายขาด · ป้องกันโรค · ลดเบาหวาน · ลดความดัน · ต้านมะเร็ง · ลดน้ำหนัก · ผิวขาว · ขาวใน 7 วัน · ลบฝ้า · ล้างสารพิษ
    - sure results: ปลอดภัย 100% · ไม่มีผลข้างเคียง · เห็นผลทันที · การันตีผล · อย. รับรอง · แพทย์แนะนำ
    - อันดับ 1 · ถูกที่สุด · ดีที่สุด · ของแท้ 100% · ส่งฟรี in the title · emoji.
 

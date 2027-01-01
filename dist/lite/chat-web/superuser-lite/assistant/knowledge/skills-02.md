@@ -4,7 +4,7 @@ Use to write a git commit message, เขียนข้อความ commit, 
 
 # Write a git commit message
 
-1. Run `git status`, `git diff` and `git diff --staged`. See what changed. New files show only in `git status`: open them.
+1. Run `git status`, `git diff` and `git diff --staged`. See what changed. New files and new folders show only in `git status`: open the files in them.
 2. If there are passwords, keys or `.env` in the changes or the new files, stop and tell the user. Add files by name, never `git add .`
 3. Pick one type: `feat` new feature · `fix` bug · `docs` documents · `refactor` same behaviour · `test` · `chore` upkeep · `perf` faster.
 4. Write `<type>(<scope>): <what changes for the user>`. Scope is the module, such as `auth`. At most 72 characters. No full stop at the end.
@@ -43,6 +43,6 @@ Examples:
 Check the name before you answer:
 `node <skill folder>/scripts/doc-name-check.mjs <file name> --project <Project>`
 
-If it prints FAIL or `usage`, the name is wrong: fix it and check again. Answer with the file name only.
+If it does not print `pass`, the name is wrong: fix it and check again. Answer with the file name only.
 
 Write the whole answer in the user's language: a Thai question gets only Thai, never Chinese. These steps are for you. Do not print them.
